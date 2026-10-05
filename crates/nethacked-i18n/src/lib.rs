@@ -1896,6 +1896,24 @@ impl Messages {
             (Locale::Uk, q) => format!("{} ({q} шт.)", t_item(name, locale)),
         }
     }
+
+    /// C `test_move` (hack.c:1147): "You can't move diagonally into an intact
+    /// doorway." Not shown yet: C needs `mention_walls`, which the engine lacks.
+    pub fn no_diagonal_into_doorway(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You can't move diagonally into an intact doorway.",
+            Locale::Uk => "Ви не можете рухатися по діагоналі в непошкоджений дверний проріз.",
+        }
+    }
+
+    /// C `test_move` (hack.c:1212): "You can't move diagonally out of an intact
+    /// doorway." Not shown yet: C needs `mention_walls`, which the engine lacks.
+    pub fn no_diagonal_out_of_doorway(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You can't move diagonally out of an intact doorway.",
+            Locale::Uk => "Ви не можете рухатися по діагоналі з непошкодженого дверного прорізу.",
+        }
+    }
 }
 
 /// C `objnam.c an`: `s` after "a " or "an ", or bare where C uses none.

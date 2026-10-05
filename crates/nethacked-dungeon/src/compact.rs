@@ -171,21 +171,29 @@ pub mod compact_level {
     }
 }
 
+/// Door payload bits: the state in bits 0-1, `NoDoor` as flag bit 3 with the
+/// state bits 0, so every byte written before `NoDoor` keeps its meaning.
+/// Bit 2 is the `trapped` flag, set by the caller.
+const NO_DOOR_BIT: u8 = 0b1000;
+
 fn door_state_index(state: DoorState) -> u8 {
     match state {
         DoorState::Open => 0,
         DoorState::Closed => 1,
         DoorState::Locked => 2,
         DoorState::Broken => 3,
+        DoorState::NoDoor => NO_DOOR_BIT,
     }
 }
 
-fn door_state_from(index: u8) -> Result<DoorState, String> {
-    match index {
+/// `bits` is the door payload without the `trapped` bit.
+fn door_state_from(bits: u8) -> Result<DoorState, String> {
+    match bits {
         0 => Ok(DoorState::Open),
         1 => Ok(DoorState::Closed),
         2 => Ok(DoorState::Locked),
         3 => Ok(DoorState::Broken),
+        NO_DOOR_BIT => Ok(DoorState::NoDoor),
         _ => Err("unknown door state".into()),
     }
 }
@@ -275,7 +283,7 @@ fn decode_tile(byte: u8, branch: Option<(u16, bool)>) -> Result<Tile, String> {
         2 => Ok(Tile::Corr),
         3 => Ok(Tile::Room),
         4 => Ok(Tile::Door {
-            state: door_state_from(payload & 0x03)?,
+            state: door_state_from(payload & !0x04)?,
             trapped: payload & 0x04 != 0,
         }),
         5 => Ok(Tile::SecretDoor {
@@ -428,6 +436,28 @@ mod tests {
             };
             assert_eq!(&decode_tile(byte, branch).unwrap(), tile);
         }
+    }
+
+    #[test]
+    fn every_door_state_round_trips_and_old_bytes_keep_their_meaning() {
+        let states = [
+            (DoorState::Open, 0x40),
+            (DoorState::Closed, 0x41),
+            (DoorState::Locked, 0x42),
+            (DoorState::Broken, 0x43),
+            (DoorState::NoDoor, 0x48),
+        ];
+        for (state, untrapped) in states {
+            for trapped in [false, true] {
+                let tile = Tile::Door { state, trapped };
+                let (variant, payload) = encode_tile(&tile).unwrap();
+                let byte = (variant << 4) | payload;
+                assert_eq!(byte, untrapped | ((trapped as u8) << 2), "{tile:?}");
+                assert_eq!(decode_tile(byte, None).unwrap(), tile);
+            }
+        }
+        // Bit 3 with non-zero state bits is no door state.
+        assert!(decode_tile(0x49, None).is_err());
     }
 
     #[test]

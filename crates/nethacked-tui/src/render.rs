@@ -150,6 +150,8 @@ pub(crate) fn render(
                         DoorState::Open => '/',
                         DoorState::Closed | DoorState::Locked => '+',
                         DoorState::Broken => '*',
+                        // Empty doorway (C D_NODOOR, rm.h:233), as in 3eed816.
+                        DoorState::NoDoor => '.',
                     };
                     queue!(
                         stdout,
