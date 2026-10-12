@@ -1128,8 +1128,8 @@
       "id": "P11a-C1-IN1",
       "parent": "P11a",
       "cross_refs": [],
-      "state": "audit_needed",
-      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-12-p11a-charge-in1-contract/unit.json",
       "dependencies": [
         "P11a-C1-API1",
         "P11a-C1-LIFE",
@@ -1137,15 +1137,98 @@
         "P11a-P1"
       ],
       "outcome": "Activate signed gate for all valid selected and legacy wands, failed attempt messages/time, zero wrest and surviving negative terminal dust; consume B1 seam before effects. No complete zap-effects port.",
-      "evidence": null,
-      "repair_counters": {},
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/rereview2/answer.txt",
+      "repair_counters": {
+        "F1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F2": {
+          "attempts": 2,
+          "unsuccessful": 1,
+          "state": "resolved_contract_scope"
+        },
+        "F3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F5": {
+          "attempts": 2,
+          "unsuccessful": 1,
+          "state": "resolved_contract_scope"
+        },
+        "F6": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F7": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R5": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        }
+      },
       "allowed_files": [
         "crates/nethacked-sim/src/actions/items.rs",
         "crates/nethacked-sim/tests/selected_wand_tests.rs"
       ],
       "activation_dependencies": [
         "P11a-C1-LIFE-API1"
-      ]
+      ],
+      "audit_status": "reviewed_contract_only",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/contract-candidate.json",
+      "contract_candidate_sha256": "70c804a98ecc5472031924cf20666009b86ab031261e6c54c7226b116b7aa529",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/audit.md",
+      "audit_md_sha256": "5d0c5f522667caa9c40b6478ca97f410adc3118c0a3e70abc8a4243094490abb",
+      "initial_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/review/answer.txt",
+      "initial_review_sha256": "8d0f78dba1fbcdfbd5a2bf2043ed7399ca810a9d4ca03b3ad986e3aa12c1292a",
+      "rereview": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/rereview/answer.txt",
+      "rereview_sha256": "196a051158a657f501e49066e0760f75e8e283bdb915cdc51429139eb8052c3b",
+      "final_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/rereview2/answer.txt",
+      "final_review_sha256": "e9181d57f538e4046df632ffb2f8a07a54d47be58c7f561d8893905df0198ef2",
+      "final_review_verdict": "PASS",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/contract-candidate.json",
+      "source_conformance_accepted": false,
+      "implementation_held_until": [
+        "P11a-P1",
+        "P11a-B1-PRE"
+      ],
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/contract-gates/accepted.json"
     },
     {
       "id": "P11a-P1-BILL",
@@ -1791,7 +1874,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "Next parity unit: P11a-C1-IN1 effect integration (signed gate for selected/legacy wands, failed-attempt messages/time, zero wrest, surviving-negative terminal dust) consuming the accepted LIFE-API1 finalizer; then P11a-D1 continuation integration. Maintain frozen goldens bit-for-bit and all 12 workspace gates.",
+  "next_action": "P11a-C1-IN1 source-audit contract approved docs-only; implementation HELD until P11a-P1 and P11a-B1-PRE are accepted. Next parity units: P11a-P1 and P11a-B1-PRE contract audits (IN1 implementation prerequisites), then IN1 implementation under the approved contract (child review fixes the exact minimal allowlist and decision (a)); P11a-D1 continuation integration remains successor. Maintain frozen goldens bit-for-bit and all 12 workspace gates.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
