@@ -1307,20 +1307,108 @@
         "EQ04",
         "DG06"
       ],
-      "state": "audit_needed",
-      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-12-p11a-p1-pre-contract/unit.json",
       "dependencies": [
         "P11a-S1",
         "P11a-P1-BILL"
       ],
       "outcome": "Review bounded HE07 zap-form/nohands, EQ04 zap-capacity and DG06 zap-unpaid/check_unpaid-before-charge seams; prescribe public guard order, no charge/RNG/time on preselection refusal and exact billing effects on valid selection. Consume P1-BILL; no requirement on C1/IN1/B1. Own preflight only; naming/timer retirement remains LIFE.",
-      "evidence": null,
-      "repair_counters": {},
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/rereview-scope.txt",
+      "repair_counters": {
+        "C1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C5": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C6": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C7": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C8": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C9": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "S1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "S2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "S3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        }
+      },
       "audit_paths": [
         "crates/nethacked-sim/src/actions/items.rs",
         "crates/nethacked-sim/src/world.rs"
       ],
-      "implementation_files": "none authorized here; separate independent child review must fix a minimal allowlist, exact seam, evidence and acceptance before use"
+      "implementation_files": "none authorized here; separate independent child review must fix a minimal allowlist, exact seam, evidence and acceptance before use",
+      "allowed_files": [
+        "crates/nethacked-sim/src/actions/items.rs",
+        "crates/nethacked-sim/src/world.rs"
+      ],
+      "audit_status": "reviewed_contract_only",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/audit/contract-candidate.json",
+      "contract_candidate_sha256": "dfc84be4cf1adfd029932489525b63c39b168ae584cdf191b1006ad2c9cdec15",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/audit/audit.md",
+      "audit_md_sha256": "0074101aa3421a2b4549d0d5ef615e861119185d41955ee6fa45de46d5f4c7e7",
+      "initial_review_c": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/answer-c.txt",
+      "initial_review_c_sha256": "d656afca4afa501ceefa19cd1decd34b4426282e6d43fd93ad8d69508692190f",
+      "initial_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/answer-scope.txt",
+      "initial_review_scope_sha256": "1b641b98fa7787c40c65e3c296bc1c4897f1067da8cb75d0da735caa528c96ed",
+      "final_review_c": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/rereview-c.txt",
+      "final_review_c_sha256": "7ea374231762014d0c272eb1d1f768bc293d9e0babce34177341b63e58614bfa",
+      "final_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/rereview-scope.txt",
+      "final_review_scope_sha256": "a045561ec14f3a21042298a1c246813f771c54ca4a2358c832fbe13d04bf625f",
+      "final_review_verdict": "PASS (split rereview, both halves)",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/audit/contract-candidate.json",
+      "source_conformance_accepted": false,
+      "implementation_held_until": [
+        "P11a-P1"
+      ],
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/contract-gates/accepted.json"
     },
     {
       "id": "HE02-zap-exercise",
