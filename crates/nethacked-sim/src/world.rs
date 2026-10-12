@@ -975,6 +975,93 @@ impl SimulationWorld {
         Ok(self.commit_whole_disposal(prepared))
     }
 
+    /// C zap.c:2677-2679 whole-wand retirement for an explicitly surviving
+    /// negative-charge wand, callable by later IN1/D1 integration.
+    /// `survivor` is the effect-owned retain/clear result: `None`, an
+    /// absent/reused generation or an already-retired identity is a complete
+    /// no-op, and a surviving nonnegative-charge wand is unchanged. Only a
+    /// same-generation, negative-charge, hero-carried, non-container wand is
+    /// eligible; ineligible live objects or invalid ownership/billing fail
+    /// atomically before any event or mutation. No callbacks, RNG or turn
+    /// spending; the dust event precedes terminal removal.
+    pub fn finalize_wand_lifetime(
+        &mut self,
+        survivor: Option<ItemId>,
+        events: &mut Vec<GameEvent>,
+    ) -> Result<Option<WholeDisposal>, BillError> {
+        let Some(id) = survivor else {
+            return Ok(None);
+        };
+        // Absent, reused-generation and already-retired identities are no-ops.
+        if !self.arena.items.contains_key(id) {
+            return Ok(None);
+        }
+        // Immutable generation/object/definition/quantity preflight; ineligible
+        // live objects fail atomically through the reviewed validation contract.
+        let object = self.validate_bill_object(id)?;
+        // A surviving nonnegative-charge wand is unchanged.
+        if object.enchantment >= 0 {
+            return Ok(None);
+        }
+        let quantity = object.quantity;
+        let name = match &object.definition {
+            Some(identity) => self.ruleset.item_for_definition(identity),
+            None => self.ruleset.item(&object.name),
+        }
+        .ok_or(BillError::InvalidDefinition)?
+        .name
+        .clone();
+        // Immutable ledger/terms preflight.
+        let (base, receipt) = self.bill_ledger(id)?;
+        // Immutable reference validation: reject cached ambiguity before the
+        // ticket, events or any mutation.
+        if self.object_timers.entries().iter().any(
+            |timer| matches!(timer.target, crate::object_timers::ObjectTimerTarget::Cached { item, .. } if item == id),
+        ) {
+            return Err(BillError::LifecycleReferencesPresent);
+        }
+        // Stage the private ticket and the exact bounded dust text; the dust
+        // is appended before cleanup.
+        let prepared = prepare_disposal(id, object, base, receipt)?;
+        let dust = if quantity == 1 {
+            format!("The {name} turns to dust.")
+        } else {
+            // C makeplural pluralizes the leading noun of an " of " compound.
+            let plural = match name.split_once(" of ") {
+                Some((head, tail)) => format!("{head}s of {tail}"),
+                None => format!("{name}s"),
+            };
+            format!("The {plural} turn to dust.")
+        };
+        events.push(GameEvent::LogMessage { text: dust });
+        // Matching-only reference cleanup, then affected AC recomputation.
+        if self.wielded_item == Some(id) {
+            self.wielded_item = None;
+        }
+        if self.hero.quivered_item == Some(id) {
+            self.hero.quivered_item = None;
+        }
+        let armor_len = self.equipment.armor.len();
+        self.equipment.armor.retain(|(_, item)| *item != id);
+        let mut equipment_changed = self.equipment.armor.len() != armor_len;
+        if self
+            .equipment
+            .dressing
+            .as_ref()
+            .is_some_and(|d| d.item == id)
+        {
+            self.equipment.dressing = None;
+            equipment_changed = true;
+        }
+        if equipment_changed {
+            self.recompute_hero_ac();
+        }
+        self.object_timers
+            .cancel(crate::object_timers::ObjectTimerTarget::Active(id));
+        // Immediately commit the private ticket.
+        Ok(Some(self.commit_whole_disposal(prepared)))
+    }
+
     pub fn outstanding_bills(&self) -> Vec<BillView> {
         let view = |origin,
                     object: Option<nethacked_arena::ItemRecord>,

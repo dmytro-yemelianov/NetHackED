@@ -22,7 +22,7 @@
   },
   "completion_policy": "contract_final_completion_audit_all_requirements_with_evidence",
   "first_action": "Read-only pinned configuration audit, then independently reviewed P11a contract",
-  "active_unit": null,
+  "active_unit": "P11a-C1-LIFE-API1",
   "live_handles": [],
   "families": [
     {
@@ -1525,7 +1525,7 @@
     {
       "id": "P11a-C1-LIFE-API1",
       "parent": "P11a",
-      "state": "implementing",
+      "state": "verified_awaiting_delivery",
       "contract": "docs/parity/obligations/2026-10-08-p11a-lifetime-contract/unit.json",
       "dependencies": [
         "P11a-C1-LIFE",
@@ -1546,12 +1546,24 @@
         "DG06-bill-merge-partial",
         "DG06-bill-settlement"
       ],
-      "evidence": null,
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/implementation-review/answer.txt",
       "repair_counters": {},
       "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/baseline.json",
       "guard_packet": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/implementation-packet/packet.json",
       "before_snapshot": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/implementation-packet/world.before.rs",
-      "status": "interrupted_for_architecture_revision"
+      "contract_checkpoint_commit": "77adc90c190b5f6c70dda83f8471e19f82745052",
+      "accepted_prerequisites": [
+        "P11a-C1-LIFE",
+        "P11a-S1",
+        "P11a-P1-BILL-API1",
+        "P11a-P1-BILL-SAVE1"
+      ],
+      "independent_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/implementation-review/answer.txt",
+      "unit_record": "docs/parity/obligations/2026-10-08-p11a-lifetime-contract/unit.json",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/final-gates/accepted.json",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/delivery.json",
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571"
     }
   ],
   "inventory_coverage": {
@@ -1776,7 +1788,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "Next Lean architecture contract: capability authority and cross-owner prepare/commit with revision checks; use retained item-retirement/bill facts. No Rust migration or wand completion until architecture contracts are established.",
+  "next_action": "Next parity unit: P11a-C1-IN1 effect integration (signed gate for selected/legacy wands, failed-attempt messages/time, zero wrest, surviving-negative terminal dust) consuming the accepted LIFE-API1 finalizer; then P11a-D1 continuation integration. Maintain frozen goldens bit-for-bit and all 12 workspace gates.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
