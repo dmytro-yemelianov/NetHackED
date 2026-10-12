@@ -22,7 +22,7 @@
   },
   "completion_policy": "contract_final_completion_audit_all_requirements_with_evidence",
   "first_action": "Read-only pinned configuration audit, then independently reviewed P11a contract",
-  "active_unit": "P11a-C1-LIFE-API1",
+  "active_unit": null,
   "live_handles": [],
   "families": [
     {
@@ -1525,7 +1525,7 @@
     {
       "id": "P11a-C1-LIFE-API1",
       "parent": "P11a",
-      "state": "verified_awaiting_delivery",
+      "state": "accepted",
       "contract": "docs/parity/obligations/2026-10-08-p11a-lifetime-contract/unit.json",
       "dependencies": [
         "P11a-C1-LIFE",
@@ -1563,7 +1563,10 @@
       "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/final-gates/accepted.json",
       "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/delivery.json",
       "source_input_count": 589,
-      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571"
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "family_closed": false,
+      "accepted_commit": "3bd88c74431f612ac3f07f07d0ba30fa9e980f84",
+      "source_conformance_accepted": true
     }
   ],
   "inventory_coverage": {
