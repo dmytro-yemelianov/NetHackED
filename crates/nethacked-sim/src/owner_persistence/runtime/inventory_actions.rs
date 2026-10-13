@@ -2,7 +2,7 @@
 //! suit dressing, container Put/Take, Quiver and Fire.
 use super::*;
 use crate::actions::command_frame::{self, BorrowedObjects};
-use crate::actions::equipment::Dressing;
+use crate::actions::equipment::{self, Dressing};
 use crate::passive_afflictions;
 use crate::passive_dressing;
 use crate::peace::{is_shopkeeper, is_temple_priest, monnam_article};
@@ -824,7 +824,7 @@ fn execute_drop(
     if idx < carried.len() {
         let item_id = carried[idx];
         // C canletgo/do.c:665-670,718-719: no time and no transfer.
-        if eq.equipment.worn(ArmorSlot::Suit) == Some(item_id) {
+        if eq.equipment.worn_guarded(item_id) {
             return vec![GameEvent::LogMessage {
                 text: "You cannot drop something you are wearing.".into(),
             }];
@@ -913,6 +913,29 @@ fn execute_dressing(
     let Some(def) = config.ruleset.item(&item.name) else {
         return events;
     };
+    // Amulets precede the suit gates (and so the suit form check).
+    if item.class == ItemClass::Amulet {
+        let decision = equipment::amulet_dressing_step(
+            &eq.equipment,
+            item_id,
+            item,
+            &config.ruleset,
+            h.hero.polymorph.is_some(),
+            putting_on,
+        );
+        if let equipment::AmuletDressing::Refuse(text) = decision {
+            return vec![GameEvent::LogMessage { text: text.into() }];
+        }
+        let events = equipment::apply_amulet_dressing(
+            &mut eq.equipment,
+            &mut eq.wielded_item,
+            &mut h.hero.quivered_item,
+            item_id,
+            putting_on,
+        );
+        clk.hero_energy = clk.hero_energy.saturating_sub(NORMAL_SPEED);
+        return events;
+    }
     // Eligibility and delay are owned facts, never display-name guesses.
     if item.class != ItemClass::Armor
         || !def
@@ -1009,7 +1032,7 @@ fn execute_put_in_container(
         // C in_container rejects worn armor before even checking magic bags.
         // Indexed selection maps to menu_loot's n=1 attempt: even a rejected
         // callback costs time (pickup.c:3365-3376,3391), without bag RNG.
-        if eq.equipment.worn(ArmorSlot::Suit) == Some(item_id) {
+        if eq.equipment.worn_guarded(item_id) {
             clk.hero_energy = clk.hero_energy.saturating_sub(NORMAL_SPEED);
             return Ok(vec![GameEvent::LogMessage {
                 text: "You cannot stash something you are wearing.".into(),
@@ -1181,7 +1204,7 @@ fn execute_quiver(
 ) -> Vec<GameEvent> {
     let mut events = Vec::new();
     // C doquiver_core/wield.c:565-567 refuses worn armor with ECMD_OK.
-    if eq.equipment.worn(ArmorSlot::Suit) == Some(idx) {
+    if eq.equipment.worn_guarded(idx) {
         return vec![GameEvent::LogMessage {
             text: "You cannot ready that!".into(),
         }];
@@ -1223,7 +1246,7 @@ fn execute_fire(
     // returns ECMD_OK without damage, transfer, breakage RNG or time.
     if h.hero
         .quivered_item
-        .is_some_and(|id| eq.equipment.worn(ArmorSlot::Suit) == Some(id))
+        .is_some_and(|id| eq.equipment.worn_guarded(id))
     {
         return vec![GameEvent::LogMessage {
             text: "You cannot throw something you are wearing.".into(),

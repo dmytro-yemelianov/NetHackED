@@ -458,6 +458,9 @@ fn snapshot(
     if let Some(d) = &eq.dressing {
         ids.push(d.item);
     }
+    if let Some(a) = eq.amulet {
+        ids.push(a);
+    }
     ids.sort();
     ids.dedup();
     if ids.len() > MAX {

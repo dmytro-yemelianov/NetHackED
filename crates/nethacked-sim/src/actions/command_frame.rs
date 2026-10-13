@@ -53,6 +53,14 @@ pub fn reconcile(e: &EquipmentState, objects: &impl Objects, player: ActorId) ->
         }
         valid
     });
+    // C setnotworn: a vanished, relocated or non-amulet target is no worn amulet.
+    if next.amulet.is_some_and(|id| {
+        !objects.armor(id).is_some_and(|i| {
+            i.location == ItemLocation::CarriedBy(player) && i.class == ItemClass::Amulet
+        })
+    }) {
+        next.amulet = None;
+    }
     if next.dressing.as_ref().is_some_and(|d| {
         d.turns_left == 0
             || next.worn(ArmorSlot::Suit) != Some(d.item)

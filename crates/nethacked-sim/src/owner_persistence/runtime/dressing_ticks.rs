@@ -41,6 +41,9 @@ fn result(
     if let Some(d) = &e.dressing {
         ids.push(d.item);
     }
+    if let Some(a) = e.amulet {
+        ids.push(a);
+    }
     ids.sort();
     ids.dedup();
     let Facts::Items(entries) = frame::fact(&obs[1])? else {
@@ -229,6 +232,9 @@ fn snapshot(r: &SourceRoutes, v: &CallerView) -> owners::Result<Vec<Observation>
     let mut ids = eq.armor.iter().map(|(_, id)| *id).collect::<Vec<_>>();
     if let Some(d) = &eq.dressing {
         ids.push(d.item);
+    }
+    if let Some(a) = eq.amulet {
+        ids.push(a);
     }
     ids.sort();
     ids.dedup();

@@ -14,7 +14,7 @@ judged in the other parity tables.
 | Objects: scrolls | 23 | 4 | 17% |
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 1 | 3% |
-| Objects: amulets | 13 | 4 | 30% |
+| Objects: amulets | 13 | 5 | 38% |
 | Objects: tools | 50 | 11 | 22% |
 
 ## Attack types (AT_*)
@@ -267,7 +267,7 @@ judged in the other parity tables.
 | C id | Name | Engine references it |
 |---|---|---|
 | `AMULET_OF_ESP` | amulet of ESP | ❌ |
-| `AMULET_OF_LIFE_SAVING` | amulet of life saving | ❌ |
+| `AMULET_OF_LIFE_SAVING` | amulet of life saving | ✅ |
 | `AMULET_OF_STRANGULATION` | amulet of strangulation | ❌ |
 | `AMULET_OF_RESTFUL_SLEEP` | amulet of restful sleep | ❌ |
 | `AMULET_VERSUS_POISON` | amulet versus poison | ❌ |

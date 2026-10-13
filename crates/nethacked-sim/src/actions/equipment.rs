@@ -1,18 +1,25 @@
-//! One public suit slot, using released C negative-multi/afternmv timing.
-use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
+//! One public suit slot, using released C negative-multi/afternmv timing, and
+//! one worn-amulet slot (C `uamul`, `W_AMUL`) for the amulet of life saving.
+use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, ItemStorage};
 use nethacked_core::{ac::ArmorSlot, energy::NORMAL_SPEED};
+use nethacked_data::{ItemDef, ItemKindId, Ruleset};
 use nethacked_types::{Buc, ItemClass};
 use serde::{Deserialize, Serialize};
 
 use crate::{GameEvent, SimulationWorld};
 
-/// One owner for actual armor slots and the single dressing callback.
+/// One owner for actual armor slots, the worn amulet and the single dressing
+/// callback.
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EquipmentState {
     #[serde(default)]
     pub armor: Vec<(ArmorSlot, ItemId)>,
     #[serde(default)]
     pub dressing: Option<Dressing>,
+    /// C `uamul`. Skipped when empty so payloads without a worn amulet stay
+    /// byte-identical (owner decode re-encodes canonically).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amulet: Option<ItemId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,6 +36,132 @@ impl EquipmentState {
             .find(|(s, _)| *s == slot)
             .map(|(_, id)| *id)
     }
+
+    /// The worn amulet reference (C `uamul`), if any.
+    pub fn worn_amulet(&self) -> Option<ItemId> {
+        self.amulet
+    }
+
+    /// Worn suit or worn amulet: the items the drop, stash, quiver and fire
+    /// guards refuse (C `canletgo`, `in_container`, `doquiver_core`).
+    pub fn worn_guarded(&self, id: ItemId) -> bool {
+        self.worn(ArmorSlot::Suit) == Some(id) || self.amulet == Some(id)
+    }
+}
+
+/// Shared item identity: the persisted definition when present, else the name
+/// (the `world.rs` billing-validation pattern). A custom definition resolves
+/// only to a pack-added kind, never to a vanilla canonical id.
+pub(crate) fn resolve_item_def<'a>(item: &ItemRecord, rules: &'a Ruleset) -> Option<&'a ItemDef> {
+    match &item.definition {
+        Some(definition) => rules.item_for_definition(definition),
+        None => rules.item(&item.name),
+    }
+}
+
+/// Canonical-id identity (C `AMULET_OF_LIFE_SAVING`); never a display name.
+fn is_life_saving_amulet(item: &ItemRecord, rules: &Ruleset) -> bool {
+    resolve_item_def(item, rules).is_some_and(|def| {
+        def.class == ItemClass::Amulet && def.id == Some(ItemKindId::AMULET_OF_LIFE_SAVING)
+    })
+}
+
+/// C `Lifesaved` (`youprop.h:387`): the `W_AMUL` extrinsic set by `setworn`
+/// from the worn amulet's `oc_oprop` (`worn.c:120-125`). True iff the slot
+/// holds an existing item carried by `player`, of record class amulet, whose
+/// shared identity is the amulet of life saving. BUC- and form-independent;
+/// derived on read, no RNG or time.
+pub fn worn_amulet_confers_lifesaving(
+    equipment: &EquipmentState,
+    items: &ItemStorage,
+    rules: &Ruleset,
+    player: ActorId,
+) -> bool {
+    equipment
+        .amulet
+        .and_then(|id| items.get(id))
+        .is_some_and(|item| {
+            item.location == ItemLocation::CarriedBy(player)
+                && item.class == ItemClass::Amulet
+                && is_life_saving_amulet(item, rules)
+        })
+}
+
+/// The route-shared amulet Wear/Remove decision.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum AmuletDressing {
+    /// No time, no state change, no RNG: exactly one log message.
+    Refuse(&'static str),
+    PutOn,
+    TakeOff,
+}
+
+/// One pure decision for both production routes (legacy `handle_dressing`,
+/// owner `execute_dressing`), for a carried item whose record class is amulet.
+/// Wear: form (bounded W precheck, `do_wear.c:2438-2441`), already worn
+/// (`:2214-2217`), slot full (`:2318-2322`), unsupported kind. Remove: not
+/// worn (`:1773-1776`), cursed (`:1912`); no form gate on removal.
+pub(crate) fn amulet_dressing_step(
+    equipment: &EquipmentState,
+    id: ItemId,
+    item: &ItemRecord,
+    rules: &Ruleset,
+    polymorphed: bool,
+    putting_on: bool,
+) -> AmuletDressing {
+    if putting_on {
+        if polymorphed {
+            AmuletDressing::Refuse("Amulet wearing in this form is not supported.")
+        } else if equipment.amulet == Some(id) {
+            AmuletDressing::Refuse("You are already wearing that!")
+        } else if equipment.amulet.is_some() {
+            AmuletDressing::Refuse("You are already wearing an amulet.")
+        } else if !is_life_saving_amulet(item, rules) {
+            AmuletDressing::Refuse("Wearing that amulet is not supported.")
+        } else {
+            AmuletDressing::PutOn
+        }
+    } else if equipment.amulet != Some(id) {
+        AmuletDressing::Refuse("You are not wearing that.")
+    } else if item.buc == Buc::Cursed {
+        AmuletDressing::Refuse("You can't. It is cursed.")
+    } else {
+        AmuletDressing::TakeOff
+    }
+}
+
+/// Apply an accepted amulet decision on either route. C `Amulet_on`
+/// (`do_wear.c:968-969`) silently drops the weapon/quiver masks before
+/// `setworn`; `Amulet_off` clears `W_AMUL` (`:1183`). No dressing record
+/// (`oc_delay` 0), no AC change. The caller spends the one action.
+pub(crate) fn apply_amulet_dressing(
+    equipment: &mut EquipmentState,
+    wielded: &mut Option<ItemId>,
+    quivered: &mut Option<ItemId>,
+    id: ItemId,
+    putting_on: bool,
+) -> Vec<GameEvent> {
+    if putting_on {
+        if *wielded == Some(id) {
+            *wielded = None;
+        }
+        if *quivered == Some(id) {
+            *quivered = None;
+        }
+        equipment.amulet = Some(id);
+    } else {
+        equipment.amulet = None;
+    }
+    vec![
+        GameEvent::DressingStarted {
+            item: id,
+            putting_on,
+        },
+        GameEvent::DressingFinished {
+            item: id,
+            putting_on,
+        },
+    ]
 }
 
 /// Canonical artifact IDs whose `cspfx` carries `SPFX_HPHDAM` (`artilist.h:281`,
@@ -93,8 +226,19 @@ impl SimulationWorld {
         )
     }
 
+    /// C `Lifesaved` for the hero; see [`worn_amulet_confers_lifesaving`].
+    pub fn hero_is_lifesaved(&self) -> bool {
+        worn_amulet_confers_lifesaving(
+            &self.equipment,
+            &self.arena.items,
+            &self.ruleset,
+            self.player_id,
+        )
+    }
+
+    /// Worn suit or worn amulet (see [`EquipmentState::worn_guarded`]).
     pub(crate) fn selected_suit_is_worn(&self, id: ItemId) -> bool {
-        self.equipment.worn(ArmorSlot::Suit) == Some(id)
+        self.equipment.worn_guarded(id)
     }
 
     pub(crate) fn handle_dressing(&mut self, index: usize, putting_on: bool) -> Vec<GameEvent> {
@@ -113,6 +257,29 @@ impl SimulationWorld {
         let Some(def) = self.ruleset.item(&item.name) else {
             return events;
         };
+        // Amulets precede the suit gates (and so the suit form check).
+        if item.class == ItemClass::Amulet {
+            let decision = amulet_dressing_step(
+                &self.equipment,
+                item_id,
+                item,
+                &self.ruleset,
+                self.hero.polymorph.is_some(),
+                putting_on,
+            );
+            if let AmuletDressing::Refuse(text) = decision {
+                return vec![GameEvent::LogMessage { text: text.into() }];
+            }
+            let events = apply_amulet_dressing(
+                &mut self.equipment,
+                &mut self.wielded_item,
+                &mut self.hero.quivered_item,
+                item_id,
+                putting_on,
+            );
+            self.scheduler.hero_act(NORMAL_SPEED);
+            return events;
+        }
         // Eligibility and delay are owned facts, never display-name guesses.
         if item.class != ItemClass::Armor
             || !def

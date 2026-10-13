@@ -209,6 +209,13 @@ impl NativePartitions {
             }
             graph.require(NativeTarget::Item(0, dressing.item))?;
         }
+        // The worn amulet mirrors the armor rule; identity is not admission.
+        if let Some(id) = self.equipment.equipment.amulet {
+            if carried(id)?.class != nethacked_types::ItemClass::Amulet {
+                return Err(Error::Invariant);
+            }
+            graph.require(NativeTarget::Item(0, id))?;
+        }
         self.clock
             .object_timers
             .validate_snapshot()
@@ -275,5 +282,80 @@ impl NativePartitions {
             graph.require(NativeTarget::Item(scope, *id))?;
         }
         Ok(graph)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::SimulationWorld;
+    use nethacked_core::ac::ArmorSlot;
+    use nethacked_data::ItemKindId;
+    use nethacked_types::Buc;
+
+    #[derive(Clone, Copy)]
+    enum Fault {
+        None,
+        Missing,
+        Floor,
+        WrongClass,
+    }
+
+    fn spawn(w: &mut SimulationWorld, kind: ItemKindId, at: ItemLocation) -> ItemId {
+        let item = w
+            .ruleset
+            .create_item_record_by_id(kind, at, Buc::Uncursed)
+            .unwrap();
+        w.arena.spawn_item(item)
+    }
+
+    /// One worn reference (amulet slot or suit entry) carrying `fault`; the
+    /// other slot holds a valid carried item of its own kind.
+    fn admit(amulet_slot: bool, fault: Fault) -> Result<()> {
+        let mut w = SimulationWorld::new_with_seed(804);
+        w.equipment = Default::default();
+        let carried = ItemLocation::CarriedBy(w.player_id);
+        let floor = ItemLocation::Floor(w.arena.actors[w.player_id].coord);
+        let (own, other) = if amulet_slot {
+            (ItemKindId::AMULET_OF_LIFE_SAVING, ItemKindId::LEATHER_ARMOR)
+        } else {
+            (ItemKindId::LEATHER_ARMOR, ItemKindId::AMULET_OF_LIFE_SAVING)
+        };
+        let target = match fault {
+            Fault::None => spawn(&mut w, own, carried.clone()),
+            Fault::Missing => {
+                let id = spawn(&mut w, own, carried.clone());
+                w.arena.items.remove(id);
+                id
+            }
+            Fault::Floor => spawn(&mut w, own, floor),
+            Fault::WrongClass => spawn(&mut w, other, carried.clone()),
+        };
+        let partner = spawn(&mut w, other, carried);
+        if amulet_slot {
+            w.equipment.amulet = Some(target);
+            w.equipment.armor.push((ArmorSlot::Suit, partner));
+        } else {
+            w.equipment.armor.push((ArmorSlot::Suit, target));
+            w.equipment.amulet = Some(partner);
+        }
+        let ruleset = w.ruleset.clone();
+        NativePartitions::from_native(w)
+            .admit_references(&ruleset)
+            .map(|_| ())
+    }
+
+    /// F-EQ02-13: the amulet rule refuses exactly as the suit rule does.
+    #[test]
+    fn eq02_f13_amulet_admission_mirrors_the_suit_rule() {
+        for (fault, expected) in [
+            (Fault::None, Ok(())),
+            (Fault::Missing, Err(Error::Stale)),
+            (Fault::Floor, Err(Error::Invariant)),
+            (Fault::WrongClass, Err(Error::Invariant)),
+        ] {
+            assert_eq!(admit(true, fault), expected);
+            assert_eq!(admit(false, fault), expected);
+        }
     }
 }

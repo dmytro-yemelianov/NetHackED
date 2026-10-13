@@ -123,6 +123,7 @@ fn shared_stale_equipment_and_dressing_preview_preserves_law() {
             putting_on: true,
             turns_left: 4,
         }),
+        amulet: None,
     };
     let borrowed = law::BorrowedObjects {
         items: &w.arena.items,
