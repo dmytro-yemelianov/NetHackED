@@ -878,6 +878,9 @@
         "P11a-S1",
         "P11a-P1-BILL",
         "P11a-P1-PRE"
+      ],
+      "activation_dependencies": [
+        "P11a-P1-PRE-API1"
       ]
     },
     {
@@ -1449,7 +1452,13 @@
       ],
       "source_input_count": 589,
       "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
-      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/contract-gates/accepted.json"
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/contract-gates/accepted.json",
+      "implementation_child": "P11a-P1-PRE-API1",
+      "implementation_child_status": "accepted at aa9b373",
+      "cross_ref_notes": [
+        "G1 nohands HELD to HE07-zap-rehumanize (form identity); F-PRE-09 HELD to P11a-C1-IN1",
+        "P11a-P1 aggregate must record G1 as HE07-held before it closes"
+      ]
     },
     {
       "id": "HE02-zap-exercise",
@@ -2234,6 +2243,57 @@
       "repair_counters": {},
       "implementation_files": "none authorized here",
       "registered_by": "P11a-B1-PRE contract approval (candidate ledger_edits_requested_of_root e)"
+    },
+    {
+      "id": "P11a-P1-PRE-API1",
+      "parent": "P11a-P1-PRE",
+      "cross_refs": [
+        "DG06",
+        "EQ04",
+        "HE07",
+        "IN1"
+      ],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-12-p11a-p1-pre-contract/unit.json",
+      "dependencies": [
+        "P11a-P1-PRE",
+        "P11a-S1",
+        "P11a-P1-BILL",
+        "P11a-P1-BILL-API1",
+        "P11a-P1-BILL-SAVE1",
+        "P11a-B1-PRE-API1"
+      ],
+      "outcome": "Implementation of the P1-PRE guards on both production routes: G2 capacity refusal (Overtaxed/Overloaded, messages only, no draws/time/billing) and G4 usage fee (shk.c:5714-5732 draw order [rn2(3), rn2(3), hallucinated currency rn2(21), WIS rn2(19)], debit, one line, English literals). G1 nohands HELD to HE07. F-PRE-09 HELD to IN1. Path 3 keeps the no-fee default.",
+      "accepted_commit": "aa9b3736894348c75f5ad8fbf527053721a297f3",
+      "implementation_commit": "aa9b3736894348c75f5ad8fbf527053721a297f3",
+      "implementation_files": [
+        "crates/nethacked-sim/src/actions/wand.rs",
+        "crates/nethacked-sim/src/actions/wand/ports.rs",
+        "crates/nethacked-sim/src/actions/wand_legacy.rs",
+        "crates/nethacked-sim/src/billing.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/item_effects.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/item_effects.rs",
+        "crates/nethacked-sim/tests/selected_wand_tests.rs"
+      ],
+      "implementation_report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/implementation/report.md",
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/review/review-impl.txt",
+      "task_review_sha256": "6a5abf0556d0da225db69293d81dc2bb08e02c5ae790e627ee1d50f9d870dc18",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/final-gates/accepted.json",
+      "frozen_digest": "df84d1e0c01507b51064e097f2fbaeb01c7e591412279048a2797ed2378e120f",
+      "frozen_input_count": 592,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/review/review-impl.txt",
+      "repair_counters": {},
+      "deferred_minors": [
+        "G1 nohands HELD to HE07 (placeholder form id 1 from the polymorph quaff)",
+        "shk.c Deaf/muteshk guard unmodelled (always speaks)",
+        "dunce-cap Wis stand-in not modelled (attrib.c:1231-1232)",
+        "shop predicate interior-only, not C in_rooms edge squares (hack.c:3498-3560)",
+        "panic on currency sample >= 21 (creation.rs pattern)",
+        "Uk: the new lines are English-only"
+      ]
     }
   ],
   "inventory_coverage": {
@@ -2458,7 +2518,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "P11a-B1-PRE-API1 accepted at b0e65bb (cursed backfire composition on the legacy and facade zap routes; 29 b1_pre fixtures; workspace 1830/0; goldens unchanged; frozen digest 13659e94... over 592 inputs). P11a-B1 activation still needs UI03-zap-lifesave; P11a-C1-IN1 must widen S0 for zero-charge wands (H1) before its activation is complete. P11a-B1-V3 (zap_v3) remains audit_needed. Next: UI03-zap-lifesave and P11a-P1-PRE implementation are the remaining activation prerequisites; see the remaining-work survey in progress.md. No push.",
+  "next_action": "P11a-P1-PRE-API1 accepted at aa9b373 (capacity refusal and unpaid usage fee on both production zap routes; frozen digest df84d1e0... over 592 inputs; source_conformance_accepted true). Next: P11a-P1 aggregate audit (its exit names nohands/form: record G1 as HELD to HE07-zap-rehumanize before closing); then P11a-C1-IN1 implementation (signed gate; widen S0 for zero-charge wands). No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
