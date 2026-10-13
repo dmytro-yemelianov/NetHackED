@@ -225,13 +225,20 @@ fn empty_locale_and_polymorphed_creation_keep_their_existing_branches_without_dr
     empty.arena.items[wand].enchantment = -1;
     let mut expected_rng = empty.rng.clone();
     let events = empty.step_player_action(selected(wand));
+    // P11a-C1-IN1: the signed law (zap.c:2646, 2677-2679) through the LIFE
+    // finalizer; both lines are English literals (no Uk text yet).
     assert_eq!(
         snapshot(&events),
-        snapshot(&vec![GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::wand_empty(Locale::Uk).into()
-        }])
+        snapshot(&vec![
+            GameEvent::LogMessage {
+                text: "Nothing happens.".into()
+            },
+            GameEvent::LogMessage {
+                text: "The wand of striking turns to dust.".into()
+            }
+        ])
     );
-    assert_eq!(empty.arena.items[wand].enchantment, -1);
+    assert!(empty.arena.items.get(wand).is_none());
     assert_eq!(empty.scheduler.hero_energy, 108);
     assert_eq!(empty.rng.next_u64(), expected_rng.next_u64());
 

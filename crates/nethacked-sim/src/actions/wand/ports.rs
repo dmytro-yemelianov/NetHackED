@@ -62,6 +62,11 @@ pub trait Objects: ObjectFacts {
     }
     /// C `ESHK(shkp)->debit += tmp` (shk.c:5732). Default: no-op.
     fn record_usage_debit(&mut self, _creditor: BillCreditor, _amount: u32) {}
+    /// Whether this route applies the source signed charge law (zap.c:2514-2522)
+    /// to every valid wand. Default: the unsigned positive-only law.
+    fn source_charge_policy(&self) -> bool {
+        false
+    }
 }
 
 pub trait Actors {
@@ -186,6 +191,14 @@ pub trait TryObjects<E>: TryObjectFacts<E> {
     fn source_charge_policy(&self) -> bool {
         false
     }
+    /// Whether the algorithm itself samples the source wrest draw
+    /// (`rn2(WAND_WREST_CHANCE)`, zap.c:2516) and resolves the signed charge
+    /// for every valid wand, instead of delegating to [`Self::charge_attempt`].
+    /// Only the infallible production adapter opts in; it is effective only
+    /// together with [`Self::source_charge_policy`]. Default: delegate.
+    fn prescribes_charge_draw(&self) -> bool {
+        false
+    }
     fn charge_attempt(
         &mut self,
         _id: ItemId,
@@ -217,6 +230,12 @@ pub trait TryObjects<E>: TryObjectFacts<E> {
     }
 }
 impl<T: Objects> TryObjects<std::convert::Infallible> for InfalliblePort<'_, T> {
+    fn source_charge_policy(&self) -> bool {
+        self.0.source_charge_policy()
+    }
+    fn prescribes_charge_draw(&self) -> bool {
+        true
+    }
     fn backfire_policy(&self) -> bool {
         self.0.backfire_policy()
     }

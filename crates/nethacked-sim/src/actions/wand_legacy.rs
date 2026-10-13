@@ -137,6 +137,12 @@ impl Objects for LegacyObjects<'_> {
     fn record_usage_debit(&mut self, creditor: BillCreditor, amount: u32) {
         crate::billing::add_usage_debit(self.billing, creditor, amount);
     }
+    /// Both production routes (the legacy World and the item-effects facade)
+    /// apply the source signed charge law (zap.c:2514-2522) to every valid
+    /// wand; [`Objects::spend_positive_charge`] writes any signed charge.
+    fn source_charge_policy(&self) -> bool {
+        true
+    }
 }
 struct LegacyActors<'a> {
     actors: &'a mut ActorStorage,
@@ -806,14 +812,22 @@ pub(super) fn zap(
         }
         return events;
     }
-    match super::item_lifetime_legacy::finalize(world, survivor) {
-        Ok(Some(_)) => events.push(GameEvent::LogMessage {
-            text: "Your wand turns to dust.".into(),
-        }),
-        Ok(None) => {}
-        Err(_) => events.push(GameEvent::LogMessage {
+    // zap.c:2677-2679 `if (obj && obj->spe < 0)`: only a surviving
+    // negative-charge wand reaches the accepted LIFE finalizer, which emits
+    // the dust line itself. The filter keeps nonnegative survivors (including
+    // definition-less ones the finalizer would refuse before its sign check,
+    // world.rs:1001-1003) away from it.
+    let survivor = survivor.filter(|&id| {
+        world
+            .arena
+            .items
+            .get(id)
+            .is_some_and(|object| object.enchantment < 0)
+    });
+    if world.finalize_wand_lifetime(survivor, &mut events).is_err() {
+        events.push(GameEvent::LogMessage {
             text: "The wand cannot be retired: its accounting is inconsistent.".into(),
-        }),
+        });
     }
     events
 }

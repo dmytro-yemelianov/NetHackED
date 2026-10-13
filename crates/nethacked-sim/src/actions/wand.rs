@@ -42,6 +42,9 @@ fn message(text: impl Into<String>) -> Vec<GameEvent> {
     vec![GameEvent::LogMessage { text: text.into() }]
 }
 
+/// C `WAND_WREST_CHANCE` (hack.h:1411): the zero-charge wrest bound.
+const WAND_WREST_CHANCE: u32 = 121;
+
 /// C `currencies[]` (invent.c:1521-1543), verbatim and in order; a
 /// hallucinating hero's `currency()` rolls one of them (invent.c:1550).
 const CURRENCIES: [&str; 21] = [
@@ -227,11 +230,19 @@ pub fn try_zap_with_survivor<E>(
         } else {
             None
         };
+        // The source signed charge law (zap.c:2514-2522) applies to every
+        // valid wand only on the production routes, where the algorithm
+        // samples the wrest draw itself; false on every other port.
+        let prescribed = objects.source_charge_policy() && objects.prescribes_charge_draw();
         // Rust-only backfire preflight, before any charge, draw or time: a
         // backfire-eligible wand must be retirable before it can explode.
-        // The spe > 0 scope follows the branches reachable on these routes
-        // (C can also backfire after a zero-wrest; owned by P11a-C1-IN1).
-        if objects.backfire_policy() && wand.buc == Buc::Cursed && wand.enchantment > 0 {
+        // C reaches the backfire roll (zap.c:2647) after a positive charge
+        // or, where the signed law applies, after a zero-charge wrest
+        // (zap.c:2516-2520); a negative wand never reaches it.
+        if objects.backfire_policy()
+            && wand.buc == Buc::Cursed
+            && (wand.enchantment > 0 || (wand.enchantment == 0 && prescribed))
+        {
             if let Err(error) = objects.backfire_preflight(wid)? {
                 refusal = Some(WandRefusal::BackfireRetirement(error));
                 events.extend(message(
@@ -293,15 +304,36 @@ pub fn try_zap_with_survivor<E>(
                 }
             }
         }
+        // A zero-charge wand reaches the creation only after a wrest (the
+        // zero-fail branch returns below).
         let ordinary_creation = wand.buc == Buc::Uncursed
-            && wand.enchantment > 0
+            && (wand.enchantment > 0 || (wand.enchantment == 0 && prescribed))
             && resolved_id == Some(ItemKindId::WAN_CREATE_MONSTER)
             && !hero.polymorphed()?
             && !matches!(
                 geography.tile(player.coord)?,
                 Tile::Pool { frozen: false } | Tile::Moat
             );
-        let charge = if objects.source_charge_policy() {
+        let charge = if prescribed {
+            // C `zappable` (zap.c:2514-2522): `rn2(WAND_WREST_CHANCE)` is
+            // drawn only when spe == 0 (zap.c:2516, hack.h:1411).
+            let wrest = if wand.enchantment == 0 {
+                Some(rng.sample(WandDraw::Below(WAND_WREST_CHANCE))?)
+            } else {
+                None
+            };
+            let attempt =
+                match nethacked_core::artifacts_wands::wand_charge_attempt(wand.enchantment, wrest)
+                {
+                    Ok(attempt) => attempt,
+                    Err(error) => unreachable!("wrest draw matches the charge sign: {error:?}"),
+                };
+            // zap.c:2520 `wand->spe--`, including 0 -> -1 after a wrest.
+            if let nethacked_core::artifacts_wands::WandChargeAttempt::Ready { spe, .. } = attempt {
+                objects.spend_positive_charge(wid, spe)?;
+            }
+            Some(attempt)
+        } else if objects.source_charge_policy() {
             let supported = wand.buc == Buc::Uncursed
                 && resolved_id == Some(ItemKindId::WAN_FIRE)
                 && !hero.polymorphed()?

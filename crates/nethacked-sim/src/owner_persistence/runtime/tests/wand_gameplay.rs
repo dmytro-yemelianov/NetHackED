@@ -2,7 +2,7 @@ use super::super::*;
 use crate::owner_persistence::wand_ports::*;
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_types::{Buc, Coord, Direction, Tile};
-use rand::{RngCore, SeedableRng};
+use rand::{Rng, RngCore, SeedableRng};
 use wand_gameplay::*;
 fn fixture(name: &str, target: Option<&str>) -> (SimulationWorld, nethacked_arena::ItemId) {
     let mut w = SimulationWorld::new_with_seed(53);
@@ -45,15 +45,16 @@ fn fixture(name: &str, target: Option<&str>) -> (SimulationWorld, nethacked_aren
     (w, id)
 }
 fn bridge(w: &SimulationWorld) -> OwnerBridge {
-    let json = w.to_save_json().unwrap();
-    OwnerBridge::import_native(
-        &json,
-        json.len(),
+    bridge_with(
+        w,
         OwnerBridgeConfig::new(w.ruleset.clone(), w.ruleset_ref.clone())
             .unwrap()
             .with_wand_gameplay(),
     )
-    .unwrap()
+}
+fn bridge_with(w: &SimulationWorld, config: OwnerBridgeConfig) -> OwnerBridge {
+    let json = w.to_save_json().unwrap();
+    OwnerBridge::import_native(&json, json.len(), config).unwrap()
 }
 fn action(id: nethacked_arena::ItemId) -> WandGameplayAction {
     WandGameplayAction::Zap {
@@ -90,8 +91,11 @@ fn comparable_state(w: &SimulationWorld) -> serde_json::Value {
     sort_registry(&mut value);
     value
 }
-fn differential(mut w: SimulationWorld, id: nethacked_arena::ItemId) {
+fn differential(w: SimulationWorld, id: nethacked_arena::ItemId) {
     let b = bridge(&w);
+    differential_on(b, w, id);
+}
+fn differential_on(b: OwnerBridge, mut w: SimulationWorld, id: nethacked_arena::ItemId) {
     let reply = b.dispatch_wand(action(id)).unwrap();
     assert!(reply.error.is_none(), "{:?}", reply.error);
     let events = w.handle_zap_selected_wand(0, Some(id), Direction::East, 6);
@@ -125,10 +129,22 @@ fn native_gameplay_differential_beams_and_creation() {
 }
 #[test]
 fn native_gameplay_empty_and_cancel() {
+    // P11a-C1-IN1 decision (a2): the production route applies the signed
+    // charge law, while this test-only path keeps its default unsigned bridge.
+    // The zero-charge differential therefore uses the opt-in charge-attempt
+    // profile (an uncursed fire wand zapped East is supported) and a failed
+    // wrest draw, as wand_charge_attempts.rs `zero_failure_*` does.
     let (mut w, id) = fixture("wand of fire", None);
     w.arena.items[id].enchantment = 0;
     w.locale = nethacked_types::Locale::Uk;
-    differential(w, id);
+    assert_ne!(w.rng.clone().random_range(0..121_u32), 0);
+    let b = bridge_with(
+        &w,
+        OwnerBridgeConfig::new(w.ruleset.clone(), w.ruleset_ref.clone())
+            .unwrap()
+            .with_wand_charge_attempts(),
+    );
+    differential_on(b, w, id);
     let (w, _) = fixture("wand of fire", None);
     let b = bridge(&w);
     let r = b.dispatch_wand(WandGameplayAction::Cancel).unwrap();

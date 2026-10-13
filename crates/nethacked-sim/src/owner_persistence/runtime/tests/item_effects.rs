@@ -1296,3 +1296,236 @@ fn f_pre_10_facade_owner_row_carries_the_usage_debit() {
     let row = serde_json::to_value(reloaded.partitions().unwrap().billing.billing).unwrap();
     assert!(row.get("usage_debits").is_none(), "{row}");
 }
+
+// ---------------------------------------------------------------------------
+// P11a-C1-IN1 (F05, F06, F09, F10-zero): the facade item-effects zap applies
+// the source signed charge law and the borrowed LIFE dust twin bit-for-bit
+// like the legacy route (World finalizer), with RNG equality and a
+// capture/reconstruct round trip of the committed rows.
+// ---------------------------------------------------------------------------
+
+const IN1_NOTHING: &str = "Nothing happens.";
+const IN1_WREST: &str = "You wrest one last charge from the worn-out wand.";
+
+/// First seed from `from` accepted by an independent `random_range` oracle
+/// over the action-owned draws ([121], then [100] and d6 when reached).
+fn in1_seed(
+    from: u64,
+    accept: impl Fn(&mut rand_chacha::ChaCha8Rng) -> bool,
+) -> rand_chacha::ChaCha8Rng {
+    (from..from + 5_000_000)
+        .map(rand_chacha::ChaCha8Rng::seed_from_u64)
+        .find(|rng| accept(&mut rng.clone()))
+        .expect("bounded seed search")
+}
+
+/// The oracle (legacy vs facade), then the committed rows of a second facade
+/// run through capture/reconstruct equal the legacy world, RNG included.
+fn in1_zap(
+    w: &SimulationWorld,
+    selected: Option<ItemId>,
+) -> (item_effects::ItemEffectsReply, SimulationWorld) {
+    let (ast, action) = match selected {
+        None => (
+            ActionAst::ZapWand {
+                dir: Direction::East,
+                energy: 6,
+            },
+            ItemEffectAction::ZapWand {
+                dir: Direction::East,
+                energy: 6,
+            },
+        ),
+        Some(id) => {
+            let index = w
+                .arena
+                .items_carried_by(w.player_id)
+                .iter()
+                .position(|&item| item == id)
+                .unwrap() as u32;
+            (
+                ActionAst::ZapSelectedWand {
+                    item_index: index,
+                    expected_item: Some(id),
+                    dir: Direction::East,
+                    energy: 6,
+                },
+                ItemEffectAction::ZapSelectedWand {
+                    item_index: index,
+                    expected_item: Some(id),
+                    dir: Direction::East,
+                    energy: 6,
+                },
+            )
+        }
+    };
+    let (reply, legacy) = run_item_effect_oracle(w, ast, action.clone());
+    let bridge = install_bridge(w);
+    assert_eq!(
+        bridge.step_item_effect(action).unwrap().events,
+        reply.events
+    );
+    let reloaded = OwnerBridge::reconstruct(&bridge.capture().unwrap(), config(w)).unwrap();
+    let after = reloaded.export_native().unwrap();
+    assert_eq!(oracle_json(&after), oracle_json(&legacy));
+    assert_eq!(after.rng, legacy.rng);
+    (reply, legacy)
+}
+
+fn in1_dusts(events: &[GameEvent]) -> usize {
+    events
+        .iter()
+        .filter(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("dust")))
+        .count()
+}
+
+#[test]
+fn in1_f05_facade_negative_dust_matches_legacy() {
+    for (spe, buc, quantity, selected, billed) in [
+        (-1i8, Buc::Uncursed, 1u32, false, false),
+        (-1, Buc::Cursed, 3, true, true),
+        (-128, Buc::Blessed, 3, false, true),
+        (-128, Buc::Cursed, 1, true, false),
+    ] {
+        let case = format!("spe {spe} {buc:?} q{quantity} selected {selected} billed {billed}");
+        let mut w = b1_world();
+        // Fresh arena: carried order is spawn order; ZapWand takes the first.
+        let (chosen, other) = if selected {
+            let other = b1_wand(&mut w, Buc::Uncursed, 4);
+            (b1_wand(&mut w, buc, spe), other)
+        } else {
+            let chosen = b1_wand(&mut w, buc, spe);
+            (chosen, b1_wand(&mut w, Buc::Uncursed, 4))
+        };
+        w.arena.items[chosen].quantity = quantity;
+        if billed {
+            w.unpaid_items.push((chosen, 30));
+            w.record_bill_terms(
+                chosen,
+                crate::billing::BillTerms {
+                    billed_quantity: Some(quantity),
+                    unit_price: Some(40),
+                    creditor: None,
+                    legacy_base_cost: 30,
+                },
+            )
+            .unwrap();
+        }
+        w.wielded_item = Some(chosen);
+        w.hero.quivered_item = Some(chosen);
+        w.progress.last_reported_encumbrance = w.hero_encumbrance();
+        let rng = w.rng.clone();
+        let (reply, legacy) = in1_zap(&w, selected.then_some(chosen));
+        assert!(reply.spent_time, "{case}");
+        let dust = if quantity == 1 {
+            "The wand of fire turns to dust."
+        } else {
+            "The wands of fire turn to dust."
+        };
+        assert_eq!(
+            reply.events[..2],
+            [b1_log(IN1_NOTHING), b1_log(dust)],
+            "{case}"
+        );
+        assert_eq!(in1_dusts(&reply.events), 1, "{case}");
+        assert!(legacy.arena.items.get(chosen).is_none(), "{case}");
+        assert_eq!(legacy.arena.items[other].enchantment, 4, "{case}");
+        assert_eq!(
+            (legacy.wielded_item, legacy.hero.quivered_item),
+            (None, None)
+        );
+        assert!(legacy.unpaid_items.is_empty(), "{case}");
+        assert_eq!(legacy.billing.consumed.len(), usize::from(billed), "{case}");
+        if billed {
+            assert_eq!(legacy.billing.consumed[0].object.quantity, quantity);
+        }
+        // No action-owned draw: a Wait twin without the wand is identical.
+        let mut twin = w.clone();
+        twin.arena.items.remove(chosen);
+        twin.unpaid_items.clear();
+        twin.billing = legacy.billing.clone();
+        twin.wielded_item = None;
+        twin.hero.quivered_item = None;
+        assert_eq!(twin.rng, rng);
+        let twin_events = twin.step_player_action(ActionAst::Wait);
+        assert_eq!(reply.events[2..], twin_events[..], "{case}");
+        assert_eq!(oracle_json(&legacy), oracle_json(&twin), "{case}");
+    }
+}
+
+#[test]
+fn in1_f06_facade_zero_failed_wrest_spends_one_draw_like_legacy() {
+    use rand::Rng;
+    for (buc, draw, selected) in [
+        (Buc::Uncursed, 1u32, true),
+        (Buc::Cursed, 120, false),
+        (Buc::Cursed, 1, true),
+        (Buc::Uncursed, 120, false),
+    ] {
+        let case = format!("{buc:?} draw {draw} selected {selected}");
+        let mut w = b1_world();
+        let id = b1_wand(&mut w, buc, 0);
+        w.progress.last_reported_encumbrance = w.hero_encumbrance();
+        w.rng = in1_seed(0, |rng| rng.random_range(0..121u32) == draw);
+        let (reply, legacy) = in1_zap(&w, selected.then_some(id));
+        assert!(reply.spent_time, "{case}");
+        assert_eq!(reply.events[0], b1_log(IN1_NOTHING), "{case}");
+        assert_eq!(legacy.arena.items[id].enchantment, 0, "{case}");
+        // No backfire draw: a Wait twin advanced by exactly the wrest draw.
+        let mut twin = w.clone();
+        let _ = twin.rng.random_range(0..121u32);
+        let twin_events = twin.step_player_action(ActionAst::Wait);
+        assert_eq!(reply.events[1..], twin_events[..], "{case}");
+        assert_eq!(oracle_json(&legacy), oracle_json(&twin), "{case}");
+        assert_eq!(legacy.rng, twin.rng, "{case}");
+    }
+}
+
+#[test]
+fn in1_f10_facade_zero_cursed_wrest_without_backfire_dusts_like_legacy() {
+    use rand::Rng;
+    let mut w = b1_world();
+    let id = b1_wand(&mut w, Buc::Cursed, 0);
+    w.progress.last_reported_encumbrance = w.hero_encumbrance();
+    // [121 -> 0, 100 -> nonzero].
+    w.rng = in1_seed(0, |rng| {
+        rng.random_range(0..121u32) == 0 && rng.random_range(0..100u32) != 0
+    });
+    let (reply, legacy) = in1_zap(&w, None);
+    assert!(reply.spent_time);
+    assert_eq!(reply.events[0], b1_log(IN1_WREST));
+    assert!(matches!(reply.events[1], GameEvent::BeamPropagated { .. }));
+    assert_eq!(reply.events[2], b1_log("The wand of fire turns to dust."));
+    assert_eq!(in1_dusts(&reply.events), 1);
+    assert!(legacy.arena.items.get(id).is_none());
+}
+
+#[test]
+fn in1_f09_facade_zero_cursed_wrest_backfire_matches_legacy() {
+    use rand::Rng;
+    let mut w = b1_world();
+    let id = b1_wand(&mut w, Buc::Cursed, 0);
+    w.progress.last_reported_encumbrance = w.hero_encumbrance();
+    // [121 -> 0, 100 -> 0, d(1, 6) -> 6]; from the b1_pre recorded literal.
+    w.rng = in1_seed(98_634, |rng| {
+        rng.random_range(0..121u32) == 0
+            && rng.random_range(0..100u32) == 0
+            && rng.random_range(1..=6i32) == 6
+    });
+    let (reply, legacy) = in1_zap(&w, Some(id));
+    assert!(reply.spent_time);
+    assert_eq!(
+        reply.events[..2],
+        [
+            b1_log(IN1_WREST),
+            b1_log("The wand of fire suddenly explodes!")
+        ]
+    );
+    assert_eq!(in1_dusts(&reply.events), 0);
+    assert!(!reply
+        .events
+        .iter()
+        .any(|e| matches!(e, GameEvent::BeamPropagated { .. })));
+    assert!(legacy.arena.items.get(id).is_none());
+    assert_eq!(legacy.hero.base_hp, 44);
+}

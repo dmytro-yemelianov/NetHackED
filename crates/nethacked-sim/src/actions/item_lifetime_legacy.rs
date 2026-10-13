@@ -5,10 +5,9 @@ use crate::{
         bill_ledger, validate_bill_object, BillError, BillTerms, BillingState, WholeDisposal,
     },
     item_lifetime::{
-        clear_equipment, clear_reference, finalize_survivor, prepare_disposal, LifetimePort,
-        PreparedWholeDisposal,
+        clear_equipment, clear_reference, prepare_disposal, LifetimePort, PreparedWholeDisposal,
     },
-    ObjectTimerQueue, ObjectTimerTarget, SimulationWorld,
+    GameEvent, ObjectTimerQueue, ObjectTimerTarget,
 };
 use nethacked_arena::{ActorId, ItemId, ItemRecord, ItemStorage};
 use nethacked_data::ruleset::Ruleset;
@@ -79,8 +78,14 @@ impl LifetimePort for BorrowedLifetime<'_> {
     }
 }
 
-/// Partitioned entrypoint: owner execution supplies bounded facts and
-/// operations separately, so it never reconstructs a World.
+/// Partitioned twin of [`crate::SimulationWorld::finalize_wand_lifetime`]
+/// (world.rs:987-1063) for owner execution, which never reconstructs a
+/// World: C zap.c:2677-2679 for an explicitly surviving negative-charge wand.
+/// Same decision order: absent identity no-op, object validation, the
+/// nonnegative no-op, the definition name, the ledger, the cached-timer
+/// refusal, the disposal ticket, then the dust line before publication. Every
+/// refusal precedes any event or mutation; no RNG or time. The caller owns
+/// the AC recomputation (the World recomputes it when equipment changed).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn finalize_working<'a>(
     player: ActorId,
@@ -94,8 +99,56 @@ pub(crate) fn finalize_working<'a>(
     unpaid: &mut Vec<(ItemId, u32)>,
     cached: Vec<CachedBilling<'a>>,
     survivor: Option<ItemId>,
+    events: &mut Vec<GameEvent>,
 ) -> Result<Option<WholeDisposal>, BillError> {
-    let mut port = BorrowedLifetime {
+    let Some(target) = survivor else {
+        return Ok(None);
+    };
+    // Absent, reused-generation and already-retired identities are no-ops.
+    if !items.contains_key(target) {
+        return Ok(None);
+    }
+    let object = validate_bill_object(target, items, player, billing, ruleset)?;
+    // A surviving nonnegative-charge wand is unchanged.
+    if object.enchantment >= 0 {
+        return Ok(None);
+    }
+    let quantity = object.quantity;
+    let name = match &object.definition {
+        Some(identity) => ruleset.item_for_definition(identity),
+        None => ruleset.item(&object.name),
+    }
+    .ok_or(BillError::InvalidDefinition)?
+    .name
+    .clone();
+    let (base, receipt) = bill_ledger(
+        target,
+        unpaid,
+        billing,
+        cached.iter().flat_map(|(_, unpaid)| unpaid.iter()),
+        cached
+            .iter()
+            .any(|(items, _)| items.iter().any(|(id, _)| *id == target)),
+    )?;
+    if timers.entries().iter().any(
+        |timer| matches!(timer.target, ObjectTimerTarget::Cached { item, .. } if item == target),
+    ) {
+        return Err(BillError::LifecycleReferencesPresent);
+    }
+    let prepared = prepare_disposal(target, object, base, receipt)?;
+    // zap.c:2678 `Tobjnam(obj, "turn")`: canonical definition name, C
+    // makeplural on the leading noun of an " of " compound. English only.
+    let text = if quantity == 1 {
+        format!("The {name} turns to dust.")
+    } else {
+        let plural = match name.split_once(" of ") {
+            Some((head, tail)) => format!("{head}s of {tail}"),
+            None => format!("{name}s"),
+        };
+        format!("The {plural} turn to dust.")
+    };
+    events.push(GameEvent::LogMessage { text });
+    BorrowedLifetime {
         player,
         ruleset,
         items,
@@ -106,8 +159,9 @@ pub(crate) fn finalize_working<'a>(
         billing,
         unpaid,
         cached,
-    };
-    finalize_survivor(&mut port, survivor)
+    }
+    .publish(target, prepared)
+    .map(Some)
 }
 
 /// Read-only whole-retirement preflight for [`retire_working`]: the same
@@ -170,37 +224,50 @@ pub(crate) fn retire_working<'a>(
     port.publish(target, prepared)
 }
 
-pub(crate) fn finalize(
-    world: &mut SimulationWorld,
-    survivor: Option<ItemId>,
-) -> Result<Option<WholeDisposal>, BillError> {
-    finalize_working(
-        world.player_id,
-        &world.ruleset,
-        &mut world.arena.items,
-        &mut world.equipment,
-        &mut world.wielded_item,
-        &mut world.hero.quivered_item,
-        &mut world.object_timers,
-        &mut world.billing,
-        &mut world.unpaid_items,
-        world
-            .stored_levels
-            .iter()
-            .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
-            .collect(),
-        survivor,
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{actions::equipment::Dressing, ObjectTimerKind};
+    use crate::{actions::equipment::Dressing, ObjectTimerKind, SimulationWorld};
     use nethacked_arena::ItemLocation;
     use nethacked_core::ac::ArmorSlot;
     use nethacked_data::{CharacterConfig, ItemKindId};
-    use nethacked_types::{BranchId, Buc, Direction};
+    use nethacked_types::{BranchId, Buc, Coord, Direction};
+
+    /// [`finalize_working`] over the World's disjoint fields.
+    fn finalize(
+        world: &mut SimulationWorld,
+        survivor: Option<ItemId>,
+        events: &mut Vec<GameEvent>,
+    ) -> Result<Option<WholeDisposal>, BillError> {
+        finalize_working(
+            world.player_id,
+            &world.ruleset,
+            &mut world.arena.items,
+            &mut world.equipment,
+            &mut world.wielded_item,
+            &mut world.hero.quivered_item,
+            &mut world.object_timers,
+            &mut world.billing,
+            &mut world.unpaid_items,
+            world
+                .stored_levels
+                .iter()
+                .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
+                .collect(),
+            survivor,
+            events,
+        )
+    }
+    fn log(text: &str) -> GameEvent {
+        GameEvent::LogMessage { text: text.into() }
+    }
+    fn dust(quantity: u32) -> GameEvent {
+        log(if quantity == 1 {
+            "The wand of fire turns to dust."
+        } else {
+            "The wands of fire turn to dust."
+        })
+    }
 
     fn fixture() -> SimulationWorld {
         let mut world = SimulationWorld::new_with_character(33, CharacterConfig::default());
@@ -245,19 +312,21 @@ mod tests {
                 ObjectTimerKind::ReviveMonster,
             ),
             (ObjectTimerTarget::Active(other), ObjectTimerKind::RotCorpse),
-            (
-                ObjectTimerTarget::Cached {
-                    branch: BranchId::DungeonsOfDoom,
-                    depth: 3,
-                    item: target,
-                },
-                ObjectTimerKind::RotCorpse,
-            ),
+            // A cached timer naming the target is refused by the finalizer
+            // (world.rs:1018-1023); the unrelated one survives.
+            (cached(other), ObjectTimerKind::RotCorpse),
         ] {
             world
                 .object_timers
                 .start_at_preserving(target, kind, Some(9), true)
                 .unwrap();
+        }
+    }
+    fn cached(item: ItemId) -> ObjectTimerTarget {
+        ObjectTimerTarget::Cached {
+            branch: BranchId::DungeonsOfDoom,
+            depth: 3,
+            item,
         }
     }
     fn bytes(world: &SimulationWorld) -> Vec<u8> {
@@ -294,14 +363,16 @@ mod tests {
                 let scheduler = serde_json::to_vec(&world.scheduler).unwrap();
                 let rng = world.rng.get_word_pos();
                 let other_object = world.arena.items[other].clone();
+                let mut events = Vec::new();
                 assert_eq!(
-                    finalize(&mut world, Some(target)).unwrap(),
+                    finalize(&mut world, Some(target), &mut events).unwrap(),
                     Some(if liability == 0 {
                         WholeDisposal::Unbilled { origin: target }
                     } else {
                         WholeDisposal::RetainedBilled { origin: target }
                     })
                 );
+                assert_eq!(events, vec![dust(quantity)]);
                 assert!(world.arena.items.get(target).is_none());
                 assert_eq!(world.arena.items[other], other_object);
                 assert_eq!(world.wielded_item, None);
@@ -329,7 +400,12 @@ mod tests {
                     );
                 }
                 let after = bytes(&world);
-                assert_eq!(finalize(&mut world, Some(target)).unwrap(), None);
+                let mut again = Vec::new();
+                assert_eq!(
+                    finalize(&mut world, Some(target), &mut again).unwrap(),
+                    None
+                );
+                assert!(again.is_empty());
                 assert_eq!(bytes(&world), after);
             }
         }
@@ -352,10 +428,32 @@ mod tests {
         ));
         attach(&mut world, target, other);
         let before = bytes(&world);
+        let mut events = Vec::new();
         assert_eq!(
-            finalize(&mut world, Some(target)),
+            finalize(&mut world, Some(target), &mut events),
             Err(BillError::UnsupportedBillingScope)
         );
+        assert!(events.is_empty());
+        assert_eq!(bytes(&world), before);
+    }
+
+    #[test]
+    fn cached_timer_reference_refuses_before_any_event_or_cleanup() {
+        let mut world = fixture();
+        let target = wand(&mut world, 1, -1);
+        let other = wand(&mut world, 1, 3);
+        attach(&mut world, target, other);
+        world
+            .object_timers
+            .start_at_preserving(cached(target), ObjectTimerKind::RotCorpse, Some(9), true)
+            .unwrap();
+        let before = bytes(&world);
+        let mut events = Vec::new();
+        assert_eq!(
+            finalize(&mut world, Some(target), &mut events),
+            Err(BillError::LifecycleReferencesPresent)
+        );
+        assert!(events.is_empty());
         assert_eq!(bytes(&world), before);
     }
 
@@ -369,18 +467,140 @@ mod tests {
         world.wielded_item = Some(current);
         let before = bytes(&world);
         for survivor in [None, Some(stale), Some(current)] {
-            assert_eq!(finalize(&mut world, survivor).unwrap(), None);
+            let mut events = Vec::new();
+            assert_eq!(finalize(&mut world, survivor, &mut events).unwrap(), None);
+            assert!(events.is_empty());
             assert_eq!(bytes(&world), before);
         }
     }
 
+    /// E-TWIN: the borrowed twin (plus the caller-owned AC recomputation)
+    /// equals the accepted World finalizer on clones: result, events and
+    /// whole-world bytes, across quantity, liability, references, refusals
+    /// and no-ops.
     #[test]
-    fn existing_empty_negative_zap_does_not_admit_retirement() {
+    fn e_twin_borrowed_finalizer_matches_the_world_finalizer() {
+        let mut cases = 0;
+        for quantity in [1, 3] {
+            for liability in 0..3 {
+                for referenced in [false, true] {
+                    for variant in [
+                        "eligible",
+                        "zero",
+                        "positive",
+                        "absent",
+                        "cached timer",
+                        "receipt quantity",
+                        "duplicate ledger",
+                        "not carried",
+                        "unknown definition",
+                    ] {
+                        let mut world = fixture();
+                        let charges = match variant {
+                            "zero" => 0,
+                            "positive" => 4,
+                            _ => -1,
+                        };
+                        let target = wand(&mut world, quantity, charges);
+                        let other = wand(&mut world, 1, 7);
+                        if liability != 0 {
+                            world.unpaid_items.push((target, 30));
+                        }
+                        if liability == 2 {
+                            world
+                                .record_bill_terms(
+                                    target,
+                                    crate::billing::BillTerms {
+                                        billed_quantity: Some(quantity),
+                                        unit_price: Some(40),
+                                        creditor: None,
+                                        legacy_base_cost: 30,
+                                    },
+                                )
+                                .unwrap();
+                        }
+                        if referenced {
+                            attach(&mut world, target, other);
+                        }
+                        match variant {
+                            "absent" => {
+                                world.arena.items.remove(target);
+                            }
+                            "cached timer" => {
+                                world
+                                    .object_timers
+                                    .start_at_preserving(
+                                        cached(target),
+                                        ObjectTimerKind::ReviveMonster,
+                                        Some(9),
+                                        true,
+                                    )
+                                    .unwrap();
+                            }
+                            "receipt quantity" => {
+                                world.unpaid_items.retain(|(id, _)| *id != target);
+                                world.billing.live_terms.clear();
+                                world.unpaid_items.push((target, 30));
+                                world.billing.live_terms.push((
+                                    target,
+                                    crate::billing::BillTerms {
+                                        billed_quantity: Some(quantity + 1),
+                                        unit_price: Some(40),
+                                        creditor: None,
+                                        legacy_base_cost: 30,
+                                    },
+                                ));
+                            }
+                            "duplicate ledger" => {
+                                world.unpaid_items.push((target, 30));
+                                world.unpaid_items.push((target, 30));
+                            }
+                            "not carried" => {
+                                world.arena.items[target].location =
+                                    ItemLocation::Floor(Coord::new_unchecked(3, 3));
+                            }
+                            "unknown definition" => {
+                                world.arena.items[target].definition = None;
+                                world.arena.items[target].name =
+                                    "wand of unknown provenance".into();
+                            }
+                            _ => {}
+                        }
+                        world.recompute_hero_ac();
+                        let mut twin = world.clone();
+                        let (mut events, mut twin_events) = (Vec::new(), Vec::new());
+                        let result = world.finalize_wand_lifetime(Some(target), &mut events);
+                        let twin_result = finalize(&mut twin, Some(target), &mut twin_events);
+                        twin.recompute_hero_ac();
+                        let case = format!("q{quantity} l{liability} r{referenced} {variant}");
+                        assert_eq!(twin_result, result, "{case}");
+                        assert_eq!(twin_events, events, "{case}");
+                        assert!(bytes(&twin) == bytes(&world), "{case}");
+                        match variant {
+                            "eligible" => {
+                                assert!(result.unwrap().is_some(), "{case}");
+                                assert_eq!(events, vec![dust(quantity)], "{case}");
+                            }
+                            "zero" | "positive" | "absent" => {
+                                assert_eq!(result, Ok(None), "{case}");
+                            }
+                            _ => assert!(result.is_err(), "{case}"),
+                        }
+                        cases += 1;
+                    }
+                }
+            }
+        }
+        assert_eq!(cases, 2 * 3 * 2 * 9);
+    }
+
+    #[test]
+    fn existing_empty_negative_zap_admits_whole_retirement() {
         let mut world = fixture();
         let target = wand(&mut world, 3, -1);
         world.wielded_item = Some(target);
         let rng = world.rng.get_word_pos();
-        super::super::wand_legacy::zap(
+        let events = super::super::wand_legacy::zap(
             &mut world,
             super::super::wand::Selection::Selected {
                 index: 0,
@@ -389,9 +609,10 @@ mod tests {
             Direction::East,
             3,
         );
-        assert_eq!(world.arena.items[target].enchantment, -1);
-        assert_eq!(world.arena.items[target].quantity, 3);
-        assert_eq!(world.wielded_item, Some(target));
+        // zap.c:2646 then 2677-2679 through the accepted World finalizer.
+        assert_eq!(events, vec![log("Nothing happens."), dust(3)]);
+        assert!(world.arena.items.get(target).is_none());
+        assert_eq!(world.wielded_item, None);
         assert_eq!(world.rng.get_word_pos(), rng);
         assert!(world.billing.consumed.is_empty());
     }

@@ -1625,7 +1625,15 @@ fn execute_zap(
         .map_err(|_| owners::Error::Invariant)?;
         return Ok(events);
     }
-    match crate::actions::item_lifetime_legacy::finalize_working(
+    // zap.c:2677-2679, as the legacy route (wand_legacy.rs `zap`): only a
+    // surviving negative-charge wand reaches the LIFE twin, which emits the
+    // dust line itself; the AC is recomputed after the action (step 3).
+    let survivor = survivor.filter(|&id| {
+        obj.items
+            .get(id)
+            .is_some_and(|object| object.enchantment < 0)
+    });
+    if crate::actions::item_lifetime_legacy::finalize_working(
         h.player_id,
         &config.ruleset,
         &mut obj.items,
@@ -1637,14 +1645,13 @@ fn execute_zap(
         &mut bill.unpaid_items,
         cached_billing,
         survivor,
-    ) {
-        Ok(Some(_)) => events.push(GameEvent::LogMessage {
-            text: "Your wand turns to dust.".into(),
-        }),
-        Ok(None) => {}
-        Err(_) => events.push(GameEvent::LogMessage {
+        &mut events,
+    )
+    .is_err()
+    {
+        events.push(GameEvent::LogMessage {
             text: "The wand cannot be retired: its accounting is inconsistent.".into(),
-        }),
+        });
     }
     Ok(events)
 }

@@ -687,15 +687,23 @@ fn inconsistent(buc: Buc, spe: i8, duplicate: bool) -> (SimulationWorld, ItemId)
 
 #[test]
 fn f_b1_pre_15_inconsistent_accounting_refuses_before_the_charge() {
-    for duplicate in [false, true] {
-        let (mut w, id) = inconsistent(Buc::Cursed, 2, duplicate);
-        let pre = w.clone();
-        let events = w.step_player_action(zap());
-        assert_eq!(events, vec![log(REFUSAL)], "duplicate {duplicate}");
-        assert_eq!(w.arena.items[id].enchantment, 2);
-        assert_eq!(w.rng, pre.rng);
-        // Scheduler, items, billing, HP and everything else unchanged.
-        assert_eq!(state(&w), state(&pre));
+    // P11a-C1-IN1 widened S0: a cursed zero-charge wand can backfire after a
+    // wrest, so it is preflighted too (before the Below(121) draw).
+    for spe in [2, 0] {
+        for duplicate in [false, true] {
+            let (mut w, id) = inconsistent(Buc::Cursed, spe, duplicate);
+            let pre = w.clone();
+            let events = w.step_player_action(zap());
+            assert_eq!(
+                events,
+                vec![log(REFUSAL)],
+                "spe {spe} duplicate {duplicate}"
+            );
+            assert_eq!(w.arena.items[id].enchantment, spe);
+            assert_eq!(w.rng, pre.rng);
+            // Scheduler, items, billing, HP and everything else unchanged.
+            assert_eq!(state(&w), state(&pre));
+        }
     }
 }
 
@@ -710,16 +718,176 @@ fn f_b1_pre_15_controls_zap_as_today() {
         let twin = wait_twin(&pre, |t| t.arena.items[id].enchantment = 1);
         assert_twin(&w, &events, &events[..1], &twin);
 
-        // Cursed spe0 / spe-1: not tested by S0; empty-wand line + TIME.
-        for spe in [0, -1] {
-            let (mut w, id) = inconsistent(Buc::Cursed, spe, duplicate);
-            let pre = w.clone();
-            let events = w.step_player_action(zap());
-            let empty = log(nethacked_i18n::Messages::wand_empty(Locale::En));
-            assert_eq!(events[0], empty, "spe {spe}");
-            assert_eq!(w.arena.items[id].enchantment, spe);
-            let twin = wait_twin(&pre, |_| {});
-            assert_twin(&w, &events, &[empty], &twin);
-        }
+        // Cursed spe -1: not tested by S0 (no backfire after a failed
+        // charge); "Nothing happens." + TIME, then the dust finalizer refuses
+        // the inconsistent wand, which stays. Cursed spe 0 is refused by the
+        // widened S0 (f_b1_pre_15_inconsistent_accounting_refuses_before_the_charge).
+        let (mut w, id) = inconsistent(Buc::Cursed, -1, duplicate);
+        let pre = w.clone();
+        let events = w.step_player_action(zap());
+        let prefix = [
+            log("Nothing happens."),
+            log("The wand cannot be retired: its accounting is inconsistent."),
+        ];
+        assert_eq!(events[..2], prefix, "duplicate {duplicate}");
+        assert_eq!(w.arena.items[id].enchantment, -1);
+        let twin = wait_twin(&pre, |_| {});
+        assert_twin(&w, &events, &prefix, &twin);
     }
+}
+
+// ---------------------------------------------------------------------------
+// P11a-C1-IN1 F09 (H1) / F10-zero: a cursed zero-charge wand on the legacy
+// route wrests (zap.c:2516-2520), then reaches the backfire roll (zap.c:2647)
+// because the widened S0 preflighted it. The wrest, gate and die draws come
+// from an independent `random_range` oracle, never the production sampler.
+// ---------------------------------------------------------------------------
+
+const WREST: &str = "You wrest one last charge from the worn-out wand.";
+
+/// Action-owned draws for a zero-charge cursed wand: the wrest `rn2(121)`,
+/// the gate `rn2(100)`, `dice` faces `d(n, 6)` and the exercise `rn2(2)`.
+fn zero_script(rng: &ChaCha8Rng, dice: usize) -> (u32, u32, Vec<i32>, u32) {
+    let mut rng = rng.clone();
+    let wrest = rng.random_range(0..121u32);
+    let gate = rng.random_range(0..100u32);
+    let faces = (0..dice).map(|_| rng.random_range(1..=6i32)).collect();
+    let roll = rng.random_range(0..2u32);
+    (wrest, gate, faces, roll)
+}
+
+/// First seed from `from` whose zero-charge draws satisfy `accept`.
+fn zero_seed(from: u64, dice: usize, accept: impl Fn(u32, u32, &[i32], u32) -> bool) -> u64 {
+    (from..from + 5_000_000)
+        .find(|&seed| {
+            let (wrest, gate, faces, roll) = zero_script(&ChaCha8Rng::seed_from_u64(seed), dice);
+            accept(wrest, gate, &faces, roll)
+        })
+        .expect("bounded seed search")
+}
+
+fn zero_seeded(
+    from: u64,
+    dice: usize,
+    accept: impl Fn(u32, u32, &[i32], u32) -> bool,
+) -> ChaCha8Rng {
+    ChaCha8Rng::seed_from_u64(zero_seed(from, dice, accept))
+}
+
+/// `rng` advanced by the wrest, then (optionally) the gate, `dice` faces and
+/// the exercise roll.
+fn zero_advanced(rng: &ChaCha8Rng, gate: bool, dice: usize, exercise: bool) -> ChaCha8Rng {
+    let mut rng = rng.clone();
+    let _ = rng.random_range(0..121u32);
+    if gate {
+        let _ = rng.random_range(0..100u32);
+    }
+    for _ in 0..dice {
+        let _ = rng.random_range(1..=6i32);
+    }
+    if exercise {
+        let _ = rng.random_range(0..2u32);
+    }
+    rng
+}
+
+/// Recorded literals: the first matches of the bounded search from seed 0
+/// for wrest 0, gate 0 and face 6, with exercise roll 0 / 1.
+const WREST_GATE_FACE6: [u64; 2] = [98_634, 171_618];
+
+#[test]
+fn f09_zero_cursed_wrest_then_backfire_rolls_one_die_on_the_post_wrest_charge() {
+    for roll in [0u32, 1] {
+        let mut w = world();
+        let pid = w.player_id;
+        let id = wand(&mut w, Buc::Cursed, 0, 1);
+        let tier = pin_tier(&mut w);
+        // [121, 100, 6, 2]: wrest 0, gate 0, d(-1 + 2, 6) face 6, exercise.
+        let from = WREST_GATE_FACE6[roll as usize];
+        let seed = zero_seed(from, 1, |wrest, gate, faces, r| {
+            wrest == 0 && gate == 0 && faces == [6] && r == roll
+        });
+        assert_eq!(seed, from, "recorded literal for exercise roll {roll}");
+        w.rng = ChaCha8Rng::seed_from_u64(seed);
+        let pre = w.clone();
+
+        let events = w.step_player_action(zap());
+
+        let prefix = [log(WREST), explosion(1)];
+        assert_eq!(events[..2], prefix);
+        // No direction, effect or dust; the whole item is retired once.
+        no_beam_or_dust(&events);
+        assert!(w.arena.items.get(id).is_none());
+        // Raw 6 (no half physical damage): 50 -> 44.
+        assert_eq!(w.hero.base_hp, 44);
+        assert_eq!(w.arena.actors[pid].hp, 44);
+        assert!(!w.arena.actors[pid].is_dead);
+        assert_eq!(w.progress.attr_exercise[A_STR], -(roll as i8));
+        assert_eq!(w.progress.last_reported_encumbrance, tier);
+        let twin = wait_twin(&pre, |t| {
+            t.arena.items.remove(id);
+            set_hp(t, 44, 50);
+            t.progress.attr_exercise[A_STR] = -(roll as i8);
+            t.rng = zero_advanced(&pre.rng, true, 1, true);
+        });
+        assert_twin(&w, &events, &prefix, &twin);
+    }
+}
+
+#[test]
+fn f09_zero_cursed_fatal_backfire_stops_before_retirement_exercise_and_time() {
+    let mut w = world();
+    let pid = w.player_id;
+    let id = wand(&mut w, Buc::Cursed, 0, 1);
+    set_hp(&mut w, 6, 50);
+    pin_tier(&mut w);
+    w.rng = zero_seeded(WREST_GATE_FACE6[0], 1, |wrest, gate, faces, _| {
+        wrest == 0 && gate == 0 && faces == [6]
+    });
+    let pre = w.clone();
+
+    let events = w.step_player_action(zap());
+
+    assert_eq!(events, vec![log(WREST), explosion(1), log("You die...")]);
+    assert!(w.arena.actors[pid].is_dead);
+    // The wrested (-1) record is still carried: no retirement or dust.
+    let mut wrested = pre.arena.items[id].clone();
+    wrested.enchantment = -1;
+    assert_eq!(w.arena.items.get(id), Some(&wrested));
+    assert_eq!(w.billing, pre.billing);
+    assert_eq!(w.progress, pre.progress);
+    assert_eq!(
+        serde_json::to_value(w.scheduler).unwrap(),
+        serde_json::to_value(pre.scheduler).unwrap()
+    );
+    assert_eq!(w.rng, zero_advanced(&pre.rng, true, 1, false));
+}
+
+#[test]
+fn f10_zero_cursed_wrest_without_backfire_beams_then_turns_to_dust_once() {
+    let mut w = world();
+    let id = wand(&mut w, Buc::Cursed, 0, 1);
+    pin_tier(&mut w);
+    // [121, 100]: wrest 0, gate != 0; the beam is separately owned.
+    w.rng = zero_seeded(0, 0, |wrest, gate, _, _| wrest == 0 && gate != 0);
+    let pre = w.clone();
+
+    let events = w.step_player_action(zap());
+
+    assert_eq!(events[0], log(WREST));
+    assert!(matches!(events[1], GameEvent::BeamPropagated { .. }));
+    assert_eq!(events[2], log("The wand of fire turns to dust."));
+    assert_eq!(
+        events
+            .iter()
+            .filter(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("dust")))
+            .count(),
+        1
+    );
+    assert!(w.arena.items.get(id).is_none());
+    let twin = wait_twin(&pre, |t| {
+        t.arena.items.remove(id);
+        t.rng = zero_advanced(&pre.rng, true, 0, false);
+    });
+    assert_twin(&w, &events, &events[..3], &twin);
 }

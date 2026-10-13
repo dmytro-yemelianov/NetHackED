@@ -887,7 +887,7 @@ fn helpless_and_dressing_still_replace_selection_actions_with_wait() {
 /// P11a-P1-PRE-API1 public fixtures on the legacy route: the capacity refusal
 /// (zap.c:2636-2637; F-PRE-02, F-PRE-03 is the unchanged tests above) and the
 /// unpaid usage fee (zap.c:2642, shk.c:5687-5733; F-PRE-04..08, F-PRE-10).
-/// F-PRE-01 (nohands) is held to HE07 and F-PRE-09 to P11a-C1-IN1.
+/// F-PRE-01 (nohands) is held to HE07; F-PRE-09 is owned by P11a-C1-IN1.
 /// "Paid twin": the same world with the wand paid (no ledger tuple) and its
 /// RNG pre-advanced by the fee path's draws; the zap world must equal it
 /// whole-state (event log aside) once the fee's own effects are applied.
@@ -903,7 +903,7 @@ mod p1_pre {
 
     const KEEPER: Coord = Coord::new_unchecked(17, 10);
     const CAPACITY: &str = "You can't do that while carrying so much stuff.";
-    const EMPTY: &str = "Nothing happens. The wand is empty!";
+    const NOTHING: &str = "Nothing happens.";
 
     fn log(text: &str) -> GameEvent {
         GameEvent::LogMessage { text: text.into() }
@@ -1229,6 +1229,13 @@ mod p1_pre {
             let base = wand_base(&w);
             let id = unpaid(&mut w, spe, Buc::Uncursed, base);
             ready(&mut w);
+            // P11a-C1-IN1: the zero wand fails its wrest draw (independent
+            // oracle).
+            if spe == 0 {
+                assert_ne!(w.rng.clone().random_range(0..121u32), 0);
+            }
+            let mut snapshot = w.arena.items[id].clone();
+            snapshot.location = ItemLocation::Limbo;
             let action = selected(&w, id, true);
             let (events, twin, twin_events) =
                 step_twin(&mut w, action, None, |t| t.unpaid_items.clear());
@@ -1237,13 +1244,83 @@ mod p1_pre {
                 .iter()
                 .filter(|event| matches!(event, GameEvent::LogMessage { .. }))
                 .collect();
-            assert_eq!(lines, vec![&log(EMPTY)], "spe {spe}");
+            let dust = log("The wand of fire turns to dust.");
+            if spe == 0 {
+                assert_eq!(lines, vec![&log(NOTHING)], "spe {spe}");
+            } else {
+                assert_eq!(lines, vec![&log(NOTHING), &dust], "spe {spe}");
+            }
             assert_eq!(w.rng, twin.rng);
             assert_eq!(w.scheduler.turn, 1, "time spent");
             assert!(w.billing.usage_debits.is_empty());
-            assert_eq!(w.arena.items[id].enchantment, spe);
-            assert_eq!(w.unpaid_items, vec![(id, base)]);
+            if spe == 0 {
+                assert_eq!(w.arena.items[id].enchantment, spe);
+                assert_eq!(w.unpaid_items, vec![(id, base)]);
+            } else {
+                // zap.c:2677-2679: the unpaid wand becomes a consumed bill.
+                assert!(w.arena.items.get(id).is_none());
+                assert!(w.unpaid_items.is_empty());
+                assert_eq!(w.billing.consumed.len(), 1);
+                assert_eq!(w.billing.consumed[0].origin, id);
+                assert_eq!(w.billing.consumed[0].object, snapshot);
+            }
         }
+    }
+
+    /// F-PRE-09 (P11a-C1-IN1): an unpaid wand pays its usage fee for the
+    /// last charge; the later zero-charge wrest zap pays nothing
+    /// (shk.c:5695-5696), wrests (zap.c:2516-2520) and the -1 wand turns to
+    /// dust as a consumed bill with unknown terms, keeping the debit.
+    #[test]
+    fn f_pre_09_fee_then_wrest_dust_keeps_the_debit_and_consumes_the_bill() {
+        let (mut w, keeper) = shop_world();
+        let base = wand_base(&w);
+        let id = unpaid(&mut w, 1, Buc::Uncursed, base);
+        ready(&mut w);
+        let events = w.step_player_action(selected(&w, id, true));
+        assert!(mentions_fee(&events[..1]));
+        assert_eq!(w.arena.items[id].enchantment, 0);
+        let debits = vec![UsageDebit {
+            creditor: creditor(&w, keeper),
+            amount: 233,
+        }];
+        assert_eq!(w.billing.usage_debits, debits);
+        // [121 -> 0]: reseed to the first wrest seed (independent oracle).
+        w.rng = (0u64..100_000)
+            .map(ChaCha8Rng::seed_from_u64)
+            .find(|rng| rng.clone().random_range(0..121u32) == 0)
+            .expect("bounded seed search");
+        let mut snapshot = w.arena.items[id].clone();
+        snapshot.enchantment = -1;
+        snapshot.location = ItemLocation::Limbo;
+        let turn = w.scheduler.turn;
+        let events = w.step_player_action(selected(&w, id, true));
+        assert!(!mentions_fee(&events));
+        assert_eq!(
+            events[0],
+            log("You wrest one last charge from the worn-out wand.")
+        );
+        assert!(matches!(events[1], GameEvent::BeamPropagated { .. }));
+        assert_eq!(events[2], log("The wand of fire turns to dust."));
+        assert!(w.arena.items.get(id).is_none());
+        assert!(w.unpaid_items.is_empty());
+        assert!(w.billing.live_terms.is_empty());
+        assert_eq!(w.billing.consumed.len(), 1);
+        let record = &w.billing.consumed[0];
+        assert_eq!(record.origin, id);
+        assert_eq!(record.object, snapshot);
+        // billing.rs `unknown_bill_terms(base)`.
+        assert_eq!(
+            record.terms,
+            nethacked_sim::world::BillTerms {
+                billed_quantity: None,
+                unit_price: None,
+                creditor: None,
+                legacy_base_cost: base,
+            }
+        );
+        assert_eq!(w.billing.usage_debits, debits);
+        assert_eq!(w.scheduler.turn, turn + 1);
     }
 
     #[test]
@@ -1487,5 +1564,463 @@ mod p1_pre {
             .unwrap();
         let events = w.step_player_action(selected(&w, id, true));
         assert_eq!(events[0], log("\"Usage fee, 1 Triganic Pu.\""));
+    }
+}
+
+/// P11a-C1-IN1 public fixtures on the legacy route (zap.c:2514-2522,
+/// 2626-2683): the signed charge gate for every valid selected or first
+/// wand, failed attempts, the zero-charge wrest and negative-charge dust
+/// through the accepted LIFE finalizer. F-PRE-09 lives in `p1_pre`; the
+/// cursed zero-charge backfire (F09/F10) in tests/b1_pre_backfire_tests.rs;
+/// the facade twins in the item-effects oracle tests. Every wrest draw is an
+/// independent `random_range(0..121)` oracle, never the production sampler.
+mod in1 {
+    use super::*;
+    use nethacked_sim::world::BillTerms;
+    use nethacked_sim::{ObjectTimerKind, ObjectTimerTarget};
+
+    const NOTHING: &str = "Nothing happens.";
+    const WREST: &str = "You wrest one last charge from the worn-out wand.";
+
+    fn log(text: &str) -> GameEvent {
+        GameEvent::LogMessage { text: text.into() }
+    }
+
+    fn fire_dust(quantity: u32) -> GameEvent {
+        log(if quantity == 1 {
+            "The wand of fire turns to dust."
+        } else {
+            "The wands of fire turn to dust."
+        })
+    }
+
+    /// C `rn2(WAND_WREST_CHANCE)` (zap.c:2516, hack.h:1411).
+    fn wrest_draw(rng: &mut ChaCha8Rng) -> u32 {
+        rng.random_range(0..121u32)
+    }
+
+    /// Rewrites the records of `ids` into the carried snapshot order, so the
+    /// i-th id's record becomes the i-th carried item; returns the new ids.
+    fn ordered<const N: usize>(w: &mut SimulationWorld, ids: [ItemId; N]) -> [ItemId; N] {
+        let carried = w.arena.items_carried_by(w.player_id);
+        let records = ids.map(|id| w.arena.items[id].clone());
+        for (&id, record) in carried.iter().zip(records) {
+            w.arena.items[id] = record;
+        }
+        carried
+            .try_into()
+            .expect("exactly the arranged items are carried")
+    }
+
+    fn first_wand() -> ActionAst {
+        ActionAst::ZapWand {
+            dir: Direction::North,
+            energy: 999,
+        }
+    }
+
+    #[test]
+    fn f05_negative_wands_fail_then_turn_to_dust_whole() {
+        for spe in [-1i8, -128] {
+            for buc in [Buc::Uncursed, Buc::Blessed, Buc::Cursed] {
+                for quantity in [1u32, 3] {
+                    for by_index in [true, false] {
+                        for billed in [false, true] {
+                            let case = format!(
+                                "spe {spe} {buc:?} q{quantity} index {by_index} billed {billed}"
+                            );
+                            let mut w = identity_world(identity_rules());
+                            let other = spawn(&mut w, I::WAN_FIRE, 7, Buc::Uncursed);
+                            let chosen = spawn(&mut w, I::WAN_FIRE, spe, buc);
+                            // ZapWand takes the first wand: the chosen one.
+                            let (other, chosen) = if by_index {
+                                let [other, chosen] = ordered(&mut w, [other, chosen]);
+                                (other, chosen)
+                            } else {
+                                let [chosen, other] = ordered(&mut w, [chosen, other]);
+                                (other, chosen)
+                            };
+                            w.arena.items[chosen].quantity = quantity;
+                            let terms = BillTerms {
+                                billed_quantity: Some(quantity),
+                                unit_price: Some(40),
+                                creditor: None,
+                                legacy_base_cost: 30,
+                            };
+                            if billed {
+                                w.unpaid_items.push((chosen, 30));
+                                w.record_bill_terms(chosen, terms.clone()).unwrap();
+                            }
+                            w.wielded_item = Some(chosen);
+                            w.hero.quivered_item = Some(chosen);
+                            ready(&mut w);
+                            let rng = w.rng.clone();
+                            let other_record = w.arena.items[other].clone();
+                            let mut snapshot = w.arena.items[chosen].clone();
+                            snapshot.location = ItemLocation::Limbo;
+                            let action = if by_index {
+                                selected(&w, chosen, true)
+                            } else {
+                                first_wand()
+                            };
+
+                            let events = w.step_player_action(action);
+
+                            // zap.c:2646, then 2677-2679; no effect, backfire or
+                            // direction, no draw, one NORMAL_SPEED action.
+                            assert_eq!(
+                                events,
+                                vec![
+                                    log(NOTHING),
+                                    fire_dust(quantity),
+                                    GameEvent::TurnAdvanced { turn: 1 }
+                                ],
+                                "{case}"
+                            );
+                            // The whole generation is gone, never q3 -> q2.
+                            assert!(w.arena.items.get(chosen).is_none(), "{case}");
+                            assert_eq!(w.arena.items[other], other_record, "{case}");
+                            assert_eq!((w.wielded_item, w.hero.quivered_item), (None, None));
+                            assert_eq!(w.arena.actors[w.player_id].ac, w.compute_hero_ac());
+                            assert_eq!(w.rng, rng, "{case}");
+                            assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), (1, 12));
+                            assert!(w.unpaid_items.is_empty(), "{case}");
+                            assert!(w.billing.live_terms.is_empty(), "{case}");
+                            if billed {
+                                assert_eq!(w.billing.consumed.len(), 1, "{case}");
+                                let record = &w.billing.consumed[0];
+                                assert_eq!(record.origin, chosen);
+                                assert_eq!(record.object, snapshot, "{case}");
+                                assert_eq!(record.object.quantity, quantity);
+                                assert_eq!(record.terms, terms);
+                            } else {
+                                assert!(w.billing.consumed.is_empty(), "{case}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn f06_zero_charge_failed_wrest_spends_exactly_one_draw_and_one_action() {
+        for buc in [Buc::Uncursed, Buc::Cursed] {
+            for draw in [1u32, 120] {
+                for by_index in [true, false] {
+                    let case = format!("{buc:?} draw {draw} index {by_index}");
+                    let mut w = identity_world(identity_rules());
+                    let chosen = spawn(&mut w, I::WAN_FIRE, 0, buc);
+                    ready(&mut w);
+                    // [121]: bounded search for the prescribed failing draw.
+                    w.rng = (0u64..100_000)
+                        .map(ChaCha8Rng::seed_from_u64)
+                        .find(|rng| wrest_draw(&mut rng.clone()) == draw)
+                        .expect("bounded seed search");
+                    let mut expected = w.rng.clone();
+                    assert_eq!(wrest_draw(&mut expected), draw);
+                    let before = w.arena.items[chosen].clone();
+                    let action = if by_index {
+                        selected(&w, chosen, true)
+                    } else {
+                        first_wand()
+                    };
+                    let mut restored = load(&w);
+
+                    let events = w.step_player_action(action.clone());
+
+                    assert_eq!(events, restored.step_player_action(action), "{case}");
+                    // No backfire draw or effect: exactly one draw consumed.
+                    assert_eq!(
+                        events,
+                        vec![log(NOTHING), GameEvent::TurnAdvanced { turn: 1 }],
+                        "{case}"
+                    );
+                    assert_eq!(w.arena.items[chosen], before, "{case}");
+                    assert_eq!(w.rng, expected, "{case}");
+                    assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), (1, 12));
+                    assert_eq!(save(&w), save(&restored), "{case}");
+                }
+            }
+        }
+    }
+
+    /// Recorded literals: the first seeds (bounded search from 0) whose
+    /// wrest draw is 0 and whose creation count (makemon.c `rn2(23)`, then
+    /// `rn2(7) + 2`) yields 1, 2 and 8.
+    const WREST_CREATE: [(u32, u64); 3] = [(1, 63), (2, 6385), (8, 14269)];
+
+    fn wrest_create_seed(from: u64, quantity: u32) -> u64 {
+        (from..from + 5_000_000)
+            .find(|&seed| {
+                let mut rng = ChaCha8Rng::seed_from_u64(seed);
+                wrest_draw(&mut rng) == 0 && count(&mut rng) == quantity
+            })
+            .expect("bounded seed search")
+    }
+
+    /// F07 (count 1) and F08 (counts 2 and 8): a zero-charge uncursed
+    /// canonical create-monster wand wrests, creates through the accepted P10
+    /// native order, then turns to dust before the turn tick.
+    #[test]
+    fn f07_f08_zero_create_monster_wrests_creates_then_turns_to_dust() {
+        for (quantity, literal) in WREST_CREATE {
+            let seed = wrest_create_seed(literal, quantity);
+            assert_eq!(seed, literal, "recorded literal for count {quantity}");
+            let mut w = world(rules(), seed);
+            w.arena.items.clear();
+            let first = spawn(&mut w, I::WAN_FIRE, 7, Buc::Uncursed);
+            let chosen = spawn(&mut w, I::WAN_CREATE_MONSTER, 0, Buc::Uncursed);
+            let [first, chosen] = ordered(&mut w, [first, chosen]);
+            let action = selected(&w, chosen, true);
+            let mut restored = load(&w);
+            let mut oracle = w.rng.clone();
+            assert_eq!(wrest_draw(&mut oracle), 0);
+            assert_eq!(count(&mut oracle), quantity);
+            let mut occupied = HashSet::new();
+            occupied.insert(HERO);
+            let mut expected = Vec::new();
+            for _ in 0..quantity {
+                let c = placement(&mut oracle, |c, _| !occupied.contains(&c)).unwrap();
+                occupied.insert(c);
+                expected.push((c, initialize(&mut oracle, 1)));
+            }
+            allocations(&mut oracle, quantity as usize);
+            let first_record = w.arena.items[first].clone();
+            let turn = w.scheduler.turn;
+
+            let events = w.step_player_action(action.clone());
+
+            assert_eq!(events, restored.step_player_action(action));
+            assert!(!events
+                .iter()
+                .any(|event| matches!(event, GameEvent::BeamPropagated { .. })));
+            let dust = log("The Owned rod turns to dust.");
+            let logs: Vec<_> = events
+                .iter()
+                .filter(|event| matches!(event, GameEvent::LogMessage { .. }))
+                .collect();
+            assert_eq!(logs, vec![&log(WREST), &dust], "count {quantity}");
+            // Wrest first; dust after the effects, before the turn tick.
+            assert_eq!(events[0], log(WREST));
+            let dust_at = events.iter().position(|e| *e == dust).unwrap();
+            let tick_at = events
+                .iter()
+                .position(|e| matches!(e, GameEvent::TurnAdvanced { .. }))
+                .unwrap();
+            assert!(dust_at < tick_at, "{events:?}");
+            let actual = actors(&w);
+            assert_eq!(actual.len(), quantity as usize);
+            for ((_, actor), (coord, hp)) in actual.iter().zip(expected) {
+                assert_eq!(
+                    (actor.coord, actor.level, actor.hp, actor.max_hp),
+                    (coord, 3, hp, hp)
+                );
+                assert_eq!(actor.name, "Owned candidate");
+            }
+            assert_eq!(w.rng, oracle);
+            assert_eq!(w.scheduler.turn, turn + 1);
+            assert_eq!(w.scheduler.hero_energy, 12);
+            assert!(w.arena.items.get(chosen).is_none());
+            assert_eq!(w.arena.items[first], first_record);
+            assert_eq!(save(&w), save(&restored));
+        }
+    }
+
+    #[test]
+    fn f12_every_valid_identity_shares_the_signed_law_and_definition_dust() {
+        for variant in ["canonical", "custom", "oldload", "first"] {
+            for charge in [-1i8, 0] {
+                let case = format!("{variant} charge {charge}");
+                let mut w = identity_world(identity_rules());
+                let other = spawn(&mut w, I::WAN_FIRE, 7, Buc::Uncursed);
+                let chosen = identity_wand(
+                    &mut w,
+                    variant == "custom",
+                    "wand of create monster cold death secret door",
+                );
+                let (other, chosen) = if variant == "first" {
+                    let [chosen, other] = ordered(&mut w, [chosen, other]);
+                    (other, chosen)
+                } else {
+                    let [other, chosen] = ordered(&mut w, [other, chosen]);
+                    (other, chosen)
+                };
+                if variant == "oldload" {
+                    w.arena.items[chosen].definition = None;
+                    w.arena.items[chosen].name = "Owned rod".into();
+                }
+                w.arena.items[chosen].enchantment = charge;
+                ready(&mut w);
+                let mut oracle = w.rng.clone();
+                if charge == 0 {
+                    assert_ne!(wrest_draw(&mut oracle), 0, "{case}: zero-fail seed");
+                }
+                let other_record = w.arena.items[other].clone();
+                let action = if variant == "first" {
+                    first_wand()
+                } else {
+                    selected(&w, chosen, true)
+                };
+                let mut restored = load(&w);
+
+                let events = w.step_player_action(action.clone());
+
+                assert_eq!(events, restored.step_player_action(action), "{case}");
+                let tick = GameEvent::TurnAdvanced { turn: 1 };
+                if charge < 0 {
+                    // Named from the definition, never the display name.
+                    let dust = if variant == "custom" {
+                        "The Pack ROD turns to dust."
+                    } else {
+                        "The Owned rod turns to dust."
+                    };
+                    assert_eq!(events, vec![log(NOTHING), log(dust), tick], "{case}");
+                    assert!(w.arena.items.get(chosen).is_none(), "{case}");
+                } else {
+                    assert_eq!(events, vec![log(NOTHING), tick], "{case}");
+                    assert_eq!(w.arena.items[chosen].enchantment, 0, "{case}");
+                }
+                assert_eq!(w.rng, oracle, "{case}");
+                assert_eq!(w.arena.items[other], other_record, "{case}");
+                assert_eq!(save(&w), save(&restored), "{case}");
+            }
+        }
+        // An unknown explicit identity never falls back (accepted S1
+        // refusal): no charge, draw or time at any sign.
+        for charge in [-1i8, 0] {
+            let mut w = identity_world(identity_rules());
+            let chosen = identity_wand(&mut w, false, "Owned rod");
+            w.arena.items[chosen].enchantment = charge;
+            w.arena.items[chosen].definition = Some(ItemDefinition::Custom("missing key".into()));
+            let action = selected(&w, chosen, true);
+            no_time(
+                &mut w,
+                action,
+                "You cannot zap that wand: its definition is unavailable.",
+            );
+            assert_eq!(w.arena.items[chosen].enchantment, charge);
+        }
+    }
+
+    #[test]
+    fn f13_dust_clears_wield_quiver_and_timers_and_keeps_the_first_wand() {
+        for by_index in [true, false] {
+            let mut w = identity_world(identity_rules());
+            let other = spawn(&mut w, I::WAN_FIRE, 7, Buc::Uncursed);
+            let chosen = spawn(&mut w, I::WAN_FIRE, -1, Buc::Cursed);
+            let (other, chosen) = if by_index {
+                let [other, chosen] = ordered(&mut w, [other, chosen]);
+                (other, chosen)
+            } else {
+                let [chosen, other] = ordered(&mut w, [chosen, other]);
+                (other, chosen)
+            };
+            w.wielded_item = Some(chosen);
+            w.hero.quivered_item = Some(chosen);
+            for id in [chosen, other] {
+                w.start_object_timer(ObjectTimerTarget::Active(id), ObjectTimerKind::RotCorpse, 9)
+                    .unwrap();
+            }
+            ready(&mut w);
+            let other_record = w.arena.items[other].clone();
+            let action = if by_index {
+                selected(&w, chosen, true)
+            } else {
+                first_wand()
+            };
+
+            let events = w.step_player_action(action);
+
+            assert_eq!(events[..2], [log(NOTHING), fire_dust(1)]);
+            assert!(w.arena.items.get(chosen).is_none());
+            assert_eq!((w.wielded_item, w.hero.quivered_item), (None, None));
+            assert_eq!(w.arena.actors[w.player_id].ac, w.compute_hero_ac());
+            let timers: Vec<_> = w.object_timers.entries().iter().map(|t| t.target).collect();
+            assert_eq!(timers, vec![ObjectTimerTarget::Active(other)]);
+            assert_eq!(w.arena.items[other], other_record);
+            assert_eq!(w.scheduler.turn, 1);
+        }
+    }
+
+    #[test]
+    fn f14_nonpositive_active_and_cached_signed_saves_continue_canonically() {
+        for oldsave in [false, true] {
+            let mut original = identity_world(identity_rules());
+            let mut active = Vec::new();
+            let mut cached = Vec::new();
+            for charge in [-128i8, -1, 0] {
+                let id = spawn(&mut original, I::WAN_FIRE, charge, Buc::Uncursed);
+                original.arena.items[id].recharged = 3;
+                active.push((id, charge));
+                let cached_id = spawn(&mut original, I::WAN_FIRE, charge, Buc::Uncursed);
+                let mut record = original.arena.items.remove(cached_id).unwrap();
+                record.location = ItemLocation::Floor(HERO);
+                record.recharged = 3;
+                cached.push((cached_id, record));
+            }
+            original.stored_levels.push((
+                (BranchId::DungeonsOfDoom, 8),
+                nethacked_sim::world::StoredLevel {
+                    level: original.level.clone(),
+                    monsters: vec![],
+                    items: cached,
+                    unpaid_items: vec![],
+                },
+            ));
+            ready(&mut original);
+            let mut wire = save(&original);
+            if oldsave {
+                omit_definitions(&mut wire);
+            }
+            let mut direct = SimulationWorld::from_save_json(
+                &wire.to_string(),
+                original.ruleset.clone(),
+                &original.ruleset_ref,
+            )
+            .unwrap();
+            assert_eq!(save(&direct), wire);
+            assert_eq!(direct.arena.items_carried_by(direct.player_id).len(), 3);
+            let cached_before = serde_json::to_value(&direct.stored_levels).unwrap();
+            let mut restored = load(&direct);
+            for (id, charge) in &active {
+                let case = format!("oldsave {oldsave} charge {charge}");
+                let mut oracle = direct.rng.clone();
+                let wrested = *charge == 0 && wrest_draw(&mut oracle) == 0;
+                if *charge != 0 {
+                    oracle = direct.rng.clone();
+                }
+                let turn = direct.scheduler.turn;
+                let mut action = selected(&direct, *id, true);
+                if let ActionAst::ZapSelectedWand { energy, .. } = &mut action {
+                    *energy = 6;
+                }
+
+                let events = direct.step_player_action(action.clone());
+
+                assert_eq!(events, restored.step_player_action(action), "{case}");
+                assert_eq!(events[0], log(if wrested { WREST } else { NOTHING }));
+                if *charge < 0 || wrested {
+                    assert!(events.contains(&fire_dust(1)), "{case}");
+                    assert!(direct.arena.items.get(*id).is_none(), "{case}");
+                } else {
+                    // Retained at 0, no clamp; the recharge counter is kept.
+                    assert_eq!(direct.arena.items[*id].enchantment, 0, "{case}");
+                    assert_eq!(direct.arena.items[*id].recharged, 3, "{case}");
+                    assert_eq!(direct.rng, oracle, "{case}");
+                }
+                assert_eq!(direct.rng, restored.rng, "{case}");
+                assert_eq!(direct.scheduler.turn, turn + 1, "{case}");
+                assert_eq!(direct.scheduler.hero_energy, 12, "{case}");
+                assert_eq!(api1_canonical_save(&direct), api1_canonical_save(&restored));
+                // Cached copies cannot be selected and survive the active zap.
+                assert_eq!(
+                    serde_json::to_value(&direct.stored_levels).unwrap(),
+                    cached_before,
+                    "{case}"
+                );
+                restored = load(&restored);
+            }
+        }
     }
 }
