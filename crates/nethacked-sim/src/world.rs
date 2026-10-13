@@ -1808,6 +1808,87 @@ impl SimulationWorld {
     }
 }
 
+/// C `AVAL` (attrib.c:486): exercise saturation bound.
+const AVAL: i32 = 50;
+
+/// Typed result of [`SimulationWorld::exercise_str_abuse`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StrExerciseOutcome {
+    /// Polymorphed hero (attrib.c:496-497): no draw, no state change, no
+    /// encumbrance callback.
+    Polymorphed,
+    /// `abs(AEXE(A_STR)) >= AVAL` (attrib.c:499): no draw, no state change;
+    /// the encumbrance callback still ran.
+    Saturated,
+    /// Exactly one `rn2(2)` drawn; `AEXE(A_STR)` decreased by `roll`; the
+    /// encumbrance callback ran.
+    Drawn { roll: u32 },
+}
+
+impl SimulationWorld {
+    /// C `exercise(A_STR, FALSE)` (attrib.c:491-518) for the wand-backfire
+    /// call site (zap.c:2649) only. Unpolymorphed with
+    /// `abs(AEXE(A_STR)) < AVAL`: one `rn2(2)` from `self.rng`, subtracted
+    /// from `AEXE(A_STR)`; base/current strength is never changed. Then, on
+    /// every unpolymorphed path (`svm.moves > 0` always holds sim-side),
+    /// `encumber_msg()`. Emits no exercise message (`debugpline` is not a
+    /// gameplay log). Not wired into any gameplay path.
+    pub fn exercise_str_abuse(&mut self, events: &mut Vec<GameEvent>) -> StrExerciseOutcome {
+        use crate::progress::A_STR;
+        // attrib.c:496-497: no physical exercise while polymorphed.
+        if self.hero.polymorph.is_some() {
+            return StrExerciseOutcome::Polymorphed;
+        }
+        let before = self.progress.attr_exercise[A_STR];
+        let outcome = if i32::from(before).abs() < AVAL {
+            // attrib.c:509 FALSE arm: `AEXE(i) += -rn2(2)`.
+            let roll = self.rng.random_range(0..2u32);
+            self.progress.attr_exercise[A_STR] = before - i8::from(roll != 0);
+            StrExerciseOutcome::Drawn { roll }
+        } else {
+            StrExerciseOutcome::Saturated
+        };
+        // attrib.c:516-517.
+        self.encumber_msg(events);
+        outcome
+    }
+
+    /// C `encumber_msg()` (pickup.c:1978-2019): report a change of
+    /// `near_capacity()` (here [`Self::hero_encumbrance`]) since the last
+    /// report, then remember the new tier. `stagger()` is the fixed verb
+    /// "stagger" (the caller is never polymorphed). English only.
+    fn encumber_msg(&mut self, events: &mut Vec<GameEvent>) {
+        use nethacked_core::inventory::EncumbranceTier as Cap;
+        let newcap = self.hero_encumbrance();
+        let oldcap = self.progress.last_reported_encumbrance;
+        let text = if oldcap < newcap {
+            Some(match newcap {
+                Cap::Burdened => "Your movements are slowed slightly because of your load.",
+                Cap::Stressed => "You rebalance your load.  Movement is difficult.",
+                Cap::Strained => "You stagger under your heavy load.  Movement is very hard.",
+                Cap::Overtaxed => "You can barely move a handspan with this load!",
+                Cap::Overloaded | Cap::Unencumbered => {
+                    "You can't even move a handspan with this load!"
+                }
+            })
+        } else if oldcap > newcap {
+            match newcap {
+                Cap::Unencumbered => Some("Your movements are now unencumbered."),
+                Cap::Burdened => Some("Your movements are only slowed slightly by your load."),
+                Cap::Stressed => Some("You rebalance your load.  Movement is still difficult."),
+                Cap::Strained => Some("You stagger under your load.  Movement is still very hard."),
+                Cap::Overtaxed | Cap::Overloaded => None,
+            }
+        } else {
+            None
+        };
+        if let Some(text) = text {
+            say(events, text);
+        }
+        self.progress.last_reported_encumbrance = newcap;
+    }
+}
+
 fn say(events: &mut Vec<GameEvent>, text: &str) {
     events.push(GameEvent::LogMessage {
         text: text.to_string(),
@@ -1937,5 +2018,61 @@ mod eq03_losehp_differential_tests {
             differential(world_with(Some((3, 10)), 0, 20), 5, false),
             LoseHpOutcome::HeldUnhealthyForm
         );
+    }
+}
+
+/// F-HE02-10 (Famine half): the Famine caller (ad_effects.rs, A_CON) keeps
+/// the pre-HE02 `exercise_attr` helper, a documented known mismatch with C
+/// `exercise()`: same messages, no AEXE change, no extra RNG draw.
+#[cfg(test)]
+mod he02_famine_helper_tests {
+    use super::*;
+    use nethacked_types::{Attack, AttackType, DamageType, Locale};
+
+    /// Relies on three facts of the current `hero_ad_damage`: (1) the Famine
+    /// arm ignores attacker identity beyond its name, so a renamed clone of
+    /// the hero's record (with the hero's ActorId) stands in for Famine;
+    /// (2) armpro is 0 because equipment is cleared, so `hero_negates` never
+    /// negates; (3) the arm makes no draw other than that one `rn2(10)`.
+    #[test]
+    fn f_he02_10_famine_caller_output_unchanged() {
+        let mut world = SimulationWorld::new_with_seed(7);
+        world.locale = Locale::En;
+        world.equipment = Default::default();
+        world.hero.polymorph = None;
+        let mut attacker = world.arena.actors[world.player_id].clone();
+        attacker.name = "Famine".into();
+        let attack = Attack {
+            at: AttackType::Touch,
+            ad: DamageType::Famine,
+            n: 8,
+            d: 8,
+        };
+        let nutrition = world.player_nutrition;
+        let progress = world.progress.clone();
+        let mut reference_rng = world.rng.clone();
+        // hero_negates: one rn2(10) < 3 * armpro (armpro 0: never negated).
+        let _ = reference_rng.random_range(0..10u32);
+        let mut events = Vec::new();
+        let pid = world.player_id;
+        let _ = world.hero_ad_effect(&attacker, pid, &attack, 5, &mut events);
+        let texts: Vec<_> = events
+            .iter()
+            .filter_map(|e| match e {
+                GameEvent::LogMessage { text } => Some(text.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            texts,
+            [
+                "Famine reaches out, and your body shrivels!",
+                "You feel sicker!",
+                "You feel very hungry.",
+            ]
+        );
+        assert_eq!(world.progress, progress);
+        assert_eq!(world.player_nutrition, nutrition - 40);
+        assert_eq!(world.rng, reference_rng);
     }
 }
