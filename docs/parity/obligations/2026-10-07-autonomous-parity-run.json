@@ -1153,7 +1153,8 @@
         "P11a-P1: H9",
         "charge-contract rng_contract.exercise.source drift corrected (zap.c:2604-2614, 2647-2652; attrib.c:486-518)",
         "LIFE-API1 finalizer unchanged (dust-only, charge<0); backfire retirement is B1-PRE-API1's over the reused whole-disposal machinery"
-      ]
+      ],
+      "implementation_child_status": "P11a-B1-PRE-API1 accepted at b0e65bb"
     },
     {
       "id": "P11a-C1-IN1",
@@ -2174,7 +2175,7 @@
         "UI03",
         "UI04"
       ],
-      "state": "audit_needed",
+      "state": "accepted",
       "contract": "docs/parity/obligations/2026-10-13-p11a-b1-pre-contract/unit.json",
       "dependencies": [
         "P11a-B1-PRE",
@@ -2185,21 +2186,37 @@
         "P11a-S1",
         "P11a-P1-BILL-API1"
       ],
-      "outcome": "Implementation of the B1-PRE backfire composition: S0 preflight, rn2(100) cursed gate, explosion, d(post_spe+2,6), EQ03 seam, whole-item backfire retirement (no dust), HE02 exercise on the live polymorph state, one turn; fixtures F-B1PRE-01..16.",
-      "allowed_files": [
+      "outcome": "Implementation of the B1-PRE backfire composition: S0 preflight, rn2(100) cursed gate, explosion, d(post_spe+2,6), EQ03 seam, whole-item backfire retirement (no dust), HE02 exercise on the live polymorph state, one turn; fixtures F-B1PRE-01..16. ACCEPTED at b0e65bb: 29 b1_pre fixtures pass; workspace 1830/0; 3 goldens unchanged; frozen digest 13659e94 over 592 inputs. Gameplay change: cursed wands can backfire on the legacy and facade zap routes; zap_v3 and m5_i2 keep backfire_policy false.",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": [
         "crates/nethacked-sim/src/actions/wand.rs",
         "crates/nethacked-sim/src/actions/wand/ports.rs",
-        "crates/nethacked-sim/src/actions/wand_legacy.rs",
         "crates/nethacked-sim/src/actions/item_lifetime_legacy.rs",
+        "crates/nethacked-sim/src/actions/wand_legacy.rs",
         "crates/nethacked-sim/src/world.rs",
         "crates/nethacked-sim/src/owner_persistence/runtime/item_effects.rs",
         "crates/nethacked-sim/src/owner_persistence/runtime/tests/item_effects.rs",
         "crates/nethacked-sim/tests/b1_pre_backfire_tests.rs"
       ],
-      "evidence": null,
-      "repair_counters": {},
-      "implementation_files": "none authorized here; the candidate's allowlist is proposed, the child's own reviewed allowlist fixes it",
-      "registered_by": "P11a-B1-PRE contract approval (candidate ledger_edits_requested_of_root b)"
+      "registered_by": "P11a-B1-PRE contract approval (candidate ledger_edits_requested_of_root b)",
+      "accepted_commit": "b0e65bbfe8540d532bdb1e12a000090d24633f48",
+      "implementation_commit": "b0e65bbfe8540d532bdb1e12a000090d24633f48",
+      "implementation_report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE-API1/implementation/report.md",
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE-API1/review/review-impl.txt",
+      "task_review_sha256": "11f27c86fd4239fd1b35bdd7128432f7cb6bd0fccd81ea001281dc0ce55a4f40",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE-API1/final-gates/accepted.json",
+      "frozen_digest": "13659e94d11a4bcc3ff4afce55b5de06cbd94a4f3ddb9184901e1858f8db3c9a",
+      "frozen_input_count": 592,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "deferred_minors": [
+        "H1 zero-wrest backfire is IN1-owned; S0 must be widened for zero-charge wands before it is reachable",
+        "legacy route panics on a post-damage retirement inconsistency (precedent wand.rs:432-435); facade maps to Invariant",
+        "Uk locale: explosion and refusal lines English-only (UI04-zap-messages H6)",
+        "wand::try_zap and wand::zap drop backfire (only private LegacyObjects opts in; a future opt-in route must handle it)"
+      ]
     },
     {
       "id": "P11a-B1-V3",
@@ -2441,7 +2458,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "P11a-B1-PRE source-audit contract approved docs-only (accepted_contract_only; source_conformance_accepted false; no implementation authorized). Its implementation child P11a-B1-PRE-API1 (audit_needed) must be reviewed and accepted next, with its own allowlist; P11a-C1-IN1 must widen S0 for zero-charge wands; P11a-B1 activation also needs UI03-zap-lifesave and P11a-B1-PRE-API1; P11a-B1-V3 (zap_v3) is registered audit_needed. Frozen digest 2076b61d... over 591 inputs at head 4f8fcec. No push.",
+  "next_action": "P11a-B1-PRE-API1 accepted at b0e65bb (cursed backfire composition on the legacy and facade zap routes; 29 b1_pre fixtures; workspace 1830/0; goldens unchanged; frozen digest 13659e94... over 592 inputs). P11a-B1 activation still needs UI03-zap-lifesave; P11a-C1-IN1 must widen S0 for zero-charge wands (H1) before its activation is complete. P11a-B1-V3 (zap_v3) remains audit_needed. Next: UI03-zap-lifesave and P11a-P1-PRE implementation are the remaining activation prerequisites; see the remaining-work survey in progress.md. No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
