@@ -1,0 +1,130 @@
+{
+  "schema": "netrust-he02-source-contract-v1",
+  "unit": "HE02-zap-exercise",
+  "status": "accepted_contract_only",
+  "implementation_authorized": "None. HE02 approval authorizes no implementation: the separate independent child review must fix the minimal allowlist, exact seam, evidence and acceptance before any B1 implementation. The seam implementation is a standalone child-review-fixed delivery (fixtures F-HE02-01..07/09/10 prove it without the backfire path; F-HE02-08 is HELD to B1); accepted minimal implementation with public AEXE state read + next-RNG evidence is mandatory before P11a-B1-PRE, and the B1 call-site wiring lands with P11a-B1 (the backfire path is B1-owned and absent today).",
+  "source_conformance_accepted": false,
+  "families_closed": [],
+  "binding": {
+    "head": "0abf70f3c523c802298065acf2c496361c3a6348",
+    "input_count": 589,
+    "input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+    "digest_algorithm": "sha256 over the concatenation of each input path (utf-8 bytes) immediately followed by the file's raw bytes, in sorted path order",
+    "fresh_full_gates": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/contract-gates/accepted.json",
+    "tests": 1778,
+    "checks": 12,
+    "goldens": [
+      "golden_vanilla_event_logs_are_unchanged",
+      "golden_vanilla_bestiary_combat_is_unchanged",
+      "golden_vanilla_runs_are_unchanged"
+    ],
+    "reason": "Read-only contract work; source bytes unchanged (589-input digest re-verified after the docs edits). Fresh full 12-gate run including all 3 golden determinism tests."
+  },
+  "contract": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/audit/contract-candidate.json",
+    "sha256": "f2e17e5a20b50287c85d098dc9631b0fa5ea8379aacabeb1c6717de2a60a2e4c",
+    "schema": "netrust-he02-source-contract-candidate-v1"
+  },
+  "audit": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/audit/audit.md",
+    "sha256": "3804d146be4288d48456b5a4be64c221c7baaf793ad08b4809b65506f0414acc"
+  },
+  "review": {
+    "initial": {
+      "note": "Split review in three quarters after the combined C-part reviewer stalled twice (turn completed without writing the answer; then model-stream ReadTimeout).",
+      "scope_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-scope.txt",
+        "sha256": "fc14d85d6fc1a3c80d44ea6f3e7dfd46b3019a7e4ef7a822e852c8382bd9f87d",
+        "verdict": "PASS with 2 LOW citation-precision findings (C-side line drift; Rust-side drift + uhitm.c comment misattribution)"
+      },
+      "cpin_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-cpin.txt",
+        "sha256": "241e02f0af0f48b303b836634a942d431c304117c3180aaf1bced8323fa1174c",
+        "verdict": "FINDINGS 1-7 (all citation-precision; all semantics verified correct)"
+      },
+      "rust_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-rust.txt",
+        "sha256": "e75c8b9cd3fb9197d0226327792fbccfa80514de1439ecbe14a0c8a813ad49d7",
+        "verdict": "FINDINGS F1-F9 (all low/informational citation-precision; every substantive Rust claim verified TRUE)"
+      }
+    },
+    "rereview": {
+      "scope_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-scope.txt",
+        "sha256": "30f3e309681529d50b6372cfcdadf9ee3f7cc51eae275f652693c357b0866321",
+        "verdict": "PASS (all nine v1 fixes verified in both files + source; no new errors)"
+      },
+      "cpin_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-cpin.txt",
+        "sha256": "45e72bdd5a32ddfdb3b8eecaee8fa0a9efaaffc2366f72f11655a23ae1a67739",
+        "verdict": "FINDINGS 1 new LOW (out-of-scope exercise(A_STR, FALSE) caller list not exhaustive: 33 pinned call sites vs 12 listed)"
+      },
+      "rust_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-rust.txt",
+        "sha256": "a4bd26da623f52f9a20fa42e578a7d6e4a11691ce215410e7e919060874274b8",
+        "verdict": "FINDINGS N1-N3 (citation-precision: progress.rs:15-21->16-21; ad_effects.rs:481 comment misquote; tests/ path missing crates/nethacked-sim/ prefix)"
+      }
+    },
+    "rereview2": {
+      "scope_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-scope.txt",
+        "sha256": "1576a0e848ee1744639688428d45d35cdff97520ee3230614c1320ccb93a54af",
+        "verdict": "PASS (all four round-1 fixes verified in both files + source; S1-S9, rng_contract byte-identical, fixtures, decomposition, consistency clean; no semantic drift)"
+      },
+      "cpin_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-cpin.txt",
+        "sha256": "09336ee3c90f6063e98338af9e9ec38fc5a48fddf94a6dafe22c4f31a539b67e",
+        "verdict": "PASS (caller-list marker verified with the pinned total of 33; no new errors)"
+      },
+      "rust_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-rust.txt",
+        "sha256": "18aa6baae07adba1b2a023de6d3a797827e246fdd5f621c4dd69ad518736e8a6",
+        "verdict": "PASS (N1-N3 verified in both files + source; all substantive Rust claims TRUE; no new errors)"
+      }
+    }
+  },
+  "repair_history": {
+    "findings": [
+      "scope-1",
+      "scope-2",
+      "cpin-1",
+      "cpin-2",
+      "cpin-3",
+      "cpin-4",
+      "cpin-5",
+      "cpin-6",
+      "cpin-7",
+      "rust-F1",
+      "rust-F2",
+      "rust-F3",
+      "rust-F4",
+      "rust-F5",
+      "rust-F6",
+      "rust-F7",
+      "rust-F8",
+      "rust-F9",
+      "rr-cpin-1",
+      "rr-rust-N1",
+      "rr-rust-N2",
+      "rr-rust-N3"
+    ],
+    "state": "all resolved across the two candidate fix passes (v2 fixed the v1 split-review findings; v3 fixed the four rereview round-1 findings); confirmed by rereview round 2 PASS on all three quarters"
+  },
+  "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+  "c_authority": "NetHack 16ff59115315917b93185d026aeefea06db9b0f4 (source facts only; no C compilation/execution)",
+  "accepted_dependencies": {
+    "P11a-S1": "aadce228c9d00b573ae8ab4773352798418a6d4b"
+  },
+  "seam_pinned": "S1-S9: persisted AEXE as HeroProgress.attr_exercise [i8;6] (C u.aexe; #[serde(default)] + save/load load test; indexed by A_STR..A_CHA; init 0); exactly one rn2(2) iff unpolymorphed and abs(AEXE(STR))<50 (AEXE_after = AEXE_before - roll; ACURR/base untouched); polymorph no-draw/no-state/no-callback; saturation skip-draw but callback reached; bounded encumber_msg event (persisted last-reported tier, message iff EncumbranceTier changed in either direction, stagger verb bounded to a fixed string, moves>0 always true sim-side); no unconditional exercise message and never reuse world.exercise_attr as-is (Famine A_CON caller unchanged - documented known mismatch); post-backfire ordering after backfire returns before ECMD_TIME (not reached on fatal losehp; no call/draw for uncursed/failed-wrest/negative/non-backfire-cursed/nonreturning-fatal exits; backfire path B1-owned); public AEXE read + next-RNG evidence mandatory before P11a-B1-PRE; STR-only/FALSE-only/zap-backfire-only scope limits.",
+  "rng_contract": "Byte-identical to the charge-contract key rng_contract.exercise (all six fields: source, order, conditional_draw, no_draw, events, prerequisite); verified programmatically by the scope quarter of both rereviews.",
+  "allowed_files_ledger": [
+    "crates/nethacked-sim/src/world.rs",
+    "crates/nethacked-types/src/lib.rs"
+  ],
+  "allowlist_note": "The ledger audit_paths [world.rs, nethacked-types lib.rs] cannot express the seam delta (the seam needs HeroProgress state in progress.rs, the encumbrance tier reuse in nethacked-core inventory.rs, and the future B1 call-site slot in the wand paths). The candidate proposes the minimal set (progress.rs attr_exercise + public read; world.rs seam fn + exercise_attr disposition; inventory.rs encumbrance tier reuse with no change expected; nethacked-i18n only if the bounded port chooses i18n rendering; nethacked-types lib.rs only if Hero-level state is needed (expected not); tests); the child review fixes the exact minimal allowlist.",
+  "acceptance_limits": "Docs-only source-audit contract approval. No source implementation, no family closure (HE02 family card scope /units/31 stays open), no golden approval. Frozen goldens bit-for-bit unchanged.",
+  "required_successors": [
+    "EQ03-zap-halfphys",
+    "P11a-B1-PRE"
+  ]
+}

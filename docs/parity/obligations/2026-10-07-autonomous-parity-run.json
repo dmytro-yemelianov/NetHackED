@@ -1414,19 +1414,165 @@
       "id": "HE02-zap-exercise",
       "parent": "HE02",
       "cross_refs": [],
-      "state": "audit_needed",
-      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-12-he02-zap-exercise-contract/unit.json",
       "dependencies": [
         "P11a-S1"
       ],
       "outcome": "Narrow STR exercise(FALSE) state/RNG/event seam exactly as rng_contract.exercise, including representable persisted AEXE, polymorph/no-draw, saturation/moves encumbrance and post-backfire ordering. Bind pinned attrib.c and current message-only world mismatch. Accepted minimal implementation/public state+next-RNG evidence mandatory before B1-PRE; no all-attribute/Famine rewrite or HE02 closure.",
-      "evidence": null,
-      "repair_counters": {},
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/packet.json",
+      "repair_counters": {
+        "scope-1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "scope-2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-5": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-6": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-7": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F5": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F6": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F7": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F8": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F9": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rr-cpin-1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rr-rust-N1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rr-rust-N2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rr-rust-N3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        }
+      },
       "audit_paths": [
         "crates/nethacked-sim/src/world.rs",
         "crates/nethacked-types/src/lib.rs"
       ],
-      "implementation_files": "none authorized here; separate independent child review must fix a minimal allowlist, exact seam, evidence and acceptance before use"
+      "implementation_files": "none authorized here; separate independent child review must fix a minimal allowlist, exact seam, evidence and acceptance before use",
+      "allowed_files": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-types/src/lib.rs"
+      ],
+      "audit_status": "reviewed_contract_only",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/audit/contract-candidate.json",
+      "contract_candidate_sha256": "f2e17e5a20b50287c85d098dc9631b0fa5ea8379aacabeb1c6717de2a60a2e4c",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/audit/audit.md",
+      "audit_md_sha256": "3804d146be4288d48456b5a4be64c221c7baaf793ad08b4809b65506f0414acc",
+      "initial_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-scope.txt",
+      "initial_review_scope_sha256": "fc14d85d6fc1a3c80d44ea6f3e7dfd46b3019a7e4ef7a822e852c8382bd9f87d",
+      "initial_review_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-cpin.txt",
+      "initial_review_cpin_sha256": "241e02f0af0f48b303b836634a942d431c304117c3180aaf1bced8323fa1174c",
+      "initial_review_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-rust.txt",
+      "initial_review_rust_sha256": "e75c8b9cd3fb9197d0226327792fbccfa80514de1439ecbe14a0c8a813ad49d7",
+      "rereview_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-scope.txt",
+      "rereview_scope_sha256": "30f3e309681529d50b6372cfcdadf9ee3f7cc51eae275f652693c357b0866321",
+      "rereview_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-cpin.txt",
+      "rereview_cpin_sha256": "45e72bdd5a32ddfdb3b8eecaee0fa0a9efaaffc2366f72f11655a23ae1a67739",
+      "rereview_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-rust.txt",
+      "rereview_rust_sha256": "a4bd26da623f52f9a20fa42e578a7d6e4a11691ce215410e7e919060874274b8",
+      "final_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-scope.txt",
+      "final_review_scope_sha256": "1576a0e848ee1744639688428d45d35cdff97520ee3230614c1320ccb93a54af",
+      "final_review_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-cpin.txt",
+      "final_review_cpin_sha256": "09336ee3c90f6063e98338af9e9ec38fc5a48fddf94a6dafe22c4f31a539b67e",
+      "final_review_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-rust.txt",
+      "final_review_rust_sha256": "18aa6baae07adba1b2a023de6d3a797827e246fdd5f621c4dd69ad518736e8a6",
+      "final_review_verdict": "PASS (split rereview round 2, all three quarters)",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/audit/contract-candidate.json",
+      "source_conformance_accepted": false,
+      "implementation_held_until": null,
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/contract-gates/accepted.json"
     },
     {
       "id": "EQ03-zap-halfphys",
@@ -1962,7 +2108,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "P11a-C1-IN1 source-audit contract approved docs-only; implementation HELD until P11a-P1 and P11a-B1-PRE are accepted. Next parity units: P11a-P1 and P11a-B1-PRE contract audits (IN1 implementation prerequisites), then IN1 implementation under the approved contract (child review fixes the exact minimal allowlist and decision (a)); P11a-D1 continuation integration remains successor. Maintain frozen goldens bit-for-bit and all 12 workspace gates.",
+  "next_action": "HE02-zap-exercise source-audit contract approved docs-only (accepted_contract_only; no implementation authorized; accepted minimal implementation with public AEXE read + next-RNG evidence mandatory before P11a-B1-PRE). Next parity unit: EQ03-zap-halfphys contract audit (ledger /children/23), then P11a-B1-PRE once HE02 + EQ03 are accepted; P11a-P1 aggregate and IN1 implementation (HELD until P11a-P1 and P11a-B1-PRE are accepted) follow. Maintain frozen goldens bit-for-bit and all 12 workspace gates.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
