@@ -1,0 +1,75 @@
+{
+  "schema": "netrust-p11a-b1-pre-contract-v1",
+  "unit": "P11a-B1-PRE",
+  "status": "accepted_contract_only",
+  "implementation_authorized": "None. This approval authorizes no source change. The implementation child P11a-B1-PRE-API1 is registered audit_needed with the candidate's allowlist and fixtures F-B1PRE-01..16; it needs its own reviewed minimal allowlist and independent review before any implementation.",
+  "source_conformance_accepted": false,
+  "families_closed": [],
+  "binding": {
+    "head": "4f8fcec",
+    "input_count": 591,
+    "input_digest": "2076b61d7d1e23809fe8088fb8e37e711680622f94a476b59751836d115b0147",
+    "digest_algorithm": "sha256 over each input path (utf-8) followed by its raw bytes, in the frozen input list order (the previous 590-input list plus crates/nethacked-sim/tests/he02_zap_exercise_tests.rs)",
+    "fresh_full_gates": "units/P11a-B1-PRE/contract-gates/accepted.json",
+    "tests": 1801,
+    "checks": 12,
+    "goldens": [
+      "golden_vanilla_event_logs_are_unchanged",
+      "golden_vanilla_bestiary_combat_is_unchanged",
+      "golden_vanilla_runs_are_unchanged"
+    ],
+    "reason": "Docs-only contract approval; source bytes unchanged at 4f8fcec (591-input digest re-verified). Fresh full 12-gate run including the 3 golden determinism tests."
+  },
+  "contract": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE/audit/contract-candidate.json",
+    "sha256": "b28dbd31b56db5cfe6452c8ece9ae9b81d753a5e1ce050a85f05b38e08fcf2f7",
+    "schema": "netrust-p11a-b1-pre-contract-candidate-v1"
+  },
+  "audit": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE/audit/audit.md",
+    "sha256": "88b5693f9f48e3b42100fc4c4d3d68633ab8d5c21aeac03fe450f4fb453e4aa7"
+  },
+  "review_record": "units/P11a-B1-PRE/review/packet.json (per-file sha256 for every review round)",
+  "final_review_verdict": "No HIGH or MEDIUM finding open after three review rounds (round 3: scope PASS with one cosmetic LOW; C-pinning and Rust-evidence FINDINGS with only LOW items). The round-3 LOW text items were closed by a final text pass and verified by the controller against pinned C and the candidate, not by a fourth review round (recorded openly).",
+  "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+  "accepted_dependencies": {
+    "P11a-C1-API1": "accepted",
+    "P11a-C1-LIFE-API1": "accepted (e54a7fe)",
+    "EQ03-zap-halfphys-API1": "accepted (f4aa700 record; implementation 5c615bd)",
+    "HE02-zap-exercise-API1": "accepted (4f8fcec record; implementation e7b960c)",
+    "P11a-S1": "accepted (aadce228c9d00b573ae8ab4773352798418a6d4b)"
+  },
+  "decision_R_B1_1": "The accepted LIFE finalizer (world.rs:987) is dust-only for charge<0 wands and is NOT the backfire retirement. B1-PRE-API1 owns the whole-item backfire retirement over the existing whole-disposal machinery, with the named semantic gap (no dust). Cost: one more retirement path that must match LIFE billing rules.",
+  "decision_R_B1_2": "A BillError is never silently swallowed. Preflight refusal before any state change (a Rust-only refusal for states C cannot produce, guarded by F-B1PRE-15); a post-damage failure is a typed inconsistency error (legacy route panics following the wand.rs:432-435 precedent; facade maps to Invariant and publishes nothing), proven by F-B1PRE-16.",
+  "decision_S0": "The preflight predicate is cursed && enchantment > 0 at wand.rs:167 region. Obligation: P11a-C1-IN1 must widen the S0 preflight to cover zero-charge wands before the zero-wrest backfire is reachable.",
+  "ledger_edits_performed_by_approval": [
+    "children[18] P11a-B1-PRE: state accepted_contract_only; outcome replaced by the exact text of ledger edit (a); previous outcome kept in previous_outcome",
+    "register P11a-B1-PRE-API1 (audit_needed; depends per edit (b); allowed_files per edit (b); fixtures F-B1PRE-01..16)",
+    "P11a-C1-IN1: activation_dependencies += P11a-B1-PRE-API1; implementation_held_until += P11a-B1-PRE-API1; obligation recorded verbatim",
+    "P11a-B1: exit excludes zap_v3 (owned by P11a-B1-V3) and H1 (owned by P11a-C1-IN1); new activation_dependencies [P11a-B1-PRE-API1]; dependencies unchanged (P11a-B1-PRE, P11a-C1-IN1, UI03-zap-lifesave)",
+    "register P11a-B1-V3 (audit_needed; depends [P11a-B1-PRE])",
+    "cross-ref notes (edit f) recorded on the P11a-B1-PRE child"
+  ],
+  "successors": [
+    "P11a-B1-PRE-API1",
+    "P11a-B1-V3"
+  ],
+  "held_owners": {
+    "H1": "P11a-C1-IN1",
+    "H2": "UI03-zap-lifesave",
+    "H3": "HE07-zap-rehumanize",
+    "H4": "HE02-losehp-wail",
+    "H5": "P11a-B1-V3",
+    "H6": "UI04-zap-messages",
+    "H7a": "HE07-zap-rehumanize (and UI03 for lifesave)",
+    "H7b": "UI03-zap-lifesave",
+    "H8": "UI03-zap-lifesave",
+    "H9": "P11a-P1 (DG06 zap-unpaid seam)"
+  },
+  "acceptance_limits": "Docs-only contract approval. No source implementation, no golden approval, no family closure. Frozen goldens bit-for-bit unchanged.",
+  "required_successors": [
+    "P11a-B1-PRE-API1",
+    "P11a-C1-IN1 (widened S0 for zero-wrest, activation on P11a-B1-PRE-API1)",
+    "P11a-B1-V3"
+  ]
+}

@@ -844,6 +844,13 @@
         "P11a-B1-PRE",
         "P11a-C1-IN1",
         "UI03-zap-lifesave"
+      ],
+      "activation_dependencies": [
+        "P11a-B1-PRE-API1"
+      ],
+      "exit_excludes": [
+        "zap_v3 backfire (owned by P11a-B1-V3)",
+        "H1 zero-wrest backfire (owned by P11a-C1-IN1)"
       ]
     },
     {
@@ -1109,22 +1116,43 @@
       "id": "P11a-B1-PRE",
       "parent": "P11a",
       "cross_refs": [],
-      "state": "audit_needed",
-      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-13-p11a-b1-pre-contract/unit.json",
       "dependencies": [
         "P11a-C1-API1",
         "P11a-C1-LIFE",
         "HE02-zap-exercise",
         "EQ03-zap-halfphys"
       ],
-      "outcome": "Cursed bound100 after charge; explosion -> d(post-spe+2,6) -> reviewed halfphys/damage/death -> accepted LIFE whole retirement -> conditional HE02 exercise -> TIME. Public positive cursed/backfire proof; zero-success composition in IN1. Requires accepted implementations/evidence for API1/LIFE/exercise/halfphys before activation; no direction or dust. Current message-only exercise helper is not an accepted seam.",
-      "evidence": null,
+      "outcome": "P11a-B1-PRE outcome: B1-PRE-owned whole-item backfire retirement over the existing whole-disposal machinery (no dust); accepted LIFE finalizer unchanged (dust-only, charge<0)",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE/review/packet.json",
       "repair_counters": {},
       "implementation_files": "determined only by independent B1 contract; this C1 audit authorizes none",
       "activation_dependencies": [
         "P11a-C1-LIFE-API1",
         "EQ03-zap-halfphys-API1",
         "HE02-zap-exercise-API1"
+      ],
+      "previous_outcome": "Cursed bound100 after charge; explosion -> d(post-spe+2,6) -> reviewed halfphys/damage/death -> accepted LIFE whole retirement -> conditional HE02 exercise -> TIME. Public positive cursed/backfire proof; zero-success composition in IN1. Requires accepted implementations/evidence for API1/LIFE/exercise/halfphys before activation; no direction or dust. Current message-only exercise helper is not an accepted seam.",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE/audit/contract-candidate.json",
+      "contract_candidate_sha256": "b28dbd31b56db5cfe6452c8ece9ae9b81d753a5e1ce050a85f05b38e08fcf2f7",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE/audit/audit.md",
+      "audit_md_sha256": "88b5693f9f48e3b42100fc4c4d3d68633ab8d5c21aeac03fe450f4fb453e4aa7",
+      "source_conformance_accepted": false,
+      "implementation_child": "P11a-B1-PRE-API1",
+      "implementation_held_until": [
+        "P11a-B1-PRE-API1 accepted (public evidence)",
+        "P11a-B1 activation additionally needs UI03-zap-lifesave"
+      ],
+      "frozen_digest": "2076b61d7d1e23809fe8088fb8e37e711680622f94a476b59751836d115b0147",
+      "frozen_input_count": 591,
+      "cross_ref_notes": [
+        "UI04-zap-messages: explosion naming, Rust-only plural, Uk (H6)",
+        "HE07-zap-rehumanize: H3; H7a incl. lava readers trap.c:6825-6841/:6894-6896 and the S5-guard invariant re-proof",
+        "UI03-zap-lifesave: H2, H7b, H8 (fatal-path in-use removal and death disclosure)",
+        "P11a-P1: H9",
+        "charge-contract rng_contract.exercise.source drift corrected (zap.c:2604-2614, 2647-2652; attrib.c:486-518)",
+        "LIFE-API1 finalizer unchanged (dust-only, charge<0); backfire retirement is B1-PRE-API1's over the reused whole-disposal machinery"
       ]
     },
     {
@@ -1208,7 +1236,8 @@
         "crates/nethacked-sim/tests/selected_wand_tests.rs"
       ],
       "activation_dependencies": [
-        "P11a-C1-LIFE-API1"
+        "P11a-C1-LIFE-API1",
+        "P11a-B1-PRE-API1"
       ],
       "audit_status": "reviewed_contract_only",
       "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/contract-candidate.json",
@@ -1227,11 +1256,19 @@
       "source_conformance_accepted": false,
       "implementation_held_until": [
         "P11a-P1",
-        "P11a-B1-PRE"
+        "P11a-B1-PRE",
+        "P11a-B1-PRE-API1"
       ],
       "source_input_count": 589,
       "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
-      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/contract-gates/accepted.json"
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/contract-gates/accepted.json",
+      "obligations": [
+        {
+          "id": "H1 zero-wrest backfire",
+          "owner": "P11a-C1-IN1",
+          "exact_text": "P11a-C1-IN1 must widen the S0 preflight to cover zero-charge wands before the zero-wrest backfire is reachable"
+        }
+      ]
     },
     {
       "id": "P11a-P1-BILL",
@@ -2126,6 +2163,60 @@
         "Uk locale gap: encumbrance texts English-only",
         "Owner Hero codec: default fields are skipped, so pre-change rows stay valid; a non-default AEXE/tier row is a new shape (no retained non-default rows exist)"
       ]
+    },
+    {
+      "id": "P11a-B1-PRE-API1",
+      "parent": "P11a-B1-PRE",
+      "cross_refs": [
+        "DG06",
+        "HE02",
+        "EQ03",
+        "UI03",
+        "UI04"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-p11a-b1-pre-contract/unit.json",
+      "dependencies": [
+        "P11a-B1-PRE",
+        "P11a-C1-API1",
+        "P11a-C1-LIFE-API1",
+        "EQ03-zap-halfphys-API1",
+        "HE02-zap-exercise-API1",
+        "P11a-S1",
+        "P11a-P1-BILL-API1"
+      ],
+      "outcome": "Implementation of the B1-PRE backfire composition: S0 preflight, rn2(100) cursed gate, explosion, d(post_spe+2,6), EQ03 seam, whole-item backfire retirement (no dust), HE02 exercise on the live polymorph state, one turn; fixtures F-B1PRE-01..16.",
+      "allowed_files": [
+        "crates/nethacked-sim/src/actions/wand.rs",
+        "crates/nethacked-sim/src/actions/wand/ports.rs",
+        "crates/nethacked-sim/src/actions/wand_legacy.rs",
+        "crates/nethacked-sim/src/actions/item_lifetime_legacy.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/item_effects.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/item_effects.rs",
+        "crates/nethacked-sim/tests/b1_pre_backfire_tests.rs"
+      ],
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here; the candidate's allowlist is proposed, the child's own reviewed allowlist fixes it",
+      "registered_by": "P11a-B1-PRE contract approval (candidate ledger_edits_requested_of_root b)"
+    },
+    {
+      "id": "P11a-B1-V3",
+      "parent": "P11a-B1",
+      "cross_refs": [
+        "P11a-B1"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-p11a-b1-pre-contract/unit.json",
+      "dependencies": [
+        "P11a-B1-PRE"
+      ],
+      "outcome": "zap_v3 multi-owner backfire composition (Hero, Actors, Objects, Equipment, Billing, Clock, Random); new Accounting (wand_commands.rs:547 rejects >1 proposal); A2 no-dust retirement (rt/item_lifetime.rs:56-64, :315-322). Not a P11a-B1 dependency.",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "P11a-B1-PRE contract approval (candidate ledger_edits_requested_of_root e)"
     }
   ],
   "inventory_coverage": {
@@ -2350,7 +2441,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "HE02-zap-exercise-API1 accepted at e7b960c (implementation; task review FINDINGS closed by fix round 1 with scoped re-review PASS; 12 gates exit 0; workspace 1801 passed / 0 failed; 3 goldens unchanged; frozen digest 2076b61d... over 591 inputs). P11a-B1-PRE activation dependencies are now all accepted: P11a-C1-LIFE-API1, EQ03-zap-halfphys-API1, HE02-zap-exercise-API1 (contracts: P11a-C1-API1, P11a-C1-LIFE, HE02, EQ03). Next: P11a-B1-PRE source-audit contract (docs-only, its own candidate and split review), then its implementation; P11a-B1 activation additionally needs UI03-zap-lifesave. P11a-P1 aggregate and IN1 implementation remain per their edges. No push.",
+  "next_action": "P11a-B1-PRE source-audit contract approved docs-only (accepted_contract_only; source_conformance_accepted false; no implementation authorized). Its implementation child P11a-B1-PRE-API1 (audit_needed) must be reviewed and accepted next, with its own allowlist; P11a-C1-IN1 must widen S0 for zero-charge wands; P11a-B1 activation also needs UI03-zap-lifesave and P11a-B1-PRE-API1; P11a-B1-V3 (zap_v3) is registered audit_needed. Frozen digest 2076b61d... over 591 inputs at head 4f8fcec. No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
