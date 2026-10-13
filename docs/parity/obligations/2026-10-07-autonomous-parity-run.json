@@ -1123,7 +1123,8 @@
       "implementation_files": "determined only by independent B1 contract; this C1 audit authorizes none",
       "activation_dependencies": [
         "P11a-C1-LIFE-API1",
-        "EQ03-zap-halfphys-API1"
+        "EQ03-zap-halfphys-API1",
+        "HE02-zap-exercise-API1"
       ]
     },
     {
@@ -1574,7 +1575,9 @@
       "implementation_held_until": null,
       "source_input_count": 589,
       "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
-      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/contract-gates/accepted.json"
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/contract-gates/accepted.json",
+      "implementation_child": "HE02-zap-exercise-API1",
+      "implementation_accepted_commit": "e7b960ce4c46e6db4f9fb6cced9a095f1ae65e37"
     },
     {
       "id": "EQ03-zap-halfphys",
@@ -2074,6 +2077,55 @@
       "allowed_files": "none authorized here; its own contract fixes them",
       "implementation_files": "none authorized here; its own contract fixes them",
       "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+    },
+    {
+      "id": "HE02-zap-exercise-API1",
+      "parent": "HE02",
+      "cross_refs": [],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-12-he02-zap-exercise-contract/unit.json",
+      "dependencies": [
+        "HE02-zap-exercise",
+        "P11a-S1"
+      ],
+      "outcome": "Implementation of the approved HE02 seam (S1-S9): HeroProgress.attr_exercise and last_reported_encumbrance (serde default + skip_serializing_if default), exercise_str_abuse (C exercise(A_STR,FALSE), one rn2(2) on the unpolymorphed unsaturated path), bounded encumber_msg with English literals; public hero_exercise_counter; F-HE02-01..07, 09, 10 pass; F-HE02-08 held to B1. Not wired into any gameplay path.",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/review/review-impl.txt",
+      "repair_counters": {
+        "task-review": {
+          "attempts": 1,
+          "unsuccessful": 1,
+          "state": "resolved: MEDIUM owner codec exact-match closed by skip_serializing_if; LOWs closed"
+        }
+      },
+      "implementation_commit": "e7b960ce4c46e6db4f9fb6cced9a095f1ae65e37",
+      "accepted_commit": "e7b960ce4c46e6db4f9fb6cced9a095f1ae65e37",
+      "implementation_files": [
+        "crates/nethacked-sim/src/progress.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/he02_zap_exercise_tests.rs"
+      ],
+      "allowed_files": [
+        "crates/nethacked-sim/src/progress.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/he02_zap_exercise_tests.rs"
+      ],
+      "implementation_report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/implementation/report.md",
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/review/review-impl.txt",
+      "task_review_sha256": "83108bade8766bb145b2d6cd054ad2189ce5365ae196b1476a192d6c8273e764",
+      "scoped_rereview": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/review/rereview-impl.txt",
+      "scoped_rereview_sha256": "7d60aac56df6b4ee2ce52cce976495e142e8504abd357eba94b666d4acd3d049",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/final-gates/accepted.json",
+      "frozen_digest": "2076b61d7d1e23809fe8088fb8e37e711680622f94a476b59751836d115b0147",
+      "frozen_input_count": 591,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "deferred_minors": [
+        "hero.skills HashMap save-order workaround in tests (NATIVE-SAVE-SKILL-ORDER)",
+        "only the HE02 seam updates the stored encumbrance tier; ~40 other C encumber_msg callers pending (B1 and others must sync per-turn and on restore; C re-syncs go.oldcap at allmain.c:91 and :208/:403)",
+        "Uk locale gap: encumbrance texts English-only",
+        "Owner Hero codec: default fields are skipped, so pre-change rows stay valid; a non-default AEXE/tier row is a new shape (no retained non-default rows exist)"
+      ]
     }
   ],
   "inventory_coverage": {
@@ -2298,7 +2350,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "EQ03-zap-halfphys-API1 accepted at 5c615bd (implementation + task review PASS; 12 gates exit 0; workspace 1790 passed/0 failed; 3 goldens unchanged; frozen digest ed0b4417... over 590 inputs; source_conformance_accepted true; family_closed false). Remaining before P11a-B1-PRE activation: (1) HE02-zap-exercise minimal seam IMPLEMENTATION (its contract is accepted_contract_only and states the implementation with public AEXE read + next-RNG evidence is mandatory before B1-PRE; no implementation child exists yet); (2) then P11a-B1-PRE contract audit. UI03-zap-lifesave gates P11a-B1 activation; HE07-zap-rehumanize, HE02-losehp-wail and EQ02-amulet-slot remain audit_needed. No push.",
+  "next_action": "HE02-zap-exercise-API1 accepted at e7b960c (implementation; task review FINDINGS closed by fix round 1 with scoped re-review PASS; 12 gates exit 0; workspace 1801 passed / 0 failed; 3 goldens unchanged; frozen digest 2076b61d... over 591 inputs). P11a-B1-PRE activation dependencies are now all accepted: P11a-C1-LIFE-API1, EQ03-zap-halfphys-API1, HE02-zap-exercise-API1 (contracts: P11a-C1-API1, P11a-C1-LIFE, HE02, EQ03). Next: P11a-B1-PRE source-audit contract (docs-only, its own candidate and split review), then its implementation; P11a-B1 activation additionally needs UI03-zap-lifesave. P11a-P1 aggregate and IN1 implementation remain per their edges. No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
