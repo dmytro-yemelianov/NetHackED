@@ -842,7 +842,8 @@
       "repair_counters": {},
       "dependencies": [
         "P11a-B1-PRE",
-        "P11a-C1-IN1"
+        "P11a-C1-IN1",
+        "UI03-zap-lifesave"
       ]
     },
     {
@@ -1121,7 +1122,8 @@
       "repair_counters": {},
       "implementation_files": "determined only by independent B1 contract; this C1 audit authorizes none",
       "activation_dependencies": [
-        "P11a-C1-LIFE-API1"
+        "P11a-C1-LIFE-API1",
+        "EQ03-zap-halfphys-API1"
       ]
     },
     {
@@ -1578,19 +1580,96 @@
       "id": "EQ03-zap-halfphys",
       "parent": "EQ03",
       "cross_refs": [],
-      "state": "audit_needed",
-      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
       "dependencies": [
         "P11a-S1"
       ],
       "outcome": "Narrow reviewed backfire Maybe_Half_Phys damage seam, active half-physical applicability, rounding, HP/death and returning lifesave order. Bind exact source/native seam in its later packet and require accepted public evidence before B1-PRE; no accepted seam is inferred here and no EQ03 equipment family closure.",
-      "evidence": null,
-      "repair_counters": {},
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/packet.json",
+      "repair_counters": {
+        "initial-scope": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "initial-c": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "initial-rust": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "round1-fix": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved: rulings R1-R17 applied (v2)"
+        },
+        "round2-fix": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved: M1 guard clauses, rehumanize routes, typed derivation (v3)"
+        },
+        "round3-fix": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved: six text/citation items (v4)"
+        },
+        "round4-fix": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved by controller source verification: S7 draws and float_down condition (v5)"
+        }
+      },
       "audit_paths": [
         "crates/nethacked-sim/src/world.rs",
         "crates/nethacked-sim/src/actions/equipment.rs"
       ],
-      "implementation_files": "none authorized here; separate independent child review must fix a minimal allowlist, exact seam, evidence and acceptance before use"
+      "implementation_files": "none authorized here; successor EQ03-zap-halfphys-API1 owns the implementation and its allowlist (its own contract fixes it)",
+      "allowed_files": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/src/actions/equipment.rs"
+      ],
+      "audit_status": "reviewed_contract_only",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/contract-candidate.json",
+      "contract_candidate_sha256": "d39c549b3d04a93061e229c7a1958c86df4e70bff533b465ed619c6e856ab839",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/audit.md",
+      "audit_md_sha256": "ef08d9a38e4bf5857e062e101dc87d54947e416693eab3c0fdb1c24cda53fc4c",
+      "initial_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/answer-scope.txt",
+      "initial_review_scope_sha256": "aea702aab3ee1c01ed5f4f35a7e0fa0e8c56794f4f5c5d6e6cb8ad9b21b7c11c",
+      "initial_review_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/answer-c.txt",
+      "initial_review_cpin_sha256": "ce011eb77a4a7b7e3011c2e5aef50ac5f9cd563d4110013f179f32859e50531d",
+      "initial_review_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/answer-rust.txt",
+      "initial_review_rust_sha256": "e3c95c7b4907bf25f550136c6615ccc42a50c58d045de186f21ab1faa9eaeb07",
+      "rereview_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview-scope.txt",
+      "rereview_scope_sha256": "1cf13113d86160a07618603085e887a6ec0d07031a26cd245b9d5459cc9184b6",
+      "rereview_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview-c.txt",
+      "rereview_cpin_sha256": "159de74c6ca2dbe92812e1eca5004589881fceb7627fd5899c30cd62f3ee27f8",
+      "rereview_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview-rust.txt",
+      "rereview_rust_sha256": "de2616f33637e116fb2fcfe96c8504dbbfb69a440ece701666016ff71eee3c23",
+      "final_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview3-scope.txt",
+      "final_review_scope_sha256": "292ac51a10db923bec5335faf425367604ba66a65e5e2c153ce02d54b3df4070",
+      "final_review_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview3-c.txt",
+      "final_review_cpin_sha256": "6f3f6d1a6a562a85138564f7fbd53905cf633453ab95199142232d052eb08a09",
+      "final_review_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview3-rust.txt",
+      "final_review_rust_sha256": "fa4bde5a51965ebc3be97fe1b02a89fc8162ddba93c553844a900813cb1c3303",
+      "rereview2_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview2-scope.txt",
+      "rereview2_scope_sha256": "872b387f0df547debabb358fe1fe667e467df6eb92d4f477f85568133111b96d",
+      "rereview2_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview2-c.txt",
+      "rereview2_cpin_sha256": "0f8a6e23cf9ac3df486ef78865791e00235721897dddca98c3aad892ea0e6cc2",
+      "rereview2_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview2-rust.txt",
+      "rereview2_rust_sha256": "0f512c06f5840e35ab87e877347be0371c6767696f67e975911d1cff35acbe71",
+      "final_review_verdict": "No HIGH or MEDIUM finding open after four fix rounds. Rereview3: scope FINDINGS 1 LOW, C FINDINGS 1 LOW (wording), Rust PASS; both LOWs closed in fix round 4 by controller source verification (no fourth review round). Full chain in units/EQ03-zap-halfphys/review/packet.json.",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/contract-candidate.json",
+      "source_conformance_accepted": false,
+      "implementation_held_until": "EQ03-zap-halfphys-API1 accepted (public evidence) and UI03-zap-lifesave for P11a-B1 activation; not for P11a-B1-PRE beyond API1",
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/contract-gates/accepted.json"
     },
     {
       "id": "P11b",
@@ -1884,6 +1963,101 @@
       "family_closed": false,
       "accepted_commit": "3bd88c74431f612ac3f07f07d0ba30fa9e980f84",
       "source_conformance_accepted": true
+    },
+    {
+      "id": "EQ03-zap-halfphys-API1",
+      "parent": "EQ03",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "EQ03-zap-halfphys",
+        "P11a-S1"
+      ],
+      "outcome": "Implementation successor: S2-S9 within the minimal allowlist, public fixtures F-EQ03-01..11, in-crate differential F-EQ03-14, fresh 12 gates. Mandatory and accepted before P11a-B1-PRE activation.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": [
+        "crates/nethacked-sim/src/actions/equipment.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/eq03_zap_halfphys_tests.rs"
+      ],
+      "implementation_files": [
+        "crates/nethacked-sim/src/actions/equipment.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/eq03_zap_halfphys_tests.rs"
+      ],
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+    },
+    {
+      "id": "UI03-zap-lifesave",
+      "parent": "UI03",
+      "cross_refs": [
+        "EQ03",
+        "OB08",
+        "HE02",
+        "HE07"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "EQ02-amulet-slot",
+        "EQ03-zap-halfphys-API1"
+      ],
+      "outcome": "Returning lifesave (S6, F-EQ03-13). Gates P11a-B1 activation (not B1-PRE). Needs an amulet slot from EQ02-amulet-slot.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": "none authorized here; its own contract fixes them",
+      "implementation_files": "none authorized here; its own contract fixes them",
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+    },
+    {
+      "id": "HE07-zap-rehumanize",
+      "parent": "HE07",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "EQ03-zap-halfphys-API1"
+      ],
+      "outcome": "Owns all rehumanize death routes and side effects: eight primary plus nested retouch consequences, the polymorphed HALF_PHDAM-artifact case, and the M1 messages' C behaviour. Not a P11a-B1 gate by default.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": "none authorized here; its own contract fixes them",
+      "implementation_files": "none authorized here; its own contract fixes them",
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+    },
+    {
+      "id": "HE02-losehp-wail",
+      "parent": "HE02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "EQ03-zap-halfphys-API1"
+      ],
+      "outcome": "maybe_wail beyond turn 50 (non-saved wailmsg; INTRINSIC-provenance powers). Not a P11a-B1 gate by default; root may tighten.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": "none authorized here; its own contract fixes them",
+      "implementation_files": "none authorized here; its own contract fixes them",
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+    },
+    {
+      "id": "EQ02-amulet-slot",
+      "parent": "EQ02",
+      "cross_refs": [
+        "OB08"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [],
+      "outcome": "Amulet-wear successor (no amulet slot in the sim; equipment.rs armor-only). Proposed by the EQ03 candidate; root may map it to an existing EQ02/OB08 child instead.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": "none authorized here; its own contract fixes them",
+      "implementation_files": "none authorized here; its own contract fixes them",
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
     }
   ],
   "inventory_coverage": {
@@ -2108,7 +2282,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "HE02-zap-exercise source-audit contract approved docs-only (accepted_contract_only; no implementation authorized; accepted minimal implementation with public AEXE read + next-RNG evidence mandatory before P11a-B1-PRE). Next parity unit: EQ03-zap-halfphys contract audit (ledger /children/23), then P11a-B1-PRE once HE02 + EQ03 are accepted; P11a-P1 aggregate and IN1 implementation (HELD until P11a-P1 and P11a-B1-PRE are accepted) follow. Maintain frozen goldens bit-for-bit and all 12 workspace gates.",
+  "next_action": "EQ03-zap-halfphys source-audit contract approved docs-only (accepted_contract_only; source_conformance_accepted false; no implementation authorized by this approval). Successors registered: EQ03-zap-halfphys-API1 (mandatory implementation before P11a-B1-PRE activation), UI03-zap-lifesave (gates P11a-B1 activation), HE07-zap-rehumanize, HE02-losehp-wail, EQ02-amulet-slot. Next: EQ03-zap-halfphys-API1 implementation under its own contract, then P11a-B1-PRE (HE02 + EQ03 + C1-API1 + C1-LIFE accepted; API1 activation). P11a-P1 aggregate and IN1 implementation remain held per their dependency edges. Frozen digest aac1dd47... (589 inputs) at head c0088c9. No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
