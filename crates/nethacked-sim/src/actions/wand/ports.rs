@@ -1,4 +1,5 @@
 //! Command-specific observations and operations for the implemented wand slice.
+use crate::billing::BillError;
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
 use nethacked_arena::{ActorId, ActorRecord, ItemDefinition, ItemId, ItemRecord};
 use nethacked_core::{engraving::Engraving, QuestProgress};
@@ -35,6 +36,16 @@ pub trait Objects: ObjectFacts {
     fn insert_generated(&mut self, item: ItemRecord) -> ItemId;
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> bool;
     fn frozen(&self, id: ItemId) -> bool;
+    /// Whether this route composes the cursed wand backfire (zap.c:2647).
+    /// Only routes that can retire the wand afterwards opt in.
+    fn backfire_policy(&self) -> bool {
+        false
+    }
+    /// Read-only whole-retirement preflight for a backfire-eligible wand.
+    /// Rust-only: C has no such refusal.
+    fn backfire_preflight(&self, _id: ItemId) -> Result<(), BillError> {
+        Ok(())
+    }
 }
 
 pub trait Actors {
@@ -151,8 +162,26 @@ pub trait TryObjects<E>: TryObjectFacts<E> {
     fn insert_generated(&mut self, item: ItemRecord) -> Result<ItemId, E>;
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> Result<bool, E>;
     fn frozen(&self, id: ItemId) -> Result<bool, E>;
+    /// See [`Objects::backfire_policy`]. Default: no backfire on this route.
+    fn backfire_policy(&self) -> bool {
+        false
+    }
+    /// See [`Objects::backfire_preflight`]. The outer error is the authority
+    /// failure; the inner one is the typed accounting refusal.
+    fn backfire_preflight(&self, _id: ItemId) -> Result<Result<(), BillError>, E> {
+        Ok(Ok(()))
+    }
 }
 impl<T: Objects> TryObjects<std::convert::Infallible> for InfalliblePort<'_, T> {
+    fn backfire_policy(&self) -> bool {
+        self.0.backfire_policy()
+    }
+    fn backfire_preflight(
+        &self,
+        id: ItemId,
+    ) -> Result<Result<(), BillError>, std::convert::Infallible> {
+        Ok(self.0.backfire_preflight(id))
+    }
     fn spend_positive_charge(
         &mut self,
         id: ItemId,

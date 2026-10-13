@@ -5,14 +5,16 @@ use crate::{
         bill_ledger, validate_bill_object, BillError, BillTerms, BillingState, WholeDisposal,
     },
     item_lifetime::{
-        clear_equipment, clear_reference, finalize_survivor, LifetimePort, PreparedWholeDisposal,
+        clear_equipment, clear_reference, finalize_survivor, prepare_disposal, LifetimePort,
+        PreparedWholeDisposal,
     },
     ObjectTimerQueue, ObjectTimerTarget, SimulationWorld,
 };
 use nethacked_arena::{ActorId, ItemId, ItemRecord, ItemStorage};
 use nethacked_data::ruleset::Ruleset;
 
-type CachedBilling<'a> = (&'a [(ItemId, ItemRecord)], &'a [(ItemId, u32)]);
+/// Stored-level item/unpaid slice pairs.
+pub(crate) type CachedBilling<'a> = (&'a [(ItemId, ItemRecord)], &'a [(ItemId, u32)]);
 struct BorrowedLifetime<'a> {
     player: ActorId,
     ruleset: &'a Ruleset,
@@ -106,6 +108,66 @@ pub(crate) fn finalize_working<'a>(
         cached,
     };
     finalize_survivor(&mut port, survivor)
+}
+
+/// Read-only whole-retirement preflight for [`retire_working`]: the same
+/// object validation, ledger and receipt checks, with no publication.
+pub(crate) fn retire_preflight(
+    player: ActorId,
+    ruleset: &Ruleset,
+    items: &ItemStorage,
+    billing: &BillingState,
+    unpaid: &[(ItemId, u32)],
+    cached: &[CachedBilling<'_>],
+    target: ItemId,
+) -> Result<(), BillError> {
+    let object = validate_bill_object(target, items, player, billing, ruleset)?;
+    let (base, receipt) = bill_ledger(
+        target,
+        unpaid,
+        billing,
+        cached.iter().flat_map(|(_, unpaid)| unpaid.iter()),
+        cached
+            .iter()
+            .any(|(items, _)| items.iter().any(|(id, _)| *id == target)),
+    )?;
+    prepare_disposal(target, object, base, receipt).map(drop)
+}
+
+/// C `useupall` (invent.c:1310-1317) for a backfired wand: the gate-free
+/// whole retirement over the reused [`BorrowedLifetime`] port, with any
+/// charge sign. Emits no event (no dust); any accounting failure refuses
+/// before publication.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn retire_working<'a>(
+    player: ActorId,
+    ruleset: &Ruleset,
+    items: &mut ItemStorage,
+    equipment: &mut super::equipment::EquipmentState,
+    wielded: &mut Option<ItemId>,
+    quivered: &mut Option<ItemId>,
+    timers: &mut ObjectTimerQueue,
+    billing: &mut BillingState,
+    unpaid: &mut Vec<(ItemId, u32)>,
+    cached: Vec<CachedBilling<'a>>,
+    target: ItemId,
+) -> Result<WholeDisposal, BillError> {
+    let mut port = BorrowedLifetime {
+        player,
+        ruleset,
+        items,
+        equipment,
+        wielded,
+        quivered,
+        timers,
+        billing,
+        unpaid,
+        cached,
+    };
+    let object = port.object(target)?.ok_or(BillError::StaleItem)?;
+    let (base, terms) = port.accounting(target, &object)?;
+    let prepared = prepare_disposal(port.origin(target), &object, base, terms.as_ref())?;
+    port.publish(target, prepared)
 }
 
 pub(crate) fn finalize(

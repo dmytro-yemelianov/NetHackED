@@ -721,3 +721,329 @@ fn item_effects_oracle_prayer_timeout_ticks_only_when_time_spent() {
     assert_eq!(oracle_json(&after), oracle_json(&legacy));
     assert_eq!(after.divine_state.prayer_timeout, 4);
 }
+
+// ---------------------------------------------------------------------------
+// F-B1PRE-13: the facade item-effects zap reproduces the legacy cursed wand
+// backfire (and the Rust-only preflight refusal) bit-for-bit through the
+// unchanged 8-candidate batch.
+// ---------------------------------------------------------------------------
+
+/// Recorded literals (tests/b1_pre_backfire_tests.rs): gate 0, faces
+/// [1, 2, 6], exercise roll 0 / 1.
+const B1_FACES_1_2_6: [u64; 2] = [43_693, 165_475];
+
+fn b1_world() -> SimulationWorld {
+    let mut w = clean_world(804);
+    let pid = w.player_id;
+    w.locale = nethacked_types::Locale::En;
+    w.billing = Default::default();
+    w.object_timers = Default::default();
+    w.hero.mount = None;
+    w.hero.polymorph = None;
+    w.hero.base_hp = 50;
+    w.hero.base_max_hp = 50;
+    w.arena.actors[pid].hp = 50;
+    w.arena.actors[pid].max_hp = 50;
+    // maybe_wail is not modelled: turn <= 50.
+    w.scheduler.turn = 1;
+    w.progress.attr_base[crate::progress::A_STR] = 16;
+    w.progress.attr_base[crate::progress::A_CON] = 16;
+    w.progress.attr_exercise = [0; 6];
+    w
+}
+
+fn b1_wand(w: &mut SimulationWorld, buc: Buc, spe: i8) -> ItemId {
+    let id = carry(w, "wand of fire", buc);
+    w.arena.items[id].enchantment = spe;
+    id
+}
+
+/// Pins the last reported tier and a seed whose gate draw is the backfire
+/// roll (`from` is a recorded literal or 0).
+fn b1_ready(w: &mut SimulationWorld, from: u64, dice: usize, accept: impl Fn(&[u32], u32) -> bool) {
+    use crate::actions::wand::ports::WandDraw;
+    use rand::Rng;
+    w.progress.last_reported_encumbrance = w.hero_encumbrance();
+    w.rng = (from..from + 2_000_000)
+        .map(rand_chacha::ChaCha8Rng::seed_from_u64)
+        .find(|rng| {
+            let mut rng = rng.clone();
+            if WandDraw::Below(100).sample(&mut rng) != 0 {
+                return false;
+            }
+            let faces: Vec<u32> = (0..dice)
+                .map(|_| WandDraw::SignedDie(6).sample(&mut rng))
+                .collect();
+            accept(&faces, rng.random_range(0..2u32))
+        })
+        .expect("bounded seed search");
+}
+
+fn b1_zap(w: &SimulationWorld) -> (item_effects::ItemEffectsReply, SimulationWorld) {
+    run_item_effect_oracle(
+        w,
+        ActionAst::ZapWand {
+            dir: Direction::East,
+            energy: 6,
+        },
+        ItemEffectAction::ZapWand {
+            dir: Direction::East,
+            energy: 6,
+        },
+    )
+}
+
+fn b1_log(text: &str) -> GameEvent {
+    GameEvent::LogMessage { text: text.into() }
+}
+
+#[test]
+fn f_b1_pre_13_facade_positive_backfire_both_rolls_matches_legacy() {
+    for roll in [0u32, 1] {
+        let mut w = b1_world();
+        let id = b1_wand(&mut w, Buc::Cursed, 2);
+        b1_ready(&mut w, B1_FACES_1_2_6[roll as usize], 3, |faces, r| {
+            faces == [1, 2, 6] && r == roll
+        });
+        let (reply, legacy) = b1_zap(&w);
+        assert!(reply.spent_time);
+        assert_eq!(
+            reply.events[0],
+            b1_log("The wand of fire suddenly explodes!")
+        );
+        assert!(legacy.arena.items.get(id).is_none());
+        assert_eq!(legacy.hero.base_hp, 41);
+        assert_eq!(
+            legacy.progress.attr_exercise[crate::progress::A_STR],
+            -(roll as i8)
+        );
+    }
+}
+
+#[test]
+fn f_b1_pre_13_facade_hero_rows_carry_first_non_default_aexe() {
+    let mut w = b1_world();
+    b1_wand(&mut w, Buc::Cursed, 2);
+    b1_ready(&mut w, B1_FACES_1_2_6[1], 3, |faces, r| {
+        faces == [1, 2, 6] && r == 1
+    });
+    assert_eq!(w.progress.attr_exercise, [0; 6]);
+    let bridge = install_bridge(&w);
+    bridge
+        .step_item_effect(ItemEffectAction::ZapWand {
+            dir: Direction::East,
+            energy: 6,
+        })
+        .unwrap();
+    // The committed Hero owner row persists the non-default AEXE through a
+    // capture/reconstruct round trip.
+    let wire = bridge.capture().unwrap();
+    let reloaded = OwnerBridge::reconstruct(&wire, config(&w)).unwrap();
+    let parts = reloaded.partitions().unwrap();
+    assert_eq!(
+        parts.hero.progress.attr_exercise[crate::progress::A_STR],
+        -1
+    );
+    assert_eq!(
+        parts.hero.progress,
+        bridge.partitions().unwrap().hero.progress
+    );
+}
+
+#[test]
+fn f_b1_pre_13_facade_fatal_backfire_matches_legacy() {
+    let mut w = b1_world();
+    let pid = w.player_id;
+    let id = b1_wand(&mut w, Buc::Cursed, 1);
+    w.hero.base_hp = 2;
+    w.arena.actors[pid].hp = 2;
+    b1_ready(&mut w, 0, 2, |_, _| true);
+    let (reply, legacy) = b1_zap(&w);
+    assert!(!reply.spent_time);
+    assert_eq!(
+        reply.events,
+        vec![
+            b1_log("The wand of fire suddenly explodes!"),
+            b1_log("You die...")
+        ]
+    );
+    assert!(legacy.arena.actors[pid].is_dead);
+    assert_eq!(legacy.arena.items[id].enchantment, 0);
+}
+
+#[test]
+fn f_b1_pre_13_facade_rehumanize_matches_legacy() {
+    let mut w = b1_world();
+    let pid = w.player_id;
+    // EQ03 S5 guard: only the wand carried, nothing worn or wielded, not
+    // riding, eyed form, not blind, plain room floor without traps.
+    let id = b1_wand(&mut w, Buc::Cursed, 1);
+    w.hero.afflictions.transient.blinded = 0;
+    w.arena.actors[pid].intrinsics.blind = false;
+    w.hero.base_hp = 20;
+    w.hero.base_max_hp = 20;
+    w.hero.polymorph = Some(nethacked_types::PolymorphForm {
+        monster_id: usize::from(nethacked_data::MonsterSpeciesId::GOBLIN.0),
+        hp: 1,
+        max_hp: 10,
+        duration: 100,
+    });
+    w.arena.actors[pid].hp = 1;
+    w.arena.actors[pid].max_hp = 10;
+    assert_eq!(w.arena.items_carried_by(pid), vec![id]);
+    b1_ready(&mut w, 0, 2, |_, _| true);
+    let (reply, legacy) = b1_zap(&w);
+    assert!(reply.spent_time);
+    assert_eq!(
+        reply.events[..2],
+        [
+            b1_log("The wand of fire suddenly explodes!"),
+            b1_log(nethacked_i18n::Messages::revert_form(
+                nethacked_types::Locale::En
+            ))
+        ]
+    );
+    assert!(legacy.hero.polymorph.is_none());
+    assert_eq!(legacy.hero.base_hp, 20);
+}
+
+#[test]
+fn f_b1_pre_13_facade_encumbrance_report_matches_legacy() {
+    use nethacked_core::inventory::EncumbranceTier;
+    let mut w = b1_world();
+    let load = carry(&mut w, "dagger", Buc::Uncursed);
+    w.arena.items[load].weight = w.hero_weight_capacity();
+    b1_wand(&mut w, Buc::Cursed, 1);
+    b1_ready(&mut w, 0, 2, |_, _| true);
+    assert_eq!(
+        w.progress.last_reported_encumbrance,
+        EncumbranceTier::Burdened
+    );
+    let (reply, legacy) = b1_zap(&w);
+    assert_eq!(
+        reply.events[..2],
+        [
+            b1_log("The wand of fire suddenly explodes!"),
+            b1_log("Your movements are now unencumbered.")
+        ]
+    );
+    assert_eq!(
+        legacy.progress.last_reported_encumbrance,
+        EncumbranceTier::Unencumbered
+    );
+}
+
+#[test]
+fn f_b1_pre_13_facade_billed_retirement_matches_legacy() {
+    let mut w = b1_world();
+    let id = b1_wand(&mut w, Buc::Cursed, 2);
+    w.unpaid_items.push((id, 30));
+    w.record_bill_terms(
+        id,
+        crate::billing::BillTerms {
+            billed_quantity: Some(1),
+            unit_price: Some(40),
+            creditor: None,
+            legacy_base_cost: 30,
+        },
+    )
+    .unwrap();
+    w.wielded_item = Some(id);
+    w.hero.quivered_item = Some(id);
+    w.start_object_timer(
+        crate::ObjectTimerTarget::Active(id),
+        crate::ObjectTimerKind::RotCorpse,
+        9,
+    )
+    .unwrap();
+    b1_ready(&mut w, 0, 3, |_, _| true);
+    let (reply, legacy) = b1_zap(&w);
+    assert!(reply.spent_time);
+    assert!(!reply.events.iter().any(|e| matches!(
+        e,
+        GameEvent::LogMessage { text } if text.contains("dust")
+    )));
+    assert!(legacy.arena.items.get(id).is_none());
+    assert_eq!(legacy.billing.consumed.len(), 1);
+    assert!(legacy.unpaid_items.is_empty());
+    assert_eq!(
+        (legacy.wielded_item, legacy.hero.quivered_item),
+        (None, None)
+    );
+    assert!(legacy.object_timers.entries().is_empty());
+}
+
+#[test]
+fn f_b1_pre_13_facade_preflight_refusal_matches_legacy() {
+    for duplicate in [false, true] {
+        let mut w = b1_world();
+        let id = b1_wand(&mut w, Buc::Cursed, 2);
+        if duplicate {
+            w.unpaid_items.push((id, 30));
+            w.unpaid_items.push((id, 30));
+        } else {
+            w.arena.items[id].definition = None;
+            w.arena.items[id].name = "wand of unknown provenance".into();
+        }
+        b1_ready(&mut w, 0, 0, |_, _| true);
+        let rng = w.rng.clone();
+        let (reply, legacy) = b1_zap(&w);
+        assert!(!reply.spent_time);
+        assert_eq!(
+            reply.events,
+            vec![b1_log(
+                "You cannot zap that wand: its accounting is inconsistent."
+            )]
+        );
+        assert_eq!(legacy.arena.items[id].enchantment, 2);
+        assert_eq!(legacy.rng, rng);
+    }
+}
+
+#[test]
+fn f_b1_pre_13_facade_hero_rows_carry_non_default_tier() {
+    use nethacked_core::inventory::EncumbranceTier;
+    let mut w = b1_world();
+    // Burdened with the wand (907) and without it (900): capacity 850.
+    let load = carry(&mut w, "dagger", Buc::Uncursed);
+    w.arena.items[load].weight = 900;
+    b1_wand(&mut w, Buc::Cursed, 1);
+    b1_ready(&mut w, 0, 2, |_, _| true);
+    assert_eq!(w.hero_encumbrance(), EncumbranceTier::Burdened);
+    // Stale non-default last report: the post-retirement callback reports
+    // the decrease and stores Burdened.
+    w.progress.last_reported_encumbrance = EncumbranceTier::Stressed;
+    let (reply, legacy) = b1_zap(&w);
+    assert_eq!(
+        reply.events[..2],
+        [
+            b1_log("The wand of fire suddenly explodes!"),
+            b1_log("Your movements are only slowed slightly by your load.")
+        ]
+    );
+    assert_eq!(
+        legacy.progress.last_reported_encumbrance,
+        EncumbranceTier::Burdened
+    );
+
+    // The committed Hero owner row carries the non-default tier through a
+    // capture/reconstruct round trip.
+    let bridge = install_bridge(&w);
+    bridge
+        .step_item_effect(ItemEffectAction::ZapWand {
+            dir: Direction::East,
+            energy: 6,
+        })
+        .unwrap();
+    let wire = bridge.capture().unwrap();
+    let reloaded = OwnerBridge::reconstruct(&wire, config(&w)).unwrap();
+    let progress = reloaded.partitions().unwrap().hero.progress;
+    assert_eq!(
+        progress.last_reported_encumbrance,
+        legacy.progress.last_reported_encumbrance
+    );
+    assert_eq!(progress, legacy.progress);
+    // skip_serializing_if (progress.rs:61): present because non-default.
+    let row = serde_json::to_value(&progress).unwrap();
+    assert_eq!(row["last_reported_encumbrance"], "Burdened");
+}

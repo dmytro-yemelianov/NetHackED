@@ -1526,7 +1526,7 @@ fn execute_zap(
     selection: crate::actions::wand::Selection,
     dir: Direction,
     energy: u32,
-) -> Vec<GameEvent> {
+) -> owners::Result<Vec<GameEvent>> {
     let mut events = Vec::new();
     let cached_objects: Vec<CachedItems<'_>> = geo
         .stored_keys
@@ -1544,7 +1544,12 @@ fn execute_zap(
         level: &mut geo.level,
         delta: geo_delta,
     };
-    let outcome = crate::actions::wand_legacy::zap_working(
+    let crate::actions::wand::WandOutcome {
+        events: zap_events,
+        survivor,
+        backfire,
+        refusal,
+    } = crate::actions::wand_legacy::zap_working(
         h.player_id,
         selection,
         dir,
@@ -1552,6 +1557,9 @@ fn execute_zap(
         &mut obj.items,
         &mut obj.artifact_history,
         cached_objects,
+        &bill.billing,
+        &bill.unpaid_items,
+        cached_billing.clone(),
         &mut a.actors,
         &h.genocide_registry,
         &mut geography,
@@ -1576,7 +1584,35 @@ fn execute_zap(
         geo.branch,
         geo.depth,
     );
-    events.extend(outcome.events);
+    events.extend(zap_events);
+    if refusal.is_some() {
+        // The refusal line is already in `events`; nothing was charged.
+        return Ok(events);
+    }
+    if let Some(backfire) = backfire {
+        // A tail failure discards the whole action: nothing is published.
+        crate::actions::wand_legacy::backfire_working(
+            backfire,
+            h.player_id,
+            &config.ruleset,
+            sess.locale,
+            &mut obj.items,
+            &mut eq.equipment,
+            &mut eq.wielded_item,
+            &mut clk.object_timers,
+            &mut bill.billing,
+            &mut bill.unpaid_items,
+            cached_billing,
+            &mut a.actors,
+            &mut h.hero,
+            &mut h.progress,
+            &mut clk.scheduler,
+            rng,
+            &mut events,
+        )
+        .map_err(|_| owners::Error::Invariant)?;
+        return Ok(events);
+    }
     match crate::actions::item_lifetime_legacy::finalize_working(
         h.player_id,
         &config.ruleset,
@@ -1588,7 +1624,7 @@ fn execute_zap(
         &mut bill.billing,
         &mut bill.unpaid_items,
         cached_billing,
-        outcome.survivor,
+        survivor,
     ) {
         Ok(Some(_)) => events.push(GameEvent::LogMessage {
             text: "Your wand turns to dust.".into(),
@@ -1598,7 +1634,7 @@ fn execute_zap(
             text: "The wand cannot be retired: its accounting is inconsistent.".into(),
         }),
     }
-    events
+    Ok(events)
 }
 
 pub(crate) fn outcome(
@@ -1715,7 +1751,7 @@ pub(crate) fn outcome(
                     crate::actions::wand::Selection::First,
                     *dir,
                     *energy,
-                );
+                )?;
                 events.extend(zap_events);
                 clk.scheduler.hero_energy != energy_before
             }
@@ -1743,7 +1779,7 @@ pub(crate) fn outcome(
                     },
                     *dir,
                     *energy,
-                );
+                )?;
                 events.extend(zap_events);
                 clk.scheduler.hero_energy != energy_before
             }
