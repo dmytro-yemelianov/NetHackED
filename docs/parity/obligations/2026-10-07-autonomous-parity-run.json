@@ -1178,7 +1178,7 @@
       "id": "P11a-C1-IN1",
       "parent": "P11a",
       "cross_refs": [],
-      "state": "accepted_contract_only",
+      "state": "accepted",
       "contract": "docs/parity/obligations/2026-10-12-p11a-charge-in1-contract/unit.json",
       "dependencies": [
         "P11a-C1-API1",
@@ -1272,7 +1272,7 @@
       "final_review_verdict": "PASS",
       "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
       "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/contract-candidate.json",
-      "source_conformance_accepted": false,
+      "source_conformance_accepted": true,
       "implementation_held_until": [
         "P11a-P1",
         "P11a-B1-PRE",
@@ -1287,7 +1287,10 @@
           "owner": "P11a-C1-IN1",
           "exact_text": "P11a-C1-IN1 must widen the S0 preflight to cover zero-charge wands before the zero-wrest backfire is reachable"
         }
-      ]
+      ],
+      "implementation_child": "P11a-C1-IN1-API1",
+      "implementation_child_status": "accepted at b8fc620",
+      "family_closed": false
     },
     {
       "id": "P11a-P1-BILL",
@@ -2316,6 +2319,70 @@
         "Uk: the new lines are English-only"
       ],
       "implementation_report_note": "the implementer's report was returned inline and not saved to a file; the brief is at units/P11a-P1-PRE-API1/implementation/brief.md and the review at review/review-impl.txt"
+    },
+    {
+      "id": "P11a-C1-IN1-API1",
+      "parent": "P11a-C1-IN1",
+      "cross_refs": [
+        "P11a-B1",
+        "DG06",
+        "P11a-P1",
+        "UI04"
+      ],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-12-p11a-charge-in1-contract/unit.json",
+      "dependencies": [
+        "P11a-C1-IN1",
+        "P11a-C1-API1",
+        "P11a-C1-LIFE-API1",
+        "P11a-B1-PRE-API1",
+        "P11a-P1-PRE-API1"
+      ],
+      "outcome": "Implementation of the IN1 generalized signed charge gate on the production routes (legacy and facade): signed gate for valid selected and legacy wands, zero-charge wrest Below(121), widened S0 for zero-charge wands, dust through the accepted LIFE finalizer behaviour with the enchantment < 0 survivor filter, singular/plural dust text, path 3 unchanged (a2). Positive zaps byte-identical.",
+      "accepted_commit": "b8fc620",
+      "implementation_commit": "b8fc620",
+      "implementation_files": [
+        "crates/nethacked-sim/src/actions/item_lifetime_legacy.rs",
+        "crates/nethacked-sim/src/actions/wand.rs",
+        "crates/nethacked-sim/src/actions/wand/ports.rs",
+        "crates/nethacked-sim/src/actions/wand_legacy.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/item_effects.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/item_effects.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/wand_gameplay.rs",
+        "crates/nethacked-sim/tests/b1_pre_backfire_tests.rs",
+        "crates/nethacked-sim/tests/m5_i2_wand_shared_tests.rs",
+        "crates/nethacked-sim/tests/selected_wand_tests.rs"
+      ],
+      "implementation_report": null,
+      "implementation_report_note": "the implementer's report was returned inline; the brief and packet are under units/P11a-C1-IN1-API1",
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1-API1/review/review-impl.txt",
+      "task_review_sha256": "59c5218bfaa36871207878d704a103e10f784dce0d57c7d5facd43790f48e646",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1-API1/final-gates/accepted.json",
+      "frozen_digest": "ebddcecd113ad7f088332c9d6196dcaae8c7efc3db2803020d444d80717c80d7",
+      "frozen_input_count": 592,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1-API1/review/review-impl.txt",
+      "repair_counters": {},
+      "deviations": [
+        "R-IN1-3: additive defaulted predicates replace the pinned charge_attempt signature (adapters.rs:83-88 is test-only)"
+      ],
+      "test_adjustments": [
+        "m5_i2 empty case: -1 -> 'Nothing happens.' then dust, item gone",
+        "item_lifetime_legacy :377 renamed existing_empty_negative_zap_admits_whole_retirement (timer moved to other)",
+        "wand_gameplay zero differential on the bridge (a2 only)",
+        "selected_wand f_pre_06: spe0 Nothing happens, spe-1 dust",
+        "b1_pre f09/f10/refuses_before_the_charge: spe0 refusal moved; spe-1 Nothing happens + inconsistent retirement line"
+      ],
+      "deferred_minors": [
+        "path 3 (wand_gameplay) still answers nonpositive wands with wand_empty and keeps its fire dust text (a2): a path-3 cutover successor must be registered",
+        "dust text duplicated in the twin (world.rs off-limits); E-TWIN has no stored-level variant",
+        "unreachable! on the prescribed Err path is unreachable in-tree (InfalliblePort only); the range contract should be documented on prescribes_charge_draw",
+        "item_effects.rs:1449 tautological RNG assertion (real proof is oracle_json equality)",
+        "m5_i2 test name keep_their_existing_branches is stale",
+        "D1 debt: F13 'effect already cleared the slot' half"
+      ]
     }
   ],
   "inventory_coverage": {
@@ -2540,7 +2607,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "P11a-P1 accepted as a NARROW aggregate (aggregate review ACCEPT_NARROW, sha 37a079b2c69e...): G2 and G4 implemented on both production routes; G1 nohands HELD to HE07-zap-rehumanize; F-PRE-09 held to IN1; no family closure. Next: P11a-C1-IN1 implementation (signed charge gate for all valid wands, failed attempts, zero-wrest, negative dust; widen the S0 preflight to zero-charge wands). No push.",
+  "next_action": "P11a-C1-IN1-API1 accepted at b8fc620 (signed charge gate and dust on the production routes; zero-charge wrest; widened S0; enchantment<0 survivor filter; five intended test adjustments; frozen digest ebddcecd... over 592 inputs). Remaining for P11a-B1 activation: UI03-zap-lifesave (needs EQ02-amulet-slot). Then P11a-B1 aggregate, P11a-C1 aggregate, P11a-D1, P11b, OB07, S1-M/MC/F, A1, and the side children. No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
