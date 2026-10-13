@@ -318,7 +318,8 @@
       "stream": "HE",
       "state": "audit_needed",
       "child_ids": [
-        "P11a-P1-PRE"
+        "P11a-P1-PRE",
+        "HE07-zap-rehumanize"
       ],
       "coverage_record": null
     },
@@ -869,10 +870,10 @@
     {
       "id": "P11a-P1",
       "parent": "P11a",
-      "state": "audit_needed",
-      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/p11a-contract.json",
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
       "accepted_prerequisites": [],
-      "evidence": null,
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1/review/aggregate-review.txt",
       "repair_counters": {},
       "dependencies": [
         "P11a-S1",
@@ -881,6 +882,20 @@
       ],
       "activation_dependencies": [
         "P11a-P1-PRE-API1"
+      ],
+      "previous_contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/p11a-contract.json",
+      "outcome": "NARROW P11a-P1 aggregate: G2 capacity (Overtaxed/Overloaded refusal) and G4 unpaid usage fee (shk.c:5714-5732 draw order) on both production zap routes, via P11a-P1-PRE-API1 (aa9b373); bill retention at deletion via P11a-P1-BILL-API1 and P11a-P1-BILL-SAVE1; EQ04 and DG06 zap-unpaid families stay audit_needed. Held: G1 nohands to HE07-zap-rehumanize (placeholder form id 1); F-PRE-09 to P11a-C1-IN1. No whole-family closure. Fee uses fixed charisma 10 (DG06-owned gap).",
+      "aggregate_review_sha256": "37a079b2c69ea9842e04d9ee10ecf048c7171e7dbceae51f7d808b8c7f0a0c59",
+      "held_items": {
+        "G1 nohands": "HE07-zap-rehumanize",
+        "F-PRE-01": "HE07-zap-rehumanize",
+        "F-PRE-09": "P11a-C1-IN1"
+      },
+      "family_closed": false,
+      "source_conformance_accepted": true,
+      "deferred_minors": [
+        "fee priced with fixed charisma 10 (C uses hero charisma); DG06 owner",
+        "usage-fee draws: hallucinating currency modelled; Deaf/muteshk unmodelled"
       ]
     },
     {
@@ -2091,7 +2106,13 @@
       "repair_counters": {},
       "allowed_files": "none authorized here; its own contract fixes them",
       "implementation_files": "none authorized here; its own contract fixes them",
-      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)",
+      "obligations": [
+        {
+          "id": "G1 nohands (P1-PRE)",
+          "exact_text": "G1 nohands refusal (zap.c:2632-2634, 'You aren't able to zap anything in your current form.') is HELD here: the production polymorph quaff sets placeholder form id 1 (killer bee, nohands), so the guard needs real form identity from HE07 before it can be added to the zap routes."
+        }
+      ]
     },
     {
       "id": "HE02-losehp-wail",
@@ -2275,7 +2296,7 @@
         "crates/nethacked-sim/src/owner_persistence/runtime/tests/item_effects.rs",
         "crates/nethacked-sim/tests/selected_wand_tests.rs"
       ],
-      "implementation_report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/implementation/report.md",
+      "implementation_report": null,
       "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/review/review-impl.txt",
       "task_review_sha256": "6a5abf0556d0da225db69293d81dc2bb08e02c5ae790e627ee1d50f9d870dc18",
       "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/final-gates/accepted.json",
@@ -2293,7 +2314,8 @@
         "shop predicate interior-only, not C in_rooms edge squares (hack.c:3498-3560)",
         "panic on currency sample >= 21 (creation.rs pattern)",
         "Uk: the new lines are English-only"
-      ]
+      ],
+      "implementation_report_note": "the implementer's report was returned inline and not saved to a file; the brief is at units/P11a-P1-PRE-API1/implementation/brief.md and the review at review/review-impl.txt"
     }
   ],
   "inventory_coverage": {
@@ -2518,7 +2540,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "P11a-P1-PRE-API1 accepted at aa9b373 (capacity refusal and unpaid usage fee on both production zap routes; frozen digest df84d1e0... over 592 inputs; source_conformance_accepted true). Next: P11a-P1 aggregate audit (its exit names nohands/form: record G1 as HELD to HE07-zap-rehumanize before closing); then P11a-C1-IN1 implementation (signed gate; widen S0 for zero-charge wands). No push.",
+  "next_action": "P11a-P1 accepted as a NARROW aggregate (aggregate review ACCEPT_NARROW, sha 37a079b2c69e...): G2 and G4 implemented on both production routes; G1 nohands HELD to HE07-zap-rehumanize; F-PRE-09 held to IN1; no family closure. Next: P11a-C1-IN1 implementation (signed charge gate for all valid wands, failed attempts, zero-wrest, negative dust; widen the S0 preflight to zero-charge wands). No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
