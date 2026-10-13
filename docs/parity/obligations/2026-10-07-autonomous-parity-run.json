@@ -36,7 +36,9 @@
       "id": "EQ02",
       "stream": "EQ",
       "state": "audit_needed",
-      "child_ids": [],
+      "child_ids": [
+        "EQ02-amulet-slot"
+      ],
       "coverage_record": null
     },
     {
@@ -2093,7 +2095,13 @@
       "repair_counters": {},
       "allowed_files": "none authorized here; its own contract fixes them",
       "implementation_files": "none authorized here; its own contract fixes them",
-      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)",
+      "obligations": [
+        {
+          "id": "EQ02 dependency",
+          "exact_text": "EQ02-amulet-slot is contract-only; UI03 must require EQ02-amulet-slot-API1 accepted before its implementation (EQ02 candidate ledger_edits_requested_of_root e)."
+        }
+      ]
     },
     {
       "id": "HE07-zap-rehumanize",
@@ -2139,15 +2147,23 @@
       "cross_refs": [
         "OB08"
       ],
-      "state": "audit_needed",
-      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
       "dependencies": [],
-      "outcome": "Amulet-wear successor (no amulet slot in the sim; equipment.rs armor-only). Proposed by the EQ03 candidate; root may map it to an existing EQ02/OB08 child instead.",
+      "outcome": "Narrow amulet-wear successor (contract approved docs-only): worn-amulet slot on EquipmentState; wear and remove for the amulet of life saving only, refused for every other amulet at wear (S4.5, no time, no state change); read-only hero_is_lifesaved() for UI03; owner admission amulet rule; stale-reference reconcile. Successors: EQ02-amulet-slot-API1 (implementation), EQ02-amulet-theft, EQ02-amulet-form, EQ02-worn-item-guards, EQ02-presentation, OB08-amulet-kinds.",
       "evidence": null,
       "repair_counters": {},
       "allowed_files": "none authorized here; its own contract fixes them",
       "implementation_files": "none authorized here; its own contract fixes them",
-      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)",
+      "previous_contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot/audit/contract-candidate.json",
+      "contract_candidate_sha256": "129d4ee886390d95be5857540ef38ceb4df44d9bb3dc13e2a48e418fc7ed1e61",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot/audit/audit.md",
+      "audit_md_sha256": "eca3a3d1088cef256d7ce377cbf410b6217e99c03d7dc0160447ed3cbf942530",
+      "implementation_held_until": "EQ02-amulet-slot-API1 accepted (own reviewed allowlist, 8 files)",
+      "source_conformance_accepted": false,
+      "families_closed": []
     },
     {
       "id": "HE02-zap-exercise-API1",
@@ -2383,6 +2399,99 @@
         "m5_i2 test name keep_their_existing_branches is stale",
         "D1 debt: F13 'effect already cleared the slot' half"
       ]
+    },
+    {
+      "id": "EQ02-amulet-slot-API1",
+      "parent": "EQ02",
+      "cross_refs": [
+        "OB08",
+        "EQ03"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [
+        "EQ02-amulet-slot"
+      ],
+      "outcome": "Implementation child of EQ02-amulet-slot: the 8-file allowlist in the candidate (equipment.rs, command_frame.rs, owner inventory_actions.rs, default_commands.rs, dressing_ticks.rs, admission.rs, tests/eq02_amulet_slot_tests.rs, and the compile-only literal in runtime/tests/default_commands.rs). Fixtures F-EQ02-01..13.",
+      "allowed_files": [
+        "crates/nethacked-sim/src/actions/equipment.rs",
+        "crates/nethacked-sim/src/actions/command_frame.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/inventory_actions.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/default_commands.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/dressing_ticks.rs",
+        "crates/nethacked-sim/src/owner_persistence/admission.rs",
+        "crates/nethacked-sim/tests/eq02_amulet_slot_tests.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/default_commands.rs"
+      ],
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here; the child's own reviewed allowlist fixes it",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root b)"
+    },
+    {
+      "id": "EQ02-amulet-theft",
+      "parent": "EQ02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "weight and worn-item removal messages; legacy route only",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    },
+    {
+      "id": "EQ02-amulet-form",
+      "parent": "EQ02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "exact form rule replacing the bounded S4.2 refusal; cross_ref HE07",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    },
+    {
+      "id": "EQ02-worn-item-guards",
+      "parent": "EQ02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "wield guard for worn items; non-Suit armor guards; no-time stash refusal paths (stash_one, menu_loot autopick, traditional_loot)",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    },
+    {
+      "id": "EQ02-presentation",
+      "parent": "EQ02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "success text presentation; root may map to an existing presentation or identification child",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    },
+    {
+      "id": "OB08-amulet-kinds",
+      "parent": "OB08",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "effects of every other amulet kind (do_wear.c:971-1083, 1097-1181; polyself.c:176-184, 1381-1384)",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
     }
   ],
   "inventory_coverage": {
@@ -2607,7 +2716,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "P11a-C1-IN1-API1 accepted at b8fc620 (signed charge gate and dust on the production routes; zero-charge wrest; widened S0; enchantment<0 survivor filter; five intended test adjustments; frozen digest ebddcecd... over 592 inputs). Remaining for P11a-B1 activation: UI03-zap-lifesave (needs EQ02-amulet-slot). Then P11a-B1 aggregate, P11a-C1 aggregate, P11a-D1, P11b, OB07, S1-M/MC/F, A1, and the side children. No push.",
+  "next_action": "EQ02-amulet-slot contract approved docs-only (accepted_contract_only; source_conformance_accepted false; no implementation authorized). Next: EQ02-amulet-slot-API1 implementation (8-file allowlist, F-EQ02-01..13), then UI03-zap-lifesave contract (it must require EQ02-amulet-slot-API1 accepted). No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
