@@ -29,10 +29,37 @@ pub struct ConsumedBillRecord {
     pub terms: BillTerms,
 }
 
+/// C `ESHK(shkp)->debit` (shk.c:5732 `debit += tmp`): usage fees owed to
+/// one shopkeeper, keyed by the historical creditor identity.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UsageDebit {
+    pub creditor: BillCreditor,
+    pub amount: u64,
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BillingState {
     pub live_terms: Vec<(ItemId, BillTerms)>,
     pub consumed: Vec<ConsumedBillRecord>,
+    /// Usage-fee debits in first-debit order, one entry per creditor. Old
+    /// saves load as empty; omitted from saves while empty, so fee-free
+    /// saves keep their exact bytes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub usage_debits: Vec<UsageDebit>,
+}
+
+/// C `ESHK(shkp)->debit += tmp` (shk.c:5732): adds a usage fee to the
+/// creditor's existing entry, or appends a new one.
+pub(crate) fn add_usage_debit(billing: &mut BillingState, creditor: BillCreditor, amount: u32) {
+    let amount = u64::from(amount);
+    match billing
+        .usage_debits
+        .iter_mut()
+        .find(|debit| debit.creditor == creditor)
+    {
+        Some(debit) => debit.amount = debit.amount.saturating_add(amount),
+        None => billing.usage_debits.push(UsageDebit { creditor, amount }),
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

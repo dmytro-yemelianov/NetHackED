@@ -883,3 +883,609 @@ fn helpless_and_dressing_still_replace_selection_actions_with_wait() {
         }
     }
 }
+
+/// P11a-P1-PRE-API1 public fixtures on the legacy route: the capacity refusal
+/// (zap.c:2636-2637; F-PRE-02, F-PRE-03 is the unchanged tests above) and the
+/// unpaid usage fee (zap.c:2642, shk.c:5687-5733; F-PRE-04..08, F-PRE-10).
+/// F-PRE-01 (nohands) is held to HE07 and F-PRE-09 to P11a-C1-IN1.
+/// "Paid twin": the same world with the wand paid (no ledger tuple) and its
+/// RNG pre-advanced by the fee path's draws; the zap world must equal it
+/// whole-state (event log aside) once the fee's own effects are applied.
+mod p1_pre {
+    use super::*;
+    use nethacked_core::inventory::EncumbranceTier;
+    use nethacked_dungeon::room::{Rect, Room};
+    use nethacked_dungeon::RoomType;
+    use nethacked_sim::actions::wand::ports::WandDraw;
+    use nethacked_sim::billing::UsageDebit;
+    use nethacked_sim::progress::A_WIS;
+    use nethacked_sim::world::BillCreditor;
+
+    const KEEPER: Coord = Coord::new_unchecked(17, 10);
+    const CAPACITY: &str = "You can't do that while carrying so much stuff.";
+    const EMPTY: &str = "Nothing happens. The wand is empty!";
+
+    fn log(text: &str) -> GameEvent {
+        GameEvent::LogMessage { text: text.into() }
+    }
+
+    /// `identity_world` with the hero inside a shop (15,5)-(27,15) whose
+    /// live peaceful shopkeeper stands at KEEPER, off the North beam; 1000
+    /// HP, Wis 10, AEXE 0; RNG reseeded after setup.
+    fn shop_world() -> (SimulationWorld, ActorId) {
+        let mut w = identity_world(identity_rules());
+        w.hero.polymorph = None;
+        w.hero.base_hp = 1000;
+        w.hero.base_max_hp = 1000;
+        w.progress.attr_base[A_WIS] = 10;
+        w.progress.attr_exercise = [0; 6];
+        w.level
+            .rooms
+            .push(Room::new(Rect::new(15, 5, 12, 10), RoomType::Shop));
+        let mut keeper = w
+            .ruleset
+            .create_monster_record_by_id(M::SHOPKEEPER, KEEPER, &mut w.rng)
+            .unwrap();
+        keeper.is_peaceful = true;
+        let keeper = w.arena.spawn_actor(keeper);
+        assert_eq!(w.arena.actors[keeper].name, "shopkeeper");
+        w.rng = ChaCha8Rng::seed_from_u64(33);
+        (w, keeper)
+    }
+
+    /// The wand of fire's catalog base cost (world.rs:435-437).
+    fn wand_base(w: &SimulationWorld) -> u32 {
+        w.ruleset.item_by_id(I::WAN_FIRE).unwrap().cost
+    }
+
+    /// A carried wand of fire with `spe` charges, unpaid at `base`.
+    fn unpaid(w: &mut SimulationWorld, spe: i8, buc: Buc, base: u32) -> ItemId {
+        let id = spawn(w, I::WAN_FIRE, spe, buc);
+        w.unpaid_items.push((id, base));
+        id
+    }
+
+    fn creditor(w: &SimulationWorld, keeper: ActorId) -> BillCreditor {
+        BillCreditor {
+            branch: w.current_branch,
+            depth: w.depth,
+            shopkeeper: keeper,
+        }
+    }
+
+    /// The fee path's draws from `rng` (shk.c:5720-5723, attrib.c:509):
+    /// "Hey!", "Ahem.", the Wis roll unless saturated, and the advanced RNG.
+    fn fee_draws(rng: &ChaCha8Rng, wisdom: bool) -> (bool, bool, Option<u32>, ChaCha8Rng) {
+        let mut rng = rng.clone();
+        let hey = WandDraw::Below(3).sample(&mut rng) == 0;
+        let ahem = WandDraw::Below(3).sample(&mut rng) == 0;
+        let roll = wisdom.then(|| WandDraw::Below(19).sample(&mut rng));
+        (hey, ahem, roll, rng)
+    }
+
+    /// First seed whose fee-path draws satisfy `accept` (the RNG passed is
+    /// the one after them, for the backfire gate).
+    fn fee_seed(
+        wisdom: bool,
+        accept: impl Fn(bool, bool, Option<u32>, &mut ChaCha8Rng) -> bool,
+    ) -> ChaCha8Rng {
+        (0u64..100_000)
+            .map(ChaCha8Rng::seed_from_u64)
+            .find(|rng| {
+                let (hey, ahem, roll, mut after) = fee_draws(rng, wisdom);
+                accept(hey, ahem, roll, &mut after)
+            })
+            .expect("bounded seed search")
+    }
+
+    /// The canonical save without the event log.
+    fn state(w: &SimulationWorld) -> serde_json::Value {
+        let mut value = save(w);
+        value.as_object_mut().unwrap().remove("event_log");
+        value
+    }
+
+    /// Steps `w` and a twin (`w` edited by `edit`, its RNG then replaced by
+    /// `rng`) through the same action.
+    fn step_twin(
+        w: &mut SimulationWorld,
+        action: ActionAst,
+        rng: Option<ChaCha8Rng>,
+        edit: impl FnOnce(&mut SimulationWorld),
+    ) -> (Vec<GameEvent>, SimulationWorld, Vec<GameEvent>) {
+        let mut twin = w.clone();
+        edit(&mut twin);
+        if let Some(rng) = rng {
+            twin.rng = rng;
+        }
+        let events = w.step_player_action(action.clone());
+        let twin_events = twin.step_player_action(action);
+        (events, twin, twin_events)
+    }
+
+    fn mentions_fee(events: &[GameEvent]) -> bool {
+        events.iter().any(
+            |event| matches!(event, GameEvent::LogMessage { text } if text.contains("Usage fee")),
+        )
+    }
+
+    #[test]
+    fn f_pre_02_capacity_refusal_precedes_selection_and_strained_proceeds() {
+        for (num, den, tier) in [
+            (11u32, 4u32, EncumbranceTier::Overtaxed),
+            (4, 1, EncumbranceTier::Overloaded),
+        ] {
+            // In a shop with an unpaid cursed wand: no fee, draw or billing.
+            let (mut w, _) = shop_world();
+            let base = wand_base(&w);
+            let id = unpaid(&mut w, 1, Buc::Cursed, base);
+            let load = spawn(&mut w, I::DAGGER, 0, Buc::Uncursed);
+            w.arena.items[load].weight = w.hero_weight_capacity() * num / den;
+            assert_eq!(w.hero_encumbrance(), tier);
+            let chosen = selected(&w, id, true);
+            no_time(&mut w, chosen, CAPACITY);
+            // Ahead of "You don't have that object." and "That is a silly
+            // thing to zap.".
+            for index in [5, u32::MAX] {
+                no_time(
+                    &mut w,
+                    ActionAst::ZapSelectedWand {
+                        item_index: index,
+                        expected_item: Some(id),
+                        dir: Direction::East,
+                        energy: 6,
+                    },
+                    CAPACITY,
+                );
+            }
+            let nonwand = selected(&w, load, true);
+            no_time(&mut w, nonwand, CAPACITY);
+            let first = ActionAst::ZapWand {
+                dir: Direction::North,
+                energy: 999,
+            };
+            no_time(&mut w, first.clone(), CAPACITY);
+            // Ahead of "You have no wand to zap.".
+            w.arena.items.remove(id);
+            w.unpaid_items.clear();
+            assert_eq!(w.hero_encumbrance(), tier);
+            no_time(&mut w, first, CAPACITY);
+        }
+        // Strained is below EXT_ENCUMBER (hack.h:462): the zap proceeds.
+        let mut w = identity_world(identity_rules());
+        let id = spawn(&mut w, I::WAN_FIRE, 2, Buc::Uncursed);
+        let load = spawn(&mut w, I::DAGGER, 0, Buc::Uncursed);
+        w.arena.items[load].weight = w.hero_weight_capacity() * 9 / 4;
+        assert_eq!(w.hero_encumbrance(), EncumbranceTier::Strained);
+        ready(&mut w);
+        let events = w.step_player_action(selected(&w, id, true));
+        assert!(matches!(events[0], GameEvent::BeamPropagated { .. }));
+        assert!(!events.contains(&log(CAPACITY)));
+        assert_eq!(w.arena.items[id].enchantment, 1);
+    }
+
+    #[test]
+    fn f_pre_04_unpaid_fee_line_draws_and_debit_on_top_of_the_paid_twin() {
+        // Every prefix pair, each with a Wis gain and a Wis miss.
+        for hey in [false, true] {
+            for ahem in [false, true] {
+                for gain in [false, true] {
+                    let (mut w, keeper) = shop_world();
+                    let base = wand_base(&w);
+                    let id = unpaid(&mut w, 1, Buc::Uncursed, base);
+                    let fee = w.get_unpaid_cost(id).unwrap();
+                    assert_eq!(fee, 233);
+                    ready(&mut w);
+                    w.rng = fee_seed(true, |h, a, roll, _| {
+                        h == hey && a == ahem && roll.is_some_and(|r| (r > 10) == gain)
+                    });
+                    let (.., advanced) = fee_draws(&w.rng, true);
+                    let action = selected(&w, id, true);
+                    let (events, twin, twin_events) =
+                        step_twin(&mut w, action, Some(advanced), |t| t.unpaid_items.clear());
+                    let text = match (hey, ahem) {
+                        (false, false) => "\"Usage fee, 233 zorkmids.\"",
+                        (true, false) => "\"Hey!  Usage fee, 233 zorkmids.\"",
+                        (false, true) => "\"Ahem.  Usage fee, 233 zorkmids.\"",
+                        (true, true) => "\"Hey!  Ahem.  Usage fee, 233 zorkmids.\"",
+                    };
+                    assert_eq!(events[0], log(text));
+                    assert!(matches!(events[1], GameEvent::BeamPropagated { .. }));
+                    assert_eq!(events[1..], twin_events[..]);
+                    assert_eq!(w.rng, twin.rng, "exactly the fee-path draws");
+                    assert_eq!(
+                        w.billing.usage_debits,
+                        vec![UsageDebit {
+                            creditor: creditor(&w, keeper),
+                            amount: u64::from(fee),
+                        }]
+                    );
+                    assert_eq!(w.unpaid_items, vec![(id, base)]);
+                    assert!(w.billing.live_terms.is_empty() && w.billing.consumed.is_empty());
+                    assert_eq!(w.arena.items[id].enchantment, 0);
+                    assert_eq!(w.scheduler.turn, 1);
+                    assert_eq!(w.progress.attr_exercise[A_WIS], i8::from(gain));
+                    let mut expected = twin.clone();
+                    expected.unpaid_items = vec![(id, base)];
+                    expected.billing.usage_debits = w.billing.usage_debits.clone();
+                    expected.progress.attr_exercise[A_WIS] = i8::from(gain);
+                    assert_eq!(state(&w), state(&expected));
+                }
+            }
+        }
+        // Saturated Wis exercise (attrib.c:499): the two prefixes only.
+        for aexe in [50i8, -50] {
+            let (mut w, _) = shop_world();
+            let base = wand_base(&w);
+            let id = unpaid(&mut w, 1, Buc::Uncursed, base);
+            w.progress.attr_exercise[A_WIS] = aexe;
+            ready(&mut w);
+            let (.., advanced) = fee_draws(&w.rng, false);
+            let action = selected(&w, id, true);
+            let (events, twin, twin_events) =
+                step_twin(&mut w, action, Some(advanced), |t| t.unpaid_items.clear());
+            assert!(mentions_fee(&events[..1]));
+            assert_eq!(events[1..], twin_events[..]);
+            assert_eq!(w.rng, twin.rng);
+            assert_eq!(w.progress.attr_exercise[A_WIS], aexe);
+            assert_eq!(w.billing.usage_debits.len(), 1);
+        }
+    }
+
+    #[test]
+    fn f_pre_04_cursed_fee_precedes_the_backfire_roll_and_the_debit_survives() {
+        for backfire in [false, true] {
+            let (mut w, keeper) = shop_world();
+            let base = wand_base(&w);
+            let id = unpaid(&mut w, 1, Buc::Cursed, base);
+            ready(&mut w);
+            // [3, 3, 19, 100]: the gate follows the fee path (zap.c:2642 <
+            // 2645 < 2647).
+            w.rng = fee_seed(true, |_, _, _, after| {
+                (WandDraw::Below(100).sample(after) == 0) == backfire
+            });
+            let (.., advanced) = fee_draws(&w.rng, true);
+            let action = selected(&w, id, true);
+            let (events, twin, twin_events) =
+                step_twin(&mut w, action, Some(advanced), |t| t.unpaid_items.clear());
+            assert!(mentions_fee(&events[..1]));
+            assert_eq!(events[1..], twin_events[..]);
+            assert_eq!(w.rng, twin.rng);
+            assert_eq!(
+                w.billing.usage_debits,
+                vec![UsageDebit {
+                    creditor: creditor(&w, keeper),
+                    amount: 233,
+                }]
+            );
+            if backfire {
+                assert_eq!(events[1], log("The wand of fire suddenly explodes!"));
+                assert!(w.arena.items.get(id).is_none());
+                // Billed retirement (the wand was unpaid); the debit stays.
+                assert_eq!(w.billing.consumed.len(), 1);
+                assert!(w.unpaid_items.is_empty());
+            } else {
+                assert!(matches!(events[1], GameEvent::BeamPropagated { .. }));
+                assert_eq!(w.unpaid_items, vec![(id, base)]);
+            }
+        }
+    }
+
+    #[test]
+    fn f_pre_05_quarter_fee_accumulates_and_zero_fee_is_silent() {
+        // spe 3 and 2 pay 233 / 4 (shk.c:5666-5668); spe 1 pays in full.
+        let (mut w, keeper) = shop_world();
+        let base = wand_base(&w);
+        let id = unpaid(&mut w, 3, Buc::Uncursed, base);
+        ready(&mut w);
+        for (fee, total) in [(58u32, 58u64), (58, 116), (233, 349)] {
+            let events = w.step_player_action(selected(&w, id, true));
+            let GameEvent::LogMessage { text } = &events[0] else {
+                panic!("{events:?}");
+            };
+            assert!(text.starts_with('"'), "{text}");
+            assert!(
+                text.ends_with(&format!("Usage fee, {fee} zorkmids.\"")),
+                "{text}"
+            );
+            assert_eq!(
+                w.billing.usage_debits,
+                vec![UsageDebit {
+                    creditor: creditor(&w, keeper),
+                    amount: total,
+                }]
+            );
+        }
+        assert_eq!(w.arena.items[id].enchantment, 0);
+        // A one-zorkmid fee is singular (invent.c:1551): base 1, spe 1.
+        let (mut w, _) = shop_world();
+        let id = unpaid(&mut w, 1, Buc::Uncursed, 1);
+        assert_eq!(w.get_unpaid_cost(id), Some(1));
+        ready(&mut w);
+        w.rng = fee_seed(true, |hey, ahem, _, _| !hey && !ahem);
+        let events = w.step_player_action(selected(&w, id, true));
+        assert_eq!(events[0], log("\"Usage fee, 1 zorkmid.\""));
+        assert_eq!(w.billing.usage_debits[0].amount, 1);
+        // Zero fee (base 1, spe 3: 1 / 4 == 0, shk.c:5701-5702): no draw,
+        // line or debit.
+        let (mut w, _) = shop_world();
+        let id = unpaid(&mut w, 3, Buc::Uncursed, 1);
+        ready(&mut w);
+        let action = selected(&w, id, true);
+        let (events, twin, twin_events) =
+            step_twin(&mut w, action, None, |t| t.unpaid_items.clear());
+        assert_eq!(events, twin_events);
+        assert_eq!(w.rng, twin.rng);
+        assert!(w.billing.usage_debits.is_empty());
+        let mut expected = twin.clone();
+        expected.unpaid_items = vec![(id, 1)];
+        assert_eq!(state(&w), state(&expected));
+    }
+
+    #[test]
+    fn f_pre_06_empty_and_negative_unpaid_wands_pay_nothing() {
+        for spe in [0i8, -1] {
+            let (mut w, _) = shop_world();
+            let base = wand_base(&w);
+            let id = unpaid(&mut w, spe, Buc::Uncursed, base);
+            ready(&mut w);
+            let action = selected(&w, id, true);
+            let (events, twin, twin_events) =
+                step_twin(&mut w, action, None, |t| t.unpaid_items.clear());
+            assert_eq!(events, twin_events);
+            let lines: Vec<_> = events
+                .iter()
+                .filter(|event| matches!(event, GameEvent::LogMessage { .. }))
+                .collect();
+            assert_eq!(lines, vec![&log(EMPTY)], "spe {spe}");
+            assert_eq!(w.rng, twin.rng);
+            assert_eq!(w.scheduler.turn, 1, "time spent");
+            assert!(w.billing.usage_debits.is_empty());
+            assert_eq!(w.arena.items[id].enchantment, spe);
+            assert_eq!(w.unpaid_items, vec![(id, base)]);
+        }
+    }
+
+    #[test]
+    fn f_pre_07_paid_wand_in_a_shop_matches_a_twin_without_the_shop() {
+        for buc in [Buc::Uncursed, Buc::Cursed] {
+            let (mut w, _) = shop_world();
+            let id = spawn(&mut w, I::WAN_FIRE, 2, buc);
+            ready(&mut w);
+            let action = selected(&w, id, true);
+            let (events, twin, twin_events) =
+                step_twin(&mut w, action, None, |t| t.level.rooms.clear());
+            assert_eq!(events, twin_events);
+            assert!(!mentions_fee(&events));
+            assert_eq!(w.rng, twin.rng);
+            assert!(w.billing.usage_debits.is_empty());
+            let mut expected = twin.clone();
+            expected.level.rooms = w.level.rooms.clone();
+            assert_eq!(state(&w), state(&expected), "{buc:?}");
+        }
+    }
+
+    #[test]
+    fn f_pre_08_no_fee_outside_the_shop_or_without_a_live_interior_shopkeeper() {
+        for variant in [
+            "hero on the wall",
+            "keeper dead",
+            "keeper on the wall",
+            "no keeper",
+        ] {
+            let (mut w, keeper) = shop_world();
+            let base = wand_base(&w);
+            let id = unpaid(&mut w, 1, Buc::Uncursed, base);
+            let pid = w.player_id;
+            match variant {
+                "hero on the wall" => w.arena.actors[pid].coord = Coord::new_unchecked(20, 15),
+                "keeper dead" => w.arena.actors[keeper].is_dead = true,
+                "keeper on the wall" => w.arena.actors[keeper].coord = Coord::new_unchecked(15, 10),
+                "no keeper" => {
+                    w.arena.actors.remove(keeper);
+                }
+                _ => unreachable!(),
+            }
+            ready(&mut w);
+            let action = selected(&w, id, true);
+            let (events, twin, twin_events) =
+                step_twin(&mut w, action, None, |t| t.unpaid_items.clear());
+            assert_eq!(events, twin_events, "{variant}");
+            assert!(!mentions_fee(&events), "{variant}");
+            assert_eq!(w.rng, twin.rng, "{variant}");
+            assert!(w.billing.usage_debits.is_empty(), "{variant}");
+            let mut expected = twin.clone();
+            expected.unpaid_items = vec![(id, base)];
+            assert_eq!(state(&w), state(&expected), "{variant}");
+        }
+    }
+
+    #[test]
+    fn f_pre_10_debit_survives_load_and_fee_free_saves_have_no_key() {
+        let keys = |w: &SimulationWorld| -> Vec<String> {
+            save(w)["billing"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .cloned()
+                .collect()
+        };
+        let (mut w, keeper) = shop_world();
+        let base = wand_base(&w);
+        let id = unpaid(&mut w, 1, Buc::Uncursed, base);
+        ready(&mut w);
+        assert_eq!(keys(&w), ["consumed", "live_terms"]);
+        w.step_player_action(selected(&w, id, true));
+        let debits = vec![UsageDebit {
+            creditor: creditor(&w, keeper),
+            amount: 233,
+        }];
+        assert_eq!(w.billing.usage_debits, debits);
+        assert_eq!(
+            save(&w)["billing"]["usage_debits"],
+            serde_json::to_value(&debits).unwrap()
+        );
+        let mut loaded = load(&w);
+        assert_eq!(loaded.billing, w.billing);
+        assert_eq!(save(&loaded), save(&w));
+        assert_eq!(
+            w.step_player_action(ActionAst::Wait),
+            loaded.step_player_action(ActionAst::Wait)
+        );
+        assert_eq!(save(&loaded), save(&w));
+        assert_eq!(load(&loaded).billing.usage_debits, debits);
+        // A fee-free zap in a shop keeps the key absent.
+        let (mut w, _) = shop_world();
+        let id = spawn(&mut w, I::WAN_FIRE, 2, Buc::Uncursed);
+        ready(&mut w);
+        w.step_player_action(selected(&w, id, true));
+        assert_eq!(keys(&w), ["consumed", "live_terms"]);
+        assert_eq!(keys(&load(&w)), ["consumed", "live_terms"]);
+        // Preselection refusals with an unpaid wand in a shop: byte-identical
+        // apart from the event log, no draw (no_time).
+        let (mut w, _) = shop_world();
+        let id = unpaid(&mut w, 1, Buc::Uncursed, base);
+        no_time(
+            &mut w,
+            ActionAst::ZapSelectedWand {
+                item_index: u32::MAX,
+                expected_item: Some(id),
+                dir: Direction::North,
+                energy: 999,
+            },
+            "You don't have that object.",
+        );
+        let load = spawn(&mut w, I::DAGGER, 0, Buc::Uncursed);
+        w.arena.items[load].weight = w.hero_weight_capacity() * 4;
+        let chosen = selected(&w, id, true);
+        no_time(&mut w, chosen, CAPACITY);
+        assert_eq!(keys(&w), ["consumed", "live_terms"]);
+    }
+
+    /// C `currencies[]` (invent.c:1521-1543), copied independently of the
+    /// production table.
+    const C_CURRENCIES: [&str; 21] = [
+        "Altarian Dollar",
+        "Ankh-Morpork Dollar",
+        "auric",
+        "buckazoid",
+        "cirbozoid",
+        "credit chit",
+        "cubit",
+        "Flanian Pobble Bead",
+        "fretzer",
+        "imperial credit",
+        "Hong Kong Luna Dollar",
+        "kongbuck",
+        "nanite",
+        "quatloo",
+        "simoleon",
+        "solari",
+        "spacebuck",
+        "sporebuck",
+        "Triganic Pu",
+        "woolong",
+        "zorkmid",
+    ];
+
+    /// Range pin for attrib.c:509 `rn2(19) > ACURR(A_WIS)`: the expected
+    /// gain comes from a cloned RNG with an explicit `random_range(0..19)`
+    /// after the two `random_range(0..3)` prefixes, so a changed bound or
+    /// order changes the asserted AEXE for some seed.
+    #[test]
+    fn f_pre_04_wis_exercise_roll_is_pinned_to_rn2_19() {
+        let (mut base, _) = shop_world();
+        let fee = wand_base(&base);
+        let id = unpaid(&mut base, 1, Buc::Uncursed, fee);
+        ready(&mut base);
+        let (mut gains, mut misses, mut top) = (0, 0, false);
+        for seed in 0..400u64 {
+            // Wis 17: only the top roll 18 gains, which rn2(18) never yields.
+            let wisdom = if seed % 2 == 0 { 17 } else { 10 };
+            let mut w = base.clone();
+            w.progress.attr_base[A_WIS] = wisdom;
+            w.rng = ChaCha8Rng::seed_from_u64(seed);
+            let mut oracle = w.rng.clone();
+            let _ = oracle.random_range(0..3u32);
+            let _ = oracle.random_range(0..3u32);
+            let roll = oracle.random_range(0..19u32) as i32;
+            let gained = roll > wisdom;
+            w.step_player_action(selected(&w, id, true));
+            assert_eq!(
+                w.progress.attr_exercise[A_WIS],
+                i8::from(gained),
+                "seed {seed} roll {roll} wis {wisdom}"
+            );
+            gains += usize::from(gained);
+            misses += usize::from(!gained);
+            top |= wisdom == 17 && roll == 18;
+        }
+        assert!(gains > 0 && misses > 0 && top);
+    }
+
+    /// Range and order pin for the hallucinated currency (invent.c:1550,
+    /// hack.h:1493): `rn2(3)`, `rn2(3)` (shk.c:5721, 5723), then one
+    /// `rn2(SIZE(currencies))` inside the `verbalize` arguments (shk.c:5729),
+    /// then the Wis `rn2(19)` (shk.c:5730). Each expected word comes from a
+    /// cloned RNG with an explicit `random_range(0..21)`.
+    #[test]
+    fn f_pre_04_hallucinated_currency_is_one_rn2_21_after_the_prefixes() {
+        let (mut base, _) = shop_world();
+        let cost = wand_base(&base);
+        let id = unpaid(&mut base, 1, Buc::Uncursed, cost);
+        base.hero.afflictions.transient.hallucinating = 50;
+        ready(&mut base);
+        let mut seen = [false; 21];
+        for seed in 0..600u64 {
+            let mut w = base.clone();
+            w.rng = ChaCha8Rng::seed_from_u64(seed);
+            let mut oracle = w.rng.clone();
+            let hey = oracle.random_range(0..3u32) == 0;
+            let ahem = oracle.random_range(0..3u32) == 0;
+            let index = oracle.random_range(0..21u32) as usize;
+            let gained = oracle.random_range(0..19u32) > 10;
+            let events = w.step_player_action(selected(&w, id, true));
+            let text = format!(
+                "\"{}{}Usage fee, 233 {}s.\"",
+                if hey { "Hey!  " } else { "" },
+                if ahem { "Ahem.  " } else { "" },
+                C_CURRENCIES[index]
+            );
+            assert_eq!(events[0], log(&text), "seed {seed}");
+            assert_eq!(
+                w.progress.attr_exercise[A_WIS],
+                i8::from(gained),
+                "seed {seed}"
+            );
+            seen[index] = true;
+        }
+        assert!(seen.iter().all(|&s| s), "every currency rolled");
+        // Exactly four draws on top of the paid twin, then the zap.
+        let mut w = base.clone();
+        let mut advanced = w.rng.clone();
+        for n in [3u32, 3, 21, 19] {
+            let _ = advanced.random_range(0..n);
+        }
+        let action = selected(&w, id, true);
+        let (events, twin, twin_events) =
+            step_twin(&mut w, action, Some(advanced), |t| t.unpaid_items.clear());
+        assert_eq!(events[1..], twin_events[..]);
+        assert_eq!(w.rng, twin.rng);
+        // A one-unit fee keeps the rolled word singular (invent.c:1551).
+        let (mut w, _) = shop_world();
+        let id = unpaid(&mut w, 1, Buc::Uncursed, 1);
+        w.hero.afflictions.transient.hallucinating = 50;
+        ready(&mut w);
+        w.rng = (0u64..10_000)
+            .map(ChaCha8Rng::seed_from_u64)
+            .find(|rng| {
+                let mut rng = rng.clone();
+                rng.random_range(0..3u32) != 0
+                    && rng.random_range(0..3u32) != 0
+                    && rng.random_range(0..21u32) == 18
+            })
+            .unwrap();
+        let events = w.step_player_action(selected(&w, id, true));
+        assert_eq!(events[0], log("\"Usage fee, 1 Triganic Pu.\""));
+    }
+}

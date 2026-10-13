@@ -1047,3 +1047,252 @@ fn f_b1_pre_13_facade_hero_rows_carry_non_default_tier() {
     let row = serde_json::to_value(&progress).unwrap();
     assert_eq!(row["last_reported_encumbrance"], "Burdened");
 }
+
+// ---------------------------------------------------------------------------
+// F-PRE-02/04/05/10 (P11a-P1-PRE-API1): the facade item-effects zap
+// reproduces the legacy capacity refusal and unpaid usage fee bit-for-bit,
+// and the Billing owner row carries the usage debit.
+// ---------------------------------------------------------------------------
+
+const PRE_CAPACITY: &str = "You can't do that while carrying so much stuff.";
+
+/// `b1_world` with the hero at (10,10) inside a shop (5,5)-(17,15) whose
+/// live peaceful shopkeeper stands at (7,10), off the East beam; Wis 10.
+fn pre_shop_world() -> (SimulationWorld, ActorId) {
+    let mut w = b1_world();
+    w.progress.attr_base[crate::progress::A_WIS] = 10;
+    w.level.rooms.push(nethacked_dungeon::room::Room::new(
+        nethacked_dungeon::room::Rect::new(5, 5, 12, 10),
+        nethacked_dungeon::RoomType::Shop,
+    ));
+    let mut keeper = w
+        .ruleset
+        .create_monster_record_by_id(
+            nethacked_data::MonsterSpeciesId::SHOPKEEPER,
+            Coord::new_unchecked(7, 10),
+            &mut w.rng,
+        )
+        .unwrap();
+    keeper.is_peaceful = true;
+    let keeper = w.arena.spawn_actor(keeper);
+    (w, keeper)
+}
+
+/// A wand of fire with `spe` charges, unpaid at its catalog base cost.
+fn pre_unpaid(w: &mut SimulationWorld, buc: Buc, spe: i8) -> ItemId {
+    let id = b1_wand(w, buc, spe);
+    let base = w
+        .ruleset
+        .item_by_id(nethacked_data::ItemKindId::WAN_FIRE)
+        .unwrap()
+        .cost;
+    w.unpaid_items.push((id, base));
+    w.progress.last_reported_encumbrance = w.hero_encumbrance();
+    id
+}
+
+/// First seed whose fee-path draws ([3, 3, 19]) satisfy `accept` (the
+/// "Hey!" and "Ahem." flags and the RNG after them).
+fn pre_seed(
+    accept: impl Fn(bool, bool, &mut rand_chacha::ChaCha8Rng) -> bool,
+) -> rand_chacha::ChaCha8Rng {
+    use crate::actions::wand::ports::WandDraw;
+    (0u64..100_000)
+        .map(rand_chacha::ChaCha8Rng::seed_from_u64)
+        .find(|rng| {
+            let mut rng = rng.clone();
+            let hey = WandDraw::Below(3).sample(&mut rng) == 0;
+            let ahem = WandDraw::Below(3).sample(&mut rng) == 0;
+            WandDraw::Below(19).sample(&mut rng);
+            accept(hey, ahem, &mut rng)
+        })
+        .expect("bounded seed search")
+}
+
+fn pre_debit(w: &SimulationWorld, keeper: ActorId, amount: u64) -> crate::billing::UsageDebit {
+    crate::billing::UsageDebit {
+        creditor: crate::billing::BillCreditor {
+            branch: w.current_branch,
+            depth: w.depth,
+            shopkeeper: keeper,
+        },
+        amount,
+    }
+}
+
+#[test]
+fn f_pre_02_facade_capacity_refusal_matches_legacy() {
+    use nethacked_core::inventory::EncumbranceTier;
+    for (num, den, tier) in [
+        (11u32, 4u32, EncumbranceTier::Overtaxed),
+        (4, 1, EncumbranceTier::Overloaded),
+    ] {
+        let (mut w, _) = pre_shop_world();
+        let id = pre_unpaid(&mut w, Buc::Cursed, 1);
+        let load = carry(&mut w, "dagger", Buc::Uncursed);
+        w.arena.items[load].weight = w.hero_weight_capacity() * num / den;
+        assert_eq!(w.hero_encumbrance(), tier);
+        let rng = w.rng.clone();
+        for (ast, action) in [
+            (
+                ActionAst::ZapWand {
+                    dir: Direction::East,
+                    energy: 6,
+                },
+                ItemEffectAction::ZapWand {
+                    dir: Direction::East,
+                    energy: 6,
+                },
+            ),
+            (
+                ActionAst::ZapSelectedWand {
+                    item_index: u32::MAX,
+                    expected_item: Some(id),
+                    dir: Direction::East,
+                    energy: 6,
+                },
+                ItemEffectAction::ZapSelectedWand {
+                    item_index: u32::MAX,
+                    expected_item: Some(id),
+                    dir: Direction::East,
+                    energy: 6,
+                },
+            ),
+        ] {
+            let (reply, legacy) = run_item_effect_oracle(&w, ast, action);
+            assert!(!reply.spent_time);
+            assert_eq!(reply.events, vec![b1_log(PRE_CAPACITY)]);
+            assert_eq!(legacy.rng, rng);
+            assert!(legacy.billing.usage_debits.is_empty());
+            assert_eq!(legacy.arena.items[id].enchantment, 1);
+        }
+    }
+}
+
+#[test]
+fn f_pre_04_facade_usage_fee_matches_legacy() {
+    for hey in [false, true] {
+        for ahem in [false, true] {
+            let (mut w, keeper) = pre_shop_world();
+            let id = pre_unpaid(&mut w, Buc::Uncursed, 1);
+            w.rng = pre_seed(|h, a, _| h == hey && a == ahem);
+            let (reply, legacy) = b1_zap(&w);
+            assert!(reply.spent_time);
+            let text = format!(
+                "\"{}{}Usage fee, 233 zorkmids.\"",
+                if hey { "Hey!  " } else { "" },
+                if ahem { "Ahem.  " } else { "" }
+            );
+            assert_eq!(reply.events[0], b1_log(&text));
+            assert!(matches!(reply.events[1], GameEvent::BeamPropagated { .. }));
+            assert_eq!(
+                legacy.billing.usage_debits,
+                vec![pre_debit(&w, keeper, 233)]
+            );
+            assert_eq!(legacy.unpaid_items, w.unpaid_items);
+            assert_eq!(legacy.arena.items[id].enchantment, 0);
+        }
+    }
+    // Cursed: [3, 3, 19, 100]; the debit survives the billed retirement.
+    let (mut w, keeper) = pre_shop_world();
+    let id = pre_unpaid(&mut w, Buc::Cursed, 1);
+    w.rng = pre_seed(|_, _, after| {
+        crate::actions::wand::ports::WandDraw::Below(100).sample(after) == 0
+    });
+    let (reply, legacy) = b1_zap(&w);
+    assert!(reply.spent_time);
+    assert_eq!(
+        reply.events[1],
+        b1_log("The wand of fire suddenly explodes!")
+    );
+    assert!(legacy.arena.items.get(id).is_none());
+    assert_eq!(legacy.billing.consumed.len(), 1);
+    assert!(legacy.unpaid_items.is_empty());
+    assert_eq!(
+        legacy.billing.usage_debits,
+        vec![pre_debit(&w, keeper, 233)]
+    );
+}
+
+#[test]
+fn f_pre_04_facade_hallucinated_currency_matches_legacy() {
+    // [3, 3, 21, 19]: the currency roll (invent.c:1550) after both prefixes.
+    let mut words = std::collections::BTreeSet::new();
+    for seed in 0..8u64 {
+        let (mut w, keeper) = pre_shop_world();
+        pre_unpaid(&mut w, Buc::Uncursed, 1);
+        w.hero.afflictions.transient.hallucinating = 30;
+        w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed);
+        let (reply, legacy) = b1_zap(&w);
+        assert!(reply.spent_time);
+        let GameEvent::LogMessage { text } = &reply.events[0] else {
+            panic!("{:?}", reply.events);
+        };
+        let word = text
+            .split_once("Usage fee, 233 ")
+            .and_then(|(_, tail)| tail.strip_suffix(".\""))
+            .expect("usage fee line");
+        words.insert(word.to_string());
+        assert_eq!(
+            legacy.billing.usage_debits,
+            vec![pre_debit(&w, keeper, 233)]
+        );
+    }
+    assert!(words.len() > 1, "{words:?}");
+}
+
+#[test]
+fn f_pre_05_facade_quarter_and_zero_fees_match_legacy() {
+    // spe 3: 233 / 4.
+    let (mut w, keeper) = pre_shop_world();
+    pre_unpaid(&mut w, Buc::Uncursed, 3);
+    w.rng = pre_seed(|hey, ahem, _| !hey && !ahem);
+    let (reply, legacy) = b1_zap(&w);
+    assert_eq!(reply.events[0], b1_log("\"Usage fee, 58 zorkmids.\""));
+    assert_eq!(legacy.billing.usage_debits, vec![pre_debit(&w, keeper, 58)]);
+    // Zero fee (base 1, spe 3): no line, draw or debit.
+    let (mut w, _) = pre_shop_world();
+    let id = pre_unpaid(&mut w, Buc::Uncursed, 3);
+    w.unpaid_items = vec![(id, 1)];
+    let (reply, legacy) = b1_zap(&w);
+    assert!(matches!(reply.events[0], GameEvent::BeamPropagated { .. }));
+    assert!(legacy.billing.usage_debits.is_empty());
+}
+
+#[test]
+fn f_pre_10_facade_owner_row_carries_the_usage_debit() {
+    let (mut w, keeper) = pre_shop_world();
+    pre_unpaid(&mut w, Buc::Uncursed, 1);
+    let free = w.clone();
+    w.rng = pre_seed(|_, _, _| true);
+    let bridge = install_bridge(&w);
+    bridge
+        .step_item_effect(ItemEffectAction::ZapWand {
+            dir: Direction::East,
+            energy: 6,
+        })
+        .unwrap();
+    let wire = bridge.capture().unwrap();
+    let reloaded = OwnerBridge::reconstruct(&wire, config(&w)).unwrap();
+    let billing = reloaded.partitions().unwrap().billing.billing;
+    assert_eq!(billing.usage_debits, vec![pre_debit(&w, keeper, 233)]);
+    assert_eq!(billing, bridge.partitions().unwrap().billing.billing);
+    assert_eq!(
+        reloaded.export_native().unwrap().billing.usage_debits,
+        billing.usage_debits
+    );
+    // Fee-free (no shop): the committed row has no usage_debits key.
+    let mut free = free;
+    free.level.rooms.clear();
+    let bridge = install_bridge(&free);
+    bridge
+        .step_item_effect(ItemEffectAction::ZapWand {
+            dir: Direction::East,
+            energy: 6,
+        })
+        .unwrap();
+    let wire = bridge.capture().unwrap();
+    let reloaded = OwnerBridge::reconstruct(&wire, config(&free)).unwrap();
+    let row = serde_json::to_value(reloaded.partitions().unwrap().billing.billing).unwrap();
+    assert!(row.get("usage_debits").is_none(), "{row}");
+}

@@ -42,6 +42,44 @@ fn message(text: impl Into<String>) -> Vec<GameEvent> {
     vec![GameEvent::LogMessage { text: text.into() }]
 }
 
+/// C `currencies[]` (invent.c:1521-1543), verbatim and in order; a
+/// hallucinating hero's `currency()` rolls one of them (invent.c:1550).
+const CURRENCIES: [&str; 21] = [
+    "Altarian Dollar",
+    "Ankh-Morpork Dollar",
+    "auric",
+    "buckazoid",
+    "cirbozoid",
+    "credit chit",
+    "cubit",
+    "Flanian Pobble Bead",
+    "fretzer",
+    "imperial credit",
+    "Hong Kong Luna Dollar",
+    "kongbuck",
+    "nanite",
+    "quatloo",
+    "simoleon",
+    "solari",
+    "spacebuck",
+    "sporebuck",
+    "Triganic Pu",
+    "woolong",
+    "zorkmid",
+];
+
+/// invent.c:1551-1552 `if (amount != 1L) res = makeplural(res)`. For every
+/// [`CURRENCIES`] entry C `makeplural` (objnam.c:2836-3022) reaches only its
+/// default arm, appending a lowercase "s" (objnam.c:3015-3016): no entry is
+/// a compound, as-is or one-off word or ends in a special suffix.
+fn currency_plural(unit: &str, amount: u32) -> String {
+    if amount == 1 {
+        unit.to_string()
+    } else {
+        format!("{unit}s")
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn try_zap<E>(
     selection: Selection,
@@ -112,6 +150,12 @@ pub fn try_zap_with_survivor<E>(
     let mut backfire = None;
     let mut refusal = None;
     let result = (|| -> Result<(), WandError<E>> {
+        // C zap.c:2636-2637 `check_capacity` (hack.c:4399-4409), ahead of
+        // the selection: one line, no charge, draw, time or billing.
+        if hero.overtaxed()? {
+            events.extend(message("You can't do that while carrying so much stuff."));
+            return Ok(());
+        }
         let wid = match selection {
             Selection::First => {
                 if actors.actor(player_id)?.is_none() {
@@ -194,6 +238,59 @@ pub fn try_zap_with_survivor<E>(
                     "You cannot zap that wand: its accounting is inconsistent.",
                 ));
                 return Ok(());
+            }
+        }
+        // C zap.c:2642 `check_unpaid` -> shk.c:5687-5733 `check_unpaid_usage`:
+        // after the selection and the preflight, before the charge
+        // (zap.c:2645) and the backfire roll (zap.c:2647). A wand without
+        // charges never pays (shk.c:5695-5696).
+        if wand.enchantment > 0 {
+            if let Some(usage) = objects.unpaid_usage(wid)? {
+                // shk.c:5666-5668: a wand with spe > 1 pays a quarter.
+                let fee = if wand.enchantment > 1 {
+                    usage.cost / 4
+                } else {
+                    usage.cost
+                };
+                // shk.c:5701-5702: a zero fee returns before any draw.
+                if fee > 0 {
+                    // shk.c:5721, 5723: `if (!rn2(3))` for each prefix.
+                    let hey = rng.sample(WandDraw::Below(3))? == 0;
+                    let ahem = rng.sample(WandDraw::Below(3))? == 0;
+                    // shk.c:5729 `verbalize(fmt, arg1, arg2, tmp,
+                    // currency(tmp))`: the currency is drawn after both
+                    // prefixes. invent.c:1550 `Hallucination ?
+                    // ROLL_FROM(currencies) : "zorkmid"`, one
+                    // `rn2(SIZE(currencies))` (hack.h:1493); invent.c:1551
+                    // pluralizes unless the amount is 1.
+                    let unit = if hero.hallucinating()? {
+                        CURRENCIES[rng.sample(WandDraw::Below(CURRENCIES.len() as u32))? as usize]
+                    } else {
+                        "zorkmid"
+                    };
+                    // shk.c:5727 guard (hero Deaf, muteshk) unmodelled: always speaks; debit (:5732) unconditional.
+                    // `verbalize` adds the quotes (pline.c:476-490). English only.
+                    events.extend(message(format!(
+                        "\"{}{}Usage fee, {fee} {}.\"",
+                        if hey { "Hey!  " } else { "" },
+                        if ahem { "Ahem.  " } else { "" },
+                        currency_plural(unit, fee),
+                    )));
+                    // shk.c:5730 `exercise(A_WIS, TRUE)` (attrib.c:499, 509).
+                    if let Some(wisdom) = hero.wisdom_exercise()? {
+                        let roll = rng.sample(WandDraw::Below(19))?;
+                        hero.exercise_wisdom(i64::from(roll) > i64::from(wisdom))?;
+                    }
+                    // shk.c:5732 `debit += tmp`.
+                    objects.record_usage_debit(
+                        crate::billing::BillCreditor {
+                            branch: session.branch,
+                            depth: session.depth,
+                            shopkeeper: usage.shopkeeper,
+                        },
+                        fee,
+                    )?;
+                }
             }
         }
         let ordinary_creation = wand.buc == Buc::Uncursed

@@ -1,5 +1,5 @@
 //! Command-specific observations and operations for the implemented wand slice.
-use crate::billing::BillError;
+use crate::billing::{BillCreditor, BillError};
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
 use nethacked_arena::{ActorId, ActorRecord, ItemDefinition, ItemId, ItemRecord};
 use nethacked_core::{engraving::Engraving, QuestProgress};
@@ -24,6 +24,15 @@ pub struct SelectedObject {
     pub enchantment: i8,
 }
 
+/// An unpaid wand's usage-fee facts (shk.c:5695-5700): the live shopkeeper
+/// of the shop the hero stands in, and the per-unit price C `get_cost`
+/// (shk.c:2877) charges for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UnpaidUsage {
+    pub shopkeeper: ActorId,
+    pub cost: u32,
+}
+
 pub trait ObjectFacts {
     fn carried(&self, actor: ActorId) -> Vec<ItemId>;
     fn object(&self, id: ItemId) -> Option<SelectedObject>;
@@ -46,6 +55,13 @@ pub trait Objects: ObjectFacts {
     fn backfire_preflight(&self, _id: ItemId) -> Result<(), BillError> {
         Ok(())
     }
+    /// The usage-fee facts of an unpaid wand in the hero's shop
+    /// (shk.c:5695-5700). Default: no shop billing on this route.
+    fn unpaid_usage(&self, _id: ItemId) -> Option<UnpaidUsage> {
+        None
+    }
+    /// C `ESHK(shkp)->debit += tmp` (shk.c:5732). Default: no-op.
+    fn record_usage_debit(&mut self, _creditor: BillCreditor, _amount: u32) {}
 }
 
 pub trait Actors {
@@ -115,6 +131,26 @@ pub trait Hero: HeroFacts {
     fn level_max(&self) -> u32;
     fn constitution(&self) -> i32;
     fn record_level_gain(&mut self, from: u32, hp: i32, energy: i32, experience: u64);
+    /// C `near_capacity() >= EXT_ENCUMBER` (zap.c:2636, hack.c:4401).
+    /// Default: never overtaxed on this route.
+    fn overtaxed(&self) -> bool {
+        false
+    }
+    /// C `exercise(A_WIS, TRUE)` guard for the usage-fee path only
+    /// (shk.c:5730, attrib.c:499): `Some(ACURR(A_WIS))` while
+    /// `abs(AEXE(A_WIS)) < AVAL`, so the arm draws `rn2(19)`; `None` when
+    /// saturated. Default: `None` (no exercise state on this route).
+    fn wisdom_exercise(&self) -> Option<i32> {
+        None
+    }
+    /// The TRUE arm's update (attrib.c:509): `AEXE(A_WIS) += gained`.
+    /// Default: no-op.
+    fn exercise_wisdom(&mut self, _gained: bool) {}
+    /// C `Hallucination` (youprop.h:120) for the usage-fee currency
+    /// (invent.c:1550). Default: never hallucinating on this route.
+    fn hallucinating(&self) -> bool {
+        false
+    }
 }
 
 /// Borrowed adapter from the existing infallible ports.
@@ -171,6 +207,14 @@ pub trait TryObjects<E>: TryObjectFacts<E> {
     fn backfire_preflight(&self, _id: ItemId) -> Result<Result<(), BillError>, E> {
         Ok(Ok(()))
     }
+    /// See [`Objects::unpaid_usage`]. Default: no shop billing on this route.
+    fn unpaid_usage(&self, _id: ItemId) -> Result<Option<UnpaidUsage>, E> {
+        Ok(None)
+    }
+    /// See [`Objects::record_usage_debit`]. Default: no-op.
+    fn record_usage_debit(&mut self, _creditor: BillCreditor, _amount: u32) -> Result<(), E> {
+        Ok(())
+    }
 }
 impl<T: Objects> TryObjects<std::convert::Infallible> for InfalliblePort<'_, T> {
     fn backfire_policy(&self) -> bool {
@@ -181,6 +225,17 @@ impl<T: Objects> TryObjects<std::convert::Infallible> for InfalliblePort<'_, T> 
         id: ItemId,
     ) -> Result<Result<(), BillError>, std::convert::Infallible> {
         Ok(self.0.backfire_preflight(id))
+    }
+    fn unpaid_usage(&self, id: ItemId) -> Result<Option<UnpaidUsage>, std::convert::Infallible> {
+        Ok(self.0.unpaid_usage(id))
+    }
+    fn record_usage_debit(
+        &mut self,
+        creditor: BillCreditor,
+        amount: u32,
+    ) -> Result<(), std::convert::Infallible> {
+        self.0.record_usage_debit(creditor, amount);
+        Ok(())
     }
     fn spend_positive_charge(
         &mut self,
@@ -433,6 +488,22 @@ pub trait TryHero<E>: TryHeroFacts<E> {
         energy: i32,
         experience: u64,
     ) -> Result<(), E>;
+    /// See [`Hero::overtaxed`]. Default: never overtaxed on this route.
+    fn overtaxed(&self) -> Result<bool, E> {
+        Ok(false)
+    }
+    /// See [`Hero::wisdom_exercise`]. Default: `None`.
+    fn wisdom_exercise(&self) -> Result<Option<i32>, E> {
+        Ok(None)
+    }
+    /// See [`Hero::exercise_wisdom`]. Default: no-op.
+    fn exercise_wisdom(&mut self, _gained: bool) -> Result<(), E> {
+        Ok(())
+    }
+    /// See [`Hero::hallucinating`]. Default: never hallucinating.
+    fn hallucinating(&self) -> Result<bool, E> {
+        Ok(false)
+    }
 }
 impl<T: Hero> TryHero<std::convert::Infallible> for InfalliblePort<'_, T> {
     fn polymorphed(&self) -> Result<bool, std::convert::Infallible> {
@@ -494,6 +565,19 @@ impl<T: Hero> TryHero<std::convert::Infallible> for InfalliblePort<'_, T> {
     ) -> Result<(), std::convert::Infallible> {
         self.0.record_level_gain(from, hp, energy, experience);
         Ok(())
+    }
+    fn overtaxed(&self) -> Result<bool, std::convert::Infallible> {
+        Ok(self.0.overtaxed())
+    }
+    fn wisdom_exercise(&self) -> Result<Option<i32>, std::convert::Infallible> {
+        Ok(self.0.wisdom_exercise())
+    }
+    fn exercise_wisdom(&mut self, gained: bool) -> Result<(), std::convert::Infallible> {
+        self.0.exercise_wisdom(gained);
+        Ok(())
+    }
+    fn hallucinating(&self) -> Result<bool, std::convert::Infallible> {
+        Ok(self.0.hallucinating())
     }
 }
 

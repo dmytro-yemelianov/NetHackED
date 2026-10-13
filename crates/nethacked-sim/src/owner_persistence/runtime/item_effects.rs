@@ -1540,6 +1540,17 @@ fn execute_zap(
         .zip(bill.stored_unpaid_items.iter())
         .map(|(items, unpaid)| (items.as_slice(), unpaid.as_slice()))
         .collect();
+    // The same preflight facts as the legacy route (wand_legacy.rs
+    // `zap_world`), read before the geography is borrowed.
+    let preflight = crate::actions::wand_legacy::zap_preflight(
+        h.player_id,
+        &obj.items,
+        &a.actors,
+        &h.hero,
+        &h.progress,
+        &geo.level,
+        &sess.role_name,
+    );
     let mut geography = DeltaGeography {
         level: &mut geo.level,
         delta: geo_delta,
@@ -1557,7 +1568,7 @@ fn execute_zap(
         &mut obj.items,
         &mut obj.artifact_history,
         cached_objects,
-        &bill.billing,
+        &mut bill.billing,
         &bill.unpaid_items,
         cached_billing.clone(),
         &mut a.actors,
@@ -1565,6 +1576,7 @@ fn execute_zap(
         &mut geography,
         &mut clk.scheduler,
         &mut clk.object_timers,
+        preflight,
         h.hero.polymorph.is_some(),
         sess.role_id,
         &sess.role_name,

@@ -2,7 +2,7 @@
 use super::item_lifetime_legacy::CachedBilling;
 use super::wand::{self, ports::*};
 use crate::{
-    billing::{BillError, BillingState, WholeDisposal},
+    billing::{BillCreditor, BillError, BillingState, WholeDisposal},
     object_timers::*,
     progress::HeroProgress,
     world::{LoseHpOutcome, SimulationWorld, StrExerciseOutcome},
@@ -34,9 +34,12 @@ struct LegacyObjects<'a> {
     // Read-only backfire retirement preflight facts.
     player: ActorId,
     ruleset: &'a Ruleset,
-    billing: &'a BillingState,
+    // Read by the backfire preflight; written only by the usage debit.
+    billing: &'a mut BillingState,
     unpaid: &'a [(ItemId, u32)],
     cached_billing: Vec<CachedBilling<'a>>,
+    // [`ZapPreflight::shop`].
+    shop: Option<(ActorId, bool)>,
 }
 impl ObjectFacts for LegacyObjects<'_> {
     fn carried(&self, actor: ActorId) -> Vec<ItemId> {
@@ -112,6 +115,27 @@ impl Objects for LegacyObjects<'_> {
             &self.cached_billing,
             id,
         )
+    }
+    fn unpaid_usage(&self, id: ItemId) -> Option<UnpaidUsage> {
+        let (shopkeeper, dunce_or_tourist) = self.shop?;
+        // world.rs `get_unpaid_cost`: the active ledger's base priced through
+        // C `get_cost` (shk.c:2877) for the current hero (economy.rs
+        // `shop_buy_price`).
+        let (_, base) = self.unpaid.iter().find(|(i, _)| *i == id)?;
+        Some(UnpaidUsage {
+            shopkeeper,
+            cost: nethacked_core::buy_price(
+                *base,
+                super::economy::DEFAULT_CHARISMA,
+                dunce_or_tourist,
+                false,
+                false,
+                false,
+            ),
+        })
+    }
+    fn record_usage_debit(&mut self, creditor: BillCreditor, amount: u32) {
+        crate::billing::add_usage_debit(self.billing, creditor, amount);
     }
 }
 struct LegacyActors<'a> {
@@ -255,6 +279,8 @@ impl Clock for LegacyClock<'_> {
 }
 struct LegacyHero<'a> {
     polymorphed: bool,
+    overtaxed: bool,
+    hallucinating: bool,
     role_id: Option<RoleId>,
     role_name: &'a str,
     race: RaceId,
@@ -338,6 +364,103 @@ impl Hero for LegacyHero<'_> {
         self.progress.exp = experience;
         self.progress.level_max = self.progress.level_max.max(from + 1);
     }
+    fn overtaxed(&self) -> bool {
+        self.overtaxed
+    }
+    fn wisdom_exercise(&self) -> Option<i32> {
+        usage_fee_wisdom(self.progress)
+    }
+    fn exercise_wisdom(&mut self, gained: bool) {
+        usage_fee_wisdom_gain(self.progress, gained);
+    }
+    fn hallucinating(&self) -> bool {
+        self.hallucinating
+    }
+}
+
+/// C `AVAL` (attrib.c:486): exercise saturation bound.
+const AVAL: i32 = 50;
+
+/// C `exercise(A_WIS, TRUE)` (attrib.c:488-518) for the zap usage-fee path
+/// only (shk.c:5730). `None` when `abs(AEXE(A_WIS)) >= AVAL` (attrib.c:499):
+/// no draw, no state change. Otherwise `Some(ACURR(A_WIS))`: the stored Wis
+/// clamped to 3..=25 as C `acurr` does (attrib.c:1237-1238; bonuses,
+/// temporary changes and the dunce cap are not modelled). A_WIS is exercised
+/// even while polymorphed (attrib.c:495-497), and it never reports
+/// encumbrance (attrib.c:516). The shk.c:5727 guard (hero `Deaf`, shopkeeper
+/// `muteshk`) is not modelled: the exercise always runs.
+fn usage_fee_wisdom(progress: &HeroProgress) -> Option<i32> {
+    use crate::progress::A_WIS;
+    (i32::from(progress.attr_exercise[A_WIS]).abs() < AVAL)
+        .then(|| progress.attr_base[A_WIS].clamp(3, 25))
+}
+
+/// attrib.c:509 TRUE arm: `AEXE(A_WIS) += (rn2(19) > ACURR(A_WIS))`, the
+/// comparison already made by the caller over the drawn roll.
+fn usage_fee_wisdom_gain(progress: &mut HeroProgress, gained: bool) {
+    use crate::progress::A_WIS;
+    progress.attr_exercise[A_WIS] += i8::from(gained);
+}
+
+/// Facts read before the zap algorithm runs, shared by both production
+/// routes: the capacity guard (zap.c:2636-2637), the hero's shop for the
+/// usage fee (shk.c:5695-5700) and the fee's currency (invent.c:1550).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct ZapPreflight {
+    /// `near_capacity() >= EXT_ENCUMBER` (hack.c:4401, hack.h:462).
+    pub(crate) overtaxed: bool,
+    /// The live shopkeeper of the shop whose interior the hero stands in,
+    /// with the dunce/tourist price surcharge (shk.c:2947-2951).
+    pub(crate) shop: Option<(ActorId, bool)>,
+    /// C `Hallucination` (youprop.h:120): the sim's hero hallucination
+    /// timer is running (as ad_effects.rs and movement.rs read it);
+    /// `Halluc_resistance` is not modelled.
+    pub(crate) hallucinating: bool,
+}
+
+/// Computes [`ZapPreflight`] from the split borrows both routes hold.
+/// The tier is [`crate::world::hero_encumbrance_parts`] (identical to
+/// `hero_encumbrance`, inventory.rs:38-43). The shop predicate restates
+/// movement.rs `bump_peaceful`: a `Shop` room under the hero (interior only)
+/// and the first live `shopkeeper` actor inside it. The surcharge restates
+/// economy.rs `hero_dunce_or_tourist`.
+pub(crate) fn zap_preflight(
+    player: ActorId,
+    items: &ItemStorage,
+    actors: &ActorStorage,
+    hero_state: &nethacked_types::Hero,
+    progress: &HeroProgress,
+    level: &DungeonLevel,
+    role_name: &str,
+) -> ZapPreflight {
+    let hero = actors.get(player);
+    let levitating = hero.is_some_and(|hero| hero.intrinsics.levitation);
+    let overtaxed = crate::world::hero_encumbrance_parts(items, player, levitating, progress)
+        >= nethacked_core::inventory::EncumbranceTier::Overtaxed;
+    let shop = hero.and_then(|hero| {
+        let room = level
+            .room_at(hero.coord)
+            .filter(|room| room.room_type == nethacked_dungeon::RoomType::Shop)?;
+        let (shopkeeper, _) = actors.iter().find(|(_, actor)| {
+            !actor.is_dead && actor.name == "shopkeeper" && room.contains_inner(actor.coord)
+        })?;
+        let dunce_cap = items.iter().any(|(_, item)| {
+            item.location == ItemLocation::CarriedBy(player)
+                && item.name.eq_ignore_ascii_case("dunce cap")
+        });
+        let dunce_or_tourist = nethacked_core::dunce_or_tourist_surcharge(
+            dunce_cap,
+            role_name == "Tourist",
+            hero.level,
+            false,
+        );
+        Some((shopkeeper, dunce_or_tourist))
+    });
+    ZapPreflight {
+        overtaxed,
+        shop,
+        hallucinating: hero_state.afflictions.transient.hallucinating > 0,
+    }
 }
 
 /// Partitioned entrypoint: authorities supply bounded facts and operations
@@ -351,7 +474,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     items: &mut ItemStorage,
     artifact_history: &mut BTreeSet<String>,
     cached: Vec<CachedItems<'a>>,
-    billing: &BillingState,
+    billing: &mut BillingState,
     unpaid: &[(ItemId, u32)],
     cached_billing: Vec<CachedBilling<'a>>,
     actors: &mut ActorStorage,
@@ -359,6 +482,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     geography: &mut G,
     scheduler: &mut SchedulerState,
     timers: &mut ObjectTimerQueue,
+    preflight: ZapPreflight,
     hero_polymorphed: bool,
     role_id: Option<RoleId>,
     role_name: &str,
@@ -393,11 +517,14 @@ pub(crate) fn zap_working<'a, G: Geography>(
         billing,
         unpaid,
         cached_billing,
+        shop: preflight.shop,
     };
     let mut actors = LegacyActors { actors, genocide };
     let mut clock = LegacyClock { scheduler, timers };
     let mut hero = LegacyHero {
         polymorphed: hero_polymorphed,
+        overtaxed: preflight.overtaxed,
+        hallucinating: preflight.hallucinating,
         role_id,
         role_name,
         race: hero_race,
@@ -567,6 +694,15 @@ fn zap_world(
     dir: Direction,
     energy: u32,
 ) -> wand::WandOutcome {
+    let preflight = zap_preflight(
+        world.player_id,
+        &world.arena.items,
+        &world.arena.actors,
+        &world.hero,
+        &world.progress,
+        &world.level,
+        &world.role_name,
+    );
     zap_working(
         world.player_id,
         selection,
@@ -579,7 +715,7 @@ fn zap_world(
             .iter()
             .map(|(key, stored)| (*key, stored.items.as_slice()))
             .collect(),
-        &world.billing,
+        &mut world.billing,
         &world.unpaid_items,
         world
             .stored_levels
@@ -591,6 +727,7 @@ fn zap_world(
         &mut LegacyGeography(&mut world.level),
         &mut world.scheduler,
         &mut world.object_timers,
+        preflight,
         world.hero.polymorph.is_some(),
         world.role_id,
         &world.role_name,
@@ -1111,5 +1248,262 @@ mod b1_pre_tests {
         );
         assert!(events.is_empty());
         assert_eq!(serde_json::to_vec(&w).unwrap(), before);
+    }
+}
+
+/// F-PRE-02 and F-PRE-04 (P11a-P1-PRE-API1): the capacity refusal and the
+/// usage-fee path draw exactly what C draws, through `zap_world` (and
+/// `backfire_world`) against a cloned RNG oracle.
+#[cfg(test)]
+mod p1_pre_tests {
+    use super::*;
+    use crate::billing::UsageDebit;
+    use crate::progress::{A_CON, A_STR, A_WIS};
+    use nethacked_data::{CharacterConfig, MonsterSpeciesId};
+    use nethacked_dungeon::room::{Rect, Room};
+    use nethacked_dungeon::RoomType;
+    use nethacked_types::Buc;
+    use rand::{Rng, SeedableRng};
+
+    /// Hero at (20,10) inside a shop (15,5)-(27,15) whose live shopkeeper
+    /// stands at (17,10); Str/Con 16, Wis 10, AEXE 0, 1000 HP.
+    fn world() -> (SimulationWorld, ActorId) {
+        let mut w = SimulationWorld::new_with_character(33, CharacterConfig::default());
+        let pid = w.player_id;
+        w.locale = Locale::En;
+        w.arena.actors.retain(|id, _| id == pid);
+        w.arena.items.clear();
+        w.unpaid_items.clear();
+        w.billing = Default::default();
+        w.equipment = Default::default();
+        w.object_timers = Default::default();
+        w.wielded_item = None;
+        w.hero.quivered_item = None;
+        w.hero.polymorph = None;
+        w.level = DungeonLevel::new_solid(Tile::Room);
+        w.level
+            .rooms
+            .push(Room::new(Rect::new(15, 5, 12, 10), RoomType::Shop));
+        w.arena.actors[pid].coord = Coord::new_unchecked(20, 10);
+        w.hero.base_hp = 1000;
+        w.hero.base_max_hp = 1000;
+        w.arena.actors[pid].hp = 1000;
+        w.arena.actors[pid].max_hp = 1000;
+        w.progress.attr_base[A_STR] = 16;
+        w.progress.attr_base[A_CON] = 16;
+        w.progress.attr_base[A_WIS] = 10;
+        w.progress.attr_exercise = [0; 6];
+        w.scheduler.turn = 1;
+        let keeper = w
+            .ruleset
+            .create_monster_record_by_id(
+                MonsterSpeciesId::SHOPKEEPER,
+                Coord::new_unchecked(17, 10),
+                &mut w.rng,
+            )
+            .unwrap();
+        let keeper = w.arena.spawn_actor(keeper);
+        assert_eq!(w.arena.actors[keeper].name, "shopkeeper");
+        (w, keeper)
+    }
+
+    /// An unpaid wand of fire at its catalog base cost (world.rs:435-437).
+    fn unpaid_wand(w: &mut SimulationWorld, buc: Buc, spe: i8) -> ItemId {
+        let mut object = w
+            .ruleset
+            .create_item_record_by_id(
+                ItemKindId::WAN_FIRE,
+                ItemLocation::CarriedBy(w.player_id),
+                buc,
+            )
+            .unwrap();
+        object.enchantment = spe;
+        let id = w.arena.spawn_item(object);
+        let base = w.ruleset.item_by_id(ItemKindId::WAN_FIRE).unwrap().cost;
+        w.unpaid_items.push((id, base));
+        id
+    }
+
+    /// `rng` advanced by `Below(n)` for each `n`.
+    fn oracle(rng: &ChaCha8Rng, draws: &[u32]) -> ChaCha8Rng {
+        let mut rng = rng.clone();
+        for &n in draws {
+            WandDraw::Below(n).sample(&mut rng);
+        }
+        rng
+    }
+
+    /// First seed whose roll after `prefix` is (or is not) the backfire roll.
+    fn seed(prefix: &[u32], backfire: bool) -> ChaCha8Rng {
+        (0u64..10_000)
+            .map(ChaCha8Rng::seed_from_u64)
+            .find(|rng| {
+                let mut rng = oracle(rng, prefix);
+                (WandDraw::Below(100).sample(&mut rng) == 0) == backfire
+            })
+            .expect("bounded seed search")
+    }
+
+    #[test]
+    fn f_pre_04_fee_path_draws_exactly() {
+        let line = |events: &[GameEvent]| {
+            matches!(&events[0], GameEvent::LogMessage { text }
+                if text.starts_with('"') && text.ends_with("Usage fee, 233 zorkmids.\""))
+        };
+        for (buc, aexe, draws) in [
+            (Buc::Uncursed, 0i8, &[3u32, 3, 19][..]),
+            (Buc::Uncursed, 49, &[3, 3, 19]),
+            (Buc::Uncursed, 50, &[3, 3]),
+            (Buc::Uncursed, -50, &[3, 3]),
+            (Buc::Blessed, 0, &[3, 3, 19]),
+            (Buc::Cursed, 0, &[3, 3, 19, 100]),
+            (Buc::Cursed, 50, &[3, 3, 100]),
+        ] {
+            let (mut w, keeper) = world();
+            let id = unpaid_wand(&mut w, buc, 1);
+            w.progress.attr_exercise[A_WIS] = aexe;
+            let prefix: Vec<u32> = draws.iter().copied().filter(|&n| n != 100).collect();
+            w.rng = seed(&prefix, false);
+            let rng = w.rng.clone();
+            let fee = w.get_unpaid_cost(id).unwrap();
+            assert_eq!(fee, 233);
+            let outcome = zap_world(&mut w, wand::Selection::First, Direction::North, 6);
+            assert!(outcome.backfire.is_none() && outcome.refusal.is_none());
+            assert_eq!(outcome.survivor, Some(id));
+            assert!(
+                line(&outcome.events),
+                "{buc:?} {aexe}: {:?}",
+                outcome.events
+            );
+            assert_eq!(w.rng, oracle(&rng, draws), "{buc:?} {aexe}: fee-path draws");
+            assert_eq!(
+                w.billing.usage_debits,
+                vec![UsageDebit {
+                    creditor: BillCreditor {
+                        branch: w.current_branch,
+                        depth: w.depth,
+                        shopkeeper: keeper,
+                    },
+                    amount: u64::from(fee),
+                }]
+            );
+            // attrib.c:509: `rn2(19) > ACURR(A_WIS)` with Wis 10.
+            let gained = draws.contains(&19) && {
+                let mut r = oracle(&rng, &[3, 3]);
+                WandDraw::Below(19).sample(&mut r) > 10
+            };
+            assert_eq!(w.progress.attr_exercise[A_WIS], aexe + i8::from(gained));
+            assert_eq!(w.arena.items[id].enchantment, 0);
+            assert!(w.billing.live_terms.is_empty() && w.billing.consumed.is_empty());
+        }
+    }
+
+    #[test]
+    fn f_pre_04_hallucinated_fee_path_draws_exactly() {
+        // shk.c:5721, 5723, then `currency` inside `verbalize` (shk.c:5729,
+        // invent.c:1550: rn2(21)), then the Wis exercise (shk.c:5730).
+        for (buc, aexe, draws) in [
+            (Buc::Uncursed, 0i8, &[3u32, 3, 21, 19][..]),
+            (Buc::Uncursed, 50, &[3, 3, 21]),
+            (Buc::Cursed, 0, &[3, 3, 21, 19, 100]),
+        ] {
+            let (mut w, _) = world();
+            unpaid_wand(&mut w, buc, 1);
+            w.hero.afflictions.transient.hallucinating = 7;
+            w.progress.attr_exercise[A_WIS] = aexe;
+            let prefix: Vec<u32> = draws.iter().copied().filter(|&n| n != 100).collect();
+            w.rng = seed(&prefix, false);
+            let rng = w.rng.clone();
+            let outcome = zap_world(&mut w, wand::Selection::First, Direction::North, 6);
+            assert!(outcome.backfire.is_none() && outcome.refusal.is_none());
+            assert_eq!(w.rng, oracle(&rng, draws), "{buc:?} {aexe}");
+            assert_eq!(w.billing.usage_debits.len(), 1);
+        }
+    }
+
+    #[test]
+    fn f_pre_04_debit_survives_the_backfire_retirement() {
+        let (mut w, keeper) = world();
+        let id = unpaid_wand(&mut w, Buc::Cursed, 1);
+        w.rng = seed(&[3, 3, 19], true);
+        // [3, 3, 19, 100], then d(0 + 2, 6) and the STR exercise rn2(2).
+        let mut expected = oracle(&w.rng, &[3, 3, 19, 100]);
+        for _ in 0..2 {
+            WandDraw::SignedDie(6).sample(&mut expected);
+        }
+        let _ = expected.random_range(0..2u32);
+        let mut outcome = zap_world(&mut w, wand::Selection::First, Direction::North, 6);
+        let backfire = outcome.backfire.take().expect("backfire");
+        let mut events = std::mem::take(&mut outcome.events);
+        let end = backfire_world(&mut w, backfire, &mut events).unwrap();
+        assert!(matches!(
+            end,
+            BackfireEnd::Returned {
+                disposal: WholeDisposal::RetainedBilled { origin },
+                ..
+            } if origin == id
+        ));
+        assert_eq!(
+            events[1],
+            GameEvent::LogMessage {
+                text: "The wand of fire suddenly explodes!".into()
+            }
+        );
+        assert_eq!(w.rng, expected);
+        assert_eq!(w.billing.consumed.len(), 1);
+        assert_eq!(
+            w.billing.usage_debits,
+            vec![UsageDebit {
+                creditor: BillCreditor {
+                    branch: w.current_branch,
+                    depth: w.depth,
+                    shopkeeper: keeper,
+                },
+                amount: 233,
+            }]
+        );
+    }
+
+    #[test]
+    fn f_pre_02_capacity_refusal_draws_nothing_and_leaves_the_world() {
+        use nethacked_core::inventory::EncumbranceTier;
+        for (num, den, tier) in [
+            (11u32, 4u32, EncumbranceTier::Overtaxed),
+            (4, 1, EncumbranceTier::Overloaded),
+        ] {
+            let (mut w, _) = world();
+            unpaid_wand(&mut w, Buc::Cursed, 2);
+            let mut load = w
+                .ruleset
+                .create_item_record_by_id(
+                    ItemKindId::DAGGER,
+                    ItemLocation::CarriedBy(w.player_id),
+                    Buc::Uncursed,
+                )
+                .unwrap();
+            load.weight = w.hero_weight_capacity() * num / den;
+            w.arena.spawn_item(load);
+            assert_eq!(w.hero_encumbrance(), tier);
+            w.rng = seed(&[3, 3, 19], true);
+            let before = serde_json::to_vec(&w).unwrap();
+            for selection in [
+                wand::Selection::First,
+                wand::Selection::Selected {
+                    index: u32::MAX,
+                    expected: None,
+                },
+            ] {
+                let outcome = zap_world(&mut w, selection, Direction::North, 6);
+                assert_eq!(
+                    outcome.events,
+                    vec![GameEvent::LogMessage {
+                        text: "You can't do that while carrying so much stuff.".into()
+                    }]
+                );
+                assert!(outcome.survivor.is_none());
+                assert!(outcome.backfire.is_none() && outcome.refusal.is_none());
+                assert_eq!(serde_json::to_vec(&w).unwrap(), before, "{tier:?}");
+            }
+        }
     }
 }
