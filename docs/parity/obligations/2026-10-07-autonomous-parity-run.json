@@ -1968,14 +1968,14 @@
       "id": "EQ03-zap-halfphys-API1",
       "parent": "EQ03",
       "cross_refs": [],
-      "state": "audit_needed",
+      "state": "accepted",
       "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
       "dependencies": [
         "EQ03-zap-halfphys",
         "P11a-S1"
       ],
-      "outcome": "Implementation successor: S2-S9 within the minimal allowlist, public fixtures F-EQ03-01..11, in-crate differential F-EQ03-14, fresh 12 gates. Mandatory and accepted before P11a-B1-PRE activation.",
-      "evidence": null,
+      "outcome": "Implementation successor: S2-S9 within the minimal allowlist, public fixtures F-EQ03-01..11, in-crate differential F-EQ03-14, fresh 12 gates. Mandatory and accepted before P11a-B1-PRE activation. ACCEPTED at 5c615bd: 12 EQ03 fixtures pass; workspace 1790 passed/0 failed; 3 goldens unchanged; frozen digest ed0b4417 (590 inputs).",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/implementation/report.md",
       "repair_counters": {},
       "allowed_files": [
         "crates/nethacked-sim/src/actions/equipment.rs",
@@ -1987,7 +1987,23 @@
         "crates/nethacked-sim/src/world.rs",
         "crates/nethacked-sim/tests/eq03_zap_halfphys_tests.rs"
       ],
-      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)",
+      "accepted_commit": "5c615bd66503a413f39a7fd91a9fe17ff2fb2c8d",
+      "implementation_commit": "5c615bd66503a413f39a7fd91a9fe17ff2fb2c8d",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "implementation_report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/implementation/report.md",
+      "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/review/review-impl.txt",
+      "review_sha256": "8565d72fd6a2539f74110f7062ae266e5598f0857a9f3d688e7a416b5339fe96",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/gates/accepted.json",
+      "frozen_digest": "ed0b4417e5fdb82c8b722c0943ea62ec19a349984d83d0f4b989241c51f46c4f",
+      "frozen_input_count": 590,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/final-gates/baseline.json",
+      "deferred_minors": [
+        "RNG/scheduler/amulet/A_CON equality checks in F-EQ03-05/09/10 are tripwires the free function cannot affect (pass trivially)",
+        "HELD edge checked by differential equality only (F-EQ03-14), not a direct assertion",
+        "maybe_half_phys dmg+1 overflows only at i32::MAX, outside the real d(n,6) range (S3)"
+      ]
     },
     {
       "id": "UI03-zap-lifesave",
@@ -2282,7 +2298,7 @@
     "readback_full_342_verified": true,
     "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
   },
-  "next_action": "EQ03-zap-halfphys source-audit contract approved docs-only (accepted_contract_only; source_conformance_accepted false; no implementation authorized by this approval). Successors registered: EQ03-zap-halfphys-API1 (mandatory implementation before P11a-B1-PRE activation), UI03-zap-lifesave (gates P11a-B1 activation), HE07-zap-rehumanize, HE02-losehp-wail, EQ02-amulet-slot. Next: EQ03-zap-halfphys-API1 implementation under its own contract, then P11a-B1-PRE (HE02 + EQ03 + C1-API1 + C1-LIFE accepted; API1 activation). P11a-P1 aggregate and IN1 implementation remain held per their dependency edges. Frozen digest aac1dd47... (589 inputs) at head c0088c9. No push.",
+  "next_action": "EQ03-zap-halfphys-API1 accepted at 5c615bd (implementation + task review PASS; 12 gates exit 0; workspace 1790 passed/0 failed; 3 goldens unchanged; frozen digest ed0b4417... over 590 inputs; source_conformance_accepted true; family_closed false). Remaining before P11a-B1-PRE activation: (1) HE02-zap-exercise minimal seam IMPLEMENTATION (its contract is accepted_contract_only and states the implementation with public AEXE read + next-RNG evidence is mandatory before B1-PRE; no implementation child exists yet); (2) then P11a-B1-PRE contract audit. UI03-zap-lifesave gates P11a-B1 activation; HE07-zap-rehumanize, HE02-losehp-wail and EQ02-amulet-slot remain audit_needed. No push.",
   "external_accepted_interfaces": {
     "P10a2": {
       "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
