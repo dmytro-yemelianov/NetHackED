@@ -6,7 +6,7 @@ Branch: `feat/m1-core`. Updated: 2026-12-10.
 
 ## Now
 
-Wave 0. Prep done (branch cut from `7cb876c`, lane worktrees under `.worktrees/`).
+Wave 0 gate in progress. All wave 0 slices done.
 
 ## Slices
 
@@ -14,16 +14,16 @@ Wave 0. Prep done (branch cut from `7cb876c`, lane worktrees under `.worktrees/`
 |---|---|---|---|---|---|
 | prep | P | orchestrator | done | 42ccff5 | branch, worktrees, AGENTS.md, roadmap exit line |
 | prep | C0 | chore | done | 0cbd6df | 12 rows noted; no row: run_configuration, P11b |
-| 0 | L1a | logic | todo | | |
-| 0 | L1b | logic | todo | | |
-| 0 | E0a | engine | todo | | |
-| 0 | E0b | engine | todo | | |
-| 0 | E0c | engine | todo | | |
-| 0 | T0 | terminal | todo | | |
-| 0 | W0 | browser | todo | | |
-| 0 | S1 | spike | todo | | |
-| 0 | S2 | spike | todo | | |
-| 0 | S3 | spike | todo | | |
+| 0 | L1a | logic | done | ddc7c6e | 5099 fns, 1661 mechanics, 8 regex-fallback files |
+| 0 | L1b | logic | done | 69cbccf | sheets, cards, stubs, 4948 messages, code-shape check |
+| 0 | E0a | engine | done | 280a3b1 | one core; tests 1886 -> 1408 (owner tests gated); goldens unchanged |
+| 0 | E0b | engine | done | b2853fe | command API, getobj, messages; z row 🟡 (C zappable order) |
+| 0 | E0c | engine | done | 0c47cf4 | key map + 21 arms; many rows 🟡; pre-existing clippy lint in ruleset.rs:1207 |
+| 0 | T0 | terminal | done | 09dd2f3 | pure split, 14/14 tests; main() ~290 and render() ~320 lines stay |
+| 0 | W0 | browser | done | f1948f5 | 6 ES modules, browser run clean; build-web.sh needs --release |
+| 0 | S1 | spike | done | | libnh oracle works (door open 13/13); adopt, 5-6 slices |
+| 0 | S2 | spike | done | | 4 files transpile; not an oracle in M1 (6-9 slices); report 73 lines |
+| 0 | S3 | spike | done | | dice port 1439/1439 vs C; keep as test oracle, ISAAC64 switch only with goldens |
 | 1 | E1a | engine | todo | | |
 | 1 | E1b | engine | todo | | |
 | 1 | T1 | terminal | todo | | |
@@ -41,7 +41,7 @@ outside the repo.
 
 | Wave | Merged | Cw | Pushed | CI |
 |---|---|---|---|---|
-| 0 | | | | |
+| 0 | b6e99e0 | 809b53c | | |
 | 1 | | | | |
 | 2 | | | | |
 | review | | | | |
@@ -52,5 +52,8 @@ Nothing.
 
 ## Differences and gaps to carry into the pull request
 
-None yet. E0a's route differences and E2's golden fingerprints stay in their
-reports; list here only one line each and the report's path.
+E0a's route differences and E2's golden fingerprints stay in their reports;
+list here only one line each and the report's path.
+
+- E0a: three owner-route laws revert to legacy (hero melee, Pw on level-up,
+  mounting); M1 relies on none. `~/.cache/nethacked-m1/reports/E0a.md`.
