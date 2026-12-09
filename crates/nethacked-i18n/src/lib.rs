@@ -1644,6 +1644,119 @@ impl Messages {
             Locale::Uk => format!("Ви повертаєтеся до {branch} на рівень {level}."),
         }
     }
+
+    // --- The command API (nethacked-agent `command`, `getobj`, `messages`) ---
+
+    /// The C `getobj` word of an item prompt, in the locale. An unknown word
+    /// stays as it is.
+    pub fn getobj_verb(verb: &str, locale: Locale) -> String {
+        match (locale, verb) {
+            (Locale::Uk, "zap") => "задіяти".into(),
+            _ => verb.to_string(),
+        }
+    }
+
+    /// C `invent.c getobj`: "What do you want to %s?" and " [%s or ?*]", or
+    /// " [*]" with no letters.
+    pub fn getobj_prompt(verb: &str, letters: &str, locale: Locale) -> String {
+        let v = Self::getobj_verb(verb, locale);
+        match (locale, letters.is_empty()) {
+            (Locale::En, true) => format!("What do you want to {v}? [*]"),
+            (Locale::En, false) => format!("What do you want to {v}? [{letters} or ?*]"),
+            (Locale::Uk, true) => format!("Що ви хочете {v}? [*]"),
+            (Locale::Uk, false) => format!("Що ви хочете {v}? [{letters} або ?*]"),
+        }
+    }
+
+    /// C `invent.c getobj`: You("don't have anything %sto %s.").
+    pub fn nothing_to(verb: &str, locale: Locale) -> String {
+        let v = Self::getobj_verb(verb, locale);
+        match locale {
+            Locale::En => format!("You don't have anything to {v}."),
+            Locale::Uk => format!("У вас немає нічого, що можна {v}."),
+        }
+    }
+
+    /// C `invent.c getobj`: You("don't have that object.").
+    pub fn no_such_object(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You don't have that object.",
+            Locale::Uk => "У вас немає такого предмета.",
+        }
+    }
+
+    /// C `silly_thing_to` (`decl.c:43`): "That is a silly thing to %s.".
+    pub fn silly_thing(verb: &str, locale: Locale) -> String {
+        let v = Self::getobj_verb(verb, locale);
+        match locale {
+            Locale::En => format!("That is a silly thing to {v}."),
+            Locale::Uk => format!("Безглуздо таке {v}."),
+        }
+    }
+
+    /// C `Never_mind` (`decl.c:48`).
+    pub fn never_mind(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Never mind.",
+            Locale::Uk => "Гаразд, не треба.",
+        }
+    }
+
+    /// C `cmd.c getdir` default prompt.
+    pub fn in_what_direction(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "In what direction?",
+            Locale::Uk => "У якому напрямку?",
+        }
+    }
+
+    /// A command the engine does not run yet.
+    pub fn not_implemented(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Not implemented yet.",
+            Locale::Uk => "Ще не реалізовано.",
+        }
+    }
+
+    /// tty `defmorestr` (`win/tty/wintty.c`), 8 columns in both locales.
+    pub fn more_label(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "--More--",
+            Locale::Uk => "--Далі--",
+        }
+    }
+
+    /// "The door opens." (`lock.c:906` `pline_The("door opens.")`).
+    pub fn door_opens(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "The door opens.",
+            Locale::Uk => "Двері відчиняються.",
+        }
+    }
+
+    /// "The door closes." (`lock.c:1040` `pline_The("door closes.")`).
+    pub fn door_closes(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "The door closes.",
+            Locale::Uk => "Двері зачиняються.",
+        }
+    }
+
+    /// C `objnam.c doname` suffix of worn armor and amulets.
+    pub fn being_worn(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => " (being worn)",
+            Locale::Uk => " (вдягнено)",
+        }
+    }
+
+    /// C `objnam.c doname` suffix of unpaid shop goods.
+    pub fn unpaid_cost(cost: u32, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!(" (unpaid, {cost} zorkmids)"),
+            Locale::Uk => format!(" (не оплачено, {cost} золотих)"),
+        }
+    }
 }
 
 /// Translates item names to the specified locale.

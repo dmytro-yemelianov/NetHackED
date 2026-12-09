@@ -1,0 +1,255 @@
+//! The engine's message text: what a step says, the `^P` ring and top-line pages.
+//!
+//! [`messages_for`] turns a step's events into lines, [`MessageRing`] keeps the
+//! last lines for `^P`, and [`pack_messages`] packs lines into the pages of the
+//! tty top line (`win/tty/topl.c`). Which page a frontend shows, and when it
+//! waits for a key at `--More--`, is frontend state and stays out of here.
+
+use nethacked_i18n::{t, Messages};
+use nethacked_sim::GameEvent;
+use nethacked_types::{DoorState, Locale};
+use std::collections::VecDeque;
+
+/// Lines kept for `^P`: `iflags.msg_history = 20` (`options.c:7177`).
+pub const RING_CAPACITY: usize = 20;
+
+/// Columns the tty keeps free for `--More--` (`win/tty/topl.c:264`).
+const MORE_ROOM: usize = 8;
+
+/// Lines shown for the events of one step, in order.
+///
+/// `LogMessage` is shown as is. `AttackLanded` / `AttackMissed` are skipped
+/// only when the next event is the `LogMessage` that combat pairs with them
+/// ([`Messages::attack_hit`] with the same damage, or [`Messages::attack_miss`]);
+/// otherwise they get the generic hit / miss text. `DoorToggled` Open / Closed
+/// prints "The door opens." / "The door closes." (C: `lock.c:906`, `:1040`); a
+/// broken door prints nothing here (the kick says its own line). Level changes
+/// and every other event print nothing.
+pub fn messages_for(events: &[GameEvent], locale: Locale) -> Vec<String> {
+    events
+        .iter()
+        .enumerate()
+        .filter_map(|(i, ev)| {
+            let next = match events.get(i + 1) {
+                Some(GameEvent::LogMessage { text }) => Some(text.as_str()),
+                _ => None,
+            };
+            event_line(ev, next, locale)
+        })
+        .collect()
+}
+
+fn event_line(ev: &GameEvent, next: Option<&str>, loc: Locale) -> Option<String> {
+    let paired = |template: String| next.is_some_and(|n| matches_template(n, &template));
+    match ev {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        GameEvent::AttackLanded { damage, lethal, .. } => {
+            let pair = Messages::attack_hit(SENT_A, SENT_B, *damage, loc);
+            (!paired(pair)).then(|| Messages::tui_hit(*damage, *lethal, loc))
+        }
+        GameEvent::AttackMissed { .. } => {
+            let pair = Messages::attack_miss(SENT_A, SENT_B, loc);
+            (!paired(pair)).then(|| t("tui.miss", loc).to_string())
+        }
+        GameEvent::DoorToggled { new_state, .. } => match new_state {
+            DoorState::Open => Some(Messages::door_opens(loc).to_string()),
+            DoorState::Closed => Some(Messages::door_closes(loc).to_string()),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// Placeholders for the attacker and target names when a combat line is built
+/// as a template (control characters never occur in a name, and the i18n name
+/// lookup returns an unknown name unchanged).
+const SENT_A: &str = "\u{1}";
+const SENT_B: &str = "\u{2}";
+
+/// True when `text` is `template` with the two name placeholders filled in:
+/// the fixed parts around and between the names all match, in order.
+fn matches_template(text: &str, template: &str) -> bool {
+    let Some((head, rest)) = template.split_once(SENT_A) else {
+        return text == template;
+    };
+    let Some((mid, tail)) = rest.split_once(SENT_B) else {
+        return false;
+    };
+    let Some(after_head) = text.strip_prefix(head) else {
+        return false;
+    };
+    let Some(after_tail) = after_head.strip_suffix(tail) else {
+        return false;
+    };
+    after_tail.contains(mid)
+}
+
+/// The last [`RING_CAPACITY`] lines, oldest first (`win/tty/topl.c`
+/// `remember_topl`; C keeps packed top lines, this ring keeps messages).
+#[derive(Debug, Clone, Default)]
+pub struct MessageRing {
+    lines: VecDeque<String>,
+}
+
+impl MessageRing {
+    pub fn push(&mut self, line: String) {
+        self.lines.push_back(line);
+        while self.lines.len() > RING_CAPACITY {
+            self.lines.pop_front();
+        }
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        self.lines.iter().cloned().collect()
+    }
+
+    pub fn clear(&mut self) {
+        self.lines.clear();
+    }
+}
+
+/// Pack one step's lines into top-line pages of at most `width` characters.
+///
+/// C: `win/tty/topl.c update_topl`. A line joins the page with two spaces while
+/// `len(page) + len(line) + 3 < width - 8` and it does not start with "You die";
+/// otherwise the page ends with " --More--" (localized) and a new one starts. A
+/// line too long for a page with its " --More--" wraps at a space into pages
+/// of its own, and nothing joins its last piece (C: the top line has more than
+/// one row, `topl.c:285-298`, so `cw->cury != 0`). A word longer than a page
+/// stays whole. No text is dropped; lengths count characters.
+pub fn pack_messages(lines: &[String], width: usize, locale: Locale) -> Vec<String> {
+    let more = format!(" {}", Messages::more_label(locale));
+    let room = width.saturating_sub(MORE_ROOM);
+    let wrap = width.saturating_sub(more.chars().count()).max(1);
+    let mut pages: Vec<String> = Vec::new();
+    // The page being built, and whether a line may still join it.
+    let mut cur: Option<(String, bool)> = None;
+    for line in lines.iter().filter(|l| !l.is_empty()) {
+        if let Some((page, true)) = cur.as_mut() {
+            if joins(page, line, room) {
+                page.push_str("  ");
+                page.push_str(line);
+                continue;
+            }
+        }
+        pages.extend(cur.take().map(|(page, _)| page));
+        let mut pieces = wrap_line(line, wrap);
+        let joinable = pieces.len() == 1;
+        cur = pieces.pop().map(|last| (last, joinable));
+        pages.extend(pieces);
+    }
+    pages.extend(cur.map(|(page, _)| page));
+    let last = pages.len().saturating_sub(1);
+    for page in &mut pages[..last] {
+        page.push_str(&more);
+    }
+    pages
+}
+
+/// C `update_topl`: room for `line` on the current page.
+fn joins(page: &str, line: &str, room: usize) -> bool {
+    page.chars().count() + line.chars().count() + 3 < room && !line.starts_with("You die")
+}
+
+/// Split `line` into pieces of at most `limit` characters at spaces. With no
+/// space within the limit the first space after it is used; a line without
+/// any space stays whole (`topl.c:285-298`).
+fn wrap_line(line: &str, limit: usize) -> Vec<String> {
+    let mut pieces = Vec::new();
+    let mut rest: Vec<char> = line.chars().collect();
+    while rest.len() > limit {
+        let cut = (1..=limit)
+            .rev()
+            .find(|&i| rest[i] == ' ')
+            .or_else(|| (limit + 1..rest.len()).find(|&i| rest[i] == ' '));
+        let Some(cut) = cut else { break };
+        let piece: String = rest[..cut].iter().collect();
+        let tail: String = rest[cut + 1..].iter().collect();
+        if !piece.trim_end().is_empty() {
+            pieces.push(piece.trim_end().to_string());
+        }
+        rest = tail.trim_start().chars().collect();
+    }
+    if !rest.is_empty() {
+        pieces.push(rest.into_iter().collect());
+    }
+    pieces
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn s(v: &[&str]) -> Vec<String> {
+        v.iter().map(|x| x.to_string()).collect()
+    }
+
+    fn pack(lines: &[String]) -> Vec<String> {
+        pack_messages(lines, 80, Locale::En)
+    }
+
+    #[test]
+    fn ring_keeps_the_last_20() {
+        let mut ring = MessageRing::default();
+        for i in 1..=25 {
+            ring.push(format!("m{i}"));
+        }
+        let lines = ring.lines();
+        assert_eq!(lines.len(), 20);
+        assert_eq!(lines[0], "m6");
+        assert_eq!(lines[19], "m25");
+    }
+
+    #[test]
+    fn pack_joins_short_messages_with_two_spaces() {
+        let joined = pack(&s(&["You hit it.", "It dies!"]));
+        assert_eq!(joined, s(&["You hit it.  It dies!"]));
+        assert_eq!(pack(&s(&["one"])), s(&["one"]));
+        assert!(pack(&[]).is_empty());
+        assert_eq!(pack(&s(&["", "one", ""])), s(&["one"]));
+    }
+
+    #[test]
+    fn pack_boundary_matches_update_topl() {
+        // topl.c:264: join while n0 + strlen(toplines) + 3 < CO - 8.
+        let (a34, b34, a35) = ("a".repeat(34), "b".repeat(34), "a".repeat(35));
+        let joined = pack(&[a34.clone(), b34.clone()]);
+        assert_eq!(joined, vec![format!("{a34}  {b34}")]);
+        let split = pack(&[a35.clone(), b34.clone()]);
+        assert_eq!(split, vec![format!("{a35} --More--"), b34]);
+    }
+
+    #[test]
+    fn pack_you_die_never_joins() {
+        let pages = pack(&s(&["Ouch.", "You die..."]));
+        assert_eq!(pages, s(&["Ouch. --More--", "You die..."]));
+        // The rule is about the new line only.
+        assert_eq!(pack(&s(&["You die...", "x"])), s(&["You die...  x"]));
+    }
+
+    #[test]
+    fn pack_counts_chars_not_bytes() {
+        let (a, b) = ("ж".repeat(30), "щ".repeat(30));
+        assert_eq!(pack(&[a.clone(), b.clone()]), vec![format!("{a}  {b}")]);
+        let (c, d) = ("ж".repeat(34), "щ".repeat(35));
+        assert_eq!(pack(&[c.clone(), d.clone()]).len(), 2);
+    }
+
+    #[test]
+    fn pack_wraps_an_overlong_line_and_joins_nothing_to_it() {
+        let words: Vec<String> = (0..30).map(|i| format!("w{i:02}xx")).collect();
+        let text = words.join(" "); // 179 characters
+        let pages = pack(&[text.clone(), "next".into()]);
+        assert!(pages.len() >= 4, "{pages:?}");
+        assert_eq!(pages.last().unwrap(), "next");
+        let body: Vec<&str> = pages[..pages.len() - 1]
+            .iter()
+            .map(|p| p.strip_suffix(" --More--").unwrap())
+            .collect();
+        assert_eq!(body.join(" "), text, "no word is lost or cut");
+        assert!(pages.iter().all(|p| p.chars().count() <= 80));
+        // No space at all: left whole.
+        let huge = "x".repeat(100);
+        assert_eq!(pack(std::slice::from_ref(&huge)), vec![huge]);
+    }
+}

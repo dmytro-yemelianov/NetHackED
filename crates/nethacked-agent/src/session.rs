@@ -4,6 +4,7 @@ use nethacked_data::roles::CharacterConfig;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
 use crate::ascii::render_ascii_map;
+use crate::messages::{messages_for, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
 
 /// High-level session managing an interactive agent interaction.
@@ -13,6 +14,8 @@ use crate::observation::{ActorObservation, GameObservation, TileInspection};
 pub struct AgentSession {
     world: SimulationWorld,
     pub last_events: Vec<GameEvent>,
+    /// The `^P` ring: every step's lines.
+    pub(crate) ring: MessageRing,
 }
 
 impl AgentSession {
@@ -44,6 +47,7 @@ impl AgentSession {
         Ok(Self {
             world,
             last_events: Vec::new(),
+            ring: MessageRing::default(),
         })
     }
 
@@ -71,14 +75,25 @@ impl AgentSession {
     }
 
     pub fn step(&mut self, action: ActionAst) -> Result<GameObservation, String> {
-        self.last_events = self.world.step_player_action(action);
+        self.advance(action);
         Ok(self.get_observation())
+    }
+
+    /// Step the world once; return the step's lines, also kept in the ring.
+    pub(crate) fn advance(&mut self, action: ActionAst) -> Vec<String> {
+        self.last_events = self.world.step_player_action(action);
+        let lines = messages_for(&self.last_events, self.world.locale);
+        for line in &lines {
+            self.ring.push(line.clone());
+        }
+        lines
     }
 
     /// Reset to a fresh world (new game).
     pub fn reset(&mut self, world: SimulationWorld) -> Result<(), String> {
         self.world = world;
         self.last_events.clear();
+        self.ring.clear();
         Ok(())
     }
 
