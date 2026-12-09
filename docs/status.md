@@ -2,18 +2,18 @@
 
 Milestone **M1 — Playable core loop** ([roadmap](roadmap.md)).
 Plan: [m1-core-loop](superpowers/plans/2026-12-09-m1-core-loop.md).
-Branch: `feat/m1-core`. Updated: 2026-12-09.
+Branch: `feat/m1-core`. Updated: 2026-12-10.
 
 ## Now
 
-Not started. PR #24 is merged (`7cb876c`). Next: task P (prep) in the plan.
+Wave 0. Prep done (branch cut from `7cb876c`, lane worktrees under `.worktrees/`).
 
 ## Slices
 
 | Wave | Slice | Lane | State | Commit | Note |
 |---|---|---|---|---|---|
-| prep | P | orchestrator | todo | | |
-| prep | C0 | chore | todo | | |
+| prep | P | orchestrator | done | 42ccff5 | branch, worktrees, AGENTS.md, roadmap exit line |
+| prep | C0 | chore | done | 0cbd6df | 12 rows noted; no row: run_configuration, P11b |
 | 0 | L1a | logic | todo | | |
 | 0 | L1b | logic | todo | | |
 | 0 | E0a | engine | todo | | |
