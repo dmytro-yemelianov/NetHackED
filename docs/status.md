@@ -41,7 +41,7 @@ outside the repo.
 
 | Wave | Merged | Cw | Pushed | CI |
 |---|---|---|---|---|
-| 0 | b6e99e0 | 809b53c | | |
+| 0 | b6e99e0, fix aaefb55 | 809b53c, rerun clean | 5341150, again | red 48427042089 (code shape, tui); rerun pending |
 | 1 | | | | |
 | 2 | | | | |
 | review | | | | |
