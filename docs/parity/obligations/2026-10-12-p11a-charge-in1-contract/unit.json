@@ -1,0 +1,89 @@
+{
+  "schema": "netrust-in1-source-contract-v1",
+  "unit": "P11a-C1-IN1",
+  "status": "accepted_contract_only",
+  "implementation_authorized": "None. Implementation HELD until P11a-P1 and P11a-B1-PRE are accepted (ledger dependencies); activation dependency P11a-C1-LIFE-API1 is already accepted. The approved candidate pins the activation mechanism, decision (a), the exact minimal allowlist proposal and the test-adjustment enumeration for the child implementation review.",
+  "source_conformance_accepted": false,
+  "families_closed": [],
+  "binding": {
+    "head": "e54a7fec1dc8415e80d1f87da7eec982e8d458b6",
+    "input_count": 589,
+    "input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+    "digest_algorithm": "sha256 over the concatenation of each input path (utf-8 bytes) immediately followed by the file's raw bytes, in sorted path order",
+    "fresh_full_gates": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/contract-gates/accepted.json",
+    "tests": 1778,
+    "checks": 12,
+    "goldens": [
+      "golden_vanilla_event_logs_are_unchanged",
+      "golden_vanilla_bestiary_combat_is_unchanged",
+      "golden_vanilla_runs_are_unchanged"
+    ],
+    "reason": "Read-only contract work; source bytes unchanged (589-input digest re-verified after the docs edits). Fresh full 12-gate run including all 3 golden determinism tests."
+  },
+  "contract": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/contract-candidate.json",
+    "sha256": "70c804a98ecc5472031924cf20666009b86ab031261e6c54c7226b116b7aa529",
+    "schema": "netrust-in1-source-contract-candidate-v2"
+  },
+  "audit": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/audit.md",
+    "sha256": "5d0c5f522667caa9c40b6478ca97f410adc3118c0a3e70abc8a4243094490abb"
+  },
+  "review": {
+    "initial": {
+      "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/review/answer.txt",
+      "sha256": "8d0f78dba1fbcdfbd5a2bf2043ed7399ca810a9d4ca03b3ad986e3aa12c1292a",
+      "verdict": "FINDINGS F1-F7 (2 MEDIUM, 5 LOW)"
+    },
+    "rereview": {
+      "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/rereview/answer.txt",
+      "sha256": "196a051158a657f501e49066e0760f75e8e283bdb915cdc51429139eb8052c3b",
+      "verdict": "FINDINGS R1-R5 (2 MEDIUM, 3 LOW); F1/F3/F4/F6/F7 confirmed fixed, F2 partial, F5 mostly fixed"
+    },
+    "rereview2": {
+      "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/rereview2/answer.txt",
+      "sha256": "e9181d57f538e4046df632ffb2f8a07a54d47be58c7f561d8893905df0198ef2",
+      "verdict": "PASS (8/8 groups: R1-R5 fixed, no new errors, audit.md consistent, substance unchanged)"
+    }
+  },
+  "repair_history": {
+    "findings": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "R1", "R2", "R3", "R4", "R5"],
+    "state": "all resolved across the two candidate fix passes; confirmed by rereview2 PASS"
+  },
+  "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+  "c_authority": "NetHack 16ff59115315917b93185d026aeefea06db9b0f4 (source facts only; no C compilation/execution)",
+  "accepted_dependencies": {
+    "P11a-S1": "aadce228c9d00b573ae8ab4773352798418a6d4b",
+    "P11a-C1-API1": "8f44a7a9f7a1536e2c5a21ec47596777ac705fc0",
+    "P11a-C1-LIFE": "7d137fb984a1f259b90793bdab5e078a4f51dcd5",
+    "P11a-C1-LIFE-API1": "3bd88c74431f612ac3f07f07d0ba30fa9e980f84",
+    "P11a-P1-BILL-API1": "009930559c5b7375705151b8298e5a9f3d480f54",
+    "P11a-P1-BILL-SAVE1": "a6c12aa75d78aec0bd58e0c376a3cf15c5370c91"
+  },
+  "allowed_files_ledger": [
+    "crates/nethacked-sim/src/actions/items.rs",
+    "crates/nethacked-sim/tests/selected_wand_tests.rs"
+  ],
+  "allowlist_note": "The ledger allowlist cannot express the IN1 delta (gate in wand.rs, finalizer call sites in wand_legacy.rs + item_effects.rs, pinning tests in item_lifetime_legacy.rs:316 and m5_i2_wand_shared_tests.rs:222-236). The candidate proposes the exact minimal set (wand.rs, ports.rs, wand_legacy.rs, item_lifetime.rs only if the LIFE finalizer core is factored, item_effects.rs, items.rs, plus decision-(a1) test-only additions); per the LIFE precedent the child implementation review fixes the exact minimal allowlist.",
+  "decision_a": "(a1) cut over the test-only wand_gameplay path to the generalized gate (breaks wand_charge_attempts.rs receipt tests + m5_i3_lifetime_tests.rs:330-366/:415-448 via event/bytes equality asserts; differentials survive) vs (a2) defer (those survive; the wand_gameplay.rs:127-143 zero-charge differential breaks and is adjusted under (a2) only). The child implementation review must pick one and fix the corresponding allowlist.",
+  "test_adjustments_pinned": [
+    "m5_i2_wand_shared_tests.rs:222-236 empty case: MUST be adjusted (pins production -1 behavior absolutely)",
+    "item_lifetime_legacy.rs:316 existing_empty_negative_zap_does_not_admit_retirement: MUST be adjusted (pins dormant finalizer)",
+    "wand_gameplay.rs:127-143 native_gameplay_empty_and_cancel: adjust under (a2) only; survives under (a1)",
+    "decision-dependent enumeration: m5_i2_wand_fallibility_tests.rs:725-787 survives; m5_i3_lifetime_tests.rs:330-366/:415-448 survive (a2) / break (a1); wand_charge_attempts.rs survives (a2) / breaks (a1); selected_wand_tests.rs:819 parity-only survives"
+  ],
+  "acceptance_limits": "Docs-only source-audit contract approval. No source implementation, no family closure, no golden approval. Implementation HELD until P11a-P1 and P11a-B1-PRE are accepted. Frozen goldens bit-for-bit unchanged.",
+  "required_successors": [
+    "P11a-P1",
+    "P11a-B1-PRE",
+    "P11a-D1",
+    "P11a-B1",
+    "P11b",
+    "UI04-zap-messages",
+    "OB04-object-retirement",
+    "DG06-bill-merge-partial",
+    "DG06-bill-settlement",
+    "HE02-zap-exercise",
+    "EQ03-zap-halfphys"
+  ]
+}

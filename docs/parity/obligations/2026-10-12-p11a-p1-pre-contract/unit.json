@@ -1,0 +1,89 @@
+{
+  "schema": "netrust-p1pre-source-contract-v1",
+  "unit": "P11a-P1-PRE",
+  "status": "accepted_contract_only",
+  "implementation_authorized": "None. P1-PRE approval authorizes no implementation: the separate independent child review must fix the minimal allowlist, exact seam, evidence and acceptance before any P1 implementation. IN1 implementation remains HELD until P11a-P1 and P11a-B1-PRE are accepted (ledger dependencies).",
+  "source_conformance_accepted": false,
+  "families_closed": [],
+  "binding": {
+    "head": "b949268d23c649245b528b50910c55d85b393d06",
+    "input_count": 589,
+    "input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+    "digest_algorithm": "sha256 over the concatenation of each input path (utf-8 bytes) immediately followed by the file's raw bytes, in sorted path order",
+    "fresh_full_gates": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/contract-gates/accepted.json",
+    "tests": 1778,
+    "checks": 12,
+    "goldens": [
+      "golden_vanilla_event_logs_are_unchanged",
+      "golden_vanilla_bestiary_combat_is_unchanged",
+      "golden_vanilla_runs_are_unchanged"
+    ],
+    "reason": "Read-only contract work; source bytes unchanged (589-input digest re-verified after the docs edits). Fresh full 12-gate run including all 3 golden determinism tests."
+  },
+  "contract": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/audit/contract-candidate.json",
+    "sha256": "dfc84be4cf1adfd029932489525b63c39b168ae584cdf191b1006ad2c9cdec15",
+    "schema": "netrust-p1pre-source-contract-candidate-v1"
+  },
+  "audit": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/audit/audit.md",
+    "sha256": "0074101aa3421a2b4549d0d5ef615e861119185d41955ee6fa45de46d5f4c7e7"
+  },
+  "review": {
+    "initial": {
+      "c_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/answer-c.txt",
+        "sha256": "d656afca4afa501ceefa19cd1decd34b4426282e6d43fd93ad8d69508692190f",
+        "verdict": "FINDINGS C1-C9 (1 HIGH, 2 MEDIUM, 6 LOW)"
+      },
+      "scope_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/answer-scope.txt",
+        "sha256": "1b641b98fa7787c40c65e3c296bc1c4897f1067da8cb75d0da735caa528c96ed",
+        "verdict": "NOT PASS — findings S1-S3 (1 HIGH, 1 MEDIUM, 1 LOW; S1-S3 overlap C1-C3 plus citation drifts)"
+      }
+    },
+    "final": {
+      "c_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/rereview-c.txt",
+        "sha256": "7ea374231762014d0c272eb1d1f768bc293d9e0babce34177341b63e58614bfa",
+        "verdict": "PASS (C1-C9 fixed in both files, C pinning + Rust evidence re-verified exact, no new errors, audit.md consistent)"
+      },
+      "scope_part": {
+        "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/rereview-scope.txt",
+        "sha256": "a045561ec14f3a21042298a1c246813f771c54ca4a2358c832fbe13d04bf625f",
+        "verdict": "PASS (S1-S3 fixed in both files, groups 3-7 re-verified, no new errors)"
+      }
+    }
+  },
+  "repair_history": {
+    "findings": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "S1", "S2", "S3"],
+    "state": "all resolved in candidate v2 (single fix pass); confirmed by the split rereview PASS (both halves)"
+  },
+  "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+  "c_authority": "NetHack 16ff59115315917b93185d026aeefea06db9b0f4 (source facts only; no C compilation/execution)",
+  "accepted_dependencies": {
+    "P11a-S1": "aadce228c9d00b573ae8ab4773352798418a6d4b",
+    "P11a-P1-BILL": "76b2fa266387e012d9aa21b4c90133932ea2ac33",
+    "P11a-P1-BILL-API1": "009930559c5b7375705151b8298e5a9f3d480f54",
+    "P11a-P1-BILL-SAVE1": "a6c12aa75d78aec0bd58e0c376a3cf15c5370c91",
+    "P11a-C1-LIFE-API1": "3bd88c74431f612ac3f07f07d0ba30fa9e980f84"
+  },
+  "guard_order_pinned": "G1 nohands (HE07, pre-selection) -> G2 capacity (EQ04, pre-selection) -> G3 S1 selection (accepted, unchanged) -> G4 check_unpaid-before-charge (DG06, post-selection pre-charge) -> G5 IN1 signed gate (HELD). No charge/RNG/time on preselection refusal; exact billing effects on valid selection (fee debit separate from item liability, wand stays unpaid, debit survives disposal, settlement = DG06-bill-settlement).",
+  "path3_policy_pinned": "G4 must land on all three zap paths (legacy direct, facade item_effects, test-only wand_gameplay) or the differential tests must be adjusted explicitly (mirror IN1 decision (a)). m5_i3_lifetime_tests.rs:330 survives iff G4 lands on paths 2 and 3 identically or on neither; :415 survives (both sides path 3).",
+  "allowed_files_ledger": [
+    "crates/nethacked-sim/src/actions/items.rs",
+    "crates/nethacked-sim/src/world.rs"
+  ],
+  "allowlist_note": "The ledger audit_paths [items.rs, world.rs] cannot express the preflight delta (the guards need facts not threaded into zap_working: current-form fact, encumbrance tier, unpaid cost + shopkeeper presence + fee-debit write). The candidate proposes the minimal set (wand.rs, wand_legacy.rs, item_effects.rs, inventory.rs/inventory_actions.rs, movement.rs/economy.rs/services.rs, billing.rs + world.rs, nethacked-data flags access for the nohands predicate, nethacked-i18n, plus tests including m5_i3_lifetime_tests.rs adjustments under the pinned path-3 policy); the child review fixes the exact minimal allowlist.",
+  "acceptance_limits": "Docs-only source-audit contract approval. No source implementation, no family closure, no golden approval. Frozen goldens bit-for-bit unchanged.",
+  "required_successors": [
+    "P11a-P1",
+    "P11a-B1-PRE",
+    "P11a-D1",
+    "P11b",
+    "UI04-zap-messages",
+    "OB04-object-retirement",
+    "DG06-bill-settlement",
+    "HE02-zap-exercise"
+  ]
+}

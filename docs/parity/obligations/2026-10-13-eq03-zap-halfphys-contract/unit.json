@@ -1,0 +1,67 @@
+{
+  "schema": "netrust-eq03-source-contract-v1",
+  "unit": "EQ03-zap-halfphys",
+  "status": "accepted_contract_only",
+  "implementation_authorized": "None. This approval authorizes no source change. The implementation is the separate successor EQ03-zap-halfphys-API1 (own allowlist, fixtures F-EQ03-01..11 and in-crate F-EQ03-14, fresh 12 gates); it is mandatory and accepted before P11a-B1-PRE activation. Returning lifesave is UI03-zap-lifesave and gates P11a-B1 activation. Rehumanize side effects and all rehumanize death routes are HE07-zap-rehumanize.",
+  "source_conformance_accepted": false,
+  "families_closed": [],
+  "binding": {
+    "head": "c0088c9b6846e2ade182b5303d036c4d14db7254",
+    "input_count": 589,
+    "input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+    "digest_algorithm": "sha256 over the concatenation of each input path (utf-8 bytes) immediately followed by the file's raw bytes, in sorted path order",
+    "fresh_full_gates": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/contract-gates/accepted.json",
+    "tests": 1778,
+    "checks": 12,
+    "goldens": [
+      "golden_vanilla_event_logs_are_unchanged",
+      "golden_vanilla_bestiary_combat_is_unchanged",
+      "golden_vanilla_runs_are_unchanged"
+    ],
+    "reason": "Docs-only contract approval; source bytes unchanged (589-input digest re-verified at the approval head). Fresh full 12-gate run including all 3 golden determinism tests."
+  },
+  "contract": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/contract-candidate.json",
+    "sha256": "d39c549b3d04a93061e229c7a1958c86df4e70bff533b465ed619c6e856ab839",
+    "schema": "netrust-eq03-source-contract-candidate-v1"
+  },
+  "audit": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/audit.md",
+    "sha256": "ef08d9a38e4bf5857e062e101dc87d54947e416693eab3c0fdb1c24cda53fc4c"
+  },
+  "review_record": "units/EQ03-zap-halfphys/review/packet.json (review chain with per-file sha256)",
+  "review_summary": {
+    "initial": "split review in three quarters: scope FINDINGS 0H/4M/2L; C-pinning FINDINGS 1H/1M/4L (HIGH: rehumanize RNG and deaths with a HALF_PHDAM artifact); Rust-evidence FINDINGS 0H/1M/6L (MEDIUM: losehp seam must be a free function reachable from port-generic try_zap_with_survivor)",
+    "rereview1": "scope PASS (advisory LOW x2); C-pinning FINDINGS 0H/1M/3L; Rust-evidence FINDINGS 0H/0M/3L",
+    "rereview2": "scope PASS 0/0/0; C-pinning FINDINGS 0H/0M/3L; Rust-evidence FINDINGS 0H/0M/3L",
+    "rereview3": "scope FINDINGS 0H/0M/1L; C-pinning FINDINGS 0H/0M/1L; Rust-evidence PASS 0/0/0",
+    "round4": "two wording-only LOWs closed by controller source verification (no fourth review round; recorded openly)"
+  },
+  "final_review_verdict": "No HIGH or MEDIUM finding open. All substantive findings across four fix rounds are closed in candidate v5. Two wording LOWs were closed by controller verification after the final re-review; no semantic claim changed after rereview3.",
+  "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+  "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/contract-candidate.json",
+  "accepted_dependencies": {
+    "P11a-S1": "aadce228c9d00b573ae8ab4773352798418a6d4b"
+  },
+  "seam_pinned": "EQ03 owns only zap.c:2612 Maybe_Half_Phys rounding (dmg+1)/2 under the represented half-physical applicability, plus losehp HP/death for a non-polymorphed hero and the post-return control contract. Half-physical applicability is the EQ03 fact (HHalf||EHalf, HALF_PHDAM; EHalf only from W_ART cspfx of MKoT and the Orb). The seam is a free function over (&mut Hero, &mut ActorRecord, raw, half, locale, events) composing sync_hero_form_from_actor and apply_poly_damage with apply_poly_damage(hero, n, false); it duplicates combat.rs:288-313 under differential fixture F-EQ03-14. Rehumanized outcomes are fixture-guarded (S5 M1a-c and the carried-artifact/silver/amulet/strangling/petrify guard). B1 owns the backfire trigger, rn2(WAND_BACKFIRE_CHANCE), d() dice, explosion text, wand retirement, the STR exercise and the turn cost. Lifesave order is pinned, not implemented (no amulet slot; UI03-zap-lifesave).",
+  "ledger_edits_performed_by_approval": [
+    "children: EQ03-zap-halfphys -> accepted_contract_only",
+    "children: registered EQ03-zap-halfphys-API1, UI03-zap-lifesave, HE07-zap-rehumanize, HE02-losehp-wail, EQ02-amulet-slot (all audit_needed)",
+    "children[18] P11a-B1-PRE: activation_dependencies gains EQ03-zap-halfphys-API1",
+    "children[8] P11a-B1: dependencies gain UI03-zap-lifesave"
+  ],
+  "successors": [
+    "EQ03-zap-halfphys-API1",
+    "UI03-zap-lifesave",
+    "HE07-zap-rehumanize",
+    "HE02-losehp-wail",
+    "EQ02-amulet-slot"
+  ],
+  "default_root_may_tighten": "HE07-zap-rehumanize and HE02-losehp-wail are not P11a-B1 gates by default; B1 fixtures must not reach the HE07-held marker (no polymorphed hero with base_hp<1) until HE07-zap-rehumanize is accepted.",
+  "deferred_minor": "none recorded as deferred; all LOWs were closed in fix rounds 2-4",
+  "acceptance_limits": "Docs-only source-audit contract approval. No source implementation, no golden approval, no family closure (EQ03 family stays open). Frozen goldens bit-for-bit unchanged.",
+  "required_successors": [
+    "EQ03-zap-halfphys-API1",
+    "P11a-B1-PRE"
+  ]
+}

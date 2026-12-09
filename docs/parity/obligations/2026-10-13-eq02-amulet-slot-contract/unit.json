@@ -1,0 +1,57 @@
+{
+  "schema": "netrust-eq02-amulet-slot-contract-v1",
+  "unit": "EQ02-amulet-slot",
+  "status": "accepted_contract_only",
+  "implementation_authorized": "None. This approval authorizes no source change. EQ02-amulet-slot-API1 is registered audit_needed with its own 8-file allowlist and fixtures F-EQ02-01..13; it needs an independent review before implementation. UI03-zap-lifesave must require EQ02-amulet-slot-API1 accepted before its implementation.",
+  "source_conformance_accepted": false,
+  "families_closed": [],
+  "binding": {
+    "head": "15f0db2",
+    "input_count": 592,
+    "input_digest": "ebddcecd113ad7f088332c9d6196dcaae8c7efc3db2803020d444d80717c80d7",
+    "note": "the frozen digest at head 15f0db2 (the IN1 acceptance record, b8fc620 with its docs); this contract changes no source",
+    "fresh_full_gates": "units/EQ02-amulet-slot/contract-gates/accepted.json",
+    "tests": 1865,
+    "checks": 12,
+    "goldens": [
+      "golden_vanilla_event_logs_are_unchanged",
+      "golden_vanilla_bestiary_combat_is_unchanged",
+      "golden_vanilla_runs_are_unchanged"
+    ],
+    "reason": "docs-only contract approval; source bytes unchanged"
+  },
+  "contract": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot/audit/contract-candidate.json",
+    "sha256": "129d4ee886390d95be5857540ef38ceb4df44d9bb3dc13e2a48e418fc7ed1e61",
+    "schema": "netrust-eq02-amulet-slot-contract-candidate-v1"
+  },
+  "audit": {
+    "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot/audit/audit.md",
+    "sha256": "eca3a3d1088cef256d7ce377cbf410b6217e99c03d7dc0160447ed3cbf942530"
+  },
+  "review_record": "units/EQ02-amulet-slot/review/packet.json",
+  "final_review_verdict": "No HIGH or MEDIUM finding open after two review rounds; round-2 wording and the one wrong reason (F-EQ02-06(d)) closed in candidate v3 and verified by the controller against admission.rs and runtime.rs.",
+  "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+  "decision_pinned": "Canonical-id recognition (def.id == AMULET_OF_LIFE_SAVING, ItemKindId 184) over a new data property (the data property would change pinned pack hashes and break old saves).",
+  "held": {
+    "returning lifesave": "UI03-zap-lifesave",
+    "theft": "EQ02-amulet-theft",
+    "exact form rule": "EQ02-amulet-form",
+    "wield guard and no-time stash paths": "EQ02-worn-item-guards",
+    "success text": "EQ02-presentation (root may map)",
+    "other amulet effects": "OB08-amulet-kinds"
+  },
+  "deviations_to_note": [
+    "the owner admission rule is an additive amulet rule beside the armor rule (admission.rs:192-205), not a separate policy"
+  ],
+  "acceptance_limits": "Docs-only contract approval. No source implementation, no golden approval, no family closure.",
+  "required_successors": [
+    "EQ02-amulet-slot-API1",
+    "UI03-zap-lifesave (must require EQ02-amulet-slot-API1)",
+    "EQ02-amulet-theft",
+    "EQ02-amulet-form",
+    "EQ02-worn-item-guards",
+    "EQ02-presentation",
+    "OB08-amulet-kinds"
+  ]
+}

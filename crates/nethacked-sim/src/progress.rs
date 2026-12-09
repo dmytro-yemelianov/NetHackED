@@ -4,6 +4,7 @@
 //! extracted from `src/role.c`.
 
 use nethacked_arena::ActorRecord;
+use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::roles::{race_stats, role_stats, Advance, RaceStats, RoleStats};
 use nethacked_types::{AttackType, DamageType};
 use rand::Rng;
@@ -32,8 +33,8 @@ pub enum ErosionKind {
 const MAXULEV: u32 = 30;
 
 /// The hero's attributes and experience bookkeeping (C `u.acurr`/`u.amax`,
-/// `u.uexp`, `u.uhpinc[]`, `u.ueninc[]`).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+/// `u.uexp`, `u.uhpinc[]`, `u.ueninc[]`, `u.aexe[]`, `go.oldcap`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HeroProgress {
     /// `ABASE()`: Str, Int, Wis, Dex, Con, Cha (Str 18/xx is 18+xx).
     pub attr_base: [i32; 6],
@@ -47,6 +48,48 @@ pub struct HeroProgress {
     pub en_increments: Vec<i32>,
     /// `u.ulevelmax`.
     pub level_max: u32,
+    /// C `u.aexe[]` (`AEXE()`, `schar`, you.h/attrib.h): per-attribute
+    /// exercise counters indexed by [`A_STR`]..[`A_CHA`], initially 0.
+    /// Old saves load as all zero. Omitted from saves while all zero, so
+    /// pre-HE02 rows re-encode byte-identically (exact owner codec).
+    #[serde(default, skip_serializing_if = "is_unexercised")]
+    pub attr_exercise: [i8; 6],
+    /// C `go.oldcap` (decl.h:741, `0` at decl.c:606): the encumbrance tier
+    /// last reported by `encumber_msg` (pickup.c:1978-2019). Only the HE02
+    /// exercise seam updates it. Old saves load as unencumbered. Omitted from
+    /// saves while unencumbered, as above.
+    #[serde(default = "unencumbered", skip_serializing_if = "is_unencumbered")]
+    pub last_reported_encumbrance: EncumbranceTier,
+}
+
+/// C `go.oldcap` initial value (decl.c:606): `UNENCUMBERED`.
+fn unencumbered() -> EncumbranceTier {
+    EncumbranceTier::Unencumbered
+}
+
+/// Serde skip predicate: the `go.oldcap` initial value.
+fn is_unencumbered(tier: &EncumbranceTier) -> bool {
+    *tier == unencumbered()
+}
+
+/// Serde skip predicate: no attribute has been exercised.
+fn is_unexercised(aexe: &[i8; 6]) -> bool {
+    *aexe == [0; 6]
+}
+
+impl Default for HeroProgress {
+    fn default() -> Self {
+        Self {
+            attr_base: [0; 6],
+            attr_max: [0; 6],
+            exp: 0,
+            hp_increments: Vec::new(),
+            en_increments: Vec::new(),
+            level_max: 0,
+            attr_exercise: [0; 6],
+            last_reported_encumbrance: unencumbered(),
+        }
+    }
 }
 
 /// C `newuexp()` (exper.c:14): experience needed for level `lev + 1`.
@@ -184,6 +227,16 @@ impl SimulationWorld {
     /// `ACURR(i)` without worn-item bonuses (not modelled yet); C caps Str at 125.
     pub fn hero_attr(&self, i: usize) -> i32 {
         self.progress.attr_base[i]
+    }
+
+    /// C `AEXE(i)` (attrib.h): the hero's exercise counter for attribute `i`
+    /// ([`A_STR`]..[`A_CHA`]).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `i >= 6` (indexes like [`Self::hero_attr`]).
+    pub fn hero_exercise_counter(&self, i: usize) -> i8 {
+        self.progress.attr_exercise[i]
     }
 
     /// C `adjattrib(ndx, incr, msgflg)` decrease path (attrib.c), clamped to the
@@ -430,7 +483,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let rs = std::sync::Arc::clone(&self.ruleset);
-        let Some(def) = rs.monster(&victim.name) else {
+        let Some(def) = rs.monster_for_actor(victim) else {
             return;
         };
         let exp = experience(

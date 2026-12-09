@@ -1,0 +1,2911 @@
+{
+  "schema": "netrust-autonomous-parity-run-v1",
+  "run_state": "running",
+  "goal_activation": "retained_parity_backlog; architecture_goal_now_active",
+  "contract": "docs/plans/2026-10-07-autonomous-parity-run.md",
+  "scope_registry": "docs/parity/obligations/2026-10-07-remaining-parity-scope.json",
+  "scope_registry_sha256": "ef0c220796234250d4d8e532f66ffbd113503d8db78bc40c002368f90719a5e9",
+  "baseline": {
+    "head": "5edce533c58349aebbeb010a70da87e91ffd44e9",
+    "source_inputs": 342,
+    "source_input_digest": "a3135b6d4348eaf56c89bc2f0d11f642993f5fc6c94ea2a749097286a213981c",
+    "c_commit": "16ff59115315917b93185d026aeefea06db9b0f4"
+  },
+  "configuration": {
+    "status": "reviewed_selected_configuration_pinned",
+    "record": "docs/parity/obligations/2026-10-07-configuration-profile/pin.json",
+    "profile": "docs/parity/obligations/2026-10-07-configuration-profile/configuration-profile.json",
+    "review": "docs/parity/obligations/2026-10-07-configuration-profile/review-final.json",
+    "acceptance_hold": null,
+    "accepted_commit": "8f4902eed5c2710e838faf172e45b047eb7520c8",
+    "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/delivery.json"
+  },
+  "completion_policy": "contract_final_completion_audit_all_requirements_with_evidence",
+  "first_action": "Read-only pinned configuration audit, then independently reviewed P11a contract",
+  "active_unit": null,
+  "live_handles": [],
+  "families": [
+    {
+      "id": "EQ01",
+      "stream": "EQ",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "EQ02",
+      "stream": "EQ",
+      "state": "audit_needed",
+      "child_ids": [
+        "EQ02-amulet-slot"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "EQ03",
+      "stream": "EQ",
+      "state": "audit_needed",
+      "child_ids": [
+        "EQ03-zap-halfphys"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "EQ04",
+      "stream": "EQ",
+      "state": "audit_needed",
+      "child_ids": [
+        "P11a-P1-PRE"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "EQ05",
+      "stream": "EQ",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "P11a",
+      "stream": "CB",
+      "state": "auditing",
+      "child_ids": [
+        "P11a-S1",
+        "P11a-C1",
+        "P11a-B1",
+        "P11a-D1",
+        "P11a-P1",
+        "P11a-A1",
+        "P11a-S1-M",
+        "P11a-S1-F",
+        "P11a-S1-MC",
+        "P11a-C1-API1",
+        "P11a-C1-LIFE",
+        "P11a-B1-PRE",
+        "P11a-C1-IN1",
+        "P11a-P1-BILL",
+        "P11a-P1-PRE",
+        "P11a-P1-BILL-API1",
+        "P11a-P1-BILL-SAVE1"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "P11b",
+      "stream": "CB",
+      "state": "audit_needed",
+      "child_ids": [
+        "P11b",
+        "OB07-zap-context",
+        "OB07-zap-objects"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "P11c",
+      "stream": "CB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "P11d",
+      "stream": "CB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "CB01",
+      "stream": "CB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "CB02",
+      "stream": "CB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "CB03",
+      "stream": "CB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "CB04",
+      "stream": "CB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "CB05",
+      "stream": "CB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "AI01",
+      "stream": "AI",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "AI02",
+      "stream": "AI",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "AI03",
+      "stream": "AI",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "AI04",
+      "stream": "AI",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "AI05",
+      "stream": "AI",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "OB01",
+      "stream": "OB",
+      "state": "auditing",
+      "child_ids": [
+        "OB01-WAND-ID1"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "OB02",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "OB03",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "OB04",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [
+        "OB04-object-retirement"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "OB05",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "OB06",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "OB07",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [
+        "P11b",
+        "OB07-zap-context",
+        "OB07-zap-objects"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "OB08",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "OB09",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "OB10",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "OB11",
+      "stream": "OB",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "HE01",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "HE02",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [
+        "HE02-zap-exercise"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "HE03",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "HE04",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "HE05",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "HE06",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "HE07",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [
+        "P11a-P1-PRE",
+        "HE07-zap-rehumanize"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "HE08",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "HE09",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "HE10",
+      "stream": "HE",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "DG01",
+      "stream": "DG",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "DG02",
+      "stream": "DG",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "DG03",
+      "stream": "DG",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "DG04",
+      "stream": "DG",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "DG05",
+      "stream": "DG",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "DG06",
+      "stream": "DG",
+      "state": "audit_needed",
+      "child_ids": [
+        "P11a-P1-BILL",
+        "P11a-P1-PRE",
+        "DG06-bill-merge-partial",
+        "DG06-bill-account",
+        "DG06-bill-history",
+        "DG06-bill-settlement",
+        "DG06-bill-nonwand"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "DG07",
+      "stream": "DG",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "DG08",
+      "stream": "DG",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "UI01",
+      "stream": "UI",
+      "state": "audit_needed",
+      "child_ids": [
+        "P11a-S1-M",
+        "P11a-S1-F",
+        "P11a-S1-MC",
+        "UI01-CONFIG-COMMANDS"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "UI02",
+      "stream": "UI",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "UI03",
+      "stream": "UI",
+      "state": "audit_needed",
+      "child_ids": [],
+      "coverage_record": null
+    },
+    {
+      "id": "UI04",
+      "stream": "UI",
+      "state": "audit_needed",
+      "child_ids": [
+        "UI04-CONFIG-INPUTS",
+        "P11a-S1-F",
+        "UI04-zap-messages"
+      ],
+      "coverage_record": null
+    },
+    {
+      "id": "UI05",
+      "stream": "UI",
+      "state": "audit_needed",
+      "child_ids": [
+        "UI05-BONES-INPUTS"
+      ],
+      "coverage_record": null
+    }
+  ],
+  "children": [
+    {
+      "id": "BOOTSTRAP-C-CONFIG",
+      "parent": "run_configuration",
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/configuration.json",
+      "accepted_prerequisites": [],
+      "findings": [],
+      "repair_counters": {},
+      "evidence": "docs/parity/obligations/2026-10-07-bootstrap-p11a/review-final.json",
+      "selected_profile_successor": "BOOTSTRAP-C-CONDITIONALS",
+      "accepted_commit": "8f4902eed5c2710e838faf172e45b047eb7520c8",
+      "acceptance_kind": "reviewed_selected_configuration_input_pin_not_behavior",
+      "accepted_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/delivery.json"
+    },
+    {
+      "id": "BOOTSTRAP-C-CONDITIONALS",
+      "parent": "run_configuration",
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-07-configuration-profile/configuration-profile.json",
+      "outcome": "Complete reviewed transitive headers/build-defined symbol valuations and enabled/disabled conditional gameplay branch manifest, source-only",
+      "accepted_prerequisites": [],
+      "evidence": "docs/parity/obligations/2026-10-07-configuration-profile/pin.json",
+      "repair_counters": {
+        "CFG-R1": {
+          "attempts_started": 1,
+          "unsuccessful_same_model": 0,
+          "unsuccessful_total": 0,
+          "model": "gpt-6.1-sol/high",
+          "outcome": "resolved_first_attempt"
+        },
+        "CFG-R2": {
+          "attempts_started": 1,
+          "unsuccessful_same_model": 0,
+          "unsuccessful_total": 0,
+          "model": "gpt-6.1-sol/high",
+          "outcome": "resolved_first_attempt"
+        },
+        "CFG-R3": {
+          "attempts_started": 1,
+          "unsuccessful_same_model": 0,
+          "unsuccessful_total": 0,
+          "model": "gpt-6.1-sol/high",
+          "outcome": "resolved_first_attempt"
+        }
+      },
+      "draft_evidence": {
+        "path": "/tmp/netrust-configuration-profile",
+        "manifest": "/tmp/netrust-configuration-profile/review-inputs.json",
+        "durable_initial_copy": {
+          "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/initial-copy-proof.json",
+          "sha256": "ff0e71bff058b80287fa482d6c7236a90e86e8bf2b216c18b1a56dcec5e4f102",
+          "status": "474 file copy/readback PASS; draft only"
+        },
+        "gate_reuse_candidate": {
+          "path": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/gate-reuse-candidate.json",
+          "sha256": "2e79fcbbb70022e5a55c9a9a3e0d8d946ea4df565c863b5299cb1d699bc4eea3",
+          "status": "stored999/3gold/12 logs verified; docs-only reuse conditional on reviewed pin and fresh doc/parity gates"
+        },
+        "repair_proof": {
+          "path": "/tmp/netrust-configuration-profile/repair-proof.json",
+          "sha256": "d541c708cf63079bba8b021d340301032ef992e8c72419e7ab3fa6f928f3c1bc",
+          "attempt": 1
+        }
+      },
+      "review": {
+        "decision": "PASS_SELECTED_CONFIGURATION_PIN",
+        "path": "docs/parity/obligations/2026-10-07-configuration-profile/review-final.json",
+        "sha256": "f3397076b21a31019a0804e718ae28b3ed69c7ddb38dc57aa6bea89261d5396d"
+      },
+      "accepted_commit": "8f4902eed5c2710e838faf172e45b047eb7520c8",
+      "acceptance_kind": "reviewed_selected_configuration_input_pin_not_behavior",
+      "accepted_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/delivery.json"
+    },
+    {
+      "id": "UI04-CONFIG-INPUTS",
+      "parent": "UI04",
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/configuration.json",
+      "outcome": "Complete supported options/calendar/environment deterministic-input/persistence contract; every variant remains in scope",
+      "accepted_prerequisites": [],
+      "evidence": null,
+      "repair_counters": {}
+    },
+    {
+      "id": "UI05-BONES-INPUTS",
+      "parent": "UI05",
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/configuration.json",
+      "outcome": "Bones/external persistence input and compatibility audit; ID1 supplies narrow item-definition identity payload evidence",
+      "accepted_prerequisites": [],
+      "evidence": null,
+      "repair_counters": {}
+    },
+    {
+      "id": "BOOTSTRAP-C-BRANCH-MANIFEST",
+      "parent": "run_configuration",
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/configuration.json",
+      "outcome": "Complete conditional content/level/catalog source branch manifest reconciled to all seven streams; local counts never prove completeness",
+      "accepted_prerequisites": [],
+      "evidence": null,
+      "repair_counters": {}
+    },
+    {
+      "id": "OB01-WAND-ID1",
+      "parent": "OB01",
+      "state": "accepted",
+      "engineering_ready": true,
+      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/p11a-contract.json",
+      "evidence": "docs/parity/obligations/2026-10-07-ob01-wand-id1/unit.json",
+      "accepted_prerequisites": [
+        "P10a2",
+        "P10b"
+      ],
+      "acceptance_hold": null,
+      "implementation_started": true,
+      "repair_counters": {
+        "OB01-ID1-E1": {
+          "attempts_started": 1,
+          "unsuccessful_same_model": 0,
+          "unsuccessful_total": 0,
+          "repair_actor": "coordinator metadata only",
+          "state": "resolved_first_attempt"
+        }
+      },
+      "configuration_prerequisite": {
+        "id": "BOOTSTRAP-C-CONDITIONALS",
+        "accepted_commit": "8f4902eed5c2710e838faf172e45b047eb7520c8",
+        "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/delivery.json"
+      },
+      "draft_evidence": {
+        "handoff": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/implementation-initial/handoff.json",
+        "review_input_binding": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/implementation-initial/review-inputs.json",
+        "source_reviewed_archive": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/implementation-initial/source-reviewed.tar.gz",
+        "source_reviewed_archive_sha256": "c680060b3140d97b20946716286aa993a3dac3d4943e6a7b1575a9783457e2b5"
+      },
+      "review": {
+        "status": "PASS",
+        "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/reviewed/review-final.json",
+        "sha256": "57da53a468e949aeefd99d25ef4732165a71cde8ad22f2e2d47f0be7c6e9fd06"
+      },
+      "full_gates": {
+        "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/full-gates/accepted.json",
+        "sha256": "fbad8f39409283db9d02e9c462d8042ce54a278386d0222506af009d54f48ad7",
+        "status": "PASS1009/all3gold/all12 final344inputs"
+      },
+      "accepted_commit": "6fb4aeee7441ffc0fd64e5c015697c4cdd656491",
+      "accepted_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/delivery.json",
+      "source_conformance_accepted": true,
+      "acceptance_scope": "reviewed identity prerequisite only; no parent-family closure",
+      "consumed_P10_interface_regressions": "all14 existing public creation fixtures unchanged assertions plus complete current344 full1009/3gold/12 acceptance"
+    },
+    {
+      "id": "P11a-S1",
+      "parent": "P11a",
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-selection-contract/contract.json",
+      "accepted_prerequisites": [
+        "OB01-WAND-ID1"
+      ],
+      "dependencies": [
+        "OB01-WAND-ID1"
+      ],
+      "evidence": "docs/parity/obligations/2026-10-07-p11a-selected-wand/unit.json",
+      "repair_counters": {
+        "P11S1-R1": {
+          "attempts_started": 1,
+          "unsuccessful_attempts": 0,
+          "model": "gpt-6.1-sol",
+          "resolved": true
+        },
+        "P11S1-R2": {
+          "attempts_started": 1,
+          "unsuccessful_attempts": 0,
+          "model": "gpt-6.1-sol",
+          "resolved": true
+        },
+        "P11S1-R3": {
+          "attempts_started": 1,
+          "unsuccessful_attempts": 0,
+          "model": "gpt-6.1-sol",
+          "resolved": true
+        },
+        "S1-new-fixture-inventory-order": {
+          "attempts_started": 2,
+          "unsuccessful_attempts": 1,
+          "final_focused_pass": true,
+          "model": "gpt-6.1-sol"
+        },
+        "S1-unused-engraving-import": {
+          "attempts_started": 1,
+          "unsuccessful_attempts": 0,
+          "model": "gpt-6.1-sol",
+          "resolved": true
+        }
+      },
+      "prerequisite_binding": {
+        "id": "OB01-WAND-ID1",
+        "commit": "6fb4aeee7441ffc0fd64e5c015697c4cdd656491",
+        "source_input_digest": "567aed72fc97273ac4209afe92decbd5175e8e576ec7b5933bdb14c871e4e707",
+        "delivery": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/delivery.json"
+      },
+      "draft_evidence": {
+        "directory": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/contract-initial",
+        "review_input_manifest": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/contract-initial/review-inputs.json",
+        "sha256": "8af5b26743d320a1376291d8c3e1517f3aa014af1a28d9c3f9e7337f550de236"
+      },
+      "independent_review": {
+        "verdict": "PASS",
+        "initial": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/review-initial/review-initial.json",
+        "final": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/review-final/review-final.json",
+        "resolved_findings": [
+          "P11S1-R1",
+          "P11S1-R2",
+          "P11S1-R3"
+        ],
+        "scope": "contract only; initial source checks reused after repair-only PASS"
+      },
+      "repair1": {
+        "draft": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/repair1/draft",
+        "proof": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/repair1/runner/coordinator-repair-proof.json",
+        "cli_usage": {
+          "input_tokens": 370826,
+          "cached_input_tokens": 308352,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 15485,
+          "reasoning_output_tokens": 3317
+        }
+      },
+      "ready_evidence": "docs/parity/obligations/2026-10-07-p11a-selection-contract/unit.json",
+      "contract_checkpoint_commit": "60b6075870bc9b7ca3a38027a97637156ccf7be7",
+      "implementation_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/implementation-baseline.json",
+      "implementation_initial": {
+        "directory": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/implementation-initial",
+        "source_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/implementation-initial/review-baseline.json",
+        "source_input_digest": "393e9faa1987cf0047f18b48df27ff5d61ddc426aa95cc6f2acc113ca364bf36",
+        "fixture_repairs": "two actual repair attempts for new fixture inventory-order assumptions; final focused pass; preserve original failures",
+        "cargo_overlap": "worker admitted; both affected checks rerun sequentially; no conformance/compliance waiver"
+      },
+      "implementation_cli_usage": {
+        "input_tokens": 2875009,
+        "cached_input_tokens": 2767616,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 19643,
+        "reasoning_output_tokens": 2524,
+        "source": "actual CLI turn.completed; cumulative context processed not unique prompt or price"
+      },
+      "coordinator_focused_agent_result": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/coordinator-agent-rerun/result.json",
+      "implementation_review": {
+        "verdict": "PASS",
+        "report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/implementation-review/review-initial.json",
+        "usage": {
+          "input_tokens": 743178,
+          "cached_input_tokens": 577152,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11945,
+          "reasoning_output_tokens": 3674
+        },
+        "scope": "backend/native/shared parser S1 only; no full family or frontend closure"
+      },
+      "initial_full_gate_failure": {
+        "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/full-gates-initial-failed/results.json",
+        "check": "clippy",
+        "exit": 101,
+        "reason": "unused Engraving/EngravingMedium test imports; no full-suite execution yet"
+      },
+      "lint_review": {
+        "verdict": "PASS",
+        "report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/lint-review/review-final.json",
+        "scope": "exactone-line import deletion; preceding full semantic review reused"
+      },
+      "final_full_gates": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/full-gates/accepted.json",
+      "final_source_input_digest": "7b691c6e14d0449c37776f29b851ff7866bb2e41551b1c883458e5d0de416e79",
+      "accepted_commit": "aadce228c9d00b573ae8ab4773352798418a6d4b",
+      "delivery": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/delivery.json",
+      "source_conformance_scope": "backend/native/shared-parser selection/cancel only"
+    },
+    {
+      "id": "P11a-C1",
+      "parent": "P11a",
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "accepted_prerequisites": [
+        "P11a-S1"
+      ],
+      "evidence": null,
+      "repair_counters": {
+        "C1-R1": {
+          "attempts_started": 1,
+          "unsuccessful_attempts": 0,
+          "model": "gpt-6.1-sol",
+          "resolved": true
+        },
+        "C1-R2": {
+          "attempts_started": 1,
+          "unsuccessful_attempts": 0,
+          "model": "gpt-6.1-sol",
+          "resolved": true
+        },
+        "C1-R3": {
+          "attempts_started": 1,
+          "unsuccessful_attempts": 0,
+          "model": "gpt-6.1-sol",
+          "resolved": true
+        }
+      },
+      "dependencies": [
+        "P11a-C1-API1",
+        "P11a-C1-LIFE",
+        "P11a-C1-IN1"
+      ],
+      "prerequisite_binding": {
+        "id": "P11a-S1",
+        "commit": "aadce228c9d00b573ae8ab4773352798418a6d4b",
+        "source_input_digest": "7b691c6e14d0449c37776f29b851ff7866bb2e41551b1c883458e5d0de416e79",
+        "delivery": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/delivery.json"
+      },
+      "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/baseline.json",
+      "draft_evidence": {
+        "directory": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/contract-initial",
+        "review_inputs": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/contract-initial/draft/review-inputs.json",
+        "manifest_sha256": "383374c958523c37664fb81f0fbbf0bb738b3410eb46cb2a1a1c0d147738b4f1",
+        "status": "review pending"
+      },
+      "contract_audit_cli_usage": {
+        "input_tokens": 1442332,
+        "cached_input_tokens": 1341952,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 21019,
+        "reasoning_output_tokens": 4655
+      },
+      "interrupted_review": {
+        "directory": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/review-interrupted-runtime-paused",
+        "reason": "native goal reports paused",
+        "verdict": null,
+        "repair_attempt_counted": false
+      },
+      "independent_review": {
+        "verdict": "NEEDS_CHANGES",
+        "report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/review-initial/review-initial.json",
+        "findings": [
+          "C1-R1",
+          "C1-R2",
+          "C1-R3"
+        ]
+      },
+      "repair1": {
+        "directory": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/repair1",
+        "review_input_manifest": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/repair1/draft/review-inputs.json",
+        "manifest_sha256": "7b555eedbfdbeff220deeb78320dd098b4c7b9748c906611dd941fec2728855c",
+        "scope": "fourartifact contract repair only"
+      },
+      "contract_review_cli_usage": {
+        "input_tokens": 1232794,
+        "cached_input_tokens": 1146624,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 12999,
+        "reasoning_output_tokens": 4232,
+        "source": "actual turn.completed; cumulative processed context not unique prompt or price"
+      },
+      "repair1_cli_usage": {
+        "input_tokens": 487987,
+        "cached_input_tokens": 402944,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 13037,
+        "reasoning_output_tokens": 1687,
+        "source": "actual turn.completed; cumulative processed context not unique prompt or price"
+      },
+      "reviewed_contract": {
+        "initial": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/review-initial/review-initial.json",
+        "final": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/review-final/review-final.json",
+        "verdict": "PASS",
+        "implementation_accepted": false
+      },
+      "contract_checkpoint_commit": "aed5b78dc8ec0f9b2f0c82d38eec3f6208651762",
+      "contract_delivery": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/contract-delivery.json"
+    },
+    {
+      "id": "P11a-B1",
+      "parent": "P11a",
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/p11a-contract.json",
+      "accepted_prerequisites": [],
+      "evidence": null,
+      "repair_counters": {},
+      "dependencies": [
+        "P11a-B1-PRE",
+        "P11a-C1-IN1",
+        "UI03-zap-lifesave"
+      ],
+      "activation_dependencies": [
+        "P11a-B1-PRE-API1"
+      ],
+      "exit_excludes": [
+        "zap_v3 backfire (owned by P11a-B1-V3)",
+        "H1 zero-wrest backfire (owned by P11a-C1-IN1)"
+      ]
+    },
+    {
+      "id": "P11a-D1",
+      "parent": "P11a",
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/p11a-contract.json",
+      "accepted_prerequisites": [],
+      "evidence": null,
+      "repair_counters": {},
+      "dependencies": [
+        "P11a-C1",
+        "P11a-B1"
+      ]
+    },
+    {
+      "id": "P11a-P1",
+      "parent": "P11a",
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "accepted_prerequisites": [],
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1/review/aggregate-review.txt",
+      "repair_counters": {},
+      "dependencies": [
+        "P11a-S1",
+        "P11a-P1-BILL",
+        "P11a-P1-PRE"
+      ],
+      "activation_dependencies": [
+        "P11a-P1-PRE-API1"
+      ],
+      "previous_contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/p11a-contract.json",
+      "outcome": "NARROW P11a-P1 aggregate: G2 capacity (Overtaxed/Overloaded refusal) and G4 unpaid usage fee (shk.c:5714-5732 draw order) on both production zap routes, via P11a-P1-PRE-API1 (aa9b373); bill retention at deletion via P11a-P1-BILL-API1 and P11a-P1-BILL-SAVE1; EQ04 and DG06 zap-unpaid families stay audit_needed. Held: G1 nohands to HE07-zap-rehumanize (placeholder form id 1); F-PRE-09 to P11a-C1-IN1. No whole-family closure. Fee uses fixed charisma 10 (DG06-owned gap).",
+      "aggregate_review_sha256": "37a079b2c69ea9842e04d9ee10ecf048c7171e7dbceae51f7d808b8c7f0a0c59",
+      "held_items": {
+        "G1 nohands": "HE07-zap-rehumanize",
+        "F-PRE-01": "HE07-zap-rehumanize",
+        "F-PRE-09": "P11a-C1-IN1"
+      },
+      "family_closed": false,
+      "source_conformance_accepted": true,
+      "deferred_minors": [
+        "fee priced with fixed charisma 10 (C uses hero charisma); DG06 owner",
+        "usage-fee draws: hallucinating currency modelled; Deaf/muteshk unmodelled"
+      ]
+    },
+    {
+      "id": "P11a-A1",
+      "parent": "P11a",
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-bootstrap-p11a/p11a-contract.json",
+      "accepted_prerequisites": [],
+      "evidence": null,
+      "repair_counters": {},
+      "dependencies": [
+        "P11a-C1",
+        "P11a-B1",
+        "P11a-D1",
+        "P11a-P1",
+        "P11a-S1-M",
+        "P11a-S1-MC",
+        "P11a-S1-F"
+      ]
+    },
+    {
+      "id": "UI01-CONFIG-COMMANDS",
+      "parent": "UI01",
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-configuration-profile/pin.json",
+      "outcome": "DEBUG/explore/shell/suspend public input/repeat/cancel/turn contracts under pinned configuration",
+      "accepted_prerequisites": [],
+      "evidence": null,
+      "repair_counters": {}
+    },
+    {
+      "id": "P11a-S1-M",
+      "parent": "P11a",
+      "cross_refs": [
+        "UI01"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-selection-contract/contract.json",
+      "dependencies": [
+        "P11a-S1"
+      ],
+      "allowed_files": [
+        "crates/nethacked-agent/src/commands.rs",
+        "crates/nethacked-agent/src/session.rs",
+        "crates/nethacked-agent/src/observation.rs",
+        "crates/nethacked-agent/src/mcp.rs",
+        "crates/nethacked-agent/src/jsonrpc.rs",
+        "crates/nethacked-agent/src/bin/jsonrpc.rs",
+        "crates/nethacked-agent/src/graphql.rs",
+        "crates/nethacked-wasm/src/lib.rs",
+        "crates/nethacked-py/src/lib.rs",
+        "crates/nethacked-agent/tests/protocol_tests.rs",
+        "crates/nethacked-agent/tests/graphql_http_test.rs",
+        "crates/nethacked-agent/tests/selected_wand_actions.rs",
+        "python/nethacked_gym/env.py",
+        "python/tests/test_rl.py"
+      ],
+      "evidence": null,
+      "repair_counters": {}
+    },
+    {
+      "id": "P11a-S1-F",
+      "parent": "P11a",
+      "cross_refs": [
+        "UI01",
+        "UI04"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-selection-contract/contract.json",
+      "dependencies": [
+        "P11a-S1-MC",
+        "P11a-C1",
+        "P11a-B1",
+        "P11a-D1",
+        "P11a-P1"
+      ],
+      "allowed_files": [
+        "crates/nethacked-tui/src/main.rs",
+        "crates/nethacked-tui/src/keys.rs",
+        "web/js/game.js",
+        "web/play/play.js",
+        "web/index.html",
+        "web/css/app.css"
+      ],
+      "evidence": null,
+      "repair_counters": {}
+    },
+    {
+      "id": "P11a-S1-MC",
+      "parent": "P11a",
+      "cross_refs": [
+        "UI01"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-selection-contract/contract.json",
+      "dependencies": [
+        "P11a-S1-M",
+        "P11a-D1",
+        "P11a-P1"
+      ],
+      "allowed_files": [
+        "crates/nethacked-agent/src/commands.rs",
+        "crates/nethacked-agent/src/session.rs",
+        "crates/nethacked-agent/src/observation.rs",
+        "crates/nethacked-agent/src/mcp.rs",
+        "crates/nethacked-agent/src/jsonrpc.rs",
+        "crates/nethacked-agent/src/bin/jsonrpc.rs",
+        "crates/nethacked-agent/src/graphql.rs",
+        "crates/nethacked-wasm/src/lib.rs",
+        "crates/nethacked-py/src/lib.rs",
+        "crates/nethacked-agent/tests/protocol_tests.rs",
+        "crates/nethacked-agent/tests/graphql_http_test.rs",
+        "crates/nethacked-agent/tests/selected_wand_actions.rs",
+        "python/nethacked_gym/env.py",
+        "python/tests/test_rl.py"
+      ],
+      "evidence": null,
+      "repair_counters": {}
+    },
+    {
+      "id": "P11a-C1-API1",
+      "parent": "P11a",
+      "cross_refs": [],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "dependencies": [
+        "P11a-S1"
+      ],
+      "outcome": "Signed prescribed-draw charge prerequisite and positive native selected path; no newly reachable zero/negative runtime branch",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-API1/implementation-initial/handoff.json",
+      "repair_counters": {
+        "unexpected_fixture_event": 2,
+        "cached_recharge_setup": 1,
+        "raw_save_order": 1,
+        "production_defects": 0,
+        "total_failed_cargo_runs": 2,
+        "total_sim_attempts": 3
+      },
+      "allowed_files": [
+        "crates/nethacked-core/src/artifacts_wands.rs",
+        "crates/nethacked-sim/src/actions/items.rs",
+        "crates/nethacked-sim/tests/selected_wand_tests.rs"
+      ],
+      "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-API1/baseline.json",
+      "contract_checkpoint_commit": "aed5b78dc8ec0f9b2f0c82d38eec3f6208651762",
+      "accepted_prerequisites": [
+        "P11a-S1"
+      ],
+      "review_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-API1/review-baseline.json",
+      "independent_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-API1/implementation-review/review-final.json",
+      "unit_record": "docs/parity/obligations/2026-10-07-p11a-charge-api1/unit.json",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-API1/full-gates/accepted.json",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-API1/delivery.json",
+      "accepted_commit": "8f44a7a9f7a1536e2c5a21ec47596777ac705fc0"
+    },
+    {
+      "id": "P11a-C1-LIFE",
+      "parent": "P11a",
+      "cross_refs": [],
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-08-p11a-lifetime-contract/unit.json",
+      "dependencies": [
+        "P11a-S1",
+        "P11a-P1-BILL"
+      ],
+      "outcome": "Review represented whole-item retirement, wield/quiver/equipment/timers and absent-generation finalization; consume P1 bill retention contract rather than erase unpaid ledger; explicitly cleared current-wand after partial stack destruction must suppress dust, not just arena-missing checks; naming/article/plural and attached timer/reference retirement stay bounded within LIFE, with explicit represented limits",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/audit/answer.txt",
+      "repair_counters": {
+        "F1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F3": {
+          "attempts": 2,
+          "unsuccessful": 1,
+          "state": "resolved_contract_scope"
+        },
+        "F4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F5": {
+          "attempts": 2,
+          "unsuccessful": 1,
+          "state": "resolved_contract_scope"
+        }
+      },
+      "audit_paths": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/src/actions/equipment.rs",
+        "crates/nethacked-sim/src/object_timers.rs",
+        "crates/nethacked-arena/src/lib.rs"
+      ],
+      "implementation_files": "none authorized by this packet; child review must fix exact minimal allowlist if needed",
+      "audit_dependencies": [
+        "P11a-S1",
+        "P11a-P1-BILL"
+      ],
+      "activation_dependencies": [
+        "P11a-P1-BILL-API1",
+        "P11a-P1-BILL-SAVE1"
+      ],
+      "billing_acceptance_contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "audit_status": "accepted_contract_only_delivery_verified",
+      "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/baseline.json",
+      "guard_packet": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/audit-packet/packet.json",
+      "model": "gpt-6-luna/medium",
+      "audit_usage": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/audit/usage.json",
+      "source_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/review-packet/source-bindings.json",
+      "review_guard_packet": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/review-packet/packet.json",
+      "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/review/answer.txt",
+      "findings": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/findings.json",
+      "repair_guard_packet": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/repair-packet/packet.json",
+      "repaired_proposal": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/repair/answer.txt",
+      "rereview_guard_packet": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/rereview-packet/packet.json",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/final-review-packet/contract-candidate.json",
+      "final_review_guard_packet": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/final-review-packet/packet.json",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/final-review-packet/contract-candidate.json",
+      "final_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/final-review/answer.txt",
+      "source_conformance_accepted": false,
+      "implementation_children": [
+        "P11a-C1-LIFE-API1"
+      ],
+      "accepted_commit": "7d137fb984a1f259b90793bdab5e078a4f51dcd5",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/delivery.json"
+    },
+    {
+      "id": "P11a-B1-PRE",
+      "parent": "P11a",
+      "cross_refs": [],
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-13-p11a-b1-pre-contract/unit.json",
+      "dependencies": [
+        "P11a-C1-API1",
+        "P11a-C1-LIFE",
+        "HE02-zap-exercise",
+        "EQ03-zap-halfphys"
+      ],
+      "outcome": "P11a-B1-PRE outcome: B1-PRE-owned whole-item backfire retirement over the existing whole-disposal machinery (no dust); accepted LIFE finalizer unchanged (dust-only, charge<0)",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE/review/packet.json",
+      "repair_counters": {},
+      "implementation_files": "determined only by independent B1 contract; this C1 audit authorizes none",
+      "activation_dependencies": [
+        "P11a-C1-LIFE-API1",
+        "EQ03-zap-halfphys-API1",
+        "HE02-zap-exercise-API1"
+      ],
+      "previous_outcome": "Cursed bound100 after charge; explosion -> d(post-spe+2,6) -> reviewed halfphys/damage/death -> accepted LIFE whole retirement -> conditional HE02 exercise -> TIME. Public positive cursed/backfire proof; zero-success composition in IN1. Requires accepted implementations/evidence for API1/LIFE/exercise/halfphys before activation; no direction or dust. Current message-only exercise helper is not an accepted seam.",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE/audit/contract-candidate.json",
+      "contract_candidate_sha256": "b28dbd31b56db5cfe6452c8ece9ae9b81d753a5e1ce050a85f05b38e08fcf2f7",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE/audit/audit.md",
+      "audit_md_sha256": "88b5693f9f48e3b42100fc4c4d3d68633ab8d5c21aeac03fe450f4fb453e4aa7",
+      "source_conformance_accepted": false,
+      "implementation_child": "P11a-B1-PRE-API1",
+      "implementation_held_until": [
+        "P11a-B1-PRE-API1 accepted (public evidence)",
+        "P11a-B1 activation additionally needs UI03-zap-lifesave"
+      ],
+      "frozen_digest": "2076b61d7d1e23809fe8088fb8e37e711680622f94a476b59751836d115b0147",
+      "frozen_input_count": 591,
+      "cross_ref_notes": [
+        "UI04-zap-messages: explosion naming, Rust-only plural, Uk (H6)",
+        "HE07-zap-rehumanize: H3; H7a incl. lava readers trap.c:6825-6841/:6894-6896 and the S5-guard invariant re-proof",
+        "UI03-zap-lifesave: H2, H7b, H8 (fatal-path in-use removal and death disclosure)",
+        "P11a-P1: H9",
+        "charge-contract rng_contract.exercise.source drift corrected (zap.c:2604-2614, 2647-2652; attrib.c:486-518)",
+        "LIFE-API1 finalizer unchanged (dust-only, charge<0); backfire retirement is B1-PRE-API1's over the reused whole-disposal machinery"
+      ],
+      "implementation_child_status": "P11a-B1-PRE-API1 accepted at b0e65bb"
+    },
+    {
+      "id": "P11a-C1-IN1",
+      "parent": "P11a",
+      "cross_refs": [],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-12-p11a-charge-in1-contract/unit.json",
+      "dependencies": [
+        "P11a-C1-API1",
+        "P11a-C1-LIFE",
+        "P11a-B1-PRE",
+        "P11a-P1"
+      ],
+      "outcome": "Activate signed gate for all valid selected and legacy wands, failed attempt messages/time, zero wrest and surviving negative terminal dust; consume B1 seam before effects. No complete zap-effects port.",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/rereview2/answer.txt",
+      "repair_counters": {
+        "F1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F2": {
+          "attempts": 2,
+          "unsuccessful": 1,
+          "state": "resolved_contract_scope"
+        },
+        "F3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F5": {
+          "attempts": 2,
+          "unsuccessful": 1,
+          "state": "resolved_contract_scope"
+        },
+        "F6": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "F7": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "R5": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        }
+      },
+      "allowed_files": [
+        "crates/nethacked-sim/src/actions/items.rs",
+        "crates/nethacked-sim/tests/selected_wand_tests.rs"
+      ],
+      "activation_dependencies": [
+        "P11a-C1-LIFE-API1",
+        "P11a-B1-PRE-API1"
+      ],
+      "audit_status": "reviewed_contract_only",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/contract-candidate.json",
+      "contract_candidate_sha256": "70c804a98ecc5472031924cf20666009b86ab031261e6c54c7226b116b7aa529",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/audit.md",
+      "audit_md_sha256": "5d0c5f522667caa9c40b6478ca97f410adc3118c0a3e70abc8a4243094490abb",
+      "initial_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/review/answer.txt",
+      "initial_review_sha256": "8d0f78dba1fbcdfbd5a2bf2043ed7399ca810a9d4ca03b3ad986e3aa12c1292a",
+      "rereview": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/rereview/answer.txt",
+      "rereview_sha256": "196a051158a657f501e49066e0760f75e8e283bdb915cdc51429139eb8052c3b",
+      "final_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/rereview2/answer.txt",
+      "final_review_sha256": "e9181d57f538e4046df632ffb2f8a07a54d47be58c7f561d8893905df0198ef2",
+      "final_review_verdict": "PASS",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/audit/contract-candidate.json",
+      "source_conformance_accepted": true,
+      "implementation_held_until": [
+        "P11a-P1",
+        "P11a-B1-PRE",
+        "P11a-B1-PRE-API1"
+      ],
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1/contract-gates/accepted.json",
+      "obligations": [
+        {
+          "id": "H1 zero-wrest backfire",
+          "owner": "P11a-C1-IN1",
+          "exact_text": "P11a-C1-IN1 must widen the S0 preflight to cover zero-charge wands before the zero-wrest backfire is reachable"
+        }
+      ],
+      "implementation_child": "P11a-C1-IN1-API1",
+      "implementation_child_status": "accepted at b8fc620",
+      "family_closed": false
+    },
+    {
+      "id": "P11a-P1-BILL",
+      "parent": "P11a",
+      "cross_refs": [
+        "DG06"
+      ],
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [
+        "P11a-S1"
+      ],
+      "outcome": "Narrow accepted P1 billing contract for selected-wand whole retirement: C obfree used-up bill-object retention versus unbilled deallocation; preserve unpaid liability/identity without corpse remove_unpaid erasure. Specify represented ledger seam and public billed/unbilled quantity1/3, save and stale-generation obligations. This is the concrete contract gate for LIFE, independent of C1/B1/IN1; implementation belongs to its reviewed child if required.",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/contract-initial/draft/evidence.json",
+      "repair_counters": {
+        "F1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "status": "resolved_at_contract_scope",
+          "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/rereview1/review.json"
+        },
+        "F2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "status": "resolved_at_contract_scope",
+          "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/rereview1/review.json"
+        },
+        "F3": {
+          "attempts": 2,
+          "unsuccessful": 1,
+          "status": "resolved_contract_scope",
+          "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-final/review-final.json",
+          "historical_diagnosis_correction": "Originalsuffix realnewline; historicalnonPASS kept, explicitJSONreadback accepted"
+        }
+      },
+      "audit_paths": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-arena/src/lib.rs"
+      ],
+      "implementation_files": "none authorized here; separate independent child review must fix a minimal allowlist, exact seam, evidence and acceptance before use",
+      "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/baseline.json",
+      "audit_status": "terminal_packet_verified",
+      "contract_draft": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/contract-initial/draft/contract.json",
+      "coordinator_review_inputs": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/coordinator-review-inputs.json",
+      "usage_records": [
+        "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/contract-initial/actual-usage.json",
+        "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-initial/actual-usage.json",
+        "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/repair1/actual-usage.json",
+        "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/rereview1/actual-usage.json",
+        "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/repair2/actual-usage.json",
+        "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-final/actual-usage.json"
+      ],
+      "execution_quality": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/execution-quality.json",
+      "independent_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-initial/review-initial.json",
+      "repair_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/repair1/draft/repair-summary.json",
+      "repaired_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/repair2/draft/contract.json",
+      "rereview1": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/rereview1/review.json",
+      "repair2_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/repair2/draft/repair-summary.json",
+      "repair2_verification": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/repair2/verification.json",
+      "final_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-final/review-final.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/repair2/draft/contract.json",
+      "unit_record": "docs/parity/obligations/2026-10-07-p11a-billing-contract/unit.json",
+      "source_conformance_accepted": false,
+      "implementation_children": [
+        "P11a-P1-BILL-API1",
+        "P11a-P1-BILL-SAVE1"
+      ],
+      "accepted_commit": "76b2fa266387e012d9aa21b4c90133932ea2ac33",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/contract-delivery.json"
+    },
+    {
+      "id": "P11a-P1-PRE",
+      "parent": "P11a",
+      "cross_refs": [
+        "HE07",
+        "EQ04",
+        "DG06"
+      ],
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-12-p11a-p1-pre-contract/unit.json",
+      "dependencies": [
+        "P11a-S1",
+        "P11a-P1-BILL"
+      ],
+      "outcome": "Review bounded HE07 zap-form/nohands, EQ04 zap-capacity and DG06 zap-unpaid/check_unpaid-before-charge seams; prescribe public guard order, no charge/RNG/time on preselection refusal and exact billing effects on valid selection. Consume P1-BILL; no requirement on C1/IN1/B1. Own preflight only; naming/timer retirement remains LIFE.",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/rereview-scope.txt",
+      "repair_counters": {
+        "C1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C5": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C6": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C7": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C8": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "C9": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "S1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "S2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "S3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        }
+      },
+      "audit_paths": [
+        "crates/nethacked-sim/src/actions/items.rs",
+        "crates/nethacked-sim/src/world.rs"
+      ],
+      "implementation_files": "none authorized here; separate independent child review must fix a minimal allowlist, exact seam, evidence and acceptance before use",
+      "allowed_files": [
+        "crates/nethacked-sim/src/actions/items.rs",
+        "crates/nethacked-sim/src/world.rs"
+      ],
+      "audit_status": "reviewed_contract_only",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/audit/contract-candidate.json",
+      "contract_candidate_sha256": "dfc84be4cf1adfd029932489525b63c39b168ae584cdf191b1006ad2c9cdec15",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/audit/audit.md",
+      "audit_md_sha256": "0074101aa3421a2b4549d0d5ef615e861119185d41955ee6fa45de46d5f4c7e7",
+      "initial_review_c": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/answer-c.txt",
+      "initial_review_c_sha256": "d656afca4afa501ceefa19cd1decd34b4426282e6d43fd93ad8d69508692190f",
+      "initial_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/answer-scope.txt",
+      "initial_review_scope_sha256": "1b641b98fa7787c40c65e3c296bc1c4897f1067da8cb75d0da735caa528c96ed",
+      "final_review_c": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/rereview-c.txt",
+      "final_review_c_sha256": "7ea374231762014d0c272eb1d1f768bc293d9e0babce34177341b63e58614bfa",
+      "final_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/review/rereview-scope.txt",
+      "final_review_scope_sha256": "a045561ec14f3a21042298a1c246813f771c54ca4a2358c832fbe13d04bf625f",
+      "final_review_verdict": "PASS (split rereview, both halves)",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/audit/contract-candidate.json",
+      "source_conformance_accepted": false,
+      "implementation_held_until": [
+        "P11a-P1"
+      ],
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE/contract-gates/accepted.json",
+      "implementation_child": "P11a-P1-PRE-API1",
+      "implementation_child_status": "accepted at aa9b373",
+      "cross_ref_notes": [
+        "G1 nohands HELD to HE07-zap-rehumanize (form identity); F-PRE-09 HELD to P11a-C1-IN1",
+        "P11a-P1 aggregate must record G1 as HE07-held before it closes"
+      ]
+    },
+    {
+      "id": "HE02-zap-exercise",
+      "parent": "HE02",
+      "cross_refs": [],
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-12-he02-zap-exercise-contract/unit.json",
+      "dependencies": [
+        "P11a-S1"
+      ],
+      "outcome": "Narrow STR exercise(FALSE) state/RNG/event seam exactly as rng_contract.exercise, including representable persisted AEXE, polymorph/no-draw, saturation/moves encumbrance and post-backfire ordering. Bind pinned attrib.c and current message-only world mismatch. Accepted minimal implementation/public state+next-RNG evidence mandatory before B1-PRE; no all-attribute/Famine rewrite or HE02 closure.",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/packet.json",
+      "repair_counters": {
+        "scope-1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "scope-2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-5": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-6": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "cpin-7": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F4": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F5": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F6": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F7": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F8": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rust-F9": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rr-cpin-1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rr-rust-N1": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rr-rust-N2": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "rr-rust-N3": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        }
+      },
+      "audit_paths": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-types/src/lib.rs"
+      ],
+      "implementation_files": "none authorized here; separate independent child review must fix a minimal allowlist, exact seam, evidence and acceptance before use",
+      "allowed_files": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-types/src/lib.rs"
+      ],
+      "audit_status": "reviewed_contract_only",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/audit/contract-candidate.json",
+      "contract_candidate_sha256": "f2e17e5a20b50287c85d098dc9631b0fa5ea8379aacabeb1c6717de2a60a2e4c",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/audit/audit.md",
+      "audit_md_sha256": "3804d146be4288d48456b5a4be64c221c7baaf793ad08b4809b65506f0414acc",
+      "initial_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-scope.txt",
+      "initial_review_scope_sha256": "fc14d85d6fc1a3c80d44ea6f3e7dfd46b3019a7e4ef7a822e852c8382bd9f87d",
+      "initial_review_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-cpin.txt",
+      "initial_review_cpin_sha256": "241e02f0af0f48b303b836634a942d431c304117c3180aaf1bced8323fa1174c",
+      "initial_review_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/answer-rust.txt",
+      "initial_review_rust_sha256": "e75c8b9cd3fb9197d0226327792fbccfa80514de1439ecbe14a0c8a813ad49d7",
+      "rereview_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-scope.txt",
+      "rereview_scope_sha256": "30f3e309681529d50b6372cfcdadf9ee3f7cc51eae275f652693c357b0866321",
+      "rereview_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-cpin.txt",
+      "rereview_cpin_sha256": "45e72bdd5a32ddfdb3b8eecaee0fa0a9efaaffc2366f72f11655a23ae1a67739",
+      "rereview_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview-rust.txt",
+      "rereview_rust_sha256": "a4bd26da623f52f9a20fa42e578a7d6e4a11691ce215410e7e919060874274b8",
+      "final_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-scope.txt",
+      "final_review_scope_sha256": "1576a0e848ee1744639688428d45d35cdff97520ee3230614c1320ccb93a54af",
+      "final_review_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-cpin.txt",
+      "final_review_cpin_sha256": "09336ee3c90f6063e98338af9e9ec38fc5a48fddf94a6dafe22c4f31a539b67e",
+      "final_review_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/review/rereview2-rust.txt",
+      "final_review_rust_sha256": "18aa6baae07adba1b2a023de6d3a797827e246fdd5f621c4dd69ad518736e8a6",
+      "final_review_verdict": "PASS (split rereview round 2, all three quarters)",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/audit/contract-candidate.json",
+      "source_conformance_accepted": false,
+      "implementation_held_until": null,
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise/contract-gates/accepted.json",
+      "implementation_child": "HE02-zap-exercise-API1",
+      "implementation_accepted_commit": "e7b960ce4c46e6db4f9fb6cced9a095f1ae65e37"
+    },
+    {
+      "id": "EQ03-zap-halfphys",
+      "parent": "EQ03",
+      "cross_refs": [],
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "P11a-S1"
+      ],
+      "outcome": "Narrow reviewed backfire Maybe_Half_Phys damage seam, active half-physical applicability, rounding, HP/death and returning lifesave order. Bind exact source/native seam in its later packet and require accepted public evidence before B1-PRE; no accepted seam is inferred here and no EQ03 equipment family closure.",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/packet.json",
+      "repair_counters": {
+        "initial-scope": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "initial-c": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "initial-rust": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved_contract_scope"
+        },
+        "round1-fix": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved: rulings R1-R17 applied (v2)"
+        },
+        "round2-fix": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved: M1 guard clauses, rehumanize routes, typed derivation (v3)"
+        },
+        "round3-fix": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved: six text/citation items (v4)"
+        },
+        "round4-fix": {
+          "attempts": 1,
+          "unsuccessful": 0,
+          "state": "resolved by controller source verification: S7 draws and float_down condition (v5)"
+        }
+      },
+      "audit_paths": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/src/actions/equipment.rs"
+      ],
+      "implementation_files": "none authorized here; successor EQ03-zap-halfphys-API1 owns the implementation and its allowlist (its own contract fixes it)",
+      "allowed_files": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/src/actions/equipment.rs"
+      ],
+      "audit_status": "reviewed_contract_only",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/contract-candidate.json",
+      "contract_candidate_sha256": "d39c549b3d04a93061e229c7a1958c86df4e70bff533b465ed619c6e856ab839",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/audit.md",
+      "audit_md_sha256": "ef08d9a38e4bf5857e062e101dc87d54947e416693eab3c0fdb1c24cda53fc4c",
+      "initial_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/answer-scope.txt",
+      "initial_review_scope_sha256": "aea702aab3ee1c01ed5f4f35a7e0fa0e8c56794f4f5c5d6e6cb8ad9b21b7c11c",
+      "initial_review_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/answer-c.txt",
+      "initial_review_cpin_sha256": "ce011eb77a4a7b7e3011c2e5aef50ac5f9cd563d4110013f179f32859e50531d",
+      "initial_review_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/answer-rust.txt",
+      "initial_review_rust_sha256": "e3c95c7b4907bf25f550136c6615ccc42a50c58d045de186f21ab1faa9eaeb07",
+      "rereview_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview-scope.txt",
+      "rereview_scope_sha256": "1cf13113d86160a07618603085e887a6ec0d07031a26cd245b9d5459cc9184b6",
+      "rereview_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview-c.txt",
+      "rereview_cpin_sha256": "159de74c6ca2dbe92812e1eca5004589881fceb7627fd5899c30cd62f3ee27f8",
+      "rereview_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview-rust.txt",
+      "rereview_rust_sha256": "de2616f33637e116fb2fcfe96c8504dbbfb69a440ece701666016ff71eee3c23",
+      "final_review_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview3-scope.txt",
+      "final_review_scope_sha256": "292ac51a10db923bec5335faf425367604ba66a65e5e2c153ce02d54b3df4070",
+      "final_review_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview3-c.txt",
+      "final_review_cpin_sha256": "6f3f6d1a6a562a85138564f7fbd53905cf633453ab95199142232d052eb08a09",
+      "final_review_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview3-rust.txt",
+      "final_review_rust_sha256": "fa4bde5a51965ebc3be97fe1b02a89fc8162ddba93c553844a900813cb1c3303",
+      "rereview2_scope": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview2-scope.txt",
+      "rereview2_scope_sha256": "872b387f0df547debabb358fe1fe667e467df6eb92d4f477f85568133111b96d",
+      "rereview2_cpin": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview2-c.txt",
+      "rereview2_cpin_sha256": "0f8a6e23cf9ac3df486ef78865791e00235721897dddca98c3aad892ea0e6cc2",
+      "rereview2_rust": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/review/rereview2-rust.txt",
+      "rereview2_rust_sha256": "0f512c06f5840e35ab87e877347be0371c6767696f67e975911d1cff35acbe71",
+      "final_review_verdict": "No HIGH or MEDIUM finding open after four fix rounds. Rereview3: scope FINDINGS 1 LOW, C FINDINGS 1 LOW (wording), Rust PASS; both LOWs closed in fix round 4 by controller source verification (no fourth review round). Full chain in units/EQ03-zap-halfphys/review/packet.json.",
+      "previous_contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "final_contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/audit/contract-candidate.json",
+      "source_conformance_accepted": false,
+      "implementation_held_until": "EQ03-zap-halfphys-API1 accepted (public evidence) and UI03-zap-lifesave for P11a-B1 activation; not for P11a-B1-PRE beyond API1",
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys/contract-gates/accepted.json"
+    },
+    {
+      "id": "P11b",
+      "parent": "P11b",
+      "cross_refs": [
+        "OB07"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "outcome": "remaining wand effect dispatch and ray/object destruction; source C current_wand survivor tracking; custom effect metadata applicability reviewed, not inferred from name",
+      "evidence": null,
+      "repair_counters": {},
+      "dependencies": [
+        "P11a-D1"
+      ]
+    },
+    {
+      "id": "OB07-zap-context",
+      "parent": "OB07",
+      "cross_refs": [
+        "P11b"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "outcome": "create-monster BUC/blind/discovery/XP/polymorph/underwater/stasis/wishing and other NoDir effects outside accepted ordinary P10; audit exact children before implementation",
+      "evidence": null,
+      "repair_counters": {},
+      "dependencies": [
+        "P11a-D1"
+      ]
+    },
+    {
+      "id": "UI04-zap-messages",
+      "parent": "UI04",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "outcome": "option/locale/known-object article/plural dust rendering and verbose direction-cancel; C1 English literal fixtures do not close localization",
+      "evidence": null,
+      "repair_counters": {}
+    },
+    {
+      "id": "OB07-zap-objects",
+      "parent": "OB07",
+      "cross_refs": [
+        "P11b"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-charge-contract/contract.json",
+      "outcome": "Separate OB07 object obligations: remaining zap ray/object destruction and wand breaking outside C1 retirement; bind current-wand clear/survivor behavior and bounded exact children before implementation. No OB07 or P11b closure inferred from cross-reference.",
+      "evidence": null,
+      "repair_counters": {},
+      "dependencies": [
+        "P11a-D1"
+      ]
+    },
+    {
+      "id": "P11a-P1-BILL-API1",
+      "parent": "P11a",
+      "cross_refs": [
+        "DG06"
+      ],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [
+        "P11a-P1-BILL",
+        "P11a-S1"
+      ],
+      "outcome": "Public billing receipt admission, atomic whole-carried disposal and deterministic outstanding-bill views; quantity1/3 known-receipt and legacy-unknown conservation; no wand activation",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/src/actions/economy.rs",
+        "crates/nethacked-sim/src/actions/mod.rs",
+        "crates/nethacked-sim/tests/wand_billing_tests.rs"
+      ],
+      "acceptance_exits": [
+        "Literal source-derived 4-case known receipt transfer plus canonical/custom renamed identities, generational repeat/replacement and no mutation/error/draw/time evidence through public API.",
+        "Legacy absent receipt retention demonstrates base/object liability conservation only; unknown source terms explicit in output/save.",
+        "Lifecycle references rejected; no public wand runtime body activated. Independently reviewed minimal implementation allowlist and tests required.",
+        "F1 identical/changed admission ReceiptAlreadyRecorded, complete-state/events/RNG/time atomicity; F2 typed/direct clearing and public Pay refusal, views and disposal conservation, empty-owner original behavior."
+      ],
+      "contract_review": "docs/parity/obligations/2026-10-07-p11a-billing-contract/review-final.json",
+      "activation_requires": "Accepted implementation/source evidence; contract review alone closes no public wand feature.",
+      "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/baseline.json",
+      "launch": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/launch-readback.json",
+      "implementation_handoff": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/implementation-initial/handoff.json",
+      "review_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/review-baseline.json",
+      "source_input_digest": "195391958ea6e35e80482b9dbe76995a6f4801b769f534a2d8d66ada715849cc",
+      "source_input_count": 346,
+      "usage_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/implementation-initial/actual-usage.json",
+      "independent_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/implementation-review/review-final.json",
+      "review_binding_proof": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/implementation-review/readback-verification.json",
+      "unit_record": "docs/parity/obligations/2026-10-07-p11a-billing-api1/unit.json",
+      "full_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/full-gates/accepted.json",
+      "full_gate_tests": 1035,
+      "family_closed": false,
+      "accepted_commit": "009930559c5b7375705151b8298e5a9f3d480f54",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/delivery.json",
+      "source_conformance_accepted": true
+    },
+    {
+      "id": "P11a-P1-BILL-SAVE1",
+      "parent": "P11a",
+      "cross_refs": [
+        "DG06"
+      ],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [
+        "P11a-P1-BILL-API1"
+      ],
+      "outcome": "Modern/absent-owner oldsave active/cached continuation; global live receipt handle remap at cached restoration; native/pack/hash/WASM compatibility evidence",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/src/actions/stairs.rs",
+        "crates/nethacked-sim/tests/wand_billing_tests.rs"
+      ],
+      "acceptance_exits": [
+        "Active/cached live global receipt remap and globally retained q1/3 liability, modern/absent/explicit-empty owners; complete state/events/next RNG/allocation+Wait continuation equivalence.",
+        "API admission->save->load->disposal and consumed->save->load->repeat; malformed modern/legacy input fails before timer catchup.",
+        "Oldpack/schema/canonical hash unchanged scratch equality, WASM target no forbidden dependency and native package tests; all missing outputs/errors recorded.",
+        "Legacy exact historical amount/account not accepted: preserve explicit unknown; source reconstruction remains DG06-bill-history.",
+        "F2 admitted/refused clearing/Pay active+cached save/load/disposal chains; F3 exact scratch manifest below with all outputs and failing exits."
+      ],
+      "contract_review": "docs/parity/obligations/2026-10-07-p11a-billing-contract/review-final.json",
+      "activation_requires": "Accepted implementation/source evidence; contract review alone closes no public wand feature.",
+      "accepted_prerequisite_delivery": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/delivery.json",
+      "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/baseline.json",
+      "launch": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/launch-readback.json",
+      "graph_discovery": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/graph-discovery.json",
+      "implementation_handoff": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/implementation-initial/handoff.json",
+      "review_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/review-baseline.json",
+      "source_input_count": 346,
+      "source_input_digest": "8bacdc8c97845110876c9226b847df68f4c08a5b38df45c9ea8920faba3be169",
+      "usage_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/implementation-initial/actual-usage.json",
+      "scratch_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/scratch-readback-verification.json",
+      "independent_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/implementation-review/review-final.json",
+      "review_binding_proof": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/implementation-review/readback-verification.json",
+      "native_byte_evidence_limit": "New fixtures empty skill maps; general populated-skill native byte determinism remains NATIVE-SAVE-SKILL-ORDER",
+      "unit_record": "docs/parity/obligations/2026-10-07-p11a-billing-save1/unit.json",
+      "full_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/full-gates/accepted.json",
+      "full_gate_tests": 1044,
+      "family_closed": false,
+      "accepted_commit": "a6c12aa75d78aec0bd58e0c376a3cf15c5370c91",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/delivery.json",
+      "source_conformance_accepted": true
+    },
+    {
+      "id": "DG06-bill-merge-partial",
+      "parent": "DG06",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [],
+      "outcome": "obfree merge!=NULL: billed quantity aggregation, absent merge bill, unbilled oid price adjustment; useup partial-stack liability",
+      "required_exit": "Bound exact merge/split/partial bill identities and quantities; public/save evidence; no reuse of whole-only seam",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none; source/API audit and independent minimal ownership review required"
+    },
+    {
+      "id": "DG06-bill-account",
+      "parent": "DG06",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [],
+      "outcome": "obfree unpaid/no owner or paid-on-bill sanity; next_shkp/shop_keeper location fallback; creditor identity and source administration",
+      "required_exit": "Persistent creditor/account lookup across active/cached shops, missing-owner diagnostics and no silent settlement; exact source bill administration",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none; source/API audit and independent minimal ownership review required"
+    },
+    {
+      "id": "DG06-bill-history",
+      "parent": "DG06",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [],
+      "outcome": "get_cost historic price, identification/oid/charisma/artifact/angry-shop rules; legacy missing bquan/price; billing admission/BILLSZ/full/free/dummy",
+      "required_exit": "Source receipt formation and historical pricing/quantity/account uncertainty reconciliation; accepted reconstruction only from sufficient source-backed inputs",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none; source/API audit and independent minimal ownership review required"
+    },
+    {
+      "id": "DG06-bill-settlement",
+      "parent": "DG06",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [],
+      "outcome": "doinvbill presentation, pay/credit/debit/settlement/robbery/shop death; retained bill clearing",
+      "required_exit": "Payment and account exits find consumed records without live inventory and settle once; legacy unresolved terms never priced as zero",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none; source/API audit and independent minimal ownership review required"
+    },
+    {
+      "id": "DG06-bill-nonwand",
+      "parent": "DG06",
+      "cross_refs": [
+        "OB02",
+        "OB04"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [],
+      "outcome": "delete_contents/container pick; leash/food/book/boulder/globby weight restoration",
+      "required_exit": "Source class/contents cleanup and glob valuation; rejected by whole-wand billing seam until reviewed",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none; source/API audit and independent minimal ownership review required"
+    },
+    {
+      "id": "OB04-object-retirement",
+      "parent": "OB04",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-07-p11a-billing-contract/contract.json",
+      "dependencies": [],
+      "outcome": "dealloc_obj Lua refs -> OBJ_LUAFREE, staged OBJ_DELETED vs freeingdata immediate; thrown/kicked/tin/split refs",
+      "required_exit": "Audit nonrepresented reference/storage branches under pinned Lua548 comparator; no Lua execution or equivalence of immediate Rust freeing inferred",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none; source/API audit and independent minimal ownership review required"
+    },
+    {
+      "id": "NATIVE-SAVE-SKILL-ORDER",
+      "parent": "UI03",
+      "state": "audit_needed",
+      "dependencies": [],
+      "outcome": "Audit deterministic native serialization and populated-skill save/load/continuation for unchanged SkillTree HashMap. Preserve all fields/values and old assertions; independent narrow allowlist/contract before repair. Empty-skill SAVE1 bytes do not close this obligation.",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/implementation-review/review-final.json",
+      "trigger": "Equivalent populated Basic Dagger/LongSword worlds serialize different skill-key order after restoration.",
+      "source_owners": [
+        "crates/nethacked-types/src/lib.rs::SkillTree",
+        "crates/nethacked-sim/src/world.rs::SimulationWorld::to_save_json"
+      ],
+      "allowed_files": "none until independent contract",
+      "repair_counters": {},
+      "dispatch_hold": "PROCESS-OPTIMIZATION must complete first"
+    },
+    {
+      "id": "P11a-C1-LIFE-API1",
+      "parent": "P11a",
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-08-p11a-lifetime-contract/unit.json",
+      "dependencies": [
+        "P11a-C1-LIFE",
+        "P11a-S1",
+        "P11a-P1-BILL-API1",
+        "P11a-P1-BILL-SAVE1"
+      ],
+      "allowed_files": [
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/wand_lifetime_tests.rs"
+      ],
+      "outcome": "Production-compiled World finalizer callable by later IN1/D1 integration, with public fixtures exercising that implementation taking Option<ItemId> and an event buffer, returning Result<Option<WholeDisposal>, BillError>. None, absent/reused generation or already-retired identity returns Ok(None), with no dust or mutation. A valid surviving nonnegative-charge wand also returns Ok(None), unchanged. Only an explicitly surviving same-generation, negative-charge, hero-carried, non-container wand is eligible for whole disposal. Ineligible live objects or invalid ownership/billing fail atomically using the reviewed validation contract. Ordering: (1) immutable generation/object/definition/quantity/ledger/terms preflight; (2) immutable validation of every represented reference and exact matching cleanup plan, rejecting cached ambiguity; (3) stage exact bounded dust text and private ticket; (4) append dust; (5) clear matching wield/quiver/armor/dressing, recompute affected AC and cancel Active(id) timers; (6) immediately commit the ticket, when billed retaining exactly one consumed billing object with original quantity and terms and unchanged liability; remove the arena generation, then remove matching live unpaid_items and live_terms. When unbilled, retain no bill. No callbacks, RNG or turn spending; all recoverable errors precede dust and cleanup.",
+      "required_successors": [
+        "P11a-C1-IN1",
+        "P11a-D1",
+        "UI04-zap-messages",
+        "OB04-object-retirement",
+        "DG06-bill-merge-partial",
+        "DG06-bill-settlement"
+      ],
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/implementation-review/answer.txt",
+      "repair_counters": {},
+      "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/baseline.json",
+      "guard_packet": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/implementation-packet/packet.json",
+      "before_snapshot": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/implementation-packet/world.before.rs",
+      "contract_checkpoint_commit": "77adc90c190b5f6c70dda83f8471e19f82745052",
+      "accepted_prerequisites": [
+        "P11a-C1-LIFE",
+        "P11a-S1",
+        "P11a-P1-BILL-API1",
+        "P11a-P1-BILL-SAVE1"
+      ],
+      "independent_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/implementation-review/answer.txt",
+      "unit_record": "docs/parity/obligations/2026-10-08-p11a-lifetime-contract/unit.json",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/final-gates/accepted.json",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE-API1/delivery.json",
+      "source_input_count": 589,
+      "source_input_digest": "aac1dd47c878486f751c308a7a4b6047cf44fbbb0cc685abce629e17e323f571",
+      "family_closed": false,
+      "accepted_commit": "3bd88c74431f612ac3f07f07d0ba30fa9e980f84",
+      "source_conformance_accepted": true
+    },
+    {
+      "id": "EQ03-zap-halfphys-API1",
+      "parent": "EQ03",
+      "cross_refs": [],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "EQ03-zap-halfphys",
+        "P11a-S1"
+      ],
+      "outcome": "Implementation successor: S2-S9 within the minimal allowlist, public fixtures F-EQ03-01..11, in-crate differential F-EQ03-14, fresh 12 gates. Mandatory and accepted before P11a-B1-PRE activation. ACCEPTED at 5c615bd: 12 EQ03 fixtures pass; workspace 1790 passed/0 failed; 3 goldens unchanged; frozen digest ed0b4417 (590 inputs).",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/implementation/report.md",
+      "repair_counters": {},
+      "allowed_files": [
+        "crates/nethacked-sim/src/actions/equipment.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/eq03_zap_halfphys_tests.rs"
+      ],
+      "implementation_files": [
+        "crates/nethacked-sim/src/actions/equipment.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/eq03_zap_halfphys_tests.rs"
+      ],
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)",
+      "accepted_commit": "5c615bd66503a413f39a7fd91a9fe17ff2fb2c8d",
+      "implementation_commit": "5c615bd66503a413f39a7fd91a9fe17ff2fb2c8d",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "implementation_report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/implementation/report.md",
+      "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/review/review-impl.txt",
+      "review_sha256": "8565d72fd6a2539f74110f7062ae266e5598f0857a9f3d688e7a416b5339fe96",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/gates/accepted.json",
+      "frozen_digest": "ed0b4417e5fdb82c8b722c0943ea62ec19a349984d83d0f4b989241c51f46c4f",
+      "frozen_input_count": 590,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ03-zap-halfphys-API1/final-gates/baseline.json",
+      "deferred_minors": [
+        "RNG/scheduler/amulet/A_CON equality checks in F-EQ03-05/09/10 are tripwires the free function cannot affect (pass trivially)",
+        "HELD edge checked by differential equality only (F-EQ03-14), not a direct assertion",
+        "maybe_half_phys dmg+1 overflows only at i32::MAX, outside the real d(n,6) range (S3)"
+      ]
+    },
+    {
+      "id": "UI03-zap-lifesave",
+      "parent": "UI03",
+      "cross_refs": [
+        "EQ03",
+        "OB08",
+        "HE02",
+        "HE07"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "EQ02-amulet-slot",
+        "EQ03-zap-halfphys-API1"
+      ],
+      "outcome": "Returning lifesave (S6, F-EQ03-13). Gates P11a-B1 activation (not B1-PRE). Needs an amulet slot from EQ02-amulet-slot.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": "none authorized here; its own contract fixes them",
+      "implementation_files": "none authorized here; its own contract fixes them",
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)",
+      "obligations": [
+        {
+          "id": "EQ02 dependency (now satisfied)",
+          "exact_text": "EQ02-amulet-slot-API1 is accepted at 7e77a25; UI03's implementation may proceed on the EQ02 side once its own contract is approved (and it must extend clear_equipment and the disposal guard)."
+        }
+      ]
+    },
+    {
+      "id": "HE07-zap-rehumanize",
+      "parent": "HE07",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "EQ03-zap-halfphys-API1"
+      ],
+      "outcome": "Owns all rehumanize death routes and side effects: eight primary plus nested retouch consequences, the polymorphed HALF_PHDAM-artifact case, and the M1 messages' C behaviour. Not a P11a-B1 gate by default.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": "none authorized here; its own contract fixes them",
+      "implementation_files": "none authorized here; its own contract fixes them",
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)",
+      "obligations": [
+        {
+          "id": "G1 nohands (P1-PRE)",
+          "exact_text": "G1 nohands refusal (zap.c:2632-2634, 'You aren't able to zap anything in your current form.') is HELD here: the production polymorph quaff sets placeholder form id 1 (killer bee, nohands), so the guard needs real form identity from HE07 before it can be added to the zap routes."
+        }
+      ]
+    },
+    {
+      "id": "HE02-losehp-wail",
+      "parent": "HE02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "dependencies": [
+        "EQ03-zap-halfphys-API1"
+      ],
+      "outcome": "maybe_wail beyond turn 50 (non-saved wailmsg; INTRINSIC-provenance powers). Not a P11a-B1 gate by default; root may tighten.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": "none authorized here; its own contract fixes them",
+      "implementation_files": "none authorized here; its own contract fixes them",
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)"
+    },
+    {
+      "id": "EQ02-amulet-slot",
+      "parent": "EQ02",
+      "cross_refs": [
+        "OB08"
+      ],
+      "state": "accepted_contract_only",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "Narrow amulet-wear successor (contract approved docs-only): worn-amulet slot on EquipmentState; wear and remove for the amulet of life saving only, refused for every other amulet at wear (S4.5, no time, no state change); read-only hero_is_lifesaved() for UI03; owner admission amulet rule; stale-reference reconcile. Successors: EQ02-amulet-slot-API1 (implementation), EQ02-amulet-theft, EQ02-amulet-form, EQ02-worn-item-guards, EQ02-presentation, OB08-amulet-kinds.",
+      "evidence": null,
+      "repair_counters": {},
+      "allowed_files": "none authorized here; its own contract fixes them",
+      "implementation_files": "none authorized here; its own contract fixes them",
+      "registered_by": "EQ03-zap-halfphys contract approval (candidate ledger_edits_requested_of_root)",
+      "previous_contract": "docs/parity/obligations/2026-10-13-eq03-zap-halfphys-contract/unit.json",
+      "contract_candidate": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot/audit/contract-candidate.json",
+      "contract_candidate_sha256": "129d4ee886390d95be5857540ef38ceb4df44d9bb3dc13e2a48e418fc7ed1e61",
+      "audit_md": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot/audit/audit.md",
+      "audit_md_sha256": "eca3a3d1088cef256d7ce377cbf410b6217e99c03d7dc0160447ed3cbf942530",
+      "implementation_held_until": "EQ02-amulet-slot-API1 accepted (own reviewed allowlist, 8 files)",
+      "source_conformance_accepted": false,
+      "families_closed": [],
+      "implementation_child": "EQ02-amulet-slot-API1",
+      "implementation_child_status": "accepted at 7e77a25"
+    },
+    {
+      "id": "HE02-zap-exercise-API1",
+      "parent": "HE02",
+      "cross_refs": [],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-12-he02-zap-exercise-contract/unit.json",
+      "dependencies": [
+        "HE02-zap-exercise",
+        "P11a-S1"
+      ],
+      "outcome": "Implementation of the approved HE02 seam (S1-S9): HeroProgress.attr_exercise and last_reported_encumbrance (serde default + skip_serializing_if default), exercise_str_abuse (C exercise(A_STR,FALSE), one rn2(2) on the unpolymorphed unsaturated path), bounded encumber_msg with English literals; public hero_exercise_counter; F-HE02-01..07, 09, 10 pass; F-HE02-08 held to B1. Not wired into any gameplay path.",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/review/review-impl.txt",
+      "repair_counters": {
+        "task-review": {
+          "attempts": 1,
+          "unsuccessful": 1,
+          "state": "resolved: MEDIUM owner codec exact-match closed by skip_serializing_if; LOWs closed"
+        }
+      },
+      "implementation_commit": "e7b960ce4c46e6db4f9fb6cced9a095f1ae65e37",
+      "accepted_commit": "e7b960ce4c46e6db4f9fb6cced9a095f1ae65e37",
+      "implementation_files": [
+        "crates/nethacked-sim/src/progress.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/he02_zap_exercise_tests.rs"
+      ],
+      "allowed_files": [
+        "crates/nethacked-sim/src/progress.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/tests/he02_zap_exercise_tests.rs"
+      ],
+      "implementation_report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/implementation/report.md",
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/review/review-impl.txt",
+      "task_review_sha256": "83108bade8766bb145b2d6cd054ad2189ce5365ae196b1476a192d6c8273e764",
+      "scoped_rereview": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/review/rereview-impl.txt",
+      "scoped_rereview_sha256": "7d60aac56df6b4ee2ce52cce976495e142e8504abd357eba94b666d4acd3d049",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/final-gates/accepted.json",
+      "frozen_digest": "2076b61d7d1e23809fe8088fb8e37e711680622f94a476b59751836d115b0147",
+      "frozen_input_count": 591,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/HE02-zap-exercise-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "deferred_minors": [
+        "hero.skills HashMap save-order workaround in tests (NATIVE-SAVE-SKILL-ORDER)",
+        "only the HE02 seam updates the stored encumbrance tier; ~40 other C encumber_msg callers pending (B1 and others must sync per-turn and on restore; C re-syncs go.oldcap at allmain.c:91 and :208/:403)",
+        "Uk locale gap: encumbrance texts English-only",
+        "Owner Hero codec: default fields are skipped, so pre-change rows stay valid; a non-default AEXE/tier row is a new shape (no retained non-default rows exist)"
+      ]
+    },
+    {
+      "id": "P11a-B1-PRE-API1",
+      "parent": "P11a-B1-PRE",
+      "cross_refs": [
+        "DG06",
+        "HE02",
+        "EQ03",
+        "UI03",
+        "UI04"
+      ],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-13-p11a-b1-pre-contract/unit.json",
+      "dependencies": [
+        "P11a-B1-PRE",
+        "P11a-C1-API1",
+        "P11a-C1-LIFE-API1",
+        "EQ03-zap-halfphys-API1",
+        "HE02-zap-exercise-API1",
+        "P11a-S1",
+        "P11a-P1-BILL-API1"
+      ],
+      "outcome": "Implementation of the B1-PRE backfire composition: S0 preflight, rn2(100) cursed gate, explosion, d(post_spe+2,6), EQ03 seam, whole-item backfire retirement (no dust), HE02 exercise on the live polymorph state, one turn; fixtures F-B1PRE-01..16. ACCEPTED at b0e65bb: 29 b1_pre fixtures pass; workspace 1830/0; 3 goldens unchanged; frozen digest 13659e94 over 592 inputs. Gameplay change: cursed wands can backfire on the legacy and facade zap routes; zap_v3 and m5_i2 keep backfire_policy false.",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": [
+        "crates/nethacked-sim/src/actions/wand.rs",
+        "crates/nethacked-sim/src/actions/wand/ports.rs",
+        "crates/nethacked-sim/src/actions/item_lifetime_legacy.rs",
+        "crates/nethacked-sim/src/actions/wand_legacy.rs",
+        "crates/nethacked-sim/src/world.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/item_effects.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/item_effects.rs",
+        "crates/nethacked-sim/tests/b1_pre_backfire_tests.rs"
+      ],
+      "registered_by": "P11a-B1-PRE contract approval (candidate ledger_edits_requested_of_root b)",
+      "accepted_commit": "b0e65bbfe8540d532bdb1e12a000090d24633f48",
+      "implementation_commit": "b0e65bbfe8540d532bdb1e12a000090d24633f48",
+      "implementation_report": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE-API1/implementation/report.md",
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE-API1/review/review-impl.txt",
+      "task_review_sha256": "11f27c86fd4239fd1b35bdd7128432f7cb6bd0fccd81ea001281dc0ce55a4f40",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE-API1/final-gates/accepted.json",
+      "frozen_digest": "13659e94d11a4bcc3ff4afce55b5de06cbd94a4f3ddb9184901e1858f8db3c9a",
+      "frozen_input_count": 592,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-B1-PRE-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "deferred_minors": [
+        "H1 zero-wrest backfire is IN1-owned; S0 must be widened for zero-charge wands before it is reachable",
+        "legacy route panics on a post-damage retirement inconsistency (precedent wand.rs:432-435); facade maps to Invariant",
+        "Uk locale: explosion and refusal lines English-only (UI04-zap-messages H6)",
+        "wand::try_zap and wand::zap drop backfire (only private LegacyObjects opts in; a future opt-in route must handle it)"
+      ]
+    },
+    {
+      "id": "P11a-B1-V3",
+      "parent": "P11a-B1",
+      "cross_refs": [
+        "P11a-B1"
+      ],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-p11a-b1-pre-contract/unit.json",
+      "dependencies": [
+        "P11a-B1-PRE"
+      ],
+      "outcome": "zap_v3 multi-owner backfire composition (Hero, Actors, Objects, Equipment, Billing, Clock, Random); new Accounting (wand_commands.rs:547 rejects >1 proposal); A2 no-dust retirement (rt/item_lifetime.rs:56-64, :315-322). Not a P11a-B1 dependency.",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "P11a-B1-PRE contract approval (candidate ledger_edits_requested_of_root e)"
+    },
+    {
+      "id": "P11a-P1-PRE-API1",
+      "parent": "P11a-P1-PRE",
+      "cross_refs": [
+        "DG06",
+        "EQ04",
+        "HE07",
+        "IN1"
+      ],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-12-p11a-p1-pre-contract/unit.json",
+      "dependencies": [
+        "P11a-P1-PRE",
+        "P11a-S1",
+        "P11a-P1-BILL",
+        "P11a-P1-BILL-API1",
+        "P11a-P1-BILL-SAVE1",
+        "P11a-B1-PRE-API1"
+      ],
+      "outcome": "Implementation of the P1-PRE guards on both production routes: G2 capacity refusal (Overtaxed/Overloaded, messages only, no draws/time/billing) and G4 usage fee (shk.c:5714-5732 draw order [rn2(3), rn2(3), hallucinated currency rn2(21), WIS rn2(19)], debit, one line, English literals). G1 nohands HELD to HE07. F-PRE-09 HELD to IN1. Path 3 keeps the no-fee default.",
+      "accepted_commit": "aa9b3736894348c75f5ad8fbf527053721a297f3",
+      "implementation_commit": "aa9b3736894348c75f5ad8fbf527053721a297f3",
+      "implementation_files": [
+        "crates/nethacked-sim/src/actions/wand.rs",
+        "crates/nethacked-sim/src/actions/wand/ports.rs",
+        "crates/nethacked-sim/src/actions/wand_legacy.rs",
+        "crates/nethacked-sim/src/billing.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/item_effects.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/item_effects.rs",
+        "crates/nethacked-sim/tests/selected_wand_tests.rs"
+      ],
+      "implementation_report": null,
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/review/review-impl.txt",
+      "task_review_sha256": "6a5abf0556d0da225db69293d81dc2bb08e02c5ae790e627ee1d50f9d870dc18",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/final-gates/accepted.json",
+      "frozen_digest": "df84d1e0c01507b51064e097f2fbaeb01c7e591412279048a2797ed2378e120f",
+      "frozen_input_count": 592,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-PRE-API1/review/review-impl.txt",
+      "repair_counters": {},
+      "deferred_minors": [
+        "G1 nohands HELD to HE07 (placeholder form id 1 from the polymorph quaff)",
+        "shk.c Deaf/muteshk guard unmodelled (always speaks)",
+        "dunce-cap Wis stand-in not modelled (attrib.c:1231-1232)",
+        "shop predicate interior-only, not C in_rooms edge squares (hack.c:3498-3560)",
+        "panic on currency sample >= 21 (creation.rs pattern)",
+        "Uk: the new lines are English-only"
+      ],
+      "implementation_report_note": "the implementer's report was returned inline and not saved to a file; the brief is at units/P11a-P1-PRE-API1/implementation/brief.md and the review at review/review-impl.txt"
+    },
+    {
+      "id": "P11a-C1-IN1-API1",
+      "parent": "P11a-C1-IN1",
+      "cross_refs": [
+        "P11a-B1",
+        "DG06",
+        "P11a-P1",
+        "UI04"
+      ],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-12-p11a-charge-in1-contract/unit.json",
+      "dependencies": [
+        "P11a-C1-IN1",
+        "P11a-C1-API1",
+        "P11a-C1-LIFE-API1",
+        "P11a-B1-PRE-API1",
+        "P11a-P1-PRE-API1"
+      ],
+      "outcome": "Implementation of the IN1 generalized signed charge gate on the production routes (legacy and facade): signed gate for valid selected and legacy wands, zero-charge wrest Below(121), widened S0 for zero-charge wands, dust through the accepted LIFE finalizer behaviour with the enchantment < 0 survivor filter, singular/plural dust text, path 3 unchanged (a2). Positive zaps byte-identical.",
+      "accepted_commit": "b8fc620",
+      "implementation_commit": "b8fc620",
+      "implementation_files": [
+        "crates/nethacked-sim/src/actions/item_lifetime_legacy.rs",
+        "crates/nethacked-sim/src/actions/wand.rs",
+        "crates/nethacked-sim/src/actions/wand/ports.rs",
+        "crates/nethacked-sim/src/actions/wand_legacy.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/item_effects.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/item_effects.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/wand_gameplay.rs",
+        "crates/nethacked-sim/tests/b1_pre_backfire_tests.rs",
+        "crates/nethacked-sim/tests/m5_i2_wand_shared_tests.rs",
+        "crates/nethacked-sim/tests/selected_wand_tests.rs"
+      ],
+      "implementation_report": null,
+      "implementation_report_note": "the implementer's report was returned inline; the brief and packet are under units/P11a-C1-IN1-API1",
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1-API1/review/review-impl.txt",
+      "task_review_sha256": "59c5218bfaa36871207878d704a103e10f784dce0d57c7d5facd43790f48e646",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1-API1/final-gates/accepted.json",
+      "frozen_digest": "ebddcecd113ad7f088332c9d6196dcaae8c7efc3db2803020d444d80717c80d7",
+      "frozen_input_count": 592,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-IN1-API1/review/review-impl.txt",
+      "repair_counters": {},
+      "deviations": [
+        "R-IN1-3: additive defaulted predicates replace the pinned charge_attempt signature (adapters.rs:83-88 is test-only)"
+      ],
+      "test_adjustments": [
+        "m5_i2 empty case: -1 -> 'Nothing happens.' then dust, item gone",
+        "item_lifetime_legacy :377 renamed existing_empty_negative_zap_admits_whole_retirement (timer moved to other)",
+        "wand_gameplay zero differential on the bridge (a2 only)",
+        "selected_wand f_pre_06: spe0 Nothing happens, spe-1 dust",
+        "b1_pre f09/f10/refuses_before_the_charge: spe0 refusal moved; spe-1 Nothing happens + inconsistent retirement line"
+      ],
+      "deferred_minors": [
+        "path 3 (wand_gameplay) still answers nonpositive wands with wand_empty and keeps its fire dust text (a2): a path-3 cutover successor must be registered",
+        "dust text duplicated in the twin (world.rs off-limits); E-TWIN has no stored-level variant",
+        "unreachable! on the prescribed Err path is unreachable in-tree (InfalliblePort only); the range contract should be documented on prescribes_charge_draw",
+        "item_effects.rs:1449 tautological RNG assertion (real proof is oracle_json equality)",
+        "m5_i2 test name keep_their_existing_branches is stale",
+        "D1 debt: F13 'effect already cleared the slot' half"
+      ]
+    },
+    {
+      "id": "EQ02-amulet-slot-API1",
+      "parent": "EQ02",
+      "cross_refs": [
+        "OB08",
+        "EQ03"
+      ],
+      "state": "accepted",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [
+        "EQ02-amulet-slot"
+      ],
+      "outcome": "Implementation child of EQ02-amulet-slot: the 8-file allowlist in the candidate (equipment.rs, command_frame.rs, owner inventory_actions.rs, default_commands.rs, dressing_ticks.rs, admission.rs, tests/eq02_amulet_slot_tests.rs, and the compile-only literal in runtime/tests/default_commands.rs). Fixtures F-EQ02-01..13. ACCEPTED at 7e77a25: worn amulet slot for the amulet of life saving (canonical id), wear and remove on both routes, one move, no RNG; other amulets refused at wear; read-only hero_is_lifesaved; owner admission and collectors; coverage doc regenerated (two rows). Fixtures F-EQ02-01..13; workspace 1886/0; goldens unchanged; frozen digest recorded over 593 inputs.",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": [
+        "crates/nethacked-sim/src/actions/command_frame.rs",
+        "crates/nethacked-sim/src/actions/equipment.rs",
+        "crates/nethacked-sim/src/owner_persistence/admission.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/default_commands.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/dressing_ticks.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/inventory_actions.rs",
+        "crates/nethacked-sim/src/owner_persistence/runtime/tests/default_commands.rs",
+        "docs/parity/behaviour-coverage.md (regenerated by the script only)",
+        "crates/nethacked-sim/tests/eq02_amulet_slot_tests.rs"
+      ],
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root b)",
+      "accepted_commit": "7e77a25a33d47f1c903fdc62cc7ea3566530baee",
+      "implementation_commit": "7e77a25a33d47f1c903fdc62cc7ea3566530baee",
+      "implementation_report": null,
+      "implementation_report_note": "the implementer's report was returned inline; the brief and packet are under units/EQ02-amulet-slot-API1",
+      "task_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot-API1/review/review-impl.txt",
+      "task_review_sha256": "d1c1ef81162452d6d1093f9db46385a7bd2492a0f76df4a2e3f3b61f03fdb263",
+      "full_gate_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot-API1/final-gates/accepted.json",
+      "frozen_digest": "cafa9fce757c6bc9a4d82756e03320c92f7034ca368b7184f87473f70740786b",
+      "frozen_input_count": 593,
+      "frozen_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/EQ02-amulet-slot-API1/final-gates/baseline.json",
+      "source_conformance_accepted": true,
+      "family_closed": false,
+      "deferred_minors": [
+        "optional F-09 refusal assertion on the facade for Step::Wear(custom) (events and scheduler)",
+        "doc comment precision: resolver falls back to the object name when definition is None; fire citation dothrow.c:118-120 in worn_guarded",
+        "timer_ticks.rs:465-471 residual: a worn amulet also blocks the unreferenced read (carry to UI03 or troll-revival owner)",
+        "clear_equipment (item_lifetime.rs:67-80) and the disposal guard (world.rs:936-944) do not know the amulet; UI03 must extend them",
+        "Uk: the new literals are English-only"
+      ]
+    },
+    {
+      "id": "EQ02-amulet-theft",
+      "parent": "EQ02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "weight and worn-item removal messages; legacy route only",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    },
+    {
+      "id": "EQ02-amulet-form",
+      "parent": "EQ02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "exact form rule replacing the bounded S4.2 refusal; cross_ref HE07",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    },
+    {
+      "id": "EQ02-worn-item-guards",
+      "parent": "EQ02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "wield guard for worn items; non-Suit armor guards; no-time stash refusal paths (stash_one, menu_loot autopick, traditional_loot)",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    },
+    {
+      "id": "EQ02-presentation",
+      "parent": "EQ02",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "success text presentation; root may map to an existing presentation or identification child",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    },
+    {
+      "id": "OB08-amulet-kinds",
+      "parent": "OB08",
+      "cross_refs": [],
+      "state": "audit_needed",
+      "contract": "docs/parity/obligations/2026-10-13-eq02-amulet-slot-contract/unit.json",
+      "dependencies": [],
+      "outcome": "effects of every other amulet kind (do_wear.c:971-1083, 1097-1181; polyself.c:176-184, 1381-1384)",
+      "evidence": null,
+      "repair_counters": {},
+      "implementation_files": "none authorized here",
+      "registered_by": "EQ02-amulet-slot contract approval (candidate ledger_edits_requested_of_root d)"
+    }
+  ],
+  "inventory_coverage": {
+    "baseline_rows": 543,
+    "record": null,
+    "status": "unreconciled_by_this_run"
+  },
+  "catalog_coverage": {
+    "enumeration_records": [],
+    "context_records": [],
+    "status": "audit_needed_including_declared_tags_flags_properties_levels"
+  },
+  "decisions": [],
+  "findings": [
+    {
+      "id": "R1",
+      "unit": "BOOTSTRAP-C-CONFIG/P11a-contract",
+      "status": "resolved_in_local_contract_review",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/review-initial/review.json",
+      "resolution": "docs/parity/obligations/2026-10-07-bootstrap-p11a/review-final.json"
+    },
+    {
+      "id": "R2",
+      "unit": "BOOTSTRAP-C-CONFIG/P11a-contract",
+      "status": "resolved_in_local_contract_review",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/review-initial/review.json",
+      "resolution": "docs/parity/obligations/2026-10-07-bootstrap-p11a/review-final.json"
+    },
+    {
+      "id": "R3",
+      "unit": "BOOTSTRAP-C-CONFIG/P11a-contract",
+      "status": "resolved_in_local_contract_review",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/review-initial/review.json",
+      "resolution": "docs/parity/obligations/2026-10-07-bootstrap-p11a/review-final.json"
+    },
+    {
+      "id": "R4",
+      "unit": "BOOTSTRAP-C-CONFIG/P11a-contract",
+      "status": "resolved_in_local_contract_review",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/review-initial/review.json",
+      "resolution": "docs/parity/obligations/2026-10-07-bootstrap-p11a/review-final.json"
+    },
+    {
+      "id": "R5",
+      "unit": "BOOTSTRAP-C-CONFIG/P11a-contract",
+      "status": "resolved_in_local_contract_review",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/review-initial/review.json",
+      "resolution": "docs/parity/obligations/2026-10-07-bootstrap-p11a/review-final.json"
+    },
+    {
+      "id": "R6",
+      "unit": "BOOTSTRAP-C-CONFIG/P11a-contract",
+      "status": "resolved_in_local_contract_review",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/review-initial/review.json",
+      "resolution": "docs/parity/obligations/2026-10-07-bootstrap-p11a/review-final.json"
+    },
+    {
+      "id": "CFG-R1",
+      "unit": "BOOTSTRAP-C-CONDITIONALS",
+      "title": "Linux CRASHREPORT enables DUMPLOG_CORE",
+      "state": "resolved",
+      "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/review-initial/review-initial.json",
+      "resolution_review": "docs/parity/obligations/2026-10-07-configuration-profile/review-final.json"
+    },
+    {
+      "id": "CFG-R2",
+      "unit": "BOOTSTRAP-C-CONDITIONALS",
+      "title": "Mail input recipe must distinguish turn polling from mailbox timestamps",
+      "state": "resolved",
+      "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/review-initial/review-initial.json",
+      "resolution_review": "docs/parity/obligations/2026-10-07-configuration-profile/review-final.json"
+    },
+    {
+      "id": "CFG-R3",
+      "unit": "BOOTSTRAP-C-CONDITIONALS",
+      "title": "Initial absence does not resolve imported external-header conditions",
+      "state": "resolved",
+      "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/review-initial/review-initial.json",
+      "resolution_review": "docs/parity/obligations/2026-10-07-configuration-profile/review-final.json"
+    },
+    {
+      "id": "OB01-ID1-E1",
+      "unit": "OB01-WAND-ID1",
+      "state": "resolved",
+      "title": "Historical failed focused passing-test count3=>8",
+      "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/review-initial/review-initial.json",
+      "resolution_review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/reviewed/review-final.json"
+    },
+    {
+      "id": "BILL-F1",
+      "unit": "P11a-P1-BILL",
+      "status": "resolved_contract_scope",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-initial/review-initial.json",
+      "resolution": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/rereview1/review.json"
+    },
+    {
+      "id": "BILL-F2",
+      "unit": "P11a-P1-BILL",
+      "status": "resolved_contract_scope",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-initial/review-initial.json",
+      "resolution": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/rereview1/review.json"
+    },
+    {
+      "id": "BILL-F3",
+      "unit": "P11a-P1-BILL",
+      "status": "resolved_contract_scope_with_diagnosis_correction",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-initial/review-initial.json",
+      "resolution": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/review-final/review-final.json"
+    },
+    {
+      "id": "NATIVE-SAVE-SKILL-ORDER",
+      "unit": "P11a-P1-BILL-SAVE1",
+      "status": "open_existing_successor_not_SAVE1_blocker",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/implementation-review/review-final.json",
+      "scope": "Full-goal native save output determinism; no general native byte closure",
+      "requires_registration": false,
+      "successor": "NATIVE-SAVE-SKILL-ORDER"
+    }
+  ],
+  "accepted_checkpoints": [
+    {
+      "kind": "audit_contract_checkpoint",
+      "unit": "BOOTSTRAP-C-CONFIG/P11a-contract",
+      "status": "local_contract_review_pass_global_pin_unresolved",
+      "source_conformance_accepted": false,
+      "record": "docs/parity/obligations/2026-10-07-bootstrap-p11a/audit-checkpoint.json",
+      "commit": "c0e92125f393db01ee385d81cc2dbe5135299c09",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/contract-reviewed"
+    },
+    {
+      "kind": "selected_configuration_pin",
+      "unit": "BOOTSTRAP-C-CONDITIONALS",
+      "status": "accepted_selected_configuration_pin",
+      "source_conformance_accepted": false,
+      "record": "docs/parity/obligations/2026-10-07-configuration-profile/pin.json",
+      "commit": "8f4902eed5c2710e838faf172e45b047eb7520c8",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/delivery.json",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/configuration-profile/reviewed"
+    },
+    {
+      "kind": "implementation_checkpoint",
+      "unit": "OB01-WAND-ID1",
+      "status": "accepted_reviewed_implementation_child",
+      "source_conformance_accepted": true,
+      "record": "docs/parity/obligations/2026-10-07-ob01-wand-id1/unit.json",
+      "commit": "6fb4aeee7441ffc0fd64e5c015697c4cdd656491",
+      "delivery_record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1/delivery.json",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/OB01-WAND-ID1"
+    },
+    {
+      "id": "P11a-S1-CONTRACT",
+      "commit": "60b6075870bc9b7ca3a38027a97637156ccf7be7",
+      "kind": "reviewed contract only",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/contract-delivery.json",
+      "source_digest": "567aed72fc97273ac4209afe92decbd5175e8e576ec7b5933bdb14c871e4e707",
+      "implementation_accepted": false
+    },
+    {
+      "id": "P11a-S1",
+      "commit": "aadce228c9d00b573ae8ab4773352798418a6d4b",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-S1/delivery.json",
+      "source_digest": "7b691c6e14d0449c37776f29b851ff7866bb2e41551b1c883458e5d0de416e79",
+      "family_closed": false
+    },
+    {
+      "id": "P11a-C1-CONTRACT",
+      "commit": "aed5b78dc8ec0f9b2f0c82d38eec3f6208651762",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1/contract-delivery.json",
+      "source_digest": "7b691c6e14d0449c37776f29b851ff7866bb2e41551b1c883458e5d0de416e79",
+      "implementation_accepted": false
+    },
+    {
+      "kind": "implementation_prerequisite_checkpoint",
+      "unit": "P11a-C1-API1",
+      "status": "accepted_positive_only_signed_api",
+      "commit": "8f44a7a9f7a1536e2c5a21ec47596777ac705fc0",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-API1/delivery.json",
+      "source_conformance_accepted": true,
+      "family_closed": false
+    },
+    {
+      "kind": "source_api_contract_checkpoint",
+      "unit": "P11a-P1-BILL",
+      "status": "accepted_contract_only",
+      "commit": "76b2fa266387e012d9aa21b4c90133932ea2ac33",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL/contract-delivery.json",
+      "source_conformance_accepted": false,
+      "family_closed": false
+    },
+    {
+      "kind": "implementation_prerequisite_checkpoint",
+      "unit": "P11a-P1-BILL-API1",
+      "status": "accepted",
+      "commit": "009930559c5b7375705151b8298e5a9f3d480f54",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-API1/delivery.json",
+      "source_conformance_accepted": true,
+      "family_closed": false
+    },
+    {
+      "kind": "implementation_prerequisite_checkpoint",
+      "unit": "P11a-P1-BILL-SAVE1",
+      "status": "accepted",
+      "commit": "a6c12aa75d78aec0bd58e0c376a3cf15c5370c91",
+      "record": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-P1-BILL-SAVE1/delivery.json",
+      "source_conformance_accepted": true,
+      "family_closed": false
+    }
+  ],
+  "integration_audit": null,
+  "final_gate_evidence": null,
+  "final_delivery": null,
+  "runtime_budget": "unspecified_by_user",
+  "token_usage": "unknown",
+  "golden_policy": "frozen_until_exact_task_specific_explicit_user_authorization; no_new_blanket_permission",
+  "launch_head": "2700ec46ec699481f6e8972fef1d866f172c3fbb",
+  "goal_objective": "Complete all seven remaining parity streams following docs/plans/2026-10-07-autonomous-parity-run.md. Continue across all 53 families until its completion audit passes. Start with configuration bootstrap and P11a.",
+  "evidence_root": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity",
+  "launch_source_evidence": {
+    "baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/baseline.json",
+    "before_archive": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/bootstrap/source-before.tar.gz",
+    "sha256": "e1939877f1318552e92033cd9b8ca504017f3232621b7292e13e7aa4275740d4",
+    "readback_full_342_verified": true,
+    "accepted_gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/baseline-accepted-gates"
+  },
+  "next_action": "EQ02-amulet-slot-API1 accepted at 7e77a25 (worn amulet slot for the amulet of life saving on both routes; frozen digest cafa9fce... over 593 inputs). Next: UI03-zap-lifesave source-audit contract (it must extend clear_equipment and the disposal guard for useup), then its implementation; then P11a-B1 aggregate, P11a-C1 aggregate, and the rest of the P11a chain. No push.",
+  "external_accepted_interfaces": {
+    "P10a2": {
+      "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
+      "sha256": "11150ff22af01783ed34fe34c0b20f13d08610a4a81574028f6442e38523ff61",
+      "source_input_digest": "a3135b6d4348eaf56c89bc2f0d11f642993f5fc6c94ea2a749097286a213981c",
+      "interface": "owned original-role by-hero placement and positive uncursed ordinary create-monster Zap/native save continuation"
+    },
+    "P10b": {
+      "record": "docs/parity/obligations/2026-10-07-p04-p10-final-acceptance.json",
+      "sha256": "11150ff22af01783ed34fe34c0b20f13d08610a4a81574028f6442e38523ff61",
+      "source_input_digest": "a3135b6d4348eaf56c89bc2f0d11f642993f5fc6c94ea2a749097286a213981c",
+      "interface": "owned SGROUP insertion/order through ordinary public create-monster Zap/native continuation"
+    }
+  },
+  "runtime_recovery": {
+    "native_review_launch": "agent thread limit reached",
+    "changed_hypothesis_followup": "agent thread limit reached",
+    "fallback": "one independent local Codex CLI reviewer",
+    "prompt": "/tmp/netrust-p11a-s1-review-cli/prompt.txt",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "persistent_configuration_changed": false,
+    "review_result": "NEEDS_CHANGES",
+    "review_thread_id": "01a11634-68d8-7841-84e4-3c3ad64cfc49",
+    "cli_usage": {
+      "input_tokens": 1079779,
+      "cached_input_tokens": 958720,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 15068,
+      "reasoning_output_tokens": 3305,
+      "source": "actual turn.completed CLI event; cumulative processed context, not unique prompt size or billed cost"
+    }
+  },
+  "goal_runtime_observation": {
+    "status": "historical observation only; see architecture queue for current native goal",
+    "source": "new native microkernel goal explicitly created 2026-10-08"
+  },
+  "controller_efficiency_adjustment": {
+    "trigger": "User asks why progress takes so long; optimize process without reducing full parity or mandatory checks.",
+    "effective_from": "next worker dispatch",
+    "rules": [
+      "Reuse accepted source/API/configuration audits through exact bindings; no repeat audit without changed inputs or new finding.",
+      "During implementation run the narrow changed-test target until final fixtures/source stabilize; execute the required focused compatibility/regression allocation once on final inputs.",
+      "After test-only repairs, rerun affected tests and retain unchanged production/schema/hash evidence with explicit byte equality rather than repeating all unrelated checks.",
+      "Root runs mandatory fresh full12/all3 after independent semantic PASS and before code commit.",
+      "Compact worker handoff and fixture index; root owns complete-input/archive/copy proofs. Avoid duplicate narrative evidence.",
+      "Retain all failures and exact per-defect repair counters; no waiver or scope shrink."
+    ],
+    "documentation_policy": "Publish only compact unit/evidence record and readable summary; reference full immutable external handoffs/reviews/logs by path/hash instead of duplicating their text in repo. Required truthful spec/parity/progress updates remain.",
+    "user_cost_concern": "User reports at least10%weekly allowance spent; exact weekly percentage unavailable locally. No invented savings or pricing. All53 scope retained.",
+    "worker_output_policy": "Handoff<=250words; findings<=300words; per-response2000token ceiling; rawlogs external; amendment authoritative.",
+    "process": "docs/plans/2026-10-07-parity-process-optimization.md",
+    "status": "local_guard_accepted",
+    "dispatch_hold": "Released only for bounded guarded paritypilot; each launch requires actualpreflight/reportbindings and cumulativeusage adjustment.",
+    "guard": "scripts/parity-agent-guard.py"
+  },
+  "user_execution_directive": {
+    "instruction": "Finish current SAVE1 through review, required fixes, full gates and commit. Then formalize and perform multi-level cycle optimization before launching further parity implementations.",
+    "next_coordination_task": "PROCESS-OPTIMIZATION",
+    "further_parity_dispatch_hold": "until reviewed process optimization is written and checked",
+    "scope": "Full seven-stream/53-family objective retained; sequencing change, no completion claim or automatic pause."
+  },
+  "active_coordination_task": {
+    "id": "PROCESS-OPTIMIZATION",
+    "state": "accepted",
+    "scope": "Formalize and check multi-level optimization of scope decomposition, model routing, context/tool outputs, validation/reuse, documentation and usage controls. Preserve all53 parity families and mandatory gates.",
+    "user_directive": "Finish current unit first; process must be written properly before further parity work.",
+    "plan": "docs/plans/2026-10-07-parity-process-optimization.md",
+    "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-OPTIMIZATION/review-repair/answer.json",
+    "review_sha256": "fad1feff74e4eb1fdf34ea49637036e4c85c8f666e916aab23cc3aa43467be4c",
+    "source_reuse": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-OPTIMIZATION/source-reuse.json",
+    "metrics": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-OPTIMIZATION/metrics.json",
+    "usage_adjustment": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-OPTIMIZATION/review-adjustment.json",
+    "terminal_usage_decision": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-OPTIMIZATION/terminal-usage-decision.json",
+    "commit": "9f33ddcdd3399ca844fc0361a5ffaa01f95145ca"
+  },
+  "active_process_guard_task": {
+    "state": "accepted",
+    "contract": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/contract.txt",
+    "contract_sha256": "aaa8c5fd0b5c56ae878ddc8ad0cc3b5150667f029b780e7c0132ab987b5bcfed",
+    "allowlist": [
+      "scripts/parity-agent-guard.py",
+      "scripts/tests/test_parity_agent_guard.py"
+    ],
+    "parent": "9f33ddcdd3399ca844fc0361a5ffaa01f95145ca",
+    "prior_usage_adjustment": "One coherent two-file helper; no broad process/source re-audit; bounded prompt/test/output.",
+    "source_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/review-baseline.json",
+    "focused_tests": 20,
+    "phase_usage_decision": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/phase-adjustment.json",
+    "review": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/acceptance-review/answer.txt",
+    "findings": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/findings.json",
+    "repair_attempt": 2,
+    "unsuccessful_repairs": 1,
+    "final_source_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/acceptance-review-baseline.json",
+    "guard_packet": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/acceptance-review-packet/packet.json",
+    "review_sha256": "e15a91adf61adf60dafe1bb665aa19ee3f118957a056ce7be01b597151a3a9c5",
+    "independent_negative_probes": 155,
+    "usage": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/acceptance-review/usage.json",
+    "usage_status": "exceeded; source and review accepted semantically, no new model call before narrowed next-phase decision",
+    "gate_evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/full-gates/accepted.json",
+    "gate_sha256": "3315ab128f88590bd947d4ed1a7b43dc8293a448775071af11196a63319e6351",
+    "source_copy_proof": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/source-copy-proof.json",
+    "commit": "77adc90c190b5f6c70dda83f8471e19f82745052",
+    "delivery": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-GUARDS/delivery.json"
+  },
+  "pilot_process": {
+    "unit": "P11a-C1-LIFE",
+    "phase": "facts_inventory",
+    "prior_adjustment": "Narrow to one represented wand-lifetime inventory with knownowners; reduce context/output, reuse accepted billing/config/save/source gates; no whole repo/catalog audit.",
+    "comparison_baseline": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/PROCESS-OPTIMIZATION/metrics.json",
+    "savings_claim": false,
+    "state": "contract_accepted_delivery_verified",
+    "observation": "Allphases exceededsoftthreshold; source unchanged. Known symbol futureunit should skip redundant facts explorer, use reviewedcontract directly; no savingsclaim.",
+    "unit_evidence": "docs/parity/obligations/2026-10-08-p11a-lifetime-contract/unit.json"
+  },
+  "graph_discovery": {
+    "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/P11a-C1-LIFE/graph-refresh.json",
+    "indexed_head": "7d137fb984a1f259b90793bdab5e078a4f51dcd5",
+    "method_query": "Omit label or use Method for Rust impl owners; Function-only filter gave false0.",
+    "verified_owner_methods": 4
+  },
+  "architecture_design": {
+    "status": "checked_first_formal_model",
+    "priority": "User-requested prerequisite before further parity work",
+    "lean": "NetMechanics/Architecture.lean",
+    "design": "docs/plans/2026-10-08-microkernel-architecture.md",
+    "fact_mapping": "docs/parity/obligations/2026-10-08-architecture-family-map.json",
+    "rust_migration": false,
+    "parity_scope_changed": false,
+    "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/MICROKERNEL-DESIGN/first-model-evidence.json",
+    "review_verdict": "PASS_FOR_FIRST_MODEL_qualified",
+    "review_limit": "Six bounded read commands; no writes, subagents, tests or source re-audit. Root lake build accepted as supplied. The design document\u2019s middle section was truncated by the output cap, so this is a qualified first-model verdict; implementation authority, binding and runtime guarantees remain unverified.",
+    "family_mapping": "53/53 structural only; no 543-row re-audit",
+    "workflow": {
+      "status": "checked_first_formal_protocol_only",
+      "lean": "NetMechanics/Workflow.lean",
+      "doc": "docs/plans/2026-10-08-workflow-contract.md",
+      "theorems": 18,
+      "runtime_implementation": false,
+      "review_verdict": "PASS_FIRST_PROTOCOL",
+      "evidence": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/MICROKERNEL-WORKFLOW/first-protocol-evidence.json",
+      "persistence": "conditional codec interface; no verified serializer"
+    },
+    "remaining_contracts": [
+      "capability-authority-and-code-binding",
+      "cross-owner-atomic-mutation",
+      "rng-and-external-input",
+      "timer-ownership",
+      "concrete-persistence-and-migrations",
+      "attachment-replacement-and-unload-lifecycle"
+    ]
+  },
+  "historical_parity_goal": {
+    "activation": "explicit_user_goal_active",
+    "objective": "Complete all seven remaining parity streams following docs/plans/2026-10-07-autonomous-parity-run.md. Continue across all 53 families until its completion audit passes. Start with configuration bootstrap and P11a.",
+    "last_runtime_observation": {
+      "status": "active",
+      "source": "actual get_goal on resumed goal continuation",
+      "tokens_used": 1475214,
+      "time_used_seconds": 6772
+    },
+    "last_active_unit": "P11a-C1-LIFE-API1"
+  },
+  "architecture_goal": {
+    "status": "active",
+    "queue": "docs/parity/obligations/2026-10-08-microkernel-goal.json",
+    "plan": "docs/plans/2026-10-08-microkernel-goal.md",
+    "parity_families_closed_by_architecture": 0,
+    "interrupted_wand_draft": "/Users/dmytro/.codex/parity-evidence/NetRust/2026-10-07-full-parity/units/MICROKERNEL-M0/interrupted-wand-draft/manifest.json"
+  }
+}
