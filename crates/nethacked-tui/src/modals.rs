@@ -1,4 +1,4 @@
-use crate::keys::{is_cancel, map_ukrainian_key, HELP_KEYS};
+use crate::keys::{help_lines, is_cancel, map_ukrainian_key};
 use crate::pager::Pager;
 use crate::render::screen_offsets;
 use crossterm::{
@@ -8,149 +8,12 @@ use crossterm::{
     style::{Color, Print, ResetColor, SetForegroundColor},
     terminal::{Clear, ClearType},
 };
+use nethacked_agent::ItemChoice;
 use nethacked_core::skills::{enhance_skill, skill_damage_bonus, skill_to_hit_bonus};
-use nethacked_i18n::{t, t_item, Locale, Messages};
-use nethacked_sim::{Direction, SimulationWorld};
-use nethacked_types::{ItemId, SkillClass, SkillLevel};
+use nethacked_i18n::{t, Locale, Messages};
+use nethacked_sim::SimulationWorld;
+use nethacked_types::{SkillClass, SkillLevel};
 use std::io::{self, Stdout, Write};
-
-pub(crate) fn prompt_direction(
-    stdout: &mut Stdout,
-    prompt_msg: &str,
-) -> io::Result<Option<Direction>> {
-    let (ox, oy) = screen_offsets();
-    execute!(
-        stdout,
-        MoveTo(ox, oy),
-        Clear(ClearType::CurrentLine),
-        SetForegroundColor(Color::Yellow),
-        Print(prompt_msg),
-        ResetColor
-    )?;
-
-    loop {
-        if let Event::Key(key) = event::read()? {
-            if key.kind != KeyEventKind::Press {
-                continue;
-            }
-            if is_cancel(&key) {
-                return Ok(None);
-            }
-            let code = match key.code {
-                KeyCode::Char(c) => KeyCode::Char(map_ukrainian_key(c)),
-                other => other,
-            };
-            match code {
-                KeyCode::Char('h') | KeyCode::Left => return Ok(Some(Direction::West)),
-                KeyCode::Char('l') | KeyCode::Right => return Ok(Some(Direction::East)),
-                KeyCode::Char('k') | KeyCode::Up => return Ok(Some(Direction::North)),
-                KeyCode::Char('j') | KeyCode::Down => return Ok(Some(Direction::South)),
-                KeyCode::Char('y') => return Ok(Some(Direction::NorthWest)),
-                KeyCode::Char('u') => return Ok(Some(Direction::NorthEast)),
-                KeyCode::Char('b') => return Ok(Some(Direction::SouthWest)),
-                KeyCode::Char('n') => return Ok(Some(Direction::SouthEast)),
-                KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char(' ') => return Ok(None),
-                _ => {}
-            }
-        }
-    }
-}
-
-pub(crate) fn show_inventory_modal(
-    stdout: &mut Stdout,
-    world: &SimulationWorld,
-) -> io::Result<Option<ItemId>> {
-    let loc = world.locale;
-    let carried = world.arena.items_carried_by(world.player_id);
-    let mut pager = Pager::default();
-
-    loop {
-        let (ox, oy) = screen_offsets();
-        queue!(stdout, Clear(ClearType::All))?;
-        let title = t("tui.inventory_title", loc);
-        queue!(
-            stdout,
-            MoveTo(ox + 2, oy + 1),
-            SetForegroundColor(Color::Cyan),
-            Print(title),
-            ResetColor
-        )?;
-
-        if carried.is_empty() {
-            let empty_msg = t("tui.pack_empty", loc);
-            queue!(
-                stdout,
-                MoveTo(ox + 4, oy + 3),
-                SetForegroundColor(Color::DarkGrey),
-                Print(empty_msg),
-                ResetColor
-            )?;
-        } else {
-            for (idx, &item_id) in pager.page_items(&carried).iter().enumerate() {
-                let letter = (b'a' + idx as u8) as char;
-                if let Some(item) = world.arena.items.get(item_id) {
-                    let equipped_tag = if world.wielded_item == Some(item_id) {
-                        t("tui.in_hand", loc)
-                    } else {
-                        ""
-                    };
-                    let name = t_item(&item.name, loc);
-                    let weight_label = t("tui.weight", loc);
-                    let desc = format!(
-                        "  [{}] {} - {}: {}{}",
-                        letter, name, weight_label, item.weight, equipped_tag
-                    );
-                    queue!(
-                        stdout,
-                        MoveTo(ox + 2, oy + 3 + idx as u16),
-                        SetForegroundColor(Color::White),
-                        Print(desc),
-                        ResetColor
-                    )?;
-                }
-            }
-            let pages = Pager::page_count(carried.len());
-            if pages > 1 {
-                let footer = Messages::inventory_page_footer(pager.page + 1, pages, loc);
-                queue!(
-                    stdout,
-                    MoveTo(ox + 2, oy + 23),
-                    SetForegroundColor(Color::DarkGrey),
-                    Print(footer),
-                    ResetColor
-                )?;
-            }
-        }
-        stdout.flush()?;
-
-        match event::read()? {
-            Event::Key(key) if key.kind == KeyEventKind::Press => {
-                if is_cancel(&key) {
-                    return Ok(None);
-                }
-                let code = match key.code {
-                    KeyCode::Char(c) => KeyCode::Char(map_ukrainian_key(c)),
-                    other => other,
-                };
-                match code {
-                    KeyCode::Esc | KeyCode::Char(' ') => return Ok(None),
-                    KeyCode::Char('>') | KeyCode::Char('.') | KeyCode::PageDown => {
-                        pager.next(carried.len())
-                    }
-                    KeyCode::Char('<') | KeyCode::Char(',') | KeyCode::PageUp => pager.prev(),
-                    KeyCode::Char(c) => {
-                        if let Some(idx) = pager.select(c, carried.len()) {
-                            return Ok(Some(carried[idx]));
-                        }
-                    }
-                    _ => {}
-                }
-            }
-            // Resize (or any other event) just redraws on the next loop turn.
-            _ => {}
-        }
-    }
-}
 
 pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) -> io::Result<()> {
     let (ox, oy) = screen_offsets();
@@ -313,75 +176,89 @@ pub(crate) fn show_enhance_modal(
     Ok(())
 }
 
-pub(crate) fn show_help_modal(stdout: &mut Stdout, locale: Locale, seed: u64) -> io::Result<()> {
+/// Draw `title` and the `rows` of one page, with a page footer when needed.
+fn draw_page(
+    stdout: &mut Stdout,
+    title: &str,
+    rows: &[String],
+    page: usize,
+    locale: Locale,
+) -> io::Result<()> {
     let (ox, oy) = screen_offsets();
-    execute!(stdout, Clear(ClearType::All))?;
-
-    let title = t("tui.help_title", locale);
-    execute!(
+    let pages = Pager::page_count(rows.len());
+    let shown = Pager { page }.page_items(rows);
+    queue!(
         stdout,
+        Clear(ClearType::All),
         MoveTo(ox + 2, oy + 1),
         SetForegroundColor(Color::Cyan),
         Print(title),
         ResetColor
     )?;
-
-    // Three columns rendered from the single-source key list.
-    const ROWS: usize = 14;
-    for (idx, (c, key)) in HELP_KEYS.iter().enumerate() {
-        let desc = t(key, locale);
-        let (col, row) = (idx / ROWS, idx % ROWS);
-        execute!(
+    for (idx, row) in shown.iter().enumerate() {
+        queue!(
             stdout,
-            MoveTo(ox + 1 + col as u16 * 26, oy + 3 + row as u16),
+            MoveTo(ox + 2, oy + 3 + idx as u16),
             SetForegroundColor(Color::White),
-            Print(format!("{c} {desc}")),
+            Print(row),
             ResetColor
         )?;
     }
-    let quit_line = t("tui.help_quit", locale);
-    execute!(
-        stdout,
-        MoveTo(ox + 1, oy + 3 + ROWS as u16 + 1),
-        SetForegroundColor(Color::Yellow),
-        Print(quit_line),
-        ResetColor
-    )?;
+    if pages > 1 {
+        let footer = Messages::inventory_page_footer(page + 1, pages, locale);
+        queue!(
+            stdout,
+            MoveTo(ox + 2, oy + 23),
+            SetForegroundColor(Color::DarkGrey),
+            Print(footer),
+            ResetColor
+        )?;
+    }
+    stdout.flush()
+}
 
-    let footer = t("tui.return_prompt", locale);
-    execute!(
-        stdout,
-        MoveTo(ox + 4, oy + 21),
-        SetForegroundColor(Color::DarkGrey),
-        Print(footer),
-        ResetColor
-    )?;
-
-    queue!(
-        stdout,
-        MoveTo(ox + 4, oy + 22),
-        SetForegroundColor(Color::DarkGrey),
-        Print(format!("{}: {}", t("tui.seed", locale), seed)),
-        ResetColor
-    )?;
-    stdout.flush()?;
-
+/// Show `rows` page by page; `>` and `<` turn the page, any other key ends.
+fn show_rows(stdout: &mut Stdout, title: &str, rows: &[String], locale: Locale) -> io::Result<()> {
+    let mut pager = Pager::default();
     loop {
-        if let Event::Key(key) = event::read()? {
-            let code = match key.code {
-                KeyCode::Char(c) => KeyCode::Char(map_ukrainian_key(c)),
-                other => other,
-            };
-            if key.kind == KeyEventKind::Press
-                && (is_cancel(&key)
-                    || matches!(
-                        code,
-                        KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char(' ') | KeyCode::Char('?')
-                    ))
-            {
-                break;
-            }
+        draw_page(stdout, title, rows, pager.page, locale)?;
+        let Event::Key(key) = event::read()? else {
+            continue;
+        };
+        if key.kind != KeyEventKind::Press {
+            continue;
+        }
+        match key.code {
+            KeyCode::Char('>') | KeyCode::PageDown => pager.next(rows.len()),
+            KeyCode::Char('<') | KeyCode::PageUp => pager.prev(),
+            _ => return Ok(()),
         }
     }
-    Ok(())
+}
+
+/// Draw lettered items: the inventory (`i`) or the candidates of a prompt.
+pub(crate) fn show_item_list(
+    stdout: &mut Stdout,
+    title: &str,
+    items: &[ItemChoice],
+    locale: Locale,
+) -> io::Result<()> {
+    let rows: Vec<String> = if items.is_empty() {
+        vec![t("tui.pack_empty", locale).to_string()]
+    } else {
+        items
+            .iter()
+            .map(|i| format!("{} - {}", i.letter, i.name))
+            .collect()
+    };
+    show_rows(stdout, title, &rows, locale)
+}
+
+/// The key reference: every bound key from the engine's key map, then the local keys.
+pub(crate) fn show_help_modal(stdout: &mut Stdout, locale: Locale, seed: u64) -> io::Result<()> {
+    let mut rows = help_lines(locale);
+    rows.push(String::new());
+    rows.push(t("tui.help_quit", locale).to_string());
+    rows.push(format!("{}: {}", t("tui.seed", locale), seed));
+    show_rows(stdout, t("tui.help_title", locale), &rows, locale)
 }

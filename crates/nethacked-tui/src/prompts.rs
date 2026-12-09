@@ -1,0 +1,188 @@
+//! Key to answer: the pure half of the terminal's prompt handling. No terminal
+//! or world access, so it is unit-testable.
+
+use crate::keys::map_ukrainian_key;
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use nethacked_agent::{Answer, PromptKind};
+use nethacked_sim::Direction;
+
+/// The C key a press stands for: Ctrl+letter is `letter & 0x1f`, Alt+letter is
+/// `letter | 0x80`, arrows are `hjkl`. The Ukrainian layout is mapped first,
+/// so `з` is `p` before the modifiers apply.
+pub fn key_char(key: KeyEvent) -> Option<char> {
+    let c = match key.code {
+        KeyCode::Char(c) => map_ukrainian_key(c),
+        KeyCode::Left => return Some('h'),
+        KeyCode::Down => return Some('j'),
+        KeyCode::Up => return Some('k'),
+        KeyCode::Right => return Some('l'),
+        _ => return None,
+    };
+    if !c.is_ascii() {
+        return Some(c);
+    }
+    let mut byte = c as u8;
+    if key.modifiers.contains(KeyModifiers::CONTROL) && c.is_ascii_alphabetic() {
+        byte &= 0x1f;
+    }
+    if key.modifiers.contains(KeyModifiers::ALT) {
+        byte |= 0x80;
+    }
+    Some(char::from(byte))
+}
+
+/// What one key press does inside a prompt.
+#[derive(Debug, Clone, PartialEq)]
+pub enum PromptStep {
+    Answer(Answer),
+    /// Draw the `candidates` of an item prompt (`?`).
+    ShowCandidates,
+    /// Draw all the items of an item prompt (`*`).
+    ShowAll,
+    Ignore,
+}
+
+/// C `getobj`, `getdir`, `yn_function` keys. A `Text` prompt is answered by
+/// the line editor, not by one key; `Position` and `Menu` cancel (T2 draws them).
+pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
+    if key.code == KeyCode::Esc {
+        return PromptStep::Answer(Answer::Cancel);
+    }
+    let c = key_char(key);
+    match kind {
+        PromptKind::Item { .. } => item_step(c),
+        PromptKind::Direction => direction_step(c),
+        PromptKind::YesNo { choices } => match c.filter(|c| choices.contains(*c)) {
+            Some(c) => PromptStep::Answer(Answer::YesNo(c)),
+            None => PromptStep::Ignore,
+        },
+        PromptKind::Text => PromptStep::Ignore,
+        PromptKind::Position | PromptKind::Menu { .. } => PromptStep::Answer(Answer::Cancel),
+    }
+}
+
+// C: invent.c getobj
+fn item_step(c: Option<char>) -> PromptStep {
+    match c {
+        Some(c) if c.is_ascii_alphabetic() || c == '-' => PromptStep::Answer(Answer::Item(c)),
+        Some('?') => PromptStep::ShowCandidates,
+        Some('*') => PromptStep::ShowAll,
+        _ => PromptStep::Ignore,
+    }
+}
+
+// C: cmd.c getdir
+fn direction_step(c: Option<char>) -> PromptStep {
+    let dir = match c {
+        Some('h') => Direction::West,
+        Some('l') => Direction::East,
+        Some('k') => Direction::North,
+        Some('j') => Direction::South,
+        Some('y') => Direction::NorthWest,
+        Some('u') => Direction::NorthEast,
+        Some('b') => Direction::SouthWest,
+        Some('n') => Direction::SouthEast,
+        Some('.') | Some('s') => Direction::None,
+        Some('<') => Direction::Up,
+        Some('>') => Direction::Down,
+        Some('?') => return PromptStep::Ignore,
+        _ => return PromptStep::Answer(Answer::Cancel),
+    };
+    PromptStep::Answer(Answer::Direction(dir))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn k(c: char) -> KeyEvent {
+        KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)
+    }
+    fn code(code: KeyCode) -> KeyEvent {
+        KeyEvent::new(code, KeyModifiers::NONE)
+    }
+    fn item() -> PromptKind {
+        PromptKind::Item {
+            verb: "zap".into(),
+            candidates: Vec::new(),
+            all: Vec::new(),
+        }
+    }
+    fn answer(a: Answer) -> PromptStep {
+        PromptStep::Answer(a)
+    }
+
+    #[test]
+    fn esc_cancels_every_kind() {
+        let kinds = [
+            item(),
+            PromptKind::Direction,
+            PromptKind::YesNo {
+                choices: "yn".into(),
+            },
+            PromptKind::Text,
+            PromptKind::Position,
+            PromptKind::Menu {
+                items: Vec::new(),
+                mode: nethacked_agent::MenuMode::One,
+            },
+        ];
+        for kind in &kinds {
+            assert_eq!(
+                answer_for_key(kind, code(KeyCode::Esc)),
+                answer(Answer::Cancel)
+            );
+        }
+    }
+
+    #[test]
+    fn item_prompt_keys() {
+        assert_eq!(answer_for_key(&item(), k('c')), answer(Answer::Item('c')));
+        assert_eq!(answer_for_key(&item(), k('-')), answer(Answer::Item('-')));
+        assert_eq!(answer_for_key(&item(), k('?')), PromptStep::ShowCandidates);
+        assert_eq!(answer_for_key(&item(), k('*')), PromptStep::ShowAll);
+        assert_eq!(answer_for_key(&item(), k('5')), PromptStep::Ignore);
+    }
+
+    #[test]
+    fn direction_prompt_keys() {
+        let d = PromptKind::Direction;
+        let dir = |x| answer(Answer::Direction(x));
+        assert_eq!(answer_for_key(&d, k('l')), dir(Direction::East));
+        assert_eq!(
+            answer_for_key(&d, code(KeyCode::Right)),
+            dir(Direction::East)
+        );
+        assert_eq!(answer_for_key(&d, k('y')), dir(Direction::NorthWest));
+        assert_eq!(answer_for_key(&d, k('.')), dir(Direction::None));
+        assert_eq!(answer_for_key(&d, k('s')), dir(Direction::None));
+        assert_eq!(answer_for_key(&d, k('<')), dir(Direction::Up));
+        assert_eq!(answer_for_key(&d, k('>')), dir(Direction::Down));
+        assert_eq!(answer_for_key(&d, k('?')), PromptStep::Ignore);
+        assert_eq!(answer_for_key(&d, k('x')), answer(Answer::Cancel));
+        assert_eq!(answer_for_key(&d, k(' ')), answer(Answer::Cancel));
+        assert_eq!(
+            answer_for_key(&d, code(KeyCode::Enter)),
+            answer(Answer::Cancel)
+        );
+    }
+
+    #[test]
+    fn yes_no_takes_only_its_choices() {
+        let yn = PromptKind::YesNo {
+            choices: "yn".into(),
+        };
+        assert_eq!(answer_for_key(&yn, k('y')), answer(Answer::YesNo('y')));
+        assert_eq!(answer_for_key(&yn, k('x')), PromptStep::Ignore);
+    }
+
+    #[test]
+    fn control_and_meta_keys() {
+        let with = |c, m| KeyEvent::new(KeyCode::Char(c), m);
+        assert_eq!(key_char(with('p', KeyModifiers::CONTROL)), Some('\x10'));
+        assert_eq!(key_char(with('p', KeyModifiers::ALT)), Some('\u{f0}'));
+        assert_eq!(key_char(with('з', KeyModifiers::ALT)), Some('\u{f0}'));
+        assert_eq!(key_char(code(KeyCode::Up)), Some('k'));
+        assert_eq!(key_char(code(KeyCode::Enter)), None);
+    }
+}
