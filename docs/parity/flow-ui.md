@@ -15,7 +15,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
-| `#` extended command | cmd.c:493 doextcmd | 🟡 PARTIAL | TUI `#` then one letter, only `e`/`c` (main.rs:819-846); web has no `#` | Almost no extended commands are reachable |
+| `#` extended command | cmd.c:493 doextcmd | 🟡 PARTIAL | TUI `#` then one letter, only `e`/`c` (main.rs:819-846); web has no `#` | Almost no extended commands are reachable; open from the October run: UI01-CONFIG-COMMANDS |
 | `M-?` list extended commands | cmd.c:562 doextlist | ❌ MISSING | no match for grep `extlist` | No way to discover commands |
 | `#adjust` (M-a) | invent.c:5033 doorganize | ❌ MISSING | no match for grep `adjust\|invlet` in frontends | Cannot fix inventory letters |
 | `#annotate` (M-A) | do_name.c donamelevel | ❌ MISSING | no match for grep `annotate` | Cannot label levels |
@@ -97,7 +97,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `&` whatdoes / `/` whatis | pager.c:2659 / 2322 | ❌ MISSING | no keys | Cannot ask what a key or symbol means |
 | `w` wield | wield.c dowield | 🟡 PARTIAL | TUI `Wield(0)` no prompt (keys.rs:168); web prompt | TUI wields first item |
 | `#wipe` (M-w) | do_wear.c dowipe | ❌ MISSING | no match | Minor |
-| `z` zap | zap.c dozap | 🟡 PARTIAL | direction only; legacy/default action picks first carried wand; [OB01-WAND-ID1](obligations/2026-10-07-ob01-wand-id1/README.md) fixes owned definition identity, while public selection/cancellation remains P11a-S1 | Cannot choose which wand |
+| `z` zap | zap.c dozap | 🟡 PARTIAL | direction only; legacy/default action picks first carried wand; [OB01-WAND-ID1](obligations/2026-10-07-ob01-wand-id1/README.md) fixes owned definition identity, while public selection/cancellation remains P11a-S1 | Cannot choose which wand; open from the October run: P11a-C1, P11a-B1, P11a-D1, P11a-A1, P11a-S1-M, P11a-S1-F, P11a-S1-MC, P11a-B1-V3 |
 | Movement hjklyubn + arrows | cmd.c move cmds | ✅ PRESENT | keys.rs:131-138; play.js:111-112 | - |
 | Wizard-mode commands (`^W`,`^E`,`^F`,`^G`,`^I`,`^V`, #wiz*) | cmd.c:1673+ | ❌ MISSING | no match for grep `wizmode\|wizwish` | Debug only; agent API has `wish` (agent/commands.rs:134) |
 | `!` shell / `^Z` suspend / #saveoptions / #bugreport | cmd.c:5697/5717 | ❌ MISSING | no match | Low (port-level) |
@@ -106,7 +106,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
-| Main turn loop (hero acts, monsters move, timers tick) | allmain.c:173 moveloop_core | ✅ PRESENT | sim/actions/mod.rs:19-161 `step_player_action` + `process_turn_ticks` | - |
+| Main turn loop (hero acts, monsters move, timers tick) | allmain.c:173 moveloop_core | 🟡 PARTIAL | sim/actions/mod.rs:19-161 `step_player_action` + `process_turn_ticks` | -; open from the October run: NATIVE-SAVE-SKILL-ORDER, UI03-zap-lifesave |
 | Welcome message | allmain.c:897 welcome | 🟡 PARTIAL | TUI custom marketing text (i18n/lib.rs:541-546); web close to C (play.js:49) | TUI greeting is not C's "Hello X, welcome to NetHack! You are a ..." |
 | Occupations / interruptible multi-turn actions | allmain.c:691 stop_occupation | ❌ MISSING | no match for grep `occupation` | No multi-turn eating/searching; nothing to interrupt |
 | Death ("You die...") | end.c:1023 done | 🟡 PARTIAL | `is_dead` flag; TUI "You have died... Press Esc" (i18n:234); web "You die..." then back to role pick (play.js:310-313) | No cause of death shown |
@@ -161,7 +161,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
-| Enlightenment / attributes screen | insight.c:383 enlightenment | ❌ MISSING | potion item list mentions "enlightenment" (actions/items.rs:512) but no display routine | Potion/wand of enlightenment shows nothing |
+| Enlightenment / attributes screen | insight.c:383 enlightenment | ❌ MISSING | potion item list mentions "enlightenment" (actions/items.rs:512) but no display routine | Potion/wand of enlightenment shows nothing; open from the October run: UI04-CONFIG-INPUTS, UI04-zap-messages |
 | Conduct display | insight.c:2089 show_conduct | 🟡 PARTIAL | 8 conducts (TUI main.rs:432-441); C tracks more (weaponless, foodless, sokoban, elbereth, ...) | Fewer challenges tracked |
 | Achievements | insight.c:2243 show_achievements | ❌ MISSING | no match for grep `achievement` | - |
 | Dungeon overview | dungeon.c:3305 dooverview | ❌ MISSING | no match | - |
