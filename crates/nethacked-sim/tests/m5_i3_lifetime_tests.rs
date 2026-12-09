@@ -1,3 +1,4 @@
+#![cfg(feature = "owner-runtime")]
 use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_sim::{

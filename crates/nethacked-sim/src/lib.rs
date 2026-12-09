@@ -11,6 +11,7 @@ mod item_lifetime;
 mod monster_generation;
 pub mod monsters;
 pub mod object_timers;
+#[cfg(feature = "owner-runtime")]
 pub mod owner_persistence;
 pub mod peace;
 pub mod progress;

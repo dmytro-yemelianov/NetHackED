@@ -739,10 +739,9 @@ impl SimulationWorld {
 
     /// Shared catchup, without broadening the public legacy load contract.
     fn catch_up_native_import(mut self) -> Self {
-        // New absent-owner samples are already installed in source insertion
-        // order; saved-owner restoration must not reverse their ties again.
-        // C restore.c:930 catches up after object references are restored.
-        // No clock advance; off-level timers remain deferred.
+        // New absent-owner samples are already installed in source insertion order; saved-owner
+        // restoration must not reverse their ties again. C restore.c:930 catches up after object
+        // references are restored. No clock advance; off-level timers remain deferred.
         let expired = self.run_object_timers();
         if !expired.is_empty() {
             self.record_events(&expired);
@@ -751,6 +750,7 @@ impl SimulationWorld {
     }
 
     /// Consume hidden detached state, catch up once, then validate the result.
+    #[cfg(feature = "owner-runtime")]
     pub(crate) fn complete_native_import(self) -> Result<Self, LoadError> {
         let world = self.catch_up_native_import();
         world

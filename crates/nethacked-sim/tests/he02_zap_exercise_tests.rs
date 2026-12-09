@@ -7,13 +7,18 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier::{self, *};
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
-use nethacked_sim::owner_persistence::{OwnerBridge, OwnerBridgeConfig, PreparedNativeImport};
-use nethacked_sim::progress::{HeroProgress, A_CON, A_DEX, A_STR, A_WIS};
+use nethacked_sim::progress::{A_CON, A_DEX, A_STR, A_WIS};
 use nethacked_sim::world::StrExerciseOutcome;
+#[cfg(feature = "owner-runtime")]
+use nethacked_sim::{
+    owner_persistence::{OwnerBridge, OwnerBridgeConfig, PreparedNativeImport},
+    progress::HeroProgress,
+};
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
 use nethacked_types::{Locale, PolymorphForm};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+#[cfg(feature = "owner-runtime")]
 use serde_json::Value;
 
 /// Capacity with Str 16 / Con 16: `25 * (16 + 16) + 50` (hack.c weight_cap).
@@ -288,16 +293,23 @@ fn f_he02_09_save_load_persists_aexe_and_last_reported_tier() {
     assert_eq!(loaded.to_save_json().unwrap(), json);
 
     // The owner partition transfer carries both fields with HeroProgress.
-    let parts =
-        PreparedNativeImport::bounded(&json, json.len(), world.ruleset.clone(), &world.ruleset_ref)
-            .unwrap()
-            .partition()
-            .unwrap();
-    let native = parts
-        .into_native(world.ruleset.clone(), &world.ruleset_ref)
+    #[cfg(feature = "owner-runtime")]
+    {
+        let parts = PreparedNativeImport::bounded(
+            &json,
+            json.len(),
+            world.ruleset.clone(),
+            &world.ruleset_ref,
+        )
+        .unwrap()
+        .partition()
         .unwrap();
-    assert_eq!(native.progress.attr_exercise, [-37, 0, 4, -2, 0, 0]);
-    assert_eq!(native.progress.last_reported_encumbrance, Stressed);
+        let native = parts
+            .into_native(world.ruleset.clone(), &world.ruleset_ref)
+            .unwrap();
+        assert_eq!(native.progress.attr_exercise, [-37, 0, 4, -2, 0, 0]);
+        assert_eq!(native.progress.last_reported_encumbrance, Stressed);
+    }
 
     // A reloaded unchanged tier reports nothing.
     let mut reloaded = loaded;
@@ -324,6 +336,7 @@ fn f_he02_09_save_load_persists_aexe_and_last_reported_tier() {
     );
 }
 
+#[cfg(feature = "owner-runtime")]
 /// Hero owner rows (objects with `player_id` and `progress`) in an
 /// owner-bridge capture. Walks the capture generically: the JSON wire after
 /// the binary header, hex-string section payloads, and byte-array owner rows,
@@ -367,6 +380,7 @@ fn hero_rows(capture: &[u8]) -> Vec<Value> {
     rows
 }
 
+#[cfg(feature = "owner-runtime")]
 /// Public owner-bridge round trip: import, capture, then `reconstruct`
 /// (restore) and `export_native`, both of which decode the Hero row through
 /// the exact re-encode codec (owner_persistence/runtime.rs `decode`).
@@ -385,11 +399,13 @@ fn owner_round_trip(world: &SimulationWorld) -> (Value, SimulationWorld) {
     )
 }
 
+#[cfg(feature = "owner-runtime")]
 /// runtime.rs `encode`'s canonical form: `to_vec(to_value(state))`.
 fn canonical<T: serde::Serialize>(state: &T) -> Vec<u8> {
     serde_json::to_vec(&serde_json::to_value(state).unwrap()).unwrap()
 }
 
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn f_he02_09_owner_hero_row_keeps_pre_change_shape() {
     let (mut world, load) = world();

@@ -46,6 +46,7 @@ impl PreparedWholeDisposal {
 
 /// A retained survivor is a generation-aware identity, never an inventory index.
 /// Native callers use ObjectRef here so residency participates in comparison.
+#[cfg(feature = "owner-runtime")]
 pub(crate) fn negative_survivor<T: Copy + Eq>(
     retained: Option<T>,
     observed: Option<(T, &ItemRecord)>,
@@ -100,6 +101,7 @@ pub(crate) trait LifetimePort {
     ) -> Result<crate::billing::WholeDisposal, Self::Error>;
 }
 
+#[cfg(feature = "owner-runtime")]
 pub(crate) fn finalize_survivor<P: LifetimePort>(
     port: &mut P,
     retained: Option<P::Target>,
