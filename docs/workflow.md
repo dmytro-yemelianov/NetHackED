@@ -1,0 +1,102 @@
+# How work is done here
+
+One page. It replaces the October run contract and its process doc, which are an
+archive. The reasons are in
+[the design](superpowers/specs/2026-12-09-logic-map-single-core-design.md).
+
+## The unit of work
+
+- A **slice** of a roadmap milestone: a group of parity rows that one worker can
+  finish in one pass. Never a single C branch.
+- A slice has a **card**: goal, files it may edit, interfaces, tests, done
+  criteria. Cards live in the milestone's plan under `docs/superpowers/plans/`.
+- The loop is: read the card, write the tests, write the code, commit, report.
+  There are no per-slice contract files, ledgers or evidence archives.
+
+## If you are a worker
+
+1. Read this page, the plan's *Global Constraints*, and your card. Read the
+   files and line ranges the card names, and nothing else, before you start.
+2. Read C through port sheets: `python3 scripts/extract/c_logic.py --sheet
+   <function>`. Open a C file only at the lines a sheet points to. Until
+   `c_logic.py` is in your worktree (wave 0), open C only at the files and lines
+   your card names. The C tree is at `$NETHACK_SRC`; it is not in the repo and
+   is never committed.
+3. If the card leaves out something you need, say so in the report. Do not
+   explore the repo to fill the gap.
+4. Read a file once. Do not re-read a file you just edited. Keep command output
+   short (`cargo test -q`, `| tail -20`). No command may run longer than five
+   minutes: run your slice's tests (`--test <file>` or a name filter), not the
+   whole workspace. Where the card names a longer command, run it with
+   `run_in_background` and wait for the notice.
+5. Work only in your worktree and only on files your lane owns. Never edit the
+   parity tables, `docs/status.md` or, outside the engine lane, `Cargo.lock`.
+6. Commit in your worktree. Do not push. Do not call the portfolio hub and do
+   not write its journal: only the orchestrator does.
+7. Two failed attempts to repair the same defect: stop and report.
+8. Tasks that run in the main checkout (C0, Cw) edit the parity tables and
+   commit there when their card says so; their card wins over rules 5 and 6.
+
+## Tests and status marks
+
+- Tests sit at the public API: `AgentSession` or
+  `SimulationWorld::step_player_action`. Aim for no more test code than product
+  code.
+- New code cites C at function level: `// C: zap.c dozap`.
+- ✅ needs a test that encodes the C behaviour. 🟡 is fine with a one-line note
+  of what is missing. A gap is a note, never a new unit.
+- Goldens (`crates/nethacked-agent/tests/golden_determinism.rs`) change at most
+  once per milestone, in the slice whose card says so. Anywhere else a changed
+  fingerprint is a bug.
+
+## Code shape
+
+- A new or changed function is at most 60 lines. A new or changed product file
+  is at most 500 lines. Generated code, data tables and string tables are
+  exempt (`scripts/code-shape-exempt.txt`).
+- Ratchet: if you touch a file or function that is already over the cap, it
+  must end no longer than it started. If you change more than about twenty
+  lines of it, split it first, in its own commit titled `split: ...`, with
+  behaviour, tests and goldens unchanged. A function you replace wholesale may
+  instead be deleted and rewritten as small functions in the behaviour commit.
+- One handler per C tag behind a dispatch table. The hero and monsters share a
+  handler. A C god function becomes a dispatcher plus small handlers.
+- Before writing a helper, search the core for one. No second copy.
+- `python3 scripts/check-code-shape.py --base origin/main` checks this. Before
+  that script exists (wave 0), compare `wc -l <path>` with
+  `git show origin/main:<path> | wc -l` yourself.
+
+## Checks
+
+- Worker: its targeted tests, `cargo fmt`, and `cargo clippy -p <crate>
+  --all-targets -- -D warnings` for each crate it touched.
+- Full gate: CI, once per wave, on the milestone branch.
+- Review: once per milestone, by a model that wrote none of the code.
+
+## Report
+
+Reply with this and nothing else, at most 15 lines plus the handoff:
+
+```
+slice: <id>    result: done | blocked | stopped
+branch: <branch>
+commits: <sha> <subject>            (one per line)
+tests: <command> -> <passed>/<failed>
+rows: <table file> "<row's first cell>" -> done | 🟡 <note>
+gaps: <what stays 🟡, one line each>
+strings: <user-visible text a frontend still needs from the engine>
+blocked: <what and why, or none>
+handoff: <at most 20 lines for the next worker in this lane>
+```
+
+The orchestrator keeps each report verbatim under `~/.cache/nethacked-m1/reports/`,
+passes the handoff to the next slice of the lane, and sends `strings:` lines to
+the next engine slice. Long lists (route differences, golden fingerprints) go in
+the report, not in `docs/status.md`.
+
+## Where things are
+
+- State of the run: [status.md](status.md), at most 60 lines.
+- Distance to the goal: [parity rows](parity/README.md) and the C function
+  coverage page, `docs/parity/logic-coverage.md` (generated by `c_logic.py`).
+- Owner directives: [`USER.md`](../USER.md).

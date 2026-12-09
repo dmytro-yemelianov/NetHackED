@@ -1,14 +1,15 @@
-# AGENTS.md - NetHackED Workspace Conventions
+# Agents
 
-Keep workspace conventions here.
+NetHackED is a Rust reimplementation of NetHack 5.0. Data and logic come from
+the C source (`NetHack-5.0.0/`, not in the repo), never from memory.
 
-## Session Startup
-- Use runtime-provided startup context first.
-- Directives are stored in `USER.md`.
-- Durable facts and decisions are stored in `MEMORY.md`.
+Read first, and only these:
+1. `docs/workflow.md`: how work is cut, checked and reported.
+2. `docs/status.md`: what is in flight and what is next.
+3. The task card you were given.
 
-## Task Execution
-- Follow Subagent-Driven Development / Executing Plans workflow.
-- Update `.superpowers/sdd/2026-10-04-rule-packs-p1/progress.md` before and after each task.
-- Strictly adhere to `global-constraints.md`.
-- Always run the full gate checks and golden determinism tests before committing.
+Do not load `MEMORY.md`, anything under `docs/parity/obligations/`, or
+`docs/plans/2026-10-07-*`: they are an archive.
+
+Distance to the goal: `docs/parity/README.md` (rows) and
+`docs/parity/logic-coverage.md` (C functions). Owner directives: `USER.md`.

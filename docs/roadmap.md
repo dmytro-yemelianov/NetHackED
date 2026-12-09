@@ -65,7 +65,7 @@ Size is a rough guide to effort: **S** is days, **M** is about a week, **L** is 
 - doors blocking diagonal moves;
 - the `z` command choosing which wand to zap.
 
-**Exit criteria.** The matching rows in [flow-ui.md](parity/flow-ui.md) sections A and C, and the map memory and vision rows in [objects-dungeon.md](parity/objects-dungeon.md), are ✅. Both frontends behave the same way.
+**Exit criteria.** The matching rows in [flow-ui.md](parity/flow-ui.md) sections A and C, and the map memory row in [objects-dungeon.md](parity/objects-dungeon.md), are ✅. Both frontends behave the same way. Vision (line of sight) is not in M1's scope and stays 🟡.
 
 ### M2 — Hero progression and endings · L
 
