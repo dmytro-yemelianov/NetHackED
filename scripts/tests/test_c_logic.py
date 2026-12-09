@@ -20,7 +20,18 @@ G_C = (
     '    switch (x) { case AD_FIRE: pline1("Hot"); }\n    return 0;\n}\n'
 )
 BAD_C = '#include "missing_zz.h"\n' + F_C
+AD_C = (
+    "int rn2(int); void pline(const char *, ...); void hit(int);\n"
+    "static void\nad_fire(int x)\n{\n    if (x) pline(\"burn\");\n    else hit(rn2(2));\n}\n"
+    "static void\nad_cold(int x)\n{\n    switch (x) {\n    case 1:\n        pline(\"%s\", \"brr\");\n"
+    "        break;\n    default:\n        break;\n    }\n}\n"
+)
+MSG_C = (
+    "void pline(const char *, ...); void You(const char *, ...); void pline1(const char *);\n"
+    "static void\nm(int x)\n{\n    pline(\"a, %d\", x);\n    You(\"b\" \"c\");\n    pline1(foo); /* pline(\"no\") */\n}\n"
+)
 HAVE_CLANG = shutil.which("clang") and not os.environ.get("C_LOGIC_NO_CLANG")
+CLANG = shutil.which("clang")
 
 
 class Base(unittest.TestCase):
@@ -97,6 +108,68 @@ class JoinTests(Base):
         self.assertEqual(c_logic.main(["--check", *args]), 1)
         self.assertEqual(c_logic.main(["--join", *args]), 0)
         self.assertEqual(c_logic.main(["--check", *args]), 0)
+
+
+def rec(name, calls=(), file="a.c", line=1):
+    return {"name": name, "file": file, "line": line, "end": line + 1, "rng": 1, "msg": 0,
+            "prompts": [], "calls": list(calls), "flags": [], "rust_src": [], "rust_test": []}
+
+
+class SheetTests(Base):
+    @unittest.skipUnless(CLANG, "clang not available")
+    def test_sheet_puts_roll_before_its_condition(self):
+        path = self.write("f.c", F_C)
+        self.assertEqual(c_logic.sheet_lines("f", path=path, mech=set()),
+                         ["ROLL rn2(3)", "IF !rn2(3)", '  MSG pline "Hi"', "ASK yn", 'RET yn("Really?")'])
+
+    @unittest.skipUnless(CLANG, "clang not available")
+    def test_sheet_nests_else_and_switch_and_prefixes_lines(self):
+        path = self.write("nh/src/a.c", AD_C)
+        idx = c_logic.build(path.parent.parent, areas={"a.c": "items"}, use_clang=False,
+                            cache_dir=self.tmp / "cache")
+        self.assertEqual(c_logic.sheet_lines("ad_fire", src=path.parent.parent, index=idx),
+                         ["IF x", '  MSG pline "burn"', "ELSE", "  ROLL rn2(2)"])
+        self.assertEqual(c_logic.numbered_sheet("ad_cold", src=path.parent.parent, index=idx),
+                         [(11, "SWITCH x"), (12, "  CASE 1"), (13, '    MSG pline "%s"'), (15, "  CASE default")])
+
+    def test_card_is_at_most_40_lines(self):
+        names = [f"c{i}" for i in range(60)]
+        idx = {"functions": [rec("root", names)] + [rec(n, line=i + 5) for i, n in enumerate(names)]}
+        card = c_logic.card_lines("root", idx)
+        self.assertEqual(len(card), 40)
+        self.assertIn("... ", card[-1])
+        self.assertIn("a.c:1 root", card[1])
+
+    def test_card_reaches_two_calls_and_skips_busy_callees(self):
+        busy = [rec(f"u{i}", ["util"]) for i in range(25)]
+        idx = {"functions": [rec("root", ["mid", "util"]), rec("mid", ["leaf"]), rec("leaf", ["deep"]),
+                             rec("deep"), rec("util")] + busy}
+        card = c_logic.card_lines("root", idx)
+        names = [line.split()[1] for line in card[1:] if "skipped" not in line]
+        self.assertEqual(names, ["root", "mid", "leaf"])
+        self.assertTrue(card[-1].startswith("skipped (25+ callers): util"))
+
+    @unittest.skipUnless(CLANG, "clang not available")
+    def test_stubs_have_one_handler_per_function_and_a_dispatch(self):
+        path = self.write("nh/src/a.c", AD_C)
+        idx = c_logic.build(path.parent.parent, areas={"a.c": "items"}, use_clang=False,
+                            cache_dir=self.tmp / "cache")
+        text = "\n".join(c_logic.family_stubs("ad_", idx, path.parent.parent))
+        for name, tag in (("ad_fire", "Fire"), ("ad_cold", "Cold")):
+            self.assertEqual(text.count(f"fn {name}(ctx: &mut Ctx)"), 1)
+            self.assertIn(f"// C: a.c {name}", text)
+            self.assertIn(f"Tag::{tag} => {name}(ctx),", text)
+        self.assertIn("    //   ROLL rn2(2)", text)
+        self.assertIn("match tag {", text)
+
+    def test_messages_list_text_and_skip_comments(self):
+        path = self.write("nh/src/m.c", MSG_C)
+        idx = c_logic.build(path.parent.parent, areas={"m.c": "items"}, use_clang=False,
+                            cache_dir=self.tmp / "cache")
+        rows = c_logic.message_rows(idx, path.parent.parent)
+        self.assertEqual([r[1:] for r in rows], [(5, "m", "pline", "a, %d"), (6, "m", "You", "bc"),
+                                                   (7, "m", "pline1", "<foo>")])
+        self.assertTrue(c_logic.render_messages(rows).startswith("file\tline\tfunction\tcall\ttext\n"))
 
 
 if __name__ == "__main__":

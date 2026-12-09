@@ -5,6 +5,10 @@ messages, prompts) and which of them Rust code already cites.
   --build   parse C (clang, regex fallback) -> logic-index.json + logic-coverage.md
   --join    refresh only the Rust columns from the committed index (no C needed)
   --check   --join in memory; exit 1 if the committed files differ
+  --sheet F   port sheet of function F: its events in source order (needs clang and C)
+  --card T    what a command function, function or file reaches, at most 40 lines
+  --stubs P   Rust handler stubs and a dispatch match for the functions named P*
+  --messages  write data/nethack-5.0/logic-messages.tsv (every message call and its text)
 
 Standard library only. C tree: $NETHACK_SRC, else ROOT/NetHack-5.0.0.
 """
@@ -23,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 INDEX = ROOT / "data" / "nethack-5.0" / "logic-index.json"
+MESSAGES = ROOT / "data" / "nethack-5.0" / "logic-messages.tsv"
 COVERAGE = ROOT / "docs" / "parity" / "logic-coverage.md"
 CACHE = ROOT / "target" / "c-logic-cache"
 FORMAT = 2  # bump to invalidate the per-file cache
@@ -246,9 +251,11 @@ def walk_unit(tu):
     return recs
 
 
-def clang_cmd(path, src):
-    cmd = ["clang", "-fsyntax-only", "-Wno-everything", "-Xclang", "-ast-dump=json",
-           "-I", str(HERE / "stubs")]
+def clang_cmd(path, src, filt=None):
+    cmd = ["clang", "-fsyntax-only", "-Wno-everything", "-Xclang", "-ast-dump=json"]
+    if filt:  # only declarations whose name contains `filt`, one JSON object each
+        cmd += ["-Xclang", "-ast-dump-filter=" + filt]
+    cmd += ["-I", str(HERE / "stubs")]
     if src:
         cmd += ["-I", str(Path(src) / "include")]
     return cmd + [str(path)]
@@ -430,6 +437,369 @@ def render_coverage(index):
     return "\n".join(out) + "\n"
 
 
+# ---------------------------------------------------------------- sheets
+
+COMMENT_RE = re.compile(r"//[^\n]*|/\*.*?\*/|(\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*')", re.S)
+ASSIGN_KINDS = ("BinaryOperator", "CompoundAssignOperator")
+LOOP_KINDS = ("WhileStmt", "DoStmt", "ForStmt")
+
+
+def squash(text):
+    """Source text on one line: comments dropped, white space collapsed."""
+    return re.sub(r"\s+", " ", COMMENT_RE.sub(lambda m: m.group(1) or " ", text)).strip()
+
+
+def offset(loc, end=False):
+    """Byte offset of a clang location; a macro gives its expansion site (an
+    argument of a macro gives where it is spelled)."""
+    if "expansionLoc" in loc:
+        loc = loc["spellingLoc"] if loc["expansionLoc"].get("isMacroArgExpansion") else loc["expansionLoc"]
+    o = loc.get("offset")
+    return None if o is None else o + (loc.get("tokLen", 0) if end else 0)
+
+
+def peel(n):
+    while n.get("kind") in ("ImplicitCastExpr", "ParenExpr", "CStyleCastExpr") and n.get("inner"):
+        n = n["inner"][0]
+    return n
+
+
+class Sheet:
+    """Events of one function, in source order: (C line, nesting depth, text)."""
+
+    def __init__(self, data, mech):
+        self.data, self.mech, self.events = data, mech, []
+        self.starts = [0] + [m.end() for m in re.finditer(b"\n", data)]
+
+    def span(self, n):
+        r = n.get("range") or {}
+        if "begin" not in r:
+            return 0, 0
+        b, e = offset(r["begin"]), offset(r["end"], True)
+        return (b, e) if b is not None and e is not None and e >= b else (b or 0, b or 0)
+
+    def text(self, n):
+        b, e = self.span(n)
+        return squash(self.data[b:e].decode(errors="replace"))
+
+    def add(self, pos, depth, text):
+        self.events.append((bisect.bisect_right(self.starts, pos), depth, text))
+
+    def event(self, n, depth, text):
+        self.add(self.span(n)[0], depth, text)
+
+    def walk(self, n, d):
+        if not n:
+            return
+        handler = getattr(self, "do_" + n.get("kind", ""), None)
+        if handler:
+            handler(n, d)
+            return
+        for c in n.get("inner", []):
+            self.walk(c, d)
+        self.after(n, d)
+
+    def after(self, n, d):
+        """Events of a node whose operands have been walked."""
+        k, op = n.get("kind"), n.get("opcode")
+        if (k in ASSIGN_KINDS and op and op.endswith("=") and op not in ("==", "!=", "<=", ">=")
+                or k == "UnaryOperator" and op in ("++", "--")):
+            self.event(n, d, "SET " + self.text(n["inner"][0]))
+
+    def do_CallExpr(self, n, d):
+        for c in n.get("inner", []):
+            self.walk(c, d)
+        name = callee_name(n)
+        if name in RNG:
+            self.event(n, d, "ROLL " + self.text(n))
+        elif name in MSG:
+            self.event(n, d, "MSG " + self.message(n, name))
+        elif name in PROMPTS:
+            self.event(n, d, "ASK " + name)
+        elif name in self.mech:
+            self.event(n, d, "CALL " + name)
+
+    def message(self, call, name):
+        """`<function> <format>`; a macro such as pline1 is named as written."""
+        b = self.span(call)[0]
+        seg = self.data[b:b + 4000].decode(errors="replace")
+        m = re.match(r"(\w+)\s*\(", seg)
+        if m and m.group(1) != name and m.group(1) in MSG:
+            args = split_args(seg, m.end())
+            lit = [a for a in args if a.startswith('"')]
+            return f"{m.group(1)} {squash((lit or args or [''])[0])}"
+        args = [peel(c) for c in call["inner"][1:]]
+        lit = [a for a in args if a.get("kind") == "StringLiteral"]
+        return f"{name} {self.text(lit[0] if lit else args[0]) if args else ''}"
+
+    def do_IfStmt(self, n, d):
+        i = n.get("hasInit", False) + n.get("hasVar", False)
+        inner = n["inner"]
+        for c in inner[:i]:
+            self.walk(c, d)
+        cond, then = inner[i], inner[i + 1]
+        self.walk(cond, d)
+        self.event(n, d, "IF " + self.text(cond))
+        self.walk(then, d + 1)
+        if n.get("hasElse"):
+            gap = self.data[self.span(then)[1]:self.span(inner[i + 2])[0]]
+            at = self.span(then)[1] + max(gap.find(b"else"), 0)
+            mark = len(self.events)
+            self.walk(inner[i + 2], d + 1)
+            if len(self.events) > mark:  # an else with nothing to report is left out
+                self.events.insert(mark, (bisect.bisect_right(self.starts, at), d, "ELSE"))
+
+    def do_SwitchStmt(self, n, d):
+        i = n.get("hasInit", False) + n.get("hasVar", False)
+        inner = n["inner"]
+        for c in inner[:i]:
+            self.walk(c, d)
+        self.walk(inner[i], d)
+        self.event(n, d, "SWITCH " + self.text(inner[i]))
+        self.walk(inner[i + 1], d + 1)
+
+    def do_CompoundStmt(self, n, d):
+        shift = 0  # a switch body: what follows a label sits one level in
+        for c in n.get("inner", []):
+            if c.get("kind") in ("CaseStmt", "DefaultStmt"):
+                shift = 1
+                self.label(c, d)
+            else:
+                self.walk(c, d + shift)
+
+    def label(self, n, d):
+        """A CASE line, then the statement it labels one level in."""
+        while n.get("kind") in ("CaseStmt", "DefaultStmt"):
+            exprs = n["inner"][:-1]
+            self.event(n, d, "CASE " + (" ... ".join(self.text(e) for e in exprs) or "default"))
+            n = n["inner"][-1]
+        self.walk(n, d + 1)
+
+    do_CaseStmt = do_DefaultStmt = label
+
+    def loop(self, n, d, cond, before=(), body=None, after=()):
+        for c in before:
+            self.walk(c, d)
+        self.walk(cond, d)
+        self.event(n, d, "LOOP " + (self.text(cond) if cond else "for (;;)"))
+        self.walk(body, d + 1)
+        for c in after:
+            self.walk(c, d + 1)
+
+    def do_WhileStmt(self, n, d):
+        self.loop(n, d, n["inner"][-2], body=n["inner"][-1])
+
+    def do_DoStmt(self, n, d):
+        body, cond = n["inner"]
+        self.event(n, d, "LOOP " + self.text(cond))
+        self.walk(body, d + 1)
+        self.walk(cond, d + 1)
+
+    def do_ForStmt(self, n, d):
+        init, _, cond, inc, body = n["inner"]
+        self.loop(n, d, cond, before=[init], body=body, after=[inc])
+
+    def do_ReturnStmt(self, n, d):
+        for c in n.get("inner", []):
+            self.walk(c, d)
+        inner = n.get("inner")
+        self.event(n, d, "RET " + self.text(inner[0]) if inner else "RET")
+
+    def do_DeclStmt(self, n, d):
+        for v in n.get("inner", []):
+            before = len(self.events)
+            for c in v.get("inner", []):
+                self.walk(c, d)
+            if len(self.events) > before and v.get("name"):
+                self.event(v, d, "SET " + v["name"])
+
+
+def function_nodes(path, src, filt):
+    """{name: FunctionDecl} of the functions defined in `path` whose name contains `filt`."""
+    if not shutil.which("clang"):
+        raise SystemExit("clang is needed for sheets")
+    p = subprocess.run(clang_cmd(path, src, filt), capture_output=True, text=True, timeout=600)
+    dec, pos, out, white = json.JSONDecoder(), 0, {}, re.compile(r"\s*")
+    while True:
+        pos = white.match(p.stdout, pos).end()
+        if pos >= len(p.stdout):
+            return out
+        node, pos = dec.raw_decode(p.stdout, pos)
+        defined = any(c.get("kind") == "CompoundStmt" for c in node.get("inner", []))
+        if node.get("kind") == "FunctionDecl" and defined and "includedFrom" not in node.get("loc", {}):
+            out[node["name"]] = node
+
+
+def sheet_events(node, data, mech=()):
+    """[(C line, depth, text)] for a FunctionDecl node; `data` is the file's bytes."""
+    s = Sheet(data, set(mech) - RNG - MSG - set(PROMPTS))
+    for c in node["inner"]:
+        if c.get("kind") == "CompoundStmt":
+            s.walk(c, 0)
+    return s.events
+
+
+def mech_names(index):
+    return {f["name"] for f in index["functions"]} if index else set()
+
+
+def locate(function, index, src):
+    """-> (path of the C file, name) for `name` or `file.c:name`."""
+    fname, _, name = function.rpartition(":")
+    root = Path(src) / "src"
+    if not fname:
+        hits = sorted({f["file"] for f in (index or {"functions": []})["functions"] if f["name"] == name})
+        if not hits:  # a function without mechanics is not in the index
+            pat = re.compile(rf"^{re.escape(name)}\s*\(", re.M)
+            hits = [p.name for p in sorted(root.glob("*.c")) if pat.search(p.read_text(errors="replace"))]
+        fname = hits[0] if hits else ""
+    if not fname or not (root / fname).exists():
+        raise SystemExit(f"no function {function} in the C tree")
+    return root / fname, name
+
+
+def sheet_lines(function, src=None, index=None, path=None, mech=None):
+    """Port sheet of one function, one line per event, indented two spaces per level."""
+    return [text for _, text in numbered_sheet(function, src, index, path, mech)]
+
+
+def numbered_sheet(function, src=None, index=None, path=None, mech=None):
+    src = src or os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0")
+    if path is None:
+        path, function = locate(function, index, src)
+    nodes = function_nodes(path, src, function)
+    if function not in nodes:
+        raise SystemExit(f"{function} has no body in {Path(path).name}")
+    events = sheet_events(nodes[function], Path(path).read_bytes(), mech_names(index) if mech is None else mech)
+    return [(line, "  " * depth + text) for line, depth, text in events]
+
+
+def card_lines(target, index, limit=40):
+    """The mechanics functions `target` reaches within two calls (fewer than 25
+    callers each), or the mechanics functions of a file."""
+    funcs = index["functions"]
+    callers = {}
+    for f in funcs:
+        for c in f["calls"]:
+            callers[c] = callers.get(c, 0) + 1
+    by_name = {}
+    for f in funcs:
+        by_name.setdefault(f["name"], f)
+
+    def row(f, depth):
+        pr = ",".join(f["prompts"]) or "-"
+        fl = ",".join(f["flags"]) or "-"
+        return (f"{'  ' * depth}{f['file']}:{f['line']} {f['name']} rng={f['rng']} msg={f['msg']} "
+                f"prompts={pr} flags={fl} rust={len(f['rust_src'])}/{len(f['rust_test'])}")
+
+    rows, skipped = [], []
+    if target.endswith(".c"):
+        rows = [row(f, 0) for f in funcs if f["file"] == target]
+        head = f"# card {target}: {len(rows)} mechanics functions"
+    else:
+        root = by_name.get(target)
+        if not root:
+            raise SystemExit(f"{target} is not a mechanics function in the index")
+        seen = {target}
+
+        def visit(f, depth):
+            for c in f["calls"]:
+                if c in seen:
+                    continue
+                if callers.get(c, 0) >= 25:
+                    if c not in skipped:
+                        skipped.append(c)
+                    continue
+                seen.add(c)
+                rows.append(row(by_name[c], depth))
+                if depth < 2:
+                    visit(by_name[c], depth + 1)
+
+        rows.append(row(root, 0))
+        visit(root, 1)
+        head = f"# card {target}: reaches {len(rows) - 1} mechanics functions within two calls"
+    foot = ["skipped (25+ callers): " + ", ".join(skipped)] if skipped else []
+    room = limit - 1 - len(foot)
+    if len(rows) > room:
+        rows = rows[:room - 1] + [f"... {len(rows) - room + 1} more"]
+    return [head] + rows + foot
+
+
+def family_stubs(prefix, index, src):
+    """Rust handler stubs for the functions named prefix*, each with its sheet, plus a dispatch."""
+    recs = [f for f in index["functions"] if f["name"].startswith(prefix)]
+    if not recs:
+        raise SystemExit(f"no mechanics function starts with {prefix}")
+    mech, out, arms = mech_names(index), [], []
+    for fname in sorted({f["file"] for f in recs}):
+        path = Path(src) / "src" / fname
+        nodes = function_nodes(path, src, prefix)
+        data = path.read_bytes()
+        for f in (r for r in recs if r["file"] == fname):
+            out += [f"// C: {fname} {f['name']}", f"fn {f['name']}(ctx: &mut Ctx) {{"]
+            out += [f"    // {'  ' * d}{t}" for _, d, t in sheet_events(nodes[f["name"]], data, mech)]
+            out += [f'    todo!("{f["name"]}")', "}", ""]
+            tag = "".join(w.capitalize() for w in f["name"][len(prefix):].split("_"))
+            arms.append(f"        Tag::{tag} => {f['name']}(ctx),")
+    out += ["fn dispatch(tag: Tag, ctx: &mut Ctx) {", "    match tag {", *arms, "    }", "}"]
+    return out
+
+
+STRING_RE = re.compile(r'"((?:\\.|[^"\\])*)"')
+
+
+def split_args(text, pos):
+    """Top-level arguments of the call whose `(` ends just before `pos`."""
+    args, depth, cur, i = [], 1, [], pos
+    while i < len(text) and i < pos + 4000:
+        ch = text[i]
+        if ch in "\"'":
+            m = re.compile(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'").match(text, i)
+            end = m.end() if m else i + 1
+            cur.append(text[i:end])
+            i = end
+            continue
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0:
+                args.append("".join(cur).strip())
+                return args
+        if ch == "," and depth == 1:
+            args.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    return args
+
+
+def message_rows(index, src):
+    """(file, line, function, call, text) for every message call inside a mechanics function."""
+    pat = re.compile(r"(?<![\w.>])(" + "|".join(sorted(MSG)) + r")\s*\(")
+    rows = []
+    for fname in sorted({f["file"] for f in index["functions"]}):
+        recs = [f for f in index["functions"] if f["file"] == fname]
+        text = COMMENT_RE.sub(lambda m: m.group(1) or re.sub(r"[^\n]", " ", m.group()),
+                              (Path(src) / "src" / fname).read_text(errors="replace"))
+        starts = [0] + [m.end() for m in re.finditer("\n", text)]
+        for m in pat.finditer(text):
+            line = bisect.bisect_right(starts, m.start())
+            owner = next((f for f in recs if f["line"] <= line <= f["end"]), None)
+            if not owner or starts[line - 1] == m.start():  # outside a function, or its own header
+                continue
+            args = split_args(text, m.end())
+            lit = next((a for a in args[:3] if a.startswith('"')), None)
+            body = "".join(STRING_RE.findall(lit)) if lit else "<" + squash(args[0] if args else "") + ">"
+            rows.append((fname, line, owner["name"], m.group(1), re.sub(r"\s+", " ", body)))
+    return sorted(set(rows))
+
+
+def render_messages(rows):
+    return "".join("\t".join(map(str, r)) + "\n" for r in [("file", "line", "function", "call", "text")] + rows)
+
+
 # ---------------------------------------------------------------- main
 
 def write_all(index, a):
@@ -438,11 +808,29 @@ def write_all(index, a):
     Path(a.coverage).write_text(render_coverage(index))
 
 
+def report(a, index):
+    """The read-only modes: print (or, for --messages, write) from the committed index."""
+    if a.sheet:
+        out = [f"{n:5d} {t}" for n, t in numbered_sheet(a.sheet, a.src, index)]
+    elif a.card:
+        out = card_lines(a.card, join(index, a.crates))
+    elif a.stubs:
+        out = family_stubs(a.stubs, index, a.src)
+    else:
+        Path(a.messages_file).write_text(render_messages(message_rows(index, a.src)))
+        return 0
+    print("\n".join(out))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
-    for k in ("build", "join", "check"):
+    for k in ("build", "join", "check", "messages"):
         g.add_argument("--" + k, action="store_true")
+    for k in ("sheet", "card", "stubs"):
+        g.add_argument("--" + k, metavar=k.upper()[:4])
+    ap.add_argument("--messages-file", default=str(MESSAGES))
     ap.add_argument("--files", help="comma-separated .c names; limits --build")
     ap.add_argument("--src", default=os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0"))
     ap.add_argument("--index", default=str(INDEX))
@@ -460,6 +848,8 @@ def main(argv=None):
     if old is None:
         print("no committed index; run --build", file=sys.stderr)
         return 1
+    if a.sheet or a.card or a.stubs or a.messages:
+        return report(a, old)
     index = join(old, a.crates)
     if a.join:
         write_all(index, a)

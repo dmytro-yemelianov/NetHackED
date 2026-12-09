@@ -1,0 +1,33 @@
+# card dozap: reaches 30 mechanics functions within two calls
+zap.c:2627 dozap rng=1 msg=4 prompts=item,direction flags=- rust=5/5
+  zap.c:2605 backfire rng=1 msg=1 prompts=- flags=- rust=3/0
+  hack.c:4399 check_capacity rng=0 msg=2 prompts=- flags=- rust=3/0
+  zap.c:3431 weffects rng=1 msg=0 prompts=- flags=- rust=0/1
+    zap.c:3827 bhit rng=3 msg=6 prompts=- flags=god rust=0/0
+    zap.c:160 bhitm rng=7 msg=13 prompts=- flags=god rust=1/0
+    dig.c:1548 zap_dig rng=2 msg=9 prompts=- flags=god rust=0/0
+    zap.c:3219 zap_updown rng=2 msg=14 prompts=- flags=- rust=0/0
+    zap.c:2539 zapnodir rng=4 msg=1 prompts=- flags=- rust=0/0
+    zap.c:3421 zapwrapup rng=0 msg=1 prompts=- flags=- rust=0/0
+  zap.c:2514 zappable rng=1 msg=1 prompts=- flags=- rust=3/2
+  zap.c:2705 zapyourself rng=14 msg=19 prompts=- flags=god rust=0/0
+    zap.c:2119 bhito rng=0 msg=14 prompts=- flags=god rust=0/0
+    trap.c:88 burnarmor rng=2 msg=0 prompts=- flags=hero_branch rust=0/0
+    zap.c:3150 cancel_monst rng=0 msg=4 prompts=- flags=hero_branch rust=0/0
+    zap.c:5965 destroy_items rng=2 msg=0 prompts=- flags=hero_branch rust=0/0
+    explode.c:199 explode rng=0 msg=9 prompts=- flags=god rust=0/0
+    zap.c:3060 flashburn rng=0 msg=2 prompts=- flags=- rust=0/0
+    zap.c:3026 lightdamage rng=2 msg=1 prompts=- flags=- rust=0/0
+    exper.c:207 losexp rng=0 msg=1 prompts=- flags=- rust=1/0
+    invent.c:814 merged rng=0 msg=1 prompts=- flags=- rust=0/0
+    trap.c:6101 openholdingtrap rng=1 msg=4 prompts=- flags=hero_branch rust=0/0
+    polyself.c:735 polymon rng=7 msg=27 prompts=- flags=god rust=1/0
+    polyself.c:469 polyself rng=11 msg=9 prompts=text,yesno flags=god rust=0/0
+    zap.c:578 release_hold rng=0 msg=4 prompts=- flags=- rust=0/0
+    potion.c:471 self_invis_message rng=0 msg=1 prompts=- flags=- rust=0/0
+    potion.c:2919 speed_up rng=0 msg=2 prompts=- flags=- rust=0/0
+    mhitu.c:163 u_slow_down rng=0 msg=2 prompts=- flags=- rust=0/0
+    polyself.c:2160 ugolemeffects rng=0 msg=1 prompts=- flags=- rust=0/0
+    zap.c:1225 unturn_you rng=1 msg=2 prompts=- flags=- rust=0/0
+    insight.c:3402 ustatusline rng=0 msg=1 prompts=- flags=- rust=0/0
+skipped (25+ callers): You, losehp, You_cant, exercise, getdir, getobj, impossible, You_feel, done, pline_The
