@@ -198,10 +198,10 @@ impl SimulationWorld {
                 matches!(event, GameEvent::ActorMoved { actor, from, to }
                     if *actor == self.player_id && from != to)
             });
-        let sim_events = self.process_turn_ticks(spent_time, moved);
-        events.extend(sim_events);
+        events.extend(self.process_turn_ticks(spent_time, moved));
 
         if spent_time {
+            self.update_memory(); // the map as the hero sees it after the monsters move
             self.divine_state.prayer_timeout =
                 nethacked_core::religion::tick_prayer_timeout(self.divine_state.prayer_timeout);
         }

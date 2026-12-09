@@ -7,7 +7,8 @@ record comes out as a brace tree with symbolic names intact. Nothing is
 compiled or executed. Every symbol is validated against the identifiers the C
 headers define; an unknown symbol aborts with its source line.
 
-Usage: c_tables.py [--check]   (writes data/nethack-5.0/{objects,monsters}.toml)
+Usage: c_tables.py [--check]   (writes data/nethack-5.0/*.toml: objects, monsters, ...,
+                                 and the display symbols of include/defsym.h)
 """
 import re
 import subprocess
@@ -656,6 +657,102 @@ def direction_keys():
     return [{"key": k, "dir": d, "src": f"src/cmd.c:{line}"} for k, d in zip(m[1], dirs)]
 
 
+# ------------------------------------------------------------------ symbols
+
+def macro_params(text, macro):
+    """The parameter names of `macro`, from its #defines in defsym.h (all must agree)."""
+    found = {tuple(p.strip() for p in m[1].split(","))
+             for m in re.finditer(rf"#\s*define\s+{macro}\(([^)]*)\)", text)}
+    if len(found) != 1:
+        die(f"defsym.h: {macro} has parameter lists {sorted(found)}")
+    return list(found.pop())
+
+
+def defsym_calls(*macros):
+    """Every call of `macros` in defsym.h, in source order, as {parameter: tokens}.
+
+    Read by macro call through `cc -E`, not by line: some calls span two lines.
+    The parameter names (and so the argument order) are the ones defsym.h's own
+    #defines of each macro give.
+    """
+    text = (INC / "defsym.h").read_text()
+    params = {m: macro_params(text, m) for m in macros}
+    lines = text.replace("\\\n", " ").splitlines()
+    calls = "\n".join(line for line in lines if not line.lstrip().startswith("#"))
+    defs = "".join(f"#define {m}({', '.join(p)}) @@ CALL {{ {m}, {', '.join(p)} }}\n"
+                   for m, p in params.items())
+    where = {}
+    for n, line in enumerate(text.splitlines(), 1):
+        m = re.match(rf"\s*({'|'.join(macros)})\(.*?\b(S_\w+)", line)
+        if m:
+            where.setdefault(m[2], n)
+    out = []
+    for r in parse_records(cpp(defs + calls), "CALL"):
+        (macro,), *args = r
+        call = dict(zip(params[macro], args))
+        if call["sym"][0] not in where:
+            die(f"defsym.h: no source line for {call['sym'][0]}")
+        call["src"] = f"include/defsym.h:{where[call['sym'][0]]}"
+        out.append(call)
+    return out
+
+
+def indexed(calls, first, what):
+    """Check the C `idx` arguments run first, first+1, ... in source order."""
+    idx = [num(scalar(c["idx"], what), what) for c in calls]
+    if idx != list(range(first, first + len(idx))):
+        die(f"defsym.h: {what} indices are not {first}.. in order: {idx}")
+    return calls
+
+
+def object_classes():
+    """C `def_oc_syms[]` (drawing.c): OBJCLASS rows of defsym.h; row 0 is a placeholder."""
+    out = []
+    for c in indexed(defsym_calls("OBJCLASS", "OBJCLASS2"), 1, "OBJCLASS"):
+        w = c["src"]
+        rec = {"id": c["basename"][0].lower(), "symbol": chr(char_code(c["ch"][0], w)),
+               "name": scalar(c["name"], w), "explanation": scalar(c["explain"], w), "src": w}
+        if OBJ_GLYPH.get(rec["id"]) != rec["symbol"]:
+            die(f"{w}: {rec['id']} symbol disagrees with the OBJCLASS line scan")
+        out.append(rec)
+    return out
+
+
+def monster_classes():
+    """C `def_monsyms[]` (drawing.c): MONSYM rows of defsym.h; row 0 is a placeholder."""
+    out = []
+    for c in indexed(defsym_calls("MONSYM"), 1, "MONSYM"):
+        w = c["src"]
+        out.append({"id": c["basename"][0].lower(), "symbol": chr(char_code(c["ch"][0], w)),
+                    "explanation": scalar(c["desc"], w), "src": w})
+    return out
+
+
+def map_symbols():
+    """C `defsyms[]` (drawing.c): PCHAR and PCHAR2 rows of defsym.h, by `S_` index."""
+    out = []
+    for c in indexed(defsym_calls("PCHAR", "PCHAR2"), 0, "PCHAR"):
+        w = c["src"]
+        out.append({"id": c["sym"][0], "symbol": chr(char_code(c["ch"][0], w)),
+                    "explanation": scalar(c["desc"], w), "color": color(scalar(c["clr"], w), w),
+                    "src": w})
+    return out
+
+
+def colors():
+    """C colour indices (include/color.h): `CLR_*` below `CLR_MAX`, and `NO_COLOR`."""
+    text = (INC / "color.h").read_text()
+    out = []
+    for n, line in enumerate(text.splitlines(), 1):
+        m = re.match(r"#define\s+(CLR_\w+|NO_COLOR)\s+(\d+)", line)
+        if m and m[1] != "CLR_MAX":
+            out.append({"id": m[1].removeprefix("CLR_").lower(), "index": int(m[2]),
+                        "src": f"include/color.h:{n}"})
+    if sorted(c["index"] for c in out) != list(range(VALUES["CLR_MAX"])):
+        die(f"color.h: colours are not 0..CLR_MAX: {out}")
+    return out
+
+
 # --------------------------------------------------------------------- TOML
 
 def toml_val(v):
@@ -725,6 +822,12 @@ def main():
         "monsters.toml": to_toml("monster", mons, f"{len(mons)} monster species from include/monsters.h"),
         "commands.toml": to_toml("command", cmds, f"{len(cmds)} commands from src/cmd.c extcmdlist[]"),
         "directions.toml": to_toml("direction", direction_keys(), "direction keys from src/cmd.c sdir"),
+        "object_classes.toml": to_toml("object_class", object_classes(),
+                                       "object class symbols from src/drawing.c def_oc_syms[]"),
+        "monster_classes.toml": to_toml("monster_class", monster_classes(),
+                                        "monster class symbols from src/drawing.c def_monsyms[]"),
+        "map_symbols.toml": to_toml("map_symbol", map_symbols(), "map symbols from src/drawing.c defsyms[]"),
+        "colors.toml": to_toml("color", colors(), "colour indices from include/color.h"),
     }
     check = "--check" in sys.argv
     stale = []

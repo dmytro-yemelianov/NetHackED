@@ -18,6 +18,7 @@ pub mod mcp;
 pub mod messages;
 pub mod observation;
 pub mod rpc;
+pub mod screen;
 pub mod session;
 pub mod stdio;
 
@@ -46,6 +47,7 @@ pub use keymap::{
 pub use mcp::{handle_mcp_request, run_mcp_server};
 pub use messages::{messages_for, pack_messages, MessageRing};
 pub use observation::{ActorObservation, GameObservation, TileInspection};
+pub use screen::{Cell, CellKind, Screen};
 pub use session::AgentSession;
 
 #[cfg(test)]

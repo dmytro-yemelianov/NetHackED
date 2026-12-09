@@ -3,9 +3,9 @@
 use nethacked_data::roles::CharacterConfig;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
-use crate::ascii::render_ascii_map;
 use crate::messages::{messages_for, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
+use crate::screen::{screen_of, screen_with, Screen};
 
 /// High-level session managing an interactive agent interaction.
 ///
@@ -43,7 +43,8 @@ impl AgentSession {
         Self::from_world(world)
     }
 
-    fn from_world(world: SimulationWorld) -> Result<Self, String> {
+    fn from_world(mut world: SimulationWorld) -> Result<Self, String> {
+        world.update_memory();
         Ok(Self {
             world,
             last_events: Vec::new(),
@@ -70,6 +71,11 @@ impl AgentSession {
             .map(|p| p.coord)
     }
 
+    /// The map as the hero sees and remembers it.
+    pub fn screen(&self) -> Screen {
+        screen_of(&self.world)
+    }
+
     pub fn get_observation(&self) -> GameObservation {
         observe_world(&self.world, &self.last_events)
     }
@@ -92,6 +98,7 @@ impl AgentSession {
     /// Reset to a fresh world (new game).
     pub fn reset(&mut self, world: SimulationWorld) -> Result<(), String> {
         self.world = world;
+        self.world.update_memory();
         self.last_events.clear();
         self.ring.clear();
         Ok(())
@@ -142,7 +149,8 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
     let player_ac = player.map(|p| p.ac).unwrap_or(10);
     let is_game_over = player.map(|p| p.is_dead).unwrap_or(true);
 
-    let (_visible, detected_monsters) = world.compute_perception();
+    let perception = world.compute_perception();
+    let detected_monsters = &perception.1;
 
     let mut visible_actors = Vec::new();
     for (id, actor) in world.arena.actors.iter() {
@@ -169,7 +177,7 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
         player_max_pw: world.player_max_pw,
         player_gold: world.player_gold,
         visible_actors,
-        ascii_map: render_ascii_map(world),
+        ascii_map: screen_with(world, perception).to_text(),
         last_events: last_events.to_vec(),
         is_game_over,
     }

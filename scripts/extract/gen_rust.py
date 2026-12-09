@@ -166,18 +166,19 @@ def id_table(ty, doc, ids):
             + "".join(f"        {rs(c)},\n" for c in ids) + "    ];\n}\n\n")
 
 
-def render_monsters(mons):
+def render_monsters(mons, colors):
     names = monster_names(mons)
     return (HEADER + id_table("MonsterSpeciesId", "Monster species ids: C `PM_*` names (prefix dropped), `mons[]` order.",
                               [m["id"] for m in mons])
             + "/// The bestiary, generated from `data/nethack-5.0/monsters.toml`; index = id.\n"
             "pub static BESTIARY: &[MonsterArchetype] = &[\n"
-            + "".join(monster_entry(m, names[m["id"]]) for m in mons) + "];\n")
+            + "".join(monster_entry(m, names[m["id"]]) for m in mons) + "];\n"
+            + color_table("MONSTER_COLORS", "C `mons[].mcolor`", mons, colors))
 
 
 # -------------------------------------------------------------------- items
 
-CLASS = {"weapon": "Weapon", "armor": "Armor", "ring": "Ring", "amulet": "Amulet", "tool": "Tool",
+CLASS = {"illobj": "Illegal", "weapon": "Weapon", "armor": "Armor", "ring": "Ring", "amulet": "Amulet", "tool": "Tool",
          "food": "Food", "potion": "Potion", "scroll": "Scroll", "spbook": "Spellbook", "wand": "Wand",
          "coin": "Coin", "gem": "Gem", "rock": "Rock", "ball": "Ball", "chain": "Chain", "venom": "Venom"}
 PREFIX = {"wand": "wand of ", "ring": "ring of ", "potion": "potion of ", "scroll": "scroll of ",
@@ -280,7 +281,7 @@ def item_entry(variant, name, o, artifact=None):
 """
 
 
-def render_items(objs, arts):
+def render_items(objs, arts, colors):
     by_id = {o["id"]: o for o in objs}
     rows = [(o["id"], object_name(o), o, None) for o in objs if "name" in o]  # unnamed = extra scroll labels
     rows += [("ART_" + a["id"], a["name"], by_id[a["base"]], a) for a in arts]
@@ -292,7 +293,9 @@ def render_items(objs, arts):
             + "\n/// C `objects[].oc_skill` by id: the `P_*` name (prefix dropped, lower case)\n"
             "/// and whether C negates it (ammunition and missiles); `None` is `P_NONE`.\n"
             "pub static ITEM_SKILLS: &[Option<(&str, bool)>] = &[\n"
-            + "".join(item_skill(r[2]) for r in rows) + "];\n")
+            + "".join(item_skill(r[2]) for r in rows) + "];\n"
+            + color_table("ITEM_COLORS", "C `objects[].oc_color` (an artifact: its base object's)",
+                          [r[2] for r in rows], colors))
 
 
 def item_skill(o):
@@ -340,6 +343,43 @@ def render_roles(roles, races):
     return out + "];\n"
 
 
+# ------------------------------------------------------------------ colours
+
+def color_index(colors, name, where):
+    """A C colour name from the TOML (absent: `NO_COLOR`) -> its `include/color.h` index."""
+    return pick(colors, name or "no_color", where)
+
+
+def color_table(name, doc, records, colors):
+    rows = "".join(f"    {color_index(colors, r.get('color'), r['src'])},\n" for r in records)
+    return f"\n/// {doc} by id, as a C colour index (`include/color.h`).\npub static {name}: &[u8] = &[\n{rows}];\n"
+
+
+# ------------------------------------------------------------------ symbols
+
+def rs_char(c):
+    return "'" + {"\\": "\\\\", "'": "\\'"}.get(c, c) + "'"
+
+
+def render_symbols(ocs, mcs, maps, colors):
+    """C `def_oc_syms[]`, `def_monsyms[]` and `defsyms[]` (src/drawing.c)."""
+    out = HEADER + f"\n/// C `NO_COLOR` (include/color.h): the terminal's default colour.\npub const NO_COLOR: u8 = {colors['no_color']};\n"
+    out += "\n/// C `def_oc_syms[]` (src/drawing.c) without its placeholder row 0.\npub static OBJECT_CLASS_SYMS: &[ObjectClassSym] = &[\n"
+    for o in ocs:
+        out += (f"    ObjectClassSym {{ class: ItemClass::{pick(CLASS, o['id'], o['src'])}, symbol: {rs_char(o['symbol'])}, "
+                f"name: {rs(o['name'])}, explain: {rs(o['explanation'])} }},\n")
+    out += "];\n\n/// C `def_monsyms[]` (src/drawing.c) without its placeholder row 0.\npub static MONSTER_CLASS_SYMS: &[MonsterClassSym] = &[\n"
+    for m in mcs:
+        out += f"    MonsterClassSym {{ class: {rs(m['id'])}, symbol: {rs_char(m['symbol'])}, explain: {rs(m['explanation'])} }},\n"
+    out += "];\n\n/// C `defsyms[]` (src/drawing.c): every `PCHAR` of include/defsym.h; index = C `S_*`.\npub static MAP_SYMS: &[MapSym] = &[\n"
+    for p in maps:
+        out += (f"    MapSym {{ name: {rs(p['id'])}, symbol: {rs_char(p['symbol'])}, explain: {rs(p['explanation'])}, "
+                f"color: {color_index(colors, p.get('color'), p['src'])} }},\n")
+    out += "];\n\n/// C `enum cmap_symbols` (include/defsym.h): the `MAP_SYMS` index of each `S_*`.\n#[allow(non_upper_case_globals)]\npub mod cmap {\n"
+    out += "".join(f"    pub const {p['id']}: usize = {i};\n" for i, p in enumerate(maps))
+    return out + "}\n"
+
+
 # ----------------------------------------------------------------- commands
 
 DIRS = {"w": "West", "nw": "NorthWest", "n": "North", "ne": "NorthEast", "e": "East",
@@ -368,13 +408,17 @@ HEADER = ("// GENERATED by scripts/extract/gen_rust.py from data/nethack-5.0/*.t
 
 
 def main():
+    colors = {c["id"]: c["index"] for c in load("colors.toml", "color")}
     files = {
         "artifacts.rs": render_artifacts(load("artifacts.toml", "artifact")),
-        "monsters.rs": render_monsters(load("monsters.toml", "monster")),
+        "monsters.rs": render_monsters(load("monsters.toml", "monster"), colors),
         "commands.rs": render_commands(load("commands.toml", "command"), load("directions.toml", "direction")),
         "roles.rs": render_roles(load("roles.toml", "role"), load("races.toml", "race")),
-        "items.rs": render_items(load("objects.toml", "object"), load("artifacts.toml", "artifact"))
+        "items.rs": render_items(load("objects.toml", "object"), load("artifacts.toml", "artifact"), colors)
         + render_class_probs(load("class_probs.toml", "class_probs")),
+        "symbols.rs": render_symbols(load("object_classes.toml", "object_class"),
+                                     load("monster_classes.toml", "monster_class"),
+                                     load("map_symbols.toml", "map_symbol"), colors),
     }
     stale = []
     for name, text in files.items():

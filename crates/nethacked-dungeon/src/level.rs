@@ -23,6 +23,10 @@ pub struct DungeonLevel {
     /// C `level.flags.noteleport`; ordinary teleport restrictions are owned by the level.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub no_teleport: bool,
+    /// What the hero remembers of each cell it has seen: glyph and C colour
+    /// (C `levl[x][y].glyph`). It travels with the level.
+    #[serde(default, with = "coord_map")]
+    pub memory: HashMap<Coord, (char, u8)>,
 }
 
 impl Default for DungeonLevel {
@@ -50,6 +54,7 @@ impl DungeonLevel {
             traps: HashMap::new(),
             is_dark: false,
             no_teleport: false,
+            memory: HashMap::new(),
         }
     }
 

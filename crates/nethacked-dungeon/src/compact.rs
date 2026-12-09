@@ -113,8 +113,7 @@ pub mod compact_level {
         if wire.v != 1 {
             return Err(D::Error::custom("unsupported compact level version"));
         }
-        let w = wire.w as usize;
-        let h = wire.h as usize;
+        let (w, h) = (wire.w as usize, wire.h as usize);
         let cells = w
             .checked_mul(h)
             .ok_or_else(|| D::Error::custom("tile grid too large"))?;
@@ -167,6 +166,7 @@ pub mod compact_level {
             traps: wire.traps.into_iter().collect(),
             is_dark: wire.is_dark,
             no_teleport: wire.no_teleport,
+            memory: Default::default(),
         })
     }
 }
