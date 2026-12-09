@@ -77,9 +77,9 @@ jobs:
           ref: NetHack-5.0.0_Released
           path: NetHack-5.0.0
           sparse-checkout: |
-            include
-            src/mkobj.c
-            src/pickup.c
-            src/role.c
+            /src/
+            /include/
           sparse-checkout-cone-mode: false
       - run: python3 scripts/extract/c_tables.py --check
+      - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_logic.py
+      - run: python3 scripts/extract/c_logic.py --check
