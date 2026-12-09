@@ -73,6 +73,11 @@ pub fn get_item_archetype(id: ItemKindId) -> &'static ItemArchetype {
     &ITEM_CATALOG[id.index()]
 }
 
+/// C `objects[].oc_skill` of `id`: the `P_*` name and whether C negates it.
+pub fn item_skill(id: ItemKindId) -> Option<(&'static str, bool)> {
+    ITEM_SKILLS[id.index()]
+}
+
 /// Look up a static archetype by its catalog name.
 pub fn item_archetype_by_name(name: &str) -> Option<&'static ItemArchetype> {
     ITEM_CATALOG

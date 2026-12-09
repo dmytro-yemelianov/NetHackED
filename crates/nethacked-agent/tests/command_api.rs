@@ -232,7 +232,7 @@ fn commands_without_prompts_and_read_only_commands() {
     assert_eq!(messages, s.messages());
     assert_eq!(json(&s), before);
     assert_eq!(
-        refused(s.command(Command::Quaff, &[])),
+        refused(s.command(Command::Look, &[])),
         "Not implemented yet."
     );
     assert_eq!(refused(s.command(Command::Wait, &[Answer::Cancel])), "");

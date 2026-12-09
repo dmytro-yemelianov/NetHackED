@@ -3,6 +3,8 @@
 //! Provides first-class English (canonical NetHack) and Ukrainian (uk-UA)
 //! localized ontologies, UI strings, message formatters, and status descriptions.
 
+mod commands;
+
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 
@@ -1650,9 +1652,9 @@ impl Messages {
     /// The C `getobj` word of an item prompt, in the locale. An unknown word
     /// stays as it is.
     pub fn getobj_verb(verb: &str, locale: Locale) -> String {
-        match (locale, verb) {
-            (Locale::Uk, "zap") => "задіяти".into(),
-            _ => verb.to_string(),
+        match locale {
+            Locale::Uk => commands::getobj_verb_uk(verb).unwrap_or(verb).into(),
+            Locale::En => verb.into(),
         }
     }
 

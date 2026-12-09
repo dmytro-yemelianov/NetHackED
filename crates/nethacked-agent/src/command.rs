@@ -157,7 +157,7 @@ pub(crate) fn refuse(message: impl Into<String>) -> Reply {
 }
 
 /// What a command comes to once its prompts are answered.
-enum Plan {
+pub(crate) enum Plan {
     /// Step the world once.
     Act(ActionAst),
     /// Pass no time; show these lines.
@@ -229,7 +229,7 @@ impl AgentSession {
             Command::Zap => self.zap(answers),
             Command::Inventory => Ok(Plan::Show(Vec::new())),
             Command::PrevMsg => Ok(Plan::Show(self.messages())),
-            _ => Err(refuse(Messages::not_implemented(self.world().locale))),
+            cmd => self.arm(cmd, answers),
         }
     }
 
@@ -280,7 +280,7 @@ fn wand_dir(w: &SimulationWorld, index: usize) -> Option<WandDir> {
 
 // C: cmd.c getdir. `None` is a cancel.
 #[allow(clippy::result_large_err)]
-fn ask_direction(
+pub(crate) fn ask_direction(
     cmd: &str,
     locale: Locale,
     answers: &mut Answers,
