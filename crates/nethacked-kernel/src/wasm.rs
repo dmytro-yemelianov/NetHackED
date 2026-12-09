@@ -76,6 +76,11 @@ struct Guest<'a> {
     frame: Frame,
     budget: SharedBudget,
     limits: StoreLimits,
+    /// A panic raised by host code under `kernel.call`. On x86_64 wasmi's
+    /// interpreter handlers are `extern "sysv64"` and cannot be unwound
+    /// through, so the panic is parked here, the guest is trapped, and
+    /// `execute` resumes it once wasmi has returned.
+    panic: Option<Box<dyn std::any::Any + Send>>,
 }
 fn range(ptr: i32, len: i32, size: usize, bound: u32) -> Result<std::ops::Range<usize>> {
     let ptr = usize::try_from(ptr).map_err(|_| Error::Buffer)?;
@@ -97,6 +102,23 @@ fn host_call(
     reqlen: i32,
     resptr: i32,
     rescap: i32,
+) -> std::result::Result<i32, wasmi::Error> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        guest_call(&mut caller, slot, reqptr, reqlen, resptr, rescap)
+    }))
+    .map_err(|payload| {
+        caller.data_mut().panic = Some(payload);
+        wasmi::Error::new("host panic")
+    })
+}
+
+fn guest_call(
+    caller: &mut Caller<'_, Guest<'_>>,
+    slot: i32,
+    reqptr: i32,
+    reqlen: i32,
+    resptr: i32,
+    rescap: i32,
 ) -> i32 {
     let kernel = caller.data().kernel;
     let frame = caller.data().frame.clone();
@@ -110,16 +132,16 @@ fn host_call(
             .get_export("memory")
             .and_then(|e| e.into_memory())
             .ok_or(Error::Buffer)?;
-        let size = memory.data_size(&caller);
+        let size = memory.data_size(&*caller);
         let req = range(reqptr, reqlen, size, ep.max_request)?;
         let res = range(resptr, rescap, size, kernel.limits.payload_bytes)?;
         if res.len() < ep.max_reply as usize {
             return Err(Error::Buffer);
         }
-        let request = memory.data(&caller)[req].to_vec();
+        let request = memory.data(&*caller)[req].to_vec();
         let reply = kernel.call_slot(&frame, slot, &request, &budget)?;
         memory
-            .write(&mut caller, res.start, &reply)
+            .write(&mut *caller, res.start, &reply)
             .map_err(|_| Error::Buffer)?;
         i32::try_from(reply.len()).map_err(|_| Error::Buffer)
     })();
@@ -145,6 +167,7 @@ pub(crate) fn execute(
             frame,
             budget: budget.clone(),
             limits: store_limits(&kernel.limits),
+            panic: None,
         },
     );
     store.limiter(|guest| &mut guest.limits);
@@ -196,6 +219,9 @@ pub(crate) fn execute(
         )?;
         Ok(memory.data(&store)[output].to_vec())
     })();
+    if let Some(payload) = store.data_mut().panic.take() {
+        std::panic::resume_unwind(payload);
+    }
     budget.borrow_mut().fuel = store.get_fuel().map_err(|_| Error::Trap)?;
     outcome
 }
