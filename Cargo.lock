@@ -976,6 +976,7 @@ dependencies = [
  "nethacked-core",
  "nethacked-data",
  "nethacked-dungeon",
+ "nethacked-i18n",
  "nethacked-sim",
  "nethacked-types",
  "rand 0.8.8",

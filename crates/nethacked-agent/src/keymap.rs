@@ -1,0 +1,114 @@
+//! The default key map and the command names, after C `cmd.c`:
+//! `extcmdlist[]` and the walk keys of `sdir` with number_pad off. Both
+//! tables are generated (`nethacked_data::commands`).
+
+use nethacked_data::commands::{DIRECTION_KEYS, EXT_COMMANDS};
+use nethacked_i18n::Messages;
+use nethacked_types::{Direction, Locale};
+
+use crate::command::Command;
+
+/// The command bound to `key` (C `reset_commands`, number_pad off): a walk
+/// key of `sdir`, else the `extcmdlist[]` key. C `C('x')` is `x & 0x1f`,
+/// `M('x')` is `x | 0x80`.
+pub fn command_for_key(key: char) -> Option<Command> {
+    if let Some(dir) = walk_dir(key) {
+        return Some(Command::Move(dir));
+    }
+    let row = EXT_COMMANDS
+        .iter()
+        .find(|c| c.key.map(char::from) == Some(key))?;
+    command_for_name(row.name)
+}
+
+/// The `Command` of a C extended-command name; `None` for the names the
+/// command API does not run (`enhance`, `conduct`, `quit`, ...).
+pub fn command_for_name(name: &str) -> Option<Command> {
+    use Command::*;
+    Some(match name {
+        "wait" => Wait,
+        "search" => Search,
+        "pickup" => Pickup,
+        "drop" => Drop,
+        "wield" => Wield,
+        "wear" => Wear,
+        "puton" => PutOn,
+        "takeoff" => TakeOff,
+        "remove" => Remove,
+        "quaff" => Quaff,
+        "read" => Read,
+        "eat" => Eat,
+        "apply" => Apply,
+        "rub" => Rub,
+        "zap" => Zap,
+        "fire" => Fire,
+        "kick" => Kick,
+        "open" => Open,
+        "close" => Close,
+        "untrap" => Untrap,
+        "engrave" => Engrave,
+        "pray" => Pray,
+        "pay" => Pay,
+        "offer" => Offer,
+        "up" => Up,
+        "down" => Down,
+        "cast" => Cast,
+        "quiver" => Quiver,
+        "ride" => Ride,
+        "inventory" => Inventory,
+        "look" => Look,
+        "glance" => Glance,
+        "whatis" => WhatIs,
+        "prevmsg" => PrevMsg,
+        _ => Move(move_dir(name)?),
+    })
+}
+
+/// Every `(key, command)` C binds by default.
+pub fn default_keymap() -> Vec<(char, Command)> {
+    let walk = DIRECTION_KEYS
+        .iter()
+        .filter_map(|&(key, _)| Some((key, Command::Move(walk_dir(key)?))));
+    let table = EXT_COMMANDS.iter().filter_map(|c| {
+        let key = char::from(c.key?);
+        let cmd = command_for_name(c.name).filter(|_| walk_dir(key).is_none())?;
+        Some((key, cmd))
+    });
+    walk.chain(table).collect()
+}
+
+/// C's description of `cmd` (`extcmdlist[]`), localized.
+pub fn command_help(cmd: &Command, locale: Locale) -> String {
+    let row = EXT_COMMANDS
+        .iter()
+        .find(|c| command_for_name(c.name).as_ref() == Some(cmd));
+    row.map_or_else(String::new, |c| {
+        Messages::command_help(c.name, c.description, locale)
+    })
+}
+
+/// C's text for an unknown `#name` (tty `tty_get_ext_cmd`).
+pub fn unknown_command_text(name: &str, locale: Locale) -> String {
+    Messages::unknown_extended_command(name, locale)
+}
+
+/// The walk direction of `key`: C binds the first `N_DIRS` keys of `sdir`.
+fn walk_dir(key: char) -> Option<Direction> {
+    let &(_, dir) = DIRECTION_KEYS.iter().find(|(k, _)| *k == key)?;
+    (!matches!(dir, Direction::Up | Direction::Down)).then_some(dir)
+}
+
+/// The direction of a C `move<dir>` command name.
+fn move_dir(name: &str) -> Option<Direction> {
+    Some(match name.strip_prefix("move")? {
+        "west" => Direction::West,
+        "northwest" => Direction::NorthWest,
+        "north" => Direction::North,
+        "northeast" => Direction::NorthEast,
+        "east" => Direction::East,
+        "southeast" => Direction::SouthEast,
+        "south" => Direction::South,
+        "southwest" => Direction::SouthWest,
+        _ => return None,
+    })
+}

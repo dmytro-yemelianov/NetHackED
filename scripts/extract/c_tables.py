@@ -79,7 +79,7 @@ def cpp(source: str) -> str:
     return r.stdout
 
 
-TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])\'|0x[0-9a-fA-F]+[UL]*|\d+[UL]*|[A-Za-z_]\w*|@@|[{}(),|*+\-]|\S')
+TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\[0-7]{1,3}|\\.|[^\'\\])\'|0x[0-9a-fA-F]+[UL]*|\d+[UL]*|[A-Za-z_]\w*|@@|[{}(),|*+\-]|\S')
 
 
 def parse_records(text: str, tag: str):
@@ -583,6 +583,79 @@ def roles_races(objs, mons, arts):
     return roles, races
 
 
+# ----------------------------------------------------------------- commands
+
+def char_code(lit, where):
+    """A C char literal ('a', '\\\\', '\\177', '\\0') -> its byte."""
+    s = bytes(lit[1:-1], "utf-8").decode("unicode_escape")
+    if len(s) != 1:
+        die(f"{where}: bad char literal {lit}")
+    return ord(s)
+
+
+def class_syms():
+    """`X_SYM` -> its default char, from the OBJCLASS rows of defsym.h."""
+    text = (INC / "defsym.h").read_text()
+    syms = {m[2] + "_SYM": m[1] for m in re.finditer(r"OBJCLASS\(\s*\d+,\s*'(.)',\s*(\w+)", text)}
+    syms.update({m[2]: m[1] for m in re.finditer(r"OBJCLASS2\(\s*\d+,\s*'(.)',\s*\w+,\s*(\w+)", text)})
+    return syms
+
+
+def key_code(toks, where, syms):
+    """C key: 'c', C('c') (c & 0x1f), M('c') (c | 0x80) or X_SYM -> its byte (0: none)."""
+    t = [x for x in toks if x not in ("(", ")")]
+    if len(t) == 2 and t[0] in ("C", "M") and t[1].startswith("'"):
+        c = char_code(t[1], where)
+        return c & 0x1F if t[0] == "C" else c | 0x80
+    if len(t) == 1 and t[0].startswith("'"):
+        return char_code(t[0], where)
+    if len(t) == 1 and t[0] in syms:
+        return ord(syms[t[0]])
+    die(f"{where}: cannot read key {toks}")
+
+
+def c_string(toks, where):
+    t = [x for x in toks if x not in ("(", ")")]
+    return None if t in (["NULL"], ["char", "*", "0"]) else scalar(toks, where)
+
+
+def ext_commands():
+    """C `extcmdlist[]` (src/cmd.c): every command's key, name and description."""
+    path = C / "src" / "cmd.c"
+    body, line = c_array(path, "extcmdlist[] =")
+    lines = path.read_text().splitlines()
+    syms = class_syms()
+    (tree,) = parse_records(cpp("@@ CMDS " + body), "CMDS")
+    out, keys = [], set()
+    for r in tree:
+        if len(r) != 6:
+            continue  # trailing comma
+        w = f"cmd.c extcmdlist[{len(out)}]"
+        name = c_string(r[1], w)
+        if name is None:
+            continue  # sentinel
+        key = key_code(r[0], w, syms)
+        if key and key in keys:
+            die(f"{w}: key {key:#x} bound twice")
+        keys.add(key)
+        src = next(n for n in range(line, len(lines) + 1) if f'"{name}"' in lines[n - 1])
+        out.append({"name": name, "key": key or None, "description": c_string(r[2], w),
+                    "src": f"src/cmd.c:{src}"})
+    return out
+
+
+def direction_keys():
+    """C `sdir` (cmd.c reset_commands, number_pad off) in `enum movementdirs` order."""
+    text = (C / "src" / "cmd.c").read_text()
+    m = re.search(r'static const char sdir\[\] = "([^"]*)"', text)
+    line = text.count("\n", 0, m.start()) + 1
+    body = re.search(r"enum movementdirs \{(.*?)\}", (INC / "hack.h").read_text(), re.S)[1]
+    dirs = [d[4:].lower() for d in re.findall(r"\b(DIR_\w+)", body) if d != "DIR_ERR"]
+    if len(dirs) != len(m[1]):
+        die(f"sdir has {len(m[1])} keys for {len(dirs)} directions")
+    return [{"key": k, "dir": d, "src": f"src/cmd.c:{line}"} for k, d in zip(m[1], dirs)]
+
+
 # --------------------------------------------------------------------- TOML
 
 def toml_val(v):
@@ -643,12 +716,15 @@ def main():
             if o["class"] in order:
                 die(f"object class {o['class']} not contiguous at {o['id']}")
             order.append(o["class"])
+    cmds = ext_commands()
     files = {
         "objects.toml": to_toml("object", objs, f"{len(objs)} object types from include/objects.h"),
         "artifacts.toml": to_toml("artifact", arts, f"{len(arts)} artifacts from include/artilist.h"),
         "class_probs.toml": to_toml("class_probs", class_probs(), "object class probabilities from src/mkobj.c"),
         **dict(zip(("roles.toml", "races.toml"), (to_toml(t, recs, f"{t}s from src/role.c") for t, recs in zip(("role", "race"), roles_races(objs, mons, arts))))),
         "monsters.toml": to_toml("monster", mons, f"{len(mons)} monster species from include/monsters.h"),
+        "commands.toml": to_toml("command", cmds, f"{len(cmds)} commands from src/cmd.c extcmdlist[]"),
+        "directions.toml": to_toml("direction", direction_keys(), "direction keys from src/cmd.c sdir"),
     }
     check = "--check" in sys.argv
     stale = []

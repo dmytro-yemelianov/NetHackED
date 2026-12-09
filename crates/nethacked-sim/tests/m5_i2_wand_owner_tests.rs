@@ -1,3 +1,4 @@
+#![cfg(feature = "owner-runtime")]
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_core::ActionAst;
 use nethacked_sim::{

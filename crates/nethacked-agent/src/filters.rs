@@ -1,0 +1,306 @@
+//! The getobj callbacks of the item commands, as [`Fit`], and each
+//! command's [`ItemQuery`].
+//!
+//! The core keeps no identification state: every object counts as seen and
+//! known (C `dknown`, `oc_name_known`). Polymorphed forms (C `canwearobj`,
+//! `is_edible` for metallivores) and rings, blindfolds and the secondary
+//! weapon, which the core does not wear, are left out.
+
+use nethacked_arena::{ItemId, ItemRecord};
+use nethacked_core::ac::ArmorSlot;
+use nethacked_data::{item_skill, ItemDef, ItemKindId as K};
+use nethacked_sim::SimulationWorld;
+use nethacked_types::{BranchId, ItemClass as C};
+
+use crate::getobj::{carried_ids, Fit, ItemQuery};
+
+const fn query(
+    verb: &'static str,
+    fit: fn(&SimulationWorld, usize) -> Fit,
+    prompt_always: bool,
+    allow_hands: bool,
+) -> ItemQuery {
+    ItemQuery {
+        verb,
+        fit,
+        prompt_always,
+        allow_hands,
+    }
+}
+
+pub(crate) const DROP: ItemQuery = query("drop", any_obj_ok, true, false);
+pub(crate) const WIELD: ItemQuery = query("wield", wield_ok, true, true);
+pub(crate) const WEAR: ItemQuery = query("wear", wear_ok, false, false);
+pub(crate) const PUT_ON: ItemQuery = query("put on", puton_ok, false, false);
+pub(crate) const TAKE_OFF: ItemQuery = query("take off", takeoff_ok, false, false);
+pub(crate) const REMOVE: ItemQuery = query("remove", remove_ok, false, false);
+pub(crate) const DRINK: ItemQuery = query("drink", drink_ok, false, false);
+pub(crate) const READ: ItemQuery = query("read", read_ok, true, false);
+pub(crate) const EAT: ItemQuery = query("eat", eat_ok, false, false);
+pub(crate) const APPLY: ItemQuery = query("use or apply", apply_ok, false, false);
+pub(crate) const RUB: ItemQuery = query("rub", rub_ok, false, false);
+pub(crate) const OFFER: ItemQuery = query("sacrifice", offer_ok, false, false);
+/// `-` is offered only with something quivered (C `ready_ok(NULL)`).
+pub(crate) const READY: ItemQuery = query("ready", ready_ok, true, false);
+pub(crate) const STYLUS: ItemQuery = query("write with", stylus_ok, true, true);
+
+/// C `P_BOW`..`P_CROSSBOW`, the launcher skills.
+const LAUNCHER_SKILLS: [&str; 3] = ["bow", "sling", "crossbow"];
+/// C `is_graystone`.
+const GRAYSTONES: [K; 4] = [K::LUCKSTONE, K::LOADSTONE, K::FLINT, K::TOUCHSTONE];
+
+/// A carried item with its id and ruleset entry.
+struct Obj<'w> {
+    id: ItemId,
+    item: &'w ItemRecord,
+    def: Option<&'w ItemDef>,
+}
+
+fn obj(w: &SimulationWorld, index: usize) -> Option<Obj<'_>> {
+    let id = *carried_ids(w).get(index)?;
+    let item = w.arena.items.get(id)?;
+    let def = w.ruleset.item(&item.name);
+    Some(Obj { id, item, def })
+}
+
+impl Obj<'_> {
+    fn kind(&self) -> Option<K> {
+        self.def.and_then(|d| d.id)
+    }
+
+    fn is(&self, kinds: &[K]) -> bool {
+        self.kind().is_some_and(|k| kinds.contains(&k))
+    }
+
+    fn skill(&self) -> Option<(&'static str, bool)> {
+        self.kind().and_then(item_skill)
+    }
+
+    /// Weapon or tool of one of these (positive) skills.
+    fn uses_skill(&self, skills: &[&str]) -> bool {
+        matches!(self.item.class, C::Weapon | C::Tool)
+            && matches!(self.skill(), Some((s, false)) if skills.contains(&s))
+    }
+
+    /// C `is_ammo`.
+    fn is_ammo(&self) -> bool {
+        matches!(self.item.class, C::Weapon | C::Gem)
+            && matches!(self.skill(), Some((s, true)) if LAUNCHER_SKILLS.contains(&s))
+    }
+
+    /// C `is_launcher`.
+    fn is_launcher(&self) -> bool {
+        self.item.class == C::Weapon && self.uses_skill(&LAUNCHER_SKILLS)
+    }
+}
+
+/// Worn as armor or an accessory (C `W_ARMOR | W_ACCESSORY`).
+pub(crate) fn is_worn(w: &SimulationWorld, id: ItemId) -> bool {
+    w.equipment.armor.iter().any(|(_, worn)| *worn == id) || w.equipment.amulet == Some(id)
+}
+
+/// C `do_wear.c count_worn_stuff`: the worn armor pieces (cloak, suit and
+/// shirt count as the outermost one) and the worn accessories.
+pub(crate) fn worn_stuff(w: &SimulationWorld) -> (Vec<ItemId>, Vec<ItemId>) {
+    use ArmorSlot::*;
+    let eq = &w.equipment;
+    let outer = [Cloak, Suit, Shirt].into_iter().find_map(|s| eq.worn(s));
+    let armor = [Helmet, Shield, Gloves, Boots]
+        .into_iter()
+        .filter_map(|s| eq.worn(s));
+    (
+        armor.chain(outer).collect(),
+        eq.amulet.into_iter().collect(),
+    )
+}
+
+/// C `do_wear.c inaccessible_equipment` for armor: a suit under a cloak, a
+/// shirt under a suit or cloak.
+fn covered(w: &SimulationWorld, id: ItemId) -> bool {
+    let eq = &w.equipment;
+    let cloak = eq.worn(ArmorSlot::Cloak).is_some();
+    let suit = eq.worn(ArmorSlot::Suit);
+    (suit == Some(id) && cloak)
+        || (eq.worn(ArmorSlot::Shirt) == Some(id) && (cloak || suit.is_some()))
+}
+
+// C: invent.c any_obj_ok
+fn any_obj_ok(_: &SimulationWorld, _: usize) -> Fit {
+    Fit::Suggest
+}
+
+// C: wield.c wield_ok
+fn wield_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    match o.item.class {
+        C::Coin => Fit::Exclude,
+        C::Weapon => Fit::Suggest,
+        C::Tool if o.skill().is_some() => Fit::Suggest, // is_weptool
+        _ => Fit::Downplay,
+    }
+}
+
+// C: wield.c ready_ok
+fn ready_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    if w.wielded_item == Some(o.id) {
+        return if o.item.quantity == 1 {
+            Fit::Downplay
+        } else {
+            Fit::Suggest
+        };
+    }
+    if o.is_ammo() {
+        // C ammo_and_launcher(obj, uwep)
+        let launcher = w.wielded_item.and_then(|id| w.arena.items.get(id));
+        let launcher = launcher.and_then(|l| w.ruleset.item(&l.name)?.id);
+        let skill = launcher.and_then(item_skill);
+        let fits = matches!((skill, o.skill()), (Some((l, false)), Some((a, true))) if l == a);
+        return if fits { Fit::Suggest } else { Fit::Downplay };
+    }
+    match o.item.class {
+        _ if o.is_launcher() => Fit::Downplay,
+        C::Weapon | C::Coin => Fit::Suggest,
+        _ => Fit::Downplay,
+    }
+}
+
+// C: do_wear.c equip_ok
+fn equip_ok(w: &SimulationWorld, index: usize, removing: bool, accessory: bool) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    if removing != is_worn(w, o.id) {
+        return Fit::ExcludeSelectable; // C GETOBJ_EXCLUDE_INACCESS
+    }
+    let armor = o.item.class == C::Armor;
+    let extra = o.is(&[K::MEAT_RING, K::BLINDFOLD, K::TOWEL, K::LENSES]);
+    if !(armor || matches!(o.item.class, C::Ring | C::Amulet) || extra) {
+        return Fit::Exclude;
+    }
+    if accessory == armor {
+        return Fit::Downplay;
+    }
+    if removing && covered(w, o.id) {
+        return Fit::ExcludeSelectable;
+    }
+    Fit::Suggest
+}
+
+// C: do_wear.c puton_ok
+fn puton_ok(w: &SimulationWorld, index: usize) -> Fit {
+    equip_ok(w, index, false, true)
+}
+
+// C: do_wear.c remove_ok
+fn remove_ok(w: &SimulationWorld, index: usize) -> Fit {
+    equip_ok(w, index, true, true)
+}
+
+// C: do_wear.c wear_ok
+fn wear_ok(w: &SimulationWorld, index: usize) -> Fit {
+    equip_ok(w, index, false, false)
+}
+
+// C: do_wear.c takeoff_ok
+fn takeoff_ok(w: &SimulationWorld, index: usize) -> Fit {
+    equip_ok(w, index, true, false)
+}
+
+/// Suggest items of `classes`, `other` for the rest.
+fn by_class(w: &SimulationWorld, index: usize, classes: &[C], other: Fit) -> Fit {
+    match obj(w, index) {
+        Some(o) if classes.contains(&o.item.class) => Fit::Suggest,
+        Some(_) => other,
+        None => Fit::Exclude,
+    }
+}
+
+// C: potion.c drink_ok
+fn drink_ok(w: &SimulationWorld, index: usize) -> Fit {
+    by_class(w, index, &[C::Potion], Fit::Exclude)
+}
+
+// C: read.c read_ok
+fn read_ok(w: &SimulationWorld, index: usize) -> Fit {
+    by_class(w, index, &[C::Scroll, C::Spellbook], Fit::Downplay)
+}
+
+// C: eat.c eat_ok, is_edible
+pub(crate) fn eat_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    let unique = o.def.is_some_and(|d| d.unique);
+    match o.item.class {
+        C::Food if !unique => Fit::Suggest,
+        C::Coin => Fit::Exclude,
+        _ => Fit::ExcludeSelectable,
+    }
+}
+
+// C: apply.c apply_ok
+fn apply_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    let tool_like = o.uses_skill(&["pick_axe", "axe", "polearms", "lance"])
+        || o.is(&[K::BULLWHIP, K::ART_SNICKERSNEE]);
+    match o.item.class {
+        C::Tool | C::Wand | C::Spellbook => Fit::Suggest,
+        C::Coin => Fit::Downplay,
+        C::Weapon if tool_like => Fit::Suggest,
+        _ if o.is(&[K::POT_OIL, K::CREAM_PIE, K::EUCALYPTUS_LEAF]) => Fit::Suggest,
+        _ if o.is(&[K::LUMP_OF_ROYAL_JELLY, K::TOUCHSTONE]) => Fit::Suggest,
+        // A banana while hallucinating (C GETOBJ_DOWNPLAY) is not in the core.
+        _ => Fit::ExcludeSelectable,
+    }
+}
+
+// C: apply.c rub_ok
+fn rub_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    let lamp = o.is(&[K::OIL_LAMP, K::MAGIC_LAMP, K::BRASS_LANTERN]);
+    if lamp || o.is(&GRAYSTONES) || o.is(&[K::LUMP_OF_ROYAL_JELLY]) {
+        Fit::Suggest
+    } else {
+        Fit::Exclude
+    }
+}
+
+// C: eat.c offer_ok
+fn offer_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    let amulet = o.item.class == C::Amulet;
+    if !amulet && o.item.class != C::Food {
+        return Fit::Exclude;
+    }
+    let corpse = o.item.corpse_species.is_some() || o.is(&[K::CORPSE]);
+    if !corpse && !o.is(&[K::AMULET_OF_YENDOR, K::FAKE_AMULET_OF_YENDOR]) {
+        return Fit::ExcludeSelectable;
+    }
+    if (w.current_branch == BranchId::AstralPlane) != amulet {
+        return Fit::Downplay;
+    }
+    Fit::Suggest
+}
+
+// C: engrave.c stylus_ok
+fn stylus_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    match o.item.class {
+        C::Weapon | C::Wand | C::Gem | C::Ring => Fit::Suggest,
+        C::Tool if o.is(&[K::TOWEL, K::MAGIC_MARKER]) => Fit::Suggest,
+        _ => Fit::Downplay,
+    }
+}

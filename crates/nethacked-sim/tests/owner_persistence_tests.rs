@@ -1,4 +1,5 @@
 //! Native boundary fixtures derived from billing SAVE1 and object_timer_tests.
+#![cfg(feature = "owner-runtime")]
 use std::sync::Arc;
 
 use nethacked_arena::{ItemId, ItemLocation};

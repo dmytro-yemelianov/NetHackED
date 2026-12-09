@@ -7,11 +7,14 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{ac::ArmorSlot, ActionAst};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
-use nethacked_sim::actions::equipment::{worn_amulet_confers_lifesaving, EquipmentState};
+use nethacked_sim::actions::equipment::worn_amulet_confers_lifesaving;
+#[cfg(feature = "owner-runtime")]
 use nethacked_sim::owner_persistence::{
     OwnerBridge, OwnerBridgeConfig, OwnerGameSession, PreparedNativeImport,
 };
-use nethacked_sim::{Buc, Coord, Direction, GameEvent, SimulationWorld, Tile};
+#[cfg(feature = "owner-runtime")]
+use nethacked_sim::{actions::equipment::EquipmentState, Coord, Tile};
+use nethacked_sim::{Buc, Direction, GameEvent, SimulationWorld};
 use nethacked_types::{ItemDefinition, PolymorphForm};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -92,6 +95,7 @@ fn set_polymorphed(world: &mut SimulationWorld, form: (i32, i32), base: (i32, i3
 
 // ---- helpers copied from runtime/tests/game_session.rs ----
 
+#[cfg(feature = "owner-runtime")]
 fn clean_world(seed: u64) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
@@ -115,6 +119,7 @@ fn clean_world(seed: u64) -> SimulationWorld {
     w
 }
 
+#[cfg(feature = "owner-runtime")]
 fn oracle_json(w: &SimulationWorld) -> serde_json::Value {
     let mut v: serde_json::Value = serde_json::from_str(&w.to_save_json().unwrap()).unwrap();
     if let Some(obj) = v.as_object_mut() {
@@ -123,6 +128,7 @@ fn oracle_json(w: &SimulationWorld) -> serde_json::Value {
     v
 }
 
+#[cfg(feature = "owner-runtime")]
 /// One action through the facade and the legacy dispatcher: equal returned
 /// events, cumulative event log and full native state (RNG included).
 fn facade_oracle_step(
@@ -149,6 +155,7 @@ fn facade_oracle_step(
 // ---- EQ02 helpers ----
 
 #[derive(Clone, Copy)]
+#[cfg_attr(not(feature = "owner-runtime"), allow(dead_code))]
 enum Step {
     Wear(ItemId),
     Remove(ItemId),
@@ -243,6 +250,7 @@ fn save_value(sim: &SimulationWorld) -> serde_json::Value {
     serde_json::from_str(&sim.to_save_json().unwrap()).unwrap()
 }
 
+#[cfg(feature = "owner-runtime")]
 fn traversal_config(sim: &SimulationWorld) -> OwnerBridgeConfig {
     OwnerBridgeConfig::new(sim.ruleset.clone(), sim.ruleset_ref.clone())
         .unwrap()
@@ -492,6 +500,7 @@ fn eq02_f07_suit_and_cloak_are_independent_of_the_amulet() {
     assert_eq!(sim.compute_hero_ac(), ac);
 }
 
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn eq02_f08_old_payload_without_amulet_is_byte_identical() {
     // SL-1: a pre-change Equipment payload decodes and re-encodes unchanged.
@@ -524,6 +533,7 @@ fn eq02_f08_old_payload_without_amulet_is_byte_identical() {
     assert_eq!(exported.equipment.worn_amulet(), None);
 }
 
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn eq02_f08_worn_amulet_survives_save_load_and_owner_capture() {
     // SL-2.
@@ -581,6 +591,7 @@ fn eq02_f08_absent_keys_load_as_no_worn_amulet() {
     );
 }
 
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn eq02_f08_stale_amulet_imports_like_a_stale_suit() {
     // SL-4.
@@ -655,10 +666,12 @@ fn eq02_f11_destroyed_amulet_clears_at_once_and_reconciles() {
 
 // ---- F-EQ02-09 (facade route parity) ----
 
+#[cfg(feature = "owner-runtime")]
 fn carry(w: &mut SimulationWorld, kind: ItemKindId, buc: Buc) -> ItemId {
     add_buc(w, kind, buc)
 }
 
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn eq02_f09_facade_matches_legacy_for_the_f01_to_f07_scripts() {
     let mut w = clean_world(804);
@@ -720,6 +733,7 @@ fn eq02_f09_facade_matches_legacy_for_the_f01_to_f07_scripts() {
     assert!(!injected.hero_is_lifesaved());
 }
 
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn eq02_f09_facade_matches_legacy_for_injected_quiver_and_polymorph() {
     // F-07 defensive bound: a stale quiver holding the worn amulet.
@@ -750,6 +764,7 @@ fn eq02_f09_facade_matches_legacy_for_injected_quiver_and_polymorph() {
 
 /// R-EQ02-2(a): CancelZapSelection is the only route to the sparse I1
 /// collector (`default_commands.rs` snapshot); a missed id drops the amulet.
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn eq02_f09_sparse_i1_cancel_frame_keeps_the_worn_amulet() {
     let mut w = clean_world(804);
@@ -773,6 +788,7 @@ fn eq02_f09_sparse_i1_cancel_frame_keeps_the_worn_amulet() {
 
 /// R-EQ02-2(b): `OwnerBridge::tick_dressing` reaches both sparse dressing
 /// collectors (snapshot and accounting); they must agree and keep the amulet.
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn eq02_f09_sparse_dressing_tick_keeps_the_worn_amulet() {
     for dressing in [false, true] {
@@ -806,6 +822,7 @@ fn eq02_f09_sparse_dressing_tick_keeps_the_worn_amulet() {
 
 /// Stale amulet vs stale suit on the facade: install does not admit, and the
 /// first step's reconcile clears either stale slot exactly like legacy.
+#[cfg(feature = "owner-runtime")]
 #[test]
 fn eq02_f09_stale_amulet_matches_stale_suit_on_the_facade() {
     for amulet in [true, false] {
