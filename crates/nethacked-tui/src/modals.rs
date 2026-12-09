@@ -221,67 +221,71 @@ pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) 
     Ok(())
 }
 
+const ENHANCE_SKILLS: [(SkillClass, &str); 7] = [
+    (SkillClass::Dagger, "Dagger"),
+    (SkillClass::ShortSword, "Short Sword"),
+    (SkillClass::LongSword, "Long Sword"),
+    (SkillClass::Bow, "Bow"),
+    (SkillClass::Crossbow, "Crossbow"),
+    (SkillClass::Club, "Club"),
+    (SkillClass::BareHanded, "Bare Handed"),
+];
+
+fn draw_enhance_modal(stdout: &mut Stdout, world: &SimulationWorld) -> io::Result<()> {
+    let (ox, oy) = screen_offsets();
+    execute!(stdout, Clear(ClearType::All))?;
+    let loc = world.locale;
+    let title = Messages::enhance_title(world.hero.skills.available_slots, loc);
+
+    execute!(
+        stdout,
+        MoveTo(ox + 2, oy + 1),
+        SetForegroundColor(Color::Cyan),
+        Print(title),
+        ResetColor
+    )?;
+
+    for (idx, (skill_cls, name)) in ENHANCE_SKILLS.iter().enumerate() {
+        let letter = (b'a' + idx as u8) as char;
+        let current_lvl = world
+            .hero
+            .skills
+            .skills
+            .get(skill_cls)
+            .copied()
+            .unwrap_or(SkillLevel::Unskilled);
+        let to_hit = skill_to_hit_bonus(current_lvl);
+        let dmg = skill_damage_bonus(current_lvl);
+        let lvl_name = format!("{current_lvl:?}");
+
+        let desc =
+            format!("  [{letter}] {name:<14} : {lvl_name:<9} (To-Hit: {to_hit:+2}, Dmg: {dmg:+2})");
+        execute!(
+            stdout,
+            MoveTo(ox + 2, oy + 3 + idx as u16),
+            SetForegroundColor(Color::White),
+            Print(desc),
+            ResetColor
+        )?;
+    }
+
+    let prompt = t("tui.enhance_prompt", loc);
+    execute!(
+        stdout,
+        MoveTo(ox + 2, oy + 14),
+        SetForegroundColor(Color::Yellow),
+        Print(prompt),
+        ResetColor
+    )?;
+    Ok(())
+}
+
 pub(crate) fn show_enhance_modal(
     stdout: &mut Stdout,
     world: &mut SimulationWorld,
 ) -> io::Result<()> {
     loop {
-        let (ox, oy) = screen_offsets();
-        execute!(stdout, Clear(ClearType::All))?;
-        let loc = world.locale;
-        let title = Messages::enhance_title(world.hero.skills.available_slots, loc);
-
-        execute!(
-            stdout,
-            MoveTo(ox + 2, oy + 1),
-            SetForegroundColor(Color::Cyan),
-            Print(title),
-            ResetColor
-        )?;
-
-        let all_skills = [
-            (SkillClass::Dagger, "Dagger"),
-            (SkillClass::ShortSword, "Short Sword"),
-            (SkillClass::LongSword, "Long Sword"),
-            (SkillClass::Bow, "Bow"),
-            (SkillClass::Crossbow, "Crossbow"),
-            (SkillClass::Club, "Club"),
-            (SkillClass::BareHanded, "Bare Handed"),
-        ];
-
-        for (idx, (skill_cls, name)) in all_skills.iter().enumerate() {
-            let letter = (b'a' + idx as u8) as char;
-            let current_lvl = world
-                .hero
-                .skills
-                .skills
-                .get(skill_cls)
-                .copied()
-                .unwrap_or(SkillLevel::Unskilled);
-            let to_hit = skill_to_hit_bonus(current_lvl);
-            let dmg = skill_damage_bonus(current_lvl);
-            let lvl_name = format!("{current_lvl:?}");
-
-            let desc = format!(
-                "  [{letter}] {name:<14} : {lvl_name:<9} (To-Hit: {to_hit:+2}, Dmg: {dmg:+2})"
-            );
-            execute!(
-                stdout,
-                MoveTo(ox + 2, oy + 3 + idx as u16),
-                SetForegroundColor(Color::White),
-                Print(desc),
-                ResetColor
-            )?;
-        }
-
-        let prompt = t("tui.enhance_prompt", loc);
-        execute!(
-            stdout,
-            MoveTo(ox + 2, oy + 14),
-            SetForegroundColor(Color::Yellow),
-            Print(prompt),
-            ResetColor
-        )?;
+        draw_enhance_modal(stdout, world)?;
 
         if let Event::Key(key) = event::read()? {
             if key.kind != KeyEventKind::Press {
@@ -298,7 +302,7 @@ pub(crate) fn show_enhance_modal(
                 KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char(' ') => break,
                 KeyCode::Char(c) if ('a'..='g').contains(&c) => {
                     let idx = (c as u8 - b'a') as usize;
-                    if let Some((skill_cls, _)) = all_skills.get(idx) {
+                    if let Some((skill_cls, _)) = ENHANCE_SKILLS.get(idx) {
                         let _ = enhance_skill(&mut world.hero.skills, *skill_cls);
                     }
                 }
