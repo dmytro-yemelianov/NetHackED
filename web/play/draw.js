@@ -57,7 +57,7 @@ export function draw() {
   if (state.mode === 'pick') {
     lines.push(...pickScreen());
   } else {
-    const msg = state.messages.length ? `${state.messages[0]}${state.messages.length > 1 ? STR.more : ''}` : state.message;
+    const msg = state.messages.length ? state.messages[0] : state.message;
     lines.push(pad(msg));
     const map = state.session.render_ascii().split('\n');
     for (let y = 0; y < 21; y++) lines.push(pad(map[y] ?? ''));

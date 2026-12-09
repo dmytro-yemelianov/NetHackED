@@ -3,15 +3,16 @@
 //! Enables zero-install in-browser NetHack gameplay and remote agent control.
 
 use nethacked_agent::{
-    parse_action, parse_character, render_ascii_map, run_seed_games, summarize, ActionArgs,
-    AgentSession, RunResult,
+    parse_action, parse_character, render_ascii_map, run_seed_games, summarize, AgentSession,
+    RunResult,
 };
 use nethacked_data::roles::{CharacterConfig, RoleId};
-use nethacked_types::Coord;
 use wasm_bindgen::prelude::*;
 
+mod command;
 mod packs;
 pub mod pixel;
+use command::{action_args_for, INDEX_ACTIONS};
 pub use packs::*;
 #[cfg(target_arch = "wasm32")]
 pub use pixel::PixelScreen;
@@ -21,52 +22,6 @@ pub use pixel::PixelScreen;
 pub fn wasm_start() {
     #[cfg(target_arch = "wasm32")]
     console_error_panic_hook::set_once();
-}
-
-/// Actions whose argument is an inventory/spell index or amount.
-const INDEX_ACTIONS: &[&str] = &[
-    "drop",
-    "wield",
-    "eat",
-    "quaff",
-    "read",
-    "rub",
-    "price_check",
-    "appraise",
-    "apply",
-    "light",
-    "sacrifice",
-    "donate",
-];
-/// Actions whose argument is a direction.
-const DIRECTION_ACTIONS: &[&str] = &[
-    "move",
-    "cast",
-    "zap",
-    "fire",
-    "kick",
-    "open_door",
-    "close_door",
-    "untrap",
-];
-/// Actions whose argument is free text.
-const TEXT_ACTIONS: &[&str] = &["wish", "engrave", "dip"];
-
-/// Map a raw string argument onto the shared [`ActionArgs`] fields for `action`.
-fn action_args_for(action: &str, arg: Option<String>, player: Option<Coord>) -> ActionArgs {
-    let a = action.trim().to_lowercase();
-    let mut args = ActionArgs {
-        player,
-        ..ActionArgs::default()
-    };
-    if INDEX_ACTIONS.contains(&a.as_str()) {
-        args.index = arg.and_then(|s| s.trim().parse::<usize>().ok());
-    } else if DIRECTION_ACTIONS.contains(&a.as_str()) {
-        args.direction = arg;
-    } else if TEXT_ACTIONS.contains(&a.as_str()) {
-        args.text = arg;
-    }
-    args
 }
 
 #[wasm_bindgen]
