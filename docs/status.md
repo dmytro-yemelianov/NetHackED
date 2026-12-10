@@ -19,9 +19,9 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | Gate 0 | | | done | 884c91b | merged · Cw 760cf80 · pushed · CI green (run 48617741381) |
 | S1a | sim | Opus | done | 8ed20c0 | goldens: one arena run and the combat family changed (death line, HP 0 at death) |
 | S1b | sim | Opus | done | a8f8cee | goldens unchanged (1,162 logs compared); sustain ability and polymorph forms not modelled |
-| S1c | sim | Opus | running |  | experience |
+| S1c | sim | Opus | done | f481973 | C starting HP and Pw moved all three golden families; six asserts in agent and wasm fixed (0b79b71, ba990be) |
 | A1a | agent | Opus | done | afc7918 | DYWYPI and dumplog 🟡; high-score rules from topten.c |
-| A1b | agent | Opus | todo | | status line; after S1c |
+| A1b | agent | Opus | running |  | status line; after S1c |
 | T1 | terminal | Sonnet | done | a276576 | save, restore and welcome seen in a pty; refused restore not run |
 | W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
 | Gate 1 | | | todo | | merged · Cw · pushed · CI |
@@ -31,7 +31,7 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | T2 | terminal | Sonnet | todo | | status, endings, high scores |
 | W2 | browser | Sonnet | todo | | status, endings, high scores |
 | Gate 2 | | | todo | | merged · Cw · pushed · CI |
-| R | | Opus | todo | | review, repairs, PR |
+| R | | Fable | todo | | review, repairs, PR |
 | V | orchestrator | | todo | | release v0.5.0 |
 
 ## Open, for later milestones
