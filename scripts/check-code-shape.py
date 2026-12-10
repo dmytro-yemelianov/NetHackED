@@ -9,9 +9,10 @@ a shallow fetch of the base is enough. With --worktree the working tree is
 compared instead of HEAD (for a check before committing; new files count).
 
 A file over 500 lines fails when it is longer than at the base (new file: 0).
-A function over 60 lines fails when it is longer than the longest function of the
-same name in the same crate at the base (.js: the same directory); a name that is
-absent at the base counts as 0. Standard library only.
+A function over 60 lines fails when it is longer than its own earlier version (same
+file and name, longest if several) at the base. With none, it is compared with the
+longest same-named function of the same crate (.js: directory) at the base that no
+longer exists in its file at HEAD (a split moved it); otherwise it counts as 0. Standard library only.
 """
 import argparse
 import fnmatch
@@ -100,23 +101,44 @@ def group(path):
 
 
 class Base:
-    """Longest function per name in a crate or directory at the base ref."""
+    """Function lengths per file and name in a crate or directory at the base ref."""
 
     def __init__(self, repo, ref):
         self.repo, self.ref, self.cache = repo, ref, {}
 
-    def longest(self, path):
+    def files(self, path):
+        """{file: {name: [lengths]}} of the crate (.js: directory) of `path` at the base."""
         key = group(path)
         if key not in self.cache:
             ext = Path(path).suffix
             names = git(self.repo, "ls-tree", "-r", "--name-only", self.ref, key or ".").split("\n")
-            best = {}
+            found = {}
             for n in names:
                 if n.endswith(ext) and (ext == ".rs" or "/".join(n.split("/")[:-1]) == key):
+                    per = found.setdefault(n, {})
                     for name, a, b in functions(git(self.repo, "show", f"{self.ref}:{n}"), ext):
-                        best[name] = max(best.get(name, 0), b - a + 1)
-            self.cache[key] = best
+                        per.setdefault(name, []).append(b - a + 1)
+            self.cache[key] = found
         return self.cache[key]
+
+    def allowed(self, path, name, read):
+        """Length a function may keep: its own earlier version (same file and name), else
+        the longest same-named function of the crate that no longer exists in its file
+        (a split moved it here). Same-named functions that stay where they were do not count."""
+        files = self.files(path)
+        if name in files.get(path, {}):
+            return max(files[path][name])
+        best, ext = 0, Path(path).suffix
+        for other, per in files.items():
+            if other == path or name not in per:
+                continue
+            try:
+                now = sum(1 for n, _, _ in functions(read(other), ext) if n == name)
+            except (SystemExit, OSError):
+                now = 0
+            if now < len(per[name]):
+                best = max(best, *per[name])
+        return best
 
     def length(self, path):
         p = subprocess.run(["git", "-C", str(self.repo), "show", f"{self.ref}:{path}"],
@@ -147,11 +169,12 @@ def check(base, repo=".", exempt=HERE / "code-shape-exempt.txt", worktree=False)
         size = len(text.splitlines())
         if size > MAX_FILE and size > ref.length(path):
             problems.append(f"{path}: {size} lines (over {MAX_FILE} and longer than at {base})")
-        longest = ref.longest(path)
         for name, a, b in functions(text, ext):
-            if b - a + 1 > MAX_FN and b - a + 1 > longest.get(name, 0):
-                problems.append(f"{path}:{a}: fn {name} is {b - a + 1} lines (over {MAX_FN} and "
-                                f"longer than {longest.get(name, 0)} at {base})")
+            if b - a + 1 > MAX_FN:
+                allowed = ref.allowed(path, name, read)
+                if b - a + 1 > allowed:
+                    problems.append(f"{path}:{a}: fn {name} is {b - a + 1} lines (over {MAX_FN} and "
+                                    f"longer than {allowed} at {base})")
     return problems
 
 

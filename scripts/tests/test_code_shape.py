@@ -68,6 +68,16 @@ class Shape(unittest.TestCase):
         self.commit({"crates/c1/src/third.rs": fn("big2", 80)})
         self.assertEqual(self.check()[0], 1)
 
+    def test_new_function_does_not_borrow_the_length_of_a_same_named_one_elsewhere(self):
+        self.commit({LIB: fn("decide_action", 193), "crates/c1/src/a.rs": fn("decide_action", 30)})
+        self.commit({"crates/c1/src/policy.rs": fn("decide_action", 150)})
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("fn decide_action is 150 lines", out)
+        # growing a function past its own earlier version fails even if another file has a longer one
+        self.commit({"crates/c1/src/a.rs": fn("decide_action", 100)})
+        self.assertEqual(self.check()[0], 1)
+
     def test_file_over_500_that_grew_fails_and_exempt_path_passes(self):
         short = "".join(fn(f"f{i}", 5) for i in range(100))
         longer = short + fn("extra", 5)
