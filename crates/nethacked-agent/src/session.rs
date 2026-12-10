@@ -5,6 +5,7 @@ use nethacked_data::roles::{CharacterConfig, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
+use crate::ending::{game_over, EndContext};
 use crate::messages::{messages_for, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
 use crate::save::Greeting;
@@ -19,6 +20,8 @@ pub struct AgentSession {
     pub last_events: Vec<GameEvent>,
     /// The `^P` ring: every step's lines.
     pub(crate) ring: MessageRing,
+    /// Year, date and record for the end of the game ([`Self::set_end_context`]).
+    pub(crate) end_context: EndContext,
 }
 
 impl AgentSession {
@@ -52,6 +55,7 @@ impl AgentSession {
             world,
             last_events: Vec::new(),
             ring: MessageRing::default(),
+            end_context: EndContext::default(),
         })
     }
 
@@ -194,7 +198,7 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
     let player_hp = player.map(|p| p.hp).unwrap_or(0);
     let player_max_hp = player.map(|p| p.max_hp).unwrap_or(0);
     let player_ac = player.map(|p| p.ac).unwrap_or(10);
-    let is_game_over = player.map(|p| p.is_dead).unwrap_or(true);
+    let is_game_over = game_over(world);
 
     let perception = world.compute_perception();
     let detected_monsters = &perception.1;

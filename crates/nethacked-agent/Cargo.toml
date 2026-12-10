@@ -28,6 +28,10 @@ async-graphql-derive = "=7.0.2"
 async-graphql-parser = "=7.0.2"
 async-graphql-value = "=7.0.2"
 
+[dev-dependencies]
+# C oracle traces for the ending tests; never in the non-test build.
+nethacked-sim = { path = "../nethacked-sim", features = ["oracle"] }
+
 [[bin]]
 name = "nethacked-mcp"
 path = "src/bin/mcp.rs"

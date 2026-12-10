@@ -4,6 +4,8 @@
 //! localized ontologies, UI strings, message formatters, and status descriptions.
 
 mod commands;
+mod ending;
+mod endpages;
 mod hero;
 
 pub use nethacked_types::Locale;

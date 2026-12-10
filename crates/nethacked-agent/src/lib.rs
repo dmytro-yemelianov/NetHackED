@@ -10,6 +10,8 @@ pub mod bones;
 pub mod command;
 pub mod commands;
 pub mod conducts;
+mod ending;
+mod endpages;
 mod filters;
 pub mod getobj;
 mod here;
@@ -19,11 +21,13 @@ mod look;
 pub mod mcp;
 pub mod messages;
 pub mod observation;
+mod rip;
 pub mod rpc;
 pub mod save;
 pub mod screen;
 pub mod session;
 pub mod stdio;
+mod topten;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod graphql;
@@ -54,6 +58,7 @@ pub use observation::{ActorObservation, GameObservation, TileInspection};
 pub use save::SAVE_FORMAT_VERSION;
 pub use screen::{Cell, CellKind, Screen};
 pub use session::AgentSession;
+pub use topten::{insert_entry, parse_record, record_text, TopTenEntry};
 
 #[cfg(test)]
 mod tests {
