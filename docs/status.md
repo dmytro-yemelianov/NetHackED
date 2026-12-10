@@ -22,8 +22,8 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | S1c | sim | Opus | todo | | experience |
 | A1a | agent | Opus | todo | | endings flow; after S1a |
 | A1b | agent | Opus | todo | | status line; after S1c |
-| T1 | terminal | Sonnet | running | | save, restore, welcome, pages |
-| W1 | browser | Sonnet | running | | save, restore, welcome, pages |
+| T1 | terminal | Sonnet | done | a276576 | save, restore and welcome seen in a pty; refused restore not run |
+| W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
 | Gate 1 | | | todo | | merged · Cw · pushed · CI |
 | S2a | sim | Opus | todo | | turn loop, regeneration, O4 |
 | S2b | sim | Opus | todo | | occupations |
