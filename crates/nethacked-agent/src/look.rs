@@ -1,6 +1,6 @@
-//! The look commands: `:` (C `invent.c look_here`), `;` and `/` (C `pager.c
-//! do_look`, `do_screen_description`, `lookat`). They pass no time, draw no
-//! RNG and change nothing but the message ring.
+//! The look commands `;` and `/` (C `pager.c do_look`,
+//! `do_screen_description`, `lookat`); `:` is in [`crate::here`]. They pass
+//! no time, draw no RNG and change nothing but the message ring.
 
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
@@ -18,26 +18,7 @@ use crate::getobj::Answers;
 use crate::screen::{hero_form, screen_of, Cell, CellKind};
 use crate::session::AgentSession;
 
-/// C `flags.pile_limit` default: from this many objects on, a step names none.
-const PILE_LIMIT: usize = 5;
-
 impl AgentSession {
-    /// What lies under the hero (C `invent.c look_here`, as `:` calls it).
-    pub fn look_here(&self) -> Vec<String> {
-        let w = self.world();
-        let names = self
-            .player_coord()
-            .map_or(Vec::new(), |c| floor_names(w, c));
-        let loc = w.locale;
-        match names.len() {
-            0 => vec![Messages::no_objects_here(loc).into()],
-            1 => vec![Messages::you_see_here(&names[0], loc)],
-            _ => std::iter::once(Messages::things_that_are_here(loc).into())
-                .chain(names)
-                .collect(),
-        }
-    }
-
     /// What the hero sees or remembers at `c` (C `pager.c` farlook:
     /// `do_screen_description` with `lookat`).
     pub fn farlook(&self, c: Coord) -> String {
@@ -54,27 +35,6 @@ impl AgentSession {
     /// What map symbol `symbol` can be (C `pager.c dowhatis`, by symbol).
     pub fn whatis(&self, symbol: char) -> Vec<String> {
         vec![Explained::of(symbol, false).render(None, self.world().locale)]
-    }
-
-    /// C `pickup.c check_here` after a step that moved the hero off `from`;
-    /// its lines also go to the ring.
-    pub(crate) fn check_here(&mut self, from: Option<Coord>) -> Vec<String> {
-        let Some(here) = self
-            .player_coord()
-            .filter(|&c| Some(c) != from && from.is_some())
-        else {
-            return Vec::new();
-        };
-        let count = floor_names(self.world(), here).len();
-        let lines = match count {
-            0 => Vec::new(),
-            n if n < PILE_LIMIT => self.look_here(),
-            n => vec![Messages::objects_here(n, self.world().locale).into()],
-        };
-        for line in &lines {
-            self.ring.push(line.clone());
-        }
-        lines
     }
 
     // C: pager.c doquickwhatis
@@ -153,7 +113,7 @@ fn ask_word(loc: Locale, answers: &mut Answers) -> Result<char, Reply> {
 }
 
 /// The objects at `c`, top first, as C `doname` names them.
-fn floor_names(w: &SimulationWorld, c: Coord) -> Vec<String> {
+pub(crate) fn floor_names(w: &SimulationWorld, c: Coord) -> Vec<String> {
     let ids = w.arena.items_at_floor(c);
     ids.iter()
         .rev()
@@ -197,13 +157,13 @@ fn monster_lookat(w: &SimulationWorld, c: Coord) -> String {
 }
 
 /// C `pager.c trap_description`.
-fn trap_lookat(w: &SimulationWorld, c: Coord) -> String {
+pub(crate) fn trap_lookat(w: &SimulationWorld, c: Coord) -> String {
     w.seen_trap_sym(c)
         .map_or_else(String::new, |s| t_explain(MAP_SYMS[s].explain, w.locale))
 }
 
 /// C `pager.c lookat` for a map symbol.
-fn terrain_lookat(w: &SimulationWorld, c: Coord) -> String {
+pub(crate) fn terrain_lookat(w: &SimulationWorld, c: Coord) -> String {
     let sym = w.terrain_sym(c);
     let en = match (sym, w.level.get_tile(c)) {
         (_, Tile::Altar { align }) => altar(*align, false),
