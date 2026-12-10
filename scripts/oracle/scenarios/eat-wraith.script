@@ -1,0 +1,8 @@
+; eat-wraith: eat the wraith corpse
+setup
+probe
+log on
+key e
+yn $
+log off
+probe

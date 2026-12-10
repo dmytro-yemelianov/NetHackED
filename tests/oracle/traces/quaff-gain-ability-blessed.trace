@@ -1,0 +1,53 @@
+# scenario: quaff-gain-ability-blessed
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 11
+# Co: 18
+# In: 9
+# Wi: 11
+# Ch: 7
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: quaff-gain-ability-blessed.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/02
+# end-Dx: 12
+# end-Co: 18
+# end-In: 10
+# end-Wi: 12
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key q
+ask What do you want to drink? [e or ?*]
+cmd yn e
+rng rn2(13)=9 @dodrink potion.c:603
+msg You feel strong!
+msg You feel smart!
+msg You feel wise!
+msg You feel agile!
+msg You're already as tough as you can get.
+msg You feel charismatic!
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=6 @moveloop_core allmain.c:360

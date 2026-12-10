@@ -1,0 +1,10 @@
+; die-jackal-dywypi: search (m prefix: a monster is next to her) until the jackal kills the hero; answer y to
+; wizard mode's "Die?" and to every DYWYPI question. The game ends the
+; process, so there is no end probe.
+setup
+key ^G
+line jackal
+probe
+log on
+yn-default y
+repeat 100 keys ms

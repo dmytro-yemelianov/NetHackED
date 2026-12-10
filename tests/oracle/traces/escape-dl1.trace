@@ -1,0 +1,106 @@
+# scenario: escape-dl1
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 17
+# Dx: 12
+# Co: 18
+# In: 9
+# Wi: 11
+# Ch: 7
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: escape-dl1.lua
+# debug_flags: mongen=off hunger=off
+cmd key <
+ask Beware, there will be no return!  Still climb?
+cmd yn y
+ask Do you want your possessions identified?
+cmd yn y
+menu Weapons
+menu a +1 spear (weapon in right hand)
+menu a +0 dagger (alternate weapon; not wielded)
+menu Armor
+menu an uncursed +3 small shield (being worn)
+menu Comestibles
+menu an uncursed food ration
+ask Do you want to see your attributes?
+cmd yn y
+win Wizard the Valkyrie's attributes:
+win
+win Background:
+win  You were a Stripling, a level 1 human Valkyrie.
+win  You were neutral, on a mission for Odin
+win  who was opposed by Tyr (lawful) and Loki (chaotic).
+win  You were right-handed.
+win  You were in the Dungeons of Doom, on level 1.
+win  You entered the dungeon 2 turns ago.
+win  There was a new moon in effect when your adventure ended.
+win  You had 0 experience points, 20 were needed to attain level 2.
+win
+win Basics:
+win  You had all 16 hit points.
+win  You had both energy points (spell power).
+win  Your armor class was 6.
+win  Your wallet was empty.
+win  Autopickup was off.
+win
+win Final Characteristics:
+win  Your strength was 17 (limit:18/100).
+win  Your dexterity was 12 (limit:18).
+win  Your constitution was 18 (limit:18).
+win  Your intelligence was 9 (limit:18).
+win  Your wisdom was 11 (limit:18).
+win  Your charisma was 7 (limit:18).
+win
+win Final Status:
+win  You weren't hungry <900>.
+win  You were unencumbered <-835>.
+win  You were wielding a spear.
+win  You had basic skill with spear.
+win
+win Final Attributes:
+win  You were nominally aligned.
+win  Your alignment was 0.
+win  You were cold resistant innately.
+win  Your luck was zero.
+win  You survived.
+win
+win Miscellaneous:
+win  You were running in debug mode.
+win  You didn't encounter any bones levels.
+win  Total elapsed playing time was none.
+ask Do you want to see your conduct?
+cmd yn y
+win Voluntary challenges:
+win  Character rerolling was not enabled.
+win  You went without food.
+win  You were an atheist.
+win  You never hit with a wielded weapon.
+win  You were a pacifist.
+win  You were illiterate.
+win  You never had a pet.
+win  You never genocided any monsters.
+win  You never polymorphed an object.
+win  You never changed form.
+win  You used no wishes.
+ask Do you want to see the dungeon overview?
+cmd yn y
+win Farvel wizard the Valkyrie...
+win
+win You escaped from the dungeon with 0 points,
+win and 0 pieces of gold, after 2 moves.
+win You were level 1 with a maximum of 16 hit points when you escaped.
+win
+win
+win Since you were in wizard mode, the score list will not be checked.

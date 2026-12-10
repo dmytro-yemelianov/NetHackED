@@ -1,0 +1,10 @@
+; quaff-restore-ability: quaff sickness unrecorded, then restore ability
+setup
+key q
+yn $
+probe
+log on
+key q
+yn $
+log off
+probe

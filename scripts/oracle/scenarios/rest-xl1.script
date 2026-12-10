@@ -1,0 +1,7 @@
+; rest-xl1: search 20 turns (count 20)
+setup
+probe
+log on
+keys 20s
+log off
+probe

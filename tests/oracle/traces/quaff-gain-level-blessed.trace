@@ -1,0 +1,52 @@
+# scenario: quaff-gain-level-blessed
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 12
+# Co: 18
+# In: 10
+# Wi: 7
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: quaff-gain-level-blessed.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/01
+# end-Dx: 12
+# end-Co: 18
+# end-In: 10
+# end-Wi: 7
+# end-Ch: 8
+# end-hp: 22
+# end-hpmax: 22
+# end-pw: 3
+# end-pwmax: 3
+# end-xl: 2
+# end-exp: 24
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key q
+ask What do you want to drink? [e or ?*]
+cmd yn e
+msg You feel more experienced.
+rng rnd(8)=2 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(4)=0 @newpw exper.c:64
+msg Welcome to experience level 2.
+rng rn2(20)=4 @rndexp exper.c:388
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=6 @moveloop_core allmain.c:360

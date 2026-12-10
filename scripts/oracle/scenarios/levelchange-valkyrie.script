@@ -1,0 +1,12 @@
+; levelchange-valkyrie: #levelchange to 14, then back to 1
+setup
+probe
+log on
+key #
+ext levelchange
+line 14
+key #
+ext levelchange
+line 1
+log off
+probe

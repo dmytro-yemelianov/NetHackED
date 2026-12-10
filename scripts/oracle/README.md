@@ -1,0 +1,122 @@
+# Oracle kit
+
+Records what C NetHack 5.0 does in short scripted scenarios: its messages,
+prompts and windows next to every core RNG call. The traces are fixtures in
+[tests/oracle](../../tests/oracle/README.md), which also documents their
+format. Only this kit builds or runs C, and only on a developer's Mac; CI and
+product code never do.
+
+## Rebuild
+
+```sh
+scripts/oracle/build.sh                       # idempotent; about 25 s from scratch
+python3 scripts/oracle/record.py --all        # every scenario
+python3 scripts/oracle/record.py door-open rest-long
+python3 scripts/oracle/record.py --check tests/oracle/traces/*.trace
+```
+
+Needs macOS with the Xcode command line tools (clang, make) and, for the
+first build, network access: `make fetch-lua` downloads Lua 5.4.8.
+`build.sh` exits on any other system; the link fixes were only tried on
+macOS. Linux would need a `hints/linux.500` hunk in the patch and the link
+line without `-framework Foundation`.
+
+Environment:
+
+- `NETHACK_SRC`: the C tree (default: the `NetHack-5.0.0` link in the
+  repository root). It is only read.
+- `NETHACKED_ORACLE`: the work directory (default `~/.cache/nethacked-oracle`):
+  `nh/` (patched copy), `driver`, `play/` (playground), `logs/` (the raw log
+  and expanded script of each trace's last recording), `build.log`.
+
+`build.sh` does, in order:
+
+1. Copy `$NETHACK_SRC` to `nh/`, apply `rnglog.patch`, run
+   `sys/unix/setup.sh hints/macOS.500`. A changed patch starts this over.
+2. `make fetch-lua`, once.
+3. `make -j8 WANT_LIBNH=1 all`, then `make` again: the parallel run races on
+   the generated `include/nhlua.h`.
+4. Link fixes, because `sys/libnh/libnhmain.c` lags `unixmain.c` in 5.0: drop
+   `unixmain.o` (a second `main`) and the nested Lua archive from `libnh.a`,
+   and link `driver.c` against it; the driver stubs `whoami`, `get_nhuuid`
+   and `free_nhuuid`.
+5. The playground: `nhdat`, `license`, `symbols`, the libnh `sysconf` with
+   `WIZARDS=*`, empty `perm record logfile xlogfile livelog`, `save/`.
+
+## What the patch changes
+
+- `include/rnglog.h`, `include/hack.h`: macros send `rn2 rnl rnd rne rnz d`
+  through `rnglog_*` with `__func__`, `__FILE__` and `__LINE__`.
+- `src/rnd.c`: defines `RND_C` (no macros there) and logs one line per outer
+  call, with its raw ISAAC64 draws, to `$NH_RNGLOG`.
+- `hints/macOS.500`: `-DRNGLOG` for the libnh build.
+- `sys/libnh/libnhmain.c`: renames its `after_opt_showpaths` (it clashes with
+  `earlyarg.o`), and sets `iflags.window_inited` after `init_nhwindows`, as
+  tty does once its windows are up. Without it `done()` skips the tombstone.
+- `src/nhlua.c`: a scenario may assign `u.uhp`, `u.uhpmax`, `u.uen`,
+  `u.uenmax` and `u.uhunger`. Stock Lua cannot set any hero field.
+
+Game rules are untouched.
+
+## Adding a scenario
+
+A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
+
+The Lua file sets up the level and the hero; the script runs it with
+`#wizloadlua`. Start from `door-open.lua`: `nh.debug_flags` (record.py reads
+`mongen` and `hunger` from this call for the header), `des.*` for the level,
+`u.giveobj(obj.new("blessed potion of gain level"))` for items, `u.uhp = 8`
+for hit points.
+
+The script, one line each (`;` starts a comment):
+
+| line | meaning |
+|---|---|
+| `@role X`, `@race X`, `@gender X`, `@align X` | the character; default Valkyrie, human, female, neutral |
+| `@runs N` | record N numbered traces, `<name>-01` …, for a result C rolls |
+| `@timeout S` | the driver's watchdog in seconds (default 30) |
+| `setup` | `#wizloadlua <name>.lua` |
+| `probe` | read the hero's state (`probe.lua` and `^X`). One right before `log on` gives the header; one after `log off` gives the `end-` keys |
+| `log on`, `log off` | the recorded part |
+| `key X` | one key: a character, `^X`, `\n`, `\e` |
+| `keys STR` | one key per character, e.g. `keys 20s` |
+| `ext NAME` | an extended command; send `key #` first |
+| `line TEXT` | the answer to a `getlin` prompt |
+| `yn X` | the answer to a yes/no, `getobj` or direction prompt |
+| `yn $` | the last letter the prompt offers, i.e. the item added last (starting kits vary, so letters do) |
+| `yn-default X` | the answer to every later prompt the script does not answer |
+| `repeat N LINE` | LINE, N times |
+
+Then run `record.py <name>` and read the trace. A wrong answer makes C ask
+again; when the script runs out the driver stops, so the trace ends on an
+`ask`.
+
+Things that do not work the obvious way in 5.0:
+
+- With `mongen = false`, `makemon()` makes nothing, so `des.monster` places no
+  monster. Use `key ^G` and `line jackal`: `#wizgenesis` lifts the flag for
+  its own call, and C puts the monster next to the hero.
+- `des.stair("up")` cannot make the up stairs of level 1. Use
+  `des.levregion({ ..., type = "branch" })`; the hero cannot be placed on
+  them, so the script steps onto them.
+- `s` and `.` refuse next to a monster; use the `m` prefix.
+- Debug mode asks `Die?`, `Dump core?` and `Save bones?`; scripts answer them
+  (`n` to `Dump core?`, which otherwise aborts).
+
+## Scenarios recorded
+
+All scenarios on the M2 card recorded; none failed. Endings work because the
+driver flushes every line and notes `=== game exit` when C ends the process.
+What could not be done as asked, and what the kit does instead:
+
+- The high-score list: debug mode prints `Since you were in wizard mode, the
+  score list will not be checked.` instead, and `#wizloadlua` needs debug
+  mode.
+- Attributes cannot be set from Lua: they are random per run and read back
+  into the header.
+- Hit points and power cannot be set by stock Lua: the patch allows it
+  (`rest-*`, `die-jackal-dywypi`).
+- `quaff-restore-ability`: the loss comes from an uncursed potion of
+  sickness quaffed before recording.
+- `rest-long`: 900 nutrition reaches Hungry after 750 turns, not 1,000, and C
+  stops the count there; recorded with `mongen` off (orchestrator's change).
