@@ -15,7 +15,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
-| `#` extended command | cmd.c:493 doextcmd | 🟡 PARTIAL | TUI `#` then one letter, only `e`/`c` (main.rs:819-846); web has no `#` | Almost no extended commands are reachable; open from the October run: UI01-CONFIG-COMMANDS |
+| `#` extended command | cmd.c:493 doextcmd | 🟡 PARTIAL | TUI `#` then one letter, only `e`/`c` (main.rs:819-846); web has no `#` | Almost no extended commands are reachable; open from the October run: UI01-CONFIG-COMMANDS; the browser takes any name through `command_for_name_json`. Names the engine does not run show the engine's unknown-command text, and `M-?` (list of extended commands) is not offered |
 | `M-?` list extended commands | cmd.c:562 doextlist | ❌ MISSING | no match for grep `extlist` | No way to discover commands |
 | `#adjust` (M-a) | invent.c:5033 doorganize | ❌ MISSING | no match for grep `adjust\|invlet` in frontends | Cannot fix inventory letters |
 | `#annotate` (M-A) | do_name.c donamelevel | ❌ MISSING | no match for grep `annotate` | Cannot label levels |
@@ -23,25 +23,25 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `^X` attributes | insight.c:2009 doattributes | ❌ MISSING | no match for grep `doattributes\|enlighten` in frontends | No character sheet |
 | `@` autopickup toggle | options.c:9295 dotogglepickup | ❌ MISSING | no match for grep `autopickup` | No autopickup at all |
 | `C` / `#call` | do_name.c:499 docallcmd | ❌ MISSING | TUI `C` opens conducts (keys.rs:149); no match for grep `#call` | Cannot type-name unidentified items |
-| `Z` cast | spell.c docast | 🟡 PARTIAL | TUI `x` casts spell index 0 in last move dir (keys.rs:170-173); web `x` dir prompt, no spell menu (play.js:119) | Only first spell usable; key differs from C (`x` is swap in C); the menu shows names only (no level/fail columns); Cancel at the direction is Refused `""`, while C releases the energy |
+| `Z` cast | spell.c docast | 🟡 PARTIAL | TUI `x` casts spell index 0 in last move dir (keys.rs:170-173); web `x` dir prompt, no spell menu (play.js:119) | Only first spell usable; key differs from C (`x` is swap in C); the menu shows names only (no level/fail columns); Cancel at the direction is Refused `""`, while C releases the energy; the spell menu (Menu prompt) is not drawn yet; it cancels, so T2 must draw it; the browser answers the cast spell menu `Cancel` until W2, so no spell can be picked |
 | `M-c` / `#chat` | sounds.c dotalk | ❌ MISSING | no match for grep `chat` | Cannot talk to priests, shopkeepers, Oracle |
 | `v` chronicle | insight.c:2532 do_gamelog | ❌ MISSING | no match for grep `gamelog\|chronicle` | No journal of major events |
-| `c` close door | lock.c doclose | 🟡 PARTIAL | TUI closes first adjacent open door, no direction (main.rs:905, 278); web no key | Wrong door may close; web cannot close doors; frontends pending |
-| `#conduct` (M-C) | insight.c:2081 doconduct | 🟡 PARTIAL | TUI `C`/`#c` modal with 8 conducts (main.rs:421-470); web none | Fewer conducts than C; web cannot view |
+| `c` close door | lock.c doclose | ✅ PRESENT | TUI closes first adjacent open door, no direction (main.rs:905, 278); web no key | Wrong door may close; web cannot close doors |
+| `#conduct` (M-C) | insight.c:2081 doconduct | 🟡 PARTIAL | TUI `C`/`#c` modal with 8 conducts (main.rs:421-470); web none | Fewer conducts than C; web cannot view; `#conduct` modal with 8 conducts, read from the world directly, not through the engine; `M-C` is not bound |
 | `#dip` (M-d) | potion.c dodip | 🟡 PARTIAL | parse_action `dip` only in agent API (agent/commands.rs:148); no TUI/web key | Not reachable from either frontend |
 | `>` down | do.c dodown | ✅ PRESENT | keys.rs:178; play.js:511 | - |
-| `d` drop | do.c dodrop | 🟡 PARTIAL | TUI `d` = `Drop(0)`, always first item, no prompt (keys.rs:167); web prompts (play.js:116) | TUI drops the wrong item; frontends pending |
+| `d` drop | do.c dodrop | ✅ PRESENT | TUI `d` = `Drop(0)`, always first item, no prompt (keys.rs:167); web prompts (play.js:116) | TUI drops the wrong item |
 | `D` droptype | do.c doddrop | ❌ MISSING | no key for `D` | No multi-drop |
 | `e` eat | eat.c doeat | 🟡 PARTIAL | TUI `Eat(0)`, no prompt (keys.rs:169); web prompts | TUI eats first item regardless of choice; the floor food/corpse question `There is X here; eat it?` is not asked |
 | `E` engrave | engrave.c doengrave | 🟡 PARTIAL | web `E` text prompt (play.js:518); TUI `E` = enhance (keys.rs:148) | TUI players cannot engrave (no Elbereth); always writes in the dust: the item's medium, "add to the current engraving?" and the `u_can_engrave` checks are not ported |
-| `#enhance` (M-e) | weapon.c enhance_weapon_skill | 🟡 PARTIAL | TUI `E` and `#e` modal (main.rs:490); web none | Web cannot advance skills |
+| `#enhance` (M-e) | weapon.c enhance_weapon_skill | 🟡 PARTIAL | TUI `E` and `#e` modal (main.rs:490); web none | Web cannot advance skills; `#enhance` modal changes the world directly, not through the engine; `M-e` is not bound |
 | `#exploremode` (M-X) | cmd.c enter_explore_mode | ❌ MISSING | no match for grep `explore` in frontends | No discovery mode |
 | `F` fight prefix | cmd.c do_fight | ❌ MISSING | web `F` = kick (play.js:119); TUI none | Cannot force-fight unseen/peaceful |
 | `f` fire | dothrow.c dofire | 🟡 PARTIAL | TUI prompt (main.rs:856); web dir prompt | an empty quiver does what the core does today |
 | `#force` (M-f) | lock.c doforce | ❌ MISSING | no match for grep `force` in sim actions | Cannot force locks |
 | `#genocided` (M-g) | end.c list_genocided | ❌ MISSING | registry exists (sim/world.rs:124), no display | Cannot review genocides |
-| `;` glance / farlook | pager.c:2329 doquickwhatis | ❌ MISSING | no `;` key in keys.rs or play.js | Cannot identify a map glyph; monsters drawn as first letter of name makes this worse |
-| `?` help | pager.c:2860 dohelp | 🟡 PARTIAL | TUI key list modal (main.rs:575); web static HELP (play.js:121-158) | Only a key list; no guidebook/option help |
+| `;` glance / farlook | pager.c:2329 doquickwhatis | 🟡 PARTIAL | no `;` key in keys.rs or play.js | Cannot identify a map glyph; monsters drawn as first letter of name makes this worse; frontends pending |
+| `?` help | pager.c:2860 dohelp | 🟡 PARTIAL | TUI key list modal (main.rs:575); web static HELP (play.js:121-158) | Only a key list; no guidebook/option help; key list only, built from the key map; no guidebook or option help |
 | `#herecmdmenu` / `#therecmdmenu` | cmd.c | ❌ MISSING | no match | Minor |
 | `#history` | pager.c:2961 dohistory | ❌ MISSING | no match | Minor |
 | `i` inventory | invent.c:3047 ddoinv | 🟡 PARTIAL | TUI modal, letters by position, no BUC/qty (main.rs:325-419); web shows BUC/ench/unpaid (play.js:260-275) | See section C |
@@ -50,30 +50,30 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `#jump` (M-j) | apply.c dojump | ❌ MISSING | no match for grep `jump` | Knights/jumping boots lose ability |
 | `^D` kick | dokick.c dokick | 🟡 PARTIAL | TUI `K` kicks last move direction, no prompt (keys.rs:180); web `F` + dir prompt | Unexpected TUI kick target; "Kick your steed?" and the no-legs/too-small checks are missing |
 | `\` known / `` ` `` knownclass | o_init.c:764 dodiscovered | ❌ MISSING | TUI `\` toggles language (keys.rs:132) | No discoveries list |
-| `:` look here | invent.c:4371 dolook | ❌ MISSING | no `:` key; no "You see here" message (no match for grep `You see here`) | Cannot see what is on the floor (stacked items, engravings) |
+| `:` look here | invent.c:4371 dolook | 🟡 PARTIAL | no `:` key; no "You see here" message (no match for grep `You see here`) | Cannot see what is on the floor (stacked items, engravings); frontends pending |
 | `#lookaround` | pager.c | ❌ MISSING | no match | Minor |
 | `#loot` (M-l) / `#tip` (M-T) | pickup.c doloot / dotip | ❌ MISSING | `PutInContainer`/`TakeFromContainer` exist (actions/mod.rs:44-51) but no frontend key or parse_action name | Containers/bags cannot be used by players |
 | `#monster` (M-m) | polyself.c domonability | ❌ MISSING | no match | Poly abilities unusable |
 | `#name` (M-n) | do_name.c:199/290 | ❌ MISSING | no match for grep `christen\|do_oname` | Cannot name pets/objects/artifacts (no Sting/Orcrist naming) |
-| `#offer` (M-o) | pray.c dosacrifice | 🟡 PARTIAL | TUI `S` = `Sacrifice(0)` (keys.rs:166); web `S` item prompt | TUI offers first item; key differs from C; the floor food/corpse question `There is X here; eat it?` is not asked |
-| `o` open door | lock.c doopen | 🟡 PARTIAL | TUI first adjacent closed door (main.rs:903); web no key | Wrong door may open; web cannot open doors (UNSURE whether walking into a door opens it); frontends pending |
+| `#offer` (M-o) | pray.c dosacrifice | 🟡 PARTIAL | TUI `S` = `Sacrifice(0)` (keys.rs:166); web `S` item prompt | TUI offers first item; key differs from C; the floor food/corpse question `There is X here; eat it?` is not asked; works through `M-o` and `#offer`; Alt may not reach macOS Terminal; only `#offer` is sure |
+| `o` open door | lock.c doopen | ✅ PRESENT | TUI first adjacent closed door (main.rs:903); web no key | Wrong door may open; web cannot open doors (UNSURE whether walking into a door opens it) |
 | `O` options | options.c:8796 doset | ❌ MISSING | no in-game options; only CLI `--lang/--seed/--pack` (tui main.rs:1290-1329), URL `?lang/?seed/?pack`, F2-F4 pixel toggles (play.js:398) | No in-game settings |
 | `^O` overview | dungeon.c:3305 dooverview | ❌ MISSING | no match for grep `overview` in frontends | No dungeon summary |
 | `p` pay | shk.c dopay | ✅ PRESENT | keys.rs:164; play.js:512 | - |
 | `|` perminv | invent.c | MISSING | no match | Window-port convenience; low |
-| `#pray` (M-p) | pray.c dopray | 🟡 PARTIAL | TUI/web `P` pray (keys.rs:165, play.js:513); no "Are you sure you want to pray?" confirm | Accidental prayers; `P` is put-on in C; frontends pending |
+| `#pray` (M-p) | pray.c dopray | 🟡 PARTIAL | TUI/web `P` pray (keys.rs:165, play.js:513); no "Are you sure you want to pray?" confirm | Accidental prayers; `P` is put-on in C; works through `M-p` and `#pray`; Alt may not reach macOS Terminal; only `#pray` is sure |
 | `^P` prevmsg | cmd.c:164 doprev_message | 🟡 PARTIAL | TUI keeps only the last event message (main.rs:912-933 `.next_back()`); web has `--More--` queue but no history (play.js:296-313) | TUI players lose most messages each turn; the ring keeps messages, not packed top lines (C keeps the packed lines) |
 | `P` puton / `R` remove | do_wear.c doputon / doremring | 🟡 PARTIAL | `P` pray, `R` ride (TUI) / rub (web) | Rings and amulets cannot be worn; the core does not wear rings or blindfolds (only the amulet counts as an accessory); `A` is not wired; no "full complement" or dragon-scale texts |
 | `q` quaff | potion.c dodrink | 🟡 PARTIAL | TUI modal (main.rs:873); web prompt | the fountain/sink question is not asked |
 | `#quit` | end.c:90 done2 | 🟡 PARTIAL | TUI Esc/^C "Really quit? [y/n]" (main.rs:772-794); web none | No end-of-game summary after quitting |
 | `Q` quiver | dothrow.c dowieldquiver | 🟡 PARTIAL | TUI sets `hero.quivered_item` directly, not via sim (main.rs:860-871); web none | Web cannot change quiver; `-` (empty the quiver) is Refused `""` and `-` with an empty quiver is Refused `""` |
-| `r` read | read.c doread | 🟡 PARTIAL | TUI `Read(0)` no prompt (keys.rs:175); web prompt | TUI reads first item; frontends pending |
+| `r` read | read.c doread | ✅ PRESENT | TUI `Read(0)` no prompt (keys.rs:175); web prompt | TUI reads first item |
 | `^R` redraw | cmd.c | ❌ MISSING | `KeyOutcome::Redraw` never produced (keys.rs:37-38) | Low; resize redraws |
 | `^A` repeat / count prefix `n`/digits | cmd.c | ❌ MISSING | no digit handling in handle_key; `5` = wait | Cannot `n20s` search or repeat |
 | `m` reqmenu prefix | cmd.c | ❌ MISSING | no match | Minor |
 | `_` travel / `^_` retravel | hack.c dotravel | ❌ MISSING | no match for grep `travel` in frontends | Long walks are tedious |
-| `#ride` (M-R) | steed.c doride | 🟡 PARTIAL | TUI `R` (keys.rs:162); web none | Web cannot ride; frontends pending |
-| `#rub` (M-r) | apply.c dorub | 🟡 PARTIAL | web `R` item prompt; TUI none | TUI cannot rub lamps; frontends pending |
+| `#ride` (M-R) | steed.c doride | 🟡 PARTIAL | TUI `R` (keys.rs:162); web none | Web cannot ride; works through `M-R` and `#ride`; Alt may not reach macOS Terminal; only `#ride` is sure |
+| `#rub` (M-r) | apply.c dorub | 🟡 PARTIAL | web `R` item prompt; TUI none | TUI cannot rub lamps; works through `M-r` and `#rub`; Alt may not reach macOS Terminal; only `#rub` is sure |
 | `G`/`g` run/rush, shift-move | hack.c | ❌ MISSING | no shift-direction keys (`K`=kick, `L`=lang in TUI) | Movement is one step at a time |
 | `S` save | save.c:43 dosave | ❌ MISSING | `S` = sacrifice; no match for grep `save_game\|dosave` (world is `Serialize`, sim/world.rs:66, but unused) | Games cannot be saved/resumed |
 | `s` search | detect.c dosearch | 🟡 PARTIAL | reveals adjacent hidden traps only, never secret doors/corridors (actions/mod.rs:73-98) | Secret doors cannot be found by searching |
@@ -83,18 +83,18 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `^` showtrap | pager/trap.c | ❌ MISSING | TUI `^` = untrap (keys.rs:159) | Cannot identify trap type |
 | `#sit` (M-s) | sit.c dosit | ❌ MISSING | no match | Thrones unusable |
 | `x` swap weapons | wield.c dowieldswap | ❌ MISSING | `x` = cast | No secondary weapon |
-| `T` takeoff / `A` takeoffall / `W` wear | do_wear.c | 🟡 PARTIAL | no keys; carried armor is auto-counted as worn (sim/world.rs:439-473) | Cannot remove cursed/heavy armor or choose what to wear; the core does not wear rings or blindfolds (only the amulet counts as an accessory); `A` is not wired; no "full complement" or dragon-scale texts |
+| `T` takeoff / `A` takeoffall / `W` wear | do_wear.c | 🟡 PARTIAL | no keys; carried armor is auto-counted as worn (sim/world.rs:439-473) | Cannot remove cursed/heavy armor or choose what to wear; the core does not wear rings or blindfolds (only the amulet counts as an accessory); `A` is not wired; no "full complement" or dragon-scale texts; `T` and `W` go through the engine; `A` (takeoffall) has no engine command, so it does nothing; `T` and `W` go through the engine. `A` is not in the engine key map, so the browser has no takeoffall |
 | `^T` teleport | teleport.c dotelecmd | ❌ MISSING | no match | Teleportitis control unusable |
 | `#terrain` | pager.c doterrain | ❌ MISSING | no match | Low |
 | `t` throw | dothrow.c dothrow | ❌ MISSING | TUI `t` = untrap (keys.rs:158) | Cannot throw daggers/potions |
 | `#turn` (M-t) | pray.c doturn | ❌ MISSING | no match | Priests/Knights lose turn undead |
 | `X` twoweapon | wield.c dotwoweapon | ❌ MISSING | no match | Lost tactic |
-| `#untrap` (M-u) | trap.c dountrap | 🟡 PARTIAL | TUI `t`/`^` at last move dir (keys.rs:158); web none | No direction prompt; web cannot untrap; frontends pending |
+| `#untrap` (M-u) | trap.c dountrap | 🟡 PARTIAL | TUI `t`/`^` at last move dir (keys.rs:158); web none | No direction prompt; web cannot untrap; works through `M-u` and `#untrap`; Alt may not reach macOS Terminal; only `#untrap` is sure |
 | `<` up | do.c doup | ✅ PRESENT | keys.rs:177; play.js:510 | - |
 | `#vanquished` (M-V) | insight.c:2769 dovanquished | ❌ MISSING | no match for grep `vanquished` | No kill list |
 | `V` / `#version` | cmd.c | ❌ MISSING | no match | Low |
 | `.` wait | cmd.c donull | ✅ PRESENT | keys.rs:139; play.js:507 (no count) | - |
-| `&` whatdoes / `/` whatis | pager.c:2659 / 2322 | ❌ MISSING | no keys | Cannot ask what a key or symbol means |
+| `&` whatdoes / `/` whatis | pager.c:2659 / 2322 | 🟡 PARTIAL | no keys | Cannot ask what a key or symbol means; `/` done except the encyclopedia (a word gives `whatis` of its first letter), C's other menu entries (inventory, nearby monsters, objects, traps, engravings), the repeat after a map pick and "More info about"; `&` not built |
 | `w` wield | wield.c dowield | 🟡 PARTIAL | TUI `Wield(0)` no prompt (keys.rs:168); web prompt | TUI wields first item; `-` (bare hands) is Refused `""`: no ActionAst |
 | `#wipe` (M-w) | do_wear.c dowipe | ❌ MISSING | no match | Minor |
 | `z` zap | zap.c dozap | 🟡 PARTIAL | direction only; legacy/default action picks first carried wand; [OB01-WAND-ID1](obligations/2026-10-07-ob01-wand-id1/README.md) fixes owned definition identity, while public selection/cancellation remains P11a-S1 | Cannot choose which wand; open from the October run: P11a-C1, P11a-B1, P11a-D1, P11a-A1, P11a-S1-M, P11a-S1-F, P11a-S1-MC, P11a-B1-V3; frontends pending; Cancel at the direction steps CancelZapSelection ("Never mind.", no time). In C, zappable() runs first: the charge is spent, `<The wand> glows and fades.` prints and a turn passes; an unzappable wand prints `Nothing happens.` with no direction prompt. |
@@ -134,7 +134,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Unidentified appearances in inventory | objnam.c xname | ❌ MISSING | items display true name (`t_item(&item.name)`, main.rs:365); no ident state on `ItemRecord` | No identification game in the UI |
 | "(weapon in hand)" / worn tags | objnam.c doname | 🟡 PARTIAL | TUI "in hand" tag only (main.rs:360-364); web none; no "(being worn)" | Cannot tell what is worn |
 | Unpaid item cost in inventory | invent.c:3700 dounpaid | 🟡 PARTIAL | web shows unpaid cost (play.js:269); TUI no | TUI shoppers lack prices |
-| Item pick-up menu for piles | pickup.c pickup | 🟡 PARTIAL | `,` picks one auto-chosen item (actions/inventory.rs:12-30) | Cannot pick a specific item from a pile |
+| Item pick-up menu for piles | pickup.c pickup | 🟡 PARTIAL | `,` picks one auto-chosen item (actions/inventory.rs:12-30) | Cannot pick a specific item from a pile; `,` sends Pickup with no menu prompt; no Menu drawing until T2; `,` goes through the engine, but a pile menu is `Menu` and the browser answers it `Cancel` until W2 |
 | Status: name and title | botl.c:48 do_statusline1 | 🟡 PARTIAL | TUI shows name, web shows "name the Role" (play.js:211); no rank title | No "the Stripling" style rank |
 | Status: St Dx Co In Wi Ch | botl.c:48 | ❌ MISSING | no attribute fields on hero (types/lib.rs:956-967, arena/lib.rs:40-67) | No attributes exist at all |
 | Status: alignment | botl.c:48 | ✅ PRESENT | TUI 3-letter (main.rs:1164-1165); web full (play.js:207) | - |
@@ -148,10 +148,10 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Status: hunger | botl.c:101 | ✅ PRESENT | main.rs:1167-1179; play.js:209 | - |
 | Status: encumbrance (Burdened...) | botl.c:101 | ❌ MISSING | `encumbrance_tier` in core (core/inventory.rs:151) never shown or used by sim | Weight has no visible effect |
 | Status: conditions (Blind, Conf, Stun, Hallu, Ill, FoodPois, Lev, Fly, Ride...) | botl.c condition flags | 🟡 PARTIAL | TUI shows `[STONE:n]`, `[SLIME:n]`, `[Poly]`, `[Mounted]` only (main.rs:1182-1198); web shows none; blind/hallucination state exists (types/lib.rs:643, 896) | Player is not told about blindness, confusion, etc. |
-| Map memory (remembered tiles out of sight) | display.c (shown via botl/map) | ❌ MISSING | TUI and web draw only currently visible cells (main.rs:983-986; agent/ascii.rs:39-41) | Explored map vanishes as you walk away |
-| Monster glyphs | drawing.c / display | 🟡 PARTIAL | glyph = first letter of monster name, lower-cased (main.rs:990-997; agent/ascii.rs:27-33) | Wrong symbols (e.g. "jackal" shows `j`, dragons show `d`) |
-| "You see here X" on stepping onto items | invent.c:4150 look_here | ❌ MISSING | no match for grep `You see here` | Player does not learn what they stepped on |
-| Farlook / `;` / `/` / `:` | pager.c:657 lookat, :1673 do_look | ❌ MISSING | see section A | Cannot inspect anything |
+| Map memory (remembered tiles out of sight) | display.c (shown via botl/map) | 🟡 PARTIAL | TUI and web draw only currently visible cells (main.rs:983-986; agent/ascii.rs:39-41) | Explored map vanishes as you walk away; frontends pending |
+| Monster glyphs | drawing.c / display | 🟡 PARTIAL | glyph = first letter of monster name, lower-cased (main.rs:990-997; agent/ascii.rs:27-33) | Wrong symbols (e.g. "jackal" shows `j`, dragons show `d`); frontends pending |
+| "You see here X" on stepping onto items | invent.c:4150 look_here | 🟡 PARTIAL | no match for grep `You see here` | Player does not learn what they stepped on; frontends pending |
+| Farlook / `;` / `/` / `:` | pager.c:657 lookat, :1673 do_look | 🟡 PARTIAL | see section A | Cannot inspect anything; not yet: race in the self description and the '@' "or you" entry (the world does not keep the race), warning symbols, statue glyphs, a pet's own name, sleeping and trapped notes, "[seen: ...]", the dungeon feature line in look_here, blind wording, ice condition |
 | Name a monster / pet | do_name.c:199 do_mgivenname | ❌ MISSING | no match | - |
 | Name an object / artifact naming | do_name.c:290 do_oname | ❌ MISSING | no match | Cannot create Sting/Orcrist by naming |
 | Call an object type | do_name.c:636 docall | ❌ MISSING | no match | Cannot track unidentified types |
