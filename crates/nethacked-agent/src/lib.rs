@@ -14,6 +14,7 @@ mod filters;
 pub mod getobj;
 pub mod jsonrpc;
 pub mod keymap;
+mod look;
 pub mod mcp;
 pub mod messages;
 pub mod observation;

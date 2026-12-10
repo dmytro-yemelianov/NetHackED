@@ -180,16 +180,20 @@ fn def_glyph(def: Option<&MonsterDef>) -> Glyph {
     })
 }
 
-/// The hero: its polymorph form, else its role's monster (C `u.umonnum`).
+/// The hero's glyph: its form's, else `@`.
 fn hero_glyph(world: &SimulationWorld) -> Glyph {
+    hero_form(world).map_or(('@', NO_COLOR), |d| def_glyph(Some(d)))
+}
+
+/// The hero's monster: its polymorph form, else its role's (C `u.umonnum`).
+pub(crate) fn hero_form(world: &SimulationWorld) -> Option<&MonsterDef> {
     let rules = &world.ruleset;
-    let def = match &world.hero.polymorph {
+    match &world.hero.polymorph {
         Some(form) => u16::try_from(form.monster_id)
             .ok()
             .and_then(|i| rules.monster_by_id(MonsterSpeciesId(i))),
         None => world
             .role_id
             .and_then(|r| rules.original_monster_for_role(r)),
-    };
-    def.map_or(('@', NO_COLOR), |d| def_glyph(Some(d)))
+    }
 }

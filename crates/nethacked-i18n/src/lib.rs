@@ -211,9 +211,7 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "tui.role_prompt" => {
                 "Press role key [v/w/b/r/k/m/h/t/a] or [Enter] for default Valkyrie: "
             }
-            "tui.inventory_title" => {
-                "=== CHARACTER INVENTORY (Press item letter or Esc to close) ==="
-            }
+            "tui.inventory_title" => "=== CHARACTER INVENTORY (any key to close) ===",
             "tui.pack_empty" => "Your pack is empty.",
             "tui.in_hand" => " (weapon in hand)",
             "tui.weight" => "weight",
@@ -242,7 +240,7 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "tui.miss" => "You miss the monster.",
             "tui.none" => "none",
             "tui.cmd_bar" => {
-                "[hjkl: Move | s: Search | f: Fire | #: Commands | ?: Help | Esc: Quit]"
+                "[hjklyubn: Move | #: Extended | ?: Help | L: Language | Esc: Cancel | ^C: Quit]"
             }
             "help.west" => "Move west",
             "help.south" => "Move south",
@@ -274,12 +272,12 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "help.drop" => "Drop item",
             "help.wield" => "Wield weapon",
             "help.cast" => "Cast spell",
-            "help.enhance" => "Enhance skills",
-            "help.conducts" => "Conducts",
+            "help.enhance" => "advance or check weapon and spell skills",
+            "help.conducts" => "list voluntary challenges you have maintained",
             "help.inventory" => "Inventory",
             "help.lang" => "Language UK/EN",
             "help.help" => "This help",
-            "help.ext" => "Ext. command (#e/#c)",
+            "help.ext" => "enter and perform an extended command",
             _ => key,
         },
         Locale::Uk => match key {
@@ -344,9 +342,7 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "role.archaeologist.desc" => "(Мішок, Меч, Стародавні Знання)",
             "tui.pick_role" => "Хто ви? Оберіть початковий клас персонажа:",
             "tui.role_prompt" => "Оберіть роль [v/w/b/r/k/m/h/t/a] або [Enter] для Валькірії: ",
-            "tui.inventory_title" => {
-                "=== ІНВЕНТАР ПЕРСОНАЖА (Натисніть букву або Esc для закриття) ==="
-            }
+            "tui.inventory_title" => "=== ІНВЕНТАР ПЕРСОНАЖА (будь-яка клавіша закриває) ===",
             "tui.pack_empty" => "Ваш інвентар порожній.",
             "tui.in_hand" => " (в руці)",
             "tui.weight" => "вага",
@@ -377,7 +373,7 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "tui.miss" => "Ви промахуєтесь повз чудовисько.",
             "tui.none" => "пусто",
             "tui.cmd_bar" => {
-                "[hjkl: Рух | s: Пошук | f: Вогонь | #: Команди | ?: Довідка | Esc: Вихід]"
+                "[hjklyubn: Рух | #: Розширені | ?: Довідка | L: Мова | Esc: Відміна | ^C: Вихід]"
             }
             "help.west" => "Рух на захід",
             "help.south" => "Рух на південь",
@@ -409,12 +405,12 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "help.drop" => "Кинути предмет",
             "help.wield" => "Взяти зброю",
             "help.cast" => "Заклинання",
-            "help.enhance" => "Покращити навички",
-            "help.conducts" => "Обітниці",
+            "help.enhance" => "підвищити або переглянути навички зброї й заклять",
+            "help.conducts" => "показати добровільні обітниці, яких ви дотримуєтесь",
             "help.inventory" => "Інвентар",
             "help.lang" => "Мова UK/EN",
             "help.help" => "Ця довідка",
-            "help.ext" => "Розш. команда (#e/#c)",
+            "help.ext" => "ввести й виконати розширену команду",
             _ => key,
         },
     }
@@ -1758,6 +1754,209 @@ impl Messages {
             Locale::En => format!(" (unpaid, {cost} zorkmids)"),
             Locale::Uk => format!(" (не оплачено, {cost} золотих)"),
         }
+    }
+}
+
+/// Texts of the look commands (C `invent.c look_here`, `pager.c do_look`).
+impl Messages {
+    /// C `look_here` with one object: "You see here %s."
+    pub fn you_see_here(object: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You see here {object}."),
+            Locale::Uk => format!("Ви бачите тут: {object}."),
+        }
+    }
+
+    /// C `look_here` window title for several objects.
+    pub fn things_that_are_here(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Things that are here:",
+            Locale::Uk => "Тут лежать такі речі:",
+        }
+    }
+
+    /// C `look_here` with no objects.
+    pub fn no_objects_here(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You see no objects here.",
+            Locale::Uk => "Ви не бачите тут жодних речей.",
+        }
+    }
+
+    /// C `look_here` once the pile reaches `pile_limit`: "There are %s%s objects here."
+    pub fn objects_here(count: usize, locale: Locale) -> &'static str {
+        match (locale, count) {
+            (Locale::En, 0 | 1) => "There is an object here.",
+            (Locale::En, 2) => "There are two objects here.",
+            (Locale::En, 3 | 4) => "There are a few objects here.",
+            (Locale::En, 5..=9) => "There are several objects here.",
+            (Locale::En, _) => "There are many objects here.",
+            (Locale::Uk, 0 | 1) => "Тут лежить один предмет.",
+            (Locale::Uk, 2) => "Тут лежать два предмети.",
+            (Locale::Uk, 3 | 4) => "Тут лежить кілька предметів.",
+            (Locale::Uk, 5..=9) => "Тут лежить чимало предметів.",
+            (Locale::Uk, _) => "Тут лежить безліч предметів.",
+        }
+    }
+
+    /// C `do_look` before `getpos`: "Please move the cursor to %s." when
+    /// verbose (`/`), else "Pick %s." (`;`).
+    pub fn pick_location(verbose: bool, locale: Locale) -> &'static str {
+        match (locale, verbose) {
+            (Locale::En, true) => "Please move the cursor to a monster, object or location.",
+            (Locale::En, false) => "Pick a monster, object or location.",
+            (Locale::Uk, true) => "Наведіть курсор на чудовисько, предмет або місце.",
+            (Locale::Uk, false) => "Оберіть чудовисько, предмет або місце.",
+        }
+    }
+
+    /// C `do_look` menu title.
+    pub fn look_menu_title(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "What do you want to look at:",
+            Locale::Uk => "На що ви хочете подивитися:",
+        }
+    }
+
+    /// C `do_look` menu entry `/`.
+    pub fn look_on_map(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "something on the map",
+            Locale::Uk => "щось на мапі",
+        }
+    }
+
+    /// C `do_look` menu entry `?`.
+    pub fn look_by_symbol(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "something else (by symbol or name)",
+            Locale::Uk => "щось інше (за символом або назвою)",
+        }
+    }
+
+    /// C `do_look` `getlin` prompt.
+    pub fn specify_what(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Specify what? (type the word)",
+            Locale::Uk => "Що саме? (введіть слово)",
+        }
+    }
+
+    /// C `do_look` when no symbol matches.
+    pub fn never_heard(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "I've never heard of such things.",
+            Locale::Uk => "Ніколи не чув про таке.",
+        }
+    }
+
+    /// C `do_screen_description` with more than four matches.
+    pub fn many_things(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "can be many things",
+            Locale::Uk => "може бути багато чим",
+        }
+    }
+
+    /// C `append_str` separator.
+    pub fn look_or(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => " or ",
+            Locale::Uk => " або ",
+        }
+    }
+
+    /// C `self_lookat`: "%s called %s".
+    pub fn called(what: &str, name: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{what} called {name}"),
+            Locale::Uk => format!("{} на ім'я {name}", tn(what, locale)),
+        }
+    }
+
+    /// C `look_at_monster`: "tame " or "peaceful " before the name.
+    pub fn monster_looked(name: &str, tame: bool, peaceful: bool, locale: Locale) -> String {
+        let n = tn(name, locale);
+        match (locale, tame, peaceful) {
+            (Locale::En, true, _) => format!("tame {n}"),
+            (Locale::En, false, true) => format!("peaceful {n}"),
+            (Locale::Uk, true, _) => format!("{n} (ручна істота)"),
+            (Locale::Uk, false, true) => format!("{n} (мирна істота)"),
+            _ => n,
+        }
+    }
+
+    /// C `doname` of a floor object, as far as the look commands know it:
+    /// quantity and name.
+    pub fn floor_object(name: &str, quantity: u32, locale: Locale) -> String {
+        match (locale, quantity) {
+            (Locale::En, 0 | 1) => an(name),
+            (Locale::En, q) => format!("{q} {}", makeplural(name)),
+            (Locale::Uk, 0 | 1) => t_item(name, locale),
+            (Locale::Uk, q) => format!("{} ({q} шт.)", t_item(name, locale)),
+        }
+    }
+}
+
+/// C `objnam.c an`: `s` after "a " or "an ", or bare where C uses none.
+pub fn an(s: &str) -> String {
+    let lower = s.to_ascii_lowercase();
+    let mut chars = lower.chars();
+    let c0 = chars.next().unwrap_or(' ');
+    let c1 = chars.next();
+    let starts = |p: &str| lower.starts_with(p);
+    let article = if c1.is_none() || c1 == Some(' ') {
+        if "aefhilmnosx".contains(c0) {
+            "an "
+        } else {
+            "a "
+        }
+    } else if starts("the ") || ["molten lava", "iron bars", "ice"].contains(&lower.as_str()) {
+        ""
+    } else {
+        let vowel = |c: char| "aeiou".contains(c);
+        let one = starts("one") && lower[3..].chars().next().is_none_or(|c| "-_ ".contains(c));
+        let long_u = ["eu", "uke", "ukulele", "unicorn", "uranium", "useful"]
+            .iter()
+            .any(|p| starts(p));
+        let x = c0 == 'x' && !c1.is_some_and(vowel);
+        if (vowel(c0) && !one && !long_u) || x {
+            "an "
+        } else {
+            "a "
+        }
+    };
+    format!("{article}{s}")
+}
+
+/// C `objnam.c makeplural`, its regular cases: the head before " of " takes
+/// "es" after s, x, z, ch or sh, "ies" for a consonant and y, else "s".
+pub fn makeplural(s: &str) -> String {
+    let (head, tail) = s.find(" of ").map_or((s, ""), |i| s.split_at(i));
+    let consonant_y =
+        head.ends_with('y') && !head[..head.len() - 1].ends_with(|c: char| "aeiou".contains(c));
+    let plural = if ["s", "x", "z", "ch", "sh"]
+        .iter()
+        .any(|e| head.ends_with(e))
+    {
+        format!("{head}es")
+    } else if consonant_y {
+        format!("{}ies", &head[..head.len() - 1])
+    } else {
+        format!("{head}s")
+    };
+    format!("{plural}{tail}")
+}
+
+/// Ukrainian look explanations (`data/symbols.uk.tsv`).
+static SYMBOLS_UK_TSV: &str = include_str!("../data/symbols.uk.tsv");
+
+/// A C look explanation (`defsyms[]`, `def_oc_syms[]`, `def_monsyms[]` or a
+/// `pager.c` word) in the locale; an unknown one keeps C's text.
+pub fn t_explain(en: &str, locale: Locale) -> String {
+    match locale {
+        Locale::En => en.into(),
+        Locale::Uk => uk_from_table(SYMBOLS_UK_TSV, en).unwrap_or(en).into(),
     }
 }
 

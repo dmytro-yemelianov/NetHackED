@@ -1,0 +1,165 @@
+# Ukrainian texts of the C look explanations: defsyms[] (map symbols),
+# def_oc_syms[] (object classes), def_monsyms[] (monster classes) from
+# data/nethack-5.0/{map_symbols,object_classes,monster_classes}.toml, and the
+# words pager.c lookat and do_screen_description add. Format: english<TAB>ukrainian.
+# Map symbols
+stone	камінь
+wall	стіна
+doorway	дверний отвір
+open door	відчинені двері
+closed door	зачинені двері
+iron bars	залізні ґрати
+tree	дерево
+floor of a room	підлога кімнати
+dark part of a room	темна частина кімнати
+engraving	напис
+corridor	коридор
+lit corridor	освітлений коридор
+staircase up	сходи нагору
+staircase down	сходи вниз
+ladder up	драбина нагору
+ladder down	драбина вниз
+branch staircase up	сходи нагору до відгалуження
+branch staircase down	сходи вниз до відгалуження
+branch ladder up	драбина нагору до відгалуження
+branch ladder down	драбина вниз до відгалуження
+altar	вівтар
+grave	могила
+opulent throne	розкішний трон
+sink	раковина
+fountain	фонтан
+water	вода
+ice	лід
+molten lava	розплавлена лава
+wall of lava	стіна лави
+lowered drawbridge	опущений звідний міст
+raised drawbridge	піднятий звідний міст
+air	повітря
+cloud	хмара
+arrow trap	пастка зі стрілами
+dart trap	пастка з дротиками
+falling rock trap	пастка з камінням, що падає
+squeaky board	рипуча дошка
+bear trap	капкан
+land mine	міна
+rolling boulder trap	пастка з валуном, що котиться
+sleeping gas trap	пастка з присипляльним газом
+rust trap	іржава пастка
+fire trap	вогняна пастка
+pit	яма
+spiked pit	яма з кілками
+hole	діра
+trap door	люк
+teleportation trap	пастка-телепорт
+level teleporter	телепорт між рівнями
+magic portal	магічний портал
+web	павутина
+statue trap	пастка-статуя
+magic trap	магічна пастка
+anti-magic field	антимагічне поле
+polymorph trap	пастка перетворення
+vibrating square	вібрувальний квадрат
+trapped door	двері з пасткою
+trapped chest	скриня з пасткою
+poison cloud	отруйна хмара
+valid position	допустима позиція
+# Object classes
+strange object	дивний предмет
+weapon	зброя
+suit or piece of armor	обладунок або його частина
+ring	каблучка
+amulet	амулет
+useful item (pick-axe, key, lamp...)	корисна річ (кайло, ключ, лампа...)
+piece of food	їжа
+potion	зілля
+scroll	сувій
+spellbook	книга заклять
+wand	жезл
+pile of coins	купка монет
+gem or rock	самоцвіт або камінь
+boulder or statue	валун або статуя
+iron ball	залізна куля
+iron chain	залізний ланцюг
+splash of venom	бризки отрути
+# Monster classes
+ant or other insect	мураха або інша комаха
+blob	грудка
+cockatrice	кокатрикс
+dog or other canine	пес або інша собакова тварина
+eye or sphere	око або сфера
+cat or other feline	кіт або інша котяча тварина
+gremlin	гремлін
+humanoid	гуманоїд
+imp or minor demon	біс або дрібний демон
+jelly	драгель
+kobold	кобольд
+leprechaun	лепрекон
+mimic	мімік
+nymph	німфа
+orc	орк
+piercer	пронизувач
+quadruped	чотириногий звір
+rodent	гризун
+arachnid or centipede	павукоподібне або стонога
+trapper or lurker above	ловець або верхній чатувальник
+unicorn or horse	єдиноріг або кінь
+vortex	вихор
+worm	хробак
+xan or other mythical/fantastic insect	ксан або інша міфічна чи казкова комаха
+light	світло
+zruty	зруті
+angelic being	ангельська істота
+bat or bird	кажан або птах
+centaur	кентавр
+dragon	дракон
+elemental	елементаль
+fungus or mold	гриб або пліснява
+gnome	гном
+giant humanoid	велетенський гуманоїд
+invisible monster	невидиме чудовисько
+jabberwock	бармаглот
+Keystone Kop	кістоунський коп
+lich	ліч
+mummy	мумія
+naga	нага
+ogre	огр
+pudding or ooze	пудинг або слиз
+quantum mechanic	квантовий механік
+rust monster or disenchanter	іржавий монстр або розчаровувач
+snake	змія
+troll	троль
+umber hulk	умбровий громило
+vampire	вампір
+wraith	примара
+xorn	ксорн
+apelike creature	мавпоподібна істота
+zombie	зомбі
+human or elf	людина або ельф
+ghost	привид
+golem	голем
+major demon	великий демон
+sea monster	морське чудовисько
+lizard	ящірка
+long worm tail	хвіст довгого хробака
+# pager.c words
+trap	пастка
+pool	ставок
+moat	рів
+lava	лава
+pool of water	ставок з водою
+wall of water	стіна води
+you	ви
+boulder	валун
+statue	статуя
+remembered, unseen, creature	запам'ятована невидима істота
+unexplored	недосліджене
+unexplored area	недосліджена місцина
+broken door	виламані двері
+lawful altar	законний вівтар
+neutral altar	нейтральний вівтар
+chaotic altar	хаотичний вівтар
+unaligned altar	вівтар без світогляду
+lawful high altar	законний високий вівтар
+neutral high altar	нейтральний високий вівтар
+chaotic high altar	хаотичний високий вівтар
+unaligned high altar	високий вівтар без світогляду

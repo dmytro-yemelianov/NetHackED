@@ -59,15 +59,25 @@ impl SimulationWorld {
     /// The symbol and colour of a seen trap at `c`.
     // C: display.c map_trap
     pub fn trap_glyph(&self, c: Coord) -> Option<(char, u8)> {
+        self.seen_trap_sym(c).map(map_glyph)
+    }
+
+    /// The C map symbol (`cmap::S_*`) of a seen trap at `c`.
+    pub fn seen_trap_sym(&self, c: Coord) -> Option<usize> {
         let trap = self.level.traps.get(&c)?;
-        (trap.state == TrapState::Revealed).then(|| map_glyph(trap_sym(trap.trap_type)))
+        (trap.state == TrapState::Revealed).then(|| trap_sym(trap.trap_type))
     }
 
     /// The symbol and colour of the terrain at `c`.
-    // C: display.c back_to_glyph
     pub fn terrain_glyph(&self, c: Coord) -> (char, u8) {
+        map_glyph(self.terrain_sym(c))
+    }
+
+    /// The C map symbol (`cmap::S_*`) of the terrain at `c`.
+    // C: display.c back_to_glyph
+    pub fn terrain_sym(&self, c: Coord) -> usize {
         let horizontal = self.in_horizontal_wall(c);
-        map_glyph(match self.level.get_tile(c) {
+        match self.level.get_tile(c) {
             Tile::Stone => S_stone,
             Tile::Wall { horizontal: true } => S_hwall,
             Tile::Wall { horizontal: false } => S_vwall,
@@ -87,7 +97,7 @@ impl SimulationWorld {
             Tile::Moat | Tile::Pool { frozen: false } => S_pool,
             Tile::Pool { frozen: true } => S_ice,
             Tile::Lava => S_lava,
-        })
+        }
     }
 
     /// C `rm.horizontal` of a door: its west or east neighbour is a horizontal wall.
