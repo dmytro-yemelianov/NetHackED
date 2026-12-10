@@ -220,6 +220,13 @@ impl Tape {
     }
 }
 
+/// The world's replay state: the tape and the raw draws.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Replay {
+    pub(crate) tape: Tape,
+    pub(crate) raw: RawDraws,
+}
+
 /// Raw 64-bit draws that stand in for the world's primitive draw.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct RawDraws(VecDeque<u64>);
@@ -235,18 +242,18 @@ impl SimulationWorld {
     /// and rnd(x) = next % x + 1; the wrappers draw through them as usual.
     /// A tape, if attached, still wins.
     pub fn attach_raw(&mut self, raw: Vec<u64>) {
-        self.raw = RawDraws(raw.into());
+        self.replay.raw = RawDraws(raw.into());
     }
 
     /// Replays `draws`: from now on each C-named draw (`rn2`, `rnd`, `rnl`,
     /// `d`, `rne`, `rnz`; `rn1` is `rn2`) takes the next one.
     pub fn attach_tape(&mut self, draws: Vec<Draw>) {
-        self.tape = Tape(Some(draws.into()));
+        self.replay.tape = Tape(Some(draws.into()));
     }
 
     /// Draws of the attached tape not taken yet (0 without a tape).
     pub fn tape_left(&self) -> usize {
-        self.tape.0.as_ref().map_or(0, VecDeque::len)
+        self.replay.tape.0.as_ref().map_or(0, VecDeque::len)
     }
 }
 

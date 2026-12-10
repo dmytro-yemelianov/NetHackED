@@ -104,13 +104,13 @@ impl SimulationWorld {
     #[cfg(feature = "oracle")]
     #[track_caller]
     fn taped(&mut self, func: &str, args: &[i64]) -> Option<i64> {
-        self.tape.take(func, args)
+        self.replay.tape.take(func, args)
     }
 
     /// The next raw draw, if any are attached.
     #[cfg(feature = "oracle")]
     fn raw_next(&mut self) -> Option<u64> {
-        self.raw.next()
+        self.replay.raw.next()
     }
 
     #[cfg(not(feature = "oracle"))]

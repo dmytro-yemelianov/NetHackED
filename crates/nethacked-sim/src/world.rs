@@ -268,14 +268,10 @@ pub struct SimulationWorld {
     /// C `u.umoney0`, `u.umortality`, `mvitals[].died` and the end of the game.
     #[serde(default)]
     pub ending: crate::end::EndState,
-    /// C draws a replay takes instead of `rng` (oracle tests; never saved).
+    /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
-    pub(crate) tape: crate::oracle::Tape,
-    /// Raw 64-bit draws that replace the primitive draw (oracle tests; never saved).
-    #[cfg(feature = "oracle")]
-    #[serde(skip)]
-    pub(crate) raw: crate::oracle::RawDraws,
+    pub(crate) replay: crate::oracle::Replay,
 }
 
 /// The sim's fallback starting alignment record when a role definition is missing
@@ -586,9 +582,7 @@ impl SimulationWorld {
             progress: crate::progress::HeroProgress::default(),
             ending: crate::end::EndState::new(player_gold),
             #[cfg(feature = "oracle")]
-            tape: Default::default(),
-            #[cfg(feature = "oracle")]
-            raw: Default::default(),
+            replay: Default::default(),
         };
         for id in starting_items {
             let Some(item) = sim.arena.items.get(id) else {

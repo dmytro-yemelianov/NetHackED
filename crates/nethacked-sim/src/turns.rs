@@ -14,103 +14,18 @@ impl SimulationWorld {
             return events;
         }
         loop {
-            if self
-                .arena
-                .actors
-                .get(self.player_id)
-                .is_none_or(|hero| hero.is_dead || hero.hp == 0)
-            {
+            if self.hero_gone() {
                 break;
             }
             // C always takes one snapshot pass after a time-spent hero action.
             events.extend(self.step_monsters());
-            if self
-                .arena
-                .actors
-                .get(self.player_id)
-                .is_none_or(|hero| hero.is_dead || hero.hp == 0)
-                || self.scheduler.hero_can_act()
-            {
+            if self.hero_gone() || self.scheduler.hero_can_act() {
                 break;
             }
-            if self.arena.actors.iter().any(|(_, actor)| {
-                !actor.is_player && !actor.is_dead && actor.hp > 0 && actor.movement >= NORMAL_SPEED
-            }) {
+            if self.a_monster_can_move() {
                 continue;
             }
-            // Once-round distress precedes allocation, never once per action.
-            for (_, actor) in self.arena.actors.iter_mut() {
-                if !actor.is_player && !actor.is_dead && actor.hp > 0 {
-                    actor.mspec_used = actor.mspec_used.saturating_sub(1);
-                }
-            }
-            for (_, actor) in self.arena.actors.iter_mut() {
-                if !actor.is_player && !actor.is_dead && actor.hp > 0 {
-                    let gain =
-                        monster_movement_gain(actor.speed, |bound| self.rng.random_range(0..bound));
-                    actor.movement = actor.movement.saturating_add(gain);
-                }
-            }
-            let burden = self.hero_encumbrance();
-            let properties = self.arena.actors[self.player_id].intrinsics;
-            let gain = hero_movement_gain(
-                self.scheduler.hero_speed,
-                properties.fast,
-                properties.very_fast,
-                burden,
-                |bound| self.rng.random_range(0..bound),
-            );
-            self.scheduler.hero_energy = self.scheduler.hero_energy.saturating_add(gain);
-            self.scheduler.turn += 1;
-            self.arena.advance_corpse_ages();
-            // Cached records retain original handles for ancestry lookup.
-            for (_, stored) in &mut self.stored_levels {
-                let advancing: Vec<_> = stored
-                    .items
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(index, (_, item))| {
-                        (item.is_corpse()
-                            && !nethacked_arena::frozen_in_ice_box(item, |parent| {
-                                stored
-                                    .items
-                                    .iter()
-                                    .find(|(id, _)| *id == parent)
-                                    .map(|(_, item)| item)
-                            }))
-                        .then_some(index)
-                    })
-                    .collect();
-                for index in advancing {
-                    stored.items[index].1.corpse_age =
-                        stored.items[index].1.corpse_age.saturating_add(1);
-                }
-            }
-            events.push(GameEvent::TurnAdvanced {
-                turn: self.scheduler.turn,
-            });
-
-            let affliction_result = self.tick_hero_afflictions(&mut events);
-
-            if let Some(message) =
-                crate::passive_afflictions::fatal_message(&affliction_result, self.locale)
-            {
-                events.push(message);
-                events.extend(self.end_by_affliction(&affliction_result));
-            }
-
-            // C allmain.c: nh_timeout precedes regen_hp, which precedes
-            // gethungry. Fatal afflictions above must never regenerate.
-            // timeout.c:947-948 drains object timers after afflictions.
-            events.extend(self.run_object_timers());
-            self.regenerate_natural_hero_hp(moved);
-
-            // Passive metabolic consumption
-            self.tick_passive_metabolism(&mut events);
-
-            // C allmain.c:379-387: negative multi advances after
-            // timeout, regeneration and hunger, once per world turn.
-            self.tick_dressing(&mut events);
+            self.new_turn(moved, &mut events);
 
             // Replenishment returns directly to a ready hero (no extra pass).
             if self.scheduler.hero_can_act() {
@@ -119,6 +34,106 @@ impl SimulationWorld {
         }
 
         events
+    }
+
+    fn hero_gone(&self) -> bool {
+        self.arena
+            .actors
+            .get(self.player_id)
+            .is_none_or(|hero| hero.is_dead || hero.hp == 0)
+    }
+
+    fn a_monster_can_move(&self) -> bool {
+        self.arena.actors.iter().any(|(_, actor)| {
+            !actor.is_player && !actor.is_dead && actor.hp > 0 && actor.movement >= NORMAL_SPEED
+        })
+    }
+
+    /// Both sides are out of movement: allot it again and run the turn.
+    fn new_turn(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
+        self.allot_movement();
+        self.scheduler.turn += 1;
+        self.age_corpses();
+        events.push(GameEvent::TurnAdvanced {
+            turn: self.scheduler.turn,
+        });
+
+        let affliction_result = self.tick_hero_afflictions(events);
+
+        if let Some(message) =
+            crate::passive_afflictions::fatal_message(&affliction_result, self.locale)
+        {
+            events.push(message);
+            events.extend(self.end_by_affliction(&affliction_result));
+        }
+
+        // C allmain.c: nh_timeout precedes regen_hp, which precedes
+        // gethungry. Fatal afflictions above must never regenerate.
+        // timeout.c:947-948 drains object timers after afflictions.
+        events.extend(self.run_object_timers());
+        self.regenerate_natural_hero_hp(moved);
+
+        // Passive metabolic consumption
+        self.tick_passive_metabolism(events);
+
+        // C allmain.c:379-387: negative multi advances after
+        // timeout, regeneration and hunger, once per world turn.
+        self.tick_dressing(events);
+    }
+
+    /// Once-round distress, then movement for the monsters and the hero.
+    fn allot_movement(&mut self) {
+        // Once-round distress precedes allocation, never once per action.
+        for (_, actor) in self.arena.actors.iter_mut() {
+            if !actor.is_player && !actor.is_dead && actor.hp > 0 {
+                actor.mspec_used = actor.mspec_used.saturating_sub(1);
+            }
+        }
+        for (_, actor) in self.arena.actors.iter_mut() {
+            if !actor.is_player && !actor.is_dead && actor.hp > 0 {
+                let gain =
+                    monster_movement_gain(actor.speed, |bound| self.rng.random_range(0..bound));
+                actor.movement = actor.movement.saturating_add(gain);
+            }
+        }
+        let burden = self.hero_encumbrance();
+        let properties = self.arena.actors[self.player_id].intrinsics;
+        let gain = hero_movement_gain(
+            self.scheduler.hero_speed,
+            properties.fast,
+            properties.very_fast,
+            burden,
+            |bound| self.rng.random_range(0..bound),
+        );
+        self.scheduler.hero_energy = self.scheduler.hero_energy.saturating_add(gain);
+    }
+
+    /// Corpses age on this level and on the stored ones.
+    fn age_corpses(&mut self) {
+        self.arena.advance_corpse_ages();
+        // Cached records retain original handles for ancestry lookup.
+        for (_, stored) in &mut self.stored_levels {
+            let advancing: Vec<_> = stored
+                .items
+                .iter()
+                .enumerate()
+                .filter_map(|(index, (_, item))| {
+                    (item.is_corpse()
+                        && !nethacked_arena::frozen_in_ice_box(item, |parent| {
+                            stored
+                                .items
+                                .iter()
+                                .find(|(id, _)| *id == parent)
+                                .map(|(_, item)| item)
+                        }))
+                    .then_some(index)
+                })
+                .collect();
+            for index in advancing {
+                stored.items[index].1.corpse_age =
+                    stored.items[index].1.corpse_age.saturating_add(1);
+            }
+        }
     }
 
     /// One raw current-Rust metabolic phase; caller owns turn scheduling.
