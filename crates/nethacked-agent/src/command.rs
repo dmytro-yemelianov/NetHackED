@@ -14,6 +14,7 @@ use nethacked_types::{Buc, Coord, Direction, ItemClass, Locale};
 use serde::{Deserialize, Serialize};
 
 use crate::commands::ZAP_ENERGY;
+use crate::filters::is_worn;
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
 use crate::observation::GameObservation;
 use crate::session::{observe_world, AgentSession};
@@ -194,8 +195,21 @@ impl AgentSession {
                 self.show(messages)
             }
             Ok(Plan::Show(messages)) => self.show(messages),
-            Err(reply) => reply,
+            Err(reply) => self.remember(reply, cursor.said()),
         }
+    }
+
+    /// C `remember_topl` keeps every line it prints: what an `Ask` shows
+    /// before its prompt and a refusal's text go to the ring.
+    fn remember(&mut self, reply: Reply, said: &[String]) -> Reply {
+        let refusal = match &reply {
+            Reply::Refused { message } if !message.is_empty() => Some(message),
+            _ => None,
+        };
+        for line in said.iter().chain(refusal) {
+            self.ring.push(line.clone());
+        }
+        reply
     }
 
     fn show(&self, messages: Vec<String>) -> Reply {
@@ -280,7 +294,7 @@ const ZAP: ItemQuery = ItemQuery {
     verb: "zap",
     fit: zap_ok,
     prompt_always: false,
-    allow_hands: false,
+    hands: Fit::Exclude,
 };
 
 // C: zap.c zap_ok
@@ -332,8 +346,7 @@ fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
     if w.wielded_item == Some(id) {
         line.push_str(t("tui.in_hand", loc));
     }
-    let worn = w.equipment.armor.iter().any(|(_, worn)| *worn == id);
-    if worn || w.equipment.amulet == Some(id) {
+    if is_worn(w, id) {
         line.push_str(Messages::being_worn(loc));
     }
     if let Some(cost) = w.get_unpaid_cost(id) {

@@ -8,6 +8,7 @@
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_i18n::Messages;
 use nethacked_sim::SimulationWorld;
+use nethacked_types::Locale;
 
 use crate::command::{refuse, Answer, ItemChoice, Prompt, PromptKind, Reply};
 use crate::session::AgentSession;
@@ -34,8 +35,9 @@ pub struct ItemQuery {
     pub fit: fn(&SimulationWorld, usize) -> Fit,
     /// C `GETOBJ_PROMPT`: ask even with no candidate.
     pub prompt_always: bool,
-    /// `-` (bare hands, self) is a suggested choice.
-    pub allow_hands: bool,
+    /// The C callback for `-` (bare hands, self): `Suggest` lists it,
+    /// `Downplay` accepts it unlisted, `Exclude` mimes.
+    pub hands: Fit,
 }
 
 /// What the item prompt picked.
@@ -43,7 +45,7 @@ pub struct ItemQuery {
 pub enum ItemPick {
     /// A carried item, by carried index.
     Index(usize),
-    /// `-` where [`ItemQuery::allow_hands`].
+    /// `-` where [`ItemQuery::hands`] is not `Exclude`.
     Hands,
 }
 
@@ -52,18 +54,35 @@ pub enum ItemPick {
 pub struct Answers<'a> {
     list: &'a [Answer],
     next: usize,
+    /// What C printed since the last answer was taken: the reply shows it.
+    said: Vec<String>,
 }
 
 impl<'a> Answers<'a> {
     pub fn new(list: &'a [Answer]) -> Self {
-        Self { list, next: 0 }
+        Self {
+            list,
+            next: 0,
+            said: Vec::new(),
+        }
     }
 
     /// The next answer, consumed.
     pub fn take(&mut self) -> Option<&'a Answer> {
         let answer = self.list.get(self.next)?;
         self.next += 1;
+        self.said.clear();
         Some(answer)
+    }
+
+    /// A line C prints between two prompts.
+    pub(crate) fn say(&mut self, line: impl Into<String>) {
+        self.said.push(line.into());
+    }
+
+    /// The lines printed since the last answer was taken.
+    pub(crate) fn said(&self) -> &[String] {
+        &self.said
     }
 
     /// True when every answer was consumed.
@@ -96,40 +115,25 @@ pub fn ask_item(
     let loc = world.locale;
     let all = s.inventory();
     let fits: Vec<Fit> = (0..all.len()).map(|i| (q.fit)(world, i)).collect();
-    let candidates: Vec<ItemChoice> = all
-        .iter()
-        .zip(&fits)
-        .filter(|(_, fit)| **fit == Fit::Suggest)
-        .map(|(choice, _)| choice.clone())
-        .collect();
-    let forced = q.prompt_always || fits.contains(&Fit::Downplay);
-    if candidates.is_empty() && !forced && !q.allow_hands {
-        return Err(refuse(Messages::nothing_to(q.verb, loc)));
-    }
-    let line = Messages::getobj_prompt(q.verb, &prompt_letters(&candidates, q.allow_hands), loc);
-    let kind = PromptKind::Item {
-        verb: q.verb.to_string(),
-        candidates,
-        all,
-    };
-    let mut text = line.clone();
+    let prompt = item_prompt(cmd, q, all, &fits, loc)?;
     loop {
         let letter = match answers.take() {
             None => {
-                let id = format!("getobj:{cmd}");
-                return Err(Reply::Ask(Prompt { id, text, kind }));
+                let said: String = answers.said().iter().map(|l| format!("{l}  ")).collect();
+                let text = format!("{said}{}", prompt.text);
+                return Err(Reply::Ask(Prompt { text, ..prompt }));
             }
             Some(Answer::Item(letter)) => *letter,
             Some(Answer::Cancel) => return Err(refuse(Messages::never_mind(loc))),
             Some(_) => return Err(refuse("")),
         };
         match letter {
-            '-' if q.allow_hands => return Ok(ItemPick::Hands),
-            '-' => return Err(refuse("")),
+            '-' if q.hands != Fit::Exclude => return Ok(ItemPick::Hands),
+            '-' => return Err(refuse(Messages::mime(q.verb, loc))),
             // The menu is the frontend's; nothing picked there asks again.
-            '?' | '*' => text = line.clone(),
+            '?' | '*' => {}
             _ => match letter_index(letter, fits.len()) {
-                None => text = format!("{}  {line}", Messages::no_such_object(loc)),
+                None => answers.say(Messages::no_such_object(loc)),
                 Some(i) if fits[i] == Fit::Exclude => {
                     return Err(refuse(Messages::silly_thing(q.verb, loc)))
                 }
@@ -137,6 +141,44 @@ pub fn ask_item(
             },
         }
     }
+}
+
+/// C `getobj` before its loop: the prompt, or the refusal when nothing fits.
+/// `candidates` is what `?` lists: the suggested items, or the downplayed
+/// ones when none is suggested (C `altlets`, invent.c:1969).
+#[allow(clippy::result_large_err)]
+fn item_prompt(
+    cmd: &str,
+    q: &ItemQuery,
+    all: Vec<ItemChoice>,
+    fits: &[Fit],
+    loc: Locale,
+) -> Result<Prompt, Reply> {
+    let with = |fit: Fit| -> Vec<ItemChoice> {
+        let both = all.iter().zip(fits);
+        both.filter(|(_, f)| **f == fit)
+            .map(|(c, _)| c.clone())
+            .collect()
+    };
+    let suggested = with(Fit::Suggest);
+    let forced = q.prompt_always || fits.contains(&Fit::Downplay);
+    if suggested.is_empty() && !forced && q.hands == Fit::Exclude {
+        return Err(refuse(Messages::nothing_to(q.verb, loc)));
+    }
+    let letters = prompt_letters(&suggested, q.hands == Fit::Suggest);
+    let candidates = match suggested.is_empty() {
+        true => with(Fit::Downplay),
+        false => suggested,
+    };
+    Ok(Prompt {
+        id: format!("getobj:{cmd}"),
+        text: Messages::getobj_prompt(q.verb, &letters, loc),
+        kind: PromptKind::Item {
+            verb: q.verb.to_string(),
+            candidates,
+            all,
+        },
+    })
 }
 
 /// The carried index of `letter` among `count` items (`#` is the first `#`).
@@ -150,16 +192,16 @@ fn letter_index(letter: char, count: usize) -> Option<usize> {
     (index < count).then_some(index)
 }
 
-/// The letters between the brackets: `- ` first when hands are a choice,
+/// The letters between the brackets: `- ` first when hands are suggested,
 /// compacted when more than five are suggested (`invent.c:1835`, `:1912`).
-fn prompt_letters(candidates: &[ItemChoice], allow_hands: bool) -> String {
+fn prompt_letters(candidates: &[ItemChoice], hands: bool) -> String {
     let letters: Vec<char> = candidates.iter().map(|c| c.letter).collect();
     let letters = if letters.len() > 5 {
         compactify(&letters)
     } else {
         letters.into_iter().collect()
     };
-    match (allow_hands, letters.is_empty()) {
+    match (hands, letters.is_empty()) {
         (true, true) => "-".into(),
         (true, false) => format!("- {letters}"),
         (false, _) => letters,

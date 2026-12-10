@@ -399,7 +399,7 @@ fn look_here_speaks_the_locale() {
     let lines = session(w).look_here();
     let uk = [
         "Тут є сходи вниз.",
-        "Тут щось написано в пилюці.",
+        "Тут щось написано в пилу.",
         "Ви читаєте: \"Elbereth\".",
     ];
     assert_eq!(lines, uk);

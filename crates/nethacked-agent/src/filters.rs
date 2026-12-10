@@ -14,35 +14,37 @@ use nethacked_types::{BranchId, ItemClass as C};
 
 use crate::getobj::{carried_ids, Fit, ItemQuery};
 
+/// `hands` is the C callback's answer for `-` (`obj_ok(NULL)`).
 const fn query(
     verb: &'static str,
     fit: fn(&SimulationWorld, usize) -> Fit,
     prompt_always: bool,
-    allow_hands: bool,
+    hands: Fit,
 ) -> ItemQuery {
     ItemQuery {
         verb,
         fit,
         prompt_always,
-        allow_hands,
+        hands,
     }
 }
 
-pub(crate) const DROP: ItemQuery = query("drop", any_obj_ok, true, false);
-pub(crate) const WIELD: ItemQuery = query("wield", wield_ok, true, true);
-pub(crate) const WEAR: ItemQuery = query("wear", wear_ok, false, false);
-pub(crate) const PUT_ON: ItemQuery = query("put on", puton_ok, false, false);
-pub(crate) const TAKE_OFF: ItemQuery = query("take off", takeoff_ok, false, false);
-pub(crate) const REMOVE: ItemQuery = query("remove", remove_ok, false, false);
-pub(crate) const DRINK: ItemQuery = query("drink", drink_ok, false, false);
-pub(crate) const READ: ItemQuery = query("read", read_ok, true, false);
-pub(crate) const EAT: ItemQuery = query("eat", eat_ok, false, false);
-pub(crate) const APPLY: ItemQuery = query("use or apply", apply_ok, false, false);
-pub(crate) const RUB: ItemQuery = query("rub", rub_ok, false, false);
-pub(crate) const OFFER: ItemQuery = query("sacrifice", offer_ok, false, false);
-/// `-` is offered only with something quivered (C `ready_ok(NULL)`).
-pub(crate) const READY: ItemQuery = query("ready", ready_ok, true, false);
-pub(crate) const STYLUS: ItemQuery = query("write with", stylus_ok, true, true);
+pub(crate) const DROP: ItemQuery = query("drop", any_obj_ok, true, Fit::Exclude);
+pub(crate) const WIELD: ItemQuery = query("wield", wield_ok, true, Fit::Suggest);
+pub(crate) const WEAR: ItemQuery = query("wear", wear_ok, false, Fit::Exclude);
+pub(crate) const PUT_ON: ItemQuery = query("put on", puton_ok, false, Fit::Exclude);
+pub(crate) const TAKE_OFF: ItemQuery = query("take off", takeoff_ok, false, Fit::Exclude);
+pub(crate) const REMOVE: ItemQuery = query("remove", remove_ok, false, Fit::Exclude);
+pub(crate) const DRINK: ItemQuery = query("drink", drink_ok, false, Fit::Exclude);
+pub(crate) const READ: ItemQuery = query("read", read_ok, true, Fit::Exclude);
+pub(crate) const EAT: ItemQuery = query("eat", eat_ok, false, Fit::Exclude);
+pub(crate) const APPLY: ItemQuery = query("use or apply", apply_ok, false, Fit::Exclude);
+pub(crate) const RUB: ItemQuery = query("rub", rub_ok, false, Fit::Exclude);
+pub(crate) const OFFER: ItemQuery = query("sacrifice", offer_ok, false, Fit::Exclude);
+/// C `ready_ok(NULL)` downplays `-` with nothing quivered; the quiver
+/// command suggests it otherwise.
+pub(crate) const READY: ItemQuery = query("ready", ready_ok, true, Fit::Downplay);
+pub(crate) const STYLUS: ItemQuery = query("write with", stylus_ok, true, Fit::Suggest);
 
 /// C `P_BOW`..`P_CROSSBOW`, the launcher skills.
 const LAUNCHER_SKILLS: [&str; 3] = ["bow", "sling", "crossbow"];

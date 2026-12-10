@@ -172,9 +172,12 @@ fn every_item_command_offers_what_c_suggests() {
         refused(s.command(Rub, &[])),
         "You don't have anything to rub."
     );
-    // C read_ok downplays the rest and GETOBJ_PROMPT asks anyway.
+    // C read_ok downplays the rest and GETOBJ_PROMPT asks anyway; with
+    // nothing suggested, `?` lists the downplayed (C `altlets`).
     let mut bare = session(world_with(&[I::DAGGER]));
-    assert_eq!(letters(ask(bare.command(Read, &[]))), "");
+    let p = ask(bare.command(Read, &[]));
+    assert_eq!(p.text, "What do you want to read? [*]");
+    assert_eq!(letters(p), "a");
 }
 
 fn c_name(cmd: &Command) -> String {
@@ -374,4 +377,47 @@ fn every_bound_command_has_help() {
     let unknown = unknown_command_text("foo", Locale::En);
     assert_eq!(unknown, "#foo: unknown extended command.");
     assert!(!unknown_command_text("foo", Locale::Uk).is_empty());
+}
+
+/// C `getobj` `-` where the callback excludes hands: `mime_action` with
+/// `ing_suffix` of the word.
+#[test]
+fn hands_where_c_mimes() {
+    let kit = [I::WAN_STRIKING, I::POT_WATER, I::LEATHER_ARMOR];
+    let mut s = session(world_with(&kit));
+    let hands = [Answer::Item('-')];
+    for (cmd, text) in [
+        (Command::Zap, "You mime zapping something."),
+        (Command::Drop, "You mime dropping something."),
+        (Command::Quaff, "You mime drinking something."),
+        (Command::Wear, "You mime wearing something."),
+        (Command::Read, "You mime reading something."),
+    ] {
+        assert_eq!(refused(s.command(cmd, &hands)), text);
+    }
+    let mut w = world_with(&kit);
+    w.set_locale(Locale::Uk);
+    let mut s = session(w);
+    let uk = refused(s.command(Command::Zap, &hands));
+    assert_eq!(uk, "Ви вдаєте, ніби хочете задіяти щось.");
+}
+
+/// C `ready_weapon(NULL)` with nothing wielded, and `doquiver_core` `-` with
+/// nothing quivered (C `ready_ok(NULL)` downplays hands): no time passes.
+#[test]
+fn hands_when_already_empty() {
+    let mut s = session(world_with(&[I::DAGGER, I::ARROW]));
+    let hands = [Answer::Item('-')];
+    let bare = refused(s.command(Command::Wield, &hands));
+    assert_eq!(bare, "You are already bare handed.");
+    let p = ask(s.command(Command::Quiver, &[]));
+    assert!(!p.text.contains("[- "), "{}", p.text);
+    let quiver = refused(s.command(Command::Quiver, &hands));
+    assert_eq!(quiver, "You already have no ammunition readied!");
+
+    let mut w = world_with(&[I::LEATHER_GLOVES]);
+    w.equipment.armor = vec![(ArmorSlot::Gloves, ids(&w)[0])];
+    let mut s = session(w);
+    let gloved = refused(s.command(Command::Wield, &hands));
+    assert_eq!(gloved, "You are already empty handed.");
 }

@@ -497,3 +497,60 @@ fn command_pushes_each_line_to_the_ring() {
     ring.extend(messages);
     assert_eq!(s.messages(), ring);
 }
+
+/// C `remember_topl` keeps every pline, refusals and repeats included;
+/// "You don't have that object." is kept once, with the prompt it precedes.
+#[test]
+fn refusals_go_to_the_ring() {
+    let mut s = session(&POTION_SCROLL_WAND);
+    refused(s.command(Command::Zap, &[Answer::Cancel]));
+    refused(s.command(Command::Zap, &[Answer::Cancel]));
+    assert_eq!(s.messages(), ["Never mind.", "Never mind."]);
+    ask(s.command(Command::Zap, &[Answer::Item('Z')]));
+    ask(s.command(Command::Zap, &[Answer::Item('Z'), Answer::Item('c')]));
+    assert_eq!(s.messages()[2..], ["You don't have that object."]);
+    refused(s.command(Command::Zap, &[Answer::Item('a')]));
+    assert_eq!(s.messages()[3], "That is a silly thing to zap.");
+    refused(s.command(Command::Zap, &[Answer::YesNo('y')]));
+    assert_eq!(
+        s.messages().len(),
+        4,
+        "C says nothing, the ring keeps nothing"
+    );
+
+    let mut s = session(&[]);
+    refused(s.command(Command::Zap, &[]));
+    assert_eq!(s.messages(), ["You don't have anything to zap."]);
+}
+
+/// C `getobj`: with nothing suggested, `?` lists the downplayed items
+/// (`altlets`, invent.c:1969); the prompt letters stay the suggested ones.
+#[test]
+fn query_lists_downplayed_items_when_none_is_suggested() {
+    let candidates = |s: &mut AgentSession| -> String {
+        match ask(s.command(Command::Read, &[])).kind {
+            PromptKind::Item { candidates, .. } => candidates.iter().map(|c| c.letter).collect(),
+            other => panic!("item prompt expected, got {other:?}"),
+        }
+    };
+    let mut s = session(&[I::POT_WATER]);
+    assert_eq!(
+        ask(s.command(Command::Read, &[])).text,
+        "What do you want to read? [*]"
+    );
+    assert_eq!(candidates(&mut s), "a");
+    let mut s = session(&POTION_SCROLL_WAND);
+    assert_eq!(candidates(&mut s), "b", "a suggestion hides the downplayed");
+}
+
+#[test]
+fn cancel_at_the_direction_speaks_the_locale() {
+    let mut s = session(&POTION_SCROLL_WAND);
+    s.set_locale(Locale::Uk).unwrap();
+    let Reply::Done { messages, .. } =
+        s.command(Command::Zap, &[Answer::Item('c'), Answer::Cancel])
+    else {
+        panic!("the cancel steps the world");
+    };
+    assert_eq!(messages, [Messages::never_mind(Locale::Uk)]);
+}

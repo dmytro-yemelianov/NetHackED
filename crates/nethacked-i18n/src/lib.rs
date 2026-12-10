@@ -1836,7 +1836,7 @@ impl Messages {
             (Locale::En, "burn") => format!("Some text has been burned into the {on} here."),
             (Locale::En, _) => format!("There's some graffiti on the {on} here."),
             (Locale::Uk, "dust") if ice => "Тут щось написано на інеї.".into(),
-            (Locale::Uk, "dust") => "Тут щось написано в пилюці.".into(),
+            (Locale::Uk, "dust") => "Тут щось написано в пилу.".into(),
             (Locale::Uk, "engrave") => format!("Тут на {on} щось вирізьблено."),
             (Locale::Uk, "burn") if ice => format!("Тут на {on} витоплено якийсь текст."),
             (Locale::Uk, "burn") => format!("Тут на {on} випалено якийсь текст."),
@@ -2017,6 +2017,32 @@ pub fn an(s: &str) -> String {
         }
     };
     format!("{article}{s}")
+}
+
+/// C `hacklib.c ing_suffix`: the gerund of a verb ("zap" -> "zapping",
+/// "take off" -> "taking off").
+pub fn ing_suffix(verb: &str) -> String {
+    let lower = verb.to_ascii_lowercase();
+    let particle = [" on", " off", " with"].iter().any(|t| lower.ends_with(t));
+    let (stem, onoff) = match verb.rfind(' ') {
+        Some(i) if particle => verb.split_at(i),
+        _ => (verb, ""),
+    };
+    let vowel = |c: char| "aeiouwy".contains(c);
+    let c: Vec<char> = stem.chars().collect();
+    let n = c.len();
+    let mut out = stem.to_string();
+    if stem.to_ascii_lowercase().ends_with("er") {
+        // slither + ing
+    } else if n >= 3 && !vowel(c[n - 1]) && vowel(c[n - 2]) && !vowel(c[n - 3]) {
+        out.push(c[n - 1]);
+    } else if stem.to_ascii_lowercase().ends_with("ie") {
+        out.truncate(out.len() - 2);
+        out.push('y');
+    } else if stem.ends_with('e') {
+        out.pop();
+    }
+    format!("{out}ing{onoff}")
 }
 
 /// C `objnam.c makeplural`, its regular cases: the head before " of " takes
