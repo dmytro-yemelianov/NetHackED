@@ -10,6 +10,8 @@ pub mod bones;
 pub mod command;
 pub mod commands;
 pub mod conducts;
+mod ending;
+mod endpages;
 mod filters;
 pub mod getobj;
 mod here;
@@ -19,11 +21,14 @@ mod look;
 pub mod mcp;
 pub mod messages;
 pub mod observation;
+mod rip;
 pub mod rpc;
 pub mod save;
 pub mod screen;
 pub mod session;
+pub mod status;
 pub mod stdio;
+mod topten;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod graphql;
@@ -46,7 +51,8 @@ pub use commands::{parse_action, parse_character, ActionArgs, ZAP_ENERGY};
 pub use getobj::{ask_item, Answers, Fit, ItemPick, ItemQuery};
 pub use jsonrpc::{handle_jsonrpc_request, run_jsonrpc_server};
 pub use keymap::{
-    command_for_key, command_for_name, command_help, default_keymap, unknown_command_text,
+    command_for_key, command_for_name, command_help, default_keymap, direction_for_key,
+    unknown_command_text,
 };
 pub use mcp::{handle_mcp_request, run_mcp_server};
 pub use messages::{messages_for, pack_messages, MessageRing};
@@ -54,6 +60,8 @@ pub use observation::{ActorObservation, GameObservation, TileInspection};
 pub use save::SAVE_FORMAT_VERSION;
 pub use screen::{Cell, CellKind, Screen};
 pub use session::AgentSession;
+pub use status::Status;
+pub use topten::{insert_entry, parse_record, record_text, TopTenEntry};
 
 #[cfg(test)]
 mod tests {
@@ -67,7 +75,7 @@ mod tests {
         let obs = session.get_observation();
 
         assert_eq!(obs.turn, 1);
-        assert_eq!(obs.player_hp, 18);
+        assert_eq!(obs.player_hp, 16); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
         assert!(!obs.ascii_map.is_empty());
         assert!(!obs.is_game_over);
     }

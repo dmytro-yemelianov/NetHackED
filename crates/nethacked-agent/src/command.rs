@@ -193,6 +193,8 @@ pub(crate) enum Plan {
     Tell(Vec<String>),
     /// Save the game and end the session.
     Save,
+    /// End the game where it stands (C `done(QUIT)`).
+    Quit,
 }
 
 impl AgentSession {
@@ -225,6 +227,7 @@ impl AgentSession {
             Ok(Plan::Save) => Reply::Saved {
                 bytes: self.save_bytes(),
             },
+            Ok(Plan::Quit) => self.quit(),
             Err(reply) => self.remember(reply, cursor.said()),
         }
     }
@@ -283,7 +286,7 @@ impl AgentSession {
             Command::Wait => act(ActionAst::Wait),
             Command::Search => act(ActionAst::Search),
             Command::Pickup => act(ActionAst::PickUp),
-            Command::Up => act(ActionAst::Ascend),
+            Command::Up => self.climb(answers),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),
             Command::Zap => self.zap(answers),
@@ -293,8 +296,10 @@ impl AgentSession {
             Command::Glance => self.glance(answers),
             Command::WhatIs => self.what_is(answers),
             Command::Save => self.ask_save(answers),
-            // Until A1a and A2 run them.
-            Command::Quit | Command::Disclose | Command::Count(_) => Err(refuse("")),
+            Command::Quit => self.ask_quit(answers),
+            Command::Disclose => self.disclose(answers),
+            // Until A2 runs it.
+            Command::Count(_) => Err(refuse("")),
             cmd => self.arm(cmd, answers),
         }
     }

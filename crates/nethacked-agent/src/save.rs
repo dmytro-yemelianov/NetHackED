@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use nethacked_data::roles::race_stats;
+use nethacked_data::roles::{race_stats, role_stats};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_i18n::{t, t_monster, Messages, ALL_KEYS};
 use nethacked_sim::{LoadError, SimulationWorld};
@@ -136,22 +136,36 @@ pub(crate) struct Greeting<'a> {
     /// C `Hello()`.
     pub hello: &'static str,
     pub name: &'a str,
-    /// C `urace.adj`. The generated race data has no adjective yet, so the
-    /// race noun stands in (C's word for humans).
+    /// C `urace.adj` (Ukrainian names the race by its noun).
     pub race: String,
-    /// C `urole.name.m`; the generated roles keep no female names.
+    /// C `urole.name.f` for a female hero when the role has one, else `name.m`.
     pub role: String,
+    /// C `genders[flags.female].adj` where `welcome(TRUE)` names it: a role
+    /// with no female name that allows both genders; else `None`.
+    pub female: Option<bool>,
 }
 
 impl<'a> Greeting<'a> {
     pub fn of(w: &'a SimulationWorld) -> Self {
         let loc = w.locale;
         let player = w.arena.actors.get(w.player_id);
+        let race = race_stats(w.hero_race);
+        let female = w.hero_female();
+        let role = role_stats(&w.role_name);
+        let female_name = role.and_then(|r| r.name_female);
+        let role_name = female_name
+            .filter(|_| female)
+            .unwrap_or(w.role_name.as_str());
+        let named = role.is_some_and(|r| r.name_female.is_none() && r.both_genders);
         Self {
             hello: Messages::hello(&w.role_name, loc),
             name: player.map_or("", |p| p.name.as_str()),
-            race: t_monster(race_stats(w.hero_race).noun, loc),
-            role: role_title(&w.role_name, loc),
+            race: match loc {
+                Locale::En => race.adjective.into(),
+                Locale::Uk => t_monster(race.noun, loc),
+            },
+            role: role_title(role_name, loc),
+            female: named.then_some(female),
         }
     }
 }

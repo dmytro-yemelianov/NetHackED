@@ -1,10 +1,10 @@
 //! Interactive agent session managing game state, stepping, and inspections.
 
-use nethacked_arena::ActorSex;
-use nethacked_data::roles::{CharacterConfig, RoleId};
+use nethacked_data::roles::CharacterConfig;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
+use crate::ending::{game_over, EndContext};
 use crate::messages::{messages_for, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
 use crate::save::Greeting;
@@ -19,6 +19,8 @@ pub struct AgentSession {
     pub last_events: Vec<GameEvent>,
     /// The `^P` ring: every step's lines.
     pub(crate) ring: MessageRing,
+    /// Year, date and record for the end of the game ([`Self::set_end_context`]).
+    pub(crate) end_context: EndContext,
 }
 
 impl AgentSession {
@@ -52,6 +54,7 @@ impl AgentSession {
             world,
             last_events: Vec::new(),
             ring: MessageRing::default(),
+            end_context: EndContext::default(),
         })
     }
 
@@ -113,14 +116,9 @@ impl AgentSession {
         let g = Greeting::of(w);
         let player = w.arena.actors.get(w.player_id);
         let align = player.map_or(nethacked_types::Alignment::Neutral, |p| p.alignment);
-        let female = match player.and_then(|p| p.sex) {
-            Some(ActorSex::Female) => Some(true),
-            Some(ActorSex::Male) => Some(false),
-            _ => None,
-        }
-        .filter(|_| shows_gender(w.role_id));
         let (race, role) = (&g.race, &g.role);
-        let line = Messages::welcome_new_game(g.hello, g.name, align, female, race, role, w.locale);
+        let line =
+            Messages::welcome_new_game(g.hello, g.name, align, g.female, race, role, w.locale);
         vec![line]
     }
 
@@ -174,14 +172,6 @@ impl AgentSession {
     }
 }
 
-/// C `welcome(TRUE)` names the gender when the role has no female name and
-/// allows both genders (`roles[].name.f`, `allow`). The generated role data
-/// keeps neither; of the core's roles only the Valkyrie is female-only, and
-/// none has a female name.
-fn shows_gender(role: Option<RoleId>) -> bool {
-    role.is_some_and(|r| r != RoleId::Valkyrie)
-}
-
 /// Build a [`GameObservation`] directly from a native world and event slice.
 ///
 /// Oracle harnesses (arena benchmarks, golden tests) step `SimulationWorld`
@@ -194,7 +184,7 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
     let player_hp = player.map(|p| p.hp).unwrap_or(0);
     let player_max_hp = player.map(|p| p.max_hp).unwrap_or(0);
     let player_ac = player.map(|p| p.ac).unwrap_or(10);
-    let is_game_over = player.map(|p| p.is_dead).unwrap_or(true);
+    let is_game_over = game_over(world);
 
     let perception = world.compute_perception();
     let detected_monsters = &perception.1;

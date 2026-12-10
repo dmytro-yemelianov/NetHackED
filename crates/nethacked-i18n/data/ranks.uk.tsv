@@ -1,0 +1,141 @@
+# Ukrainian rank titles of NetHack 5.0 C roles[].rank[] (src/role.c), the
+# male and female forms C names. Format: english<TAB>ukrainian. Titles only
+# a Valkyrie (always female) holds take the female form.
+Digger	Копач
+Field Worker	Польовий працівник
+Investigator	Дослідник
+Exhumer	Ексгуматор
+Excavator	Розкопувач
+Spelunker	Печерник
+Speleologist	Спелеолог
+Collector	Колекціонер
+Curator	Куратор
+Plunderer	Здобичник
+Plunderess	Здобичниця
+Pillager	Мародер
+Bandit	Бандит
+Brigand	Розбійник
+Raider	Нальотник
+Reaver	Руйнівник
+Slayer	Убивця
+Chieftain	Вождь
+Chieftainess	Вождиня
+Conqueror	Завойовник
+Conqueress	Завойовниця
+Troglodyte	Троглодит
+Aborigine	Абориген
+Wanderer	Мандрівник
+Vagrant	Бродяга
+Wayfarer	Подорожній
+Roamer	Блукач
+Nomad	Кочівник
+Rover	Скиталець
+Pioneer	Першопрохідець
+Rhizotomist	Корінник
+Empiric	Емпірик
+Embalmer	Бальзамувальник
+Dresser	Перев'язувальник
+Medicus ossium	Костоправ
+Medica ossium	Костоправка
+Herbalist	Травник
+Magister	Магістр
+Magistra	Магістра
+Physician	Лікар
+Chirurgeon	Хірург
+Gallant	Галант
+Esquire	Зброєносець
+Bachelor	Бакалавр
+Sergeant	Сержант
+Knight	Лицар
+Banneret	Баннерет
+Chevalier	Шевальє
+Chevaliere	Шевальєрка
+Seignieur	Сеньйор
+Dame	Дама
+Paladin	Паладин
+Candidate	Кандидат
+Novice	Послушник
+Initiate	Посвячений
+Student of Stones	Учень Каменів
+Student of Waters	Учень Вод
+Student of Metals	Учень Металів
+Student of Winds	Учень Вітрів
+Student of Fire	Учень Вогню
+Master	Майстер
+Aspirant	Аспірант
+Acolyte	Аколіт
+Adept	Адепт
+Priest	Жрець
+Priestess	Жриця
+Curate	Курат
+Canon	Канонік
+Canoness	Канонеса
+Lama	Лама
+Patriarch	Патріарх
+Matriarch	Матріарх
+High Priest	Верховний жрець
+High Priestess	Верховна жриця
+Footpad	Волоцюга
+Cutpurse	Кишеньковий злодій
+Rogue	Шахрай
+Pilferer	Крадій
+Robber	Грабіжник
+Burglar	Зломщик
+Filcher	Поцупник
+Magsman	Ошуканець
+Magswoman	Ошуканка
+Thief	Злодій
+Tenderfoot	Новачок
+Lookout	Дозорець
+Trailblazer	Слідопит
+Reconnoiterer	Розвідник
+Reconnoiteress	Розвідниця
+Scout	Скаут
+Arbalester	Арбалетник
+Archer	Лучник
+Sharpshooter	Влучний стрілець
+Marksman	Снайпер
+Markswoman	Снайперка
+Hatamoto	Хатамото
+Ronin	Ронін
+Ninja	Ніндзя
+Kunoichi	Куноїті
+Joshu	Дзьосю
+Ryoshu	Рьосю
+Kokushu	Кокусю
+Daimyo	Даймьо
+Kuge	Куґе
+Shogun	Сьоґун
+Rambler	Гуляка
+Sightseer	Екскурсант
+Excursionist	Турист
+Peregrinator	Пілігрим
+Peregrinatrix	Пілігримка
+Traveler	Мандрівець
+Journeyer	Вояжер
+Voyager	Мореплавець
+Explorer	Першовідкривач
+Adventurer	Шукач пригод
+Stripling	Юнка
+Skirmisher	Застрільниця
+Fighter	Бійчиня
+Man-at-arms	Ратник
+Woman-at-arms	Ратниця
+Warrior	Войовниця
+Swashbuckler	Рубака
+Hero	Герой
+Heroine	Героїня
+Champion	Чемпіонка
+Lord	Лорд
+Lady	Леді
+Evoker	Закликач
+Conjurer	Чаклун
+Thaumaturge	Тавматург
+Magician	Чародій
+Enchanter	Зачаровувач
+Enchantress	Зачаровувачка
+Sorcerer	Чорнокнижник
+Sorceress	Чарівниця
+Necromancer	Некромант
+Wizard	Чарівник
+Mage	Маг

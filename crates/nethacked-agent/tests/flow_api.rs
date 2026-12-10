@@ -77,6 +77,19 @@ fn welcome_is_c_text() {
     assert_eq!(uk.len(), 1);
     assert_ne!(uk, en);
     assert!(uk[0].contains("Merlin"), "{uk:?}");
+    // C `urace.adj`: an elf is "elven".
+    let elf = CharacterConfig {
+        name: "Galadriel".into(),
+        race: RaceId::Elf,
+        gender: Gender::Female,
+        alignment: Alignment::Chaotic,
+        ..wizard()
+    };
+    let elf = AgentSession::new_with_character(3, elf).unwrap();
+    assert_eq!(
+        elf.welcome(),
+        ["Hello Galadriel, welcome to NetHack!  You are a chaotic female elven Wizard."]
+    );
 }
 
 #[test]
@@ -166,15 +179,17 @@ fn prev_msg_shows_packed_lines() {
 }
 
 #[test]
-fn new_commands_refuse_until_implemented() {
+fn disclose_and_count_refuse_quit_asks() {
     let mut s = AgentSession::new(1).unwrap();
     let turn = s.get_observation().turn;
-    for cmd in [Command::Quit, Command::Disclose, Command::Count(5)] {
+    // Disclose waits for the end of the game (A1a); Count is A2's.
+    for cmd in [Command::Disclose, Command::Count(5)] {
         match s.command(cmd.clone(), &[]) {
             Reply::Refused { message } => assert!(message.is_empty(), "{cmd:?}"),
             other => panic!("{cmd:?}: expected Refused, got {other:?}"),
         }
     }
+    assert!(matches!(s.command(Command::Quit, &[]), Reply::Ask(_)));
     assert_eq!(s.get_observation().turn, turn);
     assert_eq!(command_for_name("quit"), Some(Command::Quit));
     assert_eq!(command_for_key('5'), Some(Command::Count(5)));

@@ -2,7 +2,7 @@
 //! `extcmdlist[]` and the walk keys of `sdir` with number_pad off. Both
 //! tables are generated (`nethacked_data::commands`).
 
-use nethacked_data::commands::{DIRECTION_KEYS, EXT_COMMANDS};
+use nethacked_data::commands::{DIRECTION_KEYS, EXT_COMMANDS, SELF_DIRECTION_KEYS};
 use nethacked_i18n::Messages;
 use nethacked_types::{Direction, Locale};
 
@@ -96,6 +96,16 @@ pub fn command_help(cmd: &Command, locale: Locale) -> String {
 /// C's text for an unknown `#name` (tty `tty_get_ext_cmd`).
 pub fn unknown_command_text(name: &str, locale: Locale) -> String {
     Messages::unknown_extended_command(name, locale)
+}
+
+/// The answer `key` gives at a direction prompt (C `getdir`): a key of
+/// `sdir`, or `.` and `s` for the hero's own spot ([`Direction::None`]).
+/// Outside a prompt `.` rests and `s` searches ([`command_for_key`]).
+pub fn direction_for_key(key: char) -> Option<Direction> {
+    let keys = DIRECTION_KEYS.iter().chain(SELF_DIRECTION_KEYS);
+    keys.into_iter()
+        .find(|(k, _)| *k == key)
+        .map(|&(_, dir)| dir)
 }
 
 /// The walk direction of `key`: C binds the first `N_DIRS` keys of `sdir`.

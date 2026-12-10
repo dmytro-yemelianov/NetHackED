@@ -577,7 +577,7 @@ mod tests {
             .await;
         assert!(res.is_ok());
         let data = res.data.into_json().unwrap();
-        assert_eq!(data["playerState"]["hp"], 18);
+        assert_eq!(data["playerState"]["hp"], 16); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
         assert!(data["bestiary"].as_array().unwrap().len() >= 10);
         assert_eq!(data["roles"].as_array().unwrap().len(), 9);
     }
@@ -618,8 +618,9 @@ mod tests {
             .await;
         assert!(res.is_ok());
         let data = res.data.into_json().unwrap();
-        assert_eq!(data["resetWithCharacter"]["hp"], 20);
-        assert_eq!(data["resetWithCharacter"]["maxHp"], 20);
+        // C u_init: role infix + race infix (Barbarian 14 + orc 1)
+        assert_eq!(data["resetWithCharacter"]["hp"], 15);
+        assert_eq!(data["resetWithCharacter"]["maxHp"], 15);
     }
 
     #[tokio::test]
