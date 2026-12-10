@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 166 | 82 |
+| all | 5099 | 1661 | 189 | 97 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 48 | 14 |
-| hero | 229 | 90 | 11 | 5 |
-| interface | 1620 | 233 | 15 | 10 |
-| items | 1303 | 541 | 54 | 29 |
-| levelgen | 586 | 122 | 3 | 3 |
+| hero | 229 | 90 | 19 | 11 |
+| interface | 1620 | 233 | 20 | 14 |
+| items | 1303 | 541 | 60 | 32 |
+| levelgen | 586 | 122 | 4 | 3 |
 | monsters | 462 | 184 | 17 | 10 |
-| world | 648 | 322 | 18 | 11 |
+| world | 648 | 322 | 21 | 13 |
 
 ## By file
 
@@ -31,7 +31,7 @@ Referenced is not the same as ported exactly.
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 0 | 0 |
 | artifact.c | items | 76 | 23 | 1 | 0 |
-| attrib.c | hero | 34 | 13 | 3 | 1 |
+| attrib.c | hero | 34 | 13 | 9 | 6 |
 | ball.c | world | 17 | 7 | 0 | 0 |
 | bones.c | levelgen | 16 | 6 | 1 | 1 |
 | botl.c | interface | 76 | 9 | 0 | 0 |
@@ -46,20 +46,20 @@ Referenced is not the same as ported exactly.
 | dig.c | world | 34 | 19 | 1 | 0 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
-| do.c | world | 44 | 33 | 3 | 1 |
+| do.c | world | 44 | 33 | 4 | 2 |
 | do_name.c | interface | 55 | 12 | 0 | 0 |
 | do_wear.c | items | 79 | 42 | 9 | 4 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
-| dokick.c | world | 22 | 15 | 0 | 0 |
-| dothrow.c | items | 39 | 21 | 1 | 0 |
+| dokick.c | world | 22 | 15 | 1 | 1 |
+| dothrow.c | items | 39 | 21 | 2 | 0 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
-| dungeon.c | levelgen | 112 | 12 | 0 | 0 |
+| dungeon.c | levelgen | 112 | 12 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
-| eat.c | items | 77 | 41 | 2 | 1 |
-| end.c | interface | 29 | 9 | 3 | 2 |
+| eat.c | items | 77 | 41 | 3 | 2 |
+| end.c | interface | 29 | 9 | 4 | 3 |
 | engrave.c | world | 34 | 14 | 2 | 1 |
-| exper.c | hero | 9 | 4 | 2 | 0 |
+| exper.c | hero | 9 | 4 | 4 | 1 |
 | explode.c | combat | 8 | 5 | 0 | 0 |
 | extralev.c | levelgen | 6 | 6 | 0 | 0 |
 | files.c | interface | 68 | 5 | 0 | 0 |
@@ -69,7 +69,7 @@ Referenced is not the same as ported exactly.
 | hack.c | world | 95 | 45 | 7 | 4 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
-| insight.c | interface | 46 | 8 | 0 | 0 |
+| insight.c | interface | 46 | 8 | 3 | 0 |
 | invent.c | items | 119 | 37 | 5 | 3 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
@@ -106,7 +106,7 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 5 | 3 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
-| potion.c | items | 66 | 50 | 0 | 0 |
+| potion.c | items | 66 | 50 | 4 | 2 |
 | pray.c | hero | 45 | 28 | 2 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
@@ -117,7 +117,7 @@ Referenced is not the same as ported exactly.
 | report.c | interface | 10 | 1 | 0 | 0 |
 | restore.c | interface | 32 | 6 | 0 | 0 |
 | rip.c | interface | 2 | 0 | 0 | 0 |
-| rnd.c | interface | 15 | 4 | 3 | 1 |
+| rnd.c | interface | 15 | 4 | 3 | 3 |
 | role.c | hero | 47 | 12 | 0 | 0 |
 | rumors.c | interface | 17 | 5 | 0 | 0 |
 | save.c | interface | 26 | 5 | 1 | 1 |
@@ -137,7 +137,7 @@ Referenced is not the same as ported exactly.
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
 | teleport.c | world | 37 | 23 | 1 | 1 |
-| timeout.c | world | 54 | 19 | 1 | 1 |
+| timeout.c | world | 54 | 19 | 2 | 1 |
 | topten.c | interface | 24 | 2 | 0 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 1 | 1 |
@@ -152,7 +152,7 @@ Referenced is not the same as ported exactly.
 | wield.c | items | 26 | 14 | 4 | 1 |
 | windows.c | interface | 73 | 5 | 0 | 0 |
 | wizard.c | monsters | 21 | 10 | 0 | 0 |
-| wizcmds.c | interface | 48 | 22 | 0 | 0 |
+| wizcmds.c | interface | 48 | 22 | 1 | 1 |
 | worm.c | combat | 27 | 3 | 0 | 0 |
 | worn.c | items | 27 | 3 | 0 | 0 |
 | write.c | items | 4 | 1 | 0 | 0 |

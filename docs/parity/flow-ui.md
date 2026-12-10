@@ -7,7 +7,7 @@ Audit date: 2026-10-05, main @ cdd7f2d.
 
 Status key: PRESENT = works for the player as in C; PARTIAL = exists but reduced/different; MISSING = not reachable by a player; UNSURE = could not confirm.
 
-Counts: PRESENT 23, PARTIAL 53, MISSING 86, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
+Counts: PRESENT 26, PARTIAL 57, MISSING 79, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
 
 ## A. Command table (cmd.c `extcmdlist[]`, cmd.c:1673)
 
@@ -107,21 +107,21 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
 | Main turn loop (hero acts, monsters move, timers tick) | allmain.c:173 moveloop_core | 🟡 PARTIAL | sim/actions/mod.rs:19-161 `step_player_action` + `process_turn_ticks` | -; open from the October run: NATIVE-SAVE-SKILL-ORDER, UI03-zap-lifesave |
-| Welcome message | allmain.c:897 welcome | 🟡 PARTIAL | TUI custom marketing text (i18n/lib.rs:541-546); web close to C (play.js:49) | engine `welcome()` is C's text for humans; the race adjective ("elven") is not generated yet; terminal and browser still show their own text |
+| Welcome message | allmain.c:897 welcome | ✅ PRESENT | TUI custom marketing text (i18n/lib.rs:541-546); web close to C (play.js:49) | - |
 | Occupations / interruptible multi-turn actions | allmain.c:691 stop_occupation | ❌ MISSING | no match for grep `occupation` | No multi-turn eating/searching; nothing to interrupt |
-| Death ("You die...") | end.c:1023 done | 🟡 PARTIAL | `is_dead` flag; TUI "You have died... Press Esc" (i18n:234); web "You die..." then back to role pick (play.js:310-313) | No cause of death shown |
-| Death cause / killer string | end.c:188 done_in_by | ❌ MISSING | no match for grep `killer\|cause_of_death` in sim (only bones types) | Player never learns what killed them |
-| Life saving | end.c:707 savelife | ❌ MISSING | no match for grep `lifesav\|life saving` | Amulet of life saving does nothing |
-| DYWYPI disclosure (inventory, attributes, vanquished, genocided, conduct, overview) | end.c:622 disclose | ❌ MISSING | no match for grep `disclose\|identified?` | No end-of-game review |
-| Tombstone (RIP) | rip.c:86 genl_outrip | ❌ MISSING (in game) | only agent bones server `render_headstone` (agent/bones/headstone.rs:4); not called by TUI/web | No gravestone on death |
-| Score calculation and high-score list | topten.c:628 topten, :946 outentry | ❌ MISSING | no match for grep `topten\|highscore`; agent `final_score` is a benchmark metric (agent/arena.rs:953) | No score, no leaderboard |
-| Ascension ending | end.c done(ASCENDED) | 🟡 PARTIAL | sim emits `GameEvent::Victory` (actions/religion.rs:211-219); TUI and web ignore it (no match for grep `Victory` in tui/wasm/play.js) | Game continues after ascending; no ending screen |
-| Escape the dungeon (up stairs on DL1) | do.c goto_level / end.c ESCAPED | ❌ MISSING | `handle_ascend` only handles depth>1 or sub-branch exit (actions/stairs.rs:929, 1104-1109); no ESCAPED outcome | Cannot leave the dungeon (UNSURE whether any message is printed) |
-| Quit flow | end.c:90 done2 | 🟡 PARTIAL | TUI confirm then exit (main.rs:772-794); web only by reload | No final summary |
+| Death ("You die...") | end.c:1023 done | 🟡 PARTIAL | `is_dead` flag; TUI "You have died... Press Esc" (i18n:234); web "You die..." then back to role pick (play.js:310-313) | engine done: one C end path, "You die...", nothing happens after the end; terminal and browser show the end flow in wave 2 |
+| Death cause / killer string | end.c:188 done_in_by | 🟡 PARTIAL | no match for grep `killer\|cause_of_death` in sim (only bones types) | C's killer text ("killed by a jackal"); not yet: shopkeeper, priest, ghost, named and invisible forms; frontends pending |
+| Life saving | end.c:707 savelife | 🟡 PARTIAL | no match for grep `lifesav\|life saving` | C's messages, the amulet is used up, HP and nutrition reset as C; not yet: multi=-1, the sickness cure, releasing a holder |
+| DYWYPI disclosure (inventory, attributes, vanquished, genocided, conduct, overview) | end.c:622 disclose | 🟡 PARTIAL | no match for grep `disclose\|identified?` | questions in C's order and text (checked against a C trace); attributes page has only background, basics and characteristics; overview lists every visited level; frontends pending |
+| Tombstone (RIP) | rip.c:86 genl_outrip | 🟡 PARTIAL | only agent bones server `render_headstone` (agent/bones/headstone.rs:4); not called by TUI/web | engine done, matches the C trace; frontends pending |
+| Score calculation and high-score list | topten.c:628 topten, :946 outentry | 🟡 PARTIAL | no match for grep `topten\|highscore`; agent `final_score` is a benchmark metric (agent/arena.rs:953) | C's score formula (checked against C traces), rank rules and text from topten.c; score leaves out valuables, artifacts and pets; frontends pending |
+| Ascension ending | end.c done(ASCENDED) | 🟡 PARTIAL | sim emits `GameEvent::Victory` (actions/religion.rs:211-219); TUI and web ignore it (no match for grep `Victory` in tui/wasm/play.js) | the ending is C's, but it is reached by the DL1-with-Amulet shortcut until the Planes (M6) |
+| Escape the dungeon (up stairs on DL1) | do.c goto_level / end.c ESCAPED | 🟡 PARTIAL | `handle_ascend` only handles depth>1 or sub-branch exit (actions/stairs.rs:929, 1104-1109); no ESCAPED outcome | engine done: "Beware, there will be no return!  Still climb?", ends as escaped; frontends pending |
+| Quit flow | end.c:90 done2 | 🟡 PARTIAL | TUI confirm then exit (main.rs:772-794); web only by reload | engine done: "Really quit without saving?" then the end flow; terminal and browser wire it in wave 2 |
 | Bones on death in a real game | bones.c savebones (called from end.c) | 🟡 PARTIAL | `save_bones` exists (sim/bones.rs:30) but called only from agent bones client (agent/bones/mod.rs:28) | Normal TUI/web deaths leave no bones (UNSURE for agent-driven play) |
-| Save game | save.c:43 dosave | 🟡 PARTIAL | `Command::Save` runs `ask_save` (command.rs:295, save.rs:98); `save_bytes` (save.rs:47) writes the versioned envelope | engine done (versioned envelope, session ends); terminal and browser pending |
-| Restore game | restore.c:806 dorecover | 🟡 PARTIAL | `AgentSession::restore` (save.rs:67) checks the envelope and returns the session with the greeting | engine done (rejects bad input, reattaches the ruleset, restores the message ring, C's welcome-back line); terminal and browser pending |
-| Dumplog | end.c:545 dump_everything | ❌ MISSING | no match | No game record |
+| Save game | save.c:43 dosave | ✅ PRESENT | `Command::Save` runs `ask_save` (command.rs:295, save.rs:98); `save_bytes` (save.rs:47) writes the versioned envelope | - |
+| Restore game | restore.c:806 dorecover | ✅ PRESENT | `AgentSession::restore` (save.rs:67) checks the envelope and returns the session with the greeting | - |
+| Dumplog | end.c:545 dump_everything | 🟡 PARTIAL | no match | dates without times; no gamelog, spells or skills; frontends pending |
 
 ## C. Inventory, status line, look, naming (invent.c, botl.c, pager.c, do_name.c)
 

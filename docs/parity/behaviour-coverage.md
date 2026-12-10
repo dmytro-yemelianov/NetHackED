@@ -10,7 +10,7 @@ judged in the other parity tables.
 | Attack types (AT_*) | 17 | 12 | 70% |
 | Damage types (AD_*) | 47 | 47 | 100% |
 | Objects: wands | 25 | 12 | 48% |
-| Objects: potions | 26 | 3 | 11% |
+| Objects: potions | 26 | 6 | 23% |
 | Objects: scrolls | 23 | 4 | 17% |
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 1 | 3% |
@@ -125,8 +125,8 @@ judged in the other parity tables.
 
 | C id | Name | Engine references it |
 |---|---|---|
-| `POT_GAIN_ABILITY` | potion of gain ability | ❌ |
-| `POT_RESTORE_ABILITY` | potion of restore ability | ❌ |
+| `POT_GAIN_ABILITY` | potion of gain ability | ✅ |
+| `POT_RESTORE_ABILITY` | potion of restore ability | ✅ |
 | `POT_CONFUSION` | potion of confusion | ❌ |
 | `POT_BLINDNESS` | potion of blindness | ❌ |
 | `POT_PARALYSIS` | potion of paralysis | ❌ |
@@ -137,7 +137,7 @@ judged in the other parity tables.
 | `POT_SEE_INVISIBLE` | potion of see invisible | ❌ |
 | `POT_HEALING` | potion of healing | ✅ |
 | `POT_EXTRA_HEALING` | potion of extra healing | ✅ |
-| `POT_GAIN_LEVEL` | potion of gain level | ❌ |
+| `POT_GAIN_LEVEL` | potion of gain level | ✅ |
 | `POT_ENLIGHTENMENT` | potion of enlightenment | ❌ |
 | `POT_MONSTER_DETECTION` | potion of monster detection | ❌ |
 | `POT_OBJECT_DETECTION` | potion of object detection | ❌ |
