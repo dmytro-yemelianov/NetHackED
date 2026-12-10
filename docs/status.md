@@ -24,6 +24,7 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | A1b | agent | Opus | running |  | status line; after S1c |
 | T1 | terminal | Sonnet | done | a276576 | save, restore and welcome seen in a pty; refused restore not run |
 | W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
+| D1 | sim | Sonnet | running | | dice oracle: ISAAC64 port and 1,439 C cases from the rust-anything spike |
 | Gate 1 | | | todo | | merged · Cw · pushed · CI |
 | S2a | sim | Opus | todo | | turn loop, regeneration, O4 |
 | S2b | sim | Opus | todo | | occupations |

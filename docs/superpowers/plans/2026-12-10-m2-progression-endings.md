@@ -39,6 +39,14 @@ Worker rules: [`docs/workflow.md`](../../workflow.md).
   frontend work; Cw uses it to decide ✅.
 - `file:line` numbers in the cards were taken before wave 0 moved code; find
   the code by name (`grep -n`).
+- Read C through the logic map before reading a C file raw: first
+  `python3 scripts/extract/c_logic.py --card <command or function>` (what it
+  reaches, from the syntax tree), then `--sheet <function>` for each function
+  you port. `sed` on a C file only for what a sheet leaves out.
+- Never write a C message or prompt from memory. Copy it from
+  `data/nethack-5.0/logic-messages.tsv` (every message call in C with its
+  text: `grep -P '\t<function>\t' data/nethack-5.0/logic-messages.tsv`) or
+  from a trace.
 - Lane ownership:
   - Oracle: `scripts/oracle/`, `tests/oracle/`.
   - Sim: `crates/nethacked-{sim,core,data,types,dungeon,arena}`, `data/`,
@@ -955,6 +963,50 @@ The orchestrator gives you the wave's `rows:` lines.
 - [ ] **Step 2.** `bash scripts/check-doc-links.sh` and
   `python3 scripts/parity-summary.py --check` pass. Commit as
   `docs: flow-ui evidence after M1`. Report how many rows changed.
+
+### Task D1: Dice oracle (Sonnet, lane `sim`, any time the lane is free)
+
+The rust-anything spike (`docs/plans/2026-12-09-rust-anything-spike.md`)
+ported C's ISAAC64 and dice to Rust and matched C on 1,439 recorded cases. The
+port and the cases sit outside the repo, in
+`~/.cache/nethacked-spikes/ra/wrap/rust/wrap-rs/` (`src/port.rs`,
+`cases.jsonl`). This task keeps them as the test oracle the spike recommended.
+The core RNG stays ChaCha (spec, Decisions 2).
+
+**Files:**
+- Create: `crates/nethacked-sim/tests/support/isaac64.rs` (a copy of
+  `port.rs` without the `w_*` FFI wrappers, a header naming its source and the
+  spike), `tests/oracle/dice/cases.jsonl` (a copy),
+  `crates/nethacked-sim/tests/oracle_dice.rs`
+- Modify: `crates/nethacked-sim/src/rng.rs`, `src/oracle.rs`
+
+**Interfaces — produces:**
+
+```rust
+#[cfg(feature = "oracle")]
+impl SimulationWorld {
+    /// Raw 64-bit draws: while any are left, rn2(x) is C's RND(x) = next % x
+    /// and rnd(x) = next % x + 1; the wrappers draw through them as usual.
+    pub fn attach_raw(&mut self, raw: Vec<u64>);
+}
+```
+
+- [ ] **Step 1.** Failing tests in `oracle_dice.rs`:
+  `isaac64_port_matches_recorded_c` (every case in `cases.jsonl` whose
+  arguments are in C's domain, `x > 0`; the wrapper returned 0 for the rest)
+  and `world_draws_match_c_on_one_stream`: for seeds 1..=50, feed the same
+  ISAAC64 stream to `isaac64.rs` (`rn2_with`, `rnd_with`, `rnl_with` with
+  Luck -13..=13 and x in {2, 15, 16, 20, 100}, `d_with`, `rne_with` with
+  level 1, 14, 15, 30, `rnz_with`) and to the world (`attach_raw`, then
+  `player_luck` and the hero's level set) and compare every result.
+- [ ] **Step 2.** Implement `attach_raw` (a `#[serde(skip)]` field under
+  `cfg(feature = "oracle")`, next to the tape). A mismatch in Step 1 is a bug
+  in `rng.rs`: fix it there and say so in the report.
+- [ ] **Step 3.** `cargo test -p nethacked-sim --test oracle_dice -q`; goldens
+  unchanged; `cargo tree -e features -p nethacked-wasm | grep oracle` prints
+  nothing.
+- [ ] **Step 4.** Commit. Rows: none. `gaps:` what the stream test could not
+  cover.
 
 ### Task R: Review, repair, pull request
 
