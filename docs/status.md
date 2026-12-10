@@ -28,11 +28,11 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | Gate 1 | | | done | 398b62a | merged · Cw 7dd642f · pushed · CI green (run 48644818437) |
 | S2a | sim | Opus | done | 51b5daa | C turn loop: regen, hunger, exercise, wipe, random monsters; all replay tests take C per-turn draws; goldens moved |
 | S2b | sim | Opus | done | 28db12d | C occupations: a meal and a counted search run move by move, interrupts as C; only the logs golden moved (removed non-C search line) |
-| A2 | agent | Opus | running | | repeat counts |
+| A2 | agent | Opus | done | fce3afa | repeat counts: digits build C's count, the next command repeats, death ends once; goldens unchanged |
 | T2 | terminal | Sonnet | done | 04fb881 | status lines, end flow, record, dumplog, `^C` quits; death run not seen in a pty |
 | W2 | browser | Sonnet | done | e7216df | engine status lines, end flow, record in localStorage, `#quit`; checked in a browser by the orchestrator |
-| Gate 2 | | | todo | | merged · Cw · pushed · CI |
-| R | | Fable | todo | | Workflow review (find, then refute), repairs, PR |
+| Gate 2 | | | running | 6e8aa01 | merged; `act` split for code shape; local check green (1,615 tests); Cw 6e8aa01; pushing |
+| R | | Fable | running | | Workflow: 5 area reviewers, each finding refuted by a second agent |
 | V | orchestrator | | todo | | release v0.5.0 |
 
 ## Open, for later milestones
