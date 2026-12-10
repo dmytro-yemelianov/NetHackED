@@ -64,6 +64,7 @@ pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
             items,
             mode: MenuMode::One,
         } => menu_step(items, c),
+        // A page is drawn by the app (`modals::show_page`); the answer is Cancel.
         PromptKind::Menu { .. } | PromptKind::Page { .. } => PromptStep::Answer(Answer::Cancel),
     }
 }

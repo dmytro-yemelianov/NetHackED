@@ -4,7 +4,7 @@
 //! The terminal holds no game rules: it sends commands to the engine's command
 //! API (`AgentSession::command`) and draws what comes back.
 
-use crate::app::{run, welcome, App};
+use crate::app::{run, show_messages, App};
 use crate::args::{parse_args, TuiArgs};
 use crate::chargen::select_character;
 use crossterm::{
@@ -29,6 +29,7 @@ mod modals;
 mod pager;
 mod prompts;
 mod render;
+mod saves;
 
 struct TerminalGuard;
 
@@ -87,27 +88,62 @@ fn install_panic_hook() {
     }));
 }
 
+/// A session for `name`: the saved game if its file exists (deleted once read),
+/// else a new one. `Err` is the engine's message for a save it refused; the
+/// file stays.
+fn open_session(
+    args: &TuiArgs,
+    config: nethacked_sim::CharacterConfig,
+    ruleset: Arc<Ruleset>,
+    ruleset_ref: RulesetRef,
+    save_file: &std::path::Path,
+) -> io::Result<Result<(AgentSession, Vec<String>), String>> {
+    if let Ok(bytes) = std::fs::read(save_file) {
+        let restored = AgentSession::restore_with_ruleset(&bytes, ruleset, &ruleset_ref);
+        if restored.is_ok() {
+            std::fs::remove_file(save_file)?;
+        }
+        return Ok(restored);
+    }
+    let mut session = AgentSession::new_with_ruleset(args.seed, config, ruleset, ruleset_ref)
+        .map_err(io::Error::other)?;
+    let _ = session.set_locale(args.locale);
+    let greeting = session.welcome();
+    Ok(Ok((session, greeting)))
+}
+
 fn main() -> io::Result<()> {
     let args: Vec<String> = std::env::args().collect();
     let tui_args = parse_args(&args).unwrap_or_else(|msg| fail(msg));
     let (ruleset, ruleset_ref) = load_ruleset(&tui_args);
     install_panic_hook();
 
-    let mut stdout = stdout();
-    let _guard = TerminalGuard::new(&mut stdout)?;
-    let Some(config) = select_character(&mut stdout, tui_args.locale, &ruleset)? else {
-        return Ok(());
+    let refused = {
+        let mut stdout = stdout();
+        let _guard = TerminalGuard::new(&mut stdout)?;
+        let Some(config) = select_character(&mut stdout, tui_args.locale, &ruleset)? else {
+            return Ok(());
+        };
+        execute!(stdout, Clear(ClearType::All))?;
+        let save_file = saves::save_path(&saves::data_dir(), &config.name);
+        match open_session(&tui_args, config, ruleset, ruleset_ref, &save_file)? {
+            Err(message) => Some(message),
+            Ok((session, greeting)) => {
+                let mut app = App {
+                    session,
+                    seed: tui_args.seed,
+                    message: String::new(),
+                    save_file,
+                    done: false,
+                };
+                show_messages(&mut stdout, &mut app, &greeting)?;
+                run(&mut stdout, &mut app)?;
+                None
+            }
+        }
     };
-    execute!(stdout, Clear(ClearType::All))?;
-
-    let message = welcome(&config.name, tui_args.locale);
-    let mut session = AgentSession::new_with_ruleset(tui_args.seed, config, ruleset, ruleset_ref)
-        .map_err(io::Error::other)?;
-    let _ = session.set_locale(tui_args.locale);
-    let mut app = App {
-        session,
-        seed: tui_args.seed,
-        message,
-    };
-    run(&mut stdout, &mut app)
+    if let Some(message) = refused {
+        fail(message);
+    }
+    Ok(())
 }
