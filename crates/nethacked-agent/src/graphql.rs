@@ -618,8 +618,7 @@ mod tests {
             .await;
         assert!(res.is_ok());
         let data = res.data.into_json().unwrap();
-        // C u_init: role infix + race infix (Barbarian 14 + orc 1)
-        assert_eq!(data["resetWithCharacter"]["hp"], 15);
+        assert_eq!(data["resetWithCharacter"]["hp"], 15); // C u_init: Barbarian 14 + orc 1
         assert_eq!(data["resetWithCharacter"]["maxHp"], 15);
     }
 
