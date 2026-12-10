@@ -7,7 +7,7 @@ judged in the other parity tables.
 
 | Category | Total | Referenced | % |
 |---|---|---|---|
-| Attack types (AT_*) | 17 | 12 | 70% |
+| Attack types (AT_*) | 17 | 13 | 76% |
 | Damage types (AD_*) | 47 | 47 | 100% |
 | Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 6 | 23% |
@@ -22,7 +22,7 @@ judged in the other parity tables.
 | C | Rust | Species using it | Engine references it |
 |---|---|---|---|
 | `AT_BITE` | `AttackType::Bite` | 141 | ✅ |
-| `AT_BOOM` | `AttackType::Boom` | 1 | ❌ |
+| `AT_BOOM` | `AttackType::Boom` | 1 | ✅ |
 | `AT_BREA` | `AttackType::Breath` | 19 | ✅ |
 | `AT_BUTT` | `AttackType::Butt` | 7 | ✅ |
 | `AT_CLAW` | `AttackType::Claw` | 125 | ✅ |

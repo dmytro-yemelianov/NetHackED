@@ -7,7 +7,7 @@ Audit date: 2026-10-05, main @ cdd7f2d.
 
 Status key: PRESENT = works for the player as in C; PARTIAL = exists but reduced/different; MISSING = not reachable by a player; UNSURE = could not confirm.
 
-Counts: PRESENT 27, PARTIAL 56, MISSING 79, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
+Counts: PRESENT 34, PARTIAL 54, MISSING 74, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
 
 ## A. Command table (cmd.c `extcmdlist[]`, cmd.c:1673)
 
@@ -69,7 +69,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `Q` quiver | dothrow.c dowieldquiver | 🟡 PARTIAL | `Command::Quiver` runs `quiver` (arms.rs:151) and `ActionAst::Quiver` (arms.rs:168); key `Q` (generated/commands.rs:66) | `-` with an empty quiver says "You already have no ammunition readied!"; emptying the quiver is Refused `""` (no ActionAst) |
 | `r` read | read.c doread | ✅ PRESENT | `Command::Read` runs `item_arm` with the `READ` filter (arms.rs:34, filters.rs:39); key `r` (generated/commands.rs:67) | - |
 | `^R` redraw | cmd.c | ❌ MISSING | `redraw` is key `^R` (generated/commands.rs:68) with no `Command` (keymap.rs:29-69) | Low; resize redraws |
-| `^A` repeat / count prefix `n`/digits | cmd.c | ❌ MISSING | digits map to `Command::Count` (keymap.rs:18), which `plan` refuses (command.rs:297); `repeat` is `^A` (generated/commands.rs:70) with no `Command` | Cannot `n20s` search or repeat |
+| `^A` repeat / count prefix `n`/digits | cmd.c | 🟡 PARTIAL | digits map to `Command::Count` (keymap.rs:18), which `plan` refuses (command.rs:297); `repeat` is `^A` (generated/commands.rs:70) with no `Command` | digits build C's count in both frontends and the next command repeats; `^A` and `n` (number_pad) not bound; a counted command that asks something runs once |
 | `m` reqmenu prefix | cmd.c | ❌ MISSING | no match | Minor |
 | `_` travel / `^_` retravel | hack.c dotravel | ❌ MISSING | no match for grep `travel` in frontends | Long walks are tedious |
 | `#ride` (M-R) | steed.c doride | 🟡 PARTIAL | `Command::Ride` runs `ride` (arms.rs:292); key `M-R` (generated/commands.rs:73) | Works through `M-R` and `#ride`; Alt may not reach macOS Terminal; only `#ride` is sure |
@@ -93,7 +93,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `<` up | do.c doup | ✅ PRESENT | `Command::Up` (command.rs:286); key `<` (generated/commands.rs:107, `DIRECTION_KEYS` :184) | - |
 | `#vanquished` (M-V) | insight.c:2769 dovanquished | ❌ MISSING | no match for grep `vanquished` | No kill list |
 | `V` / `#version` | cmd.c | ❌ MISSING | no match | Low |
-| `.` wait | cmd.c donull | ✅ PRESENT | `Command::Wait` (command.rs:283); key `.` (generated/commands.rs:112); counts: `Command::Count` is refused (command.rs:297) | - |
+| `.` wait | cmd.c donull | ✅ PRESENT | `Command::Wait` (command.rs:283); key `.` (generated/commands.rs:112); counts repeat it (agent count.rs act_counted) | - |
 | `&` whatdoes / `/` whatis | pager.c:2659 / 2322 | 🟡 PARTIAL | `Command::WhatIs` runs `what_is` (look.rs:47, command.rs:294); key `/` (generated/commands.rs:115); `whatdoes` is `&` (generated/commands.rs:114) with no `Command` | terminal part of `/` done; browser `/` works (menu, Text prompt); `&` has no engine command, so neither frontend binds it; `/` done except the encyclopedia (a word gives `whatis` of its first letter), C's other menu entries (inventory, nearby monsters, objects, traps, engravings), the repeat after a map pick and "More info about" |
 | `w` wield | wield.c dowield | 🟡 PARTIAL | `Command::Wield` runs `wield` (arms.rs:68); key `w` (generated/commands.rs:116) | `-` with nothing wielded says "You are already bare/empty handed."; `-` while wielding is Refused `""` (no ActionAst) |
 | `#wipe` (M-w) | do_wear.c dowipe | ❌ MISSING | no match | Minor |
@@ -106,22 +106,22 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
-| Main turn loop (hero acts, monsters move, timers tick) | allmain.c:173 moveloop_core | 🟡 PARTIAL | sim/actions/mod.rs:19-161 `step_player_action` + `process_turn_ticks` | -; open from the October run: NATIVE-SAVE-SKILL-ORDER, UI03-zap-lifesave |
+| Main turn loop (hero acts, monsters move, timers tick) | allmain.c:173 moveloop_core | 🟡 PARTIAL | sim/actions/mod.rs:19-161 `step_player_action` + `process_turn_ticks` | C's per-turn hero steps (regeneration, hunger, exercise, engraving wipe, random monsters) replay against C traces; monster speed and species M5; teleportitis, polymorph, lycanthropy and sounds not yet |
 | Welcome message | allmain.c:897 welcome | ✅ PRESENT | TUI custom marketing text (i18n/lib.rs:541-546); web close to C (play.js:49) | - |
-| Occupations / interruptible multi-turn actions | allmain.c:691 stop_occupation | ❌ MISSING | no match for grep `occupation` | No multi-turn eating/searching; nothing to interrupt |
-| Death ("You die...") | end.c:1023 done | 🟡 PARTIAL | `is_dead` flag; TUI "You have died... Press Esc" (i18n:234); web "You die..." then back to role pick (play.js:310-313) | engine done: one C end path, "You die...", nothing happens after the end; terminal and browser show the end flow in wave 2 |
-| Death cause / killer string | end.c:188 done_in_by | 🟡 PARTIAL | no match for grep `killer\|cause_of_death` in sim (only bones types) | C's killer text ("killed by a jackal"); not yet: shopkeeper, priest, ghost, named and invisible forms; frontends pending |
+| Occupations / interruptible multi-turn actions | allmain.c:691 stop_occupation | 🟡 PARTIAL | no match for grep `occupation` | a meal and a counted search or wait run move by move and stop as C (replayed against C traces); only melee and a nearby monster interrupt; no mimics, hiders or sleeping monsters; no choking or rotten food |
+| Death ("You die...") | end.c:1023 done | ✅ PRESENT | `is_dead` flag; TUI "You have died... Press Esc" (i18n:234); web "You die..." then back to role pick (play.js:310-313) | - |
+| Death cause / killer string | end.c:188 done_in_by | 🟡 PARTIAL | no match for grep `killer\|cause_of_death` in sim (only bones types) | C's killer text ("killed by a jackal"); not yet: shopkeeper, priest, ghost, named and invisible forms |
 | Life saving | end.c:707 savelife | 🟡 PARTIAL | no match for grep `lifesav\|life saving` | C's messages, the amulet is used up, HP and nutrition reset as C; not yet: multi=-1, the sickness cure, releasing a holder |
-| DYWYPI disclosure (inventory, attributes, vanquished, genocided, conduct, overview) | end.c:622 disclose | 🟡 PARTIAL | no match for grep `disclose\|identified?` | questions in C's order and text (checked against a C trace); attributes page has only background, basics and characteristics; overview lists every visited level; frontends pending |
-| Tombstone (RIP) | rip.c:86 genl_outrip | 🟡 PARTIAL | only agent bones server `render_headstone` (agent/bones/headstone.rs:4); not called by TUI/web | engine done, matches the C trace; frontends pending |
-| Score calculation and high-score list | topten.c:628 topten, :946 outentry | 🟡 PARTIAL | no match for grep `topten\|highscore`; agent `final_score` is a benchmark metric (agent/arena.rs:953) | C's score formula (checked against C traces), rank rules and text from topten.c; score leaves out valuables, artifacts and pets; frontends pending |
+| DYWYPI disclosure (inventory, attributes, vanquished, genocided, conduct, overview) | end.c:622 disclose | 🟡 PARTIAL | no match for grep `disclose\|identified?` | questions in C's order and text (checked against a C trace), in both frontends; attributes page has only background, basics and characteristics; overview lists every visited level |
+| Tombstone (RIP) | rip.c:86 genl_outrip | ✅ PRESENT | only agent bones server `render_headstone` (agent/bones/headstone.rs:4); not called by TUI/web | - |
+| Score calculation and high-score list | topten.c:628 topten, :946 outentry | 🟡 PARTIAL | no match for grep `topten\|highscore`; agent `final_score` is a benchmark metric (agent/arena.rs:953) | C's formula and list in both frontends; score leaves out valuables, artifacts and pets |
 | Ascension ending | end.c done(ASCENDED) | 🟡 PARTIAL | sim emits `GameEvent::Victory` (actions/religion.rs:211-219); TUI and web ignore it (no match for grep `Victory` in tui/wasm/play.js) | the ending is C's, but it is reached by the DL1-with-Amulet shortcut until the Planes (M6) |
-| Escape the dungeon (up stairs on DL1) | do.c goto_level / end.c ESCAPED | 🟡 PARTIAL | `handle_ascend` only handles depth>1 or sub-branch exit (actions/stairs.rs:929, 1104-1109); no ESCAPED outcome | engine done: "Beware, there will be no return!  Still climb?", ends as escaped; frontends pending |
-| Quit flow | end.c:90 done2 | 🟡 PARTIAL | TUI confirm then exit (main.rs:772-794); web only by reload | engine done: "Really quit without saving?" then the end flow; terminal and browser wire it in wave 2 |
+| Escape the dungeon (up stairs on DL1) | do.c goto_level / end.c ESCAPED | ✅ PRESENT | `handle_ascend` only handles depth>1 or sub-branch exit (actions/stairs.rs:929, 1104-1109); no ESCAPED outcome | - |
+| Quit flow | end.c:90 done2 | ✅ PRESENT | TUI confirm then exit (main.rs:772-794); web only by reload | - |
 | Bones on death in a real game | bones.c savebones (called from end.c) | 🟡 PARTIAL | `save_bones` exists (sim/bones.rs:30) but called only from agent bones client (agent/bones/mod.rs:28) | Normal TUI/web deaths leave no bones (UNSURE for agent-driven play) |
 | Save game | save.c:43 dosave | ✅ PRESENT | `Command::Save` runs `ask_save` (command.rs:295, save.rs:98); `save_bytes` (save.rs:47) writes the versioned envelope | - |
 | Restore game | restore.c:806 dorecover | ✅ PRESENT | `AgentSession::restore` (save.rs:67) checks the envelope and returns the session with the greeting | - |
-| Dumplog | end.c:545 dump_everything | 🟡 PARTIAL | no match | dates without times; no gamelog, spells or skills; frontends pending |
+| Dumplog | end.c:545 dump_everything | 🟡 PARTIAL | no match | dates without times; no gamelog, spells or skills |
 
 ## C. Inventory, status line, look, naming (invent.c, botl.c, pager.c, do_name.c)
 
@@ -135,19 +135,19 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | "(weapon in hand)" / worn tags | objnam.c doname | 🟡 PARTIAL | TUI "in hand" tag only (main.rs:360-364); web none; no "(being worn)" | Cannot tell what is worn |
 | Unpaid item cost in inventory | invent.c:3700 dounpaid | 🟡 PARTIAL | web shows unpaid cost (play.js:269); TUI no | TUI shoppers lack prices |
 | Item pick-up menu for piles | pickup.c pickup | 🟡 PARTIAL | `,` picks one auto-chosen item (actions/inventory.rs:12-30) | Cannot pick a specific item from a pile; `,` sends Pickup with no menu prompt (the engine has no pick-up menu prompt); a Menu of mode Any still answers Cancel in the terminal and the browser |
-| Status: name and title | botl.c:48 do_statusline1 | 🟡 PARTIAL | TUI shows name, web shows "name the Role" (play.js:211); no rank title | No "the Stripling" style rank |
-| Status: St Dx Co In Wi Ch | botl.c:48 | ❌ MISSING | no attribute fields on hero (types/lib.rs:956-967, arena/lib.rs:40-67) | No attributes exist at all |
+| Status: name and title | botl.c:48 do_statusline1 | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
+| Status: St Dx Co In Wi Ch | botl.c:48 | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
 | Status: alignment | botl.c:48 | ✅ PRESENT | TUI 3-letter (main.rs:1164-1165); web full (play.js:207) | - |
 | Status: Dlvl | botl.c:101 | ✅ PRESENT | main.rs:1218; play.js:217 | - |
 | Status: $ gold | botl.c:101 | ✅ PRESENT | main.rs:1220; play.js:217 | - |
 | Status: HP(max) | botl.c:101 | ✅ PRESENT | main.rs:1222; play.js:213 | - |
 | Status: Pw(max) | botl.c:101 | ✅ PRESENT | main.rs:1225; play.js:214 | - |
 | Status: AC | botl.c:101 | ✅ PRESENT | main.rs:1228 | - |
-| Status: Xp level / Exp points | botl.c:101; exper.c:300 newexplevel | ❌ MISSING | not displayed; hero never gains XP (only pets, sim/monsters.rs:670) | No levelling up |
+| Status: Xp level / Exp points | botl.c:101; exper.c:300 newexplevel | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
 | Status: T turn counter | botl.c:101 | ✅ PRESENT | main.rs:1231; play.js:217 | - |
-| Status: hunger | botl.c:101 | ✅ PRESENT | main.rs:1167-1179; play.js:209 | - |
-| Status: encumbrance (Burdened...) | botl.c:101 | ❌ MISSING | `encumbrance_tier` in core (core/inventory.rs:151) never shown or used by sim | Weight has no visible effect |
-| Status: conditions (Blind, Conf, Stun, Hallu, Ill, FoodPois, Lev, Fly, Ride...) | botl.c condition flags | 🟡 PARTIAL | TUI shows `[STONE:n]`, `[SLIME:n]`, `[Poly]`, `[Mounted]` only (main.rs:1182-1198); web shows none; blind/hallucination state exists (types/lib.rs:643, 896) | Player is not told about blindness, confusion, etc. |
+| Status: hunger | botl.c:101 | 🟡 PARTIAL | agent status.rs status_lines; terminal render.rs, browser statusJson | Fainted is not shown |
+| Status: encumbrance (Burdened...) | botl.c:101 | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
+| Status: conditions (Blind, Conf, Stun, Hallu, Ill, FoodPois, Lev, Fly, Ride...) | botl.c condition flags | 🟡 PARTIAL | agent status.rs status_lines; terminal render.rs, browser statusJson | Strngl, FoodPois, TermIll, Deaf and Fly are not shown: the core does not track them |
 | Map memory (remembered tiles out of sight) | display.c (shown via botl/map) | ✅ PRESENT | TUI and web draw only currently visible cells (main.rs:983-986; agent/ascii.rs:39-41) | - |
 | Monster glyphs | drawing.c / display | ✅ PRESENT | glyph = first letter of monster name, lower-cased (main.rs:990-997; agent/ascii.rs:27-33) | - |
 | "You see here X" on stepping onto items | invent.c:4150 look_here | 🟡 PARTIAL | matches C check_here (engraving on an empty square, feature line, pile limit); the blind branches are missing; the 2–4 object list is a C window but arrives as message lines and goes to ^P | - |
