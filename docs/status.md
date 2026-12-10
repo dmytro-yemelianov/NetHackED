@@ -6,7 +6,7 @@ Branch: `feat/m1-core`. Updated: 2026-12-10.
 
 ## Now
 
-Wave 1 gate in progress. All wave 1 slices done.
+Wave 2 gate in progress. All wave 2 slices done.
 
 ## Slices
 
@@ -28,9 +28,9 @@ Wave 1 gate in progress. All wave 1 slices done.
 | 1 | E1b | engine | done | 2084799 | `:` `;` `/` and You see here; `/` and farlook rows 🟡 |
 | 1 | T1 | terminal | done | 82e76d9 | TUI on command API; local keys moved off C keys; Position/Menu wait for T2 |
 | 1 | W1 | browser | done | 48845aa | web on command API, one prompt loop; Position/Menu wait for W2 |
-| 2 | E2 | engine | todo | | |
-| 2 | T2 | terminal | todo | | |
-| 2 | W2 | browser | todo | | |
+| 2 | E2 | engine | done | 5450c58 | diagonal doors + bots + splits; goldens unchanged; touched tui/render.rs |
+| 2 | T2 | terminal | done | 618e499 | TUI draws Screen, cursor, One-menus, looks; 25/0 |
+| 2 | W2 | browser | done | c05edcc | browser draws Screen, getpos cursor, look menus |
 | review | R | review | todo | | |
 
 States: `todo`, `running`, `done`, `blocked` (a `stopped` report is recorded
@@ -42,8 +42,8 @@ outside the repo.
 | Wave | Merged | Cw | Pushed | CI |
 |---|---|---|---|---|
 | 0 | b6e99e0, fix aaefb55 | 809b53c, rerun clean | 5341150, 79470bf | red 48427042089 (code shape, tui); green 48428572936 |
-| 1 | 2415f30 | d4a3219, 61f7831 | | |
-| 2 | | | | |
+| 1 | 2415f30 | d4a3219, 61f7831 | 6459ccd | green 48438399813 |
+| 2 | 7add40f (render.rs from T2, owner's call) | dd5238f | | |
 | review | | | | |
 
 ## Waiting on the owner
@@ -57,3 +57,6 @@ list here only one line each and the report's path.
 
 - E0a: three owner-route laws revert to legacy (hero melee, Pw on level-up,
   mounting); M1 relies on none. `~/.cache/nethacked-m1/reports/E0a.md`.
+- E2: goldens unchanged (doors only on quest levels). `reports/E2.md`.
+- For R: flow-ui evidence column cites pre-M1 code; `:` row lost its
+  engravings note (check look_here); `^P` showed one line twice. `reports/Cw-2.md`.
