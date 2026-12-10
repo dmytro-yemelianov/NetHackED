@@ -34,7 +34,7 @@ impl SimulationWorld {
     /// legal with respect to doors (`test_move` hack.c:1141, :1209; monsters
     /// `mfndpos` mon.c:2250-2257). Used as the edge predicate of the monster
     /// distance fields and for random monster steps.
-    pub(crate) fn can_step(&self, from: Coord, to: Coord) -> bool {
+    pub fn can_step(&self, from: Coord, to: Coord) -> bool {
         self.diagonal_door_block_between(from, to).is_none()
     }
 
