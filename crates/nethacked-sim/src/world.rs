@@ -6,6 +6,7 @@ use nethacked_core::{
     energy::SchedulerState, nutrition::hunger_of_nutrition, HungerState, SpellKind,
 };
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
+use nethacked_data::starting_skills as default_skills;
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
 use nethacked_types::{Buc, Coord, ItemClass};
@@ -264,6 +265,10 @@ pub struct SimulationWorld {
     /// Hero attributes and experience (C `u.acurr`, `u.uexp`, `u.uhpinc`).
     #[serde(default)]
     pub progress: crate::progress::HeroProgress,
+    /// C draws a replay takes instead of `rng` (oracle tests; never saved).
+    #[cfg(feature = "oracle")]
+    #[serde(skip)]
+    pub(crate) tape: crate::oracle::Tape,
 }
 
 /// The sim's fallback starting alignment record when a role definition is missing
@@ -516,11 +521,7 @@ impl SimulationWorld {
         let starting_skills = ruleset
             .role(config.role)
             .map(|r| r.skills.iter().copied().collect())
-            .unwrap_or_else(|| {
-                nethacked_data::starting_skills(config.role)
-                    .into_iter()
-                    .collect()
-            });
+            .unwrap_or_else(|| default_skills(config.role).into_iter().collect());
 
         let mut sim = Self {
             ruleset,
@@ -578,6 +579,8 @@ impl SimulationWorld {
             genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),
             progress: crate::progress::HeroProgress::default(),
+            #[cfg(feature = "oracle")]
+            tape: Default::default(),
         };
         for id in starting_items {
             let Some(item) = sim.arena.items.get(id) else {

@@ -1,44 +1,65 @@
 //! Door opening, closing, kicking, and manual melee attack actions.
 
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_core::inventory::capacity_strength;
+use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::events::GameEvent;
+use crate::progress::{A_CON, A_DEX, A_STR};
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
+    /// C `doopen_indir` at an adjacent spot: a closed door is pulled open
+    /// or resists; any other door or spot is named, without a turn.
+    // C: lock.c doopen_indir
     pub(crate) fn handle_open_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
+        let Some(player) = self.arena.actors.get(self.player_id) else {
             return events;
         };
-
-        if player.coord.is_adjacent(target_coord) {
-            let tile = self.level.get_tile(target_coord).clone();
-            if let Tile::Door {
+        if !player.coord.is_adjacent(target_coord) {
+            return events;
+        }
+        let text = match self.level.get_tile(target_coord).clone() {
+            Tile::Door {
                 state: DoorState::Closed,
                 trapped,
-            } = tile
-            {
-                self.level.set_tile(
-                    target_coord,
-                    Tile::Door {
-                        state: DoorState::Open,
-                        trapped,
-                    },
-                );
-                events.push(GameEvent::DoorToggled {
-                    coord: target_coord,
-                    new_state: DoorState::Open,
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-            } else {
-                events.push(GameEvent::LogMessage {
-                    text: "There is no closed door there to open.".into(),
-                });
+            } => {
+                self.pull_door(target_coord, trapped, &mut events);
+                return events;
             }
-        }
+            Tile::Door { state, .. } => Messages::this_door(state, self.locale),
+            _ => Messages::no_door_there(self.locale),
+        };
+        events.push(GameEvent::LogMessage { text: text.into() });
         events
+    }
+
+    /// The closed-door arm of `doopen_indir`: `rnl(20)` against the mean of
+    /// `ACURRSTR`, Dex and Con. The agent prints "The door opens." for the
+    /// `DoorToggled` event (lock.c:906).
+    // C: lock.c doopen_indir
+    fn pull_door(&mut self, at: Coord, trapped: bool, events: &mut Vec<GameEvent>) {
+        if (self.rnl(20) as i32) < self.door_pull_strength() {
+            let state = DoorState::Open;
+            self.level.set_tile(at, Tile::Door { state, trapped });
+            events.push(GameEvent::DoorToggled {
+                coord: at,
+                new_state: state,
+            });
+        } else {
+            self.exercise(A_STR, true, events);
+            let text = Messages::door_resists(self.locale).into();
+            events.push(GameEvent::LogMessage { text });
+        }
+        self.scheduler.hero_act(NORMAL_SPEED);
+    }
+
+    /// `(ACURRSTR + ACURR(A_DEX) + ACURR(A_CON)) / 3`.
+    fn door_pull_strength(&self) -> i32 {
+        let str_ = capacity_strength(self.hero_attr(A_STR));
+        (str_ + self.hero_attr(A_DEX) + self.hero_attr(A_CON)) / 3
     }
 
     pub(crate) fn handle_close_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {

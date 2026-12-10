@@ -1,7 +1,9 @@
 //! C-named random draws on the world's single RNG stream (C: rnd.c).
 //!
 //! Every helper makes the same sampling call the call sites used before, so a
-//! migrated site draws the same value from the same stream position.
+//! migrated site draws the same value from the same stream position. With an
+//! oracle tape attached (feature `oracle`), each helper returns the next
+//! recorded C draw instead.
 
 use rand::Rng;
 
@@ -10,7 +12,11 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// `rn2(x)`: `0..x`. `x == 0` returns 0 without a draw (C rn2 debug path).
     // C: rnd.c rn2
+    #[cfg_attr(feature = "oracle", track_caller)]
     pub fn rn2(&mut self, x: u32) -> u32 {
+        if let Some(r) = self.taped("rn2", &[x.into()]) {
+            return r as u32;
+        }
         if x == 0 {
             return 0;
         }
@@ -19,7 +25,11 @@ impl SimulationWorld {
 
     /// `rnd(x)`: `1..=x`. `x == 0` returns 0 without a draw.
     // C: rnd.c rnd
+    #[cfg_attr(feature = "oracle", track_caller)]
     pub fn rnd(&mut self, x: u32) -> u32 {
+        if let Some(r) = self.taped("rnd", &[x.into()]) {
+            return r as u32;
+        }
         if x == 0 {
             return 0;
         }
@@ -28,13 +38,18 @@ impl SimulationWorld {
 
     /// `rn1(x, y)`: `y + rn2(x)`.
     // C: rnd.c rn1
+    #[cfg_attr(feature = "oracle", track_caller)]
     pub fn rn1(&mut self, x: u32, y: i32) -> i32 {
         y + self.rn2(x) as i32
     }
 
     /// `rnl(x)`: `rn2(x)` pulled toward 0 by good Luck.
     // C: rnd.c rnl
+    #[cfg_attr(feature = "oracle", track_caller)]
     pub fn rnl(&mut self, x: u32) -> u32 {
+        if let Some(r) = self.taped("rnl", &[x.into()]) {
+            return r as u32;
+        }
         if x == 0 {
             return 0;
         }
@@ -53,13 +68,21 @@ impl SimulationWorld {
 
     /// `d(n, x)`: `n` dice of `x` sides, drawn in order.
     // C: rnd.c d
+    #[cfg_attr(feature = "oracle", track_caller)]
     pub fn d(&mut self, n: u32, x: u32) -> u32 {
+        if let Some(r) = self.taped("d", &[n.into(), x.into()]) {
+            return r as u32;
+        }
         (0..n).map(|_| self.rnd(x)).sum()
     }
 
     /// `rne(x)`: geometric draw capped by hero level.
     // C: rnd.c rne
+    #[cfg_attr(feature = "oracle", track_caller)]
     pub fn rne(&mut self, x: u32) -> u32 {
+        if let Some(r) = self.taped("rne", &[x.into()]) {
+            return r as u32;
+        }
         let level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
         let cap = if level < 15 { 5 } else { level / 3 };
         let mut tmp = 1;
@@ -69,9 +92,28 @@ impl SimulationWorld {
         tmp
     }
 
+    /// With an oracle tape attached, the next C draw, checked against
+    /// `func(args)`; C logs outer calls only, so a taped wrapper makes no
+    /// inner draws.
+    #[cfg(feature = "oracle")]
+    #[track_caller]
+    fn taped(&mut self, func: &str, args: &[i64]) -> Option<i64> {
+        self.tape.take(func, args)
+    }
+
+    #[cfg(not(feature = "oracle"))]
+    #[inline(always)]
+    fn taped(&mut self, _func: &str, _args: &[i64]) -> Option<i64> {
+        None
+    }
+
     /// `rnz(i)`: log-spread scaling of `i`.
     // C: rnd.c rnz
+    #[cfg_attr(feature = "oracle", track_caller)]
     pub fn rnz(&mut self, i: i32) -> i32 {
+        if let Some(r) = self.taped("rnz", &[i.into()]) {
+            return r as i32;
+        }
         let mut x = i64::from(i);
         let mut tmp = 1000i64;
         tmp += i64::from(self.rn2(1000));

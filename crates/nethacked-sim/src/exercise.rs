@@ -25,6 +25,30 @@ pub enum StrExerciseOutcome {
 }
 
 impl SimulationWorld {
+    /// C `exercise(i, inc_or_dec)`: Int and Cha are never exercised, the
+    /// body not while polymorphed; below `AVAL` a gain adds `rn2(19) >
+    /// ACURR(i)` and a loss takes `rn2(2)`; Str and Con then report a change
+    /// of encumbrance. `ACURR` is the stored value until S1b.
+    // C: attrib.c exercise
+    pub(crate) fn exercise(&mut self, i: usize, inc_or_dec: bool, events: &mut Vec<GameEvent>) {
+        use crate::progress::{A_CHA, A_CON, A_INT, A_STR, A_WIS};
+        if i == A_INT || i == A_CHA || (self.hero.polymorph.is_some() && i != A_WIS) {
+            return;
+        }
+        let aexe = self.progress.attr_exercise[i];
+        if i32::from(aexe).abs() < AVAL {
+            let step = if inc_or_dec {
+                i8::from(self.rn2(19) as i32 > self.hero_attr(i))
+            } else {
+                -(self.rn2(2) as i8)
+            };
+            self.progress.attr_exercise[i] = aexe + step;
+        }
+        if i == A_STR || i == A_CON {
+            self.encumber_msg(events);
+        }
+    }
+
     /// C `exercise(A_STR, FALSE)` (attrib.c:491-518) for the wand-backfire
     /// call site (zap.c:2649) only. Unpolymorphed with
     /// `abs(AEXE(A_STR)) < AVAL`: one `rn2(2)` from `self.rng`, subtracted

@@ -167,6 +167,8 @@ impl NativePartitions {
             genocide_registry,
             conducts,
             progress,
+            #[cfg(feature = "oracle")]
+                tape: _,
         } = world;
         // Exhaustive destructuring also protects arena/cached fields from loss.
         let EntityArena {
@@ -354,6 +356,8 @@ impl NativePartitions {
             role_id: self.session.role_id,
             event_log: self.session.event_log,
             max_event_log_len: self.session.max_event_log_len,
+            #[cfg(feature = "oracle")]
+            tape: Default::default(),
         })
     }
 }

@@ -26,6 +26,9 @@ wat = { version = "=1.228.0", optional = true }
 
 [features]
 owner-runtime = ["dep:nethacked-kernel", "dep:nethacked-owners", "dep:nethacked-persistence", "dep:wat"]
+# Replay of C oracle traces (tests/oracle): trace parser and RNG tape. Tests only.
+oracle = []
 
 [dev-dependencies]
+nethacked-sim = { path = ".", features = ["oracle"] }
 proptest = "1.5"
