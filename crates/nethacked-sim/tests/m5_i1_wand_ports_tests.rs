@@ -1,4 +1,5 @@
 //! I1 checkpoint: exercise public owner/native ports, including process disposal.
+#![cfg(feature = "owner-runtime")]
 use nethacked_arena::{ItemDefinition, ItemId, ItemLocation};
 use nethacked_sim::owner_persistence::{wand_ports::*, OwnerBridge, OwnerBridgeConfig};
 use nethacked_sim::SimulationWorld;

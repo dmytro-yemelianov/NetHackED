@@ -1,3 +1,5 @@
+> **Archive.** Superseded on 2026-12-09 by [docs/workflow.md](../workflow.md). Do not load this file into an agent's context.
+
 # Autonomous completion contract for remaining parity
 
 Current execution amendment: [process optimization](2026-10-07-parity-process-optimization.md) supersedes conflicting model defaults, token envelopes, output and reuse rules below; scope and acceptance requirements remain.

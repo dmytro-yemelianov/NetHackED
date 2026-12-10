@@ -7,7 +7,7 @@ use crate::{
     item_lifetime::{
         clear_equipment, clear_reference, prepare_disposal, LifetimePort, PreparedWholeDisposal,
     },
-    GameEvent, ObjectTimerQueue, ObjectTimerTarget,
+    ObjectTimerQueue, ObjectTimerTarget,
 };
 use nethacked_arena::{ActorId, ItemId, ItemRecord, ItemStorage};
 use nethacked_data::ruleset::Ruleset;
@@ -78,14 +78,14 @@ impl LifetimePort for BorrowedLifetime<'_> {
     }
 }
 
-/// Partitioned twin of [`crate::SimulationWorld::finalize_wand_lifetime`]
-/// (world.rs:987-1063) for owner execution, which never reconstructs a
-/// World: C zap.c:2677-2679 for an explicitly surviving negative-charge wand.
-/// Same decision order: absent identity no-op, object validation, the
-/// nonnegative no-op, the definition name, the ledger, the cached-timer
-/// refusal, the disposal ticket, then the dust line before publication. Every
-/// refusal precedes any event or mutation; no RNG or time. The caller owns
-/// the AC recomputation (the World recomputes it when equipment changed).
+/// Partitioned twin of [`crate::SimulationWorld::finalize_wand_lifetime`] (world.rs:987-1063)
+/// for owner execution, which never reconstructs a World: C zap.c:2677-2679 for an explicitly
+/// surviving negative-charge wand. Same decision order: absent identity no-op, object validation,
+/// the nonnegative no-op, the definition name, the ledger, the cached-timer refusal, the disposal
+/// ticket, then the dust line before publication. Every refusal precedes any event or mutation;
+/// no RNG or time. The caller owns the AC recomputation (the World recomputes it when equipment
+/// changed).
+#[cfg(any(test, feature = "owner-runtime"))]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn finalize_working<'a>(
     player: ActorId,
@@ -99,7 +99,7 @@ pub(crate) fn finalize_working<'a>(
     unpaid: &mut Vec<(ItemId, u32)>,
     cached: Vec<CachedBilling<'a>>,
     survivor: Option<ItemId>,
-    events: &mut Vec<GameEvent>,
+    events: &mut Vec<crate::GameEvent>,
 ) -> Result<Option<WholeDisposal>, BillError> {
     let Some(target) = survivor else {
         return Ok(None);
@@ -147,7 +147,7 @@ pub(crate) fn finalize_working<'a>(
         };
         format!("The {plural} turn to dust.")
     };
-    events.push(GameEvent::LogMessage { text });
+    events.push(crate::GameEvent::LogMessage { text });
     BorrowedLifetime {
         player,
         ruleset,
@@ -227,7 +227,7 @@ pub(crate) fn retire_working<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{actions::equipment::Dressing, ObjectTimerKind, SimulationWorld};
+    use crate::{actions::equipment::Dressing, GameEvent, ObjectTimerKind, SimulationWorld};
     use nethacked_arena::ItemLocation;
     use nethacked_core::ac::ArmorSlot;
     use nethacked_data::{CharacterConfig, ItemKindId};

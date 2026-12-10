@@ -41,6 +41,7 @@ pub(crate) fn heal(level: u32, con: i32, draw: u32) -> u32 {
     u32::from(i64::from(level) + i64::from(con) > i64::from(draw))
 }
 
+#[cfg(feature = "owner-runtime")]
 pub(crate) fn hp_after(actor: Actor, con: i32, draw: u32) -> u32 {
     actor
         .hp

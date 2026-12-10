@@ -4,14 +4,23 @@
 //! Model Context Protocol (MCP) server support, and automated evaluation arena.
 
 pub mod arena;
+mod arms;
 pub mod ascii;
 pub mod bones;
+pub mod command;
 pub mod commands;
 pub mod conducts;
+mod filters;
+pub mod getobj;
+mod here;
 pub mod jsonrpc;
+pub mod keymap;
+mod look;
 pub mod mcp;
+pub mod messages;
 pub mod observation;
 pub mod rpc;
+pub mod screen;
 pub mod session;
 pub mod stdio;
 
@@ -28,10 +37,19 @@ pub use arena::{
     SurvivalPolicy, TrajectoryRecording, TrajectoryStep,
 };
 pub use ascii::render_ascii_map;
+pub use command::{
+    inventory_letter, Answer, Command, ItemChoice, MenuItem, MenuMode, Prompt, PromptKind, Reply,
+};
 pub use commands::{parse_action, parse_character, ActionArgs, ZAP_ENERGY};
+pub use getobj::{ask_item, Answers, Fit, ItemPick, ItemQuery};
 pub use jsonrpc::{handle_jsonrpc_request, run_jsonrpc_server};
+pub use keymap::{
+    command_for_key, command_for_name, command_help, default_keymap, unknown_command_text,
+};
 pub use mcp::{handle_mcp_request, run_mcp_server};
+pub use messages::{messages_for, pack_messages, MessageRing};
 pub use observation::{ActorObservation, GameObservation, TileInspection};
+pub use screen::{Cell, CellKind, Screen};
 pub use session::AgentSession;
 
 #[cfg(test)]

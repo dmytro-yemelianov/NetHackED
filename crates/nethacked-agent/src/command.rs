@@ -1,0 +1,356 @@
+//! The command API: one call per player command, its prompts answered in order.
+//!
+//! [`AgentSession::command`] runs a command with the answers given so far. It
+//! asks for the next answer it needs ([`Reply::Ask`], the world unchanged),
+//! refuses ([`Reply::Refused`], no game time) or steps the world once
+//! ([`Reply::Done`]). It builds the [`ActionAst`] that `parse_action` builds
+//! for the same choice and adds no mechanics.
+
+use nethacked_arena::{ItemId, ItemRecord};
+use nethacked_data::WandDir;
+use nethacked_i18n::{t, t_buc, t_item, Messages};
+use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
+use nethacked_types::{Buc, Coord, Direction, ItemClass, Locale};
+use serde::{Deserialize, Serialize};
+
+use crate::commands::ZAP_ENERGY;
+use crate::filters::is_worn;
+use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
+use crate::observation::GameObservation;
+use crate::session::{observe_world, AgentSession};
+
+/// A player command, as the keys of the C command table name them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Command {
+    Move(Direction),
+    Wait,
+    Search,
+    Pickup,
+    Drop,
+    Wield,
+    Wear,
+    PutOn,
+    TakeOff,
+    Remove,
+    Quaff,
+    Read,
+    Eat,
+    Apply,
+    Rub,
+    Zap,
+    Fire,
+    Kick,
+    Open,
+    Close,
+    Untrap,
+    Engrave,
+    Pray,
+    Pay,
+    Offer,
+    Up,
+    Down,
+    Cast,
+    Quiver,
+    Ride,
+    Inventory,
+    Look,
+    Glance,
+    WhatIs,
+    PrevMsg,
+}
+
+/// A carried item as a prompt offers it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ItemChoice {
+    pub letter: char,
+    /// Carried index, as `ActionAst` item actions take it.
+    pub index: usize,
+    /// The localized inventory line after `<letter> - `.
+    pub name: String,
+}
+
+/// One line of a menu: `keys[0]` is shown; any key in `keys` selects it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MenuItem {
+    pub text: String,
+    pub keys: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MenuMode {
+    One,
+    Any,
+}
+
+/// What a prompt asks for, after its C function.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum PromptKind {
+    /// C `getobj`.
+    Item {
+        verb: String,
+        candidates: Vec<ItemChoice>,
+        all: Vec<ItemChoice>,
+    },
+    /// C `getdir`.
+    Direction,
+    /// C `getpos`.
+    Position,
+    /// C `yn_function`.
+    YesNo { choices: String },
+    /// C `getlin`.
+    Text,
+    /// C `select_menu`.
+    Menu {
+        items: Vec<MenuItem>,
+        mode: MenuMode,
+    },
+}
+
+/// A question to the player. `id` is `<C function>:<command>`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Prompt {
+    pub id: String,
+    pub text: String,
+    pub kind: PromptKind,
+}
+
+/// The answer to one prompt.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Answer {
+    Item(char),
+    Direction(Direction),
+    Position(Coord),
+    YesNo(char),
+    Text(String),
+    Menu(Vec<usize>),
+    Cancel,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub enum Reply {
+    /// The world stepped once.
+    Done {
+        events: Vec<GameEvent>,
+        messages: Vec<String>,
+        observation: GameObservation,
+    },
+    /// The next answer is needed; nothing changed.
+    Ask(Prompt),
+    /// Nothing changed. `message` is empty when C says nothing.
+    Refused { message: String },
+}
+
+/// The inventory letter of a carried index: `a`-`z`, `A`-`Z`, then `#`
+/// (C `NOINVSYM`).
+pub fn inventory_letter(index: usize) -> char {
+    match index {
+        0..=25 => (b'a' + index as u8) as char,
+        26..=51 => (b'A' + (index - 26) as u8) as char,
+        _ => '#',
+    }
+}
+
+pub(crate) fn refuse(message: impl Into<String>) -> Reply {
+    Reply::Refused {
+        message: message.into(),
+    }
+}
+
+/// What a command comes to once its prompts are answered.
+pub(crate) enum Plan {
+    /// Step the world once.
+    Act(ActionAst),
+    /// Pass no time; show these lines.
+    Show(Vec<String>),
+    /// Pass no time; show these lines and keep them in the ring.
+    Tell(Vec<String>),
+}
+
+impl AgentSession {
+    /// Run `cmd` with `answers` to its prompts, in the order they are asked.
+    pub fn command(&mut self, cmd: Command, answers: &[Answer]) -> Reply {
+        let mut cursor = Answers::new(answers);
+        let plan = self.plan(cmd, &mut cursor);
+        if !cursor.is_spent() {
+            return refuse("");
+        }
+        match plan {
+            Ok(Plan::Act(action)) => {
+                let from = matches!(action, ActionAst::Move(_))
+                    .then(|| self.player_coord())
+                    .flatten();
+                let mut messages = self.advance(action);
+                messages.extend(self.check_here(from));
+                Reply::Done {
+                    events: self.last_events.clone(),
+                    messages,
+                    observation: self.get_observation(),
+                }
+            }
+            Ok(Plan::Tell(messages)) => {
+                for line in &messages {
+                    self.ring.push(line.clone());
+                }
+                self.show(messages)
+            }
+            Ok(Plan::Show(messages)) => self.show(messages),
+            Err(reply) => self.remember(reply, cursor.said()),
+        }
+    }
+
+    /// C `remember_topl` keeps every line it prints: what an `Ask` shows
+    /// before its prompt and a refusal's text go to the ring.
+    fn remember(&mut self, reply: Reply, said: &[String]) -> Reply {
+        let refusal = match &reply {
+            Reply::Refused { message } if !message.is_empty() => Some(message),
+            _ => None,
+        };
+        for line in said.iter().chain(refusal) {
+            self.ring.push(line.clone());
+        }
+        reply
+    }
+
+    fn show(&self, messages: Vec<String>) -> Reply {
+        Reply::Done {
+            events: Vec::new(),
+            messages,
+            observation: observe_world(self.world(), &[]),
+        }
+    }
+
+    /// The carried items, lettered.
+    pub fn inventory(&self) -> Vec<ItemChoice> {
+        let w = self.world();
+        carried_ids(w)
+            .into_iter()
+            .enumerate()
+            .filter_map(|(index, id)| {
+                let item = w.arena.items.get(id)?;
+                let name = item_line(w, id, item);
+                let letter = inventory_letter(index);
+                Some(ItemChoice {
+                    letter,
+                    index,
+                    name,
+                })
+            })
+            .collect()
+    }
+
+    /// The `^P` ring: the last lines, oldest first, at most 20.
+    pub fn messages(&self) -> Vec<String> {
+        self.ring.lines()
+    }
+
+    // The error is an Ask or a Refused reply, never the large Done.
+    #[allow(clippy::result_large_err)]
+    fn plan(&self, cmd: Command, answers: &mut Answers) -> Result<Plan, Reply> {
+        let act = |action| Ok(Plan::Act(action));
+        match cmd {
+            Command::Move(dir) => act(ActionAst::Move(dir)),
+            Command::Wait => act(ActionAst::Wait),
+            Command::Search => act(ActionAst::Search),
+            Command::Pickup => act(ActionAst::PickUp),
+            Command::Up => act(ActionAst::Ascend),
+            Command::Down => act(ActionAst::Descend),
+            Command::Pay => act(ActionAst::Pay),
+            Command::Zap => self.zap(answers),
+            Command::Inventory => Ok(Plan::Show(Vec::new())),
+            Command::PrevMsg => Ok(Plan::Show(self.messages())),
+            Command::Look => Ok(Plan::Tell(self.look_here())),
+            Command::Glance => self.glance(answers),
+            Command::WhatIs => self.what_is(answers),
+            cmd => self.arm(cmd, answers),
+        }
+    }
+
+    // C: zap.c dozap
+    #[allow(clippy::result_large_err)]
+    fn zap(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+        let ItemPick::Index(index) = ask_item(self, "zap", &ZAP, answers)? else {
+            return Err(refuse(""));
+        };
+        let zap = |dir| {
+            Plan::Act(ActionAst::ZapSelectedWand {
+                item_index: index as u32,
+                expected_item: None,
+                dir,
+                energy: ZAP_ENERGY,
+            })
+        };
+        if wand_dir(self.world(), index) == Some(WandDir::NoDir) {
+            return Ok(zap(Direction::East));
+        }
+        Ok(match ask_direction("zap", self.world().locale, answers)? {
+            Some(dir) => zap(dir),
+            None => Plan::Act(ActionAst::CancelZapSelection),
+        })
+    }
+}
+
+const ZAP: ItemQuery = ItemQuery {
+    verb: "zap",
+    fit: zap_ok,
+    prompt_always: false,
+    hands: Fit::Exclude,
+};
+
+// C: zap.c zap_ok
+fn zap_ok(w: &SimulationWorld, index: usize) -> Fit {
+    match carried(w, index) {
+        Some(item) if item.class == ItemClass::Wand => Fit::Suggest,
+        _ => Fit::Exclude,
+    }
+}
+
+/// C `oc_dir` of the carried wand at `index`, from the catalog.
+fn wand_dir(w: &SimulationWorld, index: usize) -> Option<WandDir> {
+    let item = carried(w, index)?;
+    w.ruleset.item(&item.name)?.wand_dir
+}
+
+// C: cmd.c getdir. `None` is a cancel.
+#[allow(clippy::result_large_err)]
+pub(crate) fn ask_direction(
+    cmd: &str,
+    locale: Locale,
+    answers: &mut Answers,
+) -> Result<Option<Direction>, Reply> {
+    match answers.take() {
+        None => Err(Reply::Ask(Prompt {
+            id: format!("getdir:{cmd}"),
+            text: Messages::in_what_direction(locale).into(),
+            kind: PromptKind::Direction,
+        })),
+        Some(Answer::Direction(dir)) => Ok(Some(*dir)),
+        Some(Answer::Cancel) => Ok(None),
+        Some(_) => Err(refuse("")),
+    }
+}
+
+/// The inventory line after the letter, in C `objnam.c doname` order: BUC,
+/// signed enchantment, name, wielded or worn, unpaid cost.
+fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
+    let loc = w.locale;
+    let mut line = String::new();
+    if item.buc != Buc::Uncursed {
+        line.push_str(t_buc(item.buc, loc));
+        line.push(' ');
+    }
+    if item.enchantment != 0 {
+        line.push_str(&format!("{:+} ", item.enchantment));
+    }
+    line.push_str(&t_item(&item.name, loc));
+    if w.wielded_item == Some(id) {
+        line.push_str(t("tui.in_hand", loc));
+    }
+    if is_worn(w, id) {
+        line.push_str(Messages::being_worn(loc));
+    }
+    if let Some(cost) = w.get_unpaid_cost(id) {
+        line.push_str(&Messages::unpaid_cost(cost, loc));
+    }
+    line
+}

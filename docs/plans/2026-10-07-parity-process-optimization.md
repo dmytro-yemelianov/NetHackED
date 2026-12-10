@@ -1,3 +1,5 @@
+> **Archive.** Superseded on 2026-12-09 by [docs/workflow.md](../workflow.md). Do not load this file into an agent's context.
+
 # Parity process optimization
 
 Effective after SAVE1 commit `a6c12aa`, on the user's instruction to finish that unit and write the process before further implementation. This amendment takes precedence over conflicting efficiency/model defaults in the [agentic loops](2026-10-07-full-parity-agentic-loops.md) and [autonomous contract](2026-10-07-autonomous-parity-run.md). It changes execution, not the [53-family scope](2026-10-07-remaining-parity-scope.md), independent acceptance, golden permissions or repair limits.

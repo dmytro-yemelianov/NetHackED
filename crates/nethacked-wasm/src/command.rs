@@ -1,0 +1,252 @@
+//! The command API for the browser: `AgentSession::command` and the key map,
+//! as JSON. The page holds no key table and no game text.
+
+use nethacked_agent::{
+    command_for_name, command_help, default_keymap, pack_messages, unknown_command_text,
+    ActionArgs, Answer, CellKind, Command, Reply,
+};
+use nethacked_types::{Coord, Locale};
+use wasm_bindgen::prelude::*;
+
+use crate::WasmGameSession;
+
+/// Actions whose argument is an inventory/spell index or amount.
+pub(crate) const INDEX_ACTIONS: &[&str] = &[
+    "drop",
+    "wield",
+    "eat",
+    "quaff",
+    "read",
+    "rub",
+    "price_check",
+    "appraise",
+    "apply",
+    "light",
+    "sacrifice",
+    "donate",
+];
+/// Actions whose argument is a direction.
+const DIRECTION_ACTIONS: &[&str] = &[
+    "move",
+    "cast",
+    "zap",
+    "fire",
+    "kick",
+    "open_door",
+    "close_door",
+    "untrap",
+];
+/// Actions whose argument is free text.
+const TEXT_ACTIONS: &[&str] = &["wish", "engrave", "dip"];
+
+/// Map a raw string argument onto the shared [`ActionArgs`] fields for `action`.
+pub(crate) fn action_args_for(
+    action: &str,
+    arg: Option<String>,
+    player: Option<Coord>,
+) -> ActionArgs {
+    let a = action.trim().to_lowercase();
+    let mut args = ActionArgs {
+        player,
+        ..ActionArgs::default()
+    };
+    if INDEX_ACTIONS.contains(&a.as_str()) {
+        args.index = arg.and_then(|s| s.trim().parse::<usize>().ok());
+    } else if DIRECTION_ACTIONS.contains(&a.as_str()) {
+        args.direction = arg;
+    } else if TEXT_ACTIONS.contains(&a.as_str()) {
+        args.text = arg;
+    }
+    args
+}
+
+fn error_json(msg: impl std::fmt::Display) -> String {
+    serde_json::json!({ "error": msg.to_string() }).to_string()
+}
+
+/// The top-line pages of a reply: `Done` messages, or a non-empty `Refused`
+/// message, else none (C: `update_topl` packing, `pack_messages`).
+fn pages_of(reply: &Reply, width: usize, locale: Locale) -> Vec<String> {
+    match reply {
+        Reply::Done { messages, .. } => pack_messages(messages, width, locale),
+        Reply::Refused { message } if !message.is_empty() => {
+            pack_messages(std::slice::from_ref(message), width, locale)
+        }
+        _ => Vec::new(),
+    }
+}
+
+#[wasm_bindgen]
+impl WasmGameSession {
+    /// Run a command with its answers: `{"reply": <Reply>, "pages": [..]}`.
+    /// `command` is the JSON of `Command`, `answers` a JSON array of `Answer`.
+    pub fn command_json(&mut self, command: &str, answers: &str, width: u32) -> String {
+        let cmd: Command = match serde_json::from_str(command) {
+            Ok(c) => c,
+            Err(e) => return error_json(format!("bad command: {e}")),
+        };
+        let answers: Vec<Answer> = match serde_json::from_str(answers) {
+            Ok(a) => a,
+            Err(e) => return error_json(format!("bad answers: {e}")),
+        };
+        let reply = self.session.command(cmd, &answers);
+        let locale = self.session.world().get_locale();
+        let pages = pages_of(&reply, width as usize, locale);
+        serde_json::json!({ "reply": reply, "pages": pages }).to_string()
+    }
+
+    /// The `^P` ring, oldest first.
+    pub fn messages_json(&self) -> String {
+        serde_json::to_string(&self.session.messages()).unwrap_or_default()
+    }
+
+    /// The screen as 21 rows of 80 `[ch, kind, color]` cells (C `display.c`).
+    pub fn screen_json(&self) -> String {
+        let rows: Vec<Vec<(String, CellKind, u8)>> = self
+            .session
+            .screen()
+            .rows
+            .iter()
+            .map(|row| {
+                row.iter()
+                    .map(|c| (c.ch.to_string(), c.kind, c.color))
+                    .collect()
+            })
+            .collect();
+        serde_json::to_string(&rows).unwrap_or_default()
+    }
+
+    /// The carried items, lettered.
+    pub fn inventory_json(&self) -> String {
+        serde_json::to_string(&self.session.inventory()).unwrap_or_default()
+    }
+}
+
+/// The default key map as `{"z":"zap", "\u0010":"prevmsg", ...}`: a key to
+/// the JSON of its `Command` (C `cmd.c` bindings).
+#[wasm_bindgen]
+pub fn keymap_json() -> String {
+    let map: serde_json::Map<String, serde_json::Value> = default_keymap()
+        .into_iter()
+        .filter_map(|(k, c)| Some((k.to_string(), serde_json::to_value(c).ok()?)))
+        .collect();
+    serde_json::Value::Object(map).to_string()
+}
+
+/// C `sdir`: `[[key, "West", dx, dy], ...]` from the generated table.
+#[wasm_bindgen]
+pub fn direction_keys_json() -> String {
+    let rows: Vec<serde_json::Value> = nethacked_data::commands::DIRECTION_KEYS
+        .iter()
+        .map(|(k, d)| {
+            let (dx, dy) = d.delta();
+            serde_json::json!([k.to_string(), d, dx, dy])
+        })
+        .collect();
+    serde_json::Value::Array(rows).to_string()
+}
+
+/// The `Command` of a C command name as JSON, or `{"Unknown": <engine text>}`.
+#[wasm_bindgen]
+pub fn command_for_name_json(name: &str, locale: &str) -> String {
+    match command_for_name(name.trim()) {
+        Some(cmd) => serde_json::to_string(&cmd).unwrap_or_default(),
+        None => serde_json::json!({
+            "Unknown": unknown_command_text(name.trim(), Locale::parse(locale))
+        })
+        .to_string(),
+    }
+}
+
+/// `[[key, text], ...]`: C's description of every bound key, localized.
+#[wasm_bindgen]
+pub fn help_json(locale: &str) -> String {
+    let locale = Locale::parse(locale);
+    let rows: Vec<(String, String)> = default_keymap()
+        .into_iter()
+        .map(|(k, c)| (k.to_string(), command_help(&c, locale)))
+        .collect();
+    serde_json::to_string(&rows).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::Value;
+
+    fn wizard() -> WasmGameSession {
+        WasmGameSession::new_with_character(7, "wizard", "human", "").unwrap()
+    }
+
+    fn run(s: &mut WasmGameSession, cmd: &str, answers: &str) -> Value {
+        serde_json::from_str(&s.command_json(cmd, answers, 80)).unwrap()
+    }
+
+    #[test]
+    fn zap_round_trip() {
+        let mut s = wizard();
+        let v = run(&mut s, "\"zap\"", "[]");
+        let ask = v["reply"].to_string();
+        assert!(
+            ask.contains("getobj:zap") && ask.contains("[a or ?*]"),
+            "{ask}"
+        );
+        let v = run(&mut s, "\"zap\"", r#"[{"Item":"a"}]"#);
+        assert!(v["reply"].to_string().contains("getdir:zap"));
+        let v = run(&mut s, "\"zap\"", r#"[{"Item":"a"},{"Direction":"East"}]"#);
+        assert!(v["reply"].get("Done").is_some());
+        assert!(v["pages"].is_array());
+    }
+
+    #[test]
+    fn screen_json_has_kinds() {
+        let s = wizard();
+        let v: Value = serde_json::from_str(&s.screen_json()).unwrap();
+        let rows = v.as_array().unwrap();
+        assert_eq!(rows.len(), 21);
+        assert!(rows.iter().all(|r| r.as_array().unwrap().len() == 80));
+        let hero = s
+            .session
+            .screen()
+            .rows
+            .iter()
+            .flatten()
+            .find(|c| c.kind == CellKind::Hero)
+            .copied()
+            .unwrap();
+        let want = serde_json::json!(["@", "Hero", hero.color]);
+        assert!(rows
+            .iter()
+            .flat_map(|r| r.as_array().unwrap())
+            .any(|c| *c == want));
+    }
+
+    #[test]
+    fn cancel_is_refused() {
+        let mut s = wizard();
+        let v = run(&mut s, "\"zap\"", r#"["Cancel"]"#);
+        assert_eq!(
+            v["reply"],
+            serde_json::json!({"Refused":{"message":"Never mind."}})
+        );
+        assert_eq!(v["pages"], serde_json::json!(["Never mind."]));
+    }
+
+    #[test]
+    fn direction_keys_come_from_the_table() {
+        let v: Value = serde_json::from_str(&direction_keys_json()).unwrap();
+        assert_eq!(v[0], serde_json::json!(["h", "West", -1, 0]));
+        assert!(v
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!(["<", "Up", 0, 0])));
+        assert_eq!(v.as_array().unwrap().len(), 10);
+    }
+
+    #[test]
+    fn keymap_has_c_keys() {
+        let k = keymap_json();
+        assert!(k.contains("\"z\":\"zap\""), "{k}");
+        assert!(k.contains("\"\\u0010\":\"prevmsg\""), "{k}");
+    }
+}

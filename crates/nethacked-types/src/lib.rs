@@ -357,6 +357,9 @@ pub enum DoorState {
     Closed,
     Locked,
     Broken,
+    /// Empty doorway, C `D_NODOOR` (rm.h:233). Doorless like `Broken`
+    /// (hack.c:4063 `doorless_door`). Appended last for save compatibility.
+    NoDoor,
 }
 
 /// Map tile representation eliminating C NetHack rm.flags bitfield collisions.
@@ -413,7 +416,10 @@ impl Tile {
             | Tile::HighAltar { .. } => true,
             Tile::Drawbridge { open } => *open,
             Tile::Pit { filled } => *filled,
-            Tile::Door { state, .. } => matches!(state, DoorState::Open | DoorState::Broken),
+            Tile::Door { state, .. } => matches!(
+                state,
+                DoorState::Open | DoorState::Broken | DoorState::NoDoor
+            ),
             Tile::Pool { frozen } => *frozen,
             _ => false,
         }
@@ -432,9 +438,26 @@ impl Tile {
             | Tile::Lava
             | Tile::Moat => true,
             Tile::Drawbridge { open } => *open,
-            Tile::Door { state, .. } => matches!(state, DoorState::Open | DoorState::Broken),
+            Tile::Door { state, .. } => matches!(
+                state,
+                DoorState::Open | DoorState::Broken | DoorState::NoDoor
+            ),
             _ => false,
         }
+    }
+
+    /// True for a door that still has its door: open, closed or locked.
+    /// The complement of C `doorless_door` (hack.c:4063-4073) among door
+    /// tiles; a secret door is not a door yet (`SDOOR` is not `IS_DOOR`,
+    /// rm.h:121).
+    pub fn has_intact_door(&self) -> bool {
+        matches!(
+            self,
+            Tile::Door {
+                state: DoorState::Open | DoorState::Closed | DoorState::Locked,
+                ..
+            }
+        )
     }
 
     pub fn open_door(&mut self) {
@@ -916,69 +939,8 @@ pub struct GraveyardStats {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// `MonsterAbility::Breath` lost its dead `range`/`damage_dice` fields;
-    /// an older save that still has them loads (unknown fields are ignored).
-    #[test]
-    fn old_breath_ability_with_range_and_dice_still_loads() {
-        let old = r#"{"Breath":{"breath":"Fire","range":8,"damage_dice":[6,6]}}"#;
-        let ab: MonsterAbility = serde_json::from_str(old).expect("old save loads");
-        assert_eq!(
-            ab,
-            MonsterAbility::Breath {
-                breath: BreathType::Fire
-            }
-        );
-        let round: MonsterAbility =
-            serde_json::from_str(&serde_json::to_string(&ab).unwrap()).unwrap();
-        assert_eq!(round, ab);
-    }
-
-    #[test]
-    fn test_coord_bounds_and_distance() {
-        let c1 = Coord::new(10, 10).unwrap();
-        let c2 = Coord::new(12, 10).unwrap();
-        assert_eq!(c1.chebyshev_distance(c2), 2);
-        assert_eq!(c1.manhattan_distance(c2), 2);
-        assert!(!c1.is_adjacent(c2));
-
-        let c_adj = Coord::new(11, 11).unwrap();
-        assert!(c1.is_adjacent(c_adj));
-        assert_eq!(c1.chebyshev_distance(c_adj), 1);
-        assert_eq!(c1.manhattan_distance(c_adj), 2);
-    }
-
-    #[test]
-    fn test_coord_stepping() {
-        let origin = Coord::new(0, 0).unwrap();
-        assert_eq!(origin.step(Direction::North), None);
-        assert_eq!(origin.step(Direction::West), None);
-        assert_eq!(origin.step(Direction::East), Coord::new(1, 0));
-        assert_eq!(origin.step(Direction::South), Coord::new(0, 1));
-        assert_eq!(origin.step(Direction::SouthEast), Coord::new(1, 1));
-    }
-
-    #[test]
-    fn test_item_class_symbols() {
-        assert_eq!(ItemClass::Weapon.symbol(), ')');
-        assert_eq!(ItemClass::Potion.symbol(), '!');
-        assert_eq!(ItemClass::Wand.symbol(), '/');
-        assert_eq!(ItemClass::Coin.symbol(), '$');
-    }
-
-    #[test]
-    fn coord_deserialize_rejects_out_of_bounds() {
-        let ok: Coord = serde_json::from_str(r#"{"x":79,"y":20}"#).unwrap();
-        assert_eq!(ok, Coord::new(79, 20).unwrap());
-        assert!(serde_json::from_str::<Coord>(r#"{"x":80,"y":0}"#).is_err());
-        assert!(serde_json::from_str::<Coord>(r#"{"x":0,"y":21}"#).is_err());
-        assert!(serde_json::from_str::<Coord>(r#"{"x":1000,"y":5}"#).is_err());
-        let json = serde_json::to_string(&Coord::new(3, 4).unwrap()).unwrap();
-        assert_eq!(json, r#"{"x":3,"y":4}"#);
-    }
-}
+#[path = "lib_tests.rs"]
+mod tests;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PetrificationState {

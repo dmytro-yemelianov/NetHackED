@@ -128,3 +128,60 @@ fn peace_messages_are_translated() {
         "The warriors appear to be angry too..."
     );
 }
+
+#[test]
+fn more_label_is_8_columns_in_both_locales() {
+    // topl.c:264 keeps 8 columns free for --More-- (wintty.c defmorestr).
+    assert_eq!(Messages::more_label(Locale::En), "--More--");
+    assert_eq!(Messages::more_label(Locale::Uk), "--Далі--");
+    for loc in [Locale::En, Locale::Uk] {
+        assert_eq!(Messages::more_label(loc).chars().count(), 8, "{loc:?}");
+    }
+}
+
+#[test]
+fn door_open_and_close_messages_match_lock_c() {
+    // lock.c:906 pline_The("door opens."); lock.c:1040 pline_The("door closes.").
+    assert_eq!(Messages::door_opens(Locale::En), "The door opens.");
+    assert_eq!(Messages::door_closes(Locale::En), "The door closes.");
+    assert_eq!(Messages::door_opens(Locale::Uk), "Двері відчиняються.");
+    assert_eq!(Messages::door_closes(Locale::Uk), "Двері зачиняються.");
+}
+
+#[test]
+fn command_api_texts_follow_c_and_are_translated() {
+    let en = Locale::En;
+    // invent.c getobj; decl.c:43, :48; cmd.c getdir.
+    assert_eq!(
+        Messages::getobj_prompt("zap", "a-f", en),
+        "What do you want to zap? [a-f or ?*]"
+    );
+    assert_eq!(
+        Messages::getobj_prompt("zap", "", en),
+        "What do you want to zap? [*]"
+    );
+    assert_eq!(
+        Messages::nothing_to("zap", en),
+        "You don't have anything to zap."
+    );
+    assert_eq!(
+        Messages::silly_thing("zap", en),
+        "That is a silly thing to zap."
+    );
+    let pairs = |f: fn(Locale) -> String| (f(en), f(Locale::Uk));
+    let all = [
+        pairs(|l| Messages::getobj_prompt("zap", "c", l)),
+        pairs(|l| Messages::nothing_to("zap", l)),
+        pairs(|l| Messages::silly_thing("zap", l)),
+        pairs(|l| Messages::no_such_object(l).into()),
+        pairs(|l| Messages::never_mind(l).into()),
+        pairs(|l| Messages::in_what_direction(l).into()),
+        pairs(|l| Messages::not_implemented(l).into()),
+        pairs(|l| Messages::being_worn(l).into()),
+        pairs(|l| Messages::unpaid_cost(10, l)),
+    ];
+    for (en_text, uk_text) in all {
+        assert_ne!(en_text, uk_text);
+        assert!(!uk_text.contains("zap"), "{uk_text}");
+    }
+}

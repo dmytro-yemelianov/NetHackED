@@ -1,3 +1,5 @@
+> **Archive.** Superseded on 2026-12-09 by [docs/workflow.md](docs/workflow.md). Do not load this file into an agent's context.
+
 # MEMORY.md - Durable Facts and Decisions
 
 ## Architecture & System Context

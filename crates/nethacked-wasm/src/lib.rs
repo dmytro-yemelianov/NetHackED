@@ -3,15 +3,16 @@
 //! Enables zero-install in-browser NetHack gameplay and remote agent control.
 
 use nethacked_agent::{
-    parse_action, parse_character, render_ascii_map, run_seed_games, summarize, ActionArgs,
-    AgentSession, RunResult,
+    parse_action, parse_character, render_ascii_map, run_seed_games, summarize, AgentSession,
+    RunResult,
 };
 use nethacked_data::roles::{CharacterConfig, RoleId};
-use nethacked_types::Coord;
 use wasm_bindgen::prelude::*;
 
+mod command;
 mod packs;
 pub mod pixel;
+use command::{action_args_for, INDEX_ACTIONS};
 pub use packs::*;
 #[cfg(target_arch = "wasm32")]
 pub use pixel::PixelScreen;
@@ -21,52 +22,6 @@ pub use pixel::PixelScreen;
 pub fn wasm_start() {
     #[cfg(target_arch = "wasm32")]
     console_error_panic_hook::set_once();
-}
-
-/// Actions whose argument is an inventory/spell index or amount.
-const INDEX_ACTIONS: &[&str] = &[
-    "drop",
-    "wield",
-    "eat",
-    "quaff",
-    "read",
-    "rub",
-    "price_check",
-    "appraise",
-    "apply",
-    "light",
-    "sacrifice",
-    "donate",
-];
-/// Actions whose argument is a direction.
-const DIRECTION_ACTIONS: &[&str] = &[
-    "move",
-    "cast",
-    "zap",
-    "fire",
-    "kick",
-    "open_door",
-    "close_door",
-    "untrap",
-];
-/// Actions whose argument is free text.
-const TEXT_ACTIONS: &[&str] = &["wish", "engrave", "dip"];
-
-/// Map a raw string argument onto the shared [`ActionArgs`] fields for `action`.
-fn action_args_for(action: &str, arg: Option<String>, player: Option<Coord>) -> ActionArgs {
-    let a = action.trim().to_lowercase();
-    let mut args = ActionArgs {
-        player,
-        ..ActionArgs::default()
-    };
-    if INDEX_ACTIONS.contains(&a.as_str()) {
-        args.index = arg.and_then(|s| s.trim().parse::<usize>().ok());
-    } else if DIRECTION_ACTIONS.contains(&a.as_str()) {
-        args.direction = arg;
-    } else if TEXT_ACTIONS.contains(&a.as_str()) {
-        args.text = arg;
-    }
-    args
 }
 
 #[wasm_bindgen]
@@ -433,11 +388,7 @@ impl WasmGameSession {
                     }
                     nethacked_types::Tile::Room => "room",
                     nethacked_types::Tile::Corr => "corr",
-                    nethacked_types::Tile::Door { state, .. } => match state {
-                        nethacked_types::DoorState::Open => "door_open",
-                        nethacked_types::DoorState::Broken => "door_broken",
-                        _ => "door_closed",
-                    },
+                    nethacked_types::Tile::Door { state, .. } => door_kind(*state),
                     nethacked_types::Tile::SecretDoor { .. } => "stone",
                     nethacked_types::Tile::Stairs { up } => {
                         if *up {
@@ -660,9 +611,30 @@ pub fn ui_strings_json(locale: &str) -> String {
     serde_json::json!({ "role": roles, "race": races, "status": status }).to_string()
 }
 
+/// The canvas tile of a door. C: a doorless doorway and a broken door both
+/// show as S_ndoor (`display.c back_to_glyph`, `hack.c doorless_door`).
+fn door_kind(state: nethacked_types::DoorState) -> &'static str {
+    use nethacked_types::DoorState::{Broken, Closed, Locked, NoDoor, Open};
+    match state {
+        Open => "door_open",
+        Broken | NoDoor => "door_broken",
+        Closed | Locked => "door_closed",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn doorless_doorway_is_not_a_closed_door() {
+        use nethacked_types::DoorState::{Broken, Closed, Locked, NoDoor, Open};
+        assert_eq!(door_kind(NoDoor), "door_broken");
+        assert_eq!(door_kind(Broken), "door_broken");
+        assert_eq!(door_kind(Open), "door_open");
+        assert_eq!(door_kind(Closed), "door_closed");
+        assert_eq!(door_kind(Locked), "door_closed");
+    }
 
     #[test]
     fn inventory_has_localized_display_name() {

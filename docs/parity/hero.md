@@ -11,7 +11,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Mechanic | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
 | **Experience (exper.c)** | | | | |
-| XP awarded for kills | exper.c:experience (85), more_experienced (169) | 🟡 PARTIAL | sim/progress.rs `experience` from monster data, `award_kill_experience` in `on_actor_killed` | Kills give C experience points |
+| XP awarded for kills | exper.c:experience (85), more_experienced (169) | 🟡 PARTIAL | sim/progress.rs `experience` from monster data, `award_kill_experience` in `on_actor_killed` | Kills give C experience points; open from the October run: HE02-losehp-wail |
 | Level gain (newexplevel/pluslvl) | exper.c:newexplevel (300), pluslvl (307) | 🟡 PARTIAL | sim/progress.rs: `newhp`/`newpw` from role.c data, "Welcome to experience level N." | Levels grow from kills; new intrinsics (`adjabil`) and rank titles missing |
 | HP growth per level (newhp) | attrib.c:newhp (1080) | 🟡 PARTIAL | sim/progress.rs `newhp` (role/race `hpadv` from role.c, Con bonus); initial HP still the role base | Max HP grows on level up as in C |
 | Pw growth per level (newpw/enermod) | exper.c:newpw (45), enermod (26) | 🟡 PARTIAL | sim/progress.rs `newpw` (role/race `enadv`, `enermod`); Wis term not modelled | Energy grows on level up |
@@ -84,7 +84,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Two-weapon combat | wield.c:dotwoweapon (850), can_twoweapon (766) | ❌ MISSING | grep `twoweap`: no match | No dual-wielding |
 | Skill drain/lose | weapon.c:drain_weapon_skill (1476) | ❌ MISSING | no match | n/a |
 | **Wielding (wield.c)** | | | | |
-| Wield command | wield.c:dowield (360), ready_weapon (169) | 🟡 PARTIAL | sim/actions/inventory.rs:105-132 sets any item as wielded, no checks | Can wield armor or food; no bimanual/shield conflict |
+| Wield command | wield.c:dowield (360), ready_weapon (169) | 🟡 PARTIAL | sim/actions/inventory.rs:105-132 sets any item as wielded, no checks | Can wield armor or food; no bimanual/shield conflict; open from the October run: EQ02-amulet-theft, EQ02-amulet-form, EQ02-worn-item-guards, EQ02-presentation |
 | Cursed weapon welding | wield.c:welded (1056) | ❌ MISSING | no BUC check in handle_wield | Cursed weapons are freely swapped |
 | Swap weapon (x) / quiver | wield.c:doswapweapon (466), dowieldquiver (510) | 🟡 PARTIAL | quiver present (sim/actions/ranged.rs:12); no swap | No x-swap |
 | Wielding cockatrice corpse barehanded | wield.c ready_weapon / touch_petrifies | ❌ MISSING | no species corpses | n/a |
@@ -98,7 +98,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Polymorph breaking armor | polyself.c:break_armor (1157) | ❌ MISSING | core/polymorph.rs:177-195 stub using "form % 2" | n/a |
 | Monster worn armor AC | worn.c:find_mac (717) | ✅ PRESENT | sim/combat.rs:522 `defender_ac` | n/a (monster side) |
 | **Polymorph and lycanthropy (polyself.c, were.c)** | | | | |
-| Polyself into a real monster form | polyself.c:polyself (469), polymon (735) | 🟡 PARTIAL | sim/actions/items.rs:319-340 sets dummy form `monster_id: 1`, 20 HP; no species stats, attacks or abilities | Polymorph is just an HP buffer |
+| Polyself into a real monster form | polyself.c:polyself (469), polymon (735) | 🟡 PARTIAL | sim/actions/items.rs:319-340 sets dummy form `monster_id: 1`, 20 HP; no species stats, attacks or abilities | Polymorph is just an HP buffer; open from the October run: HE07-zap-rehumanize |
 | HP buffer / rehumanize on form death | polyself.c:rehumanize (1367); hack.c:losehp (4256) | ✅ PRESENT | core/polymorph.rs:141-175 matches C; Unchanging passed as false (KD) | Works as in C |
 | Polymorph duration timeout | polyself.c / timeout.c u.mtimedone | ❌ MISSING | `PolymorphForm.duration` 100 is never decremented (grep `duration` in sim: only items.rs:333) | Polymorph lasts until form death |
 | System shock / newman | polyself.c:newman (336) | ❌ MISSING | no match | No risk of level/HP reroll or death |
@@ -133,7 +133,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Dismount and landing spot | steed.c:dismount_steed (576), landing_spot (460) | 🟡 PARTIAL | sim/actions/ranged.rs:159-178 | No forced dismount or damage |
 | **Movement (hack.c)** | | | | |
 | Basic movement and walls | hack.c:domove_core (2712), test_move (991) | ✅ PRESENT | sim/actions/movement.rs:134ff | Works |
-| Diagonal movement through doorways forbidden | hack.c:test_move (doorway diagonal) | ❌ MISSING | grep `diagonal` in movement.rs: no match | Hero can move diagonally into or out of doors |
+| Diagonal movement through doorways forbidden | hack.c:test_move (doorway diagonal) | ✅ PRESENT | grep `diagonal` in movement.rs: no match | Doors appear only on quest levels until level generation places them; the refusal text needs `mention_walls` |
 | Boulder pushing | hack.c:moverock (336) | ✅ PRESENT | movement.rs:195-246 + core/sokoban.rs | Push, pit fill and block work; no squeeze-past or force-fight-the-boulder |
 | Travel command `_` | hack.c:findtravelpath (1266) | ❌ MISSING | no Travel action; core/pathfinding.rs is only for monsters | No travel |
 | Running (G/shift-move) and lookaround | hack.c:lookaround (3898) | ❌ MISSING | no match | Tedious one-step movement |

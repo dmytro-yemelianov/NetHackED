@@ -1,22 +1,21 @@
 //! Interactive agent session managing game state, stepping, and inspections.
 
 use nethacked_data::roles::CharacterConfig;
-use nethacked_sim::owner_persistence::OwnerGameSession;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
-use crate::ascii::render_ascii_map;
+use crate::messages::{messages_for, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
+use crate::screen::{screen_of, screen_with, Screen};
 
 /// High-level session managing an interactive agent interaction.
 ///
-/// Gameplay dispatches through the owner runtime: the world is imported into
-/// the independent owners once at construction and every action reaches owner
-/// execution through [`OwnerGameSession`]; there is no World reconstruction
-/// fallback. [`AgentSession::world`] exposes the read-only native observation
-/// surface as of the last step.
+/// Gameplay runs on the one core: every action reaches
+/// [`SimulationWorld::step_player_action`].
 pub struct AgentSession {
-    session: OwnerGameSession,
+    world: SimulationWorld,
     pub last_events: Vec<GameEvent>,
+    /// The `^P` ring: every step's lines.
+    pub(crate) ring: MessageRing,
 }
 
 impl AgentSession {
@@ -39,57 +38,80 @@ impl AgentSession {
         ))
     }
 
-    /// Import an existing world (e.g. a fixture mutated before construction).
+    /// Wrap an existing world (e.g. a fixture mutated before construction).
     pub fn new_with_world(world: SimulationWorld) -> Result<Self, String> {
         Self::from_world(world)
     }
 
-    fn from_world(world: SimulationWorld) -> Result<Self, String> {
+    fn from_world(mut world: SimulationWorld) -> Result<Self, String> {
+        world.update_memory();
         Ok(Self {
-            session: OwnerGameSession::new(world).map_err(|e| e.to_string())?,
+            world,
             last_events: Vec::new(),
+            ring: MessageRing::default(),
         })
     }
 
-    /// Read-only native world surface as of the last step.
+    /// The world as of the last step.
     pub fn world(&self) -> &SimulationWorld {
-        self.session.world()
+        &self.world
+    }
+
+    /// Mutable world; the next observation sees the change.
+    pub fn world_mut(&mut self) -> &mut SimulationWorld {
+        &mut self.world
     }
 
     /// Current player coordinate, if the player actor exists.
     pub fn player_coord(&self) -> Option<Coord> {
-        self.session
-            .world()
+        self.world
             .arena
             .actors
-            .get(self.session.world().player_id)
+            .get(self.world.player_id)
             .map(|p| p.coord)
     }
 
+    /// The map as the hero sees and remembers it.
+    pub fn screen(&self) -> Screen {
+        screen_of(&self.world)
+    }
+
     pub fn get_observation(&self) -> GameObservation {
-        observe_world(self.session.world(), &self.last_events)
+        observe_world(&self.world, &self.last_events)
     }
 
     pub fn step(&mut self, action: ActionAst) -> Result<GameObservation, String> {
-        self.last_events = self.session.step(action).map_err(|e| e.to_string())?;
+        self.advance(action);
         Ok(self.get_observation())
     }
 
-    /// Reset to a fresh world (new game): the world is re-imported into the
-    /// owner runtime exactly once.
+    /// Step the world once; return the step's lines, also kept in the ring.
+    pub(crate) fn advance(&mut self, action: ActionAst) -> Vec<String> {
+        self.last_events = self.world.step_player_action(action);
+        let lines = messages_for(&self.last_events, self.world.locale);
+        for line in &lines {
+            self.ring.push(line.clone());
+        }
+        lines
+    }
+
+    /// Reset to a fresh world (new game).
     pub fn reset(&mut self, world: SimulationWorld) -> Result<(), String> {
-        self.session.reset(world).map_err(|e| e.to_string())?;
+        self.world = world;
+        self.world.update_memory();
         self.last_events.clear();
+        self.ring.clear();
         Ok(())
     }
 
     /// Change the active locale for game event text and logging.
     pub fn set_locale(&mut self, locale: nethacked_types::Locale) -> Result<(), String> {
-        self.session.set_locale(locale).map_err(|e| e.to_string())
+        self.world.set_locale(locale);
+        Ok(())
     }
 
     pub fn inspect_tile(&self, x: usize, y: usize) -> Result<TileInspection, String> {
-        let world = self.session.world();
+        let world = &self.world;
         let coord = Coord::new(x, y)
             .ok_or_else(|| format!("Coordinate ({x}, {y}) is outside the dungeon map"))?;
         let tile = world.level.get_tile(coord).clone();
@@ -115,9 +137,8 @@ impl AgentSession {
 
 /// Build a [`GameObservation`] directly from a native world and event slice.
 ///
-/// Legacy oracle harnesses (arena benchmarks, golden tests) step
-/// `SimulationWorld` themselves and observe through this without installing
-/// an owner runtime.
+/// Oracle harnesses (arena benchmarks, golden tests) step `SimulationWorld`
+/// themselves and observe through this.
 pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) -> GameObservation {
     let player = world.arena.actors.get(world.player_id);
     let player_coord = player
@@ -128,7 +149,8 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
     let player_ac = player.map(|p| p.ac).unwrap_or(10);
     let is_game_over = player.map(|p| p.is_dead).unwrap_or(true);
 
-    let (_visible, detected_monsters) = world.compute_perception();
+    let perception = world.compute_perception();
+    let detected_monsters = &perception.1;
 
     let mut visible_actors = Vec::new();
     for (id, actor) in world.arena.actors.iter() {
@@ -155,7 +177,7 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
         player_max_pw: world.player_max_pw,
         player_gold: world.player_gold,
         visible_actors,
-        ascii_map: render_ascii_map(world),
+        ascii_map: screen_with(world, perception).to_text(),
         last_events: last_events.to_vec(),
         is_game_over,
     }

@@ -43,7 +43,7 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 14 | Monster growth from kills (`grow_up`) | makemon.c:2051 | ❌ MISSING | no match for grep `grow_up`; pets grow only via feed_companion_pet (sim/monsters.rs:653) | Pets and monsters never level up by fighting |
 | 15 | Genocide blocks spawns | makemon.c | ✅ PRESENT | sim/actions/stairs.rs:65, 740 | Works |
 | **mon.c** |||||
-| 16 | Corpse on death (`make_corpse`, `corpse_chance`) | mon.c:564, 3186 | 🟡 PARTIAL | Monster death calls `Ruleset::create_corpse_record` (`crates/nethacked-sim/src/combat.rs:508-513`); that factory stores canonical/custom species, optional metadata-derived race and owned body weight when a definition resolves (`crates/nethacked-data/src/corpses.rs:24-57`). | A resolved monster death yields species identity and optional race metadata; C corpse probability and full corpse payload rules are not modeled. |
+| 16 | Corpse on death (`make_corpse`, `corpse_chance`) | mon.c:564, 3186 | 🟡 PARTIAL | Monster death calls `Ruleset::create_corpse_record` (`crates/nethacked-sim/src/combat.rs:508-513`); that factory stores canonical/custom species, optional metadata-derived race and owned body weight when a definition resolves (`crates/nethacked-data/src/corpses.rs:24-57`). | A resolved monster death yields species identity and optional race metadata; C corpse probability and full corpse payload rules are not modeled.; open from the October run: OB04-object-retirement |
 | 17 | Hero experience from kills (`experience`, `more_experienced`, `pluslvl`) | exper.c:85, 169, 307; mon.c:3484 `xkilled` | 🟡 PARTIAL | sim/progress.rs `experience`/`gain_experience`/`pluslvl`, called from `on_actor_killed` | Kills give C experience and levels; revived/cloned discounts, eel bonus and rank titles missing |
 | 18 | Kill alignment, luck, and favor adjustments | mon.c:3676-3726 | ✅ PRESENT | sim/combat.rs:420-480 | Matches C |
 | 19 | Death drops monster inventory (`relobj`) | steal.c:875 | ❌ MISSING | monsters carry nothing | No loot |
@@ -132,7 +132,7 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 92 | Demon summoning (`msummon`) and bribery (`demon_talk`) | minion.c:57, 261 | ❌ MISSING | only a bribe-cap comment at sim/actions/religion.rs:294 | No demon lords or bribes |
 | 93 | `summon_minion` (god's minion on prayer or anger) | minion.c:196 | ❌ MISSING | no Angel species | Angry gods send no minions |
 | **priest.c** |||||
-| 94 | Temple priest donation | priest.c:558 `priest_talk` | 🟡 PARTIAL | sim/actions/religion.rs:251+; extra uncurse and favor rules, no clairvoyance (spec div.) | Donations work, but the rules are not C's |
+| 94 | Temple priest donation | priest.c:558 `priest_talk` | 🟡 PARTIAL | sim/actions/religion.rs:251+; extra uncurse and favor rules, no clairvoyance (spec div.) | Donations work, but the rules are not C's; open from the October run: DG06-bill-merge-partial, DG06-bill-account, DG06-bill-history, DG06-bill-settlement, DG06-bill-nonwand |
 | 95 | Priest stays in temple (`pri_move`) | priest.c:177 | 🟡 PARTIAL | sim/monsters.rs:221-227: stationary | Never moves at all |
 | 96 | Temple entry messages and Sanctum (`intemple`) | priest.c:410 | 🟡 PARTIAL | spec div. "Peacefulness": Sanctum high priest only | No "You have a forbidding feeling" |
 | 97 | Angry priest god-smite (`ghod_hitsu`) | priest.c:796 | ❌ MISSING | spec div. | Attacking priests is safer than in C |

@@ -5,6 +5,7 @@ pub mod doors;
 pub mod economy;
 pub mod engrave;
 pub mod equipment;
+mod hero_step;
 pub mod inventory;
 pub(crate) mod item_lifetime_legacy;
 pub mod items;
@@ -114,7 +115,7 @@ impl SimulationWorld {
                 events.extend(self.handle_zap_selected_wand(item_index, expected_item, dir, energy))
             }
             ActionAst::CancelZapSelection => events.push(GameEvent::LogMessage {
-                text: "Never mind.".into(),
+                text: nethacked_i18n::Messages::never_mind(self.locale).into(),
             }),
             ActionAst::Wish(wish_str) => events.extend(self.handle_wish(wish_str)),
             ActionAst::Pray => events.extend(self.handle_pray()),
@@ -198,10 +199,10 @@ impl SimulationWorld {
                 matches!(event, GameEvent::ActorMoved { actor, from, to }
                     if *actor == self.player_id && from != to)
             });
-        let sim_events = self.process_turn_ticks(spent_time, moved);
-        events.extend(sim_events);
+        events.extend(self.process_turn_ticks(spent_time, moved));
 
         if spent_time {
+            self.update_memory(); // the map as the hero sees it after the monsters move
             self.divine_state.prayer_timeout =
                 nethacked_core::religion::tick_prayer_timeout(self.divine_state.prayer_timeout);
         }

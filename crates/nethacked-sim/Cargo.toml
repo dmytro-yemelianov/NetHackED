@@ -19,10 +19,13 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"
 
-nethacked-kernel = { path = "../nethacked-kernel" }
-nethacked-owners = { path = "../nethacked-owners", features = ["persistence"] }
-nethacked-persistence = { path = "../nethacked-persistence", features = ["session"] }
-wat = "=1.228.0"
+nethacked-kernel = { path = "../nethacked-kernel", optional = true }
+nethacked-owners = { path = "../nethacked-owners", features = ["persistence"], optional = true }
+nethacked-persistence = { path = "../nethacked-persistence", features = ["session"], optional = true }
+wat = { version = "=1.228.0", optional = true }
+
+[features]
+owner-runtime = ["dep:nethacked-kernel", "dep:nethacked-owners", "dep:nethacked-persistence", "dep:wat"]
 
 [dev-dependencies]
 proptest = "1.5"

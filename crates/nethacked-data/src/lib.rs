@@ -5,6 +5,7 @@
 #[macro_use]
 mod c_id;
 pub mod artifacts;
+pub mod commands;
 pub mod containers;
 pub mod corpses;
 pub mod generation;
@@ -14,10 +15,11 @@ pub mod monsters;
 pub mod pantheons;
 pub mod roles;
 pub mod ruleset;
+pub mod symbols;
 
 pub use items::{
     create_item_record, get_item_archetype, initial_wand_charges, item_archetype_by_name,
-    ItemArchetype, ItemKindId, WandDir, ITEM_CATALOG,
+    item_skill, ItemArchetype, ItemKindId, WandDir, ITEM_CATALOG,
 };
 pub use monsters::{
     create_ghost_record, create_monster_record, get_monster_species, monster_archetype_by_name,
@@ -35,6 +37,7 @@ pub use ruleset::{
     ArmorDef, ItemDef, MechanicsSection, MonsterDef, PackManifest, QuestDef, RaceDef, RoleDef,
     Ruleset, RulesetRef, StartingItem, ENGINE_REQUIRED_ITEMS, ENGINE_REQUIRED_MONSTERS,
 };
+pub use symbols::{item_color, map_glyph, monster_color, NO_COLOR};
 
 #[cfg(test)]
 mod tests {
