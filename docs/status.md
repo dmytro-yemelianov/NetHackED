@@ -6,7 +6,7 @@ Branch: `feat/m1-core`. Updated: 2026-12-10.
 
 ## Now
 
-Wave 0 gate in progress. All wave 0 slices done.
+Wave 1 gate in progress. All wave 1 slices done.
 
 ## Slices
 
@@ -24,10 +24,10 @@ Wave 0 gate in progress. All wave 0 slices done.
 | 0 | S1 | spike | done | | libnh oracle works (door open 13/13); adopt, 5-6 slices |
 | 0 | S2 | spike | done | | 4 files transpile; not an oracle in M1 (6-9 slices); report 73 lines |
 | 0 | S3 | spike | done | | dice port 1439/1439 vs C; keep as test oracle, ISAAC64 switch only with goldens |
-| 1 | E1a | engine | todo | | |
-| 1 | E1b | engine | todo | | |
-| 1 | T1 | terminal | todo | | |
-| 1 | W1 | browser | todo | | |
+| 1 | E1a | engine | done | 878cde4 | map memory per level, C glyphs, one Screen; goldens unchanged |
+| 1 | E1b | engine | done | 2084799 | `:` `;` `/` and You see here; `/` and farlook rows 🟡 |
+| 1 | T1 | terminal | done | 82e76d9 | TUI on command API; local keys moved off C keys; Position/Menu wait for T2 |
+| 1 | W1 | browser | done | 48845aa | web on command API, one prompt loop; Position/Menu wait for W2 |
 | 2 | E2 | engine | todo | | |
 | 2 | T2 | terminal | todo | | |
 | 2 | W2 | browser | todo | | |
@@ -41,8 +41,8 @@ outside the repo.
 
 | Wave | Merged | Cw | Pushed | CI |
 |---|---|---|---|---|
-| 0 | b6e99e0, fix aaefb55 | 809b53c, rerun clean | 5341150, again | red 48427042089 (code shape, tui); rerun pending |
-| 1 | | | | |
+| 0 | b6e99e0, fix aaefb55 | 809b53c, rerun clean | 5341150, 79470bf | red 48427042089 (code shape, tui); green 48428572936 |
+| 1 | 2415f30 | d4a3219, 61f7831 | | |
 | 2 | | | | |
 | review | | | | |
 
