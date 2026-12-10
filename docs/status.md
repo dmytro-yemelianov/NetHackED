@@ -9,11 +9,11 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | Slice | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
 | P | orchestrator | Opus | done | f8e1481 | branch, worktrees |
-| O1 | oracle | Opus | running | | kit and traces |
+| O1 | oracle | Opus | done | 9f6a3fe | 28 traces; high-score list not recordable in wizard mode |
 | S0a | sim | Sonnet | done | d43a050 | goldens unchanged; some draws still pass `&mut rng` on |
-| S0b | sim | Opus | todo | | tape, replay, door; after O1 |
+| S0b | sim | Opus | running | | tape, replay, door; after O1 |
 | A0a | agent | Opus | done | c7ec032 | race adjective and hero gender missing in the greeting |
-| A0b | agent | Opus | running | | leftovers, welcome, pages |
+| A0b | agent | Opus | done | 27e6995 | welcome 🟡 until the race adjective is generated |
 | W0 | browser | Sonnet | done | 124c8ea | canvas draws from Screen; tile art lost, W1 restores it |
 | Gate 0 | | | todo | | merged · Cw · pushed · CI |
 | S1a | sim | Opus | todo | | death path, end state |
