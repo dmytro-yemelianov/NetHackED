@@ -1,46 +1,44 @@
 # Status
 
-No milestone is running. Updated: 2026-12-10. Latest release: v0.4.0.
+**M2 — Hero progression and endings** is running. Updated: 2026-12-10.
+Latest release: v0.4.0. Branch `feat/m2`.
+Design: [m2 design](superpowers/specs/2026-12-10-m2-progression-endings-design.md).
+Plan: [m2 plan](superpowers/plans/2026-12-10-m2-progression-endings.md).
+Reports: `~/.cache/nethacked-m2/reports/`.
 
-## Last milestone
+| Slice | Lane | Model | State | Commit | Note |
+|---|---|---|---|---|---|
+| P | orchestrator | Opus | running | | |
+| O1 | oracle | Opus | todo | | kit and traces |
+| S0a | sim | Sonnet | todo | | C-named draws |
+| S0b | sim | Opus | todo | | tape, replay, door; after O1 |
+| A0a | agent | Opus | todo | | save and restore |
+| A0b | agent | Opus | todo | | leftovers, welcome, pages |
+| W0 | browser | Sonnet | todo | | old canvas path |
+| Gate 0 | | | todo | | merged · Cw · pushed · CI |
+| S1a | sim | Opus | todo | | death path, end state |
+| S1b | sim | Opus | todo | | attributes |
+| S1c | sim | Opus | todo | | experience |
+| A1a | agent | Opus | todo | | endings flow; after S1a |
+| A1b | agent | Opus | todo | | status line; after S1c |
+| T1 | terminal | Sonnet | todo | | save, restore, welcome, pages |
+| W1 | browser | Sonnet | todo | | save, restore, welcome, pages |
+| Gate 1 | | | todo | | merged · Cw · pushed · CI |
+| S2a | sim | Opus | todo | | turn loop, regeneration, O4 |
+| S2b | sim | Opus | todo | | occupations |
+| A2 | agent | Opus | todo | | repeat counts; after S2b |
+| T2 | terminal | Sonnet | todo | | status, endings, high scores |
+| W2 | browser | Sonnet | todo | | status, endings, high scores |
+| Gate 2 | | | todo | | merged · Cw · pushed · CI |
+| R | | Opus | todo | | review, repairs, PR |
+| V | orchestrator | | todo | | release v0.5.0 |
 
-**M1 — Playable core loop** ([roadmap](roadmap.md)) was merged into `main` in
-[PR #25](https://github.com/dmytro-yemelianov/NetHackED/pull/25) (`248838a`).
-Plan: [m1-core-loop](superpowers/plans/2026-12-09-m1-core-loop.md). The PR body
-has the items with their tests, the route differences, the spikes and the run log.
-Goldens unchanged. Parity rows: 64 ✅ / 208 🟡 / 268 ❌ / 3 ❔ of 543.
-
-## Next
-
-M2 — Hero progression and endings. It needs a spec and a plan in
-`docs/superpowers/` before work starts. Decided on 2026-12-10:
-
-- M2 opens with the C oracle O1–O3 from the oracle spike (about 4 slices,
-  goldens unchanged); O4 (per-turn draws) lands with M2's regeneration work,
-  inside M2's planned golden change.
-- The switch to ISAAC64 waits. The tape replays C's draws without it, and
-  C-identical seeds pay off only once level generation draws like C.
-- M1's open items get no prep wave. Each goes to the milestone that touches
-  its code, as marked below.
-
-## Open from M1
-
-Not fixed in M1; each needs the change named, and goes to the milestone in brackets:
+## Open, for later milestones
 
 - `#enhance` in the terminal calls `enhance_skill` on `world_mut()`: needs an
-  enhance command in the agent API (menu of skills), then the TUI modal goes. [M3, weapon skills]
-- `w -` while wielding and `Q -` with something quivered do nothing: need
-  `ActionAst` variants to unwield and to empty the quiver. [M3]
-- The browser holds "Not carrying anything." and `--More--`: the engine should
-  supply both (`Messages::more_label` needs a wasm export). [M2]
-- The self-direction keys `.` and `s` are not in the generated `DIRECTION_KEYS`
-  (C `NHKF_GETDIR_SELF`, `NHKF_GETDIR_SELF2`). [M2]
-- The old canvas path (`get_canvas_render_data_json`, `web/js/game.js`) ignores
-  map memory; it should draw from `Screen` or go. [M2]
-- `look_here` and `check_here` lack the blind branches; `^P` keeps messages, not
-  C's packed top lines. [M2: blindness and the status line]
-- The fourth column of `parity/flow-ui.md` still cites pre-M1 code. [M2, first Cw]
-- Spike reports: `docs/plans/2026-12-09-*-spike.md`.
+  enhance command in the agent API, then the TUI modal goes. [M3]
+- `w -` and `Q -` do nothing: need `ActionAst` variants to unwield and to empty
+  the quiver. [M3]
 
 ## Waiting on the owner
 

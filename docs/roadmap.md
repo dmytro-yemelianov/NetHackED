@@ -69,7 +69,7 @@ Size is a rough guide to effort: **S** is days, **M** is about a week, **L** is 
 
 **Result (2026-12-10, [PR #25](https://github.com/dmytro-yemelianov/NetHackED/pull/25)).** Met in part. Map memory (flow-ui), monster glyphs, `;` and diagonal doors are ✅. `:`, "You see here", `/`, Farlook, `^P`, `z` and the objects-dungeon map memory row stay 🟡, each with its gap on the row. The open items are listed in [status.md](status.md).
 
-### M2 — Hero progression and endings · L · next
+### M2 — Hero progression and endings · L · in progress
 
 **Goal.** The hero grows, and a game ends the way NetHack's does.
 
@@ -82,7 +82,14 @@ Size is a rough guide to effort: **S** is days, **M** is about a week, **L** is 
 - ascension ending the game;
 - save and restore.
 
-**Exit criteria.** [hero.md](parity/hero.md) "Experience" and "Attributes" rows are ✅, and [flow-ui.md](parity/flow-ui.md) section B is ✅. Golden fingerprints are updated on purpose, because level-up adds C's HP dice rolls.
+**Exit criteria.** Stated row by row, because some of these rows' missing parts belong to later milestones ([design](superpowers/specs/2026-12-10-m2-progression-endings-design.md)):
+- [hero.md](parity/hero.md) "Experience": all seven rows ✅; "Starting HP" and "Starting Pw" ✅.
+- hero.md "Attributes": "St/Dx/Co/In/Wi/Ch tracked", "Exercise / abuse" and "Attribute gain/loss" ✅. "Str/Dex to-hit and damage" and "Carry capacity" stay 🟡 for two-handed and dual scaling and equipment (M3) and for polymorph forms and riding (M7). "Luck value" stays 🟡 for its sources (M7), and "Moon phase" waits for M8.
+- [flow-ui.md](parity/flow-ui.md) section B: all rows ✅ except "Main turn loop" (🟡, monster speed, M5) and "Bones on death in a real game" (🟡, M8). "DYWYPI" may stay 🟡 only for full enlightenment and the overview (M8).
+- flow-ui.md section C: every "Status:" row ✅, drawn from the engine. "conditions" may stay 🟡 for conditions the engine does not track yet.
+- Replay tests against recorded C traces exist for the door, level gain and loss, the potions of gain level, gain ability and restore ability, the wraith corpse, resting turns and exercise.
+
+Golden fingerprints are updated on purpose; the pull request lists each cause.
 
 ### M3 — Equipment · L
 

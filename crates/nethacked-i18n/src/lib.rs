@@ -4,6 +4,7 @@
 //! localized ontologies, UI strings, message formatters, and status descriptions.
 
 mod commands;
+mod hero;
 
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
