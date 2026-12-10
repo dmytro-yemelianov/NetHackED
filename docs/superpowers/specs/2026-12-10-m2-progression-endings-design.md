@@ -36,7 +36,7 @@ recorded from the real C game, instead of against an agent's reading of C.
 | Per-turn | monster movement allocation draws per monster per turn; no ongoing random monster generation; engravings exist but walking never wipes them | `turns.rs:50,61`, `monster_generation.rs:9` |
 | Goldens | three families (arena runs, scripted event logs, bestiary combat); XP and max HP reach all three through the event log | `agent/tests/golden_determinism.rs:63,156,222` |
 | C size | the nine M2 files carry 57 mechanics functions; 10 are referenced from Rust, 5 tested | `docs/parity/logic-coverage.md` |
-| Exit rows | hero.md Experience 0/7 ✅, Attributes 1/8 ✅; flow-ui.md section B 0/16 ✅; section C status rows 7/14 ✅ (the ✅ ones are drawn by frontends) | parity tables |
+| Exit rows | hero.md Experience 0/7 ✅, Attributes 1/8 ✅; flow-ui.md section B 0/16 ✅; section C "Status:" rows 8/13 ✅ (the ✅ ones are drawn by frontends); hero.md "HP regeneration" 🟡 and "Energy regeneration" ❌ | parity tables |
 
 ## Decisions already made
 
@@ -48,8 +48,10 @@ By the owner, 2026-12-10, recorded in `docs/status.md`:
 
 Standing, from the M1 design: lanes with an orchestrator; one review per
 milestone; C is a test-time oracle only, never shipped or committed; the
-goldens change once per milestone, meaning the milestone's pull request is the
-one update to `main`, and it lists every change and its cause.
+goldens are updated at most once per milestone. This design reads that as:
+the milestone's pull request is the one update to `main`, and it lists every
+change and its cause **(call)**; several slices change the expected values on
+the milestone branch.
 
 The owner delegated the remaining calls ("do the weighted decisions"). Those
 calls are marked **(call)** below so they can be checked while reading.
@@ -58,8 +60,8 @@ calls are marked **(call)** below so they can be checked while reading.
 
 **Goals**
 - G1. A standing C oracle: a kit that records C traces locally, traces committed
-  as fixtures, and Rust tests that replay them. Every M2 mechanic that draws
-  from the RNG has at least one replay test.
+  as fixtures, and Rust tests that replay them. Every M2 mechanic that O1 can
+  record has a replay test; the others have a hand-written test and say why.
 - G2. Progression as in C: experience and level change with HP and Pw dice,
   rank titles, level-based intrinsics, natural HP and Pw regeneration,
   effective attributes with exercise, and `20s`-style repeat counts with
@@ -186,8 +188,11 @@ door port and its 13 traces are the first replay test.
 
 **Whole turns (O4).** The hero-side per-turn draws of C's `moveloop_core` are
 made in C's order (Part 2), in live play exactly as under the tape, so a turn
-in which only the hero acts replays draw for draw. Turns with monsters moving stay per-mechanic until M5 ports
-monster movement.
+in which only the hero acts replays draw for draw. Turns with monsters moving
+stay per-mechanic until M5 ports monster movement. The traces are recorded
+with C's own debug flags (`mongen` off, and `hunger` off except in the long
+rest); the world mirrors those two flags where C reads them, so the replay
+runs the same code as play.
 
 ### Part 2. Progression
 
@@ -239,9 +244,11 @@ records C's killer (format and name, as `done_in_by` and `losehp` build them)
 and the end type (died, choked, starved, stoned, and the rest of C's list that
 the engine can reach). Life saving is checked there, with C's messages, and
 uses up the amulet. Victory and escape end the game through the same path:
-taking the Amulet up from DL1 or offering it on the Astral altar ends the game
-as ascended; climbing DL1's up stairs without it asks "Beware, there will be no
-return!  Still climb?" and ends the game as escaped.
+offering the Amulet on the Astral altar ends the game as ascended; so does
+taking it up from DL1, a shortcut that stays until the Planes exist (M6; in C
+those stairs lead to the Plane of Earth). Climbing DL1's up stairs without it
+asks "Beware, there will be no return!  Still climb?" and ends the game as
+escaped.
 
 **After the end.** The session asks C's DYWYPI questions in C's order as
 yes/no prompts (possessions, attributes, vanquished, genocided, conduct,
@@ -263,8 +270,8 @@ and formats C's high-score text. Frontends only store the list: the terminal in
 a record file in its data directory, the browser in local storage. The
 tombstone's year is passed in by the frontend, since the engine has no clock.
 
-**Quit and dumplog.** Quit is a session command, C's `#quit` with "Really
-quit?", ending the game as quit with DYWYPI. The dumplog is text the engine
+**Quit and dumplog.** Quit is a session command, C's `#quit` with "Really quit
+without saving?", ending the game as quit with DYWYPI. The dumplog is text the engine
 builds from the same pieces as `dump_everything`; the terminal writes it next
 to the record file and the browser offers it as a download.
 
@@ -301,10 +308,12 @@ saving; a save from before M2's new hero fields still loads.
   removed if the site does not load it, or draws from `Screen` if it does.
 - `look_here` and `check_here` get C's blind branches; `^P` shows C's packed
   previous lines.
-- The fourth column of `parity/flow-ui.md` is refreshed by the first wave chore.
-- The welcome message is C's text from the engine ("Hello …, welcome to
-  NetHack!  You are a neutral female human Valkyrie."), verbatim, since 5.0
-  hard-codes the name **(call)**; the terminal's own welcome text goes.
+- The fourth column of `parity/flow-ui.md` section A is refreshed by a chore at
+  the first wave gate.
+- The welcome message is C's text from the engine, with the role's greeting
+  ("Velkommen …, welcome to NetHack!  You are a neutral human Valkyrie."). The
+  game's name stays "NetHack" in it, since 5.0 hard-codes it **(call)**; the
+  terminal's own welcome text goes.
 
 ### Part 7. Order of work
 
@@ -316,7 +325,7 @@ Lanes own files:
 | Sim | `crates/nethacked-{sim,core,data,types,dungeon,arena}`, `data/`, `scripts/extract/{c_tables,gen_rust}.py`, `Cargo.lock`, the golden test, `crates/nethacked-i18n/src/hero.rs` (new) |
 | Agent | `crates/nethacked-agent` (not the golden test), the rest of `crates/nethacked-i18n` |
 | Terminal | `crates/nethacked-tui` |
-| Browser | `crates/nethacked-wasm`, `web/play`, `web/js`, `scripts/build-cf.sh` |
+| Browser | `crates/nethacked-wasm`, `web/play`, `web/js`, `web/index.html`, `scripts/build-cf.sh` |
 | Chores | `docs/` |
 
 The sim lane only adds public API. A sim change that would break a caller in
@@ -334,7 +343,7 @@ files are disjoint, so the merge is clean.
 | Review | | | R, one repair pass per lane, wave chore, pull request |
 
 About 18 slices, three wave chores and one review. Engine slices are Opus
-except S0a, which is mechanical.
+except S0a, which is mechanical; the review runs on Fable.
 
 **Goldens.** The fingerprints hash event logs, so a new message moves them as
 much as a new draw. The sim slices of waves 1 and 2 (S1a, S1b, S1c, S2a, S2b)
@@ -358,9 +367,12 @@ roadmap is corrected to match:
   equipment (M3) and polymorph forms and riding (M7); "Luck value" stays 🟡
   for its sources (M7); "Moon phase" stays for M8.
 - hero.md **Starting character**: "Starting HP" and "Starting Pw" ✅.
-- flow-ui.md **B**: all rows ✅ except "Main turn loop" (🟡, monster speed, M5)
-  and "Bones on death in a real game" (🟡, M8). "DYWYPI" may stay 🟡 only
-  for full enlightenment and the overview (M8).
+- hero.md "HP regeneration" and "Energy regeneration" ✅ ("HP regeneration" may
+  stay 🟡 only for polymorphed forms, M7).
+- flow-ui.md **B**: all rows ✅ except "Main turn loop" (🟡, monster speed, M5),
+  "Bones on death in a real game" (🟡, M8) and "Ascension ending" (🟡: the
+  ending is C's, but it is reached by the DL1 shortcut until the Planes, M6).
+  "DYWYPI" may stay 🟡 only for full enlightenment and the overview (M8).
 - flow-ui.md **C**: all "Status:" rows ✅ from the engine; "conditions" may
   stay 🟡 for conditions the sim does not track yet, each named.
 - Replay tests exist for the door, level gain and loss, the potions of gain
