@@ -265,8 +265,15 @@ pub(crate) fn show_help_modal(stdout: &mut Stdout, locale: Locale, seed: u64) ->
 
 /// A one-of menu drawn over the right side of the map: `keys[0] - text` per item.
 pub(crate) fn draw_menu_items(stdout: &mut Stdout, items: &[MenuItem]) -> io::Result<()> {
-    let (cols, rows) = crate::render::terminal_size();
-    let (ox, oy) = screen_offsets();
+    draw_menu_items_at(stdout, items, crate::render::terminal_size())
+}
+
+fn draw_menu_items_at(
+    stdout: &mut impl Write,
+    items: &[MenuItem],
+    (cols, rows): (u16, u16),
+) -> io::Result<()> {
+    let (ox, oy) = crate::render::screen_offsets_for(cols, rows);
     let lines: Vec<String> = items
         .iter()
         .map(|item| {
@@ -290,4 +297,22 @@ pub(crate) fn draw_menu_items(stdout: &mut Stdout, items: &[MenuItem]) -> io::Re
         )?;
     }
     stdout.flush()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn menu_survives_a_small_terminal() {
+        let items: Vec<MenuItem> = (0..40)
+            .map(|i| MenuItem {
+                keys: format!("{}", (b'a' + (i % 26) as u8) as char),
+                text: "x".repeat(60),
+            })
+            .collect();
+        for size in [(40, 10), (10, 2), (0, 0), (80, 24)] {
+            draw_menu_items_at(&mut Vec::new(), &items, size).unwrap();
+        }
+    }
 }
