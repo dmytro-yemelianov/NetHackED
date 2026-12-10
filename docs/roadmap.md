@@ -47,12 +47,13 @@ The initial counts above are historical. The checked-in parity summary has chang
 | v0.2.0 | Fidelity D1–D3: C data tables for monsters, items and pantheons; C monster attack resolution; `peace_minded`; per-role alignment records; `set_malign`; kill-based alignment and god anger. Rule packs P1. |
 | v0.3.0 | Renamed to NetHackED; browser terminal at [nethacked.yemelianov.dev](https://nethacked.yemelianov.dev/); rule pack manager and editor; `install`/`list`/`info` |
 | (main) | Full Ukrainian UI in the browser terminal; pixel renderer from [pixel-ssh](https://github.com/dmytro-yemelianov/pixel-ssh) with real Cyrillic glyphs; this roadmap and the parity tables |
+| (main) | M1 core loop ([PR #25](https://github.com/dmytro-yemelianov/NetHackED/pull/25)): one mechanics core and one command API for the terminal and the browser; map memory per level; C glyphs; `:` `;` `/`; `^P`; doors block diagonal moves; the C logic map. Not released yet. |
 
 ## Milestones
 
 Size is a rough guide to effort: **S** is days, **M** is about a week, **L** is a few weeks, **XL** is longer. Each milestone gets a spec and a plan in `docs/superpowers/` before work starts.
 
-### M1 — Playable core loop · M · next
+### M1 — Playable core loop · M · merged
 
 **Goal.** The game reads and controls like NetHack.
 
@@ -67,7 +68,9 @@ Size is a rough guide to effort: **S** is days, **M** is about a week, **L** is 
 
 **Exit criteria.** The matching rows in [flow-ui.md](parity/flow-ui.md) sections A and C, and the map memory row in [objects-dungeon.md](parity/objects-dungeon.md), are ✅. Both frontends behave the same way. Vision (line of sight) is not in M1's scope and stays 🟡.
 
-### M2 — Hero progression and endings · L
+**Result (2026-12-10, [PR #25](https://github.com/dmytro-yemelianov/NetHackED/pull/25)).** Met in part. Map memory (flow-ui), monster glyphs, `;` and diagonal doors are ✅. `:`, "You see here", `/`, Farlook, `^P`, `z` and the objects-dungeon map memory row stay 🟡, each with its gap on the row. The open items are listed in [status.md](status.md).
+
+### M2 — Hero progression and endings · L · next
 
 **Goal.** The hero grows, and a game ends the way NetHack's does.
 
