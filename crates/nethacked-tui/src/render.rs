@@ -1,5 +1,5 @@
 //! Draws the engine's `Screen` (every map cell as a C glyph, colour and layer),
-//! the top line, the status line and the command bar. The terminal computes no
+//! the top line and the two status lines. The terminal computes no
 //! glyph and reads no tile.
 
 use crossterm::{
@@ -11,9 +11,19 @@ use crossterm::{
     },
 };
 use nethacked_agent::{AgentSession, Cell, CellKind, Screen};
-use nethacked_i18n::{t, t_align, t_hunger_str, t_item};
-use nethacked_sim::{Alignment, Coord, HungerState, SimulationWorld};
+use nethacked_i18n::t;
+use nethacked_sim::{Coord, SimulationWorld};
 use std::io::{self, Stdout, Write};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// Display toggles of the status line (C options `time` and `showexp`).
+pub(crate) static SHOW_TIME: AtomicBool = AtomicBool::new(true);
+pub(crate) static SHOW_EXP: AtomicBool = AtomicBool::new(false);
+
+/// Flip a status toggle; returns the new value.
+pub(crate) fn toggle(flag: &AtomicBool) -> bool {
+    !flag.fetch_xor(true, Ordering::Relaxed)
+}
 
 /// Width and height of the classic NetHack screen.
 const VIEW_COLS: u16 = 80;
@@ -113,18 +123,15 @@ fn render_at(
     let world = session.world();
     draw_top(stdout, (ox, oy), width, world, top, seed)?;
     draw_map(stdout, &session.screen(), (ox, oy), (width, height), cursor)?;
-    if height > 22 {
-        draw_line(
-            stdout,
-            (ox, oy + 22),
-            width,
-            &status_line(world),
-            Color::Green,
-        )?;
-    }
-    if height > 23 {
-        let help = t("tui.cmd_bar", world.locale);
-        draw_line(stdout, (ox, oy + 23), width, help, Color::DarkGrey)?;
+    let lines = session.status_lines(
+        width as usize,
+        SHOW_TIME.load(Ordering::Relaxed),
+        SHOW_EXP.load(Ordering::Relaxed),
+    );
+    for (row, line) in (22u16..24).zip(&lines) {
+        if height > row {
+            draw_line(stdout, (ox, oy + row), width, line, Color::Green)?;
+        }
     }
     stdout.flush()
 }
@@ -189,86 +196,6 @@ fn draw_map(
         }
     }
     Ok(())
-}
-
-/// The status line: name, alignment, depth, gold, HP, Pw, AC, hunger, turn,
-/// wielded item, afflictions.
-fn status_line(world: &SimulationWorld) -> String {
-    let locale = world.locale;
-    let hero = world.arena.actors.get(world.player_id);
-    let (hp, max_hp, ac, name, align) = hero
-        .map(|p| (p.hp, p.max_hp, p.ac, p.name.as_str(), p.alignment))
-        .unwrap_or((0, 0, 10, "Hero", Alignment::Neutral));
-    let align_short: String = t_align(align, locale).chars().take(3).collect();
-    let wield = world
-        .wielded_item
-        .and_then(|id| world.arena.items.get(id))
-        .map(|i| t_item(&i.name, locale))
-        .unwrap_or_else(|| t("tui.none", locale).to_string());
-    format!(
-        "{}:{} {}:{:<2} {}:{} {}:{}({}) {}:{}({}) {}:{:<2} {:<6} T:{:<4} {}:{}{}{}",
-        name,
-        align_short,
-        t("dlvl", locale),
-        world.depth,
-        t("gold", locale),
-        world.player_gold,
-        t("hp", locale),
-        hp,
-        max_hp,
-        t("pw", locale),
-        world.player_pw,
-        world.player_max_pw,
-        t("ac", locale),
-        ac,
-        hunger_text(world),
-        world.scheduler.turn,
-        t("wield", locale),
-        wield,
-        affliction_tags(world),
-        pack_suffix(world),
-    )
-}
-
-fn hunger_text(world: &SimulationWorld) -> &'static str {
-    let code = match world.hunger_state() {
-        HungerState::Satiated => "satiated",
-        HungerState::Normal => return "",
-        HungerState::Hungry => "hungry",
-        HungerState::Weak => "weak",
-        HungerState::Fainting => "fainting",
-        HungerState::Starved => "starved",
-    };
-    t_hunger_str(code, world.locale)
-}
-
-fn affliction_tags(world: &SimulationWorld) -> String {
-    let mut tags = Vec::new();
-    if let Some(petri) = &world.hero.afflictions.petrification {
-        tags.push(format!("[STONE:{}]", petri.turns_remaining));
-    }
-    if let Some(slime) = &world.hero.afflictions.sliming {
-        tags.push(format!("[SLIME:{}]", slime.turns_remaining));
-    }
-    if world.hero.polymorph.is_some() {
-        tags.push("[Poly]".into());
-    }
-    if world.hero.mount.is_some() {
-        tags.push("[Mounted]".into());
-    }
-    if tags.is_empty() {
-        String::new()
-    } else {
-        format!(" {}", tags.join(" "))
-    }
-}
-
-fn pack_suffix(world: &SimulationWorld) -> String {
-    if world.ruleset_ref.id != "vanilla" {
-        format!(" [{}]", world.ruleset.manifest.name)
-    } else {
-        String::new()
-    }
 }
 
 /// Message padded (or cut) to exactly `width` columns; the right-aligned seed

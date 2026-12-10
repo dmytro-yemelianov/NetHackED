@@ -24,6 +24,7 @@ mod app;
 mod args;
 mod chargen;
 mod cursor;
+mod endgame;
 mod keys;
 mod modals;
 mod pager;
@@ -128,7 +129,8 @@ fn main() -> io::Result<()> {
         let save_file = saves::save_path(&saves::data_dir(), &config.name);
         match open_session(&tui_args, config, ruleset, ruleset_ref, &save_file)? {
             Err(message) => Some(message),
-            Ok((session, greeting)) => {
+            Ok((mut session, greeting)) => {
+                endgame::set_context(&mut session, &saves::data_dir());
                 let mut app = App {
                     session,
                     seed: tui_args.seed,
