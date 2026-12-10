@@ -273,6 +273,16 @@ fn c(x: usize, y: usize) -> Coord {
 }
 
 /// Only the hero at (40, 10) in an empty room (x 30..=50, y 5..=15).
+/// C `doopen_indir` opens a door when `rnl(20)` is below the mean of Str, Dex
+/// and Con. All three at 25 make that certain, so these tests do not depend on
+/// the draw.
+fn sure_to_open_doors(w: &mut SimulationWorld) {
+    use nethacked_sim::progress::{A_CON, A_DEX, A_STR};
+    w.progress.attr_base[A_STR] = 125; // C's encoding of St 25
+    w.progress.attr_base[A_DEX] = 25;
+    w.progress.attr_base[A_CON] = 25;
+}
+
 fn arena(seed: u64) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(seed);
     w.set_locale(Locale::En);
@@ -434,6 +444,7 @@ fn messages_for_door_open_close_and_broken() {
     );
     // Real steps: open, close, kick.
     let mut w = arena(13);
+    sure_to_open_doors(&mut w);
     let closed = Tile::Door {
         state: DoorState::Closed,
         trapped: false,
@@ -487,6 +498,7 @@ fn command_pushes_each_line_to_the_ring() {
     w.arena.items = Default::default();
     w.wielded_item = None;
     w.equipment = Default::default();
+    sure_to_open_doors(&mut w);
     let mut s = AgentSession::new_with_world(w).unwrap();
     s.step(ActionAst::OpenDoor(d)).unwrap();
     assert_eq!(s.messages(), ["The door opens."]);
