@@ -26,8 +26,8 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
 | D1 | sim | Sonnet | done | 30756dc | rng.rs matches C on one ISAAC64 stream; port and 1,439 C cases now in the repo |
 | Gate 1 | | | done | 398b62a | merged · Cw 7dd642f · pushed · CI green (run 48644818437) |
-| S2a | sim | Opus | running | | turn loop, regeneration, O4 |
-| S2b | sim | Opus | todo | | occupations |
+| S2a | sim | Opus | done | 51b5daa | C turn loop: regen, hunger, exercise, wipe, random monsters; all replay tests take C per-turn draws; goldens moved |
+| S2b | sim | Opus | running | | occupations |
 | A2 | agent | Opus | todo | | repeat counts; after S2b |
 | T2 | terminal | Sonnet | done | 04fb881 | status lines, end flow, record, dumplog, `^C` quits; death run not seen in a pty |
 | W2 | browser | Sonnet | done | e7216df | engine status lines, end flow, record in localStorage, `#quit`; checked in a browser by the orchestrator |
