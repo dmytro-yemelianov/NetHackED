@@ -18,9 +18,9 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | C1 | chores | Sonnet | done | bc34187 | 47 rows re-cited; 5 rows whose status cell is now stale go to Cw |
 | Gate 0 | | | done | 884c91b | merged · Cw 760cf80 · pushed · CI green (run 48617741381) |
 | S1a | sim | Opus | done | 8ed20c0 | goldens: one arena run and the combat family changed (death line, HP 0 at death) |
-| S1b | sim | Opus | running |  | attributes |
-| S1c | sim | Opus | todo | | experience |
-| A1a | agent | Opus | running |  | endings flow; after S1a |
+| S1b | sim | Opus | done | a8f8cee | goldens unchanged (1,162 logs compared); sustain ability and polymorph forms not modelled |
+| S1c | sim | Opus | running |  | experience |
+| A1a | agent | Opus | done | afc7918 | DYWYPI and dumplog 🟡; high-score rules from topten.c |
 | A1b | agent | Opus | todo | | status line; after S1c |
 | T1 | terminal | Sonnet | done | a276576 | save, restore and welcome seen in a pty; refused restore not run |
 | W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
