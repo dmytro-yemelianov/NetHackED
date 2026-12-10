@@ -28,9 +28,15 @@ Worker rules: [`docs/workflow.md`](../../workflow.md).
   read-only, not in the repo, never committed. Every worktree has a symlink
   `NetHack-5.0.0` to it. Only the oracle kit builds or runs C, under
   `~/.cache/nethacked-oracle/`. Product code and CI never compile or run C.
-- Models: orchestrator, O1, the agent lane, S0b, S1a–S2b, R on Opus; S0a, the
-  terminal and browser lanes on Sonnet; Cw on Haiku. Repair and CI-fix agents use
-  the slice's model. No Fable. One model and one effort level per agent.
+- Models: O1, the agent lane, S0b and S1a–S2b on Opus; S0a, C1 and the terminal
+  and browser lanes on Sonnet; Cw on Haiku; the review (R step 1) on Fable, as
+  the owner asked for reviews on 2026-12-10. Repair and CI-fix agents use the
+  slice's model. The orchestrator runs on the owner's session model. One model
+  and one effort level per agent.
+- No new crate dependency outside the sim lane (`Cargo.lock` is the sim lane's).
+  A slice that needs one stops and reports.
+- In a report's `rows:` lines, append `(engine only)` to a row that needs no
+  frontend work; Cw uses it to decide ✅.
 - Lane ownership:
   - Oracle: `scripts/oracle/`, `tests/oracle/`.
   - Sim: `crates/nethacked-{sim,core,data,types,dungeon,arena}`, `data/`,
@@ -231,7 +237,9 @@ Every step can be rerun: skip what already exists.
 `tests/oracle/README.md`, which S0b parses:
 - header lines `# <key>: <value>`: `scenario`, `role`, `race`, `gender`, `align`,
   `St Dx Co In Wi Ch` (St as C prints it, e.g. `18/50`), `hp`, `hpmax`, `pw`,
-  `pwmax`, `xl`, `exp`, `dlvl`, `nutrition`, `setup` (the Lua file name);
+  `pwmax`, `xl`, `exp`, `dlvl`, `nutrition`, `moves` (the turn counter at the
+  first recorded command), `luck`, `encumbrance` (C's tier name),
+  `debug_flags` (`mongen=<on|off> hunger=<on|off>`), `setup` (the Lua file name);
 - body lines, in C's order: `rng <fn>(<args>)=<result> @<caller> <file>:<line>`
   (outer calls only, as the spike logs them), `msg <text>`, `ask <text>`,
   `menu <text>`, `win <text>` (text-window lines: tombstone, DYWYPI lists,
@@ -255,7 +263,9 @@ Every step can be rerun: skip what already exists.
   `quaff-restore-ability` (after a loss you can cause in C); `eat-wraith`;
   `rest-xl1`, `rest-xl14`, `rest-burdened` (injured and below full Pw, `20s`,
   `mongen` off); `rest-long` (about 1,000 turns of `s` with hunger on, from 900
-  nutrition until Hungry, `mongen` on so the generation draws are real).
+  nutrition until Hungry, `mongen` off: C still makes the generation draw, and
+  generated monsters would start fights that cannot be replayed before M5).
+- Prompt and message text is recorded exactly as C prints it.
 - Traces over 200 KB are cut to the first 200 KB and say so in the header.
 
 - [ ] **Step 1.** Port the kit; `scripts/oracle/build.sh` builds from scratch.
@@ -329,7 +339,8 @@ pub mod oracle {
     pub enum TraceEvent { Rng(Draw), Msg(String), Ask(String), Menu(String), Win(String), Cmd(String) }
     pub struct Draw { pub func: String, pub args: Vec<i64>, pub result: i64, pub site: String }
     pub fn load(name: &str) -> Trace;                      // tests/oracle/traces/<name>.trace
-    pub fn hero_from_header(world: &mut SimulationWorld, t: &Trace); // role stats, HP, Pw, XL, exp, attributes, nutrition
+    pub fn hero_from_header(world: &mut SimulationWorld, t: &Trace); // HP, Pw, XL, exp, attributes, nutrition, moves, luck;
+                                                           //   S2a adds the debug flags
     impl SimulationWorld {
         pub fn attach_tape(&mut self, draws: Vec<Draw>);
         pub fn tape_left(&self) -> usize;
@@ -392,9 +403,12 @@ pub const SAVE_FORMAT_VERSION: u32 = 1;
   reattaches the ruleset the way `from_save_json` does (vanilla, or the pack
   named by `ruleset_ref` if the caller can supply it; otherwise an error naming
   the pack).
-- The greeting is C's `welcome(FALSE)`: "Hello <name>, the <rank>, welcome back
-  to NetHack!" — until S1c lands the rank, use the role name and say so in
-  `strings:`; A0b and A1b finish it.
+- The greeting is C's `welcome(FALSE)` (`allmain.c:855-916`):
+  `"%s %s, the%s, welcome back to NetHack!"` with `Hello()` (the role's
+  greeting, role.c: "Velkommen" for a Valkyrie, "Hello" by default), the name,
+  and the alignment and gender only if they changed, then the race adjective and
+  the role name. An unchanged Valkyrie: "Velkommen <name>, the human Valkyrie,
+  welcome back to NetHack!".
 
 - [ ] **Step 1.** Failing tests in `save_api.rs`:
 
@@ -440,16 +454,20 @@ impl AgentSession {
 **Decisions:**
 - Until A1a and A2 implement them, `Quit`, `Disclose` and `Count` return
   `Reply::Refused` with an empty message. `Ended` and `Page` are not produced yet.
-- `welcome()` is C's text verbatim ("Hello <name>, welcome to NetHack!  You are a
-  neutral female human Valkyrie."), localized; the rank-dependent
-  welcome-back line is A0a's.
+- `welcome()` is C's `welcome(TRUE)` (`allmain.c:855-916`), localized:
+  `"%s %s, welcome to NetHack!  You are a%s."` with `Hello()` (A0a added it),
+  the name, then the alignment, the gender only when the role has no female
+  name and allows both genders, the race adjective and the role name (the
+  female name if it has one). A Valkyrie: "Velkommen <name>, welcome to
+  NetHack!  You are a neutral human Valkyrie."; a male human Wizard: "Hello
+  <name>, welcome to NetHack!  You are a neutral male human Wizard.".
 - `look_here` and `check_here` get C's blind branches (`invent.c look_here`:
   "You try to feel what is lying here on the floor." and the blind object list).
 - `^P` returns C's packed top lines: each entry is what one `pack_messages`
   page showed, not the single messages.
 
-- [ ] **Step 1.** Failing tests in `flow_api.rs`: `welcome_is_c_text` (Valkyrie,
-  seed 7, exact string; Ukrainian not equal to English), `more_and_empty_texts_come_from_engine`,
+- [ ] **Step 1.** Failing tests in `flow_api.rs`: `welcome_is_c_text` (the two
+  exact strings above; Ukrainian not equal to English), `more_and_empty_texts_come_from_engine`,
   `blind_look_feels_the_floor`, `prev_msg_shows_packed_lines`,
   `new_commands_refuse_until_implemented`.
 - [ ] **Step 2.** Implement; add the frontend arms.
@@ -512,7 +530,10 @@ impl SimulationWorld {
   the amulet is used up, HP and nutrition reset as C does, `game_end` stays
   `None`.
 - `GameEvent::Victory` paths call `end_game(Ascended, …)`. DL1 up stairs without
-  the Amulet ends the game as `Escaped` (the confirmation prompt is A1a's).
+  the Amulet ends the game as `Escaped` (the confirmation prompt is A1a's); the
+  "celestial force" refusal goes. DL1 up stairs with the Amulet stays the
+  shortcut to victory it is today: in C it leads to the Planes, which M6 adds.
+  Say so in `gaps:`; the "Ascension ending" row stays 🟡 for it.
 - Score: C `really_done`'s formula from `score_experience`, gold, deepest level
   and the end type. `more_experienced(exp, rexp)` keeps `u.urexp`.
 - New fields are `#[serde(default)]`. Goldens may change; report each family.
@@ -527,7 +548,8 @@ impl SimulationWorld {
 - [ ] **Step 3.** `cargo test -p nethacked-sim --test end_tests -q`; the full sim tests
   in the background; goldens updated if they moved.
 - [ ] **Step 4.** Commit. Rows: flow-ui.md B "Death", "Death cause / killer string",
-  "Life saving", "Ascension ending", "Escape the dungeon" (engine part).
+  "Life saving", "Escape the dungeon" (engine part); "Ascension ending" 🟡 (the
+  ending is C's; it is reached by the DL1 shortcut until the Planes, M6).
   Handoff for A1a: the end types reachable and the score inputs.
 
 ### Task S1b: Attributes (Opus, lane `sim`)
@@ -552,8 +574,8 @@ impl SimulationWorld {
     pub fn acurr(&self, a: Attr) -> i32;                 // C acurr
     pub fn acurrstr(&self) -> i32;                       // C acurrstr
     pub fn adjattrib(&mut self, a: Attr, incr: i32, msgflg: i32) -> (bool, Vec<GameEvent>);
-    pub fn gainstr(&mut self, cursed: bool, limit: i32) -> Vec<GameEvent>;
-    pub fn losestr(&mut self, num: i32) -> Vec<GameEvent>;
+    pub fn gainstr(&mut self, cursed: bool, incr: i32, givemsg: bool) -> Vec<GameEvent>; // C gainstr(otmp, incr, givemsg)
+    pub fn losestr(&mut self, num: i32, killer: Killer) -> Vec<GameEvent>;            // C losestr(num, knam, k_format); may kill
     pub fn restore_attrib(&mut self) -> Vec<GameEvent>;
     pub fn exercise(&mut self, a: Attr, inc_or_dec: bool);
     pub fn exerper(&mut self) -> Vec<GameEvent>;         // called each turn by S2a
@@ -620,8 +642,8 @@ Direction::None                                        // `.` and `s` map to it 
 - [ ] **Step 1.** Failing tests in `oracle_experience.rs`: replay
   `levelchange-valkyrie`, `levelchange-wizard`, the three `quaff-gain-level-*`
   and `eat-wraith` (draws, messages, HP/Pw/XL after). Plus unit tests:
-  `rank_titles_from_c` (Valkyrie XL1 "Stripling", XL14 "Man-at-arms" or C's
-  female title), `ranged_kill_gives_experience_once`, `starting_hp_valkyrie_is_c`.
+  `rank_titles_from_c` (Valkyrie: XL1 "Stripling", XL10 "Woman-at-arms", XL14
+  "Warrior"; a male Samurai or Knight row for the male titles), `ranged_kill_gives_experience_once`, `starting_hp_valkyrie_is_c`.
 - [ ] **Step 2.** Extract the tables (`c_tables.py`, `gen_rust.py`, both `--check`,
   `check-no-static-tables.sh`), then implement.
 - [ ] **Step 3.** Targeted tests, the full sim tests in the background; goldens
@@ -644,10 +666,10 @@ Direction::None                                        // `.` and `s` map to it 
 `deepest_level`, `score_experience`. **Produces:**
 
 ```rust
-pub struct TopTenEntry { pub points: i64, pub name: String, pub role: String, pub race: String,
-                         pub gender: String, pub align: String, pub deepest: i32, pub depth: i32,
-                         pub hp: i32, pub maxhp: i32, pub death: String, pub date: u32 }
-pub fn parse_record(text: &str) -> Vec<TopTenEntry>;     // garbled lines skipped
+pub struct TopTenEntry { /* the fields of C's `struct toptenentry` (topten.c): points, deathdnum,
+                            deathlev, maxlvl, hp, maxhp, deaths, deathdate, birthdate, uid,
+                            plrole, plrace, plgend, plalign, name, death */ }
+pub fn parse_record(text: &str) -> Vec<TopTenEntry>;     // C's record line format (`writeentry`); garbled lines skipped
 pub fn insert_entry(list: &mut Vec<TopTenEntry>, e: TopTenEntry) -> Option<usize>; // rank, C order and limits
 pub fn record_text(list: &[TopTenEntry]) -> String;
 impl AgentSession { pub fn set_end_context(&mut self, year: i32, date: u32, record: Vec<TopTenEntry>); }
@@ -657,11 +679,13 @@ impl AgentSession { pub fn set_end_context(&mut self, year: i32, date: u32, reco
 - When a step ends the game, the reply is `Done` as usual and
   `observation.is_game_over` is true. The frontend then sends `Command::Disclose`
   with growing answers: the DYWYPI questions as `YesNo` (`ynq`, default `n`, C
-  text and order; `q` skips the rest), each `y` followed by a `Page`; then the
-  tombstone `Page` (C `genl_outrip` layout, year from `set_end_context`); then the
+  text and order; `q` skips the rest; the questions C asks only when there is
+  something to list are asked only then), each `y` followed by a `Page`; then,
+  for the end types C draws one for, the tombstone `Page` (C `genl_outrip`
+  layout, year from `set_end_context`); then the
   high-score `Page` (C's "You reached the N-th place" and the list); then
   `Reply::Ended(EndSummary)` with the new record line and the dumplog text.
-- `Command::Quit`: "Really quit?" (`yn`, default `n`), then `end_game(Quit, …)`
+- `Command::Quit`: "Really quit without saving?" (C `done2`; `yn`, default `n`), then `end_game(Quit, …)`
   and the same flow. `Command::Up` on DL1 without the Amulet asks "Beware, there
   will be no return!  Still climb?" first.
 - The attributes page shows the final `enlightenment` sections the engine has
@@ -676,16 +700,14 @@ impl AgentSession { pub fn set_end_context(&mut self, year: i32, date: u32, reco
 - [ ] **Step 3.** Agent tests pass; goldens unchanged.
 - [ ] **Step 4.** Commit. Rows: flow-ui.md B "DYWYPI" (🟡, enlightenment and
   overview), "Tombstone", "Score calculation and high-score list", "Quit flow",
-  "Dumplog", and B "Death" / "Ascension" / "Escape" (agent part). `strings:` none
-  expected.
+  "Dumplog", and B "Death" / "Escape" (agent part). `strings:` none expected.
 
 ### Task A1b: Status line (Opus, lane `agent`, after S1c)
 
 **Files:**
 - Create: `crates/nethacked-agent/src/status.rs`, `crates/nethacked-agent/tests/status_api.rs`,
   `crates/nethacked-i18n/data/ranks.uk.tsv`
-- Modify: `session.rs`, `lib.rs`, `crates/nethacked-i18n/src/lib.rs`; the
-  `welcome back` line in `save.rs` gets the rank
+- Modify: `session.rs`, `lib.rs`, `command.rs`, `crates/nethacked-i18n/src/lib.rs`
 - Read the sheets: `bot`, `do_statusline1`, `do_statusline2`, `rank_of`,
   `get_strength_str`, and `botl.c`'s condition list
 
@@ -729,7 +751,8 @@ impl AgentSession {
 
 - [ ] **Step 1.** `S` sends `Command::Save`; on `Reply::Saved`, write the bytes to
   `<data dir>/save/<name>.ned` (data dir: `$XDG_DATA_HOME/nethacked` or
-  `~/.local/share/nethacked`; create it) and exit. At start, if a save for the
+  `~/.local/share/nethacked`, read from the environment with no new
+  dependency; create it) and exit. At start, if a save for the
   chosen name exists, restore it, delete the file, and show the greeting; a
   refused restore shows the engine's message and keeps the file.
 - [ ] **Step 2.** The engine's welcome replaces the terminal's own text;
@@ -794,9 +817,10 @@ impl AgentSession {
 - [ ] **Step 2.** Implement.
 - [ ] **Step 3.** Targeted tests, the full sim tests in the background; goldens
   updated.
-- [ ] **Step 4.** Commit. Rows: hero.md "Exercise / abuse"; flow-ui.md B "Main
-  turn loop" (🟡, monster speed M5); the HP/Pw regeneration row in hero.md if one
-  exists. Gaps: what a draw decides that Rust cannot do yet.
+- [ ] **Step 4.** Commit. Rows: hero.md "Exercise / abuse", "HP regeneration",
+  "Energy regeneration", "Hunger rate" (as far as the per-turn part goes);
+  flow-ui.md B "Main turn loop" (🟡, monster speed M5). Gaps: what a draw
+  decides that Rust cannot do yet.
 
 ### Task S2b: Occupations and interruption (Opus, lane `sim`)
 
@@ -831,7 +855,7 @@ appearing next to the hero interrupts. Goldens will change; report.
 
 **Files:** `crates/nethacked-agent/src/count.rs` (create), `command.rs`, `keymap.rs`,
 `session.rs`; test `crates/nethacked-agent/tests/count_api.rs`. Read the sheets
-`rhack` (count part) and `lookaround`.
+`rhack` (count part), `lookaround` and `moveloop_core` (the `multi` part).
 
 **Decisions:** digits bind to `Command::Count(d)` (number_pad off, C default);
 `Count` accumulates and replies `Refused { message: "Count: 20" }`; the next
@@ -886,8 +910,9 @@ The orchestrator gives you the wave's `rows:` lines.
   notes. Write a status cell exactly as `✅ PRESENT` or `🟡 PARTIAL`. Each line
   starts with its slice id: `S*` and `A*` slices are the engine, `T*` the
   terminal, `W*` the browser, `O*` the oracle. A row is `✅ PRESENT` when the
-  engine reports it done and, if it is player-facing, both frontends report it
-  done; otherwise `🟡 PARTIAL` with the notes joined ("frontends pending").
+  engine reports it done and both frontends report it done, or when the engine
+  line says `(engine only)`; otherwise `🟡 PARTIAL` with the notes joined (an
+  engine-only `done` reads "frontends pending").
 - [ ] **Step 2.** Regenerate: `python3 scripts/extract/c_logic.py --join`,
   `python3 scripts/parity-summary.py`, `python3 scripts/behaviour-coverage.py`.
 - [ ] **Step 3.** `git add docs/parity data/nethack-5.0/logic-index.json`.
@@ -911,7 +936,7 @@ The orchestrator gives you the wave's `rows:` lines.
 
 ### Task R: Review, repair, pull request
 
-- [ ] **Step 1: Review (Opus, fresh agent, main checkout).** Input: the spec, this
+- [ ] **Step 1: Review (Fable, fresh agent, main checkout).** Input: the spec, this
   plan's Global Constraints and Review Focus, and the hand-written diff only:
   `git log -p origin/main..HEAD --invert-grep --grep='^split:' --grep='^docs:' -- crates web scripts tests ':!data' ':!crates/nethacked-data/src/generated*' ':!tests/oracle/traces'`.
   At most 40 lines, most severe first, each `file:line — defect — the input that
