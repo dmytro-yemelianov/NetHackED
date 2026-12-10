@@ -2,19 +2,12 @@
 //! and of a locked door through `step_player_action(ActionAst::OpenDoor)`.
 
 use nethacked_i18n::Messages;
-use nethacked_sim::oracle::{self, Draw, Trace};
+use nethacked_sim::oracle::{self, Trace};
 use nethacked_sim::{ActionAst, Coord, DoorState, GameEvent, SimulationWorld, Tile};
 use nethacked_types::Locale;
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
 const EAST: Coord = Coord::new_unchecked(11, 5);
-
-/// The door's own draws (lock.c, attrib.c). C's per-turn draws
-/// (allmain.c) are not made by Rust yet: S2a adds them.
-fn own_draws(t: &Trace) -> Vec<Draw> {
-    let own = |d: &Draw| matches!(d.file(), "lock.c" | "attrib.c");
-    oracle::draws(t).into_iter().filter(own).collect()
-}
 
 /// The scenario's level: the hero at (10,5), a door east of her, no
 /// monsters, the hero's state from the trace header.
@@ -65,7 +58,7 @@ fn door_opens_or_resists_as_in_c() {
         let name = format!("door-open-{i:02}");
         let t = oracle::load(&name);
         let mut w = world(&t, DoorState::Closed);
-        w.attach_tape(own_draws(&t));
+        w.attach_tape(oracle::draws(&t));
         let events = w.step_player_action(ActionAst::OpenDoor(EAST));
         assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
         let c_msgs = oracle::messages(&t);

@@ -1066,8 +1066,9 @@ fn test_nutrition_decay_and_eating() {
 
     let nut_before = sim.player_nutrition;
     let eat_events = sim.step_player_action(ActionAst::Eat(ration_idx));
+    // C lesshungry: past 1500 nutrition the meal ends "finally".
     assert!(eat_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("eat the food ration"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "You're finally finished.")
     ));
     assert!(sim.player_nutrition > nut_before);
 

@@ -10,6 +10,9 @@ use std::{collections::HashSet, sync::Arc};
 
 const HERO: Coord = Coord::new_unchecked(20, 10);
 
+#[path = "support/turn.rs"]
+mod turn;
+
 fn rules() -> Ruleset {
     let mut rs = (*Ruleset::vanilla()).clone();
     for d in &mut rs.monsters {
@@ -95,6 +98,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     wand.enchantment = 3;
     w.arena.spawn_item(wand);
     w.rng = ChaCha8Rng::seed_from_u64(seed);
+    turn::quiet(&mut w);
     w
 }
 fn save(w: &SimulationWorld) -> serde_json::Value {
@@ -184,10 +188,13 @@ fn initialize(rng: &mut ChaCha8Rng, attempts: u32) -> u32 {
     let _ = rng.random_range(0..2u32);
     hp(rng)
 }
-fn allocations(rng: &mut ChaCha8Rng, quantity: usize) {
+/// The rest of the zap's turn: one allocation draw per monster, then the
+/// hero's quiet turn (support/turn.rs).
+fn allocations(rng: &mut ChaCha8Rng, quantity: usize, w: &SimulationWorld) {
     for _ in 0..quantity {
         let _ = rng.random_range(0..12u32);
     }
+    turn::hero_turn(rng, w, w.scheduler.turn + 1);
 }
 
 #[test]
@@ -204,7 +211,7 @@ fn actual_zap_count_one_two_eight_renamed_owned_values_and_native_turn_order() {
             occupied.insert(c);
             expected.push((c, initialize(&mut oracle, 1)));
         }
-        allocations(&mut oracle, quantity as usize);
+        allocations(&mut oracle, quantity as usize, &w);
         let turn = w.scheduler.turn;
         zap(&mut w);
         let actual = actors(&w);
@@ -262,7 +269,7 @@ fn original_human_ward_exemption_precedes_fifty_rejections_then_unconditional_fi
     assert_eq!(count(&mut oracle), 1);
     let expected = placement(&mut oracle, |c, _| c != HERO).unwrap(); // original '@' accepts ward immediately
     let expected_hp = initialize(&mut oracle, 51);
-    allocations(&mut oracle, 1);
+    allocations(&mut oracle, 1, &w);
     zap(&mut w);
     let actual = actors(&w);
     assert_eq!(actual.len(), 1);
@@ -292,7 +299,7 @@ fn custom_original_wallwalk_terrain_override_precedes_selected_species_compatibi
     assert_eq!(count(&mut oracle), 1);
     let c = placement(&mut oracle, |c, _| c != HERO).unwrap();
     let expected_hp = initialize(&mut oracle, 51);
-    allocations(&mut oracle, 1);
+    allocations(&mut oracle, 1, &w);
     zap(&mut w);
     assert_eq!(
         (actors(&w)[0].1.coord, actors(&w)[0].1.hp),
@@ -338,6 +345,7 @@ fn blocked_all_map_attempts_and_genocided_disabled_or_exhausted_selection_have_e
                 mode != "blocked"
             );
         }
+        allocations(&mut oracle, 0, &w);
         zap(&mut w);
         assert!(actors(&w).is_empty());
         assert_eq!(w.rng, oracle);
@@ -383,7 +391,7 @@ fn whole_map_placement_and_owned_boulder_obstruction_follow_literal_shuffle_orde
             assert_ne!(expected, first);
         }
         let expected_hp = initialize(&mut oracle, 1);
-        allocations(&mut oracle, 1);
+        allocations(&mut oracle, 1, &w);
         zap(&mut w);
         assert_eq!(
             (actors(&w)[0].1.coord, actors(&w)[0].1.hp),
@@ -422,7 +430,7 @@ fn custom_original_scary_phase_fallback_and_selected_species_ward_check_stay_dis
     assert_eq!(count(&mut oracle), 1);
     let expected = placement(&mut oracle, |c, scary| !scary && c != HERO).unwrap();
     let expected_hp = initialize(&mut oracle, 51);
-    allocations(&mut oracle, 1);
+    allocations(&mut oracle, 1, &w);
     zap(&mut w);
     assert_eq!(
         (actors(&w)[0].1.coord, actors(&w)[0].1.hp),
@@ -454,7 +462,7 @@ fn variable_sex_and_coaligned_owned_peace_draws_follow_hp_before_turn_allocation
         ActorSex::Female
     };
     let expected_peace = oracle.random_range(0..26u32) != 0 && oracle.random_range(0..2u32) != 0;
-    allocations(&mut oracle, 1);
+    allocations(&mut oracle, 1, &w);
     zap(&mut w);
     let a = &actors(&w)[0].1;
     assert_eq!(
@@ -536,7 +544,8 @@ fn unknown_legacy_or_missing_owned_identity_consumes_charge_time_without_creatio
         let mut loaded = load(&w);
         assert_eq!(save(&loaded), save(&w));
         assert_eq!(loaded.rng, w.rng);
-        let before_rng = loaded.rng.clone();
+        let mut before_rng = loaded.rng.clone();
+        allocations(&mut before_rng, 0, &loaded);
         let events = loaded.step_player_action(ActionAst::ZapWand {
             dir: Direction::North,
             energy: 0,
@@ -576,7 +585,7 @@ fn noncanonical_removals_preserve_new_actor_ids_full_canonical_save_and_native_c
         occupied.insert(c);
         expected.push((c, initialize(&mut oracle, 1)));
     }
-    allocations(&mut oracle, 3);
+    allocations(&mut oracle, 3, &direct);
     zap(&mut direct);
     zap(&mut restored);
     assert_eq!(direct.arena.actors[three], live);
@@ -635,7 +644,7 @@ fn canonical_renamed_selected_species_owned_peace_override_precedes_hostility_wi
     assert_eq!(count(&mut oracle), 1);
     let c = placement(&mut oracle, |c, _| c != HERO).unwrap();
     let expected_hp = initialize(&mut oracle, 1);
-    allocations(&mut oracle, 1);
+    allocations(&mut oracle, 1, &w);
     zap(&mut w);
     let a = &actors(&w)[0].1;
     assert_eq!((a.coord, a.hp, a.is_peaceful), (c, expected_hp, true));
@@ -669,7 +678,7 @@ fn real_owned_scare_scroll_is_exempt_for_original_human_but_not_selected_species
         Some(destination)
     );
     let expected_hp = initialize(&mut oracle, 51);
-    allocations(&mut oracle, 1);
+    allocations(&mut oracle, 1, &w);
     zap(&mut w);
     assert_eq!(
         (actors(&w)[0].1.coord, actors(&w)[0].1.hp),
@@ -690,7 +699,7 @@ fn unknown_original_identity_still_allocates_existing_speed_zero_actor_normally(
     actor.movement = 0;
     let id = w.arena.spawn_actor(actor.clone());
     let mut oracle = w.rng.clone();
-    allocations(&mut oracle, 1);
+    allocations(&mut oracle, 1, &w);
     zap(&mut w);
     assert_eq!(w.arena.actors[id], actor);
     assert_eq!(actors(&w).len(), 1);

@@ -16,6 +16,16 @@ use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
 
+#[path = "support/turn.rs"]
+mod turn;
+
+/// The model `rng` advanced by the quiet hero turns `w` ran since `t0`.
+fn after_turns(rng: &ChaCha8Rng, w: &SimulationWorld, t0: u64) -> ChaCha8Rng {
+    let mut rng = rng.clone();
+    turn::hero_turns(&mut rng, w, t0, w.scheduler.turn - t0);
+    rng
+}
+
 fn world(seed: u64) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
@@ -27,6 +37,7 @@ fn world(seed: u64) -> SimulationWorld {
     w.depth = 10;
     w.arena.actors[w.player_id].level = 18;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
+    turn::quiet(&mut w);
     let mut rules = (*w.ruleset).clone();
     for def in &mut rules.monsters {
         def.frequency = 0;
@@ -139,6 +150,7 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
     for mode in ["death", "wish", "generated"] {
         let mut w = world(423);
         let mut expected_rng = w.rng.clone();
+        let t0 = w.scheduler.turn;
         let mut trace = Vec::new();
         draw(&mut expected_rng, &mut trace, 1); // initial owned Jackal selection
         draw(&mut expected_rng, &mut trace, 2); // initial gender, consumed for wish too
@@ -201,7 +213,10 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
             (timer.target, timer.kind, timer.serial, timer.due),
             (Target::Active(id), Kind::RotCorpse, 0, 73 + delay as u64)
         );
-        assert_eq!(w.rng.clone().next_u64(), expected_rng.clone().next_u64());
+        assert_eq!(
+            w.rng.clone().next_u64(),
+            after_turns(&expected_rng, &w, t0).next_u64()
+        );
         let mut copy = restore(&w, &save(&w));
         let mut delivered = Vec::new();
         while w.scheduler.turn < timer.due {
@@ -216,7 +231,10 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
         assert!(!copy.arena.items.contains_key(id));
         assert!(w.object_timers.entries().is_empty());
         assert_eq!(save(&w), save(&copy));
-        assert_eq!(w.rng.clone().next_u64(), expected_rng.next_u64());
+        assert_eq!(
+            w.rng.clone().next_u64(),
+            after_turns(&expected_rng, &w, t0).next_u64()
+        );
         assert_eq!(w.rng.next_u64(), copy.rng.next_u64());
     }
 }
@@ -245,7 +263,8 @@ fn rot_clears_all_owned_references_cancels_future_callbacks_and_rejects_stale_ge
         .unwrap();
     w.start_object_timer(Target::Active(id), Kind::RotCorpse, 0)
         .unwrap();
-    let mut expected_rng = w.rng.clone();
+    let expected_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     let mut restored = restore(&w, &save(&w));
     assert_eq!(restored.scheduler.turn, 73);
     assert_eq!(
@@ -276,7 +295,10 @@ fn rot_clears_all_owned_references_cancels_future_callbacks_and_rejects_stale_ge
         assert!(expired(&restored.step_player_action(ActionAst::Wait)).is_empty());
     }
     assert!(restored.arena.items.contains_key(fresh));
-    assert_eq!(restored.rng.next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        restored.rng.next_u64(),
+        after_turns(&expected_rng, &restored, t0).next_u64()
+    );
 }
 
 #[test]
@@ -320,6 +342,7 @@ fn zero_and_negative_deadlines_delete_on_load_without_clock_age_advance_and_revi
         w.start_object_timer(Target::Active(neutral), Kind::ReviveMonster, 0)
             .unwrap();
         let mut expected_rng = w.rng.clone();
+        let t0 = w.scheduler.turn;
         let rot_delay = (0..5)
             .map(|_| i64::from(expected_rng.random_range(0..50u32)) + 1)
             .sum::<i64>()
@@ -346,7 +369,10 @@ fn zero_and_negative_deadlines_delete_on_load_without_clock_age_advance_and_revi
                 serial: 2,
             }]
         );
-        assert_eq!(restored.rng.clone().next_u64(), expected_rng.next_u64());
+        assert_eq!(
+            restored.rng.clone().next_u64(),
+            after_turns(&expected_rng, &restored, t0).next_u64()
+        );
     }
 }
 
@@ -408,6 +434,7 @@ fn absent_migration_body_samples_active_then_cache_in_exact_order_and_modern_own
     assert_eq!(save(&modern), save(&restored_tags));
     assert_eq!(modern.rng.clone().next_u64(), w.rng.clone().next_u64());
     let mut expected_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     let mut trace = Vec::new();
     let mut expected = Vec::new();
     for (serial, target, age) in [
@@ -501,7 +528,7 @@ fn absent_migration_body_samples_active_then_cache_in_exact_order_and_modern_own
     );
     assert_eq!(
         migrated.rng.clone().next_u64(),
-        expected_rng.clone().next_u64()
+        after_turns(&expected_rng, &migrated, t0).next_u64()
     );
     let continued = restore(&migrated, &save(&migrated));
     // A subsequent modern save uses C restoration, reversing its saved ties;
@@ -515,7 +542,10 @@ fn absent_migration_body_samples_active_then_cache_in_exact_order_and_modern_own
             .collect::<Vec<_>>(),
         vec![3, 0, 1, 2, 4]
     );
-    assert_eq!(continued.rng.clone().next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        continued.rng.clone().next_u64(),
+        after_turns(&expected_rng, &continued, t0).next_u64()
+    );
     assert_eq!(continued.scheduler.turn, 73);
     assert_eq!(continued.arena.items[first].corpse_age, 7);
 }
@@ -574,6 +604,7 @@ fn absent_signed_overdue_active_deletes_now_cached_defers_until_remapped_arrival
             cached(&mut w, BranchId::DungeonsOfDoom, 5, vec![(id, item)]);
         }
         let mut expected_rng = w.rng.clone();
+        let t0 = w.scheduler.turn;
         let mut trace = Vec::new();
         let delay = c_rot(&mut expected_rng, &mut trace, 250, 18, 10);
         assert_eq!(trace, vec![(1000, 351), (4, 1), (2, 0)]);
@@ -582,7 +613,7 @@ fn absent_signed_overdue_active_deletes_now_cached_defers_until_remapped_arrival
         assert_eq!(migrated.scheduler.turn, 73);
         assert_eq!(
             migrated.rng.clone().next_u64(),
-            expected_rng.clone().next_u64()
+            after_turns(&expected_rng, &migrated, t0).next_u64()
         );
         if offlevel {
             assert!(expired(&migrated.event_log).is_empty());

@@ -406,6 +406,14 @@ impl Messages {
         }
     }
 
+    /// C `cmd.c get_count`: `Sprintf(qbuf, "Count: %ld", cnt)`.
+    pub fn count_prompt(count: u32, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Count: {count}"),
+            Locale::Uk => format!("Кількість: {count}"),
+        }
+    }
+
     /// C `engrave.c read_engr_at`, blind: You("feel the words: \"%s\"%s").
     pub fn you_feel_the_words(text: &str, locale: Locale) -> String {
         let stop = engraving_stop(text);

@@ -1,4 +1,4 @@
-//! Item usage: Quaff potions, Read scrolls/spellbooks, Eat food, Cast spells, Zap wands, Dip in water.
+//! Item usage: Quaff potions, Read scrolls/spellbooks, Cast spells, Zap wands, Dip in water.
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
@@ -747,109 +747,6 @@ impl SimulationWorld {
         } else {
             events.push(GameEvent::LogMessage {
                 text: "You have no such scroll or book to read.".into(),
-            });
-        }
-        events
-    }
-
-    pub(crate) fn handle_eat(&mut self, idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
-        if idx < carried.len() {
-            let item_id = carried[idx];
-            let item = self.arena.items.get(item_id).cloned();
-            if let Some(item) = item {
-                if item.class == ItemClass::Food {
-                    self.arena.destroy_item(item_id);
-                    // Catalog `oc_nutrition` (objects.h FOOD); corpses (catalog 0, C takes it
-                    // from the monster) and uncatalogued food keep the flat 400.
-                    let nut_gain = match self.ruleset.item(&item.name) {
-                        Some(a) if a.nutrition > 0 => a.nutrition as i32,
-                        _ => {
-                            if item.name.contains("ration") {
-                                800
-                            } else if item.name.contains("apple") {
-                                50
-                            } else {
-                                400 // corpse
-                            }
-                        }
-                    };
-                    self.player_nutrition = (self.player_nutrition + nut_gain).min(2000);
-
-                    let is_meat = self
-                        .ruleset
-                        .item(&item.name)
-                        .map(|i| i.is_meat())
-                        .unwrap_or_else(|| item.name.contains("corpse"));
-                    if is_meat {
-                        nethacked_core::conducts::record_eat_meat(&mut self.conducts);
-                        let corpse_race = item.corpse_race.as_deref().unwrap_or("unknown");
-                        if nethacked_core::nutrition::is_cannibalism(corpse_race, "human") {
-                            events.push(GameEvent::LogMessage {
-                                text: "You cannibal! You feel deeply ashamed.".into(),
-                            });
-                        }
-                        if nethacked_core::nutrition::is_corpse_tainted(
-                            item.corpse_age,
-                            item.rot_threshold,
-                        ) {
-                            events.push(GameEvent::LogMessage {
-                                text: "Ugh, this corpse is tainted!".into(),
-                            });
-                        }
-
-                        let monster_name = item.name.replace(" corpse", "");
-                        if let Some(intrinsic) =
-                            nethacked_core::nutrition::intrinsic_from_corpse(&monster_name)
-                        {
-                            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                match intrinsic.as_str() {
-                                    "fire_resistance" => p.intrinsics.fire_resistance = true,
-                                    "cold_resistance" => p.intrinsics.cold_resistance = true,
-                                    "shock_resistance" => p.intrinsics.shock_resistance = true,
-                                    "poison_resistance" => p.intrinsics.poison_resistance = true,
-                                    "sleep_resistance" => p.intrinsics.sleep_resistance = true,
-                                    "telepathy" => p.intrinsics.telepathy = true,
-                                    "see_invisible" => p.intrinsics.see_invisible = true,
-                                    _ => {}
-                                }
-                            }
-                            events.push(GameEvent::LogMessage {
-                                text: format!("You gained {intrinsic}!"),
-                            });
-                        }
-
-                        if item.name.contains("lizard") {
-                            nethacked_core::afflictions::cure_petrification(&mut self.hero);
-                            events.push(GameEvent::LogMessage {
-                                text: "You eat the lizard corpse. You feel limber!".into(),
-                            });
-                        } else if item.name.contains("ant")
-                            || item.name.contains("kobold")
-                            || item.name.contains("orc")
-                        {
-                            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                p.intrinsics.poison_resistance = true;
-                            }
-                            events.push(GameEvent::LogMessage {
-                                text: "You feel a healthy warmth suffuse your body! You gained Poison Resistance!".into(),
-                            });
-                        }
-                    }
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You eat the {}. Delicious!", item.name),
-                    });
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: "That is not edible!".into(),
-                    });
-                }
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "You have nothing to eat in that slot.".into(),
             });
         }
         events

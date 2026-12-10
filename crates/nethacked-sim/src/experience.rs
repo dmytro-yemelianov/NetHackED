@@ -1,14 +1,13 @@
 //! Experience levels, ported from C `exper.c` (`newpw`, `newexplevel`,
 //! `pluslvl`, `losexp`, `rndexp`), `attrib.c` (`newhp`, `adjabil`), the HP
 //! and Pw part of `u_init.c`, `wizcmds.c wiz_level_change`, and the gain-level
-//! effects of a potion (`potion.c`) and a wraith corpse (`eat.c`).
+//! effects of a potion (`potion.c`); the wraith corpse's is in `eat.rs`.
 
-use nethacked_arena::{CorpseSpecies, ItemRecord};
 use nethacked_core::branch::exit_branch;
 use nethacked_data::roles::{rank_of, role_stats, Advance, LevelAbility};
 use nethacked_data::RaceId;
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchCoord, BranchId, Buc, Intrinsics, ItemClass};
+use nethacked_types::{BranchCoord, BranchId, Buc, Intrinsics};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -37,7 +36,8 @@ impl SimulationWorld {
     }
 
     /// C `u_init_misc`: `newhp()` and `newpw()` at level 0, the spell floor
-    /// of `u_init_skills_discoveries`, then `init_attr`.
+    /// of `u_init_skills_discoveries`, then `init_attr`; then C's
+    /// `moveloop_preamble` for a new game.
     // C: u_init.c u_init_misc, u_init_skills_discoveries
     pub(crate) fn u_init(&mut self) {
         let hp = self.newhp_at(0);
@@ -48,6 +48,7 @@ impl SimulationWorld {
         self.set_uhp(hp, hp);
         (self.player_pw, self.player_max_pw) = (pw, pw);
         self.init_hero_attributes();
+        self.moveloop_preamble();
     }
 
     fn roll_advance(&mut self, role: &Advance, race: &Advance, level: u32, xlev: u32) -> i32 {
@@ -396,24 +397,6 @@ impl SimulationWorld {
         let mut items = items.iter().filter_map(|&id| self.arena.items.get(id));
         items.any(crate::actions::items::is_real_amulet)
     }
-
-    /// `ActionAst::Eat`: the meal, then C `cpostfx` for a wraith corpse.
-    // C: eat.c cpostfx (PM_WRAITH)
-    pub(crate) fn handle_eat_cpostfx(&mut self, idx: usize) -> Vec<GameEvent> {
-        let carried = self.arena.items_carried_by(self.player_id);
-        let item = carried.get(idx).and_then(|&id| self.arena.items.get(id));
-        let wraith = item.is_some_and(is_wraith_corpse);
-        let mut events = self.handle_eat(idx);
-        if wraith {
-            self.pluslvl(false, &mut events);
-        }
-        events
-    }
-}
-
-fn is_wraith_corpse(item: &ItemRecord) -> bool {
-    let species = matches!(&item.corpse_species, Some(CorpseSpecies::Vanilla(s)) if s == "WRAITH");
-    item.class == ItemClass::Food && (species || item.name == "wraith corpse")
 }
 
 /// `u.uhpinc[level] = v` (or `u.ueninc`).

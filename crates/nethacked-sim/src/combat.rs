@@ -19,7 +19,7 @@ use rand::{Rng, RngCore};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 /// Attack used for an actor whose name resolves to no bestiary archetype
 /// (custom or renamed actors): a single `d(1, 6)` hand-to-hand hit, the
@@ -358,6 +358,7 @@ impl SimulationWorld {
         } else if lethal {
             self.on_actor_killed(attacker_id, defender_id, events);
         }
+        self.attacked_hero(defender_id, events);
         lethal
     }
 
@@ -698,7 +699,7 @@ impl SimulationWorld {
     }
 
     fn push_miss(
-        &self,
+        &mut self,
         attacker_id: ActorId,
         attacker: &ActorRecord,
         defender_id: ActorId,
@@ -709,13 +710,10 @@ impl SimulationWorld {
             attacker: attacker_id,
             target: defender_id,
         });
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::attack_miss(
-                &attacker.name,
-                &defender.name,
-                self.locale,
-            ),
-        });
+        let (a, d) = (&attacker.name, &defender.name);
+        let text = nethacked_i18n::Messages::attack_miss(a, d, self.locale);
+        say(events, &text);
+        self.attacked_hero(defender_id, events);
     }
 }
 

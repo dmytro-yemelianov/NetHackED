@@ -1,6 +1,10 @@
-//! Current ordinary-form natural hero HP phase.
+//! The natural HP heal (C allmain.c regen_hp, ordinary form); the turn
+//! step itself is `moveloop.rs` regen_hp. `Actor` and `eligible` serve the
+//! legacy owner runtime.
+#[cfg(feature = "owner-runtime")]
 use nethacked_core::inventory::{capacity_strength, encumbrance_tier, weight_cap, EncumbranceTier};
 
+#[cfg(feature = "owner-runtime")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Actor {
     pub hp: u32,
@@ -10,6 +14,7 @@ pub(crate) struct Actor {
     pub levitating: bool,
 }
 
+#[cfg(feature = "owner-runtime")]
 pub(crate) fn eligible(
     actor: Option<Actor>,
     polymorphed: bool,

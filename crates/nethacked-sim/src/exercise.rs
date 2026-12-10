@@ -58,7 +58,7 @@ impl SimulationWorld {
     /// C `exerper`: every 10 turns hunger and burden exercise or abuse the
     /// body, every 5 turns confusion, hallucination and stun abuse Wis and
     /// Dex. Clairvoyance, regeneration, sickness, vomiting, wounded legs and
-    /// fumbling are not modelled yet. S2a calls it each turn.
+    /// fumbling are not modelled yet. Called each turn.
     // C: attrib.c exerper
     pub fn exerper(&mut self) -> Vec<GameEvent> {
         let mut ev = Vec::new();
@@ -107,14 +107,14 @@ impl SimulationWorld {
     }
 
     /// C `exerchk`: `exerper`, then from `next_attrib_check` on (and not
-    /// while helpless) each exercised attribute may move one point toward
-    /// its exercise; the counters then halve, and the next check is
-    /// 800..999 turns later. S2a calls it each turn.
+    /// while helpless or a count runs, C `!gm.multi`) each exercised
+    /// attribute may move one point toward its exercise; the counters then
+    /// halve, and the next check is 800..999 turns later. Called each turn.
     // C: attrib.c exerchk
     pub fn exerchk(&mut self) -> Vec<GameEvent> {
         let mut events = self.exerper();
-        let helpless = self.hero.afflictions.transient.helpless > 0;
-        if self.scheduler.turn < self.progress.next_attrib_check || helpless {
+        let multi = self.hero.afflictions.transient.helpless > 0 || self.moveloop.multi > 0;
+        if self.scheduler.turn < self.progress.next_attrib_check || multi {
             return events;
         }
         for a in Attr::ALL {
@@ -184,36 +184,10 @@ impl SimulationWorld {
 
     /// C `encumber_msg()` (pickup.c:1978-2019): report a change of
     /// `near_capacity()` (here [`Self::hero_encumbrance`]) since the last
-    /// report, then remember the new tier. `stagger()` is the fixed verb
-    /// "stagger" (the caller is never polymorphed). English only.
+    /// report, then remember the new tier.
     pub(crate) fn encumber_msg(&mut self, events: &mut Vec<GameEvent>) {
         let newcap = self.hero_encumbrance();
-        let oldcap = self.progress.last_reported_encumbrance;
-        let text = if oldcap < newcap {
-            Some(match newcap {
-                Cap::Burdened => "Your movements are slowed slightly because of your load.",
-                Cap::Stressed => "You rebalance your load.  Movement is difficult.",
-                Cap::Strained => "You stagger under your heavy load.  Movement is very hard.",
-                Cap::Overtaxed => "You can barely move a handspan with this load!",
-                Cap::Overloaded | Cap::Unencumbered => {
-                    "You can't even move a handspan with this load!"
-                }
-            })
-        } else if oldcap > newcap {
-            match newcap {
-                Cap::Unencumbered => Some("Your movements are now unencumbered."),
-                Cap::Burdened => Some("Your movements are only slowed slightly by your load."),
-                Cap::Stressed => Some("You rebalance your load.  Movement is still difficult."),
-                Cap::Strained => Some("You stagger under your load.  Movement is still very hard."),
-                Cap::Overtaxed | Cap::Overloaded => None,
-            }
-        } else {
-            None
-        };
-        if let Some(text) = text {
-            say(events, text);
-        }
-        self.progress.last_reported_encumbrance = newcap;
+        encumber_msg_parts(&mut self.progress, newcap, self.locale, events);
     }
 }
 
@@ -266,39 +240,22 @@ pub(crate) fn exercise_str_abuse_parts(
         StrExerciseOutcome::Saturated
     };
     // attrib.c:516-517.
-    encumber_msg_parts(progress, tier, events);
+    encumber_msg_parts(progress, tier, nethacked_types::Locale::En, events);
     outcome
 }
 
-/// `encumber_msg` (pickup.c:1978-2019) over split borrows; the message
-/// table duplicates [`SimulationWorld::encumber_msg`].
+/// `encumber_msg` (pickup.c:1978-2019) over split borrows.
 fn encumber_msg_parts(
     progress: &mut crate::progress::HeroProgress,
     newcap: nethacked_core::inventory::EncumbranceTier,
+    locale: nethacked_types::Locale,
     events: &mut Vec<GameEvent>,
 ) {
     let oldcap = progress.last_reported_encumbrance;
-    let text = if oldcap < newcap {
-        Some(match newcap {
-            Cap::Burdened => "Your movements are slowed slightly because of your load.",
-            Cap::Stressed => "You rebalance your load.  Movement is difficult.",
-            Cap::Strained => "You stagger under your heavy load.  Movement is very hard.",
-            Cap::Overtaxed => "You can barely move a handspan with this load!",
-            Cap::Overloaded | Cap::Unencumbered => "You can't even move a handspan with this load!",
-        })
-    } else if oldcap > newcap {
-        match newcap {
-            Cap::Unencumbered => Some("Your movements are now unencumbered."),
-            Cap::Burdened => Some("Your movements are only slowed slightly by your load."),
-            Cap::Stressed => Some("You rebalance your load.  Movement is still difficult."),
-            Cap::Strained => Some("You stagger under your load.  Movement is still very hard."),
-            Cap::Overtaxed | Cap::Overloaded => None,
+    if oldcap != newcap {
+        if let Some(text) = Messages::encumbrance(newcap as usize, oldcap < newcap, locale) {
+            say(events, text);
         }
-    } else {
-        None
-    };
-    if let Some(text) = text {
-        say(events, text);
     }
     progress.last_reported_encumbrance = newcap;
 }

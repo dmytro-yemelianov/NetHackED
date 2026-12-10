@@ -607,7 +607,10 @@ fn public_inventory_routes_cannot_remove_a_worn_or_cursed_suit() {
             assert_eq!(sim.scheduler.turn - turn, cost);
             assert_eq!(nutrition - sim.player_nutrition, cost as i32);
             assert_eq!(sim.scheduler.hero_energy, energy);
-            assert_eq!(sim.rng.next_u64(), rng.next_u64());
+            // The refusal draws nothing; menu_loot's turn makes the turn's draws.
+            if cost == 0 {
+                assert_eq!(sim.rng.next_u64(), rng.next_u64());
+            }
             assert_eq!(sim.equipment.worn(ArmorSlot::Suit), Some(suit));
             assert_eq!(sim.compute_hero_ac(), 8);
             assert_eq!(

@@ -13,6 +13,16 @@ use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
 
+#[path = "support/turn.rs"]
+mod turn;
+
+/// The model `rng` advanced by the quiet hero turns `w` ran since `t0`.
+fn after_turns(rng: &ChaCha8Rng, w: &SimulationWorld, t0: u64) -> ChaCha8Rng {
+    let mut rng = rng.clone();
+    turn::hero_turns(&mut rng, w, t0, w.scheduler.turn - t0);
+    rng
+}
+
 fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(61);
     w.arena.actors.retain(|id, _| id == w.player_id);
@@ -23,6 +33,7 @@ fn world() -> SimulationWorld {
     w.arena.actors[w.player_id].level = 18;
     w.scheduler.turn = 73;
     w.rng = ChaCha8Rng::seed_from_u64(61);
+    turn::quiet(&mut w);
     w
 }
 fn container(w: &mut SimulationWorld, kind: K, location: ItemLocation) -> ItemId {
@@ -137,10 +148,14 @@ fn mismatched_body_traits_control_distinct_freeze_thaw_and_timeout_facts() {
             .unwrap();
         w.start_object_timer(Target::Active(id), Kind::ReviveMonster, 201)
             .unwrap();
-        let mut before_rng = w.rng.clone();
+        let before_rng = w.rng.clone();
+        let t0 = w.scheduler.turn;
         put(&mut w, id, ice);
         assert!(w.object_timers.entries().is_empty());
-        assert_eq!(w.rng.clone().next_u64(), before_rng.next_u64());
+        assert_eq!(
+            w.rng.clone().next_u64(),
+            after_turns(&before_rng, &w, t0).next_u64()
+        );
         assert_eq!(w.arena.items[id].corpse_age, 7);
         assert_eq!(
             w.arena.items[id]
@@ -152,18 +167,21 @@ fn mismatched_body_traits_control_distinct_freeze_thaw_and_timeout_facts() {
             !uncancel
         );
         let mut expected_rng = w.rng.clone();
+        let t0 = w.scheduler.turn;
         let (kind, delay, trace) = c_thaw_sample(&mut expected_rng, 7, body == M::ICE_TROLL);
-        let mut expected_trace = vec![(1000, 351), (4, 1), (2, 0)];
+        let mut expected_trace = vec![(1000, 497), (4, 3), (2, 0)];
         if body == M::ICE_TROLL {
             expected_trace.extend(
-                [36, 12, 26, 11, 16, 19, 16, 29, 32, 23, 7, 7, 30, 22, 25, 0]
-                    .map(|value| (37, value)),
+                [26, 11, 16, 19, 16, 29, 32, 23, 7, 7, 30, 22, 25, 0].map(|value| (37, value)),
             );
         }
         assert_eq!(trace, expected_trace);
-        assert_eq!(delay, if body == M::ICE_TROLL { 17 } else { 240 });
+        assert_eq!(delay, if body == M::ICE_TROLL { 15 } else { 239 });
         take(&mut w, ice, id);
-        assert_eq!(w.rng.clone().next_u64(), expected_rng.next_u64());
+        assert_eq!(
+            w.rng.clone().next_u64(),
+            after_turns(&expected_rng, &w, t0).next_u64()
+        );
         assert_eq!(w.arena.items[id].corpse_no_revive, no_revive);
         assert_eq!(w.arena.items[id].corpse_age, 8); // exactly one post-action tick
         assert_eq!(w.object_timers.entries().len(), 1);
@@ -206,10 +224,14 @@ fn enclosing_container_moves_preserve_descendant_timers_flags_rng_and_direct_age
         .unwrap();
     let timers = w.object_timers.clone();
     let expected_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     // C pickup.c:2644–2663 only tests the selected sack, never its contents.
     put(&mut w, sack, outer);
     assert_eq!(w.object_timers, timers);
-    assert_eq!(w.rng.clone().next_u64(), expected_rng.clone().next_u64());
+    assert_eq!(
+        w.rng.clone().next_u64(),
+        after_turns(&expected_rng, &w, t0).next_u64()
+    );
     assert_eq!(
         (
             w.arena.items[troll].corpse_age,
@@ -221,7 +243,10 @@ fn enclosing_container_moves_preserve_descendant_timers_flags_rng_and_direct_age
     // C pickup.c:2758–2797 likewise removes only the selected sack.
     take(&mut w, outer, sack);
     assert_eq!(w.object_timers, timers);
-    assert_eq!(w.rng.clone().next_u64(), expected_rng.clone().next_u64());
+    assert_eq!(
+        w.rng.clone().next_u64(),
+        after_turns(&expected_rng, &w, t0).next_u64()
+    );
     assert_eq!(
         (
             w.arena.items[troll].corpse_age,
@@ -316,7 +341,10 @@ fn enclosing_container_moves_preserve_descendant_timers_flags_rng_and_direct_age
             }
         }
         assert_eq!(save(sim)["object_timers"]["next_serial"], 2);
-        assert_eq!(sim.rng.clone().next_u64(), expected_rng.clone().next_u64());
+        assert_eq!(
+            sim.rng.clone().next_u64(),
+            after_turns(&expected_rng, sim, t0).next_u64()
+        );
     }
     assert_eq!(save(&copy), save(&w));
 }
@@ -354,6 +382,7 @@ fn nested_sack_attachment_keeps_initial_timer_and_age_without_extra_draws() {
         corpse_timer_operations: vec![],
     };
     let expected_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     let sack = w
         .attach_generated_item(sack, ItemLocation::InContainer(ice))
         .unwrap();
@@ -367,7 +396,10 @@ fn nested_sack_attachment_keeps_initial_timer_and_age_without_extra_draws() {
     w.step_player_action(ActionAst::Wait);
     assert_eq!(w.arena.items[id].corpse_age, 1);
     assert_eq!(w.object_timers.entries(), &[timer]);
-    assert_eq!(w.rng.clone().next_u64(), expected_rng.clone().next_u64());
+    assert_eq!(
+        w.rng.clone().next_u64(),
+        after_turns(&expected_rng, &w, t0).next_u64()
+    );
     assert_eq!(save(&load(&w)), save(&w));
 }
 
@@ -391,9 +423,13 @@ fn authored_custom_policies_override_names_canonical_families_and_saved_body_cho
         ItemLocation::CarriedBy(player),
     );
     w.arena.items[id].corpse_species = Some(CorpseSpecies::Custom("PACK ICE IMPOSTOR".into()));
-    let mut before_rng = w.rng.clone();
+    let before_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     put(&mut w, id, ice);
-    assert_eq!(w.rng.clone().next_u64(), before_rng.next_u64());
+    assert_eq!(
+        w.rng.clone().next_u64(),
+        after_turns(&before_rng, &w, t0).next_u64()
+    );
     assert!(
         !w.arena.items[id]
             .saved_monster_traits
@@ -403,6 +439,7 @@ fn authored_custom_policies_override_names_canonical_families_and_saved_body_cho
             .is_cancelled
     );
     let mut expected_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     let (_, delay, _) = c_thaw_sample(&mut expected_rng, 7, false);
     take(&mut w, ice, id);
     assert!(w.arena.items[id].corpse_no_revive); // saved ordinary identity wins
@@ -413,7 +450,10 @@ fn authored_custom_policies_override_names_canonical_families_and_saved_body_cho
         ),
         (Kind::RotCorpse, 74 + delay as u64)
     );
-    assert_eq!(w.rng.clone().next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        w.rng.clone().next_u64(),
+        after_turns(&expected_rng, &w, t0).next_u64()
+    );
     let mut rules = (*w.ruleset).clone();
     rules
         .monsters
@@ -456,20 +496,28 @@ fn rejected_weight_and_invalid_container_transfers_leave_flags_timers_rng_unchan
     w.arena.items[id].weight = u32::MAX;
     let old_item = w.arena.items[id].clone();
     let timers = w.object_timers.clone();
-    let mut expected_rng = w.rng.clone();
+    let expected_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     take(&mut w, ice, id);
     assert_eq!(w.arena.items[id], old_item);
     assert_eq!(w.object_timers, timers);
-    assert_eq!(w.rng.clone().next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        w.rng.clone().next_u64(),
+        after_turns(&expected_rng, &w, t0).next_u64()
+    );
     w.arena.items[id].weight = 1;
     w.arena.items[id].location = ItemLocation::CarriedBy(player);
     let rock = container(&mut w, K::ROCK, ItemLocation::CarriedBy(player));
     let old_item = w.arena.items[id].clone();
-    let mut expected_rng = w.rng.clone();
+    let expected_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     put(&mut w, id, rock);
     assert_eq!(w.arena.items[id], old_item);
     assert_eq!(w.object_timers, timers);
-    assert_eq!(w.rng.next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        w.rng.next_u64(),
+        after_turns(&expected_rng, &w, t0).next_u64()
+    );
 }
 
 #[test]
@@ -507,11 +555,15 @@ fn unknown_saved_and_supplied_body_keys_are_unsupported_without_identity_guesses
             }
             _ => w.arena.items[id].corpse_species = Some(CorpseSpecies::Custom("jackal".into())), // not a custom definition
         }
-        let mut expected_rng = w.rng.clone();
+        let expected_rng = w.rng.clone();
+        let t0 = w.scheduler.turn;
         take(&mut w, ice, id);
         assert!(w.object_timers.entries().is_empty());
         assert!(w.arena.items[id].corpse_no_revive);
-        assert_eq!(w.rng.next_u64(), expected_rng.next_u64());
+        assert_eq!(
+            w.rng.next_u64(),
+            after_turns(&expected_rng, &w, t0).next_u64()
+        );
     }
 }
 
@@ -530,6 +582,7 @@ fn unspecified_and_race_only_thaw_use_ordinary_compatibility_without_species_inv
         w.arena.items[id].corpse_race = Some("human".into());
         let expected_species = w.arena.items[id].corpse_species.clone();
         let mut expected_rng = w.rng.clone();
+        let t0 = w.scheduler.turn;
         let (_, delay, _) = c_thaw_sample(&mut expected_rng, 7, false);
         take(&mut w, ice, id);
         assert_eq!(w.arena.items[id].corpse_species, expected_species);
@@ -541,7 +594,10 @@ fn unspecified_and_race_only_thaw_use_ordinary_compatibility_without_species_inv
             ),
             (Kind::RotCorpse, 73 + delay as u64)
         );
-        assert_eq!(w.rng.next_u64(), expected_rng.next_u64());
+        assert_eq!(
+            w.rng.next_u64(),
+            after_turns(&expected_rng, &w, t0).next_u64()
+        );
     }
 }
 
@@ -571,10 +627,14 @@ fn actual_initialized_cancelled_troll_freeze_midcache_save_and_public_thaw() {
         w.arena.items[id].weight = 1;
         w.step_player_action(ActionAst::PickUp);
         let next_serial = w.object_timers.entries()[0].serial + 1;
-        let mut expected_rng = w.rng.clone();
+        let expected_rng = w.rng.clone();
+        let t0 = w.scheduler.turn;
         put(&mut w, id, ice);
         assert!(w.object_timers.entries().is_empty());
-        assert_eq!(w.rng.clone().next_u64(), expected_rng.next_u64());
+        assert_eq!(
+            w.rng.clone().next_u64(),
+            after_turns(&expected_rng, &w, t0).next_u64()
+        );
         assert_eq!(
             w.arena.items[id]
                 .saved_monster_traits
@@ -624,9 +684,13 @@ fn actual_initialized_cancelled_troll_freeze_midcache_save_and_public_thaw() {
             sim.step_player_action(ActionAst::PickUp);
             let thaw_at = sim.scheduler.turn;
             let mut expected_rng = sim.rng.clone();
+            let t0 = sim.scheduler.turn;
             let (kind, delay, _) = c_thaw_sample(&mut expected_rng, frozen_age, true);
             take(sim, ice, id);
-            assert_eq!(sim.rng.clone().next_u64(), expected_rng.next_u64());
+            assert_eq!(
+                sim.rng.clone().next_u64(),
+                after_turns(&expected_rng, sim, t0).next_u64()
+            );
             assert_eq!(
                 sim.arena.items[id].corpse_no_revive,
                 species != M::ICE_TROLL
@@ -671,6 +735,7 @@ fn modern_empty_cancelled_and_absent_timer_wire_have_one_explicit_owner() {
         SimulationWorld::from_save_json(&legacy.to_string(), w.ruleset.clone(), &w.ruleset_ref)
             .unwrap();
     let mut expected_rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     let (kind, delay, trace) = c_thaw_sample(&mut expected_rng, 7, false);
     assert_eq!(trace, vec![(1000, 351), (4, 1), (2, 0)]);
     assert_eq!(delay, 240);
@@ -679,7 +744,10 @@ fn modern_empty_cancelled_and_absent_timer_wire_have_one_explicit_owner() {
         (timer.target, timer.kind, timer.serial, timer.due),
         (Target::Active(id), kind, 0, 313)
     );
-    assert_eq!(restored.rng.next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        restored.rng.next_u64(),
+        after_turns(&expected_rng, &restored, t0).next_u64()
+    );
     assert_eq!(
         save(&restored)["object_timers"],
         serde_json::json!({"entries": [{"target": {"Active": serde_json::to_value(id).unwrap()}, "kind": "RotCorpse", "due": 313, "serial": 0}], "next_serial": 1})

@@ -31,7 +31,8 @@ fn api1_positive_boundaries_preserve_selected_generation_recharges_and_no_charge
             let first_record = w.arena.items[first].clone();
             let mut expected_record = w.arena.items[chosen].clone();
             expected_record.enchantment = post;
-            let rng = w.rng.clone(); // Empty beam and healthy hero ticks have no draws.
+            let rng = w.rng.clone(); // An empty beam draws nothing; the turn does.
+            let t0 = w.scheduler.turn;
             let mut action = selected(&w, chosen, true);
             if let ActionAst::ZapSelectedWand { energy, .. } = &mut action {
                 *energy = 6;
@@ -55,7 +56,7 @@ fn api1_positive_boundaries_preserve_selected_generation_recharges_and_no_charge
                     GameEvent::TurnAdvanced { turn: 1 }
                 ]
             );
-            assert_eq!(w.rng, rng);
+            assert_eq!(w.rng, after_turns(&rng, &w, t0));
             assert_eq!(w.scheduler.turn, 1);
             assert_eq!(w.scheduler.hero_energy, 12);
             assert_eq!(w.arena.items[first], first_record);
@@ -146,6 +147,7 @@ fn api1_active_cached_signed_oldsave_roundtrip_and_public_continuation() {
         for (index, expected) in [(3, 0), (4, 98), (5, 126)] {
             let id = active[index].0;
             let rng = direct.rng.clone();
+            let t0 = direct.scheduler.turn;
             let turn = direct.scheduler.turn;
             let mut action = selected(&direct, id, true);
             if let ActionAst::ZapSelectedWand { energy, .. } = &mut action {
@@ -157,7 +159,7 @@ fn api1_active_cached_signed_oldsave_roundtrip_and_public_continuation() {
             );
             assert_eq!(direct.arena.items[id].enchantment, expected);
             assert_eq!(direct.arena.items[id].recharged, 3);
-            assert_eq!(direct.rng, rng);
+            assert_eq!(direct.rng, after_turns(&rng, &direct, t0));
             assert_eq!(direct.rng, restored.rng);
             assert_eq!(direct.scheduler.turn, turn + 1);
             assert_eq!(direct.scheduler.hero_energy, 12);
@@ -177,11 +179,12 @@ fn api1_active_cached_signed_oldsave_roundtrip_and_public_continuation() {
             assert_eq!(direct.arena.items[*id].enchantment, *charge);
         }
         let rng = direct.rng.clone();
+        let t0 = direct.scheduler.turn;
         assert_eq!(
             direct.step_player_action(ActionAst::Wait),
             restored.step_player_action(ActionAst::Wait)
         );
-        assert_eq!(direct.rng, rng);
+        assert_eq!(direct.rng, after_turns(&rng, &direct, t0));
         assert_eq!(direct.rng, restored.rng);
         assert_eq!(api1_canonical_save(&direct), api1_canonical_save(&restored));
         assert_eq!(
@@ -189,6 +192,16 @@ fn api1_active_cached_signed_oldsave_roundtrip_and_public_continuation() {
             cached_before
         );
     }
+}
+
+#[path = "support/turn.rs"]
+mod turn;
+
+/// The model `rng` advanced by the quiet hero turns `w` ran since `t0`.
+fn after_turns(rng: &ChaCha8Rng, w: &SimulationWorld, t0: u64) -> ChaCha8Rng {
+    let mut rng = rng.clone();
+    turn::hero_turns(&mut rng, w, t0, w.scheduler.turn - t0);
+    rng
 }
 
 fn rules() -> Ruleset {
@@ -276,6 +289,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     wand.enchantment = 3;
     w.arena.spawn_item(wand);
     w.rng = ChaCha8Rng::seed_from_u64(seed);
+    turn::quiet(&mut w);
     w
 }
 fn save(w: &SimulationWorld) -> serde_json::Value {
@@ -400,6 +414,7 @@ fn selected_create_count_one_two_eight_preserves_native_draw_and_scheduler_order
         assert_eq!(save(&w), save(&restored));
         assert_eq!(w.rng, restored.rng);
         let mut oracle = w.rng.clone();
+        let t0 = w.scheduler.turn;
         assert_eq!(count(&mut oracle), quantity);
         let mut occupied = HashSet::new();
         occupied.insert(HERO);
@@ -433,7 +448,7 @@ fn selected_create_count_one_two_eight_preserves_native_draw_and_scheduler_order
             assert!(!actor.is_peaceful);
             assert_eq!(actor.movement, 0);
         }
-        assert_eq!(w.rng, oracle);
+        assert_eq!(w.rng, after_turns(&oracle, &w, t0));
         assert_eq!(w.scheduler.turn, turn + 1);
         assert_eq!(w.scheduler.hero_energy, 12);
         assert_eq!(w.arena.items[chosen].enchantment, 1);
@@ -503,6 +518,7 @@ fn identity_world(rules: Ruleset) -> SimulationWorld {
     world.scheduler.hero_speed = 12;
     world.depth = 7;
     world.rng = ChaCha8Rng::seed_from_u64(33);
+    turn::quiet(&mut world);
     world
 }
 
@@ -569,6 +585,7 @@ fn no_time(w: &mut SimulationWorld, action: ActionAst, message: &str) {
     ready(w);
     let before = save(w);
     let rng = w.rng.clone();
+    let t0 = w.scheduler.turn;
     let events = w.step_player_action(action);
     assert_eq!(
         events,
@@ -576,7 +593,7 @@ fn no_time(w: &mut SimulationWorld, action: ActionAst, message: &str) {
             text: message.into()
         }]
     );
-    assert_eq!(w.rng, rng);
+    assert_eq!(w.rng, after_turns(&rng, w, t0));
     let mut after = save(w);
     // Event recording is the only permitted canonical-world difference.
     assert_ne!(after["event_log"], before["event_log"]);
@@ -1655,6 +1672,7 @@ mod in1 {
                             w.hero.quivered_item = Some(chosen);
                             ready(&mut w);
                             let rng = w.rng.clone();
+                            let t0 = w.scheduler.turn;
                             let other_record = w.arena.items[other].clone();
                             let mut snapshot = w.arena.items[chosen].clone();
                             snapshot.location = ItemLocation::Limbo;
@@ -1682,7 +1700,7 @@ mod in1 {
                             assert_eq!(w.arena.items[other], other_record, "{case}");
                             assert_eq!((w.wielded_item, w.hero.quivered_item), (None, None));
                             assert_eq!(w.arena.actors[w.player_id].ac, w.compute_hero_ac());
-                            assert_eq!(w.rng, rng, "{case}");
+                            assert_eq!(w.rng, after_turns(&rng, &w, t0), "{case}");
                             assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), (1, 12));
                             assert!(w.unpaid_items.is_empty(), "{case}");
                             assert!(w.billing.live_terms.is_empty(), "{case}");
@@ -1718,6 +1736,7 @@ mod in1 {
                         .find(|rng| wrest_draw(&mut rng.clone()) == draw)
                         .expect("bounded seed search");
                     let mut expected = w.rng.clone();
+                    let t0 = w.scheduler.turn;
                     assert_eq!(wrest_draw(&mut expected), draw);
                     let before = w.arena.items[chosen].clone();
                     let action = if by_index {
@@ -1737,7 +1756,7 @@ mod in1 {
                         "{case}"
                     );
                     assert_eq!(w.arena.items[chosen], before, "{case}");
-                    assert_eq!(w.rng, expected, "{case}");
+                    assert_eq!(w.rng, after_turns(&expected, &w, t0), "{case}");
                     assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), (1, 12));
                     assert_eq!(save(&w), save(&restored), "{case}");
                 }
@@ -1775,6 +1794,7 @@ mod in1 {
             let action = selected(&w, chosen, true);
             let mut restored = load(&w);
             let mut oracle = w.rng.clone();
+            let t0 = w.scheduler.turn;
             assert_eq!(wrest_draw(&mut oracle), 0);
             assert_eq!(count(&mut oracle), quantity);
             let mut occupied = HashSet::new();
@@ -1818,7 +1838,7 @@ mod in1 {
                 );
                 assert_eq!(actor.name, "Owned candidate");
             }
-            assert_eq!(w.rng, oracle);
+            assert_eq!(w.rng, after_turns(&oracle, &w, t0));
             assert_eq!(w.scheduler.turn, turn + 1);
             assert_eq!(w.scheduler.hero_energy, 12);
             assert!(w.arena.items.get(chosen).is_none());
@@ -1853,6 +1873,7 @@ mod in1 {
                 w.arena.items[chosen].enchantment = charge;
                 ready(&mut w);
                 let mut oracle = w.rng.clone();
+                let t0 = w.scheduler.turn;
                 if charge == 0 {
                     assert_ne!(wrest_draw(&mut oracle), 0, "{case}: zero-fail seed");
                 }
@@ -1881,7 +1902,7 @@ mod in1 {
                     assert_eq!(events, vec![log(NOTHING), tick], "{case}");
                     assert_eq!(w.arena.items[chosen].enchantment, 0, "{case}");
                 }
-                assert_eq!(w.rng, oracle, "{case}");
+                assert_eq!(w.rng, after_turns(&oracle, &w, t0), "{case}");
                 assert_eq!(w.arena.items[other], other_record, "{case}");
                 assert_eq!(save(&w), save(&restored), "{case}");
             }
@@ -1986,6 +2007,7 @@ mod in1 {
             for (id, charge) in &active {
                 let case = format!("oldsave {oldsave} charge {charge}");
                 let mut oracle = direct.rng.clone();
+                let t0 = direct.scheduler.turn;
                 let wrested = *charge == 0 && wrest_draw(&mut oracle) == 0;
                 if *charge != 0 {
                     oracle = direct.rng.clone();
@@ -2007,7 +2029,7 @@ mod in1 {
                     // Retained at 0, no clamp; the recharge counter is kept.
                     assert_eq!(direct.arena.items[*id].enchantment, 0, "{case}");
                     assert_eq!(direct.arena.items[*id].recharged, 3, "{case}");
-                    assert_eq!(direct.rng, oracle, "{case}");
+                    assert_eq!(direct.rng, after_turns(&oracle, &direct, t0), "{case}");
                 }
                 assert_eq!(direct.rng, restored.rng, "{case}");
                 assert_eq!(direct.scheduler.turn, turn + 1, "{case}");

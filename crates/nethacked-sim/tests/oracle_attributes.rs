@@ -19,11 +19,10 @@ const KEYS: [(Attr, &str); 6] = [
     (Attr::Cha, "Ch"),
 ];
 
-/// The potion's own draws. `dodrink`'s ghost-in-a-milky-potion check
-/// (potion.c:603) depends on the game's random appearances, and C's
-/// per-turn draws (allmain.c) are not made by Rust yet: S2a adds them.
+/// C's draws without `dodrink`'s ghost-in-a-milky-potion check
+/// (potion.c:603), which depends on the game's random appearances.
 fn own_draws(t: &Trace) -> Vec<Draw> {
-    let own = |d: &Draw| d.file() == "attrib.c" || d.site.starts_with("peffect_");
+    let own = |d: &Draw| !d.site.starts_with("dodrink ");
     oracle::draws(t).into_iter().filter(own).collect()
 }
 

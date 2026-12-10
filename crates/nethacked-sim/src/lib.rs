@@ -7,6 +7,7 @@ pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
+pub mod eat;
 pub mod end;
 pub mod events;
 mod exercise;
@@ -16,7 +17,9 @@ mod memory;
 mod monster_generation;
 mod monster_turn;
 pub mod monsters;
+pub mod moveloop;
 pub mod object_timers;
+pub mod occupation;
 #[cfg(feature = "oracle")]
 pub mod oracle;
 #[cfg(feature = "owner-runtime")]
@@ -34,6 +37,7 @@ pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
 pub use attributes::{attr_text, Attr};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
+pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
 };

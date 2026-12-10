@@ -6,6 +6,11 @@
 //! the C end of the game (end.c done/done_in_by). All three families were
 //! rebaselined on 2026-12-10 for M2 S1c: C starting HP and Pw (u_init.c), the
 //! kill message before the level-up (mon.c xkilled) and C level changes.
+//! All three families were rebaselined on 2026-12-10 for M2 S2a, C's turn
+//! loop (allmain.c moveloop_core): the new game's seer turn draw, random
+//! monsters, hunger, regeneration, exercise and engraving wipe draws.
+//! Event logs were rebaselined on 2026-12-11 for M2 S2b: C's dosearch0 has
+//! no "You search the area but find nothing." line.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -46,21 +51,21 @@ const DIRS: [Direction; 8] = [
 ];
 
 const EXPECTED_RUNS: [u64; 4] = [
-    13_273_613_714_785_430_693,
-    10_399_873_980_636_749_281,
-    17_142_949_884_868_451_467,
-    8_422_150_327_552_129_661,
+    16_886_188_236_122_628_683,
+    4_545_155_223_213_819_675,
+    11_295_312_016_877_543_016,
+    3_892_102_233_108_931_679,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
-    16_919_173_418_995_061_372,
-    16_404_326_233_539_671_115,
-    2_752_831_590_190_401_730,
-    14_523_667_300_766_447_954,
-    5_728_931_081_618_051_660,
-    15_473_132_434_245_572_347,
-    10_874_193_989_856_383_025,
-    10_846_450_416_020_385_359,
-    497_788_044_382_939_248,
+    15_683_230_282_717_359_508,
+    10_469_790_792_523_845_527,
+    10_912_896_380_293_054_114,
+    5_933_435_485_480_601_154,
+    18_066_953_557_288_354_799,
+    677_914_974_855_650_607,
+    11_256_822_337_026_591_755,
+    196_767_299_148_515_657,
+    15_831_772_150_625_814_849,
 ];
 
 #[test]
@@ -164,9 +169,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    13_730_426_207_749_367_205,
-    1_326_836_795_237_001_396,
-    15_270_888_863_811_686_303,
+    17_555_975_896_318_770_038,
+    11_291_227_101_659_913_749,
+    13_013_686_978_223_640_392,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

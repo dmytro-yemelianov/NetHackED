@@ -168,10 +168,9 @@ impl NativePartitions {
             conducts,
             progress,
             ending: _,
+            moveloop: _,
             #[cfg(feature = "oracle")]
-                tape: _,
-            #[cfg(feature = "oracle")]
-                raw: _,
+                replay: _,
         } = world;
         // Exhaustive destructuring also protects arena/cached fields from loss.
         let EntityArena {
@@ -360,10 +359,9 @@ impl NativePartitions {
             event_log: self.session.event_log,
             max_event_log_len: self.session.max_event_log_len,
             ending: Default::default(),
+            moveloop: Default::default(),
             #[cfg(feature = "oracle")]
-            tape: Default::default(),
-            #[cfg(feature = "oracle")]
-            raw: Default::default(),
+            replay: Default::default(),
         })
     }
 }

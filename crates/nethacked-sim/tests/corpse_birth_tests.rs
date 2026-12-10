@@ -16,6 +16,16 @@ use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
 
+#[path = "support/turn.rs"]
+mod turn;
+
+/// The model `rng` advanced by the quiet hero turns `w` ran since `t0`.
+fn after_turns(rng: &ChaCha8Rng, w: &SimulationWorld, t0: u64) -> ChaCha8Rng {
+    let mut rng = rng.clone();
+    turn::hero_turns(&mut rng, w, t0, w.scheduler.turn - t0);
+    rng
+}
+
 fn world(seed: u64) -> SimulationWorld {
     let mut world = SimulationWorld::new_with_seed(seed);
     world.arena.actors.retain(|id, _| id == world.player_id);
@@ -26,6 +36,7 @@ fn world(seed: u64) -> SimulationWorld {
     world.depth = 10;
     world.arena.actors[world.player_id].level = 18;
     world.rng = ChaCha8Rng::seed_from_u64(seed);
+    turn::quiet(&mut world);
     let mut rules = (*world.ruleset).clone();
     for def in &mut rules.monsters {
         def.gen_flags.push("nogen".into());
@@ -109,6 +120,7 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
     expected_actor.max_hp = 8; // actual owned Troll baselevel7, not runtime level13
     let id = world.arena.spawn_actor(actor);
     let mut expected_rng = world.rng.clone();
+    let t0 = world.scheduler.turn;
     c_initial_draws(&mut expected_rng, 1);
     let (kind, delay) = c_troll_recipe(&mut expected_rng);
     assert!(
@@ -116,7 +128,10 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
         "fixed cache fixture must retain its sampled timer"
     );
     world.on_actor_killed(id, id, &mut Vec::new());
-    assert_eq!(world.rng.clone().next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        world.rng.clone().next_u64(),
+        after_turns(&expected_rng, &world, t0).next_u64()
+    );
     let (corpse, item) = world
         .arena
         .items
@@ -224,6 +239,7 @@ fn public_generic_wish_uses_gameplay_clock_hero_geography_and_zero_final_gender(
             .unwrap();
         world.arena.spawn_item(wand);
         let mut expected_rng = world.rng.clone();
+        let t0 = world.scheduler.turn;
         let delay = c_initial_draws(
             &mut expected_rng,
             if branch == BranchId::GnomishMines {
@@ -236,7 +252,10 @@ fn public_generic_wish_uses_gameplay_clock_hero_geography_and_zero_final_gender(
         assert!(events
             .iter()
             .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("corpse"))));
-        assert_eq!(world.rng.clone().next_u64(), expected_rng.next_u64());
+        assert_eq!(
+            world.rng.clone().next_u64(),
+            after_turns(&expected_rng, &world, t0).next_u64()
+        );
         let (id, corpse) = world
             .arena
             .items
@@ -276,6 +295,7 @@ fn public_wish_passes_actual_genocide_registry_to_initial_selection() {
         .unwrap();
     world.arena.spawn_item(wand);
     let mut expected_rng = world.rng.clone();
+    let t0 = world.scheduler.turn;
     // No common candidate: C rndmonnum Plan B ignores G_GONE. The owned
     // compatibility guard caps at256; other canonical species have nogen.
     for _ in 0..256 {
@@ -288,7 +308,10 @@ fn public_wish_passes_actual_genocide_registry_to_initial_selection() {
     let _: u32 = expected_rng.random_range(0..2);
     let delay = c_rot_delay(&mut expected_rng, 10);
     world.step_player_action(ActionAst::Wish("corpse".into()));
-    assert_eq!(world.rng.clone().next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        world.rng.clone().next_u64(),
+        after_turns(&expected_rng, &world, t0).next_u64()
+    );
     let corpse = world
         .arena
         .items
@@ -318,11 +341,15 @@ fn public_nocorpse_death_returns_before_any_initialization_draw() {
     rules.reindex();
     world.ruleset = Arc::new(rules);
     let id = world.arena.spawn_actor(actor);
-    let mut expected_rng = world.rng.clone();
+    let expected_rng = world.rng.clone();
+    let t0 = world.scheduler.turn;
     world.on_actor_killed(id, id, &mut Vec::new());
     assert!(world.arena.items.is_empty());
     assert!(world.object_timers.entries().is_empty());
-    assert_eq!(world.rng.next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        world.rng.next_u64(),
+        after_turns(&expected_rng, &world, t0).next_u64()
+    );
 }
 
 #[test]
@@ -410,9 +437,13 @@ fn ordered_stream_is_authoritative_and_frozen_cancellation_follows_replacement()
             ],
         };
         world.scheduler.turn = 78;
-        let mut expected_rng = world.rng.clone();
+        let expected_rng = world.rng.clone();
+        let t0 = world.scheduler.turn;
         let id = world.attach_generated_item(tree, location).unwrap();
-        assert_eq!(world.rng.next_u64(), expected_rng.next_u64());
+        assert_eq!(
+            world.rng.next_u64(),
+            after_turns(&expected_rng, &world, t0).next_u64()
+        );
         if frozen {
             assert!(world.object_timers.entries().is_empty());
         } else {
@@ -443,9 +474,13 @@ fn public_legacy_unknown_sex_keeps_zero_flags_and_load_adds_no_draws() {
     actor.is_dead = true;
     let id = world.arena.spawn_actor(actor);
     let mut expected_rng = world.rng.clone();
+    let t0 = world.scheduler.turn;
     let delay = c_initial_draws(&mut expected_rng, 1);
     world.on_actor_killed(id, id, &mut Vec::new());
-    assert_eq!(world.rng.clone().next_u64(), expected_rng.next_u64());
+    assert_eq!(
+        world.rng.clone().next_u64(),
+        after_turns(&expected_rng, &world, t0).next_u64()
+    );
     assert_eq!(world.arena.actors[id].sex, None);
     let corpse = world
         .arena

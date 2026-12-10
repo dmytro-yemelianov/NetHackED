@@ -10,6 +10,9 @@ use std::{collections::HashSet, sync::Arc};
 
 const HERO: Coord = Coord::new_unchecked(20, 10);
 
+#[path = "support/turn.rs"]
+mod turn;
+
 fn rules() -> Ruleset {
     let mut rs = (*Ruleset::vanilla()).clone();
     for d in &mut rs.monsters {
@@ -95,6 +98,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     wand.enchantment = 3;
     w.arena.spawn_item(wand);
     w.rng = ChaCha8Rng::seed_from_u64(seed);
+    turn::quiet(&mut w);
     w
 }
 fn save(w: &SimulationWorld) -> serde_json::Value {
@@ -488,7 +492,10 @@ fn verify(w: &SimulationWorld, t: &Trace, existing: &[ActorId]) {
         assert_eq!(a.movement, 0);
         assert_eq!(a.name, "Owned candidate");
     }
-    assert_eq!(w.rng, t.rng);
+    // The zap's turn ends with the hero's quiet turn 1 (support/turn.rs).
+    let mut rng = t.rng.clone();
+    turn::hero_turn(&mut rng, w, 1);
+    assert_eq!(w.rng, rng);
     assert_eq!(w.scheduler.turn, 1);
     assert_eq!(w.scheduler.hero_energy, 12);
     assert_eq!(
