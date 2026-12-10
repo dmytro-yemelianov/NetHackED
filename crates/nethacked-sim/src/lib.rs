@@ -7,6 +7,7 @@ pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
+pub mod eat;
 pub mod end;
 pub mod events;
 mod exercise;
@@ -18,6 +19,7 @@ mod monster_turn;
 pub mod monsters;
 pub mod moveloop;
 pub mod object_timers;
+pub mod occupation;
 #[cfg(feature = "oracle")]
 pub mod oracle;
 #[cfg(feature = "owner-runtime")]

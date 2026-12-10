@@ -22,8 +22,19 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// Step the simulation with a player action, processing subsequent monster turns.
+    /// Step the simulation with a player action, processing subsequent
+    /// monster turns. An occupation it starts (a meal; a search or rest
+    /// with `moveloop.multi` set to its count) runs here a move at a time
+    /// until it ends or is interrupted.
     pub fn step_player_action(&mut self, action: ActionAst) -> Vec<GameEvent> {
+        self.begin_command(&action);
+        let mut events = self.act(action);
+        self.run_occupation(&mut events);
+        events
+    }
+
+    /// One command of the hero and the turns it takes.
+    pub(crate) fn act(&mut self, action: ActionAst) -> Vec<GameEvent> {
         if matches!(action, ActionAst::Pay) && self.billing_settlement_deferred() {
             return Vec::new();
         }
@@ -97,7 +108,7 @@ impl SimulationWorld {
             } => events.extend(self.handle_dip(item_index, into_water)),
             ActionAst::Quaff(idx) => events.extend(self.handle_quaff(idx)),
             ActionAst::Read(idx) => events.extend(self.handle_read(idx)),
-            ActionAst::Eat(idx) => events.extend(self.handle_eat_cpostfx(idx)),
+            ActionAst::Eat(idx) => events.extend(self.doeat(idx)),
             ActionAst::Cast { spell_index, dir } => {
                 events.extend(self.handle_cast(spell_index, dir))
             }
@@ -216,31 +227,25 @@ impl SimulationWorld {
 
     fn handle_search(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let mut found = false;
-        for neighbor in self
-            .arena
-            .actors
-            .get(self.player_id)
-            .unwrap()
-            .coord
-            .neighbors()
-        {
+        self.dosearch0(&mut events);
+        self.scheduler.hero_act(NORMAL_SPEED);
+        events
+    }
+
+    /// C `dosearch0`, the part Rust has: hidden traps next to the hero are
+    /// found (always, without C's `rnl(8)`). C has no line for nothing found.
+    // C: detect.c dosearch0
+    pub(crate) fn dosearch0(&mut self, events: &mut Vec<GameEvent>) {
+        let here = self.arena.actors[self.player_id].coord;
+        for neighbor in here.neighbors() {
             if let Some(trap) = self.level.traps.get_mut(&neighbor) {
                 if trap.state == nethacked_types::TrapState::Hidden {
                     trap.state = nethacked_types::TrapState::Revealed;
                     events.push(GameEvent::LogMessage {
                         text: format!("You find a {:?} trap!", trap.trap_type),
                     });
-                    found = true;
                 }
             }
         }
-        if !found {
-            events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::search_nothing(self.locale).into(),
-            });
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
-        events
     }
 }

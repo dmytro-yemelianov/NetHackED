@@ -1,14 +1,13 @@
 //! Replays the C traces of resting (C: allmain.c moveloop_core,
 //! maybe_generate_rnd_mon, u_calc_moveamt, regen_hp, regen_pw; eat.c
-//! gethungry; attrib.c exerper, exerchk) turn by turn: every C draw, HP and
-//! Pw after each search, the messages and the state at the end. Then the
+//! gethungry; attrib.c exerper, exerchk; cmd.c timed_occupation) a count
+//! per step: every C draw, the messages and the state at the end. Then the
 //! live random spawn, which no trace has (mongen is off in all of them).
 
 #[path = "support/isaac64.rs"]
 mod isaac64;
 
 use nethacked_arena::{ItemLocation, ItemRecord};
-use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, CharacterConfig, Coord, GameEvent, ItemClass};
 use nethacked_sim::{Gender, RaceId, RoleId, SimulationWorld, Tile};
@@ -71,10 +70,6 @@ fn carry(w: &mut SimulationWorld, name: &str, weight: u32) {
     });
 }
 
-fn num(t: &Trace, k: &str) -> u32 {
-    t.header[k].parse().unwrap()
-}
-
 /// The counts typed before each `s`, in order.
 fn counts(t: &Trace) -> Vec<u32> {
     let mut counts = Vec::new();
@@ -90,26 +85,6 @@ fn counts(t: &Trace) -> Vec<u32> {
     counts
 }
 
-/// HP and Pw after each turn from C's draws: `regen_hp` heals one when
-/// `ulevel + Con > rn2(100)`, `regen_pw` adds `rn1(upper, 1)`.
-fn c_hp_pw(t: &Trace) -> Vec<(u32, u32)> {
-    let (xl, con) = (num(t, "xl"), num(t, "Co"));
-    let (mut hp, mut pw) = (num(t, "hp"), num(t, "pw"));
-    let mut turns = vec![(hp, pw)];
-    for d in oracle::draws(t) {
-        match d.site.split(' ').next() {
-            Some("maybe_generate_rnd_mon") => turns.push((hp, pw)),
-            Some("regen_hp") => {
-                hp = (hp + u32::from(xl + con > d.result as u32)).min(num(t, "hpmax"))
-            }
-            Some("regen_pw") => pw = (pw + 1 + d.result as u32).min(num(t, "pwmax")),
-            _ => {}
-        }
-        *turns.last_mut().unwrap() = (hp, pw);
-    }
-    turns
-}
-
 fn lines(events: &[GameEvent]) -> Vec<String> {
     let line = |e: &GameEvent| match e {
         GameEvent::LogMessage { text } => Some(text.clone()),
@@ -118,33 +93,16 @@ fn lines(events: &[GameEvent]) -> Vec<String> {
     events.iter().filter_map(line).collect()
 }
 
-/// Replays every count of the trace with all of C's draws on the tape and
-/// returns the events. C's counted search (cmd.c parse, rhack,
-/// timed_occupation): the first search leaves `count - 1` repeats; each
-/// further one counts down, and its turn sees the new count; an interrupt
-/// clears the count and the occupation searches once more. The trace's end
-/// stands in for `stop_occupation` (S2b).
+/// Replays every count of the trace with all of C's draws on the tape: each
+/// is one step of the real counted search (cmd.c parse, rhack,
+/// timed_occupation), which runs until the count is used up, an interrupt
+/// clears it (C searches once more) or hunger stops it (stop_occupation).
 fn rest(name: &str, w: &mut SimulationWorld, t: &Trace) -> Vec<GameEvent> {
-    let (start, end): (u64, u64) = (num(t, "moves").into(), t.end["moves"].parse().unwrap());
-    let c = c_hp_pw(t);
     w.attach_tape(oracle::draws(t));
     let mut events = Vec::new();
     for count in counts(t) {
         w.moveloop.multi = count;
-        let mut occupied = true;
-        while occupied && w.scheduler.turn < end {
-            w.moveloop.multi = w.moveloop.multi.saturating_sub(1);
-            occupied = w.moveloop.multi > 0;
-            events.extend(w.step_player_action(ActionAst::Search));
-            let p = &w.arena.actors[w.player_id];
-            let turn = w.scheduler.turn;
-            let want = c[(turn - start) as usize];
-            assert_eq!(
-                (p.hp, w.player_pw),
-                want,
-                "{name}: HP and Pw at moves {turn}"
-            );
-        }
+        events.extend(w.step_player_action(ActionAst::Search));
     }
     assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
     let p = &w.arena.actors[w.player_id];
@@ -162,16 +120,11 @@ fn rest(name: &str, w: &mut SimulationWorld, t: &Trace) -> Vec<GameEvent> {
     events
 }
 
-/// The engine's messages against C's, without the count prompt (agent),
-/// the search's own line (not C) and `stop_occupation`'s (S2b).
+/// The engine's messages against C's, without the count prompt (agent).
 fn check_messages(name: &str, events: &[GameEvent], t: &Trace) {
-    let ours = lines(events);
-    let nothing = Messages::search_nothing(Locale::En);
-    let ours: Vec<_> = ours.into_iter().filter(|l| l != nothing).collect();
     let c = oracle::messages(t);
-    let skip = |m: &String| m.starts_with("Count:") || m == "You stop searching.";
-    let c: Vec<_> = c.into_iter().filter(|m| !skip(m)).collect();
-    assert_eq!(ours, c, "{name}: messages");
+    let c: Vec<_> = c.into_iter().filter(|m| !m.starts_with("Count:")).collect();
+    assert_eq!(lines(events), c, "{name}: messages");
 }
 
 #[test]

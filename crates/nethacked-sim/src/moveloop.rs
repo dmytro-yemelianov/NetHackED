@@ -25,6 +25,12 @@ pub struct MoveLoop {
     pub debug_mongen: bool,
     /// C `iflags.debug_hunger`: no hunger (oracle traces; off in play).
     pub debug_hunger: bool,
+    /// C `go.occupation` and its `occtxt`.
+    pub occupation: Option<crate::occupation::Occupation>,
+    /// C `svc.context.victual`: the meal under way or left off.
+    pub victual: crate::eat::Victual,
+    /// `stop_occupation` or `nomul(0)` ran during the last step.
+    pub interrupted: bool,
 }
 
 impl SimulationWorld {
@@ -142,11 +148,11 @@ impl SimulationWorld {
         *helpless = (*helpless).max(10);
     }
 
-    /// C `interrupt_multi`: a running count stops, with `msg`.
+    /// C `interrupt_multi`: a running count stops (`nomul(0)`), with `msg`.
     // C: allmain.c interrupt_multi
     fn interrupt_multi(&mut self, msg: &str, events: &mut Vec<GameEvent>) {
         if self.moveloop.multi > 0 {
-            self.moveloop.multi = 0;
+            self.nomul();
             say(events, msg);
         }
     }

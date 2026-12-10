@@ -9,6 +9,8 @@
 //! All three families were rebaselined on 2026-12-10 for M2 S2a, C's turn
 //! loop (allmain.c moveloop_core): the new game's seer turn draw, random
 //! monsters, hunger, regeneration, exercise and engraving wipe draws.
+//! Event logs were rebaselined on 2026-12-11 for M2 S2b: C's dosearch0 has
+//! no "You search the area but find nothing." line.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -55,15 +57,15 @@ const EXPECTED_RUNS: [u64; 4] = [
     3_892_102_233_108_931_679,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
-    7_293_446_140_461_065_188,
-    8_250_383_691_024_149_319,
-    2_752_831_590_190_401_730,
-    8_464_756_577_685_445_106,
-    3_032_597_602_663_734_063,
-    16_896_086_252_064_142_543,
-    6_393_189_048_088_836_003,
-    6_912_557_877_612_825_921,
-    9_064_780_295_210_749_745,
+    15_683_230_282_717_359_508,
+    10_469_790_792_523_845_527,
+    10_912_896_380_293_054_114,
+    5_933_435_485_480_601_154,
+    18_066_953_557_288_354_799,
+    677_914_974_855_650_607,
+    11_256_822_337_026_591_755,
+    196_767_299_148_515_657,
+    15_831_772_150_625_814_849,
 ];
 
 #[test]

@@ -1,0 +1,217 @@
+//! C's occupations (cmd.c set_occupation, timed_occupation; allmain.c
+//! moveloop_core, stop_occupation; hack.c nomul, monster_nearby). A command
+//! that takes several turns (a meal, a counted search or rest) runs inside
+//! one step, a hero's move at a time, until it ends or is interrupted.
+
+use nethacked_arena::{ActorId, ActorRecord};
+use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
+use nethacked_i18n::Messages;
+use nethacked_types::AttackType;
+use serde::{Deserialize, Serialize};
+
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+
+/// C `go.occupation` with its `occtxt`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Occupation {
+    /// C `eatfood`, "eating <the food>": the food's name.
+    Eating(String),
+    /// C `timed_occupation` over `dosearch`, "searching".
+    Searching,
+    /// C `timed_occupation` over `donull`, "waiting".
+    Waiting,
+}
+
+impl Occupation {
+    /// The verb of C's `occtxt`.
+    pub fn verb(&self) -> &'static str {
+        match self {
+            Occupation::Eating(_) => "eating",
+            Occupation::Searching => "searching",
+            Occupation::Waiting => "waiting",
+        }
+    }
+}
+
+impl SimulationWorld {
+    /// What the hero is busy with (C `occtxt`'s verb: "eating", "searching",
+    /// "waiting"); `None` when idle. A step runs an occupation to its end,
+    /// so only a step that ended the game leaves one set.
+    pub fn occupation(&self) -> Option<&'static str> {
+        self.moveloop.occupation.as_ref().map(Occupation::verb)
+    }
+
+    /// Whether `stop_occupation` or `nomul(0)` stopped the hero during the
+    /// last step (a count or an occupation was cut short).
+    pub fn interrupted(&self) -> bool {
+        self.moveloop.interrupted
+    }
+
+    /// C `monster_nearby`: a hostile monster that can attack (any monster
+    /// when hallucinating), next to the hero, not scared by her square and
+    /// seen or sensed. Mimics, hiders and helpless monsters are not modelled.
+    // C: hack.c monster_nearby
+    pub fn monster_nearby(&self) -> bool {
+        let Some(hero) = self.arena.actors.get(self.player_id) else {
+            return false;
+        };
+        let hallu = self.hero.afflictions.transient.hallucinating > 0;
+        let engraving = self.level.get_engraving(hero.coord);
+        let (_, spotted) = self.compute_perception();
+        self.arena.actors.iter().any(|(id, m)| {
+            let (dx, dy) = (
+                m.coord.x.abs_diff(hero.coord.x),
+                m.coord.y.abs_diff(hero.coord.y),
+            );
+            id != self.player_id
+                && !m.is_dead
+                && m.hp > 0
+                && dx.max(dy) == 1
+                && (hallu || (!m.is_peaceful && !m.is_tame && !self.noattacks(m)))
+                && !self.elbereth_scares(m, engraving)
+                && spotted.contains(&id)
+        })
+    }
+
+    /// C `noattacks`: every attack is passive or an explosion at death.
+    // C: mondata.c noattacks
+    fn noattacks(&self, m: &ActorRecord) -> bool {
+        self.ruleset.monster_for_actor(m).is_some_and(|def| {
+            def.attacks
+                .iter()
+                .all(|a| matches!(a.at, AttackType::Passive | AttackType::Boom))
+        })
+    }
+
+    /// C `parse` and `rhack` for the step's command: a count loses one
+    /// (`multi--`), and a counted search or rest becomes C's timed
+    /// occupation (`set_occupation(fn, f_text, multi)`).
+    // C: cmd.c rhack
+    pub(crate) fn begin_command(&mut self, action: &ActionAst) {
+        if !self.hero_in_play() {
+            return;
+        }
+        let ml = &mut self.moveloop;
+        ml.interrupted = false;
+        ml.multi = ml.multi.saturating_sub(1);
+        let timed = match action {
+            ActionAst::Search => Some(Occupation::Searching),
+            ActionAst::Wait => Some(Occupation::Waiting),
+            _ => None,
+        };
+        if ml.multi > 0 && ml.occupation.is_none() {
+            ml.occupation = timed;
+        }
+    }
+
+    /// The rest of C's loop for a step: while an occupation is set and the
+    /// game goes on, each hero's move runs it (or, helpless, waits).
+    // C: allmain.c moveloop_core
+    pub(crate) fn run_occupation(&mut self, events: &mut Vec<GameEvent>) {
+        while self.moveloop.occupation.is_some() && self.hero_in_play() {
+            let turn = if self.hero_helpless() {
+                self.act(ActionAst::Wait)
+            } else {
+                self.occupation_turn()
+            };
+            events.extend(turn);
+        }
+    }
+
+    fn hero_in_play(&self) -> bool {
+        let alive = self.arena.actors.get(self.player_id);
+        self.ending.game.is_none() && alive.is_some_and(|p| !p.is_dead && p.hp > 0)
+    }
+
+    /// One pass of C `moveloop_core` with an occupation: it runs, then a
+    /// monster next to the hero stops it (`stop_occupation`, `reset_eat`),
+    /// then the move is spent as after any command.
+    // C: allmain.c moveloop_core
+    fn occupation_turn(&mut self) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        let start = self.begin_hero_action();
+        let going = match self.moveloop.occupation {
+            Some(Occupation::Eating(_)) => self.eatfood(&mut events),
+            Some(Occupation::Searching) => {
+                self.dosearch0(&mut events);
+                self.timed_occupation()
+            }
+            Some(Occupation::Waiting) => self.timed_occupation(),
+            None => false,
+        };
+        if !going {
+            self.moveloop.occupation = None;
+        }
+        if self.ending.game.is_none() && self.monster_nearby() {
+            self.stop_occupation(&mut events);
+            self.reset_eat();
+        }
+        self.scheduler.hero_act(NORMAL_SPEED);
+        self.end_hero_action(start, false, &mut events);
+        events
+    }
+
+    /// C `timed_occupation` after its command: the count goes down; the
+    /// occupation lasts while some is left.
+    // C: cmd.c timed_occupation
+    fn timed_occupation(&mut self) -> bool {
+        let multi = &mut self.moveloop.multi;
+        *multi = multi.saturating_sub(1);
+        *multi > 0
+    }
+
+    /// C `stop_occupation`: "You stop <occtxt>." (a meal at its last bite
+    /// finishes instead), then `nomul(0)`.
+    // C: allmain.c stop_occupation
+    pub(crate) fn stop_occupation(&mut self, events: &mut Vec<GameEvent>) {
+        if let Some(occ) = self.moveloop.occupation.take() {
+            if !self.maybe_finished_meal(&occ, events) {
+                let line = match &occ {
+                    Occupation::Eating(food) => Messages::stop_eating(food, self.locale),
+                    Occupation::Searching => Messages::stop_searching(false, self.locale).into(),
+                    Occupation::Waiting => Messages::stop_searching(true, self.locale).into(),
+                };
+                say(events, &line);
+            }
+        }
+        self.nomul();
+    }
+
+    /// C `nomul(0)`: a count stops; a helpless hero (C `multi < 0`) is
+    /// left as she is.
+    // C: hack.c nomul
+    pub(crate) fn nomul(&mut self) {
+        if self.hero_helpless() {
+            return;
+        }
+        self.moveloop.multi = 0;
+        self.moveloop.interrupted = true;
+    }
+
+    /// C `newuhs` as hunger grows to Hungry or Weak: an occupation other
+    /// than a meal stops.
+    // C: eat.c newuhs
+    pub(crate) fn hunger_interrupts(&mut self, old: i32, new: i32, ev: &mut Vec<GameEvent>) {
+        use nethacked_core::{nutrition::hunger_of_nutrition as state, HungerState as H};
+        let con = crate::world::DEFAULT_PLAYER_CON;
+        let (was, now) = (state(old, con), state(new, con));
+        let busy = matches!(
+            self.moveloop.occupation,
+            Some(Occupation::Searching | Occupation::Waiting)
+        );
+        if new < old && was != now && matches!(now, H::Hungry | H::Weak) && busy {
+            self.stop_occupation(ev);
+        }
+    }
+
+    /// C `hitmu` and `missmu` end with `stop_occupation`: a monster's melee
+    /// attack on the hero, hit or miss, interrupts her (unless it ended the
+    /// game).
+    // C: mhitu.c hitmu, missmu
+    pub(crate) fn attacked_hero(&mut self, defender: ActorId, events: &mut Vec<GameEvent>) {
+        if defender == self.player_id && self.ending.game.is_none() {
+            self.stop_occupation(events);
+        }
+    }
+}

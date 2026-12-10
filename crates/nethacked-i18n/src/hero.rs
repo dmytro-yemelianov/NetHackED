@@ -1,6 +1,7 @@
 //! Hero progression and endings messages. Owned by the sim lane (M2).
 use crate::Messages;
 use nethacked_types::{BreathType, DoorState, Locale};
+mod occupation;
 
 impl Messages {
     /// C `lock.c doopen_indir`: the door did not give way.

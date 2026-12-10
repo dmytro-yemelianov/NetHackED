@@ -201,6 +201,7 @@ impl SimulationWorld {
             }
         }
         events.extend(out.events);
+        self.hunger_interrupts(old, new, events);
         if !was_dead && out.actor.is_some_and(|a| a.dead) {
             events.extend(self.starved());
         }
