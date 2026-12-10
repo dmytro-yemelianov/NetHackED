@@ -133,6 +133,19 @@ pub fn keymap_json() -> String {
     serde_json::Value::Object(map).to_string()
 }
 
+/// C `sdir`: `[[key, "West", dx, dy], ...]` from the generated table.
+#[wasm_bindgen]
+pub fn direction_keys_json() -> String {
+    let rows: Vec<serde_json::Value> = nethacked_data::commands::DIRECTION_KEYS
+        .iter()
+        .map(|(k, d)| {
+            let (dx, dy) = d.delta();
+            serde_json::json!([k.to_string(), d, dx, dy])
+        })
+        .collect();
+    serde_json::Value::Array(rows).to_string()
+}
+
 /// The `Command` of a C command name as JSON, or `{"Unknown": <engine text>}`.
 #[wasm_bindgen]
 pub fn command_for_name_json(name: &str, locale: &str) -> String {
@@ -217,6 +230,17 @@ mod tests {
             serde_json::json!({"Refused":{"message":"Never mind."}})
         );
         assert_eq!(v["pages"], serde_json::json!(["Never mind."]));
+    }
+
+    #[test]
+    fn direction_keys_come_from_the_table() {
+        let v: Value = serde_json::from_str(&direction_keys_json()).unwrap();
+        assert_eq!(v[0], serde_json::json!(["h", "West", -1, 0]));
+        assert!(v
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!(["<", "Up", 0, 0])));
+        assert_eq!(v.as_array().unwrap().len(), 10);
     }
 
     #[test]
