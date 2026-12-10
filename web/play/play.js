@@ -5,7 +5,7 @@
 import { wasm, BASE, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
 import { STR, ROLES } from './strings.js';
-import { KEYMAP, arrowKey, keyLabel, run, showInventory, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
+import { KEYMAP, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
 const { WasmGameSession, WasmPack } = wasm;
 
@@ -78,11 +78,7 @@ function playKey(key) {
   const cmd = KEYMAP[key];
   if (!cmd && key === '?') openPages(helpPages());
   else if (!cmd && key === '#') startExt();
-  else if (cmd === 'inventory') showInventory();
-  else if (cmd === 'prevmsg') {
-    state.prev = null;
-    prevMessage();
-  } else if (cmd) run(cmd);
+  else if (cmd) runCommand(cmd);
   else if (key !== 'Escape') state.message = STR.unknown(keyLabel(key));
 }
 

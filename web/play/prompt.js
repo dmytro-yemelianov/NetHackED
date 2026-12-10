@@ -4,6 +4,7 @@ import { wasm, LANG } from './env.js';
 import { state } from './state.js';
 import { COLS, STR } from './strings.js';
 import { cursorStart, cursorKey } from './cursor.js';
+import { DIRS, SELF_KEYS } from './dirs.js';
 
 export const KEYMAP = JSON.parse(wasm.keymap_json());
 const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
@@ -15,6 +16,16 @@ export function keyLabel(k) {
   if (c < 0x20) return `^${String.fromCharCode(c + 64)}`;
   if (c >= 0x80 && c <= 0xff) return `M-${String.fromCharCode(c & 0x7f)}`;
   return k;
+}
+
+// A command from a key or the # line. The inventory and ^P are shown by the
+// page, as the terminal does: the engine's reply for them is empty or the whole ring.
+export function runCommand(cmd) {
+  if (cmd === 'inventory') showInventory();
+  else if (cmd === 'prevmsg') {
+    state.prev = null;
+    prevMessage();
+  } else run(cmd);
 }
 
 const kindName = (kind) => (typeof kind === 'string' ? kind : Object.keys(kind)[0]);
@@ -36,13 +47,15 @@ export function run(command, answers = []) {
 }
 
 function showPages(pages, over) {
-  state.messages = [...pages];
   if (over) {
+    state.messages = [...pages];
     if (state.messages.length) state.messages[state.messages.length - 1] += ` ${STR.more}`;
-    state.messages.push(STR.die);
+    state.messages.push(STR.newGame);
     state.mode = 'over';
-  } else if (state.messages.length === 1) {
-    state.message = state.messages.shift();
+  } else {
+    // C: the last page stays on the top line and the next key is a command.
+    state.messages = pages.slice(0, -1);
+    state.message = pages.at(-1) ?? '';
   }
 }
 
@@ -112,12 +125,9 @@ function itemKey(key, item) {
 }
 
 function dirKey(key) {
-  const walk = KEYMAP[key]?.move;
   if (key === '?') return;
-  if (walk) answer({ Direction: walk });
-  else if (key === '<') answer({ Direction: 'Up' });
-  else if (key === '>') answer({ Direction: 'Down' });
-  else if (key === '.' || key === 's') answer({ Direction: 'None' });
+  if (DIRS[key]) answer({ Direction: DIRS[key][0] });
+  else if (SELF_KEYS.includes(key)) answer({ Direction: 'None' });
   else answer('Cancel');
 }
 
@@ -149,7 +159,7 @@ export function extKey(key) {
     state.pending = null;
     const cmd = JSON.parse(wasm.command_for_name_json(name, LANG));
     if (cmd.Unknown) state.message = cmd.Unknown;
-    else if (name) run(cmd);
+    else if (name) runCommand(cmd);
     else state.message = '';
   });
 }
