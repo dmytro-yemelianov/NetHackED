@@ -3,6 +3,7 @@
 import { wasm, LANG } from './env.js';
 import { state } from './state.js';
 import { COLS, STR } from './strings.js';
+import { cursorStart, cursorKey } from './cursor.js';
 
 export const KEYMAP = JSON.parse(wasm.keymap_json());
 const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
@@ -28,6 +29,7 @@ export function run(command, answers = []) {
   const { reply, pages } = out;
   state.mode = 'play';
   state.pending = null;
+  state.cursor = null;
   if (reply.Ask) return ask(command, answers, reply.Ask);
   if (reply.Refused) state.message = pages[0] || '';
   else showPages(pages, reply.Done.observation.is_game_over);
@@ -46,8 +48,9 @@ function showPages(pages, over) {
 
 function ask(command, answers, prompt) {
   const kind = kindName(prompt.kind);
-  // Position and Menu are answered "Cancel" until they have a UI.
-  if (kind === 'Position' || kind === 'Menu') return run(command, [...answers, 'Cancel']);
+  // A Menu that takes several choices is still answered "Cancel".
+  if (kind === 'Menu' && prompt.kind.Menu.mode === 'Any') return run(command, [...answers, 'Cancel']);
+  if (kind === 'Position') cursorStart();
   state.mode = 'prompt';
   state.pending = { command, answers, prompt, kind, text: '' };
   state.message = promptLine();
@@ -77,8 +80,27 @@ export function promptKey(key) {
   if (key === 'Escape') return answer('Cancel');
   if (kind === 'Item') return itemKey(key, prompt.kind.Item);
   if (kind === 'Direction') return dirKey(key);
+  if (kind === 'Position') return positionKey(key);
+  if (kind === 'Menu') return menuKey(key, prompt.kind.Menu.items);
   if (kind === 'YesNo') return key.length === 1 && prompt.kind.YesNo.choices.includes(key) ? answer({ YesNo: key }) : undefined;
   return textKey(key, (text) => answer({ Text: text }));
+}
+
+function positionKey(key) {
+  const at = cursorKey(key);
+  if (at) answer({ Position: at });
+}
+
+function menuKey(key, items) {
+  const i = key.length === 1 ? items.findIndex((it) => it.keys.includes(key)) : -1;
+  if (i >= 0) answer({ Menu: [i] });
+}
+
+// The lines of a pending single-choice menu, drawn like an overlay window.
+export function menuLines() {
+  const p = state.mode === 'prompt' && state.pending;
+  if (!p || p.kind !== 'Menu') return null;
+  return [p.prompt.text, '', ...p.prompt.kind.Menu.items.map((it) => `${it.keys[0] ?? ' '} - ${it.text}`)];
 }
 
 function itemKey(key, item) {

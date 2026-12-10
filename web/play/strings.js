@@ -3,9 +3,7 @@ import { LANG, UI } from './env.js';
 export const COLS = 80;
 export const ROWS = 24;
 
-export const ROLE = { text: 0, hero: 1, monster: 2, gold: 3, item: 4, stairs: 5, door: 6, wall: 7, water: 8, message: 9, accent: 10 };
-export const CLASS_ROLE = { 'c-hero': ROLE.hero, 'c-mon': ROLE.monster, 'c-gold': ROLE.gold, 'c-item': ROLE.item,
-  'c-stair': ROLE.stairs, 'c-door': ROLE.door, 'c-wall': ROLE.wall, 'c-water': ROLE.water };
+export const ROLE = { text: 0, hero: 1, monster: 2, gold: 3, item: 4, stairs: 5, door: 6, wall: 7, water: 8, message: 9, accent: 10, dim: 11 };
 
 // Text the page draws itself (engine messages are localized by the engine).
 export const STR = {
