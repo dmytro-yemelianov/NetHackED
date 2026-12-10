@@ -95,10 +95,8 @@ impl SimulationWorld {
             if let Some(message) =
                 crate::passive_afflictions::fatal_message(&affliction_result, self.locale)
             {
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.is_dead = true;
-                }
                 events.push(message);
+                events.extend(self.end_by_affliction(&affliction_result));
             }
 
             // C allmain.c: nh_timeout precedes regen_hp, which precedes
@@ -126,6 +124,11 @@ impl SimulationWorld {
     /// One raw current-Rust metabolic phase; caller owns turn scheduling.
     pub(crate) fn tick_passive_metabolism(&mut self, events: &mut Vec<GameEvent>) {
         use crate::passive_metabolism::{self as law, Actor};
+        let was_dead = self
+            .arena
+            .actors
+            .get(self.player_id)
+            .is_some_and(|a| a.is_dead);
         let actor = self.arena.actors.get(self.player_id).map(|a| Actor {
             hp: a.hp,
             dead: a.is_dead,
@@ -144,6 +147,9 @@ impl SimulationWorld {
             }
         }
         events.extend(out.events);
+        if !was_dead && out.actor.is_some_and(|a| a.dead) {
+            events.extend(self.starved());
+        }
     }
 
     /// NetHack-5.0.0_Released allmain.c:625-679, ordinary-form natural branch.
@@ -178,7 +184,7 @@ impl SimulationWorld {
             return;
         }
         let level = actor.level;
-        let con = self.hero_attr(crate::progress::A_CON);
+        let con = self.acurr(crate::attributes::Attr::Con);
         let heal = natural_hp_heal(level, con, |bound| self.rng.random_range(0..bound));
         let hero = self.arena.actors.get_mut(self.player_id).unwrap();
         hero.hp = hero.hp.saturating_add(heal).min(hero.max_hp);

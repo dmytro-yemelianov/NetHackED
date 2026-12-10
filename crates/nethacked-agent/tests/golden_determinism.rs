@@ -2,6 +2,10 @@
 //! rebaselined on 2026-10-06 for the user-approved C-correct sampled-HP migration.
 //! Arena runs were rebaselined again for approved item initialization/RNG draws.
 //! All three families were rebaselined on 2026-10-07 for user-approved P04-P10 gameplay.
+//! Arena runs and bestiary combat were rebaselined on 2026-12-10 for M2 S1a,
+//! the C end of the game (end.c done/done_in_by). All three families were
+//! rebaselined on 2026-12-10 for M2 S1c: C starting HP and Pw (u_init.c), the
+//! kill message before the level-up (mon.c xkilled) and C level changes.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -42,21 +46,21 @@ const DIRS: [Direction; 8] = [
 ];
 
 const EXPECTED_RUNS: [u64; 4] = [
-    2_228_682_572_056_874_257,
-    1_092_902_970_258_507_207,
-    13_826_362_149_808_501_255,
-    8_647_613_173_857_399_611,
+    13_273_613_714_785_430_693,
+    10_399_873_980_636_749_281,
+    17_142_949_884_868_451_467,
+    8_422_150_327_552_129_661,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
-    4_505_381_605_404_160_040,
+    16_919_173_418_995_061_372,
     16_404_326_233_539_671_115,
-    4_854_647_680_356_389_716,
-    5_243_846_113_459_432_278,
+    2_752_831_590_190_401_730,
+    14_523_667_300_766_447_954,
     5_728_931_081_618_051_660,
     15_473_132_434_245_572_347,
-    13_037_250_685_169_951_399,
+    10_874_193_989_856_383_025,
     10_846_450_416_020_385_359,
-    5_002_529_615_800_054_102,
+    497_788_044_382_939_248,
 ];
 
 #[test]
@@ -160,9 +164,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_186_754_756_734_083_792,
-    10_326_893_795_974_258_077,
-    1_764_914_419_651_649_729,
+    13_730_426_207_749_367_205,
+    1_326_836_795_237_001_396,
+    15_270_888_863_811_686_303,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

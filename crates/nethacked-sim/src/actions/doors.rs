@@ -1,12 +1,11 @@
 //! Door opening, closing, kicking, and manual melee attack actions.
 
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::inventory::capacity_strength;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, Tile};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::progress::{A_CON, A_DEX, A_STR};
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -49,7 +48,7 @@ impl SimulationWorld {
                 new_state: state,
             });
         } else {
-            self.exercise(A_STR, true, events);
+            self.exercise(Attr::Str, true, events);
             let text = Messages::door_resists(self.locale).into();
             events.push(GameEvent::LogMessage { text });
         }
@@ -58,8 +57,7 @@ impl SimulationWorld {
 
     /// `(ACURRSTR + ACURR(A_DEX) + ACURR(A_CON)) / 3`.
     fn door_pull_strength(&self) -> i32 {
-        let str_ = capacity_strength(self.hero_attr(A_STR));
-        (str_ + self.hero_attr(A_DEX) + self.hero_attr(A_CON)) / 3
+        (self.acurrstr() + self.acurr(Attr::Dex) + self.acurr(Attr::Con)) / 3
     }
 
     pub(crate) fn handle_close_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {

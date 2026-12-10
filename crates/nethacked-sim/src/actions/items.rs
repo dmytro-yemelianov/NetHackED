@@ -7,6 +7,7 @@ use nethacked_dungeon::trace_beam_path;
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::{Rng, RngCore};
 
+use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -350,7 +351,7 @@ impl SimulationWorld {
                                 "You quaff the potion of acid. It burns, but you feel less stiff!"
                                     .into(),
                         });
-                    } else {
+                    } else if !self.quaff_attribute_potion(&item, &mut events) {
                         events.push(GameEvent::LogMessage {
                             text: format!("You quaff the {}. It tastes like water.", item.name),
                         });
@@ -569,18 +570,16 @@ impl SimulationWorld {
                                         &wand_name,
                                     );
                                     let dmg: i32 = (0..dice).map(|_| self.rnd(k) as i32).sum();
-                                    if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                        p.hp = p.hp.saturating_sub(dmg.max(0) as u32);
-                                        if p.hp == 0 {
-                                            p.is_dead = true;
-                                        }
-                                    }
                                     events.push(GameEvent::LogMessage {
                                         text: nethacked_i18n::Messages::wand_exploded(
                                             &wand_name,
                                             self.locale,
                                         ),
                                     });
+                                    let half = self.hero_has_half_physical_damage();
+                                    let dmg = crate::world::maybe_half_phys(dmg, half);
+                                    let killer = Killer::an(crate::world::EXPLODING_WAND_KILLER);
+                                    self.losehp(dmg, killer, &mut events);
                                 }
                                 nethacked_types::RechargeResult::Success(new_w) => {
                                     if let Some(w_mut) = self.arena.items.get_mut(wid) {

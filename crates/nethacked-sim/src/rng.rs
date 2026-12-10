@@ -20,6 +20,9 @@ impl SimulationWorld {
         if x == 0 {
             return 0;
         }
+        if let Some(v) = self.raw_next() {
+            return (v % u64::from(x)) as u32;
+        }
         self.rng.random_range(0..x)
     }
 
@@ -32,6 +35,9 @@ impl SimulationWorld {
         }
         if x == 0 {
             return 0;
+        }
+        if let Some(v) = self.raw_next() {
+            return (v % u64::from(x)) as u32 + 1;
         }
         self.rng.random_range(1..=x)
     }
@@ -99,6 +105,18 @@ impl SimulationWorld {
     #[track_caller]
     fn taped(&mut self, func: &str, args: &[i64]) -> Option<i64> {
         self.tape.take(func, args)
+    }
+
+    /// The next raw draw, if any are attached.
+    #[cfg(feature = "oracle")]
+    fn raw_next(&mut self) -> Option<u64> {
+        self.raw.next()
+    }
+
+    #[cfg(not(feature = "oracle"))]
+    #[inline(always)]
+    fn raw_next(&mut self) -> Option<u64> {
+        None
     }
 
     #[cfg(not(feature = "oracle"))]

@@ -265,10 +265,17 @@ pub struct SimulationWorld {
     /// Hero attributes and experience (C `u.acurr`, `u.uexp`, `u.uhpinc`).
     #[serde(default)]
     pub progress: crate::progress::HeroProgress,
+    /// C `u.umoney0`, `u.umortality`, `mvitals[].died` and the end of the game.
+    #[serde(default)]
+    pub ending: crate::end::EndState,
     /// C draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
     pub(crate) tape: crate::oracle::Tape,
+    /// Raw 64-bit draws that replace the primitive draw (oracle tests; never saved).
+    #[cfg(feature = "oracle")]
+    #[serde(skip)]
+    pub(crate) raw: crate::oracle::RawDraws,
 }
 
 /// The sim's fallback starting alignment record when a role definition is missing
@@ -374,13 +381,11 @@ impl SimulationWorld {
             50
         };
 
-        // Nutrition & Mana by role
         let player_nutrition = 900i32;
-        let (player_pw, player_max_pw, known_spells) = match config.role {
-            RoleId::Wizard => (25, 25, vec![(SpellKind::ForceBolt, 20000)]),
-            RoleId::Healer => (20, 20, vec![(SpellKind::CureLightWounds, 20000)]),
-            RoleId::Knight | RoleId::Monk => (10, 10, Vec::new()),
-            _ => (5, 5, Vec::new()),
+        let known_spells = match config.role {
+            RoleId::Wizard => vec![(SpellKind::ForceBolt, 20000)],
+            RoleId::Healer => vec![(SpellKind::CureLightWounds, 20000)],
+            _ => Vec::new(),
         };
 
         // Spawn starter food in player's pack
@@ -540,8 +545,8 @@ impl SimulationWorld {
             billing: BillingState::default(),
             player_gold,
             player_nutrition,
-            player_pw,
-            player_max_pw,
+            player_pw: 0,
+            player_max_pw: 0,
             known_spells,
             divine_state: nethacked_types::DivineState::default(),
             divine_protection: 0,
@@ -579,8 +584,11 @@ impl SimulationWorld {
             genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),
             progress: crate::progress::HeroProgress::default(),
+            ending: crate::end::EndState::new(player_gold),
             #[cfg(feature = "oracle")]
             tape: Default::default(),
+            #[cfg(feature = "oracle")]
+            raw: Default::default(),
         };
         for id in starting_items {
             let Some(item) = sim.arena.items.get(id) else {
@@ -596,7 +604,7 @@ impl SimulationWorld {
                 }
             }
         }
-        sim.init_hero_attributes();
+        sim.u_init();
         sim.recompute_hero_ac();
         sim
     }
@@ -1303,18 +1311,13 @@ impl SimulationWorld {
         (visible_tiles, detected_monsters)
     }
 
-    /// Apply damage to the hero without underflow; marks death at 0 HP.
+    /// C `losehp(amount, cause, ...)` (hack.c) on the hero: "You die..." and
+    /// the end at 0 HP. A cause with its own article is `KILLED_BY`.
     pub fn damage_player(&mut self, amount: u32, cause: &str) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.hp = p.hp.saturating_sub(amount);
-            if p.hp == 0 && !p.is_dead {
-                p.is_dead = true;
-                events.push(GameEvent::LogMessage {
-                    text: format!("You die... killed by {cause}."),
-                });
-            }
-        }
+        let n = i32::try_from(amount).unwrap_or(i32::MAX);
+        let killer = self.poison_killer(cause);
+        self.losehp(n, killer, &mut events);
         events
     }
 
@@ -1590,7 +1593,7 @@ impl SimulationWorld {
             if let Some(hero) = self.arena.actors.get(self.player_id) {
                 if !hero.intrinsics.magic_resistance {
                     say(events, "You feel your life force draining away...");
-                    self.damage_player(hero.hp, "touch of death");
+                    events.extend(self.damage_player(hero.hp, "the touch of death"));
                     return;
                 }
             }
@@ -1707,7 +1710,7 @@ pub fn maybe_half_phys(dmg: i32, half: bool) -> i32 {
 }
 
 /// C `svk.killer.format` values (`hack.h:602-604`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum KillerFormat {
     /// `KILLED_BY_AN`
     KilledByAn,
@@ -1731,8 +1734,8 @@ pub enum LoseHpOutcome {
     /// untouched (`rehumanize` -> `polyman`, `polyself.c:1367-1418`).
     Rehumanized,
     /// Unpolymorphed death (`hack.c:4282-4288`): "You die..." was emitted.
-    /// Terminal: the sim has no returning-lifesave branch. The killer is
-    /// returned, never persisted.
+    /// Terminal for the backfire; the caller ends the game with the killer
+    /// ([`SimulationWorld::end_after_backfire`]).
     Died {
         killer: String,
         format: KillerFormat,
