@@ -23,7 +23,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `^X` attributes | insight.c:2009 doattributes | ❌ MISSING | no match for grep `doattributes\|enlighten` in frontends | No character sheet |
 | `@` autopickup toggle | options.c:9295 dotogglepickup | ❌ MISSING | no match for grep `autopickup` | No autopickup at all |
 | `C` / `#call` | do_name.c:499 docallcmd | ❌ MISSING | TUI `C` opens conducts (keys.rs:149); no match for grep `#call` | Cannot type-name unidentified items |
-| `Z` cast | spell.c docast | 🟡 PARTIAL | TUI `x` casts spell index 0 in last move dir (keys.rs:170-173); web `x` dir prompt, no spell menu (play.js:119) | Only first spell usable; key differs from C (`x` is swap in C); Cancel at the direction is Refused `""`, while C releases the energy; the spell menu (Menu prompt) is not drawn yet; it cancels, so T2 must draw it; the browser answers the cast spell menu `Cancel` until W2, so no spell can be picked |
+| `Z` cast | spell.c docast | 🟡 PARTIAL | TUI `x` casts spell index 0 in last move dir (keys.rs:170-173); web `x` dir prompt, no spell menu (play.js:119) | the menu shows names only (no level/fail columns); Cancel at the direction is Refused `""`, while C releases the energy; the terminal and the browser answer the spell menu `Cancel` until T2/W2, so no spell can be picked |
 | `M-c` / `#chat` | sounds.c dotalk | ❌ MISSING | no match for grep `chat` | Cannot talk to priests, shopkeepers, Oracle |
 | `v` chronicle | insight.c:2532 do_gamelog | ❌ MISSING | no match for grep `gamelog\|chronicle` | No journal of major events |
 | `c` close door | lock.c doclose | ✅ PRESENT | TUI closes first adjacent open door, no direction (main.rs:905, 278); web no key | Wrong door may close |
@@ -55,7 +55,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `#loot` (M-l) / `#tip` (M-T) | pickup.c doloot / dotip | ❌ MISSING | `PutInContainer`/`TakeFromContainer` exist (actions/mod.rs:44-51) but no frontend key or parse_action name | Containers/bags cannot be used by players |
 | `#monster` (M-m) | polyself.c domonability | ❌ MISSING | no match | Poly abilities unusable |
 | `#name` (M-n) | do_name.c:199/290 | ❌ MISSING | no match for grep `christen\|do_oname` | Cannot name pets/objects/artifacts (no Sting/Orcrist naming) |
-| `#offer` (M-o) | pray.c dosacrifice | 🟡 PARTIAL | TUI `S` = `Sacrifice(0)` (keys.rs:166); web `S` item prompt | TUI offers first item; key differs from C; the floor food/corpse question `There is X here; eat it?` is not asked; works through `M-o` and `#offer`; Alt may not reach macOS Terminal; only `#offer` is sure |
+| `#offer` (M-o) | pray.c dosacrifice | 🟡 PARTIAL | TUI `S` = `Sacrifice(0)` (keys.rs:166); web `S` item prompt | the floor food/corpse question `There is X here; eat it?` is not asked; works through `M-o` and `#offer`; Alt may not reach macOS Terminal; only `#offer` is sure |
 | `o` open door | lock.c doopen | ✅ PRESENT | TUI first adjacent closed door (main.rs:903); web no key | Wrong door may open (UNSURE whether walking into a door opens it) |
 | `O` options | options.c:8796 doset | ❌ MISSING | no in-game options; only CLI `--lang/--seed/--pack` (tui main.rs:1290-1329), URL `?lang/?seed/?pack`, F2-F4 pixel toggles (play.js:398) | No in-game settings |
 | `^O` overview | dungeon.c:3305 dooverview | ❌ MISSING | no match for grep `overview` in frontends | No dungeon summary |
