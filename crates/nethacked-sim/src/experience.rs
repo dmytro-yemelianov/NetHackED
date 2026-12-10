@@ -37,7 +37,8 @@ impl SimulationWorld {
     }
 
     /// C `u_init_misc`: `newhp()` and `newpw()` at level 0, the spell floor
-    /// of `u_init_skills_discoveries`, then `init_attr`.
+    /// of `u_init_skills_discoveries`, then `init_attr`; then C's
+    /// `moveloop_preamble` for a new game.
     // C: u_init.c u_init_misc, u_init_skills_discoveries
     pub(crate) fn u_init(&mut self) {
         let hp = self.newhp_at(0);
@@ -48,6 +49,7 @@ impl SimulationWorld {
         self.set_uhp(hp, hp);
         (self.player_pw, self.player_max_pw) = (pw, pw);
         self.init_hero_attributes();
+        self.moveloop_preamble();
     }
 
     fn roll_advance(&mut self, role: &Advance, race: &Advance, level: u32, xlev: u32) -> i32 {

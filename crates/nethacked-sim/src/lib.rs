@@ -16,6 +16,7 @@ mod memory;
 mod monster_generation;
 mod monster_turn;
 pub mod monsters;
+pub mod moveloop;
 pub mod object_timers;
 #[cfg(feature = "oracle")]
 pub mod oracle;
@@ -34,6 +35,7 @@ pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
 pub use attributes::{attr_text, Attr};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
+pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
 };

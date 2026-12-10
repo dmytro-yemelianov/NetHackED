@@ -268,6 +268,9 @@ pub struct SimulationWorld {
     /// C `u.umoney0`, `u.umortality`, `mvitals[].died` and the end of the game.
     #[serde(default)]
     pub ending: crate::end::EndState,
+    /// C's turn-loop context: seer turn, count, debug flags.
+    #[serde(default)]
+    pub moveloop: crate::moveloop::MoveLoop,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -581,6 +584,7 @@ impl SimulationWorld {
             conducts: nethacked_types::ConductTracker::default(),
             progress: crate::progress::HeroProgress::default(),
             ending: crate::end::EndState::new(player_gold),
+            moveloop: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

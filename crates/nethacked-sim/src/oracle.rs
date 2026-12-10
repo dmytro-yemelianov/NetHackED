@@ -152,7 +152,9 @@ fn num<T: std::str::FromStr>(s: &str) -> T {
 }
 
 /// Sets the hero's HP, Pw, level, experience, attributes, nutrition, moves
-/// and Luck from the trace header.
+/// and Luck from the trace header, C's debug flags (`mongen`, `hunger`) and
+/// the seer turn, which C drew before the recording: the moves of the
+/// trace's first `allmain.c:415` draw.
 ///
 /// # Panics
 ///
@@ -187,6 +189,23 @@ pub fn hero_from_header(world: &mut SimulationWorld, t: &Trace) {
     world.player_nutrition = num(h("nutrition"));
     world.scheduler.turn = num(h("moves"));
     world.player_luck = num(h("luck"));
+    let flags = t.header.get("debug_flags").map_or("", String::as_str);
+    world.moveloop.debug_mongen = flags.contains("mongen=off");
+    world.moveloop.debug_hunger = flags.contains("hunger=off");
+    world.moveloop.seer_turn = seer_turn(t, world.scheduler.turn);
+}
+
+/// The moves at the trace's first `seer_turn` draw (each turn draws once
+/// at `maybe_generate_rnd_mon`); `u64::MAX` if it has none.
+fn seer_turn(t: &Trace, mut moves: u64) -> u64 {
+    for d in draws(t) {
+        if d.site.starts_with("maybe_generate_rnd_mon ") {
+            moves += 1;
+        } else if d.site == "moveloop_core allmain.c:415" {
+            return moves;
+        }
+    }
+    u64::MAX
 }
 
 /// The C draws a replay still has to take (`None`: no tape attached).

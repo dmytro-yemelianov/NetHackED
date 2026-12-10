@@ -10,6 +10,9 @@ use rand::{RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
 
+#[path = "support/turn.rs"]
+mod turn;
+
 fn world() -> SimulationWorld {
     let mut sim = SimulationWorld::new_with_character(
         42,
@@ -416,6 +419,7 @@ fn native_public_attack_draws_preserve_c_hp_guard_order_with_and_without_worn_so
     for breath in [false, true] {
         for worn in [false, true] {
             let mut sim = world();
+            turn::quiet(&mut sim);
             let suit = pickup(&mut sim);
             if worn {
                 wear(&mut sim, suit);
@@ -445,6 +449,7 @@ fn native_public_attack_draws_preserve_c_hp_guard_order_with_and_without_worn_so
             };
             // P09 exhausted-round allocation is unconditional even at speed zero.
             expected.random_range(0..12u32);
+            turn::mongen(&mut expected);
             // P05 allmain regeneration follows the attack, drawing only when injured.
             let heal = if worn {
                 0
@@ -455,6 +460,7 @@ fn native_public_attack_draws_preserve_c_hp_guard_order_with_and_without_worn_so
                 )
             };
             let events = sim.step_player_action(ActionAst::Wait);
+            turn::wipe(&mut expected, &sim, sim.scheduler.turn);
             let hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
             assert_eq!(hp, 5000 - if worn { 0 } else { raw - heal }, "{events:?}");
             assert_eq!(sim.rng, expected, "no source-dependent RNG draws");

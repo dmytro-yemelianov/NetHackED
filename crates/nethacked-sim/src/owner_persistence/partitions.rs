@@ -168,6 +168,7 @@ impl NativePartitions {
             conducts,
             progress,
             ending: _,
+            moveloop: _,
             #[cfg(feature = "oracle")]
                 replay: _,
         } = world;
@@ -358,6 +359,7 @@ impl NativePartitions {
             event_log: self.session.event_log,
             max_event_log_len: self.session.max_event_log_len,
             ending: Default::default(),
+            moveloop: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         })

@@ -12,11 +12,10 @@ use nethacked_types::{Alignment, Locale};
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
 
-/// The draws of the level mechanics: `newhp` (attrib.c), `newpw` and
-/// `rndexp` (exper.c). C's per-turn draws (allmain.c), `eatcorpse`'s and the
-/// arrival spot's (mkmaze.c `place_lregion`) are not this slice's.
+/// C's draws without `eatcorpse`'s (eat.c) and the arrival spot's
+/// (mkmaze.c `place_lregion`), which Rust does not make yet.
 fn own_draws(t: &Trace) -> Vec<Draw> {
-    let own = |d: &Draw| matches!(d.file(), "attrib.c" | "exper.c");
+    let own = |d: &Draw| !matches!(d.file(), "eat.c" | "mkmaze.c");
     oracle::draws(t).into_iter().filter(own).collect()
 }
 
@@ -141,11 +140,10 @@ fn quaff(name: &str, buc: Buc, depth: usize) {
     let mut w = world(&t);
     w.depth = depth;
     let idx = carry(&mut w, "potion of gain level", ItemClass::Potion, buc);
-    let draws = own_draws(&t);
-    // The cursed potion draws nothing of its own; with no tape the arrival
-    // spot is Rust's.
-    if !draws.is_empty() {
-        w.attach_tape(draws);
+    // The cursed potion's arrival spot is Rust's (no tape): its draws are
+    // not C's `place_lregion`.
+    if !oracle::draws(&t).iter().any(|d| d.file() == "mkmaze.c") {
+        w.attach_tape(own_draws(&t));
     }
     let events = w.step_player_action(ActionAst::Quaff(idx));
     assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");

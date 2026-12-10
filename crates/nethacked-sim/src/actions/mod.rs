@@ -202,8 +202,6 @@ impl SimulationWorld {
 
         if spent_time {
             self.update_memory(); // the map as the hero sees it after the monsters move
-            self.divine_state.prayer_timeout =
-                nethacked_core::religion::tick_prayer_timeout(self.divine_state.prayer_timeout);
         }
 
         if self.scheduler.turn != turn_before

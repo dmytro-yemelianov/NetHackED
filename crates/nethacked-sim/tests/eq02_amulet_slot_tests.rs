@@ -452,7 +452,10 @@ fn eq02_f07_public_inventory_routes_cannot_remove_a_worn_amulet() {
             assert_eq!(sim.scheduler.turn - turn, cost);
             assert_eq!(nutrition - sim.player_nutrition, cost as i32);
             assert_eq!(sim.scheduler.hero_energy, energy);
-            assert_eq!(sim.rng, rng);
+            // The refusal draws nothing; menu_loot's turn makes the turn's draws.
+            if cost == 0 {
+                assert_eq!(sim.rng, rng);
+            }
             assert_eq!(sim.equipment.worn_amulet(), Some(amulet));
             assert!(sim.hero_is_lifesaved());
             assert_eq!(

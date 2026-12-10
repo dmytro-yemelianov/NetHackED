@@ -352,6 +352,89 @@ impl Messages {
     }
 }
 
+/// The hero's turn (C allmain.c moveloop_core, regen_hp, regen_pw; hack.c
+/// overexert_hp; pickup.c encumber_msg).
+impl Messages {
+    /// C `regen_hp`: `interrupt_multi("You are in full health.")`.
+    pub fn full_health(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You are in full health.",
+            Locale::Uk => "Ви цілком здорові.",
+        }
+    }
+
+    /// C `regen_pw`: `interrupt_multi("You feel full of energy.")`.
+    pub fn full_of_energy(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel full of energy.",
+            Locale::Uk => "Ви сповнені енергії.",
+        }
+    }
+
+    /// C `overexert_hp` at 1 HP: `You("pass out from exertion!")`.
+    pub fn pass_out_from_exertion(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You pass out from exertion!",
+            Locale::Uk => "Ви знепритомнієте від перенапруження!",
+        }
+    }
+
+    /// C `encumber_msg`: the report of a new burden `newcap` (0
+    /// unencumbered .. 5 overloaded), `heavier` than the last one or not;
+    /// `None` when C says nothing. `stagger()` is the plain "stagger".
+    pub fn encumbrance(newcap: usize, heavier: bool, locale: Locale) -> Option<&'static str> {
+        let i = match (heavier, newcap) {
+            (true, 1..=4) => newcap - 1,
+            (true, _) => 4,
+            (false, 0..=3) => newcap + 5,
+            (false, _) => return None,
+        };
+        let (en, uk) = ENCUMBER[i];
+        Some(if locale == Locale::Uk { uk } else { en })
+    }
+}
+
+/// C `pickup.c encumber_msg`: heavier to burdened .. overtaxed, can't even
+/// move, then lighter to unencumbered .. strained; with Ukrainian.
+const ENCUMBER: [(&str, &str); 9] = [
+    (
+        "Your movements are slowed slightly because of your load.",
+        "Ноша трохи сповільнює ваші рухи.",
+    ),
+    (
+        "You rebalance your load.  Movement is difficult.",
+        "Ви перерозподіляєте ношу.  Рухатися важко.",
+    ),
+    (
+        "You stagger under your heavy load.  Movement is very hard.",
+        "Ви хитаєтеся під важкою ношею.  Рухатися дуже важко.",
+    ),
+    (
+        "You can barely move a handspan with this load!",
+        "З такою ношею ви ледве можете зрушити на п'ядь!",
+    ),
+    (
+        "You can't even move a handspan with this load!",
+        "З такою ношею ви не можете зрушити навіть на п'ядь!",
+    ),
+    (
+        "Your movements are now unencumbered.",
+        "Тепер ніщо не сковує ваших рухів.",
+    ),
+    (
+        "Your movements are only slowed slightly by your load.",
+        "Ноша лише трохи сповільнює ваші рухи.",
+    ),
+    (
+        "You rebalance your load.  Movement is still difficult.",
+        "Ви перерозподіляєте ношу.  Рухатися досі важко.",
+    ),
+    (
+        "You stagger under your load.  Movement is still very hard.",
+        "Ви хитаєтеся під ношею.  Рухатися досі дуже важко.",
+    ),
+];
+
 /// The gain and loss words of C `attrib.c *_abil[]`, in Ukrainian.
 const ABILITY_WORDS: &[(&str, &str)] = &[
     ("stealthy", "непомітними"),
