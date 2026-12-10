@@ -3,6 +3,7 @@ import { state, loadScreen } from './state.js';
 import { COLS, ROWS, STR, ROLES, ROLE } from './strings.js';
 import { esc, pad } from './util.js';
 import { menuLines } from './prompt.js';
+import { saves } from './saves.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
 // cells are dimmed, the hero is bold, the getpos cursor is reversed.
@@ -58,7 +59,7 @@ export function statusLines() {
   // Show hunger only when it is not the normal state (canonical English name).
   const hungerState = state.session.get_hunger_state();
   const hunger = hungerState === 'Normal' ? '' : ' ' + (LANG === 'uk' ? state.session.get_localized_hunger_state() : hungerState);
-  const l1 = `${STR.title(name, state.roleLabel)}  ${align}${state.packLabel ? `  [${state.packLabel}]` : ''}`;
+  const l1 = `${state.roleLabel ? STR.title(name, state.roleLabel) : name}  ${align}${state.packLabel ? `  [${state.packLabel}]` : ''}`;
   const hp = `${state.session.get_player_hp()}(${state.session.get_player_max_hp()})`;
   const pw = `${state.session.get_player_pw()}(${state.session.get_player_max_pw()})`;
   const l2 =
@@ -109,7 +110,10 @@ export function pickScreen() {
     '',
   ];
   ROLES.forEach(([, , label, raceLabel], i) => out.push(`    ${String.fromCharCode(97 + i)} - ${label} (${raceLabel})`));
-  out.push('', `    * - ${STR.random}`, '', `  ${STR.pickHint}`);
+  out.push('', `    * - ${STR.random}`);
+  saves().forEach((name, i) => out.push(`    ${i + 1} - ${STR.cont}: ${name}`));
+  out.push('', `  ${STR.pickHint}`);
+  if (state.pickMessage) out.push('', `  ${state.pickMessage}`);
   if (pixel) out.push(`  ${STR.displayKeys}`);
   if (state.packLabel) out.push('', `  ${STR.pack}: ${state.packLabel}`);
   return out.map(pad);

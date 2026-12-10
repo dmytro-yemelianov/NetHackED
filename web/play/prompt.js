@@ -5,6 +5,7 @@ import { state } from './state.js';
 import { COLS, STR } from './strings.js';
 import { cursorStart, cursorKey } from './cursor.js';
 import { DIRS, SELF_KEYS } from './dirs.js';
+import { writeSave } from './saves.js';
 
 export const KEYMAP = JSON.parse(wasm.keymap_json());
 const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
@@ -42,6 +43,7 @@ export function run(command, answers = []) {
   state.pending = null;
   state.cursor = null;
   if (reply.Ask) return ask(command, answers, reply.Ask);
+  if (reply.Saved) return saved(reply.Saved.bytes);
   if (reply.Refused) state.message = pages[0] || '';
   else showPages(pages, reply.Done.observation.is_game_over);
 }
@@ -49,7 +51,7 @@ export function run(command, answers = []) {
 function showPages(pages, over) {
   if (over) {
     state.messages = [...pages];
-    if (state.messages.length) state.messages[state.messages.length - 1] += ` ${STR.more}`;
+    if (state.messages.length) state.messages[state.messages.length - 1] += ` ${state.session.moreLabel()}`;
     state.messages.push(STR.newGame);
     state.mode = 'over';
   } else {
@@ -59,11 +61,19 @@ function showPages(pages, over) {
   }
 }
 
+// C `dosave`: the game is saved and the session has ended.
+function saved(bytes) {
+  writeSave(state.session.get_player_name(), bytes);
+  state.session = null;
+  state.mode = 'pick';
+}
+
 function ask(command, answers, prompt) {
   const kind = kindName(prompt.kind);
   // A Menu that takes several choices is still answered "Cancel".
   if (kind === 'Menu' && prompt.kind.Menu.mode === 'Any') return run(command, [...answers, 'Cancel']);
   if (kind === 'Position') cursorStart();
+  if (kind === 'Page') state.overlay = [...prompt.kind.Page.lines, '', STR.anyKey];
   state.mode = 'prompt';
   state.pending = { command, answers, prompt, kind, text: '' };
   state.message = promptLine();
@@ -78,7 +88,7 @@ function promptLine() {
 const answer = (a) => run(state.pending.command, [...state.pending.answers, a]);
 
 function list(items) {
-  const lines = items.length ? items.map((it) => `${it.letter} - ${it.name}`) : [STR.empty];
+  const lines = items.length ? items.map((it) => `${it.letter} - ${it.name}`) : [state.session.emptyInventoryText()];
   state.overlay = [STR.inventory, '', ...lines, '', STR.anyKey];
 }
 
@@ -87,9 +97,16 @@ export function showInventory() {
   state.mode = 'overlay';
 }
 
+// Any key closes a text window: the engine is answered Cancel.
+function pageKey(send) {
+  state.overlay = null;
+  return send('Cancel');
+}
+
 // One key in a prompt. Esc is Cancel for every kind.
 export function promptKey(key) {
   const { kind, prompt } = state.pending;
+  if (kind === 'Page') return pageKey(answer);
   if (key === 'Escape') return answer('Cancel');
   if (kind === 'Item') return itemKey(key, prompt.kind.Item);
   if (kind === 'Direction') return dirKey(key);
