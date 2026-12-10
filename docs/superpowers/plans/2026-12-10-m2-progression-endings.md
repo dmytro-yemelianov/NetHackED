@@ -632,6 +632,12 @@ Direction::None                                        // `.` and `s` map to it 
 **Decisions:**
 - One kill path: ranged and spell kills go through `on_actor_killed`; the wand's
   second award goes.
+- The hero has no gender today. Add `female` to the hero's state
+  (`#[serde(default)]`; true for a Valkyrie, otherwise what the character
+  config gives, default male; choosing it is M7) for `rank_title` and the
+  welcome lines. Emit the race adjective (`races.toml` has it: "elven") from
+  `gen_rust.py` as `RaceStats.adjective`; the handoff tells the agent lane to
+  use it in `save.rs` `welcome_back` and in `welcome()`.
 - Starting HP and Pw: `newhp()`/`newpw()` at level 0 with race, as `u_init`.
 - `adjabil` sets and clears the hero's intrinsics that exist in Rust and prints
   C's messages; an intrinsic Rust lacks is listed in `gaps:`.
