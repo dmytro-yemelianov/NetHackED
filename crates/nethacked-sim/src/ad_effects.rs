@@ -271,7 +271,7 @@ impl SimulationWorld {
                         capitalize(&attacker.name),
                         poison_subject(attack.at)
                     );
-                    self.poisoned(&reason, typ, events);
+                    self.poisoned(&reason, typ, &attacker.name, events);
                 }
                 dmg
             }
@@ -394,10 +394,10 @@ impl SimulationWorld {
             DamageType::DrainInt => {
                 if self.rn2(3) == 0 && !self.hero_negates(true, events) {
                     self.losexp(Some("intelligence drain"), events);
-                    // Also drain INT via poisoned
                     self.poisoned(
                         &format!("{}'s attack", capitalize(&attacker.name)),
                         crate::progress::A_INT,
+                        &attacker.name,
                         events,
                     );
                 }

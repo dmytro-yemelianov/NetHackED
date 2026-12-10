@@ -183,3 +183,10 @@ pub static DIRECTION_KEYS: &[(char, Direction)] = &[
     ('>', Direction::Down),
     ('<', Direction::Up),
 ];
+
+/// C `spkeys[NHKF_GETDIR_SELF]` and `[NHKF_GETDIR_SELF2]` (src/cmd.c): the `getdir`
+/// keys for the hero's own spot.
+pub static SELF_DIRECTION_KEYS: &[(char, Direction)] = &[
+    ('.', Direction::None),
+    ('s', Direction::None),
+];

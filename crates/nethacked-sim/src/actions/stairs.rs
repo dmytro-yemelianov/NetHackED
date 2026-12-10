@@ -1172,19 +1172,17 @@ impl SimulationWorld {
                                     .get(iid)
                                     .is_some_and(crate::actions::items::is_real_amulet)
                             });
+                    // C goes on to the Planes with the Amulet (M6 adds them);
+                    // without it, `done(ESCAPED)`.
                     if has_amulet {
-                        events.push(GameEvent::Victory);
+                        self.ascend(&mut events);
                         events.push(GameEvent::LogMessage {
                             text: nethacked_i18n::Messages::victory_ascend_amulet(self.locale)
                                 .into(),
                         });
                     } else {
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::celestial_force_bars_escape(
-                                self.locale,
-                            )
-                            .into(),
-                        });
+                        let escaped = crate::end::EndHow::Escaped;
+                        events.extend(self.end_game(escaped, crate::end::Killer::default()));
                     }
                 } else {
                     // Branch level 1 stairs up returning to parent branch

@@ -141,7 +141,15 @@ impl SimulationWorld {
                     text: Messages::gaze_afflicted(mon_name, &format!("{g:?}"), self.locale),
                 });
                 let dmg = if g == GazeType::Petrification { 30 } else { 8 };
-                self.damage_hero(dmg, events);
+                let died = self.damage_hero(dmg, events);
+                if let Some(gazer) = self.arena.actors.get(mon_id).cloned().filter(|_| died) {
+                    let how = if g == GazeType::Petrification {
+                        crate::end::EndHow::Stoning
+                    } else {
+                        crate::end::EndHow::Died
+                    };
+                    self.done_in_by(&gazer, how, events);
+                }
             }
         }
     }
@@ -283,7 +291,8 @@ impl SimulationWorld {
                 text: Messages::dragon_breath(mon_name, &format!("{breath:?}"), dmg, self.locale),
             });
             // C zhitu -> losehp (hack.c:4256): a polymorphed hero rehumanizes.
-            self.damage_hero(i32::try_from(dmg).unwrap_or(i32::MAX), &mut events);
+            let killer = crate::end::Killer::an(Messages::breath_killer(breath));
+            self.losehp(i32::try_from(dmg).unwrap_or(i32::MAX), killer, &mut events);
             if breath == BreathType::Cold
                 && matches!(
                     self.level.get_tile(pc),

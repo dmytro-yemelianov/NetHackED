@@ -5,26 +5,21 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_types::Coord;
 use rand::Rng;
 
+use crate::attributes::Attr;
+use crate::end::{Killer, MAGICAL_EXPLOSION};
 use crate::events::GameEvent;
-use crate::progress::{A_CON, A_STR};
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// Ordinary-form capacity from stored attributes and live levitation.
-    /// Equipment, polymorph, strong steeds, air plane and wounded legs require
-    /// effective-property contexts which are not represented here yet.
+    /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)` and
+    /// levitation; polymorph, steeds, the air plane and wounded legs wait.
     pub fn hero_weight_capacity(&self) -> u32 {
         let levitating = self
             .arena
             .actors
             .get(self.player_id)
             .is_some_and(|hero| hero.intrinsics.levitation);
-        nethacked_core::inventory::weight_cap(
-            nethacked_core::inventory::capacity_strength(self.hero_attr(A_STR)),
-            self.hero_attr(A_CON).clamp(3, 25),
-            levitating,
-            0,
-        )
+        nethacked_core::inventory::weight_cap(self.acurrstr(), self.acurr(Attr::Con), levitating, 0)
     }
 
     /// Owned arena roots include their recursively weighted contents exactly
@@ -33,8 +28,7 @@ impl SimulationWorld {
         nethacked_arena::carried_weight(&self.arena.items, self.player_id)
     }
 
-    /// C `near_capacity` for the ordinary-form contexts above. Tier slowdown
-    /// remains dependent on P09's turn-energy scheduling implementation.
+    /// C `near_capacity` for the ordinary-form contexts above.
     pub fn hero_encumbrance(&self) -> nethacked_core::inventory::EncumbranceTier {
         nethacked_core::inventory::encumbrance_tier(
             self.hero_carried_weight(),
@@ -102,12 +96,12 @@ impl SimulationWorld {
                         text: format!("A surge of celestial energy surges through your veins as you take hold of {name}!"),
                     });
                 }
-
                 if let Some(cost) = self.get_unpaid_cost(item_id) {
                     events.push(GameEvent::LogMessage {
                         text: format!("The shopkeeper says: 'That will be {cost} zorkmids.'"),
                     });
                 }
+                self.encumber_msg(&mut events); // C: allmain.c moveloop_core
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
         } else {
@@ -147,6 +141,7 @@ impl SimulationWorld {
                 events.push(GameEvent::LogMessage {
                     text: format!("You drop the {name}."),
                 });
+                self.encumber_msg(&mut events); // C: do.c dropz
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
         } else {
@@ -300,12 +295,7 @@ impl SimulationWorld {
                     self.arena.destroy_item(container_id);
                     // pickup.c:2693: losehp(d(6, 6), "magical explosion").
                     let damage: u32 = (0..6).map(|_| self.rnd(6)).sum();
-                    if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                        p.hp = p.hp.saturating_sub(damage);
-                        if p.hp == 0 {
-                            p.is_dead = true;
-                        }
-                    }
+                    self.losehp(damage as i32, Killer::an(MAGICAL_EXPLOSION), &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
                     let frozen = self.corpse_freeze_snapshot(item_id);

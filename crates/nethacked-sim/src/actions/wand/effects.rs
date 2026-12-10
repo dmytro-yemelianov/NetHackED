@@ -1,49 +1,18 @@
 //! Existing death and anger consequences expressed through separate authorities.
 use super::WandError;
 use super::{creation::birth_context, ports::*};
-use crate::{
-    object_timers::*,
-    progress::{experience, newuexp},
-    GameEvent,
-};
+use crate::{object_timers::*, progress::experience, GameEvent};
 use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation};
 use nethacked_core::{alignlim, QuestProgress};
-use nethacked_data::{
-    roles::{race_stats, role_stats, Advance},
-    ItemKindId, MonsterSound, MonsterSpeciesId,
-};
+use nethacked_data::{ItemKindId, MonsterSound, MonsterSpeciesId};
 use nethacked_types::{Alignment, Buc};
 
-fn roll_advance<E>(
-    role: &Advance,
-    race: &Advance,
-    level: u32,
-    xlev: u32,
-    rng: &mut impl Random<E>,
-) -> Result<i32, E> {
-    let (fix, rnd) = if level == 0 {
-        (role.infix + race.infix, [role.inrnd, race.inrnd])
-    } else if level < xlev {
-        (role.lofix + race.lofix, [role.lornd, race.lornd])
-    } else {
-        (role.hifix + race.hifix, [role.hirnd, race.hirnd])
-    };
-    let mut value = fix;
-    for r in rnd {
-        if r > 0 {
-            value += rng.sample(WandDraw::SignedDie(r))? as i32;
-        }
-    }
-    Ok(value)
-}
+/// C `xkilled`'s `more_experienced`; the level (`newexplevel`) follows the
+/// zap in `wand_legacy::zap`.
 fn award_experience<E>(
-    player: ActorId,
     victim: &ActorRecord,
-    actors: &mut impl TryActors<E>,
     hero: &mut impl TryHero<E>,
-    rng: &mut impl Random<E>,
     session: &Session<'_>,
-    events: &mut Vec<GameEvent>,
 ) -> Result<(), WandError<E>> {
     let Some(def) = session.ruleset.monster_for_actor(victim) else {
         return Ok(());
@@ -56,51 +25,6 @@ fn award_experience<E>(
         def.has_flag("nasty"),
         def.id == Some(MonsterSpeciesId::MAIL_DAEMON),
     ))?;
-    let level = actors.actor(player)?.map_or(1, |p| p.level);
-    if level >= 30 || hero.experience()? < newuexp(level) {
-        return Ok(());
-    }
-    let Some(role) = role_stats(hero.role_name()?).or_else(|| role_stats("valkyrie")) else {
-        return Ok(());
-    };
-    let race = race_stats(hero.race()?);
-    let mut hp = roll_advance(&role.hp, &race.hp, level, role.xlev, rng)?;
-    if level > 0 {
-        hp += match hero.constitution()? {
-            ..=3 => -2,
-            4..=6 => -1,
-            7..=14 => 0,
-            15..=16 => 1,
-            17 => 2,
-            18 => 3,
-            _ => 4,
-        };
-    }
-    let hp = hp.max(1);
-    let energy = roll_advance(&role.energy, &race.energy, level, role.xlev, rng)?;
-    let energy = match hero.role_name()?.to_ascii_lowercase().as_str() {
-        "priest" | "cleric" | "wizard" => 2 * energy,
-        "healer" | "knight" => (3 * energy) / 2,
-        "barbarian" | "valkyrie" => (3 * energy) / 4,
-        _ => energy,
-    }
-    .max(0);
-    let cap = newuexp(level + 1);
-    let experience = if hero.experience()? >= cap {
-        cap - 1
-    } else {
-        hero.experience()?
-    };
-    let back = if hero.level_max()? < level + 1 {
-        ""
-    } else {
-        "back "
-    };
-    hero.record_level_gain(level, hp, energy, experience)?;
-    actors.gain_level(player, hp as u32, level + 1)?;
-    events.push(GameEvent::LogMessage {
-        text: format!("Welcome {back}to experience level {}.", level + 1),
-    });
     Ok(())
 }
 fn attach<E>(
@@ -167,7 +91,7 @@ pub(super) fn killed<E>(
         return Ok(());
     };
     hero.record_kill()?;
-    award_experience(player, &defender, actors, hero, rng, session, events)?;
+    award_experience(&defender, hero, session)?;
     events.push(GameEvent::LogMessage {
         text: nethacked_i18n::Messages::killed(&defender.name, session.locale),
     });

@@ -2,12 +2,15 @@
 
 pub mod actions;
 mod ad_effects;
+pub mod attributes;
 pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
+pub mod end;
 pub mod events;
 mod exercise;
+mod experience;
 mod item_lifetime;
 mod memory;
 mod monster_generation;
@@ -28,6 +31,8 @@ pub mod world;
 pub use actions::economy::EconomyLedger;
 pub use actions::items::{is_real_amulet, normalize_wish_name};
 pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
+pub use attributes::{attr_text, Attr};
+pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,

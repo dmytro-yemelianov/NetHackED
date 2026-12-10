@@ -171,7 +171,8 @@ fn public_fatal_afflictions_preserve_early_return_and_do_not_regenerate() {
         let mut control = w.rng.clone();
         w.step_player_action(ActionAst::Wait);
         assert!(w.arena.actors[w.player_id].is_dead);
-        assert_eq!(hp(&w), 10);
+        // C end.c done() zeroes the dead hero's HP; nothing regenerates it.
+        assert_eq!(hp(&w), 0);
         assert_eq!(w.hero.afflictions.transient.confused, 2);
         assert_eq!(w.hero.afflictions.transient.helpless, 2);
         assert_eq!(w.rng.next_u64(), control.next_u64());

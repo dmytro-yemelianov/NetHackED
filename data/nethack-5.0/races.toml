@@ -39,6 +39,10 @@ attr_min = { str = 3, int = 3, wis = 3, dex = 3, con = 3, cha = 3 }
 attr_max = { str = 18, int = 20, wis = 20, dex = 18, con = 16, cha = 18 }
 hp_advance = { infix = 1, inrnd = 0, lofix = 0, lornd = 1, hifix = 1, hirnd = 0 }
 energy_advance = { infix = 2, inrnd = 0, lofix = 3, lornd = 0, hifix = 3, hirnd = 0 }
+abilities = [
+  { level = 1, property = "infravision", gain = "", lose = "" },
+  { level = 4, property = "sleep_resistance", gain = "awake", lose = "tired" },
+]
 src = "src/role.c:581"
 
 [[race]]
@@ -59,6 +63,9 @@ attr_min = { str = 3, int = 3, wis = 3, dex = 3, con = 3, cha = 3 }
 attr_max = { str = 118, int = 16, wis = 16, dex = 20, con = 20, cha = 16 }
 hp_advance = { infix = 4, inrnd = 0, lofix = 0, lornd = 3, hifix = 2, hirnd = 0 }
 energy_advance = { infix = 0, inrnd = 0, lofix = 0, lornd = 0, hifix = 0, hirnd = 0 }
+abilities = [
+  { level = 1, property = "infravision", gain = "", lose = "" },
+]
 src = "src/role.c:581"
 
 [[race]]
@@ -79,6 +86,9 @@ attr_min = { str = 3, int = 3, wis = 3, dex = 3, con = 3, cha = 3 }
 attr_max = { str = 68, int = 19, wis = 18, dex = 18, con = 18, cha = 18 }
 hp_advance = { infix = 1, inrnd = 0, lofix = 0, lornd = 1, hifix = 0, hirnd = 0 }
 energy_advance = { infix = 2, inrnd = 0, lofix = 2, lornd = 0, hifix = 2, hirnd = 0 }
+abilities = [
+  { level = 1, property = "infravision", gain = "", lose = "" },
+]
 src = "src/role.c:581"
 
 [[race]]
@@ -98,4 +108,8 @@ attr_min = { str = 3, int = 3, wis = 3, dex = 3, con = 3, cha = 3 }
 attr_max = { str = 68, int = 16, wis = 16, dex = 18, con = 18, cha = 16 }
 hp_advance = { infix = 1, inrnd = 0, lofix = 0, lornd = 1, hifix = 0, hirnd = 0 }
 energy_advance = { infix = 1, inrnd = 0, lofix = 1, lornd = 0, hifix = 1, hirnd = 0 }
+abilities = [
+  { level = 1, property = "infravision", gain = "", lose = "" },
+  { level = 1, property = "poison_resistance", gain = "", lose = "" },
+]
 src = "src/role.c:581"

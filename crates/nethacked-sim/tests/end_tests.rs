@@ -1,0 +1,293 @@
+//! The end of the game (C end.c `done`, `done_in_by`, `savelife`,
+//! `really_done`'s score; exper.c `more_experienced`; mon.c `mondead`'s
+//! `mvitals[].died`), checked against the C death, quit and escape traces
+//! where they show the killer and the score inputs.
+
+use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_sim::oracle::{self, Trace, TraceEvent};
+use nethacked_sim::progress::A_CON;
+use nethacked_sim::{
+    ActionAst, Buc, Coord, EndHow, EndState, GameEvent, ItemKindId, Killer, MonsterSpeciesId,
+    Ruleset, RulesetRef, SimulationWorld, Tile,
+};
+use nethacked_types::{Locale, PetrificationState, SlimingState};
+
+/// A world with the hero alone on her level.
+fn alone(seed: u64) -> SimulationWorld {
+    let mut w = SimulationWorld::new_with_seed(seed);
+    w.set_locale(Locale::En);
+    let pid = w.player_id;
+    let others: Vec<_> = w.arena.actors.iter().map(|(id, _)| id).collect();
+    for id in others.into_iter().filter(|id| *id != pid) {
+        w.arena.destroy_actor(id);
+    }
+    w
+}
+
+fn carry(w: &mut SimulationWorld, kind: ItemKindId) -> ItemId {
+    let at = ItemLocation::CarriedBy(w.player_id);
+    let item = w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed);
+    w.arena.spawn_item(item.expect("item"))
+}
+
+fn hero_at(w: &SimulationWorld) -> Coord {
+    w.arena.actors[w.player_id].coord
+}
+
+fn lines(events: &[GameEvent]) -> Vec<String> {
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    events.iter().filter_map(line).collect()
+}
+
+/// C's tombstone (if any) and end summary, frames stripped, as one string.
+fn summary(t: &Trace) -> String {
+    let win = |e: &TraceEvent| match e {
+        TraceEvent::Win(w) => Some(w.trim().trim_matches('|').trim().to_string()),
+        _ => None,
+    };
+    let text = t
+        .events
+        .iter()
+        .filter_map(win)
+        .collect::<Vec<_>>()
+        .join(" ");
+    let start = text.find("REST").or_else(|| text.find("Farvel"));
+    text[start.expect("summary")..].to_string()
+}
+
+/// The number written right before `word` in C's summary.
+fn number_before(text: &str, word: &str) -> i64 {
+    let head = &text[..text.find(word).expect(word)];
+    head.trim_end().rsplit(' ').next().unwrap().parse().unwrap()
+}
+
+/// Waits until the game ends or `stop` is logged; returns all events.
+fn wait_until(w: &mut SimulationWorld, stop: &str) -> Vec<GameEvent> {
+    let mut events = Vec::new();
+    for _ in 0..10 {
+        events.extend(w.step_player_action(ActionAst::Wait));
+        if w.game_end().is_some() || lines(&events).iter().any(|l| l == stop) {
+            break;
+        }
+    }
+    events
+}
+
+#[test]
+fn death_by_monster_records_killer() {
+    let t = oracle::load("die-jackal-dywypi");
+    let mut w = alone(3);
+    oracle::hero_from_header(&mut w, &t);
+    let jackal = w.spawn_monster_near(MonsterSpeciesId::JACKAL, hero_at(&w));
+    w.arena.actors[jackal.expect("jackal")].is_peaceful = false;
+    let (mut searches, mut events) = (0, Vec::new());
+    while w.game_end().is_none() && searches < 100 {
+        events = w.step_player_action(ActionAst::Search);
+        searches += 1;
+    }
+    let end = w.game_end().expect("the jackal kills her").clone();
+    assert_eq!(end.how, EndHow::Died);
+    assert_eq!(w.killer_text().as_deref(), Some("killed by a jackal"));
+    assert_eq!(lines(&events).last(), oracle::messages(&t).last());
+    assert!(w.arena.actors[w.player_id].is_dead);
+    // C: "killed by a / jackal" on the stone; "on dungeon level 1 with 0
+    // points, and 0 pieces of gold, after 3 moves" for three searches.
+    let c = summary(&t);
+    assert!(c.contains("killed by a jackal"), "{c}");
+    let c_searches = t
+        .events
+        .iter()
+        .filter(|e| **e == TraceEvent::Cmd("key s".into()));
+    let moves: u64 = t.header["moves"].parse().unwrap();
+    let c_moves = number_before(&c, " moves");
+    assert_eq!(c_moves as u64, moves + c_searches.count() as u64 - 1);
+    assert_eq!(end.turn, moves + searches - 1);
+    assert_eq!(end.score, number_before(&c, " points"));
+    assert_eq!(i64::from(end.depth), number_before(&c, " with "));
+}
+
+#[test]
+fn starvation_and_stoning_killers() {
+    let mut w = alone(4243);
+    w.player_nutrition = -1000;
+    wait_until(&mut w, "");
+    assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Starving));
+    assert_eq!(w.killer_text().as_deref(), Some("died of starvation"));
+
+    let mut w = alone(5);
+    w.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 1 });
+    let events = wait_until(&mut w, "");
+    assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Stoning));
+    assert_eq!(w.killer_text().as_deref(), Some("killed by petrification"));
+    assert!(lines(&events).contains(&"You turn to stone...".to_string()));
+
+    let mut w = alone(6);
+    w.hero.afflictions.sliming = Some(SlimingState { turns_remaining: 1 });
+    wait_until(&mut w, "");
+    assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::TurnedSlime));
+    assert_eq!(w.killer_text().as_deref(), Some("turned into green slime"));
+}
+
+#[test]
+fn lifesaving_once() {
+    let mut w = alone(7);
+    let amulet = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING);
+    w.equipment.amulet = Some(amulet);
+    let con = w.hero_attr(A_CON);
+    w.player_nutrition = -1000;
+    let events = wait_until(&mut w, "The medallion crumbles to dust!");
+    let saved = [
+        "You die from starvation.",
+        "But wait...",
+        "Your medallion begins to glow!",
+        "You feel much better!",
+        "The medallion crumbles to dust!",
+    ];
+    let log = lines(&events);
+    let at = log.iter().position(|l| l == saved[0]).expect("starved");
+    assert_eq!(log[at..at + saved.len()], saved.map(String::from));
+    assert!(w.game_end().is_none());
+    let hero = &w.arena.actors[w.player_id];
+    assert!(!hero.is_dead);
+    // C savelife: HP min(max, 50 + 10 * (Con / 2)) after Con loses one.
+    assert_eq!(w.hero_attr(A_CON), con - 1);
+    let givehp = 50 + 10 * ((con - 1) / 2);
+    assert_eq!(hero.hp, hero.max_hp.min(givehp as u32));
+    assert_eq!(w.player_nutrition, 900);
+    assert!(w.equipment.amulet.is_none() && !w.arena.items.contains_key(amulet));
+    assert_eq!(w.ending.umortality, 1);
+
+    w.player_nutrition = -1000;
+    wait_until(&mut w, "");
+    assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Starving));
+    assert_eq!(w.ending.umortality, 2);
+}
+
+fn on_dl1_up_stairs(w: &mut SimulationWorld) {
+    let here = hero_at(w);
+    w.level.set_tile(here, Tile::Stairs { up: true });
+    assert_eq!(w.depth, 1);
+}
+
+#[test]
+fn victory_ends_ascended() {
+    let mut w = alone(8);
+    carry(&mut w, ItemKindId::AMULET_OF_YENDOR);
+    on_dl1_up_stairs(&mut w);
+    let events = w.step_player_action(ActionAst::Ascend);
+    assert!(events.contains(&GameEvent::Victory));
+    assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Ascended));
+    assert_eq!(w.killer_text().as_deref(), Some("ascended"));
+    assert!(!w.arena.actors[w.player_id].is_dead);
+}
+
+#[test]
+fn dl1_up_without_amulet_escapes() {
+    let t = oracle::load("escape-dl1");
+    let mut w = alone(9);
+    oracle::hero_from_header(&mut w, &t);
+    on_dl1_up_stairs(&mut w);
+    let events = w.step_player_action(ActionAst::Ascend);
+    assert_eq!(lines(&events), oracle::messages(&t));
+    let end = w.game_end().expect("escaped").clone();
+    assert_eq!(end.how, EndHow::Escaped);
+    assert_eq!(w.killer_text().as_deref(), Some("escaped"));
+    assert!(!w.arena.actors[w.player_id].is_dead);
+    // C: "You escaped from the dungeon with 0 points, and 0 pieces of gold,
+    // after 2 moves."
+    let c = summary(&t);
+    assert_eq!(end.score, number_before(&c, " points"));
+    assert_eq!(end.turn as i64, number_before(&c, " moves"));
+}
+
+#[test]
+fn score_matches_c_formula() {
+    let end = |how: EndHow, depth: usize| {
+        let mut w = alone(10);
+        (w.progress.urexp, w.ending.umoney0, w.player_gold) = (1000, 50, 500);
+        w.depth = depth;
+        w.end_game(how, Killer::an("soldier ant"));
+        let end = w.game_end().expect("ended");
+        (end.score, end.deepest)
+    };
+    // gain 450, less a tenth: 405; 50 * 24 = 1200; 1000 * (25 - 20) = 5000.
+    assert_eq!(end(EndHow::Died, 25), (1000 + 405 + 1200 + 5000, 25));
+    // Ascension keeps the tenth and doubles the total.
+    assert_eq!(
+        end(EndHow::Ascended, 25),
+        (2 * (1000 + 450 + 1200 + 5000), 25)
+    );
+    // Below level 30 the bonus stops at 10,000.
+    assert_eq!(end(EndHow::Escaped, 35), (1000 + 450 + 1700 + 10_000, 35));
+
+    let t = oracle::load("quit-dywypi");
+    let mut w = alone(11);
+    oracle::hero_from_header(&mut w, &t);
+    w.end_game(EndHow::Quit, Killer::default());
+    let c = summary(&t);
+    let end = w.game_end().expect("quit");
+    assert_eq!(end.score, number_before(&c, " points"));
+    assert_eq!(end.turn as i64, number_before(&c, " move."));
+    assert_eq!(w.killer_text().as_deref(), Some("quit"));
+}
+
+#[test]
+fn vanquished_counts_by_species() {
+    let mut w = alone(12);
+    for species in [
+        MonsterSpeciesId::NEWT,
+        MonsterSpeciesId::JACKAL,
+        MonsterSpeciesId::JACKAL,
+    ] {
+        let id = w.spawn_monster_near(species, hero_at(&w)).expect("spawned");
+        w.arena.actors[id].hp = 1;
+        w.arena.actors[id].is_peaceful = false;
+        for _ in 0..50 {
+            let Some(mon) = w.arena.actors.get(id).filter(|m| !m.is_dead) else {
+                break;
+            };
+            w.step_player_action(ActionAst::MeleeAttack(mon.coord));
+        }
+    }
+    let got = w.vanquished();
+    assert_eq!(got, vec![("jackal".into(), 2), ("newt".into(), 1)]);
+    // C more_experienced(exp, 0): the score grows by four times the experience.
+    assert!(w.progress.exp > 0);
+    assert_eq!(w.score_experience(), 4 * w.progress.exp as i64);
+}
+
+#[test]
+fn old_save_without_game_end_loads() {
+    let w = SimulationWorld::new_with_seed(13);
+    let mut v = serde_json::to_value(&w).unwrap();
+    v.as_object_mut().unwrap().remove("ending");
+    v["progress"].as_object_mut().unwrap().remove("urexp");
+    let json = serde_json::to_string(&v).unwrap();
+    let rs = Ruleset::vanilla();
+    let back = SimulationWorld::from_save_json(&json, rs.clone(), &RulesetRef::vanilla()).unwrap();
+    assert_eq!(back.ending, EndState::default());
+    assert!(back.game_end().is_none());
+    assert_eq!(back.score_experience(), 0);
+
+    let mut w = alone(14);
+    w.end_game(EndHow::Escaped, Killer::default());
+    let json = w.to_save_json().unwrap();
+    let back = SimulationWorld::from_save_json(&json, rs, &RulesetRef::vanilla()).unwrap();
+    assert_eq!(back.game_end(), w.game_end());
+}
+
+#[test]
+fn no_turn_after_the_end() {
+    let mut w = alone(15);
+    w.end_game(EndHow::Quit, Killer::default());
+    let turn = w.scheduler.turn;
+    for action in [ActionAst::Wait, ActionAst::Search, ActionAst::Ascend] {
+        assert!(w.step_player_action(action).is_empty());
+    }
+    assert_eq!(w.scheduler.turn, turn);
+    assert!(w.end_game(EndHow::Died, Killer::an("jackal")).is_empty());
+    assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Quit));
+}

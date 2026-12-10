@@ -505,6 +505,28 @@ def c_array(path, decl):
     die(f"{path.name}: unterminated {decl}")
 
 
+def innate_abilities():
+    """C `*_abil[]` (attrib.c): `{ ulevel, &H<prop>, gainstr, losestr }` by role/race filecode."""
+    path = C / "src" / "attrib.c"
+    text = path.read_text()
+    row = re.compile(r'\{\s*(\d+),\s*&\(?H(\w+)\)?,\s*"([^"]*)",\s*"([^"]*)"\s*\}')
+    props = (INC / "youprop.h").read_text()
+    out = {}
+    for m in re.finditer(r"\b(\w{3})_abil\[\] = \{(.*?)\{ 0, 0, 0, 0 \} \}", text, re.S):
+        line = text.count("\n", 0, m.start()) + 1
+        rows = row.findall(m[2])
+        if len(rows) != m[2].count("&"):
+            die(f"attrib.c:{line}: {m[1]}_abil has rows the extractor cannot read")
+        for _, prop, _, _ in rows:
+            if f"#define H{prop} " not in props:
+                die(f"attrib.c:{line}: unknown property H{prop}")
+        out[m[1].capitalize()] = [{"level": int(lv), "property": prop.lower(), "gain": g, "lose": lo,
+                                   "src": f"src/attrib.c:{line}"} for lv, prop, g, lo in rows]
+    if len(out) != 18:
+        die(f"attrib.c: {len(out)} *_abil tables, expected 18")
+    return out
+
+
 def roles_races(objs, mons, arts):
     path = C / "src" / "role.c"
     NAMES.update("PM_" + m["id"] for m in mons)
@@ -526,6 +548,7 @@ def roles_races(objs, mons, arts):
         return {k: x for k, x in (("male", m), ("female", f)) if x not in (None, [(1, 0)])}
 
     roles, races = [], []
+    abil = innate_abilities()
     body, line = c_array(path, "roles[NUM_ROLES+1]")
     (tree,) = parse_records(cpp('#define STR18(x) (18 + (x))\n@@ ROLES ' + body), "ROLES")
     for r in tree:
@@ -555,6 +578,7 @@ def roles_races(objs, mons, arts):
             "spell_shield": num(scalar(sshld, w), w), "spell_armor": num(scalar(sarmr, w), w),
             "spell_stat": sym(scalar(sstat, w), w, "A_"), "spell_special": sym(scalar(sspec, w), w).upper(),
             "spell_special_bonus": num(scalar(ssbon, w), w),
+            "abilities": [{k: v for k, v in a.items() if k != "src"} for a in abil[scalar(fc, w)]],
             "src": f"src/role.c:{line}",
         })
     body, line = c_array(path, "races[NUM_RACES + 1]")
@@ -577,6 +601,7 @@ def roles_races(objs, mons, arts):
             "attr_min": dict(zip(stats, (num(scalar(x, w), w) for x in amin))),
             "attr_max": dict(zip(stats, (num(scalar(x, w), w) for x in amax))),
             "hp_advance": advance(hpadv, w), "energy_advance": advance(enadv, w),
+            "abilities": [{k: v for k, v in a.items() if k != "src"} for a in abil[scalar(fc, w)]],
             "src": f"src/role.c:{line}",
         })
     if len(roles) != 13 or len(races) != 5:
@@ -654,7 +679,13 @@ def direction_keys():
     dirs = [d[4:].lower() for d in re.findall(r"\b(DIR_\w+)", body) if d != "DIR_ERR"]
     if len(dirs) != len(m[1]):
         die(f"sdir has {len(m[1])} keys for {len(dirs)} directions")
-    return [{"key": k, "dir": d, "src": f"src/cmd.c:{line}"} for k, d in zip(m[1], dirs)]
+    out = [{"key": k, "dir": d, "src": f"src/cmd.c:{line}"} for k, d in zip(m[1], dirs)]
+    # C `spkeys[NHKF_GETDIR_SELF]`, `[NHKF_GETDIR_SELF2]`: getdir's keys for the hero's own spot
+    for s in re.finditer(r"\{ NHKF_GETDIR_SELF2?,\s*'(.)',", text):
+        out.append({"key": s[1], "dir": "self", "src": f"src/cmd.c:{text.count(chr(10), 0, s.start()) + 1}"})
+    if [d["key"] for d in out if d["dir"] == "self"] != [".", "s"]:
+        die("cmd.c: NHKF_GETDIR_SELF keys are not '.' and 's'")
+    return out
 
 
 # ------------------------------------------------------------------ symbols
@@ -821,7 +852,8 @@ def main():
         **dict(zip(("roles.toml", "races.toml"), (to_toml(t, recs, f"{t}s from src/role.c") for t, recs in zip(("role", "race"), roles_races(objs, mons, arts))))),
         "monsters.toml": to_toml("monster", mons, f"{len(mons)} monster species from include/monsters.h"),
         "commands.toml": to_toml("command", cmds, f"{len(cmds)} commands from src/cmd.c extcmdlist[]"),
-        "directions.toml": to_toml("direction", direction_keys(), "direction keys from src/cmd.c sdir"),
+        "directions.toml": to_toml("direction", direction_keys(),
+                                   "direction keys from src/cmd.c sdir and getdir self keys"),
         "object_classes.toml": to_toml("object_class", object_classes(),
                                        "object class symbols from src/drawing.c def_oc_syms[]"),
         "monster_classes.toml": to_toml("monster_class", monster_classes(),
