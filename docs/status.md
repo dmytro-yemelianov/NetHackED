@@ -31,7 +31,7 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | A2 | agent | Opus | done | fce3afa | repeat counts: digits build C's count, the next command repeats, death ends once; goldens unchanged |
 | T2 | terminal | Sonnet | done | 04fb881 | status lines, end flow, record, dumplog, `^C` quits; death run not seen in a pty |
 | W2 | browser | Sonnet | done | e7216df | engine status lines, end flow, record in localStorage, `#quit`; checked in a browser by the orchestrator |
-| Gate 2 | | | running | 6e8aa01 | merged; `act` split for code shape; local check green (1,615 tests); Cw 6e8aa01; pushing |
+| Gate 2 | | | done | cdcc1c5 | merged · `act` split · Cw 6e8aa01 · pushed · CI green (run 48672701051) |
 | R | | Fable | running | | Workflow: 5 area reviewers, each finding refuted by a second agent |
 | V | orchestrator | | todo | | release v0.5.0 |
 
