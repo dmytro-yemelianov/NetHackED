@@ -184,7 +184,7 @@ impl SimulationWorld {
             return;
         }
         let level = actor.level;
-        let con = self.hero_attr(crate::progress::A_CON);
+        let con = self.acurr(crate::attributes::Attr::Con);
         let heal = natural_hp_heal(level, con, |bound| self.rng.random_range(0..bound));
         let hero = self.arena.actors.get_mut(self.player_id).unwrap();
         hero.hp = hero.hp.saturating_add(heal).min(hero.max_hp);

@@ -2,6 +2,7 @@
 
 pub mod actions;
 mod ad_effects;
+pub mod attributes;
 pub mod billing;
 pub mod bones;
 pub mod combat;
@@ -29,6 +30,7 @@ pub mod world;
 pub use actions::economy::EconomyLedger;
 pub use actions::items::{is_real_amulet, normalize_wish_name};
 pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
+pub use attributes::{attr_text, Attr};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
 pub use object_timers::{

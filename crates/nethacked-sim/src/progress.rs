@@ -1,15 +1,15 @@
 //! Hero attributes and experience, ported from C `attrib.c` (`init_attr`,
-//! `adjattrib`, `newhp`, `poisoned`) and `exper.c` (`experience`, `newuexp`,
-//! `more_experienced`, `pluslvl`, `losexp`), over the role/race tables
-//! extracted from `src/role.c`.
+//! `newhp`, `poisoned`; the rest is in `attributes.rs`) and `exper.c`
+//! (`experience`, `newuexp`, `more_experienced`, `pluslvl`, `losexp`), over
+//! the role/race tables extracted from `src/role.c`.
 
 use nethacked_arena::ActorRecord;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::roles::{race_stats, role_stats, Advance, RaceStats, RoleStats};
 use nethacked_types::{AttackType, DamageType};
-use rand::Rng;
 use serde::{Deserialize, Serialize};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -63,6 +63,18 @@ pub struct HeroProgress {
     /// C `u.urexp`, the score so far (`crate::end::more_experienced`).
     #[serde(default)]
     pub urexp: i64,
+    /// C `u.abon` (`ABON()`): worn ring and armour bonuses (M3 sets them).
+    #[serde(default, skip_serializing_if = "crate::attributes::all_zero")]
+    pub abon: [i32; 6],
+    /// C `u.atemp` (`ATEMP()`): temporary losses (hunger Str, wounded legs Dex).
+    #[serde(default, skip_serializing_if = "crate::attributes::all_zero")]
+    pub atemp: [i32; 6],
+    /// C `u.atime` (`ATIME()`): turns until an `atemp` steps back.
+    #[serde(default, skip_serializing_if = "crate::attributes::all_zero")]
+    pub atime: [i32; 6],
+    /// C `svc.context.next_attrib_check`, the turn of the next `exerchk` test.
+    #[serde(default = "crate::attributes::first_attrib_check")]
+    pub next_attrib_check: u64,
 }
 
 /// C `go.oldcap` initial value (decl.c:606): `UNENCUMBERED`.
@@ -92,6 +104,10 @@ impl Default for HeroProgress {
             attr_exercise: [0; 6],
             last_reported_encumbrance: unencumbered(),
             urexp: 0,
+            abon: [0; 6],
+            atemp: [0; 6],
+            atime: [0; 6],
+            next_attrib_check: crate::attributes::first_attrib_check(),
         }
     }
 }
@@ -228,11 +244,6 @@ impl SimulationWorld {
         self.progress.level_max = self.hero_level();
     }
 
-    /// `ACURR(i)` without worn-item bonuses (not modelled yet); C caps Str at 125.
-    pub fn hero_attr(&self, i: usize) -> i32 {
-        self.progress.attr_base[i]
-    }
-
     /// C `AEXE(i)` (attrib.h): the hero's exercise counter for attribute `i`
     /// ([`A_STR`]..[`A_CHA`]).
     ///
@@ -241,30 +252,6 @@ impl SimulationWorld {
     /// Panics if `i >= 6` (indexes like [`Self::hero_attr`]).
     pub fn hero_exercise_counter(&self, i: usize) -> i8 {
         self.progress.attr_exercise[i]
-    }
-
-    /// C `adjattrib(ndx, incr, msgflg)` decrease path (attrib.c), clamped to the
-    /// race minimum. Returns whether the attribute changed.
-    pub(crate) fn adjattrib(&mut self, i: usize, incr: i32) -> bool {
-        if incr == 0 || self.progress.attr_base == [0; 6] {
-            return false;
-        }
-        let (_, race) = self.stats();
-        let old = self.progress.attr_base[i];
-        self.progress.attr_base[i] += incr;
-        if incr > 0 {
-            if self.progress.attr_base[i] > self.progress.attr_max[i] {
-                self.progress.attr_max[i] = self.progress.attr_base[i].min(race.attr_max[i]);
-                self.progress.attr_base[i] = self.progress.attr_max[i];
-            }
-        } else if self.progress.attr_base[i] < race.attr_min[i] {
-            let decr = self
-                .rng
-                .random_range(0..=(race.attr_min[i] - self.progress.attr_base[i]));
-            self.progress.attr_base[i] = race.attr_min[i];
-            self.progress.attr_max[i] = (self.progress.attr_max[i] - decr).max(race.attr_min[i]);
-        }
-        self.progress.attr_base[i] != old
     }
 
     fn roll_advance(&mut self, role: &Advance, race: &Advance, level: u32, xlev: u32) -> i32 {
@@ -449,10 +436,11 @@ impl SimulationWorld {
                 p.max_hp = p.max_hp.saturating_sub(loss / 2).max(level.max(3));
                 p.hp = p.hp.saturating_sub(loss).min(p.max_hp).max(1);
             }
-            if self.adjattrib(A_CON, if typ != A_CON { -1 } else { -3 }) {
+            let loss = if typ != A_CON { -1 } else { -3 };
+            if self.adjattrib_into(Attr::Con, loss, 1, events) {
                 say(events, poison_tell(A_CON).into());
             }
-            if typ != A_CON && self.adjattrib(typ, -3) {
+            if typ != A_CON && self.adjattrib_into(Attr::ALL[typ], -3, 1, events) {
                 say(events, poison_tell(typ).into());
             }
         } else if i > 5 {
@@ -462,7 +450,7 @@ impl SimulationWorld {
             }
         } else {
             let loss = (0..2).map(|_| self.rnd(2) as i32).sum::<i32>(); // d(2,2)
-            if self.adjattrib(typ, -loss) {
+            if self.adjattrib_into(Attr::ALL[typ], -loss, 1, events) {
                 say(events, poison_tell(typ).into());
             }
         }

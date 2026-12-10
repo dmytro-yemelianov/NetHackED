@@ -137,6 +137,153 @@ impl Messages {
     }
 }
 
+/// C `attrib.c plusattr[]`, `minusattr[]` and `attrname[]` by `A_STR`..`A_CHA`,
+/// with Ukrainian comparative adverbs, plural adjectives and nouns.
+const PLUS: [(&str, &str, &str); 6] = [
+    ("strong", "сильніше", "сильні"),
+    ("smart", "розумніше", "розумні"),
+    ("wise", "мудріше", "мудрі"),
+    ("agile", "спритніше", "спритні"),
+    ("tough", "витриваліше", "витривалі"),
+    ("charismatic", "чарівніше", "чарівні"),
+];
+const MINUS: [(&str, &str, &str); 6] = [
+    ("weak", "слабше", "слабкі"),
+    ("stupid", "дурніше", "дурні"),
+    ("foolish", "нерозважливіше", "нерозважливі"),
+    ("clumsy", "незграбніше", "незграбні"),
+    ("fragile", "кволіше", "кволі"),
+    ("repulsive", "відразливіше", "відразливі"),
+];
+const ATTRNAME: [(&str, &str); 6] = [
+    ("strength", "сила"),
+    ("intelligence", "кмітливість"),
+    ("wisdom", "мудрість"),
+    ("dexterity", "спритність"),
+    ("constitution", "витривалість"),
+    ("charisma", "привабливість"),
+];
+
+/// C `attrib.c exertext[][]` (Int and Cha are never exercised).
+const EXERTEXT: [(&str, &str, &str, &str); 6] = [
+    (
+        "exercising diligently",
+        "exercising properly",
+        "Мабуть, ви старанно тренувалися.",
+        "Ви, мабуть, тренувалися не так, як слід.",
+    ),
+    ("", "", "", ""),
+    (
+        "very observant",
+        "paying attention",
+        "Мабуть, ви були дуже спостережливі.",
+        "Ви, мабуть, були неуважні.",
+    ),
+    (
+        "working on your reflexes",
+        "working on reflexes lately",
+        "Мабуть, ви працювали над рефлексами.",
+        "Ви, мабуть, останнім часом не працювали над рефлексами.",
+    ),
+    (
+        "leading a healthy life-style",
+        "watching your health",
+        "Мабуть, ви вели здоровий спосіб життя.",
+        "Ви, мабуть, не стежили за здоров'ям.",
+    ),
+    ("", "", "", ""),
+];
+
+impl Messages {
+    /// C `adjattrib`: `You_feel("%s%s!", very, attrstr)` after a change of
+    /// attribute `attr` (`A_STR`..`A_CHA`); `very` for a change of 2 or more.
+    pub fn attr_feel(attr: usize, gain: bool, very: bool, locale: Locale) -> String {
+        let (en, uk, _) = if gain { PLUS[attr] } else { MINUS[attr] };
+        match (locale, very) {
+            (Locale::En, _) => format!("You feel {}{en}!", if very { "very " } else { "" }),
+            (Locale::Uk, false) => format!("Ви почуваєтеся {uk}!"),
+            (Locale::Uk, true) => format!("Ви почуваєтеся значно {uk}!"),
+        }
+    }
+
+    /// C `adjattrib` when nothing changed: "You're already as strong as you
+    /// can get." (`currently` when worn items hold the value back).
+    pub fn attr_at_limit(attr: usize, gain: bool, currently: bool, locale: Locale) -> String {
+        let (en, _, uk) = if gain { PLUS[attr] } else { MINUS[attr] };
+        match locale {
+            Locale::En => {
+                let when = if currently { "currently" } else { "already" };
+                format!("You're {when} as {en} as you can get.")
+            }
+            Locale::Uk => {
+                let when = if currently { "зараз" } else { "вже" };
+                format!("Ви {when} {uk} настільки, наскільки можливо.")
+            }
+        }
+    }
+
+    /// C `adjattrib`: `Your("innate %s has %s.")` when the base moved but the
+    /// current value did not.
+    pub fn attr_innate(attr: usize, improved: bool, locale: Locale) -> String {
+        let (en, uk) = ATTRNAME[attr];
+        match (locale, improved) {
+            (Locale::En, true) => format!("Your innate {en} has improved."),
+            (Locale::En, false) => format!("Your innate {en} has declined."),
+            (Locale::Uk, true) => format!("Ваша вроджена {uk} зросла."),
+            (Locale::Uk, false) => format!("Ваша вроджена {uk} зменшилася."),
+        }
+    }
+
+    /// C `adjattrib`: a dunce cap keeps Int and Wis where they are.
+    pub fn cap_constricts(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Your cap constricts briefly, then relaxes again.",
+            Locale::Uk => "Ваш ковпак на мить стискається, а тоді знову слабшає.",
+        }
+    }
+
+    /// C `exerchk`: "You must have been %s." / "You haven't been %s." after
+    /// exercise or abuse changed attribute `attr`.
+    pub fn attr_exercised(attr: usize, gain: bool, locale: Locale) -> String {
+        let (plus, minus, uk_plus, uk_minus) = EXERTEXT[attr];
+        match (locale, gain) {
+            (Locale::En, true) => format!("You must have been {plus}."),
+            (Locale::En, false) => format!("You haven't been {minus}."),
+            (Locale::Uk, true) => uk_plus.to_string(),
+            (Locale::Uk, false) => uk_minus.to_string(),
+        }
+    }
+
+    /// C `potion.c peffect_gain_ability` for a cursed potion.
+    pub fn gain_ability_cursed(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Ulch!  That potion tasted foul!",
+            Locale::Uk => "Фу!  Це зілля мерзенне на смак!",
+        }
+    }
+
+    /// C `potion.c peffect_restore_ability`: cursed, uncursed ("good"),
+    /// blessed with an unfixable trouble ("better") or without ("great").
+    pub fn restore_ability(
+        cursed: bool,
+        blessed: bool,
+        trouble: bool,
+        locale: Locale,
+    ) -> &'static str {
+        let uk = locale == Locale::Uk;
+        match (cursed, blessed, trouble, uk) {
+            (true, _, _, false) => "Ulch!  This makes you feel mediocre!",
+            (true, _, _, true) => "Фу!  Від цього ви почуваєтеся посередньо!",
+            (false, false, _, false) => "Wow!  This makes you feel good!",
+            (false, false, _, true) => "Ого!  Від цього вам добре!",
+            (false, true, true, false) => "Wow!  This makes you feel better!",
+            (false, true, true, true) => "Ого!  Від цього вам краще!",
+            (false, true, false, false) => "Wow!  This makes you feel great!",
+            (false, true, false, true) => "Ого!  Від цього вам чудово!",
+        }
+    }
+}
+
 /// C `deaths[]` (end.c) with their Ukrainian names.
 const DEATHS: &[(&str, &str)] = &[
     ("died", "помер"),
@@ -172,6 +319,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("exploding wand", "вибух чарівної палички"),
     ("magical explosion", "магічний вибух"),
     ("life drainage", "висмоктування життя"),
+    ("terminal frailty", "смертельна кволість"),
     ("the touch of death", "дотик смерті"),
     ("blast of fire", "вогняний подих"),
     ("blast of frost", "крижаний подих"),
