@@ -6,7 +6,7 @@ Branch: `feat/m1-core`. Updated: 2026-12-10.
 
 ## Now
 
-Wave 2 gate in progress. All wave 2 slices done.
+Review. Wave 2 gate green (CI 48498002726 on `a6d55c6`).
 
 ## Slices
 
@@ -31,11 +31,9 @@ Wave 2 gate in progress. All wave 2 slices done.
 | 2 | E2 | engine | done | 5450c58 | diagonal doors + bots + splits; goldens unchanged; touched tui/render.rs |
 | 2 | T2 | terminal | done | 618e499 | TUI draws Screen, cursor, One-menus, looks; 25/0 |
 | 2 | W2 | browser | done | c05edcc | browser draws Screen, getpos cursor, look menus |
-| review | R | review | todo | | |
+| review | R | review | running | f0a0de8 | 18 findings; repairs merged; left: #enhance, 2 web strings, canvas path |
 
-States: `todo`, `running`, `done`, `blocked` (a `stopped` report is recorded
-as `blocked`). Full reports: `~/.cache/nethacked-m1/reports/<slice>.md`,
-outside the repo.
+States: todo, running, done, blocked (`stopped` = blocked). Reports: `~/.cache/nethacked-m1/reports/`.
 
 ## Wave gates
 
@@ -43,8 +41,8 @@ outside the repo.
 |---|---|---|---|---|
 | 0 | b6e99e0, fix aaefb55 | 809b53c, rerun clean | 5341150, 79470bf | red 48427042089 (code shape, tui); green 48428572936 |
 | 1 | 2415f30 | d4a3219, 61f7831 | 6459ccd | green 48438399813 |
-| 2 | 7add40f (render.rs from T2, owner's call) | dd5238f | | |
-| review | | | | |
+| 2 | 7add40f (render.rs from T2, owner's call) | dd5238f | a6d55c6 | green 48498002726 |
+| review | f0a0de8 | 76cf671, b46f7e4 | | |
 
 ## Waiting on the owner
 
