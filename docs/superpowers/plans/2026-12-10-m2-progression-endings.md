@@ -37,6 +37,8 @@ Worker rules: [`docs/workflow.md`](../../workflow.md).
   A slice that needs one stops and reports.
 - In a report's `rows:` lines, append `(engine only)` to a row that needs no
   frontend work; Cw uses it to decide ✅.
+- `file:line` numbers in the cards were taken before wave 0 moved code; find
+  the code by name (`grep -n`).
 - Lane ownership:
   - Oracle: `scripts/oracle/`, `tests/oracle/`.
   - Sim: `crates/nethacked-{sim,core,data,types,dungeon,arena}`, `data/`,
@@ -557,8 +559,10 @@ impl SimulationWorld {
 **Files:**
 - Create: `crates/nethacked-sim/src/attributes.rs`, `crates/nethacked-sim/tests/attribute_tests.rs`,
   `crates/nethacked-sim/tests/oracle_attributes.rs`
-- Modify: `progress.rs` (fields; it must not grow), `world.rs:1651` (`exercise_attr`
-  stub goes), `world.rs:1863-1888` (`encumber_msg`), `sim/combat.rs` (abon/dbon
+- Modify: `progress.rs` (fields; it must not grow), `exercise.rs` (S0b put
+  `exercise`, `exercise_str_abuse` and `encumber_msg` there; keep one
+  `exercise`, with the signature below or S0b's, and say which in the
+  handoff), `sim/combat.rs` (abon/dbon
   callers), `actions/inventory.rs` (capacity, pickup/drop messages),
   `passive_regeneration.rs` (Con), `actions/doors.rs` (S0b's door), the potion
   handler in `actions/items.rs` (gain ability, restore ability), `crates/nethacked-i18n/src/hero.rs`
@@ -636,8 +640,10 @@ Direction::None                                        // `.` and `s` map to it 
   (`#[serde(default)]`; true for a Valkyrie, otherwise what the character
   config gives, default male; choosing it is M7) for `rank_title` and the
   welcome lines. Emit the race adjective (`races.toml` has it: "elven") from
-  `gen_rust.py` as `RaceStats.adjective`; the handoff tells the agent lane to
-  use it in `save.rs` `welcome_back` and in `welcome()`.
+  `gen_rust.py` as `RaceStats.adjective`, and each role's female name
+  (`roles[].name.f`) and whether it allows both genders; the handoff tells the
+  agent lane to use them in `save.rs` `Greeting::of` and to drop the
+  hand-written `shows_gender()` in `session.rs`.
 - Starting HP and Pw: `newhp()`/`newpw()` at level 0 with race, as `u_init`.
 - `adjabil` sets and clears the hero's intrinsics that exist in Rust and prints
   C's messages; an intrinsic Rust lacks is listed in `gaps:`.
@@ -696,6 +702,12 @@ impl AgentSession { pub fn set_end_context(&mut self, year: i32, date: u32, reco
   will be no return!  Still climb?" first.
 - The attributes page shows the final `enlightenment` sections the engine has
   data for; the overview page lists visited levels. Both are 🟡 for the rest (M8).
+- The ending traces were recorded in C's wizard mode. Skip their `ask Die?`,
+  `ask Save bones?` and `ask Dump core?` lines, and take the hero's name
+  ("wizard") from the trace. No trace holds the high-score list (wizard mode
+  prints "Since you were in wizard mode, the score list will not be checked."):
+  the list's rank rule, limits and text come from `topten.c` (`topten`,
+  `outentry`, `writeentry`), and the tests say so.
 
 - [ ] **Step 1.** Failing tests in `ending_api.rs`: `dywypi_questions_in_c_order`
   (text equal to the trace's `ask` lines), `tombstone_matches_c` (the trace's
@@ -736,6 +748,9 @@ impl AgentSession {
   unless the flags are set; cut to `width` as C does; conditions in C's order
   for those the sim tracks (blind, confused, stunned, hallucinating, and any
   others it has). Ukrainian labels and ranks come from i18n.
+- `save.rs` `Greeting::of` takes S1c's race adjective, the hero's gender and
+  the generated role fields; `shows_gender()` in `session.rs` goes. Extend
+  `flow_api.rs` `welcome_is_c_text` with an elven hero.
 - S1c adds `.` and `s` to `DIRECTION_KEYS` as `Direction::None`. A direction
   prompt answered with it means "self" (C `getdir`: `u.dx = u.dy = u.dz = 0`):
   commands whose C code accepts self (zap, apply, cast) pass it on; the others
@@ -749,7 +764,8 @@ impl AgentSession {
 - [ ] **Step 2.** Implement.
 - [ ] **Step 3.** Agent tests pass; goldens unchanged.
 - [ ] **Step 4.** Commit. Rows: every flow-ui.md C "Status:" row (engine part);
-  hero.md "Score/rank titles by XL" (agent part).
+  hero.md "Score/rank titles by XL" (agent part); flow-ui.md B "Welcome
+  message" (engine part).
 
 ### Task T1: Terminal: save, restore, welcome, pages (Sonnet, lane `terminal`)
 
