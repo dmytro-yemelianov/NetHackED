@@ -29,8 +29,8 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | S2a | sim | Opus | running | | turn loop, regeneration, O4 |
 | S2b | sim | Opus | todo | | occupations |
 | A2 | agent | Opus | todo | | repeat counts; after S2b |
-| T2 | terminal | Sonnet | running | | status, endings, high scores |
-| W2 | browser | Sonnet | running | | status, endings, high scores |
+| T2 | terminal | Sonnet | done | 04fb881 | status lines, end flow, record, dumplog, `^C` quits; death run not seen in a pty |
+| W2 | browser | Sonnet | done | e7216df | engine status lines, end flow, record in localStorage, `#quit`; checked in a browser by the orchestrator |
 | Gate 2 | | | todo | | merged · Cw · pushed · CI |
 | R | | Fable | todo | | Workflow review (find, then refute), repairs, PR |
 | V | orchestrator | | todo | | release v0.5.0 |
