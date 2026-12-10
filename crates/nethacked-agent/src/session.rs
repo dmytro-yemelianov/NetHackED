@@ -1,7 +1,6 @@
 //! Interactive agent session managing game state, stepping, and inspections.
 
-use nethacked_arena::ActorSex;
-use nethacked_data::roles::{CharacterConfig, RoleId};
+use nethacked_data::roles::CharacterConfig;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
@@ -117,14 +116,9 @@ impl AgentSession {
         let g = Greeting::of(w);
         let player = w.arena.actors.get(w.player_id);
         let align = player.map_or(nethacked_types::Alignment::Neutral, |p| p.alignment);
-        let female = match player.and_then(|p| p.sex) {
-            Some(ActorSex::Female) => Some(true),
-            Some(ActorSex::Male) => Some(false),
-            _ => None,
-        }
-        .filter(|_| shows_gender(w.role_id));
         let (race, role) = (&g.race, &g.role);
-        let line = Messages::welcome_new_game(g.hello, g.name, align, female, race, role, w.locale);
+        let line =
+            Messages::welcome_new_game(g.hello, g.name, align, g.female, race, role, w.locale);
         vec![line]
     }
 
@@ -176,14 +170,6 @@ impl AgentSession {
             occupant,
         })
     }
-}
-
-/// C `welcome(TRUE)` names the gender when the role has no female name and
-/// allows both genders (`roles[].name.f`, `allow`). The generated role data
-/// keeps neither; of the core's roles only the Valkyrie is female-only, and
-/// none has a female name.
-fn shows_gender(role: Option<RoleId>) -> bool {
-    role.is_some_and(|r| r != RoleId::Valkyrie)
 }
 
 /// Build a [`GameObservation`] directly from a native world and event slice.

@@ -77,6 +77,19 @@ fn welcome_is_c_text() {
     assert_eq!(uk.len(), 1);
     assert_ne!(uk, en);
     assert!(uk[0].contains("Merlin"), "{uk:?}");
+    // C `urace.adj`: an elf is "elven".
+    let elf = CharacterConfig {
+        name: "Galadriel".into(),
+        race: RaceId::Elf,
+        gender: Gender::Female,
+        alignment: Alignment::Chaotic,
+        ..wizard()
+    };
+    let elf = AgentSession::new_with_character(3, elf).unwrap();
+    assert_eq!(
+        elf.welcome(),
+        ["Hello Galadriel, welcome to NetHack!  You are a chaotic female elven Wizard."]
+    );
 }
 
 #[test]

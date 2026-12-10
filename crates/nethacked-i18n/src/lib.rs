@@ -7,6 +7,7 @@ mod commands;
 mod ending;
 mod endpages;
 mod hero;
+mod status;
 
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};

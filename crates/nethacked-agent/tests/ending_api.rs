@@ -240,7 +240,8 @@ fn dumplog_has_the_pieces() {
         "You died in The Dungeons of Doom on dungeon level 1 with 0 points,",
         "and 0 pieces of gold, after 3 moves.",
         "No creatures were vanquished.",
-        "Dlvl:1 $:0 HP:0(16)",
+        "Wizard the Stripling        St:",
+        "Dlvl:1  $:0  HP:0(16) Pw:",
     ] {
         assert!(d.contains(piece), "no {piece:?} in\n{d}");
     }

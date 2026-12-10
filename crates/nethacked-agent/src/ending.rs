@@ -13,14 +13,14 @@ use nethacked_types::{Alignment, BranchId, Locale, Tile};
 
 use crate::command::{refuse, Answer, EndSummary, Plan, Prompt, PromptKind, Reply};
 use crate::endpages::{
-    attributes, attributes_page, conduct_page, genocided, genocided_page, overview_page,
-    vanquished_page,
+    attributes_page, conduct_page, genocided, genocided_page, overview_page, vanquished_page,
 };
 use crate::getobj::Answers;
 use crate::messages::messages_for;
 use crate::rip::{death_text, dnum, end_window, hero_name, is_female, summary, tombstone};
 use crate::save::Greeting;
 use crate::session::AgentSession;
+use crate::status::{lines_of, COLNO};
 use crate::topten::{rank, record_line, score_page, TopTenEntry};
 
 /// What the end of the game needs from outside the world: the year for the
@@ -259,7 +259,7 @@ impl AgentSession {
         out.extend([Messages::dump_dates(&date, &date, loc), String::new()]);
         out.extend([self.who(), String::new()]);
         out.extend(self.screen().to_text().lines().map(str::to_string));
-        out.extend(status_lines(w, end));
+        out.extend(lines_of(w, COLNO, false, false));
         out.push(String::new());
         out.extend(self.messages());
         out.extend([
@@ -327,25 +327,6 @@ fn date_text(date: u32) -> String {
         date / 100 % 100,
         date % 100
     )
-}
-
-// C: botl.c do_statusline1, do_statusline2 (C's labels; no conditions)
-fn status_lines(w: &SimulationWorld, end: &GameEnd) -> [String; 2] {
-    let g = Greeting::of(w);
-    let hero = w.arena.actors.get(w.player_id);
-    let [st, dx, co, int, wi, ch] = attributes(w);
-    let align = hero.map_or(Alignment::Neutral, |p| p.alignment);
-    let align = nethacked_i18n::t_align(align, w.locale);
-    let first = format!(
-        "{} {} St:{st} Dx:{dx} Co:{co} In:{int} Wi:{wi} Ch:{ch} {align}",
-        g.name, g.role
-    );
-    let (hp, max, ac, lvl) = hero.map_or((0, 0, 10, 1), |p| (p.hp, p.max_hp, p.ac, p.level));
-    let second = format!(
-        "Dlvl:{} $:{} HP:{hp}({max}) Pw:{}({}) AC:{ac} Xp:{lvl}/{} T:{}",
-        end.depth, w.player_gold, w.player_pw, w.player_max_pw, w.progress.exp, end.turn
-    );
-    [first, second]
 }
 
 /// Whether `w`'s game has ended, as the observation reports it.
