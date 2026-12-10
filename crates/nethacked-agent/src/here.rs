@@ -2,15 +2,15 @@
 //! look_here`, `dfeature_at`; `pickup.c check_here`; `engrave.c
 //! read_engr_at`). They pass no time and change nothing but the ring.
 //!
-//! The hero always sees here: C's blind branches (`feel`, `can_reach_floor`)
-//! and gas clouds (`visible_region_at`) are not in the core, and the core
-//! keeps no "read" mark on engravings.
+//! Gas clouds (`visible_region_at`) are not in the core, and the core keeps
+//! no "read" mark on engravings. A blind `:` passes no time here (C takes a
+//! move).
 
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::get_patron_deity;
 use nethacked_i18n::{t_explain, Messages};
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{Alignment, BranchId, Coord, Tile};
+use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
 
 use crate::look::{floor_names, terrain_lookat, trap_lookat};
 use crate::session::AgentSession;
@@ -28,9 +28,8 @@ impl AgentSession {
         }
     }
 
-    /// C `pickup.c check_here` after a step that moved the hero off `from`;
-    /// its lines also go to the ring.
-    pub(crate) fn check_here(&mut self, from: Option<Coord>) -> Vec<String> {
+    /// C `pickup.c check_here` after a step that moved the hero off `from`.
+    pub(crate) fn check_here(&self, from: Option<Coord>) -> Vec<String> {
         let Some(here) = self
             .player_coord()
             .filter(|&c| Some(c) != from && from.is_some())
@@ -38,15 +37,25 @@ impl AgentSession {
             return Vec::new();
         };
         let w = self.world();
-        let lines = match w.arena.items_at_floor(here).len() {
+        match w.arena.items_at_floor(here).len() {
             0 => read_engr_at(w, here),
             count => look_here(w, here, count),
-        };
-        for line in &lines {
-            self.ring.push(line.clone());
         }
-        lines
     }
+}
+
+/// C `Blind`.
+fn hero_blind(w: &SimulationWorld) -> bool {
+    let hero = w.arena.actors.get(w.player_id);
+    hero.is_some_and(|p| p.intrinsics.blind)
+}
+
+/// C `engrave.c can_reach_floor` for what the core keeps: levitation. Being
+/// swallowed or held, riding skill, hiding, flying, size and pits are not
+/// checked.
+fn can_reach_floor(w: &SimulationWorld) -> bool {
+    let hero = w.arena.actors.get(w.player_id);
+    !hero.is_some_and(|p| p.intrinsics.levitation)
 }
 
 /// C `look_here(obj_cnt, 0)`; `obj_cnt` is 0 for `:`. With several objects C
@@ -54,13 +63,18 @@ impl AgentSession {
 /// are messages and the blank line is left out.
 fn look_here(w: &SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String> {
     let loc = w.locale;
+    let blind = hero_blind(w);
     let skip_objects = obj_cnt >= PILE_LIMIT;
     let trap = trap_lookat(w, here);
     let mut lines = Vec::new();
     if !skip_objects && !trap.is_empty() {
         lines.push(Messages::there_is_here(&trap, loc));
     }
-    let feature = dfeature_at(w, here);
+    let mut feature = dfeature_at(w, here);
+    let had_feature = feature.is_some();
+    if blind && !feel_floor(w, here, &mut feature, &mut lines) {
+        return lines;
+    }
     lines.extend(feature.as_deref().map(|f| Messages::there_is_here(f, loc)));
     let names = floor_names(w, here);
     let engraving = read_engr_at(w, here);
@@ -71,21 +85,80 @@ fn look_here(w: &SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String> {
     );
     if names.is_empty() || sunk {
         lines.extend(engraving);
-        if !skip_objects && feature.is_none() {
-            lines.push(Messages::no_objects_here(loc).into());
+        if !skip_objects && (blind || !had_feature) {
+            lines.push(no_objects_here(blind, loc).into());
         }
     } else if skip_objects {
         lines.extend(engraving);
         lines.push(Messages::objects_here(obj_cnt, loc).into());
     } else if let [name] = names.as_slice() {
         lines.extend(engraving);
-        lines.push(Messages::you_see_here(name, loc));
+        lines.push(match blind {
+            true => Messages::you_feel_here(name, loc),
+            false => Messages::you_see_here(name, loc),
+        });
     } else {
-        lines.push(Messages::things_that_are_here(loc).into());
+        lines.push(things_here(blind, loc).into());
         lines.extend(names);
         lines.extend(engraving);
     }
     lines
+}
+
+/// C `look_here`, blind: the hero feels for the floor. `feature` is cleared
+/// when the line already names it; false when the floor is out of reach.
+/// The core has no air or water level (C "floating here").
+fn feel_floor(
+    w: &SimulationWorld,
+    here: Coord,
+    feature: &mut Option<String>,
+    lines: &mut Vec<String>,
+) -> bool {
+    let loc = w.locale;
+    let reach = can_reach_floor(w);
+    match w.level.get_tile(here) {
+        // C: dfeature starts "altar "; a high altar's does not.
+        Tile::Altar { .. } => lines.push(Messages::try_to_feel_here(loc).into()),
+        // C `force_decor` names the ice first.
+        Tile::Pool { frozen: true } => {
+            lines.extend(feature.take().map(|f| Messages::there_is_here(&f, loc)));
+            lines.push(Messages::try_to_feel_on_it(loc).into());
+        }
+        tile => {
+            let on = reach.then(|| surface(w, here));
+            lines.push(Messages::try_to_feel(on, loc));
+            // C: a dfeature equal to `surface`, the doorway, is not repeated.
+            if matches!(
+                tile,
+                Tile::Door {
+                    state: DoorState::NoDoor,
+                    ..
+                }
+            ) {
+                *feature = None;
+            }
+        }
+    }
+    if !reach {
+        lines.push(Messages::cant_reach_it(loc).into());
+    }
+    reach
+}
+
+/// C `look_here` "You %s no objects here." with "see" or "feel".
+fn no_objects_here(blind: bool, loc: nethacked_types::Locale) -> &'static str {
+    match blind {
+        true => Messages::feel_no_objects_here(loc),
+        false => Messages::no_objects_here(loc),
+    }
+}
+
+/// C `look_here` window title: "Things that %s here:" with "are" or "you feel".
+fn things_here(blind: bool, loc: nethacked_types::Locale) -> &'static str {
+    match blind {
+        true => Messages::things_you_feel_here(loc),
+        false => Messages::things_that_are_here(loc),
+    }
 }
 
 /// C `invent.c dfeature_at`: the dungeon feature worth naming at `c`.
@@ -125,22 +198,31 @@ fn stairs_description(w: &SimulationWorld, up: bool) -> String {
     t_explain(if up { "staircase up" } else { "staircase down" }, loc)
 }
 
-/// C `engrave.c read_engr_at` for a hero who sees.
+/// C `engrave.c read_engr_at`. Blind, the hero feels only what is engraved
+/// or burned, and only on a floor in reach.
 fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
     let Some(e) = w.level.get_engraving(c).filter(|e| !e.text.is_empty()) else {
         return Vec::new();
     };
-    let kind = match e.medium {
-        EngravingMedium::Dust(_) => "dust",
-        EngravingMedium::Carved(_) => "engrave",
-        EngravingMedium::Burned => "burn",
-        EngravingMedium::Marked(_) => "mark",
+    let (kind, felt) = match e.medium {
+        EngravingMedium::Dust(_) => ("dust", false),
+        EngravingMedium::Carved(_) => ("engrave", true),
+        EngravingMedium::Burned => ("burn", true),
+        EngravingMedium::Marked(_) => ("mark", false),
     };
+    let blind = hero_blind(w);
+    if blind && !(felt && can_reach_floor(w)) {
+        return Vec::new();
+    }
     let ice = matches!(w.level.get_tile(c), Tile::Pool { frozen: true });
     let loc = w.locale;
+    let words = match blind {
+        true => Messages::you_feel_the_words(&e.text, loc),
+        false => Messages::you_read(&e.text, loc),
+    };
     vec![
         Messages::engraving_here(kind, surface(w, c), ice, loc),
-        Messages::you_read(&e.text, loc),
+        words,
     ]
 }
 

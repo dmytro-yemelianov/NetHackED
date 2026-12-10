@@ -1,7 +1,19 @@
 //! Texts of the command layer: the key map's help lines, the item-prompt
-//! words, and the prompts and refusals of the command arms.
+//! words, the prompts and refusals of the command arms, the greetings and
+//! the blind look.
 
-use crate::{Locale, Messages};
+use crate::{t_align, Locale, Messages};
+use nethacked_types::Alignment;
+
+/// C `read_engr_at`: a period after the text unless it ends in `.`, `!` or `?`.
+pub(crate) fn engraving_stop(text: &str) -> &'static str {
+    let ends = text.chars().count() >= 2 && text.ends_with(['.', '!', '?']);
+    if ends {
+        ""
+    } else {
+        "."
+    }
+}
 
 /// Ukrainian C `getobj` words, infinitives after "Що ви хочете".
 pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
@@ -47,6 +59,7 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "prevmsg" => "переглянути останні повідомлення гри",
         "puton" => "надіти прикрасу (каблучку, амулет тощо)",
         "quaff" => "випити щось",
+        "quit" => "вийти з гри без збереження",
         "quiver" => "обрати боєприпаси для сагайдака",
         "read" => "прочитати сувій або книгу заклять",
         "remove" => "зняти прикрасу (каблучку, амулет тощо)",
@@ -284,6 +297,121 @@ impl Messages {
         match locale {
             Locale::En => format!("{hello} {name}, the {race} {role}, welcome back to NetHack!"),
             Locale::Uk => format!("{hello}, {name} — {role} ({race})! З поверненням до NetHack!"),
+        }
+    }
+
+    /// C `allmain.c welcome(TRUE)`: "%s %s, welcome to NetHack!  You are a%s."
+    /// with `align_str`, the gender adjective when C shows it (`female`), the
+    /// race adjective and the role name.
+    pub fn welcome_new_game(
+        hello: &str,
+        name: &str,
+        align: Alignment,
+        female: Option<bool>,
+        race: &str,
+        role: &str,
+        locale: Locale,
+    ) -> String {
+        let align = t_align(align, locale).to_lowercase();
+        match locale {
+            Locale::En => {
+                let sex = female.map_or("", |f| if f { " female" } else { " male" });
+                format!(
+                    "{hello} {name}, welcome to NetHack!  You are a {align}{sex} {race} {role}."
+                )
+            }
+            Locale::Uk => {
+                let sex = female.map_or("", |f| {
+                    if f {
+                        ", жінка"
+                    } else {
+                        ", чоловік"
+                    }
+                });
+                format!(
+                    "{hello}, {name}! Ласкаво просимо до NetHack!  \
+                     Ви — {role} ({race}{sex}), світогляд: {align}."
+                )
+            }
+        }
+    }
+
+    /// C `invent.c display_pickinv` with nothing carried.
+    pub fn not_carrying_anything(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Not carrying anything.",
+            Locale::Uk => "Ви нічого не несете.",
+        }
+    }
+
+    /// C `invent.c look_here`, blind: You("try to feel what is %s%s.");
+    /// `on` is C `surface`, `None` when the hero cannot reach the floor.
+    pub fn try_to_feel(on: Option<&str>, locale: Locale) -> String {
+        match (locale, on) {
+            (Locale::En, Some(on)) => format!("You try to feel what is lying here on the {on}."),
+            (Locale::En, None) => "You try to feel what is lying beneath you.".into(),
+            (Locale::Uk, Some(on)) => {
+                let on = crate::surface_uk(on);
+                format!("Ви намагаєтеся намацати, що лежить тут на {on}.")
+            }
+            (Locale::Uk, None) => "Ви намагаєтеся намацати, що лежить під вами.".into(),
+        }
+    }
+
+    /// C `look_here`, blind on an altar.
+    pub fn try_to_feel_here(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You try to feel what is here.",
+            Locale::Uk => "Ви намагаєтеся намацати, що тут є.",
+        }
+    }
+
+    /// C `look_here`, blind on ice.
+    pub fn try_to_feel_on_it(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You try to feel what is on it.",
+            Locale::Uk => "Ви намагаєтеся намацати, що на ньому лежить.",
+        }
+    }
+
+    /// C `look_here`, blind, when `can_reach_floor` fails.
+    pub fn cant_reach_it(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "But you can't reach it!",
+            Locale::Uk => "Але ви не можете до нього дотягнутися!",
+        }
+    }
+
+    /// C `look_here`, blind, one object: You("%s here %s.") with "feel".
+    pub fn you_feel_here(object: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You feel here {object}."),
+            Locale::Uk => format!("Ви намацуєте тут: {object}."),
+        }
+    }
+
+    /// C `look_here`, blind, window title for several objects.
+    pub fn things_you_feel_here(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Things that you feel here:",
+            Locale::Uk => "Ось що ви тут намацуєте:",
+        }
+    }
+
+    /// C `look_here`, blind, no objects.
+    pub fn feel_no_objects_here(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel no objects here.",
+            Locale::Uk => "Ви не намацуєте тут жодних речей.",
+        }
+    }
+
+    /// C `engrave.c read_engr_at`, blind: You("feel the words: \"%s\"%s").
+    pub fn you_feel_the_words(text: &str, locale: Locale) -> String {
+        let stop = engraving_stop(text);
+        match locale {
+            Locale::En => format!("You feel the words: \"{text}\"{stop}"),
+            Locale::Uk => format!("Ви намацуєте слова: \"{text}\"{stop}"),
         }
     }
 }

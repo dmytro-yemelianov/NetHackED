@@ -9,11 +9,14 @@ use nethacked_types::{Direction, Locale};
 use crate::command::Command;
 
 /// The command bound to `key` (C `reset_commands`, number_pad off): a walk
-/// key of `sdir`, else the `extcmdlist[]` key. C `C('x')` is `x & 0x1f`,
-/// `M('x')` is `x | 0x80`.
+/// key of `sdir`, a count digit (C `parse`), else the `extcmdlist[]` key.
+/// C `C('x')` is `x & 0x1f`, `M('x')` is `x | 0x80`.
 pub fn command_for_key(key: char) -> Option<Command> {
     if let Some(dir) = walk_dir(key) {
         return Some(Command::Move(dir));
+    }
+    if let Some(digit) = key.to_digit(10) {
+        return Some(Command::Count(digit as u8));
     }
     let row = EXT_COMMANDS
         .iter()
@@ -22,7 +25,7 @@ pub fn command_for_key(key: char) -> Option<Command> {
 }
 
 /// The `Command` of a C extended-command name; `None` for the names the
-/// command API does not run (`enhance`, `conduct`, `quit`, ...).
+/// command API does not run (`enhance`, `conduct`, ...).
 pub fn command_for_name(name: &str) -> Option<Command> {
     use Command::*;
     Some(match name {
@@ -61,11 +64,13 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "whatis" => WhatIs,
         "prevmsg" => PrevMsg,
         "save" => Save,
+        "quit" => Quit,
         _ => Move(move_dir(name)?),
     })
 }
 
-/// Every `(key, command)` C binds by default.
+/// Every `(key, command)` C binds by default; the count digits are a
+/// prefix in C, not a binding, and are left out.
 pub fn default_keymap() -> Vec<(char, Command)> {
     let walk = DIRECTION_KEYS
         .iter()

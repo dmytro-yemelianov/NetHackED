@@ -122,16 +122,38 @@ fn locale_of(value: &Value) -> Locale {
 
 // C: allmain.c welcome(FALSE): Hello(), the name, then the race adjective and
 // the role name. C adds the alignment only after a conversion and the sex only
-// after a change; the core has neither. The generated race data has no
-// adjective yet, so the race noun stands in (C's word for humans).
+// after a change; the core has neither.
 fn welcome_back(w: &SimulationWorld) -> Vec<String> {
-    let loc = w.locale;
-    let player = w.arena.actors.get(w.player_id);
-    let name = player.map_or("", |p| p.name.as_str());
-    let hello = Messages::hello(&w.role_name, loc);
-    let race = t_monster(race_stats(w.hero_race).noun, loc);
-    let role = role_title(&w.role_name, loc);
-    vec![Messages::welcome_back(hello, name, &race, &role, loc)]
+    let g = Greeting::of(w);
+    let (race, role) = (&g.race, &g.role);
+    vec![Messages::welcome_back(
+        g.hello, g.name, race, role, w.locale,
+    )]
+}
+
+/// The words C's greetings (`allmain.c welcome`) name the hero by.
+pub(crate) struct Greeting<'a> {
+    /// C `Hello()`.
+    pub hello: &'static str,
+    pub name: &'a str,
+    /// C `urace.adj`. The generated race data has no adjective yet, so the
+    /// race noun stands in (C's word for humans).
+    pub race: String,
+    /// C `urole.name.m`; the generated roles keep no female names.
+    pub role: String,
+}
+
+impl<'a> Greeting<'a> {
+    pub fn of(w: &'a SimulationWorld) -> Self {
+        let loc = w.locale;
+        let player = w.arena.actors.get(w.player_id);
+        Self {
+            hello: Messages::hello(&w.role_name, loc),
+            name: player.map_or("", |p| p.name.as_str()),
+            race: t_monster(race_stats(w.hero_race).noun, loc),
+            role: role_title(&w.role_name, loc),
+        }
+    }
 }
 
 /// The localized role name; a role with no `role.<name>` key keeps its name.

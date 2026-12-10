@@ -39,7 +39,8 @@ pub use arena::{
 };
 pub use ascii::render_ascii_map;
 pub use command::{
-    inventory_letter, Answer, Command, ItemChoice, MenuItem, MenuMode, Prompt, PromptKind, Reply,
+    inventory_letter, Answer, Command, EndSummary, ItemChoice, MenuItem, MenuMode, Prompt,
+    PromptKind, Reply,
 };
 pub use commands::{parse_action, parse_character, ActionArgs, ZAP_ENERGY};
 pub use getobj::{ask_item, Answers, Fit, ItemPick, ItemQuery};
