@@ -575,3 +575,28 @@ fn broken_door_lets_monster_step_diagonally() {
         assert_eq!(first, Some((c(40, 9), door_c)), "{state:?}");
     }
 }
+
+/// C `mfndpos` (mon.c:2250-2257) binds a fleeing monster too: from an open
+/// doorway it retreats orthogonally, never diagonally.
+#[test]
+fn fleeing_monster_never_steps_diagonally_out_of_a_doorway() {
+    let door_c = c(41, 10);
+    let mut w = walled(10, DoorState::Open);
+    w.arena.actors.get_mut(w.player_id).unwrap().coord = c(40, 11);
+    let mut jackal = create_monster_record(MonsterSpeciesId::JACKAL, door_c, &mut rng());
+    jackal.is_fleeing = true;
+    jackal.max_hp = jackal.hp + 1; // full HP could regain courage (monmove.c:757)
+    let jackal = w.arena.spawn_actor(jackal);
+    let mut steps = Vec::new();
+    for _ in 0..3 {
+        let events = w.step_player_action(ActionAst::Wait);
+        steps.extend(moves_of(&events, jackal));
+    }
+    assert_eq!(steps.first(), Some(&(door_c, c(42, 10))), "{steps:?}");
+    for (from, to) in &steps {
+        assert!(
+            !(is_diagonal(*from, *to) && (*from == door_c || *to == door_c)),
+            "diagonal step across the doorway: {from:?} -> {to:?}"
+        );
+    }
+}

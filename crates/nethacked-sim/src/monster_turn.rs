@@ -114,7 +114,9 @@ impl SimulationWorld {
             self.arena.actors.get_mut(mon_id).unwrap().is_fleeing = false;
         }
         if mon.is_fleeing {
-            if let Some(to) = phase.field.steepest_ascent(mon.coord) {
+            // C mfndpos (mon.c:2250-2257) binds a fleeing monster too.
+            let can_step = |a, b| self.can_step(a, b);
+            if let Some(to) = phase.field.steepest_ascent_by(mon.coord, can_step) {
                 if self.level.is_passable(to) && self.actor_at(to).is_none() {
                     self.move_monster(mon_id, mon.coord, to, events);
                 }
