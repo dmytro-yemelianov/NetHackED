@@ -5,9 +5,11 @@ use crate::cursor::{position_step, PosStep};
 use crate::keys::{confirm_quit_answer, local_key, map_ukrainian_key, LocalKey};
 use crate::modals::{
     draw_menu_items, show_conducts_modal, show_enhance_modal, show_help_modal, show_item_list,
+    show_page,
 };
 use crate::prompts::{answer_for_key, key_char, PromptStep};
 use crate::render::{render, top_width};
+use crate::saves::write_save;
 use crossterm::{
     event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
     execute,
@@ -17,15 +19,20 @@ use nethacked_agent::{
     command_for_key, command_for_name, pack_messages, unknown_command_text, AgentSession, Answer,
     Command, Prompt, PromptKind, Reply,
 };
-use nethacked_i18n::{t, Locale, Messages};
+use nethacked_i18n::{t, Locale};
 use nethacked_sim::Coord;
 use std::io::{self, Stdout};
+use std::path::PathBuf;
 
 pub(crate) struct App {
     pub session: AgentSession,
     pub seed: u64,
     /// The text on the top line between commands.
     pub message: String,
+    /// Where `Save` writes.
+    pub save_file: PathBuf,
+    /// The session is over (saved or ended): leave after this command.
+    pub done: bool,
 }
 
 /// Whether the loop goes on.
@@ -72,7 +79,7 @@ pub(crate) fn run(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
         } else {
             handle_key(stdout, app, key)?
         };
-        if flow == Flow::Quit {
+        if flow == Flow::Quit || app.done {
             return Ok(());
         }
     }
@@ -169,14 +176,32 @@ fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<(
                 app.message = message;
                 return Ok(());
             }
-            Reply::Saved { .. } | Reply::Ended(_) => return Ok(()),
+            Reply::Saved { bytes } => return save_and_exit(app, &bytes),
+            Reply::Ended(_) => {
+                app.done = true;
+                return Ok(());
+            }
         }
     }
 }
 
+/// C `dosave`: write the engine's save, then leave. A failed write keeps the
+/// game running and says why.
+fn save_and_exit(app: &mut App, bytes: &[u8]) -> io::Result<()> {
+    match write_save(&app.save_file, bytes) {
+        Ok(()) => app.done = true,
+        Err(e) => app.message = format!("{}: {e}", app.save_file.display()),
+    }
+    Ok(())
+}
+
 /// Show a step's lines as top-line pages; a page that ends in `--More--` waits
 /// for a key, the last page stays on the top line.
-fn show_messages(stdout: &mut Stdout, app: &mut App, lines: &[String]) -> io::Result<()> {
+pub(crate) fn show_messages(
+    stdout: &mut Stdout,
+    app: &mut App,
+    lines: &[String],
+) -> io::Result<()> {
     let pages = pack_messages(lines, top_width(), app.locale());
     app.message.clear();
     for (i, page) in pages.iter().enumerate() {
@@ -208,6 +233,7 @@ fn show_inventory(stdout: &mut Stdout, app: &App) -> io::Result<()> {
         stdout,
         t("tui.inventory_title", loc),
         &app.session.inventory(),
+        &app.session.empty_inventory_text(),
         loc,
     )
 }
@@ -220,6 +246,10 @@ fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Ans
             Ok(line.map_or(Answer::Cancel, Answer::Text))
         }
         PromptKind::Position => ask_position(stdout, app, &prompt.text),
+        PromptKind::Page { lines } => {
+            show_page(stdout, lines, &app.session.more_label())?;
+            Ok(Answer::Cancel)
+        }
         _ => ask_key(stdout, app, prompt),
     }
 }
@@ -270,7 +300,8 @@ fn show_choices(stdout: &mut Stdout, app: &App, prompt: &Prompt, all: bool) -> i
     } = &prompt.kind
     {
         let items = if all { every } else { candidates };
-        show_item_list(stdout, &prompt.text, items, app.locale())?;
+        let empty = app.session.empty_inventory_text();
+        show_item_list(stdout, &prompt.text, items, &empty, app.locale())?;
     }
     Ok(())
 }
@@ -291,9 +322,4 @@ fn read_line(stdout: &mut Stdout, app: &App, prompt: &str) -> io::Result<Option<
             _ => {}
         }
     }
-}
-
-/// The welcome line for a new game.
-pub(crate) fn welcome(name: &str, locale: Locale) -> String {
-    Messages::tui_welcome(name, locale)
 }
