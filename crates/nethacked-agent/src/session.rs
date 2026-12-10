@@ -1,10 +1,13 @@
 //! Interactive agent session managing game state, stepping, and inspections.
 
-use nethacked_data::roles::CharacterConfig;
+use nethacked_arena::ActorSex;
+use nethacked_data::roles::{CharacterConfig, RoleId};
+use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
 use crate::messages::{messages_for, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
+use crate::save::Greeting;
 use crate::screen::{screen_of, screen_with, Screen};
 
 /// High-level session managing an interactive agent interaction.
@@ -43,7 +46,7 @@ impl AgentSession {
         Self::from_world(world)
     }
 
-    fn from_world(mut world: SimulationWorld) -> Result<Self, String> {
+    pub(crate) fn from_world(mut world: SimulationWorld) -> Result<Self, String> {
         world.update_memory();
         Ok(Self {
             world,
@@ -87,12 +90,48 @@ impl AgentSession {
 
     /// Step the world once; return the step's lines, also kept in the ring.
     pub(crate) fn advance(&mut self, action: ActionAst) -> Vec<String> {
-        self.last_events = self.world.step_player_action(action);
-        let lines = messages_for(&self.last_events, self.world.locale);
-        for line in &lines {
-            self.ring.push(line.clone());
-        }
+        let lines = self.step_lines(action);
+        self.remember_lines(&lines);
         lines
+    }
+
+    /// Step the world once; return the step's lines.
+    pub(crate) fn step_lines(&mut self, action: ActionAst) -> Vec<String> {
+        self.last_events = self.world.step_player_action(action);
+        messages_for(&self.last_events, self.world.locale)
+    }
+
+    /// Keep one command's lines in the ring as C's top lines.
+    pub(crate) fn remember_lines(&mut self, lines: &[String]) {
+        self.ring.push_step(lines, self.world.locale);
+    }
+
+    /// C `allmain.c welcome(TRUE)`: the new game's greeting. C's line for a
+    /// hallucinating hero is left out: a new hero never is.
+    pub fn welcome(&self) -> Vec<String> {
+        let w = &self.world;
+        let g = Greeting::of(w);
+        let player = w.arena.actors.get(w.player_id);
+        let align = player.map_or(nethacked_types::Alignment::Neutral, |p| p.alignment);
+        let female = match player.and_then(|p| p.sex) {
+            Some(ActorSex::Female) => Some(true),
+            Some(ActorSex::Male) => Some(false),
+            _ => None,
+        }
+        .filter(|_| shows_gender(w.role_id));
+        let (race, role) = (&g.race, &g.role);
+        let line = Messages::welcome_new_game(g.hello, g.name, align, female, race, role, w.locale);
+        vec![line]
+    }
+
+    /// tty `defmorestr`, localized.
+    pub fn more_label(&self) -> String {
+        Messages::more_label(self.world.locale).into()
+    }
+
+    /// C `invent.c display_pickinv` with nothing carried.
+    pub fn empty_inventory_text(&self) -> String {
+        Messages::not_carrying_anything(self.world.locale).into()
     }
 
     /// Reset to a fresh world (new game).
@@ -133,6 +172,14 @@ impl AgentSession {
             occupant,
         })
     }
+}
+
+/// C `welcome(TRUE)` names the gender when the role has no female name and
+/// allows both genders (`roles[].name.f`, `allow`). The generated role data
+/// keeps neither; of the core's roles only the Valkyrie is female-only, and
+/// none has a female name.
+fn shows_gender(role: Option<RoleId>) -> bool {
+    role.is_some_and(|r| r != RoleId::Valkyrie)
 }
 
 /// Build a [`GameObservation`] directly from a native world and event slice.

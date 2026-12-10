@@ -64,7 +64,7 @@ pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
             items,
             mode: MenuMode::One,
         } => menu_step(items, c),
-        PromptKind::Menu { .. } => PromptStep::Answer(Answer::Cancel),
+        PromptKind::Menu { .. } | PromptKind::Page { .. } => PromptStep::Answer(Answer::Cancel),
     }
 }
 

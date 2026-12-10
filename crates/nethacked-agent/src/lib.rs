@@ -20,6 +20,7 @@ pub mod mcp;
 pub mod messages;
 pub mod observation;
 pub mod rpc;
+pub mod save;
 pub mod screen;
 pub mod session;
 pub mod stdio;
@@ -38,7 +39,8 @@ pub use arena::{
 };
 pub use ascii::render_ascii_map;
 pub use command::{
-    inventory_letter, Answer, Command, ItemChoice, MenuItem, MenuMode, Prompt, PromptKind, Reply,
+    inventory_letter, Answer, Command, EndSummary, ItemChoice, MenuItem, MenuMode, Prompt,
+    PromptKind, Reply,
 };
 pub use commands::{parse_action, parse_character, ActionArgs, ZAP_ENERGY};
 pub use getobj::{ask_item, Answers, Fit, ItemPick, ItemQuery};
@@ -49,6 +51,7 @@ pub use keymap::{
 pub use mcp::{handle_mcp_request, run_mcp_server};
 pub use messages::{messages_for, pack_messages, MessageRing};
 pub use observation::{ActorObservation, GameObservation, TileInspection};
+pub use save::SAVE_FORMAT_VERSION;
 pub use screen::{Cell, CellKind, Screen};
 pub use session::AgentSession;
 
