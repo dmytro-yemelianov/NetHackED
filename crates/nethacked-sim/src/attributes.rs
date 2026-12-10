@@ -348,6 +348,8 @@ impl SimulationWorld {
             self.peffect_gain_ability(potion.buc, events);
         } else if kind == Some(ItemKindId::POT_RESTORE_ABILITY) {
             self.peffect_restore_ability(potion.buc, events);
+        } else if kind == Some(ItemKindId::POT_GAIN_LEVEL) {
+            self.peffect_gain_level(potion.buc, events);
         } else {
             return false;
         }
@@ -379,7 +381,7 @@ impl SimulationWorld {
 
     /// C `peffect_restore_ability`: from a random attribute, raise the first
     /// one below its maximum back to it (every one when blessed), clearing
-    /// its abuse. Lost levels (`pluslvl(FALSE)`) are not restored yet.
+    /// its abuse; then a lost level comes back (every one when blessed).
     // C: potion.c peffect_restore_ability
     fn peffect_restore_ability(&mut self, buc: Buc, events: &mut Vec<GameEvent>) {
         let (cursed, blessed) = (buc == Buc::Cursed, buc == Buc::Blessed);
@@ -402,6 +404,12 @@ impl SimulationWorld {
                 }
             }
             i = (i + 1) % 6;
+        }
+        while self.hero_level() < self.progress.level_max {
+            self.pluslvl(false, events);
+            if !blessed {
+                break;
+            }
         }
     }
 

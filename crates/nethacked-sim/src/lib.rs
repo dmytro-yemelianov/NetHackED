@@ -10,6 +10,7 @@ mod corpse_revival;
 pub mod end;
 pub mod events;
 mod exercise;
+mod experience;
 mod item_lifetime;
 mod memory;
 mod monster_generation;

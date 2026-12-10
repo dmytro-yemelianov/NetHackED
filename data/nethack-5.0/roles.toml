@@ -42,6 +42,11 @@ spell_armor = 10
 spell_stat = "int"
 spell_special = "SPE_MAGIC_MAPPING"
 spell_special_bonus = -4
+abilities = [
+  { level = 1, property = "searching", gain = "", lose = "" },
+  { level = 5, property = "stealth", gain = "stealthy", lose = "" },
+  { level = 10, property = "fast", gain = "quick", lose = "slow" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -85,6 +90,11 @@ spell_armor = 8
 spell_stat = "int"
 spell_special = "SPE_HASTE_SELF"
 spell_special_bonus = -4
+abilities = [
+  { level = 1, property = "poison_resistance", gain = "", lose = "" },
+  { level = 7, property = "fast", gain = "quick", lose = "slow" },
+  { level = 15, property = "stealth", gain = "stealthy", lose = "" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -130,6 +140,10 @@ spell_armor = 8
 spell_stat = "int"
 spell_special = "SPE_DIG"
 spell_special_bonus = -4
+abilities = [
+  { level = 7, property = "fast", gain = "quick", lose = "slow" },
+  { level = 15, property = "warning", gain = "sensitive", lose = "" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -173,6 +187,10 @@ spell_armor = 10
 spell_stat = "wis"
 spell_special = "SPE_CURE_SICKNESS"
 spell_special_bonus = -4
+abilities = [
+  { level = 1, property = "poison_resistance", gain = "", lose = "" },
+  { level = 15, property = "warning", gain = "sensitive", lose = "" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -217,6 +235,9 @@ spell_armor = 9
 spell_stat = "wis"
 spell_special = "SPE_TURN_UNDEAD"
 spell_special_bonus = -4
+abilities = [
+  { level = 7, property = "fast", gain = "quick", lose = "slow" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -260,6 +281,19 @@ spell_armor = 20
 spell_stat = "wis"
 spell_special = "SPE_RESTORE_ABILITY"
 spell_special_bonus = -4
+abilities = [
+  { level = 1, property = "fast", gain = "", lose = "" },
+  { level = 1, property = "sleep_resistance", gain = "", lose = "" },
+  { level = 1, property = "see_invisible", gain = "", lose = "" },
+  { level = 3, property = "poison_resistance", gain = "healthy", lose = "" },
+  { level = 5, property = "stealth", gain = "stealthy", lose = "" },
+  { level = 7, property = "warning", gain = "sensitive", lose = "" },
+  { level = 9, property = "searching", gain = "perceptive", lose = "unaware" },
+  { level = 11, property = "fire_resistance", gain = "cool", lose = "warmer" },
+  { level = 13, property = "cold_resistance", gain = "warm", lose = "cooler" },
+  { level = 15, property = "shock_resistance", gain = "insulated", lose = "conductive" },
+  { level = 17, property = "teleport_control", gain = "controlled", lose = "uncontrolled" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -304,6 +338,10 @@ spell_armor = 10
 spell_stat = "wis"
 spell_special = "SPE_REMOVE_CURSE"
 spell_special_bonus = -4
+abilities = [
+  { level = 15, property = "warning", gain = "sensitive", lose = "" },
+  { level = 20, property = "fire_resistance", gain = "cool", lose = "warmer" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -347,6 +385,10 @@ spell_armor = 9
 spell_stat = "int"
 spell_special = "SPE_DETECT_TREASURE"
 spell_special_bonus = -4
+abilities = [
+  { level = 1, property = "stealth", gain = "", lose = "" },
+  { level = 10, property = "searching", gain = "perceptive", lose = "" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -391,6 +433,11 @@ spell_armor = 10
 spell_stat = "int"
 spell_special = "SPE_INVISIBILITY"
 spell_special_bonus = -4
+abilities = [
+  { level = 1, property = "searching", gain = "", lose = "" },
+  { level = 7, property = "stealth", gain = "stealthy", lose = "" },
+  { level = 15, property = "see_invisible", gain = "", lose = "" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -435,6 +482,10 @@ spell_armor = 8
 spell_stat = "int"
 spell_special = "SPE_CLAIRVOYANCE"
 spell_special_bonus = -4
+abilities = [
+  { level = 1, property = "fast", gain = "", lose = "" },
+  { level = 15, property = "stealth", gain = "stealthy", lose = "" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -478,6 +529,10 @@ spell_armor = 10
 spell_stat = "int"
 spell_special = "SPE_CHARM_MONSTER"
 spell_special_bonus = -4
+abilities = [
+  { level = 10, property = "searching", gain = "perceptive", lose = "" },
+  { level = 20, property = "poison_resistance", gain = "hardy", lose = "" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -521,6 +576,11 @@ spell_armor = 9
 spell_stat = "wis"
 spell_special = "SPE_CONE_OF_COLD"
 spell_special_bonus = -4
+abilities = [
+  { level = 1, property = "cold_resistance", gain = "", lose = "" },
+  { level = 3, property = "stealth", gain = "stealthy", lose = "" },
+  { level = 7, property = "fast", gain = "quick", lose = "slow" },
+]
 src = "src/role.c:30"
 
 [[role]]
@@ -565,4 +625,8 @@ spell_armor = 10
 spell_stat = "int"
 spell_special = "SPE_MAGIC_MISSILE"
 spell_special_bonus = -4
+abilities = [
+  { level = 15, property = "warning", gain = "sensitive", lose = "" },
+  { level = 17, property = "teleport_control", gain = "controlled", lose = "uncontrolled" },
+]
 src = "src/role.c:30"

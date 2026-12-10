@@ -96,7 +96,6 @@ impl SimulationWorld {
                         text: format!("A surge of celestial energy surges through your veins as you take hold of {name}!"),
                     });
                 }
-
                 if let Some(cost) = self.get_unpaid_cost(item_id) {
                     events.push(GameEvent::LogMessage {
                         text: format!("The shopkeeper says: 'That will be {cost} zorkmids.'"),

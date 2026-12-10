@@ -438,4 +438,7 @@ pub fn spawn_starting_pet(
     Some(arena.spawn_actor(pet_record))
 }
 
-pub use crate::role_tables::{race_stats, role_stats, Advance, RaceStats, RoleStats};
+pub use crate::role_tables::{
+    race_stats, rank_of, rank_title, role_stats, xlev_to_rank, Advance, LevelAbility, RaceStats,
+    Rank, RoleStats,
+};

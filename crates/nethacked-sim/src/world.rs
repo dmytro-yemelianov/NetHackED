@@ -378,11 +378,10 @@ impl SimulationWorld {
         };
 
         let player_nutrition = 900i32;
-        let (player_pw, player_max_pw, known_spells) = match config.role {
-            RoleId::Wizard => (25, 25, vec![(SpellKind::ForceBolt, 20000)]),
-            RoleId::Healer => (20, 20, vec![(SpellKind::CureLightWounds, 20000)]),
-            RoleId::Knight | RoleId::Monk => (10, 10, Vec::new()),
-            _ => (5, 5, Vec::new()),
+        let known_spells = match config.role {
+            RoleId::Wizard => vec![(SpellKind::ForceBolt, 20000)],
+            RoleId::Healer => vec![(SpellKind::CureLightWounds, 20000)],
+            _ => Vec::new(),
         };
 
         // Spawn starter food in player's pack
@@ -542,8 +541,8 @@ impl SimulationWorld {
             billing: BillingState::default(),
             player_gold,
             player_nutrition,
-            player_pw,
-            player_max_pw,
+            player_pw: 0,
+            player_max_pw: 0,
             known_spells,
             divine_state: nethacked_types::DivineState::default(),
             divine_protection: 0,
@@ -599,7 +598,7 @@ impl SimulationWorld {
                 }
             }
         }
-        sim.init_hero_attributes();
+        sim.u_init();
         sim.recompute_hero_ac();
         sim
     }

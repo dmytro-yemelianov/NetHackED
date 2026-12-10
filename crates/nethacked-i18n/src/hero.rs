@@ -284,6 +284,96 @@ impl Messages {
     }
 }
 
+impl Messages {
+    /// C `exper.c pluslvl(FALSE)`: `You_feel("more experienced.")`.
+    pub fn more_experienced(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel more experienced.",
+            Locale::Uk => "Ви почуваєтеся досвідченішими.",
+        }
+    }
+
+    /// C `exper.c pluslvl`: "Welcome %sto experience level %d." (`back`
+    /// when the hero had reached the level before).
+    pub fn welcome_level(back: bool, level: u32, locale: Locale) -> String {
+        match (locale, back) {
+            (Locale::En, false) => format!("Welcome to experience level {level}."),
+            (Locale::En, true) => format!("Welcome back to experience level {level}."),
+            (Locale::Uk, false) => format!("Ласкаво просимо на рівень досвіду {level}."),
+            (Locale::Uk, true) => format!("З поверненням на рівень досвіду {level}."),
+        }
+    }
+
+    /// C `exper.c losexp`: `pline("%s level %d.", Goodbye(), u.ulevel)` with
+    /// `role.c Goodbye()` for the hero's role.
+    pub fn goodbye_level(role: &str, level: u32, locale: Locale) -> String {
+        let word = match (role, locale) {
+            ("Knight", Locale::En) => "Fare thee well",
+            ("Knight", Locale::Uk) => "Бувай здоров",
+            ("Samurai", _) => "Sayonara",
+            ("Tourist", _) => "Aloha",
+            ("Valkyrie", _) => "Farvel",
+            (_, Locale::En) => "Goodbye",
+            (_, Locale::Uk) => "Прощавай",
+        };
+        match locale {
+            Locale::En => format!("{word} level {level}."),
+            Locale::Uk => format!("{word}, рівню {level}."),
+        }
+    }
+
+    /// C `attrib.c adjabil`: `You_feel("%s!", word)`, or "You feel less
+    /// %s!" when an ability without a loss word goes.
+    pub fn ability_feel(word: &str, less: bool, locale: Locale) -> String {
+        let uk = ABILITY_WORDS.iter().find(|(en, _)| *en == word);
+        match (locale, less, uk) {
+            (Locale::Uk, false, Some((_, uk))) => format!("Ви почуваєтеся {uk}!"),
+            (Locale::Uk, true, Some((_, uk))) => format!("Ви почуваєтеся менш {uk}!"),
+            (_, false, _) => format!("You feel {word}!"),
+            (_, true, _) => format!("You feel less {word}!"),
+        }
+    }
+
+    /// C `potion.c peffect_gain_level`, cursed: `You("rise up, through the
+    /// %s!", ceiling(u.ux, u.uy))` with the plain "ceiling".
+    pub fn rise_through_ceiling(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You rise up, through the ceiling!",
+            Locale::Uk => "Ви здіймаєтеся вгору крізь стелю!",
+        }
+    }
+
+    /// C `potion.c peffect_gain_level`, cursed, when the hero cannot rise.
+    pub fn uneasy_feeling(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You have an uneasy feeling.",
+            Locale::Uk => "Вас охоплює тривожне відчуття.",
+        }
+    }
+}
+
+/// The gain and loss words of C `attrib.c *_abil[]`, in Ukrainian.
+const ABILITY_WORDS: &[(&str, &str)] = &[
+    ("stealthy", "непомітними"),
+    ("quick", "швидкими"),
+    ("slow", "повільними"),
+    ("healthy", "здоровими"),
+    ("hardy", "витривалими"),
+    ("sensitive", "чутливими"),
+    ("perceptive", "проникливими"),
+    ("unaware", "неуважними"),
+    ("cool", "прохолодними"),
+    ("warmer", "теплішими"),
+    ("warm", "теплими"),
+    ("cooler", "прохолоднішими"),
+    ("insulated", "ізольованими"),
+    ("conductive", "струмопровідними"),
+    ("controlled", "зібраними"),
+    ("uncontrolled", "розгубленими"),
+    ("awake", "бадьорими"),
+    ("tired", "втомленими"),
+];
+
 /// C `deaths[]` (end.c) with their Ukrainian names.
 const DEATHS: &[(&str, &str)] = &[
     ("died", "помер"),

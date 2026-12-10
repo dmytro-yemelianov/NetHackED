@@ -100,7 +100,7 @@ impl SimulationWorld {
             } => events.extend(self.handle_dip(item_index, into_water)),
             ActionAst::Quaff(idx) => events.extend(self.handle_quaff(idx)),
             ActionAst::Read(idx) => events.extend(self.handle_read(idx)),
-            ActionAst::Eat(idx) => events.extend(self.handle_eat(idx)),
+            ActionAst::Eat(idx) => events.extend(self.handle_eat_cpostfx(idx)),
             ActionAst::Cast { spell_index, dir } => {
                 events.extend(self.handle_cast(spell_index, dir))
             }

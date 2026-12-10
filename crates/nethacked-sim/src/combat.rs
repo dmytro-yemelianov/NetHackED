@@ -403,7 +403,7 @@ impl SimulationWorld {
     /// Handles conduct kill tracking, quest leader / nemesis / guardian kill
     /// penalties and rewards, temple priest divine protection cancellation,
     /// tame / peaceful / hostile alignment adjustments via C `adjalign`,
-    /// quest artifact generation, and corpse spawning.
+    /// quest artifact generation, corpse spawning, then the hero's experience.
     pub fn on_actor_killed(
         &mut self,
         attacker_id: ActorId,
@@ -413,12 +413,9 @@ impl SimulationWorld {
         let Some(defender) = self.arena.actors.get(defender_id).cloned() else {
             return;
         };
-
         if attacker_id == self.player_id {
             nethacked_core::conducts::record_kill(&mut self.conducts);
-            self.award_kill_experience(&defender, events);
         }
-
         events.push(GameEvent::LogMessage {
             text: nethacked_i18n::Messages::killed(&defender.name, self.locale),
         });
@@ -541,6 +538,9 @@ impl SimulationWorld {
                 self.attach_generated_item(corpse, ItemLocation::Floor(defender.coord))
                     .expect("death corpse deadline fits the world clock");
             }
+        }
+        if attacker_id == self.player_id {
+            self.award_kill_experience(&defender, events); // C xkilled: after the corpse
         }
     }
 
