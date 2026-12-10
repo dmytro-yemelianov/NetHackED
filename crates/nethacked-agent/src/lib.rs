@@ -72,7 +72,7 @@ mod tests {
         let obs = session.get_observation();
 
         assert_eq!(obs.turn, 1);
-        assert_eq!(obs.player_hp, 18);
+        assert_eq!(obs.player_hp, 16); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
         assert!(!obs.ascii_map.is_empty());
         assert!(!obs.is_game_over);
     }

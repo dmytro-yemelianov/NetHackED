@@ -44,7 +44,7 @@ async fn query_works_and_oversize_body_rejected() {
     )
     .await;
     assert_eq!(code, 200);
-    assert!(body.contains("\"hp\":18"));
+    assert!(body.contains("\"hp\":16")); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
     let huge = json!({"query": format!("{{ playerState {{ hp }} }} #{}", "x".repeat(70 * 1024))})
         .to_string();
     let (code, _) = run(&addr, "", huge).await;
