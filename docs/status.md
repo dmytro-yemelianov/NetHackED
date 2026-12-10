@@ -6,7 +6,7 @@ Branch: `feat/m1-core`. Updated: 2026-12-10.
 
 ## Now
 
-Review. Wave 2 gate green (CI 48498002726 on `a6d55c6`).
+Waiting on the owner: review and merge [PR #25](https://github.com/dmytro-yemelianov/NetHackED/pull/25). CI green (48504547766 on `c383768`).
 
 ## Slices
 
@@ -31,7 +31,7 @@ Review. Wave 2 gate green (CI 48498002726 on `a6d55c6`).
 | 2 | E2 | engine | done | 5450c58 | diagonal doors + bots + splits; goldens unchanged; touched tui/render.rs |
 | 2 | T2 | terminal | done | 618e499 | TUI draws Screen, cursor, One-menus, looks; 25/0 |
 | 2 | W2 | browser | done | c05edcc | browser draws Screen, getpos cursor, look menus |
-| review | R | review | running | f0a0de8 | 18 findings; repairs merged; left: #enhance, 2 web strings, canvas path |
+| review | R | review | done | c383768 | 18 findings; repairs merged; PR #25 |
 
 States: todo, running, done, blocked (`stopped` = blocked). Reports: `~/.cache/nethacked-m1/reports/`.
 
@@ -42,7 +42,7 @@ States: todo, running, done, blocked (`stopped` = blocked). Reports: `~/.cache/n
 | 0 | b6e99e0, fix aaefb55 | 809b53c, rerun clean | 5341150, 79470bf | red 48427042089 (code shape, tui); green 48428572936 |
 | 1 | 2415f30 | d4a3219, 61f7831 | 6459ccd | green 48438399813 |
 | 2 | 7add40f (render.rs from T2, owner's call) | dd5238f | a6d55c6 | green 48498002726 |
-| review | f0a0de8 | 76cf671, b46f7e4 | | |
+| review | f0a0de8 | 76cf671, b46f7e4 | c383768 | green 48504547766 |
 
 ## Waiting on the owner
 
