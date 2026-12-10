@@ -1,13 +1,12 @@
-//! Monster AI, Dijkstra pathfinding gradient stepping, Elbereth fear warding,
-//! and tactical monster abilities (Dragon Breath, Gaze, Spellcasting).
+//! Tactical monster abilities (Dragon Breath, Gaze, Spellcasting) and pet
+//! feeding. The monster action phase is in `monster_turn.rs`.
 
 use nethacked_arena::ActorId;
-use nethacked_core::pathfinding::DijkstraField;
-use nethacked_data::{AiBehavior, MonsterSpeciesId};
+use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::Messages;
 use nethacked_types::{
-    Attack, AttackType, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterAbility,
-    MonsterSpell, Tile, COLNO, ROWNO,
+    Attack, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterSpell, Tile, COLNO,
+    ROWNO,
 };
 use rand::Rng;
 
@@ -18,7 +17,7 @@ use crate::world::SimulationWorld;
 const BOLT_LIM: usize = 8;
 
 impl SimulationWorld {
-    fn is_line_clear(&self, from: Coord, to: Coord) -> bool {
+    pub(crate) fn is_line_clear(&self, from: Coord, to: Coord) -> bool {
         let dx = to.x as isize - from.x as isize;
         let dy = to.y as isize - from.y as isize;
         let steps = dx.abs().max(dy.abs());
@@ -44,426 +43,6 @@ impl SimulationWorld {
             cy += step_y;
         }
         true
-    }
-
-    /// One monster action phase: pets, peacefuls and hostiles move by
-    /// descending (or, when fleeing, ascending) a distance field to the hero.
-    ///
-    /// Movement follows C `mfndpos` (mon.c:2250-2257): no diagonal step into
-    /// or out of a door that is not broken or empty (doorway), via
-    /// [`SimulationWorld::can_step`] as the edge predicate of every field,
-    /// descent and ascent, and as a filter on peaceful random steps. Melee is
-    /// not restricted: an adjacent monster attacks diagonally across a doorway.
-    pub(crate) fn step_monsters(&mut self) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let player_coord = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .filter(|p| !p.is_dead)
-            .map(|p| p.coord);
-        if let Some(pc) = player_coord {
-            let dijkstra = DijkstraField::compute_with_edges(
-                pc,
-                |c| self.level.is_passable(c),
-                |a, b| self.can_step(a, b),
-            );
-            let player_engraving = self.level.get_engraving(pc).cloned();
-
-            let mon_ids: Vec<ActorId> = self
-                .arena
-                .actors
-                .iter()
-                .filter(|(_, a)| !a.is_player && !a.is_dead)
-                .map(|(id, _)| id)
-                .collect();
-
-            for mon_id in mon_ids {
-                if self
-                    .arena
-                    .actors
-                    .get(self.player_id)
-                    .is_none_or(|hero| hero.is_dead || hero.hp == 0)
-                {
-                    break;
-                }
-                let Some(actor) = self.arena.actors.get_mut(mon_id) else {
-                    continue;
-                };
-                if actor.is_dead
-                    || actor.hp == 0
-                    || actor.movement < nethacked_core::energy::NORMAL_SPEED
-                {
-                    continue;
-                }
-                // Spend before every AI branch, including stationary/fleeing actors.
-                actor.movement -= nethacked_core::energy::NORMAL_SPEED;
-                let Some(mut mon) = self.arena.actors.get(mon_id).cloned() else {
-                    continue;
-                };
-                if mon.is_dead {
-                    continue;
-                }
-
-                // C monmove.c:744-749: every fleeing monster draws rn2(40)
-                // before teleport eligibility/restrictions, even when injured.
-                if mon.is_fleeing
-                    && self.rng.random_range(0..40u32) == 0
-                    && self.ruleset.monster_for_actor(&mon).is_some_and(|def| {
-                        def.has_flag("tport") && def.id != Some(MonsterSpeciesId::WIZARD_OF_YENDOR)
-                    })
-                    && !self.level.no_teleport
-                {
-                    self.teleport_theft_attacker(mon_id, &mut events);
-                    continue; // teleportation consumes the monster's turn
-                }
-
-                // C monmove.c:757-760: untimed fleeing can regain courage at
-                // full HP; the new state otherwise drives the existing retreat AI.
-                if mon.is_fleeing && mon.hp == mon.max_hp && self.rng.random_range(0..25u32) == 0 {
-                    mon.is_fleeing = false;
-                    self.arena.actors.get_mut(mon_id).unwrap().is_fleeing = false;
-                }
-                if mon.is_fleeing {
-                    if let Some(to) = dijkstra.steepest_ascent(mon.coord) {
-                        if self.level.is_passable(to) && self.actor_at(to).is_none() {
-                            self.arena.actors.get_mut(mon_id).unwrap().coord = to;
-                            events.push(GameEvent::ActorMoved {
-                                actor: mon_id,
-                                from: mon.coord,
-                                to,
-                            });
-                        }
-                    }
-                    continue;
-                }
-
-                // Companion Pet AI
-                if mon.is_tame {
-                    let adjacent_hostile = mon.coord.neighbors().into_iter().find_map(|adj| {
-                        if let Some(other_id) = self.actor_at(adj) {
-                            if other_id != self.player_id
-                                && !self
-                                    .arena
-                                    .actors
-                                    .get(other_id)
-                                    .map(|a| a.is_tame || a.is_peaceful)
-                                    .unwrap_or(false)
-                            {
-                                Some(other_id)
-                            } else {
-                                None
-                            }
-                        } else {
-                            None
-                        }
-                    });
-
-                    // Tactical Co-op Priority: check if hostile directly threatens hero
-                    let hostile_threatening_hero = pc.neighbors().into_iter().find_map(|adj| {
-                        if let Some(other_id) = self.actor_at(adj) {
-                            if other_id != self.player_id
-                                && !self
-                                    .arena
-                                    .actors
-                                    .get(other_id)
-                                    .map(|a| a.is_tame || a.is_peaceful)
-                                    .unwrap_or(false)
-                            {
-                                Some(other_id)
-                            } else {
-                                None
-                            }
-                        } else {
-                            None
-                        }
-                    });
-
-                    let goal = nethacked_core::choose_pet_goal(
-                        hostile_threatening_hero.or(adjacent_hostile),
-                        None,
-                    );
-
-                    match goal {
-                        nethacked_core::PetGoal::AttackHostile(target_enemy) => {
-                            let enemy_coord = self
-                                .arena
-                                .actors
-                                .get(target_enemy)
-                                .map(|a| a.coord)
-                                .unwrap_or(pc);
-                            if mon.coord.chebyshev_distance(enemy_coord) <= 1 {
-                                let enemy_name = self
-                                    .arena
-                                    .actors
-                                    .get(target_enemy)
-                                    .map(|a| a.name.clone())
-                                    .unwrap_or_else(|| "monster".into());
-                                if hostile_threatening_hero == Some(target_enemy) {
-                                    events.push(GameEvent::LogMessage {
-                                        text: Messages::pet_defends_hero(
-                                            &mon.name,
-                                            &enemy_name,
-                                            self.locale,
-                                        ),
-                                    });
-                                }
-                                let combat_events = self.resolve_combat(mon_id, target_enemy);
-                                events.extend(combat_events);
-                            } else {
-                                let threat_dijkstra = DijkstraField::compute_with_edges(
-                                    enemy_coord,
-                                    |c| self.level.is_passable(c),
-                                    |a, b| self.can_step(a, b),
-                                );
-                                if let Some(step_c) = threat_dijkstra
-                                    .steepest_descent_by(mon.coord, |a, b| self.can_step(a, b))
-                                {
-                                    let floor_items = self.arena.items_at_floor(step_c);
-                                    let bucs: Vec<Buc> = floor_items
-                                        .iter()
-                                        .filter_map(|&id| self.arena.items.get(id).map(|it| it.buc))
-                                        .collect();
-                                    if !nethacked_core::pet_tile_steppable(&bucs) {
-                                        events.push(GameEvent::LogMessage {
-                                            text: Messages::pet_whimpers_at_cursed(
-                                                &mon.name,
-                                                self.locale,
-                                            ),
-                                        });
-                                    } else if self.level.is_passable(step_c)
-                                        && self.actor_at(step_c).is_none()
-                                    {
-                                        let from = mon.coord;
-                                        if let Some(m) = self.arena.actors.get_mut(mon_id) {
-                                            m.coord = step_c;
-                                        }
-                                        events.push(GameEvent::ActorMoved {
-                                            actor: mon_id,
-                                            from,
-                                            to: step_c,
-                                        });
-                                    }
-                                }
-                            }
-                        }
-                        _ => {
-                            if mon.coord.chebyshev_distance(pc) > 2 {
-                                if let Some(next_c) = dijkstra
-                                    .steepest_descent_by(mon.coord, |a, b| self.can_step(a, b))
-                                {
-                                    let floor_items = self.arena.items_at_floor(next_c);
-                                    let bucs: Vec<Buc> = floor_items
-                                        .iter()
-                                        .filter_map(|&id| self.arena.items.get(id).map(|it| it.buc))
-                                        .collect();
-                                    if !nethacked_core::pet_tile_steppable(&bucs) {
-                                        events.push(GameEvent::LogMessage {
-                                            text: Messages::pet_whimpers_at_cursed(
-                                                &mon.name,
-                                                self.locale,
-                                            ),
-                                        });
-                                    } else if self.level.is_passable(next_c)
-                                        && self.actor_at(next_c).is_none()
-                                    {
-                                        let from = mon.coord;
-                                        if let Some(m) = self.arena.actors.get_mut(mon_id) {
-                                            m.coord = next_c;
-                                        }
-                                        events.push(GameEvent::ActorMoved {
-                                            actor: mon_id,
-                                            from,
-                                            to: next_c,
-                                        });
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    continue;
-                }
-
-                let rs = std::sync::Arc::clone(&self.ruleset);
-                let archetype = rs.monster_for_actor(&mon);
-
-                if mon.is_peaceful {
-                    // Peaceful monsters do not attack or approach the hero.
-                    // Stationary monsters (shopkeepers, priests, watchmen, quest leaders/guardians) stay put.
-                    let is_stationary = archetype
-                        .map(|a| a.ai_behavior == AiBehavior::Stationary)
-                        .unwrap_or(false)
-                        || mon.name == "shopkeeper"
-                        || mon.name == "priest";
-                    if !is_stationary {
-                        let neighbors = mon.coord.neighbors();
-                        let passable_neighbors: Vec<Coord> = neighbors
-                            .into_iter()
-                            .filter(|&c| {
-                                c != pc
-                                    && self.level.is_passable(c)
-                                    && self.actor_at(c).is_none()
-                                    && self.can_step(mon.coord, c)
-                            })
-                            .collect();
-                        if !passable_neighbors.is_empty() {
-                            let idx = self.rng.random_range(0..passable_neighbors.len());
-                            let next_c = passable_neighbors[idx];
-                            let from = mon.coord;
-                            if let Some(m) = self.arena.actors.get_mut(mon_id) {
-                                m.coord = next_c;
-                            }
-                            events.push(GameEvent::ActorMoved {
-                                actor: mon_id,
-                                from,
-                                to: next_c,
-                            });
-                        }
-                    }
-                    continue;
-                }
-                // An ability acts only when the C attack list has the matching
-                // attack type (actors without an archetype keep their abilities).
-                let has_attack = |at: AttackType| {
-                    archetype.is_none_or(|arch| arch.attacks.iter().any(|a| a.at == at))
-                };
-                let mut acted_special = false;
-                // C mattacku AT_BREA (mhitu.c:873): ranged only (`range2`), via breamm.
-                if let Some(breath) = archetype
-                    .and_then(|arch| arch.attacks.iter().find(|a| a.at == AttackType::Breath))
-                {
-                    acted_special =
-                        self.monster_ranged_breath(mon_id, &mon, breath, pc, &mut events);
-                }
-                let adjacent = mon.coord.chebyshev_distance(pc) == 1;
-                // Spells of an adjacent caster are its AT_MAGC slot(s) in the
-                // same mattacku round (`castmu`, mhitu.c:926-931): every
-                // C caster lists its hand-to-hand slot(s) first, so they are
-                // cast after the melee below.
-                let mut melee_spells: Vec<MonsterSpell> = Vec::new();
-                for ability in &mon.abilities {
-                    if acted_special {
-                        break;
-                    }
-                    match *ability {
-                        MonsterAbility::Gaze { gaze } => {
-                            if has_attack(AttackType::Gaze)
-                                && mon.coord.chebyshev_distance(pc) <= 4
-                                && self.is_line_clear(mon.coord, pc)
-                            {
-                                // C m_respond_medusa (mon.c:4109-4118) runs in
-                                // dochug before the move/attack phases
-                                // (monmove.c:753): the gaze is not the
-                                // monster's action, mattacku still follows.
-                                self.monster_gazes(mon_id, &mon.name, gaze, &mut events);
-                                break;
-                            }
-                        }
-                        // Breath is driven by the archetype's AT_BREA entry above
-                        // (C dice); a Breath ability alone (e.g. on an old save) is
-                        // not a C attack and does nothing.
-                        MonsterAbility::Breath { .. } => {}
-                        MonsterAbility::Spellcaster {
-                            spell,
-                            cooldown_turns,
-                        } => {
-                            if has_attack(AttackType::Magic)
-                                && cooldown_turns > 0
-                                && self.scheduler.turn % (cooldown_turns as u64) == 0
-                                && mon.coord.chebyshev_distance(pc) <= 6
-                            {
-                                if adjacent {
-                                    melee_spells.push(spell);
-                                } else if self.cast_monster_spell(&mon, spell, &mut events) {
-                                    acted_special = true;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if acted_special {
-                    continue;
-                }
-                // monmove.c:754-755: a reflected gaze can kill Medusa.
-                if self.arena.actors.get(mon_id).is_none_or(|m| m.is_dead) {
-                    continue;
-                }
-
-                if mon.coord.chebyshev_distance(pc) == 1 {
-                    // C onscary (monmove.c:240-302): `@`-class, unique, shopkeeper,
-                    // blind and peaceful monsters ignore a written Elbereth.
-                    let repelled = self.elbereth_scares(&mon, player_engraving.as_ref());
-
-                    if repelled {
-                        // Monster repelled by Elbereth! Cannot attack, forced to retreat!
-                        events.push(GameEvent::LogMessage {
-                            text: format!(
-                                "{} is repelled by the sacred ward of Elbereth and retreats!",
-                                mon.name
-                            ),
-                        });
-                        if let Some(flee_c) =
-                            dijkstra.steepest_ascent_by(mon.coord, |a, b| self.can_step(a, b))
-                        {
-                            if self.level.is_passable(flee_c) && self.actor_at(flee_c).is_none() {
-                                let from = mon.coord;
-                                if let Some(m) = self.arena.actors.get_mut(mon_id) {
-                                    m.coord = flee_c;
-                                }
-                                events.push(GameEvent::ActorMoved {
-                                    actor: mon_id,
-                                    from,
-                                    to: flee_c,
-                                });
-                            }
-                        }
-                    } else {
-                        // Monster is adjacent to player -> Melee Attack
-                        let (combat_events, attacker_done) =
-                            self.resolve_monster_attacks(mon_id, self.player_id);
-                        events.extend(combat_events);
-                        // Then the AT_MAGC slot(s) of the same round (castmu).
-                        let hero_alive = self
-                            .arena
-                            .actors
-                            .get(self.player_id)
-                            .is_some_and(|p| !p.is_dead);
-                        if hero_alive && !attacker_done {
-                            for spell in melee_spells {
-                                if self.cast_monster_spell(&mon, spell, &mut events) {
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    // Dijkstra metric gradient step: flee if low on HP
-                    let should_flee = mon.hp <= (mon.max_hp / 3).max(1);
-                    let target_opt = if should_flee {
-                        dijkstra.steepest_ascent_by(mon.coord, |a, b| self.can_step(a, b))
-                    } else {
-                        dijkstra.steepest_descent_by(mon.coord, |a, b| self.can_step(a, b))
-                    };
-
-                    if let Some(nc) = target_opt {
-                        if self.level.is_passable(nc) && self.actor_at(nc).is_none() {
-                            let from = mon.coord;
-                            if let Some(m) = self.arena.actors.get_mut(mon_id) {
-                                m.coord = nc;
-                            }
-                            events.push(GameEvent::ActorMoved {
-                                actor: mon_id,
-                                from,
-                                to: nc,
-                            });
-                        }
-                    }
-                }
-            }
-        }
-        events
     }
 
     /// The ranged part of C `mattacku` for a monster with an AT_BREA attack.
@@ -527,7 +106,7 @@ impl SimulationWorld {
     /// Medusa's gaze at the hero (C `m_respond_medusa` -> `gazemu`; the sim
     /// keeps its 30/8-damage approximation, see Known divergences). Damage
     /// goes through [`SimulationWorld::damage_hero`] (C `losehp`).
-    fn monster_gazes(
+    pub(crate) fn monster_gazes(
         &mut self,
         mon_id: ActorId,
         mon_name: &str,
@@ -570,7 +149,7 @@ impl SimulationWorld {
 
     /// The sim's spellcaster approximation of AT_MAGC (summon skeletons or
     /// curse one carried item). Returns `true` when the spell did something.
-    fn cast_monster_spell(
+    pub(crate) fn cast_monster_spell(
         &mut self,
         mon: &nethacked_arena::ActorRecord,
         spell: MonsterSpell,
@@ -832,6 +411,7 @@ impl SimulationWorld {
 mod tests {
     use super::*;
     use nethacked_data::MonsterSpeciesId;
+    use nethacked_types::AttackType;
 
     /// C mattacku computes `AC_VALUE(u.uac)` (mhitu.c:709) before its loop,
     /// so a breather in range draws `rnd(-u.uac)` when `u.uac < 0` even on

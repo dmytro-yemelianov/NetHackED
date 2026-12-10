@@ -3,6 +3,7 @@
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::grid::{diagonal_door_block, DiagonalDoorBlock};
 use nethacked_dungeon::RoomType;
+use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, DoorState, Tile};
 use rand::Rng;
 
@@ -90,23 +91,13 @@ impl SimulationWorld {
         let Some(target) = self.arena.actors.get(target_id).cloned() else {
             return (events, true);
         };
+        let article = crate::peace::monnam_article(&self.ruleset, &target.name);
         // uhitm.c:475 `!rn2(7)` (Punished is not modelled).
         let must_stop = self.rng.random_range(0..7u32) == 0; // C `foo`
                                                              // uhitm.c:481-486: only checked when there is no other reason to stop.
-        let inshop = !must_stop
-            && self.level.room_at(target_coord).is_some_and(|room| {
-                room.room_type == RoomType::Shop
-                    && self.arena.actors.values().any(|a| {
-                        !a.is_dead && a.name == "shopkeeper" && room.contains_inner(a.coord)
-                    })
-            });
-        if must_stop || inshop {
+        if must_stop || self.in_tended_shop(target_coord) {
             events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::peaceful_in_the_way(
-                    &target.name,
-                    crate::peace::monnam_article(&self.ruleset, &target.name),
-                    self.locale,
-                ),
+                text: Messages::peaceful_in_the_way(&target.name, article, self.locale),
             });
             return (events, true);
         }
@@ -120,8 +111,36 @@ impl SimulationWorld {
         {
             return (events, false);
         }
+        if self.refuses_swap(&target, hero_from) {
+            events.push(GameEvent::LogMessage {
+                text: Messages::peaceful_wont_swap(&target.name, article, self.locale),
+            });
+            return (events, true);
+        }
+        events.extend(self.swap_hero_with(target_id, hero_from, target_coord));
+        events.push(GameEvent::LogMessage {
+            text: Messages::swap_with_peaceful(&target.name, self.locale),
+        });
+        (events, true)
+    }
+
+    /// uhitm.c:481-486: `c` is in a shop whose shopkeeper is inside it.
+    fn in_tended_shop(&self, c: Coord) -> bool {
+        self.level.room_at(c).is_some_and(|room| {
+            room.room_type == RoomType::Shop
+                && self
+                    .arena
+                    .actors
+                    .values()
+                    .any(|a| !a.is_dead && a.name == "shopkeeper" && room.contains_inner(a.coord))
+        })
+    }
+
+    /// hack.c:2154-2176: a `mundisplaceable` monster, or a swap that would put
+    /// it on a trap or an impassable square, refuses to swap.
+    fn refuses_swap(&self, target: &nethacked_arena::ActorRecord, hero_from: Coord) -> bool {
         let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        let mundisplaceable = self.ruleset.monster_for_actor(&target).is_some_and(|a| {
+        let mundisplaceable = self.ruleset.monster_for_actor(target).is_some_and(|a| {
             matches!(
                 a.id,
                 Some(
@@ -131,36 +150,7 @@ impl SimulationWorld {
             )
         }) || target.name.eq_ignore_ascii_case(quest_cfg.leader_name);
         let trap_at_hero = self.level.traps.contains_key(&hero_from);
-        if mundisplaceable || trap_at_hero || !self.level.is_passable(hero_from) {
-            events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::peaceful_wont_swap(
-                    &target.name,
-                    crate::peace::monnam_article(&self.ruleset, &target.name),
-                    self.locale,
-                ),
-            });
-            return (events, true);
-        }
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = target_coord;
-        }
-        if let Some(m) = self.arena.actors.get_mut(target_id) {
-            m.coord = hero_from;
-        }
-        events.push(GameEvent::ActorMoved {
-            actor: self.player_id,
-            from: hero_from,
-            to: target_coord,
-        });
-        events.push(GameEvent::ActorMoved {
-            actor: target_id,
-            from: target_coord,
-            to: hero_from,
-        });
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::swap_with_peaceful(&target.name, self.locale),
-        });
-        (events, true)
+        mundisplaceable || trap_at_hero || !self.level.is_passable(hero_from)
     }
 
     /// The hero steps (C `domove`, hack.c:2794-2843). Attacks are resolved
@@ -171,339 +161,120 @@ impl SimulationWorld {
     /// hack.c:4063) allow it. Pet and peaceful swaps are refused the same way
     /// (`test_move` precedes `domove_swap_with_pet`, hack.c:2098).
     pub(crate) fn handle_move(&mut self, dir: Direction) -> Vec<GameEvent> {
-        let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
+            return Vec::new();
         };
 
         // Released C hack.c:2616-2635 blocks before movement/displacement or
         // bump combat. P09 owns burden slowdown and precise action scheduling.
         if self.hero_encumbrance() == nethacked_core::inventory::EncumbranceTier::Overloaded {
-            events.push(GameEvent::LogMessage {
-                text: "You collapse under your load.".into(),
-            });
             self.scheduler.hero_act(NORMAL_SPEED);
-            return events;
+            return vec![GameEvent::LogMessage {
+                text: "You collapse under your load.".into(),
+            }];
         }
 
-        let move_cost = if true {
-            let pc = &self.hero;
-            let mount_cost = pc.mount.as_ref().and_then(|m| {
-                // Determine mount's movement cost based on its speed
-                // For simplicity, we assume speed acts as cost if it's lower, or we map it.
-                // The prompt says min(unmounted, mount_cost).
-                // Let's just use 12 for unmounted, and if mounted, we can derive a cost from steed's speed.
-                // A fast mount (speed > 12) should cost less energy. Energy cost = 12 * 12 / speed.
-                self.arena
-                    .actors
-                    .get(m.steed_id)
-                    .map(|s| (NORMAL_SPEED * 12) / s.speed.max(1))
-            });
-            nethacked_core::ranged::effective_movement_cost(NORMAL_SPEED, mount_cost)
-        } else {
-            NORMAL_SPEED
-        };
-
+        let move_cost = self.hero_move_cost();
         let (dx, dy) = dir.delta();
         let nx = player.coord.x as isize + dx;
         let ny = player.coord.y as isize + dy;
-
-        if let Some(target_coord) = Coord::new(nx as usize, ny as usize) {
-            let door_block = self.diagonal_door_block_between(player.coord, target_coord);
-            // Check if actor at target
-            if let Some(target_id) = self.actor_at(target_coord) {
-                let is_target_tame = self
-                    .arena
-                    .actors
-                    .get(target_id)
-                    .map(|a| a.is_tame)
-                    .unwrap_or(false);
-                if is_target_tame && door_block.is_some() {
-                    // hack.c:1141, :1209: test_move refuses before the pet
-                    // swap, silently without `mention_walls`.
-                } else if is_target_tame {
-                    // Displacement! Non-violent position swap verified in Lean 4
-                    let pet_name = self
-                        .arena
-                        .actors
-                        .get(target_id)
-                        .map(|a| a.name.clone())
-                        .unwrap_or_else(|| "pet".into());
-                    let from = player.coord;
-                    if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                        p.coord = target_coord;
-                    }
-                    if let Some(pet) = self.arena.actors.get_mut(target_id) {
-                        pet.coord = from;
-                    }
-                    events.push(GameEvent::ActorMoved {
-                        actor: self.player_id,
-                        from,
-                        to: target_coord,
-                    });
-                    events.push(GameEvent::ActorMoved {
-                        actor: target_id,
-                        from: target_coord,
-                        to: from,
-                    });
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::displace_pet(&pet_name, self.locale),
-                    });
-                    self.scheduler.hero_act(move_cost);
-                } else if self.is_safemon(target_id) {
-                    // Walking into a peaceful never attacks it (C `is_safemon`).
-                    let (bump_events, took_time) =
-                        self.bump_peaceful(target_id, player.coord, target_coord);
-                    events.extend(bump_events);
-                    if took_time {
-                        self.scheduler.hero_act(move_cost);
-                    }
-                } else {
-                    let combat_events = self.resolve_combat(self.player_id, target_id);
-                    events.extend(combat_events);
-                    self.scheduler.hero_act(move_cost);
-                }
-            } else if let Some(boulder_id) = self.arena.items.iter().find_map(|(id, item)| {
-                if item.location == nethacked_arena::ItemLocation::Floor(target_coord)
-                    && item.name == "boulder"
-                {
-                    Some(id)
-                } else {
-                    None
-                }
-            }) {
-                // Boulder pushing mechanics are modeled in Lean 4
-                if let Some(next_c) = target_coord.step(dir) {
-                    let is_occupied = self.actor_at(next_c).is_some()
-                        || self.arena.items.values().any(|it| {
-                            it.location == nethacked_arena::ItemLocation::Floor(next_c)
-                                && it.name == "boulder"
-                        });
-                    let outcome = nethacked_core::sokoban::push_boulder(
-                        target_coord,
-                        dir,
-                        self.level.get_tile(next_c),
-                        is_occupied,
-                    );
-                    match outcome {
-                        nethacked_core::sokoban::PushOutcome::Moved(new_pos) => {
-                            if let Some(it) = self.arena.items.get_mut(boulder_id) {
-                                it.location = nethacked_arena::ItemLocation::Floor(new_pos);
-                            }
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::push_boulder(self.locale).into(),
-                            });
-                            self.scheduler.hero_act(move_cost);
-                        }
-                        nethacked_core::sokoban::PushOutcome::FilledPit(pit_pos) => {
-                            self.arena.destroy_item(boulder_id);
-                            self.level.set_tile(pit_pos, Tile::Pit { filled: true });
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::boulder_falls_into_pit(self.locale)
-                                    .into(),
-                            });
-                            self.scheduler.hero_act(move_cost);
-                        }
-                        nethacked_core::sokoban::PushOutcome::Blocked => {
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::boulder_wont_budge(self.locale)
-                                    .into(),
-                            });
-                        }
-                    }
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::boulder_wont_budge(self.locale).into(),
-                    });
-                }
-            } else {
-                // Check tile
-                let tile = self.level.get_tile(target_coord).clone();
-                match tile {
-                    Tile::Door {
-                        state: DoorState::Closed,
-                        trapped,
-                    } => {
-                        self.level.set_tile(
-                            target_coord,
-                            Tile::Door {
-                                state: DoorState::Open,
-                                trapped,
-                            },
-                        );
-                        events.push(GameEvent::DoorToggled {
-                            coord: target_coord,
-                            new_state: DoorState::Open,
-                        });
-                        self.scheduler.hero_act(move_cost);
-                    }
-                    Tile::Drawbridge { open: false } => {
-                        self.level
-                            .set_tile(target_coord, Tile::Drawbridge { open: true });
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::drawbridge_lower(self.locale).into(),
-                        });
-                        self.scheduler.hero_act(move_cost);
-                    }
-                    _ if tile.is_passable() && door_block.is_some() => {
-                        // hack.c:1141 (into) / :1209 (out of): refused, no time
-                        // (:2843), silently without `mention_walls` (:1146).
-                    }
-                    _ if tile.is_passable() => {
-                        let from = player.coord;
-                        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                            p.coord = target_coord;
-                        }
-                        events.push(GameEvent::ActorMoved {
-                            actor: self.player_id,
-                            from,
-                            to: target_coord,
-                        });
-
-                        // Smudge engraving if stepping off a dust engraving
-                        if let Some(outcome) = self.level.smudge_engraving(from) {
-                            match outcome {
-                                Some(remaining_e) => {
-                                    events.push(GameEvent::EngravingDegraded {
-                                        coord: from,
-                                        remaining: Some(remaining_e.text),
-                                    });
-                                }
-                                None => {
-                                    events.push(GameEvent::EngravingDegraded {
-                                        coord: from,
-                                        remaining: None,
-                                    });
-                                    events.push(GameEvent::LogMessage {
-                                        text:
-                                            nethacked_i18n::Messages::engraving_wiped_by_footsteps(
-                                                self.locale,
-                                            )
-                                            .into(),
-                                    });
-                                }
-                            }
-                        }
-
-                        // If stepping onto a tile with an engraving, notify player!
-                        if let Some(e) = self.level.get_engraving(target_coord) {
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::floor_engraving_text(
-                                    &e.text,
-                                    self.locale,
-                                ),
-                            });
-                        }
-
-                        // Trigger trap if present
-                        let is_flying = self
-                            .arena
-                            .actors
-                            .get(self.player_id)
-                            .map(|a| a.intrinsics.levitation)
-                            .unwrap_or(false);
-                        // C `rn2(5)` seen-trap escape draw, once per encounter (trap.c:3040).
-                        let rn2_5: u32 = if self.level.traps.contains_key(&target_coord) {
-                            self.rng.random_range(0..5)
-                        } else {
-                            1
-                        };
-                        let triggered = self.level.traps.get_mut(&target_coord).and_then(|trap| {
-                            nethacked_core::traps::trigger_trap(trap, is_flying, rn2_5)
-                        });
-                        if let Some(triggered_type) = triggered {
-                            match triggered_type {
-                                nethacked_types::TrapType::Arrow
-                                | nethacked_types::TrapType::Dart => {
-                                    events.push(GameEvent::LogMessage {
-                                        text: nethacked_i18n::Messages::trap_shoots(
-                                            &format!("{triggered_type:?}"),
-                                            self.locale,
-                                        ),
-                                    });
-                                    events.extend(self.damage_player(
-                                        2,
-                                        &format!("{triggered_type:?} trap").to_lowercase(),
-                                    ));
-                                }
-                                nethacked_types::TrapType::Teleport => {
-                                    events.push(GameEvent::LogMessage {
-                                        text: nethacked_i18n::Messages::trap_teleport(self.locale)
-                                            .into(),
-                                    });
-                                    // Teleport logic omitted for brevity, just send event
-                                }
-                                nethacked_types::TrapType::LevelTeleport => {
-                                    events.push(GameEvent::LogMessage {
-                                        text: nethacked_i18n::Messages::trap_level_teleport(
-                                            self.locale,
-                                        )
-                                        .into(),
-                                    });
-                                }
-                                nethacked_types::TrapType::Pit
-                                | nethacked_types::TrapType::SpikedPit => {
-                                    events.push(GameEvent::LogMessage {
-                                        text: nethacked_i18n::Messages::trap_fall_into_pit(
-                                            self.locale,
-                                        )
-                                        .into(),
-                                    });
-                                }
-                                _ => {
-                                    events.push(GameEvent::LogMessage {
-                                        text: nethacked_i18n::Messages::trap_trigger_generic(
-                                            &format!("{triggered_type:?}"),
-                                            self.locale,
-                                        ),
-                                    });
-                                }
-                            }
-                        }
-
-                        // Check if player is leaving a shop with unpaid merchandise!
-                        let from_shop = self
-                            .level
-                            .room_at(from)
-                            .map(|r| r.room_type == RoomType::Shop)
-                            .unwrap_or(false);
-                        let to_shop = self
-                            .level
-                            .room_at(target_coord)
-                            .map(|r| r.room_type == RoomType::Shop)
-                            .unwrap_or(false);
-                        if from_shop && !to_shop {
-                            let has_unpaid = self
-                                .arena
-                                .items_carried_by(self.player_id)
-                                .iter()
-                                .any(|id| self.is_unpaid(*id));
-                            if has_unpaid {
-                                events.push(GameEvent::LogMessage {
-                                    text: nethacked_i18n::Messages::shopkeeper_shout(self.locale)
-                                        .into(),
-                                });
-                                // Turn shopkeeper hostile
-                                for (_, actor) in self.arena.actors.iter_mut() {
-                                    if actor.name == "shopkeeper" && !actor.is_dead {
-                                        actor.is_peaceful = false;
-                                    }
-                                }
-                            }
-                        }
-
-                        self.scheduler.hero_act(move_cost);
-                    }
-                    _ => {
-                        // Impassable obstacle; do not consume energy
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::bump_wall(self.locale).into(),
-                        });
-                    }
-                }
-            }
+        let Some(target_coord) = Coord::new(nx as usize, ny as usize) else {
+            return Vec::new();
+        };
+        let door_blocked = self
+            .diagonal_door_block_between(player.coord, target_coord)
+            .is_some();
+        if let Some(target_id) = self.actor_at(target_coord) {
+            self.move_into_actor(
+                target_id,
+                player.coord,
+                target_coord,
+                door_blocked,
+                move_cost,
+            )
+        } else if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
+            // Boulder pushing mechanics are modeled in Lean 4
+            self.push_boulder(boulder_id, target_coord, dir, move_cost)
+        } else {
+            self.move_onto_tile(player.coord, target_coord, door_blocked, move_cost)
         }
+    }
 
-        events
+    /// The hero moves into the actor `target_id` at `to`: displaces a pet,
+    /// bumps a safe peaceful, or attacks.
+    fn move_into_actor(
+        &mut self,
+        target_id: nethacked_arena::ActorId,
+        from: Coord,
+        to: Coord,
+        door_blocked: bool,
+        move_cost: u32,
+    ) -> Vec<GameEvent> {
+        let is_target_tame = self
+            .arena
+            .actors
+            .get(target_id)
+            .map(|a| a.is_tame)
+            .unwrap_or(false);
+        if is_target_tame && door_blocked {
+            // hack.c:1141, :1209: test_move refuses before the pet swap,
+            // silently without `mention_walls`.
+            Vec::new()
+        } else if is_target_tame {
+            // Displacement! Non-violent position swap verified in Lean 4
+            self.displace_pet(target_id, from, to, move_cost)
+        } else if self.is_safemon(target_id) {
+            // Walking into a peaceful never attacks it (C `is_safemon`).
+            let (events, took_time) = self.bump_peaceful(target_id, from, to);
+            if took_time {
+                self.scheduler.hero_act(move_cost);
+            }
+            events
+        } else {
+            let events = self.resolve_combat(self.player_id, target_id);
+            self.scheduler.hero_act(move_cost);
+            events
+        }
+    }
+
+    /// The hero moves onto the empty square `to`: opens a closed door, lowers
+    /// a raised drawbridge, steps, or bumps a wall.
+    fn move_onto_tile(
+        &mut self,
+        from: Coord,
+        to: Coord,
+        door_blocked: bool,
+        move_cost: u32,
+    ) -> Vec<GameEvent> {
+        let tile = self.level.get_tile(to).clone();
+        match tile {
+            Tile::Door {
+                state: DoorState::Closed,
+                trapped,
+            } => {
+                let state = DoorState::Open;
+                self.level.set_tile(to, Tile::Door { state, trapped });
+                self.scheduler.hero_act(move_cost);
+                vec![GameEvent::DoorToggled {
+                    coord: to,
+                    new_state: state,
+                }]
+            }
+            Tile::Drawbridge { open: false } => {
+                self.level.set_tile(to, Tile::Drawbridge { open: true });
+                self.scheduler.hero_act(move_cost);
+                vec![GameEvent::LogMessage {
+                    text: Messages::drawbridge_lower(self.locale).into(),
+                }]
+            }
+            // hack.c:1141 (into) / :1209 (out of): refused, no time
+            // (:2843), silently without `mention_walls` (:1146).
+            _ if tile.is_passable() && door_blocked => Vec::new(),
+            _ if tile.is_passable() => self.step_hero_onto(from, to, move_cost),
+            // Impassable obstacle; do not consume energy
+            _ => vec![GameEvent::LogMessage {
+                text: Messages::bump_wall(self.locale).into(),
+            }],
+        }
     }
 }
