@@ -133,17 +133,22 @@ pub fn keymap_json() -> String {
     serde_json::Value::Object(map).to_string()
 }
 
-/// C `sdir`: `[[key, "West", dx, dy], ...]` from the generated table.
-#[wasm_bindgen]
-pub fn direction_keys_json() -> String {
-    let rows: Vec<serde_json::Value> = nethacked_data::commands::DIRECTION_KEYS
-        .iter()
-        .map(|(k, d)| {
+/// What a key answers at a direction prompt (C `getdir`): `["West", -1, 0]`,
+/// or `null` when the key is no direction. `.` and `s` give `["None", 0, 0]`.
+#[wasm_bindgen(js_name = directionForKey)]
+pub fn direction_for_key_json(key: &str) -> String {
+    let dir = key
+        .chars()
+        .next()
+        .filter(|_| key.chars().count() == 1)
+        .and_then(nethacked_agent::direction_for_key);
+    match dir {
+        Some(d) => {
             let (dx, dy) = d.delta();
-            serde_json::json!([k.to_string(), d, dx, dy])
-        })
-        .collect();
-    serde_json::Value::Array(rows).to_string()
+            serde_json::json!([d, dx, dy]).to_string()
+        }
+        None => "null".into(),
+    }
 }
 
 /// The `Command` of a C command name as JSON, or `{"Unknown": <engine text>}`.
@@ -233,14 +238,13 @@ mod tests {
     }
 
     #[test]
-    fn direction_keys_come_from_the_table() {
-        let v: Value = serde_json::from_str(&direction_keys_json()).unwrap();
-        assert_eq!(v[0], serde_json::json!(["h", "West", -1, 0]));
-        assert!(v
-            .as_array()
-            .unwrap()
-            .contains(&serde_json::json!(["<", "Up", 0, 0])));
-        assert_eq!(v.as_array().unwrap().len(), 10);
+    fn direction_keys_come_from_the_engine() {
+        let d = |k: &str| serde_json::from_str::<Value>(&direction_for_key_json(k)).unwrap();
+        assert_eq!(d("h"), serde_json::json!(["West", -1, 0]));
+        assert_eq!(d("<"), serde_json::json!(["Up", 0, 0]));
+        assert_eq!(d("."), serde_json::json!(["None", 0, 0]));
+        assert_eq!(d("s"), serde_json::json!(["None", 0, 0]));
+        assert!(d("z").is_null());
     }
 
     #[test]

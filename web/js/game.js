@@ -574,15 +574,17 @@ function updateUi(lastObs) {
       console.error("Canvas render error:", err);
     }
   }
-  statNameEl.textContent = session.get_player_name();
-  statAlignEl.textContent = session.get_localized_alignment ? session.get_localized_alignment() : session.get_player_alignment();
-  statDepthEl.textContent = session.get_depth();
-  statGoldEl.textContent = session.get_player_gold();
-  statHpEl.textContent = `${session.get_player_hp()}(${session.get_player_max_hp()})`;
-  statPwEl.textContent = `${session.get_player_pw()}(${session.get_player_max_pw()})`;
-  statAcEl.textContent = session.get_player_ac();
-  statNutrEl.textContent = `${session.get_player_nutrition()} (${session.get_localized_hunger_state ? session.get_localized_hunger_state() : session.get_hunger_state()})`;
-  statTurnEl.textContent = session.get_turn();
+  const st = JSON.parse(session.statusJson(true, false));
+  const hero = st.status;
+  statNameEl.textContent = st.name;
+  statAlignEl.textContent = hero.align;
+  statDepthEl.textContent = st.depth;
+  statGoldEl.textContent = hero.gold;
+  statHpEl.textContent = `${hero.hp}(${hero.hpmax})`;
+  statPwEl.textContent = `${hero.pw}(${hero.pwmax})`;
+  statAcEl.textContent = hero.ac;
+  statNutrEl.textContent = `${st.nutrition} (${hero.hunger})`;
+  statTurnEl.textContent = hero.turn;
 
   const obsJson = session.get_observation_json();
   obsJsonEl.value = obsJson;
@@ -856,7 +858,7 @@ function stepAiMatch() {
 
   const res = doAction(decision.act, decision.arg);
 
-  const isDead = session.get_player_hp() === 0;
+  const isDead = JSON.parse(session.statusJson(true, false)).status.hp <= 0;
   const reachedMax = arenaStep >= 200;
 
   if (isDead || reachedMax) {
@@ -871,7 +873,7 @@ function stepAiMatch() {
       policy,
       seed: arenaSeed,
       steps: arenaStep,
-      dlvl: session.get_depth(),
+      dlvl: JSON.parse(session.statusJson(true, false)).depth,
       outcome
     });
     updateRecentMatchesTable();

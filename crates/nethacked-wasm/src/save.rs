@@ -93,7 +93,7 @@ mod tests {
         let mut r = restore_inner(&bytes).unwrap();
         assert!(!r.greeting_json().contains("[]"));
         let back = r.take_session().unwrap();
-        assert_eq!(back.get_player_name(), "T");
+        assert_eq!(back.status_value(true, false)["name"], "T");
         assert!(r.take_session().is_err());
     }
 

@@ -5,14 +5,14 @@
 import { wasm, BASE, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
 import { STR, ROLES } from './strings.js';
-import { KEYMAP, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
+import { beginEnd, KEYMAP, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
+import { setEndContext, downloadDumplog } from './records.js';
 const { WasmGameSession, WasmPack } = wasm;
 
 async function newGame(roleIdx) {
-  const [role, race, label] = ROLES[roleIdx];
-  state.roleLabel = label;
+  const [role, race] = ROLES[roleIdx];
   const seed = BigInt(params.get('seed') || Math.floor(Math.random() * 2 ** 31));
   const packId = params.get('pack');
   try {
@@ -31,6 +31,8 @@ async function newGame(roleIdx) {
     state.packLabel = '';
   }
   if (params.get('lang') === 'uk') state.session.set_locale('uk');
+  setEndContext(state.session);
+  state.over = null;
   state.messages = [];
   state.prev = null;
   if (!state.message) {
@@ -41,6 +43,12 @@ async function newGame(roleIdx) {
 
 // F2 / F3 / F4: display system, palette, visual effects (pixel renderer only).
 function onDisplayKey(key) {
+  if (key === 'F8') {
+    state.showTime = !state.showTime;
+    try { localStorage.setItem('nethacked.time', state.showTime ? '1' : '0'); } catch { /* storage unavailable */ }
+    draw();
+    return true;
+  }
   if (!pixel) return false;
   const label = key === 'F2' ? pixel.cycleSystem() : key === 'F3' ? pixel.cyclePalette() : key === 'F4' ? pixel.cycleEffects() : null;
   if (label === null) return false;
@@ -72,7 +80,8 @@ function continueGame(name) {
     forgetSave(name);
     state.session = r.take();
     state.message = JSON.parse(r.greetingJson()).join(' ');
-    state.roleLabel = '';
+    setEndContext(state.session);
+    state.over = null;
     state.messages = [];
     state.prev = null;
     state.pickMessage = '';
@@ -108,9 +117,12 @@ function modalKey(key) {
   if (state.messages.length) {
     // --More--: any key advances.
     state.messages.shift();
-    if (!state.messages.length && state.mode === 'over') endGame();
-  } else if (state.mode === 'over') endGame();
-  else if (state.mode === 'overlay') {
+    if (!state.messages.length && state.mode === 'over') beginEnd();
+  } else if (state.mode === 'over') beginEnd();
+  else if (state.mode === 'ended') {
+    if (key === 'd') downloadDumplog(state.over.dumplog, state.over.name);
+    else endGame();
+  } else if (state.mode === 'overlay') {
     state.overlay = state.overlayRest.shift() ?? null;
     if (!state.overlay) state.mode = 'play';
   } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') state.overlay = null;
@@ -156,6 +168,7 @@ if (pixel) {
   requestAnimationFrame(loop);
 }
 
+try { state.showTime = localStorage.getItem('nethacked.time') !== '0'; } catch { /* storage unavailable */ }
 const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
 draw();

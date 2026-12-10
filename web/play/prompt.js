@@ -4,8 +4,9 @@ import { wasm, LANG } from './env.js';
 import { state } from './state.js';
 import { COLS, STR } from './strings.js';
 import { cursorStart, cursorKey } from './cursor.js';
-import { DIRS, SELF_KEYS } from './dirs.js';
+import { dirOf } from './dirs.js';
 import { writeSave } from './saves.js';
+import { addRecord } from './records.js';
 
 export const KEYMAP = JSON.parse(wasm.keymap_json());
 const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
@@ -44,6 +45,7 @@ export function run(command, answers = []) {
   state.cursor = null;
   if (reply.Ask) return ask(command, answers, reply.Ask);
   if (reply.Saved) return saved(reply.Saved.bytes);
+  if (reply.Ended) return ended(reply.Ended);
   if (reply.Refused) state.message = pages[0] || '';
   else showPages(pages, reply.Done.observation.is_game_over);
 }
@@ -52,8 +54,8 @@ function showPages(pages, over) {
   if (over) {
     state.messages = [...pages];
     if (state.messages.length) state.messages[state.messages.length - 1] += ` ${state.session.moreLabel()}`;
-    state.messages.push(STR.newGame);
     state.mode = 'over';
+    if (!state.messages.length) beginEnd();
   } else {
     // C: the last page stays on the top line and the next key is a command.
     state.messages = pages.slice(0, -1);
@@ -61,9 +63,28 @@ function showPages(pages, over) {
   }
 }
 
+const heroName = () => JSON.parse(state.session.statusJson(true, false)).name;
+
+// The game is over (C `end.c done`): the engine asks the disclosure
+// questions, shows the tombstone and the score list, and ends with the summary.
+export function beginEnd() {
+  state.messages = [];
+  state.message = '';
+  run('disclose');
+}
+
+// C `topten`: the record is updated and the dumplog offered; a key starts over.
+function ended(summary) {
+  addRecord(summary.record_line);
+  state.over = { dumplog: summary.dumplog, name: heroName() };
+  state.overlay = null;
+  state.message = STR.ended;
+  state.mode = 'ended';
+}
+
 // C `dosave`: the game is saved and the session has ended.
 function saved(bytes) {
-  writeSave(state.session.get_player_name(), bytes);
+  writeSave(heroName(), bytes);
   state.session = null;
   state.mode = 'pick';
 }
@@ -143,9 +164,8 @@ function itemKey(key, item) {
 
 function dirKey(key) {
   if (key === '?') return;
-  if (DIRS[key]) answer({ Direction: DIRS[key][0] });
-  else if (SELF_KEYS.includes(key)) answer({ Direction: 'None' });
-  else answer('Cancel');
+  const d = key.length === 1 ? dirOf(key) : null;
+  answer(d ? { Direction: d[0] } : 'Cancel');
 }
 
 // Line editing for a Text prompt and the # line.

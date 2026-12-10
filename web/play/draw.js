@@ -1,4 +1,4 @@
-import { term, pixel, LANG, UI } from './env.js';
+import { term, pixel } from './env.js';
 import { state, loadScreen } from './state.js';
 import { COLS, ROWS, STR, ROLES, ROLE } from './strings.js';
 import { esc, pad } from './util.js';
@@ -53,20 +53,10 @@ function cellRole(cell) {
   return ROLE.text;
 }
 
+// C's two status lines, fitted and localized by the engine.
 export function statusLines() {
-  const name = state.session.get_player_name();
-  const align = LANG === 'uk' ? state.session.get_localized_alignment() : state.session.get_player_alignment();
-  // Show hunger only when it is not the normal state (canonical English name).
-  const hungerState = state.session.get_hunger_state();
-  const hunger = hungerState === 'Normal' ? '' : ' ' + (LANG === 'uk' ? state.session.get_localized_hunger_state() : hungerState);
-  const l1 = `${state.roleLabel ? STR.title(name, state.roleLabel) : name}  ${align}${state.packLabel ? `  [${state.packLabel}]` : ''}`;
-  const hp = `${state.session.get_player_hp()}(${state.session.get_player_max_hp()})`;
-  const pw = `${state.session.get_player_pw()}(${state.session.get_player_max_pw()})`;
-  const l2 =
-    LANG === 'uk'
-      ? `${UI.status.dlvl}:${state.session.get_depth()} ${UI.status.gold}:${state.session.get_player_gold()} ${UI.status.hp}:${hp} ${UI.status.pw}:${pw} ${UI.status.ac}:${state.session.get_player_ac()} ${UI.status.turn}:${state.session.get_turn()}${hunger}`
-      : `Dlvl:${state.session.get_depth()} $:${state.session.get_player_gold()} HP:${hp} Pw:${pw} AC:${state.session.get_player_ac()} T:${state.session.get_turn()}${hunger}`;
-  return [l1, l2];
+  const [l1, l2] = JSON.parse(state.session.statusJson(state.showTime, false)).lines;
+  return [state.packLabel ? `${l1}  [${state.packLabel}]` : l1, l2];
 }
 
 export function draw() {

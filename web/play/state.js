@@ -11,7 +11,8 @@ export const state = {
   cursor: null, // getpos cursor {x, y}
   prev: null, // ^P position in the message ring
   packLabel: '',
-  roleLabel: '',
+  over: null, // the finished game: { dumplog, name }
+  showTime: true, // C `time` option: T: on the status line
   pickMessage: '', // a refused restore, shown on the role picker
 };
 
