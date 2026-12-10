@@ -33,7 +33,7 @@ impl SimulationWorld {
             return events;
         };
 
-        if player.is_dead {
+        if player.is_dead || self.ending.game.is_some() {
             return events;
         }
 
@@ -182,7 +182,7 @@ impl SimulationWorld {
             }
         }
 
-        let spent_time = self.scheduler.hero_energy != energy_before;
+        let spent_time = self.scheduler.hero_energy != energy_before && self.ending.game.is_none();
 
         // Hero AC is derived state (C `find_ac`, `do_wear.c:2473-2507`): refresh it
         // once after any action so monster attacks this turn see the current worn

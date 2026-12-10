@@ -5,6 +5,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_types::Coord;
 use rand::Rng;
 
+use crate::end::{Killer, MAGICAL_EXPLOSION};
 use crate::events::GameEvent;
 use crate::progress::{A_CON, A_STR};
 use crate::world::SimulationWorld;
@@ -300,12 +301,7 @@ impl SimulationWorld {
                     self.arena.destroy_item(container_id);
                     // pickup.c:2693: losehp(d(6, 6), "magical explosion").
                     let damage: u32 = (0..6).map(|_| self.rnd(6)).sum();
-                    if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                        p.hp = p.hp.saturating_sub(damage);
-                        if p.hp == 0 {
-                            p.is_dead = true;
-                        }
-                    }
+                    self.losehp(damage as i32, Killer::an(MAGICAL_EXPLOSION), &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
                     let frozen = self.corpse_freeze_snapshot(item_id);

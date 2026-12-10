@@ -229,7 +229,7 @@ impl SimulationWorld {
                                 events.push(GameEvent::LogMessage {
                                     text: Messages::ascension_victory(god_align, self.locale),
                                 });
-                                events.push(GameEvent::Victory);
+                                self.ascend(&mut events);
                             }
                             nethacked_types::AscensionOutcome::Rejected(reason) => {
                                 events.push(GameEvent::LogMessage {

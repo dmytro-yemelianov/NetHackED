@@ -2,6 +2,8 @@
 //! rebaselined on 2026-10-06 for the user-approved C-correct sampled-HP migration.
 //! Arena runs were rebaselined again for approved item initialization/RNG draws.
 //! All three families were rebaselined on 2026-10-07 for user-approved P04-P10 gameplay.
+//! Arena runs and bestiary combat were rebaselined on 2026-12-10 for M2 S1a,
+//! the C end of the game (end.c done/done_in_by).
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -43,7 +45,7 @@ const DIRS: [Direction; 8] = [
 
 const EXPECTED_RUNS: [u64; 4] = [
     2_228_682_572_056_874_257,
-    1_092_902_970_258_507_207,
+    1_660_369_418_579_710_918,
     13_826_362_149_808_501_255,
     8_647_613_173_857_399_611,
 ];
@@ -160,9 +162,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_186_754_756_734_083_792,
-    10_326_893_795_974_258_077,
-    1_764_914_419_651_649_729,
+    1_996_247_890_956_542_554,
+    1_326_836_795_237_001_396,
+    16_433_358_389_564_330_181,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

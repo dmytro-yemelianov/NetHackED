@@ -355,7 +355,9 @@ impl SimulationWorld {
             self.locale,
         );
         events.push(GameEvent::LogMessage { text: attack_msg });
-        if lethal {
+        if lethal && defender_id == self.player_id {
+            self.done_in_by(attacker, crate::end::EndHow::Died, events);
+        } else if lethal {
             self.on_actor_killed(attacker_id, defender_id, events);
         }
         lethal
@@ -422,7 +424,7 @@ impl SimulationWorld {
         events.push(GameEvent::LogMessage {
             text: nethacked_i18n::Messages::killed(&defender.name, self.locale),
         });
-
+        self.record_monster_death(&defender);
         if defender_id != self.player_id {
             let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
             let mdef = self.ruleset.monster_for_actor(&defender);

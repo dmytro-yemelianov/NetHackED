@@ -346,7 +346,7 @@ impl Hero for LegacyHero<'_> {
         *self.protection = 0;
     }
     fn credit_experience(&mut self, experience: u64) {
-        self.progress.exp = self.progress.exp.saturating_add(experience);
+        crate::end::more_experienced(self.progress, experience, 0);
     }
     fn experience(&self) -> u64 {
         self.progress.exp
@@ -807,9 +807,9 @@ pub(super) fn zap(
         // billing between the preflight and the retirement. A line-and-stop
         // would retain the wand (excluded by R-B1-2) and diverge from the
         // facade, which discards the whole action, so this is fatal.
-        if let Err(error) = backfire_world(world, backfire, &mut events) {
-            panic!("wand backfire tail failed: {error:?}");
-        }
+        let end = backfire_world(world, backfire, &mut events)
+            .unwrap_or_else(|error| panic!("wand backfire tail failed: {error:?}"));
+        world.end_after_backfire(&end, &mut events);
         return events;
     }
     // zap.c:2677-2679 `if (obj && obj->spe < 0)`: only a surviving

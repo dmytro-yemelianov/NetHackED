@@ -60,6 +60,9 @@ pub struct HeroProgress {
     /// saves while unencumbered, as above.
     #[serde(default = "unencumbered", skip_serializing_if = "is_unencumbered")]
     pub last_reported_encumbrance: EncumbranceTier,
+    /// C `u.urexp`, the score so far (`crate::end::more_experienced`).
+    #[serde(default)]
+    pub urexp: i64,
 }
 
 /// C `go.oldcap` initial value (decl.c:606): `UNENCUMBERED`.
@@ -88,6 +91,7 @@ impl Default for HeroProgress {
             level_max: 0,
             attr_exercise: [0; 6],
             last_reported_encumbrance: unencumbered(),
+            urexp: 0,
         }
     }
 }
@@ -316,7 +320,7 @@ impl SimulationWorld {
 
     /// C `more_experienced(exp, 0)` then `newexplevel()` (exper.c:169, 300).
     pub(crate) fn gain_experience(&mut self, exp: u64, events: &mut Vec<GameEvent>) {
-        self.progress.exp = self.progress.exp.saturating_add(exp);
+        crate::end::more_experienced(&mut self.progress, exp, 0);
         let level = self.hero_level();
         if level < MAXULEV && self.progress.exp >= newuexp(level) {
             self.pluslvl(events);
@@ -376,11 +380,7 @@ impl SimulationWorld {
                 p.level = level - 1;
             }
         } else {
-            if drainer.is_some() {
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.hp = 0;
-                    p.is_dead = true;
-                }
+            if drainer.is_some_and(|d| self.drained_to_death(d, events)) {
                 return true;
             }
             self.progress.exp = 0;
@@ -421,6 +421,7 @@ impl SimulationWorld {
         &mut self,
         reason: &str,
         typ: usize,
+        pkiller: &str,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let say =
@@ -440,12 +441,8 @@ impl SimulationWorld {
             let loss: u32 = 6 + (0..4).map(|_| self.rnd(6)).sum::<u32>();
             let hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
             if hp <= loss {
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.hp = 0;
-                    p.is_dead = true;
-                }
                 say(events, "The poison was deadly...".into());
-                return true;
+                return self.poisoned_to_death(pkiller, events);
             }
             let level = self.hero_level();
             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
@@ -460,12 +457,8 @@ impl SimulationWorld {
             }
         } else if i > 5 {
             let loss = 6 + self.rn2(10); // rn1(10, 6)
-            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                p.hp = p.hp.saturating_sub(loss);
-                if p.hp == 0 {
-                    p.is_dead = true;
-                    return true;
-                }
+            if self.losehp(loss as i32, self.poison_killer(pkiller), events) {
+                return true;
             }
         } else {
             let loss = (0..2).map(|_| self.rnd(2) as i32).sum::<i32>(); // d(2,2)

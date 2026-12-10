@@ -167,6 +167,7 @@ impl NativePartitions {
             genocide_registry,
             conducts,
             progress,
+            ending: _,
             #[cfg(feature = "oracle")]
                 tape: _,
         } = world;
@@ -356,6 +357,7 @@ impl NativePartitions {
             role_id: self.session.role_id,
             event_log: self.session.event_log,
             max_event_log_len: self.session.max_event_log_len,
+            ending: Default::default(),
             #[cfg(feature = "oracle")]
             tape: Default::default(),
         })

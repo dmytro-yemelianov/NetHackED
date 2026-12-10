@@ -6,6 +6,7 @@ pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
+pub mod end;
 pub mod events;
 mod exercise;
 mod item_lifetime;
@@ -28,6 +29,7 @@ pub mod world;
 pub use actions::economy::EconomyLedger;
 pub use actions::items::{is_real_amulet, normalize_wish_name};
 pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
+pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
