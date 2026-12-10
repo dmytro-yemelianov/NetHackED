@@ -550,7 +550,7 @@ mod tests {
     #[test]
     fn test_wasm_session_init_and_step() {
         let mut wasm_sess = WasmGameSession::new(42).unwrap();
-        assert_eq!(wasm_sess.get_player_hp(), 18);
+        assert_eq!(wasm_sess.get_player_hp(), 16); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
         assert_eq!(wasm_sess.get_turn(), 1);
 
         let ascii = wasm_sess.render_ascii();
@@ -568,7 +568,7 @@ mod tests {
     fn test_wasm_session_character_creation() {
         let wasm_sess =
             WasmGameSession::new_with_character(42, "barbarian", "orc", "Conan").unwrap();
-        assert_eq!(wasm_sess.get_player_hp(), 20);
+        assert_eq!(wasm_sess.get_player_hp(), 15); // C u_init: role infix + race infix (Barbarian 14 + orc 1)
         assert_eq!(wasm_sess.get_player_name(), "Conan");
         assert_eq!(wasm_sess.get_player_alignment(), "Chaotic");
     }
