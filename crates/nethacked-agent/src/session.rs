@@ -43,7 +43,7 @@ impl AgentSession {
         Self::from_world(world)
     }
 
-    fn from_world(mut world: SimulationWorld) -> Result<Self, String> {
+    pub(crate) fn from_world(mut world: SimulationWorld) -> Result<Self, String> {
         world.update_memory();
         Ok(Self {
             world,

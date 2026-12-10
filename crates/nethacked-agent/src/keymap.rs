@@ -60,6 +60,7 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "glance" => Glance,
         "whatis" => WhatIs,
         "prevmsg" => PrevMsg,
+        "save" => Save,
         _ => Move(move_dir(name)?),
     })
 }

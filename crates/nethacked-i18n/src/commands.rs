@@ -52,6 +52,7 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "remove" => "зняти прикрасу (каблучку, амулет тощо)",
         "ride" => "сісти на осідланого скакуна або зійти з нього",
         "rub" => "потерти лампу або камінь",
+        "save" => "зберегти гру й вийти",
         "search" => "шукати пастки й потайні двері",
         "takeoff" => "зняти один обладунок",
         "untrap" => "знешкодити пастку",
@@ -236,6 +237,53 @@ impl Messages {
         match locale {
             Locale::En => name.into(),
             Locale::Uk => uk.into(),
+        }
+    }
+
+    /// C `save.c dosave`: the `y_n` before saving.
+    pub fn really_save(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Really save?",
+            Locale::Uk => "Справді зберегти?",
+        }
+    }
+
+    /// Bytes that are not a save of this format (C `version.c
+    /// check_version`: "Version mismatch for file").
+    pub fn save_unreadable(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Version mismatch for the save file.",
+            Locale::Uk => "Версія файла збереження не збігається.",
+        }
+    }
+
+    /// A save made under a rule pack the caller did not supply.
+    pub fn save_needs_pack(pack: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("The save file needs the rule pack \"{pack}\"."),
+            Locale::Uk => format!("Для файла збереження потрібен набір правил «{pack}»."),
+        }
+    }
+
+    /// C `role.c Hello(NULL)`: the greeting word of the hero's role.
+    pub fn hello(role: &str, locale: Locale) -> &'static str {
+        match (role, locale) {
+            ("Knight", Locale::En) => "Salutations",
+            ("Knight", Locale::Uk) => "Вітання",
+            ("Samurai", _) => "Konnichi wa",
+            ("Tourist", _) => "Aloha",
+            ("Valkyrie", _) => "Velkommen",
+            (_, Locale::En) => "Hello",
+            (_, Locale::Uk) => "Вітаю",
+        }
+    }
+
+    /// C `allmain.c welcome(FALSE)`: "%s %s, the%s, welcome back to NetHack!"
+    /// with the race word and the role name.
+    pub fn welcome_back(hello: &str, name: &str, race: &str, role: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{hello} {name}, the {race} {role}, welcome back to NetHack!"),
+            Locale::Uk => format!("{hello}, {name} — {role} ({race})! З поверненням до NetHack!"),
         }
     }
 }

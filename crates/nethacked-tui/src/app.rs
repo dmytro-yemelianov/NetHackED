@@ -169,6 +169,7 @@ fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<(
                 app.message = message;
                 return Ok(());
             }
+            Reply::Saved { .. } => return Ok(()),
         }
     }
 }

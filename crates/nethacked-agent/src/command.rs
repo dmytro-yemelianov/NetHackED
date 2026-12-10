@@ -58,6 +58,8 @@ pub enum Command {
     Glance,
     WhatIs,
     PrevMsg,
+    /// C `dosave`.
+    Save,
 }
 
 /// A carried item as a prompt offers it.
@@ -139,6 +141,8 @@ pub enum Reply {
     Ask(Prompt),
     /// Nothing changed. `message` is empty when C says nothing.
     Refused { message: String },
+    /// The game is saved; the session has ended (C `dosave`).
+    Saved { bytes: Vec<u8> },
 }
 
 /// The inventory letter of a carried index: `a`-`z`, `A`-`Z`, then `#`
@@ -165,6 +169,8 @@ pub(crate) enum Plan {
     Show(Vec<String>),
     /// Pass no time; show these lines and keep them in the ring.
     Tell(Vec<String>),
+    /// Save the game and end the session.
+    Save,
 }
 
 impl AgentSession {
@@ -195,6 +201,9 @@ impl AgentSession {
                 self.show(messages)
             }
             Ok(Plan::Show(messages)) => self.show(messages),
+            Ok(Plan::Save) => Reply::Saved {
+                bytes: self.save_bytes(),
+            },
             Err(reply) => self.remember(reply, cursor.said()),
         }
     }
@@ -262,6 +271,7 @@ impl AgentSession {
             Command::Look => Ok(Plan::Tell(self.look_here())),
             Command::Glance => self.glance(answers),
             Command::WhatIs => self.what_is(answers),
+            Command::Save => self.ask_save(answers),
             cmd => self.arm(cmd, answers),
         }
     }
