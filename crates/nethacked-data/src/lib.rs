@@ -13,6 +13,7 @@ pub mod item_init;
 pub mod items;
 pub mod monsters;
 pub mod pantheons;
+pub mod role_tables;
 pub mod roles;
 pub mod ruleset;
 pub mod symbols;
