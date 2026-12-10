@@ -7,7 +7,7 @@ Audit date: 2026-10-05, main @ cdd7f2d.
 
 Status key: PRESENT = works for the player as in C; PARTIAL = exists but reduced/different; MISSING = not reachable by a player; UNSURE = could not confirm.
 
-Counts: PRESENT 17, PARTIAL 50, MISSING 95, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
+Counts: PRESENT 26, PARTIAL 47, MISSING 89, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
 
 ## A. Command table (cmd.c `extcmdlist[]`, cmd.c:1673)
 
