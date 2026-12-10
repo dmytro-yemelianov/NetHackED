@@ -228,7 +228,6 @@ impl SimulationWorld {
         use nethacked_data::corpses::{
             CorpseDefinition as Definition, CorpseTimeoutRecipe as Recipe,
         };
-        use rand::Rng;
         let mut candidates: Vec<_> = self
             .arena
             .items
@@ -283,14 +282,12 @@ impl SimulationWorld {
             };
             let recipe = match rs.corpse_body_definition(&item) {
                 Definition::Owned(def) => {
-                    nethacked_data::corpses::sample_corpse_timeout(def, ctx, |n| {
-                        self.rng.random_range(0..n)
-                    })
+                    nethacked_data::corpses::sample_corpse_timeout(def, ctx, |n| self.rn2(n) as _)
                 }
                 Definition::OrdinaryUnspecified => Some(Recipe::Rot {
                     sampled_at: ctx.moves,
                     delay: nethacked_core::corpse_timeout::initial_rot_delay(ctx, |n| {
-                        self.rng.random_range(0..n)
+                        self.rn2(n) as _
                     }),
                 }),
                 Definition::Unresolved => continue,
@@ -371,17 +368,14 @@ impl SimulationWorld {
                 hero_level: ctx.hero_level,
                 in_mklev: false,
             };
-            use rand::Rng;
             let recipe = match body {
                 Definition::Owned(def) => {
-                    nethacked_data::corpses::sample_corpse_timeout(def, ctx, |n| {
-                        self.rng.random_range(0..n)
-                    })
+                    nethacked_data::corpses::sample_corpse_timeout(def, ctx, |n| self.rn2(n) as _)
                 }
                 Definition::OrdinaryUnspecified => Some(Recipe::Rot {
                     sampled_at: ctx.moves,
                     delay: nethacked_core::corpse_timeout::initial_rot_delay(ctx, |n| {
-                        self.rng.random_range(0..n)
+                        self.rn2(n) as _
                     }),
                 }),
                 Definition::Unresolved => unreachable!("checked supplied body key above"),

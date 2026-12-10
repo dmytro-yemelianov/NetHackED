@@ -1165,6 +1165,7 @@ dependencies = [
  "nethacked-kernel",
  "nethacked-owners",
  "nethacked-persistence",
+ "nethacked-sim",
  "nethacked-types",
  "proptest",
  "rand 0.9.5",

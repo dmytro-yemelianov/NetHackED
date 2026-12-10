@@ -17,7 +17,6 @@ pub mod wand;
 pub(crate) mod wand_legacy;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -68,7 +67,7 @@ impl SimulationWorld {
                     D::West,
                     D::NorthWest,
                 ];
-                ActionAst::Move(DIRS[self.rng.random_range(0..DIRS.len())])
+                ActionAst::Move(DIRS[self.rn2(DIRS.len() as u32) as usize])
             }
             other => other,
         };

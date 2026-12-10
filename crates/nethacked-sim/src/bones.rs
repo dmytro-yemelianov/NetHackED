@@ -4,7 +4,6 @@ use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_core::{corrupt_buc_on_death, is_valid_bones_level};
 use nethacked_i18n::Messages;
 use nethacked_types::{BonesData, BonesItem};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -37,7 +36,7 @@ impl SimulationWorld {
 
         let mut bones_items = Vec::new();
         for id in carried_ids {
-            let roll = self.rng.random_range(0..5u32);
+            let roll = self.rn2(5);
             if let Some(item) = self.arena.items.get(id) {
                 bones_items.push(BonesItem {
                     definition: item.definition.clone(),

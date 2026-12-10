@@ -7,17 +7,21 @@ pub mod bones;
 pub mod combat;
 mod corpse_revival;
 pub mod events;
+mod exercise;
 mod item_lifetime;
 mod memory;
 mod monster_generation;
 mod monster_turn;
 pub mod monsters;
 pub mod object_timers;
+#[cfg(feature = "oracle")]
+pub mod oracle;
 #[cfg(feature = "owner-runtime")]
 pub mod owner_persistence;
 pub mod peace;
 pub mod progress;
 mod revival_law;
+mod rng;
 pub mod turns;
 pub mod world;
 

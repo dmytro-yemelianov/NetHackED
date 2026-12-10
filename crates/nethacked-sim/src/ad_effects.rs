@@ -8,7 +8,6 @@
 
 use nethacked_arena::ActorRecord;
 use nethacked_types::{Attack, DamageType};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -38,7 +37,7 @@ impl SimulationWorld {
     /// not modelled.
     fn hero_negates(&mut self, verbosely: bool, events: &mut Vec<GameEvent>) -> bool {
         let armpro = self.hero_magic_cancellation();
-        let negated = self.rng.random_range(0..10u32) < 3 * armpro;
+        let negated = self.rn2(10) < 3 * armpro;
         if negated && verbosely {
             say(events, "You avoid harm.");
         }
@@ -105,7 +104,7 @@ impl SimulationWorld {
                 attacker_done: true,
             };
         } else if !animal && attacker.is_cancelled {
-            let done = self.rng.random_range(0..3u32) != 0;
+            let done = self.rn2(3) != 0;
             if done {
                 self.teleport_theft_attacker(attacker_id, events);
             }
@@ -155,7 +154,7 @@ impl SimulationWorld {
             }
             // uhitm.c:2750-2765
             DamageType::Acid => {
-                if self.rng.random_range(0..3u32) != 0 {
+                if self.rn2(3) != 0 {
                     return 0;
                 }
                 if intr.acid_resistance {
@@ -183,7 +182,7 @@ impl SimulationWorld {
             }
             // uhitm.c:4403-4409
             DamageType::Stun => {
-                if self.rng.random_range(0..4u32) != 0 {
+                if self.rn2(4) != 0 {
                     return dmg;
                 }
                 let t = &mut self.hero.afflictions.transient;
@@ -195,8 +194,8 @@ impl SimulationWorld {
             }
             // uhitm.c:3701-3712
             DamageType::Confuse => {
-                if self.rng.random_range(0..4u32) == 0 && attacker.mspec_used == 0 {
-                    let extra = self.rng.random_range(0..6u32);
+                if self.rn2(4) == 0 && attacker.mspec_used == 0 {
+                    let extra = self.rn2(6);
                     if let Some(m) = self.arena.actors.get_mut(attacker_id) {
                         m.mspec_used = m
                             .mspec_used
@@ -218,11 +217,11 @@ impl SimulationWorld {
             // uhitm.c:3492-3507: fall_asleep(-rnd(10)).
             DamageType::Sleep => {
                 if self.hero.afflictions.transient.helpless == 0
-                    && self.rng.random_range(0..5u32) == 0
+                    && self.rn2(5) == 0
                     && !self.hero_negates(true, events)
                     && !intr.sleep_resistance
                 {
-                    let turns = self.rng.random_range(1..=10u32);
+                    let turns = self.rnd(10);
                     self.hero.afflictions.transient.helpless = turns;
                     say(
                         events,
@@ -234,7 +233,7 @@ impl SimulationWorld {
             // uhitm.c:3671-3675: u_slow_down() (timeout.c) clears intrinsic speed.
             DamageType::Slow => {
                 let negated = self.hero_negates(false, events);
-                if !negated && intr.fast && self.rng.random_range(0..4u32) == 0 {
+                if !negated && intr.fast && self.rn2(4) == 0 {
                     if let Some(h) = self.arena.actors.get_mut(self.player_id) {
                         h.intrinsics.fast = false;
                     }
@@ -245,7 +244,7 @@ impl SimulationWorld {
             // uhitm.c:2429-2434 -> drain_en() (trap.c:5200-5240)
             DamageType::DrainEnergy => {
                 let negated = self.hero_negates(false, events);
-                if !negated && self.rng.random_range(0..4u32) == 0 {
+                if !negated && self.rn2(4) == 0 {
                     self.drain_en(dmg, events);
                 }
                 0
@@ -253,7 +252,7 @@ impl SimulationWorld {
             // uhitm.c:2479-2488 -> losexp("life drainage"); Drain resistance
             // is not carried in Intrinsics yet.
             DamageType::DrainLife => {
-                if self.rng.random_range(0..3u32) == 0 && !self.hero_negates(true, events) {
+                if self.rn2(3) == 0 && !self.hero_negates(true, events) {
                     self.losexp(Some("life drainage"), events);
                 }
                 dmg
@@ -261,7 +260,7 @@ impl SimulationWorld {
             // uhitm.c:3143-3158 -> poisoned(buf, A_STR/A_DEX/A_CON, ..., 30, FALSE)
             DamageType::DrainStr | DamageType::DrainDex | DamageType::DrainCon => {
                 let negated = self.hero_negates(false, events);
-                if !negated && self.rng.random_range(0..8u32) == 0 {
+                if !negated && self.rn2(8) == 0 {
                     let typ = match attack.ad {
                         DamageType::DrainDex => crate::progress::A_DEX,
                         DamageType::DrainCon => crate::progress::A_CON,
@@ -278,7 +277,7 @@ impl SimulationWorld {
             }
             // uhitm.c:3431-3478 -> paralyze_monst/nomul(-rnd(10)); Free_action resists
             DamageType::Paralyze => {
-                if self.rng.random_range(0..3u32) == 0 && !self.hero_negates(true, events) {
+                if self.rn2(3) == 0 && !self.hero_negates(true, events) {
                     if intr.poison_resistance {
                         say(events, "You momentarily stiffen.");
                     } else {
@@ -287,7 +286,7 @@ impl SimulationWorld {
                         } else {
                             say(events, &format!("You are frozen by {}!", attacker.name));
                         }
-                        self.hero.afflictions.transient.helpless = self.rng.random_range(1..=10u32);
+                        self.hero.afflictions.transient.helpless = self.rnd(10);
                     }
                 }
                 dmg
@@ -328,7 +327,7 @@ impl SimulationWorld {
             }
             // uhitm.c:3832-3836 -> diseasemu(pa) -> make_sick
             DamageType::Disease => {
-                if self.rng.random_range(0..2u32) == 0 && !self.hero_negates(false, events) {
+                if self.rn2(2) == 0 && !self.hero_negates(false, events) {
                     say(
                         events,
                         &format!("You feel fever and chills from {}!", attacker.name),
@@ -393,7 +392,7 @@ impl SimulationWorld {
             }
             // uhitm.c:3168-3305 -> losexp + attr drain (INT)
             DamageType::DrainInt => {
-                if self.rng.random_range(0..3u32) == 0 && !self.hero_negates(true, events) {
+                if self.rn2(3) == 0 && !self.hero_negates(true, events) {
                     self.losexp(Some("intelligence drain"), events);
                     // Also drain INT via poisoned
                     self.poisoned(
@@ -429,7 +428,7 @@ impl SimulationWorld {
             }
             // uhitm.c:3526-3602 -> make_slimed
             DamageType::Slime => {
-                if self.rng.random_range(0..4u32) == 0
+                if self.rn2(4) == 0
                     && !self.hero_negates(false, events)
                     && self.hero.afflictions.sliming.is_none()
                 {
@@ -442,7 +441,7 @@ impl SimulationWorld {
             }
             // uhitm.c:4265-4271 -> lycanthropy
             DamageType::Lycanthropy => {
-                if self.rng.random_range(0..2u32) == 0 && !self.hero_negates(false, events) {
+                if self.rn2(2) == 0 && !self.hero_negates(false, events) {
                     say(
                         events,
                         &format!("You feel feverish from {}'s bite!", attacker.name),
@@ -453,7 +452,7 @@ impl SimulationWorld {
             }
             // uhitm.c:3015-3097 -> curse items (attrcurse)
             DamageType::Curse => {
-                if self.rng.random_range(0..10u32) == 0 && !self.hero_negates(false, events) {
+                if self.rn2(10) == 0 && !self.hero_negates(false, events) {
                     say(events, &format!("{} chuckles.", capitalize(&attacker.name)));
                     self.curse_hero_items(events);
                 }
@@ -500,7 +499,7 @@ impl SimulationWorld {
             }
             // uhitm.c:3808-3836 -> Pestilence: diseasemu -> make_sick
             DamageType::Pestilence => {
-                if self.rng.random_range(0..2u32) == 0 && !self.hero_negates(false, events) {
+                if self.rn2(2) == 0 && !self.hero_negates(false, events) {
                     say(
                         events,
                         &format!(
@@ -549,7 +548,7 @@ impl SimulationWorld {
             return;
         }
         if n > (self.player_pw + self.player_max_pw) / 3 {
-            n = self.rng.random_range(1..=n.max(1));
+            n = self.rnd(n.max(1));
         }
         let punct = if n > self.player_pw { '!' } else { '.' };
         say(
@@ -558,7 +557,7 @@ impl SimulationWorld {
         );
         if n > self.player_pw {
             let over = n - self.player_pw;
-            let loss = self.rng.random_range(1..=over);
+            let loss = self.rnd(over);
             self.player_max_pw = self.player_max_pw.saturating_sub(loss);
             self.player_pw = 0;
         } else {
@@ -588,7 +587,7 @@ impl SimulationWorld {
     pub(crate) fn hero_moves_at_random(&mut self) -> bool {
         let t = &self.hero.afflictions.transient;
         let (stunned, confused) = (t.stunned > 0, t.confused > 0);
-        stunned || (confused && self.rng.random_range(0..5u32) == 0)
+        stunned || (confused && self.rn2(5) == 0)
     }
 }
 

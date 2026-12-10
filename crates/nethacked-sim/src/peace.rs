@@ -188,7 +188,7 @@ impl SimulationWorld {
                 let n = if self.alignment_record > 5 {
                     -5
                 } else {
-                    -(self.rng.random_range(1..=5i32))
+                    -(self.rnd(5) as i32)
                 };
                 self.alignment_record = adjalign(self.alignment_record, n, lim);
                 if !player.intrinsics.blind {

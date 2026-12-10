@@ -199,7 +199,7 @@ impl SimulationWorld {
         np -= base.iter().sum::<i32>();
         let mut tries = 0;
         while np > 0 && tries < 100 {
-            let mut x = self.rng.random_range(0..100i32);
+            let mut x = self.rn2(100) as i32;
             let mut i = 0;
             while i < 6 {
                 x -= role.attr_dist[i];
@@ -274,7 +274,7 @@ impl SimulationWorld {
         let mut v = fix;
         for r in rnd {
             if r > 0 {
-                v += self.rng.random_range(1..=r);
+                v += self.rnd(r as u32) as i32;
             }
         }
         v
@@ -435,9 +435,9 @@ impl SimulationWorld {
             say(events, "The poison doesn't seem to affect you.".into());
             return false;
         }
-        let i = self.rng.random_range(0..30u32);
+        let i = self.rn2(30);
         if i == 0 {
-            let loss: u32 = 6 + (0..4).map(|_| self.rng.random_range(1..=6u32)).sum::<u32>();
+            let loss: u32 = 6 + (0..4).map(|_| self.rnd(6)).sum::<u32>();
             let hp = self.arena.actors.get(self.player_id).map_or(0, |p| p.hp);
             if hp <= loss {
                 if let Some(p) = self.arena.actors.get_mut(self.player_id) {
@@ -459,7 +459,7 @@ impl SimulationWorld {
                 say(events, poison_tell(typ).into());
             }
         } else if i > 5 {
-            let loss = 6 + self.rng.random_range(0..10u32); // rn1(10, 6)
+            let loss = 6 + self.rn2(10); // rn1(10, 6)
             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                 p.hp = p.hp.saturating_sub(loss);
                 if p.hp == 0 {
@@ -468,7 +468,7 @@ impl SimulationWorld {
                 }
             }
         } else {
-            let loss = (0..2).map(|_| self.rng.random_range(1..=2i32)).sum::<i32>(); // d(2,2)
+            let loss = (0..2).map(|_| self.rnd(2) as i32).sum::<i32>(); // d(2,2)
             if self.adjattrib(typ, -loss) {
                 say(events, poison_tell(typ).into());
             }

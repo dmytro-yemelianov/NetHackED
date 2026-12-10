@@ -42,8 +42,8 @@ impl SimulationWorld {
     fn draw_enchant(&mut self, draw: nethacked_core::EnchantDraw) -> u32 {
         match draw {
             nethacked_core::EnchantDraw::None => 0,
-            nethacked_core::EnchantDraw::Rn2(n) => self.rng.random_range(0..n.max(1)),
-            nethacked_core::EnchantDraw::Rnd(n) => self.rng.random_range(1..=n.max(1)),
+            nethacked_core::EnchantDraw::Rn2(n) => self.rn2(n.max(1)),
+            nethacked_core::EnchantDraw::Rnd(n) => self.rnd(n.max(1)),
         }
     }
 
@@ -531,17 +531,17 @@ impl SimulationWorld {
                                 if nethacked_core::artifacts_wands::recharge_needs_explosion_roll(
                                     recharges, is_wishing,
                                 ) {
-                                    self.rng.random_range(0..343u32)
+                                    self.rn2(343)
                                 } else {
                                     0
                                 };
                             let rn5 = if lim > 1 && item.buc != Buc::Cursed {
-                                self.rng.random_range(0..5u32)
+                                self.rn2(5)
                             } else {
                                 0
                             };
                             let rnd_roll = if lim > 1 && item.buc == Buc::Uncursed {
-                                self.rng.random_range(1..=(lim - 4 + rn5))
+                                self.rnd(lim - 4 + rn5) as _
                             } else {
                                 1
                             };
@@ -560,7 +560,7 @@ impl SimulationWorld {
                                     self.arena.destroy_item(wid);
                                     // read.c:763 wand_explode(obj, rnd(lim)); :2420-2445 dmg = d(n, k)
                                     // with n = max(2, spe + chg).
-                                    let chg = self.rng.random_range(1..=lim);
+                                    let chg = self.rnd(lim) as _;
                                     let dice = nethacked_core::artifacts_wands::wand_explode_dice(
                                         charges as i32,
                                         chg,
@@ -568,9 +568,7 @@ impl SimulationWorld {
                                     let k = nethacked_core::artifacts_wands::wand_explode_die_size(
                                         &wand_name,
                                     );
-                                    let dmg: i32 = (0..dice)
-                                        .map(|_| self.rng.random_range(1..=k) as i32)
-                                        .sum();
+                                    let dmg: i32 = (0..dice).map(|_| self.rnd(k) as i32).sum();
                                     if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                                         p.hp = p.hp.saturating_sub(dmg.max(0) as u32);
                                         if p.hp == 0 {

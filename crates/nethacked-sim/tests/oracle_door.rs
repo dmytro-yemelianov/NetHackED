@@ -1,0 +1,117 @@
+//! Replays the C traces of `o` `l` at a closed door (C: lock.c doopen_indir)
+//! and of a locked door through `step_player_action(ActionAst::OpenDoor)`.
+
+use nethacked_i18n::Messages;
+use nethacked_sim::oracle::{self, Draw, Trace};
+use nethacked_sim::{ActionAst, Coord, DoorState, GameEvent, SimulationWorld, Tile};
+use nethacked_types::Locale;
+
+const HERE: Coord = Coord::new_unchecked(10, 5);
+const EAST: Coord = Coord::new_unchecked(11, 5);
+
+/// The door's own draws (lock.c, attrib.c). C's per-turn draws
+/// (allmain.c) are not made by Rust yet: S2a adds them.
+fn own_draws(t: &Trace) -> Vec<Draw> {
+    let own = |d: &Draw| matches!(d.file(), "lock.c" | "attrib.c");
+    oracle::draws(t).into_iter().filter(own).collect()
+}
+
+/// The scenario's level: the hero at (10,5), a door east of her, no
+/// monsters, the hero's state from the trace header.
+fn world(t: &Trace, door: DoorState) -> SimulationWorld {
+    let mut w = SimulationWorld::new_with_seed(1);
+    w.set_locale(Locale::En);
+    let pid = w.player_id;
+    let others: Vec<_> = w.arena.actors.iter().map(|(id, _)| id).collect();
+    for id in others.into_iter().filter(|id| *id != pid) {
+        w.arena.destroy_actor(id);
+    }
+    w.level.set_tile(HERE, Tile::Room);
+    let closed = Tile::Door {
+        state: door,
+        trapped: false,
+    };
+    w.level.set_tile(EAST, closed);
+    w.arena.actors.get_mut(pid).unwrap().coord = HERE;
+    oracle::hero_from_header(&mut w, t);
+    w
+}
+
+/// The lines a player reads: log lines, and the agent's line for an opened
+/// door (`Messages::door_opens`, lock.c:906).
+fn lines(events: &[GameEvent]) -> Vec<String> {
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        GameEvent::DoorToggled {
+            new_state: DoorState::Open,
+            ..
+        } => Some(Messages::door_opens(Locale::En).to_string()),
+        _ => None,
+    };
+    events.iter().filter_map(line).collect()
+}
+
+fn door_state(w: &SimulationWorld) -> Option<DoorState> {
+    match w.level.get_tile(EAST) {
+        Tile::Door { state, .. } => Some(*state),
+        _ => None,
+    }
+}
+
+#[test]
+fn door_opens_or_resists_as_in_c() {
+    let mut resisted = 0;
+    for i in 1..=13 {
+        let name = format!("door-open-{i:02}");
+        let t = oracle::load(&name);
+        let mut w = world(&t, DoorState::Closed);
+        w.attach_tape(own_draws(&t));
+        let events = w.step_player_action(ActionAst::OpenDoor(EAST));
+        assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
+        let c_msgs = oracle::messages(&t);
+        assert_eq!(lines(&events), c_msgs, "{name}: messages");
+        let opened = c_msgs.iter().any(|m| m == "The door opens.");
+        let want = if opened {
+            DoorState::Open
+        } else {
+            DoorState::Closed
+        };
+        assert_eq!(door_state(&w), Some(want), "{name}: door");
+        let moves: u64 = t.end["moves"].parse().unwrap();
+        assert_eq!(w.scheduler.turn, moves, "{name}: moves");
+        resisted += usize::from(!opened);
+    }
+    assert_eq!(resisted, 1, "door-open-07 resists, the others open");
+}
+
+#[test]
+fn a_locked_door_says_so_without_a_draw_or_a_turn() {
+    let t = oracle::load("door-open-01");
+    let mut w = world(&t, DoorState::Locked);
+    w.attach_tape(Vec::new());
+    let turn = w.scheduler.turn;
+    let events = w.step_player_action(ActionAst::OpenDoor(EAST));
+    assert_eq!(lines(&events), ["This door is locked."]);
+    assert_eq!(door_state(&w), Some(DoorState::Locked));
+    assert_eq!(w.scheduler.turn, turn, "no time passes");
+}
+
+#[test]
+fn a_door_that_is_not_closed_is_named_as_in_c() {
+    let t = oracle::load("door-open-01");
+    let cases = [
+        (DoorState::Open, "This door is already open."),
+        (DoorState::Broken, "This door is broken."),
+        (DoorState::NoDoor, "This doorway has no door."),
+    ];
+    for (state, text) in cases {
+        let mut w = world(&t, state);
+        w.attach_tape(Vec::new());
+        let events = w.step_player_action(ActionAst::OpenDoor(EAST));
+        assert_eq!(lines(&events), [text], "{state:?}");
+    }
+    let mut w = world(&t, DoorState::Closed);
+    w.level.set_tile(EAST, Tile::Room);
+    let events = w.step_player_action(ActionAst::OpenDoor(EAST));
+    assert_eq!(lines(&events), ["You see no door there."]);
+}
