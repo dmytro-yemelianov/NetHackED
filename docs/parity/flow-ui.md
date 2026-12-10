@@ -50,7 +50,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `#jump` (M-j) | apply.c dojump | ❌ MISSING | no match for grep `jump` | Knights/jumping boots lose ability |
 | `^D` kick | dokick.c dokick | 🟡 PARTIAL | TUI `K` kicks last move direction, no prompt (keys.rs:180); web `F` + dir prompt | "Kick your steed?" and the no-legs/too-small checks are missing |
 | `\` known / `` ` `` knownclass | o_init.c:764 dodiscovered | ❌ MISSING | TUI `\` toggles language (keys.rs:132) | No discoveries list |
-| `:` look here | invent.c:4371 dolook | ✅ PRESENT | no `:` key; no "You see here" message (no match for grep `You see here`) | - |
+| `:` look here | invent.c:4371 dolook | 🟡 PARTIAL | trap, feature, engraving and objects match C for a hero who can see; the blind `feel` branches, gas clouds and stairs names after traversal ("to level N", branch) are missing | - |
 | `#lookaround` | pager.c | ❌ MISSING | no match | Minor |
 | `#loot` (M-l) / `#tip` (M-T) | pickup.c doloot / dotip | ❌ MISSING | `PutInContainer`/`TakeFromContainer` exist (actions/mod.rs:44-51) but no frontend key or parse_action name | Containers/bags cannot be used by players |
 | `#monster` (M-m) | polyself.c domonability | ❌ MISSING | no match | Poly abilities unusable |
@@ -66,7 +66,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `P` puton / `R` remove | do_wear.c doputon / doremring | 🟡 PARTIAL | `P` pray, `R` ride (TUI) / rub (web) | Rings and amulets cannot be worn; the core does not wear rings or blindfolds (only the amulet counts as an accessory); `A` is not wired; no "full complement" or dragon-scale texts |
 | `q` quaff | potion.c dodrink | 🟡 PARTIAL | TUI modal (main.rs:873); web prompt | the fountain/sink question is not asked |
 | `#quit` | end.c:90 done2 | 🟡 PARTIAL | TUI Esc/^C "Really quit? [y/n]" (main.rs:772-794); web none | No end-of-game summary after quitting |
-| `Q` quiver | dothrow.c dowieldquiver | 🟡 PARTIAL | TUI sets `hero.quivered_item` directly, not via sim (main.rs:860-871); web none | `-` (empty the quiver) is Refused `""` and `-` with an empty quiver is Refused `""` |
+| `Q` quiver | dothrow.c dowieldquiver | 🟡 PARTIAL | TUI sets `hero.quivered_item` directly, not via sim (main.rs:860-871); web none | `-` with an empty quiver says "You already have no ammunition readied!"; emptying the quiver is Refused `""` (no ActionAst) |
 | `r` read | read.c doread | ✅ PRESENT | TUI `Read(0)` no prompt (keys.rs:175); web prompt | - |
 | `^R` redraw | cmd.c | ❌ MISSING | `KeyOutcome::Redraw` never produced (keys.rs:37-38) | Low; resize redraws |
 | `^A` repeat / count prefix `n`/digits | cmd.c | ❌ MISSING | no digit handling in handle_key; `5` = wait | Cannot `n20s` search or repeat |
@@ -95,9 +95,9 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `V` / `#version` | cmd.c | ❌ MISSING | no match | Low |
 | `.` wait | cmd.c donull | ✅ PRESENT | keys.rs:139; play.js:507 (no count) | - |
 | `&` whatdoes / `/` whatis | pager.c:2659 / 2322 | 🟡 PARTIAL | no keys | terminal part of `/` done; browser `/` works (menu, Text prompt); `&` has no engine command, so neither frontend binds it; `/` done except the encyclopedia (a word gives `whatis` of its first letter), C's other menu entries (inventory, nearby monsters, objects, traps, engravings), the repeat after a map pick and "More info about" |
-| `w` wield | wield.c dowield | 🟡 PARTIAL | TUI `Wield(0)` no prompt (keys.rs:168); web prompt | `-` (bare hands) is Refused `""`: no ActionAst |
+| `w` wield | wield.c dowield | 🟡 PARTIAL | TUI `Wield(0)` no prompt (keys.rs:168); web prompt | `-` with nothing wielded says "You are already bare/empty handed."; `-` while wielding is Refused `""` (no ActionAst) |
 | `#wipe` (M-w) | do_wear.c dowipe | ❌ MISSING | no match | Minor |
-| `z` zap | zap.c dozap | 🟡 PARTIAL | direction only; legacy/default action picks first carried wand; [OB01-WAND-ID1](obligations/2026-10-07-ob01-wand-id1/README.md) fixes owned definition identity, while public selection/cancellation remains P11a-S1 | Cannot choose which wand; open from the October run: P11a-C1, P11a-B1, P11a-D1, P11a-A1, P11a-S1-M, P11a-S1-F, P11a-S1-MC, P11a-B1-V3; frontends pending; Cancel at the direction steps CancelZapSelection ("Never mind.", no time). In C, zappable() runs first: the charge is spent, `<The wand> glows and fades.` prints and a turn passes; an unzappable wand prints `Nothing happens.` with no direction prompt. |
+| `z` zap | zap.c dozap | 🟡 PARTIAL | direction only; legacy/default action picks first carried wand; [OB01-WAND-ID1](obligations/2026-10-07-ob01-wand-id1/README.md) fixes owned definition identity, while public selection/cancellation remains P11a-S1 | Cannot choose which wand; open from the October run: P11a-C1, P11a-B1, P11a-D1, P11a-A1, P11a-S1-M, P11a-S1-F, P11a-S1-MC, P11a-B1-V3; frontends pending; Esc at the direction steps CancelZapSelection and now says "Never mind." in the locale (no time). In C, zappable() runs first: the charge is spent, `<The wand> glows and fades.` prints and a turn passes; an unzappable wand prints `Nothing happens.` with no direction prompt. |
 | Movement hjklyubn + arrows | cmd.c move cmds | ✅ PRESENT | keys.rs:131-138; play.js:111-112 | - |
 | Wizard-mode commands (`^W`,`^E`,`^F`,`^G`,`^I`,`^V`, #wiz*) | cmd.c:1673+ | ❌ MISSING | no match for grep `wizmode\|wizwish` | Debug only; agent API has `wish` (agent/commands.rs:134) |
 | `!` shell / `^Z` suspend / #saveoptions / #bugreport | cmd.c:5697/5717 | ❌ MISSING | no match | Low (port-level) |
@@ -150,7 +150,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Status: conditions (Blind, Conf, Stun, Hallu, Ill, FoodPois, Lev, Fly, Ride...) | botl.c condition flags | 🟡 PARTIAL | TUI shows `[STONE:n]`, `[SLIME:n]`, `[Poly]`, `[Mounted]` only (main.rs:1182-1198); web shows none; blind/hallucination state exists (types/lib.rs:643, 896) | Player is not told about blindness, confusion, etc. |
 | Map memory (remembered tiles out of sight) | display.c (shown via botl/map) | ✅ PRESENT | TUI and web draw only currently visible cells (main.rs:983-986; agent/ascii.rs:39-41) | - |
 | Monster glyphs | drawing.c / display | ✅ PRESENT | glyph = first letter of monster name, lower-cased (main.rs:990-997; agent/ascii.rs:27-33) | - |
-| "You see here X" on stepping onto items | invent.c:4150 look_here | ✅ PRESENT | no match for grep `You see here` | - |
+| "You see here X" on stepping onto items | invent.c:4150 look_here | 🟡 PARTIAL | matches C check_here (engraving on an empty square, feature line, pile limit); the blind branches are missing; the 2–4 object list is a C window but arrives as message lines and goes to ^P | - |
 | Farlook / `;` / `/` / `:` | pager.c:657 lookat, :1673 do_look | 🟡 PARTIAL | see section A | terminal and browser sides done; the engine's gaps stay, not yet: race in the self description and the '@' "or you" entry (the world does not keep the race), warning symbols, statue glyphs, a pet's own name, sleeping and trapped notes, "[seen: ...]", the dungeon feature line in look_here, blind wording, ice condition |
 | Name a monster / pet | do_name.c:199 do_mgivenname | ❌ MISSING | no match | - |
 | Name an object / artifact naming | do_name.c:290 do_oname | ❌ MISSING | no match | Cannot create Sting/Orcrist by naming |

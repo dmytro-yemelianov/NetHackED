@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 155 | 78 |
+| all | 5099 | 1661 | 159 | 79 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 48 | 14 |
 | hero | 229 | 90 | 11 | 5 |
 | interface | 1620 | 233 | 9 | 7 |
-| items | 1303 | 541 | 50 | 29 |
+| items | 1303 | 541 | 53 | 29 |
 | levelgen | 586 | 122 | 3 | 3 |
 | monsters | 462 | 184 | 17 | 10 |
-| world | 648 | 322 | 17 | 10 |
+| world | 648 | 322 | 18 | 11 |
 
 ## By file
 
@@ -58,7 +58,7 @@ Referenced is not the same as ported exactly.
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 2 | 1 |
 | end.c | interface | 29 | 9 | 1 | 1 |
-| engrave.c | world | 34 | 14 | 1 | 0 |
+| engrave.c | world | 34 | 14 | 2 | 1 |
 | exper.c | hero | 9 | 4 | 2 | 0 |
 | explode.c | combat | 8 | 5 | 0 | 0 |
 | extralev.c | levelgen | 6 | 6 | 0 | 0 |
@@ -70,7 +70,7 @@ Referenced is not the same as ported exactly.
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 0 | 0 |
-| invent.c | items | 119 | 37 | 3 | 3 |
+| invent.c | items | 119 | 37 | 4 | 3 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 2 | 2 |
@@ -149,7 +149,7 @@ Referenced is not the same as ported exactly.
 | vision.c | interface | 19 | 0 | 0 | 0 |
 | weapon.c | items | 40 | 13 | 2 | 1 |
 | were.c | combat | 8 | 5 | 0 | 0 |
-| wield.c | items | 26 | 14 | 2 | 1 |
+| wield.c | items | 26 | 14 | 4 | 1 |
 | windows.c | interface | 73 | 5 | 0 | 0 |
 | wizard.c | monsters | 21 | 10 | 0 | 0 |
 | wizcmds.c | interface | 48 | 22 | 0 | 0 |
