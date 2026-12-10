@@ -23,6 +23,8 @@ fn absent_delay_preserves_pre_p06_canonical_hash_and_loads_old_bundle() {
     for role in json["roles"].as_array_mut().unwrap() {
         role.as_object_mut().unwrap().remove("original_monster");
     }
+    // The vanilla manifest carries the crate version; the pre-P06 ruleset was 0.3.0.
+    json["manifest"]["version"] = "0.3.0".into();
     let legacy: Ruleset = serde_json::from_value(json.clone()).unwrap();
     assert_eq!(serde_json::to_value(&legacy).unwrap(), json);
     // Captured from the real pre-P06 vanilla Ruleset before source edits.

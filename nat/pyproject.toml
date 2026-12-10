@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nethacked-nat"
-version = "0.3.0"
+version = "0.4.0"
 authors = [{ name = "Dmytro Yemelianov (Emelyanov)" }]
 description = "NVIDIA NeMo Agent Toolkit (NAT) configuration and tools for NetHackED review and development"
 readme = "README.md"

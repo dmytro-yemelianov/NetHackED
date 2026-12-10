@@ -46,14 +46,13 @@ The initial counts above are historical. The checked-in parity summary has chang
 | v0.1.0 | Engine, frontends and Lean 4 models baseline |
 | v0.2.0 | Fidelity D1–D3: C data tables for monsters, items and pantheons; C monster attack resolution; `peace_minded`; per-role alignment records; `set_malign`; kill-based alignment and god anger. Rule packs P1. |
 | v0.3.0 | Renamed to NetHackED; browser terminal at [nethacked.yemelianov.dev](https://nethacked.yemelianov.dev/); rule pack manager and editor; `install`/`list`/`info` |
-| (main) | Full Ukrainian UI in the browser terminal; pixel renderer from [pixel-ssh](https://github.com/dmytro-yemelianov/pixel-ssh) with real Cyrillic glyphs; this roadmap and the parity tables |
-| (main) | M1 core loop ([PR #25](https://github.com/dmytro-yemelianov/NetHackED/pull/25)): one mechanics core and one command API for the terminal and the browser; map memory per level; C glyphs; `:` `;` `/`; `^P`; doors block diagonal moves; the C logic map. Not released yet. |
+| v0.4.0 | M1 core loop ([PR #25](https://github.com/dmytro-yemelianov/NetHackED/pull/25)): one mechanics core and one command API for the terminal and the browser; map memory per level; C glyphs; `:` `;` `/`; `^P`; doors block diagonal moves; the C logic map. Also: monsters, objects and generation from C data; hero damage-type handlers; attributes and experience from C role tables; full Ukrainian UI in the browser terminal; pixel renderer from [pixel-ssh](https://github.com/dmytro-yemelianov/pixel-ssh); this roadmap and the parity tables. |
 
 ## Milestones
 
 Size is a rough guide to effort: **S** is days, **M** is about a week, **L** is a few weeks, **XL** is longer. Each milestone gets a spec and a plan in `docs/superpowers/` before work starts.
 
-### M1 — Playable core loop · M · merged
+### M1 — Playable core loop · M · v0.4.0
 
 **Goal.** The game reads and controls like NetHack.
 
