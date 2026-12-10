@@ -1,6 +1,6 @@
 // The getpos cursor: a map position the player moves with keys (C getpos).
 import { state, loadScreen } from './state.js';
-import { DIRS } from './dirs.js';
+import { dirOf } from './dirs.js';
 
 const COLNO = 80;
 const ROWNO = 21;
@@ -20,8 +20,8 @@ export function cursorStart() {
 // position on . , ; :
 export function cursorKey(key) {
   const c = state.cursor;
-  const d = DIRS[key.toLowerCase()];
-  if (key.length === 1 && d && (d[1] || d[2])) {
+  const d = key.length === 1 ? dirOf(key.toLowerCase()) : null;
+  if (d && (d[1] || d[2])) {
     const n = key === key.toLowerCase() ? 1 : 8;
     c.x = Math.min(COLNO - 1, Math.max(0, c.x + d[1] * n));
     c.y = Math.min(ROWNO - 1, Math.max(0, c.y + d[2] * n));

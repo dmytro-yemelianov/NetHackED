@@ -10,9 +10,11 @@ use nethacked_data::roles::{CharacterConfig, RoleId};
 use wasm_bindgen::prelude::*;
 
 mod command;
+mod end;
 mod packs;
 pub mod pixel;
 mod save;
+mod status;
 use command::{action_args_for, INDEX_ACTIONS};
 pub use packs::*;
 #[cfg(target_arch = "wasm32")]
@@ -171,96 +173,6 @@ impl WasmGameSession {
     }
 
     #[wasm_bindgen]
-    pub fn get_player_hp(&self) -> u32 {
-        self.session
-            .world()
-            .arena
-            .actors
-            .get(self.session.world().player_id)
-            .map(|p| p.hp)
-            .unwrap_or(0)
-    }
-
-    #[wasm_bindgen]
-    pub fn get_player_max_hp(&self) -> u32 {
-        self.session
-            .world()
-            .arena
-            .actors
-            .get(self.session.world().player_id)
-            .map(|p| p.max_hp)
-            .unwrap_or(0)
-    }
-
-    #[wasm_bindgen]
-    pub fn get_player_pw(&self) -> u32 {
-        self.session.world().player_pw
-    }
-
-    #[wasm_bindgen]
-    pub fn get_player_max_pw(&self) -> u32 {
-        self.session.world().player_max_pw
-    }
-
-    #[wasm_bindgen]
-    pub fn get_player_nutrition(&self) -> i32 {
-        self.session.world().player_nutrition
-    }
-
-    #[wasm_bindgen]
-    pub fn get_hunger_state(&self) -> String {
-        format!("{:?}", self.session.world().hunger_state())
-    }
-
-    #[wasm_bindgen]
-    pub fn get_player_ac(&self) -> i32 {
-        self.session
-            .world()
-            .arena
-            .actors
-            .get(self.session.world().player_id)
-            .map(|p| p.ac)
-            .unwrap_or(10)
-    }
-
-    #[wasm_bindgen]
-    pub fn get_player_gold(&self) -> u32 {
-        self.session.world().player_gold
-    }
-
-    #[wasm_bindgen]
-    pub fn get_turn(&self) -> u64 {
-        self.session.world().scheduler.turn
-    }
-
-    #[wasm_bindgen]
-    pub fn get_depth(&self) -> usize {
-        self.session.world().depth
-    }
-
-    #[wasm_bindgen]
-    pub fn get_player_name(&self) -> String {
-        self.session
-            .world()
-            .arena
-            .actors
-            .get(self.session.world().player_id)
-            .map(|p| p.name.clone())
-            .unwrap_or_default()
-    }
-
-    #[wasm_bindgen]
-    pub fn get_player_alignment(&self) -> String {
-        self.session
-            .world()
-            .arena
-            .actors
-            .get(self.session.world().player_id)
-            .map(|p| format!("{:?}", p.alignment))
-            .unwrap_or_default()
-    }
-
-    #[wasm_bindgen]
     pub fn set_locale(&mut self, locale_str: &str) -> Result<(), JsValue> {
         let loc = nethacked_types::Locale::parse(locale_str);
         self.session
@@ -271,27 +183,6 @@ impl WasmGameSession {
     #[wasm_bindgen]
     pub fn get_locale(&self) -> String {
         self.session.world().get_locale().code().to_string()
-    }
-
-    #[wasm_bindgen]
-    pub fn get_localized_hunger_state(&self) -> String {
-        let hunger_state = format!("{:?}", self.session.world().hunger_state());
-        nethacked_i18n::t_hunger_str(&hunger_state, self.session.world().locale).to_string()
-    }
-
-    #[wasm_bindgen]
-    pub fn get_localized_alignment(&self) -> String {
-        if let Some(p) = self
-            .session
-            .world()
-            .arena
-            .actors
-            .get(self.session.world().player_id)
-        {
-            nethacked_i18n::t_align(p.alignment, self.session.world().locale).to_string()
-        } else {
-            "".to_string()
-        }
     }
 
     #[wasm_bindgen]
@@ -507,10 +398,10 @@ mod tests {
     #[test]
     fn step_rejects_unknown_action_without_advancing() {
         let mut s = WasmGameSession::new(7).unwrap();
-        let turn = s.get_turn();
+        let turn = s.status_value(true, false)["status"]["turn"].clone();
         let out = s.step("dance", None);
         assert!(out.contains("\"error\""));
-        assert_eq!(s.get_turn(), turn);
+        assert_eq!(s.status_value(true, false)["status"]["turn"], turn);
     }
 
     #[test]
@@ -550,8 +441,8 @@ mod tests {
     #[test]
     fn test_wasm_session_init_and_step() {
         let mut wasm_sess = WasmGameSession::new(42).unwrap();
-        assert_eq!(wasm_sess.get_player_hp(), 16); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
-        assert_eq!(wasm_sess.get_turn(), 1);
+        assert_eq!(wasm_sess.status_value(true, false)["status"]["hp"], 16); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
+        assert_eq!(wasm_sess.status_value(true, false)["status"]["turn"], 1);
 
         let ascii = wasm_sess.render_ascii();
         assert!(ascii.contains('@'));
@@ -561,16 +452,19 @@ mod tests {
 
         let step_res = wasm_sess.step("wait", None);
         assert!(step_res.contains("turn"));
-        assert_eq!(wasm_sess.get_turn(), 2);
+        assert_eq!(wasm_sess.status_value(true, false)["status"]["turn"], 2);
     }
 
     #[test]
     fn test_wasm_session_character_creation() {
         let wasm_sess =
             WasmGameSession::new_with_character(42, "barbarian", "orc", "Conan").unwrap();
-        assert_eq!(wasm_sess.get_player_hp(), 15); // C u_init: role infix + race infix (Barbarian 14 + orc 1)
-        assert_eq!(wasm_sess.get_player_name(), "Conan");
-        assert_eq!(wasm_sess.get_player_alignment(), "Chaotic");
+        assert_eq!(wasm_sess.status_value(true, false)["status"]["hp"], 15); // C u_init: role infix + race infix (Barbarian 14 + orc 1)
+        assert_eq!(wasm_sess.status_value(true, false)["name"], "Conan");
+        assert_eq!(
+            wasm_sess.status_value(true, false)["status"]["align"],
+            "Chaotic"
+        );
     }
 
     #[test]
