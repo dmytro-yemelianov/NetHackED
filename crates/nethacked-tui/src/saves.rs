@@ -18,8 +18,8 @@ fn data_dir_from(xdg: Option<std::ffi::OsString>, home: Option<std::ffi::OsStrin
     }
 }
 
-/// The save file of the hero called `name` under `dir`.
-pub(crate) fn save_path(dir: &Path, name: &str) -> PathBuf {
+/// A hero's name as a file name: letters, digits and `-`, else `_`.
+pub(crate) fn safe_name(name: &str) -> String {
     let safe: String = name
         .chars()
         .map(|c| {
@@ -30,8 +30,16 @@ pub(crate) fn save_path(dir: &Path, name: &str) -> PathBuf {
             }
         })
         .collect();
-    let safe = if safe.is_empty() { "hero".into() } else { safe };
-    dir.join("save").join(format!("{safe}.ned"))
+    if safe.is_empty() {
+        "hero".into()
+    } else {
+        safe
+    }
+}
+
+/// The save file of the hero called `name` under `dir`.
+pub(crate) fn save_path(dir: &Path, name: &str) -> PathBuf {
+    dir.join("save").join(format!("{}.ned", safe_name(name)))
 }
 
 /// Write `bytes` to `path`, creating its directory.

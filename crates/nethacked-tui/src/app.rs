@@ -2,13 +2,14 @@
 //! its prompts asked on the top line, its messages paged with `--More--`.
 
 use crate::cursor::{position_step, PosStep};
-use crate::keys::{confirm_quit_answer, local_key, map_ukrainian_key, LocalKey};
+use crate::endgame::run_end_flow;
+use crate::keys::{local_key, LocalKey};
 use crate::modals::{
     draw_menu_items, show_conducts_modal, show_enhance_modal, show_help_modal, show_item_list,
     show_page,
 };
 use crate::prompts::{answer_for_key, key_char, PromptStep};
-use crate::render::{render, top_width};
+use crate::render::{render, toggle, top_width, SHOW_EXP, SHOW_TIME};
 use crate::saves::write_save;
 use crossterm::{
     event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
@@ -35,13 +36,6 @@ pub(crate) struct App {
     pub done: bool,
 }
 
-/// Whether the loop goes on.
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum Flow {
-    Continue,
-    Quit,
-}
-
 impl App {
     fn locale(&self) -> Locale {
         self.session.world().locale
@@ -54,7 +48,7 @@ impl App {
 }
 
 /// The next key press; a resize clears the screen and redraws through `redraw`.
-fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
+pub(crate) fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
     loop {
         match event::read()? {
             Event::Key(key) if key.kind == KeyEventKind::Press => return Ok(key),
@@ -65,62 +59,55 @@ fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
 }
 
 /// Draw the map with `top` on the top line.
-fn draw(stdout: &mut Stdout, app: &App, top: &str) -> io::Result<()> {
+pub(crate) fn draw(stdout: &mut Stdout, app: &App, top: &str) -> io::Result<()> {
     render(stdout, &app.session, top, app.seed, None)
 }
 
-/// The game loop: draw, read a key, handle it, until a quit.
+/// The game loop: draw, read a key, handle it, until the session is done.
 pub(crate) fn run(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
-    loop {
+    while !app.done {
+        if app.is_dead() {
+            run_end_flow(stdout, app)?;
+            continue;
+        }
         draw(stdout, app, &app.message)?;
         let key = read_key(stdout)?;
-        let flow = if app.is_dead() {
-            handle_dead(app, key)
-        } else {
-            handle_key(stdout, app, key)?
-        };
-        if flow == Flow::Quit || app.done {
-            return Ok(());
-        }
+        handle_key(stdout, app, key)?;
     }
-}
-
-/// After death only a quit key does anything.
-fn handle_dead(app: &mut App, key: KeyEvent) -> Flow {
-    app.message = t("tui.died", app.locale()).into();
-    let quit = key.code == KeyCode::Esc
-        || key.modifiers.contains(KeyModifiers::CONTROL)
-        || matches!(key.code, KeyCode::Char(c) if map_ukrainian_key(c) == 'q');
-    if quit {
-        Flow::Quit
-    } else {
-        Flow::Continue
-    }
+    Ok(())
 }
 
 /// Key to local key or command. `Esc` at the top level does nothing.
-fn handle_key(stdout: &mut Stdout, app: &mut App, key: KeyEvent) -> io::Result<Flow> {
+fn handle_key(stdout: &mut Stdout, app: &mut App, key: KeyEvent) -> io::Result<()> {
     let Some(c) = key_char(key) else {
-        return Ok(Flow::Continue);
+        return Ok(());
     };
     app.message.clear();
+    if c == '\x03' {
+        return run_command(stdout, app, Command::Quit);
+    }
     if let Some(local) = local_key(c) {
         return run_local(stdout, app, local);
     }
-    if let Some(cmd) = command_for_key(c) {
-        run_command(stdout, app, cmd)?;
+    match command_for_key(c) {
+        Some(cmd) => run_command(stdout, app, cmd),
+        None => Ok(()),
     }
-    Ok(Flow::Continue)
 }
 
-fn run_local(stdout: &mut Stdout, app: &mut App, local: LocalKey) -> io::Result<Flow> {
+fn run_local(stdout: &mut Stdout, app: &mut App, local: LocalKey) -> io::Result<()> {
     match local {
         LocalKey::Help => show_help_modal(stdout, app.locale(), app.seed)?,
         LocalKey::Language => toggle_language(app),
         LocalKey::Extended => run_extended(stdout, app)?,
-        LocalKey::Quit => return confirm_quit(stdout, app),
+        LocalKey::ToggleTime => {
+            toggle(&SHOW_TIME);
+        }
+        LocalKey::ToggleExp => {
+            toggle(&SHOW_EXP);
+        }
     }
-    Ok(Flow::Continue)
+    Ok(())
 }
 
 fn toggle_language(app: &mut App) {
@@ -130,16 +117,6 @@ fn toggle_language(app: &mut App) {
     };
     let _ = app.session.set_locale(new_loc);
     app.message = t("tui.lang_switched", new_loc).into();
-}
-
-fn confirm_quit(stdout: &mut Stdout, app: &App) -> io::Result<Flow> {
-    draw(stdout, app, t("tui.quit_prompt", app.locale()))?;
-    let answer = read_key(stdout)?;
-    Ok(if confirm_quit_answer(answer) {
-        Flow::Quit
-    } else {
-        Flow::Continue
-    })
 }
 
 /// `#`: read a name, then run the command it names (C `doextcmd`).
@@ -171,7 +148,17 @@ fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<(
     loop {
         match app.session.command(cmd.clone(), &answers) {
             Reply::Ask(prompt) => answers.push(ask_answer(stdout, app, &prompt)?),
-            Reply::Done { messages, .. } => return show_messages(stdout, app, &messages),
+            Reply::Done {
+                messages,
+                observation,
+                ..
+            } => {
+                show_messages(stdout, app, &messages)?;
+                if observation.is_game_over {
+                    run_end_flow(stdout, app)?;
+                }
+                return Ok(());
+            }
             Reply::Refused { message } => {
                 app.message = message;
                 return Ok(());
@@ -239,7 +226,7 @@ fn show_inventory(stdout: &mut Stdout, app: &App) -> io::Result<()> {
 }
 
 /// Ask one prompt on the top line until a key (or a line) answers it.
-fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
+pub(crate) fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
     match &prompt.kind {
         PromptKind::Text => {
             let line = read_line(stdout, app, &prompt.text)?;

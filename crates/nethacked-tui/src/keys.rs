@@ -11,16 +11,20 @@ pub enum LocalKey {
     Help,
     Language,
     Extended,
-    Quit,
+    /// Show or hide the turn counter (`T:`) on the status line.
+    ToggleTime,
+    /// Show or hide the experience points (`Xp:`) on the status line.
+    ToggleExp,
 }
 
-/// The local key for a C key char (see `prompts::key_char`); `^C` quits.
+/// The local key for a C key char (see `prompts::key_char`).
 pub fn local_key(c: char) -> Option<LocalKey> {
     match c {
         '?' => Some(LocalKey::Help),
         'L' | '\\' => Some(LocalKey::Language),
         '#' => Some(LocalKey::Extended),
-        '\x03' => Some(LocalKey::Quit),
+        '`' => Some(LocalKey::ToggleTime),
+        '~' => Some(LocalKey::ToggleExp),
         _ => None,
     }
 }
@@ -55,14 +59,6 @@ pub fn help_lines(locale: Locale) -> Vec<String> {
         .iter()
         .map(|(label, key)| format!("{label:<9}{}", t(key, locale)));
     bound.chain(local).collect()
-}
-
-/// True only for `y`/`Y` (after Ukrainian layout mapping, so `н` counts).
-pub fn confirm_quit_answer(key: KeyEvent) -> bool {
-    matches!(
-        key.code,
-        KeyCode::Char(c) if matches!(map_ukrainian_key(c), 'y' | 'Y')
-    )
 }
 
 /// True for keys that dismiss any modal or prompt: Esc, or Ctrl plus any key
@@ -168,21 +164,6 @@ mod tests {
     }
 
     #[test]
-    fn quit_confirmation_accepts_y_and_ukrainian_n_key() {
-        assert!(confirm_quit_answer(k('y')));
-        assert!(confirm_quit_answer(k('Y')));
-        assert!(
-            confirm_quit_answer(k('н')),
-            "UA layout key on the y position"
-        );
-        assert!(!confirm_quit_answer(k('n')));
-        assert!(!confirm_quit_answer(KeyEvent::new(
-            KeyCode::Esc,
-            KeyModifiers::NONE
-        )));
-    }
-
-    #[test]
     fn local_help_uses_registered_i18n_keys() {
         for (label, key) in LOCAL_HELP {
             assert!(
@@ -195,7 +176,7 @@ mod tests {
     #[test]
     fn local_keys_never_take_a_bound_key() {
         let bound: Vec<char> = default_keymap().into_iter().map(|(c, _)| c).collect();
-        for c in ['?', 'L', '\\', '#', '\x03'] {
+        for c in ['?', 'L', '\\', '#', '`', '~'] {
             assert!(local_key(c).is_some(), "'{c}' is not a local key");
             assert!(
                 !bound.contains(&c),
