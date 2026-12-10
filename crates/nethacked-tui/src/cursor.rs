@@ -2,6 +2,7 @@
 
 use crate::prompts::key_char;
 use crossterm::event::{KeyCode, KeyEvent};
+use nethacked_data::commands::DIRECTION_KEYS;
 use nethacked_sim::{Coord, COLNO, ROWNO};
 
 /// What one key press does to the cursor.
@@ -30,21 +31,13 @@ pub fn position_step(cursor: Coord, key: KeyEvent) -> PosStep {
     }
 }
 
-/// Direction and distance of a movement key.
+/// Direction and distance of a movement key (`DIRECTION_KEYS`, planar only).
 fn step_of(c: char) -> Option<(i32, i32, i32)> {
     let n = if c.is_ascii_uppercase() { 8 } else { 1 };
-    let (dx, dy) = match c.to_ascii_lowercase() {
-        'h' => (-1, 0),
-        'l' => (1, 0),
-        'k' => (0, -1),
-        'j' => (0, 1),
-        'y' => (-1, -1),
-        'u' => (1, -1),
-        'b' => (-1, 1),
-        'n' => (1, 1),
-        _ => return None,
-    };
-    Some((dx, dy, n))
+    let lower = c.to_ascii_lowercase();
+    let (_, dir) = DIRECTION_KEYS.iter().find(|(key, _)| *key == lower)?;
+    let (dx, dy) = dir.delta();
+    (dx != 0 || dy != 0).then_some((dx as i32, dy as i32, n))
 }
 
 fn shifted(at: Coord, dx: i32, dy: i32) -> Coord {

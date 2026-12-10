@@ -4,6 +4,7 @@
 use crate::keys::map_ukrainian_key;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use nethacked_agent::{Answer, MenuItem, MenuMode, PromptKind};
+use nethacked_data::commands::DIRECTION_KEYS;
 use nethacked_sim::Direction;
 
 /// The C key a press stands for: Ctrl+letter is `letter & 0x1f`, Alt+letter is
@@ -79,7 +80,9 @@ fn menu_step(items: &[MenuItem], c: Option<char>) -> PromptStep {
 // C: invent.c getobj
 fn item_step(c: Option<char>) -> PromptStep {
     match c {
-        Some(c) if c.is_ascii_alphabetic() || c == '-' => PromptStep::Answer(Answer::Item(c)),
+        Some(c) if c.is_ascii_alphabetic() || c == '-' || c == '#' => {
+            PromptStep::Answer(Answer::Item(c))
+        }
         Some('?') => PromptStep::ShowCandidates,
         Some('*') => PromptStep::ShowAll,
         _ => PromptStep::Ignore,
@@ -89,19 +92,13 @@ fn item_step(c: Option<char>) -> PromptStep {
 // C: cmd.c getdir
 fn direction_step(c: Option<char>) -> PromptStep {
     let dir = match c {
-        Some('h') => Direction::West,
-        Some('l') => Direction::East,
-        Some('k') => Direction::North,
-        Some('j') => Direction::South,
-        Some('y') => Direction::NorthWest,
-        Some('u') => Direction::NorthEast,
-        Some('b') => Direction::SouthWest,
-        Some('n') => Direction::SouthEast,
         Some('.') | Some('s') => Direction::None,
-        Some('<') => Direction::Up,
-        Some('>') => Direction::Down,
         Some('?') => return PromptStep::Ignore,
-        _ => return PromptStep::Answer(Answer::Cancel),
+        Some(c) => match DIRECTION_KEYS.iter().find(|(key, _)| *key == c) {
+            Some((_, dir)) => *dir,
+            None => return PromptStep::Answer(Answer::Cancel),
+        },
+        None => return PromptStep::Answer(Answer::Cancel),
     };
     PromptStep::Answer(Answer::Direction(dir))
 }
@@ -215,5 +212,17 @@ mod tests {
         assert_eq!(key_char(with('з', KeyModifiers::ALT)), Some('\u{f0}'));
         assert_eq!(key_char(code(KeyCode::Up)), Some('k'));
         assert_eq!(key_char(code(KeyCode::Enter)), None);
+    }
+
+    #[test]
+    fn item_prompt_takes_the_hash_letter() {
+        assert_eq!(item_step(Some('#')), answer(Answer::Item('#')));
+    }
+
+    #[test]
+    fn direction_keys_come_from_the_generated_table() {
+        for (key, dir) in DIRECTION_KEYS {
+            assert_eq!(direction_step(Some(*key)), answer(Answer::Direction(*dir)));
+        }
     }
 }

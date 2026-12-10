@@ -46,11 +46,11 @@ pub(crate) fn top_width() -> usize {
 /// Terminal colour for a C `CLR_*` index (`include/color.h`).
 fn color_for(index: u8) -> Color {
     match index {
-        0 => Color::DarkBlue,
+        0 => Color::DarkGrey,
         1 => Color::DarkRed,
         2 => Color::DarkGreen,
         3 => Color::DarkYellow,
-        4 => Color::Blue,
+        4 => Color::DarkBlue,
         5 => Color::DarkMagenta,
         6 => Color::DarkCyan,
         9 => Color::Red,
@@ -96,7 +96,18 @@ pub(crate) fn render(
     seed: u64,
     cursor: Option<Coord>,
 ) -> io::Result<()> {
-    let (cols, rows) = terminal_size();
+    render_at(stdout, session, top, seed, cursor, terminal_size())
+}
+
+/// `render` for a terminal of `cols` x `rows`.
+fn render_at(
+    stdout: &mut impl Write,
+    session: &AgentSession,
+    top: &str,
+    seed: u64,
+    cursor: Option<Coord>,
+    (cols, rows): (u16, u16),
+) -> io::Result<()> {
     let (ox, oy) = screen_offsets_for(cols, rows);
     let (width, height) = (cols.min(VIEW_COLS), rows.min(VIEW_ROWS));
     let world = session.world();
@@ -119,7 +130,7 @@ pub(crate) fn render(
 }
 
 fn draw_top(
-    stdout: &mut Stdout,
+    stdout: &mut impl Write,
     at: (u16, u16),
     width: u16,
     world: &SimulationWorld,
@@ -139,7 +150,7 @@ fn draw_top(
 
 /// One plain line padded and cut to `width`.
 fn draw_line(
-    stdout: &mut Stdout,
+    stdout: &mut impl Write,
     at: (u16, u16),
     width: u16,
     text: &str,
@@ -157,7 +168,7 @@ fn draw_line(
 }
 
 fn draw_map(
-    stdout: &mut Stdout,
+    stdout: &mut impl Write,
     screen: &Screen,
     (ox, oy): (u16, u16),
     (width, height): (u16, u16),
@@ -333,5 +344,32 @@ mod tests {
             assert_eq!(all.matches(line.as_str()).count(), 1);
         }
         assert!(pages.iter().all(|p| p.chars().count() <= 40));
+    }
+
+    #[test]
+    fn blue_and_bright_blue_differ() {
+        assert_ne!(color_for(4), color_for(12));
+        assert_eq!(color_for(4), Color::DarkBlue);
+        assert_ne!(color_for(0), color_for(4));
+    }
+
+    #[test]
+    fn small_terminals_do_not_crash() {
+        let session = AgentSession::new(1).unwrap();
+        for size in [(40, 10), (20, 3), (1, 1), (0, 0), (80, 24), (200, 60)] {
+            let mut out = Vec::new();
+            render_at(
+                &mut out,
+                &session,
+                "hi",
+                1,
+                Some(Coord::new_unchecked(5, 5)),
+                size,
+            )
+            .unwrap();
+        }
+        let mut out = Vec::new();
+        draw_map(&mut out, &screen(), (0, 0), (40, 10), None).unwrap();
+        assert!(!out.is_empty());
     }
 }
