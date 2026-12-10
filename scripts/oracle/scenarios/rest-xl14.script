@@ -1,0 +1,10 @@
+; rest-xl14: #levelchange to 14 unrecorded, then search 20 turns
+key #
+ext levelchange
+line 14
+setup
+probe
+log on
+keys 20s
+log off
+probe

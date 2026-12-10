@@ -1,0 +1,9 @@
+; rest-long: search in counts of 100 until Hungry (about 750 turns; C
+; stops the eighth count when the hero gets hungry)
+@timeout 90
+setup
+probe
+log on
+repeat 8 keys 100s
+log off
+probe

@@ -1,0 +1,7 @@
+; rest-burdened: search 20 turns while Burdened
+setup
+probe
+log on
+keys 20s
+log off
+probe

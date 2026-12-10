@@ -1,0 +1,9 @@
+; escape-dl1: step east onto the up stairs, climb them, confirm, answer y
+; to every DYWYPI question
+setup
+key l
+probe
+log on
+yn-default y
+key <
+repeat 20 key s
