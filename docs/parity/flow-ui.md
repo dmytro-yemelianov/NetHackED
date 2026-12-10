@@ -7,7 +7,7 @@ Audit date: 2026-10-05, main @ cdd7f2d.
 
 Status key: PRESENT = works for the player as in C; PARTIAL = exists but reduced/different; MISSING = not reachable by a player; UNSURE = could not confirm.
 
-Counts: PRESENT 26, PARTIAL 57, MISSING 79, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
+Counts: PRESENT 27, PARTIAL 56, MISSING 79, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
 
 ## A. Command table (cmd.c `extcmdlist[]`, cmd.c:1673)
 
@@ -75,7 +75,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `#ride` (M-R) | steed.c doride | 🟡 PARTIAL | `Command::Ride` runs `ride` (arms.rs:292); key `M-R` (generated/commands.rs:73) | Works through `M-R` and `#ride`; Alt may not reach macOS Terminal; only `#ride` is sure |
 | `#rub` (M-r) | apply.c dorub | 🟡 PARTIAL | `Command::Rub` runs `item_arm` with the `RUB` filter (arms.rs:36, filters.rs:42); key `M-r` (generated/commands.rs:74) | Works through `M-r` and `#rub`; Alt may not reach macOS Terminal; only `#rub` is sure |
 | `G`/`g` run/rush, shift-move | hack.c | ❌ MISSING | `run` is `G` (generated/commands.rs:75), `rush` is `g` (generated/commands.rs:76), the `run<dir>`/`rush<dir>` names (generated/commands.rs:149-164) have no `Command` (keymap.rs:68); `L` is the TUI language key (keys.rs:21) | Movement is one step at a time |
-| `S` save | save.c:43 dosave | 🟡 PARTIAL | `Command::Save` runs `ask_save` (command.rs:295, save.rs:98); `save_bytes` (save.rs:47), `restore` (save.rs:67); key `S` (generated/commands.rs:77) | engine done: `S` asks "Really save?" and returns the saved bytes; terminal and browser pending |
+| `S` save | save.c:43 dosave | ✅ PRESENT | `Command::Save` runs `ask_save` (command.rs:295, save.rs:98); `save_bytes` (save.rs:47), `restore` (save.rs:67); key `S` (generated/commands.rs:77) | - |
 | `s` search | detect.c dosearch | 🟡 PARTIAL | reveals adjacent hidden traps only, never secret doors/corridors (actions/mod.rs:73-98) | Secret doors cannot be found by searching |
 | `*` seeall, `"` `[` `=` `(` `)` see-worn | invent.c:4602-4792 | ❌ MISSING | no keys | Cannot check equipped gear quickly |
 | `$` showgold | invent.c:4555 doprgold | ❌ MISSING | gold only on status line | Low |
