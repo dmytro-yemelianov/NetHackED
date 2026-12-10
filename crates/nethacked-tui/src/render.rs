@@ -149,9 +149,7 @@ pub(crate) fn render(
                     let sym = match state {
                         DoorState::Open => '/',
                         DoorState::Closed | DoorState::Locked => '+',
-                        DoorState::Broken => '*',
-                        // Empty doorway (C D_NODOOR, rm.h:233), as in 3eed816.
-                        DoorState::NoDoor => '.',
+                        DoorState::Broken | DoorState::NoDoor => '*',
                     };
                     queue!(
                         stdout,

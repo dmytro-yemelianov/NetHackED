@@ -70,27 +70,11 @@ mod tests {
             let d = door(s);
             for (dx, dy) in [(1, 1), (-1, 1), (1, -1), (-1, -1)] {
                 // destination is the door
-                let into = diagonal_door_block(&room, &d, dx, dy);
-                assert_eq!(
-                    into,
-                    if intact(s) {
-                        Some(DiagonalDoorBlock::IntoDoorway)
-                    } else {
-                        None
-                    },
-                    "into {s:?}"
-                );
+                let into = intact(s).then_some(DiagonalDoorBlock::IntoDoorway);
+                assert_eq!(diagonal_door_block(&room, &d, dx, dy), into, "into {s:?}");
                 // origin is the door
-                let out = diagonal_door_block(&d, &room, dx, dy);
-                assert_eq!(
-                    out,
-                    if intact(s) {
-                        Some(DiagonalDoorBlock::OutOfDoorway)
-                    } else {
-                        None
-                    },
-                    "out of {s:?}"
-                );
+                let out = intact(s).then_some(DiagonalDoorBlock::OutOfDoorway);
+                assert_eq!(diagonal_door_block(&d, &room, dx, dy), out, "out of {s:?}");
             }
             // orthogonal steps are never blocked
             for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
