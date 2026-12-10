@@ -231,10 +231,10 @@ fn commands_without_prompts_and_read_only_commands() {
     };
     assert_eq!(messages, s.messages());
     assert_eq!(json(&s), before);
-    assert_eq!(
-        refused(s.command(Command::Look, &[])),
-        "Not implemented yet."
-    );
+    let Reply::Done { messages, .. } = s.command(Command::Look, &[]) else {
+        panic!("Look is done at once");
+    };
+    assert_eq!(messages, s.look_here());
     assert_eq!(refused(s.command(Command::Wait, &[Answer::Cancel])), "");
     assert_eq!(json(&s), before);
 }

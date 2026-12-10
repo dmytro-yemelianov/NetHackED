@@ -15,6 +15,7 @@ pub mod monsters;
 pub mod pantheons;
 pub mod roles;
 pub mod ruleset;
+pub mod symbols;
 
 pub use items::{
     create_item_record, get_item_archetype, initial_wand_charges, item_archetype_by_name,
@@ -36,6 +37,7 @@ pub use ruleset::{
     ArmorDef, ItemDef, MechanicsSection, MonsterDef, PackManifest, QuestDef, RaceDef, RoleDef,
     Ruleset, RulesetRef, StartingItem, ENGINE_REQUIRED_ITEMS, ENGINE_REQUIRED_MONSTERS,
 };
+pub use symbols::{item_color, map_glyph, monster_color, NO_COLOR};
 
 #[cfg(test)]
 mod tests {

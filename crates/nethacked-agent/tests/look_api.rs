@@ -1,0 +1,264 @@
+//! E1b: the look commands and "You see here".
+//!
+//! C reference: `invent.c look_here`; `pickup.c check_here`; `pager.c do_look`,
+//! `dowhatis`, `doquickwhatis`, `do_screen_description`, `add_cmap_descr`,
+//! `lookat`, `look_at_monster`; `objnam.c just_an`.
+
+use nethacked_agent::{AgentSession, Answer, Command, MenuMode, Prompt, PromptKind, Reply};
+use nethacked_arena::{ActorId, ItemLocation};
+use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
+use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId as M};
+use nethacked_i18n::t_explain;
+use nethacked_sim::{ActionAst, SimulationWorld, COLNO, ROWNO};
+use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
+
+const HERO: Coord = Coord::new_unchecked(40, 10);
+const EAST: Coord = Coord::new_unchecked(41, 10);
+const JACKAL: Coord = Coord::new_unchecked(42, 12);
+/// A room cell behind the east wall: never seen.
+const UNSEEN: Coord = Coord::new_unchecked(60, 10);
+
+fn at(x: usize, y: usize) -> Coord {
+    Coord::new_unchecked(x, y)
+}
+
+/// Stone everywhere but one lit walled room (floor x 35..=45, y 6..=14)
+/// holding only the hero at `HERO`, and an unseen room cell at `UNSEEN`.
+fn lit_room() -> SimulationWorld {
+    let mut w = SimulationWorld::new_with_seed(7);
+    let others: Vec<ActorId> = w
+        .arena
+        .actors
+        .iter()
+        .filter(|(_, a)| !a.is_player)
+        .map(|(id, _)| id)
+        .collect();
+    for id in others {
+        w.arena.destroy_actor(id);
+    }
+    w.arena.items = Default::default();
+    w.wielded_item = None;
+    w.equipment = Default::default();
+    w.hero.quivered_item = None;
+    w.unpaid_items.clear();
+    w.level.traps.clear();
+    w.level.rooms.clear();
+    w.level.is_dark = false;
+    for x in 0..COLNO {
+        for y in 0..ROWNO {
+            w.level.set_tile(at(x, y), Tile::Stone);
+        }
+    }
+    for x in 34..=46 {
+        w.level.set_tile(at(x, 5), Tile::Wall { horizontal: true });
+        w.level.set_tile(at(x, 15), Tile::Wall { horizontal: true });
+    }
+    for y in 6..=14 {
+        w.level
+            .set_tile(at(34, y), Tile::Wall { horizontal: false });
+        w.level
+            .set_tile(at(46, y), Tile::Wall { horizontal: false });
+        for x in 35..=45 {
+            w.level.set_tile(at(x, y), Tile::Room);
+        }
+    }
+    w.level.set_tile(UNSEEN, Tile::Room);
+    w.arena.actors.get_mut(w.player_id).unwrap().coord = HERO;
+    w
+}
+
+fn put_monster(w: &mut SimulationWorld, species: M, c: Coord) {
+    let rec = create_monster_record(species, c, &mut nethacked_sim::default_rng());
+    w.arena.spawn_actor(rec);
+}
+
+fn put_items(w: &mut SimulationWorld, kind: I, c: Coord, n: usize) {
+    for _ in 0..n {
+        let loc = ItemLocation::Floor(c);
+        let item = w.ruleset.create_item_record_by_id(kind, loc, Buc::Uncursed);
+        w.arena.spawn_item(item.unwrap());
+    }
+}
+
+fn session(w: SimulationWorld) -> AgentSession {
+    AgentSession::new_with_world(w).unwrap()
+}
+
+fn done(reply: Reply) -> Vec<String> {
+    match reply {
+        Reply::Done { messages, .. } => messages,
+        other => panic!("expected Done, got {other:?}"),
+    }
+}
+
+fn ask(reply: Reply) -> Prompt {
+    match reply {
+        Reply::Ask(prompt) => prompt,
+        other => panic!("expected Ask, got {other:?}"),
+    }
+}
+
+#[test]
+fn look_here_names_the_object() {
+    let mut w = lit_room();
+    put_items(&mut w, I::DAGGER, HERO, 1);
+    let mut s = session(w);
+    assert_eq!(s.look_here(), vec!["You see here a dagger."]);
+    assert_eq!(done(s.command(Command::Look, &[])), s.look_here());
+    assert_eq!(s.messages(), s.look_here(), "the line goes to ^P");
+
+    let mut w = lit_room();
+    put_items(&mut w, I::DAGGER, HERO, 1);
+    put_items(&mut w, I::POT_WATER, HERO, 1);
+    let lines = session(w).look_here();
+    assert_eq!(lines[0], "Things that are here:");
+    assert_eq!(lines.len(), 3);
+    assert!(lines.iter().any(|l| l.contains("dagger")), "{lines:?}");
+
+    let empty = session(lit_room());
+    assert_eq!(empty.look_here(), vec!["You see no objects here."]);
+}
+
+#[test]
+fn stepping_onto_objects_says_so() {
+    let mut w = lit_room();
+    put_items(&mut w, I::DAGGER, EAST, 1);
+    put_items(&mut w, I::DAGGER, at(42, 10), 5);
+    put_items(&mut w, I::DAGGER, at(43, 10), 10);
+    let mut twin = session(w.clone());
+    let mut s = session(w);
+
+    let reply = s.command(Command::Move(Direction::East), &[]);
+    twin.step(ActionAst::Move(Direction::East)).unwrap();
+    assert_eq!(done(reply).last().unwrap(), "You see here a dagger.");
+    assert_eq!(s.last_events, twin.last_events, "no extra event");
+
+    let several = done(s.command(Command::Move(Direction::East), &[]));
+    assert_eq!(several.last().unwrap(), "There are several objects here.");
+    let many = done(s.command(Command::Move(Direction::East), &[]));
+    assert_eq!(many.last().unwrap(), "There are many objects here.");
+    let bare = done(s.command(Command::Move(Direction::East), &[]));
+    assert!(!bare.iter().any(|l| l.contains("objects")), "{bare:?}");
+}
+
+#[test]
+fn glance_asks_a_position() {
+    let mut w = lit_room();
+    put_monster(&mut w, M::JACKAL, JACKAL);
+    let mut s = session(w);
+
+    let prompt = ask(s.command(Command::Glance, &[]));
+    assert_eq!(prompt.id, "getpos:glance");
+    assert_eq!(prompt.text, "Pick a monster, object or location.");
+    assert_eq!(prompt.kind, PromptKind::Position);
+
+    let lines = done(s.command(Command::Glance, &[Answer::Position(JACKAL)]));
+    assert_eq!(lines, vec!["d        a dog or other canine (jackal)"]);
+    // C lists what '.' can be in defsyms[] order (drawbridge dropped after
+    // three), then lookat's name.
+    assert_eq!(
+        s.farlook(at(38, 8)),
+        ".        a doorway or the floor of a room or the dark part of a room or ice (floor of a room)"
+    );
+    assert!(s.farlook(HERO).starts_with("@        a human or elf ("));
+}
+
+#[test]
+fn whatis_by_symbol() {
+    let mut w = lit_room();
+    put_monster(&mut w, M::JACKAL, JACKAL);
+    let mut s = session(w);
+
+    let prompt = ask(s.command(Command::WhatIs, &[]));
+    assert_eq!(prompt.id, "select_menu:whatis");
+    assert_eq!(prompt.text, "What do you want to look at:");
+    let PromptKind::Menu { items, mode } = prompt.kind else {
+        panic!("expected a menu");
+    };
+    assert_eq!(mode, MenuMode::One);
+    assert_eq!(items[0].text, "something on the map");
+    assert_eq!(items[0].keys, "/y");
+    assert_eq!(items[1].text, "something else (by symbol or name)");
+    assert_eq!(items[1].keys, "?n");
+
+    let text = ask(s.command(Command::WhatIs, &[Answer::Menu(vec![1])]));
+    assert_eq!(text.text, "Specify what? (type the word)");
+    assert_eq!(text.kind, PromptKind::Text);
+    let by_symbol = [Answer::Menu(vec![1]), Answer::Text("d".into())];
+    let lines = done(s.command(Command::WhatIs, &by_symbol));
+    assert_eq!(lines, vec!["d        a dog or other canine"]);
+    assert_eq!(
+        s.whatis('$'),
+        vec!["$        a pile of coins or a valid position"]
+    );
+    assert_eq!(s.whatis('Q'), vec!["Q        a quantum mechanic"]);
+
+    let pos = ask(s.command(Command::WhatIs, &[Answer::Menu(vec![0])]));
+    assert_eq!(
+        pos.text,
+        "Please move the cursor to a monster, object or location."
+    );
+    let on_map = [Answer::Menu(vec![0]), Answer::Position(JACKAL)];
+    assert_eq!(
+        done(s.command(Command::WhatIs, &on_map)),
+        vec![s.farlook(JACKAL)]
+    );
+}
+
+#[test]
+fn looking_is_free() {
+    let mut w = lit_room();
+    put_monster(&mut w, M::JACKAL, JACKAL);
+    put_items(&mut w, I::DAGGER, HERO, 1);
+    let mut s = session(w);
+    let turn = s.get_observation().turn;
+    let before = serde_json::to_value(s.world()).unwrap();
+
+    done(s.command(Command::Look, &[]));
+    done(s.command(Command::Glance, &[Answer::Position(JACKAL)]));
+    let by_symbol = [Answer::Menu(vec![1]), Answer::Text("d".into())];
+    done(s.command(Command::WhatIs, &by_symbol));
+
+    assert_eq!(s.get_observation().turn, turn);
+    assert_eq!(serde_json::to_value(s.world()).unwrap(), before);
+    assert_eq!(s.messages().len(), 3, "each line goes to ^P");
+}
+
+#[test]
+fn unseen_cells_tell_nothing() {
+    let mut w = lit_room();
+    put_monster(&mut w, M::JACKAL, UNSEEN);
+    let s = session(w);
+    let text = s.farlook(UNSEEN);
+    assert!(!text.contains("jackal"), "{text}");
+    // C: ' ' can be a ghost, nothing, unexplored, stone or air.
+    assert_eq!(text, "         can be many things (unexplored area)");
+}
+
+#[test]
+fn look_texts_are_translated() {
+    let explains = MAP_SYMS
+        .iter()
+        .map(|m| m.explain)
+        .chain(OBJECT_CLASS_SYMS.iter().map(|o| o.explain))
+        .chain(MONSTER_CLASS_SYMS.iter().map(|m| m.explain))
+        .filter(|e| !e.is_empty());
+    let missing: Vec<_> = explains
+        .filter(|e| t_explain(e, Locale::Uk) == *e)
+        .collect();
+    assert!(missing.is_empty(), "untranslated: {missing:?}");
+
+    let mut w = lit_room();
+    put_monster(&mut w, M::JACKAL, JACKAL);
+    put_items(&mut w, I::DAGGER, HERO, 1);
+    w.set_locale(Locale::Uk);
+    let s = session(w);
+    for line in [
+        s.farlook(JACKAL),
+        s.look_here()[0].clone(),
+        s.whatis('d')[0].clone(),
+    ] {
+        assert!(!line.contains("dog") && !line.contains("dagger"), "{line}");
+        assert!(!line.contains("jackal") && !line.contains("You "), "{line}");
+    }
+}

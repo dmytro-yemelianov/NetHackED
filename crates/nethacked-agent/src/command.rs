@@ -162,6 +162,8 @@ pub(crate) enum Plan {
     Act(ActionAst),
     /// Pass no time; show these lines.
     Show(Vec<String>),
+    /// Pass no time; show these lines and keep them in the ring.
+    Tell(Vec<String>),
 }
 
 impl AgentSession {
@@ -174,19 +176,33 @@ impl AgentSession {
         }
         match plan {
             Ok(Plan::Act(action)) => {
-                let messages = self.advance(action);
+                let from = matches!(action, ActionAst::Move(_))
+                    .then(|| self.player_coord())
+                    .flatten();
+                let mut messages = self.advance(action);
+                messages.extend(self.check_here(from));
                 Reply::Done {
                     events: self.last_events.clone(),
                     messages,
                     observation: self.get_observation(),
                 }
             }
-            Ok(Plan::Show(messages)) => Reply::Done {
-                events: Vec::new(),
-                messages,
-                observation: observe_world(self.world(), &[]),
-            },
+            Ok(Plan::Tell(messages)) => {
+                for line in &messages {
+                    self.ring.push(line.clone());
+                }
+                self.show(messages)
+            }
+            Ok(Plan::Show(messages)) => self.show(messages),
             Err(reply) => reply,
+        }
+    }
+
+    fn show(&self, messages: Vec<String>) -> Reply {
+        Reply::Done {
+            events: Vec::new(),
+            messages,
+            observation: observe_world(self.world(), &[]),
         }
     }
 
@@ -229,6 +245,9 @@ impl AgentSession {
             Command::Zap => self.zap(answers),
             Command::Inventory => Ok(Plan::Show(Vec::new())),
             Command::PrevMsg => Ok(Plan::Show(self.messages())),
+            Command::Look => Ok(Plan::Tell(self.look_here())),
+            Command::Glance => self.glance(answers),
+            Command::WhatIs => self.what_is(answers),
             cmd => self.arm(cmd, answers),
         }
     }

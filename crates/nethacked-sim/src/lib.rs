@@ -8,6 +8,7 @@ pub mod combat;
 mod corpse_revival;
 pub mod events;
 mod item_lifetime;
+mod memory;
 mod monster_generation;
 pub mod monsters;
 pub mod object_timers;

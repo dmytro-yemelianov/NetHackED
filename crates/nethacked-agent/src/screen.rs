@@ -1,0 +1,199 @@
+//! The one screen: every map cell as a C glyph, colour and layer, so all
+//! frontends draw the same map (C `display.c`).
+
+use std::collections::HashSet;
+
+use nethacked_arena::ActorId;
+use nethacked_data::{monster_color, MonsterDef, MonsterSpeciesId, NO_COLOR};
+use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
+use serde::{Deserialize, Serialize};
+
+/// What a cell shows, top layer first.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CellKind {
+    /// Never seen.
+    Blank,
+    Hero,
+    /// A monster the hero sees or senses.
+    Monster,
+    /// The top object of a pile in sight.
+    Object,
+    /// A seen trap in sight.
+    Trap,
+    /// Terrain in sight.
+    Terrain,
+    /// Out of sight: what the hero remembers.
+    Remembered,
+}
+
+/// One map cell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cell {
+    pub ch: char,
+    pub kind: CellKind,
+    /// C colour index (`include/color.h` `CLR_*`, 0-15; 8 is `NO_COLOR`).
+    pub color: u8,
+}
+
+/// The map: `ROWNO` rows of `COLNO` cells.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Screen {
+    pub rows: Vec<Vec<Cell>>,
+}
+
+impl Screen {
+    /// The characters only, rows joined by `'\n'`.
+    pub fn to_text(&self) -> String {
+        let rows: Vec<String> = self
+            .rows
+            .iter()
+            .map(|row| row.iter().map(|c| c.ch).collect())
+            .collect();
+        rows.join("\n")
+    }
+}
+
+/// The screen of `world` as the hero perceives it now.
+pub(crate) fn screen_of(world: &SimulationWorld) -> Screen {
+    screen_with(world, world.compute_perception())
+}
+
+/// The screen of `world` given its `compute_perception()`, when the caller has it.
+pub(crate) fn screen_with(world: &SimulationWorld, perception: Perception) -> Screen {
+    let view = View::new(world, perception);
+    let rows = (0..ROWNO)
+        .map(|y| {
+            (0..COLNO)
+                .map(|x| view.glyph_at(Coord::new_unchecked(x, y)))
+                .collect()
+        })
+        .collect();
+    Screen { rows }
+}
+
+/// `SimulationWorld::compute_perception`: cells in sight, monsters sensed.
+type Perception = (HashSet<Coord>, HashSet<ActorId>);
+
+type Glyph = (char, u8);
+
+/// One value per map cell: the screen reads it without hashing.
+struct Grid<T>(Vec<T>);
+
+impl<T: Clone> Grid<T> {
+    fn filled(value: T) -> Self {
+        Self(vec![value; COLNO * ROWNO])
+    }
+
+    fn of(items: impl IntoIterator<Item = (Coord, T)>, empty: T) -> Self {
+        let mut grid = Self::filled(empty);
+        for (c, value) in items {
+            grid.0[c.y * COLNO + c.x] = value;
+        }
+        grid
+    }
+
+    fn at(&self, c: Coord) -> &T {
+        &self.0[c.y * COLNO + c.x]
+    }
+}
+
+/// What the hero perceives, gathered once per screen.
+struct View<'a> {
+    world: &'a SimulationWorld,
+    seen: Grid<bool>,
+    hero: Option<(Coord, Glyph)>,
+    monsters: Grid<Option<Glyph>>,
+    objects: Grid<Option<Glyph>>,
+    traps: Grid<Option<Glyph>>,
+    memory: Grid<Option<Glyph>>,
+}
+
+impl<'a> View<'a> {
+    fn new(world: &'a SimulationWorld, (seen, sensed): Perception) -> Self {
+        let monsters = sensed
+            .iter()
+            .filter(|&&id| id != world.player_id)
+            .filter_map(|&id| world.arena.actors.get(id))
+            .map(|m| (m.coord, Some(def_glyph(world.ruleset.monster_for_actor(m)))));
+        let objects = world.floor_object_glyphs().into_iter();
+        let traps = world.level.traps.keys().map(|&c| (c, world.trap_glyph(c)));
+        let memory = world.level.memory.iter().map(|(&c, &g)| (c, Some(g)));
+        let hero = world.arena.actors.get(world.player_id);
+        Self {
+            world,
+            seen: Grid::of(seen.into_iter().map(|c| (c, true)), false),
+            hero: hero.map(|h| (h.coord, hero_glyph(world))),
+            monsters: Grid::of(monsters, None),
+            objects: Grid::of(objects.map(|(c, g)| (c, Some(g))), None),
+            traps: Grid::of(traps, None),
+            memory: Grid::of(memory, None),
+        }
+    }
+
+    // C: display.c newsym
+    fn glyph_at(&self, c: Coord) -> Cell {
+        self.hero_layer(c)
+            .or_else(|| self.monster_layer(c))
+            .or_else(|| self.sight_layer(c))
+            .or_else(|| self.memory_layer(c))
+            .unwrap_or(Cell {
+                ch: ' ',
+                kind: CellKind::Blank,
+                color: NO_COLOR,
+            })
+    }
+
+    fn hero_layer(&self, c: Coord) -> Option<Cell> {
+        let (at, glyph) = self.hero?;
+        (at == c).then(|| cell(glyph, CellKind::Hero))
+    }
+
+    fn monster_layer(&self, c: Coord) -> Option<Cell> {
+        self.monsters.at(c).map(|g| cell(g, CellKind::Monster))
+    }
+
+    /// In sight: the top object, else a seen trap, else the terrain.
+    fn sight_layer(&self, c: Coord) -> Option<Cell> {
+        if !self.seen.at(c) {
+            return None;
+        }
+        let object = self.objects.at(c).map(|g| cell(g, CellKind::Object));
+        let trap = || self.traps.at(c).map(|g| cell(g, CellKind::Trap));
+        let terrain = || cell(self.world.terrain_glyph(c), CellKind::Terrain);
+        Some(object.or_else(trap).unwrap_or_else(terrain))
+    }
+
+    fn memory_layer(&self, c: Coord) -> Option<Cell> {
+        self.memory.at(c).map(|g| cell(g, CellKind::Remembered))
+    }
+}
+
+fn cell((ch, color): Glyph, kind: CellKind) -> Cell {
+    Cell { ch, kind, color }
+}
+
+/// A monster's species glyph and colour; `I` (C `DEF_INVISIBLE`) when its
+/// species is unknown to the ruleset.
+fn def_glyph(def: Option<&MonsterDef>) -> Glyph {
+    def.map_or(('I', NO_COLOR), |d| {
+        (d.glyph, d.id.map_or(NO_COLOR, monster_color))
+    })
+}
+
+/// The hero's glyph: its form's, else `@`.
+fn hero_glyph(world: &SimulationWorld) -> Glyph {
+    hero_form(world).map_or(('@', NO_COLOR), |d| def_glyph(Some(d)))
+}
+
+/// The hero's monster: its polymorph form, else its role's (C `u.umonnum`).
+pub(crate) fn hero_form(world: &SimulationWorld) -> Option<&MonsterDef> {
+    let rules = &world.ruleset;
+    match &world.hero.polymorph {
+        Some(form) => u16::try_from(form.monster_id)
+            .ok()
+            .and_then(|i| rules.monster_by_id(MonsterSpeciesId(i))),
+        None => world
+            .role_id
+            .and_then(|r| rules.original_monster_for_role(r)),
+    }
+}
