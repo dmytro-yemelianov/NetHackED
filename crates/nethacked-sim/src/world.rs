@@ -272,6 +272,10 @@ pub struct SimulationWorld {
     #[cfg(feature = "oracle")]
     #[serde(skip)]
     pub(crate) tape: crate::oracle::Tape,
+    /// Raw 64-bit draws that replace the primitive draw (oracle tests; never saved).
+    #[cfg(feature = "oracle")]
+    #[serde(skip)]
+    pub(crate) raw: crate::oracle::RawDraws,
 }
 
 /// The sim's fallback starting alignment record when a role definition is missing
@@ -583,6 +587,8 @@ impl SimulationWorld {
             ending: crate::end::EndState::new(player_gold),
             #[cfg(feature = "oracle")]
             tape: Default::default(),
+            #[cfg(feature = "oracle")]
+            raw: Default::default(),
         };
         for id in starting_items {
             let Some(item) = sim.arena.items.get(id) else {

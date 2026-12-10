@@ -170,6 +170,8 @@ impl NativePartitions {
             ending: _,
             #[cfg(feature = "oracle")]
                 tape: _,
+            #[cfg(feature = "oracle")]
+                raw: _,
         } = world;
         // Exhaustive destructuring also protects arena/cached fields from loss.
         let EntityArena {
@@ -360,6 +362,8 @@ impl NativePartitions {
             ending: Default::default(),
             #[cfg(feature = "oracle")]
             tape: Default::default(),
+            #[cfg(feature = "oracle")]
+            raw: Default::default(),
         })
     }
 }
