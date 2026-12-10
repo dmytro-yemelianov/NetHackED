@@ -16,14 +16,14 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | A0b | agent | Opus | done | 27e6995 | welcome 🟡 until the race adjective is generated |
 | W0 | browser | Sonnet | done | 124c8ea | canvas draws from Screen; tile art lost, W1 restores it |
 | C1 | chores | Sonnet | done | bc34187 | 47 rows re-cited; 5 rows whose status cell is now stale go to Cw |
-| Gate 0 | | | running | 26ed1f7 | merged; local check and Cw running |
-| S1a | sim | Opus | todo | | death path, end state |
+| Gate 0 | | | done | 884c91b | merged · Cw 760cf80 · pushed · CI green (run 48617741381) |
+| S1a | sim | Opus | running | | death path, end state |
 | S1b | sim | Opus | todo | | attributes |
 | S1c | sim | Opus | todo | | experience |
 | A1a | agent | Opus | todo | | endings flow; after S1a |
 | A1b | agent | Opus | todo | | status line; after S1c |
-| T1 | terminal | Sonnet | todo | | save, restore, welcome, pages |
-| W1 | browser | Sonnet | todo | | save, restore, welcome, pages |
+| T1 | terminal | Sonnet | running | | save, restore, welcome, pages |
+| W1 | browser | Sonnet | running | | save, restore, welcome, pages |
 | Gate 1 | | | todo | | merged · Cw · pushed · CI |
 | S2a | sim | Opus | todo | | turn loop, regeneration, O4 |
 | S2b | sim | Opus | todo | | occupations |
