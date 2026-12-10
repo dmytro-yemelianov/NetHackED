@@ -3,7 +3,6 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::religion::{clamp_favor, consecrate_water, resolve_sacrifice};
 use nethacked_i18n::Messages;
 use nethacked_types::{Alignment, Buc, ItemClass, SacrificeResult, Tile};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -297,7 +296,7 @@ impl SimulationWorld {
 
         // C priest.c:637-643. No `u.ulevelpeak` is tracked; the current level stands in.
         let gold_before = self.player_gold;
-        let rn2_101 = self.rng.random_range(0..101u32);
+        let rn2_101 = self.rn2(101);
         let suggested = nethacked_core::priest_suggested_donation(
             player.level,
             self.priest_cheapskate,
@@ -345,7 +344,7 @@ impl SimulationWorld {
                 let mut prot = prev_prot;
                 for _ in 0..nethacked_core::protection_purchase_count(donation, suggested) {
                     let roll = nethacked_core::protection_step_roll_bound(prot)
-                        .map(|bound| self.rng.random_range(0..bound))
+                        .map(|bound| self.rn2(bound) as _)
                         .unwrap_or(0);
                     prot = nethacked_core::protection_purchase_step(prot, roll);
                 }

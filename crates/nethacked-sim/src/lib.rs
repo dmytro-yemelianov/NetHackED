@@ -18,6 +18,7 @@ pub mod owner_persistence;
 pub mod peace;
 pub mod progress;
 mod revival_law;
+mod rng;
 pub mod turns;
 pub mod world;
 

@@ -224,7 +224,7 @@ impl SimulationWorld {
     fn do_boh_explosion(&mut self, bag: nethacked_arena::ItemId) {
         let hero_coord = self.arena.actors.get(self.player_id).map(|p| p.coord);
         for content in self.arena.items_in_container(bag) {
-            if self.rng.random_range(0..13u32) != 0 {
+            if self.rn2(13) != 0 {
                 if let (Some(c), Some(rec)) = (hero_coord, self.arena.items.get_mut(content)) {
                     rec.location = ItemLocation::Floor(c);
                     continue;
@@ -299,7 +299,7 @@ impl SimulationWorld {
                     self.destroy_item_tree(item_id);
                     self.arena.destroy_item(container_id);
                     // pickup.c:2693: losehp(d(6, 6), "magical explosion").
-                    let damage: u32 = (0..6).map(|_| self.rng.random_range(1..=6u32)).sum();
+                    let damage: u32 = (0..6).map(|_| self.rnd(6)).sum();
                     if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                         p.hp = p.hp.saturating_sub(damage);
                         if p.hp == 0 {

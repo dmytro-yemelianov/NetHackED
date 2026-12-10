@@ -4,7 +4,6 @@ use nethacked_core::{
     ranged::{can_mount, resolve_projectile_impact},
 };
 use nethacked_types::{Direction, MountState, SlotId};
-use rand::Rng;
 
 use crate::{events::GameEvent, world::SimulationWorld};
 
@@ -113,7 +112,7 @@ impl SimulationWorld {
                 }
 
                 // Breakage check
-                let roll = self.rng.random_range(0..100);
+                let roll = self.rn2(100) as _;
                 if resolve_projectile_impact(25, roll) {
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::projectile_breaks(self.locale).into(),

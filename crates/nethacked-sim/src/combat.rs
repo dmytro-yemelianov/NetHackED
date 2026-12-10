@@ -162,17 +162,13 @@ impl SimulationWorld {
             target_ac,
         )
         .saturating_add(attribute_hit_bonus);
-        let d20 = self.rng.random_range(1..=20u32);
+        let d20 = self.rnd(20);
         // C hmon_hitmon (uhitm.c:944 `dmgval`, uhitm.c:847 bare hands) runs
         // only after `tmp > dieroll` (uhitm.c:782): the damage die is drawn
         // only on a hit, so a miss consumes just the rnd(20).
         let base_roll = if attack_hits(d20, to_hit) {
             let die = weapon_damage_die(weapon_dice, target_large, martial_arts);
-            let roll = if die == 0 {
-                0
-            } else {
-                self.rng.random_range(1..=die)
-            };
+            let roll = if die == 0 { 0 } else { self.rnd(die) as _ };
             dmgval(weapon_dice, target_large, martial_arts, roll)
         } else {
             0
@@ -613,7 +609,7 @@ impl SimulationWorld {
         // C mhitu.c:709: tmp = AC_VALUE(u.uac) + 10 + m_lev, computed once.
         let hero_tmp = if hero_defender {
             let ac_roll = if def_ac < 0 {
-                self.rng.random_range(1..=def_ac.unsigned_abs())
+                self.rnd(def_ac.unsigned_abs())
             } else {
                 1
             };
@@ -639,7 +635,7 @@ impl SimulationWorld {
                 Some(tmp) => (tmp, mattacku_die(i)),
                 None => mhitm_to_hit(m_lev, def_ac, i),
             };
-            let roll = self.rng.random_range(1..=die);
+            let roll = self.rnd(die) as _;
             if !monster_attack_hits(tmp, die, roll) {
                 self.push_miss(attacker_id, &attacker, defender_id, &defender, &mut events);
                 continue;
@@ -648,7 +644,7 @@ impl SimulationWorld {
                 Vec::new()
             } else {
                 (0..attack.n)
-                    .map(|_| self.rng.random_range(1..=u32::from(attack.d)))
+                    .map(|_| self.rnd(u32::from(attack.d)))
                     .collect()
             };
             let def_intrinsics = if hero_defender {
@@ -668,7 +664,7 @@ impl SimulationWorld {
                     monster_attack_damage(attack, &rolls)
                 };
                 let absorb = if raw > 0 && def_ac < 0 {
-                    self.rng.random_range(1..=def_ac.unsigned_abs())
+                    self.rnd(def_ac.unsigned_abs())
                 } else {
                     1
                 };

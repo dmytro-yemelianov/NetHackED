@@ -1437,8 +1437,8 @@ impl SimulationWorld {
         };
         let mut destination = None;
         for _ in 0..50 {
-            let x = self.rng.random_range(1..COLNO);
-            let y = self.rng.random_range(0..ROWNO);
+            let x = self.rn1((COLNO - 1) as u32, 1) as _;
+            let y = self.rn2(ROWNO as u32) as _;
             let coord = Coord::new_unchecked(x, y);
             if valid(self, coord) {
                 destination = Some(coord);
@@ -1476,7 +1476,7 @@ impl SimulationWorld {
             }
             let mut backup = None;
             for i in 0..candidates.len() {
-                let j = self.rng.random_range(0..candidates.len() - i);
+                let j = self.rn2((candidates.len() - i) as u32) as usize;
                 candidates.swap(i, i + j);
                 let coord = candidates[i];
                 if valid(self, coord) {
@@ -1523,7 +1523,7 @@ impl SimulationWorld {
         attacker_id: ActorId,
         events: &mut Vec<GameEvent>,
     ) {
-        if self.rng.random_range(0..2u32) == 0 {
+        if self.rn2(2) == 0 {
             self.steal_hero_gold(attacker, events);
         } else {
             let _ = self.steal_hero_item(attacker, attacker_id, events);
@@ -1580,7 +1580,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         // Death's touch: 3/20 chance of instant death if no magic resistance
-        let roll = self.rng.random_range(1..=20u32);
+        let roll = self.rnd(20);
         if roll >= 18 {
             if let Some(hero) = self.arena.actors.get(self.player_id) {
                 if !hero.intrinsics.magic_resistance {
@@ -1615,9 +1615,13 @@ impl SimulationWorld {
         });
 
         if !has_armor && !has_weapon {
-            if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
-                let heal = self.rng.random_range(1..=7u32);
-                hero.hp = (hero.hp + heal).min(hero.max_hp);
+            if self.arena.actors.get(self.player_id).is_some() {
+                let heal = self.rnd(7);
+                let mut full = false;
+                if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
+                    hero.hp = (hero.hp + heal).min(hero.max_hp);
+                    full = hero.hp == hero.max_hp;
+                }
                 say(
                     events,
                     &format!(
@@ -1625,8 +1629,10 @@ impl SimulationWorld {
                         capitalize(&attacker.name)
                     ),
                 );
-                if hero.hp == hero.max_hp && self.rng.random_range(1..=7u32) == 1 {
-                    hero.max_hp += 1;
+                if full && self.rnd(7) == 1 {
+                    if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
+                        hero.max_hp += 1;
+                    }
                     say(events, "You feel stronger!");
                 }
             }
@@ -1842,7 +1848,7 @@ impl SimulationWorld {
         let before = self.progress.attr_exercise[A_STR];
         let outcome = if i32::from(before).abs() < AVAL {
             // attrib.c:509 FALSE arm: `AEXE(i) += -rn2(2)`.
-            let roll = self.rng.random_range(0..2u32);
+            let roll = self.rn2(2);
             self.progress.attr_exercise[A_STR] = before - i8::from(roll != 0);
             StrExerciseOutcome::Drawn { roll }
         } else {
