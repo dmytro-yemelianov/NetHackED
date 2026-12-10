@@ -1,0 +1,149 @@
+// Commands and prompts on the engine's command API: one generic loop for
+// every prompt kind. The page holds no key table and no game text.
+import { wasm, LANG } from './env.js';
+import { state } from './state.js';
+import { COLS, STR } from './strings.js';
+
+export const KEYMAP = JSON.parse(wasm.keymap_json());
+const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
+export const arrowKey = (k) => ARROWS[k] || k;
+
+// A key as C shows it: ^P for a control key, M-p for a meta key.
+export function keyLabel(k) {
+  const c = k.charCodeAt(0);
+  if (c < 0x20) return `^${String.fromCharCode(c + 64)}`;
+  if (c >= 0x80 && c <= 0xff) return `M-${String.fromCharCode(c & 0x7f)}`;
+  return k;
+}
+
+const kindName = (kind) => (typeof kind === 'string' ? kind : Object.keys(kind)[0]);
+
+// Run a command with the answers so far, then show the reply.
+export function run(command, answers = []) {
+  const out = JSON.parse(state.session.command_json(JSON.stringify(command), JSON.stringify(answers), COLS));
+  if (out.error) {
+    state.message = out.error;
+    return;
+  }
+  const { reply, pages } = out;
+  state.mode = 'play';
+  state.pending = null;
+  if (reply.Ask) return ask(command, answers, reply.Ask);
+  if (reply.Refused) state.message = pages[0] || '';
+  else showPages(pages, reply.Done.observation.is_game_over);
+}
+
+function showPages(pages, over) {
+  state.messages = [...pages];
+  if (over) {
+    if (state.messages.length) state.messages[state.messages.length - 1] += ` ${STR.more}`;
+    state.messages.push(STR.die);
+    state.mode = 'over';
+  } else if (state.messages.length === 1) {
+    state.message = state.messages.shift();
+  }
+}
+
+function ask(command, answers, prompt) {
+  const kind = kindName(prompt.kind);
+  // Position and Menu are answered "Cancel" until they have a UI.
+  if (kind === 'Position' || kind === 'Menu') return run(command, [...answers, 'Cancel']);
+  state.mode = 'prompt';
+  state.pending = { command, answers, prompt, kind, text: '' };
+  state.message = promptLine();
+}
+
+function promptLine() {
+  const { prompt, kind, text } = state.pending;
+  if (kind === 'YesNo') return `${prompt.text} [${prompt.kind.YesNo.choices}] `;
+  return kind === 'Text' ? prompt.text + text : prompt.text;
+}
+
+const answer = (a) => run(state.pending.command, [...state.pending.answers, a]);
+
+function list(items) {
+  const lines = items.length ? items.map((it) => `${it.letter} - ${it.name}`) : [STR.empty];
+  state.overlay = [STR.inventory, '', ...lines, '', STR.anyKey];
+}
+
+export function showInventory() {
+  list(JSON.parse(state.session.inventory_json()));
+  state.mode = 'overlay';
+}
+
+// One key in a prompt. Esc is Cancel for every kind.
+export function promptKey(key) {
+  const { kind, prompt } = state.pending;
+  if (key === 'Escape') return answer('Cancel');
+  if (kind === 'Item') return itemKey(key, prompt.kind.Item);
+  if (kind === 'Direction') return dirKey(key);
+  if (kind === 'YesNo') return key.length === 1 && prompt.kind.YesNo.choices.includes(key) ? answer({ YesNo: key }) : undefined;
+  return textKey(key, (text) => answer({ Text: text }));
+}
+
+function itemKey(key, item) {
+  if (key === '?' || key === '*') {
+    list(key === '?' ? item.candidates : item.all);
+  } else if (/^[A-Za-z#-]$/.test(key)) {
+    answer({ Item: key });
+  }
+}
+
+function dirKey(key) {
+  const walk = KEYMAP[key]?.move;
+  if (key === '?') return;
+  if (walk) answer({ Direction: walk });
+  else if (key === '<') answer({ Direction: 'Up' });
+  else if (key === '>') answer({ Direction: 'Down' });
+  else if (key === '.' || key === 's') answer({ Direction: 'None' });
+  else answer('Cancel');
+}
+
+// Line editing for a Text prompt and the # line.
+export function textKey(key, submit) {
+  const p = state.pending;
+  if (key === 'Enter') return submit(p.text.trim());
+  if (key === 'Backspace') p.text = p.text.slice(0, -1);
+  else if (key.length === 1 && p.text.length < 60) p.text += key;
+  state.message = p.ext ? `# ${p.text}` : promptLine();
+}
+
+// `#`: a text line, then the command by its C name.
+export function startExt() {
+  state.mode = 'prompt';
+  state.pending = { ext: true, kind: 'Text', text: '' };
+  state.message = '# ';
+}
+
+export function extKey(key) {
+  if (key === 'Escape') {
+    state.mode = 'play';
+    state.pending = null;
+    state.message = '';
+    return;
+  }
+  textKey(key, (name) => {
+    state.mode = 'play';
+    state.pending = null;
+    const cmd = JSON.parse(wasm.command_for_name_json(name, LANG));
+    if (cmd.Unknown) state.message = cmd.Unknown;
+    else if (name) run(cmd);
+    else state.message = '';
+  });
+}
+
+// ^P, the C tty way: each press shows the next older line.
+export function prevMessage() {
+  const lines = JSON.parse(state.session.messages_json());
+  const at = state.prev === null ? lines.length - 1 : Math.max(state.prev - 1, 0);
+  state.prev = lines.length ? at : null;
+  state.message = lines[at] || '';
+  state.mode = 'prev';
+}
+
+export function helpPages() {
+  const rows = JSON.parse(wasm.help_json(LANG)).map(([k, t]) => `${keyLabel(k).padEnd(4)}${t}`.slice(0, 74));
+  const pages = [];
+  for (let i = 0; i < rows.length; i += 19) pages.push([STR.helpTitle, '', ...rows.slice(i, i + 19), '', STR.helpTail]);
+  return pages;
+}
