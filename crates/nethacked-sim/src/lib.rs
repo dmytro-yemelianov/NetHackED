@@ -7,6 +7,7 @@ pub mod bones;
 pub mod combat;
 mod corpse_revival;
 pub mod events;
+mod exercise;
 mod item_lifetime;
 mod memory;
 mod monster_generation;
