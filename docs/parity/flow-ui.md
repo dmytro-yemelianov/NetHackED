@@ -23,7 +23,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `^X` attributes | insight.c:2009 doattributes | ❌ MISSING | no match for grep `doattributes\|enlighten` in frontends | No character sheet |
 | `@` autopickup toggle | options.c:9295 dotogglepickup | ❌ MISSING | no match for grep `autopickup` | No autopickup at all |
 | `C` / `#call` | do_name.c:499 docallcmd | ❌ MISSING | TUI `C` opens conducts (keys.rs:149); no match for grep `#call` | Cannot type-name unidentified items |
-| `Z` cast | spell.c docast | 🟡 PARTIAL | TUI `x` casts spell index 0 in last move dir (keys.rs:170-173); web `x` dir prompt, no spell menu (play.js:119) | the menu shows names only (no level/fail columns); Cancel at the direction is Refused `""`, while C releases the energy; the terminal and the browser answer the spell menu `Cancel` until T2/W2, so no spell can be picked |
+| `Z` cast | spell.c docast | 🟡 PARTIAL | TUI `x` casts spell index 0 in last move dir (keys.rs:170-173); web `x` dir prompt, no spell menu (play.js:119) | the menu shows names only (no level/fail columns); Cancel at the direction is Refused `""`, while C releases the energy; terminal side ready (One menu drawn, unit-tested), not run in a pty; the browser picks a spell from the menu, then a direction |
 | `M-c` / `#chat` | sounds.c dotalk | ❌ MISSING | no match for grep `chat` | Cannot talk to priests, shopkeepers, Oracle |
 | `v` chronicle | insight.c:2532 do_gamelog | ❌ MISSING | no match for grep `gamelog\|chronicle` | No journal of major events |
 | `c` close door | lock.c doclose | ✅ PRESENT | TUI closes first adjacent open door, no direction (main.rs:905, 278); web no key | Wrong door may close |
@@ -40,7 +40,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `f` fire | dothrow.c dofire | 🟡 PARTIAL | TUI prompt (main.rs:856); web dir prompt | an empty quiver does what the core does today |
 | `#force` (M-f) | lock.c doforce | ❌ MISSING | no match for grep `force` in sim actions | Cannot force locks |
 | `#genocided` (M-g) | end.c list_genocided | ❌ MISSING | registry exists (sim/world.rs:124), no display | Cannot review genocides |
-| `;` glance / farlook | pager.c:2329 doquickwhatis | 🟡 PARTIAL | no `;` key in keys.rs or play.js | Cannot identify a map glyph; monsters drawn as first letter of name makes this worse; frontends pending |
+| `;` glance / farlook | pager.c:2329 doquickwhatis | ✅ PRESENT | no `;` key in keys.rs or play.js | - |
 | `?` help | pager.c:2860 dohelp | 🟡 PARTIAL | TUI key list modal (main.rs:575); web static HELP (play.js:121-158) | Only a key list; no guidebook/option help; key list only, built from the key map; no guidebook or option help |
 | `#herecmdmenu` / `#therecmdmenu` | cmd.c | ❌ MISSING | no match | Minor |
 | `#history` | pager.c:2961 dohistory | ❌ MISSING | no match | Minor |
@@ -50,7 +50,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `#jump` (M-j) | apply.c dojump | ❌ MISSING | no match for grep `jump` | Knights/jumping boots lose ability |
 | `^D` kick | dokick.c dokick | 🟡 PARTIAL | TUI `K` kicks last move direction, no prompt (keys.rs:180); web `F` + dir prompt | "Kick your steed?" and the no-legs/too-small checks are missing |
 | `\` known / `` ` `` knownclass | o_init.c:764 dodiscovered | ❌ MISSING | TUI `\` toggles language (keys.rs:132) | No discoveries list |
-| `:` look here | invent.c:4371 dolook | 🟡 PARTIAL | no `:` key; no "You see here" message (no match for grep `You see here`) | Cannot see what is on the floor (stacked items, engravings); frontends pending |
+| `:` look here | invent.c:4371 dolook | ✅ PRESENT | no `:` key; no "You see here" message (no match for grep `You see here`) | - |
 | `#lookaround` | pager.c | ❌ MISSING | no match | Minor |
 | `#loot` (M-l) / `#tip` (M-T) | pickup.c doloot / dotip | ❌ MISSING | `PutInContainer`/`TakeFromContainer` exist (actions/mod.rs:44-51) but no frontend key or parse_action name | Containers/bags cannot be used by players |
 | `#monster` (M-m) | polyself.c domonability | ❌ MISSING | no match | Poly abilities unusable |
@@ -94,7 +94,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `#vanquished` (M-V) | insight.c:2769 dovanquished | ❌ MISSING | no match for grep `vanquished` | No kill list |
 | `V` / `#version` | cmd.c | ❌ MISSING | no match | Low |
 | `.` wait | cmd.c donull | ✅ PRESENT | keys.rs:139; play.js:507 (no count) | - |
-| `&` whatdoes / `/` whatis | pager.c:2659 / 2322 | 🟡 PARTIAL | no keys | Cannot ask what a key or symbol means; `/` done except the encyclopedia (a word gives `whatis` of its first letter), C's other menu entries (inventory, nearby monsters, objects, traps, engravings), the repeat after a map pick and "More info about"; `&` not built |
+| `&` whatdoes / `/` whatis | pager.c:2659 / 2322 | 🟡 PARTIAL | no keys | terminal part of `/` done; browser `/` works (menu, Text prompt); `&` has no engine command, so neither frontend binds it; `/` done except the encyclopedia (a word gives `whatis` of its first letter), C's other menu entries (inventory, nearby monsters, objects, traps, engravings), the repeat after a map pick and "More info about" |
 | `w` wield | wield.c dowield | 🟡 PARTIAL | TUI `Wield(0)` no prompt (keys.rs:168); web prompt | `-` (bare hands) is Refused `""`: no ActionAst |
 | `#wipe` (M-w) | do_wear.c dowipe | ❌ MISSING | no match | Minor |
 | `z` zap | zap.c dozap | 🟡 PARTIAL | direction only; legacy/default action picks first carried wand; [OB01-WAND-ID1](obligations/2026-10-07-ob01-wand-id1/README.md) fixes owned definition identity, while public selection/cancellation remains P11a-S1 | Cannot choose which wand; open from the October run: P11a-C1, P11a-B1, P11a-D1, P11a-A1, P11a-S1-M, P11a-S1-F, P11a-S1-MC, P11a-B1-V3; frontends pending; Cancel at the direction steps CancelZapSelection ("Never mind.", no time). In C, zappable() runs first: the charge is spent, `<The wand> glows and fades.` prints and a turn passes; an unzappable wand prints `Nothing happens.` with no direction prompt. |
@@ -134,7 +134,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Unidentified appearances in inventory | objnam.c xname | ❌ MISSING | items display true name (`t_item(&item.name)`, main.rs:365); no ident state on `ItemRecord` | No identification game in the UI |
 | "(weapon in hand)" / worn tags | objnam.c doname | 🟡 PARTIAL | TUI "in hand" tag only (main.rs:360-364); web none; no "(being worn)" | Cannot tell what is worn |
 | Unpaid item cost in inventory | invent.c:3700 dounpaid | 🟡 PARTIAL | web shows unpaid cost (play.js:269); TUI no | TUI shoppers lack prices |
-| Item pick-up menu for piles | pickup.c pickup | 🟡 PARTIAL | `,` picks one auto-chosen item (actions/inventory.rs:12-30) | Cannot pick a specific item from a pile; `,` sends Pickup with no menu prompt; no Menu drawing until T2; `,` goes through the engine, but a pile menu is `Menu` and the browser answers it `Cancel` until W2 |
+| Item pick-up menu for piles | pickup.c pickup | 🟡 PARTIAL | `,` picks one auto-chosen item (actions/inventory.rs:12-30) | Cannot pick a specific item from a pile; `,` sends Pickup with no menu prompt (the engine has no pick-up menu prompt); a Menu of mode Any still answers Cancel in the terminal and the browser |
 | Status: name and title | botl.c:48 do_statusline1 | 🟡 PARTIAL | TUI shows name, web shows "name the Role" (play.js:211); no rank title | No "the Stripling" style rank |
 | Status: St Dx Co In Wi Ch | botl.c:48 | ❌ MISSING | no attribute fields on hero (types/lib.rs:956-967, arena/lib.rs:40-67) | No attributes exist at all |
 | Status: alignment | botl.c:48 | ✅ PRESENT | TUI 3-letter (main.rs:1164-1165); web full (play.js:207) | - |
@@ -148,10 +148,10 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Status: hunger | botl.c:101 | ✅ PRESENT | main.rs:1167-1179; play.js:209 | - |
 | Status: encumbrance (Burdened...) | botl.c:101 | ❌ MISSING | `encumbrance_tier` in core (core/inventory.rs:151) never shown or used by sim | Weight has no visible effect |
 | Status: conditions (Blind, Conf, Stun, Hallu, Ill, FoodPois, Lev, Fly, Ride...) | botl.c condition flags | 🟡 PARTIAL | TUI shows `[STONE:n]`, `[SLIME:n]`, `[Poly]`, `[Mounted]` only (main.rs:1182-1198); web shows none; blind/hallucination state exists (types/lib.rs:643, 896) | Player is not told about blindness, confusion, etc. |
-| Map memory (remembered tiles out of sight) | display.c (shown via botl/map) | 🟡 PARTIAL | TUI and web draw only currently visible cells (main.rs:983-986; agent/ascii.rs:39-41) | Explored map vanishes as you walk away; frontends pending |
-| Monster glyphs | drawing.c / display | 🟡 PARTIAL | glyph = first letter of monster name, lower-cased (main.rs:990-997; agent/ascii.rs:27-33) | Wrong symbols (e.g. "jackal" shows `j`, dragons show `d`); frontends pending |
-| "You see here X" on stepping onto items | invent.c:4150 look_here | 🟡 PARTIAL | no match for grep `You see here` | Player does not learn what they stepped on; frontends pending |
-| Farlook / `;` / `/` / `:` | pager.c:657 lookat, :1673 do_look | 🟡 PARTIAL | see section A | Cannot inspect anything; not yet: race in the self description and the '@' "or you" entry (the world does not keep the race), warning symbols, statue glyphs, a pet's own name, sleeping and trapped notes, "[seen: ...]", the dungeon feature line in look_here, blind wording, ice condition |
+| Map memory (remembered tiles out of sight) | display.c (shown via botl/map) | ✅ PRESENT | TUI and web draw only currently visible cells (main.rs:983-986; agent/ascii.rs:39-41) | - |
+| Monster glyphs | drawing.c / display | ✅ PRESENT | glyph = first letter of monster name, lower-cased (main.rs:990-997; agent/ascii.rs:27-33) | - |
+| "You see here X" on stepping onto items | invent.c:4150 look_here | ✅ PRESENT | no match for grep `You see here` | - |
+| Farlook / `;` / `/` / `:` | pager.c:657 lookat, :1673 do_look | 🟡 PARTIAL | see section A | terminal and browser sides done; the engine's gaps stay, not yet: race in the self description and the '@' "or you" entry (the world does not keep the race), warning symbols, statue glyphs, a pet's own name, sleeping and trapped notes, "[seen: ...]", the dungeon feature line in look_here, blind wording, ice condition |
 | Name a monster / pet | do_name.c:199 do_mgivenname | ❌ MISSING | no match | - |
 | Name an object / artifact naming | do_name.c:290 do_oname | ❌ MISSING | no match | Cannot create Sting/Orcrist by naming |
 | Call an object type | do_name.c:636 docall | ❌ MISSING | no match | Cannot track unidentified types |

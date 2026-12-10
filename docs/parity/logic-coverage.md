@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 154 | 76 |
+| all | 5099 | 1661 | 155 | 78 |
 
 ## By area
 
@@ -21,7 +21,7 @@ Referenced is not the same as ported exactly.
 | items | 1303 | 541 | 50 | 29 |
 | levelgen | 586 | 122 | 3 | 3 |
 | monsters | 462 | 184 | 17 | 10 |
-| world | 648 | 322 | 16 | 8 |
+| world | 648 | 322 | 17 | 10 |
 
 ## By file
 
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 0 | 0 |
 | getpos.c | interface | 22 | 3 | 0 | 0 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 6 | 2 |
+| hack.c | world | 95 | 45 | 7 | 4 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 0 | 0 |

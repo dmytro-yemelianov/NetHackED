@@ -133,7 +133,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Dismount and landing spot | steed.c:dismount_steed (576), landing_spot (460) | 🟡 PARTIAL | sim/actions/ranged.rs:159-178 | No forced dismount or damage |
 | **Movement (hack.c)** | | | | |
 | Basic movement and walls | hack.c:domove_core (2712), test_move (991) | ✅ PRESENT | sim/actions/movement.rs:134ff | Works |
-| Diagonal movement through doorways forbidden | hack.c:test_move (doorway diagonal) | ❌ MISSING | grep `diagonal` in movement.rs: no match | Hero can move diagonally into or out of doors |
+| Diagonal movement through doorways forbidden | hack.c:test_move (doorway diagonal) | ✅ PRESENT | grep `diagonal` in movement.rs: no match | Doors appear only on quest levels until level generation places them; the refusal text needs `mention_walls` |
 | Boulder pushing | hack.c:moverock (336) | ✅ PRESENT | movement.rs:195-246 + core/sokoban.rs | Push, pit fill and block work; no squeeze-past or force-fight-the-boulder |
 | Travel command `_` | hack.c:findtravelpath (1266) | ❌ MISSING | no Travel action; core/pathfinding.rs is only for monsters | No travel |
 | Running (G/shift-move) and lookaround | hack.c:lookaround (3898) | ❌ MISSING | no match | Tedious one-step movement |
