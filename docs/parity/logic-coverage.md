@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 159 | 79 |
+| all | 5099 | 1661 | 166 | 82 |
 
 ## By area
 
@@ -17,8 +17,8 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 48 | 14 |
 | hero | 229 | 90 | 11 | 5 |
-| interface | 1620 | 233 | 9 | 7 |
-| items | 1303 | 541 | 53 | 29 |
+| interface | 1620 | 233 | 15 | 10 |
+| items | 1303 | 541 | 54 | 29 |
 | levelgen | 586 | 122 | 3 | 3 |
 | monsters | 462 | 184 | 17 | 10 |
 | world | 648 | 322 | 18 | 11 |
@@ -27,7 +27,7 @@ Referenced is not the same as ported exactly.
 
 | File | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|---:|
-| allmain.c | interface | 16 | 9 | 4 | 3 |
+| allmain.c | interface | 16 | 9 | 5 | 4 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 0 | 0 |
 | artifact.c | items | 76 | 23 | 1 | 0 |
@@ -57,7 +57,7 @@ Referenced is not the same as ported exactly.
 | dungeon.c | levelgen | 112 | 12 | 0 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 2 | 1 |
-| end.c | interface | 29 | 9 | 1 | 1 |
+| end.c | interface | 29 | 9 | 3 | 2 |
 | engrave.c | world | 34 | 14 | 2 | 1 |
 | exper.c | hero | 9 | 4 | 2 | 0 |
 | explode.c | combat | 8 | 5 | 0 | 0 |
@@ -70,7 +70,7 @@ Referenced is not the same as ported exactly.
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 0 | 0 |
-| invent.c | items | 119 | 37 | 4 | 3 |
+| invent.c | items | 119 | 37 | 5 | 3 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 2 | 2 |
@@ -117,10 +117,10 @@ Referenced is not the same as ported exactly.
 | report.c | interface | 10 | 1 | 0 | 0 |
 | restore.c | interface | 32 | 6 | 0 | 0 |
 | rip.c | interface | 2 | 0 | 0 | 0 |
-| rnd.c | interface | 15 | 4 | 1 | 1 |
+| rnd.c | interface | 15 | 4 | 3 | 1 |
 | role.c | hero | 47 | 12 | 0 | 0 |
 | rumors.c | interface | 17 | 5 | 0 | 0 |
-| save.c | interface | 26 | 5 | 0 | 0 |
+| save.c | interface | 26 | 5 | 1 | 1 |
 | selvar.c | interface | 26 | 5 | 0 | 0 |
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
