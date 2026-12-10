@@ -8,7 +8,7 @@ use crossterm::{
     style::{Color, Print, ResetColor, SetForegroundColor},
     terminal::{Clear, ClearType},
 };
-use nethacked_agent::ItemChoice;
+use nethacked_agent::{ItemChoice, MenuItem};
 use nethacked_core::skills::{enhance_skill, skill_damage_bonus, skill_to_hit_bonus};
 use nethacked_i18n::{t, Locale, Messages};
 use nethacked_sim::SimulationWorld;
@@ -261,4 +261,33 @@ pub(crate) fn show_help_modal(stdout: &mut Stdout, locale: Locale, seed: u64) ->
     rows.push(t("tui.help_quit", locale).to_string());
     rows.push(format!("{}: {}", t("tui.seed", locale), seed));
     show_rows(stdout, t("tui.help_title", locale), &rows, locale)
+}
+
+/// A one-of menu drawn over the right side of the map: `keys[0] - text` per item.
+pub(crate) fn draw_menu_items(stdout: &mut Stdout, items: &[MenuItem]) -> io::Result<()> {
+    let (cols, rows) = crate::render::terminal_size();
+    let (ox, oy) = screen_offsets();
+    let lines: Vec<String> = items
+        .iter()
+        .map(|item| {
+            format!(
+                "{} - {}",
+                item.keys.chars().next().unwrap_or(' '),
+                item.text
+            )
+        })
+        .collect();
+    let width = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 1;
+    let left = ox + cols.min(80).saturating_sub(width as u16);
+    let room = rows.min(24).saturating_sub(1) as usize;
+    for (i, line) in lines.iter().take(room).enumerate() {
+        queue!(
+            stdout,
+            MoveTo(left, oy + 1 + i as u16),
+            SetForegroundColor(Color::White),
+            Print(format!("{line:<width$}")),
+            ResetColor
+        )?;
+    }
+    stdout.flush()
 }

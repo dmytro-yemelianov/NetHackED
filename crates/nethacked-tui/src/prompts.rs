@@ -3,7 +3,7 @@
 
 use crate::keys::map_ukrainian_key;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use nethacked_agent::{Answer, PromptKind};
+use nethacked_agent::{Answer, MenuItem, MenuMode, PromptKind};
 use nethacked_sim::Direction;
 
 /// The C key a press stands for: Ctrl+letter is `letter & 0x1f`, Alt+letter is
@@ -43,7 +43,8 @@ pub enum PromptStep {
 }
 
 /// C `getobj`, `getdir`, `yn_function` keys. A `Text` prompt is answered by
-/// the line editor, not by one key; `Position` and `Menu` cancel (T2 draws them).
+/// the line editor, not by one key; a `Position` prompt by `cursor.rs`; a menu
+/// of mode `Any` cancels.
 pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
     if key.code == KeyCode::Esc {
         return PromptStep::Answer(Answer::Cancel);
@@ -57,7 +58,21 @@ pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
             None => PromptStep::Ignore,
         },
         PromptKind::Text => PromptStep::Ignore,
-        PromptKind::Position | PromptKind::Menu { .. } => PromptStep::Answer(Answer::Cancel),
+        PromptKind::Position => PromptStep::Ignore,
+        PromptKind::Menu {
+            items,
+            mode: MenuMode::One,
+        } => menu_step(items, c),
+        PromptKind::Menu { .. } => PromptStep::Answer(Answer::Cancel),
+    }
+}
+
+/// A menu that takes one item: any character in an item's `keys` picks it.
+fn menu_step(items: &[MenuItem], c: Option<char>) -> PromptStep {
+    let pick = c.and_then(|c| items.iter().position(|item| item.keys.contains(c)));
+    match pick {
+        Some(i) => PromptStep::Answer(Answer::Menu(vec![i])),
+        None => PromptStep::Ignore,
     }
 }
 
@@ -174,6 +189,22 @@ mod tests {
         };
         assert_eq!(answer_for_key(&yn, k('y')), answer(Answer::YesNo('y')));
         assert_eq!(answer_for_key(&yn, k('x')), PromptStep::Ignore);
+    }
+
+    #[test]
+    fn one_of_menu_takes_its_keys() {
+        let item = |text: &str, keys: &str| nethacked_agent::MenuItem {
+            text: text.into(),
+            keys: keys.into(),
+        };
+        let menu = PromptKind::Menu {
+            items: vec![item("a", "/y"), item("b", "?n")],
+            mode: MenuMode::One,
+        };
+        assert_eq!(answer_for_key(&menu, k('?')), answer(Answer::Menu(vec![1])));
+        assert_eq!(answer_for_key(&menu, k('n')), answer(Answer::Menu(vec![1])));
+        assert_eq!(answer_for_key(&menu, k('y')), answer(Answer::Menu(vec![0])));
+        assert_eq!(answer_for_key(&menu, k('c')), PromptStep::Ignore);
     }
 
     #[test]

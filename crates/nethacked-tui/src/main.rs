@@ -23,6 +23,7 @@ use std::sync::Arc;
 mod app;
 mod args;
 mod chargen;
+mod cursor;
 mod keys;
 mod modals;
 mod pager;
