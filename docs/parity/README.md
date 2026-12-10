@@ -52,7 +52,7 @@ Paths in the evidence are shortened: `sim/` = `crates/nethacked-sim/src/`, `core
 | Artifacts | 33 | 33 | 100% (data) | `include/artilist.h` → `data/nethack-5.0/artifacts.toml`; most special powers are not implemented |
 | Roles | 13 | 9 | 69% | no Caveman, Priest, Ranger or Samurai |
 | Races | 5 | 5 (fixed per role) | 5 / 5 | race, gender and alignment cannot be chosen |
-| Commands (`cmd.c` table) | 85 | 10 ✅ · 28 🟡 · 47 ❌ | 12% | [flow-ui.md § A](flow-ui.md#a-command-table-cmdc-extcmdlist-cmdc1673) |
+| Commands (`cmd.c` table) | 85 | 9 ✅ · 30 🟡 · 46 ❌ | 11% | [flow-ui.md § A](flow-ui.md#a-command-table-cmdc-extcmdlist-cmdc1673) |
 | Level definitions (`dat/*.lua`, excluding 7 shared library and fill files) | 124 | about 12 stand-ins | — | no Oracle, Big Room, Medusa, Ludios, towers or Planes; Sokoban is one synthetic level; one quest map shared by all roles |
 
 Data coverage says what exists; [behaviour-coverage.md](behaviour-coverage.md) (generated) says which attack types, damage types and object kinds the engine actually acts on.

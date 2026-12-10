@@ -11,12 +11,12 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | P | orchestrator | Opus | done | f8e1481 | branch, worktrees |
 | O1 | oracle | Opus | done | 9f6a3fe | 28 traces; high-score list not recordable in wizard mode |
 | S0a | sim | Sonnet | done | d43a050 | goldens unchanged; some draws still pass `&mut rng` on |
-| S0b | sim | Opus | running | | tape, replay, door; after O1 |
+| S0b | sim | Opus | done | 0aef8ed | door opens or resists as in C; two agent tests fixed in 2c0ae80 |
 | A0a | agent | Opus | done | c7ec032 | race adjective and hero gender missing in the greeting |
 | A0b | agent | Opus | done | 27e6995 | welcome 🟡 until the race adjective is generated |
 | W0 | browser | Sonnet | done | 124c8ea | canvas draws from Screen; tile art lost, W1 restores it |
 | C1 | chores | Sonnet | done | bc34187 | 47 rows re-cited; 5 rows whose status cell is now stale go to Cw |
-| Gate 0 | | | todo | | merged · Cw · pushed · CI |
+| Gate 0 | | | running | 26ed1f7 | merged; local check and Cw running |
 | S1a | sim | Opus | todo | | death path, end state |
 | S1b | sim | Opus | todo | | attributes |
 | S1c | sim | Opus | todo | | experience |

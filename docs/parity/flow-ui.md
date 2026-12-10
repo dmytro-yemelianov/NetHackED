@@ -7,7 +7,7 @@ Audit date: 2026-10-05, main @ cdd7f2d.
 
 Status key: PRESENT = works for the player as in C; PARTIAL = exists but reduced/different; MISSING = not reachable by a player; UNSURE = could not confirm.
 
-Counts: PRESENT 24, PARTIAL 49, MISSING 90, UNSURE 0 (163 rows; a few rows carry an UNSURE note about one detail).
+Counts: PRESENT 23, PARTIAL 53, MISSING 86, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
 
 ## A. Command table (cmd.c `extcmdlist[]`, cmd.c:1673)
 
@@ -119,8 +119,8 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Escape the dungeon (up stairs on DL1) | do.c goto_level / end.c ESCAPED | ❌ MISSING | `handle_ascend` only handles depth>1 or sub-branch exit (actions/stairs.rs:929, 1104-1109); no ESCAPED outcome | Cannot leave the dungeon (UNSURE whether any message is printed) |
 | Quit flow | end.c:90 done2 | 🟡 PARTIAL | TUI confirm then exit (main.rs:772-794); web only by reload | No final summary |
 | Bones on death in a real game | bones.c savebones (called from end.c) | 🟡 PARTIAL | `save_bones` exists (sim/bones.rs:30) but called only from agent bones client (agent/bones/mod.rs:28) | Normal TUI/web deaths leave no bones (UNSURE for agent-driven play) |
-| Save game | save.c:43 dosave | 🟡 PARTIAL | no save command; `SimulationWorld` derives Serialize (sim/world.rs:66) | engine done (versioned envelope, session ends); terminal and browser pending |
-| Restore game | restore.c:806 dorecover | 🟡 PARTIAL | no match for grep `restore\|load_game` outside pixel settings | engine done (rejects bad input, reattaches the ruleset, restores the message ring, C's welcome-back line); terminal and browser pending |
+| Save game | save.c:43 dosave | 🟡 PARTIAL | `Command::Save` runs `ask_save` (command.rs:295, save.rs:98); `save_bytes` (save.rs:47) writes the versioned envelope | engine done (versioned envelope, session ends); terminal and browser pending |
+| Restore game | restore.c:806 dorecover | 🟡 PARTIAL | `AgentSession::restore` (save.rs:67) checks the envelope and returns the session with the greeting | engine done (rejects bad input, reattaches the ruleset, restores the message ring, C's welcome-back line); terminal and browser pending |
 | Dumplog | end.c:545 dump_everything | ❌ MISSING | no match | No game record |
 
 ## C. Inventory, status line, look, naming (invent.c, botl.c, pager.c, do_name.c)
