@@ -240,8 +240,128 @@ function toggleDisplayMode() {
 // C colour index (include/color.h CLR_*) to a canvas fill, as in the .k<n> CSS.
 const CLR_FILL = ['#4a5568', '#cc4444', '#3fb950', '#b8860b', '#4a7dff', '#b45fd6', '#2fb5b5', '#c0c0c0',
   '#c0c0c0', '#ff8c42', '#5af078', '#f1fa8c', '#7aa2ff', '#ff79c6', '#8be9fd', '#ffffff'];
+const TILE_W = 12;
+const TILE_H = 24;
 
-// Draw the engine's Screen ([ch, kind, color] cells, 21 rows of 80).
+function rect(ctx, fill, px, py, x, y, w, h) {
+  ctx.fillStyle = fill;
+  ctx.fillRect(px + x, py + y, w, h);
+}
+
+// The hand-drawn tiles (from the pre-W0 page), keyed by what the engine's
+// Screen cell shows: its kind and its C map symbol. Returns false for a cell
+// with no tile, which then falls back to its glyph.
+const TERRAIN_TILES = {
+  '.': (c, px, py) => {
+    rect(c, '#1b1e2b', px, py, 0, 0, TILE_W, TILE_H);
+    c.strokeStyle = '#232738';
+    c.lineWidth = 1;
+    c.strokeRect(px + 0.5, py + 0.5, TILE_W - 1, TILE_H - 1);
+  },
+  '#': (c, px, py) => {
+    rect(c, '#141620', px, py, 0, 0, TILE_W, TILE_H);
+    for (const [x, y] of [[2, 3], [7, 8], [3, 15], [8, 19]]) rect(c, '#222634', px, py, x, y, 2, 2);
+  },
+  '-': (c, px, py) => {
+    rect(c, '#3f465c', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#6272a4', px, py, 0, 0, TILE_W, 2);
+    rect(c, '#282a36', px, py, 0, TILE_H - 2, TILE_W, 2);
+    rect(c, '#212534', px, py, 5, 2, 1, TILE_H - 4);
+  },
+  '|': (c, px, py) => {
+    rect(c, '#383e52', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#6272a4', px, py, 0, 0, 2, TILE_H);
+    rect(c, '#212534', px, py, TILE_W - 2, 0, 2, TILE_H);
+    rect(c, '#282a36', px, py, 2, 11, TILE_W - 4, 1);
+  },
+  '+': (c, px, py) => {
+    rect(c, '#5d4037', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#8d6e63', px, py, 2, 2, TILE_W - 4, TILE_H - 4);
+    rect(c, '#d7ccc8', px, py, 3, 11, 2, 2);
+  },
+  '<': (c, px, py) => {
+    rect(c, '#1b1e2b', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#8be9fd', px, py, 2, 16, 8, 4);
+    rect(c, '#8be9fd', px, py, 3, 10, 6, 4);
+    rect(c, '#8be9fd', px, py, 4, 4, 4, 4);
+  },
+  '>': (c, px, py) => {
+    rect(c, '#0e1017', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#ffb86c', px, py, 2, 4, 8, 4);
+    rect(c, '#ffb86c', px, py, 3, 10, 6, 4);
+    rect(c, '#ffb86c', px, py, 4, 16, 4, 4);
+  },
+  '{': (c, px, py) => {
+    rect(c, '#1565c0', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#42a5f5', px, py, 2, 5, 4, 2);
+    rect(c, '#42a5f5', px, py, 6, 14, 4, 2);
+  },
+  '_': (c, px, py) => {
+    rect(c, '#1b1e2b', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#e0e0e0', px, py, 2, 6, TILE_W - 4, TILE_H - 12);
+  },
+};
+TERRAIN_TILES['}'] = TERRAIN_TILES['{'];
+TERRAIN_TILES['~'] = TERRAIN_TILES['{'];
+
+function openDoor(c, px, py) {
+  rect(c, '#1b1e2b', px, py, 0, 0, TILE_W, TILE_H);
+  rect(c, '#8d6e63', px, py, 0, 0, 2, TILE_H);
+  rect(c, '#8d6e63', px, py, TILE_W - 2, 0, 2, TILE_H);
+}
+
+function heroTile(c, px, py) {
+  c.fillStyle = 'rgba(255, 215, 0, 0.25)';
+  c.beginPath();
+  c.arc(px + TILE_W / 2, py + TILE_H / 2, 9, 0, Math.PI * 2);
+  c.fill();
+  rect(c, '#ffd700', px, py, 2, 4, 8, 6);
+  rect(c, '#ffffff', px, py, 3, 6, 2, 2);
+  rect(c, '#ffffff', px, py, 7, 6, 2, 2);
+  rect(c, '#ffb300', px, py, 3, 10, 6, 9);
+  rect(c, '#64b5f6', px, py, 9, 7, 2, 10);
+}
+
+function monsterTile(c, px, py, color) {
+  rect(c, CLR_FILL[color] || '#ff5555', px, py, 2, 5, 8, 12);
+  rect(c, '#000000', px, py, 3, 7, 2, 2);
+  rect(c, '#000000', px, py, 7, 7, 2, 2);
+}
+
+function objectTile(c, px, py, ch, color) {
+  if (ch === '$') {
+    c.fillStyle = '#ffd700';
+    c.beginPath();
+    c.arc(px + TILE_W / 2, py + TILE_H / 2, 4, 0, Math.PI * 2);
+    c.fill();
+  } else {
+    rect(c, CLR_FILL[color] || '#ffb74d', px, py, 3, 8, 6, 6);
+  }
+}
+
+// Draw the tile of a cell, or return false when it has none. A floor under a
+// hero, monster or object is drawn first so the figure sits on a tile.
+function drawTile(ctx, [ch, kind, color], px, py) {
+  if (kind === 'Terrain' || kind === 'Remembered') {
+    // A coloured wall symbol is an open door (C: door colour is brown).
+    if ((ch === '|' || ch === '-') && color === 3) { openDoor(ctx, px, py); return true; }
+    const tile = TERRAIN_TILES[ch];
+    if (!tile) return false;
+    tile(ctx, px, py);
+    return true;
+  }
+  if (kind === 'Hero' || kind === 'Monster' || kind === 'Object') {
+    TERRAIN_TILES['.'](ctx, px, py);
+    if (kind === 'Hero') heroTile(ctx, px, py);
+    else if (kind === 'Monster') monsterTile(ctx, px, py, color);
+    else objectTile(ctx, px, py, ch, color);
+    return true;
+  }
+  return false;
+}
+
+// Draw the engine's Screen ([ch, kind, color] cells, 21 rows of 80): a tile
+// per cell, else its glyph; remembered cells are dimmed.
 function renderCanvas(rows) {
   if (!canvasEl) {
     canvasEl = document.getElementById('tileCanvas');
@@ -249,18 +369,21 @@ function renderCanvas(rows) {
   }
   if (!canvasCtx || !rows) return;
   const ctx = canvasCtx;
-  const T_W = 12;
-  const T_H = 24;
   ctx.fillStyle = '#080a0f';
   ctx.fillRect(0, 0, 960, 504);
-  ctx.font = `bold ${T_H - 6}px monospace`;
+  ctx.font = `bold ${TILE_H - 6}px monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  rows.forEach((row, y) => row.forEach(([ch, kind, color], x) => {
-    if (kind === 'Blank' || ch === ' ') return;
+  rows.forEach((row, y) => row.forEach((cell, x) => {
+    const [ch, kind, color] = cell;
+    if (kind === 'Blank') return;
+    const px = x * TILE_W;
+    const py = y * TILE_H;
     ctx.globalAlpha = kind === 'Remembered' ? 0.45 : 1;
-    ctx.fillStyle = CLR_FILL[color] || CLR_FILL[7];
-    ctx.fillText(ch, x * T_W + T_W / 2, y * T_H + T_H / 2);
+    if (!drawTile(ctx, cell, px, py) && ch !== ' ') {
+      ctx.fillStyle = CLR_FILL[color] || CLR_FILL[7];
+      ctx.fillText(ch, px + TILE_W / 2, py + TILE_H / 2);
+    }
   }));
   ctx.globalAlpha = 1;
 }

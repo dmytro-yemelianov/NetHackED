@@ -7,6 +7,7 @@ import { state } from './state.js';
 import { STR, ROLES } from './strings.js';
 import { KEYMAP, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
+import { saves, readSave, forgetSave } from './saves.js';
 const { WasmGameSession, WasmPack } = wasm;
 
 async function newGame(roleIdx) {
@@ -33,8 +34,7 @@ async function newGame(roleIdx) {
   state.messages = [];
   state.prev = null;
   if (!state.message) {
-    const align = LANG === 'uk' ? state.session.get_localized_alignment() : state.session.get_player_alignment();
-    state.message = STR.welcome(STR.hero, align, label);
+    state.message = JSON.parse(state.session.welcomeJson()).join(' ');
   }
   state.mode = 'play';
 }
@@ -63,7 +63,29 @@ function keyOf(e) {
   return arrowKey(e.key);
 }
 
+// Continue a saved game: the save is deleted once restored (C `dorecover`
+// removes the file); a refused restore shows the engine's message.
+function continueGame(name) {
+  const bytes = readSave(name);
+  try {
+    const r = wasm.restoreSave(bytes);
+    forgetSave(name);
+    state.session = r.take();
+    state.message = JSON.parse(r.greetingJson()).join(' ');
+    state.roleLabel = '';
+    state.messages = [];
+    state.prev = null;
+    state.pickMessage = '';
+    state.mode = 'play';
+  } catch (e) {
+    state.pickMessage = String(e.message || e);
+  }
+}
+
 function pickKey(key) {
+  state.pickMessage = '';
+  const at = key.charCodeAt(0) - 49;
+  if (key.length === 1 && at >= 0 && at < saves().length) return continueGame(saves()[at]);
   const i = key === '*' ? Math.floor(Math.random() * ROLES.length) : key.charCodeAt(0) - 97;
   if (i >= 0 && i < ROLES.length && key.length === 1) newGame(i).then(draw);
 }
@@ -91,7 +113,7 @@ function modalKey(key) {
   else if (state.mode === 'overlay') {
     state.overlay = state.overlayRest.shift() ?? null;
     if (!state.overlay) state.mode = 'play';
-  } else if (state.mode === 'prompt' && state.overlay) state.overlay = null;
+  } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') state.overlay = null;
   else if (state.mode === 'prompt') (state.pending.ext ? extKey : promptKey)(key);
   else return false;
   return true;

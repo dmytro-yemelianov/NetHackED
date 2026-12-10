@@ -72,7 +72,7 @@ fn pages_of(reply: &Reply, width: usize, locale: Locale) -> Vec<String> {
         Reply::Refused { message } if !message.is_empty() => {
             pack_messages(std::slice::from_ref(message), width, locale)
         }
-        _ => Vec::new(),
+        Reply::Ask(_) | Reply::Saved { .. } | Reply::Ended(_) | Reply::Refused { .. } => Vec::new(),
     }
 }
 

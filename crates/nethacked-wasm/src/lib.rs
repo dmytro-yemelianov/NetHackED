@@ -12,6 +12,7 @@ use wasm_bindgen::prelude::*;
 mod command;
 mod packs;
 pub mod pixel;
+mod save;
 use command::{action_args_for, INDEX_ACTIONS};
 pub use packs::*;
 #[cfg(target_arch = "wasm32")]

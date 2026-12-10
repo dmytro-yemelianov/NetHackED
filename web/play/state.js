@@ -12,6 +12,7 @@ export const state = {
   prev: null, // ^P position in the message ring
   packLabel: '',
   roleLabel: '',
+  pickMessage: '', // a refused restore, shown on the role picker
 };
 
 // The engine's screen: what the hero sees and remembers.
