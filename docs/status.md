@@ -16,14 +16,15 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | A0b | agent | Opus | done | 27e6995 | welcome 🟡 until the race adjective is generated |
 | W0 | browser | Sonnet | done | 124c8ea | canvas draws from Screen; tile art lost, W1 restores it |
 | C1 | chores | Sonnet | done | bc34187 | 47 rows re-cited; 5 rows whose status cell is now stale go to Cw |
-| Gate 0 | | | running | 26ed1f7 | merged; local check and Cw running |
-| S1a | sim | Opus | todo | | death path, end state |
-| S1b | sim | Opus | todo | | attributes |
-| S1c | sim | Opus | todo | | experience |
-| A1a | agent | Opus | todo | | endings flow; after S1a |
-| A1b | agent | Opus | todo | | status line; after S1c |
-| T1 | terminal | Sonnet | todo | | save, restore, welcome, pages |
-| W1 | browser | Sonnet | todo | | save, restore, welcome, pages |
+| Gate 0 | | | done | 884c91b | merged · Cw 760cf80 · pushed · CI green (run 48617741381) |
+| S1a | sim | Opus | done | 8ed20c0 | goldens: one arena run and the combat family changed (death line, HP 0 at death) |
+| S1b | sim | Opus | done | a8f8cee | goldens unchanged (1,162 logs compared); sustain ability and polymorph forms not modelled |
+| S1c | sim | Opus | done | f481973 | C starting HP and Pw moved all three golden families; six asserts in agent and wasm fixed (0b79b71, ba990be) |
+| A1a | agent | Opus | done | afc7918 | DYWYPI and dumplog 🟡; high-score rules from topten.c |
+| A1b | agent | Opus | running |  | status line; after S1c |
+| T1 | terminal | Sonnet | done | a276576 | save, restore and welcome seen in a pty; refused restore not run |
+| W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
+| D1 | sim | Sonnet | running | | dice oracle: ISAAC64 port and 1,439 C cases from the rust-anything spike |
 | Gate 1 | | | todo | | merged · Cw · pushed · CI |
 | S2a | sim | Opus | todo | | turn loop, regeneration, O4 |
 | S2b | sim | Opus | todo | | occupations |
@@ -31,7 +32,7 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | T2 | terminal | Sonnet | todo | | status, endings, high scores |
 | W2 | browser | Sonnet | todo | | status, endings, high scores |
 | Gate 2 | | | todo | | merged · Cw · pushed · CI |
-| R | | Opus | todo | | review, repairs, PR |
+| R | | Fable | todo | | review, repairs, PR |
 | V | orchestrator | | todo | | release v0.5.0 |
 
 ## Open, for later milestones
