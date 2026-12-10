@@ -17,10 +17,10 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | W0 | browser | Sonnet | done | 124c8ea | canvas draws from Screen; tile art lost, W1 restores it |
 | C1 | chores | Sonnet | done | bc34187 | 47 rows re-cited; 5 rows whose status cell is now stale go to Cw |
 | Gate 0 | | | done | 884c91b | merged · Cw 760cf80 · pushed · CI green (run 48617741381) |
-| S1a | sim | Opus | running | | death path, end state |
-| S1b | sim | Opus | todo | | attributes |
+| S1a | sim | Opus | done | 8ed20c0 | goldens: one arena run and the combat family changed (death line, HP 0 at death) |
+| S1b | sim | Opus | running |  | attributes |
 | S1c | sim | Opus | todo | | experience |
-| A1a | agent | Opus | todo | | endings flow; after S1a |
+| A1a | agent | Opus | running |  | endings flow; after S1a |
 | A1b | agent | Opus | todo | | status line; after S1c |
 | T1 | terminal | Sonnet | done | a276576 | save, restore and welcome seen in a pty; refused restore not run |
 | W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
