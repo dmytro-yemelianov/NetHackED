@@ -21,6 +21,8 @@ pub struct AgentSession {
     pub(crate) ring: MessageRing,
     /// Year, date and record for the end of the game ([`Self::set_end_context`]).
     pub(crate) end_context: EndContext,
+    /// C `gc.command_count`: the digits typed before the next command.
+    pub(crate) count: u32,
 }
 
 impl AgentSession {
@@ -55,6 +57,7 @@ impl AgentSession {
             last_events: Vec::new(),
             ring: MessageRing::default(),
             end_context: EndContext::default(),
+            count: 0,
         })
     }
 
@@ -138,6 +141,7 @@ impl AgentSession {
         self.world.update_memory();
         self.last_events.clear();
         self.ring.clear();
+        self.count = 0;
         Ok(())
     }
 

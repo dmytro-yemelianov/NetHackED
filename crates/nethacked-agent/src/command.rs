@@ -14,6 +14,7 @@ use nethacked_types::{Buc, Coord, Direction, ItemClass, Locale};
 use serde::{Deserialize, Serialize};
 
 use crate::commands::ZAP_ENERGY;
+use crate::count::repeats;
 use crate::filters::is_worn;
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
 use crate::observation::GameObservation;
@@ -199,26 +200,29 @@ pub(crate) enum Plan {
 
 impl AgentSession {
     /// Run `cmd` with `answers` to its prompts, in the order they are asked.
+    /// A count typed before it ([`Command::Count`]) waits while it asks.
     pub fn command(&mut self, cmd: Command, answers: &[Answer]) -> Reply {
+        if let Command::Count(digit) = cmd {
+            return self.count_digit(digit);
+        }
+        let count = std::mem::take(&mut self.count);
+        let repeat = if repeats(&cmd, answers) { count } else { 0 };
+        let reply = self.run(cmd, answers, repeat);
+        if matches!(reply, Reply::Ask(_)) {
+            self.count = count;
+        }
+        reply
+    }
+
+    /// [`Self::command`] once its count is known (0: none).
+    fn run(&mut self, cmd: Command, answers: &[Answer], count: u32) -> Reply {
         let mut cursor = Answers::new(answers);
         let plan = self.plan(cmd, &mut cursor);
         if !cursor.is_spent() {
             return refuse("");
         }
         match plan {
-            Ok(Plan::Act(action)) => {
-                let from = matches!(action, ActionAst::Move(_))
-                    .then(|| self.player_coord())
-                    .flatten();
-                let mut messages = self.step_lines(action);
-                messages.extend(self.check_here(from));
-                self.remember_lines(&messages);
-                Reply::Done {
-                    events: self.last_events.clone(),
-                    messages,
-                    observation: self.get_observation(),
-                }
-            }
+            Ok(Plan::Act(action)) => self.act_counted(action, count),
             Ok(Plan::Tell(messages)) => {
                 self.remember_lines(&messages);
                 self.show(messages)
@@ -298,7 +302,7 @@ impl AgentSession {
             Command::Save => self.ask_save(answers),
             Command::Quit => self.ask_quit(answers),
             Command::Disclose => self.disclose(answers),
-            // Until A2 runs it.
+            // `command` takes the digits (count.rs).
             Command::Count(_) => Err(refuse("")),
             cmd => self.arm(cmd, answers),
         }
