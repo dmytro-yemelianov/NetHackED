@@ -7,7 +7,7 @@ use nethacked_arena::ItemLocation;
 use nethacked_core::pathfinding::DijkstraField;
 use nethacked_core::{ActionAst, Direction, SpellKind};
 use nethacked_data::roles::{CharacterConfig, RoleId};
-use nethacked_sim::{DoorState, GameEvent, SimulationWorld, Tile};
+use nethacked_sim::{Coord, DoorState, GameEvent, SimulationWorld, Tile};
 use nethacked_types::ItemClass;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -18,6 +18,21 @@ use std::sync::Arc;
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 
 use crate::GameObservation;
+
+/// A bot's next cell towards `target`. Closed and locked doors count as
+/// passable (the bot opens or kicks them); no step breaks the door rule the
+/// monsters use. C: hack.c test_move, mon.c mfndpos.
+fn next_step_towards(world: &SimulationWorld, from: Coord, target: Coord) -> Option<Coord> {
+    let field = DijkstraField::compute_with_edges(
+        target,
+        |c| {
+            let t = world.level.get_tile(c);
+            t.is_passable() || matches!(t, Tile::Door { .. })
+        },
+        |a, b| world.can_step(a, b),
+    );
+    field.steepest_descent_by(from, |a, b| world.can_step(a, b))
+}
 
 /// Trait implemented by autonomous game-playing policies.
 pub trait AgentPolicy {
@@ -217,12 +232,7 @@ impl AgentPolicy for SurvivalPolicy {
 
         // 6. Navigate towards stairs down via Dijkstra field
         let target = world.level.stairs_down;
-        let field = DijkstraField::compute(target, |c| {
-            let t = world.level.get_tile(c);
-            t.is_passable() || matches!(t, Tile::Door { .. })
-        });
-
-        if let Some(next) = field.steepest_descent(player.coord) {
+        if let Some(next) = next_step_towards(world, player.coord, target) {
             let t = world.level.get_tile(next);
             if matches!(
                 t,
@@ -367,12 +377,7 @@ impl AgentPolicy for SpeedrunPolicy {
         };
 
         // Dijkstra navigation to target
-        let field = DijkstraField::compute(target_coord, |c| {
-            let t = world.level.get_tile(c);
-            t.is_passable() || matches!(t, Tile::Door { .. })
-        });
-
-        if let Some(next) = field.steepest_descent(player.coord) {
+        if let Some(next) = next_step_towards(world, player.coord, target_coord) {
             // If monster occupies next coordinate, attack it or cast offensive spell
             if let Some(target_id) = world.actor_at(next) {
                 if target_id != world.player_id {
@@ -619,12 +624,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
 
         // 9. Goal Navigation: Dijkstra descent to stairs down
         let target = world.level.stairs_down;
-        let field = DijkstraField::compute(target, |c| {
-            let t = world.level.get_tile(c);
-            t.is_passable() || matches!(t, Tile::Door { .. })
-        });
-
-        if let Some(next) = field.steepest_descent(player.coord) {
+        if let Some(next) = next_step_towards(world, player.coord, target) {
             let t = world.level.get_tile(next);
             if matches!(
                 t,

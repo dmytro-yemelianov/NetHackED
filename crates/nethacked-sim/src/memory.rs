@@ -113,7 +113,7 @@ impl SimulationWorld {
 /// C `back_to_glyph` door cases: a door in a horizontal wall opens to `|`.
 fn door_sym(state: DoorState, horizontal: bool) -> usize {
     match (state, horizontal) {
-        (DoorState::Broken, _) => S_ndoor,
+        (DoorState::Broken | DoorState::NoDoor, _) => S_ndoor,
         (DoorState::Open, true) => S_hodoor,
         (DoorState::Open, false) => S_vodoor,
         (DoorState::Closed | DoorState::Locked, true) => S_hcdoor,

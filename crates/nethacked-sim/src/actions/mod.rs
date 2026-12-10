@@ -5,6 +5,7 @@ pub mod doors;
 pub mod economy;
 pub mod engrave;
 pub mod equipment;
+mod hero_step;
 pub mod inventory;
 pub(crate) mod item_lifetime_legacy;
 pub mod items;

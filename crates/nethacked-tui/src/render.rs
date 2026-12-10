@@ -149,7 +149,7 @@ pub(crate) fn render(
                     let sym = match state {
                         DoorState::Open => '/',
                         DoorState::Closed | DoorState::Locked => '+',
-                        DoorState::Broken => '*',
+                        DoorState::Broken | DoorState::NoDoor => '*',
                     };
                     queue!(
                         stdout,

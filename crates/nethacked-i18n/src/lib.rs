@@ -74,7 +74,6 @@ pub const ALL_KEYS: &[&str] = &[
     "tui.inventory_title",
     "tui.pack_empty",
     "tui.in_hand",
-    "tui.weight",
     "tui.conducts_title",
     "tui.conduct_active",
     "tui.conduct_broken",
@@ -94,9 +93,6 @@ pub const ALL_KEYS: &[&str] = &[
     "tui.died",
     "tui.quit_prompt",
     "tui.lang_switched",
-    "tui.ext_prompt",
-    "tui.fire_prompt",
-    "tui.zap_prompt",
     "tui.miss",
     "tui.none",
     "tui.cmd_bar",
@@ -214,7 +210,6 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "tui.inventory_title" => "=== CHARACTER INVENTORY (any key to close) ===",
             "tui.pack_empty" => "Your pack is empty.",
             "tui.in_hand" => " (weapon in hand)",
-            "tui.weight" => "weight",
             "tui.conducts_title" => "=== VOLUNTARY CONDUCTS TRACKER (NetHack Formal Conducts) ===",
             "tui.conduct_active" => "[ACTIVE]",
             "tui.conduct_broken" => "[BROKEN]",
@@ -234,9 +229,6 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "tui.died" => "You have died... Press Esc to quit.",
             "tui.quit_prompt" => "Really quit? [y/n]",
             "tui.lang_switched" => "Interface language switched to English (en-US).",
-            "tui.ext_prompt" => "#command: [e]nhance (skills) | [c]onduct (challenges): ",
-            "tui.fire_prompt" => "In what direction? [h/j/k/l/y/u/b/n]: ",
-            "tui.zap_prompt" => "Zap wand in what direction? [h/j/k/l/y/u/b/n]: ",
             "tui.miss" => "You miss the monster.",
             "tui.none" => "none",
             "tui.cmd_bar" => {
@@ -345,7 +337,6 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "tui.inventory_title" => "=== ІНВЕНТАР ПЕРСОНАЖА (будь-яка клавіша закриває) ===",
             "tui.pack_empty" => "Ваш інвентар порожній.",
             "tui.in_hand" => " (в руці)",
-            "tui.weight" => "вага",
             "tui.conducts_title" => "=== ДОБРОВІЛЬНІ ОБІТНИЦІ (NetHack Voluntary Conducts) ===",
             "tui.conduct_active" => "[НЕПОРУШЕНО]",
             "tui.conduct_broken" => "[ПОРУШЕНО]",
@@ -367,9 +358,6 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "tui.died" => "Ви загинули... Натисніть Esc для виходу.",
             "tui.quit_prompt" => "Справді вийти? [y/n]",
             "tui.lang_switched" => "Мову інтерфейсу перемкнено на українську (uk-UA).",
-            "tui.ext_prompt" => "#команда: [e]nhance (навички) | [c]onduct (обітниці): ",
-            "tui.fire_prompt" => "У якому напрямку вистрілити? [h/j/k/l/y/u/b/n]: ",
-            "tui.zap_prompt" => "Куди спрямувати жезл? [h/j/k/l/y/u/b/n]: ",
             "tui.miss" => "Ви промахуєтесь повз чудовисько.",
             "tui.none" => "пусто",
             "tui.cmd_bar" => {
@@ -1894,6 +1882,24 @@ impl Messages {
             (Locale::En, q) => format!("{q} {}", makeplural(name)),
             (Locale::Uk, 0 | 1) => t_item(name, locale),
             (Locale::Uk, q) => format!("{} ({q} шт.)", t_item(name, locale)),
+        }
+    }
+
+    /// C `test_move` (hack.c:1147): "You can't move diagonally into an intact
+    /// doorway." Not shown yet: C needs `mention_walls`, which the engine lacks.
+    pub fn no_diagonal_into_doorway(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You can't move diagonally into an intact doorway.",
+            Locale::Uk => "Ви не можете рухатися по діагоналі в непошкоджений дверний проріз.",
+        }
+    }
+
+    /// C `test_move` (hack.c:1212): "You can't move diagonally out of an intact
+    /// doorway." Not shown yet: C needs `mention_walls`, which the engine lacks.
+    pub fn no_diagonal_out_of_doorway(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You can't move diagonally out of an intact doorway.",
+            Locale::Uk => "Ви не можете рухатися по діагоналі з непошкодженого дверного прорізу.",
         }
     }
 }

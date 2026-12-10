@@ -171,21 +171,29 @@ pub mod compact_level {
     }
 }
 
+/// Door payload bits: the state in bits 0-1, `NoDoor` as flag bit 3 with the
+/// state bits 0, so every byte written before `NoDoor` keeps its meaning.
+/// Bit 2 is the `trapped` flag, set by the caller.
+const NO_DOOR_BIT: u8 = 0b1000;
+
 fn door_state_index(state: DoorState) -> u8 {
     match state {
         DoorState::Open => 0,
         DoorState::Closed => 1,
         DoorState::Locked => 2,
         DoorState::Broken => 3,
+        DoorState::NoDoor => NO_DOOR_BIT,
     }
 }
 
-fn door_state_from(index: u8) -> Result<DoorState, String> {
-    match index {
+/// `bits` is the door payload without the `trapped` bit.
+fn door_state_from(bits: u8) -> Result<DoorState, String> {
+    match bits {
         0 => Ok(DoorState::Open),
         1 => Ok(DoorState::Closed),
         2 => Ok(DoorState::Locked),
         3 => Ok(DoorState::Broken),
+        NO_DOOR_BIT => Ok(DoorState::NoDoor),
         _ => Err("unknown door state".into()),
     }
 }
@@ -275,7 +283,7 @@ fn decode_tile(byte: u8, branch: Option<(u16, bool)>) -> Result<Tile, String> {
         2 => Ok(Tile::Corr),
         3 => Ok(Tile::Room),
         4 => Ok(Tile::Door {
-            state: door_state_from(payload & 0x03)?,
+            state: door_state_from(payload & !0x04)?,
             trapped: payload & 0x04 != 0,
         }),
         5 => Ok(Tile::SecretDoor {
@@ -343,155 +351,5 @@ fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use nethacked_types::{TrapState, TrapType};
-
-    #[test]
-    fn hex_roundtrip() {
-        assert_eq!(hex_encode(&[]), "");
-        assert_eq!(hex_encode(&[0x00, 0x0f, 0xa5, 0xff]), "000fa5ff");
-        assert_eq!(
-            hex_decode("000fa5ff").unwrap(),
-            vec![0x00, 0x0f, 0xa5, 0xff]
-        );
-        assert_eq!(hex_decode("").unwrap(), Vec::<u8>::new());
-        assert!(hex_decode("0").is_err());
-        assert!(hex_decode("zz").is_err());
-    }
-
-    #[test]
-    fn tile_byte_roundtrip_covers_every_variant() {
-        let tiles = [
-            Tile::Stone,
-            Tile::Wall { horizontal: true },
-            Tile::Wall { horizontal: false },
-            Tile::Corr,
-            Tile::Room,
-            Tile::Door {
-                state: DoorState::Open,
-                trapped: false,
-            },
-            Tile::Door {
-                state: DoorState::Closed,
-                trapped: true,
-            },
-            Tile::Door {
-                state: DoorState::Locked,
-                trapped: false,
-            },
-            Tile::Door {
-                state: DoorState::Broken,
-                trapped: true,
-            },
-            Tile::SecretDoor { locked: true },
-            Tile::SecretDoor { locked: false },
-            Tile::Stairs { up: true },
-            Tile::Stairs { up: false },
-            Tile::BranchStairs {
-                branch: BranchId::Sokoban,
-                level: 300,
-                up: true,
-            },
-            Tile::BranchStairs {
-                branch: BranchId::RogueLevel,
-                level: 0,
-                up: false,
-            },
-            Tile::Pit { filled: true },
-            Tile::Pit { filled: false },
-            Tile::Altar {
-                align: Alignment::Lawful,
-            },
-            Tile::Altar {
-                align: Alignment::Chaotic,
-            },
-            Tile::HighAltar {
-                align: Alignment::Neutral,
-            },
-            Tile::HighAltar {
-                align: Alignment::Unaligned,
-            },
-            Tile::Drawbridge { open: true },
-            Tile::Drawbridge { open: false },
-            Tile::Moat,
-            Tile::Pool { frozen: true },
-            Tile::Pool { frozen: false },
-            Tile::Lava,
-        ];
-        for tile in &tiles {
-            let (variant, payload) = encode_tile(tile).unwrap();
-            let byte = (variant << 4) | payload;
-            let branch = match tile {
-                Tile::BranchStairs { level, up, .. } => Some((*level as u16, *up)),
-                _ => None,
-            };
-            assert_eq!(&decode_tile(byte, branch).unwrap(), tile);
-        }
-    }
-
-    #[test]
-    fn decode_rejects_bad_payloads() {
-        // Variant 15 does not exist.
-        assert!(decode_tile(0xf0, None).is_err());
-        assert!(decode_tile(0xf3, None).is_err());
-        // BranchStairs without a side-table level.
-        assert!(decode_tile(0x70, None).is_err());
-        // Door state and alignment indices are masked to 2 bits and branch
-        // indices occupy the full payload nibble, so every masked value is
-        // valid; the error arms stay defensive.
-    }
-
-    #[test]
-    fn solid_level_roundtrip_through_wire_struct() {
-        // Exercise the full serialize/deserialize pair through a wrapper
-        // struct using the serde `with` path, without serde_json: compare
-        // via a second serialization round using the same module functions
-        // through serde_test-like manual checks is overkill; instead verify
-        // the pure pieces compose: encode a solid level's tiles and decode.
-        let level = DungeonLevel::new_solid(Tile::Room);
-        let width = level.tiles.len();
-        let height = level.tiles[0].len();
-        let mut bytes = Vec::with_capacity(width * height);
-        for col in &level.tiles {
-            for tile in col {
-                let (variant, payload) = encode_tile(tile).unwrap();
-                bytes.push((variant << 4) | payload);
-            }
-        }
-        assert_eq!(bytes.len(), width * height);
-        assert!(bytes.iter().all(|&b| b == 0x30)); // Room = variant 3
-        for &b in &bytes {
-            assert_eq!(decode_tile(b, None).unwrap(), Tile::Room);
-        }
-    }
-
-    #[test]
-    fn trap_and_engraving_records_roundtrip_through_serde() {
-        // The wire keeps traps/engravings in their natural encodings; verify
-        // the sorted-pair collection order matches Coord ordering.
-        let mut traps: Vec<(Coord, TrapRecord)> = vec![
-            (
-                Coord::new_unchecked(5, 5),
-                TrapRecord {
-                    id: 1,
-                    trap_type: TrapType::Pit,
-                    state: TrapState::Revealed,
-                    coord: Coord::new_unchecked(5, 5),
-                },
-            ),
-            (
-                Coord::new_unchecked(1, 2),
-                TrapRecord {
-                    id: 0,
-                    trap_type: TrapType::Fire,
-                    state: TrapState::Hidden,
-                    coord: Coord::new_unchecked(1, 2),
-                },
-            ),
-        ];
-        traps.sort_by_key(|(c, _)| *c);
-        assert_eq!(traps[0].0, Coord::new_unchecked(1, 2));
-        assert_eq!(traps[1].0, Coord::new_unchecked(5, 5));
-    }
-}
+#[path = "compact_tests.rs"]
+mod tests;
