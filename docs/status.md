@@ -15,6 +15,7 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | A0a | agent | Opus | done | c7ec032 | race adjective and hero gender missing in the greeting |
 | A0b | agent | Opus | done | 27e6995 | welcome 🟡 until the race adjective is generated |
 | W0 | browser | Sonnet | done | 124c8ea | canvas draws from Screen; tile art lost, W1 restores it |
+| C1 | chores | Sonnet | done | bc34187 | 47 rows re-cited; 5 rows whose status cell is now stale go to Cw |
 | Gate 0 | | | todo | | merged · Cw · pushed · CI |
 | S1a | sim | Opus | todo | | death path, end state |
 | S1b | sim | Opus | todo | | attributes |
