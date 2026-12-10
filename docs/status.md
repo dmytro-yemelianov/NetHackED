@@ -25,12 +25,12 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | T1 | terminal | Sonnet | done | a276576 | save, restore and welcome seen in a pty; refused restore not run |
 | W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
 | D1 | sim | Sonnet | done | 30756dc | rng.rs matches C on one ISAAC64 stream; port and 1,439 C cases now in the repo |
-| Gate 1 | | | running | 425aa11 | merged; local check running, then Cw |
-| S2a | sim | Opus | todo | | turn loop, regeneration, O4 |
+| Gate 1 | | | done | 398b62a | merged · Cw 7dd642f · pushed · CI green (run 48644818437) |
+| S2a | sim | Opus | running | | turn loop, regeneration, O4 |
 | S2b | sim | Opus | todo | | occupations |
 | A2 | agent | Opus | todo | | repeat counts; after S2b |
-| T2 | terminal | Sonnet | todo | | status, endings, high scores |
-| W2 | browser | Sonnet | todo | | status, endings, high scores |
+| T2 | terminal | Sonnet | running | | status, endings, high scores |
+| W2 | browser | Sonnet | running | | status, endings, high scores |
 | Gate 2 | | | todo | | merged · Cw · pushed · CI |
 | R | | Fable | todo | | Workflow review (find, then refute), repairs, PR |
 | V | orchestrator | | todo | | release v0.5.0 |
