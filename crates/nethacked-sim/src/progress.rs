@@ -1,15 +1,15 @@
 //! Hero attributes and experience, ported from C `attrib.c` (`init_attr`,
-//! `adjattrib`, `newhp`, `poisoned`) and `exper.c` (`experience`, `newuexp`,
-//! `more_experienced`, `pluslvl`, `losexp`), over the role/race tables
+//! `poisoned`; the rest is in `attributes.rs`) and `exper.c` (`experience`,
+//! `newuexp`; levels are in `experience.rs`), over the role/race tables
 //! extracted from `src/role.c`.
 
 use nethacked_arena::ActorRecord;
 use nethacked_core::inventory::EncumbranceTier;
-use nethacked_data::roles::{race_stats, role_stats, Advance, RaceStats, RoleStats};
+use nethacked_data::roles::{race_stats, role_stats, RaceStats, RoleStats};
 use nethacked_types::{AttackType, DamageType};
-use rand::Rng;
 use serde::{Deserialize, Serialize};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -30,7 +30,7 @@ pub enum ErosionKind {
 }
 
 /// C `MAXULEV` (global.h).
-const MAXULEV: u32 = 30;
+pub(crate) const MAXULEV: u32 = 30;
 
 /// The hero's attributes and experience bookkeeping (C `u.acurr`/`u.amax`,
 /// `u.uexp`, `u.uhpinc[]`, `u.ueninc[]`, `u.aexe[]`, `go.oldcap`).
@@ -63,6 +63,22 @@ pub struct HeroProgress {
     /// C `u.urexp`, the score so far (`crate::end::more_experienced`).
     #[serde(default)]
     pub urexp: i64,
+    /// C `u.abon` (`ABON()`): worn ring and armour bonuses (M3 sets them).
+    #[serde(default, skip_serializing_if = "crate::attributes::all_zero")]
+    pub abon: [i32; 6],
+    /// C `u.atemp` (`ATEMP()`): temporary losses (hunger Str, wounded legs Dex).
+    #[serde(default, skip_serializing_if = "crate::attributes::all_zero")]
+    pub atemp: [i32; 6],
+    /// C `u.atime` (`ATIME()`): turns until an `atemp` steps back.
+    #[serde(default, skip_serializing_if = "crate::attributes::all_zero")]
+    pub atime: [i32; 6],
+    /// C `svc.context.next_attrib_check`, the turn of the next `exerchk` test.
+    #[serde(default = "crate::attributes::first_attrib_check")]
+    pub next_attrib_check: u64,
+    /// C `FROMEXPER`/`FROMRACE` (`adjabil`): the `*_abil` properties the
+    /// hero has only from her experience level, which a level loss takes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub level_intrinsics: Vec<String>,
 }
 
 /// C `go.oldcap` initial value (decl.c:606): `UNENCUMBERED`.
@@ -92,6 +108,11 @@ impl Default for HeroProgress {
             attr_exercise: [0; 6],
             last_reported_encumbrance: unencumbered(),
             urexp: 0,
+            abon: [0; 6],
+            atemp: [0; 6],
+            atime: [0; 6],
+            next_attrib_check: crate::attributes::first_attrib_check(),
+            level_intrinsics: Vec::new(),
         }
     }
 }
@@ -183,14 +204,14 @@ pub fn experience(
 }
 
 impl SimulationWorld {
-    fn stats(&self) -> (&'static RoleStats, &'static RaceStats) {
+    pub(crate) fn stats(&self) -> (&'static RoleStats, &'static RaceStats) {
         let role = role_stats(&self.role_name)
             .or_else(|| role_stats("valkyrie"))
             .expect("C role table");
         (role, race_stats(self.hero_race))
     }
 
-    fn hero_level(&self) -> u32 {
+    pub(crate) fn hero_level(&self) -> u32 {
         self.arena.actors.get(self.player_id).map_or(1, |p| p.level)
     }
 
@@ -228,11 +249,6 @@ impl SimulationWorld {
         self.progress.level_max = self.hero_level();
     }
 
-    /// `ACURR(i)` without worn-item bonuses (not modelled yet); C caps Str at 125.
-    pub fn hero_attr(&self, i: usize) -> i32 {
-        self.progress.attr_base[i]
-    }
-
     /// C `AEXE(i)` (attrib.h): the hero's exercise counter for attribute `i`
     /// ([`A_STR`]..[`A_CHA`]).
     ///
@@ -241,178 +257,6 @@ impl SimulationWorld {
     /// Panics if `i >= 6` (indexes like [`Self::hero_attr`]).
     pub fn hero_exercise_counter(&self, i: usize) -> i8 {
         self.progress.attr_exercise[i]
-    }
-
-    /// C `adjattrib(ndx, incr, msgflg)` decrease path (attrib.c), clamped to the
-    /// race minimum. Returns whether the attribute changed.
-    pub(crate) fn adjattrib(&mut self, i: usize, incr: i32) -> bool {
-        if incr == 0 || self.progress.attr_base == [0; 6] {
-            return false;
-        }
-        let (_, race) = self.stats();
-        let old = self.progress.attr_base[i];
-        self.progress.attr_base[i] += incr;
-        if incr > 0 {
-            if self.progress.attr_base[i] > self.progress.attr_max[i] {
-                self.progress.attr_max[i] = self.progress.attr_base[i].min(race.attr_max[i]);
-                self.progress.attr_base[i] = self.progress.attr_max[i];
-            }
-        } else if self.progress.attr_base[i] < race.attr_min[i] {
-            let decr = self
-                .rng
-                .random_range(0..=(race.attr_min[i] - self.progress.attr_base[i]));
-            self.progress.attr_base[i] = race.attr_min[i];
-            self.progress.attr_max[i] = (self.progress.attr_max[i] - decr).max(race.attr_min[i]);
-        }
-        self.progress.attr_base[i] != old
-    }
-
-    fn roll_advance(&mut self, role: &Advance, race: &Advance, level: u32, xlev: u32) -> i32 {
-        let (fix, rnd) = if level == 0 {
-            ((role.infix + race.infix), [role.inrnd, race.inrnd])
-        } else if level < xlev {
-            ((role.lofix + race.lofix), [role.lornd, race.lornd])
-        } else {
-            ((role.hifix + race.hifix), [role.hirnd, race.hirnd])
-        };
-        let mut v = fix;
-        for r in rnd {
-            if r > 0 {
-                v += self.rnd(r as u32) as i32;
-            }
-        }
-        v
-    }
-
-    /// C `newhp()` (attrib.c) for a level gain at the current level.
-    fn newhp(&mut self) -> i32 {
-        let (role, race) = self.stats();
-        let level = self.hero_level();
-        let mut hp = self.roll_advance(&role.hp, &race.hp, level, role.xlev);
-        if level > 0 {
-            hp += match self.hero_attr(A_CON) {
-                ..=3 => -2,
-                4..=6 => -1,
-                7..=14 => 0,
-                15..=16 => 1,
-                17 => 2,
-                18 => 3,
-                _ => 4,
-            };
-        }
-        hp.max(1)
-    }
-
-    /// C `newpw()` (exper.c) without the `enermod` role multiplier's Wis term
-    /// simplified: role/race energy advance plus `enermod`.
-    fn newpw(&mut self) -> i32 {
-        let (role, race) = self.stats();
-        let level = self.hero_level();
-        let en = self.roll_advance(&role.energy, &race.energy, level, role.xlev);
-        let en = match self.role_name.to_ascii_lowercase().as_str() {
-            "priest" | "cleric" | "wizard" => 2 * en,
-            "healer" | "knight" => (3 * en) / 2,
-            "barbarian" | "valkyrie" => (3 * en) / 4,
-            _ => en,
-        };
-        en.max(0)
-    }
-
-    /// C `more_experienced(exp, 0)` then `newexplevel()` (exper.c:169, 300).
-    pub(crate) fn gain_experience(&mut self, exp: u64, events: &mut Vec<GameEvent>) {
-        crate::end::more_experienced(&mut self.progress, exp, 0);
-        let level = self.hero_level();
-        if level < MAXULEV && self.progress.exp >= newuexp(level) {
-            self.pluslvl(events);
-        }
-    }
-
-    /// C `pluslvl(TRUE)` (exper.c:307).
-    pub(crate) fn pluslvl(&mut self, events: &mut Vec<GameEvent>) {
-        let hpinc = self.newhp();
-        let eninc = self.newpw();
-        let level = self.hero_level();
-        let idx = level as usize;
-        if self.progress.hp_increments.len() <= idx {
-            self.progress.hp_increments.resize(idx + 1, 0);
-            self.progress.en_increments.resize(idx + 1, 0);
-        }
-        self.progress.hp_increments[idx] = hpinc;
-        self.progress.en_increments[idx] = eninc;
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.max_hp = p.max_hp.saturating_add(hpinc as u32);
-            p.hp = p.hp.saturating_add(hpinc as u32);
-        }
-        self.player_max_pw = self.player_max_pw.saturating_add(eninc as u32);
-        self.player_pw = self.player_pw.saturating_add(eninc as u32);
-        if level < MAXULEV {
-            let cap = newuexp(level + 1);
-            if self.progress.exp >= cap {
-                self.progress.exp = cap - 1;
-            }
-            let new_level = level + 1;
-            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                p.level = new_level;
-            }
-            let back = if self.progress.level_max < new_level {
-                ""
-            } else {
-                "back "
-            };
-            events.push(GameEvent::LogMessage {
-                text: format!("Welcome {back}to experience level {new_level}."),
-            });
-            self.progress.level_max = self.progress.level_max.max(new_level);
-        }
-    }
-
-    /// C `losexp(drainer)` (exper.c:207). Returns `true` when the drain killed
-    /// a level-1 hero.
-    pub(crate) fn losexp(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
-        let level = self.hero_level();
-        if level > 1 || drainer.is_some() {
-            events.push(GameEvent::LogMessage {
-                text: format!("Goodbye level {level}."),
-            });
-        }
-        if level > 1 {
-            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                p.level = level - 1;
-            }
-        } else {
-            if drainer.is_some_and(|d| self.drained_to_death(d, events)) {
-                return true;
-            }
-            self.progress.exp = 0;
-        }
-        let new_level = self.hero_level();
-        let idx = new_level as usize;
-        let num = self
-            .progress
-            .hp_increments
-            .get(idx)
-            .copied()
-            .unwrap_or(0)
-            .max(0) as u32;
-        let uhpmin = new_level.max(10);
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            let old_max = p.max_hp;
-            p.max_hp = p.max_hp.saturating_sub(num).max(uhpmin).min(old_max);
-            p.hp = p.hp.saturating_sub(num).clamp(1, p.max_hp);
-        }
-        let en = self
-            .progress
-            .en_increments
-            .get(idx)
-            .copied()
-            .unwrap_or(0)
-            .max(0) as u32;
-        self.player_max_pw = self.player_max_pw.saturating_sub(en);
-        self.player_pw = self.player_pw.saturating_sub(en).min(self.player_max_pw);
-        if self.progress.exp > 0 {
-            self.progress.exp = newuexp(new_level).saturating_sub(1);
-        }
-        false
     }
 
     /// C `poisoned(reason, typ, pkiller, 30, FALSE)` (attrib.c:317) for a
@@ -449,10 +293,11 @@ impl SimulationWorld {
                 p.max_hp = p.max_hp.saturating_sub(loss / 2).max(level.max(3));
                 p.hp = p.hp.saturating_sub(loss).min(p.max_hp).max(1);
             }
-            if self.adjattrib(A_CON, if typ != A_CON { -1 } else { -3 }) {
+            let loss = if typ != A_CON { -1 } else { -3 };
+            if self.adjattrib_into(Attr::Con, loss, 1, events) {
                 say(events, poison_tell(A_CON).into());
             }
-            if typ != A_CON && self.adjattrib(typ, -3) {
+            if typ != A_CON && self.adjattrib_into(Attr::ALL[typ], -3, 1, events) {
                 say(events, poison_tell(typ).into());
             }
         } else if i > 5 {
@@ -462,7 +307,7 @@ impl SimulationWorld {
             }
         } else {
             let loss = (0..2).map(|_| self.rnd(2) as i32).sum::<i32>(); // d(2,2)
-            if self.adjattrib(typ, -loss) {
+            if self.adjattrib_into(Attr::ALL[typ], -loss, 1, events) {
                 say(events, poison_tell(typ).into());
             }
         }
@@ -582,7 +427,7 @@ mod tests {
         let mut ev = Vec::new();
         assert!(!sim.losexp(Some("life drainage"), &mut ev));
         assert_eq!(sim.arena.actors[pid].level, lvl0);
-        assert!(ev.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == &format!("Goodbye level {}.", lvl0 + 1))));
+        assert!(ev.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == &format!("Farvel level {}.", lvl0 + 1))));
         assert_eq!(sim.arena.actors[pid].max_hp, hp0.max(lvl0.max(10)));
     }
 }

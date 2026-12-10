@@ -1,9 +1,14 @@
 //! Attribute exercise and encumbrance reports (C attrib.c exercise,
-//! pickup.c encumber_msg), split out of `world.rs`.
+//! exerper, exerchk; pickup.c encumber_msg), split out of `world.rs`.
 
 use nethacked_arena::ActorId;
+use nethacked_core::inventory::EncumbranceTier as Cap;
+use nethacked_core::nutrition::{hunger_of_nutrition, HungerState};
+use nethacked_data::roles::race_stats;
+use nethacked_i18n::Messages;
 use rand::Rng;
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -28,25 +33,126 @@ impl SimulationWorld {
     /// C `exercise(i, inc_or_dec)`: Int and Cha are never exercised, the
     /// body not while polymorphed; below `AVAL` a gain adds `rn2(19) >
     /// ACURR(i)` and a loss takes `rn2(2)`; Str and Con then report a change
-    /// of encumbrance. `ACURR` is the stored value until S1b.
+    /// of encumbrance.
     // C: attrib.c exercise
-    pub(crate) fn exercise(&mut self, i: usize, inc_or_dec: bool, events: &mut Vec<GameEvent>) {
-        use crate::progress::{A_CHA, A_CON, A_INT, A_STR, A_WIS};
-        if i == A_INT || i == A_CHA || (self.hero.polymorph.is_some() && i != A_WIS) {
+    pub fn exercise(&mut self, a: Attr, inc_or_dec: bool, events: &mut Vec<GameEvent>) {
+        let i = a.index();
+        let polyd = self.hero.polymorph.is_some() && a != Attr::Wis;
+        if matches!(a, Attr::Int | Attr::Cha) || polyd {
             return;
         }
         let aexe = self.progress.attr_exercise[i];
         if i32::from(aexe).abs() < AVAL {
             let step = if inc_or_dec {
-                i8::from(self.rn2(19) as i32 > self.hero_attr(i))
+                i8::from(self.rn2(19) as i32 > self.acurr(a))
             } else {
                 -(self.rn2(2) as i8)
             };
             self.progress.attr_exercise[i] = aexe + step;
         }
-        if i == A_STR || i == A_CON {
+        if matches!(a, Attr::Str | Attr::Con) {
             self.encumber_msg(events);
         }
+    }
+
+    /// C `exerper`: every 10 turns hunger and burden exercise or abuse the
+    /// body, every 5 turns confusion, hallucination and stun abuse Wis and
+    /// Dex. Clairvoyance, regeneration, sickness, vomiting, wounded legs and
+    /// fumbling are not modelled yet. S2a calls it each turn.
+    // C: attrib.c exerper
+    pub fn exerper(&mut self) -> Vec<GameEvent> {
+        let mut ev = Vec::new();
+        let moves = self.scheduler.turn;
+        if moves % 10 == 0 {
+            let monk = self.role_name.eq_ignore_ascii_case("monk");
+            match hunger_of_nutrition(self.player_nutrition, self.acurr(Attr::Con)) {
+                HungerState::Satiated => {
+                    self.exercise(Attr::Dex, false, &mut ev);
+                    if monk {
+                        self.exercise(Attr::Wis, false, &mut ev);
+                    }
+                }
+                HungerState::Normal => self.exercise(Attr::Con, true, &mut ev),
+                HungerState::Hungry => {}
+                HungerState::Weak => {
+                    self.exercise(Attr::Str, false, &mut ev);
+                    if monk {
+                        self.exercise(Attr::Wis, true, &mut ev);
+                    }
+                }
+                HungerState::Fainting | HungerState::Starved => {
+                    self.exercise(Attr::Con, false, &mut ev);
+                }
+            }
+            let burden: &[(Attr, bool)] = match self.hero_encumbrance() {
+                Cap::Stressed => &[(Attr::Str, true)],
+                Cap::Strained => &[(Attr::Str, true), (Attr::Dex, false)],
+                Cap::Overtaxed => &[(Attr::Dex, false), (Attr::Con, false)],
+                _ => &[],
+            };
+            for &(a, up) in burden {
+                self.exercise(a, up, &mut ev);
+            }
+        }
+        if moves % 5 == 0 {
+            let t = self.hero.afflictions.transient.clone();
+            if t.confused > 0 || t.hallucinating > 0 {
+                self.exercise(Attr::Wis, false, &mut ev);
+            }
+            if t.stunned > 0 {
+                self.exercise(Attr::Dex, false, &mut ev);
+            }
+        }
+        ev
+    }
+
+    /// C `exerchk`: `exerper`, then from `next_attrib_check` on (and not
+    /// while helpless) each exercised attribute may move one point toward
+    /// its exercise; the counters then halve, and the next check is
+    /// 800..999 turns later. S2a calls it each turn.
+    // C: attrib.c exerchk
+    pub fn exerchk(&mut self) -> Vec<GameEvent> {
+        let mut events = self.exerper();
+        let helpless = self.hero.afflictions.transient.helpless > 0;
+        if self.scheduler.turn < self.progress.next_attrib_check || helpless {
+            return events;
+        }
+        for a in Attr::ALL {
+            let ax = i32::from(self.progress.attr_exercise[a.index()]);
+            if ax != 0 {
+                self.exerchk_attr(a, ax, &mut events);
+            }
+        }
+        self.progress.next_attrib_check += self.rn1(200, 800) as u64;
+        events
+    }
+
+    /// One attribute of `exerchk`: no test at the limit (18 at most for a
+    /// gain) or for the body while polymorphed; else `rn2(AVAL)` against
+    /// 2/3 of the counter (all of it for Wis).
+    // C: attrib.c exerchk
+    fn exerchk_attr(&mut self, a: Attr, mut ax: i32, events: &mut Vec<GameEvent>) {
+        let i = a.index();
+        let mod_val = ax.signum();
+        let race = race_stats(self.hero_race);
+        let (lolim, hilim) = (race.attr_min[i], race.attr_max[i].min(18));
+        let base = self.progress.attr_base[i];
+        let at_limit = if ax < 0 { base <= lolim } else { base >= hilim };
+        let polyd = self.hero.polymorph.is_some() && a != Attr::Wis;
+        if !at_limit && !polyd {
+            let bound = if a == Attr::Wis {
+                ax.abs()
+            } else {
+                ax.abs() * 2 / 3
+            };
+            if self.rn2(AVAL as u32) as i32 <= bound && self.adjattrib_into(a, mod_val, -1, events)
+            {
+                ax = 0;
+                let text = Messages::attr_exercised(i, mod_val > 0, self.locale);
+                say(events, &text);
+            }
+        }
+        self.progress.attr_exercise[i] = ((ax.abs() / 2) * mod_val) as i8;
     }
 
     /// C `exercise(A_STR, FALSE)` (attrib.c:491-518) for the wand-backfire
@@ -80,8 +186,7 @@ impl SimulationWorld {
     /// `near_capacity()` (here [`Self::hero_encumbrance`]) since the last
     /// report, then remember the new tier. `stagger()` is the fixed verb
     /// "stagger" (the caller is never polymorphed). English only.
-    fn encumber_msg(&mut self, events: &mut Vec<GameEvent>) {
-        use nethacked_core::inventory::EncumbranceTier as Cap;
+    pub(crate) fn encumber_msg(&mut self, events: &mut Vec<GameEvent>) {
         let newcap = self.hero_encumbrance();
         let oldcap = self.progress.last_reported_encumbrance;
         let text = if oldcap < newcap {
@@ -172,7 +277,6 @@ fn encumber_msg_parts(
     newcap: nethacked_core::inventory::EncumbranceTier,
     events: &mut Vec<GameEvent>,
 ) {
-    use nethacked_core::inventory::EncumbranceTier as Cap;
     let oldcap = progress.last_reported_encumbrance;
     let text = if oldcap < newcap {
         Some(match newcap {

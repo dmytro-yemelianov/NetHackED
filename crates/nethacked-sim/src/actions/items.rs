@@ -351,7 +351,7 @@ impl SimulationWorld {
                                 "You quaff the potion of acid. It burns, but you feel less stiff!"
                                     .into(),
                         });
-                    } else {
+                    } else if !self.quaff_attribute_potion(&item, &mut events) {
                         events.push(GameEvent::LogMessage {
                             text: format!("You quaff the {}. It tastes like water.", item.name),
                         });

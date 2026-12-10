@@ -413,7 +413,7 @@ impl SimulationWorld {
         if let Some(id) = self.equipment.amulet.take() {
             self.arena.destroy_item(id);
         }
-        self.adjattrib(A_CON, -1);
+        self.adjattrib_into(crate::attributes::Attr::Con, -1, 1, events);
         self.savelife(how);
     }
 

@@ -731,7 +731,7 @@ fn level_drain_touch_costs_a_level() {
     sim.arena.actors.get_mut(pid).unwrap().level = 5;
     let wraith = spawn(&mut sim, MonsterSpeciesId::WRAITH, east(1));
     let ev = fight(&mut sim, wraith, 60);
-    assert!(msg_index(&ev, "Goodbye level 5.").is_some());
+    assert!(msg_index(&ev, "Farvel level 5.").is_some()); // C Goodbye() for a Valkyrie
     assert!(sim.arena.actors[pid].level < 5);
 }
 

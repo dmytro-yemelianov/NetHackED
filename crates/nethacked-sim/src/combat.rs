@@ -17,8 +17,8 @@ use nethacked_data::{monsters::MonsterSound, ItemKindId, MonsterSize};
 use nethacked_types::{Attack, AttackType, Buc, DamageType};
 use rand::{Rng, RngCore};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::progress::{A_DEX, A_STR};
 use crate::world::SimulationWorld;
 
 /// Attack used for an actor whose name resolves to no bestiary archetype
@@ -142,13 +142,12 @@ impl SimulationWorld {
 
         let target_ac = def_combat.ac;
         // Hero attacker: C find_roll_to_hit (uhitm.c:365) vs rnd(20) (uhitm.c:780).
-        // hero_attr currently supplies stored base attributes only. C's form
-        // branch needs adj_lev and a separate form-level term; leave that
-        // existing partial path unchanged rather than applying human bonuses.
+        // C's form branch needs adj_lev and a separate form-level term; leave
+        // that partial path unchanged rather than applying human bonuses.
         let attribute_hit_bonus = if self.hero.polymorph.is_none() {
             ordinary_hero_attribute_hit_bonus(
-                self.hero_attr(A_STR),
-                self.hero_attr(A_DEX),
+                self.acurr(Attr::Str),
+                self.acurr(Attr::Dex),
                 attacker.level,
             )
         } else {
@@ -174,10 +173,9 @@ impl SimulationWorld {
             0
         };
 
-        // C dbon returns zero while polymorphed. hero_attr supplies stored
-        // base STR only; effective equipment/temporary modifiers remain deferred.
+        // C dbon returns zero while polymorphed.
         let strength_damage_bonus = if self.hero.polymorph.is_none() {
-            ordinary_hero_strength_damage_bonus(self.hero_attr(A_STR))
+            ordinary_hero_strength_damage_bonus(self.acurr(Attr::Str))
         } else {
             0
         };
@@ -405,7 +403,7 @@ impl SimulationWorld {
     /// Handles conduct kill tracking, quest leader / nemesis / guardian kill
     /// penalties and rewards, temple priest divine protection cancellation,
     /// tame / peaceful / hostile alignment adjustments via C `adjalign`,
-    /// quest artifact generation, and corpse spawning.
+    /// quest artifact generation, corpse spawning, then the hero's experience.
     pub fn on_actor_killed(
         &mut self,
         attacker_id: ActorId,
@@ -415,12 +413,9 @@ impl SimulationWorld {
         let Some(defender) = self.arena.actors.get(defender_id).cloned() else {
             return;
         };
-
         if attacker_id == self.player_id {
             nethacked_core::conducts::record_kill(&mut self.conducts);
-            self.award_kill_experience(&defender, events);
         }
-
         events.push(GameEvent::LogMessage {
             text: nethacked_i18n::Messages::killed(&defender.name, self.locale),
         });
@@ -543,6 +538,9 @@ impl SimulationWorld {
                 self.attach_generated_item(corpse, ItemLocation::Floor(defender.coord))
                     .expect("death corpse deadline fits the world clock");
             }
+        }
+        if attacker_id == self.player_id {
+            self.award_kill_experience(&defender, events); // C xkilled: after the corpse
         }
     }
 

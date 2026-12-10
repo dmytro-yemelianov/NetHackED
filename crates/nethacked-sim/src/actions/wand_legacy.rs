@@ -812,11 +812,11 @@ pub(super) fn zap(
         world.end_after_backfire(&end, &mut events);
         return events;
     }
-    // zap.c:2677-2679 `if (obj && obj->spe < 0)`: only a surviving
-    // negative-charge wand reaches the accepted LIFE finalizer, which emits
-    // the dust line itself. The filter keeps nonnegative survivors (including
-    // definition-less ones the finalizer would refuse before its sign check,
-    // world.rs:1001-1003) away from it.
+    world.newexplevel(&mut events);
+    // C xkilled -> newexplevel, once per zap. zap.c:2677-2679 `if (obj && obj->spe < 0)`:
+    // only a surviving negative-charge wand reaches the accepted LIFE finalizer, which emits
+    // the dust line itself. The filter keeps nonnegative survivors (including definition-less
+    // ones the finalizer would refuse before its sign check, world.rs:1001-1003) away from it.
     let survivor = survivor.filter(|&id| {
         world
             .arena

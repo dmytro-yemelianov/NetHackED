@@ -18,7 +18,7 @@ use rand::Rng;
 fn test_simulation_world_init() {
     let world = SimulationWorld::new_with_seed(100);
     let player = world.arena.actors.get(world.player_id).unwrap();
-    assert_eq!(player.hp, 18);
+    assert_eq!(player.hp, 16); // C u_init newhp(): Valkyrie 14 + human 2
     assert!(player.is_player);
 }
 
@@ -1124,7 +1124,9 @@ fn test_magic_spellcasting_and_mana() {
         alignment: Alignment::Chaotic,
     };
     let mut sim = SimulationWorld::new_with_character(999, config);
-    assert_eq!(sim.player_pw, 25);
+    // C u_init newpw(): Wizard 4 + rnd(3), elf 2. Two casts follow.
+    assert!((7..=9).contains(&sim.player_pw), "{}", sim.player_pw);
+    (sim.player_pw, sim.player_max_pw) = (25, 25);
     assert_eq!(sim.known_spells[0].0, SpellKind::ForceBolt);
 
     let cast_events = sim.step_player_action(ActionAst::Cast {
@@ -1167,7 +1169,8 @@ fn test_magic_spellcasting_and_mana() {
     assert!(heal_events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("wounds close"))));
-    assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 12);
+    // Healed up to the elf Wizard's C starting maximum, 10 + 1.
+    assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 11);
     assert_eq!(sim.player_pw, 15);
 }
 
