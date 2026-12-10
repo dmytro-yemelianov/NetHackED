@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Oracle kit: record C traces of the scenarios in scripts/oracle/scenarios.
+
+usage: record.py <scenario>...      record these into tests/oracle/traces
+       record.py --all              record every scenario
+       record.py --check <trace>... check that traces parse; print their shape
+
+Run scripts/oracle/build.sh first. The trace format is in
+tests/oracle/README.md; the script format in scripts/oracle/README.md.
+"""
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent
+SCENARIOS = KIT / "scenarios"
+TRACES = KIT.parent.parent / "tests" / "oracle" / "traces"
+ORACLE = Path(os.environ.get("NETHACKED_ORACLE",
+                             Path.home() / ".cache" / "nethacked-oracle"))
+PLAY = ORACLE / "play"
+DRIVER = ORACLE / "driver"
+LOGS = ORACLE / "logs"
+CAP = 200 * 1024
+
+OPTIONS = ("pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,"
+           "!timed_delay,!tutorial,number_pad:0,toptenwin")
+META = {"role": "Valkyrie", "race": "human", "gender": "female",
+        "align": "neutral", "runs": "1", "timeout": "30"}
+STATE = ["St", "Dx", "Co", "In", "Wi", "Ch", "hp", "hpmax", "pw", "pwmax",
+         "xl", "exp", "dlvl", "nutrition", "moves", "luck", "encumbrance"]
+HEADER = (["scenario", "role", "race", "gender", "align"] + STATE
+          + ["setup", "debug_flags"])
+ATTRS = {"strength": "St", "dexterity": "Dx", "constitution": "Co",
+         "intelligence": "In", "wisdom": "Wi", "charisma": "Ch"}
+ENCUMBRANCE = ["Unencumbered", "Burdened", "Stressed", "Strained",
+               "Overtaxed", "Overloaded"]
+PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
+              "xl": "xl", "depth": "dlvl", "nutrition": "nutrition",
+              "moves": "moves"}
+BODY_RE = re.compile(
+    r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn) .*)$")
+
+
+class RecordError(Exception):
+    pass
+
+
+def expand(name, path):
+    """Read a .script file: return (metadata, driver items)."""
+    meta, items = dict(META), []
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith(";"):
+            continue
+        if line.startswith("@"):
+            key, _, value = line[1:].partition(" ")
+            meta[key] = value.strip()
+        else:
+            items += expand_line(name, line)
+    return meta, items
+
+
+def expand_line(name, line):
+    """One script line as driver items (setup, probe, keys, repeat)."""
+    if line == "setup":
+        return ["key #", "ext wizloadlua", f"line {name}.lua"]
+    if line == "probe":
+        return ["mark probe", "key #", "ext wizloadlua", "line probe.lua",
+                "key ^X", "mark probe-end"]
+    if line.startswith("keys "):
+        return [f"key {c}" for c in line[5:]]
+    if line.startswith("repeat "):
+        _, count, inner = line.split(" ", 2)
+        return expand_line(name, inner) * int(count)
+    return [line]
+
+
+def debug_flags(lua_text):
+    """mongen and hunger as the scenario's nh.debug_flags call sets them."""
+    out = []
+    for flag in ("mongen", "hunger"):
+        m = re.search(rf"\b{flag}\s*=\s*(true|false)", lua_text)
+        out.append(f"{flag}={'off' if m and m.group(1) == 'false' else 'on'}")
+    return " ".join(out)
+
+
+def reset_playground(name):
+    for pattern in ("*wizard.*", "save/*", "bon*"):
+        for p in PLAY.glob(pattern):
+            p.unlink()
+    for f in ("record", "logfile", "xlogfile", "livelog", "perm"):
+        (PLAY / f).write_text("")
+    shutil.copy(SCENARIOS / f"{name}.lua", PLAY / f"{name}.lua")
+    shutil.copy(KIT / "probe.lua", PLAY / "probe.lua")
+
+
+def run_driver(name, trace, meta, items):
+    """Run one scenario in C; return the raw log lines."""
+    if not DRIVER.exists():
+        raise RecordError(f"no driver at {DRIVER}; run scripts/oracle/build.sh")
+    LOGS.mkdir(parents=True, exist_ok=True)
+    reset_playground(name)
+    script, log = LOGS / f"{trace}.script", LOGS / f"{trace}.log"
+    script.write_text("\n".join(items) + "\n")
+    opts = (f"{OPTIONS},role:{meta['role']},race:{meta['race']},"
+            f"gender:{meta['gender']},align:{meta['align']}")
+    env = dict(os.environ, NETHACKOPTIONS=opts, NH_RNGLOG=str(log),
+               NH_DRIVER_TIMEOUT=meta["timeout"])
+    done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],
+                          cwd=PLAY, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          timeout=int(meta["timeout"]) + 15)
+    lines = log.read_text(errors="replace").splitlines() if log.exists() else []
+    bad = [ln for ln in lines if ln.startswith("!!")]
+    if done.returncode != 0 or bad:
+        raise RecordError(f"driver exit {done.returncode}: "
+                          f"{'; '.join(bad) or 'see ' + str(log)}")
+    return lines
+
+
+def split_log(lines):
+    """Return (probes, body): probe sections and the logged lines."""
+    probes, body, probe, logging = [], [], None, False
+    for ln in lines:
+        if ln == "=== mark probe":
+            probe = []
+        elif ln == "=== mark probe-end":
+            probes.append((probe, logging or bool(body)))
+            probe = None
+        elif ln == "=== log on":
+            logging = True
+        elif ln == "=== log off":
+            logging = False
+        elif probe is not None:
+            probe.append(ln)
+        elif logging and not ln.startswith("==="):
+            body.append(ln)
+    return probes, body
+
+
+def body_line(ln):
+    """Turn a raw log line into a trace line."""
+    if ln.startswith("rng "):
+        m = re.match(r"rng \d+ (\S+=-?\d+) @(\S+)(?: (\S+:\d+))?", ln)
+        if not m:
+            raise RecordError(f"bad rng line: {ln}")
+        return f"rng {m.group(1)} @{m.group(2)} {m.group(3) or '?:0'}"
+    return ln.rstrip()
+
+
+def read_probe(lines):
+    """Hero state from the probe message and the ^X menu."""
+    state = {}
+    for ln in lines:
+        text = ln.split(" ", 1)[1] if " " in ln else ""
+        if text.startswith("probe "):
+            for k, v in (kv.split("=") for kv in text[6:].split()):
+                if k in PROBE_KEYS:
+                    state[PROBE_KEYS[k]] = v
+            continue
+        m = re.search(r"Your (\w+) is (\S+?)\.?(?:\s|$)", text)
+        if m and m.group(1) in ATTRS:
+            state[ATTRS[m.group(1)]] = m.group(2)
+        if m := re.search(r"(\d+) experience points?\b", text):
+            state["exp"] = m.group(1)
+        if "Your luck is zero" in text:
+            state["luck"] = "0"
+        elif m := re.search(r"lucky \((-?\d+)\)", text):
+            state["luck"] = m.group(1)
+        if m := re.search(r"You are (\w+) <", text):
+            if m.group(1).capitalize() in ENCUMBRANCE:
+                state["encumbrance"] = m.group(1).capitalize()
+    missing = [k for k in STATE if k not in state]
+    if missing:
+        raise RecordError(f"probe did not give {', '.join(missing)}")
+    return state
+
+
+def build_trace(trace, name, meta, lines):
+    probes, body = split_log(lines)
+    starts = [p for p, after in probes if not after]
+    if not starts:
+        raise RecordError("no probe before 'log on'")
+    head = {"scenario": trace, "role": meta["role"], "race": meta["race"],
+            "gender": meta["gender"], "align": meta["align"],
+            "setup": f"{name}.lua",
+            "debug_flags": debug_flags((SCENARIOS / f"{name}.lua").read_text())}
+    head.update(read_probe(starts[-1]))
+    header = [f"# {k}: {head[k]}" for k in HEADER]
+    ends = [p for p, after in probes if after]
+    if ends:
+        end = read_probe(ends[-1])
+        header += [f"# end-{k}: {end[k]}" for k in STATE]
+    out = [body_line(ln) for ln in body]
+    return cap_trace(header, out)
+
+
+def cap_trace(header, body):
+    text = "\n".join(header + body) + "\n"
+    full = len(text.encode())
+    if full <= CAP:
+        return text
+    header = header + [f"# truncated: the full trace was {full} bytes; "
+                       f"this file keeps the first {CAP // 1024} KB"]
+    size, kept = len(("\n".join(header) + "\n").encode()), []
+    for ln in body:
+        size += len(ln.encode()) + 1
+        if size > CAP:
+            break
+        kept.append(ln)
+    return "\n".join(header + kept) + "\n"
+
+
+def record(name):
+    path = SCENARIOS / f"{name}.script"
+    if not path.exists():
+        raise RecordError(f"no scenario {path}")
+    meta, items = expand(name, path)
+    runs = int(meta["runs"])
+    for old in TRACES.glob(f"{name}*.trace"):
+        if re.fullmatch(rf"{re.escape(name)}(-\d\d)?\.trace", old.name):
+            old.unlink()
+    TRACES.mkdir(parents=True, exist_ok=True)
+    for i in range(1, runs + 1):
+        trace = name if runs == 1 else f"{name}-{i:02d}"
+        text = build_trace(trace, name, meta, run_driver(name, trace, meta, items))
+        (TRACES / f"{trace}.trace").write_text(text)
+        print(f"{trace}.trace {len(text.encode())} bytes")
+
+
+def check(path):
+    """Parse one trace; return its shape (header keys, line kinds)."""
+    keys, kinds = [], {}
+    for n, ln in enumerate(path.read_text().splitlines(), 1):
+        if ln.startswith("# "):
+            m = re.match(r"# ([\w-]+): (.*)$", ln)
+            if not m or kinds:
+                raise RecordError(f"{path.name}:{n}: bad header line")
+            keys.append(m.group(1))
+        elif BODY_RE.match(ln):
+            kind = ln.split(" ", 1)[0]
+            kinds[kind] = kinds.get(kind, 0) + 1
+        else:
+            raise RecordError(f"{path.name}:{n}: bad body line: {ln}")
+    missing = [k for k in HEADER if k not in keys]
+    if missing:
+        raise RecordError(f"{path.name}: header lacks {', '.join(missing)}")
+    return keys, kinds
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("names", nargs="*")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    if args.check:
+        for p in args.names:
+            keys, kinds = check(Path(p))
+            print(f"{Path(p).name}: ok, {len(keys)} header keys, "
+                  + " ".join(f"{k}={v}" for k, v in sorted(kinds.items())))
+        return 0
+    names = (sorted(p.stem for p in SCENARIOS.glob("*.script"))
+             if args.all else args.names)
+    failed = []
+    for name in names:
+        try:
+            record(name)
+        except (RecordError, subprocess.TimeoutExpired) as e:
+            failed.append(name)
+            print(f"{name}: FAILED: {e}", file=sys.stderr)
+    if failed:
+        print(f"failed: {' '.join(failed)}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

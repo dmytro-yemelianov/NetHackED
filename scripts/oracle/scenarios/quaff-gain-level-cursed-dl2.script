@@ -1,0 +1,12 @@
+; quaff-gain-level-cursed-dl2: clear level 1, level-teleport to 2, set it
+; up, quaff the cursed potion (the hero rises through the ceiling to 1)
+setup
+key ^V
+line 2
+setup
+probe
+log on
+key q
+yn $
+log off
+probe

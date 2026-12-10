@@ -1,0 +1,8 @@
+; quaff-gain-level-blessed: quaff the potion
+setup
+probe
+log on
+key q
+yn $
+log off
+probe
