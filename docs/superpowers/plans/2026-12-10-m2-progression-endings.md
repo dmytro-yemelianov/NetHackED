@@ -823,8 +823,14 @@ impl AgentSession {
   `moveloop.rs`), `passive_regeneration.rs`, `actions/engrave.rs` (wipe), the
   random spawn call into `monster_generation.rs`, hunger's per-turn part,
   `crates/nethacked-i18n/src/hero.rs`
+- Start from `python3 scripts/extract/c_logic.py --card moveloop_core` (99
+  mechanics functions within two calls): port the hero-side per-turn steps,
+  and list each other one under `gaps:` with the milestone that owns it.
 - Read the sheets: `moveloop_core`, `regen_hp`, `regen_pw`, `maybe_generate_rnd_mon`,
-  `u_wipe_engr`, `wipe_engr_at`, `gethungry`, `exerper`, `exerchk` (call sites only)
+  `u_wipe_engr`, `wipe_engr_at`, `gethungry`, `exerper`, `exerchk` (call sites
+  only); `--card regen_hp` and `--card gethungry` for what they reach.
+- Use D1's dice oracle (`tests/support/isaac64.rs`, `attach_raw`) for any draw
+  helper you add.
 
 **Decisions:**
 - Hero-side per-turn order and draws as `moveloop_core`, in live play and under
@@ -859,7 +865,8 @@ impl AgentSession {
 - Modify: the eat handler (multi-turn eating), `actions/mod.rs` (the step runs an
   occupation turn by turn until it ends or is interrupted), `crates/nethacked-i18n/src/hero.rs`
 - Read the sheets: `set_occupation`, `stop_occupation`, `interrupt_occupation`,
-  `monster_nearby`, `nomul`, `eatfood`, `start_eating`
+  `monster_nearby`, `nomul`, `eatfood`, `start_eating`; `--card start_eating`
+  (9 mechanics functions) and `--card lookaround` for what they reach.
 
 **Interfaces — produces:**
 
@@ -902,6 +909,8 @@ messages. `n` as a prefix is for number_pad, which is off; it is not bound.
 ### Task T2: Terminal: status line, endings, high scores (Sonnet, lane `terminal`)
 
 **Files:** `crates/nethacked-tui/src/*`. Read A1a, A1b and A2's handoffs.
+Direction prompts map keys through `nethacked_agent::direction_for_key`, so
+`.` and `s` answer "self" (A1b); the terminal's own direction table goes.
 
 - [ ] **Step 1.** Draw `status_lines(width, show_time, show_exp)` on the two bottom
   rows; the turn counter is a display toggle key that the key map does not bind
@@ -920,6 +929,8 @@ messages. `n` as a prefix is for number_pad, which is off; it is not bound.
 ### Task W2: Browser: status line, endings, high scores (Sonnet, lane `browser`)
 
 **Files:** `crates/nethacked-wasm/src/*`, `web/play/*`. Read A1a, A1b, A2's handoffs.
+Direction prompts map keys through `nethacked_agent::direction_for_key`, so
+`.` and `s` answer "self" (A1b); the page's own direction table goes.
 
 - [ ] **Step 1.** One `status_json` export replaces the single-field getters
   (wasm `lib.rs:173-282`); `web/play/draw.js` draws the two lines; the turn
@@ -1010,14 +1021,25 @@ impl SimulationWorld {
 
 ### Task R: Review, repair, pull request
 
-- [ ] **Step 1: Review (Fable, fresh agent, main checkout).** Input: the spec, this
-  plan's Global Constraints and Review Focus, and the hand-written diff only:
+- [ ] **Step 1: Review as a Workflow (find, then refute; Fable; at most 10
+  agents).** The owner asked for it on 2026-12-10. The orchestrator loads the
+  `workflow-authoring` skill and runs one Workflow over the hand-written diff:
   `git log -p origin/main..HEAD --invert-grep --grep='^split:' --grep='^docs:' -- crates web scripts tests ':!data' ':!crates/nethacked-data/src/generated*' ':!tests/oracle/traces'`.
-  At most 40 lines, most severe first, each `file:line — defect — the input that
-  shows it`. It looks for: wrong behaviour; a ✅ row whose test does not encode
-  C; a recorded mechanic without its replay test; a draw made only under the
-  tape; a mechanic written twice; game text or rules in a frontend; C reaching
-  the product; caps broken; a Review Focus line without its test.
+  Reviewers, one per dimension, each with the spec, the Global Constraints,
+  the Review Focus and its own slice of the diff:
+  1. C fidelity: each mechanic against its port sheet (`c_logic.py --sheet`)
+     and `--card`; a recorded mechanic without its replay test; a draw made
+     only under the tape; a mechanic written twice.
+  2. Text and boundaries: every English string against
+     `data/nethack-5.0/logic-messages.tsv` or the C source; game text or rules
+     in a frontend; C reaching the product.
+  3. Tests and rows: a ✅ row whose test does not encode C; a test that pins a
+     non-C value as if it were C (A1b: the Valkyrie's AC 10 and 50 gold); a
+     Review Focus line without its test.
+  4. Saves, endings and bad input: the Review Focus lines, run as inputs.
+  Each finding goes to a separate refuter that tries to disprove it against
+  the code and C; only confirmed findings come back, at most 40 lines, most
+  severe first, each `file:line — defect — the input that shows it`.
 - [ ] **Step 2: Repair.** One fresh agent per lane with findings, on the lane's
   model, in the lane's worktree fast-forwarded to `feat/m2`. One pass; what is
   not fixed is listed.
