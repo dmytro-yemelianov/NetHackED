@@ -703,10 +703,16 @@ impl AgentSession {
 }
 ```
 
-**Decisions:** C's classic two lines with C's defaults (no turns, no experience
-points) unless the flags are set; cut to `width` as C does; conditions in C's
-order for those the sim tracks (blind, confused, stunned, hallucinating, and any
-others it has). Ukrainian labels and ranks come from i18n.
+**Decisions:**
+- C's classic two lines with C's defaults (no turns, no experience points)
+  unless the flags are set; cut to `width` as C does; conditions in C's order
+  for those the sim tracks (blind, confused, stunned, hallucinating, and any
+  others it has). Ukrainian labels and ranks come from i18n.
+- S1c adds `.` and `s` to `DIRECTION_KEYS` as `Direction::None`. A direction
+  prompt answered with it means "self" (C `getdir`: `u.dx = u.dy = u.dz = 0`):
+  commands whose C code accepts self (zap, apply, cast) pass it on; the others
+  answer as C does. Add `direction_self_keys` to `status_api.rs` or
+  `command_api.rs`.
 
 - [ ] **Step 1.** Failing tests in `status_api.rs`: `classic_lines_match_c`
   (a Valkyrie at turn 1, exact strings), `time_and_exp_flags`,
@@ -728,11 +734,12 @@ others it has). Ukrainian labels and ranks come from i18n.
   refused restore shows the engine's message and keeps the file.
 - [ ] **Step 2.** The engine's welcome replaces the terminal's own text;
   `--More--` comes from `more_label()`; `PromptKind::Page` draws the lines in a
-  full-screen window and any key answers `Cancel`; `^C` sends `Command::Quit`.
+  full-screen window and any key answers `Cancel`. `^C` keeps its present
+  behaviour until T2.
 - [ ] **Step 3.** `cargo test -p nethacked-tui -q`; a pty run: start, move, save,
   restart, continue (the report says what was seen).
 - [ ] **Step 4.** Commit. Rows: flow-ui.md B "Save game", "Restore game",
-  "Welcome message", "Quit flow" (terminal part).
+  "Welcome message" (terminal part).
 
 ### Task W1: Browser: save, restore, welcome, pages (Sonnet, lane `browser`)
 
@@ -744,7 +751,13 @@ others it has). Ukrainian labels and ranks come from i18n.
   (base64, key `nethacked.save.<name>`); the role picker offers "Continue" when
   one exists; restore deletes it; a refused restore shows the engine's message.
 - [ ] **Step 2.** Remove `web/play/strings.js`'s copies of engine text; draw
-  `Page` prompts; `^C` sends `Command::Quit`.
+  `Page` prompts.
+- [ ] **Step 2b.** In `web/js/game.js`, give the legacy page's canvas mode its
+  tiles back: W0 (`124c8ea`) replaced the hand-drawn tile art with glyph text.
+  Restore the tile drawing from that commit's parent and choose each tile from
+  the `Screen` cell's kind and character (floor, corridor, walls, doors, stairs,
+  fountain, hero, monster, object); a cell with no tile falls back to its
+  glyph; remembered cells are dimmed.
 - [ ] **Step 3.** `cargo test -p nethacked-wasm -q`; a browser run: start, save,
   reload, continue, with no console errors.
 - [ ] **Step 4.** Commit. Rows: as T1 (browser part).
@@ -766,6 +779,13 @@ others it has). Ukrainian labels and ranks come from i18n.
   `spawn_random_monster_at`; species by difficulty stays M5.
 - `regen_pw` as C, including the Wizard and encumbrance terms and the Energy
   regeneration intrinsic if Rust has it.
+- The traces were recorded with C's debug flags (`# debug_flags:` in the header;
+  `mongen` off everywhere, `hunger` off except in `rest-long`). Mirror them as
+  C has them: a `debug_mongen`/`debug_hunger` pair on the world
+  (`#[serde(default)]`, off in play, set by `oracle::hero_from_header`), read
+  exactly where C reads `iflags.debug_mongen` (`makemon.c:1168`, after the
+  draw) and `iflags.debug_hunger` (`eat.c:3167`). A live spawn has no trace:
+  give it a hand-written test.
 - Goldens will change; report each family.
 
 - [ ] **Step 1.** Failing tests in `oracle_turns.rs`: replay `rest-xl1`, `rest-xl14`,
@@ -836,7 +856,8 @@ messages. `n` as a prefix is for number_pad, which is off; it is not bound.
 - [ ] **Step 2.** On game over, drive `Command::Disclose` to `Ended`; read and write
   `<data dir>/record` through `parse_record`/`record_text` (missing or garbled
   file: start empty); write the dumplog to `<data dir>/dumplog/<name>-<turn>.txt`;
-  pass the year and date to `set_end_context`. Digits are forwarded as keys.
+  pass the year and date to `set_end_context`. `^C` sends `Command::Quit` (the
+  process exit on `^C` goes). Digits are forwarded as keys.
 - [ ] **Step 3.** `cargo test -p nethacked-tui -q`; a pty run to death and to quit,
   and at 60 columns.
 - [ ] **Step 4.** Commit. Rows: the flow-ui B and C rows A1a, A1b and A2 reported
@@ -851,7 +872,8 @@ messages. `n` as a prefix is for number_pad, which is off; it is not bound.
   counter is a display toggle.
 - [ ] **Step 2.** End flow as T2; the record in `localStorage`
   (`nethacked.record`), garbled → empty; the dumplog offered as a download; year
-  and date from the browser.
+  and date from the browser. `#quit` reaches `Command::Quit` through the key
+  map; digits are forwarded as keys.
 - [ ] **Step 3.** `cargo test -p nethacked-wasm -q`; a browser run to death and to
   quit with no console errors.
 - [ ] **Step 4.** Commit. Rows: as T2 (browser part).
@@ -866,9 +888,6 @@ The orchestrator gives you the wave's `rows:` lines.
   terminal, `W*` the browser, `O*` the oracle. A row is `✅ PRESENT` when the
   engine reports it done and, if it is player-facing, both frontends report it
   done; otherwise `🟡 PARTIAL` with the notes joined ("frontends pending").
-  At wave 0's gate only: refresh the fourth column of `flow-ui.md` section A to
-  cite the current code (`crates/nethacked-agent/src/keymap.rs` and the command
-  files), one row at a time, from `grep` results.
 - [ ] **Step 2.** Regenerate: `python3 scripts/extract/c_logic.py --join`,
   `python3 scripts/parity-summary.py`, `python3 scripts/behaviour-coverage.py`.
 - [ ] **Step 3.** `git add docs/parity data/nethack-5.0/logic-index.json`.
@@ -876,6 +895,19 @@ The orchestrator gives you the wave's `rows:` lines.
   `python3 scripts/extract/c_logic.py --check` and `bash scripts/check-doc-links.sh` pass.
 - [ ] **Step 5.** If anything is staged, commit as `docs: M2 wave <n> rows and summaries`;
   otherwise report "nothing to commit". Report the new row totals in one line.
+
+### Task C1: Evidence column (Sonnet, main checkout, at wave 0's gate, before Cw)
+
+- [ ] **Step 1.** In `docs/parity/flow-ui.md` section A, the fourth column still
+  cites pre-M1 code (`main.rs:…`, `play.js:…`). For each row, find where the
+  command lives now (`grep -n` in `crates/nethacked-agent/src/keymap.rs`,
+  `command.rs`, `commands.rs`, `getobj.rs`, `look.rs` and
+  `crates/nethacked-data/src/generated/commands.rs`) and rewrite the citation.
+  Change no status cell. A row you cannot place keeps its text and gets
+  "(pre-M1 citation)" appended.
+- [ ] **Step 2.** `bash scripts/check-doc-links.sh` and
+  `python3 scripts/parity-summary.py --check` pass. Commit as
+  `docs: flow-ui evidence after M1`. Report how many rows changed.
 
 ### Task R: Review, repair, pull request
 

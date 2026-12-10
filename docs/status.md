@@ -8,13 +8,13 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 
 | Slice | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
-| P | orchestrator | Opus | running | | |
-| O1 | oracle | Opus | todo | | kit and traces |
-| S0a | sim | Sonnet | todo | | C-named draws |
+| P | orchestrator | Opus | done | f8e1481 | branch, worktrees |
+| O1 | oracle | Opus | running | | kit and traces |
+| S0a | sim | Sonnet | running | | C-named draws |
 | S0b | sim | Opus | todo | | tape, replay, door; after O1 |
-| A0a | agent | Opus | todo | | save and restore |
+| A0a | agent | Opus | running | | save and restore |
 | A0b | agent | Opus | todo | | leftovers, welcome, pages |
-| W0 | browser | Sonnet | todo | | old canvas path |
+| W0 | browser | Sonnet | done | 124c8ea | canvas draws from Screen; tile art lost, W1 restores it |
 | Gate 0 | | | todo | | merged · Cw · pushed · CI |
 | S1a | sim | Opus | todo | | death path, end state |
 | S1b | sim | Opus | todo | | attributes |
