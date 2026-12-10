@@ -68,6 +68,8 @@ pub mod role {
     pub const WATER: u8 = 8;
     pub const MESSAGE: u8 = 9;
     pub const ACCENT: u8 = 10;
+    /// Remembered, out of sight.
+    pub const DIM: u8 = 11;
 }
 
 /// Palette index for a color role (pixel-ssh UI roles: 0 background,
@@ -80,7 +82,8 @@ pub fn palette_index(role: u8) -> u8 {
         role::GOLD | role::DOOR => 9,
         role::ITEM => 12,
         role::STAIRS | role::MESSAGE => 6,
-        role::WALL => 4,
+        role::DIM => 4,
+        role::WALL => 5,
         role::WATER => 7,
         role::ACCENT => 8,
         _ => 5,
