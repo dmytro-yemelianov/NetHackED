@@ -1,10 +1,13 @@
 //! The terminal's game loop: keys to commands on the engine's command API,
 //! its prompts asked on the top line, its messages paged with `--More--`.
 
+use crate::cursor::{position_step, PosStep};
 use crate::keys::{confirm_quit_answer, local_key, map_ukrainian_key, LocalKey};
-use crate::modals::{show_conducts_modal, show_enhance_modal, show_help_modal, show_item_list};
+use crate::modals::{
+    draw_menu_items, show_conducts_modal, show_enhance_modal, show_help_modal, show_item_list,
+};
 use crate::prompts::{answer_for_key, key_char, PromptStep};
-use crate::render::render;
+use crate::render::{render, top_width};
 use crossterm::{
     event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
     execute,
@@ -15,10 +18,8 @@ use nethacked_agent::{
     Command, Prompt, PromptKind, Reply,
 };
 use nethacked_i18n::{t, Locale, Messages};
+use nethacked_sim::Coord;
 use std::io::{self, Stdout};
-
-/// Width of the top line.
-const TOP_COLS: usize = 80;
 
 pub(crate) struct App {
     pub session: AgentSession,
@@ -58,7 +59,7 @@ fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
 
 /// Draw the map with `top` on the top line.
 fn draw(stdout: &mut Stdout, app: &App, top: &str) -> io::Result<()> {
-    render(stdout, app.session.world(), top, app.seed)
+    render(stdout, &app.session, top, app.seed, None)
 }
 
 /// The game loop: draw, read a key, handle it, until a quit.
@@ -175,7 +176,7 @@ fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<(
 /// Show a step's lines as top-line pages; a page that ends in `--More--` waits
 /// for a key, the last page stays on the top line.
 fn show_messages(stdout: &mut Stdout, app: &mut App, lines: &[String]) -> io::Result<()> {
-    let pages = pack_messages(lines, TOP_COLS, app.locale());
+    let pages = pack_messages(lines, top_width(), app.locale());
     app.message.clear();
     for (i, page) in pages.iter().enumerate() {
         if i + 1 == pages.len() {
@@ -212,21 +213,49 @@ fn show_inventory(stdout: &mut Stdout, app: &App) -> io::Result<()> {
 
 /// Ask one prompt on the top line until a key (or a line) answers it.
 fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
-    if matches!(prompt.kind, PromptKind::Text) {
-        let line = read_line(stdout, app, &prompt.text)?;
-        return Ok(line.map_or(Answer::Cancel, Answer::Text));
+    match &prompt.kind {
+        PromptKind::Text => {
+            let line = read_line(stdout, app, &prompt.text)?;
+            Ok(line.map_or(Answer::Cancel, Answer::Text))
+        }
+        PromptKind::Position => ask_position(stdout, app, &prompt.text),
+        _ => ask_key(stdout, app, prompt),
     }
+}
+
+fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
     let top = match &prompt.kind {
         PromptKind::YesNo { choices } => format!("{} [{}] ", prompt.text, choices),
         _ => prompt.text.clone(),
     };
     loop {
         draw(stdout, app, &top)?;
+        if let PromptKind::Menu { items, .. } = &prompt.kind {
+            draw_menu_items(stdout, items)?;
+        }
         match answer_for_key(&prompt.kind, read_key(stdout)?) {
             PromptStep::Answer(answer) => return Ok(answer),
             PromptStep::ShowCandidates => show_choices(stdout, app, prompt, false)?,
             PromptStep::ShowAll => show_choices(stdout, app, prompt, true)?,
             PromptStep::Ignore => {}
+        }
+    }
+}
+
+/// C `getpos`: a cursor on the map, starting on the hero.
+fn ask_position(stdout: &mut Stdout, app: &App, text: &str) -> io::Result<Answer> {
+    let world = app.session.world();
+    let mut cursor = world
+        .arena
+        .actors
+        .get(world.player_id)
+        .map_or(Coord::new_unchecked(0, 0), |p| p.coord);
+    loop {
+        render(stdout, &app.session, text, app.seed, Some(cursor))?;
+        match position_step(cursor, read_key(stdout)?) {
+            PosStep::Moved(to) => cursor = to,
+            PosStep::Picked(at) => return Ok(Answer::Position(at)),
+            PosStep::Cancelled => return Ok(Answer::Cancel),
         }
     }
 }
