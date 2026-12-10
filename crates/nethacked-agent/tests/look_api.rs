@@ -2,15 +2,18 @@
 //!
 //! C reference: `invent.c look_here`; `pickup.c check_here`; `pager.c do_look`,
 //! `dowhatis`, `doquickwhatis`, `do_screen_description`, `add_cmap_descr`,
-//! `lookat`, `look_at_monster`; `objnam.c just_an`.
+//! `lookat`, `look_at_monster`; `objnam.c just_an`; `invent.c dfeature_at`;
+//! `engrave.c read_engr_at`.
 
 use nethacked_agent::{AgentSession, Answer, Command, MenuMode, Prompt, PromptKind, Reply};
 use nethacked_arena::{ActorId, ItemLocation};
+use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
 use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId as M};
 use nethacked_i18n::t_explain;
 use nethacked_sim::{ActionAst, SimulationWorld, COLNO, ROWNO};
-use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
+use nethacked_types::{Buc, Coord, Direction, DoorState, Locale, Tile};
+use nethacked_types::{TrapRecord, TrapState, TrapType};
 
 const HERO: Coord = Coord::new_unchecked(40, 10);
 const EAST: Coord = Coord::new_unchecked(41, 10);
@@ -78,6 +81,21 @@ fn put_items(w: &mut SimulationWorld, kind: I, c: Coord, n: usize) {
         let item = w.ruleset.create_item_record_by_id(kind, loc, Buc::Uncursed);
         w.arena.spawn_item(item.unwrap());
     }
+}
+
+fn put_trap(w: &mut SimulationWorld, trap_type: TrapType, coord: Coord) {
+    let state = TrapState::Revealed;
+    let trap = TrapRecord {
+        id: 1,
+        trap_type,
+        state,
+        coord,
+    };
+    w.level.traps.insert(coord, trap);
+}
+
+fn engrave(w: &mut SimulationWorld, text: &str, medium: EngravingMedium, c: Coord) {
+    w.level.set_engraving(c, Engraving::new(text, medium));
 }
 
 fn session(w: SimulationWorld) -> AgentSession {
@@ -261,4 +279,128 @@ fn look_texts_are_translated() {
         assert!(!line.contains("dog") && !line.contains("dagger"), "{line}");
         assert!(!line.contains("jackal") && !line.contains("You "), "{line}");
     }
+}
+
+/// C `look_here`: a seen trap, then the dungeon feature (which stands in for
+/// "You see no objects here."), then the engraving (`read_engr_at`), then the
+/// objects; with several objects the engraving comes after the list.
+#[test]
+fn look_here_tells_trap_feature_and_engraving() {
+    let mut w = lit_room();
+    w.level.set_tile(HERO, Tile::Stairs { up: false });
+    assert_eq!(
+        session(w.clone()).look_here(),
+        ["There is a staircase down here."]
+    );
+    put_items(&mut w, I::DAGGER, HERO, 1);
+    let lines = session(w.clone()).look_here();
+    assert_eq!(
+        lines,
+        ["There is a staircase down here.", "You see here a dagger."]
+    );
+    // The first level's up stairs, which C marks traversed.
+    w.level.set_tile(HERO, Tile::Stairs { up: true });
+    let up = session(w).look_here();
+    assert_eq!(up[0], "There is a staircase up out of the dungeon here.");
+
+    let mut w = lit_room();
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), HERO);
+    let dust = [
+        "Something is written here in the dust.",
+        "You read: \"Elbereth\".",
+        "You see no objects here.",
+    ];
+    assert_eq!(session(w).look_here(), dust);
+
+    let mut w = lit_room();
+    put_trap(&mut w, TrapType::Arrow, HERO);
+    engrave(&mut w, "Elbereth!", EngravingMedium::Carved(5), HERO);
+    put_items(&mut w, I::DAGGER, HERO, 1);
+    let carved = [
+        "There is an arrow trap here.",
+        "Something is engraved here on the floor.",
+        "You read: \"Elbereth!\"",
+        "You see here a dagger.",
+    ];
+    assert_eq!(session(w).look_here(), carved);
+
+    let mut w = lit_room();
+    let open = Tile::Door {
+        state: DoorState::Open,
+        trapped: false,
+    };
+    w.level.set_tile(HERO, open);
+    engrave(&mut w, "x", EngravingMedium::Burned, HERO);
+    put_items(&mut w, I::DAGGER, HERO, 2);
+    let lines = session(w).look_here();
+    assert_eq!(
+        lines[..2],
+        ["There is an open door here.", "Things that are here:"]
+    );
+    let burned = [
+        "Some text has been burned into the doorway here.",
+        "You read: \"x\".",
+    ];
+    assert_eq!(lines[lines.len() - 2..], burned);
+
+    let mut w = lit_room();
+    w.level.set_tile(
+        HERO,
+        Tile::Altar {
+            align: nethacked_types::Alignment::Lawful,
+        },
+    );
+    let altar = session(w).look_here();
+    assert!(
+        altar[0].starts_with("There is an altar to ") && altar[0].ends_with(" (lawful) here."),
+        "{altar:?}"
+    );
+}
+
+/// C `pickup.c check_here`: with nothing on the square only the engraving is
+/// read; with objects `look_here` runs, pile limit included.
+#[test]
+fn stepping_reads_the_feature_and_engraving() {
+    let mut w = lit_room();
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), EAST);
+    w.level.set_tile(at(42, 10), Tile::Stairs { up: false });
+    put_items(&mut w, I::DAGGER, at(42, 10), 1);
+    w.level.set_tile(at(43, 10), Tile::Stairs { up: true });
+    w.level.set_tile(at(44, 10), Tile::Stairs { up: false });
+    put_items(&mut w, I::DAGGER, at(44, 10), 5);
+    let mut s = session(w);
+    let east = |s: &mut AgentSession| done(s.command(Command::Move(Direction::East), &[]));
+
+    let dust = east(&mut s);
+    let read = [
+        "Something is written here in the dust.",
+        "You read: \"Elbereth\".",
+    ];
+    assert_eq!(dust[dust.len() - 2..], read);
+    let one = east(&mut s);
+    let seen = ["There is a staircase down here.", "You see here a dagger."];
+    assert_eq!(one[one.len() - 2..], seen);
+    let bare = east(&mut s);
+    assert!(!bare.iter().any(|l| l.contains("staircase")), "{bare:?}");
+    let pile = east(&mut s);
+    let several = [
+        "There is a staircase down here.",
+        "There are several objects here.",
+    ];
+    assert_eq!(pile[pile.len() - 2..], several);
+}
+
+#[test]
+fn look_here_speaks_the_locale() {
+    let mut w = lit_room();
+    w.level.set_tile(HERO, Tile::Stairs { up: false });
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), HERO);
+    w.set_locale(Locale::Uk);
+    let lines = session(w).look_here();
+    let uk = [
+        "Тут є сходи вниз.",
+        "Тут щось написано в пилу.",
+        "Ви читаєте: \"Elbereth\".",
+    ];
+    assert_eq!(lines, uk);
 }

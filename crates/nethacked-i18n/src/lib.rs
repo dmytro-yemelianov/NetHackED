@@ -1787,6 +1787,74 @@ impl Messages {
         }
     }
 
+    /// C `look_here` "There is %s here." for a seen trap (`an(trapname)`) or
+    /// a dungeon feature (`dfeature_at`: "molten lava" and ice go bare).
+    /// Every feature the core has is singular (C `vtense`).
+    pub fn there_is_here(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En if what.starts_with("frozen ") || what.ends_with(" ice") => {
+                format!("There is {what} here.")
+            }
+            Locale::En => format!("There is {} here.", an(what)),
+            Locale::Uk => format!("Тут є {what}."),
+        }
+    }
+
+    /// C `dfeature_at` of an altar: "%saltar to %s (%s)" with `align_str`.
+    pub fn altar_to(god: &str, align: Alignment, high: bool, locale: Locale) -> String {
+        let align = t_align(align, locale).to_lowercase();
+        match (locale, high) {
+            (Locale::En, false) => format!("altar to {god} ({align})"),
+            (Locale::En, true) => format!("high altar to {god} ({align})"),
+            (Locale::Uk, false) => format!("вівтар {god} ({align})"),
+            (Locale::Uk, true) => format!("високий вівтар {god} ({align})"),
+        }
+    }
+
+    /// C `stairs_description` of the first level's up stairs (the hero
+    /// without the Amulet).
+    pub fn stairs_out_of_dungeon(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "staircase up out of the dungeon",
+            Locale::Uk => "сходи нагору геть із підземелля",
+        }
+    }
+
+    /// C `read_engr_at`: how an engraving of C type `kind` ("dust",
+    /// "engrave", "burn" or "mark") shows on `surface` (C `surface`); `ice`
+    /// is C `is_ice`.
+    pub fn engraving_here(kind: &str, surface: &str, ice: bool, locale: Locale) -> String {
+        let on = match locale {
+            Locale::En => surface,
+            Locale::Uk => surface_uk(surface),
+        };
+        match (locale, kind) {
+            (Locale::En, "dust") if ice => "Something is written here in the frost.".into(),
+            (Locale::En, "dust") => "Something is written here in the dust.".into(),
+            (Locale::En, "engrave") => format!("Something is engraved here on the {on}."),
+            (Locale::En, "burn") if ice => format!("Some text has been melted into the {on} here."),
+            (Locale::En, "burn") => format!("Some text has been burned into the {on} here."),
+            (Locale::En, _) => format!("There's some graffiti on the {on} here."),
+            (Locale::Uk, "dust") if ice => "Тут щось написано на інеї.".into(),
+            (Locale::Uk, "dust") => "Тут щось написано в пилу.".into(),
+            (Locale::Uk, "engrave") => format!("Тут на {on} щось вирізьблено."),
+            (Locale::Uk, "burn") if ice => format!("Тут на {on} витоплено якийсь текст."),
+            (Locale::Uk, "burn") => format!("Тут на {on} випалено якийсь текст."),
+            (Locale::Uk, _) => format!("Тут на {on} є якесь графіті."),
+        }
+    }
+
+    /// C `read_engr_at`: You("read: \"%s\"%s"), with a period unless the
+    /// text ends in `.`, `!` or `?`.
+    pub fn you_read(text: &str, locale: Locale) -> String {
+        let ends = text.chars().count() >= 2 && text.ends_with(['.', '!', '?']);
+        let stop = if ends { "" } else { "." };
+        match locale {
+            Locale::En => format!("You read: \"{text}\"{stop}"),
+            Locale::Uk => format!("Ви читаєте: \"{text}\"{stop}"),
+        }
+    }
+
     /// C `do_look` before `getpos`: "Please move the cursor to %s." when
     /// verbose (`/`), else "Pick %s." (`;`).
     pub fn pick_location(verbose: bool, locale: Locale) -> &'static str {
@@ -1904,6 +1972,22 @@ impl Messages {
     }
 }
 
+/// C `dungeon.c surface` names after "на" (locative).
+fn surface_uk(surface: &str) -> &'static str {
+    match surface {
+        "water" => "воді",
+        "ice" => "льоду",
+        "lava" => "лаві",
+        "bridge" => "мосту",
+        "altar" => "вівтарі",
+        "stairs" => "сходах",
+        "wall" => "стіні",
+        "doorway" => "порозі",
+        "floor" => "підлозі",
+        _ => "землі",
+    }
+}
+
 /// C `objnam.c an`: `s` after "a " or "an ", or bare where C uses none.
 pub fn an(s: &str) -> String {
     let lower = s.to_ascii_lowercase();
@@ -1933,6 +2017,32 @@ pub fn an(s: &str) -> String {
         }
     };
     format!("{article}{s}")
+}
+
+/// C `hacklib.c ing_suffix`: the gerund of a verb ("zap" -> "zapping",
+/// "take off" -> "taking off").
+pub fn ing_suffix(verb: &str) -> String {
+    let lower = verb.to_ascii_lowercase();
+    let particle = [" on", " off", " with"].iter().any(|t| lower.ends_with(t));
+    let (stem, onoff) = match verb.rfind(' ') {
+        Some(i) if particle => verb.split_at(i),
+        _ => (verb, ""),
+    };
+    let vowel = |c: char| "aeiouwy".contains(c);
+    let c: Vec<char> = stem.chars().collect();
+    let n = c.len();
+    let mut out = stem.to_string();
+    if stem.to_ascii_lowercase().ends_with("er") {
+        // slither + ing
+    } else if n >= 3 && !vowel(c[n - 1]) && vowel(c[n - 2]) && !vowel(c[n - 3]) {
+        out.push(c[n - 1]);
+    } else if stem.to_ascii_lowercase().ends_with("ie") {
+        out.truncate(out.len() - 2);
+        out.push('y');
+    } else if stem.ends_with('e') {
+        out.pop();
+    }
+    format!("{out}ing{onoff}")
 }
 
 /// C `objnam.c makeplural`, its regular cases: the head before " of " takes

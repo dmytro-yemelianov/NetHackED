@@ -12,6 +12,7 @@ pub mod commands;
 pub mod conducts;
 mod filters;
 pub mod getobj;
+mod here;
 pub mod jsonrpc;
 pub mod keymap;
 mod look;

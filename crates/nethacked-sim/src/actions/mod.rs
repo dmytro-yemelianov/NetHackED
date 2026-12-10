@@ -115,7 +115,7 @@ impl SimulationWorld {
                 events.extend(self.handle_zap_selected_wand(item_index, expected_item, dir, energy))
             }
             ActionAst::CancelZapSelection => events.push(GameEvent::LogMessage {
-                text: "Never mind.".into(),
+                text: nethacked_i18n::Messages::never_mind(self.locale).into(),
             }),
             ActionAst::Wish(wish_str) => events.extend(self.handle_wish(wish_str)),
             ActionAst::Pray => events.extend(self.handle_pray()),

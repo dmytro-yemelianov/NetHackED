@@ -141,6 +141,41 @@ impl Messages {
         }
     }
 
+    /// C `wield.c doquiver_core` `-` with nothing quivered.
+    pub fn no_ammo_readied_already(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You already have no ammunition readied!",
+            Locale::Uk => "У вас і так не підготовлено жодних боєприпасів!",
+        }
+    }
+
+    /// C `wield.c ready_weapon(NULL)` with nothing wielded: You("are already
+    /// %s.", empty_handed()); `gloves` is C `uarmg`.
+    pub fn already_empty_handed(gloves: bool, locale: Locale) -> &'static str {
+        match (locale, gloves) {
+            (Locale::En, true) => "You are already empty handed.",
+            (Locale::En, false) => "You are already bare handed.",
+            (Locale::Uk, true) => "Ваші руки в рукавицях і так порожні.",
+            (Locale::Uk, false) => "Ваші руки і так порожні.",
+        }
+    }
+
+    /// C `invent.c mime_action`: `-` where hands are no choice. C takes one
+    /// side of "use or apply" with `rn2(2)`; the command layer draws no RNG
+    /// and takes the first. No verb here has C's " on the " or "dip" forms.
+    pub fn mime(verb: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let word = verb.split(" or ").next().unwrap_or(verb);
+                format!("You mime {} something.", crate::ing_suffix(word))
+            }
+            Locale::Uk => {
+                let v = Self::getobj_verb(verb, locale);
+                format!("Ви вдаєте, ніби хочете {v} щось.")
+            }
+        }
+    }
+
     /// C `pray.c dosacrifice` off an altar.
     pub fn not_on_altar(locale: Locale) -> &'static str {
         match locale {

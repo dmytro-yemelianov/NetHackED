@@ -5,6 +5,7 @@
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
 
+use nethacked_core::ac::ArmorSlot;
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::magic::SpellKind;
 use nethacked_i18n::Messages;
@@ -28,7 +29,7 @@ impl AgentSession {
         let never_mind = Messages::never_mind(w.locale);
         match cmd {
             Command::Drop => self.item_arm("drop", &filters::DROP, answers, ActionAst::Drop),
-            Command::Wield => self.item_arm("wield", &filters::WIELD, answers, ActionAst::Wield),
+            Command::Wield => self.wield(answers),
             Command::Quaff => self.item_arm("quaff", &filters::DRINK, answers, ActionAst::Quaff),
             Command::Read => self.item_arm("read", &filters::READ, answers, ActionAst::Read),
             Command::Apply => self.item_arm("apply", &filters::APPLY, answers, ActionAst::Apply),
@@ -55,12 +56,25 @@ impl AgentSession {
         }
     }
 
-    /// C `getobj`: the carried index picked; `-` is not an item here.
+    /// C `getobj` for a query whose `-` mimes: the carried index picked.
     fn pick(&self, cmd: &str, q: &ItemQuery, answers: &mut Answers) -> Result<usize, Reply> {
         match ask_item(self, cmd, q, answers)? {
             ItemPick::Index(index) => Ok(index),
-            // Bare hands (wield) and emptying the quiver have no ActionAst.
             ItemPick::Hands => Err(refuse("")),
+        }
+    }
+
+    // C: wield.c dowield -> ready_weapon
+    fn wield(&self, answers: &mut Answers) -> Arm {
+        let w = self.world();
+        match ask_item(self, "wield", &filters::WIELD, answers)? {
+            ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Wield(index))),
+            // Emptying the hands has no ActionAst.
+            ItemPick::Hands if w.wielded_item.is_some() => Err(refuse("")),
+            ItemPick::Hands => {
+                let gloves = w.equipment.worn(ArmorSlot::Gloves).is_some();
+                Err(refuse(Messages::already_empty_handed(gloves, w.locale)))
+            }
         }
     }
 
@@ -140,12 +154,22 @@ impl AgentSession {
         if ids.is_empty() {
             return Err(refuse(Messages::nothing_to_ready(w.locale)));
         }
+        let quivered = w.hero.quivered_item.is_some();
+        let hands = if quivered {
+            Fit::Suggest
+        } else {
+            Fit::Downplay
+        };
         let q = ItemQuery {
-            allow_hands: w.hero.quivered_item.is_some(),
+            hands,
             ..filters::READY
         };
-        let index = self.pick("quiver", &q, answers)?;
-        Ok(Plan::Act(ActionAst::Quiver(ids[index])))
+        match ask_item(self, "quiver", &q, answers)? {
+            ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Quiver(ids[index]))),
+            // Emptying the quiver has no ActionAst.
+            ItemPick::Hands if quivered => Err(refuse("")),
+            ItemPick::Hands => Err(refuse(Messages::no_ammo_readied_already(w.locale))),
+        }
     }
 
     // C: engrave.c doengrave. Every stylus writes in the dust: the medium of
