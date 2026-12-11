@@ -133,6 +133,47 @@ fn narrow_width_cuts_without_panic() {
     }
 }
 
+/// Waits a turn; returns the step's messages.
+fn wait(s: &mut AgentSession) -> Vec<String> {
+    match s.command(Command::Wait, &[]) {
+        Reply::Done { messages, .. } => messages,
+        other => panic!("wait: {other:?}"),
+    }
+}
+
+// C: eat.c newuhs (u.uhs = FAINTED with "You faint from lack of food.",
+// unfaint back to FAINTING) and botl.c hu_stat[FAINTED] "Fainted ".
+#[test]
+fn fainted_shows_on_the_status_line() {
+    let mut s = valkyrie();
+    let w = s.world_mut();
+    w.moveloop.debug_hunger = false;
+    w.player_nutrition = 2;
+    wait(&mut s);
+    assert_eq!(s.status().hunger, "Weak");
+    assert_eq!(wait(&mut s), ["You faint from lack of food."]);
+    assert!(s.world().fainted());
+    assert_eq!(s.status().hunger, "Fainted");
+    let [_, two] = s.status_lines(80, false, false);
+    assert!(two.ends_with("Xp:1   Fainted"), "{two}");
+    s.set_locale(Locale::Uk).unwrap();
+    assert_eq!(s.status().hunger, "Непритомний");
+    s.set_locale(Locale::En).unwrap();
+    let mut woke = false;
+    for _ in 0..12 {
+        if wait(&mut s)
+            .iter()
+            .any(|m| m == "You regain consciousness.")
+        {
+            woke = true;
+            break;
+        }
+    }
+    assert!(woke);
+    assert!(!s.world().fainted());
+    assert_eq!(s.status().hunger, "Fainting");
+}
+
 #[test]
 fn ukrainian_status_differs() {
     let mut s = valkyrie();

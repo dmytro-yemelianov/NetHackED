@@ -65,6 +65,7 @@ impl Messages {
             "Hungry" => "Голодний",
             "Weak" => "Слабкий",
             "Fainting" => "Млість",
+            "Fainted" => "Непритомний",
             "Starved" => "Виголоджений",
             "Burdened" => "Обтяжений",
             "Stressed" => "Напружений",

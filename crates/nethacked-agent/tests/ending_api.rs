@@ -13,13 +13,14 @@ use nethacked_agent::{
     insert_entry, parse_record, record_text, AgentSession, Answer, Command, EndSummary, PromptKind,
     Reply, TopTenEntry,
 };
-use nethacked_arena::ItemLocation;
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::ItemKindId;
 use nethacked_sim::actions::equipment::Dressing;
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR, A_WIS};
 use nethacked_sim::{
-    CharacterConfig, EndHow, Gender, Killer, RaceId, RoleId, SimulationWorld, StoredLevel, Tile,
+    CharacterConfig, EndHow, Gender, Killer, RaceId, RoleId, SimulationWorld, SpellKind,
+    StoredLevel, Tile,
 };
 use nethacked_types::{Alignment, BranchId, Buc, Locale};
 
@@ -679,4 +680,193 @@ fn score_list_names_the_planes() {
     );
     let uk = planes(Locale::Uk);
     assert!(!uk.contains(" on the "), "{uk}");
+}
+
+// ---- K2: the score's valuables, the dumplog's time and spells ----
+
+/// Carries `n` of `kind` at `at` and returns the item.
+fn put(w: &mut SimulationWorld, kind: ItemKindId, n: u32, at: ItemLocation) -> ItemId {
+    let mut item = w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed);
+    let item = item.as_mut().expect("item kind");
+    item.quantity = n;
+    w.arena.spawn_item(item.clone())
+}
+
+/// The escape trace's hero, changed by `f`, climbed out of the dungeon.
+fn escaped_with(f: impl FnOnce(&mut SimulationWorld)) -> AgentSession {
+    let t = oracle::load("escape-dl1");
+    let mut w = hero(&t);
+    f(&mut w);
+    let at = w.arena.actors[w.player_id].coord;
+    w.level.set_tile(at, Tile::Stairs { up: true });
+    let mut s = session(w);
+    s.command(Command::Up, &[Answer::YesNo('y')]);
+    s
+}
+
+// C: end.c really_done (ESCAPED): get_valuables over the inventory and
+// container contents (artifacts left out, every glass in one slot),
+// u.urexp += count * oc_cost, then sort_valuables (most first) and the
+// "%8ld %s (worth %ld %s)," lines after the points line. The trace's
+// escape has 0 points; ruby 3500, emerald 2500, jacinth 3250, both amulets
+// 150 and glass 0 (objects.h).
+#[test]
+fn escape_counts_and_lists_valuables_as_c() {
+    let mut s = escaped_with(|w| {
+        let me = ItemLocation::CarriedBy(w.player_id);
+        put(w, ItemKindId::JACINTH, 1, me.clone());
+        put(w, ItemKindId::RUBY, 2, me.clone());
+        put(w, ItemKindId::WORTHLESS_RED_GLASS, 3, me.clone());
+        put(w, ItemKindId::EMERALD, 2, me.clone());
+        put(w, ItemKindId::AMULET_VERSUS_POISON, 1, me.clone());
+        let sack = put(w, ItemKindId::SACK, 1, me.clone());
+        put(
+            w,
+            ItemKindId::AMULET_OF_ESP,
+            1,
+            ItemLocation::InContainer(sack),
+        );
+        put(
+            w,
+            ItemKindId::WORTHLESS_BLUE_GLASS,
+            1,
+            ItemLocation::InContainer(sack),
+        );
+        let eye = put(w, ItemKindId::ART_EYE_OF_THE_AETHIOPICA, 1, me);
+        assert!(w.arena.items.get(eye).unwrap().artifact_id.is_some());
+    });
+    let (_, pages, summary) = disclose_all(&mut s);
+    assert_eq!(summary.score, 15_550);
+    assert!(
+        summary.record_line.starts_with("5.0.0 15550 "),
+        "{}",
+        summary.record_line
+    );
+    let window = end_window(&pages);
+    let at = window
+        .iter()
+        .position(|l| l.starts_with("You escaped"))
+        .unwrap();
+    let expected = [
+        "You escaped from the dungeon with 15550 points,",
+        "       4 worthless pieces of colored glass,",
+        "       2 rubies (worth 7000 zorkmids),",
+        "       2 emeralds (worth 5000 zorkmids),",
+        "       1 jacinth stone (worth 3250 zorkmids),",
+        "       1 amulet of ESP (worth 150 zorkmids),",
+        "       1 amulet versus poison (worth 150 zorkmids),",
+        "and 0 pieces of gold, after 2 moves.",
+    ];
+    assert_eq!(window[at..at + expected.len()], expected);
+    for line in expected {
+        assert!(summary.dumplog.contains(&format!("{line}\n")), "{line}");
+    }
+}
+
+// C: end.c really_done: valuables count only for ESCAPED and ASCENDED.
+#[test]
+fn a_death_counts_no_valuables() {
+    let mut s = died_with(|w| {
+        let me = ItemLocation::CarriedBy(w.player_id);
+        put(w, ItemKindId::RUBY, 2, me);
+    });
+    let (_, _, summary) = disclose_all(&mut s);
+    assert_eq!(summary.score, 0);
+    assert!(!summary.dumplog.contains("rubies"));
+}
+
+#[test]
+fn ukrainian_valuables_lines() {
+    let mut s = escaped_with(|w| {
+        let me = ItemLocation::CarriedBy(w.player_id);
+        put(w, ItemKindId::RUBY, 2, me.clone());
+        put(w, ItemKindId::WORTHLESS_RED_GLASS, 1, me);
+    });
+    s.set_locale(Locale::Uk).unwrap();
+    let (_, _, summary) = disclose_all(&mut s);
+    let d = summary.dumplog;
+    assert!(
+        d.contains("       2 шт. рубін (вартістю 7000 золотих),\n"),
+        "{d}"
+    );
+    assert!(
+        d.contains("       1 шт. нікчемного кольорового скла,\n"),
+        "{d}"
+    );
+}
+
+// C: end.c dump_everything: "Game began %4.4s-%2.2s-%2.2s %2.2s:%2.2s:%2.2s,
+// ended ...". The session keeps no start time, so the start is the date.
+#[test]
+fn dumplog_writes_the_end_time() {
+    let dates = |s: &mut AgentSession| {
+        let (_, _, summary) = disclose_all(s);
+        let line = summary
+            .dumplog
+            .lines()
+            .find(|l| l.starts_with("Game began"));
+        line.unwrap().to_string()
+    };
+    let mut s = died();
+    assert_eq!(dates(&mut s), "Game began 2026-12-10, ended 2026-12-10.");
+    s.set_end_time(142_305);
+    let with_time = "Game began 2026-12-10, ended 2026-12-10 14:23:05.";
+    assert_eq!(dates(&mut s), with_time);
+    // The context set later keeps the time.
+    s.set_end_context(2026, 20_261_210, Vec::new());
+    assert_eq!(dates(&mut s), with_time);
+    s.set_end_time(90_005);
+    assert_eq!(
+        dates(&mut s),
+        "Game began 2026-12-10, ended 2026-12-10 09:00:05."
+    );
+    // No clock shows 24:61:00: the time is unknown again.
+    s.set_end_time(246_100);
+    assert_eq!(dates(&mut s), "Game began 2026-12-10, ended 2026-12-10.");
+}
+
+// C: end.c dump_everything: enlightenment, a blank line, (the gamelog,)
+// then spell.c show_spells: "You didn't know any spells." and a blank line.
+#[test]
+fn dumplog_says_no_spells_as_c() {
+    let mut s = died();
+    let (_, _, summary) = disclose_all(&mut s);
+    let spells = "\n\nYou didn't know any spells.\n\nVoluntary challenges:\n";
+    assert!(summary.dumplog.contains(spells), "{}", summary.dumplog);
+
+    let mut s = died();
+    s.set_locale(Locale::Uk).unwrap();
+    let (_, _, summary) = disclose_all(&mut s);
+    assert!(summary
+        .dumplog
+        .contains("\nВи не знали жодного закляття.\n\n"));
+
+    // A caster's lines need the engine's spell failure and retention: no
+    // section rather than a wrong one.
+    let mut s = died_with(|w| w.known_spells.push((SpellKind::ForceBolt, 20_000)));
+    let (_, _, summary) = disclose_all(&mut s);
+    assert!(!summary.dumplog.contains("know any spells"));
+}
+
+// C: topten.c formatkiller: ", while %s" with gm.multi_reason while multi < 0;
+// eat.c newuhs names fainting "fainted from lack of food".
+#[test]
+fn record_death_says_while_fainted() {
+    let t = oracle::load("die-jackal-dywypi");
+    let mut w = hero(&t);
+    w.moveloop.debug_hunger = false;
+    w.player_nutrition = 2;
+    let mut s = session(w);
+    for _ in 0..2 {
+        s.command(Command::Wait, &[]);
+    }
+    assert_eq!(s.world().multi_reason(), Some("fainted from lack of food"));
+    s.world_mut().end_game(EndHow::Died, Killer::an("jackal"));
+    let (_, _, summary) = disclose_all(&mut s);
+    let death = "wizard,killed by a jackal, while fainted from lack of food\n";
+    assert!(
+        summary.record_line.ends_with(death),
+        "{}",
+        summary.record_line
+    );
 }
