@@ -103,9 +103,6 @@ impl SimulationWorld {
             ActionAst::Ascend => events.extend(self.handle_ascend()),
             ActionAst::PickUp => events.extend(self.handle_pickup()),
             ActionAst::Drop(idx) => events.extend(self.handle_drop(idx)),
-            ActionAst::Wield(idx) => events.extend(self.handle_wield(idx)),
-            ActionAst::Wear(idx) => events.extend(self.handle_dressing(idx, true)),
-            ActionAst::Remove(idx) => events.extend(self.handle_dressing(idx, false)),
             ActionAst::PutInContainer {
                 item_index,
                 container_index,
@@ -152,8 +149,6 @@ impl SimulationWorld {
             ActionAst::PriceCheck(idx) => events.extend(self.handle_price_check(idx)),
             ActionAst::Donate(amt) => events.extend(self.handle_donate(amt)),
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
-            ActionAst::Quiver(idx) => events.extend(self.handle_quiver(idx)),
-            ActionAst::Fire(dir) => events.extend(self.handle_fire(dir)),
             ActionAst::Mount(actor_id) => events.extend(self.handle_mount(actor_id)),
             ActionAst::Dismount => events.extend(self.handle_dismount()),
             ActionAst::Search => events.extend(self.handle_search()),
@@ -161,6 +156,18 @@ impl SimulationWorld {
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
+            other => self.dispatch_equipment(other, events),
+        }
+    }
+
+    /// Runs one command of wearing, wielding, throwing and the skills.
+    fn dispatch_equipment(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
+        match action {
+            ActionAst::Wield(idx) => events.extend(self.wield(idx)),
+            ActionAst::Wear(idx) => events.extend(self.wear(idx)),
+            ActionAst::Remove(idx) => events.extend(self.take_off(idx)),
+            ActionAst::Quiver(idx) => events.extend(self.quiver(idx)),
+            ActionAst::Fire(dir) => events.extend(self.fire(dir)),
             other => debug_assert!(false, "{other:?} belongs to dispatch"),
         }
     }
