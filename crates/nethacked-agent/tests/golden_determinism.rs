@@ -34,9 +34,9 @@
 //! combat: 6 of 1149 fights, the Valkyrie's cold resistance against the four
 //! liches, the ice troll and the ice devil. Reverting that call alone
 //! restores all 16.
-//! Unintended changes fail.
 //! Bestiary combat was rebaselined on 2026-12-11 for M3 B1: peace_minded's
 //! Erinys and minion steps (makemon.c:2280-2281, 2298-2299) take no draw.
+//! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
 use nethacked_data::roles::{get_role, Gender, RaceId, RoleId};
