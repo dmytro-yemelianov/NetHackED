@@ -92,6 +92,9 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F50 | `fall_asleep` callers eat.c:2595, mhitu.c:1862, potion.c:909, spell.c:491, trap.c:1575, zap.c:2864, :4461 | — | Those sleep sources have no engine counterpart | port | open |
 | F51 | detect.c:2056 hidden corridors (SCORR) in `dosearch0` | sim/src/actions/mod.rs:327 | Search finds no hidden corridors | port | later M6 |
 | F52 | pickup.c:1636-1696 `carry_count` partial stacks and messages, gold weight rounding | sim/src/actions/inventory.rs:69 | The old "You are carrying too much to pick that up." stays | port | later M4 |
+| F53 | wield.c:129-134, 380, 756 `gu.unweapon` "bashing" line | sim/src/wield.rs:91, 193, 286; wield/tool.rs:17 | No "You begin bashing monsters with ..." line; needs a hero flag | port | open |
+| F54 | uhitm.c `u.udaminc`, dothrow.c:2036 `u.uhitinc` (rings of increase damage and accuracy) | sim/src/uhitm.rs:260; throw/thit.rs:42 | Melee and thrown hits ignore the two ring bonuses; S4 adds the fields, the reads are in the weapons lane | port | gate 1 repair |
+| F55 | dothrow.c:23, 115, 2656 `throw_gold` | sim/src/throw/volley.rs:28 | Throwing gold is not modelled | port | later M5 |
 
 ## Tools and generated data
 
@@ -124,6 +127,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A8 | sim | C names with no engine counterpart, so skeletons keep `todo!` there: `levl[x][y].typ` and terrain constants; `m_at`, `t_at`, `sobj_at`, `u_at`, `isok`, `on_level`, `which_armor`, `carried`; `cansee`, `canseemon`, `canspotmon`; `u.uswallow`, `u.ustuck`, `u.usteed`, `u.utraptype`, `u.uz`, `u.dx`/`u.dy`, `u.umoved`, `u.usleep`, `u.uenpeak`, `u.ulevelpeak`, `u.mh`/`u.mhmax`; `mtmp->data`, `mtmp->mtrapped`, `mons[PM_X]`, `DEADMONSTER`, `nohands`, `verysmall`, `is_rider`; `Monnam`/`mon_nam`, `body_part`, `hliquid`, `Role_if`, `disp.botl` (list in scripts/plan/SKELETON.md) | api | open (each lands with the slice that ports its first user; then add it to c_rust_map.toml) |
 | A9 | sim `warnings()`, `canspotself()` (props/effects.rs:205-238) | Computed, but no frontend draws the warning digits or hides an unseen hero | api | Commands batch (A1/A2), then Terminal and Browser |
 | A10 | sim `pickup_question()` | C's burden question before `,`; the engine never asks it, the caller must (n or q means no `PickUp`) | api | Commands batch (A2) |
+| A11 | sim owner runtime `default_commands.rs:971, 992` | The owner runtime's Fire still runs the old InventoryAction::Fire and its Throw is Unsupported; the engine's dofire and throw are not reached there | api | open (owner runtime is behind the off-by-default feature) |
+| A12 | agent `Command::Throw` | Still answers not_yet; the engine's `throw` and `fireassist` plans need A2's prompts | api | Commands batch (A2) |
 
 ## Oracle limits (not bugs)
 
