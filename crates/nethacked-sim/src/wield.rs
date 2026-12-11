@@ -66,4 +66,40 @@ impl SimulationWorld {
         }
         events
     }
+
+    /// `w -`: empty the hands. Not yet: no time passes.
+    // C: wield.c dowield
+    pub(crate) fn wield_hands(&mut self) -> Vec<GameEvent> {
+        self.not_yet()
+    }
+
+    /// `w` of part of a stack. Not yet: no time passes.
+    // C: wield.c dowield
+    pub(crate) fn wield_count(&mut self, _item: usize, _count: u32) -> Vec<GameEvent> {
+        self.not_yet()
+    }
+
+    /// `Q -`: empty the quiver. Not yet: no time passes.
+    // C: wield.c dowieldquiver
+    pub(crate) fn quiver_empty(&mut self) -> Vec<GameEvent> {
+        self.not_yet()
+    }
+
+    /// `Q` of part of a stack. Not yet: no time passes.
+    // C: wield.c dowieldquiver
+    pub(crate) fn quiver_count(&mut self, _item: SlotId, _count: u32) -> Vec<GameEvent> {
+        self.not_yet()
+    }
+
+    /// `x`: swap the wielded and the alternate weapon. Not yet: no time passes.
+    // C: wield.c doswapweapon
+    pub(crate) fn swap_weapon(&mut self) -> Vec<GameEvent> {
+        self.not_yet()
+    }
+
+    /// `X`: two-weapon combat. Not yet: no time passes.
+    // C: wield.c dotwoweapon
+    pub(crate) fn two_weapon(&mut self) -> Vec<GameEvent> {
+        self.not_yet()
+    }
 }

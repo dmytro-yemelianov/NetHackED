@@ -142,8 +142,14 @@ pub struct ItemPatch {
     /// C `oc_delay` override; explicit zero disables a base definition's delay.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub oc_delay: Option<u32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub worn_property: Option<nethacked_data::items::WornProperty>,
+    /// C `oc_oprop`; the pack key is `worn_property` (`oprop` is read too).
+    #[serde(
+        rename = "worn_property",
+        alias = "oprop",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub oprop: Option<nethacked_data::Prop>,
     /// Explicitly clear inherited worn metadata; combining with a value is rejected.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub clear_worn_property: bool,

@@ -8,6 +8,18 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
+    /// `t`: throw the carried item at `item`, at most `shotlimit` of a
+    /// volley. Not yet: no time passes.
+    // C: dothrow.c dothrow
+    pub(crate) fn throw(
+        &mut self,
+        _item: usize,
+        _shotlimit: Option<u32>,
+        _dir: Direction,
+    ) -> Vec<GameEvent> {
+        self.not_yet()
+    }
+
     /// `f`: fire the quivered item toward `dir`.
     // C: dothrow.c dofire
     pub(crate) fn fire(&mut self, dir: Direction) -> Vec<GameEvent> {

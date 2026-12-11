@@ -2,8 +2,10 @@
 
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_types::ItemClass;
+use nethacked_types::{ItemClass, Skill};
 use serde::{Deserialize, Serialize};
+
+use crate::props::Prop;
 
 /// Wand direction class (C `oc_dir`, `include/objects.h:1445-1500`): `NODIR` wands
 /// need no aim, `IMMEDIATE` wands affect the first target hit, `RAY` wands fire a beam.
@@ -13,14 +15,6 @@ pub enum WandDir {
     NoDir,
     Immediate,
     Ray,
-}
-
-/// Supported C `oc_oprop` worn source. Other property families are not modeled.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "snake_case")]
-pub enum WornProperty {
-    FireResistance,
 }
 
 /// Declarative specification of an item archetype (values from C `include/objects.h`).
@@ -51,8 +45,9 @@ pub struct ItemArchetype {
     /// C `oc_delay`: class-specific use delay (including dressing armor).
     #[serde(default)]
     pub oc_delay: u32,
+    /// C `oc_oprop`: the property the object gives when worn or wielded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub worn_property: Option<WornProperty>,
+    pub oprop: Option<Prop>,
     /// C material (`objclass.h` `obj_material_types`), lowercase.
     pub material: &'static str,
     /// C `a_can` (armor `oc2`): magic cancellation 0..=3; 0 for non-armor.
@@ -76,6 +71,12 @@ pub fn get_item_archetype(id: ItemKindId) -> &'static ItemArchetype {
 /// C `objects[].oc_skill` of `id`: the `P_*` name and whether C negates it.
 pub fn item_skill(id: ItemKindId) -> Option<(&'static str, bool)> {
     ITEM_SKILLS[id.index()]
+}
+
+/// C `objects[].oc_skill` of `id` as a [`Skill`], and whether C negates it
+/// (ammunition and missiles); `None` is C's `P_NONE`.
+pub fn item_skill_id(id: ItemKindId) -> Option<(Skill, bool)> {
+    ITEM_SKILL_IDS[id.index()]
 }
 
 /// Look up a static archetype by its catalog name.

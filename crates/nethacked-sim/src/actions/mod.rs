@@ -168,8 +168,31 @@ impl SimulationWorld {
             ActionAst::Remove(idx) => events.extend(self.take_off(idx)),
             ActionAst::Quiver(idx) => events.extend(self.quiver(idx)),
             ActionAst::Fire(dir) => events.extend(self.fire(dir)),
+            ActionAst::PutOn { item, hand } => events.extend(self.put_on(item, hand)),
+            ActionAst::TakeOff(idx) => events.extend(self.take_off_worn(idx)),
+            ActionAst::TakeOffAll(items) => events.extend(self.take_off_all(items)),
+            ActionAst::WieldHands => events.extend(self.wield_hands()),
+            ActionAst::WieldCount { item, count } => events.extend(self.wield_count(item, count)),
+            ActionAst::QuiverEmpty => events.extend(self.quiver_empty()),
+            ActionAst::QuiverCount { item, count } => events.extend(self.quiver_count(item, count)),
+            ActionAst::Swap => events.extend(self.swap_weapon()),
+            ActionAst::TwoWeapon => events.extend(self.two_weapon()),
+            ActionAst::Throw {
+                item,
+                shotlimit,
+                dir,
+            } => events.extend(self.throw(item, shotlimit, dir)),
+            ActionAst::Enhance(skill) => events.extend(self.enhance(skill)),
             other => debug_assert!(false, "{other:?} belongs to dispatch"),
         }
+    }
+
+    /// The engine's line for a command whose rules are not built yet; no
+    /// time passes.
+    pub(crate) fn not_yet(&self) -> Vec<GameEvent> {
+        vec![GameEvent::LogMessage {
+            text: nethacked_i18n::Messages::not_yet(self.locale).into(),
+        }]
     }
 
     /// `#untrap` on a known trap.

@@ -6,8 +6,10 @@
 mod commands;
 mod ending;
 mod endpages;
+mod equipment;
 mod hero;
 mod status;
+mod weapons;
 
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};

@@ -1,4 +1,4 @@
-use nethacked_data::{items::WornProperty, ItemKindId as K, Ruleset};
+use nethacked_data::{ItemKindId as K, Prop, Ruleset};
 use nethacked_pack::{
     build_from_files, load_nhpack_bytes, nhpack_to_bytes, ruleset_hash, PackFiles,
 };
@@ -17,20 +17,14 @@ fn files(patch: &str) -> PackFiles {
 #[test]
 fn authored_omission_preserves_source_clear_removes_source_and_conflict_rejects() {
     for (patch, expected) in [
-        ("", Some(WornProperty::FireResistance)),
+        ("", Some(Prop::FireRes)),
         ("clear_worn_property=true", None),
-        (
-            "worn_property='fire_resistance'",
-            Some(WornProperty::FireResistance),
-        ),
+        ("worn_property='fire_resistance'", Some(Prop::FireRes)),
     ] {
         let (pack, _) = build_from_files(&files(patch)).unwrap();
         let (loaded, _, _) = load_nhpack_bytes(&nhpack_to_bytes(&pack)).unwrap();
         assert_eq!(
-            loaded
-                .item_by_id(K::RED_DRAGON_SCALE_MAIL)
-                .unwrap()
-                .worn_property,
+            loaded.item_by_id(K::RED_DRAGON_SCALE_MAIL).unwrap().oprop,
             expected
         );
         assert_eq!(ruleset_hash(&loaded), pack.hash);
@@ -76,10 +70,7 @@ fn absent_property_preserves_captured_pre_p07_export_hash_and_old_bundle() {
         serde_json::json!({"format":1,"manifest":legacy.manifest,"ruleset":json,"hash":old_hash});
     let (loaded, _, _) = load_nhpack_bytes(&serde_json::to_vec(&bundle).unwrap()).unwrap();
     assert_eq!(
-        loaded
-            .item_by_id(K::RED_DRAGON_SCALE_MAIL)
-            .unwrap()
-            .worn_property,
+        loaded.item_by_id(K::RED_DRAGON_SCALE_MAIL).unwrap().oprop,
         None
     );
     assert_eq!(ruleset_hash(&loaded), old_hash);
@@ -104,8 +95,8 @@ fn exported_custom_property_and_clear_schema_roundtrip() {
     let (loaded, _, _) = load_nhpack_bytes(&nhpack_to_bytes(&pack)).unwrap();
     assert_eq!(loaded.item("owned custom suit").unwrap().id, None);
     assert_eq!(
-        loaded.item("owned custom suit").unwrap().worn_property,
-        Some(WornProperty::FireResistance)
+        loaded.item("owned custom suit").unwrap().oprop,
+        Some(Prop::FireRes)
     );
     #[cfg(feature = "schema")]
     {
@@ -117,4 +108,14 @@ fn exported_custom_property_and_clear_schema_roundtrip() {
             .unwrap()
             .contains(&"worn_property".into()));
     }
+}
+#[test]
+fn worn_property_key_still_loads() {
+    // The old pack key and value read as C's `oc_oprop` FIRE_RES (prop.h:15).
+    let (pack, _) = build_from_files(&files("worn_property='fire_resistance'")).unwrap();
+    let def = pack.ruleset.item_by_id(K::RED_DRAGON_SCALE_MAIL).unwrap();
+    assert_eq!(def.oprop, Some(Prop::FireRes));
+    let (pack, _) = build_from_files(&files("oprop='cold_res'")).unwrap();
+    let def = pack.ruleset.item_by_id(K::RED_DRAGON_SCALE_MAIL).unwrap();
+    assert_eq!(def.oprop, Some(Prop::ColdRes));
 }

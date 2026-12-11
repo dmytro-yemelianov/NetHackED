@@ -242,9 +242,9 @@ pub struct ItemDef {
     /// Zero is omitted to preserve legacy canonical JSON and hashes.
     #[serde(default, skip_serializing_if = "is_zero_weight")]
     pub oc_delay: u32,
-    /// Owned worn source; absent metadata never falls back to catalog identity.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub worn_property: Option<crate::items::WornProperty>,
+    /// C `oc_oprop`, owned; absent never falls back to the catalog. Wire key `worn_property`.
+    #[serde(rename = "worn_property", skip_serializing_if = "Option::is_none")]
+    pub oprop: Option<crate::props::Prop>,
     /// Armor slot and C base AC (from `nethacked_core::ac` table); `None` for non-armor.
     pub armor: Option<ArmorDef>,
     /// Missing metadata preserves the old fixed factory behavior and hash.
@@ -292,9 +292,9 @@ struct ItemDefWire {
     /// Zero is omitted to preserve legacy canonical JSON and hashes.
     #[serde(default, skip_serializing_if = "is_zero_weight")]
     pub oc_delay: u32,
-    /// Owned worn source; absent metadata never falls back to catalog identity.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub worn_property: Option<crate::items::WornProperty>,
+    /// C `oc_oprop`, owned; absent never falls back to the catalog. Wire key `worn_property`.
+    #[serde(rename = "worn_property", skip_serializing_if = "Option::is_none")]
+    pub oprop: Option<crate::props::Prop>,
     /// Armor slot and C base AC (from `nethacked_core::ac` table); `None` for non-armor.
     pub armor: Option<ArmorDef>,
     /// Missing metadata preserves the old fixed factory behavior and hash.
@@ -326,7 +326,7 @@ impl From<ItemDefWire> for ItemDef {
             wand_dir: w.wand_dir,
             nutrition: w.nutrition,
             oc_delay: w.oc_delay,
-            worn_property: w.worn_property,
+            oprop: w.oprop,
             armor: w.armor,
             initialization: w.initialization,
             generation_weight: w.generation_weight.unwrap_or_default(),
@@ -352,7 +352,7 @@ impl From<ItemDef> for ItemDefWire {
             wand_dir: d.wand_dir,
             nutrition: d.nutrition,
             oc_delay: d.oc_delay,
-            worn_property: d.worn_property,
+            oprop: d.oprop,
             armor: d.armor,
             initialization: d.initialization,
             generation_weight: (!d.generation_weight_missing || d.generation_weight != 0)
@@ -1066,7 +1066,7 @@ fn build_vanilla_ruleset() -> Ruleset {
                 wand_dir: arch.wand_dir,
                 nutrition: arch.nutrition,
                 oc_delay: arch.oc_delay,
-                worn_property: arch.worn_property,
+                oprop: arch.oprop,
                 armor,
                 initialization: arch.initialization,
                 generation_weight: arch.prob,

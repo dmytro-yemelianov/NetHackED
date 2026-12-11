@@ -304,10 +304,7 @@ fn genuine_interruption_clears_don_preserves_doff_and_intrinsic_then_retry_works
 }
 #[test]
 fn owned_renamed_custom_and_explicit_clear_metadata_survive_full_midoperation_save() {
-    for property in [
-        None,
-        Some(nethacked_data::items::WornProperty::FireResistance),
-    ] {
+    for property in [None, Some(nethacked_data::Prop::FireRes)] {
         for custom in [false, true] {
             for removing in [false, true] {
                 let mut sim = world();
@@ -318,7 +315,7 @@ fn owned_renamed_custom_and_explicit_clear_metadata_survive_full_midoperation_sa
                     .find(|d| d.id == Some(ItemKindId::RED_DRAGON_SCALE_MAIL))
                     .unwrap();
                 def.name = "owned coat".into();
-                def.worn_property = property;
+                def.oprop = property;
                 if custom {
                     def.id = None;
                 }

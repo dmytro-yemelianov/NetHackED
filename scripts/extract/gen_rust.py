@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "nethack-5.0"
 OUT = ROOT / "crates" / "nethacked-data" / "src" / "generated"
+TYPES_OUT = ROOT / "crates" / "nethacked-types" / "src" / "generated"
 
 
 def die(msg):
@@ -270,7 +271,7 @@ def item_entry(variant, name, o, artifact=None):
         nutrition: {o['nutrition']},
         prob: {0 if artifact else o['prob']},
         oc_delay: {o['delay']},
-        worn_property: {'Some(WornProperty::FireResistance)' if o.get('property') == 'fire_res' else 'None'},
+        oprop: {f"Some(Prop::{camel_c(o['property'])})" if o.get('property') else 'None'},
         material: {rs(o.get('material', 'none'))},
         magic_cancellation: {o['oc2'] if armor else 0},
         armor_slot: {f"Some(ArmorSlot::{pick(SLOT, o['armor_slot'], w)})" if armor else 'None'},
@@ -281,7 +282,7 @@ def item_entry(variant, name, o, artifact=None):
 """
 
 
-def render_items(objs, arts, colors):
+def render_items(objs, arts, colors, skill_vars):
     by_id = {o["id"]: o for o in objs}
     rows = [(o["id"], object_name(o), o, None) for o in objs if "name" in o]  # unnamed = extra scroll labels
     rows += [("ART_" + a["id"], a["name"], by_id[a["base"]], a) for a in arts]
@@ -294,8 +295,19 @@ def render_items(objs, arts, colors):
             "/// and whether C negates it (ammunition and missiles); `None` is `P_NONE`.\n"
             "pub static ITEM_SKILLS: &[Option<(&str, bool)>] = &[\n"
             + "".join(item_skill(r[2]) for r in rows) + "];\n"
+            + "\n/// C `objects[].oc_skill` by id as a [`Skill`](nethacked_types::Skill) and whether C\n"
+            "/// negates it (ammunition and missiles); `None` is `P_NONE`.\n"
+            "pub static ITEM_SKILL_IDS: &[Option<(nethacked_types::Skill, bool)>] = &[\n"
+            + "".join(item_skill_id(r[2], skill_vars) for r in rows) + "];\n"
             + color_table("ITEM_COLORS", "C `objects[].oc_color` (an artifact: its base object's)",
                           [r[2] for r in rows], colors))
+
+
+def item_skill_id(o, skill_vars):
+    if "skill" not in o:
+        return "    None,\n"
+    var = pick(skill_vars, o["skill"].upper(), o["src"])
+    return f"    Some((nethacked_types::Skill::{var}, {str(o.get('skill_is_ammo', False)).lower()})),\n"
 
 
 def item_skill(o):
@@ -357,6 +369,156 @@ def render_roles(roles, races):
         out += (f"    RaceStats {{ noun: {rs(r['noun'])}, adjective: {rs(r['adjective'])}, abilities: {abilities(r)}, "
                 f"attr_min: {arr(r['attr_min'])}, attr_max: {arr(r['attr_max'])}, "
                 f"hp: {advance(r['hp_advance'])}, energy: {advance(r['energy_advance'])} }},\n")
+    return out + "];\n"
+
+
+# ------------------------------------------------------ properties and skills
+
+def camel_c(c_name):
+    """A C enum name (`FIRE_RES`, `fire_res`) -> its Rust variant (`FireRes`)."""
+    return "".join(w[:1].upper() + w[1:].lower() for w in c_name.split("_") if w)
+
+
+# Rust names that differ from the C name: `SkillClass`'s old spelling, kept for saves.
+SKILL_VARIANT = {"BARE_HANDED_COMBAT": "BareHanded"}
+LEVEL_VARIANT = {"ISRESTRICTED": "Restricted"}
+
+
+def skill_variants(skills):
+    return {s["id"]: SKILL_VARIANT.get(s["id"], camel_c(s["id"])) for s in skills}
+
+
+def render_skills(skills, levels, aliases):
+    """C `enum p_skills` and `enum skill_levels` (include/skills.h) for nethacked-types."""
+    var = skill_variants(skills)
+    lv = {x["id"]: LEVEL_VARIANT.get(x["id"], camel_c(x["id"])) for x in levels}
+    derive = ("#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]\n"
+              "#[cfg_attr(feature = \"schema\", derive(schemars::JsonSchema))]\n#[repr(u8)]\n")
+    out = HEADER + "\nuse serde::{Deserialize, Serialize};\n\n"
+    out += ("/// C `enum p_skills` (include/skills.h), with C's values; C's `P_NONE` is `None`.\n" + derive
+            + "pub enum Skill {\n" + "".join(f"    /// C `P_{s['id']}` ({s['src']}).\n    {var[s['id']]} = {s['value']},\n"
+                                            for s in skills) + "}\n\n")
+    out += ("/// C `enum skill_levels` (include/skills.h), with C's values.\n" + derive + "pub enum SkillLevel {\n"
+            + "".join(f"    /// C `P_{x['id']}` ({x['src']}).\n    {lv[x['id']]} = {x['value']},\n" for x in levels)
+            + "}\n\n")
+    out += "impl Skill {\n    /// Every skill, in C order.\n"
+    out += f"    pub const ALL: [Skill; {len(skills)}] = [\n" + "".join(f"        Skill::{var[s['id']]},\n" for s in skills) + "    ];\n"
+    for a in aliases:
+        if "target" in a:
+            out += f"    /// C `P_{a['id']}` ({a['src']}).\n    pub const {a['id']}: Skill = Skill::{var[a['target']]};\n"
+        else:
+            out += f"    /// C `P_{a['id']}` ({a['src']}).\n    pub const {a['id']}: u32 = {a['value']};\n"
+    out += ("\n    /// C's enum name (`P_DAGGER`).\n    pub const fn c_name(self) -> &'static str {\n        match self {\n"
+            + "".join(f"            Skill::{var[s['id']]} => \"P_{s['id']}\",\n" for s in skills) + "        }\n    }\n")
+    out += ("\n    /// C `P_NAME` (src/weapon.c): the skill's name; bare hands are \"martial arts\"\n"
+            "    /// for a hero with C's `martial_bonus()`.\n"
+            "    pub const fn name(self, martial: bool) -> &'static str {\n        match self {\n")
+    for s in skills:
+        if "martial_name" in s:
+            out += (f"            Skill::{var[s['id']]} if martial => {rs(s['martial_name'])},\n")
+        out += f"            Skill::{var[s['id']]} => {rs(s['name'])},\n"
+    out += "        }\n    }\n\n    /// The skill with C value `v`.\n    pub fn from_c(v: u8) -> Option<Skill> {\n"
+    out += "        Skill::ALL.into_iter().find(|s| *s as u8 == v)\n    }\n}\n"
+    return out
+
+
+def render_props(props, masks):
+    """C `enum prop_types`, `propertynames[]` and the `W_*` and intrinsic masks."""
+    out = HEADER + "//! C's properties (include/prop.h, src/timeout.c `propertynames[]`).\n\n"
+    out += "use serde::{Deserialize, Serialize};\n\n"
+    out += ("/// C `enum prop_types` (include/prop.h), with C's values. A C `*_RES` serializes as\n"
+            "/// `*_resistance` (the old pack spelling `fire_resistance`) and reads the plain name too.\n"
+            "#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]\n"
+            "#[cfg_attr(feature = \"schema\", derive(schemars::JsonSchema))]\n"
+            "#[serde(rename_all = \"snake_case\")]\n#[repr(u8)]\npub enum Prop {\n")
+    for x in props:
+        out += f"    /// C `{x['id']}` ({x['src']}).\n"
+        if x["id"].endswith("_RES"):
+            out += f"    #[serde(rename = {rs(x['id'][:-4].lower() + '_resistance')}, alias = {rs(x['id'].lower())})]\n"
+        out += f"    {camel_c(x['id'])} = {x['value']},\n"
+    out += "}\n\nimpl Prop {\n    /// Every property, in C order.\n"
+    out += f"    pub const ALL: [Prop; {len(props)}] = [\n" + "".join(f"        Prop::{camel_c(x['id'])},\n" for x in props) + "    ];\n\n"
+    out += ("    /// C `propertynames[]` (src/timeout.c): the property's English name.\n"
+            "    pub const fn name(self) -> &'static str {\n        match self {\n"
+            + "".join(f"            Prop::{camel_c(x['id'])} => {rs(x['name'])}, // {x['name_src']}\n" for x in props)
+            + "        }\n    }\n\n    /// The property with C value `v`.\n    pub fn from_c(v: u8) -> Option<Prop> {\n"
+            "        Prop::ALL.into_iter().find(|p| *p as u8 == v)\n    }\n}\n\n")
+    out += ("/// C `W_*` masks (include/prop.h): where an object is worn or wielded.\n"
+            "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]\n"
+            "#[serde(transparent)]\npub struct WornMask(pub u32);\n\nimpl WornMask {\n")
+    for m in masks:
+        if m["kind"] == "worn":
+            out += f"    /// C `{m['id']}` ({m['src']}).\n    pub const {m['id']}: Self = Self(0x{m['value']:08x});\n"
+    out += ("\n    /// The mask's bits.\n    pub const fn bits(self) -> u32 {\n        self.0\n    }\n\n"
+            "    /// Every bit of `other` is set.\n    pub const fn contains(self, other: Self) -> bool {\n"
+            "        self.0 & other.0 == other.0\n    }\n\n    /// A bit of `other` is set.\n"
+            "    pub const fn intersects(self, other: Self) -> bool {\n        self.0 & other.0 != 0\n    }\n}\n\n"
+            "impl std::ops::BitOr for WornMask {\n    type Output = Self;\n\n    fn bitor(self, rhs: Self) -> Self {\n"
+            "        Self(self.0 | rhs.0)\n    }\n}\n\n"
+            "/// C `struct prop` `intrinsic` bits (include/prop.h): the timeout and the sources.\npub mod intrinsic {\n")
+    for m in masks:
+        if m["kind"] == "intrinsic":
+            out += f"    /// C `{m['id']}` ({m['src']}).\n    pub const {m['id']}: u32 = 0x{m['value']:08x};\n"
+    return out + "}\n"
+
+
+def render_u_init(kits, choices, subs, macros, role_skills, skills, levels):
+    """C's starting kits, `inv_subs[]` and `Skill_*[]` tables (src/u_init.c)."""
+    var = skill_variants(skills)
+    lv = {x["id"]: LEVEL_VARIANT.get(x["id"], camel_c(x["id"])) for x in levels}
+    mac = {m["id"]: m["value"] for m in macros}
+    out = HEADER + "//! C's starting inventories and role skill tables (src/u_init.c).\n\n"
+    out += "use crate::items::ItemKindId;\nuse crate::roles::RaceId;\nuse nethacked_types::{ItemClass, Skill, SkillLevel};\n\n"
+    out += ("/// C `struct trobj` (src/u_init.c:8-15): one entry of a starting kit.\n"
+            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct KitItem {\n"
+            "    /// C `trotyp`; `None` is C's `UNDEF_TYP`: an object of `trclass` made at random.\n"
+            "    pub trotyp: Option<ItemKindId>,\n"
+            "    /// C `trspe`; [`KitItem::UNDEF_SPE`] keeps the made object's own.\n    pub trspe: i8,\n"
+            "    /// C `trclass`.\n    pub trclass: ItemClass,\n"
+            "    /// C `trquan_min` and `trquan_max`: `trquan` draws the quantity between them.\n"
+            "    pub trquan_min: u8,\n    pub trquan_max: u8,\n"
+            "    /// C `trbless`; [`KitItem::UNDEF_BLESS`] keeps the made object's own.\n    pub trbless: u8,\n}\n\n"
+            f"impl KitItem {{\n    /// C `UNDEF_SPE` (src/u_init.c).\n    pub const UNDEF_SPE: i8 = {mac['UNDEF_SPE']};\n"
+            f"    /// C `UNDEF_BLESS` (src/u_init.c).\n    pub const UNDEF_BLESS: u8 = {mac['UNDEF_BLESS']};\n}}\n")
+    static = lambda k: k.upper()
+    for k in kits:
+        rows = ""
+        for i in k["items"]:
+            w = f"{k['src']} {k['id']}"
+            otyp = f"Some(ItemKindId::{i['otyp']})" if "otyp" in i else "None"
+            spe = "KitItem::UNDEF_SPE" if i["spe"] == "UNDEF_SPE" else i["spe"]
+            bless = "KitItem::UNDEF_BLESS" if i["bless"] == "UNDEF_BLESS" else i["bless"]
+            rows += (f"    KitItem {{ trotyp: {otyp}, trspe: {spe}, trclass: ItemClass::{pick(CLASS, i['class'], w)}, "
+                     f"trquan_min: {i['quan_min']}, trquan_max: {i['quan_max']}, trbless: {bless} }},\n")
+        out += f"\n/// C `{k['id']}[]` ({k['src']}).\npub static {static(k['id'])}: &[KitItem] = &[\n{rows}];\n"
+    roles = []
+    for k in kits:
+        if "role" in k:
+            if not roles or roles[-1][0] != k["role"]:
+                roles.append((k["role"], []))
+            roles[-1][1].append(static(k["id"]))
+    out += ("\n/// Each role's kits by C role name (`roles[].name.m`), as `u_init_role` gives them;\n"
+            "/// a Barbarian has two, of which C picks one with `rn2(100)`.\n"
+            "pub static ROLE_KITS: &[(&str, &[&[KitItem]])] = &[\n"
+            + "".join(f"    ({rs(r)}, &[{', '.join(ks)}]),\n" for r, ks in roles) + "];\n")
+    for c in choices:
+        if "kits" in c:
+            out += (f"\n/// C `{c['id']}[]` ({c['src']}): the Monk's spellbook, picked with `rn2(90) / 30`.\n"
+                    f"pub static M_SPELL: &[&[KitItem]] = &[{', '.join(static(k) for k in c['kits'])}];\n")
+        else:
+            out += (f"\n/// C `{c['id']}[]` ({c['src']}): `u_init_race`'s instrument for an elven cleric or wizard.\n"
+                    "pub static ELF_INSTRUMENTS: &[ItemKindId] = &[\n"
+                    + "".join(f"    ItemKindId::{o},\n" for o in c["objects"]) + "];\n")
+    out += ("\n/// C `inv_subs[]` (src/u_init.c): `(race, kit object, the race's object)`.\n"
+            "pub static INV_SUBS: &[(RaceId, ItemKindId, ItemKindId)] = &[\n"
+            + "".join(f"    (RaceId::{s['race'].capitalize()}, ItemKindId::{s['item']}, ItemKindId::{s['subs']}), // {s['src']}\n"
+                      for s in subs) + "];\n")
+    out += ("\n/// C `Skill_*[]` (src/u_init.c) by C role name: each skill's maximum; a skill the\n"
+            "/// table lacks is restricted.\npub static ROLE_SKILLS: &[(&str, &[(Skill, SkillLevel)])] = &[\n")
+    for r in role_skills:
+        out += (f"    // {r['src']} {r['table']}\n    ({rs(r['id'])}, &[\n"
+                + "".join(f"        (Skill::{var[x['skill']]}, SkillLevel::{lv[x['max']]}),\n" for x in r["skills"])
+                + "    ]),\n")
     return out + "];\n"
 
 
@@ -430,29 +592,37 @@ HEADER = ("// GENERATED by scripts/extract/gen_rust.py from data/nethack-5.0/*.t
 
 def main():
     colors = {c["id"]: c["index"] for c in load("colors.toml", "color")}
+    skills = load("skills.toml", "skill")
+    levels = load("skills.toml", "skill_level")
     files = {
         "artifacts.rs": render_artifacts(load("artifacts.toml", "artifact")),
         "monsters.rs": render_monsters(load("monsters.toml", "monster"), colors),
         "commands.rs": render_commands(load("commands.toml", "command"), load("directions.toml", "direction")),
         "roles.rs": render_roles(load("roles.toml", "role"), load("races.toml", "race")),
-        "items.rs": render_items(load("objects.toml", "object"), load("artifacts.toml", "artifact"), colors)
+        "items.rs": render_items(load("objects.toml", "object"), load("artifacts.toml", "artifact"), colors,
+                                 {s["id"]: v for s, v in zip(skills, skill_variants(skills).values())})
         + render_class_probs(load("class_probs.toml", "class_probs")),
         "symbols.rs": render_symbols(load("object_classes.toml", "object_class"),
                                      load("monster_classes.toml", "monster_class"),
                                      load("map_symbols.toml", "map_symbol"), colors),
+        "props.rs": render_props(load("properties.toml", "property"), load("properties.toml", "mask")),
+        "u_init.rs": render_u_init(load("kits.toml", "kit"), load("kits.toml", "kit_choice"),
+                                   load("kits.toml", "inv_sub"), load("kits.toml", "kit_macro"),
+                                   load("skills.toml", "role_skills"), skills, levels),
+        TYPES_OUT / "skills.rs": render_skills(skills, levels, load("skills.toml", "skill_alias")),
     }
     stale = []
     for name, text in files.items():
-        p = OUT / name
+        p = OUT / name  # an absolute key (TYPES_OUT / ...) stays as it is
         if "--check" in sys.argv:
             if not p.exists() or p.read_text() != text:
                 stale.append(name)
         else:
-            OUT.mkdir(parents=True, exist_ok=True)
+            p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
     if stale:
         die("stale: " + ", ".join(stale) + " (run scripts/extract/gen_rust.py)")
-    print("generated:", ", ".join(files))
+    print("generated:", ", ".join(Path(n).name for n in files))
 
 
 if __name__ == "__main__":

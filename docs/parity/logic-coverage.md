@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 214 | 105 |
+| all | 5099 | 1661 | 223 | 106 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 50 | 13 |
-| hero | 229 | 90 | 19 | 12 |
+| hero | 229 | 90 | 21 | 13 |
 | interface | 1620 | 233 | 29 | 17 |
-| items | 1303 | 541 | 68 | 34 |
+| items | 1303 | 541 | 75 | 34 |
 | levelgen | 586 | 122 | 5 | 3 |
 | monsters | 462 | 184 | 18 | 10 |
 | world | 648 | 322 | 25 | 16 |
@@ -48,11 +48,11 @@ Referenced is not the same as ported exactly.
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 4 | 2 |
 | do_name.c | interface | 55 | 12 | 0 | 0 |
-| do_wear.c | items | 79 | 42 | 9 | 4 |
+| do_wear.c | items | 79 | 42 | 11 | 4 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
 | dokick.c | world | 22 | 15 | 1 | 1 |
-| dothrow.c | items | 39 | 21 | 2 | 0 |
+| dothrow.c | items | 39 | 21 | 3 | 0 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 112 | 12 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
@@ -141,15 +141,15 @@ Referenced is not the same as ported exactly.
 | topten.c | interface | 24 | 2 | 0 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 1 | 1 |
-| u_init.c | hero | 17 | 6 | 2 | 2 |
+| u_init.c | hero | 17 | 6 | 4 | 3 |
 | uhitm.c | combat | 102 | 80 | 40 | 8 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |
 | vision.c | interface | 19 | 0 | 0 | 0 |
-| weapon.c | items | 40 | 13 | 2 | 1 |
+| weapon.c | items | 40 | 13 | 3 | 1 |
 | were.c | combat | 8 | 5 | 0 | 0 |
-| wield.c | items | 26 | 14 | 4 | 1 |
+| wield.c | items | 26 | 14 | 7 | 1 |
 | windows.c | interface | 73 | 5 | 0 | 0 |
 | wizard.c | monsters | 21 | 10 | 0 | 0 |
 | wizcmds.c | interface | 48 | 22 | 1 | 1 |
