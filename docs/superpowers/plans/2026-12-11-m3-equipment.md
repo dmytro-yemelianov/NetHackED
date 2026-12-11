@@ -178,7 +178,8 @@ traces you replayed, and nothing else.
 4. Wait for CI with one background command:
    `until id=$(gh run list -b feat/m3 -c "$(git rev-parse HEAD)" -w CI --json databaseId --jq '.[0].databaseId') && [ -n "$id" ]; do sleep 10; done; gh run watch "$id" --exit-status >/dev/null; echo "ci=$? id=$id"`.
 5. **Red:** dispatch a fresh agent of the owning lane with `gh run view <id> --log-failed | tail -40`. A second red run at the same gate: stop and ask.
-6. **Green:** record the gate in `docs/status.md` and post a progress note to the hub. Fast-forward every lane worktree (`git -C .worktrees/<lane> merge --ff-only feat/m3`), then start the next wave.
+6. **Green:** record the gate in `docs/status.md` and post a progress note to the hub. Fast-forward every lane worktree (`git -C .worktrees/<lane> merge --ff-only feat/m3`).
+7. **Re-check the next wave's cards against the merged code** before dispatching them. The later waves' cards were written before this wave's code existed. For each next-wave card: every file and symbol it names exists now or is marked new; its handoff lines from this wave's reports are folded in; no two parallel cards in different lanes edit one file; and `python3 scripts/check-plan-refs.py` prints `plan references ok`. Commit card fixes as `docs:` on `feat/m3`, then start the next wave.
 
 **Plan edits.** After any change to this plan or the spec, run `python3 scripts/check-plan-refs.py` on both; it must print `plan references ok` before a slice is dispatched from the changed text.
 
@@ -315,7 +316,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 
 ### Task A0: Commands and keymap (Opus, lane `agent`, after X0)
 
-**Files:** `crates/nethacked-agent/src/{command,keymap,commands,arms}.rs`, new files as needed, `crates/nethacked-agent/tests/`. Add only minimal match arms in `crates/nethacked-tui` and `crates/nethacked-wasm`. Do not edit `src/here.rs`, `src/status.rs` or `src/bin/demo.rs` (S1 edits them in this wave).
+**Files:** `crates/nethacked-agent/src/{command,keymap,commands,arms}.rs`, new files as needed, `crates/nethacked-agent/tests/`. Add only minimal match arms in `crates/nethacked-tui` and `crates/nethacked-wasm`. Do not edit `src/here.rs`, `src/status.rs` or `src/bin/demo.rs` (S1 edits them in this wave), nor `src/graphql.rs` or assertions about the starting kit or gold (X1 edits them in this wave).
 
 **Interfaces produced:**
 - `Command` variants: `TakeOffAll`, `Swap`, `TwoWeapon`, `Throw`, `Enhance`, `SeeAll`, `SeeWeapon`, `SeeArmor`, `SeeRings`, `SeeAmulet`, `SeeTools`.
