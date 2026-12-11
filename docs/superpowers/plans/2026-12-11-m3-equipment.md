@@ -616,9 +616,9 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 The orchestrator gives you the wave's `rows:` lines.
 
 - [ ] **Step 1.** Apply them to `docs/parity/*.md`; change only status cells and notes, and keep evidence columns to code names. Write a status cell exactly as `✅ PRESENT` or `🟡 PARTIAL`. Each line starts with its slice id: `X0`, `S*`, `K*` and `A*` lines are the engine, `T*` the terminal, `W*` the browser, `O*` the oracle. A row is `✅ PRESENT` when the engine reports it done and both frontends report it done, or when the engine line says `(engine only)`; otherwise `🟡 PARTIAL` with the notes joined (an engine-only `done` reads "frontends pending").
-- [ ] **Step 2.** Regenerate: `python3 scripts/extract/c_logic.py --join`, `python3 scripts/parity-summary.py`, `python3 scripts/behaviour-coverage.py`.
+- [ ] **Step 2.** Regenerate: `python3 scripts/extract/c_logic.py --join`, `python3 scripts/parity-summary.py`, `python3 scripts/behaviour-coverage.py`, `python3 scripts/plan/call_clusters.py`.
 - [ ] **Step 3.** `git add docs/parity data/nethack-5.0/logic-index.json`.
-- [ ] **Step 4.** `python3 scripts/parity-summary.py --check`, `python3 scripts/behaviour-coverage.py --check`, `python3 scripts/extract/c_logic.py --check` and `bash scripts/check-doc-links.sh` pass.
+- [ ] **Step 4.** `python3 scripts/parity-summary.py --check`, `python3 scripts/behaviour-coverage.py --check`, `python3 scripts/extract/c_logic.py --check`, `python3 scripts/plan/call_clusters.py --check` and `bash scripts/check-doc-links.sh` pass.
 - [ ] **Step 5.** If anything is staged, commit as `docs: parity rows after wave <n>`; otherwise report "nothing to commit". Report the new row totals in one line.
 
 ### Task R: Review, repair, pull request (orchestrator)
