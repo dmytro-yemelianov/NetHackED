@@ -35,37 +35,49 @@ fn read_record(dir: &Path) -> Vec<nethacked_agent::TopTenEntry> {
     parse_record(&String::from_utf8_lossy(&text))
 }
 
-/// `(year, yyyymmdd)` from the output of `date +%Y%m%d`.
-fn parse_local_date(out: &str) -> Option<(i32, u32)> {
+/// `(year, yyyymmdd, hhmmss)` from the output of `date +%Y%m%d%H%M%S`.
+fn parse_local_stamp(out: &str) -> Option<(i32, u32, u32)> {
     let text = out.trim();
-    if text.len() != 8 || !text.bytes().all(|b| b.is_ascii_digit()) {
+    if text.len() != 14 || !text.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    let date: u32 = text.parse().ok()?;
-    Some(((date / 10_000) as i32, date))
+    let date: u32 = text[..8].parse().ok()?;
+    let time: u32 = text[8..].parse().ok()?;
+    if time / 10_000 > 23 || time / 100 % 100 > 59 || time % 100 > 60 {
+        return None;
+    }
+    Some(((date / 10_000) as i32, date, time))
 }
 
-/// Today in local time (C `calendar.c yyyymmdd` uses `localtime`); UTC when
-/// the system `date` is not there.
-fn local_date() -> (i32, u32) {
+/// Now in local time, date and time from one `date` call so they cannot
+/// disagree (C `calendar.c yyyymmdd`, `hhmmss` use `localtime`); UTC when the
+/// system `date` is not there.
+fn local_stamp() -> (i32, u32, u32) {
     let local = std::process::Command::new("date")
-        .arg("+%Y%m%d")
+        .arg("+%Y%m%d%H%M%S")
         .output()
         .ok()
-        .and_then(|o| parse_local_date(&String::from_utf8_lossy(&o.stdout)));
+        .and_then(|o| parse_local_stamp(&String::from_utf8_lossy(&o.stdout)));
     local.unwrap_or_else(|| {
         let secs = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
-        civil_date(secs)
+        let (year, date) = civil_date(secs);
+        let day = secs % 86_400;
+        (
+            year,
+            date,
+            (day / 3_600 * 10_000 + day / 60 % 60 * 100 + day % 60) as u32,
+        )
     })
 }
 
 /// Give the session the year, the date and the record it ends against. Called
 /// again when the end flow starts: C takes the time in `really_done`.
 pub(crate) fn set_context(session: &mut AgentSession, dir: &Path) {
-    let (year, date) = local_date();
+    let (year, date, time) = local_stamp();
     session.set_end_context(year, date, read_record(dir));
+    session.set_end_time(time);
 }
 
 /// Add this game's line to the record file (C `topten`'s rewrite).
@@ -148,12 +160,22 @@ mod tests {
     }
 
     #[test]
-    fn local_date_parses_date_output_only() {
-        assert_eq!(parse_local_date("20270101\n"), Some((2027, 20_270_101)));
-        assert_eq!(parse_local_date("2027-01-01"), None);
-        assert_eq!(parse_local_date(""), None);
-        let (year, date) = local_date();
+    fn local_stamp_parses_date_output_only() {
+        assert_eq!(
+            parse_local_stamp("20270101142305\n"),
+            Some((2027, 20_270_101, 142_305))
+        );
+        assert_eq!(
+            parse_local_stamp("20270101000000"),
+            Some((2027, 20_270_101, 0))
+        );
+        assert_eq!(parse_local_stamp("20270101246000"), None);
+        assert_eq!(parse_local_stamp("2027-01-01"), None);
+        assert_eq!(parse_local_stamp("20270101"), None);
+        assert_eq!(parse_local_stamp(""), None);
+        let (year, date, time) = local_stamp();
         assert_eq!(year as u32, date / 10_000);
+        assert!(time / 10_000 < 24);
     }
 
     #[test]
