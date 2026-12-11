@@ -18,6 +18,46 @@ fn uk_n(n: i64, one: &str, few: &str, many: &str) -> String {
     format!("{n} {word}")
 }
 
+/// The Ukrainian genitive of "очко" after "з `n`" (1: очка, else очок).
+fn uk_of(n: u32) -> &'static str {
+    if n % 10 == 1 && n % 100 != 11 {
+        "очка"
+    } else {
+        "очок"
+    }
+}
+
+/// C `basics_enlightenment`: "all %d hit points" (more than 1) or "%d out
+/// of %d hit point%s".
+fn hp_line(hp: u32, max: u32, locale: Locale) -> String {
+    match (hp == max && max > 1, locale) {
+        (true, Locale::En) => format!(" You had all {max} hit points."),
+        (true, Locale::Uk) => format!(" Ви мали усі {max} очок здоров'я."),
+        (false, Locale::En) => {
+            let s = if max == 1 { "" } else { "s" };
+            format!(" You had {hp} out of {max} hit point{s}.")
+        }
+        (false, Locale::Uk) => format!(" Ви мали {hp} з {max} {} здоров'я.", uk_of(max)),
+    }
+}
+
+/// C `basics_enlightenment`: "no" (no maximum) and "both" (2 of 2) energy
+/// points, "all %d" above 2, else "%d out of %d".
+fn pw_line(pw: u32, max: u32, locale: Locale) -> String {
+    let en = "energy points (spell power)";
+    let uk = "енергії (сили заклять)";
+    match locale {
+        Locale::En if max == 0 => format!(" You had no {en}."),
+        Locale::Uk if max == 0 => format!(" Ви не мали очок {uk}."),
+        Locale::En if pw == max && max == 2 => format!(" You had both {en}."),
+        Locale::Uk if pw == max && max == 2 => format!(" Ви мали обидва очки {uk}."),
+        Locale::En if pw == max && max > 2 => format!(" You had all {max} {en}."),
+        Locale::Uk if pw == max && max > 2 => format!(" Ви мали усі {max} очок {uk}."),
+        Locale::En => format!(" You had {pw} out of {max} {en}."),
+        Locale::Uk => format!(" Ви мали {pw} з {max} {} {uk}.", uk_of(max)),
+    }
+}
+
 impl Messages {
     /// C `enlightenment`: "%s the %s's attributes:" (name capitalized).
     pub fn attributes_title(name: &str, role: &str, locale: Locale) -> String {
@@ -97,34 +137,35 @@ impl Messages {
         }
     }
 
-    /// C `background_enlightenment`: experience and the next level's need.
-    pub fn enl_experience(exp: u64, need: u64, next: u32, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!(
-                " You had {exp} experience point{}, {need} were needed to attain level {next}.",
-                if exp == 1 { "" } else { "s" }
-            ),
-            Locale::Uk => format!(" Ви мали {exp} досвіду; для рівня {next} потрібно було {need}."),
+    /// C `background_enlightenment` (final): the experience points and,
+    /// when `missing` is given (below level 30), the points still needed
+    /// for the level after `level`: "more" once any are earned, "was" for
+    /// one, "for" instead of "to attain" from level 18.
+    pub fn enl_experience(exp: u64, level: u32, missing: Option<i64>, locale: Locale) -> String {
+        let s = if exp == 1 { "" } else { "s" };
+        let next = level + 1;
+        match (missing, locale) {
+            (None, Locale::En) => format!(" You had {exp} experience point{s}."),
+            (None, Locale::Uk) => format!(" Ви мали {exp} досвіду."),
+            (Some(d), Locale::En) => {
+                let more = if exp > 0 { "more " } else { "" };
+                let were = if d == 1 { "was" } else { "were" };
+                let to = if level < 18 { "to attain" } else { "for" };
+                format!(" You had {exp} experience point{s}, {d} {more}{were} needed {to} level {next}.")
+            }
+            (Some(d), Locale::Uk) => {
+                let more = if exp > 0 { "ще " } else { "" };
+                format!(" Ви мали {exp} досвіду; для рівня {next} потрібно було {more}{d}.")
+            }
         }
     }
 
     /// C `basics_enlightenment`: hit points (`pw` false) or energy.
     pub fn enl_points(have: u32, max: u32, pw: bool, locale: Locale) -> String {
-        let all = match (have == max, max == 2, locale) {
-            (true, true, Locale::En) => Some("both".to_string()),
-            (true, _, Locale::En) => Some(format!("all {max}")),
-            (true, _, Locale::Uk) => Some(format!("усі {max}")),
-            _ => None,
-        };
-        let amount = all.unwrap_or_else(|| match locale {
-            Locale::En => format!("{have} out of {max}"),
-            Locale::Uk => format!("{have} з {max}"),
-        });
-        match (pw, locale) {
-            (false, Locale::En) => format!(" You had {amount} hit points."),
-            (true, Locale::En) => format!(" You had {amount} energy points (spell power)."),
-            (false, Locale::Uk) => format!(" Ви мали {amount} очок здоров'я."),
-            (true, Locale::Uk) => format!(" Ви мали {amount} очок енергії (сили заклять)."),
+        if pw {
+            pw_line(have, max, locale)
+        } else {
+            hp_line(have, max, locale)
         }
     }
 
@@ -146,8 +187,31 @@ impl Messages {
         [ac, wallet]
     }
 
-    /// C `characteristics_enlightenment` without the limits, attributes in
-    /// C's order (Str, Dex, Con, Int, Wis, Cha).
+    /// C `one_characteristic` (final): the value, then in parentheses the
+    /// base and the peak when given and always the limit, "innate limit"
+    /// when `limit.1` (the value is over it). Values are C `attrval` text.
+    pub fn enl_attr_value(
+        value: &str,
+        base: Option<&str>,
+        peak: Option<&str>,
+        limit: (&str, bool),
+        locale: Locale,
+    ) -> String {
+        let (b, p, l, innate) = match locale {
+            Locale::En => ("base:", "peak:", "limit:", "innate "),
+            Locale::Uk => ("основа:", "пік:", "межа:", "вроджена "),
+        };
+        let mut parts: Vec<String> = Vec::new();
+        parts.extend(base.map(|v| format!("{b}{v}")));
+        parts.extend(peak.map(|v| format!("{p}{v}")));
+        let innate = if limit.1 { innate } else { "" };
+        parts.push(format!("{innate}{l}{}", limit.0));
+        format!("{value} ({})", parts.join(", "))
+    }
+
+    /// C `characteristics_enlightenment`: one line, attributes in C's
+    /// order (Str, Dex, Con, Int, Wis, Cha); `value` from
+    /// [`Self::enl_attr_value`].
     pub fn enl_attribute(index: usize, value: &str, locale: Locale) -> String {
         const EN: [&str; 6] = [
             "strength",
@@ -179,25 +243,28 @@ impl Messages {
         }
     }
 
-    /// C `dungeon.c print_mapseen`: the dungeon line.
-    pub fn overview_dungeon(dungeon: &str, lo: i32, hi: i32, locale: Locale) -> String {
-        match (lo == hi, locale) {
-            (true, Locale::En) => format!("{dungeon}: level {lo}"),
-            (false, Locale::En) => format!("{dungeon}: levels {lo} to {hi}"),
-            (true, Locale::Uk) => format!("{dungeon}: рівень {lo}"),
-            (false, Locale::Uk) => format!("{dungeon}: рівні від {lo} до {hi}"),
+    /// C `dungeon.c print_mapseen`: the dungeon heading, "%s:" alone
+    /// (`levels` `None`: only the entry level reached) or "%s: levels %d
+    /// to %d".
+    pub fn overview_dungeon(dungeon: &str, levels: Option<(i32, i32)>, locale: Locale) -> String {
+        match (levels, locale) {
+            (None, _) => format!("{dungeon}:"),
+            (Some((lo, hi)), Locale::En) => format!("{dungeon}: levels {lo} to {hi}"),
+            (Some((lo, hi)), Locale::Uk) => format!("{dungeon}: рівні від {lo} до {hi}"),
         }
     }
 
     /// C `print_mapseen`: a level line; `here` marks the final level with
-    /// C's "<- You were here." (`left` for an escape: "You left from").
-    pub fn overview_level(level: i32, here: Option<bool>, locale: Locale) -> String {
+    /// C's "<- You %s here." by key: "are", "left" ("left from") or "were".
+    pub fn overview_level(level: i32, here: Option<&str>, locale: Locale) -> String {
         let mark = match (here, locale) {
             (None, _) => "",
-            (Some(false), Locale::En) => " <- You were here.",
-            (Some(true), Locale::En) => " <- You left from here.",
-            (Some(false), Locale::Uk) => " <- Тут ви були.",
-            (Some(true), Locale::Uk) => " <- Звідси ви пішли.",
+            (Some("are"), Locale::En) => " <- You are here.",
+            (Some("left"), Locale::En) => " <- You left from here.",
+            (Some(_), Locale::En) => " <- You were here.",
+            (Some("are"), Locale::Uk) => " <- Ви тут.",
+            (Some("left"), Locale::Uk) => " <- Звідси ви пішли.",
+            (Some(_), Locale::Uk) => " <- Тут ви були.",
         };
         match locale {
             Locale::En => format!("   Level {level}:{mark}"),
@@ -295,6 +362,24 @@ impl Messages {
             s.push_str(&format!("{mx} {m}]"));
         }
         s
+    }
+
+    /// C `outentry`: " on the %s Plane" (Astral) or " on the Plane of %s",
+    /// by C's plane name ("Astral", "Water", "Fire", "Air", "Earth", "Void").
+    pub fn topten_plane(plane: &str, locale: Locale) -> String {
+        let uk = match plane {
+            "Astral" => "Астральному Плані",
+            "Water" => "Плані Води",
+            "Fire" => "Плані Вогню",
+            "Air" => "Плані Повітря",
+            "Earth" => "Плані Землі",
+            _ => "Плані Порожнечі",
+        };
+        match (plane, locale) {
+            ("Astral", Locale::En) => " on the Astral Plane".into(),
+            (p, Locale::En) => format!(" on the Plane of {p}"),
+            (_, Locale::Uk) => format!(" на {uk}"),
+        }
     }
 
     /// C `outentry`: "[max level %d]" after an escape.

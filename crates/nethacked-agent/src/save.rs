@@ -9,7 +9,7 @@ use nethacked_data::roles::{race_stats, role_stats};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_i18n::{t, t_monster, Messages, ALL_KEYS};
 use nethacked_sim::{LoadError, SimulationWorld};
-use nethacked_types::Locale;
+use nethacked_types::{Locale, Tile, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -85,6 +85,9 @@ impl AgentSession {
             }
             LoadError::Json(_) => unreadable(locale),
         })?;
+        if !maps_whole(&world) {
+            return Err(unreadable(locale));
+        }
         let mut session = Self::from_world(world)?;
         for line in envelope.session.ring {
             session.ring.push(line);
@@ -93,9 +96,22 @@ impl AgentSession {
         Ok((session, greeting))
     }
 
-    // C: save.c dosave. `y_n` answers 'n' to anything but 'y'.
+    /// What C shows once the save is written (C `dosave`): "Saving..." on
+    /// the message line, then "Be seeing you..." as the windows close. A
+    /// frontend shows them, in this order, after [`Reply::Saved`].
+    pub fn save_lines(&self) -> Vec<String> {
+        let loc = self.world().locale;
+        let lines = [Messages::saving(loc), Messages::be_seeing_you(loc)];
+        lines.map(str::to_string).to_vec()
+    }
+
+    // C: save.c dosave (a live game's command: done() ends the program, so a
+    // finished game is never saved). `y_n` answers 'n' to anything but 'y'.
     #[allow(clippy::result_large_err)]
     pub(crate) fn ask_save(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+        if self.world().game_end().is_some() {
+            return Err(refuse(""));
+        }
         match answers.take() {
             None => Err(Reply::Ask(Prompt {
                 id: "yn_function:save".into(),
@@ -108,6 +124,14 @@ impl AgentSession {
             Some(_) => Err(refuse("")),
         }
     }
+}
+
+/// Every level's map is C's `COLNO` x `ROWNO` grid. Serde takes any shape,
+/// and a smaller one would be indexed out of bounds.
+fn maps_whole(w: &SimulationWorld) -> bool {
+    let whole =
+        |tiles: &[Vec<Tile>]| tiles.len() == COLNO && tiles.iter().all(|c| c.len() == ROWNO);
+    whole(&w.level.tiles) && w.stored_levels.iter().all(|(_, s)| whole(&s.level.tiles))
 }
 
 fn open_envelope(value: Value) -> Option<Envelope> {

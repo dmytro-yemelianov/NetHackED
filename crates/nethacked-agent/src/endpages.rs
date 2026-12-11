@@ -3,35 +3,34 @@
 //! overview, each as C words it in its final (past tense) form.
 
 use nethacked_data::get_pantheon_for_role;
+use nethacked_data::roles::race_stats;
 use nethacked_i18n::{an, makeplural, t_align, t_monster, Messages};
-use nethacked_sim::progress::{newuexp, A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
-use nethacked_sim::{EndHow, GameEnd, SimulationWorld};
+use nethacked_sim::progress::newuexp;
+use nethacked_sim::{attr_text, Attr, EndHow, GameEnd, SimulationWorld};
 use nethacked_types::{Alignment, Locale};
 
 use crate::rip::{dnum, hero_name};
 use crate::save::Greeting;
 
-/// C `attrib.c get_strength_str`: 18/xx above 18.
-pub(crate) fn strength_text(st: i32) -> String {
-    match st {
-        ..=18 => st.to_string(),
-        19..=117 => format!("18/{:02}", st - 18),
-        118 => "18/**".into(),
-        _ => (st - 100).to_string(),
-    }
+/// C `insight.c attrval`: the status line's text, but 18/** is "18/100".
+fn attrval(a: Attr, value: i32) -> String {
+    attr_text(a, value).replace("18/**", "18/100")
 }
 
-/// The hero's attributes in C's display order (Str Dex Con Int Wis Cha).
-pub(crate) fn attributes(w: &SimulationWorld) -> [String; 6] {
-    let a = &w.progress.attr_base;
-    [
-        strength_text(a[A_STR]),
-        a[A_DEX].to_string(),
-        a[A_CON].to_string(),
-        a[A_INT].to_string(),
-        a[A_WIS].to_string(),
-        a[A_CHA].to_string(),
-    ]
+// C: insight.c one_characteristic (final, which shows the innate values
+// unless polymorphed; the sim has no polymorph)
+fn characteristic(w: &SimulationWorld, a: Attr) -> String {
+    let i = a.index();
+    let (current, base) = (w.acurr(a), w.progress.attr_base[i]);
+    let (peak, limit) = (w.progress.attr_max[i], race_stats(w.hero_race).attr_max[i]);
+    let text = |v| attrval(a, v);
+    Messages::enl_attr_value(
+        &text(current),
+        (current != base).then(|| text(base)).as_deref(),
+        (base != peak).then(|| text(peak)).as_deref(),
+        (&text(limit), current > limit),
+        w.locale,
+    )
 }
 
 fn hero_align(w: &SimulationWorld) -> Alignment {
@@ -75,13 +74,9 @@ fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let dungeon = Messages::dungeon_name(dnum(w.current_branch), loc);
     out.push(Messages::enl_location(dungeon, end.depth, loc));
     out.push(Messages::enl_turns(end.turn, loc));
-    let next = level + 1;
-    out.push(Messages::enl_experience(
-        w.progress.exp,
-        newuexp(level),
-        next,
-        loc,
-    ));
+    let exp = w.progress.exp;
+    let missing = (level < 30).then(|| newuexp(level) as i64 - exp as i64);
+    out.push(Messages::enl_experience(exp, level, missing, loc));
     out
 }
 
@@ -108,8 +103,16 @@ pub(crate) fn attributes_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String>
     ));
     out.extend(Messages::enl_ac_gold(ac, w.player_gold, loc));
     out.extend([String::new(), Messages::enl_section("final", loc).into()]);
-    for (i, value) in attributes(w).iter().enumerate() {
-        out.push(Messages::enl_attribute(i, value, loc));
+    let order = [
+        Attr::Str,
+        Attr::Dex,
+        Attr::Con,
+        Attr::Int,
+        Attr::Wis,
+        Attr::Cha,
+    ];
+    for (i, a) in order.into_iter().enumerate() {
+        out.push(Messages::enl_attribute(i, &characteristic(w, a), loc));
     }
     out
 }
@@ -238,6 +241,16 @@ pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
     out
 }
 
+/// C `print_mapseen`'s "<- You %s here." key: "are" after an ascension,
+/// "left" (from) after an escape, else "were".
+fn here_word(how: EndHow) -> &'static str {
+    match how {
+        EndHow::Ascended => "are",
+        EndHow::Escaped => "left",
+        _ => "were",
+    }
+}
+
 // C: dungeon.c show_overview (final): every level the hero has been on, by
 // dungeon; the features C lists per level are not modelled
 pub(crate) fn overview_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
@@ -262,15 +275,14 @@ pub(crate) fn overview_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
             .filter(|(d, _)| *d == dn)
             .map(|(_, l)| *l)
             .collect();
+        // C print_mapseen: the name alone while the deepest level reached
+        // is the entry level (the sim enters each dungeon at its first)
         let (lo, hi) = (levels[0], levels[levels.len() - 1]);
-        out.push(Messages::overview_dungeon(
-            Messages::dungeon_name(dn, loc),
-            lo,
-            hi,
-            loc,
-        ));
+        let span = (hi != lo).then_some((lo, hi));
+        let name = Messages::dungeon_name(dn, loc);
+        out.push(Messages::overview_dungeon(name, span, loc));
         for l in levels {
-            let mark = ((dn, l) == here).then_some(end.how == EndHow::Escaped);
+            let mark = ((dn, l) == here).then(|| here_word(end.how));
             out.push(Messages::overview_level(l, mark, loc));
         }
     }
