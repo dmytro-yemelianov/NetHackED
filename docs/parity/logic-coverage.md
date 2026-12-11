@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 223 | 106 |
+| all | 5099 | 1661 | 224 | 108 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 50 | 13 |
-| hero | 229 | 90 | 21 | 13 |
+| hero | 229 | 90 | 23 | 15 |
 | interface | 1620 | 233 | 29 | 17 |
-| items | 1303 | 541 | 75 | 34 |
+| items | 1303 | 541 | 74 | 34 |
 | levelgen | 586 | 122 | 5 | 3 |
 | monsters | 462 | 184 | 18 | 10 |
 | world | 648 | 322 | 25 | 16 |
@@ -141,13 +141,13 @@ Referenced is not the same as ported exactly.
 | topten.c | interface | 24 | 2 | 0 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 1 | 1 |
-| u_init.c | hero | 17 | 6 | 4 | 3 |
+| u_init.c | hero | 17 | 6 | 6 | 5 |
 | uhitm.c | combat | 102 | 80 | 40 | 8 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |
 | vision.c | interface | 19 | 0 | 0 | 0 |
-| weapon.c | items | 40 | 13 | 3 | 1 |
+| weapon.c | items | 40 | 13 | 2 | 1 |
 | were.c | combat | 8 | 5 | 0 | 0 |
 | wield.c | items | 26 | 14 | 7 | 1 |
 | windows.c | interface | 73 | 5 | 0 | 0 |

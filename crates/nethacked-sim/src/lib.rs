@@ -38,6 +38,7 @@ mod rng;
 mod skills;
 mod throw;
 pub mod turns;
+mod u_init;
 mod uhitm;
 mod wear;
 mod wield;

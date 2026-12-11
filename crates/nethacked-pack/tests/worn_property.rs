@@ -64,7 +64,8 @@ fn absent_property_preserves_captured_pre_p07_export_hash_and_old_bundle() {
     let legacy: Ruleset = serde_json::from_value(json.clone()).unwrap();
     assert_eq!(serde_json::to_value(&legacy).unwrap(), json);
     // Captured by pre-edit binary export/build, /tmp/netrust-p07-old.nhpack.
-    let old_hash = "sha256:e98024c6838e7c43e6a4323bc0ec02aeeef2c3ee36a673f4dfc064be14436d49";
+    // Rebaselined by M3 X1: the vanilla roles carry C's kits and skills.
+    let old_hash = "sha256:0913aad7e0761fd186b171fbe21ea9a505cee55ba3cf1b524a81f845ad981820";
     assert_eq!(ruleset_hash(&legacy), old_hash);
     let bundle =
         serde_json::json!({"format":1,"manifest":legacy.manifest,"ruleset":json,"hash":old_hash});

@@ -366,32 +366,11 @@ impl SimulationWorld {
         let level = generate_dungeon_level(&mut rng);
         let mut arena = EntityArena::new();
 
-        // Spawn player with character configuration (role, race, starting items)
-        let (player_id, starting_items) =
-            ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
+        // The hero; her starting inventory comes from u_init_inventory below.
+        let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
         let mut unpaid_items = Vec::new();
-        let player_gold = if config.role == RoleId::Tourist {
-            200
-        } else {
-            50
-        };
-
         let player_nutrition = 900i32;
-        let known_spells = match config.role {
-            RoleId::Wizard => vec![(SpellKind::ForceBolt, 20000)],
-            RoleId::Healer => vec![(SpellKind::CureLightWounds, 20000)],
-            _ => Vec::new(),
-        };
-
-        // Spawn starter food in player's pack
-        if let Some(item_rec) = ruleset.create_item_record_by_id(
-            ItemKindId::FOOD_RATION,
-            ItemLocation::CarriedBy(player_id),
-            Buc::Uncursed,
-        ) {
-            arena.spawn_item(item_rec);
-        }
 
         let init_align = ruleset
             .role(config.role)
@@ -510,15 +489,6 @@ impl SimulationWorld {
             arena.spawn_item(it);
         }
 
-        // Auto-wield first starting weapon if any
-        let wielded_item = starting_items.iter().copied().find(|&id| {
-            arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Weapon)
-                .unwrap_or(false)
-        });
-
         let mut sim = Self {
             ruleset,
             ruleset_ref,
@@ -528,17 +498,17 @@ impl SimulationWorld {
             depth: 1,
             level,
             player_id,
-            wielded_item,
+            wielded_item: None,
             equipment: crate::actions::equipment::EquipmentState::default(),
             scheduler: SchedulerState::new(12, 0),
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
             unpaid_items,
             billing: BillingState::default(),
-            player_gold,
+            player_gold: 0,
             player_nutrition,
             player_pw: 0,
             player_max_pw: 0,
-            known_spells,
+            known_spells: Vec::new(),
             divine_state: nethacked_types::DivineState::default(),
             divine_protection: 0,
             priest_cheapskate: 0,
@@ -572,25 +542,12 @@ impl SimulationWorld {
             genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),
             progress: crate::progress::HeroProgress::default(),
-            ending: crate::end::EndState::new(player_gold),
+            ending: crate::end::EndState::new(0),
             moveloop: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        for id in starting_items {
-            let Some(item) = sim.arena.items.get(id) else {
-                continue;
-            };
-            if let Some(armor) = sim
-                .ruleset
-                .item(&item.name)
-                .and_then(|def| def.armor.as_ref())
-            {
-                if sim.equipment.worn(armor.slot).is_none() {
-                    sim.equipment.armor.push((armor.slot, id));
-                }
-            }
-        }
+        sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();
         sim.recompute_hero_ac();

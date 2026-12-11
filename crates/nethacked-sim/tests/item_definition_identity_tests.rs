@@ -52,6 +52,7 @@ fn world(rules: Ruleset) -> SimulationWorld {
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.equipment = Default::default();
+    world.recompute_hero_ac();
     world.wielded_item = None;
     world.unpaid_items.clear();
     world.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);

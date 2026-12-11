@@ -227,12 +227,12 @@ mod tests {
         let v = run(&mut s, "\"zap\"", "[]");
         let ask = v["reply"].to_string();
         assert!(
-            ask.contains("getobj:zap") && ask.contains("[a or ?*]"),
+            ask.contains("getobj:zap") && ask.contains("[c or ?*]"),
             "{ask}"
         );
-        let v = run(&mut s, "\"zap\"", r#"[{"Item":"a"}]"#);
+        let v = run(&mut s, "\"zap\"", r#"[{"Item":"c"}]"#);
         assert!(v["reply"].to_string().contains("getdir:zap"));
-        let v = run(&mut s, "\"zap\"", r#"[{"Item":"a"},{"Direction":"East"}]"#);
+        let v = run(&mut s, "\"zap\"", r#"[{"Item":"c"},{"Direction":"East"}]"#);
         assert!(v["reply"].get("Done").is_some());
         assert!(v["pages"].is_array());
     }

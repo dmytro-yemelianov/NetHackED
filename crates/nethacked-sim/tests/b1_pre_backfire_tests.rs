@@ -35,6 +35,7 @@ fn world() -> SimulationWorld {
     w.unpaid_items.clear();
     w.billing = Default::default();
     w.equipment = Default::default();
+    w.recompute_hero_ac();
     w.object_timers = Default::default();
     w.wielded_item = None;
     w.hero.quivered_item = None;

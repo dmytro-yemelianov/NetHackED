@@ -373,8 +373,8 @@ mod tests {
         assert_eq!(en[0]["display_name"], en[0]["name"]);
         s.set_locale("uk").unwrap();
         let uk: serde_json::Value = serde_json::from_str(&s.get_inventory_json()).unwrap();
-        assert_eq!(uk[0]["name"], "long sword");
-        assert_eq!(uk[0]["display_name"], "довгий меч");
+        assert_eq!(uk[1]["name"], "dagger");
+        assert_eq!(uk[1]["display_name"], "кинджал");
     }
 
     #[test]

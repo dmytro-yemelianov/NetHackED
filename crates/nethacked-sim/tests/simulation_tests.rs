@@ -1541,10 +1541,23 @@ fn test_scroll_of_enchant_weapon() {
     assert_eq!(sim.arena.items.get(sword).unwrap().enchantment, 2);
 }
 
+/// Takes off and destroys the starting kit's armor (a Valkyrie's small
+/// shield), so the test's own armor is the only one.
+fn strip_kit_armor(sim: &mut SimulationWorld) {
+    for id in sim.arena.items_carried_by(sim.player_id) {
+        if sim.arena.items[id].class == ItemClass::Armor {
+            sim.arena.destroy_item(id);
+        }
+    }
+    sim.equipment.armor.clear();
+    sim.recompute_hero_ac();
+}
+
 #[test]
 fn test_scroll_of_enchant_armor() {
     // Uncursed +0 leather armor gains rnd(3) (read.c:1115).
     let mut sim = SimulationWorld::new_with_seed(5);
+    strip_kit_armor(&mut sim);
     sim.arena.spawn_item(create_item_record(
         ItemKindId::LEATHER_ARMOR,
         ItemLocation::CarriedBy(sim.player_id),
@@ -1603,6 +1616,7 @@ fn enchant_at_safe_limit_never_evaporates() {
         // Cursed leather armor +3 with an uncursed scroll: s = 0 + 1 (non-magic)
         // -> rnd(1) = 1, no evaporation (read.c:1179), armor becomes uncursed.
         let mut sim = SimulationWorld::new_with_seed(seed);
+        strip_kit_armor(&mut sim);
         let mut armor_rec = create_item_record(
             ItemKindId::LEATHER_ARMOR,
             ItemLocation::CarriedBy(sim.player_id),
@@ -4561,6 +4575,11 @@ fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
     vorpal_rec.enchantment = 5;
     let vorpal = sim.arena.spawn_item(vorpal_rec);
     sim.wielded_item = Some(vorpal);
+    // Basic in long sword, so the swing cannot miss (C's Valkyrie kit has none).
+    sim.hero.skills.skills.insert(
+        nethacked_types::SkillClass::LongSword,
+        nethacked_types::SkillLevel::Basic,
+    );
     if let Some(n) = sim.arena.actors.get_mut(nem_id) {
         n.hp = 1;
         n.ac = 0;
@@ -4720,7 +4739,7 @@ fn valkyrie_first_swing_hits(ac: i32, seeds: u64) -> u64 {
 
 #[test]
 fn test_fresh_valkyrie_to_hit_matches_c_basic_skill() {
-    // Fresh Valkyrie: level 1, Luck 0, abon 0, long sword (enchant from the actual
+    // Fresh Valkyrie: level 1, Luck 0, abon 0, spear (enchant from the actual
     // record) at Basic skill (weapon.c:1752 skill_init; weapon_hit_bonus 0).
     let sim = SimulationWorld::new_with_character(
         1,
@@ -4732,7 +4751,7 @@ fn test_fresh_valkyrie_to_hit_matches_c_basic_skill() {
     let w = sim.arena.items.get(sim.wielded_item.unwrap()).unwrap();
     let ench = w.enchantment as i32;
     let level = sim.arena.actors.get(sim.player_id).unwrap().level as i32;
-    let lvl_skill = sim.hero.skills.skills[&nethacked_types::SkillClass::LongSword];
+    let lvl_skill = sim.hero.skills.skills[&nethacked_types::SkillClass::Spear];
     assert_eq!(lvl_skill, nethacked_types::SkillLevel::Basic);
     // C uhitm.c:365: tmp = 1 + abon(0) + AC 7 + level + Luck 0 + enchant + skill 0.
     let tmp = 1 + 7 + level + ench;

@@ -666,7 +666,7 @@ fn magic_cancellation_3_mostly_negates_elec() {
 #[test]
 fn sleep_bite_makes_the_hero_helpless_then_wakes() {
     // C homunculus: ATTK(AT_BITE, AD_SLEE, 1, 3); fall_asleep(-rnd(10)).
-    let mut sim = arena_world(7);
+    let mut sim = arena_world(11);
     let homunculus = spawn(&mut sim, MonsterSpeciesId::HOMUNCULUS, east(1));
     let mut slept = false;
     for _ in 0..200 {

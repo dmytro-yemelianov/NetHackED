@@ -1,8 +1,7 @@
 //! NetHack Role and Race definitions and character generator.
 
-use crate::items::{create_item_record, ItemKindId};
-use nethacked_arena::{ActorId, ActorRecord, EntityArena, ItemId, ItemLocation};
-use nethacked_types::{Alignment, Buc, Coord, Intrinsics, SkillClass, SkillLevel};
+use nethacked_arena::{ActorId, ActorRecord, EntityArena};
+use nethacked_types::{Alignment, Coord, Intrinsics, ItemClass, Skill, SkillClass, SkillLevel};
 use serde::{Deserialize, Serialize};
 
 /// Classic NetHack Player Roles.
@@ -47,7 +46,6 @@ pub struct RoleSpec {
     pub ac: i32,
     pub speed: u32,
     pub default_alignment: Alignment,
-    pub starting_items: &'static [ItemKindId],
     /// NetHack 5.0 C `urole.initrecord` (`role.c`, `attrib.c:1094`).
     pub initial_alignment_record: i32,
 }
@@ -60,7 +58,6 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Neutral,
-        starting_items: &[ItemKindId::LONG_SWORD, ItemKindId::POT_HEALING],
         initial_alignment_record: 0,
     },
     RoleSpec {
@@ -70,11 +67,6 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Neutral,
-        starting_items: &[
-            ItemKindId::WAN_STRIKING,
-            ItemKindId::SCR_IDENTIFY,
-            ItemKindId::CLOAK_OF_MAGIC_RESISTANCE,
-        ],
         initial_alignment_record: 0,
     },
     RoleSpec {
@@ -84,7 +76,6 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Chaotic,
-        starting_items: &[ItemKindId::LONG_SWORD],
         initial_alignment_record: 10,
     },
     RoleSpec {
@@ -94,12 +85,6 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Chaotic,
-        starting_items: &[
-            ItemKindId::DAGGER,
-            ItemKindId::SHORT_SWORD,
-            ItemKindId::LEATHER_ARMOR,
-            ItemKindId::SACK,
-        ],
         initial_alignment_record: 10,
     },
     RoleSpec {
@@ -109,7 +94,6 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Lawful,
-        starting_items: &[ItemKindId::LONG_SWORD],
         initial_alignment_record: 10,
     },
     RoleSpec {
@@ -119,7 +103,6 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Neutral,
-        starting_items: &[ItemKindId::POT_HEALING, ItemKindId::SCR_TELEPORTATION],
         initial_alignment_record: 10,
     },
     RoleSpec {
@@ -129,7 +112,6 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Neutral,
-        starting_items: &[ItemKindId::POT_HEALING, ItemKindId::POT_EXTRA_HEALING],
         initial_alignment_record: 10,
     },
     RoleSpec {
@@ -139,11 +121,6 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Neutral,
-        starting_items: &[
-            ItemKindId::GOLD_PIECE,
-            ItemKindId::POT_EXTRA_HEALING,
-            ItemKindId::BAG_OF_HOLDING,
-        ],
         initial_alignment_record: 0,
     },
     RoleSpec {
@@ -153,100 +130,33 @@ pub static ROLES: &[RoleSpec] = &[
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Lawful,
-        starting_items: &[ItemKindId::SHORT_SWORD, ItemKindId::SACK],
         initial_alignment_record: 10,
     },
 ];
 
-/// Weapon skill class of a weapon item kind, for the skill classes NetHackED models
-/// (C `weapon_type`, `weapon.c:1514`). Weapons whose C skill has no `SkillClass`
-/// (saber, mace, quarterstaff, spear, knife, dart, whip, ...) map to `None` and are
-/// skipped.
-fn weapon_skill_class(kind: ItemKindId) -> Option<SkillClass> {
-    match kind {
-        ItemKindId::DAGGER => Some(SkillClass::Dagger),
-        ItemKindId::SHORT_SWORD => Some(SkillClass::ShortSword),
-        ItemKindId::LONG_SWORD => Some(SkillClass::LongSword),
-        _ => None,
-    }
-}
-
-/// Weapon skill classes NetHackED models that appear in the role's C skill table
-/// (`u_init.c:257-572`, `Skill_A` .. `Skill_W`); a class absent here is restricted
-/// for the role and never advances. The bool is whether the role's maximum
-/// bare-handed/martial-arts skill exceeds Expert (`weapon.c:1784`).
-fn role_skill_table(role: RoleId) -> (&'static [SkillClass], bool) {
-    use nethacked_types::Skill::*;
-    match role {
-        // Skill_A (u_init.c:257)
-        RoleId::Archaeologist => (&[Dagger, ShortSword, Club, BareHanded], false),
-        // Skill_B (u_init.c:279); bare-handed Master
-        RoleId::Barbarian => (
-            &[Dagger, ShortSword, LongSword, Club, Bow, BareHanded],
-            true,
-        ),
-        // Skill_H (u_init.c:327)
-        RoleId::Healer => (&[Dagger, ShortSword, Club, BareHanded], false),
-        // Skill_K (u_init.c:346)
-        RoleId::Knight => (
-            &[
-                Dagger, ShortSword, LongSword, Club, Bow, Crossbow, BareHanded,
-            ],
-            false,
-        ),
-        // Skill_Mon (u_init.c:375); martial arts Grand Master
-        RoleId::Monk => (&[Crossbow, BareHanded], true),
-        // Skill_R (u_init.c:414)
-        RoleId::Rogue => (
-            &[Dagger, ShortSword, LongSword, Club, Crossbow, BareHanded],
-            false,
-        ),
-        // Skill_T (u_init.c:490)
-        RoleId::Tourist => (
-            &[Dagger, ShortSword, LongSword, Bow, Crossbow, BareHanded],
-            false,
-        ),
-        // Skill_V (u_init.c:525)
-        RoleId::Valkyrie => (&[Dagger, ShortSword, LongSword, BareHanded], false),
-        // Skill_W (u_init.c:548)
-        RoleId::Wizard => (&[Dagger, ShortSword, Club, BareHanded], false),
-    }
-}
-
-/// C-inventory weapons that NetHackED's simplified `starting_items` lacks but whose
-/// skill class NetHackED models (each starts Basic via `skill_init`): the Valkyrie's
-/// dagger (`u_init.c:160` `Valkyrie[]`). Other roles' extra C weapons (spear,
-/// quarterstaff, bullwhip, scalpel, darts, lance, axes) have no `SkillClass`.
-fn c_extra_weapons(role: RoleId) -> &'static [ItemKindId] {
-    match role {
-        RoleId::Valkyrie => &[ItemKindId::DAGGER],
-        _ => &[],
-    }
-}
-
-/// Weapon skills a role starts with above Unskilled (everything else is Unskilled).
-///
-/// C `skill_init` (`weapon.c:1738`): every non-ammo weapon in the starting
-/// inventory sets its skill to Basic (`weapon.c:1752`), applied here to NetHackED's
-/// `starting_items` plus [`c_extra_weapons`]; skills restricted by the role's table
-/// (`u_init.c:257-572`) are skipped. Roles whose maximum bare-handed/martial-arts
-/// skill exceeds Expert (Barbarian, Monk) start Basic bare-handed (`weapon.c:1784`).
-/// Wizard: C's quarterstaff has no `SkillClass`, and dagger is only
-/// Unskilled-but-allowed in `Skill_W`, so no weapon class starts Basic.
-/// Spell skills and riding are not modelled.
+/// Weapon skills a role starts with above Unskilled (everything else is
+/// Unskilled): C `skill_init` (weapon.c:1751-1761) over the fixed entries of
+/// [`role_kit`](crate::role_kit) (of a Barbarian's two kits, the first). Every
+/// kit object with a skill, ammunition aside, starts Basic; a role whose
+/// bare-handed maximum exceeds Expert starts Basic bare-handed (weapon.c:1784).
+/// Spell skills and riding are not modelled. K1 replaces this with
+/// `skill_init` over the hero's inventory.
 pub fn starting_skills(role: RoleId) -> Vec<(SkillClass, SkillLevel)> {
-    let (allowed, bare_basic) = role_skill_table(role);
     let mut out: Vec<(SkillClass, SkillLevel)> = Vec::new();
-    let spec = get_role(role);
-    for &kind in spec.starting_items.iter().chain(c_extra_weapons(role)) {
-        if let Some(class) = weapon_skill_class(kind) {
-            if allowed.contains(&class) && !out.iter().any(|(c, _)| *c == class) {
-                out.push((class, SkillLevel::Basic));
-            }
+    for entry in crate::role_kit(role) {
+        let Some((skill, negated)) = entry.trotyp.and_then(crate::item_skill_id) else {
+            continue;
+        };
+        // C is_ammo: Weapon or Gem class, skill -P_BOW..-P_CROSSBOW.
+        let ammo = negated
+            && matches!(entry.trclass, ItemClass::Weapon | ItemClass::Gem)
+            && matches!(skill, Skill::Bow | Skill::Sling | Skill::Crossbow);
+        if !ammo && !out.iter().any(|(s, _)| *s == skill) {
+            out.push((skill, SkillLevel::Basic));
         }
     }
-    if bare_basic {
-        out.push((SkillClass::BareHanded, SkillLevel::Basic));
+    if crate::role_skill_max(role, Skill::BareHanded) > SkillLevel::Expert {
+        out.push((Skill::BareHanded, SkillLevel::Basic));
     }
     out
 }
@@ -349,12 +259,14 @@ impl Default for CharacterConfig {
     }
 }
 
-/// Spawns a fully equipped player actor and starting inventory into the entity arena.
+/// Spawns the player actor into the entity arena. Her starting inventory is
+/// C's kit ([`role_kit`](crate::role_kit)), which the simulation gives her
+/// (C `ini_inv`).
 pub fn spawn_player_character(
     config: &CharacterConfig,
     coord: Coord,
     arena: &mut EntityArena,
-) -> (ActorId, Vec<ItemId>) {
+) -> ActorId {
     let role = get_role(config.role);
     let race = get_race(config.race);
 
@@ -386,38 +298,7 @@ pub fn spawn_player_character(
         is_fleeing: false,
         is_cancelled: false,
     };
-    let player_id = arena.spawn_actor(actor);
-
-    let mut item_ids = Vec::new();
-    for &kind in role.starting_items {
-        let mut item = create_item_record(kind, ItemLocation::CarriedBy(player_id), Buc::Uncursed);
-        if let Some(spe) = starting_item_spe(config.role, kind) {
-            item.enchantment = spe;
-        }
-        let id = arena.spawn_item(item);
-        item_ids.push(id);
-    }
-
-    (player_id, item_ids)
-}
-
-/// C `trobj.trspe` of a role's starting weapon or armor (`u_init.c:42-176`), for
-/// the weapon/armor role/item pairs NetHackED's starting inventories share with C. Returns `None`
-/// for items C does not give that role (NetHackED-only substitutes keep the
-/// catalog enchantment). `ini_inv` applies `trspe` to the created object
-/// (`u_init.c:1233-1234`).
-pub fn starting_item_spe(role: RoleId, kind: ItemKindId) -> Option<i8> {
-    match (role, kind) {
-        // Knight[]: { LONG_SWORD, 1, ... } (u_init.c:91)
-        (RoleId::Knight, ItemKindId::LONG_SWORD) => Some(1),
-        // Rogue[]: SHORT_SWORD +0, DAGGER +0, LEATHER_ARMOR +1 (u_init.c:134-136)
-        (RoleId::Rogue, ItemKindId::SHORT_SWORD) => Some(0),
-        (RoleId::Rogue, ItemKindId::DAGGER) => Some(0),
-        (RoleId::Rogue, ItemKindId::LEATHER_ARMOR) => Some(1),
-        // Wizard[]: { CLOAK_OF_MAGIC_RESISTANCE, 0, ... } (u_init.c:169)
-        (RoleId::Wizard, ItemKindId::CLOAK_OF_MAGIC_RESISTANCE) => Some(0),
-        _ => None,
-    }
+    arena.spawn_actor(actor)
 }
 
 /// Spawns an initial companion pet (Little Dog or Kitten) adjacent to the hero.

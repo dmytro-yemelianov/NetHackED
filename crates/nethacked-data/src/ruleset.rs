@@ -5,7 +5,7 @@ use std::sync::{Arc, OnceLock};
 
 use crate::monsters::{compute_monster_hp, monster_spawn_level, MonsterSpawnContext};
 use nethacked_arena::{
-    ActorId, ActorRecord, ActorSex, ActorSpecies, EntityArena, ItemId, ItemLocation, ItemRecord,
+    ActorId, ActorRecord, ActorSex, ActorSpecies, EntityArena, ItemLocation, ItemRecord,
 };
 use nethacked_core::ac::ArmorSlot;
 use nethacked_core::quest::get_role_quest_config;
@@ -22,9 +22,7 @@ use crate::monsters::{
     BESTIARY,
 };
 use crate::pantheons::get_pantheon_for_role;
-use crate::roles::{
-    starting_item_spe, starting_skills, CharacterConfig, RaceId, RoleId, RACES, ROLES,
-};
+use crate::roles::{starting_skills, CharacterConfig, RaceId, RoleId, RACES, ROLES};
 
 /// Owned definition of a monster species.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -463,6 +461,8 @@ pub struct RoleDef {
     pub ac: i32,
     pub speed: u32,
     pub default_alignment: Alignment,
+    /// The fixed items of the role's kit, for packs. The game gives C's kit
+    /// ([`role_kit`](crate::role_kit)) through the simulation's `ini_inv`.
     pub starting_items: Vec<StartingItem>,
     pub skills: Vec<(SkillClass, SkillLevel)>,
     pub pantheon: [String; 3],
@@ -937,13 +937,15 @@ impl Ruleset {
         self.create_item_record(&def.name, location, buc)
     }
 
-    /// Spawn player actor and initial inventory into the entity arena.
+    /// Spawn the player actor into the entity arena. Her starting inventory is
+    /// C's kit ([`role_kit`](crate::role_kit)), which the simulation gives her
+    /// (C `ini_inv`).
     pub fn spawn_player_character(
         &self,
         cfg: &CharacterConfig,
         coord: Coord,
         arena: &mut EntityArena,
-    ) -> (ActorId, Vec<ItemId>) {
+    ) -> ActorId {
         let role = self.role(cfg.role).expect("Role must exist in ruleset");
         let race = self.race(cfg.race).expect("Race must exist in ruleset");
 
@@ -975,25 +977,24 @@ impl Ruleset {
             is_fleeing: false,
             is_cancelled: false,
         };
-        let player_id = arena.spawn_actor(actor);
-
-        let mut item_ids = Vec::new();
-        for starting_item in &role.starting_items {
-            if let Some(mut item) = self.create_item_record(
-                &starting_item.item,
-                ItemLocation::CarriedBy(player_id),
-                Buc::Uncursed,
-            ) {
-                if let Some(spe) = starting_item.spe {
-                    item.enchantment = spe;
-                }
-                let id = arena.spawn_item(item);
-                item_ids.push(id);
-            }
-        }
-
-        (player_id, item_ids)
+        arena.spawn_actor(actor)
     }
+}
+
+/// The fixed entries of C's kit for `role` ([`role_kit`](crate::role_kit)), with
+/// their `trspe` (`None` for C's `UNDEF_SPE`): a pack's view of the kit. The
+/// game gives C's kit itself (the simulation's `ini_inv`).
+fn vanilla_starting_items(role: RoleId) -> Vec<StartingItem> {
+    crate::role_kit(role)
+        .iter()
+        .filter_map(|entry| {
+            let kind = entry.trotyp?;
+            Some(StartingItem {
+                item: get_item_archetype(kind).name.to_string(),
+                spe: (entry.trspe != crate::KitItem::UNDEF_SPE).then_some(entry.trspe),
+            })
+        })
+        .collect()
 }
 
 fn build_vanilla_ruleset() -> Ruleset {
@@ -1078,17 +1079,7 @@ fn build_vanilla_ruleset() -> Ruleset {
     let roles: Vec<RoleDef> = ROLES
         .iter()
         .map(|role| {
-            let starting_items = role
-                .starting_items
-                .iter()
-                .map(|&kind| {
-                    let item_arch = get_item_archetype(kind);
-                    StartingItem {
-                        item: item_arch.name.to_string(),
-                        spe: starting_item_spe(role.id, kind),
-                    }
-                })
-                .collect();
+            let starting_items = vanilla_starting_items(role.id);
             let skills = starting_skills(role.id);
             let pantheon = get_pantheon_for_role(role.id);
             let quest = get_role_quest_config(role.name).map(|q| QuestDef {
@@ -1203,6 +1194,32 @@ pub const ENGINE_REQUIRED_ITEMS: &[&str] = &[
     "The Orb of Detection",
 ];
 
+/// Released role.c mnum, u_init.c:991; these are canonical identifiers.
+fn original_role_monster(role: RoleId) -> MonsterSpeciesId {
+    use MonsterSpeciesId as M;
+    match role {
+        RoleId::Archaeologist => M::ARCHEOLOGIST,
+        RoleId::Barbarian => M::BARBARIAN,
+        RoleId::Healer => M::HEALER,
+        RoleId::Knight => M::KNIGHT,
+        RoleId::Monk => M::MONK,
+        RoleId::Rogue => M::ROGUE,
+        RoleId::Tourist => M::TOURIST,
+        RoleId::Valkyrie => M::VALKYRIE,
+        RoleId::Wizard => M::WIZARD,
+    }
+}
+
+// ActorSpecies belongs to arena, which has no schema feature. Preserve its exact
+// externally tagged wire shape without changing that runtime owner.
+#[cfg(feature = "schema")]
+#[derive(schemars::JsonSchema)]
+#[allow(dead_code)]
+enum OriginalMonsterSchema {
+    Vanilla(String),
+    Custom(String),
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1250,30 +1267,4 @@ mod tests {
             );
         }
     }
-}
-
-/// Released role.c mnum, u_init.c:991; these are canonical identifiers.
-fn original_role_monster(role: RoleId) -> MonsterSpeciesId {
-    use MonsterSpeciesId as M;
-    match role {
-        RoleId::Archaeologist => M::ARCHEOLOGIST,
-        RoleId::Barbarian => M::BARBARIAN,
-        RoleId::Healer => M::HEALER,
-        RoleId::Knight => M::KNIGHT,
-        RoleId::Monk => M::MONK,
-        RoleId::Rogue => M::ROGUE,
-        RoleId::Tourist => M::TOURIST,
-        RoleId::Valkyrie => M::VALKYRIE,
-        RoleId::Wizard => M::WIZARD,
-    }
-}
-
-// ActorSpecies belongs to arena, which has no schema feature. Preserve its exact
-// externally tagged wire shape without changing that runtime owner.
-#[cfg(feature = "schema")]
-#[derive(schemars::JsonSchema)]
-#[allow(dead_code)]
-enum OriginalMonsterSchema {
-    Vanilla(String),
-    Custom(String),
 }
