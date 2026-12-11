@@ -143,7 +143,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A21 | - | i18n `enhance_title`, `tui.enhance_prompt` | Dead after the terminal's `#enhance` moved to the engine menu | tool | task R |
 | A22 | wintty.c menu paging | tui menus | Menus longer than the screen are clipped, not paged | api | task R |
 | A23 | - | web/play/cursor.js:11 | With the hero hidden the browser cursor starts at (1,1) | api | task R |
-| A24 | - | wasm `step('wish')` | Needs a carried wand of wishing, so frontends cannot stage items without a scratch save | tool | open |
+| A24 | - | wasm `step('wish')` | Needs a carried wand of wishing, so frontends cannot stage items without a scratch save | tool | fixed a976e38 (dev-only `stage`; GraphQL lacks it) |
 | F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | later M4 |
 
 ## Oracle limits (not bugs)
