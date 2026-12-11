@@ -88,6 +88,7 @@ jobs:
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_rust_map.py
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_engine_map.py
       - run: python3 scripts/tests/test_api_map.py
+      - run: python3 scripts/tests/test_brief.py
       - run: python3 scripts/tests/test_update_goldens.py
       - run: python3 scripts/tests/test_call_clusters.py
       - run: python3 scripts/plan/call_clusters.py --check

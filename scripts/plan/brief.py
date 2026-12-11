@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Generate the prompt of a batch agent from a plan, so every brief is complete and the same shape.
+
+  brief.py --plan docs/superpowers/plans/<plan>.md --card S3,S4 --lane sim --model opus
+           [--reports DIR] [--base COMMIT] [--out FILE]
+
+Prints Markdown with, in order: task line, where, engine or API map, read once, handoffs,
+open findings, rules, report. Side effect: the engine map goes to
+~/.cache/nethacked-<m>/maps/<cards>.md. An unknown card exits 2.
+Deterministic apart from the base commit. Standard library only.
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+MAIN = Path("/Users/dmytro/github/NetRust")
+MODELS = {"opus": "Opus", "sonnet": "Sonnet", "haiku": "Haiku"}
+SESSION = "https://claude.ai/code/session_015s78VYcau5WVGVEWUUWyEE"
+SECTIONS = ["Global Constraints", "Batching", "Engine map before each batch", "Review Focus"]
+MAP_LINES = 40
+HANDOFF_CAP = 60
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.*)$")
+
+
+def fail(msg):
+    print(f"brief.py: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def run(args, **kw):
+    return subprocess.run(args, capture_output=True, text=True, cwd=kw.pop("cwd", REPO), **kw)
+
+
+def headings(lines):
+    """(index, level, text) of every heading outside code fences."""
+    out, fence = [], False
+    for i, line in enumerate(lines):
+        if line.startswith("```"):
+            fence = not fence
+        m = None if fence else HEADING_RE.match(line)
+        if m:
+            out.append((i, len(m.group(1)), m.group(2).strip()))
+    return out
+
+
+def section(lines, hs, start_pos):
+    i, level, _ = hs[start_pos]
+    end = len(lines)
+    for j, lv, _ in hs[start_pos + 1:]:
+        if lv <= level:
+            end = j
+            break
+    return "\n".join(lines[i:end]).rstrip()
+
+
+def task_ids(text):
+    m = re.match(r"Task\s+([^:]+):", text)
+    if not m:
+        return []
+    return [t for t in re.split(r"\s*(?:,|\band\b)\s*", m.group(1).strip()) if t]
+
+
+def find_cards(lines, hs, cards):
+    """card id -> the text of its `### Task` section (through the next `### Task`)."""
+    out = {}
+    for pos, (i, level, text) in enumerate(hs):
+        if level != 3 or not text.startswith("Task "):
+            continue
+        ids = task_ids(text)
+        wanted = [c for c in cards if c in ids]
+        if not wanted:
+            continue
+        end = len(lines)
+        for j, lv, t in hs[pos + 1:]:
+            if (lv == 3 and t.startswith("Task ")) or lv < 3:
+                end = j
+                break
+        body = "\n".join(lines[i:end]).rstrip()
+        for c in wanted:
+            out[c] = body
+    return out
+
+
+def batch_name(lines, cards, lane):
+    for line in lines:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) >= 3 and cells[1].strip("`") == lane:
+            ids = re.findall(r"\b[A-Z][A-Za-z0-9]*\b", cells[2])
+            if cards[0] in ids:
+                return cells[0]
+    return lane.capitalize()
+
+
+def report_handoffs(reports, cards, lane):
+    """Report sections that hand something to these cards (or are the batch's own earlier report)."""
+    own = "".join(cards) + ".md"
+    id_re = re.compile(r"\b(" + "|".join(map(re.escape, cards)) + r")\b")
+    lane_re = re.compile(r"\b" + re.escape(lane) + r"\b")
+    found = []
+    if not reports.is_dir():
+        return found
+    for path in sorted(reports.glob("*.md")):
+        text = path.read_text(errors="replace").splitlines()
+        hs = headings(text)
+        taken = set()
+        for pos, (i, level, t) in enumerate(hs):
+            if t.lower().startswith("handoff for") and (id_re.search(t) or lane_re.search(t)):
+                body = section(text, hs, pos).splitlines()
+                found.append((path, i + 1, body))
+                taken.update(range(i, i + len(body)))
+        for i, line in enumerate(text):
+            if i in taken or "handoff" not in line.lower() or re.match(r"#+\s", line):
+                continue
+            j = i + 1
+            while j < len(text) and (text[j].startswith((" ", "\t", "- ")) and text[j].strip()):
+                j += 1
+            block = text[i:j]
+            if id_re.search("\n".join(block)) or path.name == own:
+                found.append((path, i + 1, block))
+                taken.update(range(i, j))
+    return found
+
+
+def findings_rows(cards, batch):
+    path = REPO / "docs" / "findings.md"
+    if not path.exists():
+        return []
+    pats = [re.compile(r"\b" + re.escape(c) + r"\b") for c in cards if c != "R"]
+    pats.append(re.compile(r"\b" + re.escape(batch) + r"\b"))
+    rows = []
+    for line in path.read_text().splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3:
+            continue
+        last = cells[-1]
+        if last.lower().startswith("fixed"):
+            continue
+        if ("R" in cards and re.search(r"\btask R\b", last)) or any(p.search(last) for p in pats):
+            rows.append(line)
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--card", required=True)
+    ap.add_argument("--lane", required=True)
+    ap.add_argument("--model", required=True, choices=sorted(MODELS))
+    ap.add_argument("--reports")
+    ap.add_argument("--base")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+
+    plan = Path(a.plan)
+    if not plan.is_absolute():
+        plan = REPO / plan
+    if not plan.exists():
+        fail(f"no plan {a.plan}")
+    mm = re.search(r"-(m\d+)-", plan.name)
+    if not mm:
+        fail("cannot read the milestone from the plan's file name")
+    milestone = mm.group(1)
+    cards = [c for c in a.card.split(",") if c]
+    lines = plan.read_text().splitlines()
+    hs = headings(lines)
+    card_text = find_cards(lines, hs, cards)
+    for c in cards:
+        if c not in card_text:
+            fail(f"unknown card {c} in {plan.name}")
+
+    cache = Path.home() / ".cache" / f"nethacked-{milestone}"
+    reports = Path(os.path.expanduser(a.reports)) if a.reports else cache / "reports"
+    joined = "".join(cards)
+    name = batch_name(lines, cards, a.lane)
+    wt = MAIN / ".worktrees" / a.lane
+    base = a.base
+    if not base:
+        r = run(["git", "rev-parse", "--short", "HEAD"], cwd=wt if wt.is_dir() else REPO)
+        base = r.stdout.strip() or "unknown"
+    plan_rel = os.path.relpath(plan, REPO)
+    model = MODELS[a.model]
+    desc = f"{milestone.upper()} batch {name} {','.join(cards)}" if a.model == "opus" else f"{name} {','.join(cards)}"
+
+    # engine / API map
+    maps = cache / "maps"
+    maps.mkdir(parents=True, exist_ok=True)
+    map_path = maps / f"{joined}.md"
+    parts = []
+    for c in cards:
+        r = run([sys.executable, str(HERE / "engine_map.py"), "--card", c, "--plan", str(plan)])
+        parts.append(f"# Engine map: card {c}\n\n" + (r.stdout if r.returncode == 0 else f"(no engine map: {r.stderr.strip()})\n"))
+    variants = run([sys.executable, str(HERE / "api_map.py")]).stdout
+    commands = re.findall(r"^## Command::(\w+)", variants, re.M)
+    named = sorted({t for c in cards for tick in re.findall(r"`([^`]+)`", card_text[c])
+                    for t in re.findall(r"\b(\w+)\b", tick.split("::")[-1]) if t in commands})
+    for cmd in named:
+        r = run([sys.executable, str(HERE / "api_map.py"), "--flow", cmd])
+        parts.append(f"# API flow: Command::{cmd}\n\n" + r.stdout)
+    map_text = "\n".join(parts)
+    map_path.write_text(map_text)
+    size = run([sys.executable, str(HERE / "engine_map.py"), "--size", "--card", ",".join(cards), "--plan", str(plan)]).stdout.rstrip()
+    head = "\n".join(map_text.splitlines()[:MAP_LINES])
+
+    out = []
+    w = out.append
+    w(f"# Batch {name}: cards {', '.join(cards)} ({milestone.upper()}, lane `{a.lane}`, {model})\n")
+    w(f"Agent description: `{desc}`\n")
+    w(f"Run cards {', '.join(cards)} of `{plan_rel}` in this order, one after the other, and commit after each.\n")
+    w("## Where\n")
+    w(f"- Worktree `{wt}`, branch `lane/{a.lane}`, base commit `{base}`.")
+    w("- The C tree `NetHack-5.0.0` is read-only.")
+    w("- Work only there.\n")
+    w("## Engine map\n" if not named else "## Engine and API map\n")
+    w(f"Map file: `{map_path}` ({len(map_text.splitlines())} lines). Read it first and edit at those places. "
+      "Use `python3 scripts/plan/sheet_skeleton.py <function>` for each C function: its output starts with the same map. "
+      "Grep or the code graph only for what neither gives.\n")
+    if named:
+        w("API flows appended to the map (key, `Command`, plan arm, prompts, answers, `ActionAst`, sim handler): "
+          + ", ".join(f"`{n}`" for n in named) + ". Run `python3 scripts/plan/api_map.py --flow <Command>` again after you change one.\n")
+    w("Size of the batch:\n")
+    w(size + "\n")
+    w(f"First {MAP_LINES} lines of the map:\n")
+    w("```\n" + head + "\n```\n")
+    w("## Read once\n")
+    w("- `docs/workflow.md`.")
+    for s in SECTIONS:
+        pos = next((p for p, (_, _, t) in enumerate(hs) if t.startswith(s)), None)
+        if pos is not None:
+            w(f"- `{plan_rel}`, section *{hs[pos][2]}*.")
+    w("\nThe full text of your cards (do not re-read the plan for them):\n")
+    for c in dict.fromkeys(card_text[c] for c in cards):
+        w(c + "\n")
+    w("## Handoffs\n")
+    hand = report_handoffs(reports, cards, a.lane)
+    if not hand:
+        w("None found in the reports.\n")
+    for path, ln, body in hand:
+        cut = len(body) > HANDOFF_CAP
+        w(f"### Handoff from `{path}` line {ln}\n")
+        w("```\n" + "\n".join(body[:HANDOFF_CAP]) + "\n```")
+        if cut:
+            w(f"(cut at {HANDOFF_CAP} lines; the rest is in the file)")
+        w("")
+    w(f"## Open findings for {', '.join(cards)}\n")
+    rows = findings_rows(cards, name)
+    w("\n".join(rows) if rows else "None open.")
+    w("")
+    w("## Rules\n")
+    w("- No C fact from memory. Card and sheet each C function with `python3 scripts/extract/c_logic.py --card <function>` and `--sheet <function>`. "
+      "Take every text from `data/nethack-5.0/logic-messages.tsv`; it squeezes double spaces, so check each text against C with `sed`.")
+    w("- Prompts and texts come from the engine and i18n, never from a frontend.")
+    w("- No save migration.")
+    w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
+    w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "
+      "Run `bash scripts/check-all.sh` once at the end, with `run_in_background`; the batch is done only when it passes. "
+      "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
+    w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
+    w("- Commit subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with:")
+    w("```")
+    w(f"Co-Authored-By: Claude {model} 5.5 <noreply@anthropic.com>")
+    w(f"Claude-Session: {SESSION}")
+    w("```\n")
+    w("## Report\n")
+    w(f"Write the full report to `{reports}/{joined}.md`, one section per card ({', '.join(cards)}) with:")
+    w("- `commits:` sha and subject")
+    w("- `tests:` command and passed/failed counts")
+    w("- `goldens:` what moved and why")
+    w("- `carded` and `sheeted` C functions")
+    w("- `rows:` lines (`<table file> \"<row's first cell>\" -> done | 🟡 <note>`) with evidence")
+    w("- `gaps:` each with C and Rust file:line")
+    w("- `handoff:` for the next batch (at most 20 lines)\n")
+    w("Your final message is at most 15 lines: the batch result, the commits, the check-all result, and the report path.")
+    text = "\n".join(out) + "\n"
+    if a.out:
+        Path(a.out).write_text(text)
+    else:
+        sys.stdout.write(text)
+
+
+if __name__ == "__main__":
+    main()
