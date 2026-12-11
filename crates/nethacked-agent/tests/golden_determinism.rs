@@ -35,6 +35,8 @@
 //! liches, the ice troll and the ice devil. Reverting that call alone
 //! restores all 16.
 //! Unintended changes fail.
+//! Bestiary combat was rebaselined on 2026-12-11 for M3 B1: peace_minded's
+//! Erinys and minion steps (makemon.c:2280-2281, 2298-2299) take no draw.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
 use nethacked_data::roles::{get_role, Gender, RaceId, RoleId};
@@ -192,9 +194,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    9_879_869_730_842_704_871,
-    16_734_735_120_085_300_707,
-    2_498_212_569_931_423_677,
+    13_275_202_865_654_685_706,
+    4_017_988_630_082_858_138,
+    8_437_313_284_930_656_390,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

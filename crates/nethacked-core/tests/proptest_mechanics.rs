@@ -607,6 +607,7 @@ proptest! {
         mal in prop_oneof![-20..=20i32, Just(-128i32)],
         ual in -1..=1i32,
         rec in prop_oneof![-40..=40i32, any::<i32>()],
+        abuse in prop_oneof![Just(0i32), any::<i32>()],
         script in proptest::collection::vec(any::<u32>(), 2),
     ) {
         // C makemon.c:2268-2308, transcribed statement by statement; `rn2`
@@ -614,13 +615,15 @@ proptest! {
         #[allow(clippy::too_many_arguments)]
         fn c_peace_minded(
             always_peaceful: bool, always_hostile: bool, ms_leader_or_guardian: bool,
-            ms_nemesis: bool, race_peaceful: bool, race_hostile: bool, mal: i32, ual: i32,
-            record: i64, has_amulet: bool, is_minion: bool, rn2: &mut dyn FnMut(u32) -> u32,
+            ms_nemesis: bool, is_erinys: bool, abuse: i32, race_peaceful: bool,
+            race_hostile: bool, mal: i32, ual: i32, record: i64, has_amulet: bool,
+            is_minion: bool, rn2: &mut dyn FnMut(u32) -> u32,
         ) -> bool {
             if always_peaceful { return true; }
             if always_hostile { return false; }
             if ms_leader_or_guardian { return true; }
             if ms_nemesis { return false; }
+            if is_erinys { return abuse == 0; }
             if race_peaceful { return true; }
             if race_hostile { return false; }
             if mal.signum() != ual.signum() { return false; }
@@ -632,8 +635,8 @@ proptest! {
         let mut c_calls = Vec::new();
         let mut it = script.clone().into_iter();
         let expected = c_peace_minded(
-            flags[0], flags[1], flags[2], flags[3], flags[4], flags[5], mal, ual,
-            i64::from(rec), flags[6], flags[7],
+            flags[0], flags[1], flags[2], flags[3], flags[8], abuse, flags[4], flags[5], mal,
+            ual, i64::from(rec), flags[6], flags[7],
             &mut |n| { c_calls.push(n); it.next().unwrap() % n },
         );
         let input = PeaceMindedInput {
@@ -641,6 +644,8 @@ proptest! {
             always_hostile: flags[1],
             leader_or_guardian: flags[2],
             nemesis: flags[3],
+            is_erinys: flags[8],
+            hero_align_abuse: abuse,
             race_peaceful: flags[4],
             race_hostile: flags[5],
             monster_alignment: mal,
