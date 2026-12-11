@@ -41,6 +41,15 @@ impl Messages {
         }
     }
 
+    /// C `You_can_move_again` (decl.c), the `gn.nomovemsg` of a
+    /// `fall_asleep(n, FALSE)` such as passing out from exertion.
+    pub fn can_move_again(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You can move again.",
+            Locale::Uk => "Ви знову можете рухатися.",
+        }
+    }
+
     /// C `lesshungry` past 1500 nutrition while eating.
     pub fn hard_time_getting_it_down(locale: Locale) -> &'static str {
         match locale {

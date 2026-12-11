@@ -4522,7 +4522,11 @@ fn test_player_nutrition_json_compat_and_negative() {
         restored.hunger_state(),
         nethacked_sim::HungerState::Fainting
     );
-    sim.player_nutrition = -201;
+    // C newuhs: starved below -(100 + 10 * ACURR(A_CON)).
+    let con = sim.progress.attr_base[nethacked_sim::progress::A_CON];
+    sim.player_nutrition = -(100 + 10 * con);
+    assert_eq!(sim.hunger_state(), nethacked_sim::HungerState::Fainting);
+    sim.player_nutrition -= 1;
     assert_eq!(sim.hunger_state(), nethacked_sim::HungerState::Starved);
 }
 

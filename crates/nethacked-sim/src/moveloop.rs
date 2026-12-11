@@ -31,6 +31,9 @@ pub struct MoveLoop {
     pub victual: crate::eat::Victual,
     /// `stop_occupation` or `nomul(0)` ran during the last step.
     pub interrupted: bool,
+    /// C `gn.nomovemsg` is `You_can_move_again` for the helplessness under
+    /// way (`fall_asleep(n, FALSE)`), not "You wake up.".
+    pub can_move_again: bool,
 }
 
 impl SimulationWorld {
@@ -143,9 +146,26 @@ impl SimulationWorld {
         }
         say(events, Messages::pass_out_from_exertion(self.locale));
         self.exercise(Attr::Con, false, events);
-        // C fall_asleep(-10, FALSE): nomul(-10) keeps a longer helplessness.
+        // C fall_asleep(-10, FALSE): stop_occupation, nomul(-10) (a longer
+        // helplessness stays), nomovemsg = You_can_move_again.
+        self.stop_occupation(events);
         let helpless = &mut self.hero.afflictions.transient.helpless;
         *helpless = (*helpless).max(10);
+        self.moveloop.can_move_again = true;
+    }
+
+    /// The line the hero comes round with (C `gn.nomovemsg`), forgotten
+    /// once the helplessness ends this turn.
+    pub(crate) fn wake_line(&mut self) -> &'static str {
+        let can_move = self.moveloop.can_move_again;
+        if self.hero.afflictions.transient.helpless <= 1 {
+            self.moveloop.can_move_again = false;
+        }
+        if can_move {
+            Messages::can_move_again(self.locale)
+        } else {
+            "You wake up."
+        }
     }
 
     /// C `interrupt_multi`: a running count stops (`nomul(0)`), with `msg`.

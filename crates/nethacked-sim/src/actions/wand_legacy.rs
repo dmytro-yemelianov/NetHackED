@@ -673,15 +673,14 @@ pub(crate) fn backfire_working<'a>(
     )
     .map_err(BackfireError::RetirementInconsistent)?;
     // zap.c:2649: live form after the damage, tier after the retirement.
-    let levitating = actors
-        .get(player)
-        .is_some_and(|actor| actor.intrinsics.levitation);
+    let levitating = actors.get(player).is_some_and(|a| a.intrinsics.levitation);
     let tier = crate::world::hero_encumbrance_parts(items, player, levitating, progress);
     let exercise = crate::world::exercise_str_abuse_parts(
         hero.polymorph.is_some(),
         progress,
         rng,
         tier,
+        locale,
         events,
     );
     // zap.c:2652 ECMD_TIME.

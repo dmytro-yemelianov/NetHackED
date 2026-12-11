@@ -216,13 +216,14 @@ pub(crate) fn hero_encumbrance_parts(
 /// [`SimulationWorld::exercise_str_abuse`] over split borrows (C
 /// `exercise(A_STR, FALSE)`, attrib.c:491-518, wand backfire zap.c:2649):
 /// `polymorphed` is the live form after the damage, `tier` the current
-/// [`hero_encumbrance_parts`] after the wand's retirement. Same draw, state
-/// and events as the World method.
+/// [`hero_encumbrance_parts`] after the wand's retirement, `locale` the
+/// session's. Same draw, state and events as the World method.
 pub(crate) fn exercise_str_abuse_parts(
     polymorphed: bool,
     progress: &mut crate::progress::HeroProgress,
     rng: &mut impl Rng,
     tier: nethacked_core::inventory::EncumbranceTier,
+    locale: nethacked_types::Locale,
     events: &mut Vec<GameEvent>,
 ) -> StrExerciseOutcome {
     use crate::progress::A_STR;
@@ -240,7 +241,7 @@ pub(crate) fn exercise_str_abuse_parts(
         StrExerciseOutcome::Saturated
     };
     // attrib.c:516-517.
-    encumber_msg_parts(progress, tier, nethacked_types::Locale::En, events);
+    encumber_msg_parts(progress, tier, locale, events);
     outcome
 }
 
@@ -258,4 +259,32 @@ fn encumber_msg_parts(
         }
     }
     progress.last_reported_encumbrance = newcap;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nethacked_types::Locale;
+
+    /// C pickup.c encumber_msg after the backfire's exercise(A_STR, FALSE)
+    /// (zap.c) speaks the session's language, like every other report.
+    #[test]
+    fn the_backfire_encumbrance_line_is_localized() {
+        let mut progress = crate::progress::HeroProgress::default();
+        let mut rng = crate::world::default_rng();
+        let mut events = Vec::new();
+        exercise_str_abuse_parts(
+            false,
+            &mut progress,
+            &mut rng,
+            Cap::Burdened,
+            Locale::Uk,
+            &mut events,
+        );
+        let uk = Messages::encumbrance(Cap::Burdened as usize, true, Locale::Uk);
+        let want = GameEvent::LogMessage {
+            text: uk.expect("burdened").into(),
+        };
+        assert_eq!(events, [want]);
+    }
 }

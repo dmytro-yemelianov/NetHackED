@@ -1204,7 +1204,10 @@ impl SimulationWorld {
 
     /// Return the current hunger state based on nutrition points.
     pub fn hunger_state(&self) -> HungerState {
-        hunger_of_nutrition(self.player_nutrition, DEFAULT_PLAYER_CON)
+        hunger_of_nutrition(
+            self.player_nutrition,
+            self.acurr(crate::attributes::Attr::Con),
+        )
     }
 
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).
@@ -2151,6 +2154,7 @@ mod b1_pre_exercise_parts_tests {
                             &mut world.progress,
                             &mut world.rng,
                             tier,
+                            world.locale,
                             &mut events,
                         );
                         let case = format!("poly {polymorphed} aexe {aexe} {oldcap:?}->{newcap:?}");

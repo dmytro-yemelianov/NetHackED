@@ -213,6 +213,16 @@ fn starting_hp_valkyrie_is_c() {
         assert_eq!(w.arena.actors[w.player_id].max_hp, 12);
         assert!((6..=8).contains(&w.player_max_pw), "{}", w.player_max_pw);
     }
+    // Monk: 2 + rnd(2) + human 1 is 4..5, and her starting spellbook's spell
+    // (u_init.c ini_inv(M_spell[rn2(90) / 30])) lifts it to SPELL_LEV_PW(1).
+    for seed in 0..12 {
+        let config = CharacterConfig {
+            role: RoleId::Monk,
+            ..CharacterConfig::default()
+        };
+        let w = SimulationWorld::new_with_character(seed, config);
+        assert_eq!((w.player_pw, w.player_max_pw), (5, 5), "seed {seed}");
+    }
 }
 
 #[test]
@@ -230,6 +240,45 @@ fn ranged_kill_gives_experience_once() {
     assert!(w.arena.actors[newt].is_dead, "{:?}", lines(&events));
     // C experience(): 1 + m_lev^2 for a newt; u.urexp gains 4 per point.
     assert_eq!((w.progress.exp, w.progress.urexp), (1, 4));
+}
+
+/// C experience() (exper.c): a giant eel (level 5, AC -1, speed 9; bite
+/// 3d6, touch 0d0 AD_WRAP) is 1 + 25 + 16 + 3 (AT_TUCH) + 5 (AD_WRAP) = 50,
+/// and 1000 more for its AD_WRAP attack as an S_EEL `if (!Amphibious)`:
+/// not for a hero who wears an amulet of magical breathing.
+#[test]
+fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
+    for breathing in [false, true] {
+        let t = oracle::load("quaff-gain-level-uncursed");
+        let mut w = world(&t);
+        if breathing {
+            let amulet = "amulet of magical breathing";
+            let idx = carry(&mut w, amulet, ItemClass::Amulet, Buc::Uncursed);
+            w.equipment.amulet = Some(w.arena.items_carried_by(w.player_id)[idx]);
+        }
+        let east = Coord::new_unchecked(11, 5);
+        w.level.set_tile(east, Tile::Room);
+        let eel = w
+            .spawn_monster_near(MonsterSpeciesId::GIANT_EEL, east)
+            .unwrap();
+        let m = w.arena.actors.get_mut(eel).unwrap();
+        (m.coord, m.hp, m.is_peaceful, m.level, m.ac) = (east, 1, false, 5, -1);
+        let urexp0 = w.progress.urexp;
+        for _ in 0..100 {
+            if w.arena.actors[eel].is_dead {
+                break;
+            }
+            let pid = w.player_id;
+            let hero = w.arena.actors.get_mut(pid).unwrap();
+            (hero.hp, hero.max_hp) = (500, 500);
+            (w.hero.base_hp, w.hero.base_max_hp) = (500, 500);
+            w.step_player_action(ActionAst::MeleeAttack(east));
+        }
+        assert!(w.arena.actors[eel].is_dead, "the eel lives");
+        let want = if breathing { 50 } else { 1050 };
+        // more_experienced: u.urexp gains 4 per point (pluslvl caps u.uexp).
+        assert_eq!(w.progress.urexp - urexp0, 4 * want, "breathing {breathing}");
+    }
 }
 
 #[test]

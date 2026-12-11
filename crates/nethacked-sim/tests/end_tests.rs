@@ -122,13 +122,56 @@ fn starvation_and_stoning_killers() {
     let events = wait_until(&mut w, "");
     assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Stoning));
     assert_eq!(w.killer_text().as_deref(), Some("killed by petrification"));
-    assert!(lines(&events).contains(&"You turn to stone...".to_string()));
+    // C timeout.c: stoned_dialogue's last text, then done_timeout with no
+    // line of its own; "You turn to stone..." is done_in_by's.
+    let log = lines(&events);
+    assert!(log.contains(&"You are a statue.".to_string()), "{log:?}");
+    assert!(
+        !log.contains(&"You turn to stone...".to_string()),
+        "{log:?}"
+    );
 
     let mut w = alone(6);
     w.hero.afflictions.sliming = Some(SlimingState { turns_remaining: 1 });
     wait_until(&mut w, "");
     assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::TurnedSlime));
     assert_eq!(w.killer_text().as_deref(), Some("turned into green slime"));
+}
+
+/// C newuhs (eat.c): the hero starves once `u.uhunger < -(100 + 10 *
+/// ACURR(A_CON))`; a Wait takes one point of nutrition.
+#[test]
+fn starvation_reads_constitution() {
+    for (con, nutrition, starves) in [
+        (18, -200, false),
+        (18, -280, true),
+        (3, -120, false),
+        (3, -130, true),
+    ] {
+        let mut w = alone(16);
+        w.progress.attr_base[A_CON] = con;
+        w.player_nutrition = nutrition;
+        let events = w.step_player_action(ActionAst::Wait);
+        let how = w.game_end().map(|e| e.how);
+        let want = starves.then_some(EndHow::Starving);
+        assert_eq!(how, want, "Con {con} at {nutrition}: {:?}", lines(&events));
+    }
+}
+
+/// C really_done (end.c): `if (svm.moves <= 1 && how < PANICKED)` the
+/// first-move line; a quit (after PANICKED) or a later death has none.
+#[test]
+fn a_death_on_the_first_move_does_not_pass_go() {
+    let go = "Do not pass Go.  Do not collect 200 zorkmids.".to_string();
+    let end = |turn: u64, how: EndHow| {
+        let mut w = alone(17);
+        w.scheduler.turn = turn;
+        lines(&w.end_game(how, Killer::an("jackal")))
+    };
+    assert_eq!(end(1, EndHow::Died), [go.clone()]);
+    assert_eq!(end(1, EndHow::Stoning), [go.clone()]);
+    assert!(!end(2, EndHow::Died).contains(&go));
+    assert!(!end(1, EndHow::Quit).contains(&go));
 }
 
 #[test]
@@ -164,6 +207,39 @@ fn lifesaving_once() {
     wait_until(&mut w, "");
     assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Starving));
     assert_eq!(w.ending.umortality, 2);
+}
+
+/// C mattacku (mhitu.c) goes on after `done_in_by` returns from life
+/// saving: the monster's remaining attacks still roll, and the hit that
+/// was survived is not lethal.
+#[test]
+fn a_monster_attacks_on_after_life_saving() {
+    let t = oracle::load("die-jackal-dywypi");
+    let mut w = alone(1);
+    oracle::hero_from_header(&mut w, &t);
+    let amulet = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING);
+    w.equipment.amulet = Some(amulet);
+    let ape = w.spawn_monster_near(MonsterSpeciesId::APE, hero_at(&w));
+    let ape = ape.expect("ape");
+    w.arena.actors[ape].is_peaceful = false;
+    for _ in 0..50 {
+        w.arena.actors[w.player_id].hp = 1;
+        let events = w.step_player_action(ActionAst::Search);
+        if !lines(&events).iter().any(|l| l == "But wait...") {
+            continue;
+        }
+        let swings = events.iter().filter(|e| match e {
+            GameEvent::AttackLanded { attacker, .. } => *attacker == ape,
+            GameEvent::AttackMissed { attacker, .. } => *attacker == ape,
+            _ => false,
+        });
+        assert_eq!(swings.count(), 3, "claw, claw, bite: {events:?}");
+        let lethal = |e: &GameEvent| matches!(e, GameEvent::AttackLanded { lethal: true, .. });
+        assert!(!events.iter().any(lethal), "{events:?}");
+        assert!(w.game_end().is_none());
+        return;
+    }
+    panic!("the ape never brought her to 0 HP");
 }
 
 fn on_dl1_up_stairs(w: &mut SimulationWorld) {

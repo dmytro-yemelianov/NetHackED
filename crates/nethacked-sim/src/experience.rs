@@ -42,7 +42,10 @@ impl SimulationWorld {
     pub(crate) fn u_init(&mut self) {
         let hp = self.newhp_at(0);
         let mut pw = self.newpw_at(0) as u32;
-        if !self.known_spells.is_empty() {
+        // C u_init.c: the Monk learns her starting book's spell (ini_inv(
+        // M_spell[rn2(90) / 30])); Rust has no such spell kind yet.
+        let monk = self.role_name.eq_ignore_ascii_case("monk");
+        if !self.known_spells.is_empty() || monk {
             pw = pw.max(SPELL_LEV_PW_1);
         }
         self.set_uhp(hp, hp);

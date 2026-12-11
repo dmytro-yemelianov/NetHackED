@@ -10,7 +10,7 @@ mod isaac64;
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, CharacterConfig, Coord, GameEvent, ItemClass};
-use nethacked_sim::{Gender, RaceId, RoleId, SimulationWorld, Tile};
+use nethacked_sim::{Direction, Gender, RaceId, RoleId, SimulationWorld, Tile};
 use nethacked_types::{Alignment, Locale};
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
@@ -222,6 +222,78 @@ fn a_random_monster_arrives_out_of_sight() {
     assert!(!seen.contains(&spawned[0]), "out of sight");
 }
 
+/// rest-xl1's first turn with C's engraving wipe forced (allmain.c:360-361
+/// `if (!rn2(40 + ACURR(A_DEX) * 3)) u_wipe_engr(rnd(3))`, here 3): dust
+/// wears by 3 (C rubs out characters, with draws Rust does not make yet),
+/// engraved and marked text by one when `rn2(1 + 50 / (3 + 1))` is 0
+/// (engrave.c wipe_engr_at); burned text and a levitating hero (C
+/// `can_reach_floor`) draw nothing more.
+#[test]
+fn the_turn_wipe_wears_the_engraving_under_the_hero() {
+    use nethacked_core::engraving::{Engraving, EngravingMedium as M};
+    let t = oracle::load("rest-xl1");
+    let turn = "rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166\n\
+                rng rn2(100)=8 @regen_hp allmain.c:659\n\
+                rng rn2(70)=0 @moveloop_core allmain.c:360\n\
+                rng rnd(3)=3 @moveloop_core allmain.c:361\n";
+    let wipe = |r: u32| format!("rng rn2(13)={r} @wipe_engr_at engrave.c:280\n");
+    for (medium, levitating, extra, after) in [
+        (M::Dust(5), false, String::new(), Some(M::Dust(2))),
+        (M::Dust(2), false, String::new(), None),
+        (M::Burned, false, String::new(), Some(M::Burned)),
+        (M::Carved(3), false, wipe(0), Some(M::Carved(2))),
+        (M::Carved(3), false, wipe(7), Some(M::Carved(3))),
+        (M::Marked(3), false, wipe(0), Some(M::Marked(2))),
+        (M::Carved(3), true, String::new(), Some(M::Carved(3))),
+    ] {
+        let mut w = world(&t);
+        w.level.set_engraving(HERE, Engraving::new("x", medium));
+        let pid = w.player_id;
+        w.arena.actors.get_mut(pid).unwrap().intrinsics.levitation = levitating;
+        let tape = oracle::parse(&format!("{turn}{extra}")).unwrap();
+        w.attach_tape(oracle::draws(&tape));
+        w.step_player_action(ActionAst::Search);
+        assert_eq!(w.tape_left(), 0, "{medium:?}: C draws Rust did not make");
+        let now = w.level.engravings.get(&HERE).map(|e| e.medium);
+        assert_eq!(now, after, "{medium:?} levitating {levitating}");
+    }
+}
+
+/// C allmain.c moveloop_core: a Strained hero who moved loses a hit point
+/// every 30 turns; at 1 HP hack.c overexert_hp says "You pass out from
+/// exertion!" and calls fall_asleep(-10, FALSE), which stops a count and
+/// leaves `nomovemsg` at "You can move again." (timeout.c).
+#[test]
+fn a_strained_hero_passes_out_and_can_move_again() {
+    use nethacked_core::inventory::EncumbranceTier;
+    let t = oracle::load("rest-xl1");
+    let mut w = world(&t);
+    (w.moveloop.debug_mongen, w.moveloop.debug_hunger) = (true, true);
+    carry(&mut w, "heavy iron ball", 1);
+    let pid = w.player_id;
+    let ball = *w.arena.items_carried_by(pid).last().unwrap();
+    while w.hero_encumbrance() < EncumbranceTier::Strained {
+        w.arena.items.get_mut(ball).unwrap().weight += 10;
+    }
+    assert_eq!(w.hero_encumbrance(), EncumbranceTier::Strained);
+    w.arena.actors.get_mut(pid).unwrap().hp = 1;
+    w.hero.base_hp = 1;
+    w.scheduler.turn = 29;
+    w.moveloop.multi = 5;
+    let mut log = lines(&w.step_player_action(ActionAst::Move(Direction::East)));
+    assert!(
+        log.contains(&"You pass out from exertion!".into()),
+        "{log:?}"
+    );
+    assert_eq!(w.moveloop.multi, 0, "fall_asleep stops the count");
+    for _ in 0..20 {
+        log.extend(lines(&w.step_player_action(ActionAst::Search)));
+    }
+    assert!(log.contains(&"You can move again.".into()), "{log:?}");
+    assert!(!log.contains(&"You wake up.".into()), "{log:?}");
+    assert!(!w.moveloop.can_move_again);
+}
+
 #[test]
 fn turn_state_is_saved_and_old_saves_load_without_it() {
     let t = oracle::load("rest-xl1");
@@ -231,4 +303,10 @@ fn turn_state_is_saved_and_old_saves_load_without_it() {
     assert!(v.as_object_mut().unwrap().remove("moveloop").is_some());
     let back: SimulationWorld = serde_json::from_value(v).unwrap();
     assert_eq!(back.moveloop, Default::default());
+
+    let mut v = serde_json::to_value(&w).unwrap();
+    let moveloop = v["moveloop"].as_object_mut().unwrap();
+    assert!(moveloop.remove("can_move_again").is_some());
+    let back: SimulationWorld = serde_json::from_value(v).unwrap();
+    assert!(!back.moveloop.can_move_again);
 }

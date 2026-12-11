@@ -25,7 +25,7 @@ fn legacy(w: &mut SimulationWorld) -> Vec<crate::GameEvent> {
     // Independent adapter oracle: exact original turn-match behavior.
     let message = match result {
         nethacked_core::afflictions::AfflictionTickResult::StoneDeath => {
-            Some(nethacked_i18n::Messages::petrification_death(w.locale))
+            Some(nethacked_i18n::Messages::you_are_a_statue(w.locale))
         }
         nethacked_core::afflictions::AfflictionTickResult::SlimeDeath => {
             Some(nethacked_i18n::Messages::sliming_death(w.locale))

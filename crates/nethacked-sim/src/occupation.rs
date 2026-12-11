@@ -194,7 +194,7 @@ impl SimulationWorld {
     // C: eat.c newuhs
     pub(crate) fn hunger_interrupts(&mut self, old: i32, new: i32, ev: &mut Vec<GameEvent>) {
         use nethacked_core::{nutrition::hunger_of_nutrition as state, HungerState as H};
-        let con = crate::world::DEFAULT_PLAYER_CON;
+        let con = self.acurr(crate::attributes::Attr::Con);
         let (was, now) = (state(old, con), state(new, con));
         let busy = matches!(
             self.moveloop.occupation,

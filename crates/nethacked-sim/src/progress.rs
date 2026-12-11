@@ -128,8 +128,9 @@ pub fn newuexp(lev: u32) -> u64 {
 }
 
 /// C `experience()` (exper.c:85-160) for killing a monster: `m_lev`, AC,
-/// speed and attacks from the monster's data. Revived/cloned discounts and
-/// the eel-drowning bonus (needs `Amphibious`) are not modelled.
+/// speed and attacks from the monster's data. The eel-drowning bonus reads
+/// the hero (`Amphibious`) and is added by the caller; revived/cloned
+/// discounts are not modelled.
 pub fn experience(
     level: u32,
     ac: i32,
@@ -332,7 +333,26 @@ impl SimulationWorld {
             def.has_flag("nasty"),
             def.id == Some(nethacked_data::MonsterSpeciesId::MAIL_DAEMON),
         );
-        self.gain_experience(exp, events);
+        // C exper.c experience: `tmp2 == AD_WRAP && ptr->mlet == S_EEL &&
+        // !Amphibious` adds 1000 per such attack (additive, as the revived
+        // discount it would precede is not modelled).
+        let wraps = def.attacks.iter().filter(|a| a.ad == DamageType::Wrap);
+        let eel = def.glyph == ';' && !self.hero_amphibious();
+        let bonus = if eel { 1000 * wraps.count() as u64 } else { 0 };
+        self.gain_experience(exp + bonus, events);
+    }
+
+    /// C `Amphibious` (youprop.h): magical breathing from a worn amulet, or
+    /// an amphibious form. Intrinsic magical breathing is not modelled.
+    pub(crate) fn hero_amphibious(&self) -> bool {
+        let amulet = self.equipment.worn_amulet();
+        let amulet = amulet.and_then(|id| self.arena.items.get(id));
+        let breathing = amulet.is_some_and(|it| it.name == "amulet of magical breathing");
+        let form = self.hero.polymorph.as_ref().and_then(|f| {
+            let id = nethacked_data::MonsterSpeciesId(u16::try_from(f.monster_id).ok()?);
+            self.ruleset.monster_by_id(id)
+        });
+        breathing || form.is_some_and(|d| d.has_flag("amphibious"))
     }
 }
 
