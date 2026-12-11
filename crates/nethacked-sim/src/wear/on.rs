@@ -238,7 +238,7 @@ impl SimulationWorld {
         let mask = self.worn.owornmask(otmp);
         // C flags.verbose holds: eyewear is not listed here
         if mask.intersects(WornMask::W_RING | WornMask::W_AMUL) {
-            say(events, &self.prinv(None, otmp, None));
+            say(events, &self.prinv_worn(otmp));
             return;
         }
         // not modelled: obj_is_pname, a named artifact's "the" (M7)
