@@ -162,10 +162,13 @@ impl SimulationWorld {
         )
         .saturating_add(attribute_hit_bonus);
         let d20 = self.rnd(20);
-        // C hmon_hitmon (uhitm.c:944 `dmgval`, uhitm.c:847 bare hands) runs
-        // only after `tmp > dieroll` (uhitm.c:782): the damage die is drawn
-        // only on a hit, so a miss consumes just the rnd(20).
-        let base_roll = if attack_hits(d20, to_hit) {
+        let hit = attack_hits(d20, to_hit);
+        // C hitum: `if (tmp > dieroll) exercise(A_DEX, TRUE)`; then
+        // hmon_hitmon's damage die (`dmgval`, bare hands) on a hit only.
+        if hit {
+            self.exercise(Attr::Dex, true, &mut events);
+        }
+        let base_roll = if hit {
             let die = weapon_damage_die(weapon_dice, target_large, martial_arts);
             let roll = if die == 0 { 0 } else { self.rnd(die) as _ };
             dmgval(weapon_dice, target_large, martial_arts, roll)

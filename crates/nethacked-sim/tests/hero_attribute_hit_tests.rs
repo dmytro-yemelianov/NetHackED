@@ -93,10 +93,14 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                     world.arena.actors.get_mut(world.player_id).unwrap().level = level;
                     world.rng = SeedableRng::seed_from_u64(37);
                     let mut expected_rng = world.rng.clone();
+                    // C do_attack: exercise(A_STR, TRUE) draws rn2(19) first.
+                    let str_roll = expected_rng.random_range(0..19u32) as i32;
                     let roll = expected_rng.random_range(1..=20u32);
                     // tmp == roll misses; tmp == roll+1 hits (strict >).
                     world.arena.actors.get_mut(target).unwrap().ac =
                         roll as i32 - (1 + level as i32 + 1 + abon) + i32::from(hit);
+                    // C hitum: `if (tmp > dieroll) exercise(A_DEX, TRUE)`.
+                    let dex_roll = hit.then(|| expected_rng.random_range(0..19u32) as i32);
                     let expected_damage = if hit {
                         // Literal released-C dbon expectations, combined
                         // before the existing minimum-one damage rule.
@@ -148,11 +152,43 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                         serde_json::to_value(&world).unwrap(),
                         serde_json::to_value(&loaded).unwrap()
                     );
+                    // C exercise: AEXE gains `rn2(19) > ACURR(i)`.
+                    let aexe = world.progress.attr_exercise;
+                    assert_eq!(aexe[0], i8::from(str_roll > strength.min(125)));
+                    assert_eq!(aexe[3], i8::from(dex_roll.is_some_and(|r| r > dexterity)));
                     let next = expected_rng.next_u64();
                     assert_eq!(world.rng.next_u64(), next, "hit/miss draw order");
                     assert_eq!(loaded.rng.next_u64(), next, "save RNG continuation");
                 }
             }
         }
+    }
+}
+
+#[test]
+fn an_attack_rubs_the_engraving_under_the_hero() {
+    use nethacked_core::engraving::{Engraving, EngravingMedium as M};
+    // C do_attack: exercise(A_STR, TRUE), then u_wipe_engr(3); carved text
+    // wears one step when rn2(1 + 50 / (3 + 1)) is 0, burned text draws
+    // nothing (engrave.c wipe_engr_at). Raw draws: rn2(x) = r % x and
+    // rnd(20) = r % 20 + 1, so the last raw draw, 19, is a missing 20.
+    for (medium, raw, after) in [
+        (M::Carved(3), vec![0, 0, 19], Some(M::Carved(2))),
+        (M::Carved(3), vec![0, 1, 19], Some(M::Carved(3))),
+        (M::Burned, vec![0, 19], Some(M::Burned)),
+        (M::Dust(1), vec![0, 19], None),
+    ] {
+        let (mut world, target) = world(false);
+        let engraving = Engraving::new("ad aerarium", medium);
+        world.level.set_engraving(HERO, engraving);
+        world.attach_raw(raw);
+        let events = world.step_player_action(ActionAst::MeleeAttack(TARGET));
+        let missed = GameEvent::AttackMissed {
+            attacker: world.player_id,
+            target,
+        };
+        assert!(events.contains(&missed), "{medium:?}: {events:?}");
+        let now = world.level.engravings.get(&HERO).map(|e| e.medium);
+        assert_eq!(now, after, "{medium:?}");
     }
 }

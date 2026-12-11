@@ -1,5 +1,6 @@
 //! Door opening, closing, kicking, and manual melee attack actions.
 
+use nethacked_arena::ActorId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, Tile};
@@ -130,6 +131,18 @@ impl SimulationWorld {
         events
     }
 
+    /// C `do_attack` once the target is known: the hero's muscles are
+    /// exercised and the engraving under her rubbed, then `hitum`. Not
+    /// modelled: the leprechaun's dodge (`rn2(7)`).
+    // C: uhitm.c do_attack
+    pub(crate) fn do_attack(&mut self, target: ActorId) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        self.exercise(Attr::Str, true, &mut events);
+        events.extend(self.u_wipe_engr(3));
+        events.extend(self.resolve_combat(self.player_id, target));
+        events
+    }
+
     pub(crate) fn handle_melee_attack(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
@@ -138,8 +151,7 @@ impl SimulationWorld {
 
         if player.coord.is_adjacent(target_coord) {
             if let Some(target_id) = self.actor_at(target_coord) {
-                let combat_events = self.resolve_combat(self.player_id, target_id);
-                events.extend(combat_events);
+                events.extend(self.do_attack(target_id));
                 self.scheduler.hero_act(NORMAL_SPEED);
             } else {
                 events.push(GameEvent::LogMessage {

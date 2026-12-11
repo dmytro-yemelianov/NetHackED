@@ -11,6 +11,9 @@
 //! monsters, hunger, regeneration, exercise and engraving wipe draws.
 //! Event logs were rebaselined on 2026-12-11 for M2 S2b: C's dosearch0 has
 //! no "You search the area but find nothing." line.
+//! All three families were rebaselined on 2026-12-11 for M2 repair R-sim: C's
+//! do_attack exercises Str (rn2(19)) on every swing, rubs the engraving under
+//! the hero, and hitum exercises Dex (rn2(19)) on a hit.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -51,21 +54,21 @@ const DIRS: [Direction; 8] = [
 ];
 
 const EXPECTED_RUNS: [u64; 4] = [
-    16_886_188_236_122_628_683,
-    4_545_155_223_213_819_675,
-    11_295_312_016_877_543_016,
-    3_892_102_233_108_931_679,
+    2_002_571_013_208_659_482,
+    8_028_543_051_944_927_598,
+    15_304_993_156_298_427_668,
+    16_512_637_684_722_330_828,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
-    15_683_230_282_717_359_508,
+    2_115_202_361_416_643_783,
     10_469_790_792_523_845_527,
     10_912_896_380_293_054_114,
     5_933_435_485_480_601_154,
-    18_066_953_557_288_354_799,
-    677_914_974_855_650_607,
-    11_256_822_337_026_591_755,
+    12_946_544_351_353_438_426,
+    4_295_779_479_050_200_039,
+    7_851_423_927_257_919_014,
     196_767_299_148_515_657,
-    15_831_772_150_625_814_849,
+    2_657_845_733_233_827_815,
 ];
 
 #[test]
@@ -169,9 +172,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    17_555_975_896_318_770_038,
-    11_291_227_101_659_913_749,
-    13_013_686_978_223_640_392,
+    16_663_297_531_308_595_677,
+    15_988_591_530_632_236_625,
+    7_973_731_552_275_783_197,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

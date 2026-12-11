@@ -230,7 +230,7 @@ impl SimulationWorld {
             }
             events
         } else {
-            let events = self.resolve_combat(self.player_id, target_id);
+            let events = self.do_attack(target_id);
             self.scheduler.hero_act(move_cost);
             events
         }
