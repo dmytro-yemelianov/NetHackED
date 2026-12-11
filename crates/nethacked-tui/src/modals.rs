@@ -5,14 +5,12 @@ use crossterm::{
     cursor::MoveTo,
     event::{self, Event, KeyCode, KeyEventKind},
     execute, queue,
-    style::{Color, Print, ResetColor, SetForegroundColor},
+    style::{Attribute, Color, Print, ResetColor, SetAttribute, SetForegroundColor},
     terminal::{Clear, ClearType},
 };
 use nethacked_agent::{ItemChoice, MenuItem};
-use nethacked_core::skills::{enhance_skill, skill_damage_bonus, skill_to_hit_bonus};
 use nethacked_i18n::{t, Locale, Messages};
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{SkillClass, SkillLevel};
 use std::io::{self, Stdout, Write};
 
 pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) -> io::Result<()> {
@@ -78,98 +76,6 @@ pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) 
                     || matches!(code, KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char(' ')))
             {
                 break;
-            }
-        }
-    }
-    Ok(())
-}
-
-const ENHANCE_SKILLS: [(SkillClass, &str); 7] = [
-    (SkillClass::Dagger, "Dagger"),
-    (SkillClass::ShortSword, "Short Sword"),
-    (SkillClass::LongSword, "Long Sword"),
-    (SkillClass::Bow, "Bow"),
-    (SkillClass::Crossbow, "Crossbow"),
-    (SkillClass::Club, "Club"),
-    (SkillClass::BareHanded, "Bare Handed"),
-];
-
-fn draw_enhance_modal(stdout: &mut Stdout, world: &SimulationWorld) -> io::Result<()> {
-    let (ox, oy) = screen_offsets();
-    execute!(stdout, Clear(ClearType::All))?;
-    let loc = world.locale;
-    let title = Messages::enhance_title(world.hero.skills.available_slots, loc);
-
-    execute!(
-        stdout,
-        MoveTo(ox + 2, oy + 1),
-        SetForegroundColor(Color::Cyan),
-        Print(title),
-        ResetColor
-    )?;
-
-    for (idx, (skill_cls, name)) in ENHANCE_SKILLS.iter().enumerate() {
-        let letter = (b'a' + idx as u8) as char;
-        let current_lvl = world
-            .hero
-            .skills
-            .skills
-            .get(skill_cls)
-            .copied()
-            .unwrap_or(SkillLevel::Unskilled);
-        let to_hit = skill_to_hit_bonus(current_lvl);
-        let dmg = skill_damage_bonus(current_lvl);
-        let lvl_name = format!("{current_lvl:?}");
-
-        let desc =
-            format!("  [{letter}] {name:<14} : {lvl_name:<9} (To-Hit: {to_hit:+2}, Dmg: {dmg:+2})");
-        execute!(
-            stdout,
-            MoveTo(ox + 2, oy + 3 + idx as u16),
-            SetForegroundColor(Color::White),
-            Print(desc),
-            ResetColor
-        )?;
-    }
-
-    let prompt = t("tui.enhance_prompt", loc);
-    execute!(
-        stdout,
-        MoveTo(ox + 2, oy + 14),
-        SetForegroundColor(Color::Yellow),
-        Print(prompt),
-        ResetColor
-    )?;
-    Ok(())
-}
-
-pub(crate) fn show_enhance_modal(
-    stdout: &mut Stdout,
-    world: &mut SimulationWorld,
-) -> io::Result<()> {
-    loop {
-        draw_enhance_modal(stdout, world)?;
-
-        if let Event::Key(key) = event::read()? {
-            if key.kind != KeyEventKind::Press {
-                continue;
-            }
-            if is_cancel(&key) {
-                break;
-            }
-            let code = match key.code {
-                KeyCode::Char(c) => KeyCode::Char(map_ukrainian_key(c)),
-                other => other,
-            };
-            match code {
-                KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char(' ') => break,
-                KeyCode::Char(c) if ('a'..='g').contains(&c) => {
-                    let idx = (c as u8 - b'a') as usize;
-                    if let Some((skill_cls, _)) = ENHANCE_SKILLS.get(idx) {
-                        let _ = enhance_skill(&mut world.hero.skills, *skill_cls);
-                    }
-                }
-                _ => {}
             }
         }
     }
@@ -301,36 +207,64 @@ pub(crate) fn show_help_modal(stdout: &mut Stdout, locale: Locale, seed: u64) ->
     show_rows(stdout, t("tui.help_title", locale), &rows, locale)
 }
 
-/// A one-of menu drawn over the right side of the map: `keys[0] - text` per item.
-pub(crate) fn draw_menu_items(stdout: &mut Stdout, items: &[MenuItem]) -> io::Result<()> {
-    draw_menu_items_at(stdout, items, crate::render::terminal_size())
+/// A menu drawn over the right side of the map, as tty draws one: a pickable
+/// row as `k - text` (`k + text` once ticked), a heading in inverse video,
+/// any other row as text under four spaces. `picked` is the pick-any menu's
+/// ticks, empty for a one-of menu.
+pub(crate) fn draw_menu_items(
+    stdout: &mut Stdout,
+    items: &[MenuItem],
+    picked: &[bool],
+) -> io::Result<()> {
+    draw_menu_items_at(stdout, items, picked, crate::render::terminal_size())
+}
+
+/// C tty `add_menu_heading`: an unpickable row that starts a section. The
+/// engine marks no heading (`MenuItem` has no flag), so this is a row without
+/// keys whose text is neither blank, indented nor a parenthesised legend.
+pub(crate) fn is_heading(item: &MenuItem) -> bool {
+    item.keys.is_empty()
+        && item
+            .text
+            .chars()
+            .next()
+            .is_some_and(|c| !c.is_whitespace() && c != '(')
+}
+
+/// One menu row as text.
+pub(crate) fn menu_line(item: &MenuItem, ticked: bool) -> String {
+    match item.keys.chars().next() {
+        Some(k) => format!("{k} {} {}", if ticked { '+' } else { '-' }, item.text),
+        None if is_heading(item) => item.text.clone(),
+        None => format!("    {}", item.text),
+    }
 }
 
 fn draw_menu_items_at(
     stdout: &mut impl Write,
     items: &[MenuItem],
+    picked: &[bool],
     (cols, rows): (u16, u16),
 ) -> io::Result<()> {
     let (ox, oy) = crate::render::screen_offsets_for(cols, rows);
     let lines: Vec<String> = items
         .iter()
-        .map(|item| {
-            format!(
-                "{} - {}",
-                item.keys.chars().next().unwrap_or(' '),
-                item.text
-            )
-        })
+        .enumerate()
+        .map(|(i, item)| menu_line(item, picked.get(i).copied().unwrap_or(false)))
         .collect();
     let width = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 1;
     let left = ox + cols.min(80).saturating_sub(width as u16);
     let room = rows.min(24).saturating_sub(1) as usize;
-    for (i, line) in lines.iter().take(room).enumerate() {
+    for (i, (line, item)) in lines.iter().zip(items).take(room).enumerate() {
+        queue!(stdout, MoveTo(left, oy + 1 + i as u16))?;
+        if is_heading(item) {
+            queue!(stdout, SetAttribute(Attribute::Reverse))?;
+        }
         queue!(
             stdout,
-            MoveTo(left, oy + 1 + i as u16),
             SetForegroundColor(Color::White),
             Print(format!("{line:<width$}")),
+            SetAttribute(Attribute::Reset),
             ResetColor
         )?;
     }
@@ -358,7 +292,36 @@ mod tests {
             })
             .collect();
         for size in [(40, 10), (10, 2), (0, 0), (80, 24)] {
-            draw_menu_items_at(&mut Vec::new(), &items, size).unwrap();
+            draw_menu_items_at(&mut Vec::new(), &items, &[], size).unwrap();
         }
+    }
+
+    fn row(text: &str, keys: &str) -> MenuItem {
+        MenuItem {
+            text: text.into(),
+            keys: keys.into(),
+        }
+    }
+
+    #[test]
+    fn headings_are_inverse_and_rows_without_keys_are_not_pickable_text() {
+        assert!(is_heading(&row("Fighting Skills", "")));
+        assert!(!is_heading(&row("", "")));
+        assert!(!is_heading(&row("    Dagger [Basic]", "")));
+        assert!(!is_heading(&row("(Skill flagged by \"*\" ...)", "")));
+        assert!(!is_heading(&row("Dagger [Basic]", "a")));
+        let mut out = Vec::new();
+        let items = [row("Fighting Skills", ""), row("Dagger [Basic]", "a")];
+        draw_menu_items_at(&mut out, &items, &[], (80, 24)).unwrap();
+        let text = String::from_utf8_lossy(&out);
+        assert!(text.contains("\x1b[7m"), "inverse before the heading");
+        assert!(text.contains("a - Dagger [Basic]"));
+    }
+
+    #[test]
+    fn ticked_rows_show_a_plus() {
+        assert_eq!(menu_line(&row("ring", "b="), true), "b + ring");
+        assert_eq!(menu_line(&row("ring", "b="), false), "b - ring");
+        assert_eq!(menu_line(&row("  * Dagger", ""), false), "      * Dagger");
     }
 }

@@ -5,10 +5,9 @@ use crate::cursor::{position_step, PosStep};
 use crate::endgame::run_end_flow;
 use crate::keys::{local_key, LocalKey};
 use crate::modals::{
-    draw_menu_items, show_conducts_modal, show_enhance_modal, show_help_modal, show_item_list,
-    show_page,
+    draw_menu_items, show_conducts_modal, show_help_modal, show_item_list, show_page,
 };
-use crate::prompts::{answer_for_key, key_char, PromptStep};
+use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
 use crate::render::{render, toggle, top_width, SHOW_EXP, SHOW_TIME};
 use crate::saves::write_save;
 use crossterm::{
@@ -20,7 +19,7 @@ use nethacked_agent::{
     command_for_key, command_for_name, pack_messages, unknown_command_text, AgentSession, Answer,
     Command, Prompt, PromptKind, Reply,
 };
-use nethacked_i18n::{t, Locale};
+use nethacked_i18n::{t, Locale, Messages};
 use nethacked_sim::Coord;
 use std::io::{self, Stdout};
 use std::path::PathBuf;
@@ -129,7 +128,6 @@ fn run_extended(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
     let name = line.trim();
     match name {
         "" => {}
-        "enhance" => show_enhance_modal(stdout, app.session.world_mut())?,
         "conduct" => show_conducts_modal(stdout, app.session.world())?,
         _ => match command_for_name(name) {
             Some(cmd) => run_command(stdout, app, cmd)?,
@@ -250,16 +248,21 @@ pub(crate) fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io:
 }
 
 fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
-    let top = match &prompt.kind {
-        PromptKind::YesNo { choices } => format!("{} [{}] ", prompt.text, choices),
-        _ => prompt.text.clone(),
-    };
+    let mut input = PromptInput::default();
     loop {
+        let mut top = match &prompt.kind {
+            PromptKind::YesNo { choices } => format!("{} [{}] ", prompt.text, choices),
+            _ => prompt.text.clone(),
+        };
+        // C get_count echoes "Count: N" from the second digit on.
+        if matches!(prompt.kind, PromptKind::Item { .. }) && input.count > 9 {
+            top = Messages::count_prompt(input.count, app.locale());
+        }
         draw(stdout, app, &top)?;
         if let PromptKind::Menu { items, .. } = &prompt.kind {
-            draw_menu_items(stdout, items)?;
+            draw_menu_items(stdout, items, &input.picked)?;
         }
-        match answer_for_key(&prompt.kind, read_key(stdout)?) {
+        match answer_for_input(&prompt.kind, read_key(stdout)?, &mut input) {
             PromptStep::Answer(answer) => return Ok(answer),
             PromptStep::ShowCandidates => show_choices(stdout, app, prompt, false)?,
             PromptStep::ShowAll => show_choices(stdout, app, prompt, true)?,
