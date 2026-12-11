@@ -11,6 +11,7 @@ pub mod command;
 pub mod commands;
 pub mod conducts;
 mod count;
+mod dumplog;
 mod ending;
 mod endpages;
 mod filters;
