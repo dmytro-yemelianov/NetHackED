@@ -324,10 +324,7 @@ fn entry_place(t1: &TopTenEntry, loc: Locale) -> String {
             -1 => "Earth",
             _ => "Void",
         };
-        return match plane {
-            "Astral" => " on the Astral Plane".into(),
-            p => format!(" on the Plane of {p}"),
-        };
+        return Messages::topten_plane(plane, loc);
     }
     let dungeon = Messages::dungeon_name(t1.deathdnum, loc);
     let level = (t1.deathdnum != KNOX_DNUM).then_some(t1.deathlev);

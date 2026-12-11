@@ -8,7 +8,7 @@
 
 use nethacked_data::roles::race_stats;
 use nethacked_i18n::Messages;
-use nethacked_sim::{ActionAst, EndHow, GameEnd, Killer, SimulationWorld};
+use nethacked_sim::{is_real_amulet, ActionAst, EndHow, GameEnd, Killer, SimulationWorld};
 use nethacked_types::{Alignment, BranchId, Locale, Tile};
 
 use crate::command::{refuse, Answer, EndSummary, Plan, Prompt, PromptKind, Reply};
@@ -238,12 +238,7 @@ impl AgentSession {
             plgend: if is_female(w) { "Fem" } else { "Mal" }.into(),
             plalign: align.into(),
             name: hero_name(w).chars().take(10).collect(),
-            death: end
-                .killer
-                .text(end.how, Locale::En)
-                .chars()
-                .take(100)
-                .collect(),
+            death: record_death(w, end),
         }
     }
 
@@ -309,6 +304,60 @@ impl AgentSession {
         let align = nethacked_i18n::t_align(align.unwrap_or(Alignment::Neutral), w.locale);
         format!("{}, {} {} {}", g.name, align.to_lowercase(), g.race, g.role)
     }
+}
+
+/// C `DTHSZ`: the record's death text holds at most this many characters.
+const DTHSZ: usize = 100;
+
+// C: topten.c topten (t0->death): formatkiller(..., TRUE) on the killer
+// name really_done has noted the Amulet on. The record keeps C's English.
+fn record_death(w: &SimulationWorld, end: &GameEnd) -> String {
+    let mut name = end.killer.text(end.how, Locale::En);
+    name.push_str(amulet_note(w, end.how));
+    let mut death: String = name.chars().take(DTHSZ).collect();
+    if let Some(reason) = helpless_reason(w) {
+        // C: ", while <reason>" if it fits, else ", while helpless" if that does
+        let fits = |s: &String| death.chars().count() + s.len() < DTHSZ;
+        let suffix = [reason, "helpless"]
+            .map(|r| format!(", while {r}"))
+            .into_iter()
+            .find(fits);
+        death.extend(suffix);
+    }
+    death
+}
+
+// C: end.c really_done: " (with the Amulet)", or after an escape " (with a
+// fake Amulet)" (the Astral Plane's " (in celestial disgrace)" waits for it)
+fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
+    let ids = w.arena.items_carried_by(w.player_id);
+    let carried: Vec<_> = ids.iter().filter_map(|id| w.arena.items.get(*id)).collect();
+    if carried.iter().any(|it| is_real_amulet(it)) {
+        " (with the Amulet)"
+    } else if how == EndHow::Escaped && carried.iter().any(|it| it.name == FAKE_AMULET) {
+        " (with a fake Amulet)"
+    } else {
+        ""
+    }
+}
+
+/// C `objects[FAKE_AMULET_OF_YENDOR]`'s name, as the sim names the item.
+const FAKE_AMULET: &str = "cheap plastic imitation of the Amulet of Yendor";
+
+/// C `gm.multi_reason` while the hero is helpless (C `multi < 0`). The sim
+/// names only dressing; sleep and paralysis keep no reason, so C's
+/// fallback "helpless" stands for them.
+fn helpless_reason(w: &SimulationWorld) -> Option<&'static str> {
+    if w.hero.afflictions.transient.helpless > 0 {
+        return Some("helpless");
+    }
+    let dressing = w.equipment.dressing.as_ref()?;
+    // C: do_wear.c accessory_or_armor_on ("dressing up"), armoroff ("disrobing")
+    Some(if dressing.putting_on {
+        "dressing up"
+    } else {
+        "disrobing"
+    })
 }
 
 fn or_none(page: Vec<String>, none: bool, key: &str, loc: Locale) -> Vec<String> {
