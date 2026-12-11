@@ -65,7 +65,7 @@ fn valkyrie_kit_is_cs() {
         assert!(pack(&w).iter().all(|(_, i)| i.buc != Buc::Cursed));
         assert_eq!(w.player_gold, 0);
         assert_eq!(w.uwep(), Some(spear));
-        assert_eq!(w.equipment.worn(ArmorSlot::Shield), Some(shield));
+        assert_eq!(w.worn_in(ArmorSlot::Shield), Some(shield));
     }
 }
 
@@ -80,7 +80,7 @@ fn wizard_kit_fixed_items_are_cs() {
         assert_eq!(w.uwep(), Some(staff));
         let (cloak, it) = find(&w, K::CLOAK_OF_MAGIC_RESISTANCE).expect("cloak");
         assert_eq!(it.enchantment, 0);
-        assert_eq!(w.equipment.worn(ArmorSlot::Cloak), Some(cloak));
+        assert_eq!(w.worn_in(ArmorSlot::Cloak), Some(cloak));
         let (_, it) = find(&w, K::SPE_FORCE_BOLT).expect("spellbook of force bolt");
         assert_eq!(it.buc, Buc::Blessed);
         assert!(w

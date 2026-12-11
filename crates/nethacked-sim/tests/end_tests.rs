@@ -190,7 +190,7 @@ fn a_death_on_the_first_move_does_not_pass_go() {
 fn lifesaving_once() {
     let mut w = alone(7);
     let amulet = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING);
-    w.equipment.amulet = Some(amulet);
+    w.setworn(Some(amulet), nethacked_sim::WornMask::W_AMUL);
     let con = w.hero_attr(A_CON);
     w.player_nutrition = -1000;
     let events = wait_until(&mut w, "The medallion crumbles to dust!");
@@ -212,7 +212,7 @@ fn lifesaving_once() {
     let givehp = 50 + 10 * ((con - 1) / 2);
     assert_eq!(hero.hp, hero.max_hp.min(givehp as u32));
     assert_eq!(w.player_nutrition, 900);
-    assert!(w.equipment.amulet.is_none() && !w.arena.items.contains_key(amulet));
+    assert!(w.uamul().is_none() && !w.arena.items.contains_key(amulet));
     assert_eq!(w.ending.umortality, 1);
 
     w.player_nutrition = -1000;
@@ -230,7 +230,7 @@ fn a_monster_attacks_on_after_life_saving() {
     let mut w = alone(1);
     oracle::hero_from_header(&mut w, &t);
     let amulet = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING);
-    w.equipment.amulet = Some(amulet);
+    w.setworn(Some(amulet), nethacked_sim::WornMask::W_AMUL);
     let ape = w.spawn_monster_near(MonsterSpeciesId::APE, hero_at(&w));
     let ape = ape.expect("ape");
     w.arena.actors[ape].is_peaceful = false;

@@ -1,5 +1,6 @@
 //! Action execution and dispatch across modular domain handlers.
 
+#[cfg(feature = "owner-runtime")]
 pub mod command_frame;
 pub mod doors;
 pub mod economy;
@@ -221,13 +222,13 @@ impl SimulationWorld {
     /// The hero's state before an action: equipment reconciled, then her
     /// energy and the turn, for [`Self::end_hero_action`].
     pub(crate) fn begin_hero_action(&mut self) -> (u32, u64) {
-        self.reconcile_equipment();
+        self.reconcile_worn();
         (self.scheduler.hero_energy, self.scheduler.turn)
     }
 
     /// C `multi < 0`: asleep, paralysed or busy with armour.
     pub(crate) fn hero_helpless(&self) -> bool {
-        self.hero.afflictions.transient.helpless > 0 || self.equipment.dressing.is_some()
+        self.hero.afflictions.transient.helpless > 0 || self.worn.dressing.is_some()
     }
 
     /// After the hero's action: the monsters' turns and the turn's ticks
@@ -243,7 +244,7 @@ impl SimulationWorld {
         // Hero AC is derived state (C `find_ac`, `do_wear.c:2473-2507`): refresh it
         // once after any action so monster attacks this turn see the current worn
         // armor, enchantment and divine protection.
-        self.reconcile_equipment();
+        self.reconcile_worn();
         self.recompute_hero_ac();
 
         // Process monster actions and turn scheduler ticks
@@ -269,7 +270,7 @@ impl SimulationWorld {
 
         // Monster turns can also change worn armor (theft, erosion); refresh again
         // so `ActorRecord::ac` is never stale between steps.
-        self.reconcile_equipment();
+        self.reconcile_worn();
         self.recompute_hero_ac();
 
         self.record_events(events);

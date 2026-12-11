@@ -289,7 +289,8 @@ fn ranged_kill_gives_experience_once() {
     let t = oracle::load("quaff-gain-level-uncursed");
     let mut w = world(&t);
     let idx = carry(&mut w, "dagger", ItemClass::Weapon, Buc::Uncursed);
-    w.hero.quivered_item = Some(w.arena.items_carried_by(w.player_id)[idx]);
+    let worn_id = w.arena.items_carried_by(w.player_id)[idx];
+    w.set_uquiver(Some(worn_id));
     let east = Coord::new_unchecked(11, 5);
     w.level.set_tile(east, Tile::Room);
     let newt = w.spawn_monster_near(MonsterSpeciesId::NEWT, east).unwrap();
@@ -313,7 +314,8 @@ fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
         if breathing {
             let amulet = "amulet of magical breathing";
             let idx = carry(&mut w, amulet, ItemClass::Amulet, Buc::Uncursed);
-            w.equipment.amulet = Some(w.arena.items_carried_by(w.player_id)[idx]);
+            let worn_id = w.arena.items_carried_by(w.player_id)[idx];
+            w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
         }
         let east = Coord::new_unchecked(11, 5);
         w.level.set_tile(east, Tile::Room);

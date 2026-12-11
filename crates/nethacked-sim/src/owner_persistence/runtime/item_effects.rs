@@ -151,7 +151,7 @@ pub struct ActorsFacts {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct HeroFacts {
     pub player_id: ActorId,
-    pub hero: nethacked_types::Hero,
+    pub hero: crate::owner_persistence::partitions::ParkedHero,
     pub player_nutrition: i32,
     pub player_pw: u32,
     pub player_max_pw: u32,
@@ -219,7 +219,7 @@ pub struct ActorsOutcome {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HeroOutcome {
-    pub hero: nethacked_types::Hero,
+    pub hero: crate::owner_persistence::partitions::ParkedHero,
     pub player_nutrition: i32,
     pub player_pw: u32,
     pub player_max_pw: u32,
@@ -1542,11 +1542,14 @@ fn execute_zap(
         .collect();
     // The same preflight facts as the legacy route (wand_legacy.rs
     // `zap_world`), read before the geography is borrowed.
+    // Parked: these facts carry no `hero_props`; the timed afflictions stand
+    // in for C's Levitation, Blind and Hallucination.
+    let t = &h.hero.afflictions.transient;
     let preflight = crate::actions::wand_legacy::zap_preflight(
         h.player_id,
         &obj.items,
         &a.actors,
-        &h.hero,
+        (false, t.blinded > 0, t.hallucinating > 0),
         &h.progress,
         &geo.level,
         &sess.role_name,
@@ -1593,8 +1596,7 @@ fn execute_zap(
         rng,
         &config.ruleset,
         sess.locale,
-        geo.branch,
-        geo.depth,
+        (geo.branch, geo.depth),
     );
     events.extend(zap_events);
     if refusal.is_some() {
@@ -1606,17 +1608,21 @@ fn execute_zap(
         crate::actions::wand_legacy::backfire_working(
             backfire,
             h.player_id,
+            (false, false), // parked: no hero_props here (Levitation, Half_physical_damage)
             &config.ruleset,
             sess.locale,
             &mut obj.items,
-            &mut eq.equipment,
-            &mut eq.wielded_item,
+            &mut crate::item_lifetime::LegacyWorn {
+                equipment: &mut eq.equipment,
+                wielded: &mut eq.wielded_item,
+                quivered: &mut h.hero.quivered_item,
+            },
             &mut clk.object_timers,
             &mut bill.billing,
             &mut bill.unpaid_items,
             cached_billing,
             &mut a.actors,
-            &mut h.hero,
+            &mut h.hero.hero,
             &mut h.progress,
             &mut clk.scheduler,
             rng,
@@ -1637,9 +1643,11 @@ fn execute_zap(
         h.player_id,
         &config.ruleset,
         &mut obj.items,
-        &mut eq.equipment,
-        &mut eq.wielded_item,
-        &mut h.hero.quivered_item,
+        &mut crate::item_lifetime::LegacyWorn {
+            equipment: &mut eq.equipment,
+            wielded: &mut eq.wielded_item,
+            quivered: &mut h.hero.quivered_item,
+        },
         &mut clk.object_timers,
         &mut bill.billing,
         &mut bill.unpaid_items,

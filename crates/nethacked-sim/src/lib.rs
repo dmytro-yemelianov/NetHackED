@@ -44,7 +44,7 @@ mod uhitm;
 mod wear;
 mod wield;
 pub mod world;
-mod worn;
+pub mod worn;
 
 pub use actions::economy::EconomyLedger;
 pub use actions::items::{is_real_amulet, normalize_wish_name};
@@ -58,12 +58,15 @@ pub use object_timers::{
 };
 pub use props::{HeroProps, PropWords};
 pub use world::{default_rng, LoadError, SimulationWorld, StoredLevel, DEFAULT_PLAYER_CON};
+pub use worn::{Worn, ALL_WORN};
 
 // Re-exports from related crates for convenient downstream consumption
 pub use nethacked_core::nutrition::hunger_of_nutrition;
 pub use nethacked_core::{ActionAst, HungerState, SpellKind};
 pub use nethacked_data::ruleset::{Ruleset, RulesetRef};
-pub use nethacked_data::{CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId};
+pub use nethacked_data::{
+    CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId, WornMask,
+};
 pub use nethacked_types::{
     Alignment, Buc, Coord, Direction, DoorState, Intrinsics, ItemClass, Tile, COLNO, ROWNO,
 };
@@ -74,4 +77,5 @@ mod passive_afflictions;
 mod passive_metabolism;
 mod passive_regeneration;
 
+#[cfg(feature = "owner-runtime")]
 pub(crate) mod passive_dressing;

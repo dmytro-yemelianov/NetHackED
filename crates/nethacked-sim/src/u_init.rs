@@ -12,18 +12,19 @@
 use std::sync::Arc;
 
 use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
-use nethacked_core::SpellKind;
+use nethacked_core::{ac::ArmorSlot, SpellKind};
 use nethacked_data::generation::ObjectTable;
 use nethacked_data::item_init::ItemInitProfile;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::u_init as kits;
 use nethacked_data::{
     item_skill_id, race_kit_substitute, role_kits, role_skill_max, ItemDef, ItemKindId as K,
-    KitItem, Prop, RaceId, RoleId, Skill, SkillLevel,
+    KitItem, Prop, RaceId, RoleId, Skill, SkillLevel, WornMask,
 };
 use nethacked_types::{Alignment, Buc, ItemClass};
 
 use crate::world::SimulationWorld;
+use crate::worn::armor_mask;
 
 /// C `gn.nocreate`..`gn.nocreate4`: kinds `ini_inv_mkobj_filter` refuses
 /// until `u_init_role` ends.
@@ -450,10 +451,17 @@ impl SimulationWorld {
         let class = item.class;
         let def = self.ruleset.item(&item.name);
         let otyp = def.and_then(|d| d.id);
-        let slot = def.and_then(|d| d.armor.as_ref()).map(|a| a.slot);
-        if let Some(slot) = slot.filter(|_| class == ItemClass::Armor) {
-            if self.equipment.worn(slot).is_none() {
-                self.equipment.armor.push((slot, id));
+        // not modelled: discover_object() of a known OBJ_DESCR item, and of POT_OIL for an OIL_LAMP (M4)
+        if class == ItemClass::Armor {
+            match def.and_then(|d| d.armor.as_ref()).map(|a| a.slot) {
+                Some(ArmorSlot::Shield) => {
+                    if self.worn_in(ArmorSlot::Shield).is_none() && !self.bimanual(self.uwep()) {
+                        self.set_twoweap(false);
+                        self.setworn(Some(id), WornMask::W_ARMS);
+                    }
+                }
+                Some(s) if self.worn_in(s).is_none() => self.setworn(Some(id), armor_mask(s)),
+                _ => {}
             }
         }
         let skill = otyp.and_then(item_skill_id);
@@ -464,8 +472,12 @@ impl SimulationWorld {
                 if self.uquiver().is_none() {
                     self.set_uquiver(Some(id));
                 }
-            } else if self.uwep().is_none() {
+            } else if self.uwep().is_none()
+                && (self.worn_in(ArmorSlot::Shield).is_none() || !self.bimanual(Some(id)))
+            {
                 self.set_uwep(Some(id));
+            } else if self.uswapwep().is_none() {
+                self.set_uswapwep(Some(id));
             }
         }
         if class == ItemClass::Spellbook && otyp != Some(K::SPE_BLANK_PAPER) {

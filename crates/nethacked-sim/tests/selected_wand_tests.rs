@@ -262,9 +262,10 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     );
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
-    w.equipment = Default::default();
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     w.recompute_hero_ac();
-    w.wielded_item = None;
+    w.set_uwep(None);
     w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     let hero = &mut w.arena.actors[w.player_id];
@@ -505,9 +506,10 @@ fn identity_world(rules: Ruleset) -> SimulationWorld {
     );
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.equipment = Default::default();
+    world.setworn(None, nethacked_sim::ALL_WORN);
+    world.set_dressing(None);
     world.recompute_hero_ac();
-    world.wielded_item = None;
+    world.set_uwep(None);
     world.unpaid_items.clear();
     world.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     world.arena.actors[world.player_id].coord = HERO;
@@ -579,7 +581,7 @@ fn ready(w: &mut SimulationWorld) {
     );
     assert!(!w.arena.actors[w.player_id].is_dead);
     assert_eq!(w.hero.afflictions.transient.helpless, 0);
-    assert!(w.equipment.dressing.is_none());
+    assert!(w.dressing().is_none());
     assert_eq!(w.scheduler.hero_energy, 12);
 }
 fn no_time(w: &mut SimulationWorld, action: ActionAst, message: &str) {
@@ -878,7 +880,7 @@ fn helpless_and_dressing_still_replace_selection_actions_with_wait() {
                 .position(|&id| id == armor)
                 .unwrap();
             a.step_player_action(ActionAst::Wear(index));
-            assert!(a.equipment.dressing.is_some());
+            assert!(a.dressing().is_some());
         } else {
             a.hero.afflictions.transient.helpless = 2;
         }
@@ -1669,8 +1671,8 @@ mod in1 {
                                 w.unpaid_items.push((chosen, 30));
                                 w.record_bill_terms(chosen, terms.clone()).unwrap();
                             }
-                            w.wielded_item = Some(chosen);
-                            w.hero.quivered_item = Some(chosen);
+                            w.set_uwep(Some(chosen));
+                            w.set_uquiver(Some(chosen));
                             ready(&mut w);
                             let rng = w.rng.clone();
                             let t0 = w.scheduler.turn;
@@ -1699,7 +1701,7 @@ mod in1 {
                             // The whole generation is gone, never q3 -> q2.
                             assert!(w.arena.items.get(chosen).is_none(), "{case}");
                             assert_eq!(w.arena.items[other], other_record, "{case}");
-                            assert_eq!((w.wielded_item, w.hero.quivered_item), (None, None));
+                            assert_eq!((w.uwep(), w.uquiver()), (None, None));
                             assert_eq!(w.arena.actors[w.player_id].ac, w.compute_hero_ac());
                             assert_eq!(w.rng, after_turns(&rng, &w, t0), "{case}");
                             assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), (1, 12));
@@ -1938,8 +1940,8 @@ mod in1 {
                 let [chosen, other] = ordered(&mut w, [chosen, other]);
                 (other, chosen)
             };
-            w.wielded_item = Some(chosen);
-            w.hero.quivered_item = Some(chosen);
+            w.set_uwep(Some(chosen));
+            w.set_uquiver(Some(chosen));
             for id in [chosen, other] {
                 w.start_object_timer(ObjectTimerTarget::Active(id), ObjectTimerKind::RotCorpse, 9)
                     .unwrap();
@@ -1956,7 +1958,7 @@ mod in1 {
 
             assert_eq!(events[..2], [log(NOTHING), fire_dust(1)]);
             assert!(w.arena.items.get(chosen).is_none());
-            assert_eq!((w.wielded_item, w.hero.quivered_item), (None, None));
+            assert_eq!((w.uwep(), w.uquiver()), (None, None));
             assert_eq!(w.arena.actors[w.player_id].ac, w.compute_hero_ac());
             let timers: Vec<_> = w.object_timers.entries().iter().map(|t| t.target).collect();
             assert_eq!(timers, vec![ObjectTimerTarget::Active(other)]);

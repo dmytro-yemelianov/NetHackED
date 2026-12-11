@@ -73,7 +73,7 @@ impl AgentSession {
             ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Wield(index))),
             ItemPick::Hands if w.uwep().is_some() => Ok(Plan::Act(ActionAst::WieldHands)),
             ItemPick::Hands => {
-                let gloves = w.equipment.worn(ArmorSlot::Gloves).is_some();
+                let gloves = w.worn_in(ArmorSlot::Gloves).is_some();
                 Err(refuse(Messages::already_empty_handed(gloves, w.locale)))
             }
         }
@@ -160,7 +160,7 @@ impl AgentSession {
         if ids.is_empty() {
             return Err(refuse(Messages::nothing_to_ready(w.locale)));
         }
-        let quivered = w.hero.quivered_item.is_some();
+        let quivered = w.uquiver().is_some();
         let hands = if quivered {
             Fit::Suggest
         } else {

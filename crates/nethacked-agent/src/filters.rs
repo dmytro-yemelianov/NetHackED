@@ -8,7 +8,7 @@
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{item_skill, ItemDef, ItemKindId as K};
+use nethacked_data::{item_skill, ItemDef, ItemKindId as K, WornMask};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{BranchId, ItemClass as C};
 
@@ -98,32 +98,35 @@ impl Obj<'_> {
 
 /// Worn as armor or an accessory (C `W_ARMOR | W_ACCESSORY`).
 pub(crate) fn is_worn(w: &SimulationWorld, id: ItemId) -> bool {
-    w.equipment.armor.iter().any(|(_, worn)| *worn == id) || w.equipment.amulet == Some(id)
+    let mask = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
+    w.owornmask(id).intersects(mask)
 }
 
 /// C `do_wear.c count_worn_stuff`: the worn armor pieces (cloak, suit and
 /// shirt count as the outermost one) and the worn accessories.
 pub(crate) fn worn_stuff(w: &SimulationWorld) -> (Vec<ItemId>, Vec<ItemId>) {
     use ArmorSlot::*;
-    let eq = &w.equipment;
-    let outer = [Cloak, Suit, Shirt].into_iter().find_map(|s| eq.worn(s));
+    let outer = [Cloak, Suit, Shirt].into_iter().find_map(|s| w.worn_in(s));
     let armor = [Helmet, Shield, Gloves, Boots]
         .into_iter()
-        .filter_map(|s| eq.worn(s));
-    (
-        armor.chain(outer).collect(),
-        eq.amulet.into_iter().collect(),
-    )
+        .filter_map(|s| w.worn_in(s));
+    let accessories = [
+        WornMask::W_RINGL,
+        WornMask::W_RINGR,
+        WornMask::W_AMUL,
+        WornMask::W_TOOL,
+    ];
+    let accessories = accessories.into_iter().filter_map(|m| w.worn().slot(m));
+    (armor.chain(outer).collect(), accessories.collect())
 }
 
 /// C `do_wear.c inaccessible_equipment` for armor: a suit under a cloak, a
 /// shirt under a suit or cloak.
 fn covered(w: &SimulationWorld, id: ItemId) -> bool {
-    let eq = &w.equipment;
-    let cloak = eq.worn(ArmorSlot::Cloak).is_some();
-    let suit = eq.worn(ArmorSlot::Suit);
+    let cloak = w.worn_in(ArmorSlot::Cloak).is_some();
+    let suit = w.worn_in(ArmorSlot::Suit);
     (suit == Some(id) && cloak)
-        || (eq.worn(ArmorSlot::Shirt) == Some(id) && (cloak || suit.is_some()))
+        || (w.worn_in(ArmorSlot::Shirt) == Some(id) && (cloak || suit.is_some()))
 }
 
 // C: invent.c any_obj_ok
@@ -149,7 +152,7 @@ fn ready_ok(w: &SimulationWorld, index: usize) -> Fit {
     let Some(o) = obj(w, index) else {
         return Fit::Exclude;
     };
-    if w.wielded_item == Some(o.id) {
+    if w.uwep() == Some(o.id) {
         return if o.item.quantity == 1 {
             Fit::Downplay
         } else {
@@ -158,7 +161,7 @@ fn ready_ok(w: &SimulationWorld, index: usize) -> Fit {
     }
     if o.is_ammo() {
         // C ammo_and_launcher(obj, uwep)
-        let launcher = w.wielded_item.and_then(|id| w.arena.items.get(id));
+        let launcher = w.uwep().and_then(|id| w.arena.items.get(id));
         let launcher = launcher.and_then(|l| w.ruleset.item(&l.name)?.id);
         let skill = launcher.and_then(item_skill);
         let fits = matches!((skill, o.skill()), (Some((l, false)), Some((a, true))) if l == a);

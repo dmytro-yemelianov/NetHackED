@@ -36,8 +36,8 @@ fn world() -> SimulationWorld {
     for id in items {
         sim.arena.destroy_item(id);
     }
-    sim.equipment.armor.clear();
-    sim.wielded_item = None;
+    sim.setworn(None, nethacked_sim::WornMask::W_ARMOR);
+    sim.set_uwep(None);
     sim.scheduler.monster_speed = 0;
     sim.scheduler.monster_energy = 0;
     sim.rng = ChaCha8Rng::seed_from_u64(7);
@@ -61,7 +61,7 @@ fn wear(sim: &mut SimulationWorld, id: ItemId) {
     sim.step_player_action(ActionAst::Wear(index(sim, id)));
 }
 fn complete(sim: &mut SimulationWorld) {
-    while sim.equipment.dressing.is_some() {
+    while sim.dressing().is_some() {
         sim.step_player_action(ActionAst::Wait);
     }
 }
@@ -221,14 +221,14 @@ fn public_acquisition_wear_both_hp_paths_removal_and_intrinsic_source_preservati
             attack(&mut sim, mon, breath, independent);
             sim.arena.actors[mon].movement = 0;
             wear(&mut sim, suit);
-            assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 4);
+            assert_eq!(sim.dressing().unwrap().turns_left, 4);
             assert!(effective(&sim));
             assert_eq!(intrinsic(&sim), independent);
             attack(&mut sim, mon, breath, true);
             complete(&mut sim);
             sim.arena.actors[mon].movement = 0;
             sim.step_player_action(ActionAst::Remove(index(&sim, suit)));
-            assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 4);
+            assert_eq!(sim.dressing().unwrap().turns_left, 4);
             assert!(effective(&sim));
             assert_eq!(intrinsic(&sim), independent);
             attack(&mut sim, mon, breath, true);
@@ -271,7 +271,7 @@ fn genuine_interruption_clears_don_preserves_doff_and_intrinsic_then_retry_works
                 item: suit,
                 putting_on: !removing
             }));
-            assert!(sim.equipment.dressing.is_none());
+            assert!(sim.dressing().is_none());
             assert_eq!(effective(&sim), removing || independent);
             assert_eq!(intrinsic(&sim), independent);
             sim.arena.actors.remove(id);
@@ -330,7 +330,7 @@ fn owned_renamed_custom_and_explicit_clear_metadata_survive_full_midoperation_sa
                     &sim.ruleset_ref,
                 )
                 .unwrap();
-                while sim.equipment.dressing.is_some() {
+                while sim.dressing().is_some() {
                     assert_eq!(
                         sim.step_player_action(ActionAst::Wait),
                         loaded.step_player_action(ActionAst::Wait)

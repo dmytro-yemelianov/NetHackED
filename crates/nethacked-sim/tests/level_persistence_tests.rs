@@ -217,10 +217,10 @@ fn quiver_cleared_when_item_left_behind() {
         ItemLocation::Floor(spot),
         Buc::Uncursed,
     ));
-    sim.hero.quivered_item = Some(arrow);
+    sim.set_uquiver(Some(arrow));
     sim.arena.actors.get_mut(sim.player_id).unwrap().coord = spot;
     sim.step_player_action(ActionAst::Descend);
-    assert_eq!(sim.hero.quivered_item, None);
+    assert_eq!(sim.uquiver(), None);
 }
 
 #[test]
@@ -256,9 +256,9 @@ fn stale_wielded_item_cleared_on_descend() {
         ItemLocation::Floor(spot),
         Buc::Uncursed,
     ));
-    sim.wielded_item = Some(d);
+    sim.set_uwep(Some(d));
     sim.arena.actors.get_mut(sim.player_id).unwrap().coord = spot;
     sim.step_player_action(ActionAst::Descend);
     assert_eq!(sim.depth, 2);
-    assert_eq!(sim.wielded_item, None);
+    assert_eq!(sim.uwep(), None);
 }

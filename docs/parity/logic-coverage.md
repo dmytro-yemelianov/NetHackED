@@ -9,13 +9,13 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 233 | 111 |
+| all | 5099 | 1661 | 234 | 111 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 50 | 13 |
+| combat | 251 | 169 | 51 | 13 |
 | hero | 229 | 90 | 23 | 16 |
 | interface | 1620 | 233 | 29 | 17 |
 | items | 1303 | 541 | 76 | 36 |
@@ -76,7 +76,7 @@ Referenced is not the same as ported exactly.
 | lock.c | world | 20 | 11 | 2 | 2 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
 | makemon.c | monsters | 41 | 18 | 4 | 2 |
-| mcastu.c | combat | 26 | 24 | 1 | 0 |
+| mcastu.c | combat | 26 | 24 | 2 | 0 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 3 | 2 |
 | mhitu.c | combat | 30 | 19 | 5 | 2 |

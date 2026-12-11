@@ -599,8 +599,7 @@ pub(crate) fn backfire_working<'a>(
     ruleset: &Ruleset,
     locale: Locale,
     items: &mut ItemStorage,
-    equipment: &mut super::equipment::EquipmentState,
-    wielded: &mut Option<ItemId>,
+    worn: &mut dyn crate::item_lifetime::Unwear,
     timers: &mut ObjectTimerQueue,
     billing: &mut BillingState,
     unpaid: &mut Vec<(ItemId, u32)>,
@@ -661,9 +660,7 @@ pub(crate) fn backfire_working<'a>(
         player,
         ruleset,
         items,
-        equipment,
-        wielded,
-        &mut hero.quivered_item,
+        worn,
         timers,
         billing,
         unpaid,
@@ -764,8 +761,11 @@ fn backfire_world(
         &world.ruleset,
         world.locale,
         &mut world.arena.items,
-        &mut world.equipment,
-        &mut world.wielded_item,
+        &mut crate::item_lifetime::WornRefs {
+            worn: &mut world.worn,
+            props: &mut world.hero_props,
+            wizard: world.role_id == Some(nethacked_data::RoleId::Wizard),
+        },
         &mut world.object_timers,
         &mut world.billing,
         &mut world.unpaid_items,
@@ -959,13 +959,11 @@ mod b1_pre_tests {
         let pid = w.player_id;
         w.locale = Locale::En;
         w.arena.actors.retain(|id, _| id == pid);
+        w.setworn(None, crate::worn::ALL_WORN);
         w.arena.items.clear();
         w.unpaid_items.clear();
         w.billing = Default::default();
-        w.equipment = Default::default();
         w.object_timers = Default::default();
-        w.wielded_item = None;
-        w.hero.quivered_item = None;
         w.hero.polymorph = None;
         w.level = DungeonLevel::new_solid(Tile::Room);
         w.arena.actors[pid].coord = Coord::new_unchecked(20, 10);
@@ -1201,9 +1199,7 @@ mod b1_pre_tests {
             &w.arena.items,
             &w.billing,
             &w.unpaid_items,
-            &w.equipment,
-            w.wielded_item,
-            w.hero.quivered_item,
+            &w.worn,
             &w.object_timers,
         ))
         .unwrap()
@@ -1214,8 +1210,8 @@ mod b1_pre_tests {
         let mut w = world();
         let id = wand(&mut w, Buc::Cursed, 2);
         w.unpaid_items.push((id, 30));
-        w.wielded_item = Some(id);
-        w.hero.quivered_item = Some(id);
+        w.set_uwep(Some(id));
+        w.set_uquiver(Some(id));
         w.start_object_timer(ObjectTimerTarget::Active(id), ObjectTimerKind::RotCorpse, 9)
             .unwrap();
         w.rng = gate_seed(true);
@@ -1284,13 +1280,11 @@ mod p1_pre_tests {
         let pid = w.player_id;
         w.locale = Locale::En;
         w.arena.actors.retain(|id, _| id == pid);
+        w.setworn(None, crate::worn::ALL_WORN);
         w.arena.items.clear();
         w.unpaid_items.clear();
         w.billing = Default::default();
-        w.equipment = Default::default();
         w.object_timers = Default::default();
-        w.wielded_item = None;
-        w.hero.quivered_item = None;
         w.hero.polymorph = None;
         w.level = DungeonLevel::new_solid(Tile::Room);
         w.level

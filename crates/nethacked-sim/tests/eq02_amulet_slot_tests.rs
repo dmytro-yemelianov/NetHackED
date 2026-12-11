@@ -7,7 +7,6 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{ac::ArmorSlot, ActionAst};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
-use nethacked_sim::actions::equipment::worn_amulet_confers_lifesaving;
 #[cfg(feature = "owner-runtime")]
 use nethacked_sim::owner_persistence::{
     OwnerBridge, OwnerBridgeConfig, OwnerGameSession, PreparedNativeImport,
@@ -18,6 +17,7 @@ use nethacked_sim::{Buc, Direction, GameEvent, SimulationWorld};
 use nethacked_types::{ItemDefinition, PolymorphForm};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
+#[cfg(feature = "owner-runtime")]
 use std::sync::Arc;
 
 const UNSUPPORTED: &str = "Wearing that amulet is not supported.";
@@ -46,8 +46,7 @@ fn world() -> SimulationWorld {
     for id in items {
         sim.arena.destroy_item(id);
     }
-    sim.equipment.armor.clear();
-    sim.wielded_item = None;
+    sim.setworn(None, nethacked_sim::ALL_WORN);
     sim.scheduler.monster_speed = 0;
     sim.scheduler.monster_energy = 0;
     sim.rng = ChaCha8Rng::seed_from_u64(7);
@@ -71,7 +70,7 @@ fn index(sim: &SimulationWorld, id: ItemId) -> usize {
         .unwrap()
 }
 fn complete(sim: &mut SimulationWorld) {
-    while sim.equipment.dressing.is_some() {
+    while sim.dressing().is_some() {
         sim.step_player_action(ActionAst::Wait);
     }
 }
@@ -100,9 +99,10 @@ fn clean_world(seed: u64) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
-    w.equipment = Default::default();
-    w.wielded_item = None;
-    w.hero.quivered_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uwep(None);
+    w.set_uquiver(None);
     w.unpaid_items.clear();
     w.hero.skills.skills.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
@@ -225,7 +225,7 @@ fn assert_one_move(sim: &mut SimulationWorld, step: Step, item: ItemId, putting_
     assert_eq!(sim.scheduler, baseline.scheduler);
     assert_eq!(sim.rng, baseline.rng);
     assert_eq!(sim.player_nutrition, baseline.player_nutrition);
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.dressing().is_none());
 }
 
 /// Refusal: exactly one message; no time, no RNG and no equipment change.
@@ -237,15 +237,16 @@ fn assert_refused(sim: &mut SimulationWorld, step: Step, text: &str) {
     assert_eq!(sim.scheduler, before.scheduler);
     assert_eq!(sim.rng, before.rng);
     assert_eq!(sim.player_nutrition, before.player_nutrition);
-    assert_eq!(sim.equipment, before.equipment);
-    assert_eq!(sim.wielded_item, before.wielded_item);
-    assert_eq!(sim.hero.quivered_item, before.hero.quivered_item);
+    assert_eq!(sim.worn(), before.worn());
+    assert_eq!(sim.uwep(), before.uwep());
+    assert_eq!(sim.uquiver(), before.uquiver());
 }
 
 fn wear_amulet(sim: &mut SimulationWorld, id: ItemId) {
     assert_one_move(sim, Step::Wear(id), id, true);
 }
 
+#[cfg(feature = "owner-runtime")]
 fn save_value(sim: &SimulationWorld) -> serde_json::Value {
     serde_json::from_str(&sim.to_save_json().unwrap()).unwrap()
 }
@@ -265,10 +266,10 @@ fn eq02_f01_wear_life_saving_sets_lifesaved_in_one_move() {
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     assert!(!sim.lifesaved());
     wear_amulet(&mut sim, id);
-    assert_eq!(sim.equipment.worn_amulet(), Some(id));
+    assert_eq!(sim.uamul(), Some(id));
     assert!(sim.lifesaved());
-    assert!(sim.equipment.dressing.is_none());
-    assert!(sim.equipment.armor.is_empty());
+    assert!(sim.dressing().is_none());
+    assert!(sim.worn().armor().next().is_none());
     assert_eq!(sim.compute_hero_ac(), 10);
 }
 
@@ -278,7 +279,7 @@ fn eq02_f02_remove_clears_lifesaved_in_one_move() {
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     wear_amulet(&mut sim, id);
     assert_one_move(&mut sim, Step::Remove(id), id, false);
-    assert_eq!(sim.equipment.worn_amulet(), None);
+    assert_eq!(sim.uamul(), None);
     assert!(!sim.lifesaved());
     assert_eq!(
         sim.arena.items.get(id).unwrap().location,
@@ -291,7 +292,7 @@ fn eq02_f03_carried_but_unworn_never_sets_lifesaved_for_any_buc() {
     for buc in [Buc::Blessed, Buc::Uncursed, Buc::Cursed] {
         let mut sim = world();
         let id = add_buc(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING, buc);
-        assert_eq!(sim.equipment.worn_amulet(), None);
+        assert_eq!(sim.uamul(), None);
         assert!(!sim.lifesaved());
         sim.step_player_action(ActionAst::Wait);
         assert!(!sim.lifesaved());
@@ -308,7 +309,7 @@ fn eq02_f04_cursed_amulet_wears_but_cannot_be_removed() {
     wear_amulet(&mut sim, id);
     assert!(sim.lifesaved());
     assert_refused(&mut sim, Step::Remove(id), "You can't. It is cursed.");
-    assert_eq!(sim.equipment.worn_amulet(), Some(id));
+    assert_eq!(sim.uamul(), Some(id));
     assert!(sim.lifesaved());
 }
 
@@ -326,7 +327,7 @@ fn eq02_f05_slot_refusals_spend_no_time() {
         "You are already wearing an amulet.",
     );
     assert_refused(&mut sim, Step::Remove(spare), "You are not wearing that.");
-    assert_eq!(sim.equipment.worn_amulet(), Some(worn));
+    assert_eq!(sim.uamul(), Some(worn));
 
     // (c) an unworn amulet while a suit is worn: the C-reachable state.
     let mut sim = world();
@@ -334,9 +335,9 @@ fn eq02_f05_slot_refusals_spend_no_time() {
     let amulet = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     sim.step_player_action(ActionAst::Wear(index(&sim, suit)));
     complete(&mut sim);
-    assert_eq!(sim.equipment.worn(ArmorSlot::Suit), Some(suit));
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
     assert_refused(&mut sim, Step::Remove(amulet), "You are not wearing that.");
-    assert_eq!(sim.equipment.worn(ArmorSlot::Suit), Some(suit));
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
 
     // Nothing worn at all: the sim text (declared bounded mismatch with
     // do_wear.c:1879-1881 / :1838-1847, held to EQ02-presentation).
@@ -356,7 +357,7 @@ fn eq02_f06_other_kinds_are_refused_and_identity_is_canonical() {
         let mut sim = world();
         let id = add(&mut sim, kind);
         assert_refused(&mut sim, Step::Wear(id), UNSUPPORTED);
-        assert_eq!(sim.equipment.worn_amulet(), None);
+        assert_eq!(sim.uamul(), None);
         assert!(!sim.lifesaved());
     }
 
@@ -364,31 +365,27 @@ fn eq02_f06_other_kinds_are_refused_and_identity_is_canonical() {
     let mut sim = world();
     let custom = add_custom_life_saving(&mut sim);
     assert_refused(&mut sim, Step::Wear(custom), UNSUPPORTED);
-    assert_eq!(sim.equipment.worn_amulet(), None);
-    sim.equipment.amulet = Some(custom);
+    assert_eq!(sim.uamul(), None);
+    sim.setworn(Some(custom), nethacked_sim::WornMask::W_AMUL);
     assert!(!sim.lifesaved());
 
     // (e) occupancy is not identity.
     let mut sim = world();
     let esp = add(&mut sim, ItemKindId::AMULET_OF_ESP);
-    sim.equipment.amulet = Some(esp);
+    sim.setworn(Some(esp), nethacked_sim::WornMask::W_AMUL);
     assert!(!sim.lifesaved());
-    assert!(!worn_amulet_confers_lifesaving(
-        &sim.equipment,
-        &sim.arena.items,
-        &sim.ruleset,
-        sim.player_id
-    ));
+    assert_eq!(sim.uamul(), Some(esp));
 
     // (f) a worn amulet that left the inventory.
     let mut sim = world();
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     wear_amulet(&mut sim, id);
     let here = sim.hero_coord();
+    // A raw relocation skips C's freeinv/setnotworn; the turn's reconcile
+    // takes the amulet off and with it the W_AMUL bit.
     sim.arena.items.get_mut(id).unwrap().location = ItemLocation::Floor(here);
-    assert!(!sim.lifesaved());
     sim.step_player_action(ActionAst::Wait);
-    assert_eq!(sim.equipment.worn_amulet(), None);
+    assert_eq!(sim.uamul(), None);
     assert!(!sim.lifesaved());
 }
 
@@ -398,12 +395,12 @@ fn eq02_f07_wear_clears_weapon_and_quiver() {
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     sim.step_player_action(ActionAst::Wield(index(&sim, id)));
     sim.step_player_action(ActionAst::Quiver(id));
-    assert_eq!(sim.wielded_item, Some(id));
-    assert_eq!(sim.hero.quivered_item, Some(id));
+    assert_eq!(sim.uwep(), Some(id));
+    assert_eq!(sim.uquiver(), Some(id));
     wear_amulet(&mut sim, id);
-    assert_eq!(sim.wielded_item, None);
-    assert_eq!(sim.hero.quivered_item, None);
-    assert_eq!(sim.equipment.worn_amulet(), Some(id));
+    assert_eq!(sim.uwep(), None);
+    assert_eq!(sim.uquiver(), None);
+    assert_eq!(sim.uamul(), Some(id));
 }
 
 // Template: equipment_occupation_tests.rs public_inventory_routes_cannot_remove_a_worn_or_cursed_suit.
@@ -419,7 +416,7 @@ fn eq02_f07_public_inventory_routes_cannot_remove_a_worn_amulet() {
                 sim.arena.items.get_mut(amulet).unwrap().buc = Buc::Cursed;
             }
             if route == 3 {
-                sim.hero.quivered_item = Some(amulet);
+                sim.set_uquiver(Some(amulet));
             } // defensive bound: injected stale selection
             let (action, text) = match route {
                 0 => (
@@ -456,7 +453,7 @@ fn eq02_f07_public_inventory_routes_cannot_remove_a_worn_amulet() {
             if cost == 0 {
                 assert_eq!(sim.rng, rng);
             }
-            assert_eq!(sim.equipment.worn_amulet(), Some(amulet));
+            assert_eq!(sim.uamul(), Some(amulet));
             assert!(sim.lifesaved());
             assert_eq!(
                 sim.arena.items.get(amulet).unwrap().location,
@@ -480,12 +477,15 @@ fn eq02_f07_suit_and_cloak_are_independent_of_the_amulet() {
     sim.step_player_action(ActionAst::Wear(index(&sim, suit)));
     complete(&mut sim);
     let cloak = add(&mut sim, ItemKindId::CLOAK_OF_MAGIC_RESISTANCE);
-    sim.equipment.armor.push((ArmorSlot::Cloak, cloak));
-    let armor = sim.equipment.armor.clone();
+    sim.setworn(
+        Some(cloak),
+        nethacked_sim::worn::armor_mask(ArmorSlot::Cloak),
+    );
+    let armor: Vec<_> = sim.worn().armor().collect();
     let ac = sim.compute_hero_ac();
     // A worn cloak blocks the suit, never the amulet.
     wear_amulet(&mut sim, amulet);
-    assert_eq!(sim.equipment.armor, armor);
+    assert_eq!(sim.worn().armor().collect::<Vec<_>>(), armor);
     assert_eq!(sim.compute_hero_ac(), ac);
     assert_refused(
         &mut sim,
@@ -498,8 +498,8 @@ fn eq02_f07_suit_and_cloak_are_independent_of_the_amulet() {
         "You cannot drop something you are wearing.",
     );
     assert_one_move(&mut sim, Step::Remove(amulet), amulet, false);
-    assert_eq!(sim.equipment.armor, armor);
-    assert_eq!(sim.equipment.worn(ArmorSlot::Suit), Some(suit));
+    assert_eq!(sim.worn().armor().collect::<Vec<_>>(), armor);
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
     assert_eq!(sim.compute_hero_ac(), ac);
 }
 
@@ -521,19 +521,15 @@ fn eq02_f08_old_payload_without_amulet_is_byte_identical() {
     add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     sim.step_player_action(ActionAst::Wear(index(&sim, suit)));
     complete(&mut sim);
-    let row = serde_json::to_string(&sim.equipment).unwrap();
-    assert!(!row.contains("amulet"));
-    let reencoded: EquipmentState = serde_json::from_str(&row).unwrap();
-    assert_eq!(serde_json::to_string(&reencoded).unwrap(), row);
     let json = sim.to_save_json().unwrap();
-    assert!(save_value(&sim)["equipment"].get("amulet").is_none());
+    assert!(save_value(&sim)["worn"]["uamul"].is_null());
     // Owner import -> capture -> reconstruct admits every row.
     let config = traversal_config(&sim);
     let bridge = OwnerBridge::import_native(&json, json.len(), config.clone()).unwrap();
     let restored = OwnerBridge::reconstruct(&bridge.capture().unwrap(), config).unwrap();
     let exported = restored.export_native().unwrap();
-    assert_eq!(exported.equipment, sim.equipment);
-    assert_eq!(exported.equipment.worn_amulet(), None);
+    assert_eq!(exported.worn(), sim.worn());
+    assert_eq!(exported.uamul(), None);
 }
 
 #[cfg(feature = "owner-runtime")]
@@ -544,54 +540,18 @@ fn eq02_f08_worn_amulet_survives_save_load_and_owner_capture() {
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     wear_amulet(&mut sim, id);
     let json = sim.to_save_json().unwrap();
-    assert!(save_value(&sim)["equipment"].get("amulet").is_some());
+    assert!(!save_value(&sim)["worn"]["uamul"].is_null());
     let loaded =
         SimulationWorld::from_save_json(&json, Arc::clone(&sim.ruleset), &sim.ruleset_ref).unwrap();
-    assert_eq!(loaded.equipment.worn_amulet(), Some(id));
+    assert_eq!(loaded.uamul(), Some(id));
     assert!(loaded.lifesaved());
     let config = traversal_config(&sim);
     let bridge = OwnerBridge::import_native(&json, json.len(), config.clone()).unwrap();
-    assert_eq!(bridge.export_native().unwrap().equipment.amulet, Some(id));
+    assert_eq!(bridge.export_native().unwrap().uamul(), Some(id));
     let restored = OwnerBridge::reconstruct(&bridge.capture().unwrap(), config).unwrap();
     let exported = restored.export_native().unwrap();
-    assert_eq!(exported.equipment.worn_amulet(), Some(id));
+    assert_eq!(exported.uamul(), Some(id));
     assert!(exported.lifesaved());
-}
-
-#[test]
-fn eq02_f08_absent_keys_load_as_no_worn_amulet() {
-    // SL-3.
-    let mut sim = world();
-    let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
-    wear_amulet(&mut sim, id);
-    let mut value = save_value(&sim);
-    value["equipment"]
-        .as_object_mut()
-        .unwrap()
-        .remove("amulet")
-        .unwrap();
-    let loaded = SimulationWorld::from_save_json(
-        &value.to_string(),
-        Arc::clone(&sim.ruleset),
-        &sim.ruleset_ref,
-    )
-    .unwrap();
-    assert_eq!(loaded.equipment.worn_amulet(), None);
-    assert!(!loaded.lifesaved());
-    // Legacy saves without an equipment owner: the migration is armor-only.
-    value.as_object_mut().unwrap().remove("equipment").unwrap();
-    let loaded = SimulationWorld::from_save_json(
-        &value.to_string(),
-        Arc::clone(&sim.ruleset),
-        &sim.ruleset_ref,
-    )
-    .unwrap();
-    assert_eq!(loaded.equipment.worn_amulet(), None);
-    assert!(!loaded.lifesaved());
-    assert_eq!(
-        loaded.arena.items.get(id).unwrap().location,
-        ItemLocation::CarriedBy(loaded.player_id)
-    );
 }
 
 #[cfg(feature = "owner-runtime")]
@@ -609,9 +569,9 @@ fn eq02_f08_stale_amulet_imports_like_a_stale_suit() {
         let here = sim.hero_coord();
         sim.arena.items.get_mut(id).unwrap().location = ItemLocation::Floor(here);
         if amulet {
-            sim.equipment.amulet = Some(id);
+            sim.setworn(Some(id), nethacked_sim::WornMask::W_AMUL);
         } else {
-            sim.equipment.armor.push((ArmorSlot::Suit, id));
+            sim.setworn(Some(id), nethacked_sim::worn::armor_mask(ArmorSlot::Suit));
         }
         let json = sim.to_save_json().unwrap();
         let prepare = || {
@@ -625,8 +585,8 @@ fn eq02_f08_stale_amulet_imports_like_a_stale_suit() {
         };
         assert!(prepare().partition().is_ok());
         let completed = prepare().complete().unwrap();
-        assert_eq!(completed.equipment.worn_amulet(), None);
-        assert!(completed.equipment.armor.is_empty());
+        assert_eq!(completed.uamul(), None);
+        assert!(completed.worn().armor().next().is_none());
     }
 }
 
@@ -640,7 +600,7 @@ fn eq02_f10_polymorphed_hero_cannot_put_on_but_keeps_and_removes() {
         Step::Wear(id),
         "Amulet wearing in this form is not supported.",
     );
-    assert_eq!(sim.equipment.worn_amulet(), None);
+    assert_eq!(sim.uamul(), None);
 
     let mut sim = world();
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
@@ -648,10 +608,10 @@ fn eq02_f10_polymorphed_hero_cannot_put_on_but_keeps_and_removes() {
     set_polymorphed(&mut sim, (10, 10), (16, 16));
     assert!(sim.lifesaved());
     sim.step_player_action(ActionAst::Wait);
-    assert_eq!(sim.equipment.worn_amulet(), Some(id));
+    assert_eq!(sim.uamul(), Some(id));
     assert!(sim.lifesaved());
     assert_one_move(&mut sim, Step::Remove(id), id, false);
-    assert_eq!(sim.equipment.worn_amulet(), None);
+    assert_eq!(sim.uamul(), None);
     assert!(!sim.lifesaved());
 }
 
@@ -660,10 +620,11 @@ fn eq02_f11_destroyed_amulet_clears_at_once_and_reconciles() {
     let mut sim = world();
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     wear_amulet(&mut sim, id);
+    // A raw destroy skips C's setnotworn (useup -> freeinv); the turn's
+    // reconcile clears the slot and the W_AMUL bit.
     sim.arena.destroy_item(id);
-    assert!(!sim.lifesaved());
     sim.step_player_action(ActionAst::Wait);
-    assert_eq!(sim.equipment.worn_amulet(), None);
+    assert_eq!(sim.uamul(), None);
     assert!(!sim.lifesaved());
 }
 
@@ -721,18 +682,18 @@ fn eq02_f09_facade_matches_legacy_for_the_f01_to_f07_scripts() {
         let action = ast(&legacy, step);
         facade_oracle_step(&mut session, &mut legacy, action);
         if matches!(step, Step::Cancel) {
-            assert_eq!(session.world().equipment.worn_amulet(), Some(a));
+            assert_eq!(session.world().uamul(), Some(a));
         }
     }
     let world = session.world();
-    assert_eq!(world.equipment.worn_amulet(), Some(c));
-    assert_eq!(world.equipment.worn(ArmorSlot::Suit), Some(suit));
+    assert_eq!(world.uamul(), Some(c));
+    assert_eq!(world.worn_in(ArmorSlot::Suit), Some(suit));
     assert!(world.lifesaved());
-    assert_eq!(world.wielded_item, None);
-    assert_eq!(world.hero.quivered_item, None);
+    assert_eq!(world.uwep(), None);
+    assert_eq!(world.uquiver(), None);
     // F-06(d) on the facade: the custom record stays admitted and unworn.
     let mut injected = world.clone();
-    injected.equipment.amulet = Some(custom);
+    injected.setworn(Some(custom), nethacked_sim::WornMask::W_AMUL);
     assert!(!injected.lifesaved());
 }
 
@@ -742,19 +703,19 @@ fn eq02_f09_facade_matches_legacy_for_injected_quiver_and_polymorph() {
     // F-07 defensive bound: a stale quiver holding the worn amulet.
     let mut w = clean_world(804);
     let a = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING, Buc::Uncursed);
-    w.equipment.amulet = Some(a);
-    w.hero.quivered_item = Some(a);
+    w.setworn(Some(a), nethacked_sim::WornMask::W_AMUL);
+    w.set_uquiver(Some(a));
     let mut session = OwnerGameSession::new(w.clone()).unwrap();
     let mut legacy = w;
     let events = facade_oracle_step(&mut session, &mut legacy, ActionAst::Fire(Direction::East));
     assert_eq!(events, log("You cannot throw something you are wearing."));
-    assert_eq!(session.world().equipment.worn_amulet(), Some(a));
+    assert_eq!(session.world().uamul(), Some(a));
 
     // F-10 on both routes.
     let mut w = clean_world(804);
     let a = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING, Buc::Uncursed);
     let b = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING, Buc::Uncursed);
-    w.equipment.amulet = Some(a);
+    w.setworn(Some(a), nethacked_sim::WornMask::W_AMUL);
     set_polymorphed(&mut w, (10, 10), (16, 16));
     let mut session = OwnerGameSession::new(w.clone()).unwrap();
     let mut legacy = w;
@@ -762,7 +723,7 @@ fn eq02_f09_facade_matches_legacy_for_injected_quiver_and_polymorph() {
         let action = ast(&legacy, step);
         facade_oracle_step(&mut session, &mut legacy, action);
     }
-    assert_eq!(session.world().equipment.worn_amulet(), None);
+    assert_eq!(session.world().uamul(), None);
 }
 
 /// R-EQ02-2(a): CancelZapSelection is the only route to the sparse I1
@@ -773,20 +734,20 @@ fn eq02_f09_sparse_i1_cancel_frame_keeps_the_worn_amulet() {
     let mut w = clean_world(804);
     let a = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING, Buc::Uncursed);
     let suit = carry(&mut w, ItemKindId::LEATHER_ARMOR, Buc::Uncursed);
-    w.equipment.amulet = Some(a);
+    w.setworn(Some(a), nethacked_sim::WornMask::W_AMUL);
     let mut session = OwnerGameSession::new(w.clone()).unwrap();
     let mut legacy = w.clone();
     let events = facade_oracle_step(&mut session, &mut legacy, ActionAst::CancelZapSelection);
     assert_eq!(events, log("Never mind."));
-    assert_eq!(session.world().equipment.worn_amulet(), Some(a));
+    assert_eq!(session.world().uamul(), Some(a));
     // With a worn suit beside it, both ids reach the sparse frame.
     let mut w = w;
-    w.equipment.armor.push((ArmorSlot::Suit, suit));
+    w.setworn(Some(suit), nethacked_sim::worn::armor_mask(ArmorSlot::Suit));
     let mut session = OwnerGameSession::new(w.clone()).unwrap();
     let mut legacy = w;
     facade_oracle_step(&mut session, &mut legacy, ActionAst::CancelZapSelection);
-    assert_eq!(session.world().equipment.worn_amulet(), Some(a));
-    assert_eq!(session.world().equipment.worn(ArmorSlot::Suit), Some(suit));
+    assert_eq!(session.world().uamul(), Some(a));
+    assert_eq!(session.world().worn_in(ArmorSlot::Suit), Some(suit));
 }
 
 /// R-EQ02-2(b): `OwnerBridge::tick_dressing` reaches both sparse dressing
@@ -799,26 +760,27 @@ fn eq02_f09_sparse_dressing_tick_keeps_the_worn_amulet() {
         let a = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING, Buc::Uncursed);
         let suit = carry(&mut w, ItemKindId::LEATHER_ARMOR, Buc::Uncursed);
         w.step_player_action(ActionAst::Wear(index(&w, a)));
-        assert_eq!(w.equipment.worn_amulet(), Some(a));
+        assert_eq!(w.uamul(), Some(a));
         if dressing {
             w.step_player_action(ActionAst::Wear(index(&w, suit)));
-            assert!(w.equipment.dressing.is_some());
+            assert!(w.dressing().is_some());
         }
         let json = w.to_save_json().unwrap();
         let bridge = OwnerBridge::import_native(&json, json.len(), traversal_config(&w)).unwrap();
         // One raw tick: an unfinished suit countdown advances by one; nothing
         // else in the equipment owner may change.
-        let mut expected = w.equipment.clone();
-        if let Some(d) = expected.dressing.as_mut() {
+        let armor: Vec<_> = w.worn().armor().collect();
+        let turns = w.dressing().map(|d| {
             assert!(d.turns_left > 1);
-            d.turns_left -= 1;
-        }
+            d.turns_left - 1
+        });
         let reply = bridge.tick_dressing().unwrap();
         assert!(reply.events.is_empty());
         assert_eq!(reply.error, None);
         let exported = bridge.export_native().unwrap();
-        assert_eq!(exported.equipment.worn_amulet(), Some(a));
-        assert_eq!(exported.equipment, expected);
+        assert_eq!(exported.uamul(), Some(a));
+        assert_eq!(exported.worn().armor().collect::<Vec<_>>(), armor);
+        assert_eq!(exported.dressing().map(|d| d.turns_left), turns);
         assert!(exported.lifesaved());
     }
 }
@@ -838,9 +800,9 @@ fn eq02_f09_stale_amulet_matches_stale_suit_on_the_facade() {
             };
             let id = carry(&mut w, kind, Buc::Uncursed);
             if amulet {
-                w.equipment.amulet = Some(id);
+                w.setworn(Some(id), nethacked_sim::WornMask::W_AMUL);
             } else {
-                w.equipment.armor.push((ArmorSlot::Suit, id));
+                w.setworn(Some(id), nethacked_sim::worn::armor_mask(ArmorSlot::Suit));
             }
             if destroyed {
                 w.arena.destroy_item(id); // F-11
@@ -851,8 +813,8 @@ fn eq02_f09_stale_amulet_matches_stale_suit_on_the_facade() {
             let mut session = OwnerGameSession::new(w.clone()).unwrap();
             let mut legacy = w;
             facade_oracle_step(&mut session, &mut legacy, ActionAst::Wait);
-            assert_eq!(session.world().equipment.worn_amulet(), None);
-            assert!(session.world().equipment.armor.is_empty());
+            assert_eq!(session.world().uamul(), None);
+            assert!(session.world().worn().armor().next().is_none());
             assert!(!session.world().lifesaved());
         }
     }

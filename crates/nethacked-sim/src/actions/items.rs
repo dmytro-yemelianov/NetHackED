@@ -64,10 +64,8 @@ impl SimulationWorld {
                     .get(id)
                     .map(|it| it.name.clone())
                     .unwrap_or_default();
+                self.setnotworn(id);
                 self.arena.destroy_item(id);
-                if self.wielded_item == Some(id) {
-                    self.wielded_item = None;
-                }
                 events.push(GameEvent::LogMessage {
                     text: format!("Your {name} glows violently and evaporates!"),
                 });
@@ -398,7 +396,7 @@ impl SimulationWorld {
                         events.push(GameEvent::LogMessage { text: "You feel as though someone is helping you. Your possessions are uncursed!".into() });
                     } else if item.name.contains("enchant weapon") {
                         let wielded = self
-                            .wielded_item
+                            .uwep()
                             .and_then(|id| self.arena.items.get(id).map(|w| (id, w.enchantment)));
                         if let Some((wielded_id, spe)) = wielded {
                             // C draws the amount (read.c:1667) before chwepon's

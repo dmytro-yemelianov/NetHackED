@@ -11,8 +11,9 @@ fn fixture() -> (SimulationWorld, ItemId, ItemId) {
     let mut world = SimulationWorld::new_with_seed(804);
     world.hero.skills.skills.clear();
     world.arena.items.clear();
-    world.equipment = Default::default();
-    world.wielded_item = None;
+    world.setworn(None, nethacked_sim::ALL_WORN);
+    world.set_dressing(None);
+    world.set_uwep(None);
     let record = world
         .ruleset
         .create_item_record(

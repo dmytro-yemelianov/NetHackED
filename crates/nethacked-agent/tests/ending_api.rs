@@ -548,20 +548,20 @@ fn record_death_says_while_helpless() {
     );
     let dressing = record(|w| {
         let item = w.arena.items_carried_by(w.player_id)[0];
-        w.equipment.dressing = Some(Dressing {
+        w.set_dressing(Some(Dressing {
             item,
             putting_on: true,
             turns_left: 3,
-        });
+        }));
     });
     assert!(dressing.ends_with(",killed by a jackal, while dressing up\n"));
     let disrobing = record(|w| {
         let item = w.arena.items_carried_by(w.player_id)[0];
-        w.equipment.dressing = Some(Dressing {
+        w.set_dressing(Some(Dressing {
             item,
             putting_on: false,
             turns_left: 3,
-        });
+        }));
     });
     assert!(disrobing.ends_with(",killed by a jackal, while disrobing\n"));
     // The tombstone keeps the plain text (rip.c passes FALSE).

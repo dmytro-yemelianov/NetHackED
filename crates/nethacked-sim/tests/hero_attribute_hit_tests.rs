@@ -12,7 +12,7 @@ fn world(custom: bool) -> (SimulationWorld, ActorId) {
     let mut world = SimulationWorld::new_with_seed(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.wielded_item = None;
+    world.set_uwep(None);
     world.player_luck = 0;
     world
         .hero

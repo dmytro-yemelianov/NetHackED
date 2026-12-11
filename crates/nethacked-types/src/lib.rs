@@ -1026,7 +1026,6 @@ pub struct Hero {
     pub afflictions: AfflictionState,
     #[serde(default)]
     pub skills: SkillTree,
-    pub quivered_item: Option<SlotId>,
     pub mount: Option<MountState>,
 }
 

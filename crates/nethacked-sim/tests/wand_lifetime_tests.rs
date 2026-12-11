@@ -3,13 +3,13 @@
 //! matching-only reference/timer cleanup, private bill commit, and atomic
 //! preflight refusals. No wand activation, settlement or continuation.
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_core::ac::ArmorSlot;
+
 use nethacked_data::{CharacterConfig, ItemKindId as I};
 use nethacked_sim::actions::equipment::Dressing;
 use nethacked_sim::world::{
     BillCreditor, BillError, BillTerms, BillValuation, StoredLevel, WholeDisposal,
 };
-use nethacked_sim::{GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
+use nethacked_sim::{GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld, WornMask};
 use nethacked_types::{BranchId, Buc, Coord, Tile};
 use rand::RngCore;
 
@@ -19,10 +19,11 @@ fn world() -> SimulationWorld {
     w.arena.items.clear();
     w.unpaid_items.clear();
     w.billing = Default::default();
-    w.equipment = Default::default();
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     w.object_timers = Default::default();
-    w.wielded_item = None;
-    w.hero.quivered_item = None;
+    w.set_uwep(None);
+    w.set_uquiver(None);
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[w.player_id].coord = Coord::new_unchecked(20, 10);
     w.arena.actors[w.player_id].hp = 1000;
@@ -322,14 +323,15 @@ fn life_matching_references_and_timers() {
         .unwrap();
     let other = w.arena.spawn_item(other);
     let other_record = w.arena.items[other].clone();
-    w.wielded_item = Some(target);
-    w.hero.quivered_item = Some(target);
-    w.equipment.armor = vec![(ArmorSlot::Suit, target), (ArmorSlot::Helmet, other)];
-    w.equipment.dressing = Some(Dressing {
+    w.set_uwep(Some(target));
+    w.set_uquiver(Some(target));
+    w.setworn(Some(target), WornMask::W_ARM);
+    w.setworn(Some(other), WornMask::W_ARMH);
+    w.set_dressing(Some(Dressing {
         item: target,
         putting_on: true,
         turns_left: 3,
-    });
+    }));
     w.start_object_timer(
         ObjectTimerTarget::Active(target),
         ObjectTimerKind::RotCorpse,
@@ -374,10 +376,11 @@ fn life_matching_references_and_timers() {
     assert_eq!(events, vec![dust_event(1)]);
     // Matching wield/quiver cleared; synthetic armor/dressing cleared by
     // matching identity only.
-    assert_eq!(w.wielded_item, None);
-    assert_eq!(w.hero.quivered_item, None);
-    assert_eq!(w.equipment.armor, vec![(ArmorSlot::Helmet, other)]);
-    assert_eq!(w.equipment.dressing, None);
+    assert_eq!(w.uwep(), None);
+    assert_eq!(w.uquiver(), None);
+    let armor: Vec<_> = w.worn().armor().collect();
+    assert_eq!(armor, vec![(WornMask::W_ARMH, other)]);
+    assert_eq!(w.dressing(), None);
     // AC recomputed from the surviving equipment.
     assert_eq!(w.arena.actors[w.player_id].ac, w.compute_hero_ac());
     assert_ne!(w.arena.actors[w.player_id].ac, 999);
@@ -402,8 +405,8 @@ fn life_matching_references_and_timers() {
     // Wield/quiver-only cleanup leaves unaffected AC untouched.
     let mut w = world();
     let target = wand(&mut w, 1, -1);
-    w.wielded_item = Some(target);
-    w.hero.quivered_item = Some(target);
+    w.set_uwep(Some(target));
+    w.set_uquiver(Some(target));
     w.start_object_timer(
         ObjectTimerTarget::Active(target),
         ObjectTimerKind::RotCorpse,
@@ -416,8 +419,8 @@ fn life_matching_references_and_timers() {
         w.finalize_wand_lifetime(Some(target), &mut events),
         Ok(Some(WholeDisposal::Unbilled { origin: target }))
     );
-    assert_eq!(w.wielded_item, None);
-    assert_eq!(w.hero.quivered_item, None);
+    assert_eq!(w.uwep(), None);
+    assert_eq!(w.uquiver(), None);
     assert!(w.object_timers.entries().is_empty());
     assert_eq!(w.arena.actors[w.player_id].ac, 999);
 }
@@ -634,15 +637,15 @@ fn life_public_disposal_reference_rejection() {
         let mut w = world();
         let id = wand(&mut w, 1, -1);
         match case {
-            "wield" => w.wielded_item = Some(id),
-            "quiver" => w.hero.quivered_item = Some(id),
-            "armor" => w.equipment.armor = vec![(ArmorSlot::Suit, id)],
+            "wield" => w.set_uwep(Some(id)),
+            "quiver" => w.set_uquiver(Some(id)),
+            "armor" => w.setworn(Some(id), WornMask::W_ARM),
             "dressing" => {
-                w.equipment.dressing = Some(Dressing {
+                w.set_dressing(Some(Dressing {
                     item: id,
                     putting_on: true,
                     turns_left: 3,
-                });
+                }));
             }
             "active_timer" => {
                 w.start_object_timer(ObjectTimerTarget::Active(id), ObjectTimerKind::RotCorpse, 9)

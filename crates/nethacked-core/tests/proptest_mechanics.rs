@@ -2058,7 +2058,7 @@ proptest! {
         use nethacked_types::{Hero, PolymorphForm};
         use nethacked_core::polymorph::{apply_poly_damage, PolyDamageResult};
 
-        let mut hero = Hero { mount: None, quivered_item: None,
+        let mut hero = Hero { mount: None,
             base_hp,
             base_max_hp: base_hp,
             polymorph: polymorphed.then_some(PolymorphForm {
@@ -2127,7 +2127,7 @@ proptest! {
     ) {
         use nethacked_types::{Hero, LycanthropyState};
         use nethacked_core::polymorph::cure_lycanthropy;
-        let mut hero = Hero { mount: None, quivered_item: None,
+        let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
             polymorph: None,
@@ -2193,7 +2193,7 @@ proptest! {
     ) {
         use nethacked_core::afflictions::{tick_afflictions, cure_petrification, AfflictionTickResult};
         use nethacked_types::{Hero, AfflictionState, PetrificationState};
-        let mut hero = Hero { mount: None, quivered_item: None,
+        let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
             polymorph: None,
@@ -2229,7 +2229,7 @@ proptest! {
     ) {
         use nethacked_core::afflictions::{tick_afflictions, cure_sliming, AfflictionTickResult};
         use nethacked_types::{Hero, AfflictionState, SlimingState};
-        let mut hero = Hero { mount: None, quivered_item: None,
+        let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
             polymorph: None,

@@ -111,10 +111,7 @@ impl SimulationWorld {
     }
 
     fn worn_kind(&self, slot: ArmorSlot, kind: ItemKindId) -> bool {
-        let item = self
-            .equipment
-            .worn(slot)
-            .and_then(|id| self.arena.items.get(id));
+        let item = self.worn_in(slot).and_then(|id| self.arena.items.get(id));
         let def = item.and_then(|item| resolve_item_def(item, &self.ruleset));
         def.is_some_and(|def| def.id == Some(kind))
     }
@@ -128,7 +125,7 @@ impl SimulationWorld {
     }
 
     fn wields_artifact(&self, artifact: &str) -> bool {
-        let item = self.wielded_item.and_then(|id| self.arena.items.get(id));
+        let item = self.uwep().and_then(|id| self.arena.items.get(id));
         item.is_some_and(|item| item.artifact_id.as_deref() == Some(artifact))
     }
 

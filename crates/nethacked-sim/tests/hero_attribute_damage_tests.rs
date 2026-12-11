@@ -12,7 +12,7 @@ fn world(custom: bool) -> (SimulationWorld, ActorId) {
     let mut world = SimulationWorld::new_with_seed(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.wielded_item = None;
+    world.set_uwep(None);
     world.player_luck = 0;
     world
         .hero
@@ -106,7 +106,8 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                                 nethacked_types::Buc::Uncursed,
                             );
                             item.enchantment = -5;
-                            world.wielded_item = Some(world.arena.spawn_item(item));
+                            let worn_id = world.arena.spawn_item(item);
+                            world.set_uwep(Some(worn_id));
                             world
                                 .hero
                                 .skills

@@ -71,9 +71,10 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     );
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
-    w.equipment = Default::default();
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     w.recompute_hero_ac();
-    w.wielded_item = None;
+    w.set_uwep(None);
     w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     let hero = &mut w.arena.actors[w.player_id];

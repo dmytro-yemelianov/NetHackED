@@ -13,9 +13,10 @@ fn fixture(quantity: u32, charges: i8, liability: u8) -> (SimulationWorld, ItemI
     let mut world = SimulationWorld::new_with_seed(724);
     world.hero.skills.skills.clear();
     world.arena.items.clear();
-    world.wielded_item = None;
-    world.equipment = Default::default();
-    world.hero.quivered_item = None;
+    world.set_uwep(None);
+    world.setworn(None, nethacked_sim::ALL_WORN);
+    world.set_dressing(None);
+    world.set_uquiver(None);
     world.unpaid_items.clear();
     world.billing = Default::default();
     let item = world
@@ -83,14 +84,14 @@ fn native_five_owner_retirement_preserves_whole_receipt_and_restores() {
                     )
                     .unwrap(),
             );
-            world.wielded_item = Some(id);
-            world.hero.quivered_item = Some(id);
-            world.equipment.armor = vec![(ArmorSlot::Helmet, other)];
-            world.equipment.dressing = Some(Dressing {
+            world.set_uwep(Some(id));
+            world.set_uquiver(Some(id));
+            world.setworn(Some(other), nethacked_sim::WornMask::W_ARMH);
+            world.set_dressing(Some(Dressing {
                 item: other,
                 putting_on: true,
                 turns_left: 3,
-            });
+            }));
             let original = world.arena.items[id].clone();
             let b = bridge(&world);
             let imported = b.export_native().unwrap();
@@ -103,10 +104,11 @@ fn native_five_owner_retirement_preserves_whole_receipt_and_restores() {
             let result = b.export_native().unwrap();
             assert!(result.arena.items.get(id).is_none());
             assert_eq!(result.arena.items[other], world.arena.items[other]);
-            assert!(result.wielded_item.is_none());
-            assert!(result.hero.quivered_item.is_none());
-            assert_eq!(result.equipment.dressing, imported.equipment.dressing);
-            assert_eq!(result.equipment.armor, vec![(ArmorSlot::Helmet, other)]);
+            assert!(result.uwep().is_none());
+            assert!(result.uquiver().is_none());
+            assert_eq!(result.dressing(), imported.dressing());
+            let armor: Vec<_> = result.worn().armor().collect();
+            assert_eq!(armor, vec![(nethacked_sim::WornMask::W_ARMH, other)]);
             assert!(result.unpaid_items.is_empty());
             assert!(result.billing.live_terms.is_empty());
             assert_eq!(result.billing.consumed.len(), usize::from(liability > 0));
@@ -159,8 +161,8 @@ fn native_absent_nonnegative_and_bad_accounting_leave_every_owner_unchanged() {
     }
     let (mut world, id) = fixture(3, -1, 2);
     world.billing.live_terms[0].1.billed_quantity = Some(1);
-    world.wielded_item = Some(id);
-    world.hero.quivered_item = Some(id);
+    world.set_uwep(Some(id));
+    world.set_uquiver(Some(id));
     let json = world.to_save_json().unwrap();
     assert!(OwnerBridge::import_native(&json, json.len(), config(&world)).is_err());
     assert_eq!(world.to_save_json().unwrap(), json);
@@ -188,8 +190,8 @@ fn native_cached_retirement_preserves_active_generation_and_timer_order() {
                     unpaid_items,
                 },
             ));
-            world.wielded_item = Some(replacement);
-            world.hero.quivered_item = Some(replacement);
+            world.set_uwep(Some(replacement));
+            world.set_uquiver(Some(replacement));
             let cached = ObjectTimerTarget::Cached {
                 branch: BranchId::DungeonsOfDoom,
                 depth: 9,
@@ -260,8 +262,8 @@ fn native_cached_retirement_preserves_active_generation_and_timer_order() {
                 result.arena.items[replacement],
                 world.arena.items[replacement]
             );
-            assert_eq!(result.wielded_item, Some(replacement));
-            assert_eq!(result.hero.quivered_item, Some(replacement));
+            assert_eq!(result.uwep(), Some(replacement));
+            assert_eq!(result.uquiver(), Some(replacement));
             assert_eq!(result.object_timers.entries(), imported_timers);
             let timer_json = serde_json::to_value(&result.object_timers).unwrap();
             assert_eq!(timer_json["next_serial"], 4);
@@ -290,8 +292,8 @@ fn native_scope_and_ambiguous_alias_refuse_before_cleanup() {
     use nethacked_kernel::Scope;
     use nethacked_types::BranchId;
     let (mut world, id) = fixture(3, -1, 0);
-    world.wielded_item = Some(id);
-    world.hero.quivered_item = Some(id);
+    world.set_uwep(Some(id));
+    world.set_uquiver(Some(id));
     let b = bridge(&world);
     let before = bytes(&b);
     assert!(matches!(
@@ -333,7 +335,7 @@ fn native_production_zap_preserves_empty_policy_and_v3_gameplay() {
     use nethacked_types::Direction;
     for charges in [-1, 1, 3] {
         let (mut world, id) = fixture(3, charges, 2);
-        world.wielded_item = Some(id);
+        world.set_uwep(Some(id));
         let new = bridge(&world);
         let json = world.to_save_json().unwrap();
         let historical = OwnerBridge::import_native(

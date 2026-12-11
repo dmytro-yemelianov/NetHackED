@@ -122,10 +122,8 @@ impl SimulationWorld {
                         .get(item_id)
                         .map(|i| i.name.clone())
                         .unwrap_or_default();
+                    self.setnotworn(item_id);
                     self.arena.destroy_item(item_id);
-                    if self.wielded_item == Some(item_id) {
-                        self.wielded_item = None;
-                    }
 
                     let corpse_nutrition = if item_name.contains("corpse") {
                         250
@@ -222,10 +220,8 @@ impl SimulationWorld {
                         );
                         match outcome {
                             nethacked_types::AscensionOutcome::Ascended(god_align) => {
+                                self.setnotworn(item_id);
                                 self.arena.destroy_item(item_id);
-                                if self.wielded_item == Some(item_id) {
-                                    self.wielded_item = None;
-                                }
                                 events.push(GameEvent::LogMessage {
                                     text: Messages::ascension_victory(god_align, self.locale),
                                 });
@@ -340,6 +336,13 @@ impl SimulationWorld {
                 });
             }
             nethacked_core::DonationOutcome::Protection => {
+                // C priest.c:688-691: u.ublessed counts only with
+                // `HProtection & INTRINSIC`.
+                use nethacked_data::props::intrinsic::{FROMOUTSIDE, INTRINSIC};
+                let prop = nethacked_data::Prop::Protection;
+                if self.uprop(prop).intrinsic & INTRINSIC == 0 {
+                    self.set_intrinsic(prop, FROMOUTSIDE);
+                }
                 let prev_prot = self.divine_protection;
                 let mut prot = prev_prot;
                 for _ in 0..nethacked_core::protection_purchase_count(donation, suggested) {

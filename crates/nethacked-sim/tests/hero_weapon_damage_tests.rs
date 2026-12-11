@@ -249,7 +249,7 @@ fn test_hero_bare_hands_damage_non_monk() {
             },
         );
         // Unwield starting weapon
-        sim.wielded_item = None;
+        sim.set_uwep(None);
         sim.hero
             .skills
             .skills
@@ -296,7 +296,7 @@ fn test_hero_bare_hands_damage_monk_martial_arts() {
                 ..CharacterConfig::default()
             },
         );
-        sim.wielded_item = None;
+        sim.set_uwep(None);
         sim.hero
             .skills
             .skills

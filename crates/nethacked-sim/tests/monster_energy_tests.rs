@@ -17,8 +17,9 @@ fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(42);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uwep(None);
     w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[w.player_id].coord = Coord::new_unchecked(5, 10);

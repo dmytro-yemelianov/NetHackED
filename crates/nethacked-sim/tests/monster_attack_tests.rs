@@ -622,9 +622,7 @@ fn magic_cancellation_3_mostly_negates_elec() {
         )
         .unwrap();
     let cloak_id = sim.arena.spawn_item(cloak);
-    sim.equipment
-        .armor
-        .push((nethacked_core::ac::ArmorSlot::Cloak, cloak_id));
+    sim.setworn(Some(cloak_id), nethacked_sim::WornMask::W_ARMC);
     let bug = spawn(&mut sim, MonsterSpeciesId::GRID_BUG, east(1));
     let ev = fight(&mut sim, bug, 200);
     let avoided = ev
@@ -722,7 +720,8 @@ fn poisonous_sting_poisons_unless_resistant() {
     let mut sim = arena_world(11);
     let ant = spawn(&mut sim, MonsterSpeciesId::SOLDIER_ANT, east(1));
     let ev = fight(&mut sim, ant, 120);
-    assert!(msg_index(&ev, "Soldier ant's sting was poisoned!").is_some());
+    // C uhitm.c:3155: s_suffix(Monnam(magr)) (findings F16).
+    assert!(msg_index(&ev, "The soldier ant's sting was poisoned!").is_some());
     sim.set_intrinsic(Prop::PoisonRes, FROMOUTSIDE);
     let ev = fight(&mut sim, ant, 120);
     if msg_index(&ev, "was poisoned!").is_some() {

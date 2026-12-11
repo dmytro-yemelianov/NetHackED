@@ -24,7 +24,7 @@ fn world() -> SimulationWorld {
     w.set_locale(Locale::En);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
-    w.wielded_item = None;
+    w.set_uwep(None);
     w.level.traps.clear();
     w.level.engravings.clear();
     for (x, y) in (6..=14).flat_map(|x| (6..=14).map(move |y| (x, y))) {

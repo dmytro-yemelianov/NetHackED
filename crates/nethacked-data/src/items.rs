@@ -17,6 +17,35 @@ pub enum WandDir {
     Ray,
 }
 
+/// C `enum obj_material_types` (objclass.h:12-35), with C's values, so
+/// objclass.h's ordered tests (`is_organic`, `is_metallic`) read as in C.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(u8)]
+pub enum Material {
+    NoMaterial = 0,
+    Liquid = 1,
+    Wax = 2,
+    Veggy = 3,
+    Flesh = 4,
+    Paper = 5,
+    Cloth = 6,
+    Leather = 7,
+    Wood = 8,
+    Bone = 9,
+    DragonHide = 10,
+    Iron = 11,
+    Metal = 12,
+    Copper = 13,
+    Silver = 14,
+    Gold = 15,
+    Platinum = 16,
+    Mithril = 17,
+    Plastic = 18,
+    Glass = 19,
+    Gemstone = 20,
+    Mineral = 21,
+}
+
 /// Declarative specification of an item archetype (values from C `include/objects.h`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ItemArchetype {
@@ -63,6 +92,29 @@ pub struct ItemArchetype {
 }
 
 include!("generated/items.rs");
+
+impl crate::ruleset::ItemDef {
+    /// C `bimanual(otmp)` (obj.h): a weapon or tool whose `oc_bimanual` is
+    /// set. A pack item without a C kind is one-handed.
+    pub fn bimanual(&self) -> bool {
+        matches!(self.class, ItemClass::Weapon | ItemClass::Tool)
+            && self.id.is_some_and(|id| ITEM_BIG[id.index()])
+    }
+
+    /// C `objects[].oc_hitbon` (objclass.h:100, `oc_oc1`): a weapon's to-hit
+    /// bonus (weapon.c:159). The same field is `a_ac` for armor. A pack item
+    /// without a C kind has 0.
+    pub fn hitbon(&self) -> i8 {
+        self.id.map_or(0, |id| ITEM_OC1[id.index()])
+    }
+
+    /// C `objects[].oc_material` (objclass.h:82). A pack item without a C
+    /// kind has `NoMaterial`.
+    pub fn material(&self) -> Material {
+        self.id
+            .map_or(Material::NoMaterial, |id| ITEM_MATERIALS[id.index()])
+    }
+}
 /// Look up an item archetype from the catalog table.
 pub fn get_item_archetype(id: ItemKindId) -> &'static ItemArchetype {
     &ITEM_CATALOG[id.index()]
