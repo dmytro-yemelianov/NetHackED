@@ -95,6 +95,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F53 | wield.c:129-134, 380, 756 `gu.unweapon` "bashing" line | sim/src/wield.rs:91, 193, 286; wield/tool.rs:17 | No "You begin bashing monsters with ..." line; needs a hero flag | port | open |
 | F54 | uhitm.c `u.udaminc`, dothrow.c:2036 `u.uhitinc` (rings of increase damage and accuracy) | sim/src/uhitm.rs:260; throw/thit.rs:42 | Melee and thrown hits ignore the two ring bonuses; S4 adds the fields, the reads are in the weapons lane | port | gate 1 repair |
 | F55 | dothrow.c:23, 115, 2656 `throw_gold` | sim/src/throw/volley.rs:28 | Throwing gold is not modelled | port | later M5 |
+| F56 | o_init.c:483 `makeknown` -> `exercise(A_WIS, TRUE)` | sim/src/wear/amulet.rs:59, wear/ring.rs:158 | No discoveries yet, so the Wisdom exercise draw is skipped; the ring and amulet replays drop it | port | later M4 |
+| F57 | polyself.c:284 `change_sex` | sim/src/experience.rs:35-38 `hero_female` | A Valkyrie is always female in the engine, so the amulet of change cannot make her male | port | open |
 
 ## Tools and generated data
 
@@ -112,6 +114,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T10 | sim/src/u_init.rs:67, :76; sim/src/props/timeout.rs:37 | Private copies of `is_ammo`, `is_missile`, `is_pool` that `weapon.rs` now has | tool | slice S3 |
 | T11 | data/src/ruleset.rs:467 `RoleDef.skills` | No longer read by the sim since K1 | tool | task R (repair deletes the old skill helpers) |
 | T12 | data/nethack-5.0/logic-index.json | Holds only functions with draws, messages or prompts, so `find_ac`, `setworn`, `use_skill` and other plumbing have no `calls` or `rust_src`; `engine_map.py` falls back to a regex scan of the C source | tool | open |
+| T13 | invent.c `prinv`; `otyp` | sim: Weapons' `prinv` and Wear's `prinv_worn` (269ec9e) | Two lanes ported the same C helper; the gate kept both (one drops the slot phrase). Merge into one C-shaped `prinv` | tool | task R |
 
 ## API gaps
 
