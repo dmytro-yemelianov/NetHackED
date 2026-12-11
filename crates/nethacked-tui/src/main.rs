@@ -119,6 +119,7 @@ fn main() -> io::Result<()> {
     let (ruleset, ruleset_ref) = load_ruleset(&tui_args);
     install_panic_hook();
 
+    let mut farewell = None;
     let refused = {
         let mut stdout = stdout();
         let _guard = TerminalGuard::new(&mut stdout)?;
@@ -137,15 +138,20 @@ fn main() -> io::Result<()> {
                     message: String::new(),
                     save_file,
                     done: false,
+                    farewell: None,
                 };
                 show_messages(&mut stdout, &mut app, &greeting)?;
                 run(&mut stdout, &mut app)?;
+                farewell = app.farewell.take();
                 None
             }
         }
     };
     if let Some(message) = refused {
         fail(message);
+    }
+    if let Some(line) = farewell {
+        println!("{line}");
     }
     Ok(())
 }

@@ -261,6 +261,22 @@ impl Messages {
         }
     }
 
+    /// C `save.c dosave`: the line once the answer is yes.
+    pub fn saving(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Saving...",
+            Locale::Uk => "Збереження...",
+        }
+    }
+
+    /// C `save.c dosave`: `exit_nhwindows`' farewell after the save.
+    pub fn be_seeing_you(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Be seeing you...",
+            Locale::Uk => "До зустрічі...",
+        }
+    }
+
     /// Bytes that are not a save of this format (C `version.c
     /// check_version`: "Version mismatch for file").
     pub fn save_unreadable(locale: Locale) -> &'static str {

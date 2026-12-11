@@ -34,6 +34,8 @@ pub(crate) struct App {
     pub save_file: PathBuf,
     /// The session is over (saved or ended): leave after this command.
     pub done: bool,
+    /// The last line, printed after the screen closes (C `Be seeing you...`).
+    pub farewell: Option<String>,
 }
 
 impl App {
@@ -163,7 +165,7 @@ fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<(
                 app.message = message;
                 return Ok(());
             }
-            Reply::Saved { bytes } => return save_and_exit(app, &bytes),
+            Reply::Saved { bytes } => return save_and_exit(stdout, app, &bytes),
             Reply::Ended(_) => {
                 app.done = true;
                 return Ok(());
@@ -174,9 +176,15 @@ fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<(
 
 /// C `dosave`: write the engine's save, then leave. A failed write keeps the
 /// game running and says why.
-fn save_and_exit(app: &mut App, bytes: &[u8]) -> io::Result<()> {
+fn save_and_exit(stdout: &mut Stdout, app: &mut App, bytes: &[u8]) -> io::Result<()> {
+    let lines = app.session.save_lines();
+    // C: save.c dosave0 "Saving..." on the top line, "Be seeing you..." last.
+    draw(stdout, app, lines.first().map_or("", String::as_str))?;
     match write_save(&app.save_file, bytes) {
-        Ok(()) => app.done = true,
+        Ok(()) => {
+            app.farewell = lines.get(1).cloned();
+            app.done = true;
+        }
         Err(e) => app.message = format!("{}: {e}", app.save_file.display()),
     }
     Ok(())
@@ -308,5 +316,29 @@ fn read_line(stdout: &mut Stdout, app: &App, prompt: &str) -> io::Result<Option<
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => text.push(c),
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn save_keeps_the_engine_farewell_for_after_the_screen_closes() {
+        let file = std::env::temp_dir().join(format!("nh-tui-save-{}", std::process::id()));
+        let session = AgentSession::new(3).unwrap();
+        let lines = session.save_lines();
+        let mut app = App {
+            session,
+            seed: 3,
+            message: String::new(),
+            save_file: file.clone(),
+            done: false,
+            farewell: None,
+        };
+        save_and_exit(&mut std::io::stdout(), &mut app, b"x").unwrap();
+        assert!(app.done);
+        assert_eq!(app.farewell, Some(lines[1].clone()));
+        let _ = std::fs::remove_file(file);
     }
 }

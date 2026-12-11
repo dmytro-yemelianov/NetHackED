@@ -35,12 +35,36 @@ fn read_record(dir: &Path) -> Vec<nethacked_agent::TopTenEntry> {
     parse_record(&String::from_utf8_lossy(&text))
 }
 
-/// Give the session the year, the date and the record it ends against.
+/// `(year, yyyymmdd)` from the output of `date +%Y%m%d`.
+fn parse_local_date(out: &str) -> Option<(i32, u32)> {
+    let text = out.trim();
+    if text.len() != 8 || !text.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let date: u32 = text.parse().ok()?;
+    Some(((date / 10_000) as i32, date))
+}
+
+/// Today in local time (C `calendar.c yyyymmdd` uses `localtime`); UTC when
+/// the system `date` is not there.
+fn local_date() -> (i32, u32) {
+    let local = std::process::Command::new("date")
+        .arg("+%Y%m%d")
+        .output()
+        .ok()
+        .and_then(|o| parse_local_date(&String::from_utf8_lossy(&o.stdout)));
+    local.unwrap_or_else(|| {
+        let secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs());
+        civil_date(secs)
+    })
+}
+
+/// Give the session the year, the date and the record it ends against. Called
+/// again when the end flow starts: C takes the time in `really_done`.
 pub(crate) fn set_context(session: &mut AgentSession, dir: &Path) {
-    let secs = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
-    let (year, date) = civil_date(secs);
+    let (year, date) = local_date();
     session.set_end_context(year, date, read_record(dir));
 }
 
@@ -80,6 +104,14 @@ fn keep_results(app: &mut App, summary: &EndSummary) {
 /// C `end.c done`'s tail: the questions and pages, the tombstone, the score
 /// list, then `Ended`. Leaves the session done.
 pub(crate) fn run_end_flow(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
+    // C `tty_yn_function` calls `more()` first: the last death page ("You
+    // die...") is read before the first question.
+    let last = std::mem::take(&mut app.message);
+    if !last.is_empty() {
+        draw(stdout, app, &format!("{last} {}", app.session.more_label()))?;
+        crate::app::read_key(stdout)?;
+    }
+    set_context(&mut app.session, &data_dir());
     let mut answers = Vec::new();
     loop {
         match app.session.command(Command::Disclose, &answers) {
@@ -113,6 +145,15 @@ mod tests {
         assert_eq!(civil_date(0), (1970, 19_700_101));
         assert_eq!(civil_date(1796860800), (2026, 20_261_210));
         assert_eq!(civil_date(951_782_400), (2000, 20_000_229));
+    }
+
+    #[test]
+    fn local_date_parses_date_output_only() {
+        assert_eq!(parse_local_date("20270101\n"), Some((2027, 20_270_101)));
+        assert_eq!(parse_local_date("2027-01-01"), None);
+        assert_eq!(parse_local_date(""), None);
+        let (year, date) = local_date();
+        assert_eq!(year as u32, date / 10_000);
     }
 
     #[test]
