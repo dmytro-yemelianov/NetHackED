@@ -4,12 +4,16 @@
   sheet_skeleton.py F               skeleton of C function F or file.c:F (needs clang and the C tree)
   sheet_skeleton.py F --dump-sheet  the extended sheet the skeleton is built from
   sheet_skeleton.py F --sheet-file S  build from a saved sheet (`--dump-sheet` or `c_logic.py --sheet`)
+  sheet_skeleton.py --functions a,b,c  many skeletons in one file (file.c:name where a name repeats)
+  sheet_skeleton.py --cluster M3-05  the skeletons of a cluster of docs/parity/call-clusters.md
+  sheet_skeleton.py F --no-map      without c_rust_map.toml: every C atom stays todo!
 
 The skeleton keeps C's structure: every IF/ELSE/SWITCH/LOOP is Rust control flow
 with the C text as a trailing comment; every draw is the engine's C-named call
 (`self.rn2(8)`) in C order, inside the same short-circuit and `?:` as in C;
 every message is `msg!(<C call>, "<exact text>")` with its logic-messages.tsv
-file:line. It need not compile. Legend:
+file:line. It need not compile. A C expression whose every atom scripts/plan/c_rust_map.toml
+maps (or is a local, a literal, an operator) is engine Rust (c_expr.py). Legend:
 
   todo!("<C>")  data mapping, the porter's job
   c!(<C>)       a C expression whose draws are already engine calls, in C order
@@ -28,6 +32,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "extract"))
+sys.path.insert(0, str(HERE))
+import c_expr  # noqa: E402
 import c_logic  # noqa: E402
 
 RNG, MSG, PROMPTS = c_logic.RNG, c_logic.MSG, c_logic.PROMPTS
@@ -391,11 +397,21 @@ def rust_str(s):
 
 
 class Ctx:
-    """Names an expression is rendered against: locals and parameters (kept as
-    they are), mechanics functions (calls kept), draw heads (made engine calls)."""
+    """Names an expression is rendered against: locals and parameters with their
+    C types, mechanics functions (calls kept), draw heads (made engine calls),
+    and the C-to-Rust map (None: no translation)."""
 
-    def __init__(self, locals_, mech, heads):
+    def __init__(self, locals_, mech, heads, ltypes=None, cmap=None):
         self.locals, self.mech, self.heads = set(locals_), set(mech), set(heads) | RNG
+        self.ltypes = dict(ltypes or {})
+        self.cmap = cmap
+
+    def scope(self):
+        return c_expr.Scope(self.ltypes, self.mech, self.cmap)
+
+    def translate(self, text, boolean=False):
+        """-> (rust, type) when the map covers every atom, else None."""
+        return c_expr.translate(text, self.scope(), boolean) if self.cmap else None
 
 
 def calls_in(text, names):
@@ -444,6 +460,9 @@ def atom(text, ctx, boolean):
         return t
     if t in ("TRUE", "FALSE"):
         return t.lower()
+    done = ctx.translate(t, boolean)
+    if done:
+        return done[0]
     m = re.fullmatch(r"((?:!\s*)*)([A-Za-z_]\w*)\s*\((.*)\)", t, re.S)
     if m and m.group(2) in ctx.heads and closes_at_end(tokens(t[t.index("("):])):
         call = roll_rust(t[m.start(2):], ctx)
@@ -571,16 +590,20 @@ def load_messages(path):
 
 
 class Render:
-    def __init__(self, meta, messages=None, mech=()):
+    def __init__(self, meta, messages=None, mech=(), cmap=None):
         self.meta, self.msgs = meta, messages or {}
-        self.out, self.mech = [], set(mech)
+        self.out, self.mech, self.cmap = [], set(mech), cmap
         self.locals = {n for n, _ in meta["params"]}
+        self.ltypes = {n: t for n, t in meta["params"]}
         self.loops = []  # ("loop", for-step or None) / ("switch", label or None), innermost last
 
     def ctx(self, pre=()):
         heads = {split_event("ROLL " + p["text"])[1].split("(")[0] for p in pre if p["kind"] == "ROLL"}
         return Ctx(self.locals, self.mech | {p["text"].split("(")[0] for p in pre if p["kind"] == "CALL"},
-                   heads)
+                   heads, self.ltypes, self.cmap)
+
+    def name(self, c_name):
+        return c_expr.rust_name(c_name) if self.cmap else c_name
 
     def at(self, line):
         return f"{self.meta['file']}:{line}"
@@ -592,13 +615,14 @@ class Render:
 
     def run(self, tree):
         m = self.meta
-        params = "".join(f", {n}: _ /* {t} */" for n, t in m["params"])
+        params = "".join(f", {self.name(n)}: _ /* {t} */" for n, t in m["params"])
         ret = "" if m["ret"] == "void" else f" -> _ /* {m['ret']} */"
         self.out += [
             f"// Skeleton of C {m['file']} {m['name']} ({self.at(m['line'])}), from its port sheet;",
             "// scripts/plan/sheet_skeleton.py. todo!(\"C\") = data mapping; c!(C) = C expression whose",
             "// draws are already engine calls in C order; msg!(f, \"text\") = exact C message;",
-            "// NAME!(..) = a C macro whose body draws (expand it from C).",
+            "// NAME!(..) = a C macro whose body draws (expand it from C). Other Rust is mapped",
+            "// from C by scripts/plan/c_rust_map.toml (C struct monst */obj * are ActorId/ItemId).",
             f"pub(crate) fn {m['name']}(&mut self{params}){ret} {{",
         ]
         self.block(tree, 1)
@@ -704,7 +728,9 @@ class Render:
         cases = merge_labels(n["cases"])
         label = f"switch_{n['line']}"
         nested = any(has_break(c["body"], top=True) for c in cases)
-        head = f"match {expr(n['text'], self.ctx(n['pre']))} {{"
+        ctx = self.ctx(n["pre"])
+        typed = ctx.translate(n["text"])
+        head = f"match {typed[0] if typed else expr(n['text'], ctx)} {{"
         if nested:
             self.emit(ind, f"'{label}: {{", n["line"], "a break inside a case leaves the switch")
             ind += 1
@@ -718,7 +744,8 @@ class Render:
                     default = True
                     pats.append("_")
                 else:
-                    pats.append(lab.replace(" ... ", "..="))
+                    mapped = typed and c_expr.case_label(lab, typed[1], self.cmap)
+                    pats.append(mapped or lab.replace(" ... ", "..="))
             pat = " | ".join(pats) or "_ /* statements before any case */"
             self.emit(ind + 1, f"{pat} => {{", c["line"], "case " + ", ".join(c["labels"]))
             self.block(c["body"], ind + 2, switch_case=True)
@@ -763,27 +790,43 @@ class Render:
         ctx = self.ctx(pre)
         if m and m.group(3):
             lhs, op, rhs = m.group(1).strip(), m.group(2), m.group(3)
-            lhs_r = lhs if lhs in self.locals else f"todo!({rust_str(lhs)})"
-            code = f"{lhs_r} {op} {expr(rhs, ctx)};"
+            lhs_r, kind = self.place(lhs, ctx)
+            if kind == "bool" and op == "=":
+                rhs_r = {"0": "false", "1": "true"}.get(rhs.strip()) or expr(rhs, ctx, True)
+            else:
+                rhs_r = expr(rhs, ctx)
+            code = f"{lhs_r} {op} {rhs_r};"
         elif re.fullmatch(r"(\+\+|--)\s*(.+)|(.+?)\s*(\+\+|--)", text):
             mm = re.fullmatch(r"(\+\+|--)\s*(.+)|(.+?)\s*(\+\+|--)", text)
             v, op = (mm.group(2), mm.group(1)) if mm.group(1) else (mm.group(3), mm.group(4))
-            v = v.strip()
-            code = f"{v if v in self.locals else 'todo!(' + rust_str(v) + ')'} {op[0]}= 1;"
+            code = f"{self.place(v.strip(), ctx)[0]} {op[0]}= 1;"
         else:  # c_logic's short form: only the assigned name
             code = f"todo!({rust_str('set ' + text)});"
         self.emit(ind, code, line, f"{note + ': ' if note else ''}{text}")
+
+    def place(self, lhs, ctx):
+        """-> (Rust place, its type) of an assigned C lvalue; todo! when unmapped."""
+        if lhs in self.locals and not self.cmap:
+            return lhs, None
+        done = self.cmap and c_expr.place(lhs, ctx.scope())
+        return done or (f"todo!({rust_str(lhs)})", None)
 
     def n_LET(self, n, ind):
         m = re.match(r"(static\s+)?(.*?)\s*\b(\w+)\s*(?:=\s*(.*))?$", n["text"], re.S)
         static, ctype, name, init = m.groups() if m else (None, "", n["text"], None)
         self.locals.add(name)
+        self.ltypes[name] = ctype
         if static:
-            self.emit(ind, f"let mut {name} = todo!({rust_str('static ' + (init or '0'))});", n["line"],
-                      f"static {ctype} {name}: state that outlives the call")
+            self.emit(ind, f"let mut {self.name(name)} = todo!({rust_str('static ' + (init or '0'))});",
+                      n["line"], f"static {ctype} {name}: state that outlives the call")
             return
-        v = expr(init, self.ctx(n["pre"])) if init else "todo!()"
-        self.emit(ind, f"let mut {name} = {v};", n["line"], f"{ctype} {name}")
+        flag = bool(self.cmap) and ctype.strip() == "boolean"
+        v = (({"0": "false", "1": "true"}.get(init.strip()) if flag else None) or expr(init, self.ctx(n["pre"]), flag)
+             if init else "todo!()")
+        typed = init and not flag and self.ctx(n["pre"]).translate(init)
+        if typed and self.cmap and typed[1] in self.cmap.enums:
+            self.ltypes[name] = "=" + typed[1]  # an int local holding an enum: Rust infers the enum
+        self.emit(ind, f"let mut {self.name(name)} = {v};", n["line"], f"{ctype} {name}")
 
     def call(self, n):
         name, args = parse_call(n["text"])
@@ -891,9 +934,11 @@ def has_break(nodes, top):
     return False
 
 
-def skeleton(meta, events, messages=None, mech=()):
-    """Rust skeleton lines for one function's (extended or plain) sheet."""
-    return Render(meta, messages, mech).run(build(events))
+def skeleton(meta, events, messages=None, mech=(), cmap="default"):
+    """Rust skeleton lines for one function's (extended or plain) sheet.
+    `cmap`: the C-to-Rust map (default c_rust_map.toml; None: no translation)."""
+    cmap = c_expr.default_map() if cmap == "default" else cmap
+    return Render(meta, messages, mech, cmap).run(build(events))
 
 
 def decision_points(events):
@@ -903,29 +948,64 @@ def decision_points(events):
             "loop": kinds.count("LOOP"), "draw": kinds.count("ROLL"), "msg": kinds.count("MSG")}
 
 
+CLUSTERS = ROOT / "docs" / "parity" / "call-clusters.md"
+
+
+def cluster_functions(cid, path=CLUSTERS):
+    """The functions of cluster `cid` (M3-05, U-12) as file.c:name, from the clusters page
+    (a cluster's row is `| id | file.c: a, b; file2.c: c | ...`, call_clusters.fn_cell's format)."""
+    import call_clusters  # scripts/plan; its cell splitter reads the page it writes
+    for line in Path(path).read_text().splitlines():
+        cells = call_clusters.split_cells(line) if line.startswith("|") else []
+        if len(cells) > 1 and cells[0] == cid:
+            out = []
+            for part in cells[1].split(";"):
+                f, _, names = part.strip().partition(":")
+                out += [f"{f.strip()}:{n.strip()}" for n in names.split(",") if n.strip()]
+            return out
+    raise SystemExit(f"no cluster {cid} in {path}")
+
+
+def one(function, a, index, mech, msgs, cmap):
+    if a.sheet_file:
+        meta, events = read_sheet(Path(a.sheet_file).read_text(), function.rpartition(":")[2])
+    else:
+        meta, events = extended_sheet(function, a.src, index)
+    if a.count:
+        return [" ".join(f"{k}={v}" for k, v in decision_points(events).items())]
+    if a.dump_sheet:
+        return dump_sheet(meta, events)
+    return skeleton(meta, events, msgs, mech, cmap)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("function", help="C function name or file.c:name")
+    ap.add_argument("function", nargs="?", help="C function name or file.c:name")
+    ap.add_argument("--functions", help="comma-separated C functions: their skeletons in one file")
+    ap.add_argument("--cluster", help="a cluster id of docs/parity/call-clusters.md (M3-05, U-12)")
     ap.add_argument("--sheet-file", help="build from this saved sheet instead of clang")
     ap.add_argument("--dump-sheet", action="store_true", help="print the extended sheet only")
     ap.add_argument("--count", action="store_true", help="print what the skeleton fixes, as counts")
+    ap.add_argument("--no-map", action="store_true", help="no C-to-Rust map: every C atom stays todo!")
+    ap.add_argument("--map", default=str(c_expr.MAP), help="the C-to-Rust map")
     ap.add_argument("--src", default=os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0"))
     ap.add_argument("--index", default=str(c_logic.INDEX))
     ap.add_argument("--messages", default=str(c_logic.MESSAGES))
     a = ap.parse_args(argv)
+    names = ([a.function] if a.function else []) + [f.strip() for f in (a.functions or "").split(",") if f.strip()]
+    names += cluster_functions(a.cluster) if a.cluster else []
+    if not names:
+        ap.error("name a function, --functions or --cluster")
     index = c_logic.json.loads(Path(a.index).read_text()) if Path(a.index).exists() else None
     mech = c_logic.mech_names(index)
-    if a.sheet_file:
-        meta, events = read_sheet(Path(a.sheet_file).read_text(), a.function.rpartition(":")[2])
-    else:
-        meta, events = extended_sheet(a.function, a.src, index)
-    if a.count:
-        print(" ".join(f"{k}={v}" for k, v in decision_points(events).items()))
-        return 0
-    if a.dump_sheet:
-        print("\n".join(dump_sheet(meta, events)))
-        return 0
-    print("\n".join(skeleton(meta, events, load_messages(a.messages), mech)))
+    msgs = load_messages(a.messages)
+    cmap = None if a.no_map else c_expr.CMap(a.map)
+    out = []
+    for k, f in enumerate(names):
+        if len(names) > 1:
+            out += ([""] if k else []) + [f"// ---- {f}"]
+        out += one(f, a, index, mech, msgs, cmap)
+    print("\n".join(out))
     return 0
 
 
