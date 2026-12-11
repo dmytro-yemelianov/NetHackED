@@ -30,9 +30,15 @@ pub enum Command {
     Pickup,
     Drop,
     Wield,
+    /// C `doswapweapon`.
+    Swap,
+    /// C `dotwoweapon`.
+    TwoWeapon,
     Wear,
     PutOn,
     TakeOff,
+    /// C `doddoremarm`.
+    TakeOffAll,
     Remove,
     Quaff,
     Read,
@@ -41,6 +47,8 @@ pub enum Command {
     Rub,
     Zap,
     Fire,
+    /// C `dothrow`.
+    Throw,
     Kick,
     Open,
     Close,
@@ -53,12 +61,26 @@ pub enum Command {
     Down,
     Cast,
     Quiver,
+    /// C `enhance_weapon_skill`.
+    Enhance,
     Ride,
     Inventory,
     Look,
     Glance,
     WhatIs,
     PrevMsg,
+    /// C `doprinuse`: everything worn or wielded.
+    SeeAll,
+    /// C `doprwep`.
+    SeeWeapon,
+    /// C `doprarm`.
+    SeeArmor,
+    /// C `doprring`.
+    SeeRings,
+    /// C `dopramulet`.
+    SeeAmulet,
+    /// C `doprtool`.
+    SeeTools,
     /// C `dosave`.
     Save,
     /// C `#quit` (`end.c done2`).

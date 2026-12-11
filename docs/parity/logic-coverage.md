@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 223 | 106 |
+| all | 5099 | 1661 | 223 | 108 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 50 | 13 |
 | hero | 229 | 90 | 21 | 13 |
 | interface | 1620 | 233 | 29 | 17 |
-| items | 1303 | 541 | 75 | 34 |
+| items | 1303 | 541 | 75 | 36 |
 | levelgen | 586 | 122 | 5 | 3 |
 | monsters | 462 | 184 | 18 | 10 |
 | world | 648 | 322 | 25 | 16 |
@@ -48,7 +48,7 @@ Referenced is not the same as ported exactly.
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 4 | 2 |
 | do_name.c | interface | 55 | 12 | 0 | 0 |
-| do_wear.c | items | 79 | 42 | 11 | 4 |
+| do_wear.c | items | 79 | 42 | 11 | 5 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
 | dokick.c | world | 22 | 15 | 1 | 1 |
@@ -149,7 +149,7 @@ Referenced is not the same as ported exactly.
 | vision.c | interface | 19 | 0 | 0 | 0 |
 | weapon.c | items | 40 | 13 | 3 | 1 |
 | were.c | combat | 8 | 5 | 0 | 0 |
-| wield.c | items | 26 | 14 | 7 | 1 |
+| wield.c | items | 26 | 14 | 7 | 2 |
 | windows.c | interface | 73 | 5 | 0 | 0 |
 | wizard.c | monsters | 21 | 10 | 0 | 0 |
 | wizcmds.c | interface | 48 | 22 | 1 | 1 |

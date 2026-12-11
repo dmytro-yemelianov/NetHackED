@@ -25,7 +25,7 @@ pub fn command_for_key(key: char) -> Option<Command> {
 }
 
 /// The `Command` of a C extended-command name; `None` for the names the
-/// command API does not run (`enhance`, `conduct`, ...).
+/// command API does not run (`conduct`, `adjust`, ...).
 pub fn command_for_name(name: &str) -> Option<Command> {
     use Command::*;
     Some(match name {
@@ -34,9 +34,12 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "pickup" => Pickup,
         "drop" => Drop,
         "wield" => Wield,
+        "swap" => Swap,
+        "twoweapon" => TwoWeapon,
         "wear" => Wear,
         "puton" => PutOn,
         "takeoff" => TakeOff,
+        "takeoffall" => TakeOffAll,
         "remove" => Remove,
         "quaff" => Quaff,
         "read" => Read,
@@ -45,6 +48,7 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "rub" => Rub,
         "zap" => Zap,
         "fire" => Fire,
+        "throw" => Throw,
         "kick" => Kick,
         "open" => Open,
         "close" => Close,
@@ -57,12 +61,19 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "down" => Down,
         "cast" => Cast,
         "quiver" => Quiver,
+        "enhance" => Enhance,
         "ride" => Ride,
         "inventory" => Inventory,
         "look" => Look,
         "glance" => Glance,
         "whatis" => WhatIs,
         "prevmsg" => PrevMsg,
+        "seeall" => SeeAll,
+        "seeweapon" => SeeWeapon,
+        "seearmor" => SeeArmor,
+        "seerings" => SeeRings,
+        "seeamulet" => SeeAmulet,
+        "seetools" => SeeTools,
         "save" => Save,
         "quit" => Quit,
         _ => Move(move_dir(name)?),
