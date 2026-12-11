@@ -259,6 +259,9 @@ fn f01_case(roll: u32) {
     assert_eq!(loaded.rng.clone().next_u64(), w.rng.clone().next_u64());
 }
 
+/// C really_done (end.c): a death on the first move (moves <= 1).
+const GO: &str = "Do not pass Go.  Do not collect 200 zorkmids.";
+
 #[test]
 fn f_b1_pre_01_positive2_backfire_roll0() {
     f01_case(0);
@@ -340,7 +343,7 @@ fn f_b1_pre_03_half_physical_survives_where_control_dies() {
     pin_tier(&mut w);
     w.rng = rng.clone();
     let events = w.step_player_action(zap());
-    assert_eq!(events, vec![explosion(1), log("You die...")]);
+    assert_eq!(events, vec![explosion(1), log("You die..."), log(GO)]);
     assert_eq!(w.arena.actors[pid].hp, 0);
     assert!(w.arena.actors[pid].is_dead);
     assert!(w.arena.items.get(id).is_some());
@@ -360,7 +363,7 @@ fn f_b1_pre_04_fatal_backfire_stops_before_retirement_exercise_and_time() {
 
     let events = w.step_player_action(zap());
 
-    assert_eq!(events, vec![explosion(1), log("You die...")]);
+    assert_eq!(events, vec![explosion(1), log("You die..."), log(GO)]);
     assert_eq!(w.arena.actors[pid].hp, 0);
     assert!(w.arena.actors[pid].is_dead);
     // B1's retirement did not run: the charged record is still carried
@@ -848,7 +851,10 @@ fn f09_zero_cursed_fatal_backfire_stops_before_retirement_exercise_and_time() {
 
     let events = w.step_player_action(zap());
 
-    assert_eq!(events, vec![log(WREST), explosion(1), log("You die...")]);
+    assert_eq!(
+        events,
+        vec![log(WREST), explosion(1), log("You die..."), log(GO)]
+    );
     assert!(w.arena.actors[pid].is_dead);
     // The wrested (-1) record is still carried: no retirement or dust.
     let mut wrested = pre.arena.items[id].clone();

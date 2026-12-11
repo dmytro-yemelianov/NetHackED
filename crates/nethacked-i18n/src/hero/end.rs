@@ -46,6 +46,15 @@ impl Messages {
         }
     }
 
+    /// C `really_done` (end.c): a death on the first move,
+    /// `pline("Do not pass Go.  Do not collect 200 %s.", currency(200L))`.
+    pub fn do_not_pass_go(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Do not pass Go.  Do not collect 200 zorkmids.",
+            Locale::Uk => "Не проходьте «Старт».  Не отримуйте 200 зоркмідів.",
+        }
+    }
+
     /// C `end.c deaths[]` by `game_end_types` index: the killer name `done`
     /// supplies when there is none. Stored in English, as C keeps it.
     pub fn death_name(how: usize) -> &'static str {

@@ -218,6 +218,10 @@ impl SimulationWorld {
             }
             say(&mut events, Messages::still_genocided(self.locale));
         }
+        // C really_done: a death on the first move.
+        if self.scheduler.turn <= 1 && how < EndHow::Panicked {
+            say(&mut events, Messages::do_not_pass_go(self.locale));
+        }
         self.really_done(how, killer);
         events
     }

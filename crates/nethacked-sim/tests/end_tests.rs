@@ -151,6 +151,22 @@ fn starvation_reads_constitution() {
     }
 }
 
+/// C really_done (end.c): `if (svm.moves <= 1 && how < PANICKED)` the
+/// first-move line; a quit (after PANICKED) or a later death has none.
+#[test]
+fn a_death_on_the_first_move_does_not_pass_go() {
+    let go = "Do not pass Go.  Do not collect 200 zorkmids.".to_string();
+    let end = |turn: u64, how: EndHow| {
+        let mut w = alone(17);
+        w.scheduler.turn = turn;
+        lines(&w.end_game(how, Killer::an("jackal")))
+    };
+    assert_eq!(end(1, EndHow::Died), [go.clone()]);
+    assert_eq!(end(1, EndHow::Stoning), [go.clone()]);
+    assert!(!end(2, EndHow::Died).contains(&go));
+    assert!(!end(1, EndHow::Quit).contains(&go));
+}
+
 #[test]
 fn lifesaving_once() {
     let mut w = alone(7);
