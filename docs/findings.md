@@ -58,11 +58,12 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F16 | uhitm.c:3155-3157 | sim/src/ad_effects.rs:274-278 | "Soldier ant's sting was poisoned!" instead of C's "The soldier ant's …"; a test pins the wrong text (#16) | port | slice S2 |
 | F17 | mhitu.c:149-153 | sim/src/ad_effects.rs:566-575 | Poisoned wielded weapon called "attack", C says "weapon" (#17) | port | slice S2 |
 | F18 | uhitm.c:83-84 | sim/src/ad_effects.rs:41-43 | `hero_negates` draws `rn2(10)` and ignores a cancelled attacker (#18) | port | open |
-| F19 | makemon.c:2280-2281 | core/src/peace.rs:60-62 | Erinys case skipped on a false claim that no Erinys exists (#19) | port | slice B1 |
-| F20 | makemon.c:2298-2299 | sim/src/peace.rs:50 | `is_minion` always false; co-aligned minions draw twice (#20) | port | slice B1 |
+| F19 | makemon.c:2280-2281 | core/src/peace.rs:60-62 | Erinys case skipped on a false claim that no Erinys exists (#19) | port | fixed f97281d |
+| F20 | makemon.c:2298-2299 | sim/src/peace.rs:50 | `is_minion` always false; co-aligned minions draw twice (#20) | port | fixed f97281d |
 | F21 | u_init.c:160-178 and the other role kits | data/roles.rs `starting_items` | Starting kits are not C's (Valkyrie long sword and potion; C: spear, dagger, shield) | port | slice X1 |
 | F22 | u_init.c:680, 756 | sim/src/world.rs `player_gold` | 50 gold for all, 200 for Tourist; C: Healer `rn1(1000, 1001)`, Tourist `rnd(1000)`, others 0 | port | slice X1 |
 | F23 | role.c `roles[]` | data/roles.rs:11-21 `RoleId` | 9 of C's 13 roles: no Caveman, Priest, Ranger, Samurai (flow-ui.md "All 13 roles") | port | later M7 (roadmap: all 13 roles) |
+| F24 | makemon.c:2280-2281 (`u.ualign.abuse`) | sim/src/peace.rs `peace_input` | Alignment abuse is not tracked; the sim passes 0, so every Erinys is peaceful to a lawful hero | port | open (no milestone names it) |
 
 ## Tools and generated data
 
