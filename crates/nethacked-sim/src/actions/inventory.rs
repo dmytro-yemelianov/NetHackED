@@ -2,6 +2,7 @@
 
 use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::{Prop, WornMask};
 use nethacked_types::Coord;
 use rand::Rng;
 
@@ -11,11 +12,24 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)` and
-    /// levitation; polymorph, steeds, the air plane and wounded legs wait.
+    /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)`,
+    /// levitation and, unless flying, wounded legs (C `EWounded_legs`'
+    /// LEFT_SIDE and RIGHT_SIDE).
+    // C: hack.c weight_cap
     pub fn hero_weight_capacity(&self) -> u32 {
+        // not modelled: forms (M7), a strong steed (M7), the Plane of Air
+        // (M6), and Boots_on's levitation boots while donning (S3)
         let levitating = self.levitation();
-        nethacked_core::inventory::weight_cap(self.acurrstr(), self.acurr(Attr::Con), levitating, 0)
+        let legs = self.uprop(Prop::WoundedLegs).extrinsic;
+        let sides = [WornMask::W_RINGL, WornMask::W_RINGR];
+        let wounded = sides.iter().filter(|s| legs & s.0 != 0).count() as u8;
+        let wounded = if self.flying() { 0 } else { wounded };
+        nethacked_core::inventory::weight_cap(
+            self.acurrstr(),
+            self.acurr(Attr::Con),
+            levitating,
+            wounded,
+        )
     }
 
     /// Owned arena roots include their recursively weighted contents exactly
@@ -33,37 +47,24 @@ impl SimulationWorld {
     }
 
     /// C `carry_count` requires prospective `max_capacity() < 0`.
-    /// The sim transfers entire stacks; partial-stack lifting and C's burden
-    /// confirmation prompt are not represented by its inventory action AST.
-    fn can_lift_weight(&self, weight: u32) -> bool {
+    /// The sim transfers entire stacks; partial-stack lifting is not
+    /// represented by its inventory action AST, and C's burden question is
+    /// [`Self::pickup_question`], for a frontend to ask.
+    pub(crate) fn can_lift_weight(&self, weight: u32) -> bool {
         weight < self.hero_weight_capacity().saturating_mul(3)
     }
 
     pub(crate) fn handle_pickup(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
+        if self.arena.actors.get(self.player_id).is_none() {
             return events;
-        };
+        }
 
-        let floor_items = self.arena.items_at_floor(player.coord);
-        let chosen_item = floor_items.iter().copied().max_by_key(|&iid| {
-            if let Some(item) = self.arena.items.get(iid) {
-                if item.name.contains("Amulet")
-                    || item.name.starts_with("The ")
-                    || item.name.contains("Orb")
-                {
-                    100
-                } else if item.name == "corpse" {
-                    1
-                } else {
-                    10
-                }
-            } else {
-                0
+        if let Some(item_id) = self.next_pickup() {
+            // C pickup_checks: no time.
+            if let Some(line) = self.cannot_reach_floor_line() {
+                return vec![GameEvent::LogMessage { text: line }];
             }
-        });
-
-        if let Some(item_id) = chosen_item {
             let weight = self
                 .hero_carried_weight()
                 .saturating_add(self.arena.calculate_total_weight(item_id));

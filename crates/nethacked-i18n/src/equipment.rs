@@ -144,3 +144,151 @@ fn surface_onto_uk(surface: &str) -> &'static str {
         _ => "землю",
     }
 }
+
+// Effects batch (M3 S5 property effects, S6 encumbrance).
+impl Messages {
+    /// C `sleep_dialogue` (timeout.c:273): `You("yawn.")`.
+    pub fn you_yawn(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You yawn.",
+            Locale::Uk => "Ви позіхаєте.",
+        }
+    }
+
+    /// C `nh_timeout`, SLEEPY (timeout.c:788): `You("fall asleep.")`.
+    pub fn you_fall_asleep(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You fall asleep.",
+            Locale::Uk => "Ви засинаєте.",
+        }
+    }
+
+    /// C `scrolltele` (teleport.c:855) on a no-teleport level.
+    pub fn teleport_prevented(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "A mysterious force prevents you from teleporting!",
+            Locale::Uk => "Таємнича сила не дає вам телепортуватися!",
+        }
+    }
+
+    /// C `scrolltele` (teleport.c:866) with the Amulet:
+    /// `You_feel("disoriented for a moment.")`.
+    pub fn disoriented_moment(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel disoriented for a moment.",
+            Locale::Uk => "На мить ви втрачаєте орієнтацію.",
+        }
+    }
+
+    /// C `scrolltele` (teleport.c:875): teleport control while unconscious.
+    pub fn cannot_control_teleport(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Being unconscious, you cannot control your teleport.",
+            Locale::Uk => "Будучи непритомними, ви не можете керувати телепортацією.",
+        }
+    }
+
+    /// C `scrolltele` (teleport.c:882): "Where do %s want to be
+    /// teleported?" with C's `whobuf` "you".
+    pub fn where_teleported(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Where do you want to be teleported?",
+            Locale::Uk => "Куди ви хочете телепортуватися?",
+        }
+    }
+
+    /// C `teleds` (teleport.c:546): "You materialize in %s location!",
+    /// "the same" or "a different".
+    pub fn materialize(same: bool, locale: Locale) -> &'static str {
+        match (locale, same) {
+            (Locale::En, true) => "You materialize in the same location!",
+            (Locale::En, false) => "You materialize in a different location!",
+            (Locale::Uk, true) => "Ви матеріалізуєтеся там само!",
+            (Locale::Uk, false) => "Ви матеріалізуєтеся деінде!",
+        }
+    }
+
+    /// C `dosearch0` (detect.c:2051): `You("find a hidden door.")`.
+    pub fn find_hidden_door(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You find a hidden door.",
+            Locale::Uk => "Ви знаходите приховані двері.",
+        }
+    }
+
+    /// C `find_trap` (detect.c:1956): `You("find %s.", an(trapname))`.
+    pub fn find_trap(trap: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You find {}.", crate::an(trap)),
+            Locale::Uk => format!("Ви знаходите {}.", crate::t_explain(trap, locale)),
+        }
+    }
+
+    /// C `doup` (do.c:1326): "Your load is too heavy to climb the %s.",
+    /// the stairs or a ladder.
+    pub fn load_too_heavy_to_climb(stairs: bool, locale: Locale) -> &'static str {
+        match (locale, stairs) {
+            (Locale::En, true) => "Your load is too heavy to climb the stairs.",
+            (Locale::En, false) => "Your load is too heavy to climb the ladder.",
+            (Locale::Uk, true) => "Ваша ноша надто важка, щоб піднятися сходами.",
+            (Locale::Uk, false) => "Ваша ноша надто важка, щоб вилізти драбиною.",
+        }
+    }
+
+    /// C `pickup_checks` (hack.c:3857): blind, `You("cannot reach anything
+    /// here.")`.
+    pub fn cannot_reach_anything(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You cannot reach anything here.",
+            Locale::Uk => "Ви не можете тут нічого дістати.",
+        }
+    }
+
+    /// C `pickup_checks` (hack.c:3867): `You("cannot reach the %s.", surf)`
+    /// with C `surface`.
+    pub fn cannot_reach_surface(surface: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You cannot reach the {surface}."),
+            Locale::Uk => format!("Ви не можете дістати до {}.", surface_to_uk(surface)),
+        }
+    }
+
+    /// C `lift_object`'s question (pickup.c:1768-1775): the load prefix
+    /// (pickup.c:67-70) by C's next encumbrance level `next` (2 Stressed,
+    /// 3 Strained, 4 Overtaxed and up), "lifting", the object's `doname`,
+    /// and ".  Continue?" with C's two spaces.
+    pub fn lift_question(next: u8, what: &str, locale: Locale) -> String {
+        let en = match next {
+            5.. | 4 => "You have extreme difficulty",
+            3 => "You have much trouble",
+            2 => "You have trouble",
+            _ => "You have a little trouble",
+        };
+        let uk = match next {
+            5.. | 4 => "Вам надзвичайно важко",
+            3 => "Вам дуже важко",
+            2 => "Вам важко",
+            _ => "Вам трохи важко",
+        };
+        match locale {
+            Locale::En => format!("{en} lifting {what}.  Continue?"),
+            Locale::Uk => format!("{uk} підняти {what}.  Продовжити?"),
+        }
+    }
+}
+
+/// C `dungeon.c surface` names after "до" (genitive, "to").
+fn surface_to_uk(surface: &str) -> &'static str {
+    match surface {
+        "water" => "води",
+        "ice" => "льоду",
+        "lava" => "лави",
+        "bridge" => "мосту",
+        "altar" => "вівтаря",
+        "stairs" => "сходів",
+        "wall" => "стіни",
+        "doorway" => "порогу",
+        "floor" => "підлоги",
+        _ => "землі",
+    }
+}

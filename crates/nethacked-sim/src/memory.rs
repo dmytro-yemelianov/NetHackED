@@ -121,6 +121,11 @@ fn door_sym(state: DoorState, horizontal: bool) -> usize {
     }
 }
 
+/// C `trapname(ttyp, FALSE)`: the trap's `defsyms[]` explanation.
+pub(crate) fn trapname(kind: TrapType) -> &'static str {
+    nethacked_data::symbols::MAP_SYMS[trap_sym(kind)].explain
+}
+
 /// C `trap_to_defsym`.
 fn trap_sym(kind: TrapType) -> usize {
     match kind {

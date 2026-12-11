@@ -3,6 +3,8 @@
 
 use nethacked_core::energy::{hero_movement_gain, monster_movement_gain, NORMAL_SPEED};
 use nethacked_core::inventory::EncumbranceTier;
+use nethacked_data::props::intrinsic::FROMFORM;
+use nethacked_data::{Prop, WornMask};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -154,31 +156,46 @@ impl SimulationWorld {
         }
     }
 
-    /// C `gethungry` each turn: a point of nutrition (asleep or fainted,
-    /// only on `!rn2(10)`), then by `rn2(20)`: odd, one more when Stressed
-    /// or worse; 8, one for a worn amulet (not the plastic imitation); 16,
-    /// one for carrying the Amulet. Then `newuhs`. Rings, Regeneration,
-    /// Hunger, Conflict, Slow digestion and forms that do not eat are not
-    /// modelled.
+    /// C `gethungry` each turn: a point of nutrition unless Slow_digestion
+    /// (asleep or fainted, only on `!rn2(10)`), then by `rn2(20)`: odd, one
+    /// for Regeneration not from a form or an artifact and one when
+    /// Stressed or worse; even, one for Hunger and one for Conflict not
+    /// from an artifact, then the accessory's own point
+    /// ([`Self::accessory_hunger`]). Then `newuhs`. Forms that do not eat
+    /// are not modelled (polymorph, M7).
     // C: eat.c gethungry
     pub(crate) fn gethungry(&mut self, events: &mut Vec<GameEvent>) {
+        // not modelled: u.uinvulnerable (prayer, M7)
         if self.moveloop.debug_hunger {
             return;
         }
         let old = self.player_nutrition;
+        let mut uhunger = old;
         // C: asleep or fainted, a point only one turn in ten.
-        let mut uhunger = old - i32::from(!self.unaware() || self.rn2(10) == 0);
+        // not modelled: carnivorous/herbivorous/metallivorous forms (M7)
+        if (!self.unaware() || self.rn2(10) == 0) && !self.slow_digestion() {
+            uhunger -= 1;
+        }
         let accessorytime = self.rn2(20);
-        let extra = match accessorytime {
-            t if t % 2 == 1 => self.hero_encumbrance() > EncumbranceTier::Burdened,
-            8 => self.uamul().is_some_and(|id| {
-                let fake = "cheap plastic imitation of the Amulet of Yendor";
-                self.arena.items.get(id).is_some_and(|it| it.name != fake)
-            }),
-            16 => self.hero_has_amulet(),
-            _ => false,
-        };
-        uhunger -= i32::from(extra);
+        if accessorytime % 2 == 1 {
+            let regen = self.uprop(Prop::Regeneration);
+            let not_art = !(WornMask::W_ARTI.0 | WornMask::W_WEP.0);
+            if regen.intrinsic & !FROMFORM != 0 || regen.extrinsic & not_art != 0 {
+                uhunger -= 1;
+            }
+            if self.hero_encumbrance() > EncumbranceTier::Burdened {
+                uhunger -= 1;
+            }
+        } else {
+            if self.hunger() {
+                uhunger -= 1;
+            }
+            let conflict = self.uprop(Prop::Conflict);
+            if conflict.intrinsic != 0 || conflict.extrinsic & !WornMask::W_ARTI.0 != 0 {
+                uhunger -= 1;
+            }
+            uhunger -= i32::from(self.accessory_hunger(accessorytime));
+        }
         self.player_nutrition = uhunger;
         self.newuhs(old, true, events);
     }

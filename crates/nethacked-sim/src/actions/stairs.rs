@@ -1038,6 +1038,9 @@ impl SimulationWorld {
         };
 
         let tile = self.level.get_tile(player.coord).clone();
+        if self.doup_too_heavy(&tile, &mut events) {
+            return events;
+        }
         match tile {
             Tile::Stairs { up: true } => {
                 if self.depth > 1 {
@@ -1053,11 +1056,7 @@ impl SimulationWorld {
                                     .is_some_and(crate::actions::items::is_real_amulet)
                             });
                     if self.current_branch == BranchId::Gehennom && has_amulet {
-                        let hero_align = self
-                            .arena
-                            .actors
-                            .get(self.player_id)
-                            .map_or(nethacked_core::Alignment::Neutral, |p| p.alignment);
+                        let hero_align = player.alignment;
                         let t = self.rng.random::<u32>();
                         let a = self.rng.random::<u32>();
                         let b = self.rng.random::<u32>();
