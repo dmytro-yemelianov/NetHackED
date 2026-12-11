@@ -169,23 +169,7 @@ impl SimulationWorld {
         }
         let petrifier = self.toss_up_petrifier(obj);
         if helmet.is_some() {
-            let hp = self
-                .arena
-                .actors
-                .get(self.player_id)
-                .map_or(0, |p| p.hp as i32);
-            if less_damage && dmg < hp {
-                say(
-                    events,
-                    &Messages::toss_up_head(TossUpHead::HardHelmet, self.locale),
-                );
-            } else if !petrifier {
-                let helm = if hard { "helm" } else { "hat" };
-                say(
-                    events,
-                    &Messages::toss_up_head(TossUpHead::NoProtect(helm), self.locale),
-                );
-            }
+            self.toss_up_helmet_line(hard, !petrifier, less_damage, dmg, events);
         } else if petrifier && !self.stone_resistance() {
             let here = self.hero_coord();
             self.place_object(obj, here);
@@ -200,6 +184,34 @@ impl SimulationWorld {
         }
         self.hitfloor(obj, true, events);
         self.losehp(dmg, Killer::an("falling object"), events);
+    }
+
+    /// The helmet's line when the object hits it (dothrow.c:1385-1395).
+    fn toss_up_helmet_line(
+        &mut self,
+        hard: bool,
+        not_petrifier: bool,
+        less_damage: bool,
+        dmg: i32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let hp = self
+            .arena
+            .actors
+            .get(self.player_id)
+            .map_or(0, |p| p.hp as i32);
+        if less_damage && dmg < hp {
+            say(
+                events,
+                &Messages::toss_up_head(TossUpHead::HardHelmet, self.locale),
+            );
+        } else if not_petrifier {
+            let helm = if hard { "helm" } else { "hat" };
+            say(
+                events,
+                &Messages::toss_up_head(TossUpHead::NoProtect(helm), self.locale),
+            );
+        }
     }
 
     /// An object lands at the hero's feet. Not modelled: an altar's

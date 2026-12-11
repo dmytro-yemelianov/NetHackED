@@ -72,32 +72,42 @@ impl SimulationWorld {
         while shot.i <= shot.n {
             let Some(stack) = obj else { break };
             let twoweap = self.worn().twoweap();
-            let quan = self.arena.items.get(stack).map_or(0, |i| i.quantity);
-            let otmp = if quan > 1 {
-                self.splitobj(stack, 1)
-            } else {
-                // C remove_worn_item(otmp, FALSE)
-                if Some(stack) == self.uwep() {
-                    self.uwepgone();
-                }
-                if Some(stack) == self.uswapwep() {
-                    self.uswapwepgone();
-                }
-                if Some(stack) == self.uquiver() {
-                    self.uqwepgone();
-                }
+            let (otmp, last) = self.take_one_to_throw(stack);
+            if last {
                 obj = None;
-                stack
-            };
-            // C freeinv
-            if let Some(item) = self.arena.items.get_mut(otmp) {
-                item.location = ItemLocation::Limbo;
             }
             self.throwit(otmp, wep_mask, twoweap, &mut shot, events);
             self.encumber_msg(events);
             shot.i += 1;
         }
         true
+    }
+
+    /// One object of the volley out of the inventory (dothrow.c
+    /// throw_obj): split one off a stack, or take the last one off its
+    /// slot. Returns the thrown object and whether the stack is gone.
+    fn take_one_to_throw(&mut self, stack: ItemId) -> (ItemId, bool) {
+        let quan = self.arena.items.get(stack).map_or(0, |i| i.quantity);
+        let otmp = if quan > 1 {
+            self.splitobj(stack, 1)
+        } else {
+            // C remove_worn_item(otmp, FALSE)
+            if Some(stack) == self.uwep() {
+                self.uwepgone();
+            }
+            if Some(stack) == self.uswapwep() {
+                self.uswapwepgone();
+            }
+            if Some(stack) == self.uquiver() {
+                self.uqwepgone();
+            }
+            stack
+        };
+        // C freeinv
+        if let Some(item) = self.arena.items.get_mut(otmp) {
+            item.location = ItemLocation::Limbo;
+        }
+        (otmp, quan <= 1)
     }
 
     /// C `throw_obj`'s multishot (dothrow.c:161-238): the volley's size,

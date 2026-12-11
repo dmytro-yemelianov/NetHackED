@@ -1,5 +1,5 @@
-//! A missile's flight: C `throwit`, its path (`bhit` for `THROWN_WEAPON`),
-//! the boomerang's (`boomhit`) and the landing.
+//! A missile's flight: C `throwit`, its path (`bhit` for `THROWN_WEAPON`)
+//! and the landing.
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
@@ -17,7 +17,7 @@ use crate::Attr;
 const BOLT_LIM: i32 = 8;
 
 /// C `isok(x, y)`: a square on the map.
-fn isok(x: isize, y: isize) -> Option<Coord> {
+pub(super) fn isok(x: isize, y: isize) -> Option<Coord> {
     if x >= 1 && y >= 0 {
         Coord::new(x as usize, y as usize)
     } else {
@@ -26,7 +26,7 @@ fn isok(x: isize, y: isize) -> Option<Coord> {
 }
 
 /// C `ZAP_POS(typ)`: a missile can pass.
-fn zap_pos(tile: &Tile) -> bool {
+pub(super) fn zap_pos(tile: &Tile) -> bool {
     !matches!(
         tile,
         Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
@@ -34,7 +34,7 @@ fn zap_pos(tile: &Tile) -> bool {
 }
 
 /// C `closed_door(x, y)`.
-fn closed_door(tile: &Tile) -> bool {
+pub(super) fn closed_door(tile: &Tile) -> bool {
     matches!(
         tile,
         Tile::Door {
@@ -99,17 +99,7 @@ impl SimulationWorld {
         shot.returning = tethered || wobj.otyp == Some(K::BOOMERANG);
         let mut mon = None;
         if shot.dz != 0 {
-            if shot.dz < 0 && shot.returning && !impaired {
-                let name = self.obj_name(obj);
-                say(events, &Messages::ceiling_returns(name.obj(), self.locale));
-                self.return_throw_to_inv(obj, wep_mask, twoweap, events);
-            } else if shot.dz < 0 {
-                // not modelled: Underwater (M7)
-                let hitsroof = self.rn2(5) != 0;
-                self.toss_up(obj, hitsroof, shot, events);
-            } else {
-                self.hitfloor(obj, true, events);
-            }
+            self.throw_vertical(obj, wep_mask, twoweap, impaired, shot, events);
             return;
         } else if wobj.otyp == Some(K::BOOMERANG) {
             match self.boomhit(obj, shot, events) {
@@ -204,6 +194,31 @@ impl SimulationWorld {
             say(events, &Messages::little_stamina(name.obj(), self.locale));
             self.exercise(Attr::Con, false, events);
             (shot.dx, shot.dy, shot.dz) = (0, 0, 1);
+        }
+    }
+
+    /// Up or down (dothrow.c throwit): a returning missile comes back
+    /// from the ceiling, anything else goes up and falls, or hits the
+    /// floor.
+    fn throw_vertical(
+        &mut self,
+        obj: ItemId,
+        wep_mask: WornMask,
+        twoweap: bool,
+        impaired: bool,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if shot.dz < 0 && shot.returning && !impaired {
+            let name = self.obj_name(obj);
+            say(events, &Messages::ceiling_returns(name.obj(), self.locale));
+            self.return_throw_to_inv(obj, wep_mask, twoweap, events);
+        } else if shot.dz < 0 {
+            // not modelled: Underwater (M7)
+            let hitsroof = self.rn2(5) != 0;
+            self.toss_up(obj, hitsroof, shot, events);
+        } else {
+            self.hitfloor(obj, true, events);
         }
     }
 
@@ -378,113 +393,5 @@ impl SimulationWorld {
         if let Some(item) = self.arena.items.get_mut(obj) {
             item.location = ItemLocation::Floor(at);
         }
-    }
-
-    /// The boomerang's curved path: `Some(None)` when the hero catches it,
-    /// `Some(Some(mon))` for the monster it stops at, `None` when it falls.
-    /// Not modelled: the left-handed hero's clockwise path (handedness),
-    /// sinks.
-    // C: zap.c boomhit
-    fn boomhit(
-        &mut self,
-        obj: ItemId,
-        shot: &mut Shot,
-        events: &mut Vec<GameEvent>,
-    ) -> Option<Option<ActorId>> {
-        const XDIR: [isize; 8] = [-1, -1, 0, 1, 1, 1, 0, -1];
-        const YDIR: [isize; 8] = [0, -1, -1, -1, 0, 1, 1, 1];
-        let spe = self
-            .arena
-            .items
-            .get(obj)
-            .map_or(0, |i| i32::from(i.enchantment));
-        let mut nhits = (spe + 1).max(1);
-        shot.bhitpos = self.hero_coord();
-        let mut i = (0..8)
-            .find(|&k| XDIR[k] == shot.dx && YDIR[k] == shot.dy)
-            .unwrap_or(0) as isize;
-        // URIGHTY: counterclockwise
-        for ct in 0..10 {
-            i = i.rem_euclid(8);
-            let (dx, dy) = (XDIR[i as usize], YDIR[i as usize]);
-            let x = shot.bhitpos.x as isize + dx;
-            let y = shot.bhitpos.y as isize + dy;
-            let Some(next) = isok(x, y) else {
-                break;
-            };
-            shot.bhitpos = next;
-            if let Some(m) = self.actor_at(next).filter(|m| *m != self.player_id) {
-                // not modelled: m_respond (a shrieker's shriek, M5)
-                let was = nhits;
-                nhits -= 1;
-                if was < 0 {
-                    return Some(Some(m));
-                }
-                if self.thitmonst(m, obj, shot, events) {
-                    shot.thrown = None;
-                }
-                if shot.thrown.is_none() {
-                    break;
-                }
-            }
-            let tile = self.level.get_tile(next);
-            if !zap_pos(tile) || closed_door(tile) {
-                shot.bhitpos = isok(x - dx, y - dy).unwrap_or(next);
-                break;
-            }
-            if next == self.hero_coord() {
-                let fumbling = self.uprop(Prop::Fumbling);
-                let fumbles = fumbling.intrinsic != 0 || fumbling.extrinsic != 0;
-                if fumbles || self.rn2(20) as i32 >= self.acurr(Attr::Dex) {
-                    self.boomerang_hits_hero(obj, spe, shot, events);
-                    break;
-                }
-                say(events, Messages::boomerang_line(true, self.locale));
-                return Some(None);
-            }
-            if ct % 5 != 0 {
-                i -= 1; // C DIR_LEFT
-            }
-        }
-        None
-    }
-
-    /// C `thitu(10 + obj->spe, dmgval(obj, &youmonst), &obj, "boomerang")`
-    /// from `boomhit`, then `endmultishot(TRUE)`.
-    fn boomerang_hits_hero(
-        &mut self,
-        obj: ItemId,
-        spe: i32,
-        shot: &mut Shot,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let Some(wobj) = self.weapon_obj(obj) else {
-            return;
-        };
-        let me = self.hero_target();
-        let dam = self.dmgval(&wobj, &me);
-        let dam = if self.half_physical_damage() {
-            (dam + 1) / 2
-        } else {
-            dam
-        };
-        // C thitu (mthrowu.c:75): u.uac + tlev <= rnd(20) misses
-        let ac = self.arena.actors.get(self.player_id).map_or(10, |p| p.ac);
-        let tlev = 10 + spe;
-        let dieroll = self.rnd(20) as i32;
-        if ac + tlev <= dieroll {
-            let close = ac + tlev > dieroll - 2;
-            say(
-                events,
-                &Messages::thitu_miss("a boomerang", close, self.locale),
-            );
-        } else {
-            say(
-                events,
-                &Messages::thitu_hit("a boomerang", dam, self.locale),
-            );
-            self.losehp(dam, Killer::an("boomerang"), events);
-        }
-        self.endmultishot(shot, true, events);
     }
 }

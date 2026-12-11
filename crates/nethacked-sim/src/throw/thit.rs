@@ -1,7 +1,7 @@
 //! A missile reaches a monster: C `thitmonst`, `omon_adj`, `tmiss`,
 //! `should_mulch_missile` and the thrown hit (`hmon`).
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{ItemKindId as K, MonsterSize, RaceId};
 use nethacked_i18n::Messages;
@@ -58,31 +58,8 @@ impl SimulationWorld {
         };
         // not modelled: HMON_APPLIED (use_pole, M7) and HMON_KICKED (M7)
         let target = self.weapon_target(&defender);
-        let level = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .map_or(1, |p| p.level as i32);
-        let mut tmp = -1 + self.player_luck + self.defender_ac(mon, &defender) + level;
+        let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
         let dex = self.acurr(Attr::Dex);
-        tmp += match dex {
-            ..4 => -3,
-            4..6 => -2,
-            6..8 => -1,
-            14.. => dex - 14,
-            _ => 0,
-        };
-        let dist = self.hero_coord().chebyshev_distance(defender.coord) as i32;
-        tmp += (3 - dist).max(-4);
-        tmp += self.bow_glove_penalty();
-        tmp += self.omon_adj(&defender, &wobj, &target);
-        let orc = self
-            .ruleset
-            .monster_for_actor(&defender)
-            .is_some_and(|d| d.has_flag("orc"));
-        if orc && self.hero_race == RaceId::Elf {
-            tmp += 1;
-        }
         let dieroll = self.rnd(20) as i32;
         let weaponlike = matches!(wobj.class, ItemClass::Weapon | ItemClass::Gem)
             || is_weptool(wobj.class, wobj.skill);
@@ -121,6 +98,44 @@ impl SimulationWorld {
             self.tmiss(&wobj, &defender, shot, true, events);
         }
         false
+    }
+
+    /// The to-hit base of a missile at `mon` before the die (dothrow.c
+    /// thitmonst: Luck, AC, level, Dex, distance, gloves, the target's
+    /// size and speed, an Elf against an orc).
+    fn thitmonst_tmp(
+        &mut self,
+        mon: ActorId,
+        defender: &ActorRecord,
+        wobj: &WeaponObj,
+        target: &Target,
+    ) -> i32 {
+        let level = self
+            .arena
+            .actors
+            .get(self.player_id)
+            .map_or(1, |p| p.level as i32);
+        let mut tmp = -1 + self.player_luck + self.defender_ac(mon, defender) + level;
+        let dex = self.acurr(Attr::Dex);
+        tmp += match dex {
+            ..4 => -3,
+            4..6 => -2,
+            6..8 => -1,
+            14.. => dex - 14,
+            _ => 0,
+        };
+        let dist = self.hero_coord().chebyshev_distance(defender.coord) as i32;
+        tmp += (3 - dist).max(-4);
+        tmp += self.bow_glove_penalty();
+        tmp += self.omon_adj(defender, wobj, target);
+        let orc = self
+            .ruleset
+            .monster_for_actor(defender)
+            .is_some_and(|d| d.has_flag("orc"));
+        if orc && self.hero_race == RaceId::Elf {
+            tmp += 1;
+        }
+        tmp
     }
 
     /// Gauntlets on a bow hand (dothrow.c:2057-2071).

@@ -1,6 +1,7 @@
 //! Throwing and firing (C `dothrow.c`): `t` and `f`, the volley, the
 //! missile's flight and landing, hitting a monster, breaking.
 
+mod boomerang;
 mod breaks;
 mod flight;
 mod thit;
