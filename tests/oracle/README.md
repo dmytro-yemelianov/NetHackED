@@ -56,7 +56,12 @@ In the order C produced them:
 - `cmd <input>`: what the script sent: `cmd key <k>` (one key; `^X` is a
   control key, `\n`, `\e`), `cmd ext <name>` (the extended command after
   `#`), `cmd line <text>` (a `getlin` answer), `cmd yn <c>` (the answer to the
-  `ask` before it, also when the driver used the prompt's default).
+  `ask` before it, also when the driver used the prompt's default),
+  `cmd pick <letters>` (the rows picked in the menu just listed, by the
+  letters tty shows: a row C gives no letter of its own gets the next of
+  `a`-`z`, `A`-`Z` if it is selectable, as `tty_end_menu` assigns them on a
+  page that holds the whole menu; headings and other rows get none). A menu
+  with no `cmd pick` after it picked nothing.
 
 Text may be empty (a bare `msg` or `win`). Trailing spaces are stripped.
 
@@ -78,9 +83,9 @@ lines a normal game does not have; a replay skips them:
 - `cmd key ^X` and the `menu` lines after it (`wear-plate`,
   `ring-protection-ac`): the debug-mode `^X` window, recorded for its
   `Your armor class is N.` line. A normal game's `^X` has fewer lines.
-- `ask Advance skills without practice?` (`enhance`, answered `n`), and the
-  debug-mode `#enhance` rows, which show `practice(needed)` where a normal
-  game shows `[Skill]`.
+- `ask Advance skills without practice?` (`enhance`, answered `n` both
+  times), and the debug-mode `#enhance` rows, which show `practice(needed)`
+  where a normal game shows `[Skill]`.
 - `#wizgenesis` (`^G`) makes the monsters of the M3 weapon scenarios and of
   `cloak-mr-touch`; it is never inside the recorded part.
 
@@ -144,22 +149,22 @@ replays it. A human female Valkyrie unless the row names another role.
 | `throw-daggers-01` … `-03` | 1,082–1,342 | Rogue (chaotic), corridor, a hostile straw golem at (11,5): `t` `b` `l`, her daggers; volleys of 1, 2, 1 | K3 |
 | `fire-arrows-01` … `-03` | 995–1,384 | Ranger, corridor, a hostile straw golem at (11,5); unrecorded `x` readies her bow: `f` `l`, her quivered +2 arrows; volleys of 1, 2, 2 | K3 |
 | `throw-up-01` … `-03` | 1,101–1,109 | `t` an uncursed +0 dagger, `<`: it falls back on her head, then hits the floor | K3 |
-| `enhance` | 33,912 | Ranger raised to level 14 (unrecorded `#levelchange`), 500 HP, corridor of 3 squares; unrecorded: `T` (her cloak of displacement), `w` an uncursed +0 spear (unskilled) and two hostile stone golems (100 HP each, fixed). 40 × `F` `l` until `You feel more confident in your weapon skills.`, then `#enhance`, `n`, the menu (spear 31 of 20). Nothing advances: see below | K1 |
+| `enhance` | 26,988 | Ranger raised to level 14 (unrecorded `#levelchange`), 500 HP, corridor of 3 squares; unrecorded: `T` (her cloak of displacement), `w` an uncursed +0 spear (unskilled) and two hostile stone golems (100 HP each, fixed). 40 × `F` `l`, which give `You feel more confident in your weapon skills.`, then `#enhance`, `n`, the menu (spear `Unskilled 23(20)`, the one selectable row), `pick a`: `You are now more skilled in spear.`; a second `#enhance`, `n` lists spear `Basic 23(80)` and picks nothing | K1 |
 | `cloak-mr-touch` | 16,586 | 2,000 HP, corridor; unrecorded: `W` an uncursed +0 cloak of magic resistance and `#wizgenesis` Death at (11,5) (`y` to `Creating doppelganger instead; force Death?`). 20 turns of `m` `s`: 38 touches; the 5 that roll `rn2(20)` 17–19, the touch of death without magic resistance, give `You feel your life force draining away...` | S5 |
 
 What C or the kit cannot stage in wizard mode:
 
-- `enhance`: the advancement itself. The driver answers no menu: the window
-  port's `select_menu` returns 0, so `#enhance` lists the skills and advances
-  nothing (`skill_advance` never runs). Recording the pick needs a driver
-  that answers menus (`scripts/oracle/driver.c`, outside this slice).
 - `cloak-mr-touch`: a lich's touch-of-death spell. Monsters pick spells at
   random and C refuses the spell half the time against magic resistance, so
   wizard mode cannot make one cast it; Death's touch (`mhitm_ad_deth`) is
   recorded instead.
 
-Staging notes: the wield prompt starts with `- ` (bare hands), so the
-driver's `yn $` finds no letter there; `wield-cursed` names `i`. C refuses a
+Staging notes: a script picks menu rows with the line `pick <letters>`
+(`pick a`, or `pick ac` where C lets her pick several), which must follow
+the input that brings up the menu, here `yn n` in `enhance`; the trace
+records it as `cmd pick <letters>`. A pick of a letter no row has, or in a
+menu that takes none, stops the driver. The wield prompt starts with `- `
+(bare hands), so the driver's `yn $` finds no letter there; `wield-cursed` names `i`. C refuses a
 bare `s` while she is strangled (`Searching doesn't feel like a good idea
 right now.`), so `amulet-strangulation` uses `m` `s`. Turning squares to
 stone before `des.finalize_level()` breaks stair placement

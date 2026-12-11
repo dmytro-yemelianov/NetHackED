@@ -16,8 +16,13 @@
      mark NAME    write "=== mark NAME" into the log
      yn-default X answer X to every later yn prompt the script does not
                   answer itself (endings: "Die?" and the DYWYPI questions)
+     pick XY      the rows to select in the menu C asks next, by letter
    A yn prompt whose next script line is not "yn X" takes yn-default, or
-   the prompt's own default. Log lines: rng, msg, ask, menu, win, cmd, ===. */
+   the prompt's own default. A menu whose next script line is not "pick"
+   selects nothing (select_menu returns 0). Menu letters are tty's: a row
+   C gives no letter gets the next of a-z, A-Z if it is selectable (a
+   non-zero identifier), as tty_end_menu assigns them on a page that holds
+   the whole menu. Log lines: rng, msg, ask, menu, win, cmd, ===. */
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,12 +47,22 @@ struct ext_func_tab {
 extern struct ext_func_tab extcmdlist[];
 
 #define NHW_MESSAGE 1
+#define PICK_NONE 0
+#define PICK_ONE 1
 #define MAXITEMS 4096
+#define MAXROWS 512
+
+/* C's anything (8 bytes) and menu_item, as include/wintype.h has them */
+typedef union { void *a_void; long long a_int64; } any_t;
+struct menu_item { any_t item; long count; unsigned itemflags; };
 
 static char *items[MAXITEMS];
 static int nitems, pos, wintype[64], nwin;
 static char yn_default;
 static int script_done;
+/* the selectable rows of each window's menu: letter and identifier */
+static struct { char letter; any_t id; } rows[64][MAXROWS];
+static int nrows[64], nauto[64];
 
 static void note(const char *tag, const char *s) {
     char buf[1024];
@@ -136,6 +151,41 @@ static char yn_answer(const char *q, int def) {
     return yn_default ? yn_default : (char) def;
 }
 
+/* remember a selectable row; letters as tty_end_menu gives them */
+static void add_row(int w, const any_t *id, int ch) {
+    int k;
+    if (w < 1 || w > 63 || !id || !id->a_void || nrows[w] == MAXROWS) return;
+    if (!ch && (k = nauto[w]++) < 52) ch = k < 26 ? 'a' + k : 'A' + k - 26;
+    rows[w][nrows[w]].letter = (char) ch;
+    rows[w][nrows[w]++].id = *id;
+}
+
+static void menu_fail(const char *why, const char *pick) {
+    note(why, pick);
+    exit(3);
+}
+
+/* answer select_menu: 0 unless the next script line is "pick LETTERS" */
+static int pick_rows(int w, int how, struct menu_item **out) {
+    const char *letters;
+    struct menu_item *sel;
+    int k, n, r;
+    if (pos >= nitems || strncmp(items[pos], "pick ", 5)) return 0;
+    letters = take("pick ");
+    n = (int) strlen(letters);
+    if (how == PICK_NONE || (how == PICK_ONE && n != 1) || w < 1 || w > 63)
+        menu_fail("!! this menu cannot take pick", letters);
+    sel = calloc((size_t) n, sizeof *sel);
+    for (k = 0; k < n; k++) {
+        for (r = 0; r < nrows[w] && rows[w][r].letter != letters[k]; r++) ;
+        if (r == nrows[w]) menu_fail("!! no menu row for pick", letters);
+        sel[k].item = rows[w][r].id;
+        sel[k].count = -1;
+    }
+    *out = sel;
+    return n;
+}
+
 static void cb(const char *name, void *ret, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
@@ -148,10 +198,22 @@ static void cb(const char *name, void *ret, const char *fmt, ...) {
         int w = va_arg(ap, int); (void) va_arg(ap, int);
         const char *s = va_arg(ap, const char *);
         note(w > 0 && w < 64 && wintype[w] == NHW_MESSAGE ? "msg" : "win", s);
+    } else if (!strcmp(name, "shim_start_menu")) {
+        int w = va_arg(ap, int);
+        if (w > 0 && w < 64) nrows[w] = nauto[w] = 0;
     } else if (!strcmp(name, "shim_add_menu")) {
-        (void) va_arg(ap, int); (void) va_arg(ap, void *); (void) va_arg(ap, void *);
-        for (int i = 0; i < 4; i++) (void) va_arg(ap, int);
+        int w = va_arg(ap, int);
+        const any_t *id;
+        int ch;
+        (void) va_arg(ap, void *);
+        id = va_arg(ap, const any_t *);
+        ch = va_arg(ap, int);
+        for (int i = 0; i < 3; i++) (void) va_arg(ap, int);
+        add_row(w, id, ch);
         note("menu", va_arg(ap, const char *));
+    } else if (!strcmp(name, "shim_select_menu")) {
+        int w = va_arg(ap, int), how = va_arg(ap, int);
+        *(int *) ret = pick_rows(w, how, va_arg(ap, struct menu_item **));
     } else if (!strcmp(name, "shim_raw_print") || !strcmp(name, "shim_raw_print_bold")) {
         note("msg", va_arg(ap, const char *));
     } else if (!strcmp(name, "shim_nhgetch") || !strcmp(name, "shim_nh_poskey")) {
