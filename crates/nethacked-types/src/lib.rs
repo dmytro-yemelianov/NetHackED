@@ -7,6 +7,8 @@ use slotmap::new_key_type;
 #[path = "generated/skills.rs"]
 mod skills;
 pub use skills::{Skill, SkillLevel};
+mod skill_tree;
+pub use skill_tree::{SkillClass, SkillTree};
 
 new_key_type! {
     /// Safe, generational handle for an Item.
@@ -977,21 +979,12 @@ pub struct AfflictionState {
     pub transient: TransientAfflictions,
 }
 
-/// The old seven-skill enum, now C's skill list; its spellings are kept.
-pub type SkillClass = Skill;
-
 /// The hand a ring goes on (C `W_RINGL`, `W_RINGR`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub enum RingHand {
     Left,
     Right,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SkillTree {
-    pub skills: std::collections::HashMap<SkillClass, SkillLevel>,
-    pub available_slots: u8,
 }
 
 pub type MonsterId = usize;

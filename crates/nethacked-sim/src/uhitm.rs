@@ -1,6 +1,6 @@
 //! The hero's melee (C `uhitm.c`).
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_core::{
     combat::{
         attack_hits, dmgval, ordinary_hero_attribute_hit_bonus,
@@ -9,6 +9,7 @@ use nethacked_core::{
     Combatant,
 };
 use nethacked_data::MonsterSize;
+use nethacked_types::ArtifactKind;
 use rand::RngCore;
 
 use crate::attributes::Attr;
@@ -41,82 +42,9 @@ impl SimulationWorld {
             damage_bonus: 0,
             is_dead: defender.is_dead,
         };
-
-        // Check attacker wielded weapon enchantment and signature artifact
-        let (weapon_ench, artifact) = if attacker_id == self.player_id {
-            if let Some(wid) = self.uwep() {
-                if let Some(w) = self.arena.items.get(wid) {
-                    let art = match w.name.to_lowercase().as_str() {
-                        "excalibur" => Some(nethacked_types::ArtifactKind::Excalibur),
-                        "vorpal blade" => Some(nethacked_types::ArtifactKind::VorpalBlade),
-                        "mjollnir" => Some(nethacked_types::ArtifactKind::Mjollnir),
-                        "magicbane" => Some(nethacked_types::ArtifactKind::Magicbane),
-                        "the eye of the aethiopica" | "eye of the aethiopica" => {
-                            Some(nethacked_types::ArtifactKind::EyeOfTheAethiopica)
-                        }
-                        _ => None,
-                    };
-                    (w.enchantment as i32, art)
-                } else {
-                    (0, None)
-                }
-            } else {
-                (0, None)
-            }
-        } else {
-            (0, None)
-        };
-
-        let mut skill_hit_bonus = 0;
-        let mut skill_dmg_bonus = 0;
-        if attacker_id == self.player_id {
-            if let Some(wid) = self.uwep() {
-                if let Some(w) = self.arena.items.get(wid) {
-                    let sk = self
-                        .ruleset
-                        .item(&w.name)
-                        .and_then(|item_def| item_def.weapon_skill());
-                    if let Some(skill_class) = sk {
-                        let level = self
-                            .hero
-                            .skills
-                            .skills
-                            .get(&skill_class)
-                            .copied()
-                            .unwrap_or(nethacked_types::SkillLevel::Unskilled);
-                        skill_hit_bonus = nethacked_core::skills::skill_to_hit_bonus(level);
-                        skill_dmg_bonus = nethacked_core::skills::skill_damage_bonus(level);
-                    }
-                }
-            } else {
-                let level = self
-                    .hero
-                    .skills
-                    .skills
-                    .get(&nethacked_types::SkillClass::BareHanded)
-                    .copied()
-                    .unwrap_or(nethacked_types::SkillLevel::Unskilled);
-                // C weapon.c:1601: bare-handed uses its own table (+1/+2), not -4.
-                skill_hit_bonus = nethacked_core::skills::bare_handed_hit_bonus(level);
-                skill_dmg_bonus = nethacked_core::skills::skill_damage_bonus(level);
-            }
-        }
-
-        let weapon_dice = if let Some(wid) = self.uwep() {
-            if let Some(w) = self.arena.items.get(wid) {
-                let dice = self
-                    .ruleset
-                    .item(&w.name)
-                    .and_then(|i| i.weapon_damage_dice())
-                    .unwrap_or((2, 2));
-                Some(dice)
-            } else {
-                None
-            }
-        } else {
-            None
-        };
-
+        let (weapon_ench, artifact) = self.uwep_enchantment_and_artifact();
+        let (skill_hit_bonus, skill_dmg_bonus) = self.uwep_skill_bonuses();
+        let weapon_dice = self.uwep_damage_dice();
         let target_large = self
             .ruleset
             .monster_for_actor(&defender)
@@ -126,17 +54,6 @@ impl SimulationWorld {
 
         let target_ac = def_combat.ac;
         // Hero attacker: C find_roll_to_hit (uhitm.c:365) vs rnd(20) (uhitm.c:780).
-        // C's form branch needs adj_lev and a separate form-level term; leave
-        // that partial path unchanged rather than applying human bonuses.
-        let attribute_hit_bonus = if self.hero.polymorph.is_none() {
-            ordinary_hero_attribute_hit_bonus(
-                self.acurr(Attr::Str),
-                self.acurr(Attr::Dex),
-                attacker.level,
-            )
-        } else {
-            0
-        };
         let to_hit = to_hit_value(
             attacker.level as i32,
             self.player_luck,
@@ -144,7 +61,7 @@ impl SimulationWorld {
             skill_hit_bonus,
             target_ac,
         )
-        .saturating_add(attribute_hit_bonus);
+        .saturating_add(self.hero_attribute_hit_bonus(attacker.level));
         let d20 = self.rnd(20);
         let hit = attack_hits(d20, to_hit);
         // C hitum: `if (tmp > dieroll) exercise(A_DEX, TRUE)`; then
@@ -159,79 +76,167 @@ impl SimulationWorld {
         } else {
             0
         };
-
-        // C dbon returns zero while polymorphed.
-        let strength_damage_bonus = if self.hero.polymorph.is_none() {
-            ordinary_hero_strength_damage_bonus(self.acurr(Attr::Str))
-        } else {
-            0
-        };
         let result = resolve_melee_attack(
             to_hit,
             def_combat,
             d20,
             base_roll,
             weapon_ench,
-            skill_dmg_bonus.saturating_add(strength_damage_bonus),
+            skill_dmg_bonus.saturating_add(self.hero_strength_damage_bonus()),
             None,
         );
-
+        let hit = (attacker_id, &attacker, defender_id, &defender);
         if result.hit {
-            let is_demon_or_undead = self
-                .ruleset
-                .monster_for_actor(&defender)
-                .map(|m| m.is_demon_or_undead())
-                .unwrap_or_else(|| {
-                    if defender.species.is_some() {
-                        return false;
-                    }
-                    let lower = defender.name.to_lowercase();
-                    lower.contains("demon")
-                        || lower.contains("lich")
-                        || lower.contains("vampire")
-                        || lower.contains("zombie")
-                        || lower.contains("skeleton")
-                });
-
-            let mut final_damage = result.damage_dealt;
-            if let Some(art) = artifact {
-                final_damage = nethacked_core::artifacts_wands::resolve_artifact_damage(
-                    art,
-                    final_damage,
-                    is_demon_or_undead,
-                );
-            }
-
-            let decap = if artifact == Some(nethacked_types::ArtifactKind::VorpalBlade) {
-                (self.rng.next_u32() % 20) == 0
-            } else {
-                false
-            };
-            if decap {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::vorpal_decapitate(&defender.name, self.locale),
-                });
-            }
-            let lethal = self.land_hit(
-                attacker_id,
-                &attacker,
-                defender_id,
-                &defender,
-                final_damage,
-                decap,
-                &mut events,
-            );
-            // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
-            // with `wakeup(mon, TRUE)` -> setmangry.
-            if !lethal {
-                self.setmangry(defender_id, &mut events);
-            }
+            self.hero_lands_melee(hit, result.damage_dealt, artifact, &mut events);
         } else {
             self.push_miss(attacker_id, &attacker, defender_id, &defender, &mut events);
             // C missum (uhitm.c:5212-5213): `wakeup(mdef, TRUE)` -> setmangry.
             self.setmangry(defender_id, &mut events);
         }
-
         events
+    }
+
+    /// The wielded weapon's enchantment and signature artifact.
+    fn uwep_enchantment_and_artifact(&self) -> (i32, Option<ArtifactKind>) {
+        let Some(w) = self.uwep().and_then(|wid| self.arena.items.get(wid)) else {
+            return (0, None);
+        };
+        let art = match w.name.to_lowercase().as_str() {
+            "excalibur" => Some(ArtifactKind::Excalibur),
+            "vorpal blade" => Some(ArtifactKind::VorpalBlade),
+            "mjollnir" => Some(ArtifactKind::Mjollnir),
+            "magicbane" => Some(ArtifactKind::Magicbane),
+            "the eye of the aethiopica" | "eye of the aethiopica" => {
+                Some(ArtifactKind::EyeOfTheAethiopica)
+            }
+            _ => None,
+        };
+        (w.enchantment as i32, art)
+    }
+
+    /// The skill's to-hit and damage bonus of the wielded weapon, or of bare hands.
+    fn uwep_skill_bonuses(&self) -> (i32, i32) {
+        let level_of = |skill| {
+            self.hero
+                .skills
+                .skills
+                .get(&skill)
+                .copied()
+                .unwrap_or(nethacked_types::SkillLevel::Unskilled)
+        };
+        let Some(wid) = self.uwep() else {
+            let level = level_of(nethacked_types::SkillClass::BareHanded);
+            // C weapon.c:1601: bare-handed uses its own table (+1/+2), not -4.
+            return (
+                nethacked_core::skills::bare_handed_hit_bonus(level),
+                nethacked_core::skills::skill_damage_bonus(level),
+            );
+        };
+        let skill = self
+            .arena
+            .items
+            .get(wid)
+            .and_then(|w| self.ruleset.item(&w.name))
+            .and_then(|item_def| item_def.weapon_skill());
+        match skill {
+            Some(skill_class) => {
+                let level = level_of(skill_class);
+                (
+                    nethacked_core::skills::skill_to_hit_bonus(level),
+                    nethacked_core::skills::skill_damage_bonus(level),
+                )
+            }
+            None => (0, 0),
+        }
+    }
+
+    /// The wielded weapon's (small, large) damage dice; `None` for bare hands.
+    fn uwep_damage_dice(&self) -> Option<(u32, u32)> {
+        let w = self.uwep().and_then(|wid| self.arena.items.get(wid))?;
+        let dice = self
+            .ruleset
+            .item(&w.name)
+            .and_then(|i| i.weapon_damage_dice())
+            .unwrap_or((2, 2));
+        Some(dice)
+    }
+
+    /// C `abon()` for an ordinary hero. C's form branch needs adj_lev and a
+    /// separate form-level term; leave that partial path unchanged rather
+    /// than applying human bonuses.
+    fn hero_attribute_hit_bonus(&self, level: u32) -> i32 {
+        if self.hero.polymorph.is_some() {
+            return 0;
+        }
+        ordinary_hero_attribute_hit_bonus(self.acurr(Attr::Str), self.acurr(Attr::Dex), level)
+    }
+
+    /// C `dbon()`, which returns zero while polymorphed.
+    fn hero_strength_damage_bonus(&self) -> i32 {
+        if self.hero.polymorph.is_some() {
+            return 0;
+        }
+        ordinary_hero_strength_damage_bonus(self.acurr(Attr::Str))
+    }
+
+    /// A landed hero hit: the artifact's damage, the vorpal blade's
+    /// beheading, the damage and the target's waking.
+    fn hero_lands_melee(
+        &mut self,
+        (attacker_id, attacker, defender_id, defender): (
+            ActorId,
+            &ActorRecord,
+            ActorId,
+            &ActorRecord,
+        ),
+        damage: u32,
+        artifact: Option<ArtifactKind>,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let is_demon_or_undead = self
+            .ruleset
+            .monster_for_actor(defender)
+            .map(|m| m.is_demon_or_undead())
+            .unwrap_or_else(|| {
+                if defender.species.is_some() {
+                    return false;
+                }
+                let lower = defender.name.to_lowercase();
+                lower.contains("demon")
+                    || lower.contains("lich")
+                    || lower.contains("vampire")
+                    || lower.contains("zombie")
+                    || lower.contains("skeleton")
+            });
+
+        let mut final_damage = damage;
+        if let Some(art) = artifact {
+            final_damage = nethacked_core::artifacts_wands::resolve_artifact_damage(
+                art,
+                final_damage,
+                is_demon_or_undead,
+            );
+        }
+
+        let decap = artifact == Some(ArtifactKind::VorpalBlade) && (self.rng.next_u32() % 20) == 0;
+        if decap {
+            events.push(GameEvent::LogMessage {
+                text: nethacked_i18n::Messages::vorpal_decapitate(&defender.name, self.locale),
+            });
+        }
+        let lethal = self.land_hit(
+            attacker_id,
+            attacker,
+            defender_id,
+            defender,
+            final_damage,
+            decap,
+            events,
+        );
+        // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
+        // with `wakeup(mon, TRUE)` -> setmangry.
+        if !lethal {
+            self.setmangry(defender_id, events);
+        }
     }
 }
