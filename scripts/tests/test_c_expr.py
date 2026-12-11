@@ -214,8 +214,11 @@ class Cli(unittest.TestCase):
             sk.cluster_functions("M9-99", page)
 
     def test_cluster_functions_of_the_committed_page(self):
-        fns = sk.cluster_functions("M3-05")
-        self.assertIn("dothrow.c:thitmonst", fns)
+        # The page renumbers its clusters as functions get ported (the
+        # logic join), so take its first cluster rather than a fixed id.
+        rows = re.findall(r"^\| (M\d+-\d+) \|", Path(sk.CLUSTERS).read_text(), re.M)
+        fns = sk.cluster_functions(rows[0])
+        self.assertTrue(fns)
         self.assertTrue(all(re.fullmatch(r"\w+\.c:\w+", f) for f in fns), fns)
 
     def test_a_name_is_required(self):
