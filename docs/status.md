@@ -29,8 +29,8 @@ Reports: `~/.cache/nethacked-m3/reports/`.
 | T1 | terminal | Sonnet | todo | | wear and put on; after A1 |
 | W1 | browser | Sonnet | todo | | wear and put on; after A1 |
 | Gate 1 | | | todo | | merged · Cw · pushed · CI · next-wave cards re-checked |
-| S5 | effects | Opus | running | | property effects; batch Effects (S5→S6), parallel to Wear |
-| S6 | effects | Opus | running | | encumbrance; batch Effects |
+| S5 | effects | Opus | done | | property effects; batch Effects (S5→S6), parallel to Wear; 55ac7fe |
+| S6 | effects | Opus | done | | encumbrance; batch Effects; adeb62a |
 | K3 | weapons | Opus | running | | throwing and firing; batch Weapons |
 | A2 | agent | Opus | todo | | #enhance, throw, fire, questions; batch Commands |
 | T2 | terminal | Sonnet | todo | | weapons; after A2 |

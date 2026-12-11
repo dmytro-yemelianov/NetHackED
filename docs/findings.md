@@ -85,7 +85,13 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F43 | mhitu.c:1985 `doseduce`, :2309 `mayberem` | sim/src/world.rs:1418 | An old approximation stands in | port | later M5 |
 | F44 | mhitu.c:1233 `permdmg` | sim/src/ad_effects/deth.rs:43 | Death's touch does not drain max HP permanently | port | later M5 |
 | F45 | do_wear.c:2502 `uspellprot` | sim/src/progress.rs:81; worn/ac.rs:63 | Spell protection stays 0 | port | later M7 (roadmap: spells) |
-| F46 | youprop.h:120 `Hallucination` (also needs `!Halluc_resistance`), used by eat.c `newuhs` | sim/src/hunger.rs:140 tests `transient.hallucinating > 0` | Hunger texts ignore hallucination resistance; S1's `self.hallucination()` is right (found by T-M's map check) | port | slice S5 |
+| F46 | youprop.h:120 `Hallucination` (also needs `!Halluc_resistance`), used by eat.c `newuhs` | sim/src/hunger.rs:140 tests `transient.hallucinating > 0` | Hunger texts ignore hallucination resistance; S1's `self.hallucination()` is right (found by T-M's map check) | port | fixed 55ac7fe |
+| F47 | dokick.c:120-121 `use_skill(P_MARTIAL_ARTS)` in `kick_monster` | sim/src/actions/doors.rs:104 | The engine kicks no monster, so kick practice never runs | port | open (call cluster U-27) |
+| F48 | Free_action at mcastu.c:506, :750; trap.c:6462; potion.c:883, :903; uhitm.c:6037, :6054 | sim/src/ad_effects.rs:276 only | Free action guards only paralysis from monster attacks; the other sources have no engine counterpart yet | port | open |
+| F49 | mhitu.c gaze paralysis | sim/src/monsters.rs:109-160 | Gaze paralysis is still an approximation | port | later M5 |
+| F50 | `fall_asleep` callers eat.c:2595, mhitu.c:1862, potion.c:909, spell.c:491, trap.c:1575, zap.c:2864, :4461 | — | Those sleep sources have no engine counterpart | port | open |
+| F51 | detect.c:2056 hidden corridors (SCORR) in `dosearch0` | sim/src/actions/mod.rs:327 | Search finds no hidden corridors | port | later M6 |
+| F52 | pickup.c:1636-1696 `carry_count` partial stacks and messages, gold weight rounding | sim/src/actions/inventory.rs:69 | The old "You are carrying too much to pick that up." stays | port | later M4 |
 
 ## Tools and generated data
 
@@ -115,6 +121,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A6 | sim `ItemDef.oprop` | Saved under the old key `worn_property` (serde rename) so ruleset hashes do not change | api | open (decide at M3 review) |
 | A7 | sim `experience.rs` `fn uhp` | Private, so a skeleton outside that module cannot read `u.uhp` through the map | api | gate 1 (make it `pub(crate)`) |
 | A8 | sim | C names with no engine counterpart, so skeletons keep `todo!` there: `levl[x][y].typ` and terrain constants; `m_at`, `t_at`, `sobj_at`, `u_at`, `isok`, `on_level`, `which_armor`, `carried`; `cansee`, `canseemon`, `canspotmon`; `u.uswallow`, `u.ustuck`, `u.usteed`, `u.utraptype`, `u.uz`, `u.dx`/`u.dy`, `u.umoved`, `u.usleep`, `u.uenpeak`, `u.ulevelpeak`, `u.mh`/`u.mhmax`; `mtmp->data`, `mtmp->mtrapped`, `mons[PM_X]`, `DEADMONSTER`, `nohands`, `verysmall`, `is_rider`; `Monnam`/`mon_nam`, `body_part`, `hliquid`, `Role_if`, `disp.botl` (list in scripts/plan/SKELETON.md) | api | open (each lands with the slice that ports its first user; then add it to c_rust_map.toml) |
+| A9 | sim `warnings()`, `canspotself()` (props/effects.rs:205-238) | Computed, but no frontend draws the warning digits or hides an unseen hero | api | Commands batch (A1/A2), then Terminal and Browser |
+| A10 | sim `pickup_question()` | C's burden question before `,`; the engine never asks it, the caller must (n or q means no `PickUp`) | api | Commands batch (A2) |
 
 ## Oracle limits (not bugs)
 
