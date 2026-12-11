@@ -144,6 +144,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A22 | wintty.c menu paging | tui menus | Menus longer than the screen are clipped, not paged | api | task R |
 | A23 | - | web/play/cursor.js:11 | With the hero hidden the browser cursor starts at (1,1) | api | fixed (browser R: cursor starts at the engine hero position) |
 | A24 | - | wasm `step('wish')` | Needs a carried wand of wishing, so frontends cannot stage items without a scratch save | tool | fixed a976e38 (dev-only `stage`; GraphQL lacks it) |
+| A25 | cmd.c count echo "Count: %d"; wintty.c menu page footer | web/play/strings.js | The browser holds the "Count: N" and "(n of m)" texts itself (en, uk); they belong in the engine or i18n behind a wasm export | api | later M4 |
 | F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | later M4 |
 
 ## Oracle limits (not bugs)
