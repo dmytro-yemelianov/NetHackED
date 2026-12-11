@@ -2,9 +2,7 @@ use rand::Rng;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
-use nethacked_core::{
-    energy::SchedulerState, nutrition::hunger_of_nutrition, HungerState, SpellKind,
-};
+use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::starting_skills as default_skills;
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
@@ -1200,14 +1198,6 @@ impl SimulationWorld {
             serde_json::to_value(&self.arena.actors).expect("actor arena serializes"),
         )
         .expect("serialized actor arena restores");
-    }
-
-    /// Return the current hunger state based on nutrition points.
-    pub fn hunger_state(&self) -> HungerState {
-        hunger_of_nutrition(
-            self.player_nutrition,
-            self.acurr(crate::attributes::Attr::Con),
-        )
     }
 
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).
