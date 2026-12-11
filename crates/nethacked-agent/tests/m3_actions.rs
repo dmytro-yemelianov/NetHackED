@@ -126,12 +126,11 @@ fn new_names_step_through_jsonrpc_and_take_no_time() {
         assert!(r.get("error").is_none(), "{name}: {r}");
         assert_eq!(s.world().scheduler.turn, turn, "{name} took time");
         let new = &s.world().event_log[logged..];
-        assert_eq!(
-            new,
-            [GameEvent::LogMessage {
-                text: not_yet.into()
-            }],
-            "{name}"
-        );
+        let stub = [GameEvent::LogMessage {
+            text: not_yet.into(),
+        }];
+        // K1: `#enhance` is C's; a new hero has nothing to advance.
+        let want: &[GameEvent] = if name == "enhance" { &[] } else { &stub };
+        assert_eq!(new, want, "{name}");
     }
 }
