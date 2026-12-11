@@ -334,7 +334,8 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 
 **Files:**
 - `crates/nethacked-sim/src/worn.rs` (X0 made it with the accessors).
-- `actions/equipment.rs`, `actions/command_frame.rs` and `ad_effects.rs` (magic cancellation), and `world.rs` (fields and migration, ending no longer than it started).
+- `actions/equipment.rs`, `actions/command_frame.rs` and `ad_effects.rs` (magic cancellation), `props.rs` (the worn-item fallbacks S1 left), `actions/wand_legacy.rs` (`zap_preflight`), and `world.rs` (fields, ending no longer than it started; no save migration, owner decision 2).
+- `src/owner_persistence/partitions.rs`: one line per new world field at its two field lists (S1's `hero_props` and S2's `Worn`), so the parked owner runtime builds again (findings T9). Check with `cargo check -p nethacked-sim --features owner-runtime`.
 - Every reader and writer found with `grep -rn 'wielded_item\|quivered_item\|\.equipment\b' crates/ --include='*.rs'`, outside the parked `src/owner_persistence/` tree. One-time grant: the call sites in `crates/nethacked-agent` (src, `bin/demo.rs`, tests) and `crates/nethacked-py/src/lib.rs`, for this move only.
 
 **Interfaces produced:**
@@ -349,7 +350,9 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 - [ ] Two text bugs in `ad_effects.rs` that the skeleton check found (`scripts/plan/SKELETON.md` #16, #17): the poisoned-attack line must use `s_suffix(Monnam(magr))` as uhitm.c:3155-3157 does ("The soldier ant's sting was poisoned!"; fix the assertion at `crates/nethacked-sim/tests/monster_attack_tests.rs` that pins the old text), and `mpoisons_subj` (mhitu.c:149-153) says "weapon" for an `AT_WEAP` attack with a poisoned wielded weapon.
 - [ ] Carry C's `oc_bimanual` into the item data: `objects.toml` already lists `bimanual` in an item's `flags`; expose it as `ItemDef::bimanual()` (one-time exception to the no-new-extraction rule, findings F27). Use it in X1's `ini_inv_use_obj` shield rule in `src/u_init.rs` (no shield with a two-handed weapon). K2 needs it for the two-handed Str rule.
 - [ ] The alternate weapon: X1 left C's `uswapwep` items carried (Valkyrie dagger, Knight lance, Rogue daggers, Barbarian axe or short sword, Archaeologist pick-axe). Set them in the `else` branch of `ini_inv_use_obj` in `src/u_init.rs` once the slot exists.
-- [ ] Migrate `EquipmentState`, `wielded_item` and `Hero.quivered_item` into `Worn`, and move every reader and writer the grep finds to the accessors and `setworn`, in the same commit.
+- [ ] S1's handoff: `setworn` writes `hero_props.get_mut(p).extrinsic` with the `WornMask` bits; then delete the worn-item fallbacks in `fire_resistance` (worn suit) and `lifesaved` (worn amulet) in `props.rs`. Keep the carried-artifact scan for half physical damage (W_ART is M7, findings F32). `zap_preflight`'s `(levitating, blind, hallucinating)` reads the predicates.
+- [ ] Free action against a paralysing attack (`mhitm_ad_plys`, sheet it) at `ad_effects.rs` (findings F36).
+- [ ] Move `EquipmentState`, `wielded_item` and `Hero.quivered_item` into `Worn`, and move every reader and writer the grep finds to the accessors and `setworn`, in the same commit.
 - [ ] AC: C's terms, including rings of protection (spe), the amulet of guarding (+2) and `HProtection & INTRINSIC` (`u.ublessed`; the engine's `divine_protection` already feeds AC, S2 adds the property test). `uspellprot` is a field kept at 0 until spells set it; note it on the gaps line.
 - [ ] MC (mhitu.c `magic_negation`): worn Protection gives +1 and the amulet of guarding +2, at most 3. Without them, intrinsic protection (`HProtection` with `u.ublessed > 0`) or spell protection gives at least 1.
 - [ ] Tests (`crates/nethacked-sim/tests/worn_tests.rs`):
@@ -425,11 +428,11 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 
 ### Task K1: Weapon skills (Opus, lane `weapons`, after X1)
 
-**Files:** `crates/nethacked-sim/src/skills/` (X0 made `mod.rs`), `src/uhitm.rs` (the skill bonus and practice), the new `src/weapon.rs` (C `hitval`, `dmgval`), `crates/nethacked-core/src/skills.rs`, `SkillTree` in `crates/nethacked-types/src/lib.rs`, `i18n/src/weapons.rs`. Do not edit `crates/nethacked-tui` or any `sim` file.
+**Files:** `crates/nethacked-sim/src/skills/` (X0 made `mod.rs`), `src/uhitm.rs` (the skill bonus and practice), the new `src/weapon.rs` (C `hitval`, `dmgval`), `crates/nethacked-core/src/skills.rs`, `SkillTree` in `crates/nethacked-types/src/lib.rs`, `i18n/src/weapons.rs`. Do not edit `crates/nethacked-tui` or any other `sim` file (S2 owns `worn.rs`, `world.rs`, `props.rs` and `u_init.rs`).
 
 - [ ] Card `enhance_weapon_skill` and `dmgval`. Sheet `skill_init`, `use_skill`, `can_advance`, `could_advance`, `peaked_skill`, `skill_advance`, `weapon_type`, `weapon_hit_bonus`, `weapon_dam_bonus`, `slots_required`, `add_weapon_skill`/`lose_weapon_skill`, `hitval`, `dmgval` and `hmon_hitmon_dmg_recalc` (the `use_skill` site).
 - [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): also card and sheet `show_skills` (cluster M7-13, with `enhance_weapon_skill`).
-- [ ] C's skill list replaces `SkillClass` in the lane's code. Role maximums come from X0's `role_skill_max`. `skill_init()` follows its sheet, for example Basic for each non-ammunition weapon in the starting inventory (weapon.c:1750-1761) and Unskilled for the rest of the role's table. Keep C's per-skill state (level, maximum, practice) inside `SkillTree` as new `#[serde(default)]` fields; add no `Hero` field.
+- [ ] C's skill list replaces `SkillClass` in the lane's code. Role maximums come from X0's `role_skill_max`. `skill_init()` follows its sheet over the hero's real inventory, not the data crate's kit table (`skills/mod.rs` still reads `starting_skills`, which sees only the first Barbarian kit: findings F28), for example Basic for each non-ammunition weapon in the starting inventory (weapon.c:1750-1761) and Unskilled for the rest of the role's table. Keep C's per-skill state (level, maximum, practice) inside `SkillTree` as new `#[serde(default)]` fields; add no `Hero` field.
 - [ ] Until T2 removes their last caller, keep `SkillClass` (X0's alias), `SkillTree { skills, available_slots }`, `SkillLevel::Unskilled` and `nethacked_core::skills::{enhance_skill, skill_to_hit_bonus, skill_damage_bonus}` compiling with their current signatures. The review's repair pass deletes them.
 - [ ] Practice through `use_skill` at C's call site in `hmon_hitmon_dmg_recalc` (uhitm.c:1494-1498). It runs only when `train_weapon_skill` is set, which `hmon_hitmon_weapon_melee` and `hmon_hitmon_barehands` set for a hit whose damage roll is above 1 (uhitm.c:946). The kick's call (dokick.c:122, martial arts only) is in sim-owned code: report it as a handoff line for S5.
 - [ ] `#enhance` runs C's checks and advances a skill through `ActionAst::Enhance`. That is the engine path; T2 switches the terminal to it.
@@ -440,7 +443,6 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
   - `practice_reaches_can_advance`: 20 hits whose damage roll is above 1, with a dagger at Unskilled, by a hero with a free slot (XL 2 or higher) and a role whose maximum allows it, make `can_advance` true; a hit that rolls 1 adds no practice; with no slot `can_advance` stays false and `could_advance` is true;
   - `enhance_spends_slots`;
   - `restricted_skill_never_advances`;
-  - `old_save_skills_map`;
   - `blessed_weapon_bonus_against_undead`;
   - `large_monster_uses_large_dice`.
   - Replay `enhance` when O2 has it.
