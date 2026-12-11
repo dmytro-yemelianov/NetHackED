@@ -101,18 +101,17 @@ function saved(bytes) {
 
 function ask(command, answers, prompt) {
   const kind = kindName(prompt.kind);
-  // A Menu that takes several choices is still answered "Cancel".
-  if (kind === 'Menu' && prompt.kind.Menu.mode === 'Any') return run(command, [...answers, 'Cancel']);
   if (kind === 'Position') cursorStart();
-  if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines));
+  if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines, prompt.text ? [prompt.text, ''] : []));
   state.mode = 'prompt';
-  state.pending = { command, answers, prompt, kind, text: '' };
+  state.pending = { command, answers, prompt, kind, text: '', count: '', picked: new Set() };
   state.message = promptLine();
 }
 
 function promptLine() {
   const { prompt, kind, text } = state.pending;
   if (kind === 'YesNo') return `${prompt.text} [${prompt.kind.YesNo.choices}] `;
+  if (kind === 'Item') return prompt.text + state.pending.count;
   return kind === 'Text' ? prompt.text + text : prompt.text;
 }
 
@@ -162,7 +161,7 @@ export function promptKey(key) {
   if (kind === 'Item') return itemKey(key, prompt.kind.Item);
   if (kind === 'Direction') return dirKey(key);
   if (kind === 'Position') return positionKey(key);
-  if (kind === 'Menu') return menuKey(key, prompt.kind.Menu.items);
+  if (kind === 'Menu') return menuKey(key, prompt.kind.Menu);
   if (kind === 'YesNo') return key.length === 1 && prompt.kind.YesNo.choices.includes(key) ? answer({ YesNo: key }) : undefined;
   return textKey(key, (text) => answer({ Text: text }));
 }
@@ -172,23 +171,53 @@ function positionKey(key) {
   if (at) answer({ Position: at });
 }
 
-function menuKey(key, items) {
-  const i = key.length === 1 ? items.findIndex((it) => it.keys.includes(key)) : -1;
-  if (i >= 0) answer({ Menu: [i] });
+// A one-choice menu answers on its key; a many-choice menu (MenuMode::Any)
+// toggles on the key and answers on Enter. A row without keys cannot be picked.
+function menuKey(key, menu) {
+  const p = state.pending;
+  if (menu.mode === 'Any' && key === 'Enter') return answer({ Menu: [...p.picked].sort((a, b) => a - b) });
+  const i = key.length === 1 ? menu.items.findIndex((it) => it.keys.includes(key)) : -1;
+  if (i < 0) return undefined;
+  if (menu.mode !== 'Any') return answer({ Menu: [i] });
+  if (!p.picked.delete(i)) p.picked.add(i);
+  return undefined;
 }
 
-// The lines of a pending single-choice menu, drawn like an overlay window.
+// A menu row: "a - text", "a + text" when picked; a row with no keys is a
+// heading, legend or blank and is drawn as its bare text.
+function menuRow(it, i, picked) {
+  return it.keys ? `${it.keys[0]} ${picked.has(i) ? '+' : '-'} ${it.text}` : it.text;
+}
+
+// The lines of a pending menu, drawn like an overlay window, and which of
+// them are unpickable text rows (drawn as headings).
 export function menuLines() {
   const p = state.mode === 'prompt' && state.pending;
   if (!p || p.kind !== 'Menu') return null;
-  return [p.prompt.text, '', ...p.prompt.kind.Menu.items.map((it) => `${it.keys[0] ?? ' '} - ${it.text}`)];
+  const { items } = p.prompt.kind.Menu;
+  return [p.prompt.text, '', ...items.map((it, i) => menuRow(it, i, p.picked))];
 }
 
+export function menuHeadings() {
+  const p = state.mode === 'prompt' && state.pending;
+  if (!p || p.kind !== 'Menu') return [];
+  return [0, ...p.prompt.kind.Menu.items.flatMap((it, i) => (it.keys || !it.text.trim() ? [] : [i + 2]))];
+}
+
+// Digits before the letter are C getobj's count: ItemCount(letter, n).
 function itemKey(key, item) {
+  const p = state.pending;
   if (key === '?' || key === '*') {
     list(key === '?' ? item.candidates : item.all);
+  } else if (/^[0-9]$/.test(key)) {
+    p.count += key;
+    state.message = promptLine();
+  } else if (key === 'Backspace') {
+    p.count = p.count.slice(0, -1);
+    state.message = promptLine();
   } else if (/^[A-Za-z#-]$/.test(key)) {
-    answer({ Item: key });
+    const n = Number(p.count);
+    answer(n > 0 ? { ItemCount: [key, n] } : { Item: key });
   }
 }
 
