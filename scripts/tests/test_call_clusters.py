@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Tests for scripts/plan/call_clusters.py on a small synthetic index (no C tree needed)."""
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plan"))
+import call_clusters as cc  # noqa: E402
+
+BIG = {"functions": 100, "lines": 10000, "draws": 100, "messages": 100}
+
+
+def fn(name, file, line, end, calls=(), area="items", ported=False, rng=0, msg=0):
+    return {"name": name, "file": file, "line": line, "end": end, "area": area, "parser": "clang",
+            "rng": rng, "msg": msg, "prompts": [], "calls": list(calls), "cases": [], "flags": [],
+            "rust_src": ["sim/x.rs"] if ported else [], "rust_test": []}
+
+
+FUNCS = [
+    fn("doa", "a.c", 10, 60, ["helper", "ported_fn", "You", "shared"], rng=2, msg=3),
+    fn("helper", "a.c", 70, 90),
+    fn("ported_fn", "a.c", 100, 120, ["after_port"], ported=True),
+    fn("after_port", "b.c", 10, 30),
+    fn("ping", "c.c", 10, 40, ["pong", "shared"]),
+    fn("pong", "c.c", 50, 80, ["ping", "leaf"]),
+    fn("leaf", "d.c", 10, 20),
+    fn("shared", "e.c", 10, 20),
+    fn("lonely1", "f.c", 10, 20),
+    fn("lonely2", "f.c", 30, 40),
+    fn("mob", "g.c", 10, 20, area="monsters"),
+    fn("You", "pline.c", 1, 5),
+]
+ROADMAP = """# Roadmap
+### M1 — Done thing · M · v0.1.0
+**Scope:**
+- old.c
+### M2 — Ping things · L
+**Scope:**
+- the ping loop (`c.c`)
+**Exit criteria.** rows.
+### M3 — More things · L
+**Scope:**
+- stuff.
+### M5 — Monsters · XL
+**Scope:**
+- monsters.
+## Order
+"""
+HERO = """# Hero
+| Mechanic | C reference | Status | Evidence | Impact |
+|---|---|---|---|---|
+| **Things (a.c)** | | | | |
+| Doing a | a.c:doa (10) | ❌ MISSING | none | - |
+| Old row | old.c:5 | ✅ PRESENT | x | - |
+"""
+PLAN = """# Plan
+### Task S1: Engine (Opus, lane `sim`)
+- [ ] Card `doa` and `ping`. Sheet:
+  - `pong`, `c.c leaf`;
+  - `python3 scripts/extract/c_logic.py --sheet helper`
+- [ ] Tests: `shared` is not named here.
+### Task A1: Agent (Opus, lane `agent`)
+- [ ] Sheet `lonely1`.
+### Task T1 and W1: Frontends (Sonnet, lanes `terminal` and `browser`)
+- [ ] Sheet `lonely2`.
+"""
+RULES = {"ROW_RULES": {"hero.md": [("Old row", None)]},
+         "SECTION_RULES": {"hero.md": [("Things", "M3")]},
+         "PARITY_DOCS": ("hero.md",), "AREA_SCOPE": {"monsters": "M5"}}
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        for k, v in RULES.items():
+            p = mock.patch.object(cc, k, v)
+            p.start()
+            self.addCleanup(p.stop)
+        self.index = {f["name"]: f for f in FUNCS}
+        (self.tmp / "index.json").write_text(json.dumps({"version": 2, "files": {}, "functions": FUNCS}))
+        (self.tmp / "roadmap.md").write_text(ROADMAP)
+        (self.tmp / "hero.md").write_text(HERO)
+        (self.tmp / "plan.md").write_text(PLAN)
+
+    def build(self):
+        return cc.build(self.tmp / "index.json", self.tmp / "roadmap.md", self.tmp, [self.tmp / "plan.md"])
+
+    def where(self, m):
+        return {n: c for c in m["cs"] for n in c["names"]}
+
+
+class GraphTests(Base):
+    def test_ported_and_primitive_functions_cut_the_graph(self):
+        free, adj = cc.graph(self.index)
+        self.assertNotIn("ported_fn", free)
+        self.assertNotIn("You", free)
+        self.assertEqual(adj["doa"], ["helper", "shared"])
+        self.assertEqual(adj["after_port"], [])
+
+    def test_sccs_are_callees_first(self):
+        free, adj = cc.graph(self.index)
+        comps = cc.sccs(free, adj)
+        self.assertIn(["ping", "pong"], comps)
+        self.assertLess(comps.index(["leaf"]), comps.index(["ping", "pong"]))
+
+    def test_oversized_cycle_is_cut_to_the_cap(self):
+        ring = {f"r{i}": fn(f"r{i}", "r.c" if i < 3 else "s.c", 10 * i, 10 * i + 5, [f"r{(i + 1) % 5}"])
+                for i in range(5)}
+        free, adj = cc.graph(ring)
+        cap = dict(BIG, functions=2)
+        pieces = cc.split(cc.sccs(free, adj)[0], adj, ring, cap)
+        self.assertEqual(sorted(n for p in pieces for n in p), sorted(ring))
+        self.assertTrue(all(len(p) <= 2 for p in pieces))
+        self.assertTrue(all(len({ring[n]["file"] for n in p}) == 1 for p in pieces))
+
+
+class ClusterTests(Base):
+    def hint(self, names):
+        return None, "", []
+
+    def test_single_caller_and_same_file_merges(self):
+        clusters, _, _ = cc.cluster(self.index, BIG, self.hint)
+        self.assertIn(["leaf", "ping", "pong"], clusters)  # leaf has one caller group
+        self.assertIn(["doa", "helper"], clusters)
+        self.assertIn(["lonely1", "lonely2"], clusters)     # same file, no calls
+        self.assertIn(["shared"], clusters)                 # two callers: stays alone
+
+    def test_the_cap_cuts_cycles_and_blocks_merges(self):
+        cap = dict(BIG, lines=35)
+        clusters, _, _ = cc.cluster(self.index, cap, self.hint)
+        for c in (["ping"], ["pong"], ["leaf"], ["doa"], ["helper"]):
+            self.assertIn(c, clusters)
+        self.assertTrue(all(cc.fits(c, self.index, cap) or len(c) == 1 for c in clusters))
+
+    def test_same_file_packing_keeps_milestone_hints_apart(self):
+        def hint(names):
+            return ("M3" if "lonely1" in names else None), "", []
+        clusters, _, _ = cc.cluster(self.index, BIG, hint)
+        self.assertIn(["lonely1"], clusters)
+        self.assertIn(["lonely2"], clusters)
+
+
+class SourceTests(Base):
+    def test_cited_names_lines_slashes_and_globs(self):
+        idx = {f["name"]: f for f in FUNCS + [fn("trapeffect_pit", "t.c", 1, 9), fn("trapeffect_web", "t.c", 10, 20),
+                                               fn("do_one", "h.c", 1, 50), fn("do_two", "h.c", 60, 80)]}
+        self.assertEqual(cc.cited("a.c:doa (10), helper (70)", idx), {"doa", "helper"})
+        self.assertEqual(cc.cited("t.c dotrap/trapeffect_*", idx), {"trapeffect_pit", "trapeffect_web"})
+        self.assertEqual(cc.cited("h.c do_one/two", idx), {"do_one", "do_two"})
+        self.assertEqual(cc.cited("h.c:5, 61-62", idx), {"do_one", "do_two"})
+        self.assertEqual(cc.cited("h.c:65 do_one", idx), {"do_one"})  # the name wins over a stale line
+        self.assertEqual(cc.cited("c.c; a ping of the shared kind", idx), set())  # words, not citations
+        self.assertEqual(cc.cited("`shared`, pline.c You", idx), {"shared"})  # primitives are not cited
+
+    def test_parity_rows_take_section_and_row_rules(self):
+        rows = cc.load_rows(self.index, self.tmp)
+        self.assertEqual([(r["feature"], r["milestone"], r["cites"]) for r in rows],
+                         [("Doing a", "M3", ["doa"]), ("Old row", None, [])])
+        self.assertEqual(cc.idle_rules(rows), [])
+        self.assertEqual(cc.split_cells("| `|` x | `\\`` | y |"), ["`|` x", "`\\``", "y"])
+
+    def test_roadmap_milestones(self):
+        ms = cc.milestones(ROADMAP)
+        self.assertEqual(ms["M1"], ("Done thing", True, ["old.c"]))
+        self.assertEqual(ms["M2"], ("Ping things", False, ["c.c"]))
+
+    def test_plan_slices_and_median(self):
+        slices = cc.plan_slices(PLAN, self.index)
+        self.assertEqual(slices[0], ("S1", "sim", ["doa", "ping", "pong", "leaf", "helper"]))
+        self.assertEqual([s[:2] for s in slices[1:]], [("A1", "agent"), ("T1 and W1", "")])
+        rows, cap = cc.calibrate([self.tmp / "plan.md"], self.index)
+        self.assertEqual([r[1] for r in rows], ["S1"])  # engine lanes only
+        self.assertEqual(cap, {"functions": 5, "lines": 50 + 20 + 30 + 10 + 30, "draws": 2, "messages": 3})
+
+
+class AssignTests(Base):
+    def test_rows_then_file_then_area_else_unassigned(self):
+        m = self.build()
+        w = self.where(m)
+        self.assertEqual((w["doa"]["milestone"], w["doa"]["why"]), ("M3", "rows"))
+        self.assertEqual((w["ping"]["milestone"], w["ping"]["why"]), ("M2", "file"))
+        self.assertEqual((w["mob"]["milestone"], w["mob"]["why"]), ("M5", "area"))
+        self.assertIsNone(w["shared"]["milestone"])
+        self.assertEqual(w["shared"]["needed"], "M2")  # called from M3 and M2: M2 needs it first
+        self.assertIsNone(w["after_port"]["needed"])  # only a ported function calls it
+
+    def test_earliest_row_wins(self):
+        rows = [{"doc": "hero.md", "section": "S", "section_ms": None, "milestone": ms, "cites": ["doa"]}
+                for ms in ("M5", "M3")]
+        hint = cc.hinter(self.index, rows, cc.milestones(ROADMAP))
+        self.assertEqual(hint(["doa"])[:2], ("M3", "rows"))
+
+    def test_callees_come_first_and_ids_follow(self):
+        cs = [{"names": ["a"], "callees": [1], "milestone": "M3", "needed": "M3"},
+              {"names": ["b"], "callees": [2], "milestone": "M3", "needed": "M3"},
+              {"names": ["c"], "callees": [], "milestone": "M3", "needed": "M3"},
+              {"names": ["d"], "callees": [], "milestone": None, "needed": None}]
+        self.assertEqual(cc.order(cs, [0, 1, 2]), [2, 1, 0])
+        self.assertEqual(cc.label(cs, ["M3"]), [2, 1, 0, 3])
+        self.assertEqual([c["id"] for c in cs], ["M3-03", "M3-02", "M3-01", "U-01"])
+
+
+class PageTests(Base):
+    def test_page_and_check(self):
+        m = self.build()
+        text = cc.render(m)
+        self.assertIn("## M3 — More things", text)
+        self.assertIn("| M3-01 | a.c: doa, helper | 70 | 2 | 3 | rows | hero: Doing a | U-", text)
+        self.assertIn("## Unassigned", text)
+        out = self.tmp / "page.md"
+        out.write_text(text)
+        self.assertEqual(cc.render(self.build()), out.read_text())  # deterministic
+
+    def test_compare_reports_spans_and_ties(self):
+        m = self.build()
+        lines = cc.compare(m, PLAN, "M3")
+        text = "\n".join(lines)
+        self.assertIn("named mechanics functions: 5", text)
+        self.assertIn("elsewhere: ping -> M2-", text)
+        self.assertIn("shared (U-", text)  # a callee no card names
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -13,6 +13,16 @@ archive. The reasons are in
 - The loop is: read the card, write the tests, write the code, commit, report.
   There are no per-slice contract files, ledgers or evidence archives.
 
+## Findings
+
+- Every divergence from C, bug, tool problem or API gap a worker or a review
+  finds goes into [findings.md](findings.md), with C and Rust file:line, kind,
+  and owner. The orchestrator adds them from each report's `gaps:` lines;
+  workers only report them.
+- A C-side problem becomes an upstream candidate only after the checks in
+  findings.md (oracle trace, no existing `BUG`/`FIXME`/`XXX`, still on
+  NetHack's `master`). The owner decides whether to send it.
+
 ## Writing a plan
 
 - Draft against C and the code, not from memory: card and sheet each C
@@ -39,6 +49,9 @@ archive. The reasons are in
    `c_logic.py` is in your worktree (wave 0), open C only at the files and lines
    your card names. The C tree is at `$NETHACK_SRC`; it is not in the repo and
    is never committed.
+   Start each port from its skeleton: `python3 scripts/plan/sheet_skeleton.py
+   <function>`. Keep every draw, branch and message of the skeleton in C's
+   order, or turn it into a `// not modelled: <what> (<milestone>)` comment.
 3. If the card leaves out something you need, say so in the report. Do not
    explore the repo to fill the gap.
 4. Read a file once. Do not re-read a file you just edited. Keep command output
