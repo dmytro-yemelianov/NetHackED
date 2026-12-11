@@ -311,7 +311,8 @@ impl SimulationWorld {
     }
 
     /// Apply a landed hit's damage to the defender and emit the hit/kill events
-    /// (shared by hero, monster and pet attacks). Returns `true` when lethal.
+    /// (shared by hero, monster and pet attacks). Returns `true` when lethal
+    /// (not for a hero the amulet of life saving brought back).
     #[allow(clippy::too_many_arguments)]
     fn land_hit(
         &mut self,
@@ -343,6 +344,7 @@ impl SimulationWorld {
             target.is_dead = dead || target.hp == 0;
             lethal = target.is_dead;
         }
+        let landed = events.len();
         events.push(GameEvent::AttackLanded {
             attacker: attacker_id,
             target: defender_id,
@@ -358,6 +360,11 @@ impl SimulationWorld {
         events.push(GameEvent::LogMessage { text: attack_msg });
         if lethal && defender_id == self.player_id {
             self.done_in_by(attacker, crate::end::EndHow::Died, events);
+            // C done returns from life saving; mattacku's next attack rolls.
+            lethal = self.ending.game.is_some();
+            if let Some(GameEvent::AttackLanded { lethal: l, .. }) = events.get_mut(landed) {
+                *l = lethal;
+            }
         } else if lethal {
             self.on_actor_killed(attacker_id, defender_id, events);
         }

@@ -166,6 +166,39 @@ fn lifesaving_once() {
     assert_eq!(w.ending.umortality, 2);
 }
 
+/// C mattacku (mhitu.c) goes on after `done_in_by` returns from life
+/// saving: the monster's remaining attacks still roll, and the hit that
+/// was survived is not lethal.
+#[test]
+fn a_monster_attacks_on_after_life_saving() {
+    let t = oracle::load("die-jackal-dywypi");
+    let mut w = alone(1);
+    oracle::hero_from_header(&mut w, &t);
+    let amulet = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING);
+    w.equipment.amulet = Some(amulet);
+    let ape = w.spawn_monster_near(MonsterSpeciesId::APE, hero_at(&w));
+    let ape = ape.expect("ape");
+    w.arena.actors[ape].is_peaceful = false;
+    for _ in 0..50 {
+        w.arena.actors[w.player_id].hp = 1;
+        let events = w.step_player_action(ActionAst::Search);
+        if !lines(&events).iter().any(|l| l == "But wait...") {
+            continue;
+        }
+        let swings = events.iter().filter(|e| match e {
+            GameEvent::AttackLanded { attacker, .. } => *attacker == ape,
+            GameEvent::AttackMissed { attacker, .. } => *attacker == ape,
+            _ => false,
+        });
+        assert_eq!(swings.count(), 3, "claw, claw, bite: {events:?}");
+        let lethal = |e: &GameEvent| matches!(e, GameEvent::AttackLanded { lethal: true, .. });
+        assert!(!events.iter().any(lethal), "{events:?}");
+        assert!(w.game_end().is_none());
+        return;
+    }
+    panic!("the ape never brought her to 0 HP");
+}
+
 fn on_dl1_up_stairs(w: &mut SimulationWorld) {
     let here = hero_at(w);
     w.level.set_tile(here, Tile::Stairs { up: true });
