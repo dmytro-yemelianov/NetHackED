@@ -33,7 +33,8 @@ def engine_text():
     parts = []
     for d in ENGINE:
         for p in sorted(d.rglob("*.rs")):
-            if "generated" not in p.parts:
+            # test-only modules name objects without acting on them
+            if "generated" not in p.parts and not p.name.endswith("tests.rs"):
                 parts.append(p.read_text())
     return "\n".join(parts)
 
