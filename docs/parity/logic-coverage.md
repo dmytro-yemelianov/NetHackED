@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 238 | 115 |
+| all | 5099 | 1661 | 246 | 121 |
 
 ## By area
 
@@ -17,17 +17,17 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 52 | 15 |
 | hero | 229 | 90 | 23 | 16 |
-| interface | 1620 | 233 | 29 | 17 |
-| items | 1303 | 541 | 78 | 37 |
+| interface | 1620 | 233 | 29 | 18 |
+| items | 1303 | 541 | 79 | 39 |
 | levelgen | 586 | 122 | 5 | 3 |
 | monsters | 462 | 184 | 18 | 10 |
-| world | 648 | 322 | 33 | 17 |
+| world | 648 | 322 | 40 | 20 |
 
 ## By file
 
 | File | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|---:|
-| allmain.c | interface | 16 | 9 | 9 | 6 |
+| allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 0 | 0 |
 | artifact.c | items | 76 | 23 | 1 | 0 |
@@ -42,7 +42,7 @@ Referenced is not the same as ported exactly.
 | date.c | interface | 2 | 0 | 0 | 0 |
 | dbridge.c | world | 28 | 8 | 0 | 0 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
-| detect.c | world | 42 | 22 | 1 | 0 |
+| detect.c | world | 42 | 22 | 2 | 1 |
 | dig.c | world | 34 | 19 | 1 | 0 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
@@ -56,7 +56,7 @@ Referenced is not the same as ported exactly.
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 112 | 12 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
-| eat.c | items | 77 | 41 | 11 | 3 |
+| eat.c | items | 77 | 41 | 11 | 4 |
 | end.c | interface | 29 | 9 | 6 | 4 |
 | engrave.c | world | 34 | 14 | 3 | 2 |
 | exper.c | hero | 9 | 4 | 4 | 1 |
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 0 | 0 |
 | getpos.c | interface | 22 | 3 | 0 | 0 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 10 | 7 |
+| hack.c | world | 95 | 45 | 11 | 8 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |
@@ -103,7 +103,7 @@ Referenced is not the same as ported exactly.
 | objnam.c | items | 87 | 9 | 2 | 1 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 5 | 3 |
+| pickup.c | items | 66 | 32 | 6 | 4 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
 | potion.c | items | 66 | 50 | 5 | 2 |
@@ -136,7 +136,7 @@ Referenced is not the same as ported exactly.
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
-| teleport.c | world | 37 | 23 | 1 | 1 |
+| teleport.c | world | 37 | 23 | 6 | 2 |
 | timeout.c | world | 54 | 19 | 6 | 1 |
 | topten.c | interface | 24 | 2 | 0 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
