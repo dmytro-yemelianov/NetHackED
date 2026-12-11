@@ -161,6 +161,8 @@ const KILLERS: &[(&str, &str)] = &[
     ("life drainage", "висмоктування життя"),
     ("terminal frailty", "смертельна кволість"),
     ("the touch of death", "дотик смерті"),
+    ("arrow", "стріла"),
+    ("little dart", "маленький дротик"),
     ("blast of fire", "вогняний подих"),
     ("blast of frost", "крижаний подих"),
 ];

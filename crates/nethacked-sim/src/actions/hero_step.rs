@@ -203,7 +203,13 @@ impl SimulationWorld {
         match kind {
             TrapType::Arrow | TrapType::Dart => {
                 let mut events = vec![say(Messages::trap_shoots(&format!("{kind:?}"), locale))];
-                events.extend(self.damage_player(2, &format!("{kind:?} trap").to_lowercase()));
+                // C trap.c: thitu(8, .., "arrow"), thitu(7, .., "little dart").
+                let missile = if kind == TrapType::Arrow {
+                    "arrow"
+                } else {
+                    "little dart"
+                };
+                events.extend(self.damage_player(2, missile));
                 events
             }
             // Teleport logic omitted for brevity, just send event
