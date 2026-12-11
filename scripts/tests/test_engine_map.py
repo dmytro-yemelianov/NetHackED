@@ -29,6 +29,32 @@ def section(text, name):
     return m.group(0)
 
 
+class Definitions(unittest.TestCase):
+    def test_find_ac_macro_with_location(self):
+        sec = section(run("--functions", "find_ac"), "find_ac")
+        m = re.search(r"- `ARM_BONUS` \(include/hack\.h:(\d+)\)\n((?:    .*\n?)+)", sec)
+        self.assertTrue(m, sec)
+        self.assertIn("#define ARM_BONUS(obj)", m.group(2))
+        self.assertLessEqual(len(m.group(2).splitlines()), em.DEF_CAP)
+        self.assertIn("`u.uac` (include/you.h:", sec)
+
+    def test_definitions_sorted(self):
+        sec = section(run("--functions", "find_ac"), "find_ac").split("C definitions")[1]
+        names = re.findall(r"^- `(\w+)` \(include", sec, re.M)
+        self.assertEqual(names, sorted(names))
+
+
+class Size(unittest.TestCase):
+    def test_totals_add_up(self):
+        rows = [[c.strip() for c in l.strip("|").split("|")] for l in run("--size", "--card", "S4,S6").splitlines()[2:]]
+        self.assertEqual([r[0] for r in rows], ["S4", "S6", "**total**"])
+        for col in (1, 2, 3, 4):
+            self.assertEqual(sum(int(r[col]) for r in rows[:2]), int(rows[2][col]))
+        for r in rows[:2]:
+            self.assertEqual(int(r[1]), int(r[3]) + int(r[4]))
+            self.assertGreater(int(r[2]), 0)
+
+
 class RealTree(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
