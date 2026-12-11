@@ -103,6 +103,7 @@ archive. The reasons are in
 - After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
 - `scripts/update-goldens.py` rewrites the fingerprint arrays of `golden_determinism.rs` from the test's failure output (`--check` only reports).
 - `engine_map.py` (and so every skeleton) ends with the C definitions of the macros and `u.`/`gy.`/`svc.` fields a function uses; `engine_map.py --size --card S3,S4` prints C lines per card, to balance batches.
+- API and frontend batches start from `scripts/plan/api_map.py --flow <Command>` (key, `Command`, plan arm, `PromptKind`s, `Answer`s, `ActionAst`, sim handler); `--variant` and `--grep` list any of the four enums.
 - Worker: its targeted tests, `cargo fmt`, and `cargo clippy -p <crate>
   --all-targets -- -D warnings` for each crate it touched.
 - Full gate: CI, once per wave, on the milestone branch.
