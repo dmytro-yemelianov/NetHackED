@@ -115,7 +115,7 @@ fn ring_hand(word: &str) -> Result<RingHand, String> {
 }
 
 /// A skill by C's `P_NAME` or its enum name, any case.
-fn skill(text: &str) -> Result<Skill, String> {
+pub(crate) fn skill(text: &str) -> Result<Skill, String> {
     let want = text.trim().to_lowercase().replace(['_', '-'], " ");
     let want = want.strip_prefix("p ").unwrap_or(&want);
     Skill::ALL

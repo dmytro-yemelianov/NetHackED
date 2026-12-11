@@ -3,7 +3,7 @@
 use nethacked_sim::SimulationWorld;
 use serde_json::{json, Value};
 
-use crate::commands::{action_args_from_json, parse_action, parse_character};
+use crate::commands::{action_args_from_json, parse_character};
 use crate::rpc::{
     self, error_response, result_response, RpcRequest, INVALID_PARAMS, METHOD_NOT_FOUND,
 };
@@ -178,7 +178,7 @@ fn tools_list() -> Value {
 fn step_tool() -> Value {
     json!({
         "name": "nethacked_step",
-        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quivercount' names its item by the 'expected_item' token.",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quivercount' names its item by the 'expected_item' token. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -208,8 +208,7 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
                 .and_then(|a| a.as_str())
                 .ok_or("missing 'action'")?;
             let a = action_args_from_json(args, session.player_coord())?;
-            let action = parse_action(act_str, &a)?;
-            let obs = session.step(action)?;
+            let obs = session.step_named(act_str, &a)?;
             Ok(serde_json::to_string_pretty(&obs).unwrap_or_default())
         }
         "nethacked_inspect_tile" => {
@@ -227,7 +226,9 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
         "nethacked_render_map" => Ok(crate::ascii::render_ascii_map(session.world())),
         "nethacked_reset_game" => {
             let seed = args.get("seed").and_then(|v| v.as_u64()).unwrap_or(42);
+            let dev = session.dev();
             *session = AgentSession::new(seed)?;
+            session.set_dev(dev);
             let obs = session.get_observation();
             Ok(serde_json::to_string_pretty(&obs).unwrap_or_default())
         }
@@ -276,6 +277,7 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
 /// Run Model Context Protocol server over standard I/O.
 pub fn run_mcp_server(seed: u64) -> std::io::Result<()> {
     let mut session = AgentSession::new(seed).map_err(std::io::Error::other)?;
+    session.set_dev(crate::stage::dev_from_env());
     let stdin = std::io::stdin();
     crate::stdio::serve_lines(stdin.lock(), std::io::stdout(), |line| {
         handle_mcp_line(&mut session, line).map(|v| v.to_string())
