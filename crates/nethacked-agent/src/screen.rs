@@ -16,6 +16,9 @@ pub enum CellKind {
     Hero,
     /// A monster the hero sees or senses.
     Monster,
+    /// A monster the hero is warned of: the digit of its warning level
+    /// (C `display_warning`).
+    Warning,
     /// The top object of a pile in sight.
     Object,
     /// A seen trap in sight.
@@ -103,6 +106,7 @@ struct View<'a> {
     seen: Grid<bool>,
     hero: Option<(Coord, Glyph)>,
     monsters: Grid<Option<Glyph>>,
+    warnings: Grid<Option<Glyph>>,
     objects: Grid<Option<Glyph>>,
     traps: Grid<Option<Glyph>>,
     memory: Grid<Option<Glyph>>,
@@ -118,12 +122,19 @@ impl<'a> View<'a> {
         let objects = world.floor_object_glyphs().into_iter();
         let traps = world.level.traps.keys().map(|&c| (c, world.trap_glyph(c)));
         let memory = world.level.memory.iter().map(|(&c, &g)| (c, Some(g)));
-        let hero = world.arena.actors.get(world.player_id);
+        let warnings = world.warnings().into_iter();
+        // C display_self: not drawn when the hero cannot spot herself
+        let hero = world
+            .arena
+            .actors
+            .get(world.player_id)
+            .filter(|_| world.canspotself());
         Self {
             world,
             seen: Grid::of(seen.into_iter().map(|c| (c, true)), false),
             hero: hero.map(|h| (h.coord, hero_glyph(world))),
             monsters: Grid::of(monsters, None),
+            warnings: Grid::of(warnings.map(|(c, n)| (c, Some(warning_glyph(n)))), None),
             objects: Grid::of(objects.map(|(c, g)| (c, Some(g))), None),
             traps: Grid::of(traps, None),
             memory: Grid::of(memory, None),
@@ -134,6 +145,7 @@ impl<'a> View<'a> {
     fn glyph_at(&self, c: Coord) -> Cell {
         self.hero_layer(c)
             .or_else(|| self.monster_layer(c))
+            .or_else(|| self.warnings.at(c).map(|g| cell(g, CellKind::Warning)))
             .or_else(|| self.sight_layer(c))
             .or_else(|| self.memory_layer(c))
             .unwrap_or(Cell {
@@ -170,6 +182,14 @@ impl<'a> View<'a> {
 
 fn cell((ch, color): Glyph, kind: CellKind) -> Cell {
     Cell { ch, kind, color }
+}
+
+/// C `def_warnsyms[level]` (drawing.c:39): '0' white, '1'-'3' red, '4'
+/// magenta, '5' bright magenta.
+fn warning_glyph(level: u32) -> Glyph {
+    const COLORS: [u8; 6] = [15, 1, 1, 1, 5, 13]; // CLR_WHITE .. CLR_BRIGHT_MAGENTA
+    let level = level.min(5) as usize;
+    (char::from(b'0' + level as u8), COLORS[level])
 }
 
 /// A monster's species glyph and colour; `I` (C `DEF_INVISIBLE`) when its

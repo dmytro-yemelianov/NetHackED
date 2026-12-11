@@ -3,12 +3,11 @@
 //!
 //! The core keeps no identification state: every object counts as seen and
 //! known (C `dknown`, `oc_name_known`). Polymorphed forms (C `canwearobj`,
-//! `is_edible` for metallivores) and rings, blindfolds and the secondary
-//! weapon, which the core does not wear, are left out.
+//! `is_edible` for metallivores) are left out.
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{item_skill, ItemDef, ItemKindId as K, WornMask};
+use nethacked_data::{item_skill, ItemDef, ItemKindId as K, Prop, WornMask};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{BranchId, ItemClass as C};
 
@@ -63,6 +62,12 @@ fn obj(w: &SimulationWorld, index: usize) -> Option<Obj<'_>> {
     let item = w.arena.items.get(id)?;
     let def = w.ruleset.item(&item.name);
     Some(Obj { id, item, def })
+}
+
+/// C `obj->otyp` of an item.
+pub(crate) fn otyp(w: &SimulationWorld, id: ItemId) -> Option<K> {
+    let item = w.arena.items.get(id)?;
+    w.ruleset.item(&item.name)?.id
 }
 
 impl Obj<'_> {
@@ -180,7 +185,7 @@ fn equip_ok(w: &SimulationWorld, index: usize, removing: bool, accessory: bool) 
         return Fit::Exclude;
     };
     if removing != is_worn(w, o.id) {
-        return Fit::ExcludeSelectable; // C GETOBJ_EXCLUDE_INACCESS
+        return Fit::Inaccess;
     }
     let armor = o.item.class == C::Armor;
     let extra = o.is(&[K::MEAT_RING, K::BLINDFOLD, K::TOWEL, K::LENSES]);
@@ -190,10 +195,40 @@ fn equip_ok(w: &SimulationWorld, index: usize, removing: bool, accessory: bool) 
     if accessory == armor {
         return Fit::Downplay;
     }
+    if armor && !removing && !canwearobj(w, &o) {
+        return Fit::Downplay;
+    }
     if removing && covered(w, o.id) {
-        return Fit::ExcludeSelectable;
+        return Fit::Inaccess;
     }
     Fit::Suggest
+}
+
+/// C `canwearobj(otmp, &mask, FALSE)`: whether the armor's slot is free
+/// for it. Not modelled: the forms that cannot wear armor (M7), a trap
+/// holding the feet (M6).
+// C: do_wear.c canwearobj
+fn canwearobj(w: &SimulationWorld, o: &Obj<'_>) -> bool {
+    use ArmorSlot::*;
+    let Some(slot) = o.def.and_then(|d| d.armor.as_ref()).map(|a| a.slot) else {
+        return false;
+    };
+    let worn = |s| w.worn_in(s).is_some();
+    let uwep = w.uwep();
+    let two_handed = uwep.is_some() && w.bimanual(uwep);
+    if w.welded(uwep) && two_handed && matches!(slot, Suit | Shirt) {
+        return false;
+    }
+    let glib = w.uprop(Prop::Glib).intrinsic != 0;
+    match slot {
+        Helmet => !worn(Helmet),
+        Shield => !worn(Shield) && !two_handed && !w.worn().twoweap(),
+        Boots => !worn(Boots),
+        Gloves => !worn(Gloves) && !w.welded(uwep) && !glib,
+        Shirt => !worn(Suit) && !worn(Cloak) && !worn(Shirt),
+        Cloak => !worn(Cloak),
+        Suit => !worn(Cloak) && !worn(Suit),
+    }
 }
 
 // C: do_wear.c puton_ok

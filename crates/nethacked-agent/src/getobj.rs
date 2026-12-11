@@ -8,7 +8,7 @@
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_i18n::Messages;
 use nethacked_sim::SimulationWorld;
-use nethacked_types::Locale;
+use nethacked_types::{ItemClass, Locale};
 
 use crate::command::{refuse, Answer, ItemChoice, Prompt, PromptKind, Reply};
 use crate::session::AgentSession;
@@ -22,6 +22,10 @@ pub enum Fit {
     Downplay,
     /// Accepted; the command refuses it in its own words.
     ExcludeSelectable,
+    /// Accepted but not listed; the command refuses it in its own words,
+    /// and "else" joins "You don't have anything to <verb>." (C
+    /// `GETOBJ_EXCLUDE_INACCESS`).
+    Inaccess,
     /// "That is a silly thing to <verb>." (C `GETOBJ_EXCLUDE`).
     Exclude,
 }
@@ -134,9 +138,7 @@ pub fn ask_item(
             '?' | '*' => {}
             _ => match letter_index(letter, fits.len()) {
                 None => answers.say(Messages::no_such_object(loc)),
-                Some(i) if fits[i] == Fit::Exclude => {
-                    return Err(refuse(Messages::silly_thing(q.verb, loc)))
-                }
+                Some(i) if fits[i] == Fit::Exclude => return Err(excluded(world, q, i)),
                 Some(i) => return Ok(ItemPick::Index(i)),
             },
         }
@@ -163,7 +165,11 @@ fn item_prompt(
     let suggested = with(Fit::Suggest);
     let forced = q.prompt_always || fits.contains(&Fit::Downplay);
     if suggested.is_empty() && !forced && q.hands == Fit::Exclude {
-        return Err(refuse(Messages::nothing_to(q.verb, loc)));
+        let text = match fits.contains(&Fit::Inaccess) {
+            true => Messages::nothing_else_to(q.verb, loc),
+            false => Messages::nothing_to(q.verb, loc),
+        };
+        return Err(refuse(text));
     }
     let letters = prompt_letters(&suggested, q.hands == Fit::Suggest);
     let candidates = match suggested.is_empty() {
@@ -179,6 +185,16 @@ fn item_prompt(
             all,
         },
     })
+}
+
+/// C `getobj`'s refusal of a pick its callback excludes: gold first
+/// (invent.c:2012), else `silly_thing`.
+fn excluded(w: &SimulationWorld, q: &ItemQuery, index: usize) -> Reply {
+    let gold = carried(w, index).is_some_and(|i| i.class == ItemClass::Coin);
+    match gold {
+        true => refuse(Messages::cannot_verb_gold(q.verb, w.locale)),
+        false => refuse(Messages::silly_thing(q.verb, w.locale)),
+    }
 }
 
 /// The carried index of `letter` among `count` items (`#` is the first `#`).

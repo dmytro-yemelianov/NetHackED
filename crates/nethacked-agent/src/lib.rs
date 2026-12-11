@@ -22,6 +22,7 @@ pub mod keymap;
 mod look;
 pub mod mcp;
 pub mod messages;
+mod naming;
 pub mod observation;
 mod rip;
 pub mod rpc;

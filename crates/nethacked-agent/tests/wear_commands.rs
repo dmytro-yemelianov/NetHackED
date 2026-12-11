@@ -1,0 +1,389 @@
+//! A1: the wear and accessory commands at the command API, against C.
+//!
+//! C reference: `do_wear.c dowear`, `doputon`, `dotakeoff`, `doremring`,
+//! `accessory_or_armor_on` (the ring-hand question, do_wear.c:2259-2290),
+//! `equip_ok` and its callbacks (do_wear.c:3404-3476), `doddoremarm`,
+//! `menu_remarm`; `pickup.c query_category`, `query_objlist`; `invent.c
+//! getobj`, `doprwep`, `noarmor`, `doprarm`, `doprring`, `dopramulet`,
+//! `doprtool`, `doprinuse`, `display_pickinv`; `botl.c do_statusline2`;
+//! `display.c display_warning`, `display_self`; `u_init.c Valkyrie[]`.
+
+use nethacked_agent::{
+    AgentSession, Answer, CellKind, Command, MenuItem, Prompt, PromptKind, Reply,
+};
+use nethacked_arena::ItemLocation;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{ItemKindId as I, MonsterSpeciesId as M, Prop};
+use nethacked_sim::{
+    ActionAst, CharacterConfig, Coord, EndHow, GameEvent, Gender, RaceId, RoleId, SimulationWorld,
+    Tile, WornMask,
+};
+use nethacked_types::{Alignment, Buc, Locale, RingHand};
+
+/// C's Valkyrie (`u_init.c Valkyrie[]`): a +1 spear wielded, a dagger as
+/// the alternate weapon, a +3 small shield worn, a food ration; then
+/// `extra`, carried in order.
+fn valkyrie(extra: &[I]) -> SimulationWorld {
+    let config = CharacterConfig {
+        name: "Hero".into(),
+        role: RoleId::Valkyrie,
+        race: RaceId::Human,
+        gender: Gender::Female,
+        alignment: Alignment::Neutral,
+    };
+    let mut w = SimulationWorld::new_with_character(7, config);
+    w.set_locale(Locale::En);
+    carry(&mut w, extra);
+    w
+}
+
+/// A fresh world whose only items are `kinds`, carried in order, nothing
+/// worn or wielded.
+fn world_with(kinds: &[I]) -> SimulationWorld {
+    let mut w = SimulationWorld::new_with_seed(7);
+    w.set_locale(Locale::En);
+    w.arena.items = Default::default();
+    w.set_uwep(None);
+    w.set_uquiver(None);
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.unpaid_items.clear();
+    carry(&mut w, kinds);
+    w
+}
+
+fn carry(w: &mut SimulationWorld, kinds: &[I]) {
+    for &kind in kinds {
+        let loc = ItemLocation::CarriedBy(w.player_id);
+        let item = w.ruleset.create_item_record_by_id(kind, loc, Buc::Uncursed);
+        w.arena.spawn_item(item.unwrap());
+    }
+}
+
+fn id(w: &SimulationWorld, index: usize) -> nethacked_arena::ItemId {
+    w.arena.items_carried_by(w.player_id)[index]
+}
+
+fn session(w: SimulationWorld) -> AgentSession {
+    AgentSession::new_with_world(w).unwrap()
+}
+
+fn ask(reply: Reply) -> Prompt {
+    match reply {
+        Reply::Ask(p) => p,
+        other => panic!("expected Ask, got {other:?}"),
+    }
+}
+
+/// The lines of a reply that took no time.
+fn told(reply: Reply) -> Vec<String> {
+    match reply {
+        Reply::Done {
+            events, messages, ..
+        } => {
+            assert!(events.is_empty(), "took time: {events:?}");
+            messages
+        }
+        other => panic!("expected Done, got {other:?}"),
+    }
+}
+
+fn menu(p: &Prompt) -> Vec<(String, String)> {
+    match &p.kind {
+        PromptKind::Menu { items, .. } => items
+            .iter()
+            .map(|MenuItem { text, keys }| (text.clone(), keys.clone()))
+            .collect(),
+        other => panic!("expected a menu, got {other:?}"),
+    }
+}
+
+fn page(p: Prompt) -> Vec<String> {
+    match p.kind {
+        PromptKind::Page { lines } => lines,
+        other => panic!("expected a page, got {other:?}"),
+    }
+}
+
+/// `cmd` with `answers` steps like `action` on a twin world: the same
+/// events, lines and state.
+fn assert_reaches(w: SimulationWorld, cmd: Command, answers: &[Answer], action: ActionAst) {
+    let mut s = session(w);
+    let mut twin = s.world().clone();
+    let expected = twin.step_player_action(action.clone());
+    match s.command(cmd, answers) {
+        Reply::Done { events, .. } => assert_eq!(events, expected, "{action:?}"),
+        other => panic!("expected Done for {action:?}, got {other:?}"),
+    }
+    let json = |w: &SimulationWorld| serde_json::to_value(w).unwrap();
+    assert_eq!(json(s.world()), json(&twin), "{action:?}");
+}
+
+#[test]
+fn valkyrie_with_a_spare_ring_gets_cs_prompts() {
+    let w = valkyrie(&[I::RIN_ADORNMENT]);
+    let mut s = session(w.clone());
+    // wear_ok: the worn shield is EXCLUDE_INACCESS, the ring DOWNPLAY.
+    let p = ask(s.command(Command::Wear, &[]));
+    assert_eq!(p.text, "What do you want to wear? [*]");
+    let p = ask(s.command(Command::PutOn, &[]));
+    assert_eq!(p.text, "What do you want to put on? [e or ?*]");
+    // doremring: no accessory, one armor piece: remove_ok downplays it.
+    let p = ask(s.command(Command::Remove, &[]));
+    assert_eq!(p.text, "What do you want to remove? [*]");
+    // Both ring fingers free: C asks which.
+    let p = ask(s.command(Command::PutOn, &[Answer::Item('e')]));
+    assert_eq!(p.text, "Which ring-finger, Right or Left?");
+    let left = ActionAst::PutOn {
+        item: 4,
+        hand: Some(RingHand::Left),
+    };
+    let answers = [Answer::Item('e'), Answer::YesNo('l')];
+    assert_reaches(w.clone(), Command::PutOn, &answers, left);
+    // dotakeoff: one armor piece is taken without asking.
+    assert_reaches(w, Command::TakeOff, &[], ActionAst::TakeOff(2));
+}
+
+#[test]
+fn ring_fingers_ask_only_when_both_are_free() {
+    let mut w = valkyrie(&[I::RIN_ADORNMENT, I::RIN_PROTECTION, I::RIN_STEALTH]);
+    w.setworn(Some(id(&w, 4)), WornMask::W_RINGL);
+    let free = ActionAst::PutOn {
+        item: 5,
+        hand: None,
+    };
+    assert_reaches(w.clone(), Command::PutOn, &[Answer::Item('f')], free);
+    // One accessory: doremring takes it without asking.
+    assert_reaches(w.clone(), Command::Remove, &[], ActionAst::Remove(4));
+    w.setworn(Some(id(&w, 5)), WornMask::W_RINGR);
+    let turn = w.scheduler.turn;
+    let mut s = session(w);
+    match s.command(Command::PutOn, &[Answer::Item('g')]) {
+        Reply::Done { messages, .. } => {
+            assert_eq!(messages, ["There are no more ring-fingers to fill."]);
+        }
+        other => panic!("expected Done, got {other:?}"),
+    }
+    assert_eq!(s.world().scheduler.turn, turn, "C's ECMD_OK takes no time");
+}
+
+#[test]
+fn takeoffall_menus_with_three_items() {
+    let mut w = world_with(&[I::LONG_SWORD, I::SMALL_SHIELD, I::RIN_ADORNMENT]);
+    w.set_uwep(Some(id(&w, 0)));
+    w.setworn(Some(id(&w, 1)), WornMask::W_ARMS);
+    w.setworn(Some(id(&w, 2)), WornMask::W_RINGL);
+    let mut s = session(w.clone());
+    let p = ask(s.command(Command::TakeOffAll, &[]));
+    assert_eq!(p.text, "What type of things do you want to take off?");
+    let want = [
+        ("All worn and wielded types", "a"),
+        ("Weapons", "b)"),
+        ("Armor", "c["),
+        ("Rings", "d="),
+        ("", ""),
+        ("Items known to be Uncursed", "U"),
+    ];
+    let want: Vec<_> = want
+        .iter()
+        .map(|(t, k)| (t.to_string(), k.to_string()))
+        .collect();
+    assert_eq!(menu(&p), want);
+    let p = ask(s.command(Command::TakeOffAll, &[Answer::Menu(vec![0])]));
+    assert_eq!(p.text, "What do you want to take off?");
+    let want = [
+        ("Weapons", ""),
+        ("a +0 long sword (weapon in right hand)", "a)"),
+        ("Armor", ""),
+        ("a +0 small shield (being worn)", "b["),
+        ("Rings", ""),
+        ("a ring of adornment (on left hand)", "c="),
+    ];
+    let want: Vec<_> = want
+        .iter()
+        .map(|(t, k)| (t.to_string(), k.to_string()))
+        .collect();
+    assert_eq!(menu(&p), want);
+    // One class: only its worn things.
+    let p = ask(s.command(Command::TakeOffAll, &[Answer::Menu(vec![3])]));
+    assert_eq!(menu(&p).len(), 2);
+    // Nothing picked: nothing happens and no time passes.
+    assert!(told(s.command(Command::TakeOffAll, &[Answer::Cancel])).is_empty());
+    let answers = [Answer::Menu(vec![0]), Answer::Menu(vec![5, 1])];
+    let all = ActionAst::TakeOffAll(vec![0, 2]);
+    assert_reaches(w, Command::TakeOffAll, &answers, all);
+}
+
+#[test]
+fn takeoffall_with_nothing_worn_reaches_the_engine() {
+    let w = world_with(&[I::LONG_SWORD]);
+    let mut s = session(w);
+    match s.command(Command::TakeOffAll, &[]) {
+        Reply::Done { messages, .. } => assert_eq!(messages, ["You are not wearing anything."]),
+        other => panic!("expected Done, got {other:?}"),
+    }
+}
+
+#[test]
+fn seearmor_with_nothing_worn_says_noarmor() {
+    let mut s = session(world_with(&[I::SMALL_SHIELD]));
+    let lines = told(s.command(Command::SeeArmor, &[]));
+    assert_eq!(lines, ["You are not wearing any armor."]);
+}
+
+#[test]
+fn see_worn_commands_print_cs_lines() {
+    let mut s = session(world_with(&[I::DAGGER]));
+    let none = [
+        (Command::SeeWeapon, "You are bare handed."),
+        (Command::SeeRings, "You are not wearing any rings."),
+        (Command::SeeAmulet, "You are not wearing an amulet."),
+        (Command::SeeTools, "You are not using any tools."),
+        (Command::SeeAll, "You are not wearing or wielding anything."),
+    ];
+    for (cmd, line) in none {
+        assert_eq!(told(s.command(cmd.clone(), &[])), [line], "{cmd:?}");
+    }
+    let mut s = session(valkyrie(&[]));
+    let lines = told(s.command(Command::SeeWeapon, &[]));
+    assert_eq!(lines, ["a - a +1 spear (weapon in right hand)."]);
+    let lines = told(s.command(Command::SeeArmor, &[]));
+    assert_eq!(lines, ["c - a +3 small shield (being worn)."]);
+    let p = ask(s.command(Command::SeeAll, &[]));
+    assert_eq!(p.id, "display_inventory:seeall");
+    let want = [
+        "Inventory in use",
+        "Wielded/Readied Weapons",
+        "a - a +1 spear (weapon in right hand)",
+        "b - a +0 dagger (alternate weapon; not wielded)",
+        "Worn Armor",
+        "c - a +3 small shield (being worn)",
+    ];
+    assert_eq!(page(p), want);
+    assert!(told(s.command(Command::SeeAll, &[Answer::Cancel])).is_empty());
+}
+
+#[test]
+fn two_rings_and_bare_hands_show_as_c_sorts_them() {
+    let mut w = world_with(&[I::RIN_ADORNMENT, I::RIN_PROTECTION, I::LEATHER_GLOVES]);
+    w.setworn(Some(id(&w, 0)), WornMask::W_RINGL);
+    w.setworn(Some(id(&w, 1)), WornMask::W_RINGR);
+    w.setworn(Some(id(&w, 2)), WornMask::W_ARMG);
+    let mut s = session(w);
+    let want = [
+        "Inventory in use",
+        "Rings",
+        "b - a ring of protection (on right hand)",
+        "a - a ring of adornment (on left hand)",
+    ];
+    assert_eq!(page(ask(s.command(Command::SeeRings, &[]))), want);
+    let want = [
+        "Inventory in use",
+        "Accessories",
+        "b - a ring of protection (on right hand)",
+        "a - a ring of adornment (on left hand)",
+        "Wielded/Readied Weapons",
+        "- - gloved hands (no weapon)",
+        "Worn Armor",
+    ];
+    // C xname says "pair of leather gloves"; the shared naming does not
+    // add "pair of" yet (report A1A2.md).
+    let lines = page(ask(s.command(Command::SeeAll, &[])));
+    assert_eq!(lines[..7], want);
+    assert!(lines[7].starts_with("c - a +0 ") && lines[7].ends_with("gloves (being worn)"));
+    let lines = told(s.command(Command::SeeWeapon, &[]));
+    assert_eq!(lines, ["You are empty handed."]);
+}
+
+#[test]
+fn levitation_ring_shows_lev() {
+    let w = world_with(&[I::RIN_LEVITATION]);
+    let mut s = session(w);
+    let answers = [Answer::Item('a'), Answer::YesNo('r')];
+    assert!(matches!(
+        s.command(Command::PutOn, &answers),
+        Reply::Done { .. }
+    ));
+    assert!(s.world().levitation());
+    assert!(s.status().conditions.contains(&"Lev".to_string()));
+    let [_, second] = s.status_lines(80, false, false);
+    assert!(second.ends_with(" Lev"), "{second}");
+}
+
+#[test]
+fn strangulation_death_runs_end_flow_once() {
+    // Review Focus 5: C Strangled = 6; the putting-on turn is the first.
+    let mut s = session(world_with(&[I::AMULET_OF_STRANGULATION]));
+    let lines = match s.command(Command::PutOn, &[Answer::Item('a')]) {
+        Reply::Done { messages, .. } => messages,
+        other => panic!("expected Done, got {other:?}"),
+    };
+    assert!(lines.contains(&"It constricts your throat!".to_string()));
+    assert_eq!(s.status().conditions, ["Strngl"]);
+    let mut lines = Vec::new();
+    for _ in 0..10 {
+        if let Reply::Done { messages, .. } = s.command(Command::Search, &[]) {
+            lines.extend(messages);
+        }
+        if s.world().game_end().is_some() {
+            break;
+        }
+    }
+    let end = s.world().game_end().cloned().expect("strangled to death");
+    assert_eq!(end.how, EndHow::Died);
+    let suffocated = lines
+        .iter()
+        .filter(|l| l.contains("You suffocate."))
+        .count();
+    assert_eq!(suffocated, 1, "{lines:?}");
+    // The end flow ran once: a step after it does nothing.
+    match s.command(Command::Search, &[]) {
+        Reply::Done { events, .. } => assert!(events.is_empty(), "{events:?}"),
+        other => panic!("expected Done, got {other:?}"),
+    }
+    let mut answers = Vec::new();
+    let ended = (0..30).find_map(|_| match s.command(Command::Disclose, &answers) {
+        Reply::Ask(p) => {
+            answers.push(match p.kind {
+                PromptKind::YesNo { .. } => Answer::YesNo('n'),
+                _ => Answer::Cancel,
+            });
+            None
+        }
+        Reply::Ended(summary) => Some(summary),
+        other => panic!("unexpected {other:?}"),
+    });
+    let summary = ended.expect("the end flow ends");
+    assert!(summary.how.contains("strangulation"), "{}", summary.how);
+}
+
+#[test]
+fn warning_digits_and_an_unseen_hero_on_the_screen() {
+    let mut w = world_with(&[]);
+    let hero = w.arena.actors.get(w.player_id).unwrap().coord;
+    let at = Coord::new_unchecked(hero.x + 2, hero.y);
+    w.level.set_tile(at, Tile::Room);
+    let id = w.spawn_monster_near(M::SOLDIER_ANT, at).unwrap();
+    let m = w.arena.actors.get_mut(id).unwrap();
+    (m.coord, m.is_peaceful, m.level) = (at, false, 8);
+    w.set_intrinsic(Prop::Warning, FROMOUTSIDE);
+    w.set_itimeout(Prop::Blinded, 50);
+    let s = session(w.clone());
+    let cell = s.screen().rows[at.y][at.x];
+    assert_eq!(
+        (cell.ch, cell.kind, cell.color),
+        ('2', CellKind::Warning, 1)
+    );
+    // C display_self: an invisible hero who cannot see invisible is not
+    // drawn.
+    let mut w = world_with(&[]);
+    w.set_intrinsic(Prop::Invis, FROMOUTSIDE);
+    let s = session(w);
+    assert!(s
+        .screen()
+        .rows
+        .iter()
+        .flatten()
+        .all(|c| c.kind != CellKind::Hero));
+    let _ = GameEvent::TurnAdvanced { turn: 0 };
+}

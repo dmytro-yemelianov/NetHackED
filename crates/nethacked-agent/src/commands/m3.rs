@@ -1,6 +1,8 @@
 //! The text names of M3's equipment actions, for MCP, JSON-RPC, GraphQL and
 //! the wasm `step`: `parse_action`'s fallback.
 //!
+//! `takeoff` (C `T`) is here too: the core tells it from `remove` (`R`).
+//!
 //! The item is `index` or, when `index` is absent, the first word of `text`
 //! (the wasm `step` argument is one string: `wieldcount` "2 5"). The other
 //! words of `text` carry what `ActionArgs` has no field for:
@@ -26,6 +28,8 @@ pub(super) fn parse_m3_action(n: &str, name: &str, args: &ActionArgs) -> Result<
         None => words.next().map_or(Ok(0), |w| number(n, w)),
     };
     let action = match n {
+        // C: do_wear.c dotakeoff (`T`); "remove" is doremring (`R`)
+        "takeoff" => ActionAst::TakeOff(item()?),
         "puton" => ActionAst::PutOn {
             item: item()?,
             hand: words.next().map(ring_hand).transpose()?,

@@ -3,8 +3,8 @@
 //!
 //! Gaps: a polymorphed hero keeps her own title, HP and `Xp` (C shows the
 //! form's name, HP and `HD`); the quest's `Home n` and the endgame's plane
-//! names show as `Dlvl`; `Strngl`, `FoodPois`, `TermIll`, `Deaf`, `Fly` and
-//! `Fainted` wait for the core to track them.
+//! names show as `Dlvl`; `FoodPois`, `TermIll` and `Deaf` wait for the core
+//! to track them.
 
 use nethacked_core::nutrition::HungerState;
 use nethacked_data::roles::role_stats;
@@ -186,13 +186,15 @@ fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'static str>) {
     let fatal = pick(&[
         (a.petrification.is_some(), "Stone"),
         (a.sliming.is_some(), "Slime"),
+        (w.strangled(), "Strngl"),
     ]);
     let others = pick(&[
         (blind, "Blind"),
         (t.stunned > 0, "Stun"),
         (t.confused > 0, "Conf"),
-        (t.hallucinating > 0, "Hallu"),
+        (w.hallucination(), "Hallu"),
         (lev, "Lev"),
+        (w.flying(), "Fly"),
         (w.hero.mount.is_some(), "Ride"),
     ]);
     (fatal, others)
