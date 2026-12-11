@@ -5,12 +5,12 @@
 //! dobuzz), gaze (mhitu.c gazemu), theft (steal.c steal) and spells
 //! (mcastu.c castmu). The draws are C's, from a tape.
 
-use nethacked_arena::{ActorId, ActorSex};
-use nethacked_data::{create_monster_record, MonsterSpeciesId, RoleId};
+use nethacked_arena::{ActorId, ActorSex, ItemLocation};
+use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_types::{
-    Alignment, Attack, AttackType, BranchId, Coord, DamageType, GazeType, Locale, MonsterSpell,
-    Tile,
+    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, GazeType, Locale,
+    MonsterSpell, Tile,
 };
 
 use crate::actions::stairs::SANCTUM_DEPTH;
@@ -187,6 +187,49 @@ fn a_nurse_heals_a_bare_hero_and_exercises_str_and_con() {
     assert_eq!((w.hero.base_hp, w.hero.base_max_hp), (15, 21));
     assert_eq!((effect.damage, effect.attacker_done), (0, false));
     assert_eq!((exe(&w, Attr::Str), exe(&w, Attr::Con)), (1, 0));
+}
+
+/// C uhitm.c mhitm_ad_heal: a wielded weapon-tool (obj.h `is_weptool`, a
+/// tool with an `oc_skill`) arms the hero, so the nurse hits as any
+/// monster; a tool without a skill does not.
+#[test]
+fn a_nurse_hits_a_hero_wielding_a_weapon_tool() {
+    for kind in [
+        ItemKindId::PICK_AXE,
+        ItemKindId::UNICORN_HORN,
+        ItemKindId::GRAPPLING_HOOK,
+    ] {
+        let mut w = world();
+        let nurse = spawn(&mut w, MonsterSpeciesId::NURSE, 1);
+        let at = ItemLocation::CarriedBy(w.player_id);
+        let tool = w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed);
+        w.wielded_item = Some(w.arena.spawn_item(tool.expect("tool")));
+        w.attach_tape(Vec::new());
+        let (log, effect) = hit(&mut w, nurse, DamageType::Heal);
+        assert!(log.is_empty(), "{kind:?}: {log:?}");
+        assert_eq!(
+            (effect.damage, effect.attacker_done),
+            (4, false),
+            "{kind:?}"
+        );
+    }
+    let mut w = world();
+    let nurse = spawn(&mut w, MonsterSpeciesId::NURSE, 1);
+    let at = ItemLocation::CarriedBy(w.player_id);
+    let towel = w
+        .ruleset
+        .create_item_record_by_id(ItemKindId::TOWEL, at, Buc::Uncursed);
+    w.wielded_item = Some(w.arena.spawn_item(towel.expect("towel")));
+    w.attach_tape(tape(
+        "rng rnd(7)=1 @mhitm_ad_heal uhitm.c:4334\n\
+         rng rn2(7)=1 @mhitm_ad_heal uhitm.c:4335\n\
+         rng rn2(3)=1 @mhitm_ad_heal uhitm.c:4348\n\
+         rng rn2(3)=1 @mhitm_ad_heal uhitm.c:4350\n\
+         rng rn2(33)=5 @mhitm_ad_heal uhitm.c:4361",
+    ));
+    let (log, _) = hit(&mut w, nurse, DamageType::Heal);
+    assert_eq!(w.tape_left(), 0);
+    assert_eq!(log, ["The nurse hits!  (I hope you don't mind.)"]);
 }
 
 #[test]
