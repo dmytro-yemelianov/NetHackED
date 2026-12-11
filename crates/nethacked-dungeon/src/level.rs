@@ -27,6 +27,10 @@ pub struct DungeonLevel {
     /// (C `levl[x][y].glyph`). It travels with the level.
     #[serde(default, with = "coord_map")]
     pub memory: HashMap<Coord, (char, u8)>,
+    /// C `svu.updest`: where a hero arriving from below by other means than
+    /// stairs lands (inclusive bounds); `None` (C `lx == 0`) is anywhere.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub updest: Option<crate::room::Rect>,
 }
 
 impl Default for DungeonLevel {
@@ -55,6 +59,7 @@ impl DungeonLevel {
             is_dark: false,
             no_teleport: false,
             memory: HashMap::new(),
+            updest: None,
         }
     }
 

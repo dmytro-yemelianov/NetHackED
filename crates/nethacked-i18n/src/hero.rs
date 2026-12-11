@@ -2,6 +2,7 @@
 use crate::Messages;
 use nethacked_types::{DoorState, Locale};
 mod end;
+mod helpless;
 mod occupation;
 
 impl Messages {
@@ -235,11 +236,23 @@ impl Messages {
     }
 
     /// C `potion.c peffect_gain_level`, cursed: `You("rise up, through the
-    /// %s!", ceiling(u.ux, u.uy))` with the plain "ceiling".
-    pub fn rise_through_ceiling(locale: Locale) -> &'static str {
+    /// %s!", ceiling(u.ux, u.uy))`; `what` is C's `ceiling()` text.
+    pub fn rise_through_ceiling(what: &str, locale: Locale) -> String {
+        let uk = match what {
+            "vault's ceiling" => "стелю сховища",
+            "temple's ceiling" => "стелю храму",
+            "shop's ceiling" => "стелю крамниці",
+            "water above" => "воду вгорі",
+            "sky" => "небо",
+            "flames above" => "полум'я вгорі",
+            "expanse above" => "простір угорі",
+            "water's surface" => "поверхню води",
+            "rock cavern" => "кам'яне склепіння",
+            _ => "стелю",
+        };
         match locale {
-            Locale::En => "You rise up, through the ceiling!",
-            Locale::Uk => "Ви здіймаєтеся вгору крізь стелю!",
+            Locale::En => format!("You rise up, through the {what}!"),
+            Locale::Uk => format!("Ви здіймаєтеся вгору крізь {uk}!"),
         }
     }
 

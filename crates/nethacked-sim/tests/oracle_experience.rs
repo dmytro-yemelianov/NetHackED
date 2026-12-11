@@ -5,17 +5,19 @@
 //! and Pw (u_init.c), ranged kills and the saved level intrinsics.
 
 use nethacked_arena::{CorpseSpecies, ItemLocation, ItemRecord};
+use nethacked_dungeon::level::DungeonLevel;
+use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_sim::oracle::{self, Draw, Trace};
+use nethacked_sim::StoredLevel;
 use nethacked_sim::{ActionAst, Buc, CharacterConfig, Coord, GameEvent, ItemClass};
 use nethacked_sim::{Direction, Gender, MonsterSpeciesId, RaceId, RoleId, SimulationWorld, Tile};
-use nethacked_types::{Alignment, Locale};
+use nethacked_types::{Alignment, BranchId, Locale};
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
 
-/// C's draws without `eatcorpse`'s (eat.c) and the arrival spot's
-/// (mkmaze.c `place_lregion`), which Rust does not make yet.
+/// C's draws without `eatcorpse`'s (eat.c), which Rust does not make yet.
 fn own_draws(t: &Trace) -> Vec<Draw> {
-    let own = |d: &Draw| !matches!(d.file(), "eat.c" | "mkmaze.c");
+    let own = |d: &Draw| d.file() != "eat.c";
     oracle::draws(t).into_iter().filter(own).collect()
 }
 
@@ -140,15 +142,29 @@ fn quaff(name: &str, buc: Buc, depth: usize) {
     let mut w = world(&t);
     w.depth = depth;
     let idx = carry(&mut w, "potion of gain level", ItemClass::Potion, buc);
-    // The cursed potion's arrival spot is Rust's (no tape): its draws are
-    // not C's `place_lregion`.
-    if !oracle::draws(&t).iter().any(|d| d.file() == "mkmaze.c") {
-        w.attach_tape(own_draws(&t));
+    if depth > 1 {
+        store_level_above(&mut w);
     }
+    w.attach_tape(own_draws(&t));
     let events = w.step_player_action(ActionAst::Quaff(idx));
     assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
     assert_eq!(lines(&events), oracle::messages(&t), "{name}: messages");
     check_end(name, &w, &t);
+}
+
+/// The scenario's level 1: lit floor everywhere with the teleport region
+/// (10,5)-(10,5) for both directions (`des.teleport_region`).
+fn store_level_above(w: &mut SimulationWorld) {
+    let mut level = DungeonLevel::new_solid(Tile::Room);
+    level.updest = Some(Rect::new(10, 5, 0, 0));
+    let stored = StoredLevel {
+        level,
+        monsters: Vec::new(),
+        items: Vec::new(),
+        unpaid_items: Vec::new(),
+    };
+    w.stored_levels
+        .push(((BranchId::DungeonsOfDoom, 1), stored));
 }
 
 #[test]
@@ -164,6 +180,47 @@ fn a_blessed_potion_of_gain_level_lands_within_the_level() {
 #[test]
 fn a_cursed_potion_of_gain_level_lifts_the_hero_to_the_level_above() {
     quaff("quaff-gain-level-cursed-dl2", Buc::Cursed, 2);
+}
+
+/// C `place_lregion` lands her in the level's teleport region, a monster
+/// there moved away (oneshot), and C `ceiling()` names what she rises
+/// through: a shop's, a temple's, or (in a corridor) a rock cavern.
+#[test]
+fn a_cursed_rise_lands_in_the_region_and_names_the_ceiling() {
+    let t = oracle::load("quaff-gain-level-cursed-dl2");
+    for (tile, room, line) in [
+        (
+            Tile::Room,
+            Some(RoomType::Shop),
+            "You rise up, through the shop's ceiling!",
+        ),
+        (
+            Tile::Room,
+            Some(RoomType::Temple {
+                alignment: Alignment::Lawful,
+            }),
+            "You rise up, through the temple's ceiling!",
+        ),
+        (Tile::Corr, None, "You rise up, through the rock cavern!"),
+    ] {
+        let mut w = world(&t);
+        w.depth = 2;
+        w.level.set_tile(HERE, tile);
+        w.level.rooms = room
+            .map(|r| Room::new(Rect::new(8, 3, 4, 4), r))
+            .into_iter()
+            .collect();
+        store_level_above(&mut w);
+        let idx = carry(
+            &mut w,
+            "potion of gain level",
+            ItemClass::Potion,
+            Buc::Cursed,
+        );
+        let events = w.step_player_action(ActionAst::Quaff(idx));
+        assert_eq!(lines(&events)[0], line);
+        assert_eq!(w.arena.actors[w.player_id].coord, HERE, "the 1x1 region");
+    }
 }
 
 #[test]

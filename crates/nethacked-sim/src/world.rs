@@ -1399,7 +1399,7 @@ impl SimulationWorld {
                 id = outer;
             }
         }
-        self.interrupt_dressing(events);
+        self.notice_theft(events);
         if self.equipment.armor.iter().any(|(_, worn)| *worn == id) {
             // Forced delayed removal of selected worn armor remains unsupported;
             // stop_donning is real, but no transfer/flee success is fabricated.
@@ -1602,54 +1602,6 @@ impl SimulationWorld {
         say(events, "Lucky for you, it didn't work!");
     }
 
-    /// Handle nurse heal (AD_HEAL)
-    pub(crate) fn handle_nurse_heal(
-        &mut self,
-        attacker: &nethacked_arena::ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) {
-        // First check if hero has armor/weapon
-        let carried = self.arena.items_carried_by(self.player_id);
-        let has_armor = carried.iter().any(|id| {
-            self.arena
-                .items
-                .get(*id)
-                .is_some_and(|it| it.class == nethacked_types::ItemClass::Armor)
-        });
-        let has_weapon = carried.iter().any(|id| {
-            self.arena
-                .items
-                .get(*id)
-                .is_some_and(|it| it.class == nethacked_types::ItemClass::Weapon)
-        });
-
-        if !has_armor && !has_weapon {
-            if self.arena.actors.get(self.player_id).is_some() {
-                let heal = self.rnd(7);
-                let mut full = false;
-                if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
-                    hero.hp = (hero.hp + heal).min(hero.max_hp);
-                    full = hero.hp == hero.max_hp;
-                }
-                say(
-                    events,
-                    &format!(
-                        "{} hits!  (I hope you don't mind.)",
-                        capitalize(&attacker.name)
-                    ),
-                );
-                if full && self.rnd(7) == 1 {
-                    if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
-                        hero.max_hp += 1;
-                    }
-                    say(events, "You feel stronger!");
-                }
-            }
-        } else {
-            say(events, "Doc, I can't help you unless you cooperate.");
-        }
-    }
-
     /// Steal Amulet/quest artifact (AD_SAMU)
     pub(crate) fn steal_hero_amulet(
         &mut self,
@@ -1660,43 +1612,6 @@ impl SimulationWorld {
             events,
             &format!("{} steals the Amulet!", capitalize(&attacker.name)),
         );
-    }
-
-    /// Exercise an attribute (for Famine)
-    pub(crate) fn exercise_attr(&mut self, attr: usize, gain: bool, events: &mut Vec<GameEvent>) {
-        if gain {
-            say(
-                events,
-                &format!(
-                    "You feel {}!",
-                    match attr {
-                        0 => "stronger",
-                        3 => "more agile",
-                        4 => "healthier",
-                        _ => "better",
-                    }
-                ),
-            );
-        } else {
-            say(
-                events,
-                &format!(
-                    "You feel {}!",
-                    match attr {
-                        0 => "weaker",
-                        3 => "less agile",
-                        4 => "sicker",
-                        _ => "worse",
-                    }
-                ),
-            );
-        }
-    }
-
-    /// More hungry (for Famine)
-    pub(crate) fn more_hungry(&mut self, amount: i32, events: &mut Vec<GameEvent>) {
-        self.player_nutrition = self.player_nutrition.saturating_sub(amount);
-        say(events, "You feel very hungry.");
     }
 }
 
@@ -1952,62 +1867,6 @@ mod eq03_losehp_differential_tests {
             differential(world_with(Some((3, 10)), 0, 20), 5, false),
             LoseHpOutcome::HeldUnhealthyForm
         );
-    }
-}
-
-/// F-HE02-10 (Famine half): the Famine caller (ad_effects.rs, A_CON) keeps
-/// the pre-HE02 `exercise_attr` helper, a documented known mismatch with C
-/// `exercise()`: same messages, no AEXE change, no extra RNG draw.
-#[cfg(test)]
-mod he02_famine_helper_tests {
-    use super::*;
-    use nethacked_types::{Attack, AttackType, DamageType, Locale};
-
-    /// Relies on three facts of the current `hero_ad_damage`: (1) the Famine
-    /// arm ignores attacker identity beyond its name, so a renamed clone of
-    /// the hero's record (with the hero's ActorId) stands in for Famine;
-    /// (2) armpro is 0 because equipment is cleared, so `hero_negates` never
-    /// negates; (3) the arm makes no draw other than that one `rn2(10)`.
-    #[test]
-    fn f_he02_10_famine_caller_output_unchanged() {
-        let mut world = SimulationWorld::new_with_seed(7);
-        world.locale = Locale::En;
-        world.equipment = Default::default();
-        world.hero.polymorph = None;
-        let mut attacker = world.arena.actors[world.player_id].clone();
-        attacker.name = "Famine".into();
-        let attack = Attack {
-            at: AttackType::Touch,
-            ad: DamageType::Famine,
-            n: 8,
-            d: 8,
-        };
-        let nutrition = world.player_nutrition;
-        let progress = world.progress.clone();
-        let mut reference_rng = world.rng.clone();
-        // hero_negates: one rn2(10) < 3 * armpro (armpro 0: never negated).
-        let _ = reference_rng.random_range(0..10u32);
-        let mut events = Vec::new();
-        let pid = world.player_id;
-        let _ = world.hero_ad_effect(&attacker, pid, &attack, 5, &mut events);
-        let texts: Vec<_> = events
-            .iter()
-            .filter_map(|e| match e {
-                GameEvent::LogMessage { text } => Some(text.as_str()),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(
-            texts,
-            [
-                "Famine reaches out, and your body shrivels!",
-                "You feel sicker!",
-                "You feel very hungry.",
-            ]
-        );
-        assert_eq!(world.progress, progress);
-        assert_eq!(world.player_nutrition, nutrition - 40);
-        assert_eq!(world.rng, reference_rng);
     }
 }
 

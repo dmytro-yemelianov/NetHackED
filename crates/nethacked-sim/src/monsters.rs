@@ -93,6 +93,10 @@ impl SimulationWorld {
             return false;
         }
         events.extend(self.monster_breathes(&mon.name, breath, pc));
+        // C dobuzz: a beam that reaches the hero stops her (stop_occupation).
+        if matches!(breath.ad, DamageType::Fire | DamageType::Cold) && self.ending.game.is_none() {
+            self.stop_occupation(events);
+        }
         if self.rn2(3) == 0 {
             let cooldown = 8 + self.rn2(18) as u8;
             if let Some(m) = self.arena.actors.get_mut(mon_id) {
@@ -140,6 +144,9 @@ impl SimulationWorld {
                 events.push(GameEvent::LogMessage {
                     text: Messages::gaze_afflicted(mon_name, &format!("{g:?}"), self.locale),
                 });
+                if g != GazeType::Paralysis {
+                    self.stop_occupation(events); // C gazemu AD_STON, AD_CONF
+                }
                 let dmg = if g == GazeType::Petrification { 30 } else { 8 };
                 let died = self.damage_hero(dmg, events);
                 if let Some(gazer) = self.arena.actors.get(mon_id).cloned().filter(|_| died) {
@@ -162,50 +169,9 @@ impl SimulationWorld {
         spell: MonsterSpell,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        self.nomul(); // C castmu: nomul(0) before the spell
         match spell {
-            MonsterSpell::SummonMonsters => {
-                let cur_count = self
-                    .arena
-                    .actors
-                    .iter()
-                    .filter(|(_, a)| !a.is_player && !a.is_dead)
-                    .count();
-                let spawn_count = nethacked_core::calculate_summon_count(cur_count, 30, 2);
-                let mut spawned = 0;
-                for neighbor in mon.coord.neighbors() {
-                    if spawned >= spawn_count {
-                        break;
-                    }
-                    if self.level.is_passable(neighbor) && self.actor_at(neighbor).is_none() {
-                        let rs = std::sync::Arc::clone(&self.ruleset);
-                        if let Some(arch) = rs.monster_by_id(MonsterSpeciesId::SKELETON) {
-                            if !nethacked_core::genocide::is_genocided(
-                                &self.genocide_registry,
-                                &arch.name,
-                                arch.glyph,
-                            ) {
-                                if let Some(mut skeleton) = rs.create_monster_record_with_context(
-                                    &arch.name,
-                                    neighbor,
-                                    self.monster_spawn_context(),
-                                    &mut self.rng,
-                                ) {
-                                    self.set_monster_malign(&mut skeleton, arch);
-                                    self.arena.spawn_actor(skeleton);
-                                    spawned += 1;
-                                }
-                            }
-                        }
-                    }
-                }
-                if spawned > 0 {
-                    events.push(GameEvent::LogMessage {
-                        text: Messages::monster_summon_incantation(&mon.name, spawned, self.locale),
-                    });
-                    return true;
-                }
-                false
-            }
+            MonsterSpell::SummonMonsters => self.summon_skeletons(mon, events),
             MonsterSpell::CurseItems => {
                 let carried = self.arena.items_carried_by(self.player_id);
                 for item_id in carried {
@@ -223,6 +189,56 @@ impl SimulationWorld {
             }
             _ => false,
         }
+    }
+
+    /// The summoning half of [`Self::cast_monster_spell`]: skeletons on the
+    /// free squares around the caster.
+    fn summon_skeletons(
+        &mut self,
+        mon: &nethacked_arena::ActorRecord,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let cur_count = self
+            .arena
+            .actors
+            .iter()
+            .filter(|(_, a)| !a.is_player && !a.is_dead)
+            .count();
+        let spawn_count = nethacked_core::calculate_summon_count(cur_count, 30, 2);
+        let mut spawned = 0;
+        for neighbor in mon.coord.neighbors() {
+            if spawned >= spawn_count {
+                break;
+            }
+            if self.level.is_passable(neighbor) && self.actor_at(neighbor).is_none() {
+                let rs = std::sync::Arc::clone(&self.ruleset);
+                if let Some(arch) = rs.monster_by_id(MonsterSpeciesId::SKELETON) {
+                    if !nethacked_core::genocide::is_genocided(
+                        &self.genocide_registry,
+                        &arch.name,
+                        arch.glyph,
+                    ) {
+                        if let Some(mut skeleton) = rs.create_monster_record_with_context(
+                            &arch.name,
+                            neighbor,
+                            self.monster_spawn_context(),
+                            &mut self.rng,
+                        ) {
+                            self.set_monster_malign(&mut skeleton, arch);
+                            self.arena.spawn_actor(skeleton);
+                            spawned += 1;
+                        }
+                    }
+                }
+            }
+        }
+        if spawned > 0 {
+            events.push(GameEvent::LogMessage {
+                text: Messages::monster_summon_incantation(&mon.name, spawned, self.locale),
+            });
+            return true;
+        }
+        false
     }
 
     /// A monster breathes its AT_BREA attack at the hero (C `breamm`

@@ -16,6 +16,14 @@
 //! the hero, and hitum exercises Dex (rn2(19)) on a hit.
 //! Bestiary combat was rebaselined again for R-sim: a death by the stoning
 //! timer ends with C's "You are a statue.", not "You turn to stone...".
+//! Arena runs and bestiary combat were rebaselined on 2026-12-11 for M2 K1.
+//! Runs: 3 of 144 games (seed 2 Healer x2, seed 3 Archaeologist) change by
+//! C gethungry's rn2(10) while asleep or fainted (Unaware); reverting that
+//! draw alone restores all four run fingerprints. Combat: 17 of 1149 fights:
+//! mhitm_ad_plys 9 ("You are frozen by the X!" and the Dex exercise draw),
+//! the nurse's mhitm_ad_heal 3, mhitm_ad_famn 3 (no negation roll, Con
+//! exercise, rn1(40, 40) hunger) and the Unaware draw during a homunculus's
+//! sleep 2. Event logs are unchanged.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -57,8 +65,8 @@ const DIRS: [Direction; 8] = [
 
 const EXPECTED_RUNS: [u64; 4] = [
     2_002_571_013_208_659_482,
-    8_028_543_051_944_927_598,
-    15_304_993_156_298_427_668,
+    635_722_981_644_621_779,
+    4_908_106_906_994_591_946,
     16_512_637_684_722_330_828,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
@@ -174,9 +182,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_103_097_645_030_658_729,
-    3_503_828_985_719_574_821,
-    18_401_652_569_446_890_190,
+    14_925_127_297_326_871_059,
+    843_011_848_827_258_192,
+    5_603_819_866_774_168_879,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

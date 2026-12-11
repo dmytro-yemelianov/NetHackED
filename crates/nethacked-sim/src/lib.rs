@@ -12,8 +12,15 @@ pub mod end;
 pub mod events;
 mod exercise;
 mod experience;
+pub mod helpless;
+mod hunger;
 mod item_lifetime;
+#[cfg(all(test, feature = "oracle"))]
+mod k1_closeout_tests;
+mod killer;
+mod lregion;
 mod memory;
+mod mhitu_effects;
 mod monster_generation;
 mod monster_turn;
 pub mod monsters;
@@ -54,6 +61,7 @@ pub use nethacked_types::{
 
 mod passive_afflictions;
 
+#[cfg(feature = "owner-runtime")]
 mod passive_metabolism;
 mod passive_regeneration;
 

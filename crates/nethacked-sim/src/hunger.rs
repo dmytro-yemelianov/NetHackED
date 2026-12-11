@@ -1,0 +1,121 @@
+//! The hero's hunger state (C eat.c newuhs, morehungry), with fainting.
+//! The per-turn hunger is `turns.rs` gethungry. C keeps `u.uhs`; here it
+//! is the state of the nutrition before the change, and FAINTED is
+//! [`SimulationWorld::fainted`].
+
+use nethacked_core::nutrition::HungerState;
+use nethacked_data::{RaceId, RoleId};
+use nethacked_i18n::Messages;
+
+use crate::attributes::Attr;
+use crate::end::{EndHow, Killer};
+use crate::events::GameEvent;
+use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::occupation::Occupation;
+use crate::world::{say, SimulationWorld};
+
+/// C `newuhs`'s `newhs`: STARVED is never computed here.
+fn hunger_state(h: i32) -> HungerState {
+    match h {
+        h if h > 1000 => HungerState::Satiated,
+        h if h > 150 => HungerState::Normal,
+        h if h > 50 => HungerState::Hungry,
+        h if h > 0 => HungerState::Weak,
+        _ => HungerState::Fainting,
+    }
+}
+
+impl SimulationWorld {
+    /// C `morehungry(num)`: nutrition down by `num`, then `newuhs(TRUE)`.
+    // C: eat.c morehungry
+    pub(crate) fn more_hungry(&mut self, num: i32, events: &mut Vec<GameEvent>) {
+        let old = self.player_nutrition;
+        self.player_nutrition = old.saturating_sub(num);
+        self.newuhs(old, true, events);
+    }
+
+    /// C `newuhs(incr)` after nutrition changed from `old`: fainting or
+    /// starving below 1, the hungry and weak lines, and a hero left without
+    /// hit points dies "from hunger and exhaustion". Nothing while eating
+    /// (C saves the state for the meal's end, which the sim does not tell).
+    // C: eat.c newuhs
+    pub(crate) fn newuhs(&mut self, old: i32, incr: bool, events: &mut Vec<GameEvent>) {
+        if matches!(self.moveloop.occupation, Some(Occupation::Eating(_))) {
+            return;
+        }
+        let (was, was_fainted) = (hunger_state(old), self.moveloop.fainted);
+        let now = hunger_state(self.player_nutrition);
+        if now == HungerState::Fainting && self.faint_or_starve(was, events) {
+            return;
+        }
+        if now == was && self.moveloop.fainted == was_fainted {
+            return;
+        }
+        self.hunger_line(now, incr, events);
+        let hp = self.arena.actors.get(self.player_id).map_or(1, |p| p.hp);
+        if hp < 1 && self.ending.game.is_none() {
+            say(events, Messages::die_from_exhaustion(self.locale));
+            events.extend(self.end_game(EndHow::Starving, Killer::by("exhaustion")));
+        }
+    }
+
+    /// C `newuhs` at FAINTING: from Weak or better, or by `rn2(20 - h/10)
+    /// >= 19`, a hero who is not helpless faints for `10 - h/10` turns;
+    /// otherwise below `-(100 + 10 * Con)` she starves. Returns whether she
+    /// starved. Deafness and `selftouch` are not modelled.
+    // C: eat.c newuhs
+    fn faint_or_starve(&mut self, was: HungerState, events: &mut Vec<GameEvent>) -> bool {
+        let h = self.player_nutrition;
+        let div = h.signum() * ((h.abs() + 5) / 10);
+        if was >= HungerState::Weak || self.rn2((20 - div) as u32) >= 19 {
+            if !self.moveloop.fainted && !self.hero_helpless() {
+                self.stop_occupation(events);
+                say(events, Messages::faint_from_hunger(self.locale));
+                let why = MultiReason::FaintedFromHunger;
+                self.nomul_helpless((10 - div) as u32, NoMoveMsg::RegainConsciousness, why);
+                self.moveloop.fainted = true;
+            }
+            return false;
+        }
+        if h >= -(100 + 10 * self.acurr(Attr::Con)) {
+            return false;
+        }
+        say(events, nethacked_i18n::t("starved", self.locale));
+        events.extend(self.end_game(EndHow::Starving, Killer::by("starvation")));
+        true
+    }
+
+    /// C `newuhs`'s HUNGRY and WEAK lines; growing hungrier stops an
+    /// occupation and a count (`end_running`).
+    // C: eat.c newuhs
+    fn hunger_line(&mut self, now: HungerState, incr: bool, events: &mut Vec<GameEvent>) {
+        let hallu = self.hero.afflictions.transient.hallucinating > 0;
+        let (h, locale) = (self.player_nutrition, self.locale);
+        let line = match now {
+            HungerState::Hungry => Messages::feel_hungry(hallu, incr, h < 145, locale),
+            HungerState::Weak => {
+                let who = self.needs_food_badly().filter(|_| incr);
+                Messages::feel_weak(hallu, incr, h < 45, who, locale)
+            }
+            _ => return,
+        };
+        say(events, line);
+        if incr && self.moveloop.occupation.is_some() {
+            self.stop_occupation(events);
+        }
+        if self.moveloop.multi > 0 {
+            self.nomul();
+        }
+    }
+
+    /// C `newuhs`: Wizards, Valkyries (`urole.name.m`) and Elves "need
+    /// food, badly".
+    fn needs_food_badly(&self) -> Option<&'static str> {
+        match self.role_id {
+            Some(RoleId::Wizard) => Some("Wizard"),
+            Some(RoleId::Valkyrie) => Some("Valkyrie"),
+            _ if self.hero_race == RaceId::Elf => Some("Elf"),
+            _ => None,
+        }
+    }
+}

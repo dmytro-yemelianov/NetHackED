@@ -1,0 +1,201 @@
+//! What C keeps beside a negative `gm.multi`: the line the hero comes round
+//! with (`gn.nomovemsg`), why she is helpless (`gm.multi_reason`) and what
+//! runs when it ends (`ga.afternmv`, here only eat.c `unfaint`). C: hack.c
+//! nomul, unmul; end.c savelife; eat.c newuhs, unfaint, is_fainted.
+
+use nethacked_i18n::Messages;
+use nethacked_types::Locale;
+use serde::{Deserialize, Serialize};
+
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+
+/// C `gn.nomovemsg` when it is neither "You wake up." nor
+/// `You_can_move_again`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum NoMoveMsg {
+    /// end.c savelife: "You survived that attempt on your life."
+    Survived,
+    /// eat.c newuhs: "You regain consciousness."
+    RegainConsciousness,
+}
+
+impl NoMoveMsg {
+    pub(crate) fn text(self, locale: Locale) -> &'static str {
+        match self {
+            NoMoveMsg::Survived => Messages::survived_attempt(locale),
+            NoMoveMsg::RegainConsciousness => Messages::regain_consciousness(locale),
+        }
+    }
+}
+
+/// C `gm.multi_reason` for the helplessness the engine names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MultiReason {
+    /// end.c savelife, any role but the Tourist.
+    CheatDeath,
+    /// end.c savelife, a Tourist.
+    ToyedWithByFate,
+    /// eat.c newuhs.
+    FaintedFromHunger,
+    /// timeout.c fall_asleep.
+    Sleeping,
+}
+
+impl MultiReason {
+    /// C's text, as the killer's ", while ..." suffix and the logfile use it.
+    pub fn text(self) -> &'static str {
+        match self {
+            MultiReason::CheatDeath => "attempting to cheat Death",
+            MultiReason::ToyedWithByFate => "being toyed with by Fate",
+            MultiReason::FaintedFromHunger => "fainted from lack of food",
+            MultiReason::Sleeping => "sleeping",
+        }
+    }
+}
+
+impl SimulationWorld {
+    /// C `is_fainted()`: the hero fainted from hunger (C `u.uhs ==
+    /// FAINTED`) and has not come round yet.
+    // C: eat.c is_fainted
+    pub fn fainted(&self) -> bool {
+        self.moveloop.fainted
+    }
+
+    /// C `gm.multi_reason` while the hero is helpless, when the engine
+    /// names it (life saving, fainting, sleep); `None` otherwise.
+    pub fn multi_reason(&self) -> Option<&'static str> {
+        let helpless = self.hero.afflictions.transient.helpless > 0;
+        self.moveloop
+            .multi_reason
+            .filter(|_| helpless)
+            .map(MultiReason::text)
+    }
+
+    /// C `nomul(-turns)` with its `nomovemsg` and `multi_reason`: the
+    /// helplessness replaces the one under way.
+    pub(crate) fn nomul_helpless(&mut self, turns: u32, msg: NoMoveMsg, why: MultiReason) {
+        self.hero.afflictions.transient.helpless = turns;
+        self.moveloop.multi = 0;
+        self.moveloop.can_move_again = false;
+        self.moveloop.nomovemsg = Some(msg);
+        self.moveloop.multi_reason = Some(why);
+    }
+
+    /// C `nomul(-turns)` whose `nomovemsg` is "You wake up." or, with
+    /// `can_move_again`, `You_can_move_again`, for no reason the engine names.
+    pub(crate) fn nomul_wake(&mut self, turns: u32, can_move_again: bool) {
+        self.hero.afflictions.transient.helpless = turns;
+        self.moveloop.can_move_again = can_move_again;
+        self.moveloop.nomovemsg = None;
+        self.moveloop.multi_reason = None;
+    }
+
+    /// C `fall_asleep(-turns, wakeup_msg)`: the hero stops, sleeps (a
+    /// longer helplessness stays, as C `nomul`) and wakes with "You wake
+    /// up." or, without `wakeup_msg`, `You_can_move_again`. Deafness is
+    /// not modelled.
+    // C: timeout.c fall_asleep
+    pub(crate) fn fall_asleep(
+        &mut self,
+        turns: u32,
+        wakeup_msg: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.stop_occupation(events);
+        let turns = self.hero.afflictions.transient.helpless.max(turns);
+        self.nomul_wake(turns, !wakeup_msg);
+        self.moveloop.multi_reason = Some(MultiReason::Sleeping);
+        self.moveloop.usleep = true;
+    }
+
+    /// C `Unaware`: helpless and unconscious (asleep or fainted).
+    // C: hack.c unconscious; eat.c is_fainted
+    pub(crate) fn unaware(&self) -> bool {
+        let ml = &self.moveloop;
+        self.hero.afflictions.transient.helpless > 0 && (ml.usleep || ml.fainted)
+    }
+
+    /// C `nh_timeout()` (timeout.c) for the hero's transient afflictions,
+    /// once per turn: counters run down and announce their end. The
+    /// helplessness is not one of them: it runs down last in the turn
+    /// ([`Self::advance_multi`]).
+    // C: timeout.c nh_timeout
+    pub(crate) fn tick_timeouts(
+        &mut self,
+        events: &mut Vec<GameEvent>,
+    ) -> nethacked_core::afflictions::AfflictionTickResult {
+        let helpless = std::mem::take(&mut self.hero.afflictions.transient.helpless);
+        let (result, cleared_blind, recovery) =
+            crate::passive_afflictions::recovery_with(&mut self.hero.afflictions, "");
+        self.hero.afflictions.transient.helpless = helpless;
+        if cleared_blind {
+            if let Some(h) = self.arena.actors.get_mut(self.player_id) {
+                h.intrinsics.blind = false;
+            }
+        }
+        events.extend(recovery);
+        result
+    }
+
+    /// C `moveloop_core`'s "when immobile, count is in turns": last in the
+    /// turn the helplessness runs down; when it ends, C `unmul` with its
+    /// `nomovemsg`.
+    // C: allmain.c moveloop_core, hack.c unmul
+    pub(crate) fn advance_multi(&mut self, events: &mut Vec<GameEvent>) {
+        if self.hero.afflictions.transient.helpless == 0 {
+            return;
+        }
+        let wake = self.wake_line();
+        let helpless = &mut self.hero.afflictions.transient.helpless;
+        *helpless -= 1;
+        if *helpless == 0 {
+            say(events, wake);
+            self.after_unmul(events);
+        }
+    }
+
+    /// The legacy owner runtime's whole affliction step.
+    #[cfg(all(test, feature = "owner-runtime"))]
+    pub(crate) fn tick_hero_afflictions(
+        &mut self,
+        events: &mut Vec<GameEvent>,
+    ) -> nethacked_core::afflictions::AfflictionTickResult {
+        let result = self.tick_timeouts(events);
+        self.advance_multi(events);
+        result
+    }
+
+    /// C `unmul` after its message, once the helplessness ran out: after
+    /// life saving a polymorphed hero is told her form; `afternmv`
+    /// (`unfaint`) runs; the message and the reason are forgotten.
+    // C: hack.c unmul
+    pub(crate) fn after_unmul(&mut self, events: &mut Vec<GameEvent>) {
+        let ml = &mut self.moveloop;
+        let survived = ml.nomovemsg.take() == Some(NoMoveMsg::Survived);
+        (ml.multi_reason, ml.usleep) = (None, false);
+        if survived {
+            if let Some(form) = self.polymorph_name() {
+                say(events, &Messages::you_are_form(&form, self.locale));
+            }
+        }
+        if self.moveloop.fainted {
+            self.unfaint(events);
+        }
+    }
+
+    /// C `unfaint`: the hero is Fainting again, not fainted, and stops
+    /// what she was doing.
+    // C: eat.c unfaint
+    fn unfaint(&mut self, events: &mut Vec<GameEvent>) {
+        self.moveloop.fainted = false;
+        self.stop_occupation(events);
+    }
+
+    pub(crate) fn polymorph_name(&self) -> Option<String> {
+        let id = self.hero.polymorph.as_ref()?.monster_id;
+        let mut defs = self.ruleset.monsters.iter();
+        let def = defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == id))?;
+        Some(def.name.clone())
+    }
+}
