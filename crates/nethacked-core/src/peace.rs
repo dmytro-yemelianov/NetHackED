@@ -13,6 +13,10 @@ pub struct PeaceMindedInput {
     pub leader_or_guardian: bool,
     /// C `msound == MS_NEMESIS` (makemon.c:2278).
     pub nemesis: bool,
+    /// C `ptr == &mons[PM_ERINYS]` (makemon.c:2280).
+    pub is_erinys: bool,
+    /// C `u.ualign.abuse` (makemon.c:2281): an erinys is peaceful iff it is 0.
+    pub hero_align_abuse: i32,
     /// C `race_peaceful(ptr)` (makemon.c:2283).
     pub race_peaceful: bool,
     /// C `race_hostile(ptr)` (makemon.c:2285).
@@ -51,14 +55,12 @@ fn sgn(x: i32) -> i32 {
 /// The deterministic part of C `peace_minded` (`makemon.c:2268-2308`), in C order:
 /// 1. `M2_PEACEFUL` -> peaceful; 2. `M2_HOSTILE` -> hostile;
 /// 3. `MS_LEADER`/`MS_GUARDIAN` -> peaceful, `MS_NEMESIS` -> hostile;
-/// 4. `race_peaceful` -> peaceful, `race_hostile` -> hostile;
-/// 5. `sgn(mal) != sgn(ual)` -> hostile;
-/// 6. `mal < A_NEUTRAL` while the hero has the Amulet -> hostile;
-/// 7. minion -> peaceful iff `record >= 0`;
-/// 8. otherwise the two-draw co-aligned roll.
-///
-/// The Erinys step (makemon.c:2280, `!u.ualign.abuse`) is not modelled: no
-/// BESTIARY entry is an Erinys.
+/// 4. the erinys -> peaceful iff `u.ualign.abuse == 0`;
+/// 5. `race_peaceful` -> peaceful, `race_hostile` -> hostile;
+/// 6. `sgn(mal) != sgn(ual)` -> hostile;
+/// 7. `mal < A_NEUTRAL` while the hero has the Amulet -> hostile;
+/// 8. minion -> peaceful iff `record >= 0`;
+/// 9. otherwise the two-draw co-aligned roll.
 pub fn peace_decision(input: &PeaceMindedInput) -> PeaceDecision {
     if input.always_peaceful {
         return PeaceDecision::Peaceful;
@@ -71,6 +73,13 @@ pub fn peace_decision(input: &PeaceMindedInput) -> PeaceDecision {
     }
     if input.nemesis {
         return PeaceDecision::Hostile;
+    }
+    if input.is_erinys {
+        return if input.hero_align_abuse == 0 {
+            PeaceDecision::Peaceful
+        } else {
+            PeaceDecision::Hostile
+        };
     }
     if input.race_peaceful {
         return PeaceDecision::Peaceful;
@@ -295,6 +304,24 @@ mod tests {
         input.is_minion = true;
         assert!(peace_minded(&input, |_| panic!("no draw")));
         input.hero_align_record = -1;
+        assert!(!peace_minded(&input, |_| panic!("no draw")));
+    }
+
+    #[test]
+    fn erinys_rule_follows_nemesis_and_precedes_race_and_alignment() {
+        // Cross-aligned, race-hostile and Amulet-carrying hero: the erinys
+        // step decides first, on `u.ualign.abuse` alone, without a draw.
+        let mut input = coaligned(10, -1, -20);
+        input.is_erinys = true;
+        input.race_hostile = true;
+        input.hero_has_amulet = true;
+        assert!(peace_minded(&input, |_| panic!("no draw")));
+        input.hero_align_abuse = 1;
+        assert!(!peace_minded(&input, |_| panic!("no draw")));
+        // Steps 1-3 still come first.
+        let mut input = coaligned(10, 1, 10);
+        input.is_erinys = true;
+        input.nemesis = true;
         assert!(!peace_minded(&input, |_| panic!("no draw")));
     }
 

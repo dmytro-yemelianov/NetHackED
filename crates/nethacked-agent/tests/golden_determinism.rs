@@ -182,9 +182,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    14_925_127_297_326_871_059,
-    843_011_848_827_258_192,
-    5_603_819_866_774_168_879,
+    5_501_656_256_937_058_615,
+    11_299_807_163_381_060_610,
+    5_303_206_496_569_799_001,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

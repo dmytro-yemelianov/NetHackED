@@ -29,6 +29,7 @@ pub(crate) fn alignment_type(a: Alignment) -> i32 {
 }
 
 /// The `peace_minded` inputs for `arch` and the given hero state.
+/// C: makemon.c peace_minded
 pub(crate) fn peace_input(
     arch: &MonsterDef,
     hero_alignment: Alignment,
@@ -41,13 +42,16 @@ pub(crate) fn peace_input(
         always_hostile: arch.always_hostile,
         leader_or_guardian: matches!(arch.msound, MonsterSound::Leader | MonsterSound::Guardian),
         nemesis: arch.msound == MonsterSound::Nemesis,
+        is_erinys: arch.id == Some(MonsterSpeciesId::ERINYS),
+        // not modelled: `u.ualign.abuse` is not tracked, so it reads 0 (unscheduled)
+        hero_align_abuse: 0,
         race_peaceful: race_peaceful(hero_race, arch.m2_race),
         race_hostile: race_hostile(hero_race, arch.m2_race),
         monster_alignment: i32::from(arch.maligntyp),
         hero_alignment: alignment_type(hero_alignment),
         hero_align_record,
         hero_has_amulet,
-        is_minion: false,
+        is_minion: arch.has_flag("minion"),
     }
 }
 
@@ -246,6 +250,80 @@ impl SimulationWorld {
                     ),
                 });
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A seed-7 world whose hero has `alignment` and alignment record `record`.
+    fn world(alignment: Alignment, record: i32) -> SimulationWorld {
+        let mut w = SimulationWorld::new_with_seed(7);
+        w.arena.actors.get_mut(w.player_id).expect("hero").alignment = alignment;
+        w.alignment_record = record;
+        w
+    }
+
+    /// C `peace_minded(&mons[species])` for the hero of `w`, with every `rn2`
+    /// bound recorded (each draw answers `n - 1`, the non-zero end).
+    fn decide(w: &SimulationWorld, species: MonsterSpeciesId) -> (bool, Vec<u32>) {
+        let def = w
+            .ruleset
+            .monster_by_id(species)
+            .expect("species in ruleset");
+        let input = peace_input(
+            def,
+            w.hero_alignment(),
+            w.hero_race,
+            w.alignment_record,
+            false,
+        );
+        let mut draws = Vec::new();
+        let peaceful = peace_minded(&input, |n| {
+            draws.push(n);
+            n - 1
+        });
+        (peaceful, draws)
+    }
+
+    /// The species with C's `M2_MINION`, from the generated monster data.
+    fn minions(w: &SimulationWorld) -> Vec<MonsterSpeciesId> {
+        let defs = MonsterSpeciesId::all().filter_map(|id| w.ruleset.monster_by_id(id));
+        defs.filter(|d| d.has_flag("minion"))
+            .filter_map(|d| d.id)
+            .collect()
+    }
+
+    // C: makemon.c peace_minded (makemon.c:2280-2281)
+    #[test]
+    fn erinys_without_abuse_is_peaceful_without_a_draw() {
+        for alignment in [Alignment::Lawful, Alignment::Neutral, Alignment::Chaotic] {
+            let mut w = world(alignment, 0);
+            assert_eq!(decide(&w, MonsterSpeciesId::ERINYS), (true, vec![]));
+            let before = w.rng.clone();
+            assert!(w.roll_spawn_peaceful(MonsterSpeciesId::ERINYS));
+            assert_eq!(w.rng, before, "makemon draws nothing for an erinys");
+        }
+    }
+
+    // C: makemon.c peace_minded (makemon.c:2298-2299)
+    #[test]
+    fn coaligned_minion_follows_the_record_without_a_draw() {
+        let w = world(Alignment::Lawful, 0);
+        assert!(minions(&w).contains(&MonsterSpeciesId::ANGEL));
+        let def = w
+            .ruleset
+            .monster_by_id(MonsterSpeciesId::ANGEL)
+            .expect("Angel");
+        assert!(def.maligntyp > 0 && def.m2_race.is_none() && !def.always_hostile);
+        for (record, peaceful) in [(0, true), (10, true), (-1, false), (-20, false)] {
+            let mut w = world(Alignment::Lawful, record);
+            assert_eq!(decide(&w, MonsterSpeciesId::ANGEL), (peaceful, vec![]));
+            let before = w.rng.clone();
+            assert_eq!(w.roll_spawn_peaceful(MonsterSpeciesId::ANGEL), peaceful);
+            assert_eq!(w.rng, before, "makemon draws nothing for a minion");
         }
     }
 }
