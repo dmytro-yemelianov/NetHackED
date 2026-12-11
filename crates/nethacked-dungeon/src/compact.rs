@@ -166,7 +166,7 @@ pub mod compact_level {
             traps: wire.traps.into_iter().collect(),
             is_dark: wire.is_dark,
             no_teleport: wire.no_teleport,
-            memory: Default::default(),
+            ..DungeonLevel::default()
         })
     }
 }

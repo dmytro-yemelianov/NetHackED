@@ -73,7 +73,7 @@ impl SimulationWorld {
             turn: self.scheduler.turn,
         });
 
-        let affliction_result = self.tick_hero_afflictions(events);
+        let affliction_result = self.tick_timeouts(events);
 
         if let Some(message) =
             crate::passive_afflictions::fatal_message(&affliction_result, self.locale)
@@ -92,6 +92,7 @@ impl SimulationWorld {
             return;
         }
         // C allmain.c:379-387: negative multi advances last, once per turn.
+        self.advance_multi(events);
         self.tick_dressing(events);
     }
 
@@ -153,18 +154,20 @@ impl SimulationWorld {
         }
     }
 
-    /// C `gethungry` each turn: a point of nutrition, then by `rn2(20)`: odd,
-    /// one more when Stressed or worse; 8, one for a worn amulet (not the
-    /// plastic imitation); 16, one for carrying the Amulet. Then `newuhs`.
-    /// Rings, Regeneration, Hunger, Conflict, Slow digestion, sleep and
-    /// forms that do not eat are not modelled.
+    /// C `gethungry` each turn: a point of nutrition (asleep or fainted,
+    /// only on `!rn2(10)`), then by `rn2(20)`: odd, one more when Stressed
+    /// or worse; 8, one for a worn amulet (not the plastic imitation); 16,
+    /// one for carrying the Amulet. Then `newuhs`. Rings, Regeneration,
+    /// Hunger, Conflict, Slow digestion and forms that do not eat are not
+    /// modelled.
     // C: eat.c gethungry
     pub(crate) fn gethungry(&mut self, events: &mut Vec<GameEvent>) {
         if self.moveloop.debug_hunger {
             return;
         }
         let old = self.player_nutrition;
-        let mut uhunger = old - 1;
+        // C: asleep or fainted, a point only one turn in ten.
+        let mut uhunger = old - i32::from(!self.unaware() || self.rn2(10) == 0);
         let accessorytime = self.rn2(20);
         let extra = match accessorytime {
             t if t % 2 == 1 => self.hero_encumbrance() > EncumbranceTier::Burdened,
@@ -176,43 +179,16 @@ impl SimulationWorld {
             _ => false,
         };
         uhunger -= i32::from(extra);
-        self.newuhs(old, uhunger, events);
-    }
-
-    /// C `newuhs` after a change of nutrition from `old` to `new`: the
-    /// hunger messages and death (the current Rust law).
-    fn newuhs(&mut self, old: i32, new: i32, events: &mut Vec<GameEvent>) {
-        use crate::passive_metabolism::{self as law, Actor};
-        let was_dead = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .is_some_and(|a| a.is_dead);
-        let actor = self.arena.actors.get(self.player_id).map(|a| Actor {
-            hp: a.hp,
-            dead: a.is_dead,
-        });
-        let con = self.acurr(crate::attributes::Attr::Con);
-        let out = law::newuhs(old, new, con, actor, self.scheduler.turn, self.locale);
-        self.player_nutrition = out.nutrition;
-        if let Some(next) = out.actor {
-            if let Some(a) = self.arena.actors.get_mut(self.player_id) {
-                a.hp = next.hp;
-                a.is_dead = next.dead;
-            }
-        }
-        events.extend(out.events);
-        self.hunger_interrupts(old, new, events);
-        if !was_dead && out.actor.is_some_and(|a| a.dead) {
-            events.extend(self.starved());
-        }
+        self.player_nutrition = uhunger;
+        self.newuhs(old, true, events);
     }
 
     /// The legacy owner runtime's hunger step: one point, no draw.
     #[cfg(all(test, feature = "owner-runtime"))]
     pub(crate) fn tick_passive_metabolism(&mut self, events: &mut Vec<GameEvent>) {
         let n = self.player_nutrition;
-        self.newuhs(n, n.saturating_sub(1), events);
+        self.player_nutrition = n.saturating_sub(1);
+        self.newuhs(n, true, events);
     }
 
     /// The legacy owner runtime's HP step.

@@ -1,8 +1,9 @@
 //! HE02-zap-exercise: C `exercise(A_STR, FALSE)` (attrib.c:486-517) with its
 //! `encumber_msg()` callback (pickup.c:1978-2019) for the wand-backfire call
 //! site (zap.c:2649). Fixtures F-HE02-01..07, 09, 10; F-HE02-08 (post-backfire
-//! ordering) is held to the B1 stage. The Famine half of F-HE02-10 lives
-//! in-crate in `world.rs` (`hero_ad_effect` is crate-private).
+//! ordering) is held to the B1 stage. The Famine half of F-HE02-10 (C
+//! `mhitm_ad_famn`'s `exercise(A_CON, FALSE)`) lives in-crate in
+//! `k1_closeout_tests.rs` (`hero_ad_effect` is crate-private).
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier::{self, *};
