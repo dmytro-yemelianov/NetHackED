@@ -101,6 +101,7 @@ archive. The reasons are in
 
 - `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
 - After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
+- After a lane's batch is merged at a gate, delete that worktree's `target/`. sccache (`~/.cargo/config.toml` `rustc-wrapper`) keeps compiled dependencies, so the next build in that lane is cheap. Check disk use with `du -sh target .worktrees/*/target`.
 - `scripts/update-goldens.py` rewrites the fingerprint arrays of `golden_determinism.rs` from the test's failure output (`--check` only reports).
 - `engine_map.py` (and so every skeleton) ends with the C definitions of the macros and `u.`/`gy.`/`svc.` fields a function uses; `engine_map.py --size --card S3,S4` prints C lines per card, to balance batches.
 - API and frontend batches start from `scripts/plan/api_map.py --flow <Command>` (key, `Command`, plan arm, `PromptKind`s, `Answer`s, `ActionAst`, sim handler); `--variant` and `--grep` list any of the four enums.
