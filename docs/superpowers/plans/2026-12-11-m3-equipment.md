@@ -367,10 +367,11 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 
 ### Task S3: Wear and take off armor (Opus, lane `sim`, after S2)
 
-**Files:** `crates/nethacked-sim/src/wear.rs` and `src/wear/` (new), `i18n/src/equipment.rs`.
+**Files:** `crates/nethacked-sim/src/wear.rs` and `src/wear/` (new), `i18n/src/equipment.rs`. Also two small fixes K1 found in sim-owned files: `experience.rs` (findings F40) and the private helper copies in `u_init.rs` and `props/timeout.rs` (T10).
 
 - [ ] Card `dowear`, `dotakeoff` and `doddoremarm`. Sheet `canwearobj`, `accessory_or_armor_on`, `armor_or_accessory_off`, `select_off`, `armoroff`, `stop_donning`, `Armor_on`/`_off`, `Boots_on`/`_off`, `Cloak_on`/`_off`, `Helmet_on`/`_off`, `Gloves_on`/`_off`, `Shield_on`/`_off`, `Shirt_on`/`_off`, `dragon_armor_handling` and `adj_abon`.
 - [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): also card and sheet `Armor_off`, `Boots_off`, `Cloak_off`, `take_off`, `do_takeoff`, `menu_remarm`, `better_not_take_that_off`, `off_msg`, `already_wearing2`, `cursed`, `toggle_stealth`, `toggle_displacement` and `wielding_corpse` (clusters M3-01, M3-02, M3-03, M3-09): they belong to this slice. Sheet `drop` for its worn-item refusal. `break_armor`, `Armor_gone` and `drop_weapon` (M3-07) are polymorph (M7); `seffect_destroy_armor` and `some_armor` (M3-12) are the scroll's (M7); `m_dowear_type` and `mon_break_armor` (M3-14) are monsters' (M5): gaps line.
+- [ ] K1's two findings: `experience.rs` drops the lines `adjust_weapon_slots` now returns on a level change (C attrib.c `adjabil`; F40): `events.extend(self.adjust_weapon_slots(old, new))`. Replace the private `is_ammo`/`is_missile` in `u_init.rs` and `is_pool` in `props/timeout.rs` with the shared helpers (`crate::weapon::{is_ammo, is_missile}`; the existing `is_pool`) (T10).
 - [ ] Every armor slot can be worn and taken off with C's slot rules, delays and texts:
   - cloak over suit;
   - shield and two-hander;
@@ -451,7 +452,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 
 ### Task K2: Wielding (Opus, lane `weapons`, after S2; merge S2's commit first)
 
-**Files:** `crates/nethacked-sim/src/wield.rs` and its directory, `src/uhitm.rs` (the two-weapon attack and the Str scaling), `i18n/src/weapons.rs`.
+**Files:** `crates/nethacked-sim/src/wield.rs` and its directory, `src/uhitm.rs` (the two-weapon attack and the Str scaling), `src/weapon.rs` and `src/skills/` (K1's), `crates/nethacked-core/src/skills.rs`, `i18n/src/weapons.rs`.
 
 - [ ] Card `dowield`, `doswapweapon`, `doquiver_core`, `dotwoweapon`, `cant_wield_corpse` and `hitum`. Sheet:
   - `ready_weapon`, `wield_ok`, `weldmsg`, `can_twoweapon`, `untwoweapon`, `uwepgone`, `uswapwepgone`, `uqwepgone`;
@@ -467,6 +468,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
   - welding.
 - [ ] `w -`, `x` (with C's swap and its time) and `Q`/`Q -` work. `WieldCount` and `QuiverCount` split the stack as `dowield` (wield.c:413-436) and `doquiver_core` (wield.c:579-640) do after a yes; A2 asks the questions.
 - [ ] `X` toggles two-weapon combat with C's checks in C's order, and melee makes the second attack as C does.
+- [ ] K1's handoff: set `BonusContext.twoweap` in `bonus_context` and in `uwep_skill_type`. Fill K1's not-modelled lines in `weapon.rs` with S2's item fields (findings F39): `oc_hitbon` in `hitval`, silver and leather against a thick hide in `dmgval`, and `bimanual` for the two-handed Str rule.
 - [ ] Str scaling (uhitm.c:1463-1469): each two-weapon hit gets `(3 * |dbon| + 2) / 4` with dbon's sign, and a two-handed melee hit `(3 * |dbon| + 1) / 2`.
 - [ ] Replace the moved `wield::wield` and `wield::quiver` bodies and the old quiver checks.
 - [ ] Tests (`crates/nethacked-sim/tests/wield_tests.rs`):
