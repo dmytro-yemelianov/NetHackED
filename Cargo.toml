@@ -22,3 +22,11 @@ members = [
     "crates/nethacked-pack",
 ]
 resolver = "2"
+
+# Build artifacts: line tables only for workspace crates (backtraces keep file:line),
+# no debug info for dependencies. Cuts target/ size and link time; behaviour is unchanged.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
