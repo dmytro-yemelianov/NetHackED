@@ -51,6 +51,9 @@ pub(super) fn parse_m3_action(n: &str, name: &str, args: &ActionArgs) -> Result<
         "swap" => ActionAst::Swap,
         "twoweapon" => ActionAst::TwoWeapon,
         "throw" => throw(args, item()?, &mut words)?,
+        "stage" => {
+            return Err("stage needs a session in dev mode (AgentSession::step_named)".into())
+        }
         "enhance" => ActionAst::Enhance(skill(args.text.as_deref().unwrap_or(""))?),
         _ => return Err(format!("Unknown action '{name}'")),
     };

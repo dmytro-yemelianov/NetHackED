@@ -164,7 +164,6 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
             }
             Ok(ActionAst::Wish(text.clone()))
         }
-        "stage" => Err("stage needs a session in dev mode (AgentSession::step_named)".into()),
         "engrave" => Ok(ActionAst::Engrave {
             text: args.text.clone().unwrap_or_else(|| "Elbereth".to_string()),
             medium: EngravingMedium::Dust(1),

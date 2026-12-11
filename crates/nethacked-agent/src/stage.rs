@@ -21,7 +21,7 @@ use nethacked_arena::ItemLocation;
 use nethacked_core::skills::{next_level, practice_needed_to_advance};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::Prop;
-use nethacked_sim::{normalize_wish_name, Coord};
+use nethacked_sim::{normalize_wish_name, Coord, SimulationWorld};
 use nethacked_types::{Buc, RingHand, Skill, SkillLevel};
 use serde::Deserialize;
 
@@ -216,37 +216,8 @@ impl AgentSession {
 
     fn apply_stage(&mut self, st: Stage) -> Result<(), String> {
         let w = self.world_mut();
-        let pid = w.player_id;
         for it in &st.items {
-            let name = normalize_wish_name(&it.name);
-            let buc = parse_buc(it.buc.as_deref())?;
-            let mut rec = w
-                .ruleset
-                .create_item_record(&name, ItemLocation::CarriedBy(pid), buc)
-                .ok_or_else(|| format!("unknown item '{}'", it.name))?;
-            let qty = it.qty.unwrap_or(1);
-            if qty > 1 {
-                rec.weight = rec.weight.saturating_mul(qty);
-                rec.quantity = qty;
-            }
-            if let Some(spe) = it.spe {
-                rec.enchantment = spe;
-            }
-            let id = w.arena.spawn_item(rec);
-            match it.worn.as_deref().map(parse_worn).transpose()? {
-                None => {}
-                Some(Worn::Wield) => w.set_uwep(Some(id)),
-                Some(Worn::Quiver) => w.set_uquiver(Some(id)),
-                Some(Worn::Armor) => w
-                    .don_for_staging(id, None)
-                    .map_err(|e| format!("{}: {e}", it.name))?,
-                Some(Worn::Ring(h)) => w
-                    .don_for_staging(id, Some(h))
-                    .map_err(|e| format!("{}: {e}", it.name))?,
-                Some(Worn::Amulet) => w
-                    .don_for_staging(id, None)
-                    .map_err(|e| format!("{}: {e}", it.name))?,
-            }
+            add_item(w, it)?;
         }
         w.find_ac();
         for p in &st.intrinsics {
@@ -256,56 +227,102 @@ impl AgentSession {
                 w.set_itimeout(prop, i64::from(t));
             }
         }
-        if let Some(sk) = &st.skills {
-            for (k, v) in sk {
-                if k == "slots" {
-                    w.hero.skills.available_slots = v.as_u64().unwrap_or(0) as u8;
-                    continue;
-                }
-                let skill: Skill = crate::commands::m3::skill(k)?;
-                let level = parse_level(v.as_str().unwrap_or(""))?;
-                let tree = &mut w.hero.skills;
-                tree.skills.insert(skill, level);
-                // Room to advance, and the practice that earns it.
-                let want = next_level(level);
-                if tree.max.get(&skill).is_none_or(|m| (*m as u8) < want as u8) {
-                    tree.max.insert(skill, want);
-                }
-                tree.advance
-                    .insert(skill, practice_needed_to_advance(level));
-            }
+        for (k, v) in st.skills.iter().flatten() {
+            set_skill(w, k, v)?;
         }
-        if let Some(n) = st.level {
-            let n = n.max(1);
-            if let Some(p) = w.arena.actors.get_mut(pid) {
-                p.level = n as _;
-            }
-            w.progress.exp = nethacked_sim::progress::newuexp(n - 1) as _;
-        }
-        if let Some(hp) = st.hp {
-            if let Some(p) = w.arena.actors.get_mut(pid) {
-                p.hp = hp as _;
-                if (p.max_hp as u64) < u64::from(hp) {
-                    p.max_hp = hp as _;
-                }
-            }
-        }
-        let here = w.arena.actors.get(pid).map(|p| p.coord).ok_or("no hero")?;
+        set_vitals(w, st.level, st.hp);
         for m in &st.monsters {
-            let at = offset(here, m.dx, m.dy).ok_or("off the map")?;
-            // A fixed stream of its own: the world's RNG is not touched.
-            let mut rng = nethacked_sim::default_rng();
-            let mut rec = w
-                .ruleset
-                .create_monster_record(&m.name, at, &mut rng)
-                .ok_or_else(|| format!("unknown monster '{}'", m.name))?;
-            rec.is_peaceful = m.peaceful;
-            w.arena.spawn_actor(rec);
+            add_monster(w, m)?;
         }
         w.update_memory();
         self.last_events.clear();
         Ok(())
     }
+}
+
+/// One staged item: carried, then worn or wielded through the engine.
+fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
+    let name = normalize_wish_name(&it.name);
+    let buc = parse_buc(it.buc.as_deref())?;
+    let loc = ItemLocation::CarriedBy(w.player_id);
+    let mut rec = w
+        .ruleset
+        .create_item_record(&name, loc, buc)
+        .ok_or_else(|| format!("unknown item '{}'", it.name))?;
+    let qty = it.qty.unwrap_or(1);
+    if qty > 1 {
+        rec.weight = rec.weight.saturating_mul(qty);
+        rec.quantity = qty;
+    }
+    if let Some(spe) = it.spe {
+        rec.enchantment = spe;
+    }
+    let id = w.arena.spawn_item(rec);
+    let don = |w: &mut SimulationWorld, hand| {
+        w.don_for_staging(id, hand)
+            .map_err(|e| format!("{}: {e}", it.name))
+    };
+    match it.worn.as_deref().map(parse_worn).transpose()? {
+        None => {}
+        Some(Worn::Wield) => w.set_uwep(Some(id)),
+        Some(Worn::Quiver) => w.set_uquiver(Some(id)),
+        Some(Worn::Armor | Worn::Amulet) => don(w, None)?,
+        Some(Worn::Ring(h)) => don(w, Some(h))?,
+    }
+    Ok(())
+}
+
+/// `skills.slots`, or one skill's level with room and practice to advance.
+fn set_skill(w: &mut SimulationWorld, k: &str, v: &serde_json::Value) -> Result<(), String> {
+    if k == "slots" {
+        w.hero.skills.available_slots = v.as_u64().unwrap_or(0) as u8;
+        return Ok(());
+    }
+    let skill: Skill = crate::commands::m3::skill(k)?;
+    let level = parse_level(v.as_str().unwrap_or(""))?;
+    let tree = &mut w.hero.skills;
+    tree.skills.insert(skill, level);
+    // Room to advance, and the practice that earns it.
+    let want = next_level(level);
+    if tree.max.get(&skill).is_none_or(|m| (*m as u8) < want as u8) {
+        tree.max.insert(skill, want);
+    }
+    tree.advance
+        .insert(skill, practice_needed_to_advance(level));
+    Ok(())
+}
+
+/// XL (with the exp that level starts at) and HP.
+fn set_vitals(w: &mut SimulationWorld, level: Option<u32>, hp: Option<u32>) {
+    let pid = w.player_id;
+    if let Some(n) = level {
+        let n = n.max(1);
+        if let Some(p) = w.arena.actors.get_mut(pid) {
+            p.level = n as _;
+        }
+        w.progress.exp = nethacked_sim::progress::newuexp(n - 1) as _;
+    }
+    if let (Some(hp), Some(p)) = (hp, w.arena.actors.get_mut(pid)) {
+        p.hp = hp as _;
+        if (p.max_hp as u64) < u64::from(hp) {
+            p.max_hp = hp as _;
+        }
+    }
+}
+
+/// One staged monster, placed from the hero's cell.
+fn add_monster(w: &mut SimulationWorld, m: &StageMonster) -> Result<(), String> {
+    let here = w.hero_coord();
+    let at = offset(here, m.dx, m.dy).ok_or("off the map")?;
+    // A fixed stream of its own: the world's RNG is not touched.
+    let mut rng = nethacked_sim::default_rng();
+    let mut rec = w
+        .ruleset
+        .create_monster_record(&m.name, at, &mut rng)
+        .ok_or_else(|| format!("unknown monster '{}'", m.name))?;
+    rec.is_peaceful = m.peaceful;
+    w.arena.spawn_actor(rec);
+    Ok(())
 }
 
 fn offset(c: Coord, dx: i32, dy: i32) -> Option<Coord> {

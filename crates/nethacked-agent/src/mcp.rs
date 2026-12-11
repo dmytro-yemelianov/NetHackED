@@ -196,6 +196,14 @@ fn step_tool() -> Value {
     })
 }
 
+/// A fresh default game; dev mode stays as it was.
+fn reset_keeping_dev(session: &mut AgentSession, seed: u64) -> Result<(), String> {
+    let dev = session.dev();
+    *session = AgentSession::new(seed)?;
+    session.set_dev(dev);
+    Ok(())
+}
+
 fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<String, String> {
     match name {
         "nethacked_get_observation" => {
@@ -226,9 +234,7 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
         "nethacked_render_map" => Ok(crate::ascii::render_ascii_map(session.world())),
         "nethacked_reset_game" => {
             let seed = args.get("seed").and_then(|v| v.as_u64()).unwrap_or(42);
-            let dev = session.dev();
-            *session = AgentSession::new(seed)?;
-            session.set_dev(dev);
+            reset_keeping_dev(session, seed)?;
             let obs = session.get_observation();
             Ok(serde_json::to_string_pretty(&obs).unwrap_or_default())
         }

@@ -11,6 +11,18 @@ pub struct TuiArgs {
     pub stage: Option<String>,
 }
 
+/// A `--pack` value: a path, else an installed pack id.
+fn resolve_pack(val: &str) -> Result<std::path::PathBuf, String> {
+    let pb = std::path::PathBuf::from(val);
+    if pb.exists() {
+        return Ok(pb);
+    }
+    nethacked_pack::default_packs_dir()
+        .and_then(|d| nethacked_pack::resolve_installed(&d, val))
+        .map(|p| p.path)
+        .ok_or_else(|| format!("Rule pack not found: {val} (not a path or installed pack id)"))
+}
+
 pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
     let mut locale = Locale::En;
     let mut seed = None;
@@ -43,25 +55,11 @@ pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
                 }
             }
             "--pack" => {
-                if let Some(val) = args.get(i + 1) {
-                    let pb = std::path::PathBuf::from(val);
-                    let resolved = if pb.exists() {
-                        pb
-                    } else {
-                        nethacked_pack::default_packs_dir()
-                            .and_then(|d| nethacked_pack::resolve_installed(&d, val))
-                            .map(|p| p.path)
-                            .ok_or_else(|| {
-                                format!(
-                                    "Rule pack not found: {val} (not a path or installed pack id)"
-                                )
-                            })?
-                    };
-                    pack_path = Some(resolved);
-                    i += 1;
-                } else {
-                    return Err("--pack requires a file path or installed pack id".into());
-                }
+                let val = args
+                    .get(i + 1)
+                    .ok_or("--pack requires a file path or installed pack id")?;
+                pack_path = Some(resolve_pack(val)?);
+                i += 1;
             }
             "--dev" => dev = true,
             "--stage" => {
