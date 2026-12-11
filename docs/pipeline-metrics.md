@@ -64,3 +64,21 @@ Total wall 368 min over 13 agents; whole-workspace test runs: 8.
 - edit: 4 min (1%)
 - oracle: 0 min (0%)
 - other: 41 min (11%)
+
+## Batches after the engine map (2026-12-11, gate 1 and the Commands batch)
+
+Generated with `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since 2026-12-11T15 --json`. "Navigation" here is model time before reading engine code plus the code reads themselves.
+
+| Batch | Model | C lines (`engine_map.py --size`) | Wall min | Output tokens | Graph calls | First `.rs` edit | Navigation | Notes |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| Effects (S5+S6) | opus | ~2,000 | 35.6 | 329k | 0 | 10.6 | 27% | |
+| Weapons (K2+K3) | opus | ~4,600 | 83.6 | 700k | 9 | 8.2 | 28% | |
+| Wear (S3+S4) | opus | ~4,300 | 151 | 814k | 12 | 13.6 | 65% | the critical path of wave 1 |
+| F54 repair | opus | small | 16.6 | 58k | 0 | 4.2 | 13% | engine map in the brief |
+| Commands (A1+A2) | opus | 527 | 186.6 | 624k | 0 | 15.4 | 20% | about 44 min waiting on a cold full check that ran beside another cold full check in the main checkout |
+
+What these say:
+- The engine map works for C ports (F54: first edit at 4 minutes) but not for API work, whose code paths are key → command → prompt → action. `scripts/plan/api_map.py --flow` now covers that path; the frontend batches start from it.
+- Batch size must come from `engine_map.py --size`: Wear (about 4,300 C lines) took four times as long as Effects (about 2,000).
+- Do not run a full check in the main checkout while a batch builds: on 10 cores two cold workspace builds roughly doubled the batch's wait. Gates run the full check after the batches end.
+- The disk had filled to 98% (about 121 GB of `target/` across worktrees). sccache, a lighter dev profile (`Cargo.toml` `[profile.dev]`) and deleting a lane's `target/` after its merge brought the main `target/` from 46 GB to 6.7 GB.

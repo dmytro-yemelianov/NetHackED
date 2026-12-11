@@ -120,18 +120,22 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 
 | ID | Where | Problem | Kind | Status |
 |---|---|---|---|---|
-| A1 | agent GraphQL | `expected_item` hard-coded to `None`: `quivercount` cannot work there | api | slice A2 |
-| A2 | wasm `step` | One string cannot carry `quivercount`'s item token | api | slice A2 |
-| A3 | agent `Answer` | No answer carries a count typed at an item prompt (C `GETOBJ_ALLOWCNT`, invent.c:1936-1950) | api | slice A2 |
+| A1 | agent GraphQL | `expected_item` hard-coded to `None`: `quivercount` cannot work there | api | fixed 5388c21/91dd12c (M3 Commands) |
+| A2 | wasm `step` | One string cannot carry `quivercount`'s item token | api | agent side fixed 91dd12c; wasm TEXT_ACTIONS in W2 |
+| A3 | agent `Answer` | No answer carries a count typed at an item prompt (C `GETOBJ_ALLOWCNT`, invent.c:1936-1950) | api | fixed 5388c21/91dd12c (M3 Commands) |
 | A4 | agent `PromptKind::YesNo` | No default letter, so C's "(q)"/"(n)" suffix is not shown | api | open |
-| A5 | agent MCP `STEP_ACTIONS` | The schema enum lacks the M3 action names; dispatch accepts them anyway | api | slice A1 |
+| A5 | agent MCP `STEP_ACTIONS` | The schema enum lacks the M3 action names; dispatch accepts them anyway | api | fixed 5388c21/91dd12c (M3 Commands) |
 | A6 | sim `ItemDef.oprop` | Saved under the old key `worn_property` (serde rename) so ruleset hashes do not change | api | open (decide at M3 review) |
 | A7 | sim `experience.rs` `fn uhp` | Private, so a skeleton outside that module cannot read `u.uhp` through the map | api | gate 1 (make it `pub(crate)`) |
 | A8 | sim | C names with no engine counterpart, so skeletons keep `todo!` there: `levl[x][y].typ` and terrain constants; `m_at`, `t_at`, `sobj_at`, `u_at`, `isok`, `on_level`, `which_armor`, `carried`; `cansee`, `canseemon`, `canspotmon`; `u.uswallow`, `u.ustuck`, `u.usteed`, `u.utraptype`, `u.uz`, `u.dx`/`u.dy`, `u.umoved`, `u.usleep`, `u.uenpeak`, `u.ulevelpeak`, `u.mh`/`u.mhmax`; `mtmp->data`, `mtmp->mtrapped`, `mons[PM_X]`, `DEADMONSTER`, `nohands`, `verysmall`, `is_rider`; `Monnam`/`mon_nam`, `body_part`, `hliquid`, `Role_if`, `disp.botl` (list in scripts/plan/SKELETON.md) | api | open (each lands with the slice that ports its first user; then add it to c_rust_map.toml) |
-| A9 | sim `warnings()`, `canspotself()` (props/effects.rs:205-238) | Computed, but no frontend draws the warning digits or hides an unseen hero | api | Commands batch (A1/A2), then Terminal and Browser |
-| A10 | sim `pickup_question()` | C's burden question before `,`; the engine never asks it, the caller must (n or q means no `PickUp`) | api | Commands batch (A2) |
+| A9 | sim `warnings()`, `canspotself()` (props/effects.rs:205-238) | Computed, but no frontend draws the warning digits or hides an unseen hero | api | agent screen fixed 5388c21; drawing in T1/W1 |
+| A10 | sim `pickup_question()` | C's burden question before `,`; the engine never asks it, the caller must (n or q means no `PickUp`) | api | fixed 5388c21/91dd12c (M3 Commands) |
 | A11 | sim owner runtime `default_commands.rs:971, 992` | The owner runtime's Fire still runs the old InventoryAction::Fire and its Throw is Unsupported; the engine's dofire and throw are not reached there | api | open (owner runtime is behind the off-by-default feature) |
-| A12 | agent `Command::Throw` | Still answers not_yet; the engine's `throw` and `fireassist` plans need A2's prompts | api | Commands batch (A2) |
+| A12 | agent `Command::Throw` | Still answers not_yet; the engine's `throw` and `fireassist` plans need A2's prompts | api | fixed 5388c21/91dd12c (M3 Commands) |
+| A13 | dofire (dothrow.c:432) | agent `f` arm | Asks the direction before fire-assist's swap and wield; C asks after them | api | task R |
+| A14 | sim quiver action | `ActionAst::Quiver` | Knows only the verb "ready", so `f`'s refill line lacks C's "You ready:" | api | task R |
+| A15 | sim `take_off_delay` pending field | private | "You continue disrobing." is never shown | api | task R |
+| F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | later M4 |
 
 ## Oracle limits (not bugs)
 

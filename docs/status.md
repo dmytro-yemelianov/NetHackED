@@ -25,16 +25,16 @@ Reports: `~/.cache/nethacked-m3/reports/`.
 | S4 | sim | Opus | done | | rings, amulets, eyewear; batch Wear; a416e45 |
 | K1 | weapons | Opus | done | 3231c5e | C skills over the real pack, practice, `#enhance` in the engine, `hitval`/`dmgval`; `enhance` trace replays; goldens moved (bare hands, blessed vs undead, two-hander dice; revert restores 16) |
 | K2 | weapons | Opus | done | | wielding; batch Weapons (K2→K3), after S2; cf7dedf |
-| A1 | agent | Opus | todo | | wear, put on, take off all, see-worn; batch Commands (A1→A2), after gate 1 |
-| T1 | terminal | Sonnet | todo | | wear and put on; after A1 |
-| W1 | browser | Sonnet | todo | | wear and put on; after A1 |
+| A1 | agent | Opus | done | | wear, put on, take off all, see-worn; batch Commands (A1→A2), after gate 1; 5388c21 |
+| T1 | terminal | Sonnet | running | | wear and put on; after A1 |
+| W1 | browser | Sonnet | running | | wear and put on; after A1 |
 | Gate 1 | | | done | | merged · Cw · pushed · CI · next-wave cards re-checked; 4a6e376, 269ec9e, 8722cbb |
 | S5 | effects | Opus | done | | property effects; batch Effects (S5→S6), parallel to Wear; 55ac7fe |
 | S6 | effects | Opus | done | | encumbrance; batch Effects; adeb62a |
 | K3 | weapons | Opus | done | | throwing and firing; batch Weapons; 726cd9f, 2f5590e |
-| A2 | agent | Opus | todo | | #enhance, throw, fire, questions; batch Commands |
-| T2 | terminal | Sonnet | todo | | weapons; after A2 |
-| W2 | browser | Sonnet | todo | | weapons; after A2 |
+| A2 | agent | Opus | done | | #enhance, throw, fire, questions; batch Commands; 91dd12c, 0723d37 |
+| T2 | terminal | Sonnet | running | | weapons; after A2 |
+| W2 | browser | Sonnet | running | | weapons; after A2 |
 | Gate 2 | | | todo | | merged · Cw · pushed · CI |
 | R | | Fable | todo | | Workflow review (find, then refute), repairs, PR |
 | V | orchestrator | | todo | | release v0.6.0 |
