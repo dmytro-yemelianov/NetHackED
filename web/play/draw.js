@@ -55,7 +55,7 @@ function cellRole(cell) {
 
 // C's two status lines, fitted and localized by the engine.
 export function statusLines() {
-  const [l1, l2] = JSON.parse(state.session.statusJson(state.showTime, false)).lines;
+  const [l1, l2] = JSON.parse(state.session.statusJson(state.showTime, state.showExp)).lines;
   return [state.packLabel ? `${l1}  [${state.packLabel}]` : l1, l2];
 }
 

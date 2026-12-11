@@ -20,9 +20,10 @@ export const STR = {
     inventory: 'Inventory',
     anyKey: '(press any key)',
     helpTitle: 'NetHackED keys   (#name runs a command by name, Esc cancels a prompt)',
-    helpTail: '? this help  F2 system  F3 palette  F4 effects  F8 turn counter  (any key: next)',
+    helpTail: '? this help  F2 system  F3 palette  F4 effects  F8 turn counter  F9 experience  (any key: next)',
     unknown: (k) => `Unknown command '${k}'.  (? for help)`,
     packFail: (e) => `Could not load pack: ${e}`,
+    saveFail: (e) => `Could not store the save: ${e}`,
   },
   uk: {
     tagline: 'NetHackED — класичний NetHack на Rust і WebAssembly',
@@ -37,9 +38,10 @@ export const STR = {
     inventory: 'Інвентар',
     anyKey: '(натисніть будь-яку клавішу)',
     helpTitle: 'Клавіші NetHackED   (#назва — команда за назвою, Esc скасовує запит)',
-    helpTail: '? довідка  F2 система  F3 палітра  F4 ефекти  F8 лічильник ходів  (будь-яка клавіша: далі)',
+    helpTail: '? довідка  F2 система  F3 палітра  F4 ефекти  F8 лічильник ходів  F9 досвід  (будь-яка клавіша: далі)',
     unknown: (k) => `Невідома команда '${k}'.  (? — довідка)`,
     packFail: (e) => `Не вдалося завантажити набір правил: ${e}`,
+    saveFail: (e) => `Не вдалося зберегти гру: ${e}`,
   },
 }[LANG];
 

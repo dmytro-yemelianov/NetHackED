@@ -63,6 +63,12 @@ impl WasmGameSession {
         serde_json::to_string(&self.session.welcome()).unwrap_or_default()
     }
 
+    /// C's two lines around a save, in order: "Saving..." then "Be seeing you...".
+    #[wasm_bindgen(js_name = saveLinesJson)]
+    pub fn save_lines_json(&self) -> String {
+        serde_json::to_string(&self.session.save_lines()).unwrap_or_default()
+    }
+
     /// tty `--More--`, localized.
     #[wasm_bindgen(js_name = moreLabel)]
     pub fn more_label(&self) -> String {
@@ -109,5 +115,7 @@ mod tests {
         assert_eq!(s.more_label(), "--More--");
         assert_eq!(s.empty_inventory_text(), "Not carrying anything.");
         assert!(s.welcome_json().contains('T'));
+        let lines: Vec<String> = serde_json::from_str(&s.save_lines_json()).unwrap();
+        assert_eq!(lines, ["Saving...", "Be seeing you..."]);
     }
 }

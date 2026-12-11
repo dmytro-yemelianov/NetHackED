@@ -4,8 +4,8 @@
 
 import { wasm, BASE, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
-import { STR, ROLES } from './strings.js';
-import { beginEnd, KEYMAP, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
+import { COLS, STR, ROLES } from './strings.js';
+import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
@@ -36,16 +36,17 @@ async function newGame(roleIdx) {
   state.messages = [];
   state.prev = null;
   if (!state.message) {
-    state.message = JSON.parse(state.session.welcomeJson()).join(' ');
+    greet(JSON.parse(state.session.welcomeJson()));
   }
   state.mode = 'play';
 }
 
 // F2 / F3 / F4: display system, palette, visual effects (pixel renderer only).
 function onDisplayKey(key) {
-  if (key === 'F8') {
-    state.showTime = !state.showTime;
-    try { localStorage.setItem('nethacked.time', state.showTime ? '1' : '0'); } catch { /* storage unavailable */ }
+  if (key === 'F8' || key === 'F9') {
+    const flag = key === 'F8' ? 'showTime' : 'showExp';
+    state[flag] = !state[flag];
+    try { localStorage.setItem(key === 'F8' ? 'nethacked.time' : 'nethacked.exp', state[flag] ? '1' : '0'); } catch { /* storage unavailable */ }
     draw();
     return true;
   }
@@ -74,16 +75,16 @@ function keyOf(e) {
 // Continue a saved game: the save is deleted once restored (C `dorecover`
 // removes the file); a refused restore shows the engine's message.
 function continueGame(name) {
-  const bytes = readSave(name);
   try {
+    const bytes = readSave(name);
     const r = wasm.restoreSave(bytes);
     forgetSave(name);
     state.session = r.take();
-    state.message = JSON.parse(r.greetingJson()).join(' ');
     setEndContext(state.session);
     state.over = null;
     state.messages = [];
     state.prev = null;
+    greet(JSON.parse(r.greetingJson()));
     state.pickMessage = '';
     state.mode = 'play';
   } catch (e) {
@@ -99,15 +100,20 @@ function pickKey(key) {
   if (i >= 0 && i < ROLES.length && key.length === 1) newGame(i).then(draw);
 }
 
-function openPages(pages) {
-  [state.overlay, ...state.overlayRest] = pages;
+function openHelp(pages) {
+  openPages(pages);
   state.mode = 'overlay';
+}
+
+// Engine lines as top-line pages, --More-- between them (C `update_topl`).
+function greet(lines) {
+  showPages(JSON.parse(state.session.packJson(JSON.stringify(lines), COLS)), false);
 }
 
 function playKey(key) {
   state.message = '';
-  const cmd = KEYMAP[key];
-  if (!cmd && key === '?') openPages(helpPages());
+  const cmd = commandOf(key);
+  if (!cmd && key === '?') openHelp(helpPages());
   else if (!cmd && key === '#') startExt();
   else if (cmd) runCommand(cmd);
   else if (key !== 'Escape') state.message = STR.unknown(keyLabel(key));
@@ -118,14 +124,16 @@ function modalKey(key) {
     // --More--: any key advances.
     state.messages.shift();
     if (!state.messages.length && state.mode === 'over') beginEnd();
+  } else if (state.mode === 'saved') {
+    endGame();
+    state.pickMessage = state.bye;
   } else if (state.mode === 'over') beginEnd();
   else if (state.mode === 'ended') {
     if (key === 'd') downloadDumplog(state.over.dumplog, state.over.name);
     else endGame();
   } else if (state.mode === 'overlay') {
-    state.overlay = state.overlayRest.shift() ?? null;
-    if (!state.overlay) state.mode = 'play';
-  } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') state.overlay = null;
+    if (!nextPage()) state.mode = 'play';
+  } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') nextPage();
   else if (state.mode === 'prompt') (state.pending.ext ? extKey : promptKey)(key);
   else return false;
   return true;
@@ -168,7 +176,7 @@ if (pixel) {
   requestAnimationFrame(loop);
 }
 
-try { state.showTime = localStorage.getItem('nethacked.time') !== '0'; } catch { /* storage unavailable */ }
+try { state.showTime = localStorage.getItem('nethacked.time') !== '0'; state.showExp = localStorage.getItem('nethacked.exp') === '1'; } catch { /* storage unavailable */ }
 const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
 draw();

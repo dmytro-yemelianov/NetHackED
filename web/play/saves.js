@@ -10,20 +10,25 @@ export function saves() {
   }
 }
 
+// Returns null when stored, else the browser's reason.
 export function writeSave(name, bytes) {
   let bin = '';
   for (const b of bytes) bin += String.fromCharCode(b);
   try {
     localStorage.setItem(PREFIX + name, btoa(bin));
-    return true;
-  } catch {
-    return false;
+    return null;
+  } catch (e) {
+    return String(e.message || e);
   }
 }
 
 export function readSave(name) {
-  const bin = atob(localStorage.getItem(PREFIX + name) || '');
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  try {
+    const bin = atob(localStorage.getItem(PREFIX + name) || '');
+    return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  } catch {
+    return new Uint8Array(0); // not base64: the engine refuses it with its own message
+  }
 }
 
 export function forgetSave(name) {
