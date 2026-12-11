@@ -82,6 +82,8 @@ def tool_kind(name, inp):
         return "read:docs"
     if name in ("Read", "Grep", "Glob"):
         return "read:code"
+    if name.startswith("mcp__codebase-memory"):
+        return "graph"
     if name in ("ToolSearch", "TaskOutput", "Monitor", "TaskStop"):
         return "harness"
     return "tool:" + name
@@ -136,6 +138,7 @@ def analyse(path):
     first_rs_edit = None
     tokens = 0
     tool_calls = 0
+    graph_calls = 0
     ws_runs = 0
     for i, ev in enumerate(events):
         kind, when = ev[0], ev[1]
@@ -155,6 +158,8 @@ def analyse(path):
                 u = uses.get(cid)
                 if u and u[1] == "check:workspace-tests":
                     ws_runs += 1
+                if u and u[1] == "graph":
+                    graph_calls += 1
                 if u and u[1] == "edit:code" and first_rs_edit is None:
                     first_rs_edit = when
         if i == 0:
@@ -195,6 +200,7 @@ def analyse(path):
         if first_rs_edit else None,
         "workspace_test_runs": ws_runs,
         "tool_calls": tool_calls,
+        "graph_calls": graph_calls,
         "output_tokens": tokens,
         "buckets_min": {k: round(v / 60, 1) for k, v in buckets.most_common()},
         "model_before_min": {k: round(v / 60, 1) for k, v in model_by.most_common()},
@@ -246,8 +252,8 @@ def main():
         return
     heads = [g for g, _ in GROUPS]
     print("| agent | model | start | wall | " + " | ".join(heads)
-          + " | ws test runs | to 1st .rs edit | tool calls | out tokens |")
-    print("|" + "---|" * (4 + len(heads) + 4))
+          + " | ws test runs | to 1st .rs edit | graph calls | tool calls | out tokens |")
+    print("|" + "---|" * (4 + len(heads) + 5))
     tot = collections.Counter()
     for r in rows:
         g = grouped(r["buckets_min"])
@@ -258,7 +264,7 @@ def main():
         print(f"| {r['desc']} | {r['model']} | {r['start'][5:16]} | {r['wall_min']} | "
               + " | ".join(f"{g[h]:.0f}" for h in heads)
               + f" | {r['workspace_test_runs']} | {r['to_first_rs_edit_min']} | "
-              f"{r['tool_calls']} | {r['output_tokens']} |")
+              f"{r['graph_calls']} | {r['tool_calls']} | {r['output_tokens']} |")
     if rows and tot["wall"]:
         print()
         print(f"Total wall {tot['wall']:.0f} min over {len(rows)} agents; whole-workspace test runs: {tot['ws']}.")

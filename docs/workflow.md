@@ -99,9 +99,11 @@ archive. The reasons are in
 
 ## Checks
 
+- `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
 - Worker: its targeted tests, `cargo fmt`, and `cargo clippy -p <crate>
   --all-targets -- -D warnings` for each crate it touched.
 - Full gate: CI, once per wave, on the milestone branch.
+- Models (design Part 2, owner's rule): porting C into the engine on Opus; frontends, tools and mechanical work (moving readers, fixture values, compile fixes) on Sonnet; wave chores on Haiku. Fable only for planning, or a review when the owner asks for it.
 - Review: once per milestone, by a model that wrote none of the code.
 
 ## Report

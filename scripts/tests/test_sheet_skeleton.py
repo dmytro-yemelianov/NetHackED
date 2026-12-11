@@ -90,7 +90,7 @@ class Base(unittest.TestCase):
 
     def skel(self, sheet, mech=("adjattrib", "adjabil")):
         meta, events = sk.read_sheet(sheet)
-        return sk.skeleton(meta, events, self.msgs, mech)
+        return sk.skeleton(meta, events, self.msgs, mech, None)
 
     def code(self, sheet):
         """Skeleton lines without their trailing C comments."""
@@ -184,7 +184,7 @@ class FormatTests(Base):
         meta, events = sk.read_sheet(PLAIN_SHEET, "pluslvl")
         meta["file"] = "x.c"
         code = [re.sub(r" // .*$", "", ln).strip()
-                for ln in sk.skeleton(meta, events, self.msgs, {"adjabil"}) if ln[:2] != "//"]
+                for ln in sk.skeleton(meta, events, self.msgs, {"adjabil"}, None) if ln[:2] != "//"]
         self.assertIn('msg!(You_feel, "more experienced.");', code)
         self.assertIn('todo!("set u.ulevel");', code)
         self.assertIn("adjabil(todo!());", code)
@@ -217,7 +217,7 @@ class ClangTests(Base):
         (src / "src" / "h.c").write_text(C_SRC)
         meta, events = sk.extended_sheet("h.c:h", str(src), None)
         self.assertEqual((meta["file"], meta["line"], meta["params"]), ("h.c", 3, [("n", "int")]))
-        code = [re.sub(r" // .*$", "", ln).strip() for ln in sk.skeleton(meta, events, {}, ()) if ln[:2] != "//"]
+        code = [re.sub(r" // .*$", "", ln).strip() for ln in sk.skeleton(meta, events, {}, (), None) if ln[:2] != "//"]
         self.assertIn("let mut num = n;", code)
         self.assertIn("num = (if self.rn2(4) != 0 { 1 } else { self.rnd(6) });", code)
         self.assertIn("} else if num > 3 && self.rn2(3) == 0 {", code)
@@ -235,7 +235,7 @@ class ClangTests(Base):
         (src / "src" / "k.c").write_text('#include "m.h"\nvoid\nk(void)\n{\n    losehp(HALF(rn1(5, 10)));\n}\n')
         meta, events = sk.extended_sheet("k.c:k", str(src), None)
         self.assertTrue(all(3 <= ln <= 6 for ln, _, _ in events))  # nothing located in the header
-        code = [re.sub(r" // .*$", "", ln).strip() for ln in sk.skeleton(meta, events, {}, ()) if ln[:2] != "//"]
+        code = [re.sub(r" // .*$", "", ln).strip() for ln in sk.skeleton(meta, events, {}, (), None) if ln[:2] != "//"]
         self.assertEqual("\n".join(code).count("self.rn1(5, 10)"), 1)
 
 
