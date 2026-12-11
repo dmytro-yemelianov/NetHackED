@@ -40,8 +40,7 @@ impl SimulationWorld {
     /// leader catching the quest artifact (M7); the heavy iron ball and a
     /// boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
     /// on a non-weapon, M4); a potion's `potionhit` (M7); taming with food
-    /// (`tamedog`, M5-20); `u.uhitinc` (rings of increase accuracy, S5);
-    /// `passive_obj` (U-20); `cutworm` (U-08).
+    /// (`tamedog`, M5-20); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
         &mut self,
@@ -101,8 +100,9 @@ impl SimulationWorld {
     }
 
     /// The to-hit base of a missile at `mon` before the die (dothrow.c
-    /// thitmonst: Luck, AC, level, Dex, distance, gloves, the target's
-    /// size and speed, an Elf against an orc).
+    /// thitmonst: Luck, AC, the rings of increase accuracy, level, Dex,
+    /// distance, gloves, the target's size and speed, an Elf against an
+    /// orc).
     fn thitmonst_tmp(
         &mut self,
         mon: ActorId,
@@ -115,7 +115,8 @@ impl SimulationWorld {
             .actors
             .get(self.player_id)
             .map_or(1, |p| p.level as i32);
-        let mut tmp = -1 + self.player_luck + self.defender_ac(mon, defender) + level;
+        let mut tmp =
+            -1 + self.player_luck + self.defender_ac(mon, defender) + self.progress.uhitinc + level;
         let dex = self.acurr(Attr::Dex);
         tmp += match dex {
             ..4 => -3,

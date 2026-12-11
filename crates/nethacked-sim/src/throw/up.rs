@@ -52,8 +52,8 @@ impl SimulationWorld {
     /// (vault, temple, shop: M5); a potion's `potionhit`, a cream pie's or
     /// venom's blinding and "You've got it all over your face!" (M7); an
     /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
-    /// missile through a xorn hero (M7); `u.udaminc` (S5); the rubber hose,
-    /// bag of tricks and sacks of `harmless_missile` (M6).
+    /// missile through a xorn hero (M7); the rubber hose, bag of tricks and
+    /// sacks of `harmless_missile` (M6).
     // C: dothrow.c toss_up
     pub(crate) fn toss_up(
         &mut self,
@@ -163,6 +163,10 @@ impl SimulationWorld {
         if dmg > 1 && less_damage {
             dmg = 1;
         }
+        if dmg > 0 {
+            dmg += self.progress.udaminc;
+        }
+        // beware negative rings of increase damage
         dmg = dmg.max(0);
         if self.half_physical_damage() {
             dmg = (dmg + 1) / 2;
