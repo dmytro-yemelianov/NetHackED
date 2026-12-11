@@ -135,6 +135,21 @@ The rest of M3 runs in big batches, not slice by slice. One agent runs two cards
 - Shared files: Wear and Effects both add texts to `i18n/src/equipment.rs` (each in its own block at the end; the orchestrator joins them) and both touch `actions/stairs.rs` (Wear only `dodown`, Effects only `doup`).
 - From M4 on, a milestone is planned as batches of call-graph clusters (`docs/parity/call-clusters.md`), and each batch starts from generated skeletons with C expressions already mapped to the engine (a new map file, task T-M).
 
+### Engine map before each batch (after the gate 1 metrics, 2026-12-11)
+
+Measured: in the first three batches the Opus agents made 2, 0 and 0 calls to the code graph. They found their way with grep and Read, which took about a third of their time, the same as single slices. Two causes:
+- The graph tools are deferred, so an agent has to load them with ToolSearch first, while grep is always at hand.
+- The batch prompts were contradictory: they said to `git grep '// C:'` first and to ask the graph "before you grep".
+
+From the Commands batch on:
+1. **Scout (Sonnet, about 5 minutes).** Before an Opus batch starts, a Sonnet agent writes `~/.cache/nethacked-m3/maps/<batch>.md`. For every C function, field and macro the batch's cards name, it gives:
+   - the engine file:line and symbol that holds it, or "none";
+   - the callers to change.
+
+   It finds these through the graph (`search_graph`, `trace_path`, `get_code_snippet`) and `// C:` citations, and checks each line against the merged code.
+2. **The Opus prompt starts from the map.** It names the map file and says to edit at those places, and to use grep or the graph only for what the map lacks. Its first tool call loads the graph tools: `ToolSearch select:mcp__codebase-memory-mcp__search_graph,mcp__codebase-memory-mcp__trace_path,mcp__codebase-memory-mcp__get_code_snippet`.
+3. **Each gate checks.** At each gate, `python3 scripts/plan/pipeline_metrics.py <subagents dir> --match "M3 batch"` reports graph calls and time to the first `.rs` edit per agent. Targets: first edit under 5 minutes, finding the way under 20% of the time.
+
 ## Review Focus
 
 Inputs the spec implies and a person will hit. Each has a test in the task in brackets.
