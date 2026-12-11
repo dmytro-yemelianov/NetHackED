@@ -5,7 +5,6 @@
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
 
-use nethacked_core::ac::ArmorSlot;
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::magic::SpellKind;
 use nethacked_data::{ItemKindId as K, WornMask};
@@ -21,9 +20,14 @@ use crate::filters::{self, is_worn, otyp, worn_stuff};
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
 use crate::session::AgentSession;
 
+mod enhance;
 mod m3;
 mod remarm;
+mod weapons;
 mod worn;
+
+pub(crate) use enhance::skill_lines;
+pub(crate) use weapons::fired;
 
 type Arm = Result<Plan, Reply>;
 
@@ -47,7 +51,8 @@ impl AgentSession {
             Command::Offer => self.offer(answers),
             Command::Quiver => self.quiver(answers),
             Command::Engrave => self.engrave(answers),
-            Command::Fire => toward(w, "fire", "", answers, |_, d| ActionAst::Fire(d)),
+            Command::Fire => self.fire(answers),
+            Command::Throw => self.throw(answers),
             Command::Kick => toward(w, "kick", "", answers, |c, _| ActionAst::Kick(c)),
             Command::Open => toward(w, "open", never_mind, answers, |c, _| {
                 ActionAst::OpenDoor(c)
@@ -64,21 +69,8 @@ impl AgentSession {
     /// C `getobj` for a query whose `-` mimes: the carried index picked.
     fn pick(&self, cmd: &str, q: &ItemQuery, answers: &mut Answers) -> Result<usize, Reply> {
         match ask_item(self, cmd, q, answers)? {
-            ItemPick::Index(index) => Ok(index),
+            ItemPick::Index(index) | ItemPick::Count(index, _) => Ok(index),
             ItemPick::Hands => Err(refuse("")),
-        }
-    }
-
-    // C: wield.c dowield -> ready_weapon
-    fn wield(&self, answers: &mut Answers) -> Arm {
-        let w = self.world();
-        match ask_item(self, "wield", &filters::WIELD, answers)? {
-            ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Wield(index))),
-            ItemPick::Hands if w.uwep().is_some() => Ok(Plan::Act(ActionAst::WieldHands)),
-            ItemPick::Hands => {
-                let gloves = w.worn_in(ArmorSlot::Gloves).is_some();
-                Err(refuse(Messages::already_empty_handed(gloves, w.locale)))
-            }
         }
     }
 
@@ -163,6 +155,21 @@ impl AgentSession {
         }
     }
 
+    /// `,`: C `lift_object`'s "Continue?" before a lift that would strain
+    /// the hero more ([`SimulationWorld::pickup_question`]); `n` and `q`
+    /// lift nothing and take no time. Not modelled: the menu of several
+    /// floor objects (M4), where `n` skips one and `q` stops.
+    // C: pickup.c lift_object
+    pub(crate) fn pickup(&self, answers: &mut Answers) -> Arm {
+        let Some(question) = self.world().pickup_question() else {
+            return Ok(Plan::Act(ActionAst::PickUp));
+        };
+        match weapons::ynq("pickup", question, answers)? {
+            'y' => Ok(Plan::Act(ActionAst::PickUp)),
+            _ => Ok(Plan::Show(Vec::new())),
+        }
+    }
+
     // C: pray.c dosacrifice (floor corpses are not offered)
     fn offer(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
@@ -175,30 +182,6 @@ impl AgentSession {
         }
         let index = self.pick("offer", &filters::OFFER, answers)?;
         Ok(Plan::Act(ActionAst::Sacrifice(index)))
-    }
-
-    // C: wield.c dowieldquiver -> doquiver_core("ready")
-    fn quiver(&self, answers: &mut Answers) -> Arm {
-        let w = self.world();
-        let ids = carried_ids(w);
-        if ids.is_empty() {
-            return Err(refuse(Messages::nothing_to_ready(w.locale)));
-        }
-        let quivered = w.uquiver().is_some();
-        let hands = if quivered {
-            Fit::Suggest
-        } else {
-            Fit::Downplay
-        };
-        let q = ItemQuery {
-            hands,
-            ..filters::READY
-        };
-        match ask_item(self, "quiver", &q, answers)? {
-            ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Quiver(ids[index]))),
-            ItemPick::Hands if quivered => Ok(Plan::Act(ActionAst::QuiverEmpty)),
-            ItemPick::Hands => Err(refuse(Messages::no_ammo_readied_already(w.locale))),
-        }
     }
 
     // C: engrave.c doengrave. Every stylus writes in the dust: the medium of
@@ -265,8 +248,6 @@ fn at_self(w: &SimulationWorld, cmd: &str, dir: Direction) -> Option<Reply> {
     match cmd {
         // C: dokick.c dokick
         "kick" if level => Some(refuse("")),
-        // C: dothrow.c throw_obj
-        "fire" if dir == Direction::None => Some(refuse(Messages::throw_at_yourself(loc))),
         // C: lock.c doclose
         "close" if level => Some(refuse(Messages::you_are_in_the_way(loc))),
         _ => None,

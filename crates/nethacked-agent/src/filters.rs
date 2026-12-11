@@ -25,11 +25,20 @@ const fn query(
         fit,
         prompt_always,
         hands,
+        allow_count: false,
+    }
+}
+
+/// C `GETOBJ_ALLOWCNT`: a count may come with the letter.
+const fn counted(q: ItemQuery) -> ItemQuery {
+    ItemQuery {
+        allow_count: true,
+        ..q
     }
 }
 
 pub(crate) const DROP: ItemQuery = query("drop", any_obj_ok, true, Fit::Exclude);
-pub(crate) const WIELD: ItemQuery = query("wield", wield_ok, true, Fit::Suggest);
+pub(crate) const WIELD: ItemQuery = counted(query("wield", wield_ok, true, Fit::Suggest));
 pub(crate) const WEAR: ItemQuery = query("wear", wear_ok, false, Fit::Exclude);
 pub(crate) const PUT_ON: ItemQuery = query("put on", puton_ok, false, Fit::Exclude);
 pub(crate) const TAKE_OFF: ItemQuery = query("take off", takeoff_ok, false, Fit::Exclude);
@@ -42,7 +51,17 @@ pub(crate) const RUB: ItemQuery = query("rub", rub_ok, false, Fit::Exclude);
 pub(crate) const OFFER: ItemQuery = query("sacrifice", offer_ok, false, Fit::Exclude);
 /// C `ready_ok(NULL)` downplays `-` with nothing quivered; the quiver
 /// command suggests it otherwise.
-pub(crate) const READY: ItemQuery = query("ready", ready_ok, true, Fit::Downplay);
+/// C `doquiver_core(verb)`'s getobj: `-` is suggested while something is
+/// quivered.
+pub(crate) const fn ready_query(verb: &'static str, quivered: bool) -> ItemQuery {
+    let hands = if quivered {
+        Fit::Suggest
+    } else {
+        Fit::Downplay
+    };
+    counted(query(verb, ready_ok, true, hands))
+}
+pub(crate) const THROW: ItemQuery = counted(query("throw", throw_ok, true, Fit::Exclude));
 pub(crate) const STYLUS: ItemQuery = query("write with", stylus_ok, true, Fit::Suggest);
 
 /// C `P_BOW`..`P_CROSSBOW`, the launcher skills.
@@ -101,6 +120,13 @@ impl Obj<'_> {
     }
 }
 
+/// C `pair_of(obj)`: lenses, gloves and boots.
+pub(crate) fn pair_of(w: &SimulationWorld, id: ItemId) -> bool {
+    let def = w.arena.items.get(id).and_then(|i| w.ruleset.item(&i.name));
+    let slot = def.and_then(|d| d.armor.as_ref()).map(|a| a.slot);
+    otyp(w, id) == Some(K::LENSES) || matches!(slot, Some(ArmorSlot::Gloves | ArmorSlot::Boots))
+}
+
 /// Worn as armor or an accessory (C `W_ARMOR | W_ACCESSORY`).
 pub(crate) fn is_worn(w: &SimulationWorld, id: ItemId) -> bool {
     let mask = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
@@ -157,7 +183,8 @@ fn ready_ok(w: &SimulationWorld, index: usize) -> Fit {
     let Some(o) = obj(w, index) else {
         return Fit::Exclude;
     };
-    if w.uwep() == Some(o.id) {
+    let twoweap_swap = w.uswapwep() == Some(o.id) && w.worn().twoweap();
+    if w.uwep() == Some(o.id) || twoweap_swap {
         return if o.item.quantity == 1 {
             Fit::Downplay
         } else {
@@ -165,16 +192,55 @@ fn ready_ok(w: &SimulationWorld, index: usize) -> Fit {
         };
     }
     if o.is_ammo() {
-        // C ammo_and_launcher(obj, uwep)
-        let launcher = w.uwep().and_then(|id| w.arena.items.get(id));
-        let launcher = launcher.and_then(|l| w.ruleset.item(&l.name)?.id);
-        let skill = launcher.and_then(item_skill);
-        let fits = matches!((skill, o.skill()), (Some((l, false)), Some((a, true))) if l == a);
+        let fits = ammo_and_launcher(w, o.id, w.uwep()) || ammo_and_launcher(w, o.id, w.uswapwep());
         return if fits { Fit::Suggest } else { Fit::Downplay };
     }
     match o.item.class {
         _ if o.is_launcher() => Fit::Downplay,
         C::Weapon | C::Coin => Fit::Suggest,
+        _ => Fit::Downplay,
+    }
+}
+
+/// C `ammo_and_launcher(ammo, launcher)`: the launcher's skill is the
+/// ammunition's.
+pub(crate) fn ammo_and_launcher(w: &SimulationWorld, ammo: ItemId, l: Option<ItemId>) -> bool {
+    let skill = |id: ItemId| otyp(w, id).and_then(item_skill);
+    let launcher = l.filter(|l| w.arena.items.get(*l).is_some_and(|i| i.class == C::Weapon));
+    let is_ammo = w
+        .arena
+        .items
+        .get(ammo)
+        .is_some_and(|i| matches!(i.class, C::Weapon | C::Gem))
+        && skill(ammo).is_some_and(|(s, neg)| neg && LAUNCHER_SKILLS.contains(&s));
+    let pair = (skill(ammo), launcher.and_then(skill));
+    is_ammo && matches!(pair, (Some((a, true)), Some((l, false))) if a == l)
+}
+
+// C: dothrow.c throw_ok. Every curse counts as known (C `bknown`, M4), as
+// for `A`; not modelled: Mjollnir (M7).
+fn throw_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index) else {
+        return Fit::Exclude;
+    };
+    if w.welded(Some(o.id)) {
+        return Fit::Downplay;
+    }
+    let wielded = w.uwep() == Some(o.id);
+    if (wielded && o.is(&[K::AKLYS])) || o.is(&[K::BOOMERANG]) {
+        return Fit::Suggest;
+    }
+    let twoweap_swap = w.uswapwep() == Some(o.id) && w.worn().twoweap();
+    if o.item.quantity == 1 && (wielded || twoweap_swap) {
+        return Fit::Downplay;
+    }
+    let uslinging =
+        w.uwep().and_then(|u| otyp(w, u)).and_then(item_skill) == Some(("sling", false));
+    match o.item.class {
+        C::Coin => Fit::Suggest,
+        C::Weapon if !uslinging => Fit::Suggest,
+        C::Gem if uslinging => Fit::Suggest,
+        // not modelled: a boulder for a throws_rocks form (M7)
         _ => Fit::Downplay,
     }
 }

@@ -79,20 +79,7 @@ impl AgentSession {
                 let ids = carried_ids(w).into_iter().filter(|id| tool_in_use(w, *id));
                 (ids.collect(), None, Messages::not_using_any_tools(loc))
             }
-            // C: invent.c doprinuse
-            _ => {
-                let ids: Vec<_> = carried_ids(w)
-                    .into_iter()
-                    .filter(|id| in_use(w, *id))
-                    .collect();
-                if ids.is_empty() {
-                    return Ok(Plan::Tell(vec![
-                        Messages::not_wearing_or_wielding(loc).into()
-                    ]));
-                }
-                let hands = w.uwep().is_none();
-                return in_use_page(w, cmd, &ids, None, hands, answers);
-            }
+            _ => return doprinuse(w, cmd, answers),
         };
         match ids.as_slice() {
             [] => Ok(Plan::Tell(vec![none.into()])),
@@ -193,6 +180,20 @@ fn in_use_page(
         text: String::new(),
         kind: PromptKind::Page { lines },
     }))
+}
+
+// C: invent.c doprinuse
+fn doprinuse(w: &SimulationWorld, cmd: Command, answers: &mut Answers) -> Arm {
+    let ids: Vec<_> = carried_ids(w)
+        .into_iter()
+        .filter(|id| in_use(w, *id))
+        .collect();
+    if ids.is_empty() {
+        let none = Messages::not_wearing_or_wielding(w.locale);
+        return Ok(Plan::Tell(vec![none.into()]));
+    }
+    let hands = w.uwep().is_none();
+    in_use_page(w, cmd, &ids, None, hands, answers)
 }
 
 /// C's command name of a see-worn command.

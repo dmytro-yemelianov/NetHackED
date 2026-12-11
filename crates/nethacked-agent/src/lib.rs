@@ -24,6 +24,7 @@ pub mod mcp;
 pub mod messages;
 mod naming;
 pub mod observation;
+mod queue;
 mod rip;
 pub mod rpc;
 pub mod save;

@@ -158,6 +158,9 @@ pub enum Answer {
     Text(String),
     Menu(Vec<usize>),
     Cancel,
+    /// An item letter with the count typed before it (C `getobj`'s
+    /// digits); only an item prompt whose command allows a count takes it.
+    ItemCount(char, u32),
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -210,6 +213,12 @@ pub(crate) fn refuse(message: impl Into<String>) -> Reply {
 pub(crate) enum Plan {
     /// Step the world once.
     Act(ActionAst),
+    /// Step the world once per action, in turn, in one `Done` (C's canned
+    /// command queue, queue.rs); `shotlimit` is `f`'s count prefix.
+    Queue {
+        steps: Vec<ActionAst>,
+        shotlimit: Option<u32>,
+    },
     /// Pass no time; show these lines.
     Show(Vec<String>),
     /// Pass no time; show these lines and keep them in the ring.
@@ -229,7 +238,9 @@ impl AgentSession {
         }
         let count = std::mem::take(&mut self.count);
         let repeat = if repeats(&cmd, answers) { count } else { 0 };
+        self.prefix = count;
         let reply = self.run(cmd, answers, repeat);
+        self.prefix = 0;
         if matches!(reply, Reply::Ask(_)) {
             self.count = count;
         }
@@ -245,6 +256,7 @@ impl AgentSession {
         }
         match plan {
             Ok(Plan::Act(action)) => self.act_counted(action, count),
+            Ok(Plan::Queue { steps, shotlimit }) => self.act_queue(steps, shotlimit),
             Ok(Plan::Tell(messages)) => {
                 self.remember_lines(&messages);
                 self.show(messages)
@@ -311,7 +323,7 @@ impl AgentSession {
             Command::Move(dir) => act(ActionAst::Move(dir)),
             Command::Wait => act(ActionAst::Wait),
             Command::Search => act(ActionAst::Search),
-            Command::Pickup => act(ActionAst::PickUp),
+            Command::Pickup => self.pickup(answers),
             Command::Up => self.climb(answers),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),
@@ -359,6 +371,7 @@ const ZAP: ItemQuery = ItemQuery {
     fit: zap_ok,
     prompt_always: false,
     hands: Fit::Exclude,
+    allow_count: false,
 };
 
 // C: zap.c zap_ok

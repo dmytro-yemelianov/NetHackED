@@ -1,0 +1,318 @@
+//! The weapon commands' prompts: `w` and `Q` with C's stack questions
+//! (wield.c `dowield`, `doquiver_core`), `t` with getobj's count (dothrow.c
+//! `dothrow`) and `f` with its empty-quiver question and fire-assist
+//! (dothrow.c `dofire`). What C checks after the prompts (the wielded
+//! weapon, a weld, worn armor, the split of a counted stack) the engine's
+//! step says.
+
+use nethacked_core::ac::ArmorSlot;
+use nethacked_core::inventory::EncumbranceTier;
+use nethacked_data::{item_skill_id, ItemKindId as K, MonsterDef, MonsterSize};
+use nethacked_i18n::{Messages, Stack};
+use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_types::{Buc, Direction, ItemClass, ItemId, Skill};
+
+use super::Arm;
+use crate::command::{ask_direction, refuse, Answer, Plan, Prompt, PromptKind, Reply};
+use crate::filters::{self, is_worn, otyp, pair_of};
+use crate::getobj::{ask_item, carried_ids, Answers, ItemPick};
+use crate::naming::{is_ammo, obj_name};
+use crate::session::AgentSession;
+
+/// C `invlet_basic`: the letters a split-off part can take.
+const INVLET_BASIC: usize = 52;
+
+/// The answer to C's stack questions.
+enum Choice {
+    /// `y` to the first: split part of the stack off.
+    Split,
+    /// `y` to the second: the whole object.
+    Whole,
+    /// Anything else: the command ends here.
+    Keep(Plan),
+}
+
+impl AgentSession {
+    // C: wield.c dowield
+    pub(super) fn wield(&self, answers: &mut Answers) -> Arm {
+        let w = self.world();
+        if cantwield(w) {
+            return Err(refuse(Messages::dont_be_ridiculous(w.locale)));
+        }
+        let ids = carried_ids(w);
+        let (index, count) = match ask_item(self, "wield", &filters::WIELD, answers)? {
+            ItemPick::Hands if w.uwep().is_some() => return Ok(Plan::Act(ActionAst::WieldHands)),
+            ItemPick::Hands => {
+                let gloves = w.worn_in(ArmorSlot::Gloves).is_some();
+                return Err(refuse(Messages::already_empty_handed(gloves, w.locale)));
+            }
+            ItemPick::Index(i) => (i, 0),
+            ItemPick::Count(i, count) => (i, count),
+        };
+        let id = ids[index];
+        if count > 0 {
+            return Ok(Plan::Act(ActionAst::WieldCount { item: index, count }));
+        }
+        if w.uquiver() != Some(id) || w.welded(w.uwep()) {
+            return Ok(Plan::Act(ActionAst::Wield(index)));
+        }
+        Ok(
+            match stack_question(w, Stack::Readied, id, "wield", answers)? {
+                Choice::Split => Plan::Act(ActionAst::WieldCount {
+                    item: index,
+                    count: 1,
+                }),
+                Choice::Whole => Plan::Act(ActionAst::Wield(index)),
+                Choice::Keep(plan) => plan,
+            },
+        )
+    }
+
+    // C: wield.c dowieldquiver -> doquiver_core("ready")
+    pub(super) fn quiver(&self, answers: &mut Answers) -> Arm {
+        Ok(match self.ready("ready", answers)? {
+            Ok(action) => Plan::Act(action),
+            Err(plan) => plan,
+        })
+    }
+
+    /// C `doquiver_core(verb)`: `Ok` is the quiver action to send, `Err`
+    /// ends the command.
+    // C: wield.c doquiver_core
+    fn ready(
+        &self,
+        verb: &'static str,
+        answers: &mut Answers,
+    ) -> Result<Result<ActionAst, Plan>, Reply> {
+        let w = self.world();
+        let ids = carried_ids(w);
+        if ids.is_empty() {
+            return Err(refuse(Messages::nothing_to_ready(w.locale)));
+        }
+        let q = filters::ready_query(verb, w.uquiver().is_some());
+        let cmd = if verb == "ready" { "quiver" } else { verb };
+        let (index, count) = match ask_item(self, cmd, &q, answers)? {
+            ItemPick::Hands if w.uquiver().is_some() => return Ok(Ok(ActionAst::QuiverEmpty)),
+            ItemPick::Hands => return Err(refuse(Messages::no_ammo_readied_already(w.locale))),
+            ItemPick::Index(i) => (i, 0),
+            ItemPick::Count(i, count) => (i, count),
+        };
+        let id = ids[index];
+        if count > 0 {
+            return Ok(Ok(ActionAst::QuiverCount { item: id, count }));
+        }
+        let quan = w.arena.items.get(id).map_or(1, |i| i.quantity);
+        let stack = match () {
+            _ if w.uquiver() == Some(id) => None,
+            // The engine says "You cannot ready that!"; only `ready` is its verb.
+            _ if is_worn(w, id) && verb != "ready" => {
+                return Err(refuse(Messages::cannot_wield_that(verb, w.locale)))
+            }
+            _ if w.uwep() == Some(id) && !w.welded(Some(id)) => Some(Stack::Wielded),
+            _ if w.uswapwep() == Some(id) => Some(Stack::Alternate(w.worn().twoweap())),
+            _ => None,
+        };
+        let Some(stack) = stack else {
+            return Ok(Ok(ActionAst::Quiver(id)));
+        };
+        Ok(match stack_question(w, stack, id, "quiver", answers)? {
+            Choice::Split => Ok(ActionAst::QuiverCount {
+                item: id,
+                count: quan - 1,
+            }),
+            Choice::Whole => Ok(ActionAst::Quiver(id)),
+            Choice::Keep(plan) => Err(plan),
+        })
+    }
+
+    /// `t`: getobj with `throw_ok`, a count allowed, then the direction.
+    /// The count prefix is C's `shotlimit`; a count at the prompt throws
+    /// that many of the stack. The engine says `canletgo`'s and
+    /// `throw_obj`'s lines, the hero's own spot among them.
+    // C: dothrow.c dothrow
+    pub(super) fn throw(&self, answers: &mut Answers) -> Arm {
+        let w = self.world();
+        if !ok_to_throw(w) {
+            return Ok(Plan::Act(engine_refusal()));
+        }
+        let (item, count) = match ask_item(self, "throw", &filters::THROW, answers)? {
+            ItemPick::Index(i) => (i, None),
+            ItemPick::Count(i, count) => (i, Some(count)),
+            ItemPick::Hands => return Err(refuse("")),
+        };
+        let shotlimit = count.or((self.prefix > 0).then_some(self.prefix));
+        match ask_direction("throw", w.locale, answers)? {
+            Some(dir) => Ok(Plan::Act(ActionAst::Throw {
+                item,
+                shotlimit,
+                dir,
+            })),
+            None => Err(refuse("")),
+        }
+    }
+
+    /// `f`: throw the quivered item, or the wielded aklys. With nothing
+    /// quivered C says so and asks `doquiver_core("fire")`; fire-assist's
+    /// swap and wield run before the throw ([`Plan::Queue`]). The direction
+    /// is asked here, before them (C asks it when the queued `f` runs).
+    // C: dothrow.c dofire
+    pub(super) fn fire(&self, answers: &mut Answers) -> Arm {
+        let w = self.world();
+        let loc = w.locale;
+        if !ok_to_throw(w) {
+            return Ok(Plan::Act(engine_refusal()));
+        }
+        let uwep = w.uwep();
+        let aklys = uwep.is_some_and(|u| otyp(w, u) == Some(K::AKLYS));
+        let quiver = w.uquiver();
+        let mut steps = Vec::new();
+        if quiver.is_none() && !aklys {
+            let applied = uwep.is_some_and(|u| applies(w, u));
+            if applied {
+                // not modelled: use_pole, use_whip (apply, M7)
+                return Err(refuse(Messages::not_yet(loc)));
+            }
+            if w.fireassist(Direction::None).is_some() {
+                // C queues `x`, then `f`, which applies the polearm (M7)
+                return Ok(Plan::Act(ActionAst::Swap));
+            }
+            answers.say(Messages::have_no_ammunition(loc));
+            match self.ready("fire", answers)? {
+                Ok(ActionAst::QuiverEmpty) => return Ok(Plan::Act(ActionAst::QuiverEmpty)),
+                Ok(action) => steps.push(action),
+                Err(plan) => return Ok(plan),
+            }
+        }
+        let Some(dir) = ask_direction("fire", loc, answers)? else {
+            return Err(refuse(""));
+        };
+        // C throw_obj: the hero's own spot, when nothing is queued first
+        let thrown = steps.is_empty().then(|| fired(w)).flatten();
+        if thrown.is_some() && dir == Direction::None && w.fireassist(dir).is_none() {
+            return Err(refuse(Messages::throw_at_yourself(loc)));
+        }
+        steps.push(ActionAst::Fire(dir));
+        let shotlimit = (self.prefix > 0).then_some(self.prefix);
+        Ok(Plan::Queue { steps, shotlimit })
+    }
+}
+
+/// C's stack questions (wield.c:410-438, 575-604, 612-644): split part off
+/// a stack of more than one, else confirm the whole object; `q` ends with
+/// nothing said, any other refusal says the object stays.
+fn stack_question(
+    w: &SimulationWorld,
+    stack: Stack,
+    id: ItemId,
+    cmd: &str,
+    answers: &mut Answers,
+) -> Result<Choice, Reply> {
+    let loc = w.locale;
+    let named = obj_name(w, id);
+    let (name, quan) = (named.obj().name, named.obj().quan);
+    let question = if quan > 1 && room(w) && splittable(w, id) {
+        match ynq(
+            cmd,
+            Messages::split_question(stack, name, quan, loc),
+            answers,
+        )? {
+            'q' => return Ok(Choice::Keep(Plan::Show(Vec::new()))),
+            'y' => return Ok(Choice::Split),
+            _ => Messages::all_instead(stack, loc).to_string(),
+        }
+    } else {
+        Messages::instead_question(stack, quan != 1 || pair_of(w, id), loc)
+    };
+    if ynq(cmd, question, answers)? != 'y' {
+        // not modelled: a shopkeeper's unpaid weapon (C `Shk_Your`, M5)
+        let line = Messages::stack_stays(stack, name, quan, loc);
+        return Ok(Choice::Keep(Plan::Tell(vec![line])));
+    }
+    Ok(Choice::Whole)
+}
+
+/// C `ynq(qbuf)`; a cancel is `q`. What was said before shows first.
+pub(super) fn ynq(cmd: &str, text: String, answers: &mut Answers) -> Result<char, Reply> {
+    match answers.take() {
+        None => {
+            let said: String = answers.said().iter().map(|l| format!("{l}  ")).collect();
+            Err(Reply::Ask(Prompt {
+                id: format!("yn_function:{cmd}"),
+                text: format!("{said}{text}"),
+                kind: PromptKind::YesNo {
+                    choices: "ynq".into(),
+                },
+            }))
+        }
+        Some(Answer::YesNo(c)) => Ok(*c),
+        Some(Answer::Cancel) => Ok('q'),
+        Some(_) => Err(refuse("")),
+    }
+}
+
+/// C `inv_cnt(FALSE) < invlet_basic`: a letter is free for a split part.
+fn room(w: &SimulationWorld) -> bool {
+    let ids = carried_ids(w);
+    let coin = |id: &&ItemId| {
+        w.arena
+            .items
+            .get(**id)
+            .is_some_and(|i| i.class == ItemClass::Coin)
+    };
+    ids.iter().filter(|id| !coin(id)).count() < INVLET_BASIC
+}
+
+/// C `splittable(obj)`.
+// C: invent.c splittable
+fn splittable(w: &SimulationWorld, id: ItemId) -> bool {
+    let cursed = w.arena.items.get(id).is_some_and(|i| i.buc == Buc::Cursed);
+    let loadstone = otyp(w, id) == Some(K::LOADSTONE) && cursed;
+    let welded = w.uwep() == Some(id) && w.welded(Some(id));
+    !loadstone && !welded
+}
+
+/// C `gy.youmonst.data` while polymorphed; the hero's own form has hands.
+fn form(w: &SimulationWorld) -> Option<&MonsterDef> {
+    let form = w.hero.polymorph.as_ref()?;
+    let mut defs = w.ruleset.monsters.iter();
+    defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == form.monster_id))
+}
+
+/// C `cantwield(gy.youmonst.data)`: no hands, or very small.
+fn cantwield(w: &SimulationWorld) -> bool {
+    form(w).is_some_and(|d| d.has_flag("nohands") || d.size < MonsterSize::Small)
+}
+
+/// C `ok_to_throw` before any prompt. Not modelled: `notake` forms (M7).
+// C: dothrow.c ok_to_throw
+fn ok_to_throw(w: &SimulationWorld) -> bool {
+    let nohands = form(w).is_some_and(|d| d.has_flag("nohands"));
+    !nohands && w.hero_encumbrance() < EncumbranceTier::Overtaxed
+}
+
+/// The step whose `ok_to_throw` says C's refusal and takes no time.
+fn engine_refusal() -> ActionAst {
+    ActionAst::Fire(Direction::None)
+}
+
+/// A wielded polearm or bullwhip: C's `f` applies it. Not modelled:
+/// Snickersnee (M7).
+// C: dothrow.c dofire (is_pole)
+fn applies(w: &SimulationWorld, id: ItemId) -> bool {
+    let kind = otyp(w, id);
+    let pole = |s| s == Skill::Polearms || s == Skill::Lance;
+    let skill = kind.and_then(item_skill_id);
+    kind == Some(K::BULLWHIP) || matches!(skill, Some((s, false)) if pole(s))
+}
+
+/// What `f` throws now: the wielded aklys when the quiver is empty or holds
+/// ammunition, else the quivered item (C `dofire`'s `obj`).
+pub(crate) fn fired(w: &SimulationWorld) -> Option<ItemId> {
+    let uwep = w.uwep();
+    let aklys = uwep.is_some_and(|u| otyp(w, u) == Some(K::AKLYS));
+    let quiver = w.uquiver();
+    match quiver {
+        _ if aklys && quiver.is_none_or(|q| is_ammo(w, q)) => uwep,
+        q => q,
+    }
+}

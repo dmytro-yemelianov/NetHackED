@@ -29,9 +29,7 @@ impl AgentSession {
             | Command::SeeRings
             | Command::SeeAmulet
             | Command::SeeTools => self.see_worn(cmd, answers),
-            // C: dothrow.c dothrow's prompts and weapon.c
-            // enhance_weapon_skill's menu (A2).
-            Command::Throw | Command::Enhance => Err(refuse(Messages::not_yet(loc))),
+            Command::Enhance => self.enhance(answers),
             _ => Err(refuse(Messages::not_implemented(loc))),
         }
     }

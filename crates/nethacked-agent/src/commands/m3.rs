@@ -9,7 +9,7 @@
 //! - `puton`: the ring hand, `left` or `right`, optional;
 //! - `takeoffall`: the item indices;
 //! - `wieldcount`, `quivercount`: the count; `quivercount`'s item is the
-//!   `expected_item` token;
+//!   `expected_item` token, or that token's JSON after the count;
 //! - `throw`: the direction when `direction` is absent, then the shot limit
 //!   (C's count prefix), optional;
 //! - `enhance`: the skill, by C's name (`long sword`, `martial arts`) or
@@ -43,12 +43,11 @@ pub(super) fn parse_m3_action(n: &str, name: &str, args: &ActionArgs) -> Result<
             count: count(n, words.next())?,
         },
         "quiverempty" => ActionAst::QuiverEmpty,
-        "quivercount" => ActionAst::QuiverCount {
-            item: args
-                .expected_item
-                .ok_or("quivercount requires expected_item")?,
-            count: count(n, words.next())?,
-        },
+        "quivercount" => {
+            let count = count(n, words.next())?;
+            let item = token_arg(args.expected_item, &mut words)?;
+            ActionAst::QuiverCount { item, count }
+        }
         "swap" => ActionAst::Swap,
         "twoweapon" => ActionAst::TwoWeapon,
         "throw" => throw(args, item()?, &mut words)?,
@@ -73,6 +72,25 @@ fn throw<'a>(
         shotlimit,
         dir,
     })
+}
+
+/// `quivercount`'s item: the `expected_item` token, else the token's JSON
+/// after the count in `text`, for a caller with one string (wasm `step`).
+fn token_arg<'a>(
+    expected: Option<SlotId>,
+    words: &mut impl Iterator<Item = &'a str>,
+) -> Result<SlotId, String> {
+    if let Some(item) = expected {
+        return Ok(item);
+    }
+    let rest = words.collect::<Vec<_>>().join(" ");
+    let missing = || "quivercount requires expected_item".to_string();
+    if rest.is_empty() {
+        return Err(missing());
+    }
+    let bad = |_| "'expected_item' must be an item token".to_string();
+    let value: serde_json::Value = serde_json::from_str(&rest).map_err(bad)?;
+    item_token(Some(&value))?.ok_or_else(missing)
 }
 
 fn number(action: &str, word: &str) -> Result<usize, String> {
@@ -112,7 +130,7 @@ fn skill(text: &str) -> Result<Skill, String> {
 
 /// An `expected_item` token: SlotId's native serde form, two u32 fields.
 /// Malformed or normalized tokens are refused, never coerced.
-pub(super) fn item_token(value: Option<&serde_json::Value>) -> Result<Option<SlotId>, String> {
+pub(crate) fn item_token(value: Option<&serde_json::Value>) -> Result<Option<SlotId>, String> {
     let token = match value {
         None | Some(serde_json::Value::Null) => return Ok(None),
         Some(token) => token,

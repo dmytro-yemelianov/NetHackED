@@ -1,7 +1,7 @@
-//! A0: M3's commands on C's keys, and what each reaches until its slice
-//! lands: `w -`, `Q -`, `x` and `X` reach their actions; `W` and `P` on a
-//! ring ask C's ring-hand question and reach `PutOn`; the rest answer the
-//! engine's "not yet" line. A1's commands are in tests/wear_commands.rs.
+//! A0: M3's commands on C's keys: `w -`, `Q -`, `x` and `X` reach their
+//! actions; `W` and `P` on a ring ask C's ring-hand question and reach
+//! `PutOn`. A1's commands are in tests/wear_commands.rs, A2's in
+//! tests/weapons_commands.rs.
 //!
 //! C reference: `cmd.c extcmdlist[]` (the generated `EXT_COMMANDS`);
 //! `wield.c dowield`, `doquiver_core`, `doswapweapon`, `dotwoweapon`;
@@ -188,18 +188,11 @@ fn an_amulet_is_put_on_through_puton() {
 }
 
 #[test]
-fn swap_and_twoweapon_reach_their_actions_and_the_rest_say_not_yet() {
+fn swap_and_twoweapon_reach_their_actions() {
     let w = world_with(&[I::DAGGER]);
     assert_steps(w.clone(), Command::Swap, &[], ActionAst::Swap);
-    assert_steps(w.clone(), Command::TwoWeapon, &[], ActionAst::TwoWeapon);
-    let turn = w.scheduler.turn;
-    let mut s = session(w);
-    use Command::*;
-    // A1 built `A` and the see-worn commands (tests/wear_commands.rs).
-    let rest = [Throw, Enhance];
-    for cmd in rest {
-        let reply = s.command(cmd.clone(), &[]);
-        assert_eq!(refused(reply), Messages::not_yet(Locale::En), "{cmd:?}");
-    }
-    assert_eq!(s.world().scheduler.turn, turn);
+    assert_steps(w, Command::TwoWeapon, &[], ActionAst::TwoWeapon);
+    // A1 built `A` and the see-worn commands (tests/wear_commands.rs), A2
+    // `t`, `f` and `#enhance` (tests/weapons_commands.rs): no M3 command
+    // says "not yet" any more.
 }

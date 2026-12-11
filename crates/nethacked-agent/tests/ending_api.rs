@@ -826,13 +826,28 @@ fn dumplog_writes_the_end_time() {
 }
 
 // C: end.c dump_everything: enlightenment, a blank line, (the gamelog,)
-// then spell.c show_spells: "You didn't know any spells." and a blank line.
+// then spell.c show_spells: "You didn't know any spells." and a blank line,
+// then weapon.c show_skills: "Skills:", each range's heading and its
+// unrestricted skills as the dump window writes a menu (" %s"), names
+// padded to the longest, and dump_end_menu("")'s blank line.
 #[test]
 fn dumplog_says_no_spells_as_c() {
     let mut s = died();
     let (_, _, summary) = disclose_all(&mut s);
-    let spells = "\n\nYou didn't know any spells.\n\nVoluntary challenges:\n";
+    let spells = "\n\nYou didn't know any spells.\n\nSkills:\n Fighting Skills\n";
     assert!(summary.dumplog.contains(spells), "{}", summary.dumplog);
+    let rows = [
+        "   bare handed combat [Unskilled]\n",
+        "   two weapon combat  [Unskilled]\n",
+        " Weapon Skills\n   dagger             [Basic]\n",
+        "   spear              [Basic]\n",
+        "   sling              [Unskilled]\n Spellcasting Skills\n",
+        "   escape spells      [Unskilled]\n\nVoluntary challenges:\n",
+    ];
+    for row in rows {
+        assert!(summary.dumplog.contains(row), "{row:?}");
+    }
+    assert!(!summary.dumplog.contains("   knife"), "a restricted skill");
 
     let mut s = died();
     s.set_locale(Locale::Uk).unwrap();

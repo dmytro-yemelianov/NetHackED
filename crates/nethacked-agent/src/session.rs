@@ -23,6 +23,9 @@ pub struct AgentSession {
     pub(crate) end_context: EndContext,
     /// C `gc.command_count`: the digits typed before the next command.
     pub(crate) count: u32,
+    /// The count of the command being planned (C `gc.command_count` as
+    /// `ok_to_throw` reads it): `t`'s and `f`'s `shotlimit`.
+    pub(crate) prefix: u32,
 }
 
 impl AgentSession {
@@ -58,6 +61,7 @@ impl AgentSession {
             ring: MessageRing::default(),
             end_context: EndContext::default(),
             count: 0,
+            prefix: 0,
         })
     }
 

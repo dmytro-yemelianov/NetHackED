@@ -115,24 +115,7 @@ fn tools_list() -> Value {
                     "properties": {}
                 }
             },
-            {
-                "name": "nethacked_step",
-                "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quivercount' names its item by the 'expected_item' token.",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": {
-                        "action": {
-                            "type": "string",
-                            "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).collect::<Vec<_>>()
-                        },
-                        "index": { "type": "integer" },
-                        "direction": { "type": "string" },
-                        "text": { "type": "string" },
-                        "expected_item": { "type": "object" }
-                    },
-                    "required": ["action"]
-                }
-            },
+            step_tool(),
             {
                 "name": "nethacked_inspect_tile",
                 "description": "Inspect tile properties and occupant at specific (x, y) coordinate.",
@@ -187,6 +170,29 @@ fn tools_list() -> Value {
                 }
             }
         ]
+    })
+}
+
+/// `nethacked_step`: one action, with the item, direction, text and item
+/// token it takes.
+fn step_tool() -> Value {
+    json!({
+        "name": "nethacked_step",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quivercount' names its item by the 'expected_item' token.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).collect::<Vec<_>>()
+                },
+                "index": { "type": "integer" },
+                "direction": { "type": "string" },
+                "text": { "type": "string" },
+                "expected_item": { "type": "object" }
+            },
+            "required": ["action"]
+        }
     })
 }
 

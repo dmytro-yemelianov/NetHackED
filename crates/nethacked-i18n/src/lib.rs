@@ -9,11 +9,13 @@ mod endpages;
 mod equipment;
 mod hero;
 mod status;
+mod weapon_prompts;
 mod weapons;
 mod worn_menus;
 
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
+pub use weapon_prompts::Stack;
 pub use weapons::{mon_nam, BreakLine, ObjName, TossUpHead, WornPhrase};
 pub use worn_menus::{Category, InUse};
 

@@ -5,7 +5,7 @@ use nethacked_data::{CharacterConfig, Gender};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
 use nethacked_types::{SlotId, WaterType};
 
-mod m3;
+pub(crate) mod m3;
 
 /// Energy used by the `zap` action.
 pub const ZAP_ENERGY: u32 = 6;
