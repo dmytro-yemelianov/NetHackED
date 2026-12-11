@@ -192,7 +192,8 @@ impl SimulationWorld {
             hp: a.hp,
             dead: a.is_dead,
         });
-        let out = law::newuhs(old, new, actor, self.scheduler.turn, self.locale);
+        let con = self.acurr(crate::attributes::Attr::Con);
+        let out = law::newuhs(old, new, con, actor, self.scheduler.turn, self.locale);
         self.player_nutrition = out.nutrition;
         if let Some(next) = out.actor {
             if let Some(a) = self.arena.actors.get_mut(self.player_id) {

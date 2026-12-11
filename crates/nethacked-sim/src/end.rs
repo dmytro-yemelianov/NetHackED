@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::actions::wand_legacy::BackfireEnd;
 use crate::progress::{HeroProgress, A_CON};
-use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld, DEFAULT_PLAYER_CON};
+use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld};
 use crate::{GameEvent, HungerState};
 
 /// C `pickup.c` killer of a bag of holding's explosion.
@@ -352,7 +352,8 @@ impl SimulationWorld {
     /// C `newuhs` (eat.c): `done(STARVING)`, "died of starvation", or of
     /// "exhaustion" when fainting took the last hit point.
     pub(crate) fn starved(&mut self) -> Vec<GameEvent> {
-        let state = crate::hunger_of_nutrition(self.player_nutrition, DEFAULT_PLAYER_CON);
+        let con = self.acurr(crate::attributes::Attr::Con);
+        let state = crate::hunger_of_nutrition(self.player_nutrition, con);
         let name = if state == HungerState::Starved {
             "starvation"
         } else {

@@ -131,6 +131,26 @@ fn starvation_and_stoning_killers() {
     assert_eq!(w.killer_text().as_deref(), Some("turned into green slime"));
 }
 
+/// C newuhs (eat.c): the hero starves once `u.uhunger < -(100 + 10 *
+/// ACURR(A_CON))`; a Wait takes one point of nutrition.
+#[test]
+fn starvation_reads_constitution() {
+    for (con, nutrition, starves) in [
+        (18, -200, false),
+        (18, -280, true),
+        (3, -120, false),
+        (3, -130, true),
+    ] {
+        let mut w = alone(16);
+        w.progress.attr_base[A_CON] = con;
+        w.player_nutrition = nutrition;
+        let events = w.step_player_action(ActionAst::Wait);
+        let how = w.game_end().map(|e| e.how);
+        let want = starves.then_some(EndHow::Starving);
+        assert_eq!(how, want, "Con {con} at {nutrition}: {:?}", lines(&events));
+    }
+}
+
 #[test]
 fn lifesaving_once() {
     let mut w = alone(7);
