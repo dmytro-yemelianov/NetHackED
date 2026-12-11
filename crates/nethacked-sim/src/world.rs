@@ -2154,6 +2154,7 @@ mod b1_pre_exercise_parts_tests {
                             &mut world.progress,
                             &mut world.rng,
                             tier,
+                            world.locale,
                             &mut events,
                         );
                         let case = format!("poly {polymorphed} aexe {aexe} {oldcap:?}->{newcap:?}");
