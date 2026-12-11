@@ -11,11 +11,10 @@ use rand::RngCore;
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::weapon::{
-    ammo_and_launcher, is_ammo, is_launcher, is_missile, is_pole, is_weptool, weapon_type, Target,
-    WeaponObj,
-};
+use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
 use crate::world::SimulationWorld;
+
+mod weapon_hit;
 
 /// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -157,7 +156,7 @@ impl SimulationWorld {
             self.setmangry(defender_id, events);
             return true;
         }
-        let damage = self.hmon_hitmon(weapon, mon, twohits, events);
+        let damage = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
         let hit = (attacker_id, attacker, defender_id, defender);
         !self.hero_lands_melee(hit, damage, artifact, events)
@@ -198,37 +197,44 @@ impl SimulationWorld {
         tmp + self.weapon_hit_bonus(weapon)
     }
 
-    /// The damage of a landed hand-to-hand hit, with the skill's bonus and
-    /// practice. Not modelled: poisoned weapons (`hmon_hitmon_poison`), and
-    /// a shade's 0 damage and `shade_miss` (M7).
+    /// The damage of a landed hit, with the skill's bonus and practice.
+    /// Not modelled: poisoned weapons (`hmon_hitmon_poison`, U-61);
+    /// `shade_miss`'s message (M7); jousting and the stagger (M7).
     // C: uhitm.c hmon_hitmon (the damage)
-    fn hmon_hitmon(
+    pub(crate) fn hmon_hitmon(
         &mut self,
         obj: Option<&WeaponObj>,
         mon: &Target,
+        thrown: Hmon,
         twohits: u8,
         events: &mut Vec<GameEvent>,
     ) -> u32 {
-        let mut hmd = HitData::new(Hmon::Melee, twohits);
-        self.hmon_hitmon_do_hit(&mut hmd, obj, mon);
+        let mut hmd = HitData::new(thrown, twohits);
+        self.hmon_hitmon_do_hit(&mut hmd, obj, mon, events);
         if hmd.dmg > 0 {
             self.hmon_hitmon_dmg_recalc(&mut hmd, obj, events);
         }
         if hmd.dmg < 1 {
-            hmd.dmg = i32::from(hmd.get_dmg_bonus);
+            hmd.dmg = i32::from(hmd.get_dmg_bonus && !mon.shade);
         }
         hmd.dmg as u32
     }
 
     // C: uhitm.c hmon_hitmon_do_hit
-    fn hmon_hitmon_do_hit(&mut self, hmd: &mut HitData, obj: Option<&WeaponObj>, mon: &Target) {
+    fn hmon_hitmon_do_hit(
+        &mut self,
+        hmd: &mut HitData,
+        obj: Option<&WeaponObj>,
+        mon: &Target,
+        events: &mut Vec<GameEvent>,
+    ) {
         let Some(obj) = obj else {
             self.hmon_hitmon_barehands(hmd);
             return;
         };
         let weapon_class = matches!(obj.class, ItemClass::Weapon | ItemClass::Gem);
         if weapon_class || is_weptool(obj.class, obj.skill) {
-            self.hmon_hitmon_weapon(hmd, obj, mon);
+            self.hmon_hitmon_weapon(hmd, obj, mon, events);
         } else {
             // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
             // (C's weight-based damage of a non-weapon, M4); the engine
@@ -246,40 +252,6 @@ impl SimulationWorld {
     fn hmon_hitmon_barehands(&mut self, hmd: &mut HitData) {
         hmd.dmg = self.rnd(if self.martial_bonus() { 4 } else { 2 }) as i32;
         hmd.use_weapon_skill = true;
-        hmd.train_weapon_skill = hmd.dmg > 1;
-    }
-
-    /// A hand-to-hand hit with a weapon: a launcher, a missile, ammunition,
-    /// or a polearm or lance when not riding hits as a ranged weapon.
-    // C: uhitm.c hmon_hitmon_weapon
-    fn hmon_hitmon_weapon(&mut self, hmd: &mut HitData, obj: &WeaponObj, mon: &Target) {
-        let snickersnee = obj.artifact.as_deref() == Some("ART_SNICKERSNEE");
-        if is_launcher(obj.class, obj.skill)
-            || is_missile(obj.class, obj.skill)
-            || is_ammo(obj.class, obj.skill)
-            || (self.hero.mount.is_none() && is_pole(obj) && !snickersnee)
-        {
-            self.hmon_hitmon_weapon_ranged(hmd);
-        } else {
-            self.hmon_hitmon_weapon_melee(hmd, obj, mon);
-        }
-    }
-
-    /// Only 1-2 points of damage and no skill. Not modelled: a shade
-    /// (M7), silver (needs the material, M3) and a wielded boomerang's
-    /// `rnl(4)` breaking (K3).
-    // C: uhitm.c hmon_hitmon_weapon_ranged
-    fn hmon_hitmon_weapon_ranged(&mut self, hmd: &mut HitData) {
-        hmd.dmg = self.rnd(2) as i32;
-    }
-
-    /// Not modelled: the Healer's anatomy bonus with a knife, the Rogue's
-    /// backstab and a two-hander shattering the target's weapon (M5).
-    // C: uhitm.c hmon_hitmon_weapon_melee
-    fn hmon_hitmon_weapon_melee(&mut self, hmd: &mut HitData, obj: &WeaponObj, mon: &Target) {
-        hmd.use_weapon_skill = true;
-        hmd.dmg = self.dmgval(obj, mon);
-        // a minimal hit doesn't exercise proficiency
         hmd.train_weapon_skill = hmd.dmg > 1;
     }
 

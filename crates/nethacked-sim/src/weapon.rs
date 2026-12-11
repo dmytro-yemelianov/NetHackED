@@ -2,7 +2,9 @@
 //! `weapon_type`) and the object predicates of `obj.h` they read.
 
 use nethacked_arena::{ActorRecord, ItemId};
-use nethacked_data::{item_skill_id, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId};
+use nethacked_data::{
+    item_skill_id, ItemKindId as K, Material, MonsterDef, MonsterSize, MonsterSpeciesId,
+};
 use nethacked_types::{Buc, Coord, ItemClass, Skill, Tile};
 
 use crate::actions::equipment::resolve_item_def;
@@ -149,7 +151,18 @@ impl SimulationWorld {
 
     /// The target `mon` as C's weapon code reads it.
     pub(crate) fn weapon_target(&self, mon: &ActorRecord) -> Target {
-        let def = self.ruleset.monster_for_actor(mon);
+        target_of(self.ruleset.monster_for_actor(mon), mon.coord)
+    }
+
+    /// The hero as a weapon's target (C `&gy.youmonst`).
+    pub(crate) fn hero_target(&self) -> Target {
+        target_of(self.youmonst_data(), self.hero_coord())
+    }
+}
+
+/// The species `def` at `at` as C's weapon code reads it.
+fn target_of(def: Option<&MonsterDef>, at: Coord) -> Target {
+    {
         let flag = |f: &str| def.is_some_and(|d| d.has_flag(f));
         let species = def.and_then(|d| d.id);
         let mlet = def.map_or(' ', |d| d.glyph);
@@ -169,10 +182,12 @@ impl SimulationWorld {
             thick_skinned: flag("thick_hide"),
             hates_silver,
             shade: species == Some(MonsterSpeciesId::SHADE),
-            at: mon.coord,
+            at,
         }
     }
+}
 
+impl SimulationWorld {
     /// The to-hit bonus of `otmp` against `mon`. Not modelled: C
     /// `mon_hates_blessings`' vampire shapeshifters (M7).
     // C: weapon.c hitval

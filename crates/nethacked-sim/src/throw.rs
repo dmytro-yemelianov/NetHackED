@@ -1,136 +1,238 @@
-//! Throwing and firing (C `dothrow.c`).
+//! Throwing and firing (C `dothrow.c`): `t` and `f`, the volley, the
+//! missile's flight and landing, hitting a monster, breaking.
 
-use nethacked_arena::ItemLocation;
-use nethacked_core::{energy::NORMAL_SPEED, ranged::resolve_projectile_impact};
-use nethacked_types::Direction;
+mod breaks;
+mod flight;
+mod thit;
+mod up;
+mod volley;
+
+use nethacked_arena::ItemId;
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_core::inventory::EncumbranceTier;
+use nethacked_core::ActionAst;
+use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_i18n::Messages;
+use nethacked_types::{Coord, Direction};
 
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::weapon::{ammo_and_launcher, is_ammo, is_pole};
+use crate::world::{say, SimulationWorld};
+
+/// C's state of one throw: `gm.m_shot`, the direction `u.dx/dy/dz`,
+/// `gb.bhitpos`, `gt.thrownobj` and `iflags.returning_missile`.
+#[derive(Debug, Clone)]
+pub(crate) struct Shot {
+    /// C `m_shot.n`, `m_shot.i`: the volley's size and this missile.
+    pub(crate) n: u32,
+    pub(crate) i: u32,
+    /// C `m_shot.o`: the volley's object type.
+    pub(crate) o: Option<K>,
+    /// C `m_shot.s`: shot from a launcher.
+    pub(crate) s: bool,
+    pub(crate) dx: isize,
+    pub(crate) dy: isize,
+    pub(crate) dz: i32,
+    pub(crate) bhitpos: Coord,
+    /// C `gt.thrownobj`.
+    pub(crate) thrown: Option<ItemId>,
+    /// C `iflags.returning_missile`.
+    pub(crate) returning: bool,
+}
+
+impl Shot {
+    fn new(dir: Direction, at: Coord) -> Self {
+        let (dx, dy) = dir.delta();
+        let dz = match dir {
+            Direction::Up => -1,
+            Direction::Down => 1,
+            _ => 0,
+        };
+        Shot {
+            n: 0,
+            i: 0,
+            o: None,
+            s: false,
+            dx,
+            dy,
+            dz,
+            bhitpos: at,
+            thrown: None,
+            returning: false,
+        }
+    }
+
+    /// C `mshot_xname`'s ordinal: `Some(i)` within a volley of this type.
+    pub(crate) fn ordinal(&self, otyp: Option<K>) -> Option<u32> {
+        (self.n > 1 && self.o == otyp).then_some(self.i)
+    }
+}
 
 impl SimulationWorld {
-    /// `t`: throw the carried item at `item`, at most `shotlimit` of a
-    /// volley. Not yet: no time passes.
+    /// `t`: throw the carried item at `item` toward `dir`, at most
+    /// `shotlimit` of a volley (C's count prefix). A2 asks getobj's
+    /// question; a count above one is getobj's refusal (A2).
     // C: dothrow.c dothrow
     pub(crate) fn throw(
         &mut self,
-        _item: usize,
-        _shotlimit: Option<u32>,
-        _dir: Direction,
+        item: usize,
+        shotlimit: Option<u32>,
+        dir: Direction,
     ) -> Vec<GameEvent> {
-        self.not_yet()
+        let mut events = Vec::new();
+        if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        let Some(obj) = self.carried_at(item) else {
+            say(&mut events, Messages::no_such_object(self.locale));
+            return events;
+        };
+        if self.throw_obj(obj, shotlimit.unwrap_or(0), dir, &mut events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+        events
     }
 
-    /// `f`: fire the quivered item toward `dir`.
+    /// `f`: fire the quivered item toward `dir`, or the wielded aklys. C's
+    /// fire-assist (on by default) queues commands; see [`Self::fireassist`]:
+    /// when it has a plan, `f` takes no time and does nothing else.
+    /// Not modelled: `flags.autoquiver` (off by default); a wielded
+    /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7) and C's
+    /// `doquiver_core("fire")` question when the quiver is empty (A2 asks
+    /// it and sends `Quiver`).
     // C: dothrow.c dofire
     pub(crate) fn fire(&mut self, dir: Direction) -> Vec<GameEvent> {
-        self.handle_fire(dir)
+        let mut events = Vec::new();
+        if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        let uwep_throw_and_return = self
+            .uwep()
+            .is_some_and(|w| self.arena.items.get(w).is_some_and(|_| self.is_aklys(w)));
+        let mut obj = self.uquiver();
+        let mut skip_fireassist = false;
+        let quiver_ammo = obj
+            .and_then(|o| self.weapon_obj(o))
+            .is_some_and(|o| is_ammo(o.class, o.skill));
+        if uwep_throw_and_return && (obj.is_none() || quiver_ammo) {
+            obj = self.uwep();
+            skip_fireassist = true;
+        } else if obj.is_none() {
+            // not modelled: a wielded polearm's or bullwhip's apply
+            // (`use_pole`, `use_whip`, M7)
+            if self.fireassist(dir).is_none() {
+                say(&mut events, Messages::have_no_ammunition(self.locale));
+            }
+            return events;
+        }
+        if !skip_fireassist && self.fireassist(dir).is_some() {
+            // C queues the swap or wield, then `dofire` (CQ_CANNED);
+            // ECMD_OK here.
+            return events;
+        }
+        let Some(obj) = obj else {
+            return events;
+        };
+        if self.throw_obj(obj, 0, dir, &mut events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+        events
     }
 
-    pub fn handle_fire(&mut self, dir: Direction) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        // Defend imported/stale quiver state too: canletgo before throwing
-        // returns ECMD_OK without damage, transfer, breakage RNG or time.
-        if self
-            .uquiver()
-            .is_some_and(|id| self.selected_suit_is_worn(id))
-        {
-            return vec![GameEvent::LogMessage {
-                text: "You cannot throw something you are wearing.".into(),
-            }];
+    /// C `dofire`'s fire-assist (`iflags.fireassist`, on by default): the
+    /// commands C queues for `f` when the quivered ammunition's launcher is
+    /// not wielded: `x` to the alternate weapon when it is the launcher,
+    /// else `x` (when something is wielded) and `w` of a carried
+    /// launcher, then `f` again. `None`: `f` fires now. The engine has no
+    /// command queue; A2 sends these in turn.
+    // C: dothrow.c dofire
+    pub fn fireassist(&self, dir: Direction) -> Option<Vec<ActionAst>> {
+        let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
+        let swap = self.uswapwep().and_then(|w| self.weapon_obj(w));
+        let Some(quiver) = self.uquiver().and_then(|q| self.weapon_obj(q)) else {
+            // C: the empty quiver's swap to a polearm (bknown is M4)
+            let applies = uwep
+                .as_ref()
+                .is_some_and(|u| is_pole(u) || u.otyp == Some(K::BULLWHIP));
+            let pole = swap.as_ref().is_some_and(is_pole);
+            return (!applies && pole).then(|| vec![ActionAst::Swap, ActionAst::Fire(dir)]);
+        };
+        if !is_ammo(quiver.class, quiver.skill) {
+            return None;
         }
-        // With no selected projectile, the AST cannot answer C's refill
-        // prompt; dofire/dothrow.c:544-585 cancels without spending time.
-        if self.uquiver().is_none() {
-            return vec![GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::quiver_empty(self.locale).into(),
-            }];
+        if uwep.as_ref().is_some_and(is_pole) {
+            // not modelled: could_pole_mon -> use_pole (apply, M7)
         }
-        self.scheduler.hero_act(NORMAL_SPEED);
-
-        let quivered_item_opt = self.uquiver();
-        if let Some(item_id) = quivered_item_opt {
-            let start = self
-                .arena
-                .actors
-                .get(self.player_id)
-                .map(|a| a.coord)
-                .unwrap();
-            let mut current = start;
-            let mut target_actor = None;
-
-            for _ in 0..10 {
-                if let Some(next) = current.step(dir) {
-                    current = next;
-                    if let Some(actor_id) = self.actor_at(current) {
-                        target_actor = Some(actor_id);
-                        break;
-                    }
-                    if !self.level.is_passable(current) {
-                        break;
-                    }
-                } else {
-                    break;
-                }
-            }
-
-            if let Some(actor_id) = target_actor {
-                let damage = 2; // Simple damage for now
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::hit_monster(self.locale).into(),
-                });
-
-                let lethal = if let Some(target) = self.arena.actors.get_mut(actor_id) {
-                    target.hp = target.hp.saturating_sub(damage);
-                    target.hp == 0
-                } else {
-                    false
-                };
-
-                events.push(GameEvent::AttackLanded {
-                    attacker: self.player_id,
-                    target: actor_id,
-                    damage,
-                    lethal,
-                });
-
-                if lethal {
-                    self.arena.actors[actor_id].is_dead = true; // C thitmonst -> killed
-                    self.on_actor_killed(self.player_id, actor_id, &mut events);
-                } else if actor_id != self.player_id {
-                    // C thitmonst -> hmon -> hmon_hitmon (uhitm.c:1923-1926):
-                    // `wakeup(mon, TRUE)` -> setmangry.
-                    self.setmangry(actor_id, &mut events);
-                }
-
-                // Breakage check
-                let roll = self.rn2(100) as _;
-                if resolve_projectile_impact(25, roll) {
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::projectile_breaks(self.locale).into(),
-                    });
-                    self.arena.destroy_item(item_id);
-                    self.set_uquiver(None);
-                } else {
-                    if let Some(item) = self.arena.items.get_mut(item_id) {
-                        item.location = ItemLocation::Floor(current);
-                    }
-                    self.set_uquiver(None);
-                }
-            } else {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::projectile_misses(self.locale).into(),
-                });
-                if let Some(item) = self.arena.items.get_mut(item_id) {
-                    item.location = ItemLocation::Floor(current);
-                }
-                self.set_uquiver(None);
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::quiver_empty(self.locale).into(),
-            });
+        if ammo_and_launcher(&quiver, uwep.as_ref()) {
+            return None;
         }
+        if ammo_and_launcher(&quiver, swap.as_ref()) {
+            return Some(vec![ActionAst::Swap, ActionAst::Fire(dir)]);
+        }
+        let launcher = self.find_launcher(&quiver)?;
+        let carried = self.arena.items_carried_by(self.player_id);
+        let idx = carried.iter().position(|c| *c == launcher)?;
+        let mut queue = Vec::new();
+        // not modelled: flags.pushweapon (off by default)
+        if uwep.is_some() {
+            queue.push(ActionAst::Swap);
+        }
+        queue.extend([ActionAst::Wield(idx), ActionAst::Fire(dir)]);
+        Some(queue)
+    }
 
-        events
+    /// A carried launcher for `ammo`. Not modelled: `bknown` (M4): every
+    /// launcher's curse is unknown, so the first one is taken.
+    // C: dothrow.c find_launcher
+    fn find_launcher(&self, ammo: &crate::weapon::WeaponObj) -> Option<ItemId> {
+        let carried = self.arena.items_carried_by(self.player_id);
+        carried.into_iter().find(|c| {
+            let l = self.weapon_obj(*c);
+            ammo_and_launcher(ammo, l.as_ref())
+        })
+    }
+
+    /// Whether `id` is an aklys (C `AutoReturn(uwep, W_WEP)`; Mjollnir is
+    /// M7).
+    fn is_aklys(&self, id: ItemId) -> bool {
+        self.weapon_obj(id)
+            .is_some_and(|o| o.otyp == Some(K::AKLYS))
+    }
+
+    /// Not modelled: `notake` forms (M7) and the count prefix's `multi`.
+    // C: dothrow.c ok_to_throw
+    fn ok_to_throw(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if self.youmonst_data().is_some_and(|d| d.has_flag("nohands")) {
+            say(events, Messages::cannot_throw_form(true, self.locale));
+            return false;
+        }
+        // C check_capacity((char *) 0)
+        if self.hero_encumbrance() >= EncumbranceTier::Overtaxed {
+            say(events, Messages::too_much_stuff(self.locale));
+            return false;
+        }
+        true
+    }
+
+    /// Whether `obj` may leave the hero's hands to `verb` it. Not
+    /// modelled: a cursed loadstone, a tied leash and a saddle (M6).
+    // C: do.c canletgo
+    pub(crate) fn canletgo(
+        &mut self,
+        obj: ItemId,
+        verb: &str,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let worn = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
+        if self.owornmask(obj).intersects(worn) {
+            say(events, &Messages::canletgo(verb, None, self.locale));
+            return false;
+        }
+        if Some(obj) == self.uwep() && self.welded(self.uwep()) {
+            let hands = self.bimanual(self.uwep());
+            say(events, &Messages::canletgo(verb, Some(hands), self.locale));
+            return false;
+        }
+        true
     }
 }

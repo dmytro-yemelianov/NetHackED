@@ -258,7 +258,7 @@ impl SimulationWorld {
     /// C `instapetrify(str)` for the wield case (sim's own copy in
     /// props/timeout.rs is private to that module).
     // C: trap.c instapetrify
-    fn instapetrify_wielded(&mut self, killer: &str, events: &mut Vec<GameEvent>) {
+    pub(crate) fn instapetrify_wielded(&mut self, killer: &str, events: &mut Vec<GameEvent>) {
         if self.stone_resistance() {
             return;
         }

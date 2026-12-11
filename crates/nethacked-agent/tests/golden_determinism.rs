@@ -102,17 +102,22 @@ const EXPECTED_RUNS: [u64; 4] = [
     7_022_400_418_424_337_503,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
-// (uhitm.c:1468).
+// (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
+// dofire: an empty quiver says "You have no ammunition readied."
+// (dothrow.c:524) instead of "You have nothing quivered."; the Knight's
+// alternate lance is fire-assist's swap plan (no line, no time); the
+// Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
+// the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    7_943_436_747_869_143_222,
-    18_049_788_099_221_633_005,
-    11_909_016_249_029_452_839,
-    15_580_553_977_274_811_809,
-    2_645_902_245_047_167_665,
-    6_073_825_461_307_342_527,
-    18_191_260_474_363_524_236,
-    3_028_549_763_642_886_130,
-    7_663_134_333_371_859_032,
+    14_914_462_730_468_240_432,
+    4_707_774_655_766_274_593,
+    6_082_184_656_589_206_181,
+    6_626_706_868_430_514_925,
+    12_601_384_472_004_256_561,
+    15_398_486_455_109_278_281,
+    15_606_681_380_776_986_678,
+    5_257_850_472_215_074_932,
+    11_005_015_014_016_362_948,
 ];
 
 #[test]

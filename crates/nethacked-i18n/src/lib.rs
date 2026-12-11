@@ -13,7 +13,7 @@ mod weapons;
 
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
-pub use weapons::{ObjName, WornPhrase};
+pub use weapons::{mon_nam, BreakLine, ObjName, TossUpHead, WornPhrase};
 
 /// Every key handled by [`t`].
 pub const ALL_KEYS: &[&str] = &[

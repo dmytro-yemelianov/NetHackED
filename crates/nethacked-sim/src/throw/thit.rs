@@ -1,0 +1,296 @@
+//! A missile reaches a monster: C `thitmonst`, `omon_adj`, `tmiss`,
+//! `should_mulch_missile` and the thrown hit (`hmon`).
+
+use nethacked_arena::{ActorId, ItemId};
+use nethacked_core::ac::ArmorSlot;
+use nethacked_data::{ItemKindId as K, MonsterSize, RaceId};
+use nethacked_i18n::Messages;
+use nethacked_types::{ItemClass, Skill};
+
+use super::Shot;
+use crate::actions::equipment::resolve_item_def;
+use crate::events::GameEvent;
+use crate::uhitm::Hmon;
+use crate::weapon::{ammo_and_launcher, is_ammo, is_missile, is_weptool, Target, WeaponObj};
+use crate::world::{say, SimulationWorld};
+use crate::Attr;
+
+/// C `msize` (MZ_TINY 0 .. MZ_HUGE 4, MZ_GIGANTIC 7).
+fn msize(size: MonsterSize) -> i32 {
+    match size {
+        MonsterSize::Tiny => 0,
+        MonsterSize::Small => 1,
+        MonsterSize::Medium => 2,
+        MonsterSize::Large => 3,
+        MonsterSize::Huge => 4,
+        MonsterSize::Gigantic => 7,
+    }
+}
+
+impl SimulationWorld {
+    /// C `mon_nam(mon)`: "the straw golem".
+    pub(crate) fn mon_nam(&self, mon: &nethacked_arena::ActorRecord) -> String {
+        let article = crate::peace::monnam_article(&self.ruleset, &mon.name);
+        nethacked_i18n::mon_nam(&mon.name, article, self.locale)
+    }
+
+    /// `obj` flies at `mon`: to-hit, then the hit or the miss. Returns
+    /// whether the object is gone. Not modelled: an engulfer's sure hit
+    /// (M5); a gem caught by a unicorn (`gem_accept`, M4); the quest
+    /// leader catching the quest artifact (M7); the heavy iron ball and a
+    /// boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
+    /// on a non-weapon, M4); a potion's `potionhit` (M7); taming with food
+    /// (`tamedog`, M5-20); `u.uhitinc` (rings of increase accuracy, S5);
+    /// `passive_obj` (U-20); `cutworm` (U-08).
+    // C: dothrow.c thitmonst
+    pub(crate) fn thitmonst(
+        &mut self,
+        mon: ActorId,
+        obj: ItemId,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let Some(defender) = self.arena.actors.get(mon).cloned() else {
+            return false;
+        };
+        let Some(wobj) = self.weapon_obj(obj) else {
+            return false;
+        };
+        // not modelled: HMON_APPLIED (use_pole, M7) and HMON_KICKED (M7)
+        let target = self.weapon_target(&defender);
+        let level = self
+            .arena
+            .actors
+            .get(self.player_id)
+            .map_or(1, |p| p.level as i32);
+        let mut tmp = -1 + self.player_luck + self.defender_ac(mon, &defender) + level;
+        let dex = self.acurr(Attr::Dex);
+        tmp += match dex {
+            ..4 => -3,
+            4..6 => -2,
+            6..8 => -1,
+            14.. => dex - 14,
+            _ => 0,
+        };
+        let dist = self.hero_coord().chebyshev_distance(defender.coord) as i32;
+        tmp += (3 - dist).max(-4);
+        tmp += self.bow_glove_penalty();
+        tmp += self.omon_adj(&defender, &wobj, &target);
+        let orc = self
+            .ruleset
+            .monster_for_actor(&defender)
+            .is_some_and(|d| d.has_flag("orc"));
+        if orc && self.hero_race == RaceId::Elf {
+            tmp += 1;
+        }
+        let dieroll = self.rnd(20) as i32;
+        let weaponlike = matches!(wobj.class, ItemClass::Weapon | ItemClass::Gem)
+            || is_weptool(wobj.class, wobj.skill);
+        if weaponlike {
+            tmp += self.thrown_weapon_hit(&wobj, shot, &target);
+            if tmp >= dieroll {
+                let wasthrown = shot.thrown.is_some();
+                self.hmon_thrown(mon, &defender, &wobj, &target, shot, events);
+                self.exercise(Attr::Dex, true, events);
+                if wasthrown && shot.thrown.is_none() {
+                    return true;
+                }
+                if self.should_mulch_missile(&wobj) {
+                    self.arena.destroy_item(obj);
+                    return true;
+                }
+            } else {
+                self.tmiss(&wobj, &defender, shot, true, events);
+            }
+        } else if matches!(
+            wobj.otyp,
+            Some(K::EGG | K::CREAM_PIE | K::BLINDING_VENOM | K::ACID_VENOM)
+        ) && dex > self.rnd(25) as i32
+        {
+            // not modelled: hmon_hitmon_misc_obj's egg, pie and venom
+            // effects (M7); hmon uses the object up
+            self.hmon_thrown(mon, &defender, &wobj, &target, shot, events);
+            self.arena.destroy_item(obj);
+            return true;
+        } else if wobj.class == ItemClass::Potion && dex > self.rnd(25) as i32 {
+            // not modelled: potionhit (M7); the potion is used up
+            self.arena.destroy_item(obj);
+            return true;
+        } else {
+            // not modelled: food that tames (`tamedog`, M5-20)
+            self.tmiss(&wobj, &defender, shot, true, events);
+        }
+        false
+    }
+
+    /// Gauntlets on a bow hand (dothrow.c:2057-2071).
+    fn bow_glove_penalty(&self) -> i32 {
+        let bow = self
+            .uwep()
+            .and_then(|w| self.weapon_obj(w))
+            .is_some_and(|w| w.skill == Some((Skill::Bow, false)));
+        let gloves = self
+            .worn_in(ArmorSlot::Gloves)
+            .and_then(|g| self.weapon_obj(g));
+        match gloves.and_then(|g| g.otyp) {
+            Some(K::GAUNTLETS_OF_POWER) if bow => -2,
+            Some(K::GAUNTLETS_OF_FUMBLING) if bow => -3,
+            _ => 0,
+        }
+    }
+
+    /// The to-hit terms of a thrown weapon, ammunition or gem
+    /// (dothrow.c:2156-2191). Not modelled: an artifact launcher's
+    /// `spec_abon` (M7); the Samurai's yumi (not an engine role).
+    fn thrown_weapon_hit(&self, wobj: &WeaponObj, shot: &Shot, _mon: &Target) -> i32 {
+        let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
+        let mut tmp = 0;
+        if is_ammo(wobj.class, wobj.skill) {
+            match uwep.as_ref().filter(|u| ammo_and_launcher(wobj, Some(u))) {
+                None => tmp -= 4,
+                Some(u) => {
+                    tmp += u.spe - u.erosion;
+                    tmp += self.weapon_hit_bonus(Some(u));
+                    let bow = u.skill == Some((Skill::Bow, false));
+                    if self.hero_race == RaceId::Elf && bow && self.hero.polymorph.is_none() {
+                        tmp += 1;
+                        if u.otyp == Some(K::ELVEN_BOW) {
+                            tmp += 1;
+                        }
+                    }
+                }
+            }
+        } else {
+            if wobj.otyp == Some(K::BOOMERANG) {
+                tmp += 4;
+            } else if super::flight::throwing_weapon(wobj) {
+                tmp += 2;
+            } else if shot.thrown == Some(wobj.id) {
+                tmp -= 2;
+            }
+            tmp += self.weapon_hit_bonus(Some(wobj));
+        }
+        tmp
+    }
+
+    /// How easy `mon` is to hit with `obj`. Not modelled: a sleeping or
+    /// paralysed monster (the engine has no such state, M5), so no
+    /// `rn2(10)` wake-up draw; the heavy iron ball and a boulder (M6, M7).
+    // C: dothrow.c omon_adj
+    fn omon_adj(
+        &self,
+        mon: &nethacked_arena::ActorRecord,
+        obj: &WeaponObj,
+        target: &Target,
+    ) -> i32 {
+        let def = self.ruleset.monster_for_actor(mon);
+        let mut tmp = def.map_or(0, |d| msize(d.size) - msize(MonsterSize::Medium));
+        let immobile = def.is_some_and(|d| d.speed == 0);
+        if immobile {
+            tmp += 4;
+        }
+        let weaponlike = matches!(obj.class, ItemClass::Weapon | ItemClass::Gem)
+            || is_weptool(obj.class, obj.skill);
+        if weaponlike {
+            tmp += self.hitval(obj, target);
+        }
+        tmp
+    }
+
+    /// The thrown object misses `mon`.
+    // C: dothrow.c tmiss
+    fn tmiss(
+        &mut self,
+        obj: &WeaponObj,
+        mon: &nethacked_arena::ActorRecord,
+        shot: &Shot,
+        maybe_wakeup: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let name = self.obj_name(obj.id);
+        let target = self.mon_nam(mon);
+        let ordinal = shot.ordinal(obj.otyp);
+        let line = Messages::missile_misses(name.obj(), ordinal, &target, self.locale);
+        say(events, &line);
+        events.push(GameEvent::AttackMissed {
+            attacker: self.player_id,
+            target: self.actor_at(mon.coord).unwrap_or(self.player_id),
+        });
+        if maybe_wakeup && self.rn2(3) == 0 {
+            if let Some(id) = self.actor_at(mon.coord) {
+                self.setmangry(id, events);
+            }
+        }
+    }
+
+    /// Whether a missile that hit breaks (`obfree`). Not modelled:
+    /// `svc.context.mon_moving` (always the hero's).
+    // C: dothrow.c should_mulch_missile
+    fn should_mulch_missile(&mut self, obj: &WeaponObj) -> bool {
+        let magic = self
+            .arena
+            .items
+            .get(obj.id)
+            .and_then(|i| resolve_item_def(i, &self.ruleset))
+            .is_some_and(|d| d.oc_magic);
+        let missile = is_ammo(obj.class, obj.skill) || is_missile(obj.class, obj.skill);
+        if !missile || obj.otyp == Some(K::BOOMERANG) || magic {
+            return false;
+        }
+        let chance = 3 + obj.erosion - obj.spe;
+        let mut broken = if chance > 1 {
+            self.rn2(chance as u32) != 0
+        } else {
+            self.rn2(4) == 0
+        };
+        if obj.blessed && self.rnl(4) == 0 {
+            broken = false;
+        }
+        // not modelled: tough gems (oc_tough, M4)
+        if obj.otyp == Some(K::FLINT) && self.rn2(2) == 0 {
+            broken = false;
+        }
+        broken
+    }
+
+    /// C `hmon(mon, obj, HMON_THROWN, dieroll)` for a thrown weapon: the
+    /// damage, C's hit line, then the kill or the waking.
+    fn hmon_thrown(
+        &mut self,
+        mon: ActorId,
+        defender: &nethacked_arena::ActorRecord,
+        wobj: &WeaponObj,
+        target: &Target,
+        shot: &Shot,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let damage = self.hmon_hitmon(Some(wobj), target, Hmon::Thrown, 0, events);
+        let lethal = match self.arena.actors.get_mut(mon) {
+            Some(m) => {
+                m.hp = m.hp.saturating_sub(damage);
+                m.is_dead = m.hp == 0;
+                m.is_dead
+            }
+            None => false,
+        };
+        events.push(GameEvent::AttackLanded {
+            attacker: self.player_id,
+            target: mon,
+            damage,
+            lethal,
+        });
+        let ordinal = shot.ordinal(wobj.otyp);
+        if !lethal || ordinal.is_some() {
+            let name = self.obj_name(wobj.id);
+            let who = self.mon_nam(defender);
+            let force = if damage <= 4 { "." } else { "!" };
+            let line = Messages::missile_hits(name.obj(), ordinal, &who, force, self.locale);
+            say(events, &line);
+        }
+        if lethal {
+            self.on_actor_killed(self.player_id, mon, events);
+        } else {
+            self.setmangry(mon, events);
+        }
+    }
+}
