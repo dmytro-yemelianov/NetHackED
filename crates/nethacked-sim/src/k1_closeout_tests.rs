@@ -284,6 +284,35 @@ fn a_confusing_gaze_stops_the_occupation() {
     assert!(w.moveloop.occupation.is_none());
 }
 
+/// C nomul(-n) (hack.c): the freeze overwrites a count, so the hit's
+/// stop_occupation (whose nomul(0) returns for a helpless hero) is the
+/// only "You stop searching.".
+#[test]
+fn a_freeze_ends_a_counted_search_once() {
+    let mut w = world();
+    let ghoul = spawn(&mut w, MonsterSpeciesId::GHOUL, 1);
+    searching(&mut w);
+    w.moveloop.multi = 39;
+    w.attach_tape(tape(
+        "rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446\n\
+         rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87\n\
+         rng rnd(10)=2 @mhitm_ad_plys uhitm.c:3456\n\
+         rng rn2(2)=1 @exercise attrib.c:509",
+    ));
+    let (mut log, _) = hit(&mut w, ghoul, DamageType::Paralyze);
+    let mut events = Vec::new();
+    w.attacked_hero(w.player_id, &mut events); // C hitmu's stop_occupation
+    assert_eq!(w.tape_left(), 0);
+    assert_eq!((w.moveloop.multi, w.interrupted()), (0, true));
+    // Frozen, the next hit neither freezes nor stops anything.
+    w.attach_tape(Vec::new());
+    log.extend(hit(&mut w, ghoul, DamageType::Paralyze).0);
+    w.attacked_hero(w.player_id, &mut events);
+    log.extend(lines(&events));
+    let stops = log.iter().filter(|l| *l == "You stop searching.").count();
+    assert_eq!(stops, 1, "{log:?}");
+}
+
 #[test]
 fn a_spell_cast_at_her_ends_a_count() {
     let mut w = world();
