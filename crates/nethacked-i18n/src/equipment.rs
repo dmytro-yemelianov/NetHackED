@@ -223,4 +223,72 @@ impl Messages {
             Locale::Uk => format!("Ви знаходите {}.", crate::t_explain(trap, locale)),
         }
     }
+
+    /// C `doup` (do.c:1326): "Your load is too heavy to climb the %s.",
+    /// the stairs or a ladder.
+    pub fn load_too_heavy_to_climb(stairs: bool, locale: Locale) -> &'static str {
+        match (locale, stairs) {
+            (Locale::En, true) => "Your load is too heavy to climb the stairs.",
+            (Locale::En, false) => "Your load is too heavy to climb the ladder.",
+            (Locale::Uk, true) => "Ваша ноша надто важка, щоб піднятися сходами.",
+            (Locale::Uk, false) => "Ваша ноша надто важка, щоб вилізти драбиною.",
+        }
+    }
+
+    /// C `pickup_checks` (hack.c:3857): blind, `You("cannot reach anything
+    /// here.")`.
+    pub fn cannot_reach_anything(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You cannot reach anything here.",
+            Locale::Uk => "Ви не можете тут нічого дістати.",
+        }
+    }
+
+    /// C `pickup_checks` (hack.c:3867): `You("cannot reach the %s.", surf)`
+    /// with C `surface`.
+    pub fn cannot_reach_surface(surface: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You cannot reach the {surface}."),
+            Locale::Uk => format!("Ви не можете дістати до {}.", surface_to_uk(surface)),
+        }
+    }
+
+    /// C `lift_object`'s question (pickup.c:1768-1775): the load prefix
+    /// (pickup.c:67-70) by C's next encumbrance level `next` (2 Stressed,
+    /// 3 Strained, 4 Overtaxed and up), "lifting", the object's `doname`,
+    /// and ".  Continue?" with C's two spaces.
+    pub fn lift_question(next: u8, what: &str, locale: Locale) -> String {
+        let en = match next {
+            5.. | 4 => "You have extreme difficulty",
+            3 => "You have much trouble",
+            2 => "You have trouble",
+            _ => "You have a little trouble",
+        };
+        let uk = match next {
+            5.. | 4 => "Вам надзвичайно важко",
+            3 => "Вам дуже важко",
+            2 => "Вам важко",
+            _ => "Вам трохи важко",
+        };
+        match locale {
+            Locale::En => format!("{en} lifting {what}.  Continue?"),
+            Locale::Uk => format!("{uk} підняти {what}.  Продовжити?"),
+        }
+    }
+}
+
+/// C `dungeon.c surface` names after "до" (genitive, "to").
+fn surface_to_uk(surface: &str) -> &'static str {
+    match surface {
+        "water" => "води",
+        "ice" => "льоду",
+        "lava" => "лави",
+        "bridge" => "мосту",
+        "altar" => "вівтаря",
+        "stairs" => "сходів",
+        "wall" => "стіни",
+        "doorway" => "порогу",
+        "floor" => "підлоги",
+        _ => "землі",
+    }
 }
