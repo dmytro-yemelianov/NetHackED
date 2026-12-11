@@ -102,9 +102,9 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                     // C hitum: `if (tmp > dieroll) exercise(A_DEX, TRUE)`.
                     let dex_roll = hit.then(|| expected_rng.random_range(0..19u32) as i32);
                     let expected_damage = if hit {
-                        // Literal released-C dbon expectations, combined
-                        // before the existing minimum-one damage rule.
-                        Some((expected_rng.random_range(1..=2u32) as i32 + dbon).max(1) as u32)
+                        // Literal released-C dbon expectations, plus Basic
+                        // bare hands' +1 (weapon.c:1698), at least 1.
+                        Some((expected_rng.random_range(1..=2u32) as i32 + 1 + dbon).max(1) as u32)
                     } else {
                         None
                     };

@@ -2298,6 +2298,7 @@ proptest! {
         let mut tree = SkillTree {
             skills: std::collections::HashMap::new(),
             available_slots: slots,
+            ..Default::default()
         };
 
         let skill = SkillClass::LongSword;

@@ -70,8 +70,8 @@ fn world(custom: bool) -> (SimulationWorld, ActorId) {
 
 #[test]
 fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
-    // Literal C dbon/abon at every damage tier edge; Basic barehand +1
-    // hit/0 damage, Expert dagger +3 hit/+2 damage in the existing sim.
+    // Literal C dbon/abon at every damage tier edge; Basic bare hands +1
+    // hit/+1 damage (weapon.c:1603, :1698), Expert dagger +3 hit/+2 damage.
     for (strength, dbon, abon) in [
         (3, -1, -2),
         (5, -1, -2),
@@ -116,7 +116,7 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                             // display rename to red dragon (large uses d3).
                             (4, -5, 3, 2)
                         } else {
-                            (2, 0, 1, 0)
+                            (2, 0, 1, 1)
                         };
                         world.rng = SeedableRng::seed_from_u64(37);
                         let mut expected_rng = world.rng.clone();
@@ -128,10 +128,12 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                             roll as i32 - (1 + 3 + enchant + skill_hit + abon) + i32::from(hit);
                         let damage = if hit {
                             let _ = expected_rng.random_range(0..19u32);
-                            Some(
-                                (expected_rng.random_range(1..=die) + enchant + skill_damage + dbon)
-                                    .max(1) as u32,
-                            )
+                            // dmgval clamps a negative enchantment's die at 0
+                            // (weapon.c:299-301); 0 skips the bonuses
+                            // (uhitm.c:1806) and becomes 1 (uhitm.c:1812).
+                            let roll = expected_rng.random_range(1..=die) + enchant;
+                            let bonus = if roll > 0 { skill_damage + dbon } else { 0 };
+                            Some((roll + bonus).max(1) as u32)
                         } else {
                             None
                         };
@@ -197,6 +199,9 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
 fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     let (mut world, target) = world(true);
     world.progress.attr_base[0] = 125;
+    // Unskilled bare hands: no skill bonus either (weapon.c:1698).
+    let skills = &mut world.hero.skills.skills;
+    skills.insert(SkillClass::BareHanded, SkillLevel::Unskilled);
     world.hero.polymorph = Some(nethacked_types::PolymorphForm {
         monster_id: 1,
         hp: 20,

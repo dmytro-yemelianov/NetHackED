@@ -41,6 +41,7 @@ mod throw;
 pub mod turns;
 mod u_init;
 mod uhitm;
+mod weapon;
 mod wear;
 mod wield;
 pub mod world;

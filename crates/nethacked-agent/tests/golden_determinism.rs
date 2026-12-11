@@ -36,6 +36,17 @@
 //! restores all 16.
 //! Bestiary combat was rebaselined on 2026-12-11 for M3 B1: peace_minded's
 //! Erinys and minion steps (makemon.c:2280-2281, 2298-2299) take no draw.
+//! All three families were rebaselined on 2026-12-11 for M3 K1, C's weapon
+//! skills and hitval/dmgval (weapon.c). Runs: 34 of 144 games; bare hands'
+//! C table (weapon.c:1603, 1698: Unskilled +0 damage, not -2; martial arts
+//! x2 to hit, x3 damage) 22 (every Monk and Tourist game that changed),
+//! blessed weapons against undead and demons (hitval +2, dmgval rnd(4)) 7,
+//! the two-handed sword's extra d(2,6) against large monsters 5 (Barbarian).
+//! Logs: the Monk (bare hands) and the Barbarian (extra dice). Combat: 94 of
+//! 1149 fights, 92 blessed weapons against undead and demons and 2 the
+//! Valkyrie's spear against kebabable titan and Chromatic Dragon (+2 to
+//! hit). Reverting each cause alone restores exactly its games; reverting
+//! all of them restores all 16.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -76,18 +87,18 @@ const DIRS: [Direction; 8] = [
 ];
 
 const EXPECTED_RUNS: [u64; 4] = [
-    7_581_424_510_460_658_331,
-    4_671_552_182_757_990_636,
-    15_090_969_217_949_437_572,
-    7_820_277_491_365_849_610,
+    7_139_884_831_852_210_308,
+    15_329_840_474_889_805_482,
+    3_533_204_853_985_465_755,
+    8_978_426_326_151_888_436,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
     7_943_436_747_869_143_222,
     18_049_788_099_221_633_005,
-    5_700_487_963_040_236_486,
+    9_017_874_026_319_214_375,
     15_580_553_977_274_811_809,
     2_645_902_245_047_167_665,
-    6_746_941_346_210_186_267,
+    6_073_825_461_307_342_527,
     18_191_260_474_363_524_236,
     3_028_549_763_642_886_130,
     7_663_134_333_371_859_032,
@@ -194,9 +205,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    13_275_202_865_654_685_706,
-    4_017_988_630_082_858_138,
-    8_437_313_284_930_656_390,
+    2_941_370_910_619_811_714,
+    16_085_327_521_259_211_585,
+    10_462_242_364_590_997_275,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

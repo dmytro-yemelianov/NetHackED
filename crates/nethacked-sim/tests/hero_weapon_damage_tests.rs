@@ -237,7 +237,8 @@ fn test_hero_long_sword_damage_vs_small_and_large_monsters() {
 
 #[test]
 fn test_hero_bare_hands_damage_non_monk() {
-    // Valkyrie unarmed: C uhitm.c:847 bare hands rnd(2), skill bonus 0 at Basic.
+    // Valkyrie unarmed: C uhitm.c:847 bare hands rnd(2), skill bonus +1 at
+    // Basic (weapon.c:1698); her St gives no dbon here.
     let mut damages = BTreeSet::new();
 
     for seed in 0..60u64 {
@@ -278,14 +279,15 @@ fn test_hero_bare_hands_damage_non_monk() {
 
     assert_eq!(
         damages,
-        BTreeSet::from([1, 2]),
-        "bare hands must deal 1..=2: {damages:?}"
+        BTreeSet::from([2, 3]),
+        "bare hands must deal 1..=2 + 1: {damages:?}"
     );
 }
 
 #[test]
 fn test_hero_bare_hands_damage_monk_martial_arts() {
-    // Monk unarmed: C uhitm.c:847 martial arts rnd(4), skill bonus 0 at Basic.
+    // Monk unarmed: C uhitm.c:847 martial arts rnd(4), skill bonus +3 at
+    // Basic (weapon.c:1698, the m.a. column).
     let mut damages = BTreeSet::new();
 
     for seed in 0..100u64 {
@@ -325,7 +327,7 @@ fn test_hero_bare_hands_damage_monk_martial_arts() {
 
     assert_eq!(
         damages,
-        BTreeSet::from([1, 2, 3, 4]),
-        "monk martial arts bare hands must deal 1..=4: {damages:?}"
+        BTreeSet::from([4, 5, 6, 7]),
+        "monk martial arts bare hands must deal 1..=4 + 3: {damages:?}"
     );
 }
