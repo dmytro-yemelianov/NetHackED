@@ -186,10 +186,7 @@ fn pick_any_step(
         return PromptStep::Ignore;
     }
     let range = page_range(items.len(), input);
-    if let Some(i) = range
-        .clone()
-        .find(|i| items[*i].keys.chars().next() == Some(c))
-    {
+    if let Some(i) = range.clone().find(|i| items[*i].keys.starts_with(c)) {
         input.picked[i] = !input.picked[i];
         return PromptStep::Ignore;
     }
@@ -227,7 +224,7 @@ fn menu_step(items: &[MenuItem], c: Option<char>, input: &mut PromptInput) -> Pr
     if let [only] = groups[..] {
         return PromptStep::Answer(Answer::Menu(vec![only]));
     }
-    let pick = page_range(items.len(), input).find(|i| items[*i].keys.chars().next() == Some(c));
+    let pick = page_range(items.len(), input).find(|i| items[*i].keys.starts_with(c));
     if let Some(i) = pick {
         return PromptStep::Answer(Answer::Menu(vec![i]));
     }
