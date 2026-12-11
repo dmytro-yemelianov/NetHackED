@@ -38,8 +38,8 @@ const DIRECTION_ACTIONS: &[&str] = &[
 ];
 /// Actions whose argument is free text. M3's take their item and the rest in
 /// one string (`wieldcount` "2 5", `throw` "2 east"; see `parse_action`);
-/// `wieldhands`, `quiverempty`, `swap` and `twoweapon` take none, and
-/// `quivercount` needs an item token the one string cannot carry.
+/// `quivercount` "2 <token JSON>" adds the item token after the count;
+/// `wieldhands`, `quiverempty`, `swap` and `twoweapon` take none.
 const TEXT_ACTIONS: &[&str] = &[
     "wish",
     "engrave",
@@ -47,6 +47,7 @@ const TEXT_ACTIONS: &[&str] = &[
     "puton",
     "takeoffall",
     "wieldcount",
+    "quivercount",
     "throw",
     "enhance",
 ];
@@ -258,6 +259,13 @@ mod tests {
             .iter()
             .flat_map(|r| r.as_array().unwrap())
             .any(|c| *c == want));
+    }
+
+    #[test]
+    fn quivercount_carries_its_count_and_token_as_text() {
+        let args = action_args_for("quivercount", Some("2 {\"slot\":1}".into()), None);
+        assert_eq!(args.text.as_deref(), Some("2 {\"slot\":1}"));
+        assert_eq!(args.index, None);
     }
 
     #[test]
