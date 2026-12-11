@@ -94,22 +94,30 @@ const DIRS: [Direction; 8] = [
     Direction::NorthWest,
 ];
 
+// M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
 const EXPECTED_RUNS: [u64; 4] = [
     7_139_884_831_852_210_308,
-    15_329_840_474_889_805_482,
-    3_533_204_853_985_465_755,
-    8_978_426_326_151_888_436,
+    5_558_327_119_773_046_153,
+    17_316_416_607_656_773_295,
+    7_022_400_418_424_337_503,
 ];
+// M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
+// (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
+// dofire: an empty quiver says "You have no ammunition readied."
+// (dothrow.c:524) instead of "You have nothing quivered."; the Knight's
+// alternate lance is fire-assist's swap plan (no line, no time); the
+// Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
+// the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    7_943_436_747_869_143_222,
-    18_049_788_099_221_633_005,
-    9_017_874_026_319_214_375,
-    15_580_553_977_274_811_809,
-    2_645_902_245_047_167_665,
-    6_073_825_461_307_342_527,
-    18_191_260_474_363_524_236,
-    3_028_549_763_642_886_130,
-    7_663_134_333_371_859_032,
+    14_914_462_730_468_240_432,
+    4_707_774_655_766_274_593,
+    6_082_184_656_589_206_181,
+    6_626_706_868_430_514_925,
+    12_601_384_472_004_256_561,
+    15_398_486_455_109_278_281,
+    15_606_681_380_776_986_678,
+    5_257_850_472_215_074_932,
+    11_005_015_014_016_362_948,
 ];
 
 #[test]
@@ -212,10 +220,11 @@ fn golden_vanilla_event_logs_are_unchanged() {
 }
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
+// M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_143_427_096_331_662_683,
-    6_445_453_363_113_975_481,
-    17_795_815_242_948_146_269,
+    5_524_954_071_768_214_277,
+    13_342_495_840_421_225_146,
+    11_587_894_484_842_730_208,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

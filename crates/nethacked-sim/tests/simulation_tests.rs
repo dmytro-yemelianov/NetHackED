@@ -4081,8 +4081,11 @@ fn test_ranged_fire_arrow_hits_monster() {
 
     let hp_before = sim.arena.actors.get(mon_id).unwrap().hp;
 
-    // Fire arrow East
+    // Fire arrow East: thrown by hand (C dothrow.c:1643), -4 to hit; every
+    // draw is 1 % x, so thitmonst's rnd(20) is 2 and the arrow hits.
+    sim.attach_raw(vec![1; 256]);
     sim.step_player_action(ActionAst::Fire(Direction::East));
+    sim.attach_raw(Vec::new());
 
     let hp_after = sim.arena.actors.get(mon_id).unwrap().hp;
     assert!(

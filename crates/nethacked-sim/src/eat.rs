@@ -333,7 +333,7 @@ impl SimulationWorld {
 
     /// C `useup`: one of the stack is gone, with its share of the weight.
     // C: invent.c useup
-    fn useup(&mut self, id: ItemId) {
+    pub(crate) fn useup(&mut self, id: ItemId) {
         match self.arena.items.get_mut(id) {
             Some(it) if it.quantity > 1 => {
                 it.weight -= it.weight / it.quantity;

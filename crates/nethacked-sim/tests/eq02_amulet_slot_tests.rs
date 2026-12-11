@@ -393,8 +393,10 @@ fn eq02_f06_other_kinds_are_refused_and_identity_is_canonical() {
 fn eq02_f07_wear_clears_weapon_and_quiver() {
     let mut sim = world();
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
-    sim.step_player_action(ActionAst::Wield(index(&sim, id)));
-    sim.step_player_action(ActionAst::Quiver(id));
+    // C's `Q` of the wielded item unwields it (wield.c:608), so both
+    // slots are staged directly.
+    sim.set_uwep(Some(id));
+    sim.set_uquiver(Some(id));
     assert_eq!(sim.uwep(), Some(id));
     assert_eq!(sim.uquiver(), Some(id));
     wear_amulet(&mut sim, id);

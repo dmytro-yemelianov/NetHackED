@@ -4,6 +4,13 @@ use nethacked_types::{Locale, Skill};
 
 use crate::Messages;
 
+mod objnam;
+mod throw;
+mod wield;
+
+pub use objnam::{ObjName, WornPhrase};
+pub use throw::{mon_nam, BreakLine, TossUpHead};
+
 /// Ukrainian skill names, in C order (`P_DAGGER` .. `P_RIDING`); bare hands
 /// read "martial arts" for a martial artist (see [`Messages::skill_name`]).
 const SKILL_NAMES_UK: [&str; 37] = [

@@ -124,6 +124,20 @@ fn new_names_step_through_jsonrpc_and_take_no_time() {
         let req = json!({"jsonrpc": "2.0", "id": id, "method": "nethacked.step", "params": params});
         let r = handle_jsonrpc_request(&mut s, &req.to_string()).unwrap();
         assert!(r.get("error").is_none(), "{name}: {r}");
+        // K2 ported the wielding names, K3 `throw`: they run C's code,
+        // with its time.
+        let ported = [
+            "wieldhands",
+            "wieldcount",
+            "quiverempty",
+            "quivercount",
+            "swap",
+            "twoweapon",
+            "throw",
+        ];
+        if ported.contains(&name) {
+            continue;
+        }
         assert_eq!(s.world().scheduler.turn, turn, "{name} took time");
         let new = &s.world().event_log[logged..];
         let stub = [GameEvent::LogMessage {
