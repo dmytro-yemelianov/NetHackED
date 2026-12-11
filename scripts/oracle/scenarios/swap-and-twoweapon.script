@@ -1,0 +1,17 @@
+; swap-and-twoweapon: unrecorded, she takes off her small shield (no
+; two-weapon combat with a shield) and a hostile straw golem (20 hit
+; points, fixed) is made next to her; then x, X and one F l at the golem;
+; C rolls the hits, so 3 runs
+@runs 3
+setup
+key T
+key ^G
+line hostile straw golem
+probe
+log on
+key x
+key X
+key F
+key l
+log off
+probe

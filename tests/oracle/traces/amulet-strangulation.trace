@@ -1,0 +1,198 @@
+# scenario: amulet-strangulation
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/08
+# Dx: 10
+# Co: 18
+# In: 8
+# Wi: 7
+# Ch: 7
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: amulet-strangulation.lua
+# debug_flags: mongen=off hunger=off
+cmd key P
+ask What do you want to put on? [f or ?*]
+cmd yn f
+rng rn2(19)=6 @exercise attrib.c:509
+msg f - an amulet of strangulation (being worn).
+msg It constricts your throat!
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(70)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(50)=43 @choke_dialogue timeout.c:300
+msg You find it hard to breathe.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(70)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(50)=3 @choke_dialogue timeout.c:300
+msg You're gasping for air.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(70)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(50)=9 @choke_dialogue timeout.c:300
+msg You can no longer breathe.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(70)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(50)=13 @choke_dialogue timeout.c:300
+msg You're turning blue.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(70)=2 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(50)=29 @choke_dialogue timeout.c:300
+msg You suffocate.
+rng rn2(2)=0 @exercise attrib.c:509
+ask Die?
+cmd yn y
+rng rn2(1)=0 @can_make_bones bones.c:377
+ask Do you want your possessions identified?
+cmd yn y
+menu Amulets
+menu an uncursed amulet of strangulation (being worn)
+menu Weapons
+menu a +1 spear (weapon in right hand)
+menu a +0 dagger (alternate weapon; not wielded)
+menu Armor
+menu an uncursed +3 small shield (being worn)
+menu Comestibles
+menu an uncursed food ration
+menu Tools
+menu an uncursed oil lamp
+ask Do you want to see your attributes?
+cmd yn y
+win Wizard the Valkyrie's attributes:
+win
+win Background:
+win  You were a Stripling, a level 1 human Valkyrie.
+win  You were neutral, on a mission for Odin
+win  who was opposed by Tyr (lawful) and Loki (chaotic).
+win  You were right-handed.
+win  You were in the Dungeons of Doom, on level 1.
+win  You entered the dungeon 7 turns ago.
+win  There was a new moon in effect when your adventure ended.
+win  You had 0 experience points, 20 were needed to attain level 2.
+win
+win Basics:
+win  You had 0 out of 16 hit points.
+win  You had both energy points (spell power).
+win  Your armor class was 6.
+win  Your wallet was empty.
+win  Autopickup was off.
+win
+win Final Characteristics:
+win  Your strength was 18/08 (limit:18/100).
+win  Your dexterity was 10 (limit:18).
+win  Your constitution was 18 (limit:18).
+win  Your intelligence was 8 (limit:18).
+win  Your wisdom was 7 (limit:18).
+win  Your charisma was 7 (limit:18).
+win
+win Final Status:
+win  You died from strangulation.
+win  You weren't hungry <900>.
+win  You were unencumbered <-845>.
+win  You were wielding a spear.
+win  You had basic skill with spear.
+win
+win Final Attributes:
+win  You were nominally aligned.
+win  Your alignment was 0.
+win  You were cold resistant innately.
+win  Your luck was zero.
+win  You are dead.
+win
+win Miscellaneous:
+win  You were running in debug mode.
+win  You didn't encounter any bones levels.
+win  Total elapsed playing time was none.
+ask Do you want to see your conduct?
+cmd yn y
+win Voluntary challenges:
+win  Character rerolling was not enabled.
+win  You went without food.
+win  You were an atheist.
+win  You never hit with a wielded weapon.
+win  You were a pacifist.
+win  You were illiterate.
+win  You never had a pet.
+win  You never genocided any monsters.
+win  You never polymorphed an object.
+win  You never changed form.
+win  You used no wishes.
+ask Do you want to see the dungeon overview?
+cmd yn y
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=15 @start_corpse_timeout mkobj.c:1413
+ask Save bones?
+cmd yn y
+rng rn2(5)=4 @drop_upon_death bones.c:290
+rng rn2(8)=3 @drop_upon_death bones.c:296
+rng rn2(5)=2 @drop_upon_death bones.c:290
+rng rn2(8)=7 @drop_upon_death bones.c:296
+rng rn2(5)=4 @drop_upon_death bones.c:290
+rng rn2(8)=7 @drop_upon_death bones.c:296
+rng rn2(5)=3 @drop_upon_death bones.c:290
+rng rn2(8)=0 @drop_upon_death bones.c:296
+rng rn2(5)=0 @drop_upon_death bones.c:290
+rng rn2(8)=2 @drop_upon_death bones.c:296
+rng rn2(5)=4 @drop_upon_death bones.c:290
+rng rn2(8)=4 @drop_upon_death bones.c:296
+win
+win                        ----------
+win                       /          \
+win                      /    REST    \
+win                     /      IN      \
+win                    /     PEACE      \
+win                   /                  \
+win                   |      wizard      |
+win                   |       0 Au       |
+win                   |    killed by     |
+win                   |  strangulation   |
+win                   |                  |
+win                   |                  |
+win                   |       2026       |
+win                  *|     *  *  *      | *
+win         _________)/\\_//(\/(/\)/\//\/|_)_______
+win
+win
+win Farvel wizard the Valkyrie...
+win
+win You died in The Dungeons of Doom on dungeon level 1 with 0 points,
+win and 0 pieces of gold, after 7 moves.
+win You were level 1 with a maximum of 16 hit points when you died.
+win
+win
+win Since you were in wizard mode, the score list will not be checked.

@@ -1,0 +1,944 @@
+# scenario: enhance
+# role: Ranger
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 9
+# Co: 14
+# In: 13
+# Wi: 15
+# Ch: 8
+# hp: 500
+# hpmax: 500
+# pw: 79
+# pwmax: 79
+# xl: 14
+# exp: 80000
+# dlvl: 1
+# nutrition: 900
+# moves: 3
+# luck: 0
+# encumbrance: Unencumbered
+# setup: enhance.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 16
+# end-Dx: 9
+# end-Co: 14
+# end-In: 13
+# end-Wi: 15
+# end-Ch: 8
+# end-hp: 246
+# end-hpmax: 500
+# end-pw: 79
+# end-pwmax: 79
+# end-xl: 14
+# end-exp: 80233
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 43
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key F
+cmd key l
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=5 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=37 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(8)=6 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=6 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=53 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(8)=4 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=3 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=18 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(8)=2 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=6 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(3,8)=17 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=91 @regen_hp allmain.c:659
+rng rn2(67)=15 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=16 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(3,8)=18 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:659
+rng rn2(67)=38 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(20)=15 @hitum uhitm.c:780
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(8)=2 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=19 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+rng d(3,8)=8 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:659
+rng rn2(67)=32 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(8)=7 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=19 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:659
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(67)=42 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(8)=7 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=11 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(3,8)=9 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:659
+rng rn2(67)=5 @moveloop_core allmain.c:360
+rng rn2(31)=15 @moveloop_core allmain.c:415
+cmd key F
+cmd key l
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=13 @hitum uhitm.c:780
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(8)=8 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=7 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:659
+rng rn2(67)=61 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(8)=1 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=18 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(3,8)=13 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:659
+rng rn2(67)=47 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=14 @hitum uhitm.c:780
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=7 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:659
+rng rn2(67)=54 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=24 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(3,8)=11 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=44 @regen_hp allmain.c:659
+rng rn2(67)=27 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the stone golem.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:659
+rng rn2(67)=48 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(8)=2 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=11 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(3,8)=12 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:659
+rng rn2(67)=55 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=14 @hitum uhitm.c:780
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=0 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+rng d(3,8)=18 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:659
+rng rn2(67)=24 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=15 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=49 @regen_hp allmain.c:659
+rng rn2(67)=15 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(8)=2 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=11 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:659
+rng rn2(19)=12 @exercise attrib.c:509
+rng rn2(67)=34 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=1 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(3,8)=13 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:659
+rng rn2(67)=57 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the stone golem.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(3,8)=16 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:659
+rng rn2(67)=8 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(20)=17 @hitum uhitm.c:780
+msg You miss the stone golem.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:659
+rng rn2(67)=29 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(8)=6 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=12 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(3,8)=12 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=81 @regen_hp allmain.c:659
+rng rn2(67)=22 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the stone golem.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:659
+rng rn2(67)=6 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(8)=8 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=10 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(3,8)=7 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=56 @regen_hp allmain.c:659
+rng rn2(67)=21 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=16 @hitum uhitm.c:780
+msg You miss the stone golem.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:659
+rng rn2(67)=62 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(8)=2 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=0 @known_hitum uhitm.c:625
+rng rn2(3)=0 @known_hitum uhitm.c:628
+rng rnd(100)=5 @known_hitum uhitm.c:628
+msg The stone golem turns to flee.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:659
+rng rn2(67)=64 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(20)=8 @hitum uhitm.c:780
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(8)=6 @dmgval weapon.c:227
+msg You feel more confident in your weapon skills.
+msg (Tip: use the #enhance command to advance them.)
+msg You hit the stone golem!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=6 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=25 @regen_hp allmain.c:659
+rng rn2(67)=12 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(8)=8 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=14 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(40)=10 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(3,8)=7 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:659
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(67)=14 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=9 @hitum uhitm.c:780
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(8)=3 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=21 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:659
+rng rn2(67)=54 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(8)=2 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=9 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:659
+rng rn2(67)=14 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=19 @hitum uhitm.c:780
+msg You miss the stone golem.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(3,8)=15 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:659
+rng rn2(67)=51 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=1 @hitum uhitm.c:780
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(8)=1 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=15 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:659
+rng rn2(67)=58 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(8)=6 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=16 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(3,8)=8 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=41 @regen_hp allmain.c:659
+rng rn2(67)=17 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(20)=13 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(8)=4 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=20 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(3,8)=17 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=15 @regen_hp allmain.c:659
+rng rn2(67)=13 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(8)=8 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=21 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(3,8)=18 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:659
+rng rn2(67)=35 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(8)=7 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=9 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(3,8)=13 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=89 @regen_hp allmain.c:659
+rng rn2(67)=2 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=13 @hitum uhitm.c:780
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(8)=7 @dmgval weapon.c:227
+msg You destroy the stone golem!
+rng rn2(6)=4 @xkilled mon.c:3587
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(13)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(19)=15 @rndmonst_adj makemon.c:1716
+rng rn2(20)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(22)=21 @rndmonst_adj makemon.c:1716
+rng rn2(23)=6 @rndmonst_adj makemon.c:1716
+rng rn2(24)=7 @rndmonst_adj makemon.c:1716
+rng rn2(25)=8 @rndmonst_adj makemon.c:1716
+rng rn2(27)=0 @rndmonst_adj makemon.c:1716
+rng rn2(29)=25 @rndmonst_adj makemon.c:1716
+rng rn2(30)=6 @rndmonst_adj makemon.c:1716
+rng rn2(35)=14 @rndmonst_adj makemon.c:1716
+rng rn2(36)=13 @rndmonst_adj makemon.c:1716
+rng rn2(37)=1 @rndmonst_adj makemon.c:1716
+rng rn2(39)=27 @rndmonst_adj makemon.c:1716
+rng rn2(40)=8 @rndmonst_adj makemon.c:1716
+rng rn2(41)=26 @rndmonst_adj makemon.c:1716
+rng rn2(42)=29 @rndmonst_adj makemon.c:1716
+rng rn2(44)=24 @rndmonst_adj makemon.c:1716
+rng rn2(47)=9 @rndmonst_adj makemon.c:1716
+rng rn2(48)=40 @rndmonst_adj makemon.c:1716
+rng rn2(50)=33 @rndmonst_adj makemon.c:1716
+rng rn2(51)=19 @rndmonst_adj makemon.c:1716
+rng rn2(53)=15 @rndmonst_adj makemon.c:1716
+rng rn2(54)=20 @rndmonst_adj makemon.c:1716
+rng rn2(56)=40 @rndmonst_adj makemon.c:1716
+rng rn2(59)=48 @rndmonst_adj makemon.c:1716
+rng rn2(61)=13 @rndmonst_adj makemon.c:1716
+rng rn2(62)=37 @rndmonst_adj makemon.c:1716
+rng rn2(63)=24 @rndmonst_adj makemon.c:1716
+rng rn2(64)=16 @rndmonst_adj makemon.c:1716
+rng rn2(65)=22 @rndmonst_adj makemon.c:1716
+rng rn2(66)=33 @rndmonst_adj makemon.c:1716
+rng rn2(70)=25 @rndmonst_adj makemon.c:1716
+rng rn2(72)=20 @rndmonst_adj makemon.c:1716
+rng rn2(74)=70 @rndmonst_adj makemon.c:1716
+rng rn2(76)=31 @rndmonst_adj makemon.c:1716
+rng rn2(78)=33 @rndmonst_adj makemon.c:1716
+rng rn2(80)=63 @rndmonst_adj makemon.c:1716
+rng rn2(82)=58 @rndmonst_adj makemon.c:1716
+rng rn2(83)=74 @rndmonst_adj makemon.c:1716
+rng rn2(84)=71 @rndmonst_adj makemon.c:1716
+rng rn2(85)=38 @rndmonst_adj makemon.c:1716
+rng rn2(86)=6 @rndmonst_adj makemon.c:1716
+rng rn2(90)=54 @rndmonst_adj makemon.c:1716
+rng rn2(92)=84 @rndmonst_adj makemon.c:1716
+rng rn2(96)=80 @rndmonst_adj makemon.c:1716
+rng rn2(97)=54 @rndmonst_adj makemon.c:1716
+rng rn2(98)=75 @rndmonst_adj makemon.c:1716
+rng rn2(100)=22 @rndmonst_adj makemon.c:1716
+rng rn2(101)=62 @rndmonst_adj makemon.c:1716
+rng rn2(103)=22 @rndmonst_adj makemon.c:1716
+rng rn2(105)=95 @rndmonst_adj makemon.c:1716
+rng rn2(106)=44 @rndmonst_adj makemon.c:1716
+rng rn2(107)=18 @rndmonst_adj makemon.c:1716
+rng rn2(109)=10 @rndmonst_adj makemon.c:1716
+rng rn2(111)=104 @rndmonst_adj makemon.c:1716
+rng rn2(112)=78 @rndmonst_adj makemon.c:1716
+rng rn2(113)=14 @rndmonst_adj makemon.c:1716
+rng rn2(115)=55 @rndmonst_adj makemon.c:1716
+rng rn2(117)=103 @rndmonst_adj makemon.c:1716
+rng rn2(119)=3 @rndmonst_adj makemon.c:1716
+rng rn2(120)=3 @rndmonst_adj makemon.c:1716
+rng rn2(123)=118 @rndmonst_adj makemon.c:1716
+rng rn2(127)=75 @rndmonst_adj makemon.c:1716
+rng rn2(129)=49 @rndmonst_adj makemon.c:1716
+rng rn2(130)=93 @rndmonst_adj makemon.c:1716
+rng rn2(132)=122 @rndmonst_adj makemon.c:1716
+rng rn2(134)=16 @rndmonst_adj makemon.c:1716
+rng rn2(136)=28 @rndmonst_adj makemon.c:1716
+rng rn2(137)=1 @rndmonst_adj makemon.c:1716
+rng rn2(141)=11 @rndmonst_adj makemon.c:1716
+rng rn2(142)=54 @rndmonst_adj makemon.c:1716
+rng rn2(144)=21 @rndmonst_adj makemon.c:1716
+rng rn2(145)=90 @rndmonst_adj makemon.c:1716
+rng rn2(146)=59 @rndmonst_adj makemon.c:1716
+rng rn2(147)=81 @rndmonst_adj makemon.c:1716
+rng rn2(149)=16 @rndmonst_adj makemon.c:1716
+rng rn2(150)=19 @rndmonst_adj makemon.c:1716
+rng rn2(152)=65 @rndmonst_adj makemon.c:1716
+rng rn2(153)=125 @rndmonst_adj makemon.c:1716
+rng rn2(154)=20 @rndmonst_adj makemon.c:1716
+rng rn2(155)=151 @rndmonst_adj makemon.c:1716
+rng rn2(156)=151 @rndmonst_adj makemon.c:1716
+rng rn2(157)=48 @rndmonst_adj makemon.c:1716
+rng rn2(158)=48 @rndmonst_adj makemon.c:1716
+rng rn2(159)=123 @rndmonst_adj makemon.c:1716
+rng rn2(160)=3 @rndmonst_adj makemon.c:1716
+rng rn2(161)=148 @rndmonst_adj makemon.c:1716
+rng rn2(163)=128 @rndmonst_adj makemon.c:1716
+rng rn2(164)=104 @rndmonst_adj makemon.c:1716
+rng rn2(165)=81 @rndmonst_adj makemon.c:1716
+rng rn2(167)=66 @rndmonst_adj makemon.c:1716
+rng rn2(168)=83 @rndmonst_adj makemon.c:1716
+rng rn2(170)=31 @rndmonst_adj makemon.c:1716
+rng rn2(173)=48 @rndmonst_adj makemon.c:1716
+rng rn2(175)=81 @rndmonst_adj makemon.c:1716
+rng rn2(176)=175 @rndmonst_adj makemon.c:1716
+rng rn2(177)=165 @rndmonst_adj makemon.c:1716
+rng rn2(178)=61 @rndmonst_adj makemon.c:1716
+rng rn2(179)=115 @rndmonst_adj makemon.c:1716
+rng rn2(180)=178 @rndmonst_adj makemon.c:1716
+rng rn2(181)=85 @rndmonst_adj makemon.c:1716
+rng rn2(182)=62 @rndmonst_adj makemon.c:1716
+rng rn2(183)=7 @rndmonst_adj makemon.c:1716
+rng rn2(184)=74 @rndmonst_adj makemon.c:1716
+rng rn2(185)=93 @rndmonst_adj makemon.c:1716
+rng rn2(186)=96 @rndmonst_adj makemon.c:1716
+rng rn2(187)=74 @rndmonst_adj makemon.c:1716
+rng rn2(188)=65 @rndmonst_adj makemon.c:1716
+rng rn2(189)=184 @rndmonst_adj makemon.c:1716
+rng rn2(190)=143 @rndmonst_adj makemon.c:1716
+rng rn2(191)=84 @rndmonst_adj makemon.c:1716
+rng rn2(193)=64 @rndmonst_adj makemon.c:1716
+rng rn2(195)=181 @rndmonst_adj makemon.c:1716
+rng rn2(200)=112 @rndmonst_adj makemon.c:1716
+rng rn2(205)=77 @rndmonst_adj makemon.c:1716
+rng rn2(210)=186 @rndmonst_adj makemon.c:1716
+rng rn2(215)=18 @rndmonst_adj makemon.c:1716
+rng rn2(217)=43 @rndmonst_adj makemon.c:1716
+rng rn2(218)=94 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=44 @regen_hp allmain.c:659
+rng rn2(67)=4 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=10 @hitum uhitm.c:780
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(8)=7 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=8 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+rng d(3,8)=14 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:659
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(67)=51 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(8)=7 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=24 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=49 @regen_hp allmain.c:659
+rng rn2(67)=36 @moveloop_core allmain.c:360
+rng rn2(31)=18 @moveloop_core allmain.c:415
+cmd key F
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(8)=6 @dmgval weapon.c:227
+msg You hit the stone golem!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=4 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=28 @regen_hp allmain.c:659
+rng rn2(67)=47 @moveloop_core allmain.c:360
+cmd key F
+cmd key l
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(8)=1 @dmgval weapon.c:227
+msg You hit the stone golem.
+rng rn2(25)=13 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(3,8)=16 @hitmu mhitu.c:1187
+msg The stone golem hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:659
+rng rn2(67)=55 @moveloop_core allmain.c:360
+cmd key #
+cmd ext enhance
+ask Advance skills without practice?
+cmd yn n
+menu Fighting Skills
+menu      bare handed combat Unskilled        0(  20)
+menu      riding             Unskilled        0(  20)
+menu Weapon Skills
+menu      dagger             Basic           20(  80)
+menu      knife              Unskilled        0(  20)
+menu      axe                Unskilled        0(  20)
+menu      pick-axe           Unskilled        0(  20)
+menu      short sword        Unskilled        0(  20)
+menu      morning star       Unskilled        0(  20)
+menu      flail              Unskilled        0(  20)
+menu      hammer             Unskilled        0(  20)
+menu      quarterstaff       Unskilled        0(  20)
+menu      polearms           Unskilled        0(  20)
+menu  spear              Unskilled       31(  20)
+menu      trident            Unskilled        0(  20)
+menu      bow                Basic           20(  80)
+menu      sling              Unskilled        0(  20)
+menu      crossbow           Unskilled        0(  20)
+menu      dart               Unskilled        0(  20)
+menu      shuriken           Unskilled        0(  20)
+menu      boomerang          Unskilled        0(  20)
+menu      whip               Unskilled        0(  20)
+menu Spellcasting Skills
+menu      healing spells     Unskilled        0(  20)
+menu      divination spells  Unskilled        0(  20)
+menu      escape spells      Unskilled        0(  20)

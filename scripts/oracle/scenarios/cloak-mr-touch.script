@@ -1,0 +1,16 @@
+; cloak-mr-touch: unrecorded, W the cloak and #wizgenesis Death next to
+; her (y to "Creating doppelganger instead; force Death?"); then search 20
+; turns (m prefix: a monster is next to her) while Death's two touches of
+; death a turn (AD_DETH, rn2(20) each) land on a hero with magic resistance:
+; 17-19 would be the touch of death without it
+setup
+key W
+yn $
+key ^G
+line Death
+yn y
+probe
+log on
+repeat 20 keys ms
+log off
+probe

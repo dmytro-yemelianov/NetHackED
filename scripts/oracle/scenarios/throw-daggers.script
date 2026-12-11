@@ -1,0 +1,16 @@
+; throw-daggers: a Rogue (dagger volley bonus) throws her stack of daggers
+; east at a hostile straw golem (20 hit points, fixed) next to her;
+; C rolls the volley, so 3 runs
+@runs 3
+@role Rogue
+@align chaotic
+setup
+key ^G
+line hostile straw golem
+probe
+log on
+key t
+yn b
+yn l
+log off
+probe

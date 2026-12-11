@@ -1,0 +1,11 @@
+; amulet-strangulation: P the amulet, then search (m prefix: C refuses a bare
+; s while she is strangled) until it kills her;
+; y to wizard mode's "Die?" and to every DYWYPI question. The game ends
+; the process, so there is no end probe.
+setup
+probe
+log on
+key P
+yn $
+yn-default y
+repeat 20 keys ms

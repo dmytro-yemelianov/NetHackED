@@ -1,0 +1,15 @@
+; fire-arrows: a Ranger readies her bow (x, unrecorded), then fires her
+; quivered +2 arrows east at a hostile straw golem (20 hit points, fixed)
+; next to her; C rolls the volley, so 3 runs
+@runs 3
+@role Ranger
+setup
+key x
+key ^G
+line hostile straw golem
+probe
+log on
+key f
+yn l
+log off
+probe

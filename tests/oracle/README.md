@@ -75,13 +75,34 @@ lines a normal game does not have; a replay skips them:
 - `win Since you were in wizard mode, the score list will not be checked.`
   stands where the high-score list would be.
 - The hero is named `wizard` (tombstone, `Farvel wizard the Valkyrie...`).
+- `cmd key ^X` and the `menu` lines after it (`wear-plate`,
+  `ring-protection-ac`): the debug-mode `^X` window, recorded for its
+  `Your armor class is N.` line. A normal game's `^X` has fewer lines.
+- `ask Advance skills without practice?` (`enhance`, answered `n`), and the
+  debug-mode `#enhance` rows, which show `practice(needed)` where a normal
+  game shows `[Skill]`.
+- `#wizgenesis` (`^G`) makes the monsters of the M3 weapon scenarios and of
+  `cloak-mr-touch`; it is never inside the recorded part.
 
 ## Scenarios
 
 Each scenario's level is a lit, solid-fill floor with no stairs and no
 monsters; the hero stands at (10,5). Attributes are random in each C run, so
 a replay takes them from the header. The inventory is the role's random
-starting kit plus the scenario's items.
+starting kit plus the scenario's items (the Valkyrie kit has an oil lamp in
+1 run of 6, so the added items are `e` or `f`; the Knight, Ranger and Rogue
+kits used here have fixed letters, the Rogue's blindfold aside).
+
+Exceptions, all M3:
+
+- *Corridor*: after the level is made, every square but row 5 from x=10 to
+  x=30 is turned to stone (`enhance`: x=10 to 12), so a monster that
+  `#wizgenesis` puts next to the hero stands at (11,5), and further ones
+  fill the corridor eastward.
+- `ring-levitation` puts down stairs under the hero.
+- Rings, amulets and magic cloaks have the look C shuffles at game start, so
+  messages name them by it (`f - a granite ring (on right hand).`); weapons
+  and plain armor do not.
 
 | trace | bytes | what is recorded |
 |---|---|---|
@@ -103,4 +124,43 @@ starting kit plus the scenario's items.
 | `rest-long` | 105,560 | counts of `100s` from 900 nutrition, hunger on, mongen off, until C stops the eighth count at `You are beginning to feel hungry.` (750 turns) |
 
 `hunger` is off and `mongen` is off in every scenario except `rest-long`
-(hunger on).
+(hunger on) and `ring-regeneration-rest` (hunger on).
+
+### M3: equipment
+
+Recorded for the M3 slices that port the code; the slice in the last column
+replays it. A human female Valkyrie unless the row names another role.
+
+| trace | bytes | what is recorded | slice |
+|---|---|---|---|
+| `wear-plate` | 3,132 | `W` an uncursed +0 plate mail (5-turn delay, `You finish your dressing maneuver.`), `^X` (armor class -1), `T` it (5 turns, `You finish taking off your mail.`) | S2, S3 |
+| `wear-cursed` | 878 | `W` a cursed +0 orcish helm (1 turn), `T` it: `You can't.  It is cursed.` | S3 |
+| `ring-regeneration-rest` | 10,569 | at half HP, hunger on: `P` an uncursed ring of regeneration (right hand), `60s`, which C stops at `You are in full health.`, then `60s` more (68 turns; nutrition 900 to 800) | S4, S5 |
+| `ring-levitation` | 1,171 | on the down stairs: `P` an uncursed ring of levitation (`You start to float in the air!`), `>` (`You are floating high above the stairs.`), `R` (`You float gently to the stairs.`) | S4, S5 |
+| `amulet-strangulation` | 6,094 | `P` an uncursed amulet of strangulation, then `m` `s` until `You suffocate.` (5 turns); `y` to `Die?` and to every DYWYPI question | S4, S5 |
+| `ring-protection-ac` | 3,552 | `^X` (armor class 6), `P` an uncursed +2 ring of protection (right hand), `^X` (armor class 4) | S2, S4 |
+| `wield-cursed` | 917 | Knight: `w` `i`, a cursed +0 long sword (`The long sword welds itself to your dominant right hand!`), then `w` `-` (`Your long sword is welded to your hand!`) | K2 |
+| `swap-and-twoweapon-01` … `-03` | 2,315–2,423 | corridor; unrecorded: `T` (her shield) and a hostile straw golem (20 HP, fixed) at (11,5). `x` (dagger and spear swap), `X` (`You begin two-weapon combat.`), `F` `l`: one two-weapon attack; the golem hits back | K2 |
+| `throw-daggers-01` … `-03` | 1,082–1,342 | Rogue (chaotic), corridor, a hostile straw golem at (11,5): `t` `b` `l`, her daggers; volleys of 1, 2, 1 | K3 |
+| `fire-arrows-01` … `-03` | 995–1,384 | Ranger, corridor, a hostile straw golem at (11,5); unrecorded `x` readies her bow: `f` `l`, her quivered +2 arrows; volleys of 1, 2, 2 | K3 |
+| `throw-up-01` … `-03` | 1,101–1,109 | `t` an uncursed +0 dagger, `<`: it falls back on her head, then hits the floor | K3 |
+| `enhance` | 33,912 | Ranger raised to level 14 (unrecorded `#levelchange`), 500 HP, corridor of 3 squares; unrecorded: `T` (her cloak of displacement), `w` an uncursed +0 spear (unskilled) and two hostile stone golems (100 HP each, fixed). 40 × `F` `l` until `You feel more confident in your weapon skills.`, then `#enhance`, `n`, the menu (spear 31 of 20). Nothing advances: see below | K1 |
+| `cloak-mr-touch` | 16,586 | 2,000 HP, corridor; unrecorded: `W` an uncursed +0 cloak of magic resistance and `#wizgenesis` Death at (11,5) (`y` to `Creating doppelganger instead; force Death?`). 20 turns of `m` `s`: 38 touches; the 5 that roll `rn2(20)` 17–19, the touch of death without magic resistance, give `You feel your life force draining away...` | S5 |
+
+What C or the kit cannot stage in wizard mode:
+
+- `enhance`: the advancement itself. The driver answers no menu: the window
+  port's `select_menu` returns 0, so `#enhance` lists the skills and advances
+  nothing (`skill_advance` never runs). Recording the pick needs a driver
+  that answers menus (`scripts/oracle/driver.c`, outside this slice).
+- `cloak-mr-touch`: a lich's touch-of-death spell. Monsters pick spells at
+  random and C refuses the spell half the time against magic resistance, so
+  wizard mode cannot make one cast it; Death's touch (`mhitm_ad_deth`) is
+  recorded instead.
+
+Staging notes: the wield prompt starts with `- ` (bare hands), so the
+driver's `yn $` finds no letter there; `wield-cursed` names `i`. C refuses a
+bare `s` while she is strangled (`Searching doesn't feel like a good idea
+right now.`), so `amulet-strangulation` uses `m` `s`. Turning squares to
+stone before `des.finalize_level()` breaks stair placement
+(`Couldn't place lregion type 6!`), so the corridor scenarios do it after.

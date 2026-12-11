@@ -1,0 +1,12 @@
+; ring-protection-ac: ^X (armor class before), P the ring onto the right
+; hand, ^X (armor class after). The ^X windows are debug-mode ones.
+setup
+probe
+log on
+key ^X
+key P
+yn $
+yn r
+key ^X
+log off
+probe

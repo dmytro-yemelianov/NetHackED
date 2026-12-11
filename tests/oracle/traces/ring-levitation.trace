@@ -1,0 +1,58 @@
+# scenario: ring-levitation
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/03
+# Dx: 11
+# Co: 17
+# In: 7
+# Wi: 9
+# Ch: 10
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: ring-levitation.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/03
+# end-Dx: 11
+# end-Co: 17
+# end-In: 7
+# end-Wi: 9
+# end-Ch: 10
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key P
+ask What do you want to put on? [f or ?*]
+cmd yn f
+ask Which ring-finger, Right or Left?
+cmd yn r
+msg You start to float in the air!
+msg f - a granite ring (on right hand).
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=48 @moveloop_core allmain.c:360
+cmd key >
+msg You are floating high above the stairs.
+cmd key R
+msg You were wearing a granite ring (on right hand).
+msg You float gently to the stairs.
+rng rn2(19)=16 @exercise attrib.c:509
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=14 @moveloop_core allmain.c:360
