@@ -80,29 +80,27 @@ The rings and amulets row is from `behaviour-coverage.md`. The mechanics row is 
   value and its checked cause.
 - The orchestrator merges its own PRs once CI is green.
 
-## Open questions for the owner
+## Owner decisions (2026-12-11)
 
-The review raised these. The plan applies the option marked *now*; the owner
-may change it before the slice named runs.
+The review raised three questions; the owner answered them.
 
-1. **Starting kits.** C's `skill_init` gives Basic in the weapons of the
-   starting kit (`u_init.c`). The engine's kits differ (its Valkyrie carries a
-   long sword and a potion; C's has a spear and a dagger).
-   *Now:* kits stay with their parity row; K1's test stages C's kit, and the
-   engine Valkyrie's Basic skill is long sword until the kits change.
-   *Other option:* M3 makes every kit match `u_init.c` (K1, goldens move).
-2. **Old saves across the version bump.** A save stores the crate version in
-   `ruleset_ref`, and load wants it equal, so a v0.5.1 save would not load in
-   v0.6.0.
-   *Now:* S1 lets a vanilla save of any version load and migrates it.
-   *Other option:* v0.6.0 refuses older saves; S1 drops its migration tests.
-3. **Teleport control's question.** Teleportitis fires inside the turn loop,
-   where the engine cannot ask anything.
-   *Now:* a hero with teleport control sees C's question line and stays put,
-   as when C's position question is escaped; the question moves on to M6, with
-   the teleport traps that ask it too.
-   *Other option:* M3 builds a pending-question step (a new `ActionAst` in X0
-   and a `Position` prompt in A2).
+1. **Starting kits are C's for their fixed items, in M3.** `skill_init` gives
+   Basic in the starting kit's weapons, so the kit decides the skills. Today's
+   engine Valkyrie carries a long sword and a potion; C's `Valkyrie[]`
+   (u_init.c:160-165) is a +1 spear, a +0 dagger, a +3 small shield and a food
+   ration. Slice X1 ports `ini_inv` (u_init.c:1301) for every role: the fixed
+   entries exactly, the race substitutions (`inv_subs[]`, u_init.c:225), and the
+   class-only (`UNDEF_TYP`) entries through the engine's object generator with
+   `ini_inv_mkobj_filter`'s exclusions. Their exact draws are M4's (random
+   objects). Goldens move.
+2. **No backward compatibility for saves during development.** There are no
+   players yet. A v0.5.x save is refused by the existing version check. No
+   slice writes save migrations or old-save tests.
+3. **Teleport control's question moves to M6.** Teleportitis fires inside the
+   turn loop, where the engine cannot ask anything yet. In M3 a hero with
+   teleport control sees C's question line and stays put, as when C's position
+   question is escaped. M6 builds the question with the teleport traps that
+   ask it too.
 
 ## Goals, non-goals, anti-goals
 
@@ -146,7 +144,7 @@ may change it before the slice named runs.
    - the ring and amulet hunger terms (accessory time, Hunger, Slow digestion, Conflict);
    - searching;
    - warning;
-   - teleportitis (teleport control's question: see *Open questions*);
+   - teleportitis (teleport control's question: see *Owner decisions* 3);
    - fumbling;
    - free action against paralysis;
    - sleep resistance;
@@ -221,8 +219,8 @@ may change it before the slice named runs.
 
 ### Part 2. The property model (`sim`)
 
-- **Storage.** A `HeroProps` table with C's three words per property, kept in `SimulationWorld` with the hero's other state (the types crate cannot name a property id), saved with `#[serde(default)]`.
-- **Old saves.** A save from v0.5.x loads (see *Open questions*). An entry of `progress.level_intrinsics` that the race's `*_abil` table grants maps to `FROMRACE`, and one the role's table grants to `FROMEXPER` (C `adjabil`'s masks). A level-1 ability of either table also gets `FROMOUTSIDE` (attrib.c `adjabil`). Every other true `Intrinsics` boolean maps to `FROMOUTSIDE`.
+- **Storage.** A `HeroProps` table with C's three words per property, kept in `SimulationWorld` with the hero's other state (the types crate cannot name a property id), saved with the game.
+- **Sources.** Role and race abilities arrive through `adjabil` with C's masks (`FROMRACE`, `FROMEXPER`, and `FROMOUTSIDE` for a level-1 ability). Potions and other sources set `FROMOUTSIDE` where C does. Saves are not migrated (owner decision 2).
 - **Predicates.** The `youprop.h` predicates become functions on `SimulationWorld` with C's names in comments: `Reflecting`, `Antimagic`, `Free_action`, `Fire_resistance` and the rest. Every hero-side reader of `Intrinsics` or of the effective view moves to them, in the engine and in the agent, and the effective view goes.
 - **Timeouts.** These run in the turn loop as C's `nh_timeout` does for the properties M3 touches: levitation, fast, see invisible, sleepy, strangled and fumbling.
 - **Monsters.** They keep `Intrinsics`.
@@ -231,7 +229,7 @@ may change it before the slice named runs.
 
 - **Slots.** One `Worn` struct with C's slots. `setworn` and `setnotworn` set the slot, the item's worn mask and the extrinsic bits of its `oc_oprop`, as `worn.c` does.
 - **Welding.** `welded` (with the `will_weld` macro) and `set_twoweap` live here, because wear, take off and `setworn` need them before wielding is ported.
-- **Old saves.** `EquipmentState`, `wielded_item` and `quivered_item` migrate into it. Every reader moves to accessors.
+- **Replaces.** `EquipmentState`, `wielded_item` and `quivered_item` go. Every reader moves to accessors.
 - **AC and MC.** `find_ac` and `magic_negation` follow C.
 - **Effects.** The `Lifesaved` reader moves to the model. Half physical damage stays derived from carried artifacts until M7.
 
@@ -258,7 +256,7 @@ Strangulation follows C: the hero dies on the sixth turn, with C's killer text. 
 
 ### Part 6. Weapon skills (`weapons`)
 
-- **Skills and their limits.** The generated skill list replaces `SkillClass`. Each role's maximums come from its generated table, and the starting skills from `skill_init` over the starting kit (see *Open questions*).
+- **Skills and their limits.** The generated skill list replaces `SkillClass`. Each role's maximums come from its generated table, and the starting skills from `skill_init` over C's starting kit (owner decision 1, slice X1).
 - **Practice.** Port `use_skill`, `can_advance`, `peaked_skill`, `skill_advance`, `enhance_weapon_skill` (the engine's menu, through the command API), `weapon_type`, `weapon_hit_bonus`, `weapon_dam_bonus` and `skill_init`.
 - **Melee.** It reads the skill from `oc_skill` (`item_skill_id`), not from the name. Melee and missile hits practise skills at C's one call site, `hmon_hitmon_dmg_recalc`, and only on a hit whose damage roll is above 1. The kick's call (`dokick.c`) is added by the `sim` lane, which owns the kick code.
 - **Object terms.** Port the object terms of `hitval` and `dmgval`: `oc_hitbon`, blessed against undead and demons, silver, the large-monster and bonus dice.
@@ -330,8 +328,8 @@ Each trace is replayed by the slice that ports its code.
 
 | Wave | `sim` | `weapons` | `agent` | `oracle` and frontends |
 |---|---|---|---|---|
-| 0 | X0 extraction, actions and seams → S1 property model | | A0 commands and keymap (after X0) | O2 traces |
-| 1 | S2 worn state, AC/MC → S3 wear and take off → S4 rings, amulets, eyewear | K1 skills (after X0) → K2 wielding (after S2) | A1 getobj callbacks, ring hand, take off all, see-worn (after S4) | T1, W1 (after A1) |
+| 0 | X0 extraction, actions and seams → X1 starting kits → S1 property model | | A0 commands and keymap (after X0) | O2 traces |
+| 1 | S2 worn state, AC/MC → S3 wear and take off → S4 rings, amulets, eyewear | K1 skills (after X1) → K2 wielding (after S2) | A1 getobj callbacks, ring hand, take off all, see-worn (after S4) | T1, W1 (after A1) |
 | 2 | S5 property effects → S6 encumbrance | K3 throwing and firing | A2 `#enhance`, throw, fire, stack and pickup questions, dumplog skills (after K3 and S6) | T2, W2 (after A2) |
 | Review | find-then-refute Workflow, repairs (the `weapons` repair deletes the old skill types), PR, v0.6.0 | | | |
 
@@ -354,7 +352,9 @@ the row, together with its milestone **(call: the M2 closeout rule, applied from
   - "Sleep / fall_asleep" (restful sleep, `sleep_dialogue`).
   Each loses its M3 note.
 
-**flow-ui.md:** `W`/`T`/`A`, `P`/`R`, `w`, `x`, `X`, `Q`, `f`, `t`, the see-worn commands, `#enhance`.
+- "Starting inventory": the fixed items and race substitutions; the exact draws of class-only items stay M4.
+
+**flow-ui.md:** "Starting inventory per role" (as hero.md), `W`/`T`/`A`, `P`/`R`, `w`, `x`, `X`, `Q`, `f`, `t`, the see-worn commands, `#enhance`.
 
 **behaviour-coverage.md:** rings 28 of 28, amulets 13 of 13.
 

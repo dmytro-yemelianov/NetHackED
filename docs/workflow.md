@@ -20,8 +20,9 @@ archive. The reasons are in
   `data/nethack-5.0/logic-messages.tsv`.
 - Before a review or a dispatch, run `python3 scripts/check-plan-refs.py` on
   the plan and spec. It must print `plan references ok`: every quoted message
-  is in C, every named function exists in C or the code, and every path
-  exists, unless the plan says it creates it.
+  is in C, every named function exists in C or the code, every `file.c:N`
+  points at what its sentence names, and every path exists, unless the plan
+  says it creates it. It needs the C tree, so it runs locally, not in CI.
 - Before fixing lanes, list the files and symbols each card edits and check
   them against the crate graph. Two lanes that edit one file or one function
   are not parallel.

@@ -18,7 +18,7 @@ against oracle traces.
 
 **Tech stack:** Rust workspace (cargo), Python 3 standard library, the C oracle kit (`scripts/oracle/`, local only), wasm-pack, browser ES modules.
 
-**Spec:** [`docs/superpowers/specs/2026-12-11-m3-equipment-design.md`](../specs/2026-12-11-m3-equipment-design.md). Its *Open questions* section lists the owner decisions this plan assumes.
+**Spec:** [`docs/superpowers/specs/2026-12-11-m3-equipment-design.md`](../specs/2026-12-11-m3-equipment-design.md). Its *Owner decisions* section holds the owner's answers this plan applies.
 **Worker rules:** [`docs/workflow.md`](../../workflow.md).
 
 ## Global Constraints
@@ -65,6 +65,7 @@ against oracle traces.
 
 **One-time grants.** A slice edits another lane's file only here:
 - X0, which runs before any other engine or agent slice: the files its card lists.
+- X1: the role kit field in `crates/nethacked-agent/src/graphql.rs` (it reads `role_kit`), and in any crate's tests only the assertions that pin the old kit, the old starting gold or the old starting skills (values only; list each in the report).
 - S1: the hero-side `intrinsics` readers and writers in `crates/nethacked-agent` (`src/here.rs`, `src/status.rs`, `src/bin/demo.rs` and the tests that set them). A0 does not touch these files.
 - S2: the readers and writers of `wielded_item`, `quivered_item` and `equipment` in `crates/nethacked-agent` and `crates/nethacked-py`, while the agent lane waits for S4.
 - The `weapons` repair agent in Task R: the old skill helpers in `nethacked-data` and `nethacked-pack`.
@@ -88,7 +89,7 @@ against oracle traces.
 **Code rules:**
 - Tables are never typed by hand (`scripts/check-no-static-tables.sh`). Production code outside `nethacked-data` and `nethacked-core` reads item data through the Ruleset.
 - Code shape: a new or changed function is at most 60 lines, and a new or changed product file at most 500. A touched file over the cap ends no longer than it started. Splits go in their own `split: ...` commit. A function moved whole keeps its name, so the check compares it with its old self. Run `python3 scripts/check-code-shape.py --base origin/main` before committing.
-- New hero, item or session fields are `#[serde(default)]`, each with a load test that deletes the key from a saved JSON.
+- Saves need no backward compatibility during development (owner, 2026-12-11). A save from an older build is refused by the existing version check. No slice writes save migrations or old-save tests.
 - New code cites C at function level: `// C: do_wear.c Ring_on`.
 - Python scripts use the standard library only.
 
@@ -121,7 +122,7 @@ Inputs the spec implies and a person will hit. Each has a test in the task in br
 
 1. **Taking off under a cloak.** Taking off body armor while a cloak is worn is refused with C's text and no time passes. Putting on a third ring is refused with C's "There are no more ring-fingers to fill." (`accessory_or_armor_on`, do_wear.c:2259) and no time passes. [S3, S4]
 2. **Cursed items.** A cursed ring of teleportation cannot be removed. A cursed two-hander welds. `x` and `w -` refuse with `weldmsg`'s text ("Your two-handed sword is welded to your hands!") and take no time. `X` refuses with `can_twoweapon`'s text instead, and takes no time: "Your left hand is empty." with no secondary weapon, or "<Your weapon> isn't one-handed." with one. [S4, K2]
-3. **An old save.** A save from v0.5.1 loads under v0.6.0 (spec, *Open questions* 2). Its wielded weapon, quiver, suit and amulet are in the new worn state, and its intrinsics carry C's masks (`FROMRACE`, `FROMEXPER`, `FROMOUTSIDE`). [S1, S2]
+3. **Saving in the middle of something.** A game saved while plate mail is half on, or while strangled, restores to the same state and plays on exactly as if never saved. [S3, S4]
 4. **Throwing more than the stack holds.** `t` with a count prefix larger than the stack: the volley is capped by the stack and the prefix. A count typed with the item is refused except for gold. A stack of one, or the wielded weapon, is thrown with no extra question; a welded weapon is refused. Nothing is duplicated or lost. [K3, A2]
 5. **Dying while levitating or strangling.** Death from strangulation, or a cursed ring of levitation that comes off once uncursed, ends or lands as C does, and the end flow runs once. [S4, A1]
 
@@ -188,8 +189,8 @@ traces you replayed, and nothing else.
 | Wave | `sim` | `weapons` | `agent` | `oracle` and frontends |
 |---|---|---|---|---|
 | Prep | | | | P |
-| 0 | X0 → S1 | | A0 (after X0) | O2 |
-| 1 | S2 → S3 → S4 | K1 (after X0) → K2 (after S2) | A1 (after S4) | T1 · W1 (after A1) |
+| 0 | X0 → X1 → S1 | | A0 (after X0) | O2 |
+| 1 | S2 → S3 → S4 | K1 (after X1) → K2 (after S2) | A1 (after S4) | T1 · W1 (after A1) |
 | 2 | S5 → S6 | K3 | A2 (after K3 and S6) | T2 · W2 (after A2) |
 | Review | | | | R, repairs, Cw, PR, V |
 
@@ -216,6 +217,7 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
 
 **Interfaces produced:**
 - `nethacked_data::Prop` (C `prop_types`, with C's numeric values), `Prop::name()` (C `propertynames[]`, English), `Prop::ALL`.
+- `nethacked_data::role_kit(RoleId) -> &'static [KitItem]` from each role's `trobj` array in `u_init.c` (`Valkyrie[]` is at u_init.c:160), with C's fields (u_init.c:8-15): object type or class only (`UNDEF_TYP`), `trspe` (`UNDEF_SPE` kept as such), `trquan_min` and `trquan_max` (C `trquan`, u_init.c:1109, draws the quantity between them with one `rn2`), `trbless` (`UNDEF_BLESS` kept as such); and `race_kit_substitute(RaceId, ItemKindId) -> Option<ItemKindId>` from `inv_subs[]` (u_init.c:225).
 - `ItemDef.oprop: Option<Prop>` (C `oc_oprop`) replaces `WornProperty`; migrate its readers. The wire and pack key `worn_property` is still read: a serde alias of `oprop`, with `fire_resistance` accepted as `Prop::FireRes`; `clear_worn_property` clears `oprop`.
 - `nethacked_data::WornMask` with C's `W_*` bits from `prop.h`.
 - Generated into `crates/nethacked-types/src/generated/` and re-exported from `nethacked-data` (the core's `ActionAst` names them, and the core depends only on `nethacked-types`):
@@ -242,13 +244,38 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
   - `every_oc_oprop_maps`: 80 objects have `oprop`, matching `objects.toml`'s `property`; the ring of regeneration has `Regeneration`; the cloak of magic resistance has `Antimagic`.
   - `skills_are_cs`: `Skill::Dagger == 1`, `Bow == 20`, `UnicornHorn == 27`, `BareHanded == 35`, `Riding == 37`.
   - `archeologist_skills`: Pick-axe Expert, Dagger Basic, Sling Skilled, Bare hands Expert; a skill not in `Skill_A` is Restricted.
+  - `valkyrie_role_kit_table_is_cs`: `role_kit(Valkyrie)` is SPEAR spe 1, DAGGER spe 0, SMALL_SHIELD spe 3, FOOD_RATION spe 0, each quantity 1 to 1 (u_init.c:160-165); `role_kit(Ranger)`'s first ARROW entry is spe 2, quantity 50 to 59 (u_init.c:127); `race_kit_substitute(Elf, DAGGER) == Some(ELVEN_DAGGER)` and `race_kit_substitute(Orc, SPEAR) == Some(ORCISH_SPEAR)` (u_init.c:226, 236).
 - [ ] Test (`crates/nethacked-pack/tests/worn_property.rs`): `worn_property_key_still_loads`: a pack item with `worn_property='fire_resistance'` loads with `oprop == Some(Prop::FireRes)`.
 - [ ] Tests (`crates/nethacked-agent/tests/m3_actions.rs`): each new action name parses through `parse_action` and through JSON-RPC `nethacked.step`; after the step `world.turn` is unchanged and the log holds the `not_yet` line. `takeoff` still parses to `ActionAst::Remove`.
-- [ ] Serde: a save or tape with the old `ActionAst` variants still loads, and so does a save whose `SkillTree` names the old classes.
 - [ ] Goldens must not move. Run the whole local check in the background (`run_in_background`), then commit.
 - **Report handoff:** the interface names above, for S1, K1 and A0.
 
-### Task S1: Property model (Opus, lane `sim`, after X0)
+### Task X1: Starting kits as C (Opus, lane `sim`, after X0)
+
+Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's starting gold and C's worn and wielded choices.
+
+**Files:** new `crates/nethacked-sim/src/u_init.rs`; the hero-creation code in `crates/nethacked-sim/src/world.rs` (the food ration, `player_gold` and `known_spells` there; ending no longer than it started); `crates/nethacked-data/src/{roles,ruleset,lib}.rs` (`starting_items`, `c_extra_weapons`, `starting_item_spe`, `starting_skills`, `spawn_player_character` and their tests); the X1 grant (Global Constraints); `crates/nethacked-sim/tests/kit_tests.rs` (new).
+
+**Interfaces produced:** `SimulationWorld::ini_inv(kit)` (C `ini_inv`), called at creation for the role's kit and the race's extras in the order `u_init_role` and `u_init_race` call it.
+
+- [ ] Card `u_init_role` (u_init.c:637, 21 draws) and `u_init_race` (u_init.c:792). Sheet `ini_inv` (u_init.c:1301), `ini_inv_mkobj_filter` (1118), `ini_inv_obj_substitution` (1182), `ini_inv_adjust_obj` (1208), `ini_inv_use_obj` (1254), `restricted_spell_discipline` (1094), `knows_object` (575) and `initialspell` (spell.c:2340).
+- [ ] Fixed entries come exactly from X0's `role_kit`: type, enchantment and blessing as `ini_inv_adjust_obj` sets them, quantity through `trquan`. Race substitutions follow `ini_inv_obj_substitution`.
+- [ ] Worn and wielded items follow `ini_inv_use_obj` (u_init.c:1262-1295): armor goes on in its empty slot, a shield only if the wielded weapon is not two-handed; ammunition and missiles go to the quiver; the first other weapon is wielded through X0's `set_uwep`. The alternate weapon (`uswapwep`) has no slot until S2: leave that item carried and name it in the report.
+- [ ] Class-only (`UNDEF_TYP`) entries use the engine's object generator for that class, with `ini_inv_mkobj_filter`'s exclusions. Their exact draws are M4's; gaps line.
+- [ ] Starting gold is C's `u.umoney0`: Healer `rn1(1000, 1001)` (u_init.c:680), Tourist `rnd(1000)` (u_init.c:756), every other role 0; it enters the inventory as `ini_inv_adjust_obj` does (u_init.c:1213). The optional extras (`Lamp`, `Magicmarker`, `Blindfold` and the rest) follow `u_init_role`'s card, with its draws.
+- [ ] Spellbooks in the kit teach their spell through `initialspell` where the engine has the spell; the hand-written `known_spells` table goes. A spell the engine lacks goes on the gaps line. `knows_object` and `knows_class` pre-identification is M4's (identification); gaps line.
+- [ ] `starting_skills` reads the weapon entries of `role_kit` and drops `c_extra_weapons`; K1 replaces it with `skill_init` over the inventory. Remove `starting_items` and the extra food ration once nothing reads them; the GraphQL role field reads `role_kit` (grant).
+- [ ] Tests (`crates/nethacked-sim/tests/kit_tests.rs`):
+  - `valkyrie_kit_is_cs`: a new human Valkyrie carries exactly a +1 spear, a +0 dagger, a +3 small shield and a food ration (u_init.c:160-165), and 0 gold; the spear is wielded and the shield worn.
+  - `wizard_kit_fixed_items_are_cs`: a new Wizard has a +1 blessed quarterstaff, wielded; a +0 cloak of magic resistance, worn; a blessed spellbook of force bolt, and knows force bolt; and one wand, two rings, three potions, three scrolls and one more spellbook from the class-only entries (u_init.c:167-178).
+  - `elven_ranger_kit`: a new elven Ranger carries an elven dagger, an elven bow, elven arrows, an elven cloak and lembas wafers in place of the dagger, bow, arrows, cloak of displacement and cram rations (`inv_subs[]`, u_init.c:226-234); the two arrow stacks hold 50 to 59 and 30 to 39.
+  - `kit_fixed_entries_every_role`: for every role, every fixed entry of `role_kit` (after the race substitution) is in the new hero's inventory.
+  - `starting_gold_is_cs`: a new Valkyrie has 0 gold; a new Healer has 1001 to 2000; a new Tourist has 1 to 1000.
+- [ ] Run the whole workspace tests. Fix assertions in other crates that pin the old kit, gold or skills under the X1 grant, values only, and list each.
+- [ ] Goldens: may move (every role's kit and gold). Report each family's old and new value and the cause.
+- **Report handoff:** for K1, which weapons the new kits carry; for S2, the items left carried for `uswapwep`; for A0 and the frontends, the status line no longer shows `$:50`.
+
+### Task S1: Property model (Opus, lane `sim`, after X1)
 
 **Files:**
 - Create `crates/nethacked-sim/src/props.rs` and `src/props/` as needed.
@@ -264,18 +291,12 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
   - `float_up` and `float_down` are stubs in `props.rs` that S4 fills;
   - the strangulation countdown and death are S4's, and the Sleepy expiry is S5's (stubs until then);
   - fumbling is ported here (timeout.c:902): `slip_or_trip`, `nomul(-2)`, "You make a lot of noise!" and `wake_nearby`, then re-armed with `rnd(20)`. A part of `slip_or_trip` that needs a later system goes on the gaps line with its milestone.
-- Load accepts a `ruleset_ref` with `id == "vanilla"` and `hash == "vanilla"` whatever its `version` (compare `id` and `hash` only). This is spec *Open questions* 2.
 
 - [ ] Card `nh_timeout`, `adjabil` and `pluslvl`. Sheet `nh_timeout`, `float_down`, `slip_or_trip`, the `HFast`-using code as needed, `adjabil` with the role and race `*_abil` tables in attrib.c (race intrinsics arrive through `adjabil(0, 1)` in `u_init_misc`, u_init.c:999; `u_init_race` gives none) and `pluslvl`. The `youprop.h` predicates are macros: read them with `sed`.
-- [ ] Migration:
-  - an entry of `progress.level_intrinsics` that the race's `*_abil` table grants goes to `FROMRACE`, and one the role's table grants to `FROMEXPER` (C `adjabil`'s masks; both if both grant it);
-  - a level-1 ability of the role or race table gets its mask plus `FROMOUTSIDE` (attrib.c:1047);
-  - every other true `Intrinsics` boolean goes to `FROMOUTSIDE`;
-  - monsters keep `Intrinsics`.
+- [ ] Sources, as `adjabil` sets them: a race ability gets `FROMRACE`, a role ability `FROMEXPER`, and a level-1 ability its mask plus `FROMOUTSIDE` (attrib.c:1047). Other sources set `FROMOUTSIDE` where C does. Monsters keep `Intrinsics`. No save migration (Global Constraints).
 - [ ] Every hero-side reader moves to a predicate, in the sim and in the agent. Until S2 the predicates `fire_resistance()` and `lifesaved()` keep computing their worn part from the worn items (the bodies of today's `effective_hero_intrinsics` and `hero_is_lifesaved`); S2 replaces that with `setworn` bits. The new predicate `half_physical_damage()` scans carried artifacts (C `W_ART`, artifact.c `set_artifact_intrinsic`); its stored bit is M7 and goes on the gaps line.
 - [ ] Tests (`crates/nethacked-sim/tests/props_tests.rs`):
-  - `old_save_maps_intrinsics`: a v0.5.1 JSON with `fire_resistance: true` loads with `FROMOUTSIDE` on `FireRes`; an elf saved at XL 4 or higher has sleep resistance as `FROMRACE`; an XL 1 elf has none.
-  - `older_version_save_loads`: a saved JSON whose `ruleset_ref.version` is set to "0.5.0" loads.
+  - `elf_sleep_res_is_fromrace`: an elf raised to XL 4 has sleep resistance with `FROMRACE`; an XL 3 elf has none (`elf_abil`, attrib.c:95).
   - `level_ability_is_fromexper`: a Valkyrie reaching XL 7 gets `Fast` from `FROMEXPER`.
   - `timeout_runs_out`: levitation with a timeout of 3 is still up after two `nh_timeout` calls and floats down in the third (3, 2, 1, 0), with C's `float_down` text (stub text until S4).
   - `predicate_reads_extrinsic`: setting a `WornMask::ARM` extrinsic on `Antimagic` makes `antimagic()` true.
@@ -322,15 +343,15 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
 - `find_ac()` and `magic_negation()` as C.
 
 - [ ] Sheet `setworn`, `setnotworn`, `find_ac`, `magic_negation` (mhitu.c), `wearslot`, `welded` and `set_twoweap`. None of the first five has a card; card their callers `dowear`, `doputon` and `Ring_on`.
-- [ ] Migrate `EquipmentState`, `wielded_item` and `Hero.quivered_item` into `Worn`, and move every reader and writer the grep finds to the accessors and `setworn`, in the same commit. Old saves load; test this by deleting keys.
+- [ ] Migrate `EquipmentState`, `wielded_item` and `Hero.quivered_item` into `Worn`, and move every reader and writer the grep finds to the accessors and `setworn`, in the same commit.
 - [ ] AC: C's terms, including rings of protection (spe), the amulet of guarding (+2) and `HProtection & INTRINSIC` (`u.ublessed`; the engine's `divine_protection` already feeds AC, S2 adds the property test). `uspellprot` is a field kept at 0 until spells set it; note it on the gaps line.
 - [ ] MC (mhitu.c `magic_negation`): worn Protection gives +1 and the amulet of guarding +2, at most 3. Without them, intrinsic protection (`HProtection` with `u.ublessed > 0`) or spell protection gives at least 1.
 - [ ] Tests (`crates/nethacked-sim/tests/worn_tests.rs`):
   - `cloak_of_mr_gives_antimagic`: a Wizard's starting cloak makes `antimagic()` true.
+  - `new_valkyrie_swapwep_is_dagger`: a new Valkyrie wields the spear and has the dagger as `uswapwep` (u_init.c `ini_inv_use_obj`, 1290-1293); X1 left the dagger carried because the slot did not exist yet.
   - `ring_of_protection_ac`: a +2 ring of protection lowers AC by 2.
   - `guarding_ac_and_mc`: the amulet of guarding gives AC -2 and MC +2.
   - `divine_protection_gives_mc_one`: with no worn Protection, `u.ublessed > 0` gives MC 1.
-  - `old_save_worn_state`: a v0.5.1 save's suit, amulet, wielded weapon and quiver land in their slots.
   - Replay `ring-protection-ac`, and `cloak-mr-touch` if O2 recorded it.
 - [ ] Goldens: may move (the Wizard's MR). Report the causes.
 - **Report handoff:** `Worn`, `setworn`, the accessors, `welded` and `set_twoweap`, for K2, S3 and A1.
@@ -394,7 +415,7 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
   - Replay `ring-levitation` and `amulet-strangulation`.
 - [ ] Goldens: may move. Report the causes.
 
-### Task K1: Weapon skills (Opus, lane `weapons`, after X0)
+### Task K1: Weapon skills (Opus, lane `weapons`, after X1)
 
 **Files:** `crates/nethacked-sim/src/skills/` (X0 made `mod.rs`), `src/uhitm.rs` (the skill bonus and practice), the new `src/weapon.rs` (C `hitval`, `dmgval`), `crates/nethacked-core/src/skills.rs`, `SkillTree` in `crates/nethacked-types/src/lib.rs`, `i18n/src/weapons.rs`. Do not edit `crates/nethacked-tui` or any `sim` file.
 
@@ -405,10 +426,8 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
 - [ ] `#enhance` runs C's checks and advances a skill through `ActionAst::Enhance`. That is the engine path; T2 switches the terminal to it.
 - [ ] Melee reads the weapon's skill from `item_skill_id`, not from the name. `resolve_combat` in `uhitm.rs` is over the size cap: split it first, in its own `split:` commit.
 - [ ] `hitval` and `dmgval` in `src/weapon.rs`, with the object terms: `oc_hitbon`, blessed against undead and demons, silver, the large-monster and per-object bonus dice. `uhitm.rs` uses them, and K3 will.
-- [ ] Old saves: the seven old class names load as `Skill` (X0's alias); test it.
-- [ ] Gaps line: "the engine's Valkyrie kit (long sword, potion) is not C's; starting kits stay with their parity row, so the engine Valkyrie's Basic skill is long sword until then" (spec, *Open questions* 1).
 - [ ] Tests (`crates/nethacked-sim/tests/skills_tests.rs`):
-  - `skill_init_on_cs_valkyrie_kit`: a hero staged with C's kit (spear and dagger; u_init.c `Valkyrie[]`) has spear and dagger at Basic and long sword at Unskilled with maximum Expert;
+  - `new_valkyrie_skills`: a new Valkyrie (C's kit after X1) has spear and dagger at Basic and long sword at Unskilled with maximum Expert;
   - `practice_reaches_can_advance`: 20 hits whose damage roll is above 1, with a dagger at Unskilled, by a hero with a free slot (XL 2 or higher) and a role whose maximum allows it, make `can_advance` true; a hit that rolls 1 adds no practice; with no slot `can_advance` stays false and `could_advance` is true;
   - `enhance_spends_slots`;
   - `restricted_skill_never_advances`;
@@ -490,7 +509,7 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
   - sleep resistance in `fall_asleep` callers;
   - see invisible and invisibility in what the engine draws;
   - telepathy when blind.
-- [ ] Teleport control (spec, *Open questions* 3): with `Teleport_control`, print C's "Where do you want to be teleported?" and leave the hero in place, as when C's `getpos` is escaped (teleport.c:882-893). The question goes on the gaps line (M6).
+- [ ] Teleport control (spec, *Owner decisions* 3): with `Teleport_control`, print C's "Where do you want to be teleported?" and leave the hero in place, as when C's `getpos` is escaped (teleport.c:882-893). The question goes on the gaps line (M6).
 - [ ] The kick's practice: add K1's `use_skill` call where the kick lands (dokick.c:121-122, martial arts only), from K1's handoff.
 - [ ] Level teleport, polymorph and the monster-side readers go on the gaps line with M5, M6 or M7.
 - [ ] Tests (`crates/nethacked-sim/tests/prop_effects_tests.rs`):
@@ -513,7 +532,7 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
 
 **Files:** `actions/stairs.rs` (`doup`), the pickup code in `actions/inventory.rs` (`handle_pickup`), `i18n/src/equipment.rs`.
 
-- [ ] Sheet `near_capacity`, `calc_capacity`, `weight_cap` (Levitation sets the capacity), `lift_object` and its question (the prefixes at pickup.c:67-70, read with `sed`), `doup`, and the levitation check on pickup.
+- [ ] Sheet `near_capacity`, `calc_capacity`, `weight_cap` (Levitation sets the capacity), `lift_object` and its question (the prefixes `slightloadpfx`, `moderateloadpfx`, `nearloadpfx` and `overloadpfx` at pickup.c:67-70, read with `sed`), `doup`, and the levitation check on pickup.
 - [ ] The stairs check is in `doup` only: `near_capacity() > SLT_ENCUMBER` gives "Your load is too heavy to climb the %s." (do.c:1326) and the turn passes. `dodown` has no load check.
 - [ ] `pickup_question() -> Option<String>`: C's `lift_object` question for the next object `,` would lift, or `None`. C asks only when the lift goes past the larger of the current level and `pickup_burden`, whose default is Stressed (options.c:7207); the engine has no options, so it uses the default. A2 asks the question before sending `PickUp`; the sim itself never asks.
 - [ ] Partial-stack pickup with C's count question is in scope only if C's `lift_object` asks it here. Otherwise it goes on the gaps line (M4, stacks).
@@ -602,12 +621,12 @@ The orchestrator gives you the wave's `rows:` lines.
    - the moved parts with their milestones;
    - every golden change with its cause;
    - the review's results;
-   - the spec's *Open questions* and the option applied for each.
+   - the spec's *Owner decisions* and how each was applied.
    Merge it when CI is green.
 
 ### Task V: Release v0.6.0 (orchestrator)
 
-1. Bump all 12 crates to 0.6.0 and run `cargo update -w`. After the bump, dispatch a Sonnet agent that writes a save with the `v0.5.1` build (a scratch worktree at that tag), restores it with the bumped build and reports the result; a failure is a release blocker. Update the roadmap's Done table, restate the roadmap's M3 exit row by row as in the spec ("Polymorph breaking armor" stays for M7), and update the status board. Open the release PR and merge it when CI is green.
+1. Bump all 12 crates to 0.6.0 and run `cargo update -w`. Update the roadmap's Done table, restate the roadmap's M3 exit row by row as in the spec ("Polymorph breaking armor" stays for M7), and update the status board. Open the release PR and merge it when CI is green.
 2. Create the annotated tag, then `gh release create --verify-tag` with notes in the v0.5.1 style.
 3. Run `scripts/build-cf.sh` and a local Playwright smoke test of `deploy/cloudflare/dist`: pick a role, `W`, `P`, `t`, `#enhance`, `#quit`.
 4. Run `cd deploy/cloudflare && npx wrangler deploy` and check the live `nethacked-build` meta.
