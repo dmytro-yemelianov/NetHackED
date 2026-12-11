@@ -13,6 +13,16 @@ archive. The reasons are in
 - The loop is: read the card, write the tests, write the code, commit, report.
   There are no per-slice contract files, ledgers or evidence archives.
 
+## Findings
+
+- Every divergence from C, bug, tool problem or API gap a worker or a review
+  finds goes into [findings.md](findings.md), with C and Rust file:line, kind,
+  and owner. The orchestrator adds them from each report's `gaps:` lines;
+  workers only report them.
+- A C-side problem becomes an upstream candidate only after the checks in
+  findings.md (oracle trace, no existing `BUG`/`FIXME`/`XXX`, still on
+  NetHack's `master`). The owner decides whether to send it.
+
 ## Writing a plan
 
 - Draft against C and the code, not from memory: card and sheet each C
