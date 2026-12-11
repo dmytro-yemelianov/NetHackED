@@ -344,6 +344,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 - `find_ac()` and `magic_negation()` as C.
 
 - [ ] Sheet `setworn`, `setnotworn`, `find_ac`, `magic_negation` (mhitu.c), `wearslot`, `welded` and `set_twoweap`. None of the first five has a card; card their callers `dowear`, `doputon` and `Ring_on`.
+- [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): the clusters of `Ring_on` and `doputon` also hold `doseduce`, `mayberem`, `destroy_arm`, `disintegrate_arm`, `glibr` and `silly_thing`. Card each; port what the worn state needs; anything else is a stub with its milestone on the gaps line.
 - [ ] Migrate `EquipmentState`, `wielded_item` and `Hero.quivered_item` into `Worn`, and move every reader and writer the grep finds to the accessors and `setworn`, in the same commit.
 - [ ] AC: C's terms, including rings of protection (spe), the amulet of guarding (+2) and `HProtection & INTRINSIC` (`u.ublessed`; the engine's `divine_protection` already feeds AC, S2 adds the property test). `uspellprot` is a field kept at 0 until spells set it; note it on the gaps line.
 - [ ] MC (mhitu.c `magic_negation`): worn Protection gives +1 and the amulet of guarding +2, at most 3. Without them, intrinsic protection (`HProtection` with `u.ublessed > 0`) or spell protection gives at least 1.
@@ -362,6 +363,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 **Files:** `crates/nethacked-sim/src/wear.rs` and `src/wear/` (new), `i18n/src/equipment.rs`.
 
 - [ ] Card `dowear`, `dotakeoff` and `doddoremarm`. Sheet `canwearobj`, `accessory_or_armor_on`, `armor_or_accessory_off`, `select_off`, `armoroff`, `stop_donning`, `Armor_on`/`_off`, `Boots_on`/`_off`, `Cloak_on`/`_off`, `Helmet_on`/`_off`, `Gloves_on`/`_off`, `Shield_on`/`_off`, `Shirt_on`/`_off`, `dragon_armor_handling` and `adj_abon`.
+- [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): also card and sheet `Armor_off`, `Boots_off`, `Cloak_off`, `take_off`, `do_takeoff`, `menu_remarm`, `better_not_take_that_off`, `off_msg`, `already_wearing2`, `cursed`, `toggle_stealth`, `toggle_displacement` and `wielding_corpse` (clusters M3-01, M3-02, M3-03, M3-09): they belong to this slice. Sheet `drop` for its worn-item refusal. `break_armor`, `Armor_gone` and `drop_weapon` (M3-07) are polymorph (M7); `seffect_destroy_armor` and `some_armor` (M3-12) are the scroll's (M7); `m_dowear_type` and `mon_break_armor` (M3-14) are monsters' (M5): gaps line.
 - [ ] Every armor slot can be worn and taken off with C's slot rules, delays and texts:
   - cloak over suit;
   - shield and two-hander;
@@ -392,6 +394,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
   - `learnring`;
   - `choke_dialogue` (texts from `choke_texts[]` and `choke_texts2[]`, timeout.c:278-292, read with `sed`) and the `STRANGLED` case of `nh_timeout` (timeout.c:890, killer "strangulation");
   - `change_sex` for the amulet of change.
+- [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): `float_up` and `float_down` call `reset_utrap` and the trap code in clusters U-19 and U-20; `dodown` calls `u_rooted` and `u_stuck_cannot_go`; `choke_dialogue` sits with `levitation_dialogue`. Card each; port what the rows of this slice need; the rest is a stub with its milestone on the gaps line.
 - [ ] Put on and remove all 28 rings and 13 amulets, with C's texts.
   - The ring-hand question works.
   - Two rings and one amulet at most.
@@ -421,6 +424,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 **Files:** `crates/nethacked-sim/src/skills/` (X0 made `mod.rs`), `src/uhitm.rs` (the skill bonus and practice), the new `src/weapon.rs` (C `hitval`, `dmgval`), `crates/nethacked-core/src/skills.rs`, `SkillTree` in `crates/nethacked-types/src/lib.rs`, `i18n/src/weapons.rs`. Do not edit `crates/nethacked-tui` or any `sim` file.
 
 - [ ] Card `enhance_weapon_skill` and `dmgval`. Sheet `skill_init`, `use_skill`, `can_advance`, `could_advance`, `peaked_skill`, `skill_advance`, `weapon_type`, `weapon_hit_bonus`, `weapon_dam_bonus`, `slots_required`, `add_weapon_skill`/`lose_weapon_skill`, `hitval`, `dmgval` and `hmon_hitmon_dmg_recalc` (the `use_skill` site).
+- [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): also card and sheet `show_skills` (cluster M7-13, with `enhance_weapon_skill`).
 - [ ] C's skill list replaces `SkillClass` in the lane's code. Role maximums come from X0's `role_skill_max`. `skill_init()` follows its sheet, for example Basic for each non-ammunition weapon in the starting inventory (weapon.c:1750-1761) and Unskilled for the rest of the role's table. Keep C's per-skill state (level, maximum, practice) inside `SkillTree` as new `#[serde(default)]` fields; add no `Hero` field.
 - [ ] Until T2 removes their last caller, keep `SkillClass` (X0's alias), `SkillTree { skills, available_slots }`, `SkillLevel::Unskilled` and `nethacked_core::skills::{enhance_skill, skill_to_hit_bonus, skill_damage_bonus}` compiling with their current signatures. The review's repair pass deletes them.
 - [ ] Practice through `use_skill` at C's call site in `hmon_hitmon_dmg_recalc` (uhitm.c:1494-1498). It runs only when `train_weapon_skill` is set, which `hmon_hitmon_weapon_melee` and `hmon_hitmon_barehands` set for a hit whose damage roll is above 1 (uhitm.c:946). The kick's call (dokick.c:122, martial arts only) is in sim-owned code: report it as a handoff line for S5.
@@ -449,6 +453,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
   - the two-weapon part of `do_attack`, `hitum` and `known_hitum` (uhitm.c);
   - `hmon_hitmon_dmg_recalc` (the `twohits` and two-handed Str rule).
   `welded` and `set_twoweap` are S2's; call them.
+- [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): also card and sheet `setuwep`, `wield_tool` (cluster M3-06) and `drop_uswapwep` (M3-05): they belong to this slice. `known_hitum` calls `attack_checks`, `double_punch`, `hitum_cleave` and `hmon_hitmon_poison` (U-61, shared with K3); `instapetrify` calls `selftouch` (M6-10): port what the rows need, stub the rest with its milestone on the gaps line.
 - [ ] Wield anything C allows, with C's checks and texts:
   - a worn item;
   - a two-hander with a shield;
@@ -510,6 +515,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
   - sleep resistance in `fall_asleep` callers;
   - see invisible and invisibility in what the engine draws;
   - telepathy when blind.
+- [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): `scrolltele` calls `collect_coords`, `control_mon_tele`, `enexto_core` and `goodpos` (U-03); `sleep_dialogue` sits with the other timeout dialogues (M7-60). Card each; port what this slice's rows need; the rest is a stub with its milestone on the gaps line.
 - [ ] Teleport control (spec, *Owner decisions* 3): with `Teleport_control`, print C's "Where do you want to be teleported?" and leave the hero in place, as when C's `getpos` is escaped (teleport.c:882-893). The question goes on the gaps line (M6).
 - [ ] The kick's practice: add K1's `use_skill` call where the kick lands (dokick.c:121-122, martial arts only), from K1's handoff.
 - [ ] Level teleport, polymorph and the monster-side readers go on the gaps line with M5, M6 or M7.
@@ -534,6 +540,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 **Files:** `actions/stairs.rs` (`doup`), the pickup code in `actions/inventory.rs` (`handle_pickup`), `i18n/src/equipment.rs`.
 
 - [ ] Sheet `near_capacity`, `calc_capacity`, `weight_cap` (Levitation sets the capacity), `lift_object` and its question (the prefixes `slightloadpfx`, `moderateloadpfx`, `nearloadpfx` and `overloadpfx` at pickup.c:67-70, read with `sed`), `doup`, and the levitation check on pickup.
+- [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): `lift_object` calls `carry_count` (U-60). Card it; port it if the pickup question needs it.
 - [ ] The stairs check is in `doup` only: `near_capacity() > SLT_ENCUMBER` gives "Your load is too heavy to climb the %s." (do.c:1326) and the turn passes. `dodown` has no load check.
 - [ ] `pickup_question() -> Option<String>`: C's `lift_object` question for the next object `,` would lift, or `None`. C asks only when the lift goes past the larger of the current level and `pickup_burden`, whose default is Stressed (options.c:7207); the engine has no options, so it uses the default. A2 asks the question before sending `PickUp`; the sim itself never asks.
 - [ ] Partial-stack pickup with C's count question is in scope only if C's `lift_object` asks it here. Otherwise it goes on the gaps line (M4, stacks).
@@ -557,6 +564,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
   - `boomhit`, `toss_up`, `hurtle` (if the engine needs it; else a gap);
   - `throw_gold`, `splitobj`;
   - `bhit`, if the engine has no fitting path.
+- [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): also card and sheet `endmultishot`, `drop_ball`, `hitfloor`, `mhurtle`, `hurtle_step`, `mhurtle_step`, `in_out_region`, `should_mulch_missile`, `omon_adj`, `gem_accept` and `release_camera_demon` (clusters M3-04, M3-13, M3-15, M3-16): they belong to this slice; port each or stub it with its milestone on the gaps line. `throw_gold` (M5-19), `hmon` (M5-40) and `bhit` (M7-52) stay as the engine has them.
 - [ ] `t` with C's count prefix as `shotlimit`: a cap on the volley, with `splitobj(obj, 1)` for each missile. Also: `f` with and without a quiver (C 5.0 `dofire`'s fill-the-quiver behaviour, and `fireassist`, on by default, which wields a carried launcher), launchers and ammunition, ammunition thrown by hand, range from weight and strength, landing, breakage of potions and glass where the engine has the object, the boomerang's path, and throwing up and down.
   - Mjollnir's return and artifact missiles are M7.
 - [ ] `use_skill` for thrown and fired hits: the `hmd->thrown` branch of K1's call site (`weapon_type(skillwep)`, the launcher for launched ammunition). dothrow.c has no call of its own. `hitval` and `dmgval` come from K1's `weapon.rs`.
