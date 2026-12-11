@@ -222,6 +222,43 @@ fn a_random_monster_arrives_out_of_sight() {
     assert!(!seen.contains(&spawned[0]), "out of sight");
 }
 
+/// rest-xl1's first turn with C's engraving wipe forced (allmain.c:360-361
+/// `if (!rn2(40 + ACURR(A_DEX) * 3)) u_wipe_engr(rnd(3))`, here 3): dust
+/// wears by 3 (C rubs out characters, with draws Rust does not make yet),
+/// engraved and marked text by one when `rn2(1 + 50 / (3 + 1))` is 0
+/// (engrave.c wipe_engr_at); burned text and a levitating hero (C
+/// `can_reach_floor`) draw nothing more.
+#[test]
+fn the_turn_wipe_wears_the_engraving_under_the_hero() {
+    use nethacked_core::engraving::{Engraving, EngravingMedium as M};
+    let t = oracle::load("rest-xl1");
+    let turn = "rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166\n\
+                rng rn2(100)=8 @regen_hp allmain.c:659\n\
+                rng rn2(70)=0 @moveloop_core allmain.c:360\n\
+                rng rnd(3)=3 @moveloop_core allmain.c:361\n";
+    let wipe = |r: u32| format!("rng rn2(13)={r} @wipe_engr_at engrave.c:280\n");
+    for (medium, levitating, extra, after) in [
+        (M::Dust(5), false, String::new(), Some(M::Dust(2))),
+        (M::Dust(2), false, String::new(), None),
+        (M::Burned, false, String::new(), Some(M::Burned)),
+        (M::Carved(3), false, wipe(0), Some(M::Carved(2))),
+        (M::Carved(3), false, wipe(7), Some(M::Carved(3))),
+        (M::Marked(3), false, wipe(0), Some(M::Marked(2))),
+        (M::Carved(3), true, String::new(), Some(M::Carved(3))),
+    ] {
+        let mut w = world(&t);
+        w.level.set_engraving(HERE, Engraving::new("x", medium));
+        let pid = w.player_id;
+        w.arena.actors.get_mut(pid).unwrap().intrinsics.levitation = levitating;
+        let tape = oracle::parse(&format!("{turn}{extra}")).unwrap();
+        w.attach_tape(oracle::draws(&tape));
+        w.step_player_action(ActionAst::Search);
+        assert_eq!(w.tape_left(), 0, "{medium:?}: C draws Rust did not make");
+        let now = w.level.engravings.get(&HERE).map(|e| e.medium);
+        assert_eq!(now, after, "{medium:?} levitating {levitating}");
+    }
+}
+
 #[test]
 fn turn_state_is_saved_and_old_saves_load_without_it() {
     let t = oracle::load("rest-xl1");
