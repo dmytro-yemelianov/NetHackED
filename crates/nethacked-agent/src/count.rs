@@ -61,12 +61,15 @@ impl AgentSession {
     }
 }
 
-/// Whether a count applies to `cmd`. C's `dopickup`, `dopay` and
-/// `doswapweapon` set `multi = 0`. A command that asked something runs
-/// once: C would ask again for each repeat, and one call has one set of
-/// answers.
+/// Whether a count applies to `cmd`. C's `dopickup`, `dopay`,
+/// `doswapweapon`, `dowield`, `doquiver_core` and `ok_to_throw` (`t`, `f`:
+/// the count is the shot limit) set `multi = 0`. A command that asked
+/// something runs once: C would ask again for each repeat, and one call
+/// has one set of answers.
 pub(crate) fn repeats(cmd: &Command, answers: &[Answer]) -> bool {
-    answers.is_empty() && !matches!(cmd, Command::Pickup | Command::Pay | Command::Swap)
+    use Command::*;
+    let once = matches!(cmd, Pickup | Pay | Swap | Wield | Quiver | Throw | Fire);
+    answers.is_empty() && !once
 }
 
 /// Whether C's loop runs the command again after a step from `before`.

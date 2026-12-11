@@ -128,6 +128,11 @@ fn lookat(w: &SimulationWorld, c: Coord, cell: Cell) -> String {
     match cell.kind {
         CellKind::Hero => self_lookat(w),
         CellKind::Monster => monster_lookat(w, c),
+        // C: pager.c lookat, glyph_is_warning
+        CellKind::Warning => {
+            let level = cell.ch.to_digit(10).unwrap_or(0);
+            Messages::warning_explain(level, loc).into()
+        }
         CellKind::Object => floor_names(w, c).into_iter().next().unwrap_or_default(),
         CellKind::Trap => trap_lookat(w, c),
         CellKind::Terrain => terrain_lookat(w, c),

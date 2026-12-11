@@ -217,7 +217,7 @@ fn takeoff_and_remove_count_worn_things_first() {
     w.setworn(Some(id[0]), nethacked_sim::WornMask::W_ARM);
     w.setworn(Some(id[2]), nethacked_sim::WornMask::W_AMUL);
     // One armor piece and one accessory: C takes them without asking.
-    assert_done_like(w.clone(), Command::TakeOff, &[], ActionAst::Remove(0));
+    assert_done_like(w.clone(), Command::TakeOff, &[], ActionAst::TakeOff(0));
     assert_done_like(w.clone(), Command::Remove, &[], ActionAst::Remove(2));
 
     w.setworn(

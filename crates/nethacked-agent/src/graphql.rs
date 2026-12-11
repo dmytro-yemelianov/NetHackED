@@ -386,18 +386,15 @@ impl MutationRoot {
         target_y: Option<usize>,
         index: Option<usize>,
         text: Option<String>,
+        expected_item: Option<async_graphql::Json<serde_json::Value>>,
     ) -> async_graphql::Result<StepResultGql> {
         require_mutation_auth(ctx)?;
         let state = ctx.data_unchecked::<AppState>();
 
-        let player = state
-            .actor
-            .call(SessionRequest::PlayerCoord)
-            .await
-            .map_err(async_graphql::Error::new)?;
+        let player = state.actor.call(SessionRequest::PlayerCoord).await?;
         let args = ActionArgs {
             index,
-            expected_item: None,
+            expected_item: crate::commands::m3::item_token(expected_item.as_ref().map(|j| &j.0))?,
             direction,
             target: target_x.zip(target_y),
             text,

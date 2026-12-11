@@ -163,8 +163,30 @@ fn mcp_step_enum_matches_accepted_actions() {
     }
     for a in &actions {
         let mut fresh = AgentSession::new(42).unwrap();
-        let r = mcp(&mut fresh, json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nethacked_step","arguments":{"action":a}}})).unwrap();
+        // A1 (findings A5): the equipment actions read the arguments the
+        // tool's description names.
+        let w = fresh.world();
+        let token = serde_json::to_value(w.arena.items_carried_by(w.player_id)[0]).unwrap();
+        let mut args = match a.as_str() {
+            "wieldcount" => json!({"index": 0, "text": "1"}),
+            "quivercount" => json!({"text": "1", "expected_item": token}),
+            "throw" | "fire" => json!({"direction": "east"}),
+            "enhance" => json!({"text": "dagger"}),
+            _ => json!({}),
+        };
+        args["action"] = json!(a);
+        let r = mcp(&mut fresh, json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nethacked_step","arguments":args}})).unwrap();
         assert!(r.get("result").is_some(), "enum action {a} rejected: {r}");
+    }
+    for a in [
+        "wield",
+        "takeoff",
+        "puton",
+        "takeoffall",
+        "throw",
+        "enhance",
+    ] {
+        assert!(actions.contains(&a.to_string()), "enum missing {a}");
     }
 }
 

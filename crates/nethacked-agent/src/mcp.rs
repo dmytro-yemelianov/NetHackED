@@ -34,6 +34,30 @@ pub const STEP_ACTIONS: &[&str] = &[
     "kick_west",
 ];
 
+/// The equipment actions `nethacked_step` accepts besides [`STEP_ACTIONS`]
+/// (M3), also in the schema enum. The item is `index`; `text` carries what
+/// `index` and `direction` cannot (`commands/m3.rs`): the ring hand of
+/// `puton`, the indices of `takeoffall`, the count of `wieldcount` and
+/// `quivercount`, `throw`'s shot limit, `enhance`'s skill; `quivercount`'s
+/// item is the `expected_item` token.
+pub const M3_STEP_ACTIONS: &[&str] = &[
+    "wield",
+    "wear",
+    "remove",
+    "takeoff",
+    "puton",
+    "takeoffall",
+    "wieldhands",
+    "wieldcount",
+    "quiverempty",
+    "quivercount",
+    "swap",
+    "twoweapon",
+    "throw",
+    "fire",
+    "enhance",
+];
+
 pub fn handle_mcp_request(session: &mut AgentSession, line: &str) -> Option<Value> {
     handle_mcp_line(session, Ok(line))
 }
@@ -91,22 +115,7 @@ fn tools_list() -> Value {
                     "properties": {}
                 }
             },
-            {
-                "name": "nethacked_step",
-                "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' take an optional 'index'; 'cast' takes an optional 'direction' (8 compass names).",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": {
-                        "action": {
-                            "type": "string",
-                            "enum": STEP_ACTIONS
-                        },
-                        "index": { "type": "integer" },
-                        "direction": { "type": "string" }
-                    },
-                    "required": ["action"]
-                }
-            },
+            step_tool(),
             {
                 "name": "nethacked_inspect_tile",
                 "description": "Inspect tile properties and occupant at specific (x, y) coordinate.",
@@ -161,6 +170,29 @@ fn tools_list() -> Value {
                 }
             }
         ]
+    })
+}
+
+/// `nethacked_step`: one action, with the item, direction, text and item
+/// token it takes.
+fn step_tool() -> Value {
+    json!({
+        "name": "nethacked_step",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quivercount' names its item by the 'expected_item' token.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).collect::<Vec<_>>()
+                },
+                "index": { "type": "integer" },
+                "direction": { "type": "string" },
+                "text": { "type": "string" },
+                "expected_item": { "type": "object" }
+            },
+            "required": ["action"]
+        }
     })
 }
 

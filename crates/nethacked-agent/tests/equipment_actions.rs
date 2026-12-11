@@ -48,7 +48,7 @@ fn public_parser_starts_and_completes_suit_dressing() {
     );
     assert_eq!(
         parse_action("takeoff", &args).unwrap(),
-        ActionAst::Remove(index)
+        ActionAst::TakeOff(index)
     );
     assert!(parse_action("cancel", &args).is_err());
     let start = sim.step_player_action(parse_action("wear", &args).unwrap());
@@ -63,7 +63,7 @@ fn public_parser_starts_and_completes_suit_dressing() {
         item: suit,
         putting_on: true
     }));
-    sim.step_player_action(parse_action("remove", &args).unwrap());
+    sim.step_player_action(parse_action("takeoff", &args).unwrap());
     assert_eq!(sim.compute_hero_ac(), 4);
     sim.step_player_action(parse_action("wait", &Default::default()).unwrap());
     let finish = sim.step_player_action(parse_action("wait", &Default::default()).unwrap());

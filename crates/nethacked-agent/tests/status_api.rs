@@ -220,7 +220,14 @@ fn direction_self_keys() {
     let mut s = valkyrie();
     // C dokick: no dx, no dy cancels.
     assert_eq!(refused(&mut s, Command::Kick), "");
-    // C throw_obj: no dx, dy or dz.
+    // C throw_obj: no dx, dy or dz, for `f` with a quivered dagger.
+    let w = s.world_mut();
+    let loc = ItemLocation::CarriedBy(w.player_id);
+    let dagger = w
+        .ruleset
+        .create_item_record_by_id(I::DAGGER, loc, Buc::Uncursed);
+    let dagger = w.arena.spawn_item(dagger.unwrap());
+    w.set_uquiver(Some(dagger));
     assert_eq!(
         refused(&mut s, Command::Fire),
         "You cannot throw an object at yourself."

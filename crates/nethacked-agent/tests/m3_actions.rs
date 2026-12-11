@@ -105,9 +105,13 @@ fn new_names_parse() {
     assert!(parse_action("puton", &args(Some(1), None, Some("middle"))).is_err());
     assert!(parse_action("quivercount", &args(None, None, Some("2"))).is_err());
     assert!(parse_action("enhance", &args(None, None, Some("juggling"))).is_err());
-    // `takeoff` keeps meaning the old suit path until A1.
+    // A1: `takeoff` is C's `T` (dotakeoff), `remove` its `R` (doremring).
     assert_eq!(
         parse_action("takeoff", &args(Some(3), None, None)).unwrap(),
+        ActionAst::TakeOff(3)
+    );
+    assert_eq!(
+        parse_action("remove", &args(Some(3), None, None)).unwrap(),
         ActionAst::Remove(3)
     );
 }

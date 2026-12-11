@@ -61,6 +61,7 @@ impl Messages {
         match c {
             "Stone" => "Камінь",
             "Slime" => "Слиз",
+            "Strngl" => "Душиться",
             "Satiated" => "Ситий",
             "Hungry" => "Голодний",
             "Weak" => "Слабкий",
@@ -77,8 +78,44 @@ impl Messages {
             "Conf" => "Сплутаний",
             "Hallu" => "Галюцинує",
             "Lev" => "Левітує",
+            "Fly" => "Летить",
             "Ride" => "Верхи",
             _ => c,
+        }
+    }
+
+    /// C `def_warnsyms[level].explanation` (drawing.c:39), what `lookat`
+    /// names a warning digit.
+    pub fn warning_explain(level: u32, locale: Locale) -> &'static str {
+        let (en, uk) = match level {
+            0 => (
+                "unknown creature causing you worry",
+                "невідома істота, що вас турбує",
+            ),
+            1 => (
+                "unknown creature causing you concern",
+                "невідома істота, що вас непокоїть",
+            ),
+            2 => (
+                "unknown creature causing you anxiety",
+                "невідома істота, що вас тривожить",
+            ),
+            3 => (
+                "unknown creature causing you disquiet",
+                "невідома істота, що вас бентежить",
+            ),
+            4 => (
+                "unknown creature causing you alarm",
+                "невідома істота, що вас лякає",
+            ),
+            _ => (
+                "unknown creature causing you dread",
+                "невідома істота, що наганяє на вас жах",
+            ),
+        };
+        match locale {
+            Locale::En => en,
+            Locale::Uk => uk,
         }
     }
 

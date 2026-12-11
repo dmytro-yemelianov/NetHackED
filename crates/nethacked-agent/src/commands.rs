@@ -5,7 +5,7 @@ use nethacked_data::{CharacterConfig, Gender};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
 use nethacked_types::{SlotId, WaterType};
 
-mod m3;
+pub(crate) mod m3;
 
 /// Energy used by the `zap` action.
 pub const ZAP_ENERGY: u32 = 6;
@@ -118,7 +118,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "drop" => Ok(ActionAst::Drop(idx)),
         "wield" => Ok(ActionAst::Wield(idx)),
         "wear" => Ok(ActionAst::Wear(idx)),
-        "remove" | "takeoff" => Ok(ActionAst::Remove(idx)),
+        "remove" => Ok(ActionAst::Remove(idx)),
         "quaff" => Ok(ActionAst::Quaff(idx)),
         "read" => Ok(ActionAst::Read(idx)),
         "eat" => Ok(ActionAst::Eat(idx)),

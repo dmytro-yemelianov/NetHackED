@@ -9,11 +9,15 @@ mod endpages;
 mod equipment;
 mod hero;
 mod status;
+mod weapon_prompts;
 mod weapons;
+mod worn_menus;
 
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
+pub use weapon_prompts::Stack;
 pub use weapons::{mon_nam, BreakLine, ObjName, TossUpHead, WornPhrase};
+pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
 pub const ALL_KEYS: &[&str] = &[
@@ -1667,6 +1671,27 @@ impl Messages {
         match locale {
             Locale::En => format!("You don't have anything to {v}."),
             Locale::Uk => format!("У вас немає нічого, що можна {v}."),
+        }
+    }
+
+    /// C `invent.c getobj` when the callback left out an item as
+    /// inaccessible (`GETOBJ_EXCLUDE_INACCESS`): You("don't have anything
+    /// %sto %s.") with "else ".
+    pub fn nothing_else_to(verb: &str, locale: Locale) -> String {
+        let v = Self::getobj_verb(verb, locale);
+        match locale {
+            Locale::En => format!("You don't have anything else to {v}."),
+            Locale::Uk => format!("У вас немає більше нічого, що можна {v}."),
+        }
+    }
+
+    /// C `invent.c getobj` for a coin the callback excludes: You("cannot %s
+    /// gold.").
+    pub fn cannot_verb_gold(verb: &str, locale: Locale) -> String {
+        let v = Self::getobj_verb(verb, locale);
+        match locale {
+            Locale::En => format!("You cannot {v} gold."),
+            Locale::Uk => format!("Ви не можете {v} золото."),
         }
     }
 
