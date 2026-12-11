@@ -283,7 +283,6 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 **Files:**
 - Create `crates/nethacked-sim/src/props.rs` and `src/props/` as needed.
 - Modify the readers of the hero's `Intrinsics` and of `effective_hero_intrinsics`, found with `grep -rn 'intrinsics\.\|effective_hero_intrinsics' crates/nethacked-sim/src`.
-- Modify `world.rs` `decode_native_import` (the version check).
 - One-time grant: the hero-side `intrinsics` readers and writers in `crates/nethacked-agent` (`src/here.rs`, `src/status.rs`, `src/bin/demo.rs` and the tests that set them), found with `grep -rn 'intrinsics' crates/nethacked-agent`.
 
 **Interfaces produced:**
@@ -347,6 +346,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 
 - [ ] Sheet `setworn`, `setnotworn`, `find_ac`, `magic_negation` (mhitu.c), `wearslot`, `welded` and `set_twoweap`. None of the first five has a card; card their callers `dowear`, `doputon` and `Ring_on`.
 - [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): the clusters of `Ring_on` and `doputon` also hold `doseduce`, `mayberem`, `destroy_arm`, `disintegrate_arm`, `glibr` and `silly_thing`. Card each; port what the worn state needs; anything else is a stub with its milestone on the gaps line.
+- [ ] Two text bugs in `ad_effects.rs` that the skeleton check found (`scripts/plan/SKELETON.md` #16, #17): the poisoned-attack line must use `s_suffix(Monnam(magr))` as uhitm.c:3155-3157 does ("The soldier ant's sting was poisoned!"; fix the assertion at `crates/nethacked-sim/tests/monster_attack_tests.rs` that pins the old text), and `mpoisons_subj` (mhitu.c:149-153) says "weapon" for an `AT_WEAP` attack with a poisoned wielded weapon.
 - [ ] Migrate `EquipmentState`, `wielded_item` and `Hero.quivered_item` into `Worn`, and move every reader and writer the grep finds to the accessors and `setworn`, in the same commit.
 - [ ] AC: C's terms, including rings of protection (spe), the amulet of guarding (+2) and `HProtection & INTRINSIC` (`u.ublessed`; the engine's `divine_protection` already feeds AC, S2 adds the property test). `uspellprot` is a field kept at 0 until spells set it; note it on the gaps line.
 - [ ] MC (mhitu.c `magic_negation`): worn Protection gives +1 and the amulet of guarding +2, at most 3. Without them, intrinsic protection (`HProtection` with `u.ublessed > 0`) or spell protection gives at least 1.
