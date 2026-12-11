@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 238 | 115 |
+| all | 5099 | 1661 | 266 | 117 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 52 | 15 |
-| hero | 229 | 90 | 23 | 16 |
+| hero | 229 | 90 | 24 | 16 |
 | interface | 1620 | 233 | 29 | 17 |
-| items | 1303 | 541 | 78 | 37 |
+| items | 1303 | 541 | 103 | 39 |
 | levelgen | 586 | 122 | 5 | 3 |
-| monsters | 462 | 184 | 18 | 10 |
-| world | 648 | 322 | 33 | 17 |
+| monsters | 462 | 184 | 19 | 10 |
+| world | 648 | 322 | 34 | 17 |
 
 ## By file
 
@@ -31,7 +31,7 @@ Referenced is not the same as ported exactly.
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 0 | 0 |
 | artifact.c | items | 76 | 23 | 1 | 0 |
-| attrib.c | hero | 34 | 13 | 9 | 8 |
+| attrib.c | hero | 34 | 13 | 10 | 8 |
 | ball.c | world | 17 | 7 | 0 | 0 |
 | bones.c | levelgen | 16 | 6 | 1 | 1 |
 | botl.c | interface | 76 | 9 | 0 | 0 |
@@ -46,9 +46,9 @@ Referenced is not the same as ported exactly.
 | dig.c | world | 34 | 19 | 1 | 0 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
-| do.c | world | 44 | 33 | 4 | 2 |
+| do.c | world | 44 | 33 | 5 | 2 |
 | do_name.c | interface | 55 | 12 | 0 | 0 |
-| do_wear.c | items | 79 | 42 | 11 | 5 |
+| do_wear.c | items | 79 | 42 | 34 | 7 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
 | dokick.c | world | 22 | 15 | 1 | 1 |
@@ -70,7 +70,7 @@ Referenced is not the same as ported exactly.
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |
-| invent.c | items | 119 | 37 | 5 | 3 |
+| invent.c | items | 119 | 37 | 6 | 3 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 2 | 2 |
@@ -106,7 +106,7 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 5 | 3 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
-| potion.c | items | 66 | 50 | 5 | 2 |
+| potion.c | items | 66 | 50 | 6 | 2 |
 | pray.c | hero | 45 | 28 | 2 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
@@ -131,7 +131,7 @@ Referenced is not the same as ported exactly.
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
 | spell.c | items | 43 | 20 | 3 | 2 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
-| steal.c | monsters | 16 | 12 | 1 | 0 |
+| steal.c | monsters | 16 | 12 | 2 | 0 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
