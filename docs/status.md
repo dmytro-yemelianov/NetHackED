@@ -15,9 +15,9 @@ Reports: `~/.cache/nethacked-m3/reports/`.
 | A0 | agent | Opus | done | 8574716 | C keys for x, X, t, A, #enhance, see-worn; ring-hand question; `w -`/`Q -`; 1685/0; goldens unchanged; no count in item answers yet (A2) |
 | O2 | oracle | Opus | done | 0ddee25 | 21 traces; `#enhance` trace stops at the menu (driver cannot pick a row) → O2b |
 | O2b | oracle | Opus | done | 31f7548 | driver picks menu rows; `enhance` trace reaches "You are now more skilled in spear."; other 48 traces unchanged |
-| T-C | clusters | Opus | done | c7cc3a8 | 1,437 unported fns in 317 clusters (481 unassigned); M3 cards miss 100 tied fns (e.g. `Armor_off`, `take_off`, `setuwep`): input to the Gate 0 card re-check |
-| T-S | skeleton | Opus | done | 75998b3 | skeleton fixes ~half of a port's lines; 20 C divergences in 8 old ports (7 live), logged in findings.md; now a worker rule |
-| T-M | skeleton | Opus | done | | C→Rust expression map: skeletons emit engine Rust instead of `todo!` where every atom maps; measured; f425884 (Sonnet restart): 1183 map entries, `todo!` 4241→3408 on the 120-fn sample, 62/63 matches on 8 hand ports, 1 port bug (F46) |
+| T-C | clusters | Opus (should have been Sonnet) | done | c7cc3a8 | 1,437 unported fns in 317 clusters (481 unassigned); M3 cards miss 100 tied fns (e.g. `Armor_off`, `take_off`, `setuwep`): input to the Gate 0 card re-check |
+| T-S | skeleton | Opus (should have been Sonnet) | done | 75998b3 | skeleton fixes ~half of a port's lines; 20 C divergences in 8 old ports (7 live), logged in findings.md; now a worker rule |
+| T-M | skeleton | Opus → Sonnet | done | | C→Rust expression map: skeletons emit engine Rust instead of `todo!` where every atom maps; measured; f425884 (Sonnet restart): 1183 map entries, `todo!` 4241→3408 on the 120-fn sample, 62/63 matches on 8 hand ports, 1 port bug (F46) |
 | B1 | fixes | Opus | done | f97281d | `peace_minded` Erinys and minion steps as C; bestiary-combat goldens moved (3 roles, cause proven by revert); `u.ualign.abuse` untracked (F24) |
 | Gate 0 | | | done | | merged · Cw · pushed · CI · next-wave cards re-checked |
 | S2 | sim | Opus | done | d90ee76 | C's `worn[]` with `setworn`, `find_ac`, `magic_negation`; Death's touch and free action; two traces replay; combat goldens moved (poison text, Death's touch; proven) |
