@@ -1,7 +1,7 @@
 # Status
 
 **M2 — Hero progression and endings** is merged ([PR #28](https://github.com/dmytro-yemelianov/NetHackED/pull/28)) and released as v0.5.0. Updated: 2026-12-11.
-Latest release: v0.5.0. Next: a closeout wave for the 11 exit rows below, then M3.
+Latest release: v0.5.0. Running: the M2 closeout wave (plan, "Closeout wave"), branch `feat/m2-closeout`; then M3.
 Design: [m2 design](superpowers/specs/2026-12-10-m2-progression-endings-design.md).
 Plan: [m2 plan](superpowers/plans/2026-12-10-m2-progression-endings.md).
 Reports: `~/.cache/nethacked-m2/reports/`.
@@ -34,6 +34,10 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | Gate 2 | | | done | cdcc1c5 | merged · `act` split · Cw 6e8aa01 · pushed · CI green (run 48672701051) |
 | R | | Fable | done | 3600a78 | Workflow review: 36 findings, 32 confirmed, 4 refuted; repairs merged (1befa01): sim 12, agent 11, terminal 3, browser 7; Cw 3600a78; local check 1,641/0 |
 | V | orchestrator | | done | f372443 | PR #28 merged; v0.5.0 |
+| K1 | sim | Opus | running | | engine closeout |
+| K2 | agent | Opus | running | | endings closeout |
+| K3 | terminal, browser | Sonnet | todo | | end time, after K2 |
+| KR | | Fable | todo | | Workflow review, repairs, PR, v0.5.1 |
 
 ## M2 exit rows still 🟡
 
