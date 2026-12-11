@@ -12,9 +12,10 @@
 use nethacked_agent::render_ascii_map;
 use nethacked_arena::ItemLocation;
 use nethacked_core::{ActionAst, Alignment, Buc, Coord, Direction};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, Gender, ItemKindId,
-    MonsterSpeciesId, RaceId, RoleId,
+    MonsterSpeciesId, Prop, RaceId, RoleId,
 };
 use nethacked_sim::{GameEvent, SimulationWorld};
 
@@ -187,10 +188,8 @@ fn main() {
     println!("  Monsters detected: {}", detected.len());
 
     println!("\nTesting Intrinsic Telepathy while Blindfolded:");
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.intrinsics.blind = true;
-        p.intrinsics.telepathy = true;
-    }
+    sim.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
+    sim.set_intrinsic(Prop::Telepat, FROMOUTSIDE);
     let p_pos = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let gnome_c = Coord::new_unchecked(p_pos.x + 3, p_pos.y);
     let skel_c = Coord::new_unchecked(p_pos.x - 3, p_pos.y);
@@ -209,9 +208,7 @@ fn main() {
     println!("  Conscious minds detected via ESP: {} (Gnome detected through solid rock, mindless Skeleton undetectable)", detected_esp.len());
 
     // Restore sight
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.intrinsics.blind = false;
-    }
+    sim.clear_intrinsic(Prop::Blinded, FROMOUTSIDE);
 
     // =========================================================================
     // PHASE 4: The Class Quest Branch, Leader Qualification & Nemesis Defeat

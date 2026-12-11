@@ -947,7 +947,7 @@ impl Ruleset {
         arena: &mut EntityArena,
     ) -> ActorId {
         let role = self.role(cfg.role).expect("Role must exist in ruleset");
-        let race = self.race(cfg.race).expect("Race must exist in ruleset");
+        self.race(cfg.race).expect("Race must exist in ruleset");
 
         let actor = ActorRecord {
             sex: Some(match cfg.gender {
@@ -964,7 +964,9 @@ impl Ruleset {
             speed: role.speed,
             movement: 0,
             alignment: cfg.alignment,
-            intrinsics: race.intrinsics,
+            // The hero's properties are the sim's HeroProps (C u.uprops); a
+            // race's arrive through adjabil (C u_init.c:999).
+            intrinsics: Intrinsics::empty(),
             is_player: true,
             is_unique: true,
             is_dead: false,

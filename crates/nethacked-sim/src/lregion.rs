@@ -1,5 +1,5 @@
-//! Arriving on a level by other means than stairs, and what is above the
-//! hero: C dungeon.c u_on_rndspot, ceiling; mkmaze.c place_lregion,
+//! Arriving on a level by other means than stairs, and what is above and
+//! below the hero: C dungeon.c u_on_rndspot, ceiling, surface; mkmaze.c place_lregion,
 //! put_lregion_here, bad_location; mklev.c occupied.
 
 use nethacked_dungeon::room::RoomType;
@@ -39,6 +39,26 @@ impl SimulationWorld {
             | Tile::Door { .. }
             | Tile::SecretDoor { .. } => "ceiling",
             _ => "rock cavern",
+        }
+    }
+
+    /// C `surface(x, y)`: what the hero at `c` stands on. The engine has no
+    /// engulfing maw, air or clouds, graves, fountains or Earth level, and
+    /// no hallucinated liquids (`hliquid`).
+    // C: dungeon.c surface
+    pub(crate) fn surface(&self, c: Coord) -> &'static str {
+        match self.level.get_tile(c) {
+            Tile::Moat | Tile::Pool { frozen: false } => "water",
+            Tile::Pool { frozen: true } => "ice",
+            Tile::Lava => "lava",
+            Tile::Drawbridge { open: true } => "bridge",
+            Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
+            Tile::Stairs { .. } | Tile::BranchStairs { .. } => "stairs",
+            Tile::Wall { .. } | Tile::SecretDoor { .. } => "wall",
+            Tile::Door { .. } => "doorway",
+            Tile::Room | Tile::Pit { .. } => "floor",
+            // A raised drawbridge's moat (C DB_UNDER) is not modelled.
+            Tile::Stone | Tile::Corr | Tile::Drawbridge { open: false } => "ground",
         }
     }
 

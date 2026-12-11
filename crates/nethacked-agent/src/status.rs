@@ -177,11 +177,9 @@ fn condition_text(w: &SimulationWorld, s: &Status) -> String {
 /// The conditions the core tracks, by C's word, in C's order: the fatal
 /// ones (shown before hunger and burden) and the others.
 fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'static str>) {
-    let hero = w.arena.actors.get(w.player_id);
     let a = &w.hero.afflictions;
     let t = &a.transient;
-    let blind = hero.is_some_and(|p| p.intrinsics.blind) || t.blinded > 0;
-    let lev = hero.is_some_and(|p| p.intrinsics.levitation);
+    let (blind, lev) = (w.blind(), w.levitation());
     let pick = |list: &[(bool, &'static str)]| {
         list.iter().filter(|(on, _)| *on).map(|(_, c)| *c).collect()
     };

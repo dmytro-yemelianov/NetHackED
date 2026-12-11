@@ -268,6 +268,9 @@ pub struct SimulationWorld {
     /// C's turn-loop context: seer turn, count, debug flags.
     #[serde(default)]
     pub moveloop: crate::moveloop::MoveLoop,
+    /// C `u.uprops[]`: the hero's properties (monsters keep `Intrinsics`).
+    #[serde(default)]
+    pub hero_props: crate::props::HeroProps,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -544,6 +547,7 @@ impl SimulationWorld {
             progress: crate::progress::HeroProgress::default(),
             ending: crate::end::EndState::new(0),
             moveloop: Default::default(),
+            hero_props: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
@@ -1193,8 +1197,7 @@ impl SimulationWorld {
             return (HashSet::new(), HashSet::new());
         };
         let p_coord = player.coord;
-        let is_blind = player.intrinsics.blind;
-        let has_telepathy = player.intrinsics.telepathy;
+        let (is_blind, has_telepathy) = (self.blind(), self.blind_telepat());
 
         // 1. Gather all active light sources in the level
         let mut light_sources: Vec<(Coord, u32)> = Vec::new();
@@ -1531,7 +1534,7 @@ impl SimulationWorld {
         let roll = self.rnd(20);
         if roll >= 18 {
             if let Some(hero) = self.arena.actors.get(self.player_id) {
-                if !hero.intrinsics.magic_resistance {
+                if !self.antimagic() {
                     say(events, "You feel your life force draining away...");
                     events.extend(self.damage_player(hero.hp, "the touch of death"));
                     return;
@@ -1656,14 +1659,14 @@ pub fn exploding_wand_losehp(
 
 impl SimulationWorld {
     /// [`exploding_wand_losehp`] on the hero and player actor, with `half`
-    /// read from [`Self::hero_has_half_physical_damage`] at the call. `None`
+    /// read from [`Self::half_physical_damage`] at the call. `None`
     /// when the player actor record is missing.
     pub fn hero_exploding_wand_losehp(
         &mut self,
         raw_dmg: i32,
         events: &mut Vec<GameEvent>,
     ) -> Option<LoseHpOutcome> {
-        let half = self.hero_has_half_physical_damage();
+        let half = self.half_physical_damage();
         let locale = self.locale;
         let actor = self.arena.actors.get_mut(self.player_id)?;
         Some(exploding_wand_losehp(
@@ -1717,7 +1720,6 @@ mod eq03_losehp_differential_tests {
         let actor = world.arena.actors.get_mut(world.player_id).unwrap();
         actor.hp = hp as u32;
         actor.max_hp = max_hp as u32;
-        actor.intrinsics.blind = false;
         world
     }
 
@@ -1818,6 +1820,7 @@ mod b1_pre_exercise_parts_tests {
     use super::*;
     use crate::progress::{A_CON, A_STR};
     use nethacked_core::inventory::EncumbranceTier::{self, *};
+    use nethacked_data::Prop;
     use nethacked_types::{Locale, PolymorphForm};
 
     /// Capacity with Str 16 / Con 16: `25 * (16 + 16) + 50`.
@@ -1864,17 +1867,8 @@ mod b1_pre_exercise_parts_tests {
     }
 
     fn tier_parts(world: &SimulationWorld) -> EncumbranceTier {
-        let levitating = world
-            .arena
-            .actors
-            .get(world.player_id)
-            .is_some_and(|hero| hero.intrinsics.levitation);
-        hero_encumbrance_parts(
-            &world.arena.items,
-            world.player_id,
-            levitating,
-            &world.progress,
-        )
+        let (items, lev) = (&world.arena.items, world.levitation());
+        hero_encumbrance_parts(items, world.player_id, lev, &world.progress)
     }
 
     #[test]
@@ -1885,7 +1879,7 @@ mod b1_pre_exercise_parts_tests {
             world.progress.attr_base[A_STR] = str_;
             world.progress.attr_base[A_CON] = con;
             for levitating in [false, true] {
-                world.arena.actors[pid].intrinsics.levitation = levitating;
+                world.hero_props.get_mut(Prop::Levitation).intrinsic = u32::from(levitating);
                 for w in [0, 1, 400, 849, 850, 851, 1000, 1001, 1500, 2200, 3000, 5000] {
                     world.arena.items[load].weight = w;
                     assert_eq!(
@@ -1899,7 +1893,7 @@ mod b1_pre_exercise_parts_tests {
         // Container contents count through the carried root, as in the World.
         world.progress.attr_base[A_STR] = 16;
         world.progress.attr_base[A_CON] = 16;
-        world.arena.actors[pid].intrinsics.levitation = false;
+        world.hero_props.get_mut(Prop::Levitation).intrinsic = 0;
         world.arena.items[load].weight = 0;
         let sack = world
             .ruleset

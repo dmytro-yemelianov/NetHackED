@@ -33,6 +33,7 @@ pub mod oracle;
 pub mod owner_persistence;
 pub mod peace;
 pub mod progress;
+pub mod props;
 mod revival_law;
 mod rng;
 mod skills;
@@ -55,6 +56,7 @@ pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
 };
+pub use props::{HeroProps, PropWords};
 pub use world::{default_rng, LoadError, SimulationWorld, StoredLevel, DEFAULT_PLAYER_CON};
 
 // Re-exports from related crates for convenient downstream consumption

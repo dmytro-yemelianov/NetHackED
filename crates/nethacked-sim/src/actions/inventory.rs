@@ -14,11 +14,7 @@ impl SimulationWorld {
     /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)` and
     /// levitation; polymorph, steeds, the air plane and wounded legs wait.
     pub fn hero_weight_capacity(&self) -> u32 {
-        let levitating = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .is_some_and(|hero| hero.intrinsics.levitation);
+        let levitating = self.levitation();
         nethacked_core::inventory::weight_cap(self.acurrstr(), self.acurr(Attr::Con), levitating, 0)
     }
 

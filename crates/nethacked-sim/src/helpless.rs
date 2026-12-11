@@ -18,6 +18,8 @@ pub enum NoMoveMsg {
     Survived,
     /// eat.c newuhs: "You regain consciousness."
     RegainConsciousness,
+    /// timeout.c nh_timeout (FUMBLING): `""`, no line (C `unmul`).
+    Silent,
 }
 
 impl NoMoveMsg {
@@ -25,6 +27,7 @@ impl NoMoveMsg {
         match self {
             NoMoveMsg::Survived => Messages::survived_attempt(locale),
             NoMoveMsg::RegainConsciousness => Messages::regain_consciousness(locale),
+            NoMoveMsg::Silent => "",
         }
     }
 }
@@ -40,6 +43,8 @@ pub enum MultiReason {
     FaintedFromHunger,
     /// timeout.c fall_asleep.
     Sleeping,
+    /// timeout.c nh_timeout (FUMBLING).
+    Fumbling,
 }
 
 impl MultiReason {
@@ -50,6 +55,7 @@ impl MultiReason {
             MultiReason::ToyedWithByFate => "being toyed with by Fate",
             MultiReason::FaintedFromHunger => "fainted from lack of food",
             MultiReason::Sleeping => "sleeping",
+            MultiReason::Fumbling => "fumbling",
         }
     }
 }
@@ -134,21 +140,16 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> nethacked_core::afflictions::AfflictionTickResult {
         let helpless = std::mem::take(&mut self.hero.afflictions.transient.helpless);
-        let (result, cleared_blind, recovery) =
+        let (result, _, recovery) =
             crate::passive_afflictions::recovery_with(&mut self.hero.afflictions, "");
         self.hero.afflictions.transient.helpless = helpless;
-        if cleared_blind {
-            if let Some(h) = self.arena.actors.get_mut(self.player_id) {
-                h.intrinsics.blind = false;
-            }
-        }
         events.extend(recovery);
         result
     }
 
     /// C `moveloop_core`'s "when immobile, count is in turns": last in the
     /// turn the helplessness runs down; when it ends, C `unmul` with its
-    /// `nomovemsg`.
+    /// `nomovemsg` (an empty one prints nothing).
     // C: allmain.c moveloop_core, hack.c unmul
     pub(crate) fn advance_multi(&mut self, events: &mut Vec<GameEvent>) {
         if self.hero.afflictions.transient.helpless == 0 {
@@ -158,7 +159,9 @@ impl SimulationWorld {
         let helpless = &mut self.hero.afflictions.transient.helpless;
         *helpless -= 1;
         if *helpless == 0 {
-            say(events, wake);
+            if !wake.is_empty() {
+                say(events, wake);
+            }
             self.after_unmul(events);
         }
     }

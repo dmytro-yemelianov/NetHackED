@@ -2,7 +2,7 @@
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
-use nethacked_data::ItemKindId;
+use nethacked_data::{props::intrinsic::FROMOUTSIDE, ItemKindId, Prop};
 use nethacked_dungeon::trace_beam_path;
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::{Rng, RngCore};
@@ -316,9 +316,8 @@ impl SimulationWorld {
                             text: "You quaff the potion. You feel much better!".into(),
                         });
                     } else if item.name.contains("speed") {
-                        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                            p.intrinsics.fast = true;
-                        }
+                        // Stub until C potion.c speed_up (M4): lasting speed.
+                        self.set_intrinsic(Prop::Fast, FROMOUTSIDE);
                         events.push(GameEvent::LogMessage {
                             text: "You quaff the potion. You are moving much faster!".into(),
                         });
@@ -576,7 +575,7 @@ impl SimulationWorld {
                                             self.locale,
                                         ),
                                     });
-                                    let half = self.hero_has_half_physical_damage();
+                                    let half = self.half_physical_damage();
                                     let dmg = crate::world::maybe_half_phys(dmg, half);
                                     let killer = Killer::an(crate::world::EXPLODING_WAND_KILLER);
                                     self.losehp(dmg, killer, &mut events);

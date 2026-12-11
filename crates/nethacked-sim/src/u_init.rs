@@ -15,10 +15,11 @@ use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
 use nethacked_core::SpellKind;
 use nethacked_data::generation::ObjectTable;
 use nethacked_data::item_init::ItemInitProfile;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::u_init as kits;
 use nethacked_data::{
     item_skill_id, race_kit_substitute, role_kits, role_skill_max, ItemDef, ItemKindId as K,
-    KitItem, RaceId, RoleId, Skill, SkillLevel,
+    KitItem, Prop, RaceId, RoleId, Skill, SkillLevel,
 };
 use nethacked_types::{Alignment, Buc, ItemClass};
 
@@ -140,6 +141,10 @@ impl SimulationWorld {
             _ => kit(0),
         };
         self.ini_inv_with(main, &mut nc);
+        if role == RoleId::Knight {
+            // C u_init.c:691: chess-like mobility.
+            self.set_intrinsic(Prop::Jumping, FROMOUTSIDE);
+        }
         if role == RoleId::Monk {
             let book = kits::M_SPELL[self.rn2(90) as usize / 30];
             self.ini_inv_with(book, &mut nc);

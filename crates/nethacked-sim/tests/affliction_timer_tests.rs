@@ -37,7 +37,6 @@ fn transient_timers_decrement_once_and_recover_once_per_world_turn() {
     for duration in [1, 2, 4] {
         let mut world = isolated_world();
         world.hero.afflictions.transient = timers(duration);
-        world.arena.actors[world.player_id].intrinsics.blind = true;
         let mut all_events = Vec::new();
         for elapsed in 1..=duration + 1 {
             let before = world.scheduler.turn;
@@ -45,10 +44,7 @@ fn transient_timers_decrement_once_and_recover_once_per_world_turn() {
             assert_eq!(world.scheduler.turn, before + 1);
             let remaining = duration.saturating_sub(elapsed);
             assert_eq!(world.hero.afflictions.transient, timers(remaining));
-            assert_eq!(
-                world.arena.actors[world.player_id].intrinsics.blind,
-                remaining > 0
-            );
+            assert_eq!(world.blind(), remaining > 0);
             for message in RECOVERIES {
                 assert_eq!(
                     message_count(&events, message),
@@ -100,7 +96,6 @@ fn lethal_afflictions_keep_their_countdown_and_skip_transient_recovery() {
                 });
             }
             world.hero.afflictions.transient = timers(u32::from(duration));
-            world.arena.actors[world.player_id].intrinsics.blind = true;
             for elapsed in 1..=duration {
                 let before = world.scheduler.turn;
                 let events = world.step_player_action(ActionAst::Wait);
@@ -135,7 +130,7 @@ fn lethal_afflictions_keep_their_countdown_and_skip_transient_recovery() {
                     assert_eq!(message_count(&events, message), 0);
                 }
             }
-            assert!(world.arena.actors[world.player_id].intrinsics.blind);
+            assert!(world.blind());
             let turn = world.scheduler.turn;
             assert!(world.step_player_action(ActionAst::Wait).is_empty());
             assert_eq!(world.scheduler.turn, turn);

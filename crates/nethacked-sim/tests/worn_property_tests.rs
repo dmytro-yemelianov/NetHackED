@@ -3,7 +3,8 @@
 //! mhitu.c:1187 -> uhitm.c:2561-2575; zap.c:4421-4429.
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::ActionAst;
-use nethacked_data::{ruleset::PackManifest, CharacterConfig, ItemKindId, RoleId};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{ruleset::PackManifest, CharacterConfig, ItemKindId, Prop, RoleId};
 use nethacked_sim::{Buc, Coord, GameEvent, Ruleset, SimulationWorld, Tile};
 use nethacked_types::{Attack, AttackType, DamageType};
 use rand::{RngCore, SeedableRng};
@@ -120,15 +121,10 @@ fn pickup(sim: &mut SimulationWorld) -> ItemId {
     id
 }
 fn intrinsic(sim: &SimulationWorld) -> bool {
-    sim.arena
-        .actors
-        .get(sim.player_id)
-        .unwrap()
-        .intrinsics
-        .fire_resistance
+    sim.uprop(Prop::FireRes).intrinsic != 0
 }
 fn effective(sim: &SimulationWorld) -> bool {
-    sim.effective_hero_intrinsics().fire_resistance
+    sim.fire_resistance()
 }
 fn spawn_attack(sim: &mut SimulationWorld, breath: bool) -> nethacked_arena::ActorId {
     if breath {
@@ -217,12 +213,7 @@ fn public_acquisition_wear_both_hp_paths_removal_and_intrinsic_source_preservati
     for breath in [false, true] {
         for independent in [false, true] {
             let mut sim = world();
-            sim.arena
-                .actors
-                .get_mut(sim.player_id)
-                .unwrap()
-                .intrinsics
-                .fire_resistance = independent;
+            sim.hero_props.get_mut(Prop::FireRes).intrinsic = u32::from(independent) * FROMOUTSIDE;
             assert_eq!(effective(&sim), independent);
             let suit = pickup(&mut sim);
             assert_eq!(effective(&sim), independent); // carried alone
@@ -256,12 +247,7 @@ fn genuine_interruption_clears_don_preserves_doff_and_intrinsic_then_retry_works
             let mut sim = world();
             let suit = pickup(&mut sim);
             let loot = add(&mut sim, ItemKindId::DAGGER);
-            sim.arena
-                .actors
-                .get_mut(sim.player_id)
-                .unwrap()
-                .intrinsics
-                .fire_resistance = independent;
+            sim.hero_props.get_mut(Prop::FireRes).intrinsic = u32::from(independent) * FROMOUTSIDE;
             if removing {
                 wear(&mut sim, suit);
                 complete(&mut sim);

@@ -272,8 +272,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     hero.level = 2;
     hero.hp = 1000;
     hero.max_hp = 1000;
-    hero.intrinsics.fast = false;
-    hero.intrinsics.very_fast = false;
+    w.hero_props = Default::default(); // no speed
     w.current_branch = BranchId::DungeonsOfDoom;
     w.depth = 7;
     w.scheduler.hero_energy = 12;

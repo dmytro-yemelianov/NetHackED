@@ -8,6 +8,8 @@
 mod isaac64;
 
 use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::Prop;
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, CharacterConfig, Coord, GameEvent, ItemClass};
 use nethacked_sim::{Direction, Gender, RaceId, RoleId, SimulationWorld, Tile};
@@ -248,8 +250,7 @@ fn the_turn_wipe_wears_the_engraving_under_the_hero() {
     ] {
         let mut w = world(&t);
         w.level.set_engraving(HERE, Engraving::new("x", medium));
-        let pid = w.player_id;
-        w.arena.actors.get_mut(pid).unwrap().intrinsics.levitation = levitating;
+        w.hero_props.get_mut(Prop::Levitation).intrinsic = u32::from(levitating) * FROMOUTSIDE;
         let tape = oracle::parse(&format!("{turn}{extra}")).unwrap();
         w.attach_tape(oracle::draws(&tape));
         w.step_player_action(ActionAst::Search);

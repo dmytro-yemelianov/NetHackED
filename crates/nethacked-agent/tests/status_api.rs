@@ -9,9 +9,10 @@ use nethacked_agent::{
     command_for_key, direction_for_key, AgentSession, Answer, Command, Reply, Status,
 };
 use nethacked_arena::ItemLocation;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::role_tables::ROLE_STATS;
 use nethacked_data::roles::CharacterConfig;
-use nethacked_data::ItemKindId as I;
+use nethacked_data::{ItemKindId as I, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Direction, Locale, PetrificationState};
 
@@ -72,12 +73,7 @@ fn conditions_in_c_order() {
     w.player_nutrition = 100;
     w.hero.afflictions.transient.hallucinating = 5;
     w.hero.afflictions.transient.confused = 5;
-    w.arena
-        .actors
-        .get_mut(w.player_id)
-        .unwrap()
-        .intrinsics
-        .blind = true;
+    w.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
     let st = s.status();
     assert_eq!(st.hunger, "Hungry");
     assert_eq!(st.encumbrance, "");
@@ -101,12 +97,7 @@ fn conditions_in_c_order() {
 
     // Levitating, it is too long: C's third order, blanks squeezed.
     let w = s.world_mut();
-    w.arena
-        .actors
-        .get_mut(w.player_id)
-        .unwrap()
-        .intrinsics
-        .levitation = true;
+    w.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
     let [_, two] = s.status_lines(80, false, false);
     let vitals = vitals(&s).trim_end().to_string();
     let cond = "Stone Hungry Blind Stun Conf Hallu Lev";

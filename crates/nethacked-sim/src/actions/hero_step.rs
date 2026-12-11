@@ -173,12 +173,7 @@ impl SimulationWorld {
 
     /// A trap at `at` springs on the hero (C `dotrap`).
     fn spring_trap_on_hero(&mut self, at: Coord) -> Vec<GameEvent> {
-        let is_flying = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .map(|a| a.intrinsics.levitation)
-            .unwrap_or(false);
+        let is_flying = self.levitation();
         // C `rn2(5)` seen-trap escape draw, once per encounter (trap.c:3040).
         let rn2_5: u32 = if self.level.traps.contains_key(&at) {
             self.rn2(5) as _

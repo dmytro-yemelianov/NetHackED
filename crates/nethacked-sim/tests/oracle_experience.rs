@@ -2,9 +2,11 @@
 //! back (C: wizcmds.c wiz_level_change; exper.c pluslvl, losexp, newpw;
 //! attrib.c newhp, adjabil), the three potions of gain level (potion.c
 //! peffect_gain_level) and a wraith corpse (eat.c cpostfx); then starting HP
-//! and Pw (u_init.c), ranged kills and the saved level intrinsics.
+//! and Pw (u_init.c), ranged kills and the level intrinsics (adjabil).
 
 use nethacked_arena::{CorpseSpecies, ItemLocation, ItemRecord};
+use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE};
+use nethacked_data::Prop;
 use nethacked_dungeon::level::DungeonLevel;
 use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_sim::oracle::{self, Draw, Trace};
@@ -339,24 +341,19 @@ fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
 }
 
 #[test]
-fn level_intrinsics_are_saved_and_old_saves_load_without_them() {
+fn level_ability_goes_with_the_level_unless_gained_elsewhere() {
     let t = oracle::load("levelchange-valkyrie");
     let mut w = world(&t);
     w.wiz_level_change(3);
-    assert!(w.arena.actors[w.player_id].intrinsics.stealth);
-    assert_eq!(w.progress.level_intrinsics, ["stealth"]);
-    let mut v = serde_json::to_value(&w).unwrap();
-    let progress = v["progress"].as_object_mut().unwrap();
-    assert!(progress.remove("level_intrinsics").is_some());
-    let back: SimulationWorld = serde_json::from_value(v).unwrap();
-    assert!(back.progress.level_intrinsics.is_empty());
+    assert!(w.stealth());
+    assert_eq!(w.uprop(Prop::Stealth).intrinsic, FROMEXPER);
     // A level loss takes only what experience gave.
     w.wiz_level_change(2);
-    assert!(!w.arena.actors[w.player_id].intrinsics.stealth);
+    assert!(!w.stealth());
     let mut w = world(&t);
-    w.arena.actors[w.player_id].intrinsics.stealth = true;
+    w.set_intrinsic(Prop::Stealth, FROMOUTSIDE);
     let events = w.wiz_level_change(3);
     assert!(!lines(&events).iter().any(|l| l.contains("stealthy")));
     w.wiz_level_change(2);
-    assert!(w.arena.actors[w.player_id].intrinsics.stealth);
+    assert!(w.stealth());
 }

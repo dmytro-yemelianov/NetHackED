@@ -3,9 +3,10 @@
 use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::WaterType;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, Gender, ItemKindId,
-    MonsterSpeciesId, RaceId, RoleId,
+    MonsterSpeciesId, Prop, RaceId, RoleId, WornMask,
 };
 use nethacked_dungeon::RoomType;
 use nethacked_sim::{
@@ -1105,14 +1106,7 @@ fn test_nutrition_decay_and_eating() {
     assert!(eat_corpse_events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text.contains("Poison Resistance"))
     ));
-    assert!(
-        sim.arena
-            .actors
-            .get(sim.player_id)
-            .unwrap()
-            .intrinsics
-            .poison_resistance
-    );
+    assert!(sim.poison_resistance());
 }
 
 #[test]
@@ -2383,8 +2377,8 @@ fn test_monster_dragon_breath_and_reflection() {
     let dragon_coord = Coord::new_unchecked(13, 10); // 3 tiles East
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
-        p.intrinsics.reflection = true; // Player has reflection!
     }
+    sim.hero_props.get_mut(Prop::Reflecting).extrinsic = WornMask::W_AMUL.bits(); // Player has reflection!
 
     // Ensure floor tiles are clear room tiles
     for x in 10..=13 {
@@ -2429,8 +2423,8 @@ fn test_monster_medusa_petrification_gaze() {
     let medusa_coord = Coord::new_unchecked(12, 10);
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
-        p.intrinsics.reflection = true; // Reflection reflects gaze back!
     }
+    sim.hero_props.get_mut(Prop::Reflecting).extrinsic = WornMask::W_AMUL.bits(); // Reflection reflects gaze back!
 
     for x in 10..=12 {
         sim.level.set_tile(Coord::new_unchecked(x, 10), Tile::Room);
@@ -3076,10 +3070,8 @@ fn test_blindness_and_telepathy_perception() {
     assert!(detected_normal.contains(&skel));
 
     // Case 2: Blind, but with telepathy -> Gnome detected via ESP, Skeleton undetectable
-    if let Some(player) = sim.arena.actors.get_mut(sim.player_id) {
-        player.intrinsics.blind = true;
-        player.intrinsics.telepathy = true;
-    }
+    sim.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
+    sim.set_intrinsic(Prop::Telepat, FROMOUTSIDE);
 
     let (vis_blind, detected_blind) = sim.compute_perception();
     assert!(
@@ -3096,9 +3088,7 @@ fn test_blindness_and_telepathy_perception() {
     );
 
     // Case 3: Blind, without telepathy -> neither monster detected
-    if let Some(player) = sim.arena.actors.get_mut(sim.player_id) {
-        player.intrinsics.telepathy = false;
-    }
+    sim.clear_intrinsic(Prop::Telepat, FROMOUTSIDE);
     let (_, detected_no_esp) = sim.compute_perception();
     assert!(
         !detected_no_esp.contains(&gnome),
@@ -4236,9 +4226,7 @@ fn test_flying_bypasses_pit_trap() {
     };
     sim.level.traps.insert(trap_coord, trap);
 
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.intrinsics.levitation = true;
-    }
+    sim.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
 
     let move_events = sim.step_player_action(ActionAst::Move(step_dir));
 

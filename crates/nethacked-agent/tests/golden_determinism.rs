@@ -28,6 +28,12 @@
 //! kits (u_init.c ini_inv, u_init_role, u_init_race) and gold. Every game
 //! changes: the kit's draws come first, and the pack, the wielded weapon, the
 //! worn armor, AC, spells and gold follow C; reverting X1 restores all 16.
+//! All three families were rebaselined on 2026-12-11 for M3 S1: the level-1
+//! abilities of C u_init_misc's adjabil(0, 1). Runs: 15 of 144 games, every
+//! one a Monk's (Fast from XL1: u_calc_moveamt's rn2(3)); logs: the Monk;
+//! combat: 6 of 1149 fights, the Valkyrie's cold resistance against the four
+//! liches, the ice troll and the ice devil. Reverting that call alone
+//! restores all 16.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -68,10 +74,10 @@ const DIRS: [Direction; 8] = [
 ];
 
 const EXPECTED_RUNS: [u64; 4] = [
-    4_266_545_308_174_432_513,
-    17_987_189_867_781_909_688,
-    2_531_152_355_574_965_961,
-    5_837_129_124_994_497_047,
+    7_581_424_510_460_658_331,
+    4_671_552_182_757_990_636,
+    15_090_969_217_949_437_572,
+    7_820_277_491_365_849_610,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
     7_943_436_747_869_143_222,
@@ -79,7 +85,7 @@ const EXPECTED_LOGS: [u64; 9] = [
     5_700_487_963_040_236_486,
     15_580_553_977_274_811_809,
     2_645_902_245_047_167_665,
-    15_325_904_397_554_572_419,
+    6_746_941_346_210_186_267,
     18_191_260_474_363_524_236,
     3_028_549_763_642_886_130,
     7_663_134_333_371_859_032,
@@ -186,7 +192,7 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_284_179_493_054_500_584,
+    9_879_869_730_842_704_871,
     16_734_735_120_085_300_707,
     2_498_212_569_931_423_677,
 ];

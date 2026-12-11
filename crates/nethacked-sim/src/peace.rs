@@ -191,7 +191,7 @@ impl SimulationWorld {
                     -(self.rnd(5) as i32)
                 };
                 self.alignment_record = adjalign(self.alignment_record, n, lim);
-                if !player.intrinsics.blind {
+                if !self.blind() {
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::engraving_fades(self.locale).into(),
                     });

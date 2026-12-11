@@ -263,7 +263,7 @@ pub(super) fn anger<E>(
                 -(rng.sample(WandDraw::SignedDie(5))? as i32)
             };
             hero.adjust_alignment(n, limit)?;
-            if !player.intrinsics.blind {
+            if !session.hero_blind {
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::engraving_fades(session.locale).into(),
                 });

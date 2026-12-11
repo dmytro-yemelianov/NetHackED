@@ -14,6 +14,7 @@ pub struct Session<'a> {
     pub locale: Locale,
     pub branch: BranchId,
     pub depth: usize,
+    pub hero_blind: bool, // C `Blind` as the command starts
 }
 
 pub struct SelectedObject {
@@ -148,8 +149,7 @@ pub trait Hero: HeroFacts {
     fn wisdom_exercise(&self) -> Option<i32> {
         None
     }
-    /// The TRUE arm's update (attrib.c:509): `AEXE(A_WIS) += gained`.
-    /// Default: no-op.
+    /// The TRUE arm's update (attrib.c:509): `AEXE(A_WIS) += gained`; default no-op.
     fn exercise_wisdom(&mut self, _gained: bool) {}
     /// C `Hallucination` (youprop.h:120) for the usage-fee currency
     /// (invent.c:1550). Default: never hallucinating on this route.

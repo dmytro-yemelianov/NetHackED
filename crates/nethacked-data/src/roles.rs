@@ -268,7 +268,6 @@ pub fn spawn_player_character(
     arena: &mut EntityArena,
 ) -> ActorId {
     let role = get_role(config.role);
-    let race = get_race(config.race);
 
     let actor = ActorRecord {
         sex: Some(match config.gender {
@@ -286,7 +285,9 @@ pub fn spawn_player_character(
         speed: role.speed,
         movement: 0,
         alignment: config.alignment,
-        intrinsics: race.intrinsics,
+        // The hero's properties are the sim's HeroProps (C u.uprops); a
+        // race's arrive through adjabil (C u_init.c:999).
+        intrinsics: Intrinsics::empty(),
         is_player: true,
         is_dead: false,
         is_tame: false,

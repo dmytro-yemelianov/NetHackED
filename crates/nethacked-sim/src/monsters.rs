@@ -116,10 +116,10 @@ impl SimulationWorld {
         gaze: GazeType,
         events: &mut Vec<GameEvent>,
     ) {
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
+        if self.arena.actors.get(self.player_id).is_none() {
             return;
-        };
-        let gaze_effect = nethacked_core::resolve_gaze(gaze, player.intrinsics.reflection, false);
+        }
+        let gaze_effect = nethacked_core::resolve_gaze(gaze, self.reflecting(), false);
         match gaze_effect {
             GazeEffect::ReflectedToAttacker => {
                 events.push(GameEvent::LogMessage {
@@ -284,7 +284,7 @@ impl SimulationWorld {
             });
             return events;
         }
-        if player.intrinsics.reflection {
+        if self.reflecting() {
             events.push(GameEvent::LogMessage {
                 text: Messages::breath_reflected(mon_name, self.locale),
             });
@@ -293,11 +293,11 @@ impl SimulationWorld {
         let rolls: Vec<u32> = (0..attack.n).map(|_| self.rnd(6)).collect();
         let raw_damage =
             nethacked_core::combat::monster_attack_damage(&Attack { d: 6, ..*attack }, &rolls);
-        let (dmg, _) = nethacked_core::resolve_breath_damage(
-            raw_damage,
-            breath,
-            &self.effective_hero_intrinsics(),
-        );
+        let dmg = if self.hero_resists_breath(breath) {
+            0
+        } else {
+            raw_damage
+        };
         if dmg == 0 {
             events.push(GameEvent::LogMessage {
                 text: Messages::breath_absorbed(&format!("{breath:?}"), self.locale),

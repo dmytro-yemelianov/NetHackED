@@ -75,10 +75,6 @@ pub struct HeroProgress {
     /// C `svc.context.next_attrib_check`, the turn of the next `exerchk` test.
     #[serde(default = "crate::attributes::first_attrib_check")]
     pub next_attrib_check: u64,
-    /// C `FROMEXPER`/`FROMRACE` (`adjabil`): the `*_abil` properties the
-    /// hero has only from her experience level, which a level loss takes.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub level_intrinsics: Vec<String>,
 }
 
 /// C `go.oldcap` initial value (decl.c:606): `UNENCUMBERED`.
@@ -112,7 +108,6 @@ impl Default for HeroProgress {
             atemp: [0; 6],
             atime: [0; 6],
             next_attrib_check: crate::attributes::first_attrib_check(),
-            level_intrinsics: Vec::new(),
         }
     }
 }
@@ -272,12 +267,7 @@ impl SimulationWorld {
         let say =
             |events: &mut Vec<GameEvent>, t: String| events.push(GameEvent::LogMessage { text: t });
         say(events, format!("{reason} was poisoned!"));
-        let resists = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .is_some_and(|p| p.intrinsics.poison_resistance);
-        if resists {
+        if self.poison_resistance() {
             say(events, "The poison doesn't seem to affect you.".into());
             return false;
         }

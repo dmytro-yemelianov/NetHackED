@@ -436,16 +436,12 @@ impl SimulationWorld {
                     .map(|_| self.rnd(u32::from(attack.d)))
                     .collect()
             };
-            let def_intrinsics = if hero_defender {
-                self.effective_hero_intrinsics()
+            let is_resisted = if hero_defender {
+                self.hero_resists_ad(attack.ad)
             } else {
-                self.arena
-                    .actors
-                    .get(defender_id)
-                    .map(|d| d.intrinsics)
-                    .unwrap_or(defender.intrinsics)
+                let d = self.arena.actors.get(defender_id).unwrap_or(&defender);
+                resisted(attack.ad, &d.intrinsics)
             };
-            let is_resisted = resisted(attack.ad, &def_intrinsics);
             let hero = if hero_defender {
                 let raw = if is_resisted {
                     0
