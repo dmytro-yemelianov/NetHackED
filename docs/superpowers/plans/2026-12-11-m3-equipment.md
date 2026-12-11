@@ -31,7 +31,7 @@ against oracle traces.
 
 **Models:**
 - X0, S1–S6, K1–K3, A0–A2 and O2 run on Opus.
-- The terminal and browser slices, the golden-conflict agent and V's save check run on Sonnet.
+- The terminal and browser slices, tool slices (T-C, T-S, T-M and later ones), the golden-conflict agent and V's save check run on Sonnet. Mechanical work split out of an engine card (moving readers to new accessors, updating test fixture values, compile fixes after a merge) also runs on Sonnet; Opus is for porting C.
 - Cw runs on Haiku.
 - The review runs on Fable, as a find-then-refute Workflow.
 - Repair and CI-fix agents use the model of the slice they fix.
