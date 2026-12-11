@@ -15,7 +15,14 @@ For each C function, in markdown:
   3. its C callees and the engine counterpart of each, or "none";
   4. the C globals and macros it uses that scripts/plan/c_rust_map.toml maps, with the engine
      expression, and the ones it does not map;
-  5. its messages (logic-messages.tsv) and where crates/nethacked-i18n has that exact text.
+  5. its messages (logic-messages.tsv) and where crates/nethacked-i18n has that exact text;
+  6. C definitions: the `#define` (with continuation lines) of every macro of include/*.h the
+     function uses, and the declaration of every `u.`/`gy.`/`svc.` field, with file:line
+     (at most 6 lines each).
+
+  engine_map.py --size --card S3,S4,K2        per card: the C functions resolved, their C lines,
+                                              how many have an engine counterpart and how many none,
+                                              and a total row (to balance batches by C lines)
 
 sheet_skeleton.py prints this at the head of every skeleton (--no-engine-map hides it).
 Deterministic, needs no clang: it reads the index and the C text. Standard library only.
@@ -43,6 +50,12 @@ I18N_SUFFIXES = {".rs", ".json", ".tsv", ".toml", ".inc", ".md"}
 FN_RE = re.compile(r"^(\s*)(?:(?:pub(?:\([^)]*\))?|const|async|unsafe|extern\s+\"[^\"]*\")\s+)*fn\s+(\w+)")
 CHAIN_RE = re.compile(r"(&\s*)?([A-Za-z_]\w*)((?:\s*(?:\.|->)\s*[A-Za-z_]\w*)*)(\s*[(\[])?")
 NOT_ATOMS = {"NULL", "TRUE", "FALSE", "EOF", "BUFSZ", "UNUSED", "SIZE_MAX"}
+DEF_CAP = 6          # lines per C definition
+DEF_VARIANTS = 3     # definitions shown for a macro defined under several #ifdefs
+FIELD_HEADS = ("u", "gy", "svc")
+DEFINE_RE = re.compile(r"^\s*#\s*define\s+([A-Za-z_]\w*)")
+MACRO_NAME_RE = re.compile(r"\b([A-Z][A-Za-z0-9_]*)\b")
+FIELD_USE_RE = re.compile(r"(?<![\w.>])(u|gy|svc)\s*\.\s*([A-Za-z_]\w*)")
 
 
 # ---------------------------------------------------------------- the Rust side
@@ -156,6 +169,7 @@ class CTree:
         for f in self.funcs:
             self.by_name.setdefault(f["name"], []).append(f)
         self._parsed = {}
+        self._headers = None
 
     def parsed(self, fname):
         if fname not in self._parsed:
@@ -166,6 +180,43 @@ class CTree:
                 recs = []
             self._parsed[fname] = {r["name"]: r for r in recs}
         return self._parsed[fname]
+
+    def headers(self):
+        """include/*.h, scanned once per run: (macros, structs, heads).
+
+        macros: name -> [(rel, line, [lines])]; structs: struct tag -> (rel, first line, [lines]);
+        heads: `u`/`gy`/`svc` -> struct tag, from the `extern struct TAG NAME;` lines.
+        """
+        if self._headers is None:
+            macros, structs, heads = {}, {}, {}
+            for p in sorted((self.src / "include").glob("*.h")):
+                lines = p.read_text(errors="replace").split("\n")
+                rel = "include/" + p.name
+                i = 0
+                while i < len(lines):
+                    m = DEFINE_RE.match(lines[i])
+                    if m:
+                        j = i
+                        while lines[j].rstrip().endswith("\\") and j + 1 < len(lines):
+                            j += 1
+                        macros.setdefault(m.group(1), []).append((rel, i + 1, lines[i:j + 1]))
+                        i = j
+                    m = re.match(r"^\s*(?:typedef\s+)?struct\s+(\w+)\s*\{", lines[i])
+                    if m and m.group(1) not in structs:
+                        depth, j = 0, i
+                        while j < len(lines):
+                            depth += lines[j].count("{") - lines[j].count("}")
+                            if depth <= 0:
+                                break
+                            j += 1
+                        structs[m.group(1)] = (rel, i + 1, lines[i:j + 1])
+                    m = re.match(r"^\s*extern\s+struct\s+(\w+)\s+(\w+)\s*;", lines[i])
+                    if m and m.group(2) in FIELD_HEADS:
+                        heads[m.group(2)] = m.group(1)
+                    i += 1
+            heads.setdefault("u", "you")
+            self._headers = (macros, structs, heads)
+        return self._headers
 
     def resolve(self, spec):
         """`name` or `file.c:name` -> [record]: the index's, else one parsed from the C source."""
@@ -357,6 +408,56 @@ class EngineMap:
             out.append(lead + f"\"{r['text']}\" -> " + (", ".join(f"`{h}`" for h in hit) if hit else "new"))
         return out or ["- none"]
 
+    @staticmethod
+    def cap(lines):
+        out = [l.rstrip() for l in lines[:DEF_CAP]]
+        if len(lines) > DEF_CAP:
+            out[-1] += " ..."
+        return out
+
+    def field_decl(self, structs, tag, field):
+        """(rel, line, [lines]) of `field`'s declaration in `struct tag`, or None; the direct member first."""
+        if tag not in structs:
+            return None
+        rel, first, lines = structs[tag]
+        rx = re.compile(rf"(?<![\w.]){re.escape(field)}\s*(?:\[[^\]]*\]\s*)*[;,:]")
+        best, depth = None, 0
+        for k, text in enumerate(lines):
+            if k == 0:
+                depth += text.count("{") - text.count("}")
+                continue
+            code = re.sub(r"/\*.*?(\*/|$)", "", text)
+            if rx.search(code) and not code.lstrip().startswith("#"):
+                if depth == 1:
+                    best = k
+                    break
+                best = k if best is None else best
+            depth += code.count("{") - code.count("}")
+        if best is None:
+            return None
+        end = best
+        while end + 1 < len(lines) and ";" not in re.sub(r"/\*.*?(\*/|$)", "", lines[end]):
+            end += 1
+        return rel, first + best, lines[best:end + 1]
+
+    def definitions(self, rec):
+        """The C definitions of the macros and `u.`/`gy.`/`svc.` fields the function uses."""
+        body = self.c.body(rec)
+        if body is None:
+            return ["- C source not found: set NETHACK_SRC"]
+        macros, structs, heads = self.c.headers()
+        out = []
+        names = {n for n in MACRO_NAME_RE.findall(body) if n in macros and n != rec["name"] and n not in NOT_ATOMS}
+        for n in sorted(names):
+            for rel, line, lines in sorted(macros[n], key=lambda d: (d[0], d[1]))[:DEF_VARIANTS]:
+                out += [f"- `{n}` ({rel}:{line})"] + [f"    {l}" for l in self.cap(lines)]
+        fields = sorted({(h, f) for h, f in FIELD_USE_RE.findall(body) if h in heads})
+        for head, f in fields:
+            d = self.field_decl(structs, heads[head], f)
+            if d:
+                out += [f"- `{head}.{f}` ({d[0]}:{d[1]}, struct {heads[head]})"] + [f"    {l}" for l in self.cap(d[2])]
+        return out or ["- none"]
+
     def function(self, rec, heading="##", title=True):
         kind = "index" if rec.get("indexed") else "C source (not in the index: no draws, messages or prompts)"
         out = [f"{heading} {rec['file']}:{rec['name']}", ""] if title else []
@@ -365,7 +466,27 @@ class EngineMap:
         out += ["", f"{heading}# C callees", ""] + self.callees(rec)
         out += ["", f"{heading}# C globals and macros (c_rust_map.toml)", ""] + self.atoms(rec)
         out += ["", f"{heading}# Texts (logic-messages.tsv, {I18N})", ""] + self.texts(rec)
+        out += ["", f"{heading}# C definitions (include/*.h)", ""] + self.definitions(rec)
         return out
+
+    def size(self, cards):
+        """Markdown table: per card its resolved C functions, C lines, how many have an engine counterpart."""
+        rows, tot = [], [0, 0, 0, 0]
+        for card, names in cards:
+            recs, seen = [], set()
+            for n in names:
+                for r in self.c.resolve(n):
+                    if (r["file"], r["name"]) not in seen:
+                        seen.add((r["file"], r["name"]))
+                        recs.append(r)
+            lines = sum(r["end"] - r["line"] + 1 for r in recs)
+            have = sum(1 for r in recs if any(not t for _, _, t in self.engine.cites([r])))
+            row = [len(recs), lines, have, len(recs) - have]
+            tot = [a + b for a, b in zip(tot, row)]
+            rows.append(f"| {card} | {row[0]} | {row[1]} | {row[2]} | {row[3]} | "
+                        + ", ".join(f"`{r['name']}`" for r in sorted(recs, key=lambda r: (r["name"], r["file"]))) + " |")
+        head = ["| Card | C functions | C lines | with engine | without | functions |", "|---|---:|---:|---:|---:|---|"]
+        return head + rows + [f"| **total** | {tot[0]} | {tot[1]} | {tot[2]} | {tot[3]} | |"]
 
     def lines_for(self, file, name):
         """The map of one function as lines, for sheet_skeleton; one line when it is unknown."""
@@ -394,7 +515,7 @@ class EngineMap:
 def card_functions(plan, task, known):
     """Backticked identifiers of task `task`'s section of `plan` that are C functions in the index."""
     text = Path(plan).read_text()
-    m = re.search(rf"^#{{2,4}} Task {re.escape(task)}\b.*$", text, re.M)
+    m = re.search(rf"^#{{2,4}} Task [^(:\n]*\b{re.escape(task)}\b.*$", text, re.M)
     if not m:
         raise SystemExit(f"no task {task} in {plan}")
     rest = text[m.end():]
@@ -411,6 +532,8 @@ def main(argv=None):
     ap.add_argument("--functions", help="comma-separated C functions (name or file.c:name)")
     ap.add_argument("--card", help="a task id of --plan (S3): its backticked C functions")
     ap.add_argument("--cluster", help="a cluster id of docs/parity/call-clusters.md (M3-05)")
+    ap.add_argument("--size", action="store_true",
+                    help="with --card ID[,ID...]: a table of C functions, C lines (end - line + 1), with and without engine counterpart")
     ap.add_argument("--plan", default=DEFAULT_PLAN, help="the plan file --card reads (relative to --root)")
     ap.add_argument("--root", default=str(REPO), help="the tree to read (default: this repo)")
     ap.add_argument("--src", default=None, help="the C tree (default NETHACK_SRC, else ROOT/NetHack-5.0.0)")
@@ -418,8 +541,14 @@ def main(argv=None):
     root = Path(a.root).resolve()
     em = EngineMap(root, a.src)
     specs = [f.strip() for f in (a.functions or "").split(",") if f.strip()]
+    plan = Path(a.plan) if Path(a.plan).is_absolute() else root / a.plan
+    if a.size:
+        if not a.card:
+            ap.error("--size needs --card")
+        ids = [c.strip() for c in a.card.split(",") if c.strip()]
+        print("\n".join(em.size([(c, card_functions(plan, c, set(em.c.by_name))) for c in ids])))
+        return 0
     if a.card:
-        plan = Path(a.plan) if Path(a.plan).is_absolute() else root / a.plan
         specs += card_functions(plan, a.card, set(em.c.by_name))
     if a.cluster:
         import sheet_skeleton
