@@ -1,0 +1,12 @@
+; ring-levitation: P the ring onto the right hand (she floats up), >
+; on the down stairs, then R the ring (she floats down)
+setup
+probe
+log on
+key P
+yn $
+yn r
+key >
+key R
+log off
+probe

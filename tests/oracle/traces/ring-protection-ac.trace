@@ -1,0 +1,141 @@
+# scenario: ring-protection-ac
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/03
+# Dx: 10
+# Co: 17
+# In: 9
+# Wi: 9
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: ring-protection-ac.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/03
+# end-Dx: 10
+# end-Co: 17
+# end-In: 9
+# end-Wi: 9
+# end-Ch: 9
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key ^X
+menu Wizard the Valkyrie's attributes:
+menu
+menu Background:
+menu  You are a Stripling, a level 1 human Valkyrie.
+menu  You are neutral, on a mission for Odin
+menu  who is opposed by Tyr (lawful) and Loki (chaotic).
+menu  You are right-handed.
+menu  You are in the Dungeons of Doom, on level 1.
+menu  You have just started your adventure.
+menu  There is a new moon in effect.
+menu  You have 0 experience points, 20 needed to attain level 2.
+menu
+menu Basics:
+menu  You have all 16 hit points.
+menu  You have both energy points (spell power).
+menu  Your armor class is 6.
+menu  Your wallet is empty.
+menu  Autopickup is off.
+menu
+menu Characteristics:
+menu  Your strength is 18/03.
+menu  Your dexterity is 10.
+menu  Your constitution is 17.
+menu  Your intelligence is 9.
+menu  Your wisdom is 9.
+menu  Your charisma is 9.
+menu
+menu Status:
+menu  You aren't hungry <900>.
+menu  You are unencumbered <-837>.
+menu  You are wielding a spear.
+menu  You have basic skill with spear.
+menu
+menu Attributes:
+menu  You are nominally aligned.
+menu  Your alignment is 0.
+menu  You are cold resistant innately.
+menu  Your luck is zero.
+menu  You can't safely pray (300).
+menu
+menu Miscellaneous:
+menu  You are running in debug mode.
+menu  You haven't encountered any bones levels.
+menu  Total elapsed playing time is none.
+cmd key P
+ask What do you want to put on? [f or ?*]
+cmd yn f
+ask Which ring-finger, Right or Left?
+cmd yn r
+msg f - an opal ring (on right hand).
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=52 @moveloop_core allmain.c:360
+cmd key ^X
+menu Wizard the Valkyrie's attributes:
+menu
+menu Background:
+menu  You are a Stripling, a level 1 human Valkyrie.
+menu  You are neutral, on a mission for Odin
+menu  who is opposed by Tyr (lawful) and Loki (chaotic).
+menu  You are right-handed.
+menu  You are in the Dungeons of Doom, on level 1.
+menu  You entered the dungeon 2 turns ago.
+menu  There is a new moon in effect.
+menu  You have 0 experience points, 20 needed to attain level 2.
+menu
+menu Basics:
+menu  You have all 16 hit points.
+menu  You have both energy points (spell power).
+menu  Your armor class is 4.
+menu  Your wallet is empty.
+menu  Autopickup is off.
+menu
+menu Characteristics:
+menu  Your strength is 18/03.
+menu  Your dexterity is 10.
+menu  Your constitution is 17.
+menu  Your intelligence is 9.
+menu  Your wisdom is 9.
+menu  Your charisma is 9.
+menu
+menu Status:
+menu  You aren't hungry <900>.
+menu  You are unencumbered <-837>.
+menu  You are wielding a spear.
+menu  You have basic skill with spear.
+menu
+menu Attributes:
+menu  You are nominally aligned.
+menu  Your alignment is 0.
+menu  You are cold resistant innately.
+menu  You have a small defense bonus (+2).
+menu  You are warded.
+menu  Your luck is zero.
+menu  You can't safely pray (299).
+menu
+menu Miscellaneous:
+menu  You are running in debug mode.
+menu  You haven't encountered any bones levels.
+menu  Total elapsed playing time is none.

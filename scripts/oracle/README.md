@@ -85,6 +85,7 @@ The script, one line each (`;` starts a comment):
 | `yn X` | the answer to a yes/no, `getobj` or direction prompt |
 | `yn $` | the last letter the prompt offers, i.e. the item added last (starting kits vary, so letters do) |
 | `yn-default X` | the answer to every later prompt the script does not answer |
+| `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
 | `repeat N LINE` | LINE, N times |
 
 Then run `record.py <name>` and read the trace. A wrong answer makes C ask

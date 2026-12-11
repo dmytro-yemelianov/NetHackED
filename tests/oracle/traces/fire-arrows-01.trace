@@ -1,0 +1,53 @@
+# scenario: fire-arrows-01
+# role: Ranger
+# race: human
+# gender: female
+# align: neutral
+# St: 17
+# Dx: 10
+# Co: 15
+# In: 14
+# Wi: 14
+# Ch: 7
+# hp: 15
+# hpmax: 15
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: fire-arrows.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 17
+# end-Dx: 10
+# end-Co: 15
+# end-In: 14
+# end-Wi: 14
+# end-Ch: 7
+# end-hp: 15
+# end-hpmax: 15
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key f
+ask In what direction?
+cmd yn l
+rng rnd(2)=1 @throw_obj dothrow.c:233
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(20)=17 @thitmonst dothrow.c:2152
+msg The arrow misses the straw golem.
+rng rn2(3)=2 @tmiss dothrow.c:1964
+rng rn2(100)=72 @obj_resists zap.c:1469
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=8 @moveloop_core allmain.c:360

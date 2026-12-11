@@ -1,0 +1,11 @@
+; throw-up: throw the dagger upward (t, the dagger, <); C rolls where it
+; goes, so 3 runs
+@runs 3
+setup
+probe
+log on
+key t
+yn $
+yn <
+log off
+probe

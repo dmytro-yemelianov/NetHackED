@@ -1,0 +1,14 @@
+; wield-cursed: w the cursed long sword (i; the wield prompt starts with
+; "- ", so "yn $" cannot pick it), which welds; then w - to try to empty
+; her hands
+@role Knight
+@align lawful
+setup
+probe
+log on
+key w
+yn i
+key w
+yn -
+log off
+probe

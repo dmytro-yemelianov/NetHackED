@@ -1,0 +1,51 @@
+# scenario: wear-cursed
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 17
+# Dx: 14
+# Co: 18
+# In: 8
+# Wi: 8
+# Ch: 10
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: wear-cursed.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 17
+# end-Dx: 14
+# end-Co: 18
+# end-In: 8
+# end-Wi: 8
+# end-Ch: 10
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key W
+ask What do you want to wear? [e or ?*]
+cmd yn e
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=61 @moveloop_core allmain.c:360
+msg You finish your dressing maneuver.
+cmd key T
+ask What do you want to take off? [ce or ?*]
+cmd yn e
+msg You can't.  It is cursed.

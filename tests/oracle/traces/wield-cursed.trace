@@ -1,0 +1,51 @@
+# scenario: wield-cursed
+# role: Knight
+# race: human
+# gender: female
+# align: lawful
+# St: 14
+# Dx: 8
+# Co: 14
+# In: 7
+# Wi: 16
+# Ch: 17
+# hp: 16
+# hpmax: 16
+# pw: 4
+# pwmax: 4
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: wield-cursed.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 14
+# end-Dx: 8
+# end-Co: 14
+# end-In: 7
+# end-Wi: 16
+# end-Ch: 17
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 4
+# end-pwmax: 4
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key w
+ask What do you want to wield? [- abi or ?*]
+cmd yn i
+msg The long sword welds itself to your dominant right hand!
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(64)=56 @moveloop_core allmain.c:360
+cmd key w
+ask What do you want to wield? [- abi or ?*]
+cmd yn -
+msg Your long sword is welded to your hand!
