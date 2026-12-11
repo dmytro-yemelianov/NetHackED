@@ -213,6 +213,16 @@ fn starting_hp_valkyrie_is_c() {
         assert_eq!(w.arena.actors[w.player_id].max_hp, 12);
         assert!((6..=8).contains(&w.player_max_pw), "{}", w.player_max_pw);
     }
+    // Monk: 2 + rnd(2) + human 1 is 4..5, and her starting spellbook's spell
+    // (u_init.c ini_inv(M_spell[rn2(90) / 30])) lifts it to SPELL_LEV_PW(1).
+    for seed in 0..12 {
+        let config = CharacterConfig {
+            role: RoleId::Monk,
+            ..CharacterConfig::default()
+        };
+        let w = SimulationWorld::new_with_character(seed, config);
+        assert_eq!((w.player_pw, w.player_max_pw), (5, 5), "seed {seed}");
+    }
 }
 
 #[test]
