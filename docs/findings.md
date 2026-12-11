@@ -86,14 +86,14 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F44 | mhitu.c:1233 `permdmg` | sim/src/ad_effects/deth.rs:43 | Death's touch does not drain max HP permanently | port | later M5 |
 | F45 | do_wear.c:2502 `uspellprot` | sim/src/progress.rs:81; worn/ac.rs:63 | Spell protection stays 0 | port | later M7 (roadmap: spells) |
 | F46 | youprop.h:120 `Hallucination` (also needs `!Halluc_resistance`), used by eat.c `newuhs` | sim/src/hunger.rs:140 tests `transient.hallucinating > 0` | Hunger texts ignore hallucination resistance; S1's `self.hallucination()` is right (found by T-M's map check) | port | fixed 55ac7fe |
-| F47 | dokick.c:120-121 `use_skill(P_MARTIAL_ARTS)` in `kick_monster` | sim/src/actions/doors.rs:104 | The engine kicks no monster, so kick practice never runs | port | open (call cluster U-27) |
+| F47 | dokick.c:120-121 `use_skill(P_MARTIAL_ARTS)` in `kick_monster` | sim/src/actions/doors.rs:104 | The engine kicks no monster, so kick practice never runs | port | open (call cluster U-33) |
 | F48 | Free_action at mcastu.c:506, :750; trap.c:6462; potion.c:883, :903; uhitm.c:6037, :6054 | sim/src/ad_effects.rs:276 only | Free action guards only paralysis from monster attacks; the other sources have no engine counterpart yet | port | open |
 | F49 | mhitu.c gaze paralysis | sim/src/monsters.rs:109-160 | Gaze paralysis is still an approximation | port | later M5 |
 | F50 | `fall_asleep` callers eat.c:2595, mhitu.c:1862, potion.c:909, spell.c:491, trap.c:1575, zap.c:2864, :4461 | — | Those sleep sources have no engine counterpart | port | open |
 | F51 | detect.c:2056 hidden corridors (SCORR) in `dosearch0` | sim/src/actions/mod.rs:327 | Search finds no hidden corridors | port | later M6 |
 | F52 | pickup.c:1636-1696 `carry_count` partial stacks and messages, gold weight rounding | sim/src/actions/inventory.rs:69 | The old "You are carrying too much to pick that up." stays | port | later M4 |
 | F53 | wield.c:129-134, 380, 756 `gu.unweapon` "bashing" line | sim/src/wield.rs:91, 193, 286; wield/tool.rs:17 | No "You begin bashing monsters with ..." line; needs a hero flag | port | open |
-| F54 | uhitm.c `u.udaminc`, dothrow.c:2036 `u.uhitinc` (rings of increase damage and accuracy) | sim/src/uhitm.rs:260; throw/thit.rs:42 | Melee and thrown hits ignore the two ring bonuses; S4 adds the fields, the reads are in the weapons lane | port | gate 1 repair |
+| F54 | uhitm.c `u.udaminc`, dothrow.c:2036 `u.uhitinc` (rings of increase damage and accuracy) | sim/src/uhitm.rs:260; throw/thit.rs:42 | Melee and thrown hits ignore the two ring bonuses; S4 adds the fields, the reads are in the weapons lane | port | fixed f88dd81 (kick, digging, chewing and uhitm.c:4010, :5714 readers land with their clusters) |
 | F55 | dothrow.c:23, 115, 2656 `throw_gold` | sim/src/throw/volley.rs:28 | Throwing gold is not modelled | port | later M5 |
 | F56 | o_init.c:483 `makeknown` -> `exercise(A_WIS, TRUE)` | sim/src/wear/amulet.rs:59, wear/ring.rs:158 | No discoveries yet, so the Wisdom exercise draw is skipped; the ring and amulet replays drop it | port | later M4 |
 | F57 | polyself.c:284 `change_sex` | sim/src/experience.rs:35-38 `hero_female` | A Valkyrie is always female in the engine, so the amulet of change cannot make her male | port | open |
