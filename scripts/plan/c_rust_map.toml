@@ -1,0 +1,300 @@
+# C atom -> engine Rust, for scripts/plan/sheet_skeleton.py (through c_expr.py).
+#
+# A C expression in a skeleton becomes Rust only when every atom in it has an
+# entry here, is a local or parameter, a literal, or a C operator with a Rust
+# equivalent; otherwise it stays `todo!("<C>")`. Each entry names what the
+# engine already has for the C atom: `seen` is "<file> <symbol>" where the
+# engine defines or documents it (a C header when the target is C's own
+# macro expansion). scripts/tests/test_c_rust_map.py greps every identifier of
+# every `rust` template in the code (`git grep -w`).
+#
+# Conventions the templates assume:
+# - a C `struct monst *` is an ActorId and a `struct obj *` an ItemId (the
+#   arena's handles that replace C's pointers): `self.arena.actors[m]`;
+# - a nullable engine handle (`uwep`) is an Option: it translates only in a
+#   condition (`.is_some()`) or against NULL;
+# - `{0}`, `{1}` are the C arguments (a field: the local), rendered first.
+#
+# Keys: rust (template), type (bool, int (default), option, an [enum.*] name,
+# `<enum>?` for an Option of it, or a C type a [field] table covers), place
+# (true: the template is assignable), args (C argument types it is certain
+# for), seen. An [enum.*] with ordered = false translates only == and !=.
+
+[global]
+# The hero
+"u.ux" = { rust = "self.hero_coord().x", seen = "crates/nethacked-sim/src/world.rs hero_coord" }
+"u.uy" = { rust = "self.hero_coord().y", seen = "crates/nethacked-sim/src/world.rs hero_coord" }
+"u.uhp" = { rust = "self.uhp().0", seen = "crates/nethacked-sim/src/experience.rs uhp" }
+"u.uhpmax" = { rust = "self.uhp().1", seen = "crates/nethacked-sim/src/experience.rs uhp" }
+"u.ulevel" = { rust = "self.hero_level()", seen = "crates/nethacked-sim/src/progress.rs hero_level" }
+"u.ulevelmax" = { rust = "self.progress.level_max", place = true, seen = "crates/nethacked-sim/src/progress.rs level_max" }
+"u.uexp" = { rust = "self.progress.exp", place = true, seen = "crates/nethacked-sim/src/progress.rs exp" }
+"u.urexp" = { rust = "self.progress.urexp", place = true, seen = "crates/nethacked-sim/src/progress.rs urexp" }
+"u.uen" = { rust = "self.player_pw", place = true, seen = "crates/nethacked-sim/src/experience.rs player_pw" }
+"u.uenmax" = { rust = "self.player_max_pw", place = true, seen = "crates/nethacked-sim/src/experience.rs player_max_pw" }
+"u.uhunger" = { rust = "self.player_nutrition", place = true, seen = "crates/nethacked-sim/src/hunger.rs player_nutrition" }
+"u.uhs" = { rust = "self.hunger_state()", type = "hunger", seen = "crates/nethacked-sim/src/hunger.rs hunger_state" }
+"u.ualign.record" = { rust = "self.alignment_record", place = true, seen = "crates/nethacked-sim/src/peace.rs alignment_record" }
+"u.ualign.type" = { rust = "alignment_type(self.hero_alignment())", seen = "crates/nethacked-sim/src/peace.rs alignment_type" }
+"u.ublessed" = { rust = "self.divine_protection", place = true, seen = "crates/nethacked-sim/src/world.rs divine_protection" }
+"u.uhave.amulet" = { rust = "self.hero_has_amulet()", type = "bool", seen = "crates/nethacked-sim/src/peace.rs hero_has_amulet" }
+"u.umoney0" = { rust = "self.ending.umoney0", place = true, seen = "crates/nethacked-sim/src/end.rs umoney0" }
+"u.uprops[]" = { rust = "self.uprop({0})", type = "PropWords", args = ["prop"], seen = "crates/nethacked-sim/src/props.rs uprop" }
+Upolyd = { rust = "self.hero.polymorph.is_some()", type = "bool", seen = "crates/nethacked-sim/src/experience.rs polymorph" }
+"flags.female" = { rust = "self.hero_female()", type = "bool", seen = "crates/nethacked-sim/src/experience.rs hero_female" }
+"&gy.youmonst" = { rust = "self.player_id", type = "struct monst *", seen = "crates/nethacked-sim/src/world.rs player_id" }
+Confusion = { rust = "self.hero.afflictions.transient.confused > 0", type = "bool", seen = "crates/nethacked-sim/src/exercise.rs confused" }
+Stunned = { rust = "self.hero.afflictions.transient.stunned > 0", type = "bool", seen = "crates/nethacked-sim/src/exercise.rs stunned" }
+Unaware = { rust = "self.unaware()", type = "bool", seen = "crates/nethacked-sim/src/helpless.rs unaware" }
+# Time and the turn loop
+"svm.moves" = { rust = "self.scheduler.turn", place = true, seen = "crates/nethacked-sim/src/exercise.rs turn" }
+"svc.context.seer_turn" = { rust = "self.moveloop.seer_turn", place = true, seen = "crates/nethacked-sim/src/moveloop.rs seer_turn" }
+"svc.context.next_attrib_check" = { rust = "self.progress.next_attrib_check", place = true, seen = "crates/nethacked-sim/src/progress.rs next_attrib_check" }
+"svc.context.victual.piece" = { rust = "self.moveloop.victual.piece", type = "option", seen = "crates/nethacked-sim/src/eat.rs piece" }
+"svc.context.victual.reqtime" = { rust = "self.moveloop.victual.reqtime", place = true, seen = "crates/nethacked-sim/src/eat.rs reqtime" }
+"svc.context.victual.usedtime" = { rust = "self.moveloop.victual.usedtime", place = true, seen = "crates/nethacked-sim/src/eat.rs usedtime" }
+"svc.context.victual.nmod" = { rust = "self.moveloop.victual.nmod", place = true, seen = "crates/nethacked-sim/src/eat.rs nmod" }
+"svc.context.victual.eating" = { rust = "self.moveloop.victual.eating", type = "bool", place = true, seen = "crates/nethacked-sim/src/eat.rs eating" }
+"svc.context.victual.doreset" = { rust = "self.moveloop.victual.doreset", type = "bool", place = true, seen = "crates/nethacked-sim/src/eat.rs doreset" }
+"svc.context.victual.fullwarn" = { rust = "self.moveloop.victual.fullwarn", type = "bool", place = true, seen = "crates/nethacked-sim/src/eat.rs fullwarn" }
+# Worn and wielded objects (C decl.h; worn.c `worn[]` names each slot)
+uwep = { rust = "self.uwep()", type = "option", seen = "crates/nethacked-sim/src/worn.rs uwep" }
+uquiver = { rust = "self.uquiver()", type = "option", seen = "crates/nethacked-sim/src/worn.rs uquiver" }
+uarm = { rust = "self.equipment.worn(ArmorSlot::Suit)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
+uarmc = { rust = "self.equipment.worn(ArmorSlot::Cloak)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
+uarmh = { rust = "self.equipment.worn(ArmorSlot::Helmet)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
+uarms = { rust = "self.equipment.worn(ArmorSlot::Shield)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
+uarmg = { rust = "self.equipment.worn(ArmorSlot::Gloves)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
+uarmf = { rust = "self.equipment.worn(ArmorSlot::Boots)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
+uarmu = { rust = "self.equipment.worn(ArmorSlot::Shirt)", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs worn" }
+uamul = { rust = "self.equipment.amulet", type = "option", seen = "crates/nethacked-sim/src/actions/equipment.rs amulet" }
+# Constants the engine defines under C's name, with C's value
+A_STR = { rust = "A_STR", seen = "crates/nethacked-sim/src/progress.rs A_STR" }
+A_INT = { rust = "A_INT", seen = "crates/nethacked-sim/src/progress.rs A_INT" }
+A_WIS = { rust = "A_WIS", seen = "crates/nethacked-sim/src/progress.rs A_WIS" }
+A_DEX = { rust = "A_DEX", seen = "crates/nethacked-sim/src/progress.rs A_DEX" }
+A_CON = { rust = "A_CON", seen = "crates/nethacked-sim/src/progress.rs A_CON" }
+A_CHA = { rust = "A_CHA", seen = "crates/nethacked-sim/src/progress.rs A_CHA" }
+MAXULEV = { rust = "MAXULEV", seen = "crates/nethacked-sim/src/progress.rs MAXULEV" }
+COLNO = { rust = "COLNO", seen = "crates/nethacked-types/src/lib.rs COLNO" }
+ROWNO = { rust = "ROWNO", seen = "crates/nethacked-types/src/lib.rs ROWNO" }
+BOLT_LIM = { rust = "BOLT_LIM", seen = "crates/nethacked-sim/src/monsters.rs BOLT_LIM" }
+NO_COLOR = { rust = "NO_COLOR", seen = "crates/nethacked-data/src/generated/symbols.rs NO_COLOR" }
+A_NONE = { rust = "A_NONE", seen = "crates/nethacked-core/src/peace.rs A_NONE" }
+TIMEOUT = { rust = "TIMEOUT", seen = "crates/nethacked-data/src/generated/props.rs TIMEOUT" }
+FROMEXPER = { rust = "FROMEXPER", seen = "crates/nethacked-data/src/generated/props.rs FROMEXPER" }
+FROMRACE = { rust = "FROMRACE", seen = "crates/nethacked-data/src/generated/props.rs FROMRACE" }
+FROMOUTSIDE = { rust = "FROMOUTSIDE", seen = "crates/nethacked-data/src/generated/props.rs FROMOUTSIDE" }
+INTRINSIC = { rust = "INTRINSIC", seen = "crates/nethacked-data/src/generated/props.rs INTRINSIC" }
+FROMFORM = { rust = "FROMFORM", seen = "crates/nethacked-data/src/generated/props.rs FROMFORM" }
+I_SPECIAL = { rust = "I_SPECIAL", seen = "crates/nethacked-data/src/generated/props.rs I_SPECIAL" }
+# align.h values, as alignment_type spells u.ualign.type
+A_LAWFUL = { rust = "1", seen = "crates/nethacked-sim/src/peace.rs alignment_type" }
+A_NEUTRAL = { rust = "0", seen = "crates/nethacked-sim/src/peace.rs alignment_type" }
+A_CHAOTIC = { rust = "-1", seen = "crates/nethacked-sim/src/peace.rs alignment_type" }
+# youprop.h predicates: the SimulationWorld method named for each C macro
+# (crates/nethacked-sim/src/props.rs, "// C: youprop.h <Name>").
+Acid_resistance = { rust = "self.acid_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs acid_resistance" }
+Adornment = { rust = "self.adornment()", type = "bool", seen = "crates/nethacked-sim/src/props.rs adornment" }
+Aggravate_monster = { rust = "self.aggravate_monster()", type = "bool", seen = "crates/nethacked-sim/src/props.rs aggravate_monster" }
+Antimagic = { rust = "self.antimagic()", type = "bool", seen = "crates/nethacked-sim/src/props.rs antimagic" }
+Blind = { rust = "self.blind()", type = "bool", seen = "crates/nethacked-sim/src/props.rs blind" }
+Blind_telepat = { rust = "self.blind_telepat()", type = "bool", seen = "crates/nethacked-sim/src/props.rs blind_telepat" }
+Blindfolded = { rust = "self.blindfolded()", type = "bool", seen = "crates/nethacked-sim/src/props.rs blindfolded" }
+Clairvoyant = { rust = "self.clairvoyant()", type = "bool", seen = "crates/nethacked-sim/src/props.rs clairvoyant" }
+Cold_resistance = { rust = "self.cold_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs cold_resistance" }
+Conflict = { rust = "self.conflict()", type = "bool", seen = "crates/nethacked-sim/src/props.rs conflict" }
+Deaf = { rust = "self.deaf()", type = "bool", seen = "crates/nethacked-sim/src/props.rs deaf" }
+Disint_resistance = { rust = "self.disint_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs disint_resistance" }
+Displaced = { rust = "self.displaced()", type = "bool", seen = "crates/nethacked-sim/src/props.rs displaced" }
+Drain_resistance = { rust = "self.drain_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs drain_resistance" }
+Energy_regeneration = { rust = "self.energy_regeneration()", type = "bool", seen = "crates/nethacked-sim/src/props.rs energy_regeneration" }
+Fast = { rust = "self.fast()", type = "bool", seen = "crates/nethacked-sim/src/props.rs fast" }
+Fire_resistance = { rust = "self.fire_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs fire_resistance" }
+Fixed_abil = { rust = "self.fixed_abil()", type = "bool", seen = "crates/nethacked-sim/src/props.rs fixed_abil" }
+Flying = { rust = "self.flying()", type = "bool", seen = "crates/nethacked-sim/src/props.rs flying" }
+Free_action = { rust = "self.free_action()", type = "bool", seen = "crates/nethacked-sim/src/props.rs free_action" }
+Fumbling = { rust = "self.fumbling()", type = "bool", seen = "crates/nethacked-sim/src/props.rs fumbling" }
+Half_physical_damage = { rust = "self.half_physical_damage()", type = "bool", seen = "crates/nethacked-sim/src/props.rs half_physical_damage" }
+Half_spell_damage = { rust = "self.half_spell_damage()", type = "bool", seen = "crates/nethacked-sim/src/props.rs half_spell_damage" }
+Halluc_resistance = { rust = "self.halluc_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs halluc_resistance" }
+Hallucination = { rust = "self.hallucination()", type = "bool", seen = "crates/nethacked-sim/src/props.rs hallucination" }
+Hunger = { rust = "self.hunger()", type = "bool", seen = "crates/nethacked-sim/src/props.rs hunger" }
+Infravision = { rust = "self.infravision()", type = "bool", seen = "crates/nethacked-sim/src/props.rs infravision" }
+Invis = { rust = "self.invis()", type = "bool", seen = "crates/nethacked-sim/src/props.rs invis" }
+Invisible = { rust = "self.invisible()", type = "bool", seen = "crates/nethacked-sim/src/props.rs invisible" }
+Jumping = { rust = "self.jumping()", type = "bool", seen = "crates/nethacked-sim/src/props.rs jumping" }
+Lev_at_will = { rust = "self.lev_at_will()", type = "bool", seen = "crates/nethacked-sim/src/props.rs lev_at_will" }
+Levitation = { rust = "self.levitation()", type = "bool", seen = "crates/nethacked-sim/src/props.rs levitation" }
+Lifesaved = { rust = "self.lifesaved()", type = "bool", seen = "crates/nethacked-sim/src/props.rs lifesaved" }
+Passes_walls = { rust = "self.passes_walls()", type = "bool", seen = "crates/nethacked-sim/src/props.rs passes_walls" }
+Poison_resistance = { rust = "self.poison_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs poison_resistance" }
+Polymorph = { rust = "self.polymorph()", type = "bool", seen = "crates/nethacked-sim/src/props.rs polymorph" }
+Polymorph_control = { rust = "self.polymorph_control()", type = "bool", seen = "crates/nethacked-sim/src/props.rs polymorph_control" }
+Protection = { rust = "self.protection()", type = "bool", seen = "crates/nethacked-sim/src/props.rs protection" }
+Protection_from_shape_changers = { rust = "self.protection_from_shape_changers()", type = "bool", seen = "crates/nethacked-sim/src/props.rs protection_from_shape_changers" }
+Reflecting = { rust = "self.reflecting()", type = "bool", seen = "crates/nethacked-sim/src/props.rs reflecting" }
+Regeneration = { rust = "self.regeneration()", type = "bool", seen = "crates/nethacked-sim/src/props.rs regeneration" }
+Searching = { rust = "self.searching()", type = "bool", seen = "crates/nethacked-sim/src/props.rs searching" }
+See_invisible = { rust = "self.see_invisible()", type = "bool", seen = "crates/nethacked-sim/src/props.rs see_invisible" }
+Shock_resistance = { rust = "self.shock_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs shock_resistance" }
+Sleep_resistance = { rust = "self.sleep_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs sleep_resistance" }
+Sleepy = { rust = "self.sleepy()", type = "bool", seen = "crates/nethacked-sim/src/props.rs sleepy" }
+Slow_digestion = { rust = "self.slow_digestion()", type = "bool", seen = "crates/nethacked-sim/src/props.rs slow_digestion" }
+Stealth = { rust = "self.stealth()", type = "bool", seen = "crates/nethacked-sim/src/props.rs stealth" }
+Stone_resistance = { rust = "self.stone_resistance()", type = "bool", seen = "crates/nethacked-sim/src/props.rs stone_resistance" }
+Strangled = { rust = "self.strangled()", type = "bool", seen = "crates/nethacked-sim/src/props.rs strangled" }
+Teleport_control = { rust = "self.teleport_control()", type = "bool", seen = "crates/nethacked-sim/src/props.rs teleport_control" }
+Teleportation = { rust = "self.teleportation()", type = "bool", seen = "crates/nethacked-sim/src/props.rs teleportation" }
+Unblind_telepat = { rust = "self.unblind_telepat()", type = "bool", seen = "crates/nethacked-sim/src/props.rs unblind_telepat" }
+Unchanging = { rust = "self.unchanging()", type = "bool", seen = "crates/nethacked-sim/src/props.rs unchanging" }
+Very_fast = { rust = "self.very_fast()", type = "bool", seen = "crates/nethacked-sim/src/props.rs very_fast" }
+Warning = { rust = "self.warning()", type = "bool", seen = "crates/nethacked-sim/src/props.rs warning" }
+Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-sim/src/props.rs wwalking" }
+
+[call]
+# attrib.h: ACURR(x) is acurr(x); ABASE, AMAX, ABON, ATEMP, ATIME, AEXE index u.* arrays by A_STR..A_CHA
+ACURR = { rust = "self.hero_attr({0})", args = ["int"], seen = "crates/nethacked-sim/src/attributes.rs hero_attr" }
+ABASE = { rust = "self.progress.attr_base[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs attr_base" }
+AMAX = { rust = "self.progress.attr_max[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs attr_max" }
+ABON = { rust = "self.progress.abon[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs abon" }
+ATEMP = { rust = "self.progress.atemp[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs atemp" }
+ATIME = { rust = "self.progress.atime[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs atime" }
+AEXE = { rust = "self.progress.attr_exercise[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs attr_exercise" }
+# C macro expansions (no engine name needed)
+STR18 = { rust = "18 + {0}", args = ["int"], seen = "NetHack-5.0.0/include/attrib.h STR18" }
+STR19 = { rust = "100 + {0}", args = ["int"], seen = "NetHack-5.0.0/include/attrib.h STR19" }
+min = { rust = "{0}.min({1})", args = ["int", "int"], seen = "NetHack-5.0.0/include/hack.h min" }
+max = { rust = "{0}.max({1})", args = ["int", "int"], seen = "NetHack-5.0.0/include/hack.h max" }
+abs = { rust = "{0}.abs()", args = ["int"], seen = "crates/nethacked-core/src/peace.rs abs" }
+sgn = { rust = "{0}.signum()", args = ["int"], seen = "crates/nethacked-core/src/peace.rs sgn" }
+SIZE = { rust = "{0}.len()", seen = "NetHack-5.0.0/include/global.h SIZE" }
+near_capacity = { rust = "self.hero_encumbrance()", type = "encumbrance", args = [], seen = "crates/nethacked-sim/src/actions/inventory.rs hero_encumbrance" }
+
+[field."struct monst *"]
+# ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
+mx = { rust = "self.arena.actors[{0}].coord.x", place = true, seen = "crates/nethacked-arena/src/lib.rs coord" }
+my = { rust = "self.arena.actors[{0}].coord.y", place = true, seen = "crates/nethacked-arena/src/lib.rs coord" }
+mhp = { rust = "self.arena.actors[{0}].hp", place = true, seen = "crates/nethacked-arena/src/lib.rs hp" }
+mhpmax = { rust = "self.arena.actors[{0}].max_hp", place = true, seen = "crates/nethacked-arena/src/lib.rs max_hp" }
+m_lev = { rust = "self.arena.actors[{0}].level", place = true, seen = "crates/nethacked-sim/src/combat.rs m_lev" }
+mpeaceful = { rust = "self.arena.actors[{0}].is_peaceful", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs is_peaceful" }
+mcan = { rust = "self.arena.actors[{0}].is_cancelled", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs is_cancelled" }
+mflee = { rust = "self.arena.actors[{0}].is_fleeing", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs is_fleeing" }
+mtame = { rust = "self.arena.actors[{0}].tameness", place = true, seen = "crates/nethacked-arena/src/lib.rs tameness" }
+mspec_used = { rust = "self.arena.actors[{0}].mspec_used", place = true, seen = "crates/nethacked-arena/src/lib.rs mspec_used" }
+malign = { rust = "self.arena.actors[{0}].malign", place = true, seen = "crates/nethacked-arena/src/lib.rs malign" }
+movement = { rust = "self.arena.actors[{0}].movement", place = true, seen = "crates/nethacked-arena/src/lib.rs movement" }
+
+[field."struct obj *"]
+# ItemRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
+quan = { rust = "self.arena.items[{0}].quantity", place = true, seen = "crates/nethacked-arena/src/lib.rs quantity" }
+owt = { rust = "self.arena.items[{0}].weight", place = true, seen = "crates/nethacked-arena/src/lib.rs weight" }
+spe = { rust = "self.arena.items[{0}].enchantment", place = true, seen = "crates/nethacked-data/src/items.rs enchantment" }
+oclass = { rust = "self.arena.items[{0}].class", type = "itemclass", place = true, seen = "crates/nethacked-arena/src/lib.rs class" }
+recharged = { rust = "self.arena.items[{0}].recharged", place = true, seen = "crates/nethacked-arena/src/lib.rs recharged" }
+norevive = { rust = "self.arena.items[{0}].corpse_no_revive", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs corpse_no_revive" }
+cursed = { rust = "self.arena.items[{0}].buc == Buc::Cursed", type = "bool", seen = "crates/nethacked-arena/src/lib.rs buc" }
+blessed = { rust = "self.arena.items[{0}].buc == Buc::Blessed", type = "bool", seen = "crates/nethacked-arena/src/lib.rs buc" }
+olocked = { rust = "self.arena.items[{0}].locked", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs locked" }
+otrapped = { rust = "self.arena.items[{0}].trapped", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs trapped" }
+tknown = { rust = "self.arena.items[{0}].trap_known", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs trap_known" }
+oerodeproof = { rust = "self.arena.items[{0}].proofed", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs proofed" }
+unpaid = { rust = "self.is_unpaid({0})", type = "bool", seen = "crates/nethacked-sim/src/world.rs is_unpaid" }
+otyp = { rust = "resolve_item_def(&self.arena.items[{0}], &self.ruleset).and_then(|def| def.id)", type = "otyp?", seen = "crates/nethacked-sim/src/actions/equipment.rs resolve_item_def" }
+
+[field.coord]
+# nethacked_types::Coord
+x = { rust = "{0}.x", place = true, seen = "crates/nethacked-types/src/lib.rs Coord" }
+y = { rust = "{0}.y", place = true, seen = "crates/nethacked-types/src/lib.rs Coord" }
+
+[field."coord *"]
+x = { rust = "{0}.x", place = true, seen = "crates/nethacked-types/src/lib.rs Coord" }
+y = { rust = "{0}.y", place = true, seen = "crates/nethacked-types/src/lib.rs Coord" }
+
+[field."struct attack *"]
+# nethacked_types::Attack, which scripts/extract/gen_rust.py fills from C's mons[].mattk
+aatyp = { rust = "{0}.at", type = "attacktype", seen = "crates/nethacked-types/src/lib.rs Attack" }
+adtyp = { rust = "{0}.ad", type = "damagetype", seen = "crates/nethacked-types/src/lib.rs Attack" }
+damn = { rust = "{0}.n", seen = "crates/nethacked-types/src/lib.rs Attack" }
+damd = { rust = "{0}.d", seen = "crates/nethacked-types/src/lib.rs Attack" }
+
+[field."struct mhitm_data *"]
+# HeroAttackEffect: "C mhitm_data carries damage and a separate attacker-done result"
+damage = { rust = "{0}.damage", place = true, seen = "crates/nethacked-sim/src/ad_effects.rs HeroAttackEffect" }
+
+[field.PropWords]
+# C `struct prop` (include/prop.h), what u.uprops[p] gives
+intrinsic = { rust = "{0}.intrinsic", seen = "crates/nethacked-sim/src/props.rs PropWords" }
+extrinsic = { rust = "{0}.extrinsic", seen = "crates/nethacked-sim/src/props.rs PropWords" }
+blocked = { rust = "{0}.blocked", seen = "crates/nethacked-sim/src/props.rs PropWords" }
+
+[enum.itemclass]
+# C `*_CLASS` (include/defsym.h OBJCLASS); ItemClass::symbol() gives each C class's def_oc_syms character
+rust_type = "ItemClass"
+ordered = false
+seen = "crates/nethacked-types/src/lib.rs ItemClass"
+values = { ILLOBJ_CLASS = "ItemClass::Illegal", WEAPON_CLASS = "ItemClass::Weapon", ARMOR_CLASS = "ItemClass::Armor", RING_CLASS = "ItemClass::Ring", AMULET_CLASS = "ItemClass::Amulet", TOOL_CLASS = "ItemClass::Tool", FOOD_CLASS = "ItemClass::Food", POTION_CLASS = "ItemClass::Potion", SCROLL_CLASS = "ItemClass::Scroll", SPBOOK_CLASS = "ItemClass::Spellbook", WAND_CLASS = "ItemClass::Wand", COIN_CLASS = "ItemClass::Coin", GEM_CLASS = "ItemClass::Gem", ROCK_CLASS = "ItemClass::Rock", BALL_CLASS = "ItemClass::Ball", CHAIN_CLASS = "ItemClass::Chain", VENOM_CLASS = "ItemClass::Venom" }
+
+[enum.hunger]
+# C u.uhs values (include/hack.h:565-571). HungerState runs Starved..Satiated, the
+# other way from C, so only == and != translate. FAINTED has no HungerState
+# (hunger_state() says Fainting while fainted; moveloop.fainted keeps it).
+rust_type = "HungerState"
+ordered = false
+seen = "crates/nethacked-core/src/nutrition.rs HungerState"
+values = { SATIATED = "HungerState::Satiated", NOT_HUNGRY = "HungerState::Normal", HUNGRY = "HungerState::Hungry", WEAK = "HungerState::Weak", FAINTING = "HungerState::Fainting", STARVED = "HungerState::Starved" }
+
+[enum.encumbrance]
+# C near_capacity() values (include/hack.h:458-463), in the same order as EncumbranceTier
+rust_type = "EncumbranceTier"
+ordered = true
+seen = "crates/nethacked-core/src/inventory.rs EncumbranceTier"
+values = { UNENCUMBERED = "EncumbranceTier::Unencumbered", SLT_ENCUMBER = "EncumbranceTier::Burdened", MOD_ENCUMBER = "EncumbranceTier::Stressed", HVY_ENCUMBER = "EncumbranceTier::Strained", EXT_ENCUMBER = "EncumbranceTier::Overtaxed", OVERLOADED = "EncumbranceTier::Overloaded" }
+
+[enum.prop]
+# C `enum prop_types` (include/prop.h): generated Prop, each variant documented with its C name
+rust_type = "Prop"
+ordered = false
+seen = "crates/nethacked-data/src/generated/props.rs Prop"
+values = { FIRE_RES = "Prop::FireRes", COLD_RES = "Prop::ColdRes", SLEEP_RES = "Prop::SleepRes", DISINT_RES = "Prop::DisintRes", SHOCK_RES = "Prop::ShockRes", POISON_RES = "Prop::PoisonRes", ACID_RES = "Prop::AcidRes", STONE_RES = "Prop::StoneRes", DRAIN_RES = "Prop::DrainRes", SICK_RES = "Prop::SickRes", INVULNERABLE = "Prop::Invulnerable", ANTIMAGIC = "Prop::Antimagic", STUNNED = "Prop::Stunned", CONFUSION = "Prop::Confusion", BLINDED = "Prop::Blinded", DEAF = "Prop::Deaf", SICK = "Prop::Sick", STONED = "Prop::Stoned", STRANGLED = "Prop::Strangled", VOMITING = "Prop::Vomiting", GLIB = "Prop::Glib", SLIMED = "Prop::Slimed", HALLUC = "Prop::Halluc", HALLUC_RES = "Prop::HallucRes", FUMBLING = "Prop::Fumbling", WOUNDED_LEGS = "Prop::WoundedLegs", SLEEPY = "Prop::Sleepy", HUNGER = "Prop::Hunger", SEE_INVIS = "Prop::SeeInvis", TELEPAT = "Prop::Telepat", WARNING = "Prop::Warning", WARN_OF_MON = "Prop::WarnOfMon", WARN_UNDEAD = "Prop::WarnUndead", SEARCHING = "Prop::Searching", CLAIRVOYANT = "Prop::Clairvoyant", INFRAVISION = "Prop::Infravision", DETECT_MONSTERS = "Prop::DetectMonsters", BLND_RES = "Prop::BlndRes", ADORNED = "Prop::Adorned", INVIS = "Prop::Invis", DISPLACED = "Prop::Displaced", STEALTH = "Prop::Stealth", AGGRAVATE_MONSTER = "Prop::AggravateMonster", CONFLICT = "Prop::Conflict", JUMPING = "Prop::Jumping", TELEPORT = "Prop::Teleport", TELEPORT_CONTROL = "Prop::TeleportControl", LEVITATION = "Prop::Levitation", FLYING = "Prop::Flying", WWALKING = "Prop::Wwalking", SWIMMING = "Prop::Swimming", MAGICAL_BREATHING = "Prop::MagicalBreathing", PASSES_WALLS = "Prop::PassesWalls", SLOW_DIGESTION = "Prop::SlowDigestion", HALF_SPDAM = "Prop::HalfSpdam", HALF_PHDAM = "Prop::HalfPhdam", REGENERATION = "Prop::Regeneration", ENERGY_REGENERATION = "Prop::EnergyRegeneration", PROTECTION = "Prop::Protection", PROT_FROM_SHAPE_CHANGERS = "Prop::ProtFromShapeChangers", POLYMORPH = "Prop::Polymorph", POLYMORPH_CONTROL = "Prop::PolymorphControl", UNCHANGING = "Prop::Unchanging", FAST = "Prop::Fast", REFLECTING = "Prop::Reflecting", FREE_ACTION = "Prop::FreeAction", FIXED_ABIL = "Prop::FixedAbil", LIFESAVED = "Prop::Lifesaved" }
+
+[enum.wornmask]
+# C `W_*` masks (include/prop.h): generated WornMask consts; `|` is WornMask's BitOr
+rust_type = "WornMask"
+ordered = false
+seen = "crates/nethacked-data/src/generated/props.rs WornMask"
+values = { W_ARM = "WornMask::W_ARM", W_ARMC = "WornMask::W_ARMC", W_ARMH = "WornMask::W_ARMH", W_ARMS = "WornMask::W_ARMS", W_ARMG = "WornMask::W_ARMG", W_ARMF = "WornMask::W_ARMF", W_ARMU = "WornMask::W_ARMU", W_ARMOR = "WornMask::W_ARMOR", W_WEP = "WornMask::W_WEP", W_QUIVER = "WornMask::W_QUIVER", W_SWAPWEP = "WornMask::W_SWAPWEP", W_WEAPONS = "WornMask::W_WEAPONS", W_ART = "WornMask::W_ART", W_ARTI = "WornMask::W_ARTI", W_AMUL = "WornMask::W_AMUL", W_RINGL = "WornMask::W_RINGL", W_RINGR = "WornMask::W_RINGR", W_RING = "WornMask::W_RING", W_TOOL = "WornMask::W_TOOL", W_ACCESSORY = "WornMask::W_ACCESSORY", W_SADDLE = "WornMask::W_SADDLE", W_BALL = "WornMask::W_BALL", W_CHAIN = "WornMask::W_CHAIN" }
+
+[enum.damagetype]
+# C `AD_*` (include/monattk.h) as scripts/extract/gen_rust.py names them (its AD table); AD_ANY, AD_SPC1/2 have none
+rust_type = "DamageType"
+ordered = false
+seen = "crates/nethacked-types/src/lib.rs DamageType"
+values = { AD_PHYS = "DamageType::Phys", AD_MAGM = "DamageType::MagicMissile", AD_FIRE = "DamageType::Fire", AD_COLD = "DamageType::Cold", AD_SLEE = "DamageType::Sleep", AD_DISN = "DamageType::Disintegrate", AD_ELEC = "DamageType::Elec", AD_DRST = "DamageType::DrainStr", AD_ACID = "DamageType::Acid", AD_BLND = "DamageType::Blind", AD_STUN = "DamageType::Stun", AD_SLOW = "DamageType::Slow", AD_PLYS = "DamageType::Paralyze", AD_DRLI = "DamageType::DrainLife", AD_DREN = "DamageType::DrainEnergy", AD_LEGS = "DamageType::Legs", AD_STON = "DamageType::Stone", AD_STCK = "DamageType::Sticky", AD_SGLD = "DamageType::StealGold", AD_SITM = "DamageType::StealItem", AD_SEDU = "DamageType::Seduce", AD_TLPT = "DamageType::Teleport", AD_RUST = "DamageType::Rust", AD_CONF = "DamageType::Confuse", AD_DGST = "DamageType::Digest", AD_HEAL = "DamageType::Heal", AD_WRAP = "DamageType::Wrap", AD_WERE = "DamageType::Lycanthropy", AD_DRDX = "DamageType::DrainDex", AD_DRCO = "DamageType::DrainCon", AD_DRIN = "DamageType::DrainInt", AD_DISE = "DamageType::Disease", AD_DCAY = "DamageType::Decay", AD_SSEX = "DamageType::SeduceSex", AD_HALU = "DamageType::Hallucinate", AD_DETH = "DamageType::Death", AD_PEST = "DamageType::Pestilence", AD_FAMN = "DamageType::Famine", AD_SLIM = "DamageType::Slime", AD_ENCH = "DamageType::Disenchant", AD_CORR = "DamageType::Corrode", AD_POLY = "DamageType::Polymorph", AD_CLRC = "DamageType::Clerical", AD_SPEL = "DamageType::Spell", AD_RBRE = "DamageType::RandomBreath", AD_SAMU = "DamageType::StealAmulet", AD_CURS = "DamageType::Curse" }
+
+[enum.attacktype]
+# C `AT_*` (include/monattk.h) as scripts/extract/gen_rust.py names them (its AT table); AT_NONE is Passive
+rust_type = "AttackType"
+ordered = false
+seen = "crates/nethacked-types/src/lib.rs AttackType"
+values = { AT_NONE = "AttackType::Passive", AT_CLAW = "AttackType::Claw", AT_BITE = "AttackType::Bite", AT_KICK = "AttackType::Kick", AT_BUTT = "AttackType::Butt", AT_TUCH = "AttackType::Touch", AT_STNG = "AttackType::Sting", AT_HUGS = "AttackType::Hug", AT_SPIT = "AttackType::Spit", AT_ENGL = "AttackType::Engulf", AT_BREA = "AttackType::Breath", AT_EXPL = "AttackType::Explode", AT_BOOM = "AttackType::Boom", AT_GAZE = "AttackType::Gaze", AT_TENT = "AttackType::Tentacle", AT_WEAP = "AttackType::Weapon", AT_MAGC = "AttackType::Magic" }
+
+# Names taken from the engine's generated id tables, whose generator
+# (scripts/extract/gen_rust.py) copies C's names: object kinds are C's
+# `objects[]` enum names (ART_* in the same table are artifacts, not kinds);
+# monster species are C's PM_* without the prefix.
+[[rule]]
+type = "otyp"
+file = "crates/nethacked-data/src/generated/items.rs"
+impl = "ItemKindId"
+c = "{name}"
+rust = "ItemKindId::{name}"
+skip = ["ART_"]
+
+[[rule]]
+type = "species"
+file = "crates/nethacked-data/src/generated/monsters.rs"
+impl = "MonsterSpeciesId"
+c = "PM_{name}"
+rust = "MonsterSpeciesId::{name}"

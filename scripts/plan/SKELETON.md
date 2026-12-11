@@ -2,7 +2,7 @@
 
 `scripts/plan/sheet_skeleton.py` turns one C function into a Rust skeleton that
 keeps C's structure. This page says how to use it, what it fixes before a port
-starts, and what a measurement on 8 ported functions found.
+starts, and what two measurements found: C expressions as engine Rust, and 8 ported functions.
 
 ## Use
 
@@ -12,8 +12,17 @@ python3 scripts/plan/sheet_skeleton.py attrib.c:exerchk   # file.c:name when a n
 python3 scripts/plan/sheet_skeleton.py newuhs --dump-sheet   # the sheet it reads
 python3 scripts/plan/sheet_skeleton.py newuhs --count        # if/else/case/loop/draw/msg counts
 python3 scripts/plan/sheet_skeleton.py f --sheet-file s.txt  # from a saved sheet, no clang
-python3 scripts/tests/test_sheet_skeleton.py
+python3 scripts/plan/sheet_skeleton.py --functions gainstr,exerchk,newuhs   # many skeletons, one file
+python3 scripts/plan/sheet_skeleton.py --cluster M3-05       # a cluster of docs/parity/call-clusters.md
+python3 scripts/plan/sheet_skeleton.py f --no-map            # every C global stays todo!
+python3 scripts/plan/skeleton_stats.py                       # the measurement below (about 90 s)
+python3 scripts/plan/skeleton_stats.py --diff exper.c:pluslvl   # each expression the map translates
+C_LOGIC_NO_CLANG=1 python3 -m unittest scripts/tests/test_sheet_skeleton.py scripts/tests/test_c_expr.py scripts/tests/test_c_rust_map.py
 ```
+
+`--functions` and `--cluster` print one `// ---- file.c:name` line, then the skeleton, for each
+function. A cluster's functions are read from its row of the clusters page
+(`call_clusters.split_cells`), so a stale page needs `call_clusters.py` first.
 
 Each skeleton takes about 0.1 s. The tests are not in CI yet; adding them
 would need a line in `.github/workflows/lean_action_ci.yml` next to
@@ -71,6 +80,97 @@ pub(crate) fn gainstr(&mut self, otmp: _ /* struct obj * */, incr: _ /* int */, 
     adjattrib(todo!("A_STR"), if (otmp && todo!("otmp->cursed")) { -num } else { num }, if givemsg { -1 } else { 1 }); // C attrib.c:215 mechanics call
 }
 ```
+
+## C expressions as engine Rust
+
+`c_expr.py` translates a C expression through `c_rust_map.toml` (C atom -> engine Rust
+template). It translates only when **every** atom is certain:
+
+- a local or parameter (snake_case), a literal, `TRUE`/`FALSE`;
+- a map entry: `[global]` (`u.uhp`, `Upolyd`), `[call]` (`ACURR(x)`, `ABASE(x)`, `sgn`),
+  `[field."struct monst *"]` (`mtmp->mhp`, typed by the local's C type), `[enum.*]` constants
+  (`HUNGRY`, `AD_DRST`, `W_ARM`), or a `[[rule]]` that reads names from the engine's generated
+  tables (`PM_*`, object kinds);
+- a draw, or a mechanics call kept by its C name;
+- a C operator with a Rust equivalent. Types decide the spelling: `!n` of an int is `n == 0`,
+  a nullable handle in a condition is `.is_some()`, and an enum the engine orders the other way
+  (`HungerState` runs Starved..Satiated, C runs 0..) accepts only `==` and `!=`.
+
+One unmapped atom keeps the whole expression as `todo!("<C>")`; every line keeps its C comment.
+An atom without an entry is never guessed. The map has 176 hand-written entries, 184 enum
+values and 823 names from the rules (1183 expanded). Each entry's `seen` names the file and
+symbol where the engine has it. `scripts/tests/test_c_rust_map.py` runs `git grep -w` on every
+identifier of every template and fails on one that is nowhere in `crates/`, and checks each
+`seen` against its file.
+
+### Measurement: the 120-function sample
+
+`skeleton_stats.py`: 120 functions of `logic-index.json`, `random.seed(1)`, skeletons with
+`--no-map` (before) and with the map (after). `todo!` counts expressions on code lines; the
+first measurement also counted the legend's own `todo!("C")` once per skeleton ("legend+").
+"Fully Rust" is a code line (no comment, lone `}` or signature) with no `todo!` and no `c!(`.
+
+| | `todo!` | legend+ | `c!(` | code lines | fully Rust lines |
+|---|---:|---:|---:|---:|---:|
+| before (`--no-map`) | 4121 | 4241 | 110 | 5804 | 2362 (40.7%) |
+| after | 3288 | 3408 | 71 | 5804 | 2867 (49.4%) |
+
+That is 833 fewer `todo!` (-19.6%). The 8 hand-ported functions alone: 202 -> 123 `todo!`,
+fully Rust lines 92 -> 144 of 252 (36.5% -> 57.1%).
+
+Why not more: of the atoms still in a `todo!` after the map, the most frequent real globals
+are ones the engine has no name for (see the list below), not ones the map skips. The rest
+are `levl[x][y]`-style data and calls whose C function has no engine counterpart.
+
+Engine names wanted and not found in `crates/` (no map entry; findings):
+
+- terrain: `levl[x][y].typ`, `lev->typ` and the `IRONBARS`, `ROOM`, ... constants (the engine has `Level::get_tile` and `Tile`, not C's `typ`);
+- lookups: `m_at`, `t_at`, `sobj_at`, `u_at`, `isok`, `on_level`, `which_armor`, `carried`;
+- vision: `cansee`, `canseemon`, `canspotmon`;
+- hero state: `u.mh`/`u.mhmax` as their own pair, `u.uswallow`, `u.ustuck`, `u.usteed`, `u.utraptype`, `u.uz`, `u.dx`/`u.dy`, `u.umoved`, `u.usleep`, `u.uenpeak`, `u.ulevelpeak`;
+- monster data: `mtmp->data` (a `MonsterDef` from a handle), `gy.youmonst.data`, `mtmp->mtrapped`, `mtmp->nmon`, `mons[PM_X]`, `DEADMONSTER`, `is_*`/`nohands`/`verysmall` predicates;
+- text: `Monnam`/`mon_nam`, `body_part`, `hliquid`, `Role_if`, `disp.botl`, `ECMD_*`.
+
+`self.uhp()` (the map's `u.uhp`/`u.uhpmax`) is `fn uhp` without `pub` in `experience.rs`.
+
+### Measurement: the 8 hand ports, expression by expression
+
+For each of the 8 functions of the first measurement, every distinct C expression the
+translator turned into Rust (`skeleton_stats.py --diff F`, 78 in all, a place and a value of
+the same atom counted apart) was read against the hand port and put in one class:
+
+- **match**: the port has the same expression, or an equivalent one (an inverted early return, `.min`, another storage path);
+- **no counterpart**: the port does not model the C line (`not modelled` in its comments), takes the value as a parameter, or calls a different function;
+- **mismatch**: the translation and the port disagree.
+
+| Function | translated | match | no counterpart | mismatch |
+|---|---:|---:|---:|---:|
+| pluslvl | 14 | 12 | 2 | 0 |
+| exerchk | 11 | 11 | 0 | 0 |
+| gainstr | 7 | 6 | 1 | 0 |
+| regen_hp | 12 | 8 | 4 | 0 |
+| newuhs | 16 | 14 | 1 | 1 |
+| wipe_engr_at | 2 | 2 | 0 | 0 |
+| mhitm_ad_drst | 9 | 2 | 7 | 0 |
+| peace_minded | 7 | 7 | 0 | 0 |
+| **total** | **78** | **62** | **15** | **1** |
+
+Of the 63 expressions both sides have, 62 match (98%); 1 differs. Wrong map entries: none found.
+The mismatch:
+
+- **newuhs, `Hallucination` -> `self.hallucination()`: a port bug.** C's `Hallucination` is
+  `HHallucination && !Halluc_resistance` (youprop.h:120); `hunger.rs:140` tests
+  `transient.hallucinating > 0` and ignores Halluc_resistance. The map entry is right
+  (`props.rs` `hallucination()` includes `halluc_resistance()`).
+
+No counterpart in the port: pluslvl `Upolyd` and `monhp_per_lvl` (documented as not modelled);
+gainstr `otmp->cursed` (the port takes `cursed: bool`); regen_hp `Regeneration`, `Half_physical_damage`, `!(moves % 2)` and
+`Sleepy` (the polymorph branch is not modelled); newuhs `!Levitation` (`selftouch` not
+modelled); mhitm_ad_drst `mhitm_mgc_atk_negated` (the port calls `hero_negates`), `magr == &youmonst`,
+`mdef == &youmonst`, `!rn2(10)`, `mdef->mhp`, `mhm->damage` (the port covers only the hero-as-defender path).
+Matches that took a check of C: `ulevelmax < ulevel` in pluslvl (the port's `level_max > level` reads the level
+before the increment, so it is the same test), `mal < A_NEUTRAL` (`A_NEUTRAL` is 0), `u.uhs <= WEAK`
+(left `todo!` on purpose: `HungerState` is ordered the other way, the port writes `was >= Weak`).
 
 ### Check on all 209 ported functions
 
