@@ -847,3 +847,26 @@ fn dumplog_says_no_spells_as_c() {
     let (_, _, summary) = disclose_all(&mut s);
     assert!(!summary.dumplog.contains("know any spells"));
 }
+
+// C: topten.c formatkiller: ", while %s" with gm.multi_reason while multi < 0;
+// eat.c newuhs names fainting "fainted from lack of food".
+#[test]
+fn record_death_says_while_fainted() {
+    let t = oracle::load("die-jackal-dywypi");
+    let mut w = hero(&t);
+    w.moveloop.debug_hunger = false;
+    w.player_nutrition = 2;
+    let mut s = session(w);
+    for _ in 0..2 {
+        s.command(Command::Wait, &[]);
+    }
+    assert_eq!(s.world().multi_reason(), Some("fainted from lack of food"));
+    s.world_mut().end_game(EndHow::Died, Killer::an("jackal"));
+    let (_, _, summary) = disclose_all(&mut s);
+    let death = "wizard,killed by a jackal, while fainted from lack of food\n";
+    assert!(
+        summary.record_line.ends_with(death),
+        "{}",
+        summary.record_line
+    );
+}

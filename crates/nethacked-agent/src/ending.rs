@@ -300,10 +300,13 @@ fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
 /// C `objects[FAKE_AMULET_OF_YENDOR]`'s name, as the sim names the item.
 const FAKE_AMULET: &str = "cheap plastic imitation of the Amulet of Yendor";
 
-/// C `gm.multi_reason` while the hero is helpless (C `multi < 0`). The sim
-/// names only dressing; sleep and paralysis keep no reason, so C's
-/// fallback "helpless" stands for them.
+/// C `gm.multi_reason` while the hero is helpless (C `multi < 0`): the
+/// engine's reason (life saving, fainting, sleep) when it names one, else
+/// C's fallback "helpless" (paralysis), else the dressing the sim tracks.
 fn helpless_reason(w: &SimulationWorld) -> Option<&'static str> {
+    if let Some(reason) = w.multi_reason() {
+        return Some(reason);
+    }
     if w.hero.afflictions.transient.helpless > 0 {
         return Some("helpless");
     }

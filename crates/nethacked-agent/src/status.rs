@@ -200,8 +200,12 @@ fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'static str>) {
     (fatal, others)
 }
 
-/// C `hu_stat[u.uhs]`, unless not hungry.
+/// C `hu_stat[u.uhs]`, unless not hungry; `FAINTED` while the hero lies
+/// fainted from hunger (C eat.c `is_fainted`).
 fn hunger(w: &SimulationWorld) -> Option<&'static str> {
+    if w.fainted() {
+        return Some("Fainted");
+    }
     Some(match w.hunger_state() {
         HungerState::Satiated => "Satiated",
         HungerState::Normal => return None,
