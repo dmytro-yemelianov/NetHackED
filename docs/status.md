@@ -1,6 +1,6 @@
 # Status
 
-**M2 — Hero progression and endings** is running. Updated: 2026-12-10.
+**M2 — Hero progression and endings** is in review. Updated: 2026-12-11.
 Latest release: v0.4.0. Branch `feat/m2`.
 Design: [m2 design](superpowers/specs/2026-12-10-m2-progression-endings-design.md).
 Plan: [m2 plan](superpowers/plans/2026-12-10-m2-progression-endings.md).
@@ -32,8 +32,28 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | T2 | terminal | Sonnet | done | 04fb881 | status lines, end flow, record, dumplog, `^C` quits; death run not seen in a pty |
 | W2 | browser | Sonnet | done | e7216df | engine status lines, end flow, record in localStorage, `#quit`; checked in a browser by the orchestrator |
 | Gate 2 | | | done | cdcc1c5 | merged · `act` split · Cw 6e8aa01 · pushed · CI green (run 48672701051) |
-| R | | Fable | running | | Workflow review: 36 findings, 32 confirmed by a second agent (5 high); repairs running in sim (12), agent (11), terminal (3), browser (7) |
+| R | | Fable | done | 3600a78 | Workflow review: 36 findings, 32 confirmed, 4 refuted; repairs merged (1befa01): sim 12, agent 11, terminal 3, browser 7; Cw 3600a78; local check 1,641/0 |
 | V | orchestrator | | todo | | release v0.5.0 |
+
+## M2 exit rows still 🟡
+
+The spec's exit asks these rows to be ✅; each stays 🟡 with its gap.
+
+- hero.md "Level loss / drain": no drain resistance.
+- hero.md "Potion/wraith gain level": the ceiling text is always "ceiling";
+  the arrival spot is random.
+- hero.md "Exercise / abuse": the uhitm Wis/Con, monster-hit, prayer and eating
+  sites are not wired.
+- hero.md "HP regeneration": no Regeneration intrinsic, sleep bonus or eel.
+- hero.md "Energy regeneration": no Energy_regeneration or Magical_breathing.
+- flow-ui.md "Occupations": only melee and a nearby monster interrupt; no
+  mimics, hiders or sleeping monsters; no choking or rotten food.
+- flow-ui.md "Death cause": shopkeeper, priest, ghost, named and invisible forms.
+- flow-ui.md "Life saving": multi=-1, the sickness cure, releasing a holder.
+- flow-ui.md "Score": valuables, artifacts and pets; ", while sleeping" and
+  similar reasons need sim fields.
+- flow-ui.md "Dumplog": times, gamelog, spells and skills.
+- flow-ui.md "Status: hunger": Fainted is not shown.
 
 ## Open, for later milestones
 
