@@ -389,6 +389,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 - [ ] Card `dowear`, `dotakeoff` and `doddoremarm`. Sheet `canwearobj`, `accessory_or_armor_on`, `armor_or_accessory_off`, `select_off`, `armoroff`, `stop_donning`, `Armor_on`/`_off`, `Boots_on`/`_off`, `Cloak_on`/`_off`, `Helmet_on`/`_off`, `Gloves_on`/`_off`, `Shield_on`/`_off`, `Shirt_on`/`_off`, `dragon_armor_handling` and `adj_abon`.
 - [ ] Call graph (`docs/parity/call-clusters.md`; `python3 scripts/plan/call_clusters.py --compare docs/superpowers/plans/2026-12-11-m3-equipment.md --milestone M3`): also card and sheet `Armor_off`, `Boots_off`, `Cloak_off`, `take_off`, `do_takeoff`, `menu_remarm`, `better_not_take_that_off`, `off_msg`, `already_wearing2`, `cursed`, `toggle_stealth`, `toggle_displacement` and `wielding_corpse` (clusters M3-01, M3-02, M3-03, M3-09): they belong to this slice. Sheet `drop` for its worn-item refusal. `break_armor`, `Armor_gone` and `drop_weapon` (M3-07) are polymorph (M7); `seffect_destroy_armor` and `some_armor` (M3-12) are the scroll's (M7); `m_dowear_type` and `mon_break_armor` (M3-14) are monsters' (M5): gaps line.
 - [ ] K1's two findings: `experience.rs` drops the lines `adjust_weapon_slots` now returns on a level change (C attrib.c `adjabil`; F40): `events.extend(self.adjust_weapon_slots(old, new))`. Replace the private `is_ammo`/`is_missile` in `u_init.rs` and `is_pool` in `props/timeout.rs` with the shared helpers (`crate::weapon::{is_ammo, is_missile}`; the existing `is_pool`) (T10).
+- [ ] S2's handoff: port `wearslot` (worn.c:282; findings F41) into `worn.rs` next to `setworn`; widen `selected_suit_is_worn` (`actions/equipment.rs`) to armor and accessories, `W_ARMOR | W_ACCESSORY` (F42); every wear and take-off goes through `setworn`/`setnotworn` and then `find_ac()`.
 - [ ] Every armor slot can be worn and taken off with C's slot rules, delays and texts:
   - cloak over suit;
   - shield and two-hander;
@@ -411,7 +412,7 @@ Owner decision 1 (spec): every role starts with C's kit for its fixed items, C's
 
 ### Task S4: Rings, amulets and eyewear (Opus, lane `sim`, after S3)
 
-**Files:** `crates/nethacked-sim/src/wear/` (accessories), `actions/stairs.rs` (the levitation refusal of `dodown`), `i18n/src/equipment.rs`.
+**Files:** `crates/nethacked-sim/src/wear/` (accessories), `crates/nethacked-sim/tests/worn_tests.rs` (the `ring-protection-ac` replay puts the ring on with `Ring_on` and replays its two `rn2(70)` draws), `actions/stairs.rs` (the levitation refusal of `dodown`), `i18n/src/equipment.rs`.
 
 - [ ] Card `doputon` and `doremring`. Sheet:
   - `Ring_on`, `Ring_off`, `Ring_gone`, `Ring_off_or_gone`, `Amulet_on`, `Amulet_off`, `Blindf_on`, `Blindf_off`;
