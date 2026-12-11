@@ -133,7 +133,7 @@ fn cursed_removal_is_zero_time_and_retry_requires_uncursing() {
     assert_eq!(
         refused,
         vec![GameEvent::LogMessage {
-            text: "You can't. It is cursed.".into()
+            text: "You can't.  It is cursed.".into()
         }]
     );
     assert_eq!(sim.scheduler.turn, turn);
@@ -205,13 +205,15 @@ fn owned_overrides_control_delay_ac_and_slot_and_zero_still_spends_one_turn() {
     assert!(sim.dressing().is_none());
     assert_eq!(sim.scheduler.turn, 2);
     assert_eq!(sim.compute_hero_ac(), 6);
+    // An owned helmet slot: worn as a helmet (C armcat), its own delay.
     let mut sim = world();
     sim.ruleset = custom(3, 2, ArmorSlot::Helmet);
-    let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
-    wear(&mut sim, suit);
-    assert_eq!(sim.scheduler.turn, 1);
-    assert_eq!(sim.compute_hero_ac(), 10);
-    assert!(sim.dressing().is_none());
+    let helm = add(&mut sim, ItemKindId::LEATHER_ARMOR);
+    wear(&mut sim, helm);
+    assert_eq!(sim.scheduler.turn, 2);
+    assert_eq!(sim.compute_hero_ac(), 8);
+    assert_eq!(sim.worn_in(ArmorSlot::Helmet), Some(helm));
+    assert_eq!(sim.dressing().unwrap().turns_left, 2);
 }
 #[test]
 fn occupied_suit_actual_cloak_and_invalid_index_refuse_without_spending_time() {
@@ -461,8 +463,11 @@ fn slow_hero_counts_world_turns_and_callback_precedes_next_energy_boundary() {
         .iter()
         .position(|e| *e == GameEvent::TurnAdvanced { turn: 4 })
         .unwrap();
+    // C unmul: the nomovemsg, then afternmv (Armor_on).
+    let finish = "You finish your dressing maneuver.".to_string();
+    assert_eq!(events[tick + 1], GameEvent::LogMessage { text: finish });
     assert_eq!(
-        events[tick + 1],
+        events[tick + 2],
         GameEvent::DressingFinished {
             item: suit,
             putting_on: true

@@ -36,8 +36,8 @@ fn dist2(a: Coord, b: Coord) -> i64 {
 
 impl SimulationWorld {
     /// C `obj->otyp` of `id`, if it is a known kind.
-    pub(crate) fn otyp(&self, id: Option<ItemId>) -> Option<K> {
-        let item = self.arena.items.get(id?)?;
+    pub(crate) fn otyp(&self, id: impl Into<Option<ItemId>>) -> Option<K> {
+        let item = self.arena.items.get(id.into()?)?;
         resolve_item_def(item, &self.ruleset)?.id
     }
 

@@ -6,7 +6,8 @@ use nethacked_core::ac::ArmorSlot;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{CharacterConfig, ItemKindId as K, Prop, RaceId, RoleId};
 use nethacked_sim::oracle::{self, TraceEvent};
-use nethacked_sim::{Buc, SimulationWorld, WornMask, ALL_WORN};
+use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile, WornMask, ALL_WORN};
+use nethacked_types::{Locale, RingHand};
 
 fn hero(role: RoleId) -> SimulationWorld {
     let config = CharacterConfig {
@@ -134,6 +135,11 @@ fn ring_protection_ac_replays_the_trace() {
     // defense bonus (+2)" and MC 1 ("You are warded.", insight.c:1800).
     let t = oracle::load("ring-protection-ac");
     let mut w = hero(RoleId::Valkyrie);
+    w.set_locale(Locale::En);
+    let pid = w.player_id;
+    w.arena.actors.retain(|id, _| id == pid);
+    let here = w.hero_coord();
+    w.level.set_tile(here, Tile::Room);
     oracle::hero_from_header(&mut w, &t);
     let acs = trace_acs(&t);
     assert_eq!(acs.len(), 2);
@@ -144,11 +150,30 @@ fn ring_protection_ac_replays_the_trace() {
             .any(|e| matches!(e, TraceEvent::Menu(m) if m.trim() == want))
     };
     let put_on = "f - an opal ring (on right hand).";
-    assert!(oracle::messages(&t).iter().any(|m| m == put_on));
-    // not modelled here: Ring_on and the turn's two rn2(70) draws (S3).
+    assert_eq!(oracle::messages(&t), [put_on]);
     let ring = carry(&mut w, K::RIN_PROTECTION, 2);
-    w.setworn(Some(ring), WornMask::W_RINGR);
-    w.find_ac();
+    w.attach_tape(oracle::draws(&t));
+    let item = w
+        .arena
+        .items_carried_by(pid)
+        .iter()
+        .position(|c| *c == ring);
+    let hand = Some(RingHand::Right);
+    let events = w.step_player_action(ActionAst::PutOn {
+        item: item.unwrap(),
+        hand,
+    });
+    assert_eq!(w.tape_left(), 0, "C draws Rust did not make");
+    // appearances are M4: the engine names the ring by its kind
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => {
+            Some(text.replace("a ring of protection", "an opal ring"))
+        }
+        _ => None,
+    };
+    let got: Vec<String> = events.iter().filter_map(line).collect();
+    assert_eq!(got, [put_on]);
+    assert_eq!(w.scheduler.turn.to_string(), t.end["moves"]);
     assert_eq!(ac(&w), acs[1]);
     assert!(menu("You have a small defense bonus (+2)."));
     assert!(menu("You are warded."));

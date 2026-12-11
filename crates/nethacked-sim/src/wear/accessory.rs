@@ -1,0 +1,99 @@
+//! Putting on and removing accessories: C do_wear.c `doputon`,
+//! `doremring`, `Blindf_on` and `Blindf_off`. Rings are in `ring.rs`,
+//! amulets in `amulet.rs`.
+
+use nethacked_arena::ItemId;
+use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_i18n::Messages;
+use nethacked_types::RingHand;
+
+use super::Ecmd;
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+
+impl SimulationWorld {
+    /// C `doputon`: a hero with every slot full is told so; otherwise
+    /// `getobj` picked `obj`.
+    // C: do_wear.c doputon
+    pub(crate) fn doputon(
+        &mut self,
+        obj: ItemId,
+        hand: Option<RingHand>,
+        events: &mut Vec<GameEvent>,
+    ) -> Ecmd {
+        let w = &self.worn;
+        let accessories = [w.uleft, w.uright, w.uamul, w.ublindf];
+        let armor = [w.uarm, w.uarmu, w.uarmc, w.uarmh, w.uarms, w.uarmg, w.uarmf];
+        if accessories.iter().chain(&armor).all(Option::is_some) {
+            // not modelled: humanoid(youmonst.data), a form without "ring-" (M7)
+            let lenses = self.otyp(w.ublindf.unwrap_or(obj)) == Some(K::LENSES);
+            say(events, Messages::puton_full(lenses, self.locale));
+            return Ecmd::Ok;
+        }
+        self.accessory_or_armor_on(obj, hand, events)
+    }
+
+    /// C `doremring` (`R`) once `getobj` picked `obj`.
+    // C: do_wear.c doremring
+    pub(crate) fn doremring(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> Ecmd {
+        let w = &self.worn;
+        let accessories = [w.uleft, w.uright, w.uamul, w.ublindf];
+        if accessories.iter().all(Option::is_none) && w.armor().next().is_none() {
+            say(events, Messages::not_wearing_accessories(self.locale));
+            return Ecmd::Ok;
+        }
+        self.armor_or_accessory_off(obj, events)
+    }
+
+    /// C `Blindf_on(otmp)`: eyewear on, and the hero's sight may change.
+    // C: do_wear.c Blindf_on
+    pub(crate) fn blindf_on(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+        let already_blind = self.blind();
+        self.remove_worn_item(otmp, events);
+        self.setworn(Some(otmp), WornMask::W_TOOL);
+        self.on_msg(otmp, events);
+        let loc = self.locale;
+        if self.blind() && !already_blind {
+            // C flags.verbose holds
+            say(events, Messages::blindf_on_sight(0, loc));
+            // not modelled: Punished's set_bc (M7)
+        } else if already_blind && !self.blind() {
+            // not modelled: u.uroleplay.blind, "For the first time in your
+            // life, you can see!" (M8); the Eyes of the Overworld (M7)
+            say(events, Messages::blindf_on_sight(1, loc));
+        }
+        // not modelled: toggle_blindness's vision recalc and
+        // learn_unseen_invent (the frontends draw each step; M4)
+    }
+
+    /// C `Blindf_off(otmp)`: `None` is C's null `otmp`, the worn eyewear
+    /// with no `off_msg`.
+    // C: do_wear.c Blindf_off
+    pub(crate) fn blindf_off(&mut self, otmp: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        let was_blind = self.blind();
+        let nooffmsg = otmp.is_none();
+        // not modelled: impossible("Blindf_off without eyewear?"), a debug line
+        let Some(otmp) = otmp.or(self.worn.ublindf) else {
+            return;
+        };
+        self.worn.takeoff.mask &= !WornMask::W_TOOL.bits();
+        let mask = self.worn.owornmask(otmp);
+        self.setworn(None, mask);
+        if !nooffmsg {
+            self.off_msg(otmp, events);
+        }
+        let loc = self.locale;
+        if self.blind() {
+            if !was_blind {
+                say(events, Messages::blindf_off_sight(1, loc));
+                // not modelled: Punished's set_bc (M7)
+            } else if self.otyp(otmp) != Some(K::LENSES) {
+                say(events, Messages::blindf_off_sight(0, loc));
+            }
+        } else if was_blind {
+            // not modelled: gulp_blnd_check, an engulfer that blinds (M5)
+            say(events, Messages::blindf_off_sight(2, loc));
+        }
+        // not modelled: toggle_blindness (the frontends draw each step)
+    }
+}

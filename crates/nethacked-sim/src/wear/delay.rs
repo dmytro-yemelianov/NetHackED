@@ -1,0 +1,162 @@
+//! The armor's delay as C runs it: `nomul(-oc_delay)` with "dressing up" or
+//! "disrobing", then `unmul` calls `afternmv` (the slot's `_on` or `_off`,
+//! kept as [`Worn::dressing`](crate::worn::Worn)); `cancel_don` and
+//! `stop_donning` cut it short. C: do_wear.c accessory_or_armor_on,
+//! armoroff, cancel_don, stop_donning; hack.c unmul; steal.c
+//! remove_worn_item.
+
+use nethacked_arena::ItemId;
+use nethacked_data::WornMask;
+use nethacked_i18n::Messages;
+
+use crate::actions::equipment::Dressing;
+use crate::events::GameEvent;
+use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::world::{say, SimulationWorld};
+
+impl SimulationWorld {
+    /// C `afternmv = <slot>_on` (or `_off`) and, for a delay, `nomul(-delay)`
+    /// with its `multi_reason` and `nomovemsg`.
+    pub(crate) fn start_dressing(&mut self, item: ItemId, putting_on: bool, delay: u32) {
+        self.worn.dressing = Some(Dressing {
+            item,
+            putting_on,
+            turns_left: delay,
+        });
+        if delay == 0 {
+            return;
+        }
+        let (msg, why) = if putting_on {
+            (NoMoveMsg::FinishDressing, MultiReason::DressingUp)
+        } else {
+            (NoMoveMsg::FinishTakingOff, MultiReason::Disrobing)
+        };
+        self.nomul_helpless(delay, msg, why);
+        self.moveloop.usleep = false;
+    }
+
+    /// C `cancel_don`'s `gm.multi = 0` and `gn.nomovemsg = 0`, which
+    /// [`Worn::cancel_don`](crate::worn::Worn) leaves to the world.
+    pub(crate) fn apply_cancel_don(&mut self) {
+        if std::mem::take(&mut self.worn.takeoff.unmul) {
+            self.hero.afflictions.transient.helpless = 0;
+            self.moveloop.multi = 0;
+            self.moveloop.nomovemsg = None;
+        }
+    }
+
+    /// C `unmul(msg)`: the helplessness ends now with `msg` (empty: no
+    /// line), then `afternmv` runs.
+    // C: hack.c unmul
+    pub(crate) fn unmul(&mut self, msg: &str, events: &mut Vec<GameEvent>) {
+        self.hero.afflictions.transient.helpless = 0;
+        self.moveloop.multi = 0;
+        self.moveloop.nomovemsg = None;
+        if !msg.is_empty() {
+            say(events, msg);
+        }
+        self.after_unmul(events);
+    }
+
+    /// The `nomovemsg` of armor taken off with a delay, "You finish taking
+    /// off your <simple name>." (C `armoroff`'s `offdelaybuf`).
+    pub(crate) fn finish_taking_off_line(&self) -> Option<String> {
+        if self.moveloop.nomovemsg != Some(NoMoveMsg::FinishTakingOff) {
+            return None;
+        }
+        let item = self.worn.dressing.as_ref()?.item;
+        let what = self.armor_simple_name(item);
+        Some(Messages::finish_taking_off(what, self.locale))
+    }
+
+    /// C `unmul`'s call of `afternmv` for armor: the slot's `_on` or `_off`
+    /// (the armor's slot decides which, as C set it).
+    pub(crate) fn run_afternmv(&mut self, d: Dressing, events: &mut Vec<GameEvent>) {
+        events.push(GameEvent::DressingFinished {
+            item: d.item,
+            putting_on: d.putting_on,
+        });
+        let Some(slot) = self.armcat(d.item) else {
+            return;
+        };
+        if d.putting_on {
+            self.slot_on(slot, events);
+        } else {
+            self.slot_off(slot, events);
+        }
+        self.find_ac();
+    }
+
+    /// Kept for the turn loop's call after [`Self::advance_multi`], which now
+    /// runs the armor's delay as C's `afternmv`.
+    #[allow(clippy::ptr_arg)] // the caller in turns.rs passes its lines
+    pub(crate) fn tick_dressing(&mut self, _events: &mut Vec<GameEvent>) {}
+
+    /// C `stop_donning(stolenobj)`: armor being put on or taken off stops,
+    /// "You stop putting on <it>." (silent for the stolen armor coming
+    /// off), and armor being put on comes off.
+    // C: do_wear.c stop_donning
+    pub(crate) fn stop_donning(&mut self, stolenobj: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        let carried = self.arena.items_carried_by(self.player_id);
+        let Some(otmp) = carried.into_iter().find(|o| {
+            self.worn.owornmask(*o).intersects(WornMask::W_ARMOR) && self.worn.donning(*o)
+        }) else {
+            return;
+        };
+        let putting_on = !self.worn.doffing(otmp);
+        self.worn.cancel_don();
+        self.apply_cancel_don();
+        events.push(GameEvent::DressingInterrupted {
+            item: otmp,
+            putting_on,
+        });
+        let buf = if putting_on || Some(otmp) != stolenobj {
+            Messages::stop_donning(putting_on, &self.the_xname(otmp), self.locale)
+        } else {
+            // C result = -gm.multi, 0 once cancel_don cleared it
+            String::new()
+        };
+        self.unmul(&buf, events);
+        if putting_on {
+            self.remove_worn_item(otmp, events);
+        }
+    }
+
+    /// C `remove_worn_item(obj, FALSE)`: the item leaves its slot through
+    /// its `_off` (no message).
+    // C: steal.c remove_worn_item
+    pub(crate) fn remove_worn_item(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if self.worn.donning(obj) {
+            self.worn.cancel_don();
+            self.apply_cancel_don();
+        }
+        let mask = self.worn.owornmask(obj);
+        if mask.bits() == 0 {
+            return;
+        }
+        // not modelled: obj->in_use, which Gloves_off reads for on_purpose (M5, theft)
+        if mask.intersects(WornMask::W_ARMOR) {
+            // not modelled: uskin, a polymorphed dragon's scales (M7)
+            if let Some(slot) = self.armcat(obj) {
+                self.slot_off(slot, events);
+            }
+        } else if mask.intersects(WornMask::W_AMUL) {
+            self.amulet_off(events);
+        } else if mask.intersects(WornMask::W_RING) {
+            self.ring_gone(obj, events);
+        } else if mask.intersects(WornMask::W_TOOL) {
+            self.blindf_off(Some(obj), events);
+        } else if mask.intersects(WornMask::W_WEAPONS) {
+            // C uwepgone, uswapwepgone, uqwepgone (wield.c): the slot empties
+            for wp in [WornMask::W_WEP, WornMask::W_SWAPWEP, WornMask::W_QUIVER] {
+                if mask.intersects(wp) {
+                    self.setworn(None, wp);
+                }
+            }
+        }
+        // not modelled: W_BALL and W_CHAIN, unpunish (M6)
+        if self.worn.owornmask(obj).bits() != 0 {
+            self.setnotworn(obj);
+        }
+    }
+}

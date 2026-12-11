@@ -135,7 +135,8 @@ fn new_names_step_through_jsonrpc_and_take_no_time() {
             "twoweapon",
             "throw",
         ];
-        if ported.contains(&name) {
+        // M3 S3: `P` and `A` are C's (sim wear_tests).
+        if ported.contains(&name) || matches!(name, "puton" | "takeoffall") {
             continue;
         }
         assert_eq!(s.world().scheduler.turn, turn, "{name} took time");

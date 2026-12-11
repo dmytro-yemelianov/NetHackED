@@ -33,16 +33,6 @@ pub(super) fn accessible(tile: &Tile) -> bool {
     )
 }
 
-/// C `is_pool` (the engine's water: moats and unfrozen pools).
-fn is_pool(tile: &Tile) -> bool {
-    matches!(tile, Tile::Moat | Tile::Pool { frozen: false })
-}
-
-/// C `is_ice` (a frozen pool).
-fn is_ice(tile: &Tile) -> bool {
-    matches!(tile, Tile::Pool { frozen: true })
-}
-
 impl SimulationWorld {
     /// C `nh_timeout` for the hero's properties, after the afflictions'
     /// part ([`Self::tick_timeouts`]) and before `run_timers`: the
@@ -117,47 +107,47 @@ impl SimulationWorld {
         }
     }
 
-    /// C `choke_dialogue`. Stub: S4 ports the strangling lines.
+    /// C `choke_dialogue`: the strangling lines for the last five turns
+    /// (`choke_texts[]`, or `choke_texts2[]` when Breathless or one time in
+    /// 50), then Str is abused.
     // C: timeout.c choke_dialogue
-    #[allow(clippy::ptr_arg)] // the port pushes its lines
-    fn choke_dialogue(&mut self, _events: &mut Vec<GameEvent>) {}
-
-    /// C `nh_timeout`'s STRANGLED case. Stub: S4 ports the death by
-    /// strangulation.
-    // C: timeout.c nh_timeout (STRANGLED)
-    #[allow(clippy::ptr_arg)] // the port pushes its lines
-    fn strangled_timed_out(&mut self, _events: &mut Vec<GameEvent>) {}
-
-    /// C `float_up`. Stub: S4 ports it with the ring and the potion.
-    // C: trap.c float_up
-    #[allow(dead_code, clippy::ptr_arg)]
-    pub(crate) fn float_up(&mut self, _events: &mut Vec<GameEvent>) {}
-
-    /// C `float_down(hmask, emask)`: the levitation from those sources ends
-    /// and, unless the hero still levitates, she comes down. Returns C's
-    /// 1 when she did. Stub until S4, which ports trap.c:4036-4177: not
-    /// modelled are BLevitation and float_vs_flight, BFlying, being engulfed
-    /// or held, the ball and chain, drowning and lava, the air and water
-    /// levels, Sokoban's fall, steeds, the hallucinated line, the trap below
-    /// and `pickup(1)`; she floats gently to the surface.
-    // C: trap.c float_down
-    pub(crate) fn float_down(
-        &mut self,
-        hmask: u32,
-        emask: u32,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        let w = self.hero_props.get_mut(Prop::Levitation);
-        w.intrinsic &= !hmask;
-        w.extrinsic &= !emask;
-        if self.levitation() {
-            return false;
+    fn choke_dialogue(&mut self, events: &mut Vec<GameEvent>) {
+        let i = self.uprop(Prop::Strangled).intrinsic & TIMEOUT;
+        if i > 0 && i <= 5 {
+            // not modelled: body_part(NECK) of other forms (M7); hcolor's
+            // hallucinated colour on the display RNG (M8)
+            if self.breathless() || self.rn2(50) == 0 {
+                say(
+                    events,
+                    &Messages::choke_text(i, true, "neck", "blue", self.locale),
+                );
+            } else {
+                say(
+                    events,
+                    &Messages::choke_text(i, false, "neck", "blue", self.locale),
+                );
+                self.stop_occupation(events);
+            }
         }
-        self.nomul();
-        let surface = self.surface(self.hero_coord());
-        say(events, &Messages::float_gently(surface, self.locale));
-        self.encumber_msg(events);
-        true
+        self.exercise(Attr::Str, false, events);
+    }
+
+    /// C `nh_timeout`'s STRANGLED case: death by strangulation; a hero
+    /// saved by life saving loses the amulet.
+    // C: timeout.c nh_timeout (STRANGLED)
+    fn strangled_timed_out(&mut self, events: &mut Vec<GameEvent>) {
+        // not modelled: u.uburied, "suffocation" (burial, M6)
+        // not modelled: done_timeout's I_SPECIAL, read by the final disclosure (M8)
+        events.extend(self.end_game(EndHow::Died, Killer::by("strangulation")));
+        if self.ending.game.is_some() {
+            return;
+        }
+        let Some(amul) = self.worn.uamul else { return };
+        if self.otyp(amul) == Some(ItemKindId::AMULET_OF_STRANGULATION) {
+            say(events, Messages::amulet_vanishes(self.locale));
+            self.setnotworn(amul);
+            self.arena.destroy_item(amul);
+        }
     }
 
     /// C `levitation_dialogue`: timed levitation, not from a worn item,
@@ -172,7 +162,7 @@ impl SimulationWorld {
         }
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
-        let pool_or_lava = is_pool(&tile) || tile == Tile::Lava;
+        let pool_or_lava = tile.is_pool() || tile.is_lava();
         if !accessible(&tile) && !pool_or_lava {
             return;
         }
@@ -232,18 +222,18 @@ impl SimulationWorld {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
         let mut otmp = self.arena.items_at_floor(here).last().copied();
-        if otmp.is_some() && is_pool(&tile) {
+        if otmp.is_some() && tile.is_pool() {
             otmp = None;
         }
         if let Some(id) = otmp {
             self.trip_over(id, events);
         } else if self.uprop(Prop::Fumbling).intrinsic & FROMOUTSIDE != 0
-            || (is_ice(&tile) && self.rn2(3) == 0)
+            || (tile.is_ice() && self.rn2(3) == 0)
         {
             let slip = self.rn2(2) != 0;
             say(
                 events,
-                Messages::slip_on_ice(slip, is_ice(&tile), self.locale),
+                Messages::slip_on_ice(slip, tile.is_ice(), self.locale),
             );
             // not modelled: falling from a steed (!on_foot, ice_only, rn2(3); M7)
             let dex = self.acurr(Attr::Dex).max(0) as u32;
@@ -311,7 +301,7 @@ impl SimulationWorld {
     /// C `instapetrify(str)`: unless stoning resistant, "You turn to
     /// stone..." and the game ends, killed by `killer`.
     // C: trap.c instapetrify
-    fn instapetrify(&mut self, killer: &str, events: &mut Vec<GameEvent>) {
+    pub(crate) fn instapetrify(&mut self, killer: &str, events: &mut Vec<GameEvent>) {
         if self.stone_resistance() {
             return;
         }

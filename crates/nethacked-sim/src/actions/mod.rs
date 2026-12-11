@@ -192,14 +192,6 @@ impl SimulationWorld {
         }
     }
 
-    /// The engine's line for a command whose rules are not built yet; no
-    /// time passes.
-    pub(crate) fn not_yet(&self) -> Vec<GameEvent> {
-        vec![GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::not_yet(self.locale).into(),
-        }]
-    }
-
     /// `#untrap` on a known trap.
     fn handle_untrap(&mut self, coord: Coord, events: &mut Vec<GameEvent>) {
         if let Some(trap) = self.level.traps.get_mut(&coord) {
@@ -232,7 +224,7 @@ impl SimulationWorld {
 
     /// C `multi < 0`: asleep, paralysed or busy with armour.
     pub(crate) fn hero_helpless(&self) -> bool {
-        self.hero.afflictions.transient.helpless > 0 || self.worn.dressing.is_some()
+        self.hero.afflictions.transient.helpless > 0
     }
 
     /// After the hero's action: the monsters' turns and the turn's ticks

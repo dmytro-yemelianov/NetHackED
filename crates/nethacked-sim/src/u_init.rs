@@ -19,10 +19,11 @@ use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::u_init as kits;
 use nethacked_data::{
     item_skill_id, race_kit_substitute, role_kits, role_skill_max, ItemDef, ItemKindId as K,
-    KitItem, Prop, RaceId, RoleId, Skill, SkillLevel, WornMask,
+    KitItem, Prop, RaceId, RoleId, SkillLevel, WornMask,
 };
 use nethacked_types::{Alignment, Buc, ItemClass};
 
+use crate::weapon::{is_ammo, is_missile};
 use crate::world::SimulationWorld;
 use crate::worn::armor_mask;
 
@@ -62,24 +63,6 @@ fn is_graystone(otyp: Option<K>) -> bool {
         otyp,
         Some(K::LUCKSTONE | K::LOADSTONE | K::FLINT | K::TOUCHSTONE)
     )
-}
-
-/// C `is_ammo`: arrows, bolts, sling stones (C negates their launcher's skill).
-fn is_ammo(class: ItemClass, skill: Option<(Skill, bool)>) -> bool {
-    matches!(class, ItemClass::Weapon | ItemClass::Gem)
-        && matches!(
-            skill,
-            Some((Skill::Bow | Skill::Sling | Skill::Crossbow, true))
-        )
-}
-
-/// C `is_missile`: darts, shuriken, boomerangs.
-fn is_missile(class: ItemClass, skill: Option<(Skill, bool)>) -> bool {
-    matches!(class, ItemClass::Weapon | ItemClass::Tool)
-        && matches!(
-            skill,
-            Some((Skill::Dart | Skill::Shuriken | Skill::Boomerang, true))
-        )
 }
 
 /// C `objects[].oc_level` of a spellbook: C's `SPELL` macro sets its cost to

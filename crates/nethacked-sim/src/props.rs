@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::world::SimulationWorld;
 
 mod effects;
+mod float;
 mod timeout;
 
 /// C `struct prop` (include/prop.h): one property's three words.

@@ -891,6 +891,9 @@ impl SimulationWorld {
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return events;
         };
+        if self.dodown_levitation(&mut events) {
+            return events;
+        }
 
         // Gehennom bottom floor: Vibrating Square subterranean portal
         if self.current_branch == BranchId::Gehennom
@@ -931,12 +934,7 @@ impl SimulationWorld {
         match tile {
             Tile::Stairs { up: false } => {
                 if self.current_branch == BranchId::Quest && self.depth == 1 {
-                    let p_lvl = self
-                        .arena
-                        .actors
-                        .get(self.player_id)
-                        .map(|p| p.level)
-                        .unwrap_or(1);
+                    let p_lvl = player.level;
                     let hero_elig = nethacked_core::HeroQuestEligibility {
                         experience_level: p_lvl,
                         alignment_record: self.alignment_record,

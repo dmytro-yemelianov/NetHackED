@@ -1260,7 +1260,7 @@ impl SimulationWorld {
             return true;
         }
         let mut choice = self.rng.random_range(0..total);
-        let Some(mut id) = carried.into_iter().zip(weights).find_map(|(id, w)| {
+        let Some(id) = carried.into_iter().zip(weights).find_map(|(id, w)| {
             if choice < w {
                 Some(id)
             } else {
@@ -1270,21 +1270,8 @@ impl SimulationWorld {
         }) else {
             return false;
         };
-        // steal.c:433-448: steal the outer blocking worn item instead.
-        let gloves = self.worn_in(ArmorSlot::Gloves);
-        if self.owornmask(id).intersects(WornMask::W_RING) && gloves.is_some() {
-            id = gloves.unwrap();
-        }
-        if Some(id) == gloves && self.uwep().is_some() {
-            id = self.uwep().unwrap();
-        } else if Some(id) == suit && cloak.is_some() {
-            id = cloak.unwrap();
-        } else if Some(id) == self.worn_in(ArmorSlot::Shirt) {
-            if let Some(outer) = cloak.or(suit) {
-                id = outer;
-            }
-        }
-        self.notice_theft(events);
+        let id = self.steal_outer_item(id);
+        self.notice_theft(id, events);
         if self.owornmask(id).intersects(WornMask::W_ARMOR) {
             // Forced delayed removal of selected worn armor remains unsupported;
             // stop_donning is real, but no transfer/flee success is fabricated.
@@ -1303,6 +1290,31 @@ impl SimulationWorld {
             &format!("{} steals your {}!", capitalize(&attacker.name), name),
         );
         true
+    }
+
+    /// C steal.c:433-448: the outer worn item that blocks `id` is stolen
+    /// instead (gloves over a ring, the weapon over gloves, a cloak over the
+    /// suit, either over the shirt).
+    fn steal_outer_item(&self, mut id: ItemId) -> ItemId {
+        use nethacked_core::ac::ArmorSlot;
+        let (suit, cloak) = (
+            self.worn_in(ArmorSlot::Suit),
+            self.worn_in(ArmorSlot::Cloak),
+        );
+        let gloves = self.worn_in(ArmorSlot::Gloves);
+        if self.owornmask(id).intersects(WornMask::W_RING) && gloves.is_some() {
+            id = gloves.unwrap();
+        }
+        if Some(id) == gloves && self.uwep().is_some() {
+            id = self.uwep().unwrap();
+        } else if Some(id) == suit && cloak.is_some() {
+            id = cloak.unwrap();
+        } else if Some(id) == self.worn_in(ArmorSlot::Shirt) {
+            if let Some(outer) = cloak.or(suit) {
+                id = outer;
+            }
+        }
+        id
     }
 
     /// Ordinary-terrain C rloc (teleport.c:1848-1888): prescribed x/y

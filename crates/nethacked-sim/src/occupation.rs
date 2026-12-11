@@ -21,6 +21,9 @@ pub enum Occupation {
     Searching,
     /// C `timed_occupation` over `donull`, "waiting".
     Waiting,
+    /// C do_wear.c `take_off`, "disrobing" (or "disarming" when only
+    /// weapons were listed).
+    TakingOff { disarming: bool },
 }
 
 impl Occupation {
@@ -30,6 +33,8 @@ impl Occupation {
             Occupation::Eating(_) => "eating",
             Occupation::Searching => "searching",
             Occupation::Waiting => "waiting",
+            Occupation::TakingOff { disarming: false } => "disrobing",
+            Occupation::TakingOff { disarming: true } => "disarming",
         }
     }
 }
@@ -138,6 +143,7 @@ impl SimulationWorld {
                 self.timed_occupation()
             }
             Some(Occupation::Waiting) => self.timed_occupation(),
+            Some(Occupation::TakingOff { .. }) => self.take_off_step(&mut events),
             None => false,
         };
         if !going {
@@ -171,6 +177,9 @@ impl SimulationWorld {
                     Occupation::Eating(food) => Messages::stop_eating(food, self.locale),
                     Occupation::Searching => Messages::stop_searching(false, self.locale).into(),
                     Occupation::Waiting => Messages::stop_searching(true, self.locale).into(),
+                    Occupation::TakingOff { disarming } => {
+                        Messages::taking_off_all("stop", *disarming, self.locale)
+                    }
                 };
                 say(events, &line);
             }
@@ -189,11 +198,15 @@ impl SimulationWorld {
         self.moveloop.interrupted = true;
     }
 
-    /// C `steal`: `stop_donning`, then "you're going to notice the
+    /// C `steal`: `stop_donning(otmp)`, then "you're going to notice the
     /// theft..." (`stop_occupation`).
     // C: steal.c steal
-    pub(crate) fn notice_theft(&mut self, events: &mut Vec<GameEvent>) {
-        self.interrupt_dressing(events);
+    pub(crate) fn notice_theft(
+        &mut self,
+        otmp: nethacked_arena::ItemId,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.stop_donning(Some(otmp), events);
         self.stop_occupation(events);
     }
 

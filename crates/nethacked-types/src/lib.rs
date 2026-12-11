@@ -9,6 +9,7 @@ mod skills;
 pub use skills::{Skill, SkillLevel};
 mod skill_tree;
 pub use skill_tree::{SkillClass, SkillTree};
+mod tile_water;
 
 new_key_type! {
     /// Safe, generational handle for an Item.

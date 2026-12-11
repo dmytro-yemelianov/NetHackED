@@ -320,6 +320,15 @@ mod tests {
         serde_json::to_vec(world).unwrap()
     }
 
+    /// The weapon slots and the dressing are empty; only `other` is worn.
+    fn assert_only_other_worn(world: &SimulationWorld, other: ItemId) {
+        assert_eq!(world.uwep(), None);
+        assert_eq!(world.uquiver(), None);
+        let armor: Vec<_> = world.worn().armor().collect();
+        assert_eq!(armor, vec![(WornMask::W_ARMH, other)]);
+        assert_eq!(world.dressing(), None);
+    }
+
     #[test]
     fn complete_cleanup_retains_known_unknown_whole_quantity_and_unrelated_state() {
         for quantity in [1, 3] {
@@ -362,11 +371,7 @@ mod tests {
                 assert_eq!(events, vec![dust(quantity)]);
                 assert!(world.arena.items.get(target).is_none());
                 assert_eq!(world.arena.items[other], other_object);
-                assert_eq!(world.uwep(), None);
-                assert_eq!(world.uquiver(), None);
-                let armor: Vec<_> = world.worn().armor().collect();
-                assert_eq!(armor, vec![(WornMask::W_ARMH, other)]);
-                assert_eq!(world.dressing(), None);
+                assert_only_other_worn(&world, other);
                 assert_eq!(world.object_timers.entries(), unrelated_timers);
                 assert_eq!(serde_json::to_vec(&world.scheduler).unwrap(), scheduler);
                 assert_eq!(world.rng.get_word_pos(), rng);

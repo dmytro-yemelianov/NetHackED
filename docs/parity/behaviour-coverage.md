@@ -13,8 +13,8 @@ judged in the other parity tables.
 | Objects: potions | 26 | 6 | 23% |
 | Objects: scrolls | 23 | 4 | 17% |
 | Objects: spellbooks | 44 | 1 | 2% |
-| Objects: rings | 28 | 1 | 3% |
-| Objects: amulets | 13 | 6 | 46% |
+| Objects: rings | 28 | 28 | 100% |
+| Objects: amulets | 13 | 13 | 100% |
 | Objects: tools | 50 | 12 | 24% |
 
 ## Attack types (AT_*)
@@ -233,50 +233,50 @@ judged in the other parity tables.
 
 | C id | Name | Engine references it |
 |---|---|---|
-| `RIN_ADORNMENT` | ring of adornment | ❌ |
-| `RIN_GAIN_STRENGTH` | ring of gain strength | ❌ |
-| `RIN_GAIN_CONSTITUTION` | ring of gain constitution | ❌ |
-| `RIN_INCREASE_ACCURACY` | ring of increase accuracy | ❌ |
-| `RIN_INCREASE_DAMAGE` | ring of increase damage | ❌ |
+| `RIN_ADORNMENT` | ring of adornment | ✅ |
+| `RIN_GAIN_STRENGTH` | ring of gain strength | ✅ |
+| `RIN_GAIN_CONSTITUTION` | ring of gain constitution | ✅ |
+| `RIN_INCREASE_ACCURACY` | ring of increase accuracy | ✅ |
+| `RIN_INCREASE_DAMAGE` | ring of increase damage | ✅ |
 | `RIN_PROTECTION` | ring of protection | ✅ |
-| `RIN_REGENERATION` | ring of regeneration | ❌ |
-| `RIN_SEARCHING` | ring of searching | ❌ |
-| `RIN_STEALTH` | ring of stealth | ❌ |
-| `RIN_SUSTAIN_ABILITY` | ring of sustain ability | ❌ |
-| `RIN_LEVITATION` | ring of levitation | ❌ |
-| `RIN_HUNGER` | ring of hunger | ❌ |
-| `RIN_AGGRAVATE_MONSTER` | ring of aggravate monster | ❌ |
-| `RIN_CONFLICT` | ring of conflict | ❌ |
-| `RIN_WARNING` | ring of warning | ❌ |
-| `RIN_POISON_RESISTANCE` | ring of poison resistance | ❌ |
-| `RIN_FIRE_RESISTANCE` | ring of fire resistance | ❌ |
-| `RIN_COLD_RESISTANCE` | ring of cold resistance | ❌ |
-| `RIN_SHOCK_RESISTANCE` | ring of shock resistance | ❌ |
-| `RIN_FREE_ACTION` | ring of free action | ❌ |
-| `RIN_SLOW_DIGESTION` | ring of slow digestion | ❌ |
-| `RIN_TELEPORTATION` | ring of teleportation | ❌ |
-| `RIN_TELEPORT_CONTROL` | ring of teleport control | ❌ |
-| `RIN_POLYMORPH` | ring of polymorph | ❌ |
-| `RIN_POLYMORPH_CONTROL` | ring of polymorph control | ❌ |
-| `RIN_INVISIBILITY` | ring of invisibility | ❌ |
-| `RIN_SEE_INVISIBLE` | ring of see invisible | ❌ |
-| `RIN_PROTECTION_FROM_SHAPE_CHAN` | ring of protection from shape changers | ❌ |
+| `RIN_REGENERATION` | ring of regeneration | ✅ |
+| `RIN_SEARCHING` | ring of searching | ✅ |
+| `RIN_STEALTH` | ring of stealth | ✅ |
+| `RIN_SUSTAIN_ABILITY` | ring of sustain ability | ✅ |
+| `RIN_LEVITATION` | ring of levitation | ✅ |
+| `RIN_HUNGER` | ring of hunger | ✅ |
+| `RIN_AGGRAVATE_MONSTER` | ring of aggravate monster | ✅ |
+| `RIN_CONFLICT` | ring of conflict | ✅ |
+| `RIN_WARNING` | ring of warning | ✅ |
+| `RIN_POISON_RESISTANCE` | ring of poison resistance | ✅ |
+| `RIN_FIRE_RESISTANCE` | ring of fire resistance | ✅ |
+| `RIN_COLD_RESISTANCE` | ring of cold resistance | ✅ |
+| `RIN_SHOCK_RESISTANCE` | ring of shock resistance | ✅ |
+| `RIN_FREE_ACTION` | ring of free action | ✅ |
+| `RIN_SLOW_DIGESTION` | ring of slow digestion | ✅ |
+| `RIN_TELEPORTATION` | ring of teleportation | ✅ |
+| `RIN_TELEPORT_CONTROL` | ring of teleport control | ✅ |
+| `RIN_POLYMORPH` | ring of polymorph | ✅ |
+| `RIN_POLYMORPH_CONTROL` | ring of polymorph control | ✅ |
+| `RIN_INVISIBILITY` | ring of invisibility | ✅ |
+| `RIN_SEE_INVISIBLE` | ring of see invisible | ✅ |
+| `RIN_PROTECTION_FROM_SHAPE_CHAN` | ring of protection from shape changers | ✅ |
 
 ## Objects: amulets
 
 | C id | Name | Engine references it |
 |---|---|---|
-| `AMULET_OF_ESP` | amulet of ESP | ❌ |
+| `AMULET_OF_ESP` | amulet of ESP | ✅ |
 | `AMULET_OF_LIFE_SAVING` | amulet of life saving | ✅ |
-| `AMULET_OF_STRANGULATION` | amulet of strangulation | ❌ |
-| `AMULET_OF_RESTFUL_SLEEP` | amulet of restful sleep | ❌ |
-| `AMULET_VERSUS_POISON` | amulet versus poison | ❌ |
-| `AMULET_OF_CHANGE` | amulet of change | ❌ |
-| `AMULET_OF_UNCHANGING` | amulet of unchanging | ❌ |
+| `AMULET_OF_STRANGULATION` | amulet of strangulation | ✅ |
+| `AMULET_OF_RESTFUL_SLEEP` | amulet of restful sleep | ✅ |
+| `AMULET_VERSUS_POISON` | amulet versus poison | ✅ |
+| `AMULET_OF_CHANGE` | amulet of change | ✅ |
+| `AMULET_OF_UNCHANGING` | amulet of unchanging | ✅ |
 | `AMULET_OF_REFLECTION` | amulet of reflection | ✅ |
 | `AMULET_OF_MAGICAL_BREATHING` | amulet of magical breathing | ✅ |
 | `AMULET_OF_GUARDING` | amulet of guarding | ✅ |
-| `AMULET_OF_FLYING` | amulet of flying | ❌ |
+| `AMULET_OF_FLYING` | amulet of flying | ✅ |
 | `FAKE_AMULET_OF_YENDOR` | cheap plastic imitation of the Amulet of Yendor | ✅ |
 | `AMULET_OF_YENDOR` | Amulet of Yendor | ✅ |
 

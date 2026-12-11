@@ -4951,10 +4951,11 @@ fn test_kill_quest_leader_penalties_and_guardian_anger() {
             alignment: Alignment::Neutral,
         },
     );
-    // Archaeologist starts with alignment record 10, favor 5, luck 0
+    // Archaeologist starts with alignment record 10, favor 5, luck 1 (C
+    // set_wear: Helmet_on, the worn fedora, change_luck(1), do_wear.c:437)
     assert_eq!(sim.alignment_record, 10);
     assert_eq!(sim.divine_state.favor, 5);
-    assert_eq!(sim.player_luck, 0);
+    assert_eq!(sim.player_luck, 1);
 
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let leader_c = p_coord.step(Direction::East).unwrap();
@@ -4984,7 +4985,7 @@ fn test_kill_quest_leader_penalties_and_guardian_anger() {
     // leader.malign = -20: adjalign(-6, -20, 10) = -26.
     assert_eq!(sim.alignment_record, -26);
     assert_eq!(sim.divine_state.favor, -2); // 5 - 7 = -2
-    assert_eq!(sim.player_luck, -10); // 0 - 20 clamped to -10
+    assert_eq!(sim.player_luck, -10); // 1 - 20 clamped to -10
     assert!(sim.quest_state.killed_leader);
 
     // Guardian is angered; setmangry does not re-run set_malign, so it keeps
@@ -5097,7 +5098,8 @@ fn test_kill_quest_guardian_penalties() {
     // adjalign(10, -1, 10) = 9.
     // malign -9: adjalign(9, -9, 10) = 0.
     assert_eq!(sim.alignment_record, 0);
-    assert_eq!(sim.player_luck, -4);
+    // The fedora's 1 (C set_wear, do_wear.c:437), then the same -4.
+    assert_eq!(sim.player_luck, -3);
     assert_eq!(sim.divine_state.favor, 4); // 5 - 1 = 4
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("That was probably a bad idea..."))));
 }
