@@ -2,13 +2,14 @@
 // every prompt kind. The page holds no key table and no game text.
 import { wasm, LANG } from './env.js';
 import { state } from './state.js';
-import { COLS, STR } from './strings.js';
+import { COLS, ROWS, STR } from './strings.js';
 import { cursorStart, cursorKey } from './cursor.js';
 import { dirOf } from './dirs.js';
 import { writeSave } from './saves.js';
-import { addRecord } from './records.js';
+import { addRecord, setEndContext } from './records.js';
 
-export const KEYMAP = JSON.parse(wasm.keymap_json());
+// A key's command from the engine's table (C `parse`: count digits too).
+export const commandOf = (key) => JSON.parse(wasm.commandForKey(key));
 const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
 export const arrowKey = (k) => ARROWS[k] || k;
 
@@ -50,7 +51,7 @@ export function run(command, answers = []) {
   else showPages(pages, reply.Done.observation.is_game_over);
 }
 
-function showPages(pages, over) {
+export function showPages(pages, over) {
   if (over) {
     state.messages = [...pages];
     if (state.messages.length) state.messages[state.messages.length - 1] += ` ${state.session.moreLabel()}`;
@@ -70,6 +71,7 @@ const heroName = () => JSON.parse(state.session.statusJson(true, false)).name;
 export function beginEnd() {
   state.messages = [];
   state.message = '';
+  setEndContext(state.session); // C `really_done`: the end time is taken now
   run('disclose');
 }
 
@@ -83,8 +85,13 @@ function ended(summary) {
 }
 
 // C `dosave`: the game is saved and the session has ended.
+// A save the browser cannot store keeps the game running and says why.
 function saved(bytes) {
-  writeSave(heroName(), bytes);
+  const failed = writeSave(heroName(), bytes);
+  if (failed) {
+    state.message = STR.saveFail(failed);
+    return;
+  }
   state.session = null;
   state.mode = 'pick';
 }
@@ -94,7 +101,7 @@ function ask(command, answers, prompt) {
   // A Menu that takes several choices is still answered "Cancel".
   if (kind === 'Menu' && prompt.kind.Menu.mode === 'Any') return run(command, [...answers, 'Cancel']);
   if (kind === 'Position') cursorStart();
-  if (kind === 'Page') state.overlay = [...prompt.kind.Page.lines, '', STR.anyKey];
+  if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines));
   state.mode = 'prompt';
   state.pending = { command, answers, prompt, kind, text: '' };
   state.message = promptLine();
@@ -108,9 +115,29 @@ function promptLine() {
 
 const answer = (a) => run(state.pending.command, [...state.pending.answers, a]);
 
+// A text window is 22 rows: longer text is paged, each page ends with the hint.
+export function pagesOf(lines, head = []) {
+  const room = ROWS - 2 - head.length - 2;
+  const pages = [];
+  for (let i = 0; i < Math.max(lines.length, 1); i += room) {
+    pages.push([...head, ...lines.slice(i, i + room), '', STR.anyKey]);
+  }
+  return pages;
+}
+
+export function openPages(pages) {
+  [state.overlay, ...state.overlayRest] = pages;
+}
+
+// The next page of the open text window; false when it was the last.
+export function nextPage() {
+  state.overlay = state.overlayRest.shift() ?? null;
+  return state.overlay !== null;
+}
+
 function list(items) {
   const lines = items.length ? items.map((it) => `${it.letter} - ${it.name}`) : [state.session.emptyInventoryText()];
-  state.overlay = [STR.inventory, '', ...lines, '', STR.anyKey];
+  openPages(pagesOf(lines, [STR.inventory, '']));
 }
 
 export function showInventory() {
@@ -118,9 +145,9 @@ export function showInventory() {
   state.mode = 'overlay';
 }
 
-// Any key closes a text window: the engine is answered Cancel.
+// Any key turns the page; after the last the engine is answered Cancel.
 function pageKey(send) {
-  state.overlay = null;
+  if (nextPage()) return undefined;
   return send('Cancel');
 }
 

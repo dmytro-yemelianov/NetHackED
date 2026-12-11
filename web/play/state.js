@@ -12,6 +12,7 @@ export const state = {
   prev: null, // ^P position in the message ring
   packLabel: '',
   over: null, // the finished game: { dumplog, name }
+  showExp: false, // C `showexp` option: Xp:level/points on the status line
   showTime: true, // C `time` option: T: on the status line
   pickMessage: '', // a refused restore, shown on the role picker
 };

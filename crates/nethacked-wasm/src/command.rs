@@ -2,8 +2,8 @@
 //! as JSON. The page holds no key table and no game text.
 
 use nethacked_agent::{
-    command_for_name, command_help, default_keymap, pack_messages, unknown_command_text,
-    ActionArgs, Answer, CellKind, Command, Reply,
+    command_for_key, command_for_name, command_help, default_keymap, pack_messages,
+    unknown_command_text, ActionArgs, Answer, CellKind, Command, Reply,
 };
 use nethacked_types::{Coord, Locale};
 use wasm_bindgen::prelude::*;
@@ -95,6 +95,15 @@ impl WasmGameSession {
         serde_json::json!({ "reply": reply, "pages": pages }).to_string()
     }
 
+    /// Lines packed into top-line pages of `width`, `--More--` on all but the
+    /// last (C `update_topl`); `lines` is a JSON array of strings.
+    #[wasm_bindgen(js_name = packJson)]
+    pub fn pack_json(&self, lines: &str, width: u32) -> String {
+        let lines: Vec<String> = serde_json::from_str(lines).unwrap_or_default();
+        let locale = self.session.world().get_locale();
+        serde_json::to_string(&pack_messages(&lines, width as usize, locale)).unwrap_or_default()
+    }
+
     /// The `^P` ring, oldest first.
     pub fn messages_json(&self) -> String {
         serde_json::to_string(&self.session.messages()).unwrap_or_default()
@@ -131,6 +140,19 @@ pub fn keymap_json() -> String {
         .filter_map(|(k, c)| Some((k.to_string(), serde_json::to_value(c).ok()?)))
         .collect();
     serde_json::Value::Object(map).to_string()
+}
+
+/// The `Command` a key is bound to as JSON, count digits included (C `parse`
+/// and `get_count`), or `null` when the key is bound to nothing.
+#[wasm_bindgen(js_name = commandForKey)]
+pub fn command_for_key_json(key: &str) -> String {
+    let mut chars = key.chars();
+    match (chars.next(), chars.next()) {
+        (Some(c), None) => command_for_key(c).map_or("null".into(), |cmd| {
+            serde_json::to_string(&cmd).unwrap_or_default()
+        }),
+        _ => "null".into(),
+    }
 }
 
 /// What a key answers at a direction prompt (C `getdir`): `["West", -1, 0]`,
@@ -245,6 +267,42 @@ mod tests {
         assert_eq!(d("."), serde_json::json!(["None", 0, 0]));
         assert_eq!(d("s"), serde_json::json!(["None", 0, 0]));
         assert!(d("z").is_null());
+    }
+
+    #[test]
+    fn count_digits_repeat_a_command() {
+        let mut s = wizard();
+        let key = |k: &str| command_for_key_json(k);
+        assert_eq!(key("s"), "\"search\"");
+        assert!(key("z").contains("zap"));
+        assert_eq!(key("Escape"), "null");
+        let turn = |s: &WasmGameSession| s.session.world().scheduler.turn;
+        let t0 = turn(&s);
+        for d in ["2", "0"] {
+            assert_eq!(key(d), format!("{{\"count\":{d}}}"));
+            let v = run(&mut s, &key(d), "[]");
+            assert!(v["reply"].get("Refused").is_some(), "{v}");
+        }
+        run(&mut s, &key("s"), "[]");
+        assert!(turn(&s) >= t0 + 20, "{} -> {}", t0, turn(&s));
+    }
+
+    #[test]
+    fn packs_a_long_greeting_into_pages() {
+        let mut s = wizard();
+        s.session.set_locale(Locale::Uk).unwrap();
+        let hello = s.welcome_json();
+        let full: Vec<String> = serde_json::from_str(&hello).unwrap();
+        assert!(full[0].chars().count() > 80, "{full:?}");
+        let pages: Vec<String> = serde_json::from_str(&s.pack_json(&hello, 80)).unwrap();
+        assert!(pages.len() > 1, "{pages:?}");
+        assert!(pages.iter().all(|p| p.chars().count() <= 80), "{pages:?}");
+        let words = |t: &str| {
+            t.split_whitespace()
+                .filter(|w| !w.starts_with("--"))
+                .count()
+        };
+        assert_eq!(words(&pages.join(" ")), words(&full[0]));
     }
 
     #[test]
