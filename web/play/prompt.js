@@ -92,8 +92,11 @@ function saved(bytes) {
     state.message = STR.saveFail(failed);
     return;
   }
-  state.session = null;
-  state.mode = 'pick';
+  // C `dosave`: "Saving..." now; "Be seeing you..." when the screen closes.
+  const [saving, bye] = JSON.parse(state.session.saveLinesJson());
+  state.message = saving;
+  state.bye = bye;
+  state.mode = 'saved';
 }
 
 function ask(command, answers, prompt) {

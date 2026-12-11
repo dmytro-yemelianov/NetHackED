@@ -124,6 +124,9 @@ function modalKey(key) {
     // --More--: any key advances.
     state.messages.shift();
     if (!state.messages.length && state.mode === 'over') beginEnd();
+  } else if (state.mode === 'saved') {
+    endGame();
+    state.pickMessage = state.bye;
   } else if (state.mode === 'over') beginEnd();
   else if (state.mode === 'ended') {
     if (key === 'd') downloadDumplog(state.over.dumplog, state.over.name);
