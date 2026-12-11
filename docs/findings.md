@@ -70,6 +70,14 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F28 | u_init.c Barbarian kits | data/roles.rs `starting_skills` | Reads only the first of the Barbarian's two kits | port | slice K1 (replaced by `skill_init`) |
 | F29 | u_init.c spellbooks | sim/src/u_init.rs | Kit spellbooks whose spell the engine lacks (stone to flesh, protection, confuse monster) teach nothing | port | later M7 (roadmap: spells) |
 | F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | open |
+| F31 | polyself.c:64-108 `set_uasmon` | sim/src/props.rs | A polymorphed form's FROMFORM property bits are not written | port | later M7 (roadmap: polymorph) |
+| F32 | artifact.c `set_artifact_intrinsic` | sim/src/props.rs:355 | Half physical damage scans carried artifacts instead of the stored W_ART bit | port | later M7 |
+| F33 | potion.c `speed_up` | sim/src/actions/items.rs:320 | Potion of speed is a stub that writes a lasting FROMOUTSIDE speed | port | later M4 |
+| F34 | timeout.c:623-640 | sim/src/props.rs:235; sim/src/helpless.rs `tick_timeouts` | Blinded, confusion, stun and hallucination timers expire in the afflictions code, before the property timers; C runs them in one loop | port | open |
+| F35 | display.h `tp_sensemon` | sim/src/world.rs:1200; core/src/lighting.rs:97 | `compute_perception` reads Blind_telepat while the core ignores blindness | port | open |
+| F36 | uhitm.c `mhitm_ad_plys` | sim/src/ad_effects.rs:281 | Free action is not checked against a paralysing attack | port | slice S2 |
+| F37 | role.c race abilities | data/src/roles.rs:181 `RaceSpec` | The elf's see-invisible entry no longer reaches the hero (dead data since S1) | port | open |
+| F38 | youprop.h form predicates | sim/src/props.rs | No eyeless form, no Deaf from `u.uroleplay`, no Wwalking on the Plane of Water, no form-based Amphibious, Breathless, Swimming | port | later M7 (roadmap: polymorph) |
 
 ## Tools and generated data
 
@@ -81,6 +89,9 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T4 | docs/parity/*.md | Stale C line numbers: `invent.c:4555 doprgold` points inside `doprwep`; `questpgr.c:640` inside `qt_montype` | tool | open |
 | T5 | scripts/oracle/driver.c | Menu letters restart per tty page in C; the driver assigns them over the whole menu | tool | open (no trace affected) |
 | T6 | docs/superpowers/plans/2026-12-11-m3-equipment.md (first draft) | 103 review findings in a plan written without checks; now caught by `scripts/check-plan-refs.py` | tool | fixed 3aba432, 6940394 |
+| T7 | data/nethack-5.0/logic-messages.tsv | Double spaces in C strings are squeezed to one (timeout.c:1251 "Egads!  %s" has two) | tool | open |
+| T8 | crates/nethacked-agent/src/here.rs:228 | A private copy of sim `lregion.rs` `surface()` | tool | slice A1 |
+| T9 | owner-runtime feature (parked) | `partitions.rs:126`, `:313` do not build after S1's new world field; the feature is not in CI | tool | open |
 
 ## API gaps
 
