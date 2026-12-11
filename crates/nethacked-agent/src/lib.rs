@@ -30,6 +30,7 @@ pub mod rpc;
 pub mod save;
 pub mod screen;
 pub mod session;
+pub mod stage;
 pub mod status;
 pub mod stdio;
 mod topten;

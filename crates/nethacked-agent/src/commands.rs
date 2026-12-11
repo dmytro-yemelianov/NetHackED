@@ -164,6 +164,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
             }
             Ok(ActionAst::Wish(text.clone()))
         }
+        "stage" => Err("stage needs a session in dev mode (AgentSession::step_named)".into()),
         "engrave" => Ok(ActionAst::Engrave {
             text: args.text.clone().unwrap_or_else(|| "Elbereth".to_string()),
             medium: EngravingMedium::Dust(1),
@@ -332,7 +333,11 @@ pub fn action_args_from_json(
         expected_item,
         direction: json_string(args, "direction")?,
         target: x.zip(y),
-        text: json_string(args, "text")?,
+        text: match args.get("stage") {
+            // `stage` takes its JSON as `text`, or as an object under `stage`.
+            Some(v) if v.is_object() && action == "stage" => Some(v.to_string()),
+            _ => json_string(args, "text")?,
+        },
         player,
     })
 }

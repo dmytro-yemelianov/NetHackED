@@ -5,12 +5,18 @@ pub struct TuiArgs {
     pub locale: Locale,
     pub seed: u64,
     pub pack_path: Option<std::path::PathBuf>,
+    /// Dev mode (`--dev` or `NETHACKED_DEV=1`): the `stage` action is allowed.
+    pub dev: bool,
+    /// `--stage JSON` (dev mode only): staged once, before the first turn.
+    pub stage: Option<String>,
 }
 
 pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
     let mut locale = Locale::En;
     let mut seed = None;
     let mut pack_path = None;
+    let mut dev = nethacked_agent::stage::dev_from_env();
+    let mut stage = None;
 
     let mut i = 1;
     while i < args.len() {
@@ -57,6 +63,15 @@ pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
                     return Err("--pack requires a file path or installed pack id".into());
                 }
             }
+            "--dev" => dev = true,
+            "--stage" => {
+                stage = Some(
+                    args.get(i + 1)
+                        .ok_or("--stage requires a JSON argument")?
+                        .clone(),
+                );
+                i += 1;
+            }
             other => {
                 return Err(format!("unknown argument: {other}"));
             }
@@ -75,6 +90,8 @@ pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
         locale,
         seed: resolved_seed,
         pack_path,
+        dev,
+        stage,
     })
 }
 

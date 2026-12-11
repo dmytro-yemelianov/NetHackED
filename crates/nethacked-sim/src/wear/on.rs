@@ -43,6 +43,42 @@ impl SimulationWorld {
         self.accessory_or_armor_on(obj, hand, events)
     }
 
+    /// Dev staging (`nethacked-agent` `stage`): put `obj` on at once, with no
+    /// delay and no message, through the engine's own `canwearobj`,
+    /// `setworn` and `_on` functions, then `find_ac`. Armor goes to its slot;
+    /// a ring to `hand` (the free hand when `None`); an amulet to the neck.
+    /// The sim itself never calls it.
+    pub fn don_for_staging(
+        &mut self,
+        obj: ItemId,
+        hand: Option<RingHand>,
+    ) -> Result<(), &'static str> {
+        let mut events = Vec::new();
+        match self.wear_kind(obj) {
+            Kind::Armor => {
+                let mask = self
+                    .canwearobj(obj, &mut events)
+                    .ok_or("that armor cannot be worn now")?;
+                let slot = self.armcat(obj).ok_or("not armor")?;
+                self.setworn(Some(obj), mask);
+                self.slot_on(slot, &mut events);
+            }
+            Kind::Ring => {
+                let hand = hand.or(Some(RingHand::Left));
+                let mask = self
+                    .ring_on_checks(hand, &mut events)
+                    .map_err(|_| "no free ring finger")?;
+                self.setworn(Some(obj), mask);
+                self.ring_on(obj, &mut events);
+            }
+            Kind::Amulet if self.worn.uamul.is_none() => self.amulet_on(obj, &mut events),
+            Kind::Amulet => return Err("an amulet is already worn"),
+            Kind::Eyewear | Kind::Other => return Err("that item cannot be worn"),
+        }
+        self.find_ac();
+        Ok(())
+    }
+
     /// C `already_wearing(cc)`: `None` is C's `c_that_`.
     pub(crate) fn already_wearing(&self, cc: Option<&str>, events: &mut Vec<GameEvent>) {
         say(events, &Messages::already_wearing(cc, self.locale));

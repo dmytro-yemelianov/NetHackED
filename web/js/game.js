@@ -972,6 +972,8 @@ async function createSession(seed, role, race, name) {
   hudItem.hidden = key === 'vanilla';
   document.getElementById('statRuleset').textContent =
     key === 'vanilla' ? '' : `${s.rulesetId()} · ${s.rulesetHash().slice(7, 19)}`;
+  // Dev mode (`?dev=1`) allows the `stage` action: session.step('stage', json).
+  if (new URLSearchParams(location.search).get('dev') === '1') s.setDev(true);
   return s;
 }
 

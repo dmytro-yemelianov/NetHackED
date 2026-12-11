@@ -42,6 +42,7 @@ const DIRECTION_ACTIONS: &[&str] = &[
 /// `wieldhands`, `quiverempty`, `swap` and `twoweapon` take none.
 const TEXT_ACTIONS: &[&str] = &[
     "wish",
+    "stage",
     "engrave",
     "dip",
     "puton",

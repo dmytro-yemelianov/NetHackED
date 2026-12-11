@@ -109,6 +109,10 @@ fn open_session(
     let mut session = AgentSession::new_with_ruleset(args.seed, config, ruleset, ruleset_ref)
         .map_err(io::Error::other)?;
     let _ = session.set_locale(args.locale);
+    session.set_dev(args.dev);
+    if let Some(json) = args.stage.as_deref().filter(|_| args.dev) {
+        session.stage(json).map_err(io::Error::other)?;
+    }
     let greeting = session.welcome();
     Ok(Ok((session, greeting)))
 }
