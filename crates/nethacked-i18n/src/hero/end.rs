@@ -55,6 +55,14 @@ impl Messages {
         }
     }
 
+    /// C `stoned_dialogue` (timeout.c) at its last turn, `stoned_texts[4]`.
+    pub fn you_are_a_statue(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You are a statue.",
+            Locale::Uk => "Ви — статуя.",
+        }
+    }
+
     /// C `end.c deaths[]` by `game_end_types` index: the killer name `done`
     /// supplies when there is none. Stored in English, as C keeps it.
     pub fn death_name(how: usize) -> &'static str {

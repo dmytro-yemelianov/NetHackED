@@ -14,6 +14,8 @@
 //! All three families were rebaselined on 2026-12-11 for M2 repair R-sim: C's
 //! do_attack exercises Str (rn2(19)) on every swing, rubs the engraving under
 //! the hero, and hitum exercises Dex (rn2(19)) on a hit.
+//! Bestiary combat was rebaselined again for R-sim: a death by the stoning
+//! timer ends with C's "You are a statue.", not "You turn to stone...".
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -172,9 +174,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    16_663_297_531_308_595_677,
-    15_988_591_530_632_236_625,
-    7_973_731_552_275_783_197,
+    5_103_097_645_030_658_729,
+    3_503_828_985_719_574_821,
+    18_401_652_569_446_890_190,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

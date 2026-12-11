@@ -122,7 +122,14 @@ fn starvation_and_stoning_killers() {
     let events = wait_until(&mut w, "");
     assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Stoning));
     assert_eq!(w.killer_text().as_deref(), Some("killed by petrification"));
-    assert!(lines(&events).contains(&"You turn to stone...".to_string()));
+    // C timeout.c: stoned_dialogue's last text, then done_timeout with no
+    // line of its own; "You turn to stone..." is done_in_by's.
+    let log = lines(&events);
+    assert!(log.contains(&"You are a statue.".to_string()), "{log:?}");
+    assert!(
+        !log.contains(&"You turn to stone...".to_string()),
+        "{log:?}"
+    );
 
     let mut w = alone(6);
     w.hero.afflictions.sliming = Some(SlimingState { turns_remaining: 1 });

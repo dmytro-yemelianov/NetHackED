@@ -30,7 +30,8 @@ pub(crate) fn recovery(
 }
 pub(crate) fn fatal_message(result: &AfflictionTickResult, locale: Locale) -> Option<GameEvent> {
     let text = match result {
-        AfflictionTickResult::StoneDeath => nethacked_i18n::Messages::petrification_death(locale),
+        // C nh_timeout: stoned_dialogue's last line, then done_timeout.
+        AfflictionTickResult::StoneDeath => nethacked_i18n::Messages::you_are_a_statue(locale),
         AfflictionTickResult::SlimeDeath => nethacked_i18n::Messages::sliming_death(locale),
         AfflictionTickResult::Survived => return None,
     };
