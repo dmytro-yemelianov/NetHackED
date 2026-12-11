@@ -20,14 +20,17 @@ use crate::messages::messages_for;
 use crate::rip::{death_text, dnum, end_window, hero_name, is_female};
 use crate::session::AgentSession;
 use crate::topten::{rank, record_line, score_page, TopTenEntry};
+use crate::valuables::final_points;
 
 /// What the end of the game needs from outside the world: the year for the
-/// tombstone, the date (yyyymmdd) for the record and the record itself.
+/// tombstone, the date (yyyymmdd) for the record and the record itself,
+/// and the local time (hhmmss) for the dumplog, when a frontend gave one.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct EndContext {
     pub year: i32,
     pub date: u32,
     pub record: Vec<TopTenEntry>,
+    pub time: Option<u32>,
 }
 
 /// One DYWYPI question: its `disclose` letter, C's choices and the page a
@@ -65,7 +68,24 @@ impl AgentSession {
     /// The year on the tombstone, the date (yyyymmdd) the record keeps and
     /// the record (C's `record` file) the score list is ranked against.
     pub fn set_end_context(&mut self, year: i32, date: u32, record: Vec<TopTenEntry>) {
-        self.end_context = EndContext { year, date, record };
+        let time = self.end_context.time;
+        self.end_context = EndContext {
+            year,
+            date,
+            record,
+            time,
+        };
+    }
+
+    /// The local time the game ended, as C `hhmmss()` gives it: 142305 is
+    /// 14:23:05. The dumplog writes it after the date ("ended 2026-12-11
+    /// 14:23:05."). Without a call, or with a time no clock shows, the
+    /// dumplog keeps the date alone.
+    pub fn set_end_time(&mut self, hhmmss: u32) {
+        let (h, m, s) = (hhmmss / 10_000, hhmmss / 100 % 100, hhmmss % 100);
+        // C: struct tm's tm_sec goes to 60 for a leap second
+        let valid = h < 24 && m < 60 && s <= 60;
+        self.end_context.time = valid.then_some(hhmmss);
     }
 
     // C: end.c done2
@@ -124,9 +144,10 @@ impl AgentSession {
     // C: end.c disclose, then really_done's end window and topten
     #[allow(clippy::result_large_err)]
     pub(crate) fn disclose(&self, answers: &mut Answers) -> Result<Plan, Reply> {
-        let Some(end) = self.world().game_end().cloned() else {
+        let Some(mut end) = self.world().game_end().cloned() else {
             return Err(refuse(""));
         };
+        end.score = final_points(self.world(), &end);
         let loc = self.world().locale;
         let mut stopped = false;
         for q in self.questions(&end) {

@@ -31,6 +31,7 @@ pub mod session;
 pub mod status;
 pub mod stdio;
 mod topten;
+mod valuables;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod graphql;

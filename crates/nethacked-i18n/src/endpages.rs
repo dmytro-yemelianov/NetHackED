@@ -390,7 +390,8 @@ impl Messages {
         }
     }
 
-    /// C `dump_everything` and `genl_outrip(0, ...)`: headings by key.
+    /// C `dump_everything`, `show_spells` and `genl_outrip(0, ...)`:
+    /// headings by key.
     pub fn dump_heading(key: &str, locale: Locale) -> &'static str {
         match (key, locale) {
             ("inventory", Locale::En) => "Inventory:",
@@ -399,6 +400,9 @@ impl Messages {
             ("game_over", Locale::Uk) => "Гру завершено:",
             ("no_vanquished", Locale::En) => "No creatures were vanquished.",
             ("no_vanquished", Locale::Uk) => "Жодної істоти не переможено.",
+            // C: spell.c show_spells
+            ("no_spells", Locale::En) => "You didn't know any spells.",
+            ("no_spells", Locale::Uk) => "Ви не знали жодного закляття.",
             (_, Locale::En) => "No species were genocided or became extinct.",
             (_, Locale::Uk) => "Жоден вид не винищено і жоден не вимер.",
         }

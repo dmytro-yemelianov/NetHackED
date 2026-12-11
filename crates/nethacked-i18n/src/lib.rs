@@ -2048,10 +2048,41 @@ pub fn ing_suffix(verb: &str) -> String {
     format!("{out}ing{onoff}")
 }
 
-/// C `objnam.c makeplural`, its regular cases: the head before " of " takes
-/// "es" after s, x, z, ch or sh, "ies" for a consonant and y, else "s".
+/// C `objnam.c singplur_compound`: where the first compound starts ("amulet
+/// versus poison", "lurker above"), matched as C does, ignoring case.
+fn compound_at(s: &str) -> Option<usize> {
+    const COMPOUNDS: [&str; 17] = [
+        " of ",
+        " labeled ",
+        " called ",
+        " named ",
+        " above",
+        " versus ",
+        " from ",
+        " in ",
+        " on ",
+        " a la ",
+        " with",
+        " de ",
+        " d'",
+        " du ",
+        " au ",
+        "-in-",
+        "-at-",
+    ];
+    let lower = s.to_ascii_lowercase();
+    lower
+        .char_indices()
+        .filter(|&(_, c)| c == ' ' || c == '-')
+        .map(|(i, _)| i)
+        .find(|&i| COMPOUNDS.iter().any(|c| lower[i..].starts_with(c)))
+}
+
+/// C `objnam.c makeplural`, its regular cases: the head before a compound
+/// (C `singplur_compound`) takes "es" after s, x, z, ch or sh, "ies" for a
+/// consonant and y, else "s".
 pub fn makeplural(s: &str) -> String {
-    let (head, tail) = s.find(" of ").map_or((s, ""), |i| s.split_at(i));
+    let (head, tail) = compound_at(s).map_or((s, ""), |i| s.split_at(i));
     let consonant_y =
         head.ends_with('y') && !head[..head.len() - 1].ends_with(|c: char| "aeiou".contains(c));
     let plural = if ["s", "x", "z", "ch", "sh"]
@@ -2364,5 +2395,15 @@ mod tests {
         assert_eq!(t_monster("red dragon", Locale::Uk), "червоний дракон");
         assert_eq!(t_monster("shopkeeper", Locale::Uk), "крамар");
         assert_eq!(t_monster("wizard of yendor", Locale::Uk), "Чарівник Єндора");
+    }
+
+    // C: objnam.c makeplural, singplur_compound
+    #[test]
+    fn makeplural_splits_at_c_compounds() {
+        assert_eq!(makeplural("amulet of ESP"), "amulets of ESP");
+        assert_eq!(makeplural("amulet versus poison"), "amulets versus poison");
+        assert_eq!(makeplural("lurker above"), "lurkers above");
+        assert_eq!(makeplural("ruby"), "rubies");
+        assert_eq!(makeplural("topaz stone"), "topaz stones");
     }
 }

@@ -8,6 +8,7 @@ use nethacked_sim::{EndHow, GameEnd, SimulationWorld};
 use nethacked_types::{BranchId, Locale};
 
 use crate::save::Greeting;
+use crate::valuables::valuables_lines;
 
 /// C `rip_txt[]` (`rip.c`, not `NH320_DEDICATION`) with the three carved
 /// words left out: they go in by [`center`] in the locale.
@@ -144,14 +145,18 @@ pub(crate) fn summary(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let hero = w.arena.actors.get(w.player_id);
     let (level, maxhp) = hero.map_or((1, 0), |p| (p.level, p.max_hp));
     let moves = i64::try_from(end.turn).unwrap_or(i64::MAX);
-    vec![
+    let mut lines = vec![
         Messages::farewell(bye, g.name, &role, loc),
         String::new(),
         first,
+    ];
+    lines.extend(valuables_lines(w, end));
+    lines.extend([
         Messages::gold_and_moves(i64::from(w.player_gold), moves, loc),
         Messages::level_and_hp(level, maxhp, how, loc),
         String::new(),
-    ]
+    ]);
+    lines
 }
 
 /// The killer as the stone and the summary tell it.

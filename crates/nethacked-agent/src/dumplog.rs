@@ -2,7 +2,7 @@
 //! text [`EndSummary::dumplog`](crate::EndSummary) carries.
 
 use nethacked_i18n::Messages;
-use nethacked_sim::{EndHow, GameEnd};
+use nethacked_sim::{EndHow, GameEnd, SimulationWorld};
 use nethacked_types::{Alignment, Locale};
 
 use crate::endpages::{
@@ -22,8 +22,7 @@ impl AgentSession {
             format!("NetHackED {}", env!("CARGO_PKG_VERSION")),
             String::new(),
         ];
-        let date = date_text(self.end_context.date);
-        out.extend([Messages::dump_dates(&date, &date, loc), String::new()]);
+        out.extend([self.dates(), String::new()]);
         out.extend([self.who(), String::new()]);
         out.extend(self.screen().to_text().lines().map(str::to_string));
         out.extend(lines_of(w, COLNO, false, false));
@@ -36,6 +35,7 @@ impl AgentSession {
         out.extend(self.inventory_page());
         out.extend(attributes_page(w, end));
         out.push(String::new());
+        out.extend(spells(w));
         out.extend(conduct_page(w));
         out.push(String::new());
         out.extend(overview_page(w, end));
@@ -67,6 +67,23 @@ impl AgentSession {
         text
     }
 
+    /// C `dump_everything`: "Game began ..., ended ...". The session keeps
+    /// no start (C `ubirthday`): the start is the end's date, alone. The end
+    /// has C's "hh:mm:ss" once a frontend gave the time.
+    fn dates(&self) -> String {
+        let date = date_text(self.end_context.date);
+        let ended = match self.end_context.time {
+            Some(t) => format!(
+                "{date} {:02}:{:02}:{:02}",
+                t / 10_000,
+                t / 100 % 100,
+                t % 100
+            ),
+            None => date.clone(),
+        };
+        Messages::dump_dates(&date, &ended, self.world().locale)
+    }
+
     /// C `dump_everything`: "%s, %s %s %s %s" (name, alignment, race, role;
     /// the generated data keeps no gender adjective).
     fn who(&self) -> String {
@@ -76,6 +93,17 @@ impl AgentSession {
         let align = nethacked_i18n::t_align(align.unwrap_or(Alignment::Neutral), w.locale);
         format!("{}, {} {} {}", g.name, align.to_lowercase(), g.race, g.role)
     }
+}
+
+// C: spell.c show_spells (ends with a blank line). A hero who knows
+// spells gets no section yet: C's fail and retention columns need the
+// engine's percent_success, spell skills and spell aging.
+fn spells(w: &SimulationWorld) -> Vec<String> {
+    if !w.known_spells.is_empty() {
+        return Vec::new();
+    }
+    let none = Messages::dump_heading("no_spells", w.locale);
+    vec![none.into(), String::new()]
 }
 
 fn or_none(page: Vec<String>, none: bool, key: &str, loc: Locale) -> Vec<String> {
