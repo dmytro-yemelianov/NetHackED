@@ -1,0 +1,49 @@
+# scenario: quaff-gain-level-cursed-dl2
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 11
+# Co: 18
+# In: 9
+# Wi: 8
+# Ch: 10
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 2
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: quaff-gain-level-cursed-dl2.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/01
+# end-Dx: 11
+# end-Co: 18
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 10
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key q
+ask What do you want to drink? [e or ?*]
+cmd yn e
+msg You rise up, through the ceiling!
+rng rn2(1)=0 @place_lregion mkmaze.c:396
+rng rn2(1)=0 @place_lregion mkmaze.c:397
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=57 @moveloop_core allmain.c:360

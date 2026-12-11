@@ -48,7 +48,9 @@ fn ordinary_room_containers_attach_contents_and_roundtrip_rng() {
     use nethacked_arena::ItemLocation;
     let mut populated = 0;
     let mut locked = 0;
-    for seed in 0..384 {
+    // Filled room containers are rare at depth 4 (about one game in 70);
+    // these seeds hold some since the new game's seer turn draw (S2a).
+    for seed in 384..768 {
         let mut world = SimulationWorld::new_with_seed(seed);
         world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 4);
         for (id, item) in world.arena.items.iter() {

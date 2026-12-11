@@ -4,6 +4,10 @@
 //! localized ontologies, UI strings, message formatters, and status descriptions.
 
 mod commands;
+mod ending;
+mod endpages;
+mod hero;
+mod status;
 
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
@@ -1847,8 +1851,7 @@ impl Messages {
     /// C `read_engr_at`: You("read: \"%s\"%s"), with a period unless the
     /// text ends in `.`, `!` or `?`.
     pub fn you_read(text: &str, locale: Locale) -> String {
-        let ends = text.chars().count() >= 2 && text.ends_with(['.', '!', '?']);
-        let stop = if ends { "" } else { "." };
+        let stop = commands::engraving_stop(text);
         match locale {
             Locale::En => format!("You read: \"{text}\"{stop}"),
             Locale::Uk => format!("Ви читаєте: \"{text}\"{stop}"),

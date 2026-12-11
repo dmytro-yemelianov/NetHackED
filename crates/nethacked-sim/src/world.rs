@@ -6,6 +6,7 @@ use nethacked_core::{
     energy::SchedulerState, nutrition::hunger_of_nutrition, HungerState, SpellKind,
 };
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
+use nethacked_data::starting_skills as default_skills;
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
 use nethacked_types::{Buc, Coord, ItemClass};
@@ -37,6 +38,8 @@ pub use crate::billing::{
     BillCreditor, BillError, BillTerms, BillValuation, BillView, BillingState, ConsumedBillRecord,
     WholeDisposal,
 };
+pub use crate::exercise::StrExerciseOutcome;
+pub(crate) use crate::exercise::{exercise_str_abuse_parts, hero_encumbrance_parts};
 
 use crate::item_lifetime::{prepare_disposal, PreparedWholeDisposal};
 
@@ -262,6 +265,16 @@ pub struct SimulationWorld {
     /// Hero attributes and experience (C `u.acurr`, `u.uexp`, `u.uhpinc`).
     #[serde(default)]
     pub progress: crate::progress::HeroProgress,
+    /// C `u.umoney0`, `u.umortality`, `mvitals[].died` and the end of the game.
+    #[serde(default)]
+    pub ending: crate::end::EndState,
+    /// C's turn-loop context: seer turn, count, debug flags.
+    #[serde(default)]
+    pub moveloop: crate::moveloop::MoveLoop,
+    /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
+    #[cfg(feature = "oracle")]
+    #[serde(skip)]
+    pub(crate) replay: crate::oracle::Replay,
 }
 
 /// The sim's fallback starting alignment record when a role definition is missing
@@ -367,13 +380,11 @@ impl SimulationWorld {
             50
         };
 
-        // Nutrition & Mana by role
         let player_nutrition = 900i32;
-        let (player_pw, player_max_pw, known_spells) = match config.role {
-            RoleId::Wizard => (25, 25, vec![(SpellKind::ForceBolt, 20000)]),
-            RoleId::Healer => (20, 20, vec![(SpellKind::CureLightWounds, 20000)]),
-            RoleId::Knight | RoleId::Monk => (10, 10, Vec::new()),
-            _ => (5, 5, Vec::new()),
+        let known_spells = match config.role {
+            RoleId::Wizard => vec![(SpellKind::ForceBolt, 20000)],
+            RoleId::Healer => vec![(SpellKind::CureLightWounds, 20000)],
+            _ => Vec::new(),
         };
 
         // Spawn starter food in player's pack
@@ -514,11 +525,7 @@ impl SimulationWorld {
         let starting_skills = ruleset
             .role(config.role)
             .map(|r| r.skills.iter().copied().collect())
-            .unwrap_or_else(|| {
-                nethacked_data::starting_skills(config.role)
-                    .into_iter()
-                    .collect()
-            });
+            .unwrap_or_else(|| default_skills(config.role).into_iter().collect());
 
         let mut sim = Self {
             ruleset,
@@ -537,8 +544,8 @@ impl SimulationWorld {
             billing: BillingState::default(),
             player_gold,
             player_nutrition,
-            player_pw,
-            player_max_pw,
+            player_pw: 0,
+            player_max_pw: 0,
             known_spells,
             divine_state: nethacked_types::DivineState::default(),
             divine_protection: 0,
@@ -576,6 +583,10 @@ impl SimulationWorld {
             genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),
             progress: crate::progress::HeroProgress::default(),
+            ending: crate::end::EndState::new(player_gold),
+            moveloop: Default::default(),
+            #[cfg(feature = "oracle")]
+            replay: Default::default(),
         };
         for id in starting_items {
             let Some(item) = sim.arena.items.get(id) else {
@@ -591,7 +602,7 @@ impl SimulationWorld {
                 }
             }
         }
-        sim.init_hero_attributes();
+        sim.u_init();
         sim.recompute_hero_ac();
         sim
     }
@@ -1193,7 +1204,10 @@ impl SimulationWorld {
 
     /// Return the current hunger state based on nutrition points.
     pub fn hunger_state(&self) -> HungerState {
-        hunger_of_nutrition(self.player_nutrition, DEFAULT_PLAYER_CON)
+        hunger_of_nutrition(
+            self.player_nutrition,
+            self.acurr(crate::attributes::Attr::Con),
+        )
     }
 
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).
@@ -1298,18 +1312,13 @@ impl SimulationWorld {
         (visible_tiles, detected_monsters)
     }
 
-    /// Apply damage to the hero without underflow; marks death at 0 HP.
+    /// C `losehp(amount, cause, ...)` (hack.c) on the hero: "You die..." and
+    /// the end at 0 HP. A cause with its own article is `KILLED_BY`.
     pub fn damage_player(&mut self, amount: u32, cause: &str) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.hp = p.hp.saturating_sub(amount);
-            if p.hp == 0 && !p.is_dead {
-                p.is_dead = true;
-                events.push(GameEvent::LogMessage {
-                    text: format!("You die... killed by {cause}."),
-                });
-            }
-        }
+        let n = i32::try_from(amount).unwrap_or(i32::MAX);
+        let killer = self.poison_killer(cause);
+        self.losehp(n, killer, &mut events);
         events
     }
 
@@ -1437,8 +1446,8 @@ impl SimulationWorld {
         };
         let mut destination = None;
         for _ in 0..50 {
-            let x = self.rng.random_range(1..COLNO);
-            let y = self.rng.random_range(0..ROWNO);
+            let x = self.rn1((COLNO - 1) as u32, 1) as _;
+            let y = self.rn2(ROWNO as u32) as _;
             let coord = Coord::new_unchecked(x, y);
             if valid(self, coord) {
                 destination = Some(coord);
@@ -1476,7 +1485,7 @@ impl SimulationWorld {
             }
             let mut backup = None;
             for i in 0..candidates.len() {
-                let j = self.rng.random_range(0..candidates.len() - i);
+                let j = self.rn2((candidates.len() - i) as u32) as usize;
                 candidates.swap(i, i + j);
                 let coord = candidates[i];
                 if valid(self, coord) {
@@ -1523,7 +1532,7 @@ impl SimulationWorld {
         attacker_id: ActorId,
         events: &mut Vec<GameEvent>,
     ) {
-        if self.rng.random_range(0..2u32) == 0 {
+        if self.rn2(2) == 0 {
             self.steal_hero_gold(attacker, events);
         } else {
             let _ = self.steal_hero_item(attacker, attacker_id, events);
@@ -1580,12 +1589,12 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         // Death's touch: 3/20 chance of instant death if no magic resistance
-        let roll = self.rng.random_range(1..=20u32);
+        let roll = self.rnd(20);
         if roll >= 18 {
             if let Some(hero) = self.arena.actors.get(self.player_id) {
                 if !hero.intrinsics.magic_resistance {
                     say(events, "You feel your life force draining away...");
-                    self.damage_player(hero.hp, "touch of death");
+                    events.extend(self.damage_player(hero.hp, "the touch of death"));
                     return;
                 }
             }
@@ -1615,9 +1624,13 @@ impl SimulationWorld {
         });
 
         if !has_armor && !has_weapon {
-            if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
-                let heal = self.rng.random_range(1..=7u32);
-                hero.hp = (hero.hp + heal).min(hero.max_hp);
+            if self.arena.actors.get(self.player_id).is_some() {
+                let heal = self.rnd(7);
+                let mut full = false;
+                if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
+                    hero.hp = (hero.hp + heal).min(hero.max_hp);
+                    full = hero.hp == hero.max_hp;
+                }
                 say(
                     events,
                     &format!(
@@ -1625,8 +1638,10 @@ impl SimulationWorld {
                         capitalize(&attacker.name)
                     ),
                 );
-                if hero.hp == hero.max_hp && self.rng.random_range(1..=7u32) == 1 {
-                    hero.max_hp += 1;
+                if full && self.rnd(7) == 1 {
+                    if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
+                        hero.max_hp += 1;
+                    }
                     say(events, "You feel stronger!");
                 }
             }
@@ -1696,7 +1711,7 @@ pub fn maybe_half_phys(dmg: i32, half: bool) -> i32 {
 }
 
 /// C `svk.killer.format` values (`hack.h:602-604`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum KillerFormat {
     /// `KILLED_BY_AN`
     KilledByAn,
@@ -1720,8 +1735,8 @@ pub enum LoseHpOutcome {
     /// untouched (`rehumanize` -> `polyman`, `polyself.c:1367-1418`).
     Rehumanized,
     /// Unpolymorphed death (`hack.c:4282-4288`): "You die..." was emitted.
-    /// Terminal: the sim has no returning-lifesave branch. The killer is
-    /// returned, never persisted.
+    /// Terminal for the backfire; the caller ends the game with the killer
+    /// ([`SimulationWorld::end_after_backfire`]).
     Died {
         killer: String,
         format: KillerFormat,
@@ -1808,175 +1823,7 @@ impl SimulationWorld {
     }
 }
 
-/// C `AVAL` (attrib.c:486): exercise saturation bound.
-const AVAL: i32 = 50;
-
-/// Typed result of [`SimulationWorld::exercise_str_abuse`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum StrExerciseOutcome {
-    /// Polymorphed hero (attrib.c:496-497): no draw, no state change, no
-    /// encumbrance callback.
-    Polymorphed,
-    /// `abs(AEXE(A_STR)) >= AVAL` (attrib.c:499): no draw, no state change;
-    /// the encumbrance callback still ran.
-    Saturated,
-    /// Exactly one `rn2(2)` drawn; `AEXE(A_STR)` decreased by `roll`; the
-    /// encumbrance callback ran.
-    Drawn { roll: u32 },
-}
-
-impl SimulationWorld {
-    /// C `exercise(A_STR, FALSE)` (attrib.c:491-518) for the wand-backfire
-    /// call site (zap.c:2649) only. Unpolymorphed with
-    /// `abs(AEXE(A_STR)) < AVAL`: one `rn2(2)` from `self.rng`, subtracted
-    /// from `AEXE(A_STR)`; base/current strength is never changed. Then, on
-    /// every unpolymorphed path (`svm.moves > 0` always holds sim-side),
-    /// `encumber_msg()`. Emits no exercise message (`debugpline` is not a
-    /// gameplay log). Not wired into any gameplay path.
-    pub fn exercise_str_abuse(&mut self, events: &mut Vec<GameEvent>) -> StrExerciseOutcome {
-        use crate::progress::A_STR;
-        // attrib.c:496-497: no physical exercise while polymorphed.
-        if self.hero.polymorph.is_some() {
-            return StrExerciseOutcome::Polymorphed;
-        }
-        let before = self.progress.attr_exercise[A_STR];
-        let outcome = if i32::from(before).abs() < AVAL {
-            // attrib.c:509 FALSE arm: `AEXE(i) += -rn2(2)`.
-            let roll = self.rng.random_range(0..2u32);
-            self.progress.attr_exercise[A_STR] = before - i8::from(roll != 0);
-            StrExerciseOutcome::Drawn { roll }
-        } else {
-            StrExerciseOutcome::Saturated
-        };
-        // attrib.c:516-517.
-        self.encumber_msg(events);
-        outcome
-    }
-
-    /// C `encumber_msg()` (pickup.c:1978-2019): report a change of
-    /// `near_capacity()` (here [`Self::hero_encumbrance`]) since the last
-    /// report, then remember the new tier. `stagger()` is the fixed verb
-    /// "stagger" (the caller is never polymorphed). English only.
-    fn encumber_msg(&mut self, events: &mut Vec<GameEvent>) {
-        use nethacked_core::inventory::EncumbranceTier as Cap;
-        let newcap = self.hero_encumbrance();
-        let oldcap = self.progress.last_reported_encumbrance;
-        let text = if oldcap < newcap {
-            Some(match newcap {
-                Cap::Burdened => "Your movements are slowed slightly because of your load.",
-                Cap::Stressed => "You rebalance your load.  Movement is difficult.",
-                Cap::Strained => "You stagger under your heavy load.  Movement is very hard.",
-                Cap::Overtaxed => "You can barely move a handspan with this load!",
-                Cap::Overloaded | Cap::Unencumbered => {
-                    "You can't even move a handspan with this load!"
-                }
-            })
-        } else if oldcap > newcap {
-            match newcap {
-                Cap::Unencumbered => Some("Your movements are now unencumbered."),
-                Cap::Burdened => Some("Your movements are only slowed slightly by your load."),
-                Cap::Stressed => Some("You rebalance your load.  Movement is still difficult."),
-                Cap::Strained => Some("You stagger under your load.  Movement is still very hard."),
-                Cap::Overtaxed | Cap::Overloaded => None,
-            }
-        } else {
-            None
-        };
-        if let Some(text) = text {
-            say(events, text);
-        }
-        self.progress.last_reported_encumbrance = newcap;
-    }
-}
-
-/// [`SimulationWorld::hero_encumbrance`] over split borrows: the same
-/// ordinary-form capacity (stored Str/Con, live levitation) and top-level
-/// carried weight, for callers that cannot borrow the whole World.
-pub(crate) fn hero_encumbrance_parts(
-    items: &nethacked_arena::ItemStorage,
-    player: ActorId,
-    levitating: bool,
-    progress: &crate::progress::HeroProgress,
-) -> nethacked_core::inventory::EncumbranceTier {
-    use crate::progress::{A_CON, A_STR};
-    let capacity = nethacked_core::inventory::weight_cap(
-        nethacked_core::inventory::capacity_strength(progress.attr_base[A_STR]),
-        progress.attr_base[A_CON].clamp(3, 25),
-        levitating,
-        0,
-    );
-    nethacked_core::inventory::encumbrance_tier(
-        nethacked_arena::carried_weight(items, player),
-        capacity,
-    )
-}
-
-/// [`SimulationWorld::exercise_str_abuse`] over split borrows (C
-/// `exercise(A_STR, FALSE)`, attrib.c:491-518, wand backfire zap.c:2649):
-/// `polymorphed` is the live form after the damage, `tier` the current
-/// [`hero_encumbrance_parts`] after the wand's retirement. Same draw, state
-/// and events as the World method.
-pub(crate) fn exercise_str_abuse_parts(
-    polymorphed: bool,
-    progress: &mut crate::progress::HeroProgress,
-    rng: &mut impl Rng,
-    tier: nethacked_core::inventory::EncumbranceTier,
-    events: &mut Vec<GameEvent>,
-) -> StrExerciseOutcome {
-    use crate::progress::A_STR;
-    // attrib.c:496-497: no physical exercise while polymorphed.
-    if polymorphed {
-        return StrExerciseOutcome::Polymorphed;
-    }
-    let before = progress.attr_exercise[A_STR];
-    let outcome = if i32::from(before).abs() < AVAL {
-        // attrib.c:509 FALSE arm: `AEXE(i) += -rn2(2)`.
-        let roll = rng.random_range(0..2u32);
-        progress.attr_exercise[A_STR] = before - i8::from(roll != 0);
-        StrExerciseOutcome::Drawn { roll }
-    } else {
-        StrExerciseOutcome::Saturated
-    };
-    // attrib.c:516-517.
-    encumber_msg_parts(progress, tier, events);
-    outcome
-}
-
-/// `encumber_msg` (pickup.c:1978-2019) over split borrows; the message
-/// table duplicates [`SimulationWorld::encumber_msg`].
-fn encumber_msg_parts(
-    progress: &mut crate::progress::HeroProgress,
-    newcap: nethacked_core::inventory::EncumbranceTier,
-    events: &mut Vec<GameEvent>,
-) {
-    use nethacked_core::inventory::EncumbranceTier as Cap;
-    let oldcap = progress.last_reported_encumbrance;
-    let text = if oldcap < newcap {
-        Some(match newcap {
-            Cap::Burdened => "Your movements are slowed slightly because of your load.",
-            Cap::Stressed => "You rebalance your load.  Movement is difficult.",
-            Cap::Strained => "You stagger under your heavy load.  Movement is very hard.",
-            Cap::Overtaxed => "You can barely move a handspan with this load!",
-            Cap::Overloaded | Cap::Unencumbered => "You can't even move a handspan with this load!",
-        })
-    } else if oldcap > newcap {
-        match newcap {
-            Cap::Unencumbered => Some("Your movements are now unencumbered."),
-            Cap::Burdened => Some("Your movements are only slowed slightly by your load."),
-            Cap::Stressed => Some("You rebalance your load.  Movement is still difficult."),
-            Cap::Strained => Some("You stagger under your load.  Movement is still very hard."),
-            Cap::Overtaxed | Cap::Overloaded => None,
-        }
-    } else {
-        None
-    };
-    if let Some(text) = text {
-        say(events, text);
-    }
-    progress.last_reported_encumbrance = newcap;
-}
-
-fn say(events: &mut Vec<GameEvent>, text: &str) {
+pub(crate) fn say(events: &mut Vec<GameEvent>, text: &str) {
     events.push(GameEvent::LogMessage {
         text: text.to_string(),
     });
@@ -2307,6 +2154,7 @@ mod b1_pre_exercise_parts_tests {
                             &mut world.progress,
                             &mut world.rng,
                             tier,
+                            world.locale,
                             &mut events,
                         );
                         let case = format!("poly {polymorphed} aexe {aexe} {oldcap:?}->{newcap:?}");

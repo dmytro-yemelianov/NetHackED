@@ -3,9 +3,7 @@
 
 use crate::keys::map_ukrainian_key;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use nethacked_agent::{Answer, MenuItem, MenuMode, PromptKind};
-use nethacked_data::commands::DIRECTION_KEYS;
-use nethacked_sim::Direction;
+use nethacked_agent::{direction_for_key, Answer, MenuItem, MenuMode, PromptKind};
 
 /// The C key a press stands for: Ctrl+letter is `letter & 0x1f`, Alt+letter is
 /// `letter | 0x80`, arrows are `hjkl`. The Ukrainian layout is mapped first,
@@ -64,7 +62,8 @@ pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
             items,
             mode: MenuMode::One,
         } => menu_step(items, c),
-        PromptKind::Menu { .. } => PromptStep::Answer(Answer::Cancel),
+        // A page is drawn by the app (`modals::show_page`); the answer is Cancel.
+        PromptKind::Menu { .. } | PromptKind::Page { .. } => PromptStep::Answer(Answer::Cancel),
     }
 }
 
@@ -91,21 +90,19 @@ fn item_step(c: Option<char>) -> PromptStep {
 
 // C: cmd.c getdir
 fn direction_step(c: Option<char>) -> PromptStep {
-    let dir = match c {
-        Some('.') | Some('s') => Direction::None,
-        Some('?') => return PromptStep::Ignore,
-        Some(c) => match DIRECTION_KEYS.iter().find(|(key, _)| *key == c) {
-            Some((_, dir)) => *dir,
-            None => return PromptStep::Answer(Answer::Cancel),
-        },
-        None => return PromptStep::Answer(Answer::Cancel),
-    };
-    PromptStep::Answer(Answer::Direction(dir))
+    match c {
+        Some('?') => PromptStep::Ignore,
+        Some(c) => {
+            PromptStep::Answer(direction_for_key(c).map_or(Answer::Cancel, Answer::Direction))
+        }
+        None => PromptStep::Answer(Answer::Cancel),
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nethacked_sim::Direction;
 
     fn k(c: char) -> KeyEvent {
         KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)
@@ -220,8 +217,15 @@ mod tests {
     }
 
     #[test]
+    fn dot_and_s_answer_self() {
+        let own = answer(Answer::Direction(Direction::None));
+        assert_eq!(direction_step(Some('.')), own);
+        assert_eq!(direction_step(Some('s')), own);
+    }
+
+    #[test]
     fn direction_keys_come_from_the_generated_table() {
-        for (key, dir) in DIRECTION_KEYS {
+        for (key, dir) in nethacked_data::commands::DIRECTION_KEYS {
             assert_eq!(direction_step(Some(*key)), answer(Answer::Direction(*dir)));
         }
     }

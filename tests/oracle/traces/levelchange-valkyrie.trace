@@ -1,0 +1,123 @@
+# scenario: levelchange-valkyrie
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 15
+# Co: 18
+# In: 8
+# Wi: 8
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: levelchange-valkyrie.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18
+# end-Dx: 15
+# end-Co: 18
+# end-In: 8
+# end-Wi: 8
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 19
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 1
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key #
+cmd ext levelchange
+ask To what experience level do you want to be set?
+cmd line 14
+msg You feel more experienced.
+rng rnd(8)=6 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(5)=2 @newpw exper.c:64
+msg Welcome to experience level 2.
+msg You feel more experienced.
+rng rnd(8)=2 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(5)=2 @newpw exper.c:64
+msg Welcome to experience level 3.
+msg You feel stealthy!
+msg You feel more experienced.
+rng rnd(8)=3 @newhp attrib.c:1101
+rng rnd(2)=2 @newhp attrib.c:1103
+rng rn2(5)=4 @newpw exper.c:64
+msg Welcome to experience level 4.
+msg You feel more experienced.
+rng rnd(8)=5 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(5)=1 @newpw exper.c:64
+msg Welcome to experience level 5.
+msg You feel more experienced.
+rng rnd(8)=1 @newhp attrib.c:1101
+rng rnd(2)=2 @newhp attrib.c:1103
+rng rn2(5)=3 @newpw exper.c:64
+msg Welcome to experience level 6.
+msg You feel more experienced.
+rng rnd(8)=7 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(5)=4 @newpw exper.c:64
+msg Welcome to experience level 7.
+msg You feel quick!
+msg You feel more experienced.
+rng rnd(8)=6 @newhp attrib.c:1101
+rng rnd(2)=2 @newhp attrib.c:1103
+rng rn2(5)=1 @newpw exper.c:64
+msg Welcome to experience level 8.
+msg You feel more experienced.
+rng rnd(8)=4 @newhp attrib.c:1101
+rng rnd(2)=1 @newhp attrib.c:1103
+rng rn2(5)=1 @newpw exper.c:64
+msg Welcome to experience level 9.
+msg You feel more experienced.
+rng rnd(8)=2 @newhp attrib.c:1101
+rng rnd(2)=2 @newhp attrib.c:1103
+rng rn2(5)=4 @newpw exper.c:64
+msg Welcome to experience level 10.
+msg You feel more experienced.
+rng rn2(5)=3 @newpw exper.c:64
+msg Welcome to experience level 11.
+msg You feel more experienced.
+rng rn2(5)=0 @newpw exper.c:64
+msg Welcome to experience level 12.
+msg You feel more experienced.
+rng rn2(5)=4 @newpw exper.c:64
+msg Welcome to experience level 13.
+msg You feel more experienced.
+rng rn2(5)=1 @newpw exper.c:64
+msg Welcome to experience level 14.
+cmd key #
+cmd ext levelchange
+ask To what experience level do you want to be set?
+cmd line 1
+msg Farvel level 14.
+msg Farvel level 13.
+msg Farvel level 12.
+msg Farvel level 11.
+msg Farvel level 10.
+msg Farvel level 9.
+msg Farvel level 8.
+msg Farvel level 7.
+msg You feel slow!
+msg Farvel level 6.
+msg Farvel level 5.
+msg Farvel level 4.
+msg Farvel level 3.
+msg You feel less stealthy!
+msg Farvel level 2.

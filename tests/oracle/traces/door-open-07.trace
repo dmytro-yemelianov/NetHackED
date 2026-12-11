@@ -1,0 +1,49 @@
+# scenario: door-open-07
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/03
+# Dx: 15
+# Co: 14
+# In: 9
+# Wi: 8
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: door-open.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/03
+# end-Dx: 15
+# end-Co: 14
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key o
+ask In what direction?
+cmd yn l
+rng rnl(20)=16 @doopen_indir lock.c:904
+rng rn2(19)=16 @exercise attrib.c:509
+msg The door resists!
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=64 @moveloop_core allmain.c:360

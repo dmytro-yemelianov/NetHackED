@@ -1,0 +1,11 @@
+; quit-dywypi: #quit, confirm, answer n to wizard mode's "Dump core?" and
+; y to every DYWYPI question
+setup
+probe
+log on
+key #
+ext quit
+yn y
+yn n
+yn-default y
+repeat 20 key s

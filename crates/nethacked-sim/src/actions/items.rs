@@ -1,4 +1,4 @@
-//! Item usage: Quaff potions, Read scrolls/spellbooks, Eat food, Cast spells, Zap wands, Dip in water.
+//! Item usage: Quaff potions, Read scrolls/spellbooks, Cast spells, Zap wands, Dip in water.
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
@@ -7,6 +7,7 @@ use nethacked_dungeon::trace_beam_path;
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::{Rng, RngCore};
 
+use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -42,8 +43,8 @@ impl SimulationWorld {
     fn draw_enchant(&mut self, draw: nethacked_core::EnchantDraw) -> u32 {
         match draw {
             nethacked_core::EnchantDraw::None => 0,
-            nethacked_core::EnchantDraw::Rn2(n) => self.rng.random_range(0..n.max(1)),
-            nethacked_core::EnchantDraw::Rnd(n) => self.rng.random_range(1..=n.max(1)),
+            nethacked_core::EnchantDraw::Rn2(n) => self.rn2(n.max(1)),
+            nethacked_core::EnchantDraw::Rnd(n) => self.rnd(n.max(1)),
         }
     }
 
@@ -350,7 +351,7 @@ impl SimulationWorld {
                                 "You quaff the potion of acid. It burns, but you feel less stiff!"
                                     .into(),
                         });
-                    } else {
+                    } else if !self.quaff_attribute_potion(&item, &mut events) {
                         events.push(GameEvent::LogMessage {
                             text: format!("You quaff the {}. It tastes like water.", item.name),
                         });
@@ -531,17 +532,17 @@ impl SimulationWorld {
                                 if nethacked_core::artifacts_wands::recharge_needs_explosion_roll(
                                     recharges, is_wishing,
                                 ) {
-                                    self.rng.random_range(0..343u32)
+                                    self.rn2(343)
                                 } else {
                                     0
                                 };
                             let rn5 = if lim > 1 && item.buc != Buc::Cursed {
-                                self.rng.random_range(0..5u32)
+                                self.rn2(5)
                             } else {
                                 0
                             };
                             let rnd_roll = if lim > 1 && item.buc == Buc::Uncursed {
-                                self.rng.random_range(1..=(lim - 4 + rn5))
+                                self.rnd(lim - 4 + rn5) as _
                             } else {
                                 1
                             };
@@ -560,7 +561,7 @@ impl SimulationWorld {
                                     self.arena.destroy_item(wid);
                                     // read.c:763 wand_explode(obj, rnd(lim)); :2420-2445 dmg = d(n, k)
                                     // with n = max(2, spe + chg).
-                                    let chg = self.rng.random_range(1..=lim);
+                                    let chg = self.rnd(lim) as _;
                                     let dice = nethacked_core::artifacts_wands::wand_explode_dice(
                                         charges as i32,
                                         chg,
@@ -568,21 +569,17 @@ impl SimulationWorld {
                                     let k = nethacked_core::artifacts_wands::wand_explode_die_size(
                                         &wand_name,
                                     );
-                                    let dmg: i32 = (0..dice)
-                                        .map(|_| self.rng.random_range(1..=k) as i32)
-                                        .sum();
-                                    if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                        p.hp = p.hp.saturating_sub(dmg.max(0) as u32);
-                                        if p.hp == 0 {
-                                            p.is_dead = true;
-                                        }
-                                    }
+                                    let dmg: i32 = (0..dice).map(|_| self.rnd(k) as i32).sum();
                                     events.push(GameEvent::LogMessage {
                                         text: nethacked_i18n::Messages::wand_exploded(
                                             &wand_name,
                                             self.locale,
                                         ),
                                     });
+                                    let half = self.hero_has_half_physical_damage();
+                                    let dmg = crate::world::maybe_half_phys(dmg, half);
+                                    let killer = Killer::an(crate::world::EXPLODING_WAND_KILLER);
+                                    self.losehp(dmg, killer, &mut events);
                                 }
                                 nethacked_types::RechargeResult::Success(new_w) => {
                                     if let Some(w_mut) = self.arena.items.get_mut(wid) {
@@ -750,109 +747,6 @@ impl SimulationWorld {
         } else {
             events.push(GameEvent::LogMessage {
                 text: "You have no such scroll or book to read.".into(),
-            });
-        }
-        events
-    }
-
-    pub(crate) fn handle_eat(&mut self, idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
-        if idx < carried.len() {
-            let item_id = carried[idx];
-            let item = self.arena.items.get(item_id).cloned();
-            if let Some(item) = item {
-                if item.class == ItemClass::Food {
-                    self.arena.destroy_item(item_id);
-                    // Catalog `oc_nutrition` (objects.h FOOD); corpses (catalog 0, C takes it
-                    // from the monster) and uncatalogued food keep the flat 400.
-                    let nut_gain = match self.ruleset.item(&item.name) {
-                        Some(a) if a.nutrition > 0 => a.nutrition as i32,
-                        _ => {
-                            if item.name.contains("ration") {
-                                800
-                            } else if item.name.contains("apple") {
-                                50
-                            } else {
-                                400 // corpse
-                            }
-                        }
-                    };
-                    self.player_nutrition = (self.player_nutrition + nut_gain).min(2000);
-
-                    let is_meat = self
-                        .ruleset
-                        .item(&item.name)
-                        .map(|i| i.is_meat())
-                        .unwrap_or_else(|| item.name.contains("corpse"));
-                    if is_meat {
-                        nethacked_core::conducts::record_eat_meat(&mut self.conducts);
-                        let corpse_race = item.corpse_race.as_deref().unwrap_or("unknown");
-                        if nethacked_core::nutrition::is_cannibalism(corpse_race, "human") {
-                            events.push(GameEvent::LogMessage {
-                                text: "You cannibal! You feel deeply ashamed.".into(),
-                            });
-                        }
-                        if nethacked_core::nutrition::is_corpse_tainted(
-                            item.corpse_age,
-                            item.rot_threshold,
-                        ) {
-                            events.push(GameEvent::LogMessage {
-                                text: "Ugh, this corpse is tainted!".into(),
-                            });
-                        }
-
-                        let monster_name = item.name.replace(" corpse", "");
-                        if let Some(intrinsic) =
-                            nethacked_core::nutrition::intrinsic_from_corpse(&monster_name)
-                        {
-                            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                match intrinsic.as_str() {
-                                    "fire_resistance" => p.intrinsics.fire_resistance = true,
-                                    "cold_resistance" => p.intrinsics.cold_resistance = true,
-                                    "shock_resistance" => p.intrinsics.shock_resistance = true,
-                                    "poison_resistance" => p.intrinsics.poison_resistance = true,
-                                    "sleep_resistance" => p.intrinsics.sleep_resistance = true,
-                                    "telepathy" => p.intrinsics.telepathy = true,
-                                    "see_invisible" => p.intrinsics.see_invisible = true,
-                                    _ => {}
-                                }
-                            }
-                            events.push(GameEvent::LogMessage {
-                                text: format!("You gained {intrinsic}!"),
-                            });
-                        }
-
-                        if item.name.contains("lizard") {
-                            nethacked_core::afflictions::cure_petrification(&mut self.hero);
-                            events.push(GameEvent::LogMessage {
-                                text: "You eat the lizard corpse. You feel limber!".into(),
-                            });
-                        } else if item.name.contains("ant")
-                            || item.name.contains("kobold")
-                            || item.name.contains("orc")
-                        {
-                            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                p.intrinsics.poison_resistance = true;
-                            }
-                            events.push(GameEvent::LogMessage {
-                                text: "You feel a healthy warmth suffuse your body! You gained Poison Resistance!".into(),
-                            });
-                        }
-                    }
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You eat the {}. Delicious!", item.name),
-                    });
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: "That is not edible!".into(),
-                    });
-                }
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "You have nothing to eat in that slot.".into(),
             });
         }
         events

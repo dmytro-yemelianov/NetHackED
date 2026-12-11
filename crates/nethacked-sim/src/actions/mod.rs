@@ -17,14 +17,25 @@ pub mod wand;
 pub(crate) mod wand_legacy;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
-use rand::Rng;
+use nethacked_types::Coord;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// Step the simulation with a player action, processing subsequent monster turns.
+    /// Step the simulation with a player action, processing subsequent
+    /// monster turns. An occupation it starts (a meal; a search or rest
+    /// with `moveloop.multi` set to its count) runs here a move at a time
+    /// until it ends or is interrupted.
     pub fn step_player_action(&mut self, action: ActionAst) -> Vec<GameEvent> {
+        self.begin_command(&action);
+        let mut events = self.act(action);
+        self.run_occupation(&mut events);
+        events
+    }
+
+    /// One command of the hero and the turns it takes.
+    pub(crate) fn act(&mut self, action: ActionAst) -> Vec<GameEvent> {
         if matches!(action, ActionAst::Pay) && self.billing_settlement_deferred() {
             return Vec::new();
         }
@@ -34,24 +45,30 @@ impl SimulationWorld {
             return events;
         };
 
-        if player.is_dead {
+        if player.is_dead || self.ending.game.is_some() {
             return events;
         }
 
-        self.reconcile_equipment();
-        let energy_before = self.scheduler.hero_energy;
-        let turn_before = self.scheduler.turn;
+        let start = self.begin_hero_action();
+        let action = self.redirect_action(action);
+        let movement_action = matches!(action, ActionAst::Move(_));
+        self.dispatch(action, &mut events);
+        self.end_hero_action(start, movement_action, &mut events);
+        events
+    }
 
+    /// C multi < 0 turns the command into waiting; a confused or stunned
+    /// hero's move picks a random direction.
+    fn redirect_action(&mut self, action: ActionAst) -> ActionAst {
         // C multi < 0 (fall_asleep, paralysis): the hero cannot act this turn.
-        let action =
-            if self.hero.afflictions.transient.helpless > 0 || self.equipment.dressing.is_some() {
-                ActionAst::Wait
-            } else {
-                action
-            };
+        let action = if self.hero_helpless() {
+            ActionAst::Wait
+        } else {
+            action
+        };
         // Released C domove refuses overload before impaired_movement
         // (hack.c:2730,2747); a refused move must not draw a direction.
-        let action = match action {
+        match action {
             ActionAst::Move(_)
                 if self.hero_encumbrance()
                     != nethacked_core::inventory::EncumbranceTier::Overloaded
@@ -68,12 +85,14 @@ impl SimulationWorld {
                     D::West,
                     D::NorthWest,
                 ];
-                ActionAst::Move(DIRS[self.rng.random_range(0..DIRS.len())])
+                ActionAst::Move(DIRS[self.rn2(DIRS.len() as u32) as usize])
             }
             other => other,
-        };
+        }
+    }
 
-        let movement_action = matches!(action, ActionAst::Move(_));
+    /// Runs one command: moves, doors, fights, stairs and the pack.
+    fn dispatch(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
         match action {
             ActionAst::Move(dir) => events.extend(self.handle_move(dir)),
             ActionAst::OpenDoor(coord) => events.extend(self.handle_open_door(coord)),
@@ -99,9 +118,16 @@ impl SimulationWorld {
                 item_index,
                 into_water,
             } => events.extend(self.handle_dip(item_index, into_water)),
+            other => self.dispatch_use(other, events),
+        }
+    }
+
+    /// Runs one command: using items, magic, prayer, shops and the rest.
+    fn dispatch_use(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
+        match action {
             ActionAst::Quaff(idx) => events.extend(self.handle_quaff(idx)),
             ActionAst::Read(idx) => events.extend(self.handle_read(idx)),
-            ActionAst::Eat(idx) => events.extend(self.handle_eat(idx)),
+            ActionAst::Eat(idx) => events.extend(self.doeat(idx)),
             ActionAst::Cast { spell_index, dir } => {
                 events.extend(self.handle_cast(spell_index, dir))
             }
@@ -130,60 +156,59 @@ impl SimulationWorld {
             ActionAst::Fire(dir) => events.extend(self.handle_fire(dir)),
             ActionAst::Mount(actor_id) => events.extend(self.handle_mount(actor_id)),
             ActionAst::Dismount => events.extend(self.handle_dismount()),
-            ActionAst::Search => {
-                let mut found = false;
-                for neighbor in self
-                    .arena
-                    .actors
-                    .get(self.player_id)
-                    .unwrap()
-                    .coord
-                    .neighbors()
-                {
-                    if let Some(trap) = self.level.traps.get_mut(&neighbor) {
-                        if trap.state == nethacked_types::TrapState::Hidden {
-                            trap.state = nethacked_types::TrapState::Revealed;
-                            events.push(GameEvent::LogMessage {
-                                text: format!("You find a {:?} trap!", trap.trap_type),
-                            });
-                            found = true;
-                        }
-                    }
-                }
-                if !found {
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::search_nothing(self.locale).into(),
-                    });
-                }
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-            ActionAst::Untrap(coord) => {
-                if let Some(trap) = self.level.traps.get_mut(&coord) {
-                    if nethacked_core::traps::disarm_trap(trap) {
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::trap_disarmed(self.locale).into(),
-                        });
-                    } else {
-                        let text = if self.locale == nethacked_i18n::Locale::Uk {
-                            "Пастку вже знешкоджено."
-                        } else {
-                            "The trap is already disarmed."
-                        };
-                        events.push(GameEvent::LogMessage { text: text.into() });
-                    }
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::no_trap(self.locale).into(),
-                    });
-                }
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
+            ActionAst::Search => events.extend(self.handle_search()),
+            ActionAst::Untrap(coord) => self.handle_untrap(coord, events),
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
+            other => debug_assert!(false, "{other:?} belongs to dispatch"),
         }
+    }
 
-        let spent_time = self.scheduler.hero_energy != energy_before;
+    /// `#untrap` on a known trap.
+    fn handle_untrap(&mut self, coord: Coord, events: &mut Vec<GameEvent>) {
+        if let Some(trap) = self.level.traps.get_mut(&coord) {
+            if nethacked_core::traps::disarm_trap(trap) {
+                events.push(GameEvent::LogMessage {
+                    text: nethacked_i18n::Messages::trap_disarmed(self.locale).into(),
+                });
+            } else {
+                let text = if self.locale == nethacked_i18n::Locale::Uk {
+                    "Пастку вже знешкоджено."
+                } else {
+                    "The trap is already disarmed."
+                };
+                events.push(GameEvent::LogMessage { text: text.into() });
+            }
+        } else {
+            events.push(GameEvent::LogMessage {
+                text: nethacked_i18n::Messages::no_trap(self.locale).into(),
+            });
+        }
+        self.scheduler.hero_act(NORMAL_SPEED);
+    }
+
+    /// The hero's state before an action: equipment reconciled, then her
+    /// energy and the turn, for [`Self::end_hero_action`].
+    pub(crate) fn begin_hero_action(&mut self) -> (u32, u64) {
+        self.reconcile_equipment();
+        (self.scheduler.hero_energy, self.scheduler.turn)
+    }
+
+    /// C `multi < 0`: asleep, paralysed or busy with armour.
+    pub(crate) fn hero_helpless(&self) -> bool {
+        self.hero.afflictions.transient.helpless > 0 || self.equipment.dressing.is_some()
+    }
+
+    /// After the hero's action: the monsters' turns and the turn's ticks
+    /// when it took time, then the map, luck and the event log.
+    pub(crate) fn end_hero_action(
+        &mut self,
+        (energy_before, turn_before): (u32, u64),
+        movement_action: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let spent_time = self.scheduler.hero_energy != energy_before && self.ending.game.is_none();
 
         // Hero AC is derived state (C `find_ac`, `do_wear.c:2473-2507`): refresh it
         // once after any action so monster attacks this turn see the current worn
@@ -203,8 +228,6 @@ impl SimulationWorld {
 
         if spent_time {
             self.update_memory(); // the map as the hero sees it after the monsters move
-            self.divine_state.prayer_timeout =
-                nethacked_core::religion::tick_prayer_timeout(self.divine_state.prayer_timeout);
         }
 
         if self.scheduler.turn != turn_before
@@ -219,7 +242,30 @@ impl SimulationWorld {
         self.reconcile_equipment();
         self.recompute_hero_ac();
 
-        self.record_events(&events);
+        self.record_events(events);
+    }
+
+    fn handle_search(&mut self) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        self.dosearch0(&mut events);
+        self.scheduler.hero_act(NORMAL_SPEED);
         events
+    }
+
+    /// C `dosearch0`, the part Rust has: hidden traps next to the hero are
+    /// found (always, without C's `rnl(8)`). C has no line for nothing found.
+    // C: detect.c dosearch0
+    pub(crate) fn dosearch0(&mut self, events: &mut Vec<GameEvent>) {
+        let here = self.arena.actors[self.player_id].coord;
+        for neighbor in here.neighbors() {
+            if let Some(trap) = self.level.traps.get_mut(&neighbor) {
+                if trap.state == nethacked_types::TrapState::Hidden {
+                    trap.state = nethacked_types::TrapState::Revealed;
+                    events.push(GameEvent::LogMessage {
+                        text: format!("You find a {:?} trap!", trap.trap_type),
+                    });
+                }
+            }
+        }
     }
 }

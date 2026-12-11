@@ -1,7 +1,19 @@
 //! Texts of the command layer: the key map's help lines, the item-prompt
-//! words, and the prompts and refusals of the command arms.
+//! words, the prompts and refusals of the command arms, the greetings and
+//! the blind look.
 
-use crate::{Locale, Messages};
+use crate::{t_align, Locale, Messages};
+use nethacked_types::Alignment;
+
+/// C `read_engr_at`: a period after the text unless it ends in `.`, `!` or `?`.
+pub(crate) fn engraving_stop(text: &str) -> &'static str {
+    let ends = text.chars().count() >= 2 && text.ends_with(['.', '!', '?']);
+    if ends {
+        ""
+    } else {
+        "."
+    }
+}
 
 /// Ukrainian C `getobj` words, infinitives after "Що ви хочете".
 pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
@@ -47,11 +59,13 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "prevmsg" => "переглянути останні повідомлення гри",
         "puton" => "надіти прикрасу (каблучку, амулет тощо)",
         "quaff" => "випити щось",
+        "quit" => "вийти з гри без збереження",
         "quiver" => "обрати боєприпаси для сагайдака",
         "read" => "прочитати сувій або книгу заклять",
         "remove" => "зняти прикрасу (каблучку, амулет тощо)",
         "ride" => "сісти на осідланого скакуна або зійти з нього",
         "rub" => "потерти лампу або камінь",
+        "save" => "зберегти гру й вийти",
         "search" => "шукати пастки й потайні двері",
         "takeoff" => "зняти один обладунок",
         "untrap" => "знешкодити пастку",
@@ -236,6 +250,192 @@ impl Messages {
         match locale {
             Locale::En => name.into(),
             Locale::Uk => uk.into(),
+        }
+    }
+
+    /// C `save.c dosave`: the `y_n` before saving.
+    pub fn really_save(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Really save?",
+            Locale::Uk => "Справді зберегти?",
+        }
+    }
+
+    /// C `save.c dosave`: the line once the answer is yes.
+    pub fn saving(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Saving...",
+            Locale::Uk => "Збереження...",
+        }
+    }
+
+    /// C `save.c dosave`: `exit_nhwindows`' farewell after the save.
+    pub fn be_seeing_you(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Be seeing you...",
+            Locale::Uk => "До зустрічі...",
+        }
+    }
+
+    /// Bytes that are not a save of this format (C `version.c
+    /// check_version`: "Version mismatch for file").
+    pub fn save_unreadable(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Version mismatch for the save file.",
+            Locale::Uk => "Версія файла збереження не збігається.",
+        }
+    }
+
+    /// A save made under a rule pack the caller did not supply.
+    pub fn save_needs_pack(pack: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("The save file needs the rule pack \"{pack}\"."),
+            Locale::Uk => format!("Для файла збереження потрібен набір правил «{pack}»."),
+        }
+    }
+
+    /// C `role.c Hello(NULL)`: the greeting word of the hero's role.
+    pub fn hello(role: &str, locale: Locale) -> &'static str {
+        match (role, locale) {
+            ("Knight", Locale::En) => "Salutations",
+            ("Knight", Locale::Uk) => "Вітання",
+            ("Samurai", _) => "Konnichi wa",
+            ("Tourist", _) => "Aloha",
+            ("Valkyrie", _) => "Velkommen",
+            (_, Locale::En) => "Hello",
+            (_, Locale::Uk) => "Вітаю",
+        }
+    }
+
+    /// C `allmain.c welcome(FALSE)`: "%s %s, the%s, welcome back to NetHack!"
+    /// with the race word and the role name.
+    pub fn welcome_back(hello: &str, name: &str, race: &str, role: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{hello} {name}, the {race} {role}, welcome back to NetHack!"),
+            Locale::Uk => format!("{hello}, {name} — {role} ({race})! З поверненням до NetHack!"),
+        }
+    }
+
+    /// C `allmain.c welcome(TRUE)`: "%s %s, welcome to NetHack!  You are a%s."
+    /// with `align_str`, the gender adjective when C shows it (`female`), the
+    /// race adjective and the role name.
+    pub fn welcome_new_game(
+        hello: &str,
+        name: &str,
+        align: Alignment,
+        female: Option<bool>,
+        race: &str,
+        role: &str,
+        locale: Locale,
+    ) -> String {
+        let align = t_align(align, locale).to_lowercase();
+        match locale {
+            Locale::En => {
+                let sex = female.map_or("", |f| if f { " female" } else { " male" });
+                format!(
+                    "{hello} {name}, welcome to NetHack!  You are a {align}{sex} {race} {role}."
+                )
+            }
+            Locale::Uk => {
+                let sex = female.map_or("", |f| {
+                    if f {
+                        ", жінка"
+                    } else {
+                        ", чоловік"
+                    }
+                });
+                format!(
+                    "{hello}, {name}! Ласкаво просимо до NetHack!  \
+                     Ви — {role} ({race}{sex}), світогляд: {align}."
+                )
+            }
+        }
+    }
+
+    /// C `invent.c display_pickinv` with nothing carried.
+    pub fn not_carrying_anything(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Not carrying anything.",
+            Locale::Uk => "Ви нічого не несете.",
+        }
+    }
+
+    /// C `invent.c look_here`, blind: You("try to feel what is %s%s.");
+    /// `on` is C `surface`, `None` when the hero cannot reach the floor.
+    pub fn try_to_feel(on: Option<&str>, locale: Locale) -> String {
+        match (locale, on) {
+            (Locale::En, Some(on)) => format!("You try to feel what is lying here on the {on}."),
+            (Locale::En, None) => "You try to feel what is lying beneath you.".into(),
+            (Locale::Uk, Some(on)) => {
+                let on = crate::surface_uk(on);
+                format!("Ви намагаєтеся намацати, що лежить тут на {on}.")
+            }
+            (Locale::Uk, None) => "Ви намагаєтеся намацати, що лежить під вами.".into(),
+        }
+    }
+
+    /// C `look_here`, blind on an altar.
+    pub fn try_to_feel_here(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You try to feel what is here.",
+            Locale::Uk => "Ви намагаєтеся намацати, що тут є.",
+        }
+    }
+
+    /// C `look_here`, blind on ice.
+    pub fn try_to_feel_on_it(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You try to feel what is on it.",
+            Locale::Uk => "Ви намагаєтеся намацати, що на ньому лежить.",
+        }
+    }
+
+    /// C `look_here`, blind, when `can_reach_floor` fails.
+    pub fn cant_reach_it(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "But you can't reach it!",
+            Locale::Uk => "Але ви не можете до нього дотягнутися!",
+        }
+    }
+
+    /// C `look_here`, blind, one object: You("%s here %s.") with "feel".
+    pub fn you_feel_here(object: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You feel here {object}."),
+            Locale::Uk => format!("Ви намацуєте тут: {object}."),
+        }
+    }
+
+    /// C `look_here`, blind, window title for several objects.
+    pub fn things_you_feel_here(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Things that you feel here:",
+            Locale::Uk => "Ось що ви тут намацуєте:",
+        }
+    }
+
+    /// C `look_here`, blind, no objects.
+    pub fn feel_no_objects_here(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel no objects here.",
+            Locale::Uk => "Ви не намацуєте тут жодних речей.",
+        }
+    }
+
+    /// C `cmd.c get_count`: `Sprintf(qbuf, "Count: %ld", cnt)`.
+    pub fn count_prompt(count: u32, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Count: {count}"),
+            Locale::Uk => format!("Кількість: {count}"),
+        }
+    }
+
+    /// C `engrave.c read_engr_at`, blind: You("feel the words: \"%s\"%s").
+    pub fn you_feel_the_words(text: &str, locale: Locale) -> String {
+        let stop = engraving_stop(text);
+        match locale {
+            Locale::En => format!("You feel the words: \"{text}\"{stop}"),
+            Locale::Uk => format!("Ви намацуєте слова: \"{text}\"{stop}"),
         }
     }
 }

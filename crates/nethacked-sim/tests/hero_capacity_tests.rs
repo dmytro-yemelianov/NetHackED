@@ -8,6 +8,20 @@ use nethacked_types::Buc;
 use rand::RngCore;
 use std::sync::Arc;
 
+#[path = "support/turn.rs"]
+mod turn;
+
+/// The model `rng` advanced by the quiet hero turns `w` ran since `t0`.
+fn after_turns(
+    rng: &rand_chacha::ChaCha8Rng,
+    w: &SimulationWorld,
+    t0: u64,
+) -> rand_chacha::ChaCha8Rng {
+    let mut rng = rng.clone();
+    turn::hero_turns(&mut rng, w, t0, w.scheduler.turn - t0);
+    rng
+}
+
 const HERE: Coord = Coord::new_unchecked(10, 10);
 const EAST: Coord = Coord::new_unchecked(11, 10);
 
@@ -50,6 +64,7 @@ fn world() -> SimulationWorld {
     world.level.set_tile(EAST, Tile::Room);
     world.progress.attr_base[0] = 100;
     world.progress.attr_base[4] = 10;
+    turn::quiet(&mut world);
     world
 }
 
@@ -113,7 +128,8 @@ fn public_owned_pickup_drop_and_exact_lifting_boundary() {
     ] {
         let mut world = world();
         let item = owned_item(&mut world, weight, ItemLocation::Floor(HERE));
-        let mut expected_rng = world.rng.clone();
+        let expected_rng = world.rng.clone();
+        let t0 = world.scheduler.turn;
         let mut wait: SimulationWorld =
             serde_json::from_value(serde_json::to_value(&world).unwrap()).unwrap();
         wait.step_player_action(ActionAst::Wait);
@@ -136,7 +152,10 @@ fn public_owned_pickup_drop_and_exact_lifting_boundary() {
             assert_same_state(&world, &wait, "You are carrying too much to pick that up.");
         }
         if accepted {
-            assert_eq!(world.rng.next_u64(), expected_rng.next_u64());
+            assert_eq!(
+                world.rng.next_u64(),
+                after_turns(&expected_rng, &world, t0).next_u64()
+            );
             assert!(world.scheduler.turn > turn);
             world.step_player_action(ActionAst::Drop(0));
             assert_eq!(world.hero_carried_weight(), 0);

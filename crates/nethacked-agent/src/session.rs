@@ -1,10 +1,13 @@
 //! Interactive agent session managing game state, stepping, and inspections.
 
 use nethacked_data::roles::CharacterConfig;
+use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, Coord, GameEvent, SimulationWorld};
 
+use crate::ending::{game_over, EndContext};
 use crate::messages::{messages_for, MessageRing};
 use crate::observation::{ActorObservation, GameObservation, TileInspection};
+use crate::save::Greeting;
 use crate::screen::{screen_of, screen_with, Screen};
 
 /// High-level session managing an interactive agent interaction.
@@ -16,6 +19,10 @@ pub struct AgentSession {
     pub last_events: Vec<GameEvent>,
     /// The `^P` ring: every step's lines.
     pub(crate) ring: MessageRing,
+    /// Year, date and record for the end of the game ([`Self::set_end_context`]).
+    pub(crate) end_context: EndContext,
+    /// C `gc.command_count`: the digits typed before the next command.
+    pub(crate) count: u32,
 }
 
 impl AgentSession {
@@ -43,12 +50,14 @@ impl AgentSession {
         Self::from_world(world)
     }
 
-    fn from_world(mut world: SimulationWorld) -> Result<Self, String> {
+    pub(crate) fn from_world(mut world: SimulationWorld) -> Result<Self, String> {
         world.update_memory();
         Ok(Self {
             world,
             last_events: Vec::new(),
             ring: MessageRing::default(),
+            end_context: EndContext::default(),
+            count: 0,
         })
     }
 
@@ -87,12 +96,43 @@ impl AgentSession {
 
     /// Step the world once; return the step's lines, also kept in the ring.
     pub(crate) fn advance(&mut self, action: ActionAst) -> Vec<String> {
-        self.last_events = self.world.step_player_action(action);
-        let lines = messages_for(&self.last_events, self.world.locale);
-        for line in &lines {
-            self.ring.push(line.clone());
-        }
+        let lines = self.step_lines(action);
+        self.remember_lines(&lines);
         lines
+    }
+
+    /// Step the world once; return the step's lines.
+    pub(crate) fn step_lines(&mut self, action: ActionAst) -> Vec<String> {
+        self.last_events = self.world.step_player_action(action);
+        messages_for(&self.last_events, self.world.locale)
+    }
+
+    /// Keep one command's lines in the ring as C's top lines.
+    pub(crate) fn remember_lines(&mut self, lines: &[String]) {
+        self.ring.push_step(lines, self.world.locale);
+    }
+
+    /// C `allmain.c welcome(TRUE)`: the new game's greeting. C's line for a
+    /// hallucinating hero is left out: a new hero never is.
+    pub fn welcome(&self) -> Vec<String> {
+        let w = &self.world;
+        let g = Greeting::of(w);
+        let player = w.arena.actors.get(w.player_id);
+        let align = player.map_or(nethacked_types::Alignment::Neutral, |p| p.alignment);
+        let (race, role) = (&g.race, &g.role);
+        let line =
+            Messages::welcome_new_game(g.hello, g.name, align, g.female, race, role, w.locale);
+        vec![line]
+    }
+
+    /// tty `defmorestr`, localized.
+    pub fn more_label(&self) -> String {
+        Messages::more_label(self.world.locale).into()
+    }
+
+    /// C `invent.c display_pickinv` with nothing carried.
+    pub fn empty_inventory_text(&self) -> String {
+        Messages::not_carrying_anything(self.world.locale).into()
     }
 
     /// Reset to a fresh world (new game).
@@ -101,6 +141,7 @@ impl AgentSession {
         self.world.update_memory();
         self.last_events.clear();
         self.ring.clear();
+        self.count = 0;
         Ok(())
     }
 
@@ -147,7 +188,7 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
     let player_hp = player.map(|p| p.hp).unwrap_or(0);
     let player_max_hp = player.map(|p| p.max_hp).unwrap_or(0);
     let player_ac = player.map(|p| p.ac).unwrap_or(10);
-    let is_game_over = player.map(|p| p.is_dead).unwrap_or(true);
+    let is_game_over = game_over(world);
 
     let perception = world.compute_perception();
     let detected_monsters = &perception.1;

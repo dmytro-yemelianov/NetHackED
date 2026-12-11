@@ -4,7 +4,6 @@
 //! substitution, burial/contents and Rider/Ice families remain separate owners.
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 use nethacked_arena::ItemId;
-use rand::Rng;
 
 impl SimulationWorld {
     /// Expiry was consumed and reported before this callback. Unsupported
@@ -43,7 +42,7 @@ impl SimulationWorld {
                 self.normalize_revival_actor_allocator();
                 self.arena.spawn_actor(actor);
                 if self.arena.items[id].quantity > 1 {
-                    let _split_identity = self.rng.random_range(0..2u32);
+                    let _split_identity = self.rn2(2);
                     self.consume_split_timer_serials(target);
                     self.arena.items[id].quantity -= 1;
                 } else {

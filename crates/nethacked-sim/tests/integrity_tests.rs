@@ -35,6 +35,36 @@ fn arrow_trap_at_one_hp_kills_without_wrapping() {
     assert!(p.is_dead);
 }
 
+/// C trap.c: the arrow and dart traps hit through thitu(.., "arrow") and
+/// thitu(.., "little dart"), whose names are the killer (KILLED_BY_AN).
+#[test]
+fn arrow_and_dart_traps_kill_by_their_missile() {
+    for (trap_type, en, uk) in [
+        (TrapType::Arrow, "killed by an arrow", "убитий: стріла"),
+        (
+            TrapType::Dart,
+            "killed by a little dart",
+            "убитий: маленький дротик",
+        ),
+    ] {
+        let mut sim = SimulationWorld::new_with_seed(5);
+        let east = open_east(&mut sim);
+        let (id, state, coord) = (1, TrapState::Hidden, east);
+        let trap = TrapRecord {
+            id,
+            trap_type,
+            state,
+            coord,
+        };
+        sim.level.traps.insert(east, trap);
+        sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 1;
+        sim.step_player_action(ActionAst::Move(Direction::East));
+        assert_eq!(sim.killer_text().as_deref(), Some(en));
+        sim.set_locale(nethacked_types::Locale::Uk);
+        assert_eq!(sim.killer_text().as_deref(), Some(uk));
+    }
+}
+
 #[test]
 fn damage_player_saturates_and_marks_death() {
     let mut sim = SimulationWorld::new_with_seed(5);

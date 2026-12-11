@@ -8,7 +8,6 @@ use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{AiBehavior, MonsterSpeciesId};
 use nethacked_i18n::Messages;
 use nethacked_types::{AttackType, Buc, Coord, MonsterAbility, MonsterSpell};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -98,7 +97,7 @@ impl SimulationWorld {
         // C monmove.c:744-749: every fleeing monster draws rn2(40)
         // before teleport eligibility/restrictions, even when injured.
         if mon.is_fleeing
-            && self.rng.random_range(0..40u32) == 0
+            && self.rn2(40) == 0
             && self.ruleset.monster_for_actor(&mon).is_some_and(|def| {
                 def.has_flag("tport") && def.id != Some(MonsterSpeciesId::WIZARD_OF_YENDOR)
             })
@@ -109,7 +108,7 @@ impl SimulationWorld {
         }
         // C monmove.c:757-760: untimed fleeing can regain courage at
         // full HP; the new state otherwise drives the existing retreat AI.
-        if mon.is_fleeing && mon.hp == mon.max_hp && self.rng.random_range(0..25u32) == 0 {
+        if mon.is_fleeing && mon.hp == mon.max_hp && self.rn2(25) == 0 {
             mon.is_fleeing = false;
             self.arena.actors.get_mut(mon_id).unwrap().is_fleeing = false;
         }
@@ -293,7 +292,7 @@ impl SimulationWorld {
             })
             .collect();
         if !free.is_empty() {
-            let idx = self.rng.random_range(0..free.len());
+            let idx = self.rn2(free.len() as u32) as usize;
             self.move_monster(mon_id, mon.coord, free[idx], events);
         }
     }

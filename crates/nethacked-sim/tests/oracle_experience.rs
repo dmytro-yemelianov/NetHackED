@@ -1,0 +1,305 @@
+//! Replays the C traces of experience levels: `#levelchange` up to 14 and
+//! back (C: wizcmds.c wiz_level_change; exper.c pluslvl, losexp, newpw;
+//! attrib.c newhp, adjabil), the three potions of gain level (potion.c
+//! peffect_gain_level) and a wraith corpse (eat.c cpostfx); then starting HP
+//! and Pw (u_init.c), ranged kills and the saved level intrinsics.
+
+use nethacked_arena::{CorpseSpecies, ItemLocation, ItemRecord};
+use nethacked_sim::oracle::{self, Draw, Trace};
+use nethacked_sim::{ActionAst, Buc, CharacterConfig, Coord, GameEvent, ItemClass};
+use nethacked_sim::{Direction, Gender, MonsterSpeciesId, RaceId, RoleId, SimulationWorld, Tile};
+use nethacked_types::{Alignment, Locale};
+
+const HERE: Coord = Coord::new_unchecked(10, 5);
+
+/// C's draws without `eatcorpse`'s (eat.c) and the arrival spot's
+/// (mkmaze.c `place_lregion`), which Rust does not make yet.
+fn own_draws(t: &Trace) -> Vec<Draw> {
+    let own = |d: &Draw| !matches!(d.file(), "eat.c" | "mkmaze.c");
+    oracle::draws(t).into_iter().filter(own).collect()
+}
+
+/// The trace's hero alone at (10,5) on a lit floor, her state from the header.
+fn world(t: &Trace) -> SimulationWorld {
+    let role = match t.header["role"].as_str() {
+        "Wizard" => RoleId::Wizard,
+        _ => RoleId::Valkyrie,
+    };
+    let gender = match t.header["gender"].as_str() {
+        "male" => Gender::Male,
+        _ => Gender::Female,
+    };
+    let config = CharacterConfig {
+        name: "wizard".into(),
+        role,
+        race: RaceId::Human,
+        gender,
+        alignment: Alignment::Neutral,
+    };
+    let mut w = SimulationWorld::new_with_character(1, config);
+    w.set_locale(Locale::En);
+    let pid = w.player_id;
+    w.arena.actors.retain(|id, _| id == pid);
+    w.level.set_tile(HERE, Tile::Room);
+    w.arena.actors.get_mut(pid).unwrap().coord = HERE;
+    oracle::hero_from_header(&mut w, t);
+    w
+}
+
+fn carry(w: &mut SimulationWorld, name: &str, class: ItemClass, buc: Buc) -> usize {
+    let pid = w.player_id;
+    let corpse = name.ends_with("corpse");
+    let id = w.arena.spawn_item(ItemRecord {
+        definition: None,
+        saved_monster_traits: None,
+        artifact_id: None,
+        name: name.into(),
+        class,
+        weight: 20,
+        buc,
+        is_container: false,
+        is_bag_of_holding: false,
+        enchantment: 0,
+        erosion: 0,
+        proofed: false,
+        location: ItemLocation::CarriedBy(pid),
+        corpse_no_revive: false,
+        corpse_species: corpse.then(|| CorpseSpecies::Vanilla("WRAITH".into())),
+        is_ice_box: false,
+        corpse_race: None,
+        corpse_age: 0,
+        rot_threshold: 0,
+        recharged: 0,
+        quantity: 1,
+        poisoned: false,
+        locked: false,
+        trapped: false,
+        trap_known: false,
+    });
+    let idx = w.arena.items_carried_by(pid).iter().position(|&i| i == id);
+    idx.expect("carried")
+}
+
+fn lines(events: &[GameEvent]) -> Vec<String> {
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    events.iter().filter_map(line).collect()
+}
+
+/// HP, Pw, level, experience and depth against the trace's end state.
+fn check_end(name: &str, w: &SimulationWorld, t: &Trace) {
+    let p = &w.arena.actors[w.player_id];
+    let got = [
+        ("hp", p.hp as u64),
+        ("hpmax", p.max_hp as u64),
+        ("pw", w.player_pw as u64),
+        ("pwmax", w.player_max_pw as u64),
+        ("xl", p.level as u64),
+        ("exp", w.progress.exp),
+        ("dlvl", w.depth as u64),
+        ("moves", w.scheduler.turn),
+    ];
+    for (key, value) in got {
+        assert_eq!(value.to_string(), t.end[key], "{name}: {key}");
+    }
+}
+
+fn levelchange(name: &str) {
+    let t = oracle::load(name);
+    let mut w = world(&t);
+    w.attach_tape(own_draws(&t));
+    let mut events = w.wiz_level_change(14);
+    assert_eq!(
+        w.rank(),
+        if name.ends_with("wizard") {
+            "Enchanter"
+        } else {
+            "Warrior"
+        }
+    );
+    events.extend(w.wiz_level_change(1));
+    assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
+    assert_eq!(lines(&events), oracle::messages(&t), "{name}: messages");
+    check_end(name, &w, &t);
+}
+
+#[test]
+fn levelchange_valkyrie_gains_stealth_and_speed_and_loses_them() {
+    levelchange("levelchange-valkyrie");
+}
+
+#[test]
+fn levelchange_wizard_says_goodbye() {
+    levelchange("levelchange-wizard");
+}
+
+fn quaff(name: &str, buc: Buc, depth: usize) {
+    let t = oracle::load(name);
+    let mut w = world(&t);
+    w.depth = depth;
+    let idx = carry(&mut w, "potion of gain level", ItemClass::Potion, buc);
+    // The cursed potion's arrival spot is Rust's (no tape): its draws are
+    // not C's `place_lregion`.
+    if !oracle::draws(&t).iter().any(|d| d.file() == "mkmaze.c") {
+        w.attach_tape(own_draws(&t));
+    }
+    let events = w.step_player_action(ActionAst::Quaff(idx));
+    assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
+    assert_eq!(lines(&events), oracle::messages(&t), "{name}: messages");
+    check_end(name, &w, &t);
+}
+
+#[test]
+fn an_uncursed_potion_of_gain_level_gives_a_level() {
+    quaff("quaff-gain-level-uncursed", Buc::Uncursed, 1);
+}
+
+#[test]
+fn a_blessed_potion_of_gain_level_lands_within_the_level() {
+    quaff("quaff-gain-level-blessed", Buc::Blessed, 1);
+}
+
+#[test]
+fn a_cursed_potion_of_gain_level_lifts_the_hero_to_the_level_above() {
+    quaff("quaff-gain-level-cursed-dl2", Buc::Cursed, 2);
+}
+
+#[test]
+fn a_cursed_potion_of_gain_level_on_dl1_is_an_uneasy_feeling() {
+    let t = oracle::load("quaff-gain-level-uncursed");
+    let mut w = world(&t);
+    let idx = carry(
+        &mut w,
+        "potion of gain level",
+        ItemClass::Potion,
+        Buc::Cursed,
+    );
+    let events = w.step_player_action(ActionAst::Quaff(idx));
+    assert_eq!(lines(&events), ["You have an uneasy feeling."]);
+    assert_eq!(w.depth, 1);
+}
+
+#[test]
+fn a_wraith_corpse_gives_a_level() {
+    let t = oracle::load("eat-wraith");
+    let mut w = world(&t);
+    let idx = carry(&mut w, "wraith corpse", ItemClass::Food, Buc::Uncursed);
+    w.attach_tape(own_draws(&t));
+    let events = w.step_player_action(ActionAst::Eat(idx));
+    assert_eq!(w.tape_left(), 0, "eat-wraith: C draws Rust did not make");
+    // The meal's own lines ("This wraith corpse is gamey.") are not C yet.
+    let c = oracle::messages(&t);
+    assert!(lines(&events).ends_with(&c[1..]), "{:?}", lines(&events));
+    check_end("eat-wraith", &w, &t);
+}
+
+#[test]
+fn starting_hp_valkyrie_is_c() {
+    // C u_init: newhp() at level 0 is role infix 14 + human 2; newpw() 1 + 1.
+    let w = SimulationWorld::new_with_seed(5);
+    let p = &w.arena.actors[w.player_id];
+    assert_eq!((p.hp, p.max_hp), (16, 16));
+    assert_eq!((w.player_pw, w.player_max_pw), (2, 2));
+    assert_eq!(w.progress.hp_increments.first(), Some(&16));
+    // Wizard: 10 + 2 HP; Pw 4 + rnd(3) + 1, no `enermod` at level 0.
+    for seed in 0..8 {
+        let config = CharacterConfig {
+            role: RoleId::Wizard,
+            ..CharacterConfig::default()
+        };
+        let w = SimulationWorld::new_with_character(seed, config);
+        assert_eq!(w.arena.actors[w.player_id].max_hp, 12);
+        assert!((6..=8).contains(&w.player_max_pw), "{}", w.player_max_pw);
+    }
+    // Monk: 2 + rnd(2) + human 1 is 4..5, and her starting spellbook's spell
+    // (u_init.c ini_inv(M_spell[rn2(90) / 30])) lifts it to SPELL_LEV_PW(1).
+    for seed in 0..12 {
+        let config = CharacterConfig {
+            role: RoleId::Monk,
+            ..CharacterConfig::default()
+        };
+        let w = SimulationWorld::new_with_character(seed, config);
+        assert_eq!((w.player_pw, w.player_max_pw), (5, 5), "seed {seed}");
+    }
+}
+
+#[test]
+fn ranged_kill_gives_experience_once() {
+    let t = oracle::load("quaff-gain-level-uncursed");
+    let mut w = world(&t);
+    let idx = carry(&mut w, "dagger", ItemClass::Weapon, Buc::Uncursed);
+    w.hero.quivered_item = Some(w.arena.items_carried_by(w.player_id)[idx]);
+    let east = Coord::new_unchecked(11, 5);
+    w.level.set_tile(east, Tile::Room);
+    let newt = w.spawn_monster_near(MonsterSpeciesId::NEWT, east).unwrap();
+    let m = w.arena.actors.get_mut(newt).unwrap();
+    (m.coord, m.hp, m.level, m.ac) = (east, 1, 0, 8);
+    let events = w.step_player_action(ActionAst::Fire(Direction::East));
+    assert!(w.arena.actors[newt].is_dead, "{:?}", lines(&events));
+    // C experience(): 1 + m_lev^2 for a newt; u.urexp gains 4 per point.
+    assert_eq!((w.progress.exp, w.progress.urexp), (1, 4));
+}
+
+/// C experience() (exper.c): a giant eel (level 5, AC -1, speed 9; bite
+/// 3d6, touch 0d0 AD_WRAP) is 1 + 25 + 16 + 3 (AT_TUCH) + 5 (AD_WRAP) = 50,
+/// and 1000 more for its AD_WRAP attack as an S_EEL `if (!Amphibious)`:
+/// not for a hero who wears an amulet of magical breathing.
+#[test]
+fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
+    for breathing in [false, true] {
+        let t = oracle::load("quaff-gain-level-uncursed");
+        let mut w = world(&t);
+        if breathing {
+            let amulet = "amulet of magical breathing";
+            let idx = carry(&mut w, amulet, ItemClass::Amulet, Buc::Uncursed);
+            w.equipment.amulet = Some(w.arena.items_carried_by(w.player_id)[idx]);
+        }
+        let east = Coord::new_unchecked(11, 5);
+        w.level.set_tile(east, Tile::Room);
+        let eel = w
+            .spawn_monster_near(MonsterSpeciesId::GIANT_EEL, east)
+            .unwrap();
+        let m = w.arena.actors.get_mut(eel).unwrap();
+        (m.coord, m.hp, m.is_peaceful, m.level, m.ac) = (east, 1, false, 5, -1);
+        let urexp0 = w.progress.urexp;
+        for _ in 0..100 {
+            if w.arena.actors[eel].is_dead {
+                break;
+            }
+            let pid = w.player_id;
+            let hero = w.arena.actors.get_mut(pid).unwrap();
+            (hero.hp, hero.max_hp) = (500, 500);
+            (w.hero.base_hp, w.hero.base_max_hp) = (500, 500);
+            w.step_player_action(ActionAst::MeleeAttack(east));
+        }
+        assert!(w.arena.actors[eel].is_dead, "the eel lives");
+        let want = if breathing { 50 } else { 1050 };
+        // more_experienced: u.urexp gains 4 per point (pluslvl caps u.uexp).
+        assert_eq!(w.progress.urexp - urexp0, 4 * want, "breathing {breathing}");
+    }
+}
+
+#[test]
+fn level_intrinsics_are_saved_and_old_saves_load_without_them() {
+    let t = oracle::load("levelchange-valkyrie");
+    let mut w = world(&t);
+    w.wiz_level_change(3);
+    assert!(w.arena.actors[w.player_id].intrinsics.stealth);
+    assert_eq!(w.progress.level_intrinsics, ["stealth"]);
+    let mut v = serde_json::to_value(&w).unwrap();
+    let progress = v["progress"].as_object_mut().unwrap();
+    assert!(progress.remove("level_intrinsics").is_some());
+    let back: SimulationWorld = serde_json::from_value(v).unwrap();
+    assert!(back.progress.level_intrinsics.is_empty());
+    // A level loss takes only what experience gave.
+    w.wiz_level_change(2);
+    assert!(!w.arena.actors[w.player_id].intrinsics.stealth);
+    let mut w = world(&t);
+    w.arena.actors[w.player_id].intrinsics.stealth = true;
+    let events = w.wiz_level_change(3);
+    assert!(!lines(&events).iter().any(|l| l.contains("stealthy")));
+    w.wiz_level_change(2);
+    assert!(w.arena.actors[w.player_id].intrinsics.stealth);
+}

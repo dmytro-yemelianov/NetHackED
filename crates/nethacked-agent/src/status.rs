@@ -1,0 +1,275 @@
+//! The status lines (C `botl.c do_statusline1`, `do_statusline2`): the
+//! classic two lines and the fields they show.
+//!
+//! Gaps: a polymorphed hero keeps her own title, HP and `Xp` (C shows the
+//! form's name, HP and `HD`); the quest's `Home n` and the endgame's plane
+//! names show as `Dlvl`; `Strngl`, `FoodPois`, `TermIll`, `Deaf`, `Fly` and
+//! `Fainted` wait for the core to track them.
+
+use nethacked_core::nutrition::HungerState;
+use nethacked_data::roles::role_stats;
+use nethacked_i18n::{t_align, t_branch, Messages};
+use nethacked_sim::{attr_text, Attr, SimulationWorld};
+use nethacked_types::{Alignment, BranchId, Locale};
+use serde::{Deserialize, Serialize};
+
+use crate::session::AgentSession;
+
+/// The hero's status, as C's status lines show it; texts are localized.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Status {
+    /// "Hero the Stripling" (C `do_statusline1`).
+    pub title: String,
+    /// `attr_text(a, acurr(a))`, indexed by `Attr::index()` (C `A_STR`..`A_CHA`).
+    pub attrs: [String; 6],
+    pub align: String,
+    /// "Dlvl:1" (C `describe_level`).
+    pub dlvl: String,
+    pub gold: i64,
+    pub hp: i32,
+    pub hpmax: i32,
+    pub pw: i32,
+    pub pwmax: i32,
+    pub ac: i32,
+    pub xl: u32,
+    pub exp: i64,
+    pub turn: u64,
+    /// C `hu_stat[u.uhs]`; empty when not hungry.
+    pub hunger: String,
+    /// C `enc_stat[near_capacity()]`; empty when unencumbered.
+    pub encumbrance: String,
+    /// The other conditions C shows, in C's order (`Stone`, `Blind`, ...).
+    pub conditions: Vec<String>,
+}
+
+/// C `BOTL_NSIZ`: the longest name the first line shows.
+const BOTL_NSIZ: usize = 16;
+
+/// C `COLNO`: the width C fits the second line to.
+pub(crate) const COLNO: usize = 80;
+
+impl AgentSession {
+    /// The hero's status (C `botl.c`).
+    pub fn status(&self) -> Status {
+        status_of(self.world())
+    }
+
+    /// C's classic two status lines, fitted to `width` columns: `show_time`
+    /// is C's `time` option (`T:`), `show_exp` its `showexp` (`Xp:1/0`).
+    pub fn status_lines(&self, width: usize, show_time: bool, show_exp: bool) -> [String; 2] {
+        lines_of(self.world(), width, show_time, show_exp)
+    }
+}
+
+pub(crate) fn status_of(w: &SimulationWorld) -> Status {
+    let loc = w.locale;
+    let hero = w.arena.actors.get(w.player_id);
+    let (hp, hpmax, ac, xl) = hero.map_or((0, 0, 10, 1), |p| (p.hp, p.max_hp, p.ac, p.level));
+    let align = hero.map_or(Alignment::Neutral, |p| p.alignment);
+    let (fatal, others) = conditions(w);
+    let word = |c| Messages::status_condition(c, loc).to_string();
+    Status {
+        title: title(w),
+        attrs: Attr::ALL.map(|a| attr_text(a, w.acurr(a))),
+        align: t_align(align, loc).into(),
+        dlvl: describe_level(w).trim_end().into(),
+        gold: i64::from(w.player_gold),
+        hp: i32::try_from(hp).unwrap_or(i32::MAX),
+        hpmax: i32::try_from(hpmax).unwrap_or(i32::MAX),
+        pw: i32::try_from(w.player_pw).unwrap_or(i32::MAX),
+        pwmax: i32::try_from(w.player_max_pw).unwrap_or(i32::MAX),
+        ac,
+        xl,
+        exp: i64::try_from(w.progress.exp).unwrap_or(i64::MAX),
+        turn: w.scheduler.turn,
+        hunger: hunger(w).map_or_else(String::new, word),
+        encumbrance: encumbrance(w).map_or_else(String::new, word),
+        conditions: fatal.into_iter().chain(others).map(word).collect(),
+    }
+}
+
+// C: botl.c do_statusline1, do_statusline2. Trailing blanks are dropped (the
+// tty clears to the end of the line), then each line is cut to `width`.
+pub(crate) fn lines_of(w: &SimulationWorld, width: usize, time: bool, exp: bool) -> [String; 2] {
+    let s = status_of(w);
+    [line1(w, &s), line2(w, &s, width, time, exp)].map(|line| cut(&line, width))
+}
+
+// C: botl.c do_statusline1
+fn line1(w: &SimulationWorld, s: &Status) -> String {
+    let loc = w.locale;
+    let mut line = format!("{}  ", s.title);
+    let pad = max_rank_len(w, loc) + 15;
+    while line.chars().count() < pad {
+        line.push(' ');
+    }
+    let label = |c| Messages::status_label(c, loc);
+    let at = |a: Attr| &s.attrs[a.index()];
+    let attrs = [
+        ("St", Attr::Str),
+        ("Dx", Attr::Dex),
+        ("Co", Attr::Con),
+        ("In", Attr::Int),
+        ("Wi", Attr::Wis),
+        ("Ch", Attr::Cha),
+    ];
+    let attrs = attrs.map(|(c, a)| format!("{}:{}", label(c), at(a)));
+    format!("{line}{}  {}", attrs.join(" "), s.align)
+}
+
+// C: botl.c do_statusline2 (no `showvers`; the gold symbol is `$`)
+fn line2(w: &SimulationWorld, s: &Status, width: usize, time: bool, exp: bool) -> String {
+    let label = |c| Messages::status_label(c, w.locale);
+    let dloc = format!("{} $:{:<2}", describe_level(w), s.gold.clamp(0, 999_999));
+    let (hp, pw) = (s.hp.min(9999), s.pw.min(9999));
+    let (hpmax, pwmax) = (s.hpmax.min(9999), s.pwmax.min(9999));
+    let (hp_l, pw_l, ac_l) = (label("HP"), label("Pw"), label("AC"));
+    let hlth = format!(
+        "{hp_l}:{hp}({hpmax}) {pw_l}:{pw}({pwmax}) {ac_l}:{:<2}",
+        s.ac
+    );
+    let expr = if exp {
+        format!("{}:{}/{}", label("Xp"), s.xl, s.exp)
+    } else {
+        format!("{}:{}", label("Xp"), s.xl)
+    };
+    let tmmv = if time {
+        format!("{}:{}", label("T"), s.turn)
+    } else {
+        String::new()
+    };
+    let cond = condition_text(w, s);
+    let len = |p: &str| p.chars().count();
+    let (dln, hln, xln, tln, cln) = (len(&dloc), len(&hlth), len(&expr), len(&tmmv), len(&cond));
+    if dln + 1 + hln + 1 + xln + 1 + tln + 1 + cln <= width {
+        return format!("{dloc} {hlth} {expr} {tmmv} {cond}");
+    }
+    let line = if dln + 1 + hln + 1 + xln + 1 + cln <= width {
+        format!("{dloc} {hlth} {expr} {cond} {tmmv}")
+    } else if dln + 1 + hln + 1 + cln <= width {
+        format!("{dloc} {hlth} {cond} {expr} {tmmv}")
+    } else {
+        format!("{hlth} {cond} {dloc} {expr} {tmmv}")
+    };
+    mungspaces(&line)
+}
+
+/// C's condition text: each word after a space, hunger padded as C's
+/// `hu_stat[]` is.
+fn condition_text(w: &SimulationWorld, s: &Status) -> String {
+    let fatal = conditions(w).0.len();
+    let mut text = String::new();
+    for c in &s.conditions[..fatal] {
+        text.push_str(&format!(" {c}"));
+    }
+    if !s.hunger.is_empty() {
+        text.push_str(&format!(" {:<8}", s.hunger));
+    }
+    if !s.encumbrance.is_empty() {
+        text.push_str(&format!(" {}", s.encumbrance));
+    }
+    for c in &s.conditions[fatal..] {
+        text.push_str(&format!(" {c}"));
+    }
+    text
+}
+
+/// The conditions the core tracks, by C's word, in C's order: the fatal
+/// ones (shown before hunger and burden) and the others.
+fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'static str>) {
+    let hero = w.arena.actors.get(w.player_id);
+    let a = &w.hero.afflictions;
+    let t = &a.transient;
+    let blind = hero.is_some_and(|p| p.intrinsics.blind) || t.blinded > 0;
+    let lev = hero.is_some_and(|p| p.intrinsics.levitation);
+    let pick = |list: &[(bool, &'static str)]| {
+        list.iter().filter(|(on, _)| *on).map(|(_, c)| *c).collect()
+    };
+    let fatal = pick(&[
+        (a.petrification.is_some(), "Stone"),
+        (a.sliming.is_some(), "Slime"),
+    ]);
+    let others = pick(&[
+        (blind, "Blind"),
+        (t.stunned > 0, "Stun"),
+        (t.confused > 0, "Conf"),
+        (t.hallucinating > 0, "Hallu"),
+        (lev, "Lev"),
+        (w.hero.mount.is_some(), "Ride"),
+    ]);
+    (fatal, others)
+}
+
+/// C `hu_stat[u.uhs]`, unless not hungry.
+fn hunger(w: &SimulationWorld) -> Option<&'static str> {
+    Some(match w.hunger_state() {
+        HungerState::Satiated => "Satiated",
+        HungerState::Normal => return None,
+        HungerState::Hungry => "Hungry",
+        HungerState::Weak => "Weak",
+        HungerState::Fainting => "Fainting",
+        HungerState::Starved => "Starved",
+    })
+}
+
+/// C `enc_stat[near_capacity()]`, unless unencumbered.
+fn encumbrance(w: &SimulationWorld) -> Option<&'static str> {
+    use nethacked_core::inventory::EncumbranceTier as E;
+    Some(match w.hero_encumbrance() {
+        E::Unencumbered => return None,
+        E::Burdened => "Burdened",
+        E::Stressed => "Stressed",
+        E::Strained => "Strained",
+        E::Overtaxed => "Overtaxed",
+        E::Overloaded => "Overloaded",
+    })
+}
+
+/// C `do_statusline1`: the name, its first letter upper-cased and cut to
+/// `BOTL_NSIZ`, then the rank title.
+fn title(w: &SimulationWorld) -> String {
+    let hero = w.arena.actors.get(w.player_id);
+    let name: String = hero
+        .map_or("", |p| p.name.as_str())
+        .chars()
+        .take(BOTL_NSIZ)
+        .collect();
+    let mut chars = name.chars();
+    let name = match chars.next() {
+        Some(c) if c.is_ascii_lowercase() => c.to_ascii_uppercase().to_string() + chars.as_str(),
+        _ => name,
+    };
+    let rank = Messages::rank_title(w.rank(), w.locale);
+    Messages::status_title(&name, &rank, w.locale)
+}
+
+/// C `max_rank_sz`: the longest rank title of the hero's role, either gender.
+fn max_rank_len(w: &SimulationWorld, loc: Locale) -> usize {
+    let ranks = role_stats(&w.role_name).map_or(&[][..], |r| &r.ranks[..]);
+    let titles = ranks
+        .iter()
+        .flat_map(|r| [Some(r.male), r.female])
+        .flatten();
+    let lens = titles.map(|t| Messages::rank_title(t, loc).chars().count());
+    lens.max().unwrap_or(0)
+}
+
+/// C `describe_level(buf, 0)`: "Dlvl:%-2d"; Fort Ludios by its name.
+fn describe_level(w: &SimulationWorld) -> String {
+    let loc = w.locale;
+    match w.current_branch {
+        BranchId::FortLudios => t_branch(BranchId::FortLudios, loc).into(),
+        _ => format!("{}:{:<2}", Messages::status_label("Dlvl", loc), w.depth),
+    }
+}
+
+/// C `hacklib.c mungspaces`: runs of blanks to one, none at either end.
+fn mungspaces(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The line without trailing blanks, cut to `width` characters.
+fn cut(line: &str, width: usize) -> String {
+    let cut: String = line.chars().take(width).collect();
+    cut.trim_end().to_string()
+}

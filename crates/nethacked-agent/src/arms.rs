@@ -219,8 +219,28 @@ fn toward(
     act: impl Fn(Coord, Direction) -> ActionAst,
 ) -> Arm {
     match ask_direction(cmd, w.locale, answers)? {
-        Some(dir) => Ok(Plan::Act(act(neighbour(w, dir), dir))),
+        Some(dir) => match at_self(w, cmd, dir) {
+            Some(refusal) => Err(refusal),
+            None => Ok(Plan::Act(act(neighbour(w, dir), dir))),
+        },
         None => Err(refuse(cancel)),
+    }
+}
+
+/// C's answer when the direction leaves the hero where she is (`.`, `s`, and
+/// for kick and close also `<` and `>`). C's close spends the turn; here it
+/// passes none. Open (C switches to `#loot`) and untrap go on to the core.
+fn at_self(w: &SimulationWorld, cmd: &str, dir: Direction) -> Option<Reply> {
+    let loc = w.locale;
+    let level = matches!(dir, Direction::None | Direction::Up | Direction::Down);
+    match cmd {
+        // C: dokick.c dokick
+        "kick" if level => Some(refuse("")),
+        // C: dothrow.c throw_obj
+        "fire" if dir == Direction::None => Some(refuse(Messages::throw_at_yourself(loc))),
+        // C: lock.c doclose
+        "close" if level => Some(refuse(Messages::you_are_in_the_way(loc))),
+        _ => None,
     }
 }
 

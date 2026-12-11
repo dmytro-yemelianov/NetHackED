@@ -2,6 +2,20 @@
 //! rebaselined on 2026-10-06 for the user-approved C-correct sampled-HP migration.
 //! Arena runs were rebaselined again for approved item initialization/RNG draws.
 //! All three families were rebaselined on 2026-10-07 for user-approved P04-P10 gameplay.
+//! Arena runs and bestiary combat were rebaselined on 2026-12-10 for M2 S1a,
+//! the C end of the game (end.c done/done_in_by). All three families were
+//! rebaselined on 2026-12-10 for M2 S1c: C starting HP and Pw (u_init.c), the
+//! kill message before the level-up (mon.c xkilled) and C level changes.
+//! All three families were rebaselined on 2026-12-10 for M2 S2a, C's turn
+//! loop (allmain.c moveloop_core): the new game's seer turn draw, random
+//! monsters, hunger, regeneration, exercise and engraving wipe draws.
+//! Event logs were rebaselined on 2026-12-11 for M2 S2b: C's dosearch0 has
+//! no "You search the area but find nothing." line.
+//! All three families were rebaselined on 2026-12-11 for M2 repair R-sim: C's
+//! do_attack exercises Str (rn2(19)) on every swing, rubs the engraving under
+//! the hero, and hitum exercises Dex (rn2(19)) on a hit.
+//! Bestiary combat was rebaselined again for R-sim: a death by the stoning
+//! timer ends with C's "You are a statue.", not "You turn to stone...".
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -42,21 +56,21 @@ const DIRS: [Direction; 8] = [
 ];
 
 const EXPECTED_RUNS: [u64; 4] = [
-    2_228_682_572_056_874_257,
-    1_092_902_970_258_507_207,
-    13_826_362_149_808_501_255,
-    8_647_613_173_857_399_611,
+    2_002_571_013_208_659_482,
+    8_028_543_051_944_927_598,
+    15_304_993_156_298_427_668,
+    16_512_637_684_722_330_828,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
-    4_505_381_605_404_160_040,
-    16_404_326_233_539_671_115,
-    4_854_647_680_356_389_716,
-    5_243_846_113_459_432_278,
-    5_728_931_081_618_051_660,
-    15_473_132_434_245_572_347,
-    13_037_250_685_169_951_399,
-    10_846_450_416_020_385_359,
-    5_002_529_615_800_054_102,
+    2_115_202_361_416_643_783,
+    10_469_790_792_523_845_527,
+    10_912_896_380_293_054_114,
+    5_933_435_485_480_601_154,
+    12_946_544_351_353_438_426,
+    4_295_779_479_050_200_039,
+    7_851_423_927_257_919_014,
+    196_767_299_148_515_657,
+    2_657_845_733_233_827_815,
 ];
 
 #[test]
@@ -160,9 +174,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_186_754_756_734_083_792,
-    10_326_893_795_974_258_077,
-    1_764_914_419_651_649_729,
+    5_103_097_645_030_658_729,
+    3_503_828_985_719_574_821,
+    18_401_652_569_446_890_190,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

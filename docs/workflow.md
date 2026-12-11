@@ -46,7 +46,8 @@ archive. The reasons are in
 - ✅ needs a test that encodes the C behaviour. 🟡 is fine with a one-line note
   of what is missing. A gap is a note, never a new unit.
 - Goldens (`crates/nethacked-agent/tests/golden_determinism.rs`) change at most
-  once per milestone, in the slice whose card says so. Anywhere else a changed
+  once per milestone, in the slices whose cards say so;
+  the milestone's pull request is the one update to `main`. Anywhere else a changed
   fingerprint is a bug.
 
 ## Code shape
@@ -89,7 +90,7 @@ blocked: <what and why, or none>
 handoff: <at most 20 lines for the next worker in this lane>
 ```
 
-The orchestrator keeps each report verbatim under `~/.cache/nethacked-m1/reports/`,
+The orchestrator keeps each report verbatim under `~/.cache/nethacked-<milestone>/reports/`,
 passes the handoff to the next slice of the lane, and sends `strings:` lines to
 the next engine slice. Long lists (route differences, golden fingerprints) go in
 the report, not in `docs/status.md`.

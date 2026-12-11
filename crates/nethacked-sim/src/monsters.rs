@@ -8,7 +8,6 @@ use nethacked_types::{
     Attack, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterSpell, Tile, COLNO,
     ROWNO,
 };
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -85,17 +84,17 @@ impl SimulationWorld {
             .map(|p| self.defender_ac(self.player_id, &p))
             .unwrap_or(10);
         if hero_ac < 0 {
-            let _ac_value = self.rng.random_range(1..=hero_ac.unsigned_abs());
+            let _ac_value = self.rnd(hero_ac.unsigned_abs());
         }
         if !(dist < BOLT_LIM && self.is_line_clear(mon.coord, pc)) {
             return false;
         }
-        if mon.mspec_used != 0 || self.rng.random_range(0..3u32) == 0 {
+        if mon.mspec_used != 0 || self.rn2(3) == 0 {
             return false;
         }
         events.extend(self.monster_breathes(&mon.name, breath, pc));
-        if self.rng.random_range(0..3u32) == 0 {
-            let cooldown = 8 + self.rng.random_range(0..18u8);
+        if self.rn2(3) == 0 {
+            let cooldown = 8 + self.rn2(18) as u8;
             if let Some(m) = self.arena.actors.get_mut(mon_id) {
                 m.mspec_used = cooldown;
             }
@@ -142,7 +141,15 @@ impl SimulationWorld {
                     text: Messages::gaze_afflicted(mon_name, &format!("{g:?}"), self.locale),
                 });
                 let dmg = if g == GazeType::Petrification { 30 } else { 8 };
-                self.damage_hero(dmg, events);
+                let died = self.damage_hero(dmg, events);
+                if let Some(gazer) = self.arena.actors.get(mon_id).cloned().filter(|_| died) {
+                    let how = if g == GazeType::Petrification {
+                        crate::end::EndHow::Stoning
+                    } else {
+                        crate::end::EndHow::Died
+                    };
+                    self.done_in_by(&gazer, how, events);
+                }
             }
         }
     }
@@ -247,11 +254,11 @@ impl SimulationWorld {
             return events;
         };
         let hero_ac = self.defender_ac(self.player_id, &player);
-        let chance = self.rng.random_range(0..20u32);
+        let chance = self.rn2(20);
         let (rnd10, ac_roll) = if chance == 0 {
-            (self.rng.random_range(1..=10u32), 1)
+            (self.rnd(10), 1)
         } else if hero_ac < 0 {
-            (1, self.rng.random_range(1..=hero_ac.unsigned_abs()))
+            (1, self.rnd(hero_ac.unsigned_abs()))
         } else {
             (1, 1)
         };
@@ -267,9 +274,7 @@ impl SimulationWorld {
             });
             return events;
         }
-        let rolls: Vec<u32> = (0..attack.n)
-            .map(|_| self.rng.random_range(1..=6u32))
-            .collect();
+        let rolls: Vec<u32> = (0..attack.n).map(|_| self.rnd(6)).collect();
         let raw_damage =
             nethacked_core::combat::monster_attack_damage(&Attack { d: 6, ..*attack }, &rolls);
         let (dmg, _) = nethacked_core::resolve_breath_damage(
@@ -286,7 +291,8 @@ impl SimulationWorld {
                 text: Messages::dragon_breath(mon_name, &format!("{breath:?}"), dmg, self.locale),
             });
             // C zhitu -> losehp (hack.c:4256): a polymorphed hero rehumanizes.
-            self.damage_hero(i32::try_from(dmg).unwrap_or(i32::MAX), &mut events);
+            let killer = crate::end::Killer::an(Messages::breath_killer(breath));
+            self.losehp(i32::try_from(dmg).unwrap_or(i32::MAX), killer, &mut events);
             if breath == BreathType::Cold
                 && matches!(
                     self.level.get_tile(pc),
@@ -412,6 +418,7 @@ mod tests {
     use super::*;
     use nethacked_data::MonsterSpeciesId;
     use nethacked_types::AttackType;
+    use rand::Rng;
 
     /// C mattacku computes `AC_VALUE(u.uac)` (mhitu.c:709) before its loop,
     /// so a breather in range draws `rnd(-u.uac)` when `u.uac < 0` even on

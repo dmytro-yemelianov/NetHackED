@@ -5,7 +5,6 @@ use nethacked_core::grid::{diagonal_door_block, DiagonalDoorBlock};
 use nethacked_dungeon::RoomType;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, DoorState, Tile};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -93,8 +92,8 @@ impl SimulationWorld {
         };
         let article = crate::peace::monnam_article(&self.ruleset, &target.name);
         // uhitm.c:475 `!rn2(7)` (Punished is not modelled).
-        let must_stop = self.rng.random_range(0..7u32) == 0; // C `foo`
-                                                             // uhitm.c:481-486: only checked when there is no other reason to stop.
+        let must_stop = self.rn2(7) == 0; // C `foo`
+                                          // uhitm.c:481-486: only checked when there is no other reason to stop.
         if must_stop || self.in_tended_shop(target_coord) {
             events.push(GameEvent::LogMessage {
                 text: Messages::peaceful_in_the_way(&target.name, article, self.locale),
@@ -231,7 +230,7 @@ impl SimulationWorld {
             }
             events
         } else {
-            let events = self.resolve_combat(self.player_id, target_id);
+            let events = self.do_attack(target_id);
             self.scheduler.hero_act(move_cost);
             events
         }

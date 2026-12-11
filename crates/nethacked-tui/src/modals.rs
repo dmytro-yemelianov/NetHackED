@@ -236,15 +236,53 @@ fn show_rows(stdout: &mut Stdout, title: &str, rows: &[String], locale: Locale) 
     }
 }
 
+/// A `PromptKind::Page`: the lines in a full-screen window; any key closes it
+/// and the screen is erased (C `tty_dismiss_nhwindow`, `erase_menu_or_text`).
+pub(crate) fn show_page(stdout: &mut Stdout, lines: &[String], more: &str) -> io::Result<()> {
+    let (cols, rows) = crossterm::terminal::size().unwrap_or((80, 24));
+    let room = usize::from(rows.saturating_sub(1)).max(1);
+    for chunk in lines.chunks(room) {
+        queue!(stdout, Clear(ClearType::All))?;
+        for (i, line) in chunk.iter().enumerate() {
+            queue!(stdout, MoveTo(0, i as u16), Print(clip(line, cols)))?;
+        }
+        queue!(
+            stdout,
+            MoveTo(0, chunk.len() as u16),
+            Print(clip(more, cols))
+        )?;
+        stdout.flush()?;
+        wait_key()?;
+    }
+    queue!(stdout, Clear(ClearType::All))?;
+    stdout.flush()
+}
+
+/// `text` cut to `cols` characters, so a long line never wraps onto the next row.
+fn clip(text: &str, cols: u16) -> String {
+    text.chars().take(usize::from(cols)).collect()
+}
+
+fn wait_key() -> io::Result<()> {
+    loop {
+        if let Event::Key(key) = event::read()? {
+            if key.kind == KeyEventKind::Press {
+                return Ok(());
+            }
+        }
+    }
+}
+
 /// Draw lettered items: the inventory (`i`) or the candidates of a prompt.
 pub(crate) fn show_item_list(
     stdout: &mut Stdout,
     title: &str,
     items: &[ItemChoice],
+    empty: &str,
     locale: Locale,
 ) -> io::Result<()> {
     let rows: Vec<String> = if items.is_empty() {
-        vec![t("tui.pack_empty", locale).to_string()]
+        vec![empty.to_string()]
     } else {
         items
             .iter()
@@ -302,6 +340,14 @@ fn draw_menu_items_at(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn page_lines_are_clipped_to_the_terminal_width() {
+        assert_eq!(clip("abcdef", 4), "abcd");
+        assert_eq!(clip("ab", 4), "ab");
+        assert_eq!(clip("\u{e9}\u{e9}\u{e9}", 2), "\u{e9}\u{e9}");
+        assert_eq!(clip("abc", 0), "");
+    }
 
     #[test]
     fn menu_survives_a_small_terminal() {

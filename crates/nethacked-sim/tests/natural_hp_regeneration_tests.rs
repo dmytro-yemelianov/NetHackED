@@ -8,6 +8,9 @@ use nethacked_types::{Buc, PetrificationState, PolymorphForm, SlimingState};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
+#[path = "support/turn.rs"]
+mod turn;
+
 const HERE: Coord = Coord::new_unchecked(10, 10);
 const EAST: Coord = Coord::new_unchecked(11, 10);
 
@@ -28,7 +31,22 @@ fn world() -> SimulationWorld {
     w.progress.attr_base[4] = 13;
     w.player_nutrition = 1000;
     w.rng = ChaCha8Rng::seed_from_u64(0);
+    turn::quiet(&mut w);
     w
+}
+
+/// The draws of quiet turn `moves` (support/turn.rs) around C regen_hp's
+/// rn2(100), which an injured hero makes when the burden allows; returns
+/// that roll (99, no healing, when there is none).
+fn turn_roll(control: &mut ChaCha8Rng, w: &SimulationWorld, moves: u64, regen: bool) -> u32 {
+    turn::mongen(control);
+    let roll = if regen {
+        control.random_range(0..100)
+    } else {
+        99
+    };
+    turn::wipe(control, w, moves);
+    roll
 }
 
 fn hp(w: &SimulationWorld) -> u32 {
@@ -52,11 +70,11 @@ fn carry(w: &mut SimulationWorld, weight: u32) {
 fn public_each_world_turn_draws_once_and_save_continues_the_same_stream() {
     let mut w = world();
     let mut expected_rng = w.rng.clone();
-    for literal in [65, 70, 72, 46, 50, 69, 56] {
-        let roll: u32 = expected_rng.random_range(0..100);
-        assert_eq!(roll, literal);
+    for literal in [70, 50, 6, 58, 82, 49, 15] {
         let old_hp = hp(&w);
         let turn = w.scheduler.turn;
+        let roll = turn_roll(&mut expected_rng, &w, turn + 1, true);
+        assert_eq!(roll, literal);
         let events = w.step_player_action(ActionAst::Wait);
         assert_eq!(w.scheduler.turn, turn + 1);
         assert_eq!(
@@ -94,11 +112,7 @@ fn public_burden_gates_actual_walking_but_not_wait_or_refused_movement() {
         carry(&mut w, weight);
         assert_eq!(w.hero_encumbrance(), tier);
         let mut control = w.rng.clone();
-        let roll: u32 = if draws {
-            control.random_range(0..100)
-        } else {
-            99
-        };
+        let roll = turn_roll(&mut control, &w, w.scheduler.turn + 1, draws);
         w.step_player_action(ActionAst::Move(Direction::East));
         assert_eq!(w.arena.actors[w.player_id].coord, EAST);
         assert_eq!(hp(&w), 10 + u32::from(roll < 23));
@@ -118,7 +132,7 @@ fn public_burden_gates_actual_walking_but_not_wait_or_refused_movement() {
             );
         }
         let mut control = w.rng.clone();
-        let roll: u32 = control.random_range(0..100);
+        let roll = turn_roll(&mut control, &w, w.scheduler.turn + 1, true);
         w.step_player_action(if blocked {
             ActionAst::Move(Direction::East)
         } else {
@@ -149,6 +163,10 @@ fn public_full_health_polyform_and_zero_hp_skip_draws() {
         }
         let before = hp(&w);
         let mut control = w.rng.clone();
+        // A hero at 0 HP is gone: no turn runs.
+        if state < 2 {
+            turn_roll(&mut control, &w, w.scheduler.turn + 1, false);
+        }
         w.step_player_action(ActionAst::Wait);
         assert_eq!(hp(&w), before);
         assert_eq!(w.rng.next_u64(), control.next_u64());
@@ -169,9 +187,12 @@ fn public_fatal_afflictions_preserve_early_return_and_do_not_regenerate() {
             w.hero.afflictions.sliming = Some(SlimingState { turns_remaining: 1 });
         }
         let mut control = w.rng.clone();
+        // The random monster's draw precedes nh_timeout's death.
+        turn::mongen(&mut control);
         w.step_player_action(ActionAst::Wait);
         assert!(w.arena.actors[w.player_id].is_dead);
-        assert_eq!(hp(&w), 10);
+        // C end.c done() zeroes the dead hero's HP; nothing regenerates it.
+        assert_eq!(hp(&w), 0);
         assert_eq!(w.hero.afflictions.transient.confused, 2);
         assert_eq!(w.hero.afflictions.transient.helpless, 2);
         assert_eq!(w.rng.next_u64(), control.next_u64());
@@ -191,8 +212,8 @@ fn public_action_clock_two_actions_per_tick_and_two_ticks_per_action() {
         let mut expected_hp = 10;
         for ticks in advances {
             let turn = w.scheduler.turn;
-            for _ in 0..ticks {
-                let roll: u32 = control.random_range(0..100);
+            for tick in 1..=ticks {
+                let roll = turn_roll(&mut control, &w, turn + tick, true);
                 expected_hp += u32::from(roll < 23);
             }
             let events = w.step_player_action(ActionAst::Wait);
@@ -218,11 +239,11 @@ fn public_literal_thresholds_cap_and_helpless_has_no_sleepy_bonus() {
         let mut w = world();
         w.arena.actors.get_mut(w.player_id).unwrap().level = level;
         w.progress.attr_base[4] = con;
-        for _ in 0..7 {
+        for _ in 0..6 {
             let _: u32 = w.rng.random_range(0..100);
         }
         let mut control = w.rng.clone();
-        assert_eq!(control.random_range(0..100u32), 6);
+        assert_eq!(turn_roll(&mut control, &w, w.scheduler.turn + 1, true), 6);
         w.hero.afflictions.transient.helpless = 2;
         w.step_player_action(ActionAst::Move(Direction::East));
         assert_eq!(hp(&w), expected);
@@ -233,14 +254,15 @@ fn public_literal_thresholds_cap_and_helpless_has_no_sleepy_bonus() {
     w.arena.actors.get_mut(w.player_id).unwrap().hp = 99;
     w.arena.actors.get_mut(w.player_id).unwrap().level = 30;
     w.progress.attr_base[4] = 25;
-    for _ in 0..7 {
+    for _ in 0..6 {
         let _: u32 = w.rng.random_range(0..100);
     }
     let mut control = w.rng.clone();
-    assert_eq!(control.random_range(0..100u32), 6);
+    assert_eq!(turn_roll(&mut control, &w, w.scheduler.turn + 1, true), 6);
     w.step_player_action(ActionAst::Wait);
     assert_eq!(hp(&w), 100);
     for _ in 0..3 {
+        turn_roll(&mut control, &w, w.scheduler.turn + 1, false);
         w.step_player_action(ActionAst::Wait);
         assert_eq!(hp(&w), 100);
     }
@@ -275,8 +297,8 @@ fn public_peaceful_bump_spends_time_without_walking_and_can_heal_when_stressed()
     let mut control = w.rng.clone();
     let _: u32 = control.random_range(0..7);
     let _: u32 = control.random_range(0..12); // P09 stationary actor allocation.
-    let roll: u32 = control.random_range(0..100);
     let turn = w.scheduler.turn;
+    let roll = turn_roll(&mut control, &w, turn + 1, true);
     w.step_player_action(ActionAst::Move(Direction::East));
     assert_eq!(w.scheduler.turn, turn + 1);
     assert_eq!(w.arena.actors[w.player_id].coord, HERE);
@@ -295,6 +317,7 @@ fn public_natural_healing_precedes_hunger_and_never_resurrects_after_starvation(
     }
     w.scheduler.turn = 9;
     w.player_nutrition = 0;
+    w.moveloop.debug_hunger = false;
     w.step_player_action(ActionAst::Wait);
     // Literal draw 6 heals 1 HP before turn-10 fainting removes 1 HP.
     assert_eq!(hp(&w), 1);

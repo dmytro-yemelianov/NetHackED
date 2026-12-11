@@ -4,7 +4,6 @@ use nethacked_core::{
     ranged::{can_mount, resolve_projectile_impact},
 };
 use nethacked_types::{Direction, MountState, SlotId};
-use rand::Rng;
 
 use crate::{events::GameEvent, world::SimulationWorld};
 
@@ -105,7 +104,8 @@ impl SimulationWorld {
                 });
 
                 if lethal {
-                    self.arena.destroy_actor(actor_id);
+                    self.arena.actors[actor_id].is_dead = true; // C thitmonst -> killed
+                    self.on_actor_killed(self.player_id, actor_id, &mut events);
                 } else if actor_id != self.player_id {
                     // C thitmonst -> hmon -> hmon_hitmon (uhitm.c:1923-1926):
                     // `wakeup(mon, TRUE)` -> setmangry.
@@ -113,24 +113,18 @@ impl SimulationWorld {
                 }
 
                 // Breakage check
-                let roll = self.rng.random_range(0..100);
+                let roll = self.rn2(100) as _;
                 if resolve_projectile_impact(25, roll) {
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::projectile_breaks(self.locale).into(),
                     });
                     self.arena.destroy_item(item_id);
-                    if true {
-                        let player = &mut self.hero;
-                        player.quivered_item = None;
-                    }
+                    self.hero.quivered_item = None;
                 } else {
                     if let Some(item) = self.arena.items.get_mut(item_id) {
                         item.location = ItemLocation::Floor(current);
                     }
-                    if true {
-                        let player = &mut self.hero;
-                        player.quivered_item = None;
-                    }
+                    self.hero.quivered_item = None;
                 }
             } else {
                 events.push(GameEvent::LogMessage {

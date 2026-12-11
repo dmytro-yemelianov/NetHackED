@@ -2,18 +2,21 @@
 //! `extcmdlist[]` and the walk keys of `sdir` with number_pad off. Both
 //! tables are generated (`nethacked_data::commands`).
 
-use nethacked_data::commands::{DIRECTION_KEYS, EXT_COMMANDS};
+use nethacked_data::commands::{DIRECTION_KEYS, EXT_COMMANDS, SELF_DIRECTION_KEYS};
 use nethacked_i18n::Messages;
 use nethacked_types::{Direction, Locale};
 
 use crate::command::Command;
 
 /// The command bound to `key` (C `reset_commands`, number_pad off): a walk
-/// key of `sdir`, else the `extcmdlist[]` key. C `C('x')` is `x & 0x1f`,
-/// `M('x')` is `x | 0x80`.
+/// key of `sdir`, a count digit (C `parse`), else the `extcmdlist[]` key.
+/// C `C('x')` is `x & 0x1f`, `M('x')` is `x | 0x80`.
 pub fn command_for_key(key: char) -> Option<Command> {
     if let Some(dir) = walk_dir(key) {
         return Some(Command::Move(dir));
+    }
+    if let Some(digit) = key.to_digit(10) {
+        return Some(Command::Count(digit as u8));
     }
     let row = EXT_COMMANDS
         .iter()
@@ -22,7 +25,7 @@ pub fn command_for_key(key: char) -> Option<Command> {
 }
 
 /// The `Command` of a C extended-command name; `None` for the names the
-/// command API does not run (`enhance`, `conduct`, `quit`, ...).
+/// command API does not run (`enhance`, `conduct`, ...).
 pub fn command_for_name(name: &str) -> Option<Command> {
     use Command::*;
     Some(match name {
@@ -60,11 +63,14 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "glance" => Glance,
         "whatis" => WhatIs,
         "prevmsg" => PrevMsg,
+        "save" => Save,
+        "quit" => Quit,
         _ => Move(move_dir(name)?),
     })
 }
 
-/// Every `(key, command)` C binds by default.
+/// Every `(key, command)` C binds by default; the count digits are a
+/// prefix in C, not a binding, and are left out.
 pub fn default_keymap() -> Vec<(char, Command)> {
     let walk = DIRECTION_KEYS
         .iter()
@@ -90,6 +96,16 @@ pub fn command_help(cmd: &Command, locale: Locale) -> String {
 /// C's text for an unknown `#name` (tty `tty_get_ext_cmd`).
 pub fn unknown_command_text(name: &str, locale: Locale) -> String {
     Messages::unknown_extended_command(name, locale)
+}
+
+/// The answer `key` gives at a direction prompt (C `getdir`): a key of
+/// `sdir`, or `.` and `s` for the hero's own spot ([`Direction::None`]).
+/// Outside a prompt `.` rests and `s` searches ([`command_for_key`]).
+pub fn direction_for_key(key: char) -> Option<Direction> {
+    let keys = DIRECTION_KEYS.iter().chain(SELF_DIRECTION_KEYS);
+    keys.into_iter()
+        .find(|(k, _)| *k == key)
+        .map(|&(_, dir)| dir)
 }
 
 /// The walk direction of `key`: C binds the first `N_DIRS` keys of `sdir`.

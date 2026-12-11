@@ -17,9 +17,9 @@ use nethacked_data::{monsters::MonsterSound, ItemKindId, MonsterSize};
 use nethacked_types::{Attack, AttackType, Buc, DamageType};
 use rand::{Rng, RngCore};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::progress::{A_DEX, A_STR};
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 /// Attack used for an actor whose name resolves to no bestiary archetype
 /// (custom or renamed actors): a single `d(1, 6)` hand-to-hand hit, the
@@ -142,13 +142,12 @@ impl SimulationWorld {
 
         let target_ac = def_combat.ac;
         // Hero attacker: C find_roll_to_hit (uhitm.c:365) vs rnd(20) (uhitm.c:780).
-        // hero_attr currently supplies stored base attributes only. C's form
-        // branch needs adj_lev and a separate form-level term; leave that
-        // existing partial path unchanged rather than applying human bonuses.
+        // C's form branch needs adj_lev and a separate form-level term; leave
+        // that partial path unchanged rather than applying human bonuses.
         let attribute_hit_bonus = if self.hero.polymorph.is_none() {
             ordinary_hero_attribute_hit_bonus(
-                self.hero_attr(A_STR),
-                self.hero_attr(A_DEX),
+                self.acurr(Attr::Str),
+                self.acurr(Attr::Dex),
                 attacker.level,
             )
         } else {
@@ -162,26 +161,24 @@ impl SimulationWorld {
             target_ac,
         )
         .saturating_add(attribute_hit_bonus);
-        let d20 = self.rng.random_range(1..=20u32);
-        // C hmon_hitmon (uhitm.c:944 `dmgval`, uhitm.c:847 bare hands) runs
-        // only after `tmp > dieroll` (uhitm.c:782): the damage die is drawn
-        // only on a hit, so a miss consumes just the rnd(20).
-        let base_roll = if attack_hits(d20, to_hit) {
+        let d20 = self.rnd(20);
+        let hit = attack_hits(d20, to_hit);
+        // C hitum: `if (tmp > dieroll) exercise(A_DEX, TRUE)`; then
+        // hmon_hitmon's damage die (`dmgval`, bare hands) on a hit only.
+        if hit {
+            self.exercise(Attr::Dex, true, &mut events);
+        }
+        let base_roll = if hit {
             let die = weapon_damage_die(weapon_dice, target_large, martial_arts);
-            let roll = if die == 0 {
-                0
-            } else {
-                self.rng.random_range(1..=die)
-            };
+            let roll = if die == 0 { 0 } else { self.rnd(die) as _ };
             dmgval(weapon_dice, target_large, martial_arts, roll)
         } else {
             0
         };
 
-        // C dbon returns zero while polymorphed. hero_attr supplies stored
-        // base STR only; effective equipment/temporary modifiers remain deferred.
+        // C dbon returns zero while polymorphed.
         let strength_damage_bonus = if self.hero.polymorph.is_none() {
-            ordinary_hero_strength_damage_bonus(self.hero_attr(A_STR))
+            ordinary_hero_strength_damage_bonus(self.acurr(Attr::Str))
         } else {
             0
         };
@@ -314,7 +311,8 @@ impl SimulationWorld {
     }
 
     /// Apply a landed hit's damage to the defender and emit the hit/kill events
-    /// (shared by hero, monster and pet attacks). Returns `true` when lethal.
+    /// (shared by hero, monster and pet attacks). Returns `true` when lethal
+    /// (not for a hero the amulet of life saving brought back).
     #[allow(clippy::too_many_arguments)]
     fn land_hit(
         &mut self,
@@ -346,6 +344,7 @@ impl SimulationWorld {
             target.is_dead = dead || target.hp == 0;
             lethal = target.is_dead;
         }
+        let landed = events.len();
         events.push(GameEvent::AttackLanded {
             attacker: attacker_id,
             target: defender_id,
@@ -359,9 +358,17 @@ impl SimulationWorld {
             self.locale,
         );
         events.push(GameEvent::LogMessage { text: attack_msg });
-        if lethal {
+        if lethal && defender_id == self.player_id {
+            self.done_in_by(attacker, crate::end::EndHow::Died, events);
+            // C done returns from life saving; mattacku's next attack rolls.
+            lethal = self.ending.game.is_some();
+            if let Some(GameEvent::AttackLanded { lethal: l, .. }) = events.get_mut(landed) {
+                *l = lethal;
+            }
+        } else if lethal {
             self.on_actor_killed(attacker_id, defender_id, events);
         }
+        self.attacked_hero(defender_id, events);
         lethal
     }
 
@@ -407,7 +414,7 @@ impl SimulationWorld {
     /// Handles conduct kill tracking, quest leader / nemesis / guardian kill
     /// penalties and rewards, temple priest divine protection cancellation,
     /// tame / peaceful / hostile alignment adjustments via C `adjalign`,
-    /// quest artifact generation, and corpse spawning.
+    /// quest artifact generation, corpse spawning, then the hero's experience.
     pub fn on_actor_killed(
         &mut self,
         attacker_id: ActorId,
@@ -417,16 +424,13 @@ impl SimulationWorld {
         let Some(defender) = self.arena.actors.get(defender_id).cloned() else {
             return;
         };
-
         if attacker_id == self.player_id {
             nethacked_core::conducts::record_kill(&mut self.conducts);
-            self.award_kill_experience(&defender, events);
         }
-
         events.push(GameEvent::LogMessage {
             text: nethacked_i18n::Messages::killed(&defender.name, self.locale),
         });
-
+        self.record_monster_death(&defender);
         if defender_id != self.player_id {
             let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
             let mdef = self.ruleset.monster_for_actor(&defender);
@@ -546,6 +550,9 @@ impl SimulationWorld {
                     .expect("death corpse deadline fits the world clock");
             }
         }
+        if attacker_id == self.player_id {
+            self.award_kill_experience(&defender, events); // C xkilled: after the corpse
+        }
     }
 
     /// Defender AC as the sim models `find_mac`/`u.uac`.
@@ -613,7 +620,7 @@ impl SimulationWorld {
         // C mhitu.c:709: tmp = AC_VALUE(u.uac) + 10 + m_lev, computed once.
         let hero_tmp = if hero_defender {
             let ac_roll = if def_ac < 0 {
-                self.rng.random_range(1..=def_ac.unsigned_abs())
+                self.rnd(def_ac.unsigned_abs())
             } else {
                 1
             };
@@ -639,7 +646,7 @@ impl SimulationWorld {
                 Some(tmp) => (tmp, mattacku_die(i)),
                 None => mhitm_to_hit(m_lev, def_ac, i),
             };
-            let roll = self.rng.random_range(1..=die);
+            let roll = self.rnd(die) as _;
             if !monster_attack_hits(tmp, die, roll) {
                 self.push_miss(attacker_id, &attacker, defender_id, &defender, &mut events);
                 continue;
@@ -648,7 +655,7 @@ impl SimulationWorld {
                 Vec::new()
             } else {
                 (0..attack.n)
-                    .map(|_| self.rng.random_range(1..=u32::from(attack.d)))
+                    .map(|_| self.rnd(u32::from(attack.d)))
                     .collect()
             };
             let def_intrinsics = if hero_defender {
@@ -668,7 +675,7 @@ impl SimulationWorld {
                     monster_attack_damage(attack, &rolls)
                 };
                 let absorb = if raw > 0 && def_ac < 0 {
-                    self.rng.random_range(1..=def_ac.unsigned_abs())
+                    self.rnd(def_ac.unsigned_abs())
                 } else {
                     1
                 };
@@ -702,7 +709,7 @@ impl SimulationWorld {
     }
 
     fn push_miss(
-        &self,
+        &mut self,
         attacker_id: ActorId,
         attacker: &ActorRecord,
         defender_id: ActorId,
@@ -713,66 +720,12 @@ impl SimulationWorld {
             attacker: attacker_id,
             target: defender_id,
         });
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::attack_miss(
-                &attacker.name,
-                &defender.name,
-                self.locale,
-            ),
-        });
+        let (a, d) = (&attacker.name, &defender.name);
+        let text = nethacked_i18n::Messages::attack_miss(a, d, self.locale);
+        say(events, &text);
+        self.attacked_hero(defender_id, events);
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use nethacked_types::{Alignment, Coord, Intrinsics};
-
-    /// A hero melee miss draws only the to-hit `rnd(20)` (uhitm.c:780); the
-    /// weapon damage roll (`dmgval`, uhitm.c:944) is drawn only on a hit.
-    #[test]
-    fn hero_miss_does_not_draw_the_damage_roll() {
-        let mut sim = SimulationWorld::new_with_seed(77);
-        let pid = sim.player_id;
-        sim.arena.actors.retain(|id, _| id == pid);
-        let at = {
-            let p = &sim.arena.actors[pid];
-            Coord::new_unchecked(p.coord.x + 1, p.coord.y)
-        };
-        // AC -60: find_roll_to_hit `tmp` is far below 1, so every rnd(20) misses.
-        let dummy = sim.arena.spawn_actor(ActorRecord {
-            sex: None,
-            species: None,
-            name: "training dummy".into(),
-            coord: at,
-            hp: 50,
-            max_hp: 50,
-            ac: -60,
-            level: 0,
-            speed: 12,
-            movement: 0,
-            alignment: Alignment::Neutral,
-            intrinsics: Intrinsics::default(),
-            is_player: false,
-            is_unique: false,
-            is_dead: false,
-            is_tame: false,
-            tameness: 0,
-            abilities: Vec::new(),
-            is_peaceful: false,
-            mspec_used: 0,
-            malign: 0,
-            is_fleeing: false,
-            is_cancelled: false,
-        });
-        for _ in 0..20 {
-            let mut expected = sim.rng.clone();
-            let _d20: u32 = expected.random_range(1..=20u32);
-            let events = sim.resolve_combat(pid, dummy);
-            assert!(events
-                .iter()
-                .any(|e| matches!(e, GameEvent::AttackMissed { .. })));
-            assert_eq!(sim.rng, expected, "a miss draws only the rnd(20)");
-        }
-    }
-}
+mod tests;

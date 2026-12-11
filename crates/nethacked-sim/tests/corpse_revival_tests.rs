@@ -10,6 +10,9 @@ use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
 const ORIGIN: Coord = Coord::new_unchecked(20, 10);
+#[path = "support/turn.rs"]
+mod turn;
+
 fn world(seed: u64) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
@@ -27,6 +30,7 @@ fn world(seed: u64) -> SimulationWorld {
     w.scheduler.monster_speed = 0;
     w.scheduler.monster_energy = 0;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
+    turn::quiet(&mut w);
     w
 }
 fn corpse(w: &mut SimulationWorld, location: ItemLocation) -> ItemId {
@@ -606,6 +610,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
     let mut r = w.rng.clone();
     hp(&mut r, 9, true);
     draw(&mut r, 12); // P09 arrival revival precedes this action's allocation.
+    turn::hero_turn(&mut r, &w, 77);
     for s in [&mut w, &mut copy] {
         s.scheduler.turn = 76;
         s.level
@@ -688,6 +693,7 @@ fn actual_death_generated_and_wish_revival() {
             let hero = w.player_id;
             container(&mut w, K::WAN_WISHING, ItemLocation::CarriedBy(hero));
             w.step_player_action(ActionAst::Wish("corpse".into()));
+            turn::hero_turn(&mut birth_rng, &w, w.scheduler.turn);
         } else {
             use nethacked_data::{
                 containers::ContainerContext,
@@ -743,6 +749,7 @@ fn actual_death_generated_and_wish_revival() {
         } else {
             ORIGIN
         };
+        turn::mongen(&mut r);
         let coord = if mode == "wish" {
             rings(&mut r, origin, 3)[0]
         } else {
@@ -766,6 +773,7 @@ fn actual_death_generated_and_wish_revival() {
             assert!(a.intrinsics.fire_resistance);
         }
         assert_eq!(save(&w), save(&copy));
+        turn::wipe(&mut r, &w, t.due);
         same_rng(&w, &r);
     }
 }

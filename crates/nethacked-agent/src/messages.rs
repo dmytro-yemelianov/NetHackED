@@ -16,6 +16,9 @@ pub const RING_CAPACITY: usize = 20;
 /// Columns the tty keeps free for `--More--` (`win/tty/topl.c:264`).
 const MORE_ROOM: usize = 8;
 
+/// The tty width the `^P` ring packs for (C `CO` of an 80-column terminal).
+const RING_COLUMNS: usize = 80;
+
 /// Lines shown for the events of one step, in order.
 ///
 /// `LogMessage` is shown as is. `AttackLanded` / `AttackMissed` are skipped
@@ -84,14 +87,24 @@ fn matches_template(text: &str, template: &str) -> bool {
     after_tail.contains(mid)
 }
 
-/// The last [`RING_CAPACITY`] lines, oldest first (`win/tty/topl.c`
-/// `remember_topl`; C keeps packed top lines, this ring keeps messages).
+/// The last [`RING_CAPACITY`] top lines, oldest first (`win/tty/topl.c`
+/// `remember_topl`).
 #[derive(Debug, Clone, Default)]
 pub struct MessageRing {
     lines: VecDeque<String>,
 }
 
 impl MessageRing {
+    /// Keep one step's lines as the top lines C showed for them: packed as
+    /// [`pack_messages`] packs them, without the `--More--`.
+    pub fn push_step(&mut self, lines: &[String], locale: Locale) {
+        let more = Messages::more_label(locale).chars().count() + 1;
+        for page in pack_pages(lines, RING_COLUMNS, more) {
+            self.push(page);
+        }
+    }
+
+    /// Keep one top line as it is.
     pub fn push(&mut self, line: String) {
         self.lines.push_back(line);
         while self.lines.len() > RING_CAPACITY {
@@ -119,8 +132,18 @@ impl MessageRing {
 /// stays whole. No text is dropped; lengths count characters.
 pub fn pack_messages(lines: &[String], width: usize, locale: Locale) -> Vec<String> {
     let more = format!(" {}", Messages::more_label(locale));
+    let mut pages = pack_pages(lines, width, more.chars().count());
+    let last = pages.len().saturating_sub(1);
+    for page in &mut pages[..last] {
+        page.push_str(&more);
+    }
+    pages
+}
+
+/// [`pack_messages`] without the `--More--`; `more` is its width with the space.
+fn pack_pages(lines: &[String], width: usize, more: usize) -> Vec<String> {
     let room = width.saturating_sub(MORE_ROOM);
-    let wrap = width.saturating_sub(more.chars().count()).max(1);
+    let wrap = width.saturating_sub(more).max(1);
     let mut pages: Vec<String> = Vec::new();
     // The page being built, and whether a line may still join it.
     let mut cur: Option<(String, bool)> = None;
@@ -139,10 +162,6 @@ pub fn pack_messages(lines: &[String], width: usize, locale: Locale) -> Vec<Stri
         pages.extend(pieces);
     }
     pages.extend(cur.map(|(page, _)| page));
-    let last = pages.len().saturating_sub(1);
-    for page in &mut pages[..last] {
-        page.push_str(&more);
-    }
     pages
 }
 

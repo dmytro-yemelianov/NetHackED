@@ -2,12 +2,15 @@
 //! its prompts asked on the top line, its messages paged with `--More--`.
 
 use crate::cursor::{position_step, PosStep};
-use crate::keys::{confirm_quit_answer, local_key, map_ukrainian_key, LocalKey};
+use crate::endgame::run_end_flow;
+use crate::keys::{local_key, LocalKey};
 use crate::modals::{
     draw_menu_items, show_conducts_modal, show_enhance_modal, show_help_modal, show_item_list,
+    show_page,
 };
 use crate::prompts::{answer_for_key, key_char, PromptStep};
-use crate::render::{render, top_width};
+use crate::render::{render, toggle, top_width, SHOW_EXP, SHOW_TIME};
+use crate::saves::write_save;
 use crossterm::{
     event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
     execute,
@@ -17,22 +20,22 @@ use nethacked_agent::{
     command_for_key, command_for_name, pack_messages, unknown_command_text, AgentSession, Answer,
     Command, Prompt, PromptKind, Reply,
 };
-use nethacked_i18n::{t, Locale, Messages};
+use nethacked_i18n::{t, Locale};
 use nethacked_sim::Coord;
 use std::io::{self, Stdout};
+use std::path::PathBuf;
 
 pub(crate) struct App {
     pub session: AgentSession,
     pub seed: u64,
     /// The text on the top line between commands.
     pub message: String,
-}
-
-/// Whether the loop goes on.
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum Flow {
-    Continue,
-    Quit,
+    /// Where `Save` writes.
+    pub save_file: PathBuf,
+    /// The session is over (saved or ended): leave after this command.
+    pub done: bool,
+    /// The last line, printed after the screen closes (C `Be seeing you...`).
+    pub farewell: Option<String>,
 }
 
 impl App {
@@ -47,7 +50,7 @@ impl App {
 }
 
 /// The next key press; a resize clears the screen and redraws through `redraw`.
-fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
+pub(crate) fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
     loop {
         match event::read()? {
             Event::Key(key) if key.kind == KeyEventKind::Press => return Ok(key),
@@ -58,62 +61,55 @@ fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
 }
 
 /// Draw the map with `top` on the top line.
-fn draw(stdout: &mut Stdout, app: &App, top: &str) -> io::Result<()> {
+pub(crate) fn draw(stdout: &mut Stdout, app: &App, top: &str) -> io::Result<()> {
     render(stdout, &app.session, top, app.seed, None)
 }
 
-/// The game loop: draw, read a key, handle it, until a quit.
+/// The game loop: draw, read a key, handle it, until the session is done.
 pub(crate) fn run(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
-    loop {
+    while !app.done {
+        if app.is_dead() {
+            run_end_flow(stdout, app)?;
+            continue;
+        }
         draw(stdout, app, &app.message)?;
         let key = read_key(stdout)?;
-        let flow = if app.is_dead() {
-            handle_dead(app, key)
-        } else {
-            handle_key(stdout, app, key)?
-        };
-        if flow == Flow::Quit {
-            return Ok(());
-        }
+        handle_key(stdout, app, key)?;
     }
-}
-
-/// After death only a quit key does anything.
-fn handle_dead(app: &mut App, key: KeyEvent) -> Flow {
-    app.message = t("tui.died", app.locale()).into();
-    let quit = key.code == KeyCode::Esc
-        || key.modifiers.contains(KeyModifiers::CONTROL)
-        || matches!(key.code, KeyCode::Char(c) if map_ukrainian_key(c) == 'q');
-    if quit {
-        Flow::Quit
-    } else {
-        Flow::Continue
-    }
+    Ok(())
 }
 
 /// Key to local key or command. `Esc` at the top level does nothing.
-fn handle_key(stdout: &mut Stdout, app: &mut App, key: KeyEvent) -> io::Result<Flow> {
+fn handle_key(stdout: &mut Stdout, app: &mut App, key: KeyEvent) -> io::Result<()> {
     let Some(c) = key_char(key) else {
-        return Ok(Flow::Continue);
+        return Ok(());
     };
     app.message.clear();
+    if c == '\x03' {
+        return run_command(stdout, app, Command::Quit);
+    }
     if let Some(local) = local_key(c) {
         return run_local(stdout, app, local);
     }
-    if let Some(cmd) = command_for_key(c) {
-        run_command(stdout, app, cmd)?;
+    match command_for_key(c) {
+        Some(cmd) => run_command(stdout, app, cmd),
+        None => Ok(()),
     }
-    Ok(Flow::Continue)
 }
 
-fn run_local(stdout: &mut Stdout, app: &mut App, local: LocalKey) -> io::Result<Flow> {
+fn run_local(stdout: &mut Stdout, app: &mut App, local: LocalKey) -> io::Result<()> {
     match local {
         LocalKey::Help => show_help_modal(stdout, app.locale(), app.seed)?,
         LocalKey::Language => toggle_language(app),
         LocalKey::Extended => run_extended(stdout, app)?,
-        LocalKey::Quit => return confirm_quit(stdout, app),
+        LocalKey::ToggleTime => {
+            toggle(&SHOW_TIME);
+        }
+        LocalKey::ToggleExp => {
+            toggle(&SHOW_EXP);
+        }
     }
-    Ok(Flow::Continue)
+    Ok(())
 }
 
 fn toggle_language(app: &mut App) {
@@ -123,16 +119,6 @@ fn toggle_language(app: &mut App) {
     };
     let _ = app.session.set_locale(new_loc);
     app.message = t("tui.lang_switched", new_loc).into();
-}
-
-fn confirm_quit(stdout: &mut Stdout, app: &App) -> io::Result<Flow> {
-    draw(stdout, app, t("tui.quit_prompt", app.locale()))?;
-    let answer = read_key(stdout)?;
-    Ok(if confirm_quit_answer(answer) {
-        Flow::Quit
-    } else {
-        Flow::Continue
-    })
 }
 
 /// `#`: read a name, then run the command it names (C `doextcmd`).
@@ -164,18 +150,53 @@ fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<(
     loop {
         match app.session.command(cmd.clone(), &answers) {
             Reply::Ask(prompt) => answers.push(ask_answer(stdout, app, &prompt)?),
-            Reply::Done { messages, .. } => return show_messages(stdout, app, &messages),
+            Reply::Done {
+                messages,
+                observation,
+                ..
+            } => {
+                show_messages(stdout, app, &messages)?;
+                if observation.is_game_over {
+                    run_end_flow(stdout, app)?;
+                }
+                return Ok(());
+            }
             Reply::Refused { message } => {
                 app.message = message;
+                return Ok(());
+            }
+            Reply::Saved { bytes } => return save_and_exit(stdout, app, &bytes),
+            Reply::Ended(_) => {
+                app.done = true;
                 return Ok(());
             }
         }
     }
 }
 
+/// C `dosave`: write the engine's save, then leave. A failed write keeps the
+/// game running and says why.
+fn save_and_exit(stdout: &mut Stdout, app: &mut App, bytes: &[u8]) -> io::Result<()> {
+    let lines = app.session.save_lines();
+    // C: save.c dosave0 "Saving..." on the top line, "Be seeing you..." last.
+    draw(stdout, app, lines.first().map_or("", String::as_str))?;
+    match write_save(&app.save_file, bytes) {
+        Ok(()) => {
+            app.farewell = lines.get(1).cloned();
+            app.done = true;
+        }
+        Err(e) => app.message = format!("{}: {e}", app.save_file.display()),
+    }
+    Ok(())
+}
+
 /// Show a step's lines as top-line pages; a page that ends in `--More--` waits
 /// for a key, the last page stays on the top line.
-fn show_messages(stdout: &mut Stdout, app: &mut App, lines: &[String]) -> io::Result<()> {
+pub(crate) fn show_messages(
+    stdout: &mut Stdout,
+    app: &mut App,
+    lines: &[String],
+) -> io::Result<()> {
     let pages = pack_messages(lines, top_width(), app.locale());
     app.message.clear();
     for (i, page) in pages.iter().enumerate() {
@@ -207,18 +228,23 @@ fn show_inventory(stdout: &mut Stdout, app: &App) -> io::Result<()> {
         stdout,
         t("tui.inventory_title", loc),
         &app.session.inventory(),
+        &app.session.empty_inventory_text(),
         loc,
     )
 }
 
 /// Ask one prompt on the top line until a key (or a line) answers it.
-fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
+pub(crate) fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
     match &prompt.kind {
         PromptKind::Text => {
             let line = read_line(stdout, app, &prompt.text)?;
             Ok(line.map_or(Answer::Cancel, Answer::Text))
         }
         PromptKind::Position => ask_position(stdout, app, &prompt.text),
+        PromptKind::Page { lines } => {
+            show_page(stdout, lines, &app.session.more_label())?;
+            Ok(Answer::Cancel)
+        }
         _ => ask_key(stdout, app, prompt),
     }
 }
@@ -269,7 +295,8 @@ fn show_choices(stdout: &mut Stdout, app: &App, prompt: &Prompt, all: bool) -> i
     } = &prompt.kind
     {
         let items = if all { every } else { candidates };
-        show_item_list(stdout, &prompt.text, items, app.locale())?;
+        let empty = app.session.empty_inventory_text();
+        show_item_list(stdout, &prompt.text, items, &empty, app.locale())?;
     }
     Ok(())
 }
@@ -292,7 +319,26 @@ fn read_line(stdout: &mut Stdout, app: &App, prompt: &str) -> io::Result<Option<
     }
 }
 
-/// The welcome line for a new game.
-pub(crate) fn welcome(name: &str, locale: Locale) -> String {
-    Messages::tui_welcome(name, locale)
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn save_keeps_the_engine_farewell_for_after_the_screen_closes() {
+        let file = std::env::temp_dir().join(format!("nh-tui-save-{}", std::process::id()));
+        let session = AgentSession::new(3).unwrap();
+        let lines = session.save_lines();
+        let mut app = App {
+            session,
+            seed: 3,
+            message: String::new(),
+            save_file: file.clone(),
+            done: false,
+            farewell: None,
+        };
+        save_and_exit(&mut std::io::stdout(), &mut app, b"x").unwrap();
+        assert!(app.done);
+        assert_eq!(app.farewell, Some(lines[1].clone()));
+        let _ = std::fs::remove_file(file);
+    }
 }

@@ -4,14 +4,15 @@
 
 import { wasm, BASE, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
-import { STR, ROLES } from './strings.js';
-import { KEYMAP, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
+import { COLS, STR, ROLES } from './strings.js';
+import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
+import { saves, readSave, forgetSave } from './saves.js';
+import { setEndContext, downloadDumplog } from './records.js';
 const { WasmGameSession, WasmPack } = wasm;
 
 async function newGame(roleIdx) {
-  const [role, race, label] = ROLES[roleIdx];
-  state.roleLabel = label;
+  const [role, race] = ROLES[roleIdx];
   const seed = BigInt(params.get('seed') || Math.floor(Math.random() * 2 ** 31));
   const packId = params.get('pack');
   try {
@@ -30,17 +31,25 @@ async function newGame(roleIdx) {
     state.packLabel = '';
   }
   if (params.get('lang') === 'uk') state.session.set_locale('uk');
+  setEndContext(state.session);
+  state.over = null;
   state.messages = [];
   state.prev = null;
   if (!state.message) {
-    const align = LANG === 'uk' ? state.session.get_localized_alignment() : state.session.get_player_alignment();
-    state.message = STR.welcome(STR.hero, align, label);
+    greet(JSON.parse(state.session.welcomeJson()));
   }
   state.mode = 'play';
 }
 
 // F2 / F3 / F4: display system, palette, visual effects (pixel renderer only).
 function onDisplayKey(key) {
+  if (key === 'F8' || key === 'F9') {
+    const flag = key === 'F8' ? 'showTime' : 'showExp';
+    state[flag] = !state[flag];
+    try { localStorage.setItem(key === 'F8' ? 'nethacked.time' : 'nethacked.exp', state[flag] ? '1' : '0'); } catch { /* storage unavailable */ }
+    draw();
+    return true;
+  }
   if (!pixel) return false;
   const label = key === 'F2' ? pixel.cycleSystem() : key === 'F3' ? pixel.cyclePalette() : key === 'F4' ? pixel.cycleEffects() : null;
   if (label === null) return false;
@@ -63,20 +72,48 @@ function keyOf(e) {
   return arrowKey(e.key);
 }
 
+// Continue a saved game: the save is deleted once restored (C `dorecover`
+// removes the file); a refused restore shows the engine's message.
+function continueGame(name) {
+  try {
+    const bytes = readSave(name);
+    const r = wasm.restoreSave(bytes);
+    forgetSave(name);
+    state.session = r.take();
+    setEndContext(state.session);
+    state.over = null;
+    state.messages = [];
+    state.prev = null;
+    greet(JSON.parse(r.greetingJson()));
+    state.pickMessage = '';
+    state.mode = 'play';
+  } catch (e) {
+    state.pickMessage = String(e.message || e);
+  }
+}
+
 function pickKey(key) {
+  state.pickMessage = '';
+  const at = key.charCodeAt(0) - 49;
+  if (key.length === 1 && at >= 0 && at < saves().length) return continueGame(saves()[at]);
   const i = key === '*' ? Math.floor(Math.random() * ROLES.length) : key.charCodeAt(0) - 97;
   if (i >= 0 && i < ROLES.length && key.length === 1) newGame(i).then(draw);
 }
 
-function openPages(pages) {
-  [state.overlay, ...state.overlayRest] = pages;
+function openHelp(pages) {
+  openPages(pages);
   state.mode = 'overlay';
+}
+
+// Engine lines as top-line pages, --More-- between them (C `update_topl`).
+function greet(lines) {
+  showPages(JSON.parse(state.session.packJson(JSON.stringify(lines), COLS)), false);
 }
 
 function playKey(key) {
   state.message = '';
-  const cmd = KEYMAP[key];
-  if (!cmd && key === '?') openPages(helpPages());
+  const cmd = commandOf(key);
+  if (!cmd && key === '?') openHelp(helpPages());
   else if (!cmd && key === '#') startExt();
   else if (cmd) runCommand(cmd);
   else if (key !== 'Escape') state.message = STR.unknown(keyLabel(key));
@@ -86,12 +123,17 @@ function modalKey(key) {
   if (state.messages.length) {
     // --More--: any key advances.
     state.messages.shift();
-    if (!state.messages.length && state.mode === 'over') endGame();
-  } else if (state.mode === 'over') endGame();
-  else if (state.mode === 'overlay') {
-    state.overlay = state.overlayRest.shift() ?? null;
-    if (!state.overlay) state.mode = 'play';
-  } else if (state.mode === 'prompt' && state.overlay) state.overlay = null;
+    if (!state.messages.length && state.mode === 'over') beginEnd();
+  } else if (state.mode === 'saved') {
+    endGame();
+    state.pickMessage = state.bye;
+  } else if (state.mode === 'over') beginEnd();
+  else if (state.mode === 'ended') {
+    if (key === 'd') downloadDumplog(state.over.dumplog, state.over.name);
+    else endGame();
+  } else if (state.mode === 'overlay') {
+    if (!nextPage()) state.mode = 'play';
+  } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') nextPage();
   else if (state.mode === 'prompt') (state.pending.ext ? extKey : promptKey)(key);
   else return false;
   return true;
@@ -134,6 +176,7 @@ if (pixel) {
   requestAnimationFrame(loop);
 }
 
+try { state.showTime = localStorage.getItem('nethacked.time') !== '0'; state.showExp = localStorage.getItem('nethacked.exp') === '1'; } catch { /* storage unavailable */ }
 const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
 draw();

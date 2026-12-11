@@ -115,7 +115,7 @@ impl SimulationWorld {
         if spots.is_empty() {
             return;
         }
-        let pick = spots[self.rng.random_range(0..spots.len())];
+        let pick = spots[self.rn2(spots.len() as u32) as usize];
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
             p.coord = pick;
         }
@@ -819,7 +819,7 @@ impl SimulationWorld {
                         if i == 0 || i == centers.len() - 1 {
                             continue;
                         }
-                        if !has_amulet && self.rng.random_range(0..3u32) != 0 {
+                        if !has_amulet && self.rn2(3) != 0 {
                             continue;
                         }
                         // Released C mklev.c:975 explicitly sets MM_NOGRP.
@@ -845,7 +845,7 @@ impl SimulationWorld {
                         .map(|r| (r.x1, r.y1, r.x2, r.y2))
                         .collect();
                     for (x1, y1, x2, y2) in rooms {
-                        if self.rng.random_range(0..3u32) != 0 {
+                        if self.rn2(3) != 0 {
                             continue;
                         }
                         loop {
@@ -1172,19 +1172,17 @@ impl SimulationWorld {
                                     .get(iid)
                                     .is_some_and(crate::actions::items::is_real_amulet)
                             });
+                    // C goes on to the Planes with the Amulet (M6 adds them);
+                    // without it, `done(ESCAPED)`.
                     if has_amulet {
-                        events.push(GameEvent::Victory);
+                        self.ascend(&mut events);
                         events.push(GameEvent::LogMessage {
                             text: nethacked_i18n::Messages::victory_ascend_amulet(self.locale)
                                 .into(),
                         });
                     } else {
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::celestial_force_bars_escape(
-                                self.locale,
-                            )
-                            .into(),
-                        });
+                        let escaped = crate::end::EndHow::Escaped;
+                        events.extend(self.end_game(escaped, crate::end::Killer::default()));
                     }
                 } else {
                     // Branch level 1 stairs up returning to parent branch

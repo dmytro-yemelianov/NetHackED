@@ -14,6 +14,7 @@ use nethacked_types::{Buc, Coord, Direction, ItemClass, Locale};
 use serde::{Deserialize, Serialize};
 
 use crate::commands::ZAP_ENERGY;
+use crate::count::repeats;
 use crate::filters::is_worn;
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
 use crate::observation::GameObservation;
@@ -58,6 +59,14 @@ pub enum Command {
     Glance,
     WhatIs,
     PrevMsg,
+    /// C `dosave`.
+    Save,
+    /// C `#quit` (`end.c done2`).
+    Quit,
+    /// Continue the end flow (C `done` disclosure).
+    Disclose,
+    /// A count digit, 0 to 9 (C `cmd.c parse`, number_pad off).
+    Count(u8),
 }
 
 /// A carried item as a prompt offers it.
@@ -105,6 +114,8 @@ pub enum PromptKind {
         items: Vec<MenuItem>,
         mode: MenuMode,
     },
+    /// C text window (`NHW_TEXT`); any key answers [`Answer::Cancel`].
+    Page { lines: Vec<String> },
 }
 
 /// A question to the player. `id` is `<C function>:<command>`.
@@ -139,6 +150,22 @@ pub enum Reply {
     Ask(Prompt),
     /// Nothing changed. `message` is empty when C says nothing.
     Refused { message: String },
+    /// The game is saved; the session has ended (C `dosave`).
+    Saved { bytes: Vec<u8> },
+    /// The game is over (C `end.c done`).
+    Ended(EndSummary),
+}
+
+/// How a game ended, as C `end.c done` tells it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct EndSummary {
+    /// C `killer` text: how the hero died or left.
+    pub how: String,
+    pub score: i64,
+    /// The hero's line of the record (C `topten.c outentry`).
+    pub record_line: String,
+    /// C `dumplog` text.
+    pub dumplog: String,
 }
 
 /// The inventory letter of a carried index: `a`-`z`, `A`-`Z`, then `#`
@@ -165,36 +192,46 @@ pub(crate) enum Plan {
     Show(Vec<String>),
     /// Pass no time; show these lines and keep them in the ring.
     Tell(Vec<String>),
+    /// Save the game and end the session.
+    Save,
+    /// End the game where it stands (C `done(QUIT)`).
+    Quit,
 }
 
 impl AgentSession {
     /// Run `cmd` with `answers` to its prompts, in the order they are asked.
+    /// A count typed before it ([`Command::Count`]) waits while it asks.
     pub fn command(&mut self, cmd: Command, answers: &[Answer]) -> Reply {
+        if let Command::Count(digit) = cmd {
+            return self.count_digit(digit);
+        }
+        let count = std::mem::take(&mut self.count);
+        let repeat = if repeats(&cmd, answers) { count } else { 0 };
+        let reply = self.run(cmd, answers, repeat);
+        if matches!(reply, Reply::Ask(_)) {
+            self.count = count;
+        }
+        reply
+    }
+
+    /// [`Self::command`] once its count is known (0: none).
+    fn run(&mut self, cmd: Command, answers: &[Answer], count: u32) -> Reply {
         let mut cursor = Answers::new(answers);
         let plan = self.plan(cmd, &mut cursor);
         if !cursor.is_spent() {
             return refuse("");
         }
         match plan {
-            Ok(Plan::Act(action)) => {
-                let from = matches!(action, ActionAst::Move(_))
-                    .then(|| self.player_coord())
-                    .flatten();
-                let mut messages = self.advance(action);
-                messages.extend(self.check_here(from));
-                Reply::Done {
-                    events: self.last_events.clone(),
-                    messages,
-                    observation: self.get_observation(),
-                }
-            }
+            Ok(Plan::Act(action)) => self.act_counted(action, count),
             Ok(Plan::Tell(messages)) => {
-                for line in &messages {
-                    self.ring.push(line.clone());
-                }
+                self.remember_lines(&messages);
                 self.show(messages)
             }
             Ok(Plan::Show(messages)) => self.show(messages),
+            Ok(Plan::Save) => Reply::Saved {
+                bytes: self.save_bytes(),
+            },
+            Ok(Plan::Quit) => self.quit(),
             Err(reply) => self.remember(reply, cursor.said()),
         }
     }
@@ -202,13 +239,11 @@ impl AgentSession {
     /// C `remember_topl` keeps every line it prints: what an `Ask` shows
     /// before its prompt and a refusal's text go to the ring.
     fn remember(&mut self, reply: Reply, said: &[String]) -> Reply {
-        let refusal = match &reply {
-            Reply::Refused { message } if !message.is_empty() => Some(message),
-            _ => None,
-        };
-        for line in said.iter().chain(refusal) {
-            self.ring.push(line.clone());
+        let mut lines = said.to_vec();
+        if let Reply::Refused { message } = &reply {
+            lines.extend((!message.is_empty()).then(|| message.clone()));
         }
+        self.remember_lines(&lines);
         reply
     }
 
@@ -239,7 +274,9 @@ impl AgentSession {
             .collect()
     }
 
-    /// The `^P` ring: the last lines, oldest first, at most 20.
+    /// The `^P` ring: the last top lines, oldest first, at most 20. Each is
+    /// what one top line showed: a step's lines packed as C `update_topl`
+    /// packs them for an 80-column tty.
     pub fn messages(&self) -> Vec<String> {
         self.ring.lines()
     }
@@ -253,7 +290,7 @@ impl AgentSession {
             Command::Wait => act(ActionAst::Wait),
             Command::Search => act(ActionAst::Search),
             Command::Pickup => act(ActionAst::PickUp),
-            Command::Up => act(ActionAst::Ascend),
+            Command::Up => self.climb(answers),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),
             Command::Zap => self.zap(answers),
@@ -262,6 +299,11 @@ impl AgentSession {
             Command::Look => Ok(Plan::Tell(self.look_here())),
             Command::Glance => self.glance(answers),
             Command::WhatIs => self.what_is(answers),
+            Command::Save => self.ask_save(answers),
+            Command::Quit => self.ask_quit(answers),
+            Command::Disclose => self.disclose(answers),
+            // `command` takes the digits (count.rs).
+            Command::Count(_) => Err(refuse("")),
             cmd => self.arm(cmd, answers),
         }
     }

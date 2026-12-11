@@ -346,7 +346,7 @@ impl Hero for LegacyHero<'_> {
         *self.protection = 0;
     }
     fn credit_experience(&mut self, experience: u64) {
-        self.progress.exp = self.progress.exp.saturating_add(experience);
+        crate::end::more_experienced(self.progress, experience, 0);
     }
     fn experience(&self) -> u64 {
         self.progress.exp
@@ -673,15 +673,14 @@ pub(crate) fn backfire_working<'a>(
     )
     .map_err(BackfireError::RetirementInconsistent)?;
     // zap.c:2649: live form after the damage, tier after the retirement.
-    let levitating = actors
-        .get(player)
-        .is_some_and(|actor| actor.intrinsics.levitation);
+    let levitating = actors.get(player).is_some_and(|a| a.intrinsics.levitation);
     let tier = crate::world::hero_encumbrance_parts(items, player, levitating, progress);
     let exercise = crate::world::exercise_str_abuse_parts(
         hero.polymorph.is_some(),
         progress,
         rng,
         tier,
+        locale,
         events,
     );
     // zap.c:2652 ECMD_TIME.
@@ -807,16 +806,16 @@ pub(super) fn zap(
         // billing between the preflight and the retirement. A line-and-stop
         // would retain the wand (excluded by R-B1-2) and diverge from the
         // facade, which discards the whole action, so this is fatal.
-        if let Err(error) = backfire_world(world, backfire, &mut events) {
-            panic!("wand backfire tail failed: {error:?}");
-        }
+        let end = backfire_world(world, backfire, &mut events)
+            .unwrap_or_else(|error| panic!("wand backfire tail failed: {error:?}"));
+        world.end_after_backfire(&end, &mut events);
         return events;
     }
-    // zap.c:2677-2679 `if (obj && obj->spe < 0)`: only a surviving
-    // negative-charge wand reaches the accepted LIFE finalizer, which emits
-    // the dust line itself. The filter keeps nonnegative survivors (including
-    // definition-less ones the finalizer would refuse before its sign check,
-    // world.rs:1001-1003) away from it.
+    world.newexplevel(&mut events);
+    // C xkilled -> newexplevel, once per zap. zap.c:2677-2679 `if (obj && obj->spe < 0)`:
+    // only a surviving negative-charge wand reaches the accepted LIFE finalizer, which emits
+    // the dust line itself. The filter keeps nonnegative survivors (including definition-less
+    // ones the finalizer would refuse before its sign check, world.rs:1001-1003) away from it.
     let survivor = survivor.filter(|&id| {
         world
             .arena

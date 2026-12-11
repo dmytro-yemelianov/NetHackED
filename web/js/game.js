@@ -237,312 +237,155 @@ function toggleDisplayMode() {
   applyDisplayMode();
 }
 
-function renderCanvas(data) {
+// C colour index (include/color.h CLR_*) to a canvas fill, as in the .k<n> CSS.
+const CLR_FILL = ['#4a5568', '#cc4444', '#3fb950', '#b8860b', '#4a7dff', '#b45fd6', '#2fb5b5', '#c0c0c0',
+  '#c0c0c0', '#ff8c42', '#5af078', '#f1fa8c', '#7aa2ff', '#ff79c6', '#8be9fd', '#ffffff'];
+const TILE_W = 12;
+const TILE_H = 24;
+
+function rect(ctx, fill, px, py, x, y, w, h) {
+  ctx.fillStyle = fill;
+  ctx.fillRect(px + x, py + y, w, h);
+}
+
+// The hand-drawn tiles (from the pre-W0 page), keyed by what the engine's
+// Screen cell shows: its kind and its C map symbol. Returns false for a cell
+// with no tile, which then falls back to its glyph.
+const TERRAIN_TILES = {
+  '.': (c, px, py) => {
+    rect(c, '#1b1e2b', px, py, 0, 0, TILE_W, TILE_H);
+    c.strokeStyle = '#232738';
+    c.lineWidth = 1;
+    c.strokeRect(px + 0.5, py + 0.5, TILE_W - 1, TILE_H - 1);
+  },
+  '#': (c, px, py) => {
+    rect(c, '#141620', px, py, 0, 0, TILE_W, TILE_H);
+    for (const [x, y] of [[2, 3], [7, 8], [3, 15], [8, 19]]) rect(c, '#222634', px, py, x, y, 2, 2);
+  },
+  '-': (c, px, py) => {
+    rect(c, '#3f465c', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#6272a4', px, py, 0, 0, TILE_W, 2);
+    rect(c, '#282a36', px, py, 0, TILE_H - 2, TILE_W, 2);
+    rect(c, '#212534', px, py, 5, 2, 1, TILE_H - 4);
+  },
+  '|': (c, px, py) => {
+    rect(c, '#383e52', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#6272a4', px, py, 0, 0, 2, TILE_H);
+    rect(c, '#212534', px, py, TILE_W - 2, 0, 2, TILE_H);
+    rect(c, '#282a36', px, py, 2, 11, TILE_W - 4, 1);
+  },
+  '+': (c, px, py) => {
+    rect(c, '#5d4037', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#8d6e63', px, py, 2, 2, TILE_W - 4, TILE_H - 4);
+    rect(c, '#d7ccc8', px, py, 3, 11, 2, 2);
+  },
+  '<': (c, px, py) => {
+    rect(c, '#1b1e2b', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#8be9fd', px, py, 2, 16, 8, 4);
+    rect(c, '#8be9fd', px, py, 3, 10, 6, 4);
+    rect(c, '#8be9fd', px, py, 4, 4, 4, 4);
+  },
+  '>': (c, px, py) => {
+    rect(c, '#0e1017', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#ffb86c', px, py, 2, 4, 8, 4);
+    rect(c, '#ffb86c', px, py, 3, 10, 6, 4);
+    rect(c, '#ffb86c', px, py, 4, 16, 4, 4);
+  },
+  '{': (c, px, py) => {
+    rect(c, '#1565c0', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#42a5f5', px, py, 2, 5, 4, 2);
+    rect(c, '#42a5f5', px, py, 6, 14, 4, 2);
+  },
+  '_': (c, px, py) => {
+    rect(c, '#1b1e2b', px, py, 0, 0, TILE_W, TILE_H);
+    rect(c, '#e0e0e0', px, py, 2, 6, TILE_W - 4, TILE_H - 12);
+  },
+};
+TERRAIN_TILES['}'] = TERRAIN_TILES['{'];
+TERRAIN_TILES['~'] = TERRAIN_TILES['{'];
+
+function openDoor(c, px, py) {
+  rect(c, '#1b1e2b', px, py, 0, 0, TILE_W, TILE_H);
+  rect(c, '#8d6e63', px, py, 0, 0, 2, TILE_H);
+  rect(c, '#8d6e63', px, py, TILE_W - 2, 0, 2, TILE_H);
+}
+
+function heroTile(c, px, py) {
+  c.fillStyle = 'rgba(255, 215, 0, 0.25)';
+  c.beginPath();
+  c.arc(px + TILE_W / 2, py + TILE_H / 2, 9, 0, Math.PI * 2);
+  c.fill();
+  rect(c, '#ffd700', px, py, 2, 4, 8, 6);
+  rect(c, '#ffffff', px, py, 3, 6, 2, 2);
+  rect(c, '#ffffff', px, py, 7, 6, 2, 2);
+  rect(c, '#ffb300', px, py, 3, 10, 6, 9);
+  rect(c, '#64b5f6', px, py, 9, 7, 2, 10);
+}
+
+function monsterTile(c, px, py, color) {
+  rect(c, CLR_FILL[color] || '#ff5555', px, py, 2, 5, 8, 12);
+  rect(c, '#000000', px, py, 3, 7, 2, 2);
+  rect(c, '#000000', px, py, 7, 7, 2, 2);
+}
+
+function objectTile(c, px, py, ch, color) {
+  if (ch === '$') {
+    c.fillStyle = '#ffd700';
+    c.beginPath();
+    c.arc(px + TILE_W / 2, py + TILE_H / 2, 4, 0, Math.PI * 2);
+    c.fill();
+  } else {
+    rect(c, CLR_FILL[color] || '#ffb74d', px, py, 3, 8, 6, 6);
+  }
+}
+
+// Draw the tile of a cell, or return false when it has none. A floor under a
+// hero, monster or object is drawn first so the figure sits on a tile.
+function drawTile(ctx, [ch, kind, color], px, py) {
+  if (kind === 'Terrain' || kind === 'Remembered') {
+    // A coloured wall symbol is an open door (C: door colour is brown).
+    if ((ch === '|' || ch === '-') && color === 3) { openDoor(ctx, px, py); return true; }
+    const tile = TERRAIN_TILES[ch];
+    if (!tile) return false;
+    tile(ctx, px, py);
+    return true;
+  }
+  if (kind === 'Hero' || kind === 'Monster' || kind === 'Object') {
+    TERRAIN_TILES['.'](ctx, px, py);
+    if (kind === 'Hero') heroTile(ctx, px, py);
+    else if (kind === 'Monster') monsterTile(ctx, px, py, color);
+    else objectTile(ctx, px, py, ch, color);
+    return true;
+  }
+  return false;
+}
+
+// Draw the engine's Screen ([ch, kind, color] cells, 21 rows of 80): a tile
+// per cell, else its glyph; remembered cells are dimmed.
+function renderCanvas(rows) {
   if (!canvasEl) {
     canvasEl = document.getElementById('tileCanvas');
     if (canvasEl) canvasCtx = canvasEl.getContext('2d');
   }
-  if (!canvasCtx || !data || !data.tiles) return;
-
+  if (!canvasCtx || !rows) return;
   const ctx = canvasCtx;
-  const T_W = 12;
-  const T_H = 24;
-
   ctx.fillStyle = '#080a0f';
   ctx.fillRect(0, 0, 960, 504);
-
-  const tiles = data.tiles;
-  const playerCoord = data.player_coord; // [x, y]
-
-  for (let y = 0; y < 21; y++) {
-    for (let x = 0; x < 80; x++) {
-      const tile = tiles[y] ? tiles[y][x] : null;
-      if (!tile) continue;
-
-      const px = x * T_W;
-      const py = y * T_H;
-
-      switch (tile.kind) {
-        case 'stone':
-          ctx.fillStyle = '#0a0d14';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#05070a';
-          ctx.fillRect(px + 2, py + 4, 2, 2);
-          ctx.fillRect(px + 8, py + 14, 2, 2);
-          break;
-        case 'wall_h':
-          ctx.fillStyle = '#3f465c';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#6272a4';
-          ctx.fillRect(px, py, T_W, 2);
-          ctx.fillStyle = '#282a36';
-          ctx.fillRect(px, py + T_H - 2, T_W, 2);
-          ctx.fillStyle = '#212534';
-          ctx.fillRect(px + 5, py + 2, 1, T_H - 4);
-          break;
-        case 'wall_v':
-          ctx.fillStyle = '#383e52';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#6272a4';
-          ctx.fillRect(px, py, 2, T_H);
-          ctx.fillStyle = '#212534';
-          ctx.fillRect(px + T_W - 2, py, 2, T_H);
-          ctx.fillStyle = '#282a36';
-          ctx.fillRect(px + 2, py + 11, T_W - 4, 1);
-          break;
-        case 'room':
-          ctx.fillStyle = '#1b1e2b';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.strokeStyle = '#232738';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(px + 0.5, py + 0.5, T_W - 1, T_H - 1);
-          break;
-        case 'corr':
-          ctx.fillStyle = '#141620';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#222634';
-          ctx.fillRect(px + 2, py + 3, 2, 2);
-          ctx.fillRect(px + 7, py + 8, 2, 2);
-          ctx.fillRect(px + 3, py + 15, 2, 2);
-          ctx.fillRect(px + 8, py + 19, 2, 2);
-          break;
-        case 'door_open':
-          ctx.fillStyle = '#1b1e2b';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#8d6e63';
-          ctx.fillRect(px, py, 2, T_H);
-          ctx.fillRect(px + T_W - 2, py, 2, T_H);
-          break;
-        case 'door_closed':
-          ctx.fillStyle = '#5d4037';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#8d6e63';
-          ctx.fillRect(px + 2, py + 2, T_W - 4, T_H - 4);
-          ctx.fillStyle = '#d7ccc8';
-          ctx.fillRect(px + 3, py + 11, 2, 2);
-          break;
-        case 'door_broken':
-          ctx.fillStyle = '#1b1e2b';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#4e342e';
-          ctx.fillRect(px + 2, py + 4, 3, 5);
-          ctx.fillRect(px + 6, py + 12, 4, 4);
-          break;
-        case 'stairs_up':
-          ctx.fillStyle = '#1b1e2b';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#8be9fd';
-          ctx.fillRect(px + 2, py + 16, 8, 4);
-          ctx.fillRect(px + 3, py + 10, 6, 4);
-          ctx.fillRect(px + 4, py + 4, 4, 4);
-          break;
-        case 'stairs_down':
-          ctx.fillStyle = '#0e1017';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#ffb86c';
-          ctx.fillRect(px + 2, py + 4, 8, 4);
-          ctx.fillRect(px + 3, py + 10, 6, 4);
-          ctx.fillRect(px + 4, py + 16, 4, 4);
-          break;
-        case 'pit':
-          ctx.fillStyle = '#050608';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.strokeStyle = '#ff5555';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(px + 2, py + 4, T_W - 4, T_H - 8);
-          break;
-        case 'altar_lawful':
-        case 'altar_neutral':
-        case 'altar_chaotic':
-          ctx.fillStyle = '#1b1e2b';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#e0e0e0';
-          ctx.fillRect(px + 2, py + 6, T_W - 4, T_H - 12);
-          const auraColor = tile.kind === 'altar_lawful' ? '#8be9fd' : (tile.kind === 'altar_neutral' ? '#f1fa8c' : '#ff5555');
-          ctx.fillStyle = auraColor;
-          ctx.fillRect(px + 4, py + 9, T_W - 8, T_H - 18);
-          break;
-        case 'bridge_open':
-        case 'bridge_closed':
-          ctx.fillStyle = tile.kind === 'bridge_open' ? '#1b1e2b' : '#3e2723';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.strokeStyle = '#8d6e63';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(px + 1, py + 2, T_W - 2, T_H - 4);
-          break;
-        case 'water':
-          ctx.fillStyle = '#1565c0';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#42a5f5';
-          ctx.fillRect(px + 2, py + 5, 4, 2);
-          ctx.fillRect(px + 6, py + 14, 4, 2);
-          break;
-        case 'ice':
-          ctx.fillStyle = '#80deea';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#e0f7fa';
-          ctx.fillRect(px + 3, py + 6, 3, 2);
-          ctx.fillRect(px + 6, py + 15, 3, 2);
-          break;
-        case 'lava':
-          ctx.fillStyle = '#d84315';
-          ctx.fillRect(px, py, T_W, T_H);
-          ctx.fillStyle = '#ffeb3b';
-          ctx.fillRect(px + 2, py + 4, 3, 3);
-          ctx.fillRect(px + 7, py + 12, 3, 3);
-          ctx.fillStyle = '#ff5722';
-          ctx.fillRect(px + 3, py + 17, 5, 2);
-          break;
-        default:
-          ctx.fillStyle = '#1b1e2b';
-          ctx.fillRect(px, py, T_W, T_H);
-      }
+  ctx.font = `bold ${TILE_H - 6}px monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  rows.forEach((row, y) => row.forEach((cell, x) => {
+    const [ch, kind, color] = cell;
+    if (kind === 'Blank') return;
+    const px = x * TILE_W;
+    const py = y * TILE_H;
+    ctx.globalAlpha = kind === 'Remembered' ? 0.45 : 1;
+    if (!drawTile(ctx, cell, px, py) && ch !== ' ') {
+      ctx.fillStyle = CLR_FILL[color] || CLR_FILL[7];
+      ctx.fillText(ch, px + TILE_W / 2, py + TILE_H / 2);
     }
-  }
-
-  // Draw floor items
-  if (data.items) {
-    for (const item of data.items) {
-      const ix = item.x * T_W;
-      const iy = item.y * T_H;
-
-      ctx.save();
-      if (item.class === 'coin') {
-        ctx.fillStyle = '#ffd700';
-        ctx.beginPath();
-        ctx.arc(ix + T_W / 2, iy + T_H / 2, 4, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (item.class === 'potion') {
-        ctx.fillStyle = '#ff4081';
-        ctx.fillRect(ix + 3, iy + 10, 6, 8);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(ix + 5, iy + 6, 2, 4);
-      } else if (item.class === 'scroll') {
-        ctx.fillStyle = '#fff59d';
-        ctx.fillRect(ix + 2, iy + 8, 8, 8);
-        ctx.fillStyle = '#ff5252';
-        ctx.fillRect(ix + 5, iy + 8, 2, 8);
-      } else if (item.class === 'spellbook') {
-        ctx.fillStyle = '#ba68c8';
-        ctx.fillRect(ix + 2, iy + 6, 8, 11);
-        ctx.fillStyle = '#ffd700';
-        ctx.fillRect(ix + 4, iy + 9, 4, 2);
-      } else if (item.class === 'wand') {
-        ctx.strokeStyle = '#00e676';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(ix + 2, iy + T_H - 4);
-        ctx.lineTo(ix + T_W - 2, iy + 4);
-        ctx.stroke();
-      } else if (item.class === 'amulet') {
-        ctx.strokeStyle = '#ffd700';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(ix + 3, iy + 7, 6, 7);
-        ctx.fillStyle = '#e040fb';
-        ctx.fillRect(ix + 4, iy + 12, 4, 4);
-      } else if (item.class === 'weapon') {
-        ctx.strokeStyle = '#81d4fa';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(ix + 3, iy + T_H - 4);
-        ctx.lineTo(ix + T_W - 3, iy + 4);
-        ctx.stroke();
-        ctx.fillStyle = '#ffd700';
-        ctx.fillRect(ix + 2, iy + T_H - 7, 3, 3);
-      } else if (item.class === 'armor') {
-        ctx.fillStyle = '#90a4ae';
-        ctx.fillRect(ix + 2, iy + 6, 8, 10);
-        ctx.fillStyle = '#607d8b';
-        ctx.fillRect(ix + 4, iy + 8, 4, 6);
-      } else {
-        ctx.fillStyle = '#ffb74d';
-        ctx.fillRect(ix + 3, iy + 8, 6, 6);
-      }
-      ctx.restore();
-    }
-  }
-
-  // Draw actors (monsters & hero)
-  if (data.actors) {
-    for (const actor of data.actors) {
-      const ax = actor.x * T_W;
-      const ay = actor.y * T_H;
-
-      ctx.save();
-      if (actor.is_player) {
-        // Hero: Golden aura & armored avatar
-        ctx.fillStyle = 'rgba(255, 215, 0, 0.25)';
-        ctx.beginPath();
-        ctx.arc(ax + T_W / 2, ay + T_H / 2, 9, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Hero sprite body & helmet
-        ctx.fillStyle = '#ffd700';
-        ctx.fillRect(ax + 2, ay + 4, 8, 6);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(ax + 3, ay + 6, 2, 2);
-        ctx.fillRect(ax + 7, ay + 6, 2, 2);
-        ctx.fillStyle = '#ffb300';
-        ctx.fillRect(ax + 3, ay + 10, 6, 9);
-        ctx.fillStyle = '#64b5f6';
-        ctx.fillRect(ax + 9, ay + 7, 2, 10);
-      } else {
-        // Monster sprite
-        const mname = actor.name.toLowerCase();
-        let mcolor = '#ff5555';
-        if (mname.includes('dragon')) mcolor = '#ff1744';
-        else if (mname.includes('vampire')) mcolor = '#b71c1c';
-        else if (mname.includes('skeleton')) mcolor = '#f5f5f5';
-        else if (mname.includes('orc')) mcolor = '#388e3c';
-        else if (mname.includes('goblin')) mcolor = '#8bc34a';
-        else if (mname.includes('priest')) mcolor = '#ab47bc';
-        else if (mname.includes('shopkeeper')) mcolor = '#ce93d8';
-        else if (mname.includes('watchman')) mcolor = '#29b6f6';
-        else if (mname.includes('dog') || mname.includes('cat') || mname.includes('kitten')) mcolor = '#8d6e63';
-
-        ctx.fillStyle = mcolor;
-        ctx.fillRect(ax + 2, ay + 5, 8, 12);
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(ax + 3, ay + 7, 2, 2);
-        ctx.fillRect(ax + 7, ay + 7, 2, 2);
-
-        if (actor.hp < actor.max_hp) {
-          ctx.fillStyle = '#ff5555';
-          ctx.fillRect(ax + 1, ay + 1, 10, 2);
-          const hpRatio = Math.max(0, Math.min(1, actor.hp / actor.max_hp));
-          ctx.fillStyle = '#33ff66';
-          ctx.fillRect(ax + 1, ay + 1, Math.floor(10 * hpRatio), 2);
-        }
-      }
-      ctx.restore();
-    }
-  }
-
-  // Fog of War / Dynamic lighting shading
-  for (let y = 0; y < 21; y++) {
-    for (let x = 0; x < 80; x++) {
-      const tile = tiles[y] ? tiles[y][x] : null;
-      if (!tile || !tile.visible) {
-        ctx.fillStyle = 'rgba(8, 9, 12, 0.94)';
-        ctx.fillRect(x * T_W, y * T_H, T_W, T_H);
-      }
-    }
-  }
-
-  // Soft lantern ambient vignette around hero
-  if (playerCoord) {
-    const plx = playerCoord[0] * T_W + T_W / 2;
-    const ply = playerCoord[1] * T_H + T_H / 2;
-    const rad = 72;
-    const grad = ctx.createRadialGradient(plx, ply, 12, plx, ply, rad);
-    grad.addColorStop(0, 'rgba(255, 238, 187, 0.08)');
-    grad.addColorStop(0.7, 'rgba(255, 220, 150, 0.02)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(plx, ply, rad, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  }));
+  ctx.globalAlpha = 1;
 }
 
 function toggleSound() {
@@ -724,23 +567,24 @@ function applyLocalization(locale) {
 function updateUi(lastObs) {
   if (!session) return;
   viewportEl.textContent = session.render_ascii();
-  if (displayMode === 'canvas' && session.get_canvas_render_data_json) {
+  if (displayMode === 'canvas' && session.screen_json) {
     try {
-      const cData = JSON.parse(session.get_canvas_render_data_json());
-      renderCanvas(cData);
+      renderCanvas(JSON.parse(session.screen_json()));
     } catch (err) {
       console.error("Canvas render error:", err);
     }
   }
-  statNameEl.textContent = session.get_player_name();
-  statAlignEl.textContent = session.get_localized_alignment ? session.get_localized_alignment() : session.get_player_alignment();
-  statDepthEl.textContent = session.get_depth();
-  statGoldEl.textContent = session.get_player_gold();
-  statHpEl.textContent = `${session.get_player_hp()}(${session.get_player_max_hp()})`;
-  statPwEl.textContent = `${session.get_player_pw()}(${session.get_player_max_pw()})`;
-  statAcEl.textContent = session.get_player_ac();
-  statNutrEl.textContent = `${session.get_player_nutrition()} (${session.get_localized_hunger_state ? session.get_localized_hunger_state() : session.get_hunger_state()})`;
-  statTurnEl.textContent = session.get_turn();
+  const st = JSON.parse(session.statusJson(true, false));
+  const hero = st.status;
+  statNameEl.textContent = st.name;
+  statAlignEl.textContent = hero.align;
+  statDepthEl.textContent = st.depth;
+  statGoldEl.textContent = hero.gold;
+  statHpEl.textContent = `${hero.hp}(${hero.hpmax})`;
+  statPwEl.textContent = `${hero.pw}(${hero.pwmax})`;
+  statAcEl.textContent = hero.ac;
+  statNutrEl.textContent = `${st.nutrition} (${hero.hunger})`;
+  statTurnEl.textContent = hero.turn;
 
   const obsJson = session.get_observation_json();
   obsJsonEl.value = obsJson;
@@ -1014,7 +858,7 @@ function stepAiMatch() {
 
   const res = doAction(decision.act, decision.arg);
 
-  const isDead = session.get_player_hp() === 0;
+  const isDead = JSON.parse(session.statusJson(true, false)).status.hp <= 0;
   const reachedMax = arenaStep >= 200;
 
   if (isDead || reachedMax) {
@@ -1029,7 +873,7 @@ function stepAiMatch() {
       policy,
       seed: arenaSeed,
       steps: arenaStep,
-      dlvl: session.get_depth(),
+      dlvl: JSON.parse(session.statusJson(true, false)).depth,
       outcome
     });
     updateRecentMatchesTable();

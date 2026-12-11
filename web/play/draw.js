@@ -1,8 +1,9 @@
-import { term, pixel, LANG, UI } from './env.js';
+import { term, pixel } from './env.js';
 import { state, loadScreen } from './state.js';
 import { COLS, ROWS, STR, ROLES, ROLE } from './strings.js';
 import { esc, pad } from './util.js';
 import { menuLines } from './prompt.js';
+import { saves } from './saves.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
 // cells are dimmed, the hero is bold, the getpos cursor is reversed.
@@ -52,20 +53,10 @@ function cellRole(cell) {
   return ROLE.text;
 }
 
+// C's two status lines, fitted and localized by the engine.
 export function statusLines() {
-  const name = state.session.get_player_name();
-  const align = LANG === 'uk' ? state.session.get_localized_alignment() : state.session.get_player_alignment();
-  // Show hunger only when it is not the normal state (canonical English name).
-  const hungerState = state.session.get_hunger_state();
-  const hunger = hungerState === 'Normal' ? '' : ' ' + (LANG === 'uk' ? state.session.get_localized_hunger_state() : hungerState);
-  const l1 = `${STR.title(name, state.roleLabel)}  ${align}${state.packLabel ? `  [${state.packLabel}]` : ''}`;
-  const hp = `${state.session.get_player_hp()}(${state.session.get_player_max_hp()})`;
-  const pw = `${state.session.get_player_pw()}(${state.session.get_player_max_pw()})`;
-  const l2 =
-    LANG === 'uk'
-      ? `${UI.status.dlvl}:${state.session.get_depth()} ${UI.status.gold}:${state.session.get_player_gold()} ${UI.status.hp}:${hp} ${UI.status.pw}:${pw} ${UI.status.ac}:${state.session.get_player_ac()} ${UI.status.turn}:${state.session.get_turn()}${hunger}`
-      : `Dlvl:${state.session.get_depth()} $:${state.session.get_player_gold()} HP:${hp} Pw:${pw} AC:${state.session.get_player_ac()} T:${state.session.get_turn()}${hunger}`;
-  return [l1, l2];
+  const [l1, l2] = JSON.parse(state.session.statusJson(state.showTime, state.showExp)).lines;
+  return [state.packLabel ? `${l1}  [${state.packLabel}]` : l1, l2];
 }
 
 export function draw() {
@@ -109,7 +100,10 @@ export function pickScreen() {
     '',
   ];
   ROLES.forEach(([, , label, raceLabel], i) => out.push(`    ${String.fromCharCode(97 + i)} - ${label} (${raceLabel})`));
-  out.push('', `    * - ${STR.random}`, '', `  ${STR.pickHint}`);
+  out.push('', `    * - ${STR.random}`);
+  saves().forEach((name, i) => out.push(`    ${i + 1} - ${STR.cont}: ${name}`));
+  out.push('', `  ${STR.pickHint}`);
+  if (state.pickMessage) out.push('', `  ${state.pickMessage}`);
   if (pixel) out.push(`  ${STR.displayKeys}`);
   if (state.packLabel) out.push('', `  ${STR.pack}: ${state.packLabel}`);
   return out.map(pad);

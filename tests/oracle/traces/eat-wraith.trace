@@ -1,0 +1,56 @@
+# scenario: eat-wraith
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 11
+# Co: 18
+# In: 11
+# Wi: 9
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: eat-wraith.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18
+# end-Dx: 11
+# end-Co: 18
+# end-In: 11
+# end-Wi: 9
+# end-Ch: 8
+# end-hp: 24
+# end-hpmax: 24
+# end-pw: 6
+# end-pwmax: 6
+# end-xl: 2
+# end-exp: 20
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key e
+ask What do you want to eat? [de or ?*]
+cmd yn e
+rng rn2(20)=19 @eatcorpse eat.c:1887
+rng rn2(7)=1 @eatcorpse eat.c:1949
+rng rn2(10)=2 @eatcorpse eat.c:1988
+rng rn2(5)=2 @eatcorpse eat.c:1996
+msg This wraith corpse is gamey.
+msg You feel more experienced.
+rng rnd(8)=3 @newhp attrib.c:1101
+rng rnd(2)=2 @newhp attrib.c:1103
+rng rn2(5)=4 @newpw exper.c:64
+msg Welcome to experience level 2.
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=52 @moveloop_core allmain.c:360

@@ -31,6 +31,8 @@ fn arena_world(seed: u64) -> SimulationWorld {
     p.max_hp = HERO_HP as u32;
     p.intrinsics = Intrinsics::default();
     sim.hero.polymorph = None;
+    // No random monster joins the fight (C's debug_mongen).
+    sim.moveloop.debug_mongen = true;
     sim
 }
 
@@ -350,8 +352,9 @@ fn quaff_healing(sim: &mut SimulationWorld) {
 }
 
 /// Wait with `mon` kept at `at` until one of its melee hits lands; returns the
-/// total landed melee damage. Asserts every turn's HP loss equals that turn's
-/// landed hits (the hero's HP is never reset from a stale copy).
+/// HP lost meanwhile. Asserts every turn's HP loss equals that turn's
+/// landed hits, less the turn's regeneration (C regen_hp: at most 1 here;
+/// the hero's HP is never reset from a stale copy).
 fn wait_for_melee_hit(sim: &mut SimulationWorld, mon: ActorId, at: Coord) -> i32 {
     let mut total = 0;
     for _ in 0..200 {
@@ -359,12 +362,12 @@ fn wait_for_melee_hit(sim: &mut SimulationWorld, mon: ActorId, at: Coord) -> i32
         let before = hero_hp(sim);
         let events = sim.step_player_action(ActionAst::Wait);
         let landed: u32 = attack_events(&events, mon).into_iter().flatten().sum();
-        assert_eq!(
-            before - hero_hp(sim),
-            landed as i32,
-            "HP loss must equal the landed melee damage"
+        let healed = hero_hp(sim) - (before - landed as i32);
+        assert!(
+            (0..=1).contains(&healed),
+            "HP loss must equal the landed melee damage, less regeneration"
         );
-        total += landed as i32;
+        total += before - hero_hp(sim);
         if landed > 0 {
             return total;
         }
@@ -378,7 +381,8 @@ fn healing_persists_through_a_later_melee_hit() {
     // subtract from the healed value, not reset HP from a stale hero copy.
     let mut sim = arena_world(41);
     let pid = sim.player_id;
-    // Keep the natural-healing draw, with a zero threshold for this HP-owner test.
+    // Keep the natural-healing draw, with a low threshold for this HP-owner
+    // test (C's ACURR floors Con at 3).
     sim.arena.actors.get_mut(pid).unwrap().level = 0;
     sim.progress.attr_base[4] = 0;
     sim.arena.actors.get_mut(pid).unwrap().hp = 100;
@@ -731,7 +735,7 @@ fn level_drain_touch_costs_a_level() {
     sim.arena.actors.get_mut(pid).unwrap().level = 5;
     let wraith = spawn(&mut sim, MonsterSpeciesId::WRAITH, east(1));
     let ev = fight(&mut sim, wraith, 60);
-    assert!(msg_index(&ev, "Goodbye level 5.").is_some());
+    assert!(msg_index(&ev, "Farvel level 5.").is_some()); // C Goodbye() for a Valkyrie
     assert!(sim.arena.actors[pid].level < 5);
 }
 

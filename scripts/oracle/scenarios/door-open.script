@@ -1,0 +1,9 @@
+; door-open: #open the closed door east; C rolls rnl(20), so 13 runs
+@runs 13
+setup
+probe
+log on
+key o
+yn l
+log off
+probe

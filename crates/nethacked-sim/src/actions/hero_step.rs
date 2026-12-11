@@ -7,7 +7,6 @@ use nethacked_core::sokoban::PushOutcome;
 use nethacked_dungeon::RoomType;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, Tile, TrapType};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -182,7 +181,7 @@ impl SimulationWorld {
             .unwrap_or(false);
         // C `rn2(5)` seen-trap escape draw, once per encounter (trap.c:3040).
         let rn2_5: u32 = if self.level.traps.contains_key(&at) {
-            self.rng.random_range(0..5)
+            self.rn2(5) as _
         } else {
             1
         };
@@ -204,7 +203,13 @@ impl SimulationWorld {
         match kind {
             TrapType::Arrow | TrapType::Dart => {
                 let mut events = vec![say(Messages::trap_shoots(&format!("{kind:?}"), locale))];
-                events.extend(self.damage_player(2, &format!("{kind:?} trap").to_lowercase()));
+                // C trap.c: thitu(8, .., "arrow"), thitu(7, .., "little dart").
+                let missile = if kind == TrapType::Arrow {
+                    "arrow"
+                } else {
+                    "little dart"
+                };
+                events.extend(self.damage_player(2, missile));
                 events
             }
             // Teleport logic omitted for brevity, just send event

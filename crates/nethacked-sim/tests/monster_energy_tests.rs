@@ -8,6 +8,9 @@ use nethacked_sim::{
 use rand::{RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
+#[path = "support/turn.rs"]
+mod turn;
+
 fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(42);
     w.arena.actors.retain(|id, _| id == w.player_id);
@@ -22,6 +25,7 @@ fn world() -> SimulationWorld {
     w.scheduler.hero_energy = 12;
     w.scheduler.hero_speed = 12;
     w.rng = ChaCha8Rng::from_seed([0; 32]);
+    turn::quiet(&mut w);
     w
 }
 fn monster(w: &mut SimulationWorld, speed: u32, x: usize, y: usize) -> ActorId {
@@ -36,6 +40,24 @@ fn monster(w: &mut SimulationWorld, speed: u32, x: usize, y: usize) -> ActorId {
     assert_eq!(a.movement, 0);
     w.rng = ChaCha8Rng::from_seed([0; 32]);
     id
+}
+/// The next draw after `turns` quiet turns from turn 1: one allocation
+/// draw per monster, the random monster's rn2(70), a fast hero's rn2(3)
+/// (u_calc_moveamt), then the hero's end of turn (support/turn.rs).
+fn stream(w: &SimulationWorld, monsters: usize, turns: u64, fast: bool) -> u64 {
+    use rand::Rng;
+    let mut rng = ChaCha8Rng::from_seed([0; 32]);
+    for moves in 2..2 + turns {
+        for _ in 0..monsters {
+            rng.random_range(0..12u32);
+        }
+        turn::mongen(&mut rng);
+        if fast {
+            rng.random_range(0..3u32);
+        }
+        turn::wipe(&mut rng, w, moves);
+    }
+    rng.next_u64()
 }
 fn moved(events: &[GameEvent], actor: ActorId) -> usize {
     events
@@ -131,7 +153,7 @@ fn prescribed_c_rounding_and_burden_subtraction() {
 #[test]
 fn public_native_speed_counts_and_unconditional_allocation_draws() {
     for (speed, expected) in [
-        (6, [0, 1, 0, 0, 0, 0]),
+        (6, [0, 1, 0, 0, 1, 0]),
         (12, [0, 1, 1, 1, 1, 1]),
         (24, [0, 2, 2, 2, 2, 2]),
     ] {
@@ -153,7 +175,7 @@ fn public_native_speed_counts_and_unconditional_allocation_draws() {
         let id = monster(&mut w, speed, 70, 10);
         assert_eq!(moved(&w.step_player_action(ActionAst::Wait), id), 0);
         assert_eq!(w.arena.actors[id].movement, credit);
-        assert_eq!(w.rng.next_u64(), 0xe8b85b7fd6405f89);
+        assert_eq!(w.rng.next_u64(), stream(&w, 1, 1, false));
     }
 }
 #[test]
@@ -186,7 +208,7 @@ fn public_credit_thresholds_and_snapshot_pass_order() {
         })
         .collect();
     assert_eq!(order, [a, b, a, b]);
-    assert_eq!(w.rng.next_u64(), 0x3b7f9acec30e842c);
+    assert_eq!(w.rng.next_u64(), stream(&w, 2, 2, false));
 }
 #[test]
 fn public_fast_slow_hero_and_live_speed_properties() {
@@ -200,9 +222,9 @@ fn public_fast_slow_hero_and_live_speed_properties() {
     w.scheduler.hero_speed = 6;
     assert_eq!(waits(&mut w, id, 2), (vec![2, 2], vec![2, 4]));
     for (fast, very_fast, turns, energies) in [
-        (true, false, [1, 0, 1, 1], [24, 12, 12, 12]),
-        (false, true, [1, 1, 0, 1], [12, 24, 12, 24]),
-        (true, true, [1, 1, 0, 1], [12, 24, 12, 24]),
+        (true, false, [1, 1, 1, 0], [12, 12, 24, 12]),
+        (false, true, [1, 0, 1, 0], [24, 12, 24, 12]),
+        (true, true, [1, 0, 1, 0], [24, 12, 24, 12]),
     ] {
         let mut w = world();
         w.arena.actors[w.player_id].intrinsics.fast = fast;
@@ -213,7 +235,7 @@ fn public_fast_slow_hero_and_live_speed_properties() {
             assert_eq!(w.scheduler.turn - before, turn);
             assert_eq!(w.scheduler.hero_energy, gain);
         }
-        assert_eq!(w.rng.next_u64(), 0xc30e842ca1a5091f);
+        assert_eq!(w.rng.next_u64(), stream(&w, 0, w.scheduler.turn - 1, true));
     }
 }
 #[test]
@@ -231,10 +253,17 @@ fn public_live_inventory_six_tiers_clock_and_actions() {
         weight(&mut w, load);
         let id = monster(&mut w, 12, 70, 10);
         let nutrition = w.player_nutrition;
+        w.moveloop.debug_hunger = false;
         w.arena.actors[id].mspec_used = 30;
         assert_eq!(waits(&mut w, id, 4), (turns.to_vec(), actions.to_vec()));
         let clock: u64 = turns.iter().sum();
-        assert_eq!(w.player_nutrition, nutrition - clock as i32);
+        // C gethungry: Stressed or worse costs one more on an odd rn2(20).
+        let lost = nutrition - w.player_nutrition;
+        if w.hero_encumbrance() > Tier::Burdened {
+            assert!((clock as i32..=2 * clock as i32).contains(&lost));
+        } else {
+            assert_eq!(lost, clock as i32);
+        }
         assert_eq!(w.arena.actors[id].mspec_used, 30 - clock as u8);
     }
 }
@@ -430,7 +459,7 @@ fn owned_custom_speed_is_snapshotted_and_constructors_never_allocate() {
         .unwrap();
     w.arena.actors[id].is_peaceful = false;
     w.rng = ChaCha8Rng::from_seed([0; 32]);
-    assert_eq!(waits(&mut w, id, 6), (vec![1; 6], vec![0, 1, 0, 0, 0, 0]));
+    assert_eq!(waits(&mut w, id, 6), (vec![1; 6], vec![0, 1, 0, 0, 1, 0]));
     let def = w.ruleset.monster("human").unwrap();
     let static_actor = nethacked_data::monsters::create_monster_record(
         nethacked_data::MonsterSpeciesId::HUMAN,

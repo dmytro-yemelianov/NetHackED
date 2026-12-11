@@ -120,10 +120,14 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         };
                         world.rng = SeedableRng::seed_from_u64(37);
                         let mut expected_rng = world.rng.clone();
+                        // C do_attack exercise(A_STR) and, on a hit, hitum
+                        // exercise(A_DEX) each draw rn2(19).
+                        let _ = expected_rng.random_range(0..19u32);
                         let roll = expected_rng.random_range(1..=20u32);
                         world.arena.actors.get_mut(target).unwrap().ac =
                             roll as i32 - (1 + 3 + enchant + skill_hit + abon) + i32::from(hit);
                         let damage = if hit {
+                            let _ = expected_rng.random_range(0..19u32);
                             Some(
                                 (expected_rng.random_range(1..=die) + enchant + skill_damage + dbon)
                                     .max(1) as u32,
