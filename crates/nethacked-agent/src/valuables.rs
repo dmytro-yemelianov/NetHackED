@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use nethacked_arena::{ItemId, ItemRecord};
-use nethacked_data::{get_item_archetype, ItemKindId as K};
+use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_sim::{EndHow, GameEnd, SimulationWorld};
 use nethacked_types::ItemClass;
@@ -111,7 +111,9 @@ pub(crate) fn final_points(w: &SimulationWorld, end: &GameEnd) -> i64 {
     Valuables::of(w).sorted().into_iter().fold(end.score, add)
 }
 
-/// C `objnam.c GemStone`: a gem C names with " stone" after it.
+/// C `objnam.c GemStone`: a gem C names with " stone" after it. C tests
+/// `oc_material == GEMSTONE`; in `objects.h` that is exactly the 22 real gems,
+/// dilithium crystal through jade, so the range stands for the material.
 fn gem_stone(typ: K) -> bool {
     const BARE: [K; 7] = [
         K::DILITHIUM_CRYSTAL,
@@ -122,7 +124,7 @@ fn gem_stone(typ: K) -> bool {
         K::EMERALD,
         K::OPAL,
     ];
-    typ == K::FLINT || (get_item_archetype(typ).material == "gemstone" && !BARE.contains(&typ))
+    typ == K::FLINT || ((K::DILITHIUM_CRYSTAL..=K::JADE).contains(&typ) && !BARE.contains(&typ))
 }
 
 // C: end.c really_done (the list of valuables after an escape or an
@@ -144,4 +146,23 @@ pub(crate) fn valuables_lines(w: &SimulationWorld, end: &GameEnd) -> Vec<String>
         Messages::valuable_worth(v.count, name, stone, worth, loc)
     };
     Valuables::of(w).sorted().into_iter().map(line).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // C objnam.c GemStone: flint and the GEMSTONE gems other than the seven
+    // with bare names; glass and gray stones are neither.
+    #[test]
+    fn gem_stone_follows_c() {
+        assert!(gem_stone(K::JACINTH));
+        assert!(gem_stone(K::JADE));
+        assert!(gem_stone(K::FLINT));
+        for bare in [K::DILITHIUM_CRYSTAL, K::RUBY, K::DIAMOND, K::OPAL] {
+            assert!(!gem_stone(bare));
+        }
+        assert!(!gem_stone(K(K::JADE.0 + 1)));
+        assert!(!gem_stone(K::LUCKSTONE));
+    }
 }
