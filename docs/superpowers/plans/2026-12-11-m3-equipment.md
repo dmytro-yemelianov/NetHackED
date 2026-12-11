@@ -118,6 +118,23 @@ The orchestrator runs CI's whole list at every gate:
 
 **Commits:** subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with the attribution lines your harness gives you.
 
+## Batching (owner request, 2026-12-11)
+
+The rest of M3 runs in big batches, not slice by slice. One agent runs two cards in a row and commits after each card, so a run that is cut off resumes from the last commit.
+
+| Batch | Lane | Cards | Starts |
+|---|---|---|---|
+| Wear | `sim` | S3, then S4 | after S2 is merged |
+| Effects | `effects` (new) | S5, then S6 | after S2 is merged; does not need S4: tests set worn properties through S2's `setworn` |
+| Weapons | `weapons` | K2, then K3 | after S2 is merged |
+| Commands | `agent` | A1, then A2 | after the three batches above are merged (gate 1) |
+| Terminal | `terminal` | T1, then T2 | after Commands |
+| Browser | `browser` | W1, then W2 | after Commands |
+
+- Gate 1 follows the three engine batches; gate 2 follows Commands, Terminal and Browser; then R and V.
+- Shared files: Wear and Effects both add texts to `i18n/src/equipment.rs` (each in its own block at the end; the orchestrator joins them) and both touch `actions/stairs.rs` (Wear only `dodown`, Effects only `doup`).
+- From M4 on, a milestone is planned as batches of call-graph clusters (`docs/parity/call-clusters.md`), and each batch starts from generated skeletons with C expressions already mapped to the engine (a new map file, task T-M).
+
 ## Review Focus
 
 Inputs the spec implies and a person will hit. Each has a test in the task in brackets.
