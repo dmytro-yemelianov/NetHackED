@@ -7,6 +7,11 @@
   sheet_skeleton.py --functions a,b,c  many skeletons in one file (file.c:name where a name repeats)
   sheet_skeleton.py --cluster M3-05  the skeletons of a cluster of docs/parity/call-clusters.md
   sheet_skeleton.py F --no-map      without c_rust_map.toml: every C atom stays todo!
+  sheet_skeleton.py F --no-engine-map  without the engine map (engine_map.py) at the head
+
+Every skeleton starts with its function's engine map as a `//` block: the engine fns that
+already cite it, their callers, the engine counterparts of its callees, the C globals the
+map covers, the texts the i18n crate has. Edit at those places.
 
 The skeleton keeps C's structure: every IF/ELSE/SWITCH/LOOP is Rust control flow
 with the C text as a trailing comment; every draw is the engine's C-named call
@@ -35,6 +40,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "extract"))
 sys.path.insert(0, str(HERE))
 import c_expr  # noqa: E402
 import c_logic  # noqa: E402
+import engine_map  # noqa: E402
 
 RNG, MSG, PROMPTS = c_logic.RNG, c_logic.MSG, c_logic.PROMPTS
 ROLL_RE = re.compile(r"(?<![\w.>])(" + "|".join(sorted(RNG, key=len, reverse=True)) + r")\s*\(")
@@ -966,7 +972,7 @@ def cluster_functions(cid, path=CLUSTERS):
     raise SystemExit(f"no cluster {cid} in {path}")
 
 
-def one(function, a, index, mech, msgs, cmap):
+def one(function, a, index, mech, msgs, cmap, emap=None):
     if a.sheet_file:
         meta, events = read_sheet(Path(a.sheet_file).read_text(), function.rpartition(":")[2])
     else:
@@ -975,7 +981,11 @@ def one(function, a, index, mech, msgs, cmap):
         return [" ".join(f"{k}={v}" for k, v in decision_points(events).items())]
     if a.dump_sheet:
         return dump_sheet(meta, events)
-    return skeleton(meta, events, msgs, mech, cmap)
+    head = []
+    if emap:
+        head = [f"// Engine map of C {meta['file']} {meta['name']} (scripts/plan/engine_map.py; --no-engine-map hides it)",
+                ] + [("// " + ln).rstrip() for ln in emap.lines_for(meta["file"], meta["name"])] + [""]
+    return head + skeleton(meta, events, msgs, mech, cmap)
 
 
 def main(argv=None):
@@ -987,6 +997,7 @@ def main(argv=None):
     ap.add_argument("--dump-sheet", action="store_true", help="print the extended sheet only")
     ap.add_argument("--count", action="store_true", help="print what the skeleton fixes, as counts")
     ap.add_argument("--no-map", action="store_true", help="no C-to-Rust map: every C atom stays todo!")
+    ap.add_argument("--no-engine-map", action="store_true", help="no engine map at the head of each skeleton")
     ap.add_argument("--map", default=str(c_expr.MAP), help="the C-to-Rust map")
     ap.add_argument("--src", default=os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0"))
     ap.add_argument("--index", default=str(c_logic.INDEX))
@@ -1000,11 +1011,12 @@ def main(argv=None):
     mech = c_logic.mech_names(index)
     msgs = load_messages(a.messages)
     cmap = None if a.no_map else c_expr.CMap(a.map)
+    emap = None if a.no_engine_map or a.count or a.dump_sheet else engine_map.EngineMap(ROOT, a.src, a.index, a.messages)
     out = []
     for k, f in enumerate(names):
         if len(names) > 1:
             out += ([""] if k else []) + [f"// ---- {f}"]
-        out += one(f, a, index, mech, msgs, cmap)
+        out += one(f, a, index, mech, msgs, cmap, emap)
     print("\n".join(out))
     return 0
 

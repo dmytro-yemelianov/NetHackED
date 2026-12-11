@@ -99,6 +99,7 @@ archive. The reasons are in
 
 ## Checks
 
+- `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
 - Worker: its targeted tests, `cargo fmt`, and `cargo clippy -p <crate>
   --all-targets -- -D warnings` for each crate it touched.
 - Full gate: CI, once per wave, on the milestone branch.
