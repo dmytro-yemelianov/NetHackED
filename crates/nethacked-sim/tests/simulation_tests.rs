@@ -4512,7 +4512,7 @@ fn test_player_nutrition_json_compat_and_negative() {
     let restored: SimulationWorld = serde_json::from_str(&json).expect("positive loads");
     assert_eq!(restored.player_nutrition, 900);
 
-    // Negative nutrition round-trips and maps to Fainting/Starved by C rules.
+    // Negative nutrition round-trips and maps to Fainting by C rules.
     let mut sim = sim;
     sim.player_nutrition = -50;
     let restored: SimulationWorld =
@@ -4522,12 +4522,11 @@ fn test_player_nutrition_json_compat_and_negative() {
         restored.hunger_state(),
         nethacked_sim::HungerState::Fainting
     );
-    // C newuhs: starved below -(100 + 10 * ACURR(A_CON)).
+    // C u.uhs is STARVED only on newuhs's death path (eat.c:3437), not for
+    // a live hero below -(100 + 10 * ACURR(A_CON)).
     let con = sim.progress.attr_base[nethacked_sim::progress::A_CON];
-    sim.player_nutrition = -(100 + 10 * con);
+    sim.player_nutrition = -(101 + 10 * con);
     assert_eq!(sim.hunger_state(), nethacked_sim::HungerState::Fainting);
-    sim.player_nutrition -= 1;
-    assert_eq!(sim.hunger_state(), nethacked_sim::HungerState::Starved);
 }
 
 /// Kill the configured class nemesis on the Quest goal level for `role` and
@@ -4748,81 +4747,6 @@ fn test_fresh_valkyrie_to_hit_matches_c_basic_skill() {
         (f64::from(hits as u32) - expect).abs() < 60.0,
         "hits {hits} vs expected ~{expect}"
     );
-}
-
-#[test]
-fn test_starvation_death_logs_cause_in_both_locales() {
-    for (locale, expected) in [
-        (nethacked_types::Locale::En, "You die from starvation."),
-        (nethacked_types::Locale::Uk, "Ви помираєте від голоду."),
-    ] {
-        let mut sim = SimulationWorld::new_with_seed(4243);
-        sim.locale = locale;
-        sim.player_nutrition = -1000;
-        assert_eq!(sim.hunger_state(), nethacked_sim::HungerState::Starved);
-        let mut events = Vec::new();
-        for _ in 0..3 {
-            events.extend(sim.step_player_action(ActionAst::Wait));
-        }
-        assert!(sim.arena.actors.get(sim.player_id).unwrap().is_dead);
-        assert!(
-            events
-                .iter()
-                .any(|e| matches!(e, GameEvent::LogMessage { text } if text == expected)),
-            "missing starvation message {expected:?}"
-        );
-    }
-}
-
-#[test]
-fn test_starvation_message_logged_once_on_transition() {
-    let mut sim = SimulationWorld::new_with_seed(4244);
-    sim.player_nutrition = -1000;
-    let mut events = Vec::new();
-    for _ in 0..30 {
-        events.extend(sim.step_player_action(ActionAst::Wait));
-    }
-    assert!(sim.arena.actors.get(sim.player_id).unwrap().is_dead);
-    let n = events
-        .iter()
-        .filter(
-            |e| matches!(e, GameEvent::LogMessage { text } if text == "You die from starvation."),
-        )
-        .count();
-    assert_eq!(n, 1, "starvation message must be logged only at death");
-}
-
-#[test]
-fn test_fainting_at_zero_hp_logs_death_message_in_both_locales() {
-    for (locale, expected) in [
-        (
-            nethacked_types::Locale::En,
-            "You faint from lack of food and die.",
-        ),
-        (
-            nethacked_types::Locale::Uk,
-            "Ви непритомнієте від браку їжі й помираєте.",
-        ),
-    ] {
-        let mut sim = SimulationWorld::new_with_seed(4245);
-        sim.locale = locale;
-        sim.player_nutrition = -50;
-        assert_eq!(sim.hunger_state(), nethacked_sim::HungerState::Fainting);
-        sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 1;
-        let mut events = Vec::new();
-        for _ in 0..60 {
-            events.extend(sim.step_player_action(ActionAst::Wait));
-            if sim.arena.actors.get(sim.player_id).unwrap().is_dead {
-                break;
-            }
-        }
-        assert!(sim.arena.actors.get(sim.player_id).unwrap().is_dead);
-        let n = events
-            .iter()
-            .filter(|e| matches!(e, GameEvent::LogMessage { text } if text == expected))
-            .count();
-        assert_eq!(n, 1, "missing/duplicate faint death message {expected:?}");
-    }
 }
 
 #[test]

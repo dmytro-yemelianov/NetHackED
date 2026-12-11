@@ -11,6 +11,7 @@ pub mod command;
 pub mod commands;
 pub mod conducts;
 mod count;
+mod dumplog;
 mod ending;
 mod endpages;
 mod filters;
@@ -30,6 +31,7 @@ pub mod session;
 pub mod status;
 pub mod stdio;
 mod topten;
+mod valuables;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod graphql;

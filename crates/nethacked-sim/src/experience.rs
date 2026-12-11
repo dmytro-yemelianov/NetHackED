@@ -360,9 +360,8 @@ impl SimulationWorld {
 
     /// The cursed potion of gain level: from DL1 nowhere (with the Amulet C
     /// rises to the Plane of Earth; here, as on the up stairs, the game is
-    /// won), from Sokoban nowhere, else to the level above at a random spot.
-    /// The ceiling is always "ceiling" (C names a shop's, temple's or
-    /// vault's).
+    /// won), from Sokoban nowhere, else through C's `ceiling()` to the level
+    /// above, landing as C `goto_level` places a hero from below.
     // C: potion.c peffect_gain_level, dungeon.c Can_rise_up, do.c goto_level
     fn rise_through_ceiling(&mut self, events: &mut Vec<GameEvent>) {
         let (branch, depth) = (self.current_branch, self.depth);
@@ -380,14 +379,16 @@ impl SimulationWorld {
         if above.is_none() && !amulet {
             return say(events, Messages::uneasy_feeling(self.locale));
         }
-        say(events, Messages::rise_through_ceiling(self.locale));
+        let here = self.arena.actors.get(self.player_id).map(|p| p.coord);
+        let what = here.map_or("ceiling", |c| self.ceiling(c));
+        say(events, &Messages::rise_through_ceiling(what, self.locale));
         let Some((to_branch, to_depth)) = above else {
             return self.ascend(events);
         };
         self.pack_current_level();
         (self.current_branch, self.depth) = (to_branch, to_depth);
         events.extend(self.unpack_or_generate_level(to_branch, to_depth));
-        self.teleport_hero_randomly(); // C goto_level -> u_on_rndspot
+        self.u_on_rndspot(true); // C goto_level, up
         let from_depth = depth;
         events.push(GameEvent::LevelChanged {
             from_depth,

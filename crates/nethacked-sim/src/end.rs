@@ -13,9 +13,10 @@ use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
 use crate::actions::wand_legacy::BackfireEnd;
+use crate::helpless::{MultiReason, NoMoveMsg};
 use crate::progress::{HeroProgress, A_CON};
 use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld};
-use crate::{GameEvent, HungerState};
+use crate::GameEvent;
 
 /// C `pickup.c` killer of a bag of holding's explosion.
 pub const MAGICAL_EXPLOSION: &str = "magical explosion";
@@ -260,9 +261,7 @@ impl SimulationWorld {
     }
 
     /// C `done_in_by(mtmp, how)` (end.c): "You die..." (or "You turn to
-    /// stone...") with the monster as the killer; a unique one is "the X"
-    /// unless its name is a proper name. Not modelled: the shopkeeper,
-    /// priest, ghost, named, invisible and imitator forms.
+    /// stone...") with the monster as the killer (`done_in_by_killer`).
     pub(crate) fn done_in_by(
         &mut self,
         mon: &ActorRecord,
@@ -278,13 +277,7 @@ impl SimulationWorld {
             Messages::you_die(self.locale)
         };
         say(events, line);
-        let def = self.ruleset.monster_for_actor(mon);
-        let name = def.map_or_else(|| mon.name.clone(), |d| d.name.clone());
-        let killer = match def {
-            Some(d) if d.is_unique && !d.has_flag("pname") => Killer::by(format!("the {name}")),
-            Some(d) if d.is_unique => Killer::by(name),
-            _ => Killer::an(name),
-        };
+        let killer = self.done_in_by_killer(mon);
         events.extend(self.end_game(how, killer));
     }
 
@@ -353,19 +346,6 @@ impl SimulationWorld {
         events
     }
 
-    /// C `newuhs` (eat.c): `done(STARVING)`, "died of starvation", or of
-    /// "exhaustion" when fainting took the last hit point.
-    pub(crate) fn starved(&mut self) -> Vec<GameEvent> {
-        let con = self.acurr(crate::attributes::Attr::Con);
-        let state = crate::hunger_of_nutrition(self.player_nutrition, con);
-        let name = if state == HungerState::Starved {
-            "starvation"
-        } else {
-            "exhaustion"
-        };
-        self.end_game(EndHow::Starving, Killer::by(name))
-    }
-
     /// `GameEvent::Victory`, then `done(ASCENDED)`.
     pub(crate) fn ascend(&mut self, events: &mut Vec<GameEvent>) {
         events.push(GameEvent::Victory);
@@ -419,13 +399,16 @@ impl SimulationWorld {
             self.arena.destroy_item(id);
         }
         self.adjattrib_into(crate::attributes::Attr::Con, -1, 1, events);
-        self.savelife(how);
+        self.savelife(how, events);
     }
 
     /// C `savelife(how)` (end.c): HP back to `50 + 10 * (Con / 2)` within a
-    /// maximum of at least `max(level, 10)`, both forms when polymorphed, and
-    /// hunger reset below 500 nutrition or after choking.
-    fn savelife(&mut self, how: EndHow) {
+    /// maximum of at least `max(level, 10)`, both forms when polymorphed,
+    /// `init_uhunger` below 500 nutrition or after choking, and the hero
+    /// helpless for the rest of the turn (`multi = -1`) with its
+    /// `nomovemsg` and `multi_reason`. Not modelled: the sickness cure (no
+    /// Sick, M7), `context.move = 0` and releasing a holder (no `u.ustuck`).
+    fn savelife(&mut self, how: EndHow, events: &mut Vec<GameEvent>) {
         let givehp = 50 + 10 * (self.hero_attr(A_CON) / 2);
         let Some(p) = self.arena.actors.get_mut(self.player_id) else {
             return;
@@ -450,8 +433,14 @@ impl SimulationWorld {
         p.max_hp = max_hp.max(0) as u32;
         p.is_dead = false;
         if self.player_nutrition < 500 || how == EndHow::Choking {
-            self.player_nutrition = 900;
+            self.init_uhunger(events);
         }
+        let why = if self.role_id == Some(nethacked_data::RoleId::Tourist) {
+            MultiReason::ToyedWithByFate
+        } else {
+            MultiReason::CheatDeath
+        };
+        self.nomul_helpless(1, NoMoveMsg::Survived, why);
     }
 
     /// C `really_done` (end.c): the quit and escape killer formats, the

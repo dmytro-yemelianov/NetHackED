@@ -189,20 +189,12 @@ impl SimulationWorld {
         self.moveloop.interrupted = true;
     }
 
-    /// C `newuhs` as hunger grows to Hungry or Weak: an occupation other
-    /// than a meal stops.
-    // C: eat.c newuhs
-    pub(crate) fn hunger_interrupts(&mut self, old: i32, new: i32, ev: &mut Vec<GameEvent>) {
-        use nethacked_core::{nutrition::hunger_of_nutrition as state, HungerState as H};
-        let con = self.acurr(crate::attributes::Attr::Con);
-        let (was, now) = (state(old, con), state(new, con));
-        let busy = matches!(
-            self.moveloop.occupation,
-            Some(Occupation::Searching | Occupation::Waiting)
-        );
-        if new < old && was != now && matches!(now, H::Hungry | H::Weak) && busy {
-            self.stop_occupation(ev);
-        }
+    /// C `steal`: `stop_donning`, then "you're going to notice the
+    /// theft..." (`stop_occupation`).
+    // C: steal.c steal
+    pub(crate) fn notice_theft(&mut self, events: &mut Vec<GameEvent>) {
+        self.interrupt_dressing(events);
+        self.stop_occupation(events);
     }
 
     /// C `hitmu` and `missmu` end with `stop_occupation`: a monster's melee

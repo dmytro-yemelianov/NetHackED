@@ -17,19 +17,20 @@ use crate::endpages::{
 };
 use crate::getobj::Answers;
 use crate::messages::messages_for;
-use crate::rip::{death_text, dnum, end_window, hero_name, is_female, summary, tombstone};
-use crate::save::Greeting;
+use crate::rip::{death_text, dnum, end_window, hero_name, is_female};
 use crate::session::AgentSession;
-use crate::status::{lines_of, COLNO};
 use crate::topten::{rank, record_line, score_page, TopTenEntry};
+use crate::valuables::final_points;
 
 /// What the end of the game needs from outside the world: the year for the
-/// tombstone, the date (yyyymmdd) for the record and the record itself.
+/// tombstone, the date (yyyymmdd) for the record and the record itself,
+/// and the local time (hhmmss) for the dumplog, when a frontend gave one.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct EndContext {
     pub year: i32,
     pub date: u32,
     pub record: Vec<TopTenEntry>,
+    pub time: Option<u32>,
 }
 
 /// One DYWYPI question: its `disclose` letter, C's choices and the page a
@@ -67,7 +68,24 @@ impl AgentSession {
     /// The year on the tombstone, the date (yyyymmdd) the record keeps and
     /// the record (C's `record` file) the score list is ranked against.
     pub fn set_end_context(&mut self, year: i32, date: u32, record: Vec<TopTenEntry>) {
-        self.end_context = EndContext { year, date, record };
+        let time = self.end_context.time;
+        self.end_context = EndContext {
+            year,
+            date,
+            record,
+            time,
+        };
+    }
+
+    /// The local time the game ended, as C `hhmmss()` gives it: 142305 is
+    /// 14:23:05. The dumplog writes it after the date ("ended 2026-12-11
+    /// 14:23:05."). Without a call, or with a time no clock shows, the
+    /// dumplog keeps the date alone.
+    pub fn set_end_time(&mut self, hhmmss: u32) {
+        let (h, m, s) = (hhmmss / 10_000, hhmmss / 100 % 100, hhmmss % 100);
+        // C: struct tm's tm_sec goes to 60 for a leap second
+        let valid = h < 24 && m < 60 && s <= 60;
+        self.end_context.time = valid.then_some(hhmmss);
     }
 
     // C: end.c done2
@@ -126,9 +144,10 @@ impl AgentSession {
     // C: end.c disclose, then really_done's end window and topten
     #[allow(clippy::result_large_err)]
     pub(crate) fn disclose(&self, answers: &mut Answers) -> Result<Plan, Reply> {
-        let Some(end) = self.world().game_end().cloned() else {
+        let Some(mut end) = self.world().game_end().cloned() else {
             return Err(refuse(""));
         };
+        end.score = final_points(self.world(), &end);
         let loc = self.world().locale;
         let mut stopped = false;
         for q in self.questions(&end) {
@@ -197,7 +216,7 @@ impl AgentSession {
     }
 
     /// C `display_inventory` at the end: every carried item, lettered.
-    fn inventory_page(&self) -> Vec<String> {
+    pub(crate) fn inventory_page(&self) -> Vec<String> {
         let items = self.inventory();
         items
             .iter()
@@ -241,69 +260,6 @@ impl AgentSession {
             death: record_death(w, end),
         }
     }
-
-    // C: end.c dump_everything, then really_done's dumplog lines
-    fn dumplog(&self, end: &GameEnd) -> String {
-        let w = self.world();
-        let loc = w.locale;
-        let mut out = vec![
-            format!("NetHackED {}", env!("CARGO_PKG_VERSION")),
-            String::new(),
-        ];
-        let date = date_text(self.end_context.date);
-        out.extend([Messages::dump_dates(&date, &date, loc), String::new()]);
-        out.extend([self.who(), String::new()]);
-        out.extend(self.screen().to_text().lines().map(str::to_string));
-        out.extend(lines_of(w, COLNO, false, false));
-        out.push(String::new());
-        out.extend(self.messages());
-        out.extend([
-            String::new(),
-            Messages::dump_heading("inventory", loc).into(),
-        ]);
-        out.extend(self.inventory_page());
-        out.extend(attributes_page(w, end));
-        out.push(String::new());
-        out.extend(conduct_page(w));
-        out.push(String::new());
-        out.extend(overview_page(w, end));
-        out.push(String::new());
-        out.extend(or_none(
-            vanquished_page(w),
-            w.vanquished().is_empty(),
-            "no_vanquished",
-            loc,
-        ));
-        out.push(String::new());
-        out.extend(or_none(
-            genocided_page(w),
-            genocided(w).is_empty(),
-            "no_genocided",
-            loc,
-        ));
-        out.push(String::new());
-        if end.how <= EndHow::Genocided {
-            out.push(Messages::dump_heading("game_over", loc).into());
-            let gold = i64::from(w.player_gold);
-            let year = self.end_context.year;
-            out.extend(tombstone(&hero_name(w), gold, &death_text(w), year, loc));
-            out.push(String::new());
-        }
-        out.extend(summary(w, end));
-        let mut text = out.join("\n");
-        text.push('\n');
-        text
-    }
-
-    /// C `dump_everything`: "%s, %s %s %s %s" (name, alignment, race, role;
-    /// the generated data keeps no gender adjective).
-    fn who(&self) -> String {
-        let w = self.world();
-        let g = Greeting::of(w);
-        let align = w.arena.actors.get(w.player_id).map(|p| p.alignment);
-        let align = nethacked_i18n::t_align(align.unwrap_or(Alignment::Neutral), w.locale);
-        format!("{}, {} {} {}", g.name, align.to_lowercase(), g.race, g.role)
-    }
 }
 
 /// C `DTHSZ`: the record's death text holds at most this many characters.
@@ -315,7 +271,7 @@ fn record_death(w: &SimulationWorld, end: &GameEnd) -> String {
     let mut name = end.killer.text(end.how, Locale::En);
     name.push_str(amulet_note(w, end.how));
     let mut death: String = name.chars().take(DTHSZ).collect();
-    if let Some(reason) = helpless_reason(w) {
+    if let Some(reason) = helpless_reason(w, end.how) {
         // C: ", while <reason>" if it fits, else ", while helpless" if that does
         let fits = |s: &String| death.chars().count() + s.len() < DTHSZ;
         let suffix = [reason, "helpless"]
@@ -344,10 +300,55 @@ fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
 /// C `objects[FAKE_AMULET_OF_YENDOR]`'s name, as the sim names the item.
 const FAKE_AMULET: &str = "cheap plastic imitation of the Amulet of Yendor";
 
-/// C `gm.multi_reason` while the hero is helpless (C `multi < 0`). The sim
-/// names only dressing; sleep and paralysis keep no reason, so C's
-/// fallback "helpless" stands for them.
-fn helpless_reason(w: &SimulationWorld) -> Option<&'static str> {
+/// C `end.c death_fixups[]`: a death (`why`) whose while-helpless reason
+/// (`exclude`) is replaced by `include`, or removed when `include` is `None`;
+/// `unmulti` also clears `multi`, hiding the helplessness altogether.
+struct DeathFixup {
+    why: EndHow,
+    unmulti: bool,
+    exclude: &'static str,
+    include: Option<&'static str>,
+}
+
+const DEATH_FIXUPS: [DeathFixup; 2] = [
+    // "petrified by <foo>, while getting stoned": the sim never names this
+    // reason yet (the stoning countdown is not a helplessness reason).
+    DeathFixup {
+        why: EndHow::Stoning,
+        unmulti: true,
+        exclude: "getting stoned",
+        include: None,
+    },
+    // "died of starvation, while fainted from lack of food" sounds silly.
+    DeathFixup {
+        why: EndHow::Starving,
+        unmulti: false,
+        exclude: "fainted from lack of food",
+        include: Some("fainted"),
+    },
+];
+
+/// C `gm.multi_reason` while the hero is helpless (C `multi < 0`) once
+/// `fixup_death(how)` has run: the engine's reason (life saving, fainting,
+/// sleep) when it names one, else C's fallback "helpless" (paralysis), else
+/// the dressing the sim tracks. `None` when not helpless or `unmulti` hid it.
+// C: end.c fixup_death (called by really_done before the record is written)
+fn helpless_reason(w: &SimulationWorld, how: EndHow) -> Option<&'static str> {
+    let mut reason = w.multi_reason();
+    if let Some(r) = reason {
+        if let Some(fix) = DEATH_FIXUPS.iter().find(|f| f.why == how && f.exclude == r) {
+            if fix.unmulti {
+                return None;
+            }
+            reason = fix.include;
+            if reason.is_some() {
+                return reason;
+            }
+        }
+    }
+    if let Some(reason) = reason {
+        return Some(reason);
+    }
     if w.hero.afflictions.transient.helpless > 0 {
         return Some("helpless");
     }
@@ -358,24 +359,6 @@ fn helpless_reason(w: &SimulationWorld) -> Option<&'static str> {
     } else {
         "disrobing"
     })
-}
-
-fn or_none(page: Vec<String>, none: bool, key: &str, loc: Locale) -> Vec<String> {
-    if none {
-        vec![Messages::dump_heading(key, loc).into()]
-    } else {
-        page
-    }
-}
-
-/// yyyymmdd as yyyy-mm-dd.
-fn date_text(date: u32) -> String {
-    format!(
-        "{:04}-{:02}-{:02}",
-        date / 10_000,
-        date / 100 % 100,
-        date % 100
-    )
 }
 
 /// Whether `w`'s game has ended, as the observation reports it.

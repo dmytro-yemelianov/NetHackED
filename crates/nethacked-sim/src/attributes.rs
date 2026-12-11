@@ -6,7 +6,7 @@
 
 use nethacked_arena::ItemRecord;
 use nethacked_core::ac::ArmorSlot;
-use nethacked_core::nutrition::{hunger_of_nutrition, HungerState};
+use nethacked_core::nutrition::HungerState;
 use nethacked_data::roles::race_stats;
 use nethacked_data::ItemKindId;
 use nethacked_i18n::Messages;
@@ -329,11 +329,7 @@ impl SimulationWorld {
 
     /// C `u.uhs >= WEAK`.
     pub(crate) fn hero_is_weak(&self) -> bool {
-        let hunger = hunger_of_nutrition(self.player_nutrition, self.acurr(Attr::Con));
-        matches!(
-            hunger,
-            HungerState::Weak | HungerState::Fainting | HungerState::Starved
-        )
+        self.hunger_state() <= HungerState::Weak
     }
 
     /// The attribute potions of `dopotion`; false for any other potion.

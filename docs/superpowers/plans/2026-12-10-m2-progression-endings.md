@@ -1064,3 +1064,63 @@ impl SimulationWorld {
   status line, save, restore, die, high scores), `wrangler deploy` from
   `deploy/cloudflare`, the same smoke run on the live site. Remove the worktrees
   and the merged branches. Post the final note to the hub.
+
+---
+
+## Closeout wave (after v0.5.0)
+
+v0.5.0 left 11 of the spec's exit rows 🟡. The owner agreed on 2026-12-11 to
+close them before M3. Each row was checked against the engine. Part of each gap
+can be closed now. The rest needs a source the engine does not have yet; those
+parts move to the milestone that brings the source, and the spec's exit is
+corrected to say so **(call)**.
+
+| Row | Close now | Moves on, and why |
+|---|---|---|
+| hero "Exercise / abuse" | every C `exercise()` site whose action exists in Rust: mhitu.c (hits, AD_* effects), pray.c, eat.c, uhitm.c | sites of actions Rust lacks are listed |
+| hero "Potion/wraith gain level" | `ceiling()` text (vault, temple, shop, water level); the arrival spot as C draws it | — |
+| hero "Level loss / drain" | — | drain resistance comes from artifacts and polymorph forms: M7 |
+| hero "HP regeneration" | — | Regeneration and Sleepy come from rings and amulets (M3); the eel form is polymorph (M7) |
+| hero "Energy regeneration" | — | Energy_regeneration comes from artifacts and worn items: M3/M7 |
+| flow-ui "Occupations" | `stop_occupation` from every ranged, breath, gaze and theft path the engine has | mimics, hiders and sleeping monsters need monster fields (M5); rotten food needs object age (M4) |
+| flow-ui "Death cause" | shopkeeper, priest and ghost forms where the engine marks them | invisible and named monsters need monster fields (M5) |
+| flow-ui "Life saving" | `multi = -1`, `nomovemsg`, `multi_reason` as C savelife | the sickness cure (no Sick in the engine, M7); releasing a holder (no u.ustuck, M5) |
+| flow-ui "Score" | gems and other valuables carried, as C really_done counts them | artifacts (M7) |
+| flow-ui "Dumplog" | the time of death; spells and skills sections | the gamelog needs an event log (M8) |
+| flow-ui "Status: hunger" | "Fainted" while the hero is fainted (C u.uhs FAINTED) | — |
+
+Rules for every card: the Global Constraints above, in particular
+`c_logic.py --card` / `--sheet` before `sed` on C, and every C text from
+`data/nethack-5.0/logic-messages.tsv`. Each fix has a test that encodes C. A
+part the card cannot close goes on a `gaps:` line with the milestone that owns
+it.
+
+### Task K1: Engine closeout (Opus, lane `sim`)
+
+Exercise sites (`grep -n 'exercise(A_' $NETHACK_SRC/src/{mhitu,pray,eat,uhitm}.c`,
+then `--sheet` each enclosing function), `ceiling`, the gain-level arrival spot,
+`savelife`'s `multi`/`nomovemsg`/`multi_reason`, the occupation interrupts,
+`done_in_by`'s shopkeeper/priest/ghost forms, and the FAINTED state from
+`newuhs` exposed as `SimulationWorld::fainted() -> bool`. Goldens may change;
+report each cause, checked.
+
+### Task K2: Endings closeout (Opus, lane `agent`)
+
+The score's valuables (`--sheet really_done`, the `u.urexp` lines), the dumplog's
+time of death, spells and skills (`--sheet dump_everything`, `--sheet
+dump_spells` if indexed). A new `AgentSession::set_end_time(hhmmss: u32)` gives
+the time without changing `set_end_context`. After K1 merges, the status line's
+hunger word shows "Fainted" from `fainted()`. Goldens must not change.
+
+### Task K3: Frontends (Sonnet, lanes `terminal` and `browser`, after K2)
+
+Each frontend calls `set_end_time` with the local time when the end flow
+starts.
+
+### Task KR: Review and release
+
+1. A Workflow review (find, then refute) of the closeout diff: two areas, the
+   engine and the endings plus frontends.
+2. One repair pass, then Cw, the PR, and v0.5.1.
+3. In the same PR, correct the spec's and the roadmap's M2 exit to name the
+   milestone that owns each part that moved on.

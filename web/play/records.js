@@ -21,9 +21,11 @@ export function addRecord(line) {
 }
 
 // The year and the date (yyyymmdd) come from the browser; so does the record
-// the engine ranks the hero against.
+// the engine ranks the hero against. The time of day comes from the same
+// `Date`, so the two agree (hh*10000 + mm*100 + ss, as C `hhmmss`).
 export function setEndContext(session) {
   const d = new Date();
+  session.setEndTime(d.getHours() * 10000 + d.getMinutes() * 100 + d.getSeconds());
   session.setEndContext(d.getFullYear(), d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), readRecord());
 }
 

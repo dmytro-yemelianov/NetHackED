@@ -319,11 +319,17 @@ fn public_natural_healing_precedes_hunger_and_never_resurrects_after_starvation(
     w.player_nutrition = 0;
     w.moveloop.debug_hunger = false;
     w.step_player_action(ActionAst::Wait);
-    // Literal draw 6 heals 1 HP before turn-10 fainting removes 1 HP.
-    assert_eq!(hp(&w), 1);
+    // Literal draw 6 heals 1 HP; hunger at FAINTING costs no HP (C newuhs).
+    assert_eq!(hp(&w), 2);
     assert!(!w.arena.actors[w.player_id].is_dead);
-    w.player_nutrition = -350;
-    w.step_player_action(ActionAst::Wait);
+    // Below -(100 + 10 * Con) she starves on a turn she does not faint.
+    w.player_nutrition = -400;
+    for _ in 0..100 {
+        w.step_player_action(ActionAst::Wait);
+        if w.arena.actors[w.player_id].is_dead {
+            break;
+        }
+    }
     assert_eq!(hp(&w), 0);
     assert!(w.arena.actors[w.player_id].is_dead);
     let mut control = w.rng.clone();

@@ -28,9 +28,11 @@ fn value(w: &SimulationWorld) -> serde_json::Value {
 fn oracle(w: &mut SimulationWorld) -> Vec<crate::GameEvent> {
     use nethacked_core::HungerState;
     let mut events = vec![];
-    let old = w.hunger_state();
+    let con = w.acurr(crate::attributes::Attr::Con);
+    let state = |w: &SimulationWorld| nethacked_core::hunger_of_nutrition(w.player_nutrition, con);
+    let old = state(w);
     w.player_nutrition = nethacked_core::nutrition::metabolic_tick(w.player_nutrition);
-    let new = w.hunger_state();
+    let new = state(w);
     if old != new && new == HungerState::Hungry {
         events.push(crate::GameEvent::LogMessage {
             text: nethacked_i18n::Messages::hunger_hungry(w.locale).into(),

@@ -34,6 +34,20 @@ pub struct MoveLoop {
     /// C `gn.nomovemsg` is `You_can_move_again` for the helplessness under
     /// way (`fall_asleep(n, FALSE)`), not "You wake up.".
     pub can_move_again: bool,
+    /// C `gn.nomovemsg` when life saving or fainting set it.
+    pub nomovemsg: Option<crate::helpless::NoMoveMsg>,
+    /// C `gm.multi_reason` when life saving, fainting or sleep set it.
+    pub multi_reason: Option<crate::helpless::MultiReason>,
+    /// C `u.uhs == FAINTED`: fainted from hunger, until `unfaint`.
+    pub fainted: bool,
+    /// C `u.uhs == STARVED`: starved to death, until life saving's
+    /// `init_uhunger`.
+    pub starved: bool,
+    /// C `newuhs`'s `save_hs` while `saved_hs`: the hunger state a meal
+    /// began in, compared at its end.
+    pub save_hs: Option<nethacked_core::HungerState>,
+    /// C `u.usleep != 0`: put to sleep (`fall_asleep`), until `unmul`.
+    pub usleep: bool,
 }
 
 impl SimulationWorld {
@@ -146,12 +160,7 @@ impl SimulationWorld {
         }
         say(events, Messages::pass_out_from_exertion(self.locale));
         self.exercise(Attr::Con, false, events);
-        // C fall_asleep(-10, FALSE): stop_occupation, nomul(-10) (a longer
-        // helplessness stays), nomovemsg = You_can_move_again.
-        self.stop_occupation(events);
-        let helpless = &mut self.hero.afflictions.transient.helpless;
-        *helpless = (*helpless).max(10);
-        self.moveloop.can_move_again = true;
+        self.fall_asleep(10, false, events);
     }
 
     /// The line the hero comes round with (C `gn.nomovemsg`), forgotten
@@ -161,10 +170,10 @@ impl SimulationWorld {
         if self.hero.afflictions.transient.helpless <= 1 {
             self.moveloop.can_move_again = false;
         }
-        if can_move {
-            Messages::can_move_again(self.locale)
-        } else {
-            "You wake up."
+        match self.moveloop.nomovemsg {
+            Some(msg) => msg.text(self.locale),
+            None if can_move => Messages::can_move_again(self.locale),
+            None => "You wake up.",
         }
     }
 

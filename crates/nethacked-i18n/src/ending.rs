@@ -2,7 +2,7 @@
 //! disclose`, `insight.c`), the tombstone and summary (`rip.c`, `end.c
 //! really_done`) and the score list (`topten.c`). Owned by the agent lane.
 
-use crate::{Locale, Messages};
+use crate::{makeplural, t_item, Locale, Messages};
 
 /// C `plur(n)`.
 fn plur(n: i64) -> &'static str {
@@ -348,6 +348,43 @@ impl Messages {
         match locale {
             Locale::En => format!(" You genocided {n} type{0} of monster{0}.", plur(n)),
             Locale::Uk => format!(" Ви винищили {}.", uk_n(n, "вид", "види", "видів")),
+        }
+    }
+
+    /// C `really_done`: "%8ld %s (worth %ld %s)," for a valuable carried out
+    /// of the dungeon: C `xname` of `count` of it, fully known, its value
+    /// and `currency(2L)`. `name` is C's `actualn`; `stone` is C `GemStone`
+    /// (" stone" after the name).
+    pub fn valuable_worth(
+        count: i64,
+        name: &str,
+        stone: bool,
+        worth: i64,
+        locale: Locale,
+    ) -> String {
+        match locale {
+            Locale::En => {
+                let mut name = name.to_string();
+                if stone {
+                    name.push_str(" stone");
+                }
+                if count != 1 {
+                    name = makeplural(&name);
+                }
+                format!("{count:8} {name} (worth {worth} zorkmids),")
+            }
+            Locale::Uk => format!(
+                "{count:8} шт. {} (вартістю {worth} золотих),",
+                t_item(name, locale)
+            ),
+        }
+    }
+
+    /// C `really_done`: "%8ld worthless piece%s of colored glass,".
+    pub fn glass_pieces(count: i64, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{count:8} worthless piece{} of colored glass,", plur(count)),
+            Locale::Uk => format!("{count:8} шт. нікчемного кольорового скла,"),
         }
     }
 }

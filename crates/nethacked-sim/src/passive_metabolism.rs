@@ -1,5 +1,5 @@
-//! The current Rust hunger states (C eat.c newuhs, in part); the per-turn
-//! hunger is `turns.rs` gethungry.
+//! The legacy owner runtime's hunger states (not C; the engine's is
+//! `hunger.rs`, C eat.c newuhs).
 use crate::GameEvent;
 use nethacked_core::nutrition::{hunger_of_nutrition, HungerState};
 use nethacked_types::Locale;
@@ -14,7 +14,6 @@ pub(crate) struct Outcome {
     pub actor: Option<Actor>,
     pub events: Vec<GameEvent>,
 }
-#[cfg(feature = "owner-runtime")]
 pub(crate) fn tick(nutrition: i32, actor: Option<Actor>, turn: u64, locale: Locale) -> Outcome {
     let next = nethacked_core::nutrition::metabolic_tick(nutrition);
     let con = crate::world::DEFAULT_PLAYER_CON;

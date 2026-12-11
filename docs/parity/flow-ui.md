@@ -7,7 +7,7 @@ Audit date: 2026-10-05, main @ cdd7f2d.
 
 Status key: PRESENT = works for the player as in C; PARTIAL = exists but reduced/different; MISSING = not reachable by a player; UNSURE = could not confirm.
 
-Counts: PRESENT 34, PARTIAL 54, MISSING 74, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
+Counts: PRESENT 35, PARTIAL 53, MISSING 74, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
 
 ## A. Command table (cmd.c `extcmdlist[]`, cmd.c:1673)
 
@@ -108,20 +108,20 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 |---|---|---|---|---|
 | Main turn loop (hero acts, monsters move, timers tick) | allmain.c:173 moveloop_core | 🟡 PARTIAL | sim/actions/mod.rs:19-161 `step_player_action` + `process_turn_ticks` | C's per-turn hero steps (regeneration, hunger, exercise, engraving wipe, random monsters) replay against C traces; monster speed and species M5; teleportitis, polymorph, lycanthropy and sounds not yet |
 | Welcome message | allmain.c:897 welcome | ✅ PRESENT | TUI custom marketing text (i18n/lib.rs:541-546); web close to C (play.js:49) | - |
-| Occupations / interruptible multi-turn actions | allmain.c:691 stop_occupation | 🟡 PARTIAL | no match for grep `occupation` | a meal and a counted search or wait run move by move and stop as C (replayed against C traces); only melee and a nearby monster interrupt; no mimics, hiders or sleeping monsters; no choking or rotten food |
+| Occupations / interruptible multi-turn actions | allmain.c:691 stop_occupation | 🟡 PARTIAL | `stop_occupation` (sim/occupation.rs:167), called by breath and gaze (sim/monsters.rs:98, :148); a meal and a counted search or wait run move by move (replayed against C traces) | Breath, gaze, theft and spells stop an occupation as in C. Missing: mimics, hiders and sleeping monsters (M5) and rotten food (M4). |
 | Death ("You die...") | end.c:1023 done | ✅ PRESENT | `is_dead` flag; TUI "You have died... Press Esc" (i18n:234); web "You die..." then back to role pick (play.js:310-313) | - |
-| Death cause / killer string | end.c:188 done_in_by | 🟡 PARTIAL | no match for grep `killer\|cause_of_death` in sim (only bones types) | C's killer text ("killed by a jackal"); not yet: shopkeeper, priest, ghost, named and invisible forms |
-| Life saving | end.c:707 savelife | 🟡 PARTIAL | no match for grep `lifesav\|life saving` | C's messages, the amulet is used up, HP and nutrition reset, the monster's remaining attacks go on as in C; not yet: multi=-1, the sickness cure, releasing a holder |
+| Death cause / killer string | end.c:188 done_in_by | 🟡 PARTIAL | sim/killer.rs:25 `done_in_by_killer`, ghost form :29, priest form :33; `killer_text` (sim/end.rs:236) | C's killer text ("killed by a jackal") and the ghost and priest forms match C. Missing: shopkeeper names, invisible, named and imitating monsters and the high priest (M5); hallucinated names (M8). |
+| Life saving | end.c:707 savelife | 🟡 PARTIAL | sim/end.rs:389 `use_up_lifesaver`, :411 `savelife`; sim/moveloop.rs:38 `nomovemsg`, :40 `multi_reason` | C's messages, the amulet use-up, HP and nutrition reset, the monster's remaining attacks, multi=-1, nomovemsg and multi_reason match C. Missing: the sickness cure (M7) and releasing a holder (M5). |
 | DYWYPI disclosure (inventory, attributes, vanquished, genocided, conduct, overview) | end.c:622 disclose | 🟡 PARTIAL | no match for grep `disclose\|identified?` | questions in C's order and text, in both frontends; experience, hit point, energy and characteristics lines checked against C traces; status and attributes sections missing; overview lists every visited level |
 | Tombstone (RIP) | rip.c:86 genl_outrip | ✅ PRESENT | `tombstone` (agent rip.rs:51) in the end flow (ending.rs `disclose`); terminal endgame.rs, browser prompt.js `disclose`; checked against a C trace in ending_api | - |
-| Score calculation and high-score list | topten.c:628 topten, :946 outentry | 🟡 PARTIAL | no match for grep `topten\|highscore`; agent `final_score` is a benchmark metric (agent/arena.rs:953) | C's formula and list in both frontends; the record's death text carries C's helpless and Amulet notes; score leaves out valuables, artifacts and pets; ", while sleeping" and similar reasons need sim fields |
+| Score calculation and high-score list | topten.c:628 topten, :946 outentry | 🟡 PARTIAL | agent/valuables.rs:106 `final_points` (set at agent/ending.rs:150); agent/topten.rs:225 `score_page`; agent `final_score` is a benchmark metric (agent/arena.rs:953) | The valuables in the score (gems and amulets, containers searched, sorting, "(worth ...)" lines) and the list in both frontends match C. Missing: artifact points (M7) and pets that escape with the hero (M5). |
 | Ascension ending | end.c done(ASCENDED) | 🟡 PARTIAL | sim emits `GameEvent::Victory` (actions/religion.rs:211-219); TUI and web ignore it (no match for grep `Victory` in tui/wasm/play.js) | the ending is C's, but it is reached by the DL1-with-Amulet shortcut until the Planes (M6) |
 | Escape the dungeon (up stairs on DL1) | do.c goto_level / end.c ESCAPED | ✅ PRESENT | `climb` asks "Still climb?" (agent ending.rs:106); up on DL1 ends as `EndHow::Escaped` (actions/stairs.rs:1184, end.rs) | - |
 | Quit flow | end.c:90 done2 | ✅ PRESENT | TUI confirm then exit (main.rs:772-794); web only by reload | - |
 | Bones on death in a real game | bones.c savebones (called from end.c) | 🟡 PARTIAL | `save_bones` exists (sim/bones.rs:30) but called only from agent bones client (agent/bones/mod.rs:28) | Normal TUI/web deaths leave no bones (UNSURE for agent-driven play) |
 | Save game | save.c:43 dosave | ✅ PRESENT | `Command::Save` runs `ask_save` (command.rs:295, save.rs:98); `save_bytes` (save.rs:47) writes the versioned envelope | - |
 | Restore game | restore.c:806 dorecover | ✅ PRESENT | `AgentSession::restore` (save.rs:67) checks the envelope and returns the session with the greeting | - |
-| Dumplog | end.c:545 dump_everything | 🟡 PARTIAL | no match | dates without times; no gamelog, spells or skills |
+| Dumplog | end.c:545 dump_everything | 🟡 PARTIAL | agent/dumplog.rs:18 `dumplog`; end time from `set_end_time` (agent/ending.rs:84; TUI endgame.rs:80; crates/nethacked-wasm/src/end.rs:35) | The end time and the no-spells section match C. Missing: a caster's spell lines and the Skills section (M7); the gamelog and the start time (M8). |
 
 ## C. Inventory, status line, look, naming (invent.c, botl.c, pager.c, do_name.c)
 
@@ -145,7 +145,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Status: AC | botl.c:101 | ✅ PRESENT | main.rs:1228 | - |
 | Status: Xp level / Exp points | botl.c:101; exper.c:300 newexplevel | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
 | Status: T turn counter | botl.c:101 | ✅ PRESENT | main.rs:1231; play.js:217 | - |
-| Status: hunger | botl.c:101 | 🟡 PARTIAL | agent status.rs status_lines; terminal render.rs, browser statusJson | Fainted is not shown |
+| Status: hunger | botl.c:101 | ✅ PRESENT | sim/helpless.rs:61 `fainted`, :67 `multi_reason`; agent status.rs:207 "Fainted" (`status_lines` :59); i18n/status.rs:68 (Ukrainian); terminal render.rs, browser statusJson | Fainting, the "Fainted" status word (English and Ukrainian) and regaining match C. The faint mechanics themselves are tracked in hero.md "Hunger states". |
 | Status: encumbrance (Burdened...) | botl.c:101 | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
 | Status: conditions (Blind, Conf, Stun, Hallu, Ill, FoodPois, Lev, Fly, Ride...) | botl.c condition flags | 🟡 PARTIAL | agent status.rs status_lines; terminal render.rs, browser statusJson | Strngl, FoodPois, TermIll, Deaf and Fly are not shown: the core does not track them |
 | Map memory (remembered tiles out of sight) | display.c (shown via botl/map) | ✅ PRESENT | TUI and web draw only currently visible cells (main.rs:983-986; agent/ascii.rs:39-41) | - |

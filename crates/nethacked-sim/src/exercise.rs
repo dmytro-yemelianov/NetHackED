@@ -3,7 +3,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_core::inventory::EncumbranceTier as Cap;
-use nethacked_core::nutrition::{hunger_of_nutrition, HungerState};
+use nethacked_core::nutrition::HungerState;
 use nethacked_data::roles::race_stats;
 use nethacked_i18n::Messages;
 use rand::Rng;
@@ -65,7 +65,7 @@ impl SimulationWorld {
         let moves = self.scheduler.turn;
         if moves % 10 == 0 {
             let monk = self.role_name.eq_ignore_ascii_case("monk");
-            match hunger_of_nutrition(self.player_nutrition, self.acurr(Attr::Con)) {
+            match crate::hunger::newhs(self.player_nutrition) {
                 HungerState::Satiated => {
                     self.exercise(Attr::Dex, false, &mut ev);
                     if monk {
