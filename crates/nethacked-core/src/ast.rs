@@ -10,7 +10,7 @@ use crate::engraving::EngravingMedium;
 use crate::grid::{Coord, Tile};
 use serde::{Deserialize, Serialize};
 
-pub use nethacked_types::{ActorId, Direction, SlotId};
+pub use nethacked_types::{ActorId, Direction, RingHand, Skill, SlotId};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ActionAst {
@@ -82,6 +82,43 @@ pub enum ActionAst {
     Dismount,
     Search,
     Untrap(Coord),
+    /// `P`: put on the carried ring, amulet or eyewear at `item`; `hand`
+    /// answers C's ring-finger question (C `doputon`).
+    PutOn {
+        item: usize,
+        hand: Option<RingHand>,
+    },
+    /// `T`: take off the worn item at `item` (C `dotakeoff`).
+    TakeOff(usize),
+    /// `A`: take off the listed worn items (C `doddoremarm`).
+    TakeOffAll(Vec<usize>),
+    /// `w -`: empty the hands (C `dowield` with `-`).
+    WieldHands,
+    /// `w` with a count: wield `count` of the stack at `item` (C `dowield`).
+    WieldCount {
+        item: usize,
+        count: u32,
+    },
+    /// `Q -`: empty the quiver (C `dowieldquiver` with `-`).
+    QuiverEmpty,
+    /// `Q` with a count: ready `count` of the stack `item` (C `dowieldquiver`).
+    QuiverCount {
+        item: SlotId,
+        count: u32,
+    },
+    /// `x`: swap the wielded and the alternate weapon (C `doswapweapon`).
+    Swap,
+    /// `X`: two-weapon combat on or off (C `dotwoweapon`).
+    TwoWeapon,
+    /// `t`: throw the carried item at `item` toward `dir`; `shotlimit` is C's
+    /// count prefix, a cap on the volley (C `dothrow`).
+    Throw {
+        item: usize,
+        shotlimit: Option<u32>,
+        dir: Direction,
+    },
+    /// `#enhance`: advance a weapon skill (C `enhance_weapon_skill`).
+    Enhance(Skill),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

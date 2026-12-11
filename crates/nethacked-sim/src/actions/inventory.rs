@@ -1,4 +1,4 @@
-//! Inventory manipulation: PickUp, Drop, Wield, Container Put & Take.
+//! Inventory manipulation: PickUp, Drop, Container Put & Take.
 
 use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
@@ -147,35 +147,6 @@ impl SimulationWorld {
         } else {
             events.push(GameEvent::LogMessage {
                 text: "You don't have that item in your pack.".into(),
-            });
-        }
-
-        events
-    }
-
-    pub(crate) fn handle_wield(&mut self, idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
-        if idx < carried.len() {
-            let item_id = carried[idx];
-            self.wielded_item = Some(item_id);
-            let name = self
-                .arena
-                .items
-                .get(item_id)
-                .map(|i| i.name.clone())
-                .unwrap_or_default();
-            events.push(GameEvent::ItemWielded {
-                actor: self.player_id,
-                item: item_id,
-            });
-            events.push(GameEvent::LogMessage {
-                text: format!("You wield the {name}."),
-            });
-            self.scheduler.hero_act(NORMAL_SPEED);
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "You don't have that item to wield.".into(),
             });
         }
 

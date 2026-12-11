@@ -103,9 +103,6 @@ impl SimulationWorld {
             ActionAst::Ascend => events.extend(self.handle_ascend()),
             ActionAst::PickUp => events.extend(self.handle_pickup()),
             ActionAst::Drop(idx) => events.extend(self.handle_drop(idx)),
-            ActionAst::Wield(idx) => events.extend(self.handle_wield(idx)),
-            ActionAst::Wear(idx) => events.extend(self.handle_dressing(idx, true)),
-            ActionAst::Remove(idx) => events.extend(self.handle_dressing(idx, false)),
             ActionAst::PutInContainer {
                 item_index,
                 container_index,
@@ -152,8 +149,6 @@ impl SimulationWorld {
             ActionAst::PriceCheck(idx) => events.extend(self.handle_price_check(idx)),
             ActionAst::Donate(amt) => events.extend(self.handle_donate(amt)),
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
-            ActionAst::Quiver(idx) => events.extend(self.handle_quiver(idx)),
-            ActionAst::Fire(dir) => events.extend(self.handle_fire(dir)),
             ActionAst::Mount(actor_id) => events.extend(self.handle_mount(actor_id)),
             ActionAst::Dismount => events.extend(self.handle_dismount()),
             ActionAst::Search => events.extend(self.handle_search()),
@@ -161,8 +156,43 @@ impl SimulationWorld {
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
+            other => self.dispatch_equipment(other, events),
+        }
+    }
+
+    /// Runs one command of wearing, wielding, throwing and the skills.
+    fn dispatch_equipment(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
+        match action {
+            ActionAst::Wield(idx) => events.extend(self.wield(idx)),
+            ActionAst::Wear(idx) => events.extend(self.wear(idx)),
+            ActionAst::Remove(idx) => events.extend(self.take_off(idx)),
+            ActionAst::Quiver(idx) => events.extend(self.quiver(idx)),
+            ActionAst::Fire(dir) => events.extend(self.fire(dir)),
+            ActionAst::PutOn { item, hand } => events.extend(self.put_on(item, hand)),
+            ActionAst::TakeOff(idx) => events.extend(self.take_off_worn(idx)),
+            ActionAst::TakeOffAll(items) => events.extend(self.take_off_all(items)),
+            ActionAst::WieldHands => events.extend(self.wield_hands()),
+            ActionAst::WieldCount { item, count } => events.extend(self.wield_count(item, count)),
+            ActionAst::QuiverEmpty => events.extend(self.quiver_empty()),
+            ActionAst::QuiverCount { item, count } => events.extend(self.quiver_count(item, count)),
+            ActionAst::Swap => events.extend(self.swap_weapon()),
+            ActionAst::TwoWeapon => events.extend(self.two_weapon()),
+            ActionAst::Throw {
+                item,
+                shotlimit,
+                dir,
+            } => events.extend(self.throw(item, shotlimit, dir)),
+            ActionAst::Enhance(skill) => events.extend(self.enhance(skill)),
             other => debug_assert!(false, "{other:?} belongs to dispatch"),
         }
+    }
+
+    /// The engine's line for a command whose rules are not built yet; no
+    /// time passes.
+    pub(crate) fn not_yet(&self) -> Vec<GameEvent> {
+        vec![GameEvent::LogMessage {
+            text: nethacked_i18n::Messages::not_yet(self.locale).into(),
+        }]
     }
 
     /// `#untrap` on a known trap.

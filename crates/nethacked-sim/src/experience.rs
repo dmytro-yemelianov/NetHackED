@@ -266,13 +266,7 @@ impl SimulationWorld {
                 self.lose_level_ability(a, events);
             }
         }
-        // C: weapon.c add_weapon_skill / lose_weapon_skill (slots only)
-        let slots = &mut self.hero.skills.available_slots;
-        if old > 0 && new > old {
-            *slots = slots.saturating_add((new - old) as u8);
-        } else if new < old {
-            *slots = slots.saturating_sub((old - new) as u8);
-        }
+        self.adjust_weapon_slots(old, new);
     }
 
     /// C `adjabil` gain: sets the intrinsic and says so, unless the hero

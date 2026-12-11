@@ -979,6 +979,18 @@ impl OwnerBridge {
                     error: None,
                 })
             }
+            // M3's equipment commands have no owner route.
+            nethacked_core::ActionAst::PutOn { .. }
+            | nethacked_core::ActionAst::TakeOff(_)
+            | nethacked_core::ActionAst::TakeOffAll(_)
+            | nethacked_core::ActionAst::WieldHands
+            | nethacked_core::ActionAst::WieldCount { .. }
+            | nethacked_core::ActionAst::QuiverEmpty
+            | nethacked_core::ActionAst::QuiverCount { .. }
+            | nethacked_core::ActionAst::Swap
+            | nethacked_core::ActionAst::TwoWeapon
+            | nethacked_core::ActionAst::Throw { .. }
+            | nethacked_core::ActionAst::Enhance(_) => Err(owners::Error::Unsupported.into()),
             nethacked_core::ActionAst::Dip {
                 item_index,
                 into_water,

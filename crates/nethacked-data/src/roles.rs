@@ -176,7 +176,7 @@ fn weapon_skill_class(kind: ItemKindId) -> Option<SkillClass> {
 /// for the role and never advances. The bool is whether the role's maximum
 /// bare-handed/martial-arts skill exceeds Expert (`weapon.c:1784`).
 fn role_skill_table(role: RoleId) -> (&'static [SkillClass], bool) {
-    use SkillClass::*;
+    use nethacked_types::Skill::*;
     match role {
         // Skill_A (u_init.c:257)
         RoleId::Archaeologist => (&[Dagger, ShortSword, Club, BareHanded], false),

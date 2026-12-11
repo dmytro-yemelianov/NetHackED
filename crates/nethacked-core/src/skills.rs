@@ -2,10 +2,10 @@ use nethacked_types::{SkillClass, SkillLevel, SkillTree};
 
 pub fn skill_to_hit_bonus(level: SkillLevel) -> i32 {
     match level {
-        SkillLevel::Unskilled => -4,
+        SkillLevel::Restricted | SkillLevel::Unskilled => -4,
         SkillLevel::Basic => 0,
         SkillLevel::Skilled => 2,
-        SkillLevel::Expert => 3,
+        SkillLevel::Expert | SkillLevel::Master | SkillLevel::GrandMaster => 3,
     }
 }
 
@@ -15,20 +15,20 @@ pub fn skill_to_hit_bonus(level: SkillLevel) -> i32 {
 /// Martial arts (Monk/Samurai doubling) is not modelled.
 pub fn bare_handed_hit_bonus(level: SkillLevel) -> i32 {
     let p = match level {
-        SkillLevel::Unskilled => 1,
+        SkillLevel::Restricted | SkillLevel::Unskilled => 1,
         SkillLevel::Basic => 2,
         SkillLevel::Skilled => 3,
-        SkillLevel::Expert => 4,
+        SkillLevel::Expert | SkillLevel::Master | SkillLevel::GrandMaster => 4,
     };
     ((p - 1) + 2) / 2
 }
 
 pub fn skill_damage_bonus(level: SkillLevel) -> i32 {
     match level {
-        SkillLevel::Unskilled => -2,
+        SkillLevel::Restricted | SkillLevel::Unskilled => -2,
         SkillLevel::Basic => 0,
         SkillLevel::Skilled => 1,
-        SkillLevel::Expert => 2,
+        SkillLevel::Expert | SkillLevel::Master | SkillLevel::GrandMaster => 2,
     }
 }
 
@@ -44,10 +44,12 @@ pub fn enhance_skill(tree: &mut SkillTree, skill: SkillClass) -> Result<(), &'st
     }
 
     let next = match current {
-        SkillLevel::Unskilled => SkillLevel::Basic,
+        SkillLevel::Restricted | SkillLevel::Unskilled => SkillLevel::Basic,
         SkillLevel::Basic => SkillLevel::Skilled,
         SkillLevel::Skilled => SkillLevel::Expert,
-        SkillLevel::Expert => return Err("Skill is already at maximum level"),
+        SkillLevel::Expert | SkillLevel::Master | SkillLevel::GrandMaster => {
+            return Err("Skill is already at maximum level")
+        }
     };
 
     tree.available_slots -= 1;

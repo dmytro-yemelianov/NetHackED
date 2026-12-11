@@ -35,8 +35,14 @@ pub mod peace;
 pub mod progress;
 mod revival_law;
 mod rng;
+mod skills;
+mod throw;
 pub mod turns;
+mod uhitm;
+mod wear;
+mod wield;
 pub mod world;
+mod worn;
 
 pub use actions::economy::EconomyLedger;
 pub use actions::items::{is_real_amulet, normalize_wish_name};

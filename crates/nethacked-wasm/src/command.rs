@@ -36,8 +36,20 @@ const DIRECTION_ACTIONS: &[&str] = &[
     "close_door",
     "untrap",
 ];
-/// Actions whose argument is free text.
-const TEXT_ACTIONS: &[&str] = &["wish", "engrave", "dip"];
+/// Actions whose argument is free text. M3's take their item and the rest in
+/// one string (`wieldcount` "2 5", `throw` "2 east"; see `parse_action`);
+/// `wieldhands`, `quiverempty`, `swap` and `twoweapon` take none, and
+/// `quivercount` needs an item token the one string cannot carry.
+const TEXT_ACTIONS: &[&str] = &[
+    "wish",
+    "engrave",
+    "dip",
+    "puton",
+    "takeoffall",
+    "wieldcount",
+    "throw",
+    "enhance",
+];
 
 /// Map a raw string argument onto the shared [`ActionArgs`] fields for `action`.
 pub(crate) fn action_args_for(

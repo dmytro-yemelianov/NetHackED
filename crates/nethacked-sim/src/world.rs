@@ -4,7 +4,6 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
-use nethacked_data::starting_skills as default_skills;
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
 use nethacked_types::{Buc, Coord, ItemClass};
@@ -520,11 +519,6 @@ impl SimulationWorld {
                 .unwrap_or(false)
         });
 
-        let starting_skills = ruleset
-            .role(config.role)
-            .map(|r| r.skills.iter().copied().collect())
-            .unwrap_or_else(|| default_skills(config.role).into_iter().collect());
-
         let mut sim = Self {
             ruleset,
             ruleset_ref,
@@ -555,10 +549,7 @@ impl SimulationWorld {
                 polymorph: None,
                 lycanthropy: None,
                 afflictions: nethacked_types::AfflictionState::default(),
-                skills: nethacked_types::SkillTree {
-                    skills: starting_skills,
-                    ..nethacked_types::SkillTree::default()
-                },
+                skills: nethacked_types::SkillTree::default(),
                 mount: None,
                 quivered_item: None,
             },
@@ -600,6 +591,7 @@ impl SimulationWorld {
                 }
             }
         }
+        sim.skill_init();
         sim.u_init();
         sim.recompute_hero_ac();
         sim

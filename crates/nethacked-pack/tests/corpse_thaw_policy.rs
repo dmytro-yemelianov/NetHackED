@@ -103,6 +103,10 @@ fn actual_captured_preedit_bundle_hash_and_bytes_remain_exact() {
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
     }
+    // Before M3 only C's FIRE_RES `oc_oprop` was carried.
+    for def in &mut old.ruleset.items {
+        def.oprop = def.oprop.filter(|p| *p == nethacked_data::Prop::FireRes);
+    }
     old.hash = ruleset_hash(&old.ruleset);
     assert_eq!(old.hash, OLD_HASH);
     let bytes = nhpack_to_bytes(&old);

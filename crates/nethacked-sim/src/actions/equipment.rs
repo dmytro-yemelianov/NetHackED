@@ -208,9 +208,8 @@ impl SimulationWorld {
                     .as_ref()
                     .is_some_and(|a| a.slot == ArmorSlot::Suit)
             })
-            .and_then(|def| def.worn_property);
-        properties.fire_resistance |=
-            source == Some(nethacked_data::items::WornProperty::FireResistance);
+            .and_then(|def| def.oprop);
+        properties.fire_resistance |= source == Some(nethacked_data::Prop::FireRes);
         properties
     }
 
