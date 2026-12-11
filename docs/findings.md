@@ -60,10 +60,16 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F18 | uhitm.c:83-84 | sim/src/ad_effects.rs:41-43 | `hero_negates` draws `rn2(10)` and ignores a cancelled attacker (#18) | port | open |
 | F19 | makemon.c:2280-2281 | core/src/peace.rs:60-62 | Erinys case skipped on a false claim that no Erinys exists (#19) | port | fixed f97281d |
 | F20 | makemon.c:2298-2299 | sim/src/peace.rs:50 | `is_minion` always false; co-aligned minions draw twice (#20) | port | fixed f97281d |
-| F21 | u_init.c:160-178 and the other role kits | data/roles.rs `starting_items` | Starting kits are not C's (Valkyrie long sword and potion; C: spear, dagger, shield) | port | slice X1 |
-| F22 | u_init.c:680, 756 | sim/src/world.rs `player_gold` | 50 gold for all, 200 for Tourist; C: Healer `rn1(1000, 1001)`, Tourist `rnd(1000)`, others 0 | port | slice X1 |
+| F21 | u_init.c:160-178 and the other role kits | data/roles.rs `starting_items` | Starting kits are not C's (Valkyrie long sword and potion; C: spear, dagger, shield) | port | fixed cef4f66 (nine engine roles) |
+| F22 | u_init.c:680, 756 | sim/src/world.rs `player_gold` | 50 gold for all, 200 for Tourist; C: Healer `rn1(1000, 1001)`, Tourist `rnd(1000)`, others 0 | port | fixed cef4f66 |
 | F23 | role.c `roles[]` | data/roles.rs:11-21 `RoleId` | 9 of C's 13 roles: no Caveman, Priest, Ranger, Samurai (flow-ui.md "All 13 roles") | port | later M7 (roadmap: all 13 roles) |
 | F24 | makemon.c:2280-2281 (`u.ualign.abuse`) | sim/src/peace.rs `peace_input` | Alignment abuse is not tracked; the sim passes 0, so every Erinys is peaceful to a lawful hero | port | open (no milestone names it) |
+| F25 | u_init.c `ini_inv` (food quantity) | sim/src/u_init.rs | C gives starting food quantity 2 one time in six; the engine's food init does not | port | open |
+| F26 | u_init.c `ini_inv` order | sim/src/u_init.rs, world.rs | Kit items are created after the level's items, so their item IDs come later than in C | port | open |
+| F27 | objects.h `oc_bimanual` | data (generated items) | The two-hander flag is not carried; needed by the shield-with-two-hander rule and K2's two-handed Str rule | port | slice S2 |
+| F28 | u_init.c Barbarian kits | data/roles.rs `starting_skills` | Reads only the first of the Barbarian's two kits | port | slice K1 (replaced by `skill_init`) |
+| F29 | u_init.c spellbooks | sim/src/u_init.rs | Kit spellbooks whose spell the engine lacks (stone to flesh, protection, confuse monster) teach nothing | port | later M7 (roadmap: spells) |
+| F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | open |
 
 ## Tools and generated data
 
