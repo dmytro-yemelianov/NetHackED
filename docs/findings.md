@@ -108,6 +108,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T9 | owner-runtime feature (parked) | `partitions.rs:126`, `:313` do not build after S1's new world field; the feature is not in CI | tool | library fixed d90ee76; its tests (`--all-targets`, ~130 errors) were already broken |
 | T10 | sim/src/u_init.rs:67, :76; sim/src/props/timeout.rs:37 | Private copies of `is_ammo`, `is_missile`, `is_pool` that `weapon.rs` now has | tool | slice S3 |
 | T11 | data/src/ruleset.rs:467 `RoleDef.skills` | No longer read by the sim since K1 | tool | task R (repair deletes the old skill helpers) |
+| T12 | data/nethack-5.0/logic-index.json | Holds only functions with draws, messages or prompts, so `find_ac`, `setworn`, `use_skill` and other plumbing have no `calls` or `rust_src`; `engine_map.py` falls back to a regex scan of the C source | tool | open |
 
 ## API gaps
 
