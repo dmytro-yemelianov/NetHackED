@@ -36,7 +36,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Starting intrinsics (role/race, e.g. Valk cold res, Monk fast) | attrib.c role/race intrinsic tables (adjabil) | 🟡 PARTIAL | data/roles.rs:272-292 race intrinsics only (elf see-invis, orc poison res); no role intrinsics or level-gated ones | Valkyrie lacks cold res and stealth; Monk lacks Fast, etc. |
 | Starting pet | u_init.c / dog.c makedog | ❔ UNSURE | not in hero files audited; pet code exists (sim/monsters.rs:660ff) | Out of scope; see the pets audit |
 | **Eating (eat.c)** | | | | |
-| Hunger states and thresholds | eat.c:newuhs (3367) | ✅ PRESENT | `newuhs` (passive_metabolism.rs:25) reads the hero's Con, as eat.c:3437 | - |
+| Hunger states and thresholds | eat.c:newuhs (3367) | 🟡 PARTIAL | `newuhs` (passive_metabolism.rs:25) reads the hero's Con, as eat.c:3437; fainting and regaining consciousness in hunger.rs | Missing: Weak's temporary Str loss (eat.c newuhs `ATEMP(A_STR) = -1`; the engine has `atemp` but never sets it, closeout repair); deafness while fainted and self-touch on fainting (M7). |
 | Hunger rate (rings, regen, amulet, encumbrance) | eat.c:gethungry (3168) | 🟡 PARTIAL | core/nutrition.rs:55 flat -1/turn; sim/turns.rs:74 | per-turn hunger as C; ring, Hunger, Conflict, Slow_digestion and Unaware terms missing |
 | Fainting | eat.c:newuhs fainting | 🟡 PARTIAL | sim/turns.rs:84-107 drains 1 HP/10 turns (KD "Fainting") | Hero never actually faints and loses turns; HP loss is invented |
 | Starvation death | eat.c:newuhs (3437) | ✅ PRESENT | `newuhs` reads the hero's Con; death through end.rs `starved` | - |

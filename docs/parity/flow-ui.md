@@ -145,7 +145,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Status: AC | botl.c:101 | ✅ PRESENT | main.rs:1228 | - |
 | Status: Xp level / Exp points | botl.c:101; exper.c:300 newexplevel | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
 | Status: T turn counter | botl.c:101 | ✅ PRESENT | main.rs:1231; play.js:217 | - |
-| Status: hunger | botl.c:101 | ✅ PRESENT | sim/helpless.rs:61 `fainted`, :67 `multi_reason`; agent status.rs:207 "Fainted" (`status_lines` :59); i18n/status.rs:68 (Ukrainian); terminal render.rs, browser statusJson | Fainting, the "Fainted" status word (English and Ukrainian) and regaining match C. Missing: Weak's temporary Str loss, deafness while fainted and self-touch on fainting (M7). |
+| Status: hunger | botl.c:101 | ✅ PRESENT | sim/helpless.rs:61 `fainted`, :67 `multi_reason`; agent status.rs:207 "Fainted" (`status_lines` :59); i18n/status.rs:68 (Ukrainian); terminal render.rs, browser statusJson | Fainting, the "Fainted" status word (English and Ukrainian) and regaining match C. The faint mechanics themselves are tracked in hero.md "Hunger states". |
 | Status: encumbrance (Burdened...) | botl.c:101 | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
 | Status: conditions (Blind, Conf, Stun, Hallu, Ill, FoodPois, Lev, Fly, Ride...) | botl.c condition flags | 🟡 PARTIAL | agent status.rs status_lines; terminal render.rs, browser statusJson | Strngl, FoodPois, TermIll, Deaf and Fly are not shown: the core does not track them |
 | Map memory (remembered tiles out of sight) | display.c (shown via botl/map) | ✅ PRESENT | TUI and web draw only currently visible cells (main.rs:983-986; agent/ascii.rs:39-41) | - |
