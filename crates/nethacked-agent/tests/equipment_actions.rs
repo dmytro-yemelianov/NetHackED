@@ -56,7 +56,7 @@ fn public_parser_starts_and_completes_suit_dressing() {
         item: suit,
         putting_on: true
     }));
-    assert_eq!(sim.compute_hero_ac(), 8);
+    assert_eq!(sim.compute_hero_ac(), 4);
     sim.step_player_action(parse_action("wait", &Default::default()).unwrap());
     let finish = sim.step_player_action(parse_action("wait", &Default::default()).unwrap());
     assert!(finish.contains(&GameEvent::DressingFinished {
@@ -64,12 +64,12 @@ fn public_parser_starts_and_completes_suit_dressing() {
         putting_on: true
     }));
     sim.step_player_action(parse_action("remove", &args).unwrap());
-    assert_eq!(sim.compute_hero_ac(), 8);
+    assert_eq!(sim.compute_hero_ac(), 4);
     sim.step_player_action(parse_action("wait", &Default::default()).unwrap());
     let finish = sim.step_player_action(parse_action("wait", &Default::default()).unwrap());
     assert!(finish.contains(&GameEvent::DressingFinished {
         item: suit,
         putting_on: false
     }));
-    assert_eq!(sim.compute_hero_ac(), 10);
+    assert_eq!(sim.compute_hero_ac(), 6);
 }

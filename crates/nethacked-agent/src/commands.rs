@@ -5,6 +5,8 @@ use nethacked_data::{CharacterConfig, Gender};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
 use nethacked_types::{SlotId, WaterType};
 
+mod m3;
+
 /// Energy used by the `zap` action.
 pub const ZAP_ENERGY: u32 = 6;
 /// Maximum wish length in characters.
@@ -174,7 +176,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),
-        _ => Err(format!("Unknown action '{name}'")),
+        _ => m3::parse_m3_action(&n, name, args),
     }
 }
 
@@ -302,25 +304,13 @@ pub fn action_args_from_json(
             .as_u64()
             .ok_or("'index' must be a non-negative integer")?;
         let index = u32::try_from(index).map_err(|_| "zap_selected index exceeds u32 range")?;
-        let expected_item = match args.get("expected_item") {
-            None | Some(serde_json::Value::Null) => None,
-            Some(token) => {
-                // SlotId's native serde representation contains two u32 fields.
-                // Reject malformed or normalized tokens instead of coercing them.
-                let item: SlotId = serde_json::from_value(token.clone())
-                    .map_err(|_| "'expected_item' must be an item token")?;
-                let canonical = serde_json::to_value(item)
-                    .map_err(|_| "'expected_item' must be an item token")?;
-                if token != &canonical {
-                    return Err("'expected_item' must be an item token".into());
-                }
-                Some(item)
-            }
-        };
         (
             Some(usize::try_from(index).map_err(|_| "zap_selected index exceeds u32 range")?),
-            expected_item,
+            m3::item_token(args.get("expected_item"))?,
         )
+    } else if action == "quivercount" {
+        let token = m3::item_token(args.get("expected_item"))?;
+        (json_number(args, "index")?, token)
     } else {
         (json_number(args, "index")?, None)
     };

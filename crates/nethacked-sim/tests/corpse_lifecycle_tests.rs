@@ -31,6 +31,7 @@ fn world(seed: u64) -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
     w.equipment = Default::default();
+    w.recompute_hero_ac();
     w.wielded_item = None;
     w.unpaid_items.clear();
     w.scheduler.turn = 73;

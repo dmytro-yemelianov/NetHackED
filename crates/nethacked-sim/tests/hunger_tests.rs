@@ -191,7 +191,7 @@ fn a_save_without_the_helplessness_fields_loads() {
 /// helplessness and its reason stay for the death record.
 #[test]
 fn starving_while_fainted_ends_starved_not_fainted() {
-    let mut w = alone(1, RoleId::Valkyrie);
+    let mut w = alone(5, RoleId::Valkyrie);
     w.moveloop.debug_hunger = false;
     w.player_nutrition = -400;
     assert!(wait(&mut w).contains(&"You faint from lack of food.".into()));
@@ -206,7 +206,7 @@ fn starving_while_fainted_ends_starved_not_fainted() {
 /// `-(100 + 10 * Con)` (her faint roll passed) is Fainting.
 #[test]
 fn a_live_hero_below_the_starvation_line_is_fainting() {
-    let mut w = alone(33, RoleId::Valkyrie);
+    let mut w = alone(193, RoleId::Valkyrie);
     w.moveloop.debug_hunger = false;
     w.progress.attr_base = [68, 7, 9, 14, 18, 10];
     w.player_nutrition = -262;

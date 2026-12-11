@@ -2,6 +2,8 @@
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_core::energy::{hero_movement_gain, monster_movement_gain};
 use nethacked_core::inventory::EncumbranceTier as Tier;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{Prop, WornMask};
 use nethacked_sim::{
     ActionAst, Buc, Coord, Direction, GameEvent, ItemKindId, SimulationWorld, Tile,
 };
@@ -227,8 +229,14 @@ fn public_fast_slow_hero_and_live_speed_properties() {
         (true, true, [1, 0, 1, 0], [24, 12, 24, 12]),
     ] {
         let mut w = world();
-        w.arena.actors[w.player_id].intrinsics.fast = fast;
-        w.arena.actors[w.player_id].intrinsics.very_fast = very_fast;
+        // Fast from an intrinsic source, Very_fast from worn speed boots.
+        let speed = w.hero_props.get_mut(Prop::Fast);
+        speed.intrinsic = if fast { FROMOUTSIDE } else { 0 };
+        speed.extrinsic = if very_fast {
+            WornMask::W_ARMF.bits()
+        } else {
+            0
+        };
         for (turn, gain) in turns.into_iter().zip(energies) {
             let before = w.scheduler.turn;
             w.step_player_action(ActionAst::Wait);

@@ -14,6 +14,7 @@ fn world() -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
     w.equipment = Default::default();
+    w.recompute_hero_ac();
     w.wielded_item = None;
     w
 }

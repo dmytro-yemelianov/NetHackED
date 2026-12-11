@@ -29,6 +29,7 @@ fn world() -> SimulationWorld {
     // Use a fresh allocator to isolate fixture handles from initial equipment.
     w.arena.items = Default::default();
     w.equipment = Default::default();
+    w.recompute_hero_ac();
     w.wielded_item = None;
     w.arena.actors[w.player_id].level = 18;
     w.scheduler.turn = 73;

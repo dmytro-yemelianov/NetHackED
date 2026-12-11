@@ -212,7 +212,7 @@ impl SimulationWorld {
             self.ending.umortality += 1;
             self.zero_hero_hp();
         }
-        if how <= EndHow::Genocided && self.hero_is_lifesaved() {
+        if how <= EndHow::Genocided && self.lifesaved() {
             self.use_up_lifesaver(how, &mut events);
             if how != EndHow::Genocided {
                 return events;
@@ -387,11 +387,7 @@ impl SimulationWorld {
     /// C `done`'s life-saving block (end.c): the messages, the amulet used
     /// up, Con down one (`adjattrib(A_CON, -1, TRUE)`), then `savelife`.
     fn use_up_lifesaver(&mut self, how: EndHow, events: &mut Vec<GameEvent>) {
-        let blind = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .is_some_and(|p| p.intrinsics.blind);
+        let blind = self.blind();
         for line in Messages::lifesaved(blind, how == EndHow::Choking, self.locale) {
             say(events, line);
         }

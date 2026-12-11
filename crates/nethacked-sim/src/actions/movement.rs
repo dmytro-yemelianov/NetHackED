@@ -46,11 +46,7 @@ impl SimulationWorld {
         let Some(target) = self.arena.actors.get(target_id) else {
             return false;
         };
-        let hero_blind = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .is_some_and(|p| p.intrinsics.blind);
+        let hero_blind = self.blind();
         let t = &self.hero.afflictions.transient;
         target.is_peaceful
             && !hero_blind

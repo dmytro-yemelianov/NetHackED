@@ -33,6 +33,7 @@ fn world() -> (SimulationWorld, ItemId) {
     world.hero.polymorph = None;
     world.arena.items.clear();
     world.equipment = Default::default();
+    world.recompute_hero_ac();
     world.wielded_item = None;
     world.progress.attr_base[A_STR] = 16;
     world.progress.attr_base[A_CON] = 16;

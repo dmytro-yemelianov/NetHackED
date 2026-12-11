@@ -46,16 +46,14 @@ impl AgentSession {
 
 /// C `Blind`.
 fn hero_blind(w: &SimulationWorld) -> bool {
-    let hero = w.arena.actors.get(w.player_id);
-    hero.is_some_and(|p| p.intrinsics.blind)
+    w.blind()
 }
 
 /// C `engrave.c can_reach_floor` for what the core keeps: levitation. Being
 /// swallowed or held, riding skill, hiding, flying, size and pits are not
 /// checked.
 fn can_reach_floor(w: &SimulationWorld) -> bool {
-    let hero = w.arena.actors.get(w.player_id);
-    !hero.is_some_and(|p| p.intrinsics.levitation)
+    !w.levitation()
 }
 
 /// C `look_here(obj_cnt, 0)`; `obj_cnt` is 0 for `:`. With several objects C

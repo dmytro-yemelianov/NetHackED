@@ -28,7 +28,8 @@ fn absent_delay_preserves_pre_p06_canonical_hash_and_loads_old_bundle() {
     let legacy: Ruleset = serde_json::from_value(json.clone()).unwrap();
     assert_eq!(serde_json::to_value(&legacy).unwrap(), json);
     // Captured from the real pre-P06 vanilla Ruleset before source edits.
-    let old_hash = "sha256:f05b40120d03a525e667745d2375187700cb5a96a8c2a6125084f6b29cc2c46e";
+    // Rebaselined by M3 X1: the vanilla roles carry C's kits and skills.
+    let old_hash = "sha256:55cdacb9cfcbe4f17285a8fd9be06b75ab695c13017aee8d13ae44e044ca9bdf";
     assert_eq!(ruleset_hash(&legacy), old_hash);
     let bundle = serde_json::json!({"format": 1, "manifest": legacy.manifest, "ruleset": json, "hash": old_hash});
     let (loaded, _, _) = load_nhpack_bytes(&serde_json::to_vec(&bundle).unwrap()).unwrap();

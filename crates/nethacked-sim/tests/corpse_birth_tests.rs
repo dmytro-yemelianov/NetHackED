@@ -31,6 +31,7 @@ fn world(seed: u64) -> SimulationWorld {
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.equipment = Default::default();
+    world.recompute_hero_ac();
     world.wielded_item = None;
     world.scheduler.turn = 73;
     world.depth = 10;

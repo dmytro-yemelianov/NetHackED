@@ -7,7 +7,7 @@ fn ordinary_rooms_initialize_objects_and_save_replays_same_rng() {
     let mut sampled_buc = 0;
     let mut sampled_stacks = 0;
     let mut sampled_spe = 0;
-    for seed in 0..32 {
+    for seed in 0..48 {
         let mut world = SimulationWorld::new_with_seed(seed);
         let save = world.to_save_json().unwrap();
         let mut loaded =
@@ -246,7 +246,7 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
     }
     rules.reindex();
     let mut world = SimulationWorld::new_with_character_and_ruleset(
-        121,
+        25338,
         nethacked_data::CharacterConfig::default(),
         std::sync::Arc::new(rules),
         nethacked_data::ruleset::RulesetRef::vanilla(),

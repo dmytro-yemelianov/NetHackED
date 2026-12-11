@@ -4,7 +4,6 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
-use nethacked_data::starting_skills as default_skills;
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
 use nethacked_types::{Buc, Coord, ItemClass};
@@ -269,6 +268,9 @@ pub struct SimulationWorld {
     /// C's turn-loop context: seer turn, count, debug flags.
     #[serde(default)]
     pub moveloop: crate::moveloop::MoveLoop,
+    /// C `u.uprops[]`: the hero's properties (monsters keep `Intrinsics`).
+    #[serde(default)]
+    pub hero_props: crate::props::HeroProps,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -367,32 +369,11 @@ impl SimulationWorld {
         let level = generate_dungeon_level(&mut rng);
         let mut arena = EntityArena::new();
 
-        // Spawn player with character configuration (role, race, starting items)
-        let (player_id, starting_items) =
-            ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
+        // The hero; her starting inventory comes from u_init_inventory below.
+        let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
         let mut unpaid_items = Vec::new();
-        let player_gold = if config.role == RoleId::Tourist {
-            200
-        } else {
-            50
-        };
-
         let player_nutrition = 900i32;
-        let known_spells = match config.role {
-            RoleId::Wizard => vec![(SpellKind::ForceBolt, 20000)],
-            RoleId::Healer => vec![(SpellKind::CureLightWounds, 20000)],
-            _ => Vec::new(),
-        };
-
-        // Spawn starter food in player's pack
-        if let Some(item_rec) = ruleset.create_item_record_by_id(
-            ItemKindId::FOOD_RATION,
-            ItemLocation::CarriedBy(player_id),
-            Buc::Uncursed,
-        ) {
-            arena.spawn_item(item_rec);
-        }
 
         let init_align = ruleset
             .role(config.role)
@@ -511,20 +492,6 @@ impl SimulationWorld {
             arena.spawn_item(it);
         }
 
-        // Auto-wield first starting weapon if any
-        let wielded_item = starting_items.iter().copied().find(|&id| {
-            arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Weapon)
-                .unwrap_or(false)
-        });
-
-        let starting_skills = ruleset
-            .role(config.role)
-            .map(|r| r.skills.iter().copied().collect())
-            .unwrap_or_else(|| default_skills(config.role).into_iter().collect());
-
         let mut sim = Self {
             ruleset,
             ruleset_ref,
@@ -534,17 +501,17 @@ impl SimulationWorld {
             depth: 1,
             level,
             player_id,
-            wielded_item,
+            wielded_item: None,
             equipment: crate::actions::equipment::EquipmentState::default(),
             scheduler: SchedulerState::new(12, 0),
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
             unpaid_items,
             billing: BillingState::default(),
-            player_gold,
+            player_gold: 0,
             player_nutrition,
             player_pw: 0,
             player_max_pw: 0,
-            known_spells,
+            known_spells: Vec::new(),
             divine_state: nethacked_types::DivineState::default(),
             divine_protection: 0,
             priest_cheapskate: 0,
@@ -555,10 +522,7 @@ impl SimulationWorld {
                 polymorph: None,
                 lycanthropy: None,
                 afflictions: nethacked_types::AfflictionState::default(),
-                skills: nethacked_types::SkillTree {
-                    skills: starting_skills,
-                    ..nethacked_types::SkillTree::default()
-                },
+                skills: nethacked_types::SkillTree::default(),
                 mount: None,
                 quivered_item: None,
             },
@@ -581,25 +545,14 @@ impl SimulationWorld {
             genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),
             progress: crate::progress::HeroProgress::default(),
-            ending: crate::end::EndState::new(player_gold),
+            ending: crate::end::EndState::new(0),
             moveloop: Default::default(),
+            hero_props: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        for id in starting_items {
-            let Some(item) = sim.arena.items.get(id) else {
-                continue;
-            };
-            if let Some(armor) = sim
-                .ruleset
-                .item(&item.name)
-                .and_then(|def| def.armor.as_ref())
-            {
-                if sim.equipment.worn(armor.slot).is_none() {
-                    sim.equipment.armor.push((armor.slot, id));
-                }
-            }
-        }
+        sim.u_init_inventory();
+        sim.skill_init();
         sim.u_init();
         sim.recompute_hero_ac();
         sim
@@ -1244,8 +1197,7 @@ impl SimulationWorld {
             return (HashSet::new(), HashSet::new());
         };
         let p_coord = player.coord;
-        let is_blind = player.intrinsics.blind;
-        let has_telepathy = player.intrinsics.telepathy;
+        let (is_blind, has_telepathy) = (self.blind(), self.blind_telepat());
 
         // 1. Gather all active light sources in the level
         let mut light_sources: Vec<(Coord, u32)> = Vec::new();
@@ -1582,7 +1534,7 @@ impl SimulationWorld {
         let roll = self.rnd(20);
         if roll >= 18 {
             if let Some(hero) = self.arena.actors.get(self.player_id) {
-                if !hero.intrinsics.magic_resistance {
+                if !self.antimagic() {
                     say(events, "You feel your life force draining away...");
                     events.extend(self.damage_player(hero.hp, "the touch of death"));
                     return;
@@ -1707,14 +1659,14 @@ pub fn exploding_wand_losehp(
 
 impl SimulationWorld {
     /// [`exploding_wand_losehp`] on the hero and player actor, with `half`
-    /// read from [`Self::hero_has_half_physical_damage`] at the call. `None`
+    /// read from [`Self::half_physical_damage`] at the call. `None`
     /// when the player actor record is missing.
     pub fn hero_exploding_wand_losehp(
         &mut self,
         raw_dmg: i32,
         events: &mut Vec<GameEvent>,
     ) -> Option<LoseHpOutcome> {
-        let half = self.hero_has_half_physical_damage();
+        let half = self.half_physical_damage();
         let locale = self.locale;
         let actor = self.arena.actors.get_mut(self.player_id)?;
         Some(exploding_wand_losehp(
@@ -1768,7 +1720,6 @@ mod eq03_losehp_differential_tests {
         let actor = world.arena.actors.get_mut(world.player_id).unwrap();
         actor.hp = hp as u32;
         actor.max_hp = max_hp as u32;
-        actor.intrinsics.blind = false;
         world
     }
 
@@ -1869,6 +1820,7 @@ mod b1_pre_exercise_parts_tests {
     use super::*;
     use crate::progress::{A_CON, A_STR};
     use nethacked_core::inventory::EncumbranceTier::{self, *};
+    use nethacked_data::Prop;
     use nethacked_types::{Locale, PolymorphForm};
 
     /// Capacity with Str 16 / Con 16: `25 * (16 + 16) + 50`.
@@ -1915,17 +1867,8 @@ mod b1_pre_exercise_parts_tests {
     }
 
     fn tier_parts(world: &SimulationWorld) -> EncumbranceTier {
-        let levitating = world
-            .arena
-            .actors
-            .get(world.player_id)
-            .is_some_and(|hero| hero.intrinsics.levitation);
-        hero_encumbrance_parts(
-            &world.arena.items,
-            world.player_id,
-            levitating,
-            &world.progress,
-        )
+        let (items, lev) = (&world.arena.items, world.levitation());
+        hero_encumbrance_parts(items, world.player_id, lev, &world.progress)
     }
 
     #[test]
@@ -1936,7 +1879,7 @@ mod b1_pre_exercise_parts_tests {
             world.progress.attr_base[A_STR] = str_;
             world.progress.attr_base[A_CON] = con;
             for levitating in [false, true] {
-                world.arena.actors[pid].intrinsics.levitation = levitating;
+                world.hero_props.get_mut(Prop::Levitation).intrinsic = u32::from(levitating);
                 for w in [0, 1, 400, 849, 850, 851, 1000, 1001, 1500, 2200, 3000, 5000] {
                     world.arena.items[load].weight = w;
                     assert_eq!(
@@ -1950,7 +1893,7 @@ mod b1_pre_exercise_parts_tests {
         // Container contents count through the carried root, as in the World.
         world.progress.attr_base[A_STR] = 16;
         world.progress.attr_base[A_CON] = 16;
-        world.arena.actors[pid].intrinsics.levitation = false;
+        world.hero_props.get_mut(Prop::Levitation).intrinsic = 0;
         world.arena.items[load].weight = 0;
         let sack = world
             .ruleset

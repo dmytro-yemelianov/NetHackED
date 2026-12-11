@@ -5,7 +5,8 @@
 //! :320, `rnd(20 + i)` :441), `breamm` (mthrowu.c:1093).
 
 use nethacked_arena::{ActorId, ActorRecord, ItemLocation, ItemRecord};
-use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, Prop};
 use nethacked_sim::{ActionAst, Alignment, Coord, GameEvent, Intrinsics, SimulationWorld, Tile};
 use nethacked_types::{Buc, Direction, ItemClass, MonsterAbility, MonsterSpell, SlimingState};
 
@@ -29,7 +30,7 @@ fn arena_world(seed: u64) -> SimulationWorld {
     p.ac = 10;
     p.hp = HERO_HP as u32;
     p.max_hp = HERO_HP as u32;
-    p.intrinsics = Intrinsics::default();
+    sim.hero_props = Default::default(); // no properties
     sim.hero.polymorph = None;
     // No random monster joins the fight (C's debug_mongen).
     sim.moveloop.debug_mongen = true;
@@ -154,13 +155,7 @@ fn red_dragon_breathes_6d6_fire_only_at_range_and_resistance_zeroes_it() {
     assert!(breaths > 0, "the dragon breathed at least once");
 
     // Fire resistance zeroes the breath (zap.c ZT_FIRE).
-    let pid = sim.player_id;
-    sim.arena
-        .actors
-        .get_mut(pid)
-        .unwrap()
-        .intrinsics
-        .fire_resistance = true;
+    sim.set_intrinsic(Prop::FireRes, FROMOUTSIDE);
     let mut resisted = 0;
     for _ in 0..60 {
         reset(&mut sim, dragon, east(3));
@@ -196,13 +191,7 @@ fn cold_touch_is_zeroed_by_cold_resistance() {
     }
     assert!(landed > 0);
 
-    let pid = sim.player_id;
-    sim.arena
-        .actors
-        .get_mut(pid)
-        .unwrap()
-        .intrinsics
-        .cold_resistance = true;
+    sim.set_intrinsic(Prop::ColdRes, FROMOUTSIDE);
     let mut resisted_hits = 0;
     for _ in 0..40 {
         reset(&mut sim, lich, east(1));
@@ -443,13 +432,7 @@ fn fire_breath_burns_away_slime_even_when_resisted() {
     // C zhitu ZT_FIRE (zap.c:4421-4432): burn_away_slime() runs after the
     // Fire_resistance check, whether or not the hero resisted.
     let mut sim = arena_world(53);
-    let pid = sim.player_id;
-    sim.arena
-        .actors
-        .get_mut(pid)
-        .unwrap()
-        .intrinsics
-        .fire_resistance = true;
+    sim.set_intrinsic(Prop::FireRes, FROMOUTSIDE);
     let dragon = spawn(&mut sim, MonsterSpeciesId::RED_DRAGON, east(3));
     for _ in 0..200 {
         sim.hero.afflictions.sliming = Some(SlimingState {
@@ -614,12 +597,7 @@ fn elec_bite_zaps_and_shock_resistance_zeroes_it() {
     let mut sim = arena_world(5);
     let bug = spawn(&mut sim, MonsterSpeciesId::GRID_BUG, east(1));
     assert!(msg_index(&fight(&mut sim, bug, 60), "You get zapped!").is_some());
-    sim.arena
-        .actors
-        .get_mut(sim.player_id)
-        .unwrap()
-        .intrinsics
-        .shock_resistance = true;
+    sim.set_intrinsic(Prop::ShockRes, FROMOUTSIDE);
     for _ in 0..60 {
         let ev = fight(&mut sim, bug, 1);
         if msg_index(&ev, "You get zapped!").is_some() {
@@ -666,7 +644,7 @@ fn magic_cancellation_3_mostly_negates_elec() {
 #[test]
 fn sleep_bite_makes_the_hero_helpless_then_wakes() {
     // C homunculus: ATTK(AT_BITE, AD_SLEE, 1, 3); fall_asleep(-rnd(10)).
-    let mut sim = arena_world(7);
+    let mut sim = arena_world(11);
     let homunculus = spawn(&mut sim, MonsterSpeciesId::HOMUNCULUS, east(1));
     let mut slept = false;
     for _ in 0..200 {
@@ -703,7 +681,7 @@ fn blinding_claw_blinds_until_the_timeout_runs_out() {
     assert!(msg_index(&ev, "blinds you!").is_some());
     let pid = sim.player_id;
     sim.arena.actors.retain(|id, _| id == pid);
-    assert!(sim.arena.actors[pid].intrinsics.blind);
+    assert!(sim.blind());
     let mut cleared = false;
     for _ in 0..600 {
         let ev = sim.step_player_action(ActionAst::Wait);
@@ -712,19 +690,18 @@ fn blinding_claw_blinds_until_the_timeout_runs_out() {
             break;
         }
     }
-    assert!(cleared && !sim.arena.actors[pid].intrinsics.blind);
+    assert!(cleared && !sim.blind());
 }
 
 #[test]
 fn slowing_touch_removes_intrinsic_speed() {
     // C skeleton: ATTK(AT_TUCH, AD_SLOW, 1, 6); u_slow_down().
     let mut sim = arena_world(9);
-    let pid = sim.player_id;
     let skel = spawn(&mut sim, MonsterSpeciesId::SKELETON, east(1));
-    sim.arena.actors.get_mut(pid).unwrap().intrinsics.fast = true;
+    sim.set_intrinsic(Prop::Fast, FROMOUTSIDE);
     let ev = fight(&mut sim, skel, 200);
     assert!(msg_index(&ev, "You slow down.").is_some());
-    assert!(!sim.arena.actors[pid].intrinsics.fast);
+    assert!(!sim.fast());
 }
 
 #[test]
@@ -746,13 +723,7 @@ fn poisonous_sting_poisons_unless_resistant() {
     let ant = spawn(&mut sim, MonsterSpeciesId::SOLDIER_ANT, east(1));
     let ev = fight(&mut sim, ant, 120);
     assert!(msg_index(&ev, "Soldier ant's sting was poisoned!").is_some());
-    let pid = sim.player_id;
-    sim.arena
-        .actors
-        .get_mut(pid)
-        .unwrap()
-        .intrinsics
-        .poison_resistance = true;
+    sim.set_intrinsic(Prop::PoisonRes, FROMOUTSIDE);
     let ev = fight(&mut sim, ant, 120);
     if msg_index(&ev, "was poisoned!").is_some() {
         assert!(msg_index(&ev, "doesn't seem to affect you").is_some());

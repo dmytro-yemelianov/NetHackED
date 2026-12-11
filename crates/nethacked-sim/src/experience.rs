@@ -4,14 +4,17 @@
 //! effects of a potion (`potion.c`); the wraith corpse's is in `eat.rs`.
 
 use nethacked_core::branch::exit_branch;
+use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE, FROMRACE, INTRINSIC};
 use nethacked_data::roles::{rank_of, role_stats, Advance, LevelAbility};
+use nethacked_data::Prop;
 use nethacked_data::RaceId;
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchCoord, BranchId, Buc, Intrinsics};
+use nethacked_types::{BranchCoord, BranchId, Buc};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::progress::{newuexp, MAXULEV};
+use crate::props::prop_named;
 use crate::world::{say, SimulationWorld};
 
 /// C `LARGEST_INT` (global.h).
@@ -35,13 +38,16 @@ impl SimulationWorld {
         female || self.role_name.eq_ignore_ascii_case("valkyrie")
     }
 
-    /// C `u_init_misc`: `newhp()` and `newpw()` at level 0, the spell floor
-    /// of `u_init_skills_discoveries`, then `init_attr`; then C's
+    /// C `u_init_misc`: `newhp()` and `newpw()` at level 0 and the level-1
+    /// abilities (`adjabil(0, 1)`), the spell floor of
+    /// `u_init_skills_discoveries`, then `init_attr`; then C's
     /// `moveloop_preamble` for a new game.
     // C: u_init.c u_init_misc, u_init_skills_discoveries
     pub(crate) fn u_init(&mut self) {
         let hp = self.newhp_at(0);
         let mut pw = self.newpw_at(0) as u32;
+        // C u_init.c:999; at level 1 it says nothing (FROMOUTSIDE is set).
+        self.adjabil_into(0, 1, &mut Vec::new());
         // C u_init.c: the Monk learns her starting book's spell (ini_inv(
         // M_spell[rn2(90) / 30])); Rust has no such spell kind yet.
         let monk = self.role_name.eq_ignore_ascii_case("monk");
@@ -244,8 +250,7 @@ impl SimulationWorld {
 
     /// C `adjabil(oldlevel, newlevel)`: the role's (and an elf's or orc's)
     /// level intrinsics gained or lost between the two levels, with C's
-    /// messages, and the weapon skill slots. Intrinsics the sim lacks
-    /// (searching, warning, teleport control, infravision) are skipped.
+    /// messages, and the weapon skill slots.
     pub fn adjabil(&mut self, oldlevel: u32, newlevel: u32) -> Vec<GameEvent> {
         let mut events = Vec::new();
         self.adjabil_into(oldlevel, newlevel, &mut events);
@@ -259,48 +264,56 @@ impl SimulationWorld {
             RaceId::Elf | RaceId::Orc => race.abilities,
             _ => &[],
         };
-        for a in role.abilities.iter().chain(race) {
+        let role_abil = role.abilities.iter().map(|a| (a, FROMEXPER));
+        for (a, mask) in role_abil.chain(race.iter().map(|a| (a, FROMRACE))) {
+            let Some(prop) = prop_named(a.property) else {
+                continue;
+            };
             if old < a.level && new >= a.level {
-                self.gain_level_ability(a, events);
+                self.gain_level_ability(a, prop, mask, events);
             } else if old >= a.level && new < a.level {
-                self.lose_level_ability(a, events);
+                self.lose_level_ability(a, prop, mask, events);
             }
+            // not modelled: postadjabil's see_monsters for HWarning and
+            // HSee_invisible (the frontends draw from the predicates).
         }
-        // C: weapon.c add_weapon_skill / lose_weapon_skill (slots only)
-        let slots = &mut self.hero.skills.available_slots;
-        if old > 0 && new > old {
-            *slots = slots.saturating_add((new - old) as u8);
-        } else if new < old {
-            *slots = slots.saturating_sub((old - new) as u8);
-        }
+        self.adjust_weapon_slots(old, new);
     }
 
-    /// C `adjabil` gain: sets the intrinsic and says so, unless the hero
-    /// already had it from elsewhere (C: another `INTRINSIC` bit).
-    fn gain_level_ability(&mut self, a: &LevelAbility, events: &mut Vec<GameEvent>) {
-        let Some(p) = self.arena.actors.get_mut(self.player_id) else {
-            return;
+    /// C `adjabil` gain: the `mask` bit (with `FROMOUTSIDE` at level 1, so
+    /// it is never lost to level loss), and the line unless another
+    /// intrinsic source already gave it.
+    fn gain_level_ability(
+        &mut self,
+        a: &LevelAbility,
+        prop: Prop,
+        mask: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let bits = if a.level == 1 {
+            mask | FROMOUTSIDE
+        } else {
+            mask
         };
-        match intrinsic_flag(&mut p.intrinsics, a.property) {
-            Some(flag) if !*flag => *flag = true,
-            _ => return,
-        }
-        self.progress.level_intrinsics.push(a.property.to_string());
-        if !a.gain.is_empty() {
+        self.set_intrinsic(prop, bits);
+        let others = self.uprop(prop).intrinsic & INTRINSIC & !mask;
+        if others == 0 && !a.gain.is_empty() {
             say(events, &Messages::ability_feel(a.gain, false, self.locale));
         }
     }
 
-    /// C `adjabil` loss: clears an intrinsic only experience gave.
-    fn lose_level_ability(&mut self, a: &LevelAbility, events: &mut Vec<GameEvent>) {
-        let marks = &mut self.progress.level_intrinsics;
-        let Some(i) = marks.iter().position(|m| m == a.property) else {
+    /// C `adjabil` loss: the `mask` bit goes; with no intrinsic source left,
+    /// the loss line (or "less <gain>").
+    fn lose_level_ability(
+        &mut self,
+        a: &LevelAbility,
+        prop: Prop,
+        mask: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.clear_intrinsic(prop, mask);
+        if self.uprop(prop).intrinsic & INTRINSIC != 0 {
             return;
-        };
-        marks.remove(i);
-        let p = self.arena.actors.get_mut(self.player_id);
-        if let Some(flag) = p.and_then(|p| intrinsic_flag(&mut p.intrinsics, a.property)) {
-            *flag = false;
         }
         let text = match (a.lose.is_empty(), a.gain.is_empty()) {
             (false, _) => Messages::ability_feel(a.lose, false, self.locale),
@@ -415,20 +428,4 @@ fn record(increments: &mut Vec<i32>, level: u32, v: i32) {
 /// `u.uhpinc[level]` (or `u.ueninc`), 0 when never recorded.
 fn increment(increments: &[i32], level: u32) -> i32 {
     increments.get(level as usize).copied().unwrap_or(0)
-}
-
-/// The sim's flag for C property `H<property>` (attrib.c `*_abil`); `None`
-/// for searching, warning, teleport control and infravision.
-fn intrinsic_flag<'a>(i: &'a mut Intrinsics, property: &str) -> Option<&'a mut bool> {
-    Some(match property {
-        "stealth" => &mut i.stealth,
-        "fast" => &mut i.fast,
-        "poison_resistance" => &mut i.poison_resistance,
-        "sleep_resistance" => &mut i.sleep_resistance,
-        "see_invisible" => &mut i.see_invisible,
-        "fire_resistance" => &mut i.fire_resistance,
-        "cold_resistance" => &mut i.cold_resistance,
-        "shock_resistance" => &mut i.shock_resistance,
-        _ => return None,
-    })
 }

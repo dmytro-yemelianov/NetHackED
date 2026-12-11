@@ -324,10 +324,11 @@ impl QueryRoot {
                 ac: r.ac,
                 speed: r.speed,
                 default_alignment: format!("{:?}", r.default_alignment),
-                starting_items: r
-                    .starting_items
+                // C's kit (u_init.c), its fixed entries: what the game gives.
+                starting_items: nethacked_data::role_kit(r.id)
                     .iter()
-                    .map(|item| item.item.clone())
+                    .filter_map(|entry| rs.item_by_id(entry.trotyp?))
+                    .map(|def| def.name.clone())
                     .collect(),
             })
             .collect()

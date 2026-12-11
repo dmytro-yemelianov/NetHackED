@@ -263,6 +263,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
     w.equipment = Default::default();
+    w.recompute_hero_ac();
     w.wielded_item = None;
     w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
@@ -271,8 +272,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     hero.level = 2;
     hero.hp = 1000;
     hero.max_hp = 1000;
-    hero.intrinsics.fast = false;
-    hero.intrinsics.very_fast = false;
+    w.hero_props = Default::default(); // no speed
     w.current_branch = BranchId::DungeonsOfDoom;
     w.depth = 7;
     w.scheduler.hero_energy = 12;
@@ -506,6 +506,7 @@ fn identity_world(rules: Ruleset) -> SimulationWorld {
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
     world.equipment = Default::default();
+    world.recompute_hero_ac();
     world.wielded_item = None;
     world.unpaid_items.clear();
     world.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);

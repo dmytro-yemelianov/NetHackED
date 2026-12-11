@@ -24,6 +24,16 @@
 //! the nurse's mhitm_ad_heal 3, mhitm_ad_famn 3 (no negation roll, Con
 //! exercise, rn1(40, 40) hunger) and the Unaware draw during a homunculus's
 //! sleep 2. Event logs are unchanged.
+//! All three families were rebaselined on 2026-12-11 for M3 X1: C's starting
+//! kits (u_init.c ini_inv, u_init_role, u_init_race) and gold. Every game
+//! changes: the kit's draws come first, and the pack, the wielded weapon, the
+//! worn armor, AC, spells and gold follow C; reverting X1 restores all 16.
+//! All three families were rebaselined on 2026-12-11 for M3 S1: the level-1
+//! abilities of C u_init_misc's adjabil(0, 1). Runs: 15 of 144 games, every
+//! one a Monk's (Fast from XL1: u_calc_moveamt's rn2(3)); logs: the Monk;
+//! combat: 6 of 1149 fights, the Valkyrie's cold resistance against the four
+//! liches, the ice troll and the ice devil. Reverting that call alone
+//! restores all 16.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -64,21 +74,21 @@ const DIRS: [Direction; 8] = [
 ];
 
 const EXPECTED_RUNS: [u64; 4] = [
-    2_002_571_013_208_659_482,
-    635_722_981_644_621_779,
-    4_908_106_906_994_591_946,
-    16_512_637_684_722_330_828,
+    7_581_424_510_460_658_331,
+    4_671_552_182_757_990_636,
+    15_090_969_217_949_437_572,
+    7_820_277_491_365_849_610,
 ];
 const EXPECTED_LOGS: [u64; 9] = [
-    2_115_202_361_416_643_783,
-    10_469_790_792_523_845_527,
-    10_912_896_380_293_054_114,
-    5_933_435_485_480_601_154,
-    12_946_544_351_353_438_426,
-    4_295_779_479_050_200_039,
-    7_851_423_927_257_919_014,
-    196_767_299_148_515_657,
-    2_657_845_733_233_827_815,
+    7_943_436_747_869_143_222,
+    18_049_788_099_221_633_005,
+    5_700_487_963_040_236_486,
+    15_580_553_977_274_811_809,
+    2_645_902_245_047_167_665,
+    6_746_941_346_210_186_267,
+    18_191_260_474_363_524_236,
+    3_028_549_763_642_886_130,
+    7_663_134_333_371_859_032,
 ];
 
 #[test]
@@ -182,9 +192,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    14_925_127_297_326_871_059,
-    843_011_848_827_258_192,
-    5_603_819_866_774_168_879,
+    9_879_869_730_842_704_871,
+    16_734_735_120_085_300_707,
+    2_498_212_569_931_423_677,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

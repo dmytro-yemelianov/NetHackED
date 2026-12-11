@@ -112,10 +112,11 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     // Captured before implementation: export-vanilla then build on the reviewed
     // P04-P08a working tree. Both literal hashes identify the actual old bundle,
     // rather than an expected value sampled from the new implementation.
+    // Rebaselined by M3 X1: the vanilla roles carry C's kits and skills.
     const OLD_HASH: &str =
-        "sha256:5ec04ea1d6976c5f4bdb6fbe7e1b8818ee792962914fdc06815fef6af7851d08";
+        "sha256:c2e6b1b9118031205016099f0687e7eb043280c15317f2eb14916a19705a7169";
     const OLD_BYTES_SHA256: &str =
-        "ab544c30e8dd2a37b219f9d510c3abbd9c30d014bbc730616c56ad4b74656d7a";
+        "99628eaabc69fa320df895243c3171114a01cbaeabc78f7d03a61b1433d1c683";
     let (mut old, _) = build_from_files(&vanilla_pack_files()).unwrap();
     for def in &mut old.ruleset.monsters {
         def.corpse_timeout_policy = Policy::Ordinary;
@@ -124,10 +125,14 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
     }
+    // Before M3 only C's FIRE_RES `oc_oprop` was carried.
+    for def in &mut old.ruleset.items {
+        def.oprop = def.oprop.filter(|p| *p == nethacked_data::Prop::FireRes);
+    }
     old.hash = ruleset_hash(&old.ruleset);
     assert_eq!(old.hash, OLD_HASH);
     let bytes = nhpack_to_bytes(&old);
-    assert_eq!(bytes.len(), 994652);
+    assert_eq!(bytes.len(), 998164);
     assert_eq!(format!("{:x}", Sha256::digest(&bytes)), OLD_BYTES_SHA256);
     assert!(!std::str::from_utf8(&bytes)
         .unwrap()

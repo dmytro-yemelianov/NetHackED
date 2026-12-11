@@ -35,6 +35,7 @@ fn world() -> SimulationWorld {
     w.unpaid_items.clear();
     w.billing = Default::default();
     w.equipment = Default::default();
+    w.recompute_hero_ac();
     w.object_timers = Default::default();
     w.wielded_item = None;
     w.hero.quivered_item = None;
@@ -418,7 +419,7 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
     // form, not blind, no pit/pool/moat/lava or trap, no genocide.
     let id = wand(&mut w, Buc::Cursed, 1, 1);
     w.hero.afflictions.transient.blinded = 0;
-    w.arena.actors[pid].intrinsics.blind = false;
+    assert!(!w.blind());
     set_polymorphed(&mut w, (1, 10), (20, 20));
     assert_eq!(w.arena.items_carried_by(pid), vec![id]);
     assert!(w.equipment.armor.is_empty() && w.wielded_item.is_none());

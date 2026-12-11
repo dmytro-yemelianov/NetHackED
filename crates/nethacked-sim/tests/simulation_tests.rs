@@ -3,9 +3,10 @@
 use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::WaterType;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, Gender, ItemKindId,
-    MonsterSpeciesId, RaceId, RoleId,
+    MonsterSpeciesId, Prop, RaceId, RoleId, WornMask,
 };
 use nethacked_dungeon::RoomType;
 use nethacked_sim::{
@@ -1105,14 +1106,7 @@ fn test_nutrition_decay_and_eating() {
     assert!(eat_corpse_events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text.contains("Poison Resistance"))
     ));
-    assert!(
-        sim.arena
-            .actors
-            .get(sim.player_id)
-            .unwrap()
-            .intrinsics
-            .poison_resistance
-    );
+    assert!(sim.poison_resistance());
 }
 
 #[test]
@@ -1541,10 +1535,23 @@ fn test_scroll_of_enchant_weapon() {
     assert_eq!(sim.arena.items.get(sword).unwrap().enchantment, 2);
 }
 
+/// Takes off and destroys the starting kit's armor (a Valkyrie's small
+/// shield), so the test's own armor is the only one.
+fn strip_kit_armor(sim: &mut SimulationWorld) {
+    for id in sim.arena.items_carried_by(sim.player_id) {
+        if sim.arena.items[id].class == ItemClass::Armor {
+            sim.arena.destroy_item(id);
+        }
+    }
+    sim.equipment.armor.clear();
+    sim.recompute_hero_ac();
+}
+
 #[test]
 fn test_scroll_of_enchant_armor() {
     // Uncursed +0 leather armor gains rnd(3) (read.c:1115).
     let mut sim = SimulationWorld::new_with_seed(5);
+    strip_kit_armor(&mut sim);
     sim.arena.spawn_item(create_item_record(
         ItemKindId::LEATHER_ARMOR,
         ItemLocation::CarriedBy(sim.player_id),
@@ -1603,6 +1610,7 @@ fn enchant_at_safe_limit_never_evaporates() {
         // Cursed leather armor +3 with an uncursed scroll: s = 0 + 1 (non-magic)
         // -> rnd(1) = 1, no evaporation (read.c:1179), armor becomes uncursed.
         let mut sim = SimulationWorld::new_with_seed(seed);
+        strip_kit_armor(&mut sim);
         let mut armor_rec = create_item_record(
             ItemKindId::LEATHER_ARMOR,
             ItemLocation::CarriedBy(sim.player_id),
@@ -2369,8 +2377,8 @@ fn test_monster_dragon_breath_and_reflection() {
     let dragon_coord = Coord::new_unchecked(13, 10); // 3 tiles East
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
-        p.intrinsics.reflection = true; // Player has reflection!
     }
+    sim.hero_props.get_mut(Prop::Reflecting).extrinsic = WornMask::W_AMUL.bits(); // Player has reflection!
 
     // Ensure floor tiles are clear room tiles
     for x in 10..=13 {
@@ -2415,8 +2423,8 @@ fn test_monster_medusa_petrification_gaze() {
     let medusa_coord = Coord::new_unchecked(12, 10);
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
-        p.intrinsics.reflection = true; // Reflection reflects gaze back!
     }
+    sim.hero_props.get_mut(Prop::Reflecting).extrinsic = WornMask::W_AMUL.bits(); // Reflection reflects gaze back!
 
     for x in 10..=12 {
         sim.level.set_tile(Coord::new_unchecked(x, 10), Tile::Room);
@@ -3062,10 +3070,8 @@ fn test_blindness_and_telepathy_perception() {
     assert!(detected_normal.contains(&skel));
 
     // Case 2: Blind, but with telepathy -> Gnome detected via ESP, Skeleton undetectable
-    if let Some(player) = sim.arena.actors.get_mut(sim.player_id) {
-        player.intrinsics.blind = true;
-        player.intrinsics.telepathy = true;
-    }
+    sim.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
+    sim.set_intrinsic(Prop::Telepat, FROMOUTSIDE);
 
     let (vis_blind, detected_blind) = sim.compute_perception();
     assert!(
@@ -3082,9 +3088,7 @@ fn test_blindness_and_telepathy_perception() {
     );
 
     // Case 3: Blind, without telepathy -> neither monster detected
-    if let Some(player) = sim.arena.actors.get_mut(sim.player_id) {
-        player.intrinsics.telepathy = false;
-    }
+    sim.clear_intrinsic(Prop::Telepat, FROMOUTSIDE);
     let (_, detected_no_esp) = sim.compute_perception();
     assert!(
         !detected_no_esp.contains(&gnome),
@@ -4222,9 +4226,7 @@ fn test_flying_bypasses_pit_trap() {
     };
     sim.level.traps.insert(trap_coord, trap);
 
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.intrinsics.levitation = true;
-    }
+    sim.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
 
     let move_events = sim.step_player_action(ActionAst::Move(step_dir));
 
@@ -4561,6 +4563,11 @@ fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
     vorpal_rec.enchantment = 5;
     let vorpal = sim.arena.spawn_item(vorpal_rec);
     sim.wielded_item = Some(vorpal);
+    // Basic in long sword, so the swing cannot miss (C's Valkyrie kit has none).
+    sim.hero.skills.skills.insert(
+        nethacked_types::SkillClass::LongSword,
+        nethacked_types::SkillLevel::Basic,
+    );
     if let Some(n) = sim.arena.actors.get_mut(nem_id) {
         n.hp = 1;
         n.ac = 0;
@@ -4720,7 +4727,7 @@ fn valkyrie_first_swing_hits(ac: i32, seeds: u64) -> u64 {
 
 #[test]
 fn test_fresh_valkyrie_to_hit_matches_c_basic_skill() {
-    // Fresh Valkyrie: level 1, Luck 0, abon 0, long sword (enchant from the actual
+    // Fresh Valkyrie: level 1, Luck 0, abon 0, spear (enchant from the actual
     // record) at Basic skill (weapon.c:1752 skill_init; weapon_hit_bonus 0).
     let sim = SimulationWorld::new_with_character(
         1,
@@ -4732,7 +4739,7 @@ fn test_fresh_valkyrie_to_hit_matches_c_basic_skill() {
     let w = sim.arena.items.get(sim.wielded_item.unwrap()).unwrap();
     let ench = w.enchantment as i32;
     let level = sim.arena.actors.get(sim.player_id).unwrap().level as i32;
-    let lvl_skill = sim.hero.skills.skills[&nethacked_types::SkillClass::LongSword];
+    let lvl_skill = sim.hero.skills.skills[&nethacked_types::SkillClass::Spear];
     assert_eq!(lvl_skill, nethacked_types::SkillLevel::Basic);
     // C uhitm.c:365: tmp = 1 + abon(0) + AC 7 + level + Luck 0 + enchant + skill 0.
     let tmp = 1 + 7 + level + ench;

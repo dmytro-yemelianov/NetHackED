@@ -84,6 +84,10 @@ impl SimulationWorld {
         if self.hero_gone() {
             return;
         }
+        self.nh_timeout_props(moved, events);
+        if self.hero_gone() {
+            return;
+        }
         // C nh_timeout drains object timers after afflictions
         // (timeout.c:947-948); then the hero's steps up to the wipe.
         events.extend(self.run_object_timers());
@@ -114,15 +118,11 @@ impl SimulationWorld {
             }
         }
         self.maybe_generate_rnd_mon();
-        let properties = self.arena.actors[self.player_id].intrinsics;
+        let (fast, very_fast) = (self.fast(), self.very_fast());
         // C: allmain.c u_calc_moveamt
-        let gain = hero_movement_gain(
-            self.scheduler.hero_speed,
-            properties.fast,
-            properties.very_fast,
-            wtcap,
-            |bound| self.rn2(bound),
-        );
+        let gain = hero_movement_gain(self.scheduler.hero_speed, fast, very_fast, wtcap, |bound| {
+            self.rn2(bound)
+        });
         self.scheduler.hero_energy = self.scheduler.hero_energy.saturating_add(gain);
     }
 

@@ -142,10 +142,9 @@ impl SimulationWorld {
         dmg: u32,
         events: &mut Vec<GameEvent>,
     ) -> u32 {
-        let Some(hero) = self.arena.actors.get(self.player_id) else {
+        if self.arena.actors.get(self.player_id).is_none() {
             return dmg;
-        };
-        let intr = hero.intrinsics;
+        }
         match attack.ad {
             // uhitm.c:2706-2721
             DamageType::Elec => {
@@ -153,7 +152,7 @@ impl SimulationWorld {
                     return 0;
                 }
                 say(events, "You get zapped!");
-                if intr.shock_resistance {
+                if self.shock_resistance() {
                     say(events, "The zap doesn't shock you!");
                     return 0;
                 }
@@ -164,7 +163,7 @@ impl SimulationWorld {
                 if attacker.is_cancelled || self.rn2(3) != 0 {
                     return 0;
                 }
-                if intr.acid_resistance {
+                if self.acid_resistance() {
                     say(events, "You're covered in acid, but it seems harmless.");
                     return 0;
                 }
@@ -175,17 +174,14 @@ impl SimulationWorld {
             // uhitm.c:2976-2985: can_blnd() is approximated by "not blind yet or
             // already blind" (no eye protection is modelled).
             DamageType::Blind => {
-                let t = &mut self.hero.afflictions.transient;
-                if t.blinded == 0 && !intr.blind {
+                if !self.blind() {
                     say(
                         events,
                         &format!("{} blinds you!", capitalize(&attacker.name)),
                     );
                 }
+                let t = &mut self.hero.afflictions.transient;
                 t.blinded = t.blinded.saturating_add(dmg);
-                if let Some(h) = self.arena.actors.get_mut(self.player_id) {
-                    h.intrinsics.blind = true;
-                }
                 0
             }
             // uhitm.c:4403-4409
@@ -227,7 +223,7 @@ impl SimulationWorld {
                 if self.hero.afflictions.transient.helpless == 0
                     && self.rn2(5) == 0
                     && !self.hero_negates(true, events)
-                    && !intr.sleep_resistance
+                    && !self.sleep_resistance()
                 {
                     let turns = self.rnd(10);
                     self.fall_asleep(turns, true, events);
@@ -241,7 +237,9 @@ impl SimulationWorld {
             // uhitm.c:3671-3675
             DamageType::Slow => {
                 let negated = self.hero_negates(false, events);
-                if !negated && intr.fast && self.rn2(4) == 0 {
+                // C HFast: the intrinsic word, not worn speed.
+                let hfast = self.uprop(nethacked_data::Prop::Fast).intrinsic != 0;
+                if !negated && hfast && self.rn2(4) == 0 {
                     self.u_slow_down(events);
                 }
                 dmg
@@ -284,7 +282,7 @@ impl SimulationWorld {
             DamageType::Paralyze => {
                 if !self.hero_helpless() && self.rn2(3) == 0 && !self.hero_negates(true, events) {
                     let article = monnam_article(&self.ruleset, &attacker.name);
-                    let who = (!intr.blind).then_some((attacker.name.as_str(), article));
+                    let who = (!self.blind()).then_some((attacker.name.as_str(), article));
                     say(events, &Messages::frozen_by(who, self.locale));
                     let turns = self.rnd(10);
                     self.nomul_wake(turns, true);
@@ -410,7 +408,7 @@ impl SimulationWorld {
             // uhitm.c:4203-4264 -> do_stone_u (petrification)
             DamageType::Stone => {
                 if !self.hero_negates(true, events)
-                    && !intr.disintegration_resistance
+                    && !self.stone_resistance()
                     && self.hero.afflictions.petrification.is_none()
                 {
                     say(

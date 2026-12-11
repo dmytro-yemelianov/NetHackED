@@ -36,8 +36,20 @@ const DIRECTION_ACTIONS: &[&str] = &[
     "close_door",
     "untrap",
 ];
-/// Actions whose argument is free text.
-const TEXT_ACTIONS: &[&str] = &["wish", "engrave", "dip"];
+/// Actions whose argument is free text. M3's take their item and the rest in
+/// one string (`wieldcount` "2 5", `throw` "2 east"; see `parse_action`);
+/// `wieldhands`, `quiverempty`, `swap` and `twoweapon` take none, and
+/// `quivercount` needs an item token the one string cannot carry.
+const TEXT_ACTIONS: &[&str] = &[
+    "wish",
+    "engrave",
+    "dip",
+    "puton",
+    "takeoffall",
+    "wieldcount",
+    "throw",
+    "enhance",
+];
 
 /// Map a raw string argument onto the shared [`ActionArgs`] fields for `action`.
 pub(crate) fn action_args_for(
@@ -215,12 +227,12 @@ mod tests {
         let v = run(&mut s, "\"zap\"", "[]");
         let ask = v["reply"].to_string();
         assert!(
-            ask.contains("getobj:zap") && ask.contains("[a or ?*]"),
+            ask.contains("getobj:zap") && ask.contains("[c or ?*]"),
             "{ask}"
         );
-        let v = run(&mut s, "\"zap\"", r#"[{"Item":"a"}]"#);
+        let v = run(&mut s, "\"zap\"", r#"[{"Item":"c"}]"#);
         assert!(v["reply"].to_string().contains("getdir:zap"));
-        let v = run(&mut s, "\"zap\"", r#"[{"Item":"a"},{"Direction":"East"}]"#);
+        let v = run(&mut s, "\"zap\"", r#"[{"Item":"c"},{"Direction":"East"}]"#);
         assert!(v["reply"].get("Done").is_some());
         assert!(v["pages"].is_array());
     }

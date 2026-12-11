@@ -12,6 +12,8 @@ fn world(custom: bool) -> (SimulationWorld, nethacked_arena::ActorId) {
     let mut world = SimulationWorld::new_with_seed(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
+    world.equipment = Default::default();
+    world.recompute_hero_ac();
     for x in 5..=20 {
         for y in 5..=15 {
             world.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);

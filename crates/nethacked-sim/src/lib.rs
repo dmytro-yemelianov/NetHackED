@@ -33,10 +33,18 @@ pub mod oracle;
 pub mod owner_persistence;
 pub mod peace;
 pub mod progress;
+pub mod props;
 mod revival_law;
 mod rng;
+mod skills;
+mod throw;
 pub mod turns;
+mod u_init;
+mod uhitm;
+mod wear;
+mod wield;
 pub mod world;
+mod worn;
 
 pub use actions::economy::EconomyLedger;
 pub use actions::items::{is_real_amulet, normalize_wish_name};
@@ -48,6 +56,7 @@ pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
 };
+pub use props::{HeroProps, PropWords};
 pub use world::{default_rng, LoadError, SimulationWorld, StoredLevel, DEFAULT_PLAYER_CON};
 
 // Re-exports from related crates for convenient downstream consumption

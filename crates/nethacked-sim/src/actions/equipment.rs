@@ -186,56 +186,6 @@ pub fn invent_confers_half_physical_damage<'a>(
 }
 
 impl SimulationWorld {
-    /// Read effective properties without changing the independent intrinsic owner.
-    pub fn effective_hero_intrinsics(&self) -> nethacked_types::Intrinsics {
-        let mut properties = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .map(|hero| hero.intrinsics)
-            .unwrap_or_default();
-        let source = self
-            .equipment
-            .worn(ArmorSlot::Suit)
-            .and_then(|id| self.arena.items.get(id))
-            .filter(|item| {
-                item.location == ItemLocation::CarriedBy(self.player_id)
-                    && item.class == ItemClass::Armor
-            })
-            .and_then(|item| self.ruleset.item(&item.name))
-            .filter(|def| {
-                def.armor
-                    .as_ref()
-                    .is_some_and(|a| a.slot == ArmorSlot::Suit)
-            })
-            .and_then(|def| def.worn_property);
-        properties.fire_resistance |=
-            source == Some(nethacked_data::items::WornProperty::FireResistance);
-        properties
-    }
-
-    /// C `Half_physical_damage` for the hero: items directly carried by the
-    /// player actor (`items_carried_by` == C `gi.invent`); see
-    /// [`invent_confers_half_physical_damage`].
-    pub fn hero_has_half_physical_damage(&self) -> bool {
-        invent_confers_half_physical_damage(
-            self.arena
-                .items_carried_by(self.player_id)
-                .into_iter()
-                .filter_map(|id| self.arena.items.get(id)),
-        )
-    }
-
-    /// C `Lifesaved` for the hero; see [`worn_amulet_confers_lifesaving`].
-    pub fn hero_is_lifesaved(&self) -> bool {
-        worn_amulet_confers_lifesaving(
-            &self.equipment,
-            &self.arena.items,
-            &self.ruleset,
-            self.player_id,
-        )
-    }
-
     /// Worn suit or worn amulet (see [`EquipmentState::worn_guarded`]).
     pub(crate) fn selected_suit_is_worn(&self, id: ItemId) -> bool {
         self.equipment.worn_guarded(id)

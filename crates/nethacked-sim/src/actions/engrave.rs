@@ -45,7 +45,7 @@ impl SimulationWorld {
         let Some(hero) = self.arena.actors.get(self.player_id) else {
             return Vec::new();
         };
-        if hero.intrinsics.levitation {
+        if self.levitation() {
             return Vec::new();
         }
         self.wipe_engr_at(hero.coord, cnt, false)

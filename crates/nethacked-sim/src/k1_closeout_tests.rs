@@ -125,7 +125,10 @@ fn paralysis_freezes_abuses_dex_and_says_you_can_move_again() {
 fn slowing_takes_intrinsic_speed_and_abuses_dex() {
     let mut w = world();
     let m = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    w.arena.actors[w.player_id].intrinsics.fast = true;
+    w.set_intrinsic(
+        nethacked_data::Prop::Fast,
+        nethacked_data::props::intrinsic::FROMOUTSIDE,
+    );
     w.attach_tape(tape(
         "rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87\n\
          rng rn2(4)=0 @mhitm_ad_slow uhitm.c:3690\n\
@@ -134,7 +137,7 @@ fn slowing_takes_intrinsic_speed_and_abuses_dex() {
     let (log, _) = hit(&mut w, m, DamageType::Slow);
     assert_eq!(w.tape_left(), 0);
     assert_eq!(log, ["You slow down."]);
-    assert!(!w.arena.actors[w.player_id].intrinsics.fast);
+    assert!(!w.fast());
     assert_eq!(exe(&w, Attr::Dex), -1);
 }
 
