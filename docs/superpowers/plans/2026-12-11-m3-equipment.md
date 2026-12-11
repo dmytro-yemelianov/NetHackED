@@ -9,53 +9,52 @@ every ported mechanic checked against the C source and, where C can be recorded,
 against oracle traces.
 
 **Architecture:**
-- **First slice.** X0 generates every C table M3 needs and adds every new `ActionAst` variant, with refusing stubs.
-- **Two engine lanes**, working in disjoint new files:
+- **First slice.** X0 generates every C table M3 needs, adds every new `ActionAst` variant with "not yet" stubs, and moves the code both engine lanes would touch behind accessors and per-module functions.
+- **Two engine lanes**, working in disjoint files after X0:
   - `sim` builds the property model, the worn state, wear and take off, and the property effects.
-  - `weapons` builds skills, wielding and throwing.
-- **Agent lane.** It gives each command C's `getobj` callback, prompts and menus.
+  - `weapons` builds skills, wielding, the hero's melee and throwing.
+- **Agent lane.** It gives each command C's `getobj` callback, prompts, questions and menus.
 - **Frontends.** They only draw.
 
 **Tech stack:** Rust workspace (cargo), Python 3 standard library, the C oracle kit (`scripts/oracle/`, local only), wasm-pack, browser ES modules.
 
-**Spec:** [`docs/superpowers/specs/2026-12-11-m3-equipment-design.md`](../specs/2026-12-11-m3-equipment-design.md).
+**Spec:** [`docs/superpowers/specs/2026-12-11-m3-equipment-design.md`](../specs/2026-12-11-m3-equipment-design.md). Its *Open questions* section lists the owner decisions this plan assumes.
 **Worker rules:** [`docs/workflow.md`](../../workflow.md).
 
 ## Global Constraints
 
 **Branches and C source:**
-- The milestone branch is `feat/m3`, cut from `main` at `c95fea1` or later.
+- The milestone branch is `feat/m3`, cut from `main` at `c95fea1`.
 - Lanes work in `.worktrees/<lane>` on `lane/<lane>`.
 - `$NETHACK_SRC` is the absolute path of `NetHack-5.0.0/` in the main checkout. It is read-only, not in the repo and never committed. Every worktree has a symlink `NetHack-5.0.0` to it.
 - Only the oracle kit builds or runs C. Product code and CI never do.
 
 **Models:**
 - X0, S1–S6, K1–K3, A0–A2 and O2 run on Opus.
-- The terminal and browser slices run on Sonnet.
+- The terminal and browser slices, the golden-conflict agent and V's save check run on Sonnet.
 - Cw runs on Haiku.
 - The review runs on Fable, as a find-then-refute Workflow.
 - Repair and CI-fix agents use the model of the slice they fix.
 
 **Reading C:**
 - Read C through the logic map first:
-  1. `python3 scripts/extract/c_logic.py --card <command or function>`;
+  1. `python3 scripts/extract/c_logic.py --card <command or function>` (only mechanics functions have a card; the card says so otherwise);
   2. then `--sheet <function>` for every function you port;
   3. `sed` on a C file only for what a sheet leaves out.
 - Your report lists the functions you carded and sheeted.
-- Never write a C message or prompt from memory. Copy it from `data/nethack-5.0/logic-messages.tsv` (`grep -P '\t<function>\t'`) or from a trace. Your report lists the lookups.
+- Never write a C message or prompt from memory. Copy messages from `data/nethack-5.0/logic-messages.tsv` (`grep -P '\t<function>\t'`). The TSV has no prompts (`yn_function`, `ynq`, `getobj`), no menu rows and no `nomovemsg` strings: copy those with `sed` from the C line that the sheet's `ASK` or `SET gn.nomovemsg` row names, or from a trace (traces are recorded in wizard mode; do not copy wizard-only text). Your report lists the lookups and the C lines.
 - Where a trace in `tests/oracle/traces/` covers your code, replay it. For a new dice use, check it against `tests/oracle/dice/` where the draw is covered.
 
 **Lane ownership:**
 - `oracle`: `scripts/oracle/`, `tests/oracle/`.
 - `sim`:
-  - `crates/nethacked-{core,data,types,dungeon,arena}` (except `core/src/skills.rs` and the skill types in `types/src/lib.rs`);
-  - in `crates/nethacked-sim`, everything except the files `weapons` owns;
+  - `crates/nethacked-{core,data,types,dungeon,arena}` (except `core/src/skills.rs` and the skill types `SkillClass` and `SkillTree` in `types/src/lib.rs`);
+  - in `crates/nethacked-sim`, everything except the files `weapons` owns; `combat.rs` and all of `actions/` stay with `sim`;
   - `data/`, `scripts/extract/`, `Cargo.lock`;
   - `crates/nethacked-i18n/src/hero.rs` and the new `crates/nethacked-i18n/src/equipment.rs`.
 - `weapons`:
-  - `crates/nethacked-core/src/skills.rs` and the skill types in `crates/nethacked-types/src/lib.rs`;
-  - the new sim files `src/skills/`, `src/wield.rs`, `src/throw.rs` and their tests;
-  - the melee skill and two-weapon parts of `crates/nethacked-sim/src/combat.rs`;
+  - `crates/nethacked-core/src/skills.rs` and the skill types `SkillClass` and `SkillTree` in `crates/nethacked-types/src/lib.rs`;
+  - the sim files X0 creates for it, `src/skills/`, `src/wield.rs`, `src/throw.rs` and `src/uhitm.rs`, the new `src/weapon.rs`, and their tests;
   - `crates/nethacked-i18n/src/weapons.rs`.
 - `agent`: `crates/nethacked-agent` and the rest of `crates/nethacked-i18n`.
 - `terminal`: `crates/nethacked-tui`.
@@ -64,9 +63,16 @@ against oracle traces.
 - `crates/nethacked-agent/tests/golden_determinism.rs`: either engine lane may update the expected values. See *Golden conflicts*.
 - `crates/nethacked-py` and `crates/nethacked-pack` belong to no lane. A change that breaks them is a bug of the slice that made it.
 
+**One-time grants.** A slice edits another lane's file only here:
+- X0, which runs before any other engine or agent slice: the files its card lists.
+- S1: the hero-side `intrinsics` readers and writers in `crates/nethacked-agent` (`src/here.rs`, `src/status.rs`, `src/bin/demo.rs` and the tests that set them). A0 does not touch these files.
+- S2: the readers and writers of `wielded_item`, `quivered_item` and `equipment` in `crates/nethacked-agent` and `crates/nethacked-py`, while the agent lane waits for S4.
+- The `weapons` repair agent in Task R: the old skill helpers in `nethacked-data` and `nethacked-pack`.
+
 **API rules:**
 - After X0, no slice adds an `ActionAst` variant or a C extraction. A slice that needs one stops and reports.
-- The engine lanes only add public API. A change that would break another lane's caller stops and reports.
+- The engine lanes only add public API. A change that would break another lane's caller stops and reports, unless a one-time grant covers it.
+- After X0, `weapons` code reads and sets worn things only through the accessors in `worn.rs` (`uwep()`, `uquiver()`, their setters, and S2's), and no slice edits the arms X0 routed in `actions/mod.rs`.
 - New `Command`, `PromptKind` and `Reply` variants are added in A0 only. A0 may add the minimal match arms in the terminal and wasm crates that keep them compiling.
 - MCP, JSON-RPC, GraphQL and wasm `step` keep working and take the new action names.
 
@@ -81,12 +87,16 @@ against oracle traces.
 
 **Code rules:**
 - Tables are never typed by hand (`scripts/check-no-static-tables.sh`). Production code outside `nethacked-data` and `nethacked-core` reads item data through the Ruleset.
-- Code shape: a new or changed function is at most 60 lines, and a new or changed product file at most 500. A touched file over the cap ends no longer than it started. Splits go in their own `split: ...` commit. Run `python3 scripts/check-code-shape.py --base origin/main` before committing.
+- Code shape: a new or changed function is at most 60 lines, and a new or changed product file at most 500. A touched file over the cap ends no longer than it started. Splits go in their own `split: ...` commit. A function moved whole keeps its name, so the check compares it with its old self. Run `python3 scripts/check-code-shape.py --base origin/main` before committing.
 - New hero, item or session fields are `#[serde(default)]`, each with a load test that deletes the key from a saved JSON.
 - New code cites C at function level: `// C: do_wear.c Ring_on`.
 - Python scripts use the standard library only.
 
-**Before every push or report,** run CI's whole gate locally:
+**Checks.** A lane slice, before it reports, runs `cargo fmt --all --check`, then
+`cargo clippy -p <crate> --all-targets --locked -- -D warnings` and the tests of each
+crate it touched (`--test <file>` or a name filter), then the doc checks in item 5.
+A command that may run longer than five minutes runs with `run_in_background`.
+The orchestrator runs CI's whole list at every gate:
 1. `cargo fmt --all --check`
 2. `cargo clippy --workspace --all-targets --locked -- -D warnings`
 3. `cargo test --workspace --exclude nethacked-py --locked`
@@ -103,19 +113,17 @@ against oracle traces.
    - `python3 scripts/parity-summary.py --check`
    - `python3 scripts/tests/test_code_shape.py`
 
-Lane slices run their own crates' tests. The orchestrator runs the whole list at every gate.
-
 **Commits:** subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with the attribution lines your harness gives you.
 
 ## Review Focus
 
 Inputs the spec implies and a person will hit. Each has a test in the task in brackets.
 
-1. **Taking off under a cloak.** Taking off body armor while a cloak is worn is refused with C's text and no time passes. Putting on a third ring is refused with C's "You're already wearing two rings." [S3, S4]
-2. **Cursed items.** A cursed ring of teleportation cannot be removed. A cursed two-hander welds, and `x`, `w -` and `X` all refuse with C's welded text. [S4, K2]
-3. **An old save.** A save from v0.5.1 loads. Its wielded weapon, quiver, suit and amulet are in the new worn state, and its intrinsics are `FROMOUTSIDE`. [S1, S2]
-4. **Throwing more than the stack holds.** `t` with a count larger than the stack, a stack of one, or the wielded weapon: C's prompts and splits; nothing is duplicated or lost. [K3]
-5. **Dying while levitating or strangling.** Death from strangulation, or a cursed ring of levitation removed by a remove curse effect, ends or lands as C does, and the end flow runs once. [S4, S5]
+1. **Taking off under a cloak.** Taking off body armor while a cloak is worn is refused with C's text and no time passes. Putting on a third ring is refused with C's "There are no more ring-fingers to fill." (`accessory_or_armor_on`, do_wear.c:2259) and no time passes. [S3, S4]
+2. **Cursed items.** A cursed ring of teleportation cannot be removed. A cursed two-hander welds. `x` and `w -` refuse with `weldmsg`'s text ("Your two-handed sword is welded to your hands!") and take no time. `X` refuses with `can_twoweapon`'s text instead, and takes no time: "Your left hand is empty." with no secondary weapon, or "<Your weapon> isn't one-handed." with one. [S4, K2]
+3. **An old save.** A save from v0.5.1 loads under v0.6.0 (spec, *Open questions* 2). Its wielded weapon, quiver, suit and amulet are in the new worn state, and its intrinsics carry C's masks (`FROMRACE`, `FROMEXPER`, `FROMOUTSIDE`). [S1, S2]
+4. **Throwing more than the stack holds.** `t` with a count prefix larger than the stack: the volley is capped by the stack and the prefix. A count typed with the item is refused except for gold. A stack of one, or the wielded weapon, is thrown with no extra question; a welded weapon is refused. Nothing is duplicated or lost. [K3, A2]
+5. **Dying while levitating or strangling.** Death from strangulation, or a cursed ring of levitation that comes off once uncursed, ends or lands as C does, and the end flow runs once. [S4, A1]
 
 ---
 
@@ -130,10 +138,10 @@ You read this plan, `docs/status.md`, worker reports and CI results. You never r
 4. Dispatch every `todo` slice whose predecessors are `done` and whose previous wave's gate is green. Mark it `running` first.
 5. When every lane slice of the wave is `done`, run the gate.
 
-**Cross-lane edge.** Before dispatching a slice with an *after* note, merge the other lane into its worktree: `git -C .worktrees/<lane> merge --no-edit lane/<other>`. If the conflict is in `golden_determinism.rs` only, go to *Golden conflicts*. Any other conflict: stop and ask.
+**Cross-lane edge.** Before dispatching a slice with an *after* note, merge the commit recorded for each slice named in the note: `git -C .worktrees/<lane> merge --no-edit <that slice's commit from docs/status.md>`. If the conflict is in `golden_determinism.rs` only, go to *Golden conflicts*. Any other conflict: stop and ask.
 
 **Golden conflicts.**
-1. In the merging worktree, take the current side of `golden_determinism.rs`.
+1. In the merging worktree (or the main checkout, at a gate), take the current side of `golden_determinism.rs`.
 2. Dispatch a Sonnet agent with both slices' golden lines. It runs the golden test, sets the expected values to the printed actual ones, and checks that every moved family is explained by one of the two reports' causes. It reports any family neither cause explains as `blocked`.
 
 **Concurrency.** At most five agents at once.
@@ -163,7 +171,7 @@ traces you replayed, and nothing else.
 - After that the slice stays `blocked`. Write the question under *Waiting on the owner* in `docs/status.md`.
 
 **Gate.** In the main checkout:
-1. Merge each lane with work in the wave (`git merge --no-ff lane/<lane>`).
+1. Merge each lane with work in the wave (`git merge --no-ff lane/<lane>`). If a merge conflicts only in `golden_determinism.rs`, run *Golden conflicts* in the main checkout and commit the merge. Any other conflict: stop and ask.
 2. Run the whole local check from the Global Constraints. Regenerate the generated docs if a check says stale.
 3. Dispatch Cw with the wave's `rows:` lines, then push `feat/m3`.
 4. Wait for CI with one background command:
@@ -180,44 +188,62 @@ traces you replayed, and nothing else.
 | Prep | | | | P |
 | 0 | X0 → S1 | | A0 (after X0) | O2 |
 | 1 | S2 → S3 → S4 | K1 (after X0) → K2 (after S2) | A1 (after S4) | T1 · W1 (after A1) |
-| 2 | S5 → S6 | K3 | A2 (after K3) | T2 · W2 (after A2) |
+| 2 | S5 → S6 | K3 | A2 (after K3 and S6) | T2 · W2 (after A2) |
 | Review | | | | R, repairs, Cw, PR, V |
 
 ---
 
 ### Task P: Prep (orchestrator)
 
-- [ ] `git switch -c feat/m3` from `main`; push it.
+- [ ] `git switch feat/m3` (it exists, cut from `main` at `c95fea1`, with the spec and plan committed on it); push it.
 - [ ] Create the worktrees `oracle`, `sim`, `weapons`, `agent`, `terminal` and `browser` on `lane/<lane>`, each with the `NetHack-5.0.0` symlink.
 - [ ] `mkdir -p ~/.cache/nethacked-m3/reports`.
-- [ ] Set the board in `docs/status.md` (one row per slice, all `todo`). Commit it with this plan and the spec, then push.
+- [ ] Set the board in `docs/status.md` (one row per slice, all `todo`). Commit the board, then push.
 
-### Task X0: Extraction and actions (Opus, lane `sim`)
+### Task X0: Extraction, actions and seams (Opus, lane `sim`)
+
+X0 runs before every other engine and agent slice, so it may edit the other lanes' files listed here (see *One-time grants*).
 
 **Files:**
-- Modify `scripts/extract/c_tables.py` and `gen_rust.py`, and the generated files in `crates/nethacked-data/src/generated/`.
-- Modify `crates/nethacked-data/src/{items,ruleset}.rs` and `crates/nethacked-core/src/ast.rs`.
-- Modify `crates/nethacked-sim/src/actions/mod.rs`.
-- Create stub modules `crates/nethacked-sim/src/{wear,wield,throw}.rs` and `src/skills/mod.rs`, and `crates/nethacked-i18n/src/{equipment,weapons}.rs`.
+- Generator: `scripts/extract/c_tables.py` and `gen_rust.py`; the generated files in `crates/nethacked-data/src/generated/` and in the new `crates/nethacked-types/src/generated/` (a second output directory; add it to `scripts/code-shape-exempt.txt`); the `mod` and `pub use` lines in `crates/nethacked-types/src/lib.rs`.
+- Data and types: `crates/nethacked-data/src/{items,ruleset,lib}.rs`, the skill types in `crates/nethacked-types/src/lib.rs`, `crates/nethacked-core/src/ast.rs`; in `crates/nethacked-core/src/skills.rs` and `crates/nethacked-tui/src/modals.rs`, only the match arms for the new `SkillLevel` values.
+- Pack: `crates/nethacked-pack/src/{format,merge,files}.rs`, and the tests `crates/nethacked-pack/tests/worn_property.rs`, `crates/nethacked-data/tests/worn_property.rs` and `crates/nethacked-sim/tests/worn_property_tests.rs`.
+- Sim: the `mod` lines in `crates/nethacked-sim/src/lib.rs`; `actions/mod.rs`, `actions/inventory.rs`, `actions/ranged.rs`, `actions/equipment.rs`, `combat.rs`, `world.rs` and `experience.rs`, for the moves below only; new `src/{wear,worn,wield,throw,uhitm}.rs` and `src/skills/mod.rs`.
+- i18n: new `crates/nethacked-i18n/src/{equipment,weapons}.rs` and their `mod` lines in `crates/nethacked-i18n/src/lib.rs`.
+- Agent and browser: `crates/nethacked-agent/src/commands.rs` (the new names go in a new `commands/m3.rs` function that `parse_action`'s fallback arm calls, so `parse_action` does not grow), any exhaustive `ActionAst` match in the agent crate, `crates/nethacked-agent/tests/m3_actions.rs`, and the argument tables in `crates/nethacked-wasm/src/command.rs`.
 
 **Interfaces produced:**
 - `nethacked_data::Prop` (C `prop_types`, with C's numeric values), `Prop::name()` (C `propertynames[]`, English), `Prop::ALL`.
-- `ItemDef.oprop: Option<Prop>` (C `oc_oprop`). This replaces `worn_property` and `WornProperty`; migrate their readers.
+- `ItemDef.oprop: Option<Prop>` (C `oc_oprop`) replaces `WornProperty`; migrate its readers. The wire and pack key `worn_property` is still read: a serde alias of `oprop`, with `fire_resistance` accepted as `Prop::FireRes`; `clear_worn_property` clears `oprop`.
 - `nethacked_data::WornMask` with C's `W_*` bits from `prop.h`.
-- `nethacked_data::Skill` (C `p_skills`, values 0–37), `SkillLevel` (C `P_ISRESTRICTED`..`P_GRAND_MASTER`), `role_skill_max(RoleId, Skill) -> SkillLevel` from `u_init.c` `Skill_*` (and the `Skill_*` of every role).
-- New `ActionAst` variants: `PutOn { item, hand: Option<RingHand> }`, `TakeOff(usize)`, `TakeOffAll(Vec<usize>)`, `WieldHands`, `QuiverEmpty`, `Swap`, `TwoWeapon`, `Throw { item, count: Option<u32>, dir }` and `Enhance(Skill)`. Keep `Wear` and `Remove` as they are. Each reaches a stub `pub(crate) fn` in its module that returns C's "not yet" refusal: an empty Refused, with the reason in the event.
-- The text action names for MCP, JSON-RPC and GraphQL, and wasm `step`: `puton`, `takeoff`, `takeoffall`, `wieldhands`, `quiverempty`, `swap`, `twoweapon`, `throw`, `enhance`.
+- Generated into `crates/nethacked-types/src/generated/` and re-exported from `nethacked-data` (the core's `ActionAst` names them, and the core depends only on `nethacked-types`):
+  - `Skill` (C `p_skills`, values 1–37; C's `P_NONE` is `None`). Its names keep the seven old `SkillClass` spellings (`Dagger`, `LongSword`, `ShortSword`, `Bow`, `Crossbow`, `Club`, `BareHanded`). `SkillClass` becomes `pub type SkillClass = Skill`, so its readers in `nethacked-data`, `nethacked-pack`, `nethacked-sim` and the terminal, and old saves, keep working.
+  - `SkillLevel` (C `P_ISRESTRICTED`..`P_GRAND_MASTER`, with C's values). It replaces the 4-variant enum and keeps its names `Unskilled`, `Basic`, `Skilled` and `Expert`. Where a match needs the new values, give them today's behaviour: Restricted as Unskilled, Master and Grand Master as Expert.
+- `RingHand { Left, Right }` (C `W_RINGL`, `W_RINGR`) in `nethacked-types`.
+- `role_skill_max(RoleId, Skill) -> SkillLevel` in `nethacked-data`, from the `Skill_*` table of every role in `u_init.c`.
+- `item_skill_id(ItemKindId) -> Option<(Skill, bool)>` (generated; C `oc_skill` and its sign). `item_skill` stays for its current callers.
+- New `ActionAst` variants: `PutOn { item, hand: Option<RingHand> }`, `TakeOff(usize)`, `TakeOffAll(Vec<usize>)`, `WieldHands`, `WieldCount { item: usize, count: u32 }`, `QuiverEmpty`, `QuiverCount { item: SlotId, count: u32 }`, `Swap`, `TwoWeapon`, `Throw { item, shotlimit: Option<u32>, dir }` (C's count prefix: a cap on the volley) and `Enhance(Skill)`. `Wield`, `Quiver`, `Wear` and `Remove` keep their shapes.
+- Each new variant reaches a stub `pub(crate) fn` in its module (`wear.rs`, `wield.rs`, `throw.rs`, `skills/mod.rs`) that pushes one `GameEvent::LogMessage` (`Messages::not_yet(locale)`, an engine line, not C's, in `i18n/src/equipment.rs`) and spends no time.
+- The text action names for MCP, JSON-RPC, GraphQL and wasm `step`: `puton`, `takeoffall`, `wieldhands`, `wieldcount`, `quiverempty`, `quivercount`, `swap`, `twoweapon`, `throw` and `enhance`. `takeoff` already exists and keeps mapping to `ActionAst::Remove` until A1. Arguments that `ActionArgs` cannot carry today (a count, a hand, a skill, a list) go in a new optional field or in `text`; the report names the choice.
+- Routing of the existing arms, with the bodies moved unchanged: `Wield` to `wield::wield` (from `handle_wield`), `Quiver` to `wield::quiver` (from `handle_quiver`), `Fire` to `throw::fire` (from `handle_fire`), and `Wear` and `Remove` to `wear::wear` and `wear::take_off` (wrapping `handle_dressing`). After X0 no slice edits `actions/mod.rs`, `actions/inventory.rs` or `actions/ranged.rs` for these.
+- Seams, moved unchanged:
+  - `resolve_combat` (combat.rs:35-252, the hero's melee) moves whole, keeping its name, into `src/uhitm.rs` (C `uhitm.c`). `combat.rs` keeps the monster side and the shared helpers (`land_hit`, `push_miss`, `defender_ac`).
+  - The `skills:` initialiser in `world.rs` becomes `SkillTree::default()` plus a call of `skill_init()` (C `skill_init`, in `src/skills/mod.rs`) once the starting inventory exists; its body is today's computation.
+  - The weapon-slot lines of `experience.rs` (C `add_weapon_skill`/`lose_weapon_skill`, slots only) become a call of `adjust_weapon_slots(old, new)` in `src/skills/mod.rs`.
+  - `SimulationWorld::uwep()`, `set_uwep()`, `uquiver()` and `set_uquiver()` in `src/worn.rs`, over today's `wielded_item` and `hero.quivered_item`. The moved bodies and `uhitm.rs` read and set the wielded item and the quiver only through them.
 
-- [ ] Card and sheet: `setworn`, `Ring_on`, `dowear`, `doputon`, `dothrow`, `enhance_weapon_skill`, `skill_init`. Read `include/prop.h`, `include/skills.h`, `timeout.c propertynames` and `u_init.c Skill_*` through the extractor.
+- [ ] Card `Ring_on`, `dowear`, `doputon`, `dothrow` and `enhance_weapon_skill`. Sheet `setworn` and `skill_init` (neither has a card). Read `include/prop.h`, `include/skills.h`, `timeout.c propertynames` and `u_init.c Skill_*` through the extractor.
+- [ ] Do the routing and the seams first, in their own `split:` commit: behaviour, tests and goldens unchanged.
 - [ ] Tests (`crates/nethacked-data/tests/m3_tables.rs`):
   - `prop_ids_are_cs`: `Prop::FireRes as u8 == 1`, `Prop::Antimagic == 12`, `Prop::Levitation == 48`, `Prop::Regeneration == 57`, `Prop::Reflecting == 65`, `Prop::FreeAction == 66`, `Prop::Lifesaved == 68` and the last id.
   - `prop_names_are_cs`: `Antimagic.name() == "magic resistance"`, `Regeneration.name() == "HP regeneration"`.
   - `every_oc_oprop_maps`: 80 objects have `oprop`, matching `objects.toml`'s `property`; the ring of regeneration has `Regeneration`; the cloak of magic resistance has `Antimagic`.
   - `skills_are_cs`: `Skill::Dagger == 1`, `Bow == 20`, `UnicornHorn == 27`, `BareHanded == 35`, `Riding == 37`.
   - `archeologist_skills`: Pick-axe Expert, Dagger Basic, Sling Skilled, Bare hands Expert; a skill not in `Skill_A` is Restricted.
-- [ ] Tests (`crates/nethacked-agent/tests/m3_actions.rs`): each new action name parses through the text API and through JSON-RPC, and returns Refused with no turn spent.
-- [ ] `ActionAst` serde: a save or tape with the old variants still loads.
-- [ ] Goldens must not move. Run the whole local check, then commit.
+- [ ] Test (`crates/nethacked-pack/tests/worn_property.rs`): `worn_property_key_still_loads`: a pack item with `worn_property='fire_resistance'` loads with `oprop == Some(Prop::FireRes)`.
+- [ ] Tests (`crates/nethacked-agent/tests/m3_actions.rs`): each new action name parses through `parse_action` and through JSON-RPC `nethacked.step`; after the step `world.turn` is unchanged and the log holds the `not_yet` line. `takeoff` still parses to `ActionAst::Remove`.
+- [ ] Serde: a save or tape with the old `ActionAst` variants still loads, and so does a save whose `SkillTree` names the old classes.
+- [ ] Goldens must not move. Run the whole local check in the background (`run_in_background`), then commit.
 - **Report handoff:** the interface names above, for S1, K1 and A0.
 
 ### Task S1: Property model (Opus, lane `sim`, after X0)
@@ -225,23 +251,35 @@ traces you replayed, and nothing else.
 **Files:**
 - Create `crates/nethacked-sim/src/props.rs` and `src/props/` as needed.
 - Modify the readers of the hero's `Intrinsics` and of `effective_hero_intrinsics`, found with `grep -rn 'intrinsics\.\|effective_hero_intrinsics' crates/nethacked-sim/src`.
+- Modify `world.rs` `decode_native_import` (the version check).
+- One-time grant: the hero-side `intrinsics` readers and writers in `crates/nethacked-agent` (`src/here.rs`, `src/status.rs`, `src/bin/demo.rs` and the tests that set them), found with `grep -rn 'intrinsics' crates/nethacked-agent`.
 
 **Interfaces produced:**
-- `HeroProps` with `intrinsic: u32` (timeout in C's `TIMEOUT` bits plus `FROMOUTSIDE`, `FROMEXPER`, `FROMRACE`, `FROMFORM`), `extrinsic: u32` (`WornMask` bits) and `blocked: u32` per `Prop`. It is saved on the hero with `#[serde(default)]`.
-- On `SimulationWorld`, C's `youprop.h` predicates for every property M3 reads or sets, named for C: `fire_resistance()`, `antimagic()`, `reflecting()`, `free_action()`, `regeneration()`, `levitation()` and so on, each with `// C: youprop.h <Macro>`.
+- `HeroProps` with `intrinsic: u32` (timeout in C's `TIMEOUT` bits plus `FROMOUTSIDE`, `FROMEXPER`, `FROMRACE`, `FROMFORM`), `extrinsic: u32` (`WornMask` bits) and `blocked: u32` per `Prop`. It is a `SimulationWorld` field (the types crate cannot name `Prop`), `#[serde(default)]`.
+- On `SimulationWorld`, C's `youprop.h` predicates for every property M3 reads or sets, named for C: `fire_resistance()`, `antimagic()`, `reflecting()`, `free_action()`, `regeneration()`, `levitation()`, `strangled()`, `fumbling()` and so on, each with `// C: youprop.h <Macro>`.
 - `set_intrinsic(prop, from_bits)`, `clear_intrinsic(prop, from_bits)` and `incr_itimeout(prop, n)`.
-- `nh_timeout` handling for levitation, fast, see invisible, sleepy and strangled, at C's turn-loop place. Each expiry runs its C dialogue or effect: `float_down` is a stub that S4 fills.
+- `nh_timeout` handling for levitation, fast, see invisible, sleepy, strangled and fumbling, at C's turn-loop place. Each expiry runs its C dialogue or effect:
+  - `float_up` and `float_down` are stubs in `props.rs` that S4 fills;
+  - the strangulation countdown and death are S4's, and the Sleepy expiry is S5's (stubs until then);
+  - fumbling is ported here (timeout.c:902): `slip_or_trip`, `nomul(-2)`, "You make a lot of noise!" and `wake_nearby`, then re-armed with `rnd(20)`. A part of `slip_or_trip` that needs a later system goes on the gaps line with its milestone.
+- Load accepts a `ruleset_ref` with `id == "vanilla"` and `hash == "vanilla"` whatever its `version` (compare `id` and `hash` only). This is spec *Open questions* 2.
 
-- [ ] Card and sheet: the `youprop.h` macros you port (sheet `nh_timeout`, `float_down`, `HFast`-using code as needed), `adjabil`, `u_init` race intrinsics, `pluslvl` level abilities.
-- [ ] Migration: race intrinsics go to `FROMRACE`, `progress.level_intrinsics` to `FROMEXPER`, and other `Intrinsics` booleans to `FROMOUTSIDE`. Monsters keep `Intrinsics`.
-- [ ] Every hero-side reader moves to a predicate. `effective_hero_intrinsics` and the `Lifesaved` and half-physical-damage helpers become `extrinsic` bits that S2 sets. Until S2, set them where they are set today.
+- [ ] Card `nh_timeout`, `adjabil` and `pluslvl`. Sheet `nh_timeout`, `float_down`, `slip_or_trip`, the `HFast`-using code as needed, `adjabil` with the role and race `*_abil` tables in attrib.c (race intrinsics arrive through `adjabil(0, 1)` in `u_init_misc`, u_init.c:999; `u_init_race` gives none) and `pluslvl`. The `youprop.h` predicates are macros: read them with `sed`.
+- [ ] Migration:
+  - an entry of `progress.level_intrinsics` that the race's `*_abil` table grants goes to `FROMRACE`, and one the role's table grants to `FROMEXPER` (C `adjabil`'s masks; both if both grant it);
+  - a level-1 ability of the role or race table gets its mask plus `FROMOUTSIDE` (attrib.c:1047);
+  - every other true `Intrinsics` boolean goes to `FROMOUTSIDE`;
+  - monsters keep `Intrinsics`.
+- [ ] Every hero-side reader moves to a predicate, in the sim and in the agent. Until S2 the predicates `fire_resistance()` and `lifesaved()` keep computing their worn part from the worn items (the bodies of today's `effective_hero_intrinsics` and `hero_is_lifesaved`); S2 replaces that with `setworn` bits. `half_physical_damage()` stays a predicate that scans carried artifacts (C `W_ART`, artifact.c `set_artifact_intrinsic`); its stored bit is M7 and goes on the gaps line.
 - [ ] Tests (`crates/nethacked-sim/tests/props_tests.rs`):
-  - `old_save_maps_intrinsics`: a v0.5.1 JSON with `fire_resistance: true` loads with `FROMOUTSIDE` on `FireRes`; an elf's sleep resistance is `FROMRACE`.
+  - `old_save_maps_intrinsics`: a v0.5.1 JSON with `fire_resistance: true` loads with `FROMOUTSIDE` on `FireRes`; an elf saved at XL 4 or higher has sleep resistance as `FROMRACE`; an XL 1 elf has none.
+  - `older_version_save_loads`: a saved JSON whose `ruleset_ref.version` is set to "0.5.0" loads.
   - `level_ability_is_fromexper`: a Valkyrie reaching XL 7 gets `Fast` from `FROMEXPER`.
-  - `timeout_runs_out`: levitation set to 3 turns floats down on the fourth with C's `float_down` text (stub text until S4).
+  - `timeout_runs_out`: levitation with a timeout of 3 is still up after two `nh_timeout` calls and floats down in the third (3, 2, 1, 0), with C's `float_down` text (stub text until S4).
   - `predicate_reads_extrinsic`: setting a `WornMask::ARM` extrinsic on `Antimagic` makes `antimagic()` true.
+  - `fumbling_trips_after_a_move`: a fumbling hero who moved, when the timeout runs out, is helpless for 2 turns and the timeout is armed again.
 - [ ] Goldens: may move. Report each family's old and new value and the cause.
-- **Report handoff:** the predicate list and every reader you moved, for S2 and K1.
+- **Report handoff:** the predicate list and every reader you moved, for S2, K1 and A1.
 
 ### Task O2: Oracle traces (Opus, lane `oracle`)
 
@@ -250,74 +288,85 @@ traces you replayed, and nothing else.
 - [ ] Record each scenario in the spec's Part 10 table. Use `u.giveobj(obj.new("..."))` for items and the existing debug flags. If C cannot stage a scenario in wizard mode, say so in the report and the README, and record nothing for it.
 - [ ] Each trace has its header and `end-` keys, as the README describes.
 - [ ] `cargo test -p nethacked-sim --locked` still passes (the existing replays).
-- **Report handoff:** the list of traces with what each covers, for the slices that replay them (S3, S4, S5, K2, K3).
+- **Report handoff:** the list of traces with what each covers, for the slices that replay them (S2, S3, S4, S5, K1, K2, K3).
 
 ### Task A0: Commands and keymap (Opus, lane `agent`, after X0)
 
-**Files:** `crates/nethacked-agent/src/{command,keymap,commands,arms}.rs`, new files as needed, `crates/nethacked-agent/tests/`. Add only minimal match arms in `crates/nethacked-tui` and `crates/nethacked-wasm`.
+**Files:** `crates/nethacked-agent/src/{command,keymap,commands,arms}.rs`, new files as needed, `crates/nethacked-agent/tests/`. Add only minimal match arms in `crates/nethacked-tui` and `crates/nethacked-wasm`. Do not edit `src/here.rs`, `src/status.rs` or `src/bin/demo.rs` (S1 edits them in this wave).
 
 **Interfaces produced:**
 - `Command` variants: `TakeOffAll`, `Swap`, `TwoWeapon`, `Throw`, `Enhance`, `SeeAll`, `SeeWeapon`, `SeeArmor`, `SeeRings`, `SeeAmulet`, `SeeTools`.
-- `PromptKind` and `Reply` as needed for the ring-hand question (C: "Which ring-finger, Right or Left? [rl]") and multi-select menus.
+- `PromptKind` and `Reply` as needed for the ring-hand question (C: "Which ring-finger, Right or Left? [rl]", do_wear.c:2270, read with `sed`), the y/n/q questions A2 asks (the stack questions of `w` and `Q`, the pickup question), and multi-select menus.
 - `Wear` and `PutOn` are separate commands; so are `TakeOff` and `Remove`.
 
-- [ ] Card the commands: `doddoremarm`, `doswapweapon`, `dotwoweapon`, `dothrow`, `enhance_weapon_skill`, `doprwep`, `doprarm`, `doprring`, `dopramulet`, `doprtool`, `doprinuse`.
+- [ ] Card the commands: `doddoremarm`, `doswapweapon`, `dotwoweapon`, `dothrow`, `enhance_weapon_skill`, `doprwep`, `doprring`, `dopramulet`, `doprtool`, `doprinuse`. Sheet `doprarm` (it has no card).
 - [ ] Map C's keys from the generated commands table: `A`, `x`, `X`, `t`, `M-e` and `#enhance`, and `*`, `)`, `[`, `=`, `"`, `(`.
-- [ ] `w -` sends `WieldHands`; `Q -` sends `QuiverEmpty`. Until the engine slices land, each new command returns the engine's refusal, as X0 made it.
+- [ ] `w -` sends `WieldHands`; `Q -` sends `QuiverEmpty`. Until the engine slices land, each new command reaches the engine's "not yet" line, as X0 made it. `T` and the text name `takeoff` keep sending `ActionAst::Remove` until A1.
 - [ ] Tests (`crates/nethacked-agent/tests/m3_commands.rs`): each key resolves to its command, `w -` and `Q -` reach their actions, and the ring-hand prompt round-trips a reply.
 - [ ] Goldens must not move.
 
 ### Task S2: Worn state, AC and MC (Opus, lane `sim`, after S1)
 
-**Files:** create `crates/nethacked-sim/src/worn.rs`; modify `actions/equipment.rs`, `command_frame.rs` and `ad_effects.rs` (magic cancellation), and `world.rs` (fields and migration, ending no longer than it started).
+**Files:**
+- `crates/nethacked-sim/src/worn.rs` (X0 made it with the accessors).
+- `actions/equipment.rs`, `actions/command_frame.rs` and `ad_effects.rs` (magic cancellation), and `world.rs` (fields and migration, ending no longer than it started).
+- Every reader and writer found with `grep -rn 'wielded_item\|quivered_item\|\.equipment\b' crates/ --include='*.rs'`, outside the parked `src/owner_persistence/` tree. One-time grant: the call sites in `crates/nethacked-agent` (src, `bin/demo.rs`, tests) and `crates/nethacked-py/src/lib.rs`, for this move only.
 
 **Interfaces produced:**
-- `Worn` with C's slots (`uarm`, `uarmc`, `uarmh`, `uarms`, `uarmg`, `uarmf`, `uarmu`, `uamul`, `uleft`, `uright`, `ublindf`, `uwep`, `uswapwep`, `uquiver`) and `twoweap: bool`.
-- `setworn(item: Option<ItemId>, mask: WornMask)` and `setnotworn(item)`, as `worn.c` does, keeping `HeroProps.extrinsic` from `ItemDef.oprop`.
+- `Worn`, a `SimulationWorld` field with C's slots (`uarm`, `uarmc`, `uarmh`, `uarms`, `uarmg`, `uarmf`, `uarmu`, `uamul`, `uleft`, `uright`, `ublindf`, `uwep`, `uswapwep`, `uquiver`) and `twoweap: bool`.
+- `setworn(item: Option<ItemId>, mask: WornMask)` and `setnotworn(item)`, as `worn.c` does: they keep `HeroProps.extrinsic` from `ItemDef.oprop` and end two-weapon combat when the weapon or the secondary goes (worn.c:90, 158).
+- Accessors: X0's `uwep()`, `uquiver()` and their setters, now over `Worn`, and new `uswapwep()`, `worn_in(ArmorSlot)`, `uamul()` and `dressing()`.
+- `welded(item) -> bool` (C wield.c `welded`, with the `will_weld` macro at wield.c:68) and `set_twoweap(bool)`, in `worn.rs`. S3 and S4 use `welded`; K2 uses both. Wear needs no `weldmsg`: do_wear.c's call at 2201 is commented out in C.
 - `find_ac()` and `magic_negation()` as C.
 
-- [ ] Card and sheet: `setworn`, `setnotworn`, `find_ac`, `magic_negation` (mhitu.c), `wearslot`.
-- [ ] Migrate `EquipmentState`, `wielded_item` and `Hero.quivered_item` into `Worn`. Old saves load; test this by deleting keys.
-- [ ] AC: C's terms, including rings of protection (spe), the amulet of guarding (+2) and `HProtection & INTRINSIC` (`u.ublessed`). `uspellprot` is a field kept at 0 until spells set it; note it on the gaps line.
-- [ ] MC: worn `Protection` gives +1 and the amulet of guarding +2, as C does.
+- [ ] Sheet `setworn`, `setnotworn`, `find_ac`, `magic_negation` (mhitu.c), `wearslot`, `welded` and `set_twoweap`. None of the first five has a card; card their callers `dowear`, `doputon` and `Ring_on`.
+- [ ] Migrate `EquipmentState`, `wielded_item` and `Hero.quivered_item` into `Worn`, and move every reader and writer the grep finds to the accessors and `setworn`, in the same commit. Old saves load; test this by deleting keys.
+- [ ] AC: C's terms, including rings of protection (spe), the amulet of guarding (+2) and `HProtection & INTRINSIC` (`u.ublessed`; the engine's `divine_protection` already feeds AC, S2 adds the property test). `uspellprot` is a field kept at 0 until spells set it; note it on the gaps line.
+- [ ] MC (mhitu.c `magic_negation`): worn Protection gives +1 and the amulet of guarding +2, at most 3. Without them, intrinsic protection (`HProtection` with `u.ublessed > 0`) or spell protection gives at least 1.
 - [ ] Tests (`crates/nethacked-sim/tests/worn_tests.rs`):
   - `cloak_of_mr_gives_antimagic`: a Wizard's starting cloak makes `antimagic()` true.
   - `ring_of_protection_ac`: a +2 ring of protection lowers AC by 2.
   - `guarding_ac_and_mc`: the amulet of guarding gives AC -2 and MC +2.
+  - `divine_protection_gives_mc_one`: with no worn Protection, `u.ublessed > 0` gives MC 1.
   - `old_save_worn_state`: a v0.5.1 save's suit, amulet, wielded weapon and quiver land in their slots.
-  - Replay `ring-protection-ac`.
+  - Replay `ring-protection-ac`, and `cloak-mr-touch` if O2 recorded it.
 - [ ] Goldens: may move (the Wizard's MR). Report the causes.
-- **Report handoff:** `Worn` and `setworn` for K2 and S3.
+- **Report handoff:** `Worn`, `setworn`, the accessors, `welded` and `set_twoweap`, for K2, S3 and A1.
 
 ### Task S3: Wear and take off armor (Opus, lane `sim`, after S2)
 
 **Files:** `crates/nethacked-sim/src/wear.rs` and `src/wear/` (new), `i18n/src/equipment.rs`.
 
 - [ ] Card `dowear`, `dotakeoff` and `doddoremarm`. Sheet `canwearobj`, `accessory_or_armor_on`, `armor_or_accessory_off`, `select_off`, `armoroff`, `stop_donning`, `Armor_on`/`_off`, `Boots_on`/`_off`, `Cloak_on`/`_off`, `Helmet_on`/`_off`, `Gloves_on`/`_off`, `Shield_on`/`_off`, `Shirt_on`/`_off`, `dragon_armor_handling` and `adj_abon`.
-- [ ] Every armor slot can be worn and taken off with C's slot rules (cloak over suit, shield and two-hander, gloves and a welded weapon, boots and wounded legs: the legs part is a gap if the engine has no wounded legs), delays and texts.
+- [ ] Every armor slot can be worn and taken off with C's slot rules, delays and texts:
+  - cloak over suit;
+  - shield and two-hander;
+  - gloves and a welded weapon (S2's `welded`);
+  - boots and being trapped (canwearobj: bear trap, feet stuck in the floor or lava, buried ball; select_off: bear trap and stuck in the floor). This is a gap (M6, traps) if the engine has no such trap state; the polymorph cases are M7.
 - [ ] `A` takes off a list in C's order.
 - [ ] A cursed item is refused with C's text and no time passes.
-- [ ] Remove the old suit-only path; the dressing delay becomes C's `afternmv` model.
-- [ ] Each armor's on and off effects: speed boots, levitation boots (through S1's `float_up` stub), fumble boots, elven boots, the cloaks of invisibility, displacement, magic resistance and protection, the helms of brilliance and telepathy, the helm of opposite alignment, the gauntlets of power, dexterity and fumbling, the shield of reflection, and dragon scales.
+- [ ] Replace the old suit-only path behind `wear::wear` and `wear::take_off`; the dressing delay becomes C's `afternmv` model.
+- [ ] Each armor's on and off effects: speed boots, levitation boots (through S1's `float_up` and `float_down` stubs), fumble boots, elven boots, the cloaks of invisibility, displacement, magic resistance and protection, the helms of brilliance and telepathy, the helm of opposite alignment, the gauntlets of power, dexterity and fumbling, the shield of reflection, and dragon scales. Fumble boots and gauntlets of fumbling arm the Fumbling timeout on (`incr_itimeout(&HFumbling, rnd(20))`, as `Boots_on` and `Gloves_on` do) and clear it off; S1's `nh_timeout` runs the effect.
 - [ ] Tests (`crates/nethacked-sim/tests/wear_tests.rs`):
   - `body_armor_under_cloak_refused`: Review Focus 1.
   - `plate_mail_delay`: delay 5, the hero is busy and the done message appears on the fifth turn.
   - `cursed_helmet_stays`: C's text and no time passes.
   - `gauntlets_of_power_str_25`.
   - `speed_boots_fast`.
+  - `fumble_boots_arm_fumbling`.
   - `takeoff_all_order`.
   - Replay `wear-plate` and `wear-cursed`.
 - [ ] Goldens: may move. Report the causes.
 
 ### Task S4: Rings, amulets and eyewear (Opus, lane `sim`, after S3)
 
-**Files:** `crates/nethacked-sim/src/wear/` (accessories), `i18n/src/equipment.rs`.
+**Files:** `crates/nethacked-sim/src/wear/` (accessories), `actions/stairs.rs` (the levitation refusal of `dodown`), `i18n/src/equipment.rs`.
 
 - [ ] Card `doputon` and `doremring`. Sheet:
   - `Ring_on`, `Ring_off`, `Ring_gone`, `Ring_off_or_gone`, `Amulet_on`, `Amulet_off`, `Blindf_on`, `Blindf_off`;
-  - `float_up`, `float_down` (the hero's part);
+  - `float_up`, `float_down` (the hero's part), and `dodown`'s levitation branch (do.c:1152-1198, `floating_above`);
   - `learnring`;
-  - `choke` and the strangulation countdown in `nh_timeout`;
+  - `choke_dialogue` (texts from `choke_texts[]` and `choke_texts2[]`, timeout.c:278-292, read with `sed`) and the `STRANGLED` case of `nh_timeout` (timeout.c:890, killer "strangulation");
   - `change_sex` for the amulet of change.
 - [ ] Put on and remove all 28 rings and 13 amulets, with C's texts.
   - The ring-hand question works.
@@ -325,158 +374,216 @@ traces you replayed, and nothing else.
   - A cursed ring stays on.
   - Each ring's and amulet's property is set or cleared through `setworn`.
   - The charged rings (adornment, gain strength and constitution, increase accuracy and damage, protection) change what C changes.
+  - `Ring_on`/`Ring_off_or_gone` and `Amulet_on`/`Amulet_off` are matches that name every C case by `ItemKindId`, with no `_` arm (28 rings, 13 amulets). After S4, `python3 scripts/behaviour-coverage.py` prints rings 28/28 and amulets 13/13; report the numbers.
 - [ ] Strangulation counts down from 6 and kills with C's killer and text.
 - [ ] Eyewear: blindfold, towel, lenses.
+- [ ] A levitating hero's `>` is refused with C's `floating_above` text. S6 adds the pickup refusal.
 - [ ] A ring or amulet whose effect needs a later system names its milestone on the gaps line: polymorph (M7), stealth and conflict in monster AI (M5), magical breathing underwater (M6).
 - [ ] Tests (`crates/nethacked-sim/tests/accessory_tests.rs`):
-  - `third_ring_refused`;
+  - `third_ring_refused` (Review Focus 1);
   - `cursed_ring_stays`;
   - `levitation_ring_floats_and_lands`;
+  - `levitating_cannot_go_down`;
+  - `cursed_levitation_ring_comes_off_after_uncurse_and_lands` (the test uncurses the ring directly, since the sim has no remove-curse effect yet; Review Focus 5);
   - `strangulation_kills_on_sixth_turn`;
   - `amulet_of_change_changes_sex_and_is_used_up`;
   - `gain_strength_ring_adds_spe`;
-  - `every_ring_and_amulet_puts_on` (loops over the catalog and asserts no Refused for an uncursed one).
+  - `every_ring_and_amulet_puts_on` (loops over the catalog and asserts that an uncursed one goes on).
   - Replay `ring-levitation` and `amulet-strangulation`.
 - [ ] Goldens: may move. Report the causes.
 
 ### Task K1: Weapon skills (Opus, lane `weapons`, after X0)
 
-**Files:** `crates/nethacked-sim/src/skills/` (new), `crates/nethacked-core/src/skills.rs`, the skill types in `crates/nethacked-types/src/lib.rs`, the melee skill part of `crates/nethacked-sim/src/combat.rs`, `i18n/src/weapons.rs`.
+**Files:** `crates/nethacked-sim/src/skills/` (X0 made `mod.rs`), `src/uhitm.rs` (the skill bonus and practice), the new `src/weapon.rs` (C `hitval`, `dmgval`), `crates/nethacked-core/src/skills.rs`, `SkillTree` in `crates/nethacked-types/src/lib.rs`, `i18n/src/weapons.rs`. Do not edit `crates/nethacked-tui` or any `sim` file.
 
-- [ ] Card `enhance_weapon_skill`. Sheet `skill_init`, `use_skill`, `can_advance`, `could_advance`, `peaked_skill`, `skill_advance`, `weapon_type`, `weapon_hit_bonus`, `weapon_dam_bonus`, `slots_required` and `add_weapon_skill`/`lose_weapon_skill`.
-- [ ] C's skill list replaces `SkillClass`. Role maximums and starting skills come from X0's tables, and each starting weapon's skill starts at Basic as C does.
-- [ ] Old saves map the 7 old classes to C's skills.
-- [ ] Practice through `use_skill` at C's melee call sites (in `hmon`). `#enhance` runs C's checks and advances a skill. `ActionAst::Enhance` replaces the terminal's direct call.
-- [ ] Melee reads the weapon's skill from `item_skill`, not from the name.
+- [ ] Card `enhance_weapon_skill` and `dmgval`. Sheet `skill_init`, `use_skill`, `can_advance`, `could_advance`, `peaked_skill`, `skill_advance`, `weapon_type`, `weapon_hit_bonus`, `weapon_dam_bonus`, `slots_required`, `add_weapon_skill`/`lose_weapon_skill`, `hitval`, `dmgval` and `hmon_hitmon_dmg_recalc` (the `use_skill` site).
+- [ ] C's skill list replaces `SkillClass` in the lane's code. Role maximums come from X0's `role_skill_max`. `skill_init()` follows its sheet, for example Basic for each non-ammunition weapon in the starting inventory (weapon.c:1750-1761) and Unskilled for the rest of the role's table. Keep C's per-skill state (level, maximum, practice) inside `SkillTree` as new `#[serde(default)]` fields; add no `Hero` field.
+- [ ] Until T2 removes their last caller, keep `SkillClass` (X0's alias), `SkillTree { skills, available_slots }`, `SkillLevel::Unskilled` and `nethacked_core::skills::{enhance_skill, skill_to_hit_bonus, skill_damage_bonus}` compiling with their current signatures. The review's repair pass deletes them.
+- [ ] Practice through `use_skill` at C's call site in `hmon_hitmon_dmg_recalc` (uhitm.c:1494-1498). It runs only when `train_weapon_skill` is set, which `hmon_hitmon_weapon_melee` and `hmon_hitmon_barehands` set for a hit whose damage roll is above 1 (uhitm.c:946). The kick's call (dokick.c:122, martial arts only) is in sim-owned code: report it as a handoff line for S5.
+- [ ] `#enhance` runs C's checks and advances a skill through `ActionAst::Enhance`. That is the engine path; T2 switches the terminal to it.
+- [ ] Melee reads the weapon's skill from `item_skill_id`, not from the name. `resolve_combat` in `uhitm.rs` is over the size cap: split it first, in its own `split:` commit.
+- [ ] `hitval` and `dmgval` in `src/weapon.rs`, with the object terms: `oc_hitbon`, blessed against undead and demons, silver, the large-monster and per-object bonus dice. `uhitm.rs` uses them, and K3 will.
+- [ ] Old saves: the seven old class names load as `Skill` (X0's alias); test it.
+- [ ] Gaps line: "the engine's Valkyrie kit (long sword, potion) is not C's; starting kits stay with their parity row, so the engine Valkyrie's Basic skill is long sword until then" (spec, *Open questions* 1).
 - [ ] Tests (`crates/nethacked-sim/tests/skills_tests.rs`):
-  - `valkyrie_long_sword_basic_and_max_expert`;
-  - `practice_reaches_can_advance` (20 successful hits with a dagger at Unskilled for a role whose maximum allows it, per C's `practice_needed_to_advance`);
+  - `skill_init_on_cs_valkyrie_kit`: a hero staged with C's kit (spear and dagger; u_init.c `Valkyrie[]`) has spear and dagger at Basic and long sword at Unskilled with maximum Expert;
+  - `practice_reaches_can_advance`: 20 hits whose damage roll is above 1, with a dagger at Unskilled, by a hero with a free slot (XL 2 or higher) and a role whose maximum allows it, make `can_advance` true; a hit that rolls 1 adds no practice; with no slot `can_advance` stays false and `could_advance` is true;
   - `enhance_spends_slots`;
   - `restricted_skill_never_advances`;
-  - `old_save_skills_map`.
-  - Replay `enhance` when O2 has it (merge `lane/oracle` first).
+  - `old_save_skills_map`;
+  - `blessed_weapon_bonus_against_undead`;
+  - `large_monster_uses_large_dice`.
+  - Replay `enhance` when O2 has it.
 - [ ] Goldens: may move (melee to-hit and damage). Report the causes.
-- **Report handoff:** skill API names for K2, K3 and A2.
+- **Report handoff:** skill API names for K2, K3 and A2; the kick's `use_skill` call for S5.
 
-### Task K2: Wielding (Opus, lane `weapons`, after S2; merge `lane/sim` first)
+### Task K2: Wielding (Opus, lane `weapons`, after S2; merge S2's commit first)
 
-**Files:** `crates/nethacked-sim/src/wield.rs` and its directory, the two-weapon part of `combat.rs`, `i18n/src/weapons.rs`.
+**Files:** `crates/nethacked-sim/src/wield.rs` and its directory, `src/uhitm.rs` (the two-weapon attack and the Str scaling), `i18n/src/weapons.rs`.
 
-- [ ] Card `dowield`, `doswapweapon`, `dowieldquiver` and `dotwoweapon`. Sheet `ready_weapon`, `wield_ok`, `welded`, `weldmsg`, `doquiver_core`, `can_twoweapon`, `untwoweapon`, `set_twoweap`, `uwepgone`, `uswapwepgone`, `uqwepgone`, `touch_petrifies` (the wield case) and the two-weapon part of `hmon`/`attack` (uhitm.c).
+- [ ] Card `dowield`, `doswapweapon`, `doquiver_core`, `dotwoweapon`, `cant_wield_corpse` and `hitum`. Sheet:
+  - `ready_weapon`, `wield_ok`, `weldmsg`, `can_twoweapon`, `untwoweapon`, `uwepgone`, `uswapwepgone`, `uqwepgone`;
+  - `cant_wield_corpse` and `instapetrify` (the wield case);
+  - the two-weapon part of `do_attack`, `hitum` and `known_hitum` (uhitm.c);
+  - `hmon_hitmon_dmg_recalc` (the `twohits` and two-handed Str rule).
+  `welded` and `set_twoweap` are S2's; call them.
 - [ ] Wield anything C allows, with C's checks and texts:
   - a worn item;
   - a two-hander with a shield;
   - a cockatrice corpse bare-handed (stoning as C);
   - welding.
-- [ ] `w -`, `x` (with C's swap and its time) and `Q`/`Q -` work. `X` toggles two-weapon combat with C's checks, and melee makes the second attack as C does.
-- [ ] Remove `handle_wield` and the quiver checks the old code had.
+- [ ] `w -`, `x` (with C's swap and its time) and `Q`/`Q -` work. `WieldCount` and `QuiverCount` split the stack as `dowield` (wield.c:413-436) and `doquiver_core` (wield.c:579-640) do after a yes; A2 asks the questions.
+- [ ] `X` toggles two-weapon combat with C's checks in C's order, and melee makes the second attack as C does.
+- [ ] Str scaling (uhitm.c:1463-1469): each two-weapon hit gets `(3 * |dbon| + 2) / 4` with dbon's sign, and a two-handed melee hit `(3 * |dbon| + 1) / 2`.
+- [ ] Replace the moved `wield::wield` and `wield::quiver` bodies and the old quiver checks.
 - [ ] Tests (`crates/nethacked-sim/tests/wield_tests.rs`):
-  - `cursed_two_hander_welds` (Review Focus 2);
+  - `cursed_two_hander_welds` (Review Focus 2: `x` and `w -` give `weldmsg`'s text and take no time; `X` gives `can_twoweapon`'s);
   - `swap_takes_a_turn_and_swaps`;
   - `two_hander_with_shield_refused`;
-  - `twoweapon_needs_skill_and_two_one_handers`;
+  - `twoweapon_needs_a_two_weapon_form_and_two_one_handers`: `could_twoweap` on the role's monster entry first (a Wizard gets "Wizards aren't able to use two weapons at once."), then the empty-hand, suitable-weapon, one-handed and shield checks in C's order;
   - `cockatrice_corpse_bare_handed_stones`;
-  - `wield_hands_and_empty_quiver`.
+  - `wield_hands_and_empty_quiver`;
+  - `wield_one_of_a_quivered_stack`;
+  - `two_hander_str_bonus_is_three_halves`;
+  - `twoweapon_str_bonus_is_three_quarters`.
   - Replay `wield-cursed` and `swap-and-twoweapon`.
 - [ ] Goldens: may move. Report the causes.
 
-### Task A1: Wear, put on, take off all, see-worn (Opus, lane `agent`, after S4; merge `lane/sim` first)
+### Task A1: Wear, put on, take off all, see-worn (Opus, lane `agent`, after S4; merge S4's commit first)
 
 - [ ] Sheet `wear_ok`, `puton_ok`, `takeoff_ok`, `remove_ok`, `select_off`, `doprinuse` and the `dopr*` functions.
 - [ ] Each command's item prompt offers what C's callback offers, with C's prompt text and its `[... or ?*]` letters.
 - [ ] The ring-hand question.
 - [ ] `A` shows C's menu.
 - [ ] The see-worn commands print C's lines.
+- [ ] `T` and the text name `takeoff` now send `ActionAst::TakeOff`; update `crates/nethacked-agent/tests/equipment_actions.rs`.
+- [ ] The status line reads S1's predicates and shows `Strngl` while strangled.
 - [ ] Tests (`crates/nethacked-agent/tests/wear_commands.rs`):
   - the prompts and offered letters for a Valkyrie with a spare ring;
   - `A` with three items;
-  - `[` with nothing worn ("You are not wearing any armor." from the TSV).
+  - `[` with nothing worn ("You are not wearing any armor.", TSV function `noarmor`);
+  - `levitation_ring_shows_lev`: a worn ring of levitation shows `Lev` on the status line;
+  - `strangulation_death_runs_end_flow_once`, at `AgentSession` (Review Focus 5).
 
-### Task T1 and W1: Frontends, wear and put on (Sonnet, lanes `terminal` and `browser`, after A1; merge `lane/agent` first)
+### Task T1 and W1: Frontends, wear and put on (Sonnet, lanes `terminal` and `browser`, after A1; merge A1's commit first)
 
+- [ ] Stage the items first: a leather armor and a ring of protection.
+  - Browser: call the wasm `step('wish', '<item>')`.
+  - Terminal: a scratch test (not committed) builds a Valkyrie `AgentSession`, adds the items with the `wish` text action, and writes `save_bytes()` to the terminal's save file (`crates/nethacked-tui/src/saves.rs` `save_path`). The pty run starts with that hero's name, and the terminal restores the save.
 - [ ] Draw the new prompts and menus through the existing prompt and menu code. Add no game text.
-- [ ] Run a Valkyrie in a pty (terminal) or a browser (Playwright, screenshots only under `.playwright-mcp/`, deleted afterwards) through: `W` a spare item, `T` it, `P` a ring with the hand question, `R` it, `[`, `=`.
+- [ ] Run the Valkyrie in a pty (terminal) or a browser (Playwright, screenshots only under `.playwright-mcp/`, deleted afterwards) through: `W` the armor, `T` it, `P` the ring with the hand question, `R` it, `[`, `=`.
 - [ ] Report the lines seen.
 
 ### Task S5: Property effects (Opus, lane `sim`, after S4)
 
-**Files:** the turn loop (`moveloop.rs`, `turns.rs`), `regen` code, new `crates/nethacked-sim/src/props/effects.rs`, `i18n/src/equipment.rs`.
+**Files:** the turn loop (`moveloop.rs`, `turns.rs`), the regeneration code (`passive_regeneration.rs`), new `crates/nethacked-sim/src/props/effects.rs`, `actions/doors.rs` (the kick's practice call only), `i18n/src/equipment.rs`.
 
 - [ ] Sheet:
-  - `regen_hp` and `u_regen_pw` (Regeneration, Energy_regeneration, the sleep bonus);
+  - `regen_hp` and `regen_pw` (allmain.c:625 and 600: Regeneration, Energy_regeneration, the amulet of magical breathing's +2, the sleep bonus `U_CAN_REGEN`);
   - `gethungry`'s accessory terms (Hunger, Slow digestion, Conflict, Regeneration, the ring and amulet charge);
-  - `moveloop_core` (searching `dosearch0`, teleportitis `tele` with teleport control's question, warning `display_warning` where the screen allows);
+  - `moveloop_core` (searching `dosearch0`; teleportitis `tele` and `scrolltele`, with teleport control's texts; warning `display_warning` where the screen allows);
   - `sleep_dialogue` and the Sleepy timeout;
   - `adjattrib` (sustain ability);
   - the paralysis and slowing sites with `Free_action`;
   - sleep resistance in `fall_asleep` callers;
   - see invisible and invisibility in what the engine draws;
   - telepathy when blind.
+- [ ] Teleport control (spec, *Open questions* 3): with `Teleport_control`, print C's "Where do you want to be teleported?" and leave the hero in place, as when C's `getpos` is escaped (teleport.c:882-893). The question goes on the gaps line (M6).
+- [ ] The kick's practice: add K1's `use_skill` call where the kick lands (dokick.c:121-122, martial arts only), from K1's handoff.
 - [ ] Level teleport, polymorph and the monster-side readers go on the gaps line with M5, M6 or M7.
 - [ ] Tests (`crates/nethacked-sim/tests/prop_effects_tests.rs`):
   - `regeneration_heals_each_turn`;
-  - `slow_digestion_stops_hunger`;
-  - `hunger_ring_doubles`;
+  - `energy_regeneration_predicate_feeds_regen_pw` (set through `set_intrinsic`);
+  - `magical_breathing_amulet_adds_two_to_pw_roll`;
+  - `restful_sleep_heals_one_more_while_asleep`;
+  - `sleepy_timeout_runs_sleep_dialogue_and_falls_asleep`;
+  - `slow_digestion_stops_base_hunger_but_ring_still_costs`: no base decrement; one point when `rn2(20)` is 4 (ring on the left hand) or 12 (right);
+  - `hunger_ring_costs_one_more_on_even_draws`: with fixed `rn2(20)` draws from a tape, Hunger costs 1 more only on an even draw, plus the ring's own point at 4 (left hand) or 12 (right hand);
   - `free_action_resists_paralysis`;
   - `sustain_ability_blocks_loss`;
-  - `teleportitis_with_control_asks`;
+  - `teleportitis_teleports_at_random` (no control);
+  - `teleport_control_asks_where_and_stays`;
   - `searching_finds_hidden_door`.
   - Replay `ring-regeneration-rest`.
 - [ ] Goldens: may move. Report the causes.
 
 ### Task S6: Encumbrance (Opus, lane `sim`, after S5)
 
-- [ ] Sheet `near_capacity`, `calc_capacity`, `lift_object`, `lift_object`'s prompts, the stairs check in `doup`/`dodown` (`near_capacity() > SLT_ENCUMBER`), and the levitation checks on stairs and pickup.
+**Files:** `actions/stairs.rs` (`doup`), the pickup code in `actions/inventory.rs` (`handle_pickup`), `i18n/src/equipment.rs`.
+
+- [ ] Sheet `near_capacity`, `calc_capacity`, `weight_cap` (Levitation sets the capacity), `lift_object` and its question (the prefixes at pickup.c:67-70, read with `sed`), `doup`, and the levitation check on pickup.
+- [ ] The stairs check is in `doup` only: `near_capacity() > SLT_ENCUMBER` gives "Your load is too heavy to climb the %s." (do.c:1326) and the turn passes. `dodown` has no load check.
+- [ ] `pickup_question() -> Option<String>`: C's `lift_object` question for the next object `,` would lift, or `None`. C asks only when the lift goes past the larger of the current level and `pickup_burden`, whose default is Stressed (options.c:7207); the engine has no options, so it uses the default. A2 asks the question before sending `PickUp`; the sim itself never asks.
 - [ ] Partial-stack pickup with C's count question is in scope only if C's `lift_object` asks it here. Otherwise it goes on the gaps line (M4, stacks).
-- [ ] Tests:
-  - `stressed_cannot_climb`;
-  - `pickup_asks_when_it_would_burden`;
-  - `levitating_cannot_go_down_or_pick_up`.
+- [ ] Tests (`crates/nethacked-sim/tests/encumbrance_tests.rs`):
+  - `stressed_cannot_climb` (the turn passes);
+  - `stressed_can_descend`;
+  - `pickup_question_when_it_would_strain`: a lift that would leave the hero Strained gives `You have much trouble lifting <item>.  Continue?`;
+  - `pickup_to_burdened_or_stressed_asks_nothing`;
+  - `levitating_cannot_pick_up`.
 - [ ] Goldens: may move. Report the causes.
+- **Report handoff:** `pickup_question` for A2.
 
 ### Task K3: Throwing and firing (Opus, lane `weapons`, after K2)
 
-**Files:** `crates/nethacked-sim/src/throw.rs` and its directory, `i18n/src/weapons.rs`. Remove the fixed values in `actions/ranged.rs` `handle_fire`.
+**Files:** `crates/nethacked-sim/src/throw.rs` and its directory, `i18n/src/weapons.rs`. Remove the fixed values in `throw::fire` (X0 moved `handle_fire` there).
 
 - [ ] Card `dothrow`, `dofire` and `throwit`. Sheet:
-  - `throw_ok`, `ok_to_throw`, `throw_obj` (multishot, with the role, race and skill bonuses);
-  - `throwit`, `throwing_weapon`, `thitmonst`, `tmiss`, `hmon` (the missile parts);
+  - `throw_ok`, `ok_to_throw`, `throw_obj` (multishot, with the role, race and skill bonuses, and `shotlimit`), `canletgo`;
+  - `throwit`, `throwing_weapon`, `thitmonst`, `tmiss`, and `hmon_hitmon` with its helpers `hmon_hitmon_weapon`, `hmon_hitmon_weapon_ranged`, `hmon_hitmon_misc_obj` and `hmon_hitmon_dmg_recalc` (the missile parts; `hmon` itself is only a wrapper in 5.0);
   - `breaktest`, `breakmsg`, `breakobj` (the objects the engine has);
   - `boomhit`, `toss_up`, `hurtle` (if the engine needs it; else a gap);
   - `throw_gold`, `splitobj`;
   - `bhit`, if the engine has no fitting path.
-- [ ] `t` with a count, `f` with and without a quiver (C 5.0 `dofire`'s fill-the-quiver behaviour), launchers and ammunition, range from weight and strength, landing, breakage of potions and glass where the engine has the object, the boomerang's path, and throwing up and down.
+- [ ] `t` with C's count prefix as `shotlimit`: a cap on the volley, with `splitobj(obj, 1)` for each missile. Also: `f` with and without a quiver (C 5.0 `dofire`'s fill-the-quiver behaviour, and `fireassist`, on by default, which wields a carried launcher), launchers and ammunition, ammunition thrown by hand, range from weight and strength, landing, breakage of potions and glass where the engine has the object, the boomerang's path, and throwing up and down.
   - Mjollnir's return and artifact missiles are M7.
-- [ ] `use_skill` at C's throwing call sites.
+- [ ] `use_skill` for thrown and fired hits: the `hmd->thrown` branch of K1's call site (`weapon_type(skillwep)`, the launcher for launched ammunition). dothrow.c has no call of its own. `hitval` and `dmgval` come from K1's `weapon.rs`.
 - [ ] Tests (`crates/nethacked-sim/tests/throw_tests.rs`):
   - `daggers_multishot_split_the_stack` (Review Focus 4);
-  - `count_larger_than_stack`;
-  - `throw_wielded_asks`;
-  - `arrows_need_a_bow`;
+  - `count_prefix_caps_the_volley`: a prefix larger than the stack throws at most the stack;
+  - `throw_wielded_unwields_without_asking`: the wielded single weapon is thrown with no question and the hero is left empty-handed (dothrow.c:258-263);
+  - `throw_welded_refused`: a welded weapon gives `canletgo`'s "You cannot throw something welded to your hand." ("hands" for a two-hander; do.c:680), nothing is thrown and no time passes;
+  - `arrows_without_a_bow_are_thrown_by_hand`: "You aren't wielding a bow, so you throw your arrow by hand." (dothrow.c:1643), half range, one arrow, -4 to hit;
+  - `fire_wields_a_carried_bow`;
   - `boomerang_returns`;
   - `throw_up_falls_on_head`.
   - Replay `throw-daggers`, `fire-arrows` and `throw-up`; check every new draw against `tests/oracle/dice/` where it is covered.
-- [ ] Goldens: may move (arena fire). Report the causes.
+- [ ] Goldens: may move (the scripted `Fire` in the event-log family, `EXPECTED_LOGS`). Report the causes.
 
-### Task A2: `#enhance`, throw and fire prompts, dumplog skills (Opus, lane `agent`, after K3; merge `lane/weapons` first)
+### Task A2: `#enhance`, throw, fire, stack and pickup questions, dumplog skills (Opus, lane `agent`, after K3 and S6; merge both commits first)
 
-- [ ] Sheet `enhance_weapon_skill` (its menu and texts), `throw_ok`, `doquiver_core`'s prompts and `dump_weapon_skill` (or the dumplog's skills section in `end.c`).
+- [ ] Sheet:
+  - `enhance_weapon_skill` (its menu and texts);
+  - `throw_ok`, and `ready_ok` (update the existing port in `crates/nethacked-agent/src/filters.rs` for `uswapwep` and `u.twoweap`, wield.c:300-306);
+  - `dowield` and `doquiver_core` (their stack questions, wield.c:413-436 and 579-640, read with `sed`);
+  - `show_skills` and `add_skills_to_menu` (weapon.c:1306 and 1229; `dump_everything` calls `show_skills` at end.c:602). The row format strings are not in a sheet or the TSV: read them with `sed` at weapon.c:1277-1297 and use the non-wizard branch.
 - [ ] `#enhance` shows C's menu and advances through `ActionAst::Enhance`.
-- [ ] `t` asks for the item and count, then the direction. `f` with an empty quiver follows C.
-- [ ] The dumplog gains C's skills section. Move the Dumplog row's "skills" part from M7 to done.
+- [ ] `t` takes its count from the command prefix as C's `shotlimit`, asks for the item ("What do you want to throw? [...]"), then the direction. A count typed at the item prompt follows getobj's rule (invent.c:2028-2047): above 1 for anything but gold it gives "You can only throw one at a time." (or "You only have <n> and can only throw one at a time.") and asks again. The wielded weapon's letter is not suggested (`throw_ok`, `GETOBJ_DOWNPLAY`). `f` with an empty quiver follows C.
+- [ ] `w` and `Q` ask C's stack questions before the action and send `WieldCount`/`QuiverCount` or `Wield`/`Quiver` by the answer.
+- [ ] `,` asks S6's `pickup_question` before sending `PickUp`; `n` or `q` sends nothing.
+- [ ] The dumplog gains C's skills section. Report `rows: flow-ui.md "Dumplog" -> 🟡 a caster's spell lines (M7); the gamelog and the start time (M8)`; Cw applies it.
 - [ ] Tests (`crates/nethacked-agent/tests/weapons_commands.rs`):
   - the enhance menu for a Valkyrie after practice;
-  - `t` with a count;
+  - `t` with a count prefix, and an item count refused (Review Focus 4);
+  - `w` on a quivered stack asks C's question and wields one;
+  - `,` asks before a lift that would strain;
   - the dumplog skills section.
 
-### Task T2 and W2: Frontends, weapons (Sonnet, lanes `terminal` and `browser`, after A2; merge `lane/agent` first)
+### Task T2 and W2: Frontends, weapons (Sonnet, lanes `terminal` and `browser`, after A2; merge A2's commit first)
 
+- [ ] Stage the items as in T1 and W1: 3 daggers, a second one-handed weapon and a ring of levitation.
 - [ ] Terminal: remove `show_enhance_modal` and its direct world call; `#enhance` uses the engine's menu.
-- [ ] Both: run a Valkyrie through `x`, `X`, `t` with daggers, `f` with an empty quiver, `#enhance`, and a ring of levitation's float up and down. Report the lines seen.
+- [ ] Both: run a Valkyrie through `x`, `X`, `t` with daggers, `f` with an empty quiver, `#enhance`, and the ring of levitation's float up and down. Report the lines seen.
 
 ### Task Cw: Wave chore (Haiku, main checkout, after each wave's merges)
 
-As in M2: update the parity rows from the wave's `rows:` lines, regenerate `parity-summary.py`, keep evidence columns to code names, and commit `docs: parity rows after wave <n>`.
+The orchestrator gives you the wave's `rows:` lines.
+
+- [ ] **Step 1.** Apply them to `docs/parity/*.md`; change only status cells and notes, and keep evidence columns to code names. Write a status cell exactly as `✅ PRESENT` or `🟡 PARTIAL`. Each line starts with its slice id: `X0`, `S*`, `K*` and `A*` lines are the engine, `T*` the terminal, `W*` the browser, `O*` the oracle. A row is `✅ PRESENT` when the engine reports it done and both frontends report it done, or when the engine line says `(engine only)`; otherwise `🟡 PARTIAL` with the notes joined (an engine-only `done` reads "frontends pending").
+- [ ] **Step 2.** Regenerate: `python3 scripts/extract/c_logic.py --join`, `python3 scripts/parity-summary.py`, `python3 scripts/behaviour-coverage.py`.
+- [ ] **Step 3.** `git add docs/parity data/nethack-5.0/logic-index.json`.
+- [ ] **Step 4.** `python3 scripts/parity-summary.py --check`, `python3 scripts/behaviour-coverage.py --check`, `python3 scripts/extract/c_logic.py --check` and `bash scripts/check-doc-links.sh` pass.
+- [ ] **Step 5.** If anything is staged, commit as `docs: parity rows after wave <n>`; otherwise report "nothing to commit". Report the new row totals in one line.
 
 ### Task R: Review, repair, pull request (orchestrator)
 
@@ -486,18 +593,19 @@ As in M2: update the parity rows from the wave's `rows:` lines, regenerate `pari
    - weapons;
    - commands and frontends.
    Each finder gets the logic map and the TSV. Each finding is checked by a refuter that reruns its input. Save the result to `~/.cache/nethacked-m3/reports/R.json`.
-2. Give each lane one repair agent with its confirmed findings.
+2. Give each lane one repair agent with its confirmed findings. The `weapons` repair agent also deletes what nothing calls after T2: `SkillClass`, `enhance_skill`, `skill_to_hit_bonus` and `skill_damage_bonus` in `nethacked_core::skills`, and the old skill helpers in `nethacked-data` (`starting_skills` with its private helpers, `ItemDef::weapon_skill`). It may edit `nethacked-data` and `nethacked-pack` for this only.
 3. Merge, run the whole local check, run Cw, push.
 4. Open the PR into `main` as the owner. Its body lists:
    - the exit rows;
    - the moved parts with their milestones;
    - every golden change with its cause;
-   - the review's results.
+   - the review's results;
+   - the spec's *Open questions* and the option applied for each.
    Merge it when CI is green.
 
 ### Task V: Release v0.6.0 (orchestrator)
 
-1. Bump all 12 crates to 0.6.0 and run `cargo update -w`. Update the roadmap's Done table and the status board. Open the release PR and merge it when CI is green.
+1. Bump all 12 crates to 0.6.0 and run `cargo update -w`. After the bump, dispatch a Sonnet agent that writes a save with the `v0.5.1` build (a scratch worktree at that tag), restores it with the bumped build and reports the result; a failure is a release blocker. Update the roadmap's Done table, restate the roadmap's M3 exit row by row as in the spec ("Polymorph breaking armor" stays for M7), and update the status board. Open the release PR and merge it when CI is green.
 2. Create the annotated tag, then `gh release create --verify-tag` with notes in the v0.5.1 style.
 3. Run `scripts/build-cf.sh` and a local Playwright smoke test of `deploy/cloudflare/dist`: pick a role, `W`, `P`, `t`, `#enhance`, `#quit`.
 4. Run `cd deploy/cloudflare && npx wrangler deploy` and check the live `nethacked-build` meta.

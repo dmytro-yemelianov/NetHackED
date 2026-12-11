@@ -1,6 +1,6 @@
 # M3: equipment, with C's property model
 
-Status: design, 2026-12-11. Plan: [m3 plan](../plans/2026-12-11-m3-equipment.md).
+Status: design, 2026-12-11, corrected after the find-then-refute review. Plan: [m3 plan](../plans/2026-12-11-m3-equipment.md).
 Roadmap: [M3 — Equipment](../../roadmap.md#m3--equipment--l).
 
 ## Intent
@@ -35,12 +35,12 @@ disabled `owner_persistence` runtime):
   - `ActionAst` has `Wield`, `Wear`, `Remove`, `Quiver` and `Fire` only.
 - **Properties:**
   - The hero has one flat `Intrinsics` struct of 16 booleans. It is shared with monsters and has no intrinsic/extrinsic split and no timeouts.
-  - The only worn property that reaches the hero is fire resistance from red dragon scales.
+  - Two worn properties reach the hero: fire resistance from a worn red dragon suit (scales or scale mail) and life saving from the amulet of life saving.
   - A Wizard's starting cloak of magic resistance grants nothing.
-  - Free action, regeneration, searching, warning, teleportitis, teleport control, conflict, aggravate, hunger, slow digestion, protection, invisibility, sustain ability and more have no representation at all.
-- **AC and magic cancellation:** worn armor feeds `find_ac`. Missing: rings of protection, the amulet of guarding, intrinsic protection and the MC bonuses.
+  - Free action, regeneration, searching, warning, teleportitis, teleport control, conflict, aggravate, hunger, slow digestion, protection, invisibility, sustain ability, fumbling and more have no representation at all.
+- **AC and magic cancellation:** worn armor feeds `find_ac`. Intrinsic protection (`u.ublessed`) already lowers AC. Missing: rings of protection, the amulet of guarding, spell protection and the MC bonuses (extrinsic Protection, and the minimum of 1 from intrinsic protection).
 - **Skills:**
-  - There are 7 hand-made skill classes; C has 38.
+  - There are 7 hand-made skill classes; C has 37 (ids 1–37, plus `P_NONE` = 0; `P_NUM_SKILLS` is 38).
   - There is no practice, no role maximum and no `use_skill`.
   - Melee picks a weapon's skill by matching its name.
 - **Firing and throwing:**
@@ -80,6 +80,30 @@ The rings and amulets row is from `behaviour-coverage.md`. The mechanics row is 
   value and its checked cause.
 - The orchestrator merges its own PRs once CI is green.
 
+## Open questions for the owner
+
+The review raised these. The plan applies the option marked *now*; the owner
+may change it before the slice named runs.
+
+1. **Starting kits.** C's `skill_init` gives Basic in the weapons of the
+   starting kit (`u_init.c`). The engine's kits differ (its Valkyrie carries a
+   long sword and a potion; C's has a spear and a dagger).
+   *Now:* kits stay with their parity row; K1's test stages C's kit, and the
+   engine Valkyrie's Basic skill is long sword until the kits change.
+   *Other option:* M3 makes every kit match `u_init.c` (K1, goldens move).
+2. **Old saves across the version bump.** A save stores the crate version in
+   `ruleset_ref`, and load wants it equal, so a v0.5.1 save would not load in
+   v0.6.0.
+   *Now:* S1 lets a vanilla save of any version load and migrates it.
+   *Other option:* v0.6.0 refuses older saves; S1 drops its migration tests.
+3. **Teleport control's question.** Teleportitis fires inside the turn loop,
+   where the engine cannot ask anything.
+   *Now:* a hero with teleport control sees C's question line and stays put,
+   as when C's position question is escaped; the question moves on to M6, with
+   the teleport traps that ask it too.
+   *Other option:* M3 builds a pending-question step (a new `ActionAst` in X0
+   and a `Position` prompt in A2).
+
 ## Goals, non-goals, anti-goals
 
 **Goals:**
@@ -96,32 +120,34 @@ The rings and amulets row is from `behaviour-coverage.md`. The mechanics row is 
 5. **Wielding as `wield.c`:**
    - `ready_weapon` checks;
    - welding;
-   - `w -`, `x`, `Q` with `Q -`;
-   - two-weapon combat;
+   - `w -`, `x`, `Q` with `Q -`, and the stack questions of `w` and `Q`;
+   - two-weapon combat, and the two-handed and two-weapon Str scaling;
    - a cockatrice corpse wielded bare-handed.
 6. **Weapon skills as `weapon.c`:**
-   - C's 38 skills;
+   - C's 37 skills;
    - role maximums from `u_init.c`;
    - practice through `use_skill`;
    - `can_advance` and `#enhance` through the engine's command API;
    - C's hit and damage bonuses;
-   - the weapon's skill from `oc_skill`.
+   - the weapon's skill from `oc_skill`;
+   - the object terms of `hitval` and `dmgval`.
 7. **Throwing and firing as `dothrow.c`:**
    - `t` and `f`;
-   - multishot;
-   - launchers and ammunition;
+   - multishot, capped by the count prefix (C's `shotlimit`);
+   - launchers and ammunition, and ammunition thrown by hand;
    - range;
    - to-hit (`thitmonst`), damage and breakage;
    - the boomerang;
    - throwing up and down;
-   - splitting a stack.
+   - one missile split off the stack at a time.
 8. **The property effects the engine can hold:**
    - Regeneration;
    - Energy regeneration;
    - the ring and amulet hunger terms (accessory time, Hunger, Slow digestion, Conflict);
    - searching;
    - warning;
-   - teleportitis and teleport control;
+   - teleportitis (teleport control's question: see *Open questions*);
+   - fumbling;
    - free action against paralysis;
    - sleep resistance;
    - sustain ability;
@@ -129,17 +155,17 @@ The rings and amulets row is from `behaviour-coverage.md`. The mechanics row is 
    - strangulation;
    - levitation's limits (stairs, pickup);
    - see invisible and invisibility;
-   - telepathy;
-   - stealth and aggravate on what the engine already wakes.
+   - telepathy.
 9. **Encumbrance as C:** the stairs refusal and the pickup confirmation, with C's texts.
 10. **The see-worn commands:** `*`, `"`, `[`, `=`, `(`, `)`.
 11. **Frontends:** the terminal's own `#enhance` modal goes. Both frontends draw the engine's menus and prompts for all of the above and hold no game rules.
 
 **Non-goals** (each names the milestone that owns it):
 - Identification of rings and amulets by use, and appearance names. M4.
-- Monster use of worn items, monsters wearing armor, stealth and conflict in monster AI. M5. M3 sets the properties; the monster side reads them in M5.
-- Levitation over water and traps, magical breathing underwater. M6.
-- Artifacts' carried and wielded properties, Mjollnir's return, polymorph forms breaking armor, lycanthropy. M7.
+- Monster use of worn items, monsters wearing armor, stealth and conflict in monster AI. M5. M3 sets the properties; the monster side reads them in M5. Stealth and Aggravate_monster are set in M3 and read in M5.
+- Wounded legs. M5.
+- Levitation over water and traps, magical breathing underwater, teleport control's position question. M6.
+- Artifacts' carried and wielded properties (among them half physical damage and energy regeneration), Mjollnir's return, polymorph forms breaking armor, lycanthropy. M7.
 - Skill drain. M7. Two-weapon artifacts. M7.
 
 **Anti-goals:**
@@ -158,11 +184,12 @@ The rings and amulets row is from `behaviour-coverage.md`. The mechanics row is 
 
 **Lanes:**
 - **1. One sim lane, as M2.** Ten engine slices would run one after another.
-- **2. Two engine lanes.** `sim` takes properties and worn things; `weapons` takes skills, wielding and throwing. Both depend on one first slice that does all of M3's C extraction and adds every new `ActionAst` variant. They then work in disjoint files.
+- **2. Two engine lanes.** `sim` takes properties and worn things; `weapons` takes skills, wielding and throwing. Both depend on one first slice that does all of M3's C extraction, adds every new `ActionAst` variant and moves the shared code apart. They then work in disjoint files.
 - **3. One lane per C file.** This has more parallelism but too many cross-lane edges (throwing needs skills and wielding; wielding needs worn slots).
 
 **Pick 2.** It halves the engine's critical path.
-- The only shared file is the golden test. A merge conflict there is mechanical: rerun and take the printed values. The plan gives that its own step.
+- After X0 the only shared file is the golden test. Before X0, `combat.rs`, `actions/mod.rs`, `actions/inventory.rs`, `actions/ranged.rs`, `world.rs`, `experience.rs` and `nethacked-types/src/lib.rs` are touched by both lanes; X0 moves those parts behind accessors and per-module functions.
+- A merge conflict in the golden test is mechanical: rerun and take the printed values. The plan gives that its own step.
 - Strings from the `weapons` lane go in a new i18n file.
 
 **Throwing:**
@@ -173,37 +200,40 @@ The rings and amulets row is from `behaviour-coverage.md`. The mechanics row is 
 
 ## Design
 
-### Part 1. Extraction and actions (first slice, `sim` lane)
+### Part 1. Extraction, actions and seams (first slice, `sim` lane)
 
-- **Properties.** Generate C's property list from `include/prop.h`, with `propertynames[]` from `timeout.c`, into `nethacked-data`. Generate `oc_oprop` for every object as a property id on `ItemDef`, replacing the one-variant `WornProperty`.
+- **Properties.** Generate C's property list from `include/prop.h`, with `propertynames[]` from `timeout.c`, into `nethacked-data`. Generate `oc_oprop` for every object as a property id on `ItemDef`, replacing the one-variant `WornProperty`. The pack key `worn_property` is still read.
 - **Masks.** Generate the `W_*` masks from `prop.h`.
-- **Skills.** Generate C's skill list from `include/skills.h` and every role's `Skill_*` table from `u_init.c`. Each object's skill is already generated (`item_skill`).
+- **Skills.** Generate C's skill list and skill levels from `include/skills.h` into `nethacked-types`, because `ActionAst` (in `nethacked-core`) names them and `nethacked-types` is the only crate the core depends on. Generate every role's `Skill_*` table from `u_init.c` into `nethacked-data`, and each object's skill as a typed `Skill` (`item_skill_id`). The old `SkillClass` becomes an alias of `Skill`, whose names keep its seven spellings, so old saves and its readers keep working until the terminal's modal goes.
 - **Actions.** Add, as additive `ActionAst` variants, everything M3's commands need:
   - put on (with a ring hand);
   - take off;
   - take off all (a list);
   - wield bare hands;
+  - wield or ready part of a stack (a count);
   - empty the quiver;
   - swap weapons;
   - two-weapon;
-  - throw (item, count, direction);
+  - throw (item, shot limit, direction), where the shot limit is C's count prefix;
   - enhance (skill).
-- **Dispatch.** The sim dispatch gets an arm for each, which refuses with C's text until its slice lands. MCP, JSON-RPC, GraphQL and the wasm `step` take the new names.
+- **Dispatch.** The sim dispatch gets an arm for each, which answers with an engine "not yet" line and takes no time until its slice lands. The existing `Wield`, `Quiver`, `Fire`, `Wear` and `Remove` arms are routed to the new modules, with their bodies moved there unchanged. MCP, JSON-RPC, GraphQL and the wasm `step` take the new names.
+- **Seams.** Every part of a `sim` file that the `weapons` lane must change moves, unchanged, into a `weapons` file: the hero's melee (`resolve_combat`, C `uhitm.c`), the starting skills and the level-up skill slots. The wielded item and the quiver are read and set through `uwep()` and `uquiver()`. After this the lanes share only the golden test.
 
 ### Part 2. The property model (`sim`)
 
-- **Storage.** A `HeroProps` table with C's three words per property, on the hero, saved with `#[serde(default)]`.
-- **Old saves.** A save from v0.5.x maps each `Intrinsics` boolean to `FROMOUTSIDE`. Race intrinsics map to `FROMRACE` and level gains to `FROMEXPER`, from `progress.level_intrinsics`.
-- **Predicates.** The `youprop.h` predicates become functions on `SimulationWorld` with C's names in comments: `Reflecting`, `Antimagic`, `Free_action`, `Fire_resistance` and the rest. Every hero-side reader of `Intrinsics` or of the effective view moves to them, and the effective view goes.
-- **Timeouts.** These run in the turn loop as C's `nh_timeout` does for the properties M3 touches: levitation, fast, see invisible, sleepy, strangled.
+- **Storage.** A `HeroProps` table with C's three words per property, kept in `SimulationWorld` with the hero's other state (the types crate cannot name a property id), saved with `#[serde(default)]`.
+- **Old saves.** A save from v0.5.x loads (see *Open questions*). An entry of `progress.level_intrinsics` that the race's `*_abil` table grants maps to `FROMRACE`, and one the role's table grants to `FROMEXPER` (C `adjabil`'s masks). A level-1 ability of either table also gets `FROMOUTSIDE` (attrib.c `adjabil`). Every other true `Intrinsics` boolean maps to `FROMOUTSIDE`.
+- **Predicates.** The `youprop.h` predicates become functions on `SimulationWorld` with C's names in comments: `Reflecting`, `Antimagic`, `Free_action`, `Fire_resistance` and the rest. Every hero-side reader of `Intrinsics` or of the effective view moves to them, in the engine and in the agent, and the effective view goes.
+- **Timeouts.** These run in the turn loop as C's `nh_timeout` does for the properties M3 touches: levitation, fast, see invisible, sleepy, strangled and fumbling.
 - **Monsters.** They keep `Intrinsics`.
 
 ### Part 3. Worn state (`sim`)
 
 - **Slots.** One `Worn` struct with C's slots. `setworn` and `setnotworn` set the slot, the item's worn mask and the extrinsic bits of its `oc_oprop`, as `worn.c` does.
-- **Old saves.** `EquipmentState`, `wielded_item` and `quivered_item` migrate into it.
+- **Welding.** `welded` (with the `will_weld` macro) and `set_twoweap` live here, because wear, take off and `setworn` need them before wielding is ported.
+- **Old saves.** `EquipmentState`, `wielded_item` and `quivered_item` migrate into it. Every reader moves to accessors.
 - **AC and MC.** `find_ac` and `magic_negation` follow C.
-- **Effects.** The `Lifesaved` and half-physical-damage readers move to the model.
+- **Effects.** The `Lifesaved` reader moves to the model. Half physical damage stays derived from carried artifacts until M7.
 
 ### Part 4. Wear and take off (`sim`)
 
@@ -213,54 +243,64 @@ the delay path (`afternmv`, `stop_donning`) and every effect function:
 - `Armor_on`/`_off`, `Boots_on`/`_off`, `Cloak_on`/`_off`, `Helmet_on`/`_off`, `Gloves_on`/`_off`, `Shield_on`/`_off`, `Shirt_on`/`_off`;
 - `Ring_on`, `Ring_off_or_gone`, `Amulet_on`, `Amulet_off`;
 - `Blindf_on`, `Blindf_off`;
-- `float_up`, `float_down` (the levitation part; traps and water move on, M6);
+- `float_up`, `float_down` (the levitation part; traps and water move on, M6), and the levitation refusal of `dodown`;
 - `adj_abon`.
 
+Fumble boots and gauntlets of fumbling arm the Fumbling timeout; its effect runs in `nh_timeout` (Part 2).
 Strangulation follows C: the hero dies on the sixth turn, with C's killer text. The amulet of change follows C too: the hero changes sex and the amulet is used up. A worn item that a later system would affect is noted on the slice's gaps line with its milestone.
 
 ### Part 5. Wielding (`weapons`)
 
-- **Wielding.** Port `dowield`, `ready_weapon`, `welded`, `weldmsg`, `doswapweapon`, `dowieldquiver` (`doquiver_core`), `dotwoweapon`, `can_twoweapon`, `untwoweapon`, `set_twoweap` and `uwepgone`.
-- **The cockatrice corpse.** Wielding it bare-handed goes through `touch_petrifies` and stones the hero as C does.
+- **Wielding.** Port `dowield`, `ready_weapon`, `weldmsg`, `doswapweapon`, `dowieldquiver` (`doquiver_core`), `dotwoweapon`, `can_twoweapon`, `untwoweapon` and `uwepgone`, with the stack questions of `dowield` and `doquiver_core`. `welded` and `set_twoweap` come from Part 3.
+- **The cockatrice corpse.** Wielding it bare-handed goes through `cant_wield_corpse` (wield.c:138, called from `ready_weapon`) and `instapetrify`, and stones the hero as C does.
 - **Bare hands.** `w -` and `Q -` work.
+- **Two weapons.** The second attack (`hitum`) and the Str scaling of `hmon_hitmon_dmg_recalc`: 3/4 of the Str bonus for each two-weapon hit, 3/2 for a two-handed melee hit.
 
 ### Part 6. Weapon skills (`weapons`)
 
-- **Skills and their limits.** The generated skill list replaces `SkillClass`. Each role's maximums and starting skills come from its generated table.
+- **Skills and their limits.** The generated skill list replaces `SkillClass`. Each role's maximums come from its generated table, and the starting skills from `skill_init` over the starting kit (see *Open questions*).
 - **Practice.** Port `use_skill`, `can_advance`, `peaked_skill`, `skill_advance`, `enhance_weapon_skill` (the engine's menu, through the command API), `weapon_type`, `weapon_hit_bonus`, `weapon_dam_bonus` and `skill_init`.
-- **Melee.** It reads the skill from `oc_skill`, not from the name. Melee and throwing practise skills where C calls `use_skill`.
+- **Melee.** It reads the skill from `oc_skill` (`item_skill_id`), not from the name. Melee and missile hits practise skills at C's one call site, `hmon_hitmon_dmg_recalc`, and only on a hit whose damage roll is above 1. The kick's call (`dokick.c`) is added by the `sim` lane, which owns the kick code.
+- **Object terms.** Port the object terms of `hitval` and `dmgval`: `oc_hitbon`, blessed against undead and demons, silver, the large-monster and bonus dice.
+- **Old types.** `SkillClass`, the old `SkillTree` API and `enhance_skill` keep compiling until the terminal's modal goes; the review's repair pass deletes them.
 
 ### Part 7. Throwing and firing (`weapons`)
 
-- **Port.** Port `dothrow`, `dofire`, `throw_obj` (multishot), `throwit`, `thitmonst`, the missile parts of `hmon`, `breaktest`, `breakmsg`, `breakobj` (the parts the engine has objects for), `tmiss`, `boomhit`, the up and down cases, `splitobj` for a thrown count, and `throw_gold`.
+- **Port.** Port `dothrow`, `dofire`, `throw_obj` (multishot), `throwit`, `thitmonst`, the missile parts of `hmon_hitmon` and its helpers (`hmon_hitmon_weapon`, `hmon_hitmon_weapon_ranged`, `hmon_hitmon_misc_obj`, `hmon_hitmon_dmg_recalc`; `hmon` itself is only a wrapper in 5.0), `breaktest`, `breakmsg`, `breakobj` (the parts the engine has objects for), `tmiss`, `boomhit`, the up and down cases, the count prefix as `shotlimit` (a cap on the volley; `splitobj(obj, 1)` for each missile), getobj's refusal of an item count above 1 for anything but gold ("You can only throw one at a time."), and `throw_gold`.
+- **Without the launcher.** Ammunition is thrown by hand at half range, one at a time and at -4 to hit, with C's line. `f` wields a carried launcher first, as C's `fireassist` (on by default) does.
 - **Missile path.** It uses the engine's existing `bhit`, or a port of it where the engine has none.
 - **Old fire code.** `handle_fire`'s fixed values go.
 
 ### Part 8. Property effects and encumbrance (`sim`, after Parts 2–4)
 
 **Effects.** They are wired at C's call sites:
-- `regen_hp` and `u_regen_pw` read Regeneration and Energy_regeneration;
+- `regen_hp` and `regen_pw` read Regeneration and Energy_regeneration;
 - `gethungry`'s accessory terms;
-- `moveloop` searching (`dosearch0`) and teleportitis (`tele` with teleport control's question; level teleport moves on, M6);
+- `moveloop_core` searching (`dosearch0`) and teleportitis (`tele`, which calls `scrolltele`; that asks teleport control's question, which moves on with level teleport to M6);
 - warning (the `0`–`5` display through the screen the engine already draws);
 - free action against paralysis and slowing;
 - sleep resistance;
 - sustain ability in `adjattrib`;
 - restful sleep (`sleep_dialogue`);
 - see invisible and invisibility in what the engine draws;
-- telepathy while blind.
+- telepathy while blind;
+- the kick's practice call (`use_skill`, dokick.c), in the kick code.
 
-**Encumbrance.** The stairs refusal (`near_capacity() > SLT_ENCUMBER`) and the pickup confirmation (`lift_object`), with C's texts.
+**Encumbrance.**
+- The stairs refusal is in `doup` only: `near_capacity() > SLT_ENCUMBER` gives "Your load is too heavy to climb the stairs." and the turn passes. `dodown` has no load check.
+- The pickup question comes from `lift_object`. C asks only when the lift goes past the larger of the current level and the `pickup_burden` option, whose default is Stressed. The sim answers the question as a query; the agent asks it before `,`.
 
 ### Part 9. Commands and frontends (`agent`, `terminal`, `browser`)
 
 **Agent.**
-- **Command parts.** Each command gets C's `getobj` callback (`wear_ok`, `puton_ok`, `takeoff_ok`, `remove_ok`, `wield_ok`, `throw_ok`), C's prompts and the menus:
+- **Command parts.** Each command gets C's `getobj` callback (`wear_ok`, `puton_ok`, `takeoff_ok`, `remove_ok`, `wield_ok`, `ready_ok`, `throw_ok`), C's prompts and the menus:
   - take off all;
   - `#enhance`;
   - the see-worn pages (`*`, `"`, `[`, `=`, `(`, `)`).
+- **Questions asked before the action.** The ring hand, the stack questions of `w` and `Q`, and the pickup question.
 - **Keymap.** `A`, `x`, `X`, `t`, `#enhance` and `M-e` are mapped.
-- **Dumplog.** It gains C's skills section.
+- **Status line.** It reads the model and shows `Strngl` while strangled.
+- **Dumplog.** It gains C's skills section (`show_skills`).
 
 **Terminal and browser.** They draw these through what M1 and M2 built. The terminal's `show_enhance_modal` is removed.
 
@@ -290,10 +330,10 @@ Each trace is replayed by the slice that ports its code.
 
 | Wave | `sim` | `weapons` | `agent` | `oracle` and frontends |
 |---|---|---|---|---|
-| 0 | X0 extraction and actions → S1 property model | | A0 commands and keymap (after X0) | O2 traces |
+| 0 | X0 extraction, actions and seams → S1 property model | | A0 commands and keymap (after X0) | O2 traces |
 | 1 | S2 worn state, AC/MC → S3 wear and take off → S4 rings, amulets, eyewear | K1 skills (after X0) → K2 wielding (after S2) | A1 getobj callbacks, ring hand, take off all, see-worn (after S4) | T1, W1 (after A1) |
-| 2 | S5 property effects → S6 encumbrance | K3 throwing and firing | A2 `#enhance`, throw and fire prompts, dumplog skills (after K3) | T2, W2 (after A2) |
-| Review | find-then-refute Workflow, repairs, PR, v0.6.0 | | | |
+| 2 | S5 property effects → S6 encumbrance | K3 throwing and firing | A2 `#enhance`, throw, fire, stack and pickup questions, dumplog skills (after K3 and S6) | T2, W2 (after A2) |
+| Review | find-then-refute Workflow, repairs (the `weapons` repair deletes the old skill types), PR, v0.6.0 | | | |
 
 ## Exit
 
@@ -305,15 +345,16 @@ the row, together with its milestone **(call: the M2 closeout rule, applied from
 - Wielding: all four rows.
 - Armor and accessories: all rows except "Polymorph breaking armor" (M7).
 - Weapon skills: skill to-hit/damage, skill practice, skill slots and `#enhance`, skill set breadth and role maximum, two-weapon combat. Skill drain stays with M7, and "Weapon hitval/dmgval extras" stays 🟡 for the artifact and monster-side parts.
-- "Carry capacity from St+Con" and "Encumbrance effects": the polymorph and steed parts move to M7.
+- "Str/Dex to-hit and damage": the two-handed and two-weapon Str scaling; polymorph forms stay M7.
+- "Carry capacity from St+Con" and "Encumbrance effects": the polymorph and steed parts move to M7, and the wounded-legs term to M5.
 - The parts M2 moved here:
   - "HP regeneration" (Regeneration, the sleep bonus);
-  - "Energy regeneration" (Energy_regeneration);
+  - "Energy regeneration": the predicate is read; its only source, artifacts, stays M7;
   - "Hunger rate" (ring and amulet terms);
   - "Sleep / fall_asleep" (restful sleep, `sleep_dialogue`).
   Each loses its M3 note.
 
-**flow-ui.md:** `W`/`T`/`A`, `P`/`R`, `w`, `x`, `Q`, `f`, `t`, the see-worn commands, `#enhance`.
+**flow-ui.md:** `W`/`T`/`A`, `P`/`R`, `w`, `x`, `X`, `Q`, `f`, `t`, the see-worn commands, `#enhance`.
 
 **behaviour-coverage.md:** rings 28 of 28, amulets 13 of 13.
 
@@ -329,7 +370,7 @@ the row, together with its milestone **(call: the M2 closeout rule, applied from
 ## Risks and what would change the plan
 
 - **Switching every reader to the property model changes behaviour across the engine.** A Wizard now resists a touch of death, for example. Goldens move in X0's successor S1 and in S2. Their reports must count the causes.
-- **The two engine lanes may collide outside the golden file.** Example: both add a field to `SimulationWorld`. The gate stops and reports, as the protocol says. If it happens twice, the plan falls back to one lane.
+- **The two engine lanes may collide outside the golden file**, if a slice edits a file outside its lane. The gate stops and reports, as the protocol says. If it happens twice, the plan falls back to one lane.
 - **`bhit` and the missile path may not exist in a form throwing can use.** K3 then ports `bhit` too and the wave may run long. Two-weapon combat is the cut line: if M3 runs long, it moves to its own slice after the review.
 - **Some trace may not be stageable in wizard mode.** For example, the touch of death needs a specific monster. The slice tests that part against the `--sheet` and says so.
 
