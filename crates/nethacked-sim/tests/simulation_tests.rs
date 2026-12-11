@@ -389,7 +389,7 @@ fn test_wield_weapon() {
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::ItemWielded { item, .. } if *item == sword_id)));
-    assert_eq!(sim.wielded_item, Some(sword_id));
+    assert_eq!(sim.uwep(), Some(sword_id));
 }
 
 #[test]
@@ -1516,7 +1516,7 @@ fn test_scroll_of_enchant_weapon() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
-    sim.wielded_item = Some(sword);
+    sim.set_uwep(Some(sword));
     assert_eq!(sim.arena.items.get(sword).unwrap().enchantment, 0);
 
     let scroll = sim.arena.spawn_item(create_item_record(
@@ -1543,7 +1543,7 @@ fn strip_kit_armor(sim: &mut SimulationWorld) {
             sim.arena.destroy_item(id);
         }
     }
-    sim.equipment.armor.clear();
+    sim.setworn(None, nethacked_sim::WornMask::W_ARMOR);
     sim.recompute_hero_ac();
 }
 
@@ -1592,7 +1592,7 @@ fn enchant_at_safe_limit_never_evaporates() {
             Buc::Uncursed,
         ));
         sim.arena.items.get_mut(sword).unwrap().enchantment = 5;
-        sim.wielded_item = Some(sword);
+        sim.set_uwep(Some(sword));
         let scroll = sim.arena.spawn_item(create_item_record(
             ItemKindId::SCR_ENCHANT_WEAPON,
             ItemLocation::CarriedBy(sim.player_id),
@@ -2285,7 +2285,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
         trapped: false,
         trap_known: false,
     });
-    sim.wielded_item = Some(excalibur);
+    sim.set_uwep(Some(excalibur));
 
     let events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
     // Vampire is undead -> Excalibur deals +10 bonus damage!
@@ -3392,7 +3392,7 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     );
     vorpal_rec.enchantment = 5;
     let vorpal = sim.arena.spawn_item(vorpal_rec);
-    sim.wielded_item = Some(vorpal);
+    sim.set_uwep(Some(vorpal));
 
     // Deal lethal blow to Lord Surtur
     if let Some(surtur) = sim.arena.actors.get_mut(surtur_id) {
@@ -4562,7 +4562,7 @@ fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
     );
     vorpal_rec.enchantment = 5;
     let vorpal = sim.arena.spawn_item(vorpal_rec);
-    sim.wielded_item = Some(vorpal);
+    sim.set_uwep(Some(vorpal));
     // Basic in long sword, so the swing cannot miss (C's Valkyrie kit has none).
     sim.hero.skills.skills.insert(
         nethacked_types::SkillClass::LongSword,
@@ -4736,7 +4736,7 @@ fn test_fresh_valkyrie_to_hit_matches_c_basic_skill() {
             ..CharacterConfig::default()
         },
     );
-    let w = sim.arena.items.get(sim.wielded_item.unwrap()).unwrap();
+    let w = sim.arena.items.get(sim.uwep().unwrap()).unwrap();
     let ench = w.enchantment as i32;
     let level = sim.arena.actors.get(sim.player_id).unwrap().level as i32;
     let lvl_skill = sim.hero.skills.skills[&nethacked_types::SkillClass::Spear];

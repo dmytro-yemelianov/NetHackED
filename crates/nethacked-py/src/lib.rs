@@ -450,7 +450,7 @@ impl NetHackEDEnv {
                 .unwrap_or(false)
         });
         mask[18] = has_quiverable;
-        let has_quivered = world.hero.quivered_item.is_some();
+        let has_quivered = world.uquiver().is_some();
         mask[14] = has_quivered;
         mask[15] = has_quivered;
         mask[16] = has_quivered;

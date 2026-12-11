@@ -36,6 +36,12 @@
 //! restores all 16.
 //! Bestiary combat was rebaselined on 2026-12-11 for M3 B1: peace_minded's
 //! Erinys and minion steps (makemon.c:2280-2281, 2298-2299) take no draw.
+//! Bestiary combat was rebaselined on 2026-12-11 for M3 S2: 28 of 1149
+//! fights. 25: uhitm.c:3155's s_suffix(Monnam(magr)) ("The snake's bite was
+//! poisoned!"); 3: Death's touch as C's mhitm_ad_deth (no negation roll,
+//! rn2(20), "Death reaches out with its deadly touch.") and the Wizard's worn
+//! cloak giving EAntimagic through setworn. Reverting those three restores
+//! all three combat fingerprints; runs and logs are unchanged.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -194,9 +200,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 const EXPECTED_COMBAT: [u64; 3] = [
-    13_275_202_865_654_685_706,
-    4_017_988_630_082_858_138,
-    8_437_313_284_930_656_390,
+    4_850_774_239_831_147_758,
+    14_858_014_835_300_985_950,
+    1_321_287_344_533_254_950,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

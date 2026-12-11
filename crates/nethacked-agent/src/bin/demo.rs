@@ -267,7 +267,7 @@ fn main() {
     );
     vorpal_rec.enchantment = 5;
     let vorpal = sim.arena.spawn_item(vorpal_rec);
-    sim.wielded_item = Some(vorpal);
+    sim.set_uwep(Some(vorpal));
     if let Some(s) = sim.arena.actors.get_mut(surtur_id) {
         s.hp = 1; // Critical strike
     }

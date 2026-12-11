@@ -144,7 +144,7 @@ pub struct ActorsFacts {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct HeroFacts {
     pub player_id: ActorId,
-    pub hero: nethacked_types::Hero,
+    pub hero: crate::owner_persistence::partitions::ParkedHero,
     pub player_nutrition: i32,
     pub player_luck: i32,
     pub prayer_timeout: u32,
@@ -201,7 +201,7 @@ pub struct ActorsOutcome {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HeroOutcome {
-    pub hero: nethacked_types::Hero,
+    pub hero: crate::owner_persistence::partitions::ParkedHero,
     pub player_nutrition: i32,
     pub player_luck: i32,
     pub prayer_timeout: u32,
@@ -916,7 +916,7 @@ fn execute_dressing(
     // Amulets precede the suit gates (and so the suit form check).
     if item.class == ItemClass::Amulet {
         let decision = equipment::amulet_dressing_step(
-            &eq.equipment,
+            eq.equipment.amulet,
             item_id,
             item,
             &config.ruleset,

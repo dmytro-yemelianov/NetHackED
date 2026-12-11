@@ -26,7 +26,7 @@ pub mod u_init;
 
 pub use items::{
     create_item_record, get_item_archetype, initial_wand_charges, item_archetype_by_name,
-    item_skill, item_skill_id, ItemArchetype, ItemKindId, WandDir, ITEM_CATALOG,
+    item_skill, item_skill_id, ItemArchetype, ItemKindId, Material, WandDir, ITEM_CATALOG,
 };
 pub use monsters::{
     create_ghost_record, create_monster_record, get_monster_species, monster_archetype_by_name,

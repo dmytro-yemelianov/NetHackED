@@ -25,7 +25,8 @@ fn world_with(kinds: &[I]) -> SimulationWorld {
     w.arena.items = Default::default();
     w.set_uwep(None);
     w.set_uquiver(None);
-    w.equipment = Default::default();
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     for &kind in kinds {
         let loc = ItemLocation::CarriedBy(w.player_id);
         let item = w.ruleset.create_item_record_by_id(kind, loc, Buc::Uncursed);

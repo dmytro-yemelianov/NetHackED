@@ -18,8 +18,9 @@ fn fixture(wand: &str, target: Option<&str>) -> (SimulationWorld, ItemId, Option
     world.arena.items.clear();
     world.unpaid_items.clear();
     world.billing = Default::default();
-    world.equipment = Default::default();
-    world.wielded_item = None;
+    world.setworn(None, nethacked_sim::ALL_WORN);
+    world.set_dressing(None);
+    world.set_uwep(None);
     world.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     let player = &mut world.arena.actors[world.player_id];
     player.coord = ORIGIN;

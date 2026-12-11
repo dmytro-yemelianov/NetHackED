@@ -168,3 +168,24 @@ fn valkyrie_role_kit_table_is_cs() {
     );
     assert_eq!(race_kit_substitute(RaceId::Human, K::DAGGER), None);
 }
+
+#[test]
+fn hitbon_material_and_bimanual_are_cs() {
+    use nethacked_data::Material;
+    let rules = Ruleset::vanilla();
+    let def = |k: K| rules.item_by_id(k).unwrap();
+    // include/objects.h:209-210: silver dagger, hitbon 2, SILVER, one-handed.
+    assert_eq!(def(K::SILVER_DAGGER).hitbon(), 2);
+    assert_eq!(def(K::SILVER_DAGGER).material(), Material::Silver);
+    assert!(!def(K::SILVER_DAGGER).bimanual());
+    // include/objects.h:345-346: dwarvish mattock, bimanual, hitbon -1, IRON.
+    assert_eq!(def(K::DWARVISH_MATTOCK).hitbon(), -1);
+    assert_eq!(def(K::DWARVISH_MATTOCK).material(), Material::Iron);
+    assert!(def(K::DWARVISH_MATTOCK).bimanual());
+    // include/objects.h:595-596: leather armor is LEATHER.
+    assert_eq!(def(K::LEATHER_ARMOR).material(), Material::Leather);
+    // include/objclass.h:12-35: C's values.
+    assert_eq!(Material::Leather as u8, 7);
+    assert_eq!(Material::DragonHide as u8, 10);
+    assert_eq!(Material::Mineral as u8, 21);
+}

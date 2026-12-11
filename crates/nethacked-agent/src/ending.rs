@@ -352,7 +352,7 @@ fn helpless_reason(w: &SimulationWorld, how: EndHow) -> Option<&'static str> {
     if w.hero.afflictions.transient.helpless > 0 {
         return Some("helpless");
     }
-    let dressing = w.equipment.dressing.as_ref()?;
+    let dressing = w.dressing()?;
     // C: do_wear.c accessory_or_armor_on ("dressing up"), armoroff ("disrobing")
     Some(if dressing.putting_on {
         "dressing up"

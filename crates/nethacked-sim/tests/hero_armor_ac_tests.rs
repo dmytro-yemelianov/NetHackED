@@ -51,7 +51,7 @@ fn naked_valkyrie() -> SimulationWorld {
             sim.arena.destroy_item(id);
         }
     }
-    sim.equipment.armor.clear();
+    sim.setworn(None, nethacked_sim::WornMask::W_ARMOR);
     sim.recompute_hero_ac();
     sim
 }
@@ -313,6 +313,9 @@ fn test_divine_protection_lowers_hero_ac() {
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().ac, 10);
 
     sim.divine_protection = 3;
+    // C do_wear.c:2500: u.ublessed counts with `HProtection & INTRINSIC`.
+    use nethacked_data::props::intrinsic::FROMOUTSIDE;
+    sim.set_intrinsic(nethacked_data::Prop::Protection, FROMOUTSIDE);
     sim.recompute_hero_ac();
 
     assert_eq!(
@@ -488,7 +491,7 @@ fn test_firing_quivered_armor_updates_ac() {
 // Explicit equipment setup for AC arithmetic tests; carrying alone no longer
 // implies wearing. The suit command/timing path has separate public tests.
 fn wear_fixture_armor(sim: &mut SimulationWorld) {
-    sim.equipment.armor.clear();
+    sim.setworn(None, nethacked_sim::WornMask::W_ARMOR);
     for id in sim.arena.items_carried_by(sim.player_id) {
         let item = sim.arena.items.get(id).unwrap();
         if item.class != ItemClass::Armor {
@@ -501,15 +504,15 @@ fn wear_fixture_armor(sim: &mut SimulationWorld) {
             .map(|armor| armor.slot)
             .or_else(|| nethacked_core::armor_slot(&item.name));
         if let Some(slot) = slot {
-            if sim.equipment.worn(slot).is_none() {
-                sim.equipment.armor.push((slot, id));
+            if sim.worn_in(slot).is_none() {
+                sim.setworn(Some(id), nethacked_sim::worn::armor_mask(slot));
             }
         }
     }
 }
 
 fn remove_fixture_suit(sim: &mut SimulationWorld) {
-    if let Some(id) = sim.equipment.worn(nethacked_core::ac::ArmorSlot::Suit) {
+    if let Some(id) = sim.worn_in(nethacked_core::ac::ArmorSlot::Suit) {
         let index = sim
             .arena
             .items_carried_by(sim.player_id)
@@ -517,7 +520,7 @@ fn remove_fixture_suit(sim: &mut SimulationWorld) {
             .position(|item| *item == id)
             .unwrap();
         sim.step_player_action(ActionAst::Remove(index));
-        while sim.equipment.dressing.is_some() {
+        while sim.dressing().is_some() {
             sim.step_player_action(ActionAst::Wait);
         }
     }

@@ -407,7 +407,7 @@ fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
         line.push_str(&format!("{:+} ", item.enchantment));
     }
     line.push_str(&t_item(&item.name, loc));
-    if w.wielded_item == Some(id) {
+    if w.uwep() == Some(id) {
         line.push_str(t("tui.in_hand", loc));
     }
     if is_worn(w, id) {

@@ -192,30 +192,18 @@ impl SimulationWorld {
         let from_key = (self.current_branch, self.depth);
         let steed_id = self.hero.mount.as_ref().map(|m| m.steed_id);
 
-        // Quiver must refer to something the hero carries.
-        if let Some(q) = self.hero.quivered_item {
-            let carried = self
-                .arena
+        // Quiver and wielded item must refer to something the hero carries.
+        let carried = |w: &Self, id: ItemId| {
+            w.arena
                 .items
-                .get(q)
-                .map(|it| it.location == ItemLocation::CarriedBy(self.player_id))
-                .unwrap_or(false);
-            if !carried {
-                self.hero.quivered_item = None;
-            }
+                .get(id)
+                .is_some_and(|it| it.location == ItemLocation::CarriedBy(w.player_id))
+        };
+        if self.uquiver().is_some_and(|q| !carried(self, q)) {
+            self.set_uquiver(None);
         }
-
-        // Wielded item must refer to something the hero carries.
-        if let Some(w) = self.wielded_item {
-            let carried = self
-                .arena
-                .items
-                .get(w)
-                .map(|it| it.location == ItemLocation::CarriedBy(self.player_id))
-                .unwrap_or(false);
-            if !carried {
-                self.wielded_item = None;
-            }
+        if self.uwep().is_some_and(|w| !carried(self, w)) {
+            self.set_uwep(None);
         }
 
         let monster_ids: Vec<ActorId> = self

@@ -118,7 +118,7 @@ impl SimulationWorld {
     /// no armour worn.
     // C: uhitm.c mhitm_ad_heal
     fn hero_bare_for_nurse(&self) -> bool {
-        let weapon = self.wielded_item.and_then(|id| self.arena.items.get(id));
+        let weapon = self.uwep().and_then(|id| self.arena.items.get(id));
         let armed = weapon.is_some_and(|w| match w.class {
             ItemClass::Weapon => true,
             ItemClass::Tool => resolve_item_def(w, &self.ruleset)
@@ -127,7 +127,7 @@ impl SimulationWorld {
                 .is_some(),
             _ => false,
         });
-        !armed && self.equipment.armor.is_empty()
+        !armed && self.worn.armor().next().is_none()
     }
 
     /// C `Upolyd && touch_petrifies(youmonst.data)`.

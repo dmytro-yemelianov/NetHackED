@@ -297,7 +297,7 @@ impl SimulationWorld {
                 m.id == Some(MonsterSpeciesId::COCKATRICE)
                     || m.id == Some(MonsterSpeciesId::CHICKATRICE)
             });
-        let bare = self.equipment.worn(ArmorSlot::Boots).is_none();
+        let bare = self.worn_in(ArmorSlot::Boots).is_none();
         if bare && petrifies && !self.stone_resistance() {
             let name = self
                 .corpse_def(&item)

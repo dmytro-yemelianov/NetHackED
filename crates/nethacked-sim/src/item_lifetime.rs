@@ -4,7 +4,8 @@
 use crate::billing::{
     unknown_bill_terms, validate_bill_terms, BillError, BillTerms, ConsumedBillRecord,
 };
-use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
+use nethacked_arena::{ItemId, ItemLocation, ItemRecord, ItemStorage};
+use nethacked_data::ruleset::Ruleset;
 
 pub(crate) struct PreparedWholeDisposal {
     pub(crate) origin: ItemId,
@@ -59,12 +60,15 @@ pub(crate) fn negative_survivor<T: Copy + Eq>(
         .then_some(retained)
 }
 
+#[cfg(feature = "owner-runtime")]
 pub(crate) fn clear_reference(reference: &mut Option<ItemId>, target: ItemId) {
     if *reference == Some(target) {
         *reference = None;
     }
 }
 
+/// The parked owner runtime's pre-`Worn` reference cleanup.
+#[cfg(feature = "owner-runtime")]
 pub(crate) fn clear_equipment(
     equipment: &mut crate::actions::equipment::EquipmentState,
     wielded: &mut Option<ItemId>,
@@ -78,6 +82,49 @@ pub(crate) fn clear_equipment(
         .is_some_and(|d| d.item == target)
     {
         equipment.dressing = None;
+    }
+}
+
+/// C `setnotworn` over whichever worn state a disposal's caller holds.
+pub(crate) trait Unwear {
+    fn setnotworn(&mut self, items: &ItemStorage, rules: &Ruleset, target: ItemId);
+}
+
+/// The world's worn slots and the hero's properties, borrowed apart.
+pub(crate) struct WornRefs<'a> {
+    pub(crate) worn: &'a mut crate::worn::Worn,
+    pub(crate) props: &'a mut crate::props::HeroProps,
+    /// C `Role_if(PM_WIZARD)`.
+    pub(crate) wizard: bool,
+}
+
+impl Unwear for WornRefs<'_> {
+    fn setnotworn(&mut self, items: &ItemStorage, rules: &Ruleset, target: ItemId) {
+        crate::worn::WornParts {
+            worn: &mut *self.worn,
+            props: &mut *self.props,
+            items,
+            rules,
+            wizard: self.wizard,
+        }
+        .setnotworn(target);
+    }
+}
+
+/// The parked owner runtime's pre-`Worn` equipment, wielded and quivered
+/// references.
+#[cfg(feature = "owner-runtime")]
+pub(crate) struct LegacyWorn<'a> {
+    pub(crate) equipment: &'a mut crate::actions::equipment::EquipmentState,
+    pub(crate) wielded: &'a mut Option<ItemId>,
+    pub(crate) quivered: &'a mut Option<ItemId>,
+}
+
+#[cfg(feature = "owner-runtime")]
+impl Unwear for LegacyWorn<'_> {
+    fn setnotworn(&mut self, _: &ItemStorage, _: &Ruleset, target: ItemId) {
+        clear_equipment(self.equipment, self.wielded, target);
+        clear_reference(self.quivered, target);
     }
 }
 

@@ -391,7 +391,8 @@ impl SimulationWorld {
         for line in Messages::lifesaved(blind, how == EndHow::Choking, self.locale) {
             say(events, line);
         }
-        if let Some(id) = self.equipment.amulet.take() {
+        if let Some(id) = self.uamul() {
+            self.setnotworn(id);
             self.arena.destroy_item(id);
         }
         self.adjattrib_into(crate::attributes::Attr::Con, -1, 1, events);

@@ -17,8 +17,9 @@ fn world(seed: u64) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uwep(None);
     w.unpaid_items.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.level.stairs_up = Coord::new_unchecked(5, 5);
@@ -514,8 +515,8 @@ fn stack_copies_timer_serials_and_preserves_references() {
         let mut w = world(61);
         let id = corpse(&mut w, ItemLocation::Floor(ORIGIN));
         w.arena.items[id].quantity = quantity;
-        w.wielded_item = Some(id);
-        w.hero.quivered_item = Some(id);
+        w.set_uwep(Some(id));
+        w.set_uquiver(Some(id));
         w.unpaid_items.push((id, 12));
         w.start_object_timer(Target::Active(id), Kind::RotCorpse, 500)
             .unwrap();
@@ -535,14 +536,14 @@ fn stack_copies_timer_serials_and_preserves_references() {
         if quantity > 1 {
             assert_eq!(out.arena.items[id].quantity, 2);
             assert_eq!(out.object_timers.entries()[0].serial, 0);
-            assert_eq!(out.wielded_item, Some(id));
-            assert_eq!(out.hero.quivered_item, Some(id));
+            assert_eq!(out.uwep(), Some(id));
+            assert_eq!(out.uquiver(), Some(id));
             assert!(out.is_unpaid(id));
         } else {
             assert!(!out.arena.items.contains_key(id));
             assert!(out.object_timers.entries().is_empty());
-            assert_eq!(out.wielded_item, None);
-            assert_eq!(out.hero.quivered_item, None);
+            assert_eq!(out.uwep(), None);
+            assert_eq!(out.uquiver(), None);
             assert!(!out.is_unpaid(id));
         }
     }

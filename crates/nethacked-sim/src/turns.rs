@@ -171,7 +171,7 @@ impl SimulationWorld {
         let accessorytime = self.rn2(20);
         let extra = match accessorytime {
             t if t % 2 == 1 => self.hero_encumbrance() > EncumbranceTier::Burdened,
-            8 => self.equipment.worn_amulet().is_some_and(|id| {
+            8 => self.uamul().is_some_and(|id| {
                 let fake = "cheap plastic imitation of the Amulet of Yendor";
                 self.arena.items.get(id).is_some_and(|it| it.name != fake)
             }),

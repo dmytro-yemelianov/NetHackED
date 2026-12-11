@@ -40,9 +40,10 @@ fn lit_room() -> SimulationWorld {
         w.arena.destroy_actor(id);
     }
     w.arena.items = Default::default();
-    w.wielded_item = None;
-    w.equipment = Default::default();
-    w.hero.quivered_item = None;
+    w.set_uwep(None);
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uquiver(None);
     w.unpaid_items.clear();
     w.level.traps.clear();
     w.level.rooms.clear();

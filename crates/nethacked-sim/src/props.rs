@@ -3,11 +3,9 @@
 
 use std::collections::BTreeMap;
 
-use nethacked_arena::ItemLocation;
-use nethacked_core::ac::ArmorSlot;
 use nethacked_data::props::intrinsic::{INTRINSIC, I_SPECIAL, TIMEOUT};
 use nethacked_data::{Prop, WornMask};
-use nethacked_types::{BreathType, DamageType, ItemClass};
+use nethacked_types::{BreathType, DamageType};
 use serde::{Deserialize, Serialize};
 
 use crate::world::SimulationWorld;
@@ -41,6 +39,11 @@ impl HeroProps {
     /// C `&u.uprops[p]`.
     pub fn get_mut(&mut self, p: Prop) -> &mut PropWords {
         self.0.entry(p).or_default()
+    }
+
+    /// Every property's words, mutable (a slot bit cleared from all).
+    pub(crate) fn words_mut(&mut self) -> impl Iterator<Item = &mut PropWords> {
+        self.0.values_mut()
     }
 }
 
@@ -205,27 +208,10 @@ impl SimulationWorld {
         Reflecting reflecting => Reflecting;
     }
 
-    /// C `Fire_resistance`. Until S2's `setworn` keeps `EFire_resistance`,
-    /// a worn suit whose `oc_oprop` is fire resistance counts as it.
+    /// C `Fire_resistance`.
     // C: youprop.h Fire_resistance
     pub fn fire_resistance(&self) -> bool {
-        self.h_or_e(Prop::FireRes) || self.worn_suit_oprop() == Some(Prop::FireRes)
-    }
-
-    /// The `oc_oprop` of the worn suit (the old effective view's source).
-    fn worn_suit_oprop(&self) -> Option<Prop> {
-        let id = self.equipment.worn(ArmorSlot::Suit)?;
-        let item = self.arena.items.get(id)?;
-        let carried = item.location == ItemLocation::CarriedBy(self.player_id);
-        if !carried || item.class != ItemClass::Armor {
-            return None;
-        }
-        let def = self.ruleset.item(&item.name)?;
-        let suit = def
-            .armor
-            .as_ref()
-            .is_some_and(|a| a.slot == ArmorSlot::Suit);
-        suit.then_some(def.oprop).flatten()
+        self.h_or_e(Prop::FireRes)
     }
 
     /// C `Blind`: `(HBlinded || EBlinded) && !BBlinded`. The `TIMEOUT` part
@@ -335,17 +321,10 @@ impl SimulationWorld {
         self.uprop(Prop::FixedAbil).extrinsic != 0
     }
 
-    /// C `Lifesaved`. Until S2's `setworn` keeps the `W_AMUL` bit, a worn
-    /// amulet of life saving counts as it.
+    /// C `Lifesaved`.
     // C: youprop.h Lifesaved
     pub fn lifesaved(&self) -> bool {
         self.uprop(Prop::Lifesaved).extrinsic != 0
-            || crate::actions::equipment::worn_amulet_confers_lifesaving(
-                &self.equipment,
-                &self.arena.items,
-                &self.ruleset,
-                self.player_id,
-            )
     }
 
     /// C `Half_physical_damage`. `EHalf_physical_damage`'s `W_ART` bit is

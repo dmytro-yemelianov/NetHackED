@@ -13,9 +13,10 @@ fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(804);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
-    w.equipment = Default::default();
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     w.recompute_hero_ac();
-    w.wielded_item = None;
+    w.set_uwep(None);
     w
 }
 fn corpse(w: &mut SimulationWorld, location: ItemLocation) -> ItemId {

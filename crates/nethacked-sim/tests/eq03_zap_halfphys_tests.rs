@@ -342,14 +342,15 @@ fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
     for id in w.arena.items_carried_by(pid) {
         w.arena.items[id].location = ItemLocation::Limbo;
     }
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uwep(None);
     w.hero.mount = None;
     w.hero.afflictions.transient.blinded = 0;
     set_polymorphed(&mut w, (3, 10), (20, 20));
 
     assert!(w.arena.items_carried_by(pid).is_empty());
-    assert!(w.equipment.armor.is_empty() && w.wielded_item.is_none());
+    assert!(w.worn().armor().next().is_none() && w.uwep().is_none());
     assert!(w.hero.mount.is_none());
     let coord = w.hero_coord();
     assert!(!matches!(

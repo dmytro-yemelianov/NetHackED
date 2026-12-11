@@ -29,8 +29,9 @@ fn bare_floor(blind: bool) -> (SimulationWorld, Coord) {
     let hero = w.arena.actors.get(w.player_id).unwrap().coord;
     let east = Coord::new_unchecked(hero.x + 1, hero.y);
     w.arena.items = Default::default();
-    w.wielded_item = None;
-    w.equipment = Default::default();
+    w.set_uwep(None);
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     w.level.traps.clear();
     for c in [hero, east] {
         w.level.set_tile(c, Tile::Room);

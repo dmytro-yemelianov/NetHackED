@@ -34,11 +34,12 @@ fn world() -> SimulationWorld {
     w.arena.items.clear();
     w.unpaid_items.clear();
     w.billing = Default::default();
-    w.equipment = Default::default();
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     w.recompute_hero_ac();
     w.object_timers = Default::default();
-    w.wielded_item = None;
-    w.hero.quivered_item = None;
+    w.set_uwep(None);
+    w.set_uquiver(None);
     w.hero.mount = None;
     // Pre-existing: SkillTree.skills is a HashMap (process-random save order).
     w.hero.skills.skills.clear();
@@ -373,7 +374,7 @@ fn f_b1_pre_04_fatal_backfire_stops_before_retirement_exercise_and_time() {
     charged.enchantment = 0;
     assert_eq!(w.arena.items.get(id), Some(&charged));
     assert_eq!(w.billing, pre.billing);
-    assert_eq!(w.equipment, pre.equipment);
+    assert_eq!(w.worn(), pre.worn());
     assert_eq!(w.object_timers, pre.object_timers);
     // No rn2(2), no AEXE change, no time.
     assert_eq!(w.progress, pre.progress);
@@ -422,7 +423,7 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
     assert!(!w.blind());
     set_polymorphed(&mut w, (1, 10), (20, 20));
     assert_eq!(w.arena.items_carried_by(pid), vec![id]);
-    assert!(w.equipment.armor.is_empty() && w.wielded_item.is_none());
+    assert!(w.worn().armor().next().is_none() && w.uwep().is_none());
     assert!(w.hero.mount.is_none());
     assert!(!matches!(
         w.level.get_tile(HERO),
@@ -574,8 +575,8 @@ fn f_b1_pre_09_whole_retirement_without_dust() {
                 w.unpaid_items.push((id, 30));
                 w.record_bill_terms(id, receipt.clone()).unwrap();
             }
-            w.wielded_item = Some(id);
-            w.hero.quivered_item = Some(id);
+            w.set_uwep(Some(id));
+            w.set_uquiver(Some(id));
             w.start_object_timer(ObjectTimerTarget::Active(id), ObjectTimerKind::RotCorpse, 9)
                 .unwrap();
             pin_tier(&mut w);
@@ -592,8 +593,8 @@ fn f_b1_pre_09_whole_retirement_without_dust() {
             no_beam_or_dust(&events);
             // The whole generation is gone, never q3 -> q2.
             assert!(w.arena.items.get(id).is_none(), "{case}");
-            assert_eq!(w.wielded_item, None, "{case}");
-            assert_eq!(w.hero.quivered_item, None, "{case}");
+            assert_eq!(w.uwep(), None, "{case}");
+            assert_eq!(w.uquiver(), None, "{case}");
             assert!(
                 w.object_timers
                     .entries()

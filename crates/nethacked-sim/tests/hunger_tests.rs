@@ -121,7 +121,8 @@ fn life_saving_leaves_her_helpless_for_the_turn() {
             .ruleset
             .create_item_record_by_id(ItemKindId::AMULET_OF_LIFE_SAVING, at, Buc::Uncursed)
             .expect("amulet");
-        w.equipment.amulet = Some(w.arena.spawn_item(amulet));
+        let worn_id = w.arena.spawn_item(amulet);
+        w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
         w.player_nutrition = 100;
         w.moveloop.fainted = true;
         let log = lines(&w.end_game(EndHow::Died, Killer::an("jackal")));
@@ -151,7 +152,8 @@ fn the_survived_line_follows_the_saved_death() {
         .ruleset
         .create_item_record_by_id(ItemKindId::AMULET_OF_LIFE_SAVING, at, Buc::Uncursed)
         .expect("amulet");
-    w.equipment.amulet = Some(w.arena.spawn_item(amulet));
+    let worn_id = w.arena.spawn_item(amulet);
+    w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
     w.player_nutrition = -1000;
     for _ in 0..300 {
         let log = wait(&mut w);
@@ -256,7 +258,8 @@ fn life_saving_from_starvation_gives_str_back() {
         .ruleset
         .create_item_record_by_id(ItemKindId::AMULET_OF_LIFE_SAVING, at, Buc::Uncursed)
         .expect("amulet");
-    w.equipment.amulet = Some(w.arena.spawn_item(amulet));
+    let worn_id = w.arena.spawn_item(amulet);
+    w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
     w.player_nutrition = 51;
     wait(&mut w);
     w.player_nutrition = -1000;

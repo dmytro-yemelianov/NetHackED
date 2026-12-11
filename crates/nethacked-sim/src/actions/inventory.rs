@@ -124,12 +124,10 @@ impl SimulationWorld {
                     text: "You cannot drop something you are wearing.".into(),
                 }];
             }
+            self.setnotworn(item_id);
             if let Some(item) = self.arena.items.get_mut(item_id) {
                 item.location = ItemLocation::Floor(player.coord);
                 let name = item.name.clone();
-                if self.wielded_item == Some(item_id) {
-                    self.wielded_item = None;
-                }
                 events.push(GameEvent::ItemDropped {
                     actor: self.player_id,
                     item: item_id,
@@ -246,10 +244,8 @@ impl SimulationWorld {
                     events.push(GameEvent::LogMessage {
                         text: "The magical energies rupture the fabric of space! The bag explodes with a blinding flash!".into(),
                     });
-                    if self.wielded_item == Some(item_id) || self.wielded_item == Some(container_id)
-                    {
-                        self.wielded_item = None;
-                    }
+                    self.setnotworn(item_id);
+                    self.setnotworn(container_id);
                     // pickup.c:2667-2668: an inserted BoH scatters its own contents
                     // first, then the outer bag's (pickup.c:2683).
                     if item.is_bag_of_holding {
@@ -265,14 +261,12 @@ impl SimulationWorld {
                     self.losehp(damage as i32, Killer::an(MAGICAL_EXPLOSION), &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
+                    self.setnotworn(item_id);
                     let frozen = self.corpse_freeze_snapshot(item_id);
                     if let Some(i) = self.arena.items.get_mut(item_id) {
                         i.location = ItemLocation::InContainer(container_id);
                     }
                     self.apply_corpse_freeze_transitions(frozen);
-                    if self.wielded_item == Some(item_id) {
-                        self.wielded_item = None;
-                    }
                     events.push(GameEvent::LogMessage {
                         text: format!("You put the {} into the {}.", item.name, container.name),
                     });

@@ -10,8 +10,9 @@ fn fixture() -> (OwnerBridge, SimulationWorld, nethacked_arena::ItemId) {
     let mut w = SimulationWorld::new_with_seed(724);
     w.hero.skills.skills.clear();
     w.arena.items.clear();
-    w.wielded_item = None;
-    w.equipment = Default::default();
+    w.set_uwep(None);
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     w.unpaid_items.clear();
     w.billing = Default::default();
     let item = w

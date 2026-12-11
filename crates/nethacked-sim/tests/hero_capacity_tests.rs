@@ -59,7 +59,7 @@ fn world() -> SimulationWorld {
     let mut world = SimulationWorld::new_with_seed(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.wielded_item = None;
+    world.set_uwep(None);
     world.arena.actors.get_mut(world.player_id).unwrap().coord = HERE;
     world.level.set_tile(HERE, Tile::Room);
     world.level.set_tile(EAST, Tile::Room);

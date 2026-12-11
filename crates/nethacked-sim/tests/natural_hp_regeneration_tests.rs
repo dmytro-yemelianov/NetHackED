@@ -18,7 +18,7 @@ fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(413);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
-    w.wielded_item = None;
+    w.set_uwep(None);
     w.level.traps.clear();
     w.level.set_tile(HERE, Tile::Room);
     w.level.set_tile(EAST, Tile::Room);

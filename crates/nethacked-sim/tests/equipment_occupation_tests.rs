@@ -32,8 +32,8 @@ fn world() -> SimulationWorld {
     for id in items {
         sim.arena.destroy_item(id);
     }
-    sim.equipment.armor.clear();
-    sim.wielded_item = None;
+    sim.setworn(None, nethacked_sim::WornMask::W_ARMOR);
+    sim.set_uwep(None);
     sim.scheduler.monster_speed = 0;
     sim.scheduler.monster_energy = 0;
     sim.rng = ChaCha8Rng::seed_from_u64(7);
@@ -57,7 +57,7 @@ fn wear(sim: &mut SimulationWorld, id: ItemId) {
     sim.step_player_action(ActionAst::Wear(index(sim, id)));
 }
 fn complete(sim: &mut SimulationWorld) {
-    while sim.equipment.dressing.is_some() {
+    while sim.dressing().is_some() {
         sim.step_player_action(ActionAst::Wait);
     }
 }
@@ -82,8 +82,8 @@ fn released_suit_start_progress_finish_and_remove_cost_three_world_turns() {
     }));
     assert!(!finished(&start));
     assert_eq!(sim.compute_hero_ac(), 8);
-    assert_eq!(sim.equipment.worn(ArmorSlot::Suit), Some(suit));
-    assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 2);
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
+    assert_eq!(sim.dressing().unwrap().turns_left, 2);
     // All commands during negative multi consume waiting time, never execute.
     let coord = sim.hero_coord();
     let progress = sim.step_player_action(ActionAst::Drop(index(&sim, suit)));
@@ -93,7 +93,7 @@ fn released_suit_start_progress_finish_and_remove_cost_three_world_turns() {
         sim.arena.items.get(suit).unwrap().location,
         ItemLocation::CarriedBy(sim.player_id)
     );
-    assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 1);
+    assert_eq!(sim.dressing().unwrap().turns_left, 1);
     let end = sim.step_player_action(ActionAst::Wait);
     assert!(end.contains(&GameEvent::DressingFinished {
         item: suit,
@@ -101,11 +101,11 @@ fn released_suit_start_progress_finish_and_remove_cost_three_world_turns() {
     }));
     assert_eq!(sim.scheduler.turn - turn, 3);
     assert_eq!(nutrition - sim.player_nutrition, 3);
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.dressing().is_none());
     let turn = sim.scheduler.turn;
     sim.step_player_action(ActionAst::Remove(index(&sim, suit)));
     assert_eq!(sim.compute_hero_ac(), 8);
-    assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 2);
+    assert_eq!(sim.dressing().unwrap().turns_left, 2);
     sim.step_player_action(ActionAst::Wait);
     assert_eq!(sim.compute_hero_ac(), 8);
     let end = sim.step_player_action(ActionAst::Wait);
@@ -114,7 +114,7 @@ fn released_suit_start_progress_finish_and_remove_cost_three_world_turns() {
         putting_on: false
     }));
     assert_eq!(sim.compute_hero_ac(), 10);
-    assert_eq!(sim.equipment.worn(ArmorSlot::Suit), None);
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), None);
     assert_eq!(sim.scheduler.turn - turn, 3);
     assert!(!finished(&sim.step_player_action(ActionAst::Wait))); // callback exactly once
 }
@@ -141,7 +141,7 @@ fn cursed_removal_is_zero_time_and_retry_requires_uncursing() {
     assert_eq!(sim.player_nutrition, nutrition);
     assert_eq!(sim.rng.next_u64(), rng.next_u64());
     assert_eq!(sim.compute_hero_ac(), 8);
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.dressing().is_none());
     sim.arena.items.get_mut(suit).unwrap().buc = Buc::Uncursed;
     sim.step_player_action(ActionAst::Remove(index(&sim, suit)));
     complete(&mut sim);
@@ -155,10 +155,10 @@ fn dressing_is_world_turn_owned_even_when_hero_has_two_actions_per_tick() {
     sim.scheduler.hero_speed = 24;
     wear(&mut sim, suit);
     let turn = sim.scheduler.turn;
-    assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 2);
+    assert_eq!(sim.dressing().unwrap().turns_left, 2);
     sim.step_player_action(ActionAst::Wait);
     assert_eq!(sim.scheduler.turn, turn);
-    assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 2);
+    assert_eq!(sim.dressing().unwrap().turns_left, 2);
     complete(&mut sim);
     assert_eq!(sim.scheduler.turn, 4);
 }
@@ -194,7 +194,7 @@ fn owned_overrides_control_delay_ac_and_slot_and_zero_still_spends_one_turn() {
     let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
     wear(&mut sim, suit);
     assert_eq!(sim.compute_hero_ac(), 4);
-    assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 4);
+    assert_eq!(sim.dressing().unwrap().turns_left, 4);
     complete(&mut sim);
     assert_eq!(sim.scheduler.turn, 6);
     let mut sim = world();
@@ -202,7 +202,7 @@ fn owned_overrides_control_delay_ac_and_slot_and_zero_still_spends_one_turn() {
     let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
     let events = sim.step_player_action(ActionAst::Wear(index(&sim, suit)));
     assert!(finished(&events));
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.dressing().is_none());
     assert_eq!(sim.scheduler.turn, 2);
     assert_eq!(sim.compute_hero_ac(), 6);
     let mut sim = world();
@@ -211,7 +211,7 @@ fn owned_overrides_control_delay_ac_and_slot_and_zero_still_spends_one_turn() {
     wear(&mut sim, suit);
     assert_eq!(sim.scheduler.turn, 1);
     assert_eq!(sim.compute_hero_ac(), 10);
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.dressing().is_none());
 }
 #[test]
 fn occupied_suit_actual_cloak_and_invalid_index_refuse_without_spending_time() {
@@ -223,14 +223,17 @@ fn occupied_suit_actual_cloak_and_invalid_index_refuse_without_spending_time() {
     let turn = sim.scheduler.turn;
     wear(&mut sim, other);
     assert_eq!(sim.scheduler.turn, turn);
-    assert_eq!(sim.equipment.worn(ArmorSlot::Suit), Some(suit));
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
     sim.step_player_action(ActionAst::Wear(999));
     assert_eq!(sim.scheduler.turn, turn);
     let cloak = add(&mut sim, ItemKindId::CLOAK_OF_MAGIC_RESISTANCE);
-    sim.equipment.armor.push((ArmorSlot::Cloak, cloak));
+    sim.setworn(
+        Some(cloak),
+        nethacked_sim::worn::armor_mask(ArmorSlot::Cloak),
+    );
     sim.step_player_action(ActionAst::Remove(index(&sim, suit)));
     assert_eq!(sim.scheduler.turn, turn);
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.dressing().is_none());
 }
 #[test]
 fn save_load_mid_don_and_doff_preserves_callback_events_state_and_rng() {
@@ -269,27 +272,31 @@ fn absent_owner_migrates_first_carried_per_slot_but_explicit_empty_does_not() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let first = carried[0];
     let stronger = carried[1];
-    sim.arena.items.get_mut(first).unwrap().name = "leather armor".into();
-    sim.arena.items.get_mut(stronger).unwrap().name = "chain mail".into();
     sim.arena.items.get_mut(stronger).unwrap().enchantment = 5;
     let mut value: serde_json::Value = serde_json::from_str(&sim.to_save_json().unwrap()).unwrap();
-    value.as_object_mut().unwrap().remove("equipment");
+    value.as_object_mut().unwrap().remove("worn");
     let loaded = SimulationWorld::from_save_json(
         &value.to_string(),
         Arc::clone(&sim.ruleset),
         &sim.ruleset_ref,
     )
     .unwrap();
-    assert_eq!(loaded.equipment.worn(ArmorSlot::Suit), Some(first));
-    assert_eq!(loaded.compute_hero_ac(), 8);
-    assert!(loaded.equipment.dressing.is_none());
+    assert_eq!(loaded.worn_in(ArmorSlot::Suit), Some(first));
+    // C a_ac is the kind's (objects[otyp]), never the display name's.
+    let first_kind = loaded
+        .ruleset
+        .item(&loaded.arena.items[first].name)
+        .unwrap();
+    let a_ac = first_kind.armor.as_ref().unwrap().base_ac;
+    assert_eq!(loaded.compute_hero_ac(), 10 - a_ac);
+    assert!(loaded.dressing().is_none());
     let explicit = SimulationWorld::from_save_json(
         &sim.to_save_json().unwrap(),
         Arc::clone(&sim.ruleset),
         &sim.ruleset_ref,
     )
     .unwrap();
-    assert!(explicit.equipment.armor.is_empty());
+    assert!(explicit.worn().armor().next().is_none());
     assert_eq!(explicit.compute_hero_ac(), 10);
 }
 #[test]
@@ -309,8 +316,8 @@ fn relocation_or_destruction_never_leaves_stale_slot_or_callback_references() {
             &sim.ruleset_ref,
         )
         .unwrap();
-        assert!(loaded.equipment.armor.is_empty());
-        assert!(loaded.equipment.dressing.is_none());
+        assert!(loaded.worn().armor().next().is_none());
+        assert!(loaded.dressing().is_none());
         assert_eq!(loaded.compute_hero_ac(), 10);
         assert!(!finished(&loaded.step_player_action(ActionAst::Wait)));
     }
@@ -384,13 +391,13 @@ fn genuine_other_item_theft_interrupts_don_and_doff_asymmetrically_and_allows_re
             putting_on: !removing
         }));
         assert!(!finished(&events));
-        assert!(sim.equipment.dressing.is_none());
+        assert!(sim.dressing().is_none());
         assert_eq!(
             sim.arena.items.get(loot).unwrap().location,
             ItemLocation::CarriedBy(id)
         );
         assert_eq!(
-            sim.equipment.worn(ArmorSlot::Suit),
+            sim.worn_in(ArmorSlot::Suit),
             if removing { Some(suit) } else { None }
         );
         assert_eq!(sim.compute_hero_ac(), if removing { 8 } else { 10 });
@@ -440,7 +447,7 @@ fn slow_hero_counts_world_turns_and_callback_precedes_next_energy_boundary() {
     wear(&mut sim, suit);
     assert_eq!(sim.scheduler.turn, 3);
     assert_eq!(sim.scheduler.hero_energy, 12);
-    assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 1);
+    assert_eq!(sim.dressing().unwrap().turns_left, 1);
     let saved = sim.to_save_json().unwrap();
     let mut loaded =
         SimulationWorld::from_save_json(&saved, Arc::clone(&sim.ruleset), &sim.ruleset_ref)
@@ -449,7 +456,7 @@ fn slow_hero_counts_world_turns_and_callback_precedes_next_energy_boundary() {
     assert_eq!(events, loaded.step_player_action(ActionAst::Wait));
     assert_eq!(sim.scheduler.turn, 5);
     assert_eq!(sim.scheduler.hero_energy, 12);
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.dressing().is_none());
     let tick = events
         .iter()
         .position(|e| *e == GameEvent::TurnAdvanced { turn: 4 })
@@ -473,8 +480,8 @@ fn destroyed_target_after_removal_start_cancels_without_finishing() {
     sim.arena.destroy_item(suit);
     let events = sim.step_player_action(ActionAst::Wait);
     assert!(!finished(&events));
-    assert!(sim.equipment.armor.is_empty());
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.worn().armor().next().is_none());
+    assert!(sim.dressing().is_none());
 }
 
 #[test]
@@ -512,7 +519,7 @@ fn renamed_owned_suit_can_resume_its_custom_delay_after_save() {
             loaded.step_player_action(ActionAst::Wait)
         );
     }
-    assert!(loaded.equipment.dressing.is_none());
+    assert!(loaded.dressing().is_none());
     assert_eq!(loaded.compute_hero_ac(), 4);
     assert_eq!(loaded.scheduler.turn, 6);
     assert_eq!(sim.rng.next_u64(), loaded.rng.next_u64());
@@ -529,7 +536,7 @@ fn genuine_theft_during_a_pending_wait_never_executes_the_requested_move() {
             complete(&mut sim);
             sim.step_player_action(ActionAst::Remove(index(&sim, suit)));
         }
-        assert_eq!(sim.equipment.dressing.as_ref().unwrap().turns_left, 2);
+        assert_eq!(sim.dressing().unwrap().turns_left, 2);
         let id = thief(&mut sim);
         sim.rng = ChaCha8Rng::seed_from_u64(7);
         let coord = sim.hero_coord();
@@ -544,7 +551,7 @@ fn genuine_theft_during_a_pending_wait_never_executes_the_requested_move() {
             putting_on: !removing
         }));
         assert_eq!(
-            sim.equipment.worn(ArmorSlot::Suit),
+            sim.worn_in(ArmorSlot::Suit),
             if removing { Some(suit) } else { None }
         );
     }
@@ -562,8 +569,8 @@ fn theft_of_the_incomplete_suit_unworns_before_transfer_and_clears_owner() {
         actor: id,
         item: suit
     }));
-    assert!(sim.equipment.armor.is_empty());
-    assert!(sim.equipment.dressing.is_none());
+    assert!(sim.worn().armor().next().is_none());
+    assert!(sim.dressing().is_none());
     assert_eq!(
         sim.arena.items.get(suit).unwrap().location,
         ItemLocation::CarriedBy(id)
@@ -587,7 +594,7 @@ fn public_inventory_routes_cannot_remove_a_worn_or_cursed_suit() {
                 sim.arena.items.get_mut(suit).unwrap().buc = Buc::Cursed;
             }
             if route == 3 {
-                sim.hero.quivered_item = Some(suit);
+                sim.set_uquiver(Some(suit));
             } // imported stale selection
             let action = match route {
                 0 => ActionAst::Drop(index(&sim, suit)),
@@ -611,7 +618,7 @@ fn public_inventory_routes_cannot_remove_a_worn_or_cursed_suit() {
             if cost == 0 {
                 assert_eq!(sim.rng.next_u64(), rng.next_u64());
             }
-            assert_eq!(sim.equipment.worn(ArmorSlot::Suit), Some(suit));
+            assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
             assert_eq!(sim.compute_hero_ac(), 8);
             assert_eq!(
                 sim.arena.items.get(suit).unwrap().location,
@@ -623,7 +630,7 @@ fn public_inventory_routes_cannot_remove_a_worn_or_cursed_suit() {
                     | GameEvent::AttackLanded { .. }
                     | GameEvent::DressingStarted { .. }
             )));
-            assert!(sim.equipment.dressing.is_none());
+            assert!(sim.dressing().is_none());
         }
     }
 }
@@ -633,18 +640,18 @@ fn wearing_clears_weapon_and_preexisting_quiver_then_fire_cannot_eject_the_suit(
     let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
     sim.step_player_action(ActionAst::Wield(index(&sim, suit)));
     sim.step_player_action(ActionAst::Quiver(suit));
-    assert_eq!(sim.wielded_item, Some(suit));
-    assert_eq!(sim.hero.quivered_item, Some(suit));
+    assert_eq!(sim.uwep(), Some(suit));
+    assert_eq!(sim.uquiver(), Some(suit));
     wear(&mut sim, suit);
     complete(&mut sim);
-    assert_eq!(sim.wielded_item, None);
-    assert_eq!(sim.hero.quivered_item, None);
+    assert_eq!(sim.uwep(), None);
+    assert_eq!(sim.uquiver(), None);
     let turn = sim.scheduler.turn;
     let mut rng = sim.rng.clone();
     sim.step_player_action(ActionAst::Fire(nethacked_sim::Direction::East));
     assert_eq!(sim.scheduler.turn, turn);
     assert_eq!(sim.rng.next_u64(), rng.next_u64());
-    assert_eq!(sim.equipment.worn(ArmorSlot::Suit), Some(suit));
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
     assert_eq!(
         sim.arena.items.get(suit).unwrap().location,
         ItemLocation::CarriedBy(sim.player_id)
@@ -724,7 +731,10 @@ fn high_mc_does_not_block_theft_and_source_draws_exclude_covered_cloak() {
         rs.mechanics.clone(),
     ));
     let cloak = add(&mut sim, ItemKindId::CLOAK_OF_PROTECTION);
-    sim.equipment.armor.push((ArmorSlot::Cloak, cloak));
+    sim.setworn(
+        Some(cloak),
+        nethacked_sim::worn::armor_mask(ArmorSlot::Cloak),
+    );
     assert_eq!(
         sim.ruleset
             .item("cloak of protection")
@@ -751,8 +761,8 @@ fn high_mc_does_not_block_theft_and_source_draws_exclude_covered_cloak() {
     }));
     assert_eq!(sim.rng.next_u64(), expected.next_u64());
     assert!(sim.arena.actors.get(id).unwrap().is_fleeing);
-    assert_eq!(sim.equipment.worn(ArmorSlot::Cloak), Some(cloak));
-    assert_eq!(sim.equipment.worn(ArmorSlot::Suit), None);
+    assert_eq!(sim.worn_in(ArmorSlot::Cloak), Some(cloak));
+    assert_eq!(sim.worn_in(ArmorSlot::Suit), None);
 }
 
 #[test]

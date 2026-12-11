@@ -299,6 +299,17 @@ def render_items(objs, arts, colors, skill_vars):
             "/// negates it (ammunition and missiles); `None` is `P_NONE`.\n"
             "pub static ITEM_SKILL_IDS: &[Option<(nethacked_types::Skill, bool)>] = &[\n"
             + "".join(item_skill_id(r[2], skill_vars) for r in rows) + "];\n"
+            + "\n/// C `objects[].oc_big` by id (an artifact: its base object's): `oc_bimanual`\n"
+            "/// for weapons and tools, `oc_bulky` for armor (objclass.h).\n"
+            "pub static ITEM_BIG: &[bool] = &[\n"
+            + "".join(f"    {str('bimanual' in r[2].get('flags', [])).lower()},\n" for r in rows) + "];\n"
+            + "\n/// C `objects[].oc_oc1` by id (an artifact: its base object's): `oc_hitbon`\n"
+            "/// for weapons (objclass.h:100), `a_ac` for armor.\n"
+            "pub static ITEM_OC1: &[i8] = &[\n"
+            + "".join(f"    {r[2]['oc1']},\n" for r in rows) + "];\n"
+            + "\n/// C `objects[].oc_material` by id (objclass.h:82; an artifact: its base object's).\n"
+            "pub static ITEM_MATERIALS: &[Material] = &[\n"
+            + "".join(f"    Material::{camel_c(r[2]['material'])},\n" for r in rows) + "];\n"
             + color_table("ITEM_COLORS", "C `objects[].oc_color` (an artifact: its base object's)",
                           [r[2] for r in rows], colors))
 
