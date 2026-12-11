@@ -8,7 +8,9 @@ const ROWNO = 21;
 // Start on the hero, as C getpos does.
 export function cursorStart() {
   loadScreen();
-  state.cursor = { x: 1, y: 1 };
+  // A hidden hero has no Hero cell: C getpos still starts at u.ux, u.uy.
+  const at = JSON.parse(state.session.get_observation_json()).player_coord;
+  state.cursor = { x: at.x, y: at.y };
   state.screen.forEach((row, y) =>
     row.forEach((cell, x) => {
       if (cell[1] === 'Hero') state.cursor = { x, y };
