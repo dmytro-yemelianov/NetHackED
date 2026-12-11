@@ -32,7 +32,7 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | T2 | terminal | Sonnet | done | 04fb881 | status lines, end flow, record, dumplog, `^C` quits; death run not seen in a pty |
 | W2 | browser | Sonnet | done | e7216df | engine status lines, end flow, record in localStorage, `#quit`; checked in a browser by the orchestrator |
 | Gate 2 | | | done | cdcc1c5 | merged · `act` split · Cw 6e8aa01 · pushed · CI green (run 48672701051) |
-| R | | Fable | running | | Workflow: 5 area reviewers, each finding refuted by a second agent |
+| R | | Fable | running | | Workflow review: 36 findings, 32 confirmed by a second agent (5 high); repairs running in sim (12), agent (11), terminal (3), browser (7) |
 | V | orchestrator | | todo | | release v0.5.0 |
 
 ## Open, for later milestones
