@@ -299,4 +299,26 @@ mod tests {
         draw_map(&mut out, &screen(), (0, 0), (40, 10), None).unwrap();
         assert!(!out.is_empty());
     }
+
+    #[test]
+    fn warning_digits_take_the_engine_colours() {
+        // A1: levels 0-5 are coloured [15, 1, 1, 1, 5, 13].
+        let want = [
+            Color::White,
+            Color::DarkRed,
+            Color::DarkRed,
+            Color::DarkRed,
+            Color::DarkMagenta,
+            Color::Magenta,
+        ];
+        for (i, (index, color)) in [15u8, 1, 1, 1, 5, 13].into_iter().zip(want).enumerate() {
+            let c = Cell {
+                ch: char::from(b'0' + i as u8),
+                kind: CellKind::Warning,
+                color: index,
+            };
+            assert_eq!(style_for(&c).foreground_color, Some(color));
+            assert!(!style_for(&c).attributes.has(Attribute::Dim));
+        }
+    }
 }

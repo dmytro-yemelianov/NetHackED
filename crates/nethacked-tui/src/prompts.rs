@@ -41,16 +41,35 @@ pub enum PromptStep {
     Ignore,
 }
 
-/// C `getobj`, `getdir`, `yn_function` keys. A `Text` prompt is answered by
-/// the line editor, not by one key; a `Position` prompt by `cursor.rs`; a menu
-/// of mode `Any` cancels.
+/// What the user has typed so far into the current prompt: the digits before
+/// an item letter (C `getobj`'s count) and the rows ticked in a pick-any menu.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct PromptInput {
+    pub count: u32,
+    pub picked: Vec<bool>,
+}
+
+/// C `parse`'s cap on a typed count (`LARGEST_INT`).
+const LARGEST_INT: u32 = 32767;
+
+/// C `getobj`, `getdir`, `yn_function` keys, with no state: a count or a tick
+/// is lost. A `Text` prompt is answered by the line editor, not by one key; a
+/// `Position` prompt by `cursor.rs`.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
+    answer_for_input(kind, key, &mut PromptInput::default())
+}
+
+/// `answer_for_key` with the prompt's typed state. Digits before an item
+/// letter send `Answer::ItemCount`; in a pick-any menu a row's key ticks it
+/// and Enter sends the ticked rows.
+pub fn answer_for_input(kind: &PromptKind, key: KeyEvent, input: &mut PromptInput) -> PromptStep {
     if key.code == KeyCode::Esc {
         return PromptStep::Answer(Answer::Cancel);
     }
     let c = key_char(key);
     match kind {
-        PromptKind::Item { .. } => item_step(c),
+        PromptKind::Item { .. } => item_input_step(key, c, input),
         PromptKind::Direction => direction_step(c),
         PromptKind::YesNo { choices } => match c.filter(|c| choices.contains(*c)) {
             Some(c) => PromptStep::Answer(Answer::YesNo(c)),
@@ -62,9 +81,70 @@ pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
             items,
             mode: MenuMode::One,
         } => menu_step(items, c),
+        PromptKind::Menu {
+            items,
+            mode: MenuMode::Any,
+        } => pick_any_step(items, key, c, input),
         // A page is drawn by the app (`modals::show_page`); the answer is Cancel.
-        PromptKind::Menu { .. } | PromptKind::Page { .. } => PromptStep::Answer(Answer::Cancel),
+        PromptKind::Page { .. } => PromptStep::Answer(Answer::Cancel),
     }
+}
+
+/// C `getobj`: digits build a count, Backspace takes one off, a letter ends it.
+fn item_input_step(key: KeyEvent, c: Option<char>, input: &mut PromptInput) -> PromptStep {
+    if key.code == KeyCode::Backspace {
+        input.count /= 10;
+        return PromptStep::Ignore;
+    }
+    if let Some(d) = c.and_then(|c| c.to_digit(10)) {
+        input.count = (input.count * 10 + d).min(LARGEST_INT);
+        return PromptStep::Ignore;
+    }
+    match item_step(c) {
+        PromptStep::Answer(Answer::Item(l)) if input.count > 0 && l.is_ascii_alphabetic() => {
+            PromptStep::Answer(Answer::ItemCount(l, input.count))
+        }
+        step => step,
+    }
+}
+
+/// A pick-any menu (tty `PICK_ANY`): a row's key ticks it, `.` ticks every row
+/// that can be picked, `-` clears, Enter or space sends the ticked rows.
+fn pick_any_step(
+    items: &[MenuItem],
+    key: KeyEvent,
+    c: Option<char>,
+    input: &mut PromptInput,
+) -> PromptStep {
+    input.picked.resize(items.len(), false);
+    if key.code == KeyCode::Enter {
+        return PromptStep::Answer(Answer::Menu(ticked(&input.picked)));
+    }
+    let Some(c) = c else {
+        return PromptStep::Ignore;
+    };
+    if let Some(i) = items.iter().position(|item| item.keys.contains(c)) {
+        input.picked[i] = !input.picked[i];
+        return PromptStep::Ignore;
+    }
+    match c {
+        ' ' => PromptStep::Answer(Answer::Menu(ticked(&input.picked))),
+        '.' => {
+            for (on, item) in input.picked.iter_mut().zip(items) {
+                *on = !item.keys.is_empty();
+            }
+            PromptStep::Ignore
+        }
+        '-' => {
+            input.picked.fill(false);
+            PromptStep::Ignore
+        }
+        _ => PromptStep::Ignore,
+    }
+}
+
+fn ticked(picked: &[bool]) -> Vec<usize> {
+    (0..picked.len()).filter(|i| picked[*i]).collect()
 }
 
 /// A menu that takes one item: any character in an item's `keys` picks it.
@@ -228,5 +308,110 @@ mod tests {
         for (key, dir) in nethacked_data::commands::DIRECTION_KEYS {
             assert_eq!(direction_step(Some(*key)), answer(Answer::Direction(*dir)));
         }
+    }
+
+    fn input_step(kind: &PromptKind, keys: &[KeyEvent], input: &mut PromptInput) -> PromptStep {
+        keys.iter()
+            .map(|key| answer_for_input(kind, *key, input))
+            .last()
+            .unwrap()
+    }
+
+    #[test]
+    fn digits_before_an_item_letter_send_the_count() {
+        let mut input = PromptInput::default();
+        let keys = [k('1'), k('2'), k('d')];
+        assert_eq!(
+            input_step(&item(), &keys, &mut input),
+            answer(Answer::ItemCount('d', 12))
+        );
+    }
+
+    #[test]
+    fn backspace_takes_a_digit_off_the_count() {
+        let mut input = PromptInput::default();
+        let keys = [k('1'), k('2'), code(KeyCode::Backspace), k('d')];
+        assert_eq!(
+            input_step(&item(), &keys, &mut input),
+            answer(Answer::ItemCount('d', 1))
+        );
+    }
+
+    #[test]
+    fn no_digits_is_a_plain_item_and_zero_is_no_count() {
+        let mut input = PromptInput::default();
+        assert_eq!(
+            input_step(&item(), &[k('d')], &mut input),
+            answer(Answer::Item('d'))
+        );
+        let mut input = PromptInput::default();
+        assert_eq!(
+            input_step(&item(), &[k('0'), k('d')], &mut input),
+            answer(Answer::Item('d'))
+        );
+    }
+
+    #[test]
+    fn a_count_is_capped_like_c() {
+        let mut input = PromptInput::default();
+        let keys = [k('9'), k('9'), k('9'), k('9'), k('9'), k('9'), k('a')];
+        assert_eq!(
+            input_step(&item(), &keys, &mut input),
+            answer(Answer::ItemCount('a', 32767))
+        );
+    }
+
+    fn any_menu() -> PromptKind {
+        let row = |text: &str, keys: &str| MenuItem {
+            text: text.into(),
+            keys: keys.into(),
+        };
+        PromptKind::Menu {
+            items: vec![
+                row("Armor", ""),
+                row("leather armor", "a["),
+                row("ring", "b="),
+            ],
+            mode: MenuMode::Any,
+        }
+    }
+
+    #[test]
+    fn pick_any_menu_ticks_rows_and_sends_them_on_enter() {
+        let mut input = PromptInput::default();
+        let keys = [k('a'), k('b'), k('a'), code(KeyCode::Enter)];
+        assert_eq!(
+            input_step(&any_menu(), &keys, &mut input),
+            answer(Answer::Menu(vec![2]))
+        );
+    }
+
+    #[test]
+    fn pick_any_menu_cannot_pick_a_row_without_keys() {
+        let mut input = PromptInput::default();
+        let keys = [k(' ')];
+        assert_eq!(
+            input_step(&any_menu(), &keys, &mut input),
+            answer(Answer::Menu(vec![]))
+        );
+        let mut input = PromptInput::default();
+        let keys = [k('.'), code(KeyCode::Enter)];
+        assert_eq!(
+            input_step(&any_menu(), &keys, &mut input),
+            answer(Answer::Menu(vec![1, 2]))
+        );
+    }
+
+    #[test]
+    fn one_of_menu_cannot_pick_a_row_without_keys() {
+        let menu = PromptKind::Menu {
+            items: vec![MenuItem {
+                text: "Fighting Skills".into(),
+                keys: String::new(),
+            }],
+            mode: MenuMode::One,
+        };
+        assert_eq!(answer_for_key(&menu, k('a')), PromptStep::Ignore);
+        assert_eq!(answer_for_key(&menu, k(' ')), PromptStep::Ignore);
     }
 }
