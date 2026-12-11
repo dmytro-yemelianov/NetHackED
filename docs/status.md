@@ -9,25 +9,30 @@ Reports: `~/.cache/nethacked-m3/reports/`.
 | Slice | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
 | P | orchestrator | Opus | done | | spec and plan reviewed (103 confirmed, fixed in e2eeb62); owner decisions 6940394; worktrees |
-| X0 | sim | Opus | todo | | extraction, actions, seams; goldens unchanged |
-| X1 | sim | Opus | todo | | starting kits and gold as C; after X0 |
-| S1 | sim | Opus | todo | | property model; after X1 |
-| A0 | agent | Opus | todo | | commands and keymap; after X0 |
-| O2 | oracle | Opus | todo | | 13 traces |
-| Gate 0 | | | todo | | merged · Cw · pushed · CI · next-wave cards re-checked |
-| S2 | sim | Opus | todo | | worn state, AC and MC |
-| S3 | sim | Opus | todo | | wear and take off armor |
-| S4 | sim | Opus | todo | | rings, amulets, eyewear |
-| K1 | weapons | Opus | todo | | weapon skills; after X1 |
-| K2 | weapons | Opus | todo | | wielding; after S2 |
-| A1 | agent | Opus | todo | | wear, put on, take off all, see-worn; after S4 |
+| X0 | sim | Opus | done | f365f55 | extraction, actions, seams; 1680/0; goldens unchanged; engine has 9 of 13 roles |
+| X1 | sim | Opus | done | cef4f66 | C kits, gold and worn/wielded items for 9 roles; all goldens moved (revert restores 16 values); 14 sim fixtures recompute AC (review) |
+| S1 | sim | Opus | done | f60b80e | C's `u.uprops` and the youprop.h predicates; property timeouts; goldens moved (Monk Fast, Valkyrie cold res from XL1; revert restores 16) |
+| A0 | agent | Opus | done | 8574716 | C keys for x, X, t, A, #enhance, see-worn; ring-hand question; `w -`/`Q -`; 1685/0; goldens unchanged; no count in item answers yet (A2) |
+| O2 | oracle | Opus | done | 0ddee25 | 21 traces; `#enhance` trace stops at the menu (driver cannot pick a row) → O2b |
+| O2b | oracle | Opus | done | 31f7548 | driver picks menu rows; `enhance` trace reaches "You are now more skilled in spear."; other 48 traces unchanged |
+| T-C | clusters | Opus | done | c7cc3a8 | 1,437 unported fns in 317 clusters (481 unassigned); M3 cards miss 100 tied fns (e.g. `Armor_off`, `take_off`, `setuwep`): input to the Gate 0 card re-check |
+| T-S | skeleton | Opus | done | 75998b3 | skeleton fixes ~half of a port's lines; 20 C divergences in 8 old ports (7 live), logged in findings.md; now a worker rule |
+| T-M | skeleton | Opus | done | | C→Rust expression map: skeletons emit engine Rust instead of `todo!` where every atom maps; measured; f425884 (Sonnet restart): 1183 map entries, `todo!` 4241→3408 on the 120-fn sample, 62/63 matches on 8 hand ports, 1 port bug (F46) |
+| B1 | fixes | Opus | done | f97281d | `peace_minded` Erinys and minion steps as C; bestiary-combat goldens moved (3 roles, cause proven by revert); `u.ualign.abuse` untracked (F24) |
+| Gate 0 | | | done | | merged · Cw · pushed · CI · next-wave cards re-checked |
+| S2 | sim | Opus | done | d90ee76 | C's `worn[]` with `setworn`, `find_ac`, `magic_negation`; Death's touch and free action; two traces replay; combat goldens moved (poison text, Death's touch; proven) |
+| S3 | sim | Opus | running | | wear and take off armor; batch Wear (S3→S4) |
+| S4 | sim | Opus | running | | rings, amulets, eyewear; batch Wear |
+| K1 | weapons | Opus | done | 3231c5e | C skills over the real pack, practice, `#enhance` in the engine, `hitval`/`dmgval`; `enhance` trace replays; goldens moved (bare hands, blessed vs undead, two-hander dice; revert restores 16) |
+| K2 | weapons | Opus | running | | wielding; batch Weapons (K2→K3), after S2 |
+| A1 | agent | Opus | todo | | wear, put on, take off all, see-worn; batch Commands (A1→A2), after gate 1 |
 | T1 | terminal | Sonnet | todo | | wear and put on; after A1 |
 | W1 | browser | Sonnet | todo | | wear and put on; after A1 |
 | Gate 1 | | | todo | | merged · Cw · pushed · CI · next-wave cards re-checked |
-| S5 | sim | Opus | todo | | property effects |
-| S6 | sim | Opus | todo | | encumbrance |
-| K3 | weapons | Opus | todo | | throwing and firing |
-| A2 | agent | Opus | todo | | #enhance, throw, fire, questions; after K3 and S6 |
+| S5 | effects | Opus | running | | property effects; batch Effects (S5→S6), parallel to Wear |
+| S6 | effects | Opus | running | | encumbrance; batch Effects |
+| K3 | weapons | Opus | running | | throwing and firing; batch Weapons |
+| A2 | agent | Opus | todo | | #enhance, throw, fire, questions; batch Commands |
 | T2 | terminal | Sonnet | todo | | weapons; after A2 |
 | W2 | browser | Sonnet | todo | | weapons; after A2 |
 | Gate 2 | | | todo | | merged · Cw · pushed · CI |
