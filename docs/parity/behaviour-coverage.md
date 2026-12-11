@@ -14,7 +14,7 @@ judged in the other parity tables.
 | Objects: scrolls | 23 | 4 | 17% |
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 1 | 3% |
-| Objects: amulets | 13 | 5 | 38% |
+| Objects: amulets | 13 | 6 | 46% |
 | Objects: tools | 50 | 11 | 22% |
 
 ## Attack types (AT_*)
@@ -274,7 +274,7 @@ judged in the other parity tables.
 | `AMULET_OF_CHANGE` | amulet of change | ❌ |
 | `AMULET_OF_UNCHANGING` | amulet of unchanging | ❌ |
 | `AMULET_OF_REFLECTION` | amulet of reflection | ✅ |
-| `AMULET_OF_MAGICAL_BREATHING` | amulet of magical breathing | ❌ |
+| `AMULET_OF_MAGICAL_BREATHING` | amulet of magical breathing | ✅ |
 | `AMULET_OF_GUARDING` | amulet of guarding | ✅ |
 | `AMULET_OF_FLYING` | amulet of flying | ❌ |
 | `FAKE_AMULET_OF_YENDOR` | cheap plastic imitation of the Amulet of Yendor | ✅ |

@@ -9,25 +9,25 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 206 | 100 |
+| all | 5099 | 1661 | 207 | 102 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 48 | 14 |
+| combat | 251 | 169 | 48 | 13 |
 | hero | 229 | 90 | 19 | 12 |
-| interface | 1620 | 233 | 26 | 15 |
+| interface | 1620 | 233 | 27 | 16 |
 | items | 1303 | 541 | 67 | 33 |
 | levelgen | 586 | 122 | 4 | 3 |
 | monsters | 462 | 184 | 18 | 10 |
-| world | 648 | 322 | 24 | 13 |
+| world | 648 | 322 | 24 | 15 |
 
 ## By file
 
 | File | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|---:|
-| allmain.c | interface | 16 | 9 | 9 | 5 |
+| allmain.c | interface | 16 | 9 | 9 | 6 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 0 | 0 |
 | artifact.c | items | 76 | 23 | 1 | 0 |
@@ -58,7 +58,7 @@ Referenced is not the same as ported exactly.
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 10 | 3 |
 | end.c | interface | 29 | 9 | 4 | 3 |
-| engrave.c | world | 34 | 14 | 3 | 1 |
+| engrave.c | world | 34 | 14 | 3 | 2 |
 | exper.c | hero | 9 | 4 | 4 | 1 |
 | explode.c | combat | 8 | 5 | 0 | 0 |
 | extralev.c | levelgen | 6 | 6 | 0 | 0 |
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 0 | 0 |
 | getpos.c | interface | 22 | 3 | 0 | 0 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 8 | 4 |
+| hack.c | world | 95 | 45 | 8 | 5 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |
@@ -120,7 +120,7 @@ Referenced is not the same as ported exactly.
 | rnd.c | interface | 15 | 4 | 3 | 3 |
 | role.c | hero | 47 | 12 | 0 | 0 |
 | rumors.c | interface | 17 | 5 | 0 | 0 |
-| save.c | interface | 26 | 5 | 1 | 1 |
+| save.c | interface | 26 | 5 | 2 | 1 |
 | selvar.c | interface | 26 | 5 | 0 | 0 |
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
@@ -142,7 +142,7 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 1 | 1 |
 | u_init.c | hero | 17 | 6 | 2 | 2 |
-| uhitm.c | combat | 102 | 80 | 41 | 9 |
+| uhitm.c | combat | 102 | 80 | 41 | 8 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |
