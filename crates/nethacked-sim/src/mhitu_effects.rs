@@ -3,10 +3,11 @@
 //! care (the `mdef == &gy.youmonst` branch of C uhitm.c mhitm_ad_heal).
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_data::RoleId;
+use nethacked_data::{item_skill, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
+use crate::actions::equipment::resolve_item_def;
 use crate::ad_effects::HeroAttackEffect;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -27,7 +28,7 @@ impl SimulationWorld {
     }
 
     /// C `mhitm_ad_heal` on the hero: a nurse heals a hero who wields no
-    /// weapon and wears no armour (and may raise her maximum HP, then
+    /// weapon or weapon-tool and wears no armour (and may raise her maximum HP, then
     /// leave or flee); otherwise a Healer is asked to cooperate every fifth
     /// turn. A cancelled nurse, or one hitting a cockatrice-formed hero, is
     /// an ordinary hit. Curing sickness is not modelled (no Sick, M7).
@@ -115,11 +116,20 @@ impl SimulationWorld {
         goaway
     }
 
-    /// C's nurse check: no weapon wielded, no armour worn. Weapon-tools
-    /// (C `is_weptool`) need the objects' skills, which the data lacks.
+    /// C's nurse check: no weapon or weapon-tool (C `is_weptool`: a tool
+    /// with an `oc_skill`, such as a pick-axe or a unicorn horn) wielded,
+    /// no armour worn.
+    // C: uhitm.c mhitm_ad_heal
     fn hero_bare_for_nurse(&self) -> bool {
         let weapon = self.wielded_item.and_then(|id| self.arena.items.get(id));
-        let armed = weapon.is_some_and(|w| w.class == ItemClass::Weapon);
+        let armed = weapon.is_some_and(|w| match w.class {
+            ItemClass::Weapon => true,
+            ItemClass::Tool => resolve_item_def(w, &self.ruleset)
+                .and_then(|def| def.id)
+                .and_then(item_skill)
+                .is_some(),
+            _ => false,
+        });
         !armed && self.equipment.armor.is_empty()
     }
 

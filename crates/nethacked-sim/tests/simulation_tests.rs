@@ -4512,7 +4512,7 @@ fn test_player_nutrition_json_compat_and_negative() {
     let restored: SimulationWorld = serde_json::from_str(&json).expect("positive loads");
     assert_eq!(restored.player_nutrition, 900);
 
-    // Negative nutrition round-trips and maps to Fainting/Starved by C rules.
+    // Negative nutrition round-trips and maps to Fainting by C rules.
     let mut sim = sim;
     sim.player_nutrition = -50;
     let restored: SimulationWorld =
@@ -4522,12 +4522,11 @@ fn test_player_nutrition_json_compat_and_negative() {
         restored.hunger_state(),
         nethacked_sim::HungerState::Fainting
     );
-    // C newuhs: starved below -(100 + 10 * ACURR(A_CON)).
+    // C u.uhs is STARVED only on newuhs's death path (eat.c:3437), not for
+    // a live hero below -(100 + 10 * ACURR(A_CON)).
     let con = sim.progress.attr_base[nethacked_sim::progress::A_CON];
-    sim.player_nutrition = -(100 + 10 * con);
+    sim.player_nutrition = -(101 + 10 * con);
     assert_eq!(sim.hunger_state(), nethacked_sim::HungerState::Fainting);
-    sim.player_nutrition -= 1;
-    assert_eq!(sim.hunger_state(), nethacked_sim::HungerState::Starved);
 }
 
 /// Kill the configured class nemesis on the Quest goal level for `role` and

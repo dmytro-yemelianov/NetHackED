@@ -399,16 +399,16 @@ impl SimulationWorld {
             self.arena.destroy_item(id);
         }
         self.adjattrib_into(crate::attributes::Attr::Con, -1, 1, events);
-        self.savelife(how);
+        self.savelife(how, events);
     }
 
     /// C `savelife(how)` (end.c): HP back to `50 + 10 * (Con / 2)` within a
     /// maximum of at least `max(level, 10)`, both forms when polymorphed,
-    /// hunger reset below 500 nutrition or after choking, and the hero
+    /// `init_uhunger` below 500 nutrition or after choking, and the hero
     /// helpless for the rest of the turn (`multi = -1`) with its
     /// `nomovemsg` and `multi_reason`. Not modelled: the sickness cure (no
     /// Sick, M7), `context.move = 0` and releasing a holder (no `u.ustuck`).
-    fn savelife(&mut self, how: EndHow) {
+    fn savelife(&mut self, how: EndHow, events: &mut Vec<GameEvent>) {
         let givehp = 50 + 10 * (self.hero_attr(A_CON) / 2);
         let Some(p) = self.arena.actors.get_mut(self.player_id) else {
             return;
@@ -433,8 +433,7 @@ impl SimulationWorld {
         p.max_hp = max_hp.max(0) as u32;
         p.is_dead = false;
         if self.player_nutrition < 500 || how == EndHow::Choking {
-            self.player_nutrition = 900; // C init_uhunger
-            self.moveloop.fainted = false;
+            self.init_uhunger(events);
         }
         let why = if self.role_id == Some(nethacked_data::RoleId::Tourist) {
             MultiReason::ToyedWithByFate

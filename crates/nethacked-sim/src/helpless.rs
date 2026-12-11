@@ -83,12 +83,21 @@ impl SimulationWorld {
     }
 
     /// C `nomul(-turns)` whose `nomovemsg` is "You wake up." or, with
-    /// `can_move_again`, `You_can_move_again`, for no reason the engine names.
+    /// `can_move_again`, `You_can_move_again`, for no reason the engine
+    /// names. Unless a longer helplessness is under way (C `multi < nval`),
+    /// `multi = -turns` ends a count, as the interruption it is, and sleep
+    /// (`u.usleep = 0`).
+    // C: hack.c nomul
     pub(crate) fn nomul_wake(&mut self, turns: u32, can_move_again: bool) {
-        self.hero.afflictions.transient.helpless = turns;
-        self.moveloop.can_move_again = can_move_again;
-        self.moveloop.nomovemsg = None;
-        self.moveloop.multi_reason = None;
+        let ml = &mut self.moveloop;
+        let helpless = &mut self.hero.afflictions.transient.helpless;
+        if *helpless <= turns {
+            *helpless = turns;
+            (ml.multi, ml.interrupted, ml.usleep) = (0, true, false);
+        }
+        ml.can_move_again = can_move_again;
+        ml.nomovemsg = None;
+        ml.multi_reason = None;
     }
 
     /// C `fall_asleep(-turns, wakeup_msg)`: the hero stops, sleeps (a
@@ -103,7 +112,6 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         self.stop_occupation(events);
-        let turns = self.hero.afflictions.transient.helpless.max(turns);
         self.nomul_wake(turns, !wakeup_msg);
         self.moveloop.multi_reason = Some(MultiReason::Sleeping);
         self.moveloop.usleep = true;

@@ -5,12 +5,12 @@
 //! dobuzz), gaze (mhitu.c gazemu), theft (steal.c steal) and spells
 //! (mcastu.c castmu). The draws are C's, from a tape.
 
-use nethacked_arena::{ActorId, ActorSex};
-use nethacked_data::{create_monster_record, MonsterSpeciesId, RoleId};
+use nethacked_arena::{ActorId, ActorSex, ItemLocation};
+use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_types::{
-    Alignment, Attack, AttackType, BranchId, Coord, DamageType, GazeType, Locale, MonsterSpell,
-    Tile,
+    Alignment, Attack, AttackType, BranchId, Buc, Coord, DamageType, GazeType, Locale,
+    MonsterSpell, Tile,
 };
 
 use crate::actions::stairs::SANCTUM_DEPTH;
@@ -189,6 +189,49 @@ fn a_nurse_heals_a_bare_hero_and_exercises_str_and_con() {
     assert_eq!((exe(&w, Attr::Str), exe(&w, Attr::Con)), (1, 0));
 }
 
+/// C uhitm.c mhitm_ad_heal: a wielded weapon-tool (obj.h `is_weptool`, a
+/// tool with an `oc_skill`) arms the hero, so the nurse hits as any
+/// monster; a tool without a skill does not.
+#[test]
+fn a_nurse_hits_a_hero_wielding_a_weapon_tool() {
+    for kind in [
+        ItemKindId::PICK_AXE,
+        ItemKindId::UNICORN_HORN,
+        ItemKindId::GRAPPLING_HOOK,
+    ] {
+        let mut w = world();
+        let nurse = spawn(&mut w, MonsterSpeciesId::NURSE, 1);
+        let at = ItemLocation::CarriedBy(w.player_id);
+        let tool = w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed);
+        w.wielded_item = Some(w.arena.spawn_item(tool.expect("tool")));
+        w.attach_tape(Vec::new());
+        let (log, effect) = hit(&mut w, nurse, DamageType::Heal);
+        assert!(log.is_empty(), "{kind:?}: {log:?}");
+        assert_eq!(
+            (effect.damage, effect.attacker_done),
+            (4, false),
+            "{kind:?}"
+        );
+    }
+    let mut w = world();
+    let nurse = spawn(&mut w, MonsterSpeciesId::NURSE, 1);
+    let at = ItemLocation::CarriedBy(w.player_id);
+    let towel = w
+        .ruleset
+        .create_item_record_by_id(ItemKindId::TOWEL, at, Buc::Uncursed);
+    w.wielded_item = Some(w.arena.spawn_item(towel.expect("towel")));
+    w.attach_tape(tape(
+        "rng rnd(7)=1 @mhitm_ad_heal uhitm.c:4334\n\
+         rng rn2(7)=1 @mhitm_ad_heal uhitm.c:4335\n\
+         rng rn2(3)=1 @mhitm_ad_heal uhitm.c:4348\n\
+         rng rn2(3)=1 @mhitm_ad_heal uhitm.c:4350\n\
+         rng rn2(33)=5 @mhitm_ad_heal uhitm.c:4361",
+    ));
+    let (log, _) = hit(&mut w, nurse, DamageType::Heal);
+    assert_eq!(w.tape_left(), 0);
+    assert_eq!(log, ["The nurse hits!  (I hope you don't mind.)"]);
+}
+
 #[test]
 fn a_nurse_goes_away_on_rn2_13() {
     let mut w = world();
@@ -282,6 +325,35 @@ fn a_confusing_gaze_stops_the_occupation() {
         "{events:?}"
     );
     assert!(w.moveloop.occupation.is_none());
+}
+
+/// C nomul(-n) (hack.c): the freeze overwrites a count, so the hit's
+/// stop_occupation (whose nomul(0) returns for a helpless hero) is the
+/// only "You stop searching.".
+#[test]
+fn a_freeze_ends_a_counted_search_once() {
+    let mut w = world();
+    let ghoul = spawn(&mut w, MonsterSpeciesId::GHOUL, 1);
+    searching(&mut w);
+    w.moveloop.multi = 39;
+    w.attach_tape(tape(
+        "rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446\n\
+         rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87\n\
+         rng rnd(10)=2 @mhitm_ad_plys uhitm.c:3456\n\
+         rng rn2(2)=1 @exercise attrib.c:509",
+    ));
+    let (mut log, _) = hit(&mut w, ghoul, DamageType::Paralyze);
+    let mut events = Vec::new();
+    w.attacked_hero(w.player_id, &mut events); // C hitmu's stop_occupation
+    assert_eq!(w.tape_left(), 0);
+    assert_eq!((w.moveloop.multi, w.interrupted()), (0, true));
+    // Frozen, the next hit neither freezes nor stops anything.
+    w.attach_tape(Vec::new());
+    log.extend(hit(&mut w, ghoul, DamageType::Paralyze).0);
+    w.attacked_hero(w.player_id, &mut events);
+    log.extend(lines(&events));
+    let stops = log.iter().filter(|l| *l == "You stop searching.").count();
+    assert_eq!(stops, 1, "{log:?}");
 }
 
 #[test]

@@ -40,6 +40,12 @@ pub struct MoveLoop {
     pub multi_reason: Option<crate::helpless::MultiReason>,
     /// C `u.uhs == FAINTED`: fainted from hunger, until `unfaint`.
     pub fainted: bool,
+    /// C `u.uhs == STARVED`: starved to death, until life saving's
+    /// `init_uhunger`.
+    pub starved: bool,
+    /// C `newuhs`'s `save_hs` while `saved_hs`: the hunger state a meal
+    /// began in, compared at its end.
+    pub save_hs: Option<nethacked_core::HungerState>,
     /// C `u.usleep != 0`: put to sleep (`fall_asleep`), until `unmul`.
     pub usleep: bool,
 }

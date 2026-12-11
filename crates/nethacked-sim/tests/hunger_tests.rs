@@ -2,8 +2,10 @@
 //! helplessness life saving leaves (C end.c savelife; hack.c unmul).
 
 use nethacked_arena::ItemLocation;
+use nethacked_sim::attributes::Attr;
 use nethacked_sim::{
-    ActionAst, Buc, CharacterConfig, EndHow, GameEvent, ItemKindId, Killer, RoleId, SimulationWorld,
+    ActionAst, Buc, CharacterConfig, EndHow, GameEvent, HungerState, ItemKindId, Killer, RoleId,
+    SimulationWorld,
 };
 use nethacked_types::Locale;
 
@@ -34,6 +36,16 @@ fn lines(events: &[GameEvent]) -> Vec<String> {
 
 fn wait(w: &mut SimulationWorld) -> Vec<String> {
     lines(&w.step_player_action(ActionAst::Wait))
+}
+
+/// Eats a fresh `food` from the hero's pack; the step's lines.
+fn eat(w: &mut SimulationWorld, food: &str) -> Vec<String> {
+    let at = ItemLocation::CarriedBy(w.player_id);
+    let item = w.ruleset.create_item_record(food, at, Buc::Uncursed);
+    let id = w.arena.spawn_item(item.expect("food"));
+    let pack = w.arena.items_carried_by(w.player_id);
+    let idx = pack.iter().position(|&i| i == id).expect("carried");
+    lines(&w.step_player_action(ActionAst::Eat(idx)))
 }
 
 /// C newuhs: hungrier than 150 "You are beginning to feel hungry."; a
@@ -172,4 +184,92 @@ fn a_save_without_the_helplessness_fields_loads() {
         SimulationWorld::from_save_json(&json.to_string(), w.ruleset.clone(), &w.ruleset_ref);
     let back = back.expect("loads");
     assert!(!back.fainted() && back.multi_reason().is_none());
+}
+
+/// C newuhs: a fainted hero who starves gets `u.uhs = STARVED` (so
+/// `is_fainted()` is false) before "You die from starvation."; the
+/// helplessness and its reason stay for the death record.
+#[test]
+fn starving_while_fainted_ends_starved_not_fainted() {
+    let mut w = alone(1, RoleId::Valkyrie);
+    w.moveloop.debug_hunger = false;
+    w.player_nutrition = -400;
+    assert!(wait(&mut w).contains(&"You faint from lack of food.".into()));
+    assert!(w.fainted());
+    assert!(wait(&mut w).contains(&"You die from starvation.".into()));
+    assert!(!w.fainted());
+    assert_eq!(w.hunger_state(), HungerState::Starved);
+    assert_eq!(w.multi_reason(), Some("fainted from lack of food"));
+}
+
+/// C u.uhs is STARVED only on the death path: a hero who lives below
+/// `-(100 + 10 * Con)` (her faint roll passed) is Fainting.
+#[test]
+fn a_live_hero_below_the_starvation_line_is_fainting() {
+    let mut w = alone(33, RoleId::Valkyrie);
+    w.moveloop.debug_hunger = false;
+    w.progress.attr_base = [68, 7, 9, 14, 18, 10];
+    w.player_nutrition = -262;
+    let mut below = 0;
+    for _ in 0..200 {
+        w.step_player_action(ActionAst::Search);
+        if w.game_end().is_some() {
+            break;
+        }
+        assert_ne!(w.hunger_state(), HungerState::Starved);
+        below += usize::from(w.player_nutrition < -280 && !w.fainted());
+    }
+    assert!(below > 0, "she never lived below the line unfainted");
+}
+
+/// C newuhs: becoming Weak takes a point of Str (`ATEMP(A_STR) = -1`); a
+/// meal gives it back at its end, where `done_eating`'s `newuhs(FALSE)`
+/// compares the state the meal began in: "You only feel hungry now.".
+#[test]
+fn weak_takes_a_point_of_str_until_she_eats() {
+    let mut w = alone(3, RoleId::Valkyrie);
+    let strength = w.acurr(Attr::Str);
+    w.player_nutrition = 51;
+    assert!(wait(&mut w).contains(&"Valkyrie needs food, badly!".into()));
+    assert_eq!(w.acurr(Attr::Str), strength - 1);
+    let log = eat(&mut w, "apple");
+    assert!(log.contains(&"You only feel hungry now.".into()), "{log:?}");
+    assert_eq!(w.hunger_state(), HungerState::Hungry);
+    assert_eq!(w.acurr(Attr::Str), strength);
+
+    // Weak again, then a whole ration: Str is back when it is eaten.
+    w.player_nutrition = 51;
+    wait(&mut w);
+    assert_eq!(w.acurr(Attr::Str), strength - 1);
+    let log = eat(&mut w, "food ration");
+    assert!(log.contains(&"You finish eating the food ration.".into()));
+    assert_eq!(w.acurr(Attr::Str), strength);
+}
+
+/// C init_uhunger: life saving from starvation gives Weak's Str back.
+#[test]
+fn life_saving_from_starvation_gives_str_back() {
+    let mut w = alone(7, RoleId::Valkyrie);
+    let strength = w.acurr(Attr::Str);
+    let at = ItemLocation::CarriedBy(w.player_id);
+    let amulet = w
+        .ruleset
+        .create_item_record_by_id(ItemKindId::AMULET_OF_LIFE_SAVING, at, Buc::Uncursed)
+        .expect("amulet");
+    w.equipment.amulet = Some(w.arena.spawn_item(amulet));
+    w.player_nutrition = 51;
+    wait(&mut w);
+    w.player_nutrition = -1000;
+    for _ in 0..300 {
+        if wait(&mut w)
+            .iter()
+            .any(|l| l == "The medallion crumbles to dust!")
+        {
+            break;
+        }
+        assert_eq!(w.acurr(Attr::Str), strength - 1);
+    }
+    assert_eq!(w.player_nutrition, 900);
+    assert_eq!(w.hunger_state(), HungerState::Normal);
+    assert_eq!(w.acurr(Attr::Str), strength);
 }

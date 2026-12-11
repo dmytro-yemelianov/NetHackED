@@ -247,10 +247,12 @@ impl SimulationWorld {
     }
 
     /// C `lesshungry` for a bite: past 1500 nutrition the hero is warned
-    /// once and the meal ends "finally". Choking at 2000 and its "Continue
-    /// eating?" question are not modelled.
+    /// once and the meal ends "finally"; `newuhs` keeps the state the meal
+    /// began in. Choking at 2000 and its "Continue eating?" question are
+    /// not modelled.
     // C: eat.c lesshungry
     fn lesshungry(&mut self, num: i32, events: &mut Vec<GameEvent>) {
+        self.save_hs(self.player_nutrition);
         self.player_nutrition += num;
         let v = &mut self.moveloop.victual;
         if (1500..2000).contains(&self.player_nutrition) && v.eating && !v.fullwarn {
@@ -295,11 +297,13 @@ impl SimulationWorld {
         true
     }
 
-    /// C `done_eating`: the last line, the food's effects, and the food is
-    /// used up. C's hunger line after a meal (`newuhs(FALSE)`) is not given.
+    /// C `done_eating`: the meal's hunger line (`newuhs(FALSE)` against the
+    /// state it began in), the last line, the food's effects, and the food
+    /// is used up.
     // C: eat.c done_eating
     fn done_eating(&mut self, message: bool, events: &mut Vec<GameEvent>) {
         self.moveloop.occupation = None;
+        self.newuhs(self.player_nutrition, false, events);
         let leftovers = std::mem::take(&mut self.moveloop.victual.leftovers);
         let v = std::mem::replace(
             &mut self.moveloop.victual,
