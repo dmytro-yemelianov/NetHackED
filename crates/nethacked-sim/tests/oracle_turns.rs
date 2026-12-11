@@ -10,7 +10,7 @@ mod isaac64;
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, CharacterConfig, Coord, GameEvent, ItemClass};
-use nethacked_sim::{Gender, RaceId, RoleId, SimulationWorld, Tile};
+use nethacked_sim::{Direction, Gender, RaceId, RoleId, SimulationWorld, Tile};
 use nethacked_types::{Alignment, Locale};
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
@@ -259,6 +259,41 @@ fn the_turn_wipe_wears_the_engraving_under_the_hero() {
     }
 }
 
+/// C allmain.c moveloop_core: a Strained hero who moved loses a hit point
+/// every 30 turns; at 1 HP hack.c overexert_hp says "You pass out from
+/// exertion!" and calls fall_asleep(-10, FALSE), which stops a count and
+/// leaves `nomovemsg` at "You can move again." (timeout.c).
+#[test]
+fn a_strained_hero_passes_out_and_can_move_again() {
+    use nethacked_core::inventory::EncumbranceTier;
+    let t = oracle::load("rest-xl1");
+    let mut w = world(&t);
+    (w.moveloop.debug_mongen, w.moveloop.debug_hunger) = (true, true);
+    carry(&mut w, "heavy iron ball", 1);
+    let pid = w.player_id;
+    let ball = *w.arena.items_carried_by(pid).last().unwrap();
+    while w.hero_encumbrance() < EncumbranceTier::Strained {
+        w.arena.items.get_mut(ball).unwrap().weight += 10;
+    }
+    assert_eq!(w.hero_encumbrance(), EncumbranceTier::Strained);
+    w.arena.actors.get_mut(pid).unwrap().hp = 1;
+    w.hero.base_hp = 1;
+    w.scheduler.turn = 29;
+    w.moveloop.multi = 5;
+    let mut log = lines(&w.step_player_action(ActionAst::Move(Direction::East)));
+    assert!(
+        log.contains(&"You pass out from exertion!".into()),
+        "{log:?}"
+    );
+    assert_eq!(w.moveloop.multi, 0, "fall_asleep stops the count");
+    for _ in 0..20 {
+        log.extend(lines(&w.step_player_action(ActionAst::Search)));
+    }
+    assert!(log.contains(&"You can move again.".into()), "{log:?}");
+    assert!(!log.contains(&"You wake up.".into()), "{log:?}");
+    assert!(!w.moveloop.can_move_again);
+}
+
 #[test]
 fn turn_state_is_saved_and_old_saves_load_without_it() {
     let t = oracle::load("rest-xl1");
@@ -268,4 +303,10 @@ fn turn_state_is_saved_and_old_saves_load_without_it() {
     assert!(v.as_object_mut().unwrap().remove("moveloop").is_some());
     let back: SimulationWorld = serde_json::from_value(v).unwrap();
     assert_eq!(back.moveloop, Default::default());
+
+    let mut v = serde_json::to_value(&w).unwrap();
+    let moveloop = v["moveloop"].as_object_mut().unwrap();
+    assert!(moveloop.remove("can_move_again").is_some());
+    let back: SimulationWorld = serde_json::from_value(v).unwrap();
+    assert!(!back.moveloop.can_move_again);
 }

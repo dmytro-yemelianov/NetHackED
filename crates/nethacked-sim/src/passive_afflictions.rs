@@ -2,8 +2,16 @@
 use crate::GameEvent;
 use nethacked_core::afflictions::{tick_state, AfflictionTickResult};
 use nethacked_types::{AfflictionState, Locale};
+#[cfg(feature = "owner-runtime")]
 pub(crate) fn recovery(
     state: &mut AfflictionState,
+) -> (AfflictionTickResult, bool, Vec<GameEvent>) {
+    recovery_with(state, "You wake up.")
+}
+/// The recovery phase with `wake` as the line at the end of helplessness.
+pub(crate) fn recovery_with(
+    state: &mut AfflictionState,
+    wake: &str,
 ) -> (AfflictionTickResult, bool, Vec<GameEvent>) {
     let before = state.transient.clone();
     let result = tick_state(state);
@@ -20,7 +28,7 @@ pub(crate) fn recovery(
             "You feel less confused now.",
         ),
         (cleared, "You can see again."),
-        (before.helpless > 0 && t.helpless == 0, "You wake up."),
+        (before.helpless > 0 && t.helpless == 0, wake),
     ] {
         if emit {
             events.push(GameEvent::LogMessage { text: text.into() });

@@ -572,8 +572,9 @@ impl SimulationWorld {
         &mut self,
         events: &mut Vec<GameEvent>,
     ) -> nethacked_core::afflictions::AfflictionTickResult {
+        let wake = self.wake_line();
         let (result, cleared_blind, recovery) =
-            crate::passive_afflictions::recovery(&mut self.hero.afflictions);
+            crate::passive_afflictions::recovery_with(&mut self.hero.afflictions, wake);
         if cleared_blind {
             if let Some(h) = self.arena.actors.get_mut(self.player_id) {
                 h.intrinsics.blind = false;
