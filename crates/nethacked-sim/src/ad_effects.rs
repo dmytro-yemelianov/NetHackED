@@ -9,8 +9,11 @@
 use nethacked_arena::ActorRecord;
 use nethacked_types::{Attack, DamageType};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::peace::monnam_article;
 use crate::world::SimulationWorld;
+use nethacked_i18n::Messages;
 
 /// C mhitm_data carries damage and a separate attacker-done result.
 pub(crate) struct HeroAttackEffect {
@@ -54,8 +57,12 @@ impl SimulationWorld {
         dmg: u32,
         events: &mut Vec<GameEvent>,
     ) -> HeroAttackEffect {
-        if attack.ad == DamageType::StealItem {
-            return self.hero_theft_effect(attacker, attacker_id, dmg, events);
+        match attack.ad {
+            DamageType::StealItem => {
+                return self.hero_theft_effect(attacker, attacker_id, dmg, events)
+            }
+            DamageType::Heal => return self.nurse_heals(attacker, attacker_id, dmg, events),
+            _ => {}
         }
         HeroAttackEffect {
             damage: self.hero_ad_damage(attacker, attacker_id, attack, dmg, events),
@@ -154,7 +161,7 @@ impl SimulationWorld {
             }
             // uhitm.c:2750-2765
             DamageType::Acid => {
-                if self.rn2(3) != 0 {
+                if attacker.is_cancelled || self.rn2(3) != 0 {
                     return 0;
                 }
                 if intr.acid_resistance {
@@ -162,6 +169,7 @@ impl SimulationWorld {
                     return 0;
                 }
                 say(events, "You're covered in acid!  It burns!");
+                self.exercise(Attr::Str, false, events);
                 dmg
             }
             // uhitm.c:2976-2985: can_blnd() is approximated by "not blind yet or
@@ -222,7 +230,7 @@ impl SimulationWorld {
                     && !intr.sleep_resistance
                 {
                     let turns = self.rnd(10);
-                    self.hero.afflictions.transient.helpless = turns;
+                    self.fall_asleep(turns, true, events);
                     say(
                         events,
                         &format!("You are put to sleep by {}!", attacker.name),
@@ -230,14 +238,11 @@ impl SimulationWorld {
                 }
                 dmg
             }
-            // uhitm.c:3671-3675: u_slow_down() (timeout.c) clears intrinsic speed.
+            // uhitm.c:3671-3675
             DamageType::Slow => {
                 let negated = self.hero_negates(false, events);
                 if !negated && intr.fast && self.rn2(4) == 0 {
-                    if let Some(h) = self.arena.actors.get_mut(self.player_id) {
-                        h.intrinsics.fast = false;
-                    }
-                    say(events, "You slow down.");
+                    self.u_slow_down(events);
                 }
                 dmg
             }
@@ -275,19 +280,15 @@ impl SimulationWorld {
                 }
                 dmg
             }
-            // uhitm.c:3431-3478 -> paralyze_monst/nomul(-rnd(10)); Free_action resists
+            // uhitm.c mhitm_ad_plys: Free_action (rings, M3) is not modelled.
             DamageType::Paralyze => {
-                if self.rn2(3) == 0 && !self.hero_negates(true, events) {
-                    if intr.poison_resistance {
-                        say(events, "You momentarily stiffen.");
-                    } else {
-                        if intr.blind {
-                            say(events, "You are frozen!");
-                        } else {
-                            say(events, &format!("You are frozen by {}!", attacker.name));
-                        }
-                        self.hero.afflictions.transient.helpless = self.rnd(10);
-                    }
+                if !self.hero_helpless() && self.rn2(3) == 0 && !self.hero_negates(true, events) {
+                    let article = monnam_article(&self.ruleset, &attacker.name);
+                    let who = (!intr.blind).then_some((attacker.name.as_str(), article));
+                    say(events, &Messages::frozen_by(who, self.locale));
+                    let turns = self.rnd(10);
+                    self.nomul_wake(turns, true);
+                    self.exercise(Attr::Dex, false, events);
                 }
                 dmg
             }
@@ -385,11 +386,6 @@ impl SimulationWorld {
                 }
                 dmg
             }
-            // uhitm.c:??? -> AD_LEGS (leprechaun legs?)
-            DamageType::Legs => {
-                // No hero-side effect modelled yet (leprechaun kick doesn't do special hero effect)
-                dmg
-            }
             // uhitm.c:3168-3305 -> losexp + attr drain (INT)
             DamageType::DrainInt => {
                 if self.rn2(3) == 0 && !self.hero_negates(true, events) {
@@ -472,30 +468,19 @@ impl SimulationWorld {
                 }
                 dmg
             }
-            // uhitm.c:4492-4569 -> digest (engulfing)
-            DamageType::Digest => {
-                // Digest is part of engulfing; no separate hero-side effect
-                dmg
-            }
-            // uhitm.c:3777-3807 -> Famine: exercise A_CON, morehungry
+            // uhitm.c mhitm_ad_famn: no negation; the normal damage too.
             DamageType::Famine => {
-                if !self.hero_negates(false, events) {
-                    say(
-                        events,
-                        &format!(
-                            "{} reaches out, and your body shrivels!",
-                            capitalize(&attacker.name)
-                        ),
-                    );
-                    self.exercise_attr(crate::progress::A_CON, false, events);
-                    self.more_hungry(40, events);
+                let article = monnam_article(&self.ruleset, &attacker.name);
+                say(
+                    events,
+                    &Messages::body_shrivels(&attacker.name, article, self.locale),
+                );
+                self.exercise(Attr::Con, false, events);
+                if !self.fainted() {
+                    let num = self.rn1(40, 40);
+                    self.more_hungry(num, events);
                 }
                 dmg
-            }
-            // uhitm.c:4296-4491 -> nurse heal
-            DamageType::Heal => {
-                self.handle_nurse_heal(attacker, events);
-                0
             }
             // uhitm.c:3808-3836 -> Pestilence: diseasemu -> make_sick
             DamageType::Pestilence => {
@@ -511,22 +496,12 @@ impl SimulationWorld {
                 }
                 dmg
             }
-            // uhitm.c:??? -> random breath
-            DamageType::RandomBreath => {
-                // Handled via breath system, not melee
-                dmg
-            }
             // uhitm.c:4570-4750 -> steal Amulet/quest artifact
             DamageType::StealAmulet => {
                 if !self.hero_negates(true, events) {
                     self.steal_hero_amulet(attacker, events);
                 }
                 0
-            }
-            // uhitm.c:??? -> mage spell (castmu)
-            DamageType::Spell => {
-                // Spell attacks handled via spell system
-                dmg
             }
             // uhitm.c:4751-4789 -> seduction (foocubus) - alternate
             DamageType::SeduceSex => {
@@ -564,24 +539,6 @@ impl SimulationWorld {
             self.player_pw -= n;
             self.player_pw = self.player_pw.min(self.player_max_pw);
         }
-    }
-
-    /// C `nh_timeout()` (timeout.c:730-750) for the hero's transient
-    /// afflictions, once per turn: counters run down and announce their end.
-    pub(crate) fn tick_hero_afflictions(
-        &mut self,
-        events: &mut Vec<GameEvent>,
-    ) -> nethacked_core::afflictions::AfflictionTickResult {
-        let wake = self.wake_line();
-        let (result, cleared_blind, recovery) =
-            crate::passive_afflictions::recovery_with(&mut self.hero.afflictions, wake);
-        if cleared_blind {
-            if let Some(h) = self.arena.actors.get_mut(self.player_id) {
-                h.intrinsics.blind = false;
-            }
-        }
-        events.extend(recovery);
-        result
     }
 
     /// C `u_maybe_impaired()` (hack.c:2420): stunned, or confused and `!rn2(5)`.

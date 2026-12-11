@@ -64,10 +64,11 @@ fn number_before(text: &str, word: &str) -> i64 {
     head.trim_end().rsplit(' ').next().unwrap().parse().unwrap()
 }
 
-/// Waits until the game ends or `stop` is logged; returns all events.
+/// Waits until the game ends or `stop` is logged; returns all events. A
+/// starving hero may faint for a while first (C newuhs).
 fn wait_until(w: &mut SimulationWorld, stop: &str) -> Vec<GameEvent> {
     let mut events = Vec::new();
-    for _ in 0..10 {
+    for _ in 0..300 {
         events.extend(w.step_player_action(ActionAst::Wait));
         if w.game_end().is_some() || lines(&events).iter().any(|l| l == stop) {
             break;
@@ -138,8 +139,9 @@ fn starvation_and_stoning_killers() {
     assert_eq!(w.killer_text().as_deref(), Some("turned into green slime"));
 }
 
-/// C newuhs (eat.c): the hero starves once `u.uhunger < -(100 + 10 *
-/// ACURR(A_CON))`; a Wait takes one point of nutrition.
+/// C newuhs (eat.c): a hero who does not faint starves once `u.uhunger <
+/// -(100 + 10 * ACURR(A_CON))`, never above it; a Wait takes at most one
+/// point of nutrition (one in ten while fainted).
 #[test]
 fn starvation_reads_constitution() {
     for (con, nutrition, starves) in [
@@ -151,10 +153,20 @@ fn starvation_reads_constitution() {
         let mut w = alone(16);
         w.progress.attr_base[A_CON] = con;
         w.player_nutrition = nutrition;
-        let events = w.step_player_action(ActionAst::Wait);
+        let waits = if starves { 100 } else { 5 };
+        let mut log = Vec::new();
+        for _ in 0..waits {
+            log.extend(lines(&w.step_player_action(ActionAst::Wait)));
+            if w.game_end().is_some() {
+                break;
+            }
+        }
         let how = w.game_end().map(|e| e.how);
         let want = starves.then_some(EndHow::Starving);
-        assert_eq!(how, want, "Con {con} at {nutrition}: {:?}", lines(&events));
+        assert_eq!(how, want, "Con {con} at {nutrition}: {log:?}");
+        if starves {
+            assert!(w.player_nutrition < -(100 + 10 * con));
+        }
     }
 }
 

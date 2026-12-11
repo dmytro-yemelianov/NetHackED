@@ -107,6 +107,15 @@ impl Messages {
         if locale == Locale::En {
             return name.to_string();
         }
+        // C done_in_by's ghost and priest forms ("the ghost of X", "priest of Mitra").
+        if let Some(who) = name.strip_prefix("the ghost of ") {
+            return format!("привид {who}");
+        }
+        for (en, uk) in [("priest of ", "жрець "), ("priestess of ", "жриця ")] {
+            if let Some(god) = name.strip_prefix(en) {
+                return format!("{uk}{god}");
+            }
+        }
         let known = DEATHS.iter().chain(KILLERS).find(|(en, _)| *en == name);
         known.map_or_else(|| crate::t_monster(name, locale), |(_, uk)| uk.to_string())
     }
