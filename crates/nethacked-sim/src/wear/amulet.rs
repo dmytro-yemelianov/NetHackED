@@ -1,0 +1,246 @@
+//! Amulets: C do_wear.c `Amulet_on` and `Amulet_off`, with polyself.c
+//! `change_sex` for the amulet of change. The amulet's property itself
+//! comes and goes with `setworn` (its `oc_oprop`); these add what C adds.
+
+use nethacked_arena::{ActorSex, ItemId};
+use nethacked_data::props::intrinsic::TIMEOUT;
+use nethacked_data::{ItemKindId, Prop, WornMask};
+use nethacked_i18n::Messages;
+
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+
+/// C `Strangled = 6L`: the turns the amulet of strangulation leaves.
+const STRANGLE_TURNS: u32 = 6;
+
+impl SimulationWorld {
+    /// C `Amulet_on(amul)`: off any weapon slot, on the neck, then the
+    /// amulet's effect and C's `on_msg` unless the effect said it.
+    // C: do_wear.c Amulet_on
+    pub(crate) fn amulet_on(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) {
+        self.remove_worn_item(amul, events);
+        self.setworn(Some(amul), WornMask::W_AMUL);
+        let Some(otyp) = self.otyp(amul) else { return };
+        let on_msg_done = self.amulet_on_effect(amul, otyp, events);
+        if !on_msg_done {
+            self.on_msg(amul, events);
+        }
+    }
+
+    /// `Amulet_on`'s switch: every C case by name; true once `on_msg` ran.
+    fn amulet_on_effect(
+        &mut self,
+        amul: ItemId,
+        otyp: ItemKindId,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        match otyp {
+            ItemKindId::AMULET_OF_ESP
+            | ItemKindId::AMULET_OF_LIFE_SAVING
+            | ItemKindId::AMULET_VERSUS_POISON
+            | ItemKindId::AMULET_OF_REFLECTION
+            | ItemKindId::FAKE_AMULET_OF_YENDOR => false,
+            // not modelled: region_danger, "You are no longer bothered by the poison gas." (M6)
+            ItemKindId::AMULET_OF_MAGICAL_BREATHING => false,
+            ItemKindId::AMULET_OF_UNCHANGING => {
+                // C make_slimed(0L, NULL): no message
+                self.hero.afflictions.sliming = None;
+                false
+            }
+            ItemKindId::AMULET_OF_CHANGE => {
+                self.amulet_of_change(amul, events);
+                true
+            }
+            ItemKindId::AMULET_OF_STRANGULATION => {
+                // not modelled: can_be_strangled's headless and mindless forms (M7)
+                if self.strangled() {
+                    return false;
+                }
+                // not modelled: makeknown, and its exercise(A_WIS, TRUE) draw
+                // on a first discovery (o_init.c discover_object; M4)
+                self.hero_props.get_mut(Prop::Strangled).intrinsic = STRANGLE_TURNS;
+                self.on_msg(amul, events);
+                say(events, Messages::constricts_throat(self.locale));
+                true
+            }
+            ItemKindId::AMULET_OF_RESTFUL_SLEEP => {
+                let newnap = self.rnd(98) + 2;
+                let sleepy = &mut self.hero_props.get_mut(Prop::Sleepy).intrinsic;
+                let oldnap = *sleepy & TIMEOUT;
+                if newnap < oldnap || oldnap == 0 {
+                    *sleepy = (*sleepy & !TIMEOUT) | newnap;
+                }
+                false
+            }
+            ItemKindId::AMULET_OF_FLYING => self.amulet_of_flying_on(amul, events),
+            ItemKindId::AMULET_OF_GUARDING => {
+                // not modelled: makeknown (M4)
+                self.find_ac();
+                false
+            }
+            ItemKindId::AMULET_OF_YENDOR => false,
+            // Rust's match needs this arm; C's switch names every amulet above
+            _ => false,
+        }
+    }
+
+    /// `Amulet_on`'s amulet of change: the hero's sex flips, then the
+    /// amulet crumbles.
+    fn amulet_of_change(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) {
+        // not modelled: poly_gender's neuter and non-humanoid forms (M7)
+        let orig_sex = self.hero_female();
+        if !self.unchanging() {
+            self.change_sex();
+        }
+        let new_sex = self.hero_female();
+        // not modelled: makeknown (M4)
+        self.on_msg(amul, events);
+        let loc = self.locale;
+        if new_sex != orig_sex {
+            // not modelled: newsym and disp.botl (the frontends draw each step)
+            say(events, Messages::suddenly_very(self.hero_female(), loc));
+        } else {
+            say(events, Messages::not_like_yourself(loc));
+            // not modelled: trycall, naming the amulet (M4)
+        }
+        // not modelled: livelog_newform (M8)
+        say(events, Messages::amulet_disintegrates(loc));
+        self.setnotworn(amul);
+        self.arena.destroy_item(amul);
+    }
+
+    /// `Amulet_on`'s amulet of flying: levitation may block it; a new
+    /// flight is announced.
+    fn amulet_of_flying_on(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        self.float_vs_flight();
+        if !self.flying() {
+            return false;
+        }
+        let amul_bit = WornMask::W_AMUL.bits();
+        self.hero_props.get_mut(Prop::Flying).extrinsic &= !amul_bit;
+        let already_flying = self.flying();
+        self.hero_props.get_mut(Prop::Flying).extrinsic |= amul_bit;
+        if already_flying {
+            return false;
+        }
+        // not modelled: makeknown (M4)
+        self.on_msg(amul, events);
+        say(events, Messages::now_in_flight(self.locale));
+        true
+    }
+
+    /// C `change_sex()` for the hero in her own form: `flags.female`
+    /// flips.
+    // C: polyself.c change_sex
+    fn change_sex(&mut self) {
+        // not modelled: Upolyd, u.mfemale and the amorous demon (M7)
+        let female = !self.hero_female();
+        if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
+            hero.sex = Some(if female {
+                ActorSex::Female
+            } else {
+                ActorSex::Male
+            });
+        }
+        // not modelled: max_rank_sz and svp.pl_character; the rank title
+        // reads hero_female; u.umonnum = u.umonster is the same form
+    }
+
+    /// C `Amulet_off()`.
+    // C: do_wear.c Amulet_off
+    pub(crate) fn amulet_off(&mut self, events: &mut Vec<GameEvent>) {
+        self.worn.takeoff.mask &= !WornMask::W_AMUL.bits();
+        let Some(amul) = self.worn.uamul else { return };
+        let Some(otyp) = self.otyp(amul) else { return };
+        let early_off_msg = self.amulet_off_effect(amul, otyp, events);
+        self.setworn(None, WornMask::W_AMUL);
+        if !early_off_msg {
+            self.off_msg(amul, events);
+        }
+        // not modelled: makeknown when the effect was seen (M4)
+    }
+
+    /// `Amulet_off`'s switch: every C case by name; true once `off_msg`
+    /// ran.
+    fn amulet_off_effect(
+        &mut self,
+        amul: ItemId,
+        otyp: ItemKindId,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        match otyp {
+            ItemKindId::AMULET_OF_ESP => {
+                self.setworn(None, WornMask::W_AMUL);
+                self.off_msg(amul, events);
+                // not modelled: see_monsters (the frontends draw each step)
+                true
+            }
+            ItemKindId::AMULET_OF_LIFE_SAVING
+            | ItemKindId::AMULET_VERSUS_POISON
+            | ItemKindId::AMULET_OF_REFLECTION
+            | ItemKindId::AMULET_OF_CHANGE
+            | ItemKindId::AMULET_OF_UNCHANGING
+            | ItemKindId::FAKE_AMULET_OF_YENDOR => false,
+            ItemKindId::AMULET_OF_MAGICAL_BREATHING => {
+                self.setworn(None, WornMask::W_AMUL);
+                self.off_msg(amul, events);
+                // not modelled: Underwater's drown() and region_danger's
+                // "You are breathing poison gas!" (M6)
+                true
+            }
+            ItemKindId::AMULET_OF_STRANGULATION => {
+                self.setworn(None, WornMask::W_AMUL);
+                self.off_msg(amul, events);
+                if self.strangled() {
+                    self.hero_props.get_mut(Prop::Strangled).intrinsic = 0;
+                    let text = Messages::throat_freed(self.breathless(), "neck", self.locale);
+                    say(events, &text);
+                }
+                true
+            }
+            ItemKindId::AMULET_OF_RESTFUL_SLEEP => {
+                self.setworn(None, WornMask::W_AMUL);
+                let w = self.uprop(Prop::Sleepy);
+                if w.extrinsic == 0 && w.intrinsic & !TIMEOUT == 0 {
+                    self.hero_props.get_mut(Prop::Sleepy).intrinsic &= !TIMEOUT;
+                }
+                false
+            }
+            ItemKindId::AMULET_OF_FLYING => self.amulet_of_flying_off(amul, events),
+            ItemKindId::AMULET_OF_GUARDING => {
+                // C finds the AC while the amulet is still on
+                self.find_ac();
+                false
+            }
+            ItemKindId::AMULET_OF_YENDOR => false,
+            // Rust's match needs this arm; C's switch names every amulet above
+            _ => false,
+        }
+    }
+
+    /// `Amulet_off`'s amulet of flying: the hero lands unless something
+    /// else keeps her up.
+    fn amulet_of_flying_off(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        let was_flying = self.flying();
+        self.setworn(None, WornMask::W_AMUL);
+        self.off_msg(amul, events);
+        self.float_vs_flight();
+        if was_flying && !self.flying() {
+            let tile = self.level.get_tile(self.hero_coord());
+            // not modelled: the Planes of Water and Air (M6)
+            let over = tile.is_pool() || tile.is_lava();
+            say(events, Messages::stop_flying(over, self.locale));
+            // not modelled: makeknown (M4); spoteffects(TRUE), landing in
+            // water or on a trap (M6)
+        }
+        true
+    }
+
+    /// C `Breathless`: magical breathing from any source.
+    // C: youprop.h Breathless
+    pub(crate) fn breathless(&self) -> bool {
+        let w = self.uprop(Prop::MagicalBreathing);
+        // not modelled: breathless(youmonst.data), polymorphed forms (M7)
+        w.intrinsic != 0 || w.extrinsic != 0
+    }
+}

@@ -146,5 +146,6 @@ fn surface_onto_uk(surface: &str) -> &'static str {
 }
 
 // ---- Wear batch (M3 S3, S4): wearing and taking off, C do_wear.c ----
+mod accessories;
 mod wear;
 mod wear_effects;

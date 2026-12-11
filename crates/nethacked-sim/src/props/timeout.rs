@@ -107,16 +107,48 @@ impl SimulationWorld {
         }
     }
 
-    /// C `choke_dialogue`. Stub: S4 ports the strangling lines.
+    /// C `choke_dialogue`: the strangling lines for the last five turns
+    /// (`choke_texts[]`, or `choke_texts2[]` when Breathless or one time in
+    /// 50), then Str is abused.
     // C: timeout.c choke_dialogue
-    #[allow(clippy::ptr_arg)] // the port pushes its lines
-    fn choke_dialogue(&mut self, _events: &mut Vec<GameEvent>) {}
+    fn choke_dialogue(&mut self, events: &mut Vec<GameEvent>) {
+        let i = self.uprop(Prop::Strangled).intrinsic & TIMEOUT;
+        if i > 0 && i <= 5 {
+            // not modelled: body_part(NECK) of other forms (M7); hcolor's
+            // hallucinated colour on the display RNG (M8)
+            if self.breathless() || self.rn2(50) == 0 {
+                say(
+                    events,
+                    &Messages::choke_text(i, true, "neck", "blue", self.locale),
+                );
+            } else {
+                say(
+                    events,
+                    &Messages::choke_text(i, false, "neck", "blue", self.locale),
+                );
+                self.stop_occupation(events);
+            }
+        }
+        self.exercise(Attr::Str, false, events);
+    }
 
-    /// C `nh_timeout`'s STRANGLED case. Stub: S4 ports the death by
-    /// strangulation.
+    /// C `nh_timeout`'s STRANGLED case: death by strangulation; a hero
+    /// saved by life saving loses the amulet.
     // C: timeout.c nh_timeout (STRANGLED)
-    #[allow(clippy::ptr_arg)] // the port pushes its lines
-    fn strangled_timed_out(&mut self, _events: &mut Vec<GameEvent>) {}
+    fn strangled_timed_out(&mut self, events: &mut Vec<GameEvent>) {
+        // not modelled: u.uburied, "suffocation" (no burial yet)
+        // not modelled: done_timeout's I_SPECIAL, read by the final disclosure (M8)
+        events.extend(self.end_game(EndHow::Died, Killer::by("strangulation")));
+        if self.ending.game.is_some() {
+            return;
+        }
+        let Some(amul) = self.worn.uamul else { return };
+        if self.otyp(amul) == Some(ItemKindId::AMULET_OF_STRANGULATION) {
+            say(events, Messages::amulet_vanishes(self.locale));
+            self.setnotworn(amul);
+            self.arena.destroy_item(amul);
+        }
+    }
 
     /// C `sleep_dialogue`. Stub: S5 ports it.
     // C: timeout.c sleep_dialogue
@@ -127,38 +159,6 @@ impl SimulationWorld {
     // C: timeout.c nh_timeout (SLEEPY)
     #[allow(clippy::ptr_arg)] // the port pushes its lines
     fn sleepy_timed_out(&mut self, _events: &mut Vec<GameEvent>) {}
-
-    /// C `float_up`. Stub: S4 ports it with the ring and the potion.
-    // C: trap.c float_up
-    #[allow(dead_code, clippy::ptr_arg)]
-    pub(crate) fn float_up(&mut self, _events: &mut Vec<GameEvent>) {}
-
-    /// C `float_down(hmask, emask)`: the levitation from those sources ends
-    /// and, unless the hero still levitates, she comes down. Returns C's
-    /// 1 when she did. Stub until S4, which ports trap.c:4036-4177: not
-    /// modelled are BLevitation and float_vs_flight, BFlying, being engulfed
-    /// or held, the ball and chain, drowning and lava, the air and water
-    /// levels, Sokoban's fall, steeds, the hallucinated line, the trap below
-    /// and `pickup(1)`; she floats gently to the surface.
-    // C: trap.c float_down
-    pub(crate) fn float_down(
-        &mut self,
-        hmask: u32,
-        emask: u32,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        let w = self.hero_props.get_mut(Prop::Levitation);
-        w.intrinsic &= !hmask;
-        w.extrinsic &= !emask;
-        if self.levitation() {
-            return false;
-        }
-        self.nomul();
-        let surface = self.surface(self.hero_coord());
-        say(events, &Messages::float_gently(surface, self.locale));
-        self.encumber_msg(events);
-        true
-    }
 
     /// C `levitation_dialogue`: timed levitation, not from a worn item,
     /// warns at timeouts 5 and 3 (float_down gives the last line).

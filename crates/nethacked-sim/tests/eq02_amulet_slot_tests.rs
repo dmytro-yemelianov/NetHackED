@@ -344,13 +344,13 @@ fn eq02_f05_slot_refusals_spend_no_time() {
     assert_refused(&mut sim, Step::Remove(amulet), "You are not wearing that.");
     assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
 
-    // Nothing worn at all: C dotakeoff, do_wear.c:1846.
+    // Nothing worn at all: `R` is C doremring, do_wear.c:1880.
     let mut sim = world();
     let amulet = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     assert_refused(
         &mut sim,
         Step::Remove(amulet),
-        "Not wearing any armor or accessories.",
+        "Not wearing any accessories or armor.",
     );
 }
 

@@ -10,12 +10,14 @@ use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 mod accessory;
+mod amulet;
 mod body;
 mod delay;
 mod limbs;
 mod names;
 mod off;
 mod on;
+mod ring;
 mod takeoff_all;
 
 /// C `ECMD_OK` (no time) or `ECMD_TIME` (the move is spent).
@@ -65,11 +67,10 @@ impl SimulationWorld {
         self.wear_command(idx, |w, obj, ev| w.dowear(obj, None, ev))
     }
 
-    /// The agent's `Remove` (`T` and `R`): C `armor_or_accessory_off` on the
-    /// item at `idx`.
-    // C: do_wear.c dotakeoff, doremring
+    /// `R` (the agent's `Remove`): C `doremring` on the item at `idx`.
+    // C: do_wear.c doremring
     pub(crate) fn take_off(&mut self, idx: usize) -> Vec<GameEvent> {
-        self.take_off_worn(idx)
+        self.wear_command(idx, |w, obj, ev| w.doremring(obj, ev))
     }
 
     /// `P`: C `doputon` on the item at `idx`; `hand` answers the ring-finger

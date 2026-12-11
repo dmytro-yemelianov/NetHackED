@@ -79,6 +79,18 @@ pub struct HeroProgress {
     /// yet (M7); `find_ac` and `magic_negation` read it.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub uspellprot: u32,
+    /// C `u.uhitinc`: the rings of increase accuracy's to-hit bonus
+    /// (`Ring_on`). uhitm reads it (Weapons lane).
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub uhitinc: i32,
+    /// C `u.udaminc`: the rings of increase damage's bonus (`Ring_on`).
+    /// uhitm reads it (Weapons lane).
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub udaminc: i32,
+}
+
+fn is_zero_i32(n: &i32) -> bool {
+    *n == 0
 }
 
 fn is_zero(n: &u32) -> bool {
@@ -117,6 +129,8 @@ impl Default for HeroProgress {
             atime: [0; 6],
             next_attrib_check: crate::attributes::first_attrib_check(),
             uspellprot: 0,
+            uhitinc: 0,
+            udaminc: 0,
         }
     }
 }
