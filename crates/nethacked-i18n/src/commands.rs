@@ -46,6 +46,7 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "drop" => "викинути предмет",
         "eat" => "з'їсти щось",
         "engrave" => "написати щось на підлозі",
+        "enhance" => "покращити або переглянути навички зброї та заклять",
         "fire" => "вистрілити боєприпасом із сагайдака",
         "glance" => "показати, чому відповідає символ на мапі",
         "inventory" => "показати ваш інвентар",
@@ -67,7 +68,17 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "rub" => "потерти лампу або камінь",
         "save" => "зберегти гру й вийти",
         "search" => "шукати пастки й потайні двері",
+        "seeall" => "показати все спорядження, яке ви використовуєте",
+        "seeamulet" => "показати амулет, який ви носите",
+        "seearmor" => "показати обладунок, який ви носите",
+        "seerings" => "показати каблучки, які ви носите",
+        "seetools" => "показати інструменти, які ви використовуєте",
+        "seeweapon" => "показати зброю, яку ви тримаєте в руках",
+        "swap" => "поміняти основну й запасну зброю",
         "takeoff" => "зняти один обладунок",
+        "takeoffall" => "зняти весь обладунок",
+        "throw" => "кинути щось",
+        "twoweapon" => "увімкнути або вимкнути бій двома зброями",
         "untrap" => "знешкодити пастку",
         "up" => "піднятися сходами",
         "wait" => "перечекати один хід, нічого не роблячи",
@@ -112,6 +123,15 @@ impl Messages {
         match locale {
             Locale::En => "You are already wearing that!",
             Locale::Uk => "Ви вже це носите!",
+        }
+    }
+
+    /// C `do_wear.c accessory_or_armor_on` (do_wear.c:2270): the ring-hand
+    /// question of a humanoid hero ("ring-" and `body_part(FINGER)`).
+    pub fn which_ring_finger(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Which ring-finger, Right or Left?",
+            Locale::Uk => "На який палець надіти каблучку, правий (r) чи лівий (l)?",
         }
     }
 

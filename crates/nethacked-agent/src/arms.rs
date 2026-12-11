@@ -10,15 +10,17 @@ use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::magic::SpellKind;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Coord, Direction, Tile};
+use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
 use crate::command::{
     ask_direction, inventory_letter, refuse, Answer, Command, MenuItem, MenuMode, Plan, Prompt,
     PromptKind, Reply,
 };
 use crate::filters::{self, is_worn, worn_stuff};
-use crate::getobj::{ask_item, carried_ids, Answers, Fit, ItemPick, ItemQuery};
+use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
 use crate::session::AgentSession;
+
+mod m3;
 
 type Arm = Result<Plan, Reply>;
 
@@ -52,7 +54,7 @@ impl AgentSession {
             Command::Pray => pray(w, answers),
             Command::Cast => cast(w, answers),
             Command::Ride => ride(w, answers),
-            _ => Err(refuse(Messages::not_implemented(w.locale))),
+            cmd => self.m3_arm(cmd),
         }
     }
 
@@ -69,8 +71,7 @@ impl AgentSession {
         let w = self.world();
         match ask_item(self, "wield", &filters::WIELD, answers)? {
             ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Wield(index))),
-            // Emptying the hands has no ActionAst.
-            ItemPick::Hands if w.wielded_item.is_some() => Err(refuse("")),
+            ItemPick::Hands if w.uwep().is_some() => Ok(Plan::Act(ActionAst::WieldHands)),
             ItemPick::Hands => {
                 let gloves = w.equipment.worn(ArmorSlot::Gloves).is_some();
                 Err(refuse(Messages::already_empty_handed(gloves, w.locale)))
@@ -97,12 +98,17 @@ impl AgentSession {
         Ok(Plan::Act(ActionAst::Eat(index)))
     }
 
-    // C: do_wear.c dowear, doputon -> accessory_or_armor_on
+    // C: do_wear.c dowear, doputon -> accessory_or_armor_on. A ring asks
+    // for its hand and goes to `PutOn`; the rest is today's `Wear`.
     fn put_on(&self, cmd: &str, q: &ItemQuery, answers: &mut Answers) -> Arm {
         let index = self.pick(cmd, q, answers)?;
         let w = self.world();
         if is_worn(w, carried_ids(w)[index]) {
             return Err(refuse(Messages::already_wearing_that(w.locale)));
+        }
+        if carried(w, index).is_some_and(|item| item.class == ItemClass::Ring) {
+            let hand = Some(m3::ring_hand(cmd, w.locale, answers)?);
+            return Ok(Plan::Act(ActionAst::PutOn { item: index, hand }));
         }
         Ok(Plan::Act(ActionAst::Wear(index)))
     }
@@ -166,8 +172,7 @@ impl AgentSession {
         };
         match ask_item(self, "quiver", &q, answers)? {
             ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Quiver(ids[index]))),
-            // Emptying the quiver has no ActionAst.
-            ItemPick::Hands if quivered => Err(refuse("")),
+            ItemPick::Hands if quivered => Ok(Plan::Act(ActionAst::QuiverEmpty)),
             ItemPick::Hands => Err(refuse(Messages::no_ammo_readied_already(w.locale))),
         }
     }
