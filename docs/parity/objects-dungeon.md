@@ -37,9 +37,9 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
 | Object type catalog | objects.h / objects.c | ✅ PRESENT | data/nethack-5.0/objects.toml → generated/items.rs (440 types + 33 artifacts) | Every item exists as data; effects are tracked per class below. |
-| Rings (whole class) | objects.h RING() | ❌ MISSING | the 28 rings exist as data (generated/items.rs) but nothing puts them on or applies their effects | No rings: no free action, conflict, regeneration, levitation and so on.; open from the October run: OB08-amulet-kinds |
+| Rings (whole class) | objects.h RING() | ✅ PRESENT | the 28 rings (`crates/nethacked-data/src/generated/items.rs`); `crates/nethacked-sim/tests/accessory_tests.rs` (`every_ring_and_amulet_puts_on`) | Appearances (M4) remain; open from the October run: OB08-amulet-kinds. |
 | Helms, boots, gloves, shields, other cloaks, dragon mail | objects.h HELM/BOOTS/GLOVES/SHIELD | ❌ MISSING | items.rs:16-21 has 5 armor kinds | AC builds and slot strategy are not possible. |
-| Launchers and ammo (bows, arrows, crossbow, sling) | objects.h BOW/PROJECTILE | ❌ MISSING | no bow/arrow ItemKindId | Ranged weapon play does not exist. |
+| Launchers and ammo (bows, arrows, crossbow, sling) | objects.h BOW/PROJECTILE | ✅ PRESENT | `crates/nethacked-sim/src/throw.rs`; `crates/nethacked-sim/tests/throw_tests.rs` | - |
 | Gems and gray stones (except luckstone) | objects.h GEM/ROCK | ❌ MISSING | items.rs:79-80 | No gem identification, unicorn gifts, loadstone or touchstone. |
 | Iron ball and chain (punishment) | objects.h BALL/CHAIN, ball.c | ❌ MISSING | ItemClass::Ball/Chain exist (types lib.rs:504-505) but have no archetypes | Punishment is not possible. |
 | Randomized appearances (shuffled descriptions) | o_init.c shuffle_all/setgemprobs | ❌ MISSING | ItemRecord has no appearance field (arena lib.rs:20-37); `grep -ri appearance crates/*/src` no match | Every item shows its true name, so the identification game is gone. |
@@ -59,7 +59,7 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Corpse aging/rotting | mkobj.c, eat.c rottenfood | 🟡 PARTIAL | Active arena corpses age once per elapsed world turn and nested ice-box ancestry freezes age (`crates/nethacked-arena/src/lib.rs:69-98,242-258`); cached-level items receive the same once-per-turn treatment (`crates/nethacked-sim/src/turns.rs:19-43`). | Elapsed age is preserved through nested ice boxes and cached levels; rot effects and corpse timer lifecycle remain partial. |
 | Container contents at creation | mkobj.c mkbox_cnts | 🟡 PARTIAL | Recursive initialization covers five ordinary container kinds with C class probabilities, owned kind weights and attached children (`crates/nethacked-data/src/containers.rs:25-34,82-95,126-177,209-310`); ice boxes create direct typed corpse children and set age zero. Room generation supplies actual monster geography/genocide context (`crates/nethacked-sim/src/actions/stairs.rs:58-66,853-865`). | Supported room containers and ice boxes can contain generated objects/corpses; unsupported content types and full C container-generation behavior remain absent. |
 | Potions: quaff effects | potion.c dodrink/peffects | 🟡 PARTIAL | items.rs:297-367 handles healing (flat +10; extra healing gets the same branch), speed, polymorph (dummy form id 1), acid; everything else "tastes like water" | Potion effects are mostly missing or flat. |
-| Potion vapors, breaking, thrown potions | potion.c potionbreathe/potionhit | ❌ MISSING | no handler | No vapor effects or potion throwing. |
+| Potion vapors, breaking, thrown potions | potion.c potionbreathe/potionhit | 🟡 PARTIAL | `crates/nethacked-sim/src/throw.rs` (throw path); `crates/nethacked-sim/tests/throw_tests.rs` | Vapors and breaking remain (M7-36). |
 | Dipping (holy/unholy water, dilution) | potion.c dodip | 🟡 PARTIAL | items.rs:94-157; core buc.rs:11 dip_water | Holy water BUC changes work; no excalibur dip (fountains do not exist). |
 | Alchemy | potion.c mixtype | 🟡 PARTIAL | enchantment.rs:270 mix_alchemy; items.rs:260 handle_dip_potion | Only a few recipes, because most potions do not exist. |
 | Scrolls: read effects | read.c seffects | 🟡 PARTIAL | items.rs:369-690 covers teleport, remove curse, EW, EA, charging, genocide; 15 C scroll types absent | No magic mapping, fire, light, scare monster, earth, amnesia and so on. |
@@ -93,23 +93,23 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Kicking doors | dokick.c dokick | 🟡 PARTIAL | doors.rs:78-111: a kick always shatters any door; no Str/Dex roll, no "WHAMM" failures, no locked-shop anger | Doors are trivial to break. |
 | Kicking objects, monsters, boxes, fountains/sinks/thrones | dokick.c | ❌ MISSING | handle_kick only checks door/wall | No kicking things open, no sink kicking. |
 | Kick wall damage / hurt self | dokick.c | ❌ MISSING | doors.rs:104-108 prints a message without damage | |
-| Throwing arbitrary items (t) | dothrow.c dothrow | ❌ MISSING | ActionAst has Fire(dir) only (ast.rs:57) | Daggers and potions cannot be thrown. |
-| Fire from quiver | dothrow.c dofire | 🟡 PARTIAL | ranged.rs:28-110: fixed range 10, fixed 2 damage, no to-hit roll | Ranged attacks are weak placeholders. |
-| Multishot, launchers, ammo breakage | dothrow.c throw_obj/m_shot | ❌ MISSING | ranged.rs:7 resolve_projectile_impact exists but there are no launchers | |
-| Returning throws (Mjollnir, boomerang, aklys) | dothrow.c | ❌ MISSING | no handler | |
-| Pickup | pickup.c pickup | 🟡 PARTIAL | handle_pickup in inventory.rs; no menu or quantity selection; no encumbrance (`grep -i burdened` no match) | Weight limits do not matter. |
+| Throwing arbitrary items (t) | dothrow.c dothrow | ✅ PRESENT | `ActionAst::Throw{item, shotlimit, dir}` → `SimulationWorld::throw` (`crates/nethacked-sim/src/throw.rs`); `crates/nethacked-sim/tests/throw_tests.rs` | - |
+| Fire from quiver | dothrow.c dofire | 🟡 PARTIAL | `SimulationWorld::fireassist(dir)` (`crates/nethacked-sim/src/throw.rs`); `crates/nethacked-sim/tests/throw_tests.rs` | The owner runtime still runs the old Fire path (`owner_persistence/runtime/default_commands.rs:971`). |
+| Multishot, launchers, ammo breakage | dothrow.c throw_obj/m_shot | ✅ PRESENT | `crates/nethacked-sim/tests/throw_tests.rs` (`daggers_multishot_split_the_stack`) | - |
+| Returning throws (Mjollnir, boomerang, aklys) | dothrow.c | 🟡 PARTIAL | `crates/nethacked-sim/tests/throw_tests.rs` | Mjollnir (M7) remains. |
+| Pickup | pickup.c pickup | 🟡 PARTIAL | `pickup_question()` (`crates/nethacked-sim/src/actions/burden.rs`); `handle_pickup` in `sim/actions/inventory.rs` | The burden question and floor reach are done; menu and quantity selection (M4) remain. |
 | Containers: put in / take out | pickup.c in_container/out_container | 🟡 PARTIAL | ast.rs:23-30; inventory.rs:140-300; BoH nesting explosion drops contents at the hero square (spec divergence "Bag of Holding explosion scatter") | Basic bag use works. |
 | #loot floor containers, #tip, cursed BoH item loss | pickup.c doloot/dotip | ❌ MISSING | no loot/tip ActionAst | Chests on the floor cannot be opened in place. |
 | Trap type catalog | trap.h (23 types) | 🟡 PARTIAL | types lib.rs:189-203 has 13 types; no squeaky board, bear trap, land mine, rolling boulder, hole, trap door, magic portal, statue, magic trap or vibrating square trap | |
 | Trap generation on levels | mklev.c mktrap | ❌ MISSING | TrapRecord is built only in tests and demo.rs:542; no `traps.insert` in sim/dungeon src | Normal play has no traps at all. |
 | Trap effects | trap.c dotrap/trapeffect_* | 🟡 PARTIAL | movement.rs:339-385: arrow/dart deal 2 damage; teleport, level teleport and pit are message-only ("Teleport logic omitted"); other types get a generic message | Even placed traps do almost nothing. |
 | Flying/levitation vs floor traps; seen-trap escape | trap.c floor_trigger, dotrap | ✅ PRESENT | core traps.rs:10-42 | Matches C rules. |
-| Searching (s) | detect.c dosearch0 | 🟡 PARTIAL | actions/mod.rs:80-102 reveals every adjacent hidden trap on one search, with no luck roll and no secret doors/corridors found | Search is deterministic. |
+| Searching (s) | detect.c dosearch0 | 🟡 PARTIAL | `dosearch0` (`crates/nethacked-sim/src/actions/mod.rs`, takes `aflag` and `events`) | Secret corridors (SCORR) remain (M6). |
 | #untrap | trap.c dountrap | 🟡 PARTIAL | actions/mod.rs:104-125 always succeeds; no failure or set-off chance | |
 | Monsters triggering traps | trap.c mintrap | ❌ MISSING | movement.rs:45 comment says monster traps are not modelled | |
 | Detection (gold, food, object, monster, trap, magic mapping, clairvoyance, crystal ball) | detect.c | ❌ MISSING | no handlers; telepathy only (core lighting.rs:97 can_detect_monster) | No mapping or detection tools. |
-| Teleport within level | teleport.c tele/safe_teleds | 🟡 PARTIAL | scroll moves the hero to a random room centre (items.rs:379-387); teleport_hero_randomly (stairs.rs:41) is used only for the Mysterious Force | No teleportitis and no trap teleport. |
-| Teleport control | teleport.c tele (Teleport_control) | ❌ MISSING | no intrinsic or prompt | |
+| Teleport within level | teleport.c tele/safe_teleds | 🟡 PARTIAL | `crates/nethacked-sim/src/props/effects/tele.rs` (teleportitis); scroll moves the hero to a random room centre (items.rs:379-387) | Teleportitis is done. No trap teleport. |
+| Teleport control | teleport.c tele (Teleport_control) | 🟡 PARTIAL | `crates/nethacked-sim/src/props/effects/tele.rs` (question asked; the hero stays) | Choosing the position (getpos) is M6. |
 | Level teleport | teleport.c level_tele | ❌ MISSING | the trap prints a message only (movement.rs:361-367) | |
 | Teleporting monsters / no-teleport levels | teleport.c u_teleport_mon, noteleport_level | ❌ MISSING | items.rs:1089-1091 comment "not modelled" | |
 | Room-and-corridor generation | mklev.c makerooms/makecorridors/join; rect.c | 🟡 PARTIAL | generator.rs:54-121: 4-6 rooms, rooms joined in sequence by L-shaped corridors cut straight through walls, no doors, no nroom/rect algorithm | Levels look nothing like NetHack (no doors, no dead ends). |

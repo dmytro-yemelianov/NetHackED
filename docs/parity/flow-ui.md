@@ -7,7 +7,7 @@ Audit date: 2026-10-05, main @ cdd7f2d.
 
 Status key: PRESENT = works for the player as in C; PARTIAL = exists but reduced/different; MISSING = not reachable by a player; UNSURE = could not confirm.
 
-Counts: PRESENT 35, PARTIAL 57, MISSING 70, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
+Counts: PRESENT 37, PARTIAL 55, MISSING 70, UNSURE 0 (162 rows; a few rows carry an UNSURE note about one detail).
 
 ## A. Command table (cmd.c `extcmdlist[]`, cmd.c:1673)
 
@@ -37,7 +37,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `#enhance` (M-e) | weapon.c enhance_weapon_skill | 🟡 PARTIAL | `Command::Enhance` (command.rs) from `#enhance` and `M-e` (keymap.rs); arms/m3.rs answers "not yet"; the TUI modal still changes the world directly (app.rs:146, modals.rs:146); web none | engine K1, menu A2; the TUI modal goes in T1 |
 | `#exploremode` (M-X) | cmd.c enter_explore_mode | ❌ MISSING | no match for grep `explore` in frontends | No discovery mode |
 | `F` fight prefix | cmd.c do_fight | ❌ MISSING | `fight` is key `F` (generated/commands.rs:28) with no `Command`; `kick` is `^D` (generated/commands.rs:40) | Cannot force-fight unseen/peaceful |
-| `f` fire | dothrow.c dofire | 🟡 PARTIAL | `Command::Fire` runs `toward` (arms.rs:45) and asks a direction; key `f` (generated/commands.rs:29) | an empty quiver does what the core does today |
+| `f` fire | dothrow.c dofire | 🟡 PARTIAL | `Command::Fire` runs `toward` (arms.rs:45) and asks a direction; key `f` (generated/commands.rs:29); `SimulationWorld::fireassist` (`crates/nethacked-sim/src/throw.rs`) | Empty quiver: the engine sends no plan; the A2 quiver prompt is pending. |
 | `#force` (M-f) | lock.c doforce | ❌ MISSING | no match for grep `force` in sim actions | Cannot force locks |
 | `#genocided` (M-g) | end.c list_genocided | ❌ MISSING | registry exists (sim/world.rs:124), no display | Cannot review genocides |
 | `;` glance / farlook | pager.c:2329 doquickwhatis | ✅ PRESENT | `Command::Glance` (command.rs:293) runs `glance` (look.rs:41), `farlook` (look.rs:24); key `;` (generated/commands.rs:32) | - |
@@ -63,10 +63,10 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `|` perminv | invent.c | MISSING | no match | Window-port convenience; low |
 | `#pray` (M-p) | pray.c dopray | 🟡 PARTIAL | `Command::Pray` runs `pray` with the confirm (arms.rs:227-228); key `M-p` (generated/commands.rs:61); `P` is put-on (generated/commands.rs:63) | the confirm is asked; works through `M-p` and `#pray`; Alt may not reach macOS Terminal; only `#pray` is sure |
 | `^P` prevmsg | cmd.c:164 doprev_message | 🟡 PARTIAL | `Command::PrevMsg` (command.rs:291) returns the `messages()` ring (command.rs:273; `push_step` messages.rs:100, `pack_messages` messages.rs:133); TUI `show_prev_messages` (app.rs:194); web `prevMessage` (prompt.js:168); key `^P` (generated/commands.rs:62) | The ring keeps messages, not packed top lines (C keeps the packed lines) |
-| `P` puton / `R` remove | do_wear.c doputon / doremring | 🟡 PARTIAL | `Command::PutOn`/`Remove` run `put_on`/`take_off` (arms.rs:101,111); the ring hand is asked by `ring_hand` (arms/m3.rs, C do_wear.c:2270); keys `P` (generated/commands.rs:63), `R` (generated/commands.rs:69) | engine until S4: rings and amulets are not worn as C; no "full complement" or dragon-scale texts |
+| `P` puton / `R` remove | do_wear.c doputon / doremring | 🟡 PARTIAL | `Command::PutOn`/`Remove` run `put_on`/`take_off` (arms.rs:101,111); the ring hand is asked by `ring_hand` (arms/m3.rs, C do_wear.c:2270); keys `P` (generated/commands.rs:63), `R` (generated/commands.rs:69); `crates/nethacked-sim/tests/accessory_tests.rs` | Engine done. Agent prompts (A1) are pending; `m3_actions.rs` still skips puton. No 'full complement' or dragon-scale texts. |
 | `q` quaff | potion.c dodrink | 🟡 PARTIAL | `Command::Quaff` runs `item_arm` with the `DRINK` filter (arms.rs:33, filters.rs:38); key `q` (generated/commands.rs:64) | the fountain/sink question is not asked |
 | `#quit` | end.c:90 done2 | 🟡 PARTIAL | TUI `^C` asks `confirm_quit` (app.rs:128; `LocalKey::Quit` keys.rs:23); `Command::Quit` is refused (command.rs:297); `quit` has no key (generated/commands.rs:65); web none | No end-of-game summary after quitting |
-| `Q` quiver | dothrow.c dowieldquiver | 🟡 PARTIAL | `Command::Quiver` runs `quiver` (arms.rs:151) and `ActionAst::Quiver` (arms.rs:168); `Q -` reaches the engine (commands/m3.rs); key `Q` (generated/commands.rs:66) | engine until S2: emptying the quiver is not yet done |
+| `Q` quiver | dothrow.c dowieldquiver | 🟡 PARTIAL | `Command::Quiver` runs `quiver` (arms.rs:151) and `ActionAst::Quiver` (arms.rs:168); `Q -` reaches the engine (commands/m3.rs); key `Q` (generated/commands.rs:66) | Stack question (A2) pending. |
 | `r` read | read.c doread | ✅ PRESENT | `Command::Read` runs `item_arm` with the `READ` filter (arms.rs:34, filters.rs:39); key `r` (generated/commands.rs:67) | - |
 | `^R` redraw | cmd.c | ❌ MISSING | `redraw` is key `^R` (generated/commands.rs:68) with no `Command` (keymap.rs:29-69) | Low; resize redraws |
 | `^A` repeat / count prefix `n`/digits | cmd.c | 🟡 PARTIAL | digits map to `Command::Count` (keymap.rs:18), built by `count_digit` (count.rs:20) and run by `act_counted` (count.rs:38); `repeat` is `^A` (generated/commands.rs:70) with no `Command` | digits build C's count in both frontends and the next command repeats; `^A` and `n` (number_pad) not bound; a counted command that asks something runs once |
@@ -82,20 +82,20 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `+` showspells | spell.c:2021 dovspell | ❌ MISSING | no key `+`; `known_spells` (sim/world.rs:87) not displayed | Cannot see spells/failure rates |
 | `^` showtrap | pager/trap.c | ❌ MISSING | `showtrap` is key `^` (generated/commands.rs:89) with no `Command`; `untrap` is `M-u` (generated/commands.rs:106) | Cannot identify trap type |
 | `#sit` (M-s) | sit.c dosit | ❌ MISSING | no match | Thrones unusable |
-| `x` swap weapons | wield.c dowieldswap | 🟡 PARTIAL | `Command::Swap` (command.rs) from key `x` (keymap.rs) plans `ActionAst::Swap` (arms/m3.rs); the engine answers "not yet" | engine until S2; frontends pending |
-| `T` takeoff / `A` takeoffall / `W` wear | do_wear.c | 🟡 PARTIAL | `Command::Wear`/`TakeOff` run `put_on`/`take_off` (arms.rs:101,111; keys `W` generated/commands.rs:113, `T` generated/commands.rs:94); `Command::TakeOffAll` from `A` (keymap.rs) answers "not yet" (arms/m3.rs); carried armor is auto-counted as worn (sim/world.rs:439-473) | engine until S3 (takeoff, the `A` menu, delays); the core does not wear rings or blindfolds; no "full complement" or dragon-scale texts |
+| `x` swap weapons | wield.c dowieldswap | ✅ PRESENT | `Command::Swap` (command.rs) from key `x` (keymap.rs) plans `ActionAst::Swap` (arms/m3.rs) | - |
+| `T` takeoff / `A` takeoffall / `W` wear | do_wear.c | 🟡 PARTIAL | `Command::Wear`/`TakeOff` run `put_on`/`take_off` (arms.rs:101,111; keys `W` generated/commands.rs:113, `T` generated/commands.rs:94); `Command::TakeOffAll` from `A` (keymap.rs) answers "not yet" (arms/m3.rs); carried armor is auto-counted as worn (sim/world.rs:439-473); `crates/nethacked-sim/tests/wear_tests.rs` (`takeoff_all_order`) | Agent prompts (A1) pending; `A` (TakeOffAll) still answers 'not yet'. The core does not wear blindfolds; no 'full complement' or dragon-scale texts. |
 | `^T` teleport | teleport.c dotelecmd | ❌ MISSING | no match | Teleportitis control unusable |
 | `#terrain` | pager.c doterrain | ❌ MISSING | no match | Low |
-| `t` throw | dothrow.c dothrow | 🟡 PARTIAL | `Command::Throw` (command.rs) from key `t` (keymap.rs); arms/m3.rs answers "not yet"; `untrap` is `M-u` (generated/commands.rs:106) | engine until K3; prompts A2; frontends pending |
+| `t` throw | dothrow.c dothrow | 🟡 PARTIAL | `ActionAst::Throw{item, shotlimit, dir}` → `SimulationWorld::throw` (`crates/nethacked-sim/src/throw.rs`); `Command::Throw` (command.rs) from key `t` (keymap.rs) | A2 prompts pending (getobj, count at the prompt, direction); the agent's `Command::Throw` still answers 'not yet'. `untrap` is `M-u` (generated/commands.rs:106). |
 | `#turn` (M-t) | pray.c doturn | ❌ MISSING | no match | Priests/Knights lose turn undead |
-| `X` twoweapon | wield.c dotwoweapon | 🟡 PARTIAL | `Command::TwoWeapon` (command.rs) from key `X` (keymap.rs) plans `ActionAst::TwoWeapon` (arms/m3.rs); the engine answers "not yet" | engine until K2; frontends pending |
+| `X` twoweapon | wield.c dotwoweapon | ✅ PRESENT | `Command::TwoWeapon` (command.rs) from key `X` (keymap.rs) plans `ActionAst::TwoWeapon` (arms/m3.rs) | - |
 | `#untrap` (M-u) | trap.c dountrap | 🟡 PARTIAL | `Command::Untrap` runs `toward` (arms.rs:51) and asks a direction; key `M-u` (generated/commands.rs:106) | No direction prompt; works through `M-u` and `#untrap`; Alt may not reach macOS Terminal; only `#untrap` is sure |
 | `<` up | do.c doup | ✅ PRESENT | `Command::Up` (command.rs:286); key `<` (generated/commands.rs:107, `DIRECTION_KEYS` :184) | - |
 | `#vanquished` (M-V) | insight.c:2769 dovanquished | ❌ MISSING | no match for grep `vanquished` | No kill list |
 | `V` / `#version` | cmd.c | ❌ MISSING | no match | Low |
 | `.` wait | cmd.c donull | ✅ PRESENT | `Command::Wait` (command.rs:283); key `.` (generated/commands.rs:112); counts repeat it (agent count.rs act_counted) | - |
 | `&` whatdoes / `/` whatis | pager.c:2659 / 2322 | 🟡 PARTIAL | `Command::WhatIs` runs `what_is` (look.rs:47, command.rs:294); key `/` (generated/commands.rs:115); `whatdoes` is `&` (generated/commands.rs:114) with no `Command` | terminal part of `/` done; browser `/` works (menu, Text prompt); `&` has no engine command, so neither frontend binds it; `/` done except the encyclopedia (a word gives `whatis` of its first letter), C's other menu entries (inventory, nearby monsters, objects, traps, engravings), the repeat after a map pick and "More info about" |
-| `w` wield | wield.c dowield | 🟡 PARTIAL | `Command::Wield` runs `wield` (arms.rs:68); `w -` reaches the engine (commands/m3.rs); key `w` (generated/commands.rs:116) | engine until S2: unwielding is not yet done; `-` with nothing wielded says "You are already bare/empty handed." |
+| `w` wield | wield.c dowield | 🟡 PARTIAL | `Command::Wield` runs `wield` (arms.rs:68); `w -` reaches the engine (commands/m3.rs); key `w` (generated/commands.rs:116) | Stack question (A2) pending. |
 | `#wipe` (M-w) | do_wear.c dowipe | ❌ MISSING | no match | Minor |
 | `z` zap | zap.c dozap | 🟡 PARTIAL | direction only; legacy/default action picks first carried wand; [OB01-WAND-ID1](obligations/2026-10-07-ob01-wand-id1/README.md) fixes owned definition identity, while public selection/cancellation remains P11a-S1 | Cannot choose which wand; open from the October run: P11a-C1, P11a-B1, P11a-D1, P11a-A1, P11a-S1-M, P11a-S1-F, P11a-S1-MC, P11a-B1-V3; frontends pending; Esc at the direction steps CancelZapSelection and now says "Never mind." in the locale (no time). In C, zappable() runs first: the charge is spent, `<The wand> glows and fades.` prints and a turn passes; an unzappable wand prints `Nothing happens.` with no direction prompt. |
 | Movement hjklyubn + arrows | cmd.c move cmds | ✅ PRESENT | `walk_dir` (keymap.rs:102) over `DIRECTION_KEYS` (generated/commands.rs:174-182); `Command::Move` (command.rs:282) | - |
@@ -191,7 +191,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Starting pet (kitten/little dog/pony) | u_init.c / dog.c makedog | ❌ MISSING | `spawn_starting_pet` exists (data/roles.rs:422) but nothing calls it (grep `spawn_starting_pet` only finds its definition and re-export) | Hero starts without a pet |
 | Starting attributes (init_attr) | attrib.c:723 init_attr | ❌ MISSING | no attribute fields | - |
 | Starting spells | u_init.c | 🟡 PARTIAL | Wizard force bolt, Healer cure light wounds (sim/world.rs:190-195); C gives Priest/Monk etc. their spells | - |
-| Starting skills | u_init.c / weapon.c skill_init | ✅ PRESENT | data/roles.rs:243 starting_skills | - |
+| Starting skills | u_init.c / weapon.c skill_init | ✅ PRESENT | data/roles.rs:243 starting_skills; `sim/skills/mod.rs` `skill_init`; `crates/nethacked-sim/tests/skills_tests.rs` (`new_valkyrie_skills`) | - |
 
 ## F. Options (options.c, player-visible only)
 
