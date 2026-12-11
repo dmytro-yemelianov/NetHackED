@@ -179,6 +179,8 @@ traces you replayed, and nothing else.
 5. **Red:** dispatch a fresh agent of the owning lane with `gh run view <id> --log-failed | tail -40`. A second red run at the same gate: stop and ask.
 6. **Green:** record the gate in `docs/status.md` and post a progress note to the hub. Fast-forward every lane worktree (`git -C .worktrees/<lane> merge --ff-only feat/m3`), then start the next wave.
 
+**Plan edits.** After any change to this plan or the spec, run `python3 scripts/check-plan-refs.py` on both; it must print `plan references ok` before a slice is dispatched from the changed text.
+
 **GitHub.** Push only `feat/m3`. Write through `gh` as the owner: `GH_TOKEN="$(gh auth token --user "$(gh repo view --json owner --jq .owner.login)")" gh ...`. Never print a token.
 
 **Restart.** Resume from `docs/status.md` and the saved reports. A slice marked `running` with no live agent is dispatched again with this handoff: "an earlier worker may have left work in the worktree; run `git status` and `git log --oneline feat/m3..HEAD` first".
@@ -270,7 +272,7 @@ X0 runs before every other engine and agent slice, so it may edit the other lane
   - a level-1 ability of the role or race table gets its mask plus `FROMOUTSIDE` (attrib.c:1047);
   - every other true `Intrinsics` boolean goes to `FROMOUTSIDE`;
   - monsters keep `Intrinsics`.
-- [ ] Every hero-side reader moves to a predicate, in the sim and in the agent. Until S2 the predicates `fire_resistance()` and `lifesaved()` keep computing their worn part from the worn items (the bodies of today's `effective_hero_intrinsics` and `hero_is_lifesaved`); S2 replaces that with `setworn` bits. `half_physical_damage()` stays a predicate that scans carried artifacts (C `W_ART`, artifact.c `set_artifact_intrinsic`); its stored bit is M7 and goes on the gaps line.
+- [ ] Every hero-side reader moves to a predicate, in the sim and in the agent. Until S2 the predicates `fire_resistance()` and `lifesaved()` keep computing their worn part from the worn items (the bodies of today's `effective_hero_intrinsics` and `hero_is_lifesaved`); S2 replaces that with `setworn` bits. The new predicate `half_physical_damage()` scans carried artifacts (C `W_ART`, artifact.c `set_artifact_intrinsic`); its stored bit is M7 and goes on the gaps line.
 - [ ] Tests (`crates/nethacked-sim/tests/props_tests.rs`):
   - `old_save_maps_intrinsics`: a v0.5.1 JSON with `fire_resistance: true` loads with `FROMOUTSIDE` on `FireRes`; an elf saved at XL 4 or higher has sleep resistance as `FROMRACE`; an XL 1 elf has none.
   - `older_version_save_loads`: a saved JSON whose `ruleset_ref.version` is set to "0.5.0" loads.

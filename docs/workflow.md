@@ -13,6 +13,22 @@ archive. The reasons are in
 - The loop is: read the card, write the tests, write the code, commit, report.
   There are no per-slice contract files, ledgers or evidence archives.
 
+## Writing a plan
+
+- Draft against C and the code, not from memory: card and sheet each C
+  function a card names, and copy every C text from
+  `data/nethack-5.0/logic-messages.tsv`.
+- Before a review or a dispatch, run `python3 scripts/check-plan-refs.py` on
+  the plan and spec. It must print `plan references ok`: every quoted message
+  is in C, every named function exists in C or the code, and every path
+  exists, unless the plan says it creates it.
+- Before fixing lanes, list the files and symbols each card edits and check
+  them against the crate graph. Two lanes that edit one file or one function
+  are not parallel.
+- Write full cards for the next wave only. Write the later waves' cards after
+  the gate before them, against the code that exists then.
+- Review the plan and spec with a find-then-refute Workflow before wave 0.
+
 ## If you are a worker
 
 1. Read this page, the plan's *Global Constraints*, and your card. Read the
