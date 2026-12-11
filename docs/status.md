@@ -37,7 +37,8 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | K1 | sim | Opus | done | 37c8ab1 | exercise sites, Potion/wraith, occupation interrupts, life saving, ghost and priest killers, fainting; goldens: 3 runs, 17 fights (causes counted) |
 | K2 | agent | Opus | done | 6ab0f6d | score valuables as C; dumplog end time and no-spells section; Fainted word waits for K1 |
 | K3 | terminal, browser | Sonnet | done | df403d6, d8f1f24 | both frontends pass the local end time; checked in a pty and a browser |
-| KR | | Fable | todo | | Workflow review, repairs, PR, v0.5.1 |
+| Gate K | orchestrator | | done | 5034907 | lanes merged; GemStone fix 84055ae; local 1664/0; Cw 898d3e4; Hunger states 🟡 (Weak Str loss, M2 repair) |
+| KR | | Fable | running | | Workflow review (3 areas, find then refute), then repairs, PR, v0.5.1 |
 
 ## M2 exit rows still 🟡
 

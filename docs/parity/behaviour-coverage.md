@@ -8,7 +8,7 @@ judged in the other parity tables.
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 13 | 76% |
-| Damage types (AD_*) | 47 | 47 | 100% |
+| Damage types (AD_*) | 47 | 43 | 91% |
 | Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 6 | 23% |
 | Objects: scrolls | 23 | 4 | 17% |
@@ -52,7 +52,7 @@ judged in the other parity tables.
 | `AD_CURS` | `DamageType::Curse` | 1 | ✅ |
 | `AD_DCAY` | `DamageType::Decay` | 1 | ✅ |
 | `AD_DETH` | `DamageType::Death` | 1 | ✅ |
-| `AD_DGST` | `DamageType::Digest` | 1 | ✅ |
+| `AD_DGST` | `DamageType::Digest` | 1 | ❌ |
 | `AD_DISE` | `DamageType::Disease` | 3 | ✅ |
 | `AD_DISN` | `DamageType::Disintegrate` | 1 | ✅ |
 | `AD_DRCO` | `DamageType::DrainCon` | 1 | ✅ |
@@ -67,13 +67,13 @@ judged in the other parity tables.
 | `AD_FIRE` | `DamageType::Fire` | 14 | ✅ |
 | `AD_HALU` | `DamageType::Hallucinate` | 1 | ✅ |
 | `AD_HEAL` | `DamageType::Heal` | 1 | ✅ |
-| `AD_LEGS` | `DamageType::Legs` | 1 | ✅ |
+| `AD_LEGS` | `DamageType::Legs` | 1 | ❌ |
 | `AD_MAGM` | `DamageType::MagicMissile` | 4 | ✅ |
 | `AD_PEST` | `DamageType::Pestilence` | 1 | ✅ |
 | `AD_PHYS` | `DamageType::Phys` | 307 | ✅ |
 | `AD_PLYS` | `DamageType::Paralyze` | 6 | ✅ |
 | `AD_POLY` | `DamageType::Polymorph` | 1 | ✅ |
-| `AD_RBRE` | `DamageType::RandomBreath` | 1 | ✅ |
+| `AD_RBRE` | `DamageType::RandomBreath` | 1 | ❌ |
 | `AD_RUST` | `DamageType::Rust` | 2 | ✅ |
 | `AD_SAMU` | `DamageType::StealAmulet` | 14 | ✅ |
 | `AD_SEDU` | `DamageType::Seduce` | 3 | ✅ |
@@ -82,7 +82,7 @@ judged in the other parity tables.
 | `AD_SLEE` | `DamageType::Sleep` | 3 | ✅ |
 | `AD_SLIM` | `DamageType::Slime` | 1 | ✅ |
 | `AD_SLOW` | `DamageType::Slow` | 3 | ✅ |
-| `AD_SPEL` | `DamageType::Spell` | 29 | ✅ |
+| `AD_SPEL` | `DamageType::Spell` | 29 | ❌ |
 | `AD_SSEX` | `DamageType::SeduceSex` | 1 | ✅ |
 | `AD_STCK` | `DamageType::Sticky` | 5 | ✅ |
 | `AD_STON` | `DamageType::Stone` | 3 | ✅ |
