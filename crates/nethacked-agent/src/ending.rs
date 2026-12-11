@@ -271,7 +271,7 @@ fn record_death(w: &SimulationWorld, end: &GameEnd) -> String {
     let mut name = end.killer.text(end.how, Locale::En);
     name.push_str(amulet_note(w, end.how));
     let mut death: String = name.chars().take(DTHSZ).collect();
-    if let Some(reason) = helpless_reason(w) {
+    if let Some(reason) = helpless_reason(w, end.how) {
         // C: ", while <reason>" if it fits, else ", while helpless" if that does
         let fits = |s: &String| death.chars().count() + s.len() < DTHSZ;
         let suffix = [reason, "helpless"]
@@ -300,11 +300,53 @@ fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
 /// C `objects[FAKE_AMULET_OF_YENDOR]`'s name, as the sim names the item.
 const FAKE_AMULET: &str = "cheap plastic imitation of the Amulet of Yendor";
 
-/// C `gm.multi_reason` while the hero is helpless (C `multi < 0`): the
-/// engine's reason (life saving, fainting, sleep) when it names one, else
-/// C's fallback "helpless" (paralysis), else the dressing the sim tracks.
-fn helpless_reason(w: &SimulationWorld) -> Option<&'static str> {
-    if let Some(reason) = w.multi_reason() {
+/// C `end.c death_fixups[]`: a death (`why`) whose while-helpless reason
+/// (`exclude`) is replaced by `include`, or removed when `include` is `None`;
+/// `unmulti` also clears `multi`, hiding the helplessness altogether.
+struct DeathFixup {
+    why: EndHow,
+    unmulti: bool,
+    exclude: &'static str,
+    include: Option<&'static str>,
+}
+
+const DEATH_FIXUPS: [DeathFixup; 2] = [
+    // "petrified by <foo>, while getting stoned": the sim never names this
+    // reason yet (the stoning countdown is not a helplessness reason).
+    DeathFixup {
+        why: EndHow::Stoning,
+        unmulti: true,
+        exclude: "getting stoned",
+        include: None,
+    },
+    // "died of starvation, while fainted from lack of food" sounds silly.
+    DeathFixup {
+        why: EndHow::Starving,
+        unmulti: false,
+        exclude: "fainted from lack of food",
+        include: Some("fainted"),
+    },
+];
+
+/// C `gm.multi_reason` while the hero is helpless (C `multi < 0`) once
+/// `fixup_death(how)` has run: the engine's reason (life saving, fainting,
+/// sleep) when it names one, else C's fallback "helpless" (paralysis), else
+/// the dressing the sim tracks. `None` when not helpless or `unmulti` hid it.
+// C: end.c fixup_death (called by really_done before the record is written)
+fn helpless_reason(w: &SimulationWorld, how: EndHow) -> Option<&'static str> {
+    let mut reason = w.multi_reason();
+    if let Some(r) = reason {
+        if let Some(fix) = DEATH_FIXUPS.iter().find(|f| f.why == how && f.exclude == r) {
+            if fix.unmulti {
+                return None;
+            }
+            reason = fix.include;
+            if reason.is_some() {
+                return reason;
+            }
+        }
+    }
+    if let Some(reason) = reason {
         return Some(reason);
     }
     if w.hero.afflictions.transient.helpless > 0 {
