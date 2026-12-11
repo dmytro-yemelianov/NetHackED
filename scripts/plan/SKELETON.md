@@ -280,3 +280,13 @@ Limits to tell workers:
 - Macros whose bodies draw show as `NAME!(…)`.
 - Backward gotos are `todo!`.
 - The sheet shows only calls of mechanics functions as CALL; other statement-level calls are DO. Calls inside expressions stay in `todo!` text.
+
+## Engine map
+
+Every skeleton starts with a `//` block, the function's engine map (`scripts/plan/engine_map.py`):
+the Rust fns that already cite it (`// C: file.c fn`, `file.c:LINE`, the join of `c_logic.py`) with
+their callers, the engine counterpart of each C callee, the C globals and macros that
+`c_rust_map.toml` maps (and those it does not), and where the i18n crate has each message text.
+`--no-engine-map` hides it. `python3 scripts/plan/engine_map.py --functions a,b | --card S3 | --cluster M3-05`
+prints the same for many functions; it needs no clang (the index and the C text). A function the
+index lacks (no draws, messages or prompts, e.g. `find_ac`) is located in the C source.
