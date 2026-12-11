@@ -120,7 +120,7 @@ The orchestrator runs CI's whole list at every gate:
 
 ## Batching (owner request, 2026-12-11)
 
-The rest of M3 runs in big batches, not slice by slice. One agent runs two cards in a row and commits after each card, so a run that is cut off resumes from the last commit.
+The rest of M3 runs in big batches, not slice by slice. One agent runs two cards in a row and commits after each card, so a run that is cut off resumes from the last commit. Inside a batch, a card ends with its own crates' tests (for example `cargo test -p nethacked-sim --locked`), `cargo fmt` and `cargo clippy` on those crates, and a commit; the whole local check (every crate, wasm, every doc check, goldens) runs once, at the end of the batch.
 
 | Batch | Lane | Cards | Starts |
 |---|---|---|---|
