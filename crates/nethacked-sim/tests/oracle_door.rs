@@ -108,3 +108,30 @@ fn a_door_that_is_not_closed_is_named_as_in_c() {
     let events = w.step_player_action(ActionAst::OpenDoor(EAST));
     assert_eq!(lines(&events), ["You see no door there."]);
 }
+
+/// C doopen_indir (lock.c): `if (Confusion || Stunned) res = ECMD_TIME`,
+/// returned by the no-door and not-closed arms: an impaired hero spends
+/// the move whatever she finds.
+#[test]
+fn an_impaired_hero_spends_the_move_on_a_missing_door() {
+    let t = oracle::load("door-open-01");
+    for (state, confused, text) in [
+        (None, true, "You see no door there."),
+        (Some(DoorState::Open), false, "This door is already open."),
+    ] {
+        let mut w = world(&t, state.unwrap_or(DoorState::Closed));
+        if state.is_none() {
+            w.level.set_tile(EAST, Tile::Room);
+        }
+        let impaired = &mut w.hero.afflictions.transient;
+        if confused {
+            impaired.confused = 50;
+        } else {
+            impaired.stunned = 50;
+        }
+        let turn = w.scheduler.turn;
+        let events = w.step_player_action(ActionAst::OpenDoor(EAST));
+        assert_eq!(lines(&events), [text]);
+        assert_eq!(w.scheduler.turn, turn + 1, "{text}");
+    }
+}

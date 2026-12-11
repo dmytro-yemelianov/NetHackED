@@ -11,7 +11,8 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `doopen_indir` at an adjacent spot: a closed door is pulled open
-    /// or resists; any other door or spot is named, without a turn.
+    /// or resists; any other door or spot is named, without a turn unless
+    /// the hero is confused or stunned.
     // C: lock.c doopen_indir
     pub(crate) fn handle_open_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -33,6 +34,11 @@ impl SimulationWorld {
             _ => Messages::no_door_there(self.locale),
         };
         events.push(GameEvent::LogMessage { text: text.into() });
+        // C: `if (Confusion || Stunned) res = ECMD_TIME`, returned here too.
+        let t = &self.hero.afflictions.transient;
+        if t.confused > 0 || t.stunned > 0 {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
         events
     }
 
