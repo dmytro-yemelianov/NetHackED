@@ -28,6 +28,13 @@ impl WasmGameSession {
         self.session
             .set_end_context(year, date, parse_record(record));
     }
+
+    /// The local time the end flow starts, as hh*10000 + mm*100 + ss (C
+    /// `hhmmss`); an invalid time clears it (`AgentSession::set_end_time`).
+    #[wasm_bindgen(js_name = setEndTime)]
+    pub fn set_end_time(&mut self, hhmmss: u32) {
+        self.session.set_end_time(hhmmss);
+    }
 }
 
 /// The record text with this game's line added (C `topten`'s rewrite).
@@ -70,6 +77,7 @@ mod tests {
     fn a_finished_game_through_the_wasm_session() {
         let mut s = WasmGameSession::new_with_character(7, "valkyrie", "human", "T").unwrap();
         s.set_end_context(2026, 20261210, "garbage");
+        s.set_end_time(142305);
         let run = |s: &mut WasmGameSession, a: &str| -> serde_json::Value {
             serde_json::from_str(&s.command_json("\"quit\"", a, 80)).unwrap()
         };
@@ -100,6 +108,10 @@ mod tests {
             ));
         };
         assert!(ended["how"].as_str().unwrap().contains("quit"));
+        assert!(ended["dumplog"]
+            .as_str()
+            .unwrap()
+            .contains("ended 2026-12-10 14:23:05."));
         let rec = updated_record("garbage", ended["record_line"].as_str().unwrap());
         assert!(rec.lines().count() <= 1);
     }
