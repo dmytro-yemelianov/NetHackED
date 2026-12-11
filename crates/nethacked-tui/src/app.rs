@@ -240,20 +240,54 @@ pub(crate) fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io:
         }
         PromptKind::Position => ask_position(stdout, app, &prompt.text),
         PromptKind::Page { lines } => {
-            show_page(stdout, lines, &app.session.more_label())?;
+            // A page may carry its title as the prompt text (`#enhance`).
+            let mut all = Vec::new();
+            if !prompt.text.is_empty() {
+                all.push(prompt.text.clone());
+            }
+            all.extend(lines.iter().cloned());
+            show_page(stdout, &all, &app.session.more_label())?;
             Ok(Answer::Cancel)
         }
         _ => ask_key(stdout, app, prompt),
     }
 }
 
+/// A prompt's text that is too long for the top line, cut where the engine
+/// joined its lines (two spaces): what comes before the question, and the
+/// question. C shows the earlier lines first, behind `--More--`.
+fn split_long_prompt(text: &str, width: usize) -> (Option<&str>, &str) {
+    if text.chars().count() < width {
+        return (None, text);
+    }
+    match text.rsplit_once("  ") {
+        Some((before, question)) => (Some(before), question),
+        None => (None, text),
+    }
+}
+
+/// The prompt as the top line shows it: the engine's text, then a yes/no
+/// prompt's choices.
+fn top_text(prompt: &Prompt) -> String {
+    match &prompt.kind {
+        PromptKind::YesNo { choices } => format!("{} [{}] ", prompt.text, choices),
+        _ => prompt.text.clone(),
+    }
+}
+
 fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
     let mut input = PromptInput::default();
+    let full = top_text(prompt);
+    let mut question = full.clone();
+    if let (Some(before), rest) = split_long_prompt(&full, top_width()) {
+        for page in pack_messages(&[before.to_string()], top_width(), app.locale()) {
+            draw(stdout, app, &format!("{page} {}", app.session.more_label()))?;
+            read_key(stdout)?;
+        }
+        question = rest.to_string();
+    }
     loop {
-        let mut top = match &prompt.kind {
-            PromptKind::YesNo { choices } => format!("{} [{}] ", prompt.text, choices),
-            _ => prompt.text.clone(),
-        };
+        let mut top = question.clone();
         // C get_count echoes "Count: N" from the second digit on.
         if matches!(prompt.kind, PromptKind::Item { .. }) && input.count > 9 {
             top = Messages::count_prompt(input.count, app.locale());
@@ -343,5 +377,15 @@ mod tests {
         assert!(app.done);
         assert_eq!(app.farewell, Some(lines[1].clone()));
         let _ = std::fs::remove_file(file);
+    }
+
+    #[test]
+    fn a_long_prompt_shows_its_earlier_lines_first() {
+        let long = format!("{}  What do you want to fire? [e or ?*]", "x".repeat(60));
+        let (before, question) = split_long_prompt(&long, 80);
+        assert_eq!(before, Some("x".repeat(60).as_str()));
+        assert_eq!(question, "What do you want to fire? [e or ?*]");
+        let short = "What do you want to fire? [e or ?*]";
+        assert_eq!(split_long_prompt(short, 80), (None, short));
     }
 }
