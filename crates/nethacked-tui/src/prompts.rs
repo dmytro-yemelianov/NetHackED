@@ -47,6 +47,10 @@ pub enum PromptStep {
 pub struct PromptInput {
     pub count: u32,
     pub picked: Vec<bool>,
+    /// The menu page shown (C `curr_page`).
+    pub page: usize,
+    /// Rows per menu page (C `lmax`); 0 means one page for all rows.
+    pub per_page: usize,
 }
 
 /// C `parse`'s cap on a typed count (`LARGEST_INT`).
@@ -71,16 +75,22 @@ pub fn answer_for_input(kind: &PromptKind, key: KeyEvent, input: &mut PromptInpu
     match kind {
         PromptKind::Item { .. } => item_input_step(key, c, input),
         PromptKind::Direction => direction_step(c),
-        PromptKind::YesNo { choices } => match c.filter(|c| choices.contains(*c)) {
-            Some(c) => PromptStep::Answer(Answer::YesNo(c)),
-            None => PromptStep::Ignore,
-        },
+        // C tty_yn_function (topl.c:400-433): the key is lower-cased unless the
+        // allowed set has an upper-case letter.
+        PromptKind::YesNo { choices } => {
+            let keep_case = choices.chars().any(|c| c.is_ascii_uppercase());
+            let c = c.map(|c| if keep_case { c } else { c.to_ascii_lowercase() });
+            match c.filter(|c| choices.contains(*c)) {
+                Some(c) => PromptStep::Answer(Answer::YesNo(c)),
+                None => PromptStep::Ignore,
+            }
+        }
         PromptKind::Text => PromptStep::Ignore,
         PromptKind::Position => PromptStep::Ignore,
         PromptKind::Menu {
             items,
             mode: MenuMode::One,
-        } => menu_step(items, c),
+        } => menu_step(items, c, input),
         PromptKind::Menu {
             items,
             mode: MenuMode::Any,
@@ -108,8 +118,51 @@ fn item_input_step(key: KeyEvent, c: Option<char>, input: &mut PromptInput) -> P
     }
 }
 
-/// A pick-any menu (tty `PICK_ANY`): a row's key ticks it, `.` ticks every row
-/// that can be picked, `-` clears, Enter or space sends the ticked rows.
+/// The rows on the menu's current page (C `plist[curr_page]`).
+fn page_range(len: usize, input: &PromptInput) -> std::ops::Range<usize> {
+    if input.per_page == 0 {
+        return 0..len;
+    }
+    let start = (input.page * input.per_page).min(len);
+    start..(start + input.per_page).min(len)
+}
+
+fn page_count(len: usize, input: &PromptInput) -> usize {
+    if input.per_page == 0 {
+        1
+    } else {
+        len.div_ceil(input.per_page).max(1)
+    }
+}
+
+/// The group accelerators of a row: its keys after the selector (C `gselector`).
+fn group_keys(item: &MenuItem) -> &str {
+    item.keys
+        .char_indices()
+        .nth(1)
+        .map_or("", |(i, _)| &item.keys[i..])
+}
+
+/// C `process_menu_window`'s paging keys. `Some(finish)` when `c` was one;
+/// `finish` is set when space on the last page ends the menu.
+fn page_key(len: usize, c: char, input: &mut PromptInput) -> Option<bool> {
+    let last = page_count(len, input) - 1;
+    match c {
+        '>' | ' ' if input.page < last => input.page += 1,
+        ' ' => return Some(true),
+        '>' => {}
+        '<' => input.page = input.page.saturating_sub(1),
+        '^' => input.page = 0,
+        '|' => input.page = last,
+        _ => return None,
+    }
+    Some(false)
+}
+
+/// A pick-any menu (tty `PICK_ANY`): a row's selector ticks it on the current
+/// page, a group accelerator ticks every row that carries it, `.` ticks every
+/// row that can be picked, `-` clears, `>` `<` `^` `|` turn pages, Enter (or
+/// space on the last page) sends the ticked rows.
 fn pick_any_step(
     items: &[MenuItem],
     key: KeyEvent,
@@ -123,37 +176,64 @@ fn pick_any_step(
     let Some(c) = c else {
         return PromptStep::Ignore;
     };
-    if let Some(i) = items.iter().position(|item| item.keys.contains(c)) {
+    // C checks the group accelerators first (wintty.c:1742-1747).
+    if items.iter().any(|item| group_keys(item).contains(c)) {
+        for (on, item) in input.picked.iter_mut().zip(items) {
+            if group_keys(item).contains(c) {
+                *on = !*on;
+            }
+        }
+        return PromptStep::Ignore;
+    }
+    let range = page_range(items.len(), input);
+    if let Some(i) = range
+        .clone()
+        .find(|i| items[*i].keys.chars().next() == Some(c))
+    {
         input.picked[i] = !input.picked[i];
         return PromptStep::Ignore;
     }
+    match page_key(items.len(), c, input) {
+        Some(true) => return PromptStep::Answer(Answer::Menu(ticked(&input.picked))),
+        Some(false) => return PromptStep::Ignore,
+        None => {}
+    }
     match c {
-        ' ' => PromptStep::Answer(Answer::Menu(ticked(&input.picked))),
         '.' => {
             for (on, item) in input.picked.iter_mut().zip(items) {
                 *on = !item.keys.is_empty();
             }
-            PromptStep::Ignore
         }
-        '-' => {
-            input.picked.fill(false);
-            PromptStep::Ignore
-        }
-        _ => PromptStep::Ignore,
+        '-' => input.picked.fill(false),
+        _ => {}
     }
+    PromptStep::Ignore
 }
 
 fn ticked(picked: &[bool]) -> Vec<usize> {
     (0..picked.len()).filter(|i| picked[*i]).collect()
 }
 
-/// A menu that takes one item: any character in an item's `keys` picks it.
-fn menu_step(items: &[MenuItem], c: Option<char>) -> PromptStep {
-    let pick = c.and_then(|c| items.iter().position(|item| item.keys.contains(c)));
-    match pick {
-        Some(i) => PromptStep::Answer(Answer::Menu(vec![i])),
-        None => PromptStep::Ignore,
+/// A menu that takes one item (tty `PICK_ONE`): a selector on the current
+/// page picks its row, a group accelerator that matches exactly one row picks
+/// that row, `>` `<` `^` `|` turn pages.
+fn menu_step(items: &[MenuItem], c: Option<char>, input: &mut PromptInput) -> PromptStep {
+    let Some(c) = c else {
+        return PromptStep::Ignore;
+    };
+    let groups: Vec<usize> = (0..items.len())
+        .filter(|i| group_keys(&items[*i]).contains(c))
+        .collect();
+    if let [only] = groups[..] {
+        return PromptStep::Answer(Answer::Menu(vec![only]));
     }
+    let pick = page_range(items.len(), input).find(|i| items[*i].keys.chars().next() == Some(c));
+    if let Some(i) = pick {
+        return PromptStep::Answer(Answer::Menu(vec![i]));
+    }
+    // Space on the last page ends a one-of menu with nothing picked.
+    page_key(items.len(), c, input);
+    PromptStep::Ignore
 }
 
 // C: invent.c getobj
@@ -413,5 +493,82 @@ mod tests {
         };
         assert_eq!(answer_for_key(&menu, k('a')), PromptStep::Ignore);
         assert_eq!(answer_for_key(&menu, k(' ')), PromptStep::Ignore);
+    }
+
+    fn mrow(text: &str, keys: &str) -> MenuItem {
+        MenuItem {
+            text: text.into(),
+            keys: keys.into(),
+        }
+    }
+
+    #[test]
+    fn a_class_symbol_ticks_every_row_of_its_group() {
+        let menu = PromptKind::Menu {
+            items: vec![
+                mrow("a +1 spear", "a)"),
+                mrow("a +0 dagger", "b)"),
+                mrow("a +3 small shield", "c["),
+            ],
+            mode: MenuMode::Any,
+        };
+        let mut input = PromptInput::default();
+        let keys = [k(')'), code(KeyCode::Enter)];
+        assert_eq!(
+            input_step(&menu, &keys, &mut input),
+            answer(Answer::Menu(vec![0, 1]))
+        );
+    }
+
+    #[test]
+    fn yes_no_lowercases_unless_the_choices_have_capitals() {
+        let rl = PromptKind::YesNo {
+            choices: "rl".into(),
+        };
+        assert_eq!(answer_for_key(&rl, k('R')), answer(Answer::YesNo('r')));
+        assert_eq!(answer_for_key(&rl, k('L')), answer(Answer::YesNo('l')));
+        let caps = PromptKind::YesNo {
+            choices: "yNa".into(),
+        };
+        assert_eq!(answer_for_key(&caps, k('N')), answer(Answer::YesNo('N')));
+        assert_eq!(answer_for_key(&caps, k('n')), PromptStep::Ignore);
+    }
+
+    #[test]
+    fn a_long_pick_any_menu_pages_like_tty() {
+        let items: Vec<MenuItem> = (0..5)
+            .map(|i| mrow("x", &format!("{}", (b'a' + i as u8) as char)))
+            .collect();
+        let menu = PromptKind::Menu {
+            items,
+            mode: MenuMode::Any,
+        };
+        let mut input = PromptInput {
+            per_page: 2,
+            ..PromptInput::default()
+        };
+        // 'c' is on page 2: ignored on page 1, ticks after '>'.
+        input_step(&menu, &[k('c')], &mut input);
+        assert!(!input.picked[2]);
+        input_step(&menu, &[k('>'), k('c')], &mut input);
+        assert_eq!((input.page, input.picked[2]), (1, true));
+        input_step(&menu, &[k('<')], &mut input);
+        assert_eq!(input.page, 0);
+        input_step(&menu, &[k('|')], &mut input);
+        assert_eq!(input.page, 2);
+        // '>' on the last page stays; space there sends the ticked rows.
+        input_step(&menu, &[k('>')], &mut input);
+        assert_eq!(input.page, 2);
+        assert_eq!(
+            input_step(&menu, &[k(' ')], &mut input),
+            answer(Answer::Menu(vec![2]))
+        );
+        // space on an earlier page turns the page instead of ending.
+        let mut input = PromptInput {
+            per_page: 2,
+            ..PromptInput::default()
+        };
+        assert_eq!(input_step(&menu, &[k(' ')], &mut input), PromptStep::Ignore);
+        assert_eq!(input.page, 1);
     }
 }
