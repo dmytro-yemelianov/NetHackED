@@ -18,10 +18,13 @@ pub mod wand;
 pub(crate) mod wand_legacy;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
-use nethacked_types::Coord;
+use nethacked_data::ItemKindId;
+use nethacked_i18n::Messages;
+use nethacked_types::{Coord, Tile, TrapState, TrapType};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// Step the simulation with a player action, processing subsequent
@@ -278,25 +281,76 @@ impl SimulationWorld {
 
     fn handle_search(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        self.dosearch0(&mut events);
+        self.dosearch0(false, &mut events);
         self.scheduler.hero_act(NORMAL_SPEED);
         events
     }
 
-    /// C `dosearch0`, the part Rust has: hidden traps next to the hero are
-    /// found (always, without C's `rnl(8)`). C has no line for nothing found.
+    /// C `dosearch0(aflag)`: around the hero, in C's order (columns, then
+    /// rows), a hidden door is found on `!rnl(7 - fund)` and a hidden trap
+    /// on `!rnl(8)`. `aflag` is Searching's autosearch. Worn lenses add 2 to
+    /// `fund` while she can see. C has no line for nothing found.
     // C: detect.c dosearch0
-    pub(crate) fn dosearch0(&mut self, events: &mut Vec<GameEvent>) {
-        let here = self.arena.actors[self.player_id].coord;
-        for neighbor in here.neighbors() {
-            if let Some(trap) = self.level.traps.get_mut(&neighbor) {
-                if trap.state == nethacked_types::TrapState::Hidden {
-                    trap.state = nethacked_types::TrapState::Revealed;
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You find a {:?} trap!", trap.trap_type),
-                    });
-                }
+    pub(crate) fn dosearch0(&mut self, _aflag: bool, events: &mut Vec<GameEvent>) {
+        // not modelled: u.uswallow's "What are you looking for? The exit?"
+        // (engulfing, M5) and a wielded artifact's SPFX_SEARCH (M7)
+        let lenses = self.otyp(self.worn.ublindf) == Some(ItemKindId::LENSES);
+        let fund = if lenses && !self.blind() { 2 } else { 0 };
+        let here = self.hero_coord();
+        for x in here.x.saturating_sub(1)..=here.x + 1 {
+            for y in here.y.saturating_sub(1)..=here.y + 1 {
+                // C isok: column 0 is never on the map.
+                let Some(c) = Coord::new(x, y).filter(|c| c.x >= 1 && *c != here) else {
+                    continue;
+                };
+                // not modelled: feel_location when blind and !aflag (display)
+                self.search_spot(c, fund, events);
             }
         }
+    }
+
+    /// One spot of C `dosearch0`: a secret door, else a hidden trap.
+    // C: detect.c dosearch0
+    fn search_spot(&mut self, c: Coord, fund: u32, events: &mut Vec<GameEvent>) {
+        if matches!(self.level.get_tile(c), Tile::SecretDoor { .. }) {
+            if self.rnl(7 - fund) != 0 {
+                return;
+            }
+            self.level.get_tile_mut(c).reveal_secret_door();
+            // not modelled: recalc_block_point, feel_location (display)
+            self.exercise(Attr::Wis, true, events);
+            self.nomul();
+            say(events, Messages::find_hidden_door(self.locale));
+            return;
+        }
+        // not modelled: SCORR (the engine has no hidden corridors, M6); with
+        // !aflag, mfind0 on a hiding monster and unmap_invisible (M5)
+        let Some(trap) = self
+            .level
+            .traps
+            .get(&c)
+            .filter(|t| t.state == TrapState::Hidden)
+        else {
+            return;
+        };
+        let kind = trap.trap_type;
+        if self.rnl(8) == 0 {
+            self.nomul();
+            // not modelled: a statue trap's activate_statue_trap (M6)
+            self.find_trap(c, kind, events);
+        }
+    }
+
+    /// C `find_trap(trap)`: the trap is seen, Wis is exercised, "You find
+    /// <a trap>.".
+    // C: detect.c find_trap
+    fn find_trap(&mut self, c: Coord, kind: TrapType, events: &mut Vec<GameEvent>) {
+        if let Some(trap) = self.level.traps.get_mut(&c) {
+            trap.state = TrapState::Revealed;
+        }
+        self.exercise(Attr::Wis, true, events);
+        // not modelled: feel_newsym and the map redraw (display)
+        let name = crate::memory::trapname(kind);
+        say(events, &Messages::find_trap(name, self.locale));
     }
 }

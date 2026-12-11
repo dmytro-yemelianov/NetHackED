@@ -133,7 +133,8 @@ impl SimulationWorld {
     /// gain raises the maximum up to the race's; a loss below the race
     /// minimum lowers the maximum instead. `msgflg` > 0 is silent, 0 always
     /// tells, < 0 tells only a change. Returns whether the current value
-    /// changed, and the messages. Sustain ability is not modelled yet.
+    /// changed, and the messages. Sustain ability (Fixed_abil) blocks any
+    /// change.
     // C: attrib.c adjattrib
     pub fn adjattrib(&mut self, a: Attr, incr: i32, msgflg: i32) -> (bool, Vec<GameEvent>) {
         let mut events = Vec::new();
@@ -150,7 +151,7 @@ impl SimulationWorld {
         msgflg: i32,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if incr == 0 || self.progress.attr_base == [0; 6] {
+        if self.fixed_abil() || incr == 0 || self.progress.attr_base == [0; 6] {
             return false;
         }
         if matches!(a, Attr::Int | Attr::Wis) && self.wears_dunce_cap() {

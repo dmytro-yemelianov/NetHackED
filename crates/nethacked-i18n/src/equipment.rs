@@ -144,3 +144,83 @@ fn surface_onto_uk(surface: &str) -> &'static str {
         _ => "землю",
     }
 }
+
+// Effects batch (M3 S5 property effects, S6 encumbrance).
+impl Messages {
+    /// C `sleep_dialogue` (timeout.c:273): `You("yawn.")`.
+    pub fn you_yawn(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You yawn.",
+            Locale::Uk => "Ви позіхаєте.",
+        }
+    }
+
+    /// C `nh_timeout`, SLEEPY (timeout.c:788): `You("fall asleep.")`.
+    pub fn you_fall_asleep(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You fall asleep.",
+            Locale::Uk => "Ви засинаєте.",
+        }
+    }
+
+    /// C `scrolltele` (teleport.c:855) on a no-teleport level.
+    pub fn teleport_prevented(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "A mysterious force prevents you from teleporting!",
+            Locale::Uk => "Таємнича сила не дає вам телепортуватися!",
+        }
+    }
+
+    /// C `scrolltele` (teleport.c:866) with the Amulet:
+    /// `You_feel("disoriented for a moment.")`.
+    pub fn disoriented_moment(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel disoriented for a moment.",
+            Locale::Uk => "На мить ви втрачаєте орієнтацію.",
+        }
+    }
+
+    /// C `scrolltele` (teleport.c:875): teleport control while unconscious.
+    pub fn cannot_control_teleport(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Being unconscious, you cannot control your teleport.",
+            Locale::Uk => "Будучи непритомними, ви не можете керувати телепортацією.",
+        }
+    }
+
+    /// C `scrolltele` (teleport.c:882): "Where do %s want to be
+    /// teleported?" with C's `whobuf` "you".
+    pub fn where_teleported(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Where do you want to be teleported?",
+            Locale::Uk => "Куди ви хочете телепортуватися?",
+        }
+    }
+
+    /// C `teleds` (teleport.c:546): "You materialize in %s location!",
+    /// "the same" or "a different".
+    pub fn materialize(same: bool, locale: Locale) -> &'static str {
+        match (locale, same) {
+            (Locale::En, true) => "You materialize in the same location!",
+            (Locale::En, false) => "You materialize in a different location!",
+            (Locale::Uk, true) => "Ви матеріалізуєтеся там само!",
+            (Locale::Uk, false) => "Ви матеріалізуєтеся деінде!",
+        }
+    }
+
+    /// C `dosearch0` (detect.c:2051): `You("find a hidden door.")`.
+    pub fn find_hidden_door(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You find a hidden door.",
+            Locale::Uk => "Ви знаходите приховані двері.",
+        }
+    }
+
+    /// C `find_trap` (detect.c:1956): `You("find %s.", an(trapname))`.
+    pub fn find_trap(trap: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You find {}.", crate::an(trap)),
+            Locale::Uk => format!("Ви знаходите {}.", crate::t_explain(trap, locale)),
+        }
+    }
+}

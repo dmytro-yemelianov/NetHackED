@@ -4181,8 +4181,13 @@ fn test_trap_trigger_and_search_reveal() {
     };
     sim.level.traps.insert(trap_coord, trap);
 
-    // Perform Search -> Trap Revealed
-    let _search_events = sim.step_player_action(ActionAst::Search);
+    // Search -> Trap Revealed (C dosearch0 finds it on !rnl(8))
+    for _ in 0..100 {
+        sim.step_player_action(ActionAst::Search);
+        if sim.level.traps[&trap_coord].state != nethacked_types::TrapState::Hidden {
+            break;
+        }
+    }
 
     // We check that the trap state updated to Revealed
     let trap_after_search = sim.level.traps.get(&trap_coord).unwrap();

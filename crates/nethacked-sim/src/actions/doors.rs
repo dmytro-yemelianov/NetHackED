@@ -101,6 +101,8 @@ impl SimulationWorld {
         events
     }
 
+    // not modelled: kick_monster and kickdmg, so no kick practices martial
+    // arts (C dokick.c:120-121 use_skill(kick_skill, 1); cluster U-27)
     pub(crate) fn handle_kick(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {

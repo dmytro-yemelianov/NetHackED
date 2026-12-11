@@ -137,7 +137,7 @@ impl SimulationWorld {
     /// occupation and a count (`end_running`).
     // C: eat.c newuhs
     fn hunger_line(&mut self, now: HungerState, incr: bool, events: &mut Vec<GameEvent>) {
-        let hallu = self.hero.afflictions.transient.hallucinating > 0;
+        let hallu = self.hallucination();
         let (h, locale) = (self.player_nutrition, self.locale);
         let line = match now {
             HungerState::Hungry => Messages::feel_hungry(hallu, incr, h < 145, locale),

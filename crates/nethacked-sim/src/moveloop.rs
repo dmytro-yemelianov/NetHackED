@@ -4,6 +4,7 @@
 //! in `turns.rs`.
 
 use nethacked_core::inventory::EncumbranceTier as Cap;
+use nethacked_data::Prop;
 use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
 
@@ -60,12 +61,14 @@ impl SimulationWorld {
 
     /// C `moveloop_core` once per turn after `nh_timeout`, the hero's side,
     /// in C's order: the prayer timeout, `regen_hp`, `overexert_hp`,
-    /// `regen_pw`, `gethungry`, `exerchk` and the engraving wipe. `wtcap` is
-    /// the burden after the monsters moved. Stops when the game ends.
+    /// `regen_pw`, teleportitis and polymorph, searching, `gethungry`,
+    /// `exerchk` and the engraving wipe. `wtcap` is the burden after the
+    /// monsters moved. Stops when the game ends.
     // C: allmain.c moveloop_core
     pub(crate) fn hero_turn(&mut self, wtcap: Cap, moved: bool, events: &mut Vec<GameEvent>) {
         let timeout = &mut self.divine_state.prayer_timeout;
         *timeout = nethacked_core::religion::tick_prayer_timeout(*timeout);
+        // not modelled: u.uinvulnerable (prayer's, M7) setting mvl_wtcap
         self.regen_hp(wtcap, moved, events);
         if wtcap > Cap::Stressed && moved {
             let period = if wtcap < Cap::Overtaxed { 30 } else { 10 };
@@ -74,6 +77,10 @@ impl SimulationWorld {
             }
         }
         self.regen_pw(wtcap, events);
+        self.teleportitis_and_polymorph(events);
+        self.autosearch(events);
+        // not modelled: warnreveal (hiding monsters, M5), set_uasmon for
+        // were_changes (M7), mkot_trap_warn, dosounds and do_storms (M5, M6)
         self.gethungry(events);
         if self.ending.game.is_some() {
             return;
@@ -98,23 +105,33 @@ impl SimulationWorld {
     }
 
     /// C `regen_hp`: below full HP, unless the hero moved while Stressed or
-    /// worse, `ulevel + Con > rn2(100)` heals one point; a polymorphed hero
-    /// heals one point every 20 turns. Regeneration, sleep and an eel out
-    /// of water are not modelled.
+    /// worse and cannot regenerate (C `U_CAN_REGEN`: Regeneration, or
+    /// Sleepy while asleep), `ulevel + Con > rn2(100)` heals one point,
+    /// one more with `U_CAN_REGEN` and one more again asleep while Sleepy.
+    /// A polymorphed hero heals one point each turn she can regenerate,
+    /// else every 20 turns.
     // C: allmain.c regen_hp
     pub(crate) fn regen_hp(&mut self, wtcap: Cap, moved: bool, events: &mut Vec<GameEvent>) {
         let encumbrance_ok = wtcap < Cap::Stressed || !moved;
+        let can_regen = self.u_can_regen();
         let Some(hero) = self.arena.actors.get(self.player_id) else {
             return;
         };
-        if hero.is_dead || hero.hp == 0 || hero.hp >= hero.max_hp || !encumbrance_ok {
+        if hero.is_dead || hero.hp == 0 || hero.hp >= hero.max_hp {
             return;
         }
         let heal = if self.hero.polymorph.is_some() {
-            u32::from(self.scheduler.turn % 20 == 0)
-        } else {
+            // not modelled: rehumanize at u.mh < 1 and the eel out of water
+            // (polymorph forms, M7)
+            u32::from(can_regen || (encumbrance_ok && self.scheduler.turn % 20 == 0))
+        } else if encumbrance_ok || can_regen {
             let (level, con) = (hero.level, self.acurr(Attr::Con));
-            crate::turns::natural_hp_heal(level, con, |bound| self.rn2(bound))
+            let mut heal = crate::turns::natural_hp_heal(level, con, |bound| self.rn2(bound));
+            heal += u32::from(can_regen);
+            heal += u32::from(self.sleepy() && self.moveloop.usleep);
+            heal
+        } else {
+            0
         };
         if heal == 0 {
             return;
@@ -126,20 +143,24 @@ impl SimulationWorld {
         }
     }
 
-    /// C `regen_pw`: below full Pw and not Stressed or worse, every
-    /// `(MAXULEV + 8 - ulevel) * (Wizard ? 3 : 4) / 6` turns the hero gains
-    /// `rn1((Wis + Int) / 15 + 1, 1)`. Energy regeneration and magical
-    /// breathing are not modelled.
+    /// C `regen_pw`: below full Pw, with Energy_regeneration or, not
+    /// Stressed or worse, every `(MAXULEV + 8 - ulevel) * (Wizard ? 3 : 4) /
+    /// 6` turns, the hero gains `rn1((Wis + Int) / 15 + 1, 1)`, the bound two
+    /// more with magical breathing from a worn item.
     // C: allmain.c regen_pw
     fn regen_pw(&mut self, wtcap: Cap, events: &mut Vec<GameEvent>) {
         let level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
         let wizard = self.role_name.eq_ignore_ascii_case("wizard");
         let period = u64::from((MAXULEV + 8 - level.min(MAXULEV)) * if wizard { 3 } else { 4 } / 6);
         let due = wtcap < Cap::Stressed && self.scheduler.turn % period == 0;
-        if self.player_pw >= self.player_max_pw || !due {
+        if self.player_pw >= self.player_max_pw || !(due || self.energy_regeneration()) {
             return;
         }
-        let upper = (self.acurr(Attr::Wis) + self.acurr(Attr::Int)) / 15 + 1;
+        let mut upper = (self.acurr(Attr::Wis) + self.acurr(Attr::Int)) / 15 + 1;
+        // C EMagical_breathing: the extrinsic word only.
+        if self.uprop(Prop::MagicalBreathing).extrinsic != 0 {
+            upper += 2;
+        }
         let gain = self.rn1(upper.max(1) as u32, 1) as u32;
         self.player_pw = (self.player_pw + gain).min(self.player_max_pw);
         if self.player_pw == self.player_max_pw {

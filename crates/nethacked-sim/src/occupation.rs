@@ -134,7 +134,7 @@ impl SimulationWorld {
         let going = match self.moveloop.occupation {
             Some(Occupation::Eating(_)) => self.eatfood(&mut events),
             Some(Occupation::Searching) => {
-                self.dosearch0(&mut events);
+                self.dosearch0(false, &mut events);
                 self.timed_occupation()
             }
             Some(Occupation::Waiting) => self.timed_occupation(),

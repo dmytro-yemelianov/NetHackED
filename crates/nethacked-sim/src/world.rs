@@ -1128,7 +1128,7 @@ impl SimulationWorld {
     /// - Light sources (carried lit oil lamps / magic lamps / candles)
     /// - Room darkness
     /// - Blindness intrinsic
-    /// - Telepathy intrinsic (sensing minded monsters when blind or in darkness)
+    /// - Telepathy (C `tp_sensemon`: blind, or in range of a worn item)
     pub fn compute_perception(
         &self,
     ) -> (
@@ -1141,7 +1141,7 @@ impl SimulationWorld {
             return (HashSet::new(), HashSet::new());
         };
         let p_coord = player.coord;
-        let (is_blind, has_telepathy) = (self.blind(), self.blind_telepat());
+        let is_blind = self.blind();
 
         // 1. Gather all active light sources in the level
         let mut light_sources: Vec<(Coord, u32)> = Vec::new();
@@ -1177,23 +1177,14 @@ impl SimulationWorld {
             }
         }
 
-        // Determine detected monsters
-        let mut detected_monsters = HashSet::new();
-        for (aid, actor) in self.arena.actors.iter() {
-            if actor.is_dead {
-                continue;
-            }
-            let tile_vis = visible_tiles.contains(&actor.coord);
-            let has_mind = nethacked_core::lighting::monster_has_mind(&actor.name);
-            if nethacked_core::lighting::can_detect_monster(
-                is_blind,
-                has_telepathy,
-                has_mind,
-                tile_vis,
-            ) {
-                detected_monsters.insert(aid);
-            }
-        }
+        // C canspotmon: in sight (no monster is invisible yet), or sensed.
+        let spotted =
+            |m: &nethacked_arena::ActorRecord| visible_tiles.contains(&m.coord) || self.sensemon(m);
+        let monsters = self.arena.actors.iter();
+        let detected_monsters = monsters
+            .filter(|(_, m)| !m.is_dead && spotted(m))
+            .map(|(id, _)| id)
+            .collect();
 
         (visible_tiles, detected_monsters)
     }

@@ -20,7 +20,7 @@ use crate::world::{say, SimulationWorld};
 const WT_NOISY_INV: i64 = 500;
 
 /// C `ACCESSIBLE(typ)` (rm.h:125): `typ >= DOOR`.
-fn accessible(tile: &Tile) -> bool {
+pub(super) fn accessible(tile: &Tile) -> bool {
     !matches!(
         tile,
         Tile::Stone
@@ -127,16 +127,6 @@ impl SimulationWorld {
     // C: timeout.c nh_timeout (STRANGLED)
     #[allow(clippy::ptr_arg)] // the port pushes its lines
     fn strangled_timed_out(&mut self, _events: &mut Vec<GameEvent>) {}
-
-    /// C `sleep_dialogue`. Stub: S5 ports it.
-    // C: timeout.c sleep_dialogue
-    #[allow(clippy::ptr_arg)] // the port pushes its lines
-    fn sleep_dialogue(&mut self, _events: &mut Vec<GameEvent>) {}
-
-    /// C `nh_timeout`'s SLEEPY case. Stub: S5 ports falling asleep.
-    // C: timeout.c nh_timeout (SLEEPY)
-    #[allow(clippy::ptr_arg)] // the port pushes its lines
-    fn sleepy_timed_out(&mut self, _events: &mut Vec<GameEvent>) {}
 
     /// C `float_up`. Stub: S4 ports it with the ring and the potion.
     // C: trap.c float_up
