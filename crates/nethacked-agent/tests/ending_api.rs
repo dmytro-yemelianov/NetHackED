@@ -870,3 +870,48 @@ fn record_death_says_while_fainted() {
         summary.record_line
     );
 }
+
+// C: end.c fixup_death: death_fixups[] turns "died of starvation, while
+// fainted from lack of food" into "..., while fainted".
+#[test]
+fn starving_while_fainted_records_fainted() {
+    let t = oracle::load("die-jackal-dywypi");
+    let mut w = hero(&t);
+    w.moveloop.debug_hunger = false;
+    w.player_nutrition = 2;
+    let mut s = session(w);
+    let mut said = Vec::new();
+    for _ in 0..2 {
+        said.extend(reply_messages(s.command(Command::Wait, &[])));
+    }
+    assert!(said.iter().any(|m| m == "You faint from lack of food."));
+    // C newuhs: below -(100 + 10 * Con) she starves on the turns rn2 allows.
+    s.world_mut().player_nutrition = -1000;
+    let mut said = Vec::new();
+    for _ in 0..60 {
+        said = reply_messages(s.command(Command::Wait, &[]));
+        if said.iter().any(|m| m == "You die from starvation.") {
+            break;
+        }
+    }
+    assert!(
+        said.iter().any(|m| m == "You die from starvation."),
+        "{said:?}"
+    );
+    let (_, _, summary) = disclose_all(&mut s);
+    assert!(
+        summary
+            .record_line
+            .ends_with("died of starvation, while fainted\n"),
+        "{}",
+        summary.record_line
+    );
+}
+
+/// The messages of a step that kept the session going or ended it.
+fn reply_messages(r: Reply) -> Vec<String> {
+    match r {
+        Reply::Done { messages, .. } => messages,
+        other => panic!("step: {other:?}"),
+    }
+}
