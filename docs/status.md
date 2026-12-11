@@ -36,7 +36,7 @@ Reports: `~/.cache/nethacked-m3/reports/`.
 | T2 | terminal | Sonnet | done | | weapons; after A2; 347fb07 |
 | W2 | browser | Sonnet | done | | weapons; after A2; 8b01091 (amended) |
 | Gate 2 | | | done | | merged · Cw · pushed · CI; 08df445, 94dad66; check-all 23/23 in 217 s |
-| R | | Fable | todo | | Workflow review (find, then refute), repairs, PR |
+| R | | Fable | running | | Workflow review (find, then refute), repairs, PR; review wf_e2b3dabf-27d: 36 confirmed (34 unique), 0 refuted; repair lanes weapons, sim, agent (Opus), terminal, browser (Sonnet) |
 | V | orchestrator | | todo | | release v0.6.0 |
 
 ## M2 exit after the closeout

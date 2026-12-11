@@ -135,7 +135,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A13 | dofire (dothrow.c:432) | agent `f` arm | Asks the direction before fire-assist's swap and wield; C asks after them | api | task R |
 | A14 | sim quiver action | `ActionAst::Quiver` | Knows only the verb "ready", so `f`'s refill line lacks C's "You ready:" | api | task R |
 | A15 | sim `take_off_delay` pending field | private | "You continue disrobing." is never shown | api | task R |
-| A16 | wintty.c `add_menu_heading` | agent `MenuItem{text, keys}` | No heading flag: headings, legends and blank rows look alike, so both frontends guess | api | task R |
+| A16 | wintty.c `add_menu_heading` | agent `MenuItem{text, keys}` | No heading flag: headings, legends and blank rows look alike, so both frontends guess | api | later M4 (Z1 cleanup / A3 wiring) |
 | A17 | objnam.c `readobjnam` quantity; invent.c `merged` | agent `wish` text action | Wishing ignores a count ("3 daggers" gives nothing) and wished items do not merge into a stack | port | later M4 |
 | A18 | invent.c `xprname` / objnam.c `doname` | agent `inventory()` names | Names show no quantity | port | later M4 |
 | A19 | do_wear.c `doremring` getobj filter | agent `R` arm | The `R` prompt reads `[*]` and lists armor; C offers worn accessories only | api | task R |
