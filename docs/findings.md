@@ -55,8 +55,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F13 | engrave.c:283, 134-135, 164 | sim/src/actions/engrave.rs:72-79 | `wipeout_text` per-character draws never made; the draw stream diverges on every wipe (#13) | port | open |
 | F14 | uhitm.c:3129-3142 | none | Hero-attacker arm of `mhitm_ad_drst` missing (#14) | port | later M7 (roadmap: polymorph) |
 | F15 | uhitm.c:3126, 3159-3163 | sim/src/combat.rs:599-640; core/src/combat.rs:321-335 | Monster-vs-monster poison: `rn2(10)`, `rn2(8)`, `mhitm_really_poison` missing (#15) | port | open (monsters-combat.md row 38 is 🟡; no milestone names monster-vs-monster) |
-| F16 | uhitm.c:3155-3157 | sim/src/ad_effects.rs:274-278 | "Soldier ant's sting was poisoned!" instead of C's "The soldier ant's …"; a test pins the wrong text (#16) | port | slice S2 |
-| F17 | mhitu.c:149-153 | sim/src/ad_effects.rs:566-575 | Poisoned wielded weapon called "attack", C says "weapon" (#17) | port | slice S2 |
+| F16 | uhitm.c:3155-3157 | sim/src/ad_effects.rs:274-278 | "Soldier ant's sting was poisoned!" instead of C's "The soldier ant's …"; a test pins the wrong text (#16) | port | fixed d90ee76 |
+| F17 | mhitu.c:149-153 | sim/src/ad_effects.rs:566-575 | Poisoned wielded weapon called "attack", C says "weapon" (#17) | port | text fixed d90ee76; reached when monsters wield (M5) |
 | F18 | uhitm.c:83-84 | sim/src/ad_effects.rs:41-43 | `hero_negates` draws `rn2(10)` and ignores a cancelled attacker (#18) | port | open |
 | F19 | makemon.c:2280-2281 | core/src/peace.rs:60-62 | Erinys case skipped on a false claim that no Erinys exists (#19) | port | fixed f97281d |
 | F20 | makemon.c:2298-2299 | sim/src/peace.rs:50 | `is_minion` always false; co-aligned minions draw twice (#20) | port | fixed f97281d |
@@ -66,7 +66,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F24 | makemon.c:2280-2281 (`u.ualign.abuse`) | sim/src/peace.rs `peace_input` | Alignment abuse is not tracked; the sim passes 0, so every Erinys is peaceful to a lawful hero | port | open (no milestone names it) |
 | F25 | u_init.c `ini_inv` (food quantity) | sim/src/u_init.rs | C gives starting food quantity 2 one time in six; the engine's food init does not | port | open |
 | F26 | u_init.c `ini_inv` order | sim/src/u_init.rs, world.rs | Kit items are created after the level's items, so their item IDs come later than in C | port | open |
-| F27 | objects.h `oc_bimanual` | data (generated items) | The two-hander flag is not carried; needed by the shield-with-two-hander rule and K2's two-handed Str rule | port | slice S2 |
+| F27 | objects.h `oc_bimanual` | data (generated items) | The two-hander flag is not carried; needed by the shield-with-two-hander rule and K2's two-handed Str rule | port | fixed d90ee76 (`ItemDef::bimanual`) |
 | F28 | u_init.c Barbarian kits | data/roles.rs `starting_skills` | Reads only the first of the Barbarian's two kits | port | fixed 3231c5e (`skill_init` over the real pack) |
 | F29 | u_init.c spellbooks | sim/src/u_init.rs | Kit spellbooks whose spell the engine lacks (stone to flesh, protection, confuse monster) teach nothing | port | later M7 (roadmap: spells) |
 | F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | open |
@@ -75,11 +75,16 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F33 | potion.c `speed_up` | sim/src/actions/items.rs:320 | Potion of speed is a stub that writes a lasting FROMOUTSIDE speed | port | later M4 |
 | F34 | timeout.c:623-640 | sim/src/props.rs:235; sim/src/helpless.rs `tick_timeouts` | Blinded, confusion, stun and hallucination timers expire in the afflictions code, before the property timers; C runs them in one loop | port | open |
 | F35 | display.h `tp_sensemon` | sim/src/world.rs:1200; core/src/lighting.rs:97 | `compute_perception` reads Blind_telepat while the core ignores blindness | port | open |
-| F36 | uhitm.c `mhitm_ad_plys` | sim/src/ad_effects.rs:281 | Free action is not checked against a paralysing attack | port | slice S2 |
+| F36 | uhitm.c `mhitm_ad_plys` | sim/src/ad_effects.rs:281 | Free action is not checked against a paralysing attack | port | fixed d90ee76 |
 | F37 | role.c race abilities | data/src/roles.rs:181 `RaceSpec` | The elf's see-invisible entry no longer reaches the hero (dead data since S1) | port | open |
 | F38 | youprop.h form predicates | sim/src/props.rs | No eyeless form, no Deaf from `u.uroleplay`, no Wwalking on the Plane of Water, no form-based Amphibious, Breathless, Swimming | port | later M7 (roadmap: polymorph) |
-| F39 | objclass.h:100 `oc_hitbon`, :82 `oc_material` | data `ItemDef`; sim/src/weapon.rs:158, :207, :315 | To-hit bonus, silver and leather-against-thick-hide terms of `hitval`/`dmgval` are skipped: the item data lacks the fields (already in objects.toml) | port | slice S2 (fields), K2 (use) |
+| F39 | objclass.h:100 `oc_hitbon`, :82 `oc_material` | data `ItemDef`; sim/src/weapon.rs:158, :207, :315 | To-hit bonus, silver and leather-against-thick-hide terms of `hitval`/`dmgval` are skipped: the item data lacks the fields (already in objects.toml) | port | fields d90ee76; use in K2 |
 | F40 | attrib.c `adjabil` (weapon slots) | sim/src/experience.rs:280 | The lines `adjust_weapon_slots` returns are dropped on a level change | port | slice S3 |
+| F41 | worn.c:282 `wearslot` | sim/src/worn.rs | Not ported; wear and put-on need it | port | slice S3 |
+| F42 | do_wear.c `select_off` and worn checks | sim/src/actions/equipment.rs:178 `selected_suit_is_worn` | Looks only at the suit and the amulet | port | slice S3 |
+| F43 | mhitu.c:1985 `doseduce`, :2309 `mayberem` | sim/src/world.rs:1418 | An old approximation stands in | port | later M5 |
+| F44 | mhitu.c:1233 `permdmg` | sim/src/ad_effects/deth.rs:43 | Death's touch does not drain max HP permanently | port | later M5 |
+| F45 | do_wear.c:2502 `uspellprot` | sim/src/progress.rs:81; worn/ac.rs:63 | Spell protection stays 0 | port | later M7 (roadmap: spells) |
 
 ## Tools and generated data
 
@@ -93,7 +98,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T6 | docs/superpowers/plans/2026-12-11-m3-equipment.md (first draft) | 103 review findings in a plan written without checks; now caught by `scripts/check-plan-refs.py` | tool | fixed 3aba432, 6940394 |
 | T7 | data/nethack-5.0/logic-messages.tsv | Double spaces in C strings are squeezed to one (timeout.c:1251 "Egads!  %s" has two) | tool | open |
 | T8 | crates/nethacked-agent/src/here.rs:228 | A private copy of sim `lregion.rs` `surface()` | tool | slice A1 |
-| T9 | owner-runtime feature (parked) | `partitions.rs:126`, `:313` do not build after S1's new world field; the feature is not in CI | tool | open |
+| T9 | owner-runtime feature (parked) | `partitions.rs:126`, `:313` do not build after S1's new world field; the feature is not in CI | tool | library fixed d90ee76; its tests (`--all-targets`, ~130 errors) were already broken |
 | T10 | sim/src/u_init.rs:67, :76; sim/src/props/timeout.rs:37 | Private copies of `is_ammo`, `is_missile`, `is_pool` that `weapon.rs` now has | tool | slice S3 |
 | T11 | data/src/ruleset.rs:467 `RoleDef.skills` | No longer read by the sim since K1 | tool | task R (repair deletes the old skill helpers) |
 
