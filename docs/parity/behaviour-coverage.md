@@ -15,7 +15,7 @@ judged in the other parity tables.
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 1 | 3% |
 | Objects: amulets | 13 | 6 | 46% |
-| Objects: tools | 50 | 11 | 22% |
+| Objects: tools | 50 | 12 | 24% |
 
 ## Attack types (AT_*)
 
@@ -302,7 +302,7 @@ judged in the other parity tables.
 | `EXPENSIVE_CAMERA` | expensive camera | ❌ |
 | `MIRROR` | mirror | ❌ |
 | `CRYSTAL_BALL` | crystal ball | ❌ |
-| `LENSES` | lenses | ❌ |
+| `LENSES` | lenses | ✅ |
 | `BLINDFOLD` | blindfold | ❌ |
 | `TOWEL` | towel | ❌ |
 | `SADDLE` | saddle | ❌ |

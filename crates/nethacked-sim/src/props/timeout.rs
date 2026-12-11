@@ -33,16 +33,6 @@ fn accessible(tile: &Tile) -> bool {
     )
 }
 
-/// C `is_pool` (the engine's water: moats and unfrozen pools).
-fn is_pool(tile: &Tile) -> bool {
-    matches!(tile, Tile::Moat | Tile::Pool { frozen: false })
-}
-
-/// C `is_ice` (a frozen pool).
-fn is_ice(tile: &Tile) -> bool {
-    matches!(tile, Tile::Pool { frozen: true })
-}
-
 impl SimulationWorld {
     /// C `nh_timeout` for the hero's properties, after the afflictions'
     /// part ([`Self::tick_timeouts`]) and before `run_timers`: the
@@ -182,7 +172,7 @@ impl SimulationWorld {
         }
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
-        let pool_or_lava = is_pool(&tile) || tile == Tile::Lava;
+        let pool_or_lava = tile.is_pool() || tile.is_lava();
         if !accessible(&tile) && !pool_or_lava {
             return;
         }
@@ -242,18 +232,18 @@ impl SimulationWorld {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
         let mut otmp = self.arena.items_at_floor(here).last().copied();
-        if otmp.is_some() && is_pool(&tile) {
+        if otmp.is_some() && tile.is_pool() {
             otmp = None;
         }
         if let Some(id) = otmp {
             self.trip_over(id, events);
         } else if self.uprop(Prop::Fumbling).intrinsic & FROMOUTSIDE != 0
-            || (is_ice(&tile) && self.rn2(3) == 0)
+            || (tile.is_ice() && self.rn2(3) == 0)
         {
             let slip = self.rn2(2) != 0;
             say(
                 events,
-                Messages::slip_on_ice(slip, is_ice(&tile), self.locale),
+                Messages::slip_on_ice(slip, tile.is_ice(), self.locale),
             );
             // not modelled: falling from a steed (!on_foot, ice_only, rn2(3); M7)
             let dex = self.acurr(Attr::Dex).max(0) as u32;
@@ -321,7 +311,7 @@ impl SimulationWorld {
     /// C `instapetrify(str)`: unless stoning resistant, "You turn to
     /// stone..." and the game ends, killed by `killer`.
     // C: trap.c instapetrify
-    fn instapetrify(&mut self, killer: &str, events: &mut Vec<GameEvent>) {
+    pub(crate) fn instapetrify(&mut self, killer: &str, events: &mut Vec<GameEvent>) {
         if self.stone_resistance() {
             return;
         }

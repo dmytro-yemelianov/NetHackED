@@ -228,7 +228,7 @@ impl SimulationWorld {
 
     /// C `multi < 0`: asleep, paralysed or busy with armour.
     pub(crate) fn hero_helpless(&self) -> bool {
-        self.hero.afflictions.transient.helpless > 0 || self.worn.dressing.is_some()
+        self.hero.afflictions.transient.helpless > 0
     }
 
     /// After the hero's action: the monsters' turns and the turn's ticks

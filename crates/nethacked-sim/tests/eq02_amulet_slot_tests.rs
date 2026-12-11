@@ -1,9 +1,10 @@
 //! EQ02-amulet-slot-API1: the worn-amulet slot for the amulet of life saving
 //! (fixtures F-EQ02-01..12; F-EQ02-13 is in-crate in
-//! `owner_persistence/admission.rs`). C authority: NetHack
-//! 16ff59115315917b93185d026aeefea06db9b0f4 `do_wear.c` (put on :2214-2217,
-//! :2318-2322, `Amulet_on` :962-1087; remove :1768-1829, curse :1912),
-//! `youprop.h:387`, `worn.c:120-125`.
+//! `owner_persistence/admission.rs`). C authority: NetHack 5.0 `do_wear.c`
+//! (`accessory_or_armor_on`, `Amulet_on`'s `on_msg`; `armor_or_accessory_off`,
+//! `Amulet_off`'s `off_msg`; `cursed`), `youprop.h:387`, `worn.c:120-125`.
+//! M3 S3 put the amulet on C's route: any amulet is worn, in one move, with
+//! C's lines; each amulet's own effect is S4.
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{ac::ArmorSlot, ActionAst};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
@@ -19,8 +20,6 @@ use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 #[cfg(feature = "owner-runtime")]
 use std::sync::Arc;
-
-const UNSUPPORTED: &str = "Wearing that amulet is not supported.";
 
 // ---- helpers copied from equipment_occupation_tests.rs ----
 
@@ -185,11 +184,17 @@ fn ast(w: &SimulationWorld, step: Step) -> ActionAst {
     }
 }
 
-fn pair(item: ItemId, putting_on: bool) -> Vec<GameEvent> {
-    vec![
-        GameEvent::DressingStarted { item, putting_on },
-        GameEvent::DressingFinished { item, putting_on },
-    ]
+/// C's line: `on_msg` (`prinv`, "a - an amulet of life saving (being
+/// worn).") or `Amulet_off`'s `off_msg` ("You were wearing ...").
+fn dressed(sim: &SimulationWorld, item: ItemId, putting_on: bool) -> Vec<GameEvent> {
+    let name = &sim.arena.items[item].name;
+    let text = if putting_on {
+        let letter = (b'a' + index(sim, item) as u8) as char;
+        format!("{letter} - an {name} (being worn).")
+    } else {
+        format!("You were wearing an {name}.")
+    };
+    log(&text)
 }
 
 fn log(text: &str) -> Vec<GameEvent> {
@@ -211,15 +216,15 @@ fn add_custom_life_saving(sim: &mut SimulationWorld) -> ItemId {
     sim.arena.spawn_item(record)
 }
 
-/// Wait baseline: success is exactly the dressing pair followed by the events
-/// of a Wait from a cloned pre-state, with scheduler, RNG and nutrition equal
-/// to that baseline (one action, zero RNG).
+/// Wait baseline: success is exactly C's line followed by the events of a
+/// Wait from a cloned pre-state, with scheduler, RNG and nutrition equal to
+/// that baseline (one action, zero RNG).
 fn assert_one_move(sim: &mut SimulationWorld, step: Step, item: ItemId, putting_on: bool) {
     let action = ast(sim, step);
     let mut baseline = sim.clone();
     let waited = baseline.step_player_action(ActionAst::Wait);
     let events = sim.step_player_action(action);
-    let mut expected = pair(item, putting_on);
+    let mut expected = dressed(sim, item, putting_on);
     expected.extend(waited);
     assert_eq!(events, expected);
     assert_eq!(sim.scheduler, baseline.scheduler);
@@ -308,7 +313,7 @@ fn eq02_f04_cursed_amulet_wears_but_cannot_be_removed() {
     let id = add_buc(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING, Buc::Cursed);
     wear_amulet(&mut sim, id);
     assert!(sim.lifesaved());
-    assert_refused(&mut sim, Step::Remove(id), "You can't. It is cursed.");
+    assert_refused(&mut sim, Step::Remove(id), "You can't.  It is cursed.");
     assert_eq!(sim.uamul(), Some(id));
     assert!(sim.lifesaved());
 }
@@ -339,34 +344,35 @@ fn eq02_f05_slot_refusals_spend_no_time() {
     assert_refused(&mut sim, Step::Remove(amulet), "You are not wearing that.");
     assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
 
-    // Nothing worn at all: the sim text (declared bounded mismatch with
-    // do_wear.c:1879-1881 / :1838-1847, held to EQ02-presentation).
+    // Nothing worn at all: C dotakeoff, do_wear.c:1846.
     let mut sim = world();
     let amulet = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
-    assert_refused(&mut sim, Step::Remove(amulet), "You are not wearing that.");
+    assert_refused(
+        &mut sim,
+        Step::Remove(amulet),
+        "Not wearing any armor or accessories.",
+    );
 }
 
 #[test]
-fn eq02_f06_other_kinds_are_refused_and_identity_is_canonical() {
-    // (a) ESP, (b) strangulation, (c) the real Amulet of Yendor.
-    for kind in [
-        ItemKindId::AMULET_OF_ESP,
-        ItemKindId::AMULET_OF_STRANGULATION,
-        ItemKindId::AMULET_OF_YENDOR,
-    ] {
+fn eq02_f06_other_kinds_are_worn_and_identity_is_canonical() {
+    // (a) ESP, (b) the real Amulet of Yendor: worn, no life saving (C
+    // Amulet_on; strangulation's throat is S4's accessory_tests).
+    for kind in [ItemKindId::AMULET_OF_ESP, ItemKindId::AMULET_OF_YENDOR] {
         let mut sim = world();
         let id = add(&mut sim, kind);
-        assert_refused(&mut sim, Step::Wear(id), UNSUPPORTED);
-        assert_eq!(sim.uamul(), None);
+        let events = sim.step_player_action(ast(&sim, Step::Wear(id)));
+        assert_eq!(events[0], dressed(&sim, id, true)[0]);
+        assert_eq!(sim.uamul(), Some(id));
         assert!(!sim.lifesaved());
     }
 
-    // (d) a custom definition named like the vanilla kind.
+    // (d) a custom definition named like the vanilla kind: worn, but no
+    // canonical identity, so no life saving.
     let mut sim = world();
     let custom = add_custom_life_saving(&mut sim);
-    assert_refused(&mut sim, Step::Wear(custom), UNSUPPORTED);
-    assert_eq!(sim.uamul(), None);
-    sim.setworn(Some(custom), nethacked_sim::WornMask::W_AMUL);
+    sim.step_player_action(ast(&sim, Step::Wear(custom)));
+    assert_eq!(sim.uamul(), Some(custom));
     assert!(!sim.lifesaved());
 
     // (e) occupancy is not identity.
@@ -490,7 +496,7 @@ fn eq02_f07_suit_and_cloak_are_independent_of_the_amulet() {
     assert_refused(
         &mut sim,
         Step::Remove(suit),
-        "You cannot wear or remove that suit now.",
+        "You can't take that off without taking off your cloak first.",
     );
     assert_refused(
         &mut sim,
@@ -591,16 +597,13 @@ fn eq02_f08_stale_amulet_imports_like_a_stale_suit() {
 }
 
 #[test]
-fn eq02_f10_polymorphed_hero_cannot_put_on_but_keeps_and_removes() {
+fn eq02_f10_polymorphed_hero_puts_on_keeps_and_removes() {
+    // A goblin has a neck: C accessory_or_armor_on refuses no form an amulet.
     let mut sim = world();
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);
     set_polymorphed(&mut sim, (10, 10), (16, 16));
-    assert_refused(
-        &mut sim,
-        Step::Wear(id),
-        "Amulet wearing in this form is not supported.",
-    );
-    assert_eq!(sim.uamul(), None);
+    wear_amulet(&mut sim, id);
+    assert_eq!(sim.uamul(), Some(id));
 
     let mut sim = world();
     let id = add(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING);

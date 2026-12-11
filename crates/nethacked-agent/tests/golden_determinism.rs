@@ -55,6 +55,12 @@
 //! all of them restores all 16.
 //! Bestiary combat at the S2 and K1 merge is both slices' causes together;
 //! runs and logs are K1's (S2 moved neither).
+//! Arena runs were rebaselined on 2026-12-11 for M3 S3: C moveloop_preamble's
+//! set_wear(NULL) runs the starting gear's Helmet_on, and the Archaeologist's
+//! fedora gives change_luck(1) (do_wear.c:437). Runs: 3 of 144 games (seed 2
+//! Archaeologist SurvivalHeuristic and PetTesterTactical, seed 3
+//! Archaeologist RandomBaseline); reverting the set_wear call alone restores
+//! all four run fingerprints. Logs and combat are unchanged.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -96,8 +102,8 @@ const DIRS: [Direction; 8] = [
 
 const EXPECTED_RUNS: [u64; 4] = [
     7_139_884_831_852_210_308,
-    15_329_840_474_889_805_482,
-    3_533_204_853_985_465_755,
+    2_783_285_682_816_828_834,
+    12_341_947_020_606_645_350,
     8_978_426_326_151_888_436,
 ];
 const EXPECTED_LOGS: [u64; 9] = [

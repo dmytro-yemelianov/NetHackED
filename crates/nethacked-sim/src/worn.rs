@@ -15,6 +15,10 @@ use crate::props::HeroProps;
 use crate::world::SimulationWorld;
 
 mod ac;
+mod slot;
+mod takeoff;
+
+pub(crate) use takeoff::Takeoff;
 
 /// C's worn slots (worn.c `worn[]`; the ball and chain are not modelled),
 /// `u.twoweap`, and the armor being put on or taken off.
@@ -40,6 +44,8 @@ pub struct Worn {
     /// The armor whose `oc_delay` runs (C `afternmv` set to `Armor_on`,
     /// `Armor_off` and the like).
     pub(crate) dressing: Option<Dressing>,
+    /// C `svc.context.takeoff`.
+    pub(crate) takeoff: Takeoff,
 }
 
 /// C `worn[]`'s masks, in its order.
@@ -157,16 +163,6 @@ impl Worn {
             // not modelled: flags.weaponstatus's disp.botl, the status line is drawn every step (M3)
         }
     }
-
-    /// C `cancel_doff`: a donned or doffed item leaving its slot stops the
-    /// dressing (C `donning` holds for doffing too, then `cancel_don`).
-    // C: do_wear.c cancel_doff
-    fn cancel_doff(&mut self, obj: ItemId) {
-        if self.dressing.as_ref().is_some_and(|d| d.item == obj) {
-            self.dressing = None;
-        }
-        // not modelled: svc.context.takeoff.mask &= ~slotmask, the 'A' command's list (M3, S3)
-    }
 }
 
 /// What `setworn` and `setnotworn` read and change, borrowed apart so that a
@@ -252,7 +248,7 @@ impl WornParts<'_> {
                     }
                     // not modelled: set_artifact_intrinsic(oobj, 0, mask) (M7)
                 }
-                self.worn.cancel_doff(oobj);
+                self.worn.cancel_doff(oobj, wp);
             }
             *self.worn.slot_mut(wp) = obj;
             let Some(obj) = obj else { continue };
@@ -292,7 +288,7 @@ impl WornParts<'_> {
             if self.worn.slot(wp) != Some(obj) {
                 continue;
             }
-            self.worn.cancel_doff(obj);
+            self.worn.cancel_doff(obj, wp);
             *self.worn.slot_mut(wp) = None;
             self.forget_vanished(obj, wp);
             if let Some(p) = self.oprop(obj) {
@@ -327,12 +323,14 @@ impl SimulationWorld {
     // C: worn.c setworn
     pub fn setworn(&mut self, obj: Option<ItemId>, mask: WornMask) {
         self.worn_parts().setworn(obj, mask);
+        self.apply_cancel_don();
     }
 
     /// C `setnotworn(obj)`.
     // C: worn.c setnotworn
     pub fn setnotworn(&mut self, obj: ItemId) {
         self.worn_parts().setnotworn(obj);
+        self.apply_cancel_don();
     }
 
     /// C `obj->owornmask`.
@@ -388,10 +386,19 @@ impl SimulationWorld {
         self.worn.dressing()
     }
 
-    /// Sets or ends the dressing (C's `afternmv` occupation) without its
-    /// messages or AC; for tests and tools that stage one.
+    /// Stages the dressing as C's `accessory_or_armor_on` or `armoroff`
+    /// leave it (`afternmv`, `nomul(-turns_left)`, `multi_reason` and
+    /// `nomovemsg`), without its messages or AC; `None` is `cancel_don`.
+    /// For tests and tools.
     pub fn set_dressing(&mut self, dressing: Option<Dressing>) {
-        self.worn.dressing = dressing;
+        match dressing {
+            Some(d) => self.start_dressing(d.item, d.putting_on, d.turns_left),
+            None if self.worn.dressing.is_some() => {
+                self.worn.cancel_don();
+                self.apply_cancel_don();
+            }
+            None => {}
+        }
     }
 
     /// C `set_twoweap(on_off)`.
@@ -428,9 +435,10 @@ impl SimulationWorld {
 
     /// Takes a vanished item out of its slot, and a worn accessory or armor
     /// that left the hero's inventory or no longer fits its slot (C
-    /// `setnotworn`, which C's `freeinv` paths call first); drops a finished
-    /// or orphaned dressing.
+    /// `setnotworn`, which C's `freeinv` paths call first); drops a dressing
+    /// with no helplessness left to run it.
     pub(crate) fn reconcile_worn(&mut self) {
+        self.apply_cancel_don();
         let player = self.player_id;
         let gone = |w: &Self, mask: WornMask, id: ItemId| {
             let Some(item) = w.arena.items.get(id) else {
@@ -440,17 +448,7 @@ impl SimulationWorld {
                 // The weapon slots leave through their own drop paths.
                 return false;
             }
-            let def = resolve_item_def(item, &w.ruleset);
-            let fits = match item.class {
-                ItemClass::Armor => def
-                    .and_then(|d| d.armor.as_ref())
-                    .is_none_or(|a| armor_mask(a.slot) == mask),
-                ItemClass::Amulet => mask == WornMask::W_AMUL,
-                ItemClass::Ring => mask.intersects(WornMask::W_RING),
-                ItemClass::Tool => mask == WornMask::W_TOOL,
-                _ => false,
-            };
-            item.location != ItemLocation::CarriedBy(player) || !fits
+            item.location != ItemLocation::CarriedBy(player) || !w.wearslot(id).intersects(mask)
         };
         let stale: Vec<ItemId> = SLOTS
             .iter()
@@ -459,13 +457,8 @@ impl SimulationWorld {
         for id in stale {
             self.setnotworn(id);
         }
-        let worn_armor = |w: &Worn, id| w.owornmask(id).intersects(WornMask::W_ARMOR);
-        if self
-            .worn
-            .dressing
-            .as_ref()
-            .is_some_and(|d| d.turns_left == 0 || !worn_armor(&self.worn, d.item))
-        {
+        // An `afternmv` outlives its helplessness only when staged so.
+        if self.hero.afflictions.transient.helpless == 0 {
             self.worn.dressing = None;
         }
     }

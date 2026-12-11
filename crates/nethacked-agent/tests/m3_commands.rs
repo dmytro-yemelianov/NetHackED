@@ -15,7 +15,7 @@ use nethacked_arena::ItemLocation;
 use nethacked_data::commands::EXT_COMMANDS;
 use nethacked_data::ItemKindId as I;
 use nethacked_i18n::Messages;
-use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Buc, Locale, RingHand};
 
 /// A fresh world whose only items are `kinds`, carried in order.
@@ -53,25 +53,30 @@ fn refused(reply: Reply) -> String {
     }
 }
 
-/// `cmd` with `answers` steps like `action` on a twin world, says only the
-/// engine's "not yet" line and passes no time.
+/// `cmd` with `answers` steps like `action` on a twin world: the same
+/// events, lines and state.
 fn assert_reaches(w: SimulationWorld, cmd: Command, answers: &[Answer], action: ActionAst) {
     let mut s = session(w);
     let mut twin = s.world().clone();
-    let turn = twin.scheduler.turn;
     let expected = twin.step_player_action(action.clone());
+    let lines: Vec<String> = expected
+        .iter()
+        .filter_map(|e| match e {
+            GameEvent::LogMessage { text } => Some(text.clone()),
+            _ => None,
+        })
+        .collect();
     match s.command(cmd, answers) {
         Reply::Done {
             events, messages, ..
         } => {
             assert_eq!(events, expected, "{action:?}");
-            assert_eq!(messages, [Messages::not_yet(Locale::En)], "{action:?}");
+            assert_eq!(messages, lines, "{action:?}");
         }
         other => panic!("expected Done for {action:?}, got {other:?}"),
     }
     let json = |w: &SimulationWorld| serde_json::to_value(w).unwrap();
     assert_eq!(json(s.world()), json(&twin));
-    assert_eq!(s.world().scheduler.turn, turn);
 }
 
 #[test]

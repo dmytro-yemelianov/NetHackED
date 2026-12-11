@@ -57,6 +57,8 @@ impl SimulationWorld {
         self.set_uhp(hp, hp);
         (self.player_pw, self.player_max_pw) = (pw, pw);
         self.init_hero_attributes();
+        // C moveloop_preamble's set_wear(NULL), before its seer_turn draw
+        self.set_wear(&mut Vec::new());
         self.moveloop_preamble();
     }
 
@@ -277,7 +279,7 @@ impl SimulationWorld {
             // not modelled: postadjabil's see_monsters for HWarning and
             // HSee_invisible (the frontends draw from the predicates).
         }
-        self.adjust_weapon_slots(old, new);
+        events.extend(self.adjust_weapon_slots(old, new));
     }
 
     /// C `adjabil` gain: the `mask` bit (with `FROMOUTSIDE` at level 1, so
