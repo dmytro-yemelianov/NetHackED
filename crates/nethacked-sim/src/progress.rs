@@ -80,11 +80,18 @@ pub struct HeroProgress {
     #[serde(default, skip_serializing_if = "is_zero")]
     pub uspellprot: u32,
     /// C `u.uhitinc`: the rings of increase accuracy's to-hit bonus
-    /// (`Ring_on`). uhitm reads it (Weapons lane).
+    /// (`Ring_on`). Read by `find_roll_to_hit` (melee) and `thitmonst`
+    /// (missiles). Not modelled: enlightenment's line
+    /// (`attributes_enlightenment`, unassigned).
     #[serde(default, skip_serializing_if = "is_zero_i32")]
     pub uhitinc: i32,
     /// C `u.udaminc`: the rings of increase damage's bonus (`Ring_on`).
-    /// uhitm reads it (Weapons lane).
+    /// Read by `hmon_hitmon_dmg_recalc` (melee and missile hits) and
+    /// `toss_up`. Not modelled readers: a polymorphed hero's kick, claw,
+    /// touch and hug (`mhitm_ad_phys`, M5-15; `hmonas`, M7-54); kicking a
+    /// monster (`kickdmg`, U-33); digging (`dig`, U-34); chewing through
+    /// rock (`still_chewing`, M7-42); enlightenment's line
+    /// (`attributes_enlightenment`, unassigned).
     #[serde(default, skip_serializing_if = "is_zero_i32")]
     pub udaminc: i32,
 }

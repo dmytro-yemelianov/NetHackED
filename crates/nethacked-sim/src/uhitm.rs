@@ -178,9 +178,10 @@ impl SimulationWorld {
     }
 
     /// The hero's to-hit value against `mon` with `weapon` (`None`: bare
-    /// hands): C's base terms the core has (`to_hit_value`, `abon`), then
-    /// `hitval` and `weapon_hit_bonus` for the weapon attack. The other
-    /// terms are listed at `to_hit_value`.
+    /// hands): C's base terms the core has (`to_hit_value`, `abon`), the
+    /// rings of increase accuracy (`u.uhitinc`), then `hitval` and
+    /// `weapon_hit_bonus` for the weapon attack. The other terms are
+    /// listed at `to_hit_value`.
     // C: uhitm.c find_roll_to_hit
     fn find_roll_to_hit(
         &self,
@@ -190,7 +191,8 @@ impl SimulationWorld {
         mon: &Target,
     ) -> i32 {
         let mut tmp = to_hit_value(level as i32, self.player_luck, 0, 0, target_ac)
-            .saturating_add(self.hero_attribute_hit_bonus(level));
+            .saturating_add(self.hero_attribute_hit_bonus(level))
+            .saturating_add(self.progress.uhitinc);
         if let Some(w) = weapon {
             tmp += self.hitval(w, mon);
         }
@@ -255,10 +257,10 @@ impl SimulationWorld {
         hmd.train_weapon_skill = hmd.dmg > 1;
     }
 
-    /// The Str and skill bonuses of a hit, and its practice: each of two
-    /// hits gets 3/4 of the Str bonus, a two-handed melee hit 3/2, and
-    /// fired ammunition none. Not modelled: `u.udaminc` (the ring of
-    /// increase damage; the effects lane's S5).
+    /// The ring, Str and skill bonuses of a hit, and its practice: every
+    /// hit that gets a bonus takes `u.udaminc` (the rings of increase
+    /// damage) whole; each of two hits gets 3/4 of the Str bonus, a
+    /// two-handed melee hit 3/2, and fired ammunition none.
     // C: uhitm.c hmon_hitmon_dmg_recalc
     pub(crate) fn hmon_hitmon_dmg_recalc(
         &mut self,
@@ -269,17 +271,22 @@ impl SimulationWorld {
         let mut dmgbonus = 0;
         let uwep = self.uwep().and_then(|id| self.weapon_obj(id));
         let launched = obj.is_some_and(|o| ammo_and_launcher(o, uwep.as_ref()));
-        if hmd.get_dmg_bonus && (hmd.thrown != Hmon::Thrown || !launched) {
-            // If you throw using a propellor, you don't get a strength
-            // the bonus is applied to it
-            let mut strbonus = self.hero_strength_damage_bonus();
-            let absbonus = strbonus.abs();
-            if hmd.twohits != 0 {
-                strbonus = ((3 * absbonus + 2) / 4) * strbonus.signum();
-            } else if hmd.thrown == Hmon::Melee && uwep.as_ref().is_some_and(|w| w.bimanual) {
-                strbonus = ((3 * absbonus + 1) / 2) * strbonus.signum();
+        if hmd.get_dmg_bonus {
+            // for dual attacks, udaminc applies to both, and two-handed
+            // weapons use it as-is
+            dmgbonus = self.progress.udaminc;
+            // throwing using a propellor gets an increase-damage bonus
+            // but not a strength one; other attacks get both
+            if hmd.thrown != Hmon::Thrown || !launched {
+                let mut strbonus = self.hero_strength_damage_bonus();
+                let absbonus = strbonus.abs();
+                if hmd.twohits != 0 {
+                    strbonus = ((3 * absbonus + 2) / 4) * strbonus.signum();
+                } else if hmd.thrown == Hmon::Melee && uwep.as_ref().is_some_and(|w| w.bimanual) {
+                    strbonus = ((3 * absbonus + 1) / 2) * strbonus.signum();
+                }
+                dmgbonus += strbonus;
             }
-            dmgbonus += strbonus;
         }
         if hmd.use_weapon_skill {
             let skillwep = if obj.is_some_and(|o| is_ammo(o.class, o.skill)) && launched {
