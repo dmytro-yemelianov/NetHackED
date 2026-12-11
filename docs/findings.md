@@ -67,7 +67,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F25 | u_init.c `ini_inv` (food quantity) | sim/src/u_init.rs | C gives starting food quantity 2 one time in six; the engine's food init does not | port | open |
 | F26 | u_init.c `ini_inv` order | sim/src/u_init.rs, world.rs | Kit items are created after the level's items, so their item IDs come later than in C | port | open |
 | F27 | objects.h `oc_bimanual` | data (generated items) | The two-hander flag is not carried; needed by the shield-with-two-hander rule and K2's two-handed Str rule | port | slice S2 |
-| F28 | u_init.c Barbarian kits | data/roles.rs `starting_skills` | Reads only the first of the Barbarian's two kits | port | slice K1 (replaced by `skill_init`) |
+| F28 | u_init.c Barbarian kits | data/roles.rs `starting_skills` | Reads only the first of the Barbarian's two kits | port | fixed 3231c5e (`skill_init` over the real pack) |
 | F29 | u_init.c spellbooks | sim/src/u_init.rs | Kit spellbooks whose spell the engine lacks (stone to flesh, protection, confuse monster) teach nothing | port | later M7 (roadmap: spells) |
 | F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | open |
 | F31 | polyself.c:64-108 `set_uasmon` | sim/src/props.rs | A polymorphed form's FROMFORM property bits are not written | port | later M7 (roadmap: polymorph) |
@@ -78,6 +78,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F36 | uhitm.c `mhitm_ad_plys` | sim/src/ad_effects.rs:281 | Free action is not checked against a paralysing attack | port | slice S2 |
 | F37 | role.c race abilities | data/src/roles.rs:181 `RaceSpec` | The elf's see-invisible entry no longer reaches the hero (dead data since S1) | port | open |
 | F38 | youprop.h form predicates | sim/src/props.rs | No eyeless form, no Deaf from `u.uroleplay`, no Wwalking on the Plane of Water, no form-based Amphibious, Breathless, Swimming | port | later M7 (roadmap: polymorph) |
+| F39 | objclass.h:100 `oc_hitbon`, :82 `oc_material` | data `ItemDef`; sim/src/weapon.rs:158, :207, :315 | To-hit bonus, silver and leather-against-thick-hide terms of `hitval`/`dmgval` are skipped: the item data lacks the fields (already in objects.toml) | port | slice S2 (fields), K2 (use) |
+| F40 | attrib.c `adjabil` (weapon slots) | sim/src/experience.rs:280 | The lines `adjust_weapon_slots` returns are dropped on a level change | port | slice S3 |
 
 ## Tools and generated data
 
@@ -92,6 +94,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T7 | data/nethack-5.0/logic-messages.tsv | Double spaces in C strings are squeezed to one (timeout.c:1251 "Egads!  %s" has two) | tool | open |
 | T8 | crates/nethacked-agent/src/here.rs:228 | A private copy of sim `lregion.rs` `surface()` | tool | slice A1 |
 | T9 | owner-runtime feature (parked) | `partitions.rs:126`, `:313` do not build after S1's new world field; the feature is not in CI | tool | open |
+| T10 | sim/src/u_init.rs:67, :76; sim/src/props/timeout.rs:37 | Private copies of `is_ammo`, `is_missile`, `is_pool` that `weapon.rs` now has | tool | slice S3 |
+| T11 | data/src/ruleset.rs:467 `RoleDef.skills` | No longer read by the sim since K1 | tool | task R (repair deletes the old skill helpers) |
 
 ## API gaps
 
