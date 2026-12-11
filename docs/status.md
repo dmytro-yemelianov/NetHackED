@@ -34,9 +34,9 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | Gate 2 | | | done | cdcc1c5 | merged · `act` split · Cw 6e8aa01 · pushed · CI green (run 48672701051) |
 | R | | Fable | done | 3600a78 | Workflow review: 36 findings, 32 confirmed, 4 refuted; repairs merged (1befa01): sim 12, agent 11, terminal 3, browser 7; Cw 3600a78; local check 1,641/0 |
 | V | orchestrator | | done | f372443 | PR #28 merged; v0.5.0 |
-| K1 | sim | Opus | running | | engine closeout |
-| K2 | agent | Opus | running | | endings closeout |
-| K3 | terminal, browser | Sonnet | todo | | end time, after K2 |
+| K1 | sim | Opus | done | 37c8ab1 | exercise sites, Potion/wraith, occupation interrupts, life saving, ghost and priest killers, fainting; goldens: 3 runs, 17 fights (causes counted) |
+| K2 | agent | Opus | done | 6ab0f6d | score valuables as C; dumplog end time and no-spells section; Fainted word waits for K1 |
+| K3 | terminal, browser | Sonnet | done | df403d6, d8f1f24 | both frontends pass the local end time; checked in a pty and a browser |
 | KR | | Fable | todo | | Workflow review, repairs, PR, v0.5.1 |
 
 ## M2 exit rows still 🟡

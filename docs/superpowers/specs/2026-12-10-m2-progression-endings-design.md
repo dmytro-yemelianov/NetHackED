@@ -379,9 +379,34 @@ roadmap is corrected to match:
   level, gain ability and restore ability, the wraith corpse, resting turns and
   exercise.
 
+### Exit after the closeout (2026-12-11)
+
+v0.5.0 shipped with 11 of these rows 🟡. The closeout wave closed every part
+the engine can hold. Checking each remaining part against the engine showed it
+needs a source that does not exist yet: an item, a monster field, or a system
+that a later milestone brings. Those parts move to that milestone, and each row
+stays 🟡 with a note naming it **(call)**. A row goes ✅ when its milestone
+lands.
+
+| Row | Moved on | To |
+|---|---|---|
+| hero "Level loss / drain" | drain resistance (artifacts, polymorph forms) | M7 |
+| hero "Potion/wraith gain level" | the vault ceiling (vaults), the Planes' ceilings, teleport regions in generated levels | M5, M6 |
+| hero "Exercise / abuse" | the sites of actions the engine lacks: engulfing, seduction, being held, wounded legs (M5); eggs (M4); prayer, corpse effects, overeating, lycanthropy, silver (M7) | M4, M5, M7 |
+| hero "HP regeneration" | the Regeneration intrinsic and the sleep bonus (rings, amulets); the eel form (polymorph) | M3, M7 |
+| hero "Energy regeneration" | Energy_regeneration and Magical_breathing (amulets, artifacts) | M3, M7 |
+| flow-ui "Occupations" | mimics, hiders and sleeping monsters (M5); rotten food (M4) | M4, M5 |
+| flow-ui "Death cause" | shopkeeper names, invisible, named and imitating monsters, the high priest (M5); hallucinated names (M8) | M5, M8 |
+| flow-ui "Life saving" | the sickness cure (M7); releasing a holder (M5) | M5, M7 |
+| flow-ui "Score" | artifact points (M7); pets that escape with the hero (M5) | M5, M7 |
+| flow-ui "Dumplog" | a caster's spell lines and the Skills section (M7); the gamelog and the start time (M8) | M7, M8 |
+
+"Status: hunger" closes in the wave ("Fainted").
+
 ## Done when
 
-- The exit rows above are as stated, each ✅ with its test.
+- The exit rows above are as stated, each ✅ with its test, or 🟡 with only
+  the parts listed under "Exit after the closeout" missing.
 - `tests/oracle/traces/` and the replay tests are committed; CI runs the
   replay tests and nothing from C.
 - A game can be played from the welcome message to the tombstone and the
