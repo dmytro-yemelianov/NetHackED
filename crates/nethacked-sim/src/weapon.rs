@@ -2,9 +2,10 @@
 //! `weapon_type`) and the object predicates of `obj.h` they read.
 
 use nethacked_arena::{ActorRecord, ItemId};
-use nethacked_data::{item_skill_id, ItemKindId as K, MonsterSize, MonsterSpeciesId};
+use nethacked_data::{item_skill_id, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId};
 use nethacked_types::{Buc, Coord, ItemClass, Skill, Tile};
 
+use crate::actions::equipment::resolve_item_def;
 use crate::world::SimulationWorld;
 
 /// What C's weapon code reads of an object (`otmp`, `objects[otmp->otyp]`).
@@ -27,6 +28,14 @@ pub(crate) struct WeaponObj {
     pub(crate) owt: u32,
     /// C `oartifact`, as the `ART_*` name.
     pub(crate) artifact: Option<String>,
+    /// C `objects[otyp].oc_hitbon`.
+    pub(crate) hitbon: i32,
+    /// C `objects[otyp].oc_material`.
+    pub(crate) material: Material,
+    /// C `bimanual(otmp)`.
+    pub(crate) bimanual: bool,
+    /// C `quan`.
+    pub(crate) quan: u32,
 }
 
 /// What C's weapon code reads of the target (`mon`, `mon->data`).
@@ -42,6 +51,10 @@ pub(crate) struct Target {
     pub(crate) swimmer: bool,
     pub(crate) passes_walls: bool,
     pub(crate) thick_skinned: bool,
+    /// C `mon_hates_silver`. Not modelled: a vampire shapeshifter (M7).
+    pub(crate) hates_silver: bool,
+    /// C `mon->data == &mons[PM_SHADE]`.
+    pub(crate) shade: bool,
     pub(crate) at: Coord,
 }
 
@@ -113,7 +126,7 @@ impl SimulationWorld {
     /// The object `id` as C's weapon code reads it.
     pub(crate) fn weapon_obj(&self, id: ItemId) -> Option<WeaponObj> {
         let item = self.arena.items.get(id)?;
-        let def = self.ruleset.item(&item.name);
+        let def = resolve_item_def(item, &self.ruleset);
         let otyp = def.and_then(|d| d.id);
         Some(WeaponObj {
             id,
@@ -127,6 +140,10 @@ impl SimulationWorld {
             ldam: def.map_or(0, |d| d.damage_large.1),
             owt: item.weight,
             artifact: item.artifact_id.clone(),
+            hitbon: def.map_or(0, |d| i32::from(d.hitbon())),
+            material: def.map_or(Material::NoMaterial, |d| d.material()),
+            bimanual: def.is_some_and(|d| d.bimanual()),
+            quan: item.quantity,
         })
     }
 
@@ -134,14 +151,24 @@ impl SimulationWorld {
     pub(crate) fn weapon_target(&self, mon: &ActorRecord) -> Target {
         let def = self.ruleset.monster_for_actor(mon);
         let flag = |f: &str| def.is_some_and(|d| d.has_flag(f));
+        let species = def.and_then(|d| d.id);
+        let mlet = def.map_or(' ', |d| d.glyph);
+        // C hates_silver (mondata.c:524)
+        let hates_silver = flag("were")
+            || mlet == 'V'
+            || flag("demon")
+            || species == Some(MonsterSpeciesId::SHADE)
+            || (mlet == 'i' && species != Some(MonsterSpeciesId::TENGU));
         Target {
-            species: def.and_then(|d| d.id),
+            species,
             big: def.is_some_and(|d| d.size >= MonsterSize::Large),
-            mlet: def.map_or(' ', |d| d.glyph),
+            mlet,
             hates_blessings: flag("undead") || flag("demon"),
             swimmer: flag("swim"),
             passes_walls: flag("wallwalk"),
             thick_skinned: flag("thick_hide"),
+            hates_silver,
+            shade: species == Some(MonsterSpeciesId::SHADE),
             at: mon.coord,
         }
     }
@@ -155,8 +182,8 @@ impl SimulationWorld {
         if is_weapon {
             tmp += otmp.spe;
         }
-        // not modelled: objects[otyp].oc_hitbon; the item data has no hit
-        // bonus (an extraction, M3).
+        // Put weapon-specific "to hit" bonuses in below:
+        tmp += otmp.hitbon;
         if is_weapon && otmp.blessed && mon.hates_blessings {
             tmp += 2;
         }
@@ -204,9 +231,14 @@ impl SimulationWorld {
                 tmp = 0;
             }
         }
-        // not modelled: oc_material <= LEATHER against a thick hide, and
-        // PM_SHADE's shade_glare; the item data has no material (an
-        // extraction, M3).
+        if otmp.material <= Material::Leather && mon.thick_skinned {
+            // thick-skinned or scaled creatures don't feel it
+            tmp = 0;
+        }
+        // C shade_glare: silver; not modelled: a lit artifact light (M7)
+        if mon.shade && otmp.material != Material::Silver {
+            tmp = 0;
+        }
         if otmp.otyp == Some(K::HEAVY_IRON_BALL) && tmp > 0 {
             tmp = self.heavy_iron_ball(otmp, tmp);
         }
@@ -312,10 +344,20 @@ impl SimulationWorld {
         {
             bonus += self.rnd(4) as i32;
         }
-        // not modelled: silver against mon_hates_silver (rnd(20)); the item
-        // data has no material (an extraction, M3).
+        if otmp.material == Material::Silver && mon.hates_silver {
+            bonus += self.rnd(20) as i32;
+        }
         // not modelled: artifact_light against a gremlin (rnd(8)) and
         // spec_dbon's halving for an artifact (M7).
         bonus
     }
+}
+
+/// C `ammo_and_launcher(a, l)`: `a` is ammunition for the launcher `l`.
+pub(crate) fn ammo_and_launcher(a: &WeaponObj, l: Option<&WeaponObj>) -> bool {
+    // C matching_launcher: oc_skill == -objects[l].oc_skill
+    is_ammo(a.class, a.skill)
+        && l.is_some_and(
+            |l| matches!((a.skill, l.skill), (Some((s, true)), Some((t, false))) if s == t),
+        )
 }

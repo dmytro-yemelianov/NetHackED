@@ -232,12 +232,13 @@ impl SimulationWorld {
         self.role_id == Some(RoleId::Monk)
     }
 
-    /// What the skill bonuses of `weapon` read besides the skills. Not
-    /// modelled: `u.twoweap` (K2).
+    /// What the skill bonuses of `weapon` read besides the skills: C's
+    /// `u.twoweap && (weapon == uwep || weapon == uswapwep)`.
     fn bonus_context(&self, weapon: Option<&WeaponObj>) -> BonusContext {
+        let wielded = |w: &WeaponObj| [self.uwep(), self.uswapwep()].contains(&Some(w.id));
         BonusContext {
-            twoweap: false,
-            wielded: weapon.is_some_and(|w| Some(w.id) == self.uwep()),
+            twoweap: self.worn().twoweap(),
+            wielded: weapon.is_some_and(wielded),
             martial: self.martial_bonus(),
             riding: self.hero.mount.is_some(),
         }
@@ -257,10 +258,13 @@ impl SimulationWorld {
         weapon_dam_bonus(&self.hero.skills, weapon_type(weapon), ctx)
     }
 
-    /// The skill of the wielded weapon, or bare hands. Not modelled:
-    /// `u.twoweap`'s two-weapon combat (K2).
+    /// The skill of the wielded weapon, or bare hands; two-weapon combat
+    /// while two-weaponing.
     // C: weapon.c uwep_skill_type
     pub(crate) fn uwep_skill_type(&self) -> Option<Skill> {
+        if self.worn().twoweap() {
+            return Some(Skill::TwoWeaponCombat);
+        }
         let uwep = self.uwep().and_then(|id| self.weapon_obj(id));
         weapon_type(uwep.as_ref())
     }

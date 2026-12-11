@@ -53,6 +53,21 @@ fn refused(reply: Reply) -> String {
     }
 }
 
+/// `cmd` with `answers` steps like `action` on a twin world: the same
+/// events and the same equipment (K2 ported these actions).
+fn assert_steps(w: SimulationWorld, cmd: Command, answers: &[Answer], action: ActionAst) {
+    let mut s = session(w);
+    let mut twin = s.world().clone();
+    let expected = twin.step_player_action(action.clone());
+    match s.command(cmd, answers) {
+        Reply::Done { events, .. } => assert_eq!(events, expected, "{action:?}"),
+        other => panic!("expected Done for {action:?}, got {other:?}"),
+    }
+    let gear = |w: &SimulationWorld| (w.uwep(), w.uswapwep(), w.uquiver(), w.worn().twoweap());
+    assert_eq!(gear(s.world()), gear(&twin), "{action:?}");
+    assert_eq!(s.world().scheduler.turn, twin.scheduler.turn, "{action:?}");
+}
+
 /// `cmd` with `answers` steps like `action` on a twin world, says only the
 /// engine's "not yet" line and passes no time.
 fn assert_reaches(w: SimulationWorld, cmd: Command, answers: &[Answer], action: ActionAst) {
@@ -114,8 +129,8 @@ fn hands_reach_wieldhands_and_quiverempty() {
     w.set_uwep(Some(ids[0]));
     w.set_uquiver(Some(ids[1]));
     let hands = [Answer::Item('-')];
-    assert_reaches(w.clone(), Command::Wield, &hands, ActionAst::WieldHands);
-    assert_reaches(w, Command::Quiver, &hands, ActionAst::QuiverEmpty);
+    assert_steps(w.clone(), Command::Wield, &hands, ActionAst::WieldHands);
+    assert_steps(w, Command::Quiver, &hands, ActionAst::QuiverEmpty);
 }
 
 #[test]
@@ -166,8 +181,8 @@ fn an_amulet_is_still_put_on_through_wear() {
 #[test]
 fn swap_and_twoweapon_reach_their_actions_and_the_rest_say_not_yet() {
     let w = world_with(&[I::DAGGER]);
-    assert_reaches(w.clone(), Command::Swap, &[], ActionAst::Swap);
-    assert_reaches(w.clone(), Command::TwoWeapon, &[], ActionAst::TwoWeapon);
+    assert_steps(w.clone(), Command::Swap, &[], ActionAst::Swap);
+    assert_steps(w.clone(), Command::TwoWeapon, &[], ActionAst::TwoWeapon);
     let turn = w.scheduler.turn;
     let mut s = session(w);
     use Command::*;

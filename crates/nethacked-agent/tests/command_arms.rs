@@ -359,14 +359,19 @@ fn ride_offer_and_quiver_check_c_preconditions() {
     let pony = w.arena.spawn_actor(pony);
     assert_done_like(w, Command::Ride, &east, ActionAst::Mount(pony));
 
+    // K2: `Q` takes no time (wield.c doquiver_core), so only the events
+    // and the quiver are compared (no turn refreshes the twin's map).
     let w = world_with(&[I::ARROW]);
     let arrow = ids(&w)[0];
-    assert_done_like(
-        w,
-        Command::Quiver,
-        &[Answer::Item('a')],
-        ActionAst::Quiver(arrow),
-    );
+    let mut twin = w.clone();
+    let mut s = session(w);
+    let expected = twin.step_player_action(ActionAst::Quiver(arrow));
+    match s.command(Command::Quiver, &[Answer::Item('a')]) {
+        Reply::Done { events, .. } => assert_eq!(events, expected),
+        other => panic!("expected Done, got {other:?}"),
+    }
+    assert_eq!(s.world().uquiver(), Some(arrow));
+    assert_eq!(s.world().scheduler.turn, twin.scheduler.turn);
 }
 
 #[test]

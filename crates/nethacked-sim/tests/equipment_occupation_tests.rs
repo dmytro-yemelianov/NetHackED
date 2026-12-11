@@ -638,8 +638,10 @@ fn public_inventory_routes_cannot_remove_a_worn_or_cursed_suit() {
 fn wearing_clears_weapon_and_preexisting_quiver_then_fire_cannot_eject_the_suit() {
     let mut sim = world();
     let suit = add(&mut sim, ItemKindId::LEATHER_ARMOR);
-    sim.step_player_action(ActionAst::Wield(index(&sim, suit)));
-    sim.step_player_action(ActionAst::Quiver(suit));
+    // C's `Q` of the wielded item unwields it (wield.c:608), so both
+    // slots are staged directly.
+    sim.set_uwep(Some(suit));
+    sim.set_uquiver(Some(suit));
     assert_eq!(sim.uwep(), Some(suit));
     assert_eq!(sim.uquiver(), Some(suit));
     wear(&mut sim, suit);

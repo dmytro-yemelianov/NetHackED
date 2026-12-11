@@ -99,7 +99,8 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         world.progress.attr_base[3] = 14;
                         world.progress.attr_max = world.progress.attr_base;
                         world.arena.actors.get_mut(world.player_id).unwrap().level = 3;
-                        let (die, enchant, skill_hit, skill_damage) = if weapon {
+                        // The dagger's oc_hitbon is +2 (weapon.c:159).
+                        let (die, enchant, skill_hit, skill_damage, hitbon) = if weapon {
                             let mut item = nethacked_data::create_item_record(
                                 nethacked_data::ItemKindId::DAGGER,
                                 nethacked_arena::ItemLocation::CarriedBy(world.player_id),
@@ -115,9 +116,9 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                                 .insert(SkillClass::Dagger, SkillLevel::Expert);
                             // Owned ant-sized identity selects d4 despite
                             // display rename to red dragon (large uses d3).
-                            (4, -5, 3, 2)
+                            (4, -5, 3, 2, 2)
                         } else {
-                            (2, 0, 1, 1)
+                            (2, 0, 1, 1, 0)
                         };
                         world.rng = SeedableRng::seed_from_u64(37);
                         let mut expected_rng = world.rng.clone();
@@ -125,8 +126,9 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         // exercise(A_DEX) each draw rn2(19).
                         let _ = expected_rng.random_range(0..19u32);
                         let roll = expected_rng.random_range(1..=20u32);
-                        world.arena.actors.get_mut(target).unwrap().ac =
-                            roll as i32 - (1 + 3 + enchant + skill_hit + abon) + i32::from(hit);
+                        world.arena.actors.get_mut(target).unwrap().ac = roll as i32
+                            - (1 + 3 + enchant + skill_hit + abon + hitbon)
+                            + i32::from(hit);
                         let damage = if hit {
                             let _ = expected_rng.random_range(0..19u32);
                             // dmgval clamps a negative enchantment's die at 0
