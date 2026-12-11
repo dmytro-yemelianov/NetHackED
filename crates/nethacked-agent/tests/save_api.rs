@@ -202,3 +202,57 @@ fn restore_greets_welcome_back() {
     );
     assert_ne!(uk, greet("Merlin", RoleId::Wizard, Locale::En));
 }
+
+// C: save.c dosave: "Saving..." once the answer is yes, then "Be seeing
+// you..." as the windows close.
+#[test]
+fn save_lines_are_c_words() {
+    let mut s = session(42);
+    saved(&mut s);
+    assert_eq!(s.save_lines(), ["Saving...", "Be seeing you..."]);
+    s.set_locale(Locale::Uk).unwrap();
+    let uk = s.save_lines();
+    assert_eq!(uk.len(), 2);
+    assert!(uk.iter().all(|l| !l.is_empty()));
+    assert_ne!(uk, ["Saving...", "Be seeing you..."]);
+}
+
+// C: end.c really_done ends the program; a finished game is never saved.
+#[test]
+fn no_save_after_the_end() {
+    let mut s = session(5);
+    run(&mut s, 0..3);
+    s.world_mut().end_game(
+        nethacked_sim::EndHow::Died,
+        nethacked_sim::Killer::an("jackal"),
+    );
+    for answers in [&[][..], &[Answer::YesNo('y')][..]] {
+        match s.command(Command::Save, answers) {
+            Reply::Refused { message } => assert!(message.is_empty()),
+            other => panic!("expected Refused, got {other:?}"),
+        }
+    }
+}
+
+// A save whose map is not C's 80x21 grid is refused like any other bad
+// save, not opened.
+#[test]
+fn restore_refuses_a_broken_map() {
+    let mut s = session(42);
+    run(&mut s, 0..5);
+    let bytes = saved(&mut s);
+    let mut env = envelope(&bytes);
+    env["format"] = Value::from(2);
+    let refusal = restore_err(env.to_string().as_bytes());
+
+    let mut env = envelope(&bytes);
+    env["world"]["level"]["tiles"] = Value::Array(Vec::new());
+    assert_eq!(restore_err(env.to_string().as_bytes()), refusal);
+
+    let mut env = envelope(&bytes);
+    let tiles = env["world"]["level"]["tiles"].as_array_mut().unwrap();
+    for column in tiles.iter_mut() {
+        column.as_array_mut().unwrap().truncate(10);
+    }
+    assert_eq!(restore_err(env.to_string().as_bytes()), refusal);
+}
