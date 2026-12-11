@@ -83,6 +83,9 @@ jobs:
       - run: python3 scripts/extract/c_tables.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_logic.py
       - run: python3 scripts/extract/c_logic.py --check
+      - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_sheet_skeleton.py
+      - run: python3 scripts/tests/test_call_clusters.py
+      - run: python3 scripts/plan/call_clusters.py --check
       - run: git fetch origin main --depth=1
       - run: python3 scripts/tests/test_code_shape.py
       - run: python3 scripts/check-code-shape.py --base origin/main

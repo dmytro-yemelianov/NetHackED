@@ -93,6 +93,8 @@ against oracle traces.
 - New code cites C at function level: `// C: do_wear.c Ring_on`.
 - Python scripts use the standard library only.
 
+**Skeletons (from wave 1 on, and for S1).** Before porting a C function, generate its skeleton with `python3 scripts/plan/sheet_skeleton.py <function>`, for every C function the card names and every callee the slice ports, and start the Rust from it. Every draw, branch and message in the skeleton either stays, in C's order, or becomes a `// not modelled: <what> (<milestone>)` comment. The report lists the not-modelled lines. Measured on 8 ports, the skeleton fixes about half of a port's lines and states every branch, draw and text the hand ports had dropped (`scripts/plan/SKELETON.md`).
+
 **Checks.** A lane slice, before it reports, runs `cargo fmt --all --check`, then
 `cargo clippy -p <crate> --all-targets --locked -- -D warnings` and the tests of each
 crate it touched (`--test <file>` or a name filter), then the doc checks in item 5.

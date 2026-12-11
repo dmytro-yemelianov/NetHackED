@@ -39,6 +39,9 @@ archive. The reasons are in
    `c_logic.py` is in your worktree (wave 0), open C only at the files and lines
    your card names. The C tree is at `$NETHACK_SRC`; it is not in the repo and
    is never committed.
+   Start each port from its skeleton: `python3 scripts/plan/sheet_skeleton.py
+   <function>`. Keep every draw, branch and message of the skeleton in C's
+   order, or turn it into a `// not modelled: <what> (<milestone>)` comment.
 3. If the card leaves out something you need, say so in the report. Do not
    explore the repo to fill the gap.
 4. Read a file once. Do not re-read a file you just edited. Keep command output
