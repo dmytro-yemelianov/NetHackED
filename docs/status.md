@@ -1,7 +1,7 @@
 # Status
 
-**M2 — Hero progression and endings** is merged ([PR #28](https://github.com/dmytro-yemelianov/NetHackED/pull/28)) and released as v0.5.0. Updated: 2026-12-11.
-Latest release: v0.5.0. Running: the M2 closeout wave (plan, "Closeout wave"), branch `feat/m2-closeout`; then M3.
+**M2 — Hero progression and endings** is merged ([PR #28](https://github.com/dmytro-yemelianov/NetHackED/pull/28)), released as v0.5.0, and closed out ([PR #30](https://github.com/dmytro-yemelianov/NetHackED/pull/30)) as v0.5.1. Updated: 2026-12-11.
+Latest release: v0.5.1. Running: nothing. Next: M3 (spec and plan first).
 Design: [m2 design](superpowers/specs/2026-12-10-m2-progression-endings-design.md).
 Plan: [m2 plan](superpowers/plans/2026-12-10-m2-progression-endings.md).
 Reports: `~/.cache/nethacked-m2/reports/`.
@@ -38,27 +38,13 @@ Reports: `~/.cache/nethacked-m2/reports/`.
 | K2 | agent | Opus | done | 6ab0f6d | score valuables as C; dumplog end time and no-spells section; Fainted word waits for K1 |
 | K3 | terminal, browser | Sonnet | done | df403d6, d8f1f24 | both frontends pass the local end time; checked in a pty and a browser |
 | Gate K | orchestrator | | done | 5034907 | lanes merged; GemStone fix 84055ae; local 1664/0; Cw 898d3e4; Hunger states 🟡 (Weak Str loss, M2 repair) |
-| KR | | Fable | running | | Workflow review (3 areas, find then refute), then repairs, PR, v0.5.1 |
+| KR | sim, agent | Fable review; Opus, Sonnet repairs | done | e310198, 2db4e54, d2b33b8, 64df660 | Workflow review: 7 confirmed (6 distinct), 5 refuted; hunger state is C's u.uhs with Weak's Str loss, paralysis ends a count, weapon-tools arm against a nurse, fixup_death; goldens unchanged; PR #30 |
 
-## M2 exit rows still 🟡
+## M2 exit after the closeout
 
-The spec's exit asks these rows to be ✅; each stays 🟡 with its gap.
-
-- hero.md "Level loss / drain": no drain resistance.
-- hero.md "Potion/wraith gain level": the ceiling text is always "ceiling";
-  the arrival spot is random.
-- hero.md "Exercise / abuse": the uhitm Wis/Con, monster-hit, prayer and eating
-  sites are not wired.
-- hero.md "HP regeneration": no Regeneration intrinsic, sleep bonus or eel.
-- hero.md "Energy regeneration": no Energy_regeneration or Magical_breathing.
-- flow-ui.md "Occupations": only melee and a nearby monster interrupt; no
-  mimics, hiders or sleeping monsters; no choking or rotten food.
-- flow-ui.md "Death cause": shopkeeper, priest, ghost, named and invisible forms.
-- flow-ui.md "Life saving": multi=-1, the sickness cure, releasing a holder.
-- flow-ui.md "Score": valuables, artifacts and pets; ", while sleeping" and
-  similar reasons need sim fields.
-- flow-ui.md "Dumplog": times, gamelog, spells and skills.
-- flow-ui.md "Status: hunger": Fainted is not shown.
+"Status: hunger" is ✅. The other 10 exit rows stay 🟡; each part they still
+miss belongs to a later milestone, listed in the spec's
+[Exit after the closeout](superpowers/specs/2026-12-10-m2-progression-endings-design.md#exit-after-the-closeout-2026-12-11).
 
 ## Open, for later milestones
 
