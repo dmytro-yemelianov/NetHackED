@@ -1,1 +1,238 @@
-//! `hold_another_object` and `addinv` (invent.c, hack.c; cards S1, S2).
+//! What enters and leaves the hero's pack (C `invent.c`): `addinv`, the gift
+//! she may not be able to hold (`hold_another_object`), `freeinv`, `useup`.
+
+use nethacked_arena::{HowLost, ItemId, ItemLocation};
+use nethacked_core::inventory::EncumbranceTier;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Species, Prop};
+
+use super::letters::INVLET_BASIC;
+use crate::events::GameEvent;
+use crate::object_timers::ObjectTimerTarget;
+use crate::throw::throwing_weapon;
+use crate::weapon::is_ammo;
+use crate::world::{say, SimulationWorld};
+
+/// C `flags.pickup_burden`, the load past which a lift is asked about: the
+/// engine has no options, so C's default (options.c:7207).
+pub(crate) const PICKUP_BURDEN: EncumbranceTier = EncumbranceTier::Stressed;
+
+impl SimulationWorld {
+    /// Adds `obj` to the hero's inventory: it merges with what it can, or gets
+    /// a letter. Returns the object that holds it.
+    // C: invent.c addinv
+    pub fn addinv(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
+        self.addinv_core0(obj, events)
+    }
+
+    /// `addinv` that merges with nothing: the return value is always `obj`.
+    // C: invent.c addinv_nomerge
+    pub fn addinv_nomerge(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
+        let save_nomerge = std::mem::replace(&mut self.arena.items[obj].obj.nomerge, true);
+        let result = self.addinv_core0(obj, events);
+        self.arena.items[obj].obj.nomerge = save_nomerge;
+        result
+    }
+
+    /// Not modelled: `no_charge` and `picked_container` (M5), `other_obj`
+    /// (`!fixinv`, an option), `loot_reset_justpicked` (a container's command
+    /// resets them itself), an object that exploded (none has
+    /// `LOST_EXPLODING`) and `carry_obj_effects` (a cursed figurine's timer,
+    /// M7).
+    // C: invent.c addinv_core0
+    fn addinv_core0(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
+        let item = &mut self.arena.items[obj];
+        item.location = ItemLocation::Limbo;
+        let how_lost = std::mem::replace(&mut item.obj.how_lost, HowLost::None);
+        let obj_was_thrown = how_lost == HowLost::Thrown;
+        self.addinv_core1(obj, events);
+        // merge with quiver in preference to any other inventory slot
+        let pack = self.uquiver().into_iter().chain(self.invent());
+        let held = match pack
+            .into_iter()
+            .find(|&otmp| self.merged(otmp, obj, events))
+        {
+            Some(otmp) => otmp,
+            None => {
+                self.assigninvlet(obj);
+                self.arena.items[obj].location = ItemLocation::CarriedBy(self.player_id);
+                // C flags.pickup_thrown, on by default
+                if obj_was_thrown && self.uquiver().is_none() && self.refills_quiver(obj) {
+                    self.set_uquiver(Some(obj));
+                }
+                obj
+            }
+        };
+        self.arena.items[held].obj.pickup_prev = true;
+        self.addinv_core2(held);
+        held
+    }
+
+    /// Whether a thrown object that comes back fills an empty quiver: what is
+    /// thrown or shot, but for Mjollnir and the aklys, which must be wielded
+    /// to be thrown again.
+    // C: invent.c addinv_core0
+    fn refills_quiver(&self, obj: ItemId) -> bool {
+        // not modelled: ART_MJOLLNIR, which cannot be thrown yet (M7)
+        self.weapon_obj(obj).is_some_and(|o| {
+            o.otyp != Some(K::AKLYS) && (throwing_weapon(&o) || is_ammo(o.class, o.skill))
+        })
+    }
+
+    /// The side effects of `obj` before it joins the pack. `u.uhave` is read
+    /// from the pack itself. Not modelled: the achievements (M8), the prizes'
+    /// `nomerge` (M6), an artifact's intrinsics and `artitouch`'s text (M7).
+    // C: invent.c addinv_core1
+    fn addinv_core1(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let name = &self.arena.items[obj].name;
+        let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        if name.eq_ignore_ascii_case(quest_cfg.artifact_name) {
+            let text = format!(
+                "A surge of celestial energy surges through your veins as you take hold of {name}!"
+            );
+            nethacked_core::pick_up_quest_artifact(&mut self.quest_state);
+            say(events, &text);
+        }
+    }
+
+    /// The side effects of `obj` once it is in the pack.
+    // C: invent.c addinv_core2
+    pub(crate) fn addinv_core2(&mut self, _obj: ItemId) {
+        // not modelled: confers_luck, set_moreluck (M5)
+        // not modelled: an Archeologist deciphers a scroll's label, "You
+        // decipher the label on %s." (the plan's open owner question A)
+    }
+
+    /// C `reset_justpicked(olist)`: nothing in the pack was just picked up.
+    // C: pickup.c reset_justpicked
+    pub(crate) fn reset_justpicked(&mut self) {
+        for id in self.invent() {
+            self.arena.items[id].obj.pickup_prev = false;
+        }
+    }
+
+    /// The hero tries to hold `obj`, which she got by a wish, a gift or a
+    /// theft. `drop_line` is said if she cannot and it falls (`None` is
+    /// returned); else its inventory line follows `hold_msg`. C shows that
+    /// line when it has either of the two.
+    // C: invent.c hold_another_object
+    pub fn hold_another_object(
+        &mut self,
+        obj: ItemId,
+        drop_line: Option<String>,
+        hold_msg: Option<&str>,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ItemId> {
+        if !self.blind() {
+            self.observe_object(obj); // maximize mergeability
+        }
+        // not modelled: touch_artifact (M7)
+        let fumbling = self.uprop(Prop::Fumbling);
+        if fumbling.intrinsic != 0 || fumbling.extrinsic != 0 {
+            self.arena.items[obj].obj.nomerge = true;
+            let obj = self.addinv(obj, events);
+            self.drop_held(obj, drop_line, events);
+            return None;
+        }
+        let fatal = !self.u_safe_from_fatal_corpse(obj);
+        if fatal && std::mem::take(&mut self.arena.items[obj].obj.wishedfor) {
+            let obj = self.addinv(obj, events);
+            self.drop_held(obj, drop_line, events);
+            return None;
+        }
+        let oquan = self.arena.items[obj].quantity;
+        // encumbrance limit is max( current_state, pickup_burden )
+        let prev_encumbr = self.hero_encumbrance().max(PICKUP_BURDEN);
+        let obj = self.addinv(obj, events);
+        let cursed = self.arena.items[obj].buc == nethacked_types::Buc::Cursed;
+        let stuck = cursed && self.otyp(obj) == Some(K::LOADSTONE);
+        let too_much = !stuck && self.hero_encumbrance() > prev_encumbr;
+        if self.inv_cnt(false) > INVLET_BASIC || too_much {
+            // undo any merge which took place
+            let whole = self.arena.items[obj].quantity <= oquan;
+            let obj = if whole {
+                obj
+            } else {
+                self.splitobj(obj, oquan)
+            };
+            self.drop_held(obj, drop_line, events);
+            return None;
+        }
+        // not modelled: flags.autoquiver (off by default)
+        if hold_msg.is_some() || drop_line.is_some() {
+            let line = self.prinv(hold_msg, obj, None, oquan);
+            say(events, &line);
+        }
+        self.encumber_msg(events);
+        Some(obj)
+    }
+
+    /// `hold_another_object`'s `drop_it:` label.
+    // C: invent.c hold_another_object
+    fn drop_held(&mut self, obj: ItemId, line: Option<String>, events: &mut Vec<GameEvent>) {
+        if let Some(line) = line {
+            say(events, &line);
+        }
+        self.arena.items[obj].obj.nomerge = false;
+        if self.can_reach_floor() {
+            self.dropx(obj, events);
+        } else {
+            self.freeinv(obj);
+            self.hitfloor(obj, false, events);
+        }
+    }
+
+    /// C `u_safe_from_fatal_corpse(obj, st_all)`: gloves, no corpse, one that
+    /// does not petrify, or resistance.
+    // C: pickup.c u_safe_from_fatal_corpse
+    pub(crate) fn u_safe_from_fatal_corpse(&self, obj: ItemId) -> bool {
+        let species = self.corpsenm(obj);
+        let petrifies = species.and_then(|m| self.ruleset.monsters[m].id);
+        self.worn_in(nethacked_core::ac::ArmorSlot::Gloves)
+            .is_some()
+            || self.otyp(obj) != Some(K::CORPSE)
+            || !matches!(petrifies, Some(Species::COCKATRICE | Species::CHICKATRICE))
+            || self.stone_resistance()
+    }
+
+    /// Takes `obj` out of the pack; it is nowhere (C `OBJ_FREE`) and the
+    /// caller places it. It keeps its letter and its slots, which the caller
+    /// empties.
+    // C: invent.c freeinv
+    pub(crate) fn freeinv(&mut self, obj: ItemId) {
+        let item = &mut self.arena.items[obj];
+        item.location = ItemLocation::Limbo;
+        item.obj.pickup_prev = false;
+        self.freeinv_core(obj);
+    }
+
+    /// What the hero loses with `obj`. `u.uhave` is read from the pack. Not
+    /// modelled: an artifact's intrinsics (M7), `confers_luck` (M5), the
+    /// figurine's timer and the tin being opened (M7).
+    // C: invent.c freeinv_core
+    fn freeinv_core(&mut self, obj: ItemId) {
+        if self.otyp(obj) == Some(K::LOADSTONE) {
+            self.curse(obj);
+        }
+    }
+
+    /// Uses up one of a stack.
+    // C: invent.c useup
+    pub(crate) fn useup(&mut self, obj: ItemId) {
+        match self.arena.items.get_mut(obj) {
+            Some(item) if item.quantity > 1 => {
+                item.quantity -= 1;
+                self.set_own_weight(obj);
+            }
+            Some(_) => self.useupall(obj),
+            None => {}
+        }
+    }
+
+    /// Uses up the whole stack.
+    // C: invent.c useupall
+    pub(crate) fn useupall(&mut self, obj: ItemId) {
+        self.cancel_object_timers(ObjectTimerTarget::Active(obj));
+        self.arena.destroy_item(obj);
+        self.forget_rot_corpse_references(obj);
+    }
+}

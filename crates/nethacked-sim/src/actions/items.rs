@@ -200,7 +200,7 @@ impl SimulationWorld {
                 if let Some(result_name) =
                     nethacked_core::enchantment::mix_alchemy(&r_name, &t_name)
                 {
-                    self.arena.destroy_item(reagent_id);
+                    self.useup(reagent_id); // C potion.c potion_dip
                     if let Some(target_item) = self.arena.items.get_mut(target_id) {
                         target_item.name = result_name.to_string();
                     }

@@ -122,8 +122,7 @@ impl SimulationWorld {
                         .get(item_id)
                         .map(|i| i.name.clone())
                         .unwrap_or_default();
-                    self.setnotworn(item_id);
-                    self.arena.destroy_item(item_id);
+                    self.useup(item_id); // C pray.c dosacrifice
 
                     let corpse_nutrition = if item_name.contains("corpse") {
                         250

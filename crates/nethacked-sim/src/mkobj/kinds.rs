@@ -9,7 +9,7 @@ use crate::world::SimulationWorld;
 
 /// C `Is_pudding(o)`.
 // C: obj.h Is_pudding
-pub(super) fn is_pudding(otyp: Option<K>) -> bool {
+pub(crate) fn is_pudding(otyp: Option<K>) -> bool {
     matches!(
         otyp,
         Some(
@@ -33,7 +33,7 @@ const STACKS: [ItemClass; 6] = [
 
 /// C `objects[otyp].oc_merge`: whether objects of the type make a stack. A
 /// pack's own item has none: it follows its class.
-pub(super) fn oc_merge(class: ItemClass, otyp: Option<K>) -> bool {
+pub(crate) fn oc_merge(class: ItemClass, otyp: Option<K>) -> bool {
     otyp.map_or(STACKS.contains(&class), |o| objclass_of(o).merge)
 }
 
@@ -54,7 +54,7 @@ pub(super) fn is_multigen(class: ItemClass, otyp: Option<K>) -> bool {
 impl SimulationWorld {
     /// C `erosion_matters(obj)`.
     // C: objnam.c erosion_matters
-    pub(super) fn erosion_matters(&self, class: ItemClass, otyp: Option<K>) -> bool {
+    pub(crate) fn erosion_matters(&self, class: ItemClass, otyp: Option<K>) -> bool {
         match class {
             ItemClass::Tool => is_weptool(class, otyp.and_then(item_skill_id)),
             ItemClass::Weapon | ItemClass::Armor | ItemClass::Ball | ItemClass::Chain => true,

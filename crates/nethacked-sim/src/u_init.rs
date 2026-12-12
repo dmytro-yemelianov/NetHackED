@@ -8,7 +8,7 @@
 
 mod knows;
 
-use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_arena::ItemId;
 use nethacked_core::{ac::ArmorSlot, SpellKind};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::u_init as kits;
@@ -384,13 +384,8 @@ impl SimulationWorld {
     /// or is carried itself; returns what holds it.
     // C: invent.c addinv_core0
     fn kit_addinv(&mut self, id: ItemId) -> ItemId {
-        for otmp in self.invent() {
-            if self.merge_new(otmp, id) {
-                return otmp;
-            }
-        }
-        self.arena.items[id].location = ItemLocation::CarriedBy(self.player_id);
-        id
+        // new objects differ in nothing the hero could learn: no line
+        self.addinv(id, &mut Vec::new())
     }
 
     /// Wears, wields, readies or learns from a starting item.

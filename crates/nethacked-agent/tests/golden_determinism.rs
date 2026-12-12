@@ -75,6 +75,10 @@
 //! speedrunner's, by level_difficulty with the Amulet (dungeon.c:2034, the
 //! deepest level reached). Switching both off restores all four values; logs
 //! and combat are unchanged.
+//! Runs 1, 3 and 4 were rebaselined on 2026-12-12 for M4 K1: what is picked up
+//! gets the letter after the last one given (invent.c assigninvlet) and the
+//! pack is in letter order, so it no longer takes the place of something used
+//! up. Reverting the order alone (arena `sort_invent`) restores all three.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -116,9 +120,9 @@ const DIRS: [Direction; 8] = [
 
 // M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
 const EXPECTED_RUNS: [u64; 4] = [
-    799_659_270_405_855_482,
+    10_188_267_490_412_851_240,
     6_570_587_561_856_726_089,
-    16_846_501_308_413_457_586,
+    4_036_809_244_155_349_912,
     1_934_983_665_362_890_501,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus

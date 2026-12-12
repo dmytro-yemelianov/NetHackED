@@ -1,7 +1,7 @@
 //! The alternate weapon and two-weapon combat (C `wield.c`): `x`, `X`,
 //! `can_twoweapon` and its drop.
 
-use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_arena::ItemId;
 use nethacked_core::{ac::ArmorSlot, energy::NORMAL_SPEED};
 use nethacked_data::{props::intrinsic::TIMEOUT, AttackType, ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
@@ -49,7 +49,7 @@ impl SimulationWorld {
             self.set_uswapwep(oldwep);
             match self.uswapwep() {
                 Some(id) => {
-                    let line = self.prinv(None, id, None);
+                    let line = self.prinv(None, id, None, 0);
                     say(events, &line);
                 }
                 None => say(events, Messages::no_secondary_weapon(self.locale)),
@@ -196,24 +196,6 @@ impl SimulationWorld {
         );
         say(events, &line);
         self.dropx(obj, events);
-    }
-
-    /// C `dropx(obj)`: out of the inventory (and its slot) onto the floor,
-    /// then `dropz`'s `encumber_msg`. Not modelled: `ship_object` (a hole
-    /// or trap door, M6), `doaltarobj` (M4), `dropz`'s water and shop
-    /// cases (M5/M6).
-    // C: do.c dropx
-    pub(crate) fn dropx(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.setnotworn(obj);
-        let at = self.hero_coord();
-        if let Some(item) = self.arena.items.get_mut(obj) {
-            item.location = ItemLocation::Floor(at);
-        }
-        events.push(GameEvent::ItemDropped {
-            actor: self.player_id,
-            item: obj,
-        });
-        self.encumber_msg(events);
     }
 
     /// Two-weapon combat ends: "You can no longer wield two weapons at
