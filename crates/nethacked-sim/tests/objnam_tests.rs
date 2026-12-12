@@ -13,23 +13,29 @@ fn world() -> SimulationWorld {
 
 /// An object the hero has not looked at, of a type nobody knows.
 fn unknown(sim: &mut SimulationWorld, kind: K) -> ItemId {
+    let id = unknown_object(sim, kind);
     sim.set_oc_name_known(kind, false);
-    unknown_object(sim, kind)
+    id
 }
 
 /// An object the hero has not looked at.
 fn unknown_object(sim: &mut SimulationWorld, kind: K) -> ItemId {
-    let id = known(sim, kind);
+    let at = ItemLocation::CarriedBy(sim.player_id);
+    let id = sim
+        .arena
+        .spawn_item(create_item_record(kind, at, Buc::Uncursed));
     let o = &mut sim.arena.items[id].obj;
     (o.known, o.dknown, o.bknown) = (false, false, false);
     (o.rknown, o.cknown, o.lknown) = (false, false, false);
     id
 }
 
-/// A staged object: everything of it is known.
+/// A staged object: everything of it is known, and so is its type (a new
+/// game knows only the types that have no look).
 fn known(sim: &mut SimulationWorld, kind: K) -> ItemId {
     let at = ItemLocation::CarriedBy(sim.player_id);
     let rec = create_item_record(kind, at, Buc::Uncursed);
+    sim.set_oc_name_known(kind, true);
     sim.arena.spawn_item(rec)
 }
 
@@ -109,6 +115,7 @@ fn every_type_has_cs_name_when_known() {
     let mut sim = world();
     for kind in K::all().filter(|k| !k.c_name().starts_with("ART_")) {
         let def = sim.ruleset.item_by_id(kind).unwrap().name.clone();
+        sim.set_oc_name_known(kind, true);
         let full = sim.simple_typename(kind.obj_index());
         let bare = full
             .trim_start_matches("pair of ")
@@ -165,7 +172,14 @@ fn a_monster_is_named_by_the_gender_in_spe() {
         let id = known(sim, kind);
         let item = &mut sim.arena.items[id];
         item.enchantment = spe;
-        item.obj.corpsenm = Some(CorpseSpecies::Vanilla(pm.into()));
+        let species = CorpseSpecies::Vanilla(pm.into());
+        // a corpse keeps its species in the record (`corpse_species`, which
+        // `corpsenm` reads first); the others in `obj.corpsenm`
+        if item.is_corpse() {
+            item.corpse_species = Some(species);
+        } else {
+            item.obj.corpsenm = Some(species);
+        }
         item.obj.bknown = false;
         sim.doname_observe(id)
     };

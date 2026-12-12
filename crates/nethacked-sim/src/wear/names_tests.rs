@@ -59,6 +59,9 @@ fn worn_names_take_the_article_of_the_name() {
     let (mut w, plate) = with_plate();
     assert_eq!(w.an_xname(plate), "a plate mail");
     assert_eq!(w.the_xname(plate), "the plate mail");
+    // an artifact is its own name only when the type's name is known too
+    // (obj_is_pname, objnam.c:333: not_fully_identified)
+    w.set_oc_name_known(K::ART_MITRE_OF_HOLINESS, true);
     let at = ItemLocation::CarriedBy(w.player_id);
     let item = w
         .ruleset

@@ -34,6 +34,15 @@ fn random_objects_are_cs() {
         w.ident = objects::num(&made[0].line, "o_id") as u32;
         w.attach_tape(made.iter().flat_map(|o| o.draws.clone()).collect());
         for object in &made {
+            // a wand of nothing, in a box or not: the trace's game drew its
+            // own direction in init_objects (o_init.c:234) and its charges
+            // tell it: rn1(5, 11) is NODIR's, rn1(5, 4) IMMEDIATE's
+            // (mkobj.c:1123); the traces have spe 6 (-02, in a box) and 8
+            let lines = std::iter::once(&object.line).chain(&object.contents);
+            for line in lines.filter(|l| objects::kind(l) == K::WAN_NOTHING) {
+                let nodir = objects::num(line, "spe") >= 11;
+                w.set_wan_nothing_dir(if nodir { 1 } else { 2 });
+            }
             let id = w.mkobj(None, false);
             objects::check_with_contents(&w, id, object);
         }
@@ -199,8 +208,18 @@ fn a_new_game_has_cs_probabilities() {
     ] {
         assert_eq!(w.oc_prob(kind), prob, "{kind:?}");
     }
+    // a new game ran `init_objects`, which ran `setgemprobs(0)` (o_init.c:54):
+    // with no level (lev 0) the first nine real gems have none and the rest
+    // share 171, as the formula of o_init.c:75 says
+    let (base, last) = (K::DILITHIUM_CRYSTAL.obj_index().0, K::JADE.obj_index().0);
+    let first = base + 9;
     for idx in ObjIdx::all() {
-        assert_eq!(w.oc_prob_at(idx), objclass(idx).prob, "{idx:?}");
+        let want = match idx.0 {
+            j if (base..first).contains(&j) => 0,
+            j if (first..=last).contains(&j) => (171 + j - first) / (last + 1 - first),
+            _ => objclass(idx).prob as u16,
+        };
+        assert_eq!(w.oc_prob_at(idx), want as i16, "{idx:?}");
     }
     for class in [ItemClass::Armor, ItemClass::Amulet, ItemClass::Tool] {
         assert_eq!(w.oclass_prob_total(class), 1000, "{class:?}");

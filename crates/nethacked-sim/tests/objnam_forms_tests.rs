@@ -129,8 +129,15 @@ fn distant_name_observes_a_near_visible_object_and_not_a_far_one() {
     assert_eq!(at(&mut sim, 3, 0), "ring");
     assert!(!sim.arena.items[ring].obj.dknown, "a far one is not seen");
     assert_eq!(at(&mut sim, 2, 1), look);
+    // the near sight above set `dknown`, and xname reads it (objnam.c:638):
+    // the blind hero starts from a ring she has not seen
+    sim.arena.items[ring].obj.dknown = false;
     sim.hero.afflictions.transient.blinded = 10;
     assert_eq!(at(&mut sim, 1, 0), "ring");
+    assert!(
+        !sim.arena.items[ring].obj.dknown,
+        "a blind hero sees nothing"
+    );
     sim.hero.afflictions.transient.blinded = 0;
 
     // an artifact in sight is seen from anywhere
@@ -140,8 +147,10 @@ fn distant_name_observes_a_near_visible_object_and_not_a_far_one() {
     sim.arena.items[orb].location = ItemLocation::Floor(spot);
     let name = sim.distant_name(orb, objnam::xname);
     assert!(name.ends_with(" named the Orb of Fate"), "{name}");
-    // nothing in a container is
+    // nothing in a container is: the orb starts again unseen (the sight above
+    // set its `dknown`, which xname reads)
     let sack = known(&mut sim, K::SACK);
+    sim.arena.items[orb].obj.dknown = false;
     sim.arena.items[orb].location = ItemLocation::InContainer(sack);
     let name = sim.distant_name(orb, objnam::xname);
     assert!(!name.contains("named"), "{name}");
@@ -279,6 +288,8 @@ fn short_name_fits_the_limit() {
     assert_eq!(name, "wand called abcdefghijklmnop named ABCDEFGHIJK");
 
     // the blessing goes before the name does
+    // water is "clear potion" until the hero knows its name (objects.h)
+    sim.set_oc_name_known(K::POT_WATER, true);
     let water = known(&mut sim, K::POT_WATER);
     sim.arena.items[water].buc = Buc::Cursed;
     let mut short = |limit| sim.short_oname_observe(water, &objnam::xname, None, limit);
@@ -351,6 +362,10 @@ fn yname_of_a_carried_stack() {
 #[test]
 fn yname_leaves_your_off_most_artifacts() {
     let mut sim = world();
+    // an artifact is its own name only when the hero knows all of it
+    // (obj_is_pname, objnam.c:333): the type of the orb is named by its look
+    // until she knows it; the long sword has no look
+    sim.set_oc_name_known(K::CRYSTAL_BALL, true);
     let sword = known(&mut sim, K::ART_EXCALIBUR);
     let orb = known(&mut sim, K::ART_ORB_OF_FATE);
     assert_eq!(sim.yname_observe(sword), "Excalibur");
