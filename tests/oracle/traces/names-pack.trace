@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18
-# Dx: 13
+# St: 16
+# Dx: 14
 # Co: 18
-# In: 9
-# Wi: 9
-# Ch: 8
+# In: 12
+# Wi: 8
+# Ch: 7
 # hp: 16
 # hpmax: 16
 # pw: 2
@@ -22,12 +22,12 @@
 # encumbrance: Overloaded
 # setup: names-pack.lua
 # debug_flags: mongen=off hunger=off
-# end-St: 18
-# end-Dx: 13
+# end-St: 16
+# end-Dx: 14
 # end-Co: 18
-# end-In: 9
-# end-Wi: 9
-# end-Ch: 8
+# end-In: 12
+# end-Wi: 8
+# end-Ch: 7
 # end-hp: 16
 # end-hpmax: 16
 # end-pw: 2
@@ -41,7 +41,7 @@
 # end-encumbrance: Overloaded
 cmd key i
 menu Amulets
-menu a circular amulet
+menu a triangular amulet
 menu Weapons
 menu a dagger
 menu 2 daggers
@@ -49,8 +49,8 @@ menu 3 darts
 menu a long sword
 menu Armor
 menu a rusty dwarvish iron helm
-menu a pair of buckled boots
-menu an opera cloak
+menu a pair of jungle boots
+menu a tattered cape
 menu Comestibles
 menu 3 food rations
 menu a tin
@@ -59,22 +59,22 @@ menu a kobold corpse
 menu a fortune cookie
 menu a cream pie
 menu Scrolls
-menu 2 scrolls labeled ZELGO MER
-menu a scroll labeled PRATYAVAYAH
+menu 2 scrolls labeled STRC PRST SKRZ KRK
+menu a scroll labeled KIRJE
 menu Spellbooks
-menu a checkered spellbook
+menu a light green spellbook
 menu Potions
-menu a magenta potion
+menu a ruby potion
 menu 3 clear potions
-menu a pink potion
+menu a bubbly potion
 menu Rings
-menu a bronze ring
-menu a tiger eye ring
+menu a brass ring
+menu a ruby ring
 menu Wands
-menu a glass wand
-menu a steel wand
+menu a zinc wand
+menu a maple wand
 menu Tools
-menu an oil lamp (lit)
+menu a lamp (lit)
 menu 2 candles
 menu a magic marker
 menu a bag
@@ -95,13 +95,13 @@ menu select any or all of them to permanently identify (^I for all)
 menu Amulets
 menu a blessed amulet of life saving
 menu Weapons
-menu a cursed -3 dagger
-menu 2 +0 daggers
+menu a +1 dagger
+menu 2 -1 daggers
 menu 3 blessed +2 darts
 menu a blessed +1 long sword
 menu Armor
 menu a cursed rusty -1 dwarvish iron helm
-menu a cursed -1 pair of fumble boots
+menu an uncursed +0 pair of kicking boots
 menu an uncursed +0 cloak of protection
 menu Comestibles
 menu 3 uncursed food rations
@@ -116,28 +116,28 @@ menu a cursed scroll of teleportation
 menu Spellbooks
 menu an uncursed spellbook of force bolt
 menu Potions
-menu a cursed potion of healing
+menu a blessed potion of healing
 menu 3 uncursed potions of water
 menu an uncursed potion of sleeping
 menu Rings
-menu a cursed -1 ring of protection
+menu an uncursed +1 ring of protection
 menu an uncursed ring of free action
 menu Wands
 menu a wand of striking (0:7)
-menu a blessed wand of digging (0:8)
+menu a blessed wand of digging (0:6)
 menu Tools
 menu an uncursed oil lamp (lit)
 menu 2 uncursed wax candles
-menu a magic marker (0:83)
+menu a magic marker (0:55)
 menu an empty uncursed bag of holding
 menu an empty uncursed sack
-menu a blessed figurine of a jackal
+menu an uncursed figurine of a jackal
 menu an uncursed leash
 menu an uncursed towel
 menu Gems/Stones
 menu an uncursed ruby
 menu an uncursed worthless piece of blue glass
-menu a cursed loadstone
+menu an uncursed touchstone
 menu Boulders/Statues
 menu an empty uncursed statue of a gnome
 menu an uncursed boulder
