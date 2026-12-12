@@ -18,7 +18,6 @@ pub mod energy;
 pub mod engraving;
 pub mod gehennom;
 pub mod grid;
-pub mod identification;
 pub mod inventory;
 pub mod inventory_interaction;
 pub mod item_init;
@@ -72,7 +71,6 @@ pub use gehennom::{
     MysteriousForceOutcome, RitualProgress, REQUIRED_CANDLES,
 };
 pub use grid::{Alignment, Coord, DoorState, Tile, COLNO, ROWNO};
-pub use identification::{identify_fully, learn_buc, learn_type, KnowledgeLevel};
 pub use inventory::{
     calculate_encumbrance, encumbrance_tier, mbag_explodes, weight_cap, BagCheckItem, BagCheckKind,
     EncumbranceTier, Item, ItemKind,
