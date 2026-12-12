@@ -64,8 +64,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F22 | u_init.c:680, 756 | sim/src/world.rs `player_gold` | 50 gold for all, 200 for Tourist; C: Healer `rn1(1000, 1001)`, Tourist `rnd(1000)`, others 0 | port | fixed cef4f66 |
 | F23 | role.c `roles[]` | data/roles.rs:11-21 `RoleId` | 9 of C's 13 roles: no Caveman, Priest, Ranger, Samurai (flow-ui.md "All 13 roles") | port | later M7 (roadmap: all 13 roles) |
 | F24 | makemon.c:2280-2281 (`u.ualign.abuse`) | sim/src/peace.rs `peace_input` | Alignment abuse is not tracked; the sim passes 0, so every Erinys is peaceful to a lawful hero | port | open (no milestone names it) |
-| F25 | u_init.c `ini_inv` (food quantity) | sim/src/u_init.rs | C gives starting food quantity 2 one time in six; the engine's food init does not | port | open |
-| F26 | u_init.c `ini_inv` order | sim/src/u_init.rs, world.rs | Kit items are created after the level's items, so their item IDs come later than in C | port | open |
+| F25 | u_init.c `ini_inv` (food quantity) | sim/src/u_init.rs | C gives starting food quantity 2 one time in six; the engine's food init does not | port | later M4 (mksobj_init food branch; plan G1/G3, Review Focus 5) |
+| F26 | u_init.c `ini_inv` order | sim/src/u_init.rs, world.rs | Kit items are created after the level's items, so their item IDs come later than in C | port | later M4 (next_ident; plan G1/G3) |
 | F27 | objects.h `oc_bimanual` | data (generated items) | The two-hander flag is not carried; needed by the shield-with-two-hander rule and K2's two-handed Str rule | port | fixed d90ee76 (`ItemDef::bimanual`) |
 | F28 | u_init.c Barbarian kits | data/roles.rs `starting_skills` | Reads only the first of the Barbarian's two kits | port | fixed 3231c5e (`skill_init` over the real pack) |
 | F29 | u_init.c spellbooks | sim/src/u_init.rs | Kit spellbooks whose spell the engine lacks (stone to flesh, protection, confuse monster) teach nothing | port | later M7 (roadmap: spells) |

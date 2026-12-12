@@ -215,6 +215,31 @@ fn takeoffall_menus_with_three_items() {
 }
 
 #[test]
+fn takeoffall_continues_an_interrupted_disrobing_without_menus() {
+    // C do_wear.c doddoremarm: takeoff.what || takeoff.mask ->
+    // "You continue %s." before any menu
+    let mut w = world_with(&[I::HELMET, I::LEATHER_ARMOR]);
+    w.setworn(Some(id(&w, 0)), WornMask::W_ARMH);
+    w.setworn(Some(id(&w, 1)), WornMask::W_ARM);
+    let at = Coord::new(w.hero_coord().x + 1, w.hero_coord().y).unwrap();
+    w.level.set_tile(at, Tile::Room);
+    let newt = w.spawn_monster_by_name("newt", at).unwrap();
+    w.arena.actors.get_mut(newt).unwrap().is_peaceful = false;
+    w.arena.actors[newt].speed = 0;
+    w.arena.actors[newt].movement = 12;
+    w.arena.actors.get_mut(w.player_id).unwrap().hp = 500;
+    let stopped = w.step_player_action(ActionAst::TakeOffAll(vec![0, 1]));
+    let said = |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text == "You stop disrobing.");
+    assert!(stopped.iter().any(said), "{stopped:?}");
+    assert!(w.takeoff_under_way());
+    let mut s = session(w);
+    match s.command(Command::TakeOffAll, &[]) {
+        Reply::Done { messages, .. } => assert_eq!(messages[0], "You continue disrobing."),
+        other => panic!("expected the engine's line, got {other:?}"),
+    }
+}
+
+#[test]
 fn takeoffall_with_nothing_worn_reaches_the_engine() {
     let w = world_with(&[I::LONG_SWORD]);
     let mut s = session(w);

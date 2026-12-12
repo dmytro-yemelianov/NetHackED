@@ -63,6 +63,11 @@ impl AgentSession {
     // C: do_wear.c doddoremarm, menu_remarm
     pub(super) fn take_off_all(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
+        if w.takeoff_under_way() {
+            // C: takeoff.what || takeoff.mask -> the engine says "You
+            // continue %s." and resumes; no menu is asked
+            return Ok(Plan::Act(ActionAst::TakeOffAll(Vec::new())));
+        }
         let worn: Vec<ItemId> = carried_ids(w)
             .into_iter()
             .filter(|id| is_worn(w, *id))
@@ -71,8 +76,6 @@ impl AgentSession {
             // the engine says "You are not wearing anything."
             return Ok(Plan::Act(ActionAst::TakeOffAll(Vec::new())));
         }
-        // not modelled: a taking off already under way ("You continue
-        // disrobing."), which the engine says after these menus
         let Some(filter) = category_menu(w, &worn, answers)? else {
             return Ok(Plan::Show(Vec::new()));
         };
