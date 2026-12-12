@@ -52,12 +52,8 @@ impl SimulationWorld {
         let otyp = def.and_then(|d| d.id);
         let o = &item.obj;
         let skill = otyp.and_then(item_skill_id);
-        let historic = self.role_id == Some(RoleId::Archaeologist)
-            && item.enchantment & CORPSTAT_HISTORIC != 0;
         ObjView {
-            monster: self
-                .corpsenm(item)
-                .map(|m| mon_view(typ.kind, item.enchantment, m)),
+            monster: self.mon_view(item, typ.kind),
             armor_simple: match item.class {
                 ItemClass::Armor => self.armor_name(id, item.obj.dknown),
                 _ => "armor",
@@ -76,7 +72,7 @@ impl SimulationWorld {
             artifact: item.artifact_id.is_some(),
             poisoned: item.poisoned && self.is_poisonable(item, skill),
             diluted: o.odiluted,
-            historic: typ.kind == ObjKind::Statue && historic,
+            historic: typ.kind == ObjKind::Statue && self.sees_historic(item),
             owt: item.weight,
             oc_weight: def.map_or(item.weight, |d| d.weight),
             damageable: self.damageable(item, otyp),
@@ -99,11 +95,19 @@ impl SimulationWorld {
             // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
             contents: self.arena.items_in_container(id).len() as u32,
             identified: !self.view_not_identified(item, &typ, otyp),
+            gameover: self.game_end().is_some(),
+            o_id: o.o_id,
             override_id: false,
             cleric: false,
             samurai: false,
             typ,
         }
+    }
+
+    /// "historic", which only an Archeologist sees (objnam.c:805).
+    fn sees_historic(&self, statue: &ItemRecord) -> bool {
+        let archeologist = self.role_id == Some(RoleId::Archaeologist);
+        archeologist && statue.enchantment & CORPSTAT_HISTORIC != 0
     }
 
     /// C `obj == uarmg && Glib` (objnam.c:1402).
@@ -252,6 +256,32 @@ impl SimulationWorld {
         }
     }
 
+    /// What the names of corpses, statues, figurines, tins and eggs read of
+    /// the monster. A monster of a rule pack has its one name.
+    fn mon_view(&self, item: &ItemRecord, kind: ObjKind) -> Option<MonView> {
+        let m = self.corpsenm(item)?;
+        Some(MonView {
+            name: match m.id {
+                Some(id) => obj_pmname(kind, item.enchantment, id).to_string(),
+                None => m.name.clone(),
+            },
+            pname: m.has_flag("pname"),
+            unique: the_unique_pm(m),
+            vegetarian: vegetarian(m),
+            nonrotting: matches!(
+                m.id,
+                Some(
+                    Pm::LIZARD
+                        | Pm::LICHEN
+                        | Pm::ACID_BLOB
+                        | Pm::DEATH
+                        | Pm::PESTILENCE
+                        | Pm::FAMINE
+                )
+            ),
+        })
+    }
+
     /// C `is_poisonable(otmp)` (obj.h:264): ammunition and missiles up to the
     /// shuriken, and a permanently poisoned artifact.
     // C: obj.h is_poisonable
@@ -381,6 +411,10 @@ fn single_kind(k: K) -> Option<ObjKind> {
         K::TALLOW_CANDLE | K::WAX_CANDLE => ObjKind::Candle,
         K::WOODEN_HARP => ObjKind::WoodenHarp,
         K::MAGIC_HARP => ObjKind::MagicHarp,
+        K::T_SHIRT => ObjKind::TShirt,
+        K::HAWAIIAN_SHIRT => ObjKind::HawaiianShirt,
+        K::ALCHEMY_SMOCK => ObjKind::AlchemySmock,
+        K::CANDY_BAR => ObjKind::CandyBar,
         K::GLOB_OF_GRAY_OOZE
         | K::GLOB_OF_BROWN_PUDDING
         | K::GLOB_OF_GREEN_SLIME
@@ -411,24 +445,6 @@ fn obj_pmname(kind: ObjKind, spe: i8, mndx: Pm) -> &'static str {
         // not "aligned cleric", unless it was made neuter
         Pm::ALIGNED_CLERIC if cgend == CORPSTAT_RANDOM => pmname(Pm::CLERIC, mgend),
         _ => pmname(mndx, mgend),
-    }
-}
-
-/// What the names of corpses, statues, figurines, tins and eggs read of the
-/// monster. A monster of a rule pack has its one name.
-fn mon_view(kind: ObjKind, spe: i8, m: &MonsterDef) -> MonView {
-    MonView {
-        name: match m.id {
-            Some(id) => obj_pmname(kind, spe, id).to_string(),
-            None => m.name.clone(),
-        },
-        pname: m.has_flag("pname"),
-        unique: the_unique_pm(m),
-        vegetarian: vegetarian(m),
-        nonrotting: matches!(
-            m.id,
-            Some(Pm::LIZARD | Pm::LICHEN | Pm::ACID_BLOB | Pm::DEATH | Pm::PESTILENCE | Pm::FAMINE)
-        ),
     }
 }
 

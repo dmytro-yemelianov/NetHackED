@@ -5,6 +5,7 @@
 use nethacked_types::generated::grammar::TINTXTS;
 use nethacked_types::{ItemClass, Locale};
 
+use super::texts::gameover_text;
 use super::view::{ObjKind, ObjView, TypeView};
 use super::xname::{holiness, obj_is_pname, tin_variety, type_names};
 use crate::{t_item, t_monster};
@@ -16,7 +17,7 @@ pub(super) fn xname_uk(o: &ObjView) -> String {
     if obj_is_pname(o) {
         return t_item(oname, UK);
     }
-    let name = state_uk(o, base_uk(o));
+    let name = state_uk(o, base_uk(o)) + &gameover_text(o, UK);
     if o.oname.is_none() || !o.is_dknown() {
         return name;
     }

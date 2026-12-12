@@ -15,6 +15,7 @@ mod corpse;
 mod doname;
 mod doname_uk;
 mod forms;
+mod texts;
 mod view;
 mod worn;
 mod xname;

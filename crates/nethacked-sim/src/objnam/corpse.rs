@@ -75,14 +75,14 @@ impl SimulationWorld {
         id: ItemId,
         func: impl Fn(&ObjView, Locale) -> String,
     ) -> String {
-        // not modelled: o_id, 0 once the game is over; only the shirt and
-        // apron texts of xname_flags read it then (M7)
-        let view = if self.seen_up_close(id) {
+        let mut view = if self.seen_up_close(id) {
             self.observed_view(id)
         } else {
             // C ++gd.distantname
             self.obj_view_unobserved(id)
         };
+        // no shirt or apron text in a name on the map (objnam.c:375)
+        view.o_id = 0;
         func(&view, self.locale)
     }
 

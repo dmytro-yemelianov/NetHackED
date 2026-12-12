@@ -5,6 +5,7 @@
 use nethacked_types::generated::grammar::TINTXTS;
 use nethacked_types::{Buc, ItemClass, Locale};
 
+use super::texts::gameover_text;
 use super::view::{MonView, ObjKind, ObjView, TypeView};
 use super::xname_uk::{obj_typename_uk, xname_uk};
 use crate::{an, makeplural};
@@ -31,8 +32,7 @@ fn xname_flags(o: &ObjView) -> String {
         if o.quan != 1 {
             buf = makeplural(&buf);
         }
-        // not modelled: the shirt, apron and candy texts once the game is
-        // over (M7)
+        buf.push_str(&gameover_text(o, Locale::En));
         if o.oname.is_none() || !o.is_dknown() {
             return without_the(buf);
         }
@@ -57,8 +57,7 @@ fn without_the(buf: String) -> String {
 /// C `obj_is_pname(obj)`: an identified artifact is called by its name.
 // C: objnam.c obj_is_pname
 pub fn obj_is_pname(o: &ObjView) -> bool {
-    // C's program_state.gameover: the disclosure identifies the pack first
-    o.artifact && o.oname.is_some() && (o.override_id || o.identified)
+    o.artifact && o.oname.is_some() && (o.gameover || o.override_id || o.identified)
 }
 
 /// C `the_unique_obj(obj)`: "the Amulet of Yendor", not "an".

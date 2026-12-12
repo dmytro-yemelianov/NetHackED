@@ -59,6 +59,10 @@ pub enum ObjKind {
     Candle,
     WoodenHarp,
     MagicHarp,
+    TShirt,
+    HawaiianShirt,
+    AlchemySmock,
+    CandyBar,
 }
 
 /// What the naming functions read of `objects[otyp]` in this game.
@@ -187,6 +191,10 @@ pub struct ObjView {
     pub slippery: bool,
     /// How many stacks a container or statue holds (C `count_contents`).
     pub contents: u32,
+    /// C `program_state.gameover`: the disclosure shows more.
+    pub gameover: bool,
+    /// C `o_id`, the object's number; 0 for one without it.
+    pub o_id: u32,
     /// C `iflags.override_ID`: the `^I` menu and `stage` show everything.
     pub override_id: bool,
     /// C `Role_if(PM_CLERIC)`; false for every role of the engine.
@@ -258,6 +266,8 @@ impl Default for ObjView {
             worn: WornPhrase::None,
             slippery: false,
             contents: 0,
+            gameover: false,
+            o_id: 0,
             override_id: false,
             cleric: false,
             samurai: false,

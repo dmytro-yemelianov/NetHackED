@@ -186,12 +186,14 @@ pub fn minimal_xname(o: &ObjView, locale: Locale) -> String {
         } else {
             0
         },
+        gameover: o.gameover,
         override_id: o.override_id,
         cleric: o.cleric,
         samurai: o.samurai,
         oc_weight: o.oc_weight,
         armor_simple: o.armor_simple,
-        // C cg.zeroobj
+        // C cg.zeroobj; o_id 0 leaves out the text of a shirt
+        o_id: 0,
         bknown: false,
         rknown: false,
         cknown: false,

@@ -4,7 +4,7 @@ use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
 use nethacked_data::{create_item_record, objclass, ItemKindId as K, ObjIdx, WornMask};
 use nethacked_i18n::objnam;
 use nethacked_sim::oracle::{self, TraceEvent};
-use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld};
+use nethacked_sim::{ActionAst, Buc, EndHow, GameEvent, Killer, SimulationWorld};
 use nethacked_types::{Direction, Locale};
 
 fn world() -> SimulationWorld {
@@ -205,6 +205,27 @@ fn a_monster_is_named_by_the_gender_in_spe() {
     assert_eq!(egg, "a cockatrice egg (laid by you)");
     let tin = name(sim, K::TIN, "ALIGNED_CLERIC", 0);
     assert_eq!(tin, "a tin of aligned cleric meat");
+}
+
+// C: objnam.c xname_flags (program_state.gameover), obj_is_pname, distant_name
+#[test]
+fn the_end_of_the_game_shows_more() {
+    let mut sim = world();
+    let smock = known(&mut sim, K::ALCHEMY_SMOCK);
+    sim.arena.items[smock].obj.o_id = 10;
+    let sword = known(&mut sim, K::ART_EXCALIBUR);
+    sim.arena.items[sword].obj.bknown = false;
+    assert_eq!(sim.xname_observe(smock), "alchemy smock");
+    assert_eq!(sim.xname_observe(sword), "long sword named Excalibur");
+    sim.end_game(EndHow::Quit, Killer::default());
+    let name = sim.xname_observe(smock);
+    assert_eq!(name, "alchemy smock with text \"Kiss the cook\"");
+    // "because of your alchemy smock", and an object on the map
+    assert_eq!(sim.minimal_xname(smock), "alchemy smock");
+    let far = sim.distant_name(smock, objnam::xname);
+    assert_eq!(far, "alchemy smock");
+    // an artifact is called by its name, whatever is known of it
+    assert_eq!(sim.xname_observe(sword), "Excalibur");
 }
 
 /// Gives `kind` the `look` that a trace's game shows, and its old look to

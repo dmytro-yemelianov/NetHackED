@@ -933,3 +933,39 @@ fn ukrainian_doname_tells_the_same_facts() {
     (wand.typ.charged, wand.spe) = (true, 5);
     assert_eq!(doname(&wand, Locale::Uk), "жезл сну (0:5)");
 }
+
+// C: objnam.c xname_flags (971-1001), read.c tshirt_text, apron_text,
+// candy_wrapper_text
+#[test]
+fn garments_and_wrappers_are_read_once_the_game_is_over() {
+    let over = |kind, class, name: &str, o_id, spe| ObjView {
+        gameover: true,
+        o_id,
+        spe,
+        ..view(&typ(class, kind, name, ""), K::Known)
+    };
+    // rows 0 and 1 of shirt_msgs[70], row 0 of apron_msgs[10]
+    let mut shirt = over(ObjKind::TShirt, C::Armor, "T-shirt", 71, 0);
+    let text = "T-shirt with text \"Is that Mjollnir in your pocket or are you \
+                just happy to see me?\"";
+    assert_eq!(en(&shirt), text);
+    shirt.o_id = 70;
+    let text = "T-shirt with text \"I explored the Dungeons of Doom and all I got \
+                was this lousy T-shirt!\"";
+    assert_eq!(en(&shirt), text);
+    let mut smock = over(ObjKind::AlchemySmock, C::Armor, "alchemy smock", 10, 0);
+    (smock.oname, smock.quan) = (Some("Bob".into()), 2);
+    let text = "alchemy smocks with text \"Kiss the cook\" named Bob";
+    assert_eq!(en(&smock), text);
+    let text = "алхімічний фартух з написом «Kiss the cook» на ім'я Bob";
+    assert_eq!(xname(&smock, Locale::Uk), text);
+    // a wrapper by spe; the first one is blank
+    let bar = |spe| over(ObjKind::CandyBar, C::Food, "candy bar", 1, spe);
+    assert_eq!(en(&bar(1)), "candy bar labeled \"Apollo\"");
+    assert_eq!(en(&bar(0)), "candy bar");
+    // before the end, and for an object without a number
+    shirt.gameover = false;
+    assert_eq!(en(&shirt), "T-shirt");
+    (shirt.gameover, shirt.o_id) = (true, 0);
+    assert_eq!(en(&shirt), "T-shirt");
+}
