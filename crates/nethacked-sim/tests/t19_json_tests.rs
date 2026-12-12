@@ -1,0 +1,269 @@
+//! T19 moved the pending questions and the dispatch of the actions into files
+//! of their own. A move of code changes no byte on the wire: the JSON of every
+//! action and of every pending question, alone and inside a save, is what it was
+//! (`tests/fixtures/t19/*.jsonl`, written before the move).
+
+use nethacked_core::{ActionAst as A, EngravingMedium, Reply, WaterType};
+use nethacked_sim::question::PendingQuestion;
+use nethacked_sim::SimulationWorld;
+use nethacked_types::{Coord, Direction as D, RingHand, Skill};
+
+const ACTIONS: &str = include_str!("fixtures/t19/actions.jsonl");
+const QUESTIONS: &str = include_str!("fixtures/t19/questions.jsonl");
+
+/// One action of every variant, with values that no default hides.
+fn every_action(world: &SimulationWorld) -> Vec<A> {
+    let at = Coord::new(5, 6).unwrap();
+    let item = world.arena.items_carried_by(world.player_id)[1];
+    vec![
+        A::Move(D::NorthEast), // the item ids are those of the pack of seed 9
+        A::MeleeAttack(at),
+        A::OpenDoor(at),
+        A::CloseDoor(at),
+        A::Kick(at),
+        A::PickUp,
+        A::Drop(3),
+        A::Wield(4),
+        A::Wear(5),
+        A::Remove(6),
+        A::Dip {
+            item_index: 1,
+            into_water: WaterType::Holy,
+        },
+        A::PutInContainer {
+            item_index: 2,
+            container_index: 3,
+        },
+        A::TakeFromContainer {
+            container_index: 4,
+            item_index: 5,
+        },
+        A::Quaff(7),
+        A::Read(8),
+        A::Engrave {
+            text: "Elbereth".into(),
+            medium: EngravingMedium::Dust(2),
+        },
+        A::ZapWand {
+            dir: D::Up,
+            energy: 12,
+        },
+        A::ZapSelectedWand {
+            item_index: 3,
+            expected_item: Some(item),
+            dir: D::West,
+            energy: 12,
+        },
+        A::ZapSelectedWand {
+            item_index: 3,
+            expected_item: None,
+            dir: D::Down,
+            energy: 12,
+        },
+        A::CancelZapSelection,
+        A::Wait,
+        A::Pray,
+        A::Pay,
+        A::Sacrifice(2),
+        A::Ascend,
+        A::Descend,
+        A::Eat(9),
+        A::Cast {
+            spell_index: 1,
+            dir: D::South,
+        },
+        A::Wish("2 blessed +3 daggers".into()),
+        A::Rub(10),
+        A::PriceCheck(11),
+        A::Donate(400),
+        A::Apply(12),
+        A::Quiver(item),
+        A::Fire(D::SouthWest),
+        A::Mount(world.player_id),
+        A::Dismount,
+        A::Search,
+        A::Untrap(at),
+        A::PutOn {
+            item: 2,
+            hand: Some(RingHand::Left),
+        },
+        A::PutOn {
+            item: 3,
+            hand: None,
+        },
+        A::TakeOff(4),
+        A::TakeOffAll(vec![1, 2, 3]),
+        A::WieldHands,
+        A::WieldCount { item: 2, count: 7 },
+        A::QuiverEmpty,
+        A::QuiverCount { item, count: 4 },
+        A::Swap,
+        A::TwoWeapon,
+        A::Throw {
+            item: 1,
+            count: Some(2),
+            shotlimit: Some(3),
+            dir: Some(D::North),
+        },
+        A::Throw {
+            item: 1,
+            count: None,
+            shotlimit: None,
+            dir: None,
+        },
+        A::FireRefill {
+            item,
+            count: 5,
+            shotlimit: Some(2),
+            dir: Some(D::East),
+        },
+        A::Enhance(Skill::Dagger),
+        A::DropCount { item: 2, count: 3 },
+        A::PickUpSome {
+            picks: vec![(0, 0), (2, 3)],
+        },
+        A::CallType {
+            item: 3,
+            name: "sharp".into(),
+        },
+        A::NameItem {
+            item: 4,
+            name: "Sting".into(),
+        },
+        A::CallFloor {
+            name: "pointy".into(),
+            at: Some(at),
+        },
+        A::CallFloor {
+            name: "pointy".into(),
+            at: None,
+        },
+        A::RenameDiscovery {
+            number: 12,
+            name: "rod".into(),
+        },
+        A::Adjust {
+            from: 'a',
+            to: 'c',
+            count: Some(2),
+        },
+        A::Adjust {
+            from: 'b',
+            to: 'd',
+            count: None,
+        },
+        A::Answer(Reply::Yes),
+        A::Answer(Reply::No),
+        A::Answer(Reply::Quit),
+        A::Answer(Reply::Text("a wand".into())),
+        A::Answer(Reply::Picks(vec![(1, 0), (3, 2)])),
+    ]
+}
+
+/// A number for each variant, so that a variant left out of the list above, or
+/// added to `ActionAst`, fails here and not silently.
+fn variant(action: &A) -> usize {
+    match action {
+        A::Move(_) => 0,
+        A::MeleeAttack(_) => 1,
+        A::OpenDoor(_) => 2,
+        A::CloseDoor(_) => 3,
+        A::Kick(_) => 4,
+        A::PickUp => 5,
+        A::Drop(_) => 6,
+        A::Wield(_) => 7,
+        A::Wear(_) => 8,
+        A::Remove(_) => 9,
+        A::Dip { .. } => 10,
+        A::PutInContainer { .. } => 11,
+        A::TakeFromContainer { .. } => 12,
+        A::Quaff(_) => 13,
+        A::Read(_) => 14,
+        A::Engrave { .. } => 15,
+        A::ZapWand { .. } => 16,
+        A::ZapSelectedWand { .. } => 17,
+        A::CancelZapSelection => 18,
+        A::Wait => 19,
+        A::Pray => 20,
+        A::Pay => 21,
+        A::Sacrifice(_) => 22,
+        A::Ascend => 23,
+        A::Descend => 24,
+        A::Eat(_) => 25,
+        A::Cast { .. } => 26,
+        A::Wish(_) => 27,
+        A::Rub(_) => 28,
+        A::PriceCheck(_) => 29,
+        A::Donate(_) => 30,
+        A::Apply(_) => 31,
+        A::Quiver(_) => 32,
+        A::Fire(_) => 33,
+        A::Mount(_) => 34,
+        A::Dismount => 35,
+        A::Search => 36,
+        A::Untrap(_) => 37,
+        A::PutOn { .. } => 38,
+        A::TakeOff(_) => 39,
+        A::TakeOffAll(_) => 40,
+        A::WieldHands => 41,
+        A::WieldCount { .. } => 42,
+        A::QuiverEmpty => 43,
+        A::QuiverCount { .. } => 44,
+        A::Swap => 45,
+        A::TwoWeapon => 46,
+        A::Throw { .. } => 47,
+        A::FireRefill { .. } => 48,
+        A::Enhance(_) => 49,
+        A::DropCount { .. } => 50,
+        A::PickUpSome { .. } => 51,
+        A::CallType { .. } => 52,
+        A::NameItem { .. } => 53,
+        A::CallFloor { .. } => 54,
+        A::RenameDiscovery { .. } => 55,
+        A::Adjust { .. } => 56,
+        A::Answer(_) => 57,
+    }
+}
+
+#[test]
+fn the_json_of_every_action_is_what_it_was() {
+    let world = SimulationWorld::new_with_seed(9);
+    let actions = every_action(&world);
+    let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
+    assert_eq!(seen.len(), 58, "an action is missing from the list");
+    assert_eq!(seen.last(), Some(&57));
+    let want: Vec<&str> = ACTIONS.lines().collect();
+    assert_eq!(actions.len(), want.len());
+    for (action, line) in actions.iter().zip(&want) {
+        assert_eq!(&serde_json::to_string(action).unwrap(), line);
+        let back: A = serde_json::from_str(line).unwrap();
+        assert_eq!(&back, action);
+    }
+}
+
+#[test]
+fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
+    let mut world = SimulationWorld::new_with_seed(9);
+    let lines: Vec<&str> = QUESTIONS.lines().collect();
+    assert_eq!(
+        lines.len(),
+        7,
+        "lift, identify (two), wish (two), call (two)"
+    );
+    for line in lines {
+        let pending: PendingQuestion = serde_json::from_str(line).unwrap();
+        assert_eq!(serde_json::to_string(&pending).unwrap(), line);
+        world.pending = Some(pending);
+        let save = serde_json::to_string(&world).unwrap();
+        assert!(
+            save.contains(&format!("\"pending\":{line},")),
+            "the save holds the question as it was: {line}"
+        );
+        let back: SimulationWorld = serde_json::from_str(&save).unwrap();
+        assert_eq!(back.pending, world.pending);
+    }
+    world.pending = None;
+    assert!(serde_json::to_string(&world)
+        .unwrap()
+        .contains("\"pending\":null,"));
+}
