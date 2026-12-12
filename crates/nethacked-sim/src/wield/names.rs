@@ -4,20 +4,28 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::objnam::{self, ObjKind, ObjView};
+use nethacked_i18n::objnam::{self, ObjView, Whose};
 use nethacked_i18n::{Messages, WornPhrase};
-use nethacked_types::{ItemClass, Locale, Skill};
+use nethacked_types::{ItemClass, Skill};
 
 use crate::weapon::{is_ammo, is_missile, is_weptool, WeaponObj};
 use crate::world::SimulationWorld;
 
 /// An object's naming facts, owned.
 #[derive(Debug, Clone)]
-pub(crate) struct Named(ObjView);
+pub(crate) struct Named {
+    view: ObjView,
+    whose: Whose,
+}
 
 impl Named {
     pub(crate) fn obj(&self) -> &ObjView {
-        &self.0
+        &self.view
+    }
+
+    /// Who has it, for "your" or "the" and for the verb.
+    pub(crate) fn whose(&self) -> Whose {
+        self.whose
     }
 }
 
@@ -35,33 +43,18 @@ impl SimulationWorld {
     /// The naming facts of `id`: the object as the hero knows it once C's
     /// naming observed it.
     pub(crate) fn obj_name(&self, id: ItemId) -> Named {
-        Named(self.obj_view(id))
+        Named {
+            view: self.obj_view(id),
+            whose: self.whose(id),
+        }
     }
 
     /// C `killer_xname(obj)`: the name of the identified object for the
-    /// death text, with `an()` for one: "a cockatrice corpse". Not modelled:
-    /// "the" for a unique object, "deadly slime mold" and
-    /// `bare_artifactname` (card N3).
+    /// death text, in English: "a cockatrice corpse". Nothing is stored;
+    /// `killer_xname_observe` does that.
     // C: objnam.c killer_xname
     pub(crate) fn killer_xname(&self, id: ItemId) -> String {
-        let mut o = self.obj_view(id);
-        (o.known, o.dknown, o.typ.name_known) = (true, true, true);
-        // holy and unholy water are described as such
-        o.bknown = o.typ.kind == ObjKind::Water;
-        (o.poisoned, o.typ.uname) = (false, None);
-        if !o.artifact {
-            o.oname = None;
-        }
-        let name = objnam::xname(&o, Locale::En);
-        // C corpse_xname
-        let name = match o.monster.filter(|_| o.typ.kind == ObjKind::Corpse) {
-            Some(m) => format!("{} {name}", m.name),
-            None => name,
-        };
-        match o.quan {
-            1 => nethacked_i18n::an(&name),
-            _ => name,
-        }
+        objnam::killer_xname(&self.obj_view(id))
     }
 
     /// `doname`'s phrase for a wielded `obj` (objnam.c:1561-1606), as if

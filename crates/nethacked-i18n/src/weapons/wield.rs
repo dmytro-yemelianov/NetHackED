@@ -3,8 +3,10 @@
 
 use nethacked_types::Locale;
 
-use super::objnam::{aobjnam, otense, yname2, yobjnam2};
-use crate::objnam::{doname, xname, ObjView, WornPhrase};
+use crate::grammar::{cap_the, otense};
+use crate::objnam::{
+    aobjnam, doname, is_plural, xname, yname2, yobjnam, yobjnam2, ObjView, Whose, WornPhrase,
+};
 use crate::{makeplural, Messages};
 
 impl Messages {
@@ -38,23 +40,23 @@ impl Messages {
     /// C `ready_weapon` (wield.c:203): "The long sword welds itself to your
     /// dominant right hand!", "The 3 daggers weld themselves to your
     /// dominant right hand!"; a two-hander welds to "your hands".
-    pub fn welds_itself(o: &ObjView, bimanual: bool, locale: Locale) -> String {
+    pub fn welds_itself(o: &ObjView, whose: Whose, bimanual: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {
-                let the = if xname(o, locale).starts_with("The ") {
-                    ""
-                } else {
+                let tmp = xname(o, locale);
+                let the = if !tmp.starts_with("The ") && cap_the(&tmp).starts_with("The ") {
                     "The "
+                } else {
+                    ""
                 };
-                let name = aobjnam(o, locale);
+                let name = aobjnam(o, whose, Some("weld"), locale);
                 let selves = if o.quan == 1 { "itself" } else { "themselves" };
                 let (dominant, hand) = if bimanual {
                     ("", "hands")
                 } else {
                     ("dominant right ", "hand")
                 };
-                let weld = otense(o.quan, "weld");
-                format!("{the}{name} {weld} {selves} to your {dominant}{hand}!")
+                format!("{the}{name} {selves} to your {dominant}{hand}!")
             }
             Locale::Uk => {
                 let hand = if bimanual {
@@ -68,11 +70,12 @@ impl Messages {
     }
 
     /// C `weldmsg` (wield.c:1072): "Your long sword is welded to your hand!".
-    pub fn welded_to_hand(o: &ObjView, bimanual: bool, locale: Locale) -> String {
+    pub fn welded_to_hand(o: &ObjView, whose: Whose, bimanual: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let hand = if bimanual { "hands" } else { "hand" };
-                format!("{} welded to your {hand}!", yobjnam2(o, "are", locale))
+                let name = yobjnam2(o, whose, Some("are"), locale);
+                format!("{name} welded to your {hand}!")
             }
             Locale::Uk => {
                 let hand = if bimanual {
@@ -80,7 +83,7 @@ impl Messages {
                 } else {
                     "вашої руки"
                 };
-                format!("{} прикипів до {hand}!", yname2(o, locale))
+                format!("{} прикипів до {hand}!", yname2(o, whose, locale))
             }
         }
     }
@@ -188,13 +191,18 @@ impl Messages {
 
     /// C `can_twoweapon` (wield.c:782): "Your bow isn't a suitable primary
     /// weapon."
-    pub fn not_suitable_weapon(o: &ObjView, primary: bool, locale: Locale) -> String {
+    pub fn not_suitable_weapon(o: &ObjView, whose: Whose, primary: bool, locale: Locale) -> String {
+        let name = yname2(o, whose, locale);
         match locale {
             Locale::En => {
-                let is = if o.quan != 1 { "aren't" } else { "isn't a" };
+                let is = if is_plural(o, whose) {
+                    "aren't"
+                } else {
+                    "isn't a"
+                };
                 let which = if primary { "primary" } else { "secondary" };
                 let s = if o.quan != 1 { "s" } else { "" };
-                format!("{} {is} suitable {which} weapon{s}.", yname2(o, locale))
+                format!("{name} {is} suitable {which} weapon{s}.")
             }
             Locale::Uk => {
                 let which = if primary {
@@ -202,16 +210,17 @@ impl Messages {
                 } else {
                     "друга"
                 };
-                format!("{} не годиться як {which} зброя.", yname2(o, locale))
+                format!("{name} не годиться як {which} зброя.")
             }
         }
     }
 
     /// C `can_twoweapon` (wield.c:788).
-    pub fn not_one_handed(o: &ObjView, locale: Locale) -> String {
+    pub fn not_one_handed(o: &ObjView, whose: Whose, locale: Locale) -> String {
+        let name = yname2(o, whose, locale);
         match locale {
-            Locale::En => format!("{} isn't one-handed.", yname2(o, locale)),
-            Locale::Uk => format!("{} — не одноручна зброя.", yname2(o, locale)),
+            Locale::En => format!("{name} isn't one-handed."),
+            Locale::Uk => format!("{name} — не одноручна зброя."),
         }
     }
 
@@ -224,38 +233,46 @@ impl Messages {
     }
 
     /// C `can_twoweapon` (wield.c:792).
-    pub fn resists_held_second(o: &ObjView, locale: Locale) -> String {
+    pub fn resists_held_second(o: &ObjView, whose: Whose, locale: Locale) -> String {
         match locale {
             Locale::En => format!(
                 "{} being held second to another weapon!",
-                yobjnam2(o, "resist", locale)
+                yobjnam2(o, whose, Some("resist"), locale)
             ),
-            Locale::Uk => format!("{} не терпить бути другою зброєю!", yname2(o, locale)),
+            Locale::Uk => format!(
+                "{} не терпить бути другою зброєю!",
+                yname2(o, whose, locale)
+            ),
         }
     }
 
     /// C `drop_uswapwep` (wield.c:821-829): `cursed`, and `twoweap` for a
     /// cursed one.
-    pub fn uswapwep_drops(o: &ObjView, cursed: bool, twoweap: bool, locale: Locale) -> String {
+    pub fn uswapwep_drops(
+        o: &ObjView,
+        whose: Whose,
+        cursed: bool,
+        twoweap: bool,
+        locale: Locale,
+    ) -> String {
+        let slips = |verb| yobjnam2(o, whose, Some(verb), locale);
         match (locale, cursed, twoweap) {
-            (Locale::En, false, _) => {
-                format!("{} from your left hand!", yobjnam2(o, "slip", locale))
-            }
+            (Locale::En, false, _) => format!("{} from your left hand!", slips("slip")),
             (Locale::En, true, false) => format!(
                 "{} your grasp and {} from your left hand!",
-                yobjnam2(o, "evade", locale),
-                otense(o.quan, "drop")
+                slips("evade"),
+                otense(is_plural(o, whose), "drop")
             ),
-            (Locale::En, true, true) => {
-                format!(
-                    "Your left hand spasms and drops your {}!",
-                    aobjnam(o, locale)
-                )
-            }
+            (Locale::En, true, true) => format!(
+                "Your left hand spasms and drops {}!",
+                yobjnam(o, whose, None, locale)
+            ),
             (Locale::Uk, _, true) if cursed => {
                 format!("Ваша ліва рука сіпається й випускає {}!", xname(o, locale))
             }
-            (Locale::Uk, _, _) => format!("{} випадає з вашої лівої руки!", yname2(o, locale)),
+            (Locale::Uk, _, _) => {
+                format!("{} випадає з вашої лівої руки!", yname2(o, whose, locale))
+            }
         }
     }
 

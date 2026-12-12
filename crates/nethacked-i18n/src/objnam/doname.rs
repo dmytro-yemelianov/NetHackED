@@ -3,6 +3,7 @@
 
 use nethacked_types::{Buc, ItemClass, Locale};
 
+use super::corpse::{corpse_xname, Cxn};
 use super::doname_uk::doname_uk;
 use super::view::{ObjKind, ObjView};
 use super::worn::{plur, WornPhrase};
@@ -246,33 +247,16 @@ fn egg_words(o: &ObjView, prefix: &mut String, bp: &mut String) {
     }
 }
 
-/// `corpse_xname(obj, prefix, CXN_ARTICLE | CXN_NOCORPSE)` as `doname_base`
-/// calls it (objnam.c:1500-1519), with the space after it: "a cursed newt ",
-/// "3 newt ", "Medusa's cursed ", "the Oracle's ". The other uses of
-/// `corpse_xname` are N3's.
-// C: objnam.c corpse_xname
-fn corpse_prefix(o: &ObjView, adjective: &str) -> String {
-    let adjective = adjective.trim_end();
-    let Some(m) = &o.monster else {
-        return corpse_article(o, adjective, format!("{adjective} thing"));
+/// The corpse's monster after the words so far, with a space: "a cursed newt ",
+/// "3 newt ", "the Oracle's cursed " ("corpse" is the name's).
+// C: objnam.c doname_base
+fn corpse_prefix(o: &ObjView, prefix: &str) -> String {
+    let cxn = Cxn {
+        article: o.quan == 1,
+        nocorpse: true,
+        ..Cxn::default()
     };
-    if !m.unique && !m.pname {
-        return corpse_article(o, adjective, format!("{adjective} {}", m.name));
-    }
-    let the = if m.pname { "" } else { "the " };
-    let s = if m.name.ends_with('s') { "'" } else { "'s" };
-    let words = format!("{the}{}{s} {adjective}", m.name);
-    format!("{} ", words.trim_end())
-}
-
-fn corpse_article(o: &ObjView, adjective: &str, words: String) -> String {
-    let words = words.trim_start();
-    let counted = adjective.starts_with(|c: char| c.is_ascii_digit());
-    if o.quan == 1 && !counted {
-        format!("{} ", an(words))
-    } else {
-        format!("{words} ")
-    }
+    format!("{} ", corpse_xname(o, prefix, cxn, Locale::En))
 }
 
 /// C `add_erosion_words(obj, prefix)`: "very rusty ", "corroded ",

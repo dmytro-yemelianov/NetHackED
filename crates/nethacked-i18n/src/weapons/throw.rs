@@ -3,23 +3,10 @@
 
 use nethacked_types::Locale;
 
-use super::objnam::{cap_the, otense};
-use crate::objnam::{doname2, mshot_xname, xname, ObjView};
+use crate::ending::ordin;
+use crate::grammar::{cap_the, otense, the, vtense};
+use crate::objnam::{doname2, is_plural, mshot_xname, tobjnam, xname, ObjView, Whose};
 use crate::{capitalize_first, tn, Messages};
-
-/// C `ordin(n)`: "st", "nd", "rd" or "th".
-pub(crate) fn ordin(n: u32) -> &'static str {
-    let dd = n % 10;
-    if dd == 0 || dd > 3 || (n % 100) / 10 == 1 {
-        "th"
-    } else if dd == 1 {
-        "st"
-    } else if dd == 2 {
-        "nd"
-    } else {
-        "rd"
-    }
-}
 
 /// C `mon_nam`: "the straw golem" (a unique monster has no article).
 pub fn mon_nam(name: &str, article: bool, locale: Locale) -> String {
@@ -28,15 +15,6 @@ pub fn mon_nam(name: &str, article: bool, locale: Locale) -> String {
         format!("the {n}")
     } else {
         n
-    }
-}
-
-/// C `Tobjnam(obj, verb)`: "The dagger slips".
-fn tobjnam(o: &ObjView, verb: &str, locale: Locale) -> String {
-    let name = xname(o, locale);
-    match locale {
-        Locale::En => format!("The {name} {}", otense(o.quan, verb)),
-        Locale::Uk => capitalize_first(&name),
     }
 }
 
@@ -119,7 +97,10 @@ impl Messages {
                 } else {
                     ("throwing", "toss")
                 };
-                format!("You stop {doing} after the {i}{} {what}.", ordin(i))
+                format!(
+                    "You stop {doing} after the {i}{} {what}.",
+                    ordin(i64::from(i))
+                )
             }
             Locale::Uk => format!("Ви зупиняєтеся після {i}-го пострілу."),
         }
@@ -141,11 +122,14 @@ impl Messages {
 
     /// C `throwit` (dothrow.c:1530, 1536): "The arrow misfires!", "The
     /// dagger slips as you throw it!"
-    pub fn throw_slips(o: &ObjView, misfire: bool, locale: Locale) -> String {
+    pub fn throw_slips(o: &ObjView, whose: Whose, misfire: bool, locale: Locale) -> String {
         match (locale, misfire) {
-            (Locale::En, true) => format!("{}!", tobjnam(o, "misfire", locale)),
-            (Locale::En, false) => format!("{} as you throw it!", tobjnam(o, "slip", locale)),
-            (Locale::Uk, _) => format!("{} вислизає!", tobjnam(o, "", locale)),
+            (Locale::En, true) => format!("{}!", tobjnam(o, whose, Some("misfire"), locale)),
+            (Locale::En, false) => format!(
+                "{} as you throw it!",
+                tobjnam(o, whose, Some("slip"), locale)
+            ),
+            (Locale::Uk, _) => format!("{} вислизає!", tobjnam(o, whose, None, locale)),
         }
     }
 
@@ -153,8 +137,8 @@ impl Messages {
     pub fn little_stamina(o: &ObjView, locale: Locale) -> String {
         match locale {
             Locale::En => format!(
-                "You have so little stamina, the {} drops from your grasp.",
-                xname(o, locale)
+                "You have so little stamina, {} drops from your grasp.",
+                the(&xname(o, locale))
             ),
             Locale::Uk => format!("Вам бракує сил, і {} випадає з рук.", xname(o, locale)),
         }
@@ -177,47 +161,62 @@ impl Messages {
 
     /// C `throwit` (dothrow.c:1718, 1770): "The aklys returns to your
     /// hand!", "The boomerang fails to return!"
-    pub fn missile_returns(o: &ObjView, returned: bool, locale: Locale) -> String {
+    pub fn missile_returns(o: &ObjView, whose: Whose, returned: bool, locale: Locale) -> String {
         match (locale, returned) {
-            (Locale::En, true) => format!("{} to your hand!", tobjnam(o, "return", locale)),
-            (Locale::En, false) => format!("{} to return!", tobjnam(o, "fail", locale)),
-            (Locale::Uk, true) => format!("{} повертається до руки!", tobjnam(o, "", locale)),
-            (Locale::Uk, false) => format!("{} не повертається!", tobjnam(o, "", locale)),
+            (Locale::En, true) => format!(
+                "{} to your hand!",
+                tobjnam(o, whose, Some("return"), locale)
+            ),
+            (Locale::En, false) => {
+                format!("{} to return!", tobjnam(o, whose, Some("fail"), locale))
+            }
+            (Locale::Uk, true) => {
+                format!("{} повертається до руки!", tobjnam(o, whose, None, locale))
+            }
+            (Locale::Uk, false) => format!("{} не повертається!", tobjnam(o, whose, None, locale)),
         }
     }
 
     /// C `throwit` (dothrow.c:1733, 1740): "The aklys returns back to you,
     /// landing at your feet.", "The aklys flies back toward you, hitting
     /// your arm!"
-    pub fn missed_catch(o: &ObjView, hits: bool, levitation: bool, locale: Locale) -> String {
+    pub fn missed_catch(
+        o: &ObjView,
+        whose: Whose,
+        hits: bool,
+        levitation: bool,
+        locale: Locale,
+    ) -> String {
         match (locale, hits) {
             (Locale::En, false) => {
                 let at = if levitation { "beneath" } else { "at" };
                 format!(
                     "{} back to you, landing {at} your feet.",
-                    tobjnam(o, "return", locale)
+                    tobjnam(o, whose, Some("return"), locale)
                 )
             }
             (Locale::En, true) => format!(
                 "{} back toward you, hitting your arm!",
-                tobjnam(o, "fly", locale)
+                tobjnam(o, whose, Some("fly"), locale)
             ),
-            (Locale::Uk, false) => format!("{} падає вам під ноги.", tobjnam(o, "", locale)),
-            (Locale::Uk, true) => format!("{} влучає вам у руку!", tobjnam(o, "", locale)),
+            (Locale::Uk, false) => {
+                format!("{} падає вам під ноги.", tobjnam(o, whose, None, locale))
+            }
+            (Locale::Uk, true) => format!("{} влучає вам у руку!", tobjnam(o, whose, None, locale)),
         }
     }
 
     /// C `throwit` (dothrow.c:1585): "The aklys hits the ceiling and
     /// returns to your hand!"
-    pub fn ceiling_returns(o: &ObjView, locale: Locale) -> String {
+    pub fn ceiling_returns(o: &ObjView, whose: Whose, locale: Locale) -> String {
         match locale {
             Locale::En => format!(
                 "{} the ceiling and returns to your hand!",
-                tobjnam(o, "hit", locale)
+                tobjnam(o, whose, Some("hit"), locale)
             ),
             Locale::Uk => format!(
                 "{} б'ється об стелю й повертається до руки!",
-                tobjnam(o, "", locale)
+                tobjnam(o, whose, None, locale)
             ),
         }
     }
@@ -243,7 +242,10 @@ impl Messages {
     ) -> String {
         let missile = mshot_xname(&o.singular(), shot, locale);
         match locale {
-            Locale::En => format!("{} hits {target}{force}", cap_the(&missile)),
+            Locale::En => {
+                let hit = vtense(Some(&missile), "hit");
+                format!("{} {hit} {target}{force}", cap_the(&missile))
+            }
             Locale::Uk => format!("{} влучає в {target}{force}", capitalize_first(&missile)),
         }
     }
@@ -253,7 +255,10 @@ impl Messages {
     pub fn missile_misses(o: &ObjView, shot: Option<u32>, target: &str, locale: Locale) -> String {
         let missile = mshot_xname(&o.singular(), shot, locale);
         match locale {
-            Locale::En => format!("{} misses {target}.", cap_the(&missile)),
+            Locale::En => {
+                let miss = vtense(Some(&missile), "miss");
+                format!("{} {miss} {target}.", cap_the(&missile))
+            }
             Locale::Uk => format!("{} не влучає в {target}.", capitalize_first(&missile)),
         }
     }
@@ -283,7 +288,10 @@ impl Messages {
     /// almost hit by a boomerang." (`close`).
     pub fn thitu_miss(onm: &str, close: bool, locale: Locale) -> String {
         match (locale, close) {
-            (Locale::En, false) => format!("{} {} you.", capitalize_first(onm), otense(1, "miss")),
+            (Locale::En, false) => {
+                let miss = vtense(Some(onm), "miss");
+                format!("{} {miss} you.", capitalize_first(onm))
+            }
             (Locale::En, true) => format!("You are almost hit by {onm}."),
             (Locale::Uk, false) => format!("{} пролітає повз вас.", capitalize_first(onm)),
             (Locale::Uk, true) => format!("{} ледь не влучає у вас.", capitalize_first(onm)),
@@ -316,12 +324,18 @@ impl Messages {
     }
 
     /// C `hitfloor` (dothrow.c:639): "A dagger hits the floor."
-    pub fn hits_surface(o: &ObjView, verb: &str, surface: &str, locale: Locale) -> String {
+    pub fn hits_surface(
+        o: &ObjView,
+        whose: Whose,
+        verb: &str,
+        surface: &str,
+        locale: Locale,
+    ) -> String {
         match locale {
             Locale::En => format!(
                 "{} {} the {surface}.",
                 doname2(o, locale),
-                otense(o.quan, verb)
+                otense(is_plural(o, whose), verb)
             ),
             Locale::Uk => format!("{} падає на підлогу.", doname2(o, locale)),
         }

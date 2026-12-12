@@ -25,7 +25,7 @@ pub struct Whose {
 /// C `is_plural(obj)`: more than one, or "the Eyes of the Overworld" once
 /// they are called so.
 // C: obj.h is_plural
-fn is_plural(o: &ObjView, whose: Whose) -> bool {
+pub fn is_plural(o: &ObjView, whose: Whose) -> bool {
     // not modelled: undiscovered_artifact, the list of artifacts (M7); wholly
     // identified stands for it, as in the view
     o.quan != 1 || (whose.overworld_eyes && obj_is_pname(o))

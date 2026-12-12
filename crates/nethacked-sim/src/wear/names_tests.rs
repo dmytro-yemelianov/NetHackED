@@ -52,3 +52,20 @@ fn plate_mail_is_being_donned_then_worn_then_doffed() {
     finish(&mut w);
     assert_eq!(w.doname(plate), "an uncursed +0 plate mail");
 }
+
+// C: do_wear.c on_msg: "the" before an artifact's own name, else "a"
+#[test]
+fn worn_names_take_the_article_of_the_name() {
+    let (mut w, plate) = with_plate();
+    assert_eq!(w.an_xname(plate), "a plate mail");
+    assert_eq!(w.the_xname(plate), "the plate mail");
+    let at = ItemLocation::CarriedBy(w.player_id);
+    let item = w
+        .ruleset
+        .create_item_record_by_id(K::ART_MITRE_OF_HOLINESS, at, Buc::Uncursed);
+    let mitre = w.arena.spawn_item(item.unwrap());
+    assert_eq!(w.an_xname(mitre), "the Mitre of Holiness");
+    assert_eq!(w.the_xname(mitre), "the Mitre of Holiness");
+    w.set_locale(Locale::Uk);
+    assert_eq!(w.the_xname(plate), w.xname(plate));
+}

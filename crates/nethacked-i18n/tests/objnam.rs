@@ -413,7 +413,6 @@ fn names_are_plural_before_the_look_and_the_own_name() {
 }
 
 #[test]
-#[ignore = "grammar"]
 fn irregular_plurals() {
     let mut o = view(&typ(C::Weapon, ObjKind::Plain, "knife", ""), K::Known);
     o.quan = 2;

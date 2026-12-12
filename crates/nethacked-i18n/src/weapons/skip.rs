@@ -1,37 +1,48 @@
 //! A thrown rock skipping over water (C `zap.c bhit`). The rock is in
-//! flight, not carried, so C's `yname`/`Yname2` read "the" (`shk_your`).
+//! flight, not carried, so `yname` and `yname2` give it "the" (`shk_your`).
 
 use nethacked_types::Locale;
 
-use super::objnam::otense;
-use crate::objnam::{xname, ObjView};
-use crate::{capitalize_first, Messages};
+use crate::grammar::otense;
+use crate::objnam::{is_plural, yname, yname2, ObjView, Whose};
+use crate::Messages;
 
 impl Messages {
     /// C `bhit` (zap.c:3950, 3953): "The rock skips.", "The rock skips
     /// again."; blind, "You hear the rock skip."
-    pub fn rock_skips(o: &ObjView, again: bool, blind: bool, locale: Locale) -> String {
-        let name = xname(o, locale);
+    pub fn rock_skips(
+        o: &ObjView,
+        whose: Whose,
+        again: bool,
+        blind: bool,
+        locale: Locale,
+    ) -> String {
         match (locale, blind) {
             (Locale::En, false) => {
                 let again = if again { " again" } else { "" };
-                format!("The {name} {}{again}.", otense(o.quan, "skip"))
+                let skip = otense(is_plural(o, whose), "skip");
+                format!("{} {skip}{again}.", yname2(o, whose, locale))
             }
-            (Locale::En, true) => format!("You hear the {name} skip."),
+            (Locale::En, true) => format!("You hear {} skip.", yname(o, whose, locale)),
             (Locale::Uk, false) => {
                 let again = if again { " знову" } else { "" };
-                format!("{} підстрибує{again}.", capitalize_first(&name))
+                format!("{} підстрибує{again}.", yname2(o, whose, locale))
             }
-            (Locale::Uk, true) => format!("Ви чуєте, як {name} підстрибує."),
+            (Locale::Uk, true) => {
+                format!("Ви чуєте, як {} підстрибує.", yname(o, whose, locale))
+            }
         }
     }
 
     /// C `bhit` (zap.c:3966): "The rock passes over the eel."
-    pub fn rock_passes_over(o: &ObjView, mon: &str, locale: Locale) -> String {
-        let name = xname(o, locale);
+    pub fn rock_passes_over(o: &ObjView, whose: Whose, mon: &str, locale: Locale) -> String {
+        let name = yname2(o, whose, locale);
         match locale {
-            Locale::En => format!("The {name} {} over {mon}.", otense(o.quan, "pass")),
-            Locale::Uk => format!("{} пролітає над {mon}.", capitalize_first(&name)),
+            Locale::En => {
+                let pass = otense(is_plural(o, whose), "pass");
+                format!("{name} {pass} over {mon}.")
+            }
+            Locale::Uk => format!("{name} пролітає над {mon}."),
         }
     }
 }

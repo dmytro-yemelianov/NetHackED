@@ -8,7 +8,8 @@
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{item_skill_id, ItemKindId as K, Material, Prop, WornMask};
-use nethacked_i18n::{an, objnam, WornPhrase};
+use nethacked_i18n::grammar::{an, the};
+use nethacked_i18n::{objnam, WornPhrase};
 use nethacked_types::{ItemClass, Locale, Skill};
 
 use crate::actions::equipment::resolve_item_def;
@@ -215,18 +216,23 @@ impl SimulationWorld {
         objnam::xname(&self.obj_view(id), self.locale)
     }
 
-    /// C `an(xname(obj))`.
+    /// The object with the article `on_msg` gives it: "a helmet", or
+    /// "the" for an artifact the hero calls by its name.
+    // C: do_wear.c on_msg
     pub(crate) fn an_xname(&self, id: ItemId) -> String {
+        let view = self.obj_view(id);
+        let name = objnam::xname(&view, self.locale);
         match self.locale {
-            Locale::En => an(&self.xname(id)),
-            Locale::Uk => self.xname(id),
+            Locale::En if objnam::obj_is_pname(&view) => the(&name),
+            Locale::En => an(&name),
+            Locale::Uk => name,
         }
     }
 
     /// C `the(xname(obj))`.
     pub(crate) fn the_xname(&self, id: ItemId) -> String {
         match self.locale {
-            Locale::En => format!("the {}", self.xname(id)),
+            Locale::En => the(&self.xname(id)),
             Locale::Uk => self.xname(id),
         }
     }

@@ -239,7 +239,8 @@ impl SimulationWorld {
                 "hit"
             };
             let name = self.obj_name(obj);
-            let line = Messages::hits_surface(name.obj(), verb, surface(&tile), self.locale);
+            let line =
+                Messages::hits_surface(name.obj(), name.whose(), verb, surface(&tile), self.locale);
             say(events, &line);
         }
         if self.hero_breaks(obj, here, events) {
