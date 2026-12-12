@@ -157,6 +157,56 @@ fn artifacts_and_monsters_of_objects() {
     assert_eq!(sim.xname_observe(corpse), "corpse");
 }
 
+// C: do_name.c obj_pmname
+#[test]
+fn a_monster_is_named_by_the_gender_in_spe() {
+    let mut sim = world();
+    let name = |sim: &mut SimulationWorld, kind, pm: &str, spe| {
+        let id = known(sim, kind);
+        let item = &mut sim.arena.items[id];
+        item.enchantment = spe;
+        item.obj.corpsenm = Some(CorpseSpecies::Vanilla(pm.into()));
+        item.obj.bknown = false;
+        sim.doname_observe(id)
+    };
+    let sim = &mut sim;
+    // CORPSTAT_RANDOM, _FEMALE, _MALE, _NEUTER
+    for (pm, want) in [
+        (
+            "GNOME_LEADER",
+            ["gnome leader", "gnome lady", "gnome lord", "gnome leader"],
+        ),
+        ("CLERIC", ["cleric", "priestess", "priest", "cleric"]),
+        (
+            "ALIGNED_CLERIC",
+            ["cleric", "priestess", "priest", "aligned cleric"],
+        ),
+        // no name for a gender: the neutral one
+        ("NEWT", ["newt"; 4]),
+    ] {
+        for (spe, want) in want.into_iter().enumerate() {
+            let an = nethacked_i18n::an(want);
+            let spe = spe as i8;
+            let corpse = name(sim, K::CORPSE, pm, spe);
+            assert_eq!(corpse, format!("{an} corpse"));
+            let figurine = name(sim, K::FIGURINE, pm, spe);
+            assert_eq!(figurine, format!("a figurine of {an}"));
+            // an empty statue; CORPSTAT_HISTORIC is another bit
+            let statue = name(sim, K::STATUE, pm, spe | 4);
+            assert_eq!(statue, format!("an empty statue of {an}"));
+        }
+    }
+    let elf = name(sim, K::CORPSE, "ELVEN_MONARCH", 1);
+    assert_eq!(elf, "an Elvenqueen corpse");
+    // a tin and an egg are always neutral
+    let tin = name(sim, K::TIN, "GNOME_LEADER", 0);
+    assert_eq!(tin, "a tin of gnome leader meat");
+    let egg = name(sim, K::EGG, "COCKATRICE", 1);
+    assert_eq!(egg, "a cockatrice egg (laid by you)");
+    let tin = name(sim, K::TIN, "ALIGNED_CLERIC", 0);
+    assert_eq!(tin, "a tin of aligned cleric meat");
+}
+
 /// Gives `kind` the `look` that a trace's game shows, and its old look to
 /// the type that had it.
 fn set_look(sim: &mut SimulationWorld, kind: K, look: &str) {

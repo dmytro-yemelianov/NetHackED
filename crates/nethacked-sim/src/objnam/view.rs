@@ -5,8 +5,8 @@ use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::object_tables::JAPANESE_ITEMS;
 use nethacked_data::{
-    artifacts::canonical_artifact_id, item_skill_id, objclass, ItemDef, ItemKindId as K, Material,
-    MonsterDef, MonsterSpeciesId as Pm, ObjIdx, Prop, RoleId,
+    artifacts::canonical_artifact_id, item_skill_id, objclass, pmname, ItemDef, ItemKindId as K,
+    Material, MonGender, MonsterDef, MonsterSpeciesId as Pm, ObjIdx, Prop, RoleId,
 };
 use nethacked_i18n::objnam::{Damageable, MonView, ObjKind, ObjView, TypeView};
 use nethacked_types::{ItemClass, Skill};
@@ -15,6 +15,16 @@ use crate::actions::equipment::resolve_item_def;
 use crate::weapon::is_weptool;
 use crate::world::SimulationWorld;
 
+/// C `CORPSTAT_GENDER` (hack.h:1190), the gender in the `spe` of a corpse,
+/// statue or figurine: one of the values below, `CORPSTAT_NEUTER` (3) or
+/// `CORPSTAT_RANDOM`.
+const CORPSTAT_GENDER: i8 = 0x03;
+/// C `CORPSTAT_RANDOM` (hack.h:1197): no gender was set.
+const CORPSTAT_RANDOM: i8 = 0;
+/// C `CORPSTAT_FEMALE` (hack.h:1198).
+const CORPSTAT_FEMALE: i8 = 1;
+/// C `CORPSTAT_MALE` (hack.h:1199).
+const CORPSTAT_MALE: i8 = 2;
 /// C `CORPSTAT_HISTORIC` (hack.h:1191), a bit of a statue's `spe`.
 const CORPSTAT_HISTORIC: i8 = 0x04;
 
@@ -45,7 +55,9 @@ impl SimulationWorld {
         let historic = self.role_id == Some(RoleId::Archaeologist)
             && item.enchantment & CORPSTAT_HISTORIC != 0;
         ObjView {
-            monster: self.corpsenm(item).map(mon_view),
+            monster: self
+                .corpsenm(item)
+                .map(|m| mon_view(typ.kind, item.enchantment, m)),
             armor_simple: match item.class {
                 ItemClass::Armor => self.armor_name(id, item.obj.dknown),
                 _ => "armor",
@@ -381,13 +393,35 @@ fn single_kind(k: K) -> Option<ObjKind> {
     })
 }
 
+/// C `obj_pmname(obj)` of a corpse, statue or figurine: the species by the
+/// gender in its `spe`; a tin or an egg has `pmnames[NEUTRAL]` (eat.c:1454,
+/// objnam.c:1531).
+// C: do_name.c obj_pmname
+fn obj_pmname(kind: ObjKind, spe: i8, mndx: Pm) -> &'static str {
+    if !matches!(kind, ObjKind::Corpse | ObjKind::Statue | ObjKind::Figurine) {
+        return pmname(mndx, MonGender::Neutral);
+    }
+    let cgend = spe & CORPSTAT_GENDER;
+    let mgend = match cgend {
+        CORPSTAT_MALE => MonGender::Male,
+        CORPSTAT_FEMALE => MonGender::Female,
+        _ => MonGender::Neutral,
+    };
+    match mndx {
+        // not "aligned cleric", unless it was made neuter
+        Pm::ALIGNED_CLERIC if cgend == CORPSTAT_RANDOM => pmname(Pm::CLERIC, mgend),
+        _ => pmname(mndx, mgend),
+    }
+}
+
 /// What the names of corpses, statues, figurines, tins and eggs read of the
-/// monster.
-fn mon_view(m: &MonsterDef) -> MonView {
-    // not modelled: pmnames[MALE] and pmnames[FEMALE], the gender of a
-    // statue or corpse: the engine keeps one name for a species (M5)
+/// monster. A monster of a rule pack has its one name.
+fn mon_view(kind: ObjKind, spe: i8, m: &MonsterDef) -> MonView {
     MonView {
-        name: m.name.clone(),
+        name: match m.id {
+            Some(id) => obj_pmname(kind, spe, id).to_string(),
+            None => m.name.clone(),
+        },
         pname: m.has_flag("pname"),
         unique: the_unique_pm(m),
         vegetarian: vegetarian(m),
