@@ -649,6 +649,103 @@ Scope, size and dependencies only. The orchestrator creates the worktrees `stack
 | Discoveries list | D1, A1 |
 | #name / #call | D2, A1 |
 
+## Wave 2 tasks
+
+P2 writes these from the C source and the code of wave 1's lanes (2026-12-12). At gate 1 the orchestrator checks each signature against the merged tree and adds wave 1's handoffs and the gate review's findings.
+
+### Task X2: Seams for wave 2 (Sonnet, lane `sim`, right after gate 1)
+
+X2 adds state, one action and one ordering rule. It ports no C logic and moves no golden.
+
+**Files:** `crates/nethacked-arena/src/obj_state.rs`; `crates/nethacked-core/src/ast.rs`; in `crates/nethacked-sim/src/`: `world.rs`, `lib.rs`, `actions/mod.rs`, `actions/items.rs` and the new `actions/wish.rs`, `question.rs`, `invent.rs`, `invent/{merge,letters,hold,show,adjust}.rs`, `pickup.rs`, `wish.rs`, `wish/{parse,names,make}.rs`, `discoveries.rs`, `naming.rs`; `wear/on.rs` (F59 only); every reader of the hero's carried list in the sim, agent, wasm and python crates; `crates/nethacked-sim/tests/m4_seams_wave2.rs`.
+
+**Interfaces produced:**
+- `SimulationWorld::invent(&self) -> Vec<ItemId>`: the hero's objects in C's order, a stable sort by the letter's code with bit 040 flipped (`reorder_invent`, invent.c:739). An object with no letter (`'\0'`) keeps its arena order.
+- `SimulationWorld::inv_letter(&self, id: ItemId) -> char`: `obj.invlet`, or today's letter of the position while the object has none.
+- `ObjState.how_lost: HowLost` (`None`, `Thrown`, `Dropped`, `Stolen`, `Exploding`: C's `LOST_NONE` to `LOST_EXPLODING`, obj.h:481).
+- `ObjState.pickup_prev: bool` (obj.h:145).
+- `ObjState.wishedfor: bool` (obj.h:170).
+- `SimulationWorld.lastinvnr: u8` (starts at 51, as u_init.c:1375 leaves it) and `pickup_encumbrance: u8`.
+- `SimulationWorld.pending: Option<PendingQuestion>`, serialized, with `PendingQuestion::{Lift, Identify, Wish}`; each variant holds what its C loop still needs. `SimulationWorld::pending_question(&self) -> Option<QuestionView>`: the text, the kind (yes/no/quit, text line, menu of objects) and, for a menu, the rows.
+- `ActionAst::Answer(Reply)`, `Reply::{Yes, No, Quit, Text(String), Picks(Vec<(usize, u32)>)}`.
+
+- [ ] List the readers first: `git grep -n 'items_carried_by(' crates`. Every reader of the hero's list in product code moves to `invent()`; a monster's list stays. An action's item index is an index into `invent()`. Tests keep their calls: with no letters both lists are equal.
+- [ ] The letter readers use `inv_letter`: `wield/names.rs:33`, and in the agent `command.rs:198`, `naming.rs:177` and `getobj.rs:244`, `:256`.
+- [ ] While `pending` is set, an action other than `Answer` is refused with no time, and the monsters do not move. `Answer` with nothing pending does the same. The arms of the three variants return the not-yet line until K2, D3 and Q2 fill them.
+- [ ] Move `handle_wish` (`actions/items.rs:874`) and the djinni part of `handle_rub` (`:157`) into `actions/wish.rs` without a change.
+- [ ] F59: the weld check of `select_off` (do_wear.c:2302) reads the weapon's `obj.bknown` and calls `set_bknown`.
+- [ ] Add an atom to `scripts/plan/c_rust_map.toml` for each new field.
+- [ ] Tests (`m4_seams_wave2.rs`): `invent_without_letters_is_the_arena_order`; `invent_sorts_lowercase_before_uppercase_and_gold_first`; `a_pending_question_stops_other_actions_and_time`; `an_answer_with_no_question_takes_no_time`; `pending_question_round_trips_through_save`; `taking_off_gloves_under_a_welded_weapon_learns_the_curse`.
+
+### Task A4: Pending-question wiring (Sonnet, lane `agent`, after X2's commit)
+
+Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends `ActionAst::Answer`. It writes no question text: the engine gives it.
+
+**Files:** `crates/nethacked-agent/src/` (session, commands, MCP, JSON-RPC, GraphQL), `crates/nethacked-tui/src/`, `crates/nethacked-wasm/src/`, the web page's prompt code, and the tests beside them.
+
+- [ ] After each action the session reads `pending_question()`. The terminal and the browser open their existing yes/no prompt, text prompt or object menu; the API transports return the question and take an `answer` action.
+- [ ] Escape sends `Quit`.
+- [ ] Tests, with a question staged through the `stage` action: one for each kind in the terminal, the browser and MCP; `a_saved_game_reopens_its_question`.
+
+### Task K1: Merging and letters (Opus, lane `stacks`, after X2)
+
+**Ports** (card and sheet each): `mergable`, `merged`, `stackobj`, `assigninvlet`, `reorder_invent`, `merge_choice`, `addinv_core0`, `addinv_core1`, `addinv_core2`, `addinv`, `addinv_nomerge`, `hold_another_object`, `splitobj`, `unsplitobj`, `freeinv`, `useup`, `prinv`, `xprname`, `dodrop`, `drop`.
+
+**Files:** `crates/nethacked-sim/src/invent.rs`, `invent/{merge,letters,hold}.rs`, `wield/split.rs`, `wield/names.rs`, `throw/flight.rs`, `actions/inventory.rs` (the drop handlers), `u_init.rs` (`kit_addinv` only), `eat.rs` (`useup` only); `crates/nethacked-sim/tests/stacks_tests.rs`.
+
+**Interfaces produced:**
+- `mergable(&self, otmp: ItemId, obj: ItemId) -> bool`; `merged(&mut self, otmp: ItemId, obj: ItemId, events) -> bool`: on true `obj` is gone and `otmp` holds both.
+- `addinv(&mut self, obj: ItemId, events) -> ItemId` and `addinv_nomerge`: the object it ended up in.
+- `merge_choice(&self, obj: ItemId) -> Option<ItemId>` over the hero's pack.
+- `hold_another_object(&mut self, obj: ItemId, drop_line: Option<String>, hold_msg: Option<&str>, events) -> Option<ItemId>`: `None` when it was dropped.
+- `stackobj(&mut self, obj: ItemId, events)`.
+- `prinv(&self, prefix: Option<&str>, id: ItemId, phrase: Option<WornPhrase>, quan: u32) -> String`: 0 is the whole stack.
+
+- [ ] `mergable` (invent.c:4379) test by test, in C's order. The engine has no options and no mail: say so at those tests. Unpaid compares `get_unpaid_cost`. A hatching egg and a reviver's corpse never merge.
+- [ ] `merged` (invent.c:814): the age is the weighted mean, the weight comes from G1's `weight`, a name moves to the unnamed stack, and each of `known`, `rknown` and `bknown` becomes set when the two differ. "You learn more about your items by comparing them." follows C's three conditions (invent.c:941): something was discovered, the stack is in the pack, and neither part was thrown. The worn slots merge as C's `wmask` (weapon, then alternate weapon, then quiver).
+- [ ] `assigninvlet` (invent.c:703): an object keeps its old letter while nobody else has it; else the next free letter after `lastinvnr`; gold is `$`; a 53rd object is `#`.
+- [ ] `addinv_core0` (invent.c:1056): the quiver is tried first, then the pack in order. A thrown weapon refills an empty quiver, except an aklys. `addinv_core2`: an Archeologist deciphers a scroll's label; the engine has no Archeologist (Open owner question A), so mark it `// not modelled`.
+- [ ] `kit_addinv` becomes a call of `addinv`. Its own merge rule goes away.
+- [ ] `splitobj` takes its id from G1's `next_ident` and its weights from `weight`; `unsplitobj` ends in `merged`.
+- [ ] `drop` (do.c:714): the line is "You drop <doname>." with no line on an altar; `how_lost` becomes `Dropped`; the object lands through `stackobj` (do.c:837). `DropCount` splits first, then drops the part. The sink keeps its present behaviour.
+- [ ] A missile that lands calls `stackobj` (dothrow.c:1838), with `how_lost` `Thrown`.
+- [ ] Tests (`stacks_tests.rs`):
+  - replay `stack-merge` up to its `#adjust`: every line, the letters and the counts (V2 replays the rest);
+  - `merging_keeps_the_total`: a generated sequence of pickups, splits, throws and drops never changes the total;
+  - `comparing_two_stacks_teaches`, and `a_thrown_dagger_merges_without_the_line`;
+  - `a_letter_returns_to_its_object` and `the_53rd_object_is_a_hash`;
+  - `quiver_takes_the_merge_before_the_wielded_stack`;
+  - `different_buc_age_or_name_does_not_merge`, one case for each `return FALSE` of `mergable` the engine can reach.
+- [ ] Goldens move: letters, drop lines and the kit's order. Report each cause.
+
+### Task K2: Pickup by count (Opus, lane `stacks`, after K1)
+
+**Ports** (card and sheet each): `carry_count`, `lift_object`, `pickup_object`, `pick_obj`, `pickup_prinv`, `delta_cwt`.
+
+**Files:** `crates/nethacked-sim/src/pickup.rs`, `actions/burden.rs`, `actions/inventory.rs` (the pickup handlers), `crates/nethacked-i18n/src/equipment.rs` (the lift lines), `crates/nethacked-sim/tests/pickup_tests.rs`.
+
+**Interfaces produced:** `pickup_object(&mut self, obj: ItemId, count: u32, events) -> Pickup`, with `Pickup::{Stop, Nothing, Taken, Asked}` for C's -1, 0 and 1 and for a question now pending.
+
+- [ ] `carry_count` (pickup.c:1570): how many of the stack can be lifted, with "You can only lift some of the 300 daggers lying here." and the two refusals. Gold's rounding with the purse is C's `GOLD_WT`.
+- [ ] `lift_object` (pickup.c:1705): the loadstone's exception, the full pack ("Your knapsack cannot accommodate any more items.", with " (except gold)" when gold lies here), and the burden question. The question is asked after `carry_count`'s line, so the engine asks it through `PendingQuestion::Lift`. `pickup_question` and its call in the agent's `arms.rs:164` go away.
+- [ ] `pickup_object` (pickup.c:1803): the hero sees the object first (`observe_object`); the scroll of scare monster's states, with `trycall` left as a marked seam for D2; then split, `pick_obj` and `pickup_prinv`.
+- [ ] `pickup_prinv` (pickup.c:1948): the encumbrance prefix appears once per change of load, and the line ends in K1's `prinv` with the count. This closes F52.
+- [ ] Answering no to the question leaves the stack whole on the floor and takes C's time.
+- [ ] Tests (`pickup_tests.rs`): replay `pickup-partial` (each line in order, 281 of 300 lifted, 282 in total); `a_refused_lift_leaves_the_stack_whole`; `a_full_pack_takes_only_what_merges`; `scare_monster_turns_to_dust_the_second_time`; `the_prefix_shows_once_per_load_change`.
+- [ ] Goldens move: the pickup lines. Report each cause.
+
+### Task K3: Pickup of several objects (Opus, lane `stacks`, after K2)
+
+**Ports** (card and sheet): `pickup`.
+
+**Files:** `crates/nethacked-sim/src/pickup.rs`, `crates/nethacked-sim/tests/pickup_tests.rs`.
+
+- [ ] `PickUpSome` runs the loop at C's label `menu_pickup` in `pickup` (pickup.c:672). Each pick goes through K2's port, in the order given; a count of 0 is the whole stack; a stop ends the loop. The picks are resolved to objects before the first one moves, because each pickup changes the floor's indices.
+- [ ] A question in the middle keeps the rest of the picks in `PendingQuestion::Lift`; the answer goes on with them, and quit ends the loop.
+- [ ] `PickUp` with no list keeps `next_pickup`'s choice until A2 gives the frontends C's menu. The class questions of the old style interface and autopickup are `// not modelled`.
+- [ ] The whole list is one turn, as in C.
+- [ ] Tests: `picks_survive_the_index_shift`; `quit_in_the_middle_keeps_the_rest_on_the_floor`; `a_list_takes_one_turn`; `an_index_out_of_range_takes_no_time`.
+
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
 The orchestrator gives you the wave's `rows:` lines.
