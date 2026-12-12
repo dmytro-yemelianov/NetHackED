@@ -13,10 +13,10 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | X0 | sim | Sonnet | done | afc7d1c | objclass rows, object tables, grammar word lists (`grammar.toml`, `object_tables.toml`); goldens unchanged |
 | X1 | sim | Sonnet | done | 12ce338 | `ObjState`, per-game `ObjClasses` and accessors, 7 new actions (answer `not_yet`), wave 1 stubs; 3 `split:` commits; `oinit` once at the top of `unpack_or_generate_level`; goldens unchanged; T15, T16 |
 | O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
-| T14 | oracle | Sonnet | done | 232c48f | kit logs `end_menu` prompts as `ask <prompt>`; 10 menu traces re-recorded (new heroes), others byte-identical; `amulet-strangulation`, `ring-protection-ac`, `die-jackal-dywypi` kept (tests pin their letters); merged after gate 0 |
-| X0b | sim | Sonnet | running | | extract `grownups[][2]` (mondata.c:1228), missed by X0; G1's `little_to_big`/`big_to_little` seam is filled by the Mkobj agent after its report, before gate 1 |
+| T14 | oracle | Sonnet | done | 232c48f | kit logs `end_menu` prompts as `ask <prompt>`; 10 menu traces re-recorded, others byte-identical; the commit also carried a re-recorded `die-jackal-dywypi` (the agent restored the old one only in its worktree), which broke `ending_api` and CI on 255cc76 and 5d05947: the old trace is restored on feat/m4 |
+| X0b | sim | Sonnet | done | 1210d37 | `object_tables::GROWNUPS`, 67 rows in C order; only red test is the T14 trace; the Mkobj agent fills G1's seam with it after its report, before gate 1 |
 | Gate 0 | | | done | aec16e9 | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI 48949063758 green · tag m4-gate-0 · review GR0 running |
-| A0 | agent | Sonnet | running |  | batch Wiring; after gate 0 |
+| A0 | agent | Sonnet | done | 38d6c4f | 6 commands on C's keys (answer `not_yet` until A1/A2), 7 step actions in MCP/JSON-RPC/GraphQL/wasm, `stage` knowledge keys, `L` language, `O` turn counter; goldens unchanged; its only red test is the T14 trace, fixed on feat/m4; A27 |
 | I1 | ident | Opus | running |  | batch Ident (I1→I2→I3); shuffled appearances |
 | I2 | ident | Opus | running |  | batch Ident; discoveries, starting knowledge, identify |
 | I3 | ident | Opus | running |  | batch Ident; identification by use |
