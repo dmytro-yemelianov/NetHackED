@@ -150,11 +150,12 @@ impl SimulationWorld {
         (worn && counts) || otyp == K::LOADSTONE
     }
 
-    /// C `uslinging()`.
+    /// C `uslinging()`: a sling is wielded. Gems, flint and rocks have the
+    /// negated skill, `-P_SLING`.
     // C: obj.h uslinging
     pub(crate) fn uslinging(&self) -> bool {
         let uwep = self.uwep().and_then(|id| self.weapon_obj(id));
-        uwep.is_some_and(|w| w.skill.is_some_and(|(skill, _)| skill == Skill::Sling))
+        uwep.is_some_and(|w| w.skill == Some((Skill::Sling, false)))
     }
 
     /// `study_book`, with `learn` at once: the engine has no study time.
