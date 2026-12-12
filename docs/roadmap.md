@@ -50,6 +50,7 @@ The initial counts above are historical. The checked-in parity summary has chang
 | v0.5.0 | M2 hero progression and endings ([PR #28](https://github.com/dmytro-yemelianov/NetHackED/pull/28)): the C oracle (28 traces from the real C game, replayed draw by draw in CI); C's dice on one ISAAC64 stream; death, life saving, escape and quit as C; attributes, exercise, experience, rank titles, starting HP and Pw; C's turn loop with regeneration, hunger and random monsters; occupations and repeat counts; DYWYPI, tombstone, high scores and dumplog; the status line from the engine; save and restore in the terminal and the browser. Exit met in part: 11 exit rows stay 🟡 (see [status](status.md)). |
 | v0.5.1 | M2 closeout ([PR #30](https://github.com/dmytro-yemelianov/NetHackED/pull/30)): fainting and C's hunger state with Weak's Str loss; exercise at monster-hit sites; occupation interrupts; life saving's helplessness; ghost and priest killers; valuables in the score; `fixup_death`; the dumplog's end time. Each part still missing is assigned to a later milestone. |
 | v0.6.0 | M3 equipment ([PR #32](https://github.com/dmytro-yemelianov/NetHackED/pull/32)): C's properties (`u.uprops`) and worn slots; armor, rings and amulets with C's delays and effects; wielding, two weapons and the quiver; weapon skills and `#enhance`; throwing and firing (`dothrow.c`); encumbrance; C's starting kits. Parity 84 → 122 ✅ of 543. |
+| v0.7.0 | M4 identification and items (PR_LINK): looks shuffled for each game and what the hero knows of each object; C's names (`xname`, `doname`) with articles, plurals and their Ukrainian forms; objects created as `mksobj` and `mkobj` create them; stacks, letters and weights of the pack; the wishing parser; scrolls, potions, wands and the altar that identify; `\`, the backtick, `I`, `C`, `#name`, `#adjust`, the pick-up menu; questions inside an action; the tty menu window in the terminal and the browser, with touch controls. Parity 122 → 131 ✅ of 543. |
 
 ## Milestones
 
@@ -108,19 +109,29 @@ Golden fingerprints are updated on purpose; the pull request lists each cause.
 
 **Exit criteria.** [hero.md](parity/hero.md) "Armor and accessories" and "Wielding" rows are ✅. Ring and amulet coverage reaches C's 28 and 13.
 
-### M4 — Identification and items · L
+### M4 — Identification and items · L · v0.7.0 (exit in part)
 
 **Goal.** Bring back the identification game.
 
 **Scope:**
 - shuffled appearances and per-game knowledge (`o_init.c`);
-- the discoveries list `` ` ``;
+- the discoveries list `\` and its class list `` ` ``;
 - names with BUC, enchantment, erosion and charges, plus stacks and quantities (`objnam.c`);
 - random loot with BUC and enchantment rolls (`mkobj.c`);
 - container contents;
 - a wishing parser with C's enchantment cap and quantities.
 
-**Exit criteria.** The identification, naming and generation rows in [objects-dungeon.md](parity/objects-dungeon.md) are ✅.
+**Exit criteria.** The identification, naming and generation rows in [objects-dungeon.md](parity/objects-dungeon.md), stated row by row, because some of their missing parts belong to later milestones ([design](superpowers/specs/2026-12-11-m4-identification-design.md)):
+- ✅: "Randomized appearances", "Object stacking/merging", "BUC at creation", "Initial enchantment/charges", "Container contents at creation".
+- 🟡 "Discoveries list": artifacts (M7) and the prices shopkeepers name (M5).
+- 🟡 "Per-object knowledge flags": five of the ten `learnwand` sites of `zap.c`, with the effects of their wands (M7).
+- 🟡 "Object naming": unpaid and price marks (M5), lit and leash marks (M7).
+- 🟡 "Pluralization, articles, quantities": the fruit test and hallucinatory names in `the` (M8).
+- 🟡 "#name / #call": monsters (M5) and artifact names (M7).
+- 🟡 "Wishing parser": artifacts by name (M7). "Wish restrictions": the refusal of quest and existing artifacts, with its draw (M7).
+- 🟡 "Random object generation on levels": the placement of `mklev.c` (M6).
+
+Golden fingerprints are updated on purpose; the pull request lists each cause.
 
 ### M5 — Living monsters · XL
 

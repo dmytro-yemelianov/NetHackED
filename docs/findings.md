@@ -188,6 +188,9 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F84 | eat.c:890 `intrinsic_possible`, :1003 `givit`, :1129 `cpostfx` | crates/nethacked-sim/src/eat.rs `corpse_postfx`, crates/nethacked-core/src/nutrition.rs `intrinsic_from_corpse` | A corpse gives an intrinsic by a word of its name ("ant" is in "giant bat", which makes her resist poison); C has the species' `mconveys` and a chance | port | later M7 (M7-10) |
 | F85 | apply.c `dorub` | crates/nethacked-sim/src/actions/items.rs `handle_rub` | Rubbing an oil lamp shows a puff of smoke; in C nothing happens | port | later M7 |
 | F86 | mon.c `mvitals[].mvflags` | crates/nethacked-core/src/genocide.rs | The registry of genocided species is keyed by the lower-case name, not by the species | port | later M7 |
+| F87 | bones.c `savebones`, files.c `set_bonesfile_name` (the branch is in the name of the file) | crates/nethacked-types/src/lib.rs `BonesData`, crates/nethacked-agent/src/bones/ | Bones are kept by the number in the branch alone, so those of level 3 of the Mines can load on level 3 of the Dungeons; the headstone prints the same number | port | later M8 |
+| F88 | do.c:1761-1800 `goto_level` | crates/nethacked-sim/src/actions/stairs.rs | The lines of the stairs are the engine's own ("You climb up the stairs." and the fall down them are not ported) | port | later M6 |
+| F89 | topl.c:232 `more` (`WIN_STOP`, and `WIN_NOSTOP` for urgent lines) | crates/nethacked-tui/src/app.rs `show_messages`, web/play/play.js `modalKey` | Escape at `--More--` only turns the page; in C it drops the rest of the lines until the next key is read | port | later M8 |
 | A26 | dothrow.c dofire (refill time passes after the throw) | crates/nethacked-agent/src/queue.rs `ahead` | With fire-assist, an unwielding refill may show monster turns before "In what direction?"; C passes that time after the throw | api | later M4 (A3 wiring) |
 | A27 | crates/nethacked-tui menu modal | `MenuItem.heading` rows (A0, 38d6c4f) are drawn and selected like ordinary rows; a heading should be drawn apart and skipped | api | fixed (T1) |
 
@@ -331,6 +334,37 @@ Part 2: the same over the rest of the wave at `2b72854` (the frontends T1, W1 an
 | GR3-26 | crates/nethacked-sim/src/actions/dispatch/travel.rs:27 | An action that `dispatch` hands to a family without an arm for it compiles and does nothing in a release; a test steps every action now | low | fixed (fd5606c) |
 | GR3-27 | crates/nethacked-sim/tests/t19_json_tests.rs:255 | The test of the saved questions does not see a new question without a fixture | low | fixed (fd5606c) |
 | GR3-28 | docs/parity/hero.md:65 | The row of crowning cites a message that is deleted | low | fixed (fd5606c) |
+
+## Review of the whole branch of M4 (GR-R)
+
+An Opus find-then-refute review of `83b9d6d..591cb78` for what no gate review could see: what the docs claim, the late repairs, and a game played through every client, 2026-12-12. 23 findings, all confirmed; GR-R13 is GR-R1 found twice. GR-R24 was found after it.
+
+| ID | Where | What | Severity | Status |
+|---|---|---|---|---|
+| GR-R1 | web/js/game.js:606 | The developer page cannot answer a question of the engine, so the first one locks the game: a scroll of identify, or `<` on the first turn | high | fixed (adc79a2, 5e8e161) |
+| GR-R2 | crates/nethacked-sim/src/actions/economy.rs:172 | The shop's appraisal prints the true base price, which tells glass from a ruby and the fake Amulet from the real one | medium | fixed (4309153; C's `get_cost` and `set_cost`, without `m_id` and `ubirthday`) |
+| GR-R3 | docs/playing-nethacked.md:160 | The guide for a public ssh account says that nothing is saved; since T21 it is, under the role's name, so strangers share a game | medium | fixed (e07a89e) |
+| GR-R4 | crates/nethacked-agent/src/graphql.rs:425 | GraphQL still takes half a position of `call_floor` as the hero's own square (GR1-24) | medium | fixed (c508d58) |
+| GR-R5 | docs/agent-and-mcp-integration.md:44 | The agent guide does not know the pending question, nor the actions and tools of M3 and M4 | medium | fixed (0314f26) |
+| GR-R6 | docs/parity/flow-ui.md:157 | "Call an object type" is still missing in the table; three more rows say what is no longer true | low | fixed (0c03c5f) |
+| GR-R7 | crates/nethacked-i18n/src/commands.rs:279 | A Ukrainian game prints the names of most spells, and the fruit of the juice, in English | low | fixed (1fdff39) |
+| GR-R8 | crates/nethacked-agent/src/mcp.rs:198 | `nethacked_step` says that no other call gives the number of a discovery; `nethacked_get_discoveries` does | low | fixed (ecb4947) |
+| GR-R9 | docs/parity/flow-ui.md:37 | Rows cite tests and lines that are gone. 62 such references in the four tables; `check-parity-evidence.py` finds them now | low | fixed (ec52df9) |
+| GR-R10 | docs/findings.md:108 | F55, A16, A17, A18 and A27 are done and listed as open | low | fixed (82aa35c) |
+| GR-R11 | docs/formal-mechanics-spec.md:41 | The list of known divergences names some that are gone | low | fixed (2c2b4be) |
+| GR-R12 | crates/nethacked-tui/src/keys.rs:33 | The help of the terminal does not list `O` and `~`; in Ukrainian the foot of a menu is English | low | fixed (407edf6) |
+| GR-R13 | web/js/game.js:1046 | GR-R1 again, by way of F77 | high | fixed (adc79a2) |
+| GR-R14 | crates/nethacked-agent/src/question.rs:27 | The menu of a scroll of identify has no headings of C's classes | medium | fixed (86debc2) |
+| GR-R15 | crates/nethacked-sim/src/actions/stairs.rs:830 | In a branch the lines of the stairs give another level than the status line (F81) | low | fixed (4309153); the headstone is F87 |
+| GR-R16 | scripts/find-name-tests.py:1 | The check of F80 does not see a name against a constant or in a closure; three rules were left | low | fixed (ee53129) |
+| GR-R17 | web/play/draw.js:162 | Without WebGL2 the touch bar still covers the screen (GR3-9) | low | fixed (97efad9) |
+| GR-R18 | scripts/name-tests-allowed.txt:43 | The Wizard is asked by name, though the role has an id | low | fixed (891c913) |
+| GR-R19 | crates/nethacked-agent/src/arena.rs:738 | The benchmark never ends: a bot repeats for ever an action that the engine refuses without a turn (since GR3-20) | high | fixed (1a7b8eb) |
+| GR-R20 | crates/nethacked-sim/src/eat.rs:84 | Partly eaten food from a wish feeds like a whole one: the meal kept an `oeaten` of its own | medium | fixed (e798ab3) |
+| GR-R21 | crates/nethacked-sim/src/invent/merge.rs:55 | Water made holy or unholy by a dip does not stack with other such water | medium | fixed (4309153) |
+| GR-R22 | crates/nethacked-sim/src/world.rs:1295 | A theft does not go through `mpickobj`, so what was known of the object stays (steal.c:607) | low | fixed (4309153) |
+| GR-R23 | crates/nethacked-i18n/src/hero/end.rs:160 | The three killers M4 added are English in a Ukrainian game | low | fixed (54dae2f) |
+| GR-R24 | web/play/prompt.js:179; crates/nethacked-tui/src/modals.rs:151 | Found by the smoke test of the page: Escape in a text window of several pages turns one page; C closes the window (wintty.c:1783) | low | fixed (e48d2c1) |
 
 ## Oracle limits (not bugs)
 
