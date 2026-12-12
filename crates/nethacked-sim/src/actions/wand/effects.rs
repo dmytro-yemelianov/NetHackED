@@ -83,6 +83,42 @@ struct KillRole {
     guardian: bool,
     priest: bool,
 }
+/// The penalties for killing the quest leader, and the turning of the
+/// peaceful guardians against the hero.
+fn kill_quest_leader<E>(
+    player: ActorId,
+    guardian_name: &str,
+    limit: i32,
+    actors: &mut impl TryActors<E>,
+    hero: &mut impl TryHero<E>,
+    events: &mut Vec<GameEvent>,
+    session: &Session<'_>,
+) -> Result<(), WandError<E>> {
+    let penalty = -(hero.alignment_record()? + limit / 2);
+    hero.adjust_alignment(penalty, limit)?;
+    hero.adjust_favor(-7)?;
+    hero.adjust_luck(-20)?;
+    hero.mark_quest_leader_killed()?;
+    events.push(GameEvent::LogMessage {
+        text: nethacked_i18n::Messages::bad_idea(
+            hero.quest_progress()? == QuestProgress::Completed,
+            session.locale,
+        )
+        .into(),
+    });
+    for id in actors.guardians(guardian_name, true, session.ruleset)? {
+        if id == player {
+            continue;
+        }
+        if let Some(mon) = actors.actor(id)? {
+            if mon.is_peaceful && !mon.is_tame {
+                actors.make_hostile(id)?;
+                hero.adjust_alignment(-1, limit)?;
+            }
+        }
+    }
+    Ok(())
+}
 /// The alignment, favor and luck consequences of a kill by victim role
 /// (quest leader, nemesis, guardian, priest, pet, peaceful), as `killed`
 /// applied them inline before.
@@ -107,29 +143,7 @@ fn kill_alignment<E>(
         priest,
     } = role;
     if leader {
-        let penalty = -(hero.alignment_record()? + limit / 2);
-        hero.adjust_alignment(penalty, limit)?;
-        hero.adjust_favor(-7)?;
-        hero.adjust_luck(-20)?;
-        hero.mark_quest_leader_killed()?;
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::bad_idea(
-                hero.quest_progress()? == QuestProgress::Completed,
-                session.locale,
-            )
-            .into(),
-        });
-        for id in actors.guardians(guardian_name, true, session.ruleset)? {
-            if id == player {
-                continue;
-            }
-            if let Some(mon) = actors.actor(id)? {
-                if mon.is_peaceful && !mon.is_tame {
-                    actors.make_hostile(id)?;
-                    hero.adjust_alignment(-1, limit)?;
-                }
-            }
-        }
+        kill_quest_leader(player, guardian_name, limit, actors, hero, events, session)?;
     } else if align_nemesis {
         if !hero.quest_leader_killed()? {
             hero.adjust_alignment(limit / 4, limit)?;
