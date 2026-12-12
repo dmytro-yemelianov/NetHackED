@@ -158,3 +158,13 @@ What could not be done as asked, and what the kit does instead:
   sickness quaffed before recording.
 - `rest-long`: 900 nutrition reaches Hungry after 750 turns, not 1,000, and C
   stops the count there; recorded with `mongen` off (orchestrator's change).
+
+## Runs that hang or crash
+
+`record.py` refuses a driver that exits non-zero. For a wish (or any input)
+that is expected to hang or crash C, `stops.py <name>` runs
+`tests/oracle/stops/<name>.script` with the driver's watchdog set to its
+`@timeout` and a SIGKILL by PID ten seconds later, and writes
+`tests/oracle/stops/<name>.log`; `stops.py --check` repeats every run and
+compares the exit class with each script's `; expect:` line. It does not
+change the stack size. See [tests/oracle](../../tests/oracle/README.md).
