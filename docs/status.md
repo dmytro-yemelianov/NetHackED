@@ -47,16 +47,16 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | A4 | agent | Sonnet | done | f523fd1 | pending-question wiring in every frontend, after X2's commit |
 | O5 | oracle | Sonnet | running |  | reproduce F66 and F67 (two wishes that hang C 5.0) and check NetHack's current master; for *Upstream candidates* |
 | X3 | sim | Sonnet | running |  | batch Creation sites; after X2 |
-| K1 | stacks | Opus | running |  | batch Stacks (K1→K2→K3); after X2 |
+| K1 | stacks | Opus | done | 906a77a | batch Stacks (K1→K2→K3); after X2 |
 | K2 | stacks | Opus | running |  | batch Stacks |
 | K3 | stacks | Opus | running |  | batch Stacks |
-| Q1 | wish | Opus | running |  | batch Wish; after X2 |
-| Q2 | wish | Opus | todo |  | batch Wish 2; after Wish and K1's commit |
+| Q1 | wish | Opus | done | 96f4110 | batch Wish; after X2 |
+| Q2 | wish | Opus | running |  | batch Wish 2; after Wish and K1's commit |
 | D1 | ident | Opus | todo |  | batch Lists (D1→D2→D3); after X2 |
 | D2 | ident | Opus | todo |  | batch Lists |
 | D3 | ident | Opus | todo |  | batch Lists |
-| V1 | invent | Opus | todo |  | batch Invent (V1→V2); after K1's commit |
-| V2 | invent | Opus | todo |  | batch Invent |
+| V1 | invent | Opus | running |  | batch Invent (V1→V2); after K1's commit |
+| V2 | invent | Opus | running |  | batch Invent |
 | Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
 | P3 |  | orchestrator | todo |  | wave 3 tasks, while wave 2 runs |
 | A1 | agent | Opus | todo |  | batch Commands (A1→A2); after gate 2 |

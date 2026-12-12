@@ -127,9 +127,9 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
-| Fixed inventory letters | invent.c:694 assigninvlet | 🟡 PARTIAL | letter = position in list (tui main.rs:357; play.js:266); letters shift when items leave | Item letters change between turns |
+| Fixed inventory letters | invent.c:694 assigninvlet | ✅ PRESENT | `sim/invent/letters.rs` `assigninvlet`, `inv_letter`; `stacks_tests` (`a_letter_returns_to_its_object`, `the_53rd_object_is_a_hash`) | An object keeps its letter while she carries it and gets it back when it returns; `#adjust` is its own row |
 | Inventory grouped by class with headers | invent.c:3474 display_inventory | ❌ MISSING | flat list (main.rs:356-377) | Harder to read packs |
-| Quantity/stacks in inventory | invent.c / objnam.c | ❌ MISSING | `ItemRecord` has no quantity field (arena/lib.rs:20-37) | No "3 daggers" |
+| Quantity/stacks in inventory | invent.c / objnam.c | ✅ PRESENT | `i18n/weapons/objnam.rs` `prinv`; `sim/wield/names.rs` `prinv`; `stacks_tests` (`stack_merge_replays_up_to_its_adjust`) | Stacks show and keep their count: "3 daggers", "(3 in total)" |
 | BUC/enchantment shown only when known | objnam.c doname | 🟡 PARTIAL | web always shows blessed/cursed and enchantment (play.js:57,267-268); TUI shows neither | Web leaks unknown BUC; TUI hides known BUC |
 | Unidentified appearances in inventory | objnam.c xname | ❌ MISSING | items display true name (`t_item(&item.name)`, main.rs:365); no ident state on `ItemRecord` | No identification game in the UI |
 | "(weapon in hand)" / worn tags | objnam.c doname | 🟡 PARTIAL | TUI "in hand" tag only (main.rs:360-364); web none; no "(being worn)" | Cannot tell what is worn |
