@@ -627,6 +627,26 @@ fn enhance_menu_picks_a_skill_to_advance() {
     assert!(told(s.command(Command::Enhance, &[Answer::Cancel])).is_empty());
 }
 
+/// C `add_skills_to_menu`: only the three range names are headings
+/// (`add_menu_heading`); skill rows are plain `add_menu` lines (GR1-22).
+#[test]
+fn enhance_marks_only_the_range_names_as_headings() {
+    let mut s = session(practised(80, 2));
+    let p = ask(s.command(Command::Enhance, &[]));
+    let PromptKind::Menu { items, .. } = p.kind else {
+        panic!("expected a menu");
+    };
+    let headings: Vec<&str> = items
+        .iter()
+        .filter(|i| i.heading)
+        .map(|i| i.text.as_str())
+        .collect();
+    assert_eq!(
+        headings,
+        ["Fighting Skills", "Weapon Skills", "Spellcasting Skills"]
+    );
+}
+
 #[test]
 fn enhance_without_a_slot_shows_the_legend() {
     let w = practised(80, 0);
@@ -723,7 +743,10 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
     };
     // C tmiss says its line before the miss; thitmonst's hit line after.
     let missed = Messages::missile_misses(arrow, Some(2), "the jackal", en);
-    assert_eq!(messages_for(&[log(missed.clone()), miss], en), [missed]);
+    assert_eq!(
+        messages_for(&[log(missed.clone()), miss.clone()], en),
+        [missed]
+    );
     let hits = Messages::missile_hits(arrow, None, "the jackal", ".", en);
     assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
     let killed = Messages::killed("jackal", en);
@@ -731,6 +754,16 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
         messages_for(&[hit(true), log(killed.clone())], en),
         [killed]
     );
+    // A proper name has no "The" (GR1-1): still one line, hit or miss.
+    let mut sting = ObjView::plain("long sword", 1);
+    (sting.artifact, sting.identified) = (true, true);
+    sting.oname = Some("Sting".into());
+    let missed = Messages::missile_misses(&sting, None, "the jackal", en);
+    assert!(missed.starts_with("Sting "), "{missed}");
+    assert_eq!(messages_for(&[log(missed.clone()), miss], en), [missed]);
+    let hits = Messages::missile_hits(&sting, None, "the jackal", ".", en);
+    assert!(hits.starts_with("Sting "), "{hits}");
+    assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
     // An unrelated line keeps the generic text.
     let other = "You hear a door open.".to_string();
     let lines = messages_for(&[hit(false), log(other.clone())], en);

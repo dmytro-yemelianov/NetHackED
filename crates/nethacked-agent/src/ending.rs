@@ -286,7 +286,7 @@ fn record_death(w: &SimulationWorld, end: &GameEnd) -> String {
 // C: end.c really_done: " (with the Amulet)", or after an escape " (with a
 // fake Amulet)" (the Astral Plane's " (in celestial disgrace)" waits for it)
 fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
-    let ids = w.arena.items_carried_by(w.player_id);
+    let ids = w.invent();
     let carried: Vec<_> = ids.iter().filter_map(|id| w.arena.items.get(*id)).collect();
     if carried.iter().any(|it| is_real_amulet(it)) {
         " (with the Amulet)"

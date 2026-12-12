@@ -989,6 +989,336 @@ little = "KOP_LIEUTENANT"
 big = "KOP_KAPTAIN"
 src = "src/mondata.c:1228"
 
+[[alt_names]]
+name = "grey dragon"
+species = "GRAY_DRAGON"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "baby grey dragon"
+species = "BABY_GRAY_DRAGON"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "grey unicorn"
+species = "GRAY_UNICORN"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "grey ooze"
+species = "GRAY_OOZE"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "gray-elf"
+species = "GREY_ELF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "mindflayer"
+species = "MIND_FLAYER"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "master mindflayer"
+species = "MASTER_MIND_FLAYER"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "aligned priest"
+species = "ALIGNED_CLERIC"
+gender = "male"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "aligned priestess"
+species = "ALIGNED_CLERIC"
+gender = "female"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "high priest"
+species = "HIGH_CLERIC"
+gender = "male"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "high priestess"
+species = "HIGH_CLERIC"
+gender = "female"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "master of thief"
+species = "MASTER_OF_THIEVES"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "master thief"
+species = "MASTER_OF_THIEVES"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "master of assassin"
+species = "MASTER_ASSASSIN"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "master-lich"
+species = "MASTER_LICH"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "masterlich"
+species = "MASTER_LICH"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "invisible stalker"
+species = "STALKER"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "high-elf"
+species = "ELVEN_MONARCH"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "wood-elf"
+species = "WOODLAND_ELF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "wood elf"
+species = "WOODLAND_ELF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "woodland nymph"
+species = "WOOD_NYMPH"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "halfling"
+species = "HOBBIT"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "genie"
+species = "DJINNI"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "human wererat"
+species = "HUMAN_WERERAT"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "human werejackal"
+species = "HUMAN_WEREJACKAL"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "human werewolf"
+species = "HUMAN_WEREWOLF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "rat wererat"
+species = "WERERAT"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "jackal werejackal"
+species = "WEREJACKAL"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "wolf werewolf"
+species = "WEREWOLF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "ki rin"
+species = "KI_RIN"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "kirin"
+species = "KI_RIN"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "uruk hai"
+species = "URUK_HAI"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "orc captain"
+species = "ORC_CAPTAIN"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "woodland elf"
+species = "WOODLAND_ELF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "green elf"
+species = "GREEN_ELF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "grey elf"
+species = "GREY_ELF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "gray elf"
+species = "GREY_ELF"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "elf lady"
+species = "ELF_NOBLE"
+gender = "female"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "elf lord"
+species = "ELF_NOBLE"
+gender = "male"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "elf noble"
+species = "ELF_NOBLE"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "olog hai"
+species = "OLOG_HAI"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "arch lich"
+species = "ARCH_LICH"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "archlich"
+species = "ARCH_LICH"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "incubi"
+species = "AMOROUS_DEMON"
+gender = "male"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "succubi"
+species = "AMOROUS_DEMON"
+gender = "female"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "violet fungi"
+species = "VIOLET_FUNGUS"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "homunculi"
+species = "HOMUNCULUS"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "baluchitheria"
+species = "BALUCHITHERIUM"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "lurkers above"
+species = "LURKER_ABOVE"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "cavemen"
+species = "CAVE_DWELLER"
+gender = "male"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "cavewomen"
+species = "CAVE_DWELLER"
+gender = "female"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "watchmen"
+species = "WATCHMAN"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "djinn"
+species = "DJINNI"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "mumakil"
+species = "MUMAK"
+gender = "neutral"
+src = "src/mondata.c:946"
+
+[[alt_names]]
+name = "erinyes"
+species = "ERINYS"
+gender = "neutral"
+src = "src/mondata.c:946"
+
 [[dknowns]]
 class = "wand"
 src = "src/mkobj.c:828"

@@ -4,7 +4,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::objnam::{self, ObjView, Whose};
+use nethacked_i18n::objnam::{ObjView, Whose};
 use nethacked_i18n::{Messages, WornPhrase};
 use nethacked_types::{ItemClass, Skill};
 
@@ -29,16 +29,6 @@ impl Named {
     }
 }
 
-/// C's inventory letters: `a`-`z`, `A`-`Z`, then `#` (C `NOINVSYM`); the
-/// engine's letter is the carried index.
-fn invlet(index: usize) -> char {
-    match index {
-        0..=25 => (b'a' + index as u8) as char,
-        26..=51 => (b'A' + (index - 26) as u8) as char,
-        _ => '#',
-    }
-}
-
 impl SimulationWorld {
     /// The naming facts of `id`: the object as the hero knows it once C's
     /// naming observed it.
@@ -49,12 +39,13 @@ impl SimulationWorld {
         }
     }
 
-    /// C `killer_xname(obj)`: the name of the identified object for the
-    /// death text, in English: "a cockatrice corpse". Nothing is stored;
-    /// `killer_xname_observe` does that.
-    // C: objnam.c killer_xname
-    pub(crate) fn killer_xname(&self, id: ItemId) -> String {
-        objnam::killer_xname(&self.obj_view(id))
+    /// `obj_name` for a message whose C text calls `xname` (or `doname`, or a
+    /// form built on them): the object is observed first, as `xname_flags`
+    /// does (objnam.c:619-630).
+    // C: objnam.c xname_flags
+    pub(crate) fn obj_name_observe(&mut self, id: ItemId) -> Named {
+        self.observe_for_name(id);
+        self.obj_name(id)
     }
 
     /// `doname`'s phrase for a wielded `obj` (objnam.c:1561-1606), as if
@@ -97,21 +88,30 @@ impl SimulationWorld {
         }
     }
 
-    /// C `prinv(prefix, obj, 0)`: the inventory line of `id`, with `phrase`
-    /// in place of its own (`None`: the slots it fills).
+    /// C `prinv(prefix, obj, quan)`: the inventory line of `quan` of `id` (0:
+    /// the whole stack), with `phrase` in place of its own (`None`: the slots
+    /// it fills). A part tells the stack's total. `doname` observes the
+    /// object.
+    // C: invent.c prinv, xprname
     pub(crate) fn prinv(
-        &self,
+        &mut self,
         prefix: Option<&str>,
         id: ItemId,
         phrase: Option<WornPhrase>,
+        quan: u32,
     ) -> String {
-        let carried = self.arena.items_carried_by(self.player_id);
-        let letter = carried.iter().position(|c| *c == id).map_or('#', invlet);
+        self.observe_for_name(id);
+        let letter = self.inv_letter(id);
         let mut view = self.obj_view(id);
         if let Some(phrase) = phrase {
             view.worn = phrase;
         }
-        Messages::prinv(prefix, letter, &view, self.locale)
+        let total = view.quan;
+        if quan != 0 {
+            view.quan = quan;
+        }
+        let total = (view.quan < total).then_some(total);
+        Messages::prinv(prefix, letter, &view, total, self.locale)
     }
 }
 

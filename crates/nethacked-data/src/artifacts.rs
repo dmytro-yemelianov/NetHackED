@@ -114,6 +114,8 @@ impl Ruleset {
         item.name = def.name.clone();
         item.artifact_id = Some(a.id.clone());
         history.insert(a.id.clone());
+        // C: artifact.c artifact_exists (the turn its power is ready again)
+        item.obj.age = 0;
         item.erosion = 0;
         let spe = i32::from(item.enchantment) + i32::from(a.gen_spe);
         if (-10..10).contains(&spe) {

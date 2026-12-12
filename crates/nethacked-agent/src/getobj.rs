@@ -102,7 +102,7 @@ impl<'a> Answers<'a> {
 
 /// The hero's carried items in inventory order.
 pub(crate) fn carried_ids(w: &SimulationWorld) -> Vec<ItemId> {
-    w.arena.items_carried_by(w.player_id)
+    w.invent()
 }
 
 /// The carried item at `index`.
@@ -123,6 +123,7 @@ pub fn ask_item(
     let world = s.world();
     let loc = world.locale;
     let all = s.inventory();
+    let letters: Vec<char> = all.iter().map(|c| c.letter).collect();
     let fits: Vec<Fit> = (0..all.len()).map(|i| (q.fit)(world, i)).collect();
     let prompt = item_prompt(cmd, q, all, &fits, loc)?;
     loop {
@@ -146,7 +147,7 @@ pub fn ask_item(
             '-' => return Err(refuse(Messages::mime(q.verb, loc))),
             // The menu is the frontend's; nothing picked there asks again.
             '?' | '*' => {}
-            _ => match letter_index(letter, fits.len()) {
+            _ => match letter_index(letter, &letters) {
                 // C: `throw` with a count and no such object returns NULL
                 None if count > 0 && q.verb == "throw" => return Err(refuse("")),
                 None => answers.say(Messages::no_such_object(loc)),
@@ -240,15 +241,9 @@ fn item_prompt(
     })
 }
 
-/// The carried index of `letter` among `count` items (`#` is the first `#`).
-fn letter_index(letter: char, count: usize) -> Option<usize> {
-    let index = match letter {
-        'a'..='z' => letter as usize - 'a' as usize,
-        'A'..='Z' => letter as usize - 'A' as usize + 26,
-        '#' => 52,
-        _ => return None,
-    };
-    (index < count).then_some(index)
+/// The carried index of the object lettered `letter` (`#` is the first `#`).
+fn letter_index(letter: char, letters: &[char]) -> Option<usize> {
+    letters.iter().position(|l| *l == letter)
 }
 
 /// The letters between the brackets: `- ` first when hands are suggested,

@@ -79,15 +79,12 @@ pub(crate) fn is_shopkeeper(ruleset: &Ruleset, mon: &ActorRecord) -> bool {
 impl SimulationWorld {
     /// C `u.uhave.amulet`: the hero carries the real Amulet of Yendor.
     pub(crate) fn hero_has_amulet(&self) -> bool {
-        self.arena
-            .items_carried_by(self.player_id)
-            .into_iter()
-            .any(|iid| {
-                self.arena
-                    .items
-                    .get(iid)
-                    .is_some_and(crate::actions::items::is_real_amulet)
-            })
+        self.invent().into_iter().any(|iid| {
+            self.arena
+                .items
+                .get(iid)
+                .is_some_and(crate::actions::items::is_real_amulet)
+        })
     }
 
     pub(crate) fn hero_alignment(&self) -> Alignment {

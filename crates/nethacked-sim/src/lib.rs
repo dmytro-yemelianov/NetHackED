@@ -2,11 +2,14 @@
 
 pub mod actions;
 mod ad_effects;
+mod altar;
 pub mod attributes;
 pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
+mod difficulty;
+mod discoveries;
 pub mod eat;
 pub mod end;
 pub mod events;
@@ -15,6 +18,7 @@ mod experience;
 pub mod helpless;
 mod hunger;
 mod identify;
+mod invent;
 mod item_lifetime;
 #[cfg(all(test, feature = "oracle"))]
 mod k1_closeout_tests;
@@ -27,6 +31,7 @@ mod monster_generation;
 mod monster_turn;
 pub mod monsters;
 pub mod moveloop;
+mod naming;
 mod o_init;
 pub mod obj_classes;
 pub mod object_timers;
@@ -37,8 +42,10 @@ pub mod oracle;
 #[cfg(feature = "owner-runtime")]
 pub mod owner_persistence;
 pub mod peace;
+mod pickup;
 pub mod progress;
 pub mod props;
+pub mod question;
 mod revival_law;
 mod rng;
 mod skills;
@@ -49,6 +56,7 @@ mod uhitm;
 mod weapon;
 mod wear;
 mod wield;
+pub mod wish;
 pub mod world;
 pub mod worn;
 

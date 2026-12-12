@@ -50,7 +50,7 @@ impl SimulationWorld {
                 return;
             }
             say(events, &Messages::this_has_no_candles(&name, loc));
-            let pack = self.arena.items_carried_by(self.player_id);
+            let pack = self.invent();
             if pack.into_iter().any(|id| self.is_candle(id)) {
                 say(events, &Messages::apply_the_candles_instead(&name, loc));
             }
@@ -82,7 +82,7 @@ impl SimulationWorld {
     /// burns by itself.
     // C: part of `use_candle` (apply.c)
     pub(crate) fn use_candle(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        let pack = self.arena.items_carried_by(self.player_id);
+        let pack = self.invent();
         let mut pack = pack.into_iter();
         let holder = pack.find(|id| self.otyp(*id) == Some(K::CANDELABRUM_OF_INVOCATION));
         let spe = self.candelabrum_state.candle_count;
@@ -98,7 +98,7 @@ impl SimulationWorld {
             let line = Messages::now_has_seven_candles(&name, self.locale);
             say(events, &line);
         }
-        self.arena.destroy_item(obj);
+        self.useup(obj);
     }
 
     /// `use_lamp`: a lamp, a lantern or a candle goes on or off.

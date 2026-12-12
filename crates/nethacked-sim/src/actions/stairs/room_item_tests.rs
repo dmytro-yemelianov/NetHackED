@@ -5,7 +5,7 @@ use super::*;
 use crate::oracle::Draw;
 use nethacked_arena::ItemRecord;
 use nethacked_data::CharacterConfig;
-use nethacked_types::ItemClass;
+use nethacked_types::{Buc, ItemClass};
 
 const SPOT: (usize, usize) = (3, 4);
 

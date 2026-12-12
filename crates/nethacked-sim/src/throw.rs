@@ -9,6 +9,8 @@ mod thit;
 mod up;
 mod volley;
 
+pub(crate) use flight::throwing_weapon;
+
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::inventory::EncumbranceTier;
@@ -40,6 +42,8 @@ pub(crate) struct Shot {
     pub(crate) thrown: Option<ItemId>,
     /// C `iflags.returning_missile`.
     pub(crate) returning: bool,
+    /// C `context.objsplit`: the last part split off and its stack.
+    pub(crate) split: Option<(ItemId, ItemId)>,
 }
 
 impl Shot {
@@ -61,6 +65,7 @@ impl Shot {
             bhitpos: at,
             thrown: None,
             returning: false,
+            split: None,
         }
     }
 
@@ -108,7 +113,7 @@ impl SimulationWorld {
     /// does an unsplittable stack. Not modelled: the cursed loadstone's
     /// `corpsenm` kludge for `canletgo` (M6).
     // C: invent.c getobj (split_otmp)
-    fn getobj_split(
+    pub(crate) fn getobj_split(
         &mut self,
         obj: ItemId,
         count: Option<u32>,
@@ -253,7 +258,7 @@ impl SimulationWorld {
             return Some(vec![ActionAst::Swap, ActionAst::Fire(dir)]);
         }
         let launcher = self.find_launcher(&quiver)?;
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let idx = carried.iter().position(|c| *c == launcher)?;
         let mut queue = Vec::new();
         // not modelled: flags.pushweapon (off by default)
@@ -268,7 +273,7 @@ impl SimulationWorld {
     /// known not to be goes before one of unknown state.
     // C: dothrow.c find_launcher
     fn find_launcher(&self, ammo: &crate::weapon::WeaponObj) -> Option<ItemId> {
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let mut unknown = None; // C's oX
         for c in carried {
             let bknown = self.bknown(c);

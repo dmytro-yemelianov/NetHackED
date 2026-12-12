@@ -4,14 +4,12 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K, WornMask};
-use nethacked_i18n::objnam::{self, ObjKind};
+use nethacked_i18n::objnam;
 use nethacked_i18n::Messages;
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{ItemClass, Locale, Skill};
+use nethacked_types::{ItemClass, Skill};
 
-use crate::command::inventory_letter;
 use crate::filters::otyp;
-use crate::getobj::carried_ids;
 
 /// An object for the stack questions: its name and count.
 pub(crate) struct Named {
@@ -60,21 +58,11 @@ fn is_weptool(w: &SimulationWorld, id: ItemId) -> bool {
     class(w, id) == ItemClass::Tool && skill(w, id).is_some()
 }
 
-/// The name and count of `id` for the stack questions: what C's
-/// `simpleonames` keeps of `xname` (no own name, user's type name or state),
-/// a corpse with its species.
-// not modelled: minimal_xname's other rules, card N3 (objnam.c:1038)
+/// The name and count of `id` for the stack questions: C's `simpleonames`
+/// (objnam.c:2428), which never observes the object.
 pub(crate) fn obj_name(w: &SimulationWorld, id: ItemId) -> Named {
-    let mut view = w.obj_view(id).singular();
-    (view.oname, view.typ.uname) = (None, None);
-    (view.poisoned, view.diluted, view.bknown) = (false, false, false);
-    let name = objnam::xname(&view, Locale::En);
-    let corpse = view.typ.kind == ObjKind::Corpse;
     Named {
-        name: match view.monster.filter(|_| corpse) {
-            Some(m) => format!("{} {name}", m.name),
-            None => name,
-        },
+        name: w.simpleonames(id),
         quan: w.arena.items.get(id).map_or(0, |i| i.quantity),
     }
 }
@@ -116,8 +104,7 @@ pub(crate) fn slot_suffix(w: &SimulationWorld, id: ItemId) -> &'static str {
 
 /// The inventory letter of a carried `id`.
 pub(crate) fn letter(w: &SimulationWorld, id: ItemId) -> char {
-    let index = carried_ids(w).iter().position(|c| *c == id);
-    index.map_or('#', inventory_letter)
+    w.inv_letter(id)
 }
 
 /// C `xprname(obj, NULL, let, dot, 0, 0)`: "x - <doname>", with C's

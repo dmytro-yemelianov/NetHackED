@@ -73,10 +73,18 @@ impl SimulationWorld {
             return events;
         }
         let wep = self.splitobj(obj, count);
-        // finish_splitting; goto wielding
+        self.finish_splitting(wep, &mut events);
         let time = self.wielding(Some(wep), &mut events);
         self.end_wield(time);
         events
+    }
+
+    /// C `finish_splitting(obj)`: an object split off a stack gets its own
+    /// letter.
+    // C: wield.c finish_splitting
+    fn finish_splitting(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.freeinv(obj);
+        self.addinv_nomerge(obj, events);
     }
 
     fn end_wield(&mut self, time: bool) {
@@ -164,7 +172,7 @@ impl SimulationWorld {
             return false;
         }
         if self.will_weld(wep) {
-            let name = self.obj_name(wep);
+            let name = self.obj_name_observe(wep);
             let line = Messages::welds_itself(name.obj(), name.whose(), obj.bimanual, self.locale);
             say(events, &line);
             self.set_bknown(wep, true);
@@ -172,7 +180,7 @@ impl SimulationWorld {
             if obj.otyp == Some(K::AKLYS) {
                 say(events, Messages::secure_the_tether(self.locale));
             }
-            let line = self.prinv(None, wep, Some(self.wep_phrase(&obj)));
+            let line = self.prinv(None, wep, Some(self.wep_phrase(&obj)), 0);
             say(events, &line);
         }
         self.setuwep(Some(wep));
@@ -220,12 +228,12 @@ impl SimulationWorld {
 
     /// C `weldmsg(obj)`: "Your long sword is welded to your hand!".
     // C: wield.c weldmsg
-    pub(crate) fn weldmsg(&self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
+    pub(crate) fn weldmsg(&mut self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
         let Some(id) = obj else {
             return;
         };
         let bimanual = self.bimanual(obj);
-        let name = self.obj_name(id);
+        let name = self.obj_name_observe(id);
         let line = Messages::welded_to_hand(name.obj(), name.whose(), bimanual, self.locale);
         say(events, &line);
     }
@@ -253,7 +261,7 @@ impl SimulationWorld {
             events,
             &Messages::wield_corpse_bare_handed(&name, self.locale),
         );
-        let killer = format!("wielding {} bare-handed", self.killer_xname(id));
+        let killer = format!("wielding {} bare-handed", self.killer_xname_observe(id));
         self.instapetrify_wielded(&killer, events);
         true
     }
@@ -312,10 +320,7 @@ impl SimulationWorld {
 
     /// The slot id of the carried item `idx`, if any.
     pub(crate) fn carried_at(&self, idx: usize) -> Option<SlotId> {
-        self.arena
-            .items_carried_by(self.player_id)
-            .get(idx)
-            .copied()
+        self.invent().get(idx).copied()
     }
 }
 

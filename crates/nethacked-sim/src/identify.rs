@@ -70,12 +70,20 @@ impl SimulationWorld {
     pub fn identify(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
         self.fully_identify_obj(id);
         let phrase = self.slot_phrase(id);
-        say(events, &self.prinv(None, id, Some(phrase)));
+        say(events, &self.prinv(None, id, Some(phrase), 0));
     }
 
     /// Whether the hero has something left to learn of the object.
     // C: objnam.c not_fully_identified
     pub fn not_fully_identified(&self, id: ItemId) -> bool {
+        let dknown = self.arena.items.get(id).is_some_and(|o| o.obj.dknown);
+        self.not_fully_identified_at(id, dknown)
+    }
+
+    /// [`Self::not_fully_identified`] of an object whose `dknown` is given:
+    /// C `xname` observes the object first and asks this after.
+    // C: objnam.c not_fully_identified
+    pub(crate) fn not_fully_identified_at(&self, id: ItemId, dknown: bool) -> bool {
         let Some(item) = self.arena.items.get(id) else {
             return false;
         };
@@ -86,7 +94,7 @@ impl SimulationWorld {
         let (otyp, obj) = (self.otyp(id), &item.obj);
         let name_known = self.obj_idx(id).is_none_or(|i| self.oc_name_known_at(i));
         let bknown = obj.bknown || otyp == Some(K::SCR_MAIL);
-        if !obj.known || !obj.dknown || !bknown || !name_known {
+        if !obj.known || !dknown || !bknown || !name_known {
             return true;
         }
         let contents = otyp.is_some_and(|k| is_container(k) || k == K::STATUE);
@@ -105,7 +113,7 @@ impl SimulationWorld {
 
     /// The hero's objects that are not fully identified, in pack order.
     fn unidentified_pack(&self) -> Vec<ItemId> {
-        let mut pack = self.arena.items_carried_by(self.player_id);
+        let mut pack = self.invent();
         pack.retain(|id| self.not_fully_identified(*id));
         pack
     }
@@ -136,7 +144,7 @@ impl SimulationWorld {
         } else if id_limit == 0 || id_limit >= unid_cnt {
             // identify everything
             // each object is tested in its turn: its type may be known by then
-            for id in self.arena.items_carried_by(self.player_id) {
+            for id in self.invent() {
                 if self.not_fully_identified(id) {
                     self.identify(id, events);
                 }
@@ -158,7 +166,7 @@ impl SimulationWorld {
         }
         let cleric = self.role_named("Priest");
         let archeologist = self.role_id == Some(nethacked_data::RoleId::Archaeologist);
-        for id in self.arena.items_carried_by(self.player_id) {
+        for id in self.invent() {
             let item = &self.arena.items[id];
             if item.obj.dknown
                 && (item.obj.bknown || !cleric)
@@ -171,7 +179,7 @@ impl SimulationWorld {
             if cleric {
                 self.arena.items[id].obj.bknown = true;
             }
-            // not modelled: addinv_core2 (K1)
+            self.addinv_core2(id);
         }
     }
 
@@ -183,7 +191,7 @@ impl SimulationWorld {
         if how == EndHow::Panicked {
             return;
         }
-        let pack = self.arena.items_carried_by(self.player_id);
+        let pack = self.invent();
         for &id in &pack {
             self.disclose(id);
             self.set_cknown_lknown(id);

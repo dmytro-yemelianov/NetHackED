@@ -21,6 +21,8 @@ const MAXULEV: u32 = 30;
 pub(crate) struct SkillLine {
     pub(crate) text: String,
     pub(crate) skill: Option<Skill>,
+    /// C `add_menu_heading`: a range's name, nothing else.
+    pub(crate) heading: bool,
 }
 
 impl AgentSession {
@@ -54,7 +56,7 @@ impl AgentSession {
                     Some(_) => letters.next().map(String::from).unwrap_or_default(),
                     None => String::new(),
                 },
-                heading: l.skill.is_none(),
+                heading: l.heading,
             })
             .collect();
         match answer {
@@ -106,7 +108,11 @@ fn enhance_lines(w: &SimulationWorld) -> Vec<SkillLine> {
     let maxxed = shown()
         .filter(|s| flagged(s) && peaked_skill(tree, *s))
         .count();
-    let text = |text: String| SkillLine { text, skill: None };
+    let text = |text: String| SkillLine {
+        text,
+        skill: None,
+        heading: false,
+    };
     let mut lines = Vec::new();
     if eventually > 0 {
         let level = w.arena.actors.get(w.player_id).map_or(1, |p| p.level);
@@ -144,6 +150,7 @@ pub(crate) fn skill_lines(w: &SimulationWorld, selectable: bool) -> Vec<SkillLin
         lines.push(SkillLine {
             text: Messages::skill_range(pass, loc).into(),
             skill: None,
+            heading: true,
         });
         for skill in range.iter().copied().filter(|s| !tree.restricted(*s)) {
             let advance = selectable && can_advance(tree, skill);
@@ -152,6 +159,7 @@ pub(crate) fn skill_lines(w: &SimulationWorld, selectable: bool) -> Vec<SkillLin
             lines.push(SkillLine {
                 text: Messages::skill_row(prefix, name(skill), longest, level),
                 skill: advance.then_some(skill),
+                heading: false,
             });
         }
     }

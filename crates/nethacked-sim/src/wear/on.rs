@@ -275,18 +275,19 @@ impl SimulationWorld {
     /// C `on_msg(otmp)`: a ring or an amulet shows its inventory line, other
     /// things "You are now wearing <it>."
     // C: do_wear.c on_msg
-    pub(crate) fn on_msg(&self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn on_msg(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let mask = self.worn.owornmask(otmp);
         // C flags.verbose holds: eyewear is not listed here
         if mask.intersects(WornMask::W_RING | WornMask::W_AMUL) {
             // C invent.c prinv: one port, given doname's slot phrase
-            say(
-                events,
-                &self.prinv(None, otmp, Some(self.slot_phrase(otmp))),
-            );
+            let phrase = self.slot_phrase(otmp);
+            let line = self.prinv(None, otmp, Some(phrase), 0);
+            say(events, &line);
             return;
         }
         let towel = self.otyp(otmp) == Some(K::TOWEL);
+        // xname (do_wear.c:91) names it
+        self.observe_for_name(otmp);
         say(
             events,
             &Messages::now_wearing(&self.an_xname(otmp), towel, self.locale),

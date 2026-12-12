@@ -578,7 +578,7 @@ M3 left a `(M4)` marker wherever C learns something about an object. This task p
 - [ ] `ini_inv_adjust_obj` (u_init.c:1208) sets what C sets: `known` for types that use it; `dknown`, `bknown` and `rknown`; for containers `cknown` and `lknown`, and no trap; not cursed; the quantity; a ring's enchantment; the weight.
 - [ ] **Kit ids and F26.** C makes the kit after the level (`newgame`, allmain.c:807 and allmain.c:816), which contradicts F26 as written. Compare each kit object's `o_id` with the trace, starting the counter from the step mark's `ident`. Report whether F26 is closed or a real difference remains (the monsters' draws, G1, are one known source).
 - [ ] Room loot: the product path is `roll_room_object_with_artifacts` (`actions/stairs.rs:38`, called at `stairs.rs:843`); `roll_room_object` is `#[cfg(test)]` (`stairs.rs:21`). The product path and its callers call `mkobj`. The data crate's `mkobj_kind` and `initialize_supported_fields` lose their sim callers (Z1 deletes them).
-- [ ] **Other creation sites in `actions/stairs.rs`** (boulders, prizes, the Bell, the Amulet; `git grep -n create_item_record crates/nethacked-sim/src/actions/stairs.rs`) go through `mksobj` with `init` false, as C's level code makes them, so they have C's knowledge bits and take the id draw. X3 does the other files.
+- [ ] **Other creation sites in `actions/stairs.rs`** (boulders, prizes, the Bell, the Amulet; `git grep -n create_item_record crates/nethacked-sim/src/actions/stairs.rs`) go through `mksobj` with `init` true, as C's level code makes them, so they have C's knowledge bits, take the id draw and have their random state: `create_object` (sp_lev.c:2212, `mksobj_at(o->id, x, y, TRUE, !named)`: an artifact is allowed when the script gives no name) for what a level script places, and `mongets` (makemon.c:2187, `mksobj(otyp, TRUE, FALSE)`) for the Bell, the Candelabrum and the Amulet, which C gives to a monster. X3 does the other files.
 - [ ] Leave X1's stub calls in `u_init.rs` as they are.
 - [ ] Tests (`kit_tests.rs`):
   - replay the kit steps of every `startup-valkyrie` and `startup-wizard` trace: the kit, the money, then `init_attr`, `vary_init_attr` and `u_init_carry_attr_boost` (u_init.c:1390-1392; the engine runs them in `u_init`, `experience.rs:46`) in C's order; the tape is used up exactly (a draw order that differs from C's is reported as a finding), and each pack object's fields equal the probe lines;
@@ -627,7 +627,7 @@ The full tasks are in *Wave 2 tasks* below: X2, X3, F2, A4, K1 to K3, Q1, Q2, D1
 |---|---|---|---|
 | A1 | Opus | What C decides in `I`, `C` and `#name`: `dotypeinv`, `this_type_only`, `docallcmd`, `name_ok`, `call_ok`, `name_from_player` (390 C lines); the class question of the `` ` `` list. C's `C` menu (`docallcmd`, do_name.c:499-548) has six rows: `m` a monster (M5), `i` and `o` an object in the pack or its type (only with a non-empty pack), `f` a floor object's type, `d` a type on the discoveries list, `a` a level annotation (it runs `donamelevel`, dungeon.c:2571; M8, with `#overview`). The engine's menu omits `m` and `a` with `// not modelled` notes | D1, D2, V1 |
 | A2 | Opus | What C decides in pickup, drop by count, `#adjust`, the wish prompt and the identify menu: `query_objlist`, `query_category` and their class helpers, `adjust_ok` (645 C lines); `bknown` in the existing filters | K3, V2, Q2, D3 |
-| A3 | Sonnet | Wiring: `inventory()` and the GraphQL fields built from the engine's lines; the end-of-game disclosure calls I2's pack identification; menu headings; fixtures; the old naming copy in `crates/nethacked-agent/src/naming.rs` becomes calls | A2 |
+| A3 | Sonnet | Wiring: `inventory()` and the GraphQL fields built from the engine's lines; the end-of-game disclosure calls I2's pack identification; menu headings; fixtures; the old naming copy in `crates/nethacked-agent/src/naming.rs` becomes calls. These rows still print the true name (GR1): `item_line` in `command.rs`, the disclosure in `ending.rs`, the item rows in `graphql.rs` and in `crates/nethacked-wasm/src/lib.rs` (`name`, `display_name`). The discoveries rows reach every client with their `ObjIdx`, and wasm's `step` takes a position for `call_floor` | A2 |
 | T1 · W1 | Sonnet | Draw the lists, menus and prompts; page a long menu; the terminal's help rows for `\` and the backtick (A0 rebound the keys: Owner answer 3, and Open owner question D for the turn counter's key). Live checks stage each identification state with `stage` (an unknown look, a known BUC, known charges, a stack), never a scratch save | A3 |
 | Y1 | Sonnet | Ukrainian words for the 255 looks and the kit names of F30 (Owner answer 2) | gate 2 |
 | Z1 | Sonnet | Delete what nothing calls: the data crate's generator and `ItemInitProfile`, the pack key `initialization` (from `ItemDef`, the wire format, the schema and the docs; the pack parser rejects unknown keys, and there is no backward compatibility: owner answer 5), the old `parse_wish`, the unused lattice in `crates/nethacked-core/src/identification.rs` | A3 |
@@ -649,6 +649,13 @@ The full tasks are in *Wave 2 tasks* below: X2, X3, F2, A4, K1 to K3, Q1, Q2, D1
 ## Wave 2 tasks
 
 P2 writes these from the C source and the code of wave 1's lanes (2026-12-12). At gate 1 the orchestrator checks each signature against the merged tree and adds wave 1's handoffs and the gate review's findings.
+
+From gate 1's review (GR1), for every task below:
+
+- No text shows the true name (`item.name`) of an object whose type the hero does not know. A line takes its name from the form its C call uses (`doname`, `yname`, `simpleonames`, ...), in the observing variant where C's call observes. The tests `no_true_names_tests.rs` (engine) and `look_unknown_names.rs` (agent) walk every unknown type; a task that adds an action on an object adds it to the first one.
+- An effect learns its type only inside C's own branch. Read the condition around `makeknown`, `learnscroll` and `exercise`, not only the call.
+- `init` and `artif` of each `mksobj` call come from that C call, site by site.
+- A replay compares C's lines as they are. A filter, a skipped `ask` or an ignored draw stands in one visible list in the test, with the card that removes it.
 
 ### Task X2: Seams for wave 2 (Sonnet, lane `sim`, right after gate 1)
 
@@ -781,6 +788,7 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 - [ ] A question in the middle keeps the rest of the picks in `PendingQuestion::Lift`; the answer goes on with them, and quit ends the loop.
 - [ ] `PickUp` with no list keeps `next_pickup`'s choice until A2 gives the frontends C's menu. The class questions of the old style interface and autopickup are `// not modelled`.
 - [ ] The whole list is one turn, as in C.
+- [ ] "Pick up what?" leaves the list `NOT_ASKED_YET` in `crates/nethacked-agent/tests/names_events_asks.rs` when a frontend asks it (A2); until then the entry names A2, not K3.
 - [ ] Tests: `picks_survive_the_index_shift`; `quit_in_the_middle_keeps_the_rest_on_the_floor`; `a_list_takes_one_turn`; `an_index_out_of_range_takes_no_time`.
 
 ### Task Q1: The wish parser (Opus, lane `wish`, after X2)
@@ -881,7 +889,7 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 - [ ] `namefloorobj` (do_name.c:679): X1b's position, the hero's square when there is none; a remembered object elsewhere comes from the level memory; C's four answers in C's order, the hallucinated one first.
 - [ ] `rename_disco` (o_init.c:1131): the callable part of D1's list under its class headings, without relics and venom.
 - [ ] `trycall`: asks through `PendingQuestion`; X2's variant `Call` carries the type. I3 left three marked places for it: a scroll and a potion in `identify/by_use.rs`, and the amulet of change in `wear/amulet.rs`.
-- [ ] The four actions `CallType`, `NameItem`, `CallFloor` and `RenameDiscovery` leave the not-yet line. They take no time.
+- [ ] The four actions `CallType`, `NameItem`, `CallFloor` and `RenameDiscovery` leave the not-yet line. They take no time. `RenameDiscovery` takes the `ObjIdx` that D1's row carries; A3 gives clients that number with the row.
 - [ ] Tests (`naming_tests.rs`):
   - `a_called_type_shows_its_name_everywhere`: the pack, the floor and the discoveries list;
   - `an_empty_name_clears_it`; `a_known_type_cannot_be_called`; `yendor_cannot_be_called`;

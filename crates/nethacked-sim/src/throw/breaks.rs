@@ -84,6 +84,16 @@ impl SimulationWorld {
         let Some(o) = self.weapon_obj(obj) else {
             return;
         };
+        // only the "shatters" lines name it, by Doname2 (dothrow.c:2637)
+        let shatters = in_view
+            && (o.class == ItemClass::Potion
+                || !matches!(
+                    o.otyp,
+                    Some(K::EGG | K::MELON | K::CREAM_PIE | K::ACID_VENOM | K::BLINDING_VENOM)
+                ));
+        if shatters {
+            self.observe_for_name(obj);
+        }
         let name = self.obj_name(obj);
         let line = match (o.class, o.otyp) {
             (ItemClass::Potion, _) if !in_view => BreakLine::HearShatter,

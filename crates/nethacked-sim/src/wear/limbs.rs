@@ -7,6 +7,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::peace::{adjalign, alignlim};
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL, TIMEOUT};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop, RoleId, WornMask};
+use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::Messages;
 use nethacked_types::{Alignment, ItemClass};
 
@@ -252,6 +253,8 @@ impl SimulationWorld {
     fn dunce_cap_on(&mut self, uarmh: ItemId, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
         if !self.is_cursed(uarmh) {
+            // Tobjnam (do_wear.c:478, 480) names it, blind or not
+            self.observe_for_name(uarmh);
             let text = Messages::dunce_cap_curses(&self.the_xname(uarmh), self.blind(), loc);
             say(events, &text);
             // C curse(uarmh): a helm is no coin, light, bag, figurine or book
@@ -423,13 +426,16 @@ impl SimulationWorld {
             m.id == Some(MonsterSpeciesId::COCKATRICE)
                 || m.id == Some(MonsterSpeciesId::CHICKATRICE)
         });
-        let name = species.map_or(String::new(), |m| m.name.clone());
         if !petrifies || self.stone_resistance() {
             return;
         }
         let gloves = how.filter(|h| self.worn_gloves_kind(*h));
-        // C corpse_xname(obj, NULL, CXN_ARTICLE)
-        let corpse = Messages::corpse_an(&name, self.locale);
+        // C corpse_xname(obj, NULL, CXN_ARTICLE) (do_wear.c:625)
+        let article = Cxn {
+            article: true,
+            ..Cxn::default()
+        };
+        let corpse = self.corpse_xname(obj, "", article);
         say(
             events,
             &Messages::wielding_corpse_bare(gloves.is_some(), &corpse, self.locale),
@@ -439,13 +445,14 @@ impl SimulationWorld {
                 let verb = if voluntary { "removing" } else { "losing" };
                 let what = match gloves {
                     Some(g) => self.gloves_simple_name(Some(g)).to_string(),
-                    None => self.xname(h).replacen("set of ", "", 1),
+                    // strsubst(simpleonames(how), "set of ", "") (do_wear.c:632)
+                    None => self.simpleonames(h).replacen("set of ", "", 1),
                 };
                 format!("{verb} {what}")
             }
             None => "resistance timing out".to_string(),
         };
-        let killer = format!("{hbuf} while wielding {}", self.killer_xname(obj));
+        let killer = format!("{hbuf} while wielding {}", self.killer_xname_observe(obj));
         self.instapetrify(&killer, events);
         if !self.stone_resistance() {
             self.remove_worn_item(obj, events);

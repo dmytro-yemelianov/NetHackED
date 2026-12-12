@@ -134,12 +134,7 @@ fn discover_by_use_replays_the_trace() {
     }
     assert_eq!(w.tape_left(), 0, "C draws Rust did not make");
 
-    // how the rings' names show their enchantment is the naming tests' business
-    let plain = |l: Vec<String>| -> Vec<String> {
-        let strip = |m: String| m.replace("+2 ", "").replace("+1 ", "");
-        l.into_iter().map(strip).collect()
-    };
-    assert_eq!(plain(lines(&events)), plain(oracle::messages(&t)));
+    assert_eq!(lines(&events), oracle::messages(&t));
 
     let known = |k| w.oc_name_known(k);
     let last = discoveries(&t, 2);

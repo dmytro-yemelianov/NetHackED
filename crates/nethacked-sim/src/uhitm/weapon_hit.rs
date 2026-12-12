@@ -74,7 +74,7 @@ impl SimulationWorld {
         let more_than_1 = obj.quan > 1;
         let mon = self.actor_at(mon_at).and_then(|m| self.arena.actors.get(m));
         let target = mon.map_or_else(|| "it".to_string(), |m| self.mon_nam(m));
-        let name = self.obj_name(obj.id);
+        let name = self.obj_name_observe(obj.id);
         let line = nethacked_i18n::Messages::boomerang_splinters(
             &target,
             more_than_1,

@@ -59,3 +59,34 @@ pub fn exit_branch(bc: BranchCoord) -> Option<BranchCoord> {
         None
     }
 }
+
+/// C `depth(lev)`: how many levels below the surface the `level`-th level of
+/// branch `b` lies, counted from the branch's entry. Not modelled (M6): the
+/// branches' places of this game, so the entries are
+/// [`branch_entrance_depth`]'s; and the ways into the towers, the Rogue level
+/// and Fort Ludios, which no stairs of the engine lead to.
+// C: dungeon.c depth
+// C: dungeon.c init_dungeon_set_depth
+pub const fn level_depth(b: BranchId, level: usize) -> i32 {
+    let (from, level) = (branch_entrance_depth(b), level as i32);
+    match b {
+        BranchId::DungeonsOfDoom | BranchId::RogueLevel => level,
+        // a stair down
+        BranchId::GnomishMines | BranchId::Gehennom => from as i32 + level,
+        // a portal stays on its depth
+        BranchId::Quest | BranchId::FortLudios => from as i32 + level - 1,
+        // a stair up, and up again
+        BranchId::Sokoban => from as i32 - level,
+        // the towers are entered from Gehennom
+        BranchId::WizardsTower => level_depth(BranchId::Gehennom, from) + level - 1,
+        BranchId::VladsTower => level_depth(BranchId::Gehennom, from) - level,
+        // above the surface: Earth at -1, and the Astral Plane at the top
+        BranchId::AstralPlane => level - 6,
+    }
+}
+
+/// C `builds_up(lev)`: whether the hero climbs from the branch's entry.
+// C: dungeon.c builds_up
+pub const fn builds_up(b: BranchId) -> bool {
+    matches!(b, BranchId::Sokoban | BranchId::VladsTower)
+}

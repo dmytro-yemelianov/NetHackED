@@ -50,6 +50,9 @@ Unaware = { rust = "self.unaware()", type = "bool", seen = "crates/nethacked-sim
 "objects[]" = { rust = "{0}", type = "struct objclass", args = ["int"], seen = "crates/nethacked-data/src/items.rs ObjIdx" }
 "go.oclass_prob_totals[]" = { rust = "self.oclass_prob_total({0})", args = ["itemclass"], seen = "crates/nethacked-sim/src/obj_classes.rs oclass_prob_total" }
 "svc.context.ident" = { rust = "self.ident", place = true, seen = "crates/nethacked-sim/src/world.rs ident" }
+"gl.lastinvnr" = { rust = "self.lastinvnr", place = true, seen = "crates/nethacked-sim/src/world.rs lastinvnr" }
+"gp.pickup_encumbrance" = { rust = "self.pickup_encumbrance", place = true, seen = "crates/nethacked-sim/src/world.rs pickup_encumbrance" }
+"flags.discosort" = { rust = "self.discosort", place = true, seen = "crates/nethacked-sim/src/world.rs discosort" }
 # Time and the turn loop
 "svm.moves" = { rust = "self.scheduler.turn", place = true, seen = "crates/nethacked-sim/src/exercise.rs turn" }
 "svc.context.seer_turn" = { rust = "self.moveloop.seer_turn", place = true, seen = "crates/nethacked-sim/src/moveloop.rs seer_turn" }
@@ -230,6 +233,9 @@ odiluted = { rust = "self.arena.items[{0}].obj.odiluted", type = "bool", place =
 obroken = { rust = "self.arena.items[{0}].obj.obroken", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs obroken" }
 lamplit = { rust = "self.arena.items[{0}].obj.lamplit", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs lamplit" }
 invlet = { rust = "self.arena.items[{0}].obj.invlet", place = true, seen = "crates/nethacked-arena/src/obj_state.rs invlet" }
+how_lost = { rust = "self.arena.items[{0}].obj.how_lost", place = true, seen = "crates/nethacked-arena/src/obj_state.rs how_lost" }
+pickup_prev = { rust = "self.arena.items[{0}].obj.pickup_prev", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs pickup_prev" }
+wishedfor = { rust = "self.arena.items[{0}].obj.wishedfor", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs wishedfor" }
 
 [field."struct objclass"]
 # C `objects[i]` (the engine's ObjClasses rows by C index, X1; the generated rows for the immutable fields)

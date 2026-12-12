@@ -58,7 +58,7 @@ struct Around<'e> {
 
 fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String> {
     let is =
-        |line: Option<&str>, template: String| line.is_some_and(|l| matches_template(l, &template));
+        |line: Option<&str>, template: String| line.is_some_and(|l| matches_shape(l, &template));
     let missile = &ObjView::plain(SENT_A, 1);
     match ev {
         GameEvent::LogMessage { text } => Some(text.clone()),
@@ -93,6 +93,18 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
 /// lookup returns an unknown name unchanged).
 const SENT_A: &str = "\u{1}";
 const SENT_B: &str = "\u{2}";
+
+/// [`matches_template`] for a template that starts with C's `The()`: that
+/// article is left off a proper name ("Sting hits the jackal."), so a line
+/// that starts with a capital instead of "The " is a proper name's.
+fn matches_shape(text: &str, template: &str) -> bool {
+    match template.strip_prefix("The ") {
+        Some(bare) if !text.starts_with("The ") && text.starts_with(char::is_uppercase) => {
+            matches_template(text, bare)
+        }
+        _ => matches_template(text, template),
+    }
+}
 
 /// True when `text` is `template` with its name placeholders filled in: the
 /// fixed parts before, between and after the names all match, in order.

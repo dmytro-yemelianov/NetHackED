@@ -44,6 +44,21 @@ struct Stage {
     skills: Option<serde_json::Map<String, serde_json::Value>>,
     hp: Option<u32>,
     level: Option<u32>,
+    question: Option<StageQuestion>,
+}
+
+/// A staged pending question. `kind` picks the engine's variant, so the
+/// transports see each way of answering: `lift` (yes/no/quit), `identify`
+/// (menu of the carried `items`, by index), `wish` and `call` (a line).
+/// `prompt` is the test's own text; the cards that ask for real use the
+/// engine's.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StageQuestion {
+    kind: String,
+    prompt: String,
+    #[serde(default)]
+    items: Vec<usize>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -169,6 +184,9 @@ impl AgentSession {
         name: &str,
         args: &crate::commands::ActionArgs,
     ) -> Result<nethacked_sim::ActionAst, String> {
+        if let Some(action) = self.answer_action(name, args.text.as_deref()) {
+            return action;
+        }
         let carried = crate::getobj::carried_ids(self.world());
         let args = crate::commands::m3::with_item_token(&carried, name, args)?;
         crate::commands::parse_action(name, &args)
@@ -204,6 +222,16 @@ impl AgentSession {
         }
         for p in &st.intrinsics {
             parse_prop(&p.prop)?;
+        }
+        if let Some(q) = &st.question {
+            if !["lift", "identify", "wish", "call"].contains(&q.kind.as_str()) {
+                return Err(format!("unknown question kind '{}'", q.kind));
+            }
+            // the staged items join the pack before the question is built
+            let pack = crate::getobj::carried_ids(w).len() + st.items.len();
+            if q.kind != "wish" && pack == 0 || q.items.iter().any(|i| *i >= pack) {
+                return Err("a staged question names an item that is not carried".into());
+            }
         }
         let here = self.player_coord().ok_or("no hero")?;
         let mut taken: Vec<Coord> = Vec::new();
@@ -255,8 +283,58 @@ impl AgentSession {
             add_monster(w, m)?;
         }
         w.update_memory();
+        if let Some(q) = &st.question {
+            self.world_mut().pending = Some(self.question_of(q)?);
+        }
         self.last_events.clear();
         Ok(())
+    }
+
+    /// The pending question a staged one stands for, built once the staged
+    /// items are carried: `items` index the pack as it then is.
+    fn question_of(
+        &self,
+        q: &StageQuestion,
+    ) -> Result<nethacked_sim::question::PendingQuestion, String> {
+        use nethacked_sim::question::{PendingQuestion, QuestionRow};
+        let w = self.world();
+        let pack = crate::getobj::carried_ids(w);
+        let prompt = q.prompt.clone();
+        let first = |pack: &[nethacked_arena::ItemId]| {
+            pack.first()
+                .copied()
+                .ok_or_else(|| "a staged question needs a carried item".to_string())
+        };
+        Ok(match q.kind.as_str() {
+            "lift" => PendingQuestion::Lift {
+                item: first(&pack)?,
+                count: 1,
+                prompt,
+            },
+            "wish" => PendingQuestion::Wish { tries: 0, prompt },
+            "call" => PendingQuestion::Call {
+                item: first(&pack)?,
+                prompt,
+            },
+            "identify" => {
+                let mut rows = Vec::new();
+                for i in &q.items {
+                    let id = *pack.get(*i).ok_or_else(|| format!("no carried item {i}"))?;
+                    let rec = w.arena.items.get(id).ok_or("no such item")?;
+                    rows.push(QuestionRow {
+                        item: id,
+                        letter: w.inv_letter(id),
+                        text: crate::command::item_line(w, id, rec),
+                    });
+                }
+                PendingQuestion::Identify {
+                    remaining: rows.len() as u32,
+                    rows,
+                    prompt,
+                }
+            }
+            other => return Err(format!("unknown question kind '{other}'")),
+        })
     }
 }
 
@@ -285,10 +363,12 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
     for (set, bit) in flags {
         *bit = set.unwrap_or(*bit);
     }
-    if let (Some(known), Some(kind)) = (it.type_known, w.ruleset.item(&name).and_then(|d| d.id)) {
-        w.set_oc_name_known(kind, known);
+    // the staged state knows the type unless the item says it does not
+    if let Some(kind) = w.ruleset.item(&name).and_then(|d| d.id) {
+        w.set_oc_name_known(kind, it.type_known.unwrap_or(true));
     }
     let id = w.arena.spawn_item(rec);
+    w.assigninvlet(id);
     let don = |w: &mut SimulationWorld, hand| {
         w.don_for_staging(id, hand)
             .map_err(|e| format!("{}: {e}", it.name))

@@ -33,26 +33,30 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | G1 | mkobj | Opus | done | a3321f8 | batch Mkobj (G1→G2→G3); mksobj |
 | G2 | mkobj | Opus | done | bf73b29 | batch Mkobj; mkobj, containers |
 | G3 | mkobj | Opus | done | b7ee662 | batch Mkobj; kit and room loot (closes F25, F26); fills the `grownups` seam next |
-| Gate 1 |  |  | todo |  | merge · regen · F1 · goldens · check-all · Cw · CI · review GR1 · P2 |
+| Gate 1 |  |  | done | e895c61 | tag `m4-gate-1` · check-all 28/28 (2,067 tests) · CI green · goldens: all 16 moved, causes proven (I1, G3, N2) · Cw ada2628 · review GR1: 26 confirmed, 0 refuted |
+| GR1-a | ident | Opus | running |  | batch Repair; reading, potions, recharge, blindness; no line shows an unknown type's true name (GR1-5 to 12) |
+| GR1-b | grammar | Opus | done | ab9a495 | batch Repair; fixed-place objects with `init`, `level_difficulty`, artifact age, glob and artifact names (GR1-2, 3, 15 to 19) |
+| GR1-c | agent | Sonnet | done | 09bc7fe | look and farlook by the look, one line per throw, API texts, test gaps (GR1-1, 4, 13, 14, 21 to 26) |
 | F1 | main | Sonnet | done | 3e2939c | gate 1 joins, 13 test files, `m4_gate1.rs`; found two engine defects (next two rows) |
 | F1-a | sim | Sonnet | done | b5c8ac8 | the arena keeps its free slots across a save |
-| F1-b | ident | Opus | running |  | batch Repair; `exerper` status checks, the fumble boots, the drop line by `doname` |
+| F1-b | ident | Opus | done | 7dad1cb | batch Repair; `exerper` status checks, the fumble boots, the drop line by `doname` |
 | P2 |  | orchestrator | done |  | wave 2 tasks: X2, A4 and ten Opus cards (72 C functions, 5,507 lines); review next, corrected at gate 1 |
-| X2 | sim | Sonnet | running |  | seams for wave 2; started before gate 1 closed (needs only merged code) |
-| F2 | names | Sonnet | running |  | callers that observe; started before gate 1 closed |
-| T-Pc | tools | Sonnet | running |  | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
-| A4 | agent | Sonnet | todo | | pending-question wiring in every frontend, after X2's commit |
-| X3 | sim | Sonnet | todo |  | batch Creation sites; after X2 |
-| K1 | stacks | Opus | todo |  | batch Stacks (K1→K2→K3); after X2 |
-| K2 | stacks | Opus | todo |  | batch Stacks |
-| K3 | stacks | Opus | todo |  | batch Stacks |
-| Q1 | wish | Opus | todo |  | batch Wish; after X2 |
-| Q2 | wish | Opus | todo |  | batch Wish 2; after Wish and K1's commit |
+| X2 | sim | Sonnet | done | 389a718 | seams for wave 2; started before gate 1 closed (needs only merged code) |
+| F2 | names | Sonnet | done | 6082246 | callers that observe; started before gate 1 closed |
+| T-Pc | tools | Sonnet | done | 9f14399 | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
+| A4 | agent | Sonnet | done | f523fd1 | pending-question wiring in every frontend, after X2's commit |
+| O5 | oracle | Sonnet | done | e7b4bb4 | F66, F67 and F69 reproduced in C 5.0 and unchanged upstream; three reports drafted, none sent |
+| X3 | sim | Sonnet | running |  | batch Creation sites; after X2 |
+| K1 | stacks | Opus | done | 906a77a | batch Stacks (K1→K2→K3); after X2 |
+| K2 | stacks | Opus | running |  | batch Stacks |
+| K3 | stacks | Opus | running |  | batch Stacks |
+| Q1 | wish | Opus | done | 96f4110 | batch Wish; after X2 |
+| Q2 | wish | Opus | running |  | batch Wish 2; after Wish and K1's commit |
 | D1 | ident | Opus | todo |  | batch Lists (D1→D2→D3); after X2 |
 | D2 | ident | Opus | todo |  | batch Lists |
 | D3 | ident | Opus | todo |  | batch Lists |
-| V1 | invent | Opus | todo |  | batch Invent (V1→V2); after K1's commit |
-| V2 | invent | Opus | todo |  | batch Invent |
+| V1 | invent | Opus | running |  | batch Invent (V1→V2); after K1's commit |
+| V2 | invent | Opus | running |  | batch Invent |
 | Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
 | P3 |  | orchestrator | todo |  | wave 3 tasks, while wave 2 runs |
 | A1 | agent | Opus | todo |  | batch Commands (A1→A2); after gate 2 |

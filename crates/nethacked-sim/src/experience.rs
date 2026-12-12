@@ -412,7 +412,7 @@ impl SimulationWorld {
     }
 
     fn carries_real_amulet(&self) -> bool {
-        let items = self.arena.items_carried_by(self.player_id);
+        let items = self.invent();
         let mut items = items.iter().filter_map(|&id| self.arena.items.get(id));
         items.any(crate::actions::items::is_real_amulet)
     }

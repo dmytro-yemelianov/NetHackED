@@ -59,6 +59,10 @@ archive. The reasons are in
    minutes: run your slice's tests (`--test <file>` or a name filter), not the
    whole workspace. Where the card names a longer command, run it with
    `run_in_background` and wait for the notice.
+   Stop only what you started, by its task id or PID. Never `pkill`, `killall`
+   or a kill by name: other lanes and other projects run the same commands on
+   this machine (2026-12-12: one `pkill -f 'cargo test'` ended a check here and
+   test runs of another project).
 5. Work only in your worktree and only on files your lane owns. Never edit the
    parity tables, `docs/status.md` or, outside the engine lane, `Cargo.lock`.
 6. Commit in your worktree. Do not push. Do not call the portfolio hub and do
@@ -115,7 +119,7 @@ archive. The reasons are in
   --all-targets -- -D warnings` for each crate it touched.
 - Full gate: CI, once per wave, on the milestone branch.
 - Models (design Part 2, owner's rule): porting C into the engine on Opus; frontends, tools and mechanical work (moving readers, fixture values, compile fixes) on Sonnet; wave chores on Haiku. Fable only for planning, or a review when the owner asks for it.
-- Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N}`, every field optional.
+- Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N,"question":{"kind":"lift|identify|wish|call","prompt":"text","items":[carried indices]}}`, every field optional. A staged `question` sets the pending question (`lift`: yes/no/quit, `identify`: menu of the `items`, `wish` and `call`: a line); answer it with the `answer` action (`text`: y/n/q, the line, or `row[:count]` words) or `answer_quit`.
 - Review: after each gate's merge, a find-then-refute Workflow reviews only that gate's diff (`git diff <milestone>-gate-<n-1>..<milestone>-gate-<n>`); confirmed findings become work at once, a step in a next-wave task or a repair task (owner, 2026-12-11). The milestone's final pass is a short whole-branch review. Reviewers wrote none of the code. Reviews run on Opus until 2026-12-18, then on Fable (owner, 2026-12-12).
 
 ## Report

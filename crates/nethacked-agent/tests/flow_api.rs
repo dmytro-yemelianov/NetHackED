@@ -119,7 +119,7 @@ fn blind_look_feels_the_floor() {
         s.look_here(),
         [
             "You try to feel what is lying here on the floor.",
-            "You feel here a dagger."
+            "You feel here a +0 dagger."
         ]
     );
     put(s.world_mut(), I::DAGGER, hero);
@@ -134,7 +134,7 @@ fn blind_look_feels_the_floor() {
     assert!(
         lines.ends_with(&[
             "You try to feel what is lying here on the floor.".to_string(),
-            "You feel here a dagger.".to_string()
+            "You feel here a +0 dagger.".to_string()
         ]),
         "{lines:?}"
     );
@@ -143,7 +143,7 @@ fn blind_look_feels_the_floor() {
     let (mut w, hero) = bare_floor(true);
     w.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
     put(&mut w, I::DAGGER, hero);
-    let s = AgentSession::new_with_world(w).unwrap();
+    let mut s = AgentSession::new_with_world(w).unwrap();
     assert_eq!(
         s.look_here(),
         [

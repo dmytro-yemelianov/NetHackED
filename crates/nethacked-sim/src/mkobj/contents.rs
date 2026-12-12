@@ -58,7 +58,8 @@ impl SimulationWorld {
         let id = self.mkobj_in(Some(class), false, place)?;
         if class == ItemClass::Coin {
             // 2.5 x the level's usual amount
-            let quan = self.rnd(place.depth as u32 + 2) * self.rnd(75);
+            let usual = self.level_difficulty(place.branch, place.depth);
+            let quan = self.rnd(usual as u32 + 2) * self.rnd(75);
             self.arena.items[id].quantity = quan;
             self.set_own_weight(id);
         } else {
@@ -106,7 +107,8 @@ impl SimulationWorld {
     // C: mkobj.c add_to_container
     pub fn add_to_container(&mut self, container: ItemId, obj: ItemId) -> ItemId {
         for otmp in self.arena.items_in_container(container) {
-            if self.merge_new(otmp, obj) {
+            // only a merger in the pack has a line to say
+            if self.merged(otmp, obj, &mut Vec::new()) {
                 return otmp;
             }
         }

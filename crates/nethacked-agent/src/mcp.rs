@@ -193,17 +193,19 @@ fn tools_list() -> Value {
 fn step_tool() -> Value {
     json!({
         "name": "nethacked_step",
-        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x/y of the map square, else the hero's own), 'rename_discovery' (text 'objects-index name'), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x and y together, the map square, else the hero's own), 'rename_discovery' (text 'row name': 'row' is the type's ObjIdx, C's objects[] index minus 18: the spear, C's 27, is 9; it is the number a row of the discoveries list (the `\\` command, cards D1 and D2) carries, and no other call gives it; until then the action answers 'not yet'), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. When the observation carries a 'question' (text, kind YesNoQuit|Text|Menu, rows), nothing else is accepted: 'answer' takes 'text' (yesno: y, n or q; text: the line; menu: row numbers from 0, each 'row' or 'row:count', empty for none) and 'answer_quit' leaves it (Escape). Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },
                 "text": { "type": "string" },
+                "x": { "type": "integer" },
+                "y": { "type": "integer" },
                 "expected_item": { "type": "object" }
             },
             "required": ["action"]

@@ -103,7 +103,7 @@ impl SimulationWorld {
             say(events, Messages::scroll_disintegrates(self.locale));
             return;
         }
-        for obj in self.arena.items_carried_by(self.player_id) {
+        for obj in self.invent() {
             let coin = self.oclass(obj) == Some(ItemClass::Coin);
             if coin || !(sobj.buc == Buc::Blessed || self.remove_curse_finds(obj)) {
                 continue;

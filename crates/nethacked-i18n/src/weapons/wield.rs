@@ -133,14 +133,6 @@ impl Messages {
         }
     }
 
-    /// C `corpse_xname(obj, NULL, CXN_ARTICLE)`: "a cockatrice corpse".
-    pub fn corpse_an(species: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => crate::an(&format!("{species} corpse")),
-            Locale::Uk => format!("труп ({})", crate::t_monster(species, locale)),
-        }
-    }
-
     /// C `ready_weapon` (wield.c:235) and `doquiver_core` (wield.c:675):
     /// `are_no_longer_twoweap`; `untwoweapon` (wield.c:909) and
     /// `ready_weapon`'s other case: `can_no_longer_twoweap`.

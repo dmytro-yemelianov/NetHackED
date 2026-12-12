@@ -24,6 +24,7 @@ pub mod mcp;
 pub mod messages;
 mod naming;
 pub mod observation;
+mod question;
 mod queue;
 mod rip;
 pub mod rpc;
@@ -63,6 +64,9 @@ pub use keymap::{
 pub use mcp::{handle_mcp_request, run_mcp_server};
 pub use messages::{messages_for, pack_messages, MessageRing};
 pub use observation::{ActorObservation, GameObservation, TileInspection};
+#[doc(hidden)]
+pub use question::reply_of as question_reply_for_test;
+pub use question::QUESTION_STEP_ACTIONS;
 pub use save::SAVE_FORMAT_VERSION;
 pub use screen::{Cell, CellKind, Screen};
 pub use session::AgentSession;

@@ -6,12 +6,11 @@
 
 use nethacked_types::{Locale, SkillLevel};
 
-use crate::{makeplural, t_item, Messages};
+use crate::{t_item, Messages};
 
-/// C `simpleonames(obj)`: the bare name, plural for more than one.
-fn simple(name: &str, quan: u32, locale: Locale) -> String {
+/// `name` is C's `simpleonames(obj)` already: plural for more than one.
+fn simple(name: &str, locale: Locale) -> String {
     match locale {
-        Locale::En if quan != 1 => makeplural(name),
         Locale::En => name.to_string(),
         Locale::Uk => t_item(name, locale),
     }
@@ -71,7 +70,7 @@ impl Messages {
     /// readied.  Wield one?", "You are wielding %ld %s.  Ready %ld of
     /// them?", "%s %ld %s.  Ready %ld of them?".
     pub fn split_question(stack: Stack, name: &str, quan: u32, locale: Locale) -> String {
-        let names = simple(name, quan, locale);
+        let names = simple(name, locale);
         let rest = quan.saturating_sub(1);
         match (locale, stack) {
             (Locale::En, Stack::Readied) => format!("You have {quan} {names} readied.  Wield one?"),
@@ -148,7 +147,7 @@ impl Messages {
     /// readied.", "... wielded.", "... wielded." or "... as secondary
     /// weapon." (C `Shk_Your`, `simpleonames`, `otense(obj, "remain")`).
     pub fn stack_stays(stack: Stack, name: &str, quan: u32, locale: Locale) -> String {
-        let names = simple(name, quan, locale);
+        let names = simple(name, locale);
         let remain = if quan == 1 { "remains" } else { "remain" };
         match (locale, stack) {
             (Locale::En, Stack::Readied) => format!("Your {names} {remain} readied."),

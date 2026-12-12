@@ -48,7 +48,7 @@ impl SimulationWorld {
                     });
 
                     // Check for water consecration into Holy Water!
-                    let carried = self.arena.items_carried_by(self.player_id);
+                    let carried = self.invent();
                     for item_id in carried {
                         if let Some(item) = self.arena.items.get_mut(item_id) {
                             if item.name.to_lowercase().contains("potion of water")
@@ -113,14 +113,13 @@ impl SimulationWorld {
         let current_tile = self.level.get_tile(p_coord).clone();
         match current_tile {
             Tile::Altar { align } => {
-                let carried = self.arena.items_carried_by(self.player_id);
+                let carried = self.invent();
                 if idx < carried.len() {
                     let item_id = carried[idx];
                     let item = self.arena.items.get(item_id);
                     let corpse = item.is_some_and(|i| i.name.contains("corpse"));
                     let item_name = self.cxname_observe(item_id);
-                    self.setnotworn(item_id);
-                    self.arena.destroy_item(item_id);
+                    self.useup(item_id); // C pray.c dosacrifice
 
                     let corpse_nutrition = if corpse { 250 } else { 100 };
                     let (new_div, sac_res) = resolve_sacrifice(
@@ -197,7 +196,7 @@ impl SimulationWorld {
                 }
             }
             Tile::HighAltar { align } => {
-                let carried = self.arena.items_carried_by(self.player_id);
+                let carried = self.invent();
                 if idx < carried.len() {
                     let item_id = carried[idx];
                     let is_amulet = self
@@ -342,7 +341,7 @@ impl SimulationWorld {
         // Uncursing service: if donation >= 200 * level, uncurse cursed items
         let uncurse_threshold = 200 * player.level.max(1);
         if donation >= uncurse_threshold {
-            let carried = self.arena.items_carried_by(self.player_id);
+            let carried = self.invent();
             let mut uncursed_count = 0;
             for iid in carried {
                 if let Some(item) = self.arena.items.get_mut(iid) {

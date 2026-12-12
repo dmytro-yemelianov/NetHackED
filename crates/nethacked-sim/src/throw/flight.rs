@@ -1,7 +1,7 @@
 //! A missile's flight: C `throwit`, its path (`bhit` for `THROWN_WEAPON`)
 //! and the landing.
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, HowLost, ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile};
@@ -69,8 +69,8 @@ impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`. Not modelled: an
     /// engulfer (`u.uswallow`, M5), a steed's potion (M7), levitation's
     /// `hurtle` (M6), iron bars, webs and shade_miss on the path (M5),
-    /// `flooreffects` (M4), a shopkeeper's catch and shop costs (M5),
-    /// `container_impact_dmg`, `stackobj` and light sources.
+    /// `flooreffects` (M6), a shopkeeper's catch and shop costs (M5),
+    /// `container_impact_dmg` and light sources (M5).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -96,6 +96,9 @@ impl SimulationWorld {
         }
         self.little_stamina(&wobj, shot, events);
         shot.thrown = Some(obj);
+        if let Some(item) = self.arena.items.get_mut(obj) {
+            item.obj.how_lost = HowLost::Thrown;
+        }
         shot.returning = tethered || wobj.otyp == Some(K::BOOMERANG);
         let mut mon = None;
         if shot.dz != 0 {
@@ -105,7 +108,7 @@ impl SimulationWorld {
             match self.boomhit(obj, shot, events) {
                 Some(None) => {
                     self.exercise(Attr::Dex, true, events);
-                    self.return_throw_to_inv(obj, wep_mask, twoweap, events);
+                    self.return_throw_to_inv(obj, wep_mask, twoweap, shot, events);
                     return;
                 }
                 Some(Some(m)) => mon = Some(m),
@@ -125,7 +128,7 @@ impl SimulationWorld {
         if shot.thrown.is_none() {
             return;
         }
-        self.missile_lands(obj, wep_mask, twoweap, impaired, shot, events);
+        self.missile_lands(obj, twoweap, impaired, shot, events);
     }
 
     /// C `Confusion || Stunned || Blind || Hallucination || Fumbling`.
@@ -149,8 +152,13 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
+        let slips = ammo_and_launcher(wobj, uwep.as_ref());
+        if slips || throwing_weapon(wobj) {
+            // Tobjnam (dothrow.c:1530, 1536) names it
+            self.observe_for_name(wobj.id);
+        }
         let name = self.obj_name(wobj.id);
-        if ammo_and_launcher(wobj, uwep.as_ref()) {
+        if slips {
             say(
                 events,
                 &Messages::throw_slips(name.obj(), name.whose(), true, self.locale),
@@ -190,7 +198,7 @@ impl SimulationWorld {
             item.location = at;
         }
         if tier > nethacked_core::inventory::EncumbranceTier::Burdened {
-            let name = self.obj_name(wobj.id);
+            let name = self.obj_name_observe(wobj.id);
             say(events, &Messages::little_stamina(name.obj(), self.locale));
             self.exercise(Attr::Con, false, events);
             (shot.dx, shot.dy, shot.dz) = (0, 0, 1);
@@ -210,12 +218,12 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         if shot.dz < 0 && shot.returning && !impaired {
-            let name = self.obj_name(obj);
+            let name = self.obj_name_observe(obj);
             say(
                 events,
                 &Messages::ceiling_returns(name.obj(), name.whose(), self.locale),
             );
-            self.return_throw_to_inv(obj, wep_mask, twoweap, events);
+            self.return_throw_to_inv(obj, wep_mask, twoweap, shot, events);
         } else if shot.dz < 0 {
             // not modelled: Underwater (M7)
             let hitsroof = self.rn2(5) != 0;
@@ -301,7 +309,6 @@ impl SimulationWorld {
     fn missile_lands(
         &mut self,
         obj: ItemId,
-        wep_mask: WornMask,
         twoweap: bool,
         impaired: bool,
         shot: &mut Shot,
@@ -310,18 +317,18 @@ impl SimulationWorld {
         if shot.returning {
             if self.rn2(100) != 0 {
                 if !impaired && self.rn2(100) != 0 {
-                    let name = self.obj_name(obj);
+                    let name = self.obj_name_observe(obj);
                     say(
                         events,
                         &Messages::missile_returns(name.obj(), name.whose(), true, self.locale),
                     );
-                    self.return_throw_to_inv(obj, wep_mask, twoweap, events);
+                    self.catch_missile(obj, twoweap, events);
                 } else {
                     self.missed_catch(obj, events);
                 }
                 return;
             }
-            let name = self.obj_name(obj);
+            let name = self.obj_name_observe(obj);
             say(
                 events,
                 &Messages::missile_returns(name.obj(), name.whose(), false, self.locale),
@@ -340,11 +347,29 @@ impl SimulationWorld {
         }
         shot.thrown = None;
         self.place_object(obj, at);
+        self.stackobj(obj, events);
+    }
+
+    /// A wielded missile returns to the hand it left (dothrow.c:1718-1727).
+    fn catch_missile(&mut self, obj: ItemId, twoweap: bool, events: &mut Vec<GameEvent>) {
+        let obj = self.addinv(obj, events);
+        self.encumber_msg(events);
+        // addinv may have quivered it
+        if self.uquiver() == Some(obj) {
+            self.set_uquiver(None);
+        }
+        self.setuwep(Some(obj));
+        self.set_twoweap(twoweap);
     }
 
     /// A returning missile not caught (dothrow.c:1730-1757).
     fn missed_catch(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let mut dmg = self.rn2(2) as i32;
+        // Tobjnam names it, except for "Something" when blind and no damage
+        // (dothrow.c:1733-1742)
+        if !(self.blind() && dmg == 0) {
+            self.observe_for_name(obj);
+        }
         let name = self.obj_name(obj);
         if dmg == 0 {
             let lev = self.levitation();
@@ -362,32 +387,35 @@ impl SimulationWorld {
             if self.half_physical_damage() {
                 dmg = (dmg + 1) / 2;
             }
-            // C killer_xname(obj), KILLED_BY: "an aklys"
-            let killer = self
-                .arena
-                .items
-                .get(obj)
-                .map(|i| i.name.clone())
-                .unwrap_or_default();
-            self.losehp(dmg, Killer::an(killer), events);
+            // C killer_xname(obj), KILLED_BY (dothrow.c:1747): "an aklys"
+            let killer = self.killer_xname_observe(obj);
+            self.losehp(dmg, Killer::by(killer), events);
         }
-        let here = self.hero_coord();
-        self.place_object(obj, here);
+        self.dropy(obj, events);
     }
 
-    /// C `return_throw_to_inv`: the missile back in the pack, in the slot
-    /// it left. Not modelled: `unsplitobj` (the engine does not merge
-    /// stacks, M4).
+    /// C `return_throw_to_inv`: the missile back in the pack, in the slot it
+    /// left, or back in the stack it was split from. It merges with no other.
     // C: dothrow.c return_throw_to_inv
     pub(crate) fn return_throw_to_inv(
         &mut self,
         obj: ItemId,
         wep_mask: WornMask,
         twoweap: bool,
+        shot: &Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        if let Some(item) = self.arena.items.get_mut(obj) {
-            item.location = ItemLocation::CarriedBy(self.player_id);
+        if self.undo_split(obj, shot, events) {
+            self.encumber_msg(events);
+            return;
+        }
+        let obj = self.addinv_nomerge(obj, events);
+        self.arena.items[obj].obj.nomerge = false;
+        // in case addinv() autoquivered
+        let wep = WornMask::W_WEP | WornMask::W_SWAPWEP;
+        let quivered = self.uquiver() == Some(obj);
+        if quivered && (self.owornmask(obj) | wep_mask).intersects(wep) {
+            self.set_uquiver(None);
         }
         if wep_mask.intersects(WornMask::W_WEP) && self.uwep().is_none() {
             self.setuwep(Some(obj));
@@ -400,6 +428,20 @@ impl SimulationWorld {
             self.set_twoweap(true);
         }
         self.encumber_msg(events);
+    }
+
+    /// Undoes the volley's last split if `obj` is a half of it and the pack
+    /// has the other, so that it cannot merge with some other stack. Whether
+    /// it did.
+    // C: dothrow.c return_throw_to_inv
+    fn undo_split(&mut self, obj: ItemId, shot: &Shot, events: &mut Vec<GameEvent>) -> bool {
+        let Some((child, parent)) = shot.split else {
+            return false;
+        };
+        let other = if obj == child { parent } else { child };
+        (obj == child || obj == parent)
+            && self.invent().contains(&other)
+            && self.unsplitobj(child, parent, events)
     }
 
     /// C `place_object(obj, x, y)`.

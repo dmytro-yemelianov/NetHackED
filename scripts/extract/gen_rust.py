@@ -629,7 +629,14 @@ def render_object_tables(t, objs):
            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ORange {\n    /// Name.\n"
            "    pub name: &'static str,\n    /// Object class.\n    pub oclass: ItemClass,\n"
            "    /// First object of the range.\n    pub first: ObjIdx,\n    /// Last object of the range.\n"
-           "    pub last: ObjIdx,\n}\n\n")
+           "    pub last: ObjIdx,\n}\n\n"
+           "/// C's `enum mgender` (monflag.h:214): the gender a spelling of a monster name hints at.\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum GenderHint {\n    /// `MALE`.\n    Male,\n"
+           "    /// `FEMALE`.\n    Female,\n    /// `NEUTRAL`: no hint.\n    Neutral,\n}\n\n"
+           "/// C `struct alt_spl` (mondata.c:874): an alternate name of a monster.\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct AltSpl {\n    /// The spelling.\n"
+           "    pub name: &'static str,\n    /// The species it names.\n    pub species: MonsterSpeciesId,\n"
+           "    /// The gender it hints at.\n    pub gender: GenderHint,\n}\n\n")
     out += slice_of("JAPANESE_ITEMS", f"C `Japanese_items[]` ({where('japanese_items')}).", "(ItemKindId, &str)",
                     [tup([kind(r["obj"]), rs(r["name"])]) for r in t["japanese_items"]])
     out += slice_of("WRP", f"C `wrp[]` ({where('wrp')}); `WRPSYM` is its class by index.", "&str",
@@ -653,6 +660,11 @@ def render_object_tables(t, objs):
                     "terminator: `(little, big)`. Some species appear in two rows; C's loops take the first match.",
                     "(MonsterSpeciesId, MonsterSpeciesId)",
                     [tup([f"MonsterSpeciesId::{r['little']}", f"MonsterSpeciesId::{r['big']}"]) for r in t["grownups"]])
+    out += slice_of("ALT_NAMES", f"C `names[]` of `name_to_monplus` ({where('alt_names')}), in C order without its "
+                    "terminator: the alternate spellings, outdated names and irregular plurals of monsters. "
+                    "C takes the first row whose name starts the string.", "AltSpl",
+                    [f"AltSpl {{ name: {rs(r['name'])}, species: MonsterSpeciesId::{r['species']}, "
+                     f"gender: GenderHint::{r['gender'].capitalize()} }}" for r in t["alt_names"]])
     return out.rstrip("\n") + "\n"
 
 
@@ -728,7 +740,7 @@ GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k",
                   "sir_terry_novels", "candy_wrappers", "tintxts", "names", "disco_orders_descr", "capital_mons",
                   "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
 OBJECT_TABLES = ["japanese_items", "wrp", "wrpsym", "o_ranges", "spellings", "shuffle_classes", "shuffle_types",
-                 "uniq_objs", "def_inv_order", "dknowns", "grownups"]
+                 "uniq_objs", "def_inv_order", "dknowns", "grownups", "alt_names"]
 COLORS = {}  # set by main(): C colour name -> index
 
 

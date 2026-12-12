@@ -6,7 +6,7 @@ use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
-use nethacked_types::{Buc, Coord, ItemClass};
+use nethacked_types::{BranchId, Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
 pub const DEFAULT_PLAYER_CON: i32 = 10;
@@ -50,6 +50,16 @@ fn default_objects() -> crate::obj_classes::ObjClasses {
 
 fn default_ident() -> u32 {
     2
+}
+
+/// C `u_init.c:1375`: `gl.lastinvnr = 51`.
+fn default_lastinvnr() -> u8 {
+    51
+}
+
+/// C's default `flags.discosort` (options.c): by order of discovery.
+fn default_discosort() -> char {
+    'o'
 }
 
 fn default_ruleset_ref() -> RulesetRef {
@@ -286,6 +296,23 @@ pub struct SimulationWorld {
     /// allmain.c:773; id 1 is `youmonst`). G1 adds `next_ident()`, its one owner.
     #[serde(default = "default_ident")]
     pub ident: u32,
+    /// C `gl.lastinvnr` (decl.h:536): the index of the last inventory letter
+    /// handed out, 0 to 51; `u_init` leaves it at 51 (u_init.c:1375), so the
+    /// next letter tried is 'a'.
+    #[serde(default = "default_lastinvnr")]
+    pub lastinvnr: u8,
+    /// C `gp.pickup_encumbrance` (decl.h:781): the encumbrance after the
+    /// previous object of one multiple pickup.
+    #[serde(default)]
+    pub pickup_encumbrance: u8,
+    /// The question the hero must answer before anything else (see
+    /// [`crate::question`]); `None` while the game takes commands.
+    #[serde(default)]
+    pub pending: Option<crate::question::PendingQuestion>,
+    /// C `flags.discosort` (flag.h:104): the order of the `\` list, one of
+    /// `o`, `s`, `c`, `a`.
+    #[serde(default = "default_discosort")]
+    pub discosort: char,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -350,18 +377,18 @@ impl SimulationWorld {
         nethacked_data::generation::MonsterGenContext,
     ) {
         use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
-        use nethacked_types::BranchId;
         let hero_level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
+        let difficulty = self.level_difficulty(branch, depth);
         (
             nethacked_data::containers::ContainerContext {
                 hero_level,
-                level_difficulty: depth.min(u32::MAX as usize) as u32,
+                level_difficulty: difficulty as u32,
                 moves: self.scheduler.turn,
                 in_mklev,
             },
             MonsterGenContext {
                 hero_level: hero_level.min(i32::MAX as u32) as i32,
-                level_difficulty: depth.min(i32::MAX as usize) as i32,
+                level_difficulty: difficulty,
                 in_hell: branch == BranchId::Gehennom,
                 align: if branch == BranchId::GnomishMines {
                     DungeonAlign::Lawful
@@ -569,6 +596,10 @@ impl SimulationWorld {
             hero_props: Default::default(),
             objects,
             ident: default_ident(),
+            lastinvnr: default_lastinvnr(),
+            pickup_encumbrance: 0,
+            pending: None,
+            discosort: default_discosort(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
@@ -690,7 +721,7 @@ impl SimulationWorld {
         // directly carried armor per slot as worn. Migrate only absent owners;
         // an explicit empty owner means the hero really is not wearing armor.
         if legacy_equipment {
-            for id in world.arena.items_carried_by(world.player_id) {
+            for id in world.invent() {
                 let Some(item) = world.arena.items.get(id) else {
                     continue;
                 };
@@ -1104,17 +1135,13 @@ impl SimulationWorld {
     ///
     /// Base luck is 0: moon phase / Friday 13th are not tracked.
     pub fn tick_luck_decay(&mut self) {
-        let luckstone = self
-            .arena
-            .items_carried_by(self.player_id)
-            .into_iter()
-            .find_map(|iid| {
-                self.arena
-                    .items
-                    .get(iid)
-                    .filter(|it| it.name.eq_ignore_ascii_case("luckstone"))
-                    .map(|it| it.buc)
-            });
+        let luckstone = self.invent().into_iter().find_map(|iid| {
+            self.arena
+                .items
+                .get(iid)
+                .filter(|it| it.name.eq_ignore_ascii_case("luckstone"))
+                .map(|it| it.buc)
+        });
         self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
     }
 
@@ -1142,7 +1169,7 @@ impl SimulationWorld {
         let mut light_sources: Vec<(Coord, u32)> = Vec::new();
 
         // Check player carried items for lit lamp
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         for iid in carried {
             if let Some(it) = self.arena.items.get(iid) {
                 if let Some(arch) = self.ruleset.item(&it.name) {
@@ -1226,8 +1253,7 @@ impl SimulationWorld {
         let suit = self.worn_in(ArmorSlot::Suit);
         let cloak = self.worn_in(ArmorSlot::Cloak);
         let carried: Vec<_> = self
-            .arena
-            .items_carried_by(self.player_id)
+            .invent()
             .into_iter()
             .filter(|id| {
                 !(suit.is_some() && Some(*id) == cloak)

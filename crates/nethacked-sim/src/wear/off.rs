@@ -189,6 +189,8 @@ impl SimulationWorld {
         } else {
             return None;
         };
+        // the(xname(otmp)) (do_wear.c:2774)
+        self.observe_for_name(otmp);
         Some(Messages::cannot_to_take_off(
             &why,
             &self.the_xname(otmp),
@@ -262,8 +264,9 @@ impl SimulationWorld {
 
     /// C `off_msg(otmp)`: "You were wearing <doname>."
     // C: do_wear.c off_msg
-    pub(crate) fn off_msg(&self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn off_msg(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         // C flags.verbose holds
+        self.observe_for_name(otmp);
         say(
             events,
             &Messages::were_wearing(&self.doname(otmp), self.locale),

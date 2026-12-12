@@ -12,8 +12,7 @@ mod contents;
 mod corpstat;
 mod erosion;
 mod init;
-mod kinds;
-mod merge;
+pub(crate) mod kinds;
 pub(crate) mod probs;
 mod select;
 mod species;
@@ -113,8 +112,14 @@ impl SimulationWorld {
         if rec.is_corpse() {
             rec.corpse_species = Some(CorpseSpecies::Unspecified); // NON_PM
         }
+        // C: artifact.c artifact_exists gives an artifact the age 0
+        let christened = rec.artifact_id.is_some();
         rec.obj = ObjState {
-            age: self.scheduler.turn.max(1) as i64,
+            age: if christened {
+                0
+            } else {
+                self.scheduler.turn.max(1) as i64
+            },
             o_id: self.next_ident(),
             ..ObjState::default()
         };
@@ -217,7 +222,7 @@ impl SimulationWorld {
     /// C `oid_price_adjustment(obj, oid)`: whether an unidentified object
     /// with this number costs a third more.
     // C: shk.c oid_price_adjustment
-    fn oid_price_adjustment(&self, obj: &ItemRecord, oid: u32) -> bool {
+    pub(crate) fn oid_price_adjustment(&self, obj: &ItemRecord, oid: u32) -> bool {
         let otyp = resolve_item_def(obj, &self.ruleset).and_then(|d| d.id);
         let named = otyp.is_none_or(|o| self.oc_name_known(o));
         let glass = otyp.is_some_and(|o| self.oc_material(o) == Material::Glass);
@@ -234,11 +239,9 @@ impl SimulationWorld {
         let item = &mut self.arena.items[id];
         let shields = K::ELVEN_SHIELD.obj_index()..=K::ORCISH_SHIELD.obj_index();
         let unseen = DKNOWNS.contains(&item.class)
-            || otyp.is_some_and(|o| {
-                shields.contains(&o.obj_index())
-                    || o == K::SHIELD_OF_REFLECTION
-                    || objclass_of(o).merge
-            });
+            || otyp
+                .is_some_and(|o| shields.contains(&o.obj_index()) || o == K::SHIELD_OF_REFLECTION)
+            || kinds::oc_merge(item.class, otyp);
         item.obj.dknown = !unseen || kinds::is_pudding(otyp);
     }
 

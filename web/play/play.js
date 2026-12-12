@@ -5,7 +5,7 @@
 import { wasm, BASE, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
 import { COLS, STR, ROLES } from './strings.js';
-import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
+import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
@@ -90,6 +90,7 @@ function continueGame(name) {
     greet(JSON.parse(r.greetingJson()));
     state.pickMessage = '';
     state.mode = 'play';
+    askPending();
   } catch (e) {
     state.pickMessage = String(e.message || e);
   }

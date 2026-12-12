@@ -148,8 +148,9 @@ fn daggers_multishot_split_the_stack() {
         ]
     );
     assert!(took);
-    // Two split off one by one and lie under the golem; none is lost.
-    assert_eq!(count(&w, K::DAGGER), (3, vec![(EAST, 1), (EAST, 1)]));
+    // Two split off one by one and lie under the golem, one stack again (C
+    // stackobj); none is lost.
+    assert_eq!(count(&w, K::DAGGER), (3, vec![(EAST, 2)]));
     assert_eq!(w.arena.items[daggers].quantity, 3);
 }
 

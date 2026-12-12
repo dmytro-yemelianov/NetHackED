@@ -1,18 +1,20 @@
 //! M4 A0: the wiring of the identification commands. C's keys reach their
-//! commands, each M4 text action reaches its `ActionAst` and says "not yet"
-//! in no time, every protocol takes every name of `M4_STEP_ACTIONS`, and the
-//! `stage` action sets the knowledge bits.
+//! commands, each M4 text action reaches its `ActionAst` and, until its rules
+//! are built, says "not yet" in no time, every protocol takes every name of
+//! `M4_STEP_ACTIONS`, and the `stage` action sets the knowledge bits.
 //!
 //! C reference: `cmd.c extcmdlist[]` (`known` cmd.c:1750, `knownclass`
 //! cmd.c:1752, `call` cmd.c:1687, `name` cmd.c:1773, `adjust` cmd.c:1673,
 //! `inventtype` cmd.c:1742).
 
+use nethacked_agent::commands::action_args_from_json;
 use nethacked_agent::graphql::{create_schema, AppState};
 use nethacked_agent::jsonrpc::handle_jsonrpc_request;
 use nethacked_agent::mcp::{handle_mcp_request, M4_STEP_ACTIONS};
 use nethacked_agent::{
     command_for_key, command_for_name, default_keymap, ActionArgs, AgentSession, Command, Reply,
 };
+use nethacked_data::ObjIdx;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, Coord, GameEvent};
 use nethacked_types::Locale;
@@ -174,12 +176,18 @@ fn each_text_name_reaches_its_action() {
     assert!(s.parse_named("drop_count", &args(Some(0), "0")).is_err());
 }
 
+/// The names whose rules are built: K1.
+const BUILT: [&str; 1] = ["drop_count"];
+
 #[test]
 fn new_actions_and_commands_say_not_yet_in_no_time() {
     let mut s = AgentSession::new(42).unwrap();
     let not_yet = Messages::not_yet(Locale::En);
     let turn = s.get_observation().turn;
     for (name, a, _) in cases() {
+        if BUILT.contains(&name) {
+            continue;
+        }
         let obs = s.step_named(name, &a).unwrap();
         assert_eq!(obs.turn, turn, "{name} took time");
         let said = |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text == not_yet);
@@ -218,6 +226,65 @@ fn mcp_and_jsonrpc_accept_every_m4_name() {
     }
 }
 
+/// GR1-24: half a position is an error, and the schema lists both fields.
+#[test]
+fn call_floor_takes_a_whole_position_or_none() {
+    let call = |args: serde_json::Value| action_args_from_json(&args, None);
+    for half in [
+        json!({"action":"call_floor","text":"odd","x":14}),
+        json!({"action":"call_floor","text":"odd","y":9}),
+        json!({"action":"call_floor","text":"odd","target_x":14}),
+    ] {
+        assert!(call(half.clone()).is_err(), "{half}");
+    }
+    let whole = call(json!({"action":"call_floor","text":"odd","x":14,"y":9})).unwrap();
+    assert_eq!(whole.target, Some((14, 9)));
+    assert_eq!(
+        call(json!({"action":"call_floor","text":"odd"}))
+            .unwrap()
+            .target,
+        None
+    );
+    let mut s = AgentSession::new(42).unwrap();
+    let list = json!({"jsonrpc":"2.0","id":3,"method":"tools/list"});
+    let r = handle_mcp_request(&mut s, &list.to_string()).unwrap();
+    let tools = r["result"]["tools"].as_array().unwrap();
+    let step = tools
+        .iter()
+        .find(|t| t["name"] == "nethacked_step")
+        .unwrap();
+    for field in ["x", "y"] {
+        assert_eq!(step["inputSchema"]["properties"][field]["type"], "integer");
+    }
+}
+
+/// GR1-23: the number of `rename_discovery` is an `ObjIdx`, as the text says.
+#[test]
+fn rename_discovery_says_which_number_it_takes() {
+    let s = AgentSession::new(42).unwrap();
+    let spear = ObjIdx::from_c_otyp(27).unwrap();
+    assert_eq!(spear.index(), 9);
+    let named = s
+        .parse_named("rename_discovery", &args(None, "9 pointy"))
+        .unwrap();
+    assert_eq!(
+        named,
+        ActionAst::RenameDiscovery {
+            obj: 9,
+            name: "pointy".into()
+        }
+    );
+    let mut s = AgentSession::new(42).unwrap();
+    let list = json!({"jsonrpc":"2.0","id":3,"method":"tools/list"});
+    let r = handle_mcp_request(&mut s, &list.to_string()).unwrap();
+    let text = r["result"]["tools"].to_string();
+    assert!(
+        text.contains("ObjIdx") && text.contains("minus 18"),
+        "{text}"
+    );
+    assert!(!text.contains("objects-index"), "{text}");
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn graphql_accepts_every_m4_name() {
     for (name, a, _) in cases() {
@@ -251,4 +318,20 @@ fn stage_sets_the_knowledge_bits() {
     assert_eq!(bits(dagger), (true, true, true), "unset bits stay staged");
     assert!(!w.oc_name_known(nethacked_data::ItemKindId::SCR_IDENTIFY));
     assert!(w.oc_name_known(nethacked_data::ItemKindId::DAGGER));
+}
+
+/// GR1-25: an omitted `type_known` is true, as the contract says, also for a
+/// type that init_objects made unknown.
+#[test]
+fn stage_knows_the_type_unless_told_otherwise() {
+    use nethacked_data::ItemKindId as K;
+    let mut s = AgentSession::new(42).unwrap();
+    s.set_dev(true);
+    assert!(!s.world().oc_name_known(K::SCR_IDENTIFY), "a new game");
+    s.stage(r#"{"items":[{"name":"scroll of identify"}]}"#)
+        .unwrap();
+    let w = s.world();
+    assert!(w.oc_name_known(K::SCR_IDENTIFY));
+    let id = *w.arena.items_carried_by(w.player_id).last().unwrap();
+    assert_eq!(w.doname(id), "an uncursed scroll of identify");
 }

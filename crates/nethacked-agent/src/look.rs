@@ -9,7 +9,7 @@
 
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
-use nethacked_i18n::{an, t_explain, Messages};
+use nethacked_i18n::{an, objnam, t_explain, Messages};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, Coord, DoorState, ItemClass, Locale, Tile};
 
@@ -21,9 +21,12 @@ use crate::session::AgentSession;
 impl AgentSession {
     /// What the hero sees or remembers at `c` (C `pager.c` farlook:
     /// `do_screen_description` with `lookat`).
-    pub fn farlook(&self, c: Coord) -> String {
-        let w = self.world();
-        let screen = screen_of(w);
+    ///
+    /// Takes `&mut self`: `lookat` names an object by `distant_name`, which
+    /// observes what is close enough (the engine form needs the world).
+    pub fn farlook(&mut self, c: Coord) -> String {
+        let screen = screen_of(self.world());
+        let w = self.world_mut();
         let Some(&cell) = screen.rows.get(c.y).and_then(|r| r.get(c.x)) else {
             return Messages::never_heard(w.locale).into();
         };
@@ -38,13 +41,13 @@ impl AgentSession {
     }
 
     // C: pager.c doquickwhatis
-    pub(crate) fn glance(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+    pub(crate) fn glance(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let c = ask_position("glance", false, self.world().locale, answers)?;
         Ok(Plan::Tell(vec![self.farlook(c)]))
     }
 
     // C: pager.c dowhatis
-    pub(crate) fn what_is(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+    pub(crate) fn what_is(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let loc = self.world().locale;
         let menu = || Prompt {
             id: "select_menu:whatis".into(),
@@ -113,18 +116,29 @@ fn ask_word(loc: Locale, answers: &mut Answers) -> Result<char, Reply> {
     }
 }
 
-/// The objects at `c`, top first, as C `doname` names them.
-pub(crate) fn floor_names(w: &SimulationWorld, c: Coord) -> Vec<String> {
+/// The objects under the hero at `c`, top first, as `look_here` names them:
+/// `doname`, which observes each (C `invent.c look_here`).
+pub(crate) fn floor_names(w: &mut SimulationWorld, c: Coord) -> Vec<String> {
     let ids = w.arena.items_at_floor(c);
-    ids.iter()
-        .rev()
-        .filter_map(|&id| w.arena.items.get(id))
-        .map(|item| Messages::floor_object(&item.name, item.quantity, w.locale))
-        .collect()
+    ids.iter().rev().map(|&id| w.doname_observe(id)).collect()
+}
+
+/// The top object at `c` as seen on the map (C `pager.c look_at_object`):
+/// `distant_name` with `doname`, or `doname_vague_quan` while the hero has
+/// not seen it up close (`dknown` false). It observes only what is near.
+fn top_object_name(w: &mut SimulationWorld, c: Coord) -> String {
+    let Some(&id) = w.arena.items_at_floor(c).last() else {
+        return String::new();
+    };
+    if w.obj_view_unobserved(id).is_dknown() {
+        w.distant_name(id, objnam::doname)
+    } else {
+        w.distant_name(id, objnam::doname_vague_quan)
+    }
 }
 
 /// C `pager.c lookat`: the name of what the screen shows at `c`.
-fn lookat(w: &SimulationWorld, c: Coord, cell: Cell) -> String {
+fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
     let loc = w.locale;
     match cell.kind {
         CellKind::Hero => self_lookat(w),
@@ -134,7 +148,7 @@ fn lookat(w: &SimulationWorld, c: Coord, cell: Cell) -> String {
             let level = cell.ch.to_digit(10).unwrap_or(0);
             Messages::warning_explain(level, loc).into()
         }
-        CellKind::Object => floor_names(w, c).into_iter().next().unwrap_or_default(),
+        CellKind::Object => top_object_name(w, c),
         CellKind::Trap => trap_lookat(w, c),
         CellKind::Terrain => terrain_lookat(w, c),
         CellKind::Remembered => remembered_lookat(w, c, cell),
@@ -197,10 +211,10 @@ fn altar(align: Alignment, high: bool) -> &'static str {
 }
 
 /// A remembered cell: named only while it still shows what is remembered.
-fn remembered_lookat(w: &SimulationWorld, c: Coord, cell: Cell) -> String {
+fn remembered_lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
     let glyph = Some((cell.ch, cell.color));
     if w.floor_object_glyphs().get(&c).copied() == glyph {
-        floor_names(w, c).into_iter().next().unwrap_or_default()
+        top_object_name(w, c)
     } else if w.trap_glyph(c) == glyph {
         trap_lookat(w, c)
     } else if Some(w.terrain_glyph(c)) == glyph {

@@ -161,6 +161,8 @@ impl SimulationWorld {
                 }
             }
             Some(K::OILSKIN_CLOAK) => {
+                // Tobjnam (do_wear.c:366) names it
+                self.observe_for_name(uarmc);
                 let text = Messages::fits_very_tightly(&self.the_xname(uarmc), loc);
                 say(events, &text);
             }

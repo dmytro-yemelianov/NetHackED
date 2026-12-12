@@ -1,10 +1,10 @@
-//! Inventory manipulation: PickUp, Drop, Container Put & Take.
+//! Inventory manipulation: PickUp, Container Put & Take.
 
 use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{Prop, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Tile};
+use nethacked_types::Coord;
 use rand::Rng;
 
 use crate::attributes::Attr;
@@ -76,25 +76,20 @@ impl SimulationWorld {
                 self.scheduler.hero_act(NORMAL_SPEED);
                 return events;
             }
-            if let Some(item) = self.arena.items.get_mut(item_id) {
-                item.location = ItemLocation::CarriedBy(self.player_id);
-                let name = item.name.clone();
+            if self.arena.items.contains_key(item_id) {
+                // C pickup_object: do this first, to maximize mergeability
+                if !self.blind() {
+                    self.observe_object(item_id);
+                }
+                self.reset_justpicked();
+                let count = self.arena.items[item_id].quantity;
+                let item_id = self.addinv(item_id, &mut events);
                 events.push(GameEvent::ItemPickedUp {
                     actor: self.player_id,
                     item: item_id,
                 });
-                let shown = self.doname_observe(item_id);
-                events.push(GameEvent::LogMessage {
-                    text: Messages::you_pick_up(&shown, self.locale),
-                });
-
-                let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-                if name.eq_ignore_ascii_case(quest_cfg.artifact_name) {
-                    nethacked_core::pick_up_quest_artifact(&mut self.quest_state);
-                    events.push(GameEvent::LogMessage {
-                        text: format!("A surge of celestial energy surges through your veins as you take hold of {name}!"),
-                    });
-                }
+                let line = self.prinv(None, item_id, None, count);
+                say(&mut events, &line);
                 if let Some(cost) = self.get_unpaid_cost(item_id) {
                     events.push(GameEvent::LogMessage {
                         text: format!("The shopkeeper says: 'That will be {cost} zorkmids.'"),
@@ -110,57 +105,6 @@ impl SimulationWorld {
         }
 
         events
-    }
-
-    pub(crate) fn handle_drop(&mut self, idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-
-        let carried = self.arena.items_carried_by(self.player_id);
-        if idx < carried.len() {
-            let item_id = carried[idx];
-            // C: do.c drop -> canletgo(obj, "drop"): something worn or a
-            // welded weapon stays, with no time (ECMD_FAIL)
-            if !self.canletgo(item_id, "drop", &mut events) {
-                return events;
-            }
-            self.setnotworn(item_id);
-            let line = self.drop_line(item_id, player.coord);
-            if let Some(item) = self.arena.items.get_mut(item_id) {
-                item.location = ItemLocation::Floor(player.coord);
-                events.push(GameEvent::ItemDropped {
-                    actor: self.player_id,
-                    item: item_id,
-                });
-                if let Some(text) = line {
-                    events.push(GameEvent::LogMessage { text });
-                }
-                self.encumber_msg(&mut events); // C: do.c dropz
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "You don't have that item in your pack.".into(),
-            });
-        }
-
-        events
-    }
-
-    /// C `drop`'s "You drop <doname>.", which observes the object; none on
-    /// an altar (its flash says more) that the hero can reach.
-    // C: do.c drop
-    fn drop_line(&mut self, obj: nethacked_arena::ItemId, here: Coord) -> Option<String> {
-        // not modelled: u.uswallow, "You drop %s into %s." (M5)
-        let tile = self.level.get_tile(here);
-        let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
-        if altar && self.can_reach_floor() {
-            return None;
-        }
-        let name = self.doname_observe(obj);
-        Some(Messages::you_drop(&name, self.locale))
     }
 
     /// Builds the C `mbag_explodes` view of an arena item and its recursive
@@ -221,13 +165,13 @@ impl SimulationWorld {
     /// C `in_container`'s refusals of something worn or a welded weapon,
     /// before even checking magic bags.
     // C: pickup.c in_container
-    fn stash_refused(&self, item_id: nethacked_arena::ItemId) -> Option<Vec<GameEvent>> {
+    fn stash_refused(&mut self, item_id: nethacked_arena::ItemId) -> Option<Vec<GameEvent>> {
         let mut events = Vec::new();
         if self.selected_suit_is_worn(item_id) {
             events.push(GameEvent::LogMessage {
                 text: "You cannot stash something you are wearing.".into(),
             });
-        } else if Some(item_id) == self.uwep() && self.welded(self.uwep()) {
+        } else if Some(item_id) == self.uwep() && self.welded_learn(self.uwep()) {
             self.weldmsg(self.uwep(), &mut events);
         } else {
             return None;
@@ -241,7 +185,7 @@ impl SimulationWorld {
         container_index: usize,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if item_index < carried.len() && container_index < carried.len() {
             let item_id = carried[item_index];
             let container_id = carried[container_index];
@@ -292,6 +236,7 @@ impl SimulationWorld {
                     self.setnotworn(item_id);
                     let line = self.put_into_line(item_id, container_id);
                     let frozen = self.corpse_freeze_snapshot(item_id);
+                    self.freeinv(item_id);
                     if let Some(i) = self.arena.items.get_mut(item_id) {
                         i.location = ItemLocation::InContainer(container_id);
                     }
@@ -315,7 +260,7 @@ impl SimulationWorld {
         item_index: usize,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if container_index < carried.len() {
             let container_id = carried[container_index];
             let in_container = self.arena.items_in_container(container_id);
@@ -337,14 +282,16 @@ impl SimulationWorld {
                     return events;
                 }
                 if let Some(i) = self.arena.items.get_mut(item_id) {
-                    i.location = ItemLocation::CarriedBy(self.player_id);
+                    i.location = ItemLocation::Limbo;
                 }
                 self.apply_corpse_freeze_transitions(frozen);
-                // C: pickup.c out_container, pickup_prinv
-                // not modelled: lift_object's "You have a little trouble
-                // removing" before the line (M7)
-                self.observe_for_name(item_id);
-                say(&mut events, &self.prinv(None, item_id, None));
+                self.reset_justpicked(); // C gl.loot_reset_justpicked
+                                         // C: pickup.c out_container, pickup_prinv
+                                         // not modelled: lift_object's "You have a little trouble
+                                         // removing" before the line (M7)
+                let count = self.arena.items.get(item_id).map_or(0, |i| i.quantity);
+                let held = self.addinv(item_id, &mut events);
+                say(&mut events, &self.prinv(None, held, None, count));
                 self.scheduler.hero_act(NORMAL_SPEED);
             } else {
                 events.push(GameEvent::LogMessage {
@@ -362,7 +309,7 @@ impl SimulationWorld {
 
     pub(crate) fn handle_apply(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if idx < carried.len() {
             let item_id = carried[idx];
             let Some(item) = self.arena.items.get(item_id) else {

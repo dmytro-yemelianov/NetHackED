@@ -31,7 +31,7 @@ impl SimulationWorld {
         tree.max.clear();
         tree.advance.clear();
         // Set skill for all weapons in inventory to be basic
-        for id in self.arena.items_carried_by(self.player_id) {
+        for id in self.invent() {
             let Some(obj) = self.weapon_obj(id) else {
                 continue;
             };

@@ -91,7 +91,7 @@ impl SimulationWorld {
         let plural = self.is_plural(obj);
         let line = Messages::potions_mix(&names, plural, one_of, &the_other, loc);
         say(events, &line);
-        self.arena.destroy_item(potion);
+        self.useup(potion);
         self.arena.items[obj].name = mixture.into();
         let otyp = self.ruleset.item(mixture).and_then(|def| def.id);
         if otyp == Some(K::POT_WATER) && !self.hallucination() {

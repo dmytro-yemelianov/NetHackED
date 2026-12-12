@@ -4,6 +4,7 @@ mod burden;
 #[cfg(feature = "owner-runtime")]
 pub mod command_frame;
 pub mod doors;
+mod drop;
 pub mod economy;
 pub mod engrave;
 pub mod equipment;
@@ -17,6 +18,7 @@ pub mod religion;
 pub mod stairs;
 pub mod wand;
 pub(crate) mod wand_legacy;
+mod wish;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
 use nethacked_data::ItemKindId;
@@ -33,6 +35,9 @@ impl SimulationWorld {
     /// with `moveloop.multi` set to its count) runs here a move at a time
     /// until it ends or is interrupted.
     pub fn step_player_action(&mut self, action: ActionAst) -> Vec<GameEvent> {
+        if let Some(events) = self.refuse_while_pending(&action) {
+            return events;
+        }
         let mut events = self.finish_armor_delay(&action);
         self.begin_command(&action);
         events.extend(self.act(action));
@@ -108,7 +113,8 @@ impl SimulationWorld {
             ActionAst::Descend => events.extend(self.handle_descend()),
             ActionAst::Ascend => events.extend(self.handle_ascend()),
             ActionAst::PickUp => events.extend(self.handle_pickup()),
-            ActionAst::Drop(idx) => events.extend(self.handle_drop(idx)),
+            ActionAst::Drop(idx) => events.extend(self.dodrop(idx, None)),
+            ActionAst::DropCount { item, count } => events.extend(self.dodrop(item, Some(count))),
             ActionAst::PutInContainer {
                 item_index,
                 container_index,
@@ -163,9 +169,8 @@ impl SimulationWorld {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             // M4's naming, dropping and picking commands: the rules come with
-            // their cards (K1, K2, D2, V2); until then they say so, in no time.
-            ActionAst::DropCount { .. }
-            | ActionAst::PickUpSome { .. }
+            // their cards (K3, D2, V2); until then they say so, in no time.
+            ActionAst::PickUpSome { .. }
             | ActionAst::CallType { .. }
             | ActionAst::NameItem { .. }
             | ActionAst::CallFloor { .. }
@@ -173,6 +178,7 @@ impl SimulationWorld {
             | ActionAst::Adjust { .. } => events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::not_yet(self.locale).into(),
             }),
+            ActionAst::Answer(reply) => events.extend(self.handle_answer(reply)),
             other => self.dispatch_equipment(other, events),
         }
     }

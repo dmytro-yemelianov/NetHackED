@@ -66,16 +66,12 @@ impl SimulationWorld {
     /// for `some_armor`); shirts are not in the item catalog, so the visible-shirt case is
     /// never true.
     pub(crate) fn hero_dunce_or_tourist(&self) -> bool {
-        let dunce_cap = self
-            .arena
-            .items_carried_by(self.player_id)
-            .into_iter()
-            .any(|id| {
-                self.arena
-                    .items
-                    .get(id)
-                    .is_some_and(|it| it.name.eq_ignore_ascii_case("dunce cap"))
-            });
+        let dunce_cap = self.invent().into_iter().any(|id| {
+            self.arena
+                .items
+                .get(id)
+                .is_some_and(|it| it.name.eq_ignore_ascii_case("dunce cap"))
+        });
         let ulevel = self
             .arena
             .actors
@@ -115,7 +111,7 @@ impl SimulationWorld {
             return Vec::new();
         }
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let mut total_due = 0u32;
         let mut to_pay = Vec::new();
 
@@ -154,7 +150,7 @@ impl SimulationWorld {
 
     pub fn handle_price_check(&mut self, item_index: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if item_index >= carried.len() {
             events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::no_item_to_appraise(self.locale).into(),

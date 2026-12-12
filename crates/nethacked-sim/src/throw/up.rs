@@ -62,7 +62,7 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        let name = self.obj_name(obj);
+        let name = self.obj_name_observe(obj);
         let here = self.hero_coord();
         if hitsroof && self.breaktest(obj) {
             say(events, &Messages::toss_up_breaks(name.obj(), self.locale));
@@ -218,27 +218,26 @@ impl SimulationWorld {
         }
     }
 
-    /// An object lands at the hero's feet. Not modelled: an altar's
-    /// `doaltarobj` (its "lands on the altar" and flash, M4), a seen
-    /// trap's surface (M6), `ship_object` (U-30), `flooreffects` (M4) and
-    /// an engulfer (M5).
+    /// An object lands at the hero's feet. Not modelled: a seen trap's
+    /// surface (M6), `ship_object` (U-30) and an engulfer (M5).
     // C: dothrow.c hitfloor
     pub(crate) fn hitfloor(&mut self, obj: ItemId, verbosely: bool, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
         if is_soft(&tile) {
-            // C dropy(obj)
-            self.place_object(obj, here);
+            self.dropy(obj, events);
             return;
         }
         let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
-        if !altar && verbosely {
+        if altar {
+            self.doaltarobj(obj, events);
+        } else if verbosely {
             let verb = if self.weapon_obj(obj).and_then(|o| o.otyp) == Some(K::WAN_STRIKING) {
                 "strike"
             } else {
                 "hit"
             };
-            let name = self.obj_name(obj);
+            let name = self.obj_name_observe(obj);
             let line =
                 Messages::hits_surface(name.obj(), name.whose(), verb, surface(&tile), self.locale);
             say(events, &line);
@@ -246,7 +245,7 @@ impl SimulationWorld {
         if self.hero_breaks(obj, here, events) {
             return;
         }
-        // C dropz(obj, TRUE)
-        self.place_object(obj, here);
+        // C dropz(obj, TRUE); not modelled: the impact (M5)
+        self.dropy(obj, events);
     }
 }

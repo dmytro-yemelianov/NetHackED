@@ -44,12 +44,15 @@ struct LegacyObjects<'a> {
 }
 impl ObjectFacts for LegacyObjects<'_> {
     fn carried(&self, actor: ActorId) -> Vec<ItemId> {
-        self.items
+        let mut ids: Vec<ItemId> = self
+            .items
             .iter()
             .filter_map(|(id, item)| {
                 (item.location == ItemLocation::CarriedBy(actor)).then_some(id)
             })
-            .collect()
+            .collect();
+        nethacked_arena::sort_invent(self.items, &mut ids);
+        ids
     }
     fn object(&self, id: ItemId) -> Option<SelectedObject> {
         self.items.get(id).map(|item| SelectedObject {
@@ -514,13 +517,14 @@ pub(crate) fn zap_working<'a, G: Geography>(
     rng: &mut ChaCha8Rng,
     ruleset: &Ruleset,
     locale: Locale,
-    (branch, depth): (BranchId, usize),
+    (branch, depth, level_difficulty): (BranchId, usize, i32),
 ) -> wand::WandOutcome {
     let session = Session {
         ruleset,
         locale,
         branch,
         depth,
+        level_difficulty,
         hero_blind: preflight.blind,
     };
     let mut objects = LegacyObjects {
@@ -722,6 +726,7 @@ fn zap_world(
     shown: &mut Vec<Disclosure>,
 ) -> wand::WandOutcome {
     let preflight = world_preflight(world);
+    let difficulty = world.level_difficulty(world.current_branch, world.depth);
     zap_working(
         world.player_id,
         selection,
@@ -766,7 +771,7 @@ fn zap_world(
         &mut world.rng,
         &world.ruleset,
         world.locale,
-        (world.current_branch, world.depth),
+        (world.current_branch, world.depth, difficulty),
     )
 }
 
@@ -867,8 +872,9 @@ pub(crate) fn spawn_random_at(
     let session = Session {
         ruleset: &world.ruleset,
         locale: world.locale,
-        branch: world.current_branch,
-        depth: world.depth,
+        branch,
+        depth,
+        level_difficulty: world.level_difficulty(branch, depth),
         hero_blind: world.blind(),
     };
     let objects = CreationObjects(&world.arena.items);
@@ -886,8 +892,6 @@ pub(crate) fn spawn_random_at(
     };
     wand::creation::spawn_at(
         coord,
-        branch,
-        depth,
         world.player_id,
         &objects,
         &mut actors,
@@ -902,12 +906,15 @@ pub(crate) fn spawn_random_at(
 struct CreationObjects<'a>(&'a ItemStorage);
 impl ObjectFacts for CreationObjects<'_> {
     fn carried(&self, actor: ActorId) -> Vec<ItemId> {
-        self.0
+        let mut ids: Vec<ItemId> = self
+            .0
             .iter()
             .filter_map(|(id, item)| {
                 (item.location == ItemLocation::CarriedBy(actor)).then_some(id)
             })
-            .collect()
+            .collect();
+        nethacked_arena::sort_invent(self.0, &mut ids);
+        ids
     }
     fn object(&self, id: ItemId) -> Option<SelectedObject> {
         self.0.get(id).map(|item| SelectedObject {

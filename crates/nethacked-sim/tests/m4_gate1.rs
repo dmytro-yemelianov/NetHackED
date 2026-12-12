@@ -1,13 +1,13 @@
 //! M4 gate 1 (F1): what the lanes of wave 1 say together. Each test uses
 //! one world and runs the steps in C's order: the unseen object that a name
 //! marks seen, the start of `startup-valkyrie-01`, and the `names-events`
-//! trace, whose pick up, drop and wield lines need the stacks of K1 (wave 2).
+//! trace, whose pick up of several objects is K3's (wave 2).
 
 #[path = "support/objects.rs"]
 mod objects;
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_data::{objclass, CharacterConfig, ItemKindId as K, ObjIdx, RaceId, RoleId};
+use nethacked_data::{objclass, CharacterConfig, ItemKindId as K, ObjIdx, RaceId, RoleId, WandDir};
 use nethacked_i18n::Messages;
 use nethacked_sim::obj_classes::ObjClasses;
 use nethacked_sim::oracle::{self, probe_field, Draw, Trace, TraceEvent};
@@ -128,9 +128,19 @@ fn the_steps_of_a_startup_trace_run_in_one_world_in_order() {
 
         // step 1, init_objects: the looks and the direction of the wand of
         // nothing, every draw of C's
-        w.attach_tape(step_draws(&t, "init_objects"));
+        let draws = step_draws(&t, "init_objects");
+        w.attach_tape(draws.clone());
         w.init_objects();
         assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
+        // o_init.c:234: rn2(2) ? NODIR : IMMEDIATE, from the trace's own draw
+        let dir = draws.iter().find(|d| d.site.ends_with("o_init.c:234"));
+        let dir = dir.unwrap_or_else(|| panic!("{name}: no draw at o_init.c:234"));
+        let want = if dir.result != 0 {
+            WandDir::NoDir
+        } else {
+            WandDir::Immediate
+        };
+        assert_eq!(w.wan_nothing_oc_dir(), want, "{name}");
         for p in oracle::probes(&t) {
             let Some(rest) = p.strip_prefix("type ") else {
                 continue;
@@ -344,7 +354,7 @@ enum Upto {
 }
 
 /// Runs `names-events` in one world, in order, through `upto`. The pick up
-/// and the drop of one dagger are K1's and K2's (wave 2): see the notes.
+/// of several objects is K3's: see the note.
 fn replay_names_events(upto: Upto) {
     let t = oracle::load("names-events");
     let seg = segments(&t);
@@ -361,7 +371,7 @@ fn replay_names_events(upto: Upto) {
     };
 
     // `,`: C picks the five up from one menu. The engine's `,` takes one
-    // object and its `PickUpSome` is K2's (wave 2): the objects are in the
+    // object and its `PickUpSome` is K3's (wave 2): the objects are in the
     // pack already, and each pick's line is checked as `prinv` makes it.
     let got: Vec<String> = made
         .iter()
@@ -390,15 +400,12 @@ fn replay_names_events(upto: Upto) {
     );
     assert_eq!(seg[1].menus, floor_menu);
 
-    // `d`, count 1 of the three daggers: K1's stacks split one off ("You drop
-    // a dagger.", the id draw `rnd(2)` of `next_ident`). The pack is staged as
-    // C leaves it: two daggers, her `a`.
-    assert_eq!(seg[2].said, ["You drop a dagger."]);
-    w.arena.items[made[0]].quantity = 2;
-    // the split's id draw is K1's; the rest of the step is its turn
-    let (split, turn) = seg[2].draws.split_first().unwrap();
-    assert_eq!(split.site, "next_ident mkobj.c:521");
-    staged_turn(&mut w, turn);
+    // `d`, count 1 of the three daggers
+    w.attach_tape(seg[2].draws.clone());
+    let item = position(&w, made[0]);
+    let action = ActionAst::DropCount { item, count: 1 };
+    assert_eq!(lines(&w.step_player_action(action)), seg[2].said);
+    assert_eq!(w.tape_left(), 0, "drop one: C draws Rust did not make");
 
     // `w`, `a`: wield the daggers
     w.attach_tape(seg[3].draws.clone());

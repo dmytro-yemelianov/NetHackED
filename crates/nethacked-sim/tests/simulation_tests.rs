@@ -456,19 +456,19 @@ fn test_container_put_and_take() {
         ItemLocation::InContainer(sack)
     );
 
-    let carried_after = sim.arena.items_carried_by(sim.player_id);
+    let carried_after = sim.invent();
     let sack_idx_after = carried_after.iter().position(|&id| id == sack).unwrap();
     let events_take = sim.step_player_action(ActionAst::TakeFromContainer {
         container_index: sack_idx_after,
         item_index: 0,
     });
-    assert!(events_take
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" - a +0 dagger."))));
-    assert_eq!(
-        sim.arena.items.get(dagger).unwrap().location,
-        ItemLocation::CarriedBy(sim.player_id)
-    );
+    // it joins the Valkyrie's own dagger (C out_container -> addinv)
+    assert!(events_take.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" - a +0 dagger (2 in total)."))
+    ));
+    let carried = sim.invent().into_iter().map(|id| &sim.arena.items[id]);
+    let daggers = carried.filter(|item| item.name == "dagger");
+    assert_eq!(daggers.map(|item| item.quantity).sum::<u32>(), 2);
 }
 
 #[test]
@@ -1011,7 +1011,7 @@ fn test_multi_floor_persistence_with_items_and_amulet() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Blessed,
     ));
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let ruby_idx = carried.iter().position(|&id| id == ruby).unwrap();
     sim.step_player_action(ActionAst::Drop(ruby_idx));
 
@@ -1105,7 +1105,7 @@ fn test_nutrition_decay_and_eating() {
         trap_known: false,
         obj: Default::default(),
     });
-    let carried2 = sim.arena.items_carried_by(sim.player_id);
+    let carried2 = sim.invent();
     let corpse_idx = carried2.iter().position(|&id| id == corpse).unwrap();
     let eat_corpse_events = sim.step_player_action(ActionAst::Eat(corpse_idx));
     assert!(eat_corpse_events.iter().any(
