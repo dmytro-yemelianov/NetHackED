@@ -253,7 +253,7 @@ impl SimulationWorld {
             return Some(vec![ActionAst::Swap, ActionAst::Fire(dir)]);
         }
         let launcher = self.find_launcher(&quiver)?;
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let idx = carried.iter().position(|c| *c == launcher)?;
         let mut queue = Vec::new();
         // not modelled: flags.pushweapon (off by default)
@@ -268,7 +268,7 @@ impl SimulationWorld {
     /// known not to be goes before one of unknown state.
     // C: dothrow.c find_launcher
     fn find_launcher(&self, ammo: &crate::weapon::WeaponObj) -> Option<ItemId> {
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let mut unknown = None; // C's oX
         for c in carried {
             let bknown = self.bknown(c);

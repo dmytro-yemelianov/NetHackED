@@ -51,7 +51,7 @@ impl SimulationWorld {
     // C: eat.c doeat
     pub(crate) fn doeat(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let found = carried
             .get(idx)
             .and_then(|&id| Some((id, self.arena.items.get(id)?)));

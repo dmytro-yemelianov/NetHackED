@@ -68,7 +68,7 @@ impl SimulationWorld {
     /// part unless the count covers the stack (`None`: a count of 0).
     fn ready_pick(&mut self, item: SlotId, count: u32) -> Option<Readied> {
         let quan = self.arena.items.get(item).map_or(0, |i| i.quantity);
-        let carried = self.arena.items_carried_by(self.player_id).contains(&item);
+        let carried = self.invent().contains(&item);
         if count == 0 {
             None
         } else if count >= quan || !carried {
@@ -98,7 +98,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let was_twoweap = self.worn().twoweap();
-        if self.arena.items_carried_by(self.player_id).is_empty() {
+        if self.invent().is_empty() {
             say(events, Messages::nothing_to_ready(self.locale));
             return false;
         }
@@ -142,7 +142,7 @@ impl SimulationWorld {
         obj: ItemId,
         events: &mut Vec<GameEvent>,
     ) -> Result<bool, bool> {
-        if !self.arena.items_carried_by(self.player_id).contains(&obj) {
+        if !self.invent().contains(&obj) {
             say(events, Messages::no_such_object(self.locale));
             return Err(false);
         } else if Some(obj) == self.uquiver() {

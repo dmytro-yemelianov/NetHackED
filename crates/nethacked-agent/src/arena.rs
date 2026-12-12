@@ -66,7 +66,7 @@ impl AgentPolicy for RandomPolicy {
 
         // Eat if hungry and carrying food
         if world.player_nutrition < 150 {
-            let carried = world.arena.items_carried_by(world.player_id);
+            let carried = world.invent();
             if let Some((idx, _)) = carried.iter().enumerate().find(|(_, &iid)| {
                 world
                     .arena
@@ -149,7 +149,7 @@ impl AgentPolicy for SurvivalPolicy {
             None => return ActionAst::Wait,
         };
 
-        let carried = world.arena.items_carried_by(world.player_id);
+        let carried = world.invent();
 
         // 1. Emergency Healing if HP < 40%
         if player.hp * 10 < player.max_hp * 4 {
@@ -291,7 +291,7 @@ impl AgentPolicy for SpeedrunPolicy {
             None => return ActionAst::Wait,
         };
 
-        let carried = world.arena.items_carried_by(world.player_id);
+        let carried = world.invent();
 
         // Emergency heal if HP < 30%
         if player.hp * 10 < player.max_hp * 3 {
@@ -472,7 +472,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
             None => return ActionAst::Wait,
         };
 
-        let carried = world.arena.items_carried_by(world.player_id);
+        let carried = world.invent();
 
         // Find adjacent hostiles and pets
         let mut adj_hostile_dir = None;

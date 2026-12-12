@@ -44,12 +44,15 @@ struct LegacyObjects<'a> {
 }
 impl ObjectFacts for LegacyObjects<'_> {
     fn carried(&self, actor: ActorId) -> Vec<ItemId> {
-        self.items
+        let mut ids: Vec<ItemId> = self
+            .items
             .iter()
             .filter_map(|(id, item)| {
                 (item.location == ItemLocation::CarriedBy(actor)).then_some(id)
             })
-            .collect()
+            .collect();
+        nethacked_arena::sort_invent(self.items, &mut ids);
+        ids
     }
     fn object(&self, id: ItemId) -> Option<SelectedObject> {
         self.items.get(id).map(|item| SelectedObject {
@@ -899,12 +902,15 @@ pub(crate) fn spawn_random_at(
 struct CreationObjects<'a>(&'a ItemStorage);
 impl ObjectFacts for CreationObjects<'_> {
     fn carried(&self, actor: ActorId) -> Vec<ItemId> {
-        self.0
+        let mut ids: Vec<ItemId> = self
+            .0
             .iter()
             .filter_map(|(id, item)| {
                 (item.location == ItemLocation::CarriedBy(actor)).then_some(id)
             })
-            .collect()
+            .collect();
+        nethacked_arena::sort_invent(self.0, &mut ids);
+        ids
     }
     fn object(&self, id: ItemId) -> Option<SelectedObject> {
         self.0.get(id).map(|item| SelectedObject {

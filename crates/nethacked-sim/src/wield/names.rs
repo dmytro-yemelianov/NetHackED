@@ -29,16 +29,6 @@ impl Named {
     }
 }
 
-/// C's inventory letters: `a`-`z`, `A`-`Z`, then `#` (C `NOINVSYM`); the
-/// engine's letter is the carried index.
-fn invlet(index: usize) -> char {
-    match index {
-        0..=25 => (b'a' + index as u8) as char,
-        26..=51 => (b'A' + (index - 26) as u8) as char,
-        _ => '#',
-    }
-}
-
 impl SimulationWorld {
     /// The naming facts of `id`: the object as the hero knows it once C's
     /// naming observed it.
@@ -105,8 +95,7 @@ impl SimulationWorld {
         id: ItemId,
         phrase: Option<WornPhrase>,
     ) -> String {
-        let carried = self.arena.items_carried_by(self.player_id);
-        let letter = carried.iter().position(|c| *c == id).map_or('#', invlet);
+        let letter = self.inv_letter(id);
         let mut view = self.obj_view(id);
         if let Some(phrase) = phrase {
             view.worn = phrase;

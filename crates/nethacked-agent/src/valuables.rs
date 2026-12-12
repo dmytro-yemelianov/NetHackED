@@ -80,7 +80,7 @@ impl Valuables {
 
     fn of(w: &SimulationWorld) -> Self {
         let mut out = Self::default();
-        Self::collect(w, &w.arena.items_carried_by(w.player_id), &mut out);
+        Self::collect(w, &w.invent(), &mut out);
         out
     }
 

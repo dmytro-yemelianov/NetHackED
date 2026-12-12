@@ -116,7 +116,7 @@ impl SimulationWorld {
             return events;
         };
 
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if idx < carried.len() {
             let item_id = carried[idx];
             // C: do.c drop -> canletgo(obj, "drop"): something worn or a
@@ -225,7 +225,7 @@ impl SimulationWorld {
         container_index: usize,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if item_index < carried.len() && container_index < carried.len() {
             let item_id = carried[item_index];
             let container_id = carried[container_index];
@@ -302,7 +302,7 @@ impl SimulationWorld {
         item_index: usize,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if container_index < carried.len() {
             let container_id = carried[container_index];
             let in_container = self.arena.items_in_container(container_id);
@@ -359,7 +359,7 @@ impl SimulationWorld {
 
     pub(crate) fn handle_apply(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if idx < carried.len() {
             let item_id = carried[idx];
             let (item_name, _enchantment) = if let Some(it) = self.arena.items.get(item_id) {

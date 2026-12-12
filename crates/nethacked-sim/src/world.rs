@@ -721,7 +721,7 @@ impl SimulationWorld {
         // directly carried armor per slot as worn. Migrate only absent owners;
         // an explicit empty owner means the hero really is not wearing armor.
         if legacy_equipment {
-            for id in world.arena.items_carried_by(world.player_id) {
+            for id in world.invent() {
                 let Some(item) = world.arena.items.get(id) else {
                     continue;
                 };
@@ -1154,17 +1154,13 @@ impl SimulationWorld {
     ///
     /// Base luck is 0: moon phase / Friday 13th are not tracked.
     pub fn tick_luck_decay(&mut self) {
-        let luckstone = self
-            .arena
-            .items_carried_by(self.player_id)
-            .into_iter()
-            .find_map(|iid| {
-                self.arena
-                    .items
-                    .get(iid)
-                    .filter(|it| it.name.eq_ignore_ascii_case("luckstone"))
-                    .map(|it| it.buc)
-            });
+        let luckstone = self.invent().into_iter().find_map(|iid| {
+            self.arena
+                .items
+                .get(iid)
+                .filter(|it| it.name.eq_ignore_ascii_case("luckstone"))
+                .map(|it| it.buc)
+        });
         self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
     }
 
@@ -1192,7 +1188,7 @@ impl SimulationWorld {
         let mut light_sources: Vec<(Coord, u32)> = Vec::new();
 
         // Check player carried items for lit lamp
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         for iid in carried {
             if let Some(it) = self.arena.items.get(iid) {
                 if let Some(arch) = self.ruleset.item(&it.name) {
@@ -1276,8 +1272,7 @@ impl SimulationWorld {
         let suit = self.worn_in(ArmorSlot::Suit);
         let cloak = self.worn_in(ArmorSlot::Cloak);
         let carried: Vec<_> = self
-            .arena
-            .items_carried_by(self.player_id)
+            .invent()
             .into_iter()
             .filter(|id| {
                 !(suit.is_some() && Some(*id) == cloak)

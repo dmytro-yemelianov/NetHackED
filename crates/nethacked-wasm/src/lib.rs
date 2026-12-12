@@ -142,11 +142,7 @@ impl WasmGameSession {
     /// Return carried inventory as JSON array with detailed stats for UI rendering.
     #[wasm_bindgen]
     pub fn get_inventory_json(&self) -> String {
-        let carried_ids = self
-            .session
-            .world()
-            .arena
-            .items_carried_by(self.session.world().player_id);
+        let carried_ids = self.session.world().invent();
         let items: Vec<serde_json::Value> = carried_ids
             .into_iter()
             .enumerate()

@@ -173,7 +173,7 @@ impl SimulationWorld {
         match spell {
             MonsterSpell::SummonMonsters => self.summon_skeletons(mon, events),
             MonsterSpell::CurseItems => {
-                let carried = self.arena.items_carried_by(self.player_id);
+                let carried = self.invent();
                 for item_id in carried {
                     if let Some(item) = self.arena.items.get_mut(item_id) {
                         if item.buc != Buc::Cursed {

@@ -128,7 +128,7 @@ impl SimulationWorld {
     /// not to be, gives the scroll away.
     // C: read.c seffect_remove_curse
     pub(crate) fn scroll_uncurses_pack(&mut self) {
-        for id in self.arena.items_carried_by(self.player_id) {
+        for id in self.invent() {
             let Some(obj) = self.arena.items.get_mut(id) else {
                 continue;
             };

@@ -334,7 +334,7 @@ impl SimulationWorld {
     /// artifacts keep it (M7).
     // C: youprop.h Half_physical_damage
     pub fn half_physical_damage(&self) -> bool {
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         self.h_or_e(Prop::HalfPhdam)
             || crate::actions::equipment::invent_confers_half_physical_damage(
                 carried

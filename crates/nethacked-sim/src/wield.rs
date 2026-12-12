@@ -312,10 +312,7 @@ impl SimulationWorld {
 
     /// The slot id of the carried item `idx`, if any.
     pub(crate) fn carried_at(&self, idx: usize) -> Option<SlotId> {
-        self.arena
-            .items_carried_by(self.player_id)
-            .get(idx)
-            .copied()
+        self.invent().get(idx).copied()
     }
 }
 

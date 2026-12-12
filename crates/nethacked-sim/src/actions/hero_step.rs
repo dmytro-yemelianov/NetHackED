@@ -233,11 +233,7 @@ impl SimulationWorld {
         if !is_shop(self, from) || is_shop(self, to) {
             return vec![];
         }
-        let has_unpaid = self
-            .arena
-            .items_carried_by(self.player_id)
-            .iter()
-            .any(|id| self.is_unpaid(*id));
+        let has_unpaid = self.invent().iter().any(|id| self.is_unpaid(*id));
         if !has_unpaid {
             return vec![];
         }
