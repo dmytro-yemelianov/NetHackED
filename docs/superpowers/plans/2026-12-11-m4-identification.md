@@ -130,7 +130,7 @@ One agent runs a batch: two or three tasks in a row, a commit after each. Sizes 
 | 3 | Looks | `stacks` | Y1 | – | Sonnet | after N2 |
 | 3 | Purse | `agent` | A5 | `getobj`, `query_category`, `query_objlist`, `look_at_object` | Opus | after the repairs of GR2 |
 | 3 | Frontends | `terminal`, `browser` | T1 · W1 | – | Sonnet | after A1 and A3 |
-| 3 | Hangup | `terminal` | T20 | – | Sonnet | after T1 (finding F76) |
+| 3 | Hangup | `terminal` | T21 | – | Sonnet | after T1 (finding F76) |
 | 3 | Cleanup | `sim` | Z1 → T19 | – | Sonnet | after gate 2 and D3's merge |
 | – | Guards | `tools` | T16 → T17 → T18 | – | Sonnet | now; T18 before gate 2 |
 
@@ -1024,7 +1024,7 @@ For every task below:
 - [ ] After D1: the discoveries rows reach MCP, JSON-RPC, GraphQL and wasm with their number (never the `ObjIdx`), so that `rename_discovery` can be called.
 - [ ] Tests: `look_unknown_names.rs` also walks the GraphQL rows, the wasm rows, the disclosure and the dump log; a golden JSON fixture moves only in the name fields, and each change is listed.
 
-### Task T20: The terminal goes away (Sonnet, lane `terminal`, after T1)
+### Task T21: The terminal goes away (Sonnet, lane `terminal`, after T1)
 
 **Files:** `crates/nethacked-tui/src/app.rs`, `chargen.rs`, `modals.rs`, `endgame.rs`, `main.rs`, a new file for the input (`input.rs`), `Cargo.toml` of the crate.
 
@@ -1034,7 +1034,7 @@ For every task below:
 - [ ] On that error the client saves as `S` does, without drawing and without a question, and ends. A pending question stays in the save. A hero who is dead is not saved: the end flow is written as C does it without input. Character creation and the menus before the game just end.
 - [ ] A failed save says why on stderr and ends with a code other than 0.
 - [ ] The idle client uses no CPU that can be measured: no short polling loop.
-- [ ] Tests drive the real binary in a pseudo terminal (as `hup.py` in the report of F76 does): the window closes with SIGHUP at its default and ignored, on the map, in a menu, inside the wish's line, in character creation; each ends within two seconds, and the next start restores the game at the same turn. They run in `cargo test` and are skipped only where there is no pseudo terminal.
+- [ ] Tests drive the real binary in a pseudo terminal (a start: `~/.cache/nethacked-m4/reports/F76-hup.py`): the window closes with SIGHUP at its default and ignored, on the map, in a menu, inside the wish's line, in character creation; each ends within two seconds, and the next start restores the game at the same turn. They run in `cargo test` and are skipped only where there is no pseudo terminal.
 
 ### Task A5: The purse and the far look in the commands (Opus, lane `agent`, after the repairs of GR2)
 
