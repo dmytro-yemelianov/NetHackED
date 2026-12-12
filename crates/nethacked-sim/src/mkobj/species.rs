@@ -1,0 +1,339 @@
+//! The species of a corpse, statue, figurine, egg or tin (C `corpsenm`): the
+//! random choice, its timers and a tin's variety.
+//!
+//! A species is an index into the ruleset's monsters, C's `mons[]` first;
+//! `None` is C's `NON_PM`. A corpse keeps it in `corpse_species`, every other
+//! object in `obj.corpsenm`.
+
+use std::sync::Arc;
+
+use nethacked_arena::{CorpseSpecies, ItemId};
+use nethacked_core::genocide::is_genocided;
+use nethacked_data::corpses::{undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation};
+use nethacked_data::generation::rndmonst_adj;
+use nethacked_data::monsters::CorpseTimeoutPolicy;
+use nethacked_data::ruleset::role_monster;
+use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSize, MonsterSpeciesId as M};
+use nethacked_types::generated::grammar::TINTXTS;
+
+use super::Birthplace;
+use crate::object_timers::ObjectTimerTarget;
+use crate::world::SimulationWorld;
+
+/// An index into the ruleset's monsters (C `mons[]`).
+pub(crate) type Mndx = usize;
+
+/// C `MAX_EGG_HATCH_TIME` (timeout.c).
+const MAX_EGG_HATCH_TIME: u32 = 200;
+/// C `ROT_AGE` (hack.h): a corpse rots away after this many turns.
+const ROT_AGE: i64 = 250;
+/// C `TAINT_AGE` (hack.h).
+const TAINT_AGE: i64 = 50;
+/// C `TROLL_REVIVE_CHANCE` (hack.h).
+const TROLL_REVIVE_CHANCE: u32 = 37;
+/// C `ROTTEN_TIN`, `HOMEMADE_TIN` (hack.h), indices of `tintxts[]`.
+const ROTTEN_TIN: i8 = 0;
+const HOMEMADE_TIN: i8 = 1;
+
+/// C `set_tin_variety`'s `forcetype`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TinForce {
+    /// `SPINACH_TIN`.
+    Spinach,
+    /// `RANDOM_TIN`.
+    Random,
+    /// An index of `tintxts[]`.
+    Variety(i8),
+    // not modelled: HEALTHY_TIN, a health food shop's tin (M5)
+}
+
+impl SimulationWorld {
+    /// C `obj->corpsenm`.
+    pub(crate) fn corpsenm(&self, id: ItemId) -> Option<Mndx> {
+        let item = &self.arena.items[id];
+        let species = item
+            .corpse_species
+            .as_ref()
+            .or(item.obj.corpsenm.as_ref())?;
+        let is = |d: &MonsterDef| match species {
+            CorpseSpecies::Unspecified => false,
+            CorpseSpecies::Vanilla(key) => d.id.is_some_and(|i| i.c_name() == key),
+            CorpseSpecies::Custom(key) => d.id.is_none() && d.name.eq_ignore_ascii_case(key),
+        };
+        self.ruleset.monsters.iter().position(is)
+    }
+
+    /// Writes C `obj->corpsenm` and nothing else: a corpse's record also
+    /// keeps its race and weight.
+    pub(crate) fn put_corpsenm(&mut self, id: ItemId, m: Option<Mndx>) {
+        let rules = Arc::clone(&self.ruleset);
+        let def = m.map(|m| &rules.monsters[m]);
+        let item = &mut self.arena.items[id];
+        match def {
+            Some(def) if item.is_corpse() => rules.set_corpse_species(item, def),
+            None if item.is_corpse() => item.corpse_species = Some(CorpseSpecies::Unspecified),
+            def => {
+                item.obj.corpsenm = def.map(|d| match d.id {
+                    Some(i) => CorpseSpecies::Vanilla(i.c_name().to_owned()),
+                    None => CorpseSpecies::Custom(d.name.clone()),
+                });
+            }
+        }
+    }
+
+    /// The ruleset's monster with C id `pm`.
+    pub(crate) fn species_index(&self, pm: M) -> Option<Mndx> {
+        let of = |d: &MonsterDef| d.id == Some(pm);
+        self.ruleset.monsters.iter().position(of)
+    }
+
+    /// C `PM_HUMAN`.
+    pub(super) fn human_species(&self) -> Option<Mndx> {
+        self.species_index(M::HUMAN)
+    }
+
+    /// The species of a glob: C `PM_GRAY_OOZE + (otyp - GLOB_OF_GRAY_OOZE)`.
+    // C: mkobj.c mksobj_init
+    pub(super) fn pudding_of(&self, otyp: K) -> Option<Mndx> {
+        let nth = otyp.obj_index().0 - K::GLOB_OF_GRAY_OOZE.obj_index().0;
+        self.species_index(M(M::GRAY_OOZE.0 + nth))
+    }
+
+    /// C `gu.urole.mnum`: the hero's own species.
+    pub(super) fn role_monster(&self) -> Option<Mndx> {
+        self.species_index(role_monster(self.role_id?))
+    }
+
+    /// C `mons[m].geno & G_NOCORPSE`.
+    pub(super) fn no_corpse(&self, m: Mndx) -> bool {
+        let flags = &self.ruleset.monsters[m].gen_flags;
+        flags.iter().any(|f| f == "nocorpse")
+    }
+
+    /// C `mvitals[m].mvflags & G_GONE`. Not modelled: extinction (M5).
+    pub(super) fn is_gone(&self, m: Mndx) -> bool {
+        let d = &self.ruleset.monsters[m];
+        is_genocided(&self.genocide_registry, &d.name, d.glyph)
+    }
+
+    /// C `verysmall(&mons[m])`.
+    // C: mondata.h verysmall
+    pub(super) fn verysmall(&self, m: Mndx) -> bool {
+        self.ruleset.monsters[m].size == MonsterSize::Tiny
+    }
+
+    /// C `undead_to_corpse(m)`: a zombie's, mummy's or vampire's living kind.
+    // C: mon.c undead_to_corpse
+    pub(super) fn undead_to_corpse(&self, m: Mndx) -> Mndx {
+        let id = self.ruleset.monsters[m].id;
+        id.and_then(|i| self.species_index(undead_to_corpse(i)))
+            .unwrap_or(m)
+    }
+
+    /// C `rndmonnum()`: a random common species for the level.
+    // C: mkobj.c rndmonnum
+    pub(crate) fn rndmonnum(&mut self, place: Birthplace) -> Mndx {
+        self.rndmonnum_adj(place, 0, 0)
+    }
+
+    /// C `rndmonnum_adj(minadj, maxadj)`: the same with an adjusted
+    /// difficulty; any common species when the level has none.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the ruleset has no common species at all.
+    // C: mkobj.c rndmonnum_adj
+    pub(crate) fn rndmonnum_adj(&mut self, place: Birthplace, minadj: i32, maxadj: i32) -> Mndx {
+        let rules = Arc::clone(&self.ruleset);
+        let (_, ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
+        let registry = self.genocide_registry.clone();
+        let gone = |d: &MonsterDef| is_genocided(&registry, &d.name, d.glyph);
+        if let Some(def) = rndmonst_adj(&rules, &ctx, minadj, maxadj, gone, |n| self.rn2(n)) {
+            let found = rules.monsters.iter().position(|d| std::ptr::eq(d, def));
+            return found.expect("the choice is one of the ruleset's monsters");
+        }
+        let excluded = ["uniq", "nogen", if ctx.in_hell { "nohell" } else { "hell" }];
+        let common = |d: &MonsterDef| {
+            let canonical = d.id.is_some_and(|i| i < M::LONG_WORM_TAIL);
+            canonical && !d.gen_flags.iter().any(|f| excluded.contains(&f.as_str()))
+        };
+        assert!(rules.monsters.iter().any(common), "no common monster");
+        loop {
+            let i = self.rn2(u32::from(M::LONG_WORM_TAIL.0)); // SPECIAL_PM - LOW_PM
+            if let Some(m) = self.species_index(M(i as u16)) {
+                if common(&rules.monsters[m]) {
+                    return m;
+                }
+            }
+        }
+    }
+
+    /// The seam of C's `little_to_big` and `big_to_little`.
+    /// Not modelled: `grownups[][2]` (mondata.c:1228), which no table holds
+    /// yet: every species is its own only form.
+    // C: mondata.c little_to_big
+    // C: mondata.c big_to_little
+    fn other_form(&self, m: Mndx) -> Mndx {
+        m
+    }
+
+    /// C `can_be_hatched(m)`: the species of an egg of `m`, if it lays any.
+    // C: mon.c can_be_hatched
+    pub(crate) fn can_be_hatched(&mut self, m: Mndx) -> Option<Mndx> {
+        let pm = |w: &Self, m: Mndx| w.ruleset.monsters[m].id;
+        // the ranger's nemesis lays a scorpion's eggs
+        let m = match pm(self, m) {
+            Some(M::SCORPIUS) => self.species_index(M::SCORPION).unwrap_or(m),
+            _ => m,
+        };
+        let m = self.other_form(m);
+        let id = pm(self, m);
+        if matches!(id, Some(M::KILLER_BEE | M::GARGOYLE)) {
+            return Some(m);
+        }
+        if !self.ruleset.monsters[m].has_flag("oviparous") {
+            return None;
+        }
+        // C BREEDER_EGG: a queen's or a winged gargoyle's own kind, 1 in 77
+        let breeder = self.rn2(77) == 0;
+        let adult = matches!(id, Some(M::QUEEN_BEE | M::WINGED_GARGOYLE));
+        (breeder || !adult).then_some(m)
+    }
+
+    /// C `dead_species(m, egg)`: genocided, or for an egg its other form is.
+    // C: mon.c dead_species
+    pub(crate) fn dead_species(&self, m: Mndx, egg: bool) -> bool {
+        let alt = if egg { self.other_form(m) } else { m };
+        self.is_gone(m) || self.is_gone(alt)
+    }
+
+    /// The gender C `mksobj` keeps in a corpse's, statue's or figurine's
+    /// `spe` (`CORPSTAT_*`): the species' only one, or an even draw.
+    // C: mkobj.c mksobj
+    pub(super) fn corpstat_gender(&mut self, m: Mndx) -> i8 {
+        let (female, male, neuter) = (1, 2, 3);
+        let def = &self.ruleset.monsters[m];
+        if def.has_flag("neuter") {
+            neuter
+        } else if def.has_flag("female") {
+            female
+        } else if def.has_flag("male") {
+            male
+        } else if self.rn2(2) != 0 {
+            female
+        } else {
+            male
+        }
+    }
+
+    /// C `set_corpsenm(obj, id)`: the species, the weight it gives, and the
+    /// timer of a corpse or an egg. Not modelled: the transformation timer of
+    /// a carried figurine (`FIG_TRANSFORM`, M5).
+    // C: mkobj.c set_corpsenm
+    pub(crate) fn set_corpsenm(&mut self, id: ItemId, m: Option<Mndx>, place: Birthplace) {
+        self.cancel_object_timers(ObjectTimerTarget::Active(id));
+        let otyp = self.otyp(id);
+        let cnutrit = |w: &Self, m: Option<Mndx>| m.map(|m| w.ruleset.monsters[m].corpse_nutrition);
+        let old = cnutrit(self, self.corpsenm(id));
+        let new = cnutrit(self, m);
+        let item = &mut self.arena.items[id];
+        if let (Some(K::CORPSE), Some(old @ 1..), Some(new)) = (otyp, old, new) {
+            let eaten = u64::from(item.obj.oeaten) * u64::from(new) / u64::from(old);
+            item.obj.oeaten = eaten as u32;
+        }
+        self.put_corpsenm(id, m);
+        match (otyp, m) {
+            (Some(K::CORPSE), Some(m)) => self.start_corpse_timeout(id, m, place),
+            (Some(K::EGG), Some(m)) if !self.dead_species(m, true) => {
+                self.attach_egg_hatch_timeout(id);
+            }
+            _ => {}
+        }
+        if otyp != Some(K::EGG) {
+            self.set_own_weight(id);
+        }
+    }
+
+    /// C `start_corpse_timeout(body)`: when the corpse rots away, or a
+    /// troll's revives. Not modelled: the revival of a Rider (its delay is
+    /// drawn) and of a zombie's victim (`zombify`), both M7.
+    // C: mkobj.c start_corpse_timeout
+    pub(crate) fn start_corpse_timeout(&mut self, id: ItemId, m: Mndx, place: Birthplace) {
+        let def = &self.ruleset.monsters[m];
+        let (policy, troll) = (def.corpse_timeout_policy, def.glyph == 'T');
+        if policy == CorpseTimeoutPolicy::Never {
+            return; // a lizard or a lichen
+        }
+        let death = def.id == Some(M::DEATH);
+        let sampled_at = self.scheduler.turn;
+        let rot_adjust = if place.in_mklev { 25 } else { 10 };
+        let age = i64::from(self.arena.items[id].corpse_age);
+        let when = if age > ROT_AGE {
+            i64::from(rot_adjust)
+        } else {
+            ROT_AGE - age
+        };
+        let delay = when + i64::from(self.rnz(rot_adjust) - rot_adjust);
+        let mut recipe = CorpseTimeoutRecipe::Rot { sampled_at, delay };
+        if policy == CorpseTimeoutPolicy::Rider {
+            self.rider_revival_time(death, false);
+            recipe = CorpseTimeoutRecipe::UnsupportedRider;
+        } else if troll {
+            let revives = (2..=TAINT_AGE).find(|_| self.rn2(TROLL_REVIVE_CHANCE) == 0);
+            if let Some(delay) = revives {
+                recipe = CorpseTimeoutRecipe::Revive { sampled_at, delay };
+            }
+        }
+        self.install_corpse_timers(id, vec![CorpseTimerOperation::Start(recipe)])
+            .expect("a new corpse's deadline fits the world clock");
+    }
+
+    /// C `rider_revival_time(body, retry)`: 1 chance in 3 each turn from the
+    /// 12th (Death's 6th; a retry's 3rd), and at the latest on the 67th.
+    // C: mkobj.c rider_revival_time
+    fn rider_revival_time(&mut self, death: bool, retry: bool) -> i64 {
+        let minturn = match (retry, death) {
+            (true, _) => 3,
+            (false, true) => 6,
+            (false, false) => 12,
+        };
+        (minturn..67).find(|_| self.rn2(3) == 0).unwrap_or(67)
+    }
+
+    /// C `attach_egg_hatch_timeout(egg, 0)`: the turn the egg hatches, drawn.
+    // C: timeout.c attach_egg_hatch_timeout
+    pub(crate) fn attach_egg_hatch_timeout(&mut self, _egg: ItemId) {
+        let first = MAX_EGG_HATCH_TIME - 50 + 1;
+        let _when = (first..=MAX_EGG_HATCH_TIME).find(|&i| self.rnd(i) > 150);
+        // not modelled: the HATCH_EGG timer (M5, with the monster it hatches)
+    }
+
+    /// C `nonrotting_corpse(m)`: a lizard, a lichen, a Rider or an acid blob.
+    // C: eat.c nonrotting_corpse
+    pub(super) fn nonrotting_corpse(&self, m: Mndx) -> bool {
+        let def = &self.ruleset.monsters[m];
+        def.corpse_timeout_policy != CorpseTimeoutPolicy::Ordinary || def.id == Some(M::ACID_BLOB)
+    }
+
+    /// C `set_tin_variety(obj, forcetype)`: how the tin was made, in `spe`.
+    // C: eat.c set_tin_variety
+    pub fn set_tin_variety(&mut self, id: ItemId, forcetype: TinForce) {
+        let last = TINTXTS.len() as u32 - 1;
+        let r = match forcetype {
+            TinForce::Spinach => {
+                self.put_corpsenm(id, None);
+                self.arena.items[id].enchantment = 1;
+                return;
+            }
+            TinForce::Variety(r) if (0..last as i8).contains(&r) => r,
+            TinForce::Variety(_) | TinForce::Random => match self.rn2(last) as i8 {
+                // lizards don't rot
+                ROTTEN_TIN if self.corpsenm(id).is_some_and(|m| self.nonrotting_corpse(m)) => {
+                    HOMEMADE_TIN
+                }
+                r => r,
+            },
+        };
+        self.arena.items[id].enchantment = -(r + 1); // index 0 is -1
+    }
+}

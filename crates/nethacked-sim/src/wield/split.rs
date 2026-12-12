@@ -9,8 +9,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `splitobj(obj, num)`: `num` of the stack `obj` become a new object
     /// in the same place, with no worn slot; the rest stays `obj`. The new
-    /// object's C `o_id` draws `rnd(2)` (`nextoid` -> `next_ident`,
-    /// mkobj.c:521); the engine's id is its arena slot. Not modelled:
+    /// object's `o_id` comes from `nextoid` (one draw). Not modelled:
     /// `splitbill` for an unpaid stack (M5), `obj_split_timers` and
     /// `obj_split_light_source` (no weapon has either).
     ///
@@ -32,8 +31,7 @@ impl SimulationWorld {
             item.quantity
         );
         let mut otmp = item;
-        // C nextoid: one next_ident(), oid_price_adjustment draws nothing
-        let _ident = self.rnd(2);
+        otmp.obj.o_id = self.nextoid(obj, &otmp);
         let unit = otmp.weight / otmp.quantity;
         otmp.quantity = num;
         otmp.weight = unit * num;

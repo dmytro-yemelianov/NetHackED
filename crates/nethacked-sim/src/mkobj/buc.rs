@@ -1,0 +1,68 @@
+//! Blessing and cursing an object (C `mkobj.c`). The messages about a glow
+//! are the caller's, before the change.
+//!
+//! Not modelled in all of them: a lit artifact's changed light
+//! (`arti_light_radius`, `maybe_adjust_light`, M5) and the Luck of a carried
+//! luck item (`confers_luck`, `set_moreluck`, M5). C's new weight of a bag of
+//! holding needs no write: the record keeps the bag's own weight, and
+//! `weight` reads the blessing.
+
+use nethacked_arena::ItemId;
+use nethacked_types::{Buc, ItemClass};
+
+use crate::world::SimulationWorld;
+
+impl SimulationWorld {
+    /// C `bless(otmp)`. Coins are never blessed. Not modelled: stopping a
+    /// figurine's transformation (M5).
+    // C: mkobj.c bless
+    pub fn bless(&mut self, id: ItemId) {
+        let item = &mut self.arena.items[id];
+        if item.class != ItemClass::Coin {
+            item.buc = Buc::Blessed;
+        }
+    }
+
+    /// C `curse(otmp)`. Coins are never cursed. Not modelled: the alternate
+    /// weapon slipping from the hand in two-weapon combat (`drop_uswapwep`,
+    /// M5, with the first curse of a wielded object), a carried figurine's
+    /// transformation (M5) and the interruption of a book being read
+    /// (`book_cursed`, M5).
+    // C: mkobj.c curse
+    pub fn curse(&mut self, id: ItemId) {
+        let item = &mut self.arena.items[id];
+        if item.class == ItemClass::Coin {
+            return;
+        }
+        item.buc = Buc::Cursed;
+        // a welded two-handed weapon interferes with some armor removal
+        if self.uwep() == Some(id) && self.bimanual(Some(id)) {
+            self.worn.reset_remarm();
+        }
+    }
+
+    /// C `blessorcurse(otmp, chance)`: 1 in `chance`, cursed or blessed
+    /// evenly; nothing for an object already so.
+    // C: mkobj.c blessorcurse
+    pub fn blessorcurse(&mut self, id: ItemId, chance: u32) {
+        if self.arena.items[id].buc != Buc::Uncursed {
+            return;
+        }
+        if self.rn2(chance) == 0 {
+            if self.rn2(2) == 0 {
+                self.curse(id);
+            } else {
+                self.bless(id);
+            }
+        }
+    }
+    /// C `bcsign(otmp)`: 1 blessed, -1 cursed, else 0.
+    // C: mkobj.c bcsign
+    pub fn bcsign(&self, id: ItemId) -> i32 {
+        match self.arena.items[id].buc {
+            Buc::Blessed => 1,
+            Buc::Uncursed => 0,
+            Buc::Cursed => -1,
+        }
+    }
+}

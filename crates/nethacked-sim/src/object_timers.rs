@@ -8,6 +8,7 @@
 
 use crate::{GameEvent, SimulationWorld};
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
 use nethacked_types::BranchId;
 use serde::{Deserialize, Serialize};
 
@@ -450,7 +451,6 @@ impl SimulationWorld {
     ) -> Result<ItemId, ObjectTimerError> {
         tree.item.location = location;
         let id = self.arena.spawn_item(tree.item);
-        use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
         // Explicit compatibility for old handbuilt primitive recipes. A
         // nonempty stream is authoritative; its summary is never replayed.
         if tree.corpse_timer_operations.is_empty() {
@@ -458,8 +458,22 @@ impl SimulationWorld {
                 tree.corpse_timer_operations.push(Op::Start(recipe));
             }
         }
+        self.install_corpse_timers(id, tree.corpse_timer_operations)?;
+        for child in tree.contents {
+            self.attach_generated_item(child, ItemLocation::InContainer(id))?;
+        }
+        Ok(id)
+    }
+
+    /// Installs a corpse's sampled timers in order: each start, and each
+    /// cancellation. A corpse in an ice box keeps none.
+    pub(crate) fn install_corpse_timers(
+        &mut self,
+        id: ItemId,
+        operations: Vec<Op>,
+    ) -> Result<(), ObjectTimerError> {
         let target = ObjectTimerTarget::Active(id);
-        for operation in tree.corpse_timer_operations {
+        for operation in operations {
             match operation {
                 Op::Cancel => {
                     self.cancel_object_timers(target);
@@ -483,10 +497,7 @@ impl SimulationWorld {
         }) {
             self.cancel_object_timers(target);
         }
-        for child in tree.contents {
-            self.attach_generated_item(child, ItemLocation::InContainer(id))?;
-        }
-        Ok(id)
+        Ok(())
     }
 
     /// Cancel without changing the object; overdue timers have zero remaining.
