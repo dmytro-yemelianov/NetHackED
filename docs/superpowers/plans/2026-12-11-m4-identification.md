@@ -128,6 +128,7 @@ One agent runs a batch: two or three tasks in a row, a commit after each. Sizes 
 | 3 | Commands | `agent` | A2 (645) → A1 (390) | 1,035 | Opus | A2 after X4; A1 after D2's commit |
 | 3 | Rows | `names` | A3 | – | Sonnet | after V1; its last step after D1 |
 | 3 | Looks | `stacks` | Y1 | – | Sonnet | after N2 |
+| 3 | Purse | `agent` | A5 | `getobj`, `query_category`, `query_objlist`, `look_at_object` | Opus | after the repairs of GR2 |
 | 3 | Frontends | `terminal`, `browser` | T1 · W1 | – | Sonnet | after A1 and A3 |
 | 3 | Cleanup | `sim` | Z1 → T19 | – | Sonnet | after gate 2 and D3's merge |
 | – | Guards | `tools` | T16 → T17 → T18 | – | Sonnet | now; T18 before gate 2 |
@@ -1021,6 +1022,19 @@ For every task below:
 - [ ] wasm's `step` takes a position, so that `call_floor` reaches a square (finding in GR1's agent list).
 - [ ] After D1: the discoveries rows reach MCP, JSON-RPC, GraphQL and wasm with their number (never the `ObjIdx`), so that `rename_discovery` can be called.
 - [ ] Tests: `look_unknown_names.rs` also walks the GraphQL rows, the wasm rows, the disclosure and the dump log; a golden JSON fixture moves only in the name fields, and each change is listed.
+
+### Task A5: The purse and the far look in the commands (Opus, lane `agent`, after the repairs of GR2)
+
+**Files:** `crates/nethacked-agent/src/getobj.rs`, `menus/category.rs`, `menus/objlist.rs`, `arms/`, `look.rs`; `crates/nethacked-sim/src/pager.rs` only where a term is missing.
+
+**Why:** since GR2-5 the hero's gold is only the number `player_gold` (the purse), as C's one `$` stack. The list of `i` has its row; the commands do not know it (report GR2-stacks-done.md, *handoff*; A2A1.md, *gaps*). Farlook (F74) names the real object where C describes what the map shows.
+
+- [ ] `getobj` (invent.c): `$` answers with the purse, with a count (`d`, then `20$`), and each command's filter says what C says of it: drop, throw, `#adjust`, `C`, `#name`, wield, put in. The letters that a prompt offers have `$` where C's have it.
+- [ ] The categories and lists (`query_category`, `query_objlist`, `D`, `A`, `I`, `,`): the class "Coins", the `$` row, the counts by curse state as C counts gold, and a pack with gold only is not empty.
+- [ ] Dropping or throwing gold takes it from the purse, makes one object with C's draws, and an altar or a shop treats it as C does, as far as the engine has those; what is missing gets a `// not modelled:` note with its milestone.
+- [ ] Farlook and `/` take the text from `look_at_object` (pager.c), with its draws for a generic or a hallucinated look; `top_object_name` goes. The quick look under the cursor that clients draw without a command must not draw from the game's stream.
+- [ ] The traces `object-menus`, `naming` and `names-events` are replayed with their gold lines: no filter for gold is left in a test.
+- [ ] Goldens: the bots' far looks may move the stream; prove each cause.
 
 ### Task T1: The lists in the terminal (Sonnet, lane `terminal`, after A1 and A3)
 
