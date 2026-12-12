@@ -11,7 +11,6 @@ use nethacked_data::{MonsterDef, ObjIdx};
 use nethacked_types::ItemClass;
 
 use super::{Parsed, TinContents, WishData};
-use crate::actions::items::UNWISHABLE;
 use crate::mkobj::kinds::{is_pudding, oc_merge};
 use crate::weapon::{is_ammo, is_missile, is_weptool};
 use crate::world::SimulationWorld;
@@ -69,8 +68,6 @@ impl SimulationWorld {
             Some(idx) => self.mksobj_at_index(idx, false, self.birthplace()),
             None => self.mkobj(d.oclass, false),
         };
-        // the list of the owner runtime's own wish: here C's rules keep it
-        debug_assert!(wizard || !self.otyp(otmp).is_some_and(|t| UNWISHABLE.contains(&t)));
         let mut w = Making {
             typ: self.otyp(otmp), // what we actually got
             oclass: self.arena.items[otmp].class,

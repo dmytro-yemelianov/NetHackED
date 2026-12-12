@@ -19,7 +19,7 @@ use nethacked_core::{
     priest_donation_quan, priest_suggested_donation, priest_uncurse, promote_pet,
     protection_purchase_count, protection_purchase_step, push_boulder, quest_progress_rank,
     recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze, resolve_sacrifice,
-    return_to_leader_with_artifact, rub_lamp, sell_price, step_luck_decay, step_ray, step_ritual,
+    return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, step_ritual,
     swap_displacement, tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge,
     uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, AscensionOutcome,
     BagCheckItem, BagCheckKind, BeamRay, BranchCoord, BranchId, BreathType, Buc, CandelabrumState,
@@ -28,10 +28,10 @@ use nethacked_core::{
     Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
     HeroQuestEligibility, Intrinsics, InvocationStep, LightSource, MetricState,
     MysteriousForceOutcome, PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier, PolyEntity,
-    PushOutcome, QuestProgress, QuestState, RechargeResult, RitualProgress, RubResult,
-    SchedulerState, SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction,
-    TacticalContext, Tile, Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED,
-    QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL, REQUIRED_CANDLES,
+    PushOutcome, QuestProgress, QuestState, RechargeResult, RitualProgress, SchedulerState,
+    SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile,
+    Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
+    QUEST_MIN_LEVEL, REQUIRED_CANDLES,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -1493,20 +1493,6 @@ proptest! {
         }
         prop_assert_eq!(current, DilutionState::Water);
         prop_assert_eq!(steps, tier + 1);
-    }
-
-    // -------------------------------------------------------------
-    // Theorems: rub_magic_lamp_exhausts_djinni & rub_oil_lamp_never_wishes
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_rub_lamp_theorems(buc in arb_buc(), turns in 0u32..2000) {
-        // Magic lamp with Djinni always consumes Djinni
-        let (_, consumed) = rub_lamp(true, true, buc, turns);
-        prop_assert!(consumed);
-
-        // Ordinary oil lamp never grants wishes
-        let (res, _) = rub_lamp(false, false, buc, turns);
-        prop_assert_ne!(res, RubResult::WishGranted);
     }
 
     // -------------------------------------------------------------

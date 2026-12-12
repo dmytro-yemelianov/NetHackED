@@ -779,25 +779,6 @@ impl Messages {
         }
     }
 
-    pub fn wish_granted(item_name: &str, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        match locale {
-            Locale::En => {
-                format!("A {item_name} miraculously drops from the heavens at your feet!")
-            }
-            Locale::Uk => {
-                format!("Дивовижним чином {item_name} падає з небес просто до ваших ніг!")
-            }
-        }
-    }
-
-    pub fn wish_empty(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The wand of wishing is empty! Nothing happens.",
-            Locale::Uk => "Жезл бажань порожній! Нічого не відбувається.",
-        }
-    }
-
     pub fn holy_water_consecrated(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "A flash of divine light consecrates your water into Holy Water!",
@@ -1051,27 +1032,6 @@ impl Messages {
             Locale::Uk => {
                 format!("Ви занурюєте {old_name} у воду. Зілля розбавляється і стає {new_name}!")
             }
-        }
-    }
-
-    pub fn djinni_wishing(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A majestic Djinni appears in a cloud of fragrant smoke! 'I am in your debt. Speak thy wish!'",
-            Locale::Uk => "Величний Джин з'являється у хмарі запашного диму! 'Я твій боржник. Назви своє бажання!'",
-        }
-    }
-
-    pub fn djinni_peaceful(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A friendly Djinni emerges from the lamp, bows graciously, and vanishes into the ether.",
-            Locale::Uk => "Дружній Джин виходить із лампи, ґречно вклоняється і розчиняється в ефірі.",
-        }
-    }
-
-    pub fn djinni_hostile(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "An enraged Djinni bursts forth from the cursed lamp! 'Who dares disturb my eternal slumber?!'",
-            Locale::Uk => "Оскаженілий Джин виривається з проклятої лампи! 'Хто посмів порушити мій вічний спокій?!'",
         }
     }
 

@@ -2,7 +2,6 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
-use nethacked_data::ItemKindId;
 use nethacked_dungeon::trace_beam_path;
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
@@ -22,21 +21,6 @@ pub fn normalize_wish_name(query: &str) -> String {
     }
     lower
 }
-
-pub(crate) const UNWISHABLE: &[ItemKindId] = &[
-    ItemKindId::BELL_OF_OPENING,
-    ItemKindId::CANDELABRUM_OF_INVOCATION,
-    ItemKindId::SPE_BOOK_OF_THE_DEAD,
-    ItemKindId::ART_ORB_OF_FATE,
-    ItemKindId::ART_HEART_OF_AHRIMAN,
-    ItemKindId::ART_MAGIC_MIRROR_OF_MERLIN,
-    ItemKindId::ART_EYES_OF_THE_OVERWORLD,
-    ItemKindId::ART_MASTER_KEY_OF_THIEVERY,
-    ItemKindId::ART_TSURUGI_OF_MURAMASA,
-    ItemKindId::ART_YENDORIAN_EXPRESS_CARD,
-    ItemKindId::ART_STAFF_OF_AESCULAPIUS,
-    ItemKindId::ART_ORB_OF_DETECTION,
-];
 
 impl SimulationWorld {
     /// Draws one C enchant roll from `self.rng` in the range of `draw`

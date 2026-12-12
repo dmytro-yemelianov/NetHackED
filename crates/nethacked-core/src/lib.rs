@@ -40,9 +40,7 @@ pub mod tournament;
 pub mod traps;
 
 pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
-pub use artifacts_wands::{
-    apply_vorpal_strike, parse_wish, recharge_wand, resolve_artifact_damage, zap_wand,
-};
+pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
 pub use ast::{ActionAst, Direction, EffectAst, Reply, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
 pub use branch::{
@@ -77,8 +75,7 @@ pub use inventory::{
 };
 pub use inventory_interaction::{
     buy_factor, buy_price, dilute_potion, dunce_or_tourist_surcharge, oid_price_adjustment,
-    reverse_price_id, rub_lamp, sell_factor, sell_price, shk_sell_lowball, DilutionState,
-    RubResult,
+    reverse_price_id, sell_factor, sell_price, shk_sell_lowball, DilutionState,
 };
 pub use lighting::{
     can_detect_monster, can_see_tile, monster_has_mind, tick_light_fuel, LightSource,
