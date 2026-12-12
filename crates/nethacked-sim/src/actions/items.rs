@@ -505,7 +505,7 @@ impl SimulationWorld {
                             // Catalog `wand_dir` (objects.h oc_dir); wands outside the catalog
                             // fall back to the NODIR name list.
                             let nodir = match self.ruleset.item(&wand_name) {
-                                Some(a) => a.wand_dir == Some(nethacked_data::WandDir::NoDir),
+                                Some(a) => self.wand_is_nodir(a),
                                 None => [
                                     "light",
                                     "secret door detection",

@@ -223,12 +223,12 @@ oeroded = { rust = "self.arena.items[{0}].erosion", place = true, seen = "crates
 oeroded2 = { rust = "self.arena.items[{0}].obj.oeroded2", place = true, seen = "crates/nethacked-arena/src/obj_state.rs oeroded2" }
 greased = { rust = "self.arena.items[{0}].obj.greased", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs greased" }
 nomerge = { rust = "self.arena.items[{0}].obj.nomerge", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs nomerge" }
-age = { rust = "self.arena.items[{0}].obj.age", place = true, seen = "crates/nethacked-arena/src/obj_state.rs age" }
+# `age` and `corpsenm` are not mapped: a corpse keeps its age in `corpse_age` and its species in
+# `corpse_species` (obj_state.rs says so), not in `obj.age` / `obj.corpsenm`; a skeleton leaves a `todo!`.
 oeaten = { rust = "self.arena.items[{0}].obj.oeaten", place = true, seen = "crates/nethacked-arena/src/obj_state.rs oeaten" }
 odiluted = { rust = "self.arena.items[{0}].obj.odiluted", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs odiluted" }
 obroken = { rust = "self.arena.items[{0}].obj.obroken", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs obroken" }
 invlet = { rust = "self.arena.items[{0}].obj.invlet", place = true, seen = "crates/nethacked-arena/src/obj_state.rs invlet" }
-corpsenm = { rust = "self.arena.items[{0}].obj.corpsenm", type = "option", place = true, seen = "crates/nethacked-arena/src/obj_state.rs corpsenm" }
 
 [field."struct objclass"]
 # C `objects[i]` (the engine's ObjClasses rows by C index, X1; the generated rows for the immutable fields)
@@ -247,7 +247,8 @@ oc_magic = { rust = "objclass({0}).magic", type = "bool", seen = "crates/nethack
 oc_charged = { rust = "objclass({0}).charged", type = "bool", seen = "crates/nethacked-data/src/items.rs charged" }
 oc_unique = { rust = "objclass({0}).unique", type = "bool", seen = "crates/nethacked-data/src/items.rs unique" }
 oc_nowish = { rust = "objclass({0}).nowish", type = "bool", seen = "crates/nethacked-data/src/items.rs nowish" }
-oc_dir = { rust = "objclass({0}).dir", seen = "crates/nethacked-data/src/items.rs dir" }
+# `oc_dir` is not mapped: the wand of nothing's direction is per game (`wand_oc_dir`, o_init.c:234), the rest
+# is `objclass(i).dir`; a skeleton leaves a `todo!`.
 oc_level = { rust = "objclass({0}).level", seen = "crates/nethacked-data/src/items.rs level" }
 
 [field.coord]

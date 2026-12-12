@@ -55,6 +55,13 @@ const TEXT_ACTIONS: &[&str] = &[
     "quivercount",
     "throw",
     "enhance",
+    "drop_count",
+    "pickup_some",
+    "call_type",
+    "name_item",
+    "call_floor",
+    "rename_discovery",
+    "adjust",
 ];
 
 /// Map a raw string argument onto the shared [`ActionArgs`] fields for `action`.
@@ -225,6 +232,23 @@ mod tests {
 
     fn run(s: &mut WasmGameSession, cmd: &str, answers: &str) -> Value {
         serde_json::from_str(&s.command_json(cmd, answers, 80)).unwrap()
+    }
+
+    #[test]
+    fn m4_actions_are_text_actions() {
+        // M4 A0: every `M4_STEP_ACTIONS` name carries its argument as text.
+        let mut s = wizard();
+        for name in nethacked_agent::mcp::M4_STEP_ACTIONS {
+            let arg = match *name {
+                "drop_count" => "0 1",
+                "pickup_some" => "0:1",
+                "adjust" => "a b 2",
+                "call_floor" => "odd",
+                _ => "0 odd",
+            };
+            let r = s.step(name, Some(arg.into()));
+            assert!(!r.contains("\"error\""), "{name}: {r}");
+        }
     }
 
     #[test]

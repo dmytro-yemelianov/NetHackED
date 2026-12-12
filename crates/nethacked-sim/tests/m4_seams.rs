@@ -119,12 +119,19 @@ fn new_actions_say_not_yet_and_take_no_time() {
             item: 0,
             name: "x".into(),
         },
-        ActionAst::CallFloor { name: "x".into() },
+        ActionAst::CallFloor {
+            name: "x".into(),
+            at: None,
+        },
         ActionAst::RenameDiscovery {
             obj: 3,
             name: "x".into(),
         },
-        ActionAst::Adjust { from: 'a', to: 'b' },
+        ActionAst::Adjust {
+            from: 'a',
+            to: 'b',
+            count: None,
+        },
     ];
     let not_yet = Messages::not_yet(Locale::En);
     for action in actions {
