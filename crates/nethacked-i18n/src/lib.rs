@@ -8,7 +8,7 @@ mod discoveries;
 mod ending;
 mod endpages;
 mod equipment;
-mod grammar;
+pub mod grammar;
 mod hero;
 mod objnam;
 mod status;
@@ -2008,33 +2008,7 @@ fn surface_uk(surface: &str) -> &'static str {
 
 /// C `objnam.c an`: `s` after "a " or "an ", or bare where C uses none.
 pub fn an(s: &str) -> String {
-    let lower = s.to_ascii_lowercase();
-    let mut chars = lower.chars();
-    let c0 = chars.next().unwrap_or(' ');
-    let c1 = chars.next();
-    let starts = |p: &str| lower.starts_with(p);
-    let article = if c1.is_none() || c1 == Some(' ') {
-        if "aefhilmnosx".contains(c0) {
-            "an "
-        } else {
-            "a "
-        }
-    } else if starts("the ") || ["molten lava", "iron bars", "ice"].contains(&lower.as_str()) {
-        ""
-    } else {
-        let vowel = |c: char| "aeiou".contains(c);
-        let one = starts("one") && lower[3..].chars().next().is_none_or(|c| "-_ ".contains(c));
-        let long_u = ["eu", "uke", "ukulele", "unicorn", "uranium", "useful"]
-            .iter()
-            .any(|p| starts(p));
-        let x = c0 == 'x' && !c1.is_some_and(vowel);
-        if (vowel(c0) && !one && !long_u) || x {
-            "an "
-        } else {
-            "a "
-        }
-    };
-    format!("{article}{s}")
+    grammar::an(s)
 }
 
 /// C `hacklib.c ing_suffix`: the gerund of a verb ("zap" -> "zapping",
