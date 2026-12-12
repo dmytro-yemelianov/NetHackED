@@ -2,6 +2,7 @@
 // benchmark panels (they share the session and renderer).
 import { loadWasm, enableDev } from './wasm.js';
 import { pickRow, actionIndex } from './inv-select.js';
+import { createQuestionDialog } from './question-dialog.js';
 import { listPacks, openPack, ACTIVE_KEY } from './pack-store.js';
 
 const wasmModule = await loadWasm();
@@ -398,6 +399,7 @@ function toggleSound() {
 
 const inventoryDialog = document.getElementById('inventoryDialog');
 const engraveDialog = document.getElementById('engraveDialog');
+const question = createQuestionDialog({ getSession: () => session, run: (a, g) => doAction(a, g), getLocale: () => currentLocale });
 let selectedInvLetter = null;
 let cachedInventory = [];
 
@@ -559,6 +561,7 @@ function applyLocalization(locale) {
 }
 
 function updateUi(lastObs) {
+  queueMicrotask(question.sync);
   if (!session) return;
   viewportEl.textContent = session.render_ascii();
   if (displayMode === 'canvas' && session.screen_json) {
@@ -610,12 +613,8 @@ function doAction(action, arg) {
     arg = lastDir;
   }
   // Sound FX trigger
-  if (action === 'move') playSfx('step');
-  else if (action === 'zap') playSfx('zap');
-  else if (action === 'quaff' || action === 'eat') playSfx('potion');
-  else if (action === 'pray' || action === 'sacrifice') playSfx('pray');
-  else if (action === 'engrave') playSfx('ward');
-  else if (action === 'dip') playSfx('dip');
+  const sfx = { move: 'step', zap: 'zap', quaff: 'potion', eat: 'potion', pray: 'pray', sacrifice: 'pray', engrave: 'ward', dip: 'dip' }[action];
+  if (sfx) playSfx(sfx);
 
   const resStr = session.step(action, arg ? arg : null);
   try {
@@ -629,9 +628,8 @@ function doAction(action, arg) {
       playSfx('hit');
     }
     updateUi(res);
-    if (inventoryDialog.open) {
-      renderInventoryTable();
-    }
+    if (inventoryDialog.open) renderInventoryTable();
+    question.after();
     return res;
   } catch (e) {
     updateUi(null);
@@ -850,7 +848,7 @@ function stepAiMatch() {
 
   document.getElementById('arenaDecision').textContent = `${decision.act.toUpperCase()} (${decision.arg || ''}) — ${decision.reason}`;
 
-  const res = doAction(decision.act, decision.arg);
+  const res = question.asBot(() => doAction(decision.act, decision.arg));
 
   const isDead = JSON.parse(session.statusJson(true, false)).status.hp <= 0;
   const reachedMax = arenaStep >= 200;
@@ -1016,7 +1014,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target.closest?.('.project-links a') ||
       document.activeElement === document.getElementById('charName') ||
       document.activeElement === document.getElementById('engraveText') ||
-      charDialog.open || leaderboardDialog.open || inventoryDialog.open || engraveDialog.open) {
+      charDialog.open || leaderboardDialog.open || inventoryDialog.open || engraveDialog.open || question.isOpen()) {
     return;
   }
 
@@ -1050,6 +1048,7 @@ window.addEventListener('keydown', (e) => {
 // Button clicks
 document.querySelectorAll('[data-act]').forEach(btn => {
   btn.addEventListener('click', () => {
+    if (question.isOpen()) return;
     doAction(btn.dataset.act, btn.dataset.arg || null);
   });
 });
