@@ -74,11 +74,12 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | T21 | terminal | Sonnet | done | cc3abce3 | a closed terminal saves the game (F76); `input.rs` reads the keys itself |
 | A5 | agent | Opus | done | bf8aa05, 494fedf, d5de611 | the purse in the commands, farlook by `look_at_object`; GR3-1, 2, 3, 8 |
 | Y1 | stacks | Sonnet | done | 4533a0d | 237 looks and 14 Japanese names in Ukrainian; a test keeps every look and name with a word; 17 doubtful words in the report for the owner |
-| Z1 | sim | Sonnet | running |  | batch Cleanup (Z1→T19): old generator, leftovers, the list of T17 |
+| Z1 | sim | Sonnet | done | afc1c79..53353f4 | the old generator, the leftovers, one home for each C constant (`c_defines.rs`) |
 | T16 | tools | Sonnet | done | 9b80ae6 | the shape check before every commit (0.2 s), second step of check-all |
 | T17 | tools | Sonnet | done | a9be33a | `find-data-copies.py`: 21 hand-written copies, none false; Z1 cleans, then a step of check-all |
 | T18 | tools | Sonnet | done | ff0b131 | `clean_targets.py`: deletes the build directory of a merged, clean, idle lane |
-| T19 | sim | Sonnet | running |  | `question.rs` and `actions/mod.rs` by family; after Z1 |
+| T19 | sim | Sonnet | done | 621de86, c1eaeec | `question/` and `actions/dispatch/` by family |
+| T22 | tools | Sonnet | running |  | no rule goes by a name (F80) |
 | GR3-a | stacks | Opus | done | b03b80b | batch Repair; GR3-4 to 7; `currency`, the kill lines of `xkilled` |
 | Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
