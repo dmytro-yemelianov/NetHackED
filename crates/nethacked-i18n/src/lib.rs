@@ -29,7 +29,7 @@ pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;
 pub use weapon_prompts::Stack;
-pub use weapons::{mon_nam, unseen_monster, BreakLine, TossUpHead};
+pub use weapons::{mon_nam, poor_pet, unseen_monster, BreakLine, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
@@ -603,14 +603,6 @@ impl Messages {
         match locale {
             Locale::En => format!("{attacker} misses {target}."),
             Locale::Uk => format!("{attacker} промахується повз {target}."),
-        }
-    }
-
-    pub fn killed(target: &str, locale: Locale) -> String {
-        let target = tn(target, locale);
-        match locale {
-            Locale::En => format!("{target} is killed!"),
-            Locale::Uk => format!("{target} гине!"),
         }
     }
 

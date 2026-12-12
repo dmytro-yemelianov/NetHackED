@@ -85,6 +85,12 @@
 //! spear." and "The monkey stole ..." (Valkyrie 5, Wizard 4, Rogue 4); 2 are
 //! the Valkyrie's liches that curse the pack, now sit.c rndcurse's two lines.
 //! Runs and logs are unchanged.
+//! All three families were rebaselined on 2026-12-12 for GR3-7: a kill says C
+//! xkilled's "You kill the jackal!" (mon.c:3506). Logs (Rogue and Monk) and
+//! combat move by the text of that line alone: the old text restores all 12.
+//! Runs 2, 3 and 4 move by `monsters_slain`, which counted a spell's kill
+//! twice, by its event and by a line C does not have ("is slain by magic!");
+//! that line and its count restore all four.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -131,9 +137,9 @@ const DIRS: [Direction; 8] = [
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
     8_452_354_198_332_427_955,
-    3_691_814_958_019_227_919,
-    14_847_400_184_432_999_150,
-    3_908_659_952_941_613_529,
+    2_832_118_327_460_229_811,
+    14_484_582_212_988_798_127,
+    11_344_148_149_880_087_202,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -146,9 +152,9 @@ const EXPECTED_LOGS: [u64; 9] = [
     16_563_434_640_631_850_459,
     5_335_251_766_323_447_029,
     5_808_561_694_801_414_830,
-    14_438_021_720_872_123_828,
+    3_139_384_198_189_121_584,
     2_485_981_229_420_386_750,
-    17_431_731_685_563_487_355,
+    14_201_556_407_237_282_773,
     8_835_597_198_651_489_990,
     552_992_878_229_020_352,
     5_811_541_963_869_903_210,
@@ -256,9 +262,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    16_081_014_955_476_371_258,
-    11_446_809_571_528_878_134,
-    2_503_321_337_660_780_111,
+    12_341_384_404_909_026_973,
+    18_288_967_661_942_654_123,
+    6_691_931_977_603_553_759,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

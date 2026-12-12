@@ -496,14 +496,13 @@ pub(crate) fn zap_preflight(
     }
 }
 
-/// The [`Session`] of a zap: the level it happens on and whether the hero is
-/// blind as the command starts.
-fn zap_session(
-    ruleset: &Ruleset,
+/// The [`Session`] of a zap: its level, and what the hero sees as it starts.
+fn zap_session<'a>(
+    ruleset: &'a Ruleset,
     locale: Locale,
     (branch, depth, level_difficulty): (BranchId, usize, i32),
-    hero_blind: bool,
-) -> Session<'_> {
+    (hero_blind, unspotted): (bool, &'a [ActorId]),
+) -> Session<'a> {
     Session {
         ruleset,
         locale,
@@ -511,6 +510,7 @@ fn zap_session(
         depth,
         level_difficulty,
         hero_blind,
+        unspotted,
     }
 }
 
@@ -773,7 +773,8 @@ fn zap_world(
     let difficulty = world.level_difficulty(world.current_branch, world.depth);
     let mut kill_drops = Vec::new();
     let level = (world.current_branch, world.depth, difficulty);
-    let session = zap_session(&world.ruleset, world.locale, level, preflight.blind);
+    let sight = (preflight.blind, &world.unspotted_monsters()[..]);
+    let session = zap_session(&world.ruleset, world.locale, level, sight);
     let outcome = zap_working(
         world.player_id,
         selection,
@@ -920,6 +921,7 @@ pub(crate) fn spawn_random_at(
         depth,
         level_difficulty: world.level_difficulty(branch, depth),
         hero_blind: world.blind(),
+        unspotted: &[],
     };
     let objects = CreationObjects(&world.arena.items);
     let mut actors = LegacyActors {

@@ -31,7 +31,7 @@ const RING_COLUMNS: usize = 80;
 /// and a missile's (C `dothrow.c tmiss` before a miss: the line before is
 /// [`Messages::missile_misses`] or, with the target unseen,
 /// [`Messages::missile_misses_unseen`]; `thitmonst` after a hit: the next line is
-/// [`Messages::missile_hits`], or [`Messages::killed`] after a lethal one).
+/// [`Messages::missile_hits`], or [`Messages::you_kill`] after a lethal one).
 /// `DoorToggled` Open / Closed prints "The door opens." / "The door closes."
 /// (C: `lock.c:906`, `:1040`); a broken door prints nothing here (the kick
 /// says its own line). Level changes and every other event print nothing.
@@ -72,7 +72,10 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
                 || [".", "!"]
                     .iter()
                     .any(|f| is(next, Messages::missile_hits(missile, None, SENT_B, f, loc)))
-                || (*lethal && is(next, Messages::killed(SENT_B, loc)));
+                || (*lethal
+                    && [false, true]
+                        .iter()
+                        .any(|d| is(next, Messages::you_kill(*d, SENT_B, loc))));
             (!paired).then(|| Messages::tui_hit(*damage, *lethal, loc))
         }
         GameEvent::AttackMissed { .. } => {

@@ -786,9 +786,6 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
                         monsters_slain += 1;
                     }
                 }
-                GameEvent::LogMessage { text } if text.contains("is slain by magic") => {
-                    monsters_slain += 1;
-                }
                 _ => {}
             }
         }
@@ -911,9 +908,6 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
                     }
                 }
                 GameEvent::LogMessage { text } => {
-                    if text.contains("is slain by magic") {
-                        monsters_slain += 1;
-                    }
                     log_msgs.push(text.clone());
                 }
                 _ => {}
