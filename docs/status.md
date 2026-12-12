@@ -13,21 +13,21 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | X0 | sim | Sonnet | done | afc7d1c | objclass rows, object tables, grammar word lists (`grammar.toml`, `object_tables.toml`); goldens unchanged |
 | X1 | sim | Sonnet | done | 12ce338 | `ObjState`, per-game `ObjClasses` and accessors, 7 new actions (answer `not_yet`), wave 1 stubs; 3 `split:` commits; `oinit` once at the top of `unpack_or_generate_level`; goldens unchanged; T15, T16 |
 | O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
-| T14 | oracle | Sonnet | running | | kit logs `end_menu` prompts; re-record menu traces only (findings T14) |
-| Gate 0 | | | running | | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI |
-| A0 | agent | Sonnet | todo |  | batch Wiring; after gate 0 |
-| I1 | ident | Opus | todo |  | batch Ident (I1→I2→I3); shuffled appearances |
-| I2 | ident | Opus | todo |  | batch Ident; discoveries, starting knowledge, identify |
-| I3 | ident | Opus | todo |  | batch Ident; identification by use |
-| N1 | names | Opus | todo |  | batch Names (N1→N2); xname |
-| N2 | names | Opus | todo |  | batch Names; doname, garment names, old copies |
-| E1 | grammar | Opus | todo |  | batch Grammar (E1→E2); articles and verbs |
-| E2 | grammar | Opus | todo |  | batch Grammar; plurals and singulars |
+| T14 | oracle | Sonnet | done | 232c48f | kit logs `end_menu` prompts as `ask <prompt>`; 10 menu traces re-recorded (new heroes), others byte-identical; `amulet-strangulation`, `ring-protection-ac`, `die-jackal-dywypi` kept (tests pin their letters); merged after gate 0 |
+| Gate 0 | | | done | aec16e9 | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI 48949063758 green · tag m4-gate-0 · review GR0 running |
+| A0 | agent | Sonnet | running |  | batch Wiring; after gate 0 |
+| I1 | ident | Opus | running |  | batch Ident (I1→I2→I3); shuffled appearances |
+| I2 | ident | Opus | running |  | batch Ident; discoveries, starting knowledge, identify |
+| I3 | ident | Opus | running |  | batch Ident; identification by use |
+| N1 | names | Opus | running |  | batch Names (N1→N2); xname |
+| N2 | names | Opus | running |  | batch Names; doname, garment names, old copies |
+| E1 | grammar | Opus | running |  | batch Grammar (E1→E2); articles and verbs |
+| E2 | grammar | Opus | running |  | batch Grammar; plurals and singulars |
 | N3 | grammar | Opus | todo |  | batch Forms (N3→E3); after Grammar and N1's commit |
 | E3 | grammar | Opus | todo |  | batch Forms; object forms |
-| G1 | mkobj | Opus | todo |  | batch Mkobj (G1→G2→G3); mksobj |
-| G2 | mkobj | Opus | todo |  | batch Mkobj; mkobj, containers |
-| G3 | mkobj | Opus | todo |  | batch Mkobj; kit and room loot (closes F25, F26) |
+| G1 | mkobj | Opus | running |  | batch Mkobj (G1→G2→G3); mksobj |
+| G2 | mkobj | Opus | running |  | batch Mkobj; mkobj, containers |
+| G3 | mkobj | Opus | running |  | batch Mkobj; kit and room loot (closes F25, F26) |
 | Gate 1 |  |  | todo |  | merge · regen · F1 · goldens · check-all · Cw · CI · review GR1 · P2 |
 | F1 | main | Sonnet | todo |  | gate 1 fixtures and cross-lane tests |
 | P2 |  | Opus (review model) | todo |  | wave 2 tasks, while wave 1 runs |
