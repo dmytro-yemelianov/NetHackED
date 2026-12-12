@@ -57,27 +57,29 @@ pub fn compactify(letters: &[char]) -> String {
 }
 
 impl SimulationWorld {
-    /// The line `#adjust` says instead of asking when the pack is empty or
-    /// has only gold in its slot.
+    /// The line `#adjust` says instead of asking when the hero carries nothing,
+    /// or only gold in its slot: her purse is C's `$` stack.
     // C: invent.c doorganize
     pub fn nothing_to_adjust(&self) -> Option<&'static str> {
         let pack = self.invent();
+        let purse = self.player_gold > 0;
         match pack.as_slice() {
-            [] => Some(Messages::nothing_to_adjust(true, self.locale)),
-            [gold] if self.is_gold(*gold) && self.inv_letter(*gold) == GOLD_SYM => {
+            [] => Some(Messages::nothing_to_adjust(!purse, self.locale)),
+            [gold] if !purse && self.is_gold(*gold) && self.inv_letter(*gold) == GOLD_SYM => {
                 Some(Messages::nothing_to_adjust(false, self.locale))
             }
             _ => None,
         }
     }
 
-    /// Whether the pack has more than one stack of gold, or gold in another
-    /// slot than `$`. Only then can gold be adjusted.
+    /// Whether the hero has more than one stack of gold, her purse among them,
+    /// or gold in another slot than `$`. Only then can gold be adjusted.
     // C: invent.c check_invent_gold
     pub fn check_invent_gold(&self) -> bool {
         let mut gold = self.invent();
         gold.retain(|otmp| self.is_gold(*otmp));
-        gold.len() > 1 || gold.iter().any(|otmp| self.inv_letter(*otmp) != GOLD_SYM)
+        gold.len() + usize::from(self.player_gold > 0) > 1
+            || gold.iter().any(|otmp| self.inv_letter(*otmp) != GOLD_SYM)
     }
 
     fn is_gold(&self, id: ItemId) -> bool {
@@ -175,9 +177,12 @@ impl SimulationWorld {
     }
 
     /// The stack `getobj` picks for the letter `from` and a typed count, or
-    /// the line it refuses them with.
+    /// the line it refuses them with. The purse has the letter `$`.
     // C: invent.c getobj
     fn stack_to_adjust(&self, from: char, count: Option<u32>) -> Result<ItemId, String> {
+        if from == GOLD_SYM && self.player_gold > 0 && !self.check_invent_gold() {
+            return Err(Messages::cannot_verb_gold("adjust", self.locale));
+        }
         let mut pack = self.invent().into_iter();
         let Some(otmp) = pack.find(|otmp| self.inv_letter(*otmp) == from) else {
             return Err(Messages::no_such_object(self.locale).into());

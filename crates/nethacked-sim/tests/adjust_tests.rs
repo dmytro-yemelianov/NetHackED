@@ -321,18 +321,33 @@ fn only_gold_has_the_gold_slot() {
         adjust(&mut w, 'a', 'b', None),
         ["You aren't carrying anything to adjust."]
     );
-    let gold = stray_gold(&mut w, 50);
+    w.player_gold = 50;
     assert_eq!(
         adjust(&mut w, '$', 'b', None),
         ["You aren't carrying anything adjustable."]
     );
     carry(&mut w, K::DAGGER, 1);
     assert_eq!(w.nothing_to_adjust(), None);
-    assert_eq!(adjust(&mut w, '$', 'b', None), ["You cannot adjust gold."]);
+    for count in [None, Some(0), Some(7), Some(99)] {
+        let gold = adjust(&mut w, '$', 'b', count);
+        assert_eq!(gold, ["You cannot adjust gold."], "{count:?}");
+    }
     let dagger = ["Only gold coins may be moved into the '$' slot."];
     assert_eq!(adjust(&mut w, 'a', '$', None), dagger);
-    assert_eq!(pack(&w), [('$', 50), ('a', 1)]);
+    assert_eq!((pack(&w), w.player_gold), (vec![('a', 1)], 50));
+    // without gold no object has that letter
+    w.player_gold = 0;
+    let none = ["You don't have that object."];
+    assert_eq!(adjust(&mut w, '$', 'b', None), none);
+}
 
+// C: invent.c check_invent_gold, doorganize_core ("misplaced gold")
+#[test]
+fn gold_in_a_wrong_slot_goes_to_its_own() {
+    let mut w = hero();
+    let gold = stray_gold(&mut w, 50);
+    carry(&mut w, K::DAGGER, 1);
+    assert!(!w.check_invent_gold());
     // gold that got lost goes to `$`, whatever the letter typed
     w.arena.items[gold].obj.invlet = 'b';
     assert!(w.check_invent_gold());
@@ -340,6 +355,9 @@ fn only_gold_has_the_gold_slot() {
     assert_eq!(adjust(&mut w, 'b', 'x', None), [gold_line]);
     assert_eq!(pack(&w), [('$', 50), ('a', 1)]);
     assert!(!w.check_invent_gold());
+    // the purse is a stack of gold too
+    w.player_gold = 5;
+    assert!(w.check_invent_gold());
 }
 
 // C: invent.c getobj (its refusals), doorganize
