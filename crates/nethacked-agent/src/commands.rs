@@ -308,7 +308,7 @@ pub fn action_args_from_json(
             Some(usize::try_from(index).map_err(|_| "zap_selected index exceeds u32 range")?),
             m3::item_token(args.get("expected_item"))?,
         )
-    } else if action == "quivercount" {
+    } else if action == "quivercount" || action == "quiver" {
         let token = m3::item_token(args.get("expected_item"))?;
         (json_number(args, "index")?, token)
     } else {

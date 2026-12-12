@@ -89,3 +89,24 @@ async fn mutations_require_token_when_configured() {
     assert_eq!(code, 200);
     assert!(body.contains("hp"));
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn step_action_readies_a_carried_index() {
+    // C wield.c dowieldquiver (`Q`): the item by carried index, as the other
+    // M3 actions take it; the session turns it into the item token.
+    let addr = spawn(None).await;
+    let step = |index: u32| {
+        let q = format!(
+            "mutation {{ stepAction(action: \"quiver\", index: {index}) {{ success events }} }}"
+        );
+        json!({ "query": q }).to_string()
+    };
+    let (_, body) = run(&addr, "", step(1)).await;
+    assert!(body.contains("\"success\":true"), "{body}");
+    assert!(body.contains("b - a +0 dagger (at the ready)."), "{body}");
+    let (_, body) = run(&addr, "", step(99)).await;
+    assert!(
+        body.contains("quiver: no carried item at index 99"),
+        "{body}"
+    );
+}

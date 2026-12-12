@@ -1,7 +1,7 @@
 //! GraphQL Schema and Resolvers for NetHackED remote agent swarms.
 
 use crate::observation::{GameObservation, TileInspection};
-use crate::{parse_action, parse_character, render_ascii_map, ActionArgs, AgentSession};
+use crate::{parse_character, render_ascii_map, ActionArgs, AgentSession};
 use async_graphql::{Context, EmptySubscription, Object, Schema, SimpleObject};
 use nethacked_data::roles::CharacterConfig;
 use nethacked_data::ruleset::Ruleset;
@@ -26,6 +26,12 @@ enum SessionRequest {
     },
     Ruleset(oneshot::Sender<Arc<Ruleset>>),
     PlayerCoord(oneshot::Sender<Option<Coord>>),
+    /// `AgentSession::parse_named`: the action, its item by carried index.
+    Parse {
+        name: String,
+        args: ActionArgs,
+        respond: oneshot::Sender<Result<ActionAst, String>>,
+    },
     Step {
         action: ActionAst,
         respond: oneshot::Sender<Result<(GameObservation, String), String>>,
@@ -108,6 +114,13 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             }
             SessionRequest::PlayerCoord(respond) => {
                 let _ = respond.send(session.player_coord());
+            }
+            SessionRequest::Parse {
+                name,
+                args,
+                respond,
+            } => {
+                let _ = respond.send(session.parse_named(&name, &args));
             }
             SessionRequest::Step { action, respond } => {
                 let result = session
@@ -400,7 +413,16 @@ impl MutationRoot {
             text,
             player,
         };
-        let action_ast = parse_action(&action, &args).map_err(async_graphql::Error::new)?;
+        let action_ast = state
+            .actor
+            .call(|respond| SessionRequest::Parse {
+                name: action,
+                args,
+                respond,
+            })
+            .await
+            .map_err(async_graphql::Error::new)?
+            .map_err(async_graphql::Error::new)?;
 
         let (obs, ascii_map) = state
             .actor

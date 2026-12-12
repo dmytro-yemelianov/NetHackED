@@ -38,8 +38,8 @@ pub const STEP_ACTIONS: &[&str] = &[
 /// (M3), also in the schema enum. The item is `index`; `text` carries what
 /// `index` and `direction` cannot (`commands/m3.rs`): the ring hand of
 /// `puton`, the indices of `takeoffall`, the count of `wieldcount` and
-/// `quivercount`, `throw`'s shot limit, `enhance`'s skill; `quivercount`'s
-/// item is the `expected_item` token.
+/// `quivercount`, `throw`'s shot limit, `enhance`'s skill; `quiver` and
+/// `quivercount` take `index` or the `expected_item` token.
 pub const M3_STEP_ACTIONS: &[&str] = &[
     "wield",
     "wear",
@@ -49,6 +49,7 @@ pub const M3_STEP_ACTIONS: &[&str] = &[
     "takeoffall",
     "wieldhands",
     "wieldcount",
+    "quiver",
     "quiverempty",
     "quivercount",
     "swap",
@@ -178,7 +179,7 @@ fn tools_list() -> Value {
 fn step_tool() -> Value {
     json!({
         "name": "nethacked_step",
-        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quivercount' names its item by the 'expected_item' token. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
         "inputSchema": {
             "type": "object",
             "properties": {

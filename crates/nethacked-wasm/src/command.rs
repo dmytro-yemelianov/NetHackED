@@ -14,6 +14,10 @@ use crate::WasmGameSession;
 pub(crate) const INDEX_ACTIONS: &[&str] = &[
     "drop",
     "wield",
+    "wear",
+    "remove",
+    "takeoff",
+    "quiver",
     "eat",
     "quaff",
     "read",
@@ -38,7 +42,7 @@ const DIRECTION_ACTIONS: &[&str] = &[
 ];
 /// Actions whose argument is free text. M3's take their item and the rest in
 /// one string (`wieldcount` "2 5", `throw` "2 east"; see `parse_action`);
-/// `quivercount` "2 <token JSON>" adds the item token after the count;
+/// `quivercount` "2 5" or "2 <token JSON>" adds the item after the count;
 /// `wieldhands`, `quiverempty`, `swap` and `twoweapon` take none.
 const TEXT_ACTIONS: &[&str] = &[
     "wish",
