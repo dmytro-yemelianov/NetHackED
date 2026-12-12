@@ -118,6 +118,16 @@ fn lone_accelerators<T>(rows: &mut [Row<T>]) {
     }
 }
 
+/// The text window of `cmd`, which any answer closes.
+// C: windows.c display_nhwindow
+pub(crate) fn window(cmd: &str, lines: Vec<String>) -> Reply {
+    Reply::Ask(Prompt {
+        id: format!("display_nhwindow:{cmd}"),
+        text: String::new(),
+        kind: PromptKind::Page { lines },
+    })
+}
+
 /// A line with the keys that pick it; the first is shown.
 pub(crate) fn line(text: impl Into<String>, keys: impl Into<String>) -> MenuItem {
     MenuItem {

@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 380 | 187 |
+| all | 5099 | 1661 | 384 | 187 |
 
 ## By area
 
@@ -17,8 +17,8 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 27 | 16 |
-| interface | 1620 | 233 | 35 | 19 |
-| items | 1303 | 541 | 188 | 100 |
+| interface | 1620 | 233 | 37 | 19 |
+| items | 1303 | 541 | 190 | 100 |
 | levelgen | 586 | 122 | 6 | 3 |
 | monsters | 462 | 184 | 22 | 11 |
 | world | 648 | 322 | 47 | 23 |
@@ -47,7 +47,7 @@ Referenced is not the same as ported exactly.
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 8 | 4 |
-| do_name.c | interface | 55 | 12 | 5 | 0 |
+| do_name.c | interface | 55 | 12 | 6 | 0 |
 | do_wear.c | items | 79 | 42 | 35 | 15 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
@@ -64,13 +64,13 @@ Referenced is not the same as ported exactly.
 | extralev.c | levelgen | 6 | 6 | 0 | 0 |
 | files.c | interface | 68 | 5 | 0 | 0 |
 | fountain.c | world | 16 | 16 | 0 | 0 |
-| getpos.c | interface | 22 | 3 | 0 | 0 |
+| getpos.c | interface | 22 | 3 | 1 | 0 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
 | hack.c | world | 95 | 45 | 12 | 9 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |
-| invent.c | items | 119 | 37 | 22 | 13 |
+| invent.c | items | 119 | 37 | 24 | 13 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 3 | 2 |

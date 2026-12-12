@@ -46,9 +46,10 @@ impl SimulationWorld {
     /// engulfing maw, air or clouds, graves, fountains or Earth level, and
     /// no hallucinated liquids (`hliquid`).
     // C: dungeon.c surface
-    pub(crate) fn surface(&self, c: Coord) -> &'static str {
+    pub fn surface(&self, c: Coord) -> &'static str {
         match self.level.get_tile(c) {
-            Tile::Moat | Tile::Pool { frozen: false } => "water",
+            // a raised drawbridge spans the moat (C SURFACE_AT)
+            Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false } => "water",
             Tile::Pool { frozen: true } => "ice",
             Tile::Lava => "lava",
             Tile::Drawbridge { open: true } => "bridge",
@@ -57,8 +58,7 @@ impl SimulationWorld {
             Tile::Wall { .. } | Tile::SecretDoor { .. } => "wall",
             Tile::Door { .. } => "doorway",
             Tile::Room | Tile::Pit { .. } => "floor",
-            // A raised drawbridge's moat (C DB_UNDER) is not modelled.
-            Tile::Stone | Tile::Corr | Tile::Drawbridge { open: false } => "ground",
+            Tile::Stone | Tile::Corr => "ground",
         }
     }
 

@@ -210,7 +210,7 @@ impl SimulationWorld {
     }
 
     /// The row of the type of `id` in `objects[]`.
-    pub(crate) fn obj_idx(&self, id: ItemId) -> Option<ObjIdx> {
+    pub fn obj_idx(&self, id: ItemId) -> Option<ObjIdx> {
         let item = self.arena.items.get(id)?;
         self.obj_index_of(resolve_item_def(item, &self.ruleset)?)
     }

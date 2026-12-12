@@ -53,13 +53,6 @@ fn hero_blind(w: &SimulationWorld) -> bool {
     w.blind()
 }
 
-/// C `engrave.c can_reach_floor` for what the core keeps: levitation. Being
-/// swallowed or held, riding skill, hiding, flying, size and pits are not
-/// checked.
-fn can_reach_floor(w: &SimulationWorld) -> bool {
-    !w.levitation()
-}
-
 /// C `look_here(obj_cnt, 0)`; `obj_cnt` is 0 for `:`. With several objects C
 /// shows a window (feature line, blank line, title, objects); here its lines
 /// are messages and the blank line is left out.
@@ -119,7 +112,7 @@ fn feel_floor(
     lines: &mut Vec<String>,
 ) -> bool {
     let loc = w.locale;
-    let reach = can_reach_floor(w);
+    let reach = w.can_reach_floor();
     match w.level.get_tile(here) {
         // C: dfeature starts "altar "; a high altar's does not.
         Tile::Altar { .. } => lines.push(Messages::try_to_feel_here(loc).into()),
@@ -129,7 +122,7 @@ fn feel_floor(
             lines.push(Messages::try_to_feel_on_it(loc).into());
         }
         tile => {
-            let on = reach.then(|| surface(w, here));
+            let on = reach.then(|| w.surface(here));
             lines.push(Messages::try_to_feel(on, loc));
             // C: a dfeature equal to `surface`, the doorway, is not repeated.
             if matches!(
@@ -215,7 +208,7 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         EngravingMedium::Marked(_) => ("mark", false),
     };
     let blind = hero_blind(w);
-    if blind && !(felt && can_reach_floor(w)) {
+    if blind && !(felt && w.can_reach_floor()) {
         return Vec::new();
     }
     let ice = matches!(w.level.get_tile(c), Tile::Pool { frozen: true });
@@ -225,24 +218,7 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         false => Messages::you_read(&e.text, loc),
     };
     vec![
-        Messages::engraving_here(kind, surface(w, c), ice, loc),
+        Messages::engraving_here(kind, w.surface(c), ice, loc),
         words,
     ]
-}
-
-/// C `dungeon.c surface` for a hero on the level (not engulfed, not under water).
-fn surface(w: &SimulationWorld, c: Coord) -> &'static str {
-    match w.level.get_tile(c) {
-        Tile::Moat | Tile::Pool { frozen: false } => "water",
-        Tile::Pool { frozen: true } => "ice",
-        Tile::Lava => "lava",
-        Tile::Drawbridge { open: true } => "bridge",
-        Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
-        Tile::Stairs { .. } | Tile::BranchStairs { .. } => "stairs",
-        // C DBWALL is a wall.
-        Tile::Wall { .. } | Tile::SecretDoor { .. } | Tile::Drawbridge { open: false } => "wall",
-        Tile::Door { .. } => "doorway",
-        Tile::Room | Tile::Pit { .. } => "floor",
-        Tile::Stone | Tile::Corr => "ground",
-    }
 }

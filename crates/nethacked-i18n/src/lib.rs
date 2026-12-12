@@ -12,6 +12,7 @@ pub mod grammar;
 mod hero;
 mod invent;
 pub mod naming;
+pub use naming::NameWhat;
 pub mod objnam;
 mod religion;
 mod status;

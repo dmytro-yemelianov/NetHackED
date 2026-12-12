@@ -176,7 +176,8 @@ enum Picked {
 // C: invent.c getobj
 fn counted_pick(w: &SimulationWorld, q: &ItemQuery, i: usize, fit: Fit, count: u32) -> Picked {
     let loc = w.locale;
-    let Some(item) = carried(w, i) else {
+    let id = carried_ids(w).get(i).copied();
+    let Some((id, item)) = id.and_then(|id| Some((id, w.arena.items.get(id)?))) else {
         return Picked::Again(Messages::no_such_object(loc).into());
     };
     let (coins, quan) = (item.class == ItemClass::Coin, item.quantity);
@@ -193,7 +194,7 @@ fn counted_pick(w: &SimulationWorld, q: &ItemQuery, i: usize, fit: Fit, count: u
         return Picked::Again(Messages::not_that_many(quan, loc));
     }
     match fit {
-        Fit::Exclude => Picked::End(refuse(Messages::silly_thing(q.verb, loc))),
+        Fit::Exclude => Picked::End(refuse(w.silly_thing(q.verb, id))),
         _ if count > 0 && count < quan => Picked::Pick(ItemPick::Count(i, count)),
         _ => Picked::Pick(ItemPick::Index(i)),
     }

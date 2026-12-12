@@ -68,23 +68,32 @@ impl SimulationWorld {
         ) && self.oc_descr_at(idx).is_some()
     }
 
+    /// What `getobj` says of an object that the command cannot take. A fake
+    /// Amulet known as one is an ordinary silly thing.
+    // C: invent.c silly_thing
+    pub fn silly_thing(&self, verb: &str, id: ItemId) -> String {
+        let known = self.arena.items.get(id).is_some_and(|o| o.obj.known);
+        let amulet = match self.otyp(id) {
+            Some(K::AMULET_OF_YENDOR) => true,
+            Some(K::FAKE_AMULET_OF_YENDOR) => !known,
+            _ => false,
+        };
+        match amulet && verb == "call" {
+            true => Messages::amulet_dislikes_names(self.locale).into(),
+            false => Messages::silly_thing(verb, self.locale),
+        }
+    }
+
     /// The type of `id` for `#name`'s "the type of an object in inventory",
     /// or the line C refuses with.
-    // C: part of `docallcmd` (do_name.c); part of `silly_thing` (invent.c)
+    // C: part of `docallcmd` (do_name.c)
     fn type_to_call(&mut self, id: ItemId) -> Result<ObjIdx, String> {
         let locale = self.locale;
         let idx = self.obj_idx(id);
         let Some(idx) = idx.filter(|idx| self.objtyp_is_callable(*idx)) else {
-            let known = self.arena.items.get(id).is_some_and(|o| o.obj.known);
-            return Err(match self.otyp(id) {
-                _ if self.oclass(id) == Some(ItemClass::Coin) => {
-                    Messages::cannot_verb_gold("call", locale)
-                }
-                Some(K::AMULET_OF_YENDOR) => Messages::amulet_dislikes_names(locale).into(),
-                Some(K::FAKE_AMULET_OF_YENDOR) if !known => {
-                    Messages::amulet_dislikes_names(locale).into()
-                }
-                _ => Messages::silly_thing("call", locale),
+            return Err(match self.oclass(id) {
+                Some(ItemClass::Coin) => Messages::cannot_verb_gold("call", locale),
+                _ => self.silly_thing("call", id),
             });
         };
         // behave as if examining it in inventory: it may have been picked up

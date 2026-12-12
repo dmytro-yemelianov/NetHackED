@@ -37,6 +37,7 @@ pub fn stage() -> SimulationWorld {
     let mut w = hero();
     w.knows_role(RoleId::Valkyrie);
     w.knows_race();
+    w.makeknown(K::SMALL_SHIELD); // her own
     w.lastinvnr = 51; // the next letter is `a`
     for (kind, look) in [
         (K::POT_SLEEPING, "yellow"),

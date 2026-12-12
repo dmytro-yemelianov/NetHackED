@@ -23,8 +23,10 @@ use crate::session::AgentSession;
 
 mod enhance;
 mod m3;
+mod naming;
 mod remarm;
 mod stacks;
+mod typeinv;
 mod weapons;
 mod worn;
 
@@ -32,6 +34,11 @@ pub(crate) use enhance::skill_lines;
 pub(crate) use weapons::fired;
 
 type Arm = Result<Plan, Reply>;
+
+/// The command ends: nothing is said and no time passes.
+fn nothing() -> Arm {
+    Ok(Plan::Show(Vec::new()))
+}
 
 impl AgentSession {
     /// The arm of `cmd`; commands with no arm are not implemented.

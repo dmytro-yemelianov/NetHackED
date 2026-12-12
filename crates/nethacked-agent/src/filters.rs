@@ -66,6 +66,9 @@ pub(crate) const THROW: ItemQuery = counted(query("throw", throw_ok, true, Fit::
 pub(crate) const ADJUST: ItemQuery = counted(query("adjust", adjust_ok, true, Fit::Exclude));
 pub(crate) const ADJUST_GOLD: ItemQuery =
     counted(query("adjust", adjust_gold_ok, true, Fit::Exclude));
+/// The object `docallcmd` names, and the one whose type it calls.
+pub(crate) const NAME: ItemQuery = query("name", name_ok, true, Fit::Exclude);
+pub(crate) const CALL: ItemQuery = query("call", call_ok, false, Fit::Exclude);
 pub(crate) const STYLUS: ItemQuery = query("write with", stylus_ok, true, Fit::Suggest);
 
 /// C `P_BOW`..`P_CROSSBOW`, the launcher skills.
@@ -435,6 +438,34 @@ fn offer_ok(w: &SimulationWorld, index: usize) -> Fit {
         return Fit::Downplay;
     }
     Fit::Suggest
+}
+
+// C: do_name.c name_ok
+fn name_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let Some(o) = obj(w, index).filter(|o| o.item.class != C::Coin) else {
+        return Fit::Exclude;
+    };
+    let artifact = o.item.artifact_id.is_some();
+    match !o.item.obj.dknown || artifact || o.is(&[K::SPE_NOVEL]) {
+        true => Fit::Downplay,
+        false => Fit::Suggest,
+    }
+}
+
+/// A type with a name stays likely when it is discovered, until a space
+/// takes the name away.
+// C: do_name.c call_ok
+fn call_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let o = obj(w, index);
+    let idx = o.as_ref().and_then(|o| w.obj_idx(o.id));
+    let (Some(o), Some(idx)) = (o, idx.filter(|idx| w.objtyp_is_callable(*idx))) else {
+        return Fit::Exclude;
+    };
+    let known = w.oc_name_known_at(idx) && w.oc_uname_at(idx).is_none();
+    match !o.item.obj.dknown || known {
+        true => Fit::Downplay,
+        false => Fit::Suggest,
+    }
 }
 
 // C: engrave.c stylus_ok

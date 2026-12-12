@@ -48,6 +48,19 @@ pub(crate) enum Pick {
     JustPicked,
 }
 
+impl Pick {
+    /// Whether `I` lists `id` after this pick.
+    // C: invent.c this_type_only
+    pub(crate) fn this_type_only(self, w: &SimulationWorld, id: ItemId) -> bool {
+        match self {
+            Self::Class(c) => class(w, id) == c,
+            Self::Bucx(state) => bucx(w, id) == state,
+            Self::JustPicked => justpicked(w, id),
+            Self::All | Self::Unpaid | Self::UsedUp => false,
+        }
+    }
+}
+
 /// Asks which kinds of the objects `ids` the hero means: the classes there
 /// are, then what is unpaid, the states of curse and what was just picked up
 /// (C's `UNPAID_TYPES | BUCX_TYPES`, which every caller passes). One class

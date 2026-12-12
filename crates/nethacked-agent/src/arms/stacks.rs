@@ -6,7 +6,7 @@ use nethacked_arena::ItemId;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, AdjustSlot, InvRow, SimulationWorld};
 
-use super::Arm;
+use super::{nothing, Arm};
 use crate::command::{refuse, Answer, MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::filters;
 use crate::getobj::{ask_item, carried_ids, Answers, ItemPick};
@@ -59,7 +59,7 @@ impl AgentSession {
             Objlist::Cockatrice => return Ok(Plan::Tell(self.look_here())),
         };
         if picked.is_empty() {
-            return Ok(Plan::Show(Vec::new()));
+            return nothing();
         }
         let index = |(id, n): (ItemId, u32)| {
             let n = if count > 0 { count } else { n };

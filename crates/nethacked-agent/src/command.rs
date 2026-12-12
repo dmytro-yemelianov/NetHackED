@@ -362,14 +362,10 @@ impl AgentSession {
             Command::Pay => act(ActionAst::Pay),
             Command::Zap => self.zap(answers),
             Command::Inventory => Ok(Plan::Show(Vec::new())),
-            // Wiring only (M4 A0): the engine says so until its cards land.
-            Command::Discoveries
-            | Command::ClassDiscoveries
-            | Command::Call
-            | Command::Name
-            | Command::InventType => Ok(Plan::Show(vec![
-                Messages::not_yet(self.world().locale).into()
-            ])),
+            Command::Discoveries => self.discoveries(answers),
+            Command::ClassDiscoveries => self.class_discoveries(answers),
+            Command::Call | Command::Name => self.call_or_name(answers),
+            Command::InventType => self.type_inventory(answers),
             Command::PrevMsg => Ok(Plan::Show(self.messages())),
             Command::Look => Ok(Plan::Tell(self.look_here())),
             Command::Glance => self.glance(answers),

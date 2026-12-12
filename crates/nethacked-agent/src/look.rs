@@ -43,7 +43,8 @@ impl AgentSession {
 
     // C: pager.c doquickwhatis
     pub(crate) fn glance(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
-        let c = ask_position("glance", false, self.world().locale, answers)?;
+        let text = Messages::pick_location(false, self.world().locale);
+        let c = ask_position("glance", text, answers)?;
         Ok(Plan::Tell(vec![self.farlook(c)]))
     }
 
@@ -63,7 +64,7 @@ impl AgentSession {
         match picked.first() {
             None => Err(refuse("")),
             Some(('/', _)) => {
-                let c = ask_position("whatis", true, loc, answers)?;
+                let c = ask_position("whatis", Messages::pick_location(true, loc), answers)?;
                 Ok(Plan::Tell(vec![self.farlook(c)]))
             }
             Some(_) => {
@@ -75,17 +76,13 @@ impl AgentSession {
     }
 }
 
-// C: do_name.c getpos, after do_look's "Pick %s." / "Please move the cursor to %s."
-fn ask_position(
-    cmd: &str,
-    verbose: bool,
-    loc: Locale,
-    answers: &mut Answers,
-) -> Result<Coord, Reply> {
+/// A place on the map; `text` says which. Anything else ends the command.
+// C: getpos.c getpos
+pub(crate) fn ask_position(cmd: &str, text: &str, answers: &mut Answers) -> Result<Coord, Reply> {
     match answers.take() {
         None => Err(Reply::Ask(Prompt {
             id: format!("getpos:{cmd}"),
-            text: Messages::pick_location(verbose, loc).into(),
+            text: text.into(),
             kind: PromptKind::Position,
         })),
         Some(Answer::Position(c)) => Ok(*c),

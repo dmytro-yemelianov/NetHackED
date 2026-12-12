@@ -51,7 +51,63 @@ fn question(
     objnam::safe_qbuf(ask, end, o, func, Some(altfunc), last_r, locale)
 }
 
+/// What `docallcmd`'s menu names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NameWhat {
+    /// C's `i`: one object.
+    Object,
+    /// C's `o`: its type.
+    Type,
+    /// C's `f`.
+    FloorType,
+    /// C's `d`.
+    Discovery,
+}
+
 impl Messages {
+    /// The title of `docallcmd`'s menu (do_name.c:550).
+    pub fn what_to_name(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "What do you want to name?",
+            Locale::Uk => "Що ви хочете назвати?",
+        }
+    }
+
+    /// A row of `docallcmd`'s menu (do_name.c:531-544).
+    pub fn name_what(what: NameWhat, locale: Locale) -> &'static str {
+        let (en, uk) = match what {
+            NameWhat::Object => (
+                "a particular object in inventory",
+                "одну з речей у вашій торбі",
+            ),
+            NameWhat::Type => (
+                "the type of an object in inventory",
+                "тип речі у вашій торбі",
+            ),
+            NameWhat::FloorType => (
+                "the type of an object upon the floor",
+                "тип речі на підлозі",
+            ),
+            NameWhat::Discovery => (
+                "the type of an object on discoveries list",
+                "тип речі зі списку відкриттів",
+            ),
+        };
+        match locale {
+            Locale::En => en,
+            Locale::Uk => uk,
+        }
+    }
+
+    /// `namefloorobj`'s goal (do_name.c:691) in `getpos`'s line
+    /// (getpos.c:861).
+    pub fn move_cursor_to_object(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Move cursor to object on map (or '.' for one under you):",
+            Locale::Uk => "Наведіть курсор на річ на карті (або '.' для тієї, що під вами):",
+        }
+    }
+
     /// `docall`'s question (do_name.c:651): "Call a brilliant blue potion:".
     // not modelled: "Call a stream of %s fluid:", the water of a sink (M7)
     pub fn call_type(o: &ObjView, locale: Locale) -> String {
