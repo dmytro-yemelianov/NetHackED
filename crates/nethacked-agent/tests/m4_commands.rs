@@ -313,3 +313,19 @@ fn stage_sets_the_knowledge_bits() {
     assert!(!w.oc_name_known(nethacked_data::ItemKindId::SCR_IDENTIFY));
     assert!(w.oc_name_known(nethacked_data::ItemKindId::DAGGER));
 }
+
+/// GR1-25: an omitted `type_known` is true, as the contract says, also for a
+/// type that init_objects made unknown.
+#[test]
+fn stage_knows_the_type_unless_told_otherwise() {
+    use nethacked_data::ItemKindId as K;
+    let mut s = AgentSession::new(42).unwrap();
+    s.set_dev(true);
+    assert!(!s.world().oc_name_known(K::SCR_IDENTIFY), "a new game");
+    s.stage(r#"{"items":[{"name":"scroll of identify"}]}"#)
+        .unwrap();
+    let w = s.world();
+    assert!(w.oc_name_known(K::SCR_IDENTIFY));
+    let id = *w.arena.items_carried_by(w.player_id).last().unwrap();
+    assert_eq!(w.doname(id), "an uncursed scroll of identify");
+}
