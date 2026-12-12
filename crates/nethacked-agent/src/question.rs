@@ -3,18 +3,20 @@
 //! word of the question ([`SimulationWorld::pending_question`]); nothing here
 //! writes one.
 
+use nethacked_i18n::Messages;
 use nethacked_sim::question::{QuestionKind, QuestionView};
-use nethacked_sim::ActionAst;
+use nethacked_sim::{ActionAst, SimulationWorld};
 
-use crate::command::{Answer, MenuItem, MenuMode, Plan, Prompt, PromptKind, Reply as CommandReply};
+use crate::command::{Answer, MenuMode, Plan, Prompt, PromptKind, Reply as CommandReply};
 use crate::getobj::Answers;
+use crate::menus::{heading, line, MenuAsk, Row};
 use crate::session::AgentSession;
 
 /// Text actions that answer the pending question.
 pub const QUESTION_STEP_ACTIONS: &[&str] = &["answer", "answer_quit"];
 
-/// The prompt a pending question comes to: yes/no(/quit), a line, or a menu.
-pub(crate) fn prompt_of(q: &QuestionView) -> Prompt {
+/// The prompt a question of a line comes to; `None` for a menu.
+fn prompt_of(q: &QuestionView) -> Option<Prompt> {
     let kind = match q.kind {
         QuestionKind::YesNo => PromptKind::YesNo {
             choices: "yn".into(),
@@ -23,28 +25,34 @@ pub(crate) fn prompt_of(q: &QuestionView) -> Prompt {
             choices: "ynq".into(),
         },
         QuestionKind::Text => PromptKind::Text,
-        QuestionKind::Menu => PromptKind::Menu {
-            items: q
-                .rows
-                .iter()
-                .map(|r| MenuItem {
-                    text: r.text.clone(),
-                    keys: r.letter.to_string(),
-                    ..MenuItem::default()
-                })
-                .collect(),
-            mode: MenuMode::Any,
-        },
+        QuestionKind::Menu => return None,
     };
-    Prompt {
+    Some(Prompt {
         id: "question:answer".into(),
         text: q.text.clone(),
         kind,
+    })
+}
+
+/// The rows of a menu question under the headings of their classes, each with
+/// its number in the question.
+// C: the headings of `query_objlist` (pickup.c) with INVORDER_SORT
+fn menu_rows(w: &SimulationWorld, q: &QuestionView) -> Vec<Row<usize>> {
+    let mut rows = Vec::new();
+    let mut shown = None;
+    for (i, row) in q.rows.iter().enumerate() {
+        let class = w.arena.items.get(row.item).map(|item| item.class);
+        if class != shown {
+            rows.push((None, heading(Messages::let_to_name(class, false, w.locale))));
+            shown = class;
+        }
+        rows.push((Some(i), line(row.text.clone(), row.letter)));
     }
+    rows
 }
 
 /// The reply an answer to a prompt of `kind` stands for; `None` when the
-/// answer does not fit the question. Escape (`Cancel`) is `Quit`.
+/// answer does not fit the question, as no line answers a menu. Escape (`Cancel`) is `Quit`.
 pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::Reply> {
     use nethacked_core::Reply;
     match (kind, answer) {
@@ -53,7 +61,6 @@ pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::R
         (QuestionKind::YesNo | QuestionKind::YesNoQuit, Answer::YesNo('n')) => Some(Reply::No),
         (QuestionKind::YesNoQuit, Answer::YesNo('q')) => Some(Reply::Quit),
         (QuestionKind::Text, Answer::Text(s)) => Some(Reply::Text(s.clone())),
-        (QuestionKind::Menu, answer) => answer.picks().map(Reply::Picks),
         _ => None,
     }
 }
@@ -123,8 +130,18 @@ impl AgentSession {
         let Some(q) = self.pending_question() else {
             return Err(crate::command::refuse(""));
         };
+        let Some(prompt) = prompt_of(&q) else {
+            let menu = MenuAsk {
+                id: "question",
+                title: q.text.clone(),
+                how: MenuMode::Any,
+            };
+            let picks = menu.select(menu_rows(self.world(), &q), answers)?;
+            let reply = picks.map_or(nethacked_core::Reply::Quit, nethacked_core::Reply::Picks);
+            return Ok(Plan::Act(ActionAst::Answer(reply)));
+        };
         match answers.take() {
-            None => Err(CommandReply::Ask(prompt_of(&q))),
+            None => Err(CommandReply::Ask(prompt)),
             Some(a) => match reply_of(q.kind, a) {
                 Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
                 None => Err(crate::command::refuse("")),

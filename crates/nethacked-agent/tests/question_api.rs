@@ -84,11 +84,11 @@ fn each_kind_is_asked_as_its_prompt_and_answered_through_the_engine() {
             }
             (PromptKind::Text, QuestionKind::Text) => Answer::Text("a blessed +2 axe".into()),
             (PromptKind::Menu { items, .. }, QuestionKind::Menu) => {
-                assert_eq!(items.len(), 2);
-                assert!(items
-                    .iter()
-                    .all(|i| !i.text.is_empty() && i.keys.len() == 1));
-                Answer::Menu(vec![1])
+                assert!(items[0].heading, "the heading of the first class");
+                let rows = || items.iter().enumerate().filter(|(_, i)| !i.heading);
+                assert_eq!(rows().count(), 2);
+                assert!(rows().all(|(_, i)| !i.text.is_empty() && i.keys.len() == 1));
+                Answer::Menu(vec![rows().nth(1).unwrap().0])
             }
             other => panic!("{kind}: wrong prompt {other:?}"),
         };

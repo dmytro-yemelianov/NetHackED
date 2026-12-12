@@ -261,7 +261,8 @@ mod tests {
         let kinds = [
             ("lift", "YesNo", r#"[{"YesNo":"y"}]"#, "y"),
             ("wish", "Text", r#"[{"Text":"axe"}]"#, "axe"),
-            ("identify", "Menu", r#"[{"Menu":[0]}]"#, "0"),
+            // row 0 of the menu is the heading of the class
+            ("identify", "Menu", r#"[{"Menu":[1]}]"#, "0"),
         ];
         for (kind, prompt_kind, answers, text) in kinds {
             let mut s = staged(kind);
