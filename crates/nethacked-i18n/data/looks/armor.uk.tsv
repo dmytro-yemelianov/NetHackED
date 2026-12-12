@@ -1,0 +1,42 @@
+# Ukrainian looks of NetHack 5.0 armor (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. The whole name; boots and gloves are plural.
+apron	фартух
+blue and green shield	синьо-зелений щит
+buckled boots	чоботи з пряжками
+coarse mantelet	груба накидка
+combat boots	бойові чоботи
+conical hat	конічний капелюх
+crested helmet	шолом із гребенем
+crude chain mail	груба кольчуга
+crude ring mail	грубий кільчастий обладунок
+crystal helmet	кришталевий шолом
+etched helmet	шолом із гравіюванням
+faded pall	вицвіле покривало
+fencing gloves	рукавиці для фехтування
+hard hat	каска
+hard shoes	тверді черевики
+hiking boots	туристичні черевики
+hooded cloak	плащ із каптуром
+iron skull cap	залізна шапочка
+jackboots	ботфорти
+jungle boots	чоботи для джунглів
+large round shield	великий круглий щит
+leather hat	шкіряний капелюх
+mud boots	чоботи для болота
+old gloves	старі рукавиці
+opera cloak	оперний плащ
+ornamental cope	оздоблена риза
+padded gloves	стьобані рукавиці
+piece of cloth	шматок тканини
+plumed helmet	шолом із плюмажем
+polished silver shield	полірований срібний щит
+red-eyed shield	щит з червоним оком
+riding boots	чоботи для верхової їзди
+riding gloves	рукавиці для верхової їзди
+slippery cloak	слизький плащ
+snow boots	зимові чоботи
+tattered cape	пошарпана накидка
+visored helmet	шолом із забралом
+walking shoes	прогулянкові черевики
+white-handed shield	щит із білою рукою
+wooden shield	дерев'яний щит

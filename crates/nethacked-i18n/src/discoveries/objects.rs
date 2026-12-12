@@ -70,7 +70,10 @@ impl Messages {
     pub fn mixture_looks(descr: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("The mixture looks {descr}."),
-            Locale::Uk => format!("Вигляд суміші: {descr}."),
+            Locale::Uk => format!(
+                "Вигляд суміші: {}.",
+                crate::objnam::look_text_uk(nethacked_types::ItemClass::Potion, descr)
+            ),
         }
     }
 

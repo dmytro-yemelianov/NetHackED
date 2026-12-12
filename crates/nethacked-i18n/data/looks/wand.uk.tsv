@@ -1,0 +1,27 @@
+# Ukrainian looks of NetHack 5.0 wands (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. Adjective in the masculine, agreeing with "жезл".
+aluminum	алюмінієвий
+balsa	бальзовий
+brass	латунний
+copper	мідний
+crystal	кришталевий
+curved	вигнутий
+ebony	ебеновий
+glass	скляний
+hexagonal	шестикутний
+iridium	іридієвий
+iron	залізний
+long	довгий
+maple	кленовий
+marble	мармуровий
+oak	дубовий
+pine	сосновий
+platinum	платиновий
+redwood	секвойний
+runed	рунічний
+short	короткий
+silver	срібний
+steel	сталевий
+tin	олов'яний
+uranium	урановий
+zinc	цинковий

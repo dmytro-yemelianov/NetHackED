@@ -1,0 +1,14 @@
+# Ukrainian looks of NetHack 5.0 amulets (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. Adjective in the masculine, agreeing with "амулет".
+Amulet of Yendor	Амулет Єндора
+circular	круглий
+concave	увігнутий
+cubical	кубічний
+hexagonal	шестикутний
+octagonal	восьмикутний
+oval	овальний
+perforated	перфорований
+pyramidal	пірамідальний
+spherical	сферичний
+square	квадратний
+triangular	трикутний
