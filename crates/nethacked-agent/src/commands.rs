@@ -327,6 +327,11 @@ pub fn action_args_from_json(
     }
     let x = json_number(args, xk)?;
     let y = json_number(args, yk)?;
+    // C `namefloorobj` takes one whole `getpos` position or none: half a
+    // position would name the hero's own square.
+    if action == "call_floor" && x.is_some() != y.is_some() {
+        return Err(format!("call_floor: '{xk}' and '{yk}' go together"));
+    }
     Ok(ActionArgs {
         index,
         expected_item,
