@@ -82,6 +82,19 @@ impl SimulationWorld {
         Some(bones)
     }
 
+    /// Spawns the vengeful ghost of a bones file at the death site, with the
+    /// hit points `create_ghost_hp` gives it.
+    fn spawn_bones_ghost(&mut self, bones: &BonesData) {
+        let ghost_hp = nethacked_core::create_ghost_hp(bones.max_hp);
+        if let Some(def) = self.ruleset.monster("ghost") {
+            let mut ghost =
+                def.create_record_with_hp(bones.death_coord, ghost_hp, ghost_hp, bones.hero_level);
+            ghost.name = format!("ghost of {}", bones.hero_name);
+            self.set_monster_malign(&mut ghost, def);
+            self.arena.spawn_actor(ghost);
+        }
+    }
+
     /// Checks if a graveyard bones file exists for the current depth and spawns the ghost and corrupted items.
     pub fn check_and_load_bones(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -91,18 +104,7 @@ impl SimulationWorld {
             let bones = self.bones_storage.remove(idx);
 
             // 1. Spawn the vengeful ghost at the death site
-            let ghost_hp = nethacked_core::create_ghost_hp(bones.max_hp);
-            if let Some(def) = self.ruleset.monster("ghost") {
-                let mut ghost = def.create_record_with_hp(
-                    bones.death_coord,
-                    ghost_hp,
-                    ghost_hp,
-                    bones.hero_level,
-                );
-                ghost.name = format!("ghost of {}", bones.hero_name);
-                self.set_monster_malign(&mut ghost, def);
-                self.arena.spawn_actor(ghost);
-            }
+            self.spawn_bones_ghost(&bones);
 
             // 2. Scatter corrupted (cursed) equipment across neighboring floor tiles
             let mut scatter_coords = bones.death_coord.neighbors();

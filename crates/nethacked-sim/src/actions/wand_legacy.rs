@@ -1,6 +1,7 @@
 //! Borrowed compatibility adapters. No adapter retains the legacy host.
 use super::item_lifetime_legacy::CachedBilling;
 use super::wand::{self, ports::*};
+use crate::StoredLevel;
 use crate::{
     billing::{BillCreditor, BillError, BillingState, WholeDisposal},
     object_timers::*,
@@ -492,6 +493,24 @@ pub(crate) fn zap_preflight(
     }
 }
 
+/// The [`Session`] of a zap: the level it happens on and whether the hero is
+/// blind as the command starts.
+fn zap_session(
+    ruleset: &Ruleset,
+    locale: Locale,
+    (branch, depth, level_difficulty): (BranchId, usize, i32),
+    hero_blind: bool,
+) -> Session<'_> {
+    Session {
+        ruleset,
+        locale,
+        branch,
+        depth,
+        level_difficulty,
+        hero_blind,
+    }
+}
+
 /// Partitioned entrypoint: authorities supply bounded facts and operations
 /// separately, so owner execution never reconstructs a World.
 #[allow(clippy::too_many_arguments)]
@@ -531,14 +550,12 @@ pub(crate) fn zap_working<'a, G: Geography>(
     (branch, depth, level_difficulty): (BranchId, usize, i32),
     kill_drops: Option<&mut Vec<KillDrop>>,
 ) -> wand::WandOutcome {
-    let session = Session {
+    let session = zap_session(
         ruleset,
         locale,
-        branch,
-        depth,
-        level_difficulty,
-        hero_blind: preflight.blind,
-    };
+        (branch, depth, level_difficulty),
+        preflight.blind,
+    );
     let mut objects = LegacyObjects {
         items,
         artifact_history,
@@ -729,6 +746,22 @@ fn world_preflight(world: &SimulationWorld) -> ZapPreflight {
     }
 }
 
+/// The items of every stored level, by level, for a zap's cached facts.
+fn stored_items(levels: &[((BranchId, usize), StoredLevel)]) -> Vec<CachedItems<'_>> {
+    levels
+        .iter()
+        .map(|(key, stored)| (*key, stored.items.as_slice()))
+        .collect()
+}
+
+/// The items and unpaid lists of every stored level, for a zap's billing.
+fn stored_billing(levels: &[((BranchId, usize), StoredLevel)]) -> Vec<CachedBilling<'_>> {
+    levels
+        .iter()
+        .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
+        .collect()
+}
+
 /// [`zap_working`] over the World's disjoint fields (the legacy caller).
 /// `shown` collects what may tell the hero her wand.
 fn zap_world(
@@ -748,18 +781,10 @@ fn zap_world(
         energy,
         &mut world.arena.items,
         &mut world.arena.artifact_history,
-        world
-            .stored_levels
-            .iter()
-            .map(|(key, stored)| (*key, stored.items.as_slice()))
-            .collect(),
+        stored_items(&world.stored_levels),
         &mut world.billing,
         &world.unpaid_items,
-        world
-            .stored_levels
-            .iter()
-            .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
-            .collect(),
+        stored_billing(&world.stored_levels),
         &mut world.arena.actors,
         &world.genocide_registry,
         &mut LegacyGeography {
@@ -819,11 +844,7 @@ fn backfire_world(
         &mut world.object_timers,
         &mut world.billing,
         &mut world.unpaid_items,
-        world
-            .stored_levels
-            .iter()
-            .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
-            .collect(),
+        stored_billing(&world.stored_levels),
         &mut world.arena.actors,
         &mut world.hero,
         &mut world.progress,

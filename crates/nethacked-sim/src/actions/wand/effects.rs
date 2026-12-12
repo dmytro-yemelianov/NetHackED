@@ -4,7 +4,7 @@ use super::{creation::birth_context, ports::*};
 use crate::{object_timers::*, progress::experience, GameEvent};
 use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation};
 use nethacked_core::{alignlim, QuestProgress};
-use nethacked_data::{ItemKindId, MonsterSound, MonsterSpeciesId};
+use nethacked_data::{ItemKindId, MonsterDef, MonsterSound, MonsterSpeciesId};
 use nethacked_types::{Alignment, Buc};
 
 /// C `xkilled`'s `more_experienced`; the level (`newexplevel`) follows the
@@ -75,6 +75,107 @@ fn attach<E>(
     }
     Ok(id)
 }
+/// Which quest or temple role the victim of `killed` has; each picks one
+/// branch of the alignment, favor and luck penalties in `kill_alignment`.
+struct KillRole {
+    leader: bool,
+    align_nemesis: bool,
+    guardian: bool,
+    priest: bool,
+}
+/// The penalties for killing the quest leader, and the turning of the
+/// peaceful guardians against the hero.
+fn kill_quest_leader<E>(
+    player: ActorId,
+    guardian_name: &str,
+    limit: i32,
+    actors: &mut impl TryActors<E>,
+    hero: &mut impl TryHero<E>,
+    events: &mut Vec<GameEvent>,
+    session: &Session<'_>,
+) -> Result<(), WandError<E>> {
+    let penalty = -(hero.alignment_record()? + limit / 2);
+    hero.adjust_alignment(penalty, limit)?;
+    hero.adjust_favor(-7)?;
+    hero.adjust_luck(-20)?;
+    hero.mark_quest_leader_killed()?;
+    events.push(GameEvent::LogMessage {
+        text: nethacked_i18n::Messages::bad_idea(
+            hero.quest_progress()? == QuestProgress::Completed,
+            session.locale,
+        )
+        .into(),
+    });
+    for id in actors.guardians(guardian_name, true, session.ruleset)? {
+        if id == player {
+            continue;
+        }
+        if let Some(mon) = actors.actor(id)? {
+            if mon.is_peaceful && !mon.is_tame {
+                actors.make_hostile(id)?;
+                hero.adjust_alignment(-1, limit)?;
+            }
+        }
+    }
+    Ok(())
+}
+/// The alignment, favor and luck consequences of a kill by victim role
+/// (quest leader, nemesis, guardian, priest, pet, peaceful), as `killed`
+/// applied them inline before.
+#[allow(clippy::too_many_arguments)]
+fn kill_alignment<E>(
+    role: KillRole,
+    player: ActorId,
+    defender: &ActorRecord,
+    def: Option<&MonsterDef>,
+    guardian_name: &str,
+    limit: i32,
+    alignment: Alignment,
+    actors: &mut impl TryActors<E>,
+    hero: &mut impl TryHero<E>,
+    events: &mut Vec<GameEvent>,
+    session: &Session<'_>,
+) -> Result<(), WandError<E>> {
+    let KillRole {
+        leader,
+        align_nemesis,
+        guardian,
+        priest,
+    } = role;
+    if leader {
+        kill_quest_leader(player, guardian_name, limit, actors, hero, events, session)?;
+    } else if align_nemesis {
+        if !hero.quest_leader_killed()? {
+            hero.adjust_alignment(limit / 4, limit)?;
+        }
+    } else if guardian {
+        hero.adjust_alignment(-(limit / 8), limit)?;
+        hero.adjust_favor(-1)?;
+        hero.adjust_luck(-4)?;
+        events.push(GameEvent::LogMessage {
+            text: nethacked_i18n::Messages::bad_idea(true, session.locale).into(),
+        });
+    } else if priest {
+        let coaligned = defender.alignment == alignment;
+        hero.adjust_alignment(if coaligned { -2 } else { 2 }, limit)?;
+        if coaligned {
+            hero.clear_divine_protection()?;
+        }
+        if def.map(|m| m.maligntyp).unwrap_or(0) == nethacked_core::peace::A_NONE
+            || defender.name.to_ascii_lowercase().contains("moloch")
+        {
+            hero.adjust_alignment(limit / 4, limit)?;
+        }
+    } else if defender.is_tame {
+        hero.adjust_alignment(-15, limit)?;
+        events.push(GameEvent::LogMessage {
+            text: nethacked_i18n::Messages::distant_thunder(session.locale).into(),
+        });
+    } else if defender.is_peaceful {
+        hero.adjust_alignment(-5, limit)?;
+    }
+    Ok(())
+}
 #[allow(clippy::too_many_arguments)]
 pub(super) fn killed<E>(
     player: ActorId,
@@ -114,60 +215,24 @@ pub(super) fn killed<E>(
         .actor(player)?
         .map(|p| p.alignment)
         .unwrap_or(Alignment::Neutral);
-    if leader {
-        let penalty = -(hero.alignment_record()? + limit / 2);
-        hero.adjust_alignment(penalty, limit)?;
-        hero.adjust_favor(-7)?;
-        hero.adjust_luck(-20)?;
-        hero.mark_quest_leader_killed()?;
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::bad_idea(
-                hero.quest_progress()? == QuestProgress::Completed,
-                session.locale,
-            )
-            .into(),
-        });
-        for id in actors.guardians(quest.guardian_name, true, session.ruleset)? {
-            if id == player {
-                continue;
-            }
-            if let Some(mon) = actors.actor(id)? {
-                if mon.is_peaceful && !mon.is_tame {
-                    actors.make_hostile(id)?;
-                    hero.adjust_alignment(-1, limit)?;
-                }
-            }
-        }
-    } else if align_nemesis {
-        if !hero.quest_leader_killed()? {
-            hero.adjust_alignment(limit / 4, limit)?;
-        }
-    } else if guardian {
-        hero.adjust_alignment(-(limit / 8), limit)?;
-        hero.adjust_favor(-1)?;
-        hero.adjust_luck(-4)?;
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::bad_idea(true, session.locale).into(),
-        });
-    } else if priest {
-        let coaligned = defender.alignment == alignment;
-        hero.adjust_alignment(if coaligned { -2 } else { 2 }, limit)?;
-        if coaligned {
-            hero.clear_divine_protection()?;
-        }
-        if def.map(|m| m.maligntyp).unwrap_or(0) == nethacked_core::peace::A_NONE
-            || defender.name.to_ascii_lowercase().contains("moloch")
-        {
-            hero.adjust_alignment(limit / 4, limit)?;
-        }
-    } else if defender.is_tame {
-        hero.adjust_alignment(-15, limit)?;
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::distant_thunder(session.locale).into(),
-        });
-    } else if defender.is_peaceful {
-        hero.adjust_alignment(-5, limit)?;
-    }
+    kill_alignment(
+        KillRole {
+            leader,
+            align_nemesis,
+            guardian,
+            priest,
+        },
+        player,
+        &defender,
+        def,
+        quest.guardian_name,
+        limit,
+        alignment,
+        actors,
+        hero,
+        events,
+        session,
+    )?;
     hero.adjust_alignment(defender.malign, limit)?;
     if nemesis {
         hero.defeat_quest_nemesis()?;
