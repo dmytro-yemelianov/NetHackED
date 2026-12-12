@@ -1,0 +1,148 @@
+# scenario: unicorn-leaves
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/06
+# Dx: 10
+# Co: 15
+# In: 10
+# Wi: 8
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: unicorn-leaves.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/06
+# end-Dx: 10
+# end-Co: 15
+# end-In: 10
+# end-Wi: 8
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 1
+# end-encumbrance: Unencumbered
+cmd key t
+ask What do you want to throw? [*]
+cmd yn a
+ask In what direction?
+cmd yn l
+msg The gray unicorn catches the red gem.
+msg The gray unicorn gratefully accepts your gift.
+rng rnd(79)=48 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=34 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=74 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=8 @rloc teleport.c:1850
+rng rn2(21)=8 @rloc teleport.c:1851
+rng rnd(79)=68 @rloc teleport.c:1850
+rng rn2(21)=4 @rloc teleport.c:1851
+rng rnd(79)=77 @rloc teleport.c:1850
+rng rn2(21)=20 @rloc teleport.c:1851
+rng rnd(79)=22 @rloc teleport.c:1850
+rng rn2(21)=1 @rloc teleport.c:1851
+rng rnd(79)=12 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=17 @rloc teleport.c:1850
+rng rn2(21)=4 @rloc teleport.c:1851
+rng rnd(79)=10 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=19 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=47 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=55 @rloc teleport.c:1850
+rng rn2(21)=12 @rloc teleport.c:1851
+rng rnd(79)=7 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=73 @rloc teleport.c:1850
+rng rn2(21)=0 @rloc teleport.c:1851
+rng rnd(79)=77 @rloc teleport.c:1850
+rng rn2(21)=3 @rloc teleport.c:1851
+rng rnd(79)=33 @rloc teleport.c:1850
+rng rn2(21)=0 @rloc teleport.c:1851
+rng rnd(79)=46 @rloc teleport.c:1850
+rng rn2(21)=1 @rloc teleport.c:1851
+rng rnd(79)=50 @rloc teleport.c:1850
+rng rn2(21)=1 @rloc teleport.c:1851
+rng rnd(79)=73 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=60 @rloc teleport.c:1850
+rng rn2(21)=8 @rloc teleport.c:1851
+rng rnd(79)=9 @rloc teleport.c:1850
+rng rn2(21)=1 @rloc teleport.c:1851
+rng rnd(79)=62 @rloc teleport.c:1850
+rng rn2(21)=6 @rloc teleport.c:1851
+rng rnd(79)=3 @rloc teleport.c:1850
+rng rn2(21)=11 @rloc teleport.c:1851
+rng rnd(79)=75 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=13 @rloc teleport.c:1850
+rng rn2(21)=18 @rloc teleport.c:1851
+rng rnd(79)=79 @rloc teleport.c:1850
+rng rn2(21)=10 @rloc teleport.c:1851
+rng rnd(79)=23 @rloc teleport.c:1850
+rng rn2(21)=6 @rloc teleport.c:1851
+rng rnd(79)=66 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=8 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=76 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=45 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=26 @rloc teleport.c:1850
+rng rn2(21)=4 @rloc teleport.c:1851
+rng rnd(79)=46 @rloc teleport.c:1850
+rng rn2(21)=9 @rloc teleport.c:1851
+rng rnd(79)=48 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=73 @rloc teleport.c:1850
+rng rn2(21)=19 @rloc teleport.c:1851
+rng rnd(79)=50 @rloc teleport.c:1850
+rng rn2(21)=9 @rloc teleport.c:1851
+rng rnd(79)=76 @rloc teleport.c:1850
+rng rn2(21)=17 @rloc teleport.c:1851
+rng rnd(79)=18 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=34 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=30 @rloc teleport.c:1850
+rng rn2(21)=16 @rloc teleport.c:1851
+rng rnd(79)=3 @rloc teleport.c:1850
+rng rn2(21)=3 @rloc teleport.c:1851
+rng rnd(79)=5 @rloc teleport.c:1850
+rng rn2(21)=8 @rloc teleport.c:1851
+rng rnd(79)=51 @rloc teleport.c:1850
+rng rn2(21)=15 @rloc teleport.c:1851
+rng rnd(79)=79 @rloc teleport.c:1850
+rng rn2(21)=10 @rloc teleport.c:1851
+rng rnd(79)=8 @rloc teleport.c:1850
+rng rn2(21)=13 @rloc teleport.c:1851
+rng rnd(79)=64 @rloc teleport.c:1850
+rng rn2(21)=1 @rloc teleport.c:1851
+rng rnd(79)=25 @rloc teleport.c:1850
+rng rn2(21)=5 @rloc teleport.c:1851
+msg The gray unicorn vanishes and reappears farther away.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=29 @moveloop_core allmain.c:360

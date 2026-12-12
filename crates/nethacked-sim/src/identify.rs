@@ -6,6 +6,7 @@ mod by_dip;
 mod by_glow;
 mod by_quaff;
 mod by_read;
+mod by_scroll;
 mod by_theft;
 mod by_use;
 mod by_zap;
@@ -125,16 +126,15 @@ impl SimulationWorld {
     }
 
     /// Identifies up to `id_limit` objects of the pack; 0 means all. When the
-    /// hero has more than that, C asks which: the limit is returned and
-    /// nothing is identified yet. `learning_id`: the hero just read an unknown
-    /// scroll of identify.
+    /// hero has more than that, she is asked which. `learning_id`: she just
+    /// read an unknown scroll of identify.
     // C: invent.c identify_pack
     pub fn identify_pack(
         &mut self,
         id_limit: usize,
         learning_id: bool,
         events: &mut Vec<GameEvent>,
-    ) -> Option<usize> {
+    ) {
         let unid_cnt = self.count_unidentified();
         if unid_cnt == 0 {
             say(
@@ -151,10 +151,8 @@ impl SimulationWorld {
             }
         } else {
             // not modelled: ggetobj("identify"), the traditional menu style (the engine has one style)
-            // not modelled: menu_identify (D3)
-            return Some(id_limit);
+            self.menu_identify(id_limit as u32, events);
         }
-        None
     }
 
     /// Called when the hero regains sight: what she picked up while blind is

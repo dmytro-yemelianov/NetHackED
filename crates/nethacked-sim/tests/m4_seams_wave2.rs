@@ -188,6 +188,9 @@ fn pending_question_round_trips_through_save() {
             remaining: 2,
             rows,
             prompt: "What would you like to identify first?".into(),
+            next: true,
+            tries: 2,
+            spent: 12,
         },
         PendingQuestion::Wish {
             tries: 4,
@@ -223,6 +226,9 @@ fn pending_question_round_trips_through_save() {
         remaining: 1,
         rows: Vec::new(),
         prompt: "?".into(),
+        next: false,
+        tries: 0,
+        spent: 0,
     });
     assert_eq!(sim.pending_question().unwrap().kind, QuestionKind::Menu);
     sim.pending = Some(PendingQuestion::Lift {

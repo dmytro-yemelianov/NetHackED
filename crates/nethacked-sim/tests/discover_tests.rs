@@ -322,10 +322,12 @@ fn identify_pack_all() {
     let ring = carry_unknown(&mut w, K::RIN_WARNING);
     assert_eq!(w.count_unidentified(), 2);
     let mut ev = Vec::new();
-    // fewer than there are: C asks which, so nothing is identified here
-    assert_eq!(w.identify_pack(1, false, &mut ev), Some(1));
+    // fewer than there are: she is asked which, and nothing is identified yet
+    w.identify_pack(1, false, &mut ev);
     assert!(ev.is_empty() && w.count_unidentified() == 2);
-    assert_eq!(w.identify_pack(0, false, &mut ev), None);
+    assert_eq!(w.pending_question().unwrap().rows.len(), 2);
+    w.pending = None;
+    w.identify_pack(0, false, &mut ev);
     let got = lines(&ev);
     assert_eq!(got.len(), 2, "{got:?}");
     assert!(got[0].starts_with("b - "), "{got:?}");
@@ -341,7 +343,7 @@ fn identify_pack_all() {
     // invent.c:2719
     for (learning, rest) in [(false, "all"), (true, "the rest")] {
         let mut ev = Vec::new();
-        assert_eq!(w.identify_pack(3, learning, &mut ev), None);
+        w.identify_pack(3, learning, &mut ev);
         let want = format!("You have already identified {rest} of your possessions.");
         assert_eq!(lines(&ev), [want]);
     }

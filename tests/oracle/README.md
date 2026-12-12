@@ -262,6 +262,9 @@ five files stay as they are: lanes pin their heroes.
 | `f71-adjust-split`, `-sterile`, `f71-adjust-cancel`, `-sterile` | 1,300-3,000 | a pack of 52 letters (5 garter snake eggs in `a`, 51 named cookies); `#adjust` with count 2 onto `b` ("Your pack is too full.": 3 eggs left with hatching eggs, 5 with the hatch timer stopped), and the same cancelled with ESC (two stacks with letter `a`) (O6, F71) | O6 |
 | `f73-zombify-human`, `f73-zombify-newt`, `f73-control-human`, `f73-control-newt` | 3,400-5,700 | one wish each for a (zombifying) human or newt corpse, the corpse's timers dumped by `peek_timer`, 15 turns of `s`; a zombifying newt corpse rots away at turn 14, a zombifying human corpse zombifies (O6, F73) | O6 |
 | `identify-scroll` | 2,500 | read a cursed (teaches the type, identifies only itself), a blessed and an uncursed scroll of identify; each of the last two offers a menu, answered with every letter | D3 |
+| `altar-drop` | 2,700 | on a neutral altar `d` drops a blessed dagger, 3 cursed arrows, an uncursed spear and 2 blessed crossbow bolts; with the blindfold on a cursed dented pot (no line); then gold and the blindfold; `:` names all of them | D3 |
+| `unicorn-gems` | 15,700 | between a peaceful gray and a peaceful white unicorn that cannot move, on a no-teleport level, `t` throws a gem and a piece of glass at each: identified, called `Alpha` and `Beta`, unknown (`end-luck` is 7). The monsters' own moves are in it | D3 |
+| `unicorn-leaves` | 4,500 | an unknown ruby for a peaceful gray unicorn at the end of a lit corridor: it takes it and teleports along the corridor (`vanishes and reappears farther away.`) after many tries of `rloc` in the rock | D3 |
 
 `tests/oracle/grammar/cases.jsonl` (7,793 cases, in the dice table's format:
 `{"fn", "args", "ok"}`) holds C's `nh.makeplural`, `nh.makesingular` and `nh.an`

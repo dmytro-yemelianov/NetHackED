@@ -1,0 +1,32 @@
+//! The questions the engine asks in the middle of a command, answered for the
+//! agent: its 26 actions hold no answer.
+
+use nethacked_agent::GameObservation;
+use nethacked_core::ast::ActionAst;
+use nethacked_core::Reply;
+use nethacked_sim::question::QuestionKind;
+use nethacked_sim::GameEvent;
+
+use crate::NetHackEDEnv;
+
+impl NetHackEDEnv {
+    /// Runs `action`. None of the 26 actions answers a question, so the one
+    /// it may lead to is settled here as for the arena's bots: yes to a heavy
+    /// load, and no name, no menu.
+    pub(crate) fn step_and_settle(
+        &mut self,
+        action: ActionAst,
+    ) -> Result<(GameObservation, Vec<GameEvent>), String> {
+        let mut observation = self.session.step(action)?;
+        let mut events = self.session.last_events.clone();
+        while let Some(question) = self.session.pending_question() {
+            let reply = match question.kind {
+                QuestionKind::YesNoQuit => Reply::Yes,
+                QuestionKind::Text | QuestionKind::Menu => Reply::Quit,
+            };
+            observation = self.session.step(ActionAst::Answer(reply))?;
+            events.extend(self.session.last_events.iter().cloned());
+        }
+        Ok((observation, events))
+    }
+}

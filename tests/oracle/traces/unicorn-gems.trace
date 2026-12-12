@@ -1,0 +1,437 @@
+# scenario: unicorn-gems
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 11
+# Co: 18
+# In: 6
+# Wi: 8
+# Ch: 14
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: unicorn-gems.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 16
+# end-Dx: 11
+# end-Co: 18
+# end-In: 6
+# end-Wi: 8
+# end-Ch: 14
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 13
+# end-luck: 7
+# end-encumbrance: Unencumbered
+cmd key t
+ask What do you want to throw? [*]
+cmd yn a
+ask In what direction?
+cmd yn h
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg The gray unicorn catches the ruby.
+msg The gray unicorn gratefully accepts your gift.
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=71 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn a
+ask In what direction?
+cmd yn l
+msg The white unicorn catches the ruby.
+rng rn2(7)=2 @gem_accept dothrow.c:2334
+msg The white unicorn hesitatingly accepts your gift.
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=7 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=2 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(10)=3 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=6 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=35 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn b
+ask In what direction?
+cmd yn h
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg The gray unicorn catches the worthless piece of red glass.
+msg The gray unicorn is not interested in your junk.
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(100)=49 @obj_resists zap.c:1469
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=3 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=0 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=7 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=8 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=70 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn b
+ask In what direction?
+cmd yn l
+msg The white unicorn catches the worthless piece of red glass.
+msg The white unicorn is not interested in your junk.
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(100)=43 @obj_resists zap.c:1469
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=4 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=8 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=4 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=3 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=58 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn c
+ask In what direction?
+cmd yn h
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg The gray unicorn catches the gem called Alpha.
+msg The gray unicorn gratefully accepts your gift.
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=6 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=5 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=6 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=9 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=25 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn c
+ask In what direction?
+cmd yn l
+msg The white unicorn catches the gem called Alpha.
+rng rn2(3)=1 @gem_accept dothrow.c:2349
+msg The white unicorn hesitatingly accepts your gift.
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=9 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=8 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=7 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=9 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=34 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn d
+ask In what direction?
+cmd yn h
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg The gray unicorn catches the gem called Beta.
+msg The gray unicorn is not interested in your junk.
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(100)=94 @obj_resists zap.c:1469
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=0 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=6 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(10)=4 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=2 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=25 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn d
+ask In what direction?
+cmd yn l
+msg The white unicorn catches the gem called Beta.
+msg The white unicorn is not interested in your junk.
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(100)=36 @obj_resists zap.c:1469
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=1 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=5 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=7 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=3 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=33 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn e
+ask In what direction?
+cmd yn h
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg The gray unicorn catches the violet gem.
+msg The gray unicorn gratefully accepts your gift.
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(10)=0 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=7 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=3 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=5 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(73)=36 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn e
+ask In what direction?
+cmd yn l
+msg The white unicorn catches the violet gem.
+rng rn2(3)=1 @gem_accept dothrow.c:2364
+msg The white unicorn hesitatingly accepts your gift.
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(10)=8 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=5 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=3 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=7 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=66 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn f
+ask In what direction?
+cmd yn h
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg The gray unicorn catches the violet gem.
+msg The gray unicorn graciously accepts your gift.
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=4 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=9 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=7 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=0 @m_move monmove.c:1891
+rng rn2(2)=0 @m_move monmove.c:2064
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=45 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [*]
+cmd yn f
+ask In what direction?
+cmd yn l
+msg The white unicorn catches the violet gem.
+msg The white unicorn graciously accepts your gift.
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(10)=6 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(10)=2 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(10)=0 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the white unicorn from teleporting!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(10)=3 @m_move monmove.c:1891
+rng rn2(2)=1 @m_move monmove.c:2064
+msg A mysterious force prevents the gray unicorn from teleporting!
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=18 @moveloop_core allmain.c:360

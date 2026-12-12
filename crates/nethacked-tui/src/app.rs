@@ -437,10 +437,9 @@ mod tests {
             let Reply::Done { messages, .. } = s.command(Command::Answer, &[a]) else {
                 panic!("{kind}: not answered");
             };
-            // lifted (K2) and granted (Q2); "identify" waits for its card
-            let waits = kind == "identify";
-            assert_eq!(messages == [not_yet], waits, "{messages:?}");
-            assert_eq!(s.pending_question().is_some(), waits, "{kind}");
+            // lifted (K2), granted (Q2) and identified (D3)
+            assert_ne!(messages, [not_yet], "{kind}");
+            assert!(s.pending_question().is_none(), "{kind}");
         }
     }
 

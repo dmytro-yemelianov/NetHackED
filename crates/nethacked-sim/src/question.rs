@@ -11,8 +11,7 @@
 //! The four variants are the questions of wave 2: `Lift` (K2, pickup.c
 //! `lift_object`), `Identify` (D3, invent.c `identify_pack`), `Wish` (Q2,
 //! zap.c `makewish`) and `Call` (D2, do_name.c `docall`). Each card builds its
-//! own variant with the text of its own i18n line and answers it; until then
-//! an answer gets the not-yet line.
+//! own variant with the text of its own i18n line and answers it.
 //!
 //! A question may come after the command spent its energy. C asks before the
 //! monsters move, so the energy waits in the question (`spent`) and the
@@ -69,6 +68,15 @@ pub enum PendingQuestion {
         remaining: u32,
         rows: Vec<QuestionRow>,
         prompt: String,
+        /// C `!first`: some are identified already.
+        #[serde(default)]
+        next: bool,
+        /// The empty choices so far; the fifth ends it.
+        #[serde(default)]
+        tries: u8,
+        /// The energy of the command that asked.
+        #[serde(default)]
+        spent: u32,
     },
     /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY), and what
     /// the command that gave the wish does after it.
@@ -155,19 +163,17 @@ impl SimulationWorld {
     /// The time of a command that C would still be in: the energy it spent
     /// since `energy_before` goes into the question, and no turn passes.
     pub(crate) fn hold_time_while_asked(&mut self, energy_before: u32) {
-        let Some(PendingQuestion::Call { spent, .. }) = &mut self.pending else {
+        let (Some(PendingQuestion::Call { spent, .. })
+        | Some(PendingQuestion::Identify { spent, .. })) = &mut self.pending
+        else {
             return;
         };
         *spent += energy_before.saturating_sub(self.scheduler.hero_energy);
         self.scheduler.hero_energy = energy_before;
     }
 
-    /// The answer to the pending question. The arm of D3 says so until that
-    /// card fills it; the question stays.
+    /// The answer to the pending question, taken by the card's own file.
     pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
-        let not_yet = GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::not_yet(self.locale).into(),
-        };
         match self.pending {
             None => Vec::new(),
             Some(PendingQuestion::Wish { .. }) => self.answer_wish(reply),
@@ -177,7 +183,7 @@ impl SimulationWorld {
                 events
             }
             Some(PendingQuestion::Call { .. }) => self.answer_call(reply),
-            Some(PendingQuestion::Identify { .. }) => vec![not_yet],
+            Some(PendingQuestion::Identify { .. }) => self.answer_identify(reply),
         }
     }
 }

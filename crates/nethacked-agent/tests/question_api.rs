@@ -40,8 +40,8 @@ fn not_yet(s: &AgentSession) -> String {
 }
 
 /// The engine took the answer to a `kind` question: the dagger is lifted, or
-/// left without a line (K2), and a wish is granted (Q2); "identify" says that
-/// it cannot be answered yet, and stays.
+/// left without a line (K2), a wish is granted (Q2), and an object is
+/// identified, or none is, without a line (D3).
 fn assert_answered(s: &AgentSession, kind: &str, lines: &[String]) {
     if kind == "lift" {
         let w = s.world();
@@ -59,11 +59,8 @@ fn assert_answered(s: &AgentSession, kind: &str, lines: &[String]) {
         assert!(s.pending_question().is_none() && !s.world().conducts.wishless);
         return;
     }
-    assert_eq!(lines, [not_yet(s)], "{kind}: the answer reached the engine");
-    assert!(
-        s.pending_question().is_some(),
-        "{kind}: still pending until its card"
-    );
+    assert!(!lines.contains(&not_yet(s)), "{kind}: {lines:?}");
+    assert!(s.pending_question().is_none(), "{kind}");
 }
 
 fn done_lines(r: Reply) -> Vec<String> {
@@ -95,10 +92,13 @@ fn each_kind_is_asked_as_its_prompt_and_answered_through_the_engine() {
             }
             other => panic!("{kind}: wrong prompt {other:?}"),
         };
-        let before = s.world().scheduler.turn;
         let lines = done_lines(s.command(Command::Answer, &[answer]));
         assert_answered(&s, kind, &lines);
-        assert!(s.world().scheduler.turn == before || *kind != "identify");
+        if *kind == "identify" {
+            // the hero knows all of her kit: nothing is left to choose next
+            assert!(lines[0].starts_with("b - "), "{lines:?}");
+            assert_eq!(lines[1..], ["That was all."]);
+        }
     }
 }
 
@@ -176,19 +176,13 @@ fn mcp_carries_each_kind_and_takes_its_answer() {
             QuestionKind::Menu => "1:0 0",
         };
         let obs = mcp(&mut s, json!({"action": "answer", "text": answer}));
-        if *kind != "identify" {
-            assert!(obs["question"].is_null(), "{kind}: lifted, granted");
-            continue;
+        assert!(obs["question"].is_null(), "{kind}: answered");
+        if *kind == "identify" {
+            assert!(obs["last_events"].to_string().contains("b - "), "{obs}");
         }
-        assert_eq!(
-            obs["question"]["text"], *text,
-            "{kind}: not yet, still asked"
-        );
+        let mut s = staged(kind, text);
         let obs = mcp(&mut s, json!({"action": "answer_quit"}));
-        assert!(
-            obs["last_events"].to_string().contains(&not_yet(&s)),
-            "{kind}"
-        );
+        assert!(obs["question"].is_null(), "{kind}: quit");
     }
 }
 

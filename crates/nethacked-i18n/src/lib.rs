@@ -10,6 +10,7 @@ mod endpages;
 mod equipment;
 pub mod grammar;
 mod hero;
+mod identifying;
 mod invent;
 pub mod naming;
 pub mod objnam;
@@ -21,6 +22,7 @@ mod wish;
 mod worn_menus;
 
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
+pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
