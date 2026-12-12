@@ -112,9 +112,9 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T8 | crates/nethacked-agent/src/here.rs:228 | A private copy of sim `lregion.rs` `surface()` | tool | slice A1 |
 | T9 | owner-runtime feature (parked) | `partitions.rs:126`, `:313` do not build after S1's new world field; the feature is not in CI | tool | library fixed d90ee76; its tests (`--all-targets`, ~130 errors) were already broken |
 | T10 | sim/src/u_init.rs:67, :76; sim/src/props/timeout.rs:37 | Private copies of `is_ammo`, `is_missile`, `is_pool` that `weapon.rs` now has | tool | slice S3 |
-| T11 | data/src/ruleset.rs:467 `RoleDef.skills` | No longer read by the sim since K1 | tool | task R (repair deletes the old skill helpers) |
+| T11 | data/src/ruleset.rs:467 `RoleDef.skills` | No longer read by the sim since K1 | tool | fixed (228bc65: RoleDef.skills and the old skill helpers removed) |
 | T12 | data/nethack-5.0/logic-index.json | Holds only functions with draws, messages or prompts, so `find_ac`, `setworn`, `use_skill` and other plumbing have no `calls` or `rust_src`; `engine_map.py` falls back to a regex scan of the C source | tool | open |
-| T13 | invent.c `prinv`; `otyp` | sim: Weapons' `prinv` and Wear's `prinv_worn` (269ec9e) | Two lanes ported the same C helper; the gate kept both (one drops the slot phrase). Merge into one C-shaped `prinv` | tool | task R |
+| T13 | invent.c `prinv`; `otyp` | sim: Weapons' `prinv` and Wear's `prinv_worn` (269ec9e) | Two lanes ported the same C helper; the gate kept both (one drops the slot phrase). Merge into one C-shaped `prinv` | tool | fixed (9a55eef: prinv_worn deleted, one prinv; its default phrase is still worn_phrase) |
 
 ## API gaps
 
@@ -132,17 +132,17 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A10 | sim `pickup_question()` | C's burden question before `,`; the engine never asks it, the caller must (n or q means no `PickUp`) | api | fixed 5388c21/91dd12c (M3 Commands) |
 | A11 | sim owner runtime `default_commands.rs:971, 992` | The owner runtime's Fire still runs the old InventoryAction::Fire and its Throw is Unsupported; the engine's dofire and throw are not reached there | api | open (owner runtime is behind the off-by-default feature) |
 | A12 | agent `Command::Throw` | Still answers not_yet; the engine's `throw` and `fireassist` plans need A2's prompts | api | fixed 5388c21/91dd12c (M3 Commands) |
-| A13 | dofire (dothrow.c:432) | agent `f` arm | Asks the direction before fire-assist's swap and wield; C asks after them | api | task R |
-| A14 | sim quiver action | `ActionAst::Quiver` | Knows only the verb "ready", so `f`'s refill line lacks C's "You ready:" | api | task R |
-| A15 | sim `take_off_delay` pending field | private | "You continue disrobing." is never shown | api | task R |
+| A13 | dofire (dothrow.c:432) | agent `f` arm | Asks the direction before fire-assist's swap and wield; C asks after them | api | fixed (9f540b2: f runs its refill and fire-assist before the direction prompt) |
+| A14 | sim quiver action | `ActionAst::Quiver` | Knows only the verb "ready", so `f`'s refill line lacks C's "You ready:" | api | fixed (2b812c4: f's refill is doquiver_core, so "You ready:" shows) |
+| A15 | sim `take_off_delay` pending field | private | "You continue disrobing." is never shown | api | fixed (44a20f7: takeoff_under_way; "You continue disrobing." shows) |
 | A16 | wintty.c `add_menu_heading` | agent `MenuItem{text, keys}` | No heading flag: headings, legends and blank rows look alike, so both frontends guess | api | later M4 (Z1 cleanup / A3 wiring) |
 | A17 | objnam.c `readobjnam` quantity; invent.c `merged` | agent `wish` text action | Wishing ignores a count ("3 daggers" gives nothing) and wished items do not merge into a stack | port | later M4 |
 | A18 | invent.c `xprname` / objnam.c `doname` | agent `inventory()` names | Names show no quantity | port | later M4 |
-| A19 | do_wear.c `doremring` getobj filter | agent `R` arm | The `R` prompt reads `[*]` and lists armor; C offers worn accessories only | api | task R |
-| A20 | do_wear.c `Armor_on` delay (`afternmv`, `nomul`) | sim wear delay | The donning delay does not block the next command; `P` right after `W` is a silent no-op | port | task R |
-| A21 | - | i18n `enhance_title`, `tui.enhance_prompt` | Dead after the terminal's `#enhance` moved to the engine menu | tool | task R |
-| A22 | wintty.c menu paging | tui menus | Menus longer than the screen are clipped, not paged | api | task R |
-| A23 | - | web/play/cursor.js:11 | With the hero hidden the browser cursor starts at (1,1) | api | fixed (browser R: cursor starts at the engine hero position) |
+| A19 | do_wear.c `doremring` getobj filter | agent `R` arm | The `R` prompt reads `[*]` and lists armor; C offers worn accessories only | api | not a bug (C does the same; test pins it) |
+| A20 | do_wear.c `Armor_on` delay (`afternmv`, `nomul`) | sim wear delay | The donning delay does not block the next command; `P` right after `W` is a silent no-op | port | fixed (44a20f7: a command waits out the armor delay; other helplessness still open) |
+| A21 | - | i18n `enhance_title`, `tui.enhance_prompt` | Dead after the terminal's `#enhance` moved to the engine menu | tool | fixed (d8a5a46: enhance strings dropped from i18n) |
+| A22 | wintty.c menu paging | tui menus | Menus longer than the screen are clipped, not paged | api | fixed (d8a5a46: menus page like tty, "(n of m)" footer) |
+| A23 | - | web/play/cursor.js:11 | With the hero hidden the browser cursor starts at (1,1) | api | fixed (1fe2aae: getpos starts on the engine hero when the hero is hidden) |
 | A24 | - | wasm `step('wish')` | Needs a carried wand of wishing, so frontends cannot stage items without a scratch save | tool | fixed a976e38 (dev-only `stage`; GraphQL lacks it) |
 | A25 | cmd.c count echo "Count: %d"; wintty.c menu page footer | web/play/strings.js | The browser holds the "Count: N" and "(n of m)" texts itself (en, uk); they belong in the engine or i18n behind a wasm export | api | later M4 |
 | F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | later M4 |
