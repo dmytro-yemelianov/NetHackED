@@ -228,18 +228,22 @@ fn row_of(w: &SimulationWorld, pack: &[ItemId], row: &InvRow) -> InventoryRow {
             letter: Some(letter.to_string()),
             text: text.clone(),
             heading: false,
-            // the purse is no object: its letter is its class symbol
-            glyph: id.map_or(Some(letter.to_string()), |id| {
-                let item = w.arena.items.get(id);
-                item.map(|i| i.class.symbol().to_string())
-            }),
+            glyph: class_of(w, *id).map(|class| class.symbol().to_string()),
             color: *color,
-            class: item_of(w, *id).map(|i| format!("{:?}", i.class)),
+            class: class_of(w, *id).map(|class| format!("{class:?}")),
             buc: item_of(w, *id)
                 .filter(|i| i.obj.bknown)
                 .map(|i| format!("{:?}", i.buc)),
             enchantment: id.and_then(|id| w.doname_number(id)),
         },
+    }
+}
+
+/// The class of a row's object. The purse is C's `$` stack and has no id.
+fn class_of(w: &SimulationWorld, id: Option<ItemId>) -> Option<ItemClass> {
+    match id {
+        None => Some(ItemClass::Coin),
+        Some(_) => item_of(w, id).map(|item| item.class),
     }
 }
 

@@ -265,3 +265,23 @@ fn gold_is_not_worn_and_not_yet_quivered() {
     assert_eq!(said(s.command(Command::Quiver, &gold)), [not_yet]);
     assert_eq!(clock(&s), before);
 }
+
+/// The purse's row is that of an object of the class of coins: only a heading
+/// has no class.
+// C: invent.c display_pickinv
+#[test]
+fn the_row_of_the_gold_has_its_class() {
+    let mut w = stage();
+    w.player_gold = 30;
+    let rows = session(w).inventory_rows();
+    for row in &rows {
+        assert_eq!(row.class.is_none(), row.heading, "{row:?}");
+    }
+    let gold = rows.iter().find(|r| r.letter.as_deref() == Some("$"));
+    let gold = gold.unwrap();
+    assert_eq!(gold.text, "30 gold pieces");
+    assert_eq!(gold.class.as_deref(), Some("Coin"));
+    assert_eq!(gold.glyph.as_deref(), Some("$"));
+    // nothing is known of a curse, and no item has this index
+    assert_eq!((gold.buc.as_deref(), gold.index), (None, None));
+}
