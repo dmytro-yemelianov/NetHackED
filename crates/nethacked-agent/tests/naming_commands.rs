@@ -245,9 +245,14 @@ fn a_discovery_is_renamed_by_its_row() {
         ["Potions", "potion of booze (ruby)", "Rings"]
     );
     assert_eq!(keys(&p), ["", "a", "", "b"]);
+    // no prompt tells the number of a type
+    let number = K::POT_BOOZE.obj_index().0.to_string();
+    let hides_the_number = |p: &Prompt| !serde_json::to_string(p).unwrap().contains(&number);
+    assert!(hides_the_number(&p), "{p:?}");
     let row = pick(&p, "a");
     let p = ask(call(&mut s, "d", &[row.clone()]));
     assert_eq!(p.text, "Call a potion of booze:");
+    assert!(hides_the_number(&p), "{p:?}");
     said(call(&mut s, "d", &[row, text("grog")]));
     assert_eq!(s.world().oc_uname(K::POT_BOOZE), Some("grog"));
     assert_eq!(s.world().oc_uname(K::RIN_HUNGER), None);

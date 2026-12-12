@@ -2,7 +2,6 @@
 //! name; `\` and `` ` `` (`o_init.c dodiscovered`, `doclassdisco`), the lists
 //! of what she has discovered. None of them takes time.
 
-use nethacked_data::ObjIdx;
 use nethacked_i18n::{Messages, NameWhat};
 use nethacked_sim::{ActionAst, DiscoClass, DiscoLine, SimulationWorld};
 use nethacked_types::Coord;
@@ -79,14 +78,15 @@ impl AgentSession {
     // C: o_init.c rename_disco
     fn rename_discovery(&mut self, answers: &mut Answers) -> Arm {
         let w = self.world_mut();
-        let rename = |idx: ObjIdx, name| ActionAst::RenameDiscovery { obj: idx.0, name };
         let lines = w.callable_discoveries();
         if lines.is_empty() {
             // the engine says whether she has discovered nothing at all
-            return Ok(Plan::Act(rename(ObjIdx(0), String::new())));
+            return Ok(Plan::Act(rename(None, String::new())));
         }
-        let rows = lines.into_iter().map(|l| match l {
-            DiscoLine::Row { text, idx } => (Some(idx), auto_line(text, None)),
+        // a client sees the text of a row and answers with its place in the
+        // menu: the number of a type tells which one it is
+        let rows = lines.iter().map(|l| match l {
+            DiscoLine::Row { text, .. } => (Some(l), auto_line(text.as_str(), None)),
             other => (None, heading(other.text())),
         });
         let ask = MenuAsk {
@@ -95,11 +95,14 @@ impl AgentSession {
             how: MenuMode::One,
         };
         let picked = ask.select(rows.collect(), answers)?.unwrap_or_default();
-        let Some(&(idx, _)) = picked.first() else {
+        let Some(&(line, _)) = picked.first() else {
             return nothing();
         };
-        let question = w.rename_disco_prompt(idx);
-        call(question, answers, |name| rename(idx, name))
+        let question = match line {
+            DiscoLine::Row { idx, .. } => w.rename_disco_prompt(*idx),
+            _ => None,
+        };
+        call(question, answers, |name| rename(Some(line), name))
     }
 
     // C: o_init.c dodiscovered
@@ -194,6 +197,16 @@ fn name_rows(w: &SimulationWorld) -> Vec<Row<NameWhat>> {
     }
     let row = |(what, keys)| (Some(what), line(Messages::name_what(what, w.locale), keys));
     rows.into_iter().map(row).collect()
+}
+
+/// The action that calls the type of `line`, a row of the discoveries. The
+/// one place that builds it.
+fn rename(line: Option<&DiscoLine>, name: String) -> ActionAst {
+    let obj = match line {
+        Some(DiscoLine::Row { idx, .. }) => idx.0,
+        _ => 0,
+    };
+    ActionAst::RenameDiscovery { obj, name }
 }
 
 /// Asks `question` and calls a type by the answer. Without a question the
