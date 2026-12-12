@@ -221,6 +221,21 @@ impl Messages {
         }
     }
 
+    /// C `make_blinded(0L, TRUE)` when the BLINDED timeout runs out:
+    /// "You can see again." (hallucinating, "Far out!  Everything is all
+    /// cosmic again!"), or under a blindfold `Your(eyemsg, eyes, "itch")`,
+    /// "Your eyes momentarily itch." (`sees`: the hero sees now).
+    pub fn blinded_timeout(sees: bool, hallu: bool, locale: Locale) -> &'static str {
+        match (locale, sees, hallu) {
+            (Locale::En, true, false) => "You can see again.",
+            (Locale::En, true, true) => "Far out!  Everything is all cosmic again!",
+            (Locale::En, false, _) => "Your eyes momentarily itch.",
+            (Locale::Uk, true, false) => "Ви знову бачите.",
+            (Locale::Uk, true, true) => "Отакої!  Усе знову космічне!",
+            (Locale::Uk, false, _) => "Ваші очі на мить сверблять.",
+        }
+    }
+
     /// C timeout.c `choke_texts[]` (`blue` is `hcolor(NH_BLUE)`) and
     /// `choke_texts2[]` (Breathless or one in 50; `neck` is
     /// `body_part(NECK)`), for `Strangled` at `i` (5 down to 1).
