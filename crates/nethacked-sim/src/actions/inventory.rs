@@ -88,8 +88,8 @@ impl SimulationWorld {
         let hero_coord = self.arena.actors.get(self.player_id).map(|p| p.coord);
         for content in self.arena.items_in_container(bag) {
             if self.rn2(13) != 0 {
-                if let (Some(c), Some(rec)) = (hero_coord, self.arena.items.get_mut(content)) {
-                    rec.location = ItemLocation::Floor(c);
+                if let Some(c) = hero_coord {
+                    self.arena.set_location(content, ItemLocation::Floor(c));
                     continue;
                 }
             }
@@ -135,6 +135,7 @@ impl SimulationWorld {
         let line = self.put_into_line(obj, container);
         let frozen = self.corpse_freeze_snapshot(obj);
         self.freeinv(obj);
+        // a moment only: `add_to_container` below gives the number
         self.arena.items[obj].location = ItemLocation::InContainer(container);
         self.apply_corpse_freeze_transitions(frozen);
         self.arena.items[obj].location = ItemLocation::Limbo;

@@ -303,8 +303,8 @@ impl SimulationWorld {
             ItemLocation::InContainer(bag) => self.arena.items_in_container(bag),
             _ => Vec::new(),
         };
-        // the last one put there lies on top
-        let below = pile.into_iter().take_while(|&o| o != obj);
+        // the pile runs top first: what follows `obj` lies below it
+        let below = pile.into_iter().skip_while(|&o| o != obj).skip(1);
         below
             .into_iter()
             .any(|o| self.otyp(o) == Some(K::GOLD_PIECE))

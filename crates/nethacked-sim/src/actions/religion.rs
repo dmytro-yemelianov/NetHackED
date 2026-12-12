@@ -115,7 +115,8 @@ impl SimulationWorld {
         rules.christen_artifact(item, art, history);
         item.enchantment = item.enchantment.max(0);
         item.proofed = true;
-        item.location = ItemLocation::CarriedBy(self.player_id);
+        self.arena
+            .set_location(id, ItemLocation::CarriedBy(self.player_id));
         if self.arena.items[id].buc == Buc::Cursed {
             self.uncurse(id);
         }

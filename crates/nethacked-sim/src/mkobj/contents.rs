@@ -112,7 +112,8 @@ impl SimulationWorld {
                 return otmp;
             }
         }
-        self.arena.items[obj].location = ItemLocation::InContainer(container);
+        self.arena
+            .set_location(obj, ItemLocation::InContainer(container));
         obj
     }
 

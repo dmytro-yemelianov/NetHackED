@@ -855,16 +855,14 @@ impl Ruleset {
         buc: Buc,
     ) -> Option<ItemRecord> {
         let def = self.item(name)?;
-        let charges = if def.class != ItemClass::Wand {
-            0
-        } else if def.id == Some(ItemKindId::WAN_WISHING) {
-            1
-        } else if def.wand_dir == Some(WandDir::NoDir) {
-            13
-        } else {
-            6
+        let charges = match (def.class == ItemClass::Wand, def.id, def.wand_dir) {
+            (false, ..) => 0,
+            (_, Some(ItemKindId::WAN_WISHING), _) => 1,
+            (_, _, Some(WandDir::NoDir)) => 13,
+            _ => 6,
         };
         Some(ItemRecord {
+            link: 0,
             definition: Some(match def.id {
                 Some(id) => ItemDefinition::Vanilla(id.c_name().to_owned()),
                 None => ItemDefinition::Custom(def.name.to_ascii_lowercase()),

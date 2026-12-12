@@ -189,6 +189,7 @@ impl SimulationWorld {
             return;
         }
         // C calc_capacity(obj->owt): the load with the missile still held
+        // a moment only: the number stays, as the object stays where it is
         let at = self.arena.items.get(wobj.id).map(|i| i.location.clone());
         if let Some(item) = self.arena.items.get_mut(wobj.id) {
             item.location = ItemLocation::CarriedBy(self.player_id);
@@ -446,8 +447,6 @@ impl SimulationWorld {
 
     /// C `place_object(obj, x, y)`.
     pub(crate) fn place_object(&mut self, obj: ItemId, at: Coord) {
-        if let Some(item) = self.arena.items.get_mut(obj) {
-            item.location = ItemLocation::Floor(at);
-        }
+        self.arena.set_location(obj, ItemLocation::Floor(at));
     }
 }

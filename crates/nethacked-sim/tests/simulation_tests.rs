@@ -304,6 +304,7 @@ fn test_pickup_and_drop_lifecycle() {
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     let gem_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -357,6 +358,7 @@ fn test_pickup_and_drop_lifecycle() {
 fn test_wield_weapon() {
     let mut sim = SimulationWorld::new_with_seed(103);
     let sword_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1078,6 +1080,7 @@ fn test_nutrition_decay_and_eating() {
     assert!(sim.player_nutrition > nut_before);
 
     let corpse = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1801,6 +1804,7 @@ fn test_altar_sacrifice_and_divine_crowning() {
     sim.divine_state.favor = 14;
 
     let corpse = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1862,6 +1866,7 @@ fn test_altar_holy_water_consecration() {
     sim.divine_state.favor = 8;
 
     let water = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1901,6 +1906,7 @@ fn test_wand_of_wishing_spawns_item() {
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     let wand_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1970,6 +1976,7 @@ fn test_wand_of_striking_destroys_drawbridge() {
     }
 
     let _wand = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2023,6 +2030,7 @@ fn test_wand_of_cold_freezes_pool() {
     }
 
     let _wand = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2066,6 +2074,7 @@ fn test_scroll_of_charging_and_explosion() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
     let wand = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2095,6 +2104,7 @@ fn test_scroll_of_charging_and_explosion() {
     });
 
     let scroll = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2142,6 +2152,7 @@ fn test_scroll_of_charging_and_explosion() {
         w.recharged = 7;
     }
     let scroll2 = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2193,6 +2204,7 @@ fn test_wand_recharge_explosion_damage_is_d_n_k() {
         wand.recharged = 7;
         let wid = sim.arena.spawn_item(wand);
         let scroll = sim.arena.spawn_item(ItemRecord {
+            link: 0,
             definition: None,
             saved_monster_traits: None,
             artifact_id: None,
@@ -2274,6 +2286,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
     });
 
     let excalibur = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2351,6 +2364,7 @@ fn test_ukrainian_i18n_simulation_logging() {
 
     // Test wishing in Ukrainian
     let _wand_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2477,6 +2491,7 @@ fn test_monster_lich_summon_and_curse() {
     }
 
     let potion = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2541,6 +2556,7 @@ fn test_bones_file_generation_and_ghost_encounter() {
     }
 
     let _sword = sim1.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3481,6 +3497,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     }
 
     let potion = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3603,6 +3620,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         is_cancelled: false,
     });
     sim1.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3674,6 +3692,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         is_cancelled: false,
     });
     sim2.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3748,6 +3767,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
     });
 
     let scroll_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3806,6 +3826,7 @@ fn test_cursed_scroll_of_genocide_summons() {
     }
 
     let scroll_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3884,6 +3905,7 @@ fn test_petrification_countdown_and_lizard_cure() {
 
     // Spawn and eat lizard corpse
     let lizard = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3969,6 +3991,7 @@ fn test_weapon_skill_combat_bonus() {
 
     // Spawn long sword
     let sword = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -4087,6 +4110,7 @@ fn test_ranged_fire_arrow_hits_monster() {
 
     // Put arrow in hero inventory
     let arrow_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -4296,6 +4320,7 @@ fn test_corpse_eating_and_conduct_invalidation() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
     let corpse = ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -4351,6 +4376,7 @@ fn test_cannibalism_detection() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
     let human_corpse = ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,

@@ -106,9 +106,8 @@ impl SimulationWorld {
         );
         let text = match outcome {
             PushOutcome::Moved(new_pos) => {
-                if let Some(it) = self.arena.items.get_mut(boulder_id) {
-                    it.location = ItemLocation::Floor(new_pos);
-                }
+                self.arena
+                    .set_location(boulder_id, ItemLocation::Floor(new_pos));
                 Messages::push_boulder(self.locale)
             }
             PushOutcome::FilledPit(pit_pos) => {

@@ -418,9 +418,7 @@ impl SimulationWorld {
             return;
         };
         for item_id in self.arena.items_carried_by(id) {
-            if let Some(item) = self.arena.items.get_mut(item_id) {
-                item.location = ItemLocation::Floor(coord);
-            }
+            self.arena.set_location(item_id, ItemLocation::Floor(coord));
         }
         self.arena.actors.remove(id);
     }
@@ -1298,7 +1296,8 @@ impl SimulationWorld {
             self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
         }
         let named = events.len() == told + 1; // C PLNMSG_MON_TAKES_OFF_ITEM
-        self.arena.items.get_mut(id).unwrap().location = ItemLocation::CarriedBy(attacker_id);
+        self.arena
+            .set_location(id, ItemLocation::CarriedBy(attacker_id));
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,
             item: id,

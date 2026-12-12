@@ -4,6 +4,7 @@ use super::*;
 fn item_record_without_recharged_deserializes_to_zero() {
     let mut arena = EntityArena::new();
     let id = arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -230,8 +231,14 @@ fn test_actor_record_serde_default_malign() {
 }
 
 /// A plain record: the fields of a bare item, no erosion, no quantity beyond one.
-fn plain(name: &str, class: ItemClass, weight: u32, location: ItemLocation) -> ItemRecord {
+pub(super) fn plain(
+    name: &str,
+    class: ItemClass,
+    weight: u32,
+    location: ItemLocation,
+) -> ItemRecord {
     ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -267,6 +274,7 @@ fn test_container_hierarchy_and_weight() {
     let dagger = arena.spawn_item(plain("dagger", ItemClass::Weapon, 12, ItemLocation::Limbo));
 
     let boh = arena.spawn_item(ItemRecord {
+        link: 0,
         is_container: true,
         is_bag_of_holding: true,
         ..plain(
@@ -291,10 +299,12 @@ fn test_container_hierarchy_and_weight() {
 fn test_cycle_detection() {
     let mut arena = EntityArena::new();
     let box1 = arena.spawn_item(ItemRecord {
+        link: 0,
         is_container: true,
         ..plain("box 1", ItemClass::Tool, 10, ItemLocation::Limbo)
     });
     let box2 = arena.spawn_item(ItemRecord {
+        link: 0,
         is_container: true,
         ..plain(
             "box 2",

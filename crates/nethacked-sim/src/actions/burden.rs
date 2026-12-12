@@ -47,8 +47,10 @@ impl SimulationWorld {
                 }
             })
         };
+        // the pile runs top first: of equal ranks, `max_by_key` keeps the
+        // last of the reversed run, which is the top one
         let floor = self.arena.items_at_floor(here);
-        floor.into_iter().max_by_key(|&id| rank(id))
+        floor.into_iter().rev().max_by_key(|&id| rank(id))
     }
 
     /// C `can_reach_floor(check_pit)`: a levitating hero cannot.

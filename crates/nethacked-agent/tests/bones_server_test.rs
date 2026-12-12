@@ -44,6 +44,7 @@ async fn test_networked_bones_flow_and_ghost_reincarnation() {
 
     // Give Conan a blessed long sword
     sim1.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,

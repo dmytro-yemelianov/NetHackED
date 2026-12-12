@@ -54,6 +54,7 @@ fn carry(w: &mut SimulationWorld, name: &str, class: ItemClass, buc: Buc) -> usi
     let pid = w.player_id;
     let corpse = name.ends_with("corpse");
     let id = w.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,

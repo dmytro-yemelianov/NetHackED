@@ -156,7 +156,7 @@ pub enum ActionAst {
         count: u32,
     },
     /// `,`: pick up some of the floor objects: each pick is an index into the
-    /// pile and a count (0: all of it) (C `pickup` over a menu's picks).
+    /// pile (`items_at_floor`, the top object first, as `:` lists it) and a count (0: all of it) (C `pickup` over a menu's picks).
     PickUpSome {
         picks: Vec<(usize, u32)>,
     },
