@@ -8,9 +8,10 @@ use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation, ItemRecord};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::{MonsterSpeciesId, Prop, RaceId};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop, RaceId};
+use nethacked_i18n::objnam::{self, Cxn};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, ItemClass};
+use nethacked_types::{Buc, ItemClass, Locale};
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
@@ -135,11 +136,27 @@ impl SimulationWorld {
         }
     }
 
-    /// C `food_xname` without the article: a corpse is named by its species.
-    fn food_name(&self, item: &ItemRecord) -> String {
-        match self.corpse_def(item) {
-            Some(m) => format!("{} corpse", m.name),
-            None => item.name.clone(),
+    /// C `food_xname(food, the_pfx)`: `[the(] singular(food, xname) [)]`. A
+    /// corpse is named by `corpse_xname`, one of the stack; any other food by
+    /// `xname`, which observes it. A Ukrainian name takes no article.
+    // C: eat.c food_xname
+    fn food_xname(&mut self, id: ItemId, the_pfx: bool) -> String {
+        let is_corpse = self.otyp(id) == Some(K::CORPSE);
+        let result = if is_corpse {
+            let cxn = Cxn {
+                singular: true,
+                pfx_the: the_pfx,
+                ..Cxn::default()
+            };
+            self.corpse_xname(id, "", cxn)
+        } else {
+            self.observe_for_name(id);
+            let view = self.obj_view(id);
+            objnam::singular(&view, &objnam::xname, self.locale)
+        };
+        match (the_pfx, self.locale) {
+            (true, Locale::En) => nethacked_i18n::grammar::the(&result),
+            _ => result,
         }
     }
 
@@ -168,7 +185,9 @@ impl SimulationWorld {
         if v.usedtime >= v.reqtime {
             let message = v.reqtime > 1 || already_partly_eaten;
             self.done_eating(message, events);
-        } else if let Some(food) = self.victual_item().map(|it| self.food_name(it)) {
+        } else if let Some(piece) = self.moveloop.victual.piece {
+            // C `eatfood`'s occupation text, start_eating (eat.c:2072)
+            let food = self.food_xname(piece, true);
             self.moveloop.occupation = Some(Occupation::Eating(food));
         }
     }
@@ -322,10 +341,9 @@ impl SimulationWorld {
         if message && v.finally {
             say(events, Messages::finally_finished(self.locale));
         } else if message {
-            say(
-                events,
-                &Messages::finish_eating(&self.food_name(&item), self.locale),
-            );
+            // C food_xname(piece, TRUE) (eat.c:559)
+            let food = self.food_xname(id, true);
+            say(events, &Messages::finish_eating(&food, self.locale));
         }
         self.corpse_postfx(&item, events);
         self.useup(id);

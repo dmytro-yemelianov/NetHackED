@@ -26,7 +26,7 @@ impl SimulationWorld {
             return true; // nothing to do if already wielding it
         }
         let verb = verb.unwrap_or("wield");
-        let named = self.obj_name(obj);
+        let named = self.obj_name_observe(obj);
         // not modelled: xname's "pair of " and "s of " (no tool or weapon
         // name has them)
         let more_than_1 = named.obj().quan > 1;
@@ -37,7 +37,7 @@ impl SimulationWorld {
             say(events, &line);
             return false;
         }
-        if self.welded(self.uwep()) {
+        if self.welded_learn(self.uwep()) {
             // not modelled: !flags.verbose's "You can't do that." (verbose is on)
             let hands = self.bimanual(self.uwep());
             let line = Messages::tool_weapon_welded(hands, verb, named.obj(), self.locale);
@@ -76,7 +76,7 @@ impl SimulationWorld {
             // hope none of ready_weapon()'s early returns apply here...
             self.ready_weapon(Some(obj), events);
         } else {
-            let named = self.obj_name(obj);
+            let named = self.obj_name_observe(obj);
             let phrase = self.worn_phrase(obj);
             say(
                 events,

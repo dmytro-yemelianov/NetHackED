@@ -74,7 +74,7 @@ impl SimulationWorld {
         if self.throw_corpse_stones(obj, events) {
             return (true, None);
         }
-        if self.welded(Some(obj)) {
+        if self.welded_learn(Some(obj)) {
             self.weldmsg(Some(obj), events);
             return (true, Some(obj));
         }
@@ -86,7 +86,7 @@ impl SimulationWorld {
         let mut shot = Shot::new(dir, self.hero_coord());
         shot.s = ammo_and_launcher(&wobj, uwep.as_ref());
         if multishot > 1 || shotlimit > 0 {
-            let name = self.obj_name(obj);
+            let name = self.obj_name_observe(obj);
             let line = Messages::you_volley(shot.s, multishot, name.obj(), self.locale);
             say(events, &line);
         }
@@ -249,7 +249,7 @@ impl SimulationWorld {
         }
         let line = Messages::throw_corpse_bare_handed(&species, self.locale);
         say(events, &line);
-        let killer = format!("throwing {} bare-handed", self.killer_xname(obj));
+        let killer = format!("throwing {} bare-handed", self.killer_xname_observe(obj));
         self.instapetrify_wielded(&killer, events);
         self.ending.game.is_some()
     }

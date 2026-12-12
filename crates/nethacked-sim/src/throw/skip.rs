@@ -82,6 +82,8 @@ impl SimulationWorld {
         if skip.start != 0 && range == skip.start && skip.allow {
             if is_pool(self.level.get_tile(at)) && mon.is_none() {
                 skip.in_skip = true;
+                // Yname2 or yname (zap.c:3949-3953) name it, blind or not
+                self.observe_for_name(obj);
                 let line = Messages::rock_skips(
                     name.obj(),
                     name.whose(),
@@ -106,6 +108,7 @@ impl SimulationWorld {
             }
         } else if let Some(m) = mon.filter(|m| self.m_in_water(*m)) {
             if !self.blind() {
+                self.observe_for_name(obj);
                 let target = self.arena.actors.get(m).map(|a| self.mon_nam(a));
                 let target = target.unwrap_or_default();
                 say(

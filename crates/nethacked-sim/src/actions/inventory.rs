@@ -221,13 +221,13 @@ impl SimulationWorld {
     /// C `in_container`'s refusals of something worn or a welded weapon,
     /// before even checking magic bags.
     // C: pickup.c in_container
-    fn stash_refused(&self, item_id: nethacked_arena::ItemId) -> Option<Vec<GameEvent>> {
+    fn stash_refused(&mut self, item_id: nethacked_arena::ItemId) -> Option<Vec<GameEvent>> {
         let mut events = Vec::new();
         if self.selected_suit_is_worn(item_id) {
             events.push(GameEvent::LogMessage {
                 text: "You cannot stash something you are wearing.".into(),
             });
-        } else if Some(item_id) == self.uwep() && self.welded(self.uwep()) {
+        } else if Some(item_id) == self.uwep() && self.welded_learn(self.uwep()) {
             self.weldmsg(self.uwep(), &mut events);
         } else {
             return None;

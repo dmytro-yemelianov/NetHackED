@@ -114,14 +114,14 @@ impl SimulationWorld {
             } else {
                 (swap, false)
             };
-            let o = self.obj_name(otmp);
+            let o = self.obj_name_observe(otmp);
             say(
                 events,
                 &Messages::not_suitable_weapon(o.obj(), o.whose(), primary, self.locale),
             );
         } else if w.bimanual || s.bimanual {
             let otmp = if w.bimanual { wep } else { swap };
-            let o = self.obj_name(otmp);
+            let o = self.obj_name_observe(otmp);
             say(
                 events,
                 &Messages::not_one_handed(o.obj(), o.whose(), self.locale),
@@ -129,7 +129,7 @@ impl SimulationWorld {
         } else if self.worn_in(ArmorSlot::Shield).is_some() {
             say(events, Messages::twoweapon_with_shield(self.locale));
         } else if s.artifact.is_some() {
-            let o = self.obj_name(swap);
+            let o = self.obj_name_observe(swap);
             say(
                 events,
                 &Messages::resists_held_second(o.obj(), o.whose(), self.locale),
@@ -186,7 +186,7 @@ impl SimulationWorld {
             return;
         };
         let cursed = self.item_buc(obj) == Buc::Cursed;
-        let o = self.obj_name(obj);
+        let o = self.obj_name_observe(obj);
         let line = Messages::uswapwep_drops(
             o.obj(),
             o.whose(),

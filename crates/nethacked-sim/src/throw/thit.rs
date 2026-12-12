@@ -223,7 +223,7 @@ impl SimulationWorld {
         maybe_wakeup: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        let name = self.obj_name(obj.id);
+        let name = self.obj_name_observe(obj.id);
         let target = self.mon_nam(mon);
         let ordinal = shot.ordinal(obj.otyp);
         let line = Messages::missile_misses(name.obj(), ordinal, &target, self.locale);
@@ -298,7 +298,7 @@ impl SimulationWorld {
         });
         let ordinal = shot.ordinal(wobj.otyp);
         if !lethal || ordinal.is_some() {
-            let name = self.obj_name(wobj.id);
+            let name = self.obj_name_observe(wobj.id);
             let who = self.mon_nam(defender);
             let force = if damage <= 4 { "." } else { "!" };
             let line = Messages::missile_hits(name.obj(), ordinal, &who, force, self.locale);
