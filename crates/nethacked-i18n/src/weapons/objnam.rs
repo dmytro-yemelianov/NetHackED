@@ -79,9 +79,20 @@ pub fn yname2(o: ObjName<'_>, locale: Locale) -> String {
     }
 }
 
-/// C `Yobjnam2(obj, verb)`: "Your long sword is".
+/// C `aobjnam(obj, NULL)`: the count before a stack's name, "3 daggers".
+pub fn aobjnam(o: ObjName<'_>, locale: Locale) -> String {
+    match locale {
+        Locale::En if o.quan != 1 => format!("{} {}", o.quan, xname(o, locale)),
+        _ => xname(o, locale),
+    }
+}
+
+/// C `Yobjnam2(obj, verb)`: "Your long sword is", "Your 3 daggers are".
 pub fn yobjnam2(o: ObjName<'_>, verb: &str, locale: Locale) -> String {
-    format!("{} {}", yname2(o, locale), otense(o.quan, verb))
+    match locale {
+        Locale::En => format!("Your {} {}", aobjnam(o, locale), otense(o.quan, verb)),
+        Locale::Uk => format!("{} {}", yname2(o, locale), otense(o.quan, verb)),
+    }
 }
 
 fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {

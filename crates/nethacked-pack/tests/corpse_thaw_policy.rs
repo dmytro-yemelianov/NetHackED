@@ -93,10 +93,11 @@ fn exported_full_bundle_retains_owned_policy_and_hash() {
 fn actual_captured_preedit_bundle_hash_and_bytes_remain_exact() {
     // Captured via the preedit binary export/build, before any source edit.
     // Rebaselined by M3 X1: the vanilla roles carry C's kits and skills.
+    // Rebaselined by M3 R: roles carry no skill list (`RoleDef.skills` removed).
     const OLD_HASH: &str =
-        "sha256:fdf448fb12f5a9aea512de0c2ef759422bd89e18536e039dfbad423ca3f93524";
+        "sha256:bbd770644d0cb454192ca04b0cb24185b3d4faf51dcc33feab6bc70a24c25990";
     const OLD_BYTES_SHA256: &str =
-        "8c98f0341377c71e3653a18c96d9f0f06399a1c9599436efb31cbc0b13c98284";
+        "ab46bdf0736aaec6bc2a09e73b972b02ea8b34d8ef53863a2fe55aa9fe4364ea";
     let (mut old, _) = build_from_files(&vanilla_pack_files()).unwrap();
     for def in &mut old.ruleset.monsters {
         def.corpse_thaw_policy = Policy::Ordinary;
@@ -111,7 +112,7 @@ fn actual_captured_preedit_bundle_hash_and_bytes_remain_exact() {
     old.hash = ruleset_hash(&old.ruleset);
     assert_eq!(old.hash, OLD_HASH);
     let bytes = nhpack_to_bytes(&old);
-    assert_eq!(bytes.len(), 998374);
+    assert_eq!(bytes.len(), 996934);
     assert_eq!(format!("{:x}", Sha256::digest(&bytes)), OLD_BYTES_SHA256);
     assert!(!std::str::from_utf8(&bytes)
         .unwrap()

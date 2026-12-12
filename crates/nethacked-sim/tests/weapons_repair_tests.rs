@@ -297,3 +297,101 @@ fn a_skipping_rock_passes_over_an_eel() {
     let landed = ItemLocation::Floor(Coord::new_unchecked(15, 5));
     assert_eq!(w.arena.items[rock].location, landed);
 }
+
+// C: uhitm.c hitum: the second to-hit is find_roll_to_hit(uswapwep)
+#[test]
+fn the_second_punch_rolls_with_the_alternate_weapon() {
+    let mut w = hero(RoleId::Valkyrie);
+    let skills = &mut w.hero.skills.skills;
+    skills.insert(Skill::BareHanded, SkillLevel::Skilled);
+    skills.insert(Skill::Dagger, SkillLevel::Basic);
+    let dagger = carry(&mut w, K::DAGGER, Buc::Uncursed, 7, 1);
+    w.set_uswapwep(Some(dagger));
+    target(&mut w, MonsterSpeciesId::STRAW_GOLEM, 5, 20);
+    // rn2(5) = 0: a double punch; each d20 is 16. The first to-hit is
+    // 8 + 3 (bare hands), a miss; the second 8 + hitval 9 + 0, a hit.
+    w.attach_raw(vec![15; 4096]);
+    let events = w.step_player_action(ActionAst::MeleeAttack(EAST));
+    let landed = |e: &&GameEvent| matches!(e, GameEvent::AttackLanded { .. });
+    assert_eq!(events.iter().filter(landed).count(), 1, "{events:?}");
+}
+
+// C: objnam.c aobjnam's count, for wield.c:203, weldmsg and drop_uswapwep
+#[test]
+fn weld_texts_count_a_stack() {
+    let mut w = hero(RoleId::Valkyrie);
+    let daggers = carry(&mut w, K::DAGGER, Buc::Cursed, 0, 3);
+    let idx = index(&w, daggers);
+    let (said, _) = act(&mut w, ActionAst::Wield(idx));
+    let weld = "The 3 daggers weld themselves to your dominant right hand!";
+    assert_eq!(said, [weld]);
+    let (said, took) = act(&mut w, ActionAst::WieldHands);
+    assert_eq!(said, ["Your 3 daggers are welded to your hand!"]);
+    assert!(!took);
+    let mut w = hero(RoleId::Valkyrie);
+    let sword = carry(&mut w, K::LONG_SWORD, Buc::Uncursed, 0, 1);
+    let daggers = carry(&mut w, K::DAGGER, Buc::Cursed, 0, 3);
+    w.set_uwep(Some(sword));
+    w.set_uswapwep(Some(daggers));
+    let (said, _) = act(&mut w, ActionAst::TwoWeapon);
+    let drops = "Your 3 daggers evade your grasp and drop from your left hand!";
+    assert_eq!(said, [drops]);
+}
+
+/// A cockatrice corpse carried by the hero.
+fn cockatrice(w: &mut SimulationWorld) -> ItemId {
+    let at = ItemLocation::CarriedBy(w.player_id);
+    let corpse = w.ruleset.create_corpse_record("cockatrice", at).unwrap();
+    w.arena.spawn_item(corpse)
+}
+
+// C: dothrow.c throw_obj -> killer_xname: "a cockatrice corpse"
+#[test]
+fn a_thrown_cockatrice_corpse_names_its_killer_with_an_article() {
+    let mut w = hero(RoleId::Valkyrie);
+    let corpse = cockatrice(&mut w);
+    throw(&mut w, corpse, Direction::East, vec![0; 4096]);
+    let end = w.ending.game.as_ref().expect("stoned");
+    assert_eq!(end.killer.name, "throwing a cockatrice corpse bare-handed");
+}
+
+// C: do_wear.c wielding_corpse: corpse_xname(CXN_ARTICLE), killer_xname
+#[test]
+fn removing_gloves_while_wielding_a_cockatrice_corpse() {
+    let mut w = hero(RoleId::Valkyrie);
+    let gloves = carry(&mut w, K::LEATHER_GLOVES, Buc::Uncursed, 0, 1);
+    w.setworn(Some(gloves), WornMask::W_ARMG);
+    let corpse = cockatrice(&mut w);
+    w.set_uwep(Some(corpse));
+    let idx = index(&w, gloves);
+    let (said, _) = act(&mut w, ActionAst::TakeOff(idx));
+    let line = "You now wield a cockatrice corpse in your bare hands.".to_string();
+    assert!(said.contains(&line), "{said:?}");
+    let end = w.ending.game.as_ref().expect("stoned");
+    let killer = "removing gloves while wielding a cockatrice corpse";
+    assert_eq!(end.killer.name, killer);
+}
+
+// C: do_wear.c wielding_corpse: strsubst(simpleonames(how), "set of ", "")
+#[test]
+fn removing_dragon_scales_while_wielding_a_cockatrice_corpse() {
+    let mut w = hero(RoleId::Valkyrie);
+    let scales = carry(&mut w, K::YELLOW_DRAGON_SCALES, Buc::Uncursed, 0, 1);
+    w.setworn(Some(scales), WornMask::W_ARM);
+    let corpse = cockatrice(&mut w);
+    w.set_uwep(Some(corpse));
+    let idx = index(&w, scales);
+    let (mut said, _) = act(&mut w, ActionAst::TakeOff(idx));
+    // the suit's delay: the hero waits until it is off
+    for _ in 0..10 {
+        if w.ending.game.is_some() {
+            break;
+        }
+        said.extend(act(&mut w, ActionAst::Wait).0);
+    }
+    let line = "You are wielding a cockatrice corpse in your bare hands.".to_string();
+    assert!(said.contains(&line), "{said:?}");
+    let end = w.ending.game.as_ref().expect("stoned");
+    let killer = "removing yellow dragon scales while wielding a cockatrice corpse";
+    assert_eq!(end.killer.name, killer);
+}

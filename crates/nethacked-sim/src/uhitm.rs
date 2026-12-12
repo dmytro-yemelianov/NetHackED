@@ -91,23 +91,25 @@ impl SimulationWorld {
             return false;
         };
         let uwep = self.uwep();
-        let mut malive = self.hitum_one(mon, uwep, u8::from(twohits), events);
+        let mut malive = self.hitum_one(mon, (uwep, uwep), u8::from(twohits), events);
         // second passive counter-attack only occurs if second attack hits
         let still_there = || self.actor_at(at) == Some(mon);
         if twohits && malive && still_there() && !self.hero_helpless() && self.ending.game.is_none()
         {
-            malive = self.hitum_one(mon, secondwep, 2, events);
+            // C rolls the second to-hit with uswapwep, two weapons or not
+            let roll = self.uswapwep();
+            malive = self.hitum_one(mon, (roll, secondwep), 2, events);
         }
         malive
     }
 
-    /// One of `hitum`'s attacks with `weapon`: the to-hit roll, then
-    /// `known_hitum`. Only the first exercises Dex.
+    /// One of `hitum`'s attacks: the to-hit roll with `roll`, then
+    /// `known_hitum` with `weapon`. Only the first exercises Dex.
     // C: uhitm.c hitum
     fn hitum_one(
         &mut self,
         mon: ActorId,
-        weapon: Option<ItemId>,
+        (roll, weapon): (Option<ItemId>, Option<ItemId>),
         twohits: u8,
         events: &mut Vec<GameEvent>,
     ) -> bool {
@@ -117,10 +119,11 @@ impl SimulationWorld {
         let Some(defender) = self.arena.actors.get(mon).cloned() else {
             return false;
         };
+        let roll = roll.and_then(|id| self.weapon_obj(id));
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);
         let target_ac = self.defender_ac(mon, &defender);
-        let tmp = self.find_roll_to_hit(attacker.level, target_ac, weapon.as_ref(), &target);
+        let tmp = self.find_roll_to_hit(attacker.level, target_ac, roll.as_ref(), &target);
         let dieroll = self.rnd(20);
         // not modelled: u.uswallow's sure hit (M5)
         let mhit = attack_hits(dieroll, tmp);

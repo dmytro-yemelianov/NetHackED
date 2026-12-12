@@ -61,6 +61,20 @@ impl SimulationWorld {
         }
     }
 
+    /// C `killer_xname(obj)`: `xname` (a corpse by its species), with
+    /// `an()` for one: "a cockatrice corpse". Not modelled: "the" for a
+    /// unique or named object (artifacts, M7).
+    // C: objnam.c killer_xname
+    pub(crate) fn killer_xname(&self, id: ItemId) -> String {
+        let named = self.obj_name(id);
+        let o = named.obj();
+        if o.quan == 1 {
+            nethacked_i18n::an(o.name)
+        } else {
+            nethacked_i18n::makeplural(o.name)
+        }
+    }
+
     /// `doname`'s phrase for a wielded `obj` (objnam.c:1561-1606), as if
     /// it filled `W_WEP` (`ready_weapon` prints before `setuwep`).
     pub(crate) fn wep_phrase(&self, obj: &WeaponObj) -> WornPhrase {

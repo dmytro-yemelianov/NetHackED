@@ -366,9 +366,6 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
         if let Some(v) = &patch.starting_items {
             target.starting_items = v.clone();
         }
-        if let Some(v) = &patch.skills {
-            target.skills = v.clone();
-        }
         if let Some(v) = &patch.pantheon {
             target.pantheon = v.clone();
         }

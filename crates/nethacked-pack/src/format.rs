@@ -6,9 +6,7 @@ use std::path::Path;
 use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy};
 use nethacked_data::ruleset::{ArmorDef, QuestDef, StartingItem};
 use nethacked_data::{AiBehavior, MonsterSize, MonsterSound, RaceId, WandDir};
-use nethacked_types::{
-    Alignment, Attack, Intrinsics, ItemClass, MonsterAbility, SkillClass, SkillLevel,
-};
+use nethacked_types::{Alignment, Attack, Intrinsics, ItemClass, MonsterAbility};
 use serde::{Deserialize, Serialize};
 
 use crate::PackError;
@@ -192,8 +190,6 @@ pub struct RolePatch {
     pub default_alignment: Option<Alignment>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub starting_items: Option<Vec<StartingItem>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skills: Option<Vec<(SkillClass, SkillLevel)>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pantheon: Option<[String; 3]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

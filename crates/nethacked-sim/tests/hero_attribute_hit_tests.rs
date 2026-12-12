@@ -1,7 +1,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::{AiBehavior, MonsterSpeciesId, Ruleset};
 use nethacked_sim::{ActionAst, Coord, Direction, GameEvent, SimulationWorld, Tile};
-use nethacked_types::{SkillClass, SkillLevel};
+use nethacked_types::{Skill, SkillLevel};
 use rand::{Rng, RngCore, SeedableRng};
 use std::sync::Arc;
 
@@ -18,7 +18,7 @@ fn world(custom: bool) -> (SimulationWorld, ActorId) {
         .hero
         .skills
         .skills
-        .insert(SkillClass::BareHanded, SkillLevel::Basic);
+        .insert(Skill::BareHanded, SkillLevel::Basic);
     world.arena.actors.get_mut(world.player_id).unwrap().coord = HERO;
     world.level.set_tile(HERO, Tile::Room);
     world.level.set_tile(TARGET, Tile::Room);
