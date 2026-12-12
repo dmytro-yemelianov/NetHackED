@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 332 | 151 |
+| all | 5099 | 1661 | 339 | 152 |
 
 ## By area
 
@@ -17,11 +17,11 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 24 | 16 |
-| interface | 1620 | 233 | 30 | 19 |
-| items | 1303 | 541 | 152 | 66 |
+| interface | 1620 | 233 | 33 | 19 |
+| items | 1303 | 541 | 155 | 67 |
 | levelgen | 586 | 122 | 6 | 3 |
 | monsters | 462 | 184 | 22 | 11 |
-| world | 648 | 322 | 43 | 21 |
+| world | 648 | 322 | 44 | 21 |
 
 ## By file
 
@@ -46,8 +46,8 @@ Referenced is not the same as ported exactly.
 | dig.c | world | 34 | 19 | 1 | 0 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
-| do.c | world | 44 | 33 | 6 | 3 |
-| do_name.c | interface | 55 | 12 | 1 | 0 |
+| do.c | world | 44 | 33 | 7 | 3 |
+| do_name.c | interface | 55 | 12 | 4 | 0 |
 | do_wear.c | items | 79 | 42 | 35 | 10 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
@@ -70,7 +70,7 @@ Referenced is not the same as ported exactly.
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |
-| invent.c | items | 119 | 37 | 13 | 4 |
+| invent.c | items | 119 | 37 | 14 | 4 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 2 | 2 |
@@ -98,12 +98,12 @@ Referenced is not the same as ported exactly.
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
 | nhlua.c | levelgen | 98 | 9 | 0 | 0 |
 | nhmd4.c | interface | 4 | 0 | 0 | 0 |
-| o_init.c | items | 27 | 7 | 2 | 1 |
+| o_init.c | items | 27 | 7 | 3 | 2 |
 | objects.c | items | 1 | 0 | 0 | 0 |
 | objnam.c | items | 87 | 9 | 2 | 1 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 8 | 5 |
+| pickup.c | items | 66 | 32 | 9 | 5 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
 | potion.c | items | 66 | 50 | 7 | 2 |
