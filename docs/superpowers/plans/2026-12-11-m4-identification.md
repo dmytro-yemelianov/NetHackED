@@ -615,11 +615,11 @@ Scope, size and dependencies only. The orchestrator creates the worktrees `stack
 
 **X2: seams for wave 2** (Sonnet, lane `sim`, right after gate 1). It adds the pending-question state and its reply action (Owner answer 1), moves `handle_wish` and `handle_rub` (the djinni) out of `actions/items.rs` into the wish lane's own file `actions/wish.rs`, so that Q2 never opens a file D3 edits (Open owner question C), and creates the empty modules of wave 2. No golden moves.
 
-**X3: creation sites** (Sonnet, lane `sim`, after X2's commit). The product sites that make an object in play with the direct constructors take no id draw and give a fully known object. List them with `git grep -n 'create_item_record' crates/nethacked-sim/src`, and leave out: tests, the disabled `owner_persistence`, the wish and the djinni (Q2), `actions/stairs.rs` (G3), and the first-level goods and floor items of `world.rs:419-486`, which are made before the world exists (M6 builds that level as C does). Each remaining site (for example `actions/wand/effects.rs:184`, `combat.rs:299`, `actions/item_lifetime_legacy.rs:272`, `actions/wand_legacy.rs`) goes through `mksobj` with the arguments of the C call that makes it, or calls `unknow_object` on the staged record. Goldens may move (the id draw): report each cause. Files: those sites and the new test file `crates/nethacked-sim/tests/creation_sites_tests.rs` (`product_creation_takes_the_id_draw`, `made_objects_are_not_fully_known`).
+**X3: creation sites** (Sonnet, lane `sim`, after X2's commit): its task is in *Wave 2 tasks*.
 
 **Wave 2 (Opus).** Shared files to keep apart: `throw/flight.rs` (K1 only), `actions/inventory.rs` and `actions/burden.rs` (Stacks only), `wield/names.rs` (K1 only, for `prinv`), `actions/items.rs` (Lists only), `actions/wish.rs` (Wish only; X2 moved the wish and the djinni there).
 
-The full tasks are in *Wave 2 tasks* below: X2, F2, A4, K1 to K3, Q1, Q2, D1 to D3, V1, V2 (72 C functions, 5,507 lines).
+The full tasks are in *Wave 2 tasks* below: X2, X3, F2, A4, K1 to K3, Q1, Q2, D1 to D3, V1, V2 (72 C functions, 5,507 lines).
 
 **Wave 3.**
 
@@ -677,18 +677,41 @@ X2 adds state, one action and one ordering rule. It ports no C logic and moves n
 - [ ] Add an atom to `scripts/plan/c_rust_map.toml` for each new field.
 - [ ] Tests (`m4_seams_wave2.rs`): `invent_without_letters_is_the_arena_order`; `invent_sorts_lowercase_before_uppercase_and_gold_first`; `a_pending_question_stops_other_actions_and_time`; `an_answer_with_no_question_takes_no_time`; `pending_question_round_trips_through_save`; `taking_off_gloves_under_a_welded_weapon_learns_the_curse`.
 
+### Task X3: Creation sites (Sonnet, lane `sim`, after X2's commit)
+
+A staged record has every knowledge bit set (`ObjState::default`), so a corpse that a kill leaves is "an uncursed newt corpse" to the hero. The product sites that still make an object in play without `mksobj` go through it. X3 ports no C: G1's functions do the work.
+
+**Files:** in `crates/nethacked-sim/src/`: `combat.rs`, `actions/wand/effects.rs`, `actions/wand/ports.rs`, `actions/wand_legacy.rs`, `actions/religion.rs`, `bones.rs`; the new `crates/nethacked-sim/tests/creation_sites_tests.rs`.
+
+**Interfaces consumed:** `mksobj(otyp, init, artif)`, `mkcorpstat(objtype, mtmp, ptr, at, flags)`, `unknow_object(id)`, `next_ident()`.
+
+- [ ] A kill's corpse (`combat.rs`, `create_initialized_corpse_for_actor`): `mkcorpstat(CORPSE, ..)` with `init` set and the gender flag, as mon.c:896 does; the monster goes in only when the old code keeps its traits (`KEEPTRAITS`, mon.c:898). A species with `G_NOCORPSE` (mon.c:893; the pack flag is nocorpse) makes nothing and draws nothing. A blind hero who does not sense the monster does not see the corpse (mon.c:931): `dknown` is false. The special corpses of `make_corpse` (dragon scales, horns, golems) and `stackobj` (mon.c:934) stay with M5 and K1.
+- [ ] The same corpse from a wand (`actions/wand/effects.rs`, `try_create_initialized_corpse_for_actor`): the hero's world takes the same path. The disabled owner runtime shares the port and only has to compile.
+- [ ] The quest artifact of a dead nemesis (`combat.rs`, `actions/wand/effects.rs`): C's nemesis carries it from its level (M7), so it takes no draw here; call `unknow_object` on it.
+- [ ] The gift of a sacrifice (`actions/religion.rs`): the base type by `mksobj(otyp, true, false)` (artifact.c:267), then the artifact's name and id; `spe` not below 0, not cursed, erodeproof; a hero who sees learns the object and its type (pray.c:1827). The choice of the artifact, the place and the prayer timeout stay as they are (M7).
+- [ ] A bones level's objects, in the sim's bones module: `known` (bones.c:104), `dknown` and `bknown` (bones.c:105) and the rest go off, and each takes a new id from `next_ident` (restore.c:255).
+- [ ] Left alone: tests, `stage`, the disabled `owner_persistence`, the wish and the djinni (Q2), the first level's goods in `world.rs` (M6). `git grep -n 'create_item_record\|ItemRecord {' crates/nethacked-sim/src` shows no other product site; name any new one in the report.
+- [ ] Tests: `a_kills_corpse_is_not_fully_known`; `a_kills_corpse_takes_the_id_draw`; `a_blind_kill_leaves_an_unseen_corpse`; `a_gift_is_known_to_a_hero_who_sees`; `bones_objects_are_unknown_and_renumbered`.
+- [ ] Goldens move: the id draw of each corpse. Show it as I1 did: the first changed draw of each family is `next_ident` in `mksobj`.
+
 ### Task F2: Callers that observe (Sonnet, lane `names`, right after gate 1, beside X2)
 
 C's `xname` and `doname` mark the object as seen. Wave 1 built the observing forms; the callers still use the `&self` forms. F2 moves them. It ports no C logic. K1 edits some of the same files, so K1 starts after F2 and X2 are both merged.
 
-**Files:** the files of the wave 2 caller list in `~/.cache/nethacked-m4/reports/N1N2.md` (in `crates/nethacked-sim/src/`: `wield.rs`, `wield/`, `throw/`, `wear/`, `uhitm/weapon_hit.rs`), `actions/inventory.rs` (one line), and the tests beside them.
+**Files:** the files of the wave 2 caller list in `~/.cache/nethacked-m4/reports/N1N2.md` (in `crates/nethacked-sim/src/`: `wield.rs`, `wield/`, `throw/`, `wear/`, `uhitm/weapon_hit.rs`), `actions/inventory.rs` (one line), `eat.rs`, `crates/nethacked-agent/src/naming.rs`, and the tests beside them.
 
 - [ ] Each caller on the list whose C function calls `xname`, `doname` or a form built on them goes through `xname_observe` or `doname_observe`, or calls N1's observe_for_name first (the report names it). Find the C call with `c_logic.py --card` before each change.
-- [ ] `killer_xname` (objnam.c:1961) never observes, nor does `minimal_xname` (objnam.c:1060), which `simpleonames` ends in: their callers stay.
+- [ ] `minimal_xname` (objnam.c:1060), which `simpleonames` ends in, never observes: those callers stay. `killer_xname` (objnam.c:1942) puts the object back, but its inner `xname` leaves the type encountered: its callers use N3's `killer_xname_observe`, which does that.
+- [ ] Six places still make up a name. Give each the form that C calls:
+  - `throw/flight.rs`, the missed catch: `killer_xname_observe` with `KILLED_BY` (dothrow.c:1747), not `Killer::an` of the catalog name.
+  - `wear/delay.rs`, the interrupted donning: `thesimpleoname` (do_wear.c:1713), not `the_xname`.
+  - `wear/limbs.rs` `wielding_corpse`: the corpse by `corpse_xname` with `CXN_ARTICLE` (do_wear.c:625), not `Messages::corpse_an`; what came off by `simpleonames` without "set of " (do_wear.c:632); the death text by `killer_xname_observe` (do_wear.c:636).
+  - `eat.rs` `food_name`: C's `food_xname` (eat.c:216): a corpse by `corpse_xname` with `CXN_SINGULAR`, any other food by `singular(xname)`. Delete `food_name`, and `Messages::corpse_an` when nothing calls it.
+  - agent `naming.rs` `obj_name`: `simpleonames` (objnam.c:2428).
 - [ ] The agent's menus hold `&SimulationWorld`: leave them to A3.
 - [ ] The three commands that still ask the pure `welded` (`actions/inventory.rs`, `throw/volley.rs`, `wield/tool.rs`) use I3's `welded_learn`, because C's `welded` sets `bknown` (wield.c:1054). The agent's filters keep the pure form.
 - [ ] `ring_levitation_replays_the_trace` drops its own `observe_object` line and still passes.
-- [ ] Tests (`crates/nethacked-sim/tests/observe_tests.rs`): `wielding_an_unseen_object_marks_it_seen`; `a_blind_hero_marks_nothing`; `a_killer_name_marks_nothing`; `a_failed_unwield_learns_the_curse`.
+- [ ] Tests (`crates/nethacked-sim/tests/observe_tests.rs`): `wielding_an_unseen_object_marks_it_seen`; `a_blind_hero_marks_nothing`; `a_killer_name_leaves_the_object_and_marks_its_type_encountered`; `a_missed_aklys_kills_by_its_own_article`; `food_is_named_by_food_xname`; `a_failed_unwield_learns_the_curse`.
 - [ ] A golden that moves needs its cause: a line whose name changed, never a draw.
 
 ### Task A4: Pending-question wiring (Sonnet, lane `agent`, after X2's commit)
