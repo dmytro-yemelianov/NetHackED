@@ -13,8 +13,6 @@ use super::TinContents;
 use crate::mkobj::species::{Mndx, TinForce};
 use crate::world::SimulationWorld;
 
-/// C `PL_PSIZ` (global.h), with the closing NUL: the longest name given.
-const PL_PSIZ: usize = 63;
 /// C `WT_IRON_BALL_INCR` (weight.h).
 const WT_IRON_BALL_INCR: u32 = 160;
 
@@ -249,8 +247,7 @@ impl SimulationWorld {
 
     /// The object's own name; a novel's is one of its titles. Not modelled:
     /// the name of an artifact, which makes it one, alone and against the
-    /// conduct (M7), and `oname` itself, which a gift of a name goes through
-    /// too (D2).
+    /// conduct (M7).
     // C: objnam.c readobjnam
     fn wished_name(&mut self, w: &Making) {
         let Some(name) = w.d.named() else {
@@ -264,10 +261,8 @@ impl SimulationWorld {
             },
             _ => &name,
         };
-        let cut = name.char_indices().map(|(at, c)| at + c.len_utf8());
-        let end = cut.take_while(|&end| end < PL_PSIZ).last().unwrap_or(0);
-        let name = name[..end].to_owned();
-        self.arena.items[w.otmp].obj.oname = (!name.is_empty()).then_some(name);
+        let name = name.to_owned();
+        self.oname(w.otmp, &name);
     }
 }
 

@@ -11,6 +11,7 @@ mod equipment;
 pub mod grammar;
 mod hero;
 mod invent;
+pub mod naming;
 pub mod objnam;
 mod religion;
 mod status;
@@ -19,7 +20,7 @@ mod weapons;
 mod wish;
 mod worn_menus;
 
-pub use discoveries::{ArmorGlow, RechargeGlow, Unreadable};
+pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub use invent::Adjusted;
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};

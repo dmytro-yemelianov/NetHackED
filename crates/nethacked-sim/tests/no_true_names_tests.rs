@@ -14,7 +14,7 @@ use nethacked_types::{Alignment, ItemClass, RingHand, WaterType};
 
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
-use pack_hero::{act, carry_spe, hero, index};
+use pack_hero::{act, call_nothing, carry_spe, hero, index, lines};
 
 /// The lines that still hold a true name: the trial, the kind, and the card
 /// or milestone that removes the line, or why it may stay.
@@ -66,10 +66,20 @@ struct Trial {
 }
 
 impl Trial {
-    /// One action, and what it said of a type unknown before it.
+    /// One action, and what it said of a type unknown before it; the engine
+    /// may ask to call the type, and the hero calls it nothing.
     fn step(&mut self, action: ActionAst) {
+        self.hear(|w| act(w, action));
+        if let Some(question) = self.w.pending_question() {
+            self.hear(|_| vec![question.text]);
+        }
+        self.hear(|w| lines(&call_nothing(w)));
+    }
+
+    /// The lines `say` gives.
+    fn hear(&mut self, say: impl FnOnce(&mut SimulationWorld) -> Vec<String>) {
         let known = self.w.oc_name_known(self.kind);
-        for line in act(&mut self.w, action) {
+        for line in say(&mut self.w) {
             let lower = line.to_lowercase();
             let taught = self.w.oc_name_known(self.kind) && TAUGHT.contains(&self.kind);
             let own = !known && !taught && says(&lower, &self.name);
@@ -241,6 +251,33 @@ const HANDLING: &[Action] = &[
         t.step(ActionAst::PickUp);
     }),
     ("eat", |t| t.on(ActionAst::Eat)),
+    ("call and name", |t| {
+        let questions = [
+            t.w.docall_prompt(t.obj),
+            t.w.do_oname_prompt(t.obj).ok(),
+            t.w.rename_disco_prompt(t.kind.obj_index()),
+        ];
+        t.hear(|_| questions.into_iter().flatten().collect());
+        let name = || "thing".to_string();
+        t.on(|item| ActionAst::CallType { item, name: name() });
+        t.on(|item| ActionAst::NameItem { item, name: name() });
+        // it has a name now: the question holds the look no more
+        t.on(|item| ActionAst::CallType {
+            item,
+            name: String::new(),
+        });
+    }),
+    ("call on the floor", |t| {
+        t.on(ActionAst::Drop);
+        let question = t.w.namefloorobj_prompt(None);
+        t.hear(|_| question.into_iter().collect());
+        t.step(ActionAst::CallFloor {
+            name: String::new(),
+            at: None,
+        });
+        let rows = t.w.callable_discoveries();
+        t.hear(|_| rows.iter().map(|row| row.text().to_string()).collect());
+    }),
     ("price", |t| {
         let at = Coord::new_unchecked(12, 5);
         let keeper = t.w.spawn_monster_by_name("newt", at).unwrap();

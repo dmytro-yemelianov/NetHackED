@@ -192,6 +192,11 @@ fn scare_monster_turns_to_dust_the_second_time() {
     act(&mut w, drop());
     assert_eq!(act(&mut w, ActionAst::PickUp), [DUST]);
     assert!(w.arena.items.is_empty());
+    let called = asked(&w).unwrap();
+    assert!(called.starts_with("Call a scroll labeled "), "{called}");
+    let turn = w.scheduler.turn;
+    act(&mut w, ActionAst::Answer(Reply::Quit));
+    assert_eq!(w.scheduler.turn, turn + 1, "the pick up took its move");
 
     // a blessed one has one pick up more, a cursed one has none
     let scroll = floor(&mut w, K::SCR_SCARE_MONSTER, 1, HERE);
@@ -364,6 +369,31 @@ fn picks_survive_the_index_shift() {
     assert_eq!(w.arena.items[arrows].location, carried);
     assert_eq!(w.arena.items[ball].location, carried);
     assert!(on_floor(&w, daggers) && quantity(&w, daggers) == Some(1));
+}
+
+// C: pickup.c pickup_object (trycall), pickup
+#[test]
+fn a_scroll_that_crumbles_is_called_before_the_next_pick() {
+    let mut w = hero();
+    let heavy = 2 * w.hero_weight_capacity();
+    let [daggers, ball, arrows] = three_piles(&mut w, heavy);
+    let scroll = floor(&mut w, K::SCR_SCARE_MONSTER, 1, HERE);
+    w.arena.items[scroll].buc = Buc::Cursed;
+    let turn = w.scheduler.turn;
+    let picks = some(&w, &[(arrows, 0), (scroll, 0), (ball, 0), (daggers, 0)]);
+    let said = act(&mut w, picks);
+    let dust = "The scroll turns to dust as you pick it up.";
+    assert_eq!(said.last().unwrap(), dust);
+    assert!(asked(&w).unwrap().starts_with("Call a scroll labeled "));
+    let left = pack(&w);
+    act(&mut w, ActionAst::Answer(Reply::Text("dust".into())));
+    assert_eq!(w.oc_uname(K::SCR_SCARE_MONSTER), Some("dust"));
+    // the next pick has its own question, and no time has passed
+    assert!(asked(&w).unwrap().contains(" lifting "));
+    assert_eq!((pack(&w), w.scheduler.turn), (left, turn));
+    act(&mut w, ActionAst::Answer(Reply::No));
+    assert!(on_floor(&w, ball) && !on_floor(&w, daggers));
+    assert_eq!((asked(&w), w.scheduler.turn), (None, turn + 1));
 }
 
 // C: pickup.c pickup, lift_object

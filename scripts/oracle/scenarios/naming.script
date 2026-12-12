@@ -1,0 +1,70 @@
+; naming: `i` shows the pack, then C (docallcmd) with each of its rows: types
+; of the pack (a name with quotes and spare blanks, a long one, a blank one,
+; the refusals), objects of the pack, objects on the map, the discoveries.
+; Replayed by D2.
+@timeout 60
+setup
+probe
+log on
+key i
+key C
+pick o
+yn a
+line   the "red"   juice  
+key C
+pick o
+yn a
+line abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789
+key C
+pick o
+yn b
+key C
+pick o
+yn c
+line tale
+key C
+pick o
+yn d
+key C
+pick i
+yn a
+line three   friends
+key C
+pick i
+yn b
+line Bob's "knife"
+key C
+pick i
+yn c
+key C
+pick i
+yn f
+line Wine
+key i
+key C
+pick f
+key .
+key C
+pick f
+key l
+key .
+line napper
+key C
+pick f
+key L
+key h
+key h
+key h
+key .
+key C
+pick f
+key l
+key l
+key .
+key C
+pick d
+pick a
+line fizz
+key \
+log off
+probe
