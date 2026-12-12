@@ -312,7 +312,7 @@ fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer
         draw(stdout, app, &top)?;
         input.per_page = menu_page_lines();
         if let Some(window) = input.menu(&prompt.kind) {
-            draw_menu_items(stdout, window)?;
+            draw_menu_items(stdout, window, app.locale())?;
         }
         let step = match answer_for_input(&prompt.kind, read_key(stdout)?, &mut input) {
             PromptStep::Search => {

@@ -36,6 +36,8 @@ pub const LOCAL_HELP: &[(&str, &str)] = &[
     ("#enhance", "help.enhance"),
     ("#conduct", "help.conducts"),
     ("L", "help.lang"),
+    ("O", "help.time"),
+    ("~", "help.exp"),
 ];
 
 /// A C key as the help shows it: `^D`, `M-p`, `h`.
@@ -169,6 +171,19 @@ mod tests {
                 nethacked_i18n::ALL_KEYS.contains(key),
                 "help row '{label}' uses unregistered i18n key {key}"
             );
+        }
+    }
+
+    #[test]
+    fn every_local_key_has_a_help_row() {
+        for c in (0..=0xffu32).filter_map(char::from_u32) {
+            if local_key(c).is_some() {
+                let label = key_label(c);
+                assert!(
+                    LOCAL_HELP.iter().any(|(l, _)| *l == label),
+                    "local key '{label}' has no help row"
+                );
+            }
         }
     }
 

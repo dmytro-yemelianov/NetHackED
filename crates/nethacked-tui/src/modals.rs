@@ -214,8 +214,12 @@ pub(crate) fn show_help_modal(stdout: &mut Stdout, locale: Locale, seed: u64) ->
 /// row as `k - text` (`k * text` once ticked, `k # text` with a count), a
 /// heading in inverse video, any other row as its bare text. The window holds
 /// the page and the ticks.
-pub(crate) fn draw_menu_items(stdout: &mut Stdout, window: &MenuWindow) -> io::Result<()> {
-    draw_menu_items_at(stdout, window, crate::render::terminal_size())
+pub(crate) fn draw_menu_items(
+    stdout: &mut Stdout,
+    window: &MenuWindow,
+    locale: Locale,
+) -> io::Result<()> {
+    draw_menu_items_at(stdout, window, crate::render::terminal_size(), locale)
 }
 
 /// Rows per menu page: C `tty_end_menu`'s `lmax = min(52, rows - 1)`, less the
@@ -229,10 +233,10 @@ fn menu_page_lines_for(rows: u16) -> usize {
 }
 
 /// C `process_menu_window`'s footer: "(n of m)" on a paged menu, "(end) " otherwise.
-pub(crate) fn menu_footer(label: Option<(usize, usize)>) -> String {
+pub(crate) fn menu_footer(label: Option<(usize, usize)>, locale: Locale) -> String {
     match label {
-        Some((page, pages)) => format!("({page} of {pages})"),
-        None => "(end) ".to_string(),
+        Some((page, pages)) => Messages::menu_page_footer(page, pages, locale),
+        None => Messages::menu_end_footer(locale).to_string(),
     }
 }
 
@@ -253,10 +257,28 @@ pub(crate) fn menu_line(item: &MenuItem, letter: Option<char>, ticked: Option<u3
     }
 }
 
+/// The footer line, right-aligned to `right` and at least `width` wide.
+fn draw_footer(
+    stdout: &mut impl Write,
+    (right, y): (u16, u16),
+    width: usize,
+    footer: &str,
+) -> io::Result<()> {
+    let width = width.max(footer.chars().count() + 1);
+    queue!(
+        stdout,
+        MoveTo(right.saturating_sub(width as u16), y),
+        SetForegroundColor(Color::White),
+        Print(format!("{footer:<width$}")),
+        ResetColor
+    )
+}
+
 fn draw_menu_items_at(
     stdout: &mut impl Write,
     window: &MenuWindow,
     (cols, rows): (u16, u16),
+    locale: Locale,
 ) -> io::Result<()> {
     let (ox, oy) = crate::render::screen_offsets_for(cols, rows);
     let items = window.items();
@@ -296,17 +318,15 @@ fn draw_menu_items_at(
             ResetColor
         )?;
     }
-    let footer = clip(&menu_footer(window.page_label()), frame.saturating_sub(2));
-    let width = width.max(footer.chars().count() + 1);
-    queue!(
+    let footer = clip(
+        &menu_footer(window.page_label(), locale),
+        frame.saturating_sub(2),
+    );
+    draw_footer(
         stdout,
-        MoveTo(
-            ox + cols.min(80).saturating_sub(width as u16),
-            oy + 1 + drawn as u16
-        ),
-        SetForegroundColor(Color::White),
-        Print(format!("{footer:<width$}")),
-        ResetColor
+        (ox + cols.min(80), oy + 1 + drawn as u16),
+        width,
+        &footer,
     )?;
     stdout.flush()
 }
@@ -345,7 +365,7 @@ mod tests {
 
     fn drawn(window: &MenuWindow, size: (u16, u16)) -> String {
         let mut out = Vec::new();
-        draw_menu_items_at(&mut out, window, size).unwrap();
+        draw_menu_items_at(&mut out, window, size, Locale::En).unwrap();
         String::from_utf8_lossy(&out).into_owned()
     }
 
@@ -391,7 +411,9 @@ mod tests {
         let last = drawn(&w, (80, 24));
         assert!(last.contains("item59") && last.contains("(3 of 3)"));
         assert!(last.contains("a - item44"), "a again on the last page");
-        assert_eq!(menu_footer(None), "(end) ");
+        assert_eq!(menu_footer(None, Locale::En), "(end) ");
+        assert_eq!(menu_footer(None, Locale::Uk), "(кінець) ");
+        assert_eq!(menu_footer(Some((1, 2)), Locale::Uk), "(1 з 2)");
     }
 
     #[test]
