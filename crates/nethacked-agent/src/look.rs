@@ -120,14 +120,14 @@ fn ask_word(loc: Locale, answers: &mut Answers) -> Result<char, Reply> {
 /// `doname`, which observes each (C `invent.c look_here`).
 pub(crate) fn floor_names(w: &mut SimulationWorld, c: Coord) -> Vec<String> {
     let ids = w.arena.items_at_floor(c);
-    ids.iter().rev().map(|&id| w.doname_observe(id)).collect()
+    ids.iter().map(|&id| w.doname_observe(id)).collect()
 }
 
 /// The top object at `c` as seen on the map (C `pager.c look_at_object`):
 /// `distant_name` with `doname`, or `doname_vague_quan` while the hero has
 /// not seen it up close (`dknown` false). It observes only what is near.
 fn top_object_name(w: &mut SimulationWorld, c: Coord) -> String {
-    let Some(&id) = w.arena.items_at_floor(c).last() else {
+    let Some(&id) = w.arena.items_at_floor(c).first() else {
         return String::new();
     };
     if w.obj_view_unobserved(id).is_dknown() {

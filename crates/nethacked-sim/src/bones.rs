@@ -114,6 +114,7 @@ impl SimulationWorld {
                 let target_coord = scatter_coords[i % scatter_coords.len()];
                 if self.level.is_passable(target_coord) {
                     let id = self.arena.spawn_item(ItemRecord {
+                        link: 0,
                         definition: b_item.definition,
                         saved_monster_traits: None,
                         artifact_id: b_item.artifact_id.or_else(|| {

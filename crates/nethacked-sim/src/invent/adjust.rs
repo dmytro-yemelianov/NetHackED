@@ -224,10 +224,10 @@ impl SimulationWorld {
         };
         let invent = ItemLocation::CarriedBy(self.player_id);
         self.arena.items[held].obj.invlet = to;
-        self.arena.items[held].location = invent.clone();
+        self.arena.set_location(held, invent.clone());
         if let Some(bumped) = bumped {
             self.assigninvlet(bumped);
-            self.arena.items[bumped].location = invent;
+            self.arena.set_location(bumped, invent);
         }
         // the lines wait until the pack is whole again
         let moved = [Some((how, held)), bumped.map(|id| (Adjusted::Moving, id))];
@@ -331,7 +331,8 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         if splitting.is_some_and(|rest| !self.unsplitobj(obj, rest, events)) {
-            self.arena.items[obj].location = ItemLocation::CarriedBy(self.player_id);
+            self.arena
+                .set_location(obj, ItemLocation::CarriedBy(self.player_id));
         }
     }
 }

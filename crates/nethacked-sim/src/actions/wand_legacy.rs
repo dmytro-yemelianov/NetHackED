@@ -32,6 +32,7 @@ type CachedItems<'a> = ((BranchId, usize), &'a [(ItemId, ItemRecord)]);
 struct LegacyObjects<'a> {
     items: &'a mut ItemStorage,
     artifact_history: &'a mut BTreeSet<String>,
+    next_link: &'a mut u64,
     cached: Vec<CachedItems<'a>>,
     // Read-only backfire retirement preflight facts.
     player: ActorId,
@@ -91,7 +92,9 @@ impl Objects for LegacyObjects<'_> {
         if let Some(id) = &item.artifact_id {
             self.artifact_history.insert(id.clone());
         }
-        self.items.insert(item)
+        let id = self.items.insert(item);
+        nethacked_arena::relink(self.items, self.next_link, id);
+        id
     }
     fn defers_kill_drops(&self) -> bool {
         self.kill_drops.is_some()
@@ -521,6 +524,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     energy: u32,
     items: &mut ItemStorage,
     artifact_history: &mut BTreeSet<String>,
+    next_link: &mut u64,
     cached: Vec<CachedItems<'a>>,
     billing: &mut BillingState,
     unpaid: &[(ItemId, u32)],
@@ -545,20 +549,14 @@ pub(crate) fn zap_working<'a, G: Geography>(
     power: &mut u32,
     max_power: &mut u32,
     rng: &mut ChaCha8Rng,
-    ruleset: &Ruleset,
-    locale: Locale,
-    (branch, depth, level_difficulty): (BranchId, usize, i32),
+    session: Session<'_>,
     kill_drops: Option<&mut Vec<KillDrop>>,
 ) -> wand::WandOutcome {
-    let session = zap_session(
-        ruleset,
-        locale,
-        (branch, depth, level_difficulty),
-        preflight.blind,
-    );
+    let ruleset = session.ruleset;
     let mut objects = LegacyObjects {
         items,
         artifact_history,
+        next_link,
         cached,
         player: player_id,
         ruleset,
@@ -774,6 +772,8 @@ fn zap_world(
     let preflight = world_preflight(world);
     let difficulty = world.level_difficulty(world.current_branch, world.depth);
     let mut kill_drops = Vec::new();
+    let level = (world.current_branch, world.depth, difficulty);
+    let session = zap_session(&world.ruleset, world.locale, level, preflight.blind);
     let outcome = zap_working(
         world.player_id,
         selection,
@@ -781,6 +781,7 @@ fn zap_world(
         energy,
         &mut world.arena.items,
         &mut world.arena.artifact_history,
+        &mut world.arena.next_link,
         stored_items(&world.stored_levels),
         &mut world.billing,
         &world.unpaid_items,
@@ -808,9 +809,7 @@ fn zap_world(
         &mut world.player_pw,
         &mut world.player_max_pw,
         &mut world.rng,
-        &world.ruleset,
-        world.locale,
-        (world.current_branch, world.depth, difficulty),
+        session,
         Some(&mut kill_drops),
     );
     // C makes a kill's corpse where the monster dies; here the zap is over

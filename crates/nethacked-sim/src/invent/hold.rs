@@ -54,7 +54,8 @@ impl SimulationWorld {
             Some(otmp) => otmp,
             None => {
                 self.assigninvlet(obj);
-                self.arena.items[obj].location = ItemLocation::CarriedBy(self.player_id);
+                self.arena
+                    .set_location(obj, ItemLocation::CarriedBy(self.player_id));
                 // C flags.pickup_thrown, on by default
                 if obj_was_thrown && self.uquiver().is_none() && self.refills_quiver(obj) {
                     self.set_uquiver(Some(obj));

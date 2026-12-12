@@ -24,6 +24,7 @@ fn fixture() -> (OwnerBridge, SimulationWorld, nethacked_arena::ItemId) {
         )
         .unwrap();
     let id = w.arena.spawn_item(ItemRecord {
+        link: 0,
         enchantment: 3,
         ..item
     });

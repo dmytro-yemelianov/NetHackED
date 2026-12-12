@@ -68,7 +68,7 @@ impl SimulationWorld {
         let pile = self.arena.items_at_floor(at);
         let here = self.hero_coord();
         if at == here {
-            return pile.last().copied();
+            return pile.first().copied();
         }
         let shown = self.remembered_glyph(at)?;
         let monster = self.actor_at(at);
@@ -79,7 +79,7 @@ impl SimulationWorld {
         // memory has its symbol, not its type (M6); buried objects (M7); a
         // mimic (M5)
         let is_shown = |id: &ItemId| self.object_glyph(&self.arena.items[*id]) == shown;
-        let id = pile.into_iter().rev().find(is_shown)?;
+        let id = pile.into_iter().find(is_shown)?;
         // getpos describes what its cursor lands on (pager.c look_at_object),
         // and `distant_name` observes an object a knight's jump away
         self.distant_name(id, nethacked_i18n::objnam::doname);

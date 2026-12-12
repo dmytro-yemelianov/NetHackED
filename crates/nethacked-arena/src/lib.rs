@@ -12,6 +12,9 @@ pub use obj_state::{HowLost, ObjState};
 mod slots;
 pub use slots::Slots;
 
+/// The name of C's `BOULDER` object, for the pile order.
+const BOULDER: &str = "boulder";
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ItemLocation {
     Floor(Coord),
@@ -52,6 +55,11 @@ pub struct ItemRecord {
     pub erosion: u8,
     pub proofed: bool,
     pub location: ItemLocation,
+    /// The object's place in its chain (C's `nexthere` and `cobj` order, and
+    /// the pack's `invent` chain): a higher number is newer, so nearer the
+    /// head. Only [`EntityArena`] sets it. 0 is an old or hand-made record.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub link: u64,
     /// Species identity is distinct from the race used for cannibalism.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub corpse_species: Option<CorpseSpecies>,
@@ -106,6 +114,9 @@ fn one() -> u32 {
 }
 fn is_one(value: &u32) -> bool {
     *value == 1
+}
+fn is_zero(value: &u64) -> bool {
+    *value == 0
 }
 
 /// Persisted species key; display names may change independently.
@@ -197,12 +208,39 @@ pub type ActorStorage = Slots<ActorId, ActorRecord>;
 
 /// The centralized entity arena replacing all ambient pointers.
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
+#[serde(from = "ArenaWire")]
 pub struct EntityArena {
     /// All artifacts ever created, including destroyed and cached objects.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub artifact_history: std::collections::BTreeSet<String>,
     pub items: ItemStorage,
     pub actors: ActorStorage,
+    /// The last chain number given out (`ItemRecord::link`).
+    #[serde(default)]
+    pub next_link: u64,
+}
+
+/// What is read from a save: `next_link` is raised to the highest `link`.
+#[derive(Deserialize)]
+struct ArenaWire {
+    #[serde(default)]
+    artifact_history: std::collections::BTreeSet<String>,
+    items: ItemStorage,
+    actors: ActorStorage,
+    #[serde(default)]
+    next_link: u64,
+}
+
+impl From<ArenaWire> for EntityArena {
+    fn from(wire: ArenaWire) -> Self {
+        let highest = wire.items.iter().map(|(_, item)| item.link).max();
+        Self {
+            artifact_history: wire.artifact_history,
+            items: wire.items,
+            actors: wire.actors,
+            next_link: wire.next_link.max(highest.unwrap_or(0)),
+        }
+    }
 }
 
 impl EntityArena {
@@ -213,7 +251,25 @@ impl EntityArena {
     /// Insert an item into the arena.
     pub fn spawn_item(&mut self, item: ItemRecord) -> ItemId {
         self.register_artifact(&item);
-        self.items.insert(item)
+        let id = self.items.insert(item);
+        self.relink(id);
+        id
+    }
+
+    /// Move an object to a new place and give it a new chain number: it goes
+    /// to the head of its new chain (a floor pile, a container, the pack).
+    /// On the floor C's `place_object` (mkobj.c) puts what is not a boulder
+    /// under the boulders on top of the pile. An object that stays where it
+    /// is keeps its number: do not call this for it.
+    pub fn set_location(&mut self, id: ItemId, location: ItemLocation) {
+        if let Some(item) = self.items.get_mut(id) {
+            item.location = location;
+            self.relink(id);
+        }
+    }
+
+    fn relink(&mut self, id: ItemId) {
+        relink(&mut self.items, &mut self.next_link, id);
     }
 
     pub fn register_artifact(&mut self, item: &ItemRecord) {
@@ -239,18 +295,16 @@ impl EntityArena {
         self.actors.remove(id)
     }
 
-    /// Query all items directly on the floor at a coordinate.
+    /// The objects at one place, newest first: C's chain order. Equal numbers
+    /// (old or hand-made records) keep the later slot first.
+    fn chain(&self, place: &ItemLocation) -> Vec<ItemId> {
+        chain(&self.items, place)
+    }
+
+    /// Query all items directly on the floor at a coordinate, top (newest)
+    /// first, as C's `level.objects[x][y]` and `nexthere` run.
     pub fn items_at_floor(&self, coord: Coord) -> Vec<ItemId> {
-        self.items
-            .iter()
-            .filter_map(|(id, item)| {
-                if item.location == ItemLocation::Floor(coord) {
-                    Some(id)
-                } else {
-                    None
-                }
-            })
-            .collect()
+        self.chain(&ItemLocation::Floor(coord))
     }
 
     /// Query all items carried by a specific actor.
@@ -267,18 +321,10 @@ impl EntityArena {
             .collect()
     }
 
-    /// Query all items directly contained within a container.
+    /// Query all items directly contained within a container, newest first,
+    /// as C's `cobj` and `nobj` run.
     pub fn items_in_container(&self, container: ItemId) -> Vec<ItemId> {
-        self.items
-            .iter()
-            .filter_map(|(id, item)| {
-                if item.location == ItemLocation::InContainer(container) {
-                    Some(id)
-                } else {
-                    None
-                }
-            })
-            .collect()
+        self.chain(&ItemLocation::InContainer(container))
     }
 
     /// Check if container contains item (directly or transitively) to prevent cycles.
@@ -321,6 +367,44 @@ impl EntityArena {
     /// Calculate the recursive weight of an item or container in the arena.
     pub fn calculate_total_weight(&self, id: ItemId) -> u32 {
         calculate_total_weight(&self.items, id)
+    }
+}
+
+/// The objects at one place, newest first; equal numbers (old or hand-made
+/// records) keep the later slot first.
+pub fn chain(items: &ItemStorage, place: &ItemLocation) -> Vec<ItemId> {
+    let mut ids: Vec<ItemId> = items
+        .iter()
+        .filter_map(|(id, item)| (item.location == *place).then_some(id))
+        .collect();
+    ids.reverse();
+    ids.sort_by_key(|id| std::cmp::Reverse(items[*id].link));
+    ids
+}
+
+/// Give `id`, which has just come to its location, the next chain number.
+/// On the floor C's `place_object` (mkobj.c) puts what is not a boulder
+/// under the boulders on top of the pile: those get numbers after it.
+// C: mkobj.c place_object
+pub fn relink(items: &mut ItemStorage, next_link: &mut u64, id: ItemId) {
+    *next_link += 1;
+    let Some(item) = items.get_mut(id) else {
+        return;
+    };
+    item.link = *next_link;
+    let ItemLocation::Floor(at) = item.location else {
+        return;
+    };
+    if item.name == BOULDER {
+        return;
+    }
+    let mut pile = chain(items, &ItemLocation::Floor(at));
+    pile.retain(|other| *other != id);
+    let boulders = pile.into_iter().take_while(|o| items[*o].name == BOULDER);
+    // lowest boulder first, so that their order stays
+    for boulder in boulders.collect::<Vec<_>>().into_iter().rev() {
+        *next_link += 1;
+        items[boulder].link = *next_link;
     }
 }
 
@@ -367,10 +451,15 @@ pub fn inv_rank(invlet: char) -> u8 {
 /// stable sort by [`inv_rank`]. Every object C carries has a letter; a record
 /// a test or a tool puts in a pack by hand has none (`'\0'`) and goes last, so
 /// that it stays behind the kit, as in the order given.
+/// Equal letters (the overflow `#`) go newest first: `addinv_core0` puts a
+/// new object at the head and `reorder_invent` keeps equal letters in order.
 pub fn sort_invent(items: &ItemStorage, ids: &mut [ItemId]) {
     ids.sort_by_key(|id| {
-        let invlet = items.get(*id).map_or('\0', |item| item.obj.invlet);
-        (invlet == '\0', inv_rank(invlet))
+        let item = items.get(*id);
+        let invlet = item.map_or('\0', |item| item.obj.invlet);
+        let link = item.map_or(0, |item| item.link);
+        let newest = if invlet == '\0' { 0 } else { u64::MAX - link };
+        (invlet == '\0', inv_rank(invlet), newest)
     });
 }
 
@@ -384,5 +473,7 @@ pub fn carried_weight(items: &ItemStorage, actor: ActorId) -> u32 {
         })
 }
 
+#[cfg(test)]
+mod pile_tests;
 #[cfg(test)]
 mod tests;

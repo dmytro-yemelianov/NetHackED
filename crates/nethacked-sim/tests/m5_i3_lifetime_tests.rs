@@ -28,6 +28,7 @@ fn fixture(quantity: u32, charges: i8, liability: u8) -> (SimulationWorld, ItemI
         )
         .unwrap();
     let id = world.arena.spawn_item(ItemRecord {
+        link: 0,
         quantity,
         enchantment: charges,
         ..item
@@ -177,6 +178,7 @@ fn native_cached_retirement_preserves_active_generation_and_timer_order() {
             let (mut world, id) = fixture(quantity, -1, liability);
             let object = world.arena.items.remove(id).unwrap();
             let replacement = world.arena.spawn_item(ItemRecord {
+                link: 0,
                 enchantment: 3,
                 ..object.clone()
             });
