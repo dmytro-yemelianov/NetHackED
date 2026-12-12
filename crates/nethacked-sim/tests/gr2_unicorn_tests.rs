@@ -120,3 +120,20 @@ fn a_gem_taken_out_of_her_sight_is_unknown_again() {
     // telepathy shows her the unicorn, not what it does with the gem
     assert_eq!(known_after(blind_telepath), (false, false));
 }
+
+// C: teleport.c tele_restrict, `canseemon(mon)`
+#[test]
+fn only_who_sees_the_unicorn_sees_it_held() {
+    let said = |state: fn(&mut SimulationWorld)| {
+        let (mut w, _) = unicorn(1);
+        w.level.no_teleport = true;
+        state(&mut w);
+        w.makeknown(K::RUBY);
+        let ruby = carry(&mut w, K::RUBY, Buc::Uncursed);
+        throw_east(&mut w, ruby)
+    };
+    let held = "A mysterious force prevents the gray unicorn from teleporting!";
+    assert_eq!(said(|_| ())[2], held);
+    let caught = "The gray unicorn catches the ruby.";
+    assert_eq!(said(blind_telepath), [caught]);
+}

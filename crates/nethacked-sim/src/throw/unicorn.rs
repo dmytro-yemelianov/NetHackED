@@ -135,7 +135,7 @@ impl SimulationWorld {
     // C: teleport.c tele_restrict
     fn tele_restrict(&self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: noteleport_level's demon court and stronghold (M6)
-        if self.level.no_teleport && self.canspotmon(&self.arena.actors[mon]) {
+        if self.level.no_teleport && self.canseemon(&self.arena.actors[mon]) {
             let who = self.mon_nam(&self.arena.actors[mon]);
             say(events, &Messages::cannot_teleport_here(&who, self.locale));
         }
