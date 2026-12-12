@@ -260,7 +260,7 @@ def main():
     w("- No save migration.")
     w("- If goldens move, run `python3 scripts/update-goldens.py` and prove the cause by reverting the change that moved them.")
     w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "
-      "Run `bash scripts/check-all.sh` once at the end, with `run_in_background`; the batch is done only when it passes. "
+      "Run `bash scripts/check-lane.sh` once at the end, on a clean tree (commit first), with `run_in_background`; the batch is done only when it passes. It checks the crates you changed and their dependents; `check-all.sh` runs on the merged tree at the gate, not in your lane. "
       "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
     w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
       "other lanes and other projects run the same commands on this machine.")
@@ -291,7 +291,7 @@ def main():
     w("- `findings:` the ids of tracker findings this batch closes (`F33, F56`), or `none`. Not a `rows:` line.")
     w("- `gaps:` each with C and Rust file:line")
     w("- `handoff:` for the next batch (at most 20 lines)\n")
-    w("Your final message is at most 15 lines: the batch result, the commits, the check-all result, and the report path.")
+    w("Your final message is at most 15 lines: the batch result, the commits, the check-lane result, and the report path.")
     text = "\n".join(out) + "\n"
     if a.out:
         Path(a.out).write_text(text)

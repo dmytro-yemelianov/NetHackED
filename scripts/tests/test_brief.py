@@ -29,6 +29,8 @@ class BriefTests(unittest.TestCase):
         self.assertIn("## Rules", out)
         self.assertIn("scripts/update-goldens.py", out)
         rules = out.split("## Rules")[1].split("## Report")[0]
+        self.assertIn("bash scripts/check-lane.sh", rules)
+        self.assertNotIn("Run `bash scripts/check-all.sh`", rules)
         for rule in ("pgrep -f cargo", "/bin/ls", "cp -RL", "<scratchpad>/s3s4/"):
             self.assertIn(rule, rules)
         self.assertIn("Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", out)
