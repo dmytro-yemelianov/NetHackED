@@ -3,8 +3,8 @@
 //! and what the wave 2 cards of lane `invent` fill (`show`, `adjust`).
 
 mod adjust;
-mod hold;
-mod letters;
+pub(crate) mod hold;
+pub(crate) mod letters;
 mod merge;
 mod show;
 

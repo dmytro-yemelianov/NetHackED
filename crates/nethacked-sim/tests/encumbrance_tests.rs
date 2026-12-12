@@ -97,6 +97,12 @@ fn stressed_can_descend() {
     assert_eq!(w.depth, depth + 1);
 }
 
+/// `,`, and the question it leads to.
+fn pickup_question(w: &mut SimulationWorld) -> Option<String> {
+    w.step_player_action(ActionAst::PickUp);
+    w.pending_question().map(|q| q.text)
+}
+
 #[test]
 fn pickup_question_when_it_would_strain() {
     // C lift_object: next_encumbr (Strained) > max(near_capacity(),
@@ -104,15 +110,15 @@ fn pickup_question_when_it_would_strain() {
     let mut w = world();
     carry(&mut w, 700);
     rock(&mut w, 450, ItemLocation::Floor(HERE));
-    let question = w.pickup_question();
-    let want = "You have much trouble lifting a rock.  Continue?";
+    let question = pickup_question(&mut w);
+    let want = "You have much trouble lifting an uncursed rock.  Continue?";
     assert_eq!(question.as_deref(), Some(want));
     // Overtaxed: overloadpfx.
     let mut w = world();
     carry(&mut w, 700);
     rock(&mut w, 700, ItemLocation::Floor(HERE));
-    let want = "You have extreme difficulty lifting a rock.  Continue?";
-    assert_eq!(w.pickup_question().as_deref(), Some(want));
+    let want = "You have extreme difficulty lifting an uncursed rock.  Continue?";
+    assert_eq!(pickup_question(&mut w).as_deref(), Some(want));
 }
 
 #[test]
@@ -123,10 +129,10 @@ fn pickup_to_burdened_or_stressed_asks_nothing() {
         let mut w = world();
         carry(&mut w, carried);
         rock(&mut w, lifted, ItemLocation::Floor(HERE));
-        assert_eq!(w.pickup_question(), None, "{carried} + {lifted}");
+        assert_eq!(pickup_question(&mut w), None, "{carried} + {lifted}");
     }
     // Nothing on the floor: no question.
-    assert_eq!(world().pickup_question(), None);
+    assert_eq!(pickup_question(&mut world()), None);
 }
 
 #[test]
@@ -148,7 +154,7 @@ fn levitating_cannot_pick_up() {
     assert_eq!(log, ["You cannot reach the floor."]);
     assert_eq!(w.arena.items[floor].location, ItemLocation::Floor(HERE));
     assert_eq!(w.scheduler.turn, turn, "no time");
-    assert_eq!(w.pickup_question(), None);
+    assert_eq!(w.pending_question(), None);
     // Without the ring she picks it up.
     w.setworn(None, WornMask::W_RINGL);
     w.step_player_action(ActionAst::PickUp);

@@ -9,7 +9,7 @@ use rand::Rng;
 use crate::attributes::Attr;
 use crate::end::{Killer, MAGICAL_EXPLOSION};
 use crate::events::GameEvent;
-use crate::world::{say, SimulationWorld};
+use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)`,
@@ -33,9 +33,12 @@ impl SimulationWorld {
     }
 
     /// Owned arena roots include their recursively weighted contents exactly
-    /// once. Item weights already include stack quantities.
+    /// once. Item weights already include stack quantities. A hundred gold
+    /// pieces of the purse weigh 1.
+    // C: hack.c inv_weight
     pub fn hero_carried_weight(&self) -> u32 {
-        nethacked_arena::carried_weight(&self.arena.items, self.player_id)
+        let gold = crate::exercise::gold_weight(self.player_gold);
+        nethacked_arena::carried_weight(&self.arena.items, self.player_id).saturating_add(gold)
     }
 
     /// C `near_capacity` for the ordinary-form contexts above.
@@ -44,66 +47,6 @@ impl SimulationWorld {
             self.hero_carried_weight(),
             self.hero_weight_capacity(),
         )
-    }
-
-    /// C `carry_count` requires prospective `max_capacity() < 0`.
-    /// The sim transfers entire stacks; partial-stack lifting is not
-    /// represented by its inventory action AST, and C's burden question is
-    /// [`Self::pickup_question`], for a frontend to ask.
-    pub(crate) fn can_lift_weight(&self, weight: u32) -> bool {
-        weight < self.hero_weight_capacity().saturating_mul(3)
-    }
-
-    pub(crate) fn handle_pickup(&mut self) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        if self.arena.actors.get(self.player_id).is_none() {
-            return events;
-        }
-
-        if let Some(item_id) = self.next_pickup() {
-            // C pickup_checks: no time.
-            if let Some(line) = self.cannot_reach_floor_line() {
-                return vec![GameEvent::LogMessage { text: line }];
-            }
-            let weight = self
-                .hero_carried_weight()
-                .saturating_add(self.arena.calculate_total_weight(item_id));
-            if !self.can_lift_weight(weight) {
-                events.push(GameEvent::LogMessage {
-                    text: "You are carrying too much to pick that up.".into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-                return events;
-            }
-            if self.arena.items.contains_key(item_id) {
-                // C pickup_object: do this first, to maximize mergeability
-                if !self.blind() {
-                    self.observe_object(item_id);
-                }
-                self.reset_justpicked();
-                let count = self.arena.items[item_id].quantity;
-                let item_id = self.addinv(item_id, &mut events);
-                events.push(GameEvent::ItemPickedUp {
-                    actor: self.player_id,
-                    item: item_id,
-                });
-                let line = self.prinv(None, item_id, None, count);
-                say(&mut events, &line);
-                if let Some(cost) = self.get_unpaid_cost(item_id) {
-                    events.push(GameEvent::LogMessage {
-                        text: format!("The shopkeeper says: 'That will be {cost} zorkmids.'"),
-                    });
-                }
-                self.encumber_msg(&mut events); // C: allmain.c moveloop_core
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::nothing_to_pickup(self.locale).into(),
-            });
-        }
-
-        events
     }
 
     /// Builds the C `mbag_explodes` view of an arena item and its recursive
@@ -178,6 +121,26 @@ impl SimulationWorld {
         Some(events)
     }
 
+    /// `obj` leaves the pack for `container`, with the line `text`; an ice box
+    /// changes a corpse before it joins a stack there.
+    // C: pickup.c in_container
+    fn stash(
+        &mut self,
+        obj: nethacked_arena::ItemId,
+        container: nethacked_arena::ItemId,
+        text: String,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.setnotworn(obj);
+        let frozen = self.corpse_freeze_snapshot(obj);
+        self.freeinv(obj);
+        self.arena.items[obj].location = ItemLocation::InContainer(container);
+        self.apply_corpse_freeze_transitions(frozen);
+        self.arena.items[obj].location = ItemLocation::Limbo;
+        events.push(GameEvent::LogMessage { text });
+        self.add_to_container(container, obj);
+    }
+
     pub(crate) fn handle_put_in_container(
         &mut self,
         item_index: usize,
@@ -234,18 +197,8 @@ impl SimulationWorld {
                     self.losehp(damage as i32, Killer::an(MAGICAL_EXPLOSION), &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
-                    self.setnotworn(item_id);
-                    let frozen = self.corpse_freeze_snapshot(item_id);
-                    self.freeinv(item_id);
-                    // C: an ice box changes the corpse before it joins a stack
-                    self.arena.items[item_id].location = ItemLocation::InContainer(container_id);
-                    self.apply_corpse_freeze_transitions(frozen);
-                    self.arena.items[item_id].location = ItemLocation::Limbo;
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You put the {} into the {}.", item.name, container.name),
-                    });
-                    // C: pickup.c in_container
-                    self.add_to_container(container_id, item_id);
+                    let text = format!("You put the {} into the {}.", item.name, container.name);
+                    self.stash(item_id, container_id, text, &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 }
             }
@@ -270,21 +223,9 @@ impl SimulationWorld {
             let in_container = self.arena.items_in_container(container_id);
             if item_index < in_container.len() {
                 let item_id = in_container[item_index];
-                let frozen = self.corpse_freeze_snapshot(item_id);
-                // Project the actual root total, including all enclosing bag
-                // rounding, rather than adding the child's weight twice.
-                self.arena.items.get_mut(item_id).unwrap().location =
-                    ItemLocation::CarriedBy(self.player_id);
-                let weight = self.hero_carried_weight();
-                if !self.can_lift_weight(weight) {
-                    self.arena.items.get_mut(item_id).unwrap().location =
-                        ItemLocation::InContainer(container_id);
-                    events.push(GameEvent::LogMessage {
-                        text: "You are carrying too much to remove that item.".into(),
-                    });
-                    self.scheduler.hero_act(NORMAL_SPEED);
+                let Some(item_id) = self.lift_out(item_id, container_id, &mut events) else {
                     return events;
-                }
+                };
                 let item_name = self
                     .arena
                     .items
@@ -297,12 +238,7 @@ impl SimulationWorld {
                     .get(container_id)
                     .map(|c| c.name.clone())
                     .unwrap_or_default();
-                if let Some(i) = self.arena.items.get_mut(item_id) {
-                    i.location = ItemLocation::Limbo;
-                }
-                self.apply_corpse_freeze_transitions(frozen);
-                self.reset_justpicked(); // C gl.loot_reset_justpicked
-                self.addinv(item_id, &mut events);
+                self.take_in(item_id, &mut events);
                 events.push(GameEvent::LogMessage {
                     text: format!("You take the {item_name} out of the {container_name}."),
                 });

@@ -7,6 +7,7 @@ pub mod arena;
 mod arms;
 pub mod ascii;
 pub mod bones;
+mod bot_step;
 pub mod command;
 pub mod commands;
 pub mod conducts;

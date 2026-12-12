@@ -112,7 +112,7 @@ impl SimulationWorld {
             ActionAst::MeleeAttack(coord) => events.extend(self.handle_melee_attack(coord)),
             ActionAst::Descend => events.extend(self.handle_descend()),
             ActionAst::Ascend => events.extend(self.handle_ascend()),
-            ActionAst::PickUp => events.extend(self.handle_pickup()),
+            ActionAst::PickUp => self.dopickup(events),
             ActionAst::Drop(idx) => events.extend(self.dodrop(idx, None)),
             ActionAst::DropCount { item, count } => events.extend(self.dodrop(item, Some(count))),
             ActionAst::PutInContainer {

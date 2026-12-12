@@ -443,13 +443,13 @@ pub(crate) fn zap_preflight(
     player: ActorId,
     items: &ItemStorage,
     actors: &ActorStorage,
-    (levitating, blind, hallucinating): (bool, bool, bool),
+    (load, blind, hallucinating): (crate::exercise::Load, bool, bool),
     progress: &HeroProgress,
     level: &DungeonLevel,
     role_name: &str,
 ) -> ZapPreflight {
     let hero = actors.get(player);
-    let overtaxed = crate::world::hero_encumbrance_parts(items, player, levitating, progress)
+    let overtaxed = crate::world::hero_encumbrance_parts(items, player, load, progress)
         >= nethacked_core::inventory::EncumbranceTier::Overtaxed;
     let shop = hero.and_then(|hero| {
         let room = level
@@ -605,7 +605,7 @@ pub(crate) enum BackfireEnd {
 pub(crate) fn backfire_working<'a>(
     backfire: wand::Backfire,
     player: ActorId,
-    (levitating, half): (bool, bool),
+    (load, half): (crate::exercise::Load, bool),
     ruleset: &Ruleset,
     locale: Locale,
     items: &mut ItemStorage,
@@ -679,7 +679,7 @@ pub(crate) fn backfire_working<'a>(
     )
     .map_err(BackfireError::RetirementInconsistent)?;
     // zap.c:2649: live form after the damage, tier after the retirement.
-    let tier = crate::world::hero_encumbrance_parts(items, player, levitating, progress);
+    let tier = crate::world::hero_encumbrance_parts(items, player, load, progress);
     let exercise = crate::world::exercise_str_abuse_parts(
         hero.polymorph.is_some(),
         progress,
@@ -706,7 +706,7 @@ fn world_preflight(world: &SimulationWorld) -> ZapPreflight {
             world.player_id,
             &world.arena.items,
             &world.arena.actors,
-            (world.levitation(), world.blind(), world.hallucination()),
+            (world.load(), world.blind(), world.hallucination()),
             &world.progress,
             &world.level,
             &world.role_name,
@@ -781,7 +781,7 @@ fn backfire_world(
     backfire_working(
         backfire,
         world.player_id,
-        (world.levitation(), world.half_physical_damage()),
+        (world.load(), world.half_physical_damage()),
         &world.ruleset,
         world.locale,
         &mut world.arena.items,

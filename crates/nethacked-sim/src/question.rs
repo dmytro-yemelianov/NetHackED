@@ -116,16 +116,20 @@ impl SimulationWorld {
         }
     }
 
-    /// The answer to the pending question. The four arms say so until their
-    /// cards (K2, D3, Q2, D2) fill them; the question stays.
-    pub(crate) fn handle_answer(&mut self, _reply: Reply) -> Vec<GameEvent> {
+    /// The answer to the pending question. The arms of D3, Q2 and D2 say so
+    /// until those cards fill them; the question stays.
+    pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
         let not_yet = GameEvent::LogMessage {
             text: nethacked_i18n::Messages::not_yet(self.locale).into(),
         };
         match self.pending {
             None => Vec::new(),
-            Some(PendingQuestion::Lift { .. })
-            | Some(PendingQuestion::Identify { .. })
+            Some(PendingQuestion::Lift { .. }) => {
+                let mut events = Vec::new();
+                self.answer_lift(reply, &mut events);
+                events
+            }
+            Some(PendingQuestion::Identify { .. })
             | Some(PendingQuestion::Wish { .. })
             | Some(PendingQuestion::Call { .. }) => vec![not_yet],
         }

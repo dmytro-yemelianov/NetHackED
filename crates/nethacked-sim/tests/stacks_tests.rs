@@ -2,81 +2,20 @@
 //! part, and the object the hero may not be able to hold. Replays
 //! `stack-merge` up to its `#adjust` (V2 replays the rest).
 
+#[path = "support/stacks.rs"]
+mod stacks;
+
 use nethacked_arena::{CorpseSpecies, HowLost, ItemId, ItemLocation};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
-use nethacked_data::{CharacterConfig, ItemKindId as K, MonsterSpeciesId, Prop, RoleId};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop};
 use nethacked_sim::oracle::{self, Draw, TraceEvent};
-use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
-use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
+use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_types::{Buc, Coord, Direction};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+use stacks::{act, carry, floor, hero, index, lines, pack, HERE};
 
-const HERE: Coord = Coord::new_unchecked(10, 5);
 const LEARN: &str = "You learn more about your items by comparing them.";
-
-/// The hero of `stack-merge`: a Valkyrie alone at (10,5) of a lit floor with
-/// an empty pack, whose next letter is `a`.
-fn hero() -> SimulationWorld {
-    let config = CharacterConfig {
-        role: RoleId::Valkyrie,
-        ..CharacterConfig::default()
-    };
-    let mut w = SimulationWorld::new_with_character(3, config);
-    w.set_locale(Locale::En);
-    let pid = w.player_id;
-    w.arena.actors.retain(|id, _| id == pid);
-    w.setworn(None, nethacked_sim::ALL_WORN);
-    w.arena.items.clear();
-    w.unpaid_items.clear();
-    w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
-    w.arena.actors[pid].coord = HERE;
-    w.lastinvnr = 51; // C u.clear_inventory
-    w
-}
-
-/// `quan` new `kind` on the floor at `at`, uncursed +0, and no more known of
-/// them than C's `mksobj` leaves.
-fn floor(w: &mut SimulationWorld, kind: K, quan: u32, at: Coord) -> ItemId {
-    let at = ItemLocation::Floor(at);
-    let rec = w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed);
-    let id = w.arena.spawn_item(rec.unwrap());
-    let item = &mut w.arena.items[id];
-    item.weight = item.weight / item.quantity * quan;
-    item.quantity = quan;
-    let o = &mut item.obj;
-    (o.known, o.dknown, o.bknown, o.rknown) = (false, false, false, false);
-    id
-}
-
-/// The same in the pack, with a letter of its own.
-fn carry(w: &mut SimulationWorld, kind: K, quan: u32) -> ItemId {
-    let id = floor(w, kind, quan, HERE);
-    w.arena.items[id].obj.dknown = true;
-    w.addinv_nomerge(id, &mut Vec::new())
-}
-
-fn lines(events: &[GameEvent]) -> Vec<String> {
-    let line = |e: &GameEvent| match e {
-        GameEvent::LogMessage { text } => Some(text.clone()),
-        _ => None,
-    };
-    events.iter().filter_map(line).collect()
-}
-
-fn act(w: &mut SimulationWorld, action: ActionAst) -> Vec<String> {
-    lines(&w.step_player_action(action))
-}
-
-fn index(w: &SimulationWorld, id: ItemId) -> usize {
-    w.invent().iter().position(|c| *c == id).unwrap()
-}
-
-/// The letters of the pack and how many of each.
-fn pack(w: &SimulationWorld) -> Vec<(char, u32)> {
-    let ids = w.invent().into_iter();
-    ids.map(|id| (w.inv_letter(id), w.arena.items[id].quantity))
-        .collect()
-}
 
 /// Lines of `stack-merge` that the engine does not say: stepping on an object
 /// looks at it (hack.c spoteffects, pickup, look_here), which the agent's `:`

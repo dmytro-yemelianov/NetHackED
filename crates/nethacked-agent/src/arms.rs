@@ -155,21 +155,6 @@ impl AgentSession {
         }
     }
 
-    /// `,`: C `lift_object`'s "Continue?" before a lift that would strain
-    /// the hero more ([`SimulationWorld::pickup_question`]); `n` and `q`
-    /// lift nothing and take no time. Not modelled: the menu of several
-    /// floor objects (M4), where `n` skips one and `q` stops.
-    // C: pickup.c lift_object
-    pub(crate) fn pickup(&self, answers: &mut Answers) -> Arm {
-        let Some(question) = self.world().pickup_question() else {
-            return Ok(Plan::Act(ActionAst::PickUp));
-        };
-        match weapons::ynq("pickup", question, answers)? {
-            'y' => Ok(Plan::Act(ActionAst::PickUp)),
-            _ => Ok(Plan::Show(Vec::new())),
-        }
-    }
-
     // C: pray.c dosacrifice (floor corpses are not offered)
     fn offer(&self, answers: &mut Answers) -> Arm {
         let w = self.world();

@@ -1,5 +1,7 @@
-//! Texts of stacks: merging them (C invent.c `merged`).
+//! Texts of stacks: merging them (C invent.c `merged`) and lifting them
+//! (pickup.c `carry_count`, `lift_object`, `pickup_object`).
 
+use crate::grammar::otense;
 use crate::{Locale, Messages};
 
 impl Messages {
@@ -9,6 +11,137 @@ impl Messages {
         match locale {
             Locale::En => "You learn more about your items by comparing them.",
             Locale::Uk => "Порівнявши свої речі, ви дізнаєтеся про них більше.",
+        }
+    }
+
+    /// C's load prefix (pickup.c:67-70) for the encumbrance `load` (1 Burdened
+    /// to 4 Overtaxed and up) with `lift_object`'s and `pickup_prinv`'s verb:
+    /// "lifting", or "removing" out of a container.
+    pub fn load_prefix(load: u8, removing: bool, locale: Locale) -> String {
+        let (en, uk) = match load {
+            4.. => ("You have extreme difficulty", "Вам надзвичайно важко"),
+            3 => ("You have much trouble", "Вам дуже важко"),
+            2 => ("You have trouble", "Вам важко"),
+            _ => ("You have a little trouble", "Вам трохи важко"),
+        };
+        match (locale, removing) {
+            (Locale::En, false) => format!("{en} lifting"),
+            (Locale::En, true) => format!("{en} removing"),
+            (Locale::Uk, false) => format!("{uk} підняти"),
+            (Locale::Uk, true) => format!("{uk} вийняти"),
+        }
+    }
+
+    /// The end of `lift_object`'s question (pickup.c:1775), with C's two
+    /// spaces, and the name it falls back to when there is no room for one.
+    pub fn lift_continue(locale: Locale) -> (&'static str, &'static str) {
+        match locale {
+            Locale::En => (".  Continue?", "something"),
+            Locale::Uk => (".  Продовжити?", "щось"),
+        }
+    }
+
+    /// C `carry_count` (pickup.c:1679): "You can only lift some of the 300
+    /// daggers lying here.", or "carry" out of the container `from`; `one`
+    /// when it is one of them.
+    pub fn can_only_lift(one: bool, what: &str, from: Option<&str>, locale: Locale) -> String {
+        match (locale, from) {
+            (Locale::En, _) => {
+                let some = if one { "one" } else { "some" };
+                match from {
+                    Some(bag) => format!("You can only carry {some} of the {what} in {bag}."),
+                    None => format!("You can only lift {some} of the {what} lying here."),
+                }
+            }
+            (Locale::Uk, Some(bag)) => {
+                let some = if one { "одне" } else { "частину" };
+                format!("Всередині ({bag}) є {what}, але ви можете понести лише {some}.")
+            }
+            (Locale::Uk, None) => {
+                let some = if one { "одне" } else { "частину" };
+                format!("Тут є {what}, але ви можете підняти лише {some}.")
+            }
+        }
+    }
+
+    /// C `carry_count` (pickup.c:1696): "There are 300 daggers here, but you
+    /// cannot lift any more.", or, to a hero with nothing (`empty_handed`), "it
+    /// is too heavy for you to lift". `plural` is C `is_plural(obj)`.
+    pub fn cannot_lift(
+        what: &str,
+        plural: bool,
+        from: Option<&str>,
+        empty_handed: bool,
+        locale: Locale,
+    ) -> String {
+        if locale == Locale::Uk {
+            let place = from.map_or("Тут".into(), |bag| format!("Всередині ({bag})"));
+            let why = match (empty_handed, plural) {
+                (false, _) => "ви більше нічого не подужаєте",
+                (true, false) => "це для вас заважко",
+                (true, true) => "навіть одне для вас заважке",
+            };
+            return format!("{place} є {what}, але {why}.");
+        }
+        let place = from.map_or("here".into(), |bag| format!("in {bag}"));
+        let verb = if from.is_some() { "carry" } else { "lift" };
+        let why = match (empty_handed, plural) {
+            (false, _) => format!("you cannot {verb} any more"),
+            (true, false) => format!("it is too heavy for you to {verb}"),
+            (true, true) => format!("even one is too heavy for you to {verb}"),
+        };
+        let are = otense(plural, "are");
+        format!("There {are} {what} {place}, but {why}.")
+    }
+
+    /// C `lift_object` (pickup.c:1749): all 52 letters are in use. `gold`: some
+    /// lies with the object, and it needs no letter.
+    pub fn knapsack_full(gold: bool, locale: Locale) -> &'static str {
+        match (locale, gold) {
+            (Locale::En, false) => "Your knapsack cannot accommodate any more items.",
+            (Locale::En, true) => "Your knapsack cannot accommodate any more items (except gold).",
+            (Locale::Uk, false) => "Ваш рюкзак більше нічого не вмістить.",
+            (Locale::Uk, true) => "Ваш рюкзак більше нічого не вмістить (крім золота).",
+        }
+    }
+
+    /// C `lift_object` (pickup.c:1731), for a loadstone beyond the 52 letters.
+    pub fn too_much_to_pick_up(what: &str, one: bool, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let another = if one { "another" } else { "more" };
+                format!("You are carrying too much stuff to pick up {another} {what}.")
+            }
+            Locale::Uk => format!("Ви несете забагато речей, щоб підняти ще й {what}."),
+        }
+    }
+
+    /// C `lift_object` (pickup.c:1714), for a boulder in Sokoban, with a
+    /// humanoid's `body_part(HAND)`.
+    pub fn cannot_get_hands_around(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You cannot get your hand around this {what}."),
+            Locale::Uk => format!("Ви не можете обхопити це рукою: {what}."),
+        }
+    }
+
+    /// C `pickup_object` (pickup.c:1854): the scroll of scare monster picked up
+    /// once too often.
+    pub fn scroll_turns_to_dust(quan: u32, locale: Locale) -> &'static str {
+        match (locale, quan) {
+            (Locale::En, 1) => "The scroll turns to dust as you pick it up.",
+            (Locale::En, _) => "The scrolls turn to dust as you pick them up.",
+            (Locale::Uk, 1) => "Сувій розсипається на порох, щойно ви його піднімаєте.",
+            (Locale::Uk, _) => "Сувої розсипаються на порох, щойно ви їх піднімаєте.",
+        }
+    }
+
+    /// C `fatal_corpse_mistake` (pickup.c:295): `what` is the corpse with its
+    /// article.
+    pub fn touching_is_fatal(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Touching {what} is a fatal mistake."),
+            Locale::Uk => format!("Торкнутися голіруч ({what}) — фатальна помилка."),
         }
     }
 }
