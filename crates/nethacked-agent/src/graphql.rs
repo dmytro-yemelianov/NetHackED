@@ -2,7 +2,7 @@
 
 use crate::naming::{DiscoveryRow, InventoryRow};
 use crate::observation::{GameObservation, TileInspection};
-use crate::{parse_character, render_ascii_map, ActionArgs, AgentSession};
+use crate::{commands::whole_square, parse_character, render_ascii_map, ActionArgs, AgentSession};
 use async_graphql::{Context, EmptySubscription, Object, Schema, SimpleObject};
 use nethacked_data::roles::CharacterConfig;
 use nethacked_data::ruleset::Ruleset;
@@ -418,11 +418,12 @@ impl MutationRoot {
         require_mutation_auth(ctx)?;
         let state = ctx.data_unchecked::<AppState>();
 
+        let target = whole_square(&action, target_x, target_y, ("targetX", "targetY"))?;
         let args = ActionArgs {
             index,
             expected_item: crate::commands::m3::item_token(expected_item.as_ref().map(|j| &j.0))?,
             direction,
-            target: target_x.zip(target_y),
+            target,
             text,
             player: None,
         };

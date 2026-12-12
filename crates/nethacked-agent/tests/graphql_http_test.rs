@@ -110,3 +110,27 @@ async fn step_action_readies_a_carried_index() {
         "{body}"
     );
 }
+
+/// As `call_floor_takes_a_whole_position_or_none` (m4_commands.rs): half a
+/// position is an error, a whole one or none goes through.
+#[tokio::test]
+async fn call_floor_takes_a_whole_position_or_none() {
+    let schema = create_schema(AppState::new(42).unwrap());
+    let run = |args: &'static str| {
+        let q = format!(
+            r#"mutation {{ stepAction(action: "call_floor", text: "odd" {args}) {{ success }} }}"#
+        );
+        let schema = schema.clone();
+        async move { schema.execute(q).await }
+    };
+    for half in ["targetX: 14", "targetY: 9"] {
+        let res = run(half).await;
+        assert!(
+            res.errors.iter().any(|e| e.message.contains("go together")),
+            "{half}: {:?}",
+            res.errors
+        );
+    }
+    assert!(run("targetX: 14, targetY: 9").await.is_ok());
+    assert!(run("").await.is_ok());
+}
