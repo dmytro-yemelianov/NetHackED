@@ -284,6 +284,21 @@ Part 2: the same review of `d4aab6d..b6d4be0` (discoveries and naming, identific
 | GR2-30 | crates/nethacked-i18n/data/looks/wand.uk.tsv:1 | The wand looks "forked", "spiked" and "jeweled" have no Ukrainian word; the test skips C's nameless rows | low | fixed (8076082) |
 | GR2-31 | web/js/game.js:601 | Three rows of the tournament table cover 4 of its 7 columns | low | fixed (60829c1) |
 
+## Gate 3 review of M4 (GR3)
+
+Part 1: an Opus find-then-refute review of `b6d4be0..5c8e6dd` (the player's commands A2 and A1, the repairs of GR2), 2026-12-12. 9 findings: 8 confirmed (one high), 1 refuted (answers given all at once lose C's lines: the contract of `command` since M1).
+
+| ID | Where | What | Severity | Status |
+|---|---|---|---|---|
+| GR3-1 | crates/nethacked-agent/src/arms/stacks.rs:129 | `#adjust` with a count on a stack that cannot be split (cursed loadstones, a welded weapon) asks "Split 1 to what"; C asks "Adjust letter to what" (invent.c:2075) | medium | open: A5 |
+| GR3-2 | crates/nethacked-agent/src/getobj.rs:229 | The item prompt lists the overflow letter `#` first; C sorts by `invletter_value`, `#` last (invent.c:1861) | low | open: A5 |
+| GR3-3 | crates/nethacked-agent/src/arms/stacks.rs:33 | `,` on stairs, an altar or an open door with no object says "There is nothing here to pick up."; C has a line for each (hack.c:3839-3843) | low | open: A5 |
+| GR3-4 | crates/nethacked-sim/src/invent/adjust.rs:98 | A part of a stack of troll corpses is offered its own letter; C's `mergable` refuses revivers (invent.c:4443) | low | open: repair stacks |
+| GR3-5 | crates/nethacked-agent/src/menus/objlist.rs:106 | "unpaid, 1 zorkmids"; C's `currency(1)` is "zorkmid" | low | open: repair stacks |
+| GR3-6 | crates/nethacked-sim/src/identify/by_quaff.rs:153 | A cursed potion of levitation on the up stairs of level 1 ends the game without C's "Still climb?" (do.c:1330). New with the repair of GR2-12, never released | high | open: repair stacks |
+| GR3-7 | crates/nethacked-sim/src/combat.rs:208 | A thrown missile that kills names a monster the hero cannot spot; C says "it" (mon.c:3503). The wand's two lines (actions/wand/effects.rs:197) do the same | medium | open: repair stacks |
+| GR3-8 | crates/nethacked-agent/src/naming.rs:237 | The purse's row reaches the clients with `class: null` | low | open: A5 |
+
 ## Oracle limits (not bugs)
 
 | ID | Scenario | Limit |

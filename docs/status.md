@@ -69,15 +69,16 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | A1 | agent | Opus | done | a74356b | `C`, `#name`, `\`, the backtick, `I`; the trace `naming` replayed through the commands |
 | A2 | agent | Opus | done | ff85fa9 | the menus of `,`, counts for `d`, `#adjust`; `query_category` and `query_objlist` for every menu |
 | A3 | names | Sonnet | done | 0741281 | every client shows the engine's names; the discoveries rows carry `ObjIdx`; new MCP, JSON-RPC, GraphQL and wasm reads |
-| T1 | terminal | Sonnet | running |  | batch Frontends |
-| W1 | browser | Sonnet | running |  | batch Frontends |
-| A5 | agent | Opus | running |  | batch Purse: `$` in the commands, farlook by `look_at_object` |
+| T1 | terminal | Sonnet | done | 2c3710e, 1264e31 | `menus/window.rs` (C `process_menu_window`), the lists in the terminal |
+| W1 | browser | Sonnet | done | 6254198 | the lists in the browser, touch controls on a phone |
+| A5 | agent | Opus | running |  | batch Purse: `$` in the commands, farlook by `look_at_object`; then GR3-1, 2, 3, 8 |
 | Y1 | stacks | Sonnet | done | 4533a0d | 237 looks and 14 Japanese names in Ukrainian; a test keeps every look and name with a word; 17 doubtful words in the report for the owner |
 | Z1 | sim | Sonnet | running |  | batch Cleanup (Z1→T19): old generator, leftovers, the list of T17 |
 | T16 | tools | Sonnet | done | 9b80ae6 | the shape check before every commit (0.2 s), second step of check-all |
 | T17 | tools | Sonnet | done | a9be33a | `find-data-copies.py`: 21 hand-written copies, none false; Z1 cleans, then a step of check-all |
 | T18 | tools | Sonnet | done | ff0b131 | `clean_targets.py`: deletes the build directory of a merged, clean, idle lane |
 | T19 | sim | Sonnet | running |  | `question.rs` and `actions/mod.rs` by family; after Z1 |
+| GR3-a | stacks | Opus | running |  | batch Repair; GR3-4 to 7 |
 | Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
 | V | orchestrator |  | todo |  | release v0.7.0 |
