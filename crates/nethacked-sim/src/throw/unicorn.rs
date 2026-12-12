@@ -143,23 +143,23 @@ impl SimulationWorld {
     }
 
     /// `rloc(mon, RLOC_MSG)`: the monster goes to a random place, and the hero
-    /// is told what she sees of it.
+    /// is told what she sees of it. What she spots and senses of its leaving
+    /// is judged before it goes.
     // C: part of `rloc_to_core` (teleport.c)
     fn rloc_with_message(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        let from = self.arena.actors[mon].coord;
-        let seen = self.canspotmon(&self.arena.actors[mon]);
-        let who = self.mon_nam(&self.arena.actors[mon]);
+        let leaving = &self.arena.actors[mon];
+        let (from, who) = (leaving.coord, self.mon_nam(leaving));
+        let (seen, sensed) = (self.canspotmon(leaving), self.sensemon(leaving));
         let mut moved = Vec::new();
         self.teleport_theft_attacker(mon, &mut moved);
-        let actor = &self.arena.actors[mon];
-        let to = actor.coord;
+        let to = self.arena.actors[mon].coord;
         if to == from {
             return;
         }
         let here = self.hero_coord();
         // C couldsee, as far as the engine's hero sees
         let fov = nethacked_dungeon::compute_fov(&self.level, here, BOLT_LIM as usize);
-        let telemsg = seen && (fov.contains(&to) || self.sensemon(actor));
+        let telemsg = seen && (fov.contains(&to) || sensed);
         if seen && !telemsg {
             say(events, &Messages::teleports_away(&who, self.locale));
         }
@@ -178,6 +178,8 @@ impl SimulationWorld {
         };
         // not modelled: u.ustuck teleports with the hero; what a shopkeeper
         // or a trapped monster does next (M5)
+        // C asks couldsee or sensemon of the new place again for the first line;
+        // one of them holds for a monster she spots there
         let line = if telemsg {
             Messages::teleports_in_sight(&who, place, self.locale)
         } else {

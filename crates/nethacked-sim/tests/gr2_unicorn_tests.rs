@@ -209,3 +209,42 @@ fn a_rock_skips_over_an_eel_she_does_not_see() {
         assert_eq!(over, (!dark).then_some(&want), "{said:?}");
     }
 }
+
+// ---- GR2-22: telepathy is judged before the unicorn leaves ----
+
+/// What she is told when the unicorn next to her goes to `to`, out of her
+/// sight, and she wears a helm of `helm`.
+fn leaves_to(helm: K, to: (usize, usize)) -> Vec<String> {
+    let (mut w, mon) = unicorn(1);
+    for (x, y) in (1..79).flat_map(|x| (0..21).map(move |y| (x, y))) {
+        let room = (8..=12).contains(&x) && (3..=7).contains(&y);
+        let tile = if room || (x, y) == to {
+            Tile::Room
+        } else {
+            Tile::Stone
+        };
+        w.level.set_tile(Coord::new_unchecked(x, y), tile);
+    }
+    let helm = carry(&mut w, helm, Buc::Uncursed);
+    w.setworn(Some(helm), WornMask::W_ARMH);
+    let ruby = carry(&mut w, K::RUBY, Buc::Uncursed);
+    // the gift of a gem she knows nothing about draws nothing; then rnd(79)
+    // and rn2(21) of rloc
+    w.attach_raw(vec![to.0 as u64 - 1, to.1 as u64]);
+    let said = throw_east(&mut w, ruby);
+    let at = Coord::new_unchecked(to.0, to.1);
+    assert_eq!(w.arena.actors[mon].coord, at);
+    said[2..].to_vec()
+}
+
+// C: teleport.c rloc_to_core
+#[test]
+fn a_telepath_is_not_told_what_she_senses_to_vanish() {
+    let gone = "The gray unicorn vanishes!";
+    assert_eq!(leaves_to(K::HELMET, (40, 15)), [gone]);
+    // the helm senses it at 1 square, not at 31
+    assert!(leaves_to(K::HELM_OF_TELEPATHY, (40, 15)).is_empty());
+    // and behind stone, within 8 squares, it does
+    let back = "The gray unicorn vanishes and reappears close by.";
+    assert_eq!(leaves_to(K::HELM_OF_TELEPATHY, (15, 5)), [back]);
+}
