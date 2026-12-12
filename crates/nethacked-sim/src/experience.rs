@@ -7,7 +7,7 @@ use nethacked_core::branch::exit_branch;
 use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE, FROMRACE, INTRINSIC};
 use nethacked_data::roles::{rank_of, role_stats, Advance, LevelAbility};
 use nethacked_data::Prop;
-use nethacked_data::RaceId;
+use nethacked_data::{RaceId, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_types::{BranchCoord, BranchId, Buc, LARGEST_INT, MAXULEV};
 
@@ -32,7 +32,7 @@ impl SimulationWorld {
     pub fn hero_female(&self) -> bool {
         let female = self.arena.actors.get(self.player_id).and_then(|p| p.sex)
             == Some(nethacked_arena::ActorSex::Female);
-        female || self.role_name.eq_ignore_ascii_case("valkyrie")
+        female || self.role_is(RoleId::Valkyrie)
     }
 
     /// C `u_init_misc`: `newhp()` and `newpw()` at level 0 and the level-1
@@ -47,7 +47,7 @@ impl SimulationWorld {
         self.adjabil_into(0, 1, &mut Vec::new());
         // C u_init.c: the Monk learns her starting book's spell (ini_inv(
         // M_spell[rn2(90) / 30])); Rust has no such spell kind yet.
-        let monk = self.role_name.eq_ignore_ascii_case("monk");
+        let monk = self.role_is(RoleId::Monk);
         if !self.known_spells.is_empty() || monk {
             pw = pw.max(SPELL_LEV_PW_1);
         }
@@ -115,10 +115,12 @@ impl SimulationWorld {
                 (r.hirnd + c.hirnd, r.hifix + c.hifix)
             };
             let en = self.rn1((self.acurr(Attr::Wis) / 2 + rnd) as u32, fix);
-            match self.role_name.to_ascii_lowercase().as_str() {
-                "priest" | "wizard" => 2 * en,
-                "healer" | "knight" => (3 * en) / 2,
-                "barbarian" | "valkyrie" => (3 * en) / 4,
+            // C exper.c enermod; Priest is not an engine role (`RoleId`) yet
+            match self.role_id {
+                _ if self.role_named("Priest") => 2 * en,
+                Some(RoleId::Wizard) => 2 * en,
+                Some(RoleId::Healer | RoleId::Knight) => (3 * en) / 2,
+                Some(RoleId::Barbarian | RoleId::Valkyrie) => (3 * en) / 4,
                 _ => en,
             }
         };

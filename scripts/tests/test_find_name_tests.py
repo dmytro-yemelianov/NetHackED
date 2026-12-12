@@ -57,6 +57,11 @@ class NameTests(unittest.TestCase):
         self.assertEqual(self.one('fn f(name: &str) -> bool { matches!(name, "cram ration" | "K-ration") }'),
                          [("a.rs", "f", "match")])
 
+    def test_a_set_of_names_asked_for_one_name(self):
+        self.assertEqual(self.one('fn f(a: &A, set: &S) -> bool { set.contains(&a.name.to_lowercase()) }'),
+                         [("a.rs", "f", "member")])
+        self.assertEqual(self.one('fn f(a: &A, set: &S) -> bool { set.contains(&a.id) }'), [])
+
     def test_word_list_with_any(self):
         self.assertEqual(self.one('fn f(name: &str) -> bool { ["ant", "orc"].iter().any(|k| name.contains(k)) }'),
                          [("a.rs", "f", "contains")])
@@ -67,12 +72,17 @@ class NameTests(unittest.TestCase):
         self.assertEqual(self.one('fn f(it: Option<&I>) -> bool {\n let n = it.map_or("", |i| i.name.as_str());\n n == "x"\n}'),
                          [("a.rs", "f", "eq")])
 
+    def test_a_lowered_str_parameter_counts(self):
+        self.assertEqual(self.one('fn f(pot_a: &str) -> bool {\n let a = pot_a.to_lowercase();\n a.contains("healing")\n}'),
+                         [("a.rs", "f", "contains")])
+        self.assertEqual(self.one('fn f(n: u32) -> bool {\n let a = n.to_lowercase();\n a.contains("healing")\n}'), [])
+
     def test_one_finding_per_function(self):
         self.assertEqual(self.one('fn f(a: &A) -> bool { a.name == "x" || a.name.contains("y") }'), [("a.rs", "f", "contains/eq")])
 
     def test_not_a_name_test(self):
         self.assertEqual(self.one('fn f(a: &A, b: &A) -> bool { a.kind == "x" || a.name.len() > 3 || a.name == b.name '
-                                  '|| LIST.contains(&a.name) || action_name == "go" }'), [])
+                                  '|| LIST.contains(&a.kind) || action_name == "go" }'), [])
 
     def test_exception_tests(self):
         body = '#[cfg(test)]\nmod tests {\n fn f(a: &A) -> bool { a.name == "x" }\n}\n'

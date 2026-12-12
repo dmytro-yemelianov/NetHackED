@@ -108,19 +108,6 @@ pub fn can_detect_monster(
     }
 }
 
-/// Check if a monster has a conscious mind detectable by telepathy.
-/// Mindless creatures in NetHack (undead, golems, non-thinking entities) cannot be sensed via telepathy.
-pub fn monster_has_mind(species_name: &str) -> bool {
-    let lower = species_name.to_lowercase();
-    let mindless = lower.contains("skeleton")
-        || lower.contains("zombie")
-        || lower.contains("golem")
-        || lower.contains("lich")
-        || lower.contains("ghost")
-        || lower.contains("shade");
-    !mindless
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -169,25 +169,6 @@ pub fn recharge_wand(
     RechargeResult::Success(WandCharges { charges, recharges })
 }
 
-/// Die size `k` of `wand_explode` damage by wand name (`read.c:2414-2440`):
-/// wishing 12; cancellation/death/polymorph/undead turning 10; cold/fire/lightning/
-/// magic missile 8; nothing 4; every other wand 6.
-pub fn wand_explode_die_size(wand_name: &str) -> u32 {
-    const K10: [&str; 4] = ["cancellation", "death", "polymorph", "undead turning"];
-    const K8: [&str; 4] = ["cold", "fire", "lightning", "magic missile"];
-    if wand_name.contains("wishing") {
-        12
-    } else if K10.iter().any(|k| wand_name.contains(k)) {
-        10
-    } else if K8.iter().any(|k| wand_name.contains(k)) {
-        8
-    } else if wand_name.contains("nothing") {
-        4
-    } else {
-        6
-    }
-}
-
 /// Number of damage dice of `wand_explode` (`read.c:2420-2423`): `n = spe + chg`,
 /// at least 2. `chg` is `rnd(lim)` when overcharging (a 0 `chg` means 2 in C for
 /// zap/engrave; callers here pass the recharge value, at least 1). Damage is `d(n, k)`.
@@ -349,13 +330,8 @@ mod tests {
     }
 
     #[test]
-    fn test_wand_explode_dice_and_size() {
-        // read.c:2420-2445
-        assert_eq!(wand_explode_die_size("wand of wishing"), 12);
-        assert_eq!(wand_explode_die_size("wand of death"), 10);
-        assert_eq!(wand_explode_die_size("wand of fire"), 8);
-        assert_eq!(wand_explode_die_size("wand of nothing"), 4);
-        assert_eq!(wand_explode_die_size("wand of digging"), 6);
+    fn test_wand_explode_dice() {
+        // read.c:2420-2423; the die size is `nethacked_data::wand_explode_die_size`
         assert_eq!(wand_explode_dice(0, 1), 2);
         assert_eq!(wand_explode_dice(-1, 1), 2);
         assert_eq!(wand_explode_dice(5, 3), 8);

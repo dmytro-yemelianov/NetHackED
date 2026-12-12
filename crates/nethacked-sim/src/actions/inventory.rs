@@ -237,6 +237,22 @@ impl SimulationWorld {
         events
     }
 
+    /// Whether `Apply` lights or snuffs this item: the lamps, the candles and the candelabrum
+    /// (C apply.c doapply, light.c).
+    pub fn is_lightable(&self, item: &nethacked_arena::ItemRecord) -> bool {
+        matches!(
+            self.otyp_of(item),
+            Some(
+                K::OIL_LAMP
+                    | K::MAGIC_LAMP
+                    | K::BRASS_LANTERN
+                    | K::TALLOW_CANDLE
+                    | K::WAX_CANDLE
+                    | K::CANDELABRUM_OF_INVOCATION
+            )
+        )
+    }
+
     pub(crate) fn handle_apply(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let carried = self.invent();

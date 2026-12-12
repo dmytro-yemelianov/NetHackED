@@ -362,7 +362,7 @@ fn main() {
                 sim.arena
                     .items
                     .get(id)
-                    .map(|it| it.name.contains("candle"))
+                    .map(|it| sim.otyp_of(it) == Some(ItemKindId::WAX_CANDLE))
                     .unwrap_or(false)
             })
             .unwrap();

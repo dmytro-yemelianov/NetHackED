@@ -1132,7 +1132,7 @@ impl SimulationWorld {
             self.arena
                 .items
                 .get(iid)
-                .filter(|it| it.name.eq_ignore_ascii_case("luckstone"))
+                .filter(|it| self.otyp_of(it) == Some(ItemKindId::LUCKSTONE))
                 .map(|it| it.buc)
         });
         self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);

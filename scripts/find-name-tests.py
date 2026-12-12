@@ -13,6 +13,7 @@ name ending `_name`, or a variable bound in the same function from one by `to_lo
 
   contains      `.contains(` `.starts_with(` `.ends_with(` on a name (a word list with `any` ends here)
   eq            `== "text"`, `!= "text"`, `.eq_ignore_ascii_case(` on a name
+  member        `LIST.contains(&<name>)`, a set or list of names asked for one name
   match         `match <name> {`, `match (<name>, ..) {`, `matches!(<name>, ..)`
 
 Not findings: text a player or a client typed (the wish, search, commands: the folders and files in
@@ -93,11 +94,16 @@ def scan(code, rel, text):
     for (start, fname), end in zip(spans, ends):
         body = code[start:end]
         aliases = set()
+        sig = body.split("{", 1)[0]
+        params = set(re.findall(r"\b([a-z_]\w*)\s*:\s*&(?:'\w+\s+)?str\b", sig))
         for m in LET_RE.finditer(body):
             rhs = body[m.end():m.end() + 160].split(";")[0]
             nm = name_re(aliases).match(rhs.lstrip())
             hit = name_re(aliases).search(rhs)
-            if hit and "format!" not in rhs and re.search(r"to_lowercase|as_str|to_ascii_lowercase|map_or", rhs):
+            lowered = re.match(r"\s*([a-z_]\w*)\s*\.\s*to_(?:ascii_)?lowercase\s*\(\s*\)\s*$", rhs)
+            if lowered and lowered.group(1) in params:
+                aliases.add(m.group(1))  # a lower-cased &str parameter: the text of some name
+            elif hit and "format!" not in rhs and re.search(r"to_lowercase|as_str|to_ascii_lowercase|map_or", rhs):
                 aliases.add(m.group(1))
         rx = name_re(aliases)
         for m in rx.finditer(body):
@@ -115,6 +121,8 @@ def scan(code, rel, text):
                 form = "match"
             elif re.search(r'"\s*[!=]=\s*&?\s*$', before):
                 form = "eq"
+            elif re.search(r"\.\s*contains(?:_key)?\s*\(\s*&?\s*$", before) and re.match(r"\s*\)", after):
+                form = "member"  # a set or a list of names asked for this one
             elif re.search(r"(?:\bmatch\s*\(|\bmatches!\s*\()[^{};]*$", before) and re.match(r"\s*[,)]", after):
                 form = "match"
             if not form:

@@ -4,7 +4,7 @@
 //! in `turns.rs`.
 
 use nethacked_core::inventory::EncumbranceTier as Cap;
-use nethacked_data::Prop;
+use nethacked_data::{Prop, RoleId};
 use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
 
@@ -152,7 +152,7 @@ impl SimulationWorld {
     // C: allmain.c regen_pw
     fn regen_pw(&mut self, wtcap: Cap, events: &mut Vec<GameEvent>) {
         let level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
-        let wizard = self.role_name.eq_ignore_ascii_case("wizard");
+        let wizard = self.role_is(RoleId::Wizard);
         let period = u64::from((MAXULEV + 8 - level.min(MAXULEV)) * if wizard { 3 } else { 4 } / 6);
         let due = wtcap < Cap::Stressed && self.scheduler.turn % period == 0;
         if self.player_pw >= self.player_max_pw || !(due || self.energy_regeneration()) {

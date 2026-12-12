@@ -191,11 +191,6 @@ pub fn try_zap_with_survivor<E>(
             None => session.ruleset.item(&wand.name),
         };
         let resolved_id = definition.and_then(|def| def.id);
-        let effect_name = if wand.definition.is_some() {
-            definition.map(|def| def.name.clone())
-        } else {
-            None
-        };
         // The source signed charge law (zap.c:2514-2522) applies to every
         // valid wand only on the production routes, where the algorithm
         // samples the wrest draw itself; false on every other port.
@@ -280,14 +275,14 @@ pub fn try_zap_with_survivor<E>(
         } else {
             None
         };
-        let (wand_name, post_charge) = if let Some(charge) = charge {
+        let post_charge = if let Some(charge) = charge {
             match charge {
                 nethacked_core::artifacts_wands::WandChargeAttempt::Ready { spe, wrested } => {
                     survivor = Some(wid);
                     if wrested {
                         events.extend(message("You wrest one last charge from the worn-out wand."));
                     }
-                    (effect_name.unwrap_or(wand.name), spe)
+                    spe
                 }
                 nethacked_core::artifacts_wands::WandChargeAttempt::Unzappable { spe } => {
                     if spe < 0 {
@@ -306,7 +301,7 @@ pub fn try_zap_with_survivor<E>(
             };
             objects.spend_positive_charge(wid, spe)?;
             survivor = Some(wid);
-            (effect_name.unwrap_or(wand.name), spe)
+            spe
         } else {
             events.extend(message(nethacked_i18n::Messages::wand_empty(
                 session.locale,
@@ -356,7 +351,7 @@ pub fn try_zap_with_survivor<E>(
             clock.hero_act()?;
             return Ok(());
         }
-        if wand_name.contains("secret door") {
+        if resolved_id == Some(ItemKindId::WAN_SECRET_DOOR_DETECTION) {
             let mut revealed = 0;
             for dy in -3..=3 {
                 for dx in -3..=3 {
@@ -385,7 +380,7 @@ pub fn try_zap_with_survivor<E>(
         let path = geography.trajectory(player.coord, dir, energy)?;
         events.push(GameEvent::BeamPropagated { path: path.clone() });
         // not modelled: the wand of digging, a ray too, for its zap_dig (M5)
-        let ray = oc_dir == Some(WandDir::Ray) && !wand_name.contains("digging");
+        let ray = oc_dir == Some(WandDir::Ray) && resolved_id != Some(ItemKindId::WAN_DIGGING);
         if ray && dir != Direction::None {
             geography.disclose(Disclosure::Ray)?;
         }
@@ -401,7 +396,7 @@ pub fn try_zap_with_survivor<E>(
         }
         for coord in hit_coords {
             let tile = geography.tile(coord)?;
-            if wand_name.contains("striking") {
+            if resolved_id == Some(ItemKindId::WAN_STRIKING) {
                 if matches!(tile, Tile::Drawbridge { .. }) {
                     let _ = nethacked_core::endgame::destroy_drawbridge();
                     geography.collapse_drawbridge(coord)?;
@@ -420,7 +415,8 @@ pub fn try_zap_with_survivor<E>(
                         session.locale,
                     )));
                 }
-            } else if wand_name.contains("cold") && matches!(tile, Tile::Pool { .. }) {
+            } else if resolved_id == Some(ItemKindId::WAN_COLD) && matches!(tile, Tile::Pool { .. })
+            {
                 geography.freeze_pool(coord)?;
                 events.extend(message(nethacked_i18n::Messages::pool_frozen(
                     session.locale,
@@ -428,18 +424,20 @@ pub fn try_zap_with_survivor<E>(
             }
             if let Some(target_id) = actors.at(coord)? {
                 if target_id != player_id {
-                    let damage = if wand_name.contains("death") {
+                    let damage = if resolved_id == Some(ItemKindId::WAN_DEATH) {
                         100
-                    } else if wand_name.contains("cold") {
+                    } else if resolved_id == Some(ItemKindId::WAN_COLD) {
                         18
                     } else {
                         12
                     };
                     if let Some(target) = actors.actor(target_id)? {
-                        if wand_name.contains("digging") || wand_name.contains("teleport") {
+                        if resolved_id == Some(ItemKindId::WAN_DIGGING)
+                            || resolved_id == Some(ItemKindId::WAN_TELEPORTATION)
+                        {
                             // not modelled: bhitm of a wand of teleportation,
                             // u_teleport_mon (M5); zap_dig has no line
-                        } else if wand_name.contains("polymorph") {
+                        } else if resolved_id == Some(ItemKindId::WAN_POLYMORPH) {
                             if !target.is_unique && !target.is_player {
                                 if let Some(def) = session
                                     .ruleset
@@ -463,7 +461,7 @@ pub fn try_zap_with_survivor<E>(
                                 damage,
                                 lethal,
                             });
-                            if wand_name.contains("striking") {
+                            if resolved_id == Some(ItemKindId::WAN_STRIKING) {
                                 geography.disclose(Disclosure::Struck(coord))?;
                             }
                         }
@@ -481,7 +479,7 @@ pub fn try_zap_with_survivor<E>(
                             &mut events,
                         )?;
                     }
-                    if !wand_name.contains("digging")
+                    if resolved_id != Some(ItemKindId::WAN_DIGGING)
                         && actors.actor(target_id)?.is_some_and(|t| !t.is_dead)
                     {
                         effects::anger(

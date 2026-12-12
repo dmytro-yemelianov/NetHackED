@@ -315,17 +315,16 @@ impl SimulationWorld {
         }
     }
 
-    /// The signature artifact of `id` (by its name).
+    /// The signature artifact of `id`: C `obj->oartifact`, the record's `artifact_id`, never
+    /// the name (a hero may `#name` a sword "Excalibur").
     fn artifact_of(&self, id: ItemId) -> Option<ArtifactKind> {
         let w = self.arena.items.get(id)?;
-        match w.name.to_lowercase().as_str() {
-            "excalibur" => Some(ArtifactKind::Excalibur),
-            "vorpal blade" => Some(ArtifactKind::VorpalBlade),
-            "mjollnir" => Some(ArtifactKind::Mjollnir),
-            "magicbane" => Some(ArtifactKind::Magicbane),
-            "the eye of the aethiopica" | "eye of the aethiopica" => {
-                Some(ArtifactKind::EyeOfTheAethiopica)
-            }
+        match w.artifact_id.as_deref()? {
+            "ART_EXCALIBUR" => Some(ArtifactKind::Excalibur),
+            "ART_VORPAL_BLADE" => Some(ArtifactKind::VorpalBlade),
+            "ART_MJOLLNIR" => Some(ArtifactKind::Mjollnir),
+            "ART_MAGICBANE" => Some(ArtifactKind::Magicbane),
+            "ART_EYE_OF_THE_AETHIOPICA" => Some(ArtifactKind::EyeOfTheAethiopica),
             _ => None,
         }
     }
@@ -397,5 +396,33 @@ impl SimulationWorld {
             self.setmangry(defender_id, events);
         }
         lethal
+    }
+}
+
+#[cfg(test)]
+mod artifact_tests {
+    use super::*;
+    use nethacked_arena::ItemLocation;
+    use nethacked_data::{create_item_record, ItemKindId};
+    use nethacked_types::Buc;
+
+    #[test]
+    fn an_artifact_is_the_record_s_artifact_not_its_name() {
+        // C asks `obj->oartifact`; a hero may #name any long sword "Excalibur"
+        let mut sim = SimulationWorld::new_with_seed(5);
+        let at = ItemLocation::CarriedBy(sim.player_id);
+        let real = sim.arena.spawn_item(create_item_record(
+            ItemKindId::ART_EXCALIBUR,
+            at.clone(),
+            Buc::Uncursed,
+        ));
+        assert_eq!(sim.artifact_of(real), Some(ArtifactKind::Excalibur));
+        let mut plain = create_item_record(ItemKindId::LONG_SWORD, at, Buc::Uncursed);
+        plain.name = "Excalibur".into();
+        let plain = sim.arena.spawn_item(plain);
+        assert_eq!(sim.artifact_of(plain), None);
+        // the real one keeps its artifact under any name
+        sim.arena.items.get_mut(real).unwrap().name = "Sir Bob's sword".into();
+        assert_eq!(sim.artifact_of(real), Some(ArtifactKind::Excalibur));
     }
 }

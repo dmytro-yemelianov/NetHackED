@@ -2274,7 +2274,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
         link: 0,
         definition: None,
         saved_monster_traits: None,
-        artifact_id: None,
+        artifact_id: Some("ART_EXCALIBUR".into()),
         name: "Excalibur".into(),
         class: ItemClass::Weapon,
         weight: 30,
@@ -2776,7 +2776,7 @@ fn test_shopkeeper_price_identification() {
 #[test]
 fn test_shop_buy_price_c_get_cost() {
     // Default CHA 10 (x4/3, shk.c:2963); a level-1 Tourist adds the x4/3 tourist surcharge
-    // (shk.c:2949); a carried dunce cap stands in for a worn one (shk.c:2947).
+    // (shk.c:2949); a dunce cap adds it only when worn (shk.c:2947 `uarmh`), not when carried.
     let mut sim = SimulationWorld::new_with_seed(42);
     let item = sim.arena.spawn_item(create_item_record(
         ItemKindId::LONG_SWORD,
@@ -2785,7 +2785,16 @@ fn test_shop_buy_price_c_get_cost() {
     ));
     sim.unpaid_items.push((item, 300));
     assert_eq!(sim.get_unpaid_cost(item), Some(400)); // BUC does not matter
-    sim.arena.items.get_mut(item).unwrap().name = "dunce cap".into();
+    let cap = sim.arena.spawn_item(create_item_record(
+        ItemKindId::DUNCE_CAP,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    ));
+    assert_eq!(sim.get_unpaid_cost(item), Some(400)); // carried, not worn
+    sim.setworn(
+        Some(cap),
+        nethacked_sim::worn::armor_mask(nethacked_core::ac::ArmorSlot::Helmet),
+    );
     assert_eq!(sim.get_unpaid_cost(item), Some(533)); // 300*16/9 = 533.3
 
     let config = CharacterConfig {

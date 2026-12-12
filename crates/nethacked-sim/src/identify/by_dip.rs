@@ -38,9 +38,10 @@ impl SimulationWorld {
             self.set_bknown(obj, useeit && !self.hallucination());
             res = true;
         }
+        let is_water = self.otyp(obj) == Some(K::POT_WATER);
         let item = &mut self.arena.items[obj];
         item.buc = new;
-        if item.class == ItemClass::Potion && item.name.contains("water") {
+        if item.class == ItemClass::Potion && is_water {
             match water {
                 WaterType::Holy => item.name = "potion of holy water".into(),
                 WaterType::Unholy => item.name = "potion of unholy water".into(),
@@ -52,24 +53,39 @@ impl SimulationWorld {
         }
     }
 
+    /// A potion that turns into another type: C sets `otyp`; here the name and, when the new
+    /// type has a C id, the definition that says what it is.
+    fn become_potion(&mut self, obj: ItemId, name: &str) {
+        let definition = self
+            .ruleset
+            .item(name)
+            .and_then(|def| def.id)
+            .map(|id| nethacked_types::ItemDefinition::Vanilla(id.c_name().to_owned()));
+        let item = &mut self.arena.items[obj];
+        item.name = name.into();
+        if definition.is_some() {
+            item.definition = definition;
+        }
+    }
+
     /// `water_damage` of a potion: false for water and for any other object.
     // C: part of `water_damage` (trap.c)
     fn water_dilutes(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: odiluted, acid that explodes, and what water does to
         // a scroll, a spellbook, a container, a towel or iron (M7)
-        let item = &self.arena.items[obj];
-        let into = if item.class != ItemClass::Potion {
+        let otyp = self.otyp(obj);
+        let into = if self.arena.items[obj].class != ItemClass::Potion {
             return false;
-        } else if item.name.contains("extra healing") {
+        } else if otyp == Some(K::POT_EXTRA_HEALING) {
             "potion of healing"
-        } else if !item.name.contains("water") {
+        } else if otyp != Some(K::POT_WATER) {
             "potion of water"
         } else {
             return false;
         };
         let ostr = self.cxname_observe(obj);
         say(events, &Messages::your_potion_dilutes(&ostr, self.locale));
-        self.arena.items[obj].name = into.into();
+        self.become_potion(obj, into);
         true
     }
 
@@ -92,7 +108,7 @@ impl SimulationWorld {
         let line = Messages::potions_mix(&names, plural, one_of, &the_other, loc);
         say(events, &line);
         self.useup(potion);
-        self.arena.items[obj].name = mixture.into();
+        self.become_potion(obj, mixture);
         let otyp = self.ruleset.item(mixture).and_then(|def| def.id);
         if otyp == Some(K::POT_WATER) && !self.hallucination() {
             say(events, Messages::mixture_bubbles(self.blind(), loc));
