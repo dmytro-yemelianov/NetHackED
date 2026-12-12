@@ -57,8 +57,9 @@ struct Around<'e> {
 }
 
 fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String> {
-    let is =
-        |line: Option<&str>, template: String| line.is_some_and(|l| matches_template(l, &template));
+    let is = |line: Option<&str>, template: String| {
+        line.is_some_and(|l| matches_template(without_the(l), without_the(&template)))
+    };
     let missile = &ObjView::plain(SENT_A, 1);
     match ev {
         GameEvent::LogMessage { text } => Some(text.clone()),
@@ -93,6 +94,12 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
 /// lookup returns an unknown name unchanged).
 const SENT_A: &str = "\u{1}";
 const SENT_B: &str = "\u{2}";
+
+/// The line without a leading "The ": C's `The()` leaves a proper name
+/// ("Sting hits the jackal.") bare, so a pairing check ignores the article.
+fn without_the(line: &str) -> &str {
+    line.strip_prefix("The ").unwrap_or(line)
+}
 
 /// True when `text` is `template` with its name placeholders filled in: the
 /// fixed parts before, between and after the names all match, in order.

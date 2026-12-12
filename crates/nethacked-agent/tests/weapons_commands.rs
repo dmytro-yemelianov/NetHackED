@@ -722,7 +722,7 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
     };
     // C tmiss says its line before the miss; thitmonst's hit line after.
     let missed = Messages::missile_misses(arrow, Some(2), "the jackal", en);
-    assert_eq!(messages_for(&[log(missed.clone()), miss], en), [missed]);
+    assert_eq!(messages_for(&[log(missed.clone()), miss.clone()], en), [missed]);
     let hits = Messages::missile_hits(arrow, None, "the jackal", ".", en);
     assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
     let killed = Messages::killed("jackal", en);
@@ -730,6 +730,16 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
         messages_for(&[hit(true), log(killed.clone())], en),
         [killed]
     );
+    // A proper name has no "The" (GR1-1): still one line, hit or miss.
+    let mut sting = ObjView::plain("long sword", 1);
+    (sting.artifact, sting.identified) = (true, true);
+    sting.oname = Some("Sting".into());
+    let missed = Messages::missile_misses(&sting, None, "the jackal", en);
+    assert!(missed.starts_with("Sting "), "{missed}");
+    assert_eq!(messages_for(&[log(missed.clone()), miss], en), [missed]);
+    let hits = Messages::missile_hits(&sting, None, "the jackal", ".", en);
+    assert!(hits.starts_with("Sting "), "{hits}");
+    assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
     // An unrelated line keeps the generic text.
     let other = "You hear a door open.".to_string();
     let lines = messages_for(&[hit(false), log(other.clone())], en);
