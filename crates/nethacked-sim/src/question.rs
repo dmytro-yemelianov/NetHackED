@@ -36,11 +36,14 @@ pub struct QuestionRow {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PendingQuestion {
     /// pickup.c `lift_object`: "You have ... lifting <it>.  Continue?" for
-    /// `count` of the floor object `item`.
+    /// `count` of the floor object `item`; `rest` is what `pickup`'s loop
+    /// picks up after it, each with its count (0: all of it).
     Lift {
         item: ItemId,
         count: u32,
         prompt: String,
+        #[serde(default)]
+        rest: Vec<(ItemId, u32)>,
     },
     /// invent.c `identify_pack`: `remaining` objects still to identify, chosen
     /// from `rows`.

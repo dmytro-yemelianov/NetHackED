@@ -1,5 +1,5 @@
-//! Picking up (card K2): what the hero can lift, what she is asked, and what
-//! a pick up says. Replays `pickup-partial`.
+//! Picking up (cards K2, K3): what the hero can lift, what she is asked, what
+//! a pick up says, and a menu's picks. Replays `pickup-partial`.
 
 #[path = "support/stacks.rs"]
 mod stacks;
@@ -331,4 +331,109 @@ fn a_bare_hand_on_a_cockatrice_corpse_is_fatal() {
         assert_eq!(said[..2], [fatal, "You turn to stone..."]);
         assert!(on_floor(&w, corpse) && w.arena.actors[w.player_id].is_dead);
     }
+}
+
+/// `,` with these picks of the menu: an object of her square and a count.
+fn some(w: &SimulationWorld, picks: &[(ItemId, u32)]) -> ActionAst {
+    let pile = w.arena.items_at_floor(HERE);
+    let index = |id| pile.iter().position(|o| *o == id).unwrap();
+    let picks = picks.iter().map(|(id, count)| (index(*id), *count));
+    ActionAst::PickUpSome {
+        picks: picks.collect(),
+    }
+}
+
+/// Three piles of her square: 3 daggers, what `heavy` weighs, and 5 arrows.
+fn three_piles(w: &mut SimulationWorld, heavy: u32) -> [ItemId; 3] {
+    let kinds = [(K::DAGGER, 3), (K::HEAVY_IRON_BALL, 1), (K::ARROW, 5)];
+    let piles = kinds.map(|(kind, quan)| floor(w, kind, quan, HERE));
+    w.arena.items[piles[1]].weight = heavy;
+    piles
+}
+
+// C: pickup.c pickup (menu_pickup), query_objlist
+#[test]
+fn picks_survive_the_index_shift() {
+    let mut w = hero();
+    let [daggers, ball, arrows] = three_piles(&mut w, 10);
+    // the order is the player's; a count over the stack is the stack
+    let picks = some(&w, &[(arrows, 0), (daggers, 2), (ball, 9)]);
+    act(&mut w, picks);
+    assert_eq!(pack(&w), [('a', 5), ('b', 2), ('c', 1)]);
+    let carried = ItemLocation::CarriedBy(w.player_id);
+    assert_eq!(w.arena.items[arrows].location, carried);
+    assert_eq!(w.arena.items[ball].location, carried);
+    assert!(on_floor(&w, daggers) && quantity(&w, daggers) == Some(1));
+}
+
+// C: pickup.c pickup, lift_object
+#[test]
+fn quit_in_the_middle_keeps_the_rest_on_the_floor() {
+    for (reply, letters) in [(Reply::Quit, "a"), (Reply::No, "ab"), (Reply::Yes, "abc")] {
+        let mut w = hero();
+        let heavy = 2 * w.hero_weight_capacity();
+        let [daggers, ball, arrows] = three_piles(&mut w, heavy);
+        let turn = w.scheduler.turn;
+        let picks = some(&w, &[(daggers, 0), (ball, 0), (arrows, 0)]);
+        act(&mut w, picks);
+        assert!(asked(&w).unwrap().contains(" lifting "));
+        assert_eq!((pack(&w).len(), w.scheduler.turn), (1, turn));
+        // the picks behind the question are saved with it
+        let saved = serde_json::to_string(&w).unwrap();
+        let mut w: SimulationWorld = serde_json::from_str(&saved).unwrap();
+        act(&mut w, ActionAst::Answer(reply.clone()));
+        let pack: String = pack(&w).iter().map(|(letter, _)| *letter).collect();
+        assert_eq!(pack, letters, "{reply:?}");
+        assert_eq!(on_floor(&w, ball), reply != Reply::Yes);
+        assert_eq!(on_floor(&w, arrows), reply == Reply::Quit);
+        // one move, which is more turns under the load she has then
+        let turns = w.scheduler.turn - turn;
+        assert!(turns == 1 || reply == Reply::Yes && turns > 1, "{turns}");
+        assert_eq!(asked(&w), None);
+    }
+}
+
+// C: hack.c dopickup (ECMD_TIME once), pickup.c pickup_prinv
+#[test]
+fn a_list_takes_one_turn() {
+    let mut w = hero();
+    let piles = three_piles(&mut w, 1);
+    let turn = w.scheduler.turn;
+    let picks = some(&w, &piles.map(|id| (id, 0)));
+    assert_eq!(act(&mut w, picks).len(), 3);
+    assert_eq!(w.scheduler.turn, turn + 1);
+
+    let mut w = hero();
+    let ball = carry(&mut w, K::HEAVY_IRON_BALL, 1);
+    w.arena.items[ball].weight = w.hero_weight_capacity() - 5;
+    let piles = three_piles(&mut w, 1);
+    let picks = some(&w, &piles.map(|id| (id, 0)));
+    let said = act(&mut w, picks);
+    // the list changes her load once, and says so once
+    let trouble = said.iter().filter(|l| l.contains(" trouble lifting "));
+    assert_eq!(trouble.count(), 1, "{said:?}");
+    let slower = said
+        .iter()
+        .filter(|l| l.contains("Your movements are slowed"));
+    assert_eq!(slower.count(), 1, "{said:?}");
+}
+
+#[test]
+fn an_index_out_of_range_takes_no_time() {
+    let nothing = "There is nothing here to pick up.";
+    for (picks, line) in [
+        (vec![(0, 0), (3, 0)], vec![nothing]),
+        (vec![(usize::MAX, 1)], vec![nothing]),
+        (vec![], vec![]),
+    ] {
+        let mut w = hero();
+        let piles = three_piles(&mut w, 10);
+        let (turn, energy) = (w.scheduler.turn, w.scheduler.hero_energy);
+        assert_eq!(act(&mut w, ActionAst::PickUpSome { picks }), line);
+        assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), (turn, energy));
+        assert!(piles.iter().all(|id| on_floor(&w, *id)) && w.invent().is_empty());
+    }
+    let mut w = hero();
+    let none = ActionAst::PickUpSome { picks: vec![] };
+    assert_eq!(act(&mut w, none), [nothing]);
 }

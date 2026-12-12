@@ -31,31 +31,78 @@ pub enum Pickup {
 }
 
 impl SimulationWorld {
-    /// `,`: picks up the object [`Self::next_pickup`] chooses.
-    // C: hack.c dopickup; pickup.c pickup
+    /// `,` without a menu's picks: the object [`Self::next_pickup`] chooses,
+    /// until the frontends show C's menu (A2).
+    // C: hack.c dopickup
     pub(crate) fn dopickup(&mut self, events: &mut Vec<GameEvent>) {
+        let picks = self.next_pickup().map(|obj| (obj, 0));
+        self.pickup(picks.into_iter().collect(), events);
+    }
+
+    /// `,` with the picks of a menu: each is an index into the pile (the order
+    /// of `items_at_floor`) and a count, 0 for all of it. A menu gives each
+    /// object once, and nothing that is not there: an index out of range
+    /// refuses the list.
+    // C: hack.c dopickup; pickup.c query_objlist
+    pub(crate) fn dopickup_some(&mut self, picks: &[(usize, u32)], events: &mut Vec<GameEvent>) {
+        let pile = self.arena.items_at_floor(self.hero_coord());
+        let mut list: Vec<(ItemId, u32)> = Vec::new();
+        for (index, count) in picks {
+            let Some(&obj) = pile.get(*index) else {
+                return say(events, Messages::nothing_to_pickup(self.locale));
+            };
+            if !list.iter().any(|(listed, _)| *listed == obj) {
+                list.push((obj, (*count).min(self.arena.items[obj].quantity)));
+            }
+        }
+        if list.is_empty() && !pile.is_empty() {
+            return; // C n == 0: nothing was chosen, and no time passes
+        }
+        self.pickup(list, events);
+    }
+
+    /// Picks up the objects of `picks`, in this order. Not modelled: the menu
+    /// itself (A2), the class questions of the old style interface (the engine
+    /// has no `menustyle`), autopickup and `n_or_more`'s menu, an engulfer's
+    /// belongings (M5), `notake` and `hideunder` (M7).
+    // C: hack.c dopickup; pickup.c pickup
+    fn pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
         // C pickup_checks takes no time
-        let Some(obj) = self.next_pickup() else {
-            say(events, Messages::nothing_to_pickup(self.locale));
-            return;
-        };
+        if picks.is_empty() {
+            return say(events, Messages::nothing_to_pickup(self.locale));
+        }
         if let Some(line) = self.cannot_reach_floor_line() {
-            say(events, &line);
-            return;
+            return say(events, &line);
         }
         self.pickup_encumbrance = 0; // for pickup_prinv
         self.reset_justpicked();
-        let res = self.pickup_object(obj, 0, events);
-        self.pickup_done(res, events);
+        self.menu_pickup(picks, events);
     }
 
-    /// The end of C `pickup` ("pickupdone:"), and the move it takes whether or
-    /// not it got anything. A question puts it off until the answer.
+    /// C's loop over the picks, and the end of the command. A question waits
+    /// with the picks behind it, and its answer comes back here.
     // C: pickup.c pickup
-    fn pickup_done(&mut self, res: Pickup, events: &mut Vec<GameEvent>) {
-        if res == Pickup::Asked {
-            return;
+    fn menu_pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
+        let mut picks = picks.into_iter();
+        while let Some((obj, count)) = picks.next() {
+            match self.pickup_object(obj, count, events) {
+                Pickup::Nothing | Pickup::Taken => {}
+                Pickup::Stop => break, // can't continue
+                Pickup::Asked => {
+                    if let Some(PendingQuestion::Lift { rest, .. }) = &mut self.pending {
+                        *rest = picks.collect();
+                    }
+                    return;
+                }
+            }
         }
+        self.pickup_done(events);
+    }
+
+    /// The end of C `pickup` ("pickupdone:"), and the one move that the whole
+    /// list takes, whether or not it got anything.
+    // C: pickup.c pickup
+    fn pickup_done(&mut self, events: &mut Vec<GameEvent>) {
         self.pickup_encumbrance = 0;
         self.encumber_msg(events); // C: allmain.c moveloop_core
         self.scheduler.hero_act(NORMAL_SPEED);
@@ -161,11 +208,11 @@ impl SimulationWorld {
                 Pickup::Taken
             }
             Lift::Ask { count, prompt } => {
-                let item = obj;
                 self.pending = Some(PendingQuestion::Lift {
-                    item,
+                    item: obj,
                     count,
                     prompt,
+                    rest: Vec::new(),
                 });
                 Pickup::Asked
             }
@@ -182,14 +229,15 @@ impl SimulationWorld {
         }
     }
 
-    /// The answer to [`PendingQuestion::Lift`]: `y` lifts it, `n` leaves it and
-    /// `q` ends the command. The move it took passes now.
+    /// The answer to [`PendingQuestion::Lift`]: `y` lifts it, `n` leaves it,
+    /// and both go on with the other picks; `q` ends the command.
     // C: pickup.c lift_object, pickup_object
     pub(crate) fn answer_lift(&mut self, reply: Reply, events: &mut Vec<GameEvent>) {
         let Some(PendingQuestion::Lift {
             item,
             count,
             prompt,
+            rest,
         }) = self.pending.take()
         else {
             return;
@@ -201,10 +249,11 @@ impl SimulationWorld {
         let res = match reply {
             _ if !there => Pickup::Stop,
             Reply::Yes => self.lift(item, Lift::Take(count), events),
-            Reply::No | Reply::Quit => {
+            Reply::No => {
                 self.not_lifted(item);
                 Pickup::Nothing
             }
+            Reply::Quit => self.lift(item, Lift::Stop, events),
             Reply::Text(_) | Reply::Picks(_) => {
                 // C yn_function waits for one of its answers
                 say(events, &prompt);
@@ -212,11 +261,17 @@ impl SimulationWorld {
                     item,
                     count,
                     prompt,
+                    rest,
                 });
-                Pickup::Asked
+                return;
             }
         };
-        self.pickup_done(res, events);
+        let rest = if res == Pickup::Stop {
+            Vec::new()
+        } else {
+            rest
+        };
+        self.menu_pickup(rest, events);
     }
 
     /// `count` of `obj`, split off it when it is not all. A pile of loadstones
@@ -318,16 +373,18 @@ impl SimulationWorld {
     ) -> Option<ItemId> {
         // not modelled: touch_artifact (M7)
         self.pickup_encumbrance = 0; // C: use_container
-        let res = if self.fatal_corpse_mistake(obj, events) {
-            Pickup::Stop
-        } else {
+        if !self.fatal_corpse_mistake(obj, events) {
             let quan = self.arena.items[obj].quantity;
             match self.lift_object(obj, Some(container), quan, events) {
                 Lift::Take(count) => return Some(self.part_of(obj, count)),
-                lift => self.lift(obj, lift, events),
+                lift => {
+                    if self.lift(obj, lift, events) == Pickup::Asked {
+                        return None;
+                    }
+                }
             }
-        };
-        self.pickup_done(res, events);
+        }
+        self.pickup_done(events);
         None
     }
 }

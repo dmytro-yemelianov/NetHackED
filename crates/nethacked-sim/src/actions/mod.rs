@@ -113,6 +113,7 @@ impl SimulationWorld {
             ActionAst::Descend => events.extend(self.handle_descend()),
             ActionAst::Ascend => events.extend(self.handle_ascend()),
             ActionAst::PickUp => self.dopickup(events),
+            ActionAst::PickUpSome { picks } => self.dopickup_some(&picks, events),
             ActionAst::Drop(idx) => events.extend(self.dodrop(idx, None)),
             ActionAst::DropCount { item, count } => events.extend(self.dodrop(item, Some(count))),
             ActionAst::PutInContainer {
@@ -168,10 +169,9 @@ impl SimulationWorld {
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
-            // M4's naming, dropping and picking commands: the rules come with
-            // their cards (K3, D2, V2); until then they say so, in no time.
-            ActionAst::PickUpSome { .. }
-            | ActionAst::CallType { .. }
+            // M4's naming commands: the rules come with their cards (D2, V2);
+            // until then they say so, in no time.
+            ActionAst::CallType { .. }
             | ActionAst::NameItem { .. }
             | ActionAst::CallFloor { .. }
             | ActionAst::RenameDiscovery { .. }

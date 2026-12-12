@@ -109,9 +109,6 @@ fn discover_all_leaves_nothing_unknown() {
 #[test]
 fn new_actions_say_not_yet_and_take_no_time() {
     let actions = [
-        ActionAst::PickUpSome {
-            picks: vec![(0, 1)],
-        },
         ActionAst::CallType {
             item: 0,
             name: "x".into(),
