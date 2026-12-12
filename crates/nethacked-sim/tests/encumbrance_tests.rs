@@ -112,13 +112,13 @@ fn pickup_question_when_it_would_strain() {
     carry(&mut w, 700);
     rock(&mut w, 450, ItemLocation::Floor(HERE));
     let question = pickup_question(&mut w);
-    let want = "You have much trouble lifting an uncursed rock.  Continue?";
+    let want = "You have much trouble lifting a rock.  Continue?";
     assert_eq!(question.as_deref(), Some(want));
     // Overtaxed: overloadpfx.
     let mut w = world();
     carry(&mut w, 700);
     rock(&mut w, 700, ItemLocation::Floor(HERE));
-    let want = "You have extreme difficulty lifting an uncursed rock.  Continue?";
+    let want = "You have extreme difficulty lifting a rock.  Continue?";
     assert_eq!(pickup_question(&mut w).as_deref(), Some(want));
 }
 
