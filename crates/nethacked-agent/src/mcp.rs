@@ -105,14 +105,16 @@ fn dispatch(
         })),
         "notifications/initialized" => Ok(Value::Null),
         "ping" => Ok(json!({})),
-        "tools/list" => Ok(tools_list()),
+        "tools/list" => Ok(with_list_tools(tools_list())),
         "tools/call" => {
             let tool_name = params.get("name").and_then(|n| n.as_str()).ok_or((
                 INVALID_PARAMS,
                 "tools/call requires params.name".to_string(),
             ))?;
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
-            let text = call_tool(session, tool_name, &args).map_err(|m| (INVALID_PARAMS, m))?;
+            let text = call_list_tool(session, tool_name, &args)
+                .unwrap_or_else(|| call_tool(session, tool_name, &args))
+                .map_err(|m| (INVALID_PARAMS, m))?;
             Ok(json!({ "content": [ { "type": "text", "text": text } ] }))
         }
         _ => Err((METHOD_NOT_FOUND, format!("Method '{method}' not found"))),
@@ -131,19 +133,6 @@ fn tools_list() -> Value {
                 }
             },
             step_tool(),
-            {
-                "name": "nethacked_get_inventory",
-                "description": "The pack by class, each object named as the hero sees it (C display_inventory), with the glyph and colour of its look.",
-                "inputSchema": { "type": "object", "properties": {} }
-            },
-            {
-                "name": "nethacked_get_discoveries",
-                "description": "The discoveries list (C `\\`, or `` ` `` with 'class': an item class symbol, or u for the unique items). A row carries 'idx', the number rename_discovery takes.",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": { "class": { "type": "string" } }
-                }
-            },
             {
                 "name": "nethacked_inspect_tile",
                 "description": "Inspect tile properties and occupant at specific (x, y) coordinate.",
@@ -261,12 +250,6 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
             let insp = session.inspect_tile(x, y)?;
             Ok(serde_json::to_string_pretty(&insp).unwrap_or_default())
         }
-        "nethacked_get_inventory" => Ok(json!(session.inventory_rows()).to_string()),
-        "nethacked_get_discoveries" => {
-            let class = args.get("class").and_then(|c| c.as_str());
-            let rows = session.discovery_rows(class.and_then(|c| c.chars().next()));
-            Ok(json!(rows).to_string())
-        }
         "nethacked_render_map" => Ok(crate::ascii::render_ascii_map(session.world())),
         "nethacked_reset_game" => {
             let seed = args.get("seed").and_then(|v| v.as_u64()).unwrap_or(42);
@@ -324,4 +307,45 @@ pub fn run_mcp_server(seed: u64) -> std::io::Result<()> {
     crate::stdio::serve_lines(stdin.lock(), std::io::stdout(), |line| {
         handle_mcp_line(&mut session, line).map(|v| v.to_string())
     })
+}
+
+/// The tools that list what the hero sees: the pack and the discoveries.
+fn with_list_tools(mut list: Value) -> Value {
+    let tools = json!([
+            {
+                "name": "nethacked_get_inventory",
+                "description": "The pack by class, each object named as the hero sees it (C display_inventory), with the glyph and colour of its look.",
+                "inputSchema": { "type": "object", "properties": {} }
+            },
+            {
+                "name": "nethacked_get_discoveries",
+                "description": "The discoveries list (C `\\`, or `` ` `` with 'class': an item class symbol, or u for the unique items). A row carries 'idx', the number rename_discovery takes.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": { "class": { "type": "string" } }
+                }
+            }
+    ]);
+    if let (Some(all), Some(more)) = (list["tools"].as_array_mut(), tools.as_array()) {
+        all.extend(more.iter().cloned());
+    }
+    list
+}
+
+/// `nethacked_get_inventory` and `nethacked_get_discoveries`; `None` for
+/// any other tool.
+fn call_list_tool(
+    session: &mut AgentSession,
+    name: &str,
+    args: &Value,
+) -> Option<Result<String, String>> {
+    let rows = match name {
+        "nethacked_get_inventory" => json!(session.inventory_rows()),
+        "nethacked_get_discoveries" => {
+            let class = args.get("class").and_then(|c| c.as_str());
+            json!(session.discovery_rows(class.and_then(|c| c.chars().next())))
+        }
+        _ => return None,
+    };
+    Some(Ok(rows.to_string()))
 }

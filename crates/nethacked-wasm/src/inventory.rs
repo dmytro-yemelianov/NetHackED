@@ -35,3 +35,26 @@ pub(crate) fn inventory_value(session: &AgentSession) -> Vec<Value> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::WasmGameSession;
+
+    #[test]
+    fn discovery_rows_carry_their_obj_idx() {
+        let mut s = WasmGameSession::new(7).unwrap();
+        let rows: serde_json::Value = serde_json::from_str(&s.get_discoveries_json(None)).unwrap();
+        for r in rows.as_array().unwrap() {
+            assert_eq!(r["idx"].is_u64(), r["kind"] == "row", "{r}");
+        }
+    }
+
+    #[test]
+    fn call_floor_takes_a_whole_position_or_none() {
+        let mut s = WasmGameSession::new(7).unwrap();
+        let half = s.step("call_floor", Some("rock".into()), Some(3), None);
+        assert!(half.contains("\"error\""), "{half}");
+        let off = s.step("call_floor", Some("rock".into()), Some(500), Some(500));
+        assert!(off.contains("off the map"), "{off}");
+    }
+}
