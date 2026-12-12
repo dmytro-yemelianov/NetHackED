@@ -430,7 +430,7 @@ function renderInventoryTable() {
     tr.className = `inv-row ${idx === selected ? 'selected' : ''}`;
     const costStr = item.unpaid_cost !== null && item.unpaid_cost !== undefined ? `${item.unpaid_cost} zm (unpaid)` : '-';
     tr.innerHTML = `
-      <td>${escapeHtml(String(item.index))}</td>
+      <td>${escapeHtml(String(item.letter ?? ''))}</td>
       <td style="font-weight:bold;">${escapeHtml(item.name)}</td>
       <td>${escapeHtml(item.class)}</td>
       <td style="color:${item.unpaid_cost ? 'var(--text-yellow)' : 'var(--text-dim)'};">${costStr}</td>
@@ -988,14 +988,16 @@ async function start() {
 }
 
 function execInvAction(act) {
-  if (cachedInventory.length === 0) return;
-  doAction(act, actionIndex(cachedInventory, selectedInvLetter));
+  const at = actionIndex(cachedInventory, selectedInvLetter);
+  if (at === null) return; // an empty list, or the purse
+  doAction(act, at);
   renderInventoryTable();
 }
 
 function execDipAction(waterType) {
-  if (cachedInventory.length === 0) return;
-  doAction('dip', `${actionIndex(cachedInventory, selectedInvLetter)}:${waterType}`);
+  const at = actionIndex(cachedInventory, selectedInvLetter);
+  if (at === null) return;
+  doAction('dip', `${at}:${waterType}`);
   renderInventoryTable();
 }
 

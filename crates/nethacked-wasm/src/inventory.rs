@@ -4,7 +4,8 @@
 use nethacked_agent::AgentSession;
 use serde_json::{json, Value};
 
-/// One object per carried item, in the order of the pack: `name` and
+/// One object per carried item, in the order of the list (the purse first,
+/// with `index: null`): `name` and
 /// `display_name` are the engine's name (the same text, in the session's
 /// locale), `class` the class every object shows, `glyph` and `color` its
 /// look. The blessing appears once the hero knows it, the enchantment only
@@ -16,10 +17,18 @@ pub(crate) fn inventory_value(session: &AgentSession) -> Vec<Value> {
     session
         .inventory_rows()
         .into_iter()
+        .filter(|row| !row.heading)
         .filter_map(|row| {
-            let index = row.index?;
-            let id = *pack.get(index)?;
-            w.arena.items.get(id)?;
+            // The purse (`$`) has no `index` (no item action takes it); it is
+            // still a row of the list, with `index: null` and no unpaid cost.
+            let (index, unpaid) = match row.index {
+                Some(index) => {
+                    let id = *pack.get(index)?;
+                    w.arena.items.get(id)?;
+                    (Some(index), w.get_unpaid_cost(id))
+                }
+                None => (None, None),
+            };
             Some(json!({
                 "index": index,
                 "letter": row.letter,
@@ -30,7 +39,7 @@ pub(crate) fn inventory_value(session: &AgentSession) -> Vec<Value> {
                 "color": row.color,
                 "buc": row.buc,
                 "enchantment": row.enchantment,
-                "unpaid_cost": w.get_unpaid_cost(id),
+                "unpaid_cost": unpaid,
             }))
         })
         .collect()
@@ -65,6 +74,7 @@ mod tests {
             let rows: serde_json::Value = serde_json::from_str(&s.get_inventory_json()).unwrap();
             let rows = rows.as_array().unwrap().clone();
             rows.iter()
+                .filter(|r| !r["index"].is_null())
                 .map(|r| {
                     (
                         r["index"].as_u64().unwrap(),
@@ -110,6 +120,22 @@ mod tests {
                 "{name}: {number}"
             );
         }
+    }
+
+    /// The purse is a row of the list: `$`, no `index`, no unpaid cost.
+    #[test]
+    fn the_purse_reaches_the_page_without_an_index() {
+        let s = WasmGameSession::new_with_character(7, "tourist", "human", "T").unwrap();
+        let rows: serde_json::Value = serde_json::from_str(&s.get_inventory_json()).unwrap();
+        let purse = rows
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["letter"] == "$")
+            .expect("a tourist carries gold");
+        assert!(purse["index"].is_null(), "{purse}");
+        assert!(purse["unpaid_cost"].is_null(), "{purse}");
+        assert!(purse["name"].as_str().unwrap().contains("gold"), "{purse}");
     }
 
     #[test]

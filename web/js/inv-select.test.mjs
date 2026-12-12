@@ -27,3 +27,9 @@ test('a letter that is gone falls back to the first row; an empty list has none'
   assert.equal(actionIndex(rows, 'z'), '3');
   assert.equal(actionIndex([], 'a'), null);
 });
+
+test('the purse is a row with no index: no action names it', () => {
+  const withPurse = [{ index: null, letter: '$', name: '5 gold pieces' }, ...rows];
+  assert.equal(actionIndex(withPurse, '$'), null);
+  assert.equal(actionIndex(withPurse, 'c'), '2');
+});
