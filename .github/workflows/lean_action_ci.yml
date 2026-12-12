@@ -91,6 +91,7 @@ jobs:
       - run: python3 scripts/tests/test_brief.py
       - run: python3 scripts/tests/test_update_goldens.py
       - run: python3 scripts/tests/test_call_clusters.py
+      - run: python3 scripts/tests/test_lane_collisions.py
       - run: python3 scripts/tests/test_behaviour_coverage.py
       - run: python3 scripts/plan/call_clusters.py --check
       - run: git fetch origin main --depth=1

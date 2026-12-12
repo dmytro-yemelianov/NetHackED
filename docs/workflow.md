@@ -100,6 +100,7 @@ archive. The reasons are in
 ## Checks
 
 - `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
+- Before the merges of a gate, run `python3 scripts/plan/lane_collisions.py <milestone>-gate-<n-1> lane/<a> lane/<b> ...` (every lane of the wave). It lists the `// C: <file>.c <function>` markers and the method or function names that two lanes added since their merge base, the same name added twice on one lane, and the files that conflict in a trial merge of each pair (`git merge-tree`; nothing is checked out). Exit 1 means work done twice: settle which copy stays, and tell the lane, before the merge.
 - After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
 - A commit of documents only: run `scripts/check-docs.sh` first. A plan edit makes `call-clusters.md` stale (`python3 scripts/plan/call_clusters.py` rebuilds it).
 - A merge into the milestone branch outside a gate needs the same proof as a gate: `cargo test --workspace` on the merged tree, and a watched CI run on the pushed commit, before any lane starts from it. A worker's green `check-all.sh` counts only when its worktree is clean (`git status --short` is empty) at the commit it reports.
