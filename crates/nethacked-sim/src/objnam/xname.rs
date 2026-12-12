@@ -1,1 +1,68 @@
-//! C `xname_flags` (N1).
+//! C `xname_flags` (N1): naming an object the hero looks at, and the names
+//! of object types.
+
+use nethacked_arena::ItemId;
+use nethacked_data::ObjIdx;
+use nethacked_i18n::objnam;
+
+use crate::world::SimulationWorld;
+
+impl SimulationWorld {
+    /// C `xname(obj)` with what it does to the object: a unique object whose
+    /// type is not known loses `known`, and the hero observes the object
+    /// unless blind. `xname` gives the same text and stores nothing.
+    // C: objnam.c xname_flags
+    pub fn xname_observe(&mut self, id: ItemId) -> String {
+        self.observe_for_name(id);
+        objnam::xname(&self.obj_view(id), self.locale)
+    }
+
+    /// What `xname_flags` changes before it names `id` (objnam.c:619-630).
+    // C: objnam.c xname_flags
+    pub(crate) fn observe_for_name(&mut self, id: ItemId) {
+        let typ = self.obj_view_unobserved(id).typ;
+        if !typ.name_known && typ.uses_known && typ.unique {
+            if let Some(item) = self.arena.items.get_mut(id) {
+                item.obj.known = false;
+            }
+        }
+        if !self.blind() {
+            self.observe_object(id);
+        }
+        // not modelled: the Cleric's bknown, role not in the engine (M7)
+    }
+
+    /// C `obj_typename(otyp)`: "ring of protection called prot (ruby)".
+    // C: objnam.c obj_typename
+    pub fn obj_typename(&self, idx: ObjIdx) -> String {
+        // not modelled: a Samurai's names, role not in the engine (M7)
+        objnam::obj_typename(&self.type_view(idx), false, self.locale)
+    }
+
+    /// C `simple_typename(otyp)`: the name or the look, and no more.
+    // C: objnam.c simple_typename
+    pub fn simple_typename(&self, idx: ObjIdx) -> String {
+        objnam::simple_typename(&self.type_view(idx), false, self.locale)
+    }
+
+    /// C `safe_typename(otyp)`: the type's true name, for a message about
+    /// data that may be wrong.
+    // C: objnam.c safe_typename
+    pub fn safe_typename(&self, idx: ObjIdx) -> String {
+        let mut typ = match idx.index() < self.objects.len() {
+            true => self.type_view(idx),
+            false => return glorkum(idx),
+        };
+        if typ.actual.is_none() {
+            return glorkum(idx);
+        }
+        typ.name_known = true;
+        objnam::simple_typename(&typ, false, self.locale)
+    }
+}
+
+/// `safe_typename`'s name for an object that does not exist.
+fn glorkum(idx: ObjIdx) -> String {
+    // not modelled: impossible("safe_typename: %s"), a wizard-mode report
+    format!("glorkum[{}]", idx.index())
+}
