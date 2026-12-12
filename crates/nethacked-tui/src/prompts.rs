@@ -2,8 +2,9 @@
 //! or world access, so it is unit-testable.
 
 use crate::keys::map_ukrainian_key;
+use crate::menu_input::{menu_step, pick_any_step};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use nethacked_agent::{direction_for_key, Answer, MenuItem, MenuMode, PromptKind};
+use nethacked_agent::{direction_for_key, Answer, MenuMode, PromptKind};
 
 /// The C key a press stands for: Ctrl+letter is `letter & 0x1f`, Alt+letter is
 /// `letter | 0x80`, arrows are `hjkl`. The Ukrainian layout is mapped first,
@@ -47,6 +48,10 @@ pub enum PromptStep {
 pub struct PromptInput {
     pub count: u32,
     pub picked: Vec<bool>,
+    /// The menu page shown (C `curr_page`).
+    pub page: usize,
+    /// Rows per menu page (C `lmax`); 0 means one page for all rows.
+    pub per_page: usize,
 }
 
 /// C `parse`'s cap on a typed count (`LARGEST_INT`).
@@ -71,16 +76,22 @@ pub fn answer_for_input(kind: &PromptKind, key: KeyEvent, input: &mut PromptInpu
     match kind {
         PromptKind::Item { .. } => item_input_step(key, c, input),
         PromptKind::Direction => direction_step(c),
-        PromptKind::YesNo { choices } => match c.filter(|c| choices.contains(*c)) {
-            Some(c) => PromptStep::Answer(Answer::YesNo(c)),
-            None => PromptStep::Ignore,
-        },
+        // C tty_yn_function (topl.c:400-433): the key is lower-cased unless the
+        // allowed set has an upper-case letter.
+        PromptKind::YesNo { choices } => {
+            let keep_case = choices.chars().any(|c| c.is_ascii_uppercase());
+            let c = c.map(|c| if keep_case { c } else { c.to_ascii_lowercase() });
+            match c.filter(|c| choices.contains(*c)) {
+                Some(c) => PromptStep::Answer(Answer::YesNo(c)),
+                None => PromptStep::Ignore,
+            }
+        }
         PromptKind::Text => PromptStep::Ignore,
         PromptKind::Position => PromptStep::Ignore,
         PromptKind::Menu {
             items,
             mode: MenuMode::One,
-        } => menu_step(items, c),
+        } => menu_step(items, c, input),
         PromptKind::Menu {
             items,
             mode: MenuMode::Any,
@@ -105,54 +116,6 @@ fn item_input_step(key: KeyEvent, c: Option<char>, input: &mut PromptInput) -> P
             PromptStep::Answer(Answer::ItemCount(l, input.count))
         }
         step => step,
-    }
-}
-
-/// A pick-any menu (tty `PICK_ANY`): a row's key ticks it, `.` ticks every row
-/// that can be picked, `-` clears, Enter or space sends the ticked rows.
-fn pick_any_step(
-    items: &[MenuItem],
-    key: KeyEvent,
-    c: Option<char>,
-    input: &mut PromptInput,
-) -> PromptStep {
-    input.picked.resize(items.len(), false);
-    if key.code == KeyCode::Enter {
-        return PromptStep::Answer(Answer::Menu(ticked(&input.picked)));
-    }
-    let Some(c) = c else {
-        return PromptStep::Ignore;
-    };
-    if let Some(i) = items.iter().position(|item| item.keys.contains(c)) {
-        input.picked[i] = !input.picked[i];
-        return PromptStep::Ignore;
-    }
-    match c {
-        ' ' => PromptStep::Answer(Answer::Menu(ticked(&input.picked))),
-        '.' => {
-            for (on, item) in input.picked.iter_mut().zip(items) {
-                *on = !item.keys.is_empty();
-            }
-            PromptStep::Ignore
-        }
-        '-' => {
-            input.picked.fill(false);
-            PromptStep::Ignore
-        }
-        _ => PromptStep::Ignore,
-    }
-}
-
-fn ticked(picked: &[bool]) -> Vec<usize> {
-    (0..picked.len()).filter(|i| picked[*i]).collect()
-}
-
-/// A menu that takes one item: any character in an item's `keys` picks it.
-fn menu_step(items: &[MenuItem], c: Option<char>) -> PromptStep {
-    let pick = c.and_then(|c| items.iter().position(|item| item.keys.contains(c)));
-    match pick {
-        Some(i) => PromptStep::Answer(Answer::Menu(vec![i])),
-        None => PromptStep::Ignore,
     }
 }
 
@@ -266,22 +229,6 @@ mod tests {
     }
 
     #[test]
-    fn one_of_menu_takes_its_keys() {
-        let item = |text: &str, keys: &str| nethacked_agent::MenuItem {
-            text: text.into(),
-            keys: keys.into(),
-        };
-        let menu = PromptKind::Menu {
-            items: vec![item("a", "/y"), item("b", "?n")],
-            mode: MenuMode::One,
-        };
-        assert_eq!(answer_for_key(&menu, k('?')), answer(Answer::Menu(vec![1])));
-        assert_eq!(answer_for_key(&menu, k('n')), answer(Answer::Menu(vec![1])));
-        assert_eq!(answer_for_key(&menu, k('y')), answer(Answer::Menu(vec![0])));
-        assert_eq!(answer_for_key(&menu, k('c')), PromptStep::Ignore);
-    }
-
-    #[test]
     fn control_and_meta_keys() {
         let with = |c, m| KeyEvent::new(KeyCode::Char(c), m);
         assert_eq!(key_char(with('p', KeyModifiers::CONTROL)), Some('\x10'));
@@ -361,57 +308,17 @@ mod tests {
         );
     }
 
-    fn any_menu() -> PromptKind {
-        let row = |text: &str, keys: &str| MenuItem {
-            text: text.into(),
-            keys: keys.into(),
+    #[test]
+    fn yes_no_lowercases_unless_the_choices_have_capitals() {
+        let rl = PromptKind::YesNo {
+            choices: "rl".into(),
         };
-        PromptKind::Menu {
-            items: vec![
-                row("Armor", ""),
-                row("leather armor", "a["),
-                row("ring", "b="),
-            ],
-            mode: MenuMode::Any,
-        }
-    }
-
-    #[test]
-    fn pick_any_menu_ticks_rows_and_sends_them_on_enter() {
-        let mut input = PromptInput::default();
-        let keys = [k('a'), k('b'), k('a'), code(KeyCode::Enter)];
-        assert_eq!(
-            input_step(&any_menu(), &keys, &mut input),
-            answer(Answer::Menu(vec![2]))
-        );
-    }
-
-    #[test]
-    fn pick_any_menu_cannot_pick_a_row_without_keys() {
-        let mut input = PromptInput::default();
-        let keys = [k(' ')];
-        assert_eq!(
-            input_step(&any_menu(), &keys, &mut input),
-            answer(Answer::Menu(vec![]))
-        );
-        let mut input = PromptInput::default();
-        let keys = [k('.'), code(KeyCode::Enter)];
-        assert_eq!(
-            input_step(&any_menu(), &keys, &mut input),
-            answer(Answer::Menu(vec![1, 2]))
-        );
-    }
-
-    #[test]
-    fn one_of_menu_cannot_pick_a_row_without_keys() {
-        let menu = PromptKind::Menu {
-            items: vec![MenuItem {
-                text: "Fighting Skills".into(),
-                keys: String::new(),
-            }],
-            mode: MenuMode::One,
+        assert_eq!(answer_for_key(&rl, k('R')), answer(Answer::YesNo('r')));
+        assert_eq!(answer_for_key(&rl, k('L')), answer(Answer::YesNo('l')));
+        let caps = PromptKind::YesNo {
+            choices: "yNa".into(),
         };
-        assert_eq!(answer_for_key(&menu, k('a')), PromptStep::Ignore);
-        assert_eq!(answer_for_key(&menu, k(' ')), PromptStep::Ignore);
+        assert_eq!(answer_for_key(&caps, k('N')), answer(Answer::YesNo('N')));
+        assert_eq!(answer_for_key(&caps, k('n')), PromptStep::Ignore);
     }
 }

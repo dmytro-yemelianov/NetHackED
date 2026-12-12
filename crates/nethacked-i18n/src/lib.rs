@@ -97,7 +97,6 @@ pub const ALL_KEYS: &[&str] = &[
     "conduct.polypileless",
     "conduct.wishless",
     "tui.return_prompt",
-    "tui.enhance_prompt",
     "tui.help_title",
     "tui.help_quit",
     "tui.seed",
@@ -233,7 +232,6 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "conduct.polypileless" => "Polypileless (Never polypile items)",
             "conduct.wishless" => "Wishless (Never wish for items)",
             "tui.return_prompt" => "Press Esc or Space to return to the dungeon...",
-            "tui.enhance_prompt" => "Press skill letter [a-g] to enhance skill, or Esc to exit.",
             "tui.help_title" => "=== NETHACKED COMMAND & KEYBINDING REFERENCE ===",
             "tui.help_quit" => "Esc / Ctrl-C : quit (asks y/n)",
             "tui.seed" => "Seed",
@@ -360,9 +358,6 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "conduct.polypileless" => "Без поліпайлу (ніколи не перетворювати купи предметів)",
             "conduct.wishless" => "Без бажань (ніколи не загадувати бажань)",
             "tui.return_prompt" => "Натисніть Esc або Пробіл для повернення до гри...",
-            "tui.enhance_prompt" => {
-                "Натисніть букву [a-g] для покращення навички або Esc для закриття."
-            }
             "tui.help_title" => "=== NETHACKED ДОВІДНИК КЛАВІШ ТА КОМАНД ===",
             "tui.help_quit" => "Esc / Ctrl-C : вихід (запитує y/n)",
             "tui.seed" => "Зерно",
@@ -542,17 +537,6 @@ impl Messages {
             }
             Locale::Uk => {
                 format!("Ласкаво просимо до NetHackED, {name}! NetHack на Rust, у розробці.")
-            }
-        }
-    }
-
-    pub fn enhance_title(slots: impl std::fmt::Display, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!(
-                "=== WEAPON SKILLS PROFICIENCY TREE (#enhance) | Available Slots: {slots} ==="
-            ),
-            Locale::Uk => {
-                format!("=== ДЕРЕВО НАВИЧОК ЗБРОЇ (#enhance) | Вільних слотів: {slots} ===")
             }
         }
     }
