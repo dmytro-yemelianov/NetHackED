@@ -30,8 +30,10 @@ fn world(seed: u64) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.recompute_hero_ac();
+    w.set_uwep(None);
     w.unpaid_items.clear();
     w.scheduler.turn = 73;
     w.depth = 10;
@@ -244,19 +246,19 @@ fn rot_clears_all_owned_references_cancels_future_callbacks_and_rejects_stale_ge
     let mut w = world(61);
     let player = w.player_id;
     let id = corpse(&mut w, M::JACKAL, ItemLocation::CarriedBy(player), 7);
-    w.wielded_item = Some(id);
-    w.hero.quivered_item = Some(id);
+    w.set_uwep(Some(id));
+    w.set_uquiver(Some(id));
     w.unpaid_items.push((id, 12));
     // A handbuilt payload carrying valid owned armor metadata makes each
     // reference owner observable before immediate load catch-up.
     w.arena.items[id].name = "leather armor".into();
     w.arena.items[id].class = nethacked_types::ItemClass::Armor;
-    w.equipment.armor.push((ArmorSlot::Suit, id));
-    w.equipment.dressing = Some(Dressing {
+    w.setworn(Some(id), nethacked_sim::worn::armor_mask(ArmorSlot::Suit));
+    w.set_dressing(Some(Dressing {
         item: id,
         putting_on: true,
         turns_left: 2,
-    });
+    }));
     w.recompute_hero_ac();
     assert_eq!(w.arena.actors[player].ac, 8);
     w.start_object_timer(Target::Active(id), Kind::ReviveMonster, 10)
@@ -277,11 +279,11 @@ fn rot_clears_all_owned_references_cancels_future_callbacks_and_rejects_stale_ge
         }]
     );
     assert!(!restored.arena.items.contains_key(id));
-    assert_eq!(restored.wielded_item, None);
-    assert_eq!(restored.hero.quivered_item, None);
+    assert_eq!(restored.uwep(), None);
+    assert_eq!(restored.uquiver(), None);
     assert!(!restored.is_unpaid(id));
-    assert!(restored.equipment.armor.is_empty());
-    assert_eq!(restored.equipment.dressing, None);
+    assert!(restored.worn().armor().next().is_none());
+    assert_eq!(restored.dressing(), None);
     assert_eq!(restored.arena.actors[player].ac, 10);
     assert!(restored.object_timers.entries().is_empty());
     assert_eq!(

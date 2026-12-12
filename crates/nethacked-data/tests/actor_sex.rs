@@ -174,7 +174,7 @@ fn player_factories_use_actual_config_without_sampling() {
         };
         for owned in [false, true] {
             let mut arena = EntityArena::new();
-            let (id, _) = if owned {
+            let id = if owned {
                 Ruleset::vanilla().spawn_player_character(&cfg, COORD, &mut arena)
             } else {
                 nethacked_data::spawn_player_character(&cfg, COORD, &mut arena)

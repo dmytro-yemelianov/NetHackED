@@ -121,7 +121,8 @@ fn life_saving_leaves_her_helpless_for_the_turn() {
             .ruleset
             .create_item_record_by_id(ItemKindId::AMULET_OF_LIFE_SAVING, at, Buc::Uncursed)
             .expect("amulet");
-        w.equipment.amulet = Some(w.arena.spawn_item(amulet));
+        let worn_id = w.arena.spawn_item(amulet);
+        w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
         w.player_nutrition = 100;
         w.moveloop.fainted = true;
         let log = lines(&w.end_game(EndHow::Died, Killer::an("jackal")));
@@ -151,7 +152,8 @@ fn the_survived_line_follows_the_saved_death() {
         .ruleset
         .create_item_record_by_id(ItemKindId::AMULET_OF_LIFE_SAVING, at, Buc::Uncursed)
         .expect("amulet");
-    w.equipment.amulet = Some(w.arena.spawn_item(amulet));
+    let worn_id = w.arena.spawn_item(amulet);
+    w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
     w.player_nutrition = -1000;
     for _ in 0..300 {
         let log = wait(&mut w);
@@ -191,7 +193,7 @@ fn a_save_without_the_helplessness_fields_loads() {
 /// helplessness and its reason stay for the death record.
 #[test]
 fn starving_while_fainted_ends_starved_not_fainted() {
-    let mut w = alone(1, RoleId::Valkyrie);
+    let mut w = alone(5, RoleId::Valkyrie);
     w.moveloop.debug_hunger = false;
     w.player_nutrition = -400;
     assert!(wait(&mut w).contains(&"You faint from lack of food.".into()));
@@ -206,7 +208,7 @@ fn starving_while_fainted_ends_starved_not_fainted() {
 /// `-(100 + 10 * Con)` (her faint roll passed) is Fainting.
 #[test]
 fn a_live_hero_below_the_starvation_line_is_fainting() {
-    let mut w = alone(33, RoleId::Valkyrie);
+    let mut w = alone(193, RoleId::Valkyrie);
     w.moveloop.debug_hunger = false;
     w.progress.attr_base = [68, 7, 9, 14, 18, 10];
     w.player_nutrition = -262;
@@ -256,7 +258,8 @@ fn life_saving_from_starvation_gives_str_back() {
         .ruleset
         .create_item_record_by_id(ItemKindId::AMULET_OF_LIFE_SAVING, at, Buc::Uncursed)
         .expect("amulet");
-    w.equipment.amulet = Some(w.arena.spawn_item(amulet));
+    let worn_id = w.arena.spawn_item(amulet);
+    w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
     w.player_nutrition = 51;
     wait(&mut w);
     w.player_nutrition = -1000;

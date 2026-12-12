@@ -24,6 +24,44 @@
 //! the nurse's mhitm_ad_heal 3, mhitm_ad_famn 3 (no negation roll, Con
 //! exercise, rn1(40, 40) hunger) and the Unaware draw during a homunculus's
 //! sleep 2. Event logs are unchanged.
+//! All three families were rebaselined on 2026-12-11 for M3 X1: C's starting
+//! kits (u_init.c ini_inv, u_init_role, u_init_race) and gold. Every game
+//! changes: the kit's draws come first, and the pack, the wielded weapon, the
+//! worn armor, AC, spells and gold follow C; reverting X1 restores all 16.
+//! All three families were rebaselined on 2026-12-11 for M3 S1: the level-1
+//! abilities of C u_init_misc's adjabil(0, 1). Runs: 15 of 144 games, every
+//! one a Monk's (Fast from XL1: u_calc_moveamt's rn2(3)); logs: the Monk;
+//! combat: 6 of 1149 fights, the Valkyrie's cold resistance against the four
+//! liches, the ice troll and the ice devil. Reverting that call alone
+//! restores all 16.
+//! Bestiary combat was rebaselined on 2026-12-11 for M3 B1: peace_minded's
+//! Erinys and minion steps (makemon.c:2280-2281, 2298-2299) take no draw.
+//! Bestiary combat was rebaselined on 2026-12-11 for M3 S2: 28 of 1149
+//! fights. 25: uhitm.c:3155's s_suffix(Monnam(magr)) ("The snake's bite was
+//! poisoned!"); 3: Death's touch as C's mhitm_ad_deth (no negation roll,
+//! rn2(20), "Death reaches out with its deadly touch.") and the Wizard's worn
+//! cloak giving EAntimagic through setworn. Reverting those three restores
+//! all three combat fingerprints; runs and logs are unchanged.
+//! All three families were rebaselined on 2026-12-11 for M3 K1, C's weapon
+//! skills and hitval/dmgval (weapon.c). Runs: 34 of 144 games; bare hands'
+//! C table (weapon.c:1603, 1698: Unskilled +0 damage, not -2; martial arts
+//! x2 to hit, x3 damage) 22 (every Monk and Tourist game that changed),
+//! blessed weapons against undead and demons (hitval +2, dmgval rnd(4)) 7,
+//! the two-handed sword's extra d(2,6) against large monsters 5 (Barbarian).
+//! Logs: the Monk (bare hands) and the Barbarian (extra dice). Combat: 94 of
+//! 1149 fights, 92 blessed weapons against undead and demons and 2 the
+//! Valkyrie's spear against kebabable titan and Chromatic Dragon (+2 to
+//! hit). Reverting each cause alone restores exactly its games; reverting
+//! all of them restores all 16.
+//! Bestiary combat at the S2 and K1 merge is both slices' causes together;
+//! runs and logs are K1's (S2 moved neither).
+//! Arena runs were rebaselined on 2026-12-11 for M3 S3: C moveloop_preamble's
+//! set_wear(NULL) runs the starting gear's Helmet_on, and the Archaeologist's
+//! fedora gives change_luck(1) (do_wear.c:437). Runs: 3 of 144 games (seed 2
+//! Archaeologist SurvivalHeuristic and PetTesterTactical, seed 3
+//! Archaeologist RandomBaseline); reverting the set_wear call alone restores
+//! all four run fingerprints. Logs and combat are unchanged.
+//! Gate 1: the values are S3+S4 (Archaeologist set_wear luck, runs), K2+K3 (oc_hitbon, shade, dofire) and S5+S6 together.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -63,22 +101,30 @@ const DIRS: [Direction; 8] = [
     Direction::NorthWest,
 ];
 
+// M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
 const EXPECTED_RUNS: [u64; 4] = [
-    2_002_571_013_208_659_482,
-    635_722_981_644_621_779,
-    4_908_106_906_994_591_946,
-    16_512_637_684_722_330_828,
+    18_312_738_346_837_904_659,
+    2_457_922_578_286_789_153,
+    9_561_042_170_327_280_034,
+    3_332_641_495_106_747_626,
 ];
+// M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
+// (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
+// dofire: an empty quiver says "You have no ammunition readied."
+// (dothrow.c:524) instead of "You have nothing quivered."; the Knight's
+// alternate lance is fire-assist's swap plan (no line, no time); the
+// Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
+// the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    2_115_202_361_416_643_783,
-    10_469_790_792_523_845_527,
-    10_912_896_380_293_054_114,
-    5_933_435_485_480_601_154,
-    12_946_544_351_353_438_426,
-    4_295_779_479_050_200_039,
-    7_851_423_927_257_919_014,
-    196_767_299_148_515_657,
-    2_657_845_733_233_827_815,
+    14_914_462_730_468_240_432,
+    4_707_774_655_766_274_593,
+    6_082_184_656_589_206_181,
+    6_626_706_868_430_514_925,
+    12_601_384_472_004_256_561,
+    15_398_486_455_109_278_281,
+    15_606_681_380_776_986_678,
+    5_257_850_472_215_074_932,
+    11_005_015_014_016_362_948,
 ];
 
 #[test]
@@ -181,10 +227,11 @@ fn golden_vanilla_event_logs_are_unchanged() {
 }
 
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
+// M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    14_925_127_297_326_871_059,
-    843_011_848_827_258_192,
-    5_603_819_866_774_168_879,
+    3_201_965_155_569_106_586,
+    13_342_495_840_421_225_146,
+    11_587_894_484_842_730_208,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

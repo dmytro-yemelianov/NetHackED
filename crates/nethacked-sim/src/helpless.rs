@@ -18,6 +18,13 @@ pub enum NoMoveMsg {
     Survived,
     /// eat.c newuhs: "You regain consciousness."
     RegainConsciousness,
+    /// timeout.c nh_timeout (FUMBLING): `""`, no line (C `unmul`).
+    Silent,
+    /// do_wear.c accessory_or_armor_on: "You finish your dressing maneuver."
+    FinishDressing,
+    /// do_wear.c armoroff: "You finish taking off your %s." (the armor's
+    /// simple name, read from the dressing when the line is said).
+    FinishTakingOff,
 }
 
 impl NoMoveMsg {
@@ -25,6 +32,8 @@ impl NoMoveMsg {
         match self {
             NoMoveMsg::Survived => Messages::survived_attempt(locale),
             NoMoveMsg::RegainConsciousness => Messages::regain_consciousness(locale),
+            NoMoveMsg::Silent | NoMoveMsg::FinishTakingOff => "",
+            NoMoveMsg::FinishDressing => Messages::finish_dressing(locale),
         }
     }
 }
@@ -40,6 +49,12 @@ pub enum MultiReason {
     FaintedFromHunger,
     /// timeout.c fall_asleep.
     Sleeping,
+    /// timeout.c nh_timeout (FUMBLING).
+    Fumbling,
+    /// do_wear.c accessory_or_armor_on.
+    DressingUp,
+    /// do_wear.c armoroff.
+    Disrobing,
 }
 
 impl MultiReason {
@@ -50,6 +65,9 @@ impl MultiReason {
             MultiReason::ToyedWithByFate => "being toyed with by Fate",
             MultiReason::FaintedFromHunger => "fainted from lack of food",
             MultiReason::Sleeping => "sleeping",
+            MultiReason::Fumbling => "fumbling",
+            MultiReason::DressingUp => "dressing up",
+            MultiReason::Disrobing => "disrobing",
         }
     }
 }
@@ -133,32 +151,65 @@ impl SimulationWorld {
         &mut self,
         events: &mut Vec<GameEvent>,
     ) -> nethacked_core::afflictions::AfflictionTickResult {
+        let (sight, was_blind) = (self.blinded_timeout_line(), self.blind());
         let helpless = std::mem::take(&mut self.hero.afflictions.transient.helpless);
-        let (result, cleared_blind, recovery) =
-            crate::passive_afflictions::recovery_with(&mut self.hero.afflictions, "");
+        let (result, cleared, recovery) =
+            crate::passive_afflictions::recovery_with(&mut self.hero.afflictions, "", sight);
         self.hero.afflictions.transient.helpless = helpless;
-        if cleared_blind {
-            if let Some(h) = self.arena.actors.get_mut(self.player_id) {
-                h.intrinsics.blind = false;
-            }
-        }
         events.extend(recovery);
+        // C timeout.c BLINDED: sight regained stops the occupation
+        if cleared && was_blind && !self.blind() {
+            self.stop_occupation(events);
+        }
         result
+    }
+
+    /// C `make_blinded(0L, TRUE)`'s line as the BLINDED timeout runs out,
+    /// asked before it does: "You can see again." when sight comes back,
+    /// else under a blindfold "Your eyes momentarily itch."; none while
+    /// `Unaware`.
+    // C: potion.c make_blinded
+    fn blinded_timeout_line(&self) -> Option<&'static str> {
+        if self.unaware() {
+            return None;
+        }
+        let w = self.uprop(nethacked_data::Prop::Blinded);
+        let can_see_now = !((w.intrinsic != 0 || w.extrinsic != 0) && w.blocked == 0);
+        if !can_see_now && !self.blindfolded() {
+            // not modelled: PermaBlind's strange_feeling (the blind option)
+            // and the Eyes of the Overworld's "vision seems to brighten" (M7)
+            return None;
+        }
+        // not modelled: u_could_see under the Eyes of the Overworld (M7)
+        let hallu = self.hallucination();
+        Some(nethacked_i18n::Messages::blinded_timeout(
+            can_see_now,
+            hallu,
+            self.locale,
+        ))
     }
 
     /// C `moveloop_core`'s "when immobile, count is in turns": last in the
     /// turn the helplessness runs down; when it ends, C `unmul` with its
-    /// `nomovemsg`.
+    /// `nomovemsg` (an empty one prints nothing).
     // C: allmain.c moveloop_core, hack.c unmul
     pub(crate) fn advance_multi(&mut self, events: &mut Vec<GameEvent>) {
+        self.apply_cancel_don();
         if self.hero.afflictions.transient.helpless == 0 {
             return;
         }
         let wake = self.wake_line();
+        let wake = self.finish_taking_off_line().unwrap_or_else(|| wake.into());
         let helpless = &mut self.hero.afflictions.transient.helpless;
         *helpless -= 1;
-        if *helpless == 0 {
-            say(events, wake);
+        let left = *helpless;
+        if let Some(d) = self.worn.dressing.as_mut() {
+            d.turns_left = left;
+        }
+        if left == 0 {
+            if !wake.is_empty() {
+                say(events, &wake);
+            }
             self.after_unmul(events);
         }
     }
@@ -175,8 +226,9 @@ impl SimulationWorld {
     }
 
     /// C `unmul` after its message, once the helplessness ran out: after
-    /// life saving a polymorphed hero is told her form; `afternmv`
-    /// (`unfaint`) runs; the message and the reason are forgotten.
+    /// life saving a polymorphed hero is told her form; the message and the
+    /// reason are forgotten; `afternmv` (`unfaint`, or the armor's `_on` or
+    /// `_off`) is cleared, then runs.
     // C: hack.c unmul
     pub(crate) fn after_unmul(&mut self, events: &mut Vec<GameEvent>) {
         let ml = &mut self.moveloop;
@@ -187,8 +239,12 @@ impl SimulationWorld {
                 say(events, &Messages::you_are_form(&form, self.locale));
             }
         }
+        // C has one afternmv: fainting set after the armor replaced its _on or _off
+        let dressing = self.worn.dressing.take();
         if self.moveloop.fainted {
             self.unfaint(events);
+        } else if let Some(d) = dressing {
+            self.run_afternmv(d, events);
         }
     }
 

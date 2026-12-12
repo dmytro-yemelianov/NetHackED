@@ -2,7 +2,8 @@
 //! hack.c2616-2635/4295-4395, pickup.c1583-1609, mkobj.c1947-1955.
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier::*;
-use nethacked_data::{ItemKindId, Ruleset};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{ItemKindId, Prop, Ruleset};
 use nethacked_sim::{ActionAst, Coord, Direction, GameEvent, SimulationWorld, Tile};
 use nethacked_types::Buc;
 use rand::RngCore;
@@ -58,7 +59,7 @@ fn world() -> SimulationWorld {
     let mut world = SimulationWorld::new_with_seed(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.wielded_item = None;
+    world.set_uwep(None);
     world.arena.actors.get_mut(world.player_id).unwrap().coord = HERE;
     world.level.set_tile(HERE, Tile::Room);
     world.level.set_tile(EAST, Tile::Room);
@@ -104,13 +105,7 @@ fn public_capacity_uses_encoded_strength_constitution_and_levitation() {
         world.progress.attr_base[4] = con;
         assert_eq!(world.hero_weight_capacity(), expected);
     }
-    world
-        .arena
-        .actors
-        .get_mut(world.player_id)
-        .unwrap()
-        .intrinsics
-        .levitation = true;
+    world.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
     assert_eq!(world.hero_weight_capacity(), 1000);
 }
 

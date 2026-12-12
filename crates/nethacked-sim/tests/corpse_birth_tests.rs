@@ -30,8 +30,10 @@ fn world(seed: u64) -> SimulationWorld {
     let mut world = SimulationWorld::new_with_seed(seed);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.equipment = Default::default();
-    world.wielded_item = None;
+    world.setworn(None, nethacked_sim::ALL_WORN);
+    world.set_dressing(None);
+    world.recompute_hero_ac();
+    world.set_uwep(None);
     world.scheduler.turn = 73;
     world.depth = 10;
     world.arena.actors[world.player_id].level = 18;

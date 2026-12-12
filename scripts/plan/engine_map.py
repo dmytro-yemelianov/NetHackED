@@ -1,0 +1,563 @@
+#!/usr/bin/env python3
+"""Engine map of C functions: where the engine already has them, who calls them, what they need.
+
+  engine_map.py --functions find_ac,setworn   C functions by name (or file.c:name)
+  engine_map.py --card S3                     every backticked C function of task S3 of a plan
+                                              (--plan, default the M3 equipment plan)
+  engine_map.py --cluster M3-05               the functions of a cluster of docs/parity/call-clusters.md
+  engine_map.py ... --root DIR                read the tree at DIR (default: this repo)
+
+For each C function, in markdown:
+  1. its C location (the index, else the C source);
+  2. the engine counterparts: every Rust line of crates/ that cites it (`// C: file.c fn`,
+     `file.c:LINE`, the join of scripts/extract/c_logic.py), with the enclosing Rust fn,
+     and the callers of each counterpart (`git grep -w`, at most 15);
+  3. its C callees and the engine counterpart of each, or "none";
+  4. the C globals and macros it uses that scripts/plan/c_rust_map.toml maps, with the engine
+     expression, and the ones it does not map;
+  5. its messages (logic-messages.tsv) and where crates/nethacked-i18n has that exact text;
+  6. C definitions: the `#define` (with continuation lines) of every macro of include/*.h the
+     function uses, and the declaration of every `u.`/`gy.`/`svc.` field, with file:line
+     (at most 6 lines each).
+
+  engine_map.py --size --card S3,S4,K2        per card: the C functions resolved, their C lines,
+                                              how many have an engine counterpart and how many none,
+                                              and a total row (to balance batches by C lines)
+
+sheet_skeleton.py prints this at the head of every skeleton (--no-engine-map hides it).
+Deterministic, needs no clang: it reads the index and the C text. Standard library only.
+"""
+import argparse
+import csv
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO / "scripts" / "extract"))
+sys.path.insert(0, str(HERE))
+import c_expr  # noqa: E402
+import c_logic  # noqa: E402
+
+DEFAULT_PLAN = "docs/superpowers/plans/2026-12-11-m3-equipment.md"
+CALLER_CAP = 15
+ATOM_CAP = 40
+I18N = "crates/nethacked-i18n"
+I18N_SUFFIXES = {".rs", ".json", ".tsv", ".toml", ".inc", ".md"}
+FN_RE = re.compile(r"^(\s*)(?:(?:pub(?:\([^)]*\))?|const|async|unsafe|extern\s+\"[^\"]*\")\s+)*fn\s+(\w+)")
+CHAIN_RE = re.compile(r"(&\s*)?([A-Za-z_]\w*)((?:\s*(?:\.|->)\s*[A-Za-z_]\w*)*)(\s*[(\[])?")
+NOT_ATOMS = {"NULL", "TRUE", "FALSE", "EOF", "BUFSZ", "UNUSED", "SIZE_MAX"}
+DEF_CAP = 6          # lines per C definition
+DEF_VARIANTS = 3     # definitions shown for a macro defined under several #ifdefs
+FIELD_HEADS = ("u", "gy", "svc")
+DEFINE_RE = re.compile(r"^\s*#\s*define\s+([A-Za-z_]\w*)")
+MACRO_NAME_RE = re.compile(r"\b([A-Z][A-Za-z0-9_]*)\b")
+FIELD_USE_RE = re.compile(r"(?<![\w.>])(u|gy|svc)\s*\.\s*([A-Za-z_]\w*)")
+
+
+# ---------------------------------------------------------------- the Rust side
+
+class Engine:
+    """The citations of crates/: one pass, the same regexes and file filter as c_logic.join."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.files = {}   # rel (from the repo root) -> lines
+        self.cfg = {}     # rel -> line of its first #[cfg(test)], or None
+        self.hits = []    # (rel, line, kind, c file, line or name, is_test)
+        crates = self.root / "crates"
+        if not crates.is_dir():
+            return
+        for p, rel in c_logic.rust_files(crates):
+            text = p.read_text(errors="replace")
+            path = "crates/" + rel
+            self.files[path] = text.split("\n")
+            cfg = text.find("#[cfg(test)]")
+            cfg_line = text.count("\n", 0, cfg) + 1 if cfg >= 0 else None
+            self.cfg[path] = cfg_line
+            in_tests = "tests" in rel.split("/")[:-1]
+            for kind, rx in (("line", c_logic.CITE_LINE), ("name", c_logic.CITE_NAME)):
+                for m in rx.finditer(text):
+                    ln = text.count("\n", 0, m.start()) + 1
+                    arg = int(m.group(2)) if kind == "line" else m.group(2)
+                    test = bool(in_tests or (cfg_line and ln > cfg_line))
+                    self.hits.append((path, ln, kind, m.group(1), arg, test))
+        self.by_cfile, self.by_cname = {}, {}
+        for h in self.hits:
+            self.by_cfile.setdefault(h[3], []).append(h)
+            if h[2] == "name":
+                self.by_cname.setdefault(h[4], []).append(h)
+        self._callers = {}
+
+    def cites(self, recs):
+        """Citing Rust lines (path, line, is_test) of C functions `recs` (dicts with file/name/line/end)."""
+        out = set()
+        for r in recs:
+            for h in self.by_cfile.get(r["file"], []):
+                if h[2] == "line" and r["line"] <= h[4] <= r["end"] or h[2] == "name" and h[4] == r["name"]:
+                    out.add((h[0], h[1], h[5]))
+        return sorted(out)
+
+    def cites_by_name(self, name):
+        return sorted({(h[0], h[1], h[5]) for h in self.by_cname.get(name, [])})
+
+    def enclosing(self, path, line):
+        """Name of the Rust fn a citation at path:line belongs to, or None."""
+        lines = self.files.get(path, [])
+        i = line - 1
+        if not 0 <= i < len(lines):
+            return None
+        text = lines[i]
+        m = FN_RE.match(text)
+        if m:
+            return m.group(2)
+        stripped = text.lstrip()
+        if stripped.startswith("//"):  # a comment above the fn it documents
+            j = i + 1
+            while j < len(lines) and (not lines[j].strip() or lines[j].lstrip().startswith(("//", "#["))):
+                j += 1
+            m = FN_RE.match(lines[j]) if j < len(lines) else None
+            if m:
+                return m.group(2)
+        ind = len(text) - len(stripped)
+        for j in range(i - 1, -1, -1):
+            m = FN_RE.match(lines[j])
+            if m and len(m.group(1)) < ind:
+                return m.group(2)
+        return None
+
+    def is_test(self, path, line):
+        cfg = self.cfg.get(path)
+        stem = path.rsplit("/", 1)[-1][:-3]
+        return ("tests" in path.split("/")[:-1] or stem.endswith(("_test", "_tests")) or stem in ("test", "tests")
+                or bool(cfg and line > cfg))
+
+    def callers(self, name):
+        """-> [(path, line)] of the uses of Rust fn `name` outside its definition and comments."""
+        if name not in self._callers:
+            out = []
+            try:
+                p = subprocess.run(["git", "-C", str(self.root), "grep", "-n", "-w", "-e", name, "--", "crates/*.rs"],
+                                   capture_output=True, text=True, timeout=60)
+                rows = [r for r in p.stdout.splitlines() if r]
+            except (OSError, subprocess.SubprocessError):
+                rows = []
+            for r in rows:
+                path, _, rest = r.partition(":")
+                num, _, text = rest.partition(":")
+                if re.search(r"\bfn\s+" + re.escape(name) + r"\b", text) or text.lstrip().startswith("//"):
+                    continue
+                if path in self.files or not self.files:
+                    out.append((path, int(num)))
+            self._callers[name] = sorted(set(out))
+        return self._callers[name]
+
+
+# ---------------------------------------------------------------- the C side
+
+class CTree:
+    """The C functions: the index first, the C source (regex parse) for those it lacks."""
+
+    def __init__(self, root, src, index_path):
+        self.root, self.src = Path(root), Path(src)
+        self.index = c_logic.json.loads(Path(index_path).read_text()) if Path(index_path).exists() else None
+        self.funcs = [dict(f, indexed=True) for f in (self.index or {"functions": []})["functions"]]
+        self.by_name = {}
+        for f in self.funcs:
+            self.by_name.setdefault(f["name"], []).append(f)
+        self._parsed = {}
+        self._headers = None
+
+    def parsed(self, fname):
+        if fname not in self._parsed:
+            p = self.src / "src" / fname
+            try:
+                recs = c_logic.parse_regex(p.read_text(errors="replace"))[0]
+            except OSError:
+                recs = []
+            self._parsed[fname] = {r["name"]: r for r in recs}
+        return self._parsed[fname]
+
+    def headers(self):
+        """include/*.h, scanned once per run: (macros, structs, heads).
+
+        macros: name -> [(rel, line, [lines])]; structs: struct tag -> (rel, first line, [lines]);
+        heads: `u`/`gy`/`svc` -> struct tag, from the `extern struct TAG NAME;` lines.
+        """
+        if self._headers is None:
+            macros, structs, heads = {}, {}, {}
+            for p in sorted((self.src / "include").glob("*.h")):
+                lines = p.read_text(errors="replace").split("\n")
+                rel = "include/" + p.name
+                i = 0
+                while i < len(lines):
+                    m = DEFINE_RE.match(lines[i])
+                    if m:
+                        j = i
+                        while lines[j].rstrip().endswith("\\") and j + 1 < len(lines):
+                            j += 1
+                        macros.setdefault(m.group(1), []).append((rel, i + 1, lines[i:j + 1]))
+                        i = j
+                    m = re.match(r"^\s*(?:typedef\s+)?struct\s+(\w+)\s*\{", lines[i])
+                    if m and m.group(1) not in structs:
+                        depth, j = 0, i
+                        while j < len(lines):
+                            depth += lines[j].count("{") - lines[j].count("}")
+                            if depth <= 0:
+                                break
+                            j += 1
+                        structs[m.group(1)] = (rel, i + 1, lines[i:j + 1])
+                    m = re.match(r"^\s*extern\s+struct\s+(\w+)\s+(\w+)\s*;", lines[i])
+                    if m and m.group(2) in FIELD_HEADS:
+                        heads[m.group(2)] = m.group(1)
+                    i += 1
+            heads.setdefault("u", "you")
+            self._headers = (macros, structs, heads)
+        return self._headers
+
+    def resolve(self, spec):
+        """`name` or `file.c:name` -> [record]: the index's, else one parsed from the C source."""
+        fname, _, name = spec.rpartition(":")
+        hits = [f for f in self.by_name.get(name, []) if not fname or f["file"] == fname]
+        if hits:
+            return sorted(hits, key=lambda f: (f["file"], f["line"]))
+        root = self.src / "src"
+        files = [fname] if fname else (
+            [p.name for p in sorted(root.glob("*.c")) if re.search(rf"^{re.escape(name)}\s*\(",
+                                                                  p.read_text(errors="replace"), re.M)]
+            if root.is_dir() else [])
+        out = []
+        for f in files:
+            r = self.parsed(f).get(name)
+            if r:
+                out.append(dict(r, file=f, indexed=False, calls=r["callees"]))
+        return out
+
+    def body(self, rec):
+        """The function's C text with comments, strings and #lines blanked; None without the C tree."""
+        try:
+            text = (self.src / "src" / rec["file"]).read_text(errors="replace")
+        except OSError:
+            return None
+        return "\n".join(c_logic.strip_c(text).split("\n")[rec["line"] - 1:rec["end"]])
+
+
+# ---------------------------------------------------------------- the report
+
+def load_messages(path):
+    rows = {}
+    try:
+        with open(path, newline="") as fh:
+            for r in csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE):
+                rows.setdefault((r["file"], r["function"]), []).append(r)
+    except OSError:
+        pass
+    return rows
+
+
+def text_files(root, rel):
+    base = Path(root) / rel
+    out = {}
+    if base.is_dir():
+        for p in sorted(base.rglob("*")):
+            if p.is_file() and p.suffix in I18N_SUFFIXES:
+                out[p.relative_to(root).as_posix()] = p.read_text(errors="replace").split("\n")
+    return out
+
+
+class EngineMap:
+    def __init__(self, root=REPO, src=None, index=None, messages=None, cmap=None):
+        self.root = Path(root)
+        src = src or os.environ.get("NETHACK_SRC") or str(self.root / "NetHack-5.0.0")
+        self.c = CTree(self.root, src, index or self.root / "data" / "nethack-5.0" / "logic-index.json")
+        self.engine = Engine(self.root)
+        self.msgs = load_messages(messages or self.root / "data" / "nethack-5.0" / "logic-messages.tsv")
+        mp = self.root / "scripts" / "plan" / "c_rust_map.toml"
+        self.cmap = cmap or (c_expr.CMap(mp, self.root) if mp.exists() else c_expr.CMap())
+        self._i18n = None
+        known = {f["name"] for f in self.c.funcs}
+        self.skip = known | c_logic.RNG | c_logic.MSG | set(c_logic.PROMPTS) | NOT_ATOMS
+        self.heads = {k.lstrip("&").split(".")[0] for k in self.cmap.globals if "." in k}
+
+    # -- helpers
+
+    def rust(self, path, line, test=False):
+        fn = self.engine.enclosing(path, line)
+        return f"`{path}:{line}` fn `{fn}`" if fn else f"`{path}:{line}` (outside a fn)"
+
+    def where(self, rec):
+        return f"{rec['file']}:{rec['line']}-{rec['end']}"
+
+    def i18n_find(self, text):
+        if self._i18n is None:
+            self._i18n = text_files(self.root, I18N)
+        raw, esc = text, text.replace("\\", "\\\\").replace('"', '\\"')
+        hits = [f"{p}:{i + 1}" for p, ls in self._i18n.items() for i, l in enumerate(ls) if raw in l or esc in l]
+        return hits[:2]
+
+    # -- sections
+
+    def counterparts(self, rec):
+        cites = self.engine.cites([rec])
+        if not cites:
+            return ["- none"]
+        groups = {}
+        for path, line, test in cites:
+            groups.setdefault((path, self.engine.enclosing(path, line), test), []).append(line)
+        out = []
+        for (path, fn, test), lines in sorted(groups.items(), key=lambda kv: (kv[0][0], kv[1][0])):
+            at = ",".join(map(str, lines))
+            head = f"`{path}:{at}` fn `{fn}`" if fn else f"`{path}:{at}` (outside a fn)"
+            out.append(f"- {head}{' [test]' if test else ''}")
+            if fn and not test:
+                calls = self.engine.callers(fn)
+                prod = [c for c in calls if not self.engine.is_test(*c)]
+                tests = len(calls) - len(prod)
+                if not calls:
+                    out.append("  - callers: none")
+                    continue
+                shown = (prod or calls)[:CALLER_CAP]
+                more = f", first {CALLER_CAP}" if len(prod or calls) > CALLER_CAP else ""
+                kind = "" if prod or not tests else " in tests only"
+                extra = f"; {tests} more in tests" if prod and tests else ""
+                out.append(f"  - callers ({len(prod or calls)}{kind}{more}{extra}):")
+                out += [f"    - {self.rust(p, ln)}" for p, ln in shown]
+        return out
+
+    def callees(self, rec):
+        names = sorted(set(rec.get("calls") or []) - {rec["name"]} - c_logic.MSG)  # messages: see Texts
+        out = []
+        for n in names:
+            recs = self.c.by_name.get(n)
+            if recs:
+                cites = self.engine.cites(recs)
+                where = ",".join(sorted({f"{r['file']}:{r['line']}" for r in recs}))
+            else:  # not in the index: only a function the engine cites by name is certain
+                cites = self.engine.cites_by_name(n)
+                if not cites:
+                    continue
+                where = "not in the index"
+            if cites:
+                seen, fns = set(), []  # one entry per Rust fn, engine code before tests
+                for p, ln, t in sorted(cites, key=lambda c: (c[2], c[0], c[1])):
+                    key = (p, self.engine.enclosing(p, ln))
+                    if key not in seen:
+                        seen.add(key)
+                        fns.append(self.rust(p, ln) + (" [test]" if t else ""))
+                shown, more = fns[:3], f" (+{len(fns) - 3} more)" if len(fns) > 3 else ""
+                out.append(f"- `{n}` ({where}): " + "; ".join(shown) + more)
+            else:
+                out.append(f"- `{n}` ({where}): none")
+        return out or ["- none"]
+
+    def atoms(self, rec):
+        body = self.c.body(rec)
+        if body is None:
+            return ["- C source not found: set NETHACK_SRC"]
+        m, un = {}, set()
+        cm = self.cmap
+        member_types = {}
+        for t, fs in cm.fields.items():
+            for k in fs:
+                member_types.setdefault(k, []).append(t)
+        for c in CHAIN_RE.finditer(body):
+            amp, head, rest, tail = c.groups()
+            chain = re.sub(r"\s+", "", (amp or "") + head + rest)
+            bare = chain.lstrip("&")
+            follow = (tail or "").strip()
+            if follow == "[" and bare + "[]" in cm.globals:
+                m[bare + "[]"] = cm.globals[bare + "[]"]["rust"]
+            elif chain in cm.globals:
+                m[chain] = cm.globals[chain]["rust"]
+            elif bare in cm.globals:
+                m[bare] = cm.globals[bare]["rust"]
+            elif follow == "(" and head in cm.calls and not rest:
+                m[head + "()"] = cm.calls[head]["rust"]
+            elif head in cm.consts and not rest:
+                m[head] = cm.consts[head][0]
+            elif rest:
+                for member in re.findall(r"[A-Za-z_]\w*", rest)[-1:]:
+                    for t in member_types.get(member, []):
+                        m[f"{member} ({t})"] = cm.fields[t][member]["rust"]
+                        break
+                if head in self.heads and bare not in cm.globals:
+                    un.add(bare)
+            elif head in self.skip:
+                continue
+            elif re.fullmatch(r"[A-Z][A-Z0-9_]+", head) or (re.fullmatch(r"[A-Z][a-z]\w*", head) and follow != "("):
+                un.add(head + ("()" if follow == "(" else ""))
+        out = [f"- `{k}` -> `{v}`" for k, v in sorted(m.items())]
+        un = sorted(un - set(m))
+        if un:
+            more = f", ... {len(un) - ATOM_CAP} more" if len(un) > ATOM_CAP else ""
+            out.append("- unmapped: " + ", ".join(f"`{u}`" for u in un[:ATOM_CAP]) + more)
+        return out or ["- none"]
+
+    def texts(self, rec):
+        rows = self.msgs.get((rec["file"], rec["name"]), [])
+        out = []
+        for r in sorted(rows, key=lambda r: (int(r["line"]), r["call"], r["text"])):
+            lead = f"- {r['file']}:{r['line']} {r['call']}: "
+            if r["text"].startswith("<"):
+                out.append(lead + f"`{r['text']}` (not a literal)")
+                continue
+            hit = self.i18n_find(r["text"])
+            out.append(lead + f"\"{r['text']}\" -> " + (", ".join(f"`{h}`" for h in hit) if hit else "new"))
+        return out or ["- none"]
+
+    @staticmethod
+    def cap(lines):
+        out = [l.rstrip() for l in lines[:DEF_CAP]]
+        if len(lines) > DEF_CAP:
+            out[-1] += " ..."
+        return out
+
+    def field_decl(self, structs, tag, field):
+        """(rel, line, [lines]) of `field`'s declaration in `struct tag`, or None; the direct member first."""
+        if tag not in structs:
+            return None
+        rel, first, lines = structs[tag]
+        rx = re.compile(rf"(?<![\w.]){re.escape(field)}\s*(?:\[[^\]]*\]\s*)*[;,:]")
+        best, depth = None, 0
+        for k, text in enumerate(lines):
+            if k == 0:
+                depth += text.count("{") - text.count("}")
+                continue
+            code = re.sub(r"/\*.*?(\*/|$)", "", text)
+            if rx.search(code) and not code.lstrip().startswith("#"):
+                if depth == 1:
+                    best = k
+                    break
+                best = k if best is None else best
+            depth += code.count("{") - code.count("}")
+        if best is None:
+            return None
+        end = best
+        while end + 1 < len(lines) and ";" not in re.sub(r"/\*.*?(\*/|$)", "", lines[end]):
+            end += 1
+        return rel, first + best, lines[best:end + 1]
+
+    def definitions(self, rec):
+        """The C definitions of the macros and `u.`/`gy.`/`svc.` fields the function uses."""
+        body = self.c.body(rec)
+        if body is None:
+            return ["- C source not found: set NETHACK_SRC"]
+        macros, structs, heads = self.c.headers()
+        out = []
+        names = {n for n in MACRO_NAME_RE.findall(body) if n in macros and n != rec["name"] and n not in NOT_ATOMS}
+        for n in sorted(names):
+            for rel, line, lines in sorted(macros[n], key=lambda d: (d[0], d[1]))[:DEF_VARIANTS]:
+                out += [f"- `{n}` ({rel}:{line})"] + [f"    {l}" for l in self.cap(lines)]
+        fields = sorted({(h, f) for h, f in FIELD_USE_RE.findall(body) if h in heads})
+        for head, f in fields:
+            d = self.field_decl(structs, heads[head], f)
+            if d:
+                out += [f"- `{head}.{f}` ({d[0]}:{d[1]}, struct {heads[head]})"] + [f"    {l}" for l in self.cap(d[2])]
+        return out or ["- none"]
+
+    def function(self, rec, heading="##", title=True):
+        kind = "index" if rec.get("indexed") else "C source (not in the index: no draws, messages or prompts)"
+        out = [f"{heading} {rec['file']}:{rec['name']}", ""] if title else []
+        out += [f"- C location: `{self.where(rec)}`, from the {kind}", "",
+               f"{heading}# Engine counterparts and their callers", ""] + self.counterparts(rec)
+        out += ["", f"{heading}# C callees", ""] + self.callees(rec)
+        out += ["", f"{heading}# C globals and macros (c_rust_map.toml)", ""] + self.atoms(rec)
+        out += ["", f"{heading}# Texts (logic-messages.tsv, {I18N})", ""] + self.texts(rec)
+        out += ["", f"{heading}# C definitions (include/*.h)", ""] + self.definitions(rec)
+        return out
+
+    def size(self, cards):
+        """Markdown table: per card its resolved C functions, C lines, how many have an engine counterpart."""
+        rows, tot = [], [0, 0, 0, 0]
+        for card, names in cards:
+            recs, seen = [], set()
+            for n in names:
+                for r in self.c.resolve(n):
+                    if (r["file"], r["name"]) not in seen:
+                        seen.add((r["file"], r["name"]))
+                        recs.append(r)
+            lines = sum(r["end"] - r["line"] + 1 for r in recs)
+            have = sum(1 for r in recs if any(not t for _, _, t in self.engine.cites([r])))
+            row = [len(recs), lines, have, len(recs) - have]
+            tot = [a + b for a, b in zip(tot, row)]
+            rows.append(f"| {card} | {row[0]} | {row[1]} | {row[2]} | {row[3]} | "
+                        + ", ".join(f"`{r['name']}`" for r in sorted(recs, key=lambda r: (r["name"], r["file"]))) + " |")
+        head = ["| Card | C functions | C lines | with engine | without | functions |", "|---|---:|---:|---:|---:|---|"]
+        return head + rows + [f"| **total** | {tot[0]} | {tot[1]} | {tot[2]} | {tot[3]} | |"]
+
+    def lines_for(self, file, name):
+        """The map of one function as lines, for sheet_skeleton; one line when it is unknown."""
+        recs = [r for r in self.c.resolve(f"{file}:{name}")] or self.c.resolve(name)[:1]
+        if not recs:
+            return [f"- C function {file}:{name} is in neither the index nor the C source"]
+        return self.function(recs[0], "#", title=False)
+
+    def report(self, specs):
+        recs, seen = [], set()
+        for s in specs:
+            for r in self.c.resolve(s):
+                if (r["file"], r["name"]) not in seen:
+                    seen.add((r["file"], r["name"]))
+                    recs.append(r)
+            if not self.c.resolve(s):
+                recs.append({"missing": s})
+        recs.sort(key=lambda r: (r.get("name", r.get("missing", "")), r.get("file", "")))
+        out = []
+        for r in recs:
+            out += ([f"## {r['missing']}", "", "- not a C function in the index or the C source"]
+                    if "missing" in r else self.function(r)) + [""]
+        return out
+
+
+def card_functions(plan, task, known):
+    """Backticked identifiers of task `task`'s section of `plan` that are C functions in the index."""
+    text = Path(plan).read_text()
+    m = re.search(rf"^#{{2,4}} Task [^(:\n]*\b{re.escape(task)}\b.*$", text, re.M)
+    if not m:
+        raise SystemExit(f"no task {task} in {plan}")
+    rest = text[m.end():]
+    end = re.search(r"^#{1,3} ", rest, re.M)
+    section = rest[:end.start()] if end else rest
+    names = set()
+    for span in re.findall(r"`([^`\n]+)`", section):
+        names.update(w for w in re.findall(r"[A-Za-z_]\w*", span) if w in known)
+    return sorted(names)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--functions", help="comma-separated C functions (name or file.c:name)")
+    ap.add_argument("--card", help="a task id of --plan (S3): its backticked C functions")
+    ap.add_argument("--cluster", help="a cluster id of docs/parity/call-clusters.md (M3-05)")
+    ap.add_argument("--size", action="store_true",
+                    help="with --card ID[,ID...]: a table of C functions, C lines (end - line + 1), with and without engine counterpart")
+    ap.add_argument("--plan", default=DEFAULT_PLAN, help="the plan file --card reads (relative to --root)")
+    ap.add_argument("--root", default=str(REPO), help="the tree to read (default: this repo)")
+    ap.add_argument("--src", default=None, help="the C tree (default NETHACK_SRC, else ROOT/NetHack-5.0.0)")
+    a = ap.parse_args(argv)
+    root = Path(a.root).resolve()
+    em = EngineMap(root, a.src)
+    specs = [f.strip() for f in (a.functions or "").split(",") if f.strip()]
+    plan = Path(a.plan) if Path(a.plan).is_absolute() else root / a.plan
+    if a.size:
+        if not a.card:
+            ap.error("--size needs --card")
+        ids = [c.strip() for c in a.card.split(",") if c.strip()]
+        print("\n".join(em.size([(c, card_functions(plan, c, set(em.c.by_name))) for c in ids])))
+        return 0
+    if a.card:
+        specs += card_functions(plan, a.card, set(em.c.by_name))
+    if a.cluster:
+        import sheet_skeleton
+        specs += sheet_skeleton.cluster_functions(a.cluster, root / "docs" / "parity" / "call-clusters.md")
+    if not specs:
+        ap.error("name --functions, --card or --cluster")
+    print("\n".join(em.report(specs)).rstrip("\n"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

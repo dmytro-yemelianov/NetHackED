@@ -49,6 +49,7 @@ The initial counts above are historical. The checked-in parity summary has chang
 | v0.4.0 | M1 core loop ([PR #25](https://github.com/dmytro-yemelianov/NetHackED/pull/25)): one mechanics core and one command API for the terminal and the browser; map memory per level; C glyphs; `:` `;` `/`; `^P`; doors block diagonal moves; the C logic map. Also: monsters, objects and generation from C data; hero damage-type handlers; attributes and experience from C role tables; full Ukrainian UI in the browser terminal; pixel renderer from [pixel-ssh](https://github.com/dmytro-yemelianov/pixel-ssh); this roadmap and the parity tables. |
 | v0.5.0 | M2 hero progression and endings ([PR #28](https://github.com/dmytro-yemelianov/NetHackED/pull/28)): the C oracle (28 traces from the real C game, replayed draw by draw in CI); C's dice on one ISAAC64 stream; death, life saving, escape and quit as C; attributes, exercise, experience, rank titles, starting HP and Pw; C's turn loop with regeneration, hunger and random monsters; occupations and repeat counts; DYWYPI, tombstone, high scores and dumplog; the status line from the engine; save and restore in the terminal and the browser. Exit met in part: 11 exit rows stay 🟡 (see [status](status.md)). |
 | v0.5.1 | M2 closeout ([PR #30](https://github.com/dmytro-yemelianov/NetHackED/pull/30)): fainting and C's hunger state with Weak's Str loss; exercise at monster-hit sites; occupation interrupts; life saving's helplessness; ghost and priest killers; valuables in the score; `fixup_death`; the dumplog's end time. Each part still missing is assigned to a later milestone. |
+| v0.6.0 | M3 equipment ([PR #32](https://github.com/dmytro-yemelianov/NetHackED/pull/32)): C's properties (`u.uprops`) and worn slots; armor, rings and amulets with C's delays and effects; wielding, two weapons and the quiver; weapon skills and `#enhance`; throwing and firing (`dothrow.c`); encumbrance; C's starting kits. Parity 84 → 122 ✅ of 543. |
 
 ## Milestones
 
@@ -94,7 +95,7 @@ Size is a rough guide to effort: **S** is days, **M** is about a week, **L** is 
 
 Golden fingerprints are updated on purpose; the pull request lists each cause.
 
-### M3 — Equipment · L
+### M3 — Equipment · L · v0.6.0
 
 **Goal.** What you carry is not what you wear.
 

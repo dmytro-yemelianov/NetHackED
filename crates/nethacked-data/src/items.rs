@@ -2,8 +2,10 @@
 
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_types::ItemClass;
+use nethacked_types::{ItemClass, Skill};
 use serde::{Deserialize, Serialize};
+
+use crate::props::Prop;
 
 /// Wand direction class (C `oc_dir`, `include/objects.h:1445-1500`): `NODIR` wands
 /// need no aim, `IMMEDIATE` wands affect the first target hit, `RAY` wands fire a beam.
@@ -15,12 +17,33 @@ pub enum WandDir {
     Ray,
 }
 
-/// Supported C `oc_oprop` worn source. Other property families are not modeled.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "snake_case")]
-pub enum WornProperty {
-    FireResistance,
+/// C `enum obj_material_types` (objclass.h:12-35), with C's values, so
+/// objclass.h's ordered tests (`is_organic`, `is_metallic`) read as in C.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[repr(u8)]
+pub enum Material {
+    NoMaterial = 0,
+    Liquid = 1,
+    Wax = 2,
+    Veggy = 3,
+    Flesh = 4,
+    Paper = 5,
+    Cloth = 6,
+    Leather = 7,
+    Wood = 8,
+    Bone = 9,
+    DragonHide = 10,
+    Iron = 11,
+    Metal = 12,
+    Copper = 13,
+    Silver = 14,
+    Gold = 15,
+    Platinum = 16,
+    Mithril = 17,
+    Plastic = 18,
+    Glass = 19,
+    Gemstone = 20,
+    Mineral = 21,
 }
 
 /// Declarative specification of an item archetype (values from C `include/objects.h`).
@@ -51,8 +74,9 @@ pub struct ItemArchetype {
     /// C `oc_delay`: class-specific use delay (including dressing armor).
     #[serde(default)]
     pub oc_delay: u32,
+    /// C `oc_oprop`: the property the object gives when worn or wielded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub worn_property: Option<WornProperty>,
+    pub oprop: Option<Prop>,
     /// C material (`objclass.h` `obj_material_types`), lowercase.
     pub material: &'static str,
     /// C `a_can` (armor `oc2`): magic cancellation 0..=3; 0 for non-armor.
@@ -68,6 +92,29 @@ pub struct ItemArchetype {
 }
 
 include!("generated/items.rs");
+
+impl crate::ruleset::ItemDef {
+    /// C `bimanual(otmp)` (obj.h): a weapon or tool whose `oc_bimanual` is
+    /// set. A pack item without a C kind is one-handed.
+    pub fn bimanual(&self) -> bool {
+        matches!(self.class, ItemClass::Weapon | ItemClass::Tool)
+            && self.id.is_some_and(|id| ITEM_BIG[id.index()])
+    }
+
+    /// C `objects[].oc_hitbon` (objclass.h:100, `oc_oc1`): a weapon's to-hit
+    /// bonus (weapon.c:159). The same field is `a_ac` for armor. A pack item
+    /// without a C kind has 0.
+    pub fn hitbon(&self) -> i8 {
+        self.id.map_or(0, |id| ITEM_OC1[id.index()])
+    }
+
+    /// C `objects[].oc_material` (objclass.h:82). A pack item without a C
+    /// kind has `NoMaterial`.
+    pub fn material(&self) -> Material {
+        self.id
+            .map_or(Material::NoMaterial, |id| ITEM_MATERIALS[id.index()])
+    }
+}
 /// Look up an item archetype from the catalog table.
 pub fn get_item_archetype(id: ItemKindId) -> &'static ItemArchetype {
     &ITEM_CATALOG[id.index()]
@@ -76,6 +123,18 @@ pub fn get_item_archetype(id: ItemKindId) -> &'static ItemArchetype {
 /// C `objects[].oc_skill` of `id`: the `P_*` name and whether C negates it.
 pub fn item_skill(id: ItemKindId) -> Option<(&'static str, bool)> {
     ITEM_SKILLS[id.index()]
+}
+
+/// C `objects[].oc_skill` of `id` as a [`Skill`], and whether C negates it
+/// (ammunition and missiles); `None` is C's `P_NONE`.
+pub fn item_skill_id(id: ItemKindId) -> Option<(Skill, bool)> {
+    ITEM_SKILL_IDS[id.index()]
+}
+
+/// C `OBJ_DESCR(objects[id])`, the unidentified look, as objects.h gives it
+/// (o_init's shuffle of the random looks is not modelled, M4).
+pub fn item_descr(id: ItemKindId) -> Option<&'static str> {
+    ITEM_DESCRS[id.index()]
 }
 
 /// Look up a static archetype by its catalog name.

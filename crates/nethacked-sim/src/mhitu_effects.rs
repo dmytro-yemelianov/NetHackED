@@ -3,7 +3,7 @@
 //! care (the `mdef == &gy.youmonst` branch of C uhitm.c mhitm_ad_heal).
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_data::{item_skill, RoleId};
+use nethacked_data::{item_skill, Prop, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
@@ -19,11 +19,8 @@ impl SimulationWorld {
     /// natural."; Dex is abused.
     // C: mhitu.c u_slow_down
     pub(crate) fn u_slow_down(&mut self, events: &mut Vec<GameEvent>) {
-        if let Some(h) = self.arena.actors.get_mut(self.player_id) {
-            h.intrinsics.fast = false;
-        }
-        let still_fast = self.effective_hero_intrinsics().fast;
-        say(events, Messages::slow_down(still_fast, self.locale));
+        self.hero_props.get_mut(Prop::Fast).intrinsic = 0; // C HFast = 0L
+        say(events, Messages::slow_down(self.fast(), self.locale));
         self.exercise(Attr::Dex, false, events);
     }
 
@@ -121,7 +118,7 @@ impl SimulationWorld {
     /// no armour worn.
     // C: uhitm.c mhitm_ad_heal
     fn hero_bare_for_nurse(&self) -> bool {
-        let weapon = self.wielded_item.and_then(|id| self.arena.items.get(id));
+        let weapon = self.uwep().and_then(|id| self.arena.items.get(id));
         let armed = weapon.is_some_and(|w| match w.class {
             ItemClass::Weapon => true,
             ItemClass::Tool => resolve_item_def(w, &self.ruleset)
@@ -130,7 +127,7 @@ impl SimulationWorld {
                 .is_some(),
             _ => false,
         });
-        !armed && self.equipment.armor.is_empty()
+        !armed && self.worn.armor().next().is_none()
     }
 
     /// C `Upolyd && touch_petrifies(youmonst.data)`.

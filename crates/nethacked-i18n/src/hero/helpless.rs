@@ -109,6 +109,14 @@ impl Messages {
         }
     }
 
+    /// C `mhitm_ad_plys` with `Free_action`: `You("momentarily stiffen.")`.
+    pub fn momentarily_stiffen(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You momentarily stiffen.",
+            Locale::Uk => "Ви на мить ціпенієте.",
+        }
+    }
+
     /// C `u_slow_down`: "You slow down.", or with speed left "Your
     /// quickness feels less natural.".
     pub fn slow_down(still_fast: bool, locale: Locale) -> &'static str {
@@ -126,6 +134,47 @@ impl Messages {
         match locale {
             Locale::En => format!("{who} reaches out, and your body shrivels."),
             Locale::Uk => format!("{who} простягає руку, і ваше тіло зсихається."),
+        }
+    }
+
+    /// C `mhitm_ad_deth`: "%s reaches out with its deadly touch."
+    pub fn deadly_touch(name: &str, article: bool, locale: Locale) -> String {
+        let who = monnam(name, article, locale);
+        match locale {
+            Locale::En => format!("{who} reaches out with its deadly touch."),
+            Locale::Uk => format!("{who} простягає свій смертельний дотик."),
+        }
+    }
+
+    /// C `mhitm_ad_deth` on an undead hero: "Was that the touch of death?"
+    pub fn touch_of_death_doubt(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Was that the touch of death?",
+            Locale::Uk => "Невже це був дотик смерті?",
+        }
+    }
+
+    /// C `mhitm_ad_deth`: `You_feel("your life force draining away...")`.
+    pub fn life_force_draining(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel your life force draining away...",
+            Locale::Uk => "Ви відчуваєте, як ваша життєва сила витікає...",
+        }
+    }
+
+    /// C `mhitm_ad_deth`: "Lucky for you, it didn't work!"
+    pub fn death_touch_failed(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Lucky for you, it didn't work!",
+            Locale::Uk => "На ваше щастя, це не спрацювало!",
+        }
+    }
+
+    /// C `touch_of_death`: `You_feel("drained...")`.
+    pub fn feel_drained(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel drained...",
+            Locale::Uk => "Ви відчуваєте виснаження...",
         }
     }
 

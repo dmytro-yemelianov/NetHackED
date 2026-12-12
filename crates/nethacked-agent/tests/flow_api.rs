@@ -7,8 +7,9 @@
 
 use nethacked_agent::{command_for_key, command_for_name, AgentSession, Command, Reply};
 use nethacked_core::engraving::{Engraving, EngravingMedium};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::roles::{CharacterConfig, Gender, RaceId, RoleId};
-use nethacked_data::ItemKindId as I;
+use nethacked_data::{ItemKindId as I, Prop};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, Buc, Coord, Direction, Locale, Tile};
 
@@ -28,8 +29,9 @@ fn bare_floor(blind: bool) -> (SimulationWorld, Coord) {
     let hero = w.arena.actors.get(w.player_id).unwrap().coord;
     let east = Coord::new_unchecked(hero.x + 1, hero.y);
     w.arena.items = Default::default();
-    w.wielded_item = None;
-    w.equipment = Default::default();
+    w.set_uwep(None);
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     w.level.traps.clear();
     for c in [hero, east] {
         w.level.set_tile(c, Tile::Room);
@@ -37,12 +39,7 @@ fn bare_floor(blind: bool) -> (SimulationWorld, Coord) {
             w.arena.destroy_actor(other);
         }
     }
-    w.arena
-        .actors
-        .get_mut(w.player_id)
-        .unwrap()
-        .intrinsics
-        .blind = blind;
+    w.hero_props.get_mut(Prop::Blinded).intrinsic = u32::from(blind) * FROMOUTSIDE;
     (w, hero)
 }
 
@@ -144,12 +141,7 @@ fn blind_look_feels_the_floor() {
 
     // A levitating blind hero cannot reach the floor.
     let (mut w, hero) = bare_floor(true);
-    w.arena
-        .actors
-        .get_mut(w.player_id)
-        .unwrap()
-        .intrinsics
-        .levitation = true;
+    w.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
     put(&mut w, I::DAGGER, hero);
     let s = AgentSession::new_with_world(w).unwrap();
     assert_eq!(

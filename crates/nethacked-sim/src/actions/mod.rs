@@ -1,5 +1,7 @@
 //! Action execution and dispatch across modular domain handlers.
 
+mod burden;
+#[cfg(feature = "owner-runtime")]
 pub mod command_frame;
 pub mod doors;
 pub mod economy;
@@ -17,10 +19,13 @@ pub mod wand;
 pub(crate) mod wand_legacy;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
-use nethacked_types::Coord;
+use nethacked_data::ItemKindId;
+use nethacked_i18n::Messages;
+use nethacked_types::{Coord, Tile, TrapState, TrapType};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// Step the simulation with a player action, processing subsequent
@@ -28,8 +33,9 @@ impl SimulationWorld {
     /// with `moveloop.multi` set to its count) runs here a move at a time
     /// until it ends or is interrupted.
     pub fn step_player_action(&mut self, action: ActionAst) -> Vec<GameEvent> {
+        let mut events = self.finish_armor_delay(&action);
         self.begin_command(&action);
-        let mut events = self.act(action);
+        events.extend(self.act(action));
         self.run_occupation(&mut events);
         events
     }
@@ -103,9 +109,6 @@ impl SimulationWorld {
             ActionAst::Ascend => events.extend(self.handle_ascend()),
             ActionAst::PickUp => events.extend(self.handle_pickup()),
             ActionAst::Drop(idx) => events.extend(self.handle_drop(idx)),
-            ActionAst::Wield(idx) => events.extend(self.handle_wield(idx)),
-            ActionAst::Wear(idx) => events.extend(self.handle_dressing(idx, true)),
-            ActionAst::Remove(idx) => events.extend(self.handle_dressing(idx, false)),
             ActionAst::PutInContainer {
                 item_index,
                 container_index,
@@ -152,8 +155,6 @@ impl SimulationWorld {
             ActionAst::PriceCheck(idx) => events.extend(self.handle_price_check(idx)),
             ActionAst::Donate(amt) => events.extend(self.handle_donate(amt)),
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
-            ActionAst::Quiver(idx) => events.extend(self.handle_quiver(idx)),
-            ActionAst::Fire(dir) => events.extend(self.handle_fire(dir)),
             ActionAst::Mount(actor_id) => events.extend(self.handle_mount(actor_id)),
             ActionAst::Dismount => events.extend(self.handle_dismount()),
             ActionAst::Search => events.extend(self.handle_search()),
@@ -161,6 +162,40 @@ impl SimulationWorld {
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
+            other => self.dispatch_equipment(other, events),
+        }
+    }
+
+    /// Runs one command of wearing, wielding, throwing and the skills.
+    fn dispatch_equipment(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
+        match action {
+            ActionAst::Wield(idx) => events.extend(self.wield(idx)),
+            ActionAst::Wear(idx) => events.extend(self.wear(idx)),
+            ActionAst::Remove(idx) => events.extend(self.take_off(idx)),
+            ActionAst::Quiver(idx) => events.extend(self.quiver(idx)),
+            ActionAst::Fire(dir) => events.extend(self.fire(dir)),
+            ActionAst::PutOn { item, hand } => events.extend(self.put_on(item, hand)),
+            ActionAst::TakeOff(idx) => events.extend(self.take_off_worn(idx)),
+            ActionAst::TakeOffAll(items) => events.extend(self.take_off_all(items)),
+            ActionAst::WieldHands => events.extend(self.wield_hands()),
+            ActionAst::WieldCount { item, count } => events.extend(self.wield_count(item, count)),
+            ActionAst::QuiverEmpty => events.extend(self.quiver_empty()),
+            ActionAst::QuiverCount { item, count } => events.extend(self.quiver_count(item, count)),
+            ActionAst::Swap => events.extend(self.swap_weapon()),
+            ActionAst::TwoWeapon => events.extend(self.two_weapon()),
+            ActionAst::Throw {
+                item,
+                count,
+                shotlimit,
+                dir,
+            } => events.extend(self.throw(item, count, shotlimit, dir)),
+            ActionAst::FireRefill {
+                item,
+                count,
+                shotlimit,
+                dir,
+            } => events.extend(self.fire_refill(item, count, shotlimit, dir)),
+            ActionAst::Enhance(skill) => events.extend(self.enhance(skill)),
             other => debug_assert!(false, "{other:?} belongs to dispatch"),
         }
     }
@@ -191,13 +226,13 @@ impl SimulationWorld {
     /// The hero's state before an action: equipment reconciled, then her
     /// energy and the turn, for [`Self::end_hero_action`].
     pub(crate) fn begin_hero_action(&mut self) -> (u32, u64) {
-        self.reconcile_equipment();
+        self.reconcile_worn();
         (self.scheduler.hero_energy, self.scheduler.turn)
     }
 
     /// C `multi < 0`: asleep, paralysed or busy with armour.
     pub(crate) fn hero_helpless(&self) -> bool {
-        self.hero.afflictions.transient.helpless > 0 || self.equipment.dressing.is_some()
+        self.hero.afflictions.transient.helpless > 0
     }
 
     /// After the hero's action: the monsters' turns and the turn's ticks
@@ -210,11 +245,10 @@ impl SimulationWorld {
     ) {
         let spent_time = self.scheduler.hero_energy != energy_before && self.ending.game.is_none();
 
-        // Hero AC is derived state (C `find_ac`, `do_wear.c:2473-2507`): refresh it
-        // once after any action so monster attacks this turn see the current worn
-        // armor, enchantment and divine protection.
-        self.reconcile_equipment();
-        self.recompute_hero_ac();
+        // C find_ac is a once-per-player-input thing (allmain.c:453), after
+        // the monsters' turns: the attacks that follow this action still
+        // see the old armor class.
+        self.reconcile_worn();
 
         // Process monster actions and turn scheduler ticks
         // C u.umoved reflects actual walking, including a peaceful swap, rather
@@ -237,35 +271,85 @@ impl SimulationWorld {
             self.tick_luck_decay();
         }
 
-        // Monster turns can also change worn armor (theft, erosion); refresh again
-        // so `ActorRecord::ac` is never stale between steps.
-        self.reconcile_equipment();
-        self.recompute_hero_ac();
+        // C allmain.c moveloop_core: find_ac before the next command.
+        self.reconcile_worn();
+        self.find_ac();
 
         self.record_events(events);
     }
 
     fn handle_search(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        self.dosearch0(&mut events);
+        self.dosearch0(false, &mut events);
         self.scheduler.hero_act(NORMAL_SPEED);
         events
     }
 
-    /// C `dosearch0`, the part Rust has: hidden traps next to the hero are
-    /// found (always, without C's `rnl(8)`). C has no line for nothing found.
+    /// C `dosearch0(aflag)`: around the hero, in C's order (columns, then
+    /// rows), a hidden door is found on `!rnl(7 - fund)` and a hidden trap
+    /// on `!rnl(8)`. `aflag` is Searching's autosearch. Worn lenses add 2 to
+    /// `fund` while she can see. C has no line for nothing found.
     // C: detect.c dosearch0
-    pub(crate) fn dosearch0(&mut self, events: &mut Vec<GameEvent>) {
-        let here = self.arena.actors[self.player_id].coord;
-        for neighbor in here.neighbors() {
-            if let Some(trap) = self.level.traps.get_mut(&neighbor) {
-                if trap.state == nethacked_types::TrapState::Hidden {
-                    trap.state = nethacked_types::TrapState::Revealed;
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You find a {:?} trap!", trap.trap_type),
-                    });
-                }
+    pub(crate) fn dosearch0(&mut self, _aflag: bool, events: &mut Vec<GameEvent>) {
+        // not modelled: u.uswallow's "What are you looking for? The exit?"
+        // (engulfing, M5) and a wielded artifact's SPFX_SEARCH (M7)
+        let lenses = self.otyp(self.worn.ublindf) == Some(ItemKindId::LENSES);
+        let fund = if lenses && !self.blind() { 2 } else { 0 };
+        let here = self.hero_coord();
+        for x in here.x.saturating_sub(1)..=here.x + 1 {
+            for y in here.y.saturating_sub(1)..=here.y + 1 {
+                // C isok: column 0 is never on the map.
+                let Some(c) = Coord::new(x, y).filter(|c| c.x >= 1 && *c != here) else {
+                    continue;
+                };
+                // not modelled: feel_location when blind and !aflag (display)
+                self.search_spot(c, fund, events);
             }
         }
+    }
+
+    /// One spot of C `dosearch0`: a secret door, else a hidden trap.
+    // C: detect.c dosearch0
+    fn search_spot(&mut self, c: Coord, fund: u32, events: &mut Vec<GameEvent>) {
+        if matches!(self.level.get_tile(c), Tile::SecretDoor { .. }) {
+            if self.rnl(7 - fund) != 0 {
+                return;
+            }
+            self.level.get_tile_mut(c).reveal_secret_door();
+            // not modelled: recalc_block_point, feel_location (display)
+            self.exercise(Attr::Wis, true, events);
+            self.nomul();
+            say(events, Messages::find_hidden_door(self.locale));
+            return;
+        }
+        // not modelled: SCORR (the engine has no hidden corridors, M6); with
+        // !aflag, mfind0 on a hiding monster and unmap_invisible (M5)
+        let Some(trap) = self
+            .level
+            .traps
+            .get(&c)
+            .filter(|t| t.state == TrapState::Hidden)
+        else {
+            return;
+        };
+        let kind = trap.trap_type;
+        if self.rnl(8) == 0 {
+            self.nomul();
+            // not modelled: a statue trap's activate_statue_trap (M6)
+            self.find_trap(c, kind, events);
+        }
+    }
+
+    /// C `find_trap(trap)`: the trap is seen, Wis is exercised, "You find
+    /// <a trap>.".
+    // C: detect.c find_trap
+    fn find_trap(&mut self, c: Coord, kind: TrapType, events: &mut Vec<GameEvent>) {
+        if let Some(trap) = self.level.traps.get_mut(&c) {
+            trap.state = TrapState::Revealed;
+        }
+        self.exercise(Attr::Wis, true, events);
+        // not modelled: feel_newsym and the map redraw (display)
+        let name = crate::memory::trapname(kind);
+        say(events, &Messages::find_trap(name, self.locale));
     }
 }

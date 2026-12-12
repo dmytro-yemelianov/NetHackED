@@ -31,6 +31,9 @@ export function runCommand(cmd) {
   } else run(cmd);
 }
 
+// C global.h LARGEST_INT: get_count clamps the typed count to it.
+const LARGEST_INT = 32767;
+
 const kindName = (kind) => (typeof kind === 'string' ? kind : Object.keys(kind)[0]);
 
 // Run a command with the answers so far, then show the reply.
@@ -101,19 +104,35 @@ function saved(bytes) {
 
 function ask(command, answers, prompt) {
   const kind = kindName(prompt.kind);
-  // A Menu that takes several choices is still answered "Cancel".
-  if (kind === 'Menu' && prompt.kind.Menu.mode === 'Any') return run(command, [...answers, 'Cancel']);
   if (kind === 'Position') cursorStart();
-  if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines));
+  if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines, prompt.text ? [prompt.text, ''] : []));
   state.mode = 'prompt';
-  state.pending = { command, answers, prompt, kind, text: '' };
+  state.pending = { command, answers, prompt, kind, text: '', count: '', picked: new Set(), page: 0 };
   state.message = promptLine();
+  fitPrompt();
 }
 
+// The prompt as the top line shows it.
 function promptLine() {
-  const { prompt, kind, text } = state.pending;
-  if (kind === 'YesNo') return `${prompt.text} [${prompt.kind.YesNo.choices}] `;
-  return kind === 'Text' ? prompt.text + text : prompt.text;
+  const p = state.pending;
+  const { prompt, kind, text } = p;
+  if (kind === 'Item' && Number(p.count) > 9) return STR.count(Number(p.count)); // C get_count echo
+  const base = p.question ?? (kind === 'YesNo' ? `${prompt.text} [${prompt.kind.YesNo.choices}] ` : prompt.text);
+  return kind === 'Text' ? base + text : base;
+}
+
+// A prompt too long for the top line: the lines said before it come first,
+// behind --More--, then the whole question (C update_topl, tty_yn_function).
+function fitPrompt() {
+  const p = state.pending;
+  const full = state.message;
+  if (full.length < COLS || p.kind === 'Page') return;
+  const cut = full.lastIndexOf('  ');
+  const lines = cut > 0 ? [full.slice(0, cut), full.slice(cut + 2)] : [full];
+  const pages = JSON.parse(state.session.packJson(JSON.stringify(lines), COLS));
+  state.messages = pages.slice(0, -1);
+  p.question = pages.at(-1) ?? '';
+  state.message = p.question;
 }
 
 const answer = (a) => run(state.pending.command, [...state.pending.answers, a]);
@@ -162,9 +181,16 @@ export function promptKey(key) {
   if (kind === 'Item') return itemKey(key, prompt.kind.Item);
   if (kind === 'Direction') return dirKey(key);
   if (kind === 'Position') return positionKey(key);
-  if (kind === 'Menu') return menuKey(key, prompt.kind.Menu.items);
-  if (kind === 'YesNo') return key.length === 1 && prompt.kind.YesNo.choices.includes(key) ? answer({ YesNo: key }) : undefined;
+  if (kind === 'Menu') return menuKey(key, prompt.kind.Menu);
+  if (kind === 'YesNo') return yesNoKey(key, prompt.kind.YesNo.choices);
   return textKey(key, (text) => answer({ Text: text }));
+}
+
+// As the tty: the key is lower-cased unless the choices carry a capital.
+function yesNoKey(key, choices) {
+  if (key.length !== 1) return undefined;
+  const c = /[A-Z]/.test(choices) ? key : key.toLowerCase();
+  return choices.includes(c) ? answer({ YesNo: c }) : undefined;
 }
 
 function positionKey(key) {
@@ -172,23 +198,86 @@ function positionKey(key) {
   if (at) answer({ Position: at });
 }
 
-function menuKey(key, items) {
-  const i = key.length === 1 ? items.findIndex((it) => it.keys.includes(key)) : -1;
-  if (i >= 0) answer({ Menu: [i] });
+// A one-choice menu answers on its key; a many-choice menu (MenuMode::Any)
+// toggles on the key and answers on Enter. A row without keys cannot be picked.
+function menuKey(key, menu) {
+  const p = state.pending;
+  const { pages } = menuPaging(menu.items);
+  if (key === '>' || key === ' ') {
+    if (p.page < pages - 1) p.page++;
+    else if (key === ' ' && menu.mode === 'Any') return answer({ Menu: [...p.picked].sort((a, b) => a - b) });
+    return undefined;
+  }
+  if (key === '<') {
+    p.page = Math.max(0, p.page - 1);
+    return undefined;
+  }
+  if (menu.mode === 'Any' && key === 'Enter') return answer({ Menu: [...p.picked].sort((a, b) => a - b) });
+  // C checks group accelerators first: a class symbol ticks every row carrying it.
+  if (menu.mode === 'Any' && key.length === 1 && menu.items.some((it) => it.keys.slice(1).includes(key))) {
+    menu.items.forEach((it, j) => {
+      if (it.keys.slice(1).includes(key) && !p.picked.delete(j)) p.picked.add(j);
+    });
+    return undefined;
+  }
+  const i = key.length === 1 ? menu.items.findIndex((it) => it.keys.includes(key)) : -1;
+  if (i < 0) return undefined;
+  if (menu.mode !== 'Any') return answer({ Menu: [i] });
+  if (!p.picked.delete(i)) p.picked.add(i);
+  return undefined;
 }
 
-// The lines of a pending single-choice menu, drawn like an overlay window.
+// A menu row: "a - text", "a + text" when picked; a row with no keys is a
+// heading, legend or blank and is drawn as its bare text.
+function menuRow(it, i, picked) {
+  return it.keys ? `${it.keys[0]} ${picked.has(i) ? '+' : '-'} ${it.text}` : it.text;
+}
+
+// A menu window is 22 lines: title, blank, the rows and, when the menu has
+// more than one page, "(n of m)" (C wintty.c process_menu_window).
+const MENU_ROOM = 20;
+
+function menuPaging(items) {
+  const pages = items.length > MENU_ROOM ? Math.ceil(items.length / (MENU_ROOM - 1)) : 1;
+  const size = pages > 1 ? MENU_ROOM - 1 : MENU_ROOM;
+  return { pages, size };
+}
+
+// The lines of a pending menu's current page, drawn like an overlay window,
+// and which of them are unpickable text rows (drawn as headings).
 export function menuLines() {
   const p = state.mode === 'prompt' && state.pending;
   if (!p || p.kind !== 'Menu') return null;
-  return [p.prompt.text, '', ...p.prompt.kind.Menu.items.map((it) => `${it.keys[0] ?? ' '} - ${it.text}`)];
+  const { items } = p.prompt.kind.Menu;
+  const { pages, size } = menuPaging(items);
+  const from = p.page * size;
+  const rows = items.slice(from, from + size).map((it, i) => menuRow(it, from + i, p.picked));
+  return [p.prompt.text, '', ...rows, ...(pages > 1 ? [STR.pageOf(p.page + 1, pages)] : [])];
 }
 
+export function menuHeadings() {
+  const p = state.mode === 'prompt' && state.pending;
+  if (!p || p.kind !== 'Menu') return [];
+  const { items } = p.prompt.kind.Menu;
+  const { size } = menuPaging(items);
+  const from = p.page * size;
+  return [0, ...items.slice(from, from + size).flatMap((it, i) => (it.keys || !it.text.trim() ? [] : [i + 2]))];
+}
+
+// Digits before the letter are C getobj's count: ItemCount(letter, n).
 function itemKey(key, item) {
+  const p = state.pending;
   if (key === '?' || key === '*') {
     list(key === '?' ? item.candidates : item.all);
+  } else if (/^[0-9]$/.test(key)) {
+    p.count = String(Math.min(Number(p.count + key), LARGEST_INT));
+    state.message = promptLine();
+  } else if (key === 'Backspace') {
+    p.count = p.count.slice(0, -1);
+    state.message = promptLine();
   } else if (/^[A-Za-z#-]$/.test(key)) {
-    answer({ Item: key });
+    const n = Number(p.count);
+    answer(n > 0 ? { ItemCount: [key, n] } : { Item: key });
   }
 }
 

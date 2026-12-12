@@ -1,0 +1,276 @@
+# scenario: ring-regeneration-rest
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 15
+# Dx: 16
+# Co: 15
+# In: 9
+# Wi: 11
+# Ch: 9
+# hp: 8
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: ring-regeneration-rest.lua
+# debug_flags: mongen=off hunger=on
+# end-St: 15
+# end-Dx: 16
+# end-Co: 15
+# end-In: 9
+# end-Wi: 11
+# end-Ch: 9
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 800
+# end-moves: 69
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key P
+ask What do you want to put on? [e or ?*]
+cmd yn e
+ask Which ring-finger, Right or Left?
+cmd yn r
+msg e - a ruby ring (on right hand).
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:659
+rng rn2(20)=16 @gethungry eat.c:3191
+rng rn2(88)=82 @moveloop_core allmain.c:360
+cmd key 6
+cmd key 0
+msg Count: 60
+cmd key s
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:659
+rng rn2(20)=1 @gethungry eat.c:3191
+rng rn2(88)=54 @moveloop_core allmain.c:360
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:659
+rng rn2(20)=5 @gethungry eat.c:3191
+rng rn2(88)=75 @moveloop_core allmain.c:360
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=58 @regen_hp allmain.c:659
+rng rn2(20)=0 @gethungry eat.c:3191
+rng rn2(88)=79 @moveloop_core allmain.c:360
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:659
+rng rn2(20)=8 @gethungry eat.c:3191
+rng rn2(88)=35 @moveloop_core allmain.c:360
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:659
+rng rn2(20)=6 @gethungry eat.c:3191
+rng rn2(88)=38 @moveloop_core allmain.c:360
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:659
+msg You are in full health.
+rng rn2(20)=11 @gethungry eat.c:3191
+rng rn2(88)=5 @moveloop_core allmain.c:360
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=18 @gethungry eat.c:3191
+rng rn2(88)=11 @moveloop_core allmain.c:360
+cmd key 6
+cmd key 0
+msg Count: 60
+cmd key s
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=14 @gethungry eat.c:3191
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(88)=34 @moveloop_core allmain.c:360
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=6 @gethungry eat.c:3191
+rng rn2(88)=50 @moveloop_core allmain.c:360
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=10 @gethungry eat.c:3191
+rng rn2(88)=15 @moveloop_core allmain.c:360
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=7 @gethungry eat.c:3191
+rng rn2(88)=32 @moveloop_core allmain.c:360
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=5 @gethungry eat.c:3191
+rng rn2(88)=22 @moveloop_core allmain.c:360
+rng rn2(31)=4 @moveloop_core allmain.c:415
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=16 @gethungry eat.c:3191
+rng rn2(88)=76 @moveloop_core allmain.c:360
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=5 @gethungry eat.c:3191
+rng rn2(88)=73 @moveloop_core allmain.c:360
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=8 @gethungry eat.c:3191
+rng rn2(88)=11 @moveloop_core allmain.c:360
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=12 @gethungry eat.c:3191
+rng rn2(88)=66 @moveloop_core allmain.c:360
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=14 @gethungry eat.c:3191
+rng rn2(88)=74 @moveloop_core allmain.c:360
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=4 @gethungry eat.c:3191
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(88)=2 @moveloop_core allmain.c:360
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=12 @gethungry eat.c:3191
+rng rn2(88)=18 @moveloop_core allmain.c:360
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=16 @gethungry eat.c:3191
+rng rn2(88)=12 @moveloop_core allmain.c:360
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=1 @gethungry eat.c:3191
+rng rn2(88)=77 @moveloop_core allmain.c:360
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=0 @gethungry eat.c:3191
+rng rn2(88)=20 @moveloop_core allmain.c:360
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=16 @gethungry eat.c:3191
+rng rn2(88)=24 @moveloop_core allmain.c:360
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=16 @gethungry eat.c:3191
+rng rn2(88)=47 @moveloop_core allmain.c:360
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=8 @gethungry eat.c:3191
+rng rn2(88)=11 @moveloop_core allmain.c:360
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=4 @gethungry eat.c:3191
+rng rn2(88)=13 @moveloop_core allmain.c:360
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=17 @gethungry eat.c:3191
+rng rn2(88)=87 @moveloop_core allmain.c:360
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=6 @gethungry eat.c:3191
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(88)=33 @moveloop_core allmain.c:360
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=2 @gethungry eat.c:3191
+rng rn2(88)=37 @moveloop_core allmain.c:360
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=10 @gethungry eat.c:3191
+rng rn2(88)=82 @moveloop_core allmain.c:360
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=16 @gethungry eat.c:3191
+rng rn2(88)=36 @moveloop_core allmain.c:360
+rng rn2(31)=11 @moveloop_core allmain.c:415
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=11 @gethungry eat.c:3191
+rng rn2(88)=18 @moveloop_core allmain.c:360
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=1 @gethungry eat.c:3191
+rng rn2(88)=29 @moveloop_core allmain.c:360
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=14 @gethungry eat.c:3191
+rng rn2(88)=39 @moveloop_core allmain.c:360
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=18 @gethungry eat.c:3191
+rng rn2(88)=13 @moveloop_core allmain.c:360
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=17 @gethungry eat.c:3191
+rng rn2(88)=27 @moveloop_core allmain.c:360
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=3 @gethungry eat.c:3191
+rng rn2(88)=24 @moveloop_core allmain.c:360
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=18 @gethungry eat.c:3191
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(88)=77 @moveloop_core allmain.c:360
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=2 @gethungry eat.c:3191
+rng rn2(88)=77 @moveloop_core allmain.c:360
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=0 @gethungry eat.c:3191
+rng rn2(88)=86 @moveloop_core allmain.c:360
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=2 @gethungry eat.c:3191
+rng rn2(88)=30 @moveloop_core allmain.c:360
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=8 @gethungry eat.c:3191
+rng rn2(88)=64 @moveloop_core allmain.c:360
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=1 @gethungry eat.c:3191
+rng rn2(88)=70 @moveloop_core allmain.c:360
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=1 @gethungry eat.c:3191
+rng rn2(88)=45 @moveloop_core allmain.c:360
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=10 @gethungry eat.c:3191
+rng rn2(88)=19 @moveloop_core allmain.c:360
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=16 @gethungry eat.c:3191
+rng rn2(88)=82 @moveloop_core allmain.c:360
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=7 @gethungry eat.c:3191
+rng rn2(88)=12 @moveloop_core allmain.c:360
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=11 @gethungry eat.c:3191
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(88)=22 @moveloop_core allmain.c:360
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=5 @gethungry eat.c:3191
+rng rn2(88)=68 @moveloop_core allmain.c:360
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=3 @gethungry eat.c:3191
+rng rn2(88)=85 @moveloop_core allmain.c:360
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=16 @gethungry eat.c:3191
+rng rn2(88)=17 @moveloop_core allmain.c:360
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=12 @gethungry eat.c:3191
+rng rn2(88)=58 @moveloop_core allmain.c:360
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=15 @gethungry eat.c:3191
+rng rn2(88)=61 @moveloop_core allmain.c:360
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=4 @gethungry eat.c:3191
+rng rn2(88)=69 @moveloop_core allmain.c:360
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=11 @gethungry eat.c:3191
+rng rn2(88)=86 @moveloop_core allmain.c:360
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=7 @gethungry eat.c:3191
+rng rn2(88)=71 @moveloop_core allmain.c:360
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=13 @gethungry eat.c:3191
+rng rn2(88)=12 @moveloop_core allmain.c:360
+rng rn2(31)=0 @moveloop_core allmain.c:415
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=11 @gethungry eat.c:3191
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(88)=85 @moveloop_core allmain.c:360
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=11 @gethungry eat.c:3191
+rng rn2(88)=85 @moveloop_core allmain.c:360
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=7 @gethungry eat.c:3191
+rng rn2(88)=67 @moveloop_core allmain.c:360
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=7 @gethungry eat.c:3191
+rng rn2(88)=5 @moveloop_core allmain.c:360
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=2 @gethungry eat.c:3191
+rng rn2(88)=25 @moveloop_core allmain.c:360
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=19 @gethungry eat.c:3191
+rng rn2(88)=26 @moveloop_core allmain.c:360
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=11 @gethungry eat.c:3191
+rng rn2(88)=37 @moveloop_core allmain.c:360
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=19 @gethungry eat.c:3191
+rng rn2(88)=68 @moveloop_core allmain.c:360
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=10 @gethungry eat.c:3191
+rng rn2(88)=34 @moveloop_core allmain.c:360
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(20)=18 @gethungry eat.c:3191
+rng rn2(88)=60 @moveloop_core allmain.c:360

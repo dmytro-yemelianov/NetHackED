@@ -33,9 +33,10 @@ fn world_with(kinds: &[I]) -> SimulationWorld {
         w.arena.destroy_actor(id);
     }
     w.arena.items = Default::default();
-    w.wielded_item = None;
-    w.equipment = Default::default();
-    w.hero.quivered_item = None;
+    w.set_uwep(None);
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uquiver(None);
     w.unpaid_items.clear();
     w.level.traps.clear();
     for x in 30..=50 {
@@ -127,7 +128,7 @@ fn keymap_matches_c() {
     assert_eq!(command_for_name("pray"), Some(Pray));
     assert_eq!(command_for_name("untrap"), Some(Untrap));
     assert_eq!(command_for_name("movewest"), Some(Move(Direction::West)));
-    assert_eq!(command_for_name("enhance"), None);
+    assert_eq!(command_for_name("conduct"), None);
     let mut seen: Vec<char> = map.iter().map(|(k, _)| *k).collect();
     seen.sort();
     seen.dedup();
@@ -213,13 +214,16 @@ fn takeoff_and_remove_count_worn_things_first() {
 
     let mut w = world_with(&kit);
     let id = ids(&w);
-    w.equipment.armor = vec![(ArmorSlot::Suit, id[0])];
-    w.equipment.amulet = Some(id[2]);
+    w.setworn(Some(id[0]), nethacked_sim::WornMask::W_ARM);
+    w.setworn(Some(id[2]), nethacked_sim::WornMask::W_AMUL);
     // One armor piece and one accessory: C takes them without asking.
-    assert_done_like(w.clone(), Command::TakeOff, &[], ActionAst::Remove(0));
+    assert_done_like(w.clone(), Command::TakeOff, &[], ActionAst::TakeOff(0));
     assert_done_like(w.clone(), Command::Remove, &[], ActionAst::Remove(2));
 
-    w.equipment.armor.push((ArmorSlot::Helmet, id[1]));
+    w.setworn(
+        Some(id[1]),
+        nethacked_sim::worn::armor_mask(ArmorSlot::Helmet),
+    );
     let mut s = session(w);
     assert_eq!(letters(ask(s.command(Command::TakeOff, &[]))), "ab");
     // The ring is downplayed for W, which forces the prompt.
@@ -355,14 +359,19 @@ fn ride_offer_and_quiver_check_c_preconditions() {
     let pony = w.arena.spawn_actor(pony);
     assert_done_like(w, Command::Ride, &east, ActionAst::Mount(pony));
 
+    // K2: `Q` takes no time (wield.c doquiver_core), so only the events
+    // and the quiver are compared (no turn refreshes the twin's map).
     let w = world_with(&[I::ARROW]);
     let arrow = ids(&w)[0];
-    assert_done_like(
-        w,
-        Command::Quiver,
-        &[Answer::Item('a')],
-        ActionAst::Quiver(arrow),
-    );
+    let mut twin = w.clone();
+    let mut s = session(w);
+    let expected = twin.step_player_action(ActionAst::Quiver(arrow));
+    match s.command(Command::Quiver, &[Answer::Item('a')]) {
+        Reply::Done { events, .. } => assert_eq!(events, expected),
+        other => panic!("expected Done, got {other:?}"),
+    }
+    assert_eq!(s.world().uquiver(), Some(arrow));
+    assert_eq!(s.world().scheduler.turn, twin.scheduler.turn);
 }
 
 #[test]
@@ -416,7 +425,8 @@ fn hands_when_already_empty() {
     assert_eq!(quiver, "You already have no ammunition readied!");
 
     let mut w = world_with(&[I::LEATHER_GLOVES]);
-    w.equipment.armor = vec![(ArmorSlot::Gloves, ids(&w)[0])];
+    let gloves = ids(&w)[0];
+    w.setworn(Some(gloves), nethacked_sim::WornMask::W_ARMG);
     let mut s = session(w);
     let gloved = refused(s.command(Command::Wield, &hands));
     assert_eq!(gloved, "You are already empty handed.");

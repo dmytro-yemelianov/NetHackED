@@ -5,13 +5,12 @@ use std::sync::{Arc, OnceLock};
 
 use crate::monsters::{compute_monster_hp, monster_spawn_level, MonsterSpawnContext};
 use nethacked_arena::{
-    ActorId, ActorRecord, ActorSex, ActorSpecies, EntityArena, ItemId, ItemLocation, ItemRecord,
+    ActorId, ActorRecord, ActorSex, ActorSpecies, EntityArena, ItemLocation, ItemRecord,
 };
 use nethacked_core::ac::ArmorSlot;
 use nethacked_core::quest::get_role_quest_config;
 use nethacked_types::{
     Alignment, Attack, Buc, Coord, Intrinsics, ItemClass, ItemDefinition, MonsterAbility,
-    SkillClass, SkillLevel,
 };
 use rand::Rng;
 use serde::{Deserialize, Serialize};
@@ -22,9 +21,7 @@ use crate::monsters::{
     BESTIARY,
 };
 use crate::pantheons::get_pantheon_for_role;
-use crate::roles::{
-    starting_item_spe, starting_skills, CharacterConfig, RaceId, RoleId, RACES, ROLES,
-};
+use crate::roles::{CharacterConfig, RaceId, RoleId, RACES, ROLES};
 
 /// Owned definition of a monster species.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -242,9 +239,9 @@ pub struct ItemDef {
     /// Zero is omitted to preserve legacy canonical JSON and hashes.
     #[serde(default, skip_serializing_if = "is_zero_weight")]
     pub oc_delay: u32,
-    /// Owned worn source; absent metadata never falls back to catalog identity.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub worn_property: Option<crate::items::WornProperty>,
+    /// C `oc_oprop`, owned; absent never falls back to the catalog. Wire key `worn_property`.
+    #[serde(rename = "worn_property", skip_serializing_if = "Option::is_none")]
+    pub oprop: Option<crate::props::Prop>,
     /// Armor slot and C base AC (from `nethacked_core::ac` table); `None` for non-armor.
     pub armor: Option<ArmorDef>,
     /// Missing metadata preserves the old fixed factory behavior and hash.
@@ -292,9 +289,9 @@ struct ItemDefWire {
     /// Zero is omitted to preserve legacy canonical JSON and hashes.
     #[serde(default, skip_serializing_if = "is_zero_weight")]
     pub oc_delay: u32,
-    /// Owned worn source; absent metadata never falls back to catalog identity.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub worn_property: Option<crate::items::WornProperty>,
+    /// C `oc_oprop`, owned; absent never falls back to the catalog. Wire key `worn_property`.
+    #[serde(rename = "worn_property", skip_serializing_if = "Option::is_none")]
+    pub oprop: Option<crate::props::Prop>,
     /// Armor slot and C base AC (from `nethacked_core::ac` table); `None` for non-armor.
     pub armor: Option<ArmorDef>,
     /// Missing metadata preserves the old fixed factory behavior and hash.
@@ -326,7 +323,7 @@ impl From<ItemDefWire> for ItemDef {
             wand_dir: w.wand_dir,
             nutrition: w.nutrition,
             oc_delay: w.oc_delay,
-            worn_property: w.worn_property,
+            oprop: w.oprop,
             armor: w.armor,
             initialization: w.initialization,
             generation_weight: w.generation_weight.unwrap_or_default(),
@@ -352,7 +349,7 @@ impl From<ItemDef> for ItemDefWire {
             wand_dir: d.wand_dir,
             nutrition: d.nutrition,
             oc_delay: d.oc_delay,
-            worn_property: d.worn_property,
+            oprop: d.oprop,
             armor: d.armor,
             initialization: d.initialization,
             generation_weight: (!d.generation_weight_missing || d.generation_weight != 0)
@@ -366,27 +363,6 @@ impl ItemDef {
     pub fn set_generation_weight(&mut self, weight: u32) {
         self.generation_weight = weight;
         self.generation_weight_missing = false;
-    }
-
-    /// Canonical weapon skill associated with this item archetype.
-    pub fn weapon_skill(&self) -> Option<SkillClass> {
-        let n = self.name.to_lowercase();
-        if n.contains("dagger") {
-            Some(SkillClass::Dagger)
-        } else if n.contains("short sword") {
-            Some(SkillClass::ShortSword)
-        } else if n.contains("long sword") || n.contains("excalibur") || n.contains("vorpal blade")
-        {
-            Some(SkillClass::LongSword)
-        } else if n.contains("crossbow") {
-            Some(SkillClass::Crossbow)
-        } else if n.contains("bow") {
-            Some(SkillClass::Bow)
-        } else if n.contains("club") {
-            Some(SkillClass::Club)
-        } else {
-            None
-        }
     }
 
     /// Returns the weapon base dice (small, large) for melee combat.
@@ -463,8 +439,9 @@ pub struct RoleDef {
     pub ac: i32,
     pub speed: u32,
     pub default_alignment: Alignment,
+    /// The fixed items of the role's kit, for packs. The game gives C's kit
+    /// ([`role_kit`](crate::role_kit)) through the simulation's `ini_inv`.
     pub starting_items: Vec<StartingItem>,
-    pub skills: Vec<(SkillClass, SkillLevel)>,
     pub pantheon: [String; 3],
     pub quest: Option<QuestDef>,
     /// NetHack 5.0 C `urole.initrecord` (`role.c`, `attrib.c:1094`).
@@ -937,15 +914,17 @@ impl Ruleset {
         self.create_item_record(&def.name, location, buc)
     }
 
-    /// Spawn player actor and initial inventory into the entity arena.
+    /// Spawn the player actor into the entity arena. Her starting inventory is
+    /// C's kit ([`role_kit`](crate::role_kit)), which the simulation gives her
+    /// (C `ini_inv`).
     pub fn spawn_player_character(
         &self,
         cfg: &CharacterConfig,
         coord: Coord,
         arena: &mut EntityArena,
-    ) -> (ActorId, Vec<ItemId>) {
+    ) -> ActorId {
         let role = self.role(cfg.role).expect("Role must exist in ruleset");
-        let race = self.race(cfg.race).expect("Race must exist in ruleset");
+        self.race(cfg.race).expect("Race must exist in ruleset");
 
         let actor = ActorRecord {
             sex: Some(match cfg.gender {
@@ -962,7 +941,9 @@ impl Ruleset {
             speed: role.speed,
             movement: 0,
             alignment: cfg.alignment,
-            intrinsics: race.intrinsics,
+            // The hero's properties are the sim's HeroProps (C u.uprops); a
+            // race's arrive through adjabil (C u_init.c:999).
+            intrinsics: Intrinsics::empty(),
             is_player: true,
             is_unique: true,
             is_dead: false,
@@ -975,25 +956,24 @@ impl Ruleset {
             is_fleeing: false,
             is_cancelled: false,
         };
-        let player_id = arena.spawn_actor(actor);
-
-        let mut item_ids = Vec::new();
-        for starting_item in &role.starting_items {
-            if let Some(mut item) = self.create_item_record(
-                &starting_item.item,
-                ItemLocation::CarriedBy(player_id),
-                Buc::Uncursed,
-            ) {
-                if let Some(spe) = starting_item.spe {
-                    item.enchantment = spe;
-                }
-                let id = arena.spawn_item(item);
-                item_ids.push(id);
-            }
-        }
-
-        (player_id, item_ids)
+        arena.spawn_actor(actor)
     }
+}
+
+/// The fixed entries of C's kit for `role` ([`role_kit`](crate::role_kit)), with
+/// their `trspe` (`None` for C's `UNDEF_SPE`): a pack's view of the kit. The
+/// game gives C's kit itself (the simulation's `ini_inv`).
+fn vanilla_starting_items(role: RoleId) -> Vec<StartingItem> {
+    crate::role_kit(role)
+        .iter()
+        .filter_map(|entry| {
+            let kind = entry.trotyp?;
+            Some(StartingItem {
+                item: get_item_archetype(kind).name.to_string(),
+                spe: (entry.trspe != crate::KitItem::UNDEF_SPE).then_some(entry.trspe),
+            })
+        })
+        .collect()
 }
 
 fn build_vanilla_ruleset() -> Ruleset {
@@ -1066,7 +1046,7 @@ fn build_vanilla_ruleset() -> Ruleset {
                 wand_dir: arch.wand_dir,
                 nutrition: arch.nutrition,
                 oc_delay: arch.oc_delay,
-                worn_property: arch.worn_property,
+                oprop: arch.oprop,
                 armor,
                 initialization: arch.initialization,
                 generation_weight: arch.prob,
@@ -1078,18 +1058,7 @@ fn build_vanilla_ruleset() -> Ruleset {
     let roles: Vec<RoleDef> = ROLES
         .iter()
         .map(|role| {
-            let starting_items = role
-                .starting_items
-                .iter()
-                .map(|&kind| {
-                    let item_arch = get_item_archetype(kind);
-                    StartingItem {
-                        item: item_arch.name.to_string(),
-                        spe: starting_item_spe(role.id, kind),
-                    }
-                })
-                .collect();
-            let skills = starting_skills(role.id);
+            let starting_items = vanilla_starting_items(role.id);
             let pantheon = get_pantheon_for_role(role.id);
             let quest = get_role_quest_config(role.name).map(|q| QuestDef {
                 leader: q.leader_name.to_string(),
@@ -1111,7 +1080,6 @@ fn build_vanilla_ruleset() -> Ruleset {
                 speed: role.speed,
                 default_alignment: role.default_alignment,
                 starting_items,
-                skills,
                 pantheon: [
                     pantheon.lawful.name,
                     pantheon.neutral.name,
@@ -1203,6 +1171,32 @@ pub const ENGINE_REQUIRED_ITEMS: &[&str] = &[
     "The Orb of Detection",
 ];
 
+/// Released role.c mnum, u_init.c:991; these are canonical identifiers.
+fn original_role_monster(role: RoleId) -> MonsterSpeciesId {
+    use MonsterSpeciesId as M;
+    match role {
+        RoleId::Archaeologist => M::ARCHEOLOGIST,
+        RoleId::Barbarian => M::BARBARIAN,
+        RoleId::Healer => M::HEALER,
+        RoleId::Knight => M::KNIGHT,
+        RoleId::Monk => M::MONK,
+        RoleId::Rogue => M::ROGUE,
+        RoleId::Tourist => M::TOURIST,
+        RoleId::Valkyrie => M::VALKYRIE,
+        RoleId::Wizard => M::WIZARD,
+    }
+}
+
+// ActorSpecies belongs to arena, which has no schema feature. Preserve its exact
+// externally tagged wire shape without changing that runtime owner.
+#[cfg(feature = "schema")]
+#[derive(schemars::JsonSchema)]
+#[allow(dead_code)]
+enum OriginalMonsterSchema {
+    Vanilla(String),
+    Custom(String),
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1217,7 +1211,6 @@ mod tests {
             "speed": 12,
             "default_alignment": "Chaotic",
             "starting_items": [],
-            "skills": [],
             "pantheon": ["Mitra", "Crom", "Set"],
             "quest": null
         }"#;
@@ -1250,30 +1243,4 @@ mod tests {
             );
         }
     }
-}
-
-/// Released role.c mnum, u_init.c:991; these are canonical identifiers.
-fn original_role_monster(role: RoleId) -> MonsterSpeciesId {
-    use MonsterSpeciesId as M;
-    match role {
-        RoleId::Archaeologist => M::ARCHEOLOGIST,
-        RoleId::Barbarian => M::BARBARIAN,
-        RoleId::Healer => M::HEALER,
-        RoleId::Knight => M::KNIGHT,
-        RoleId::Monk => M::MONK,
-        RoleId::Rogue => M::ROGUE,
-        RoleId::Tourist => M::TOURIST,
-        RoleId::Valkyrie => M::VALKYRIE,
-        RoleId::Wizard => M::WIZARD,
-    }
-}
-
-// ActorSpecies belongs to arena, which has no schema feature. Preserve its exact
-// externally tagged wire shape without changing that runtime owner.
-#[cfg(feature = "schema")]
-#[derive(schemars::JsonSchema)]
-#[allow(dead_code)]
-enum OriginalMonsterSchema {
-    Vanilla(String),
-    Custom(String),
 }

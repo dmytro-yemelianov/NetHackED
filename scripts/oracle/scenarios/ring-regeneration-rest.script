@@ -1,0 +1,12 @@
+; ring-regeneration-rest: P the ring onto the right hand, then 60s; C stops
+; that count with "You are in full health.", so a second 60s rests on
+setup
+probe
+log on
+key P
+yn $
+yn r
+keys 60s
+keys 60s
+log off
+probe

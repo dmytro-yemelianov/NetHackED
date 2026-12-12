@@ -128,7 +128,7 @@ pub struct ActorsFacts {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct HeroFacts {
     pub player_id: ActorId,
-    pub hero: nethacked_types::Hero,
+    pub hero: crate::owner_persistence::partitions::ParkedHero,
     pub player_nutrition: i32,
     pub player_luck: i32,
     pub prayer_timeout: u32,
@@ -183,7 +183,7 @@ pub struct ActorsOutcome {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HeroOutcome {
-    pub hero: nethacked_types::Hero,
+    pub hero: crate::owner_persistence::partitions::ParkedHero,
     pub player_nutrition: i32,
     pub player_luck: i32,
     pub prayer_timeout: u32,

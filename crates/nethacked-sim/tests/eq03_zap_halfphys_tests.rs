@@ -106,22 +106,22 @@ fn f_eq03_01_maybe_half_phys_rounding() {
 #[test]
 fn f_eq03_02_baseline_predicate_is_false() {
     let world = world();
-    assert!(!world.hero_has_half_physical_damage());
-    assert_eq!(maybe_half_phys(9, world.hero_has_half_physical_damage()), 9);
+    assert!(!world.half_physical_damage());
+    assert_eq!(maybe_half_phys(9, world.half_physical_damage()), 9);
 }
 
 #[test]
 fn f_eq03_03_carried_sources_confer_half_physical() {
     let mut orb = world();
     carry(&mut orb, ItemKindId::ART_ORB_OF_FATE, Buc::Uncursed);
-    assert!(orb.hero_has_half_physical_damage());
-    assert_eq!(maybe_half_phys(9, orb.hero_has_half_physical_damage()), 5);
+    assert!(orb.half_physical_damage());
+    assert_eq!(maybe_half_phys(9, orb.half_physical_damage()), 5);
 
     for buc in [Buc::Cursed, Buc::Blessed] {
         let mut key = world();
         let id = carry(&mut key, ItemKindId::ART_MASTER_KEY_OF_THIEVERY, buc);
         assert_eq!(key.arena.items[id].buc, buc);
-        assert!(key.hero_has_half_physical_damage(), "{buc:?}");
+        assert!(key.half_physical_damage(), "{buc:?}");
     }
     assert_eq!(
         HALF_PHYSICAL_ARTIFACT_IDS,
@@ -140,7 +140,7 @@ fn f_eq03_04_non_applicability_and_stacked_removal() {
         ItemLocation::Floor(coord),
         Buc::Uncursed,
     );
-    assert!(!w.hero_has_half_physical_damage());
+    assert!(!w.half_physical_damage());
 
     // Orb inside a carried bag: container contents are not C gi.invent.
     let mut w = world();
@@ -151,7 +151,7 @@ fn f_eq03_04_non_applicability_and_stacked_removal() {
         ItemLocation::InContainer(sack),
         Buc::Uncursed,
     );
-    assert!(!w.hero_has_half_physical_damage());
+    assert!(!w.half_physical_damage());
 
     // Orb carried by a monster.
     let mut w = world();
@@ -168,13 +168,13 @@ fn f_eq03_04_non_applicability_and_stacked_removal() {
         ItemLocation::CarriedBy(goblin),
         Buc::Uncursed,
     );
-    assert!(!w.hero_has_half_physical_damage());
+    assert!(!w.half_physical_damage());
 
     // Plain crystal ball (the Orb's base item) carried.
     let mut w = world();
     let ball = carry(&mut w, ItemKindId::CRYSTAL_BALL, Buc::Uncursed);
     assert_eq!(w.arena.items[ball].artifact_id, None);
-    assert!(!w.hero_has_half_physical_damage());
+    assert!(!w.half_physical_damage());
 
     // HSPDAM-only quest artifacts carried.
     for kind in [
@@ -184,7 +184,7 @@ fn f_eq03_04_non_applicability_and_stacked_removal() {
         let mut w = world();
         let id = carry(&mut w, kind, Buc::Uncursed);
         assert!(w.arena.items[id].artifact_id.is_some(), "{kind:?}");
-        assert!(!w.hero_has_half_physical_damage(), "{kind:?}");
+        assert!(!w.half_physical_damage(), "{kind:?}");
     }
 
     // Stacked sources: removing one keeps the other; removing both clears.
@@ -196,17 +196,17 @@ fn f_eq03_04_non_applicability_and_stacked_removal() {
         Buc::Uncursed,
     );
     let orb = carry(&mut w, ItemKindId::ART_ORB_OF_FATE, Buc::Uncursed);
-    assert!(w.hero_has_half_physical_damage());
+    assert!(w.half_physical_damage());
     w.arena.items[orb].location = ItemLocation::Floor(coord);
-    assert!(w.hero_has_half_physical_damage());
+    assert!(w.half_physical_damage());
     w.arena.items[key].location = ItemLocation::Floor(coord);
-    assert!(!w.hero_has_half_physical_damage());
+    assert!(!w.half_physical_damage());
 
     // Polymorph-independent (predicate read only; no damage applied).
     let mut w = world();
     carry(&mut w, ItemKindId::ART_ORB_OF_FATE, Buc::Uncursed);
     set_polymorphed(&mut w, (10, 10), (20, 20));
-    assert!(w.hero_has_half_physical_damage());
+    assert!(w.half_physical_damage());
 
     // The free function reads canonical IDs only.
     let w = world();
@@ -342,15 +342,15 @@ fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
     for id in w.arena.items_carried_by(pid) {
         w.arena.items[id].location = ItemLocation::Limbo;
     }
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uwep(None);
     w.hero.mount = None;
     w.hero.afflictions.transient.blinded = 0;
-    w.arena.actors.get_mut(pid).unwrap().intrinsics.blind = false;
     set_polymorphed(&mut w, (3, 10), (20, 20));
 
     assert!(w.arena.items_carried_by(pid).is_empty());
-    assert!(w.equipment.armor.is_empty() && w.wielded_item.is_none());
+    assert!(w.worn().armor().next().is_none() && w.uwep().is_none());
     assert!(w.hero.mount.is_none());
     let coord = w.hero_coord();
     assert!(!matches!(
@@ -374,7 +374,7 @@ fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
         .expect("goblin definition");
     assert!(!def.has_flag("noeyes"));
     assert_eq!(w.hero.afflictions.transient.blinded, 0);
-    assert!(!player(&w).intrinsics.blind);
+    assert!(!w.blind());
 
     let rng = w.rng.clone();
     let (outcome, events) = losehp(&mut w, 5, false);
@@ -436,13 +436,13 @@ fn strip_orb_artifact_id(value: &mut serde_json::Value) -> usize {
 fn f_eq03_11_save_load_keeps_predicate() {
     let mut w = world();
     carry(&mut w, ItemKindId::ART_ORB_OF_FATE, Buc::Uncursed);
-    assert!(w.hero_has_half_physical_damage());
+    assert!(w.half_physical_damage());
     let json = w.to_save_json().unwrap();
     // Derived on read: no new serialized field.
     assert!(!json.contains("half_phys"));
     assert!(!json.contains("half_physical"));
     let loaded = SimulationWorld::from_save_json(&json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
-    assert!(loaded.hero_has_half_physical_damage());
+    assert!(loaded.half_physical_damage());
 
     // Legacy record without artifact_id keeps only the display name: the
     // predicate never matches names, registration restores the canonical ID.
@@ -450,13 +450,13 @@ fn f_eq03_11_save_load_keeps_predicate() {
     let orb = carry(&mut legacy, ItemKindId::ART_ORB_OF_FATE, Buc::Uncursed);
     legacy.arena.items[orb].artifact_id = None;
     assert_eq!(legacy.arena.items[orb].name, "The Orb of Fate");
-    assert!(!legacy.hero_has_half_physical_damage());
+    assert!(!legacy.half_physical_damage());
     legacy.register_existing_artifacts();
     assert_eq!(
         legacy.arena.items[orb].artifact_id.as_deref(),
         Some("ART_ORB_OF_FATE")
     );
-    assert!(legacy.hero_has_half_physical_damage());
+    assert!(legacy.half_physical_damage());
 
     // Same through a legacy save lacking the field: load re-registers it.
     let mut value: serde_json::Value = serde_json::from_str(&json).unwrap();
@@ -464,5 +464,5 @@ fn f_eq03_11_save_load_keeps_predicate() {
     let legacy_json = serde_json::to_string(&value).unwrap();
     let loaded =
         SimulationWorld::from_save_json(&legacy_json, w.ruleset.clone(), &w.ruleset_ref).unwrap();
-    assert!(loaded.hero_has_half_physical_damage());
+    assert!(loaded.half_physical_damage());
 }

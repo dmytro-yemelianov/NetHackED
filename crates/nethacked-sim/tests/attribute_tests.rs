@@ -94,7 +94,7 @@ fn acurr_clamps_and_branches() {
     let worn = |w: &mut SimulationWorld, name, slot| {
         let gear = item(name, ItemClass::Armor, 10, ItemLocation::CarriedBy(pid));
         let id = w.arena.spawn_item(gear);
-        w.equipment.armor.push((slot, id));
+        w.setworn(Some(id), nethacked_sim::worn::armor_mask(slot));
     };
     worn(&mut w, "gauntlets of power", ArmorSlot::Gloves);
     assert_eq!(w.acurr(Attr::Str), 125, "gauntlets of power");
@@ -118,7 +118,8 @@ fn acurr_clamps_and_branches() {
         ItemLocation::CarriedBy(pid),
     );
     hammer.artifact_id = Some("ART_OGRESMASHER".into());
-    w.wielded_item = Some(w.arena.spawn_item(hammer));
+    let worn_id = w.arena.spawn_item(hammer);
+    w.set_uwep(Some(worn_id));
     assert_eq!(w.acurr(Attr::Con), 25, "Ogresmasher");
 }
 

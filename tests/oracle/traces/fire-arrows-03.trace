@@ -1,0 +1,63 @@
+# scenario: fire-arrows-03
+# role: Ranger
+# race: human
+# gender: female
+# align: neutral
+# St: 15
+# Dx: 9
+# Co: 17
+# In: 14
+# Wi: 13
+# Ch: 7
+# hp: 15
+# hpmax: 15
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: fire-arrows.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 15
+# end-Dx: 9
+# end-Co: 17
+# end-In: 14
+# end-Wi: 13
+# end-Ch: 7
+# end-hp: 15
+# end-hpmax: 15
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key f
+ask In what direction?
+cmd yn l
+rng rnd(2)=2 @throw_obj dothrow.c:233
+msg You shoot 2 arrows.
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(20)=8 @thitmonst dothrow.c:2152
+rng rnd(6)=1 @dmgval weapon.c:227
+msg The 1st arrow hits the straw golem.
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(4)=3 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=27 @obj_resists zap.c:1469
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(20)=4 @thitmonst dothrow.c:2152
+rng rnd(6)=3 @dmgval weapon.c:227
+msg The 2nd arrow hits the straw golem!
+rng rn2(19)=12 @exercise attrib.c:509
+rng rn2(4)=2 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=33 @obj_resists zap.c:1469
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=57 @moveloop_core allmain.c:360

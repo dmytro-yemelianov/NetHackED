@@ -40,8 +40,9 @@ fn world() -> SimulationWorld {
     w.locale = Locale::En;
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, crate::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uwep(None);
     w.hero.polymorph = None;
     w.role_id = Some(RoleId::Valkyrie);
     let at = w.arena.actors[pid].coord;
@@ -125,7 +126,10 @@ fn paralysis_freezes_abuses_dex_and_says_you_can_move_again() {
 fn slowing_takes_intrinsic_speed_and_abuses_dex() {
     let mut w = world();
     let m = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    w.arena.actors[w.player_id].intrinsics.fast = true;
+    w.set_intrinsic(
+        nethacked_data::Prop::Fast,
+        nethacked_data::props::intrinsic::FROMOUTSIDE,
+    );
     w.attach_tape(tape(
         "rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87\n\
          rng rn2(4)=0 @mhitm_ad_slow uhitm.c:3690\n\
@@ -134,7 +138,7 @@ fn slowing_takes_intrinsic_speed_and_abuses_dex() {
     let (log, _) = hit(&mut w, m, DamageType::Slow);
     assert_eq!(w.tape_left(), 0);
     assert_eq!(log, ["You slow down."]);
-    assert!(!w.arena.actors[w.player_id].intrinsics.fast);
+    assert!(!w.fast());
     assert_eq!(exe(&w, Attr::Dex), -1);
 }
 
@@ -203,7 +207,8 @@ fn a_nurse_hits_a_hero_wielding_a_weapon_tool() {
         let nurse = spawn(&mut w, MonsterSpeciesId::NURSE, 1);
         let at = ItemLocation::CarriedBy(w.player_id);
         let tool = w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed);
-        w.wielded_item = Some(w.arena.spawn_item(tool.expect("tool")));
+        let worn_id = w.arena.spawn_item(tool.expect("tool"));
+        w.set_uwep(Some(worn_id));
         w.attach_tape(Vec::new());
         let (log, effect) = hit(&mut w, nurse, DamageType::Heal);
         assert!(log.is_empty(), "{kind:?}: {log:?}");
@@ -219,7 +224,8 @@ fn a_nurse_hits_a_hero_wielding_a_weapon_tool() {
     let towel = w
         .ruleset
         .create_item_record_by_id(ItemKindId::TOWEL, at, Buc::Uncursed);
-    w.wielded_item = Some(w.arena.spawn_item(towel.expect("towel")));
+    let worn_id = w.arena.spawn_item(towel.expect("towel"));
+    w.set_uwep(Some(worn_id));
     w.attach_tape(tape(
         "rng rnd(7)=1 @mhitm_ad_heal uhitm.c:4334\n\
          rng rn2(7)=1 @mhitm_ad_heal uhitm.c:4335\n\

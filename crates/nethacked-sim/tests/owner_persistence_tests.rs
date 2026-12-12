@@ -17,8 +17,9 @@ fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(804);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uwep(None);
     w.hero.skills.skills.clear();
     w
 }
@@ -254,13 +255,13 @@ fn absent_vs_explicit_empty_native_owners_remain_distinct() {
     let armor = w.arena.spawn_item(armor);
     let mut empty = serde_json::to_value(&w).unwrap();
     let explicit = compare_load(&w, &empty.to_string());
-    assert!(explicit.equipment.armor.is_empty());
+    assert!(explicit.worn().armor().next().is_none());
     assert!(explicit.object_timers.entries().is_empty());
     for field in ["equipment", "object_timers", "billing"] {
         empty.as_object_mut().unwrap().remove(field);
     }
     let absent = compare_load(&w, &empty.to_string());
-    assert!(absent.equipment.armor.iter().any(|(_, id)| *id == armor));
+    assert!(absent.worn().armor().any(|(_, id)| id == armor));
     assert!(!absent.object_timers.entries().is_empty());
     assert_eq!(
         serde_json::to_value(absent.billing).unwrap(),

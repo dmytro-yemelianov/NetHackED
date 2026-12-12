@@ -25,10 +25,12 @@ fn world() -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
     w.unpaid_items.clear();
-    w.equipment = Default::default();
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.recompute_hero_ac();
     w.object_timers = Default::default();
-    w.wielded_item = None;
-    w.hero.quivered_item = None;
+    w.set_uwep(None);
+    w.set_uquiver(None);
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.arena.actors[w.player_id].coord = Coord::new_unchecked(20, 10);
     w.arena.actors[w.player_id].hp = 1000;
@@ -245,14 +247,15 @@ fn clearing_and_requested_pay_are_complete_refusals_before_forced_wait() {
                 w.role_name = "Tourist".into();
                 w.player_gold = gold;
                 // Invalid armor reference would be reconciled; helpless would force Wait.
-                w.equipment
-                    .armor
-                    .push((nethacked_core::ac::ArmorSlot::Suit, mixed));
-                w.equipment.dressing = Some(nethacked_sim::actions::equipment::Dressing {
+                w.setworn(
+                    Some(mixed),
+                    nethacked_sim::worn::armor_mask(nethacked_core::ac::ArmorSlot::Suit),
+                );
+                w.set_dressing(Some(nethacked_sim::actions::equipment::Dressing {
                     item: mixed,
                     putting_on: true,
                     turns_left: 2,
-                });
+                }));
                 w.hero.afflictions.transient.helpless = 2;
                 assert_eq!(
                     atomic(&mut w, |w| w.try_remove_unpaid(id)),
@@ -362,25 +365,26 @@ fn invalid_disposal_and_admission_are_atomic() {
                 BillError::UnsupportedBillingScope
             }
             10 => {
-                w.wielded_item = Some(id);
+                w.set_uwep(Some(id));
                 BillError::LifecycleReferencesPresent
             }
             11 => {
-                w.hero.quivered_item = Some(id);
+                w.set_uquiver(Some(id));
                 BillError::LifecycleReferencesPresent
             }
             12 => {
-                w.equipment
-                    .armor
-                    .push((nethacked_core::ac::ArmorSlot::Suit, id));
+                w.setworn(
+                    Some(id),
+                    nethacked_sim::worn::armor_mask(nethacked_core::ac::ArmorSlot::Suit),
+                );
                 BillError::LifecycleReferencesPresent
             }
             13 => {
-                w.equipment.dressing = Some(nethacked_sim::actions::equipment::Dressing {
+                w.set_dressing(Some(nethacked_sim::actions::equipment::Dressing {
                     item: id,
                     putting_on: true,
                     turns_left: 2,
-                });
+                }));
                 BillError::LifecycleReferencesPresent
             }
             14 => {

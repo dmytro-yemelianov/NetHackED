@@ -340,6 +340,7 @@ fn run(i: &Invocation<'_, '_>, action: WandGameplayAction) -> WandGameplayReply 
             locale: s.locale,
             branch: g.branch,
             depth: g.depth,
+            hero_blind: false, // parked: these facts carry no hero
         };
         let outcome = algorithm::try_zap_with_survivor(
             index.map_or(algorithm::Selection::First, |index| {

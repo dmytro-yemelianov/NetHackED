@@ -47,9 +47,9 @@ pub fn luck_to_hit_bonus(luck: i32) -> i32 {
 /// - `skill_hit`: `weapon_hit_bonus` (`weapon.c:1545`, bare-handed `weapon.c:1601`).
 /// - `target_ac`: defender AC (`find_mac`); higher AC is easier to hit.
 ///
-/// The caller adds [`ordinary_hero_attribute_hit_bonus`] for an ordinary hero.
-/// Omitted C terms: polymorphed `abon()` and form level, `u.uhitinc`
-/// (rings of increase accuracy), monster
+/// The caller adds [`ordinary_hero_attribute_hit_bonus`] for an ordinary hero
+/// and `u.uhitinc` (rings of increase accuracy; the sim's `find_roll_to_hit`).
+/// Omitted C terms: polymorphed `abon()` and form level, monster
 /// stunned/fleeing/sleeping/immobile bonuses, Monk armor/martial bonuses,
 /// elf-vs-orc, encumbrance (`near_capacity`) and trapped (`u.utrap`)
 /// penalties, `oc_hitbon` and blessed-vs-undead `hitval` extras, riding.

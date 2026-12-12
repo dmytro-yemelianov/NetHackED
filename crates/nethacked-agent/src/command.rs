@@ -15,8 +15,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::commands::ZAP_ENERGY;
 use crate::count::repeats;
-use crate::filters::is_worn;
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
+use crate::naming::slot_suffix;
 use crate::observation::GameObservation;
 use crate::session::{observe_world, AgentSession};
 
@@ -30,9 +30,15 @@ pub enum Command {
     Pickup,
     Drop,
     Wield,
+    /// C `doswapweapon`.
+    Swap,
+    /// C `dotwoweapon`.
+    TwoWeapon,
     Wear,
     PutOn,
     TakeOff,
+    /// C `doddoremarm`.
+    TakeOffAll,
     Remove,
     Quaff,
     Read,
@@ -41,6 +47,8 @@ pub enum Command {
     Rub,
     Zap,
     Fire,
+    /// C `dothrow`.
+    Throw,
     Kick,
     Open,
     Close,
@@ -53,12 +61,26 @@ pub enum Command {
     Down,
     Cast,
     Quiver,
+    /// C `enhance_weapon_skill`.
+    Enhance,
     Ride,
     Inventory,
     Look,
     Glance,
     WhatIs,
     PrevMsg,
+    /// C `doprinuse`: everything worn or wielded.
+    SeeAll,
+    /// C `doprwep`.
+    SeeWeapon,
+    /// C `doprarm`.
+    SeeArmor,
+    /// C `doprring`.
+    SeeRings,
+    /// C `dopramulet`.
+    SeeAmulet,
+    /// C `doprtool`.
+    SeeTools,
     /// C `dosave`.
     Save,
     /// C `#quit` (`end.c done2`).
@@ -136,6 +158,9 @@ pub enum Answer {
     Text(String),
     Menu(Vec<usize>),
     Cancel,
+    /// An item letter with the count typed before it (C `getobj`'s
+    /// digits); only an item prompt whose command allows a count takes it.
+    ItemCount(char, u32),
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -188,6 +213,12 @@ pub(crate) fn refuse(message: impl Into<String>) -> Reply {
 pub(crate) enum Plan {
     /// Step the world once.
     Act(ActionAst),
+    /// Step the world once per action, in turn, in one `Done` (C's canned
+    /// command queue, queue.rs); `shotlimit` is `f`'s count prefix.
+    Queue {
+        steps: Vec<ActionAst>,
+        shotlimit: Option<u32>,
+    },
     /// Pass no time; show these lines.
     Show(Vec<String>),
     /// Pass no time; show these lines and keep them in the ring.
@@ -207,7 +238,9 @@ impl AgentSession {
         }
         let count = std::mem::take(&mut self.count);
         let repeat = if repeats(&cmd, answers) { count } else { 0 };
+        self.prefix = count;
         let reply = self.run(cmd, answers, repeat);
+        self.prefix = 0;
         if matches!(reply, Reply::Ask(_)) {
             self.count = count;
         }
@@ -223,6 +256,7 @@ impl AgentSession {
         }
         match plan {
             Ok(Plan::Act(action)) => self.act_counted(action, count),
+            Ok(Plan::Queue { steps, shotlimit }) => self.act_queue(steps, shotlimit),
             Ok(Plan::Tell(messages)) => {
                 self.remember_lines(&messages);
                 self.show(messages)
@@ -289,7 +323,7 @@ impl AgentSession {
             Command::Move(dir) => act(ActionAst::Move(dir)),
             Command::Wait => act(ActionAst::Wait),
             Command::Search => act(ActionAst::Search),
-            Command::Pickup => act(ActionAst::PickUp),
+            Command::Pickup => self.pickup(answers),
             Command::Up => self.climb(answers),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),
@@ -337,6 +371,7 @@ const ZAP: ItemQuery = ItemQuery {
     fit: zap_ok,
     prompt_always: false,
     hands: Fit::Exclude,
+    allow_count: false,
 };
 
 // C: zap.c zap_ok
@@ -373,7 +408,8 @@ pub(crate) fn ask_direction(
 }
 
 /// The inventory line after the letter, in C `objnam.c doname` order: BUC,
-/// signed enchantment, name, wielded or worn, unpaid cost.
+/// signed enchantment, name, wielded, `doname`'s worn phrase (a ring's
+/// hand), unpaid cost.
 fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
     let loc = w.locale;
     let mut line = String::new();
@@ -385,12 +421,10 @@ fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
         line.push_str(&format!("{:+} ", item.enchantment));
     }
     line.push_str(&t_item(&item.name, loc));
-    if w.wielded_item == Some(id) {
+    if w.uwep() == Some(id) {
         line.push_str(t("tui.in_hand", loc));
     }
-    if is_worn(w, id) {
-        line.push_str(Messages::being_worn(loc));
-    }
+    line.push_str(slot_suffix(w, id));
     if let Some(cost) = w.get_unpaid_cost(id) {
         line.push_str(&Messages::unpaid_cost(cost, loc));
     }

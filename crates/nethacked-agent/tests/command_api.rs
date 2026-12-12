@@ -21,9 +21,10 @@ fn world_with(kinds: &[I]) -> SimulationWorld {
     w.set_locale(Locale::En);
     // Default, not clear(): a cleared SlotMap reuses slots last-in-first-out.
     w.arena.items = Default::default();
-    w.wielded_item = None;
-    w.equipment = Default::default();
-    w.hero.quivered_item = None;
+    w.set_uwep(None);
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.set_uquiver(None);
     w.unpaid_items.clear();
     for &kind in kinds {
         let loc = ItemLocation::CarriedBy(w.player_id);
@@ -496,8 +497,9 @@ fn command_pushes_each_line_to_the_ring() {
     };
     w.level.set_tile(d, closed);
     w.arena.items = Default::default();
-    w.wielded_item = None;
-    w.equipment = Default::default();
+    w.set_uwep(None);
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
     sure_to_open_doors(&mut w);
     let mut s = AgentSession::new_with_world(w).unwrap();
     s.step(ActionAst::OpenDoor(d)).unwrap();

@@ -13,7 +13,12 @@ use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::peace::monnam_article;
 use crate::world::SimulationWorld;
+
+mod blnd;
+mod deth;
+mod poison;
 use nethacked_i18n::Messages;
+use poison::{mpoisons_subj, s_suffix};
 
 /// C mhitm_data carries damage and a separate attacker-done result.
 pub(crate) struct HeroAttackEffect {
@@ -22,24 +27,11 @@ pub(crate) struct HeroAttackEffect {
 }
 
 impl SimulationWorld {
-    /// C `magic_negation()` (mhitu.c:1089) for the hero: the best `a_can` of
-    /// actual worn armor, including immediate donning state.
-    fn hero_magic_cancellation(&self) -> u32 {
-        self.equipment
-            .armor
-            .iter()
-            .filter_map(|(_, id)| self.arena.items.get(*id))
-            .filter_map(|it| self.ruleset.item(&it.name)?.armor.as_ref())
-            .map(|a| a.magic_cancellation)
-            .max()
-            .unwrap_or(0)
-    }
-
     /// C `mhitm_mgc_atk_negated()` (uhitm.c:75-100), hero defender:
     /// `negated = !(rn2(10) >= 3 * armpro)`. Monster cancellation (`mcan`) is
     /// not modelled.
     fn hero_negates(&mut self, verbosely: bool, events: &mut Vec<GameEvent>) -> bool {
-        let armpro = self.hero_magic_cancellation();
+        let armpro = self.magic_negation();
         let negated = self.rn2(10) < 3 * armpro;
         if negated && verbosely {
             say(events, "You avoid harm.");
@@ -142,10 +134,9 @@ impl SimulationWorld {
         dmg: u32,
         events: &mut Vec<GameEvent>,
     ) -> u32 {
-        let Some(hero) = self.arena.actors.get(self.player_id) else {
+        if self.arena.actors.get(self.player_id).is_none() {
             return dmg;
-        };
-        let intr = hero.intrinsics;
+        }
         match attack.ad {
             // uhitm.c:2706-2721
             DamageType::Elec => {
@@ -153,7 +144,7 @@ impl SimulationWorld {
                     return 0;
                 }
                 say(events, "You get zapped!");
-                if intr.shock_resistance {
+                if self.shock_resistance() {
                     say(events, "The zap doesn't shock you!");
                     return 0;
                 }
@@ -164,7 +155,7 @@ impl SimulationWorld {
                 if attacker.is_cancelled || self.rn2(3) != 0 {
                     return 0;
                 }
-                if intr.acid_resistance {
+                if self.acid_resistance() {
                     say(events, "You're covered in acid, but it seems harmless.");
                     return 0;
                 }
@@ -172,22 +163,8 @@ impl SimulationWorld {
                 self.exercise(Attr::Str, false, events);
                 dmg
             }
-            // uhitm.c:2976-2985: can_blnd() is approximated by "not blind yet or
-            // already blind" (no eye protection is modelled).
-            DamageType::Blind => {
-                let t = &mut self.hero.afflictions.transient;
-                if t.blinded == 0 && !intr.blind {
-                    say(
-                        events,
-                        &format!("{} blinds you!", capitalize(&attacker.name)),
-                    );
-                }
-                t.blinded = t.blinded.saturating_add(dmg);
-                if let Some(h) = self.arena.actors.get_mut(self.player_id) {
-                    h.intrinsics.blind = true;
-                }
-                0
-            }
+            // C uhitm.c mhitm_ad_blnd
+            DamageType::Blind => self.hero_ad_blnd(attacker, attack.at, dmg, events),
             // uhitm.c:4403-4409
             DamageType::Stun => {
                 if self.rn2(4) != 0 {
@@ -227,7 +204,7 @@ impl SimulationWorld {
                 if self.hero.afflictions.transient.helpless == 0
                     && self.rn2(5) == 0
                     && !self.hero_negates(true, events)
-                    && !intr.sleep_resistance
+                    && !self.sleep_resistance()
                 {
                     let turns = self.rnd(10);
                     self.fall_asleep(turns, true, events);
@@ -241,7 +218,9 @@ impl SimulationWorld {
             // uhitm.c:3671-3675
             DamageType::Slow => {
                 let negated = self.hero_negates(false, events);
-                if !negated && intr.fast && self.rn2(4) == 0 {
+                // C HFast: the intrinsic word, not worn speed.
+                let hfast = self.uprop(nethacked_data::Prop::Fast).intrinsic != 0;
+                if !negated && hfast && self.rn2(4) == 0 {
                     self.u_slow_down(events);
                 }
                 dmg
@@ -271,24 +250,31 @@ impl SimulationWorld {
                         DamageType::DrainCon => crate::progress::A_CON,
                         _ => crate::progress::A_STR,
                     };
-                    let reason = format!(
-                        "{}'s {}",
-                        capitalize(&attacker.name),
-                        poison_subject(attack.at)
-                    );
+                    // not modelled: MON_WEP(magr), monsters wield nothing yet (M5)
+                    let monnam = if monnam_article(&self.ruleset, &attacker.name) {
+                        format!("The {}", attacker.name)
+                    } else {
+                        capitalize(&attacker.name)
+                    };
+                    let reason =
+                        format!("{} {}", s_suffix(&monnam), mpoisons_subj(attack.at, None));
                     self.poisoned(&reason, typ, &attacker.name, events);
                 }
                 dmg
             }
-            // uhitm.c mhitm_ad_plys: Free_action (rings, M3) is not modelled.
+            // C: uhitm.c mhitm_ad_plys (the mhitu branch)
             DamageType::Paralyze => {
                 if !self.hero_helpless() && self.rn2(3) == 0 && !self.hero_negates(true, events) {
-                    let article = monnam_article(&self.ruleset, &attacker.name);
-                    let who = (!intr.blind).then_some((attacker.name.as_str(), article));
-                    say(events, &Messages::frozen_by(who, self.locale));
-                    let turns = self.rnd(10);
-                    self.nomul_wake(turns, true);
-                    self.exercise(Attr::Dex, false, events);
+                    if self.free_action() {
+                        say(events, Messages::momentarily_stiffen(self.locale));
+                    } else {
+                        let article = monnam_article(&self.ruleset, &attacker.name);
+                        let who = (!self.blind()).then_some((attacker.name.as_str(), article));
+                        say(events, &Messages::frozen_by(who, self.locale));
+                        let turns = self.rnd(10);
+                        self.nomul_wake(turns, true);
+                        self.exercise(Attr::Dex, false, events);
+                    }
                 }
                 dmg
             }
@@ -410,7 +396,7 @@ impl SimulationWorld {
             // uhitm.c:4203-4264 -> do_stone_u (petrification)
             DamageType::Stone => {
                 if !self.hero_negates(true, events)
-                    && !intr.disintegration_resistance
+                    && !self.stone_resistance()
                     && self.hero.afflictions.petrification.is_none()
                 {
                     say(
@@ -462,12 +448,7 @@ impl SimulationWorld {
                 dmg
             }
             // uhitm.c:3837-4295 -> touch of death (Death)
-            DamageType::Death => {
-                if !self.hero_negates(true, events) {
-                    self.handle_death_touch(attacker, dmg, events);
-                }
-                dmg
-            }
+            DamageType::Death => self.mhitm_ad_deth(attacker, dmg, events),
             // uhitm.c mhitm_ad_famn: no negation; the normal damage too.
             DamageType::Famine => {
                 let article = monnam_article(&self.ruleset, &attacker.name);
@@ -562,14 +543,5 @@ fn capitalize(s: &str) -> String {
         .unwrap_or_default()
 }
 
-/// C `mpoisons_subj()` (mhitu.c:145) for a monster without a poisoned weapon.
-fn poison_subject(at: nethacked_types::AttackType) -> &'static str {
-    use nethacked_types::AttackType as A;
-    match at {
-        A::Weapon => "attack",
-        A::Touch => "contact",
-        A::Gaze => "gaze",
-        A::Bite => "bite",
-        _ => "sting",
-    }
-}
+#[cfg(test)]
+mod deth_tests;

@@ -1,0 +1,56 @@
+# scenario: throw-up-01
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/03
+# Dx: 11
+# Co: 18
+# In: 10
+# Wi: 9
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: throw-up.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/03
+# end-Dx: 11
+# end-Co: 18
+# end-In: 10
+# end-Wi: 9
+# end-Ch: 9
+# end-hp: 13
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key t
+ask What do you want to throw? [bf or ?*]
+cmd yn f
+ask In what direction?
+cmd yn <
+rng rn2(5)=3 @throwit dothrow.c:1589
+rng rn2(100)=75 @obj_resists zap.c:1469
+msg A dagger hits the ceiling, then falls back on top of your head.
+rng rn2(100)=81 @obj_resists zap.c:1469
+rng rnd(4)=3 @dmgval weapon.c:265
+msg A dagger hits the floor.
+rng rn2(100)=4 @obj_resists zap.c:1469
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:659
+rng rn2(73)=12 @moveloop_core allmain.c:360

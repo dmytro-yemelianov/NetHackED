@@ -1,0 +1,31 @@
+; enhance: unrecorded, #levelchange to 14, the setup, T (her cloak of
+; displacement, which would make every monster guess where she is), w g
+; (the spear) and 2 hostile stone golems (100 hit points each, fixed);
+; then F l 40 times at the golem in front until her spear hits give "You
+; feel more confident in your weapon skills.", and #enhance: n to wizard
+; mode's "Advance skills without practice?", then the menu, where the
+; spear is the one row she can advance, so tty letters it a: pick a.
+; A second #enhance shows the spear at its new level.
+@role Ranger
+@timeout 60
+key #
+ext levelchange
+line 14
+setup
+key T
+key w
+yn g
+key ^G
+line 2 hostile stone golem
+probe
+log on
+repeat 40 keys Fl
+key #
+ext enhance
+yn n
+pick a
+key #
+ext enhance
+yn n
+log off
+probe

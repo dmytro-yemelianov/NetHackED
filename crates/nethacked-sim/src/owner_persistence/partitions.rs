@@ -56,11 +56,33 @@ pub(super) struct ActorsState {
     pub(super) stored_monsters: Vec<Vec<(ActorId, nethacked_arena::ActorRecord)>>,
 }
 
+/// The parked runtime's hero: the live `Hero` and the quiver it kept before
+/// M3 S2 moved the quiver to [`crate::worn::Worn`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ParkedHero {
+    pub hero: nethacked_types::Hero,
+    pub quivered_item: Option<ItemId>,
+}
+
+impl std::ops::Deref for ParkedHero {
+    type Target = nethacked_types::Hero;
+    fn deref(&self) -> &Self::Target {
+        &self.hero
+    }
+}
+
+impl std::ops::DerefMut for ParkedHero {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.hero
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct HeroState {
     pub(super) player_id: ActorId,
-    pub(super) hero: nethacked_types::Hero,
+    pub(super) hero: ParkedHero,
+    pub(super) hero_props: crate::props::HeroProps,
     pub(super) player_nutrition: i32,
     pub(super) player_pw: u32,
     pub(super) player_max_pw: u32,
@@ -85,6 +107,9 @@ pub(super) struct HeroState {
 pub(super) struct EquipmentState {
     pub(super) wielded_item: Option<ItemId>,
     pub(super) equipment: crate::actions::equipment::EquipmentState,
+    /// The live worn slots at import; `into_native` lays the parked
+    /// weapon, quiver, armor and amulet over them with `setworn`.
+    pub(super) worn: crate::worn::Worn,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -133,8 +158,8 @@ impl NativePartitions {
             depth,
             arena,
             player_id,
-            wielded_item,
-            equipment,
+            worn,
+            hero_props,
             scheduler,
             object_timers,
             unpaid_items,
@@ -218,7 +243,11 @@ impl NativePartitions {
             },
             hero: HeroState {
                 player_id,
-                hero,
+                hero: ParkedHero {
+                    hero,
+                    quivered_item: worn.uquiver,
+                },
+                hero_props,
                 player_nutrition,
                 player_pw,
                 player_max_pw,
@@ -238,8 +267,9 @@ impl NativePartitions {
                 mysterious_force_count,
             },
             equipment: EquipmentState {
-                wielded_item,
-                equipment,
+                wielded_item: worn.uwep,
+                equipment: legacy_equipment(&worn),
+                worn,
             },
             billing: BillingState {
                 unpaid_items,
@@ -310,7 +340,12 @@ impl NativePartitions {
                 },
             ));
         }
-        Ok(SimulationWorld {
+        let parked = (
+            self.equipment.wielded_item,
+            self.hero.hero.quivered_item,
+            self.equipment.equipment,
+        );
+        let mut world = SimulationWorld {
             ruleset,
             stored_levels,
             arena: EntityArena {
@@ -325,7 +360,8 @@ impl NativePartitions {
             bones_storage: self.geography.bones_storage,
             vibrating_square: self.geography.vibrating_square,
             player_id: self.hero.player_id,
-            hero: self.hero.hero,
+            hero: self.hero.hero.hero,
+            hero_props: self.hero.hero_props,
             player_nutrition: self.hero.player_nutrition,
             player_pw: self.hero.player_pw,
             player_max_pw: self.hero.player_max_pw,
@@ -343,8 +379,7 @@ impl NativePartitions {
             ritual_progress: self.hero.ritual_progress,
             quest_state: self.hero.quest_state,
             mysterious_force_count: self.hero.mysterious_force_count,
-            wielded_item: self.equipment.wielded_item,
-            equipment: self.equipment.equipment,
+            worn: self.equipment.worn,
             unpaid_items: self.billing.unpaid_items,
             billing: self.billing.billing,
             player_gold: self.billing.player_gold,
@@ -362,8 +397,70 @@ impl NativePartitions {
             moveloop: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
-        })
+        };
+        lay_parked_worn(&mut world, parked);
+        Ok(world)
     }
+}
+
+/// The legacy armor list, worn amulet and dressing of `worn`.
+fn legacy_equipment(worn: &crate::worn::Worn) -> crate::actions::equipment::EquipmentState {
+    use nethacked_core::ac::ArmorSlot as S;
+    let slots = [
+        S::Suit,
+        S::Cloak,
+        S::Helmet,
+        S::Shield,
+        S::Gloves,
+        S::Boots,
+        S::Shirt,
+    ];
+    crate::actions::equipment::EquipmentState {
+        armor: slots
+            .into_iter()
+            .filter_map(|s| Some((s, worn.worn_in(s)?)))
+            .collect(),
+        dressing: worn.dressing().cloned(),
+        amulet: worn.uamul,
+    }
+}
+
+/// `setworn` each slot the parked runtime holds where it differs from the
+/// imported `Worn`; the rings, swap weapon and blindfold stay as imported.
+fn lay_parked_worn(
+    world: &mut SimulationWorld,
+    (uwep, uquiver, legacy): (
+        Option<ItemId>,
+        Option<ItemId>,
+        crate::actions::equipment::EquipmentState,
+    ),
+) {
+    use nethacked_core::ac::ArmorSlot as S;
+    use nethacked_data::WornMask;
+    let slots = [
+        S::Suit,
+        S::Cloak,
+        S::Helmet,
+        S::Shield,
+        S::Gloves,
+        S::Boots,
+        S::Shirt,
+    ];
+    let mut want: Vec<(WornMask, Option<ItemId>)> = slots
+        .into_iter()
+        .map(|s| (crate::worn::armor_mask(s), legacy.worn(s)))
+        .collect();
+    want.extend([
+        (WornMask::W_WEP, uwep),
+        (WornMask::W_QUIVER, uquiver),
+        (WornMask::W_AMUL, legacy.amulet),
+    ]);
+    for (mask, obj) in want {
+        if world.worn().slot(mask) != obj {
+            world.setworn(obj, mask);
+        }
+    }
+    world.set_dressing(legacy.dressing);
 }
 
 #[cfg(test)]

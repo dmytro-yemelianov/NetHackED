@@ -122,10 +122,8 @@ impl SimulationWorld {
                         .get(item_id)
                         .map(|i| i.name.clone())
                         .unwrap_or_default();
+                    self.setnotworn(item_id);
                     self.arena.destroy_item(item_id);
-                    if self.wielded_item == Some(item_id) {
-                        self.wielded_item = None;
-                    }
 
                     let corpse_nutrition = if item_name.contains("corpse") {
                         250
@@ -222,10 +220,8 @@ impl SimulationWorld {
                         );
                         match outcome {
                             nethacked_types::AscensionOutcome::Ascended(god_align) => {
+                                self.setnotworn(item_id);
                                 self.arena.destroy_item(item_id);
-                                if self.wielded_item == Some(item_id) {
-                                    self.wielded_item = None;
-                                }
                                 events.push(GameEvent::LogMessage {
                                     text: Messages::ascension_victory(god_align, self.locale),
                                 });
@@ -340,26 +336,7 @@ impl SimulationWorld {
                 });
             }
             nethacked_core::DonationOutcome::Protection => {
-                let prev_prot = self.divine_protection;
-                let mut prot = prev_prot;
-                for _ in 0..nethacked_core::protection_purchase_count(donation, suggested) {
-                    let roll = nethacked_core::protection_step_roll_bound(prot)
-                        .map(|bound| self.rn2(bound) as _)
-                        .unwrap_or(0);
-                    prot = nethacked_core::protection_purchase_step(prot, roll);
-                }
-                if prot > prev_prot {
-                    let gained = prot - prev_prot;
-                    self.divine_protection = prot;
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You feel much safer! You are granted +{gained} divine AC protection (total: +{prot})."),
-                    });
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: "The priest says: 'Thy selfless generosity is deeply appreciated.'"
-                            .into(),
-                    });
-                }
+                self.buy_protection(donation, suggested, &mut events)
             }
             nethacked_core::DonationOutcome::Selfless => {
                 events.push(GameEvent::LogMessage {
@@ -399,5 +376,34 @@ impl SimulationWorld {
         }
         self.scheduler.hero_act(NORMAL_SPEED);
         events
+    }
+
+    /// `handle_donate`'s protection: C priest.c:688-691, `u.ublessed`
+    /// counts only with `HProtection & INTRINSIC`.
+    fn buy_protection(&mut self, donation: u32, suggested: u32, events: &mut Vec<GameEvent>) {
+        use nethacked_data::props::intrinsic::{FROMOUTSIDE, INTRINSIC};
+        let prop = nethacked_data::Prop::Protection;
+        if self.uprop(prop).intrinsic & INTRINSIC == 0 {
+            self.set_intrinsic(prop, FROMOUTSIDE);
+        }
+        let prev_prot = self.divine_protection;
+        let mut prot = prev_prot;
+        for _ in 0..nethacked_core::protection_purchase_count(donation, suggested) {
+            let roll = nethacked_core::protection_step_roll_bound(prot)
+                .map(|bound| self.rn2(bound) as _)
+                .unwrap_or(0);
+            prot = nethacked_core::protection_purchase_step(prot, roll);
+        }
+        if prot > prev_prot {
+            let gained = prot - prev_prot;
+            self.divine_protection = prot;
+            events.push(GameEvent::LogMessage {
+                text: format!("You feel much safer! You are granted +{gained} divine AC protection (total: +{prot})."),
+            });
+        } else {
+            events.push(GameEvent::LogMessage {
+                text: "The priest says: 'Thy selfless generosity is deeply appreciated.'".into(),
+            });
+        }
     }
 }

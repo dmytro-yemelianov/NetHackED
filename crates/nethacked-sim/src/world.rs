@@ -4,8 +4,7 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
-use nethacked_data::starting_skills as default_skills;
-use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
+use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
 use nethacked_types::{Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
@@ -200,10 +199,9 @@ pub struct SimulationWorld {
     pub depth: usize,
     pub arena: EntityArena,
     pub player_id: ActorId,
-    pub wielded_item: Option<ItemId>,
-    /// Actual worn armor and single-item negative-multi dressing owner.
+    /// C's worn slots and `u.twoweap` (worn.c); read through the accessors.
     #[serde(default)]
-    pub equipment: crate::actions::equipment::EquipmentState,
+    pub(crate) worn: crate::worn::Worn,
     pub scheduler: SchedulerState,
     /// Modern saves always emit the owner, including explicit empty/cancelled
     /// queues. Absent legacy scheduling migration remains a separate step.
@@ -269,6 +267,9 @@ pub struct SimulationWorld {
     /// C's turn-loop context: seer turn, count, debug flags.
     #[serde(default)]
     pub moveloop: crate::moveloop::MoveLoop,
+    /// C `u.uprops[]`: the hero's properties (monsters keep `Intrinsics`).
+    #[serde(default)]
+    pub hero_props: crate::props::HeroProps,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -367,32 +368,11 @@ impl SimulationWorld {
         let level = generate_dungeon_level(&mut rng);
         let mut arena = EntityArena::new();
 
-        // Spawn player with character configuration (role, race, starting items)
-        let (player_id, starting_items) =
-            ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
+        // The hero; her starting inventory comes from u_init_inventory below.
+        let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
         let mut unpaid_items = Vec::new();
-        let player_gold = if config.role == RoleId::Tourist {
-            200
-        } else {
-            50
-        };
-
         let player_nutrition = 900i32;
-        let known_spells = match config.role {
-            RoleId::Wizard => vec![(SpellKind::ForceBolt, 20000)],
-            RoleId::Healer => vec![(SpellKind::CureLightWounds, 20000)],
-            _ => Vec::new(),
-        };
-
-        // Spawn starter food in player's pack
-        if let Some(item_rec) = ruleset.create_item_record_by_id(
-            ItemKindId::FOOD_RATION,
-            ItemLocation::CarriedBy(player_id),
-            Buc::Uncursed,
-        ) {
-            arena.spawn_item(item_rec);
-        }
 
         let init_align = ruleset
             .role(config.role)
@@ -511,20 +491,6 @@ impl SimulationWorld {
             arena.spawn_item(it);
         }
 
-        // Auto-wield first starting weapon if any
-        let wielded_item = starting_items.iter().copied().find(|&id| {
-            arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Weapon)
-                .unwrap_or(false)
-        });
-
-        let starting_skills = ruleset
-            .role(config.role)
-            .map(|r| r.skills.iter().copied().collect())
-            .unwrap_or_else(|| default_skills(config.role).into_iter().collect());
-
         let mut sim = Self {
             ruleset,
             ruleset_ref,
@@ -534,17 +500,16 @@ impl SimulationWorld {
             depth: 1,
             level,
             player_id,
-            wielded_item,
-            equipment: crate::actions::equipment::EquipmentState::default(),
+            worn: Default::default(),
             scheduler: SchedulerState::new(12, 0),
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
             unpaid_items,
             billing: BillingState::default(),
-            player_gold,
+            player_gold: 0,
             player_nutrition,
             player_pw: 0,
             player_max_pw: 0,
-            known_spells,
+            known_spells: Vec::new(),
             divine_state: nethacked_types::DivineState::default(),
             divine_protection: 0,
             priest_cheapskate: 0,
@@ -555,12 +520,8 @@ impl SimulationWorld {
                 polymorph: None,
                 lycanthropy: None,
                 afflictions: nethacked_types::AfflictionState::default(),
-                skills: nethacked_types::SkillTree {
-                    skills: starting_skills,
-                    ..nethacked_types::SkillTree::default()
-                },
+                skills: nethacked_types::SkillTree::default(),
                 mount: None,
-                quivered_item: None,
             },
             locale: nethacked_types::Locale::En,
             arena,
@@ -581,25 +542,14 @@ impl SimulationWorld {
             genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),
             progress: crate::progress::HeroProgress::default(),
-            ending: crate::end::EndState::new(player_gold),
+            ending: crate::end::EndState::new(0),
             moveloop: Default::default(),
+            hero_props: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        for id in starting_items {
-            let Some(item) = sim.arena.items.get(id) else {
-                continue;
-            };
-            if let Some(armor) = sim
-                .ruleset
-                .item(&item.name)
-                .and_then(|def| def.armor.as_ref())
-            {
-                if sim.equipment.worn(armor.slot).is_none() {
-                    sim.equipment.armor.push((armor.slot, id));
-                }
-            }
-        }
+        sim.u_init_inventory();
+        sim.skill_init();
         sim.u_init();
         sim.recompute_hero_ac();
         sim
@@ -644,7 +594,7 @@ impl SimulationWorld {
     ) -> Result<(Self, bool, bool), LoadError> {
         let value: serde_json::Value =
             serde_json::from_str(json).map_err(|e| LoadError::Json(e.to_string()))?;
-        let legacy_equipment = value.get("equipment").is_none();
+        let legacy_equipment = value.get("worn").is_none();
         let legacy_object_timers = value.get("object_timers").is_none();
         let legacy_billing = value.get("billing").is_none();
         let mut world: SimulationWorld =
@@ -727,14 +677,12 @@ impl SimulationWorld {
                     .item(&item.name)
                     .and_then(|def| def.armor.as_ref().map(|armor| armor.slot))
                     .or_else(|| nethacked_core::armor_slot(&item.name));
-                if let Some(slot) = slot {
-                    if world.equipment.worn(slot).is_none() {
-                        world.equipment.armor.push((slot, id));
-                    }
+                if let Some(slot) = slot.filter(|s| world.worn_in(*s).is_none()) {
+                    world.setworn(Some(id), crate::worn::armor_mask(slot));
                 }
             }
         }
-        world.reconcile_equipment();
+        world.reconcile_worn();
         world.recompute_hero_ac();
         if !legacy_object_timers {
             world.restore_saved_object_timers();
@@ -798,31 +746,6 @@ impl SimulationWorld {
             .get(self.player_id)
             .map(|a| a.coord)
             .unwrap_or(Coord::new_unchecked(1, 1))
-    }
-
-    /// Compute hero's current AC according to NetHack 5.0 C `find_ac(void)` (`do_wear.c:2473-2507`).
-    ///
-    /// Human hero has base AC 10 (`mons[u.umonnum].ac`, `do_wear.c:2475`).
-    /// Only explicitly worn, directly carried armor contributes. Divine
-    /// protection is subtracted as C `u.ublessed`.
-    pub fn compute_hero_ac(&self) -> i32 {
-        crate::actions::command_frame::armor_class(
-            &self.equipment,
-            &crate::actions::command_frame::BorrowedObjects {
-                items: &self.arena.items,
-                rules: &self.ruleset,
-            },
-            self.player_id,
-            self.divine_protection,
-        )
-    }
-
-    /// Recomputes the hero's AC and updates `player.ac`.
-    pub fn recompute_hero_ac(&mut self) {
-        let ac = self.compute_hero_ac();
-        if let Some(player) = self.arena.actors.get_mut(self.player_id) {
-            player.ac = ac;
-        }
     }
 
     /// Set active locale for game event text and logging.
@@ -942,14 +865,8 @@ impl SimulationWorld {
         let object = self.validate_bill_object(id)?;
         let (base, receipt) = self.bill_ledger(id)?;
         let prepared = prepare_disposal(id, object, base, receipt)?;
-        if self.wielded_item == Some(id)
-            || self.hero.quivered_item == Some(id)
-            || self.equipment.armor.iter().any(|(_, i)| *i == id)
-            || self
-                .equipment
-                .dressing
-                .as_ref()
-                .is_some_and(|d| d.item == id)
+        if self.owornmask(id) != WornMask::default()
+            || self.dressing().is_some_and(|d| d.item == id)
             || self
                 .object_timers
                 .entries()
@@ -1043,27 +960,12 @@ impl SimulationWorld {
             format!("The {plural} turn to dust.")
         };
         events.push(GameEvent::LogMessage { text: dust });
-        // Matching-only reference cleanup, then affected AC recomputation.
-        if self.wielded_item == Some(id) {
-            self.wielded_item = None;
-        }
-        if self.hero.quivered_item == Some(id) {
-            self.hero.quivered_item = None;
-        }
-        let armor_len = self.equipment.armor.len();
-        self.equipment.armor.retain(|(_, item)| *item != id);
-        let mut equipment_changed = self.equipment.armor.len() != armor_len;
-        if self
-            .equipment
-            .dressing
-            .as_ref()
-            .is_some_and(|d| d.item == id)
-        {
-            self.equipment.dressing = None;
-            equipment_changed = true;
-        }
-        if equipment_changed {
-            self.recompute_hero_ac();
+        // C setnotworn, then the affected AC recomputation.
+        let worn = self.owornmask(id).intersects(WornMask::W_ARMOR)
+            || self.dressing().is_some_and(|d| d.item == id);
+        self.setnotworn(id);
+        if worn {
+            self.find_ac();
         }
         self.object_timers
             .cancel(crate::object_timers::ObjectTimerTarget::Active(id));
@@ -1140,12 +1042,7 @@ impl SimulationWorld {
     /// Clear represented references after the rot callback removes an item.
     /// Full shop bills/mextra and unowned C object references remain separate.
     pub(crate) fn forget_rot_corpse_references(&mut self, id: ItemId) {
-        if self.wielded_item == Some(id) {
-            self.wielded_item = None;
-        }
-        if self.hero.quivered_item == Some(id) {
-            self.hero.quivered_item = None;
-        }
+        self.setnotworn(id);
         self.remove_unpaid(id);
         self.remove_destroyed_item_equipment(id);
     }
@@ -1231,7 +1128,7 @@ impl SimulationWorld {
     /// - Light sources (carried lit oil lamps / magic lamps / candles)
     /// - Room darkness
     /// - Blindness intrinsic
-    /// - Telepathy intrinsic (sensing minded monsters when blind or in darkness)
+    /// - Telepathy (C `tp_sensemon`: blind, or in range of a worn item)
     pub fn compute_perception(
         &self,
     ) -> (
@@ -1244,8 +1141,7 @@ impl SimulationWorld {
             return (HashSet::new(), HashSet::new());
         };
         let p_coord = player.coord;
-        let is_blind = player.intrinsics.blind;
-        let has_telepathy = player.intrinsics.telepathy;
+        let is_blind = self.blind();
 
         // 1. Gather all active light sources in the level
         let mut light_sources: Vec<(Coord, u32)> = Vec::new();
@@ -1281,23 +1177,14 @@ impl SimulationWorld {
             }
         }
 
-        // Determine detected monsters
-        let mut detected_monsters = HashSet::new();
-        for (aid, actor) in self.arena.actors.iter() {
-            if actor.is_dead {
-                continue;
-            }
-            let tile_vis = visible_tiles.contains(&actor.coord);
-            let has_mind = nethacked_core::lighting::monster_has_mind(&actor.name);
-            if nethacked_core::lighting::can_detect_monster(
-                is_blind,
-                has_telepathy,
-                has_mind,
-                tile_vis,
-            ) {
-                detected_monsters.insert(aid);
-            }
-        }
+        // C canspotmon: in sight (no monster is invisible yet), or sensed.
+        let spotted =
+            |m: &nethacked_arena::ActorRecord| visible_tiles.contains(&m.coord) || self.sensemon(m);
+        let monsters = self.arena.actors.iter();
+        let detected_monsters = monsters
+            .filter(|(_, m)| !m.is_dead && spotted(m))
+            .map(|(id, _)| id)
+            .collect();
 
         (visible_tiles, detected_monsters)
     }
@@ -1341,8 +1228,8 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         use nethacked_core::ac::ArmorSlot;
-        let suit = self.equipment.worn(ArmorSlot::Suit);
-        let cloak = self.equipment.worn(ArmorSlot::Cloak);
+        let suit = self.worn_in(ArmorSlot::Suit);
+        let cloak = self.worn_in(ArmorSlot::Cloak);
         let carried: Vec<_> = self
             .arena
             .items_carried_by(self.player_id)
@@ -1356,54 +1243,40 @@ impl SimulationWorld {
                         .is_some_and(|item| item.class != ItemClass::Coin)
             })
             .collect();
-        let weight = |id| {
-            if self.equipment.armor.iter().any(|(_, worn)| *worn == id) {
-                5u32
-            } else {
-                1
-            }
-        };
-        let total: u32 = carried.iter().map(|id| weight(*id)).sum();
+        // steal.c:414-427: a worn item weighs 5 in the pick.
+        let worn = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
+        let weights: Vec<u32> = carried
+            .iter()
+            .map(|id| 1 + 4 * u32::from(self.owornmask(*id).intersects(worn)))
+            .collect();
+        let total: u32 = weights.iter().sum();
         if total == 0 {
             return true;
         }
         let mut choice = self.rng.random_range(0..total);
-        let Some(mut id) = carried.into_iter().find(|id| {
-            let w = weight(*id);
+        let Some(id) = carried.into_iter().zip(weights).find_map(|(id, w)| {
             if choice < w {
-                true
+                Some(id)
             } else {
                 choice -= w;
-                false
+                None
             }
         }) else {
             return false;
         };
-        // steal.c:433-448: steal the outer blocking worn item instead.
-        if Some(id) == self.equipment.worn(ArmorSlot::Gloves) && self.wielded_item.is_some() {
-            id = self.wielded_item.unwrap();
-        } else if Some(id) == suit && cloak.is_some() {
-            id = cloak.unwrap();
-        } else if Some(id) == self.equipment.worn(ArmorSlot::Shirt) {
-            if let Some(outer) = cloak.or(suit) {
-                id = outer;
-            }
-        }
-        self.notice_theft(events);
-        if self.equipment.armor.iter().any(|(_, worn)| *worn == id) {
+        let id = self.steal_outer_item(id);
+        self.notice_theft(id, events);
+        if self.owornmask(id).intersects(WornMask::W_ARMOR) {
             // Forced delayed removal of selected worn armor remains unsupported;
             // stop_donning is real, but no transfer/flee success is fabricated.
             say(events, "The thief cannot finish removing your worn armor.");
             return false;
         }
+        if self.owornmask(id).bits() != 0 {
+            self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
+        }
         let name = self.arena.items.get(id).unwrap().name.clone();
         self.arena.items.get_mut(id).unwrap().location = ItemLocation::CarriedBy(attacker_id);
-        if self.wielded_item == Some(id) {
-            self.wielded_item = None;
-        }
-        if self.hero.quivered_item == Some(id) {
-            self.hero.quivered_item = None;
-        }
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,
             item: id,
@@ -1413,6 +1286,31 @@ impl SimulationWorld {
             &format!("{} steals your {}!", capitalize(&attacker.name), name),
         );
         true
+    }
+
+    /// C steal.c:433-448: the outer worn item that blocks `id` is stolen
+    /// instead (gloves over a ring, the weapon over gloves, a cloak over the
+    /// suit, either over the shirt).
+    fn steal_outer_item(&self, mut id: ItemId) -> ItemId {
+        use nethacked_core::ac::ArmorSlot;
+        let (suit, cloak) = (
+            self.worn_in(ArmorSlot::Suit),
+            self.worn_in(ArmorSlot::Cloak),
+        );
+        let gloves = self.worn_in(ArmorSlot::Gloves);
+        if self.owornmask(id).intersects(WornMask::W_RING) && gloves.is_some() {
+            id = gloves.unwrap();
+        }
+        if Some(id) == gloves && self.uwep().is_some() {
+            id = self.uwep().unwrap();
+        } else if Some(id) == suit && cloak.is_some() {
+            id = cloak.unwrap();
+        } else if Some(id) == self.worn_in(ArmorSlot::Shirt) {
+            if let Some(outer) = cloak.or(suit) {
+                id = outer;
+            }
+        }
+        id
     }
 
     /// Ordinary-terrain C rloc (teleport.c:1848-1888): prescribed x/y
@@ -1571,27 +1469,6 @@ impl SimulationWorld {
         say(events, "A spell is cast at you!");
     }
 
-    /// Handle Death's touch (AD_DETH) - instant death chance
-    pub(crate) fn handle_death_touch(
-        &mut self,
-        _attacker: &nethacked_arena::ActorRecord,
-        _dmg: u32,
-        events: &mut Vec<GameEvent>,
-    ) {
-        // Death's touch: 3/20 chance of instant death if no magic resistance
-        let roll = self.rnd(20);
-        if roll >= 18 {
-            if let Some(hero) = self.arena.actors.get(self.player_id) {
-                if !hero.intrinsics.magic_resistance {
-                    say(events, "You feel your life force draining away...");
-                    events.extend(self.damage_player(hero.hp, "the touch of death"));
-                    return;
-                }
-            }
-        }
-        say(events, "Lucky for you, it didn't work!");
-    }
-
     /// Steal Amulet/quest artifact (AD_SAMU)
     pub(crate) fn steal_hero_amulet(
         &mut self,
@@ -1707,14 +1584,14 @@ pub fn exploding_wand_losehp(
 
 impl SimulationWorld {
     /// [`exploding_wand_losehp`] on the hero and player actor, with `half`
-    /// read from [`Self::hero_has_half_physical_damage`] at the call. `None`
+    /// read from [`Self::half_physical_damage`] at the call. `None`
     /// when the player actor record is missing.
     pub fn hero_exploding_wand_losehp(
         &mut self,
         raw_dmg: i32,
         events: &mut Vec<GameEvent>,
     ) -> Option<LoseHpOutcome> {
-        let half = self.hero_has_half_physical_damage();
+        let half = self.half_physical_damage();
         let locale = self.locale;
         let actor = self.arena.actors.get_mut(self.player_id)?;
         Some(exploding_wand_losehp(
@@ -1768,7 +1645,6 @@ mod eq03_losehp_differential_tests {
         let actor = world.arena.actors.get_mut(world.player_id).unwrap();
         actor.hp = hp as u32;
         actor.max_hp = max_hp as u32;
-        actor.intrinsics.blind = false;
         world
     }
 
@@ -1777,8 +1653,7 @@ mod eq03_losehp_differential_tests {
         for id in world.arena.items_carried_by(world.player_id) {
             world.arena.items[id].location = ItemLocation::Limbo;
         }
-        world.equipment = Default::default();
-        world.wielded_item = None;
+        world.setworn(None, crate::worn::ALL_WORN);
         world.hero.mount = None;
         world
     }
@@ -1869,6 +1744,7 @@ mod b1_pre_exercise_parts_tests {
     use super::*;
     use crate::progress::{A_CON, A_STR};
     use nethacked_core::inventory::EncumbranceTier::{self, *};
+    use nethacked_data::Prop;
     use nethacked_types::{Locale, PolymorphForm};
 
     /// Capacity with Str 16 / Con 16: `25 * (16 + 16) + 50`.
@@ -1898,8 +1774,7 @@ mod b1_pre_exercise_parts_tests {
         world.locale = Locale::En;
         world.hero.polymorph = None;
         world.arena.items.clear();
-        world.equipment = Default::default();
-        world.wielded_item = None;
+        world.setworn(None, crate::worn::ALL_WORN);
         world.progress.attr_base[A_STR] = 16;
         world.progress.attr_base[A_CON] = 16;
         let item = world
@@ -1915,17 +1790,8 @@ mod b1_pre_exercise_parts_tests {
     }
 
     fn tier_parts(world: &SimulationWorld) -> EncumbranceTier {
-        let levitating = world
-            .arena
-            .actors
-            .get(world.player_id)
-            .is_some_and(|hero| hero.intrinsics.levitation);
-        hero_encumbrance_parts(
-            &world.arena.items,
-            world.player_id,
-            levitating,
-            &world.progress,
-        )
+        let (items, lev) = (&world.arena.items, world.levitation());
+        hero_encumbrance_parts(items, world.player_id, lev, &world.progress)
     }
 
     #[test]
@@ -1936,7 +1802,7 @@ mod b1_pre_exercise_parts_tests {
             world.progress.attr_base[A_STR] = str_;
             world.progress.attr_base[A_CON] = con;
             for levitating in [false, true] {
-                world.arena.actors[pid].intrinsics.levitation = levitating;
+                world.hero_props.get_mut(Prop::Levitation).intrinsic = u32::from(levitating);
                 for w in [0, 1, 400, 849, 850, 851, 1000, 1001, 1500, 2200, 3000, 5000] {
                     world.arena.items[load].weight = w;
                     assert_eq!(
@@ -1950,7 +1816,7 @@ mod b1_pre_exercise_parts_tests {
         // Container contents count through the carried root, as in the World.
         world.progress.attr_base[A_STR] = 16;
         world.progress.attr_base[A_CON] = 16;
-        world.arena.actors[pid].intrinsics.levitation = false;
+        world.hero_props.get_mut(Prop::Levitation).intrinsic = 0;
         world.arena.items[load].weight = 0;
         let sack = world
             .ruleset

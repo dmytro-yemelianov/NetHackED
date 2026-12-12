@@ -6,8 +6,9 @@
 
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation, ItemRecord};
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::{MonsterSpeciesId, RaceId};
+use nethacked_data::{MonsterSpeciesId, Prop, RaceId};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, ItemClass};
 use serde::{Deserialize, Serialize};
@@ -124,7 +125,7 @@ impl SimulationWorld {
     }
 
     /// The species of a corpse: its C name, else its display name.
-    fn corpse_def(&self, item: &ItemRecord) -> Option<&MonsterDef> {
+    pub(crate) fn corpse_def(&self, item: &ItemRecord) -> Option<&MonsterDef> {
         match &item.corpse_species {
             Some(CorpseSpecies::Vanilla(c)) => self
                 .ruleset
@@ -332,7 +333,7 @@ impl SimulationWorld {
 
     /// C `useup`: one of the stack is gone, with its share of the weight.
     // C: invent.c useup
-    fn useup(&mut self, id: ItemId) {
+    pub(crate) fn useup(&mut self, id: ItemId) {
         match self.arena.items.get_mut(id) {
             Some(it) if it.quantity > 1 => {
                 it.weight -= it.weight / it.quantity;
@@ -353,9 +354,7 @@ impl SimulationWorld {
     fn fprefx(&mut self, item: &ItemRecord, events: &mut Vec<GameEvent>) {
         let hallu = self.hero.afflictions.transient.hallucinating > 0;
         let cursed = item.buc == Buc::Cursed;
-        let sleep_res = self.arena.actors[self.player_id]
-            .intrinsics
-            .sleep_resistance;
+        let sleep_res = self.sleep_resistance();
         let line = match item.name.as_str() {
             "food ration" => {
                 let line = Messages::food_ration_line(self.player_nutrition, hallu, self.locale);
@@ -410,26 +409,17 @@ impl SimulationWorld {
             return;
         }
         let monster = item.name.replace(" corpse", "");
-        let hero = &mut self.arena.actors[self.player_id].intrinsics;
         if let Some(intrinsic) = nethacked_core::nutrition::intrinsic_from_corpse(&monster) {
-            match intrinsic.as_str() {
-                "fire_resistance" => hero.fire_resistance = true,
-                "cold_resistance" => hero.cold_resistance = true,
-                "shock_resistance" => hero.shock_resistance = true,
-                "poison_resistance" => hero.poison_resistance = true,
-                "sleep_resistance" => hero.sleep_resistance = true,
-                "telepathy" => hero.telepathy = true,
-                "see_invisible" => hero.see_invisible = true,
-                _ => {}
+            // C eat.c givit sets H<prop> |= FROMOUTSIDE.
+            if let Some(prop) = crate::props::prop_named(&intrinsic) {
+                self.set_intrinsic(prop, FROMOUTSIDE);
             }
             say(events, &format!("You gained {intrinsic}!"));
         }
         let name = &item.name;
         let warm = ["ant", "kobold", "orc"].iter().any(|k| name.contains(k));
         if !name.contains("lizard") && warm {
-            self.arena.actors[self.player_id]
-                .intrinsics
-                .poison_resistance = true;
+            self.set_intrinsic(Prop::PoisonRes, FROMOUTSIDE);
             say(
                 events,
                 "You feel a healthy warmth suffuse your body! You gained Poison Resistance!",

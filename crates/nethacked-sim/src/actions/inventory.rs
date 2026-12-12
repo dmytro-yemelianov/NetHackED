@@ -1,7 +1,8 @@
-//! Inventory manipulation: PickUp, Drop, Wield, Container Put & Take.
+//! Inventory manipulation: PickUp, Drop, Container Put & Take.
 
 use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::{Prop, WornMask};
 use nethacked_types::Coord;
 use rand::Rng;
 
@@ -11,15 +12,24 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)` and
-    /// levitation; polymorph, steeds, the air plane and wounded legs wait.
+    /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)`,
+    /// levitation and, unless flying, wounded legs (C `EWounded_legs`'
+    /// LEFT_SIDE and RIGHT_SIDE).
+    // C: hack.c weight_cap
     pub fn hero_weight_capacity(&self) -> u32 {
-        let levitating = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .is_some_and(|hero| hero.intrinsics.levitation);
-        nethacked_core::inventory::weight_cap(self.acurrstr(), self.acurr(Attr::Con), levitating, 0)
+        // not modelled: forms (M7), a strong steed (M7), the Plane of Air
+        // (M6), and Boots_on's levitation boots while donning (S3)
+        let levitating = self.levitation();
+        let legs = self.uprop(Prop::WoundedLegs).extrinsic;
+        let sides = [WornMask::W_RINGL, WornMask::W_RINGR];
+        let wounded = sides.iter().filter(|s| legs & s.0 != 0).count() as u8;
+        let wounded = if self.flying() { 0 } else { wounded };
+        nethacked_core::inventory::weight_cap(
+            self.acurrstr(),
+            self.acurr(Attr::Con),
+            levitating,
+            wounded,
+        )
     }
 
     /// Owned arena roots include their recursively weighted contents exactly
@@ -37,37 +47,24 @@ impl SimulationWorld {
     }
 
     /// C `carry_count` requires prospective `max_capacity() < 0`.
-    /// The sim transfers entire stacks; partial-stack lifting and C's burden
-    /// confirmation prompt are not represented by its inventory action AST.
-    fn can_lift_weight(&self, weight: u32) -> bool {
+    /// The sim transfers entire stacks; partial-stack lifting is not
+    /// represented by its inventory action AST, and C's burden question is
+    /// [`Self::pickup_question`], for a frontend to ask.
+    pub(crate) fn can_lift_weight(&self, weight: u32) -> bool {
         weight < self.hero_weight_capacity().saturating_mul(3)
     }
 
     pub(crate) fn handle_pickup(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
+        if self.arena.actors.get(self.player_id).is_none() {
             return events;
-        };
+        }
 
-        let floor_items = self.arena.items_at_floor(player.coord);
-        let chosen_item = floor_items.iter().copied().max_by_key(|&iid| {
-            if let Some(item) = self.arena.items.get(iid) {
-                if item.name.contains("Amulet")
-                    || item.name.starts_with("The ")
-                    || item.name.contains("Orb")
-                {
-                    100
-                } else if item.name == "corpse" {
-                    1
-                } else {
-                    10
-                }
-            } else {
-                0
+        if let Some(item_id) = self.next_pickup() {
+            // C pickup_checks: no time.
+            if let Some(line) = self.cannot_reach_floor_line() {
+                return vec![GameEvent::LogMessage { text: line }];
             }
-        });
-
-        if let Some(item_id) = chosen_item {
             let weight = self
                 .hero_carried_weight()
                 .saturating_add(self.arena.calculate_total_weight(item_id));
@@ -122,18 +119,15 @@ impl SimulationWorld {
         let carried = self.arena.items_carried_by(self.player_id);
         if idx < carried.len() {
             let item_id = carried[idx];
-            // C canletgo/do.c:665-670,718-719: no time and no transfer.
-            if self.selected_suit_is_worn(item_id) {
-                return vec![GameEvent::LogMessage {
-                    text: "You cannot drop something you are wearing.".into(),
-                }];
+            // C: do.c drop -> canletgo(obj, "drop"): something worn or a
+            // welded weapon stays, with no time (ECMD_FAIL)
+            if !self.canletgo(item_id, "drop", &mut events) {
+                return events;
             }
+            self.setnotworn(item_id);
             if let Some(item) = self.arena.items.get_mut(item_id) {
                 item.location = ItemLocation::Floor(player.coord);
                 let name = item.name.clone();
-                if self.wielded_item == Some(item_id) {
-                    self.wielded_item = None;
-                }
                 events.push(GameEvent::ItemDropped {
                     actor: self.player_id,
                     item: item_id,
@@ -147,35 +141,6 @@ impl SimulationWorld {
         } else {
             events.push(GameEvent::LogMessage {
                 text: "You don't have that item in your pack.".into(),
-            });
-        }
-
-        events
-    }
-
-    pub(crate) fn handle_wield(&mut self, idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
-        if idx < carried.len() {
-            let item_id = carried[idx];
-            self.wielded_item = Some(item_id);
-            let name = self
-                .arena
-                .items
-                .get(item_id)
-                .map(|i| i.name.clone())
-                .unwrap_or_default();
-            events.push(GameEvent::ItemWielded {
-                actor: self.player_id,
-                item: item_id,
-            });
-            events.push(GameEvent::LogMessage {
-                text: format!("You wield the {name}."),
-            });
-            self.scheduler.hero_act(NORMAL_SPEED);
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "You don't have that item to wield.".into(),
             });
         }
 
@@ -237,6 +202,23 @@ impl SimulationWorld {
         self.arena.destroy_item(id);
     }
 
+    /// C `in_container`'s refusals of something worn or a welded weapon,
+    /// before even checking magic bags.
+    // C: pickup.c in_container
+    fn stash_refused(&self, item_id: nethacked_arena::ItemId) -> Option<Vec<GameEvent>> {
+        let mut events = Vec::new();
+        if self.selected_suit_is_worn(item_id) {
+            events.push(GameEvent::LogMessage {
+                text: "You cannot stash something you are wearing.".into(),
+            });
+        } else if Some(item_id) == self.uwep() && self.welded(self.uwep()) {
+            self.weldmsg(self.uwep(), &mut events);
+        } else {
+            return None;
+        }
+        Some(events)
+    }
+
     pub(crate) fn handle_put_in_container(
         &mut self,
         item_index: usize,
@@ -247,14 +229,11 @@ impl SimulationWorld {
         if item_index < carried.len() && container_index < carried.len() {
             let item_id = carried[item_index];
             let container_id = carried[container_index];
-            // C in_container rejects worn armor before even checking magic bags.
             // Indexed selection maps to menu_loot's n=1 attempt: even a rejected
             // callback costs time (pickup.c:3365-3376,3391), without bag RNG.
-            if self.selected_suit_is_worn(item_id) {
+            if let Some(refused) = self.stash_refused(item_id) {
                 self.scheduler.hero_act(NORMAL_SPEED);
-                return vec![GameEvent::LogMessage {
-                    text: "You cannot stash something you are wearing.".into(),
-                }];
+                return refused;
             }
             if item_id == container_id {
                 events.push(GameEvent::LogMessage {
@@ -279,10 +258,8 @@ impl SimulationWorld {
                     events.push(GameEvent::LogMessage {
                         text: "The magical energies rupture the fabric of space! The bag explodes with a blinding flash!".into(),
                     });
-                    if self.wielded_item == Some(item_id) || self.wielded_item == Some(container_id)
-                    {
-                        self.wielded_item = None;
-                    }
+                    self.setnotworn(item_id);
+                    self.setnotworn(container_id);
                     // pickup.c:2667-2668: an inserted BoH scatters its own contents
                     // first, then the outer bag's (pickup.c:2683).
                     if item.is_bag_of_holding {
@@ -298,14 +275,12 @@ impl SimulationWorld {
                     self.losehp(damage as i32, Killer::an(MAGICAL_EXPLOSION), &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
+                    self.setnotworn(item_id);
                     let frozen = self.corpse_freeze_snapshot(item_id);
                     if let Some(i) = self.arena.items.get_mut(item_id) {
                         i.location = ItemLocation::InContainer(container_id);
                     }
                     self.apply_corpse_freeze_transitions(frozen);
-                    if self.wielded_item == Some(item_id) {
-                        self.wielded_item = None;
-                    }
                     events.push(GameEvent::LogMessage {
                         text: format!("You put the {} into the {}.", item.name, container.name),
                     });

@@ -1,0 +1,461 @@
+# scenario: cloak-mr-touch
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 14
+# Dx: 12
+# Co: 17
+# In: 12
+# Wi: 10
+# Ch: 10
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: cloak-mr-touch.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 14
+# end-Dx: 12
+# end-Co: 17
+# end-In: 12
+# end-Wi: 10
+# end-Ch: 10
+# end-hp: 856
+# end-hpmax: 856
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 22
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=30 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(8,8)=30 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=14 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(16)=2 @hitmu mhitu.c:1233
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(8,8)=39 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=16 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(20)=11 @hitmu mhitu.c:1233
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(8,8)=37 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=17 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(19)=17 @hitmu mhitu.c:1233
+rng rnd(21)=21 @mattacku mhitu.c:806
+rng d(8,8)=38 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=7 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(20)=3 @hitmu mhitu.c:1233
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+rng d(8,8)=38 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=7 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(20)=2 @hitmu mhitu.c:1233
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(8,8)=39 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=0 @mhitm_ad_deth uhitm.c:3858
+msg Lucky for you, it didn't work!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(8,8)=27 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=0 @mhitm_ad_deth uhitm.c:3858
+msg Lucky for you, it didn't work!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @mattacku mhitu.c:806
+rng d(8,8)=34 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=13 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(18)=6 @hitmu mhitu.c:1233
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=37 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(8,8)=33 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=15 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(17)=9 @hitmu mhitu.c:1233
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(8,8)=42 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=5 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(22)=15 @hitmu mhitu.c:1233
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=51 @moveloop_core allmain.c:360
+rng rn2(31)=16 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(8,8)=35 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=0 @mhitm_ad_deth uhitm.c:3858
+msg Lucky for you, it didn't work!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:806
+rng d(8,8)=40 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=12 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(21)=10 @hitmu mhitu.c:1233
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=19 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(8,8)=36 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=9 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(19)=15 @hitmu mhitu.c:1233
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(8,8)=33 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=9 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(17)=12 @hitmu mhitu.c:1233
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(76)=41 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(8,8)=27 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=17 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(14)=8 @hitmu mhitu.c:1233
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(8,8)=53 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=16 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(27)=4 @hitmu mhitu.c:1233
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=74 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(8,8)=37 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=11 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(19)=11 @hitmu mhitu.c:1233
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(8,8)=39 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=9 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(20)=1 @hitmu mhitu.c:1233
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(8,8)=34 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=18 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(18)=9 @hitmu mhitu.c:1233
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(8,8)=34 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=15 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(18)=7 @hitmu mhitu.c:1233
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=4 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+rng d(8,8)=38 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=7 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(20)=17 @hitmu mhitu.c:1233
+rng rnd(21)=1 @mattacku mhitu.c:806
+rng d(8,8)=38 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=18 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(20)=5 @hitmu mhitu.c:1233
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=37 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(8,8)=38 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=8 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(20)=1 @hitmu mhitu.c:1233
+rng rnd(21)=15 @mattacku mhitu.c:806
+rng d(8,8)=43 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=17 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(22)=5 @hitmu mhitu.c:1233
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=18 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(8,8)=33 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=2 @mhitm_ad_deth uhitm.c:3858
+msg Lucky for you, it didn't work!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:806
+rng d(8,8)=32 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=7 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(17)=12 @hitmu mhitu.c:1233
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=0 @moveloop_core allmain.c:360
+rng rnd(3)=3 @moveloop_core allmain.c:361
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(8,8)=37 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=13 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(19)=16 @hitmu mhitu.c:1233
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(8,8)=34 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=2 @mhitm_ad_deth uhitm.c:3858
+msg Lucky for you, it didn't work!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=74 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(8,8)=42 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=16 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(22)=10 @hitmu mhitu.c:1233
+rng rnd(21)=20 @mattacku mhitu.c:806
+rng d(8,8)=41 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=8 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(21)=8 @hitmu mhitu.c:1233
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(8,8)=32 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=7 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(17)=12 @hitmu mhitu.c:1233
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(8,8)=44 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=2 @mhitm_ad_deth uhitm.c:3858
+msg Lucky for you, it didn't work!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(8,8)=33 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=11 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(17)=9 @hitmu mhitu.c:1233
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(8,8)=41 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=15 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(21)=14 @hitmu mhitu.c:1233
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(76)=19 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(8,8)=26 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=9 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(14)=10 @hitmu mhitu.c:1233
+rng rnd(21)=21 @mattacku mhitu.c:806
+rng d(8,8)=29 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=1 @mhitm_ad_deth uhitm.c:3858
+msg Lucky for you, it didn't work!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=64 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(8,8)=42 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=15 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(22)=19 @hitmu mhitu.c:1233
+rng rnd(21)=16 @mattacku mhitu.c:806
+rng d(8,8)=37 @hitmu mhitu.c:1187
+msg Death reaches out with its deadly touch.
+rng rn2(20)=9 @mhitm_ad_deth uhitm.c:3858
+msg You feel your life force draining away...
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(19)=16 @hitmu mhitu.c:1233
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=75 @moveloop_core allmain.c:360

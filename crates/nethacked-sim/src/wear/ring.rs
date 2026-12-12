@@ -1,0 +1,252 @@
+//! Rings: C do_wear.c `Ring_on`, `Ring_off_or_gone` (`Ring_off`,
+//! `Ring_gone`) and `adjust_attrib`. The ring's property itself comes and
+//! goes with `setworn` (its `oc_oprop`); these add what C adds on top.
+
+use nethacked_arena::ItemId;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{ItemKindId, Prop, WornMask};
+use nethacked_i18n::Messages;
+
+use crate::attributes::Attr;
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+
+impl SimulationWorld {
+    /// C `Ring_on(obj)`, once `setworn` put it on a hand: it leaves the
+    /// weapon slots, then the ring's own effect.
+    // C: do_wear.c Ring_on
+    pub(crate) fn ring_on(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let mut oldprop = self.oc_oprop(obj).map_or(0, |p| self.uprop(p).extrinsic);
+        // can't use remove_worn_item(): it is already worn on a hand
+        if self.worn.uwep == Some(obj) {
+            self.set_uwep(None);
+        } else if self.worn.uswapwep == Some(obj) {
+            self.set_uswapwep(None);
+        } else if self.worn.uquiver == Some(obj) {
+            self.set_uquiver(None);
+        }
+        let ring = WornMask::W_RING.bits();
+        if oldprop & ring != ring {
+            oldprop &= !ring;
+        }
+        let Some(otyp) = self.otyp(obj) else { return };
+        self.ring_on_effect(obj, otyp, oldprop, events);
+    }
+
+    /// `Ring_on`'s switch: every C case by name.
+    fn ring_on_effect(
+        &mut self,
+        obj: ItemId,
+        otyp: ItemKindId,
+        oldprop: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        match otyp {
+            ItemKindId::RIN_TELEPORTATION
+            | ItemKindId::RIN_REGENERATION
+            | ItemKindId::RIN_SEARCHING
+            | ItemKindId::RIN_HUNGER
+            | ItemKindId::RIN_AGGRAVATE_MONSTER
+            | ItemKindId::RIN_POISON_RESISTANCE
+            | ItemKindId::RIN_FIRE_RESISTANCE
+            | ItemKindId::RIN_COLD_RESISTANCE
+            | ItemKindId::RIN_SHOCK_RESISTANCE
+            | ItemKindId::RIN_CONFLICT
+            | ItemKindId::RIN_TELEPORT_CONTROL
+            | ItemKindId::RIN_POLYMORPH
+            | ItemKindId::RIN_POLYMORPH_CONTROL
+            | ItemKindId::RIN_FREE_ACTION
+            | ItemKindId::RIN_SLOW_DIGESTION
+            | ItemKindId::RIN_SUSTAIN_ABILITY
+            | ItemKindId::MEAT_RING => {}
+            ItemKindId::RIN_STEALTH => self.toggle_stealth(obj, oldprop, true, events),
+            // not modelled: see_monsters, the map redraws from the predicates
+            ItemKindId::RIN_WARNING => {}
+            ItemKindId::RIN_SEE_INVISIBLE => self.ring_see_invisible_on(oldprop, events),
+            ItemKindId::RIN_INVISIBILITY => self.ring_invisibility_on(oldprop, events),
+            ItemKindId::RIN_LEVITATION => self.ring_of_levitation_on(oldprop, events),
+            ItemKindId::RIN_GAIN_STRENGTH
+            | ItemKindId::RIN_GAIN_CONSTITUTION
+            | ItemKindId::RIN_ADORNMENT
+            | ItemKindId::RIN_INCREASE_ACCURACY
+            | ItemKindId::RIN_INCREASE_DAMAGE
+            | ItemKindId::RIN_PROTECTION => self.ring_charge(obj, otyp, 1),
+            // not modelled: rescham, chameleons keep their shape (M5)
+            ItemKindId::RIN_PROTECTION_FROM_SHAPE_CHAN => {}
+            // not a ring: C's switch has no other case
+            _ => {}
+        }
+    }
+
+    /// `Ring_on`'s ring of levitation: up into the air unless already
+    /// floating.
+    fn ring_of_levitation_on(&mut self, oldprop: u32, events: &mut Vec<GameEvent>) {
+        let w = self.uprop(Prop::Levitation);
+        if oldprop == 0 && w.intrinsic == 0 && w.blocked & FROMOUTSIDE == 0 {
+            self.float_up(events);
+            // not modelled: learnring (M4); spoteffects for a sink below (M6)
+        } else {
+            self.float_vs_flight();
+        }
+    }
+
+    /// C `Ring_off(obj)`.
+    // C: do_wear.c Ring_off
+    pub(crate) fn ring_off(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.ring_off_or_gone(obj, false, events);
+    }
+
+    /// C `Ring_gone(obj)`: the ring is used up or stolen.
+    // C: do_wear.c Ring_gone
+    pub(crate) fn ring_gone(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.ring_off_or_gone(obj, true, events);
+    }
+
+    /// C `Ring_off_or_gone(obj, gone)`: off the hand, then what C undoes.
+    // C: do_wear.c Ring_off_or_gone
+    fn ring_off_or_gone(&mut self, obj: ItemId, gone: bool, events: &mut Vec<GameEvent>) {
+        let mask = WornMask(self.worn.owornmask(obj).bits() & WornMask::W_RING.bits());
+        self.worn.takeoff.mask &= !mask.bits();
+        // not modelled: impossible("Strange... I didn't know you had that ring."), a debug line
+        if gone {
+            self.setnotworn(obj);
+        } else {
+            let all = self.worn.owornmask(obj);
+            self.setworn(None, all);
+        }
+        let Some(otyp) = self.otyp(obj) else { return };
+        self.ring_off_effect(obj, otyp, mask, events);
+    }
+
+    /// `Ring_off_or_gone`'s switch: every C case by name.
+    fn ring_off_effect(
+        &mut self,
+        obj: ItemId,
+        otyp: ItemKindId,
+        mask: WornMask,
+        events: &mut Vec<GameEvent>,
+    ) {
+        match otyp {
+            ItemKindId::RIN_TELEPORTATION
+            | ItemKindId::RIN_REGENERATION
+            | ItemKindId::RIN_SEARCHING
+            | ItemKindId::RIN_HUNGER
+            | ItemKindId::RIN_AGGRAVATE_MONSTER
+            | ItemKindId::RIN_POISON_RESISTANCE
+            | ItemKindId::RIN_FIRE_RESISTANCE
+            | ItemKindId::RIN_COLD_RESISTANCE
+            | ItemKindId::RIN_SHOCK_RESISTANCE
+            | ItemKindId::RIN_CONFLICT
+            | ItemKindId::RIN_TELEPORT_CONTROL
+            | ItemKindId::RIN_POLYMORPH
+            | ItemKindId::RIN_POLYMORPH_CONTROL
+            | ItemKindId::RIN_FREE_ACTION
+            | ItemKindId::RIN_SLOW_DIGESTION
+            | ItemKindId::RIN_SUSTAIN_ABILITY
+            | ItemKindId::MEAT_RING => {}
+            ItemKindId::RIN_STEALTH => {
+                let others = self.uprop(Prop::Stealth).extrinsic & !mask.bits();
+                self.toggle_stealth(obj, others, false, events);
+            }
+            // not modelled: see_monsters, the map redraws from the predicates
+            ItemKindId::RIN_WARNING => {}
+            ItemKindId::RIN_SEE_INVISIBLE => self.ring_see_invisible_off(events),
+            ItemKindId::RIN_INVISIBILITY => self.ring_invisibility_off(events),
+            ItemKindId::RIN_LEVITATION => {
+                if self.uprop(Prop::Levitation).blocked & FROMOUTSIDE == 0 {
+                    self.float_down(0, 0, events);
+                    // not modelled: learnring's makeknown of a seen ring, and its
+                    // exercise(A_WIS, TRUE) draw (o_init.c discover_object; M4)
+                } else {
+                    self.float_vs_flight();
+                }
+            }
+            ItemKindId::RIN_GAIN_STRENGTH
+            | ItemKindId::RIN_GAIN_CONSTITUTION
+            | ItemKindId::RIN_ADORNMENT
+            | ItemKindId::RIN_INCREASE_ACCURACY
+            | ItemKindId::RIN_INCREASE_DAMAGE
+            | ItemKindId::RIN_PROTECTION => self.ring_charge(obj, otyp, -1),
+            // not modelled: restartcham, chameleons change again (M5)
+            ItemKindId::RIN_PROTECTION_FROM_SHAPE_CHAN => {}
+            // not a ring: C's switch has no other case
+            _ => {}
+        }
+    }
+
+    /// The charged rings' cases of `Ring_on` (`sign` 1) and
+    /// `Ring_off_or_gone` (-1): the charge goes to the attribute, to-hit,
+    /// damage or AC.
+    fn ring_charge(&mut self, obj: ItemId, otyp: ItemKindId, sign: i32) {
+        let spe = self.spe(obj);
+        match otyp {
+            ItemKindId::RIN_GAIN_STRENGTH => self.adjust_attrib(Attr::Str, sign * spe),
+            ItemKindId::RIN_GAIN_CONSTITUTION => self.adjust_attrib(Attr::Con, sign * spe),
+            ItemKindId::RIN_ADORNMENT => self.adjust_attrib(Attr::Cha, sign * spe),
+            ItemKindId::RIN_INCREASE_ACCURACY => self.progress.uhitinc += sign * spe,
+            ItemKindId::RIN_INCREASE_DAMAGE => self.progress.udaminc += sign * spe,
+            ItemKindId::RIN_PROTECTION => {
+                // not modelled: learnring (M4)
+                if spe != 0 {
+                    self.find_ac();
+                }
+            }
+            // only the charged rings come here
+            _ => {}
+        }
+    }
+
+    /// `Ring_on`'s ring of see invisible: an invisible hero sees herself.
+    fn ring_see_invisible_on(&mut self, oldprop: u32, events: &mut Vec<GameEvent>) {
+        // not modelled: set_mimic_blocking, see_monsters and newsym (the map)
+        let h_see = self.uprop(Prop::SeeInvis).intrinsic;
+        if self.invis() && oldprop == 0 && h_see == 0 && !self.blind() {
+            say(events, Messages::transparent_but_there(self.locale));
+            // not modelled: learnring, discovering the ring (M4)
+        }
+    }
+
+    /// `Ring_on`'s ring of invisibility: the hero fades.
+    fn ring_invisibility_on(&mut self, oldprop: u32, events: &mut Vec<GameEvent>) {
+        let w = self.uprop(Prop::Invis);
+        if oldprop == 0 && w.intrinsic == 0 && w.blocked == 0 && !self.blind() {
+            // not modelled: learnring (M4) and newsym
+            let halluc = self.hallucination();
+            let text = Messages::self_invis_message(halluc, self.see_invisible(), self.locale);
+            say(events, text);
+        }
+    }
+
+    /// `Ring_off_or_gone`'s ring of see invisible.
+    fn ring_see_invisible_off(&mut self, events: &mut Vec<GameEvent>) {
+        // not modelled: set_mimic_blocking, see_monsters and newsym (the map)
+        if self.invisible() && !self.blind() {
+            say(
+                events,
+                Messages::suddenly_invisible(true, false, self.locale),
+            );
+            // not modelled: learnring (M4)
+        }
+    }
+
+    /// `Ring_off_or_gone`'s ring of invisibility: the hero shows again.
+    fn ring_invisibility_off(&mut self, events: &mut Vec<GameEvent>) {
+        let blocked = self.uprop(Prop::Invis).blocked != 0;
+        if !self.invis() && !blocked && !self.blind() {
+            // not modelled: newsym
+            say(
+                events,
+                Messages::body_unfades(self.see_invisible(), self.locale),
+            );
+            // not modelled: learnring (M4)
+        }
+    }
+
+    /// C `adjust_attrib(obj, which, val)`: the ring's charge goes to
+    /// `ABON(which)`.
+    // C: do_wear.c adjust_attrib
+    fn adjust_attrib(&mut self, which: Attr, val: i32) {
+        self.progress.abon[which.index()] += val;
+        // not modelled: learnring when the attribute changed or is not at a limit (M4)
+    }
+}

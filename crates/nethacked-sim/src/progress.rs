@@ -75,10 +75,33 @@ pub struct HeroProgress {
     /// C `svc.context.next_attrib_check`, the turn of the next `exerchk` test.
     #[serde(default = "crate::attributes::first_attrib_check")]
     pub next_attrib_check: u64,
-    /// C `FROMEXPER`/`FROMRACE` (`adjabil`): the `*_abil` properties the
-    /// hero has only from her experience level, which a level loss takes.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub level_intrinsics: Vec<String>,
+    /// C `u.uspellprot`, the protection spell's AC bonus. Nothing casts it
+    /// yet (M7); `find_ac` and `magic_negation` read it.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub uspellprot: u32,
+    /// C `u.uhitinc`: the rings of increase accuracy's to-hit bonus
+    /// (`Ring_on`). Read by `find_roll_to_hit` (melee) and `thitmonst`
+    /// (missiles). Not modelled: enlightenment's line
+    /// (`attributes_enlightenment`, unassigned).
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub uhitinc: i32,
+    /// C `u.udaminc`: the rings of increase damage's bonus (`Ring_on`).
+    /// Read by `hmon_hitmon_dmg_recalc` (melee and missile hits) and
+    /// `toss_up`. Not modelled readers: a polymorphed hero's kick, claw,
+    /// touch and hug (`mhitm_ad_phys`, M5-15; `hmonas`, M7-54); kicking a
+    /// monster (`kickdmg`, U-33); digging (`dig`, U-34); chewing through
+    /// rock (`still_chewing`, M7-42); enlightenment's line
+    /// (`attributes_enlightenment`, unassigned).
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub udaminc: i32,
+}
+
+fn is_zero_i32(n: &i32) -> bool {
+    *n == 0
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 /// C `go.oldcap` initial value (decl.c:606): `UNENCUMBERED`.
@@ -112,7 +135,9 @@ impl Default for HeroProgress {
             atemp: [0; 6],
             atime: [0; 6],
             next_attrib_check: crate::attributes::first_attrib_check(),
-            level_intrinsics: Vec::new(),
+            uspellprot: 0,
+            uhitinc: 0,
+            udaminc: 0,
         }
     }
 }
@@ -272,12 +297,7 @@ impl SimulationWorld {
         let say =
             |events: &mut Vec<GameEvent>, t: String| events.push(GameEvent::LogMessage { text: t });
         say(events, format!("{reason} was poisoned!"));
-        let resists = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .is_some_and(|p| p.intrinsics.poison_resistance);
-        if resists {
+        if self.poison_resistance() {
             say(events, "The poison doesn't seem to affect you.".into());
             return false;
         }
@@ -345,7 +365,7 @@ impl SimulationWorld {
     /// C `Amphibious` (youprop.h): magical breathing from a worn amulet, or
     /// an amphibious form. Intrinsic magical breathing is not modelled.
     pub(crate) fn hero_amphibious(&self) -> bool {
-        let amulet = self.equipment.worn_amulet();
+        let amulet = self.uamul();
         let amulet = amulet.and_then(|id| self.arena.items.get(id));
         let breathing = amulet.is_some_and(|it| it.name == "amulet of magical breathing");
         let form = self.hero.polymorph.as_ref().and_then(|f| {

@@ -219,7 +219,6 @@ mod hero_tests {
                 duration: 100,
             }),
             mount: None,
-            quivered_item: None,
             lycanthropy: None,
             afflictions: Default::default(),
             skills: Default::default(),

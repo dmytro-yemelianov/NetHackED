@@ -6,8 +6,8 @@ use nethacked_agent::rpc::{
     parse_direction, parse_request, INVALID_PARAMS, INVALID_REQUEST, METHOD_NOT_FOUND, PARSE_ERROR,
 };
 use nethacked_agent::stdio::serve_lines;
-use nethacked_agent::AgentSession;
-use nethacked_sim::Direction;
+use nethacked_agent::{ActionArgs, AgentSession};
+use nethacked_sim::{ActionAst, Direction};
 use serde_json::json;
 use std::io::Cursor;
 
@@ -163,8 +163,31 @@ fn mcp_step_enum_matches_accepted_actions() {
     }
     for a in &actions {
         let mut fresh = AgentSession::new(42).unwrap();
-        let r = mcp(&mut fresh, json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nethacked_step","arguments":{"action":a}}})).unwrap();
+        // A1 (findings A5): the equipment actions read the arguments the
+        // tool's description names.
+        let w = fresh.world();
+        let token = serde_json::to_value(w.arena.items_carried_by(w.player_id)[0]).unwrap();
+        let mut args = match a.as_str() {
+            "wieldcount" => json!({"index": 0, "text": "1"}),
+            "quivercount" => json!({"text": "1", "expected_item": token}),
+            "quiver" => json!({"index": 1}),
+            "throw" | "fire" => json!({"direction": "east"}),
+            "enhance" => json!({"text": "dagger"}),
+            _ => json!({}),
+        };
+        args["action"] = json!(a);
+        let r = mcp(&mut fresh, json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nethacked_step","arguments":args}})).unwrap();
         assert!(r.get("result").is_some(), "enum action {a} rejected: {r}");
+    }
+    for a in [
+        "wield",
+        "takeoff",
+        "puton",
+        "takeoffall",
+        "throw",
+        "enhance",
+    ] {
+        assert!(actions.contains(&a.to_string()), "enum missing {a}");
     }
 }
 
@@ -238,6 +261,49 @@ fn jsonrpc_robustness() {
     )
     .unwrap();
     assert!(r.get("result").is_some());
+}
+
+#[test]
+fn quiver_takes_a_carried_index_over_the_text_apis() {
+    // C wield.c dowieldquiver (`Q`) readies the carried object the player
+    // names; the text APIs name it by index, as every other M3 action does.
+    let dagger = |s: &AgentSession| {
+        let w = s.world();
+        w.arena.items_carried_by(w.player_id)[1]
+    };
+    let mut s = AgentSession::new(42).unwrap();
+    let step = json!({"name":"nethacked_step","arguments":{"action":"quiver","index":1}});
+    let r = mcp(
+        &mut s,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":step}),
+    );
+    assert!(r.as_ref().unwrap().get("result").is_some(), "{r:?}");
+    assert_eq!(s.world().uquiver(), Some(dagger(&s)), "MCP");
+    let mut s = AgentSession::new(42).unwrap();
+    let r = handle_jsonrpc_request(
+        &mut s,
+        r#"{"jsonrpc":"2.0","id":1,"method":"nethacked.step","params":{"action":"quiver","index":1}}"#,
+    )
+    .unwrap();
+    assert!(r.get("result").is_some(), "{r}");
+    assert_eq!(s.world().uquiver(), Some(dagger(&s)), "JSON-RPC");
+    // quivercount by index too; an index past the pack is refused.
+    let args = ActionArgs {
+        index: Some(1),
+        text: Some("1".into()),
+        ..ActionArgs::default()
+    };
+    let count = ActionAst::QuiverCount {
+        item: dagger(&s),
+        count: 1,
+    };
+    assert_eq!(s.parse_named("quivercount", &args), Ok(count));
+    let far = ActionArgs {
+        index: Some(99),
+        ..ActionArgs::default()
+    };
+    let err = s.parse_named("quiver", &far).unwrap_err();
+    assert_eq!(err, "quiver: no carried item at index 99");
 }
 
 #[test]

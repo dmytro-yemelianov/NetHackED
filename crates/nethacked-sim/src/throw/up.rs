@@ -1,0 +1,251 @@
+//! Throwing up and down: C `toss_up` and `hitfloor`.
+
+use nethacked_arena::ItemId;
+use nethacked_core::ac::ArmorSlot;
+use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId};
+use nethacked_i18n::{Messages, TossUpHead};
+use nethacked_types::{ItemClass, Tile};
+
+use super::flight::is_soft;
+use super::Shot;
+use crate::end::{EndHow, Killer};
+use crate::events::GameEvent;
+use crate::weapon::WeaponObj;
+use crate::world::{say, SimulationWorld};
+
+/// C `surface(x, y)` for the engine's terrain.
+fn surface(tile: &Tile) -> &'static str {
+    match tile {
+        Tile::Pool { frozen: false } | Tile::Moat | Tile::Drawbridge { open: false } => "water",
+        Tile::Pool { frozen: true } => "ice",
+        Tile::Lava => "lava",
+        Tile::Drawbridge { open: true } => "bridge",
+        Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
+        Tile::Stairs { .. } | Tile::BranchStairs { .. } => "stairs",
+        Tile::Wall { .. } | Tile::SecretDoor { .. } => "wall",
+        Tile::Door { .. } => "doorway",
+        Tile::Room | Tile::Pit { .. } => "floor",
+        _ => "ground",
+    }
+}
+
+/// C `harmless_missile(obj)` (dothrow.c:1220) for the engine's objects:
+/// scrolls and cloth; the listed foods and tools by type.
+fn harmless_missile(otyp: Option<K>, class: ItemClass, material: Material) -> bool {
+    matches!(
+        otyp,
+        Some(
+            K::SLING
+                | K::EUCALYPTUS_LEAF
+                | K::KELP_FROND
+                | K::SPRIG_OF_WOLFSBANE
+                | K::FORTUNE_COOKIE
+                | K::PANCAKE
+        )
+    ) || class == ItemClass::Scroll
+        || material == Material::Cloth
+}
+
+impl SimulationWorld {
+    /// An object thrown upward comes down on the hero's head. Not
+    /// modelled: a level with no ceiling (M6); C's room-type ceilings
+    /// (vault, temple, shop: M5); a potion's `potionhit`, a cream pie's or
+    /// venom's blinding and "You've got it all over your face!" (M7); an
+    /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
+    /// missile through a xorn hero (M7); the rubber hose, bag of tricks and
+    /// sacks of `harmless_missile` (M6).
+    // C: dothrow.c toss_up
+    pub(crate) fn toss_up(
+        &mut self,
+        obj: ItemId,
+        hitsroof: bool,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let name = self.obj_name(obj);
+        let here = self.hero_coord();
+        if hitsroof && self.breaktest(obj) {
+            say(events, &Messages::toss_up_breaks(name.obj(), self.locale));
+            self.breakmsg(obj, !self.blind(), events);
+            self.breakobj(obj, here, true, true, events);
+            shot.thrown = None;
+            return;
+        }
+        say(
+            events,
+            &Messages::toss_up_falls(name.obj(), hitsroof, self.locale),
+        );
+        let Some(wobj) = self.weapon_obj(obj) else {
+            return;
+        };
+        shot.thrown = None;
+        if wobj.class == ItemClass::Potion {
+            // not modelled: potionhit (M7); the potion is used up
+            self.arena.destroy_item(obj);
+        } else if self.breaktest(obj) {
+            let petrifier = self.toss_up_petrifier(obj);
+            self.breakmsg(obj, !self.blind(), events);
+            self.breakobj(obj, here, true, true, events);
+            if petrifier && wobj.otyp == Some(K::EGG) {
+                self.toss_up_petrify(events);
+            }
+        } else if harmless_missile(wobj.otyp, wobj.class, wobj.material) {
+            say(
+                events,
+                &Messages::toss_up_head(TossUpHead::DoesntHurt, self.locale),
+            );
+            self.hitfloor(obj, false, events);
+        } else {
+            self.toss_up_hits_head(obj, &wobj, events);
+        }
+    }
+
+    /// C `petrifier`: a cockatrice corpse or egg.
+    fn toss_up_petrifier(&self, obj: ItemId) -> bool {
+        let Some(item) = self.arena.items.get(obj) else {
+            return false;
+        };
+        let otyp = self.weapon_obj(obj).and_then(|o| o.otyp);
+        matches!(otyp, Some(K::EGG | K::CORPSE))
+            && self.corpse_def(item).and_then(|d| d.id).is_some_and(|id| {
+                matches!(
+                    id,
+                    MonsterSpeciesId::COCKATRICE | MonsterSpeciesId::CHICKATRICE
+                )
+            })
+    }
+
+    /// "You turn to stone.", killed by "elementary physics" (dothrow.c:
+    /// 1302-1307, 1399-1408). Not modelled: `poly_when_stoned` (M7).
+    fn toss_up_petrify(&mut self, events: &mut Vec<GameEvent>) {
+        if self.stone_resistance() {
+            return;
+        }
+        if let Some(h) = self.worn_in(ArmorSlot::Helmet) {
+            let helm = if self.hard_helmet(h) { "helm" } else { "hat" };
+            say(events, &Messages::helm_fails(helm, self.locale));
+        }
+        say(events, Messages::toss_up_stoned(self.locale));
+        events.extend(self.end_game(EndHow::Stoning, Killer::by("elementary physics")));
+    }
+
+    /// C `hard_helmet(obj)`: metal, or crackable glass.
+    fn hard_helmet(&self, h: ItemId) -> bool {
+        self.weapon_obj(h).is_some_and(|h| {
+            (Material::Iron..=Material::Mithril).contains(&h.material)
+                || h.material == Material::Glass
+        })
+    }
+
+    /// The falling object hits the hero (dothrow.c:1340-1424).
+    fn toss_up_hits_head(&mut self, obj: ItemId, wobj: &WeaponObj, events: &mut Vec<GameEvent>) {
+        let is_silver = wobj.material == Material::Silver;
+        let me = self.hero_target();
+        let helmet = self.worn_in(ArmorSlot::Helmet);
+        let hard = helmet.is_some_and(|h| self.hard_helmet(h));
+        let less_damage = hard && (!is_silver || !me.hates_silver);
+        let mut dmg = self.dmgval(wobj, &me);
+        if dmg == 0 {
+            dmg = (wobj.owt as i32 + 99) / 100;
+            dmg = if dmg <= 1 {
+                1
+            } else {
+                self.rnd(dmg as u32) as i32
+            }
+            .min(6);
+            if wobj.blessed && me.hates_blessings {
+                dmg += self.rnd(4) as i32;
+            }
+            if is_silver && me.hates_silver {
+                dmg += self.rnd(20) as i32;
+            }
+        }
+        if dmg > 1 && less_damage {
+            dmg = 1;
+        }
+        if dmg > 0 {
+            dmg += self.progress.udaminc;
+        }
+        // beware negative rings of increase damage
+        dmg = dmg.max(0);
+        if self.half_physical_damage() {
+            dmg = (dmg + 1) / 2;
+        }
+        let petrifier = self.toss_up_petrifier(obj);
+        if helmet.is_some() {
+            self.toss_up_helmet_line(hard, !petrifier, less_damage, dmg, events);
+        } else if petrifier && !self.stone_resistance() {
+            let here = self.hero_coord();
+            self.place_object(obj, here);
+            self.toss_up_petrify(events);
+            return;
+        }
+        if is_silver && me.hates_silver {
+            say(
+                events,
+                &Messages::toss_up_head(TossUpHead::SilverSears, self.locale),
+            );
+        }
+        self.hitfloor(obj, true, events);
+        self.losehp(dmg, Killer::an("falling object"), events);
+    }
+
+    /// The helmet's line when the object hits it (dothrow.c:1385-1395).
+    fn toss_up_helmet_line(
+        &mut self,
+        hard: bool,
+        not_petrifier: bool,
+        less_damage: bool,
+        dmg: i32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let hp = self
+            .arena
+            .actors
+            .get(self.player_id)
+            .map_or(0, |p| p.hp as i32);
+        if less_damage && dmg < hp {
+            say(
+                events,
+                &Messages::toss_up_head(TossUpHead::HardHelmet, self.locale),
+            );
+        } else if not_petrifier {
+            let helm = if hard { "helm" } else { "hat" };
+            say(
+                events,
+                &Messages::toss_up_head(TossUpHead::NoProtect(helm), self.locale),
+            );
+        }
+    }
+
+    /// An object lands at the hero's feet. Not modelled: an altar's
+    /// `doaltarobj` (its "lands on the altar" and flash, M4), a seen
+    /// trap's surface (M6), `ship_object` (U-30), `flooreffects` (M4) and
+    /// an engulfer (M5).
+    // C: dothrow.c hitfloor
+    pub(crate) fn hitfloor(&mut self, obj: ItemId, verbosely: bool, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        let tile = self.level.get_tile(here).clone();
+        if is_soft(&tile) {
+            // C dropy(obj)
+            self.place_object(obj, here);
+            return;
+        }
+        let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
+        if !altar && verbosely {
+            let verb = if self.weapon_obj(obj).and_then(|o| o.otyp) == Some(K::WAN_STRIKING) {
+                "strike"
+            } else {
+                "hit"
+            };
+            let name = self.obj_name(obj);
+            let line = Messages::hits_surface(name.obj(), verb, surface(&tile), self.locale);
+            say(events, &line);
+        }
+        if self.hero_breaks(obj, here, events) {
+            return;
+        }
+        // C dropz(obj, TRUE)
+        self.place_object(obj, here);
+    }
+}

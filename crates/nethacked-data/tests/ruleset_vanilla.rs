@@ -2,8 +2,8 @@ use nethacked_arena::{EntityArena, ItemLocation};
 use nethacked_core::quest::get_role_quest_config;
 use nethacked_data::ruleset::Ruleset;
 use nethacked_data::{
-    create_item_record, create_monster_record, get_pantheon_for_role, spawn_player_character,
-    starting_item_spe, starting_skills, CharacterConfig, Gender, ItemClass, BESTIARY, ITEM_CATALOG,
+    create_item_record, create_monster_record, get_pantheon_for_role, role_kit,
+    spawn_player_character, CharacterConfig, Gender, ItemClass, KitItem, BESTIARY, ITEM_CATALOG,
     RACES, ROLES,
 };
 use nethacked_types::{Buc, Coord};
@@ -101,7 +101,6 @@ fn test_ruleset_vanilla_roles_parity() {
         assert_eq!(def.speed, role.speed);
         assert_eq!(def.default_alignment, role.default_alignment);
         assert_eq!(def.initial_alignment_record, role.initial_alignment_record);
-        assert_eq!(def.skills, starting_skills(role.id));
 
         let pantheon = get_pantheon_for_role(role.id);
         assert_eq!(
@@ -127,11 +126,16 @@ fn test_ruleset_vanilla_roles_parity() {
             _ => panic!("quest config mismatch for role {:?}", role.id),
         }
 
-        assert_eq!(def.starting_items.len(), role.starting_items.len());
-        for (st_def, &kind) in def.starting_items.iter().zip(role.starting_items.iter()) {
+        // The fixed entries of C's kit (u_init.c), with their trspe.
+        let fixed: Vec<_> = role_kit(role.id)
+            .iter()
+            .filter_map(|e| e.trotyp.map(|kind| (kind, e.trspe)))
+            .collect();
+        assert_eq!(def.starting_items.len(), fixed.len());
+        for (st_def, &(kind, trspe)) in def.starting_items.iter().zip(fixed.iter()) {
             let item_arch = nethacked_data::items::get_item_archetype(kind);
             assert_eq!(st_def.item, item_arch.name);
-            assert_eq!(st_def.spe, starting_item_spe(role.id, kind));
+            assert_eq!(st_def.spe, (trspe != KitItem::UNDEF_SPE).then_some(trspe));
         }
     }
 }
@@ -196,27 +200,17 @@ fn test_records_generation_parity() {
             };
 
             let mut arena_free = EntityArena::new();
-            let (actor_free, items_free) = spawn_player_character(&config, coord, &mut arena_free);
+            let actor_free = spawn_player_character(&config, coord, &mut arena_free);
 
             let mut arena_rs = EntityArena::new();
-            let (actor_rs, items_rs) =
-                vanilla.spawn_player_character(&config, coord, &mut arena_rs);
+            let actor_rs = vanilla.spawn_player_character(&config, coord, &mut arena_rs);
 
             let a_free = arena_free.actors.get(actor_free).unwrap();
             let a_rs = arena_rs.actors.get(actor_rs).unwrap();
             assert_eq!(a_rs, a_free);
-
-            assert_eq!(items_rs.len(), items_free.len());
-            for (&i_free_id, &i_rs_id) in items_free.iter().zip(items_rs.iter()) {
-                let it_free = arena_free.items.get(i_free_id).unwrap();
-                let it_rs = arena_rs.items.get(i_rs_id).unwrap();
-                assert_eq!(it_rs.name, it_free.name);
-                assert_eq!(it_rs.class, it_free.class);
-                assert_eq!(it_rs.weight, it_free.weight);
-                assert_eq!(it_rs.buc, it_free.buc);
-                assert_eq!(it_rs.enchantment, it_free.enchantment);
-                assert_eq!(it_rs.location, ItemLocation::CarriedBy(actor_rs));
-            }
+            // The kit is the simulation's (C ini_inv): neither spawns items.
+            assert!(arena_free.items_carried_by(actor_free).is_empty());
+            assert!(arena_rs.items_carried_by(actor_rs).is_empty());
         }
     }
 }

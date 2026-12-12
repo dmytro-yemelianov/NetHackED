@@ -5,6 +5,8 @@ use nethacked_data::{CharacterConfig, Gender};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
 use nethacked_types::{SlotId, WaterType};
 
+pub(crate) mod m3;
+
 /// Energy used by the `zap` action.
 pub const ZAP_ENERGY: u32 = 6;
 /// Maximum wish length in characters.
@@ -116,7 +118,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "drop" => Ok(ActionAst::Drop(idx)),
         "wield" => Ok(ActionAst::Wield(idx)),
         "wear" => Ok(ActionAst::Wear(idx)),
-        "remove" | "takeoff" => Ok(ActionAst::Remove(idx)),
+        "remove" => Ok(ActionAst::Remove(idx)),
         "quaff" => Ok(ActionAst::Quaff(idx)),
         "read" => Ok(ActionAst::Read(idx)),
         "eat" => Ok(ActionAst::Eat(idx)),
@@ -174,7 +176,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),
-        _ => Err(format!("Unknown action '{name}'")),
+        _ => m3::parse_m3_action(&n, name, args),
     }
 }
 
@@ -302,25 +304,13 @@ pub fn action_args_from_json(
             .as_u64()
             .ok_or("'index' must be a non-negative integer")?;
         let index = u32::try_from(index).map_err(|_| "zap_selected index exceeds u32 range")?;
-        let expected_item = match args.get("expected_item") {
-            None | Some(serde_json::Value::Null) => None,
-            Some(token) => {
-                // SlotId's native serde representation contains two u32 fields.
-                // Reject malformed or normalized tokens instead of coercing them.
-                let item: SlotId = serde_json::from_value(token.clone())
-                    .map_err(|_| "'expected_item' must be an item token")?;
-                let canonical = serde_json::to_value(item)
-                    .map_err(|_| "'expected_item' must be an item token")?;
-                if token != &canonical {
-                    return Err("'expected_item' must be an item token".into());
-                }
-                Some(item)
-            }
-        };
         (
             Some(usize::try_from(index).map_err(|_| "zap_selected index exceeds u32 range")?),
-            expected_item,
+            m3::item_token(args.get("expected_item"))?,
         )
+    } else if action == "quivercount" || action == "quiver" {
+        let token = m3::item_token(args.get("expected_item"))?;
+        (json_number(args, "index")?, token)
     } else {
         (json_number(args, "index")?, None)
     };
@@ -342,7 +332,11 @@ pub fn action_args_from_json(
         expected_item,
         direction: json_string(args, "direction")?,
         target: x.zip(y),
-        text: json_string(args, "text")?,
+        text: match args.get("stage") {
+            // `stage` takes its JSON as `text`, or as an object under `stage`.
+            Some(v) if v.is_object() && action == "stage" => Some(v.to_string()),
+            _ => json_string(args, "text")?,
+        },
         player,
     })
 }

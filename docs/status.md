@@ -1,44 +1,43 @@
 # Status
 
-**M2 — Hero progression and endings** is merged ([PR #28](https://github.com/dmytro-yemelianov/NetHackED/pull/28)), released as v0.5.0, and closed out ([PR #30](https://github.com/dmytro-yemelianov/NetHackED/pull/30)) as v0.5.1. Updated: 2026-12-11.
-Latest release: v0.5.1. Running: nothing. Next: M3 (spec and plan first).
-Design: [m2 design](superpowers/specs/2026-12-10-m2-progression-endings-design.md).
-Plan: [m2 plan](superpowers/plans/2026-12-10-m2-progression-endings.md).
-Reports: `~/.cache/nethacked-m2/reports/`.
+**M3 — Equipment** is done (v0.6.0). Updated: 2026-12-12.
+Latest release: v0.6.0. Branch `feat/m3`; next `feat/m4`.
+Design: [m3 design](superpowers/specs/2026-12-11-m3-equipment-design.md).
+Plan: [m3 plan](superpowers/plans/2026-12-11-m3-equipment.md).
+Reports: `~/.cache/nethacked-m3/reports/`.
 
 | Slice | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
-| P | orchestrator | Opus | done | f8e1481 | branch, worktrees |
-| O1 | oracle | Opus | done | 9f6a3fe | 28 traces; high-score list not recordable in wizard mode |
-| S0a | sim | Sonnet | done | d43a050 | goldens unchanged; some draws still pass `&mut rng` on |
-| S0b | sim | Opus | done | 0aef8ed | door opens or resists as in C; two agent tests fixed in 2c0ae80 |
-| A0a | agent | Opus | done | c7ec032 | race adjective and hero gender missing in the greeting |
-| A0b | agent | Opus | done | 27e6995 | welcome 🟡 until the race adjective is generated |
-| W0 | browser | Sonnet | done | 124c8ea | canvas draws from Screen; tile art lost, W1 restores it |
-| C1 | chores | Sonnet | done | bc34187 | 47 rows re-cited; 5 rows whose status cell is now stale go to Cw |
-| Gate 0 | | | done | 884c91b | merged · Cw 760cf80 · pushed · CI green (run 48617741381) |
-| S1a | sim | Opus | done | 8ed20c0 | goldens: one arena run and the combat family changed (death line, HP 0 at death) |
-| S1b | sim | Opus | done | a8f8cee | goldens unchanged (1,162 logs compared); sustain ability and polymorph forms not modelled |
-| S1c | sim | Opus | done | f481973 | C starting HP and Pw moved all three golden families; six asserts in agent and wasm fixed (0b79b71, ba990be) |
-| A1a | agent | Opus | done | afc7918 | DYWYPI and dumplog 🟡; high-score rules from topten.c |
-| A1b | agent | Opus | done | 086a30e | status lines, Ukrainian ranks, elven greeting, self direction; goldens unchanged |
-| T1 | terminal | Sonnet | done | a276576 | save, restore and welcome seen in a pty; refused restore not run |
-| W1 | browser | Sonnet | done | f8bec20 | save and continue seen in a browser; legacy tiles checked by the orchestrator |
-| D1 | sim | Sonnet | done | 30756dc | rng.rs matches C on one ISAAC64 stream; port and 1,439 C cases now in the repo |
-| Gate 1 | | | done | 398b62a | merged · Cw 7dd642f · pushed · CI green (run 48644818437) |
-| S2a | sim | Opus | done | 51b5daa | C turn loop: regen, hunger, exercise, wipe, random monsters; all replay tests take C per-turn draws; goldens moved |
-| S2b | sim | Opus | done | 28db12d | C occupations: a meal and a counted search run move by move, interrupts as C; only the logs golden moved (removed non-C search line) |
-| A2 | agent | Opus | done | fce3afa | repeat counts: digits build C's count, the next command repeats, death ends once; goldens unchanged |
-| T2 | terminal | Sonnet | done | 04fb881 | status lines, end flow, record, dumplog, `^C` quits; death run not seen in a pty |
-| W2 | browser | Sonnet | done | e7216df | engine status lines, end flow, record in localStorage, `#quit`; checked in a browser by the orchestrator |
-| Gate 2 | | | done | cdcc1c5 | merged · `act` split · Cw 6e8aa01 · pushed · CI green (run 48672701051) |
-| R | | Fable | done | 3600a78 | Workflow review: 36 findings, 32 confirmed, 4 refuted; repairs merged (1befa01): sim 12, agent 11, terminal 3, browser 7; Cw 3600a78; local check 1,641/0 |
-| V | orchestrator | | done | f372443 | PR #28 merged; v0.5.0 |
-| K1 | sim | Opus | done | 37c8ab1 | exercise sites, Potion/wraith, occupation interrupts, life saving, ghost and priest killers, fainting; goldens: 3 runs, 17 fights (causes counted) |
-| K2 | agent | Opus | done | 6ab0f6d | score valuables as C; dumplog end time and no-spells section; Fainted word waits for K1 |
-| K3 | terminal, browser | Sonnet | done | df403d6, d8f1f24 | both frontends pass the local end time; checked in a pty and a browser |
-| Gate K | orchestrator | | done | 5034907 | lanes merged; GemStone fix 84055ae; local 1664/0; Cw 898d3e4; Hunger states 🟡 (Weak Str loss, M2 repair) |
-| KR | sim, agent | Fable review; Opus, Sonnet repairs | done | e310198, 2db4e54, d2b33b8, 64df660 | Workflow review: 7 confirmed (6 distinct), 5 refuted; hunger state is C's u.uhs with Weak's Str loss, paralysis ends a count, weapon-tools arm against a nurse, fixup_death; goldens unchanged; PR #30 |
+| P | orchestrator | Opus | done | | spec and plan reviewed (103 confirmed, fixed in e2eeb62); owner decisions 6940394; worktrees |
+| X0 | sim | Opus | done | f365f55 | extraction, actions, seams; 1680/0; goldens unchanged; engine has 9 of 13 roles |
+| X1 | sim | Opus | done | cef4f66 | C kits, gold and worn/wielded items for 9 roles; all goldens moved (revert restores 16 values); 14 sim fixtures recompute AC (review) |
+| S1 | sim | Opus | done | f60b80e | C's `u.uprops` and the youprop.h predicates; property timeouts; goldens moved (Monk Fast, Valkyrie cold res from XL1; revert restores 16) |
+| A0 | agent | Opus | done | 8574716 | C keys for x, X, t, A, #enhance, see-worn; ring-hand question; `w -`/`Q -`; 1685/0; goldens unchanged; no count in item answers yet (A2) |
+| O2 | oracle | Opus | done | 0ddee25 | 21 traces; `#enhance` trace stops at the menu (driver cannot pick a row) → O2b |
+| O2b | oracle | Opus | done | 31f7548 | driver picks menu rows; `enhance` trace reaches "You are now more skilled in spear."; other 48 traces unchanged |
+| T-C | clusters | Opus (should have been Sonnet) | done | c7cc3a8 | 1,437 unported fns in 317 clusters (481 unassigned); M3 cards miss 100 tied fns (e.g. `Armor_off`, `take_off`, `setuwep`): input to the Gate 0 card re-check |
+| T-S | skeleton | Opus (should have been Sonnet) | done | 75998b3 | skeleton fixes ~half of a port's lines; 20 C divergences in 8 old ports (7 live), logged in findings.md; now a worker rule |
+| T-M | skeleton | Opus → Sonnet | done | | C→Rust expression map: skeletons emit engine Rust instead of `todo!` where every atom maps; measured; f425884 (Sonnet restart): 1183 map entries, `todo!` 4241→3408 on the 120-fn sample, 62/63 matches on 8 hand ports, 1 port bug (F46) |
+| B1 | fixes | Opus | done | f97281d | `peace_minded` Erinys and minion steps as C; bestiary-combat goldens moved (3 roles, cause proven by revert); `u.ualign.abuse` untracked (F24) |
+| Gate 0 | | | done | | merged · Cw · pushed · CI · next-wave cards re-checked |
+| S2 | sim | Opus | done | d90ee76 | C's `worn[]` with `setworn`, `find_ac`, `magic_negation`; Death's touch and free action; two traces replay; combat goldens moved (poison text, Death's touch; proven) |
+| S3 | sim | Opus | done | | wear and take off armor; batch Wear (S3→S4); 2adc7b4 |
+| S4 | sim | Opus | done | | rings, amulets, eyewear; batch Wear; a416e45 |
+| K1 | weapons | Opus | done | 3231c5e | C skills over the real pack, practice, `#enhance` in the engine, `hitval`/`dmgval`; `enhance` trace replays; goldens moved (bare hands, blessed vs undead, two-hander dice; revert restores 16) |
+| K2 | weapons | Opus | done | | wielding; batch Weapons (K2→K3), after S2; cf7dedf |
+| A1 | agent | Opus | done | | wear, put on, take off all, see-worn; batch Commands (A1→A2), after gate 1; 5388c21 |
+| T1 | terminal | Sonnet | done | | wear and put on; after A1; ea155ad |
+| W1 | browser | Sonnet | done | | wear and put on; after A1; f0429f1 |
+| Gate 1 | | | done | | merged · Cw · pushed · CI · next-wave cards re-checked; 4a6e376, 269ec9e, 8722cbb |
+| S5 | effects | Opus | done | | property effects; batch Effects (S5→S6), parallel to Wear; 55ac7fe |
+| S6 | effects | Opus | done | | encumbrance; batch Effects; adeb62a |
+| K3 | weapons | Opus | done | | throwing and firing; batch Weapons; 726cd9f, 2f5590e |
+| A2 | agent | Opus | done | | #enhance, throw, fire, questions; batch Commands; 91dd12c, 0723d37 |
+| T2 | terminal | Sonnet | done | | weapons; after A2; 347fb07 |
+| W2 | browser | Sonnet | done | | weapons; after A2; 8b01091 (amended) |
+| Gate 2 | | | done | | merged · Cw · pushed · CI; 08df445, 94dad66; check-all 23/23 in 217 s |
+| R | | Fable, Opus | done | | Workflow review wf_e2b3dabf-27d: 36 confirmed (34 unique), 0 refuted; repairs merged (browser 1fe2aae, 9d0a51b; terminal d8a5a46..dce2504; weapons 39e5a33..62707c2; agent 9f540b2..65ef3c9; sim 8a34e8e..76f506f; throw count, fire refill, doffing names 165ea4d..2fd75fc; A continues disrobing 2b6585f); full check-all 24/24 at fe4c358; exit rows re-verified fe86a6b, abf4570 |
+| V | orchestrator | | todo | | release v0.6.0 |
 
 ## M2 exit after the closeout
 
@@ -55,4 +54,4 @@ miss belongs to a later milestone, listed in the spec's
 
 ## Waiting on the owner
 
-Nothing.
+Nothing. Owner decisions for M3 are in the spec (2026-12-11).

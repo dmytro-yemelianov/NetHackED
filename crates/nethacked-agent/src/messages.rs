@@ -5,7 +5,7 @@
 //! tty top line (`win/tty/topl.c`). Which page a frontend shows, and when it
 //! waits for a key at `--More--`, is frontend state and stays out of here.
 
-use nethacked_i18n::{t, Messages};
+use nethacked_i18n::{t, Messages, ObjName};
 use nethacked_sim::GameEvent;
 use nethacked_types::{DoorState, Locale};
 use std::collections::VecDeque;
@@ -22,37 +22,66 @@ const RING_COLUMNS: usize = 80;
 /// Lines shown for the events of one step, in order.
 ///
 /// `LogMessage` is shown as is. `AttackLanded` / `AttackMissed` are skipped
-/// only when the next event is the `LogMessage` that combat pairs with them
-/// ([`Messages::attack_hit`] with the same damage, or [`Messages::attack_miss`]);
-/// otherwise they get the generic hit / miss text. `DoorToggled` Open / Closed
-/// prints "The door opens." / "The door closes." (C: `lock.c:906`, `:1040`); a
-/// broken door prints nothing here (the kick says its own line). Level changes
-/// and every other event print nothing.
+/// when the engine said C's line for that exchange; otherwise they get the
+/// generic hit / miss text. C's lines are melee's (the next line is
+/// [`Messages::attack_hit`] with the same damage, or [`Messages::attack_miss`])
+/// and a missile's (C `dothrow.c tmiss` before a miss: the line before is
+/// [`Messages::missile_misses`]; `thitmonst` after a hit: the next line is
+/// [`Messages::missile_hits`], or [`Messages::killed`] after a lethal one).
+/// `DoorToggled` Open / Closed prints "The door opens." / "The door closes."
+/// (C: `lock.c:906`, `:1040`); a broken door prints nothing here (the kick
+/// says its own line). Level changes and every other event print nothing.
 pub fn messages_for(events: &[GameEvent], locale: Locale) -> Vec<String> {
+    let text = |i: Option<usize>| match i.and_then(|i| events.get(i)) {
+        Some(GameEvent::LogMessage { text }) => Some(text.as_str()),
+        _ => None,
+    };
     events
         .iter()
         .enumerate()
         .filter_map(|(i, ev)| {
-            let next = match events.get(i + 1) {
-                Some(GameEvent::LogMessage { text }) => Some(text.as_str()),
-                _ => None,
+            let around = Around {
+                prev: text(i.checked_sub(1)),
+                next: text(Some(i + 1)),
             };
-            event_line(ev, next, locale)
+            event_line(ev, around, locale)
         })
         .collect()
 }
 
-fn event_line(ev: &GameEvent, next: Option<&str>, loc: Locale) -> Option<String> {
-    let paired = |template: String| next.is_some_and(|n| matches_template(n, &template));
+/// The engine lines just before and after an event.
+#[derive(Clone, Copy)]
+struct Around<'e> {
+    prev: Option<&'e str>,
+    next: Option<&'e str>,
+}
+
+fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String> {
+    let is =
+        |line: Option<&str>, template: String| line.is_some_and(|l| matches_template(l, &template));
+    let missile = ObjName {
+        name: SENT_A,
+        quan: 1,
+        spe: None,
+    };
     match ev {
         GameEvent::LogMessage { text } => Some(text.clone()),
         GameEvent::AttackLanded { damage, lethal, .. } => {
-            let pair = Messages::attack_hit(SENT_A, SENT_B, *damage, loc);
-            (!paired(pair)).then(|| Messages::tui_hit(*damage, *lethal, loc))
+            let next = around.next;
+            let paired = is(next, Messages::attack_hit(SENT_A, SENT_B, *damage, loc))
+                || [".", "!"]
+                    .iter()
+                    .any(|f| is(next, Messages::missile_hits(missile, None, SENT_B, f, loc)))
+                || (*lethal && is(next, Messages::killed(SENT_B, loc)));
+            (!paired).then(|| Messages::tui_hit(*damage, *lethal, loc))
         }
         GameEvent::AttackMissed { .. } => {
-            let pair = Messages::attack_miss(SENT_A, SENT_B, loc);
-            (!paired(pair)).then(|| t("tui.miss", loc).to_string())
+            let paired = is(around.next, Messages::attack_miss(SENT_A, SENT_B, loc))
+                || is(
+                    around.prev,
+                    Messages::missile_misses(missile, None, SENT_B, loc),
+                );
+            (!paired).then(|| t("tui.miss", loc).to_string())
         }
         GameEvent::DoorToggled { new_state, .. } => match new_state {
             DoorState::Open => Some(Messages::door_opens(loc).to_string()),
@@ -69,22 +98,24 @@ fn event_line(ev: &GameEvent, next: Option<&str>, loc: Locale) -> Option<String>
 const SENT_A: &str = "\u{1}";
 const SENT_B: &str = "\u{2}";
 
-/// True when `text` is `template` with the two name placeholders filled in:
-/// the fixed parts around and between the names all match, in order.
+/// True when `text` is `template` with its name placeholders filled in: the
+/// fixed parts before, between and after the names all match, in order.
 fn matches_template(text: &str, template: &str) -> bool {
-    let Some((head, rest)) = template.split_once(SENT_A) else {
+    let parts: Vec<&str> = template.split(['\u{1}', '\u{2}']).collect();
+    let [head, middle @ .., tail] = parts.as_slice() else {
         return text == template;
     };
-    let Some((mid, tail)) = rest.split_once(SENT_B) else {
+    let Some(rest) = text.strip_prefix(head).and_then(|r| r.strip_suffix(tail)) else {
         return false;
     };
-    let Some(after_head) = text.strip_prefix(head) else {
-        return false;
-    };
-    let Some(after_tail) = after_head.strip_suffix(tail) else {
-        return false;
-    };
-    after_tail.contains(mid)
+    let mut rest = rest;
+    for part in middle {
+        match rest.find(part) {
+            Some(at) => rest = &rest[at + part.len()..],
+            None => return false,
+        }
+    }
+    true
 }
 
 /// The last [`RING_CAPACITY`] top lines, oldest first (`win/tty/topl.c`

@@ -195,7 +195,7 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
 
     // 2. Process items
     for patch in &pack.items {
-        if patch.clear_worn_property && patch.worn_property.is_some() {
+        if patch.clear_worn_property && patch.oprop.is_some() {
             return Err(PackError::Resolve(Diagnostic {
                 file: "items.toml".into(),
                 entry: patch.name.clone(),
@@ -257,8 +257,8 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                 wand_dir: patch.wand_dir.unwrap_or(None),
                 nutrition: req_i_field!(nutrition),
                 oc_delay: patch.oc_delay.unwrap_or_default(),
-                worn_property: (!patch.clear_worn_property)
-                    .then_some(patch.worn_property)
+                oprop: (!patch.clear_worn_property)
+                    .then_some(patch.oprop)
                     .flatten(),
                 armor: patch.armor.clone().unwrap_or(None),
                 initialization: patch.initialization.unwrap_or_default(),
@@ -320,9 +320,9 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                 target.initialization = v;
             }
             if patch.clear_worn_property {
-                target.worn_property = None;
-            } else if let Some(v) = patch.worn_property {
-                target.worn_property = Some(v);
+                target.oprop = None;
+            } else if let Some(v) = patch.oprop {
+                target.oprop = Some(v);
             }
             if let Some(v) = patch.oc_delay {
                 target.oc_delay = v;
@@ -365,9 +365,6 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
         }
         if let Some(v) = &patch.starting_items {
             target.starting_items = v.clone();
-        }
-        if let Some(v) = &patch.skills {
-            target.skills = v.clone();
         }
         if let Some(v) = &patch.pantheon {
             target.pantheon = v.clone();

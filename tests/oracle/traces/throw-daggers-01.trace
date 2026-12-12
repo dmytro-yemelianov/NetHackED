@@ -1,0 +1,56 @@
+# scenario: throw-daggers-01
+# role: Rogue
+# race: human
+# gender: female
+# align: chaotic
+# St: 14
+# Dx: 18
+# Co: 15
+# In: 11
+# Wi: 10
+# Ch: 7
+# hp: 12
+# hpmax: 12
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: throw-daggers.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 14
+# end-Dx: 18
+# end-Co: 15
+# end-In: 11
+# end-Wi: 10
+# end-Ch: 7
+# end-hp: 12
+# end-hpmax: 12
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key t
+ask What do you want to throw? [b or ?*]
+cmd yn b
+ask In what direction?
+cmd yn l
+rng rnd(2)=1 @throw_obj dothrow.c:233
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(20)=14 @thitmonst dothrow.c:2152
+rng rnd(3)=2 @dmgval weapon.c:227
+msg The dagger hits the straw golem.
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(100)=29 @obj_resists zap.c:1469
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=60 @moveloop_core allmain.c:360

@@ -609,6 +609,251 @@ def roles_races(objs, mons, arts):
     return roles, races
 
 
+# --------------------------------------------- properties, skills and kits
+
+def blank_comments(text):
+    """C comments blanked out, newlines kept, so offsets still give line numbers."""
+    return re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m[0]), text, flags=re.S)
+
+
+def line_at(text, pos):
+    return text.count("\n", 0, pos) + 1
+
+
+def c_enum(path, name):
+    """`enum name { A = 1, B = 2, ... }` -> [(A, 1, line)]; aliases (`X = A`) dropped."""
+    text = blank_comments(path.read_text())
+    m = re.search(r"\benum\s+" + name + r"\s*\{(.*?)\}", text, re.S)
+    if not m:
+        die(f"{path.name}: no enum {name}")
+    out = []
+    for e in re.finditer(r"([A-Z_][A-Z0-9_]*)\s*=\s*(-?\d+)", m[1]):
+        out.append((e[1], int(e[2]), line_at(text, m.start(1) + e.start())))
+    return out
+
+
+def c_mask(expr, known, where):
+    """A `#define` mask expression of hex literals, known names, `|` and parens."""
+    total = 0
+    for tok in re.findall(r"0x[0-9a-fA-F]+L?|\w+|\S", expr):
+        if tok in "()|":
+            continue
+        if re.fullmatch(r"0x[0-9a-fA-F]+L?", tok):
+            total |= int(tok.rstrip("L"), 16)
+        elif tok in known:
+            total |= known[tok]
+        else:
+            die(f"{where}: cannot evaluate {expr!r}")
+    return total
+
+
+def properties():
+    """C `enum prop_types` (include/prop.h) with `propertynames[]` (src/timeout.c)."""
+    props = c_enum(INC / "prop.h", "prop_types")
+    if [v for _, v, _ in props] != list(range(1, len(props) + 1)):
+        die("prop.h: prop_types is not 1..LAST_PROP")
+    path = C / "src" / "timeout.c"
+    text = blank_comments(path.read_text())
+    body = re.search(r"propertynames\[\]\s*=\s*\{(.*?)\};", text, re.S)
+    names = {}
+    for m in re.finditer(r'\{\s*(\w+)\s*,\s*"([^"]*)"\s*\}', body[1]):
+        if m[1] in names:
+            die(f"timeout.c:{line_at(text, body.start(1) + m.start())}: {m[1]} named twice")
+        names[m[1]] = (m[2], line_at(text, body.start(1) + m.start()))
+    out = []
+    for c, v, line in props:
+        if c not in names:
+            die(f"prop.h:{line}: {c} has no propertynames[] entry")
+        out.append({"id": c, "value": v, "name": names[c][0],
+                    "src": f"include/prop.h:{line}", "name_src": f"src/timeout.c:{names[c][1]}"})
+    if len(names) != len(props):
+        die(f"timeout.c: propertynames[] names {set(names) - {c for c, _, _ in props}}")
+    return out
+
+
+MASK_DEFS = re.compile(r"^#define\s+(W_\w+|TIMEOUT|FROM\w+|INTRINSIC|I_SPECIAL)\s+(.+?)\s*(?:/\*.*)?$", re.M)
+
+
+def masks():
+    """C `W_*` worn masks and the `intrinsic` bits of `struct prop` (include/prop.h)."""
+    text = (INC / "prop.h").read_text()
+    known, out = {}, []
+    for m in MASK_DEFS.finditer(text):
+        w = f"prop.h:{line_at(text, m.start())} {m[1]}"
+        known[m[1]] = c_mask(m[2], known, w)
+        out.append({"id": m[1], "value": known[m[1]], "kind": "worn" if m[1].startswith("W_") else "intrinsic",
+                    "src": f"include/prop.h:{line_at(text, m.start())}"})
+    if known.get("W_RINGL") != 0x20000 or known.get("W_ARMOR") != 0x7F or "FROMOUTSIDE" not in known:
+        die("prop.h: unexpected W_* masks")
+    return out
+
+
+def skills():
+    """C `enum p_skills` and `enum skill_levels` (include/skills.h), with the
+    `P_*` aliases and `P_SKILL_LIMIT`."""
+    path = INC / "skills.h"
+    sk = c_enum(path, "p_skills")
+    levels = c_enum(path, "skill_levels")
+    num = dict((c, v) for c, v, _ in sk)
+    if num.pop("P_NONE", None) != 0 or num.pop("P_NUM_SKILLS", None) != len(num) + 1:
+        die("skills.h: p_skills is not P_NONE, 1..P_NUM_SKILLS-1, P_NUM_SKILLS")
+    out = [{"id": c[2:], "value": v, "src": f"include/skills.h:{line}"}
+           for c, v, line in sk if c in num]
+    lv = [{"id": c[2:], "value": v, "src": f"include/skills.h:{line}"} for c, v, line in levels]
+    text = path.read_text()
+    alias = []
+    for m in re.finditer(r"^#define\s+(P_\w+)\s+(P_\w+|\d+)\s*(?:/\*.*)?$", text, re.M):
+        target = {"target": m[2][2:]} if m[2].startswith("P_") else {"value": int(m[2])}
+        if "target" in target and m[2] not in num:
+            die(f"skills.h:{line_at(text, m.start())}: {m[2]} is not a skill")
+        alias.append({"id": m[1][2:], **target, "src": f"include/skills.h:{line_at(text, m.start())}"})
+    return out, lv, alias
+
+
+def skill_names(sk, objs):
+    """C `P_NAME` (src/weapon.c): each skill's name from `skill_names_indices[]`,
+    an object's name or `odd_skill_names[]`; bare hands from `barehands_or_martial[]`."""
+    path = C / "src" / "weapon.c"
+    text = blank_comments(path.read_text())
+    pn = {m[1]: int(m[2]) for m in re.finditer(r"^#define\s+(PN_\w+)\s+\((-\d+)\)", text, re.M)}
+    strings = lambda decl: re.findall(r'"([^"]*)"', re.search(decl + r"\[\]\s*=\s*\{(.*?)\};", text, re.S)[1])
+    odd, bare = strings("odd_skill_names"), strings("barehands_or_martial")
+    m = re.search(r"skill_names_indices\[P_NUM_SKILLS\]\s*=\s*\{(.*?)\};", text, re.S)
+    line = line_at(text, m.start())
+    idx = [x.strip() for x in m[1].split(",") if x.strip()]
+    names = {o["id"]: o["name"] for o in objs if "name" in o}
+    if len(idx) != len(sk) + 1 or len(bare) != 2:
+        die(f"weapon.c:{line}: skill_names_indices[] has {len(idx)} entries for {len(sk) + 1} skills")
+    for s, x in zip(sk, idx[1:]):
+        if s["id"] == "BARE_HANDED_COMBAT":
+            s["name"], s["martial_name"] = bare
+        elif x in pn:
+            s["name"] = odd[-pn[x]]
+        elif x in names:
+            s["name"] = names[x]
+        else:
+            die(f"weapon.c:{line}: skill_names_indices {x}")
+        s["name_src"] = f"src/weapon.c:{line}"
+
+
+def role_names(roles):
+    """C `PM_<role>` -> the role's C name (`roles[].name.m`)."""
+    return {"PM_" + r["monster"]: r["name"] for r in roles}
+
+
+def role_skills(roles, sk, levels, alias):
+    """Every role's `Skill_*[]` maximums (src/u_init.c), by `skills_for_role`;
+    an alias (`P_MARTIAL_ARTS`) is resolved to its skill."""
+    path = C / "src" / "u_init.c"
+    text = blank_comments(path.read_text())
+    skill_ids, level_ids = {s["id"] for s in sk}, {lv["id"] for lv in levels}
+    to_skill = {a["id"]: a["target"] for a in alias if "target" in a}
+    tables = {}
+    for m in re.finditer(r"static const struct def_skill (Skill_\w+)\[\]\s*=\s*\{(.*?)\};", text, re.S):
+        rows = []
+        for e in re.finditer(r"\{\s*(\w+)\s*,\s*(\w+)\s*\}", m[2]):
+            if e[1] == "P_NONE":
+                break
+            skill = to_skill.get(e[1][2:], e[1][2:])
+            if skill not in skill_ids or e[2][2:] not in level_ids:
+                die(f"u_init.c:{line_at(text, m.start(2) + e.start())}: {e[1]} {e[2]}")
+            rows.append({"skill": skill, "max": e[2][2:]})
+        tables[m[1]] = (rows, line_at(text, m.start()))
+    names = role_names(roles)
+    out = []
+    for m in re.finditer(r"case (PM_\w+):\s*skills = (Skill_\w+);", text):
+        if m[1] not in names or m[2] not in tables:
+            die(f"u_init.c:{line_at(text, m.start())}: skills_for_role {m[1]} {m[2]}")
+        rows, line = tables[m[2]]
+        out.append({"id": names[m[1]], "table": m[2], "skills": rows, "src": f"src/u_init.c:{line}"})
+    if len(out) != len(roles):
+        die(f"u_init.c: skills_for_role covers {len(out)} of {len(roles)} roles")
+    return out
+
+
+KIT_MACROS = ("UNDEF_TYP", "UNDEF_SPE", "UNDEF_BLESS")
+
+
+def kit_macros(text):
+    out = {}
+    for name in KIT_MACROS:
+        m = re.search(r"^#define\s+" + name + r"\s+(\S+)", text, re.M)
+        v = m[1]
+        out[name] = char_code(v, f"u_init.c {name}") if v.startswith("'") else int(v)
+    return out
+
+
+def kit_entry(fields, undef, objs, where):
+    """One C `struct trobj` (u_init.c:8-15): type, spe, class, quantity range, bless."""
+    otyp, spe, cls, qmin, qmax, bless = (f.strip() for f in fields)
+    rec = {}
+    if otyp not in ("UNDEF_TYP", str(undef["UNDEF_TYP"])):
+        if otyp not in objs:
+            die(f"{where}: unknown object {otyp}")
+        rec["otyp"] = otyp
+    rec["spe"] = "UNDEF_SPE" if spe == "UNDEF_SPE" else int(spe)
+    rec["class"] = sym([(1, cls)], where, "", "_CLASS")
+    rec["quan_min"], rec["quan_max"] = int(qmin), int(qmax)
+    rec["bless"] = "UNDEF_BLESS" if bless == "UNDEF_BLESS" else int(bless)
+    return rec
+
+
+def kits(roles, races, objs):
+    """C `trobj` kits (src/u_init.c): each role's (by `u_init_role`), the optional
+    extras, the Monk's spellbook choice, the elven instruments and `inv_subs[]`."""
+    path = C / "src" / "u_init.c"
+    raw = path.read_text()
+    text = blank_comments(raw)
+    undef = kit_macros(raw)
+    obj_ids = {o["id"] for o in objs}
+    extras_at = raw.index("Optional extra inventory items")
+    kit_list, by_name = [], {}
+    for m in re.finditer(r"static const struct trobj (\w+)\[\]\s*=\s*\{(.*?)\};", text, re.S):
+        line = line_at(text, m.start())
+        items = []
+        for e in re.finditer(r"\{([^{}]*)\}", m[2]):
+            fields = e[1].split(",")
+            if len(fields) != 6:
+                die(f"u_init.c:{line}: {m[1]} entry {e[1]!r}")
+            if all(f.strip() == "0" for f in fields):
+                break
+            items.append(kit_entry(fields, undef, obj_ids, f"u_init.c:{line} {m[1]}"))
+        rec = {"id": m[1], "extra": m.start() > extras_at, "items": items, "src": f"src/u_init.c:{line}"}
+        kit_list.append(rec)
+        by_name[m[1]] = rec
+    names = role_names(roles)
+    body = re.search(r"\nu_init_role\(void\)\n\{(.*?)\n\}\n", text, re.S)
+    for case in re.finditer(r"case (PM_\w+):(.*?)(?=case PM_|\Z)", body[1], re.S):
+        role_kits = [k for k in re.findall(r"ini_inv\((\w+)\)", case[2]) if not by_name[k]["extra"]]
+        if case[1] not in names or not role_kits:
+            die(f"u_init.c: u_init_role {case[1]} has no kit")
+        for i, k in enumerate(role_kits):
+            by_name[k]["role"], by_name[k]["choice"] = names[case[1]], i
+    if sum(1 for k in kit_list if "role" in k) != sum(1 for k in kit_list if not k["extra"]):
+        die("u_init.c: a role kit no role uses")
+    choices = []
+    m = re.search(r"static const struct trobj \*M_spell\[\]\s*=\s*\{(.*?)\};", text, re.S)
+    choices.append({"id": "M_spell", "kits": [k.strip() for k in m[1].split(",") if k.strip()],
+                    "src": f"src/u_init.c:{line_at(text, m.start())}"})
+    m = re.search(r"static const int trotyp\[\]\s*=\s*\{(.*?)\};", text, re.S)
+    instruments = [k.strip() for k in m[1].split(",") if k.strip()]
+    if any(k not in obj_ids for k in instruments) or any(k not in by_name for k in choices[0]["kits"]):
+        die("u_init.c: unknown object or kit in M_spell[] / trotyp[]")
+    choices.append({"id": "trotyp", "objects": instruments, "src": f"src/u_init.c:{line_at(text, m.start())}"})
+    race_of = {"PM_" + r["monster"]: r["noun"] for r in races}
+    subs = []
+    m = re.search(r"inv_subs\[\]\s*=\s*\{(.*?)\};", text, re.S)
+    for e in re.finditer(r"\{\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*\}", m[1]):
+        line = line_at(text, m.start(1) + e.start())
+        if e[1] == "NON_PM":
+            break
+        if e[1] not in race_of or e[2] not in obj_ids or e[3] not in obj_ids:
+            die(f"u_init.c:{line}: inv_subs {e[0]}")
+        subs.append({"race": race_of[e[1]], "item": e[2], "subs": e[3], "src": f"src/u_init.c:{line}"})
+    macros = [{"id": k, "value": v} for k, v in undef.items()]
+    return kit_list, choices, subs, macros
+
+
 # ----------------------------------------------------------------- commands
 
 def char_code(lit, where):
@@ -815,12 +1060,39 @@ def to_toml(table, records, header):
     return "\n".join(out)
 
 
+def to_toml_tables(header, *tables):
+    """Several `[[table]]` arrays in one file, under one header."""
+    first, *rest = tables
+    return to_toml(*first, header) + "".join(
+        "\n" + to_toml(table, records, header).split("\n", 4)[4] for table, records in rest)
+
+
 def check_unique(records, what):
     seen = set()
     for r in records:
         if r["id"] in seen:
             die(f"duplicate {what} id {r['id']}")
         seen.add(r["id"])
+
+
+def u_init_files(objs, mons, arts):
+    """properties.toml, skills.toml and kits.toml (prop.h, timeout.c, skills.h, u_init.c)."""
+    roles, races = roles_races(objs, mons, arts)
+    sk, levels, alias = skills()
+    skill_names(sk, objs)
+    kit_list, choices, subs, macros = kits(roles, races, objs)
+    return {
+        "properties.toml": to_toml_tables(
+            "properties from include/prop.h prop_types and src/timeout.c propertynames[]; W_* and intrinsic masks",
+            ("property", properties()), ("mask", masks())),
+        "skills.toml": to_toml_tables(
+            "skills from include/skills.h; role maximums from src/u_init.c Skill_*[]",
+            ("skill", sk), ("skill_level", levels), ("skill_alias", alias),
+            ("role_skills", role_skills(roles, sk, levels, alias))),
+        "kits.toml": to_toml_tables(
+            "starting inventories from src/u_init.c: trobj kits, inv_subs[], M_spell[], trotyp[]",
+            ("kit", kit_list), ("kit_choice", choices), ("inv_sub", subs), ("kit_macro", macros)),
+    }
 
 
 def main():
@@ -860,6 +1132,7 @@ def main():
                                         "monster class symbols from src/drawing.c def_monsyms[]"),
         "map_symbols.toml": to_toml("map_symbol", map_symbols(), "map symbols from src/drawing.c defsyms[]"),
         "colors.toml": to_toml("color", colors(), "colour indices from include/color.h"),
+        **u_init_files(objs, mons, arts),
     }
     check = "--check" in sys.argv
     stale = []

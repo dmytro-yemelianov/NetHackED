@@ -13,6 +13,33 @@ archive. The reasons are in
 - The loop is: read the card, write the tests, write the code, commit, report.
   There are no per-slice contract files, ledgers or evidence archives.
 
+## Findings
+
+- Every divergence from C, bug, tool problem or API gap a worker or a review
+  finds goes into [findings.md](findings.md), with C and Rust file:line, kind,
+  and owner. The orchestrator adds them from each report's `gaps:` lines;
+  workers only report them.
+- A C-side problem becomes an upstream candidate only after the checks in
+  findings.md (oracle trace, no existing `BUG`/`FIXME`/`XXX`, still on
+  NetHack's `master`). The owner decides whether to send it.
+
+## Writing a plan
+
+- Draft against C and the code, not from memory: card and sheet each C
+  function a card names, and copy every C text from
+  `data/nethack-5.0/logic-messages.tsv`.
+- Before a review or a dispatch, run `python3 scripts/check-plan-refs.py` on
+  the plan and spec. It must print `plan references ok`: every quoted message
+  is in C, every named function exists in C or the code, every `file.c:N`
+  points at what its sentence names, and every path exists, unless the plan
+  says it creates it. It needs the C tree, so it runs locally, not in CI.
+- Before fixing lanes, list the files and symbols each card edits and check
+  them against the crate graph. Two lanes that edit one file or one function
+  are not parallel.
+- Write full cards for the next wave only. Write the later waves' cards after
+  the gate before them, against the code that exists then.
+- Review the plan and spec with a find-then-refute Workflow before wave 0.
+
 ## If you are a worker
 
 1. Read this page, the plan's *Global Constraints*, and your card. Read the
@@ -22,6 +49,9 @@ archive. The reasons are in
    `c_logic.py` is in your worktree (wave 0), open C only at the files and lines
    your card names. The C tree is at `$NETHACK_SRC`; it is not in the repo and
    is never committed.
+   Start each port from its skeleton: `python3 scripts/plan/sheet_skeleton.py
+   <function>`. Keep every draw, branch and message of the skeleton in C's
+   order, or turn it into a `// not modelled: <what> (<milestone>)` comment.
 3. If the card leaves out something you need, say so in the report. Do not
    explore the repo to fill the gap.
 4. Read a file once. Do not re-read a file you just edited. Keep command output
@@ -69,9 +99,18 @@ archive. The reasons are in
 
 ## Checks
 
+- `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
+- After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
+- After a lane's batch is merged at a gate, delete that worktree's `target/`. sccache (`~/.cargo/config.toml` `rustc-wrapper`) keeps compiled dependencies, so the next build in that lane is cheap. Check disk use with `du -sh target .worktrees/*/target`.
+- `scripts/update-goldens.py` rewrites the fingerprint arrays of `golden_determinism.rs` from the test's failure output (`--check` only reports).
+- `engine_map.py` (and so every skeleton) ends with the C definitions of the macros and `u.`/`gy.`/`svc.` fields a function uses; `engine_map.py --size --card S3,S4` prints C lines per card, to balance batches.
+- API and frontend batches start from `scripts/plan/api_map.py --flow <Command>` (key, `Command`, plan arm, `PromptKind`s, `Answer`s, `ActionAst`, sim handler); `--variant` and `--grep` list any of the four enums.
+- The orchestrator dispatches every batch with the output of `python3 scripts/plan/brief.py --plan <plan> --card <ids> --lane <lane> --model <model>`: map, cards, handoffs, findings and rules in one prompt, so no brief is written by hand.
 - Worker: its targeted tests, `cargo fmt`, and `cargo clippy -p <crate>
   --all-targets -- -D warnings` for each crate it touched.
 - Full gate: CI, once per wave, on the milestone branch.
+- Models (design Part 2, owner's rule): porting C into the engine on Opus; frontends, tools and mechanical work (moving readers, fixture values, compile fixes) on Sonnet; wave chores on Haiku. Fable only for planning, or a review when the owner asks for it.
+- Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N}`, every field optional.
 - Review: once per milestone, by a model that wrote none of the code.
 
 ## Report

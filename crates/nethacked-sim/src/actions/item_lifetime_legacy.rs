@@ -4,9 +4,7 @@ use crate::{
     billing::{
         bill_ledger, validate_bill_object, BillError, BillTerms, BillingState, WholeDisposal,
     },
-    item_lifetime::{
-        clear_equipment, clear_reference, prepare_disposal, LifetimePort, PreparedWholeDisposal,
-    },
+    item_lifetime::{prepare_disposal, LifetimePort, PreparedWholeDisposal, Unwear},
     ObjectTimerQueue, ObjectTimerTarget,
 };
 use nethacked_arena::{ActorId, ItemId, ItemRecord, ItemStorage};
@@ -18,9 +16,7 @@ struct BorrowedLifetime<'a> {
     player: ActorId,
     ruleset: &'a Ruleset,
     items: &'a mut ItemStorage,
-    equipment: &'a mut super::equipment::EquipmentState,
-    wielded: &'a mut Option<ItemId>,
-    quivered: &'a mut Option<ItemId>,
+    worn: &'a mut dyn Unwear,
     timers: &'a mut ObjectTimerQueue,
     billing: &'a mut BillingState,
     unpaid: &'a mut Vec<(ItemId, u32)>,
@@ -62,8 +58,7 @@ impl LifetimePort for BorrowedLifetime<'_> {
         prepared: PreparedWholeDisposal,
     ) -> Result<WholeDisposal, BillError> {
         // Preparation completed before any field changes; the borrow is exclusive.
-        clear_equipment(self.equipment, self.wielded, target);
-        clear_reference(self.quivered, target);
+        self.worn.setnotworn(self.items, self.ruleset, target);
         self.timers.cancel(ObjectTimerTarget::Active(target));
         let result = if let Some(record) = prepared.into_consumed() {
             self.billing.consumed.push(record);
@@ -91,9 +86,7 @@ pub(crate) fn finalize_working<'a>(
     player: ActorId,
     ruleset: &Ruleset,
     items: &mut ItemStorage,
-    equipment: &mut super::equipment::EquipmentState,
-    wielded: &mut Option<ItemId>,
-    quivered: &mut Option<ItemId>,
+    worn: &mut dyn Unwear,
     timers: &mut ObjectTimerQueue,
     billing: &mut BillingState,
     unpaid: &mut Vec<(ItemId, u32)>,
@@ -152,9 +145,7 @@ pub(crate) fn finalize_working<'a>(
         player,
         ruleset,
         items,
-        equipment,
-        wielded,
-        quivered,
+        worn,
         timers,
         billing,
         unpaid,
@@ -197,9 +188,7 @@ pub(crate) fn retire_working<'a>(
     player: ActorId,
     ruleset: &Ruleset,
     items: &mut ItemStorage,
-    equipment: &mut super::equipment::EquipmentState,
-    wielded: &mut Option<ItemId>,
-    quivered: &mut Option<ItemId>,
+    worn: &mut dyn Unwear,
     timers: &mut ObjectTimerQueue,
     billing: &mut BillingState,
     unpaid: &mut Vec<(ItemId, u32)>,
@@ -210,9 +199,7 @@ pub(crate) fn retire_working<'a>(
         player,
         ruleset,
         items,
-        equipment,
-        wielded,
-        quivered,
+        worn,
         timers,
         billing,
         unpaid,
@@ -229,8 +216,7 @@ mod tests {
     use super::*;
     use crate::{actions::equipment::Dressing, GameEvent, ObjectTimerKind, SimulationWorld};
     use nethacked_arena::ItemLocation;
-    use nethacked_core::ac::ArmorSlot;
-    use nethacked_data::{CharacterConfig, ItemKindId};
+    use nethacked_data::{CharacterConfig, ItemKindId, WornMask};
     use nethacked_types::{BranchId, Buc, Coord, Direction};
 
     /// [`finalize_working`] over the World's disjoint fields.
@@ -243,9 +229,11 @@ mod tests {
             world.player_id,
             &world.ruleset,
             &mut world.arena.items,
-            &mut world.equipment,
-            &mut world.wielded_item,
-            &mut world.hero.quivered_item,
+            &mut crate::item_lifetime::WornRefs {
+                worn: &mut world.worn,
+                props: &mut world.hero_props,
+                wizard: false,
+            },
             &mut world.object_timers,
             &mut world.billing,
             &mut world.unpaid_items,
@@ -271,13 +259,11 @@ mod tests {
 
     fn fixture() -> SimulationWorld {
         let mut world = SimulationWorld::new_with_character(33, CharacterConfig::default());
+        world.setworn(None, crate::worn::ALL_WORN);
         world.arena.items.clear();
         world.unpaid_items.clear();
         world.billing = Default::default();
-        world.equipment = Default::default();
         world.object_timers = Default::default();
-        world.wielded_item = None;
-        world.hero.quivered_item = None;
         world
     }
     fn wand(world: &mut SimulationWorld, quantity: u32, charges: i8) -> ItemId {
@@ -294,10 +280,11 @@ mod tests {
         world.arena.items.insert(object)
     }
     fn attach(world: &mut SimulationWorld, target: ItemId, other: ItemId) {
-        world.wielded_item = Some(target);
-        world.hero.quivered_item = Some(target);
-        world.equipment.armor = vec![(ArmorSlot::Suit, target), (ArmorSlot::Helmet, other)];
-        world.equipment.dressing = Some(Dressing {
+        world.set_uwep(Some(target));
+        world.set_uquiver(Some(target));
+        world.setworn(Some(target), WornMask::W_ARM);
+        world.setworn(Some(other), WornMask::W_ARMH);
+        world.worn.dressing = Some(Dressing {
             item: target,
             putting_on: true,
             turns_left: 3,
@@ -331,6 +318,15 @@ mod tests {
     }
     fn bytes(world: &SimulationWorld) -> Vec<u8> {
         serde_json::to_vec(world).unwrap()
+    }
+
+    /// The weapon slots and the dressing are empty; only `other` is worn.
+    fn assert_only_other_worn(world: &SimulationWorld, other: ItemId) {
+        assert_eq!(world.uwep(), None);
+        assert_eq!(world.uquiver(), None);
+        let armor: Vec<_> = world.worn().armor().collect();
+        assert_eq!(armor, vec![(WornMask::W_ARMH, other)]);
+        assert_eq!(world.dressing(), None);
     }
 
     #[test]
@@ -375,10 +371,7 @@ mod tests {
                 assert_eq!(events, vec![dust(quantity)]);
                 assert!(world.arena.items.get(target).is_none());
                 assert_eq!(world.arena.items[other], other_object);
-                assert_eq!(world.wielded_item, None);
-                assert_eq!(world.hero.quivered_item, None);
-                assert_eq!(world.equipment.armor, vec![(ArmorSlot::Helmet, other)]);
-                assert_eq!(world.equipment.dressing, None);
+                assert_only_other_worn(&world, other);
                 assert_eq!(world.object_timers.entries(), unrelated_timers);
                 assert_eq!(serde_json::to_vec(&world.scheduler).unwrap(), scheduler);
                 assert_eq!(world.rng.get_word_pos(), rng);
@@ -464,7 +457,7 @@ mod tests {
         world.arena.items.remove(stale);
         let current = wand(&mut world, 1, 0);
         assert_ne!(current, stale);
-        world.wielded_item = Some(current);
+        world.set_uwep(Some(current));
         let before = bytes(&world);
         for survivor in [None, Some(stale), Some(current)] {
             let mut events = Vec::new();
@@ -598,7 +591,7 @@ mod tests {
     fn existing_empty_negative_zap_admits_whole_retirement() {
         let mut world = fixture();
         let target = wand(&mut world, 3, -1);
-        world.wielded_item = Some(target);
+        world.set_uwep(Some(target));
         let rng = world.rng.get_word_pos();
         let events = super::super::wand_legacy::zap(
             &mut world,
@@ -612,7 +605,7 @@ mod tests {
         // zap.c:2646 then 2677-2679 through the accepted World finalizer.
         assert_eq!(events, vec![log("Nothing happens."), dust(3)]);
         assert!(world.arena.items.get(target).is_none());
-        assert_eq!(world.wielded_item, None);
+        assert_eq!(world.uwep(), None);
         assert_eq!(world.rng.get_word_pos(), rng);
         assert!(world.billing.consumed.is_empty());
     }

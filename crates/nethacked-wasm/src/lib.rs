@@ -3,8 +3,7 @@
 //! Enables zero-install in-browser NetHack gameplay and remote agent control.
 
 use nethacked_agent::{
-    parse_action, parse_character, render_ascii_map, run_seed_games, summarize, AgentSession,
-    RunResult,
+    parse_character, render_ascii_map, run_seed_games, summarize, AgentSession, RunResult,
 };
 use nethacked_data::roles::{CharacterConfig, RoleId};
 use wasm_bindgen::prelude::*;
@@ -90,6 +89,12 @@ impl WasmGameSession {
         })
     }
 
+    /// Dev mode (the page URL has `?dev=1`): allows the `stage` action.
+    #[wasm_bindgen(js_name = setDev)]
+    pub fn set_dev(&mut self, dev: bool) {
+        self.session.set_dev(dev);
+    }
+
     /// Id of the ruleset this session plays on (`vanilla` or a pack id).
     #[wasm_bindgen(js_name = rulesetId)]
     pub fn ruleset_id(&self) -> String {
@@ -127,12 +132,7 @@ impl WasmGameSession {
             }
         }
         let args = action_args_for(&name, arg, self.session.player_coord());
-        let action = match parse_action(&name, &args) {
-            Ok(a) => a,
-            Err(e) => return serde_json::json!({"error": e}).to_string(),
-        };
-
-        let obs = match self.session.step(action) {
+        let obs = match self.session.step_named(&name, &args) {
             Ok(obs) => obs,
             Err(e) => return serde_json::json!({"error": e}).to_string(),
         };
@@ -373,8 +373,8 @@ mod tests {
         assert_eq!(en[0]["display_name"], en[0]["name"]);
         s.set_locale("uk").unwrap();
         let uk: serde_json::Value = serde_json::from_str(&s.get_inventory_json()).unwrap();
-        assert_eq!(uk[0]["name"], "long sword");
-        assert_eq!(uk[0]["display_name"], "довгий меч");
+        assert_eq!(uk[1]["name"], "dagger");
+        assert_eq!(uk[1]["display_name"], "кинджал");
     }
 
     #[test]

@@ -13,11 +13,9 @@ use nethacked_sim::{Alignment, Direction, SimulationWorld, Tile};
 use nethacked_types::{Buc, ItemClass};
 
 #[test]
-fn test_fresh_valkyrie_starts_naked_at_ac_10() {
-    // In NetHack 5.0 C (u_init.c:160), Valkyrie starts with small shield +3, spear +1,
-    // dagger +0 and food ration, but NO body armor. Since NetHackED has no small shield
-    // item kind, the Valkyrie starts with no worn armor items, giving base AC 10
-    // (mons[PM_HUMAN].ac, do_wear.c:2475).
+fn test_fresh_valkyrie_starts_with_plus_three_small_shield_at_ac_6() {
+    // C u_init.c:163: Valkyrie starts with a +3 small shield (a_ac = 1), worn
+    // (ini_inv_use_obj); find_ac: 10 - (1 + 3) = 6.
     let sim = SimulationWorld::new_with_character(
         42,
         CharacterConfig {
@@ -27,10 +25,7 @@ fn test_fresh_valkyrie_starts_naked_at_ac_10() {
     );
 
     let player = sim.arena.actors.get(sim.player_id).unwrap();
-    assert_eq!(
-        player.ac, 10,
-        "Fresh Valkyrie without armor should start at AC 10"
-    );
+    assert_eq!(player.ac, 6, "Fresh Valkyrie with a +3 small shield");
 
     let carried_armor_count = sim
         .arena
@@ -39,10 +34,26 @@ fn test_fresh_valkyrie_starts_naked_at_ac_10() {
         .filter_map(|id| sim.arena.items.get(id))
         .filter(|it| it.class == ItemClass::Armor)
         .count();
-    assert_eq!(
-        carried_armor_count, 0,
-        "Valkyrie starts with no armor in inventory"
+    assert_eq!(carried_armor_count, 1, "her small shield is her only armor");
+}
+
+/// A new Valkyrie without her kit's armor (C's +3 small shield): AC 10.
+fn naked_valkyrie() -> SimulationWorld {
+    let mut sim = SimulationWorld::new_with_character(
+        42,
+        CharacterConfig {
+            role: RoleId::Valkyrie,
+            ..CharacterConfig::default()
+        },
     );
+    for id in sim.arena.items_carried_by(sim.player_id) {
+        if sim.arena.items[id].class == ItemClass::Armor {
+            sim.arena.destroy_item(id);
+        }
+    }
+    sim.setworn(None, nethacked_sim::WornMask::W_ARMOR);
+    sim.recompute_hero_ac();
+    sim
 }
 
 #[test]
@@ -93,13 +104,7 @@ fn test_fresh_wizard_starts_with_cloak_at_ac_9() {
 
 #[test]
 fn test_leather_armor_plus_zero_reduces_ac_to_8() {
-    let mut sim = SimulationWorld::new_with_character(
-        42,
-        CharacterConfig {
-            role: RoleId::Valkyrie,
-            ..CharacterConfig::default()
-        },
-    );
+    let mut sim = naked_valkyrie();
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().ac, 10);
 
     // Spawn leather armor in hero's inventory
@@ -120,13 +125,7 @@ fn test_leather_armor_plus_zero_reduces_ac_to_8() {
 
 #[test]
 fn test_small_shield_plus_two_with_leather_armor() {
-    let mut sim = SimulationWorld::new_with_character(
-        42,
-        CharacterConfig {
-            role: RoleId::Valkyrie,
-            ..CharacterConfig::default()
-        },
-    );
+    let mut sim = naked_valkyrie();
 
     // Leather armor (+0, a_ac = 2): ARM_BONUS = 2
     let _armor_id = sim.arena.spawn_item(create_item_record(
@@ -178,13 +177,7 @@ fn test_small_shield_plus_two_with_leather_armor() {
 
 #[test]
 fn test_two_helmets_do_not_stack() {
-    let mut sim = SimulationWorld::new_with_character(
-        42,
-        CharacterConfig {
-            role: RoleId::Valkyrie,
-            ..CharacterConfig::default()
-        },
-    );
+    let mut sim = naked_valkyrie();
 
     // First helmet (+0, a_ac = 1): ARM_BONUS = 1 -> AC becomes 9
     let helm1 = ItemRecord {
@@ -260,13 +253,7 @@ fn test_two_helmets_do_not_stack() {
 
 #[test]
 fn test_erosion_capping_in_arm_bonus() {
-    let mut sim = SimulationWorld::new_with_character(
-        42,
-        CharacterConfig {
-            role: RoleId::Valkyrie,
-            ..CharacterConfig::default()
-        },
-    );
+    let mut sim = naked_valkyrie();
 
     // Leather armor with erosion 2 (a_ac = 2):
     // min(erosion, a_ac) = 2, so ARM_BONUS = 2 + 0 - 2 = 0
@@ -322,16 +309,13 @@ fn test_erosion_capping_in_arm_bonus() {
 
 #[test]
 fn test_divine_protection_lowers_hero_ac() {
-    let mut sim = SimulationWorld::new_with_character(
-        42,
-        CharacterConfig {
-            role: RoleId::Valkyrie,
-            ..CharacterConfig::default()
-        },
-    );
+    let mut sim = naked_valkyrie();
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().ac, 10);
 
     sim.divine_protection = 3;
+    // C do_wear.c:2500: u.ublessed counts with `HProtection & INTRINSIC`.
+    use nethacked_data::props::intrinsic::FROMOUTSIDE;
+    sim.set_intrinsic(nethacked_data::Prop::Protection, FROMOUTSIDE);
     sim.recompute_hero_ac();
 
     assert_eq!(
@@ -507,7 +491,7 @@ fn test_firing_quivered_armor_updates_ac() {
 // Explicit equipment setup for AC arithmetic tests; carrying alone no longer
 // implies wearing. The suit command/timing path has separate public tests.
 fn wear_fixture_armor(sim: &mut SimulationWorld) {
-    sim.equipment.armor.clear();
+    sim.setworn(None, nethacked_sim::WornMask::W_ARMOR);
     for id in sim.arena.items_carried_by(sim.player_id) {
         let item = sim.arena.items.get(id).unwrap();
         if item.class != ItemClass::Armor {
@@ -520,15 +504,15 @@ fn wear_fixture_armor(sim: &mut SimulationWorld) {
             .map(|armor| armor.slot)
             .or_else(|| nethacked_core::armor_slot(&item.name));
         if let Some(slot) = slot {
-            if sim.equipment.worn(slot).is_none() {
-                sim.equipment.armor.push((slot, id));
+            if sim.worn_in(slot).is_none() {
+                sim.setworn(Some(id), nethacked_sim::worn::armor_mask(slot));
             }
         }
     }
 }
 
 fn remove_fixture_suit(sim: &mut SimulationWorld) {
-    if let Some(id) = sim.equipment.worn(nethacked_core::ac::ArmorSlot::Suit) {
+    if let Some(id) = sim.worn_in(nethacked_core::ac::ArmorSlot::Suit) {
         let index = sim
             .arena
             .items_carried_by(sim.player_id)
@@ -536,7 +520,7 @@ fn remove_fixture_suit(sim: &mut SimulationWorld) {
             .position(|item| *item == id)
             .unwrap();
         sim.step_player_action(ActionAst::Remove(index));
-        while sim.equipment.dressing.is_some() {
+        while sim.dressing().is_some() {
             sim.step_player_action(ActionAst::Wait);
         }
     }

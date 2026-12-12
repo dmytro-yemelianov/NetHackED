@@ -31,6 +31,8 @@ async function newGame(roleIdx) {
     state.packLabel = '';
   }
   if (params.get('lang') === 'uk') state.session.set_locale('uk');
+  // Dev mode (`?dev=1`) allows the `stage` action: session.step('stage', json).
+  if (params.get('dev') === '1') state.session.setDev(true);
   setEndContext(state.session);
   state.over = null;
   state.messages = [];
@@ -80,6 +82,7 @@ function continueGame(name) {
     const r = wasm.restoreSave(bytes);
     forgetSave(name);
     state.session = r.take();
+    if (params.get('dev') === '1') state.session.setDev(true);
     setEndContext(state.session);
     state.over = null;
     state.messages = [];

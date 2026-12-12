@@ -32,8 +32,10 @@ fn world() -> (SimulationWorld, ItemId) {
     world.locale = Locale::En;
     world.hero.polymorph = None;
     world.arena.items.clear();
-    world.equipment = Default::default();
-    world.wielded_item = None;
+    world.setworn(None, nethacked_sim::ALL_WORN);
+    world.set_dressing(None);
+    world.recompute_hero_ac();
+    world.set_uwep(None);
     world.progress.attr_base[A_STR] = 16;
     world.progress.attr_base[A_CON] = 16;
     assert_eq!(world.hero_weight_capacity(), CAP);

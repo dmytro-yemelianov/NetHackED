@@ -1,0 +1,10 @@
+; wear-cursed: W the cursed helm, then T it: it will not come off
+setup
+probe
+log on
+key W
+yn $
+key T
+yn $
+log off
+probe

@@ -1,7 +1,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::{AiBehavior, MonsterSpeciesId, Ruleset};
 use nethacked_sim::{ActionAst, Coord, Direction, GameEvent, SimulationWorld, Tile};
-use nethacked_types::{SkillClass, SkillLevel};
+use nethacked_types::{Skill, SkillLevel};
 use rand::{Rng, RngCore, SeedableRng};
 use std::sync::Arc;
 
@@ -12,13 +12,13 @@ fn world(custom: bool) -> (SimulationWorld, ActorId) {
     let mut world = SimulationWorld::new_with_seed(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.wielded_item = None;
+    world.set_uwep(None);
     world.player_luck = 0;
     world
         .hero
         .skills
         .skills
-        .insert(SkillClass::BareHanded, SkillLevel::Basic);
+        .insert(Skill::BareHanded, SkillLevel::Basic);
     world.arena.actors.get_mut(world.player_id).unwrap().coord = HERO;
     world.level.set_tile(HERO, Tile::Room);
     world.level.set_tile(TARGET, Tile::Room);
@@ -102,9 +102,9 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                     // C hitum: `if (tmp > dieroll) exercise(A_DEX, TRUE)`.
                     let dex_roll = hit.then(|| expected_rng.random_range(0..19u32) as i32);
                     let expected_damage = if hit {
-                        // Literal released-C dbon expectations, combined
-                        // before the existing minimum-one damage rule.
-                        Some((expected_rng.random_range(1..=2u32) as i32 + dbon).max(1) as u32)
+                        // Literal released-C dbon expectations, plus Basic
+                        // bare hands' +1 (weapon.c:1698), at least 1.
+                        Some((expected_rng.random_range(1..=2u32) as i32 + 1 + dbon).max(1) as u32)
                     } else {
                         None
                     };

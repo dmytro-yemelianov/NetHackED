@@ -14,6 +14,10 @@ use crate::WasmGameSession;
 pub(crate) const INDEX_ACTIONS: &[&str] = &[
     "drop",
     "wield",
+    "wear",
+    "remove",
+    "takeoff",
+    "quiver",
     "eat",
     "quaff",
     "read",
@@ -36,8 +40,22 @@ const DIRECTION_ACTIONS: &[&str] = &[
     "close_door",
     "untrap",
 ];
-/// Actions whose argument is free text.
-const TEXT_ACTIONS: &[&str] = &["wish", "engrave", "dip"];
+/// Actions whose argument is free text. M3's take their item and the rest in
+/// one string (`wieldcount` "2 5", `throw` "2 east"; see `parse_action`);
+/// `quivercount` "2 5" or "2 <token JSON>" adds the item after the count;
+/// `wieldhands`, `quiverempty`, `swap` and `twoweapon` take none.
+const TEXT_ACTIONS: &[&str] = &[
+    "wish",
+    "stage",
+    "engrave",
+    "dip",
+    "puton",
+    "takeoffall",
+    "wieldcount",
+    "quivercount",
+    "throw",
+    "enhance",
+];
 
 /// Map a raw string argument onto the shared [`ActionArgs`] fields for `action`.
 pub(crate) fn action_args_for(
@@ -210,17 +228,41 @@ mod tests {
     }
 
     #[test]
+    fn equipment_steps_take_their_item() {
+        // Valkyrie (u_init.c): a spear (0), a dagger (1), a worn small shield
+        // (2). C's T, W, R and Q act on the item the player names.
+        let mut s = WasmGameSession::new_with_character(7, "valkyrie", "human", "T").unwrap();
+        let carried = |s: &WasmGameSession| {
+            let w = s.session.world();
+            w.arena.items_carried_by(w.player_id)
+        };
+        let (dagger, shield) = (carried(&s)[1], carried(&s)[2]);
+        let worn = |s: &WasmGameSession| s.session.world().owornmask(shield).0 != 0;
+        assert!(!s.step("takeoff", Some("2".into())).contains("error"));
+        assert!(!worn(&s), "takeoff 2 takes the shield off");
+        s.step("wear", Some("2".into()));
+        assert!(worn(&s), "wear 2 puts it on");
+        s.step("remove", Some("2".into()));
+        assert!(!worn(&s), "remove 2 takes it off");
+        assert!(!s.step("quiver", Some("1".into())).contains("error"));
+        assert_eq!(s.session.world().uquiver(), Some(dagger), "quiver 1");
+        s.step("quiverempty", None);
+        s.step("quivercount", Some("1 1".into()));
+        assert!(s.session.world().uquiver().is_some(), "quivercount 1 1");
+    }
+
+    #[test]
     fn zap_round_trip() {
         let mut s = wizard();
         let v = run(&mut s, "\"zap\"", "[]");
         let ask = v["reply"].to_string();
         assert!(
-            ask.contains("getobj:zap") && ask.contains("[a or ?*]"),
+            ask.contains("getobj:zap") && ask.contains("[c or ?*]"),
             "{ask}"
         );
-        let v = run(&mut s, "\"zap\"", r#"[{"Item":"a"}]"#);
+        let v = run(&mut s, "\"zap\"", r#"[{"Item":"c"}]"#);
         assert!(v["reply"].to_string().contains("getdir:zap"));
-        let v = run(&mut s, "\"zap\"", r#"[{"Item":"a"},{"Direction":"East"}]"#);
+        let v = run(&mut s, "\"zap\"", r#"[{"Item":"c"},{"Direction":"East"}]"#);
         assert!(v["reply"].get("Done").is_some());
         assert!(v["pages"].is_array());
     }
@@ -246,6 +288,13 @@ mod tests {
             .iter()
             .flat_map(|r| r.as_array().unwrap())
             .any(|c| *c == want));
+    }
+
+    #[test]
+    fn quivercount_carries_its_count_and_token_as_text() {
+        let args = action_args_for("quivercount", Some("2 {\"slot\":1}".into()), None);
+        assert_eq!(args.text.as_deref(), Some("2 {\"slot\":1}"));
+        assert_eq!(args.index, None);
     }
 
     #[test]

@@ -23,6 +23,11 @@ pub struct AgentSession {
     pub(crate) end_context: EndContext,
     /// C `gc.command_count`: the digits typed before the next command.
     pub(crate) count: u32,
+    /// The count of the command being planned (C `gc.command_count` as
+    /// `ok_to_throw` reads it): `t`'s and `f`'s `shotlimit`.
+    pub(crate) prefix: u32,
+    /// Dev mode: the `stage` action is allowed. Off unless a frontend turns it on.
+    dev: bool,
 }
 
 impl AgentSession {
@@ -58,7 +63,20 @@ impl AgentSession {
             ring: MessageRing::default(),
             end_context: EndContext::default(),
             count: 0,
+            prefix: 0,
+            dev: false,
         })
+    }
+
+    /// Dev mode lets the `stage` text action set up a game state; it is off
+    /// by default and normal play cannot reach it.
+    pub fn set_dev(&mut self, dev: bool) {
+        self.dev = dev;
+    }
+
+    /// Whether dev mode is on.
+    pub fn dev(&self) -> bool {
+        self.dev
     }
 
     /// The world as of the last step.

@@ -111,10 +111,7 @@ impl SimulationWorld {
     }
 
     fn worn_kind(&self, slot: ArmorSlot, kind: ItemKindId) -> bool {
-        let item = self
-            .equipment
-            .worn(slot)
-            .and_then(|id| self.arena.items.get(id));
+        let item = self.worn_in(slot).and_then(|id| self.arena.items.get(id));
         let def = item.and_then(|item| resolve_item_def(item, &self.ruleset));
         def.is_some_and(|def| def.id == Some(kind))
     }
@@ -128,7 +125,7 @@ impl SimulationWorld {
     }
 
     fn wields_artifact(&self, artifact: &str) -> bool {
-        let item = self.wielded_item.and_then(|id| self.arena.items.get(id));
+        let item = self.uwep().and_then(|id| self.arena.items.get(id));
         item.is_some_and(|item| item.artifact_id.as_deref() == Some(artifact))
     }
 
@@ -136,7 +133,8 @@ impl SimulationWorld {
     /// gain raises the maximum up to the race's; a loss below the race
     /// minimum lowers the maximum instead. `msgflg` > 0 is silent, 0 always
     /// tells, < 0 tells only a change. Returns whether the current value
-    /// changed, and the messages. Sustain ability is not modelled yet.
+    /// changed, and the messages. Sustain ability (Fixed_abil) blocks any
+    /// change.
     // C: attrib.c adjattrib
     pub fn adjattrib(&mut self, a: Attr, incr: i32, msgflg: i32) -> (bool, Vec<GameEvent>) {
         let mut events = Vec::new();
@@ -153,7 +151,7 @@ impl SimulationWorld {
         msgflg: i32,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if incr == 0 || self.progress.attr_base == [0; 6] {
+        if self.fixed_abil() || incr == 0 || self.progress.attr_base == [0; 6] {
             return false;
         }
         if matches!(a, Attr::Int | Attr::Wis) && self.wears_dunce_cap() {

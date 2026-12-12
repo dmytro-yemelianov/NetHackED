@@ -28,8 +28,10 @@ fn world() -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == w.player_id);
     // Use a fresh allocator to isolate fixture handles from initial equipment.
     w.arena.items = Default::default();
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.recompute_hero_ac();
+    w.set_uwep(None);
     w.arena.actors[w.player_id].level = 18;
     w.scheduler.turn = 73;
     w.rng = ChaCha8Rng::seed_from_u64(61);

@@ -1,0 +1,378 @@
+//! The object terms of a hit (C `weapon.c` `hitval`, `dmgval`,
+//! `weapon_type`) and the object predicates of `obj.h` they read.
+
+use nethacked_arena::{ActorRecord, ItemId};
+use nethacked_data::{
+    item_skill_id, ItemKindId as K, Material, MonsterDef, MonsterSize, MonsterSpeciesId,
+};
+use nethacked_types::{Buc, Coord, ItemClass, Skill, Tile};
+
+use crate::actions::equipment::resolve_item_def;
+use crate::world::SimulationWorld;
+
+/// What C's weapon code reads of an object (`otmp`, `objects[otmp->otyp]`).
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct WeaponObj {
+    pub(crate) id: ItemId,
+    pub(crate) otyp: Option<K>,
+    pub(crate) class: ItemClass,
+    /// C `oc_skill`: the skill, and whether C negates it (ammunition and
+    /// missiles); `None` is `P_NONE`.
+    pub(crate) skill: Option<(Skill, bool)>,
+    pub(crate) spe: i32,
+    pub(crate) blessed: bool,
+    /// C `greatest_erosion` (the engine keeps one erosion).
+    pub(crate) erosion: i32,
+    /// C `oc_wsdam`, `oc_wldam`.
+    pub(crate) sdam: u32,
+    pub(crate) ldam: u32,
+    /// C `owt`.
+    pub(crate) owt: u32,
+    /// C `oartifact`, as the `ART_*` name.
+    pub(crate) artifact: Option<String>,
+    /// C `objects[otyp].oc_hitbon`.
+    pub(crate) hitbon: i32,
+    /// C `objects[otyp].oc_material`.
+    pub(crate) material: Material,
+    /// C `bimanual(otmp)`.
+    pub(crate) bimanual: bool,
+    /// C `quan`.
+    pub(crate) quan: u32,
+}
+
+/// What C's weapon code reads of the target (`mon`, `mon->data`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Target {
+    pub(crate) species: Option<MonsterSpeciesId>,
+    /// C `bigmonst`.
+    pub(crate) big: bool,
+    /// C `mlet`, as the class symbol.
+    pub(crate) mlet: char,
+    /// C `hates_blessings`: undead or a demon.
+    pub(crate) hates_blessings: bool,
+    pub(crate) swimmer: bool,
+    pub(crate) passes_walls: bool,
+    pub(crate) thick_skinned: bool,
+    /// C `mon_hates_silver`. Not modelled: a vampire shapeshifter (M7).
+    pub(crate) hates_silver: bool,
+    /// C `mon->data == &mons[PM_SHADE]`.
+    pub(crate) shade: bool,
+    pub(crate) at: Coord,
+}
+
+/// C `is_ammo`: arrows, bolts, sling stones.
+pub(crate) fn is_ammo(class: ItemClass, skill: Option<(Skill, bool)>) -> bool {
+    matches!(class, ItemClass::Weapon | ItemClass::Gem)
+        && matches!(
+            skill,
+            Some((Skill::Bow | Skill::Sling | Skill::Crossbow, true))
+        )
+}
+
+/// C `is_missile`: darts, shuriken, boomerangs.
+pub(crate) fn is_missile(class: ItemClass, skill: Option<(Skill, bool)>) -> bool {
+    matches!(class, ItemClass::Weapon | ItemClass::Tool)
+        && matches!(
+            skill,
+            Some((Skill::Dart | Skill::Shuriken | Skill::Boomerang, true))
+        )
+}
+
+/// C `is_launcher`: bows, slings, crossbows.
+pub(crate) fn is_launcher(class: ItemClass, skill: Option<(Skill, bool)>) -> bool {
+    class == ItemClass::Weapon
+        && matches!(
+            skill,
+            Some((Skill::Bow | Skill::Sling | Skill::Crossbow, false))
+        )
+}
+
+/// C `is_weptool`: a tool with a skill.
+pub(crate) fn is_weptool(class: ItemClass, skill: Option<(Skill, bool)>) -> bool {
+    class == ItemClass::Tool && skill.is_some()
+}
+
+/// A weapon or tool whose `oc_skill` is `skill` (C `is_axe`, `is_pick`).
+fn weapon_or_tool_of(obj: &WeaponObj, skill: Skill) -> bool {
+    matches!(obj.class, ItemClass::Weapon | ItemClass::Tool) && obj.skill == Some((skill, false))
+}
+
+/// C `is_pole`: polearms, lances and Snickersnee.
+pub(crate) fn is_pole(obj: &WeaponObj) -> bool {
+    weapon_or_tool_of(obj, Skill::Polearms)
+        || weapon_or_tool_of(obj, Skill::Lance)
+        || obj.artifact.as_deref() == Some("ART_SNICKERSNEE")
+}
+
+/// C `Is_weapon` in `hitval` and `dmgval`: a weapon or a weapon-tool.
+fn is_weapon(obj: &WeaponObj) -> bool {
+    obj.class == ItemClass::Weapon || is_weptool(obj.class, obj.skill)
+}
+
+/// The skill used with `obj` (`None` is bare hands); `None` for C's `P_NONE`.
+// C: weapon.c weapon_type
+pub(crate) fn weapon_type(obj: Option<&WeaponObj>) -> Option<Skill> {
+    let Some(obj) = obj else {
+        return Some(Skill::BareHanded);
+    };
+    if !matches!(
+        obj.class,
+        ItemClass::Weapon | ItemClass::Tool | ItemClass::Gem
+    ) {
+        return None;
+    }
+    obj.skill.map(|(skill, _)| skill)
+}
+
+impl SimulationWorld {
+    /// The object `id` as C's weapon code reads it.
+    pub(crate) fn weapon_obj(&self, id: ItemId) -> Option<WeaponObj> {
+        let item = self.arena.items.get(id)?;
+        let def = resolve_item_def(item, &self.ruleset);
+        let otyp = def.and_then(|d| d.id);
+        Some(WeaponObj {
+            id,
+            otyp,
+            class: item.class,
+            skill: otyp.and_then(item_skill_id),
+            spe: i32::from(item.enchantment),
+            blessed: item.buc == Buc::Blessed,
+            erosion: i32::from(item.erosion),
+            sdam: def.map_or(0, |d| d.damage_small.1),
+            ldam: def.map_or(0, |d| d.damage_large.1),
+            owt: item.weight,
+            artifact: item.artifact_id.clone(),
+            hitbon: def.map_or(0, |d| i32::from(d.hitbon())),
+            material: def.map_or(Material::NoMaterial, |d| d.material()),
+            bimanual: def.is_some_and(|d| d.bimanual()),
+            quan: item.quantity,
+        })
+    }
+
+    /// The target `mon` as C's weapon code reads it.
+    pub(crate) fn weapon_target(&self, mon: &ActorRecord) -> Target {
+        target_of(self.ruleset.monster_for_actor(mon), mon.coord)
+    }
+
+    /// The hero as a weapon's target (C `&gy.youmonst`).
+    pub(crate) fn hero_target(&self) -> Target {
+        target_of(self.youmonst_data(), self.hero_coord())
+    }
+}
+
+/// The species `def` at `at` as C's weapon code reads it.
+fn target_of(def: Option<&MonsterDef>, at: Coord) -> Target {
+    {
+        let flag = |f: &str| def.is_some_and(|d| d.has_flag(f));
+        let species = def.and_then(|d| d.id);
+        let mlet = def.map_or(' ', |d| d.glyph);
+        // C hates_silver (mondata.c:524)
+        let hates_silver = flag("were")
+            || mlet == 'V'
+            || flag("demon")
+            || species == Some(MonsterSpeciesId::SHADE)
+            || (mlet == 'i' && species != Some(MonsterSpeciesId::TENGU));
+        Target {
+            species,
+            big: def.is_some_and(|d| d.size >= MonsterSize::Large),
+            mlet,
+            hates_blessings: flag("undead") || flag("demon"),
+            swimmer: flag("swim"),
+            passes_walls: flag("wallwalk"),
+            thick_skinned: flag("thick_hide"),
+            hates_silver,
+            shade: species == Some(MonsterSpeciesId::SHADE),
+            at,
+        }
+    }
+}
+
+impl SimulationWorld {
+    /// The to-hit bonus of `otmp` against `mon`. Not modelled: C
+    /// `mon_hates_blessings`' vampire shapeshifters (M7).
+    // C: weapon.c hitval
+    pub(crate) fn hitval(&self, otmp: &WeaponObj, mon: &Target) -> i32 {
+        let mut tmp = 0;
+        let is_weapon = is_weapon(otmp);
+        if is_weapon {
+            tmp += otmp.spe;
+        }
+        // Put weapon-specific "to hit" bonuses in below:
+        tmp += otmp.hitbon;
+        if is_weapon && otmp.blessed && mon.hates_blessings {
+            tmp += 2;
+        }
+        // C kebabable[]: S_XORN, S_DRAGON, S_JABBERWOCK, S_NAGA, S_GIANT.
+        let is_spear = otmp.class == ItemClass::Weapon && otmp.skill == Some((Skill::Spear, false));
+        if is_spear && matches!(mon.mlet, 'X' | 'D' | 'J' | 'N' | 'H') {
+            tmp += 2;
+        }
+        if otmp.otyp == Some(K::TRIDENT) && mon.swimmer {
+            // C is_pool: moats and unfrozen pools.
+            let pool = matches!(
+                self.level.get_tile(mon.at),
+                Tile::Moat | Tile::Pool { frozen: false }
+            );
+            if pool {
+                tmp += 4;
+            } else if mon.mlet == ';' || mon.mlet == 'S' {
+                tmp += 2;
+            }
+        }
+        if weapon_or_tool_of(otmp, Skill::PickAxe) && (mon.passes_walls && mon.thick_skinned) {
+            tmp += 2;
+        }
+        // not modelled: spec_abon for an artifact (M7).
+        tmp
+    }
+
+    /// The damage of `otmp` against `mon`: its die, the extra dice of
+    /// C's two switches, its enchantment, the blessed and axe bonuses and
+    /// its erosion.
+    // C: weapon.c dmgval
+    pub(crate) fn dmgval(&mut self, otmp: &WeaponObj, mon: &Target) -> i32 {
+        if otmp.otyp == Some(K::CREAM_PIE) {
+            return 0;
+        }
+        let mut tmp = if mon.big {
+            self.dmgval_large(otmp)
+        } else {
+            self.dmgval_small(otmp)
+        };
+        if is_weapon(otmp) {
+            tmp += otmp.spe;
+            // negative enchantment mustn't produce negative damage
+            if tmp < 0 {
+                tmp = 0;
+            }
+        }
+        if otmp.material <= Material::Leather && mon.thick_skinned {
+            // thick-skinned or scaled creatures don't feel it
+            tmp = 0;
+        }
+        // C shade_glare: silver; not modelled: a lit artifact light (M7)
+        if mon.shade && otmp.material != Material::Silver {
+            tmp = 0;
+        }
+        if otmp.otyp == Some(K::HEAVY_IRON_BALL) && tmp > 0 {
+            tmp = self.heavy_iron_ball(otmp, tmp);
+        }
+        let ball_or_chain = matches!(otmp.class, ItemClass::Ball | ItemClass::Chain);
+        if is_weapon(otmp) || otmp.class == ItemClass::Gem || ball_or_chain {
+            tmp += self.dmgval_bonus(otmp, mon);
+        }
+        if tmp > 0 {
+            tmp -= otmp.erosion;
+            if tmp < 1 {
+                tmp = 1;
+            }
+        }
+        tmp
+    }
+
+    /// `dmgval` against a large monster: `rnd(oc_wldam)` and C's extra dice.
+    fn dmgval_large(&mut self, otmp: &WeaponObj) -> i32 {
+        let mut tmp = 0;
+        if otmp.ldam > 0 {
+            tmp = self.rnd(otmp.ldam) as i32;
+        }
+        match otmp.otyp {
+            Some(
+                K::IRON_CHAIN
+                | K::CROSSBOW_BOLT
+                | K::MORNING_STAR
+                | K::PARTISAN
+                | K::RUNESWORD
+                | K::ELVEN_BROADSWORD
+                | K::BROADSWORD,
+            ) => tmp += 1,
+            Some(K::FLAIL | K::RANSEUR | K::VOULGE) => tmp += self.rnd(4) as i32,
+            Some(K::ACID_VENOM | K::HALBERD | K::SPETUM) => tmp += self.rnd(6) as i32,
+            Some(K::BATTLE_AXE | K::BARDICHE | K::TRIDENT) => tmp += self.d(2, 4) as i32,
+            Some(K::TSURUGI | K::DWARVISH_MATTOCK | K::TWO_HANDED_SWORD) => {
+                tmp += self.d(2, 6) as i32
+            }
+            _ => {}
+        }
+        tmp
+    }
+
+    /// `dmgval` against a small monster: `rnd(oc_wsdam)` and C's extra dice.
+    fn dmgval_small(&mut self, otmp: &WeaponObj) -> i32 {
+        let mut tmp = 0;
+        if otmp.sdam > 0 {
+            tmp = self.rnd(otmp.sdam) as i32;
+        }
+        match otmp.otyp {
+            Some(
+                K::IRON_CHAIN
+                | K::CROSSBOW_BOLT
+                | K::MACE
+                | K::SILVER_MACE
+                | K::WAR_HAMMER
+                | K::FLAIL
+                | K::SPETUM
+                | K::TRIDENT,
+            ) => tmp += 1,
+            Some(
+                K::BATTLE_AXE
+                | K::BARDICHE
+                | K::BILL_GUISARME
+                | K::GUISARME
+                | K::LUCERN_HAMMER
+                | K::MORNING_STAR
+                | K::RANSEUR
+                | K::BROADSWORD
+                | K::ELVEN_BROADSWORD
+                | K::RUNESWORD
+                | K::VOULGE,
+            ) => tmp += self.rnd(4) as i32,
+            Some(K::ACID_VENOM) => tmp += self.rnd(6) as i32,
+            _ => {}
+        }
+        tmp
+    }
+
+    /// "very heavy iron ball": `rnd(4 * wt)` more per `WT_IRON_BALL_INCR`
+    /// (160) over its base weight, at most 25.
+    fn heavy_iron_ball(&mut self, otmp: &WeaponObj, mut tmp: i32) -> i32 {
+        let base = self.ruleset.item_by_id(K::HEAVY_IRON_BALL);
+        let mut wt = base.map_or(0, |d| d.weight) as i32;
+        if otmp.owt as i32 > wt {
+            wt = (otmp.owt as i32 - wt) / 160;
+            tmp += self.rnd((4 * wt) as u32) as i32;
+            if tmp > 25 {
+                tmp = 25;
+            }
+        }
+        tmp
+    }
+
+    /// `dmgval`'s weapon-against-monster-type bonus: blessed against undead
+    /// and demons, an axe against a wood golem.
+    fn dmgval_bonus(&mut self, otmp: &WeaponObj, mon: &Target) -> i32 {
+        let mut bonus = 0;
+        if otmp.blessed && mon.hates_blessings {
+            bonus += self.rnd(4) as i32;
+        }
+        if weapon_or_tool_of(otmp, Skill::Axe) && mon.species == Some(MonsterSpeciesId::WOOD_GOLEM)
+        {
+            bonus += self.rnd(4) as i32;
+        }
+        if otmp.material == Material::Silver && mon.hates_silver {
+            bonus += self.rnd(20) as i32;
+        }
+        // not modelled: artifact_light against a gremlin (rnd(8)) and
+        // spec_dbon's halving for an artifact (M7).
+        bonus
+    }
+}
+
+/// C `ammo_and_launcher(a, l)`: `a` is ammunition for the launcher `l`.
+pub(crate) fn ammo_and_launcher(a: &WeaponObj, l: Option<&WeaponObj>) -> bool {
+    // C matching_launcher: oc_skill == -objects[l].oc_skill
+    is_ammo(a.class, a.skill)
+        && l.is_some_and(
+            |l| matches!((a.skill, l.skill), (Some((s, true)), Some((t, false))) if s == t),
+        )
+}

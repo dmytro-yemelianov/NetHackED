@@ -418,10 +418,10 @@ pub(crate) struct ZapPreflight {
     /// The live shopkeeper of the shop whose interior the hero stands in,
     /// with the dunce/tourist price surcharge (shk.c:2947-2951).
     pub(crate) shop: Option<(ActorId, bool)>,
-    /// C `Hallucination` (youprop.h:120): the sim's hero hallucination
-    /// timer is running (as ad_effects.rs and movement.rs read it);
-    /// `Halluc_resistance` is not modelled.
+    /// C `Hallucination` (youprop.h:120, [`SimulationWorld::hallucination`]).
     pub(crate) hallucinating: bool,
+    /// C `Blind` ([`SimulationWorld::blind`]), for [`Session::hero_blind`].
+    pub(crate) blind: bool,
 }
 
 /// Computes [`ZapPreflight`] from the split borrows both routes hold.
@@ -429,18 +429,18 @@ pub(crate) struct ZapPreflight {
 /// `hero_encumbrance`, inventory.rs:38-43). The shop predicate restates
 /// movement.rs `bump_peaceful`: a `Shop` room under the hero (interior only)
 /// and the first live `shopkeeper` actor inside it. The surcharge restates
-/// economy.rs `hero_dunce_or_tourist`.
+/// economy.rs `hero_dunce_or_tourist`. The hero's C `Levitation`, `Blind`
+/// and `Hallucination` come from the World's predicates.
 pub(crate) fn zap_preflight(
     player: ActorId,
     items: &ItemStorage,
     actors: &ActorStorage,
-    hero_state: &nethacked_types::Hero,
+    (levitating, blind, hallucinating): (bool, bool, bool),
     progress: &HeroProgress,
     level: &DungeonLevel,
     role_name: &str,
 ) -> ZapPreflight {
     let hero = actors.get(player);
-    let levitating = hero.is_some_and(|hero| hero.intrinsics.levitation);
     let overtaxed = crate::world::hero_encumbrance_parts(items, player, levitating, progress)
         >= nethacked_core::inventory::EncumbranceTier::Overtaxed;
     let shop = hero.and_then(|hero| {
@@ -465,7 +465,8 @@ pub(crate) fn zap_preflight(
     ZapPreflight {
         overtaxed,
         shop,
-        hallucinating: hero_state.afflictions.transient.hallucinating > 0,
+        hallucinating,
+        blind,
     }
 }
 
@@ -505,14 +506,14 @@ pub(crate) fn zap_working<'a, G: Geography>(
     rng: &mut ChaCha8Rng,
     ruleset: &Ruleset,
     locale: Locale,
-    branch: BranchId,
-    depth: usize,
+    (branch, depth): (BranchId, usize),
 ) -> wand::WandOutcome {
     let session = Session {
         ruleset,
         locale,
         branch,
         depth,
+        hero_blind: preflight.blind,
     };
     let mut objects = LegacyObjects {
         items,
@@ -594,11 +595,11 @@ pub(crate) enum BackfireEnd {
 pub(crate) fn backfire_working<'a>(
     backfire: wand::Backfire,
     player: ActorId,
+    (levitating, half): (bool, bool),
     ruleset: &Ruleset,
     locale: Locale,
     items: &mut ItemStorage,
-    equipment: &mut super::equipment::EquipmentState,
-    wielded: &mut Option<ItemId>,
+    worn: &mut dyn crate::item_lifetime::Unwear,
     timers: &mut ObjectTimerQueue,
     billing: &mut BillingState,
     unpaid: &mut Vec<(ItemId, u32)>,
@@ -645,10 +646,7 @@ pub(crate) fn backfire_working<'a>(
         sum += WandDraw::SignedDie(6).sample(rng);
     }
     let raw = sum as i32;
-    // zap.c:2612 `Maybe_Half_Phys`: top-level hero inventory, wand included.
-    let half = super::equipment::invent_confers_half_physical_damage(items.iter().filter_map(
-        |(_, item)| (item.location == ItemLocation::CarriedBy(player)).then_some(item),
-    ));
+    // zap.c:2612 `Maybe_Half_Phys`: `half` is C `Half_physical_damage`.
     let actor = actors.get_mut(player).ok_or(BackfireError::MissingPlayer)?;
     let outcome = crate::world::exploding_wand_losehp(hero, actor, raw, half, locale, events);
     if matches!(
@@ -662,9 +660,7 @@ pub(crate) fn backfire_working<'a>(
         player,
         ruleset,
         items,
-        equipment,
-        wielded,
-        &mut hero.quivered_item,
+        worn,
         timers,
         billing,
         unpaid,
@@ -673,7 +669,6 @@ pub(crate) fn backfire_working<'a>(
     )
     .map_err(BackfireError::RetirementInconsistent)?;
     // zap.c:2649: live form after the damage, tier after the retirement.
-    let levitating = actors.get(player).is_some_and(|a| a.intrinsics.levitation);
     let tier = crate::world::hero_encumbrance_parts(items, player, levitating, progress);
     let exercise = crate::world::exercise_str_abuse_parts(
         hero.polymorph.is_some(),
@@ -703,7 +698,7 @@ fn zap_world(
         world.player_id,
         &world.arena.items,
         &world.arena.actors,
-        &world.hero,
+        (world.levitation(), world.blind(), world.hallucination()),
         &world.progress,
         &world.level,
         &world.role_name,
@@ -749,8 +744,7 @@ fn zap_world(
         &mut world.rng,
         &world.ruleset,
         world.locale,
-        world.current_branch,
-        world.depth,
+        (world.current_branch, world.depth),
     )
 }
 
@@ -763,11 +757,15 @@ fn backfire_world(
     backfire_working(
         backfire,
         world.player_id,
+        (world.levitation(), world.half_physical_damage()),
         &world.ruleset,
         world.locale,
         &mut world.arena.items,
-        &mut world.equipment,
-        &mut world.wielded_item,
+        &mut crate::item_lifetime::WornRefs {
+            worn: &mut world.worn,
+            props: &mut world.hero_props,
+            wizard: world.role_id == Some(nethacked_data::RoleId::Wizard),
+        },
         &mut world.object_timers,
         &mut world.billing,
         &mut world.unpaid_items,
@@ -842,6 +840,7 @@ pub(crate) fn spawn_random_at(
         locale: world.locale,
         branch: world.current_branch,
         depth: world.depth,
+        hero_blind: world.blind(),
     };
     let objects = CreationObjects(&world.arena.items);
     let mut actors = LegacyActors {
@@ -960,13 +959,11 @@ mod b1_pre_tests {
         let pid = w.player_id;
         w.locale = Locale::En;
         w.arena.actors.retain(|id, _| id == pid);
+        w.setworn(None, crate::worn::ALL_WORN);
         w.arena.items.clear();
         w.unpaid_items.clear();
         w.billing = Default::default();
-        w.equipment = Default::default();
         w.object_timers = Default::default();
-        w.wielded_item = None;
-        w.hero.quivered_item = None;
         w.hero.polymorph = None;
         w.level = DungeonLevel::new_solid(Tile::Room);
         w.arena.actors[pid].coord = Coord::new_unchecked(20, 10);
@@ -1202,9 +1199,7 @@ mod b1_pre_tests {
             &w.arena.items,
             &w.billing,
             &w.unpaid_items,
-            &w.equipment,
-            w.wielded_item,
-            w.hero.quivered_item,
+            &w.worn,
             &w.object_timers,
         ))
         .unwrap()
@@ -1215,8 +1210,8 @@ mod b1_pre_tests {
         let mut w = world();
         let id = wand(&mut w, Buc::Cursed, 2);
         w.unpaid_items.push((id, 30));
-        w.wielded_item = Some(id);
-        w.hero.quivered_item = Some(id);
+        w.set_uwep(Some(id));
+        w.set_uquiver(Some(id));
         w.start_object_timer(ObjectTimerTarget::Active(id), ObjectTimerKind::RotCorpse, 9)
             .unwrap();
         w.rng = gate_seed(true);
@@ -1285,13 +1280,11 @@ mod p1_pre_tests {
         let pid = w.player_id;
         w.locale = Locale::En;
         w.arena.actors.retain(|id, _| id == pid);
+        w.setworn(None, crate::worn::ALL_WORN);
         w.arena.items.clear();
         w.unpaid_items.clear();
         w.billing = Default::default();
-        w.equipment = Default::default();
         w.object_timers = Default::default();
-        w.wielded_item = None;
-        w.hero.quivered_item = None;
         w.hero.polymorph = None;
         w.level = DungeonLevel::new_solid(Tile::Room);
         w.level

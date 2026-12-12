@@ -59,11 +59,7 @@ impl SimulationWorld {
                 return Some(c);
             }
         }
-        let blind = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .is_some_and(|p| p.intrinsics.blind);
+        let blind = self.blind();
         for pass in usize::from(blind)..2 {
             for (dx, dy) in (0..COLNO).flat_map(|dx| (0..ROWNO).map(move |dy| (dx, dy))) {
                 let x = (dx + nx) % (COLNO - 1) + 1;

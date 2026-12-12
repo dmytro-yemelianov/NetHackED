@@ -43,7 +43,7 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn) .*)$")
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick) .*)$")
 
 
 class RecordError(Exception):

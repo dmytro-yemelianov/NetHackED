@@ -142,7 +142,7 @@ pub struct ActorsFacts {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct HeroFacts {
     pub player_id: ActorId,
-    pub hero: nethacked_types::Hero,
+    pub hero: crate::owner_persistence::partitions::ParkedHero,
     pub player_nutrition: i32,
     pub player_pw: u32,
     pub player_max_pw: u32,
@@ -216,7 +216,7 @@ pub struct ActorsOutcome {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HeroOutcome {
-    pub hero: nethacked_types::Hero,
+    pub hero: crate::owner_persistence::partitions::ParkedHero,
     pub player_nutrition: i32,
     pub player_pw: u32,
     pub player_max_pw: u32,
@@ -2344,6 +2344,8 @@ fn spawn_random_monster_at_on_level(
         locale: sess.locale,
         branch: geo.branch,
         depth: geo.depth,
+        // parked: no hero_props in these facts; the timed blindness stands in
+        hero_blind: h.hero.afflictions.transient.blinded > 0,
     };
     let objects = TraversalObjects(&obj.items);
     let mut actors = TraversalActors {

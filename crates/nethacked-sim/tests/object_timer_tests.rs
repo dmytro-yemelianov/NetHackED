@@ -13,8 +13,10 @@ fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(804);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
-    w.equipment = Default::default();
-    w.wielded_item = None;
+    w.setworn(None, nethacked_sim::ALL_WORN);
+    w.set_dressing(None);
+    w.recompute_hero_ac();
+    w.set_uwep(None);
     w
 }
 fn corpse(w: &mut SimulationWorld, location: ItemLocation) -> ItemId {
@@ -610,6 +612,8 @@ fn actual_stairs_pack_nested_records_and_remap_timer_targets_once() {
     let item = corpse(&mut w, ItemLocation::InContainer(sack));
     let player = w.player_id;
     let carried = corpse(&mut w, ItemLocation::CarriedBy(player));
+    // Light enough to climb back up with (C doup's load check).
+    w.arena.items[carried].weight = 10;
     w.start_object_timer(Target::Active(item), Kind::RotCorpse, 1)
         .unwrap();
     w.start_object_timer(Target::Active(carried), Kind::ReviveMonster, 1)

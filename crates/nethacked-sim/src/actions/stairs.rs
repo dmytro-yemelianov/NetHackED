@@ -192,30 +192,18 @@ impl SimulationWorld {
         let from_key = (self.current_branch, self.depth);
         let steed_id = self.hero.mount.as_ref().map(|m| m.steed_id);
 
-        // Quiver must refer to something the hero carries.
-        if let Some(q) = self.hero.quivered_item {
-            let carried = self
-                .arena
+        // Quiver and wielded item must refer to something the hero carries.
+        let carried = |w: &Self, id: ItemId| {
+            w.arena
                 .items
-                .get(q)
-                .map(|it| it.location == ItemLocation::CarriedBy(self.player_id))
-                .unwrap_or(false);
-            if !carried {
-                self.hero.quivered_item = None;
-            }
+                .get(id)
+                .is_some_and(|it| it.location == ItemLocation::CarriedBy(w.player_id))
+        };
+        if self.uquiver().is_some_and(|q| !carried(self, q)) {
+            self.set_uquiver(None);
         }
-
-        // Wielded item must refer to something the hero carries.
-        if let Some(w) = self.wielded_item {
-            let carried = self
-                .arena
-                .items
-                .get(w)
-                .map(|it| it.location == ItemLocation::CarriedBy(self.player_id))
-                .unwrap_or(false);
-            if !carried {
-                self.wielded_item = None;
-            }
+        if self.uwep().is_some_and(|w| !carried(self, w)) {
+            self.set_uwep(None);
         }
 
         let monster_ids: Vec<ActorId> = self
@@ -903,6 +891,9 @@ impl SimulationWorld {
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return events;
         };
+        if self.dodown_levitation(&mut events) {
+            return events;
+        }
 
         // Gehennom bottom floor: Vibrating Square subterranean portal
         if self.current_branch == BranchId::Gehennom
@@ -943,12 +934,7 @@ impl SimulationWorld {
         match tile {
             Tile::Stairs { up: false } => {
                 if self.current_branch == BranchId::Quest && self.depth == 1 {
-                    let p_lvl = self
-                        .arena
-                        .actors
-                        .get(self.player_id)
-                        .map(|p| p.level)
-                        .unwrap_or(1);
+                    let p_lvl = player.level;
                     let hero_elig = nethacked_core::HeroQuestEligibility {
                         experience_level: p_lvl,
                         alignment_record: self.alignment_record,
@@ -1050,6 +1036,9 @@ impl SimulationWorld {
         };
 
         let tile = self.level.get_tile(player.coord).clone();
+        if self.doup_too_heavy(&tile, &mut events) {
+            return events;
+        }
         match tile {
             Tile::Stairs { up: true } => {
                 if self.depth > 1 {
@@ -1065,11 +1054,7 @@ impl SimulationWorld {
                                     .is_some_and(crate::actions::items::is_real_amulet)
                             });
                     if self.current_branch == BranchId::Gehennom && has_amulet {
-                        let hero_align = self
-                            .arena
-                            .actors
-                            .get(self.player_id)
-                            .map_or(nethacked_core::Alignment::Neutral, |p| p.alignment);
+                        let hero_align = player.alignment;
                         let t = self.rng.random::<u32>();
                         let a = self.rng.random::<u32>();
                         let b = self.rng.random::<u32>();

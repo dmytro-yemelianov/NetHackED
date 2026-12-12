@@ -1,0 +1,319 @@
+//! Throwing and firing (C `dothrow.c`): `t` and `f`, the volley, the
+//! missile's flight and landing, hitting a monster, breaking.
+
+mod boomerang;
+mod breaks;
+mod flight;
+mod skip;
+mod thit;
+mod up;
+mod volley;
+
+use nethacked_arena::ItemId;
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_core::inventory::EncumbranceTier;
+use nethacked_core::ActionAst;
+use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_i18n::Messages;
+use nethacked_types::{Buc, Coord, Direction, SlotId};
+
+use crate::events::GameEvent;
+use crate::weapon::{ammo_and_launcher, is_ammo, is_pole};
+use crate::world::{say, SimulationWorld};
+
+/// C's state of one throw: `gm.m_shot`, the direction `u.dx/dy/dz`,
+/// `gb.bhitpos`, `gt.thrownobj` and `iflags.returning_missile`.
+#[derive(Debug, Clone)]
+pub(crate) struct Shot {
+    /// C `m_shot.n`, `m_shot.i`: the volley's size and this missile.
+    pub(crate) n: u32,
+    pub(crate) i: u32,
+    /// C `m_shot.o`: the volley's object type.
+    pub(crate) o: Option<K>,
+    /// C `m_shot.s`: shot from a launcher.
+    pub(crate) s: bool,
+    pub(crate) dx: isize,
+    pub(crate) dy: isize,
+    pub(crate) dz: i32,
+    pub(crate) bhitpos: Coord,
+    /// C `gt.thrownobj`.
+    pub(crate) thrown: Option<ItemId>,
+    /// C `iflags.returning_missile`.
+    pub(crate) returning: bool,
+}
+
+impl Shot {
+    fn new(dir: Direction, at: Coord) -> Self {
+        let (dx, dy) = dir.delta();
+        let dz = match dir {
+            Direction::Up => -1,
+            Direction::Down => 1,
+            _ => 0,
+        };
+        Shot {
+            n: 0,
+            i: 0,
+            o: None,
+            s: false,
+            dx,
+            dy,
+            dz,
+            bhitpos: at,
+            thrown: None,
+            returning: false,
+        }
+    }
+
+    /// C `mshot_xname`'s ordinal: `Some(i)` within a volley of this type.
+    pub(crate) fn ordinal(&self, otyp: Option<K>) -> Option<u32> {
+        (self.n > 1 && self.o == otyp).then_some(self.i)
+    }
+}
+
+impl SimulationWorld {
+    /// `t`: throw the carried item at `item` toward `dir`, at most
+    /// `shotlimit` of a volley (C's count prefix). `count` is the count
+    /// typed at getobj's prompt: getobj splits that many off the stack and
+    /// `throw_obj` throws the part; a cancelled or refused throw puts what
+    /// is left of it back (`unsplit_stack`). A2 asks getobj's question and
+    /// its one-at-a-time rule (invent.c:2028-2047).
+    // C: dothrow.c dothrow
+    pub(crate) fn throw(
+        &mut self,
+        item: usize,
+        count: Option<u32>,
+        shotlimit: Option<u32>,
+        dir: Option<Direction>,
+    ) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        let Some(obj) = self.carried_at(item) else {
+            say(&mut events, Messages::no_such_object(self.locale));
+            return events;
+        };
+        let Some((obj, split)) = self.getobj_split(obj, count) else {
+            return events;
+        };
+        if self.throw_obj(obj, shotlimit.unwrap_or(0), dir, split, &mut events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+        events
+    }
+
+    /// getobj's split of a counted pick (invent.c:2075-2084): the object
+    /// handed on and the split (the part, its stack). `None`: a count of 0,
+    /// getobj's cancel. A count of the whole stack splits nothing, nor
+    /// does an unsplittable stack. Not modelled: the cursed loadstone's
+    /// `corpsenm` kludge for `canletgo` (M6).
+    // C: invent.c getobj (split_otmp)
+    fn getobj_split(
+        &mut self,
+        obj: ItemId,
+        count: Option<u32>,
+    ) -> Option<(ItemId, Option<(ItemId, ItemId)>)> {
+        let quan = self.arena.items.get(obj).map_or(0, |i| i.quantity);
+        match count {
+            Some(0) => None,
+            Some(cnt) if cnt < quan && self.splittable(obj) => {
+                let part = self.splitobj(obj, cnt);
+                Some((part, Some((part, obj))))
+            }
+            _ => Some((obj, None)),
+        }
+    }
+
+    /// C `splittable`: not a cursed loadstone, nor the welded weapon.
+    // C: invent.c splittable
+    fn splittable(&self, obj: ItemId) -> bool {
+        let cursed = self
+            .arena
+            .items
+            .get(obj)
+            .is_some_and(|i| i.buc == Buc::Cursed);
+        let loadstone = self.weapon_obj(obj).and_then(|o| o.otyp) == Some(K::LOADSTONE);
+        let welded = Some(obj) == self.uwep() && self.welded(self.uwep());
+        !((loadstone && cursed) || welded)
+    }
+
+    /// `f`: fire the quivered item toward `dir`, or the wielded aklys. C's
+    /// fire-assist (on by default) queues commands; see [`Self::fireassist`]:
+    /// when it has a plan, `f` takes no time and does nothing else.
+    /// Not modelled: `flags.autoquiver` (off by default); a wielded
+    /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7). C's
+    /// `doquiver_core("fire")` when the quiver is empty is
+    /// [`Self::fire_refill`] (A2 asks its question).
+    // C: dothrow.c dofire
+    pub(crate) fn fire(&mut self, dir: Direction) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        let uwep_throw_and_return = self
+            .uwep()
+            .is_some_and(|w| self.arena.items.get(w).is_some_and(|_| self.is_aklys(w)));
+        let mut obj = self.uquiver();
+        let mut skip_fireassist = false;
+        let quiver_ammo = obj
+            .and_then(|o| self.weapon_obj(o))
+            .is_some_and(|o| is_ammo(o.class, o.skill));
+        if uwep_throw_and_return && (obj.is_none() || quiver_ammo) {
+            obj = self.uwep();
+            skip_fireassist = true;
+        } else if obj.is_none() {
+            // not modelled: a wielded polearm's or bullwhip's apply
+            // (`use_pole`, `use_whip`, M7)
+            if self.fireassist(dir).is_none() {
+                say(&mut events, Messages::have_no_ammunition(self.locale));
+            }
+            return events;
+        }
+        if !skip_fireassist && self.fireassist(dir).is_some() {
+            // C queues the swap or wield, then `dofire` (CQ_CANNED);
+            // ECMD_OK here.
+            return events;
+        }
+        let Some(obj) = obj else {
+            return events;
+        };
+        if self.throw_obj(obj, 0, Some(dir), None, &mut events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+        events
+    }
+
+    /// `f` with nothing quivered, from C `dofire`'s refill on:
+    /// `doquiver_core("fire")` readies `count` of the carried `item` (0:
+    /// the whole stack) with C's "You ready:" line; then fire-assist, when
+    /// it has a plan, ends this `f` (A2 sends its steps), else `throw_obj`
+    /// throws the quiver toward `dir` (`None`: the direction was
+    /// cancelled). One command, so it takes one move when either part
+    /// takes time (dothrow.c:582-585). A2 sends it only when `dofire`
+    /// reaches the refill: no wielded aklys, polearm or bullwhip, and no
+    /// polearm to swap to.
+    // C: dothrow.c dofire
+    pub(crate) fn fire_refill(
+        &mut self,
+        item: SlotId,
+        count: u32,
+        shotlimit: Option<u32>,
+        dir: Option<Direction>,
+    ) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        let pick = self.fire_pick(item, count);
+        let res = self.doquiver_core("fire", pick, &mut events);
+        // C obj = uquiver: nothing readied ends `f`, and so does a plan of
+        // fire-assist's (it queues its steps and returns res)
+        let altres = match self.uquiver() {
+            Some(obj) if self.fireassist(Direction::None).is_none() => {
+                self.throw_obj(obj, shotlimit.unwrap_or(0), dir, None, &mut events)
+            }
+            _ => false,
+        };
+        if res || altres {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+        events
+    }
+
+    /// C `dofire`'s fire-assist (`iflags.fireassist`, on by default): the
+    /// commands C queues for `f` when the quivered ammunition's launcher is
+    /// not wielded: `x` to the alternate weapon when it is the launcher,
+    /// else `x` (when something is wielded) and `w` of a carried
+    /// launcher, then `f` again. `None`: `f` fires now. The engine has no
+    /// command queue; A2 sends these in turn.
+    // C: dothrow.c dofire
+    pub fn fireassist(&self, dir: Direction) -> Option<Vec<ActionAst>> {
+        let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
+        let swap = self.uswapwep().and_then(|w| self.weapon_obj(w));
+        let Some(quiver) = self.uquiver().and_then(|q| self.weapon_obj(q)) else {
+            // C: the empty quiver's swap to a polearm (bknown is M4)
+            let applies = uwep
+                .as_ref()
+                .is_some_and(|u| is_pole(u) || u.otyp == Some(K::BULLWHIP));
+            let pole = swap.as_ref().is_some_and(is_pole);
+            return (!applies && pole).then(|| vec![ActionAst::Swap, ActionAst::Fire(dir)]);
+        };
+        if !is_ammo(quiver.class, quiver.skill) {
+            return None;
+        }
+        if uwep.as_ref().is_some_and(is_pole) {
+            // not modelled: could_pole_mon -> use_pole (apply, M7)
+        }
+        if ammo_and_launcher(&quiver, uwep.as_ref()) {
+            return None;
+        }
+        if ammo_and_launcher(&quiver, swap.as_ref()) {
+            return Some(vec![ActionAst::Swap, ActionAst::Fire(dir)]);
+        }
+        let launcher = self.find_launcher(&quiver)?;
+        let carried = self.arena.items_carried_by(self.player_id);
+        let idx = carried.iter().position(|c| *c == launcher)?;
+        let mut queue = Vec::new();
+        // not modelled: flags.pushweapon (off by default)
+        if uwep.is_some() {
+            queue.push(ActionAst::Swap);
+        }
+        queue.extend([ActionAst::Wield(idx), ActionAst::Fire(dir)]);
+        Some(queue)
+    }
+
+    /// A carried launcher for `ammo`. Not modelled: `bknown` (M4): every
+    /// launcher's curse is unknown, so the first one is taken.
+    // C: dothrow.c find_launcher
+    fn find_launcher(&self, ammo: &crate::weapon::WeaponObj) -> Option<ItemId> {
+        let carried = self.arena.items_carried_by(self.player_id);
+        carried.into_iter().find(|c| {
+            let l = self.weapon_obj(*c);
+            ammo_and_launcher(ammo, l.as_ref())
+        })
+    }
+
+    /// Whether `id` is an aklys (C `AutoReturn(uwep, W_WEP)`; Mjollnir is
+    /// M7).
+    fn is_aklys(&self, id: ItemId) -> bool {
+        self.weapon_obj(id)
+            .is_some_and(|o| o.otyp == Some(K::AKLYS))
+    }
+
+    /// Not modelled: `notake` forms (M7) and the count prefix's `multi`.
+    // C: dothrow.c ok_to_throw
+    fn ok_to_throw(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if self.youmonst_data().is_some_and(|d| d.has_flag("nohands")) {
+            say(events, Messages::cannot_throw_form(true, self.locale));
+            return false;
+        }
+        // C check_capacity((char *) 0)
+        if self.hero_encumbrance() >= EncumbranceTier::Overtaxed {
+            say(events, Messages::too_much_stuff(self.locale));
+            return false;
+        }
+        true
+    }
+
+    /// Whether `obj` may leave the hero's hands to `verb` it. Not
+    /// modelled: a cursed loadstone, a tied leash and a saddle (M6).
+    // C: do.c canletgo
+    pub(crate) fn canletgo(
+        &mut self,
+        obj: ItemId,
+        verb: &str,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let worn = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
+        if self.owornmask(obj).intersects(worn) {
+            say(events, &Messages::canletgo(verb, None, self.locale));
+            return false;
+        }
+        if Some(obj) == self.uwep() && self.welded(self.uwep()) {
+            let hands = self.bimanual(self.uwep());
+            say(events, &Messages::canletgo(verb, Some(hands), self.locale));
+            return false;
+        }
+        true
+    }
+}

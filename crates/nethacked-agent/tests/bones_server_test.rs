@@ -239,8 +239,10 @@ async fn networked_definition_identity_legacy_omission_and_native_restoration() 
         w.arena.actors.retain(|id, _| id == w.player_id);
         w.arena.items.clear();
         w.unpaid_items.clear();
-        w.equipment = Default::default();
-        w.wielded_item = None;
+        w.setworn(None, nethacked_sim::ALL_WORN);
+        w.set_dressing(None);
+        w.recompute_hero_ac();
+        w.set_uwep(None);
         w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
         w.arena.actors[w.player_id].coord = Coord::new_unchecked(20, 10);
         w.arena.actors[w.player_id].hp = 1000;

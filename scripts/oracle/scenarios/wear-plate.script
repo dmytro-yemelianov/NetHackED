@@ -1,0 +1,13 @@
+; wear-plate: W the plate mail (5-turn delay), ^X (armor class with it on;
+; a debug-mode window), then T it (5-turn delay); she also wears her small
+; shield, so T asks which
+setup
+probe
+log on
+key W
+yn $
+key ^X
+key T
+yn $
+log off
+probe

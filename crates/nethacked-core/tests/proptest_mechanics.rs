@@ -607,6 +607,7 @@ proptest! {
         mal in prop_oneof![-20..=20i32, Just(-128i32)],
         ual in -1..=1i32,
         rec in prop_oneof![-40..=40i32, any::<i32>()],
+        abuse in prop_oneof![Just(0i32), any::<i32>()],
         script in proptest::collection::vec(any::<u32>(), 2),
     ) {
         // C makemon.c:2268-2308, transcribed statement by statement; `rn2`
@@ -614,13 +615,15 @@ proptest! {
         #[allow(clippy::too_many_arguments)]
         fn c_peace_minded(
             always_peaceful: bool, always_hostile: bool, ms_leader_or_guardian: bool,
-            ms_nemesis: bool, race_peaceful: bool, race_hostile: bool, mal: i32, ual: i32,
-            record: i64, has_amulet: bool, is_minion: bool, rn2: &mut dyn FnMut(u32) -> u32,
+            ms_nemesis: bool, is_erinys: bool, abuse: i32, race_peaceful: bool,
+            race_hostile: bool, mal: i32, ual: i32, record: i64, has_amulet: bool,
+            is_minion: bool, rn2: &mut dyn FnMut(u32) -> u32,
         ) -> bool {
             if always_peaceful { return true; }
             if always_hostile { return false; }
             if ms_leader_or_guardian { return true; }
             if ms_nemesis { return false; }
+            if is_erinys { return abuse == 0; }
             if race_peaceful { return true; }
             if race_hostile { return false; }
             if mal.signum() != ual.signum() { return false; }
@@ -632,8 +635,8 @@ proptest! {
         let mut c_calls = Vec::new();
         let mut it = script.clone().into_iter();
         let expected = c_peace_minded(
-            flags[0], flags[1], flags[2], flags[3], flags[4], flags[5], mal, ual,
-            i64::from(rec), flags[6], flags[7],
+            flags[0], flags[1], flags[2], flags[3], flags[8], abuse, flags[4], flags[5], mal,
+            ual, i64::from(rec), flags[6], flags[7],
             &mut |n| { c_calls.push(n); it.next().unwrap() % n },
         );
         let input = PeaceMindedInput {
@@ -641,6 +644,8 @@ proptest! {
             always_hostile: flags[1],
             leader_or_guardian: flags[2],
             nemesis: flags[3],
+            is_erinys: flags[8],
+            hero_align_abuse: abuse,
             race_peaceful: flags[4],
             race_hostile: flags[5],
             monster_alignment: mal,
@@ -2053,7 +2058,7 @@ proptest! {
         use nethacked_types::{Hero, PolymorphForm};
         use nethacked_core::polymorph::{apply_poly_damage, PolyDamageResult};
 
-        let mut hero = Hero { mount: None, quivered_item: None,
+        let mut hero = Hero { mount: None,
             base_hp,
             base_max_hp: base_hp,
             polymorph: polymorphed.then_some(PolymorphForm {
@@ -2122,7 +2127,7 @@ proptest! {
     ) {
         use nethacked_types::{Hero, LycanthropyState};
         use nethacked_core::polymorph::cure_lycanthropy;
-        let mut hero = Hero { mount: None, quivered_item: None,
+        let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
             polymorph: None,
@@ -2188,7 +2193,7 @@ proptest! {
     ) {
         use nethacked_core::afflictions::{tick_afflictions, cure_petrification, AfflictionTickResult};
         use nethacked_types::{Hero, AfflictionState, PetrificationState};
-        let mut hero = Hero { mount: None, quivered_item: None,
+        let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
             polymorph: None,
@@ -2224,7 +2229,7 @@ proptest! {
     ) {
         use nethacked_core::afflictions::{tick_afflictions, cure_sliming, AfflictionTickResult};
         use nethacked_types::{Hero, AfflictionState, SlimingState};
-        let mut hero = Hero { mount: None, quivered_item: None,
+        let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
             polymorph: None,
@@ -2252,82 +2257,6 @@ proptest! {
 
         let cured_res = tick_afflictions(&mut hero);
         prop_assert_eq!(cured_res, AfflictionTickResult::Survived);
-    }
-
-    // -------------------------------------------------------------
-    // Theorems: Weapon Skills
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_skill_bonuses_monotonic(
-        _dummy in any::<bool>(),
-    ) {
-        use nethacked_core::skills::{skill_to_hit_bonus, skill_damage_bonus};
-        use nethacked_types::SkillLevel;
-
-        let levels = [
-            SkillLevel::Unskilled,
-            SkillLevel::Basic,
-            SkillLevel::Skilled,
-            SkillLevel::Expert,
-        ];
-
-        for i in 0..levels.len() {
-            for j in i..levels.len() {
-                let li = levels[i];
-                let lj = levels[j];
-
-                prop_assert!(li <= lj);
-                prop_assert!(skill_to_hit_bonus(lj) >= skill_to_hit_bonus(li));
-                prop_assert!(skill_damage_bonus(lj) >= skill_damage_bonus(li));
-            }
-        }
-    }
-
-    #[test]
-    fn prop_enhance_skill_slot_conservation(
-        slots in 1u8..10,
-    ) {
-        use nethacked_core::skills::enhance_skill;
-        use nethacked_types::{SkillTree, SkillClass, SkillLevel};
-
-        let mut tree = SkillTree {
-            skills: std::collections::HashMap::new(),
-            available_slots: slots,
-        };
-
-        let skill = SkillClass::LongSword;
-
-        // Unskilled -> Basic
-        let res = enhance_skill(&mut tree, skill);
-        prop_assert!(res.is_ok());
-        prop_assert_eq!(tree.available_slots, slots - 1);
-        prop_assert_eq!(tree.skills.get(&skill), Some(&SkillLevel::Basic));
-
-        // Basic -> Skilled
-        if tree.available_slots > 0 {
-            let slots_before = tree.available_slots;
-            let res2 = enhance_skill(&mut tree, skill);
-            prop_assert!(res2.is_ok());
-            prop_assert_eq!(tree.available_slots, slots_before - 1);
-            prop_assert_eq!(tree.skills.get(&skill), Some(&SkillLevel::Skilled));
-
-            // Skilled -> Expert
-            if tree.available_slots > 0 {
-                let slots_before = tree.available_slots;
-                let res3 = enhance_skill(&mut tree, skill);
-                prop_assert!(res3.is_ok());
-                prop_assert_eq!(tree.available_slots, slots_before - 1);
-                prop_assert_eq!(tree.skills.get(&skill), Some(&SkillLevel::Expert));
-
-                // Expert -> Cannot advance
-                if tree.available_slots > 0 {
-                    let slots_before = tree.available_slots;
-                    let res4 = enhance_skill(&mut tree, skill);
-                    prop_assert!(res4.is_err());
-                    prop_assert_eq!(tree.available_slots, slots_before);
-                }
-            }
-        }
     }
 }
 

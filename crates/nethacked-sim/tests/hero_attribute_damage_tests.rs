@@ -1,7 +1,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::{AiBehavior, MonsterSpeciesId, Ruleset};
 use nethacked_sim::{ActionAst, Coord, Direction, GameEvent, SimulationWorld, Tile};
-use nethacked_types::{SkillClass, SkillLevel};
+use nethacked_types::{Skill, SkillLevel};
 use rand::{Rng, RngCore, SeedableRng};
 use std::sync::Arc;
 
@@ -12,13 +12,13 @@ fn world(custom: bool) -> (SimulationWorld, ActorId) {
     let mut world = SimulationWorld::new_with_seed(413);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
-    world.wielded_item = None;
+    world.set_uwep(None);
     world.player_luck = 0;
     world
         .hero
         .skills
         .skills
-        .insert(SkillClass::BareHanded, SkillLevel::Basic);
+        .insert(Skill::BareHanded, SkillLevel::Basic);
     world.arena.actors.get_mut(world.player_id).unwrap().coord = HERO;
     world.level.set_tile(HERO, Tile::Room);
     world.level.set_tile(TARGET, Tile::Room);
@@ -70,8 +70,8 @@ fn world(custom: bool) -> (SimulationWorld, ActorId) {
 
 #[test]
 fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
-    // Literal C dbon/abon at every damage tier edge; Basic barehand +1
-    // hit/0 damage, Expert dagger +3 hit/+2 damage in the existing sim.
+    // Literal C dbon/abon at every damage tier edge; Basic bare hands +1
+    // hit/+1 damage (weapon.c:1603, :1698), Expert dagger +3 hit/+2 damage.
     for (strength, dbon, abon) in [
         (3, -1, -2),
         (5, -1, -2),
@@ -99,24 +99,26 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         world.progress.attr_base[3] = 14;
                         world.progress.attr_max = world.progress.attr_base;
                         world.arena.actors.get_mut(world.player_id).unwrap().level = 3;
-                        let (die, enchant, skill_hit, skill_damage) = if weapon {
+                        // The dagger's oc_hitbon is +2 (weapon.c:159).
+                        let (die, enchant, skill_hit, skill_damage, hitbon) = if weapon {
                             let mut item = nethacked_data::create_item_record(
                                 nethacked_data::ItemKindId::DAGGER,
                                 nethacked_arena::ItemLocation::CarriedBy(world.player_id),
                                 nethacked_types::Buc::Uncursed,
                             );
                             item.enchantment = -5;
-                            world.wielded_item = Some(world.arena.spawn_item(item));
+                            let worn_id = world.arena.spawn_item(item);
+                            world.set_uwep(Some(worn_id));
                             world
                                 .hero
                                 .skills
                                 .skills
-                                .insert(SkillClass::Dagger, SkillLevel::Expert);
+                                .insert(Skill::Dagger, SkillLevel::Expert);
                             // Owned ant-sized identity selects d4 despite
                             // display rename to red dragon (large uses d3).
-                            (4, -5, 3, 2)
+                            (4, -5, 3, 2, 2)
                         } else {
-                            (2, 0, 1, 0)
+                            (2, 0, 1, 1, 0)
                         };
                         world.rng = SeedableRng::seed_from_u64(37);
                         let mut expected_rng = world.rng.clone();
@@ -124,14 +126,17 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         // exercise(A_DEX) each draw rn2(19).
                         let _ = expected_rng.random_range(0..19u32);
                         let roll = expected_rng.random_range(1..=20u32);
-                        world.arena.actors.get_mut(target).unwrap().ac =
-                            roll as i32 - (1 + 3 + enchant + skill_hit + abon) + i32::from(hit);
+                        world.arena.actors.get_mut(target).unwrap().ac = roll as i32
+                            - (1 + 3 + enchant + skill_hit + abon + hitbon)
+                            + i32::from(hit);
                         let damage = if hit {
                             let _ = expected_rng.random_range(0..19u32);
-                            Some(
-                                (expected_rng.random_range(1..=die) + enchant + skill_damage + dbon)
-                                    .max(1) as u32,
-                            )
+                            // dmgval clamps a negative enchantment's die at 0
+                            // (weapon.c:299-301); 0 skips the bonuses
+                            // (uhitm.c:1806) and becomes 1 (uhitm.c:1812).
+                            let roll = expected_rng.random_range(1..=die) + enchant;
+                            let bonus = if roll > 0 { skill_damage + dbon } else { 0 };
+                            Some((roll + bonus).max(1) as u32)
                         } else {
                             None
                         };
@@ -197,6 +202,9 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
 fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     let (mut world, target) = world(true);
     world.progress.attr_base[0] = 125;
+    // Unskilled bare hands: no skill bonus either (weapon.c:1698).
+    let skills = &mut world.hero.skills.skills;
+    skills.insert(Skill::BareHanded, SkillLevel::Unskilled);
     world.hero.polymorph = Some(nethacked_types::PolymorphForm {
         monster_id: 1,
         hp: 20,

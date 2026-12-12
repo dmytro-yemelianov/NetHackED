@@ -6,9 +6,7 @@ use std::path::Path;
 use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy};
 use nethacked_data::ruleset::{ArmorDef, QuestDef, StartingItem};
 use nethacked_data::{AiBehavior, MonsterSize, MonsterSound, RaceId, WandDir};
-use nethacked_types::{
-    Alignment, Attack, Intrinsics, ItemClass, MonsterAbility, SkillClass, SkillLevel,
-};
+use nethacked_types::{Alignment, Attack, Intrinsics, ItemClass, MonsterAbility};
 use serde::{Deserialize, Serialize};
 
 use crate::PackError;
@@ -142,8 +140,14 @@ pub struct ItemPatch {
     /// C `oc_delay` override; explicit zero disables a base definition's delay.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub oc_delay: Option<u32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub worn_property: Option<nethacked_data::items::WornProperty>,
+    /// C `oc_oprop`; the pack key is `worn_property` (`oprop` is read too).
+    #[serde(
+        rename = "worn_property",
+        alias = "oprop",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub oprop: Option<nethacked_data::Prop>,
     /// Explicitly clear inherited worn metadata; combining with a value is rejected.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub clear_worn_property: bool,
@@ -186,8 +190,6 @@ pub struct RolePatch {
     pub default_alignment: Option<Alignment>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub starting_items: Option<Vec<StartingItem>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub skills: Option<Vec<(SkillClass, SkillLevel)>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pantheon: Option<[String; 3]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

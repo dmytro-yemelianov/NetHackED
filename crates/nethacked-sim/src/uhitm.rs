@@ -1,0 +1,412 @@
+//! The hero's melee (C `uhitm.c`).
+
+use nethacked_arena::{ActorId, ActorRecord, ItemId};
+use nethacked_core::ac::ArmorSlot;
+use nethacked_core::combat::{
+    attack_hits, ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
+    to_hit_value,
+};
+use nethacked_types::{ArtifactKind, ItemClass, Skill};
+use rand::RngCore;
+
+use crate::attributes::Attr;
+use crate::events::GameEvent;
+use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target, WeaponObj};
+use crate::world::SimulationWorld;
+
+mod weapon_hit;
+
+/// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Hmon {
+    /// `HMON_MELEE`: hand-to-hand.
+    Melee,
+    /// `HMON_THROWN`: thrown or fired.
+    Thrown,
+}
+
+/// C `struct _hitmon_data`: the fields of a hit the engine has.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct HitData {
+    pub(crate) dmg: i32,
+    pub(crate) thrown: Hmon,
+    /// C `gt.twohits` of a melee hit: 1 for the first of two, 2 for the
+    /// second, 0 for a single hit.
+    pub(crate) twohits: u8,
+    pub(crate) use_weapon_skill: bool,
+    pub(crate) train_weapon_skill: bool,
+    pub(crate) get_dmg_bonus: bool,
+}
+
+impl HitData {
+    pub(crate) fn new(thrown: Hmon, twohits: u8) -> Self {
+        HitData {
+            dmg: 0,
+            thrown,
+            twohits: if thrown == Hmon::Melee { twohits } else { 0 },
+            use_weapon_skill: false,
+            train_weapon_skill: false,
+            get_dmg_bonus: true,
+        }
+    }
+}
+
+impl SimulationWorld {
+    pub(crate) fn resolve_combat(
+        &mut self,
+        attacker_id: ActorId,
+        defender_id: ActorId,
+    ) -> Vec<GameEvent> {
+        if attacker_id != self.player_id {
+            return self.resolve_monster_attacks(attacker_id, defender_id).0;
+        }
+        let mut events = Vec::new();
+        // C do_attack (uhitm.c:536-537), which runs before hitum
+        if self.worn().twoweap() && !self.can_twoweapon(&mut events) {
+            self.untwoweapon(&mut events);
+        }
+        self.hitum(defender_id, &mut events);
+        events
+    }
+
+    /// The hero's weapon attack: one hit, or two with two weapons (or a
+    /// martial artist's double punch). Returns whether `mon` lives. Not
+    /// modelled: Cleaver's `hitum_cleave` (M7, cluster U-20);
+    /// `mon_maybe_unparalyze` (M7-35); `passive`, the target's passive
+    /// response (cluster U-20, unassigned); `go.override_confirmation`
+    /// (Stormbringer, M7).
+    // C: uhitm.c hitum
+    fn hitum(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let secondwep = if self.worn().twoweap() {
+            self.uswapwep()
+        } else {
+            None
+        };
+        let twohits = if self.uwep().is_some() {
+            self.worn().twoweap()
+        } else {
+            self.double_punch()
+        };
+        let Some(at) = self.arena.actors.get(mon).map(|a| a.coord) else {
+            return false;
+        };
+        let uwep = self.uwep();
+        let mut malive = self.hitum_one(mon, (uwep, uwep), u8::from(twohits), events);
+        // second passive counter-attack only occurs if second attack hits
+        let still_there = || self.actor_at(at) == Some(mon);
+        if twohits && malive && still_there() && !self.hero_helpless() && self.ending.game.is_none()
+        {
+            // C rolls the second to-hit with uswapwep, two weapons or not
+            let roll = self.uswapwep();
+            malive = self.hitum_one(mon, (roll, secondwep), 2, events);
+        }
+        malive
+    }
+
+    /// One of `hitum`'s attacks: the to-hit roll with `roll`, then
+    /// `known_hitum` with `weapon`. Only the first exercises Dex.
+    // C: uhitm.c hitum
+    fn hitum_one(
+        &mut self,
+        mon: ActorId,
+        (roll, weapon): (Option<ItemId>, Option<ItemId>),
+        twohits: u8,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let Some(attacker) = self.arena.actors.get(self.player_id).cloned() else {
+            return false;
+        };
+        let Some(defender) = self.arena.actors.get(mon).cloned() else {
+            return false;
+        };
+        let roll = roll.and_then(|id| self.weapon_obj(id));
+        let weapon = weapon.and_then(|id| self.weapon_obj(id));
+        let target = self.weapon_target(&defender);
+        let target_ac = self.defender_ac(mon, &defender);
+        let tmp = self.find_roll_to_hit(attacker.level, target_ac, roll.as_ref(), &target);
+        let dieroll = self.rnd(20);
+        // not modelled: u.uswallow's sure hit (M5)
+        let mhit = attack_hits(dieroll, tmp);
+        if mhit && twohits < 2 {
+            self.exercise(Attr::Dex, true, events);
+        }
+        let hit = (self.player_id, &attacker, mon, &defender);
+        self.known_hitum(hit, weapon.as_ref(), &target, mhit, twohits, events)
+    }
+
+    /// The outcome of a rolled attack: a miss, or the hit's damage.
+    /// Returns whether the target lives. Not modelled: the conduct's
+    /// `weaphit` (M4), the 1 in 25 flight of a badly hurt target
+    /// (`monflee`, M5-22) and a long worm's cut (`cutworm`, cluster U-08).
+    // C: uhitm.c known_hitum
+    fn known_hitum(
+        &mut self,
+        (attacker_id, attacker, defender_id, defender): (
+            ActorId,
+            &ActorRecord,
+            ActorId,
+            &ActorRecord,
+        ),
+        weapon: Option<&WeaponObj>,
+        mon: &Target,
+        mhit: bool,
+        twohits: u8,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if !mhit {
+            self.push_miss(attacker_id, attacker, defender_id, defender, events);
+            // C missum (uhitm.c:5212-5213): `wakeup(mdef, TRUE)` -> setmangry.
+            self.setmangry(defender_id, events);
+            return true;
+        }
+        let damage = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
+        let artifact = weapon.and_then(|w| self.artifact_of(w.id));
+        let hit = (attacker_id, attacker, defender_id, defender);
+        !self.hero_lands_melee(hit, damage, artifact, events)
+    }
+
+    /// Bare hands at Skilled or better strike twice, sometimes.
+    // C: uhitm.c double_punch
+    fn double_punch(&mut self) -> bool {
+        use nethacked_types::SkillLevel;
+        let skl_lvl = self.hero.skills.level(Skill::BareHanded);
+        if self.uwep().is_none()
+            && self.worn_in(ArmorSlot::Shield).is_none()
+            && skl_lvl > SkillLevel::Basic
+        {
+            let over = skl_lvl as i32 - SkillLevel::Basic as i32;
+            return over > self.rn2(5) as i32;
+        }
+        false
+    }
+
+    /// The hero's to-hit value against `mon` with `weapon` (`None`: bare
+    /// hands): C's base terms the core has (`to_hit_value`, `abon`), the
+    /// rings of increase accuracy (`u.uhitinc`), then `hitval` and
+    /// `weapon_hit_bonus` for the weapon attack. The other terms are
+    /// listed at `to_hit_value`.
+    // C: uhitm.c find_roll_to_hit
+    fn find_roll_to_hit(
+        &self,
+        level: u32,
+        target_ac: i32,
+        weapon: Option<&WeaponObj>,
+        mon: &Target,
+    ) -> i32 {
+        let mut tmp = to_hit_value(level as i32, self.player_luck, 0, 0, target_ac)
+            .saturating_add(self.hero_attribute_hit_bonus(level))
+            .saturating_add(self.progress.uhitinc);
+        if let Some(w) = weapon {
+            tmp += self.hitval(w, mon);
+        }
+        tmp + self.weapon_hit_bonus(weapon)
+    }
+
+    /// The damage of a landed hit, with the skill's bonus and practice.
+    /// Not modelled: poisoned weapons (`hmon_hitmon_poison`, U-61);
+    /// `shade_miss`'s message (M7); jousting and the stagger (M7).
+    // C: uhitm.c hmon_hitmon (the damage)
+    pub(crate) fn hmon_hitmon(
+        &mut self,
+        obj: Option<&WeaponObj>,
+        mon: &Target,
+        thrown: Hmon,
+        twohits: u8,
+        events: &mut Vec<GameEvent>,
+    ) -> u32 {
+        let mut hmd = HitData::new(thrown, twohits);
+        self.hmon_hitmon_do_hit(&mut hmd, obj, mon, events);
+        if hmd.dmg > 0 {
+            self.hmon_hitmon_dmg_recalc(&mut hmd, obj, events);
+        }
+        if hmd.dmg < 1 {
+            hmd.dmg = i32::from(hmd.get_dmg_bonus && !mon.shade);
+        }
+        hmd.dmg as u32
+    }
+
+    // C: uhitm.c hmon_hitmon_do_hit
+    fn hmon_hitmon_do_hit(
+        &mut self,
+        hmd: &mut HitData,
+        obj: Option<&WeaponObj>,
+        mon: &Target,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let Some(obj) = obj else {
+            self.hmon_hitmon_barehands(hmd);
+            return;
+        };
+        let weapon_class = matches!(obj.class, ItemClass::Weapon | ItemClass::Gem);
+        if weapon_class || is_weptool(obj.class, obj.skill) {
+            self.hmon_hitmon_weapon(hmd, obj, mon, events);
+        } else {
+            // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
+            // (C's weight-based damage of a non-weapon, M4); the engine
+            // rolls the item's die, else rnd(2).
+            let die = if mon.big { obj.ldam } else { obj.sdam };
+            let die = if die == 0 { 2 } else { die };
+            hmd.dmg = self.rnd(die) as i32;
+        }
+    }
+
+    /// Not modelled: a shade takes no damage (M7); `special_dmgval`,
+    /// blessed gloves' and silver rings' extra damage (M3: K1's list
+    /// leaves it out, and silver needs the material, an extraction).
+    // C: uhitm.c hmon_hitmon_barehands
+    fn hmon_hitmon_barehands(&mut self, hmd: &mut HitData) {
+        hmd.dmg = self.rnd(if self.martial_bonus() { 4 } else { 2 }) as i32;
+        hmd.use_weapon_skill = true;
+        hmd.train_weapon_skill = hmd.dmg > 1;
+    }
+
+    /// The ring, Str and skill bonuses of a hit, and its practice: every
+    /// hit that gets a bonus takes `u.udaminc` (the rings of increase
+    /// damage) whole; each of two hits gets 3/4 of the Str bonus, a
+    /// two-handed melee hit 3/2, and fired ammunition none.
+    // C: uhitm.c hmon_hitmon_dmg_recalc
+    pub(crate) fn hmon_hitmon_dmg_recalc(
+        &mut self,
+        hmd: &mut HitData,
+        obj: Option<&WeaponObj>,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let mut dmgbonus = 0;
+        let uwep = self.uwep().and_then(|id| self.weapon_obj(id));
+        let launched = obj.is_some_and(|o| ammo_and_launcher(o, uwep.as_ref()));
+        if hmd.get_dmg_bonus {
+            // for dual attacks, udaminc applies to both, and two-handed
+            // weapons use it as-is
+            dmgbonus = self.progress.udaminc;
+            // throwing using a propellor gets an increase-damage bonus
+            // but not a strength one; other attacks get both
+            if hmd.thrown != Hmon::Thrown || !launched {
+                let mut strbonus = self.hero_strength_damage_bonus();
+                let absbonus = strbonus.abs();
+                if hmd.twohits != 0 {
+                    strbonus = ((3 * absbonus + 2) / 4) * strbonus.signum();
+                } else if hmd.thrown == Hmon::Melee && uwep.as_ref().is_some_and(|w| w.bimanual) {
+                    strbonus = ((3 * absbonus + 1) / 2) * strbonus.signum();
+                }
+                dmgbonus += strbonus;
+            }
+        }
+        if hmd.use_weapon_skill {
+            let skillwep = if obj.is_some_and(|o| is_ammo(o.class, o.skill)) && launched {
+                uwep.as_ref()
+            } else {
+                obj
+            };
+            dmgbonus += self.weapon_dam_bonus(skillwep);
+            // [this assumes that `!thrown' implies wielded...]
+            if hmd.train_weapon_skill {
+                let wtype = if hmd.thrown == Hmon::Thrown {
+                    weapon_type(skillwep)
+                } else {
+                    self.uwep_skill_type()
+                };
+                self.use_skill(wtype, 1, events);
+            }
+        }
+        hmd.dmg += dmgbonus;
+        // don't let penalty, if bonus is negative, turn a hit into a miss
+        if hmd.dmg < 1 {
+            hmd.dmg = 1;
+        }
+    }
+
+    /// The signature artifact of `id` (by its name).
+    fn artifact_of(&self, id: ItemId) -> Option<ArtifactKind> {
+        let w = self.arena.items.get(id)?;
+        match w.name.to_lowercase().as_str() {
+            "excalibur" => Some(ArtifactKind::Excalibur),
+            "vorpal blade" => Some(ArtifactKind::VorpalBlade),
+            "mjollnir" => Some(ArtifactKind::Mjollnir),
+            "magicbane" => Some(ArtifactKind::Magicbane),
+            "the eye of the aethiopica" | "eye of the aethiopica" => {
+                Some(ArtifactKind::EyeOfTheAethiopica)
+            }
+            _ => None,
+        }
+    }
+
+    /// C `abon()` for an ordinary hero. C's form branch needs adj_lev and a
+    /// separate form-level term; leave that partial path unchanged rather
+    /// than applying human bonuses.
+    fn hero_attribute_hit_bonus(&self, level: u32) -> i32 {
+        if self.hero.polymorph.is_some() {
+            return 0;
+        }
+        ordinary_hero_attribute_hit_bonus(self.acurr(Attr::Str), self.acurr(Attr::Dex), level)
+    }
+
+    /// C `dbon()`, which returns zero while polymorphed.
+    fn hero_strength_damage_bonus(&self) -> i32 {
+        if self.hero.polymorph.is_some() {
+            return 0;
+        }
+        ordinary_hero_strength_damage_bonus(self.acurr(Attr::Str))
+    }
+
+    /// A landed hero hit: the artifact's damage, the vorpal blade's
+    /// beheading, the damage and the target's waking.
+    fn hero_lands_melee(
+        &mut self,
+        (attacker_id, attacker, defender_id, defender): (
+            ActorId,
+            &ActorRecord,
+            ActorId,
+            &ActorRecord,
+        ),
+        damage: u32,
+        artifact: Option<ArtifactKind>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let is_demon_or_undead = self
+            .ruleset
+            .monster_for_actor(defender)
+            .map(|m| m.is_demon_or_undead())
+            .unwrap_or_else(|| {
+                if defender.species.is_some() {
+                    return false;
+                }
+                let lower = defender.name.to_lowercase();
+                lower.contains("demon")
+                    || lower.contains("lich")
+                    || lower.contains("vampire")
+                    || lower.contains("zombie")
+                    || lower.contains("skeleton")
+            });
+
+        let mut final_damage = damage;
+        if let Some(art) = artifact {
+            final_damage = nethacked_core::artifacts_wands::resolve_artifact_damage(
+                art,
+                final_damage,
+                is_demon_or_undead,
+            );
+        }
+
+        let decap = artifact == Some(ArtifactKind::VorpalBlade) && (self.rng.next_u32() % 20) == 0;
+        if decap {
+            events.push(GameEvent::LogMessage {
+                text: nethacked_i18n::Messages::vorpal_decapitate(&defender.name, self.locale),
+            });
+        }
+        let lethal = self.land_hit(
+            attacker_id,
+            attacker,
+            defender_id,
+            defender,
+            final_damage,
+            decap,
+            events,
+        );
+        // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
+        // with `wakeup(mon, TRUE)` -> setmangry.
+        if !lethal {
+            self.setmangry(defender_id, events);
+        }
+        lethal
+    }
+}

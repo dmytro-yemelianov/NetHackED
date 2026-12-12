@@ -5,6 +5,7 @@ use nethacked_i18n::Messages;
 use nethacked_sim::{EndHow, GameEnd, SimulationWorld};
 use nethacked_types::{Alignment, Locale};
 
+use crate::arms::skill_lines;
 use crate::endpages::{
     attributes_page, conduct_page, genocided, genocided_page, overview_page, vanquished_page,
 };
@@ -36,6 +37,7 @@ impl AgentSession {
         out.extend(attributes_page(w, end));
         out.push(String::new());
         out.extend(spells(w));
+        out.extend(skills(w));
         out.extend(conduct_page(w));
         out.push(String::new());
         out.extend(overview_page(w, end));
@@ -104,6 +106,20 @@ fn spells(w: &SimulationWorld) -> Vec<String> {
     }
     let none = Messages::dump_heading("no_spells", w.locale);
     vec![none.into(), String::new()]
+}
+
+// C: weapon.c show_skills: "Skills:", then add_skills_to_menu(win, FALSE,
+// FALSE) as the dump window writes a menu (windows.c dump_add_menu: " %s"
+// per line) and dump_end_menu("")'s blank line.
+fn skills(w: &SimulationWorld) -> Vec<String> {
+    let mut out = vec![Messages::skills_heading(w.locale).to_string()];
+    out.extend(
+        skill_lines(w, false)
+            .into_iter()
+            .map(|l| format!(" {}", l.text)),
+    );
+    out.push(String::new());
+    out
 }
 
 fn or_none(page: Vec<String>, none: bool, key: &str, loc: Locale) -> Vec<String> {

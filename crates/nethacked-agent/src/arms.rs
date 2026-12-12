@@ -5,20 +5,29 @@
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
 
-use nethacked_core::ac::ArmorSlot;
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::magic::SpellKind;
+use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Coord, Direction, Tile};
+use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
 use crate::command::{
     ask_direction, inventory_letter, refuse, Answer, Command, MenuItem, MenuMode, Plan, Prompt,
     PromptKind, Reply,
 };
-use crate::filters::{self, is_worn, worn_stuff};
-use crate::getobj::{ask_item, carried_ids, Answers, Fit, ItemPick, ItemQuery};
+use crate::filters::{self, is_worn, otyp, worn_stuff};
+use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
 use crate::session::AgentSession;
+
+mod enhance;
+mod m3;
+mod remarm;
+mod weapons;
+mod worn;
+
+pub(crate) use enhance::skill_lines;
+pub(crate) use weapons::fired;
 
 type Arm = Result<Plan, Reply>;
 
@@ -42,7 +51,8 @@ impl AgentSession {
             Command::Offer => self.offer(answers),
             Command::Quiver => self.quiver(answers),
             Command::Engrave => self.engrave(answers),
-            Command::Fire => toward(w, "fire", "", answers, |_, d| ActionAst::Fire(d)),
+            Command::Fire => self.fire(answers),
+            Command::Throw => self.throw(answers),
             Command::Kick => toward(w, "kick", "", answers, |c, _| ActionAst::Kick(c)),
             Command::Open => toward(w, "open", never_mind, answers, |c, _| {
                 ActionAst::OpenDoor(c)
@@ -52,29 +62,15 @@ impl AgentSession {
             Command::Pray => pray(w, answers),
             Command::Cast => cast(w, answers),
             Command::Ride => ride(w, answers),
-            _ => Err(refuse(Messages::not_implemented(w.locale))),
+            cmd => self.m3_arm(cmd, answers),
         }
     }
 
     /// C `getobj` for a query whose `-` mimes: the carried index picked.
     fn pick(&self, cmd: &str, q: &ItemQuery, answers: &mut Answers) -> Result<usize, Reply> {
         match ask_item(self, cmd, q, answers)? {
-            ItemPick::Index(index) => Ok(index),
+            ItemPick::Index(index) | ItemPick::Count(index, _) => Ok(index),
             ItemPick::Hands => Err(refuse("")),
-        }
-    }
-
-    // C: wield.c dowield -> ready_weapon
-    fn wield(&self, answers: &mut Answers) -> Arm {
-        let w = self.world();
-        match ask_item(self, "wield", &filters::WIELD, answers)? {
-            ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Wield(index))),
-            // Emptying the hands has no ActionAst.
-            ItemPick::Hands if w.wielded_item.is_some() => Err(refuse("")),
-            ItemPick::Hands => {
-                let gloves = w.equipment.worn(ArmorSlot::Gloves).is_some();
-                Err(refuse(Messages::already_empty_handed(gloves, w.locale)))
-            }
         }
     }
 
@@ -97,21 +93,44 @@ impl AgentSession {
         Ok(Plan::Act(ActionAst::Eat(index)))
     }
 
-    // C: do_wear.c dowear, doputon -> accessory_or_armor_on
+    // C: do_wear.c dowear, doputon -> accessory_or_armor_on. A ring goes
+    // to `PutOn`, with C's hand question when both ring fingers are free;
+    // `W` sends the rest to `Wear`, `P` to `PutOn`.
     fn put_on(&self, cmd: &str, q: &ItemQuery, answers: &mut Answers) -> Arm {
-        let index = self.pick(cmd, q, answers)?;
         let w = self.world();
-        if is_worn(w, carried_ids(w)[index]) {
+        if let Some(full) = m3::all_slots_full(w, cmd) {
+            return Err(refuse(full));
+        }
+        let index = self.pick(cmd, q, answers)?;
+        let id = carried_ids(w)[index];
+        let ring = carried(w, index).is_some_and(|i| i.class == ItemClass::Ring)
+            || otyp(w, id) == Some(K::MEAT_RING);
+        if is_worn(w, id) {
             return Err(refuse(Messages::already_wearing_that(w.locale)));
+        }
+        let worn = w.worn();
+        let (left, right) = (worn.slot(WornMask::W_RINGL), worn.slot(WornMask::W_RINGR));
+        if ring && left.is_none() && right.is_none() {
+            let hand = Some(m3::ring_hand(cmd, w.locale, answers)?);
+            return Ok(Plan::Act(ActionAst::PutOn { item: index, hand }));
+        }
+        if ring || cmd == "puton" {
+            return Ok(Plan::Act(ActionAst::PutOn {
+                item: index,
+                hand: None,
+            }));
         }
         Ok(Plan::Act(ActionAst::Wear(index)))
     }
 
-    // C: do_wear.c dotakeoff, doremring -> armor_or_accessory_off
+    // C: do_wear.c dotakeoff, doremring -> armor_or_accessory_off. C asks
+    // only when not exactly one armor piece (`T`) or accessory (`R`) is
+    // worn (count_worn_stuff).
     fn take_off(&self, accessory: bool, answers: &mut Answers) -> Arm {
         let w = self.world();
         let (armor, accessories) = worn_stuff(w);
         if armor.is_empty() && accessories.is_empty() {
+            // not modelled: uskin, "The dragon scales are merged with your skin!" (M7)
             return Err(refuse(if accessory {
                 Messages::not_wearing_accessories(w.locale)
             } else {
@@ -130,7 +149,25 @@ impl AgentSession {
         if !is_worn(w, ids[index]) {
             return Err(refuse(Messages::not_wearing_that(w.locale)));
         }
-        Ok(Plan::Act(ActionAst::Remove(index)))
+        match accessory {
+            true => Ok(Plan::Act(ActionAst::Remove(index))),
+            false => Ok(Plan::Act(ActionAst::TakeOff(index))),
+        }
+    }
+
+    /// `,`: C `lift_object`'s "Continue?" before a lift that would strain
+    /// the hero more ([`SimulationWorld::pickup_question`]); `n` and `q`
+    /// lift nothing and take no time. Not modelled: the menu of several
+    /// floor objects (M4), where `n` skips one and `q` stops.
+    // C: pickup.c lift_object
+    pub(crate) fn pickup(&self, answers: &mut Answers) -> Arm {
+        let Some(question) = self.world().pickup_question() else {
+            return Ok(Plan::Act(ActionAst::PickUp));
+        };
+        match weapons::ynq("pickup", question, answers)? {
+            'y' => Ok(Plan::Act(ActionAst::PickUp)),
+            _ => Ok(Plan::Show(Vec::new())),
+        }
     }
 
     // C: pray.c dosacrifice (floor corpses are not offered)
@@ -145,31 +182,6 @@ impl AgentSession {
         }
         let index = self.pick("offer", &filters::OFFER, answers)?;
         Ok(Plan::Act(ActionAst::Sacrifice(index)))
-    }
-
-    // C: wield.c dowieldquiver -> doquiver_core("ready")
-    fn quiver(&self, answers: &mut Answers) -> Arm {
-        let w = self.world();
-        let ids = carried_ids(w);
-        if ids.is_empty() {
-            return Err(refuse(Messages::nothing_to_ready(w.locale)));
-        }
-        let quivered = w.hero.quivered_item.is_some();
-        let hands = if quivered {
-            Fit::Suggest
-        } else {
-            Fit::Downplay
-        };
-        let q = ItemQuery {
-            hands,
-            ..filters::READY
-        };
-        match ask_item(self, "quiver", &q, answers)? {
-            ItemPick::Index(index) => Ok(Plan::Act(ActionAst::Quiver(ids[index]))),
-            // Emptying the quiver has no ActionAst.
-            ItemPick::Hands if quivered => Err(refuse("")),
-            ItemPick::Hands => Err(refuse(Messages::no_ammo_readied_already(w.locale))),
-        }
     }
 
     // C: engrave.c doengrave. Every stylus writes in the dust: the medium of
@@ -236,8 +248,6 @@ fn at_self(w: &SimulationWorld, cmd: &str, dir: Direction) -> Option<Reply> {
     match cmd {
         // C: dokick.c dokick
         "kick" if level => Some(refuse("")),
-        // C: dothrow.c throw_obj
-        "fire" if dir == Direction::None => Some(refuse(Messages::throw_at_yourself(loc))),
         // C: lock.c doclose
         "close" if level => Some(refuse(Messages::you_are_in_the_way(loc))),
         _ => None,

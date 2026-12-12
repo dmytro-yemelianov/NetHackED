@@ -2,7 +2,7 @@ import { term, pixel } from './env.js';
 import { state, loadScreen } from './state.js';
 import { COLS, ROWS, STR, ROLES, ROLE } from './strings.js';
 import { esc, pad } from './util.js';
-import { menuLines } from './prompt.js';
+import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
@@ -41,7 +41,7 @@ function cellLine(row, y) {
 function cellRole(cell) {
   const [ch, kind, color] = cell;
   if (kind === 'Hero') return ROLE.hero;
-  if (kind === 'Monster') return ROLE.monster;
+  if (kind === 'Monster' || kind === 'Warning') return ROLE.monster;
   if (kind === 'Remembered') return ROLE.dim;
   if (kind === 'Object') return ch === '$' ? ROLE.gold : ROLE.item;
   if (kind === 'Trap') return ROLE.accent;
@@ -59,8 +59,12 @@ export function statusLines() {
   return [state.packLabel ? `${l1}  [${state.packLabel}]` : l1, l2];
 }
 
+// Menu rows drawn as headings: row index -> first column of the window.
+let headings = new Map();
+
 export function draw() {
   const lines = [];
+  headings = new Map();
   if (state.mode === 'pick') {
     lines.push(...pickScreen());
   } else {
@@ -74,6 +78,7 @@ export function draw() {
       // Right-aligned overlay window, like NetHack's menus.
       const width = Math.min(COLS, Math.max(...win.map((l) => l.length)) + 2);
       const left = COLS - width;
+      menuHeadings().forEach((i) => headings.set(i + 1, left));
       win.slice(0, 22).forEach((l, i) => {
         const row = i + 1;
         lines[row] = lines[row].slice(0, left) + pad(' ' + l).slice(0, width);
@@ -85,7 +90,11 @@ export function draw() {
   if (pixel) drawPixel(lines.slice(0, ROWS), mapShown);
   term.innerHTML = lines
     .slice(0, ROWS)
-    .map((l, i) => (mapShown && i >= 1 && i <= 21 ? cellLine(state.screen[i - 1], i - 1) : esc(l)))
+    .map((l, i) => {
+      if (mapShown && i >= 1 && i <= 21) return cellLine(state.screen[i - 1], i - 1);
+      const at = headings.get(i);
+      return at === undefined ? esc(l) : `${esc(l.slice(0, at))}<span class="c-head">${esc(l.slice(at))}</span>`;
+    })
     .join('\n');
   fit();
 }
@@ -120,6 +129,8 @@ export function drawPixel(lines, mapShown) {
         r = row === 1 ? ROLE.message : row === 2 ? ROLE.accent : ROLE.text;
       } else if (row === 0) {
         r = ROLE.message;
+      } else if (headings.has(row) && col >= headings.get(row)) {
+        r = ROLE.accent;
       } else if (row <= 21 && mapShown) {
         r = cellRole(state.screen[row - 1][col]);
       } else if (row === 22 && state.packLabel && line.indexOf(`[${state.packLabel}]`) >= 0 && col >= line.indexOf(`[${state.packLabel}]`)) {
