@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use nethacked_arena::ItemId;
-use nethacked_data::{objclass_of, ItemKindId as K, WandDir};
+use nethacked_data::ItemKindId as K;
 use nethacked_types::generated::grammar::CANDY_WRAPPERS;
 use nethacked_types::{Buc, ItemClass};
 
@@ -12,9 +12,6 @@ use super::kinds::{is_multigen, is_pudding};
 use super::species::TinForce;
 use super::Birthplace;
 use crate::world::SimulationWorld;
-
-/// C `NODIR` (objclass.h): the wand or spell needs no direction.
-const NODIR: u8 = 1;
 
 impl SimulationWorld {
     /// C `mksobj_init(&obj, artif)`: the random state by class, then
@@ -349,28 +346,17 @@ impl SimulationWorld {
 
     // C: mkobj.c mksobj_init
     fn init_wand(&mut self, id: ItemId, otyp: Option<K>) {
+        let def = self.ruleset.item(&self.arena.items[id].name);
+        let nodir = def.is_some_and(|d| self.wand_is_nodir(d));
         let spe = match otyp {
             Some(K::WAN_WISHING) => 1,
             Some(K::WAN_STASIS) => self.rn1(4, 3),
-            _ if self.wand_is_nodir(id, otyp) => self.rn1(5, 11),
+            _ if nodir => self.rn1(5, 11),
             _ => self.rn1(5, 4),
         };
         self.set_spe(id, spe);
         self.blessorcurse(id, 17);
         self.arena.items[id].recharged = 0;
-    }
-
-    /// C `objects[otyp].oc_dir == NODIR`. The wand of nothing's direction is
-    /// drawn for each game.
-    fn wand_is_nodir(&self, id: ItemId, otyp: Option<K>) -> bool {
-        match otyp {
-            Some(K::WAN_NOTHING) => self.wan_nothing_dir() == NODIR,
-            Some(o) => objclass_of(o).dir == NODIR,
-            None => {
-                let def = self.ruleset.item(&self.arena.items[id].name);
-                def.is_some_and(|d| d.wand_dir == Some(WandDir::NoDir))
-            }
-        }
     }
 
     // C: mkobj.c mksobj_init

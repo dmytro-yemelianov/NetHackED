@@ -12,6 +12,7 @@ use nethacked_core::genocide::is_genocided;
 use nethacked_data::corpses::{undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation};
 use nethacked_data::generation::rndmonst_adj;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
+use nethacked_data::object_tables::GROWNUPS;
 use nethacked_data::ruleset::role_monster;
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSize, MonsterSpeciesId as M};
 use nethacked_types::generated::grammar::TINTXTS;
@@ -48,6 +49,22 @@ pub enum TinForce {
     /// An index of `tintxts[]`.
     Variety(i8),
     // not modelled: HEALTHY_TIN, a health food shop's tin (M5)
+}
+
+/// C `little_to_big(m)`: what `m` grows up to, one step; itself if it is
+/// little of no row of `grownups[][2]`.
+// C: mondata.c little_to_big
+pub fn little_to_big(m: M) -> M {
+    let row = GROWNUPS.iter().find(|(little, _)| *little == m);
+    row.map_or(m, |(_, big)| *big)
+}
+
+/// C `big_to_little(m)`: what `m` grew up from, by the first row that ends
+/// in it (an orc-captain's is the orc); itself if none does.
+// C: mondata.c big_to_little
+pub fn big_to_little(m: M) -> M {
+    let row = GROWNUPS.iter().find(|(_, big)| *big == m);
+    row.map_or(m, |(little, _)| *little)
 }
 
 impl SimulationWorld {
@@ -113,8 +130,14 @@ impl SimulationWorld {
         flags.iter().any(|f| f == "nocorpse")
     }
 
-    /// C `mvitals[m].mvflags & G_GONE`. Not modelled: extinction (M5).
+    /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct. Not modelled:
+    /// extinction (M5).
     pub(super) fn is_gone(&self, m: Mndx) -> bool {
+        self.is_genod(m)
+    }
+
+    /// C `mvitals[m].mvflags & G_GENOD`.
+    fn is_genod(&self, m: Mndx) -> bool {
         let d = &self.ruleset.monsters[m];
         is_genocided(&self.genocide_registry, &d.name, d.glyph)
     }
@@ -171,13 +194,11 @@ impl SimulationWorld {
         }
     }
 
-    /// The seam of C's `little_to_big` and `big_to_little`.
-    /// Not modelled: `grownups[][2]` (mondata.c:1228), which no table holds
-    /// yet: every species is its own only form.
-    // C: mondata.c little_to_big
-    // C: mondata.c big_to_little
-    fn other_form(&self, m: Mndx) -> Mndx {
-        m
+    /// `m` under `form` ([`little_to_big`] or [`big_to_little`]); a pack's
+    /// own species, or one whose form the ruleset lacks, stays itself.
+    fn other_form(&self, m: Mndx, form: fn(M) -> M) -> Mndx {
+        let id = self.ruleset.monsters[m].id.map(form);
+        id.and_then(|i| self.species_index(i)).unwrap_or(m)
     }
 
     /// C `can_be_hatched(m)`: the species of an egg of `m`, if it lays any.
@@ -189,7 +210,7 @@ impl SimulationWorld {
             Some(M::SCORPIUS) => self.species_index(M::SCORPION).unwrap_or(m),
             _ => m,
         };
-        let m = self.other_form(m);
+        let m = self.other_form(m, little_to_big);
         let id = pm(self, m);
         if matches!(id, Some(M::KILLER_BEE | M::GARGOYLE)) {
             return Some(m);
@@ -203,11 +224,16 @@ impl SimulationWorld {
         (breeder || !adult).then_some(m)
     }
 
-    /// C `dead_species(m, egg)`: genocided, or for an egg its other form is.
+    /// C `dead_species(m, egg)`: genocided, or for an egg its little form is.
+    /// Extinction does not kill eggs.
     // C: mon.c dead_species
     pub(crate) fn dead_species(&self, m: Mndx, egg: bool) -> bool {
-        let alt = if egg { self.other_form(m) } else { m };
-        self.is_gone(m) || self.is_gone(alt)
+        let alt = if egg {
+            self.other_form(m, big_to_little)
+        } else {
+            m
+        };
+        self.is_genod(m) || self.is_genod(alt)
     }
 
     /// The gender C `mksobj` keeps in a corpse's, statue's or figurine's
@@ -364,3 +390,7 @@ impl SimulationWorld {
         r
     }
 }
+
+#[cfg(all(test, feature = "oracle"))]
+#[path = "species_tests.rs"]
+mod tests;
