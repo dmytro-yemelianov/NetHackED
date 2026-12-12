@@ -315,6 +315,40 @@ fn a_container_gives_what_she_can_carry() {
     assert!(15 + 10 * count < max && 15 + 10 * (count + 1) >= max);
 }
 
+// C: invent.c addinv_core0 (gl.loot_reset_justpicked), which only pickup.c
+// doloot sets; apply.c doapply (use_container of a carried sack)
+#[test]
+fn a_carried_container_adds_to_what_was_just_picked_up() {
+    let mut w = hero();
+    let sack = carry(&mut w, K::SACK, 1);
+    w.arena.items[sack].obj.pickup_prev = false;
+    let marked = |w: &SimulationWorld| -> Vec<String> {
+        let pack = w.invent().into_iter().map(|id| &w.arena.items[id]);
+        let marked = pack.filter(|item| item.obj.pickup_prev);
+        marked.map(|item| item.name.clone()).collect()
+    };
+    floor(&mut w, K::DAGGER, 1, HERE);
+    act(&mut w, ActionAst::PickUp);
+    assert_eq!(marked(&w), ["dagger"]);
+    for (kind, all) in [
+        (K::ARROW, &["dagger", "arrow"][..]),
+        (K::DART, &["dagger", "arrow", "dart"]),
+    ] {
+        let inside = floor(&mut w, kind, 1, HERE);
+        w.arena.items[inside].location = ItemLocation::InContainer(sack);
+        let take = ActionAst::TakeFromContainer {
+            container_index: 0,
+            item_index: 0,
+        };
+        act(&mut w, take);
+        assert_eq!(marked(&w), all);
+    }
+    // the next pick up starts anew
+    floor(&mut w, K::APPLE, 1, HERE);
+    act(&mut w, ActionAst::PickUp);
+    assert_eq!(marked(&w), ["apple"]);
+}
+
 // C: pickup.c fatal_corpse_mistake
 #[test]
 fn a_bare_hand_on_a_cockatrice_corpse_is_fatal() {

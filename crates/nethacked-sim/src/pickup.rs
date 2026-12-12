@@ -321,9 +321,6 @@ impl SimulationWorld {
     /// ended up in. Gold goes into the hero's purse (`addinv`).
     // C: pickup.c pick_obj, out_container
     pub(crate) fn take_in(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
-        if matches!(self.arena.items[obj].location, ItemLocation::InContainer(_)) {
-            self.reset_justpicked(); // C gl.loot_reset_justpicked
-        }
         // not modelled: addtobill, remote_burglary (M5), pick_pick (M5)
         let frozen = self.corpse_freeze_snapshot(obj);
         self.arena.items[obj].location = ItemLocation::Limbo;

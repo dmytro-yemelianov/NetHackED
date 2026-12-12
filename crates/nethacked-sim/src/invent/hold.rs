@@ -40,8 +40,8 @@ impl SimulationWorld {
     }
 
     /// Not modelled: `no_charge` and `picked_container` (M5), `other_obj`
-    /// (`!fixinv`, an option), `loot_reset_justpicked` (a container's command
-    /// resets them itself), an object that exploded (none has
+    /// (`!fixinv`, an option), `loot_reset_justpicked` (only `#loot` sets it,
+    /// which the engine does not have: M7), an object that exploded (none has
     /// `LOST_EXPLODING`) and `carry_obj_effects` (a cursed figurine's timer,
     /// M7).
     // C: invent.c addinv_core0
