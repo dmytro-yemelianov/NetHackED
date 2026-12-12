@@ -12,6 +12,23 @@ impl Messages {
         }
     }
 
+    /// C `drop` (do.c:767, 775): `You("drop %s.", doname(obj))`.
+    pub fn you_drop(doname: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You drop {doname}."),
+            Locale::Uk => format!("Ви викидаєте {doname}."),
+        }
+    }
+
+    /// An object picked up, by its `doname`. An engine line, not C's, whose
+    /// `pickup_prinv` shows the inventory line; it goes with K1 and K2.
+    pub fn you_pick_up(doname: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You pick up {doname}."),
+            Locale::Uk => format!("Ви підбираєте {doname}."),
+        }
+    }
+
     /// C `nh_timeout`, FAST runs out: `You_feel("yourself slow down%s.",
     /// Fast ? " a bit" : "")`.
     pub fn slow_down_timeout(still_fast: bool, locale: Locale) -> &'static str {

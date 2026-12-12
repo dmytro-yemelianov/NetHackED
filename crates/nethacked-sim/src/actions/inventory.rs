@@ -3,7 +3,8 @@
 use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{Prop, WornMask};
-use nethacked_types::Coord;
+use nethacked_i18n::Messages;
+use nethacked_types::{Coord, Tile};
 use rand::Rng;
 
 use crate::attributes::Attr;
@@ -82,8 +83,9 @@ impl SimulationWorld {
                     actor: self.player_id,
                     item: item_id,
                 });
+                let shown = self.doname_observe(item_id);
                 events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::pickup_item(&name, self.locale),
+                    text: Messages::you_pick_up(&shown, self.locale),
                 });
 
                 let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
@@ -125,16 +127,16 @@ impl SimulationWorld {
                 return events;
             }
             self.setnotworn(item_id);
+            let line = self.drop_line(item_id, player.coord);
             if let Some(item) = self.arena.items.get_mut(item_id) {
                 item.location = ItemLocation::Floor(player.coord);
-                let name = item.name.clone();
                 events.push(GameEvent::ItemDropped {
                     actor: self.player_id,
                     item: item_id,
                 });
-                events.push(GameEvent::LogMessage {
-                    text: format!("You drop the {name}."),
-                });
+                if let Some(text) = line {
+                    events.push(GameEvent::LogMessage { text });
+                }
                 self.encumber_msg(&mut events); // C: do.c dropz
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
@@ -145,6 +147,20 @@ impl SimulationWorld {
         }
 
         events
+    }
+
+    /// C `drop`'s "You drop <doname>.", which observes the object; none on
+    /// an altar (its flash says more) that the hero can reach.
+    // C: do.c drop
+    fn drop_line(&mut self, obj: nethacked_arena::ItemId, here: Coord) -> Option<String> {
+        // not modelled: u.uswallow, "You drop %s into %s." (M5)
+        let tile = self.level.get_tile(here);
+        let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
+        if altar && self.can_reach_floor() {
+            return None;
+        }
+        let name = self.doname_observe(obj);
+        Some(Messages::you_drop(&name, self.locale))
     }
 
     /// Builds the C `mbag_explodes` view of an arena item and its recursive
