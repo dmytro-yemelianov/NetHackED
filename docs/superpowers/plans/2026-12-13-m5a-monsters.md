@@ -335,7 +335,7 @@ Of `fill_ordinary_room` (mklev.c:939) only its monster is ported here; M4 ported
 - [ ] The order of the draws is C's (makemon.c:1147). The place, the species (tried again up to 50 times while the place is not good for it), the id, hit points, sex, attitude, the case of its class (disguise, sleep), the shape, the sleep of some in a new level, company, weapons, belongings, armor, `rn2(100)` for a saddle. The attitude draws before the disguise.
 - [ ] Births are counted before the monster exists, and a species whose limit is reached is gone: 9 Nazgul, 3 Erinyes (makemon.c:1550).
 - [ ] Company: `rnd(n)` divided by 4, 2 or 1 by the hero's level; a member for whom the peaceful draw succeeds is not made; each member is made next to the one before, with `MM_NOGRP`.
-- [ ] `next_ident` is the objects' counter (mkobj.c:509); the revival record's id, left over from M4, takes it too.
+- [ ] `next_ident` is the objects' counter (mkobj.c:509); the revival record's id, left over from M4, takes it too (finding F26).
 - [ ] All creation goes through it: `maybe_generate_rnd_mon`, the create monster wand, scroll and horn, the djinni, summoning, eggs, a new level, the first level. `spawn_monster_near` and `spawn_monster_by_name` stay for tests and staging and say so. The report lists every caller of `create_monster_record` left in product code.
 - [ ] The share of a room: one in three gets a monster, with `MM_NOGRP`, at a free place of the room. A giant spider also gets a web there (M6: mark it). The first level is filled after the world exists and before the kit, with `in_mklev` set. The placing of objects in rooms stays as it is (M6).
 - [ ] The line "... appears" with its "suddenly", "next to you" and "close by" (makemon.c:1492).
@@ -467,7 +467,7 @@ Every `walk-*`, `sleep-*`, `flee-*`, `items-*`, `shape-*`, `death-*` and `pet-*`
 ### Tasks A1, A2, T3, B1, Z1
 
 - **A1** (Opus): the prompt, refusals and lines of naming a monster (`C` `m`), what `look` and `;` say of a monster.
-- **A2** (Sonnet, lane `agent`): `#name` and `C` in every interface, the pet as an argument of a new game, `stage` for a sleeping, tame, hidden, disguised, armed or fleeing monster.
+- **A2** (Sonnet, lane `agent`): `#name` and `C` in every interface, the pet as an argument of a new game, `stage` for a sleeping, tame, hidden, disguised, armed or fleeing monster; the status line that gives way in Ukrainian (finding F90).
 - **T3** (Sonnet, `crates/nethacked-tui`) and **B1** (Sonnet, `web/play`, `crates/nethacked-wasm`): tame, remembered and disguised monsters on the map, the pet's choice, the headless smoke test.
 - **Z1** (Sonnet, lane `sim`): every `(M5)` mark answered (done, M5b, M5c, M6, M7); leashes re-labelled M7; hand-written species tests (`has_flag`, glyph comparisons) replaced by X0's predicates; `fov.rs` and the old spawn helpers gone if nothing calls them.
 
