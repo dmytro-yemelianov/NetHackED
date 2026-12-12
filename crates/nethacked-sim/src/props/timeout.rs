@@ -22,7 +22,7 @@ const WT_NOISY_INV: i64 = 500;
 /// C `accessible(x, y)` (monmove.c): `ACCESSIBLE(typ)` and not a closed or
 /// locked door (`closed_door`).
 // C: monmove.c accessible, closed_door
-pub(super) fn accessible_at(tile: &Tile) -> bool {
+pub(crate) fn accessible_at(tile: &Tile) -> bool {
     let closed = matches!(
         tile,
         Tile::Door {
@@ -235,7 +235,7 @@ impl SimulationWorld {
     fn slip_or_trip(&mut self, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
-        let mut otmp = self.arena.items_at_floor(here).last().copied();
+        let mut otmp = self.arena.items_at_floor(here).first().copied();
         if otmp.is_some() && tile.is_pool() {
             otmp = None;
         }
@@ -274,9 +274,9 @@ impl SimulationWorld {
             return;
         };
         // not modelled: iflags.last_msg == PLNMSG_ONE_ITEM_HERE ("it",
-        // "they", "them") and otmp->dknown (M4).
-        let what = if !self.blind() {
-            Messages::floor_object(&item.name, item.quantity, self.locale)
+        // "they", "them").
+        let what = if item.obj.dknown || !self.blind() {
+            self.doname_observe(id)
         } else {
             Messages::trip_unseen(self.rocks_here(), self.locale).to_string()
         };
@@ -305,7 +305,7 @@ impl SimulationWorld {
     /// u.ux, u.uy)`), if any.
     fn rocks_here(&self) -> Option<u32> {
         let rocks = self.arena.items_at_floor(self.hero_coord());
-        rocks.into_iter().rev().find_map(|id| {
+        rocks.into_iter().find_map(|id| {
             let item = self.arena.items.get(id)?;
             let def = crate::actions::equipment::resolve_item_def(item, &self.ruleset)?;
             (def.id == Some(ItemKindId::ROCK)).then_some(item.quantity)

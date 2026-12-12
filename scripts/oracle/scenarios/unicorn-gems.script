@@ -1,0 +1,62 @@
+; unicorn-gems: unrecorded: ^I identifies a and b, `C` calls the types of c and
+; d, two peaceful unicorns are made, a gray one (neutral as the hero) and a
+; white one. Then `t` throws one of each stack west and one east: known,
+; called and unknown, gem and glass. The level is no-teleport, so each gift
+; ends with the force that keeps the unicorn here. Replayed by D3.
+@timeout 60
+setup
+key i
+key ^I
+pick ab
+key C
+pick o
+yn c
+line Alpha
+key C
+pick o
+yn d
+line Beta
+key ^G
+line peaceful gray unicorn
+key ^G
+line peaceful white unicorn
+probe
+log on
+key t
+yn a
+yn h
+key t
+yn a
+yn l
+key t
+yn b
+yn h
+key t
+yn b
+yn l
+key t
+yn c
+yn h
+key t
+yn c
+yn l
+key t
+yn d
+yn h
+key t
+yn d
+yn l
+key t
+yn e
+yn h
+key t
+yn e
+yn l
+key t
+yn f
+yn h
+key t
+yn f
+yn l
+log off
+probe

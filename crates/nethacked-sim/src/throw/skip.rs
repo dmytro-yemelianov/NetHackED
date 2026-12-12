@@ -67,9 +67,7 @@ impl SimulationWorld {
 
     /// bhit's skipping rocks at `at`, `range` squares left
     /// (zap.c:3941-3972): the rock skips off water and passes over a
-    /// monster in it. Returns the monster the rock still meets. Not
-    /// modelled: `canspotmon` beyond blindness (the engine's throw lines
-    /// assume the target seen).
+    /// monster in it. Returns the monster the rock still meets.
     // C: zap.c bhit
     pub(super) fn skip_rock(
         &mut self,
@@ -82,8 +80,15 @@ impl SimulationWorld {
         if skip.start != 0 && range == skip.start && skip.allow {
             if is_pool(self.level.get_tile(at)) && mon.is_none() {
                 skip.in_skip = true;
-                let line =
-                    Messages::rock_skips(name.obj(), skip.count > 0, self.blind(), self.locale);
+                // Yname2 or yname (zap.c:3949-3953) name it, blind or not
+                self.observe_for_name(obj);
+                let line = Messages::rock_skips(
+                    name.obj(),
+                    name.whose(),
+                    skip.count > 0,
+                    self.blind(),
+                    self.locale,
+                );
                 say(events, &line);
                 skip.count += 1;
             } else if skip.start > skip.end + 1 {
@@ -100,12 +105,12 @@ impl SimulationWorld {
                 (skip.start, skip.end) = self.skiprange(range);
             }
         } else if let Some(m) = mon.filter(|m| self.m_in_water(*m)) {
-            if !self.blind() {
-                let target = self.arena.actors.get(m).map(|a| self.mon_nam(a));
-                let target = target.unwrap_or_default();
+            if !self.blind() && self.canspotmon(&self.arena.actors[m]) {
+                self.observe_for_name(obj);
+                let target = self.mon_nam(&self.arena.actors[m]);
                 say(
                     events,
-                    &Messages::rock_passes_over(name.obj(), &target, self.locale),
+                    &Messages::rock_passes_over(name.obj(), name.whose(), &target, self.locale),
                 );
             }
             return None;

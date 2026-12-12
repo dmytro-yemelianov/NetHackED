@@ -136,6 +136,7 @@ fn test_small_shield_plus_two_with_leather_armor() {
 
     // +2 Small shield (a_ac = 1, spe = 2): ARM_BONUS = 1 + 2 = 3
     let shield_rec = ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -161,6 +162,7 @@ fn test_small_shield_plus_two_with_leather_armor() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
     sim.arena.spawn_item(shield_rec);
 
@@ -181,6 +183,7 @@ fn test_two_helmets_do_not_stack() {
 
     // First helmet (+0, a_ac = 1): ARM_BONUS = 1 -> AC becomes 9
     let helm1 = ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -206,6 +209,7 @@ fn test_two_helmets_do_not_stack() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
     sim.arena.spawn_item(helm1);
     wear_fixture_armor(&mut sim);
@@ -214,6 +218,7 @@ fn test_two_helmets_do_not_stack() {
 
     // Second helmet (+0, a_ac = 1) also in inventory: should NOT stack!
     let helm2 = ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -239,6 +244,7 @@ fn test_two_helmets_do_not_stack() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
     sim.arena.spawn_item(helm2);
     wear_fixture_armor(&mut sim);

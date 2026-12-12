@@ -120,7 +120,7 @@ impl SimulationWorld {
         self.worn_kind(ArmorSlot::Gloves, ItemKindId::GAUNTLETS_OF_POWER)
     }
 
-    fn wears_dunce_cap(&self) -> bool {
+    pub(crate) fn wears_dunce_cap(&self) -> bool {
         self.worn_kind(ArmorSlot::Helmet, ItemKindId::DUNCE_CAP)
     }
 

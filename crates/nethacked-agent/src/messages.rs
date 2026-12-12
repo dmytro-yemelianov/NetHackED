@@ -5,7 +5,10 @@
 //! tty top line (`win/tty/topl.c`). Which page a frontend shows, and when it
 //! waits for a key at `--More--`, is frontend state and stays out of here.
 
-use nethacked_i18n::{t, Messages, ObjName};
+use nethacked_i18n::{
+    objnam::{ObjView, Whose},
+    t, Messages,
+};
 use nethacked_sim::GameEvent;
 use nethacked_types::{DoorState, Locale};
 use std::collections::VecDeque;
@@ -26,8 +29,9 @@ const RING_COLUMNS: usize = 80;
 /// generic hit / miss text. C's lines are melee's (the next line is
 /// [`Messages::attack_hit`] with the same damage, or [`Messages::attack_miss`])
 /// and a missile's (C `dothrow.c tmiss` before a miss: the line before is
-/// [`Messages::missile_misses`]; `thitmonst` after a hit: the next line is
-/// [`Messages::missile_hits`], or [`Messages::killed`] after a lethal one).
+/// [`Messages::missile_misses`] or, with the target unseen,
+/// [`Messages::missile_misses_unseen`]; `thitmonst` after a hit: the next line is
+/// [`Messages::missile_hits`], or [`Messages::you_kill`] after a lethal one).
 /// `DoorToggled` Open / Closed prints "The door opens." / "The door closes."
 /// (C: `lock.c:906`, `:1040`); a broken door prints nothing here (the kick
 /// says its own line). Level changes and every other event print nothing.
@@ -58,12 +62,8 @@ struct Around<'e> {
 
 fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String> {
     let is =
-        |line: Option<&str>, template: String| line.is_some_and(|l| matches_template(l, &template));
-    let missile = ObjName {
-        name: SENT_A,
-        quan: 1,
-        spe: None,
-    };
+        |line: Option<&str>, template: String| line.is_some_and(|l| matches_shape(l, &template));
+    let missile = &ObjView::plain(SENT_A, 1);
     match ev {
         GameEvent::LogMessage { text } => Some(text.clone()),
         GameEvent::AttackLanded { damage, lethal, .. } => {
@@ -72,7 +72,10 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
                 || [".", "!"]
                     .iter()
                     .any(|f| is(next, Messages::missile_hits(missile, None, SENT_B, f, loc)))
-                || (*lethal && is(next, Messages::killed(SENT_B, loc)));
+                || (*lethal
+                    && [false, true]
+                        .iter()
+                        .any(|d| is(next, Messages::you_kill(*d, SENT_B, loc))));
             (!paired).then(|| Messages::tui_hit(*damage, *lethal, loc))
         }
         GameEvent::AttackMissed { .. } => {
@@ -80,6 +83,10 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
                 || is(
                     around.prev,
                     Messages::missile_misses(missile, None, SENT_B, loc),
+                )
+                || is(
+                    around.prev,
+                    Messages::missile_misses_unseen(missile, Whose::default(), None, loc),
                 );
             (!paired).then(|| t("tui.miss", loc).to_string())
         }
@@ -97,6 +104,18 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
 /// lookup returns an unknown name unchanged).
 const SENT_A: &str = "\u{1}";
 const SENT_B: &str = "\u{2}";
+
+/// [`matches_template`] for a template that starts with C's `The()`: that
+/// article is left off a proper name ("Sting hits the jackal."), so a line
+/// that starts with a capital instead of "The " is a proper name's.
+fn matches_shape(text: &str, template: &str) -> bool {
+    match template.strip_prefix("The ") {
+        Some(bare) if !text.starts_with("The ") && text.starts_with(char::is_uppercase) => {
+            matches_template(text, bare)
+        }
+        _ => matches_template(text, template),
+    }
+}
 
 /// True when `text` is `template` with its name placeholders filled in: the
 /// fixed parts before, between and after the names all match, in order.

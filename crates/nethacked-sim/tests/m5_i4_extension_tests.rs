@@ -61,6 +61,7 @@ fn fixture() -> (SimulationWorld, ItemId) {
         )
         .unwrap();
     let id = world.arena.spawn_item(ItemRecord {
+        link: 0,
         enchantment: 3,
         ..item
     });

@@ -4,8 +4,10 @@ use nethacked_core::EngravingMedium;
 use nethacked_data::{CharacterConfig, Gender};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
 use nethacked_types::{SlotId, WaterType};
-
 pub(crate) mod m3;
+pub(crate) mod m4;
+mod target;
+pub(crate) use target::whole_square;
 
 /// Energy used by the `zap` action.
 pub const ZAP_ENERGY: u32 = 6;
@@ -176,7 +178,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),
-        _ => m3::parse_m3_action(&n, name, args),
+        _ => m4::parse_m4_action(&n, name, args),
     }
 }
 
@@ -242,7 +244,7 @@ pub fn parse_character(
 }
 
 /// Read an optional non-negative integer; a present non-number is an error.
-fn json_number(v: &serde_json::Value, key: &str) -> Result<Option<usize>, String> {
+pub(super) fn json_number(v: &serde_json::Value, key: &str) -> Result<Option<usize>, String> {
     match v.get(key) {
         None | Some(serde_json::Value::Null) => Ok(None),
         Some(n) => n
@@ -314,24 +316,12 @@ pub fn action_args_from_json(
     } else {
         (json_number(args, "index")?, None)
     };
-    // Pair targets: (x, y) if either is present, else (target_x, target_y).
-    // Mixing the two spellings is an error; the unused pair is not validated.
-    let has = |k: &str| args.get(k).is_some_and(|v| !v.is_null());
-    let (xk, yk) = if has("x") || has("y") {
-        ("x", "y")
-    } else {
-        ("target_x", "target_y")
-    };
-    if (xk == "x") && (has("target_x") || has("target_y")) && !(has("x") && has("y")) {
-        return Err("mixed target spellings: use x/y or target_x/target_y".into());
-    }
-    let x = json_number(args, xk)?;
-    let y = json_number(args, yk)?;
+    let target = target::pair(args, &action)?;
     Ok(ActionArgs {
         index,
         expected_item,
         direction: json_string(args, "direction")?,
-        target: x.zip(y),
+        target,
         text: match args.get("stage") {
             // `stage` takes its JSON as `text`, or as an object under `stage`.
             Some(v) if v.is_object() && action == "stage" => Some(v.to_string()),

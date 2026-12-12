@@ -47,6 +47,7 @@ const DIRECTION_ACTIONS: &[&str] = &[
 const TEXT_ACTIONS: &[&str] = &[
     "wish",
     "stage",
+    "answer",
     "engrave",
     "dip",
     "puton",
@@ -55,6 +56,13 @@ const TEXT_ACTIONS: &[&str] = &[
     "quivercount",
     "throw",
     "enhance",
+    "drop_count",
+    "pickup_some",
+    "call_type",
+    "name_item",
+    "call_floor",
+    "rename_discovery",
+    "adjust",
 ];
 
 /// Map a raw string argument onto the shared [`ActionArgs`] fields for `action`.
@@ -62,10 +70,12 @@ pub(crate) fn action_args_for(
     action: &str,
     arg: Option<String>,
     player: Option<Coord>,
+    target: Option<(usize, usize)>,
 ) -> ActionArgs {
     let a = action.trim().to_lowercase();
     let mut args = ActionArgs {
         player,
+        target,
         ..ActionArgs::default()
     };
     if INDEX_ACTIONS.contains(&a.as_str()) {
@@ -111,6 +121,12 @@ impl WasmGameSession {
         let locale = self.session.world().get_locale();
         let pages = pages_of(&reply, width as usize, locale);
         serde_json::json!({ "reply": reply, "pages": pages }).to_string()
+    }
+
+    /// The question the engine waits on, as JSON (`QuestionView`), or `null`.
+    #[wasm_bindgen(js_name = pendingQuestionJson)]
+    pub fn pending_question_json(&self) -> String {
+        serde_json::to_string(&self.session.pending_question()).unwrap_or_else(|_| "null".into())
     }
 
     /// Lines packed into top-line pages of `width`, `--More--` on all but the
@@ -227,6 +243,96 @@ mod tests {
         serde_json::from_str(&s.command_json(cmd, answers, 80)).unwrap()
     }
 
+    /// A wizard who is asked `kind` of question about her first object.
+    fn staged(kind: &str) -> WasmGameSession {
+        let mut s = wizard();
+        s.session.set_dev(true);
+        let q = format!(r#"{{"question":{{"kind":"{kind}","prompt":"Staged?","items":[0]}}}}"#);
+        let r = s.step("stage", Some(q), None, None);
+        assert!(!r.contains("\"error\""), "{kind}: {r}");
+        s
+    }
+
+    /// M4 A4: a staged question of each kind is asked by `command_json`, shown
+    /// by `pendingQuestionJson`, answered by `Answer` and by the `answer` text
+    /// action; the engine's words come through.
+    #[test]
+    fn a_pending_question_is_asked_and_answered_for_each_kind() {
+        let kinds = [
+            ("lift", "YesNo", r#"[{"YesNo":"y"}]"#, "y"),
+            ("wish", "Text", r#"[{"Text":"axe"}]"#, "axe"),
+            // row 0 of the menu is the heading of the class
+            ("identify", "Menu", r#"[{"Menu":[1]}]"#, "0"),
+        ];
+        for (kind, prompt_kind, answers, text) in kinds {
+            let mut s = staged(kind);
+            let q: Value = serde_json::from_str(&s.pending_question_json()).unwrap();
+            assert_eq!(q["text"], "Staged?", "{kind}");
+            // another command shows the question as a refusal
+            let r = run(&mut s, "\"search\"", "[]");
+            assert_eq!(r["reply"]["Refused"]["message"], "Staged?", "{kind}");
+            let r = run(&mut s, "\"answer\"", "[]");
+            let ask = &r["reply"]["Ask"];
+            assert_eq!(ask["text"], "Staged?", "{kind}");
+            let k = &ask["kind"];
+            assert!(
+                k == prompt_kind || k.get(prompt_kind).is_some(),
+                "{kind}: {k}"
+            );
+            let r = run(&mut s, "\"answer\"", answers);
+            assert!(r["reply"].get("Done").is_some(), "{kind}: {r}");
+            assert_eq!(s.pending_question_json(), "null", "{kind}: answered");
+            // the text action answers the same question
+            let mut s = staged(kind);
+            let r = s.step("wait", None, None, None);
+            assert!(
+                r.contains("Staged?"),
+                "{kind}: the observation carries the question"
+            );
+            let r = s.step("answer", Some(text.into()), None, None);
+            assert!(!r.contains("\"error\""), "{kind}: {r}");
+            assert_eq!(s.pending_question_json(), "null", "{kind}: answered");
+        }
+    }
+
+    /// A cursed levitation on the up stairs of the first level asks C's
+    /// question (do.c `doup`) as any other, with "yn" for the page's keys.
+    #[test]
+    fn the_way_out_of_the_dungeon_is_asked_yes_or_no() {
+        for (answer, leaves) in [(r#"[{"YesNo":"n"}]"#, false), (r#"[{"YesNo":"y"}]"#, true)] {
+            let mut s = wizard();
+            s.session.set_dev(true);
+            let potion = r#"{"items":[{"name":"potion of levitation","buc":"cursed"}]}"#;
+            s.step("stage", Some(potion.into()), None, None);
+            let letter = s.session.inventory().last().unwrap().letter;
+            run(&mut s, "\"quaff\"", &format!(r#"[{{"Item":"{letter}"}}]"#));
+            let q: Value = serde_json::from_str(&s.pending_question_json()).unwrap();
+            assert_eq!(q["kind"], "YesNo");
+            let r = run(&mut s, "\"answer\"", "[]");
+            assert_eq!(r["reply"]["Ask"]["kind"]["YesNo"]["choices"], "yn");
+            let r = run(&mut s, "\"answer\"", answer);
+            let over = &r["reply"]["Done"]["observation"]["is_game_over"];
+            assert_eq!(over, leaves, "{r}");
+        }
+    }
+
+    #[test]
+    fn m4_actions_are_text_actions() {
+        // M4 A0: every `M4_STEP_ACTIONS` name carries its argument as text.
+        let mut s = wizard();
+        for name in nethacked_agent::mcp::M4_STEP_ACTIONS {
+            let arg = match *name {
+                "drop_count" => "0 1",
+                "pickup_some" => "0:1",
+                "adjust" => "a b 2",
+                "call_floor" => "odd",
+                _ => "0 odd",
+            };
+            let r = s.step(name, Some(arg.into()), None, None);
+            assert!(!r.contains("\"error\""), "{name}: {r}");
+        }
+    }
+
     #[test]
     fn equipment_steps_take_their_item() {
         // Valkyrie (u_init.c): a spear (0), a dagger (1), a worn small shield
@@ -234,20 +340,24 @@ mod tests {
         let mut s = WasmGameSession::new_with_character(7, "valkyrie", "human", "T").unwrap();
         let carried = |s: &WasmGameSession| {
             let w = s.session.world();
-            w.arena.items_carried_by(w.player_id)
+            w.invent()
         };
         let (dagger, shield) = (carried(&s)[1], carried(&s)[2]);
         let worn = |s: &WasmGameSession| s.session.world().owornmask(shield).0 != 0;
-        assert!(!s.step("takeoff", Some("2".into())).contains("error"));
+        assert!(!s
+            .step("takeoff", Some("2".into()), None, None)
+            .contains("error"));
         assert!(!worn(&s), "takeoff 2 takes the shield off");
-        s.step("wear", Some("2".into()));
+        s.step("wear", Some("2".into()), None, None);
         assert!(worn(&s), "wear 2 puts it on");
-        s.step("remove", Some("2".into()));
+        s.step("remove", Some("2".into()), None, None);
         assert!(!worn(&s), "remove 2 takes it off");
-        assert!(!s.step("quiver", Some("1".into())).contains("error"));
+        assert!(!s
+            .step("quiver", Some("1".into()), None, None)
+            .contains("error"));
         assert_eq!(s.session.world().uquiver(), Some(dagger), "quiver 1");
-        s.step("quiverempty", None);
-        s.step("quivercount", Some("1 1".into()));
+        s.step("quiverempty", None, None, None);
+        s.step("quivercount", Some("1 1".into()), None, None);
         assert!(s.session.world().uquiver().is_some(), "quivercount 1 1");
     }
 
@@ -292,7 +402,7 @@ mod tests {
 
     #[test]
     fn quivercount_carries_its_count_and_token_as_text() {
-        let args = action_args_for("quivercount", Some("2 {\"slot\":1}".into()), None);
+        let args = action_args_for("quivercount", Some("2 {\"slot\":1}".into()), None, None);
         assert_eq!(args.text.as_deref(), Some("2 {\"slot\":1}"));
         assert_eq!(args.index, None);
     }

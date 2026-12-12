@@ -2,11 +2,14 @@
 
 pub mod actions;
 mod ad_effects;
+mod altar;
 pub mod attributes;
 pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
+mod difficulty;
+mod discoveries;
 pub mod eat;
 pub mod end;
 pub mod events;
@@ -14,6 +17,8 @@ mod exercise;
 mod experience;
 pub mod helpless;
 mod hunger;
+mod identify;
+mod invent;
 mod item_lifetime;
 #[cfg(all(test, feature = "oracle"))]
 mod k1_closeout_tests;
@@ -21,19 +26,28 @@ mod killer;
 mod lregion;
 mod memory;
 mod mhitu_effects;
+mod mkobj;
 mod monster_generation;
 mod monster_turn;
 pub mod monsters;
 pub mod moveloop;
+mod naming;
+mod o_init;
+pub mod obj_classes;
 pub mod object_timers;
+mod objnam;
 pub mod occupation;
 #[cfg(feature = "oracle")]
 pub mod oracle;
 #[cfg(feature = "owner-runtime")]
 pub mod owner_persistence;
+mod pager;
 pub mod peace;
+mod pickup;
+mod placement;
 pub mod progress;
 pub mod props;
+pub mod question;
 mod revival_law;
 mod rng;
 mod skills;
@@ -44,15 +58,20 @@ mod uhitm;
 mod weapon;
 mod wear;
 mod wield;
+pub mod wish;
 pub mod world;
 pub mod worn;
 
 pub use actions::economy::EconomyLedger;
-pub use actions::items::{is_real_amulet, normalize_wish_name};
+pub use actions::items::{is_fake_amulet, is_real_amulet, normalize_wish_name};
 pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
 pub use attributes::{attr_text, Attr};
+pub use discoveries::{DiscoClass, DiscoLine};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
+pub use invent::{
+    compactify, invletter_value, AdjustSlot, InvRow, InvView, SortLoot, SplitAmount, INVLET_BASIC,
+};
 pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
@@ -63,7 +82,7 @@ pub use worn::{Worn, ALL_WORN};
 
 // Re-exports from related crates for convenient downstream consumption
 pub use nethacked_core::nutrition::hunger_of_nutrition;
-pub use nethacked_core::{ActionAst, HungerState, SpellKind};
+pub use nethacked_core::{ActionAst, GoldUse, HungerState, SpellKind};
 pub use nethacked_data::ruleset::{Ruleset, RulesetRef};
 pub use nethacked_data::{
     CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId, WornMask,

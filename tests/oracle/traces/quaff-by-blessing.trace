@@ -1,0 +1,130 @@
+# scenario: quaff-by-blessing
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 7
+# Co: 18
+# In: 8
+# Wi: 11
+# Ch: 11
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: quaff-by-blessing.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/02
+# end-Dx: 7
+# end-Co: 18
+# end-In: 8
+# end-Wi: 11
+# end-Ch: 11
+# end-hp: 12
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 6
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key q
+ask What do you want to drink? [abc or ?*]
+cmd yn a
+rng rn2(100)=90 @peffect_monster_detection potion.c:928
+msg You feel lonely.
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(61)=6 @moveloop_core allmain.c:360
+cmd key q
+ask What do you want to drink? [abc or ?*]
+cmd yn a
+rng rn2(100)=39 @peffect_monster_detection potion.c:928
+msg You feel lonely.
+msg You have a peculiar feeling for a moment, then it passes.
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(61)=53 @moveloop_core allmain.c:360
+cmd key q
+ask What do you want to drink? [bc or ?*]
+cmd yn b
+msg You have a strange feeling for a moment, then it passes.
+ask Call a swirly potion:
+cmd line buzz
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(61)=43 @moveloop_core allmain.c:360
+cmd key q
+ask What do you want to drink? [c or ?*]
+cmd yn c
+msg You start to float in the air!
+rng rnd(10)=4 @peffect_levitation potion.c:1200
+msg You hit your head on the ceiling.
+rng rn2(19)=12 @exercise attrib.c:509
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+msg You float gently to the floor.
+rng rn2(100)=84 @regen_hp allmain.c:659
+rng rn2(61)=55 @moveloop_core allmain.c:360
+cmd key s
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:659
+rng rn2(61)=36 @moveloop_core allmain.c:360
+cmd key \
+win Discoveries, by order of discovery within each class
+win
+win Weapons
+win * elven arrow (runed arrow)
+win * orcish arrow (crude arrow)
+win * ya (bamboo arrow)
+win * shuriken (throwing star)
+win * elven spear (runed spear)
+win * orcish spear (crude spear)
+win * dwarvish spear (stout spear)
+win * javelin (throwing spear)
+win * elven dagger (runed dagger)
+win * orcish dagger (crude dagger)
+win * battle-axe (double-headed axe)
+win * elven short sword (runed short sword)
+win * orcish short sword (crude short sword)
+win * dwarvish short sword (broad short sword)
+win * scimitar (curved sword)
+win * elven broadsword (runed broadsword)
+win * katana (samurai sword)
+win * tsurugi (long samurai sword)
+win * runesword (runed broadsword)
+win * dwarvish mattock (broad pick)
+win * quarterstaff (staff)
+win * aklys (thonged club)
+win * elven bow (runed bow)
+win * orcish bow (crude bow)
+win * yumi (long bow)
+win Armor
+win * elven leather helm (leather hat)
+win * orcish helm (iron skull cap)
+win * dwarvish iron helm (hard hat)
+win * helmet (plumed helmet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win * orcish cloak (coarse mantelet)
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * elven shield (blue and green shield)
+win * Uruk-hai shield (white-handed shield)
+win * orcish shield (red-eyed shield)
+win * dwarvish roundshield (large round shield)
+win * pair of leather gloves (riding gloves)
+win * pair of low boots (walking shoes)
+win * pair of iron shoes (hard shoes)
+win * pair of high boots (jackboots)
+win   small shield (wooden shield)
+win Potions
+win   potion called buzz (swirly)
+win   potion of levitation (effervescent)

@@ -22,6 +22,7 @@ fn world() -> SimulationWorld {
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.object_timers = Default::default();
+    w.set_oc_name_known(I::WAN_FIRE, true);
     w.set_uwep(None);
     w.set_uquiver(None);
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);

@@ -62,6 +62,35 @@
 //! Archaeologist RandomBaseline); reverting the set_wear call alone restores
 //! all four run fingerprints. Logs and combat are unchanged.
 //! Gate 1: the values are S3+S4 (Archaeologist set_wear luck, runs), K2+K3 (oc_hitbon, shade, dofire) and S5+S6 together.
+//! All three families were rebaselined on 2026-12-12 for M4 G3: the kit and
+//! room loot come from C's mksobj and mkobj (mkobj.c), with their id, class,
+//! type and erosion draws. Runs: 128 of 144 games; the kit alone moves 127,
+//! room loot alone 79. Logs: 8 of 9 roles (not the Rogue) and combat: 1147 of
+//! 1149 fights, all by the kit: they stay on level 1, which has no room loot.
+//! Reverting u_init.rs and stairs.rs to G2 restores all 16.
+//! Arena runs were rebaselined on 2026-12-12 for the gate 1 repairs GR1-15 and
+//! GR1-16: 69 of 144 games (none of seed 1). GR1-15 alone moves 67, all by the
+//! Amulet of Dungeons level 5, which `mongets` makes with `init` true (the
+//! draws of mkobj.c:1060-1068); GR1-16 alone moves 16, all the
+//! speedrunner's, by level_difficulty with the Amulet (dungeon.c:2034, the
+//! deepest level reached). Switching both off restores all four values; logs
+//! and combat are unchanged.
+//! Runs 1, 3 and 4 were rebaselined on 2026-12-12 for M4 K1: what is picked up
+//! gets the letter after the last one given (invent.c assigninvlet) and the
+//! pack is in letter order, so it no longer takes the place of something used
+//! up. Reverting the order alone (arena `sort_invent`) restores all three.
+//! Bestiary combat was rebaselined on 2026-12-12 for the repair of review GR1
+//! (no line shows the true name of an unknown object): 15 of 1149 fights, each
+//! in one line and in no result. 13 are thefts, now C steal's "She stole a +1
+//! spear." and "The monkey stole ..." (Valkyrie 5, Wizard 4, Rogue 4); 2 are
+//! the Valkyrie's liches that curse the pack, now sit.c rndcurse's two lines.
+//! Runs and logs are unchanged.
+//! All three families were rebaselined on 2026-12-12 for GR3-7: a kill says C
+//! xkilled's "You kill the jackal!" (mon.c:3506). Logs (Rogue and Monk) and
+//! combat move by the text of that line alone: the old text restores all 12.
+//! Runs 2, 3 and 4 move by `monsters_slain`, which counted a spell's kill
+//! twice, by its event and by a line C does not have ("is slain by magic!");
+//! that line and its count restore all four.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -102,11 +131,15 @@ const DIRS: [Direction; 8] = [
 ];
 
 // M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
+// M4 X4: seeds 2 and 3 move with the order of a pile. `,` takes the top
+// object of equal rank, and the top one is the newest (mkobj.c place_object):
+// of two corpses it took the one in the higher arena slot, which a reused
+// slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
-    18_312_738_346_837_904_659,
-    2_457_922_578_286_789_153,
-    9_561_042_170_327_280_034,
-    3_332_641_495_106_747_626,
+    8_452_354_198_332_427_955,
+    2_832_118_327_460_229_811,
+    14_484_582_212_988_798_127,
+    11_344_148_149_880_087_202,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -116,15 +149,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    14_914_462_730_468_240_432,
-    4_707_774_655_766_274_593,
-    6_082_184_656_589_206_181,
-    6_626_706_868_430_514_925,
-    12_601_384_472_004_256_561,
-    15_398_486_455_109_278_281,
-    15_606_681_380_776_986_678,
-    5_257_850_472_215_074_932,
-    11_005_015_014_016_362_948,
+    16_563_434_640_631_850_459,
+    5_335_251_766_323_447_029,
+    5_808_561_694_801_414_830,
+    3_139_384_198_189_121_584,
+    2_485_981_229_420_386_750,
+    14_201_556_407_237_282_773,
+    8_835_597_198_651_489_990,
+    552_992_878_229_020_352,
+    5_811_541_963_869_903_210,
 ];
 
 #[test]
@@ -229,9 +262,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    3_201_965_155_569_106_586,
-    13_342_495_840_421_225_146,
-    11_587_894_484_842_730_208,
+    12_341_384_404_909_026_973,
+    18_288_967_661_942_654_123,
+    6_691_931_977_603_553_759,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

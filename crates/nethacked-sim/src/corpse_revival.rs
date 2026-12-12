@@ -17,7 +17,7 @@ impl SimulationWorld {
             genocide_registry: &self.genocide_registry,
             player: self.player_id,
             branch: self.current_branch,
-            depth: self.depth,
+            level_difficulty: self.level_difficulty(self.current_branch, self.depth) as u32,
             hero_alignment: self.hero_alignment(),
             hero_race: self.hero_race,
             alignment_record: self.alignment_record,
@@ -39,7 +39,6 @@ impl SimulationWorld {
                 }
             }
             crate::revival_law::RevivalAttempt::Revived { actor } => {
-                self.normalize_revival_actor_allocator();
                 self.arena.spawn_actor(actor);
                 if self.arena.items[id].quantity > 1 {
                     let _split_identity = self.rn2(2);

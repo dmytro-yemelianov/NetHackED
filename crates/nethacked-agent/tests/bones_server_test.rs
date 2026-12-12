@@ -31,7 +31,8 @@ async fn test_networked_bones_flow_and_ghost_reincarnation() {
     assert_eq!(initial_stats.total_graves, 0);
 
     // 3. Create Adventurer "Conan" in Session 1, descend to Depth 3
-    let mut sim1 = SimulationWorld::new_with_seed(101);
+    // seed 102: the hero's sword takes the 4-in-5 curse roll (C bones.c) after the kit's draws
+    let mut sim1 = SimulationWorld::new_with_seed(102);
     sim1.depth = 3;
     let death_coord = Coord::new(15, 12).unwrap();
     if let Some(player) = sim1.arena.actors.get_mut(sim1.player_id) {
@@ -43,6 +44,7 @@ async fn test_networked_bones_flow_and_ghost_reincarnation() {
 
     // Give Conan a blessed long sword
     sim1.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -68,6 +70,7 @@ async fn test_networked_bones_flow_and_ghost_reincarnation() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     // 4. Conan falls in battle to a hill orc -> sync bones to server

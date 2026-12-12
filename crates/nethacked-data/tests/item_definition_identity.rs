@@ -1,5 +1,4 @@
 use nethacked_arena::{EntityArena, ItemDefinition, ItemLocation, ItemRecord};
-use nethacked_data::item_init::{initialize_supported_fields, ItemInitProfile};
 use nethacked_data::{ItemKindId as I, Ruleset, WandDir};
 use nethacked_types::{BonesItem, Buc};
 use std::collections::BTreeSet;
@@ -51,21 +50,6 @@ fn owned_and_static_factories_use_canonical_or_exact_normalized_custom_keys() {
         serde_json::from_str(&serde_json::to_string(&custom).unwrap()).unwrap();
     assert_eq!(restored, custom);
     custom.name = "wand of create monster".into();
-    let mut trace = [(5, 1), (17, 1)].into_iter();
-    let custom = initialize_supported_fields(
-        custom,
-        ItemInitProfile::Wand {
-            charges: nethacked_data::item_init::WandCharges::Standard,
-        },
-        Some(WandDir::NoDir),
-        1,
-        |n| {
-            let (bound, value) = trace.next().unwrap();
-            assert_eq!(n, bound);
-            value
-        },
-    );
-    assert!(trace.next().is_none());
     let restored: ItemRecord =
         serde_json::from_str(&serde_json::to_string(&custom).unwrap()).unwrap();
     assert_eq!(restored, custom);

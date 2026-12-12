@@ -6,10 +6,9 @@
 //! step says.
 
 use nethacked_core::ac::ArmorSlot;
-use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{item_skill_id, ItemKindId as K, MonsterDef, MonsterSize};
 use nethacked_i18n::{Messages, Stack};
-use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_sim::{ActionAst, GoldUse, SimulationWorld, INVLET_BASIC};
 use nethacked_types::{Buc, Direction, ItemClass, ItemId, Skill};
 
 use super::Arm;
@@ -19,9 +18,6 @@ use crate::getobj::{ask_item, carried_ids, Answers, ItemPick};
 use crate::naming::{is_ammo, obj_name};
 use crate::queue::{ahead, Ahead};
 use crate::session::AgentSession;
-
-/// C `invlet_basic`: the letters a split-off part can take.
-const INVLET_BASIC: usize = 52;
 
 /// What getobj and `doquiver_core`'s stack questions picked: `-`, or
 /// `count` of a carried item (0: the whole stack).
@@ -56,6 +52,7 @@ impl AgentSession {
             }
             ItemPick::Index(i) => (i, 0),
             ItemPick::Count(i, count) => (i, count),
+            ItemPick::Purse(_) => return Err(refuse("")), // wield_ok excludes it
         };
         let id = ids[index];
         if count > 0 {
@@ -95,8 +92,7 @@ impl AgentSession {
         answers: &mut Answers,
     ) -> Result<Result<Ready, Plan>, Reply> {
         let w = self.world();
-        let ids = carried_ids(w);
-        if ids.is_empty() {
+        if w.pack_is_empty() {
             return Err(refuse(Messages::nothing_to_ready(w.locale)));
         }
         let q = filters::ready_query(verb, w.uquiver().is_some());
@@ -106,8 +102,11 @@ impl AgentSession {
             ItemPick::Hands => return Err(refuse(Messages::no_ammo_readied_already(w.locale))),
             ItemPick::Index(i) => (i, 0),
             ItemPick::Count(i, count) => (i, count),
+            ItemPick::Purse(count) => {
+                return Ok(Err(Plan::Act(ActionAst::Gold(GoldUse::Ready { count }))))
+            }
         };
-        let id = ids[index];
+        let id = carried_ids(w)[index];
         if count > 0 {
             return Ok(Ok(Ready::Item(id, count)));
         }
@@ -145,8 +144,9 @@ impl AgentSession {
             return Ok(Plan::Act(engine_refusal()));
         }
         let (item, count) = match ask_item(self, "throw", &filters::THROW, answers)? {
-            ItemPick::Index(i) => (i, None),
-            ItemPick::Count(i, count) => (i, Some(count)),
+            ItemPick::Index(i) => (Some(i), None),
+            ItemPick::Count(i, count) => (Some(i), Some(count)),
+            ItemPick::Purse(count) => (None, count),
             ItemPick::Hands => return Err(refuse("")),
         };
         let shotlimit = (self.prefix > 0).then_some(self.prefix);
@@ -155,11 +155,14 @@ impl AgentSession {
             // C throw_obj's cancel: nothing was split, nothing happens
             return Err(refuse(""));
         }
-        Ok(Plan::Act(ActionAst::Throw {
-            item,
-            count,
-            shotlimit,
-            dir,
+        Ok(Plan::Act(match item {
+            Some(item) => ActionAst::Throw {
+                item,
+                count,
+                shotlimit,
+                dir,
+            },
+            None => ActionAst::Gold(GoldUse::Throw { count, dir }),
         }))
     }
 
@@ -342,7 +345,7 @@ fn cantwield(w: &SimulationWorld) -> bool {
 // C: dothrow.c ok_to_throw
 fn ok_to_throw(w: &SimulationWorld) -> bool {
     let nohands = form(w).is_some_and(|d| d.has_flag("nohands"));
-    !nohands && w.hero_encumbrance() < EncumbranceTier::Overtaxed
+    !nohands && !w.loaded_too_much()
 }
 
 /// The step whose `ok_to_throw` says C's refusal and takes no time.

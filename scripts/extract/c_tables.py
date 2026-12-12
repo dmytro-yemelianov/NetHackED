@@ -10,13 +10,15 @@ headers define; an unknown symbol aborts with its source line.
 Usage: c_tables.py [--check]   (writes data/nethack-5.0/*.toml: objects, monsters, ...,
                                  and the display symbols of include/defsym.h)
 """
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-C = ROOT / "NetHack-5.0.0"
+# the C tree: $NETHACK_SRC (as the oracle kit reads it), else the link in the repo root
+C = Path(os.environ.get("NETHACK_SRC") or ROOT / "NetHack-5.0.0")
 INC = C / "include"
 OUT = ROOT / "data" / "nethack-5.0"
 C_TAG = "NetHack-5.0.0_Released"  # github.com/NetHack/NetHack tag the tree must match
@@ -227,7 +229,7 @@ OBJ_MACROS = """
     @@ OBJECT { obj, bits, prp, sym, prob, dly, wt, cost, sdam, ldam, oc1, oc2, nut, color, sn }
 #define MARKER(tag, sn)
 """
-BIT_NAMES = ["no_name_known", "mergeable", "uses_known", "container", "magic",
+BIT_NAMES = ["name_known", "mergeable", "uses_known", "container", "magic",
              "charged", "unique", "no_wish", "bimanual", "tough"]
 
 
@@ -503,6 +505,197 @@ def c_array(path, decl):
         if depth == 0:
             return text[start:i + 1], text.count("\n", 0, start) + 1
     die(f"{path.name}: unterminated {decl}")
+
+
+# ------------------------------------------- M4: naming, grammar and o_init tables
+
+def c_rows(path, decl):
+    """Top-level elements of the C initializer of `decl`: token lists, or nested rows for `{ .. }`.
+
+    A trailing comma and the C terminator row (`0`, `{ 0, .. }`) are the caller's to drop.
+    """
+    body, line = c_array(path, decl)
+    node, _ = brace(TOKEN.findall(blank_comments(body)), 0)
+    while node and node[-1] == []:
+        node.pop()
+    return node, line
+
+
+def c_str(toks, where):
+    """A C string constant (adjacent literals joined); a null pointer is None."""
+    strs = [t for t in toks if t.startswith('"')]
+    if strs:
+        return "".join(bytes(t[1:-1], "utf-8").decode("unicode_escape") for t in strs)
+    if toks and toks[-1] == "0":
+        return None
+    die(f"{where}: not a string: {toks}")
+
+
+def c_ident(toks, where):
+    t = [x for x in toks if x not in ("(", ")") and x not in ("char", "short", "int", "const")]
+    if len(t) != 1:
+        die(f"{where}: not one name: {toks}")
+    return t[0]
+
+
+def table_rows(path, decl, cols, kinds, terminator=True):
+    """Rows of a C table as dicts: `cols` names the cells, `kinds` (str, obj, class, int) reads each."""
+    rel = f"src/{path.name}"
+    rows, line = c_rows(path, decl)
+    where = f"{rel}:{line} {decl}"
+    read = {"str": c_str, "obj": c_ident, "class": c_ident}
+    out = []
+    for r in rows:
+        cells = r if r and isinstance(r[0], list) else [r]
+        if terminator and (not cells[0] or cells[0][-1] == "0" and not any(t.startswith('"') for t in cells[0])):
+            continue
+        if len(cells) != len(cols):
+            die(f"{where}: row {r} has {len(cells)} cells, expected {len(cols)}")
+        rec = {c: num(scalar(cell, where), where) if k == "int" else read[k](cell, where)
+               for c, k, cell in zip(cols, kinds, cells)}
+        rec["src"] = f"{rel}:{line}"
+        out.append(rec)
+    return out
+
+
+def m4_tables(objs, mons):
+    """The C static tables of M4 (objnam.c, o_init.c, invent.c, mkobj.c, options.c, ...)."""
+    src = C / "src"
+    oid = {o["id"] for o in objs}
+
+    def objref(rows, col):
+        for r in rows:
+            if r[col] not in oid:
+                die(f"{r['src']}: unknown object {r[col]}")
+        return rows
+
+    def classref(rows, col):
+        for r in rows:
+            n = r[col]
+            if not n.endswith("_CLASS") or n not in NAMES:
+                die(f"{r['src']}: unknown class {n}")
+            r[col] = n[:-6].lower()
+        return rows
+
+    def strs(path, decl, ncol="value", **kw):
+        return table_rows(path, decl, [ncol], ["str"], **kw)
+
+    grammar = {
+        "special_subjs": strs(src / "objnam.c", "special_subjs[]"),
+        "one_off": table_rows(src / "objnam.c", "sing_plur one_off[]", ["sing", "plur"], ["str", "str"]),
+        "as_is": strs(src / "objnam.c", "*const as_is[]"),
+        "already_plural": strs(src / "objnam.c", "*const already_plural[]"),
+        "ch_k": strs(src / "objnam.c", "*const ch_k[]"),
+        "no_men": strs(src / "objnam.c", "*const no_men[]"),
+        "no_man": strs(src / "objnam.c", "*const no_man[]"),
+        "compounds": strs(src / "objnam.c", "*const compounds[]"),
+        "sir_terry_novels": strs(src / "do_name.c", "*const sir_Terry_novels[]"),
+        "candy_wrappers": strs(src / "read.c", "*const candy_wrappers[]"),
+        "shirt_msgs": strs(src / "read.c", "*const shirt_msgs[]"),
+        "hawaiian_motifs": strs(src / "read.c", "*const hawaiian_motifs[]"),
+        "apron_msgs": strs(src / "read.c", "*const apron_msgs[]"),
+        "tintxts": table_rows(src / "eat.c", "} tintxts[] =", ["txt", "nut", "fodder", "greasy"],
+                              ["str", "int", "int", "int"], terminator=False),
+        "names": table_rows(src / "invent.c", "const char *names[] =", ["value"], ["str"], terminator=False),
+        "disco_orders_descr": strs(src / "o_init.c", "*const disco_orders_descr[]"),
+    }
+    for r in grammar["tintxts"]:
+        r["fodder"], r["greasy"] = bool(r["fodder"]), bool(r["greasy"])
+    grammar["capital_mons"] = capital_mons(mons)
+    tables = {
+        "japanese_items": objref(table_rows(src / "objnam.c", "Jitem Japanese_items[]", ["obj", "name"], ["obj", "str"]), "obj"),
+        "wrp": strs(src / "objnam.c", "*const wrp[]"),
+        "wrpsym": classref(table_rows(src / "objnam.c", "char wrpsym[]", ["class"], ["class"]), "class"),
+        "o_ranges": classref(objref(objref(table_rows(
+            src / "objnam.c", "o_range o_ranges[]", ["name", "class", "first", "last"],
+            ["str", "class", "obj", "obj"]), "first"), "last"), "class"),
+        "spellings": objref(table_rows(src / "objnam.c", "} spellings[] =", ["sp", "ob"], ["str", "obj"]), "ob"),
+        "shuffle_classes": classref(table_rows(src / "o_init.c", "shuffle_classes[] =", ["class"], ["class"]), "class"),
+        "shuffle_types": objref(table_rows(src / "o_init.c", "shuffle_types[] =", ["obj"], ["obj"]), "obj"),
+        "uniq_objs": objref(table_rows(src / "o_init.c", "uniq_objs[] =", ["obj"], ["obj"]), "obj"),
+        "def_inv_order": classref(table_rows(src / "options.c", "def_inv_order[MAXOCLASSES] =", ["class"], ["class"]), "class"),
+        "grownups": grownups(mons),
+        "alt_names": alt_names(mons),
+        "dknowns": classref(table_rows(src / "mkobj.c", "dknowns[] =", ["class"], ["class"]), "class"),
+    }
+    return grammar, tables
+
+
+def grownups(mons):
+    """`grownups[][2]` (src/mondata.c:1228): `(little, big)` species, in C order.
+
+    The `#if 0` DEFERRED row is not compiled and the `NON_PM` terminator row is dropped
+    (`little_to_big` stops at the first entry below LOW_PM).
+    """
+    path = C / "src" / "mondata.c"
+    body, line = c_array(path, "grownups[][2]")
+    body = re.sub(r"#if 0.*?#endif", "", blank_comments(body), flags=re.S)
+    node, _ = brace(TOKEN.findall(body), 0)
+    ids = {m["id"] for m in mons}
+    where = f"src/mondata.c:{line} grownups[][2]"
+    out = []
+    for row in node:
+        if not row or not isinstance(row[0], list):
+            continue
+        names = [c_ident(c, where) for c in row]
+        if names == ["NON_PM", "NON_PM"]:
+            break
+        if len(names) != 2 or any(not n.startswith("PM_") or n[3:] not in ids for n in names):
+            die(f"{where}: bad row {names}")
+        out.append({"little": names[0][3:], "big": names[1][3:], "src": f"src/mondata.c:{line}"})
+    return out
+
+
+def alt_names(mons):
+    """`names[]` of `name_to_monplus` (src/mondata.c:946): `struct alt_spl` rows, in C order.
+
+    The alternate spellings, outdated names and irregular plurals a wish or `#genesis` accepts, each with
+    its species and gender hint (`enum mgender`, include/monflag.h:214). The `{ 0, NON_PM, NEUTRAL }`
+    terminator is dropped.
+    """
+    path = C / "src" / "mondata.c"
+    body, line = c_array(path, "struct alt_spl names[]")
+    node, _ = brace(TOKEN.findall(blank_comments(body)), 0)
+    ids = {m["id"] for m in mons}
+    where = f"src/mondata.c:{line} struct alt_spl names[]"
+    out = []
+    for row in node:
+        if not row or not isinstance(row[0], list):
+            continue
+        if len(row) != 3:
+            die(f"{where}: bad row {row}")
+        name = c_str(row[0], where)
+        if name is None:
+            break
+        pm, gender = c_ident(row[1], where), c_ident(row[2], where)
+        if not pm.startswith("PM_") or pm[3:] not in ids:
+            die(f"{where}: unknown species {pm}")
+        if gender not in ("MALE", "FEMALE", "NEUTRAL"):
+            die(f"{where}: unknown gender hint {gender}")
+        out.append({"name": name, "species": pm[3:], "gender": gender.lower(), "src": f"src/mondata.c:{line}"})
+    return out
+
+
+def capital_mons(mons):
+    """`init_CapMons` pass 1 (rumors.c:836): the capitalized `pmnames` of `mons[]`, in order."""
+    out = []
+    for m in mons:
+        uniq = "uniq" in m["gen"]
+        # C: objnam.c the_unique_pm
+        if "pname" in m["flags2"]:
+            the_unique = False
+        else:
+            if m["id"] in ("HIGH_CLERIC", "LONG_WORM_TAIL"):
+                uniq = False
+            if m["id"] == "WIZARD_OF_YENDOR":
+                uniq = True
+            the_unique = uniq
+        if "uniq" in m["gen"] and not the_unique:
+            continue
+        for nam in (m.get("name_male"), m.get("name_female"), m.get("name")):  # MALE, FEMALE, NEUTRAL
+            if nam and nam[0] != nam[0].lower():
+                out.append({"value": nam, "mon": m["id"], "src": m["src"]})
+    return out
 
 
 def innate_abilities():
@@ -1117,6 +1310,7 @@ def main():
                 die(f"object class {o['class']} not contiguous at {o['id']}")
             order.append(o["class"])
     cmds = ext_commands()
+    grammar, tables = m4_tables(objs, mons)
     files = {
         "objects.toml": to_toml("object", objs, f"{len(objs)} object types from include/objects.h"),
         "artifacts.toml": to_toml("artifact", arts, f"{len(arts)} artifacts from include/artilist.h"),
@@ -1132,6 +1326,11 @@ def main():
                                         "monster class symbols from src/drawing.c def_monsyms[]"),
         "map_symbols.toml": to_toml("map_symbol", map_symbols(), "map symbols from src/drawing.c defsyms[]"),
         "colors.toml": to_toml("color", colors(), "colour indices from include/color.h"),
+        "grammar.toml": to_toml_tables(
+            "word lists the naming and grammar code reads (objnam.c, do_name.c, read.c, eat.c, invent.c, "
+            "o_init.c, rumors.c init_CapMons)", *grammar.items()),
+        "object_tables.toml": to_toml_tables(
+            "object tables of naming and o_init (objnam.c, o_init.c, options.c, mkobj.c)", *tables.items()),
         **u_init_files(objs, mons, arts),
     }
     check = "--check" in sys.argv

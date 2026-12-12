@@ -153,6 +153,7 @@ fn refused_counted_quiver_keeps_one_stack() {
     assert_eq!(w.uquiver(), Some(daggers));
     // Part of the gold is refused, and the gold stays one stack.
     let gold = carry(&mut w, K::GOLD_PIECE, Buc::Uncursed, 0, 50);
+    w.arena.items[gold].obj.bknown = false; // as mksobj leaves it
     let action = ActionAst::QuiverCount {
         item: gold,
         count: 3,
@@ -173,10 +174,11 @@ fn readying_to_fire_says_you_ready() {
     let said = lines(&w.ready_to_fire(daggers, 0));
     assert_eq!(said, ["You ready: a - 5 +0 daggers."]);
     assert_eq!(w.uquiver(), Some(daggers));
-    // With a count, the part is readied in its own slot.
+    // With a count, the part is readied in its own slot: the letter after
+    // the kit's four (C finish_splitting).
     w.set_uquiver(None);
     let said = lines(&w.ready_to_fire(daggers, 2));
-    assert_eq!(said, ["You ready: b - 2 +0 daggers."]);
+    assert_eq!(said, ["You ready: e - 2 +0 daggers."]);
     let part = w.uquiver().expect("the part is readied");
     assert_eq!(w.arena.items[part].quantity, 2);
     assert_eq!(w.arena.items[daggers].quantity, 3);

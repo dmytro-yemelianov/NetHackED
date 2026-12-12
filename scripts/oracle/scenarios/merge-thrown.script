@@ -1,0 +1,19 @@
+; merge-thrown: throw one unknown dagger down, then merge it back after the stack became known; the comment at invent.c:935 says the line is withheld for a thrown item
+; Replayed by nobody yet; evidence for F69 (invent.c:938-940, merged).
+@lua merge-learn
+@timeout 60
+setup
+probe
+log on
+key t
+yn b
+yn >
+; step east, pick up the unknown dagger (it becomes b: the kit's dagger is on the floor)
+key l
+key ,
+; step back and pick up the dagger put down above
+key h
+key ,
+key i
+log off
+probe

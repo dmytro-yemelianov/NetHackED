@@ -169,25 +169,6 @@ pub fn recharge_wand(
     RechargeResult::Success(WandCharges { charges, recharges })
 }
 
-/// Die size `k` of `wand_explode` damage by wand name (`read.c:2414-2440`):
-/// wishing 12; cancellation/death/polymorph/undead turning 10; cold/fire/lightning/
-/// magic missile 8; nothing 4; every other wand 6.
-pub fn wand_explode_die_size(wand_name: &str) -> u32 {
-    const K10: [&str; 4] = ["cancellation", "death", "polymorph", "undead turning"];
-    const K8: [&str; 4] = ["cold", "fire", "lightning", "magic missile"];
-    if wand_name.contains("wishing") {
-        12
-    } else if K10.iter().any(|k| wand_name.contains(k)) {
-        10
-    } else if K8.iter().any(|k| wand_name.contains(k)) {
-        8
-    } else if wand_name.contains("nothing") {
-        4
-    } else {
-        6
-    }
-}
-
 /// Number of damage dice of `wand_explode` (`read.c:2420-2423`): `n = spe + chg`,
 /// at least 2. `chg` is `rnd(lim)` when overcharging (a 0 `chg` means 2 in C for
 /// zap/engrave; callers here pass the recharge value, at least 1). Damage is `d(n, k)`.
@@ -199,51 +180,6 @@ pub fn wand_explode_dice(spe: i32, chg: u32) -> u32 {
 /// `n > 0` and the wand is not wishing).
 pub fn recharge_needs_explosion_roll(recharges: u32, is_wishing: bool) -> bool {
     recharges > 0 && !is_wishing
-}
-
-/// Parses a wishing string into (item_name, enchantment, buc).
-///
-/// Handles tokens like "blessed", "cursed", "+2", "-1".
-pub fn parse_wish(wish_str: &str) -> Option<(String, i8, Buc)> {
-    let raw = wish_str.trim().to_lowercase();
-    if raw.is_empty() {
-        return None;
-    }
-
-    let mut buc = Buc::Uncursed;
-    let mut enchantment: i8 = 0;
-    let mut words = Vec::new();
-
-    for token in raw.split_whitespace() {
-        if token == "blessed" {
-            buc = Buc::Blessed;
-        } else if token == "cursed" {
-            buc = Buc::Cursed;
-        } else if token == "uncursed" {
-            buc = Buc::Uncursed;
-        } else if let Some(stripped) = token.strip_prefix('+') {
-            if let Ok(val) = stripped.parse::<i8>() {
-                enchantment = val;
-            } else {
-                words.push(token);
-            }
-        } else if let Some(stripped) = token.strip_prefix('-') {
-            if let Ok(val) = stripped.parse::<i8>() {
-                enchantment = -val;
-            } else {
-                words.push(token);
-            }
-        } else {
-            words.push(token);
-        }
-    }
-
-    if words.is_empty() {
-        return None;
-    }
-
-    let item_name = words.join(" ");
-    Some((item_name, enchantment, buc))
 }
 
 #[cfg(test)]
@@ -394,13 +330,8 @@ mod tests {
     }
 
     #[test]
-    fn test_wand_explode_dice_and_size() {
-        // read.c:2420-2445
-        assert_eq!(wand_explode_die_size("wand of wishing"), 12);
-        assert_eq!(wand_explode_die_size("wand of death"), 10);
-        assert_eq!(wand_explode_die_size("wand of fire"), 8);
-        assert_eq!(wand_explode_die_size("wand of nothing"), 4);
-        assert_eq!(wand_explode_die_size("wand of digging"), 6);
+    fn test_wand_explode_dice() {
+        // read.c:2420-2423; the die size is `nethacked_data::wand_explode_die_size`
         assert_eq!(wand_explode_dice(0, 1), 2);
         assert_eq!(wand_explode_dice(-1, 1), 2);
         assert_eq!(wand_explode_dice(5, 3), 8);
@@ -540,18 +471,5 @@ mod tests {
         assert!(!recharge_needs_explosion_roll(0, false));
         assert!(!recharge_needs_explosion_roll(3, true));
         assert!(recharge_needs_explosion_roll(1, false));
-    }
-
-    #[test]
-    fn test_parse_wish() {
-        let (name, ench, buc) = parse_wish("blessed +2 silver dragon scale mail").unwrap();
-        assert_eq!(name, "silver dragon scale mail");
-        assert_eq!(ench, 2);
-        assert_eq!(buc, Buc::Blessed);
-
-        let (name2, ench2, buc2) = parse_wish("wand of death").unwrap();
-        assert_eq!(name2, "wand of death");
-        assert_eq!(ench2, 0);
-        assert_eq!(buc2, Buc::Uncursed);
     }
 }

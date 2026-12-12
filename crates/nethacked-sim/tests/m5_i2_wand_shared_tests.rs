@@ -39,6 +39,8 @@ fn fixture(wand: &str, target: Option<&str>) -> (SimulationWorld, ItemId, Option
         )
         .unwrap();
     item.enchantment = 3;
+    // C attrib.c AVAL: at the cap a zap's exercise(A_WIS) draws nothing
+    world.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     let id = world.arena.spawn_item(item);
     let actor = target.map(|name| {
         let mut actor = world
@@ -167,6 +169,8 @@ fn lethal_shared_prefix_matches_existing_death_helper_including_experience_quest
             reference.arena.actors[reference_target].is_dead = true;
             reference.arena.items[reference_wand].enchantment -= 1;
             reference.on_actor_killed(reference.player_id, reference_target, &mut expected);
+            // zap.c weffects: the ray teaches its wand
+            reference.progress.urexp += 10;
             expected.extend(reference.step_player_action(ActionAst::Wait));
             let events = actual.step_player_action(selected(wand));
             assert!(matches!(events[0], GameEvent::BeamPropagated { .. }));
@@ -175,7 +179,7 @@ fn lethal_shared_prefix_matches_existing_death_helper_including_experience_quest
                 GameEvent::AttackLanded { lethal: true, .. }
             ));
             assert_eq!(
-                snapshot(&events[3..]),
+                snapshot(&events[2..]),
                 snapshot(&expected),
                 "{name}, peaceful={peaceful}"
             );
@@ -225,9 +229,10 @@ fn empty_locale_and_polymorphed_creation_keep_their_existing_branches_without_dr
     empty.locale = Locale::Uk;
     empty.arena.items[wand].enchantment = -1;
     let mut expected_rng = empty.rng.clone();
+    let name = empty.clone().tobjnam_observe(wand, None); // "Жезл (forked)"
     let events = empty.step_player_action(selected(wand));
     // P11a-C1-IN1: the signed law (zap.c:2646, 2677-2679) through the LIFE
-    // finalizer; both lines are English literals (no Uk text yet).
+    // finalizer; "Nothing happens." is an English literal (no Uk text yet).
     assert_eq!(
         snapshot(&events),
         snapshot(&vec![
@@ -235,7 +240,7 @@ fn empty_locale_and_polymorphed_creation_keep_their_existing_branches_without_dr
                 text: "Nothing happens.".into()
             },
             GameEvent::LogMessage {
-                text: "The wand of striking turns to dust.".into()
+                text: format!("{name} розсипається на порох.")
             }
         ])
     );
@@ -399,10 +404,10 @@ fn anger_preserves_elbereth_draw_alignment_engraving_and_localized_event_order()
                 _ => None,
             })
             .collect();
-        assert_eq!(logs[1], nethacked_i18n::Messages::feel_hypocrite(locale));
-        assert_eq!(logs[2], nethacked_i18n::Messages::engraving_fades(locale));
+        assert_eq!(logs[0], nethacked_i18n::Messages::feel_hypocrite(locale));
+        assert_eq!(logs[1], nethacked_i18n::Messages::engraving_fades(locale));
         assert_eq!(
-            logs[3],
+            logs[2],
             nethacked_i18n::Messages::gets_angry("giant ant", true, locale)
         );
         assert_eq!(world.rng.next_u64(), expected_rng.next_u64());

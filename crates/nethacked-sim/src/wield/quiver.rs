@@ -68,7 +68,7 @@ impl SimulationWorld {
     /// part unless the count covers the stack (`None`: a count of 0).
     fn ready_pick(&mut self, item: SlotId, count: u32) -> Option<Readied> {
         let quan = self.arena.items.get(item).map_or(0, |i| i.quantity);
-        let carried = self.arena.items_carried_by(self.player_id).contains(&item);
+        let carried = self.invent().contains(&item);
         if count == 0 {
             None
         } else if count >= quan || !carried {
@@ -98,7 +98,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let was_twoweap = self.worn().twoweap();
-        if self.arena.items_carried_by(self.player_id).is_empty() {
+        if self.pack_is_empty() {
             say(events, Messages::nothing_to_ready(self.locale));
             return false;
         }
@@ -115,58 +115,58 @@ impl SimulationWorld {
             }
             Some(Readied::Split(child, parent)) => {
                 if self.uquiver() == Some(parent) {
-                    self.unsplitobj(child, parent);
+                    self.unsplitobj(child, parent, events);
                     say(events, Messages::ammunition_already_readied(self.locale));
                     return false;
                 } else if self.arena.items.get(child).map(|i| i.class) == Some(ItemClass::Coin) {
                     say(events, Messages::ready_part_of_gold(self.locale));
-                    self.unsplitobj(child, parent);
+                    self.unsplitobj(child, parent, events);
                     return false;
                 }
+                self.finish_splitting(child, events);
                 (child, false)
             }
             Some(Readied::Obj(obj)) => match self.quiver_from(verb, obj, events) {
-                Some(was_uwep) => (obj, was_uwep),
-                None => return false,
+                Ok(was_uwep) => (obj, was_uwep),
+                Err(time) => return time,
             },
         };
         self.quivering(verb, newquiver, was_twoweap, events)
     }
 
-    /// `doquiver_core`'s checks of a whole object: `None` refuses (no
-    /// time; a welded weapon's refusal is C's `ECMD_TIME` only for a
-    /// weapon whose curse was unknown, and the engine has no `bknown`),
-    /// else whether it was the wielded weapon.
+    /// `doquiver_core`'s checks of a whole object: `Err` refuses, with
+    /// whether time passes (C's `ECMD_TIME`, only for a welded weapon whose
+    /// curse was unknown), else whether it was the wielded weapon.
     fn quiver_from(
         &mut self,
         verb: &str,
         obj: ItemId,
         events: &mut Vec<GameEvent>,
-    ) -> Option<bool> {
-        if !self.arena.items_carried_by(self.player_id).contains(&obj) {
+    ) -> Result<bool, bool> {
+        if !self.invent().contains(&obj) {
             say(events, Messages::no_such_object(self.locale));
-            return None;
+            return Err(false);
         } else if Some(obj) == self.uquiver() {
             say(events, Messages::ammunition_already_readied(self.locale));
-            return None;
+            return Err(false);
         } else if self.owornmask(obj).bits() & WORN_NOT_WEAPON != 0 {
             say(events, &Messages::cannot_wield_that(verb, self.locale));
-            return None;
+            return Err(false);
         } else if Some(obj) == self.uwep() {
-            if self.welded(self.uwep()) {
+            let weld_res = !self.bknown(obj);
+            if self.welded_learn(self.uwep()) {
                 self.weldmsg(self.uwep(), events);
-                // not modelled: weld_res, !uwep->bknown -> ECMD_TIME (M4)
-                return None;
+                return Err(weld_res);
             }
             // C's "Ready all of them instead?" was answered yes (A2)
             self.setuwep(None);
             self.untwoweapon(events);
-            return Some(true);
+            return Ok(true);
         } else if Some(obj) == self.uswapwep() {
             self.set_uswapwep(None);
             self.untwoweapon(events);
         }
-        Some(false)
+        Ok(false)
     }
 
     /// `doquiver_core`'s `quivering:` label.
@@ -181,10 +181,10 @@ impl SimulationWorld {
             // place item in quiver before printing so that inventory
             // feedback includes "(at the ready)"
             self.set_uquiver(Some(newquiver));
-            self.prinv(None, newquiver, None)
+            self.prinv(None, newquiver, None, 0)
         } else {
             // "fire": the prefix describes the action, so no "(at the ready)"
-            let line = self.prinv(Some(Messages::you_ready(self.locale)), newquiver, None);
+            let line = self.prinv(Some(Messages::you_ready(self.locale)), newquiver, None, 0);
             self.set_uquiver(Some(newquiver));
             line
         };

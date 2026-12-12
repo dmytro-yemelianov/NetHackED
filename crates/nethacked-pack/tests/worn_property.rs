@@ -66,7 +66,7 @@ fn absent_property_preserves_captured_pre_p07_export_hash_and_old_bundle() {
     // Captured by pre-edit binary export/build, /tmp/netrust-p07-old.nhpack.
     // Rebaselined by M3 X1: the vanilla roles carry C's kits and skills.
     // Rebaselined by M3 R: roles carry no skill list (`RoleDef.skills` removed).
-    let old_hash = "sha256:71e88bdae7ac3127604e4157cb2259f2cf5fa1e5f024243d6ed06bec2bab8167";
+    let old_hash = "sha256:6721aac2e52be343164b87b62b46b987db9083ee9925c32202e443ac608f53f8";
     assert_eq!(ruleset_hash(&legacy), old_hash);
     let bundle =
         serde_json::json!({"format":1,"manifest":legacy.manifest,"ruleset":json,"hash":old_hash});

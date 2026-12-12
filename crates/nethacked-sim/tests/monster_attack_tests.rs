@@ -305,6 +305,7 @@ fn unknown_species_falls_back_to_one_d6_attack() {
 fn quaff_healing(sim: &mut SimulationWorld) {
     let pid = sim.player_id;
     let potion = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -330,6 +331,7 @@ fn quaff_healing(sim: &mut SimulationWorld) {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let idx = sim
         .arena

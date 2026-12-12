@@ -1,5 +1,5 @@
 use nethacked_i18n::{
-    t, t_item, t_monster, Messages, ALL_KEYS, UK_IDENTICAL_KEYS, UK_IDENTICAL_NAMES,
+    poor_pet, t, t_item, t_monster, Messages, ALL_KEYS, UK_IDENTICAL_KEYS, UK_IDENTICAL_NAMES,
 };
 use nethacked_types::Locale;
 
@@ -10,6 +10,20 @@ fn every_bestiary_name_is_translated() {
         .map(|m| m.name)
         .filter(|n| !UK_IDENTICAL_NAMES.contains(&n.to_lowercase().as_str()))
         .filter(|n| t_monster(n, Locale::Uk) == *n)
+        .collect();
+    assert!(missing.is_empty(), "untranslated monsters: {missing:?}");
+}
+
+/// The names a corpse, statue or figurine has by the monster's gender (C
+/// `mons[].pmnames[]`).
+#[test]
+fn every_gendered_monster_name_is_translated() {
+    let missing: Vec<_> = nethacked_data::PMNAMES
+        .iter()
+        .flatten()
+        .flatten()
+        .filter(|n| !UK_IDENTICAL_NAMES.contains(&n.to_lowercase().as_str()))
+        .filter(|n| t_monster(n, Locale::Uk) == **n)
         .collect();
     assert!(missing.is_empty(), "untranslated monsters: {missing:?}");
 }
@@ -40,10 +54,6 @@ fn messages_translate_embedded_names() {
     let s = Messages::attack_hit("Hero", "jackal", 3, Locale::Uk);
     assert!(!s.contains("jackal"), "{s}");
     assert!(s.contains(&t_monster("jackal", Locale::Uk)));
-    let w = Messages::wish_granted("long sword", Locale::Uk);
-    assert!(!w.contains("long sword"), "{w}");
-    let c = Messages::divine_crowning("Excalibur", Locale::Uk);
-    assert!(!c.contains("Excalibur"), "{c}");
     assert_ne!(
         t_item(
             "cheap plastic imitation of the Amulet of Yendor",
@@ -179,6 +189,10 @@ fn command_api_texts_follow_c_and_are_translated() {
         pairs(|l| Messages::not_implemented(l).into()),
         pairs(|l| Messages::being_worn(l).into()),
         pairs(|l| Messages::unpaid_cost(10, l)),
+        pairs(|l| Messages::you_kill(true, &poor_pet("little dog", l), l)),
+        pairs(|l| Messages::is_killed(false, &poor_pet("little dog", l), l)),
+        pairs(|l| Messages::is_killed(true, "", l)),
+        pairs(|l| Messages::sad_feeling(l).into()),
     ];
     for (en_text, uk_text) in all {
         assert_ne!(en_text, uk_text);

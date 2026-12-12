@@ -246,3 +246,46 @@ fn occupation_state_is_saved_and_old_saves_load_without_it() {
         (None, false)
     );
 }
+
+#[test]
+fn partly_eaten_food_keeps_what_is_left_of_it() {
+    // eat.c doeat: reqtime = rounddiv(5 * 400, 800) = 3, nmod = -(400 / 3).
+    let mut w = world();
+    w.player_nutrition = 500;
+    let idx = carry(&mut w, "food ration");
+    let id = w.invent()[idx];
+    w.arena.items[id].obj.oeaten = 400;
+    let moves = w.scheduler.turn;
+    let events = w.step_player_action(ActionAst::Eat(idx));
+    let want = [
+        "You begin eating an uncursed partly eaten food ration.",
+        "You finish eating the food ration.",
+    ];
+    assert_eq!(lines(&events), want);
+    assert_eq!(w.player_nutrition, 500 + 3 * 133);
+    assert_eq!(w.scheduler.turn, moves + 4);
+    assert!(w.invent().is_empty());
+}
+
+#[test]
+fn one_of_a_stack_is_split_off_to_be_eaten() {
+    // eat.c touchfood: the piece has a letter and a weight of its own, and
+    // the rest of the stack stays whole.
+    let mut w = world();
+    let idx = carry(&mut w, "food ration");
+    let stack = w.invent()[idx];
+    w.arena.items[stack].quantity = 3;
+    monster(&mut w, MonsterSpeciesId::JACKAL, EAST, 12);
+    w.step_player_action(ActionAst::Eat(idx));
+    let pack = w.invent();
+    let items: Vec<_> = pack.iter().map(|id| &w.arena.items[*id]).collect();
+    let of = |whole: bool| {
+        let found = items.iter().find(|i| (i.obj.oeaten == 0) == whole);
+        found.expect("the stack and the piece")
+    };
+    assert_eq!(items.len(), 2);
+    assert_eq!((of(true).quantity, of(true).weight), (2, 40));
+    assert_eq!((of(false).quantity, of(false).obj.oeaten), (1, 640));
+    assert_eq!(of(false).weight, 16, "eaten_stat: 20 * 640 / 800");
+    assert_ne!(of(true).obj.invlet, of(false).obj.invlet);
+}

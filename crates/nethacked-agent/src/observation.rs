@@ -30,6 +30,9 @@ pub struct GameObservation {
     pub ascii_map: String,
     pub last_events: Vec<GameEvent>,
     pub is_game_over: bool,
+    /// The question the engine waits on; answer it with the `answer` action.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<Box<nethacked_sim::question::QuestionView>>,
 }
 
 /// Detailed inspection of a specific tile.

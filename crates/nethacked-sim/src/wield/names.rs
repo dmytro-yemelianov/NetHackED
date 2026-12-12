@@ -1,78 +1,52 @@
-//! What the wielding and throwing lines read of an object: its name and
-//! count for `xname`, its inventory letter and its worn phrase for
+//! What the wielding and throwing lines read of an object: its view for
+//! `xname` and `doname`, its inventory letter and its worn phrase for
 //! `prinv` (C `objnam.c doname`, `invent.c prinv`).
 
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::{Messages, ObjName, WornPhrase};
+use nethacked_i18n::objnam::{ObjView, Whose};
+use nethacked_i18n::{Messages, WornPhrase};
 use nethacked_types::{ItemClass, Skill};
 
+use crate::invent::letters::GOLD_SYM;
 use crate::weapon::{is_ammo, is_missile, is_weptool, WeaponObj};
 use crate::world::SimulationWorld;
 
 /// An object's naming facts, owned.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub(crate) struct Named {
-    name: String,
-    quan: u32,
-    spe: Option<i32>,
+    view: ObjView,
+    whose: Whose,
 }
 
 impl Named {
-    pub(crate) fn obj(&self) -> ObjName<'_> {
-        ObjName {
-            name: &self.name,
-            quan: self.quan,
-            spe: self.spe,
-        }
+    pub(crate) fn obj(&self) -> &ObjView {
+        &self.view
     }
-}
 
-/// C's inventory letters: `a`-`z`, `A`-`Z`, then `#` (C `NOINVSYM`); the
-/// engine's letter is the carried index.
-fn invlet(index: usize) -> char {
-    match index {
-        0..=25 => (b'a' + index as u8) as char,
-        26..=51 => (b'A' + (index - 26) as u8) as char,
-        _ => '#',
+    /// Who has it, for "your" or "the" and for the verb.
+    pub(crate) fn whose(&self) -> Whose {
+        self.whose
     }
 }
 
 impl SimulationWorld {
-    /// The naming facts of `id`: its name, count and, for a weapon, a
-    /// weapon-tool or armor, its enchantment.
+    /// The naming facts of `id`: the object as the hero knows it once C's
+    /// naming observed it.
     pub(crate) fn obj_name(&self, id: ItemId) -> Named {
-        let Some(item) = self.arena.items.get(id) else {
-            return Named::default();
-        };
-        let tool = self
-            .weapon_obj(id)
-            .is_some_and(|o| is_weptool(o.class, o.skill));
-        let shows_spe = matches!(item.class, ItemClass::Weapon | ItemClass::Armor) || tool;
-        // C xname: a corpse is named by its species (corpse_xname)
-        let name = match self.corpse_def(item) {
-            Some(m) if item.corpse_species.is_some() => format!("{} corpse", m.name),
-            _ => item.name.clone(),
-        };
         Named {
-            name,
-            quan: item.quantity,
-            spe: shows_spe.then_some(i32::from(item.enchantment)),
+            view: self.obj_view(id),
+            whose: self.whose(id),
         }
     }
 
-    /// C `killer_xname(obj)`: `xname` (a corpse by its species), with
-    /// `an()` for one: "a cockatrice corpse". Not modelled: "the" for a
-    /// unique or named object (artifacts, M7).
-    // C: objnam.c killer_xname
-    pub(crate) fn killer_xname(&self, id: ItemId) -> String {
-        let named = self.obj_name(id);
-        let o = named.obj();
-        if o.quan == 1 {
-            nethacked_i18n::an(o.name)
-        } else {
-            nethacked_i18n::makeplural(o.name)
-        }
+    /// `obj_name` for a message whose C text calls `xname` (or `doname`, or a
+    /// form built on them): the object is observed first, as `xname_flags`
+    /// does (objnam.c:619-630).
+    // C: objnam.c xname_flags
+    pub(crate) fn obj_name_observe(&mut self, id: ItemId) -> Named {
+        self.observe_for_name(id);
+        self.obj_name(id)
     }
 
     /// `doname`'s phrase for a wielded `obj` (objnam.c:1561-1606), as if
@@ -115,19 +89,41 @@ impl SimulationWorld {
         }
     }
 
-    /// C `prinv(prefix, obj, 0)`: the inventory line of `id`, with `phrase`
-    /// in place of its own (`None`: the slots it fills).
+    /// C `prinv(prefix, obj, quan)`: the inventory line of `quan` of `id` (0:
+    /// the whole stack), with `phrase` in place of its own (`None`: the slots
+    /// it fills). A part is named as a stack of `quan`, its slot's phrase too,
+    /// and tells the stack's total. `doname` observes the object.
+    // C: invent.c prinv, xprname
     pub(crate) fn prinv(
-        &self,
+        &mut self,
         prefix: Option<&str>,
         id: ItemId,
         phrase: Option<WornPhrase>,
+        quan: u32,
     ) -> String {
-        let carried = self.arena.items_carried_by(self.player_id);
-        let letter = carried.iter().position(|c| *c == id).map_or('#', invlet);
-        let phrase = phrase.unwrap_or_else(|| self.worn_phrase(id));
-        let named = self.obj_name(id);
-        Messages::prinv(prefix, letter, named.obj(), phrase, self.locale)
+        self.observe_for_name(id);
+        let letter = self.inv_letter(id);
+        let mut view = self.obj_view(id);
+        let total = view.quan;
+        if quan != 0 {
+            view.quan = quan;
+            if let Some(wep) = self.weapon_obj(id).filter(|_| self.uwep() == Some(id)) {
+                view.worn = self.wep_phrase(&WeaponObj { quan, ..wep });
+            }
+        }
+        if let Some(phrase) = phrase {
+            view.worn = phrase;
+        }
+        let total = (view.quan < total).then_some(total);
+        Messages::prinv(prefix, letter, &view, total, self.locale)
+    }
+
+    /// [`Self::prinv`] of `quan` coins of the purse, C's `$` stack.
+    // C: invent.c prinv
+    pub(crate) fn prinv_gold(&self, prefix: Option<&str>, quan: u32) -> String {
+        let total = (quan < self.player_gold).then_some(self.player_gold);
+        let view = self.gold_view(quan);
+        Messages::prinv(prefix, GOLD_SYM, &view, total, self.locale)
     }
 }
 

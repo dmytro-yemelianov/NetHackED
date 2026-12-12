@@ -1,0 +1,575 @@
+# scenario: discover-orders
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/05
+# Dx: 9
+# Co: 18
+# In: 7
+# Wi: 8
+# Ch: 10
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: discover-orders.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/05
+# end-Dx: 9
+# end-Co: 18
+# end-In: 7
+# end-Wi: 8
+# end-Ch: 10
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 1
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key i
+menu Armor
+menu a faded pall
+menu a pair of fencing gloves
+menu Scrolls
+menu a scroll labeled ZELGO MER
+menu Spellbooks
+menu a wrinkled spellbook
+menu a papyrus spellbook
+menu Potions
+menu a ruby potion
+menu Rings
+menu an engagement ring
+menu Wands
+menu a steel wand
+menu Tools
+menu a harp
+menu a bag
+menu a bag
+menu a horn
+menu a silver bell
+menu Gems/Stones
+menu a gray stone
+menu a blue gem
+menu a blue gem
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick o
+ask What do you want to call? [a-p or ?*]
+cmd yn d
+ask Call a harp:
+cmd line zither
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick o
+ask What do you want to call? [a-p or ?*]
+cmd yn l
+ask Call an engagement ring:
+cmd line Alpha
+cmd key \
+win Discoveries, by order of discovery within each class
+win
+win Unique items or Relics
+win   silver bell
+win   papyrus spellbook
+win Weapons
+win * elven arrow (runed arrow)
+win * orcish arrow (crude arrow)
+win * ya (bamboo arrow)
+win * shuriken (throwing star)
+win * elven spear (runed spear)
+win * orcish spear (crude spear)
+win * dwarvish spear (stout spear)
+win * javelin (throwing spear)
+win * elven dagger (runed dagger)
+win * orcish dagger (crude dagger)
+win * battle-axe (double-headed axe)
+win * elven short sword (runed short sword)
+win * orcish short sword (crude short sword)
+win * dwarvish short sword (broad short sword)
+win * scimitar (curved sword)
+win * elven broadsword (runed broadsword)
+win * katana (samurai sword)
+win * tsurugi (long samurai sword)
+win * runesword (runed broadsword)
+win * dwarvish mattock (broad pick)
+win * quarterstaff (staff)
+win * aklys (thonged club)
+win * elven bow (runed bow)
+win * orcish bow (crude bow)
+win * yumi (long bow)
+win Armor
+win * elven leather helm (leather hat)
+win * orcish helm (iron skull cap)
+win * dwarvish iron helm (hard hat)
+win * helmet (etched helmet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win * orcish cloak (coarse mantelet)
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * elven shield (blue and green shield)
+win * Uruk-hai shield (white-handed shield)
+win * orcish shield (red-eyed shield)
+win * dwarvish roundshield (large round shield)
+win * pair of leather gloves (riding gloves)
+win * pair of low boots (walking shoes)
+win * pair of iron shoes (hard shoes)
+win * pair of high boots (jackboots)
+win   small shield (wooden shield)
+win   pair of fencing gloves
+win   faded pall
+win Scrolls
+win   scroll (ZELGO MER)
+win Spellbooks
+win   spellbook (papyrus)
+win   spellbook (wrinkled)
+win Potions
+win   potion (ruby)
+win Rings
+win   ring called Alpha (engagement)
+win Wands
+win   wand (steel)
+win Tools
+win   silver bell
+win   harp called zither
+win   bag
+win   bag
+win   horn
+win Gems/Stones
+win   gray stone
+win   blue gem
+win   blue gem
+cmd key m
+cmd key \
+menu by order of discovery within each class
+menu sortloot order (by class with some sub-class groupings)
+menu alphabetical within each class
+menu alphabetical across all classes
+ask Ordering of discoveries
+cmd pick s
+win Discoveries, sortloot order (by class with some sub-class groupings)
+win
+win Unique items or Relics
+win   silver bell
+win   papyrus spellbook
+win Weapons
+win * elven arrow (runed arrow)
+win * orcish arrow (crude arrow)
+win * ya (bamboo arrow)
+win * elven bow (runed bow)
+win * orcish bow (crude bow)
+win * yumi (long bow)
+win * shuriken (throwing star)
+win * dwarvish spear (stout spear)
+win * elven dagger (runed dagger)
+win * elven spear (runed spear)
+win * javelin (throwing spear)
+win * orcish dagger (crude dagger)
+win * orcish spear (crude spear)
+win * aklys (thonged club)
+win * battle-axe (double-headed axe)
+win * dwarvish mattock (broad pick)
+win * dwarvish short sword (broad short sword)
+win * elven broadsword (runed broadsword)
+win * elven short sword (runed short sword)
+win * katana (samurai sword)
+win * orcish short sword (crude short sword)
+win * quarterstaff (staff)
+win * runesword (runed broadsword)
+win * scimitar (curved sword)
+win * tsurugi (long samurai sword)
+win Armor
+win * dwarvish iron helm (hard hat)
+win * elven leather helm (leather hat)
+win * helmet (etched helmet)
+win * orcish helm (iron skull cap)
+win   pair of fencing gloves
+win * pair of leather gloves (riding gloves)
+win * pair of high boots (jackboots)
+win * pair of iron shoes (hard shoes)
+win * pair of low boots (walking shoes)
+win * dwarvish roundshield (large round shield)
+win * elven shield (blue and green shield)
+win * orcish shield (red-eyed shield)
+win   small shield (wooden shield)
+win * Uruk-hai shield (white-handed shield)
+win   faded pall
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * orcish cloak (coarse mantelet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win Scrolls
+win   scroll (ZELGO MER)
+win Spellbooks
+win   spellbook (papyrus)
+win   spellbook (wrinkled)
+win Potions
+win   potion (ruby)
+win Rings
+win   ring called Alpha (engagement)
+win Wands
+win   wand (steel)
+win Tools
+win   bag
+win   bag
+win   horn
+win   harp called zither
+win   silver bell
+win Gems/Stones
+win   blue gem
+win   blue gem
+win   gray stone
+cmd key \
+win Discoveries, sortloot order (by class with some sub-class groupings)
+win
+win Unique items or Relics
+win   silver bell
+win   papyrus spellbook
+win Weapons
+win   elven arrow (runed arrow)
+win   orcish arrow (crude arrow)
+win   ya (bamboo arrow)
+win   elven bow (runed bow)
+win   orcish bow (crude bow)
+win   yumi (long bow)
+win   shuriken (throwing star)
+win   dwarvish spear (stout spear)
+win   elven dagger (runed dagger)
+win   elven spear (runed spear)
+win   javelin (throwing spear)
+win   orcish dagger (crude dagger)
+win   orcish spear (crude spear)
+win   aklys (thonged club)
+win   battle-axe (double-headed axe)
+win   dwarvish mattock (broad pick)
+win   dwarvish short sword (broad short sword)
+win   elven broadsword (runed broadsword)
+win   elven short sword (runed short sword)
+win   katana (samurai sword)
+win   orcish short sword (crude short sword)
+win   quarterstaff (staff)
+win   runesword (runed broadsword)
+win   scimitar (curved sword)
+win   tsurugi (long samurai sword)
+win Armor
+win   dwarvish iron helm (hard hat)
+win   elven leather helm (leather hat)
+win   helmet (etched helmet)
+win   orcish helm (iron skull cap)
+win   pair of fencing gloves
+win   pair of leather gloves (riding gloves)
+win   pair of high boots (jackboots)
+win   pair of iron shoes (hard shoes)
+win   pair of low boots (walking shoes)
+win   dwarvish roundshield (large round shield)
+win   elven shield (blue and green shield)
+win   orcish shield (red-eyed shield)
+win   small shield (wooden shield)
+win   Uruk-hai shield (white-handed shield)
+win   faded pall
+win   dwarvish cloak (hooded cloak)
+win   oilskin cloak (slippery cloak)
+win   orcish cloak (coarse mantelet)
+win   orcish chain mail (crude chain mail)
+win   orcish ring mail (crude ring mail)
+win Scrolls
+win   scroll (ZELGO MER)
+win Spellbooks
+win   spellbook (papyrus)
+win   spellbook (wrinkled)
+win Potions
+win   potion (ruby)
+win Rings
+win   ring called Alpha (engagement)
+win Wands
+win   wand (steel)
+win Tools
+win   bag
+win   bag
+win   horn
+win   harp called zither
+win   silver bell
+win Gems/Stones
+win   blue gem
+win   blue gem
+win   gray stone
+cmd key m
+cmd key \
+menu by order of discovery within each class
+menu sortloot order (by class with some sub-class groupings)
+menu alphabetical within each class
+menu alphabetical across all classes
+ask Ordering of discoveries
+cmd pick c
+win Discoveries, alphabetical within each class
+win
+win Unique items or Relics
+win   silver bell
+win   papyrus spellbook
+win Weapons
+win   aklys (thonged club)
+win   battle-axe (double-headed axe)
+win   dwarvish mattock (broad pick)
+win   dwarvish short sword (broad short sword)
+win   dwarvish spear (stout spear)
+win   elven arrow (runed arrow)
+win   elven bow (runed bow)
+win   elven broadsword (runed broadsword)
+win   elven dagger (runed dagger)
+win   elven short sword (runed short sword)
+win   elven spear (runed spear)
+win   javelin (throwing spear)
+win   katana (samurai sword)
+win   orcish arrow (crude arrow)
+win   orcish bow (crude bow)
+win   orcish dagger (crude dagger)
+win   orcish short sword (crude short sword)
+win   orcish spear (crude spear)
+win   quarterstaff (staff)
+win   runesword (runed broadsword)
+win   scimitar (curved sword)
+win   shuriken (throwing star)
+win   tsurugi (long samurai sword)
+win   ya (bamboo arrow)
+win   yumi (long bow)
+win Armor
+win   dwarvish cloak (hooded cloak)
+win   dwarvish iron helm (hard hat)
+win   dwarvish roundshield (large round shield)
+win   elven leather helm (leather hat)
+win   elven shield (blue and green shield)
+win   faded pall
+win   helmet (etched helmet)
+win   oilskin cloak (slippery cloak)
+win   orcish chain mail (crude chain mail)
+win   orcish cloak (coarse mantelet)
+win   orcish helm (iron skull cap)
+win   orcish ring mail (crude ring mail)
+win   orcish shield (red-eyed shield)
+win   pair of fencing gloves
+win   pair of high boots (jackboots)
+win   pair of iron shoes (hard shoes)
+win   pair of leather gloves (riding gloves)
+win   pair of low boots (walking shoes)
+win   small shield (wooden shield)
+win   Uruk-hai shield (white-handed shield)
+win Scrolls
+win   scroll (ZELGO MER)
+win Spellbooks
+win   spellbook (papyrus)
+win   spellbook (wrinkled)
+win Potions
+win   potion (ruby)
+win Rings
+win   ring called Alpha (engagement)
+win Wands
+win   wand (steel)
+win Tools
+win   bag
+win   bag
+win   harp called zither
+win   horn
+win   silver bell
+win Gems/Stones
+win   blue gem
+win   blue gem
+win   gray stone
+cmd key m
+cmd key \
+menu by order of discovery within each class
+menu sortloot order (by class with some sub-class groupings)
+menu alphabetical within each class
+menu alphabetical across all classes
+ask Ordering of discoveries
+cmd pick a
+win Discoveries, alphabetical across all classes
+win
+win Unique items or Relics
+win   silver bell
+win   papyrus spellbook
+win Discovered items
+win   aklys (thonged club)
+win   bag
+win   bag
+win   battle-axe (double-headed axe)
+win   blue gem
+win   blue gem
+win   dwarvish cloak (hooded cloak)
+win   dwarvish iron helm (hard hat)
+win   dwarvish mattock (broad pick)
+win   dwarvish roundshield (large round shield)
+win   dwarvish short sword (broad short sword)
+win   dwarvish spear (stout spear)
+win   elven arrow (runed arrow)
+win   elven bow (runed bow)
+win   elven broadsword (runed broadsword)
+win   elven dagger (runed dagger)
+win   elven leather helm (leather hat)
+win   elven shield (blue and green shield)
+win   elven short sword (runed short sword)
+win   elven spear (runed spear)
+win   faded pall
+win   gray stone
+win   harp called zither
+win   helmet (etched helmet)
+win   horn
+win   javelin (throwing spear)
+win   katana (samurai sword)
+win   oilskin cloak (slippery cloak)
+win   orcish arrow (crude arrow)
+win   orcish bow (crude bow)
+win   orcish chain mail (crude chain mail)
+win   orcish cloak (coarse mantelet)
+win   orcish dagger (crude dagger)
+win   orcish helm (iron skull cap)
+win   orcish ring mail (crude ring mail)
+win   orcish shield (red-eyed shield)
+win   orcish short sword (crude short sword)
+win   orcish spear (crude spear)
+win   pair of fencing gloves
+win   pair of high boots (jackboots)
+win   pair of iron shoes (hard shoes)
+win   pair of leather gloves (riding gloves)
+win   pair of low boots (walking shoes)
+win   potion (ruby)
+win   quarterstaff (staff)
+win   ring called Alpha (engagement)
+win   runesword (runed broadsword)
+win   scimitar (curved sword)
+win   scroll (ZELGO MER)
+win   shuriken (throwing star)
+win   silver bell
+win   small shield (wooden shield)
+win   spellbook (papyrus)
+win   spellbook (wrinkled)
+win   tsurugi (long samurai sword)
+win   Uruk-hai shield (white-handed shield)
+win   wand (steel)
+win   ya (bamboo arrow)
+win   yumi (long bow)
+cmd key `
+menu unique items or relics
+menu weapons
+menu armor
+menu scrolls
+menu spellbooks
+menu potions
+menu rings
+menu wands
+menu tools
+menu gems/stones
+ask View discoveries for which sort of objects?
+cmd pick a
+win Unique items or relics
+win   silver bell
+win   papyrus spellbook
+cmd key `
+menu unique items or relics
+menu weapons
+menu armor
+menu scrolls
+menu spellbooks
+menu potions
+menu rings
+menu wands
+menu tools
+menu gems/stones
+ask View discoveries for which sort of objects?
+cmd pick b
+win Discovered Weapons in alphabetical order
+win   aklys (thonged club)
+win   battle-axe (double-headed axe)
+win   dwarvish mattock (broad pick)
+win   dwarvish short sword (broad short sword)
+win   dwarvish spear (stout spear)
+win   elven arrow (runed arrow)
+win   elven bow (runed bow)
+win   elven broadsword (runed broadsword)
+win   elven dagger (runed dagger)
+win   elven short sword (runed short sword)
+win   elven spear (runed spear)
+win   javelin (throwing spear)
+win   katana (samurai sword)
+win   orcish arrow (crude arrow)
+win   orcish bow (crude bow)
+win   orcish dagger (crude dagger)
+win   orcish short sword (crude short sword)
+win   orcish spear (crude spear)
+win   quarterstaff (staff)
+win   runesword (runed broadsword)
+win   scimitar (curved sword)
+win   shuriken (throwing star)
+win   tsurugi (long samurai sword)
+win   ya (bamboo arrow)
+win   yumi (long bow)
+cmd key m
+cmd key `
+menu by order of discovery within each class
+menu sortloot order (by class with some sub-class groupings)
+menu alphabetical within each class
+menu alphabetical across all classes
+menu
+menu Note: full alphabetical and alphabetical within class
+menu       are equivalent for single class discovery, but
+menu       will matter for future use of total discoveries.
+ask Ordering of discoveries
+cmd pick s
+menu unique items or relics
+menu weapons
+menu armor
+menu scrolls
+menu spellbooks
+menu potions
+menu rings
+menu wands
+menu tools
+menu gems/stones
+ask View discoveries for which sort of objects?
+cmd pick c
+win Discovered Armor in 'sortloot' order
+win   dwarvish iron helm (hard hat)
+win   elven leather helm (leather hat)
+win   helmet (etched helmet)
+win   orcish helm (iron skull cap)
+win   pair of fencing gloves
+win   pair of leather gloves (riding gloves)
+win   pair of high boots (jackboots)
+win   pair of iron shoes (hard shoes)
+win   pair of low boots (walking shoes)
+win   dwarvish roundshield (large round shield)
+win   elven shield (blue and green shield)
+win   orcish shield (red-eyed shield)
+win   small shield (wooden shield)
+win   Uruk-hai shield (white-handed shield)
+win   faded pall
+win   dwarvish cloak (hooded cloak)
+win   oilskin cloak (slippery cloak)
+win   orcish cloak (coarse mantelet)
+win   orcish chain mail (crude chain mail)
+win   orcish ring mail (crude ring mail)

@@ -12,7 +12,7 @@ use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
 use crate::render::{render, toggle, top_width, SHOW_EXP, SHOW_TIME};
 use crate::saves::write_save;
 use crossterm::{
-    event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
+    event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
     execute,
     terminal::{Clear, ClearType},
 };
@@ -52,7 +52,7 @@ impl App {
 /// The next key press; a resize clears the screen and redraws through `redraw`.
 pub(crate) fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
     loop {
-        match event::read()? {
+        match crate::input::read_event()? {
             Event::Key(key) if key.kind == KeyEventKind::Press => return Ok(key),
             Event::Resize(..) => execute!(stdout, Clear(ClearType::All))?,
             _ => {}
@@ -70,6 +70,11 @@ pub(crate) fn run(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
     while !app.done {
         if app.is_dead() {
             run_end_flow(stdout, app)?;
+            continue;
+        }
+        // C is blocked inside a question: ask it before the next key.
+        if app.session.pending_question().is_some() {
+            run_command(stdout, app, Command::Answer)?;
             continue;
         }
         draw(stdout, app, &app.message)?;
@@ -140,10 +145,8 @@ fn run_extended(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
 
 /// Run `cmd`, answering its prompts in order, then show what it said.
 fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<()> {
-    match cmd {
-        Command::Inventory => return show_inventory(stdout, app),
-        Command::PrevMsg => return show_prev_messages(stdout, app),
-        _ => {}
+    if cmd == Command::PrevMsg {
+        return show_prev_messages(stdout, app);
     }
     let mut answers = Vec::new();
     loop {
@@ -189,6 +192,29 @@ fn save_and_exit(stdout: &mut Stdout, app: &mut App, bytes: &[u8]) -> io::Result
     Ok(())
 }
 
+/// C `end_of_input` (cmd.c) after the terminal is gone: no drawing and no
+/// question. A hero who is dead is not saved: the end flow runs without input
+/// (`done_hangup`). Any other session is saved as `S` saves it, a pending
+/// question with it. `Err` is what stderr says when the save failed.
+pub(crate) fn end_after_hangup(app: &mut App, data_dir: &std::path::Path) -> Result<(), String> {
+    if app.done {
+        return Ok(());
+    }
+    let over = app.is_dead() || app.session.world().game_end().is_some();
+    if over {
+        crate::endgame::end_without_input(app, data_dir);
+        return Ok(());
+    }
+    write_save(&app.save_file, &app.session.save_bytes()).map_err(|e| {
+        format!(
+            "nethacked: the terminal is gone and the game was not saved ({}): {e}",
+            app.save_file.display()
+        )
+    })?;
+    app.done = true;
+    Ok(())
+}
+
 /// Show a step's lines as top-line pages; a page that ends in `--More--` waits
 /// for a key, the last page stays on the top line.
 pub(crate) fn show_messages(
@@ -219,17 +245,6 @@ fn show_prev_messages(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
         }
     }
     Ok(())
-}
-
-fn show_inventory(stdout: &mut Stdout, app: &App) -> io::Result<()> {
-    let loc = app.locale();
-    show_item_list(
-        stdout,
-        t("tui.inventory_title", loc),
-        &app.session.inventory(),
-        &app.session.empty_inventory_text(),
-        loc,
-    )
 }
 
 /// Ask one prompt on the top line until a key (or a line) answers it.
@@ -271,6 +286,7 @@ fn split_long_prompt(text: &str, width: usize) -> (Option<&str>, &str) {
 /// prompt's choices.
 fn top_text(prompt: &Prompt) -> String {
     match &prompt.kind {
+        PromptKind::YesNo { choices } if choices.is_empty() => format!("{} ", prompt.text),
         PromptKind::YesNo { choices } => format!("{} [{}] ", prompt.text, choices),
         _ => prompt.text.clone(),
     }
@@ -294,15 +310,22 @@ fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer
             top = Messages::count_prompt(input.count, app.locale());
         }
         draw(stdout, app, &top)?;
-        if let PromptKind::Menu { items, .. } = &prompt.kind {
-            input.per_page = menu_page_lines();
-            draw_menu_items(stdout, items, &input.picked, input.page)?;
+        input.per_page = menu_page_lines();
+        if let Some(window) = input.menu(&prompt.kind) {
+            draw_menu_items(stdout, window, app.locale())?;
         }
-        match answer_for_input(&prompt.kind, read_key(stdout)?, &mut input) {
+        let step = match answer_for_input(&prompt.kind, read_key(stdout)?, &mut input) {
+            PromptStep::Search => {
+                let line = read_line(stdout, app, &Messages::search_for(app.locale()))?;
+                input.searched(line.as_deref())
+            }
+            step => step,
+        };
+        match step {
             PromptStep::Answer(answer) => return Ok(answer),
             PromptStep::ShowCandidates => show_choices(stdout, app, prompt, false)?,
             PromptStep::ShowAll => show_choices(stdout, app, prompt, true)?,
-            PromptStep::Ignore => {}
+            PromptStep::Search | PromptStep::Ignore => {}
         }
     }
 }
@@ -340,54 +363,45 @@ fn show_choices(stdout: &mut Stdout, app: &App, prompt: &Prompt, all: bool) -> i
     Ok(())
 }
 
-/// A line editor on the top line: Enter returns the text, Esc cancels.
-fn read_line(stdout: &mut Stdout, app: &App, prompt: &str) -> io::Result<Option<String>> {
-    let mut text = String::new();
-    loop {
-        draw(stdout, app, &format!("{prompt} {text}_"))?;
-        let key = read_key(stdout)?;
+/// The text of a line editor and what one key does to it.
+#[derive(Default)]
+struct LineEdit {
+    text: String,
+}
+
+enum LineStep {
+    Continue,
+    /// Enter gives the text, an Esc on an empty line gives `None`.
+    Done(Option<String>),
+}
+
+impl LineEdit {
+    fn key(&mut self, key: KeyEvent) -> LineStep {
         match key.code {
-            KeyCode::Esc => return Ok(None),
-            KeyCode::Enter => return Ok(Some(text)),
+            // C: getline.c hooked_tty_getlin: ESC with text empties the line and asks on.
+            KeyCode::Esc if self.text.is_empty() => return LineStep::Done(None),
+            KeyCode::Esc => self.text.clear(),
+            KeyCode::Enter => return LineStep::Done(Some(std::mem::take(&mut self.text))),
             KeyCode::Backspace => {
-                text.pop();
+                self.text.pop();
             }
-            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => text.push(c),
+            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => self.text.push(c),
             _ => {}
+        }
+        LineStep::Continue
+    }
+}
+
+/// A line editor on the top line: Enter returns the text, Esc empties it, Esc on an empty line cancels.
+fn read_line(stdout: &mut Stdout, app: &App, prompt: &str) -> io::Result<Option<String>> {
+    let mut line = LineEdit::default();
+    loop {
+        draw(stdout, app, &format!("{prompt} {}_", line.text))?;
+        if let LineStep::Done(text) = line.key(read_key(stdout)?) {
+            return Ok(text);
         }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn save_keeps_the_engine_farewell_for_after_the_screen_closes() {
-        let file = std::env::temp_dir().join(format!("nh-tui-save-{}", std::process::id()));
-        let session = AgentSession::new(3).unwrap();
-        let lines = session.save_lines();
-        let mut app = App {
-            session,
-            seed: 3,
-            message: String::new(),
-            save_file: file.clone(),
-            done: false,
-            farewell: None,
-        };
-        save_and_exit(&mut std::io::stdout(), &mut app, b"x").unwrap();
-        assert!(app.done);
-        assert_eq!(app.farewell, Some(lines[1].clone()));
-        let _ = std::fs::remove_file(file);
-    }
-
-    #[test]
-    fn a_long_prompt_shows_its_earlier_lines_first() {
-        let long = format!("{}  What do you want to fire? [e or ?*]", "x".repeat(60));
-        let (before, question) = split_long_prompt(&long, 80);
-        assert_eq!(before, Some("x".repeat(60).as_str()));
-        assert_eq!(question, "What do you want to fire? [e or ?*]");
-        let short = "What do you want to fire? [e or ?*]";
-        assert_eq!(split_long_prompt(short, 80), (None, short));
-    }
-}
+mod tests;

@@ -12,6 +12,14 @@ impl Messages {
         }
     }
 
+    /// C `drop` (do.c:767, 775): `You("drop %s.", doname(obj))`.
+    pub fn you_drop(doname: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You drop {doname}."),
+            Locale::Uk => format!("Ви викидаєте {doname}."),
+        }
+    }
+
     /// C `nh_timeout`, FAST runs out: `You_feel("yourself slow down%s.",
     /// Fast ? " a bit" : "")`.
     pub fn slow_down_timeout(still_fast: bool, locale: Locale) -> &'static str {
@@ -252,29 +260,6 @@ impl Messages {
             Locale::Uk => format!("Ви не можете дістати до {}.", surface_to_uk(surface)),
         }
     }
-
-    /// C `lift_object`'s question (pickup.c:1768-1775): the load prefix
-    /// (pickup.c:67-70) by C's next encumbrance level `next` (2 Stressed,
-    /// 3 Strained, 4 Overtaxed and up), "lifting", the object's `doname`,
-    /// and ".  Continue?" with C's two spaces.
-    pub fn lift_question(next: u8, what: &str, locale: Locale) -> String {
-        let en = match next {
-            5.. | 4 => "You have extreme difficulty",
-            3 => "You have much trouble",
-            2 => "You have trouble",
-            _ => "You have a little trouble",
-        };
-        let uk = match next {
-            5.. | 4 => "Вам надзвичайно важко",
-            3 => "Вам дуже важко",
-            2 => "Вам важко",
-            _ => "Вам трохи важко",
-        };
-        match locale {
-            Locale::En => format!("{en} lifting {what}.  Continue?"),
-            Locale::Uk => format!("{uk} підняти {what}.  Продовжити?"),
-        }
-    }
 }
 
 /// C `dungeon.c surface` names after "до" (genitive, "to").
@@ -295,6 +280,9 @@ fn surface_to_uk(surface: &str) -> &'static str {
 
 // ---- Wear batch (M3 S3, S4): wearing and taking off, C do_wear.c ----
 mod accessories;
+mod stacks;
 mod theft;
 mod wear;
 mod wear_effects;
+
+pub use stacks::Fixture;

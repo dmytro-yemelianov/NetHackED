@@ -991,7 +991,17 @@ impl OwnerBridge {
             | nethacked_core::ActionAst::TwoWeapon
             | nethacked_core::ActionAst::Throw { .. }
             | nethacked_core::ActionAst::FireRefill { .. }
-            | nethacked_core::ActionAst::Enhance(_) => Err(owners::Error::Unsupported.into()),
+            | nethacked_core::ActionAst::Enhance(_)
+            // M4's naming, dropping and picking commands have no owner route either.
+            | nethacked_core::ActionAst::Gold(_)
+            | nethacked_core::ActionAst::DropCount { .. }
+            | nethacked_core::ActionAst::PickUpSome { .. }
+            | nethacked_core::ActionAst::CallType { .. }
+            | nethacked_core::ActionAst::NameItem { .. }
+            | nethacked_core::ActionAst::CallFloor { .. }
+            | nethacked_core::ActionAst::RenameDiscovery { .. }
+            | nethacked_core::ActionAst::Adjust { .. }
+            | nethacked_core::ActionAst::Answer(_) => Err(owners::Error::Unsupported.into()),
             nethacked_core::ActionAst::Dip {
                 item_index,
                 into_water,

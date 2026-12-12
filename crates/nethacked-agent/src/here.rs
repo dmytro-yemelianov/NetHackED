@@ -1,6 +1,8 @@
 //! What lies under the hero: `:` and the check after a step (C `invent.c
 //! look_here`, `dfeature_at`; `pickup.c check_here`; `engrave.c
-//! read_engr_at`). They pass no time and change nothing but the ring.
+//! read_engr_at`). They pass no time. An object they name is observed, as C's
+//! `doname` observes it; what the hero sees as she walks, the top of each pile
+//! near her, the engine observes (`u_on_newpos`, `see_nearby_objects`).
 //!
 //! Gas clouds (`visible_region_at`) are not in the core, and the core keeps
 //! no "read" mark on engravings. A blind `:` passes no time here (C takes a
@@ -20,23 +22,27 @@ const PILE_LIMIT: usize = 5;
 
 impl AgentSession {
     /// What lies under the hero (C `invent.c look_here`, as `:` calls it).
-    pub fn look_here(&self) -> Vec<String> {
-        let w = self.world();
-        match self.player_coord() {
+    ///
+    /// Takes `&mut self`: C `look_here` names each object by `doname`,
+    /// which makes it observed, and the engine form needs the world.
+    pub fn look_here(&mut self) -> Vec<String> {
+        let here = self.player_coord();
+        let w = self.world_mut();
+        match here {
             Some(here) => look_here(w, here, 0),
             None => vec![Messages::no_objects_here(w.locale).into()],
         }
     }
 
     /// C `pickup.c check_here` after a step that moved the hero off `from`.
-    pub(crate) fn check_here(&self, from: Option<Coord>) -> Vec<String> {
+    pub(crate) fn check_here(&mut self, from: Option<Coord>) -> Vec<String> {
         let Some(here) = self
             .player_coord()
             .filter(|&c| Some(c) != from && from.is_some())
         else {
             return Vec::new();
         };
-        let w = self.world();
+        let w = self.world_mut();
         match w.arena.items_at_floor(here).len() {
             0 => read_engr_at(w, here),
             count => look_here(w, here, count),
@@ -49,17 +55,10 @@ fn hero_blind(w: &SimulationWorld) -> bool {
     w.blind()
 }
 
-/// C `engrave.c can_reach_floor` for what the core keeps: levitation. Being
-/// swallowed or held, riding skill, hiding, flying, size and pits are not
-/// checked.
-fn can_reach_floor(w: &SimulationWorld) -> bool {
-    !w.levitation()
-}
-
 /// C `look_here(obj_cnt, 0)`; `obj_cnt` is 0 for `:`. With several objects C
 /// shows a window (feature line, blank line, title, objects); here its lines
 /// are messages and the blank line is left out.
-fn look_here(w: &SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String> {
+fn look_here(w: &mut SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String> {
     let loc = w.locale;
     let blind = hero_blind(w);
     let skip_objects = obj_cnt >= PILE_LIMIT;
@@ -74,14 +73,14 @@ fn look_here(w: &SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String> {
         return lines;
     }
     lines.extend(feature.as_deref().map(|f| Messages::there_is_here(f, loc)));
-    let names = floor_names(w, here);
     let engraving = read_engr_at(w, here);
     // C lists nothing in lava or in water the hero is not under.
     let sunk = matches!(
         w.level.get_tile(here),
         Tile::Lava | Tile::Moat | Tile::Pool { frozen: false }
     );
-    if names.is_empty() || sunk {
+    let count = w.arena.items_at_floor(here).len();
+    if count == 0 || sunk {
         lines.extend(engraving);
         if !skip_objects && (blind || !had_feature) {
             lines.push(no_objects_here(blind, loc).into());
@@ -89,15 +88,17 @@ fn look_here(w: &SimulationWorld, here: Coord, obj_cnt: usize) -> Vec<String> {
     } else if skip_objects {
         lines.extend(engraving);
         lines.push(Messages::objects_here(obj_cnt, loc).into());
-    } else if let [name] = names.as_slice() {
+    } else if count == 1 {
+        // naming observes the object: only a line that is printed names one
+        let name = floor_names(w, here).remove(0);
         lines.extend(engraving);
         lines.push(match blind {
-            true => Messages::you_feel_here(name, loc),
-            false => Messages::you_see_here(name, loc),
+            true => Messages::you_feel_here(&name, loc),
+            false => Messages::you_see_here(&name, loc),
         });
     } else {
         lines.push(things_here(blind, loc).into());
-        lines.extend(names);
+        lines.extend(floor_names(w, here));
         lines.extend(engraving);
     }
     lines
@@ -113,7 +114,7 @@ fn feel_floor(
     lines: &mut Vec<String>,
 ) -> bool {
     let loc = w.locale;
-    let reach = can_reach_floor(w);
+    let reach = w.can_reach_floor();
     match w.level.get_tile(here) {
         // C: dfeature starts "altar "; a high altar's does not.
         Tile::Altar { .. } => lines.push(Messages::try_to_feel_here(loc).into()),
@@ -123,7 +124,7 @@ fn feel_floor(
             lines.push(Messages::try_to_feel_on_it(loc).into());
         }
         tile => {
-            let on = reach.then(|| surface(w, here));
+            let on = reach.then(|| w.surface(here));
             lines.push(Messages::try_to_feel(on, loc));
             // C: a dfeature equal to `surface`, the doorway, is not repeated.
             if matches!(
@@ -209,7 +210,7 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         EngravingMedium::Marked(_) => ("mark", false),
     };
     let blind = hero_blind(w);
-    if blind && !(felt && can_reach_floor(w)) {
+    if blind && !(felt && w.can_reach_floor()) {
         return Vec::new();
     }
     let ice = matches!(w.level.get_tile(c), Tile::Pool { frozen: true });
@@ -219,24 +220,7 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         false => Messages::you_read(&e.text, loc),
     };
     vec![
-        Messages::engraving_here(kind, surface(w, c), ice, loc),
+        Messages::engraving_here(kind, w.surface(c), ice, loc),
         words,
     ]
-}
-
-/// C `dungeon.c surface` for a hero on the level (not engulfed, not under water).
-fn surface(w: &SimulationWorld, c: Coord) -> &'static str {
-    match w.level.get_tile(c) {
-        Tile::Moat | Tile::Pool { frozen: false } => "water",
-        Tile::Pool { frozen: true } => "ice",
-        Tile::Lava => "lava",
-        Tile::Drawbridge { open: true } => "bridge",
-        Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
-        Tile::Stairs { .. } | Tile::BranchStairs { .. } => "stairs",
-        // C DBWALL is a wall.
-        Tile::Wall { .. } | Tile::SecretDoor { .. } | Tile::Drawbridge { open: false } => "wall",
-        Tile::Door { .. } => "doorway",
-        Tile::Room | Tile::Pit { .. } => "floor",
-        Tile::Stone | Tile::Corr => "ground",
-    }
 }

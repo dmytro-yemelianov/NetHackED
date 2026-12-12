@@ -4,7 +4,7 @@ use super::{creation::birth_context, ports::*};
 use crate::{object_timers::*, progress::experience, GameEvent};
 use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation};
 use nethacked_core::{alignlim, QuestProgress};
-use nethacked_data::{ItemKindId, MonsterSound, MonsterSpeciesId};
+use nethacked_data::{ItemKindId, MonsterDef, MonsterSound, MonsterSpeciesId};
 use nethacked_types::{Alignment, Buc};
 
 /// C `xkilled`'s `more_experienced`; the level (`newexplevel`) follows the
@@ -75,68 +75,75 @@ fn attach<E>(
     }
     Ok(id)
 }
-#[allow(clippy::too_many_arguments)]
-pub(super) fn killed<E>(
+/// Which quest or temple role the victim of `killed` has; each picks one
+/// branch of the alignment, favor and luck penalties in `kill_alignment`.
+struct KillRole {
+    leader: bool,
+    align_nemesis: bool,
+    guardian: bool,
+    priest: bool,
+}
+/// The penalties for killing the quest leader, and the turning of the
+/// peaceful guardians against the hero.
+fn kill_quest_leader<E>(
     player: ActorId,
-    defender_id: ActorId,
-    objects: &mut impl TryObjects<E>,
+    guardian_name: &str,
+    limit: i32,
     actors: &mut impl TryActors<E>,
     hero: &mut impl TryHero<E>,
-    clock: &mut impl TryClock<E>,
-    rng: &mut impl Random<E>,
-    session: &Session<'_>,
     events: &mut Vec<GameEvent>,
+    session: &Session<'_>,
 ) -> Result<(), WandError<E>> {
-    let Some(defender) = actors.actor(defender_id)? else {
-        return Ok(());
-    };
-    hero.record_kill()?;
-    award_experience(&defender, hero, session)?;
+    let penalty = -(hero.alignment_record()? + limit / 2);
+    hero.adjust_alignment(penalty, limit)?;
+    hero.adjust_favor(-7)?;
+    hero.adjust_luck(-20)?;
+    hero.mark_quest_leader_killed()?;
     events.push(GameEvent::LogMessage {
-        text: nethacked_i18n::Messages::killed(&defender.name, session.locale),
+        text: nethacked_i18n::Messages::bad_idea(
+            hero.quest_progress()? == QuestProgress::Completed,
+            session.locale,
+        )
+        .into(),
     });
-    if defender_id == player {
-        return Ok(());
-    }
-    let quest = nethacked_core::get_role_quest_config_or_default(hero.role_name()?);
-    let def = session.ruleset.monster_for_actor(&defender);
-    let leader = defender.name.eq_ignore_ascii_case(quest.leader_name);
-    let nemesis = defender.name.eq_ignore_ascii_case(quest.nemesis_name)
-        || def.is_some_and(|m| m.msound == MonsterSound::Nemesis);
-    let align_nemesis = def.is_some_and(|m| m.msound == MonsterSound::Nemesis);
-    let guardian = defender.name.eq_ignore_ascii_case(quest.guardian_name)
-        || def.is_some_and(|m| m.msound == MonsterSound::Guardian);
-    let priest =
-        def.is_some_and(|m| m.is_priest()) || defender.name.to_ascii_lowercase().contains("priest");
-    let limit = alignlim(clock.turn()?);
-    let alignment = actors
-        .actor(player)?
-        .map(|p| p.alignment)
-        .unwrap_or(Alignment::Neutral);
-    if leader {
-        let penalty = -(hero.alignment_record()? + limit / 2);
-        hero.adjust_alignment(penalty, limit)?;
-        hero.adjust_favor(-7)?;
-        hero.adjust_luck(-20)?;
-        hero.mark_quest_leader_killed()?;
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::bad_idea(
-                hero.quest_progress()? == QuestProgress::Completed,
-                session.locale,
-            )
-            .into(),
-        });
-        for id in actors.guardians(quest.guardian_name, true, session.ruleset)? {
-            if id == player {
-                continue;
-            }
-            if let Some(mon) = actors.actor(id)? {
-                if mon.is_peaceful && !mon.is_tame {
-                    actors.make_hostile(id)?;
-                    hero.adjust_alignment(-1, limit)?;
-                }
+    for id in actors.guardians(guardian_name, true, session.ruleset)? {
+        if id == player {
+            continue;
+        }
+        if let Some(mon) = actors.actor(id)? {
+            if mon.is_peaceful && !mon.is_tame {
+                actors.make_hostile(id)?;
+                hero.adjust_alignment(-1, limit)?;
             }
         }
+    }
+    Ok(())
+}
+/// The alignment, favor and luck consequences of a kill by victim role
+/// (quest leader, nemesis, guardian, priest, pet, peaceful), as `killed`
+/// applied them inline before.
+#[allow(clippy::too_many_arguments)]
+fn kill_alignment<E>(
+    role: KillRole,
+    player: ActorId,
+    defender: &ActorRecord,
+    def: Option<&MonsterDef>,
+    guardian_name: &str,
+    limit: i32,
+    alignment: Alignment,
+    actors: &mut impl TryActors<E>,
+    hero: &mut impl TryHero<E>,
+    events: &mut Vec<GameEvent>,
+    session: &Session<'_>,
+) -> Result<(), WandError<E>> {
+    let KillRole {
+        leader,
+        align_nemesis,
+        guardian,
+        priest,
+    } = role;
+    if leader {
+        kill_quest_leader(player, guardian_name, limit, actors, hero, events, session)?;
     } else if align_nemesis {
         if !hero.quest_leader_killed()? {
             hero.adjust_alignment(limit / 4, limit)?;
@@ -167,6 +174,65 @@ pub(super) fn killed<E>(
     } else if defender.is_peaceful {
         hero.adjust_alignment(-5, limit)?;
     }
+    Ok(())
+}
+#[allow(clippy::too_many_arguments)]
+pub(super) fn killed<E>(
+    player: ActorId,
+    defender_id: ActorId,
+    objects: &mut impl TryObjects<E>,
+    actors: &mut impl TryActors<E>,
+    hero: &mut impl TryHero<E>,
+    clock: &mut impl TryClock<E>,
+    rng: &mut impl Random<E>,
+    session: &Session<'_>,
+    events: &mut Vec<GameEvent>,
+) -> Result<(), WandError<E>> {
+    let Some(defender) = actors.actor(defender_id)? else {
+        return Ok(());
+    };
+    hero.record_kill()?;
+    award_experience(&defender, hero, session)?;
+    let def = session.ruleset.monster_for_actor(&defender);
+    let spotted = !session.unspotted.contains(&defender_id);
+    let text = crate::combat::you_kill(&defender, def, spotted, session.locale);
+    events.push(GameEvent::LogMessage { text });
+    if defender_id == player {
+        return Ok(());
+    }
+    let quest = nethacked_core::get_role_quest_config_or_default(hero.role_name()?);
+    let leader = defender.name.eq_ignore_ascii_case(quest.leader_name);
+    let nemesis = defender.name.eq_ignore_ascii_case(quest.nemesis_name)
+        || def.is_some_and(|m| m.msound == MonsterSound::Nemesis);
+    let align_nemesis = def.is_some_and(|m| m.msound == MonsterSound::Nemesis);
+    let guardian = defender.name.eq_ignore_ascii_case(quest.guardian_name)
+        || def.is_some_and(|m| m.msound == MonsterSound::Guardian);
+    let priest =
+        def.is_some_and(|m| m.is_priest()) || defender.name.to_ascii_lowercase().contains("priest");
+    let mut quest_artifact = None;
+    let limit = alignlim(clock.turn()?);
+    let alignment = actors
+        .actor(player)?
+        .map(|p| p.alignment)
+        .unwrap_or(Alignment::Neutral);
+    kill_alignment(
+        KillRole {
+            leader,
+            align_nemesis,
+            guardian,
+            priest,
+        },
+        player,
+        &defender,
+        def,
+        quest.guardian_name,
+        limit,
+        alignment,
+        actors,
+        hero,
+        events,
+        session,
+    )?;
     hero.adjust_alignment(defender.malign, limit)?;
     if nemesis {
         hero.defeat_quest_nemesis()?;
@@ -181,7 +247,9 @@ pub(super) fn killed<E>(
             "healer" => ItemKindId::ART_STAFF_OF_AESCULAPIUS,
             _ => ItemKindId::ART_ORB_OF_DETECTION,
         };
-        if let Some(item) = session.ruleset.create_item_record_by_id(
+        if objects.defers_kill_drops() {
+            quest_artifact = Some(artifact);
+        } else if let Some(item) = session.ruleset.create_item_record_by_id(
             artifact,
             ItemLocation::Floor(defender.coord),
             Buc::Blessed,
@@ -196,11 +264,19 @@ pub(super) fn killed<E>(
             ),
         });
     }
+    if objects.defers_kill_drops() {
+        // the hero's world makes the nemesis's artifact and the corpse
+        // with `mksobj`, once the zap is over
+        return Ok(objects.defer_kill_drop(KillDrop {
+            defender,
+            artifact: quest_artifact,
+        })?);
+    }
     let (ctx, monster_ctx) = birth_context(
         actors.actor(player)?.as_ref(),
         clock.turn()?,
         session.branch,
-        session.depth,
+        session.level_difficulty,
         false,
     );
     let gone = actors.genocide_filter()?;

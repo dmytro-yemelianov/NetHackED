@@ -1,0 +1,4 @@
+# Ukrainian looks of NetHack 5.0 scrolls (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. Only the labels that are words; a magic scroll keeps its label as it is. A leading ~ marks a phrase that follows the class word.
+stamped	~зі штампом
+unlabeled	чистий

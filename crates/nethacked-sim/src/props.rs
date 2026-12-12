@@ -13,6 +13,7 @@ use crate::world::SimulationWorld;
 mod effects;
 mod float;
 mod timeout;
+pub(crate) use timeout::accessible_at;
 
 /// C `struct prop` (include/prop.h): one property's three words.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -95,7 +96,7 @@ impl SimulationWorld {
         self.hero_props.get(p)
     }
 
-    fn h_or_e(&self, p: Prop) -> bool {
+    pub(crate) fn h_or_e(&self, p: Prop) -> bool {
         let w = self.uprop(p);
         w.intrinsic != 0 || w.extrinsic != 0
     }
@@ -156,6 +157,8 @@ impl SimulationWorld {
         Deaf deaf => Deaf;
         // C: youprop.h Fumbling
         Fumbling fumbling => Fumbling;
+        // C: youprop.h Wounded_legs
+        Wounded_legs wounded_legs => WoundedLegs;
         // C: youprop.h Sleepy
         Sleepy sleepy => Sleepy;
         // C: youprop.h Hunger
@@ -168,6 +171,8 @@ impl SimulationWorld {
         Warning warning => Warning;
         // C: youprop.h Searching
         Searching searching => Searching;
+        // C: youprop.h Detect_monsters
+        Detect_monsters detect_monsters => DetectMonsters;
         // C: youprop.h Infravision
         Infravision infravision => Infravision;
         // C: youprop.h Displaced
@@ -334,7 +339,7 @@ impl SimulationWorld {
     /// artifacts keep it (M7).
     // C: youprop.h Half_physical_damage
     pub fn half_physical_damage(&self) -> bool {
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         self.h_or_e(Prop::HalfPhdam)
             || crate::actions::equipment::invent_confers_half_physical_damage(
                 carried

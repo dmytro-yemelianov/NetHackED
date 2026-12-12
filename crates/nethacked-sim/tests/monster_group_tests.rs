@@ -98,6 +98,8 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
         .unwrap();
     wand.enchantment = 3;
     w.arena.spawn_item(wand);
+    // C attrib.c AVAL: at the cap a zap's exercise(A_WIS) draws nothing
+    w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     turn::quiet(&mut w);
     w

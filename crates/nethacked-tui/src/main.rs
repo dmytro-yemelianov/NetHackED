@@ -4,7 +4,7 @@
 //! The terminal holds no game rules: it sends commands to the engine's command
 //! API (`AgentSession::command`) and draws what comes back.
 
-use crate::app::{run, show_messages, App};
+use crate::app::{end_after_hangup, run, show_messages, App};
 use crate::args::{parse_args, TuiArgs};
 use crate::chargen::select_character;
 use crossterm::{
@@ -25,8 +25,10 @@ mod args;
 mod chargen;
 mod cursor;
 mod endgame;
+#[cfg(test)]
+mod flow_tests;
+mod input;
 mod keys;
-mod menu_input;
 mod modals;
 mod pager;
 mod prompts;
@@ -54,8 +56,11 @@ impl Drop for TerminalGuard {
     }
 }
 
+use std::io::Write as _;
+
 fn fail(msg: impl std::fmt::Display) -> ! {
-    eprintln!("{msg}");
+    // After a hangup stderr can be the terminal that is gone: eprintln! would panic (101).
+    let _ = writeln!(std::io::stderr(), "{msg}");
     std::process::exit(1);
 }
 
@@ -123,13 +128,20 @@ fn main() -> io::Result<()> {
     let tui_args = parse_args(&args).unwrap_or_else(|msg| fail(msg));
     let (ruleset, ruleset_ref) = load_ruleset(&tui_args);
     install_panic_hook();
+    // Before the terminal changes: a hangup during the start-up is caught too.
+    input::install()?;
 
     let mut farewell = None;
+    let mut not_saved = None;
     let refused = {
         let mut stdout = stdout();
         let _guard = TerminalGuard::new(&mut stdout)?;
-        let Some(config) = select_character(&mut stdout, tui_args.locale, &ruleset)? else {
-            return Ok(());
+        let config = match select_character(&mut stdout, tui_args.locale, &ruleset) {
+            Ok(Some(config)) => config,
+            Ok(None) => return Ok(()),
+            // The terminal is gone before the game: nothing to save.
+            Err(e) if input::is_gone(&e) => return Ok(()),
+            Err(e) => return Err(e),
         };
         execute!(stdout, Clear(ClearType::All))?;
         let save_file = saves::save_path(&saves::data_dir(), &config.name);
@@ -145,14 +157,20 @@ fn main() -> io::Result<()> {
                     done: false,
                     farewell: None,
                 };
-                show_messages(&mut stdout, &mut app, &greeting)?;
-                run(&mut stdout, &mut app)?;
-                farewell = app.farewell.take();
+                let played = show_messages(&mut stdout, &mut app, &greeting)
+                    .and_then(|()| run(&mut stdout, &mut app));
+                match played {
+                    Ok(()) => farewell = app.farewell.take(),
+                    Err(e) if input::is_gone(&e) => {
+                        not_saved = end_after_hangup(&mut app, &saves::data_dir()).err()
+                    }
+                    Err(e) => return Err(e),
+                }
                 None
             }
         }
     };
-    if let Some(message) = refused {
+    if let Some(message) = refused.or(not_saved) {
         fail(message);
     }
     if let Some(line) = farewell {

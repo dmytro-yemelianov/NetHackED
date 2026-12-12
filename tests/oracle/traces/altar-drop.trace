@@ -1,0 +1,111 @@
+# scenario: altar-drop
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/07
+# Dx: 13
+# Co: 16
+# In: 8
+# Wi: 8
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: altar-drop.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/07
+# end-Dx: 13
+# end-Co: 16
+# end-In: 8
+# end-Wi: 8
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 10
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key d
+ask What do you want to drop? [$a-f or ?*]
+cmd yn a
+msg There is an amber flash as a dagger hits the altar.
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=59 @moveloop_core allmain.c:360
+cmd key d
+ask What do you want to drop? [$b-f or ?*]
+cmd yn b
+msg There is a black flash as 3 arrows hit the altar.
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=43 @moveloop_core allmain.c:360
+cmd key d
+ask What do you want to drop? [$cdef or ?*]
+cmd yn c
+msg A spear lands on the altar.
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=18 @moveloop_core allmain.c:360
+cmd key d
+ask What do you want to drop? [$def or ?*]
+cmd yn d
+msg There is an amber flash as 2 crossbow bolts hit the altar.
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=28 @moveloop_core allmain.c:360
+cmd key P
+ask What do you want to put on? [f or ?*]
+cmd yn f
+msg You are now wearing a blindfold.
+msg You can't see any more.
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=17 @moveloop_core allmain.c:360
+cmd key d
+ask What do you want to drop? [$ef or ?*]
+cmd yn e
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=23 @moveloop_core allmain.c:360
+cmd key R
+msg You were wearing a blindfold.
+msg You can see again.
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=72 @moveloop_core allmain.c:360
+cmd key d
+ask What do you want to drop? [$f or ?*]
+cmd yn ?
+menu Coins
+menu 7 gold pieces
+menu Tools
+menu a blindfold
+cmd pick $
+msg 7 gold pieces land on the altar.
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=6 @moveloop_core allmain.c:360
+cmd key d
+ask What do you want to drop? [f or ?*]
+cmd yn f
+msg A blindfold lands on the altar.
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(79)=47 @moveloop_core allmain.c:360
+cmd key :
+win There is an altar to Odin (neutral) here.
+win
+win Things that are here:
+win an uncursed blindfold
+win 7 gold pieces
+win a dented pot
+win 2 blessed crossbow bolts
+win an uncursed spear
+win 3 cursed arrows
+win a blessed dagger

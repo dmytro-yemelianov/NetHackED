@@ -4,14 +4,17 @@
 mod boomerang;
 mod breaks;
 mod flight;
+mod gold;
 mod skip;
 mod thit;
+mod unicorn;
 mod up;
 mod volley;
 
+pub(crate) use flight::{closed_door, throwing_weapon, zap_pos};
+
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::inventory::EncumbranceTier;
 use nethacked_core::ActionAst;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
@@ -40,6 +43,8 @@ pub(crate) struct Shot {
     pub(crate) thrown: Option<ItemId>,
     /// C `iflags.returning_missile`.
     pub(crate) returning: bool,
+    /// C `context.objsplit`: the last part split off and its stack.
+    pub(crate) split: Option<(ItemId, ItemId)>,
 }
 
 impl Shot {
@@ -61,6 +66,7 @@ impl Shot {
             bhitpos: at,
             thrown: None,
             returning: false,
+            split: None,
         }
     }
 
@@ -108,7 +114,7 @@ impl SimulationWorld {
     /// does an unsplittable stack. Not modelled: the cursed loadstone's
     /// `corpsenm` kludge for `canletgo` (M6).
     // C: invent.c getobj (split_otmp)
-    fn getobj_split(
+    pub(crate) fn getobj_split(
         &mut self,
         obj: ItemId,
         count: Option<u32>,
@@ -124,16 +130,17 @@ impl SimulationWorld {
         }
     }
 
-    /// C `splittable`: not a cursed loadstone, nor the welded weapon.
+    /// C `splittable`: not a cursed loadstone, nor the welded weapon, whose
+    /// curse the hero learns of by this.
     // C: invent.c splittable
-    fn splittable(&self, obj: ItemId) -> bool {
+    pub fn splittable(&mut self, obj: ItemId) -> bool {
         let cursed = self
             .arena
             .items
             .get(obj)
             .is_some_and(|i| i.buc == Buc::Cursed);
         let loadstone = self.weapon_obj(obj).and_then(|o| o.otyp) == Some(K::LOADSTONE);
-        let welded = Some(obj) == self.uwep() && self.welded(self.uwep());
+        let welded = Some(obj) == self.uwep() && self.welded_learn(self.uwep());
         !((loadstone && cursed) || welded)
     }
 
@@ -231,11 +238,13 @@ impl SimulationWorld {
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
         let swap = self.uswapwep().and_then(|w| self.weapon_obj(w));
         let Some(quiver) = self.uquiver().and_then(|q| self.weapon_obj(q)) else {
-            // C: the empty quiver's swap to a polearm (bknown is M4)
+            // C: the empty quiver's swap to a polearm not known to be cursed
             let applies = uwep
                 .as_ref()
                 .is_some_and(|u| is_pole(u) || u.otyp == Some(K::BULLWHIP));
-            let pole = swap.as_ref().is_some_and(is_pole);
+            let known_cursed = |w| self.is_cursed(w) && self.bknown(w);
+            let pole =
+                swap.as_ref().is_some_and(is_pole) && !self.uswapwep().is_some_and(known_cursed);
             return (!applies && pole).then(|| vec![ActionAst::Swap, ActionAst::Fire(dir)]);
         };
         if !is_ammo(quiver.class, quiver.skill) {
@@ -251,7 +260,7 @@ impl SimulationWorld {
             return Some(vec![ActionAst::Swap, ActionAst::Fire(dir)]);
         }
         let launcher = self.find_launcher(&quiver)?;
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let idx = carried.iter().position(|c| *c == launcher)?;
         let mut queue = Vec::new();
         // not modelled: flags.pushweapon (off by default)
@@ -262,15 +271,25 @@ impl SimulationWorld {
         Some(queue)
     }
 
-    /// A carried launcher for `ammo`. Not modelled: `bknown` (M4): every
-    /// launcher's curse is unknown, so the first one is taken.
+    /// A carried launcher for `ammo`, never one known to be cursed; one
+    /// known not to be goes before one of unknown state.
     // C: dothrow.c find_launcher
     fn find_launcher(&self, ammo: &crate::weapon::WeaponObj) -> Option<ItemId> {
-        let carried = self.arena.items_carried_by(self.player_id);
-        carried.into_iter().find(|c| {
-            let l = self.weapon_obj(*c);
-            ammo_and_launcher(ammo, l.as_ref())
-        })
+        let carried = self.invent();
+        let mut unknown = None; // C's oX
+        for c in carried {
+            let bknown = self.bknown(c);
+            if self.is_cursed(c) && bknown {
+                continue;
+            }
+            if ammo_and_launcher(ammo, self.weapon_obj(c).as_ref()) {
+                if bknown {
+                    return Some(c);
+                }
+                unknown = unknown.or(Some(c));
+            }
+        }
+        unknown
     }
 
     /// Whether `id` is an aklys (C `AutoReturn(uwep, W_WEP)`; Mjollnir is
@@ -287,12 +306,7 @@ impl SimulationWorld {
             say(events, Messages::cannot_throw_form(true, self.locale));
             return false;
         }
-        // C check_capacity((char *) 0)
-        if self.hero_encumbrance() >= EncumbranceTier::Overtaxed {
-            say(events, Messages::too_much_stuff(self.locale));
-            return false;
-        }
-        true
+        !self.check_capacity(events)
     }
 
     /// Whether `obj` may leave the hero's hands to `verb` it. Not
@@ -309,7 +323,7 @@ impl SimulationWorld {
             say(events, &Messages::canletgo(verb, None, self.locale));
             return false;
         }
-        if Some(obj) == self.uwep() && self.welded(self.uwep()) {
+        if Some(obj) == self.uwep() && self.welded_learn(self.uwep()) {
             let hands = self.bimanual(self.uwep());
             say(events, &Messages::canletgo(verb, Some(hands), self.locale));
             return false;

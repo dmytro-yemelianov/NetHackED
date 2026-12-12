@@ -174,7 +174,18 @@ def render_monsters(mons, colors):
             + "/// The bestiary, generated from `data/nethack-5.0/monsters.toml`; index = id.\n"
             "pub static BESTIARY: &[MonsterArchetype] = &[\n"
             + "".join(monster_entry(m, names[m["id"]]) for m in mons) + "];\n"
-            + color_table("MONSTER_COLORS", "C `mons[].mcolor`", mons, colors))
+            + color_table("MONSTER_COLORS", "C `mons[].mcolor`", mons, colors)
+            + pmnames_table(mons))
+
+
+def pmnames_table(mons):
+    """C `mons[].pmnames[MALE|FEMALE|NEUTRAL]` (monsters.h NAM/NAMS/NAMF), by species id."""
+    opt = lambda v: f"Some({rs(v)})" if v else "None"
+    rows = "".join(f"    [{opt(m.get('name_male'))}, {opt(m.get('name_female'))}, {opt(m.get('name'))}],\n"
+                   for m in mons)
+    return ("\n/// C `mons[].pmnames`, by species id: `[MALE, FEMALE, NEUTRAL]`; a null name is `None`\n"
+            "/// (`pmname()` falls back to NEUTRAL, see `pmname`).\n"
+            f"pub static PMNAMES: [[Option<&str>; 3]; {len(mons)}] = [\n{rows}];\n")
 
 
 # -------------------------------------------------------------------- items
@@ -194,54 +205,6 @@ def object_name(o):
     """Identified singular name, as objnam.c obj_typename() builds it."""
     prefix = "" if o["id"] in NO_PREFIX else PREFIX.get(o["class"], "")
     return prefix + o["name"]
-
-
-def initialization_profile(o, artifact):
-    """Supported mkobj.c:869 switch branches; special cases use C kind IDs.
-
-    Species/fuel/context branches are intentionally fixed. obj.h:260-267
-    defines multigen and poisonability via the negative bow..shuriken skill.
-    """
-    prefix = "crate::item_init::"
-    profile = prefix + "ItemInitProfile::"
-    kind, cls = o["id"], o["class"]
-    boolean = lambda value: str(value).lower()
-    if artifact:
-        return profile + "Fixed"
-    if cls == "weapon":
-        multi = bool(o.get("skill_is_ammo") and o.get("skill") in ("bow", "sling", "crossbow", "dart", "shuriken"))
-        return profile + f"Weapon {{ multigen: {boolean(multi)}, poisonable: {boolean(multi)} }}"
-    if cls == "armor":
-        harmful = kind in ("FUMBLE_BOOTS", "LEVITATION_BOOTS", "HELM_OF_OPPOSITE_ALIGNMENT", "GAUNTLETS_OF_FUMBLING")
-        return profile + f"Armor {{ harmful: {boolean(harmful)} }}"
-    if cls == "wand":
-        charges = {"WAN_WISHING": "Wishing", "WAN_STASIS": "Stasis"}.get(kind, "Standard")
-        return profile + f"Wand {{ charges: {prefix}WandCharges::{charges} }}"
-    if cls == "ring":
-        harmful = kind in ("RIN_TELEPORTATION", "RIN_POLYMORPH", "RIN_AGGRAVATE_MONSTER", "RIN_HUNGER")
-        return profile + f"Ring {{ charged: {boolean('charged' in o.get('flags', []))}, harmful: {boolean(harmful)} }}"
-    if cls == "amulet":
-        harmful = kind in ("AMULET_OF_STRANGULATION", "AMULET_OF_CHANGE", "AMULET_OF_RESTFUL_SLEEP")
-        return profile + f"Amulet {{ harmful: {boolean(harmful)} }}"
-    if cls in ("potion", "scroll", "spbook") and kind != "SCR_MAIL":
-        return profile + {"potion": "Potion", "scroll": "Scroll", "spbook": "Book"}[cls]
-    if cls == "gem" and kind != "LOADSTONE":
-        return profile + f"Gem {{ rock: {boolean(kind == 'ROCK')}, luckstone: {boolean(kind == 'LUCKSTONE')} }}"
-    if cls == "tool":
-        container = {"ICE_BOX": "IceBox", "CHEST": "Chest", "LARGE_BOX": "LargeBox", "SACK": "Sack", "OILSKIN_SACK": "OilskinSack", "BAG_OF_HOLDING": "HoldingBag"}.get(kind)
-        if container:
-            return profile + f"Container {{ container: {prefix}ContainerInit::{container} }}"
-        charges = {
-            "EXPENSIVE_CAMERA": "Camera", "TINNING_KIT": "Camera", "MAGIC_MARKER": "Camera",
-            "CAN_OF_GREASE": "Grease", "CRYSTAL_BALL": "CrystalBall",
-            "HORN_OF_PLENTY": "HornOrBag", "BAG_OF_TRICKS": "HornOrBag",
-            "MAGIC_FLUTE": "Instrument", "MAGIC_HARP": "Instrument", "FROST_HORN": "Instrument",
-            "FIRE_HORN": "Instrument", "DRUM_OF_EARTHQUAKE": "Instrument",
-            "BELL_OF_OPENING": "Bell", "MAGIC_LAMP": "MagicLamp",
-        }.get(kind)
-        if charges:
-            return profile + f"Tool {{ charges: {prefix}ToolCharges::{charges} }}"
-    return profile + ("Loadstone" if kind == "LOADSTONE" else "Fixed")
 
 
 def item_entry(variant, name, o, artifact=None):
@@ -277,7 +240,6 @@ def item_entry(variant, name, o, artifact=None):
         armor_slot: {f"Some(ArmorSlot::{pick(SLOT, o['armor_slot'], w)})" if armor else 'None'},
         artifact: {str(artifact is not None).lower()},
         unique: {str("unique" in flags).lower()},
-        initialization: {initialization_profile(o, artifact)},
     }},
 """
 
@@ -537,6 +499,126 @@ def render_u_init(kits, choices, subs, macros, role_skills, skills, levels):
     return out + "];\n"
 
 
+# ------------------------------------------------- M4: per-object rows and tables
+
+DIR_VALUE = {"nodir": 1, "immediate": 2, "ray": 3, "pierce": 1, "slash": 2, "whack": 4}  # objclass.h NODIR.., PIERCE..
+
+
+def obj_dir(o):
+    """C `oc_dir`: the zap style of a wand or spell, or the strike-mode mask of a weapon."""
+    value = 0
+    for name in o.get("dir", []):
+        value |= pick(DIR_VALUE, name, o["src"])
+    return value
+
+
+def render_objclass(objs, arts):
+    """The 463 `objects[]` rows by `ObjIdx` (C index minus 18) and each item kind's row (`ItemKindId::obj_index`)."""
+    index = {o["id"]: i for i, o in enumerate(objs)}
+    named = [o["id"] for o in objs if "name" in o]
+    kind_rows = [index[i] for i in named] + [index[a["base"]] for a in arts]
+    rows = ""
+    for o in objs:
+        f = o.get("flags", [])
+        b = lambda n: str(n in f).lower()
+        rows += (f"    ObjClass {{ class: ItemClass::{pick(CLASS, o['class'], o['src'])}, descr: {opt(o.get('appearance'))}, name_known: {b('name_known')}, merge: {b('mergeable')}, "
+                 f"uses_known: {b('uses_known')}, charged: {b('charged')}, nowish: {b('no_wish')}, tough: {b('tough')}, "
+                 f"unique: {b('unique')}, magic: {b('magic')}, color: {color_index(COLORS, o.get('color'), o['src'])}, "
+                 f"material: Material::{camel_c(o['material'])}, prob: {o['prob']}, dir: {obj_dir(o)}, "
+                 f"level: {o['oc2'] if o['class'] == 'spbook' else 0} }},\n")
+    return (HEADER + f"\n/// C `objects[]` before o_init, by `ObjIdx` (C's index minus 18: slots 0 to 17 are the strange and generic\n/// objects); the order of `objects.toml`.\n"
+            f"pub static OBJCLASSES: [ObjClass; {len(objs)}] = [\n{rows}];\n"
+            f"\n/// `ObjIdx` (C's `objects[]` index minus 18) of each item kind (an artifact: its base object's).\n"
+            f"pub static ITEM_OBJ_INDEX: [ObjIdx; {len(kind_rows)}] = [\n"
+            + "".join(f"    ObjIdx({i}),\n" for i in kind_rows) + "];\n")
+
+
+def tup(vals):
+    return "(" + ", ".join(vals) + ")"
+
+
+def slice_of(name, doc, ty, items):
+    return (f"/// {doc}\npub static {name}: &[{ty}] = &[\n" + "".join(f"    {i},\n" for i in items) + "];\n\n")
+
+
+def render_grammar(g):
+    """C's word lists, for `nethacked-types` (the i18n crate depends on nothing else)."""
+    where = lambda k: g[k][0]["src"]
+    out = HEADER + "//! C's word lists of naming and grammar, each named after its C array.\n\n"
+    for k in ("special_subjs", "as_is", "already_plural", "ch_k", "no_men", "no_man", "compounds",
+              "sir_terry_novels", "candy_wrappers", "disco_orders_descr",
+              "shirt_msgs", "hawaiian_motifs", "apron_msgs"):
+        out += slice_of(k.upper(), f"C `{k}[]` ({where(k)}).", "&str", [rs(r["value"]) for r in g[k]])
+    out += slice_of("ONE_OFF", f"C `one_off[]` ({where('one_off')}): `(singular, plural)`.", "(&str, &str)",
+                    [tup([rs(r["sing"]), rs(r["plur"])]) for r in g["one_off"]])
+    out += ("/// C `tintxts[]` row (eat.c:143), the empty last row included.\n"
+            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct Tintxt {\n    /// Description.\n"
+            "    pub txt: &'static str,\n    /// Nutrition.\n    pub nut: i32,\n"
+            "    /// Stocked by health food shops.\n    pub fodder: bool,\n"
+            "    /// Causes slippery fingers.\n    pub greasy: bool,\n}\n\n")
+    out += slice_of("TINTXTS", f"C `tintxts[]` ({where('tintxts')}), by `tin_variety`.", "Tintxt",
+                    [f"Tintxt {{ txt: {rs(r['txt'])}, nut: {r['nut']}, fodder: {str(r['fodder']).lower()}, "
+                     f"greasy: {str(r['greasy']).lower()} }}" for r in g["tintxts"]])
+    out += slice_of("NAMES", f"C `names[]` ({where('names')}): the class names of the inventory, by class.",
+                    "Option<&str>", [f"Some({rs(r['value'])})" if "value" in r else "None" for r in g["names"]])
+    out += slice_of("CAPITAL_MONS", "The `mons[]` half of C's `CapMons` (`init_CapMons`, rumors.c:836, pass 1): "
+                    "a capitalized `pmnames` entry, skipping a unique that `the_unique_pm` rejects. "
+                    "The bogusmon half is not modelled (rumors, M8).",
+                    "&str", [rs(r["value"]) for r in g["capital_mons"]])
+    return out.rstrip("\n") + "\n"
+
+
+def render_object_tables(t, objs):
+    """The object tables of naming and o_init, named after their C arrays."""
+    index = {o["id"]: i for i, o in enumerate(objs)}
+    kind = lambda n: f"ItemKindId::{n}"
+    idx = lambda n: f"ObjIdx({index[n]})"
+    cls = lambda n: f"ItemClass::{pick(CLASS, n, 'object_tables')}"
+    where = lambda k: t[k][0]["src"]
+    out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::{ItemKindId, MonsterSpeciesId, ObjIdx};\n\n"
+           "/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by `ObjIdx` (C's index minus 18).\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ORange {\n    /// Name.\n"
+           "    pub name: &'static str,\n    /// Object class.\n    pub oclass: ItemClass,\n"
+           "    /// First object of the range.\n    pub first: ObjIdx,\n    /// Last object of the range.\n"
+           "    pub last: ObjIdx,\n}\n\n"
+           "/// C's `enum mgender` (monflag.h:214): the gender a spelling of a monster name hints at.\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum GenderHint {\n    /// `MALE`.\n    Male,\n"
+           "    /// `FEMALE`.\n    Female,\n    /// `NEUTRAL`: no hint.\n    Neutral,\n}\n\n"
+           "/// C `struct alt_spl` (mondata.c:874): an alternate name of a monster.\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct AltSpl {\n    /// The spelling.\n"
+           "    pub name: &'static str,\n    /// The species it names.\n    pub species: MonsterSpeciesId,\n"
+           "    /// The gender it hints at.\n    pub gender: GenderHint,\n}\n\n")
+    out += slice_of("JAPANESE_ITEMS", f"C `Japanese_items[]` ({where('japanese_items')}).", "(ItemKindId, &str)",
+                    [tup([kind(r["obj"]), rs(r["name"])]) for r in t["japanese_items"]])
+    out += slice_of("WRP", f"C `wrp[]` ({where('wrp')}); `WRPSYM` is its class by index.", "&str",
+                    [rs(r["value"]) for r in t["wrp"]])
+    out += slice_of("WRPSYM", f"C `wrpsym[]` ({where('wrpsym')}).", "ItemClass", [cls(r["class"]) for r in t["wrpsym"]])
+    out += slice_of("O_RANGES", f"C `o_ranges[]` ({where('o_ranges')}).", "ORange",
+                    [f"ORange {{ name: {rs(r['name'])}, oclass: {cls(r['class'])}, first: {idx(r['first'])}, "
+                     f"last: {idx(r['last'])} }}" for r in t["o_ranges"]])
+    out += slice_of("SPELLINGS", f"C `spellings[]` ({where('spellings')}): `(spelling, object)`.", "(&str, ItemKindId)",
+                    [tup([rs(r["sp"]), kind(r["ob"])]) for r in t["spellings"]])
+    out += slice_of("SHUFFLE_CLASSES", f"C `shuffle_classes[]` ({where('shuffle_classes')}).", "ItemClass",
+                    [cls(r["class"]) for r in t["shuffle_classes"]])
+    out += slice_of("SHUFFLE_TYPES", f"C `shuffle_types[]` ({where('shuffle_types')}).", "ObjIdx",
+                    [idx(r["obj"]) for r in t["shuffle_types"]])
+    out += slice_of("UNIQ_OBJS", f"C `uniq_objs[]` ({where('uniq_objs')}).", "ItemKindId",
+                    [kind(r["obj"]) for r in t["uniq_objs"]])
+    out += slice_of("DEF_INV_ORDER", f"C `def_inv_order[]` ({where('def_inv_order')}), without its 0 terminator.",
+                    "ItemClass", [cls(r["class"]) for r in t["def_inv_order"]])
+    out += slice_of("DKNOWNS", f"C `dknowns[]` ({where('dknowns')}).", "ItemClass", [cls(r["class"]) for r in t["dknowns"]])
+    out += slice_of("GROWNUPS", f"C `grownups[][2]` ({where('grownups')}), in C order without the `NON_PM` "
+                    "terminator: `(little, big)`. Some species appear in two rows; C's loops take the first match.",
+                    "(MonsterSpeciesId, MonsterSpeciesId)",
+                    [tup([f"MonsterSpeciesId::{r['little']}", f"MonsterSpeciesId::{r['big']}"]) for r in t["grownups"]])
+    out += slice_of("ALT_NAMES", f"C `names[]` of `name_to_monplus` ({where('alt_names')}), in C order without its "
+                    "terminator: the alternate spellings, outdated names and irregular plurals of monsters. "
+                    "C takes the first row whose name starts the string.", "AltSpl",
+                    [f"AltSpl {{ name: {rs(r['name'])}, species: MonsterSpeciesId::{r['species']}, "
+                     f"gender: GenderHint::{r['gender'].capitalize()} }}" for r in t["alt_names"]])
+    return out.rstrip("\n") + "\n"
+
+
 # ------------------------------------------------------------------ colours
 
 def color_index(colors, name, where):
@@ -605,8 +687,21 @@ HEADER = ("// GENERATED by scripts/extract/gen_rust.py from data/nethack-5.0/*.t
           "// Do not edit: change the data or the generator.\n")
 
 
+GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k", "no_men", "no_man", "compounds",
+                  "sir_terry_novels", "candy_wrappers", "tintxts", "names", "disco_orders_descr", "capital_mons",
+                  "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
+OBJECT_TABLES = ["japanese_items", "wrp", "wrpsym", "o_ranges", "spellings", "shuffle_classes", "shuffle_types",
+                 "uniq_objs", "def_inv_order", "dknowns", "grownups", "alt_names"]
+COLORS = {}  # set by main(): C colour name -> index
+
+
 def main():
     colors = {c["id"]: c["index"] for c in load("colors.toml", "color")}
+    COLORS.update(colors)
+    objs = load("objects.toml", "object")
+    arts = load("artifacts.toml", "artifact")
+    grammar = {t: load("grammar.toml", t) for t in GRAMMAR_TABLES}
+    tables = {t: load("object_tables.toml", t) for t in OBJECT_TABLES}
     skills = load("skills.toml", "skill")
     levels = load("skills.toml", "skill_level")
     files = {
@@ -617,6 +712,9 @@ def main():
         "items.rs": render_items(load("objects.toml", "object"), load("artifacts.toml", "artifact"), colors,
                                  {s["id"]: v for s, v in zip(skills, skill_variants(skills).values())})
         + render_class_probs(load("class_probs.toml", "class_probs")),
+        "objclass.rs": render_objclass(objs, arts),
+        "object_tables.rs": render_object_tables(tables, objs),
+        TYPES_OUT / "grammar.rs": render_grammar(grammar),
         "symbols.rs": render_symbols(load("object_classes.toml", "object_class"),
                                      load("monster_classes.toml", "monster_class"),
                                      load("map_symbols.toml", "map_symbol"), colors),

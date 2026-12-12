@@ -7,6 +7,7 @@ pub mod arena;
 mod arms;
 pub mod ascii;
 pub mod bones;
+mod bot_step;
 pub mod command;
 pub mod commands;
 pub mod conducts;
@@ -21,9 +22,11 @@ pub mod jsonrpc;
 pub mod keymap;
 mod look;
 pub mod mcp;
+mod menus;
 pub mod messages;
 mod naming;
 pub mod observation;
+mod question;
 mod queue;
 mod rip;
 pub mod rpc;
@@ -38,6 +41,8 @@ mod valuables;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod graphql;
+#[cfg(not(target_arch = "wasm32"))]
+mod graphql_types;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod netconfig;
@@ -61,8 +66,13 @@ pub use keymap::{
     unknown_command_text,
 };
 pub use mcp::{handle_mcp_request, run_mcp_server};
+pub use menus::window::{MenuStep, MenuWindow};
 pub use messages::{messages_for, pack_messages, MessageRing};
+pub use naming::{DiscoveryRow, InventoryRow};
 pub use observation::{ActorObservation, GameObservation, TileInspection};
+#[doc(hidden)]
+pub use question::reply_of as question_reply_for_test;
+pub use question::QUESTION_STEP_ACTIONS;
 pub use save::SAVE_FORMAT_VERSION;
 pub use screen::{Cell, CellKind, Screen};
 pub use session::AgentSession;

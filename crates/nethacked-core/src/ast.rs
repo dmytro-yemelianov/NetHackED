@@ -12,6 +12,45 @@ use serde::{Deserialize, Serialize};
 
 pub use nethacked_types::{ActorId, Direction, RingHand, Skill, SlotId};
 
+/// The hero's answer to the question the engine is waiting on (see
+/// `ActionAst::Answer`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Reply {
+    /// `y` of a yes/no question.
+    Yes,
+    /// `n` of a yes/no question.
+    No,
+    /// `q`, or Escape: leave the question.
+    Quit,
+    /// The line typed at a `getlin` prompt.
+    Text(String),
+    /// The rows picked from a menu: each is a row's index and a count (0: all
+    /// of it).
+    Picks(Vec<(usize, u32)>),
+}
+
+/// What a command does with the hero's gold. It is C's one `$` stack of the
+/// pack and here a number, the purse, so no item index names it. `count` is
+/// the count typed at getobj's prompt (`None`: all of it), which splits that
+/// many off.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GoldUse {
+    /// `d` and `$` (C `dodrop`).
+    Drop { count: Option<u32> },
+    /// `t` and `$` (C `throw_gold`); `dir` is `None` when the direction was
+    /// cancelled, which undoes the split.
+    Throw {
+        count: Option<u32>,
+        dir: Option<Direction>,
+    },
+    /// `Q`, or `f` with nothing quivered, and `$` (C `doquiver_core`).
+    Ready { count: Option<u32> },
+    /// `r` and `$` (C `doread`).
+    Read,
+    /// `a` and `$` (C `flip_coin`).
+    Flip,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ActionAst {
     Move(Direction),
@@ -133,6 +172,58 @@ pub enum ActionAst {
     },
     /// `#enhance`: advance a weapon skill (C `enhance_weapon_skill`).
     Enhance(Skill),
+    /// `d` with a count: drop `count` of the stack at `item` (C `dodrop`).
+    DropCount {
+        item: usize,
+        count: u32,
+    },
+    /// `,`: pick up some of the floor objects: each pick is an index into the
+    /// pile (`items_at_floor`, the top object first, as `:` lists it) and a count (0: all of it) (C `pickup` over a menu's picks).
+    PickUpSome {
+        picks: Vec<(usize, u32)>,
+    },
+    /// `#name` type, `C`: call the type of the stack at `item` by `name`
+    /// (empty: clear it) (C `docallcmd`, `docall`).
+    CallType {
+        item: usize,
+        name: String,
+    },
+    /// `#name` object: name the stack at `item` (empty: clear it) (C `do_oname`).
+    NameItem {
+        item: usize,
+        name: String,
+    },
+    /// `#name` floor object: call the type of the object remembered at `at`, or
+    /// under the hero when `at` is `None` (C `namefloorobj`: getpos, then the
+    /// `u_at` branch or `object_from_map`).
+    CallFloor {
+        name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        at: Option<Coord>,
+    },
+    /// `\` menu: rename a discovery, given by the row's number: the type's
+    /// place in C's `disco[]` (its class's base and the order of discovery;
+    /// C `rename_disco`'s menu identifier). It tells no type.
+    RenameDiscovery {
+        number: u16,
+        name: String,
+    },
+    /// `#adjust`: move or swap the inventory letter `from` to `to` (C `doorganize`).
+    /// `count` is the typed count of GETOBJ_ALLOWCNT (invent.c:4981): only that many
+    /// of the stack move, the rest stays (C `doorganize_core` `splitting`); `None`
+    /// moves the whole stack.
+    Adjust {
+        from: char,
+        to: char,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        count: Option<u32>,
+    },
+    /// A command whose object is the hero's gold, the letter `$`.
+    Gold(GoldUse),
+    /// The answer to the question the engine is waiting on (`pending` in the
+    /// sim). While a question is pending every other action is refused with
+    /// no time; with nothing pending an answer takes no time either.
+    Answer(Reply),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

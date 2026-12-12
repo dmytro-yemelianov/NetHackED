@@ -84,3 +84,116 @@ What these say:
 - The disk had filled to 98% (about 121 GB of `target/` across worktrees). sccache, a lighter dev profile (`Cargo.toml` `[profile.dev]`) and deleting a lane's `target/` after its merge brought the main `target/` from 46 GB to 6.7 GB.
 
 Gate 2 full check (`scripts/check-all.sh`, 23 steps, warm sccache at 33% hits, nothing else building): 217 s. The cold run beside a batch build at gate 1 took about 45 min.
+
+## Idle time and first edits (2026-12-12, wave 0 to gate 1)
+
+Generated with `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since 2026-12-12T07:00`. `idle` is a gap of more than 10 minutes with no activity that a background command or a test run of the agent's own explains; `active` is wall minus idle; the first `.rs` edit counts edits through Bash and leaves idle out.
+
+| Agent | Model | Wall min | Idle min | Active min | First `.rs` edit min | Whole-workspace test runs |
+|---|---|---:|---:|---:|---:|---:|
+| Oracle O4 (M4 Oracle batch, Sonnet) | sonnet | 23.6 | 0.0 | 23.6 | 4.9 | 0 |
+| Sim X0,X1 (M4 Seams batch, Sonnet) | sonnet | 25.2 | 0.0 | 25.2 | 3.2 | 0 |
+| Tools T-P (M4 planning tools, Sonnet) | sonnet | 31.2 | 22.6 | 8.7 | - | 0 |
+| Oracle T14: kit logs menu prompts (Sonnet) | sonnet | 10.4 | 0.0 | 10.4 | - | 2 |
+| M4 batch Names N1,N2 | opus | 389.9 | 292.2 | 97.7 | 6.5 | 2 |
+| M4 batch Ident I1,I2,I3 | opus | 398.4 | 244.9 | 153.5 | 7.6 | 5 |
+| M4 batch Grammar E1,E2 | opus | 275.1 | 244.5 | 30.6 | 9.3 | 3 |
+| M4 batch Mkobj G1,G2,G3 | opus | 398.4 | 290.2 | 108.2 | 21.2 | 4 |
+| Agent A0 wiring (M4 Wiring batch, Sonnet) | sonnet | 266.6 | 246.9 | 19.7 | 0.7 | 0 |
+| Sim X0b: extract grownups table (Sonnet) | sonnet | 158.8 | 147.8 | 11.1 | 0.4 | 1 |
+| M4 batch Forms N3,E3 | opus | 88.7 | 35.5 | 53.2 | 3.0 | 0 |
+| Oracle O4b: gate 0 repair (Sonnet) | sonnet | 69.7 | 50.6 | 19.1 | 5.2 | 0 |
+| Sim X1b: gate 0 repair (Sonnet) | sonnet | 93.6 | 0.0 | 93.6 | 0.7 | 5 |
+| Tools T-Pb: gate 0 repair (Sonnet) | sonnet | 6.8 | 0.0 | 6.8 | 3.4 | 0 |
+| Sim X1c: lamplit object field (Sonnet) | sonnet | 25.7 | 0.0 | 25.7 | 1.0 | 0 |
+| F1 gate 1 fixtures (Sonnet) | sonnet | 28.6 | 0.0 | 28.6 | 0.4 | 6 |
+| Cw parity rows for gate 1 (Haiku) | haiku | 5.6 | 0.0 | 5.6 | 4.3 | 0 |
+| Arena slot order survives a save (Sonnet) | sonnet | 18.0 | 0.0 | 18.0 | 0.9 | 4 |
+| M4 repair Exercise and drop line | opus | 14.8 | 0.0 | 14.8 | 1.3 | 3 |
+| Tools T-Pc: gate utilities (Sonnet) | sonnet | 8.7 | 0.0 | 8.7 | 1.0 | 1 |
+| Names F2: callers that observe (Sonnet) | sonnet | 7.1 | 0.0 | 7.1 | 2.9 | 0 |
+| Sim X2: wave 2 seams (Sonnet) | sonnet | 3.8 | 0.0 | 3.8 | 0.9 | 0 |
+
+Total wall 2349 min, idle 1575 min (67%), active 773 min over 22 agents.
+
+What this says:
+- Two thirds of the wall time was a sleeping machine or a dropped network (six agents lost 148 to 292 min each); the active time is 773 min, not 2,349.
+- With idle out, `other` falls from 63% of the wall time to 3%; the model (341 min), full checks and crate tests are the largest parts of the active time.
+- The first `.rs` edit comes at 1 to 9 min for all but Mkobj (21 min); before, it showed `None` for nearly every agent because the edits went through Bash.
+- A finished background command arrives as a queued command, not as a user message; the old reader missed it, so those waits fell into `other`.
+- Plan wall time from the active column, not the wall column.
+
+## Wave 2 of M4 (2026-12-12, gate 1 to gate 2)
+
+Generated with `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since 2026-12-12T15:36:28 --json` (UTC; tag `m4-gate-1`). Finished agents only; the reviews and the repairs of GR2 are not in it.
+
+| Agent | Model | Active min | Output tokens | First `.rs` edit min | Whole-workspace test runs |
+|---|---|---:|---:|---:|---:|
+| M4 repair Ident: GR1 findings, true names | opus | 82.3 | 705k | 13.0 | 6 |
+| M4 repair Mkobj: GR1 creation findings | opus | 57.1 | 338k | 5.9 | 9 |
+| Agent GR1 repair: look, texts, tests (Sonnet) | sonnet | 27.2 | 101k | 0.7 | 3 |
+| Agent A4: pending-question wiring (Sonnet) | sonnet | 26.6 | 85k | 1.6 | 0 |
+| M4 batch Stacks K1,K2,K3 | opus | 84.9 | 690k | 7.2 | 7 |
+| M4 batch Wish Q1 | opus | 97.1 | 849k | 7.8 | 0 |
+| Oracle O5: reproduce two C hangs (Sonnet) | sonnet | 22.9 | 111k | - | 0 |
+| Sim X3: creation sites (Sonnet) | sonnet | 29.1 | 128k | 3.3 | 3 |
+| M4 batch Invent V1,V2 | opus | 32.7 | 274k | 7.1 | 0 |
+| M4 batch Lists D1,D2,D3 | opus | 120.1 | 830k | 8.6 | 0 |
+| Sim X3 split: code shape (Sonnet) | sonnet | 22.3 | 21k | 0.2 | 0 |
+| Sim X4: pile order in the arena (Sonnet) | sonnet | 76.7 | 156k | 1.2 | 6 |
+| Golden runs[3] cause proof (Sonnet) | sonnet | 7.9 | 30k | 0.2 | 0 |
+| Stacks Y1: Ukrainian looks (Sonnet) | sonnet | 23.8 | 88k | 0.5 | 0 |
+| Names A3: one source of rows (Sonnet) | sonnet | 45.4 | 120k | 1.6 | 0 |
+| Oracle O6: reproduce F71 and F73 (Sonnet) | sonnet | 25.4 | 111k | 23.7 | 0 |
+| Tools T16,T17,T18 (Sonnet) | sonnet | 27.7 | 153k | 1.0 | 1 |
+
+Total: 17 agents, 809 active minutes of 827 wall minutes (Opus 474, Sonnet 335), 35 whole-workspace test runs.
+
+| Part | Min | Share |
+|---|---:|---:|
+| model | 317 | 38% |
+| whole-tree checks (`check-all.sh`, clippy, workspace tests, build, fmt) | 160 | 19% |
+| crate tests | 134 | 16% |
+| reading engine code | 127 | 15% |
+| other | 35 | 4% |
+| edits | 20 | 2% |
+| idle | 18 | 2% |
+| the oracle | 10 | 1% |
+| C source and the logic map | 7 | 1% |
+
+What this says:
+- Nothing slept: idle is 18 min (67% in waves 0 and 1). Wave 2 took about 3 h 25 min from tag to tag.
+- Checks take about as much time as the model: 294 min (36%) against 317. Each lane runs the whole `check-all.sh` and the whole workspace suite, and the merged tree runs them once more.
+- Reading C and the logic map take almost no time; reading engine code is the only navigation left worth a tool.
+- sccache hits 51%; its 10 GiB are full, so entries of one lane push out another's.
+- Three agents learned from the last step of `check-all.sh` that a function or a file was too long. T16 moved the check to every commit (0.2 s).
+
+## Wave 3 of M4 (2026-12-12, gate 2 to gate 3)
+
+The sixteen agents that worked on wave 3's cards and on the repairs of the
+reviews of gates 2 and 3.
+
+| Agent | Model | Active min | Out tokens | To 1st `.rs` edit | Workspace runs |
+|---|---|---:|---:|---:|---:|
+| M4 batch Commands A2,A1 | opus | 67.4 | 558k | 10.2 | 3 |
+| M4 repair Wish: GR2 | opus | 46.4 | 494k | 4.8 | 5 |
+| M4 repair Stacks: GR2 | opus | 49.7 | 291k | 7.9 | 5 |
+| M4 repair Naming: GR2 | opus | 28.1 | 392k | 8.9 | 7 |
+| M4 repair Unicorn: GR2 | opus | 27.5 | 215k | 3.7 | 3 |
+| M4 batch Purse A5 | opus | 49.2 | 574k | 12.7 | 0 |
+| M4 repair Stacks: GR3 | opus | 35.7 | 281k | 3.1 | 3 |
+| Clients GR2 repair (Sonnet) | sonnet | 32.0 | 118k | 1.9 | 4 |
+| Names A3 (Sonnet) | sonnet | 45.4 | 121k | 1.6 | 0 |
+| Browser W1 (Sonnet) | sonnet | 27.1 | 144k | 0.7 | 0 |
+| Terminal T1 (Sonnet) | sonnet | 28.8 | 187k | 2.1 | 0 |
+| Sim Z1, T19 (Sonnet) | sonnet | 72.5 | 272k | 1.6 | 6 |
+| Terminal T21 (Sonnet) | sonnet | 16.7 | 127k | 4.6 | 0 |
+| Tools T22 (Sonnet) | sonnet | 50.3 | 249k | 0.9 | 0 |
+| Terminal GR3 repair (Sonnet) | sonnet | 8.0 | 29k | 0.2 | 0 |
+| Browser GR3 repair (Sonnet) | sonnet | 5.5 | 61k | 1.6 | 0 |
+
+What this says:
+- Repairs of the two reviews took 233 active minutes, the wave's cards 357.
+- The two frontend repairs of gate 3 took 8 and 6 minutes. They are small fixes, so they do not compare with the engine repairs of 27 to 50 minutes; but each agent got a sheet made from the review's JSON (place, C lines, repro, the refuter's evidence) and made its first edit within 2 minutes.
+- CI's clippy on Linux refused a line that passed on the Mac: a change of `libc` calls runs `cargo clippy --target x86_64-unknown-linux-gnu -p nethacked-tui` first (83 s).
+- sccache still hits 51% with its 10 GiB full.

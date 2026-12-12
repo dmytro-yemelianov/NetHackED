@@ -11,7 +11,18 @@ import { addRecord, setEndContext } from './records.js';
 // A key's command from the engine's table (C `parse`: count digits too).
 export const commandOf = (key) => JSON.parse(wasm.commandForKey(key));
 const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
-export const arrowKey = (k) => ARROWS[k] || k;
+// An arrow is a move on the map, in a direction and in a position prompt only.
+// A menu, a text line, an any-key or a letter prompt ignores it (the tty reads
+// an arrow there as ESC first, never as a letter): it stays 'Arrow...' and the
+// page drops it.
+export function arrowKey(k) {
+  if (!ARROWS[k]) return k;
+  const p = state.mode === 'prompt' && state.pending;
+  return !p || p.kind === 'Direction' || p.kind === 'Position' ? ARROWS[k] : k;
+}
+
+// C getlin adds a character only if ' ' <= c and c != DEL.
+const lineChar = (key) => key.length === 1 && key >= ' ' && key !== '\x7f';
 
 // A key as C shows it: ^P for a control key, M-p for a meta key.
 export function keyLabel(k) {
@@ -21,11 +32,10 @@ export function keyLabel(k) {
   return k;
 }
 
-// A command from a key or the # line. The inventory and ^P are shown by the
-// page, as the terminal does: the engine's reply for them is empty or the whole ring.
+// A command from a key or the # line. ^P is shown by the page: the engine's
+// reply for it is the whole ring.
 export function runCommand(cmd) {
-  if (cmd === 'inventory') showInventory();
-  else if (cmd === 'prevmsg') {
+  if (cmd === 'prevmsg') {
     state.prev = null;
     prevMessage();
   } else run(cmd);
@@ -50,8 +60,18 @@ export function run(command, answers = []) {
   if (reply.Ask) return ask(command, answers, reply.Ask);
   if (reply.Saved) return saved(reply.Saved.bytes);
   if (reply.Ended) return ended(reply.Ended);
-  if (reply.Refused) state.message = pages[0] || '';
-  else showPages(pages, reply.Done.observation.is_game_over);
+  if (reply.Refused) {
+    state.message = pages[0] || '';
+    // an answer the engine refuses is not asked again at once
+    if (command === 'answer') return;
+  } else showPages(pages, reply.Done.observation.is_game_over);
+  askPending();
+}
+
+// C is blocked inside a question (yn_function, getlin, a menu): the engine
+// gives its words and kind, and the page asks it with the prompt of that kind.
+export function askPending() {
+  if (state.mode === 'play' && JSON.parse(state.session.pendingQuestionJson())) run('answer');
 }
 
 export function showPages(pages, over) {
@@ -107,8 +127,9 @@ function ask(command, answers, prompt) {
   if (kind === 'Position') cursorStart();
   if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines, prompt.text ? [prompt.text, ''] : []));
   state.mode = 'prompt';
-  state.pending = { command, answers, prompt, kind, text: '', count: '', picked: new Set(), page: 0 };
-  state.message = promptLine();
+  state.pending = { command, answers, prompt, kind, text: '', count: '' };
+  if (kind === 'Menu') openMenu(state.pending);
+  state.message = kind === 'Menu' ? '' : promptLine();
   fitPrompt();
 }
 
@@ -117,8 +138,10 @@ function promptLine() {
   const p = state.pending;
   const { prompt, kind, text } = p;
   if (kind === 'Item' && Number(p.count) > 9) return STR.count(Number(p.count)); // C get_count echo
-  const base = p.question ?? (kind === 'YesNo' ? `${prompt.text} [${prompt.kind.YesNo.choices}] ` : prompt.text);
-  return kind === 'Text' ? base + text : base;
+  // no choices (the letter of #adjust): any key answers and no [] is drawn
+  const choices = kind === 'YesNo' ? prompt.kind.YesNo.choices : '';
+  const base = p.question ?? (kind === 'YesNo' ? `${prompt.text} ${choices ? `[${choices}] ` : ''}` : prompt.text);
+  return kind === 'Text' ? `${base} ${text}` : base; // C tty_getlin: the query, a space, the line
 }
 
 // A prompt too long for the top line: the lines said before it come first,
@@ -151,8 +174,10 @@ export function openPages(pages) {
   [state.overlay, ...state.overlayRest] = pages;
 }
 
-// The next page of the open text window; false when it was the last.
-export function nextPage() {
+// The next page of the open text window; false when it was the last. Escape
+// closes the window at once (wintty.c process_text_window, WIN_CANCELLED).
+export function nextPage(key) {
+  if (key === 'Escape') state.overlayRest = [];
   state.overlay = state.overlayRest.shift() ?? null;
   return state.overlay !== null;
 }
@@ -162,33 +187,29 @@ function list(items) {
   openPages(pagesOf(lines, [STR.inventory, '']));
 }
 
-export function showInventory() {
-  list(JSON.parse(state.session.inventory_json()));
-  state.mode = 'overlay';
-}
-
 // Any key turns the page; after the last the engine is answered Cancel.
-function pageKey(send) {
-  if (nextPage()) return undefined;
+function pageKey(send, key) {
+  if (nextPage(key)) return undefined;
   return send('Cancel');
 }
 
 // One key in a prompt. Esc is Cancel for every kind.
 export function promptKey(key) {
   const { kind, prompt } = state.pending;
-  if (kind === 'Page') return pageKey(answer);
-  if (key === 'Escape') return answer('Cancel');
+  if (kind === 'Page') return pageKey(answer, key);
+  if (kind === 'Menu') return menuKey(key); // Esc is the window's: it stops a count first
+  if (key === 'Escape') return kind === 'Text' && state.pending.text ? clearLine() : answer('Cancel');
   if (kind === 'Item') return itemKey(key, prompt.kind.Item);
   if (kind === 'Direction') return dirKey(key);
   if (kind === 'Position') return positionKey(key);
-  if (kind === 'Menu') return menuKey(key, prompt.kind.Menu);
   if (kind === 'YesNo') return yesNoKey(key, prompt.kind.YesNo.choices);
-  return textKey(key, (text) => answer({ Text: text }));
+  return textKey(key, (text) => answer({ Text: text }), false);
 }
 
 // As the tty: the key is lower-cased unless the choices carry a capital.
 function yesNoKey(key, choices) {
   if (key.length !== 1) return undefined;
+  if (!choices) return answer({ YesNo: key }); // any key answers, its case kept
   const c = /[A-Z]/.test(choices) ? key : key.toLowerCase();
   return choices.includes(c) ? answer({ YesNo: c }) : undefined;
 }
@@ -198,70 +219,99 @@ function positionKey(key) {
   if (at) answer({ Position: at });
 }
 
-// A one-choice menu answers on its key; a many-choice menu (MenuMode::Any)
-// toggles on the key and answers on Enter. A row without keys cannot be picked.
-function menuKey(key, menu) {
+// A menu window (C wintty.c process_menu_window). The keys, the pages, the
+// letters and the counts are the engine's `WasmMenu`; the page draws it.
+// A menu window is 22 lines: the title and a blank line, the rows and, when
+// the menu has more than one page, "(n of m)".
+const WINDOW_LINES = 22;
+
+function openMenu(p) {
+  const { items, mode } = p.prompt.kind.Menu;
+  const room = WINDOW_LINES - (p.prompt.text ? 2 : 0);
+  const perPage = items.length <= room ? 0 : room - 1;
+  p.menu = new wasm.WasmMenu(JSON.stringify(items), mode, perPage);
+  p.search = null; // the text of `:` while it is typed
+  p.view = JSON.parse(p.menu.view());
+}
+
+// The top line of a menu: the typed count, or the search text.
+function menuLine() {
   const p = state.pending;
-  const { pages } = menuPaging(menu.items);
-  if (key === '>' || key === ' ') {
-    if (p.page < pages - 1) p.page++;
-    else if (key === ' ' && menu.mode === 'Any') return answer({ Menu: [...p.picked].sort((a, b) => a - b) });
-    return undefined;
-  }
-  if (key === '<') {
-    p.page = Math.max(0, p.page - 1);
-    return undefined;
-  }
-  if (menu.mode === 'Any' && key === 'Enter') return answer({ Menu: [...p.picked].sort((a, b) => a - b) });
-  // C checks group accelerators first: a class symbol ticks every row carrying it.
-  if (menu.mode === 'Any' && key.length === 1 && menu.items.some((it) => it.keys.slice(1).includes(key))) {
-    menu.items.forEach((it, j) => {
-      if (it.keys.slice(1).includes(key) && !p.picked.delete(j)) p.picked.add(j);
-    });
-    return undefined;
-  }
-  const i = key.length === 1 ? menu.items.findIndex((it) => it.keys.includes(key)) : -1;
-  if (i < 0) return undefined;
-  if (menu.mode !== 'Any') return answer({ Menu: [i] });
-  if (!p.picked.delete(i)) p.picked.add(i);
+  if (p.search !== null) return `${STR.search}${p.search}`;
+  return p.view.count ? STR.count(p.view.count) : '';
+}
+
+// The engine's step: go on, ask for a search text, or answer.
+function menuStep(step) {
+  const p = state.pending;
+  if (step.step === 'done') return answer(step.answer);
+  if (step.step === 'search') p.search = '';
+  p.view = JSON.parse(p.menu.view());
+  state.message = menuLine();
   return undefined;
 }
 
-// A menu row: "a - text", "a + text" when picked; a row with no keys is a
-// heading, legend or blank and is drawn as its bare text.
-function menuRow(it, i, picked) {
-  return it.keys ? `${it.keys[0]} ${picked.has(i) ? '+' : '-'} ${it.text}` : it.text;
+function menuKey(key) {
+  const p = state.pending;
+  if (p.search === null) return menuStep(JSON.parse(p.menu.key(key)));
+  // the "Search for:" line of `:` (C tty_getlin); Enter ticks the matches
+  // C getlin: the first Escape empties a line with text; on an empty line it cancels
+  if (key === 'Escape' && p.search) {
+    p.search = '';
+    state.message = menuLine();
+    return undefined;
+  }
+  if (key === 'Escape' || key === 'Enter') {
+    const text = key === 'Enter' ? p.search : '';
+    p.search = null;
+    return menuStep(JSON.parse(p.menu.search(text)));
+  }
+  if (key === 'Backspace') p.search = p.search.slice(0, -1);
+  else if (lineChar(key)) p.search += key;
+  state.message = menuLine();
+  return undefined;
 }
 
-// A menu window is 22 lines: title, blank, the rows and, when the menu has
-// more than one page, "(n of m)" (C wintty.c process_menu_window).
-const MENU_ROOM = 20;
-
-function menuPaging(items) {
-  const pages = items.length > MENU_ROOM ? Math.ceil(items.length / (MENU_ROOM - 1)) : 1;
-  const size = pages > 1 ? MENU_ROOM - 1 : MENU_ROOM;
-  return { pages, size };
-}
-
-// The lines of a pending menu's current page, drawn like an overlay window,
-// and which of them are unpickable text rows (drawn as headings).
-export function menuLines() {
+// The lines of a pending menu's current page, drawn like an overlay window;
+// `kinds` says what each is (heading, plain, row) and `rowAt` which menu row
+// a window line shows.
+export function menuWindow() {
   const p = state.mode === 'prompt' && state.pending;
-  if (!p || p.kind !== 'Menu') return null;
+  if (!p || p.kind !== 'Menu' || !p.view) return null;
   const { items } = p.prompt.kind.Menu;
-  const { pages, size } = menuPaging(items);
-  const from = p.page * size;
-  const rows = items.slice(from, from + size).map((it, i) => menuRow(it, from + i, p.picked));
-  return [p.prompt.text, '', ...rows, ...(pages > 1 ? [STR.pageOf(p.page + 1, pages)] : [])];
+  const title = p.prompt.text;
+  const lines = title ? [title, ''] : [];
+  const kinds = title ? ['heading', 'plain'] : [];
+  const rowAt = new Map();
+  for (const r of p.view.rows) {
+    const it = items[r.row];
+    rowAt.set(lines.length, r.row);
+    if (r.letter === null) {
+      lines.push(it.text);
+      kinds.push(it.heading ? 'heading' : 'plain');
+    } else {
+      const mark = r.ticked === null ? '-' : r.ticked === 0 ? '*' : '#';
+      lines.push(`${r.letter} ${mark} ${it.text}`);
+      kinds.push('row');
+    }
+  }
+  if (p.view.label) lines.push(STR.pageOf(...p.view.label));
+  return { lines, kinds, rowAt };
 }
 
-export function menuHeadings() {
-  const p = state.mode === 'prompt' && state.pending;
-  if (!p || p.kind !== 'Menu') return [];
-  const { items } = p.prompt.kind.Menu;
-  const { size } = menuPaging(items);
-  const from = p.page * size;
-  return [0, ...items.slice(from, from + size).flatMap((it, i) => (it.keys || !it.text.trim() ? [] : [i + 2]))];
+export const menuLines = () => menuWindow()?.lines ?? null;
+
+// The window lines drawn as headings.
+export const menuHeadings = () => {
+  const w = menuWindow();
+  return w ? w.kinds.flatMap((k, i) => (k === 'heading' ? [i] : [])) : [];
+};
+
+// The key that picks the menu row drawn on a window line (a tap), if any.
+export function menuTapKey(line) {
+  const row = menuWindow()?.rowAt.get(line);
+  if (row === undefined) return null;
+  return state.pending.view.rows.find((r) => r.row === row)?.letter ?? null;
 }
 
 // Digits before the letter are C getobj's count: ItemCount(letter, n).
@@ -275,7 +325,7 @@ function itemKey(key, item) {
   } else if (key === 'Backspace') {
     p.count = p.count.slice(0, -1);
     state.message = promptLine();
-  } else if (/^[A-Za-z#-]$/.test(key)) {
+  } else if (/^[A-Za-z#$-]$/.test(key)) {
     const n = Number(p.count);
     answer(n > 0 ? { ItemCount: [key, n] } : { Item: key });
   }
@@ -288,12 +338,26 @@ function dirKey(key) {
 }
 
 // Line editing for a Text prompt and the # line.
-export function textKey(key, submit) {
+// A prompt's line goes as typed (C getlin: an empty line changes nothing, spaces
+// take a name away); the # line is trimmed, it names a command.
+export function textKey(key, submit, trim = true) {
   const p = state.pending;
-  if (key === 'Enter') return submit(p.text.trim());
+  if (key === 'Enter') return submit(trim ? p.text.trim() : p.text);
   if (key === 'Backspace') p.text = p.text.slice(0, -1);
-  else if (key.length === 1 && p.text.length < 60) p.text += key;
-  state.message = p.ext ? `# ${p.text}` : promptLine();
+  else if (lineChar(key) && p.text.length < 255) p.text += key; // C BUFSZ
+  showLine();
+}
+
+function showLine() {
+  const p = state.pending;
+  const line = p.ext ? `# ${p.text}` : promptLine();
+  state.message = line.length >= COLS ? line.slice(line.length - (COLS - 1)) : line;
+}
+
+// C hooked_tty_getlin: Escape on a line with text empties it and asks on.
+function clearLine() {
+  state.pending.text = '';
+  showLine();
 }
 
 // `#`: a text line, then the command by its C name.
@@ -304,6 +368,7 @@ export function startExt() {
 }
 
 export function extKey(key) {
+  if (key === 'Escape' && state.pending.text) return clearLine();
   if (key === 'Escape') {
     state.mode = 'play';
     state.pending = null;

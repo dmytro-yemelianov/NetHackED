@@ -5,15 +5,12 @@ use nethacked_arena::ActorId;
 use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::Messages;
 use nethacked_types::{
-    Attack, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterSpell, Tile, COLNO,
-    ROWNO,
+    Attack, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterSpell, Tile, BOLT_LIM,
+    COLNO, ROWNO,
 };
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
-
-/// C `BOLT_LIM` (hack.h): maximum `distmin` for a lined-up ranged attack.
-const BOLT_LIM: usize = 8;
 
 impl SimulationWorld {
     pub(crate) fn is_line_clear(&self, from: Coord, to: Coord) -> bool {
@@ -72,7 +69,7 @@ impl SimulationWorld {
         }
         let dx = mon.coord.x.abs_diff(pc.x);
         let dy = mon.coord.y.abs_diff(pc.y);
-        if dx * dx + dy * dy > BOLT_LIM * BOLT_LIM {
+        if dx * dx + dy * dy > (BOLT_LIM * BOLT_LIM) as usize {
             return false;
         }
         // mhitu.c:709 AC_VALUE(u.uac): rnd(-u.uac) when u.uac < 0.
@@ -86,7 +83,7 @@ impl SimulationWorld {
         if hero_ac < 0 {
             let _ac_value = self.rnd(hero_ac.unsigned_abs());
         }
-        if !(dist < BOLT_LIM && self.is_line_clear(mon.coord, pc)) {
+        if !(dist < BOLT_LIM as usize && self.is_line_clear(mon.coord, pc)) {
             return false;
         }
         if mon.mspec_used != 0 || self.rn2(3) == 0 {
@@ -173,14 +170,12 @@ impl SimulationWorld {
         match spell {
             MonsterSpell::SummonMonsters => self.summon_skeletons(mon, events),
             MonsterSpell::CurseItems => {
-                let carried = self.arena.items_carried_by(self.player_id);
+                let carried = self.invent();
                 for item_id in carried {
                     if let Some(item) = self.arena.items.get_mut(item_id) {
                         if item.buc != Buc::Cursed {
                             item.buc = Buc::Cursed;
-                            events.push(GameEvent::LogMessage {
-                                text: Messages::monster_curse_item(&item.name, self.locale),
-                            });
+                            self.pack_is_cursed(events);
                             return true;
                         }
                     }

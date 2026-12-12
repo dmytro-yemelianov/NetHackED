@@ -5,8 +5,7 @@
 //! Not modelled yet: the quest's `qt_montype()` (1673), the rogue level's
 //! uppercase-only rule (1679) and the elemental planes' `wrong_elem_type()`.
 //!
-//! Supported BUC/spe and weapon stack/poison initialization lives in `item_init`.
-//! Represented container contents and corpse species live in `containers`/`corpses`. Other species payloads, corpse gender/timers, fuel, artifact chance and erosion remain gaps.
+//! Corpse species live in `corpses`; the objects themselves are made by the sim's `mkobj`.
 
 use crate::items::{ItemKindId, BOXIPROBS, HELLPROBS, ITEM_CATALOG, MKOBJPROBS, ROGUEPROBS};
 use crate::monsters::MonsterSpeciesId;
@@ -272,6 +271,34 @@ impl Ruleset {
             },
             &mut rn2,
         )
+    }
+}
+
+impl Ruleset {
+    /// Owned definitions in C id order, then custom definitions in pack order.
+    /// Checked accumulation also makes direct, unvalidated Rulesets safe.
+    pub(crate) fn weighted_item_by(
+        &self,
+        eligible: impl Fn(&crate::ItemDef) -> bool,
+        weight: impl Fn(&crate::ItemDef) -> u32,
+        rn2: &mut impl FnMut(u32) -> u32,
+    ) -> Option<&crate::ItemDef> {
+        let mut defs: Vec<_> = self.items.iter().filter(|d| eligible(d)).collect();
+        defs.sort_by_key(|d| d.id.map(|id| id.index()).unwrap_or(usize::MAX));
+        let total = defs
+            .iter()
+            .try_fold(0u32, |sum, d| sum.checked_add(weight(d)))?;
+        if total == 0 {
+            return None;
+        }
+        let mut value = rn2(total).min(total - 1);
+        for def in defs {
+            if value < weight(def) {
+                return Some(def);
+            }
+            value -= weight(def);
+        }
+        None
     }
 }
 

@@ -28,6 +28,9 @@ class BriefTests(unittest.TestCase):
         self.assertIn("S3S4.md", out.split("## Handoffs")[1].split("## Open findings")[0])
         self.assertIn("## Rules", out)
         self.assertIn("scripts/update-goldens.py", out)
+        rules = out.split("## Rules")[1].split("## Report")[0]
+        for rule in ("pgrep -f cargo", "/bin/ls", "cp -RL", "<scratchpad>/s3s4/"):
+            self.assertIn(rule, rules)
         self.assertIn("Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", out)
         self.assertIn("M3 batch Wear S3,S4", out)
         self.assertIn("branch `lane/sim`, base commit `abc1234`", out)
@@ -35,6 +38,10 @@ class BriefTests(unittest.TestCase):
             self.assertIn(title, out)
         self.assertLess(out.index("## Where"), out.index("## Read once"))
         self.assertLess(out.index("## Rules"), out.index("## Report"))
+        report = out.split("## Report")[1]
+        self.assertIn("-> <status> | <note> | <evidence>", report)
+        self.assertIn("lower: 🟡", report)
+        self.assertIn("apply_rows.py", report)
 
     def test_agent_batch_has_api_flow(self):
         r = brief("--card", "A1,A2", "--lane", "agent", "--model", "sonnet")

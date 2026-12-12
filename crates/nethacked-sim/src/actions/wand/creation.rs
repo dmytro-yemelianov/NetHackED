@@ -10,7 +10,7 @@ pub(super) fn birth_context(
     player: Option<&ActorRecord>,
     turn: u64,
     branch: BranchId,
-    depth: usize,
+    level_difficulty: i32,
     in_mklev: bool,
 ) -> (
     nethacked_data::containers::ContainerContext,
@@ -21,13 +21,13 @@ pub(super) fn birth_context(
     (
         nethacked_data::containers::ContainerContext {
             hero_level,
-            level_difficulty: depth.min(u32::MAX as usize) as u32,
+            level_difficulty: level_difficulty as u32,
             moves: turn,
             in_mklev,
         },
         MonsterGenContext {
             hero_level: hero_level.min(i32::MAX as u32) as i32,
-            level_difficulty: depth.min(i32::MAX as usize) as i32,
+            level_difficulty,
             in_hell: branch == BranchId::Gehennom,
             align: if branch == BranchId::GnomishMines {
                 DungeonAlign::Lawful
@@ -229,8 +229,6 @@ fn insert<E>(
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn try_spawn_at<E>(
     coord: Coord,
-    branch: BranchId,
-    depth: usize,
     player: ActorId,
     objects: &impl TryObjectFacts<E>,
     actors: &mut impl TryActors<E>,
@@ -240,6 +238,7 @@ pub(crate) fn try_spawn_at<E>(
     rng: &mut impl Random<E>,
     session: &Session<'_>,
 ) -> Result<Option<ActorId>, E> {
+    let (branch, difficulty) = (session.branch, session.level_difficulty);
     if coord.x == 0 || coord.x >= COLNO || coord.y >= ROWNO || actors.at(coord)?.is_some() {
         return Ok(None);
     }
@@ -247,7 +246,7 @@ pub(crate) fn try_spawn_at<E>(
         actors.actor(player)?.as_ref(),
         clock.turn()?,
         branch,
-        depth,
+        difficulty,
         true,
     );
     let mut selected = None;
@@ -325,7 +324,7 @@ fn expand<E>(
         actors.actor(player)?.as_ref(),
         clock.turn()?,
         session.branch,
-        session.depth,
+        session.level_difficulty,
         true,
     );
     for _ in 0..count {
@@ -372,6 +371,7 @@ fn expand<E>(
     }
     Ok(())
 }
+/// The monsters made, without the groups they bring (C `makemon`'s result).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn try_create_by_hero<E>(
     player: ActorId,
@@ -382,7 +382,7 @@ pub(crate) fn try_create_by_hero<E>(
     clock: &impl TryWorldClock<E>,
     rng: &mut impl Random<E>,
     session: &Session<'_>,
-) -> Result<Result<(), &'static str>, E> {
+) -> Result<Result<Vec<ActorId>, &'static str>, E> {
     let role = match hero.role_id()? {
         Some(role) => Some(role),
         None => serde_json::from_value(serde_json::Value::String(hero.role_name()?.into())).ok(),
@@ -398,39 +398,29 @@ pub(crate) fn try_create_by_hero<E>(
     } else {
         rng.sample(WandDraw::Below(7))? + 2
     };
+    let mut made = Vec::new();
     for _ in 0..count {
         let Some(actor) = actors.actor(player)? else {
-            return Ok(Ok(()));
+            return Ok(Ok(made));
         };
         let origin = actor.coord;
         if let Some(coord) = adjacent(origin, original, objects, actors, geography, rng, session)? {
             if let Some(leader) = try_spawn_at(
-                coord,
-                session.branch,
-                session.depth,
-                player,
-                objects,
-                actors,
-                geography,
-                hero,
-                clock,
-                rng,
-                session,
+                coord, player, objects, actors, geography, hero, clock, rng, session,
             )? {
+                made.push(leader);
                 expand(
                     leader, player, objects, actors, geography, hero, clock, rng, session,
                 )?;
             }
         }
     }
-    Ok(Ok(()))
+    Ok(Ok(made))
 }
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn spawn_at(
     coord: Coord,
-    branch: BranchId,
-    depth: usize,
     player: ActorId,
     objects: &impl ObjectFacts,
     actors: &mut impl Actors,
@@ -446,8 +436,6 @@ pub(crate) fn spawn_at(
     let mut clock = clock;
     match try_spawn_at(
         coord,
-        branch,
-        depth,
         player,
         &InfalliblePort(&mut objects),
         &mut InfalliblePort(actors),
@@ -473,7 +461,7 @@ pub(crate) fn create_by_hero(
     clock: &impl WorldClock,
     rng: &mut impl Rng,
     session: &Session<'_>,
-) -> Result<(), &'static str> {
+) -> Result<Vec<ActorId>, &'static str> {
     let mut objects = objects;
     let mut geography = geography;
     let mut hero = hero;

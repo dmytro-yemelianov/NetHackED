@@ -1,0 +1,44 @@
+//! The one command of the hero, handed to the family that runs it. The `match`
+//! below has no catch-all arm: an action that no family takes does not compile.
+//! That the family has an arm for it is the test
+//! `every_action_has_an_arm_in_its_family`.
+
+mod magic;
+mod names;
+mod pack;
+mod travel;
+mod worn;
+
+use nethacked_core::ActionAst as A;
+
+use crate::events::GameEvent;
+use crate::world::SimulationWorld;
+
+impl SimulationWorld {
+    /// Runs one command: it goes to the family of its kind (moving and the
+    /// doors, the pack and the shops, names and the answer, magic and prayer,
+    /// worn and thrown things), each with its own `match`.
+    #[rustfmt::skip]
+    pub(super) fn dispatch(&mut self, action: A, events: &mut Vec<GameEvent>) {
+        match action {
+            A::Move(_) | A::MeleeAttack(_) | A::OpenDoor(_) | A::CloseDoor(_) | A::Kick(_)
+            | A::Descend | A::Ascend | A::Search | A::Untrap(_) | A::Wait | A::Mount(_)
+            | A::Dismount => self.dispatch_travel(action, events),
+            A::PickUp | A::PickUpSome { .. } | A::Drop(_) | A::DropCount { .. }
+            | A::Gold(_) | A::PutInContainer { .. } | A::TakeFromContainer { .. } | A::Eat(_) | A::Pay
+            | A::PriceCheck(_) | A::Donate(_) => self.dispatch_pack(action, events),
+            A::CallType { .. } | A::NameItem { .. } | A::CallFloor { .. }
+            | A::RenameDiscovery { .. } | A::Adjust { .. } | A::Engrave { .. }
+            | A::Answer(_) => self.dispatch_names(action, events),
+            A::Wield(_) | A::Wear(_) | A::Remove(_) | A::Quiver(_) | A::Fire(_)
+            | A::PutOn { .. } | A::TakeOff(_) | A::TakeOffAll(_) | A::WieldHands
+            | A::WieldCount { .. } | A::QuiverEmpty | A::QuiverCount { .. } | A::Swap
+            | A::TwoWeapon | A::Throw { .. } | A::FireRefill { .. }
+            | A::Enhance(_) => self.dispatch_worn(action, events),
+            A::Quaff(_) | A::Read(_) | A::Cast { .. } | A::ZapWand { .. }
+            | A::ZapSelectedWand { .. } | A::CancelZapSelection | A::Wish(_) | A::Pray
+            | A::Sacrifice(_) | A::Rub(_) | A::Apply(_)
+            | A::Dip { .. } => self.dispatch_magic(action, events),
+        }
+    }
+}

@@ -1,10 +1,11 @@
 //! Texts of the see-worn commands (C `invent.c` `doprwep` .. `doprinuse`
-//! and `display_pickinv`'s in-use menu) and of `A`'s two menus (C
-//! `do_wear.c menu_remarm`, `pickup.c query_category`, `query_objlist`).
+//! and `display_pickinv`'s in-use menu), of `A`'s two menus (C `do_wear.c
+//! menu_remarm`) and of the menu of categories (`pickup.c query_category`).
 
 use nethacked_types::{ItemClass, Locale};
 
-use crate::{Messages, ObjName, WornPhrase};
+use crate::objnam::ObjView;
+use crate::Messages;
 
 /// The in-use menu's headings (C `inuse_headers[]`, invent.c:62).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,13 +28,17 @@ pub enum InUse {
     Amulet,
 }
 
-/// The categories `query_category` lists for `A` besides the classes.
+/// The categories `query_category` lists besides the classes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Category {
-    /// "All worn and wielded types" (pickup.c:1345).
+    /// "All types" (pickup.c:1345).
     All,
+    /// "All worn and wielded types" (pickup.c:1345), for `A`.
+    AllWorn,
     /// "Unpaid items" (pickup.c:1391).
     Unpaid,
+    /// "Unpaid items already used up" (pickup.c:1399).
+    UsedUp,
     /// "Items known to be Blessed" (pickup.c:1410).
     Blessed,
     /// "Items known to be Cursed" (pickup.c:1417).
@@ -42,6 +47,8 @@ pub enum Category {
     Uncursed,
     /// "Items of unknown Bless/Curse status" (pickup.c:1431).
     Unknown,
+    /// "Items you just picked up" (pickup.c:1441), two or more.
+    JustPicked,
 }
 
 impl Messages {
@@ -115,25 +122,34 @@ impl Messages {
     }
 
     /// C `xprname(obj, NULL, let, dot, 0, 0)` of a carried object: "x -
-    /// <doname>", with C's period when `dot`. `phrase` is `doname`'s
-    /// weapon-slot phrase and `suffix` its armor or accessory one (" (being
-    /// worn)", " (on left hand)").
-    pub fn in_use_line(
-        letter: char,
-        o: ObjName<'_>,
-        phrase: WornPhrase,
-        suffix: &str,
-        dot: bool,
-        locale: Locale,
-    ) -> String {
-        let line = Messages::prinv(None, letter, o, phrase, locale);
-        let body = line.strip_suffix('.').unwrap_or(&line);
-        let dot = if dot { "." } else { "" };
-        format!("{body}{suffix}{dot}")
+    /// <doname>", with C's period when `dot`.
+    pub fn in_use_line(letter: char, o: &ObjView, dot: bool, locale: Locale) -> String {
+        let line = Messages::prinv(None, letter, o, None, locale);
+        match line.strip_suffix('.') {
+            Some(body) if !dot => body.to_string(),
+            _ => line,
+        }
     }
 
-    /// C `let_to_name(class, FALSE, FALSE)`: the class heading of a menu
-    /// (C `names[]`, invent.c:4789).
+    /// C `let_to_name(let, unpaid, FALSE)`: the heading of a class in a list.
+    /// `None` is C's `CONTAINED_SYM`, the things inside containers. Not
+    /// modelled: `showsym`, the class symbol after the name
+    /// (`menu_head_objsym`, an option that is off).
+    // C: invent.c let_to_name
+    pub fn let_to_name(class: Option<ItemClass>, unpaid: bool, locale: Locale) -> String {
+        let name = match (class, locale) {
+            (Some(class), _) => Self::class_name(class, locale),
+            (None, Locale::En) => "Bagged/Boxed items",
+            (None, Locale::Uk) => "Речі в торбах і скринях",
+        };
+        match (unpaid, locale) {
+            (false, _) => name.into(),
+            (true, Locale::En) => format!("Unpaid {name}"),
+            (true, Locale::Uk) => format!("Неоплачене: {name}"),
+        }
+    }
+
+    /// The name of a class in a heading (C `names[]`, invent.c:4789).
     pub fn class_name(class: ItemClass, locale: Locale) -> &'static str {
         use ItemClass as C;
         let (en, uk) = match class {
@@ -161,11 +177,16 @@ impl Messages {
         }
     }
 
-    /// A row of `query_category`'s menu for `A` that is not a class.
-    pub fn takeoff_category(c: Category, locale: Locale) -> &'static str {
+    /// A row of `query_category`'s menu that is not a class.
+    pub fn category_row(c: Category, locale: Locale) -> &'static str {
         let (en, uk) = match c {
-            Category::All => ("All worn and wielded types", "Усе вдягнене й узяте в руки"),
+            Category::All => ("All types", "Речі всіх видів"),
+            Category::AllWorn => ("All worn and wielded types", "Усе вдягнене й узяте в руки"),
             Category::Unpaid => ("Unpaid items", "Неоплачені речі"),
+            Category::UsedUp => (
+                "Unpaid items already used up",
+                "Неоплачені речі, які ви вже витратили",
+            ),
             Category::Blessed => ("Items known to be Blessed", "Речі, відомі як благословенні"),
             Category::Cursed => ("Items known to be Cursed", "Речі, відомі як прокляті"),
             Category::Uncursed => ("Items known to be Uncursed", "Речі, відомі як непрокляті"),
@@ -173,6 +194,7 @@ impl Messages {
                 "Items of unknown Bless/Curse status",
                 "Речі з невідомим станом благословення",
             ),
+            Category::JustPicked => ("Items you just picked up", "Речі, які ви щойно підібрали"),
         };
         match locale {
             Locale::En => en,

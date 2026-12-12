@@ -4,14 +4,14 @@
 //! in `turns.rs`.
 
 use nethacked_core::inventory::EncumbranceTier as Cap;
-use nethacked_data::Prop;
+use nethacked_data::{Prop, RoleId};
 use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::progress::MAXULEV;
 use crate::world::{say, SimulationWorld};
+use nethacked_types::MAXULEV;
 
 /// The context of C's turn loop that the hero's steps read.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,10 +52,12 @@ pub struct MoveLoop {
 }
 
 impl SimulationWorld {
-    /// C `moveloop_preamble` for a new game: the first random clairvoyance
-    /// is due on turn `rnd(30)`.
+    /// C `moveloop_preamble` for a new game, after its `set_wear`: the kit
+    /// was not just picked up, and the first random clairvoyance is due on
+    /// turn `rnd(30)`.
     // C: allmain.c moveloop_preamble
     pub(crate) fn moveloop_preamble(&mut self) {
+        self.reset_justpicked();
         self.moveloop.seer_turn = u64::from(self.rnd(30));
     }
 
@@ -150,7 +152,7 @@ impl SimulationWorld {
     // C: allmain.c regen_pw
     fn regen_pw(&mut self, wtcap: Cap, events: &mut Vec<GameEvent>) {
         let level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
-        let wizard = self.role_name.eq_ignore_ascii_case("wizard");
+        let wizard = self.role_is(RoleId::Wizard);
         let period = u64::from((MAXULEV + 8 - level.min(MAXULEV)) * if wizard { 3 } else { 4 } / 6);
         let due = wtcap < Cap::Stressed && self.scheduler.turn % period == 0;
         if self.player_pw >= self.player_max_pw || !(due || self.energy_regeneration()) {

@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
-use nethacked_data::props::intrinsic::I_SPECIAL;
+use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL};
 use nethacked_data::{
     ruleset::PackManifest, CharacterConfig, ItemKindId as K, Prop, RaceId, RoleId,
 };
@@ -136,9 +136,12 @@ fn stolen_amulet_of_strangulation_frees_the_throat() {
     let got = robbed(&mut w, amulet);
     assert_eq!(
         got[0],
-        "The wood nymph removes your amulet of strangulation."
+        "The wood nymph removes your uncursed amulet of strangulation."
     );
-    assert_eq!(got[1], "You were wearing an amulet of strangulation.");
+    assert_eq!(
+        got[1],
+        "You were wearing an uncursed amulet of strangulation."
+    );
     assert_eq!(got[2], "You can breathe more easily!");
     assert!(!w.strangled());
     for _ in 0..8 {
@@ -158,7 +161,7 @@ fn stolen_ring_of_gain_strength_takes_its_bonus() {
     let got = robbed(&mut w, ring);
     assert_eq!(
         got[0],
-        "The wood nymph removes your ring of gain strength (from left hand)."
+        "The wood nymph removes your uncursed +3 ring of gain strength (from left hand)."
     );
     assert_eq!(w.progress.abon[Attr::Str.index()], 0);
     assert_eq!(w.acurr(Attr::Str), base);
@@ -202,8 +205,11 @@ fn left(w: &SimulationWorld, name: &str) -> u32 {
 fn drinking_one_of_a_stack_leaves_the_rest() {
     // C potion.c dodrink -> useup: quan--
     let mut w = hero(RoleId::Healer);
+    // u_init.c Healer[]: four potions, each with its own BUC (UNDEF_BLESS),
+    // so they may be two stacks
+    assert_eq!(left(&w, "potion of healing"), 4);
     let (id, quan) = stack(&w, "potion of healing");
-    assert_eq!(quan, 4);
+    assert!(quan > 1);
     w.step_player_action(ActionAst::Quaff(index(&w, id)));
     assert_eq!(left(&w, "potion of healing"), 3);
 }
@@ -236,9 +242,12 @@ fn enchanted_gauntlets_of_dexterity_raise_dex() {
     // C read.c seffect_enchant_armor: spe += s; adj_abon(otmp, s)
     let (mut w, gloves, scroll) = gauntlets(0);
     let base = w.acurr(Attr::Dex);
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     w.step_player_action(ActionAst::Read(index(&w, scroll)));
-    assert_eq!(w.arena.items[gloves].enchantment, 1);
-    assert_eq!(w.progress.abon[Attr::Dex.index()], 1);
+    // C: s = rnd((4 - 0) / 2) for an uncursed scroll and +0 magic gloves
+    let spe = w.arena.items[gloves].enchantment;
+    assert!((1..=2).contains(&spe));
+    assert_eq!(w.progress.abon[Attr::Dex.index()], i32::from(spe));
     w.step_player_action(ActionAst::TakeOff(index(&w, gloves)));
     assert_eq!(w.progress.abon[Attr::Dex.index()], 0);
     assert_eq!(w.acurr(Attr::Dex), base);
@@ -254,7 +263,10 @@ fn evaporated_gauntlets_of_dexterity_take_their_bonus() {
         let mut t = w.clone();
         t.rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed);
         let events = t.step_player_action(ActionAst::Read(index(&t, scroll)));
-        if lines(&events).iter().any(|l| l.ends_with("evaporates!")) {
+        if lines(&events)
+            .iter()
+            .any(|l| l.ends_with(", then evaporates."))
+        {
             assert!(t.arena.items.get(gloves).is_none());
             assert_eq!(t.progress.abon[Attr::Dex.index()], 0);
             evaporated = true;
@@ -274,6 +286,42 @@ fn a_stolen_wielded_weapon_keeps_its_slot_in_the_line() {
     let got = robbed(&mut w, sword);
     assert_eq!(
         got[0],
-        "The wood nymph disarms your long sword (weapon in right hand)."
+        "The wood nymph disarms your +0 long sword (weapon in right hand)."
     );
+    // C steal: "She" after the line that told who; doname
+    assert_eq!(got[1], "She stole a +0 long sword.");
+}
+
+#[test]
+fn a_stolen_object_is_named_by_its_look() {
+    // C steal: Monnam, doname
+    let mut w = naked();
+    let wand = carry(&mut w, K::WAN_SLEEP, 3);
+    w.set_oc_name_known(K::WAN_SLEEP, false);
+    let item = &mut w.arena.items[wand].obj;
+    (item.known, item.bknown, item.dknown) = (false, false, true);
+    let look = nethacked_i18n::grammar::an(w.oc_descr(K::WAN_SLEEP).unwrap());
+    let got = robbed(&mut w, wand);
+    assert_eq!(got[0], format!("The wood nymph stole {look} wand."));
+}
+
+/// What a thief takes is marked as stolen, and a hero who does not see the
+/// thief loses what she knew of it.
+// C: steal.c steal, mpickobj; mkobj.c unknow_object
+#[test]
+fn a_blind_hero_loses_track_of_what_is_stolen() {
+    for blind in [false, true] {
+        let mut w = naked();
+        let wand = carry(&mut w, K::WAN_SLEEP, 3);
+        w.arena.items[wand].obj.known = true;
+        w.arena.items[wand].obj.bknown = true;
+        w.arena.items[wand].obj.dknown = true;
+        if blind {
+            w.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
+        }
+        robbed(&mut w, wand);
+        let obj = &w.arena.items[wand].obj;
+        assert_eq!(obj.how_lost, nethacked_arena::HowLost::Stolen);
+        assert_eq!([obj.known, obj.bknown, obj.dknown], [!blind; 3], "{blind}");
+    }
 }

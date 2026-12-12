@@ -73,8 +73,9 @@ impl SimulationWorld {
     fn boomerang_splinters(&mut self, obj: &WeaponObj, mon_at: Coord, events: &mut Vec<GameEvent>) {
         let more_than_1 = obj.quan > 1;
         let mon = self.actor_at(mon_at).and_then(|m| self.arena.actors.get(m));
-        let target = mon.map_or_else(|| "it".to_string(), |m| self.mon_nam(m));
-        let name = self.obj_name(obj.id);
+        let it = nethacked_i18n::unseen_monster(self.locale);
+        let target = mon.map_or_else(|| it.to_string(), |m| self.mon_nam(m));
+        let name = self.obj_name_observe(obj.id);
         let line = nethacked_i18n::Messages::boomerang_splinters(
             &target,
             more_than_1,

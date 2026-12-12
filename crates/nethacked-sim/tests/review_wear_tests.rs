@@ -138,7 +138,7 @@ fn ukrainian_wear_lines_name_the_item_after_a_colon() {
     let on = act_and_finish(&mut w, ActionAst::Wear, shirt);
     assert_eq!(on, ["Тепер ви носите: футболка."]);
     let off = act_and_finish(&mut w, ActionAst::TakeOff, shirt);
-    assert_eq!(off, ["Ви носили: футболка."]);
+    assert_eq!(off, ["Ви носили: футболка +0 (непрокляте)."]);
 }
 
 /// A helmet and leather armor worn, a newt beside the hero, `A` on both:
@@ -192,13 +192,18 @@ fn a_command_waits_for_the_armor_delay() {
 fn accessories_show_their_inventory_line_through_one_prinv() {
     // C do_wear.c on_msg -> invent.c prinv: "<letter> - <doname>."
     let mut w = naked();
+    // the line shows the name the hero knows: this game knows the amulet
+    w.set_oc_name_known(K::AMULET_OF_ESP, true);
     let amulet = carry(&mut w, K::AMULET_OF_ESP);
     let ring = carry(&mut w, K::RIN_SEARCHING);
     let letter = |i: usize| (b'a' + i as u8) as char;
     let item = index(&w, amulet);
     let got = lines(&w.step_player_action(ActionAst::PutOn { item, hand: None }));
     let a = letter(item);
-    assert_eq!(got, [format!("{a} - an amulet of ESP (being worn).")]);
+    assert_eq!(
+        got,
+        [format!("{a} - an uncursed amulet of ESP (being worn).")]
+    );
     w.set_locale(Locale::Uk);
     let (item, hand) = (index(&w, ring), Some(RingHand::Left));
     let got = lines(&w.step_player_action(ActionAst::PutOn { item, hand }));

@@ -55,6 +55,8 @@ pub enum MultiReason {
     DressingUp,
     /// do_wear.c armoroff.
     Disrobing,
+    /// spell.c, the study time of a book that was too hard.
+    ReadingABook,
 }
 
 impl MultiReason {
@@ -68,6 +70,7 @@ impl MultiReason {
             MultiReason::Fumbling => "fumbling",
             MultiReason::DressingUp => "dressing up",
             MultiReason::Disrobing => "disrobing",
+            MultiReason::ReadingABook => "reading a book",
         }
     }
 }
@@ -157,8 +160,10 @@ impl SimulationWorld {
             crate::passive_afflictions::recovery_with(&mut self.hero.afflictions, "", sight);
         self.hero.afflictions.transient.helpless = helpless;
         events.extend(recovery);
-        // C timeout.c BLINDED: sight regained stops the occupation
+        // C timeout.c BLINDED: make_blinded ends in toggle_blindness; sight
+        // regained stops the occupation
         if cleared && was_blind && !self.blind() {
+            self.toggle_blindness();
             self.stop_occupation(events);
         }
         result

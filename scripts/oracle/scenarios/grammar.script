@@ -1,0 +1,6 @@
+; grammar: no trace. record.py writes tests/oracle/grammar/cases.jsonl from the
+; lines grammar-dump.lua prints. Replayed by E1 and E2.
+@table grammar
+@lua -
+@timeout 120
+run grammar-dump

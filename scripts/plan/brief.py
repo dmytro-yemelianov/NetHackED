@@ -5,7 +5,8 @@
            [--reports DIR] [--base COMMIT] [--out FILE]
 
 Prints Markdown with, in order: task line, where, engine or API map, read once, handoffs,
-open findings, rules, report. Side effect: the engine map goes to
+open findings, rules, report. The report's `rows:` lines have the strict form that
+apply_rows.py reads: `- <table file> "<row's first cell>" -> done | 🟡 | lower: 🟡 | <note> | <evidence>`. Side effect: the engine map goes to
 ~/.cache/nethacked-<m>/maps/<cards>.md. An unknown card exits 2.
 Deterministic apart from the base commit. Standard library only.
 """
@@ -261,6 +262,11 @@ def main():
     w("- Batch rhythm: after each card, run the touched crates' tests, `cargo fmt` and `cargo clippy -p <crate> --all-targets -- -D warnings`, then commit. "
       "Run `bash scripts/check-all.sh` once at the end, with `run_in_background`; the batch is done only when it passes. "
       "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
+    w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
+      "other lanes and other projects run the same commands on this machine.")
+    w("- A waiting loop ends by a PID or by a file that your own command writes, never by `pgrep -f cargo`: the other lanes keep such a loop alive forever.")
+    w("- `ls` is an alias of a program that can hang here: call `/bin/ls`. `NetHack-5.0.0` is a symlink to the one real C tree: never write through it, and copy it only with `cp -RL`.")
+    w(f"- Scratch files go to a folder of your own, `<scratchpad>/{joined.lower()}/`: every agent of this session shares the scratchpad, and two lost a log to another's file of the same name.")
     w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
     w("- Commit subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with:")
     w("```")
@@ -273,7 +279,16 @@ def main():
     w("- `tests:` command and passed/failed counts")
     w("- `goldens:` what moved and why")
     w("- `carded` and `sheeted` C functions")
-    w("- `rows:` lines (`<table file> \"<row's first cell>\" -> done | 🟡 <note>`) with evidence")
+    w("- `rows:` the line `rows:` (or `rows: none`), then one line per parity row, each on ONE line, never wrapped, "
+      "with three fields split by ` | ` (a `|` inside a field is not allowed):")
+    w("  `- <table file> \"<row's first cell>\" -> <status> | <note> | <evidence>`")
+    w("  - `<table file>`: `objects-dungeon.md`, `hero.md`, `flow-ui.md` or `monsters-combat.md`; the quoted cell is the row's first cell, letter for letter.")
+    w("  - `<status>`: `done` (the engine, and for a row a player sees both frontends, are finished) or `🟡` (something stays open). "
+      "Never `✅`, `PARTIAL` or prose. A row that is already `✅ PRESENT` is lowered only by `lower: 🟡`.")
+    w("  - `<note>`: the text for the table's last column (player impact), what is done and `open:` what is not. It replaces the old text.")
+    w("  - `<evidence>`: the text for the `Evidence` column: code names and tests (`sim/o_init.rs` `shuffle_all`, `mksobj_tests`), no prose. It replaces the old text.")
+    w("  - A row that needs no change is left out. `python3 scripts/plan/apply_rows.py <report> --check` must pass; it names the line it cannot read.")
+    w("- `findings:` the ids of tracker findings this batch closes (`F33, F56`), or `none`. Not a `rows:` line.")
     w("- `gaps:` each with C and Rust file:line")
     w("- `handoff:` for the next batch (at most 20 lines)\n")
     w("Your final message is at most 15 lines: the batch result, the commits, the check-all result, and the report path.")

@@ -72,6 +72,22 @@ fn three_daggers_are_one_stack_and_t_throws_two() {
 }
 
 #[test]
+fn staged_gold_is_the_purses() {
+    let mut s = dev();
+    let (before, purse) = (carried(&s), s.world().player_gold);
+    stage(&mut s, json!({"items":[{"name":"gold piece","qty":30}]}));
+    assert_eq!((carried(&s), s.world().player_gold), (before, purse + 30));
+    let rows = s.inventory_rows();
+    let text = format!("{} gold pieces", purse + 30);
+    let row = rows.iter().find(|r| r.text == text).unwrap();
+    assert_eq!((row.index, row.letter.as_deref()), (None, Some("$")));
+    assert_eq!(
+        (row.glyph.as_deref(), rows[0].text.as_str()),
+        (Some("$"), "Coins")
+    );
+}
+
+#[test]
 fn strangled_and_flying_show_in_the_status() {
     let mut s = dev();
     assert!(!conditions(&s).iter().any(|c| c == "Strngl" || c == "Fly"));

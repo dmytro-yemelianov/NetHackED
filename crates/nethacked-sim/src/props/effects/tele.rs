@@ -7,20 +7,13 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType, COLNO, ROWNO};
 
 use crate::events::GameEvent;
-use crate::props::timeout::accessible_at;
+use crate::placement::Collect;
+use crate::props::accessible_at;
 use crate::world::{say, SimulationWorld};
 
 /// C `isok(x, y)`: column 0 is never on the map.
 fn isok(x: i64, y: i64) -> Option<Coord> {
     (x >= 1 && y >= 0).then(|| Coord::new(x as usize, y as usize))?
-}
-
-/// C `ZAP_POS(typ)` (rm.h): `typ >= POOL`, what a zap passes through.
-fn zap_pos(tile: &Tile) -> bool {
-    !matches!(
-        tile,
-        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-    )
 }
 
 impl SimulationWorld {
@@ -34,7 +27,7 @@ impl SimulationWorld {
     // C: teleport.c scrolltele
     fn scrolltele(&mut self, events: &mut Vec<GameEvent>) {
         // C noteleport_level(&gy.youmonst): not modelled are the demon court
-        // in Gehennom (M7) and the wand of stasis (M4).
+        // in Gehennom (M7) and the wand of stasis (M7).
         if self.level.no_teleport {
             say(events, Messages::teleport_prevented(self.locale));
             return;
@@ -74,10 +67,12 @@ impl SimulationWorld {
                 return true;
             }
         }
-        // C CC_RING_PAIRS | CC_SKIP_MONS, and CC_SKIP_INACCS unless
-        // Passes_walls.
-        let skip_inaccessible = !self.passes_walls();
-        let candy = self.collect_coords(self.hero_coord(), skip_inaccessible);
+        let how = Collect {
+            ring_pairs: true,
+            skip_mons: true,
+            skip_inaccs: !self.passes_walls(),
+        };
+        let candy = self.collect_coords(self.hero_coord(), 0, how);
         let mut backupspot = None;
         for c in candy {
             if self.teleok(c, false) {
@@ -93,54 +88,6 @@ impl SimulationWorld {
             return true;
         }
         false
-    }
-
-    /// C `collect_coords(ccc, cx, cy, 0, CC_RING_PAIRS | CC_SKIP_MONS
-    /// [| CC_SKIP_INACCS], NULL)`: every spot on the map around `center`,
-    /// nearest rings first, each pair of rings shuffled with `rn2`.
-    // C: teleport.c collect_coords
-    fn collect_coords(&mut self, center: Coord, skip_inaccessible: bool) -> Vec<Coord> {
-        let (cx, cy) = (center.x as i64, center.y as i64);
-        let (colno, rowno) = (COLNO as i64, ROWNO as i64);
-        let rowrange = if cy < rowno / 2 { rowno - 1 - cy } else { cy };
-        let colrange = if cx < colno / 2 { colno - 1 - cx } else { cx };
-        let maxradius = rowrange.max(colrange);
-        let mut out: Vec<Coord> = Vec::new();
-        let mut pass_start = 0;
-        for radius in 1..=maxradius {
-            // C ring_pairs: a pass is radii 1, then 2-3, 4-5, ...
-            let newpass = radius % 2 != 0 || radius == 0;
-            let passend = radius % 2 == 0 || radius == maxradius;
-            if newpass {
-                pass_start = out.len();
-            }
-            for y in (cy - radius).max(0)..=(cy + radius).min(rowno - 1) {
-                for x in (cx - radius).max(1)..=(cx + radius).min(colno - 1) {
-                    let ring = x == cx - radius || x == cx + radius;
-                    if !ring && y != cy - radius && y != cy + radius {
-                        continue;
-                    }
-                    let c = Coord::new_unchecked(x as usize, y as usize);
-                    let monster = self.actor_at(c).is_some_and(|id| id != self.player_id);
-                    if monster || (skip_inaccessible && !zap_pos(self.level.get_tile(c))) {
-                        continue;
-                    }
-                    out.push(c);
-                }
-            }
-            if passend {
-                let pass = &mut out[pass_start..];
-                let mut n = pass.len();
-                let mut first = 0;
-                while n > 1 {
-                    let k = self.rn2(n as u32) as usize;
-                    pass.swap(first, first + k);
-                    first += 1;
-                    n -= 1;
-                }
-            }
-        }
-        out
     }
 
     /// C `teleok(x, y, trapok)`: no trap there unless `trapok` (a pit
@@ -184,8 +131,7 @@ impl SimulationWorld {
         if !accessible_at(tile) {
             return false;
         }
-        let mut here = self.arena.items_at_floor(c).into_iter();
-        !here.any(|id| self.otyp(Some(id)) == Some(K::BOULDER))
+        !self.sobj_at(K::BOULDER, c)
     }
 
     /// C `teleds(nux, nuy, TELEDS_TELEPORT)`: the hero lands at `c` and,
@@ -196,9 +142,7 @@ impl SimulationWorld {
         // not modelled: the buried ball, the ball and chain (M7),
         // reset_utrap (traps, M6), set_ustuck (M5), hideunder and mimics (M7)
         let old = self.hero_coord();
-        if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
-            hero.coord = c;
-        }
+        self.u_on_newpos(c);
         self.place_steed_with_hero();
         // not modelled: fill_pit (M6); newsym, see_monsters and vision (the
         // frontends draw every step)

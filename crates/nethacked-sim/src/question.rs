@@ -1,0 +1,152 @@
+//! The question the hero must answer before anything else (M4 seam, card X2).
+//!
+//! C asks in the middle of a command (`yn_function`, `getlin`, a menu) and
+//! waits. The engine cannot wait inside a call, so a command that needs an
+//! answer stores what its C loop still needs in [`PendingQuestion`] and
+//! returns; [`SimulationWorld::pending`] stays set until an
+//! [`nethacked_core::ActionAst::Answer`] settles it. While it is set no other
+//! action takes time and the monsters do not move
+//! ([`SimulationWorld::refuse_while_pending`]).
+//!
+//! The questions: `Lift` (K2, pickup.c `lift_object`), `Identify` (D3,
+//! invent.c `identify_pack`), `Wish` (Q2, zap.c `makewish`), `Call` (D2,
+//! do_name.c `docall`) and `Climb` (do.c `doup`). Each card builds its own
+//! variant with the text of its own i18n line and answers it.
+//!
+//! A question may come after the command spent its energy. C asks before the
+//! monsters move, so the energy waits in the question (`spent`) and the
+//! answer spends it ([`SimulationWorld::hold_time_while_asked`]).
+
+use nethacked_arena::ItemId;
+use nethacked_core::{ActionAst, Reply};
+use serde::{Deserialize, Serialize};
+
+use crate::events::GameEvent;
+use crate::world::SimulationWorld;
+
+mod call;
+mod climb;
+mod identify;
+mod lift;
+mod wish;
+
+pub use call::CallQuestion;
+pub use climb::ClimbQuestion;
+pub use identify::IdentifyQuestion;
+pub(crate) use identify::Identifying;
+pub use lift::LiftQuestion;
+pub use wish::{WishGiver, WishQuestion};
+
+/// One offered object of a menu question.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QuestionRow {
+    /// The object offered.
+    pub item: ItemId,
+    /// Its inventory letter.
+    pub letter: char,
+    /// What the menu shows for it (`doname`).
+    pub text: String,
+}
+
+/// What C's loop still needs after an answer comes in: one question, and its
+/// state in a file of its own (`question/`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PendingQuestion {
+    /// pickup.c `lift_object`.
+    Lift(LiftQuestion),
+    /// invent.c `identify_pack`.
+    Identify(IdentifyQuestion),
+    /// zap.c `makewish`.
+    Wish(WishQuestion),
+    /// do_name.c `docall`.
+    Call(CallQuestion),
+    /// do.c `doup` on the first level.
+    Climb(ClimbQuestion),
+}
+
+/// How a question is answered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum QuestionKind {
+    /// Yes or no (`y_n`: `yn_function` with "yn"); Escape is no.
+    YesNo,
+    /// Yes, no or quit (`yn_function` with "ynq").
+    YesNoQuit,
+    /// A line of text (`getlin`).
+    Text,
+    /// A menu of objects (`select_menu`).
+    Menu,
+}
+
+/// What a frontend shows for the pending question.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QuestionView {
+    pub text: String,
+    pub kind: QuestionKind,
+    /// The rows of a menu; empty for the other kinds.
+    pub rows: Vec<QuestionRow>,
+}
+
+impl SimulationWorld {
+    /// The question the hero must answer, if any.
+    pub fn pending_question(&self) -> Option<QuestionView> {
+        Some(match self.pending.as_ref()? {
+            PendingQuestion::Lift(q) => q.view(),
+            PendingQuestion::Identify(q) => q.view(),
+            PendingQuestion::Wish(q) => q.view(),
+            PendingQuestion::Call(q) => q.view(),
+            PendingQuestion::Climb(q) => q.view(),
+        })
+    }
+
+    /// The ordering rule of a pending question, ahead of any state change
+    /// of a step. C is blocked inside the question: nothing else is read,
+    /// no time passes and the monsters do not move.
+    ///
+    /// - A question is pending and the action is not its answer: refused, and
+    ///   the question is shown again.
+    /// - Nothing is pending and the action is an answer: nobody asked, and it
+    ///   says nothing.
+    ///
+    /// `Some(events)` is the whole step; `None` lets the action run.
+    pub(crate) fn refuse_while_pending(&mut self, action: &ActionAst) -> Option<Vec<GameEvent>> {
+        let answer = matches!(action, ActionAst::Answer(_));
+        match (self.pending_question(), answer) {
+            (Some(_), true) | (None, false) => None,
+            (None, true) => Some(Vec::new()),
+            (Some(view), false) => {
+                let events = vec![GameEvent::LogMessage { text: view.text }];
+                self.record_events(&events);
+                Some(events)
+            }
+        }
+    }
+
+    /// The time of a command that C would still be in: the energy it spent
+    /// since `energy_before` goes into the question, and no turn passes.
+    pub(crate) fn hold_time_while_asked(&mut self, energy_before: u32) {
+        let (Some(PendingQuestion::Call(CallQuestion { spent, .. }))
+        | Some(PendingQuestion::Identify(IdentifyQuestion { spent, .. }))
+        | Some(PendingQuestion::Climb(ClimbQuestion { spent, .. }))) = &mut self.pending
+        else {
+            return;
+        };
+        *spent += energy_before.saturating_sub(self.scheduler.hero_energy);
+        self.scheduler.hero_energy = energy_before;
+    }
+
+    /// The answer to the pending question, taken by the card's own file.
+    pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
+        match self.pending {
+            None => Vec::new(),
+            Some(PendingQuestion::Wish(_)) => self.answer_wish(reply),
+            Some(PendingQuestion::Lift(_)) => {
+                let mut events = Vec::new();
+                self.answer_lift(reply, &mut events);
+                events
+            }
+            Some(PendingQuestion::Call(_)) => self.answer_call(reply),
+            Some(PendingQuestion::Identify(_)) => self.answer_identify(reply),
+            Some(PendingQuestion::Climb(_)) => self.answer_climb(reply),
+        }
+    }
+}

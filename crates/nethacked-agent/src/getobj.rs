@@ -4,10 +4,12 @@
 //! callback as a [`Fit`] per carried item, and the C flags. [`ask_item`]
 //! builds the prompt, reads the next answer and returns the pick, or the
 //! reply that ends the command (an `Ask` for the next answer or a refusal).
+//! The hero's gold is the first object of C's pack, with the letter `$`; the
+//! engine keeps it as a number, the purse, so it is a pick of its own.
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_i18n::Messages;
-use nethacked_sim::SimulationWorld;
+use nethacked_sim::{compactify, SimulationWorld};
 use nethacked_types::{ItemClass, Locale};
 
 use crate::command::{refuse, Answer, ItemChoice, Prompt, PromptKind, Reply};
@@ -35,8 +37,10 @@ pub enum Fit {
 pub struct ItemQuery {
     /// The C `getobj` word ("zap", "drink", ...).
     pub verb: &'static str,
-    /// The C callback, by carried index.
+    /// The C callback, by carried index, for what is not gold.
     pub fit: fn(&SimulationWorld, usize) -> Fit,
+    /// The C callback for gold (`COIN_CLASS`).
+    pub gold: Fit,
     /// C `GETOBJ_PROMPT`: ask even with no candidate.
     pub prompt_always: bool,
     /// The C callback for `-` (bare hands, self): `Suggest` lists it,
@@ -56,6 +60,8 @@ pub enum ItemPick {
     /// A carried item and a count below its quantity (C getobj's
     /// `splitobj`), where [`ItemQuery::allow_count`] is set.
     Count(usize, u32),
+    /// The hero's gold, or a count below all of it.
+    Purse(Option<u32>),
 }
 
 /// A cursor over the answers passed to [`AgentSession::command`].
@@ -102,7 +108,7 @@ impl<'a> Answers<'a> {
 
 /// The hero's carried items in inventory order.
 pub(crate) fn carried_ids(w: &SimulationWorld) -> Vec<ItemId> {
-    w.arena.items_carried_by(w.player_id)
+    w.invent()
 }
 
 /// The carried item at `index`.
@@ -122,9 +128,9 @@ pub fn ask_item(
 ) -> Result<ItemPick, Reply> {
     let world = s.world();
     let loc = world.locale;
-    let all = s.inventory();
-    let fits: Vec<Fit> = (0..all.len()).map(|i| (q.fit)(world, i)).collect();
-    let prompt = item_prompt(cmd, q, all, &fits, loc)?;
+    let all = s.pack_choices();
+    let fits: Vec<Fit> = all.iter().map(|c| fit_of(world, q, c)).collect();
+    let prompt = item_prompt(cmd, q, all.clone(), &fits, loc)?;
     loop {
         let (letter, count) = match answers.take() {
             None => {
@@ -146,11 +152,12 @@ pub fn ask_item(
             '-' => return Err(refuse(Messages::mime(q.verb, loc))),
             // The menu is the frontend's; nothing picked there asks again.
             '?' | '*' => {}
-            _ => match letter_index(letter, fits.len()) {
+            // the first `#` of several
+            _ => match all.iter().position(|c| c.letter == letter) {
                 // C: `throw` with a count and no such object returns NULL
                 None if count > 0 && q.verb == "throw" => return Err(refuse("")),
                 None => answers.say(Messages::no_such_object(loc)),
-                Some(i) => match counted_pick(world, q, i, fits[i], count) {
+                Some(i) => match counted_pick(world, q, &all[i], fits[i], count) {
                     Picked::Pick(pick) => return Ok(pick),
                     Picked::Again(line) => answers.say(line),
                     Picked::End(reply) => return Err(reply),
@@ -169,16 +176,29 @@ enum Picked {
     End(Reply),
 }
 
+/// What the C callback of `q` says of `choice`.
+fn fit_of(w: &SimulationWorld, q: &ItemQuery, choice: &ItemChoice) -> Fit {
+    match choice.index {
+        Some(i) if !carried(w, i).is_some_and(|o| o.class == ItemClass::Coin) => (q.fit)(w, i),
+        _ => q.gold,
+    }
+}
+
 /// C `getobj`'s checks of a picked letter, in its order: gold the callback
 /// excludes, `throw`'s one-at-a-time rule, more than the stack holds, then
 /// the callback's `GETOBJ_EXCLUDE`.
 // C: invent.c getobj
-fn counted_pick(w: &SimulationWorld, q: &ItemQuery, i: usize, fit: Fit, count: u32) -> Picked {
+fn counted_pick(
+    w: &SimulationWorld,
+    q: &ItemQuery,
+    choice: &ItemChoice,
+    fit: Fit,
+    count: u32,
+) -> Picked {
     let loc = w.locale;
-    let Some(item) = carried(w, i) else {
-        return Picked::Again(Messages::no_such_object(loc).into());
-    };
-    let (coins, quan) = (item.class == ItemClass::Coin, item.quantity);
+    let item = choice.index.and_then(|i| carried(w, i));
+    let coins = item.is_none_or(|item| item.class == ItemClass::Coin);
+    let quan = item.map_or(w.player_gold, |item| item.quantity);
     if coins && fit == Fit::Exclude {
         return Picked::End(refuse(Messages::cannot_verb_gold(q.verb, loc)));
     }
@@ -191,11 +211,15 @@ fn counted_pick(w: &SimulationWorld, q: &ItemQuery, i: usize, fit: Fit, count: u
     if count > quan {
         return Picked::Again(Messages::not_that_many(quan, loc));
     }
-    match fit {
-        Fit::Exclude => Picked::End(refuse(Messages::silly_thing(q.verb, loc))),
-        _ if count > 0 && count < quan => Picked::Pick(ItemPick::Count(i, count)),
-        _ => Picked::Pick(ItemPick::Index(i)),
-    }
+    let part = (count > 0 && count < quan).then_some(count);
+    Picked::Pick(match (choice.index, part) {
+        (Some(i), _) if fit == Fit::Exclude => {
+            return Picked::End(refuse(w.silly_thing(q.verb, carried_ids(w)[i])))
+        }
+        (Some(i), Some(count)) => ItemPick::Count(i, count),
+        (Some(i), None) => ItemPick::Index(i),
+        (None, part) => ItemPick::Purse(part),
+    })
 }
 
 /// C `getobj` before its loop: the prompt, or the refusal when nothing fits.
@@ -240,17 +264,6 @@ fn item_prompt(
     })
 }
 
-/// The carried index of `letter` among `count` items (`#` is the first `#`).
-fn letter_index(letter: char, count: usize) -> Option<usize> {
-    let index = match letter {
-        'a'..='z' => letter as usize - 'a' as usize,
-        'A'..='Z' => letter as usize - 'A' as usize + 26,
-        '#' => 52,
-        _ => return None,
-    };
-    (index < count).then_some(index)
-}
-
 /// The letters between the brackets: `- ` first when hands are suggested,
 /// compacted when more than five are suggested (`invent.c:1835`, `:1912`).
 fn prompt_letters(candidates: &[ItemChoice], hands: bool) -> String {
@@ -265,31 +278,4 @@ fn prompt_letters(candidates: &[ItemChoice], hands: bool) -> String {
         (true, false) => format!("- {letters}"),
         (false, _) => letters,
     }
-}
-
-/// C `invent.c compactify`: a run of three or more consecutive letters
-/// becomes `x-y`, and three or more `#` become `#-#`.
-fn compactify(letters: &[char]) -> String {
-    let follows = |a: char, b: char| {
-        if a == '#' {
-            b == '#'
-        } else {
-            b as u32 == a as u32 + 1
-        }
-    };
-    let mut out = String::new();
-    let mut i = 0;
-    while i < letters.len() {
-        let mut j = i + 1;
-        while j < letters.len() && follows(letters[j - 1], letters[j]) {
-            j += 1;
-        }
-        if j - i >= 3 {
-            out.extend([letters[i], '-', letters[j - 1]]);
-        } else {
-            out.extend(&letters[i..j]);
-        }
-        i = j;
-    }
-    out
 }

@@ -362,6 +362,12 @@ fn actual_cache_return_reinserts_local_ties_before_live_global_and_new_timers() 
     let mut loaded_value = serde_json::to_value(&recovered).unwrap();
     live_value.as_object_mut().unwrap().remove("event_log");
     loaded_value.as_object_mut().unwrap().remove("event_log");
+    // Deleting the same bodies in two orders leaves the same slots free, in two
+    // free-list orders; that order is real state, so only here it is set aside.
+    for value in [&mut live_value, &mut loaded_value] {
+        let free = value["arena"]["items"]["free"].as_array_mut().unwrap();
+        free.sort_by_key(|slot| slot.as_u64());
+    }
     assert_eq!(live_value, loaded_value);
     assert_eq!(w.rng.next_u64(), recovered.rng.next_u64());
 }

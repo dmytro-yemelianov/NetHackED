@@ -13,22 +13,6 @@ use crate::events::GameEvent;
 use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
 
-/// C `surface(x, y)` for the engine's terrain.
-fn surface(tile: &Tile) -> &'static str {
-    match tile {
-        Tile::Pool { frozen: false } | Tile::Moat | Tile::Drawbridge { open: false } => "water",
-        Tile::Pool { frozen: true } => "ice",
-        Tile::Lava => "lava",
-        Tile::Drawbridge { open: true } => "bridge",
-        Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
-        Tile::Stairs { .. } | Tile::BranchStairs { .. } => "stairs",
-        Tile::Wall { .. } | Tile::SecretDoor { .. } => "wall",
-        Tile::Door { .. } => "doorway",
-        Tile::Room | Tile::Pit { .. } => "floor",
-        _ => "ground",
-    }
-}
-
 /// C `harmless_missile(obj)` (dothrow.c:1220) for the engine's objects:
 /// scrolls and cloth; the listed foods and tools by type.
 fn harmless_missile(otyp: Option<K>, class: ItemClass, material: Material) -> bool {
@@ -62,7 +46,7 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        let name = self.obj_name(obj);
+        let name = self.obj_name_observe(obj);
         let here = self.hero_coord();
         if hitsroof && self.breaktest(obj) {
             say(events, &Messages::toss_up_breaks(name.obj(), self.locale));
@@ -130,7 +114,7 @@ impl SimulationWorld {
     }
 
     /// C `hard_helmet(obj)`: metal, or crackable glass.
-    fn hard_helmet(&self, h: ItemId) -> bool {
+    pub(crate) fn hard_helmet(&self, h: ItemId) -> bool {
         self.weapon_obj(h).is_some_and(|h| {
             (Material::Iron..=Material::Mithril).contains(&h.material)
                 || h.material == Material::Glass
@@ -218,34 +202,39 @@ impl SimulationWorld {
         }
     }
 
-    /// An object lands at the hero's feet. Not modelled: an altar's
-    /// `doaltarobj` (its "lands on the altar" and flash, M4), a seen
-    /// trap's surface (M6), `ship_object` (U-30), `flooreffects` (M4) and
-    /// an engulfer (M5).
+    /// An object lands at the hero's feet. Not modelled: a seen trap's
+    /// surface (M6), `ship_object` (U-30) and an engulfer (M5).
     // C: dothrow.c hitfloor
     pub(crate) fn hitfloor(&mut self, obj: ItemId, verbosely: bool, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
         if is_soft(&tile) {
-            // C dropy(obj)
-            self.place_object(obj, here);
+            self.dropy(obj, events);
             return;
         }
         let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
-        if !altar && verbosely {
+        if altar {
+            self.doaltarobj(obj, events);
+        } else if verbosely {
             let verb = if self.weapon_obj(obj).and_then(|o| o.otyp) == Some(K::WAN_STRIKING) {
                 "strike"
             } else {
                 "hit"
             };
-            let name = self.obj_name(obj);
-            let line = Messages::hits_surface(name.obj(), verb, surface(&tile), self.locale);
+            let name = self.obj_name_observe(obj);
+            let line = Messages::hits_surface(
+                name.obj(),
+                name.whose(),
+                verb,
+                self.surface(here),
+                self.locale,
+            );
             say(events, &line);
         }
         if self.hero_breaks(obj, here, events) {
             return;
         }
-        // C dropz(obj, TRUE)
-        self.place_object(obj, here);
+        // C dropz(obj, TRUE); not modelled: the impact (M5)
+        self.dropy(obj, events);
     }
 }

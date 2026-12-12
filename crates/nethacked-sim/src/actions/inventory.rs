@@ -1,15 +1,17 @@
-//! Inventory manipulation: PickUp, Drop, Container Put & Take.
+//! Inventory manipulation: PickUp, Container Put & Take.
 
 use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::{Prop, WornMask};
+use nethacked_data::{ItemKindId as K, Prop, WornMask};
+use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 use rand::Rng;
 
+use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
 use crate::end::{Killer, MAGICAL_EXPLOSION};
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)`,
@@ -33,9 +35,12 @@ impl SimulationWorld {
     }
 
     /// Owned arena roots include their recursively weighted contents exactly
-    /// once. Item weights already include stack quantities.
+    /// once. Item weights already include stack quantities. A hundred gold
+    /// pieces of the purse weigh 1.
+    // C: hack.c inv_weight
     pub fn hero_carried_weight(&self) -> u32 {
-        nethacked_arena::carried_weight(&self.arena.items, self.player_id)
+        let gold = crate::exercise::gold_weight(self.player_gold);
+        nethacked_arena::carried_weight(&self.arena.items, self.player_id).saturating_add(gold)
     }
 
     /// C `near_capacity` for the ordinary-form contexts above.
@@ -46,122 +51,20 @@ impl SimulationWorld {
         )
     }
 
-    /// C `carry_count` requires prospective `max_capacity() < 0`.
-    /// The sim transfers entire stacks; partial-stack lifting is not
-    /// represented by its inventory action AST, and C's burden question is
-    /// [`Self::pickup_question`], for a frontend to ask.
-    pub(crate) fn can_lift_weight(&self, weight: u32) -> bool {
-        weight < self.hero_weight_capacity().saturating_mul(3)
-    }
-
-    pub(crate) fn handle_pickup(&mut self) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        if self.arena.actors.get(self.player_id).is_none() {
-            return events;
-        }
-
-        if let Some(item_id) = self.next_pickup() {
-            // C pickup_checks: no time.
-            if let Some(line) = self.cannot_reach_floor_line() {
-                return vec![GameEvent::LogMessage { text: line }];
-            }
-            let weight = self
-                .hero_carried_weight()
-                .saturating_add(self.arena.calculate_total_weight(item_id));
-            if !self.can_lift_weight(weight) {
-                events.push(GameEvent::LogMessage {
-                    text: "You are carrying too much to pick that up.".into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-                return events;
-            }
-            if let Some(item) = self.arena.items.get_mut(item_id) {
-                item.location = ItemLocation::CarriedBy(self.player_id);
-                let name = item.name.clone();
-                events.push(GameEvent::ItemPickedUp {
-                    actor: self.player_id,
-                    item: item_id,
-                });
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::pickup_item(&name, self.locale),
-                });
-
-                let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-                if name.eq_ignore_ascii_case(quest_cfg.artifact_name) {
-                    nethacked_core::pick_up_quest_artifact(&mut self.quest_state);
-                    events.push(GameEvent::LogMessage {
-                        text: format!("A surge of celestial energy surges through your veins as you take hold of {name}!"),
-                    });
-                }
-                if let Some(cost) = self.get_unpaid_cost(item_id) {
-                    events.push(GameEvent::LogMessage {
-                        text: format!("The shopkeeper says: 'That will be {cost} zorkmids.'"),
-                    });
-                }
-                self.encumber_msg(&mut events); // C: allmain.c moveloop_core
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::nothing_to_pickup(self.locale).into(),
-            });
-        }
-
-        events
-    }
-
-    pub(crate) fn handle_drop(&mut self, idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-
-        let carried = self.arena.items_carried_by(self.player_id);
-        if idx < carried.len() {
-            let item_id = carried[idx];
-            // C: do.c drop -> canletgo(obj, "drop"): something worn or a
-            // welded weapon stays, with no time (ECMD_FAIL)
-            if !self.canletgo(item_id, "drop", &mut events) {
-                return events;
-            }
-            self.setnotworn(item_id);
-            if let Some(item) = self.arena.items.get_mut(item_id) {
-                item.location = ItemLocation::Floor(player.coord);
-                let name = item.name.clone();
-                events.push(GameEvent::ItemDropped {
-                    actor: self.player_id,
-                    item: item_id,
-                });
-                events.push(GameEvent::LogMessage {
-                    text: format!("You drop the {name}."),
-                });
-                self.encumber_msg(&mut events); // C: do.c dropz
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "You don't have that item in your pack.".into(),
-            });
-        }
-
-        events
-    }
-
     /// Builds the C `mbag_explodes` view of an arena item and its recursive
-    /// contents. Kind is detected by name; charges are `enchantment` (`obj->spe`).
-    /// STOPGAP: name matching stands in for real item kinds, which the data
-    /// catalog lacks for wand of cancellation / bag of tricks.
+    /// contents. The kind is the object's `otyp`; charges are `enchantment` (`obj->spe`).
     fn bag_check_tree(&self, id: nethacked_arena::ItemId) -> nethacked_core::BagCheckItem {
         use nethacked_core::{BagCheckItem, BagCheckKind};
         let rec = self.arena.items.get(id);
+        let otyp = rec
+            .and_then(|r| resolve_item_def(r, &self.ruleset))
+            .and_then(|def| def.id);
         let kind = match rec {
             Some(r) if r.is_bag_of_holding => BagCheckKind::BagOfHolding,
-            Some(r) if r.name.contains("wand of cancellation") => {
-                BagCheckKind::WandOfCancellation {
-                    charges: i32::from(r.enchantment),
-                }
-            }
-            Some(r) if r.name.contains("bag of tricks") => BagCheckKind::BagOfTricks {
+            Some(r) if otyp == Some(K::WAN_CANCELLATION) => BagCheckKind::WandOfCancellation {
+                charges: i32::from(r.enchantment),
+            },
+            Some(r) if otyp == Some(K::BAG_OF_TRICKS) => BagCheckKind::BagOfTricks {
                 charges: i32::from(r.enchantment),
             },
             _ => BagCheckKind::Other,
@@ -185,8 +88,8 @@ impl SimulationWorld {
         let hero_coord = self.arena.actors.get(self.player_id).map(|p| p.coord);
         for content in self.arena.items_in_container(bag) {
             if self.rn2(13) != 0 {
-                if let (Some(c), Some(rec)) = (hero_coord, self.arena.items.get_mut(content)) {
-                    rec.location = ItemLocation::Floor(c);
+                if let Some(c) = hero_coord {
+                    self.arena.set_location(content, ItemLocation::Floor(c));
                     continue;
                 }
             }
@@ -205,18 +108,39 @@ impl SimulationWorld {
     /// C `in_container`'s refusals of something worn or a welded weapon,
     /// before even checking magic bags.
     // C: pickup.c in_container
-    fn stash_refused(&self, item_id: nethacked_arena::ItemId) -> Option<Vec<GameEvent>> {
+    fn stash_refused(&mut self, item_id: nethacked_arena::ItemId) -> Option<Vec<GameEvent>> {
         let mut events = Vec::new();
         if self.selected_suit_is_worn(item_id) {
             events.push(GameEvent::LogMessage {
                 text: "You cannot stash something you are wearing.".into(),
             });
-        } else if Some(item_id) == self.uwep() && self.welded(self.uwep()) {
+        } else if Some(item_id) == self.uwep() && self.welded_learn(self.uwep()) {
             self.weldmsg(self.uwep(), &mut events);
         } else {
             return None;
         }
         Some(events)
+    }
+
+    /// `obj` leaves the pack for `container`, and the line of it; an ice box
+    /// changes a corpse before it joins a stack there.
+    // C: pickup.c in_container
+    fn stash(
+        &mut self,
+        obj: nethacked_arena::ItemId,
+        container: nethacked_arena::ItemId,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.setnotworn(obj);
+        let line = self.put_into_line(obj, container);
+        let frozen = self.corpse_freeze_snapshot(obj);
+        self.freeinv(obj);
+        // a moment only: `add_to_container` below gives the number
+        self.arena.items[obj].location = ItemLocation::InContainer(container);
+        self.apply_corpse_freeze_transitions(frozen);
+        self.arena.items[obj].location = ItemLocation::Limbo;
+        say(events, &line);
+        self.add_to_container(container, obj);
     }
 
     pub(crate) fn handle_put_in_container(
@@ -225,7 +149,7 @@ impl SimulationWorld {
         container_index: usize,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if item_index < carried.len() && container_index < carried.len() {
             let item_id = carried[item_index];
             let container_id = carried[container_index];
@@ -243,9 +167,7 @@ impl SimulationWorld {
                 let item = self.arena.items.get(item_id).unwrap().clone();
                 let container = self.arena.items.get(container_id).unwrap().clone();
                 if !container.is_container {
-                    events.push(GameEvent::LogMessage {
-                        text: format!("The {} is not a container.", container.name),
-                    });
+                    say(&mut events, &self.not_a_container(container_id));
                 } else if container.is_bag_of_holding && {
                     // pickup.c:2658: only a BoH checks the inserted object.
                     let tree = self.bag_check_tree(item_id);
@@ -275,15 +197,7 @@ impl SimulationWorld {
                     self.losehp(damage as i32, Killer::an(MAGICAL_EXPLOSION), &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
-                    self.setnotworn(item_id);
-                    let frozen = self.corpse_freeze_snapshot(item_id);
-                    if let Some(i) = self.arena.items.get_mut(item_id) {
-                        i.location = ItemLocation::InContainer(container_id);
-                    }
-                    self.apply_corpse_freeze_transitions(frozen);
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You put the {} into the {}.", item.name, container.name),
-                    });
+                    self.stash(item_id, container_id, &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 }
             }
@@ -302,47 +216,13 @@ impl SimulationWorld {
         item_index: usize,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if container_index < carried.len() {
             let container_id = carried[container_index];
             let in_container = self.arena.items_in_container(container_id);
             if item_index < in_container.len() {
                 let item_id = in_container[item_index];
-                let frozen = self.corpse_freeze_snapshot(item_id);
-                // Project the actual root total, including all enclosing bag
-                // rounding, rather than adding the child's weight twice.
-                self.arena.items.get_mut(item_id).unwrap().location =
-                    ItemLocation::CarriedBy(self.player_id);
-                let weight = self.hero_carried_weight();
-                if !self.can_lift_weight(weight) {
-                    self.arena.items.get_mut(item_id).unwrap().location =
-                        ItemLocation::InContainer(container_id);
-                    events.push(GameEvent::LogMessage {
-                        text: "You are carrying too much to remove that item.".into(),
-                    });
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                    return events;
-                }
-                let item_name = self
-                    .arena
-                    .items
-                    .get(item_id)
-                    .map(|i| i.name.clone())
-                    .unwrap_or_default();
-                let container_name = self
-                    .arena
-                    .items
-                    .get(container_id)
-                    .map(|c| c.name.clone())
-                    .unwrap_or_default();
-                if let Some(i) = self.arena.items.get_mut(item_id) {
-                    i.location = ItemLocation::CarriedBy(self.player_id);
-                }
-                self.apply_corpse_freeze_transitions(frozen);
-                events.push(GameEvent::LogMessage {
-                    text: format!("You take the {item_name} out of the {container_name}."),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
+                self.lift_out(item_id, container_id, &mut events);
             } else {
                 events.push(GameEvent::LogMessage {
                     text: "There is no such item in that container.".into(),
@@ -357,18 +237,32 @@ impl SimulationWorld {
         events
     }
 
+    /// Whether `Apply` lights or snuffs this item: the lamps, the candles and the candelabrum
+    /// (C apply.c doapply, light.c).
+    pub fn is_lightable(&self, item: &nethacked_arena::ItemRecord) -> bool {
+        matches!(
+            self.otyp_of(item),
+            Some(
+                K::OIL_LAMP
+                    | K::MAGIC_LAMP
+                    | K::BRASS_LANTERN
+                    | K::TALLOW_CANDLE
+                    | K::WAX_CANDLE
+                    | K::CANDELABRUM_OF_INVOCATION
+            )
+        )
+    }
+
     pub(crate) fn handle_apply(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if idx < carried.len() {
             let item_id = carried[idx];
-            let (item_name, _enchantment) = if let Some(it) = self.arena.items.get(item_id) {
-                (it.name.clone(), it.enchantment)
-            } else {
+            let Some(item) = self.arena.items.get(item_id) else {
                 return events;
             };
 
-            let name = item_name.to_lowercase();
+            let kind = resolve_item_def(item, &self.ruleset).and_then(|def| def.id);
             let player_coord = self
                 .arena
                 .actors
@@ -377,91 +271,25 @@ impl SimulationWorld {
                 .unwrap_or(Coord::new_unchecked(0, 0));
             let on_vs = self.vibrating_square == Some(player_coord);
 
-            if name.contains("bell of opening") {
-                self.ritual_progress = nethacked_core::step_ritual(
-                    self.ritual_progress,
-                    nethacked_core::InvocationStep::RingBell,
-                    on_vs,
-                    &self.candelabrum_state,
-                );
-                events.push(GameEvent::LogMessage {
-                    text: "You ring the Bell of Opening. It produces an otherworldly, reverberating silver chime.".into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-            } else if name.contains("candelabrum") {
-                if self.candelabrum_state.light() {
-                    self.ritual_progress = nethacked_core::step_ritual(
-                        self.ritual_progress,
-                        nethacked_core::InvocationStep::LightCandelabrum,
-                        on_vs,
-                        &self.candelabrum_state,
-                    );
-                    events.push(GameEvent::LogMessage {
-                        text: "The seven candles on the Candelabrum of Invocation blaze with holy incandescent flame!".into(),
-                    });
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: format!("The Candelabrum of Invocation is not ready. It needs 7 candles (currently has {}).", self.candelabrum_state.candle_count),
-                    });
-                }
-                self.scheduler.hero_act(NORMAL_SPEED);
-            } else if name.contains("candle") {
-                let has_candelabrum = carried.iter().any(|&cid| {
-                    self.arena
-                        .items
-                        .get(cid)
-                        .map(|it| it.name.contains("Candelabrum"))
-                        .unwrap_or(false)
-                });
-                if has_candelabrum && self.candelabrum_state.attach_candle() {
-                    self.arena.destroy_item(item_id);
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You attach the candle to the Candelabrum of Invocation. ({}/7 candles attached)", self.candelabrum_state.candle_count),
-                    });
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else {
-                    // Regular candle lighting toggle
-                    if let Some(item) = self.arena.items.get_mut(item_id) {
-                        if item.enchantment <= 0 {
-                            item.enchantment = 1;
-                            events.push(GameEvent::LogMessage {
-                                text: format!(
-                                    "You light the {}. It casts a bright illumination.",
-                                    item.name
-                                ),
-                            });
-                        } else {
-                            item.enchantment = 0;
-                            events.push(GameEvent::LogMessage {
-                                text: format!("You extinguish the {}.", item.name),
-                            });
-                        }
-                    }
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                }
-            } else if name.contains("lamp") || name.contains("lantern") {
-                if let Some(item) = self.arena.items.get_mut(item_id) {
-                    if item.enchantment <= 0 {
-                        item.enchantment = 1;
-                        events.push(GameEvent::LogMessage {
-                            text: format!(
-                                "You light the {}. It casts a bright illumination.",
-                                item.name
-                            ),
-                        });
-                    } else {
-                        item.enchantment = 0;
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You extinguish the {}.", item.name),
-                        });
-                    }
-                }
-                self.scheduler.hero_act(NORMAL_SPEED);
+            // C: apply.c doapply, the switch on `obj->otyp`
+            if kind == Some(K::BELL_OF_OPENING) {
+                self.use_bell(item_id, on_vs, &mut events);
+            } else if kind == Some(K::CANDELABRUM_OF_INVOCATION) {
+                self.use_candelabrum(item_id, on_vs, &mut events);
+            } else if matches!(kind, Some(K::TALLOW_CANDLE | K::WAX_CANDLE)) {
+                self.use_candle(item_id, &mut events);
+            } else if matches!(kind, Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN)) {
+                self.use_lamp(item_id, &mut events);
             } else {
-                events.push(GameEvent::LogMessage {
-                    text: format!("You don't know how to apply the {item_name}."),
-                });
+                // C: the last line of `doapply` (apply.c); not modelled:
+                // the other tools (M7)
+                say(
+                    &mut events,
+                    Messages::dont_know_how_to_use_that(self.locale),
+                );
+                return events;
             }
+            self.scheduler.hero_act(NORMAL_SPEED);
         } else {
             events.push(GameEvent::LogMessage {
                 text: "You don't have that item in your pack.".into(),

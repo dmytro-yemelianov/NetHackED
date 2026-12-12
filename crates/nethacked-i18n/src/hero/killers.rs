@@ -1,0 +1,74 @@
+//! Killer names that carry a name inside: an object (C `killer_xname`), a
+//! monster's poison (C `mpoisons_subj`). `end.rs` holds the fixed ones.
+use crate::{t_item, t_monster};
+use nethacked_types::Locale;
+
+/// C `mpoisons_subj` (mhitu.c) with the Ukrainian word of each.
+const POISON_SUBJECTS: &[(&str, &str)] = &[
+    ("attack", "атака"),
+    ("weapon", "зброя"),
+    ("contact", "дотик"),
+    ("gaze", "погляд"),
+    ("bite", "укус"),
+    ("sting", "жало"),
+];
+
+/// The name without its article, as the object table has it.
+pub(super) fn bare(name: &str) -> &str {
+    ["a ", "an ", "the ", "A ", "An ", "The "]
+        .iter()
+        .find_map(|a| name.strip_prefix(a))
+        .unwrap_or(name)
+}
+
+/// An object name as `killer_xname` gives it ("a cockatrice corpse").
+pub(super) fn object_uk(name: &str) -> String {
+    t_item(bare(name), Locale::Uk)
+}
+
+/// What the hero was doing, as a word: the verb of C `do_wear.c` (`Snprintf(kbuf,
+/// "%s while wielding %s")`) or its resistance timing out.
+fn doing_uk(head: &str) -> String {
+    if head == "resistance timing out" {
+        return "закінчення опірності".into();
+    }
+    let (verb, what) = head.split_once(' ').unwrap_or((head, ""));
+    let verb = match verb {
+        "removing" => "зняття",
+        "losing" => "втрата",
+        other => other,
+    };
+    format!("{verb}: {}", object_uk(what))
+}
+
+/// A killer name of the forms the sim builds around a name, in Ukrainian;
+/// `None` for any other. No commas: the end line makes them semicolons.
+pub(super) fn composite_uk(name: &str) -> Option<String> {
+    // C dothrow.c:146, wield.c:150, invent.c:4357
+    for (verb, uk) in [
+        ("throwing ", "кидання"),
+        ("wielding ", "тримання"),
+        ("touching ", "дотик"),
+    ] {
+        let inner = name
+            .strip_prefix(verb)
+            .and_then(|n| n.strip_suffix(" bare-handed"));
+        if let Some(inner) = inner {
+            return Some(format!("{uk} голими руками: {}", object_uk(inner)));
+        }
+    }
+    // C timeout.c:1258
+    if let Some(corpse) = name.strip_prefix("tripping over ") {
+        return Some(format!("спіткнення об {}", object_uk(corpse)));
+    }
+    // C do_wear.c:635
+    if let Some((head, held)) = name.split_once(" while wielding ") {
+        let held = object_uk(held);
+        return Some(format!("{}; під час тримання: {held}", doing_uk(head)));
+    }
+    // C `poisoned`'s reason: "The soldier ant's sting"
+    let (owner, subj) = name.split_once("'s ")?;
+    let (_, subj_uk) = POISON_SUBJECTS.iter().find(|(en, _)| *en == subj)?;
+    let owner = t_monster(&bare(owner).to_lowercase(), Locale::Uk);
+    Some(format!("{owner} ({subj_uk})"))
+}

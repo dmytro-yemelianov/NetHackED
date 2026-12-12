@@ -3,20 +3,8 @@
 //! score list (`topten.c`) and the dumplog (`end.c dump_everything`).
 //! Owned by the agent lane.
 
+use crate::counts::{currency, uk_n};
 use crate::{Locale, Messages};
-
-/// `n` and the Ukrainian noun form for it (1, 2-4, 5+).
-fn uk_n(n: i64, one: &str, few: &str, many: &str) -> String {
-    let (m10, m100) = (n.abs() % 10, n.abs() % 100);
-    let word = if m10 == 1 && m100 != 11 {
-        one
-    } else if (2..=4).contains(&m10) && !(12..=14).contains(&m100) {
-        few
-    } else {
-        many
-    };
-    format!("{n} {word}")
-}
 
 /// The Ukrainian genitive of "очко" after "з `n`" (1: очка, else очок).
 fn uk_of(n: u32) -> &'static str {
@@ -174,11 +162,10 @@ impl Messages {
         let wallet = match (gold, locale) {
             (0, Locale::En) => " Your wallet was empty.".to_string(),
             (0, Locale::Uk) => " Ваш гаманець був порожній.".to_string(),
-            (_, Locale::En) => format!(
-                " Your wallet contained {gold} zorkmid{}.",
-                if gold == 1 { "" } else { "s" }
-            ),
-            (_, Locale::Uk) => format!(" У вашому гаманці було {gold} зоркмідів."),
+            (_, Locale::En) => {
+                format!(" Your wallet contained {gold} {}.", currency(gold, locale))
+            }
+            (_, Locale::Uk) => format!(" Вміст вашого гаманця: {gold} {}.", currency(gold, locale)),
         };
         let ac = match locale {
             Locale::En => format!(" Your armor class was {ac}."),
@@ -246,11 +233,20 @@ impl Messages {
     /// C `dungeon.c print_mapseen`: the dungeon heading, "%s:" alone
     /// (`levels` `None`: only the entry level reached) or "%s: levels %d
     /// to %d".
-    pub fn overview_dungeon(dungeon: &str, levels: Option<(i32, i32)>, locale: Locale) -> String {
-        match (levels, locale) {
-            (None, _) => format!("{dungeon}:"),
-            (Some((lo, hi)), Locale::En) => format!("{dungeon}: levels {lo} to {hi}"),
-            (Some((lo, hi)), Locale::Uk) => format!("{dungeon}: рівні від {lo} до {hi}"),
+    pub fn overview_dungeon(
+        dungeon: &str,
+        levels: Option<(i32, i32)>,
+        up: bool,
+        locale: Locale,
+    ) -> String {
+        match (levels, up, locale) {
+            (None, ..) => format!("{dungeon}:"),
+            (Some((lo, hi)), false, Locale::En) => format!("{dungeon}: levels {lo} to {hi}"),
+            (Some((lo, hi)), true, Locale::En) => format!("{dungeon}: levels {hi} up to {lo}"),
+            (Some((lo, hi)), false, Locale::Uk) => format!("{dungeon}: рівні від {lo} до {hi}"),
+            (Some((lo, hi)), true, Locale::Uk) => {
+                format!("{dungeon}: рівні від {hi} вгору до {lo}")
+            }
         }
     }
 

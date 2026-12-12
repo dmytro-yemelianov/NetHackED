@@ -32,6 +32,10 @@ pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
         "sacrifice" => "принести в жертву",
         "ready" => "підготувати до стрільби",
         "write with" => "використати для письма",
+        "adjust" => "переставити",
+        "split" => "розділити",
+        "call" => "назвати (тип)",
+        "name" => "назвати",
         _ => return None,
     })
 }
@@ -94,6 +98,19 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "movesoutheast" => "рух на південний схід (праворуч униз)",
         "movesouth" => "рух на південь (униз)",
         "movesouthwest" => "рух на південний захід (ліворуч униз)",
+        _ => return command_help_uk_m4(name),
+    })
+}
+
+/// [`command_help_uk`] for the M4 identification commands.
+fn command_help_uk_m4(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "adjust" => "змінити літери інвентаря",
+        "call" => "назвати монстра, окремий предмет або тип предметів",
+        "inventtype" => "показати інвентар одного класу предметів",
+        "known" => "показати, які типи предметів відкриті",
+        "knownclass" => "показати відкриті типи одного класу предметів",
+        "name" => "те саме, що call: назвати монстра, предмет або тип предметів",
         _ => return None,
     })
 }
@@ -258,18 +275,13 @@ impl Messages {
         }
     }
 
-    /// A C spell name (`force bolt`) in the locale.
+    /// A C spell name (`force bolt`) in the locale, from `data/spells.uk.tsv`.
     pub fn spell_name(name: &str, locale: Locale) -> String {
-        let uk = match name {
-            "force bolt" => "силовий удар",
-            "magic missile" => "магічна стріла",
-            "healing" => "зцілення",
-            "extra healing" => "сильне зцілення",
-            _ => name,
-        };
         match locale {
             Locale::En => name.into(),
-            Locale::Uk => uk.into(),
+            Locale::Uk => crate::uk_from_table(crate::SPELLS_UK_TSV, name)
+                .unwrap_or(name)
+                .into(),
         }
     }
 
@@ -447,6 +459,14 @@ impl Messages {
         match locale {
             Locale::En => format!("Count: {count}"),
             Locale::Uk => format!("Кількість: {count}"),
+        }
+    }
+
+    /// C wintty.c `process_menu_window`: `tty_getlin("Search for:", ...)`.
+    pub fn search_for(locale: Locale) -> String {
+        match locale {
+            Locale::En => "Search for:".to_string(),
+            Locale::Uk => "Шукати:".to_string(),
         }
     }
 

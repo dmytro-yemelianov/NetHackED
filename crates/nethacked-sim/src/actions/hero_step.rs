@@ -32,12 +32,10 @@ impl SimulationWorld {
         hero_from: Coord,
         to: Coord,
     ) -> [GameEvent; 2] {
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = to;
-        }
         if let Some(m) = self.arena.actors.get_mut(other) {
             m.coord = hero_from;
         }
+        self.u_on_newpos(to);
         [
             GameEvent::ActorMoved {
                 actor: self.player_id,
@@ -77,7 +75,9 @@ impl SimulationWorld {
     /// A boulder lying on the floor at `c`.
     pub(crate) fn floor_boulder_at(&self, c: Coord) -> Option<ItemId> {
         self.arena.items.iter().find_map(|(id, item)| {
-            (item.location == ItemLocation::Floor(c) && item.name == "boulder").then_some(id)
+            (item.location == ItemLocation::Floor(c)
+                && self.otyp_of(item) == Some(nethacked_data::ItemKindId::BOULDER))
+            .then_some(id)
         })
     }
 
@@ -106,9 +106,8 @@ impl SimulationWorld {
         );
         let text = match outcome {
             PushOutcome::Moved(new_pos) => {
-                if let Some(it) = self.arena.items.get_mut(boulder_id) {
-                    it.location = ItemLocation::Floor(new_pos);
-                }
+                self.arena
+                    .set_location(boulder_id, ItemLocation::Floor(new_pos));
                 Messages::push_boulder(self.locale)
             }
             PushOutcome::FilledPit(pit_pos) => {
@@ -131,9 +130,7 @@ impl SimulationWorld {
         to: Coord,
         move_cost: u32,
     ) -> Vec<GameEvent> {
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = to;
-        }
+        self.u_on_newpos(to);
         let mut events = vec![GameEvent::ActorMoved {
             actor: self.player_id,
             from,
@@ -233,11 +230,7 @@ impl SimulationWorld {
         if !is_shop(self, from) || is_shop(self, to) {
             return vec![];
         }
-        let has_unpaid = self
-            .arena
-            .items_carried_by(self.player_id)
-            .iter()
-            .any(|id| self.is_unpaid(*id));
+        let has_unpaid = self.invent().iter().any(|id| self.is_unpaid(*id));
         if !has_unpaid {
             return vec![];
         }

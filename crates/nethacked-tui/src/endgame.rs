@@ -6,7 +6,8 @@
 use crate::app::{ask_answer, draw, App};
 use crate::saves::{data_dir, safe_name};
 use nethacked_agent::{
-    insert_entry, parse_record, record_text, AgentSession, Command, EndSummary, Reply,
+    insert_entry, parse_record, record_text, AgentSession, Answer, Command, EndSummary, PromptKind,
+    Reply,
 };
 use std::io::{self, Stdout};
 use std::path::{Path, PathBuf};
@@ -97,8 +98,7 @@ fn write_dumplog(dir: &Path, name: &str, turn: u64, text: &str) -> io::Result<()
 }
 
 /// Keep what the end produced; a failed write is said on the top line.
-fn keep_results(app: &mut App, summary: &EndSummary) {
-    let dir = data_dir();
+fn keep_results(app: &mut App, dir: &Path, summary: &EndSummary) {
     let world = app.session.world();
     let name = world
         .arena
@@ -106,8 +106,8 @@ fn keep_results(app: &mut App, summary: &EndSummary) {
         .get(world.player_id)
         .map_or(String::new(), |p| p.name.clone());
     let turn = world.scheduler.turn;
-    let results = update_record(&dir, &summary.record_line)
-        .and_then(|()| write_dumplog(&dir, &name, turn, &summary.dumplog));
+    let results = update_record(dir, &summary.record_line)
+        .and_then(|()| write_dumplog(dir, &name, turn, &summary.dumplog));
     if let Err(e) = results {
         app.message = format!("{}: {e}", dir.display());
     }
@@ -129,7 +129,7 @@ pub(crate) fn run_end_flow(stdout: &mut Stdout, app: &mut App) -> io::Result<()>
         match app.session.command(Command::Disclose, &answers) {
             Reply::Ask(prompt) => answers.push(ask_answer(stdout, app, &prompt)?),
             Reply::Ended(summary) => {
-                keep_results(app, &summary);
+                keep_results(app, &data_dir(), &summary);
                 break;
             }
             Reply::Refused { message } => {
@@ -139,18 +139,70 @@ pub(crate) fn run_end_flow(stdout: &mut Stdout, app: &mut App) -> io::Result<()>
             Reply::Done { .. } | Reply::Saved { .. } => break,
         }
     }
+    // The results are kept: a hangup from here on has nothing left to do.
+    app.done = true;
     let note = std::mem::take(&mut app.message);
     if !note.is_empty() {
         draw(stdout, app, &note)?;
         crate::app::read_key(stdout)?;
     }
-    app.done = true;
     Ok(())
+}
+
+/// C `done()` after a hangup (`done_hup`): nothing is drawn or asked. The
+/// disclosure questions are skipped (`done_stopprint`), the record line and
+/// the dumplog are kept. Leaves the session done.
+pub(crate) fn end_without_input(app: &mut App, dir: &Path) {
+    set_context(&mut app.session, dir);
+    let mut answers = Vec::new();
+    loop {
+        match app.session.command(Command::Disclose, &answers) {
+            Reply::Ask(prompt) => answers.push(match prompt.kind {
+                PromptKind::YesNo { .. } => Answer::YesNo('n'),
+                _ => Answer::Cancel,
+            }),
+            Reply::Ended(summary) => {
+                keep_results(app, dir, &summary);
+                break;
+            }
+            _ => break,
+        }
+    }
+    app.done = true;
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn quit_app(dir: &Path) -> App {
+        use nethacked_agent::Answer;
+        let mut session = AgentSession::new(3).unwrap();
+        set_context(&mut session, dir);
+        session.command(Command::Quit, &[]);
+        session.command(Command::Quit, &[Answer::YesNo('y')]);
+        App {
+            session,
+            seed: 3,
+            message: String::new(),
+            save_file: dir.join("save/hero.ned"),
+            done: false,
+            farewell: None,
+        }
+    }
+
+    #[test]
+    fn a_dead_hero_is_not_saved_after_a_hangup_but_the_end_is_kept() {
+        let dir = std::env::temp_dir().join(format!("nh-tui-hupend-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut app = quit_app(&dir);
+        assert!(app.session.world().game_end().is_some());
+        crate::app::end_after_hangup(&mut app, &dir).unwrap();
+        assert!(app.done);
+        assert!(record_path(&dir).exists(), "the record line is kept");
+        assert!(!app.save_file.exists(), "a dead hero is not saved");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn civil_dates() {

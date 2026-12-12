@@ -12,7 +12,8 @@ use crate::endpages::{
 use crate::rip::{death_text, hero_name, summary, tombstone};
 use crate::save::Greeting;
 use crate::session::AgentSession;
-use crate::status::{lines_of, COLNO};
+use crate::status::lines_of;
+use nethacked_types::COLNO;
 
 impl AgentSession {
     // C: end.c dump_everything, then really_done's dumplog lines
@@ -33,7 +34,7 @@ impl AgentSession {
             String::new(),
             Messages::dump_heading("inventory", loc).into(),
         ]);
-        out.extend(self.inventory_page());
+        out.extend(self.inventory_page(true));
         out.extend(attributes_page(w, end));
         out.push(String::new());
         out.extend(spells(w));

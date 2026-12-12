@@ -59,6 +59,10 @@ archive. The reasons are in
    minutes: run your slice's tests (`--test <file>` or a name filter), not the
    whole workspace. Where the card names a longer command, run it with
    `run_in_background` and wait for the notice.
+   Stop only what you started, by its task id or PID. Never `pkill`, `killall`
+   or a kill by name: other lanes and other projects run the same commands on
+   this machine (2026-12-12: one `pkill -f 'cargo test'` ended a check here and
+   test runs of another project).
 5. Work only in your worktree and only on files your lane owns. Never edit the
    parity tables, `docs/status.md` or, outside the engine lane, `Cargo.lock`.
 6. Commit in your worktree. Do not push. Do not call the portfolio hub and do
@@ -93,15 +97,22 @@ archive. The reasons are in
 - One handler per C tag behind a dispatch table. The hero and monsters share a
   handler. A C god function becomes a dispatcher plus small handlers.
 - Before writing a helper, search the core for one. No second copy.
-- `python3 scripts/check-code-shape.py --base origin/main` checks this. Before
+- `python3 scripts/check-code-shape.py --base origin/main` checks this (the commit hook runs it on the staged files). Before
   that script exists (wave 0), compare `wc -l <path>` with
   `git show origin/main:<path> | wc -l` yourself.
 
 ## Checks
 
 - `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
+- Before the merges of a gate, run `python3 scripts/plan/lane_collisions.py <milestone>-gate-<n-1> lane/<a> lane/<b> ...` (every lane of the wave). It lists the `// C: <file>.c <function>` markers and the method or function names that two lanes added since their merge base, the same name added twice on one lane, and the files that conflict in a trial merge of each pair (`git merge-tree`; nothing is checked out). Exit 1 means work done twice: settle which copy stays, and tell the lane, before the merge.
+- At a gate the parity tables are not edited by hand: run `python3 scripts/plan/apply_rows.py --check <report> <report> ...` on the wave's reports (earlier first: a later report wins for a row), then without `--check`. It writes the status, the evidence and the note of each row, prints each change old -> new, never lowers a `✅ PRESENT` row without `lower:` in the line, and refuses (with `<report>:<line>`) a line it cannot read or a row it cannot find, writing nothing. The Haiku step Cw is left with what a tool cannot write: notes that fit no row line, closed findings and the commit.
+- `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since <time>` splits each worker's wall time; a gap of more than 10 minutes that no background command or test run of the agent explains is `idle` (a sleeping machine, a dropped network), and `active` is wall minus idle. Plan from `active`. Its first `.rs` edit counts edits through Bash too.
 - After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
-- After a lane's batch is merged at a gate, delete that worktree's `target/`. sccache (`~/.cargo/config.toml` `rustc-wrapper`) keeps compiled dependencies, so the next build in that lane is cheap. Check disk use with `du -sh target .worktrees/*/target`.
+- `scripts/setup-hooks.sh` (once per clone) sets `core.hooksPath` to `scripts/hooks`, a relative path: each worktree runs the hooks of its own checkout, and a branch without the folder runs none. `pre-commit` and `pre-merge-commit` run `check-code-shape.py --base origin/main --worktree --staged` when the commit stages a `.rs` or `.js` file (about 0.2 s: only the staged files are read) and refuse the commit with the script's lines; fix the function or file, or skip once with `git commit --no-verify`. A fault of the hook itself (no `python3`, no `origin/main`) only warns. `check-all.sh` runs the same check, over the whole branch, right after `cargo fmt`.
+- `python3 scripts/find-data-copies.py [--by-lane --trunk <branch>]` lists hand-written copies of C data in `crates/*/src`: a table that is a generated table or a run of one, one constant name in two files, a constant whose name is a C `#define` with another value, a bare number beside a comment naming its macro. A list, not a repair; `scripts/data-copies-allowed.txt` keeps the findings that stay, each with a reason. `--check` is a step of `check-all.sh` and CI, right after the shape check (Z1 emptied the list).
+- A commit of documents only: run `scripts/check-docs.sh` first. A plan edit makes `call-clusters.md` stale (`python3 scripts/plan/call_clusters.py` rebuilds it).
+- A merge into the milestone branch outside a gate needs the same proof as a gate: `cargo test --workspace` on the merged tree, and a watched CI run on the pushed commit, before any lane starts from it. A worker's green `check-all.sh` counts only when its worktree is clean (`git status --short` is empty) at the commit it reports. After that merge, run `scripts/plan/clean_targets.py <lane>` for the merged lane.
+- After a lane's batch is merged, at a gate or outside one, free its build directory with `python3 scripts/plan/clean_targets.py <lane>...` (dry run; `--yes` deletes; no lane name lists every lane's state). It deletes `.worktrees/<lane>/target` and nothing else, and refuses, with the reason, a lane whose HEAD is not an ancestor of `--into` (default: the branch of the main checkout), whose worktree is not clean, that a process works in (`lsof -d cwd`, or its path in a command line), that was written to in the last `--idle` minutes (default 30; `--idle 0` at a gate, where no lane runs), or whose path or `target` is a link. It never removes a worktree or a branch. sccache (`~/.cargo/config.toml` `rustc-wrapper`) keeps compiled dependencies, so the next build in that lane is cheap. Check disk use with `du -sh target .worktrees/*/target`.
 - `scripts/update-goldens.py` rewrites the fingerprint arrays of `golden_determinism.rs` from the test's failure output (`--check` only reports).
 - `engine_map.py` (and so every skeleton) ends with the C definitions of the macros and `u.`/`gy.`/`svc.` fields a function uses; `engine_map.py --size --card S3,S4` prints C lines per card, to balance batches.
 - API and frontend batches start from `scripts/plan/api_map.py --flow <Command>` (key, `Command`, plan arm, `PromptKind`s, `Answer`s, `ActionAst`, sim handler); `--variant` and `--grep` list any of the four enums.
@@ -110,8 +121,8 @@ archive. The reasons are in
   --all-targets -- -D warnings` for each crate it touched.
 - Full gate: CI, once per wave, on the milestone branch.
 - Models (design Part 2, owner's rule): porting C into the engine on Opus; frontends, tools and mechanical work (moving readers, fixture values, compile fixes) on Sonnet; wave chores on Haiku. Fable only for planning, or a review when the owner asks for it.
-- Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N}`, every field optional.
-- Review: once per milestone, by a model that wrote none of the code.
+- Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N,"question":{"kind":"lift|identify|wish|call","prompt":"text","items":[carried indices]}}`, every field optional. A staged `question` sets the pending question (`lift`: yes/no/quit about a dagger put under the hero, `identify`: menu of the `items`, `wish` and `call`: a line); answer it with the `answer` action (`text`: y/n/q, the line, or `row[:count]` words) or `answer_quit`.
+- Review: after each gate's merge, a find-then-refute Workflow reviews only that gate's diff (`git diff <milestone>-gate-<n-1>..<milestone>-gate-<n>`); confirmed findings become work at once, a step in a next-wave task or a repair task (owner, 2026-12-11). The milestone's final pass is a short whole-branch review. Reviewers wrote none of the code. Reviews run on Opus until 2026-12-18, then on Fable (owner, 2026-12-12).
 
 ## Report
 
@@ -122,7 +133,9 @@ slice: <id>    result: done | blocked | stopped
 branch: <branch>
 commits: <sha> <subject>            (one per line)
 tests: <command> -> <passed>/<failed>
-rows: <table file> "<row's first cell>" -> done | 🟡 <note>
+rows: (one line per row, never wrapped; or `rows: none`)
+  - <table file> "<row's first cell>" -> done | 🟡 | lower: 🟡 | <note> | <evidence>
+findings: <ids this batch closes, or none>
 gaps: <what stays 🟡, one line each>
 strings: <user-visible text a frontend still needs from the engine>
 blocked: <what and why, or none>

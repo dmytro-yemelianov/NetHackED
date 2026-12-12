@@ -136,7 +136,7 @@ impl SimulationWorld {
 
     /// The outcome of a rolled attack: a miss, or the hit's damage.
     /// Returns whether the target lives. Not modelled: the conduct's
-    /// `weaphit` (M4), the 1 in 25 flight of a badly hurt target
+    /// `weaphit` (M5), the 1 in 25 flight of a badly hurt target
     /// (`monflee`, M5-22) and a long worm's cut (`cutworm`, cluster U-08).
     // C: uhitm.c known_hitum
     fn known_hitum(
@@ -242,7 +242,7 @@ impl SimulationWorld {
             self.hmon_hitmon_weapon(hmd, obj, mon, events);
         } else {
             // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
-            // (C's weight-based damage of a non-weapon, M4); the engine
+            // (C's weight-based damage of a non-weapon, M5); the engine
             // rolls the item's die, else rnd(2).
             let die = if mon.big { obj.ldam } else { obj.sdam };
             let die = if die == 0 { 2 } else { die };
@@ -315,17 +315,16 @@ impl SimulationWorld {
         }
     }
 
-    /// The signature artifact of `id` (by its name).
+    /// The signature artifact of `id`: C `obj->oartifact`, the record's `artifact_id`, never
+    /// the name (a hero may `#name` a sword "Excalibur").
     fn artifact_of(&self, id: ItemId) -> Option<ArtifactKind> {
         let w = self.arena.items.get(id)?;
-        match w.name.to_lowercase().as_str() {
-            "excalibur" => Some(ArtifactKind::Excalibur),
-            "vorpal blade" => Some(ArtifactKind::VorpalBlade),
-            "mjollnir" => Some(ArtifactKind::Mjollnir),
-            "magicbane" => Some(ArtifactKind::Magicbane),
-            "the eye of the aethiopica" | "eye of the aethiopica" => {
-                Some(ArtifactKind::EyeOfTheAethiopica)
-            }
+        match w.artifact_id.as_deref()? {
+            "ART_EXCALIBUR" => Some(ArtifactKind::Excalibur),
+            "ART_VORPAL_BLADE" => Some(ArtifactKind::VorpalBlade),
+            "ART_MJOLLNIR" => Some(ArtifactKind::Mjollnir),
+            "ART_MAGICBANE" => Some(ArtifactKind::Magicbane),
+            "ART_EYE_OF_THE_AETHIOPICA" => Some(ArtifactKind::EyeOfTheAethiopica),
             _ => None,
         }
     }
@@ -365,18 +364,7 @@ impl SimulationWorld {
         let is_demon_or_undead = self
             .ruleset
             .monster_for_actor(defender)
-            .map(|m| m.is_demon_or_undead())
-            .unwrap_or_else(|| {
-                if defender.species.is_some() {
-                    return false;
-                }
-                let lower = defender.name.to_lowercase();
-                lower.contains("demon")
-                    || lower.contains("lich")
-                    || lower.contains("vampire")
-                    || lower.contains("zombie")
-                    || lower.contains("skeleton")
-            });
+            .is_some_and(|m| m.is_demon_or_undead());
 
         let mut final_damage = damage;
         if let Some(art) = artifact {
@@ -408,5 +396,33 @@ impl SimulationWorld {
             self.setmangry(defender_id, events);
         }
         lethal
+    }
+}
+
+#[cfg(test)]
+mod artifact_tests {
+    use super::*;
+    use nethacked_arena::ItemLocation;
+    use nethacked_data::{create_item_record, ItemKindId};
+    use nethacked_types::Buc;
+
+    #[test]
+    fn an_artifact_is_the_record_s_artifact_not_its_name() {
+        // C asks `obj->oartifact`; a hero may #name any long sword "Excalibur"
+        let mut sim = SimulationWorld::new_with_seed(5);
+        let at = ItemLocation::CarriedBy(sim.player_id);
+        let real = sim.arena.spawn_item(create_item_record(
+            ItemKindId::ART_EXCALIBUR,
+            at.clone(),
+            Buc::Uncursed,
+        ));
+        assert_eq!(sim.artifact_of(real), Some(ArtifactKind::Excalibur));
+        let mut plain = create_item_record(ItemKindId::LONG_SWORD, at, Buc::Uncursed);
+        plain.name = "Excalibur".into();
+        let plain = sim.arena.spawn_item(plain);
+        assert_eq!(sim.artifact_of(plain), None);
+        // the real one keeps its artifact under any name
+        sim.arena.items.get_mut(real).unwrap().name = "Sir Bob's sword".into();
+        assert_eq!(sim.artifact_of(real), Some(ArtifactKind::Excalibur));
     }
 }

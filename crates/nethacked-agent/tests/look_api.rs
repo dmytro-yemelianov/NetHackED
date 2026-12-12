@@ -122,7 +122,7 @@ fn look_here_names_the_object() {
     let mut w = lit_room();
     put_items(&mut w, I::DAGGER, HERO, 1);
     let mut s = session(w);
-    assert_eq!(s.look_here(), vec!["You see here a dagger."]);
+    assert_eq!(s.look_here(), vec!["You see here a +0 dagger."]);
     assert_eq!(done(s.command(Command::Look, &[])), s.look_here());
     assert_eq!(s.messages(), s.look_here(), "the line goes to ^P");
 
@@ -134,7 +134,7 @@ fn look_here_names_the_object() {
     assert_eq!(lines.len(), 3);
     assert!(lines.iter().any(|l| l.contains("dagger")), "{lines:?}");
 
-    let empty = session(lit_room());
+    let mut empty = session(lit_room());
     assert_eq!(empty.look_here(), vec!["You see no objects here."]);
 }
 
@@ -149,7 +149,7 @@ fn stepping_onto_objects_says_so() {
 
     let reply = s.command(Command::Move(Direction::East), &[]);
     twin.step(ActionAst::Move(Direction::East)).unwrap();
-    assert_eq!(done(reply).last().unwrap(), "You see here a dagger.");
+    assert_eq!(done(reply).last().unwrap(), "You see here a +0 dagger.");
     assert_eq!(s.last_events, twin.last_events, "no extra event");
 
     let several = done(s.command(Command::Move(Direction::East), &[]));
@@ -231,6 +231,9 @@ fn looking_is_free() {
     put_items(&mut w, I::DAGGER, HERO, 1);
     let mut s = session(w);
     let turn = s.get_observation().turn;
+    // C `look_here` names the object by `doname`, which observes it (the
+    // type is encountered): that is the one change a look makes.
+    done(s.command(Command::Look, &[]));
     let before = serde_json::to_value(s.world()).unwrap();
 
     done(s.command(Command::Look, &[]));
@@ -240,7 +243,7 @@ fn looking_is_free() {
 
     assert_eq!(s.get_observation().turn, turn);
     assert_eq!(serde_json::to_value(s.world()).unwrap(), before);
-    assert_eq!(s.messages().len(), 3, "each line goes to ^P");
+    assert_eq!(s.messages().len(), 4, "each line goes to ^P");
 }
 
 #[test]
@@ -271,7 +274,7 @@ fn look_texts_are_translated() {
     put_monster(&mut w, M::JACKAL, JACKAL);
     put_items(&mut w, I::DAGGER, HERO, 1);
     w.set_locale(Locale::Uk);
-    let s = session(w);
+    let mut s = session(w);
     for line in [
         s.farlook(JACKAL),
         s.look_here()[0].clone(),
@@ -297,7 +300,10 @@ fn look_here_tells_trap_feature_and_engraving() {
     let lines = session(w.clone()).look_here();
     assert_eq!(
         lines,
-        ["There is a staircase down here.", "You see here a dagger."]
+        [
+            "There is a staircase down here.",
+            "You see here a +0 dagger."
+        ]
     );
     // The first level's up stairs, which C marks traversed.
     w.level.set_tile(HERO, Tile::Stairs { up: true });
@@ -321,7 +327,7 @@ fn look_here_tells_trap_feature_and_engraving() {
         "There is an arrow trap here.",
         "Something is engraved here on the floor.",
         "You read: \"Elbereth!\"",
-        "You see here a dagger.",
+        "You see here a +0 dagger.",
     ];
     assert_eq!(session(w).look_here(), carved);
 
@@ -379,7 +385,10 @@ fn stepping_reads_the_feature_and_engraving() {
     ];
     assert_eq!(dust[dust.len() - 2..], read);
     let one = east(&mut s);
-    let seen = ["There is a staircase down here.", "You see here a dagger."];
+    let seen = [
+        "There is a staircase down here.",
+        "You see here a +0 dagger.",
+    ];
     assert_eq!(one[one.len() - 2..], seen);
     let bare = east(&mut s);
     assert!(!bare.iter().any(|l| l.contains("staircase")), "{bare:?}");
@@ -404,4 +413,29 @@ fn look_here_speaks_the_locale() {
         "Ви читаєте: \"Elbereth\".",
     ];
     assert_eq!(lines, uk);
+}
+
+// The top object of a pile (C pager.c look_at_object, invent.c look_here) is
+// the newest one, also when a freed slot gave it a lower place in the arena.
+#[test]
+fn a_look_names_the_top_object() {
+    let mut w = lit_room();
+    for c in [EAST, HERO] {
+        put_items(&mut w, I::DAGGER, c, 1);
+        put_items(&mut w, I::POT_WATER, c, 1);
+        let dagger = w.arena.items_at_floor(c)[1];
+        w.arena.destroy_item(dagger);
+        // the arrow takes the freed slot, so it comes before the potion there
+        put_items(&mut w, I::ARROW, c, 1);
+    }
+    let mut s = session(w);
+    let seen = s.farlook(EAST);
+    assert!(seen.contains("arrow"), "{seen}");
+    assert!(!seen.contains("potion"), "{seen}");
+    // the list of `:` runs from the top
+    let lines = s.look_here();
+    assert!(
+        lines[1].contains("arrow") && lines[2].contains("potion"),
+        "{lines:?}"
+    );
 }

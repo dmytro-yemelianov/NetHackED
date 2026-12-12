@@ -1,13 +1,14 @@
 [package]
 name = "nethacked-i18n"
 license = "NGPL"
-version = "0.6.0"
+version = "0.7.0"
 authors = ["Dmytro Yemelianov (Emelyanov)"]
 edition = "2021"
 
 [dependencies]
+nethacked-data = { path = "../nethacked-data" }
 nethacked-types = { path = "../nethacked-types" }
 serde = { version = "1.0", features = ["derive"] }
 
 [dev-dependencies]
-nethacked-data = { path = "../nethacked-data" }
+serde_json = "1.0"

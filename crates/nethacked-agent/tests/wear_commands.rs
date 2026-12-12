@@ -33,6 +33,8 @@ fn valkyrie(extra: &[I]) -> SimulationWorld {
     };
     let mut w = SimulationWorld::new_with_character(7, config);
     w.set_locale(Locale::En);
+    // the commands are the subject, not the names: every type is known
+    w.discover_all();
     carry(&mut w, extra);
     w
 }
@@ -42,6 +44,7 @@ fn valkyrie(extra: &[I]) -> SimulationWorld {
 fn world_with(kinds: &[I]) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(7);
     w.set_locale(Locale::En);
+    w.discover_all();
     w.arena.items = Default::default();
     w.set_uwep(None);
     w.set_uquiver(None);
@@ -92,7 +95,7 @@ fn menu(p: &Prompt) -> Vec<(String, String)> {
     match &p.kind {
         PromptKind::Menu { items, .. } => items
             .iter()
-            .map(|MenuItem { text, keys }| (text.clone(), keys.clone()))
+            .map(|MenuItem { text, keys, .. }| (text.clone(), keys.clone()))
             .collect(),
         other => panic!("expected a menu, got {other:?}"),
     }
@@ -195,9 +198,9 @@ fn takeoffall_menus_with_three_items() {
         ("Weapons", ""),
         ("a +0 long sword (weapon in right hand)", "a)"),
         ("Armor", ""),
-        ("a +0 small shield (being worn)", "b["),
+        ("an uncursed +0 small shield (being worn)", "b["),
         ("Rings", ""),
-        ("a ring of adornment (on left hand)", "c="),
+        ("an uncursed +0 ring of adornment (on left hand)", "c="),
     ];
     let want: Vec<_> = want
         .iter()
@@ -273,7 +276,7 @@ fn see_worn_commands_print_cs_lines() {
     let lines = told(s.command(Command::SeeWeapon, &[]));
     assert_eq!(lines, ["a - a +1 spear (weapon in right hand)."]);
     let lines = told(s.command(Command::SeeArmor, &[]));
-    assert_eq!(lines, ["c - a +3 small shield (being worn)."]);
+    assert_eq!(lines, ["c - an uncursed +3 small shield (being worn)."]);
     let p = ask(s.command(Command::SeeAll, &[]));
     assert_eq!(p.id, "display_inventory:seeall");
     let want = [
@@ -282,7 +285,7 @@ fn see_worn_commands_print_cs_lines() {
         "a - a +1 spear (weapon in right hand)",
         "b - a +0 dagger (alternate weapon; not wielded)",
         "Worn Armor",
-        "c - a +3 small shield (being worn)",
+        "c - an uncursed +3 small shield (being worn)",
     ];
     assert_eq!(page(p), want);
     assert!(told(s.command(Command::SeeAll, &[Answer::Cancel])).is_empty());
@@ -298,15 +301,15 @@ fn two_rings_and_bare_hands_show_as_c_sorts_them() {
     let want = [
         "Inventory in use",
         "Rings",
-        "b - a ring of protection (on right hand)",
-        "a - a ring of adornment (on left hand)",
+        "b - an uncursed +0 ring of protection (on right hand)",
+        "a - an uncursed +0 ring of adornment (on left hand)",
     ];
     assert_eq!(page(ask(s.command(Command::SeeRings, &[]))), want);
     let want = [
         "Inventory in use",
         "Accessories",
-        "b - a ring of protection (on right hand)",
-        "a - a ring of adornment (on left hand)",
+        "b - an uncursed +0 ring of protection (on right hand)",
+        "a - an uncursed +0 ring of adornment (on left hand)",
         "Wielded/Readied Weapons",
         "- - gloved hands (no weapon)",
         "Worn Armor",
@@ -315,7 +318,10 @@ fn two_rings_and_bare_hands_show_as_c_sorts_them() {
     // add "pair of" yet (report A1A2.md).
     let lines = page(ask(s.command(Command::SeeAll, &[])));
     assert_eq!(lines[..7], want);
-    assert!(lines[7].starts_with("c - a +0 ") && lines[7].ends_with("gloves (being worn)"));
+    assert_eq!(
+        lines[7],
+        "c - an uncursed +0 pair of leather gloves (being worn)"
+    );
     let lines = told(s.command(Command::SeeWeapon, &[]));
     assert_eq!(lines, ["You are empty handed."]);
 }
@@ -432,9 +438,9 @@ fn a_worn_ring_is_named_by_its_hand() {
     w.setworn(Some(id(&w, 4)), WornMask::W_RINGL);
     let s = session(w);
     let names: Vec<String> = s.inventory().into_iter().map(|c| c.name).collect();
-    assert_eq!(names[4], "ring of searching (on left hand)");
-    assert_eq!(names[2], "+3 small shield (being worn)");
-    assert_eq!(names[5], "ring of adornment");
+    assert_eq!(names[4], "an uncursed ring of searching (on left hand)");
+    assert_eq!(names[2], "an uncursed +3 small shield (being worn)");
+    assert_eq!(names[5], "an uncursed +0 ring of adornment");
 }
 
 #[test]
@@ -452,14 +458,14 @@ fn worn_armor_is_named_as_it_goes_on_and_comes_off() {
     };
     w.step_player_action(ActionAst::Wear(0));
     assert!(w.dressing().is_some(), "plate mail takes turns to put on");
-    assert_eq!(name(&w), "plate mail (being donned)");
+    assert_eq!(name(&w), "an uncursed +0 plate mail (being donned)");
     finish(&mut w);
-    assert_eq!(name(&w), "plate mail (being worn)");
+    assert_eq!(name(&w), "an uncursed +0 plate mail (being worn)");
     w.step_player_action(ActionAst::TakeOff(0));
     assert!(w.doffing(id(&w, 0)) && w.donning(id(&w, 0)));
-    assert_eq!(name(&w), "plate mail (being doffed)");
+    assert_eq!(name(&w), "an uncursed +0 plate mail (being doffed)");
     finish(&mut w);
-    assert_eq!(name(&w), "plate mail");
+    assert_eq!(name(&w), "an uncursed +0 plate mail");
 }
 
 #[test]
@@ -471,7 +477,7 @@ fn remove_offers_the_worn_accessories_as_doremring_does() {
     let mut s = session(w.clone());
     let p = ask(s.command(Command::Remove, &[]));
     assert_eq!(p.text, "What do you want to remove? [*]");
-    let shield = ('c', "+3 small shield (being worn)".to_string());
+    let shield = ('c', "an uncursed +3 small shield (being worn)".to_string());
     assert_eq!(offered(&p), [shield]);
     // Two worn rings: only they are suggested, each by its hand.
     let mut w = w;
@@ -480,10 +486,10 @@ fn remove_offers_the_worn_accessories_as_doremring_does() {
     let mut s = session(w);
     let p = ask(s.command(Command::Remove, &[]));
     assert_eq!(p.text, "What do you want to remove? [ef or ?*]");
-    let hand = |l, n: &str, h: &str| (l, format!("ring of {n} (on {h} hand)"));
+    let hand = |l, n: &str, h: &str| (l, format!("an uncursed {n} (on {h} hand)"));
     let rings = [
-        hand('e', "searching", "left"),
-        hand('f', "adornment", "right"),
+        hand('e', "ring of searching", "left"),
+        hand('f', "+0 ring of adornment", "right"),
     ];
     assert_eq!(offered(&p), rings);
 }

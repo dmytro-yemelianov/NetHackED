@@ -154,10 +154,28 @@ Match User play
     PermitTunnel no
 ```
 
-Anyone can now play with `ssh play@host`. Each connection is a separate process with its own game.
+Anyone can now play with `ssh play@host`. Each connection is a separate process.
 
 Things to know:
-- **There are no save files.** A dropped connection ends the game. If you want players to be able to reattach, start the game inside `tmux`: `ForceCommand tmux new -A -s game /usr/local/bin/nethacked`.
+- **The terminal saves games, and a shared account shares them.** `S` saves and quits, and a closed terminal or a dropped connection saves the game the same way. The file is `<data dir>/save/<hero name>.ned`, where the data dir is `$XDG_DATA_HOME/nethacked` (else `~/.local/share/nethacked`) and the hero's name is the role's ("Valkyrie"). The next start that picks the same role continues that game and deletes the file. On the `play` account the data dir is the same for everybody, so the next visitor who picks Valkyrie continues the last one's game, and two games of one role overwrite each other's save. The same directory holds the high-score list (`record`) and the dumplogs.
+- **Give each connection its own data directory.** Install this script as `/usr/local/bin/nethacked-play` (mode 755) and point `ForceCommand` at it:
+
+  ```sh
+  #!/bin/sh
+  # One data directory per connection (saves, high scores, dumplogs), removed
+  # when the game ends or the connection drops.
+  d=$(mktemp -d "${TMPDIR:-/tmp}/nethacked.XXXXXX") || exit 1
+  trap 'rm -rf "$d"' EXIT
+  trap 'exit 1' HUP TERM
+  XDG_DATA_HOME=$d /usr/local/bin/nethacked "$@"
+  ```
+
+  ```
+  ForceCommand /usr/local/bin/nethacked-play
+  ```
+
+  The shell is not replaced by the game (no `exec`), so it waits for the game to finish, including the save that a hangup triggers, and only then removes the directory. Two connections never see each other's save. What a player loses: there is no game to come back to. `S` still works, but the save is deleted with the connection, and so are that player's high-score entries and dumplogs. A connection killed with SIGKILL leaves its directory behind; clear old `nethacked.*` directories in `/tmp` now and then (for example with `find /tmp -maxdepth 1 -name 'nethacked.*' -mtime +1 -exec rm -rf {} +`).
+- **Reattaching needs `tmux` and an account per player.** `ForceCommand tmux new -A -s game /usr/local/bin/nethacked` keeps the game running when the connection drops (the game gets no hangup, so nothing is saved, and the next connection of the same account attaches to the running game). tmux keeps one server per user, so this works for one account per player. On a shared `play` account every visitor would attach to the same session, see the same screen and type into the same game. An abandoned session stays until its game ends, so clean those up too. The data dir of the account is its own, so `S` saves persist there as described above.
 - **Rate-limit public access.** Use `MaxStartups` and `MaxSessions` in `sshd_config`, plus a tool such as `fail2ban`. Keep the `play` account free of a real shell and of anything secret.
 - **Cloudflare cannot carry this SSH traffic by itself.** Workers and Containers accept only HTTP and WebSocket. Plain SSH through Cloudflare needs Spectrum, or Cloudflare Tunnel in front of a machine you run. That is why the Cloudflare site is the WebAssembly terminal described above.
 

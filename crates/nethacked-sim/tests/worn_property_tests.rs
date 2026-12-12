@@ -51,11 +51,7 @@ fn add(sim: &mut SimulationWorld, kind: ItemKindId) -> ItemId {
     )
 }
 fn index(sim: &SimulationWorld, id: ItemId) -> usize {
-    sim.arena
-        .items_carried_by(sim.player_id)
-        .iter()
-        .position(|item| *item == id)
-        .unwrap()
+    sim.invent().iter().position(|item| *item == id).unwrap()
 }
 fn wear(sim: &mut SimulationWorld, id: ItemId) {
     sim.step_player_action(ActionAst::Wear(index(sim, id)));
@@ -247,6 +243,7 @@ fn genuine_interruption_clears_don_preserves_doff_and_intrinsic_then_retry_works
             let mut sim = world();
             let suit = pickup(&mut sim);
             let loot = add(&mut sim, ItemKindId::DAGGER);
+            sim.arena.items[loot].obj.invlet = 'a'; // the draw takes the first
             sim.hero_props.get_mut(Prop::FireRes).intrinsic = u32::from(independent) * FROMOUTSIDE;
             if removing {
                 wear(&mut sim, suit);

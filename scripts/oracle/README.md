@@ -56,6 +56,15 @@ Environment:
 - `src/nhlua.c`: a scenario may assign `u.uhp`, `u.uhpmax`, `u.uen`,
   `u.uenmax` and `u.uhunger`. Stock Lua cannot set any hero field.
 
+- `include/rnglog.h`, `src/rnd.c`, `src/allmain.c`: `rnglog_step()` writes a
+  `step <name> ident=<n>` line before each step of `newgame()` (the nine steps
+  of allmain.c:783-824, and `newgame_end` after the last, so that step holds
+  nothing from `moveloop_preamble` or the kit's Lua load); `record.py` refuses a `probe` line C's `pline` cut (`...` and the last 3 characters
+  at 255), and keeps the draws of `init_objects`,
+  `u_init_inventory_attrs` and `u_init_skills_discoveries` and turns every other
+  step's draws into one `draws <n>` line.
+- `src/nhlua.c`: `u.clear_inventory()` also restarts the letters at `a`.
+
 Game rules are untouched.
 
 ## Adding a scenario
@@ -87,6 +96,34 @@ The script, one line each (`;` starts a comment):
 | `yn-default X` | the answer to every later prompt the script does not answer |
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
 | `repeat N LINE` | LINE, N times |
+| `run NAME` | `#wizloadlua NAME.lua`: a Lua file of the scenarios directory, run at that point (inside the recorded part its draws are logged and its `nh.pline("@probe ...")` lines become `probe` lines) |
+| `pick? LETTERS` | like `pick`, but a letter with no row is skipped and a menu that never comes is forgotten (a scroll of identify) |
+
+A script may start with `@key value` lines. Besides the character keys:
+
+| key | meaning |
+|---|---|
+| `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
+| `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
+| `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
+| `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |
+| `@want REGEX` | rerun until the trace matches (`identify-scroll`) |
+| `@retry N` | how often a failed or unwanted run is retried |
+| `@cap KB` | the trace's size cap (default 200); a longer one is cut |
+| `@table grammar` | no trace: write `tests/oracle/grammar/cases.jsonl` from the `@probe g` lines |
+
+A Lua file may say `--@include NAME` on a line of its own: `record.py` pastes
+`scenarios/lib/NAME.lua` there, because the wizard-mode sandbox has no
+`dofile`. `objfields` has the dump helpers (`objline`, `contents`); `wishsnap` the pack and
+floor snapshot that `wish-forms.lua` saves and `wish-dump.lua` reads with
+`nh.variable` (the patch gives `nh.variable` room on its stack: without it the
+29th call failed);
+`grammar_words` is generated from the C source.
+
+For a startup trace there is no setup: `@log start`, `@lua -`, then `probe`,
+`run startup-dump` and `key \` (the discoveries menu). For a dump
+(`mksobj-all`), `setup`, one `key s` (see Moves in the traces README), `probe`,
+`log on`, `run <name>-dump`, `log off`, `probe`.
 
 Then run `record.py <name>` and read the trace. A wrong answer makes C ask
 again; when the script runs out the driver stops, so the trace ends on an
@@ -100,6 +137,8 @@ Things that do not work the obvious way in 5.0:
 - `des.stair("up")` cannot make the up stairs of level 1. Use
   `des.levregion({ ..., type = "branch" })`; the hero cannot be placed on
   them, so the script steps onto them.
+- `mongen = false` also stops `makemon()` for a named species, so a hatching egg or a reviving corpse makes nothing. Use `mongen = true` with `des.level_flags("noflip", "nomongen")` (no random generation; see `f73-zombify.lua`). Keep the words `mongen = false` out of the Lua file's comments: `record.py` reads the header from the text.
+- `yn` takes one character; for ESC at a `yn`-style prompt put a raw ESC byte after `yn ` (`f71-adjust-cancel.script`).
 - `s` and `.` refuse next to a monster; use the `m` prefix.
 - Debug mode asks `Die?`, `Dump core?` and `Save bones?`; scripts answer them
   (`n` to `Dump core?`, which otherwise aborts).
@@ -121,3 +160,13 @@ What could not be done as asked, and what the kit does instead:
   sickness quaffed before recording.
 - `rest-long`: 900 nutrition reaches Hungry after 750 turns, not 1,000, and C
   stops the count there; recorded with `mongen` off (orchestrator's change).
+
+## Runs that hang or crash
+
+`record.py` refuses a driver that exits non-zero. For a wish (or any input)
+that is expected to hang or crash C, `stops.py <name>` runs
+`tests/oracle/stops/<name>.script` with the driver's watchdog set to its
+`@timeout` and a SIGKILL by PID ten seconds later, and writes
+`tests/oracle/stops/<name>.log`; `stops.py --check` repeats every run and
+compares the exit class with each script's `; expect:` line. It does not
+change the stack size. See [tests/oracle](../../tests/oracle/README.md).

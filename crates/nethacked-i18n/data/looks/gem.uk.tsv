@@ -1,0 +1,12 @@
+# Ukrainian looks of NetHack 5.0 gems (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. Adjective in the masculine, agreeing with "самоцвіт" and "камінь".
+black	чорний
+blue	синій
+gray	сірий
+green	зелений
+orange	помаранчевий
+red	червоний
+violet	фіолетовий
+white	білий
+yellow	жовтий
+yellowish brown	жовтувато-коричневий

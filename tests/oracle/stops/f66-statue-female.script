@@ -1,0 +1,14 @@
+; f66-statue-female: one wish by ^W (#wizwish) in wizard mode, in its own run; wish-forms.lua
+; sets the level up. F66: capital F after 'statue of a': strncmpi matches, strsubst removes nothing, l = 0 (objnam.c:4136-4140).
+; Run with scripts/oracle/stops.py, not record.py: the run is not expected to end
+; normally unless the expectation below says ok.
+; expect: hang
+@lua wish-forms
+@timeout 20
+setup
+probe
+log on
+key ^W
+line statue of a Female gnome
+run wish-dump
+log off

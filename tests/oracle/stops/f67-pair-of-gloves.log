@@ -1,0 +1,27 @@
+# scenario: f67-pair-of-gloves
+# command: driver f67-pair-of-gloves.script -u Oracle -D  (options: pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,!timed_delay,!tutorial,number_pad:0,toptenwin,role:Valkyrie,race:human,gender:female,align:neutral)
+# limit: 20 s (driver watchdog; SIGKILL by PID at 30 s)
+# stack: default, ulimit -s 8176 KB
+# exit: signal 11 (rc -11), wall 0.06 s, cpu (user+sys) 0.04 s
+# expect: signal 11
+cmd key ^W
+ask For what do you wish?
+cmd line pair of Gloves
+crash report: EXC_BAD_ACCESS KERN_PROTECTION_FAILURE at 0x000000016b113f90, 19 frames kept
+  _platform_strstr 
+  strsubst hacklib.c:544
+  wishymatch objnam.c:3294
+  ...
+  wishymatch objnam.c:3295
+  wishymatch objnam.c:3295
+  readobjnam_postparse1 objnam.c:4462
+  readobjnam objnam.c:4936
+  makewish zap.c:6360
+  wiz_wish wizcmds.c:38
+  rhack cmd.c:3748
+  moveloop_core allmain.c:536
+  moveloop allmain.c:595
+  nhmain libnhmain.c:343
+  main driver.c:292
+  start 
+stack region: 8176K

@@ -1,0 +1,17 @@
+# scenario: f66-control-statue-female
+# command: driver f66-control-statue-female.script -u Oracle -D  (options: pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,!timed_delay,!tutorial,number_pad:0,toptenwin,role:Valkyrie,race:human,gender:female,align:neutral)
+# limit: 20 s (driver watchdog; SIGKILL by PID at 30 s)
+# stack: default, ulimit -s 8176 KB
+# exit: ok (rc 0), wall 0.06 s, cpu (user+sys) 0.03 s
+# expect: ok
+cmd key ^W
+ask For what do you wish?
+cmd line statue of a female gnome
+msg e - a statue of a gnome.
+msg Your movements are slowed slightly because of your load.
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+msg @probe wish pack invlet=e name="statue" o_id=51 otyp=476 owt=975 quan=1 spe=1 known=1 dknown=1 corpsenm=165 age=1
+=== script done

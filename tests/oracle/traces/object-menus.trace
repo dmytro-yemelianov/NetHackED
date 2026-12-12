@@ -1,0 +1,536 @@
+# scenario: object-menus
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 13
+# Co: 16
+# In: 9
+# Wi: 9
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: object-menus.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/02
+# end-Dx: 13
+# end-Co: 16
+# end-In: 9
+# end-Wi: 9
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key ,
+menu Coins
+menu 25 gold pieces
+menu Weapons
+menu 7 arrows
+menu a sling
+menu a dagger
+menu 2 daggers
+menu a long sword
+menu an angled poleaxe
+menu Armor
+menu a helmet
+menu a pair of combat boots
+menu a leather cloak
+menu Comestibles
+menu 3 food rations
+menu a newt corpse
+menu Scrolls
+menu a scroll labeled KO BATE
+menu Potions
+menu 2 dark green potions
+menu a yellow potion
+menu Rings
+menu a twisted ring
+menu Wands
+menu an iridium wand
+menu Tools
+menu a bag
+menu a tin opener
+menu a towel
+menu Gems/Stones
+menu 2 red gems
+menu a gray stone
+ask Pick up what?
+cmd key 2
+cmd key ,
+menu Coins
+menu 25 gold pieces
+menu Weapons
+menu 7 arrows
+menu 2 daggers
+menu Comestibles
+menu 3 food rations
+menu Potions
+menu 2 dark green potions
+menu Gems/Stones
+menu 2 red gems
+ask Pick 2 of what?
+cmd pick b
+msg a - 2 daggers.
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=45 @moveloop_core allmain.c:360
+cmd key 5
+cmd key ,
+menu Coins
+menu 25 gold pieces
+menu Weapons
+menu 7 arrows
+ask Pick 5 of what?
+cmd key 9
+cmd key ,
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg $ - 9 gold pieces.
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=15 @moveloop_core allmain.c:360
+cmd key I
+menu Coins
+menu Weapons
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Just picked up: 9 gold pieces
+ask What type of object do you want an inventory of?
+cmd pick a
+menu Coins
+menu 9 gold pieces
+cmd key ,
+menu Coins
+menu 16 gold pieces
+menu Weapons
+menu 7 arrows
+menu a sling
+menu a dagger
+menu a long sword
+menu an angled poleaxe
+menu Armor
+menu a helmet
+menu a pair of combat boots
+menu a leather cloak
+menu Comestibles
+menu 3 food rations
+menu a newt corpse
+menu Scrolls
+menu a scroll labeled KO BATE
+menu Potions
+menu 2 dark green potions
+menu a yellow potion
+menu Rings
+menu a twisted ring
+menu Wands
+menu an iridium wand
+menu Tools
+menu a bag
+menu a tin opener
+menu a towel
+menu Gems/Stones
+menu 2 red gems
+menu a gray stone
+ask Pick up what?
+cmd pick $abcdefghijklmnopqrst
+msg $ - 16 gold pieces (25 in total).
+msg b - 7 arrows.
+msg c - a sling.
+msg d - a dagger.
+msg e - a long sword.
+msg f - an angled poleaxe.
+msg g - a helmet.
+msg h - a pair of combat boots.
+msg i - a leather cloak.
+msg j - 3 food rations.
+msg k - a newt corpse.
+msg l - a scroll labeled KO BATE.
+msg m - 2 dark green potions.
+msg n - a yellow potion.
+msg o - a twisted ring.
+msg p - an iridium wand.
+msg q - a bag.
+msg r - a tin opener.
+msg s - a towel.
+msg t - 2 red gems.
+msg u - a gray stone.
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=68 @moveloop_core allmain.c:360
+cmd key I
+menu Coins
+menu Weapons
+menu Armor
+menu Comestibles
+menu Scrolls
+menu Potions
+menu Rings
+menu Wands
+menu Tools
+menu Gems/Stones
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Items you just picked up
+ask What type of object do you want an inventory of?
+cmd pick b
+menu Weapons
+menu 2 daggers
+menu 7 arrows
+menu a sling
+menu a dagger
+menu a long sword
+menu an angled poleaxe
+cmd key I
+menu Coins
+menu Weapons
+menu Armor
+menu Comestibles
+menu Scrolls
+menu Potions
+menu Rings
+menu Wands
+menu Tools
+menu Gems/Stones
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Items you just picked up
+ask What type of object do you want an inventory of?
+cmd pick X
+menu Items whose blessed/uncursed/cursed status is unknown:
+menu Weapons
+menu 2 daggers
+menu 7 arrows
+menu a sling
+menu a dagger
+menu a long sword
+menu an angled poleaxe
+menu Armor
+menu a helmet
+menu a pair of combat boots
+menu a leather cloak
+menu Comestibles
+menu 3 food rations
+menu a newt corpse
+menu Scrolls
+menu a scroll labeled KO BATE
+menu Potions
+menu 2 dark green potions
+menu a yellow potion
+menu Rings
+menu a twisted ring
+menu Wands
+menu an iridium wand
+menu Tools
+menu a bag
+menu a tin opener
+menu a towel
+menu Gems/Stones
+menu 2 red gems
+menu a gray stone
+cmd key I
+menu Coins
+menu Weapons
+menu Armor
+menu Comestibles
+menu Scrolls
+menu Potions
+menu Rings
+menu Wands
+menu Tools
+menu Gems/Stones
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Items you just picked up
+ask What type of object do you want an inventory of?
+cmd pick U
+menu Items known to be uncursed:
+menu Coins
+menu 25 gold pieces
+cmd key I
+menu Coins
+menu Weapons
+menu Armor
+menu Comestibles
+menu Scrolls
+menu Potions
+menu Rings
+menu Wands
+menu Tools
+menu Gems/Stones
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Items you just picked up
+ask What type of object do you want an inventory of?
+cmd pick P
+menu Items that were just picked up:
+menu Coins
+menu 25 gold pieces
+menu Weapons
+menu 7 arrows
+menu a sling
+menu a dagger
+menu a long sword
+menu an angled poleaxe
+menu Armor
+menu a helmet
+menu a pair of combat boots
+menu a leather cloak
+menu Comestibles
+menu 3 food rations
+menu a newt corpse
+menu Scrolls
+menu a scroll labeled KO BATE
+menu Potions
+menu 2 dark green potions
+menu a yellow potion
+menu Rings
+menu a twisted ring
+menu Wands
+menu an iridium wand
+menu Tools
+menu a bag
+menu a tin opener
+menu a towel
+menu Gems/Stones
+menu 2 red gems
+menu a gray stone
+cmd key I
+menu Coins
+menu Weapons
+menu Armor
+menu Comestibles
+menu Scrolls
+menu Potions
+menu Rings
+menu Wands
+menu Tools
+menu Gems/Stones
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Items you just picked up
+ask What type of object do you want an inventory of?
+cmd key #
+cmd ext adjust
+ask What do you want to adjust? [a-u or ?*]
+cmd yn 1
+cmd key a
+rng rnd(2)=2 @next_ident mkobj.c:521
+ask Split 1 to what [av-zA-Z] (? see used letters)?
+cmd yn 1
+msg Select an inventory slot letter.
+ask Split 1 to what [av-zA-Z] (? see used letters)?
+cmd yn -
+msg Select an inventory slot letter.
+ask Split 1 to what [av-zA-Z] (? see used letters)?
+cmd yn @
+msg Select an inventory slot letter.
+ask Split 1 to what [av-zA-Z] (? see used letters)?
+cmd yn !
+msg Select an inventory slot letter.
+ask Split 1 to what [av-zA-Z] (? see used letters)?
+cmd yn 5
+msg Never mind.
+cmd key #
+cmd ext adjust
+ask What do you want to adjust? [a-u or ?*]
+cmd yn b
+ask Adjust letter to what [bv-zA-Z] (? see used letters)?
+cmd yn ?
+menu Coins
+menu 25 gold pieces
+menu Weapons
+menu 2 daggers
+menu 7 arrows
+menu a sling
+menu a dagger
+menu a long sword
+menu an angled poleaxe
+menu Armor
+menu a helmet
+menu a pair of combat boots
+menu a leather cloak
+menu Comestibles
+menu 3 food rations
+menu a newt corpse
+menu Scrolls
+menu a scroll labeled KO BATE
+menu Potions
+menu 2 dark green potions
+menu a yellow potion
+menu Rings
+menu a twisted ring
+menu Wands
+menu an iridium wand
+menu Tools
+menu a bag
+menu a tin opener
+menu a towel
+menu Gems/Stones
+menu 2 red gems
+menu a gray stone
+ask Inventory letters used:
+ask Adjust letter to what [bv-zA-Z] (? see used letters)?
+cmd yn 1
+msg Select an inventory slot letter.
+ask Adjust letter to what [bv-zA-Z] (? see used letters)?
+cmd yn ?
+menu Coins
+menu 25 gold pieces
+menu Weapons
+menu 2 daggers
+menu 7 arrows
+menu a sling
+menu a dagger
+menu a long sword
+menu an angled poleaxe
+menu Armor
+menu a helmet
+menu a pair of combat boots
+menu a leather cloak
+menu Comestibles
+menu 3 food rations
+menu a newt corpse
+menu Scrolls
+menu a scroll labeled KO BATE
+menu Potions
+menu 2 dark green potions
+menu a yellow potion
+menu Rings
+menu a twisted ring
+menu Wands
+menu an iridium wand
+menu Tools
+menu a bag
+menu a tin opener
+menu a towel
+menu Gems/Stones
+menu 2 red gems
+menu a gray stone
+ask Inventory letters used:
+cmd pick c
+msg Swapping: c - 7 arrows.
+cmd key `
+menu weapons
+menu armor
+menu scrolls
+menu potions
+menu rings
+menu wands
+menu tools
+menu gems/stones
+ask View discoveries for which sort of objects?
+cmd pick b
+win Discovered Armor in order of discovery
+win * elven leather helm (leather hat)
+win * orcish helm (iron skull cap)
+win * dwarvish iron helm (hard hat)
+win   helmet (etched helmet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win * orcish cloak (coarse mantelet)
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * elven shield (blue and green shield)
+win * Uruk-hai shield (white-handed shield)
+win * orcish shield (red-eyed shield)
+win * dwarvish roundshield (large round shield)
+win * pair of leather gloves (fencing gloves)
+win * pair of low boots (walking shoes)
+win * pair of iron shoes (hard shoes)
+win * pair of high boots (jackboots)
+win   small shield (wooden shield)
+win   pair of combat boots
+cmd key `
+menu weapons
+menu armor
+menu scrolls
+menu potions
+menu rings
+menu wands
+menu tools
+menu gems/stones
+ask View discoveries for which sort of objects?
+cmd key \
+win Discoveries, by order of discovery within each class
+win
+win Weapons
+win * elven arrow (runed arrow)
+win * orcish arrow (crude arrow)
+win * ya (bamboo arrow)
+win * shuriken (throwing star)
+win * elven spear (runed spear)
+win * orcish spear (crude spear)
+win * dwarvish spear (stout spear)
+win * javelin (throwing spear)
+win * elven dagger (runed dagger)
+win * orcish dagger (crude dagger)
+win * battle-axe (double-headed axe)
+win * elven short sword (runed short sword)
+win * orcish short sword (crude short sword)
+win * dwarvish short sword (broad short sword)
+win * scimitar (curved sword)
+win * elven broadsword (runed broadsword)
+win * katana (samurai sword)
+win * tsurugi (long samurai sword)
+win * runesword (runed broadsword)
+win * dwarvish mattock (broad pick)
+win * quarterstaff (staff)
+win * aklys (thonged club)
+win * elven bow (runed bow)
+win * orcish bow (crude bow)
+win * yumi (long bow)
+win   angled poleaxe
+win Armor
+win * elven leather helm (leather hat)
+win * orcish helm (iron skull cap)
+win * dwarvish iron helm (hard hat)
+win   helmet (etched helmet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win * orcish cloak (coarse mantelet)
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * elven shield (blue and green shield)
+win * Uruk-hai shield (white-handed shield)
+win * orcish shield (red-eyed shield)
+win * dwarvish roundshield (large round shield)
+win * pair of leather gloves (fencing gloves)
+win * pair of low boots (walking shoes)
+win * pair of iron shoes (hard shoes)
+win * pair of high boots (jackboots)
+win   small shield (wooden shield)
+win   pair of combat boots
+win Scrolls
+win   scroll (KO BATE)
+win Potions
+win   potion (yellow)
+win   potion (dark green)
+win Rings
+win   ring (twisted)
+win Wands
+win   wand (iridium)
+win Tools
+win   bag
+win Gems/Stones
+win   red gem
+win   gray stone

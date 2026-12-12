@@ -520,8 +520,8 @@ fn public_requested_room_geography_overrides_stale_current_depth_and_branch() {
 fn public_random_spawn_noncanonical_actor_removals_preserve_full_save_ids_and_native_rng() {
     let mut direct = world(rules(true, true));
     // Fresh dense actor arena: hero then three monsters occupy slots1/2/3/4.
-    // Remove the last monster, then the first, deliberately reversing the
-    // freelist reconstructed by locked SlotMap serialization.
+    // Remove the last monster, then the first: the free list is neither
+    // ascending nor descending, and a save must keep it exactly as it is.
     let hero = direct.arena.actors[direct.player_id].clone();
     direct.arena.actors = Default::default();
     direct.player_id = direct.arena.spawn_actor(hero);
@@ -565,7 +565,7 @@ fn public_random_spawn_noncanonical_actor_removals_preserve_full_save_ids_and_na
             serde_json::to_value(&w.arena.actors[middle]).unwrap(),
             live_middle
         );
-        assert_eq!(w.rng, expected); // allocator normalization must never draw
+        assert_eq!(w.rng, expected); // a save must never draw
     }
     assert_eq!(
         a, b,

@@ -1,0 +1,18 @@
+; merge-dropped: control: the same with a dropped dagger
+; Replayed by nobody yet; evidence for F69 (invent.c:938-940, merged).
+@lua merge-learn
+@timeout 60
+setup
+probe
+log on
+key d
+yn b
+; step east, pick up the unknown dagger (it becomes b: the kit's dagger is on the floor)
+key l
+key ,
+; step back and pick up the dagger put down above
+key h
+key ,
+key i
+log off
+probe

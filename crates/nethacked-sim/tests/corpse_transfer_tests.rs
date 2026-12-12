@@ -66,11 +66,7 @@ fn corpse(w: &mut SimulationWorld, body: M, saved: Option<M>, location: ItemLoca
     w.arena.spawn_item(item)
 }
 fn carried(w: &SimulationWorld, id: ItemId) -> usize {
-    w.arena
-        .items_carried_by(w.player_id)
-        .iter()
-        .position(|&found| found == id)
-        .unwrap()
+    w.invent().iter().position(|&found| found == id).unwrap()
 }
 fn put(w: &mut SimulationWorld, item: ItemId, into: ItemId) {
     w.step_player_action(ActionAst::PutInContainer {

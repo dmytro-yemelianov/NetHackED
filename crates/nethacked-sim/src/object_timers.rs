@@ -418,7 +418,7 @@ impl SimulationWorld {
         self.start_object_timer_at(target, kind, due)
     }
 
-    fn start_object_timer_at(
+    pub(crate) fn start_object_timer_at(
         &mut self,
         target: ObjectTimerTarget,
         kind: ObjectTimerKind,
@@ -450,39 +450,15 @@ impl SimulationWorld {
     ) -> Result<ItemId, ObjectTimerError> {
         tree.item.location = location;
         let id = self.arena.spawn_item(tree.item);
-        use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
         // Explicit compatibility for old handbuilt primitive recipes. A
         // nonempty stream is authoritative; its summary is never replayed.
         if tree.corpse_timer_operations.is_empty() {
             if let Some(recipe) = tree.corpse_timeout {
-                tree.corpse_timer_operations.push(Op::Start(recipe));
+                let start = nethacked_data::corpses::CorpseTimerOperation::Start(recipe);
+                tree.corpse_timer_operations.push(start);
             }
         }
-        let target = ObjectTimerTarget::Active(id);
-        for operation in tree.corpse_timer_operations {
-            match operation {
-                Op::Cancel => {
-                    self.cancel_object_timers(target);
-                }
-                Op::Start(recipe) => {
-                    let (sampled_at, delay, kind) = match recipe {
-                        Recipe::Rot { sampled_at, delay } => {
-                            (sampled_at, delay, ObjectTimerKind::RotCorpse)
-                        }
-                        Recipe::Revive { sampled_at, delay } => {
-                            (sampled_at, delay, ObjectTimerKind::ReviveMonster)
-                        }
-                        Recipe::UnsupportedRider => continue,
-                    };
-                    self.start_object_timer_at(target, kind, sampled_at.checked_add_signed(delay))?;
-                }
-            }
-        }
-        if nethacked_arena::frozen_in_ice_box(&self.arena.items[id], |parent| {
-            self.arena.items.get(parent)
-        }) {
-            self.cancel_object_timers(target);
-        }
+        self.install_corpse_timers(id, tree.corpse_timer_operations)?;
         for child in tree.contents {
             self.attach_generated_item(child, ItemLocation::InContainer(id))?;
         }

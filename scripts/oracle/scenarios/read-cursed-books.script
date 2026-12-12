@@ -1,0 +1,17 @@
+; read-cursed-books: three cursed books that are too hard; recorded again
+; until the poison, the runes that are too much and the explosion all come.
+; She never looked at them, so C does not ask what to call them.
+@retry 600
+@want \A(?=.*contact poison)(?=.*too much to comprehend)(?=.*explosive energy in your face)
+@timeout 60
+setup
+probe
+log on
+key r
+yn a
+key r
+yn b
+key r
+yn c
+log off
+probe

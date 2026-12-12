@@ -218,41 +218,6 @@ pub fn enchant_weapon(spe: i8, buc: Buc, evaporate_roll: u32, gain_roll: u32) ->
     EnchantOutcome::Changed(to_i8_saturating(i32::from(spe) + amount))
 }
 
-/// Whether armor counts as elven (C `is_elven_armor`, `objclass.h`), by item name.
-/// Item records carry no object kind, so the sim classifies by name.
-pub fn armor_is_elven(name: &str) -> bool {
-    name.to_lowercase().contains("elven")
-}
-
-/// Whether armor has `oc_magic` set (C `include/objects.h`), by item name: dragon
-/// scale mail (`objects.h:502-525`; plain dragon scales are non-magic, `:528-552`),
-/// cornuthaum, dunce cap, helms of brilliance / caution / opposite alignment /
-/// telepathy, gauntlets of power / fumbling / dexterity, speed / water walking /
-/// jumping / elven / kicking / fumble / levitation boots, magic cloaks (protection,
-/// invisibility, magic resistance, displacement), elven cloak, alchemy smock, robe
-/// and shields of drain resistance / shock resistance / reflection.
-pub fn armor_is_magical(name: &str) -> bool {
-    const MAGIC: [&str; 15] = [
-        "dragon scale mail",
-        "cornuthaum",
-        "dunce cap",
-        "helm of ",
-        "gauntlets of ",
-        "speed boots",
-        "water walking boots",
-        "jumping boots",
-        "elven boots",
-        "kicking boots",
-        "fumble boots",
-        "levitation boots",
-        "cloak of ",
-        "elven cloak",
-        "shield of ",
-    ];
-    let n = name.to_lowercase();
-    MAGIC.iter().any(|m| n.contains(m)) || n.contains("alchemy smock") || n.ends_with("robe")
-}
-
 /// Applies corrosive exposure (acid, rust, fire, water).
 /// Proven in the Lean 4 model to be monotonic and preserve proofed items.
 pub fn apply_erosion(cur_erosion: u8, proofed: bool) -> u8 {
@@ -262,22 +227,6 @@ pub fn apply_erosion(cur_erosion: u8, proofed: bool) -> u8 {
         cur_erosion + 1
     } else {
         cur_erosion
-    }
-}
-
-/// Canonical potion alchemy dipping matrix.
-/// Proven in the Lean 4 model to be deterministic and commutative for complementary reagents.
-pub fn mix_alchemy(pot_a: &str, pot_b: &str) -> Option<&'static str> {
-    let a = pot_a.to_lowercase();
-    let b = pot_b.to_lowercase();
-
-    if a.contains("healing") && b.contains("speed") || a.contains("speed") && b.contains("healing")
-    {
-        Some("potion of extra healing")
-    } else if a.contains("water") || b.contains("water") {
-        Some("potion of water")
-    } else {
-        None
     }
 }
 
@@ -493,18 +442,5 @@ mod tests {
             weapon_evaporation_draw(-6, Buc::Cursed),
             EnchantDraw::Rn2(3)
         );
-    }
-
-    #[test]
-    fn armor_name_classifiers() {
-        assert!(armor_is_elven("elven mithril-coat"));
-        assert!(!armor_is_elven("plate mail"));
-        assert!(armor_is_magical("cloak of magic resistance"));
-        assert!(armor_is_magical("silver dragon scale mail"));
-        assert!(!armor_is_magical("silver dragon scales"));
-        assert!(armor_is_magical("shield of drain resistance"));
-        assert!(armor_is_magical("helm of caution"));
-        assert!(!armor_is_magical("plate mail"));
-        assert!(!armor_is_magical("leather armor"));
     }
 }

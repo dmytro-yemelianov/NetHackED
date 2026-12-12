@@ -8,8 +8,8 @@
 
 use nethacked_data::roles::race_stats;
 use nethacked_i18n::Messages;
-use nethacked_sim::{is_real_amulet, ActionAst, EndHow, GameEnd, Killer, SimulationWorld};
-use nethacked_types::{Alignment, BranchId, Locale, Tile};
+use nethacked_sim::{is_fake_amulet, is_real_amulet, EndHow, GameEnd, Killer, SimulationWorld};
+use nethacked_types::{Alignment, Locale};
 
 use crate::command::{refuse, Answer, EndSummary, Plan, Prompt, PromptKind, Reply};
 use crate::endpages::{
@@ -118,35 +118,15 @@ impl AgentSession {
         }
     }
 
-    // C: do.c doup (the question on the first level; C asks it after the
-    // stairs, steed, stuck and load checks, which the step then makes)
-    #[allow(clippy::result_large_err)]
-    pub(crate) fn climb(&self, answers: &mut Answers) -> Result<Plan, Reply> {
-        let w = self.world();
-        let on_up = self
-            .player_coord()
-            .is_some_and(|c| matches!(w.level.get_tile(c), Tile::Stairs { up: true }));
-        let first = w.depth == 1 && w.current_branch == BranchId::DungeonsOfDoom;
-        if !(on_up && first) {
-            return Ok(Plan::Act(ActionAst::Ascend));
-        }
-        match answers.take() {
-            None => Err(yes_no(
-                "yn_function:up",
-                Messages::no_return(w.locale),
-                "yn",
-            )),
-            Some(Answer::YesNo('y')) => Ok(Plan::Act(ActionAst::Ascend)),
-            Some(_) => Err(refuse("")),
-        }
-    }
-
     // C: end.c disclose, then really_done's end window and topten
     #[allow(clippy::result_large_err)]
-    pub(crate) fn disclose(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+    pub(crate) fn disclose(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let Some(mut end) = self.world().game_end().cloned() else {
             return Err(refuse(""));
         };
+        // C: really_done identifies the pack before `disclose` (each call
+        // replays the answers; naming it again changes nothing)
+        self.world_mut().identify_at_end(end.how);
         end.score = final_points(self.world(), &end);
         let loc = self.world().locale;
         let mut stopped = false;
@@ -195,7 +175,7 @@ impl AgentSession {
         let w = self.world();
         let q = |key, choices, page| Question { key, choices, page };
         let mut out = Vec::new();
-        let inventory = self.inventory_page();
+        let inventory = self.inventory_page(false);
         if !inventory.is_empty() {
             out.push(q('i', "ynq", inventory));
         }
@@ -215,13 +195,23 @@ impl AgentSession {
         out
     }
 
-    /// C `display_inventory` at the end: every carried item, lettered.
-    pub(crate) fn inventory_page(&self) -> Vec<String> {
-        let items = self.inventory();
-        items
+    /// C `display_inventory` at the end: the rows of the menu, the class
+    /// headings and each object as `a - doname`. `dump` is the dumplog's
+    /// shape (C `dump_add_menu`: " heading", "  a - object", a blank line).
+    pub(crate) fn inventory_page(&self, dump: bool) -> Vec<String> {
+        let rows = self.inventory_rows();
+        let (head, item) = if dump { (" ", "  ") } else { ("", "") };
+        let mut lines: Vec<String> = rows
             .iter()
-            .map(|i| format!("{} - {}", i.letter, i.name))
-            .collect()
+            .map(|r| match &r.letter {
+                Some(letter) if !r.heading => format!("{item}{letter} - {}", r.text),
+                _ => format!("{head}{}", r.text),
+            })
+            .collect();
+        if dump && !lines.is_empty() {
+            lines.push(String::new());
+        }
+        lines
     }
 
     // C: topten.c topten (the new entry, t0)
@@ -245,7 +235,7 @@ impl AgentSession {
             points: end.score,
             deathdnum: dnum(w.current_branch),
             deathlev: end.depth,
-            maxlvl: end.deepest,
+            maxlvl: end.maxlvl,
             hp,
             maxhp,
             deaths: i32::try_from(w.ending.umortality).unwrap_or(i32::MAX),
@@ -263,7 +253,7 @@ impl AgentSession {
 }
 
 /// C `DTHSZ`: the record's death text holds at most this many characters.
-const DTHSZ: usize = 100;
+pub(crate) const DTHSZ: usize = 100;
 
 // C: topten.c topten (t0->death): formatkiller(..., TRUE) on the killer
 // name really_done has noted the Amulet on. The record keeps C's English.
@@ -286,19 +276,16 @@ fn record_death(w: &SimulationWorld, end: &GameEnd) -> String {
 // C: end.c really_done: " (with the Amulet)", or after an escape " (with a
 // fake Amulet)" (the Astral Plane's " (in celestial disgrace)" waits for it)
 fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
-    let ids = w.arena.items_carried_by(w.player_id);
+    let ids = w.invent();
     let carried: Vec<_> = ids.iter().filter_map(|id| w.arena.items.get(*id)).collect();
     if carried.iter().any(|it| is_real_amulet(it)) {
         " (with the Amulet)"
-    } else if how == EndHow::Escaped && carried.iter().any(|it| it.name == FAKE_AMULET) {
+    } else if how == EndHow::Escaped && carried.iter().any(|it| is_fake_amulet(it)) {
         " (with a fake Amulet)"
     } else {
         ""
     }
 }
-
-/// C `objects[FAKE_AMULET_OF_YENDOR]`'s name, as the sim names the item.
-const FAKE_AMULET: &str = "cheap plastic imitation of the Amulet of Yendor";
 
 /// C `end.c death_fixups[]`: a death (`why`) whose while-helpless reason
 /// (`exclude`) is replaced by `include`, or removed when `include` is `None`;

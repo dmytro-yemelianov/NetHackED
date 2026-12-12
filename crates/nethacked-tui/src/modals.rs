@@ -1,14 +1,14 @@
 use crate::keys::{help_lines, is_cancel, map_ukrainian_key};
 use crate::pager::Pager;
-use crate::render::screen_offsets;
+use crate::render::{screen_offsets, VIEW_ROWS};
 use crossterm::{
     cursor::MoveTo,
-    event::{self, Event, KeyCode, KeyEventKind},
+    event::{Event, KeyCode, KeyEventKind},
     execute, queue,
     style::{Attribute, Color, Print, ResetColor, SetAttribute, SetForegroundColor},
     terminal::{Clear, ClearType},
 };
-use nethacked_agent::{ItemChoice, MenuItem};
+use nethacked_agent::{ItemChoice, MenuItem, MenuWindow};
 use nethacked_i18n::{t, Locale, Messages};
 use nethacked_sim::SimulationWorld;
 use std::io::{self, Stdout, Write};
@@ -66,7 +66,7 @@ pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) 
     )?;
 
     loop {
-        if let Event::Key(key) = event::read()? {
+        if let Event::Key(key) = crate::input::read_event()? {
             let code = match key.code {
                 KeyCode::Char(c) => KeyCode::Char(map_ukrainian_key(c)),
                 other => other,
@@ -91,6 +91,9 @@ fn draw_page(
     locale: Locale,
 ) -> io::Result<()> {
     let (ox, oy) = screen_offsets();
+    // C cuts a text window's line at the screen width (wintty.c:1810).
+    let room = crate::render::terminal_size().0.saturating_sub(ox + 2);
+    let title = &clip(title, room);
     let pages = Pager::page_count(rows.len());
     let shown = Pager { page }.page_items(rows);
     queue!(
@@ -106,7 +109,7 @@ fn draw_page(
             stdout,
             MoveTo(ox + 2, oy + 3 + idx as u16),
             SetForegroundColor(Color::White),
-            Print(row),
+            Print(clip(row, room)),
             ResetColor
         )?;
     }
@@ -116,7 +119,7 @@ fn draw_page(
             stdout,
             MoveTo(ox + 2, oy + 23),
             SetForegroundColor(Color::DarkGrey),
-            Print(footer),
+            Print(clip(&footer, room)),
             ResetColor
         )?;
     }
@@ -128,7 +131,7 @@ fn show_rows(stdout: &mut Stdout, title: &str, rows: &[String], locale: Locale) 
     let mut pager = Pager::default();
     loop {
         draw_page(stdout, title, rows, pager.page, locale)?;
-        let Event::Key(key) = event::read()? else {
+        let Event::Key(key) = crate::input::read_event()? else {
             continue;
         };
         if key.kind != KeyEventKind::Press {
@@ -142,8 +145,9 @@ fn show_rows(stdout: &mut Stdout, title: &str, rows: &[String], locale: Locale) 
     }
 }
 
-/// A `PromptKind::Page`: the lines in a full-screen window; any key closes it
-/// and the screen is erased (C `tty_dismiss_nhwindow`, `erase_menu_or_text`).
+/// A `PromptKind::Page`: the lines in a full-screen window; a key turns the
+/// page and Escape closes the window (C `process_text_window`). Then the
+/// screen is erased (C `tty_dismiss_nhwindow`, `erase_menu_or_text`).
 pub(crate) fn show_page(stdout: &mut Stdout, lines: &[String], more: &str) -> io::Result<()> {
     let (cols, rows) = crossterm::terminal::size().unwrap_or((80, 24));
     let room = usize::from(rows.saturating_sub(1)).max(1);
@@ -158,7 +162,9 @@ pub(crate) fn show_page(stdout: &mut Stdout, lines: &[String], more: &str) -> io
             Print(clip(more, cols))
         )?;
         stdout.flush()?;
-        wait_key()?;
+        if wait_key()? == KeyCode::Esc {
+            break;
+        }
     }
     queue!(stdout, Clear(ClearType::All))?;
     stdout.flush()
@@ -169,11 +175,11 @@ fn clip(text: &str, cols: u16) -> String {
     text.chars().take(usize::from(cols)).collect()
 }
 
-fn wait_key() -> io::Result<()> {
+fn wait_key() -> io::Result<KeyCode> {
     loop {
-        if let Event::Key(key) = event::read()? {
+        if let Event::Key(key) = crate::input::read_event()? {
             if key.kind == KeyEventKind::Press {
-                return Ok(());
+                return Ok(key.code);
             }
         }
     }
@@ -208,17 +214,15 @@ pub(crate) fn show_help_modal(stdout: &mut Stdout, locale: Locale, seed: u64) ->
 }
 
 /// A menu drawn over the right side of the map, as tty draws one: a pickable
-/// row as `k - text` (`k + text` once ticked), a heading in inverse video,
-/// any other row as its bare text (the engine's text already has room for the
-/// letter). `picked` is the pick-any menu's
-/// ticks, empty for a one-of menu.
+/// row as `k - text` (`k * text` once ticked, `k # text` with a count), a
+/// heading in inverse video, any other row as its bare text. The window holds
+/// the page and the ticks.
 pub(crate) fn draw_menu_items(
     stdout: &mut Stdout,
-    items: &[MenuItem],
-    picked: &[bool],
-    page: usize,
+    window: &MenuWindow,
+    locale: Locale,
 ) -> io::Result<()> {
-    draw_menu_items_at(stdout, items, picked, page, crate::render::terminal_size())
+    draw_menu_items_at(stdout, window, crate::render::terminal_size(), locale)
 }
 
 /// Rows per menu page: C `tty_end_menu`'s `lmax = min(52, rows - 1)`, less the
@@ -232,80 +236,100 @@ fn menu_page_lines_for(rows: u16) -> usize {
 }
 
 /// C `process_menu_window`'s footer: "(n of m)" on a paged menu, "(end) " otherwise.
-pub(crate) fn menu_footer(page: usize, pages: usize) -> String {
-    if pages > 1 {
-        format!("({} of {})", page + 1, pages)
-    } else {
-        "(end) ".to_string()
+pub(crate) fn menu_footer(label: Option<(usize, usize)>, locale: Locale) -> String {
+    match label {
+        Some((page, pages)) => Messages::menu_page_footer(page, pages, locale),
+        None => Messages::menu_end_footer(locale).to_string(),
     }
 }
 
-/// C tty `add_menu_heading`: an unpickable row that starts a section. The
-/// engine marks no heading (`MenuItem` has no flag), so this is a row without
-/// keys whose text is neither blank, indented nor a parenthesised legend.
-pub(crate) fn is_heading(item: &MenuItem) -> bool {
-    item.keys.is_empty()
-        && item
-            .text
-            .chars()
-            .next()
-            .is_some_and(|c| !c.is_whitespace() && c != '(')
-}
-
-/// One menu row as text.
-pub(crate) fn menu_line(item: &MenuItem, ticked: bool) -> String {
-    match item.keys.chars().next() {
-        Some(k) => format!("{k} {} {}", if ticked { '+' } else { '-' }, item.text),
-        None if is_heading(item) => item.text.clone(),
+/// One menu row as text. `letter` is the one the window shows for it, `None`
+/// for a heading or a plain line; `ticked` is `Some(0)` for all of the stack
+/// (C `*`), `Some(n)` for a count (C `#`).
+pub(crate) fn menu_line(item: &MenuItem, letter: Option<char>, ticked: Option<u32>) -> String {
+    match letter {
+        Some(k) => {
+            let mark = match ticked {
+                None => '-',
+                Some(0) => '*',
+                Some(_) => '#',
+            };
+            format!("{k} {mark} {}", item.text)
+        }
         None => item.text.clone(),
     }
 }
 
+/// The footer line, right-aligned to `right` and at least `width` wide.
+fn draw_footer(
+    stdout: &mut impl Write,
+    (right, y): (u16, u16),
+    width: usize,
+    footer: &str,
+) -> io::Result<()> {
+    let width = width.max(footer.chars().count() + 1);
+    queue!(
+        stdout,
+        MoveTo(right.saturating_sub(width as u16), y),
+        SetForegroundColor(Color::White),
+        Print(format!("{footer:<width$}")),
+        ResetColor
+    )
+}
+
 fn draw_menu_items_at(
     stdout: &mut impl Write,
-    items: &[MenuItem],
-    picked: &[bool],
-    page: usize,
+    window: &MenuWindow,
     (cols, rows): (u16, u16),
+    locale: Locale,
 ) -> io::Result<()> {
     let (ox, oy) = crate::render::screen_offsets_for(cols, rows);
+    let items = window.items();
+    // C `tty_end_menu` cuts a line longer than the screen to `cols - 2`
+    // characters (wintty.c:2729-2731); here `cols` is the 80 of the frame.
+    let frame = cols.min(80);
     let lines: Vec<String> = items
         .iter()
         .enumerate()
-        .map(|(i, item)| menu_line(item, picked.get(i).copied().unwrap_or(false)))
+        .map(|(i, item)| {
+            clip(
+                &menu_line(item, window.letter(i), window.ticked(i)),
+                frame.saturating_sub(2),
+            )
+        })
         .collect();
     let width = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 1;
     let left = ox + cols.min(80).saturating_sub(width as u16);
-    let room = menu_page_lines_for(rows);
-    let pages = items.len().div_ceil(room).max(1);
-    let page = page.min(pages - 1);
-    let shown = lines.iter().zip(items).skip(page * room).take(room);
+    let page = window.page_range();
+    // A page that reaches the status lines takes the whole screen below the
+    // top line (C clears the screen for a menu that is not in a corner).
+    if page.len() + 2 > usize::from(VIEW_ROWS).saturating_sub(3) {
+        queue!(stdout, MoveTo(0, oy + 1), Clear(ClearType::FromCursorDown))?;
+    }
     let mut drawn = 0;
-    for (i, (line, item)) in shown.enumerate() {
+    for (i, row) in page.enumerate() {
         drawn = i + 1;
         queue!(stdout, MoveTo(left, oy + 1 + i as u16))?;
-        if is_heading(item) {
+        if items[row].heading {
             queue!(stdout, SetAttribute(Attribute::Reverse))?;
         }
         queue!(
             stdout,
             SetForegroundColor(Color::White),
-            Print(format!("{line:<width$}")),
+            Print(format!("{:<width$}", lines[row])),
             SetAttribute(Attribute::Reset),
             ResetColor
         )?;
     }
-    let footer = menu_footer(page, pages);
-    let width = width.max(footer.chars().count() + 1);
-    queue!(
+    let footer = clip(
+        &menu_footer(window.page_label(), locale),
+        frame.saturating_sub(2),
+    );
+    draw_footer(
         stdout,
-        MoveTo(
-            ox + cols.min(80).saturating_sub(width as u16),
-            oy + 1 + drawn as u16
-        ),
-        SetForegroundColor(Color::White),
-        Print(format!("{footer:<width$}")),
-        ResetColor
+        (ox + cols.min(80), oy + 1 + drawn as u16),
+        width,
+        &footer,
     )?;
     stdout.flush()
 }
@@ -313,6 +337,7 @@ fn draw_menu_items_at(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nethacked_agent::MenuMode;
 
     #[test]
     fn page_lines_are_clipped_to_the_terminal_width() {
@@ -322,82 +347,145 @@ mod tests {
         assert_eq!(clip("abc", 0), "");
     }
 
-    #[test]
-    fn menu_survives_a_small_terminal() {
-        let items: Vec<MenuItem> = (0..40)
-            .map(|i| MenuItem {
-                keys: format!("{}", (b'a' + (i % 26) as u8) as char),
-                text: "x".repeat(60),
-            })
-            .collect();
-        for size in [(40, 10), (10, 2), (0, 0), (80, 24)] {
-            draw_menu_items_at(&mut Vec::new(), &items, &[], 0, size).unwrap();
-        }
-    }
-
     fn row(text: &str, keys: &str) -> MenuItem {
         MenuItem {
             text: text.into(),
             keys: keys.into(),
+            ..MenuItem::default()
+        }
+    }
+
+    fn auto(text: &str) -> MenuItem {
+        MenuItem {
+            auto: true,
+            ..row(text, "a")
+        }
+    }
+
+    fn window(items: Vec<MenuItem>, mode: MenuMode, size: (u16, u16)) -> MenuWindow {
+        MenuWindow::new(items, mode, menu_page_lines_for(size.1))
+    }
+
+    fn drawn(window: &MenuWindow, size: (u16, u16)) -> String {
+        let mut out = Vec::new();
+        draw_menu_items_at(&mut out, window, size, Locale::En).unwrap();
+        String::from_utf8_lossy(&out).into_owned()
+    }
+
+    #[test]
+    fn menu_survives_a_small_terminal() {
+        let items: Vec<MenuItem> = (0..40).map(|_| auto(&"x".repeat(60))).collect();
+        for size in [(40, 10), (10, 2), (0, 0), (80, 24)] {
+            drawn(&window(items.clone(), MenuMode::Any, size), size);
         }
     }
 
     #[test]
-    fn headings_are_inverse_and_rows_without_keys_are_not_pickable_text() {
-        assert!(is_heading(&row("Fighting Skills", "")));
-        assert!(!is_heading(&row("", "")));
-        assert!(!is_heading(&row("    Dagger [Basic]", "")));
-        assert!(!is_heading(&row("(Skill flagged by \"*\" ...)", "")));
-        assert!(!is_heading(&row("Dagger [Basic]", "a")));
-        let mut out = Vec::new();
-        let items = [row("Fighting Skills", ""), row("Dagger [Basic]", "a")];
-        draw_menu_items_at(&mut out, &items, &[], 0, (80, 24)).unwrap();
-        let text = String::from_utf8_lossy(&out);
+    fn headings_are_inverse_and_plain_lines_are_bare_text() {
+        let heading = MenuItem {
+            heading: true,
+            ..row("Fighting Skills", "")
+        };
+        let items = vec![heading, row("", ""), auto("Dagger [Basic]")];
+        let text = drawn(&window(items, MenuMode::Any, (80, 24)), (80, 24));
         assert!(text.contains("\x1b[7m"), "inverse before the heading");
         assert!(text.contains("a - Dagger [Basic]"));
+        assert_eq!(text.matches("\x1b[7m").count(), 1, "one heading");
     }
 
     #[test]
-    fn ticked_rows_show_a_plus() {
-        assert_eq!(menu_line(&row("ring", "b="), true), "b + ring");
-        assert_eq!(menu_line(&row("ring", "b="), false), "b - ring");
-        assert_eq!(
-            menu_line(&row("      * Dagger", ""), false),
-            "      * Dagger"
-        );
+    fn ticked_rows_show_c_marks() {
+        let ring = row("ring", "b=");
+        assert_eq!(menu_line(&ring, Some('b'), Some(0)), "b * ring");
+        assert_eq!(menu_line(&ring, Some('b'), Some(3)), "b # ring");
+        assert_eq!(menu_line(&ring, Some('b'), None), "b - ring");
+        let plain = row("      * Dagger", "");
+        assert_eq!(menu_line(&plain, None, None), "      * Dagger");
     }
 
     #[test]
-    fn unpickable_rows_that_are_not_headings_are_bare_text() {
-        let axe = row("      axe                [Unskilled]", "");
-        assert_eq!(menu_line(&axe, false), axe.text);
-        let dagger = row("  dagger             [Basic]", "a");
-        let (a, b) = (menu_line(&dagger, false), menu_line(&axe, false));
-        assert_eq!(a, "a -   dagger             [Basic]");
-        assert_eq!(a.find("dagger"), b.find("axe"));
-    }
-
-    #[test]
-    fn a_long_menu_draws_one_page_and_c_footer() {
-        let items: Vec<MenuItem> = (0..60)
-            .map(|i| {
-                row(
-                    &format!("item{i}"),
-                    &format!("{}", (b'a' + (i % 26) as u8) as char),
-                )
-            })
-            .collect();
-        let draw = |page| {
-            let mut out = Vec::new();
-            draw_menu_items_at(&mut out, &items, &[], page, (80, 24)).unwrap();
-            String::from_utf8_lossy(&out).into_owned()
-        };
-        let first = draw(0);
-        assert!(first.contains("item0") && first.contains("(1 of 3)"));
+    fn the_letters_start_again_on_each_page_and_the_footer_says_which() {
+        let items: Vec<MenuItem> = (0..60).map(|i| auto(&format!("item{i}"))).collect();
+        let mut w = window(items, MenuMode::Any, (80, 24));
+        let first = drawn(&w, (80, 24));
+        assert!(first.contains("a - item0") && first.contains("(1 of 3)"));
         assert!(!first.contains("item22 "));
-        let last = draw(2);
+        w.key('|');
+        let last = drawn(&w, (80, 24));
         assert!(last.contains("item59") && last.contains("(3 of 3)"));
-        assert!(!last.contains("item0 "));
-        assert_eq!(menu_footer(0, 1), "(end) ");
+        assert!(last.contains("a - item44"), "a again on the last page");
+        assert_eq!(menu_footer(None, Locale::En), "(end) ");
+        assert_eq!(menu_footer(None, Locale::Uk), "(кінець) ");
+        assert_eq!(menu_footer(Some((1, 2)), Locale::Uk), "(1 з 2)");
+    }
+
+    #[test]
+    fn a_full_page_takes_the_screen_below_the_top_line() {
+        let long: Vec<MenuItem> = (0..30).map(|i| auto(&format!("item{i}"))).collect();
+        let short: Vec<MenuItem> = (0..5).map(|i| auto(&format!("item{i}"))).collect();
+        let size = (80, 24);
+        let clears = |items| drawn(&window(items, MenuMode::Any, size), size).contains("\x1b[J");
+        assert!(clears(long));
+        assert!(!clears(short));
+    }
+
+    /// The text of what `draw_menu_items_at` printed, line by line (the escape
+    /// sequences cut out), each with the column it started at.
+    fn printed(out: &str) -> Vec<(usize, String)> {
+        let mut lines = Vec::new();
+        let (mut col, mut text) = (0, String::new());
+        let mut chars = out.chars().peekable();
+        while let Some(c) = chars.next() {
+            if c != '\x1b' {
+                text.push(c);
+                continue;
+            }
+            let seq: String =
+                std::iter::from_fn(|| chars.next_if(|c| !c.is_ascii_alphabetic())).collect();
+            let end = chars.next().unwrap();
+            if end == 'H' {
+                if !text.is_empty() {
+                    lines.push((col, std::mem::take(&mut text)));
+                }
+                let x: usize = seq
+                    .trim_start_matches('[')
+                    .split(';')
+                    .nth(1)
+                    .unwrap()
+                    .parse()
+                    .unwrap();
+                col = x - 1;
+            }
+        }
+        lines.push((col, text));
+        lines.retain(|(_, t)| !t.is_empty());
+        lines
+    }
+
+    #[test]
+    fn a_row_of_100_characters_is_cut_not_wrapped() {
+        for (text, name) in [("x".repeat(100), "en"), ("ї".repeat(100), "uk")] {
+            for size in [(80, 24), (120, 40)] {
+                let items = vec![auto(&text), auto("next row")];
+                let w = window(items, MenuMode::Any, size);
+                let out = drawn(&w, size);
+                let (ox, _) = crate::render::screen_offsets_for(size.0, size.1);
+                let lines = printed(&out);
+                for (col, line) in &lines {
+                    let frame_end = usize::from(ox) + 80;
+                    assert!(
+                        col + line.chars().count() <= frame_end,
+                        "{name} {size:?}: {col} {line:?}"
+                    );
+                }
+                assert!(lines.iter().any(|(_, l)| l.starts_with("a - ")
+                    && l.contains(&text[..text.char_indices().nth(10).unwrap().0])));
+                assert!(
+                    lines.iter().any(|(_, l)| l.starts_with("b - next row")),
+                    "{name} {size:?}: {lines:?}"
+                );
+                assert!(lines.iter().all(|(_, l)| l.chars().count() <= 80));
+            }
+        }
     }
 }

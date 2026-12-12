@@ -1,0 +1,13 @@
+; mksobj-all: every object type made by mksobj(id, TRUE, FALSE). One turn
+; passes before logging: on the first move may_generate_eroded is false and
+; mkbox_cnts empties every sack (mkobj.c:180, 324), so moves >= 2 here.
+@runs 3
+@timeout 120
+@cap 360
+setup
+key s
+probe
+log on
+run mksobj-all-dump
+log off
+probe

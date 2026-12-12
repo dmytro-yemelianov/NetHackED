@@ -1,14 +1,13 @@
 //! The hero's property effects at C's call sites (M3 S5): the regeneration
 //! and hunger terms the turn loop reads, the sleepy timeout, searching,
-//! teleportitis ([`tele`]), and what telepathy and warning let the hero
-//! sense.
+//! teleportitis ([`tele`]), and which monsters the hero sees, senses or is
+//! warned of.
 
 use nethacked_arena::{ActorRecord, ItemId};
-use nethacked_data::item_init::ItemInitProfile;
 use nethacked_data::props::intrinsic::TIMEOUT;
-use nethacked_data::{ItemKindId as K, Prop, WornMask};
+use nethacked_data::{objclass_of, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, BOLT_LIM};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
@@ -16,10 +15,6 @@ use crate::helpless::NoMoveMsg;
 use crate::world::{say, SimulationWorld};
 
 mod tele;
-
-/// C `BOLT_LIM` (hack.h): the range of a telepathy item is `BOLT_LIM *
-/// BOLT_LIM` per item.
-const BOLT_LIM: i64 = 8;
 
 /// C `WARNCOUNT - 1` (display.h): the highest warning level, `5`.
 const MAX_WARNING: u32 = 5;
@@ -36,8 +31,12 @@ fn dist2(a: Coord, b: Coord) -> i64 {
 
 impl SimulationWorld {
     /// C `obj->otyp` of `id`, if it is a known kind.
-    pub(crate) fn otyp(&self, id: impl Into<Option<ItemId>>) -> Option<K> {
-        let item = self.arena.items.get(id.into()?)?;
+    pub fn otyp(&self, id: impl Into<Option<ItemId>>) -> Option<K> {
+        self.otyp_of(self.arena.items.get(id.into()?)?)
+    }
+
+    /// C `obj->otyp` of a record at hand.
+    pub fn otyp_of(&self, item: &nethacked_arena::ItemRecord) -> Option<K> {
         resolve_item_def(item, &self.ruleset)?.id
     }
 
@@ -90,12 +89,7 @@ impl SimulationWorld {
         };
         let def = resolve_item_def(item, &self.ruleset);
         let otyp = def.and_then(|d| d.id);
-        let charged = def.is_some_and(|d| {
-            matches!(
-                d.initialization,
-                ItemInitProfile::Ring { charged: true, .. }
-            )
-        });
+        let charged = otyp.is_some_and(|o| objclass_of(o).charged);
         if otyp == Some(K::MEAT_RING) {
             return false;
         }
@@ -167,6 +161,20 @@ impl SimulationWorld {
         }
     }
 
+    /// C `canseemon(mon)`: the hero sees the monster with her eyes; what she
+    /// senses does not count. Not modelled: infravision (M6); a long worm's
+    /// tail, an invisible or a hidden monster (M5).
+    // C: display.h _canseemon
+    pub(crate) fn canseemon(&self, mon: &ActorRecord) -> bool {
+        self.compute_perception().0.contains(&mon.coord)
+    }
+
+    /// C `canspotmon(mon)`: the hero sees the monster or senses it.
+    // C: display.h canspotmon
+    pub(crate) fn canspotmon(&self, mon: &ActorRecord) -> bool {
+        self.canseemon(mon) || self.sensemon(mon)
+    }
+
     /// C `sensemon(mon)`: monster detection, or telepathy. Not modelled:
     /// being engulfed or underwater (M5, M6) and Warn_of_mon (M7).
     // C: display.h _sensemon
@@ -199,7 +207,7 @@ impl SimulationWorld {
         // not modelled: ETelepat & W_ART counting as one (artifacts, M7)
         match worn.0.count_ones() {
             0 => -1,
-            n => BOLT_LIM * BOLT_LIM * i64::from(n),
+            n => i64::from(BOLT_LIM * BOLT_LIM) * i64::from(n),
         }
     }
 

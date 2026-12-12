@@ -1,0 +1,12 @@
+; mksobj-all-move1: the same on the first move (moves is 1), where C makes
+; no erosion draw and every sack is empty. It pins the rule the other
+; traces avoid.
+@lua mksobj-all
+@timeout 120
+@cap 360
+setup
+probe
+log on
+run mksobj-all-dump
+log off
+probe

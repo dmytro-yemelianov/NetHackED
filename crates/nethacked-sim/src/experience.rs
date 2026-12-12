@@ -7,18 +7,15 @@ use nethacked_core::branch::exit_branch;
 use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE, FROMRACE, INTRINSIC};
 use nethacked_data::roles::{rank_of, role_stats, Advance, LevelAbility};
 use nethacked_data::Prop;
-use nethacked_data::RaceId;
+use nethacked_data::{RaceId, RoleId};
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchCoord, BranchId, Buc};
+use nethacked_types::{BranchCoord, BranchId, Buc, LARGEST_INT, MAXULEV};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::progress::{newuexp, MAXULEV};
+use crate::progress::newuexp;
 use crate::props::prop_named;
 use crate::world::{say, SimulationWorld};
-
-/// C `LARGEST_INT` (global.h).
-const LARGEST_INT: u64 = 32_767;
 
 /// C `SPELL_LEV_PW(1)` (spell.h).
 const SPELL_LEV_PW_1: u32 = 5;
@@ -35,7 +32,7 @@ impl SimulationWorld {
     pub fn hero_female(&self) -> bool {
         let female = self.arena.actors.get(self.player_id).and_then(|p| p.sex)
             == Some(nethacked_arena::ActorSex::Female);
-        female || self.role_name.eq_ignore_ascii_case("valkyrie")
+        female || self.role_is(RoleId::Valkyrie)
     }
 
     /// C `u_init_misc`: `newhp()` and `newpw()` at level 0 and the level-1
@@ -50,7 +47,7 @@ impl SimulationWorld {
         self.adjabil_into(0, 1, &mut Vec::new());
         // C u_init.c: the Monk learns her starting book's spell (ini_inv(
         // M_spell[rn2(90) / 30])); Rust has no such spell kind yet.
-        let monk = self.role_name.eq_ignore_ascii_case("monk");
+        let monk = self.role_is(RoleId::Monk);
         if !self.known_spells.is_empty() || monk {
             pw = pw.max(SPELL_LEV_PW_1);
         }
@@ -118,10 +115,12 @@ impl SimulationWorld {
                 (r.hirnd + c.hirnd, r.hifix + c.hifix)
             };
             let en = self.rn1((self.acurr(Attr::Wis) / 2 + rnd) as u32, fix);
-            match self.role_name.to_ascii_lowercase().as_str() {
-                "priest" | "wizard" => 2 * en,
-                "healer" | "knight" => (3 * en) / 2,
-                "barbarian" | "valkyrie" => (3 * en) / 4,
+            // C exper.c enermod; Priest is not an engine role (`RoleId`) yet
+            match self.role_id {
+                _ if self.role_named("Priest") => 2 * en,
+                Some(RoleId::Wizard) => 2 * en,
+                Some(RoleId::Healer | RoleId::Knight) => (3 * en) / 2,
+                Some(RoleId::Barbarian | RoleId::Valkyrie) => (3 * en) / 4,
                 _ => en,
             }
         };
@@ -348,7 +347,7 @@ impl SimulationWorld {
         let level = self.hero_level();
         let minexp = if level == 1 { 0 } else { newuexp(level - 1) };
         let (mut diff, mut factor) = (newuexp(level) - minexp, 1);
-        while diff >= LARGEST_INT {
+        while diff >= u64::from(LARGEST_INT) {
             (diff, factor) = (diff / 2, factor * 2);
         }
         let result = minexp + factor * u64::from(self.rn2(diff as u32));
@@ -412,7 +411,7 @@ impl SimulationWorld {
     }
 
     fn carries_real_amulet(&self) -> bool {
-        let items = self.arena.items_carried_by(self.player_id);
+        let items = self.invent();
         let mut items = items.iter().filter_map(|&id| self.arena.items.get(id));
         items.any(crate::actions::items::is_real_amulet)
     }

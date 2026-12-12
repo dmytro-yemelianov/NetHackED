@@ -4,19 +4,37 @@
 //! localized ontologies, UI strings, message formatters, and status descriptions.
 
 mod commands;
+mod counts;
+mod discoveries;
 mod ending;
 mod endpages;
 mod equipment;
+pub mod grammar;
 mod hero;
+mod identifying;
+mod invent;
+pub mod naming;
+pub use naming::NameWhat;
+pub mod objnam;
+mod pager;
+mod religion;
 mod status;
 mod weapon_prompts;
 mod weapons;
+mod wish;
 mod worn_menus;
 
+pub use counts::currency;
+pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
+pub use equipment::Fixture;
+pub use identifying::{GemGift, Reappears};
+pub use invent::Adjusted;
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
+pub use objnam::WornPhrase;
+pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
-pub use weapons::{mon_nam, BreakLine, ObjName, TossUpHead, WornPhrase};
+pub use weapons::{mon_nam, poor_pet, unseen_monster, BreakLine, GoldThanks, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
@@ -140,6 +158,8 @@ pub const ALL_KEYS: &[&str] = &[
     "help.conducts",
     "help.inventory",
     "help.lang",
+    "help.time",
+    "help.exp",
     "help.help",
     "help.ext",
 ];
@@ -277,6 +297,8 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "help.conducts" => "list voluntary challenges you have maintained",
             "help.inventory" => "Inventory",
             "help.lang" => "Language UK/EN",
+            "help.time" => "show or hide the turn counter in the status line",
+            "help.exp" => "show or hide the experience points in the status line",
             "help.help" => "This help",
             "help.ext" => "enter and perform an extended command",
             _ => key,
@@ -403,6 +425,8 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "help.conducts" => "показати добровільні обітниці, яких ви дотримуєтесь",
             "help.inventory" => "Інвентар",
             "help.lang" => "Мова UK/EN",
+            "help.time" => "показати чи сховати лічильник ходів у рядку стану",
+            "help.exp" => "показати чи сховати очки досвіду в рядку стану",
             "help.help" => "Ця довідка",
             "help.ext" => "ввести й виконати розширену команду",
             _ => key,
@@ -548,6 +572,22 @@ impl Messages {
         }
     }
 
+    /// C `process_menu_window`'s footer of a paged menu.
+    pub fn menu_page_footer(page: usize, pages: usize, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("({page} of {pages})"),
+            Locale::Uk => format!("({page} з {pages})"),
+        }
+    }
+
+    /// C `process_menu_window`'s footer of the last or only page.
+    pub fn menu_end_footer(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "(end) ",
+            Locale::Uk => "(кінець) ",
+        }
+    }
+
     pub fn tui_hit(damage: u32, lethal: bool, locale: Locale) -> String {
         match locale {
             Locale::En => format!(
@@ -590,14 +630,6 @@ impl Messages {
         match locale {
             Locale::En => format!("{attacker} misses {target}."),
             Locale::Uk => format!("{attacker} промахується повз {target}."),
-        }
-    }
-
-    pub fn killed(target: &str, locale: Locale) -> String {
-        let target = tn(target, locale);
-        match locale {
-            Locale::En => format!("{target} is killed!"),
-            Locale::Uk => format!("{target} гине!"),
         }
     }
 
@@ -766,25 +798,6 @@ impl Messages {
         }
     }
 
-    pub fn wish_granted(item_name: &str, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        match locale {
-            Locale::En => {
-                format!("A {item_name} miraculously drops from the heavens at your feet!")
-            }
-            Locale::Uk => {
-                format!("Дивовижним чином {item_name} падає з небес просто до ваших ніг!")
-            }
-        }
-    }
-
-    pub fn wish_empty(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The wand of wishing is empty! Nothing happens.",
-            Locale::Uk => "Жезл бажань порожній! Нічого не відбувається.",
-        }
-    }
-
     pub fn holy_water_consecrated(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "A flash of divine light consecrates your water into Holy Water!",
@@ -865,14 +878,6 @@ impl Messages {
         match locale {
             Locale::En => format!("You sacrifice the {item_name}. An aura of divine light envelops the altar. You feel favored by your god (Favor: {favor}, +1 Max HP)!"),
             Locale::Uk => format!("Ви приносите в жертву {item_name}. Аура божественного сяйва огортає вівтар. Ви відчуваєте милість свого бога (Милість: {favor}, +1 Макс Здоров'я)!"),
-        }
-    }
-
-    pub fn divine_crowning(gift: &str, locale: Locale) -> String {
-        let gift = tn(gift, locale);
-        match locale {
-            Locale::En => format!("A thunderous celestial horn sounds! Your deity crowns you their champion and gifts you {gift}!"),
-            Locale::Uk => format!("Лунає громовий небесний ріг! Ваше божество вінчає вас своїм чемпіоном і дарує {gift}!"),
         }
     }
 
@@ -1041,27 +1046,6 @@ impl Messages {
         }
     }
 
-    pub fn djinni_wishing(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A majestic Djinni appears in a cloud of fragrant smoke! 'I am in your debt. Speak thy wish!'",
-            Locale::Uk => "Величний Джин з'являється у хмарі запашного диму! 'Я твій боржник. Назви своє бажання!'",
-        }
-    }
-
-    pub fn djinni_peaceful(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A friendly Djinni emerges from the lamp, bows graciously, and vanishes into the ether.",
-            Locale::Uk => "Дружній Джин виходить із лампи, ґречно вклоняється і розчиняється в ефірі.",
-        }
-    }
-
-    pub fn djinni_hostile(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "An enraged Djinni bursts forth from the cursed lamp! 'Who dares disturb my eternal slumber?!'",
-            Locale::Uk => "Оскаженілий Джин виривається з проклятої лампи! 'Хто посмів порушити мій вічний спокій?!'",
-        }
-    }
-
     pub fn lamp_smoke(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "A small puff of smoke curls up from the lamp, but nothing happens.",
@@ -1073,16 +1057,15 @@ impl Messages {
         item_name: &str,
         sell_price: u32,
         buy_price: u32,
-        base: u32,
         locale: Locale,
     ) -> String {
         let item_name = tn(item_name, locale);
         match locale {
             Locale::En => format!(
-                "The shopkeeper appraises your {item_name}: 'I'll give you {sell_price} zm for it, or sell it for {buy_price} zm.' (Base value: ~{base} zm)"
+                "The shopkeeper appraises your {item_name}: 'I'll give you {sell_price} zm for it, or sell it for {buy_price} zm.'"
             ),
             Locale::Uk => format!(
-                "Крамар оцінює ваш {item_name}: 'Я можу дати вам {sell_price} зм, або продати за {buy_price} зм.' (Базова вартість: ~{base} зм)"
+                "Крамар оцінює ваш {item_name}: 'Я можу дати вам {sell_price} зм, або продати за {buy_price} зм.'"
             ),
         }
     }
@@ -1216,22 +1199,24 @@ impl Messages {
     }
 
     pub fn not_enough_gold(due: u32, gold: u32, locale: Locale) -> String {
+        let zm = currency(due, locale);
         match locale {
             Locale::En => {
-                format!("You don't have enough gold! You owe {due} zorkmids but only have {gold}.")
+                format!("You don't have enough gold! You owe {due} {zm} but only have {gold}.")
             }
             Locale::Uk => {
-                format!("У вас недостатньо золота! Ви винні {due} зоркмідів, а маєте лише {gold}.")
+                format!("У вас недостатньо золота! Ви винні {due} {zm}, а маєте лише {gold}.")
             }
         }
     }
 
     pub fn pay_shopkeeper(paid: u32, locale: Locale) -> String {
+        let zm = currency(paid, locale);
         match locale {
             Locale::En => {
-                format!("You pay the shopkeeper {paid} zorkmids. 'Thank you for your business!'")
+                format!("You pay the shopkeeper {paid} {zm}. 'Thank you for your business!'")
             }
-            Locale::Uk => format!("Ви платите крамарю {paid} зоркмідів. 'Дякую за покупку!'"),
+            Locale::Uk => format!("Ви платите крамарю {paid} {zm}. 'Дякую за покупку!'"),
         }
     }
 
@@ -1561,7 +1546,7 @@ impl Messages {
         }
     }
 
-    pub fn descend_deeper(depth: usize, locale: Locale) -> String {
+    pub fn descend_deeper(depth: i32, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You descend deeper into dungeon level {depth}."),
             Locale::Uk => format!("Ви спускаєтеся глибше на рівень підземелля {depth}."),
@@ -1591,7 +1576,7 @@ impl Messages {
         }
     }
 
-    pub fn ascend_to_level(depth: usize, locale: Locale) -> String {
+    pub fn ascend_to_level(depth: i32, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You ascend to dungeon level {depth}."),
             Locale::Uk => format!("Ви піднімаєтеся на рівень підземелля {depth}."),
@@ -1754,9 +1739,10 @@ impl Messages {
 
     /// C `objnam.c doname` suffix of unpaid shop goods.
     pub fn unpaid_cost(cost: u32, locale: Locale) -> String {
+        let zm = currency(cost, locale);
         match locale {
-            Locale::En => format!(" (unpaid, {cost} zorkmids)"),
-            Locale::Uk => format!(" (не оплачено, {cost} золотих)"),
+            Locale::En => format!(" (unpaid, {cost} {zm})"),
+            Locale::Uk => format!(" (не оплачено, {cost} {zm})"),
         }
     }
 }
@@ -2005,33 +1991,7 @@ fn surface_uk(surface: &str) -> &'static str {
 
 /// C `objnam.c an`: `s` after "a " or "an ", or bare where C uses none.
 pub fn an(s: &str) -> String {
-    let lower = s.to_ascii_lowercase();
-    let mut chars = lower.chars();
-    let c0 = chars.next().unwrap_or(' ');
-    let c1 = chars.next();
-    let starts = |p: &str| lower.starts_with(p);
-    let article = if c1.is_none() || c1 == Some(' ') {
-        if "aefhilmnosx".contains(c0) {
-            "an "
-        } else {
-            "a "
-        }
-    } else if starts("the ") || ["molten lava", "iron bars", "ice"].contains(&lower.as_str()) {
-        ""
-    } else {
-        let vowel = |c: char| "aeiou".contains(c);
-        let one = starts("one") && lower[3..].chars().next().is_none_or(|c| "-_ ".contains(c));
-        let long_u = ["eu", "uke", "ukulele", "unicorn", "uranium", "useful"]
-            .iter()
-            .any(|p| starts(p));
-        let x = c0 == 'x' && !c1.is_some_and(vowel);
-        if (vowel(c0) && !one && !long_u) || x {
-            "an "
-        } else {
-            "a "
-        }
-    };
-    format!("{article}{s}")
+    grammar::an(s)
 }
 
 /// C `hacklib.c ing_suffix`: the gerund of a verb ("zap" -> "zapping",
@@ -2060,54 +2020,9 @@ pub fn ing_suffix(verb: &str) -> String {
     format!("{out}ing{onoff}")
 }
 
-/// C `objnam.c singplur_compound`: where the first compound starts ("amulet
-/// versus poison", "lurker above"), matched as C does, ignoring case.
-fn compound_at(s: &str) -> Option<usize> {
-    const COMPOUNDS: [&str; 17] = [
-        " of ",
-        " labeled ",
-        " called ",
-        " named ",
-        " above",
-        " versus ",
-        " from ",
-        " in ",
-        " on ",
-        " a la ",
-        " with",
-        " de ",
-        " d'",
-        " du ",
-        " au ",
-        "-in-",
-        "-at-",
-    ];
-    let lower = s.to_ascii_lowercase();
-    lower
-        .char_indices()
-        .filter(|&(_, c)| c == ' ' || c == '-')
-        .map(|(i, _)| i)
-        .find(|&i| COMPOUNDS.iter().any(|c| lower[i..].starts_with(c)))
-}
-
-/// C `objnam.c makeplural`, its regular cases: the head before a compound
-/// (C `singplur_compound`) takes "es" after s, x, z, ch or sh, "ies" for a
-/// consonant and y, else "s".
+/// C `objnam.c makeplural`: the plural of a name ("knives", "amulets of ESP").
 pub fn makeplural(s: &str) -> String {
-    let (head, tail) = compound_at(s).map_or((s, ""), |i| s.split_at(i));
-    let consonant_y =
-        head.ends_with('y') && !head[..head.len() - 1].ends_with(|c: char| "aeiou".contains(c));
-    let plural = if ["s", "x", "z", "ch", "sh"]
-        .iter()
-        .any(|e| head.ends_with(e))
-    {
-        format!("{head}es")
-    } else if consonant_y {
-        format!("{}ies", &head[..head.len() - 1])
-    } else {
-        format!("{head}s")
-    };
-    format!("{plural}{tail}")
+    grammar::makeplural(s)
 }
 
 /// Ukrainian look explanations (`data/symbols.uk.tsv`).
@@ -2310,6 +2225,9 @@ fn monster_uk_from_table(name: &str) -> Option<&'static str> {
 
 /// Ukrainian names of the NetHack 5.0 object kinds and artifacts.
 static OBJECTS_UK_TSV: &str = include_str!("../data/objects.uk.tsv");
+
+/// Ukrainian names of the spells (`data/spells.uk.tsv`), in the nominative.
+static SPELLS_UK_TSV: &str = include_str!("../data/spells.uk.tsv");
 
 /// Look up `name` in an `english<TAB>ukrainian` table (`#` lines are comments).
 fn uk_from_table(table: &'static str, name: &str) -> Option<&'static str> {

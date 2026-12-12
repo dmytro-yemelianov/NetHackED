@@ -1,0 +1,38 @@
+# Ukrainian looks of NetHack 5.0 weapons (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. The whole name. A polearm is "древкова зброя", a poleaxe "сокира на древку".
+angled poleaxe	кутова сокира на древку
+bamboo arrow	бамбукова стріла
+beaked polearm	древкова зброя з дзьобом
+broad pick	широка кирка
+broad short sword	широкий короткий меч
+crude arrow	груба стріла
+crude bow	грубий лук
+crude dagger	грубий кинджал
+crude short sword	грубий короткий меч
+crude spear	грубий спис
+curved sword	вигнутий меч
+double-headed axe	сокира з двома лезами
+forked polearm	розвильчаста древкова зброя
+hilted polearm	древкова зброя з руків'ям
+hooked polearm	гачкувата древкова зброя
+long bow	довгий лук
+long poleaxe	довга сокира на древку
+long samurai sword	довгий самурайський меч
+pole cleaver	тесак на древку
+pole sickle	серп на древку
+pronged polearm	древкова зброя із зубцями
+pruning hook	садовий гак
+runed arrow	рунічна стріла
+runed bow	рунічний лук
+runed broadsword	рунічний палаш
+runed dagger	рунічний кинджал
+runed short sword	рунічний короткий меч
+runed spear	рунічний спис
+samurai sword	самурайський меч
+single-edged polearm	однолезова древкова зброя
+staff	посох
+stout spear	міцний спис
+thonged club	кийок з ремінцем
+throwing spear	спис для метання
+throwing star	метальна зірка
+vulgar polearm	проста древкова зброя

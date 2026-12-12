@@ -121,7 +121,7 @@ impl SimulationWorld {
     /// off), and armor being put on comes off.
     // C: do_wear.c stop_donning
     pub(crate) fn stop_donning(&mut self, stolenobj: Option<ItemId>, events: &mut Vec<GameEvent>) {
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let Some(otmp) = carried.into_iter().find(|o| {
             self.worn.owornmask(*o).intersects(WornMask::W_ARMOR) && self.worn.donning(*o)
         }) else {
@@ -135,7 +135,7 @@ impl SimulationWorld {
             putting_on,
         });
         let buf = if putting_on || Some(otmp) != stolenobj {
-            Messages::stop_donning(putting_on, &self.the_xname(otmp), self.locale)
+            Messages::stop_donning(putting_on, &self.thesimpleoname(otmp), self.locale)
         } else {
             // C result = -gm.multi, 0 once cancel_don cleared it
             String::new()
@@ -157,6 +157,8 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let loc = self.locale;
+        // doname (steal.c:302)
+        self.observe_for_name(obj);
         let objbuf = Messages::stolen_worn_name(&self.doname(obj), loc);
         let mask = self.worn.owornmask(obj);
         let weapon = mask.intersects(WornMask::W_WEAPONS);

@@ -106,14 +106,13 @@ pub(crate) fn finalize_working<'a>(
     if object.enchantment >= 0 {
         return Ok(None);
     }
-    let quantity = object.quantity;
-    let name = match &object.definition {
-        Some(identity) => ruleset.item_for_definition(identity),
-        None => ruleset.item(&object.name),
-    }
-    .ok_or(BillError::InvalidDefinition)?
-    .name
-    .clone();
+    let noun =
+        super::wand_legacy::definition_noun(ruleset, object).ok_or(BillError::InvalidDefinition)?;
+    let turn = if object.quantity == 1 {
+        "turns"
+    } else {
+        "turn"
+    };
     let (base, receipt) = bill_ledger(
         target,
         unpaid,
@@ -129,17 +128,8 @@ pub(crate) fn finalize_working<'a>(
         return Err(BillError::LifecycleReferencesPresent);
     }
     let prepared = prepare_disposal(target, object, base, receipt)?;
-    // zap.c:2678 `Tobjnam(obj, "turn")`: canonical definition name, C
-    // makeplural on the leading noun of an " of " compound. English only.
-    let text = if quantity == 1 {
-        format!("The {name} turns to dust.")
-    } else {
-        let plural = match name.split_once(" of ") {
-            Some((head, tail)) => format!("{head}s of {tail}"),
-            None => format!("{name}s"),
-        };
-        format!("The {plural} turn to dust.")
-    };
+    // zap.c:2678 `Tobjnam(obj, "turn")`
+    let text = format!("The {noun} {turn} to dust.");
     events.push(crate::GameEvent::LogMessage { text });
     BorrowedLifetime {
         player,
@@ -259,6 +249,7 @@ mod tests {
 
     fn fixture() -> SimulationWorld {
         let mut world = SimulationWorld::new_with_character(33, CharacterConfig::default());
+        world.set_oc_name_known(ItemKindId::WAN_FIRE, true);
         world.setworn(None, crate::worn::ALL_WORN);
         world.arena.items.clear();
         world.unpaid_items.clear();
@@ -277,7 +268,9 @@ mod tests {
             .unwrap();
         object.quantity = quantity;
         object.enchantment = charges;
-        world.arena.items.insert(object)
+        let id = world.arena.items.insert(object);
+        world.xname_observe(id); // the hero has seen it
+        id
     }
     fn attach(world: &mut SimulationWorld, target: ItemId, other: ItemId) {
         world.set_uwep(Some(target));

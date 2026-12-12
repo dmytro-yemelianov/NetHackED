@@ -5,22 +5,21 @@ use nethacked_core::skills::{can_advance, could_advance, peaked_skill};
 use nethacked_data::RoleId;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Skill, SkillTree};
+use nethacked_types::{Skill, SkillTree, MAXULEV};
 
 use super::Arm;
-use crate::command::{inventory_letter, refuse, Answer, MenuItem, MenuMode, Plan, Prompt};
-use crate::command::{PromptKind, Reply};
+use crate::command::{MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::getobj::Answers;
+use crate::menus::{auto_line, heading, line, MenuAsk};
 use crate::session::AgentSession;
-
-/// C `MAXULEV`.
-const MAXULEV: u32 = 30;
 
 /// One line of C's skill list: a heading, a legend or a skill's row; the
 /// skill is set on a row a pick advances.
 pub(crate) struct SkillLine {
     pub(crate) text: String,
     pub(crate) skill: Option<Skill>,
+    /// C `add_menu_heading`: a range's name, nothing else.
+    pub(crate) heading: bool,
 }
 
 impl AgentSession {
@@ -38,41 +37,27 @@ impl AgentSession {
         let to_advance = shown().filter(|s| can_advance(tree, *s)).count();
         let lines = enhance_lines(w);
         let title = Messages::enhance_menu_title(to_advance > 0, loc).to_string();
-        let answer = answers.take();
         if to_advance == 0 {
-            return match answer {
+            return match answers.take() {
                 Some(_) => Ok(Plan::Show(Vec::new())),
                 None => Err(ask(title, page(lines))),
             };
         }
-        let mut letters = (0..).map(inventory_letter);
-        let items: Vec<MenuItem> = lines
-            .iter()
-            .map(|l| MenuItem {
-                text: l.text.clone(),
-                keys: match l.skill {
-                    Some(_) => letters.next().map(String::from).unwrap_or_default(),
-                    None => String::new(),
-                },
-            })
-            .collect();
-        match answer {
-            None => Err(ask(
-                title,
-                PromptKind::Menu {
-                    items,
-                    mode: MenuMode::One,
-                },
-            )),
-            Some(Answer::Menu(picks)) => match picks.first().and_then(|i| lines.get(*i)) {
-                Some(SkillLine {
-                    skill: Some(skill), ..
-                }) => Ok(Plan::Act(ActionAst::Enhance(*skill))),
-                _ => Ok(Plan::Show(Vec::new())),
-            },
-            Some(Answer::Cancel) => Ok(Plan::Show(Vec::new())),
-            Some(_) => Err(refuse("")),
-        }
+        let rows = lines.into_iter().map(|l| match l.skill {
+            Some(_) => (l.skill, auto_line(l.text, None)),
+            None if l.heading => (None, heading(l.text)),
+            None => (None, line(l.text, "")),
+        });
+        let ask = MenuAsk {
+            id: "enhance",
+            title,
+            how: MenuMode::One,
+        };
+        let picked = ask.select(rows.collect(), answers)?.unwrap_or_default();
+        Ok(match picked.first() {
+            Some((skill, _)) => Plan::Act(ActionAst::Enhance(*skill)),
+            None => Plan::Show(Vec::new()),
+        })
     }
 }
 
@@ -105,7 +90,11 @@ fn enhance_lines(w: &SimulationWorld) -> Vec<SkillLine> {
     let maxxed = shown()
         .filter(|s| flagged(s) && peaked_skill(tree, *s))
         .count();
-    let text = |text: String| SkillLine { text, skill: None };
+    let text = |text: String| SkillLine {
+        text,
+        skill: None,
+        heading: false,
+    };
     let mut lines = Vec::new();
     if eventually > 0 {
         let level = w.arena.actors.get(w.player_id).map_or(1, |p| p.level);
@@ -143,6 +132,7 @@ pub(crate) fn skill_lines(w: &SimulationWorld, selectable: bool) -> Vec<SkillLin
         lines.push(SkillLine {
             text: Messages::skill_range(pass, loc).into(),
             skill: None,
+            heading: true,
         });
         for skill in range.iter().copied().filter(|s| !tree.restricted(*s)) {
             let advance = selectable && can_advance(tree, skill);
@@ -151,6 +141,7 @@ pub(crate) fn skill_lines(w: &SimulationWorld, selectable: bool) -> Vec<SkillLin
             lines.push(SkillLine {
                 text: Messages::skill_row(prefix, name(skill), longest, level),
                 skill: advance.then_some(skill),
+                heading: false,
             });
         }
     }

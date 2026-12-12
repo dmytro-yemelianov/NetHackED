@@ -271,7 +271,6 @@ pub fn vanilla_pack_files() -> PackFiles {
                 oprop: i.oprop,
                 clear_worn_property: i.oprop.is_none(),
                 armor: i.armor.clone().map(Some),
-                initialization: Some(i.initialization),
                 generation_weight: Some(i.generation_weight),
                 unique: Some(i.unique),
             })

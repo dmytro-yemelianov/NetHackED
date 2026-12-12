@@ -4,13 +4,11 @@
 
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_types::LARGEST_INT;
 
 use crate::command::{refuse, Answer, Command, Reply};
 use crate::ending::game_over;
 use crate::session::AgentSession;
-
-/// C `parse`'s cap: `get_count(NULL, '\0', LARGEST_INT, ...)`.
-const LARGEST_INT: u32 = 32767;
 
 impl AgentSession {
     /// One digit of the count; no time passes. C echoes "Count: N" from the

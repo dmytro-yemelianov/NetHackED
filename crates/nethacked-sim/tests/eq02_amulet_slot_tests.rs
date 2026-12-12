@@ -49,6 +49,8 @@ fn world() -> SimulationWorld {
     sim.scheduler.monster_speed = 0;
     sim.scheduler.monster_energy = 0;
     sim.rng = ChaCha8Rng::seed_from_u64(7);
+    // a test of the slot, not of names: every type is known
+    sim.discover_all();
     sim
 }
 fn add(sim: &mut SimulationWorld, kind: ItemKindId) -> ItemId {
@@ -187,12 +189,20 @@ fn ast(w: &SimulationWorld, step: Step) -> ActionAst {
 /// C's line: `on_msg` (`prinv`, "a - an amulet of life saving (being
 /// worn).") or `Amulet_off`'s `off_msg` ("You were wearing ...").
 fn dressed(sim: &SimulationWorld, item: ItemId, putting_on: bool) -> Vec<GameEvent> {
-    let name = &sim.arena.items[item].name;
+    // a staged object is wholly known
+    let item_ref = &sim.arena.items[item];
+    let name = &item_ref.name;
+    let buc = match item_ref.buc {
+        _ if name == "Amulet of Yendor" => "the",
+        Buc::Blessed => "a blessed",
+        Buc::Uncursed => "an uncursed",
+        Buc::Cursed => "a cursed",
+    };
     let text = if putting_on {
         let letter = (b'a' + index(sim, item) as u8) as char;
-        format!("{letter} - an {name} (being worn).")
+        format!("{letter} - {buc} {name} (being worn).")
     } else {
-        format!("You were wearing an {name}.")
+        format!("You were wearing {buc} {name}.")
     };
     log(&text)
 }

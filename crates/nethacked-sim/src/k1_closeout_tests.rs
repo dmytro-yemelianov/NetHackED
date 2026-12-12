@@ -405,3 +405,54 @@ fn rec_breath(w: &SimulationWorld, id: ActorId) -> Attack {
         .find(|a| a.at == AttackType::Breath)
         .expect("breath")
 }
+
+/// C mondata.h touch_petrifies: the polymorphed hero is a cockatrice by
+/// species, whatever the pack calls it.
+#[test]
+fn a_cockatrice_formed_hero_is_petrifying_by_species_not_by_name() {
+    use nethacked_types::PolymorphForm;
+    let mut w = world();
+    let form = |id: MonsterSpeciesId| PolymorphForm {
+        monster_id: usize::from(id.0),
+        hp: 30,
+        max_hp: 30,
+        duration: 100,
+    };
+    w.hero.polymorph = Some(form(MonsterSpeciesId::COCKATRICE));
+    for d in &mut std::sync::Arc::make_mut(&mut w.ruleset).monsters {
+        if d.id == Some(MonsterSpeciesId::COCKATRICE) {
+            d.name = "basilisk".into();
+        }
+    }
+    assert!(w.hero_touch_petrifies());
+    w.hero.polymorph = Some(form(MonsterSpeciesId::GOBLIN));
+    for d in &mut std::sync::Arc::make_mut(&mut w.ruleset).monsters {
+        if d.id == Some(MonsterSpeciesId::GOBLIN) {
+            d.name = "cockatrice".into();
+        }
+    }
+    assert!(!w.hero_touch_petrifies());
+    w.hero.polymorph = None;
+    assert!(!w.hero_touch_petrifies());
+}
+
+/// C potion.c strange_feeling: a Wizard is a beginner until 1000 points
+/// (Role_if(PM_WIZARD)), by the id of the role, not its name.
+#[test]
+fn a_wizard_is_a_beginner_by_role_id_not_by_name() {
+    let say_it = |role: RoleId, name: &str| {
+        let mut w = world();
+        w.role_id = Some(role);
+        w.role_name = name.into();
+        w.progress.urexp = 1500;
+        let item = w
+            .ruleset
+            .create_item_record_by_id(ItemKindId::SCR_LIGHT, ItemLocation::Limbo, Buc::Uncursed)
+            .unwrap();
+        let mut events = Vec::new();
+        w.strange_feeling(&item, "it says this", &mut events);
+        lines(&events)
+    };
+    assert_eq!(say_it(RoleId::Wizard, "someone"), ["it says this"]);
+    assert_ne!(say_it(RoleId::Valkyrie, "Wizard"), ["it says this"]);
+}

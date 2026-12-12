@@ -8,13 +8,14 @@ use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation, ItemRecord};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::{MonsterSpeciesId, Prop, RaceId};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop, RaceId};
+use nethacked_i18n::objnam::{self, Cxn};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, ItemClass};
+use nethacked_types::{Buc, ItemClass, Locale};
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
-use crate::object_timers::ObjectTimerTarget;
+use crate::invent::INVLET_BASIC;
 use crate::occupation::Occupation;
 use crate::world::{say, SimulationWorld};
 
@@ -24,8 +25,6 @@ use crate::world::{say, SimulationWorld};
 pub struct Victual {
     /// C `piece`: the food.
     pub piece: Option<ItemId>,
-    /// C `piece->oeaten`: the nutrition left in it.
-    pub oeaten: u32,
     /// C `reqtime`: the bites the meal takes.
     pub reqtime: u32,
     /// C `usedtime`: the bites taken.
@@ -41,8 +40,6 @@ pub struct Victual {
     pub fullwarn: bool,
     /// C `gn.nomovemsg` from `lesshungry`: "You're finally finished."
     pub finally: bool,
-    /// Food an earlier meal left partly eaten, with its C `oeaten`.
-    pub leftovers: Vec<(ItemId, u32)>,
 }
 
 impl SimulationWorld {
@@ -51,7 +48,7 @@ impl SimulationWorld {
     // C: eat.c doeat
     pub(crate) fn doeat(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let found = carried
             .get(idx)
             .and_then(|&id| Some((id, self.arena.items.get(id)?)));
@@ -80,12 +77,22 @@ impl SimulationWorld {
     // C: eat.c doeat
     fn begin_meal(&mut self, id: ItemId, item: &ItemRecord, events: &mut Vec<GameEvent>) {
         let (delay, base) = self.food_delay_and_nutrition(item);
-        let left = self.take_leftover(id);
-        let oeaten = left.unwrap_or(base);
+        let already_partly_eaten = item.obj.oeaten != 0;
+        let id = self.touchfood(id, base, events);
         self.corpse_prefix(item, events);
-        if left.is_none() && !is_corpse(item) {
+        // not modelled: rottenfood (M7)
+        if self.is_corpse(item) {
+            // C eatcorpse has its own lines
+        } else if already_partly_eaten {
+            let food = self.doname(id);
+            say(
+                events,
+                &Messages::begin_eating(delay == 1, &food, self.locale),
+            );
+        } else {
             self.fprefx(item, events);
         }
+        let oeaten = self.arena.items[id].obj.oeaten;
         let reqtime = if base == 0 {
             0
         } else {
@@ -96,17 +103,48 @@ impl SimulationWorld {
             (r, o) if o >= r => -((o / r) as i32),
             (r, o) => (r % o) as i32,
         };
-        let leftovers = std::mem::take(&mut self.moveloop.victual.leftovers);
-        let piece = Some(id);
         self.moveloop.victual = Victual {
-            piece,
-            oeaten,
+            piece: Some(id),
             reqtime,
             nmod,
-            leftovers,
             ..Victual::default()
         };
-        self.start_eating(left.is_some(), events);
+        self.start_eating(already_partly_eaten, events);
+    }
+
+    /// C `touchfood`: one of a stack is split off, and untouched food gets
+    /// its whole nutrition, `full`, as what is left of it. The piece goes back
+    /// into the pack under a letter of its own, or to the floor when every
+    /// letter is taken. Not modelled: `costly_alteration` (M5).
+    // C: eat.c touchfood
+    fn touchfood(&mut self, otmp: ItemId, full: u32, events: &mut Vec<GameEvent>) -> ItemId {
+        let stack = self.arena.items[otmp].quantity > 1;
+        let piece = if stack { self.splitobj(otmp, 1) } else { otmp };
+        let oeaten = &mut self.arena.items[piece].obj.oeaten;
+        if *oeaten == 0 {
+            *oeaten = full;
+        }
+        // food that was no stack would only leave its place and take it again
+        if stack {
+            self.freeinv(piece);
+            if self.inv_cnt(false) >= INVLET_BASIC {
+                self.dropy(piece, events);
+            } else {
+                self.addinv_nomerge(piece, events);
+            }
+        }
+        piece
+    }
+
+    /// C `recalc_wt`: the weight of what is left of the food. Food the
+    /// catalogue does not know keeps the weight it has.
+    // C: eat.c recalc_wt
+    fn recalc_wt(&mut self) {
+        let piece = self.moveloop.victual.piece;
+        let piece = piece.filter(|p| self.arena.items.contains_key(*p));
+        if let Some(piece) = piece.filter(|p| self.obj_nutrition(*p) > 0) {
+            self.set_own_weight(piece);
+        }
     }
 
     /// C `oc_delay` and `obj_nutrition`; for a corpse `3 + (cwt >> 6)` and
@@ -118,8 +156,6 @@ impl SimulationWorld {
         }
         match self.ruleset.item(&item.name) {
             Some(def) if def.nutrition > 0 => (def.oc_delay, def.nutrition),
-            _ if item.name.contains("ration") => (1, 800),
-            _ if item.name.contains("apple") => (1, 50),
             _ => (1, 400),
         }
     }
@@ -135,25 +171,28 @@ impl SimulationWorld {
         }
     }
 
-    /// C `food_xname` without the article: a corpse is named by its species.
-    fn food_name(&self, item: &ItemRecord) -> String {
-        match self.corpse_def(item) {
-            Some(m) => format!("{} corpse", m.name),
-            None => item.name.clone(),
+    /// C `food_xname(food, the_pfx)`: `[the(] singular(food, xname) [)]`. A
+    /// corpse is named by `corpse_xname`, one of the stack; any other food by
+    /// `xname`, which observes it. A Ukrainian name takes no article.
+    // C: eat.c food_xname
+    fn food_xname(&mut self, id: ItemId, the_pfx: bool) -> String {
+        let is_corpse = self.otyp(id) == Some(K::CORPSE);
+        let result = if is_corpse {
+            let cxn = Cxn {
+                singular: true,
+                pfx_the: the_pfx,
+                ..Cxn::default()
+            };
+            self.corpse_xname(id, "", cxn)
+        } else {
+            self.observe_for_name(id);
+            let view = self.obj_view(id);
+            objnam::singular(&view, &objnam::xname, self.locale)
+        };
+        match (the_pfx, self.locale) {
+            (true, Locale::En) => nethacked_i18n::grammar::the(&result),
+            _ => result,
         }
-    }
-
-    /// The piece C would find partly eaten: the last meal's piece is kept
-    /// with what it has left, then `id`'s own leftover is taken.
-    fn take_leftover(&mut self, id: ItemId) -> Option<u32> {
-        let v = &mut self.moveloop.victual;
-        if let Some(old) = v.piece.take() {
-            v.leftovers.push((old, v.oeaten));
-        }
-        v.leftovers
-            .retain(|(p, _)| self.arena.items.contains_key(*p));
-        let at = v.leftovers.iter().position(|&(p, _)| p == id)?;
-        Some(v.leftovers.swap_remove(at).1)
     }
 
     /// C `start_eating`: the first bite; the meal ends at once when it takes
@@ -168,7 +207,9 @@ impl SimulationWorld {
         if v.usedtime >= v.reqtime {
             let message = v.reqtime > 1 || already_partly_eaten;
             self.done_eating(message, events);
-        } else if let Some(food) = self.victual_item().map(|it| self.food_name(it)) {
+        } else if let Some(piece) = self.moveloop.victual.piece {
+            // C `eatfood`'s occupation text, start_eating (eat.c:2072)
+            let food = self.food_xname(piece, true);
             self.moveloop.occupation = Some(Occupation::Eating(food));
         }
     }
@@ -185,7 +226,9 @@ impl SimulationWorld {
     // C: eat.c eatfood
     pub(crate) fn eatfood(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let hero = ItemLocation::CarriedBy(self.player_id);
-        if !self.victual_item().is_some_and(|it| it.location == hero) {
+        let here = ItemLocation::Floor(self.hero_coord());
+        let held = |it: &ItemRecord| it.location == hero || it.location == here;
+        if !self.victual_item().is_some_and(held) {
             self.do_reset_eat(events);
             return false;
         }
@@ -219,6 +262,7 @@ impl SimulationWorld {
             self.lesshungry(1, events);
             self.consume_oeaten(1);
         }
+        self.recalc_wt();
     }
 
     /// C `adj_victual_nutrition`: elves get more from lembas, orcs less,
@@ -226,11 +270,11 @@ impl SimulationWorld {
     // C: eat.c adj_victual_nutrition
     fn adj_victual_nutrition(&self) -> i32 {
         let mut nut = -self.moveloop.victual.nmod;
-        let name = self.victual_item().map_or("", |it| it.name.as_str());
-        match (name, self.hero_race) {
-            ("lembas wafer", RaceId::Elf) => nut += (nut + 2) / 4,
-            ("lembas wafer", RaceId::Orc) => nut -= (nut + 2) / 4,
-            ("cram ration", RaceId::Dwarf) => nut += (nut + 3) / 6,
+        let kind = self.victual_item().and_then(|it| self.otyp_of(it));
+        match (kind, self.hero_race) {
+            (Some(K::LEMBAS_WAFER), RaceId::Elf) => nut += (nut + 2) / 4,
+            (Some(K::LEMBAS_WAFER), RaceId::Orc) => nut -= (nut + 2) / 4,
+            (Some(K::CRAM_RATION), RaceId::Dwarf) => nut += (nut + 3) / 6,
             _ => {}
         }
         nut.max(1)
@@ -241,9 +285,12 @@ impl SimulationWorld {
     // C: eat.c consume_oeaten
     fn consume_oeaten(&mut self, n: u32) {
         let v = &mut self.moveloop.victual;
-        v.oeaten = v.oeaten.saturating_sub(n);
-        if v.oeaten == 0 {
-            (v.reqtime, v.oeaten) = (v.usedtime, 1);
+        let Some(piece) = v.piece.and_then(|p| self.arena.items.get_mut(p)) else {
+            return;
+        };
+        piece.obj.oeaten = piece.obj.oeaten.saturating_sub(n);
+        if piece.obj.oeaten == 0 {
+            (v.reqtime, piece.obj.oeaten) = (v.usedtime, 1);
         }
     }
 
@@ -279,6 +326,7 @@ impl SimulationWorld {
             v.piece = None;
         }
         (v.doreset, v.eating, v.fullwarn) = (false, false, false);
+        self.recalc_wt();
         self.stop_occupation(events);
     }
 
@@ -305,14 +353,7 @@ impl SimulationWorld {
     fn done_eating(&mut self, message: bool, events: &mut Vec<GameEvent>) {
         self.moveloop.occupation = None;
         self.newuhs(self.player_nutrition, false, events);
-        let leftovers = std::mem::take(&mut self.moveloop.victual.leftovers);
-        let v = std::mem::replace(
-            &mut self.moveloop.victual,
-            Victual {
-                leftovers,
-                ..Victual::default()
-            },
-        );
+        let v = std::mem::take(&mut self.moveloop.victual);
         let Some((id, item)) = v
             .piece
             .and_then(|p| Some((p, self.arena.items.get(p)?.clone())))
@@ -322,30 +363,12 @@ impl SimulationWorld {
         if message && v.finally {
             say(events, Messages::finally_finished(self.locale));
         } else if message {
-            say(
-                events,
-                &Messages::finish_eating(&self.food_name(&item), self.locale),
-            );
+            // C food_xname(piece, TRUE) (eat.c:559)
+            let food = self.food_xname(id, true);
+            say(events, &Messages::finish_eating(&food, self.locale));
         }
         self.corpse_postfx(&item, events);
         self.useup(id);
-    }
-
-    /// C `useup`: one of the stack is gone, with its share of the weight.
-    // C: invent.c useup
-    pub(crate) fn useup(&mut self, id: ItemId) {
-        match self.arena.items.get_mut(id) {
-            Some(it) if it.quantity > 1 => {
-                it.weight -= it.weight / it.quantity;
-                it.quantity -= 1;
-            }
-            Some(_) => {
-                self.cancel_object_timers(ObjectTimerTarget::Active(id));
-                self.arena.destroy_item(id);
-                self.forget_rot_corpse_references(id);
-            }
-            None => {}
-        }
     }
 
     /// C `fprefx`: the food's first line. Eggs, tripe, the fruit and the
@@ -355,20 +378,26 @@ impl SimulationWorld {
         let hallu = self.hero.afflictions.transient.hallucinating > 0;
         let cursed = item.buc == Buc::Cursed;
         let sleep_res = self.sleep_resistance();
-        let line = match item.name.as_str() {
-            "food ration" => {
+        let line = match self.otyp_of(item) {
+            Some(K::FOOD_RATION) => {
                 let line = Messages::food_ration_line(self.player_nutrition, hallu, self.locale);
                 line.map(str::to_string)
             }
-            "egg" | "tripe ration" | "slime mold" => None,
-            "apple" if cursed && !sleep_res => None,
-            "apple" | "pear" => {
+            Some(K::EGG | K::TRIPE_RATION | K::SLIME_MOLD) => None,
+            Some(K::APPLE) if cursed && !sleep_res => None,
+            Some(K::APPLE | K::PEAR) => {
                 let roll = if hallu { Some(self.rnd(100)) } else { None };
                 Some(Messages::core_dumped(roll, self.locale))
             }
-            name => {
-                let bland = matches!(name, "cram ration" | "K-ration" | "C-ration");
-                Some(Messages::food_is(name, cursed, bland, hallu, self.locale))
+            kind => {
+                let bland = matches!(kind, Some(K::CRAM_RATION | K::K_RATION | K::C_RATION));
+                Some(Messages::food_is(
+                    &item.name,
+                    cursed,
+                    bland,
+                    hallu,
+                    self.locale,
+                ))
             }
         };
         if let Some(line) = line {
@@ -376,10 +405,21 @@ impl SimulationWorld {
         }
     }
 
+    /// C `otmp->otyp == CORPSE`; a record that carries a species or race is one too.
+    fn is_corpse(&self, item: &ItemRecord) -> bool {
+        item.is_corpse() || self.otyp_of(item) == Some(K::CORPSE)
+    }
+
+    /// C `corpsenm == PM_WRAITH` of a corpse (eat.c cpostfx).
+    fn is_wraith_corpse(&self, item: &ItemRecord) -> bool {
+        self.is_corpse(item)
+            && self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::WRAITH)
+    }
+
     /// The old Rust test for meat: the catalogue's material, else a corpse.
     fn is_meat(&self, item: &ItemRecord) -> bool {
         let def = self.ruleset.item(&item.name);
-        def.map_or(is_corpse(item), |i| i.is_meat())
+        def.map_or(self.is_corpse(item), |i| i.is_meat())
     }
 
     /// The meat conducts and a corpse's first lines (the old Rust law).
@@ -395,7 +435,7 @@ impl SimulationWorld {
         if nethacked_core::nutrition::is_corpse_tainted(item.corpse_age, item.rot_threshold) {
             say(events, "Ugh, this corpse is tainted!");
         }
-        if item.name.contains("lizard") {
+        if self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::LIZARD) {
             nethacked_core::afflictions::cure_petrification(&mut self.hero);
             say(events, "You eat the lizard corpse. You feel limber!");
         }
@@ -425,7 +465,7 @@ impl SimulationWorld {
                 "You feel a healthy warmth suffuse your body! You gained Poison Resistance!",
             );
         }
-        if is_wraith_corpse(item) {
+        if self.is_wraith_corpse(item) {
             self.pluslvl(false, events);
         }
     }
@@ -435,13 +475,4 @@ impl SimulationWorld {
 // C: hack.c rounddiv
 fn rounddiv(x: u32, y: u32) -> u32 {
     x / y + u32::from(2 * (x % y) >= y)
-}
-
-fn is_corpse(item: &ItemRecord) -> bool {
-    item.is_corpse() || item.name.contains("corpse")
-}
-
-fn is_wraith_corpse(item: &ItemRecord) -> bool {
-    let species = matches!(&item.corpse_species, Some(CorpseSpecies::Vanilla(s)) if s == "WRAITH");
-    item.class == ItemClass::Food && (species || item.name == "wraith corpse")
 }

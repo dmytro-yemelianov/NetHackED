@@ -21,9 +21,9 @@ pub enum LocalKey {
 pub fn local_key(c: char) -> Option<LocalKey> {
     match c {
         '?' => Some(LocalKey::Help),
-        'L' | '\\' => Some(LocalKey::Language),
+        'L' => Some(LocalKey::Language),
         '#' => Some(LocalKey::Extended),
-        '`' => Some(LocalKey::ToggleTime),
+        'O' => Some(LocalKey::ToggleTime),
         '~' => Some(LocalKey::ToggleExp),
         _ => None,
     }
@@ -36,7 +36,8 @@ pub const LOCAL_HELP: &[(&str, &str)] = &[
     ("#enhance", "help.enhance"),
     ("#conduct", "help.conducts"),
     ("L", "help.lang"),
-    ("\\", "help.lang"),
+    ("O", "help.time"),
+    ("~", "help.exp"),
 ];
 
 /// A C key as the help shows it: `^D`, `M-p`, `h`.
@@ -174,14 +175,35 @@ mod tests {
     }
 
     #[test]
+    fn every_local_key_has_a_help_row() {
+        for c in (0..=0xffu32).filter_map(char::from_u32) {
+            if local_key(c).is_some() {
+                let label = key_label(c);
+                assert!(
+                    LOCAL_HELP.iter().any(|(l, _)| *l == label),
+                    "local key '{label}' has no help row"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn local_keys_never_take_a_bound_key() {
         let bound: Vec<char> = default_keymap().into_iter().map(|(c, _)| c).collect();
-        for c in ['?', 'L', '\\', '#', '`', '~'] {
+        for c in ['?', 'L', '#', '~', 'O'] {
             assert!(local_key(c).is_some(), "'{c}' is not a local key");
             assert!(
                 !bound.contains(&c),
                 "local key '{c}' is bound by the key map"
             );
+        }
+    }
+
+    #[test]
+    fn known_and_knownclass_keys_are_no_local_keys() {
+        // C binds `\` (known) and the backtick (knownclass).
+        for c in ['\\', '`'] {
+            assert_eq!(local_key(c), None, "'{c}' is a local key");
         }
     }
 

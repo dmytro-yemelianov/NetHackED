@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 15
-# Dx: 13
+# St: 16
+# Dx: 16
 # Co: 18
-# In: 9
-# Wi: 11
-# Ch: 9
+# In: 8
+# Wi: 7
+# Ch: 10
 # hp: 16
 # hpmax: 16
 # pw: 2
@@ -22,12 +22,12 @@
 # encumbrance: Unencumbered
 # setup: wear-plate.lua
 # debug_flags: mongen=off hunger=off
-# end-St: 15
-# end-Dx: 13
+# end-St: 16
+# end-Dx: 16
 # end-Co: 18
-# end-In: 9
-# end-Wi: 11
-# end-Ch: 9
+# end-In: 8
+# end-Wi: 7
+# end-Ch: 10
 # end-hp: 16
 # end-hpmax: 16
 # end-pw: 2
@@ -42,16 +42,16 @@
 cmd key W
 ask What do you want to wear? [e or ?*]
 cmd yn e
-rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=21 @moveloop_core allmain.c:360
-rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=1 @moveloop_core allmain.c:360
-rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=36 @moveloop_core allmain.c:360
-rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=12 @moveloop_core allmain.c:360
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=82 @moveloop_core allmain.c:360
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=38 @moveloop_core allmain.c:360
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=17 @moveloop_core allmain.c:360
 rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=38 @moveloop_core allmain.c:360
+rng rn2(88)=39 @moveloop_core allmain.c:360
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=21 @moveloop_core allmain.c:360
 msg You finish your dressing maneuver.
 cmd key ^X
 menu Wizard the Valkyrie's attributes:
@@ -63,7 +63,6 @@ menu  who is opposed by Tyr (lawful) and Loki (chaotic).
 menu  You are right-handed.
 menu  You are in the Dungeons of Doom, on level 1.
 menu  You entered the dungeon 6 turns ago.
-menu  There is a new moon in effect.
 menu  You have 0 experience points, 20 needed to attain level 2.
 menu
 menu Basics:
@@ -74,16 +73,16 @@ menu  Your wallet is empty.
 menu  Autopickup is off.
 menu
 menu Characteristics:
-menu  Your strength is 15.
-menu  Your dexterity is 13.
+menu  Your strength is 16.
+menu  Your dexterity is 16.
 menu  Your constitution is 18.
-menu  Your intelligence is 9.
-menu  Your wisdom is 11.
-menu  Your charisma is 9.
+menu  Your intelligence is 8.
+menu  Your wisdom is 7.
+menu  Your charisma is 10.
 menu
 menu Status:
 menu  You aren't hungry <900>.
-menu  You are unencumbered <-335>.
+menu  You are unencumbered <-360>.
 menu  You are wielding a spear.
 menu  You have basic skill with spear.
 menu
@@ -102,15 +101,16 @@ menu  Total elapsed playing time is none.
 cmd key T
 ask What do you want to take off? [ce or ?*]
 cmd yn e
-rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=4 @moveloop_core allmain.c:360
-rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=42 @moveloop_core allmain.c:360
-rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=55 @moveloop_core allmain.c:360
-rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=1 @exercise attrib.c:509
-rng rn2(79)=19 @moveloop_core allmain.c:360
-rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=34 @moveloop_core allmain.c:360
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=44 @moveloop_core allmain.c:360
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=86 @moveloop_core allmain.c:360
+rng rn2(31)=5 @moveloop_core allmain.c:415
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=74 @moveloop_core allmain.c:360
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=2 @exercise attrib.c:509
+rng rn2(88)=48 @moveloop_core allmain.c:360
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=56 @moveloop_core allmain.c:360
 msg You finish taking off your mail.

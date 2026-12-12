@@ -9,20 +9,24 @@ use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::magic::SpellKind;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
 use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
 use crate::command::{
-    ask_direction, inventory_letter, refuse, Answer, Command, MenuItem, MenuMode, Plan, Prompt,
-    PromptKind, Reply,
+    ask_direction, inventory_letter, refuse, Answer, Command, MenuMode, Plan, Prompt, PromptKind,
+    Reply,
 };
 use crate::filters::{self, is_worn, otyp, worn_stuff};
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
+use crate::menus::{line, MenuAsk};
 use crate::session::AgentSession;
 
 mod enhance;
 mod m3;
+mod naming;
 mod remarm;
+mod stacks;
+mod typeinv;
 mod weapons;
 mod worn;
 
@@ -31,17 +35,22 @@ pub(crate) use weapons::fired;
 
 type Arm = Result<Plan, Reply>;
 
+/// The command ends: nothing is said and no time passes.
+fn nothing() -> Arm {
+    Ok(Plan::Show(Vec::new()))
+}
+
 impl AgentSession {
     /// The arm of `cmd`; commands with no arm are not implemented.
     pub(crate) fn arm(&self, cmd: Command, answers: &mut Answers) -> Arm {
         let w = self.world();
         let never_mind = Messages::never_mind(w.locale);
         match cmd {
-            Command::Drop => self.item_arm("drop", &filters::DROP, answers, ActionAst::Drop),
+            Command::Drop => self.drop_item(answers),
             Command::Wield => self.wield(answers),
             Command::Quaff => self.item_arm("quaff", &filters::DRINK, answers, ActionAst::Quaff),
-            Command::Read => self.item_arm("read", &filters::READ, answers, ActionAst::Read),
-            Command::Apply => self.item_arm("apply", &filters::APPLY, answers, ActionAst::Apply),
+            Command::Read => self.read(answers),
+            Command::Apply => self.apply(answers),
             Command::Rub => self.item_arm("rub", &filters::RUB, answers, ActionAst::Rub),
             Command::Eat => self.eat(answers),
             Command::Wear => self.put_on("wear", &filters::WEAR, answers),
@@ -66,10 +75,26 @@ impl AgentSession {
         }
     }
 
-    /// C `getobj` for a query whose `-` mimes: the carried index picked.
+    /// C `getobj` for a query whose `-` mimes and which takes no gold: the
+    /// carried index picked.
     fn pick(&self, cmd: &str, q: &ItemQuery, answers: &mut Answers) -> Result<usize, Reply> {
+        match self.pick_or_gold(cmd, q, answers)? {
+            Some(index) => Ok(index),
+            None => Err(refuse("")),
+        }
+    }
+
+    /// C `getobj` for a query whose `-` mimes: the carried index picked, or
+    /// none for the gold.
+    fn pick_or_gold(
+        &self,
+        cmd: &str,
+        q: &ItemQuery,
+        answers: &mut Answers,
+    ) -> Result<Option<usize>, Reply> {
         match ask_item(self, cmd, q, answers)? {
-            ItemPick::Index(index) | ItemPick::Count(index, _) => Ok(index),
+            ItemPick::Index(index) | ItemPick::Count(index, _) => Ok(Some(index)),
+            ItemPick::Purse(_) => Ok(None),
             ItemPick::Hands => Err(refuse("")),
         }
     }
@@ -82,6 +107,31 @@ impl AgentSession {
         act: fn(usize) -> ActionAst,
     ) -> Arm {
         Ok(Plan::Act(act(self.pick(cmd, q, answers)?)))
+    }
+
+    /// C's `check_capacity((char *) 0)` ahead of a command's prompts.
+    pub(crate) fn load_allows(&self) -> Result<(), Reply> {
+        let w = self.world();
+        if w.loaded_too_much() {
+            return Err(refuse(Messages::too_much_stuff(w.locale)));
+        }
+        Ok(())
+    }
+
+    // C: part of `doread` (read.c), its getobj
+    fn read(&self, answers: &mut Answers) -> Arm {
+        self.load_allows()?;
+        let picked = self.pick_or_gold("read", &filters::READ, answers)?;
+        let coin = ActionAst::Gold(GoldUse::Read);
+        Ok(Plan::Act(picked.map_or(coin, ActionAst::Read)))
+    }
+
+    // C: part of `doapply` (apply.c), its getobj
+    fn apply(&self, answers: &mut Answers) -> Arm {
+        self.load_allows()?;
+        let picked = self.pick_or_gold("apply", &filters::APPLY, answers)?;
+        let coin = ActionAst::Gold(GoldUse::Flip);
+        Ok(Plan::Act(picked.map_or(coin, ActionAst::Apply)))
     }
 
     // C: eat.c doeat (floor food is not offered)
@@ -143,30 +193,15 @@ impl AgentSession {
         };
         let ids = carried_ids(w);
         let index = match only.as_slice() {
-            [id] => ids.iter().position(|c| c == id).ok_or_else(|| refuse(""))?,
-            _ => self.pick(cmd, q, answers)?,
+            [id] => ids.iter().position(|c| c == id),
+            _ => self.pick_or_gold(cmd, q, answers)?,
         };
-        if !is_worn(w, ids[index]) {
+        let Some(index) = index.filter(|i| is_worn(w, ids[*i])) else {
             return Err(refuse(Messages::not_wearing_that(w.locale)));
-        }
+        };
         match accessory {
             true => Ok(Plan::Act(ActionAst::Remove(index))),
             false => Ok(Plan::Act(ActionAst::TakeOff(index))),
-        }
-    }
-
-    /// `,`: C `lift_object`'s "Continue?" before a lift that would strain
-    /// the hero more ([`SimulationWorld::pickup_question`]); `n` and `q`
-    /// lift nothing and take no time. Not modelled: the menu of several
-    /// floor objects (M4), where `n` skips one and `q` stops.
-    // C: pickup.c lift_object
-    pub(crate) fn pickup(&self, answers: &mut Answers) -> Arm {
-        let Some(question) = self.world().pickup_question() else {
-            return Ok(Plan::Act(ActionAst::PickUp));
-        };
-        match weapons::ynq("pickup", question, answers)? {
-            'y' => Ok(Plan::Act(ActionAst::PickUp)),
-            _ => Ok(Plan::Show(Vec::new())),
         }
     }
 
@@ -188,6 +223,7 @@ impl AgentSession {
     // the item (doengrave_sfx_item) is not ported.
     fn engrave(&self, answers: &mut Answers) -> Arm {
         let loc = self.world().locale;
+        self.load_allows()?;
         ask_item(self, "engrave", &filters::STYLUS, answers)?;
         let text = match answers.take() {
             None => {
@@ -276,13 +312,9 @@ fn cast(w: &SimulationWorld, answers: &mut Answers) -> Arm {
     if w.known_spells.is_empty() {
         return Err(refuse(Messages::no_spells_known(loc)));
     }
-    let spell_index = match answers.take() {
-        None => return Err(Reply::Ask(spell_menu(w))),
-        Some(Answer::Menu(picked)) => match picked.as_slice() {
-            [i] if *i < w.known_spells.len() => *i,
-            _ => return Err(refuse("")),
-        },
-        Some(_) => return Err(refuse("")),
+    let picked = spell_menu(w, answers)?;
+    let Some(spell_index) = picked else {
+        return Err(refuse(""));
     };
     match ask_direction("cast", loc, answers)? {
         Some(dir) => Ok(Plan::Act(ActionAst::Cast { spell_index, dir })),
@@ -292,20 +324,18 @@ fn cast(w: &SimulationWorld, answers: &mut Answers) -> Arm {
 }
 
 /// C `spell.c dospellmenu(SPELLMENU_CAST)`: one line per known spell.
-fn spell_menu(w: &SimulationWorld) -> Prompt {
-    let items = w.known_spells.iter().enumerate();
-    let items = items.map(|(i, (kind, _))| MenuItem {
-        text: Messages::spell_name(spell_name(*kind), w.locale),
-        keys: inventory_letter(i).to_string(),
+fn spell_menu(w: &SimulationWorld, answers: &mut Answers) -> Result<Option<usize>, Reply> {
+    let rows = w.known_spells.iter().enumerate().map(|(i, (kind, _))| {
+        let text = Messages::spell_name(spell_name(*kind), w.locale);
+        (Some(i), line(text, inventory_letter(i)))
     });
-    Prompt {
-        id: "select_menu:cast".into(),
-        text: Messages::choose_spell(w.locale).into(),
-        kind: PromptKind::Menu {
-            items: items.collect(),
-            mode: MenuMode::One,
-        },
-    }
+    let ask = MenuAsk {
+        id: "cast",
+        title: Messages::choose_spell(w.locale).into(),
+        how: MenuMode::One,
+    };
+    let picked = ask.select(rows.collect(), answers)?.unwrap_or_default();
+    Ok(picked.first().map(|(spell, _)| *spell))
 }
 
 /// The C spell a core spell kind stands for.

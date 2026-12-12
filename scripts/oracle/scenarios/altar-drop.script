@@ -1,0 +1,31 @@
+; altar-drop: `d` for each object of the pack on an altar: the flash of a
+; blessed and of a cursed one (one object and a stack), the line of an uncursed
+; one; with the blindfold on, a cursed pot that gives nothing away; gold (by
+; `?`: `yn $` is the driver's "last letter") and the blindfold; then `:` names
+; all of them. Replayed by D3.
+@timeout 60
+setup
+key i
+probe
+log on
+key d
+yn a
+key d
+yn b
+key d
+yn c
+key d
+yn d
+key P
+yn f
+key d
+yn e
+key R
+key d
+yn ?
+pick $
+key d
+yn f
+key :
+log off
+probe

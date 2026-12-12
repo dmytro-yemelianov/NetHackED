@@ -2,7 +2,7 @@
 
 use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
 use nethacked_core::engraving::EngravingMedium;
-use nethacked_core::WaterType;
+use nethacked_core::{Reply, WaterType};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, Gender, ItemKindId,
@@ -13,7 +13,7 @@ use nethacked_sim::{
     ActionAst, Alignment, Buc, Coord, Direction, DoorState, GameEvent, Intrinsics, ItemClass,
     SimulationWorld, SpellKind, Tile,
 };
-use rand::Rng;
+use rand::{Rng, SeedableRng};
 
 #[test]
 fn test_simulation_world_init() {
@@ -304,6 +304,7 @@ fn test_pickup_and_drop_lifecycle() {
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     let gem_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -329,6 +330,7 @@ fn test_pickup_and_drop_lifecycle() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events_pickup = sim.step_player_action(ActionAst::PickUp);
@@ -356,6 +358,7 @@ fn test_pickup_and_drop_lifecycle() {
 fn test_wield_weapon() {
     let mut sim = SimulationWorld::new_with_seed(103);
     let sword_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -381,6 +384,7 @@ fn test_wield_weapon() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -448,23 +452,25 @@ fn test_container_put_and_take() {
         item_index: dagger_idx,
         container_index: sack_idx,
     });
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("put the dagger into the sack"))));
+    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You put a +0 dagger into the bag.")));
     assert_eq!(
         sim.arena.items.get(dagger).unwrap().location,
         ItemLocation::InContainer(sack)
     );
 
-    let carried_after = sim.arena.items_carried_by(sim.player_id);
+    let carried_after = sim.invent();
     let sack_idx_after = carried_after.iter().position(|&id| id == sack).unwrap();
     let events_take = sim.step_player_action(ActionAst::TakeFromContainer {
         container_index: sack_idx_after,
         item_index: 0,
     });
-    assert!(events_take.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("take the dagger out of the sack"))));
-    assert_eq!(
-        sim.arena.items.get(dagger).unwrap().location,
-        ItemLocation::CarriedBy(sim.player_id)
-    );
+    // it joins the Valkyrie's own dagger (C out_container -> addinv)
+    assert!(events_take.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "b - a +0 dagger (alternate weapon; not wielded) (2 in total).")
+    ));
+    let carried = sim.invent().into_iter().map(|id| &sim.arena.items[id]);
+    let daggers = carried.filter(|item| item.name == "dagger");
+    assert_eq!(daggers.map(|item| item.quantity).sum::<u32>(), 2);
 }
 
 #[test]
@@ -514,13 +520,12 @@ fn put_in(
     })
 }
 
-fn carried_wand(sim: &mut SimulationWorld, name: &str, charges: i8) -> nethacked_arena::ItemId {
-    let mut rec = create_item_record(
-        ItemKindId::DAGGER,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Uncursed,
-    );
-    rec.name = name.to_string();
+fn carried_wand(
+    sim: &mut SimulationWorld,
+    kind: ItemKindId,
+    charges: i8,
+) -> nethacked_arena::ItemId {
+    let mut rec = create_item_record(kind, ItemLocation::CarriedBy(sim.player_id), Buc::Uncursed);
     rec.enchantment = charges;
     sim.arena.spawn_item(rec)
 }
@@ -533,12 +538,12 @@ fn test_boh_explodes_on_charged_cancellation_not_empty() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
-    let empty = carried_wand(&mut sim, "wand of cancellation", 0);
+    let empty = carried_wand(&mut sim, ItemKindId::WAN_CANCELLATION, 0);
     let events = put_in(&mut sim, empty, boh);
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("You put"))));
-    let charged = carried_wand(&mut sim, "wand of cancellation", 2);
+    let charged = carried_wand(&mut sim, ItemKindId::WAN_CANCELLATION, 2);
     let events = put_in(&mut sim, charged, boh);
     assert!(events
         .iter()
@@ -646,11 +651,10 @@ fn test_boh_explodes_on_charged_bag_of_tricks() {
         Buc::Uncursed,
     ));
     let mut rec = create_item_record(
-        ItemKindId::SACK,
+        ItemKindId::BAG_OF_TRICKS,
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     );
-    rec.name = "bag of tricks".into();
     rec.enchantment = 0;
     let empty = sim.arena.spawn_item(rec.clone());
     let events = put_in(&mut sim, empty, boh);
@@ -679,11 +683,10 @@ fn test_boh_explosion_leaves_no_orphaned_contents() {
         Buc::Uncursed,
     ));
     let mut rec = create_item_record(
-        ItemKindId::DAGGER,
+        ItemKindId::WAN_CANCELLATION,
         ItemLocation::InContainer(sack),
         Buc::Uncursed,
     );
-    rec.name = "wand of cancellation".into();
     rec.enchantment = 4;
     let wand = sim.arena.spawn_item(rec);
     let events = put_in(&mut sim, sack, boh);
@@ -721,7 +724,7 @@ fn test_water_dipping() {
         into_water: WaterType::Holy,
     });
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("amber aura (blessed)"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "Your long sword glows with a light blue aura.")
     ));
     assert_eq!(sim.arena.items.get(weapon).unwrap().buc, Buc::Blessed);
 }
@@ -1007,7 +1010,7 @@ fn test_multi_floor_persistence_with_items_and_amulet() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Blessed,
     ));
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let ruby_idx = carried.iter().position(|&id| id == ruby).unwrap();
     sim.step_player_action(ActionAst::Drop(ruby_idx));
 
@@ -1074,6 +1077,7 @@ fn test_nutrition_decay_and_eating() {
     assert!(sim.player_nutrition > nut_before);
 
     let corpse = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1088,7 +1092,7 @@ fn test_nutrition_decay_and_eating() {
         proofed: false,
         location: ItemLocation::CarriedBy(sim.player_id),
         corpse_no_revive: false,
-        corpse_species: None,
+        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("GIANT_ANT".into())),
         is_ice_box: false,
         corpse_race: None,
         corpse_age: 0,
@@ -1099,8 +1103,9 @@ fn test_nutrition_decay_and_eating() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
-    let carried2 = sim.arena.items_carried_by(sim.player_id);
+    let carried2 = sim.invent();
     let corpse_idx = carried2.iter().position(|&id| id == corpse).unwrap();
     let eat_corpse_events = sim.step_player_action(ActionAst::Eat(corpse_idx));
     assert!(eat_corpse_events.iter().any(
@@ -1141,9 +1146,9 @@ fn test_magic_spellcasting_and_mana() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let book_idx = carried.iter().position(|&id| id == spellbook).unwrap();
     let read_events = sim.step_player_action(ActionAst::Read(book_idx));
-    assert!(read_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("memorize the spell"))
-    ));
+    assert!(read_events
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with("to your repertoire, as 'b'."))));
     assert!(sim
         .known_spells
         .iter()
@@ -1447,6 +1452,7 @@ fn test_companion_pet_buc_reluctance() {
     ));
 
     // Wait turn: pet desires to move towards player, but detects cursed item!
+    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     sim.arena.actors[pet_id].movement = 12;
     let events = sim.step_player_action(ActionAst::Wait);
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("whimpering") || text.contains("backs away"))));
@@ -1529,9 +1535,9 @@ fn test_scroll_of_enchant_weapon() {
     let scroll_idx = carried.iter().position(|&id| id == scroll).unwrap();
 
     let events = sim.step_player_action(ActionAst::Read(scroll_idx));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("silvery aura"))));
+    assert!(events.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text.starts_with("Your long sword glow"))
+    ));
     assert_eq!(sim.arena.items.get(sword).unwrap().enchantment, 2);
 }
 
@@ -1569,7 +1575,7 @@ fn test_scroll_of_enchant_armor() {
 
     let events = sim.step_player_action(ActionAst::Read(scroll_idx));
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("protective silver sheen"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("glows silver for a "))
     ));
     let enchanted_armor = sim
         .arena
@@ -1657,7 +1663,7 @@ fn test_alchemy_potion_mixing() {
 
     let events = sim.handle_dip_potion(speed_idx, heal_idx);
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("potion of extra healing"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text.starts_with("The mixture looks "))
     ));
     assert_eq!(
         sim.arena.items.get(pot_heal).unwrap().name,
@@ -1795,6 +1801,7 @@ fn test_altar_sacrifice_and_divine_crowning() {
     sim.divine_state.favor = 14;
 
     let corpse = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1820,24 +1827,19 @@ fn test_altar_sacrifice_and_divine_crowning() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let carried = sim.arena.items_carried_by(sim.player_id);
     let corpse_idx = carried.iter().position(|&id| id == corpse).unwrap();
 
     let events = sim.step_player_action(ActionAst::Sacrifice(corpse_idx));
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("crowns you their champion and gifts you Excalibur"))));
-    assert!(sim
-        .arena
-        .items_carried_by(sim.player_id)
-        .into_iter()
-        .any(|id| {
-            sim.arena
-                .items
-                .get(id)
-                .map(|i| i.name == "Excalibur")
-                .unwrap_or(false)
-        }));
+    // C bestow_artifact: at_your_feet, dropy
+    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "A long sword named Excalibur appears at your feet!")));
+    let floor = sim.arena.items_at_floor(p_coord);
+    assert!(floor
+        .iter()
+        .any(|id| sim.arena.items[*id].name == "Excalibur"));
 }
 
 #[test]
@@ -1855,6 +1857,7 @@ fn test_altar_holy_water_consecration() {
     sim.divine_state.favor = 8;
 
     let water = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1880,6 +1883,7 @@ fn test_altar_holy_water_consecration() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events = sim.step_player_action(ActionAst::Pray);
@@ -1890,9 +1894,9 @@ fn test_altar_holy_water_consecration() {
 #[test]
 fn test_wand_of_wishing_spawns_item() {
     let mut sim = SimulationWorld::new_with_seed(42);
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     let wand_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1918,6 +1922,7 @@ fn test_wand_of_wishing_spawns_item() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events = sim.step_player_action(ActionAst::Wish(
@@ -1931,14 +1936,9 @@ fn test_wand_of_wishing_spawns_item() {
     let wand = sim.arena.items.get(wand_id).unwrap();
     assert_eq!(wand.enchantment, 2);
 
-    // Verify item created on floor at player coordinate
-    let spawned = sim.arena.items_at_floor(p_coord).into_iter().find(|&id| {
-        sim.arena
-            .items
-            .get(id)
-            .map(|i| i.name == "silver dragon scale mail")
-            .unwrap_or(false)
-    });
+    // Verify the hero holds it
+    let mut pack = sim.invent().into_iter();
+    let spawned = pack.find(|&id| sim.arena.items[id].name == "silver dragon scale mail");
     assert!(spawned.is_some());
     let item = sim.arena.items.get(spawned.unwrap()).unwrap();
     assert_eq!(item.buc, Buc::Blessed);
@@ -1961,6 +1961,7 @@ fn test_wand_of_striking_destroys_drawbridge() {
     }
 
     let _wand = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -1986,6 +1987,7 @@ fn test_wand_of_striking_destroys_drawbridge() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events = sim.step_player_action(ActionAst::ZapWand {
@@ -2013,6 +2015,7 @@ fn test_wand_of_cold_freezes_pool() {
     }
 
     let _wand = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2038,6 +2041,7 @@ fn test_wand_of_cold_freezes_pool() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events = sim.step_player_action(ActionAst::ZapWand {
@@ -2055,6 +2059,7 @@ fn test_scroll_of_charging_and_explosion() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
     let wand = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2080,9 +2085,11 @@ fn test_scroll_of_charging_and_explosion() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let scroll = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2108,6 +2115,7 @@ fn test_scroll_of_charging_and_explosion() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -2118,7 +2126,7 @@ fn test_scroll_of_charging_and_explosion() {
     let events = sim.step_player_action(ActionAst::Read(s_idx));
     assert!(events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Recharged to ("))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains(" wand glows "))));
     let w_after = sim.arena.items.get(wand).unwrap();
     assert!((4..=8).contains(&w_after.enchantment));
     assert_eq!(w_after.recharged, 1);
@@ -2129,6 +2137,7 @@ fn test_scroll_of_charging_and_explosion() {
         w.recharged = 7;
     }
     let scroll2 = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2154,12 +2163,13 @@ fn test_scroll_of_charging_and_explosion() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let carried2 = sim.arena.items_carried_by(sim.player_id);
     let s2_idx = carried2.iter().position(|&id| id == scroll2).unwrap();
 
     let explode_events = sim.step_player_action(ActionAst::Read(s2_idx));
-    assert!(explode_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("explodes in a blast of shards"))));
+    assert!(explode_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" vibrates violently and explodes!"))));
     assert!(sim.arena.items.get(wand).is_none());
 }
 
@@ -2179,6 +2189,7 @@ fn test_wand_recharge_explosion_damage_is_d_n_k() {
         wand.recharged = 7;
         let wid = sim.arena.spawn_item(wand);
         let scroll = sim.arena.spawn_item(ItemRecord {
+            link: 0,
             definition: None,
             saved_monster_traits: None,
             artifact_id: None,
@@ -2204,6 +2215,7 @@ fn test_wand_recharge_explosion_damage_is_d_n_k() {
             locked: false,
             trapped: false,
             trap_known: false,
+            obj: Default::default(),
         });
         let idx = sim
             .arena
@@ -2259,9 +2271,10 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
     });
 
     let excalibur = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
-        artifact_id: None,
+        artifact_id: Some("ART_EXCALIBUR".into()),
         name: "Excalibur".into(),
         class: ItemClass::Weapon,
         weight: 30,
@@ -2284,6 +2297,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     sim.set_uwep(Some(excalibur));
 
@@ -2335,6 +2349,7 @@ fn test_ukrainian_i18n_simulation_logging() {
 
     // Test wishing in Ukrainian
     let _wand_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2360,6 +2375,7 @@ fn test_ukrainian_i18n_simulation_logging() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let wish_events = sim.step_player_action(ActionAst::Wish(
@@ -2367,7 +2383,7 @@ fn test_ukrainian_i18n_simulation_logging() {
     ));
     assert!(wish_events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("падає з небес"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("загадати предмет"))));
 }
 
 #[test]
@@ -2460,6 +2476,7 @@ fn test_monster_lich_summon_and_curse() {
     }
 
     let potion = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2485,6 +2502,7 @@ fn test_monster_lich_summon_and_curse() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let mut lich = nethacked_data::create_monster_record(
@@ -2523,6 +2541,7 @@ fn test_bones_file_generation_and_ghost_encounter() {
     }
 
     let _sword = sim1.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -2548,6 +2567,7 @@ fn test_bones_file_generation_and_ghost_encounter() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     // Save bones on death
@@ -2643,7 +2663,7 @@ fn test_potion_dilution_and_water_transformation() {
         into_water: WaterType::Plain,
     });
     assert!(events1.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("potion of healing"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" potion dilutes."))
     ));
     assert_eq!(
         sim.arena.items.get(potion).unwrap().name,
@@ -2657,7 +2677,7 @@ fn test_potion_dilution_and_water_transformation() {
     });
     assert!(events2
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("potion of water"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" dilutes."))));
     assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
 
     // Dip Water into Holy Water -> Holy Water (Blessed)
@@ -2665,10 +2685,8 @@ fn test_potion_dilution_and_water_transformation() {
         item_index: idx,
         into_water: WaterType::Holy,
     });
-    assert_eq!(
-        sim.arena.items.get(potion).unwrap().name,
-        "potion of holy water"
-    );
+    // C's otyp stays POT_WATER
+    assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
     assert_eq!(sim.arena.items.get(potion).unwrap().buc, Buc::Blessed);
 }
 
@@ -2681,12 +2699,22 @@ fn test_magic_lamp_rub_djinni_and_wishing() {
         Buc::Blessed,
     ));
 
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let idx = carried.iter().position(|&id| id == lamp).unwrap();
 
-    // Rub blessed magic lamp -> Djinni wish granted, transforms into oil lamp
-    let events = sim.step_player_action(ActionAst::Rub(idx));
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Djinni") && text.contains("wish"))));
+    // Rub blessed magic lamp until the djinni comes -> wish, transforms into oil lamp
+    sim.arena.items[lamp].enchantment = 1;
+    let says = |events: &[GameEvent], part: &str| {
+        let has =
+            |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text.contains(part));
+        events.iter().any(has)
+    };
+    let mut events = Vec::new();
+    while !says(&events, "djinni") {
+        events = sim.step_player_action(ActionAst::Rub(idx));
+    }
+    assert!(says(&events, "one wish") && says(&events, "You may wish"));
+    sim.step_player_action(ActionAst::Answer(Reply::Text("nothing".into())));
     assert_eq!(sim.arena.items.get(lamp).unwrap().name, "oil lamp");
 
     // Rub oil lamp -> just smoke
@@ -2695,21 +2723,27 @@ fn test_magic_lamp_rub_djinni_and_wishing() {
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("smoke"))));
 
-    // Rub cursed magic lamp -> Hostile Djinni spawned
-    let cursed_lamp = sim.arena.spawn_item(create_item_record(
-        ItemKindId::MAGIC_LAMP,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Cursed,
-    ));
-    let carried2 = sim.arena.items_carried_by(sim.player_id);
-    let idx2 = carried2.iter().position(|&id| id == cursed_lamp).unwrap();
-    let events_hostile = sim.step_player_action(ActionAst::Rub(idx2));
-    assert!(events_hostile.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("enraged Djinni") || text.contains("Who dares"))));
-    assert!(sim
-        .arena
-        .actors
-        .values()
-        .any(|a| a.name == "hostile djinni"));
+    // Rub cursed magic lamps -> most of their djinn are hostile
+    let mut events = Vec::new();
+    while !says(&events, "You disturbed me, fool!") {
+        let cursed_lamp = sim.arena.spawn_item(create_item_record(
+            ItemKindId::MAGIC_LAMP,
+            ItemLocation::CarriedBy(sim.player_id),
+            Buc::Cursed,
+        ));
+        sim.arena.items[cursed_lamp].enchantment = 1;
+        let carried = sim.invent();
+        let idx = carried.iter().position(|&id| id == cursed_lamp).unwrap();
+        while !says(&events, "djinni") {
+            events = sim.step_player_action(ActionAst::Rub(idx));
+        }
+        if !says(&events, "You disturbed me, fool!") {
+            sim.step_player_action(ActionAst::Answer(Reply::Text("nothing".into())));
+            events.clear();
+        }
+    }
+    let mut actors = sim.arena.actors.values();
+    assert!(actors.any(|a| a.name == "djinni" && !a.is_peaceful));
 }
 
 #[test]
@@ -2740,7 +2774,7 @@ fn test_shopkeeper_price_identification() {
 #[test]
 fn test_shop_buy_price_c_get_cost() {
     // Default CHA 10 (x4/3, shk.c:2963); a level-1 Tourist adds the x4/3 tourist surcharge
-    // (shk.c:2949); a carried dunce cap stands in for a worn one (shk.c:2947).
+    // (shk.c:2949); a dunce cap adds it only when worn (shk.c:2947 `uarmh`), not when carried.
     let mut sim = SimulationWorld::new_with_seed(42);
     let item = sim.arena.spawn_item(create_item_record(
         ItemKindId::LONG_SWORD,
@@ -2749,7 +2783,16 @@ fn test_shop_buy_price_c_get_cost() {
     ));
     sim.unpaid_items.push((item, 300));
     assert_eq!(sim.get_unpaid_cost(item), Some(400)); // BUC does not matter
-    sim.arena.items.get_mut(item).unwrap().name = "dunce cap".into();
+    let cap = sim.arena.spawn_item(create_item_record(
+        ItemKindId::DUNCE_CAP,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    ));
+    assert_eq!(sim.get_unpaid_cost(item), Some(400)); // carried, not worn
+    sim.setworn(
+        Some(cap),
+        nethacked_sim::worn::armor_mask(nethacked_core::ac::ArmorSlot::Helmet),
+    );
     assert_eq!(sim.get_unpaid_cost(item), Some(533)); // 300*16/9 = 533.3
 
     let config = CharacterConfig {
@@ -2795,6 +2838,17 @@ fn test_gnomish_mines_branch_transition() {
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("GnomishMines"))));
     assert_eq!(sim.current_branch, BranchId::GnomishMines);
     assert_eq!(sim.depth, 1);
+
+    // The next level down is told by its depth, as the status line has it
+    let mut below = sim.clone();
+    below.arena.actors[below.player_id].coord = below.level.stairs_down;
+    let events = below.step_player_action(ActionAst::Descend);
+    assert_eq!(below.depth, 2);
+    let told = format!(
+        "You descend deeper into dungeon level {}.",
+        below.shown_level()
+    );
+    assert!(below.shown_level() > 2 && events.contains(&GameEvent::LogMessage { text: told }));
 
     // Verify cavern monsters (Gnomes, Dwarves) were generated
     let has_miners = sim
@@ -2978,6 +3032,14 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
     // Mark whole level as dark to simulate a dark cavern
     sim.level.is_dark = true;
 
+    // This hero's kit has an oil lamp, and the engine takes a light's
+    // enchantment of 1, which every new lamp has in C, for a lit one
+    for id in sim.arena.items_carried_by(sim.player_id) {
+        if sim.arena.items[id].name == "oil lamp" {
+            sim.arena.destroy_item(id);
+        }
+    }
+
     // Without a lit lamp, in a dark room:
     let (vis_before, _) = sim.compute_perception();
     // Only adjacent tiles (dist <= 1) are felt/seen in darkness
@@ -2994,14 +3056,17 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
+    // C mksobj: a new lamp has spe 1 and lamplit 0 (mkobj.c:989-1009)
+    sim.arena.items.get_mut(lamp).unwrap().enchantment = 1;
     let carried = sim.arena.items_carried_by(sim.player_id);
     let lamp_idx = carried.iter().position(|&id| id == lamp).unwrap();
+    assert_eq!(sim.compute_perception().0.len(), vis_before.len());
 
     // Apply (light) the lamp
     let light_events = sim.step_player_action(ActionAst::Apply(lamp_idx));
-    assert!(light_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("light the oil lamp"))
-    ));
+    assert!(light_events
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Your lamp is now on.")));
 
     // With lit lamp, perception expands to luminescence radius (3)
     let (vis_lit, _) = sim.compute_perception();
@@ -3018,9 +3083,9 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
     let carried2 = sim.arena.items_carried_by(sim.player_id);
     let lamp_idx2 = carried2.iter().position(|&id| id == lamp).unwrap();
     let extinguish_events = sim.step_player_action(ActionAst::Apply(lamp_idx2));
-    assert!(extinguish_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("extinguish the oil lamp"))
-    ));
+    assert!(extinguish_events
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Your lamp is now off.")));
 
     let (vis_after, _) = sim.compute_perception();
     assert_eq!(
@@ -3155,9 +3220,9 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
     let events = sim.step_player_action(ActionAst::Apply(bell_idx));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Bell of Opening"))));
+    assert!(events.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "You ring the silver bell.")
+    ));
     assert_eq!(
         sim.ritual_progress,
         nethacked_core::RitualProgress::BellResounding
@@ -3169,7 +3234,7 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
     let events = sim.step_player_action(ActionAst::Apply(cand_idx));
     assert!(events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("blaze with holy"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "The candelabrum's candles burn brightly!")));
     assert_eq!(
         sim.ritual_progress,
         nethacked_core::RitualProgress::CandlesBurning
@@ -3451,6 +3516,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     }
 
     let potion = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3476,6 +3542,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == potion).unwrap();
@@ -3512,6 +3579,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
         is_cancelled: false,
     };
     sim.arena.spawn_actor(mon);
+    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
 
     let mut poly_dropped = false;
     for _ in 0..20 {
@@ -3571,6 +3639,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         is_cancelled: false,
     });
     sim1.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3596,6 +3665,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     sim1.step_player_action(ActionAst::ZapWand {
         dir: nethacked_types::Direction::East,
@@ -3641,6 +3711,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         is_cancelled: false,
     });
     sim2.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3666,6 +3737,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     sim2.step_player_action(ActionAst::ZapWand {
         dir: nethacked_types::Direction::East,
@@ -3714,6 +3786,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
     });
 
     let scroll_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3739,6 +3812,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     assert!(sim.conducts.genocideless);
@@ -3771,6 +3845,7 @@ fn test_cursed_scroll_of_genocide_summons() {
     }
 
     let scroll_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3796,6 +3871,7 @@ fn test_cursed_scroll_of_genocide_summons() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let before_count = sim.arena.actors.len();
@@ -3848,6 +3924,7 @@ fn test_petrification_countdown_and_lizard_cure() {
 
     // Spawn and eat lizard corpse
     let lizard = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3862,7 +3939,7 @@ fn test_petrification_countdown_and_lizard_cure() {
         proofed: false,
         location: ItemLocation::CarriedBy(sim.player_id),
         corpse_no_revive: false,
-        corpse_species: None,
+        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("LIZARD".into())),
         is_ice_box: false,
         corpse_race: None,
         corpse_age: 0,
@@ -3873,6 +3950,7 @@ fn test_petrification_countdown_and_lizard_cure() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -3883,6 +3961,40 @@ fn test_petrification_countdown_and_lizard_cure() {
     // Affliction cleared and hero survived
     assert!(sim.hero.afflictions.petrification.is_none());
     assert!(!sim.arena.actors.get(sim.player_id).unwrap().is_dead);
+}
+
+#[test]
+fn t22_the_corpse_is_known_by_its_species_not_its_name() {
+    // eat.c cprefx: PM_LIZARD cures stoning; the record's name is only text
+    use nethacked_sim::{ActionAst, SimulationWorld};
+    use nethacked_types::PetrificationState;
+    let mut sim = SimulationWorld::new_with_seed(2003);
+    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
+    let mut rec = create_item_record(
+        ItemKindId::CORPSE,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    );
+    rec.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla("LIZARD".into()));
+    rec.name = "the thing the cat left".into();
+    let id = sim.arena.spawn_item(rec);
+    let idx = sim.invent().iter().position(|&c| c == id).unwrap();
+    sim.step_player_action(ActionAst::Eat(idx));
+    assert!(sim.hero.afflictions.petrification.is_none());
+    // a corpse whose name only mentions a lizard is not one
+    let mut sim = SimulationWorld::new_with_seed(2004);
+    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
+    let mut rec = create_item_record(
+        ItemKindId::CORPSE,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    );
+    rec.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla("NEWT".into()));
+    rec.name = "lizard-green newt corpse".into();
+    let id = sim.arena.spawn_item(rec);
+    let idx = sim.invent().iter().position(|&c| c == id).unwrap();
+    sim.step_player_action(ActionAst::Eat(idx));
+    assert!(sim.hero.afflictions.petrification.is_some());
 }
 
 #[test]
@@ -3932,6 +4044,7 @@ fn test_weapon_skill_combat_bonus() {
 
     // Spawn long sword
     let sword = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -3957,6 +4070,7 @@ fn test_weapon_skill_combat_bonus() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     // Wield it
@@ -4049,6 +4163,7 @@ fn test_ranged_fire_arrow_hits_monster() {
 
     // Put arrow in hero inventory
     let arrow_id = sim.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -4074,6 +4189,7 @@ fn test_ranged_fire_arrow_hits_monster() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     // Quiver the arrow
@@ -4257,6 +4373,7 @@ fn test_corpse_eating_and_conduct_invalidation() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
     let corpse = ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -4282,6 +4399,7 @@ fn test_corpse_eating_and_conduct_invalidation() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
 
     let corpse_id = sim.arena.items.insert(corpse);
@@ -4311,6 +4429,7 @@ fn test_cannibalism_detection() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
     let human_corpse = ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -4336,6 +4455,7 @@ fn test_cannibalism_detection() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
 
     let corpse_id = sim.arena.items.insert(human_corpse);
@@ -4932,7 +5052,7 @@ fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     assert_eq!(sim.divine_state.favor, favor);
     assert_eq!(sim.player_luck, luck);
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text == "Master of Thieves is killed!")
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "You kill Master of Thieves!")
     ));
     assert!(!events
         .iter()
@@ -5202,4 +5322,109 @@ fn test_kill_tame_pet_and_peaceful_monster() {
     sim.on_actor_killed(sim.player_id, peace_id, &mut events2);
     // Peaceful monster: adjalign(-5), malign -5 => -8 - 5 - 5 = -18.
     assert_eq!(sim.alignment_record, -18);
+}
+
+/// X1c: a new light has `spe` 1 and `lamplit` 0 (mkobj.c:989-1009); lighting
+/// and extinguishing flip `lamplit` and never touch `enchantment`.
+// A lit candle's range is 2 (light.c candle_light_range, one candle): it widens the hero's sight in the dark.
+fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
+    // C use_lamp
+    let (on, off) = match word {
+        "candle" => (
+            "Your candle's flame burns brightly!",
+            "You snuff out your candle.",
+        ),
+        "lantern" => ("Your lantern is now on.", "Your lantern is now off."),
+        _ => ("Your lamp is now on.", "Your lamp is now off."),
+    };
+    let mut sim = SimulationWorld::new_with_seed(42);
+    sim.level.is_dark = true;
+    let (dark, _) = sim.compute_perception();
+    let it = sim.arena.spawn_item(create_item_record(
+        kind,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    ));
+    sim.arena.items.get_mut(it).unwrap().enchantment = 1;
+    assert!(!sim.arena.items[it].obj.lamplit);
+    assert_eq!(
+        sim.compute_perception().0.len(),
+        dark.len(),
+        "{word} born dark"
+    );
+    let idx = |s: &SimulationWorld| {
+        s.arena
+            .items_carried_by(s.player_id)
+            .iter()
+            .position(|&id| id == it)
+            .unwrap()
+    };
+    let i = idx(&sim);
+    let ev = sim.step_player_action(ActionAst::Apply(i));
+    assert!(ev
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == on)));
+    assert!(sim.arena.items[it].obj.lamplit);
+    assert_eq!(sim.arena.items[it].enchantment, 1);
+    assert_eq!(sim.compute_perception().0.len() > dark.len(), widens);
+    // the state survives a save and restore
+    let json = serde_json::to_string(&sim).unwrap();
+    let mut back: SimulationWorld = serde_json::from_str(&json).unwrap();
+    assert!(back.arena.items[it].obj.lamplit);
+    assert_eq!(back.compute_perception().0.len() > dark.len(), widens);
+    let i = idx(&back);
+    let ev = back.step_player_action(ActionAst::Apply(i));
+    assert!(ev
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == off)));
+    assert!(!back.arena.items[it].obj.lamplit);
+    assert_eq!(back.arena.items[it].enchantment, 1);
+    assert_eq!(back.compute_perception().0.len(), dark.len());
+}
+
+#[test]
+fn t22_apply_asks_the_kind_not_the_name() {
+    // apply.c doapply switches on `otyp`; a record named otherwise is still a candle,
+    // and an item with "lamp" in its name that is no lamp is not one
+    let mut sim = SimulationWorld::new_with_seed(42);
+    let mk = |sim: &mut SimulationWorld, kind: ItemKindId, name: &str| {
+        let id = sim.arena.spawn_item(create_item_record(
+            kind,
+            ItemLocation::CarriedBy(sim.player_id),
+            Buc::Uncursed,
+        ));
+        sim.arena.items.get_mut(id).unwrap().name = name.to_string();
+        id
+    };
+    let candle = mk(&mut sim, ItemKindId::WAX_CANDLE, "ye olde light");
+    let apply = |sim: &mut SimulationWorld, id| {
+        let i = sim
+            .arena
+            .items_carried_by(sim.player_id)
+            .iter()
+            .position(|&c| c == id)
+            .unwrap();
+        sim.step_player_action(ActionAst::Apply(i))
+    };
+    let ev = apply(&mut sim, candle);
+    assert!(sim.arena.items[candle].obj.lamplit);
+    assert!(ev
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Your candle's flame burns brightly!")));
+}
+
+#[test]
+fn x1c_oil_lamp_is_born_dark_and_apply_toggles_lamplit() {
+    light_toggles_lamplit(ItemKindId::OIL_LAMP, "lamp", true);
+}
+
+#[test]
+fn x1c_lantern_and_magic_lamp_toggle_lamplit() {
+    light_toggles_lamplit(ItemKindId::BRASS_LANTERN, "lantern", true);
+    light_toggles_lamplit(ItemKindId::MAGIC_LAMP, "lamp", true);
+}
+
+#[test]
+fn x1c_candle_is_born_dark_and_apply_toggles_lamplit() {
+    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "candle", true);
 }

@@ -44,6 +44,7 @@ fn world(t: &Trace) -> SimulationWorld {
 fn carry(w: &mut SimulationWorld, name: &str, weight: u32) {
     let pid = w.player_id;
     w.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -69,6 +70,7 @@ fn carry(w: &mut SimulationWorld, name: &str, weight: u32) {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 }
 

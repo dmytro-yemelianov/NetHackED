@@ -51,6 +51,13 @@ fn dispatch(
             let obs = session.step(action).map_err(|m| (INTERNAL_ERROR, m))?;
             Ok(json!(obs))
         }
+        "nethacked.getInventory" => Ok(json!(session.inventory_rows())),
+        "nethacked.getDiscoveries" => {
+            let class = params.get("class").and_then(|c| c.as_str());
+            Ok(json!(
+                session.discovery_rows(class.and_then(|c| c.chars().next()))
+            ))
+        }
         "nethacked.inspectTile" => {
             let x = params
                 .get("x")

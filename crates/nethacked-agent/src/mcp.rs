@@ -59,6 +59,20 @@ pub const M3_STEP_ACTIONS: &[&str] = &[
     "enhance",
 ];
 
+/// The naming, dropping and picking actions `nethacked_step` accepts besides
+/// [`STEP_ACTIONS`] and [`M3_STEP_ACTIONS`], also in the schema enum.
+/// `text` carries what `index` cannot (`commands/m4.rs`): the count, the
+/// picks, the name, the letters.
+pub const M4_STEP_ACTIONS: &[&str] = &[
+    "drop_count",
+    "pickup_some",
+    "call_type",
+    "name_item",
+    "call_floor",
+    "rename_discovery",
+    "adjust",
+];
+
 pub fn handle_mcp_request(session: &mut AgentSession, line: &str) -> Option<Value> {
     handle_mcp_line(session, Ok(line))
 }
@@ -91,14 +105,16 @@ fn dispatch(
         })),
         "notifications/initialized" => Ok(Value::Null),
         "ping" => Ok(json!({})),
-        "tools/list" => Ok(tools_list()),
+        "tools/list" => Ok(with_list_tools(tools_list())),
         "tools/call" => {
             let tool_name = params.get("name").and_then(|n| n.as_str()).ok_or((
                 INVALID_PARAMS,
                 "tools/call requires params.name".to_string(),
             ))?;
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
-            let text = call_tool(session, tool_name, &args).map_err(|m| (INVALID_PARAMS, m))?;
+            let text = call_list_tool(session, tool_name, &args)
+                .unwrap_or_else(|| call_tool(session, tool_name, &args))
+                .map_err(|m| (INVALID_PARAMS, m))?;
             Ok(json!({ "content": [ { "type": "text", "text": text } ] }))
         }
         _ => Err((METHOD_NOT_FOUND, format!("Method '{method}' not found"))),
@@ -179,17 +195,19 @@ fn tools_list() -> Value {
 fn step_tool() -> Value {
     json!({
         "name": "nethacked_step",
-        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x and y together, the map square, else the hero's own), 'rename_discovery' (text 'row name': 'row' is the 'number' a row of nethacked_get_discoveries carries (the `\\` command's list), the type's place in C's disco[]: its class's base and the order in which you met it), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. When the observation carries a 'question' (text, kind YesNo|YesNoQuit|Text|Menu, rows), nothing else is accepted: 'answer' takes 'text' (yesno: y or n, and q for YesNoQuit; text: the line; menu: row numbers from 0, each 'row' or 'row:count', empty for none) and 'answer_quit' leaves it (Escape). Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },
                 "text": { "type": "string" },
+                "x": { "type": "integer" },
+                "y": { "type": "integer" },
                 "expected_item": { "type": "object" }
             },
             "required": ["action"]
@@ -289,4 +307,45 @@ pub fn run_mcp_server(seed: u64) -> std::io::Result<()> {
     crate::stdio::serve_lines(stdin.lock(), std::io::stdout(), |line| {
         handle_mcp_line(&mut session, line).map(|v| v.to_string())
     })
+}
+
+/// The tools that list what the hero sees: the pack and the discoveries.
+fn with_list_tools(mut list: Value) -> Value {
+    let tools = json!([
+            {
+                "name": "nethacked_get_inventory",
+                "description": "The pack by class, each object named as the hero sees it (C display_inventory), with the glyph and colour of its look.",
+                "inputSchema": { "type": "object", "properties": {} }
+            },
+            {
+                "name": "nethacked_get_discoveries",
+                "description": "The discoveries list (C `\\`, or `` ` `` with 'class': an item class symbol, or u for the unique items). A row carries 'number', the one rename_discovery takes; it tells the class and the order of discovery, not the type.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": { "class": { "type": "string" } }
+                }
+            }
+    ]);
+    if let (Some(all), Some(more)) = (list["tools"].as_array_mut(), tools.as_array()) {
+        all.extend(more.iter().cloned());
+    }
+    list
+}
+
+/// `nethacked_get_inventory` and `nethacked_get_discoveries`; `None` for
+/// any other tool.
+fn call_list_tool(
+    session: &mut AgentSession,
+    name: &str,
+    args: &Value,
+) -> Option<Result<String, String>> {
+    let rows = match name {
+        "nethacked_get_inventory" => json!(session.inventory_rows()),
+        "nethacked_get_discoveries" => {
+            let class = args.get("class").and_then(|c| c.as_str());
+            json!(session.discovery_rows(class.and_then(|c| c.chars().next())))
+        }
+        _ => return None,
+    };
+    Some(Ok(rows.to_string()))
 }

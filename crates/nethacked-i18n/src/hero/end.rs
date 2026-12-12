@@ -117,7 +117,23 @@ impl Messages {
             }
         }
         let known = DEATHS.iter().chain(KILLERS).find(|(en, _)| *en == name);
-        known.map_or_else(|| crate::t_monster(name, locale), |(_, uk)| uk.to_string())
+        if let Some((_, uk)) = known {
+            return uk.to_string();
+        }
+        if let Some(uk) = super::killers::composite_uk(name) {
+            return uk;
+        }
+        // a monster, else an object ("an aklys") as `killer_xname` names it
+        let monster = crate::t_monster(name, locale);
+        if monster != name {
+            return monster;
+        }
+        let object = super::killers::object_uk(name);
+        if object == super::killers::bare(name) {
+            name.to_string()
+        } else {
+            object
+        }
     }
 
     /// C `zap.c flash_types[]`: the killer name of a dragon's breath.
@@ -174,4 +190,19 @@ const KILLERS: &[(&str, &str)] = &[
     ("little dart", "маленький дротик"),
     ("blast of fire", "вогняний подих"),
     ("blast of frost", "крижаний подих"),
+    ("blast of lightning", "блискавичний подих"),
+    ("blast of sleep gas", "подих сонного газу"),
+    ("blast of poison gas", "подих отруйного газу"),
+    ("blast of disintegration", "подих дезінтеграції"),
+    ("intelligence drain", "висмоктування розуму"),
+    ("strangulation", "удушення"),
+    ("elementary physics", "елементарна фізика"),
+    ("boomerang", "бумеранг"),
+    ("falling object", "предмет, що падає"),
+    ("colliding with the ceiling", "зіткнення зі стелею"),
+    (
+        "contact-poisoned spellbook",
+        "книга заклять, отруєна на дотик",
+    ),
+    ("exploding rune", "руна, що вибухає"),
 ];

@@ -25,7 +25,7 @@ class ApiMapTests(unittest.TestCase):
         self.assertIn("keys:   w ", out)
         self.assertIn("## ActionAst::Wield", out)
         self.assertIn("[sim]", out)
-        self.assertIn("crates/nethacked-sim/src/actions/mod.rs", out)
+        self.assertIn("crates/nethacked-sim/src/actions/dispatch/worn.rs", out)
 
     def test_flow_wield_has_no_gap(self):
         out = run("--flow", "Wield")

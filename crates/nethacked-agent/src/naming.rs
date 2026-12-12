@@ -1,33 +1,36 @@
 //! C `objnam.c doname` of a carried object as the see-worn and `A` menus
-//! show it: count or article, enchantment, name and the phrase of the slot
-//! it fills. The engine builds the same names for its own lines, but its
-//! naming is private to the core; this copy reads only public state.
-//! Not modelled: identification (`known`, `bknown`; the name is the
-//! object's own, M4), user-given names, lit lamps and leashes (M7).
+//! show it, with its inventory letter: the names are
+//! `nethacked_i18n::objnam`'s, of the engine's view of the object.
 
-use nethacked_arena::{CorpseSpecies, ItemId};
-use nethacked_data::{item_skill_id, ItemKindId as K, MonsterSpeciesId, WornMask};
-use nethacked_i18n::{Messages, ObjName, WornPhrase};
-use nethacked_sim::SimulationWorld;
+use nethacked_arena::ItemId;
+use nethacked_data::item_skill_id;
+use nethacked_i18n::Messages;
+use nethacked_sim::{DiscoClass, DiscoLine, InvRow, InvView, SimulationWorld};
 use nethacked_types::{ItemClass, Skill};
+use serde::Serialize;
 
-use crate::command::inventory_letter;
+use crate::command::{MenuItem, MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::filters::otyp;
-use crate::getobj::carried_ids;
+use crate::getobj::{carried_ids, Answers};
+use crate::session::AgentSession;
 
-/// What `doname` reads of an object, owned.
+/// An object for the stack questions: its name and count.
 pub(crate) struct Named {
     name: String,
     quan: u32,
-    spe: Option<i32>,
+}
+
+/// What [`Named::obj`] lends.
+pub(crate) struct NamedObj<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) quan: u32,
 }
 
 impl Named {
-    pub(crate) fn obj(&self) -> ObjName<'_> {
-        ObjName {
+    pub(crate) fn obj(&self) -> NamedObj<'_> {
+        NamedObj {
             name: &self.name,
             quan: self.quan,
-            spe: self.spe,
         }
     }
 }
@@ -53,143 +56,197 @@ pub(crate) fn is_ammo(w: &SimulationWorld, id: ItemId) -> bool {
         )
 }
 
-/// C `is_missile`.
-fn is_missile(w: &SimulationWorld, id: ItemId) -> bool {
-    matches!(class(w, id), ItemClass::Weapon | ItemClass::Tool)
-        && matches!(
-            skill(w, id),
-            Some((Skill::Dart | Skill::Shuriken | Skill::Boomerang, true))
-        )
-}
-
-/// C `is_weptool`.
-fn is_weptool(w: &SimulationWorld, id: ItemId) -> bool {
-    class(w, id) == ItemClass::Tool && skill(w, id).is_some()
-}
-
-/// The naming facts of `id`: name (a corpse by its species), count and,
-/// for a weapon, a weapon-tool or armor, its enchantment.
+/// The name and count of `id` for the stack questions: C's `simpleonames`
+/// (objnam.c:2428), which never observes the object.
 pub(crate) fn obj_name(w: &SimulationWorld, id: ItemId) -> Named {
-    let Some(item) = w.arena.items.get(id) else {
-        return Named {
-            name: String::new(),
-            quan: 0,
-            spe: None,
-        };
-    };
-    let shows = matches!(item.class, ItemClass::Weapon | ItemClass::Armor) || is_weptool(w, id);
-    let species = match &item.corpse_species {
-        Some(CorpseSpecies::Vanilla(c)) => MonsterSpeciesId::from_c_name(c)
-            .and_then(|m| w.ruleset.monster_by_id(m))
-            .map(|m| m.name.clone()),
-        Some(CorpseSpecies::Custom(n)) => w.ruleset.monster(n).map(|m| m.name.clone()),
-        _ => None,
-    };
     Named {
-        name: species.map_or_else(|| item.name.clone(), |s| format!("{s} corpse")),
-        quan: item.quantity,
-        spe: shows.then_some(i32::from(item.enchantment)),
-    }
-}
-
-/// `doname`'s weapon-slot phrase of `id` (objnam.c:1561-1645).
-pub(crate) fn worn_phrase(w: &SimulationWorld, id: ItemId) -> WornPhrase {
-    let mask = w.owornmask(id);
-    let twoweap = w.worn().twoweap();
-    if mask.intersects(WornMask::W_WEP) {
-        let odd = match class(w, id) {
-            ItemClass::Weapon => is_ammo(w, id) || is_missile(w, id),
-            _ => !is_weptool(w, id),
-        };
-        let quan = w.arena.items.get(id).map_or(1, |i| i.quantity);
-        if (quan != 1 || odd) && !twoweap {
-            return WornPhrase::Wielded;
-        }
-        return WornPhrase::InHand {
-            hands: w.bimanual(Some(id)),
-            twoweap,
-            tethered: otyp(w, id) == Some(K::AKLYS),
-        };
-    }
-    if mask.intersects(WornMask::W_SWAPWEP) {
-        return if twoweap {
-            WornPhrase::LeftHand
-        } else {
-            WornPhrase::Alternate
-        };
-    }
-    if mask.intersects(WornMask::W_QUIVER) {
-        return WornPhrase::Quiver(quiver_type(w, id));
-    }
-    WornPhrase::None
-}
-
-/// `doname`'s quiver phrase (objnam.c:1621-1640): 1 "in quiver" for bow
-/// ammunition, 2 "in quiver pouch" for other ammunition and small things,
-/// 3 "at the ready".
-fn quiver_type(w: &SimulationWorld, id: ItemId) -> u8 {
-    match class(w, id) {
-        ItemClass::Weapon if !is_ammo(w, id) => 3,
-        ItemClass::Weapon if skill(w, id) != Some((Skill::Bow, true)) => 2,
-        ItemClass::Weapon => 1,
-        ItemClass::Ring | ItemClass::Amulet | ItemClass::Wand | ItemClass::Coin => 2,
-        ItemClass::Gem => 2,
-        _ => 3,
-    }
-}
-
-/// `doname`'s armor or accessory phrase (objnam.c:1382-1500), by class
-/// with a weapon-tool as a weapon: worn armor " (being doffed)" while it
-/// comes off, " (being donned)" while it goes on (C tests `doffing`
-/// first: `donning` holds for both), else " (being worn)"; an amulet or a
-/// worn tool (a blindfold, towel or lenses) " (being worn)"; a ring or the
-/// meat ring " (on left hand)". Not modelled: armor's " (embedded in your
-/// skin)" (uskin, M7), Glib's "; slippery" (no text yet) and a lit
-/// artifact's light (M7), and the hand of a form whose `body_part(HAND)`
-/// differs (M7).
-// C: objnam.c doname_base
-pub(crate) fn slot_suffix(w: &SimulationWorld, id: ItemId) -> &'static str {
-    let mask = w.owornmask(id);
-    let class = match is_weptool(w, id) {
-        true => ItemClass::Weapon,
-        false => class(w, id),
-    };
-    // C: the meat ring jumps to the ring case (`goto ring`)
-    let meat_ring = class == ItemClass::Food && otyp(w, id) == Some(K::MEAT_RING);
-    let ring = class == ItemClass::Ring || meat_ring;
-    let worn = Messages::being_worn(w.locale);
-    match class {
-        ItemClass::Amulet if mask.intersects(WornMask::W_AMUL) => worn,
-        ItemClass::Armor if mask.intersects(WornMask::W_ARMOR) => match () {
-            _ if w.doffing(id) => Messages::being_doffed(w.locale),
-            _ if w.donning(id) => Messages::being_donned(w.locale),
-            _ => worn,
-        },
-        ItemClass::Tool if mask.intersects(WornMask::W_TOOL | WornMask::W_SADDLE) => worn,
-        _ if ring && mask.intersects(WornMask::W_RING) => {
-            Messages::on_hand(mask.intersects(WornMask::W_RINGL), w.locale)
-        }
-        _ => "",
+        name: w.simpleonames(id),
+        quan: w.arena.items.get(id).map_or(0, |i| i.quantity),
     }
 }
 
 /// The inventory letter of a carried `id`.
 pub(crate) fn letter(w: &SimulationWorld, id: ItemId) -> char {
-    let index = carried_ids(w).iter().position(|c| *c == id);
-    index.map_or('#', inventory_letter)
+    w.inv_letter(id)
 }
 
 /// C `xprname(obj, NULL, let, dot, 0, 0)`: "x - <doname>", with C's
 /// period when `dot` (`prinv`'s line).
 pub(crate) fn xprname(w: &SimulationWorld, id: ItemId, dot: bool) -> String {
-    let named = obj_name(w, id);
-    let (phrase, suffix) = (worn_phrase(w, id), slot_suffix(w, id));
-    Messages::in_use_line(letter(w, id), named.obj(), phrase, suffix, dot, w.locale)
+    Messages::in_use_line(letter(w, id), &w.obj_view(id), dot, w.locale)
 }
 
 /// C `doname(obj)` of a carried `id`.
 pub(crate) fn doname(w: &SimulationWorld, id: ItemId) -> String {
-    let line = xprname(w, id, false);
-    line.split_once(" - ")
-        .map_or(line.clone(), |(_, d)| d.to_string())
+    w.doname(id)
+}
+
+/// A row of the inventory as every client draws it: a class heading, or an
+/// object as the hero sees it. The object's kind is not in it: the glyph is
+/// the class symbol and colour of its look (C `object_glyph`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct InventoryRow {
+    /// Carried index, as `ActionAst` item actions take it; none for a heading
+    /// and for the purse (`$`), which no item action takes.
+    pub index: Option<usize>,
+    /// The inventory letter; none for a heading.
+    pub letter: Option<String>,
+    /// The heading, or `doname`.
+    pub text: String,
+    pub heading: bool,
+    /// The class symbol of the object's look; none for a heading.
+    pub glyph: Option<String>,
+    /// The C colour index of its glyph.
+    pub color: u8,
+    /// The class every object shows (`Weapon`, `Potion`, ...); none for a heading.
+    pub class: Option<String>,
+    /// The blessing, once the hero knows it (`bknown`); none otherwise.
+    pub buc: Option<String>,
+    /// The number `doname` prints (a `+n`, a ring's, a wand's charges): none
+    /// when `doname` prints none, whatever the object holds.
+    pub enchantment: Option<i32>,
+}
+
+impl AgentSession {
+    /// The rows of `display_inventory` with the class headings, as C shows
+    /// them; stores nothing (what the hero saw is stored by `Command::Inventory`).
+    /// Empty when nothing is carried.
+    pub fn inventory_rows(&self) -> Vec<InventoryRow> {
+        let w = self.world();
+        let pack = carried_ids(w);
+        match w.display_pickinv(None, None) {
+            InvView::Menu(rows) => rows.iter().map(|row| row_of(w, &pack, row)).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    // C: invent.c display_inventory (the menu is PICK_NONE: no answer picks
+    // a row, any answer ends it); what the hero saw is stored when it shows
+    #[allow(clippy::result_large_err)]
+    pub(crate) fn inventory_menu(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
+        if answers.take().is_some() {
+            return Ok(Plan::Show(Vec::new()));
+        }
+        match self.world_mut().display_inventory(None) {
+            InvView::Empty(line) | InvView::Line(line) => Ok(Plan::Tell(vec![line])),
+            InvView::Menu(rows) => {
+                let w = self.world();
+                let pack = carried_ids(w);
+                let items = rows.iter().map(|row| menu_item(&row_of(w, &pack, row)));
+                Err(Reply::Ask(Prompt {
+                    id: "display_inventory:inventory".into(),
+                    text: String::new(),
+                    kind: PromptKind::Menu {
+                        items: items.collect(),
+                        mode: MenuMode::None,
+                    },
+                }))
+            }
+        }
+    }
+}
+
+/// A menu line of an inventory row: a heading is shown and never picked.
+fn menu_item(row: &InventoryRow) -> MenuItem {
+    MenuItem {
+        text: row.text.clone(),
+        keys: row.letter.clone().unwrap_or_default(),
+        heading: row.heading,
+        ..MenuItem::default()
+    }
+}
+
+/// A line of a discoveries list as every client gets it: `number` is, on a
+/// row, the type's place in C's `disco[]` (its class's base and the order in
+/// which the hero met it), the number `rename_discovery` takes; no other line
+/// has one. It tells no type: the engine alone turns it back.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DiscoveryRow {
+    /// `title`, `heading`, `blank` or `row`.
+    pub kind: &'static str,
+    pub text: String,
+    pub number: Option<usize>,
+}
+
+impl AgentSession {
+    /// The list of `\` (`class` none) or of `` ` `` for the class with
+    /// the symbol `class` (`u` or `r`: the unique items), as C prints it and
+    /// the hero's order sorts it. Empty when she has discovered nothing
+    /// there. Seeing a list stores what the hero saw, as in C.
+    pub fn discovery_rows(&mut self, class: Option<char>) -> Vec<DiscoveryRow> {
+        let w = self.world_mut();
+        let lines = match class {
+            None => w.dodiscovered(),
+            Some(ch) => {
+                let found = w.discovered_classes().into_iter();
+                let pick = |c: &DiscoClass| match c {
+                    DiscoClass::Relics => matches!(ch, 'u' | 'r'),
+                    DiscoClass::Class(c) => c.symbol() == ch,
+                };
+                let class = found.into_iter().find(pick);
+                class.map_or_else(Vec::new, |c| w.doclassdisco(c))
+            }
+        };
+        lines.iter().map(disco_row).collect()
+    }
+}
+
+fn disco_row(line: &DiscoLine) -> DiscoveryRow {
+    let (kind, number) = match line {
+        DiscoLine::Title(_) => ("title", None),
+        DiscoLine::Heading(_) => ("heading", None),
+        DiscoLine::Blank => ("blank", None),
+        DiscoLine::Row { number, .. } => ("row", Some(*number)),
+    };
+    DiscoveryRow {
+        kind,
+        text: line.text().to_string(),
+        number,
+    }
+}
+
+fn row_of(w: &SimulationWorld, pack: &[ItemId], row: &InvRow) -> InventoryRow {
+    match row {
+        InvRow::Heading(text) => InventoryRow {
+            index: None,
+            letter: None,
+            text: text.clone(),
+            heading: true,
+            glyph: None,
+            color: 0,
+            class: None,
+            buc: None,
+            enchantment: None,
+        },
+        InvRow::Item {
+            id,
+            letter,
+            text,
+            color,
+        } => InventoryRow {
+            index: id.and_then(|id| pack.iter().position(|p| *p == id)),
+            letter: Some(letter.to_string()),
+            text: text.clone(),
+            heading: false,
+            glyph: class_of(w, *id).map(|class| class.symbol().to_string()),
+            color: *color,
+            class: class_of(w, *id).map(|class| format!("{class:?}")),
+            buc: item_of(w, *id)
+                .filter(|i| i.obj.bknown)
+                .map(|i| format!("{:?}", i.buc)),
+            enchantment: id.and_then(|id| w.doname_number(id)),
+        },
+    }
+}
+
+/// The class of a row's object. The purse is C's `$` stack and has no id.
+fn class_of(w: &SimulationWorld, id: Option<ItemId>) -> Option<ItemClass> {
+    match id {
+        None => Some(ItemClass::Coin),
+        Some(_) => item_of(w, id).map(|item| item.class),
+    }
+}
+
+fn item_of(w: &SimulationWorld, id: Option<ItemId>) -> Option<&nethacked_arena::ItemRecord> {
+    id.and_then(|id| w.arena.items.get(id))
 }

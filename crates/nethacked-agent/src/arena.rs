@@ -66,7 +66,7 @@ impl AgentPolicy for RandomPolicy {
 
         // Eat if hungry and carrying food
         if world.player_nutrition < 150 {
-            let carried = world.arena.items_carried_by(world.player_id);
+            let carried = world.invent();
             if let Some((idx, _)) = carried.iter().enumerate().find(|(_, &iid)| {
                 world
                     .arena
@@ -149,7 +149,7 @@ impl AgentPolicy for SurvivalPolicy {
             None => return ActionAst::Wait,
         };
 
-        let carried = world.arena.items_carried_by(world.player_id);
+        let carried = world.invent();
 
         // 1. Emergency Healing if HP < 40%
         if player.hp * 10 < player.max_hp * 4 {
@@ -291,7 +291,7 @@ impl AgentPolicy for SpeedrunPolicy {
             None => return ActionAst::Wait,
         };
 
-        let carried = world.arena.items_carried_by(world.player_id);
+        let carried = world.invent();
 
         // Emergency heal if HP < 30%
         if player.hp * 10 < player.max_hp * 3 {
@@ -472,7 +472,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
             None => return ActionAst::Wait,
         };
 
-        let carried = world.arena.items_carried_by(world.player_id);
+        let carried = world.invent();
 
         // Find adjacent hostiles and pets
         let mut adj_hostile_dir = None;
@@ -543,12 +543,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
                     .arena
                     .items
                     .get(iid)
-                    .map(|it| {
-                        (it.name.contains("lamp")
-                            || it.name.contains("lantern")
-                            || it.name.contains("candle"))
-                            && it.enchantment <= 0
-                    })
+                    .map(|it| world.is_lightable(it) && !it.obj.lamplit)
                     .unwrap_or(false)
             }) {
                 return ActionAst::Apply(idx);
@@ -721,6 +716,15 @@ pub fn run_single_game<P: AgentPolicy>(
     )
 }
 
+/// Why a bot's game is over, if it is.
+fn over(world: &SimulationWorld) -> Option<&'static str> {
+    match world.arena.actors.get(world.player_id) {
+        None => Some("Player removed from arena"),
+        Some(hero) if hero.is_dead => Some("Killed in dungeon"),
+        Some(_) => world.game_end().map(|_| "Left the dungeon"),
+    }
+}
+
 /// Executes a single simulation run under the given policy, configuration, and custom ruleset.
 pub fn run_single_game_with_ruleset<P: AgentPolicy>(
     mut policy: P,
@@ -739,22 +743,15 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
     let mut spells_cast = 0u32;
     let mut victory = false;
     let mut end_reason = "Turn limit reached".to_string();
+    let mut stuck = crate::bot_step::Stuck::default();
 
     while world.scheduler.turn < max_turns {
         if world.depth > max_depth {
             max_depth = world.depth;
         }
 
-        let player = match world.arena.actors.get(world.player_id) {
-            Some(p) => p.clone(),
-            None => {
-                end_reason = "Player removed from arena".into();
-                break;
-            }
-        };
-
-        if player.is_dead {
-            end_reason = "Killed in dungeon".into();
+        if let Some(why) = over(&world) {
+            end_reason = why.into();
             break;
         }
 
@@ -769,7 +766,7 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
             _ => {}
         }
 
-        let events = world.step_player_action(action);
+        let events = stuck.step(&mut world, action);
 
         for e in &events {
             match e {
@@ -785,9 +782,6 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
                     if *attacker == world.player_id {
                         monsters_slain += 1;
                     }
-                }
-                GameEvent::LogMessage { text } if text.contains("is slain by magic") => {
-                    monsters_slain += 1;
                 }
                 _ => {}
             }
@@ -860,6 +854,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
     let mut spells_cast = 0u32;
     let mut victory = false;
     let mut end_reason = "Turn limit reached".to_string();
+    let mut stuck = crate::bot_step::Stuck::default();
     let mut steps = Vec::new();
 
     while world.scheduler.turn < max_turns {
@@ -867,18 +862,11 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
             max_depth = world.depth;
         }
 
-        let player = match world.arena.actors.get(world.player_id) {
-            Some(p) => p.clone(),
-            None => {
-                end_reason = "Player removed from arena".into();
-                break;
-            }
-        };
-
-        if player.is_dead {
-            end_reason = "Killed in dungeon".into();
+        if let Some(why) = over(&world) {
+            end_reason = why.into();
             break;
         }
+        let player = world.arena.actors[world.player_id].clone();
 
         // Legacy oracle path: observe without installing an owner runtime.
         let obs = crate::session::observe_world(&world, &[]);
@@ -892,7 +880,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
         }
 
         let action_str = format!("{action:?}");
-        let events = world.step_player_action(action);
+        let events = stuck.step(&mut world, action);
 
         let mut log_msgs = Vec::new();
         for e in &events {
@@ -911,9 +899,6 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
                     }
                 }
                 GameEvent::LogMessage { text } => {
-                    if text.contains("is slain by magic") {
-                        monsters_slain += 1;
-                    }
                     log_msgs.push(text.clone());
                 }
                 _ => {}

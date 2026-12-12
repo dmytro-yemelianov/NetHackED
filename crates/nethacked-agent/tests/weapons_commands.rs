@@ -1,6 +1,6 @@
 //! A2: the weapon commands at the command API, against C: `w` and `Q` with
 //! their stack questions, `t` with getobj's count, `f` with its quiver
-//! question and fire-assist, `,` with the lift question, `#enhance`'s menu
+//! question and fire-assist, `,` with the engine's lift question, `#enhance`'s menu
 //! and the dumplog's skills, and the thrown hits and misses paired with C's
 //! lines.
 //!
@@ -14,8 +14,13 @@
 use nethacked_agent::messages::messages_for;
 use nethacked_agent::{AgentSession, Answer, Command, MenuItem, Prompt, PromptKind, Reply};
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply as EngineReply;
 use nethacked_data::{ItemKindId as I, RoleId};
-use nethacked_i18n::{Messages, ObjName};
+use nethacked_i18n::{
+    objnam::{ObjView, Whose},
+    Messages,
+};
+use nethacked_sim::question::QuestionKind;
 use nethacked_sim::{
     ActionAst, CharacterConfig, Coord, Direction, EndHow, GameEvent, Gender, Killer, RaceId,
     SimulationWorld, Tile,
@@ -542,6 +547,7 @@ fn straining_lift() -> SimulationWorld {
             .create_item_record_by_id(I::ROCK, at, Buc::Uncursed)
             .unwrap();
         item.weight = weight;
+        item.obj.bknown = false;
         w.arena.spawn_item(item);
     };
     let carried = 700 - w.hero_carried_weight();
@@ -553,15 +559,23 @@ fn straining_lift() -> SimulationWorld {
 
 #[test]
 fn pickup_asks_before_a_straining_lift() {
+    // the engine asks: `,` leads to its question, and the answer ends it
     let w = straining_lift();
-    let mut s = session(w.clone());
-    let p = ask(s.command(Command::Pickup, &[]));
     let want = "You have much trouble lifting a rock.  Continue?";
-    yn(&p, "yn_function:pickup", want);
-    assert!(told(s.command(Command::Pickup, &[Answer::YesNo('n')])).is_empty());
-    assert!(told(s.command(Command::Pickup, &[Answer::Cancel])).is_empty());
-    let yes = [Answer::YesNo('y')];
-    assert_steps(w, 0, Command::Pickup, &yes, &[ActionAst::PickUp]);
+    for (reply, left) in [(EngineReply::No, 1), (EngineReply::Yes, 0)] {
+        let mut s = session(w.clone());
+        let turn = w.scheduler.turn;
+        s.command(Command::Pickup, &[]);
+        let question = s.world().pending_question().unwrap();
+        assert_eq!(question.text, want);
+        assert_eq!(question.kind, QuestionKind::YesNoQuit);
+        assert_eq!(s.world().scheduler.turn, turn);
+        s.step(ActionAst::Answer(reply)).unwrap();
+        assert!(s.world().pending_question().is_none());
+        let floor = s.world().arena.items_at_floor(w.hero_coord());
+        assert_eq!(floor.len(), left);
+        assert!(s.world().scheduler.turn > turn);
+    }
     // No question: `,` picks up at once.
     let mut w = valkyrie(0);
     let here: Coord = w.hero_coord();
@@ -585,7 +599,7 @@ fn menu(p: &Prompt) -> Vec<(String, String)> {
     match &p.kind {
         PromptKind::Menu { items, .. } => items
             .iter()
-            .map(|MenuItem { text, keys }| (text.clone(), keys.clone()))
+            .map(|MenuItem { text, keys, .. }| (text.clone(), keys.clone()))
             .collect(),
         other => panic!("expected a menu, got {other:?}"),
     }
@@ -624,6 +638,26 @@ fn enhance_menu_picks_a_skill_to_advance() {
         &[ActionAst::Enhance(Skill::Dagger)],
     );
     assert!(told(s.command(Command::Enhance, &[Answer::Cancel])).is_empty());
+}
+
+/// C `add_skills_to_menu`: only the three range names are headings
+/// (`add_menu_heading`); skill rows are plain `add_menu` lines (GR1-22).
+#[test]
+fn enhance_marks_only_the_range_names_as_headings() {
+    let mut s = session(practised(80, 2));
+    let p = ask(s.command(Command::Enhance, &[]));
+    let PromptKind::Menu { items, .. } = p.kind else {
+        panic!("expected a menu");
+    };
+    let headings: Vec<&str> = items
+        .iter()
+        .filter(|i| i.heading)
+        .map(|i| i.text.as_str())
+        .collect();
+    assert_eq!(
+        headings,
+        ["Fighting Skills", "Weapon Skills", "Spellcasting Skills"]
+    );
 }
 
 #[test]
@@ -708,11 +742,7 @@ fn dumplog_lists_the_valkyries_skills() {
 fn thrown_hits_and_misses_print_cs_lines_once() {
     let w = valkyrie(0);
     let (en, p) = (Locale::En, w.player_id);
-    let arrow = ObjName {
-        name: "arrow",
-        quan: 1,
-        spe: None,
-    };
+    let arrow = &ObjView::plain("arrow", 1);
     let log = |text: String| GameEvent::LogMessage { text };
     let miss = GameEvent::AttackMissed {
         attacker: p,
@@ -726,14 +756,33 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
     };
     // C tmiss says its line before the miss; thitmonst's hit line after.
     let missed = Messages::missile_misses(arrow, Some(2), "the jackal", en);
-    assert_eq!(messages_for(&[log(missed.clone()), miss], en), [missed]);
+    assert_eq!(
+        messages_for(&[log(missed.clone()), miss.clone()], en),
+        [missed]
+    );
+    let missed = Messages::missile_misses_unseen(arrow, Whose::default(), Some(2), en);
+    assert_eq!(missed, "The 2nd arrow misses.");
+    assert_eq!(
+        messages_for(&[log(missed.clone()), miss.clone()], en),
+        [missed]
+    );
     let hits = Messages::missile_hits(arrow, None, "the jackal", ".", en);
     assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
-    let killed = Messages::killed("jackal", en);
-    assert_eq!(
-        messages_for(&[hit(true), log(killed.clone())], en),
-        [killed]
-    );
+    for (destroy, who) in [(false, "the jackal"), (true, "it")] {
+        let killed = Messages::you_kill(destroy, who, en);
+        let events = [hit(true), log(killed.clone())];
+        assert_eq!(messages_for(&events, en), [killed]);
+    }
+    // A proper name has no "The" (GR1-1): still one line, hit or miss.
+    let mut sting = ObjView::plain("long sword", 1);
+    (sting.artifact, sting.identified) = (true, true);
+    sting.oname = Some("Sting".into());
+    let missed = Messages::missile_misses(&sting, None, "the jackal", en);
+    assert!(missed.starts_with("Sting "), "{missed}");
+    assert_eq!(messages_for(&[log(missed.clone()), miss], en), [missed]);
+    let hits = Messages::missile_hits(&sting, None, "the jackal", ".", en);
+    assert!(hits.starts_with("Sting "), "{hits}");
+    assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
     // An unrelated line keeps the generic text.
     let other = "You hear a door open.".to_string();
     let lines = messages_for(&[hit(false), log(other.clone())], en);

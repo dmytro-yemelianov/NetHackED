@@ -25,7 +25,7 @@ pub fn command_for_key(key: char) -> Option<Command> {
 }
 
 /// The `Command` of a C extended-command name; `None` for the names the
-/// command API does not run (`conduct`, `adjust`, ...).
+/// command API does not run (`conduct`, ...).
 pub fn command_for_name(name: &str) -> Option<Command> {
     use Command::*;
     Some(match name {
@@ -64,6 +64,12 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "enhance" => Enhance,
         "ride" => Ride,
         "inventory" => Inventory,
+        "known" => Discoveries,
+        "knownclass" => ClassDiscoveries,
+        "call" => Call,
+        "name" => Name,
+        "adjust" => Adjust,
+        "inventtype" => InventType,
         "look" => Look,
         "glance" => Glance,
         "whatis" => WhatIs,

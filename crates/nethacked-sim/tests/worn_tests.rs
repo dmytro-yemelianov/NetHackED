@@ -4,18 +4,22 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
-use nethacked_data::{CharacterConfig, ItemKindId as K, Prop, RaceId, RoleId};
+use nethacked_data::{objclass_of, CharacterConfig, ItemKindId as K, Prop, RaceId, RoleId};
 use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile, WornMask, ALL_WORN};
 use nethacked_types::{Locale, RingHand};
 
 fn hero(role: RoleId) -> SimulationWorld {
+    hero_of(11, role)
+}
+
+fn hero_of(seed: u64, role: RoleId) -> SimulationWorld {
     let config = CharacterConfig {
         role,
         race: RaceId::Human,
         ..CharacterConfig::default()
     };
-    SimulationWorld::new_with_character(11, config)
+    SimulationWorld::new_with_character(seed, config)
 }
 
 fn ac(w: &SimulationWorld) -> i32 {
@@ -30,6 +34,16 @@ fn carry(w: &mut SimulationWorld, kind: K, spe: i8) -> ItemId {
         .expect("vanilla kind");
     item.enchantment = spe;
     w.arena.spawn_item(item)
+}
+
+/// `id` as C stages it for a trace: the hero knows nothing of it, and its
+/// type shows `look` in this game.
+fn unidentified(w: &mut SimulationWorld, id: ItemId, kind: K, look: &str) {
+    let row = K::all().find(|k| objclass_of(*k).descr == Some(look));
+    w.set_oc_descr_idx(kind, row.unwrap().obj_index());
+    w.set_oc_name_known(kind, false);
+    let o = &mut w.arena.items[id].obj;
+    (o.known, o.dknown, o.bknown) = (false, false, false);
 }
 
 /// A Valkyrie with nothing worn or wielded.
@@ -133,8 +147,17 @@ fn ring_protection_ac_replays_the_trace() {
     // A new Valkyrie (C kit: +1 spear, +0 dagger, +3 small shield) puts on
     // an uncursed +2 ring of protection: ^X shows AC 6, then 4, "a small
     // defense bonus (+2)" and MC 1 ("You are warded.", insight.c:1800).
+    // Her kit has the lamp, as C had it: the ring is her `f`.
     let t = oracle::load("ring-protection-ac");
-    let mut w = hero(RoleId::Valkyrie);
+    let config = CharacterConfig {
+        role: RoleId::Valkyrie,
+        race: RaceId::Human,
+        ..CharacterConfig::default()
+    };
+    let mut w = (1..)
+        .map(|seed| SimulationWorld::new_with_character(seed, config.clone()))
+        .find(|w| w.arena.items_carried_by(w.player_id).len() == 5) // with the oil lamp
+        .unwrap();
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
@@ -152,6 +175,8 @@ fn ring_protection_ac_replays_the_trace() {
     let put_on = "f - an opal ring (on right hand).";
     assert_eq!(oracle::messages(&t), [put_on]);
     let ring = carry(&mut w, K::RIN_PROTECTION, 2);
+    // the scenario never shows the ring, so its effect teaches nothing yet
+    unidentified(&mut w, ring, K::RIN_PROTECTION, "opal");
     w.attach_tape(oracle::draws(&t));
     let item = w
         .arena
@@ -164,11 +189,8 @@ fn ring_protection_ac_replays_the_trace() {
         hand,
     });
     assert_eq!(w.tape_left(), 0, "C draws Rust did not make");
-    // appearances are M4: the engine names the ring by its kind
     let line = |e: &GameEvent| match e {
-        GameEvent::LogMessage { text } => {
-            Some(text.replace("a ring of protection", "an opal ring"))
-        }
+        GameEvent::LogMessage { text } => Some(text.clone()),
         _ => None,
     };
     let got: Vec<String> = events.iter().filter_map(line).collect();

@@ -45,9 +45,6 @@ pub struct Status {
 /// C `BOTL_NSIZ`: the longest name the first line shows.
 const BOTL_NSIZ: usize = 16;
 
-/// C `COLNO`: the width C fits the second line to.
-pub(crate) const COLNO: usize = 80;
-
 impl AgentSession {
     /// The hero's status (C `botl.c`).
     pub fn status(&self) -> Status {
@@ -263,7 +260,11 @@ fn describe_level(w: &SimulationWorld) -> String {
     let loc = w.locale;
     match w.current_branch {
         BranchId::FortLudios => t_branch(BranchId::FortLudios, loc).into(),
-        _ => format!("{}:{:<2}", Messages::status_label("Dlvl", loc), w.depth),
+        _ => format!(
+            "{}:{:<2}",
+            Messages::status_label("Dlvl", loc),
+            w.shown_level()
+        ),
     }
 }
 

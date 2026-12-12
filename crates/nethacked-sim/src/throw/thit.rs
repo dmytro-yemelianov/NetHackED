@@ -28,18 +28,24 @@ fn msize(size: MonsterSize) -> i32 {
 }
 
 impl SimulationWorld {
-    /// C `mon_nam(mon)`: "the straw golem".
-    pub(crate) fn mon_nam(&self, mon: &nethacked_arena::ActorRecord) -> String {
+    /// C `mon_nam(mon)`: "the straw golem", or "it" for a monster the hero
+    /// neither sees nor senses.
+    // C: part of x_monnam (do_name.c)
+    pub(crate) fn mon_nam(&self, mon: &ActorRecord) -> String {
+        // not modelled: an engulfer (M5) and the steed (M7), whom she always
+        // names, a name the player gave and a hallucinated one (M7)
+        if !self.canspotmon(mon) {
+            return nethacked_i18n::unseen_monster(self.locale).into();
+        }
         let article = crate::peace::monnam_article(&self.ruleset, &mon.name);
         nethacked_i18n::mon_nam(&mon.name, article, self.locale)
     }
 
     /// `obj` flies at `mon`: to-hit, then the hit or the miss. Returns
     /// whether the object is gone. Not modelled: an engulfer's sure hit
-    /// (M5); a gem caught by a unicorn (`gem_accept`, M4); the quest
-    /// leader catching the quest artifact (M7); the heavy iron ball and a
-    /// boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
-    /// on a non-weapon, M4); a potion's `potionhit` (M7); taming with food
+    /// (M5); the quest leader catching the quest artifact (M7); the heavy
+    /// iron ball and a boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
+    /// on a non-weapon, M5); a potion's `potionhit` (M7); taming with food
     /// (`tamedog`, M5-20); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
@@ -58,6 +64,9 @@ impl SimulationWorld {
         // not modelled: HMON_APPLIED (use_pole, M7) and HMON_KICKED (M7)
         let target = self.weapon_target(&defender);
         let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
+        if self.is_gift_to_unicorn(&defender, &wobj) {
+            return self.unicorn_catches(mon, obj, events);
+        }
         let dex = self.acurr(Attr::Dex);
         let dieroll = self.rnd(20) as i32;
         let weaponlike = matches!(wobj.class, ItemClass::Weapon | ItemClass::Gem)
@@ -223,10 +232,15 @@ impl SimulationWorld {
         maybe_wakeup: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        let name = self.obj_name(obj.id);
-        let target = self.mon_nam(mon);
+        let name = self.obj_name_observe(obj.id);
         let ordinal = shot.ordinal(obj.otyp);
-        let line = Messages::missile_misses(name.obj(), ordinal, &target, self.locale);
+        // not modelled: a mimic that looks like an object or furniture (M5)
+        let line = if self.canseemon(mon) {
+            let target = self.mon_nam(mon);
+            Messages::missile_misses(name.obj(), ordinal, &target, self.locale)
+        } else {
+            Messages::missile_misses_unseen(name.obj(), name.whose(), ordinal, self.locale)
+        };
         say(events, &line);
         events.push(GameEvent::AttackMissed {
             attacker: self.player_id,
@@ -262,8 +276,9 @@ impl SimulationWorld {
         if obj.blessed && self.rnl(4) == 0 {
             broken = false;
         }
-        // not modelled: tough gems (oc_tough, M4)
-        if obj.otyp == Some(K::FLINT) && self.rn2(2) == 0 {
+        // Flint and hard gems don't break easily
+        let tough = obj.class == ItemClass::Gem && obj.otyp.is_some_and(|k| self.oc_tough(k));
+        if (tough || obj.otyp == Some(K::FLINT)) && self.rn2(2) == 0 {
             broken = false;
         }
         broken
@@ -297,7 +312,7 @@ impl SimulationWorld {
         });
         let ordinal = shot.ordinal(wobj.otyp);
         if !lethal || ordinal.is_some() {
-            let name = self.obj_name(wobj.id);
+            let name = self.obj_name_observe(wobj.id);
             let who = self.mon_nam(defender);
             let force = if damage <= 4 { "." } else { "!" };
             let line = Messages::missile_hits(name.obj(), ordinal, &who, force, self.locale);

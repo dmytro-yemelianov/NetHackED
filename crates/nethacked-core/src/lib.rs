@@ -18,7 +18,6 @@ pub mod energy;
 pub mod engraving;
 pub mod gehennom;
 pub mod grid;
-pub mod identification;
 pub mod inventory;
 pub mod inventory_interaction;
 pub mod item_init;
@@ -41,12 +40,13 @@ pub mod tournament;
 pub mod traps;
 
 pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
-pub use artifacts_wands::{
-    apply_vorpal_strike, parse_wish, recharge_wand, resolve_artifact_damage, zap_wand,
-};
-pub use ast::{ActionAst, Direction, EffectAst, WorldState};
+pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
+pub use ast::{ActionAst, Direction, EffectAst, GoldUse, Reply, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
-pub use branch::{branch_entrance_depth, branch_max_depth, enter_branch, exit_branch};
+pub use branch::{
+    branch_entrance_depth, branch_max_depth, builds_up, enter_branch, exit_branch, level_depth,
+    shown_level,
+};
 pub use buc::{dip_water, uncurse, Buc, WaterType};
 pub use combat::{
     ac_value, attack_hits, calculate_damage, dmgval, hero_damage_after_ac, is_melee_attack,
@@ -56,10 +56,9 @@ pub use combat::{
 };
 pub use dungeon_stack::DungeonDepth;
 pub use enchantment::{
-    apply_erosion, armor_evaporates, armor_evaporation_draw, armor_gain_draw, armor_is_elven,
-    armor_is_magical, enchant_armor, enchant_weapon, mix_alchemy, weapon_evaporation_draw,
-    weapon_gain_draw, EnchantDraw, EnchantOutcome, ARMOR_SAFE_LIMIT, MAX_EROSION,
-    SPECIAL_ARMOR_SAFE_LIMIT, WEAPON_SAFE_LIMIT,
+    apply_erosion, armor_evaporates, armor_evaporation_draw, armor_gain_draw, enchant_armor,
+    enchant_weapon, weapon_evaporation_draw, weapon_gain_draw, EnchantDraw, EnchantOutcome,
+    ARMOR_SAFE_LIMIT, MAX_EROSION, SPECIAL_ARMOR_SAFE_LIMIT, WEAPON_SAFE_LIMIT,
 };
 pub use endgame::{destroy_drawbridge, offer_amulet_on_high_altar, toggle_drawbridge};
 pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
@@ -70,19 +69,17 @@ pub use gehennom::{
     MysteriousForceOutcome, RitualProgress, REQUIRED_CANDLES,
 };
 pub use grid::{Alignment, Coord, DoorState, Tile, COLNO, ROWNO};
-pub use identification::{identify_fully, learn_buc, learn_type, KnowledgeLevel};
 pub use inventory::{
     calculate_encumbrance, encumbrance_tier, mbag_explodes, weight_cap, BagCheckItem, BagCheckKind,
     EncumbranceTier, Item, ItemKind,
 };
 pub use inventory_interaction::{
     buy_factor, buy_price, dilute_potion, dunce_or_tourist_surcharge, oid_price_adjustment,
-    reverse_price_id, rub_lamp, sell_factor, sell_price, shk_sell_lowball, DilutionState,
-    RubResult,
+    reverse_price_id, sell_factor, sell_price, shk_sell_lowball, DilutionState,
 };
 pub use lighting::{
-    can_detect_monster, can_see_tile, monster_has_mind, tick_light_fuel, LightSource,
-    CANDLE_RADIUS, DEFAULT_LAMP_FUEL, LANTERN_RADIUS, OIL_LAMP_RADIUS,
+    can_detect_monster, can_see_tile, tick_light_fuel, LightSource, CANDLE_RADIUS,
+    DEFAULT_LAMP_FUEL, LANTERN_RADIUS, OIL_LAMP_RADIUS,
 };
 pub use magic::{can_cast, cast_spell, decay_retention, mana_cost, SpellKind};
 pub use mines::{

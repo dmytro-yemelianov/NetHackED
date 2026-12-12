@@ -1,6 +1,9 @@
 //! The look commands `;` and `/` (C `pager.c do_look`,
 //! `do_screen_description`, `lookat`); `:` is in [`crate::here`]. They pass
-//! no time, draw no RNG and change nothing but the message ring.
+//! no time. A far look at an object draws as C does: the map may show a type
+//! that no object there has, and C makes one for its name. What a client shows
+//! without a command, as under its cursor, is [`AgentSession::farlook`], which
+//! draws nothing.
 
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
@@ -13,23 +16,18 @@ use nethacked_i18n::{an, t_explain, Messages};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, Coord, DoorState, ItemClass, Locale, Tile};
 
-use crate::command::{refuse, Answer, MenuItem, MenuMode, Plan, Prompt, PromptKind, Reply};
+use crate::command::{refuse, Answer, MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::getobj::Answers;
+use crate::menus::{line, MenuAsk};
 use crate::screen::{hero_form, screen_of, Cell, CellKind};
 use crate::session::AgentSession;
 
 impl AgentSession {
-    /// What the hero sees or remembers at `c` (C `pager.c` farlook:
-    /// `do_screen_description` with `lookat`).
+    /// The line that `;` would say of `c`, for a client that shows what is
+    /// under its cursor. It looks in a copy of the game: nothing is drawn and
+    /// the hero learns nothing.
     pub fn farlook(&self, c: Coord) -> String {
-        let w = self.world();
-        let screen = screen_of(w);
-        let Some(&cell) = screen.rows.get(c.y).and_then(|r| r.get(c.x)) else {
-            return Messages::never_heard(w.locale).into();
-        };
-        let found = Explained::of(cell.ch, true);
-        let detail = (found.found > 1 || found.need_to_look).then(|| lookat(w, c, cell));
-        found.render(detail, w.locale)
+        screen_description(&mut self.world().clone(), c)
     }
 
     /// What map symbol `symbol` can be (C `pager.c dowhatis`, by symbol).
@@ -38,59 +36,47 @@ impl AgentSession {
     }
 
     // C: pager.c doquickwhatis
-    pub(crate) fn glance(&self, answers: &mut Answers) -> Result<Plan, Reply> {
-        let c = ask_position("glance", false, self.world().locale, answers)?;
-        Ok(Plan::Tell(vec![self.farlook(c)]))
+    pub(crate) fn glance(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
+        let text = Messages::pick_location(false, self.world().locale);
+        let c = ask_position("glance", text, answers)?;
+        Ok(Plan::Tell(vec![screen_description(self.world_mut(), c)]))
     }
 
     // C: pager.c dowhatis
-    pub(crate) fn what_is(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+    pub(crate) fn what_is(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let loc = self.world().locale;
-        let menu = || Prompt {
-            id: "select_menu:whatis".into(),
-            text: Messages::look_menu_title(loc).into(),
-            kind: PromptKind::Menu {
-                items: vec![
-                    menu_item(Messages::look_on_map(loc), "/y"),
-                    menu_item(Messages::look_by_symbol(loc), "?n"),
-                ],
-                mode: MenuMode::One,
-            },
+        let ask = MenuAsk {
+            id: "whatis",
+            title: Messages::look_menu_title(loc).into(),
+            how: MenuMode::One,
         };
-        match answers.take() {
-            None => Err(Reply::Ask(menu())),
-            Some(Answer::Menu(picks)) if picks.as_slice() == [0] => {
-                let c = ask_position("whatis", true, loc, answers)?;
-                Ok(Plan::Tell(vec![self.farlook(c)]))
+        let rows = vec![
+            (Some('/'), line(Messages::look_on_map(loc), "/y")),
+            (Some('?'), line(Messages::look_by_symbol(loc), "?n")),
+        ];
+        let picked = ask.select(rows, answers)?.unwrap_or_default();
+        match picked.first() {
+            None => Err(refuse("")),
+            Some(('/', _)) => {
+                let c = ask_position("whatis", Messages::pick_location(true, loc), answers)?;
+                Ok(Plan::Tell(vec![screen_description(self.world_mut(), c)]))
             }
-            Some(Answer::Menu(picks)) if picks.as_slice() == [1] => {
+            Some(_) => {
                 // A word is C's encyclopedia, not in M1: its first character.
                 let symbol = ask_word(loc, answers)?;
                 Ok(Plan::Tell(self.whatis(symbol)))
             }
-            _ => Err(refuse("")),
         }
     }
 }
 
-fn menu_item(text: &str, keys: &str) -> MenuItem {
-    MenuItem {
-        text: text.into(),
-        keys: keys.into(),
-    }
-}
-
-// C: do_name.c getpos, after do_look's "Pick %s." / "Please move the cursor to %s."
-fn ask_position(
-    cmd: &str,
-    verbose: bool,
-    loc: Locale,
-    answers: &mut Answers,
-) -> Result<Coord, Reply> {
+/// A place on the map; `text` says which. Anything else ends the command.
+// C: getpos.c getpos
+pub(crate) fn ask_position(cmd: &str, text: &str, answers: &mut Answers) -> Result<Coord, Reply> {
     match answers.take() {
         None => Err(Reply::Ask(Prompt {
             id: format!("getpos:{cmd}"),
-            text: Messages::pick_location(verbose, loc).into(),
+            text: text.into(),
             kind: PromptKind::Position,
         })),
         Some(Answer::Position(c)) => Ok(*c),
@@ -112,18 +98,32 @@ fn ask_word(loc: Locale, answers: &mut Answers) -> Result<char, Reply> {
     }
 }
 
-/// The objects at `c`, top first, as C `doname` names them.
-pub(crate) fn floor_names(w: &SimulationWorld, c: Coord) -> Vec<String> {
+/// The objects under the hero at `c`, top first, as `look_here` names them:
+/// `doname`, which observes each (C `invent.c look_here`).
+pub(crate) fn floor_names(w: &mut SimulationWorld, c: Coord) -> Vec<String> {
     let ids = w.arena.items_at_floor(c);
-    ids.iter()
-        .rev()
-        .filter_map(|&id| w.arena.items.get(id))
-        .map(|item| Messages::floor_object(&item.name, item.quantity, w.locale))
-        .collect()
+    ids.iter().map(|&id| w.doname_observe(id)).collect()
+}
+
+/// What the hero sees or remembers at `c`. `lookat` may draw and may observe
+/// an object, as the player's own look does.
+// C: part of `do_screen_description` (pager.c), looked
+fn screen_description(w: &mut SimulationWorld, c: Coord) -> String {
+    let screen = screen_of(w);
+    let Some(&cell) = screen.rows.get(c.y).and_then(|r| r.get(c.x)) else {
+        return Messages::never_heard(w.locale).into();
+    };
+    // the map has the true symbols (M7); the look has the glyph she sees
+    let sees = w.hallucination().then(|| w.object_symbol_at(c)).flatten();
+    let found = Explained::of(sees.unwrap_or(cell.ch), true);
+    let detail = (found.found > 1 || found.need_to_look).then(|| lookat(w, c, cell));
+    found.render(detail, w.locale)
 }
 
 /// C `pager.c lookat`: the name of what the screen shows at `c`.
-fn lookat(w: &SimulationWorld, c: Coord, cell: Cell) -> String {
+// not modelled: `rndmonnam`, the name of a monster or a statue to a hero who
+// hallucinates (M7)
+fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
     let loc = w.locale;
     match cell.kind {
         CellKind::Hero => self_lookat(w),
@@ -133,7 +133,7 @@ fn lookat(w: &SimulationWorld, c: Coord, cell: Cell) -> String {
             let level = cell.ch.to_digit(10).unwrap_or(0);
             Messages::warning_explain(level, loc).into()
         }
-        CellKind::Object => floor_names(w, c).into_iter().next().unwrap_or_default(),
+        CellKind::Object => w.look_at_object(c).unwrap_or_default(),
         CellKind::Trap => trap_lookat(w, c),
         CellKind::Terrain => terrain_lookat(w, c),
         CellKind::Remembered => remembered_lookat(w, c, cell),
@@ -196,10 +196,10 @@ fn altar(align: Alignment, high: bool) -> &'static str {
 }
 
 /// A remembered cell: named only while it still shows what is remembered.
-fn remembered_lookat(w: &SimulationWorld, c: Coord, cell: Cell) -> String {
+fn remembered_lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
     let glyph = Some((cell.ch, cell.color));
-    if w.floor_object_glyphs().get(&c).copied() == glyph {
-        floor_names(w, c).into_iter().next().unwrap_or_default()
+    if let Some(object) = w.look_at_object(c) {
+        object
     } else if w.trap_glyph(c) == glyph {
         trap_lookat(w, c)
     } else if Some(w.terrain_glyph(c)) == glyph {

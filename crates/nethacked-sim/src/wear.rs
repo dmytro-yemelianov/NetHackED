@@ -30,10 +30,7 @@ pub(crate) enum Ecmd {
 impl SimulationWorld {
     /// The carried item at `idx` (C `getobj`'s pick).
     fn invent_at(&self, idx: usize) -> Option<ItemId> {
-        self.arena
-            .items_carried_by(self.player_id)
-            .get(idx)
-            .copied()
+        self.invent().get(idx).copied()
     }
 
     /// Spends the move for `ECMD_TIME`.

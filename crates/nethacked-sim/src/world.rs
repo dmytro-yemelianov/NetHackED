@@ -6,7 +6,7 @@ use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
-use nethacked_types::{Buc, Coord, ItemClass};
+use nethacked_types::{BranchId, Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
 pub const DEFAULT_PLAYER_CON: i32 = 10;
@@ -42,6 +42,24 @@ use crate::item_lifetime::{prepare_disposal, PreparedWholeDisposal};
 
 fn default_ruleset() -> Arc<Ruleset> {
     Ruleset::vanilla()
+}
+
+fn default_objects() -> crate::obj_classes::ObjClasses {
+    crate::obj_classes::ObjClasses::new(&default_ruleset())
+}
+
+fn default_ident() -> u32 {
+    2
+}
+
+/// C `u_init.c:1375`: `gl.lastinvnr = 51`.
+fn default_lastinvnr() -> u8 {
+    51
+}
+
+/// C's default `flags.discosort` (options.c): by order of discovery.
+fn default_discosort() -> char {
+    'o'
 }
 
 fn default_ruleset_ref() -> RulesetRef {
@@ -270,6 +288,31 @@ pub struct SimulationWorld {
     /// C `u.uprops[]`: the hero's properties (monsters keep `Intrinsics`).
     #[serde(default)]
     pub hero_props: crate::props::HeroProps,
+    /// C's mutable `objects[]` and `disco[]`: the shuffled looks, names known
+    /// and discoveries of this game (read through `oc_*`).
+    #[serde(default = "default_objects")]
+    pub objects: crate::obj_classes::ObjClasses,
+    /// C `svc.context.ident`: the next object number, from 2 (`newgame`,
+    /// allmain.c:773; id 1 is `youmonst`). G1 adds `next_ident()`, its one owner.
+    #[serde(default = "default_ident")]
+    pub ident: u32,
+    /// C `gl.lastinvnr` (decl.h:536): the index of the last inventory letter
+    /// handed out, 0 to 51; `u_init` leaves it at 51 (u_init.c:1375), so the
+    /// next letter tried is 'a'.
+    #[serde(default = "default_lastinvnr")]
+    pub lastinvnr: u8,
+    /// C `gp.pickup_encumbrance` (decl.h:781): the encumbrance after the
+    /// previous object of one multiple pickup.
+    #[serde(default)]
+    pub pickup_encumbrance: u8,
+    /// The question the hero must answer before anything else (see
+    /// [`crate::question`]); `None` while the game takes commands.
+    #[serde(default)]
+    pub pending: Option<crate::question::PendingQuestion>,
+    /// C `flags.discosort` (flag.h:104): the order of the `\` list, one of
+    /// `o`, `s`, `c`, `a`.
+    #[serde(default = "default_discosort")]
+    pub discosort: char,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -282,6 +325,40 @@ pub const INITIAL_ALIGNMENT_RECORD: i32 = 10;
 
 /// Default maximum length of the sliding window for `event_log` (prevents unbounded memory growth).
 pub const DEFAULT_MAX_EVENT_LOG_LEN: usize = 10_000;
+
+/// C's starting floor items next to the up stairs, from the item catalog.
+fn spawn_starting_floor_items(ruleset: &Ruleset, level: &DungeonLevel, arena: &mut EntityArena) {
+    // Spawn starting floor items near stairs from declarative item catalog
+    let item_coord1 =
+        Coord::new(level.stairs_up.x + 1, level.stairs_up.y).unwrap_or(level.stairs_up);
+    if let Some(it) = ruleset.create_item_record_by_id(
+        ItemKindId::SILVER_SABER,
+        ItemLocation::Floor(item_coord1),
+        Buc::Uncursed,
+    ) {
+        arena.spawn_item(it);
+    }
+
+    let item_coord2 =
+        Coord::new(level.stairs_up.x, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
+    if let Some(it) = ruleset.create_item_record_by_id(
+        ItemKindId::POT_HEALING,
+        ItemLocation::Floor(item_coord2),
+        Buc::Blessed,
+    ) {
+        arena.spawn_item(it);
+    }
+
+    let item_coord3 =
+        Coord::new(level.stairs_up.x + 1, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
+    if let Some(it) = ruleset.create_item_record_by_id(
+        ItemKindId::BAG_OF_HOLDING,
+        ItemLocation::Floor(item_coord3),
+        Buc::Uncursed,
+    ) {
+        arena.spawn_item(it);
+    }
+}
 
 pub fn default_rng() -> ChaCha8Rng {
     ChaCha8Rng::seed_from_u64(0)
@@ -300,18 +377,18 @@ impl SimulationWorld {
         nethacked_data::generation::MonsterGenContext,
     ) {
         use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
-        use nethacked_types::BranchId;
         let hero_level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
+        let difficulty = self.level_difficulty(branch, depth);
         (
             nethacked_data::containers::ContainerContext {
                 hero_level,
-                level_difficulty: depth.min(u32::MAX as usize) as u32,
+                level_difficulty: difficulty as u32,
                 moves: self.scheduler.turn,
                 in_mklev,
             },
             MonsterGenContext {
                 hero_level: hero_level.min(i32::MAX as u32) as i32,
-                level_difficulty: depth.min(i32::MAX as usize) as i32,
+                level_difficulty: difficulty,
                 in_hell: branch == BranchId::Gehennom,
                 align: if branch == BranchId::GnomishMines {
                     DungeonAlign::Lawful
@@ -341,9 +418,7 @@ impl SimulationWorld {
             return;
         };
         for item_id in self.arena.items_carried_by(id) {
-            if let Some(item) = self.arena.items.get_mut(item_id) {
-                item.location = ItemLocation::Floor(coord);
-            }
+            self.arena.set_location(item_id, ItemLocation::Floor(coord));
         }
         self.arena.actors.remove(id);
     }
@@ -460,37 +535,9 @@ impl SimulationWorld {
             }
         }
 
-        // Spawn starting floor items near stairs from declarative item catalog
-        let item_coord1 =
-            Coord::new(level.stairs_up.x + 1, level.stairs_up.y).unwrap_or(level.stairs_up);
-        if let Some(it) = ruleset.create_item_record_by_id(
-            ItemKindId::SILVER_SABER,
-            ItemLocation::Floor(item_coord1),
-            Buc::Uncursed,
-        ) {
-            arena.spawn_item(it);
-        }
+        spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
-        let item_coord2 =
-            Coord::new(level.stairs_up.x, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
-        if let Some(it) = ruleset.create_item_record_by_id(
-            ItemKindId::POT_HEALING,
-            ItemLocation::Floor(item_coord2),
-            Buc::Blessed,
-        ) {
-            arena.spawn_item(it);
-        }
-
-        let item_coord3 =
-            Coord::new(level.stairs_up.x + 1, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
-        if let Some(it) = ruleset.create_item_record_by_id(
-            ItemKindId::BAG_OF_HOLDING,
-            ItemLocation::Floor(item_coord3),
-            Buc::Uncursed,
-        ) {
-            arena.spawn_item(it);
-        }
-
+        let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
             ruleset,
             ruleset_ref,
@@ -545,9 +592,16 @@ impl SimulationWorld {
             ending: crate::end::EndState::new(0),
             moveloop: Default::default(),
             hero_props: Default::default(),
+            objects,
+            ident: default_ident(),
+            lastinvnr: default_lastinvnr(),
+            pickup_encumbrance: 0,
+            pending: None,
+            discosort: default_discosort(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
+        sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();
@@ -642,12 +696,7 @@ impl SimulationWorld {
                 if def.id == Some(ItemKindId::CORPSE) && item.corpse_species.is_none() {
                     item.corpse_species = Some(nethacked_arena::CorpseSpecies::Unspecified);
                 }
-                if matches!(
-                    def.initialization,
-                    nethacked_data::item_init::ItemInitProfile::Container {
-                        container: nethacked_data::item_init::ContainerInit::IceBox
-                    }
-                ) {
+                if def.id == Some(ItemKindId::ICE_BOX) {
                     item.is_ice_box = true;
                 }
             }
@@ -665,7 +714,7 @@ impl SimulationWorld {
         // directly carried armor per slot as worn. Migrate only absent owners;
         // an explicit empty owner means the hero really is not wearing armor.
         if legacy_equipment {
-            for id in world.arena.items_carried_by(world.player_id) {
+            for id in world.invent() {
                 let Some(item) = world.arena.items.get(id) else {
                     continue;
                 };
@@ -769,7 +818,7 @@ impl SimulationWorld {
         self.unpaid_items
             .iter()
             .find(|(i, _)| *i == id)
-            .map(|(_, base)| self.shop_buy_price(*base))
+            .map(|(_, base)| self.shop_buy_price(id, *base))
     }
 
     /// Check if an item is unpaid store merchandise.
@@ -929,14 +978,6 @@ impl SimulationWorld {
         if object.enchantment >= 0 {
             return Ok(None);
         }
-        let quantity = object.quantity;
-        let name = match &object.definition {
-            Some(identity) => self.ruleset.item_for_definition(identity),
-            None => self.ruleset.item(&object.name),
-        }
-        .ok_or(BillError::InvalidDefinition)?
-        .name
-        .clone();
         // Immutable ledger/terms preflight.
         let (base, receipt) = self.bill_ledger(id)?;
         // Immutable reference validation: reject cached ambiguity before the
@@ -946,20 +987,9 @@ impl SimulationWorld {
         ) {
             return Err(BillError::LifecycleReferencesPresent);
         }
-        // Stage the private ticket and the exact bounded dust text; the dust
-        // is appended before cleanup.
+        // Stage the private ticket; the dust is appended before cleanup.
         let prepared = prepare_disposal(id, object, base, receipt)?;
-        let dust = if quantity == 1 {
-            format!("The {name} turns to dust.")
-        } else {
-            // C makeplural pluralizes the leading noun of an " of " compound.
-            let plural = match name.split_once(" of ") {
-                Some((head, tail)) => format!("{head}s of {tail}"),
-                None => format!("{name}s"),
-            };
-            format!("The {plural} turn to dust.")
-        };
-        events.push(GameEvent::LogMessage { text: dust });
+        self.turns_to_dust(id, events);
         // C setnotworn, then the affected AC recomputation.
         let worn = self.owornmask(id).intersects(WornMask::W_ARMOR)
             || self.dressing().is_some_and(|d| d.item == id);
@@ -1086,17 +1116,6 @@ impl SimulationWorld {
         })
     }
 
-    /// Match SlotMap's restored freelist before revival inserts one actor.
-    /// Like cached-level restoration, this preserves every occupied key and
-    /// slot version while making a full-save boundary invisible to allocation.
-    /// Arena keys are not C global monster IDs or linked-list ordering.
-    pub(crate) fn normalize_revival_actor_allocator(&mut self) {
-        self.arena.actors = serde_json::from_value(
-            serde_json::to_value(&self.arena.actors).expect("actor arena serializes"),
-        )
-        .expect("serialized actor arena restores");
-    }
-
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).
     ///
     /// The Amulet of Yendor must be carried. `divine_state` has no god-anger field yet,
@@ -1109,17 +1128,13 @@ impl SimulationWorld {
     ///
     /// Base luck is 0: moon phase / Friday 13th are not tracked.
     pub fn tick_luck_decay(&mut self) {
-        let luckstone = self
-            .arena
-            .items_carried_by(self.player_id)
-            .into_iter()
-            .find_map(|iid| {
-                self.arena
-                    .items
-                    .get(iid)
-                    .filter(|it| it.name.eq_ignore_ascii_case("luckstone"))
-                    .map(|it| it.buc)
-            });
+        let luckstone = self.invent().into_iter().find_map(|iid| {
+            self.arena
+                .items
+                .get(iid)
+                .filter(|it| self.otyp_of(it) == Some(ItemKindId::LUCKSTONE))
+                .map(|it| it.buc)
+        });
         self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
     }
 
@@ -1147,12 +1162,12 @@ impl SimulationWorld {
         let mut light_sources: Vec<(Coord, u32)> = Vec::new();
 
         // Check player carried items for lit lamp
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         for iid in carried {
             if let Some(it) = self.arena.items.get(iid) {
                 if let Some(arch) = self.ruleset.item(&it.name) {
-                    if arch.is_light_source() && it.enchantment > 0 {
-                        let radius = arch.light_radius();
+                    if arch.is_light_source() && it.obj.lamplit {
+                        let radius = arch.light_radius(it.quantity, it.enchantment);
                         if radius > 0 {
                             light_sources.push((p_coord, radius));
                         }
@@ -1231,8 +1246,7 @@ impl SimulationWorld {
         let suit = self.worn_in(ArmorSlot::Suit);
         let cloak = self.worn_in(ArmorSlot::Cloak);
         let carried: Vec<_> = self
-            .arena
-            .items_carried_by(self.player_id)
+            .invent()
             .into_iter()
             .filter(|id| {
                 !(suit.is_some() && Some(*id) == cloak)
@@ -1272,19 +1286,18 @@ impl SimulationWorld {
             say(events, "The thief cannot finish removing your worn armor.");
             return false;
         }
+        let told = events.len();
         if self.owornmask(id).bits() != 0 {
             self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
         }
-        let name = self.arena.items.get(id).unwrap().name.clone();
-        self.arena.items.get_mut(id).unwrap().location = ItemLocation::CarriedBy(attacker_id);
+        let named = events.len() == told + 1; // C PLNMSG_MON_TAKES_OFF_ITEM
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,
             item: id,
         });
-        say(
-            events,
-            &format!("{} steals your {}!", capitalize(&attacker.name), name),
-        );
+        self.stole(attacker, id, named, events);
+        self.arena.items[id].obj.how_lost = nethacked_arena::HowLost::Stolen;
+        self.mpickobj(attacker_id, id, events);
         true
     }
 
@@ -1334,7 +1347,7 @@ impl SimulationWorld {
         };
         let mut destination = None;
         for _ in 0..50 {
-            let x = self.rn1((COLNO - 1) as u32, 1) as _;
+            let x = self.rnd((COLNO - 1) as u32) as _;
             let y = self.rn2(ROWNO as u32) as _;
             let coord = Coord::new_unchecked(x, y);
             if valid(self, coord) {
@@ -1622,272 +1635,11 @@ fn capitalize(s: &str) -> String {
 /// `damage_hero` (pub(crate), hence in-crate), events equal except the seam's
 /// English "You die..." on unpolymorphed death.
 #[cfg(test)]
-mod eq03_losehp_differential_tests {
-    use super::*;
-    use nethacked_types::{Locale, PolymorphForm};
-
-    /// `form` is the polymorphed `(hp, max_hp)`; the player actor mirrors the
-    /// current form as everywhere else in the sim.
-    fn world_with(form: Option<(i32, i32)>, base_hp: i32, base_max_hp: i32) -> SimulationWorld {
-        let mut world = SimulationWorld::new_with_seed(7);
-        world.locale = Locale::En;
-        world.hero.base_hp = base_hp;
-        world.hero.base_max_hp = base_max_hp;
-        world.hero.polymorph = form.map(|(hp, max_hp)| PolymorphForm {
-            // MonsterSpeciesId::GOBLIN: has eyes (S5 guard M1c).
-            monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-            hp,
-            max_hp,
-            duration: 100,
-        });
-        world.hero.afflictions.transient.blinded = 0;
-        let (hp, max_hp) = form.unwrap_or((base_hp, base_max_hp));
-        let actor = world.arena.actors.get_mut(world.player_id).unwrap();
-        actor.hp = hp as u32;
-        actor.max_hp = max_hp as u32;
-        world
-    }
-
-    /// S5 guard by construction: nothing carried, worn or wielded; not riding.
-    fn guarded(mut world: SimulationWorld) -> SimulationWorld {
-        for id in world.arena.items_carried_by(world.player_id) {
-            world.arena.items[id].location = ItemLocation::Limbo;
-        }
-        world.setworn(None, crate::worn::ALL_WORN);
-        world.hero.mount = None;
-        world
-    }
-
-    fn differential(world: SimulationWorld, raw: i32, half: bool) -> LoseHpOutcome {
-        let pid = world.player_id;
-        let mut seam = world.clone();
-        let mut reference = world;
-        let mut seam_events = Vec::new();
-        let actor = seam.arena.actors.get_mut(pid).unwrap();
-        let outcome = exploding_wand_losehp(
-            &mut seam.hero,
-            actor,
-            raw,
-            half,
-            Locale::En,
-            &mut seam_events,
-        );
-        let mut reference_events = Vec::new();
-        let reference_dead =
-            reference.damage_hero(maybe_half_phys(raw, half), &mut reference_events);
-
-        assert_eq!(seam.hero, reference.hero);
-        assert_eq!(seam.arena.actors.get(pid), reference.arena.actors.get(pid));
-        assert_eq!(seam.rng, reference.rng);
-        assert_eq!(
-            reference_dead,
-            matches!(
-                outcome,
-                LoseHpOutcome::Died { .. } | LoseHpOutcome::HeldUnhealthyForm
-            )
-        );
-        if matches!(outcome, LoseHpOutcome::Died { .. }) {
-            assert_eq!(
-                seam_events.pop(),
-                Some(GameEvent::LogMessage {
-                    text: "You die...".into()
-                })
-            );
-        }
-        assert_eq!(seam_events, reference_events);
-        outcome
-    }
-
-    #[test]
-    fn f_eq03_14_losehp_seam_matches_damage_hero() {
-        let died = LoseHpOutcome::Died {
-            killer: "exploding wand".into(),
-            format: KillerFormat::KilledByAn,
-        };
-        // Unpolymorphed: HP 20 n 5; HP 5 n 5; HP 5 n 9.
-        assert_eq!(
-            differential(world_with(None, 20, 20), 5, false),
-            LoseHpOutcome::Survived
-        );
-        assert_eq!(differential(world_with(None, 5, 20), 5, false), died);
-        assert_eq!(differential(world_with(None, 5, 20), 9, false), died);
-        // Half-physical: seam(raw, true) vs damage_hero(Maybe_Half_Phys(raw)).
-        assert_eq!(differential(world_with(None, 5, 20), 9, true), died);
-        assert_eq!(
-            differential(world_with(None, 5, 20), 8, true),
-            LoseHpOutcome::Survived
-        );
-        // Polymorphed: form 10 n 4 absorbed.
-        assert_eq!(
-            differential(world_with(Some((10, 10)), 20, 20), 4, false),
-            LoseHpOutcome::Survived
-        );
-        // Form 3 n 5 under the S5 guard: rehumanize with base HP untouched.
-        assert_eq!(
-            differential(guarded(world_with(Some((3, 10)), 20, 20)), 5, false),
-            LoseHpOutcome::Rehumanized
-        );
-        // Form 3 n 5 with base HP 0: HE07-held unhealthy-form edge.
-        assert_eq!(
-            differential(world_with(Some((3, 10)), 0, 20), 5, false),
-            LoseHpOutcome::HeldUnhealthyForm
-        );
-    }
-}
+mod eq03_losehp_differential_tests;
 
 /// F-B1PRE-14: the split-borrow HE02 parts form and tier helper used by the
 /// wand-backfire tail match the accepted World methods (outcome, progress,
 /// RNG, events) on every path, incl. every `encumber_msg` newcap arm in both
 /// directions.
 #[cfg(test)]
-mod b1_pre_exercise_parts_tests {
-    use super::*;
-    use crate::progress::{A_CON, A_STR};
-    use nethacked_core::inventory::EncumbranceTier::{self, *};
-    use nethacked_data::Prop;
-    use nethacked_types::{Locale, PolymorphForm};
-
-    /// Capacity with Str 16 / Con 16: `25 * (16 + 16) + 50`.
-    const CAP: u32 = 850;
-    const TIERS: [EncumbranceTier; 6] = [
-        Unencumbered,
-        Burdened,
-        Stressed,
-        Strained,
-        Overtaxed,
-        Overloaded,
-    ];
-
-    fn weight(tier: EncumbranceTier) -> u32 {
-        match tier {
-            Unencumbered => 0,
-            Burdened => CAP + 1,
-            Stressed => CAP + CAP / 2 + 1,
-            Strained => CAP + CAP + 1,
-            Overtaxed => CAP + 3 * CAP / 2 + 1,
-            Overloaded => CAP + 2 * CAP + 1,
-        }
-    }
-
-    fn world() -> (SimulationWorld, ItemId) {
-        let mut world = SimulationWorld::new_with_seed(2649);
-        world.locale = Locale::En;
-        world.hero.polymorph = None;
-        world.arena.items.clear();
-        world.setworn(None, crate::worn::ALL_WORN);
-        world.progress.attr_base[A_STR] = 16;
-        world.progress.attr_base[A_CON] = 16;
-        let item = world
-            .ruleset
-            .create_item_record_by_id(
-                ItemKindId::DAGGER,
-                ItemLocation::CarriedBy(world.player_id),
-                Buc::Uncursed,
-            )
-            .unwrap();
-        let load = world.arena.spawn_item(item);
-        (world, load)
-    }
-
-    fn tier_parts(world: &SimulationWorld) -> EncumbranceTier {
-        let (items, lev) = (&world.arena.items, world.levitation());
-        hero_encumbrance_parts(items, world.player_id, lev, &world.progress)
-    }
-
-    #[test]
-    fn f_b1_pre_14_tier_helper_matches_hero_encumbrance() {
-        let (mut world, load) = world();
-        let pid = world.player_id;
-        for (str_, con) in [(16, 16), (3, 3), (18, 1), (25, 30), (118, 18), (125, 25)] {
-            world.progress.attr_base[A_STR] = str_;
-            world.progress.attr_base[A_CON] = con;
-            for levitating in [false, true] {
-                world.hero_props.get_mut(Prop::Levitation).intrinsic = u32::from(levitating);
-                for w in [0, 1, 400, 849, 850, 851, 1000, 1001, 1500, 2200, 3000, 5000] {
-                    world.arena.items[load].weight = w;
-                    assert_eq!(
-                        tier_parts(&world),
-                        world.hero_encumbrance(),
-                        "str {str_} con {con} lev {levitating} weight {w}"
-                    );
-                }
-            }
-        }
-        // Container contents count through the carried root, as in the World.
-        world.progress.attr_base[A_STR] = 16;
-        world.progress.attr_base[A_CON] = 16;
-        world.hero_props.get_mut(Prop::Levitation).intrinsic = 0;
-        world.arena.items[load].weight = 0;
-        let sack = world
-            .ruleset
-            .create_item_record_by_id(
-                ItemKindId::SACK,
-                ItemLocation::CarriedBy(pid),
-                Buc::Uncursed,
-            )
-            .unwrap();
-        let sack = world.arena.spawn_item(sack);
-        let mut inner = world.arena.items[load].clone();
-        inner.location = ItemLocation::InContainer(sack);
-        inner.weight = 2000;
-        world.arena.spawn_item(inner);
-        assert_eq!(tier_parts(&world), world.hero_encumbrance());
-        assert_ne!(world.hero_encumbrance(), Unencumbered);
-    }
-
-    #[test]
-    fn f_b1_pre_14_exercise_parts_match_world_method() {
-        let mut texts = std::collections::BTreeSet::new();
-        let mut seed = 0u64;
-        for polymorphed in [false, true] {
-            for aexe in [0i8, 49, -49, 50, -50] {
-                for oldcap in TIERS {
-                    for newcap in TIERS {
-                        let (mut world, load) = world();
-                        if polymorphed {
-                            world.hero.polymorph = Some(PolymorphForm {
-                                monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-                                hp: 10,
-                                max_hp: 10,
-                                duration: 100,
-                            });
-                        }
-                        world.arena.items[load].weight = weight(newcap);
-                        assert_eq!(world.hero_encumbrance(), newcap);
-                        world.progress.last_reported_encumbrance = oldcap;
-                        world.progress.attr_exercise[A_STR] = aexe;
-                        seed += 1;
-                        world.rng = ChaCha8Rng::seed_from_u64(seed);
-                        let mut reference = world.clone();
-                        let mut reference_events = Vec::new();
-                        let expected = reference.exercise_str_abuse(&mut reference_events);
-
-                        let mut events = Vec::new();
-                        let tier = tier_parts(&world);
-                        let outcome = exercise_str_abuse_parts(
-                            world.hero.polymorph.is_some(),
-                            &mut world.progress,
-                            &mut world.rng,
-                            tier,
-                            world.locale,
-                            &mut events,
-                        );
-                        let case = format!("poly {polymorphed} aexe {aexe} {oldcap:?}->{newcap:?}");
-                        assert_eq!(outcome, expected, "{case}");
-                        assert_eq!(world.progress, reference.progress, "{case}");
-                        assert_eq!(world.rng, reference.rng, "{case}");
-                        assert_eq!(events, reference_events, "{case}");
-                        for event in events {
-                            if let GameEvent::LogMessage { text } = event {
-                                texts.insert((oldcap < newcap, text));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        // Every reporting newcap arm, up (5) and down (4), was exercised.
-        assert_eq!(texts.iter().filter(|(up, _)| *up).count(), 5);
-        assert_eq!(texts.iter().filter(|(up, _)| !*up).count(), 4);
-    }
-}
+mod b1_pre_exercise_parts_tests;

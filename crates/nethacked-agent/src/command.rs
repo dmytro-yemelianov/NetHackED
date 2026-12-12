@@ -6,17 +6,15 @@
 //! ([`Reply::Done`]). It builds the [`ActionAst`] that `parse_action` builds
 //! for the same choice and adds no mechanics.
 
-use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_data::WandDir;
-use nethacked_i18n::{t, t_buc, t_item, Messages};
-use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
-use nethacked_types::{Buc, Coord, Direction, ItemClass, Locale};
+use nethacked_i18n::Messages;
+use nethacked_sim::{invletter_value, ActionAst, GameEvent, SimulationWorld};
+use nethacked_types::{Coord, Direction, ItemClass, Locale};
 use serde::{Deserialize, Serialize};
 
 use crate::commands::ZAP_ENERGY;
 use crate::count::repeats;
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
-use crate::naming::slot_suffix;
 use crate::observation::GameObservation;
 use crate::session::{observe_world, AgentSession};
 
@@ -65,6 +63,18 @@ pub enum Command {
     Enhance,
     Ride,
     Inventory,
+    /// C `dodiscovered` (`\`, "known").
+    Discoveries,
+    /// C `doclassdisco` (`` ` ``, "knownclass").
+    ClassDiscoveries,
+    /// C `docallcmd` (`C`, "call").
+    Call,
+    /// C `docallcmd` (`#name`, M-n).
+    Name,
+    /// C `doorganize` (`#adjust`, M-a).
+    Adjust,
+    /// C `dotypeinv` (`I`, "inventtype").
+    InventType,
     Look,
     Glance,
     WhatIs,
@@ -87,31 +97,45 @@ pub enum Command {
     Quit,
     /// Continue the end flow (C `done` disclosure).
     Disclose,
+    /// Answer the question the engine waits on (`pending_question`).
+    Answer,
     /// A count digit, 0 to 9 (C `cmd.c parse`, number_pad off).
     Count(u8),
 }
 
-/// A carried item as a prompt offers it.
+/// A carried item as a prompt offers it, or the hero's gold.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ItemChoice {
     pub letter: char,
-    /// Carried index, as `ActionAst` item actions take it.
-    pub index: usize,
+    /// Carried index, as `ActionAst` item actions take it; none for the gold
+    /// (`$`), which is no item (`ActionAst::Gold`).
+    pub index: Option<usize>,
     /// The localized inventory line after `<letter> - `.
     pub name: String,
 }
 
 /// One line of a menu: `keys[0]` is shown; any key in `keys` selects it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct MenuItem {
     pub text: String,
     pub keys: String,
+    /// A class heading: shown, never selected (C `add_menu` with no
+    /// selector).
+    #[serde(default)]
+    pub heading: bool,
+    /// C gave the row no letter of its own (`add_menu` with the selector 0):
+    /// the window letters such rows. `keys[0]` counts them from the first row
+    /// of the menu; a client that pages starts again from `a` on each page.
+    #[serde(default)]
+    pub auto: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MenuMode {
     One,
     Any,
+    /// C `PICK_NONE`: shown, nothing is picked; any answer ends it.
+    None,
 }
 
 /// What a prompt asks for, after its C function.
@@ -161,6 +185,8 @@ pub enum Answer {
     /// An item letter with the count typed before it (C `getobj`'s
     /// digits); only an item prompt whose command allows a count takes it.
     ItemCount(char, u32),
+    /// [`Answer::Menu`] with the count typed before each letter, 0 for none.
+    MenuCounts(Vec<(usize, u32)>),
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -236,6 +262,12 @@ impl AgentSession {
         if let Command::Count(digit) = cmd {
             return self.count_digit(digit);
         }
+        // C is blocked inside the question: only its answer is read.
+        if cmd != Command::Answer {
+            if let Some(q) = self.pending_question() {
+                return refuse(q.text);
+            }
+        }
         let count = std::mem::take(&mut self.count);
         let repeat = if repeats(&cmd, answers) { count } else { 0 };
         self.prefix = count;
@@ -289,23 +321,33 @@ impl AgentSession {
         }
     }
 
-    /// The carried items, lettered.
+    /// The carried items, lettered, in the order of `invent()`, each named
+    /// as the hero sees it (C `doname`; nothing is stored).
     pub fn inventory(&self) -> Vec<ItemChoice> {
         let w = self.world();
         carried_ids(w)
             .into_iter()
             .enumerate()
-            .filter_map(|(index, id)| {
-                let item = w.arena.items.get(id)?;
-                let name = item_line(w, id, item);
-                let letter = inventory_letter(index);
-                Some(ItemChoice {
-                    letter,
-                    index,
-                    name,
-                })
+            .map(|(index, id)| ItemChoice {
+                letter: w.inv_letter(id),
+                index: Some(index),
+                name: w.doname(id),
             })
             .collect()
+    }
+
+    /// What C's pack holds, in the order of its letters: the gold (`$`), if
+    /// she has any, and the carried items.
+    // C: part of `getobj` (invent.c), sortedinvent
+    pub(crate) fn pack_choices(&self) -> Vec<ItemChoice> {
+        let purse = self.world().purse_name().map(|name| ItemChoice {
+            letter: '$',
+            index: None,
+            name,
+        });
+        let mut pack: Vec<ItemChoice> = purse.into_iter().chain(self.inventory()).collect();
+        pack.sort_by_key(|choice| invletter_value(choice.letter));
+        pack
     }
 
     /// The `^P` ring: the last top lines, oldest first, at most 20. Each is
@@ -317,18 +359,24 @@ impl AgentSession {
 
     // The error is an Ask or a Refused reply, never the large Done.
     #[allow(clippy::result_large_err)]
-    fn plan(&self, cmd: Command, answers: &mut Answers) -> Result<Plan, Reply> {
+    fn plan(&mut self, cmd: Command, answers: &mut Answers) -> Result<Plan, Reply> {
         let act = |action| Ok(Plan::Act(action));
         match cmd {
             Command::Move(dir) => act(ActionAst::Move(dir)),
             Command::Wait => act(ActionAst::Wait),
             Command::Search => act(ActionAst::Search),
-            Command::Pickup => self.pickup(answers),
-            Command::Up => self.climb(answers),
+            Command::Pickup => self.pick_up(answers),
+            Command::TakeOffAll => self.take_off_all(answers),
+            Command::Adjust => self.adjust(answers),
+            Command::Up => Ok(Plan::Act(ActionAst::Ascend)),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),
             Command::Zap => self.zap(answers),
-            Command::Inventory => Ok(Plan::Show(Vec::new())),
+            Command::Inventory => self.inventory_menu(answers),
+            Command::Discoveries => self.discoveries(answers),
+            Command::ClassDiscoveries => self.class_discoveries(answers),
+            Command::Call | Command::Name => self.call_or_name(answers),
+            Command::InventType => self.type_inventory(answers),
             Command::PrevMsg => Ok(Plan::Show(self.messages())),
             Command::Look => Ok(Plan::Tell(self.look_here())),
             Command::Glance => self.glance(answers),
@@ -336,6 +384,7 @@ impl AgentSession {
             Command::Save => self.ask_save(answers),
             Command::Quit => self.ask_quit(answers),
             Command::Disclose => self.disclose(answers),
+            Command::Answer => self.ask_answer(answers),
             // `command` takes the digits (count.rs).
             Command::Count(_) => Err(refuse("")),
             cmd => self.arm(cmd, answers),
@@ -345,6 +394,7 @@ impl AgentSession {
     // C: zap.c dozap
     #[allow(clippy::result_large_err)]
     fn zap(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+        self.load_allows()?;
         let ItemPick::Index(index) = ask_item(self, "zap", &ZAP, answers)? else {
             return Err(refuse(""));
         };
@@ -369,6 +419,7 @@ impl AgentSession {
 const ZAP: ItemQuery = ItemQuery {
     verb: "zap",
     fit: zap_ok,
+    gold: Fit::Exclude,
     prompt_always: false,
     hands: Fit::Exclude,
     allow_count: false,
@@ -382,10 +433,11 @@ fn zap_ok(w: &SimulationWorld, index: usize) -> Fit {
     }
 }
 
-/// C `oc_dir` of the carried wand at `index`, from the catalog.
+/// C `oc_dir` of the carried wand at `index`: the catalog's, or this game's
+/// for the wand of nothing.
 fn wand_dir(w: &SimulationWorld, index: usize) -> Option<WandDir> {
     let item = carried(w, index)?;
-    w.ruleset.item(&item.name)?.wand_dir
+    w.wand_oc_dir(w.ruleset.item(&item.name)?)
 }
 
 // C: cmd.c getdir. `None` is a cancel.
@@ -405,28 +457,4 @@ pub(crate) fn ask_direction(
         Some(Answer::Cancel) => Ok(None),
         Some(_) => Err(refuse("")),
     }
-}
-
-/// The inventory line after the letter, in C `objnam.c doname` order: BUC,
-/// signed enchantment, name, wielded, `doname`'s worn phrase (a ring's
-/// hand), unpaid cost.
-fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
-    let loc = w.locale;
-    let mut line = String::new();
-    if item.buc != Buc::Uncursed {
-        line.push_str(t_buc(item.buc, loc));
-        line.push(' ');
-    }
-    if item.enchantment != 0 {
-        line.push_str(&format!("{:+} ", item.enchantment));
-    }
-    line.push_str(&t_item(&item.name, loc));
-    if w.uwep() == Some(id) {
-        line.push_str(t("tui.in_hand", loc));
-    }
-    line.push_str(slot_suffix(w, id));
-    if let Some(cost) = w.get_unpaid_cost(id) {
-        line.push_str(&Messages::unpaid_cost(cost, loc));
-    }
-    line
 }

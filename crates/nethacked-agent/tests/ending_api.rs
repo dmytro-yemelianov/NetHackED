@@ -179,15 +179,20 @@ fn escape_asks_first() {
     let at = w.arena.actors[w.player_id].coord;
     w.level.set_tile(at, Tile::Stairs { up: true });
     let mut s = session(w);
-    let Reply::Ask(p) = s.command(Command::Up, &[]) else {
-        panic!("no question");
+    let ask = |s: &mut AgentSession| {
+        assert!(matches!(s.command(Command::Up, &[]), Reply::Done { .. }));
+        let Reply::Ask(p) = s.command(Command::Answer, &[]) else {
+            panic!("no question");
+        };
+        p
     };
+    let p = ask(&mut s);
     assert_eq!(p.text, "Beware, there will be no return!  Still climb?");
-    let no = s.command(Command::Up, &[Answer::YesNo('n')]);
-    assert!(matches!(no, Reply::Refused { .. }));
+    s.command(Command::Answer, &[Answer::YesNo('n')]);
     assert_eq!(s.world().depth, 1);
     assert!(!s.get_observation().is_game_over);
-    let Reply::Done { observation, .. } = s.command(Command::Up, &[Answer::YesNo('y')]) else {
+    ask(&mut s);
+    let Reply::Done { observation, .. } = s.command(Command::Answer, &[Answer::YesNo('y')]) else {
         panic!("the climb did not end the game");
     };
     assert!(observation.is_game_over);
@@ -589,10 +594,17 @@ fn record_death_notes_the_amulet() {
     let t = oracle::load("escape-dl1");
     let mut w = hero(&t);
     carry(&mut w, ItemKindId::FAKE_AMULET_OF_YENDOR);
+    // the note follows the kind, not the name
+    for (_, item) in w.arena.items.iter_mut() {
+        if item.name.contains("imitation") {
+            item.name = "plastic toy".into();
+        }
+    }
     let at = w.arena.actors[w.player_id].coord;
     w.level.set_tile(at, Tile::Stairs { up: true });
     let mut s = session(w);
-    s.command(Command::Up, &[Answer::YesNo('y')]);
+    s.command(Command::Up, &[]);
+    s.command(Command::Answer, &[Answer::YesNo('y')]);
     let (_, pages, summary) = disclose_all(&mut s);
     assert!(
         summary
@@ -655,6 +667,49 @@ fn overview_heading_and_mark_as_c() {
     assert_eq!(page[1], "   Level 1: <- You are here.");
 }
 
+// C: dungeon.c print_mapseen depthstart, end.c really_done and topten.c
+// deathlev: a branch is told by its depth, and Sokoban climbs.
+#[test]
+fn a_branch_is_told_by_its_depth() {
+    let in_branch = |branch, level, before: &[(BranchId, usize)]| {
+        died_with(|w| {
+            for at in before {
+                let stored = StoredLevel {
+                    level: w.level.clone(),
+                    monsters: Vec::new(),
+                    items: Vec::new(),
+                    unpaid_items: Vec::new(),
+                };
+                w.stored_levels.push((*at, stored));
+            }
+            (w.current_branch, w.depth) = (branch, level);
+        })
+    };
+    let pages = |s: &mut AgentSession| {
+        let (_, pages, _) = disclose_all(s);
+        pages.concat()
+    };
+    let has = |all: &[String], line: &str| assert!(all.iter().any(|l| l == line), "{all:#?}");
+
+    let mut s = in_branch(
+        BranchId::GnomishMines,
+        2,
+        &[(BranchId::DungeonsOfDoom, 1), (BranchId::GnomishMines, 1)],
+    );
+    let end = s.world().game_end().unwrap().clone();
+    assert_eq!((end.depth, end.deepest), (5, 5));
+    let all = pages(&mut s);
+    has(&all, "The Gnomish Mines: levels 4 to 5");
+    has(&all, "   Level 4:");
+    has(&all, "   Level 5: <- You were here.");
+    has(&all, " You were in the Gnomish Mines, on level 5.");
+
+    let mut s = in_branch(BranchId::Sokoban, 2, &[(BranchId::Sokoban, 1)]);
+    let all = pages(&mut s);
+    has(&all, "Sokoban: levels 3 up to 2");
+    has(&all, "   Level 2: <- You were here.");
+}
+
 // C: topten.c outentry: the Planes by name, in the player's language.
 #[test]
 fn score_list_names_the_planes() {
@@ -700,7 +755,8 @@ fn escaped_with(f: impl FnOnce(&mut SimulationWorld)) -> AgentSession {
     let at = w.arena.actors[w.player_id].coord;
     w.level.set_tile(at, Tile::Stairs { up: true });
     let mut s = session(w);
-    s.command(Command::Up, &[Answer::YesNo('y')]);
+    s.command(Command::Up, &[]);
+    s.command(Command::Answer, &[Answer::YesNo('y')]);
     s
 }
 
@@ -772,7 +828,8 @@ fn a_death_counts_no_valuables() {
     });
     let (_, _, summary) = disclose_all(&mut s);
     assert_eq!(summary.score, 0);
-    assert!(!summary.dumplog.contains("rubies"));
+    // the inventory lists the rubies; the valuables list gives their worth
+    assert!(!summary.dumplog.contains("(worth"));
 }
 
 #[test]
@@ -786,7 +843,7 @@ fn ukrainian_valuables_lines() {
     let (_, _, summary) = disclose_all(&mut s);
     let d = summary.dumplog;
     assert!(
-        d.contains("       2 шт. рубін (вартістю 7000 золотих),\n"),
+        d.contains("       2 шт. рубін (вартістю 7000 зоркмідів),\n"),
         "{d}"
     );
     assert!(
@@ -929,4 +986,39 @@ fn reply_messages(r: Reply) -> Vec<String> {
         Reply::Done { messages, .. } => messages,
         other => panic!("step: {other:?}"),
     }
+}
+
+// ---- A3: the disclosure names the pack as C's `done` leaves it ----
+
+/// Carries a potion of healing the hero has not identified and has not
+/// looked at up close.
+fn with_unknown_potion(w: &mut SimulationWorld) {
+    let me = ItemLocation::CarriedBy(w.player_id);
+    let id = put(w, ItemKindId::POT_HEALING, 1, me);
+    let obj = &mut w.arena.items.get_mut(id).unwrap().obj;
+    (obj.known, obj.dknown, obj.bknown) = (false, false, false);
+}
+
+// C: end.c really_done identifies the pack (`discover_object`, `known`,
+// `bknown`, `dknown`) before `disclose` shows it; display_inventory lists
+// it by class, as the dumplog's menu does (" heading", "  a - object").
+#[test]
+fn the_disclosure_and_the_dumplog_list_the_identified_pack_by_class() {
+    let mut s = died_with(with_unknown_potion);
+    let before: Vec<String> = s.inventory().into_iter().map(|i| i.name).collect();
+    assert!(before
+        .iter()
+        .any(|n| n.contains("potion") && !n.contains("healing")));
+    let (_, pages, summary) = disclose_all(&mut s);
+    let page = &pages[0];
+    assert_eq!(page[0], "Weapons", "{page:?}");
+    assert!(
+        page.iter()
+            .any(|l| l.contains(" - ") && l.contains("potion of healing")),
+        "{page:?}"
+    );
+    let d = summary.dumplog;
+    assert!(d.contains("Inventory:\n Weapons\n  a - "), "{d}");
+    assert!(d.contains("\n Potions\n  "), "{d}");
+    assert!(d.contains("potion of healing"), "{d}");
 }

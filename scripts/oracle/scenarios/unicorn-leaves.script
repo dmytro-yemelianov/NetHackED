@@ -1,0 +1,15 @@
+; unicorn-leaves: `t` throws an unknown ruby at a peaceful gray unicorn next to
+; her: it takes the gift and teleports away (gem_accept, rloc with its
+; message). Replayed by D3.
+@timeout 60
+setup
+key i
+key ^G
+line peaceful gray unicorn
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

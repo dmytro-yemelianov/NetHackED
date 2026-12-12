@@ -1,0 +1,249 @@
+# scenario: purse
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/07
+# Dx: 9
+# Co: 12
+# In: 10
+# Wi: 8
+# Ch: 11
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: purse.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/07
+# end-Dx: 9
+# end-Co: 12
+# end-In: 10
+# end-Wi: 8
+# end-Ch: 11
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 12
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key d
+ask What do you want to drop? [$a-e or ?*]
+cmd yn 2
+cmd key 0
+msg Count: 20
+cmd key $
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg You drop 20 gold pieces.
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=54 @moveloop_core allmain.c:360
+cmd key d
+ask What do you want to drop? [$a-e or ?*]
+cmd yn 5
+cmd key $
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg You drop 5 gold pieces.
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=1 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [$a or ?*]
+cmd yn 5
+cmd key $
+rng rnd(2)=2 @next_ident mkobj.c:521
+ask In what direction?
+cmd yn l
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=24 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [$a or ?*]
+cmd yn 5
+cmd key $
+rng rnd(2)=1 @next_ident mkobj.c:521
+ask In what direction?
+cmd yn .
+msg You cannot throw gold at yourself.
+cmd key t
+ask What do you want to throw? [$a or ?*]
+cmd yn 5
+cmd key $
+rng rnd(2)=2 @next_ident mkobj.c:521
+ask In what direction?
+cmd yn 
+cmd key t
+ask What do you want to throw? [$a or ?*]
+cmd yn $$
+ask In what direction?
+cmd yn 
+cmd key t
+ask What do you want to throw? [$a or ?*]
+cmd yn 1
+cmd key $
+rng rnd(2)=1 @next_ident mkobj.c:521
+ask In what direction?
+cmd yn <
+msg The gold hits the ceiling, then falls back on top of your head.
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=55 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [$a or ?*]
+cmd yn 2
+cmd key $
+rng rnd(2)=2 @next_ident mkobj.c:521
+ask In what direction?
+cmd yn >
+msg The gold hits the floor.
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=5 @moveloop_core allmain.c:360
+cmd key t
+ask What do you want to throw? [$a or ?*]
+cmd yn 9
+cmd key 9
+msg Count: 99
+cmd key $
+msg You only have 67.
+ask What do you want to throw? [$a or ?*]
+cmd yn 4
+cmd key $
+rng rnd(2)=2 @next_ident mkobj.c:521
+ask In what direction?
+cmd yn >
+msg The gold hits the floor.
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=17 @moveloop_core allmain.c:360
+cmd key Q
+ask What do you want to ready? [$a or ?*]
+cmd yn 5
+cmd key $
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg You can't ready only part of your gold.
+cmd key w
+ask What do you want to wield? [- a or ?*]
+cmd yn $$
+msg You cannot wield gold.
+cmd key W
+ask What do you want to wear? [e or ?*]
+cmd yn $$
+msg You cannot wear gold.
+cmd key P
+ask What do you want to put on? [d or ?*]
+cmd yn $$
+msg You cannot put on gold.
+cmd key #
+cmd ext adjust
+ask What do you want to adjust? [abcde or ?*]
+cmd yn $$
+msg You cannot adjust gold.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick i
+ask What do you want to name? [abcde or ?*]
+cmd yn $$
+msg You cannot name gold.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick o
+ask What do you want to call? [bd or ?*]
+cmd yn $$
+msg You cannot call gold.
+cmd key q
+ask What do you want to drink? [b or ?*]
+cmd yn $$
+msg You cannot drink gold.
+cmd key e
+ask What do you want to eat? [c or ?*]
+cmd yn $$
+msg You cannot eat gold.
+cmd key r
+ask What do you want to read? [*]
+cmd yn $$
+msg You read:
+msg "1 Zorkmid.  857 GUE.  In Frobs We Trust."
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=15 @moveloop_core allmain.c:360
+cmd key a
+ask What do you want to use or apply? [*]
+cmd yn $$
+msg You flip a gold piece.
+rng rn2(9)=2 @flip_coin apply.c:4537
+rng rn2(2)=0 @flip_coin apply.c:4553
+msg It comes up tails.
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=20 @moveloop_core allmain.c:360
+cmd key I
+menu Coins
+menu Weapons
+menu Armor
+menu Comestibles
+menu Potions
+menu Rings
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Items you just picked up
+ask What type of object do you want an inventory of?
+cmd pick a
+menu Coins
+menu 63 gold pieces
+cmd key ,
+msg $ - 32 gold pieces (95 in total).
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(67)=38 @moveloop_core allmain.c:360
+cmd key I
+menu Coins
+menu Weapons
+menu Armor
+menu Comestibles
+menu Potions
+menu Rings
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Just picked up: 95 gold pieces
+ask What type of object do you want an inventory of?
+cmd key d
+ask What do you want to drop? [$a-e or ?*]
+cmd yn $$
+msg You drop 95 gold pieces.
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=3 @moveloop_core allmain.c:360
+cmd key ,
+msg $ - 95 gold pieces.
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=60 @moveloop_core allmain.c:360
+cmd key I
+menu Coins
+menu Weapons
+menu Armor
+menu Comestibles
+menu Potions
+menu Rings
+menu
+menu Items known to be Uncursed
+menu Items of unknown Bless/Curse status
+menu Just picked up: 95 gold pieces
+ask What type of object do you want an inventory of?

@@ -3,7 +3,7 @@
 //! care (the `mdef == &gy.youmonst` branch of C uhitm.c mhitm_ad_heal).
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_data::{item_skill, Prop, RoleId};
+use nethacked_data::{item_skill, MonsterSpeciesId, Prop, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
@@ -131,8 +131,13 @@ impl SimulationWorld {
     }
 
     /// C `Upolyd && touch_petrifies(youmonst.data)`.
-    fn hero_touch_petrifies(&self) -> bool {
-        self.polymorph_name()
-            .is_some_and(|n| n == "cockatrice" || n == "chickatrice")
+    pub(crate) fn hero_touch_petrifies(&self) -> bool {
+        self.hero.polymorph.is_some()
+            && self.youmonst_data().is_some_and(|d| {
+                matches!(
+                    d.id,
+                    Some(MonsterSpeciesId::COCKATRICE | MonsterSpeciesId::CHICKATRICE)
+                )
+            })
     }
 }

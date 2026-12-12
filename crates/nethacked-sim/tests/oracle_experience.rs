@@ -54,6 +54,7 @@ fn carry(w: &mut SimulationWorld, name: &str, class: ItemClass, buc: Buc) -> usi
     let pid = w.player_id;
     let corpse = name.ends_with("corpse");
     let id = w.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -79,6 +80,7 @@ fn carry(w: &mut SimulationWorld, name: &str, class: ItemClass, buc: Buc) -> usi
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let idx = w.arena.items_carried_by(pid).iter().position(|&i| i == id);
     idx.expect("carried")
@@ -144,6 +146,9 @@ fn quaff(name: &str, buc: Buc, depth: usize) {
     let mut w = world(&t);
     w.depth = depth;
     let idx = carry(&mut w, "potion of gain level", ItemClass::Potion, buc);
+    // the scenario never shows the potion, so drinking it teaches nothing
+    let potion = w.arena.items_carried_by(w.player_id)[idx];
+    w.arena.items[potion].obj.dknown = false;
     if depth > 1 {
         store_level_above(&mut w);
     }

@@ -29,9 +29,6 @@ pub enum ErosionKind {
     Rot,
 }
 
-/// C `MAXULEV` (global.h).
-pub(crate) const MAXULEV: u32 = 30;
-
 /// The hero's attributes and experience bookkeeping (C `u.acurr`/`u.amax`,
 /// `u.uexp`, `u.uhpinc[]`, `u.ueninc[]`, `u.aexe[]`, `go.oldcap`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -94,6 +91,10 @@ pub struct HeroProgress {
     /// (`attributes_enlightenment`, unassigned).
     #[serde(default, skip_serializing_if = "is_zero_i32")]
     pub udaminc: i32,
+    /// C `pickup_prev` of the `$` stack, which is the number
+    /// [`SimulationWorld::player_gold`] here: she just picked gold up.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub purse_picked: bool,
 }
 
 fn is_zero_i32(n: &i32) -> bool {
@@ -138,6 +139,7 @@ impl Default for HeroProgress {
             uspellprot: 0,
             uhitinc: 0,
             udaminc: 0,
+            purse_picked: false,
         }
     }
 }
@@ -367,7 +369,9 @@ impl SimulationWorld {
     pub(crate) fn hero_amphibious(&self) -> bool {
         let amulet = self.uamul();
         let amulet = amulet.and_then(|id| self.arena.items.get(id));
-        let breathing = amulet.is_some_and(|it| it.name == "amulet of magical breathing");
+        let breathing = amulet.is_some_and(|it| {
+            self.otyp_of(it) == Some(nethacked_data::ItemKindId::AMULET_OF_MAGICAL_BREATHING)
+        });
         let form = self.hero.polymorph.as_ref().and_then(|f| {
             let id = nethacked_data::MonsterSpeciesId(u16::try_from(f.monster_id).ok()?);
             self.ruleset.monster_by_id(id)

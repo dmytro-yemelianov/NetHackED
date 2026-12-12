@@ -974,8 +974,8 @@ fn save1_malformed_billing_fails_before_catchup_and_ruleset_mismatch_wins() {
                         let object = if cached {
                             &mut owner["items"][0][1]
                         } else {
-                            // Slotmap JSON contains occupied records under value.
-                            owner["arena"]["items"]
+                            // Slot JSON contains occupied records under value.
+                            owner["arena"]["items"]["slots"]
                                 .as_array_mut()
                                 .unwrap()
                                 .iter_mut()

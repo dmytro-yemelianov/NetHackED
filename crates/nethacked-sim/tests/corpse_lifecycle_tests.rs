@@ -39,6 +39,8 @@ fn world(seed: u64) -> SimulationWorld {
     w.depth = 10;
     w.arena.actors[w.player_id].level = 18;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
+    // C attrib.c AVAL: at the cap a discovery's exercise(A_WIS) draws nothing
+    w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     turn::quiet(&mut w);
     let mut rules = (*w.ruleset).clone();
     for def in &mut rules.monsters {
@@ -154,6 +156,13 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
         let mut expected_rng = w.rng.clone();
         let t0 = w.scheduler.turn;
         let mut trace = Vec::new();
+        if mode == "wish" {
+            // zapnodir's Luck and the one type of that name
+            [5, 51].map(|n| draw(&mut expected_rng, &mut trace, n));
+        }
+        if mode == "wish" || mode == "death" {
+            draw(&mut expected_rng, &mut trace, 2); // mksobj's next_ident, before init
+        }
         draw(&mut expected_rng, &mut trace, 1); // initial owned Jackal selection
         draw(&mut expected_rng, &mut trace, 2); // initial gender, consumed for wish too
         let delay = c_rot(
@@ -163,6 +172,10 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
             18,
             if mode == "generated" { 25 } else { 10 },
         );
+        if mode == "wish" {
+            // readobjnam's count, and the gods take notice
+            [6, 100].map(|n| draw(&mut expected_rng, &mut trace, n));
+        }
         if mode == "death" {
             let mut actor = w
                 .ruleset
@@ -180,8 +193,7 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
         } else {
             let rules = w.ruleset.clone();
             let tree = rules
-                .create_random_item_tree_with_monsters(
-                    "corpse",
+                .create_random_corpse(
                     ItemLocation::Limbo,
                     ContainerContext {
                         hero_level: 18,

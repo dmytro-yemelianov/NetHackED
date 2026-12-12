@@ -1,0 +1,5 @@
+# Findings of scripts/find-data-copies.py that stay, one per line:
+#   <rule> <file> <name>  # <reason>
+# The reason is required. `find-data-copies.py --check` is a step of the CI workflow, and so of
+# scripts/check-all.sh, right after the shape check.
+dup-const crates/nethacked-types/src/c_defines.rs MAXULEV  # crates/nethacked-sim/src/owner_persistence/ (feature owner-runtime) does not build and keeps its own copy; it goes with that module

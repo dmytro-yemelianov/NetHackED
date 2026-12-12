@@ -1,0 +1,294 @@
+// The page's own code over the real engine (web/pkg, built by build-web.sh):
+// each command of the lists is driven by keys on a state made by `stage`.
+// Used by flows.en.test.mjs and flows.uk.test.mjs, one language per process.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+export async function setup(lang) {
+  const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const base = pathToFileURL(web).href + '/';
+  globalThis.document = {
+    querySelector: (sel) => (sel.includes('base') ? { content: base } : null),
+    getElementById: () => null,
+    documentElement: {},
+    body: { classList: { add() {} } },
+  };
+  globalThis.window = { addEventListener() {}, innerWidth: 800, innerHeight: 600 };
+  globalThis.localStorage = { getItem: () => null, setItem() {} };
+  globalThis.location = { search: lang === 'uk' ? '?lang=uk' : '' };
+  // the module is read from disk, not fetched
+  globalThis.fetch = async (url) =>
+    new Response(fs.readFileSync(fileURLToPath(String(url).split('?')[0])), { headers: { 'content-type': 'application/wasm' } });
+  console.warn = () => {};
+  const { wasm } = await import('./env.js');
+  const { state } = await import('./state.js');
+  const prompt = await import('./prompt.js');
+  const page = { wasm, state, ...prompt };
+  return { ...page, ...harness(page, lang) };
+}
+
+function harness({ wasm, state, commandOf, runCommand, promptKey, extKey, startExt, nextPage, menuLines, askPending }, lang) {
+  // A new hero; `stage` JSON puts items and questions in place.
+  function hero(stage = {}, role = 'valkyrie') {
+    const s = wasm.WasmGameSession.new_with_character(7n, role, 'human', 'Tester');
+    if (lang === 'uk') s.set_locale('uk');
+    s.setDev(true);
+    const out = JSON.parse(s.step('stage', JSON.stringify(stage)));
+    assert.ok(!out.error, JSON.stringify(out));
+    Object.assign(state, { session: s, mode: 'play', pending: null, overlay: null, overlayRest: [], messages: [], message: '' });
+    askPending(); // a staged question is asked at once, as a restored game's is
+    return s;
+  }
+  // One key as the page's key handler routes it (play.js modalKey/playKey).
+  function press(key) {
+    if (state.messages.length) state.messages.shift();
+    else if (state.mode === 'overlay') {
+      if (!nextPage(key)) state.mode = 'play';
+    } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') nextPage(key);
+    else if (state.mode === 'prompt') (state.pending.ext ? extKey : promptKey)(key);
+    else if (key === '#') startExt();
+    else {
+      state.message = '';
+      const cmd = commandOf(key);
+      if (cmd) runCommand(cmd);
+    }
+  }
+  // Keys are characters; 'Enter', 'Escape' are named with a leading `<` `>`.
+  function keys(...ks) {
+    for (const k of ks.flatMap((k) => (k.startsWith('<') ? [k.slice(1, -1)] : [...k]))) press(k);
+  }
+  const id = () => state.pending?.prompt?.id;
+  // Every text the player could see now: window lines, top line, queued lines.
+  function seen() {
+    const win = state.overlay ? state.overlay : null;
+    const menu = state.mode === 'prompt' && state.pending?.kind === 'Menu' ? menuLines() : null;
+    return [state.message, ...state.messages, ...(win || []), ...(menu || [])].join('\n');
+  }
+  return { hero, press, keys, id, seen };
+}
+
+// ---- the flows ------------------------------------------------------------
+
+import test from 'node:test';
+
+const UNKNOWN = { known: false, dknown: false, bknown: false };
+const STACK = {
+  items: [
+    { name: 'dagger', qty: 5, ...UNKNOWN },
+    { name: 'scroll of identify', qty: 1, type_known: true },
+    { name: 'potion of water', ...UNKNOWN },
+  ],
+};
+
+export async function runFlows(lang) {
+  const t = await setup(lang);
+  const { state, hero, keys, id, seen, menuLines, menuHeadings } = t;
+  const carried = () => JSON.parse(state.session.get_inventory_json());
+  const names = () => carried().map((r) => r.name || r.display_name || '').join('\n');
+  const done = () => assert.equal(state.mode, 'play', `still asking ${id()}`);
+  const tag = (s) => `${lang}: ${s}`;
+
+  test(tag('i draws the inventory with headings and any key closes it'), () => {
+    hero();
+    keys('i');
+    assert.equal(id(), 'display_inventory:inventory');
+    assert.ok(menuHeadings().length >= 2, 'class headings are drawn as headings');
+    assert.ok(menuLines().some((l) => l.startsWith('a - ')));
+    keys('Z');
+    done();
+  });
+
+  test(tag('I asks a class, lists it, and any key ends it'), () => {
+    hero();
+    keys('I');
+    assert.equal(id(), 'select_menu:typeinv_category');
+    keys('a');
+    assert.equal(id(), 'select_menu:typeinv_objlist');
+    keys('<Enter>');
+    done();
+  });
+
+  test(tag('\\ lists the discoveries in pages and any key turns them'), () => {
+    hero();
+    keys('\\');
+    assert.equal(id(), 'display_nhwindow:known');
+    for (let i = 0; i < 20 && state.mode === 'prompt'; i++) keys('x');
+    done();
+  });
+
+  test(tag('Escape closes a list of several pages at once'), () => {
+    hero();
+    keys('\\');
+    assert.ok(state.overlayRest.length > 0, 'more than one page');
+    keys('<Escape>');
+    done();
+  });
+
+  test(tag('the backtick asks a class and lists it'), () => {
+    hero();
+    keys('`');
+    assert.equal(id(), 'select_menu:knownclass');
+    keys('a');
+    assert.notEqual(id(), 'select_menu:knownclass');
+    for (let i = 0; i < 20 && state.mode === 'prompt'; i++) keys('x');
+    done();
+  });
+
+  test(tag('C names an object: a menu, an item, a line as typed'), () => {
+    hero();
+    keys('C', 'i');
+    assert.equal(id(), 'getobj:name');
+    keys('a');
+    assert.equal(id(), 'getlin:name');
+    keys(' Zed ', '<Enter>');
+    done();
+    assert.ok(names().includes(' Zed '), names());
+  });
+
+  test(tag('#name takes the same way; an empty line changes nothing'), () => {
+    hero();
+    keys('#', 'name', '<Enter>', 'i', 'a');
+    assert.equal(id(), 'getlin:name');
+    const before = names();
+    keys('<Enter>');
+    done();
+    assert.equal(names(), before);
+  });
+
+  test(tag('#adjust answers on any key and keeps its case'), () => {
+    hero();
+    keys('#', 'adjust', '<Enter>', 'a');
+    assert.equal(id(), 'yn_function:adjust');
+    assert.ok(!state.message.includes('[]'));
+    keys('Q');
+    done();
+    assert.ok(carried().some((r) => r.letter === 'Q'), 'the letter keeps its capital');
+  });
+
+  test(tag('d with a count drops that many; , picks a count out of a stack'), () => {
+    hero(STACK);
+    keys('d', '3', 'e');
+    done();
+    keys('d', 'f');
+    done();
+    keys(',');
+    assert.equal(id(), 'select_menu:pickup');
+    keys('2', 'a');
+    assert.equal(state.pending.view.rows.find((r) => r.letter === 'a').ticked, 2, 'the count is drawn with the row');
+    keys('<Enter>');
+    done();
+    // the starting dagger and the 2 picked up make 3; 2 stay in the stack, 1 on the floor
+    assert.ok(/\b3\b/.test(names()), names());
+  });
+
+  test(tag('the scroll of identify asks a menu and ends'), () => {
+    hero(STACK);
+    keys('r', 'f');
+    assert.equal(state.pending.kind, 'Menu');
+    const rows = state.pending.prompt.kind.Menu.items.filter((it) => it.keys);
+    assert.ok(rows.length >= 1);
+    // the scroll asks again while it has something left to identify
+    for (let i = 0; i < 5 && state.mode === 'prompt'; i++) keys('a', '<Enter>');
+    done();
+  });
+
+  test(tag('the wish takes its line and ends'), () => {
+    hero({ question: { kind: 'wish', prompt: 'For what do you wish?' } });
+    assert.equal(state.pending.kind, 'Text');
+    keys('blessed tsurugi', '<Enter>');
+    done();
+    assert.ok(carried().length >= 5);
+  });
+
+  // The answers the page sends the engine, in order (the last is the menu's).
+  const spy = () => {
+    const sent = [];
+    const s = state.session;
+    const real = s.command_json.bind(s);
+    s.command_json = (cmd, answers, cols) => (sent.push(JSON.parse(answers)), real(cmd, answers, cols));
+    return sent;
+  };
+
+  test(tag('Escape in a real menu sends Cancel and ends it'), () => {
+    hero(STACK);
+    keys('r', 'f');
+    assert.equal(state.pending.kind, 'Menu', 'the identify menu is open');
+    keys('a'); // a tick that Escape must drop
+    const sent = spy();
+    keys('<Escape>');
+    assert.deepEqual(sent.at(-1).at(-1), 'Cancel');
+    assert.notEqual(state.pending?.kind, 'Menu', 'the menu is gone');
+  });
+
+  test(tag('Enter on a menu with nothing ticked sends an empty pick'), () => {
+    hero(STACK);
+    keys('r', 'f');
+    assert.equal(state.pending.kind, 'Menu', 'the identify menu is open');
+    const sent = spy();
+    keys('<Enter>');
+    // the engine answers an empty identify with its question again: the first send is the pick
+    assert.deepEqual(sent[0].at(-1), { Menu: [] });
+  });
+
+  test(tag('the : search line of a menu: Escape empties text, then cancels the line, not the menu'), () => {
+    hero(STACK);
+    keys('r', 'f');
+    keys(':', 'ab');
+    assert.equal(state.pending.search, 'ab');
+    keys('<Escape>');
+    assert.equal(state.pending.search, '', 'the first Escape empties the line');
+    assert.equal(state.pending.kind, 'Menu');
+    keys('c', '\x16', '\x7f');
+    assert.equal(state.pending.search, 'c', 'no control character');
+    keys('<Escape>', '<Escape>');
+    assert.equal(state.pending.search, null, 'the second Escape on an empty line ends it');
+    assert.equal(state.pending.kind, 'Menu', 'the menu stays');
+  });
+
+  test(tag('the wish line: one Escape empties it and the question stays'), () => {
+    hero({ question: { kind: 'wish', prompt: 'For what do you wish?' } });
+    keys('blessed', '<Escape>');
+    assert.equal(state.pending.kind, 'Text');
+    assert.equal(state.pending.text, '');
+    keys('<Escape>');
+    assert.equal(state.mode, 'play');
+  });
+
+  test(tag('a menu longer than the window has pages, letters start again, : searches'), () => {
+    const many = ['axe', 'mace', 'club', 'flail', 'bullwhip', 'sling', 'pick-axe', 'bow', 'crossbow', 'spear', 'trident', 'lance', 'scimitar', 'katana', 'dart', 'shuriken', 'boomerang', 'war hammer', 'morning star', 'silver saber', 'broadsword', 'short sword', 'orcish dagger', 'elven dagger', 'athame'];
+    hero({ items: many.map((name) => ({ name, ...UNKNOWN })) });
+    keys('i');
+    assert.ok(state.pending.view.label, 'more than one page');
+    assert.equal(menuLines().length, 22);
+    const [n, of] = state.pending.view.label;
+    assert.equal(n, 1);
+    keys('>');
+    assert.equal(state.pending.view.label[0], 2);
+    keys('^');
+    assert.equal(state.pending.view.label[0], 1);
+    keys('|');
+    assert.equal(state.pending.view.label[0], of);
+    keys('Z');
+    done();
+    // the scroll of identify asks a paged menu of everything unknown
+    hero({ items: [{ name: 'scroll of identify', type_known: true }, ...many.map((name) => ({ name, ...UNKNOWN }))] });
+    keys('r', carried().find((r) => r.class === 'Scroll').letter);
+    assert.equal(state.pending.kind, 'Menu');
+    assert.ok(state.pending.view.label, 'a paged menu');
+    const last = state.pending.prompt.kind.Menu.items.filter((it) => it.keys).at(-1).text;
+    keys(':', last.slice(-5), '<Enter>'); // the text of a row, on the last page
+    const ticked = state.pending.view;
+    keys('|');
+    assert.ok(ticked.rows.some((r) => r.ticked !== null) || state.pending.view.rows.some((r) => r.ticked !== null), 'the search ticked the row');
+    keys('<Escape>');
+    done();
+  });
+
+  test(tag('the help lists the keys of the identification commands as A0 bound them'), () => {
+    hero();
+    const text = t.helpPages().flat().join('\n');
+    for (const label of ['\\', '`', 'C   ', 'I   ', 'M-n', 'M-a']) assert.ok(text.includes(label), `${label} is in the help`);
+  });
+}

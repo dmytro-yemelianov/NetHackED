@@ -3,7 +3,7 @@
 //! peffect_restore_ability; attrib.c adjattrib) through
 //! `step_player_action(ActionAst::Quaff)`.
 
-use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_arena::{ItemLocation, ItemRecord, ObjState};
 use nethacked_sim::oracle::{self, Draw, Trace};
 use nethacked_sim::{attr_text, ActionAst, Attr, Buc, Coord, GameEvent, ItemClass};
 use nethacked_sim::{SimulationWorld, Tile};
@@ -40,6 +40,7 @@ fn world(t: &Trace, potion: &str, buc: Buc) -> (SimulationWorld, usize) {
     w.arena.actors.get_mut(pid).unwrap().coord = HERE;
     oracle::hero_from_header(&mut w, t);
     let id = w.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
@@ -65,6 +66,11 @@ fn world(t: &Trace, potion: &str, buc: Buc) -> (SimulationWorld, usize) {
         locked: false,
         trapped: false,
         trap_known: false,
+        // the scenario never shows the potion, so drinking it teaches nothing
+        obj: ObjState {
+            dknown: false,
+            ..Default::default()
+        },
     });
     let idx = w.arena.items_carried_by(pid).iter().position(|&i| i == id);
     (w, idx.expect("carried"))

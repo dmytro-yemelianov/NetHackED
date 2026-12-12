@@ -10,11 +10,14 @@ use wasm_bindgen::prelude::*;
 
 mod command;
 mod end;
+mod inventory;
+mod menu;
 mod packs;
 pub mod pixel;
 mod save;
 mod status;
 use command::{action_args_for, INDEX_ACTIONS};
+pub use menu::WasmMenu;
 pub use packs::*;
 #[cfg(target_arch = "wasm32")]
 pub use pixel::PixelScreen;
@@ -121,8 +124,16 @@ impl WasmGameSession {
     }
 
     /// Step the simulation with an action string (e.g. "move", "wait", "pickup", "pay", "pray", "sacrifice").
+    /// `x` and `y` are a map square, for the actions that take one
+    /// (`call_floor`: both or neither).
     #[wasm_bindgen]
-    pub fn step(&mut self, action_str: &str, arg: Option<String>) -> String {
+    pub fn step(
+        &mut self,
+        action_str: &str,
+        arg: Option<String>,
+        x: Option<u32>,
+        y: Option<u32>,
+    ) -> String {
         let name = action_str.trim().to_lowercase();
         if INDEX_ACTIONS.contains(&name.as_str()) {
             if let Some(a) = &arg {
@@ -131,7 +142,11 @@ impl WasmGameSession {
                 }
             }
         }
-        let args = action_args_for(&name, arg, self.session.player_coord());
+        if name == "call_floor" && x.is_some() != y.is_some() {
+            return serde_json::json!({"error": "call_floor: x and y go together"}).to_string();
+        }
+        let target = x.zip(y).map(|(x, y)| (x as usize, y as usize));
+        let args = action_args_for(&name, arg, self.session.player_coord(), target);
         let obs = match self.session.step_named(&name, &args) {
             Ok(obs) => obs,
             Err(e) => return serde_json::json!({"error": e}).to_string(),
@@ -139,37 +154,20 @@ impl WasmGameSession {
         serde_json::to_string(&obs).unwrap_or_default()
     }
 
-    /// Return carried inventory as JSON array with detailed stats for UI rendering.
+    /// Return carried inventory as a JSON array for UI rendering: each item
+    /// named as the hero sees it (see `inventory.rs`).
     #[wasm_bindgen]
     pub fn get_inventory_json(&self) -> String {
-        let carried_ids = self
-            .session
-            .world()
-            .arena
-            .items_carried_by(self.session.world().player_id);
-        let items: Vec<serde_json::Value> = carried_ids
-            .into_iter()
-            .enumerate()
-            .filter_map(|(idx, id)| {
-                self.session.world().arena.items.get(id).map(|it| {
-                    let unpaid = self.session.world().get_unpaid_cost(id);
-                    serde_json::json!({
-                        "index": idx,
-                        "name": it.name,
-                        "display_name": nethacked_i18n::t_item(&it.name, self.session.world().locale),
-                        "class": format!("{:?}", it.class),
-                        "weight": it.weight,
-                        "buc": format!("{:?}", it.buc),
-                        "enchantment": it.enchantment,
-                        "erosion": it.erosion,
-                        "proofed": it.proofed,
-                        "is_container": it.is_container,
-                        "unpaid_cost": unpaid,
-                    })
-                })
-            })
-            .collect();
-        serde_json::to_string(&items).unwrap_or_default()
+        serde_json::to_string(&inventory::inventory_value(&self.session)).unwrap_or_default()
+    }
+
+    /// The discoveries list as JSON rows (`kind`, `text`, `number`); `class` is an
+    /// item class symbol (`u`: the unique items), else all. A row's `number` is
+    /// what the `rename_discovery` action takes.
+    #[wasm_bindgen]
+    pub fn get_discoveries_json(&mut self, class: Option<String>) -> String {
+        let class = class.and_then(|c| c.chars().next());
+        serde_json::to_string(&self.session.discovery_rows(class)).unwrap_or_default()
     }
 
     #[wasm_bindgen]
@@ -373,8 +371,11 @@ mod tests {
         assert_eq!(en[0]["display_name"], en[0]["name"]);
         s.set_locale("uk").unwrap();
         let uk: serde_json::Value = serde_json::from_str(&s.get_inventory_json()).unwrap();
-        assert_eq!(uk[1]["name"], "dagger");
-        assert_eq!(uk[1]["display_name"], "кинджал");
+        // the engine's name of the object, in the locale
+        let name = uk[1]["name"].as_str().unwrap();
+        assert!(name.starts_with("кинджал"), "{name}");
+        assert_eq!(uk[1]["display_name"], uk[1]["name"]);
+        assert_eq!(uk[1]["glyph"], ")");
     }
 
     #[test]
@@ -399,23 +400,25 @@ mod tests {
     fn step_rejects_unknown_action_without_advancing() {
         let mut s = WasmGameSession::new(7).unwrap();
         let turn = s.status_value(true, false)["status"]["turn"].clone();
-        let out = s.step("dance", None);
+        let out = s.step("dance", None, None, None);
         assert!(out.contains("\"error\""));
         assert_eq!(s.status_value(true, false)["status"]["turn"], turn);
     }
 
     #[test]
     fn cast_and_zap_take_direction() {
-        let args = action_args_for("cast", Some("west".into()), None);
+        let args = action_args_for("cast", Some("west".into()), None, None);
         assert_eq!(args.direction.as_deref(), Some("west"));
-        let args = action_args_for("drop", Some("2".into()), None);
+        let args = action_args_for("drop", Some("2".into()), None, None);
         assert_eq!(args.index, Some(2));
     }
 
     #[test]
     fn non_numeric_index_is_error() {
         let mut s = WasmGameSession::new(7).unwrap();
-        assert!(s.step("drop", Some("abc".into())).contains("\"error\""));
+        assert!(s
+            .step("drop", Some("abc".into()), None, None)
+            .contains("\"error\""));
     }
 
     #[test]
@@ -450,7 +453,7 @@ mod tests {
         let obs_json = wasm_sess.get_observation_json();
         assert!(obs_json.contains("player_hp"));
 
-        let step_res = wasm_sess.step("wait", None);
+        let step_res = wasm_sess.step("wait", None, None, None);
         assert!(step_res.contains("turn"));
         assert_eq!(wasm_sess.status_value(true, false)["status"]["turn"], 2);
     }
@@ -475,13 +478,13 @@ mod tests {
         assert!(inv_json.contains("buc"));
 
         // Test dip, engrave, price_check actions
-        let res_dip = wasm_sess.step("dip", Some("0:holy".into()));
+        let res_dip = wasm_sess.step("dip", Some("0:holy".into()), None, None);
         assert!(res_dip.contains("turn"));
 
-        let res_engrave = wasm_sess.step("engrave", Some("Elbereth".into()));
+        let res_engrave = wasm_sess.step("engrave", Some("Elbereth".into()), None, None);
         assert!(res_engrave.contains("turn"));
 
-        let res_price = wasm_sess.step("price_check", Some("0".into()));
+        let res_price = wasm_sess.step("price_check", Some("0".into()), None, None);
         assert!(res_price.contains("turn"));
     }
 

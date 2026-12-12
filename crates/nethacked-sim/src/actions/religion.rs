@@ -1,11 +1,11 @@
-use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::religion::{clamp_favor, consecrate_water, resolve_sacrifice};
 use nethacked_i18n::Messages;
-use nethacked_types::{Alignment, Buc, ItemClass, SacrificeResult, Tile};
+use nethacked_types::{Alignment, Buc, SacrificeResult, Tile};
 
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     pub(crate) fn handle_pray(&mut self) -> Vec<GameEvent> {
@@ -48,12 +48,12 @@ impl SimulationWorld {
                     });
 
                     // Check for water consecration into Holy Water!
-                    let carried = self.arena.items_carried_by(self.player_id);
+                    let carried = self.invent();
                     for item_id in carried {
+                        let is_water =
+                            self.otyp(item_id) == Some(nethacked_data::ItemKindId::POT_WATER);
                         if let Some(item) = self.arena.items.get_mut(item_id) {
-                            if item.name.to_lowercase().contains("potion of water")
-                                && item.buc == Buc::Uncursed
-                            {
+                            if is_water && item.buc == Buc::Uncursed {
                                 item.buc =
                                     consecrate_water(item.buc, true, self.divine_state.favor);
                                 events.push(GameEvent::LogMessage {
@@ -102,6 +102,53 @@ impl SimulationWorld {
         events
     }
 
+    /// The artifact a god gives: its base type through `mksobj(otyp, TRUE,
+    /// FALSE)` (artifact.c `mk_artifact`), its name and history, and then it
+    /// lies at the hero's feet. Not modelled (M7): whether there is a gift and
+    /// which one, the count of gifts, the prayer timeout, wisdom, and the
+    /// weapon skill that a gift opens.
+    // part of C `bestow_artifact` (pray.c)
+    fn bestow_gift(&mut self, artifact_name: &str, events: &mut Vec<GameEvent>) {
+        let rules = std::sync::Arc::clone(&self.ruleset);
+        let kind = rules.item(artifact_name).and_then(|def| def.id);
+        let Some(art) = rules.artifacts.iter().find(|a| Some(a.item) == kind) else {
+            return;
+        };
+        let id = self.mksobj(art.base, true, false);
+        let (item, history) = (&mut self.arena.items[id], &mut self.arena.artifact_history);
+        rules.christen_artifact(item, art, history);
+        item.enchantment = item.enchantment.max(0);
+        item.proofed = true;
+        if item.buc == Buc::Cursed {
+            self.uncurse(id);
+        }
+        self.set_own_weight(id);
+        self.gift_lands(id, events);
+        self.dropy(id, events);
+        let god = self.align_gname(Some(self.hero_alignment()));
+        let voice = self.rn2(4) as usize; // C ROLL_FROM(godvoices)
+        let words = Messages::use_my_gift_wisely(self.locale);
+        say(events, &Messages::godvoice(&god, voice, words, self.locale));
+        // a hero who sees learns the object and its type
+        if !self.hallucination() && !self.blind() {
+            self.observe_object(id);
+            self.makeknown(art.base);
+        }
+    }
+
+    /// `at_your_feet` for a god's gift. Not modelled: an engulfer (M5) and
+    /// the feet of another form (M7).
+    // part of C `bestow_artifact` and `at_your_feet` (pray.c)
+    fn gift_lands(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
+        let what = (!self.blind()).then(|| {
+            let named = self.bare_artifactname_observe(id);
+            let simple = (!self.hallucination()).then(|| self.ansimpleoname(id));
+            Messages::divine_gift(simple.as_deref(), &named, self.locale)
+        });
+        let line = Messages::at_your_feet(what.as_deref(), self.levitation(), self.locale);
+        say(events, &line);
+    }
+
     pub(crate) fn handle_sacrifice(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
         nethacked_core::conducts::record_altar_action(&mut self.conducts);
@@ -113,23 +160,14 @@ impl SimulationWorld {
         let current_tile = self.level.get_tile(p_coord).clone();
         match current_tile {
             Tile::Altar { align } => {
-                let carried = self.arena.items_carried_by(self.player_id);
+                let carried = self.invent();
                 if idx < carried.len() {
                     let item_id = carried[idx];
-                    let item_name = self
-                        .arena
-                        .items
-                        .get(item_id)
-                        .map(|i| i.name.clone())
-                        .unwrap_or_default();
-                    self.setnotworn(item_id);
-                    self.arena.destroy_item(item_id);
+                    let corpse = self.otyp(item_id) == Some(nethacked_data::ItemKindId::CORPSE);
+                    let item_name = self.cxname_observe(item_id);
+                    self.useup(item_id); // C pray.c dosacrifice
 
-                    let corpse_nutrition = if item_name.contains("corpse") {
-                        250
-                    } else {
-                        100
-                    };
+                    let corpse_nutrition = if corpse { 250 } else { 100 };
                     let (new_div, sac_res) = resolve_sacrifice(
                         self.divine_state,
                         player.alignment,
@@ -160,40 +198,7 @@ impl SimulationWorld {
                             });
                         }
                         SacrificeResult::DivineGift(artifact_name) => {
-                            let gift_record = ItemRecord {
-                                definition: None,
-                                saved_monster_traits: None,
-                                artifact_id: self
-                                    .ruleset
-                                    .artifact_id_for_item(&artifact_name)
-                                    .map(str::to_owned),
-                                name: artifact_name.clone(),
-                                class: ItemClass::Weapon,
-                                weight: 30,
-                                buc: Buc::Blessed,
-                                is_container: false,
-                                is_bag_of_holding: false,
-                                enchantment: 2,
-                                erosion: 0,
-                                proofed: true,
-                                location: ItemLocation::CarriedBy(self.player_id),
-                                corpse_no_revive: false,
-                                corpse_species: None,
-                                is_ice_box: false,
-                                corpse_race: None,
-                                corpse_age: 0,
-                                rot_threshold: 50,
-                                recharged: 0,
-                                quantity: 1,
-                                poisoned: false,
-                                locked: false,
-                                trapped: false,
-                                trap_known: false,
-                            };
-                            self.arena.spawn_item(gift_record);
-                            events.push(GameEvent::LogMessage {
-                                text: Messages::divine_crowning(&artifact_name, self.locale),
-                            });
+                            self.bestow_gift(&artifact_name, &mut events);
                         }
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
@@ -204,7 +209,7 @@ impl SimulationWorld {
                 }
             }
             Tile::HighAltar { align } => {
-                let carried = self.arena.items_carried_by(self.player_id);
+                let carried = self.invent();
                 if idx < carried.len() {
                     let item_id = carried[idx];
                     let is_amulet = self
@@ -349,7 +354,7 @@ impl SimulationWorld {
         // Uncursing service: if donation >= 200 * level, uncurse cursed items
         let uncurse_threshold = 200 * player.level.max(1);
         if donation >= uncurse_threshold {
-            let carried = self.arena.items_carried_by(self.player_id);
+            let carried = self.invent();
             let mut uncursed_count = 0;
             for iid in carried {
                 if let Some(item) = self.arena.items.get_mut(iid) {

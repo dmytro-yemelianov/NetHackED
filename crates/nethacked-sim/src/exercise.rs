@@ -4,7 +4,9 @@
 use nethacked_arena::ActorId;
 use nethacked_core::inventory::EncumbranceTier as Cap;
 use nethacked_core::nutrition::HungerState;
+use nethacked_data::props::intrinsic::{INTRINSIC, TIMEOUT};
 use nethacked_data::roles::race_stats;
+use nethacked_data::{Prop, RoleId};
 use nethacked_i18n::Messages;
 use rand::Rng;
 
@@ -13,7 +15,7 @@ use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 /// C `AVAL` (attrib.c:486): exercise saturation bound.
-const AVAL: i32 = 50;
+pub(crate) const AVAL: i32 = 50;
 
 /// Typed result of [`SimulationWorld::exercise_str_abuse`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,15 +58,13 @@ impl SimulationWorld {
     }
 
     /// C `exerper`: every 10 turns hunger and burden exercise or abuse the
-    /// body, every 5 turns confusion, hallucination and stun abuse Wis and
-    /// Dex. Clairvoyance, regeneration, sickness, vomiting, wounded legs and
-    /// fumbling are not modelled yet. Called each turn.
+    /// body, every 5 turns the status checks do. Called each turn.
     // C: attrib.c exerper
     pub fn exerper(&mut self) -> Vec<GameEvent> {
         let mut ev = Vec::new();
         let moves = self.scheduler.turn;
         if moves % 10 == 0 {
-            let monk = self.role_name.eq_ignore_ascii_case("monk");
+            let monk = self.role_is(RoleId::Monk);
             match crate::hunger::newhs(self.player_nutrition) {
                 HungerState::Satiated => {
                     self.exercise(Attr::Dex, false, &mut ev);
@@ -95,15 +95,40 @@ impl SimulationWorld {
             }
         }
         if moves % 5 == 0 {
-            let t = self.hero.afflictions.transient.clone();
-            if t.confused > 0 || t.hallucinating > 0 {
-                self.exercise(Attr::Wis, false, &mut ev);
-            }
-            if t.stunned > 0 {
-                self.exercise(Attr::Dex, false, &mut ev);
-            }
+            self.exerper_status(&mut ev);
         }
         ev
+    }
+
+    /// `exerper`'s status checks: clairvoyance that is the hero's own
+    /// exercises Wis and her own regeneration Str; sickness or vomiting
+    /// abuses Con, confusion or hallucination Wis, and wounded legs (on
+    /// foot), fumbling or stun Dex. C's `HClairvoyant`, `HRegeneration`,
+    /// `Sick` and `Vomiting` are the intrinsic word alone; `Wounded_legs`
+    /// and `Fumbling` are either word.
+    // C: attrib.c exerper
+    fn exerper_status(&mut self, ev: &mut Vec<GameEvent>) {
+        let clairvoyant = self.uprop(Prop::Clairvoyant);
+        if clairvoyant.intrinsic & (INTRINSIC | TIMEOUT) != 0 && clairvoyant.blocked == 0 {
+            self.exercise(Attr::Wis, true, ev);
+        }
+        if self.uprop(Prop::Regeneration).intrinsic != 0 {
+            self.exercise(Attr::Str, true, ev);
+        }
+        // not modelled: make_sick and make_vomiting setting these words (M7)
+        let intrinsic = |p| self.uprop(p).intrinsic != 0;
+        if intrinsic(Prop::Sick) || intrinsic(Prop::Vomiting) {
+            self.exercise(Attr::Con, false, ev);
+        }
+        if self.hero.afflictions.transient.confused > 0 || self.hallucination() {
+            self.exercise(Attr::Wis, false, ev);
+        }
+        // not modelled: HStun's FROMFORM, a form that is always stunned (M7)
+        let stunned = self.hero.afflictions.transient.stunned > 0;
+        let on_foot = self.hero.mount.is_none();
+        if (self.wounded_legs() && on_foot) || self.fumbling() || stunned {
+            self.exercise(Attr::Dex, false, ev);
+        }
     }
 
     /// C `exerchk`: `exerper`, then from `next_attrib_check` on (and not
@@ -182,6 +207,14 @@ impl SimulationWorld {
         outcome
     }
 
+    /// The hero's [`Load`] now.
+    pub(crate) fn load(&self) -> Load {
+        Load {
+            levitating: self.levitation(),
+            gold: self.player_gold,
+        }
+    }
+
     /// C `encumber_msg()` (pickup.c:1978-2019): report a change of
     /// `near_capacity()` (here [`Self::hero_encumbrance`]) since the last
     /// report, then remember the new tier.
@@ -191,24 +224,38 @@ impl SimulationWorld {
     }
 }
 
+/// What [`hero_encumbrance_parts`] reads of the hero beside her pack: C
+/// `Levitation` and the gold in her purse.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Load {
+    pub(crate) levitating: bool,
+    pub(crate) gold: u32,
+}
+
+/// The weight of `gold` gold pieces (C `inv_weight`): a hundred weigh 1.
+// C: hack.c inv_weight
+pub(crate) fn gold_weight(gold: u32) -> u32 {
+    gold.saturating_add(50) / 100
+}
+
 /// [`SimulationWorld::hero_encumbrance`] over split borrows: the same
 /// ordinary-form capacity (stored Str/Con, live levitation) and top-level
 /// carried weight, for callers that cannot borrow the whole World.
 pub(crate) fn hero_encumbrance_parts(
     items: &nethacked_arena::ItemStorage,
     player: ActorId,
-    levitating: bool,
+    load: Load,
     progress: &crate::progress::HeroProgress,
 ) -> nethacked_core::inventory::EncumbranceTier {
     use crate::progress::{A_CON, A_STR};
     let capacity = nethacked_core::inventory::weight_cap(
         nethacked_core::inventory::capacity_strength(progress.attr_base[A_STR]),
         progress.attr_base[A_CON].clamp(3, 25),
-        levitating,
+        load.levitating,
         0,
     );
     nethacked_core::inventory::encumbrance_tier(
-        nethacked_arena::carried_weight(items, player),
+        nethacked_arena::carried_weight(items, player).saturating_add(gold_weight(load.gold)),
         capacity,
     )
 }

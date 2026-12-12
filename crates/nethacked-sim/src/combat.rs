@@ -1,6 +1,6 @@
 //! Melee combat resolution and damage application.
 
-use nethacked_arena::{ActorId, ActorRecord, ItemLocation};
+use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_core::{
     combat::{
         is_melee_attack, mattacku_die, mhitm_to_hit, monster_attack_damage, monster_attack_hits,
@@ -12,8 +12,7 @@ use nethacked_core::{
     QuestProgress,
 };
 use nethacked_data::{monsters::MonsterSound, ItemKindId};
-use nethacked_types::{Attack, AttackType, Buc, DamageType};
-use rand::Rng;
+use nethacked_types::{Attack, AttackType, DamageType};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -27,6 +26,9 @@ pub(crate) const FALLBACK_ATTACK: Attack = Attack {
     n: 1,
     d: 6,
 };
+
+mod kill_line;
+pub(crate) use kill_line::you_kill;
 
 impl SimulationWorld {
     /// Copy the player actor's `hp`/`max_hp` (the single source of truth for
@@ -205,9 +207,7 @@ impl SimulationWorld {
         if attacker_id == self.player_id {
             nethacked_core::conducts::record_kill(&mut self.conducts);
         }
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::killed(&defender.name, self.locale),
-        });
+        self.say_killed(attacker_id, &defender, events);
         self.record_monster_death(&defender);
         if defender_id != self.player_id {
             let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
@@ -296,13 +296,7 @@ impl SimulationWorld {
                     "healer" => ItemKindId::ART_STAFF_OF_AESCULAPIUS,
                     _ => ItemKindId::ART_ORB_OF_DETECTION,
                 };
-                if let Some(art_rec) = self.ruleset.create_item_record_by_id(
-                    art_id,
-                    ItemLocation::Floor(defender.coord),
-                    Buc::Blessed,
-                ) {
-                    self.arena.spawn_item(art_rec);
-                }
+                self.drop_nemesis_artifact(art_id, defender.coord);
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::quest_nemesis_defeat(
                         quest_cfg.nemesis_name,
@@ -312,21 +306,7 @@ impl SimulationWorld {
                 });
             }
 
-            let rs = std::sync::Arc::clone(&self.ruleset);
-            let (ctx, monster_ctx) =
-                self.item_birth_context(self.current_branch, self.depth, false);
-            let registry = &self.genocide_registry;
-            if let Some(corpse) = rs.create_initialized_corpse_for_actor(
-                &defender,
-                ItemLocation::Floor(defender.coord),
-                ctx,
-                &monster_ctx,
-                |d| nethacked_core::genocide::is_genocided(registry, &d.name, d.glyph),
-                |n| self.rng.random_range(0..n),
-            ) {
-                self.attach_generated_item(corpse, ItemLocation::Floor(defender.coord))
-                    .expect("death corpse deadline fits the world clock");
-            }
+            self.make_corpse(&defender);
         }
         if attacker_id == self.player_id {
             self.award_kill_experience(&defender, events); // C xkilled: after the corpse

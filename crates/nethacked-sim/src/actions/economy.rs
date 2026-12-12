@@ -2,8 +2,10 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::{ItemKindId as K, Material};
 use serde::{Deserialize, Serialize};
 
+use super::equipment::resolve_item_def;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -11,6 +13,25 @@ use crate::world::SimulationWorld;
 /// documented default stands in for `ACURR(A_CHA)` (C starting CHA is role-dependent and
 /// rolled; 10 is a typical value and falls in the `8-10` band, buy x4/3, `shk.c:2963`).
 pub const DEFAULT_CHARISMA: i32 = 10;
+
+/// C's `shkp->m_id`, by which shopkeepers differ in what they offer for what
+/// the hero does not know: the engine's monsters have no `m_id` (M5).
+const SHK_M_ID: u32 = 1;
+
+/// The two real gems one of which a glass gem is priced as, from
+/// `FIRST_GLASS_GEM` on.
+// C: shk.c get_cost
+const PASSES_FOR: [[K; 2]; 9] = [
+    [K::DIAMOND, K::OPAL],
+    [K::SAPPHIRE, K::AQUAMARINE],
+    [K::RUBY, K::JASPER],
+    [K::AMBER, K::TOPAZ],
+    [K::JACINTH, K::AGATE],
+    [K::CITRINE, K::CHRYSOBERYL],
+    [K::BLACK_OPAL, K::JET],
+    [K::EMERALD, K::JADE],
+    [K::AMETHYST, K::FLUORITE],
+];
 
 /// Modular economy ledger tracking unpaid shop merchandise and valuation.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -66,16 +87,8 @@ impl SimulationWorld {
     /// for `some_armor`); shirts are not in the item catalog, so the visible-shirt case is
     /// never true.
     pub(crate) fn hero_dunce_or_tourist(&self) -> bool {
-        let dunce_cap = self
-            .arena
-            .items_carried_by(self.player_id)
-            .into_iter()
-            .any(|id| {
-                self.arena
-                    .items
-                    .get(id)
-                    .is_some_and(|it| it.name.eq_ignore_ascii_case("dunce cap"))
-            });
+        // C shk.c get_cost: `uarmh && uarmh->otyp == DUNCE_CAP`, worn, not carried
+        let dunce_cap = self.wears_dunce_cap();
         let ulevel = self
             .arena
             .actors
@@ -84,30 +97,67 @@ impl SimulationWorld {
             .unwrap_or(1);
         nethacked_core::dunce_or_tourist_surcharge(
             dunce_cap,
-            self.role_name == "Tourist",
+            self.role_is(nethacked_data::RoleId::Tourist),
             ulevel,
             false,
         )
     }
 
-    /// Price the shopkeeper charges for an item of base cost `base` (C `shk.c:2877`
-    /// `get_cost`). No identification model exists, so the unidentified `o_id` surcharge,
-    /// artifact pricing and angry-shopkeeper surcharge are not applied.
-    pub(crate) fn shop_buy_price(&self, base: u32) -> u32 {
+    /// The type of `id` while the hero does not know it.
+    fn unknown_type(&self, id: ItemId) -> Option<K> {
+        let otyp = self.otyp(id)?;
+        (!self.dknown(id) || !self.oc_name_known(otyp)).then_some(otyp)
+    }
+
+    /// What C charges for a glass gem the hero does not know: the price of a
+    /// real one, the same for a whole game. C takes it from `ubirthday`, which
+    /// the engine has not; its own number of a game is the seed.
+    // C: shk.c get_cost
+    fn glass_price(&self, otyp: K) -> Option<u32> {
+        let first = K::WORTHLESS_WHITE_GLASS.obj_index().0;
+        let n = otyp.obj_index().0;
+        let [one, other] = *PASSES_FOR.get(usize::from(n.checked_sub(first)?))?;
+        let n = u64::from(otyp.obj_index().c_otyp());
+        let real = if self.seed % n >= n / 2 { one } else { other };
+        self.ruleset.item_by_id(real).map(|gem| gem.cost)
+    }
+
+    /// Price the shopkeeper charges for the item `id` of base cost `base` (C `shk.c:2877`
+    /// `get_cost`). Artifact pricing and the angry-shopkeeper surcharge are not applied.
+    pub(crate) fn shop_buy_price(&self, id: ItemId, base: u32) -> u32 {
+        let unknown = self.unknown_type(id);
+        let glass = unknown.and_then(|otyp| self.glass_price(otyp));
+        // 0: a record without its number yet (`next_ident` gives none)
+        let o_id = self.arena.items.get(id).map_or(0, |item| item.obj.o_id);
+        let unid = unknown.is_some() && o_id != 0;
         nethacked_core::buy_price(
-            base,
+            glass.unwrap_or(base),
             DEFAULT_CHARISMA,
             self.hero_dunce_or_tourist(),
-            false,
+            nethacked_core::oid_price_adjustment(unid, glass.is_some(), o_id),
             false,
             false,
         )
     }
 
-    /// Price the shopkeeper offers for an item of base cost `base` (C `shk.c:3148`
-    /// `set_cost`); no identification model, so the lowball offer never applies.
-    pub(crate) fn shop_sell_price(&self, base: u32) -> u32 {
-        nethacked_core::sell_price(base, self.hero_dunce_or_tourist(), false)
+    /// Price the shopkeeper offers for one of the item `id` of base cost `base` (C
+    /// `shk.c:3148` `set_cost`).
+    pub(crate) fn shop_sell_price(&self, id: ItemId, base: u32) -> u32 {
+        let unknown = self.unknown_type(id);
+        let gem = unknown.filter(|otyp| *otyp >= K::DILITHIUM_CRYSTAL);
+        let stone = |otyp: &K| {
+            matches!(
+                self.oc_material(*otyp),
+                Material::Gemstone | Material::Glass
+            )
+        };
+        if let Some(otyp) = gem.filter(stone) {
+            // different shop keepers give different prices
+            let nth = otyp.obj_index().0 - K::DILITHIUM_CRYSTAL.obj_index().0;
+            return u32::from(nth) % (6 - SHK_M_ID % 3) + 3;
+        }
+        let lowball = nethacked_core::shk_sell_lowball(unknown.is_some(), gem.is_some(), SHK_M_ID);
+        nethacked_core::sell_price(base, self.hero_dunce_or_tourist(), lowball)
     }
 
     pub(crate) fn handle_pay(&mut self) -> Vec<GameEvent> {
@@ -115,7 +165,7 @@ impl SimulationWorld {
             return Vec::new();
         }
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         let mut total_due = 0u32;
         let mut to_pay = Vec::new();
 
@@ -154,7 +204,7 @@ impl SimulationWorld {
 
     pub fn handle_price_check(&mut self, item_index: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let carried = self.arena.items_carried_by(self.player_id);
+        let carried = self.invent();
         if item_index >= carried.len() {
             events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::no_item_to_appraise(self.locale).into(),
@@ -175,22 +225,13 @@ impl SimulationWorld {
         }
 
         let item_id = carried[item_index];
+        let name = self.cxname_observe(item_id);
         if let Some(item) = self.arena.items.get(item_id) {
-            let base_cost = self
-                .ruleset
-                .item(&item.name)
-                .map(|it| it.cost)
-                .unwrap_or(20);
-            let buy = self.shop_buy_price(base_cost);
-            let sell = self.shop_sell_price(base_cost);
+            let base_cost = resolve_item_def(item, &self.ruleset).map_or(20, |it| it.cost);
+            let buy = self.shop_buy_price(item_id, base_cost);
+            let sell = self.shop_sell_price(item_id, base_cost);
             events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::price_appraisal(
-                    &item.name,
-                    sell,
-                    buy,
-                    base_cost,
-                    self.locale,
-                ),
+                text: nethacked_i18n::Messages::price_appraisal(&name, sell, buy, self.locale),
             });
             self.scheduler.hero_act(NORMAL_SPEED);
         }

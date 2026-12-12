@@ -15,7 +15,10 @@ use nethacked_types::{
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
-use crate::items::{get_item_archetype, ItemKindId, WandDir, ITEM_CATALOG};
+use crate::items::{get_item_archetype, ItemKindId, Material, WandDir, ITEM_CATALOG};
+
+/// C vision.h `MAX_RADIUS`: the largest light radius.
+const MAX_RADIUS: u32 = 15;
 use crate::monsters::{
     AiBehavior, CorpseThawPolicy, CorpseTimeoutPolicy, MonsterSize, MonsterSound, MonsterSpeciesId,
     BESTIARY,
@@ -164,20 +167,19 @@ impl MonsterDef {
 }
 
 impl MonsterDef {
-    /// Returns whether this monster is an undead species (skeleton, vampire, lich, master lich, ghost, zombie).
+    /// C `is_undead(ptr)`: `M2_UNDEAD`.
+    // C: mondata.h is_undead
     pub fn is_undead(&self) -> bool {
-        matches!(
-            self.name.to_lowercase().as_str(),
-            "skeleton" | "vampire" | "lich" | "master lich" | "ghost" | "zombie"
-        )
+        self.has_flag("undead")
     }
 
-    /// Returns whether this monster is a demon species.
+    /// C `is_demon(ptr)`: `M2_DEMON`.
+    // C: mondata.h is_demon
     pub fn is_demon(&self) -> bool {
-        self.name.to_lowercase().contains("demon")
+        self.has_flag("demon")
     }
 
-    /// Returns whether this monster is considered demon or undead (e.g. for holy damage bonuses).
+    /// What holy damage hurts (weapon.c `dmgval`).
     pub fn is_demon_or_undead(&self) -> bool {
         self.is_demon() || self.is_undead()
     }
@@ -185,20 +187,6 @@ impl MonsterDef {
     /// Returns whether this monster is a temple priest or priest archetype.
     pub fn is_priest(&self) -> bool {
         self.name.to_lowercase().contains("priest")
-    }
-
-    /// Pet promotion tier for canine and feline pets (1 = little dog / kitten, 2 = dog / housecat, 3 = large dog / large cat).
-    pub fn pet_tier(&self) -> Option<u32> {
-        let n = self.name.to_lowercase();
-        if n.contains("little dog") || n.contains("kitten") {
-            Some(1)
-        } else if n.contains("large dog") || n.contains("large cat") {
-            Some(3)
-        } else if n.contains("dog") || n.contains("housecat") {
-            Some(2)
-        } else {
-            None
-        }
     }
 }
 
@@ -244,12 +232,6 @@ pub struct ItemDef {
     pub oprop: Option<crate::props::Prop>,
     /// Armor slot and C base AC (from `nethacked_core::ac` table); `None` for non-armor.
     pub armor: Option<ArmorDef>,
-    /// Missing metadata preserves the old fixed factory behavior and hash.
-    #[serde(
-        default,
-        skip_serializing_if = "crate::item_init::ItemInitProfile::is_fixed"
-    )]
-    pub initialization: crate::item_init::ItemInitProfile,
     /// Owned C oc_prob; custom definitions opt into content selection explicitly.
     #[serde(default)]
     pub generation_weight: u32,
@@ -294,12 +276,6 @@ struct ItemDefWire {
     pub oprop: Option<crate::props::Prop>,
     /// Armor slot and C base AC (from `nethacked_core::ac` table); `None` for non-armor.
     pub armor: Option<ArmorDef>,
-    /// Missing metadata preserves the old fixed factory behavior and hash.
-    #[serde(
-        default,
-        skip_serializing_if = "crate::item_init::ItemInitProfile::is_fixed"
-    )]
-    pub initialization: crate::item_init::ItemInitProfile,
     /// Owned C oc_prob; custom definitions opt into content selection explicitly.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generation_weight: Option<u32>,
@@ -325,7 +301,6 @@ impl From<ItemDefWire> for ItemDef {
             oc_delay: w.oc_delay,
             oprop: w.oprop,
             armor: w.armor,
-            initialization: w.initialization,
             generation_weight: w.generation_weight.unwrap_or_default(),
             generation_weight_missing: w.generation_weight.is_none(),
         }
@@ -351,7 +326,6 @@ impl From<ItemDef> for ItemDefWire {
             oc_delay: d.oc_delay,
             oprop: d.oprop,
             armor: d.armor,
-            initialization: d.initialization,
             generation_weight: (!d.generation_weight_missing || d.generation_weight != 0)
                 .then_some(d.generation_weight),
         }
@@ -374,29 +348,54 @@ impl ItemDef {
         }
     }
 
-    /// Returns whether consuming this item breaks vegetarian conduct (meat, corpse, tripe, etc.).
+    /// C `objects[].oc_material == FLESH` and not an egg: what eating breaks vegetarian conduct with
+    /// (eat.c:2999-3010 `start_eating`; a corpse is `FLESH` too). A pack item has no C kind and no material.
+    // C: eat.c doeat (case FLESH, otyp != EGG)
     pub fn is_meat(&self) -> bool {
-        let n = self.name.to_lowercase();
-        n.contains("corpse") || n.contains("tripe") || n.contains("meat")
+        self.material() == Material::Flesh && self.id != Some(ItemKindId::EGG)
     }
 
-    /// Returns whether this item is a light source (lamp, lantern, candle).
+    /// Whether `begin_burn` (timeout.c) can light this kind: the lamps, the candles, the candelabrum,
+    /// and a potion of oil.
+    // C: timeout.c begin_burn
     pub fn is_light_source(&self) -> bool {
-        let n = self.name.to_lowercase();
-        n.contains("lamp") || n.contains("lantern") || n.contains("candle")
+        use ItemKindId as K;
+        matches!(
+            self.id,
+            Some(
+                K::OIL_LAMP
+                    | K::MAGIC_LAMP
+                    | K::BRASS_LANTERN
+                    | K::TALLOW_CANDLE
+                    | K::WAX_CANDLE
+                    | K::CANDELABRUM_OF_INVOCATION
+                    | K::POT_OIL
+            )
+        )
     }
 
-    /// Returns the light emission radius of this light source.
-    pub fn light_radius(&self) -> u32 {
-        let n = self.name.to_lowercase();
-        if n.contains("lantern") {
-            3
-        } else if n.contains("candle") {
-            1
-        } else if n.contains("lamp") {
-            2
-        } else {
-            0
+    /// The radius `begin_burn` gives a lit object: 3, a potion of oil 1, candles and the candelabrum
+    /// `candle_light_range`. `quan` is the stack, `spe` the candelabrum's candles. 0 for a kind that
+    /// does not burn.
+    // C: timeout.c begin_burn, light.c candle_light_range
+    pub fn light_radius(&self, quan: u32, spe: i8) -> u32 {
+        use ItemKindId as K;
+        match self.id {
+            Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN) => 3,
+            Some(K::POT_OIL) => 1,
+            Some(K::CANDELABRUM_OF_INVOCATION) => match spe {
+                i8::MIN..=3 => 2,
+                4..=6 => 3,
+                _ => 4,
+            },
+            Some(K::TALLOW_CANDLE | K::WAX_CANDLE) => {
+                let mut radius = 1;
+                while radius * radius <= quan && radius < MAX_RADIUS {
+                    radius += 1;
+                }
+                radius
+            }
+            _ => 0,
         }
     }
 }
@@ -644,7 +643,7 @@ impl Ruleset {
     pub fn original_monster_for_role(&self, id: RoleId) -> Option<&MonsterDef> {
         match &self.role(id)?.original_monster {
             Some(species) => self.monster_for_species(species),
-            None => self.monster_by_id(original_role_monster(id)),
+            None => self.monster_by_id(role_monster(id)),
         }
     }
 
@@ -855,17 +854,14 @@ impl Ruleset {
         buc: Buc,
     ) -> Option<ItemRecord> {
         let def = self.item(name)?;
-        let charges = if def.class != ItemClass::Wand {
-            0
-        } else if def.id == Some(ItemKindId::WAN_WISHING) {
-            1
-        } else {
-            match def.wand_dir {
-                Some(WandDir::NoDir) => 13,
-                _ => 6,
-            }
+        let charges = match (def.class == ItemClass::Wand, def.id, def.wand_dir) {
+            (false, ..) => 0,
+            (_, Some(ItemKindId::WAN_WISHING), _) => 1,
+            (_, _, Some(WandDir::NoDir)) => 13,
+            _ => 6,
         };
         Some(ItemRecord {
+            link: 0,
             definition: Some(match def.id {
                 Some(id) => ItemDefinition::Vanilla(id.c_name().to_owned()),
                 None => ItemDefinition::Custom(def.name.to_ascii_lowercase()),
@@ -885,12 +881,7 @@ impl Ruleset {
             corpse_no_revive: false,
             corpse_species: (def.id == Some(ItemKindId::CORPSE))
                 .then_some(nethacked_arena::CorpseSpecies::Unspecified),
-            is_ice_box: matches!(
-                def.initialization,
-                crate::item_init::ItemInitProfile::Container {
-                    container: crate::item_init::ContainerInit::IceBox
-                }
-            ),
+            is_ice_box: def.id == Some(ItemKindId::ICE_BOX),
             corpse_race: None,
             corpse_age: 0,
             rot_threshold: 50,
@@ -900,6 +891,7 @@ impl Ruleset {
             locked: false,
             trapped: false,
             trap_known: false,
+            obj: Default::default(),
         })
     }
 
@@ -1048,7 +1040,6 @@ fn build_vanilla_ruleset() -> Ruleset {
                 oc_delay: arch.oc_delay,
                 oprop: arch.oprop,
                 armor,
-                initialization: arch.initialization,
                 generation_weight: arch.prob,
                 generation_weight_missing: false,
             }
@@ -1072,7 +1063,7 @@ fn build_vanilla_ruleset() -> Ruleset {
             RoleDef {
                 id: role.id,
                 original_monster: Some(ActorSpecies::Vanilla(
-                    original_role_monster(role.id).c_name().to_owned(),
+                    role_monster(role.id).c_name().to_owned(),
                 )),
                 name: role.name.to_string(),
                 base_hp: role.base_hp,
@@ -1171,8 +1162,8 @@ pub const ENGINE_REQUIRED_ITEMS: &[&str] = &[
     "The Orb of Detection",
 ];
 
-/// Released role.c mnum, u_init.c:991; these are canonical identifiers.
-fn original_role_monster(role: RoleId) -> MonsterSpeciesId {
+// C: role.c roles (urole.mnum: the monster that stands for a hero of the role)
+pub fn role_monster(role: RoleId) -> MonsterSpeciesId {
     use MonsterSpeciesId as M;
     match role {
         RoleId::Archaeologist => M::ARCHEOLOGIST,

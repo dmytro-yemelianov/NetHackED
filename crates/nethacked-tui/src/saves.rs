@@ -42,12 +42,20 @@ pub(crate) fn save_path(dir: &Path, name: &str) -> PathBuf {
     dir.join("save").join(format!("{}.ned", safe_name(name)))
 }
 
-/// Write `bytes` to `path`, creating its directory.
+/// Write `bytes` to `path`, creating its directory. The bytes go to a file
+/// beside it first, so a write that fails halfway leaves an older save whole.
 pub(crate) fn write_save(path: &Path, bytes: &[u8]) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    std::fs::write(path, bytes)
+    let mut part = path.as_os_str().to_owned();
+    part.push(".part");
+    let part = PathBuf::from(part);
+    let written = std::fs::write(&part, bytes).and_then(|()| std::fs::rename(&part, path));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&part);
+    }
+    written
 }
 
 #[cfg(test)]

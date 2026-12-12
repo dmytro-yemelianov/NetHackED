@@ -1,6 +1,8 @@
 // Game page: session UI, HUD, input, inventory, i18n, plus the AI arena and
 // benchmark panels (they share the session and renderer).
 import { loadWasm, enableDev } from './wasm.js';
+import { pickRow, actionIndex } from './inv-select.js';
+import { createQuestionDialog } from './question-dialog.js';
 import { listPacks, openPack, ACTIVE_KEY } from './pack-store.js';
 
 const wasmModule = await loadWasm();
@@ -397,7 +399,8 @@ function toggleSound() {
 
 const inventoryDialog = document.getElementById('inventoryDialog');
 const engraveDialog = document.getElementById('engraveDialog');
-let selectedInvIndex = 0;
+const question = createQuestionDialog({ getSession: () => session, run: (a, g) => doAction(a, g), getLocale: () => currentLocale });
+let selectedInvLetter = null;
 let cachedInventory = [];
 
 function openInventoryDialog() {
@@ -417,28 +420,21 @@ function renderInventoryTable() {
   tbody.innerHTML = '';
 
   if (cachedInventory.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-dim);">Inventory is empty.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-dim);">Inventory is empty.</td></tr>';
     document.getElementById('invSelectedItemName').textContent = 'None';
     document.getElementById('invSelectedMeta').textContent = '';
     return;
   }
 
-  if (selectedInvIndex >= cachedInventory.length) {
-    selectedInvIndex = 0;
-  }
-
+  const selected = cachedInventory.indexOf(pickRow(cachedInventory, selectedInvLetter));
   cachedInventory.forEach((item, idx) => {
     const tr = document.createElement('tr');
-    tr.className = `inv-row ${idx === selectedInvIndex ? 'selected' : ''}`;
-    const bucClass = item.buc === 'Blessed' ? 'buc-blessed' : (item.buc === 'Cursed' ? 'buc-cursed' : 'buc-uncursed');
+    tr.className = `inv-row ${idx === selected ? 'selected' : ''}`;
     const costStr = item.unpaid_cost !== null && item.unpaid_cost !== undefined ? `${item.unpaid_cost} zm (unpaid)` : '-';
     tr.innerHTML = `
-      <td>${idx}</td>
+      <td>${escapeHtml(String(item.letter ?? ''))}</td>
       <td style="font-weight:bold;">${escapeHtml(item.name)}</td>
       <td>${escapeHtml(item.class)}</td>
-      <td class="${bucClass}">${escapeHtml(item.buc)}</td>
-      <td>${item.enchantment >= 0 ? '+' : ''}${item.enchantment}</td>
-      <td>${item.weight}</td>
       <td style="color:${item.unpaid_cost ? 'var(--text-yellow)' : 'var(--text-dim)'};">${costStr}</td>
     `;
     tr.addEventListener('click', () => {
@@ -447,11 +443,11 @@ function renderInventoryTable() {
     tbody.appendChild(tr);
   });
 
-  selectInvItem(selectedInvIndex);
+  selectInvItem(selected);
 }
 
 function selectInvItem(idx) {
-  selectedInvIndex = idx;
+  selectedInvLetter = cachedInventory[idx]?.letter ?? null;
   const rows = document.querySelectorAll('.inv-row');
   rows.forEach((r, i) => {
     r.classList.toggle('selected', i === idx);
@@ -459,7 +455,7 @@ function selectInvItem(idx) {
   const item = cachedInventory[idx];
   if (item) {
     document.getElementById('invSelectedItemName').textContent = item.name;
-    document.getElementById('invSelectedMeta').textContent = `Class: ${item.class} | BUC: ${item.buc} | Wt: ${item.weight}`;
+    document.getElementById('invSelectedMeta').textContent = `Class: ${item.class}`;
   } else {
     document.getElementById('invSelectedItemName').textContent = 'None';
     document.getElementById('invSelectedMeta').textContent = '';
@@ -565,6 +561,7 @@ function applyLocalization(locale) {
 }
 
 function updateUi(lastObs) {
+  queueMicrotask(question.sync);
   if (!session) return;
   viewportEl.textContent = session.render_ascii();
   if (displayMode === 'canvas' && session.screen_json) {
@@ -616,12 +613,8 @@ function doAction(action, arg) {
     arg = lastDir;
   }
   // Sound FX trigger
-  if (action === 'move') playSfx('step');
-  else if (action === 'zap') playSfx('zap');
-  else if (action === 'quaff' || action === 'eat') playSfx('potion');
-  else if (action === 'pray' || action === 'sacrifice') playSfx('pray');
-  else if (action === 'engrave') playSfx('ward');
-  else if (action === 'dip') playSfx('dip');
+  const sfx = { move: 'step', zap: 'zap', quaff: 'potion', eat: 'potion', pray: 'pray', sacrifice: 'pray', engrave: 'ward', dip: 'dip' }[action];
+  if (sfx) playSfx(sfx);
 
   const resStr = session.step(action, arg ? arg : null);
   try {
@@ -635,9 +628,8 @@ function doAction(action, arg) {
       playSfx('hit');
     }
     updateUi(res);
-    if (inventoryDialog.open) {
-      renderInventoryTable();
-    }
+    if (inventoryDialog.open) renderInventoryTable();
+    question.after();
     return res;
   } catch (e) {
     updateUi(null);
@@ -856,7 +848,7 @@ function stepAiMatch() {
 
   document.getElementById('arenaDecision').textContent = `${decision.act.toUpperCase()} (${decision.arg || ''}) — ${decision.reason}`;
 
-  const res = doAction(decision.act, decision.arg);
+  const res = question.asBot(() => doAction(decision.act, decision.arg));
 
   const isDead = JSON.parse(session.statusJson(true, false)).status.hp <= 0;
   const reachedMax = arenaStep >= 200;
@@ -994,14 +986,16 @@ async function start() {
 }
 
 function execInvAction(act) {
-  if (cachedInventory.length === 0) return;
-  doAction(act, String(selectedInvIndex));
+  const at = actionIndex(cachedInventory, selectedInvLetter);
+  if (at === null) return; // an empty list, or the purse
+  doAction(act, at);
   renderInventoryTable();
 }
 
 function execDipAction(waterType) {
-  if (cachedInventory.length === 0) return;
-  doAction('dip', `${selectedInvIndex}:${waterType}`);
+  const at = actionIndex(cachedInventory, selectedInvLetter);
+  if (at === null) return;
+  doAction('dip', `${at}:${waterType}`);
   renderInventoryTable();
 }
 
@@ -1020,7 +1014,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target.closest?.('.project-links a') ||
       document.activeElement === document.getElementById('charName') ||
       document.activeElement === document.getElementById('engraveText') ||
-      charDialog.open || leaderboardDialog.open || inventoryDialog.open || engraveDialog.open) {
+      charDialog.open || leaderboardDialog.open || inventoryDialog.open || engraveDialog.open || question.isOpen()) {
     return;
   }
 
@@ -1054,6 +1048,7 @@ window.addEventListener('keydown', (e) => {
 // Button clicks
 document.querySelectorAll('[data-act]').forEach(btn => {
   btn.addEventListener('click', () => {
+    if (question.isOpen()) return;
     doAction(btn.dataset.act, btn.dataset.arg || null);
   });
 });

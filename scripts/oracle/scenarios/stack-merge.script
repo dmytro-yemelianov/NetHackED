@@ -1,0 +1,29 @@
+; stack-merge: pick up three daggers one by one (each merges into `a`), throw
+; one down and pick it up (it merges back), then #adjust: split off one
+; dagger to `b`, then move `b` to `c`. Replayed by K1 and V2.
+@timeout 60
+setup
+probe
+log on
+key ,
+key l
+key ,
+key l
+key ,
+key t
+yn a
+yn >
+key ,
+key #
+ext adjust
+yn 1
+key a
+yn b
+key i
+key #
+ext adjust
+yn b
+yn c
+key i
+log off
+probe

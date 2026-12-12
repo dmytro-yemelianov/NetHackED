@@ -1,11 +1,14 @@
 //! Command-specific observations and operations for the implemented wand slice.
+mod legacy;
+mod refs;
 use crate::billing::{BillCreditor, BillError};
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
+use legacy::LegacyObjects;
 use nethacked_arena::{ActorId, ActorRecord, ItemDefinition, ItemId, ItemRecord};
 use nethacked_core::{engraving::Engraving, QuestProgress};
 use nethacked_data::{
     ruleset::{MonsterDef, Ruleset},
-    ItemKindId, RaceId, RoleId,
+    ItemKindId, RaceId, RoleId, WandDir,
 };
 use nethacked_types::{BranchId, Coord, Direction, Locale, Tile};
 
@@ -14,7 +17,9 @@ pub struct Session<'a> {
     pub locale: Locale,
     pub branch: BranchId,
     pub depth: usize,
-    pub hero_blind: bool, // C `Blind` as the command starts
+    pub level_difficulty: i32,    // C `level_difficulty()` of the level
+    pub hero_blind: bool,         // C `Blind` as the command starts
+    pub unspotted: &'a [ActorId], // C `!canspotmon(mtmp)` as it starts
 }
 
 pub struct SelectedObject {
@@ -34,6 +39,15 @@ pub struct UnpaidUsage {
     pub cost: u32,
 }
 
+/// What a monster's death in the zap leaves, for a world that makes it with
+/// `mksobj` once the zap is over (a route that cannot, makes it itself).
+#[derive(Debug, Clone)]
+pub struct KillDrop {
+    pub defender: ActorRecord,
+    /// The quest artifact of a nemesis (C carries it from the level).
+    pub artifact: Option<ItemKindId>,
+}
+
 pub trait ObjectFacts {
     fn carried(&self, actor: ActorId) -> Vec<ItemId>;
     fn object(&self, id: ItemId) -> Option<SelectedObject>;
@@ -44,6 +58,13 @@ pub trait ObjectFacts {
 pub trait Objects: ObjectFacts {
     fn spend_positive_charge(&mut self, id: ItemId, remaining: i8);
     fn insert_generated(&mut self, item: ItemRecord) -> ItemId;
+    /// Whether this route makes a kill's objects itself, after the zap
+    /// ([`Self::defer_kill_drop`]). Default: the effect makes them.
+    fn defers_kill_drops(&self) -> bool {
+        false
+    }
+    /// Keeps a kill's drop for the route to make. Default: no-op.
+    fn defer_kill_drop(&mut self, _drop: KillDrop) {}
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> bool;
     fn frozen(&self, id: ItemId) -> bool;
     /// Whether this route composes the cursed wand backfire (zap.c:2647).
@@ -89,7 +110,31 @@ pub trait GeographyFacts {
     fn engraving(&self, coord: Coord) -> Option<Engraving>;
 }
 
+/// An effect C may call `learnwand` for, with what its test needs to know.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Disclosure {
+    /// A ray left the wand (zap.c `weffects`).
+    Ray,
+    /// The hero felt for secret doors, with or without success (`zapnodir`).
+    SecretDoors,
+    /// A wand of wishing was zapped (`zapnodir`): the caller asks for the
+    /// wish and spends the hero's time.
+    Wishing,
+    /// A monster was created (`zapnodir`; makemon.c `create_critters`).
+    Created(ActorId),
+    /// A wand of striking hit the monster here (`bhitm`).
+    Struck(Coord),
+    /// The monster here took another form (`bhitm`).
+    Polymorphed(Coord),
+    /// A wand of striking broke the closed door here (`bhit`).
+    DoorBroken(Coord),
+    /// A wand of striking destroyed a drawbridge (`zap_map`).
+    DrawbridgeDestroyed,
+}
+
 pub trait Geography: GeographyFacts {
+    /// The zap did what may tell the hero its wand. Default: not recorded.
+    fn disclose(&mut self, _shown: Disclosure) {}
     fn reveal_secret_door(&mut self, coord: Coord) -> bool;
     fn collapse_drawbridge(&mut self, coord: Coord);
     fn break_door(&mut self, coord: Coord);
@@ -142,8 +187,8 @@ pub trait Hero: HeroFacts {
     fn overtaxed(&self) -> bool {
         false
     }
-    /// C `exercise(A_WIS, TRUE)` guard for the usage-fee path only
-    /// (shk.c:5730, attrib.c:499): `Some(ACURR(A_WIS))` while
+    /// C `exercise(A_WIS, TRUE)` guard for the usage fee (shk.c:5730) and
+    /// `weffects` (zap.c:3436; attrib.c:499): `Some(ACURR(A_WIS))` while
     /// `abs(AEXE(A_WIS)) < AVAL`, so the arm draws `rn2(19)`; `None` when
     /// saturated. Default: `None` (no exercise state on this route).
     fn wisdom_exercise(&self) -> Option<i32> {
@@ -155,6 +200,11 @@ pub trait Hero: HeroFacts {
     /// (invent.c:1550). Default: never hallucinating on this route.
     fn hallucinating(&self) -> bool {
         false
+    }
+    /// C `objects[WAN_NOTHING].oc_dir` of this game (o_init.c:234).
+    /// Default: `None`, the catalog's direction.
+    fn wand_of_nothing_dir(&self) -> Option<WandDir> {
+        None
     }
 }
 
@@ -209,6 +259,14 @@ pub trait TryObjects<E>: TryObjectFacts<E> {
     }
     fn spend_positive_charge(&mut self, id: ItemId, remaining: i8) -> Result<(), E>;
     fn insert_generated(&mut self, item: ItemRecord) -> Result<ItemId, E>;
+    /// See [`Objects::defers_kill_drops`]. Default: the effect makes them.
+    fn defers_kill_drops(&self) -> bool {
+        false
+    }
+    /// See [`Objects::defer_kill_drop`]. Default: no-op.
+    fn defer_kill_drop(&mut self, _drop: KillDrop) -> Result<(), E> {
+        Ok(())
+    }
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> Result<bool, E>;
     fn frozen(&self, id: ItemId) -> Result<bool, E>;
     /// See [`Objects::backfire_policy`]. Default: no backfire on this route.
@@ -266,6 +324,13 @@ impl<T: Objects> TryObjects<std::convert::Infallible> for InfalliblePort<'_, T> 
     }
     fn insert_generated(&mut self, item: ItemRecord) -> Result<ItemId, std::convert::Infallible> {
         Ok(self.0.insert_generated(item))
+    }
+    fn defers_kill_drops(&self) -> bool {
+        self.0.defers_kill_drops()
+    }
+    fn defer_kill_drop(&mut self, drop: KillDrop) -> Result<(), std::convert::Infallible> {
+        self.0.defer_kill_drop(drop);
+        Ok(())
     }
     fn timer_target_exists(
         &self,
@@ -391,6 +456,10 @@ impl<T: GeographyFacts> TryGeographyFacts<std::convert::Infallible> for Infallib
 }
 
 pub trait TryGeography<E>: TryGeographyFacts<E> {
+    /// See [`Geography::disclose`]. Default: not recorded.
+    fn disclose(&mut self, _shown: Disclosure) -> Result<(), E> {
+        Ok(())
+    }
     fn reveal_secret_door(&mut self, coord: Coord) -> Result<bool, E>;
     fn collapse_drawbridge(&mut self, coord: Coord) -> Result<(), E>;
     fn break_door(&mut self, coord: Coord) -> Result<(), E>;
@@ -398,6 +467,10 @@ pub trait TryGeography<E>: TryGeographyFacts<E> {
     fn erase_engraving(&mut self, coord: Coord) -> Result<(), E>;
 }
 impl<T: Geography> TryGeography<std::convert::Infallible> for InfalliblePort<'_, T> {
+    fn disclose(&mut self, shown: Disclosure) -> Result<(), std::convert::Infallible> {
+        self.0.disclose(shown);
+        Ok(())
+    }
     fn reveal_secret_door(&mut self, coord: Coord) -> Result<bool, std::convert::Infallible> {
         Ok(self.0.reveal_secret_door(coord))
     }
@@ -523,6 +596,10 @@ pub trait TryHero<E>: TryHeroFacts<E> {
     fn hallucinating(&self) -> Result<bool, E> {
         Ok(false)
     }
+    /// See [`Hero::wand_of_nothing_dir`]. Default: `None`.
+    fn wand_of_nothing_dir(&self) -> Result<Option<WandDir>, E> {
+        Ok(None)
+    }
 }
 impl<T: Hero> TryHero<std::convert::Infallible> for InfalliblePort<'_, T> {
     fn polymorphed(&self) -> Result<bool, std::convert::Infallible> {
@@ -598,42 +675,8 @@ impl<T: Hero> TryHero<std::convert::Infallible> for InfalliblePort<'_, T> {
     fn hallucinating(&self) -> Result<bool, std::convert::Infallible> {
         Ok(self.0.hallucinating())
     }
-}
-
-/// Reverse adapter used only by an infallible clock's borrowed timer API.
-struct LegacyObjects<'a, T>(&'a mut T);
-fn infallible<T>(value: Result<T, std::convert::Infallible>) -> T {
-    match value {
-        Ok(value) => value,
-        Err(error) => match error {},
-    }
-}
-impl<T: TryObjects<std::convert::Infallible>> ObjectFacts for LegacyObjects<'_, T> {
-    fn carried(&self, actor: ActorId) -> Vec<ItemId> {
-        infallible(self.0.carried(actor))
-    }
-    fn object(&self, id: ItemId) -> Option<SelectedObject> {
-        infallible(self.0.object(id))
-    }
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> bool {
-        infallible(self.0.floor_kind(coord, kind, ruleset))
-    }
-    fn has_amulet(&self, actor: ActorId) -> bool {
-        infallible(self.0.has_amulet(actor))
-    }
-}
-impl<T: TryObjects<std::convert::Infallible>> Objects for LegacyObjects<'_, T> {
-    fn spend_positive_charge(&mut self, id: ItemId, remaining: i8) {
-        infallible(self.0.spend_positive_charge(id, remaining))
-    }
-    fn insert_generated(&mut self, item: ItemRecord) -> ItemId {
-        infallible(self.0.insert_generated(item))
-    }
-    fn timer_target_exists(&self, target: ObjectTimerTarget) -> bool {
-        infallible(self.0.timer_target_exists(target))
-    }
-    fn frozen(&self, id: ItemId) -> bool {
-        infallible(self.0.frozen(id))
+    fn wand_of_nothing_dir(&self) -> Result<Option<WandDir>, std::convert::Infallible> {
+        Ok(self.0.wand_of_nothing_dir())
     }
 }
 
@@ -659,53 +702,5 @@ pub trait Random<E> {
 impl<T: rand::Rng> Random<std::convert::Infallible> for InfalliblePort<'_, T> {
     fn sample(&mut self, draw: WandDraw) -> Result<u32, std::convert::Infallible> {
         Ok(draw.sample(self.0))
-    }
-}
-
-impl<T: ObjectFacts> ObjectFacts for &T {
-    fn carried(&self, actor: ActorId) -> Vec<ItemId> {
-        (*self).carried(actor)
-    }
-    fn object(&self, id: ItemId) -> Option<SelectedObject> {
-        (*self).object(id)
-    }
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> bool {
-        (*self).floor_kind(coord, kind, ruleset)
-    }
-    fn has_amulet(&self, actor: ActorId) -> bool {
-        (*self).has_amulet(actor)
-    }
-}
-
-impl<T: GeographyFacts> GeographyFacts for &T {
-    fn tile(&self, coord: Coord) -> Tile {
-        (*self).tile(coord)
-    }
-    fn trajectory(&self, origin: Coord, direction: Direction, energy: u32) -> Vec<Coord> {
-        (*self).trajectory(origin, direction, energy)
-    }
-    fn engraving(&self, coord: Coord) -> Option<Engraving> {
-        (*self).engraving(coord)
-    }
-}
-
-impl<T: WorldClock> WorldClock for &T {
-    fn turn(&self) -> u64 {
-        (*self).turn()
-    }
-}
-
-impl<T: HeroFacts> HeroFacts for &T {
-    fn role_id(&self) -> Option<RoleId> {
-        (*self).role_id()
-    }
-    fn role_name(&self) -> &str {
-        (*self).role_name()
-    }
-    fn race(&self) -> RaceId {
-        (*self).race()
-    }
-    fn alignment_record(&self) -> i32 {
-        (*self).alignment_record()
     }
 }

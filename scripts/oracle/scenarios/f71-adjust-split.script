@@ -1,0 +1,17 @@
+; f71-adjust-split: a full pack (52 letters), `a` is a stack of 5 eggs that will hatch. #adjust with the count 2 on it, to letter `b`, which is taken by a cookie that cannot take eggs. C finds no room to bump the cookie ("Your pack is too full.") and undoes the split with merged(), which refuses timed eggs (mergable, invent.c:4443).
+; Evidence for F71 (invent.c:5246-5250). The control f71-adjust-split-sterile is the same with eggs that never hatch.
+@lua f71-adjust
+@timeout 60
+setup
+probe
+run f71-adjust-dump
+log on
+run f71-adjust-dump
+key #
+ext adjust
+yn 2
+key a
+yn b
+run f71-adjust-dump
+log off
+probe
