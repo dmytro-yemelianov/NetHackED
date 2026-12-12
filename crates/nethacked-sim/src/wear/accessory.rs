@@ -110,7 +110,7 @@ impl SimulationWorld {
     /// up blind. Its vision recalculation and Sting's glow are display only:
     /// the frontends draw each step.
     // C: potion.c toggle_blindness
-    fn toggle_blindness(&mut self) {
+    pub(crate) fn toggle_blindness(&mut self) {
         if !self.blind() {
             self.learn_unseen_invent();
         }
