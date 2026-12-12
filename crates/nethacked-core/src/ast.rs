@@ -12,6 +12,23 @@ use serde::{Deserialize, Serialize};
 
 pub use nethacked_types::{ActorId, Direction, RingHand, Skill, SlotId};
 
+/// The hero's answer to the question the engine is waiting on (see
+/// `ActionAst::Answer`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Reply {
+    /// `y` of a yes/no question.
+    Yes,
+    /// `n` of a yes/no question.
+    No,
+    /// `q`, or Escape: leave the question.
+    Quit,
+    /// The line typed at a `getlin` prompt.
+    Text(String),
+    /// The rows picked from a menu: each is a row's index and a count (0: all
+    /// of it).
+    Picks(Vec<(usize, u32)>),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ActionAst {
     Move(Direction),
@@ -177,6 +194,10 @@ pub enum ActionAst {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         count: Option<u32>,
     },
+    /// The answer to the question the engine is waiting on (`pending` in the
+    /// sim). While a question is pending every other action is refused with
+    /// no time; with nothing pending an answer takes no time either.
+    Answer(Reply),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

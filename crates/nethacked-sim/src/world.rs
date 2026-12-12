@@ -52,6 +52,16 @@ fn default_ident() -> u32 {
     2
 }
 
+/// C `u_init.c:1375`: `gl.lastinvnr = 51`.
+fn default_lastinvnr() -> u8 {
+    51
+}
+
+/// C's default `flags.discosort` (options.c): by order of discovery.
+fn default_discosort() -> char {
+    'o'
+}
+
 fn default_ruleset_ref() -> RulesetRef {
     RulesetRef::vanilla()
 }
@@ -286,6 +296,23 @@ pub struct SimulationWorld {
     /// allmain.c:773; id 1 is `youmonst`). G1 adds `next_ident()`, its one owner.
     #[serde(default = "default_ident")]
     pub ident: u32,
+    /// C `gl.lastinvnr` (decl.h:536): the index of the last inventory letter
+    /// handed out, 0 to 51; `u_init` leaves it at 51 (u_init.c:1375), so the
+    /// next letter tried is 'a'.
+    #[serde(default = "default_lastinvnr")]
+    pub lastinvnr: u8,
+    /// C `gp.pickup_encumbrance` (decl.h:781): the encumbrance after the
+    /// previous object of one multiple pickup.
+    #[serde(default)]
+    pub pickup_encumbrance: u8,
+    /// The question the hero must answer before anything else (see
+    /// [`crate::question`]); `None` while the game takes commands.
+    #[serde(default)]
+    pub pending: Option<crate::question::PendingQuestion>,
+    /// C `flags.discosort` (flag.h:104): the order of the `\` list, one of
+    /// `o`, `s`, `c`, `a`.
+    #[serde(default = "default_discosort")]
+    pub discosort: char,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -569,6 +596,10 @@ impl SimulationWorld {
             hero_props: Default::default(),
             objects,
             ident: default_ident(),
+            lastinvnr: default_lastinvnr(),
+            pickup_encumbrance: 0,
+            pending: None,
+            discosort: default_discosort(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

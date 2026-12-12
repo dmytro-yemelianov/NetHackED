@@ -197,6 +197,10 @@ impl NativePartitions {
             // M4's per-game object state is not part of the parked owner partitions.
             objects: _,
             ident: _,
+            lastinvnr: _,
+            pickup_encumbrance: _,
+            pending: _,
+            discosort: _,
             #[cfg(feature = "oracle")]
                 replay: _,
         } = world;
@@ -401,6 +405,10 @@ impl NativePartitions {
             moveloop: Default::default(),
             objects,
             ident: 2,
+            lastinvnr: 51,
+            pickup_encumbrance: 0,
+            pending: None,
+            discosort: 'o',
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

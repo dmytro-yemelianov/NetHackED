@@ -17,6 +17,7 @@ pub mod religion;
 pub mod stairs;
 pub mod wand;
 pub(crate) mod wand_legacy;
+mod wish;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
 use nethacked_data::ItemKindId;
@@ -173,6 +174,7 @@ impl SimulationWorld {
             | ActionAst::Adjust { .. } => events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::not_yet(self.locale).into(),
             }),
+            ActionAst::Answer(reply) => events.extend(self.handle_answer(reply)),
             other => self.dispatch_equipment(other, events),
         }
     }

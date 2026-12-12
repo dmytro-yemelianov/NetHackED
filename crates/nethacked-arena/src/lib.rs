@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 pub use nethacked_types::{ActorId, ItemDefinition, ItemId, LevelId};
 
 mod obj_state;
-pub use obj_state::ObjState;
+pub use obj_state::{HowLost, ObjState};
 mod slots;
 pub use slots::Slots;
 
