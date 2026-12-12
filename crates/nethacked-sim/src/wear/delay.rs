@@ -122,6 +122,38 @@ impl SimulationWorld {
         }
     }
 
+    /// C `worn_item_removal(mon, obj)`: "<Mon> removes your <obj>." ("disarms"
+    /// for a weapon slot, "takes off" for armor), then `remove_worn_item`,
+    /// whose `_off` may say more (a landing, a freed throat).
+    // C: steal.c worn_item_removal
+    pub(crate) fn worn_item_removal(
+        &mut self,
+        mon: &nethacked_arena::ActorRecord,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let loc = self.locale;
+        let objbuf = Messages::stolen_worn_name(&self.doname(obj), loc);
+        let mask = self.worn.owornmask(obj);
+        let weapon = mask.intersects(WornMask::W_WEAPONS);
+        let accessory = mask.intersects(WornMask::W_ACCESSORY);
+        // not modelled: some_mon_nam's AUGMENT_IT, "Someone" for a thief the
+        // hero cannot see (vision); iflags.last_msg, read by steal's "She
+        // stole" line (M5)
+        let article = crate::peace::monnam_article(&self.ruleset, &mon.name);
+        let name = nethacked_i18n::mon_nam(&mon.name, article, loc);
+        let mut chars = name.chars();
+        let monnam: String = chars
+            .next()
+            .into_iter()
+            .flat_map(char::to_uppercase)
+            .chain(chars)
+            .collect();
+        let line = Messages::mon_removes_worn(&monnam, weapon, accessory, &objbuf, loc);
+        say(events, &line);
+        self.remove_worn_item(obj, events);
+    }
+
     /// C `remove_worn_item(obj, FALSE)`: the item leaves its slot through
     /// its `_off` (no message).
     // C: steal.c remove_worn_item
