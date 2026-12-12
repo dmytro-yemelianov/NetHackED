@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Shape check before a commit (and, through pre-merge-commit, before a merge commit).
+# Runs scripts/check-code-shape.py on the staged .rs and .js files and refuses the commit
+# with the script's own lines. A fault of the hook itself (no python3, no origin/main,
+# no script) only warns: it never blocks a commit. Skip once with `git commit --no-verify`.
+# Set up once per clone by scripts/setup-hooks.sh. A hook of the same name in the
+# repository's own hooks folder (.git/hooks) is run afterwards.
+name=${HOOK_NAME:-pre-commit}
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+warn() { echo "$name: warning: $1; shape check skipped" >&2; }
+
+shape() {
+  git -C "$root" diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -Eq '\.(rs|js)$' || return 0
+  command -v python3 >/dev/null 2>&1 || { warn "python3 not found"; return 0; }
+  [ -f "$root/scripts/check-code-shape.py" ] || { warn "scripts/check-code-shape.py missing"; return 0; }
+  git -C "$root" rev-parse --verify -q origin/main >/dev/null 2>&1 || { warn "origin/main not found"; return 0; }
+  out=$(cd "$root" && python3 scripts/check-code-shape.py --base origin/main --worktree --staged 2>&1)
+  case $? in
+    0) return 0 ;;
+    1) echo "$name: code shape check failed (git commit --no-verify skips it):" >&2
+       echo "$out" >&2; return 1 ;;
+    *) warn "the check itself failed: $(echo "$out" | head -n 1)"; return 0 ;;
+  esac
+}
+
+shape || exit 1
+legacy="$(git rev-parse --git-common-dir 2>/dev/null)/hooks/$name"
+if [ -x "$legacy" ]; then exec "$legacy" "$@"; fi
+exit 0

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Code-shape check: functions at most 60 lines, product files at most 500.
 
-  check-code-shape.py --base origin/main [--worktree]
+  check-code-shape.py --base origin/main [--worktree [--staged]]
 
 Looks at the .rs and .js files in `git diff --name-only <base> HEAD` that exist at
 HEAD and are not exempt (scripts/code-shape-exempt.txt). Two trees are compared, so
 a shallow fetch of the base is enough. With --worktree the working tree is
-compared instead of HEAD (for a check before committing; new files count).
+compared instead of HEAD (for a check before committing; new files count). With
+--staged only the files of `git diff --cached` are looked at (what the commit hook
+does, so a stale base does not make it slow). Exit 0 ok, 1 a problem found, 2 an error
+of the script itself (a missing base ref, no git).
 
 A file over 500 lines fails when it is longer than at the base (new file: 0).
 A function over 60 lines fails when it is longer than its own earlier version (same
@@ -35,10 +38,18 @@ LITERAL = {  # strings and characters; Rust lifetimes are not literals
 COMMENT = ("//", "/*", "*")
 
 
+class GitError(SystemExit):
+    """A git command failed: exit 2, the message printed by main()."""
+
+    def __init__(self, msg):
+        super().__init__(2)
+        self.msg = msg
+
+
 def git(repo, *args):
     p = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
     if p.returncode != 0:
-        raise SystemExit(f"git {' '.join(args)}: {p.stderr.strip()}")
+        raise GitError(f"check-code-shape: git {' '.join(args)}: {p.stderr.strip()}")
     return p.stdout
 
 
@@ -146,7 +157,11 @@ class Base:
         return len(p.stdout.splitlines()) if p.returncode == 0 else 0
 
 
-def changed(repo, base, worktree):
+def changed(repo, base, worktree, staged=False):
+    if staged:
+        names = git(repo, "diff", "--cached", "--name-only", "--diff-filter=ACMR").split("\n")
+        return [n for n in names if n and (Path(repo) / n).is_file()], \
+            lambda n: (Path(repo) / n).read_text(errors="replace")
     if not worktree:
         names = git(repo, "diff", "--name-only", base, "HEAD").split("\n")
         return [n for n in names if n and git(repo, "ls-tree", "--name-only", "HEAD", n).strip()], \
@@ -157,9 +172,9 @@ def changed(repo, base, worktree):
         lambda n: (Path(repo) / n).read_text(errors="replace")
 
 
-def check(base, repo=".", exempt=HERE / "code-shape-exempt.txt", worktree=False):
+def check(base, repo=".", exempt=HERE / "code-shape-exempt.txt", worktree=False, staged=False):
     rules = exempt_rules(exempt) if Path(exempt).exists() else []
-    names, read = changed(repo, base, worktree)
+    names, read = changed(repo, base, worktree, staged)
     ref, problems = Base(repo, base), []
     for path in names:
         ext = Path(path).suffix
@@ -184,8 +199,13 @@ def main(argv=None):
     ap.add_argument("--repo", default=".")
     ap.add_argument("--exempt", default=str(HERE / "code-shape-exempt.txt"))
     ap.add_argument("--worktree", action="store_true", help="compare the working tree, not HEAD")
+    ap.add_argument("--staged", action="store_true", help="only the staged files (with --worktree)")
     a = ap.parse_args(argv)
-    problems = check(a.base, a.repo, a.exempt, a.worktree)
+    try:
+        problems = check(a.base, a.repo, a.exempt, a.worktree, a.staged)
+    except GitError as e:
+        print(e.msg, file=sys.stderr)
+        return 2
     print("\n".join(problems) if problems else "code shape ok")
     return 1 if problems else 0
 

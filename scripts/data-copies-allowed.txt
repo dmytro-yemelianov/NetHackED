@@ -1,0 +1,4 @@
+# Findings of scripts/find-data-copies.py that stay, one per line:
+#   <rule> <file> <name>  # <reason>
+# The reason is required. The commit that empties the list of findings (card Z1) also adds
+# `find-data-copies.py --check` to scripts/check-all.sh's source, the CI workflow.
