@@ -256,6 +256,7 @@ five files stay as they are: lanes pin their heroes.
 | `stack-merge` | 2,200 | pick up three daggers one by one (`a - a dagger (2 in total).`), throw one down and pick it up, `#adjust` splits one off, then moves it | K1, V2 |
 | `pickup-partial` | 1,600 | `,` on 300 daggers: `You can only lift some of the 300 daggers lying here.`, then the continue prompt | K2 |
 | `wish-forms` | 40,000-120,000 (the random object of the last refusal may be a corpse: `rndmonst` draws hundreds of times) | 56 wishes by `^W` (`#wizwish`): erosion, proofing, grease, BUC, enchantment, counts, appearances, spellings, `holy water`, a refusal (`Nothing fitting that description exists in the game.`), `help`, `nothing`, and five refusals in a row (`That's enough tries!`, then a random object) | Q1, Q2 |
+| `merge-thrown`, `merge-dropped` | 1,700 | the kit's dagger is thrown down (or dropped), an unknown dagger picked up, then the first one picked up again: both print `You learn more about your items by comparing them.` although `invent.c:935` says a thrown item must not (O5, F69) | O5 |
 | `identify-scroll` | 2,500 | read a cursed (teaches the type, identifies only itself), a blessed and an uncursed scroll of identify; each of the last two offers a menu, answered with every letter | D3 |
 
 `tests/oracle/grammar/cases.jsonl` (7,793 cases, in the dice table's format:
@@ -332,3 +333,17 @@ What C or the kit cannot stage, or records oddly:
 - `mksobj-all` is larger than the 200 KB cap of the older traces, because
   `rndmonst` draws hundreds of times for each corpse, egg, tin, figurine and
   statue; the scenarios set `@cap`.
+
+## Runs that do not end (`stops/`)
+
+`stops/<name>.script` and `.log` hold runs of C that hang or crash, which a
+trace cannot hold: the script is an ordinary scenario script (setup file in
+`scripts/oracle/scenarios`, `@timeout` is the limit), `scripts/oracle/stops.py`
+runs it and writes the log: the command, the limit, the stack size, the exit
+state (`ok`, `hang`: the driver's watchdog at the limit, exit 4, with its
+backtrace; `signal N`, with the frames of macOS's crash report), the wall and
+CPU time, then the messages and prompts. A `; expect:` line in the script is
+what `stops.py --check` holds the run to. O5 recorded the wishes of F66 (a
+capital `Female`/`Male`/`Neuter` after `statue of a`: a hang) and F67
+(`Helmet`, `Gloves`: a stack overflow, SIGSEGV), each with its small-letter
+control. CPU time of a hang depends on what else the Mac runs.

@@ -1,0 +1,16 @@
+# scenario: f67-control-helmet
+# command: driver f67-control-helmet.script -u Oracle -D  (options: pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,!timed_delay,!tutorial,number_pad:0,toptenwin,role:Valkyrie,race:human,gender:female,align:neutral)
+# limit: 20 s (driver watchdog; SIGKILL by PID at 30 s)
+# stack: default, ulimit -s 8176 KB
+# exit: ok (rc 0), wall 0.03 s, cpu (user+sys) 0.02 s
+# expect: ok
+cmd key ^W
+ask For what do you wish?
+cmd line helmet
+msg e - a helmet.
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+msg @probe wish pack invlet=e name="helmet" o_id=50 otyp=97 owt=30 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+=== script done
