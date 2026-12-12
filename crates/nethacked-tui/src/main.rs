@@ -26,6 +26,7 @@ mod chargen;
 mod cursor;
 mod endgame;
 mod keys;
+mod menu_input;
 mod modals;
 mod pager;
 mod prompts;
