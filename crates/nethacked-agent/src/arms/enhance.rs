@@ -5,16 +5,13 @@ use nethacked_core::skills::{can_advance, could_advance, peaked_skill};
 use nethacked_data::RoleId;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Skill, SkillTree};
+use nethacked_types::{Skill, SkillTree, MAXULEV};
 
 use super::Arm;
 use crate::command::{MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::getobj::Answers;
 use crate::menus::{auto_line, heading, line, MenuAsk};
 use crate::session::AgentSession;
-
-/// C `MAXULEV`.
-const MAXULEV: u32 = 30;
 
 /// One line of C's skill list: a heading, a legend or a skill's row; the
 /// skill is set on a row a pick advances.

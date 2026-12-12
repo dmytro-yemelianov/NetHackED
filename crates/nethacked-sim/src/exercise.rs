@@ -15,7 +15,7 @@ use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 /// C `AVAL` (attrib.c:486): exercise saturation bound.
-const AVAL: i32 = 50;
+pub(crate) const AVAL: i32 = 50;
 
 /// Typed result of [`SimulationWorld::exercise_str_abuse`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

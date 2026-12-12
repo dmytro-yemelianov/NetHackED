@@ -9,16 +9,13 @@ use nethacked_data::roles::{rank_of, role_stats, Advance, LevelAbility};
 use nethacked_data::Prop;
 use nethacked_data::RaceId;
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchCoord, BranchId, Buc};
+use nethacked_types::{BranchCoord, BranchId, Buc, LARGEST_INT, MAXULEV};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::progress::{newuexp, MAXULEV};
+use crate::progress::newuexp;
 use crate::props::prop_named;
 use crate::world::{say, SimulationWorld};
-
-/// C `LARGEST_INT` (global.h).
-const LARGEST_INT: u64 = 32_767;
 
 /// C `SPELL_LEV_PW(1)` (spell.h).
 const SPELL_LEV_PW_1: u32 = 5;
@@ -348,7 +345,7 @@ impl SimulationWorld {
         let level = self.hero_level();
         let minexp = if level == 1 { 0 } else { newuexp(level - 1) };
         let (mut diff, mut factor) = (newuexp(level) - minexp, 1);
-        while diff >= LARGEST_INT {
+        while diff >= u64::from(LARGEST_INT) {
             (diff, factor) = (diff / 2, factor * 2);
         }
         let result = minexp + factor * u64::from(self.rn2(diff as u32));

@@ -7,7 +7,7 @@ use nethacked_arena::{ActorRecord, ItemId};
 use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::{objclass_of, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, BOLT_LIM};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
@@ -15,10 +15,6 @@ use crate::helpless::NoMoveMsg;
 use crate::world::{say, SimulationWorld};
 
 mod tele;
-
-/// C `BOLT_LIM` (hack.h): the range of a telepathy item is `BOLT_LIM *
-/// BOLT_LIM` per item.
-const BOLT_LIM: i64 = 8;
 
 /// C `WARNCOUNT - 1` (display.h): the highest warning level, `5`.
 const MAX_WARNING: u32 = 5;
@@ -207,7 +203,7 @@ impl SimulationWorld {
         // not modelled: ETelepat & W_ART counting as one (artifacts, M7)
         match worn.0.count_ones() {
             0 => -1,
-            n => BOLT_LIM * BOLT_LIM * i64::from(n),
+            n => i64::from(BOLT_LIM * BOLT_LIM) * i64::from(n),
         }
     }
 

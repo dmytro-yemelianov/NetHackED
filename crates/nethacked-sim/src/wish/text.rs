@@ -1,10 +1,9 @@
 //! C's string calls on the wish's line (hacklib.c; `BSTRCMPI`, objnam.c:66), by
 //! bytes as C has them: a name the player gave may hold any letters.
 
-/// C `BUFSZ` (global.h:389): `getlin` hands a wish at most `BUFSZ - 1` bytes.
-const BUFSZ: usize = 256;
+use nethacked_types::BUFSZ;
 
-/// C's `char buf[BUFSZ]` with the wish in it. A string ends at a NUL; a piece
+/// C's `char buf[BUFSZ]` with the wish in it (`getlin` hands it at most `BUFSZ - 1` bytes). A string ends at a NUL; a piece
 /// that was cut off stays in the buffer, where C's pointers still reach it.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Buf(Vec<u8>);

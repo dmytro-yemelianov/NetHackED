@@ -8,7 +8,9 @@ use nethacked_data::{
     item_skill_id, objclass_of, ItemKindId as K, MonGender, MonsterSpeciesId as M,
 };
 use nethacked_data::{MonsterDef, ObjIdx};
-use nethacked_types::ItemClass;
+use nethacked_types::{
+    ItemClass, CORPSTAT_FEMALE, CORPSTAT_HISTORIC, CORPSTAT_MALE, CORPSTAT_NEUTER, CORPSTAT_RANDOM,
+};
 
 use super::{Parsed, TinContents, WishData};
 use crate::mkobj::kinds::{is_pudding, oc_merge};
@@ -41,13 +43,6 @@ pub(super) struct Making {
     /// C's debug mode, only for a replay.
     pub(super) wizard: bool,
 }
-
-// C: obj.h CORPSTAT_RANDOM
-const CORPSTAT_RANDOM: i32 = 0;
-const CORPSTAT_FEMALE: i32 = 1;
-const CORPSTAT_MALE: i32 = 2;
-const CORPSTAT_NEUTER: i32 = 3;
-const CORPSTAT_HISTORIC: i32 = 4;
 
 impl SimulationWorld {
     /// C `readobjnam(bp, no_wish)`: the object the wish `text` asks for;
@@ -261,7 +256,10 @@ impl SimulationWorld {
             ) => return None,
             Some(K::STATUE | K::FIGURINE | K::CORPSE) => {
                 let historic = d.ishistoric && w.typ == Some(K::STATUE);
-                self.wished_gender(d.mntmp, d.mgend) | if historic { CORPSTAT_HISTORIC } else { 0 }
+                i32::from(
+                    self.wished_gender(d.mntmp, d.mgend)
+                        | if historic { CORPSTAT_HISTORIC } else { 0 },
+                )
             }
             // not delivered in the game; not a monster's, which would vanish
             Some(K::SCR_MAIL | K::ACID_VENOM | K::BLINDING_VENOM) => 1,
@@ -276,7 +274,7 @@ impl SimulationWorld {
     /// The gender of a corpse, a statue or a figurine: the species' only one,
     /// else the one asked for, else an even draw.
     // C: objnam.c readobjnam
-    fn wished_gender(&mut self, mntmp: Option<M>, mgend: Option<MonGender>) -> i32 {
+    fn wished_gender(&mut self, mntmp: Option<M>, mgend: Option<MonGender>) -> i8 {
         let only = |p: &MonsterDef| {
             let flags = ["neuter", "male", "female"];
             flags.map(|flag| p.has_flag(flag))

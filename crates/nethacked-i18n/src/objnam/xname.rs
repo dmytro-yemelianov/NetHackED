@@ -2,8 +2,9 @@
 //! English follows objnam.c branch by branch; the Ukrainian of the same view
 //! is in `xname_uk.rs`.
 
+use nethacked_data::object_tables::{WRP, WRPSYM};
 use nethacked_types::generated::grammar::TINTXTS;
-use nethacked_types::{Buc, ItemClass, Locale};
+use nethacked_types::{Buc, ItemClass, Locale, HOMEMADE_TIN, ROTTEN_TIN};
 
 use super::texts::gameover_text;
 use super::view::{MonView, ObjKind, ObjView, TypeView};
@@ -234,18 +235,17 @@ fn food(o: &ObjView, actual: &str) -> String {
 /// `tintxts[]`.
 // C: eat.c tin_variety
 pub(super) fn tin_variety(o: &ObjView) -> Option<usize> {
-    const ROTTEN_TIN: usize = 0;
-    const HOMEMADE_TIN: usize = 1;
+    let (rotten, homemade) = (ROTTEN_TIN as usize, HOMEMADE_TIN as usize);
     let r = if o.buc == Buc::Cursed {
-        ROTTEN_TIN
+        rotten
     } else {
         // not modelled: the draw for a tin without a variety; it changes no
         // name, as tin_details reads it only for a negative spe (M7)
         usize::try_from(-o.spe - 1).ok()?
     };
     let nonrotting = o.monster.as_ref().is_some_and(|m| m.nonrotting);
-    Some(if r == ROTTEN_TIN && nonrotting {
-        HOMEMADE_TIN
+    Some(if r == rotten && nonrotting {
+        homemade
     } else {
         r
     })
@@ -347,6 +347,20 @@ fn gem(o: &ObjView, actual: &str, dn: &str) -> String {
     typed(o, rock, actual, dn)
 }
 
+/// Whether `obj_typename` names a class by its word (`wrp[]`) and the type.
+pub(super) fn has_class_word(class: ItemClass) -> bool {
+    use ItemClass::{Potion, Ring, Scroll, Spellbook, Wand};
+    matches!(class, Potion | Scroll | Wand | Spellbook | Ring)
+}
+
+/// C `wrp[]` word of a class (objnam.c:2517), by `wrpsym[]`: "potion", "ring".
+pub(super) fn class_word(class: ItemClass) -> &'static str {
+    WRPSYM
+        .iter()
+        .position(|&c| c == class)
+        .map_or("", |i| WRP[i])
+}
+
 /// C `obj_typename(otyp)`: the type with the hero's name for it and its look,
 /// "ring of protection called prot (ruby)".
 // C: objnam.c obj_typename
@@ -379,11 +393,7 @@ fn obj_typename_en(t: &TypeView, samurai: bool) -> String {
             let word = if nn { "novel" } else { "book" };
             return look(called(word.to_string()));
         }
-        ItemClass::Potion => "potion",
-        ItemClass::Scroll => "scroll",
-        ItemClass::Wand => "wand",
-        ItemClass::Spellbook => "spellbook",
-        ItemClass::Ring => "ring",
+        c if has_class_word(c) => class_word(c),
         _ => return other_typename(t, actual, descr, called, look),
     };
     look(called(match nn {

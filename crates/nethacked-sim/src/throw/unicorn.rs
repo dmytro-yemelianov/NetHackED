@@ -4,15 +4,12 @@
 use nethacked_arena::{ActorId, ActorRecord, HowLost, ItemId, ItemLocation};
 use nethacked_data::Material;
 use nethacked_i18n::{GemGift, Messages, Reappears};
-use nethacked_types::{Coord, ItemClass};
+use nethacked_types::{Coord, ItemClass, BOLT_LIM};
 
 use crate::events::GameEvent;
 use crate::peace::alignment_type;
 use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
-
-/// C `BOLT_LIM`.
-const BOLT_LIM: i64 = 8;
 
 fn dist2(a: Coord, b: Coord) -> i64 {
     let (dx, dy) = (a.x.abs_diff(b.x) as i64, a.y.abs_diff(b.y) as i64);
@@ -171,7 +168,7 @@ impl SimulationWorld {
         let (du, olddu) = (dist2(to, here), dist2(from, here));
         let place = match du {
             ..=2 => Reappears::NextToYou,
-            _ if du <= BOLT_LIM * BOLT_LIM => Reappears::CloseBy,
+            _ if du <= i64::from(BOLT_LIM * BOLT_LIM) => Reappears::CloseBy,
             _ if du == olddu => Reappears::SameDistance,
             _ if du < olddu => Reappears::CloserToYou,
             _ => Reappears::FartherAway,

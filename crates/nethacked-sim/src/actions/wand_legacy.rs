@@ -406,8 +406,7 @@ impl Hero for LegacyHero<'_> {
     }
 }
 
-/// C `AVAL` (attrib.c:486): exercise saturation bound.
-const AVAL: i32 = 50;
+use crate::exercise::AVAL;
 
 /// C `exercise(A_WIS, TRUE)` (attrib.c:488-518) for the zap: the usage fee
 /// (shk.c:5730) and `weffects` (zap.c:3436). False when `abs(AEXE(A_WIS)) >=

@@ -17,10 +17,11 @@ use nethacked_i18n::objnam::ObjView;
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
-use crate::discoveries::{disco_append_typename, DiscoLine, BUFSZ};
+use crate::discoveries::{disco_append_typename, DiscoLine};
 use crate::events::GameEvent;
 use crate::question::PendingQuestion;
 use crate::world::{say, SimulationWorld};
+use nethacked_types::BUFSZ;
 
 /// C `PL_PSIZ` (global.h:404): a name of a type or an object is shorter. C
 /// counts bytes; the engine counts characters.
