@@ -80,7 +80,7 @@ pub use worn::{Worn, ALL_WORN};
 
 // Re-exports from related crates for convenient downstream consumption
 pub use nethacked_core::nutrition::hunger_of_nutrition;
-pub use nethacked_core::{ActionAst, HungerState, SpellKind};
+pub use nethacked_core::{ActionAst, GoldUse, HungerState, SpellKind};
 pub use nethacked_data::ruleset::{Ruleset, RulesetRef};
 pub use nethacked_data::{
     CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId, WornMask,

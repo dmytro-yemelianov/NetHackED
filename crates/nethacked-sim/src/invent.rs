@@ -1,12 +1,13 @@
 //! The hero's inventory (invent.c): the order of the list (M4, card X2), the
 //! letters (`letters`), merging (`merge`), taking in and giving out (`hold`),
-//! the list (`show`), the order of a menu (`sortloot`) and `#adjust`
-//! (`adjust`).
+//! the list (`show`), the order of a menu (`sortloot`), `#adjust` (`adjust`)
+//! and the hero's gold (`purse`).
 
 mod adjust;
 pub(crate) mod hold;
 pub(crate) mod letters;
 mod merge;
+mod purse;
 mod show;
 mod sortloot;
 

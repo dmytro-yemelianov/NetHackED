@@ -27,10 +27,11 @@ impl SimulationWorld {
     /// the volley's size and each missile's flight, then C's
     /// `unsplit_stack`: what is left of getobj's split-off part (`split`,
     /// the part and its stack, C `save_osplit`) goes back into the stack.
-    /// Returns whether time passes (C `ECMD_TIME`). Not modelled: gold
-    /// (`throw_gold`, M5-32), Mjollnir (M7), a boulder (`throws_rocks`
-    /// forms, M7), a wet towel (M7), the quest artifact's bonus (M7), the
-    /// Cave Dweller, Ranger, Ninja and Samurai bonuses (not engine roles).
+    /// Returns whether time passes (C `ECMD_TIME`). Gold is the purse's and
+    /// never comes here ([`Self::dothrow_gold`]). Not modelled: Mjollnir
+    /// (M7), a boulder (`throws_rocks` forms, M7), a wet towel (M7), the
+    /// quest artifact's bonus (M7), the Cave Dweller, Ranger, Ninja and
+    /// Samurai bonuses (not engine roles).
     // C: dothrow.c throw_obj
     pub(crate) fn throw_obj(
         &mut self,

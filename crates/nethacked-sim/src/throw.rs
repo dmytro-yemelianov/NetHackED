@@ -4,6 +4,7 @@
 mod boomerang;
 mod breaks;
 mod flight;
+mod gold;
 mod skip;
 mod thit;
 mod unicorn;

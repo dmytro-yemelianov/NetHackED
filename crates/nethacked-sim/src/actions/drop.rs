@@ -29,6 +29,16 @@ impl SimulationWorld {
         events
     }
 
+    /// `d$`: drops the gold of the purse, or `count` of it; whether time
+    /// passes.
+    // C: do.c dodrop
+    pub(crate) fn drop_gold(&mut self, count: Option<u32>, events: &mut Vec<GameEvent>) -> bool {
+        match self.getobj_gold(count) {
+            Some(gold) => self.drop(gold, events),
+            None => false,
+        }
+    }
+
     /// Drops `obj` out of the pack; whether time passes.
     // C: do.c drop
     fn drop(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {

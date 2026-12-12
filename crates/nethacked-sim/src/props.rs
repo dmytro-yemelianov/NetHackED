@@ -96,7 +96,7 @@ impl SimulationWorld {
         self.hero_props.get(p)
     }
 
-    fn h_or_e(&self, p: Prop) -> bool {
+    pub(crate) fn h_or_e(&self, p: Prop) -> bool {
         let w = self.uprop(p);
         w.intrinsic != 0 || w.extrinsic != 0
     }

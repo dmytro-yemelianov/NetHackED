@@ -119,6 +119,7 @@ impl SimulationWorld {
             ActionAst::PickUpSome { picks } => self.dopickup_some(&picks, events),
             ActionAst::Drop(idx) => events.extend(self.dodrop(idx, None)),
             ActionAst::DropCount { item, count } => events.extend(self.dodrop(item, Some(count))),
+            ActionAst::Gold(gold) => self.use_gold(gold, events),
             ActionAst::PutInContainer {
                 item_index,
                 container_index,

@@ -4,12 +4,14 @@ use nethacked_types::{Locale, Skill};
 
 use crate::Messages;
 
+mod gold;
 mod objnam;
 mod skip;
 mod throw;
 mod unseen;
 mod wield;
 
+pub use gold::GoldThanks;
 pub use throw::{mon_nam, BreakLine, TossUpHead};
 pub use unseen::unseen_monster;
 

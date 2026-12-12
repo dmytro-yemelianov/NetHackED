@@ -207,7 +207,7 @@ impl SimulationWorld {
             Messages::can_only_lift(qq == 1, &what, from, loc)
         } else {
             let plural = objnam::is_plural(&self.obj_view(obj), self.whose(obj));
-            let empty_handed = self.invent().is_empty() && self.player_gold == 0;
+            let empty_handed = self.pack_is_empty();
             Messages::cannot_lift(&what, plural, from, empty_handed, loc)
         };
         say(events, &line);

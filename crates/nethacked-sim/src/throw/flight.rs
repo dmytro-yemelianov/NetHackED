@@ -273,7 +273,7 @@ impl SimulationWorld {
     /// missile `obj` reaches (`shot.bhitpos`) and the monster there, a
     /// rock skipping over water on the way.
     // C: zap.c bhit
-    fn bhit(
+    pub(super) fn bhit(
         &mut self,
         obj: ItemId,
         shot: &mut Shot,

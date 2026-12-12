@@ -132,7 +132,7 @@ impl SimulationWorld {
 
     /// C `flags.female` as the hero's record has it. `hero_female` calls a
     /// Valkyrie female always, also after an amulet of change.
-    fn flags_female(&self) -> bool {
+    pub(crate) fn flags_female(&self) -> bool {
         let sex = self.arena.actors.get(self.player_id).and_then(|p| p.sex);
         sex.map_or_else(|| self.hero_female(), |s| s == ActorSex::Female)
     }

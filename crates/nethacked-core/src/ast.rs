@@ -29,6 +29,28 @@ pub enum Reply {
     Picks(Vec<(usize, u32)>),
 }
 
+/// What a command does with the hero's gold. It is C's one `$` stack of the
+/// pack and here a number, the purse, so no item index names it. `count` is
+/// the count typed at getobj's prompt (`None`: all of it), which splits that
+/// many off.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GoldUse {
+    /// `d` and `$` (C `dodrop`).
+    Drop { count: Option<u32> },
+    /// `t` and `$` (C `throw_gold`); `dir` is `None` when the direction was
+    /// cancelled, which undoes the split.
+    Throw {
+        count: Option<u32>,
+        dir: Option<Direction>,
+    },
+    /// `Q`, or `f` with nothing quivered, and `$` (C `doquiver_core`).
+    Ready { count: Option<u32> },
+    /// `r` and `$` (C `doread`).
+    Read,
+    /// `a` and `$` (C `flip_coin`).
+    Flip,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ActionAst {
     Move(Direction),
@@ -196,6 +218,8 @@ pub enum ActionAst {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         count: Option<u32>,
     },
+    /// A command whose object is the hero's gold, the letter `$`.
+    Gold(GoldUse),
     /// The answer to the question the engine is waiting on (`pending` in the
     /// sim). While a question is pending every other action is refused with
     /// no time; with nothing pending an answer takes no time either.
