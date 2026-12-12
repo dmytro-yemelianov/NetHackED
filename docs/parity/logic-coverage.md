@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 326 | 148 |
+| all | 5099 | 1661 | 326 | 149 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 24 | 16 |
 | interface | 1620 | 233 | 32 | 19 |
-| items | 1303 | 541 | 146 | 62 |
+| items | 1303 | 541 | 146 | 63 |
 | levelgen | 586 | 122 | 6 | 4 |
 | monsters | 462 | 184 | 20 | 11 |
 | world | 648 | 322 | 43 | 21 |
@@ -98,7 +98,7 @@ Referenced is not the same as ported exactly.
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
 | nhlua.c | levelgen | 98 | 9 | 0 | 0 |
 | nhmd4.c | interface | 4 | 0 | 0 | 0 |
-| o_init.c | items | 27 | 7 | 3 | 1 |
+| o_init.c | items | 27 | 7 | 3 | 2 |
 | objects.c | items | 1 | 0 | 0 | 0 |
 | objnam.c | items | 87 | 9 | 2 | 1 |
 | options.c | interface | 224 | 34 | 0 | 0 |
