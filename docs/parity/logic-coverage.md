@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 319 | 148 |
+| all | 5099 | 1661 | 326 | 150 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 24 | 16 |
 | interface | 1620 | 233 | 29 | 19 |
-| items | 1303 | 541 | 143 | 62 |
+| items | 1303 | 541 | 150 | 64 |
 | levelgen | 586 | 122 | 6 | 4 |
 | monsters | 462 | 184 | 20 | 11 |
 | world | 648 | 322 | 42 | 21 |
@@ -70,7 +70,7 @@ Referenced is not the same as ported exactly.
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |
-| invent.c | items | 119 | 37 | 12 | 4 |
+| invent.c | items | 119 | 37 | 13 | 5 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 2 | 2 |
@@ -98,7 +98,7 @@ Referenced is not the same as ported exactly.
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
 | nhlua.c | levelgen | 98 | 9 | 0 | 0 |
 | nhmd4.c | interface | 4 | 0 | 0 | 0 |
-| o_init.c | items | 27 | 7 | 2 | 1 |
+| o_init.c | items | 27 | 7 | 3 | 1 |
 | objects.c | items | 1 | 0 | 0 | 0 |
 | objnam.c | items | 87 | 9 | 2 | 1 |
 | options.c | interface | 224 | 34 | 0 | 0 |
@@ -106,12 +106,12 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 8 | 5 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
-| potion.c | items | 66 | 50 | 7 | 2 |
+| potion.c | items | 66 | 50 | 9 | 3 |
 | pray.c | hero | 45 | 28 | 2 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
 | questpgr.c | hero | 21 | 3 | 0 | 0 |
-| read.c | items | 62 | 39 | 6 | 6 |
+| read.c | items | 62 | 39 | 9 | 6 |
 | rect.c | levelgen | 10 | 1 | 0 | 0 |
 | region.c | world | 33 | 6 | 0 | 0 |
 | report.c | interface | 10 | 1 | 0 | 0 |
