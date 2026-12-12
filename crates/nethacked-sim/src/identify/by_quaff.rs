@@ -63,12 +63,12 @@ impl SimulationWorld {
             K::POT_PARALYSIS => (Messages::you_stiffen(loc).into(), Quaffed::Shown),
             K::POT_SLEEPING => (Messages::you_yawn(loc).into(), Quaffed::Shown),
             K::POT_MONSTER_DETECTION => {
-                // not modelled: detect.c monster_detect of a monster (M7)
+                // not modelled: `monster_detect` (detect.c) of a monster (M7)
                 self.strange_feeling(Messages::you_feel_threatened(halluc, loc), events);
                 return Quaffed::Unknown;
             }
             K::POT_OBJECT_DETECTION => {
-                // not modelled: detect.c object_detect of an object (M7)
+                // not modelled: `object_detect` (detect.c) of an object (M7)
                 self.strange_feeling(Messages::you_feel_a_lack(loc), events);
                 return Quaffed::Unknown;
             }

@@ -13,7 +13,7 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// `use_bell` of the Bell of Opening; `invoking` at the vibrating square.
-    // C: apply.c use_bell
+    // C: part of `use_bell` (apply.c)
     pub(crate) fn use_bell(&mut self, obj: ItemId, invoking: bool, events: &mut Vec<GameEvent>) {
         self.ritual_progress = step_ritual(
             self.ritual_progress,
@@ -34,7 +34,7 @@ impl SimulationWorld {
 
     /// `use_candelabrum`. Not modelled: snuffing it, a cursed one, and the
     /// dim light of fewer than seven candles (M6).
-    // C: apply.c use_candelabrum
+    // C: part of `use_candelabrum` (apply.c)
     pub(crate) fn use_candelabrum(
         &mut self,
         obj: ItemId,
@@ -80,7 +80,7 @@ impl SimulationWorld {
 
     /// `use_candle`: it joins a candelabrum in the pack that has room, or
     /// burns by itself.
-    // C: apply.c use_candle
+    // C: part of `use_candle` (apply.c)
     pub(crate) fn use_candle(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let pack = self.arena.items_carried_by(self.player_id);
         let mut pack = pack.into_iter();
@@ -102,7 +102,7 @@ impl SimulationWorld {
     }
 
     /// `use_lamp`: a lamp, a lantern or a candle goes on or off.
-    // C: apply.c use_lamp
+    // C: part of `use_lamp` (apply.c)
     pub(crate) fn use_lamp(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         // not modelled: fuel, a magic lamp without its djinni, water, and a
         // cursed lamp that flickers (M6)

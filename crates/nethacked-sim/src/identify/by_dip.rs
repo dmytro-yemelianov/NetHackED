@@ -14,7 +14,7 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// `potion_dip` of `obj` into `water`: it dilutes, glows, or nothing
     /// comes of it. The glow tells its blessing or curse.
-    // C: potion.c H2Opotion_dip, potion_dip
+    // C: part of `H2Opotion_dip` and `potion_dip` (potion.c)
     pub(crate) fn dip_into_water(
         &mut self,
         obj: ItemId,
@@ -53,7 +53,7 @@ impl SimulationWorld {
     }
 
     /// `water_damage` of a potion: false for water and for any other object.
-    // C: trap.c water_damage
+    // C: part of `water_damage` (trap.c)
     fn water_dilutes(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: odiluted, acid that explodes, and what water does to
         // a scroll, a spellbook, a container, a towel or iron (M7)
@@ -75,7 +75,7 @@ impl SimulationWorld {
 
     /// `potion_dip` of the potion `obj` into `potion`, which is used up, when
     /// they make `mixture`: an engine name of the new type.
-    // C: potion.c potion_dip
+    // C: part of `potion_dip` (potion.c)
     pub(crate) fn potions_mix(
         &mut self,
         obj: ItemId,
@@ -105,7 +105,7 @@ impl SimulationWorld {
     }
 
     /// `dorub` of anything but a magic or an oil lamp.
-    // C: apply.c dorub
+    // C: part of `dorub` (apply.c)
     pub(crate) fn rub_in_vain(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         // not modelled: rubbing on a gray stone, royal jelly, and wielding
         // the object first (M7)

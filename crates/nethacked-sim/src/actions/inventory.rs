@@ -387,7 +387,8 @@ impl SimulationWorld {
             } else if name.contains("lamp") || name.contains("lantern") {
                 self.use_lamp(item_id, &mut events);
             } else {
-                // C: apply.c doapply; not modelled: the other tools (M7)
+                // C: the last line of `doapply` (apply.c); not modelled:
+                // the other tools (M7)
                 say(
                     &mut events,
                     Messages::dont_know_how_to_use_that(self.locale),

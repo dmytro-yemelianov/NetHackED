@@ -158,7 +158,7 @@ impl SimulationWorld {
     }
 
     /// `study_book`, with `learn` at once: the engine has no study time.
-    // C: spell.c study_book
+    // C: part of `study_book` (spell.c)
     pub(crate) fn study_book(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
         // not modelled: a dull, difficult, cursed or confusing book (M7)
         let otyp = self.otyp(book);
@@ -195,7 +195,7 @@ impl SimulationWorld {
 
     /// `learn`: the studied book's spell is known, or known better, and so is
     /// the book's type.
-    // C: spell.c learn
+    // C: part of `learn` (spell.c)
     fn learn(&mut self, book: ItemId, spell: SpellKind, events: &mut Vec<GameEvent>) {
         self.exercise(Attr::Wis, true, events); // you're studying
         let name = self.spell_of_book(book);
@@ -223,7 +223,7 @@ impl SimulationWorld {
 
     /// The Book of the Dead is opened: `study_book`'s and `learn`'s lines for
     /// it and the start of `deadbook`, after which the hero knows it.
-    // C: spell.c deadbook
+    // C: part of `deadbook` (spell.c)
     pub(crate) fn deadbook_opens(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
         say(events, Messages::you_begin_the_runes(true, self.locale));
         self.exercise(Attr::Wis, true, events); // you're studying

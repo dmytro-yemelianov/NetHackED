@@ -115,7 +115,7 @@ impl Messages {
         }
     }
 
-    /// C `study_book` (spell.c:507).
+    /// C `study_book` (spell.c).
     pub fn spellbook_is_blank(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "This spellbook is all blank.",
@@ -123,7 +123,7 @@ impl Messages {
         }
     }
 
-    /// C `study_book` (spell.c:632): "You begin to %s the runes."; `recite`
+    /// C `study_book` (spell.c): "You begin to %s the runes."; `recite`
     /// for the Book of the Dead.
     pub fn you_begin_the_runes(recite: bool, locale: Locale) -> &'static str {
         match (locale, recite) {
@@ -134,7 +134,7 @@ impl Messages {
         }
     }
 
-    /// C `study_book` (spell.c:566) of a spell still fresh in memory.
+    /// C `study_book` (spell.c) of a spell still fresh in memory.
     pub fn you_know_spell_well(spell: &str, locale: Locale) -> String {
         let spell = Self::spell_name(spell, locale);
         match locale {
@@ -172,7 +172,7 @@ impl Messages {
         }
     }
 
-    /// C `learn` (spell.c:408): a spell known before.
+    /// C `learn` (spell.c): a spell known before.
     pub fn your_knowledge_of_spell(
         spell: &str,
         known: bool,
@@ -188,7 +188,7 @@ impl Messages {
         }
     }
 
-    /// C `deadbook` (spell.c:236).
+    /// C `deadbook` (spell.c).
     pub fn you_turn_the_dead_pages(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You turn the pages of the Book of the Dead...",
