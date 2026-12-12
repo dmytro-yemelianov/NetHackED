@@ -34,6 +34,8 @@ pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
         "write with" => "використати для письма",
         "adjust" => "переставити",
         "split" => "розділити",
+        "call" => "назвати (тип)",
+        "name" => "назвати",
         _ => return None,
     })
 }

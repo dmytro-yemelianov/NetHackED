@@ -21,10 +21,15 @@ impl SimulationWorld {
         objnam::is_plural(&self.obj_view_unobserved(id), self.whose(id))
     }
 
-    /// `strange_feeling`: `txt`, unless the hero is still a beginner. The
-    /// engine has used the object up.
+    /// `strange_feeling`: `txt`, unless the hero is still a beginner; then
+    /// she may call the object `obj`, which the engine has used up.
     // C: potion.c strange_feeling
-    pub(crate) fn strange_feeling(&self, txt: &str, events: &mut Vec<GameEvent>) {
+    pub(crate) fn strange_feeling(
+        &mut self,
+        obj: &ItemRecord,
+        txt: &str,
+        events: &mut Vec<GameEvent>,
+    ) {
         // C: exper.c more_experienced, which clears flags.beginner
         let wizard = self.role_named("Wizard");
         let beginner = self.progress.urexp < if wizard { 1000 } else { 2000 };
@@ -34,7 +39,7 @@ impl SimulationWorld {
         } else {
             say(events, txt);
         }
-        // not modelled: trycall(obj), naming the object (D2)
+        self.trycall_used(obj);
     }
 
     /// `seffect_enchant_weapon`, with the draws of C in C's order.
@@ -91,7 +96,7 @@ impl SimulationWorld {
             }
             None => Messages::your_hands_twitch(itch, self.locale).into(),
         };
-        self.strange_feeling(&buf, events);
+        self.strange_feeling(otmp, &buf, events);
         self.exercise(Attr::Dex, !itch, events);
     }
 
@@ -192,7 +197,7 @@ impl SimulationWorld {
     // C: read.c seffect_enchant_armor
     pub(crate) fn no_armor_to_enchant(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {
         let txt = Messages::your_skin_glows(self.blind(), self.locale);
-        self.strange_feeling(txt, events);
+        self.strange_feeling(sobj, txt, events);
         let good = sobj.buc != Buc::Cursed;
         self.exercise(Attr::Con, good, events);
         self.exercise(Attr::Str, good, events);

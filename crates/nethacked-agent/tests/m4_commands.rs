@@ -176,8 +176,16 @@ fn each_text_name_reaches_its_action() {
     assert!(s.parse_named("drop_count", &args(Some(0), "0")).is_err());
 }
 
-/// The names whose rules are built: K1, K3, V2.
-const BUILT: [&str; 3] = ["drop_count", "pickup_some", "adjust"];
+/// The names whose rules are built: K1, K3, V2, D2.
+const BUILT: [&str; 7] = [
+    "drop_count",
+    "pickup_some",
+    "adjust",
+    "call_type",
+    "name_item",
+    "call_floor",
+    "rename_discovery",
+];
 
 #[test]
 fn new_actions_and_commands_say_not_yet_in_no_time() {

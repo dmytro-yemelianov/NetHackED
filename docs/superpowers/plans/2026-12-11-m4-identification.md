@@ -991,6 +991,10 @@ For every task below:
 
 **Files:** `crates/nethacked-agent/src/arms/naming.rs` (new), `crates/nethacked-agent/src/arms/typeinv.rs` (new), `crates/nethacked-agent/src/command.rs` (the arms of its commands), `crates/nethacked-i18n/src/` (their lines), `crates/nethacked-agent/tests/naming_commands.rs` (new).
 
+**Interfaces used** (D1 and D2, merged; a prompt is `None` or `Err` when C does not ask, and the action then says C's line):
+- `docall_prompt(id)`, `do_oname_prompt(id)`, `namefloorobj_prompt(at)`, `rename_disco_prompt(idx)`: they take `&mut self`, because C stores that the hero looked at the object.
+- `callable_discoveries()`, `dodiscovered()`, `discovered_classes()`, `doclassdisco(class)`, `set_discosort(order)`, `Messages::disco_orders` and `Messages::ordering_of_discoveries` (the title of the order menu).
+
 - [ ] `I` (`dotypeinv`, invent.c:3827), with C's default menu style: the category menu over the pack with the prompt "What type of object do you want an inventory of?", one pick; then `query_objlist` with `this_type_only`, titled "Items known to be blessed:" and so on for the `BUCXP` rows. An empty pack: "You aren't carrying anything.". Unpaid and billed rows follow `get_unpaid_cost`. C opens the item's action menu on a pick; `// not modelled: itemactions (M8)`.
 - [ ] `C` and `#name` (do_name.c:499): the menu "What do you want to name?" with C's letters and its second keys (`i` or `y`, `o` or `n`, `f` or `,`, `d` or `\`). The rows `m` (monsters, M5) and `a` (a level's annotation, M8) are left out with `// not modelled` notes; `i` and `o` show only with a pack.
   - `i`: `getobj("name", name_ok)`, always asked, then `do_oname_prompt`'s question or refusal, then `NameItem`.

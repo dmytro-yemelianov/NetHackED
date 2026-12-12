@@ -125,11 +125,13 @@ impl SimulationWorld {
     /// the effect gave away.
     // C: read.c doread
     pub(crate) fn doread_learns(&mut self, scroll: &ItemRecord, known: bool) {
+        // not modelled: the gk.known of the seffect_* the engine has no
+        // effect for (M7)
         if known {
             self.learnscroll(scroll);
+        } else {
+            self.trycall_used(scroll);
         }
-        // not modelled: else trycall(scroll), naming the scroll (D2); the
-        // gk.known of the seffect_* the engine has no effect for (M7)
     }
 
     /// An unknown scroll of charging says what it is.
@@ -161,12 +163,15 @@ impl SimulationWorld {
             let text = Messages::peculiar_feeling(self.hallucination(), self.locale);
             say(events, text);
         }
-        let otyp = otyp.filter(|otyp| otmp.obj.dknown && !self.oc_name_known(*otyp));
-        if let Some(otyp) = otyp.filter(|_| quaffed == Quaffed::Shown) {
-            self.makeknown(otyp);
-            more_experienced(&mut self.progress, 0, 10);
+        let unknown = |otyp: &K| otmp.obj.dknown && !self.oc_name_known(*otyp);
+        match otyp.filter(unknown) {
+            Some(otyp) if quaffed == Quaffed::Shown => {
+                self.makeknown(otyp);
+                more_experienced(&mut self.progress, 0, 10);
+            }
+            _ if quaffed == Quaffed::Shown => {}
+            _ => self.trycall_used(otmp),
         }
-        // not modelled: else trycall(otmp), naming the potion (D2)
     }
 
     /// The effect of a potion, and what it shows.
