@@ -160,6 +160,8 @@ fn ring_protection_ac_replays_the_trace() {
     let put_on = "f - an opal ring (on right hand).";
     assert_eq!(oracle::messages(&t), [put_on]);
     let ring = carry(&mut w, K::RIN_PROTECTION, 2);
+    // the scenario never shows the ring, so its effect teaches nothing yet
+    w.arena.items[ring].obj.dknown = false;
     w.attach_tape(oracle::draws(&t));
     let item = w
         .arena

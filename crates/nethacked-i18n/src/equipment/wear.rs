@@ -222,6 +222,21 @@ impl Messages {
         }
     }
 
+    /// C `cursed` (do_wear.c:1909) of an item known to be cursed, with
+    /// slippery hands; `gloves`: the worn gloves' simple name.
+    pub fn cant_despite_slippery(gloves: Option<&str>, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let what = gloves.unwrap_or("fingers");
+                format!("Despite your slippery {what}, you can't.")
+            }
+            Locale::Uk => {
+                let what = gloves.map_or("пальці", wear_word_uk);
+                format!("Попри ваші слизькі {what}, ви не можете.")
+            }
+        }
+    }
+
     /// C `select_off`: "You cannot %s to take off %s." — `why` is C's buf
     /// ("remove your cloak", "remove your suit", "release your sword").
     pub fn cannot_to_take_off(why: &str, what: &str, locale: Locale) -> String {

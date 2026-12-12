@@ -39,7 +39,7 @@ impl SimulationWorld {
     /// (M5); a gem caught by a unicorn (`gem_accept`, M4); the quest
     /// leader catching the quest artifact (M7); the heavy iron ball and a
     /// boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
-    /// on a non-weapon, M4); a potion's `potionhit` (M7); taming with food
+    /// on a non-weapon, M5); a potion's `potionhit` (M7); taming with food
     /// (`tamedog`, M5-20); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
@@ -262,8 +262,9 @@ impl SimulationWorld {
         if obj.blessed && self.rnl(4) == 0 {
             broken = false;
         }
-        // not modelled: tough gems (oc_tough, M4)
-        if obj.otyp == Some(K::FLINT) && self.rn2(2) == 0 {
+        // Flint and hard gems don't break easily
+        let tough = obj.class == ItemClass::Gem && obj.otyp.is_some_and(|k| self.oc_tough(k));
+        if (tough || obj.otyp == Some(K::FLINT)) && self.rn2(2) == 0 {
             broken = false;
         }
         broken

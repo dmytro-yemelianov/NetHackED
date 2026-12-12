@@ -1,6 +1,8 @@
 //! Identification (C `invent.c` `identify` and its callees, `objnam.c`
 //! `not_fully_identified`, `end.c` `really_done`'s disclosure).
 
+mod by_use;
+
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K, Material, Prop};
 use nethacked_i18n::Messages;

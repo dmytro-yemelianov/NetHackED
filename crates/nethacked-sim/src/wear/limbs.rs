@@ -27,7 +27,7 @@ impl SimulationWorld {
             Some(K::SPEED_BOOTS) => {
                 let hfast = self.uprop(Prop::Fast).intrinsic;
                 if oldprop == 0 && hfast & TIMEOUT == 0 {
-                    // not modelled: makeknown (M4)
+                    self.makeknown(K::SPEED_BOOTS);
                     say(events, Messages::speed_up(true, hfast != 0, self.locale));
                 }
             }
@@ -41,8 +41,10 @@ impl SimulationWorld {
             Some(K::LEVITATION_BOOTS) => {
                 let lev = self.uprop(Prop::Levitation);
                 if oldprop == 0 && lev.intrinsic == 0 && lev.blocked & FROMOUTSIDE == 0 {
-                    // not modelled: makeknown (M4); spoteffects once levitating (M6)
+                    self.set_known(uarmf);
+                    self.makeknown(K::LEVITATION_BOOTS);
                     self.float_up(events);
+                    // not modelled: spoteffects once levitating (M6)
                 } else {
                     self.float_vs_flight();
                 }
@@ -50,7 +52,8 @@ impl SimulationWorld {
             // C LOW_BOOTS, IRON_SHOES, HIGH_BOOTS, JUMPING_BOOTS, KICKING_BOOTS, WATER_WALKING_BOOTS
             _ => {}
         }
-        // not modelled: uarmf->known (M4)
+        // boots' +/- evident because of status line AC
+        self.set_known(uarmf);
     }
 
     /// C `Boots_off`.
@@ -67,6 +70,7 @@ impl SimulationWorld {
         match otyp {
             Some(K::SPEED_BOOTS) => {
                 if !self.very_fast() && !cancelled {
+                    self.makeknown(K::SPEED_BOOTS);
                     say(
                         events,
                         Messages::slow_down_timeout(self.fast(), self.locale),
@@ -88,8 +92,9 @@ impl SimulationWorld {
                     && lev.blocked & FROMOUTSIDE == 0
                     && !cancelled
                 {
-                    // C iflags.in_lava_effects is never set here; makeknown (M4)
+                    // C iflags.in_lava_effects is never set here
                     self.float_down(0, 0, events);
+                    self.makeknown(K::LEVITATION_BOOTS);
                 } else {
                     self.float_vs_flight();
                 }
@@ -134,10 +139,13 @@ impl SimulationWorld {
                 let spe = self.spe(uarmg);
                 self.adj_abon(uarmg, spe);
             }
-            // C LEATHER_GLOVES; GAUNTLETS_OF_POWER's makeknown (M4), its Str is acurr's
+            // its Str is acurr's
+            Some(K::GAUNTLETS_OF_POWER) => self.makeknown(K::GAUNTLETS_OF_POWER),
+            // C LEATHER_GLOVES
             _ => {}
         }
-        // not modelled: uarmg->known (M4)
+        // gloves' +/- evident because of status line AC
+        self.set_known(uarmg);
     }
 
     /// C `Gloves_off`.
@@ -157,6 +165,7 @@ impl SimulationWorld {
                     (w.intrinsic, w.extrinsic) = (0, 0);
                 }
             }
+            Some(K::GAUNTLETS_OF_POWER) => self.makeknown(K::GAUNTLETS_OF_POWER),
             Some(K::GAUNTLETS_OF_DEXTERITY) if !self.worn.takeoff.cancelled_don => {
                 let spe = self.spe(gloves);
                 self.adj_abon(gloves, -spe);
@@ -189,14 +198,14 @@ impl SimulationWorld {
     // C: do_wear.c adj_abon
     pub(crate) fn adj_abon(&mut self, otmp: ItemId, delta: i32) {
         let otyp = self.otyp(otmp);
-        let abon = &mut self.progress.abon;
         if self.worn.uarmg == Some(otmp) && otyp == Some(K::GAUNTLETS_OF_DEXTERITY) && delta != 0 {
-            // not modelled: makeknown (M4)
-            abon[Attr::Dex.index()] += delta;
+            self.makeknown(K::GAUNTLETS_OF_DEXTERITY);
+            self.progress.abon[Attr::Dex.index()] += delta;
         }
         if self.worn.uarmh == Some(otmp) && otyp == Some(K::HELM_OF_BRILLIANCE) && delta != 0 {
-            abon[Attr::Int.index()] += delta;
-            abon[Attr::Wis.index()] += delta;
+            self.makeknown(K::HELM_OF_BRILLIANCE);
+            self.progress.abon[Attr::Int.index()] += delta;
+            self.progress.abon[Attr::Wis.index()] += delta;
         }
         // not modelled: disp.botl, the status line is drawn every step
     }
@@ -215,10 +224,11 @@ impl SimulationWorld {
                 self.adj_abon(uarmh, spe);
             }
             Some(K::CORNUTHAUM) => {
-                // not modelled: makeknown (M4)
                 self.progress.abon[Attr::Cha.index()] += if wizard { 1 } else { -1 };
+                self.makeknown(K::CORNUTHAUM);
             }
             Some(K::HELM_OF_OPPOSITE_ALIGNMENT) => {
+                self.set_known(uarmh);
                 let new = match self.hero_alignment() {
                     Alignment::Lawful => Alignment::Chaotic,
                     Alignment::Chaotic => Alignment::Lawful,
@@ -233,7 +243,8 @@ impl SimulationWorld {
             // C HELMET, DENTED_POT, ELVEN_LEATHER_HELM, DWARVISH_IRON_HELM, ORCISH_HELM, HELM_OF_TELEPATHY; HELM_OF_CAUTION's see_monsters (drawn every step)
             _ => {}
         }
-        // not modelled: uarmh->known (M4)
+        // helmet's +/- evident because of status line AC
+        self.set_known(uarmh);
     }
 
     /// C `Helmet_on`'s `DUNCE_CAP` case (the helm of opposite alignment
@@ -247,7 +258,11 @@ impl SimulationWorld {
             if let Some(item) = self.arena.items.get_mut(uarmh) {
                 item.buc = nethacked_types::Buc::Cursed;
             }
-            // not modelled: set_bknown (M4)
+            if self.blind() {
+                self.set_bknown(uarmh, false); // lose bknown if previously set
+            } else if self.role_named("Priest") {
+                self.set_bknown(uarmh, true);
+            }
         }
         if self.hallucination() {
             say(events, Messages::dunce_cap_feel(true, false, loc));
@@ -256,8 +271,9 @@ impl SimulationWorld {
             let i = Attr::Int.index();
             let corner = self.acurr(Attr::Int) <= p.attr_base[i] + p.abon[i] + p.atemp[i];
             say(events, Messages::dunce_cap_feel(false, corner, loc));
+        } else {
+            self.makeknown(K::HELM_OF_OPPOSITE_ALIGNMENT);
         }
-        // not modelled: makeknown(HELM_OF_OPPOSITE_ALIGNMENT) (M4)
     }
 
     /// C `Helmet_off`.
@@ -345,7 +361,11 @@ impl SimulationWorld {
         }
         let w = self.uprop(Prop::Stealth);
         if oldprop == 0 && w.intrinsic == 0 && w.blocked == 0 {
-            // not modelled: makeknown and learnring (M4)
+            if self.otyp(obj) == Some(K::RIN_STEALTH) {
+                self.learnring(obj, true);
+            } else {
+                self.makeknown_obj(obj); // elven cloak or elven boots
+            }
             let boots = self.oclass(obj) == Some(ItemClass::Armor) && self.worn.uarmf == Some(obj);
             let airborne = self.levitation() || self.flying();
             // not modelled: a steed's "and <steed> are noisy" (M7)
@@ -360,6 +380,7 @@ impl SimulationWorld {
     // C: do_wear.c toggle_displacement
     pub(crate) fn toggle_displacement(
         &mut self,
+        obj: ItemId,
         oldprop: u32,
         on: bool,
         events: &mut Vec<GameEvent>,
@@ -374,7 +395,7 @@ impl SimulationWorld {
             || self.unblind_telepat()
             || (self.blind_telepat() && self.blind());
         if oldprop == 0 && w.intrinsic == 0 && w.blocked == 0 && sees {
-            // not modelled: makeknown (M4)
+            self.makeknown_obj(obj);
             say(events, Messages::displacement_toggled(on, self.locale));
         }
     }

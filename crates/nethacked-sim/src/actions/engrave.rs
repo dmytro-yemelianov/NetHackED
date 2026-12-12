@@ -7,6 +7,7 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
+    // not modelled: doengrave's stylus, and learnwand of a wand used as one (M7)
     pub(crate) fn handle_engrave(
         &mut self,
         text: String,

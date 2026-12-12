@@ -126,14 +126,14 @@ impl SimulationWorld {
 
     /// C `splittable`: not a cursed loadstone, nor the welded weapon.
     // C: invent.c splittable
-    fn splittable(&self, obj: ItemId) -> bool {
+    fn splittable(&mut self, obj: ItemId) -> bool {
         let cursed = self
             .arena
             .items
             .get(obj)
             .is_some_and(|i| i.buc == Buc::Cursed);
         let loadstone = self.weapon_obj(obj).and_then(|o| o.otyp) == Some(K::LOADSTONE);
-        let welded = Some(obj) == self.uwep() && self.welded(self.uwep());
+        let welded = Some(obj) == self.uwep() && self.welded_learn(self.uwep());
         !((loadstone && cursed) || welded)
     }
 
@@ -231,11 +231,13 @@ impl SimulationWorld {
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
         let swap = self.uswapwep().and_then(|w| self.weapon_obj(w));
         let Some(quiver) = self.uquiver().and_then(|q| self.weapon_obj(q)) else {
-            // C: the empty quiver's swap to a polearm (bknown is M4)
+            // C: the empty quiver's swap to a polearm not known to be cursed
             let applies = uwep
                 .as_ref()
                 .is_some_and(|u| is_pole(u) || u.otyp == Some(K::BULLWHIP));
-            let pole = swap.as_ref().is_some_and(is_pole);
+            let known_cursed = |w| self.is_cursed(w) && self.bknown(w);
+            let pole =
+                swap.as_ref().is_some_and(is_pole) && !self.uswapwep().is_some_and(known_cursed);
             return (!applies && pole).then(|| vec![ActionAst::Swap, ActionAst::Fire(dir)]);
         };
         if !is_ammo(quiver.class, quiver.skill) {
@@ -262,15 +264,25 @@ impl SimulationWorld {
         Some(queue)
     }
 
-    /// A carried launcher for `ammo`. Not modelled: `bknown` (M4): every
-    /// launcher's curse is unknown, so the first one is taken.
+    /// A carried launcher for `ammo`, never one known to be cursed; one
+    /// known not to be goes before one of unknown state.
     // C: dothrow.c find_launcher
     fn find_launcher(&self, ammo: &crate::weapon::WeaponObj) -> Option<ItemId> {
         let carried = self.arena.items_carried_by(self.player_id);
-        carried.into_iter().find(|c| {
-            let l = self.weapon_obj(*c);
-            ammo_and_launcher(ammo, l.as_ref())
-        })
+        let mut unknown = None; // C's oX
+        for c in carried {
+            let bknown = self.bknown(c);
+            if self.is_cursed(c) && bknown {
+                continue;
+            }
+            if ammo_and_launcher(ammo, self.weapon_obj(c).as_ref()) {
+                if bknown {
+                    return Some(c);
+                }
+                unknown = unknown.or(Some(c));
+            }
+        }
+        unknown
     }
 
     /// Whether `id` is an aklys (C `AutoReturn(uwep, W_WEP)`; Mjollnir is
@@ -309,7 +321,7 @@ impl SimulationWorld {
             say(events, &Messages::canletgo(verb, None, self.locale));
             return false;
         }
-        if Some(obj) == self.uwep() && self.welded(self.uwep()) {
+        if Some(obj) == self.uwep() && self.welded_learn(self.uwep()) {
             let hands = self.bimanual(self.uwep());
             say(events, &Messages::canletgo(verb, Some(hands), self.locale));
             return false;

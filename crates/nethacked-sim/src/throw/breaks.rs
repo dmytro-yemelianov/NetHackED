@@ -78,7 +78,7 @@ impl SimulationWorld {
     }
 
     /// The breaking message. Not modelled: crackable glass armor, which
-    /// `erode_obj` cracks instead (M4).
+    /// `erode_obj` cracks instead (M6).
     // C: dothrow.c breakmsg
     pub(crate) fn breakmsg(&mut self, obj: ItemId, in_view: bool, events: &mut Vec<GameEvent>) {
         let Some(o) = self.weapon_obj(obj) else {
@@ -98,15 +98,15 @@ impl SimulationWorld {
         say(events, &Messages::breakmsg(line, self.locale));
     }
 
-    /// Break `obj` at `at`. Not modelled: the mirror's luck penalty and
-    /// an egg's (M4); potion vapours (`potionbreathe`, M7); the camera's
+    /// Break `obj` at `at`. Not modelled: crackable glass armor (`erode_obj`,
+    /// M6); potion vapours (`potionbreathe`, M7); the camera's
     /// demon (M7); a pyrolisk egg's explosion (M7); shop charges (M5).
     // C: dothrow.c breakobj
     pub(crate) fn breakobj(
         &mut self,
         obj: ItemId,
         at: Coord,
-        _hero_caused: bool,
+        hero_caused: bool,
         _from_invent: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
@@ -121,8 +121,27 @@ impl SimulationWorld {
                 say(events, Messages::peculiar_odor(self.locale));
             }
         }
+        if hero_caused {
+            self.breaking_luck(obj, o.otyp);
+        }
         self.arena.destroy_item(obj);
         true
+    }
+
+    /// `breakobj`'s mirror, and the hero's own egg: breaking it is bad luck.
+    // C: dothrow.c breakobj
+    fn breaking_luck(&mut self, obj: ItemId, otyp: Option<K>) {
+        let Some(item) = self.arena.items.get(obj) else {
+            return;
+        };
+        match otyp {
+            Some(K::MIRROR) => self.change_luck(-2),
+            Some(K::EGG) if item.enchantment != 0 && item.obj.corpsenm.is_some() => {
+                let quan = item.quantity.min(5) as i32;
+                self.change_luck(-quan);
+            }
+            _ => {}
+        }
     }
 
     /// The hero's object hits something hard and may break.

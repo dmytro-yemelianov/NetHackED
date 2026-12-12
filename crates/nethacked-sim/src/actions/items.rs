@@ -2,7 +2,7 @@
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
-use nethacked_data::{props::intrinsic::FROMOUTSIDE, ItemKindId, Prop};
+use nethacked_data::ItemKindId;
 use nethacked_dungeon::trace_beam_path;
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::{Rng, RngCore};
@@ -312,12 +312,6 @@ impl SimulationWorld {
                         events.push(GameEvent::LogMessage {
                             text: "You quaff the potion. You feel much better!".into(),
                         });
-                    } else if item.name.contains("speed") {
-                        // Stub until C potion.c speed_up (M4): lasting speed.
-                        self.set_intrinsic(Prop::Fast, FROMOUTSIDE);
-                        events.push(GameEvent::LogMessage {
-                            text: "You quaff the potion. You are moving much faster!".into(),
-                        });
                     } else if item.name.contains("polymorph") {
                         // Apply polymorph to self. Save the current (actor)
                         // HP as the base form first: it is restored on
@@ -347,7 +341,7 @@ impl SimulationWorld {
                                 "You quaff the potion of acid. It burns, but you feel less stiff!"
                                     .into(),
                         });
-                    } else if !self.quaff_attribute_potion(&item, &mut events) {
+                    } else if !self.dopotion(&item, &mut events) {
                         events.push(GameEvent::LogMessage {
                             text: format!("You quaff the {}. It tastes like water.", item.name),
                         });
@@ -367,6 +361,19 @@ impl SimulationWorld {
         events
     }
 
+    /// The genocided monsters leave the current floor.
+    fn wipe_genocided_from_floor(&mut self) {
+        let mut to_remove = Vec::new();
+        for (aid, actor) in self.arena.actors.iter() {
+            if !actor.is_player && self.actor_is_genocided(&actor.name) {
+                to_remove.push(aid);
+            }
+        }
+        for aid in to_remove {
+            self.remove_actor_dropping_items(aid);
+        }
+    }
+
     pub(crate) fn handle_read(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let carried = self.arena.items_carried_by(self.player_id);
@@ -377,8 +384,10 @@ impl SimulationWorld {
                 if item.class == ItemClass::Scroll {
                     nethacked_core::conducts::record_read(&mut self.conducts);
                     self.useup(item_id); // C read.c doread
+                    let mut known = false; // C gk.known
                     if item.name.contains("teleport") {
                         if self.level.rooms.len() > 1 {
+                            self.learnscroll(&item);
                             let room_idx = (self.rng.next_u32() as usize) % self.level.rooms.len();
                             let new_c = self.level.rooms[room_idx].center();
                             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
@@ -387,11 +396,7 @@ impl SimulationWorld {
                             events.push(GameEvent::LogMessage { text: "You read the scroll of teleportation and vanish in a flash of light!".into() });
                         }
                     } else if item.name.contains("curse") {
-                        for id in self.arena.items_carried_by(self.player_id) {
-                            if let Some(it) = self.arena.items.get_mut(id) {
-                                it.buc = nethacked_core::buc::uncurse(it.buc);
-                            }
-                        }
+                        self.scroll_uncurses_pack();
                         events.push(GameEvent::LogMessage { text: "You feel as though someone is helping you. Your possessions are uncursed!".into() });
                     } else if item.name.contains("enchant weapon") {
                         let wielded = self
@@ -412,6 +417,7 @@ impl SimulationWorld {
                                 gain_roll,
                             );
                             self.apply_enchant_outcome(wielded_id, outcome, false, &mut events);
+                            self.chwepon_learns(&item, wielded_id, spe);
                         } else {
                             events.push(GameEvent::LogMessage {
                                 text: "Your hands itch for a moment.".into(),
@@ -460,7 +466,8 @@ impl SimulationWorld {
                                 evaporate_roll,
                                 gain_roll,
                             );
-                            if let nethacked_core::EnchantOutcome::Changed(_) = outcome {
+                            if let nethacked_core::EnchantOutcome::Changed(now) = outcome {
+                                known = now != spe && self.arena.items[aid].obj.known;
                                 // read.c:1115 seffect_enchant_armor: the armor's BUC
                                 // follows the scroll (curse / bless / uncurse).
                                 if let Some(armor) = self.arena.items.get_mut(aid) {
@@ -479,6 +486,7 @@ impl SimulationWorld {
                             });
                         }
                     } else if item.name.contains("charging") {
+                        self.charging_scroll_shown(&item, &mut events);
                         let wand_id = self
                             .arena
                             .items_carried_by(self.player_id)
@@ -600,6 +608,7 @@ impl SimulationWorld {
                         }
                     } else if item.name.contains("genocide") {
                         self.conducts.genocideless = false;
+                        known = self.genocide_scroll_shown(&mut events);
                         match item.buc {
                             Buc::Cursed => {
                                 let summon_count =
@@ -650,16 +659,7 @@ impl SimulationWorld {
                                     &mut self.genocide_registry,
                                     target.clone(),
                                 );
-                                // Wipe from current floor
-                                let mut to_remove = Vec::new();
-                                for (aid, actor) in self.arena.actors.iter() {
-                                    if !actor.is_player && self.actor_is_genocided(&actor.name) {
-                                        to_remove.push(aid);
-                                    }
-                                }
-                                for aid in to_remove {
-                                    self.remove_actor_dropping_items(aid);
-                                }
+                                self.wipe_genocided_from_floor();
                                 events.push(GameEvent::LogMessage {
                                     text:
                                         "You read the scroll of genocide. A species is wiped out!"
@@ -672,16 +672,7 @@ impl SimulationWorld {
                                     &mut self.genocide_registry,
                                     target.clone(),
                                 );
-                                // Wipe from current floor
-                                let mut to_remove = Vec::new();
-                                for (aid, actor) in self.arena.actors.iter() {
-                                    if !actor.is_player && self.actor_is_genocided(&actor.name) {
-                                        to_remove.push(aid);
-                                    }
-                                }
-                                for aid in to_remove {
-                                    self.remove_actor_dropping_items(aid);
-                                }
+                                self.wipe_genocided_from_floor();
                                 events.push(GameEvent::LogMessage { text: "You read the blessed scroll of genocide. A whole class of monsters is wiped out!".into() });
                             }
                         }
@@ -690,6 +681,7 @@ impl SimulationWorld {
                             text: format!("You read the {}. Knowledge fills your mind!", item.name),
                         });
                     }
+                    self.doread_learns(&item, known);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
                     nethacked_core::conducts::record_read(&mut self.conducts);

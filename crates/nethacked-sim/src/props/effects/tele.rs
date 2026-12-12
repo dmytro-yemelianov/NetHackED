@@ -34,7 +34,7 @@ impl SimulationWorld {
     // C: teleport.c scrolltele
     fn scrolltele(&mut self, events: &mut Vec<GameEvent>) {
         // C noteleport_level(&gy.youmonst): not modelled are the demon court
-        // in Gehennom (M7) and the wand of stasis (M4).
+        // in Gehennom (M7) and the wand of stasis (M7).
         if self.level.no_teleport {
             say(events, Messages::teleport_prevented(self.locale));
             return;

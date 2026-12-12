@@ -53,17 +53,21 @@ impl SimulationWorld {
         self.setworn(Some(otmp), WornMask::W_TOOL);
         self.on_msg(otmp, events);
         let loc = self.locale;
+        let mut changed = false;
         if self.blind() && !already_blind {
+            changed = true;
             // C flags.verbose holds
             say(events, Messages::blindf_on_sight(0, loc));
             // not modelled: Punished's set_bc (M7)
         } else if already_blind && !self.blind() {
+            changed = true;
             // not modelled: u.uroleplay.blind, "For the first time in your
             // life, you can see!" (M8); the Eyes of the Overworld (M7)
             say(events, Messages::blindf_on_sight(1, loc));
         }
-        // not modelled: toggle_blindness's vision recalc and
-        // learn_unseen_invent (the frontends draw each step; M4)
+        if changed {
+            self.toggle_blindness();
+        }
     }
 
     /// C `Blindf_off(otmp)`: `None` is C's null `otmp`, the worn eyewear
@@ -83,8 +87,10 @@ impl SimulationWorld {
             self.off_msg(otmp, events);
         }
         let loc = self.locale;
+        let mut changed = false;
         if self.blind() {
             if !was_blind {
+                changed = true;
                 say(events, Messages::blindf_off_sight(1, loc));
                 // not modelled: Punished's set_bc (M7)
             } else if self.otyp(otmp) != Some(K::LENSES) {
@@ -92,8 +98,21 @@ impl SimulationWorld {
             }
         } else if was_blind {
             // not modelled: gulp_blnd_check, an engulfer that blinds (M5)
+            changed = true;
             say(events, Messages::blindf_off_sight(2, loc));
         }
-        // not modelled: toggle_blindness (the frontends draw each step)
+        if changed {
+            self.toggle_blindness();
+        }
+    }
+
+    /// C `toggle_blindness`: the hero who sees again looks at what was picked
+    /// up blind. Its vision recalculation and Sting's glow are display only:
+    /// the frontends draw each step.
+    // C: potion.c toggle_blindness
+    fn toggle_blindness(&mut self) {
+        if !self.blind() {
+            self.learn_unseen_invent();
+        }
     }
 }

@@ -1,5 +1,6 @@
 //! Shared implementation of the currently supported selected and legacy wands.
 //! Authorities expose bounded domain facts and legal wand operations separately.
+//! Not modelled: zap.c's `learnwand` calls, with their functions (weffects, zapnodir, bhitm: M5).
 pub(super) mod creation;
 #[cfg(feature = "owner-runtime")]
 pub(crate) use creation::{spawn_at, tile_placement};
@@ -583,7 +584,6 @@ pub fn zap(
     .events
 }
 
-#[allow(clippy::too_many_arguments)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn zap_with_survivor(
     selection: Selection,
