@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 404 | 211 |
+| all | 5099 | 1661 | 407 | 214 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 38 | 20 |
-| items | 1303 | 541 | 201 | 112 |
+| items | 1303 | 541 | 204 | 115 |
 | levelgen | 586 | 122 | 6 | 3 |
 | monsters | 462 | 184 | 25 | 14 |
 | world | 648 | 322 | 52 | 31 |
@@ -29,7 +29,7 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|---:|
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
-| apply.c | items | 76 | 43 | 1 | 1 |
+| apply.c | items | 76 | 43 | 2 | 2 |
 | artifact.c | items | 76 | 23 | 1 | 0 |
 | attrib.c | hero | 34 | 13 | 10 | 8 |
 | ball.c | world | 17 | 7 | 0 | 0 |
@@ -56,7 +56,7 @@ Referenced is not the same as ported exactly.
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 112 | 12 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
-| eat.c | items | 77 | 41 | 13 | 4 |
+| eat.c | items | 77 | 41 | 14 | 5 |
 | end.c | interface | 29 | 9 | 6 | 4 |
 | engrave.c | world | 34 | 14 | 3 | 2 |
 | exper.c | hero | 9 | 4 | 4 | 1 |
@@ -106,7 +106,7 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 12 | 9 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
-| potion.c | items | 66 | 50 | 16 | 9 |
+| potion.c | items | 66 | 50 | 17 | 10 |
 | pray.c | hero | 45 | 28 | 5 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
