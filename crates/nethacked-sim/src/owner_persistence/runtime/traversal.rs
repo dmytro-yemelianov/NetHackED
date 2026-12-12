@@ -593,12 +593,6 @@ fn revive_ordinary_troll(
             }
         }
         crate::revival_law::RevivalAttempt::Revived { actor } => {
-            // world.rs `normalize_revival_actor_allocator`: match SlotMap's
-            // restored freelist before the revival inserts one actor.
-            a.actors = serde_json::from_value(
-                serde_json::to_value(&a.actors).expect("actor arena serializes"),
-            )
-            .expect("serialized actor arena restores");
             a.actors.insert(actor);
             if obj.items[id].quantity > 1 {
                 let _split_identity = rng.random_range(0..2u32);
@@ -1062,20 +1056,6 @@ fn unpack_or_generate_level(
         let stored_monsters = a.stored_monsters.remove(pos);
         let stored_unpaid = bill.stored_unpaid_items.remove(pos);
         geo.level = stored_level;
-
-        // slotmap 1.1.1 serializes slots/versions but rebuilds its private
-        // freelist on deserialize (basic.rs:1357-1397). Normalize both live
-        // allocators to that same order before reminting cached handles, so
-        // a mid-cache save cannot change subsequent IDs or events. Existing
-        // occupied handles, records and slot versions are intact.
-        a.actors = serde_json::from_value(
-            serde_json::to_value(&a.actors).expect("actor arena serializes"),
-        )
-        .expect("serialized actor arena restores");
-        obj.items = serde_json::from_value(
-            serde_json::to_value(&obj.items).expect("item arena serializes"),
-        )
-        .expect("serialized item arena restores");
 
         // Lookup-only maps: reminting order follows the stored Vec order.
         let mut actor_map = std::collections::HashMap::new();
@@ -2216,11 +2196,6 @@ impl crate::actions::wand::ports::Actors for TraversalActors<'_> {
             .collect()
     }
     fn spawn_initialized(&mut self, actor: ActorRecord) -> ActorId {
-        // Preserve the preexisting restored SlotMap freelist normalization.
-        *self.actors = serde_json::from_value(
-            serde_json::to_value(&self.actors).expect("actor arena serializes"),
-        )
-        .expect("serialized actor arena restores");
         self.actors.insert(actor)
     }
     fn force_hostile_malign(&mut self, id: ActorId, malign: i32) {

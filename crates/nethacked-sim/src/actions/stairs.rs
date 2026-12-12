@@ -230,20 +230,6 @@ impl SimulationWorld {
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
 
-        // slotmap 1.1.1 serializes slots/versions but rebuilds its private
-        // freelist on deserialize (basic.rs:1357-1397). Normalize both live
-        // allocators to that same order before reminting cached handles,
-        // so a mid-cache save cannot change subsequent IDs or events.
-        // Existing occupied handles, records and slot versions are intact.
-        self.arena.actors = serde_json::from_value(
-            serde_json::to_value(&self.arena.actors).expect("actor arena serializes"),
-        )
-        .expect("serialized actor arena restores");
-        self.arena.items = serde_json::from_value(
-            serde_json::to_value(&self.arena.items).expect("item arena serializes"),
-        )
-        .expect("serialized item arena restores");
-
         let mut actor_map = std::collections::HashMap::new();
         for (old, m) in stored.monsters {
             actor_map.insert(old, self.arena.spawn_actor(m));
@@ -1158,3 +1144,6 @@ mod artifact_room_tests;
 
 #[cfg(all(test, feature = "oracle"))]
 mod artifact_cache_tests;
+
+#[cfg(test)]
+mod cache_slot_tests;

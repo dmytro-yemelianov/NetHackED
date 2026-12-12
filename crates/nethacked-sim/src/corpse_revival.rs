@@ -39,7 +39,6 @@ impl SimulationWorld {
                 }
             }
             crate::revival_law::RevivalAttempt::Revived { actor } => {
-                self.normalize_revival_actor_allocator();
                 self.arena.spawn_actor(actor);
                 if self.arena.items[id].quantity > 1 {
                     let _split_identity = self.rn2(2);

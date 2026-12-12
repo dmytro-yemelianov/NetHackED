@@ -4,12 +4,13 @@
 
 use nethacked_types::{Alignment, Buc, Coord, Intrinsics, ItemClass, MonsterAbility};
 use serde::{Deserialize, Serialize};
-use slotmap::SlotMap;
 
 pub use nethacked_types::{ActorId, ItemDefinition, ItemId, LevelId};
 
 mod obj_state;
 pub use obj_state::ObjState;
+mod slots;
+pub use slots::Slots;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ItemLocation {
@@ -189,10 +190,10 @@ impl SavedMonsterTraits {
     }
 }
 
-/// Native item allocation state, including generational slots.
-pub type ItemStorage = SlotMap<ItemId, ItemRecord>;
-/// Native actor allocation state, including generational slots.
-pub type ActorStorage = SlotMap<ActorId, ActorRecord>;
+/// Native item allocation state: generational slots and their free list.
+pub type ItemStorage = Slots<ItemId, ItemRecord>;
+/// Native actor allocation state: generational slots and their free list.
+pub type ActorStorage = Slots<ActorId, ActorRecord>;
 
 /// The centralized entity arena replacing all ambient pointers.
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]

@@ -366,3 +366,79 @@ fn saved_monster_traits_absent_literal_wire_is_unchanged() {
         encoded
     );
 }
+
+fn a_save<T: serde::Serialize + serde::de::DeserializeOwned>(value: &T) -> T {
+    serde_json::from_str(&serde_json::to_string(value).unwrap()).unwrap()
+}
+
+#[test]
+fn a_save_keeps_the_free_slot_order_for_items() {
+    let mut arena = EntityArena::new();
+    let floor = ItemLocation::Floor(Coord::new(1, 1).unwrap());
+    let ids: Vec<_> = (0..8)
+        .map(|n| {
+            arena.spawn_item(plain(
+                &format!("rock {n}"),
+                ItemClass::Gem,
+                1,
+                floor.clone(),
+            ))
+        })
+        .collect();
+    for n in [5, 1, 6, 3, 0] {
+        arena.destroy_item(ids[n]);
+    }
+    let mut continuing = arena.clone();
+    let mut loaded = a_save(&arena);
+    for n in 0..8 {
+        let record = plain(&format!("new {n}"), ItemClass::Gem, 1, floor.clone());
+        assert_eq!(
+            continuing.spawn_item(record.clone()),
+            loaded.spawn_item(record)
+        );
+    }
+    assert!(continuing.items.keys().eq(loaded.items.keys()));
+}
+
+#[test]
+fn a_save_keeps_the_free_slot_order_for_actors() {
+    let mut arena = EntityArena::new();
+    let template = |n: usize| ActorRecord {
+        sex: None,
+        species: None,
+        name: format!("monster {n}"),
+        coord: Coord::new(2, 2).unwrap(),
+        hp: 5,
+        max_hp: 5,
+        ac: 10,
+        level: 1,
+        speed: 12,
+        movement: 0,
+        alignment: Alignment::Neutral,
+        intrinsics: Intrinsics::default(),
+        is_player: false,
+        is_dead: false,
+        is_tame: false,
+        tameness: 0,
+        is_unique: false,
+        abilities: Vec::new(),
+        is_peaceful: false,
+        mspec_used: 0,
+        malign: 0,
+        is_fleeing: false,
+        is_cancelled: false,
+    };
+    let ids: Vec<_> = (0..8).map(|n| arena.spawn_actor(template(n))).collect();
+    for n in [4, 0, 6, 2] {
+        arena.destroy_actor(ids[n]);
+    }
+    let mut continuing = arena.clone();
+    let mut loaded = a_save(&arena);
+    for n in 0..8 {
+        assert_eq!(
+            continuing.spawn_actor(template(n)),
+            loaded.spawn_actor(template(n))
+        );
+    }
+    assert!(continuing.actors.keys().eq(loaded.actors.keys()));
+}
