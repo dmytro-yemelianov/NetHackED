@@ -9,7 +9,7 @@ impl Messages {
     /// `occtxt` is "eating " + `food_xname(food, TRUE)`.
     pub fn stop_eating(food: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("You stop eating the {food}."),
+            Locale::En => format!("You stop eating {food}."),
             Locale::Uk => format!("Ви перестаєте їсти: {}.", t_item(food, locale)),
         }
     }
@@ -28,7 +28,7 @@ impl Messages {
     /// C `done_eating`: `You("finish %s %s.", "eating", food_xname(piece, TRUE))`.
     pub fn finish_eating(food: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("You finish eating the {food}."),
+            Locale::En => format!("You finish eating {food}."),
             Locale::Uk => format!("Ви доїдаєте: {}.", t_item(food, locale)),
         }
     }

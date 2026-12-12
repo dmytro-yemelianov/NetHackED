@@ -164,7 +164,7 @@ impl SimulationWorld {
             return false;
         }
         if self.will_weld(wep) {
-            let name = self.obj_name(wep);
+            let name = self.obj_name_observe(wep);
             let line = Messages::welds_itself(name.obj(), name.whose(), obj.bimanual, self.locale);
             say(events, &line);
             self.set_bknown(wep, true);
@@ -220,12 +220,12 @@ impl SimulationWorld {
 
     /// C `weldmsg(obj)`: "Your long sword is welded to your hand!".
     // C: wield.c weldmsg
-    pub(crate) fn weldmsg(&self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
+    pub(crate) fn weldmsg(&mut self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
         let Some(id) = obj else {
             return;
         };
         let bimanual = self.bimanual(obj);
-        let name = self.obj_name(id);
+        let name = self.obj_name_observe(id);
         let line = Messages::welded_to_hand(name.obj(), name.whose(), bimanual, self.locale);
         say(events, &line);
     }
@@ -253,7 +253,7 @@ impl SimulationWorld {
             events,
             &Messages::wield_corpse_bare_handed(&name, self.locale),
         );
-        let killer = format!("wielding {} bare-handed", self.killer_xname(id));
+        let killer = format!("wielding {} bare-handed", self.killer_xname_observe(id));
         self.instapetrify_wielded(&killer, events);
         true
     }

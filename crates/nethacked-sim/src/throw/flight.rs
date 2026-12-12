@@ -149,8 +149,13 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
+        let slips = ammo_and_launcher(wobj, uwep.as_ref());
+        if slips || throwing_weapon(wobj) {
+            // Tobjnam (dothrow.c:1530, 1536) names it
+            self.observe_for_name(wobj.id);
+        }
         let name = self.obj_name(wobj.id);
-        if ammo_and_launcher(wobj, uwep.as_ref()) {
+        if slips {
             say(
                 events,
                 &Messages::throw_slips(name.obj(), name.whose(), true, self.locale),
@@ -190,7 +195,7 @@ impl SimulationWorld {
             item.location = at;
         }
         if tier > nethacked_core::inventory::EncumbranceTier::Burdened {
-            let name = self.obj_name(wobj.id);
+            let name = self.obj_name_observe(wobj.id);
             say(events, &Messages::little_stamina(name.obj(), self.locale));
             self.exercise(Attr::Con, false, events);
             (shot.dx, shot.dy, shot.dz) = (0, 0, 1);
@@ -210,7 +215,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         if shot.dz < 0 && shot.returning && !impaired {
-            let name = self.obj_name(obj);
+            let name = self.obj_name_observe(obj);
             say(
                 events,
                 &Messages::ceiling_returns(name.obj(), name.whose(), self.locale),
@@ -310,7 +315,7 @@ impl SimulationWorld {
         if shot.returning {
             if self.rn2(100) != 0 {
                 if !impaired && self.rn2(100) != 0 {
-                    let name = self.obj_name(obj);
+                    let name = self.obj_name_observe(obj);
                     say(
                         events,
                         &Messages::missile_returns(name.obj(), name.whose(), true, self.locale),
@@ -321,7 +326,7 @@ impl SimulationWorld {
                 }
                 return;
             }
-            let name = self.obj_name(obj);
+            let name = self.obj_name_observe(obj);
             say(
                 events,
                 &Messages::missile_returns(name.obj(), name.whose(), false, self.locale),
@@ -345,6 +350,11 @@ impl SimulationWorld {
     /// A returning missile not caught (dothrow.c:1730-1757).
     fn missed_catch(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let mut dmg = self.rn2(2) as i32;
+        // Tobjnam names it, except for "Something" when blind and no damage
+        // (dothrow.c:1733-1742)
+        if !(self.blind() && dmg == 0) {
+            self.observe_for_name(obj);
+        }
         let name = self.obj_name(obj);
         if dmg == 0 {
             let lev = self.levitation();
@@ -362,14 +372,9 @@ impl SimulationWorld {
             if self.half_physical_damage() {
                 dmg = (dmg + 1) / 2;
             }
-            // C killer_xname(obj), KILLED_BY: "an aklys"
-            let killer = self
-                .arena
-                .items
-                .get(obj)
-                .map(|i| i.name.clone())
-                .unwrap_or_default();
-            self.losehp(dmg, Killer::an(killer), events);
+            // C killer_xname(obj), KILLED_BY (dothrow.c:1747): "an aklys"
+            let killer = self.killer_xname_observe(obj);
+            self.losehp(dmg, Killer::by(killer), events);
         }
         let here = self.hero_coord();
         self.place_object(obj, here);

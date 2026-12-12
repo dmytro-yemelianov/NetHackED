@@ -4,7 +4,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::objnam::{self, ObjView, Whose};
+use nethacked_i18n::objnam::{ObjView, Whose};
 use nethacked_i18n::{Messages, WornPhrase};
 use nethacked_types::{ItemClass, Skill};
 
@@ -49,12 +49,13 @@ impl SimulationWorld {
         }
     }
 
-    /// C `killer_xname(obj)`: the name of the identified object for the
-    /// death text, in English: "a cockatrice corpse". Nothing is stored;
-    /// `killer_xname_observe` does that.
-    // C: objnam.c killer_xname
-    pub(crate) fn killer_xname(&self, id: ItemId) -> String {
-        objnam::killer_xname(&self.obj_view(id))
+    /// `obj_name` for a message whose C text calls `xname` (or `doname`, or a
+    /// form built on them): the object is observed first, as `xname_flags`
+    /// does (objnam.c:619-630).
+    // C: objnam.c xname_flags
+    pub(crate) fn obj_name_observe(&mut self, id: ItemId) -> Named {
+        self.observe_for_name(id);
+        self.obj_name(id)
     }
 
     /// `doname`'s phrase for a wielded `obj` (objnam.c:1561-1606), as if
@@ -98,13 +99,15 @@ impl SimulationWorld {
     }
 
     /// C `prinv(prefix, obj, 0)`: the inventory line of `id`, with `phrase`
-    /// in place of its own (`None`: the slots it fills).
+    /// in place of its own (`None`: the slots it fills). `doname` observes
+    /// the object.
     pub(crate) fn prinv(
-        &self,
+        &mut self,
         prefix: Option<&str>,
         id: ItemId,
         phrase: Option<WornPhrase>,
     ) -> String {
+        self.observe_for_name(id);
         let carried = self.arena.items_carried_by(self.player_id);
         let letter = carried.iter().position(|c| *c == id).map_or('#', invlet);
         let mut view = self.obj_view(id);

@@ -62,7 +62,7 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) {
-        let name = self.obj_name(obj);
+        let name = self.obj_name_observe(obj);
         let here = self.hero_coord();
         if hitsroof && self.breaktest(obj) {
             say(events, &Messages::toss_up_breaks(name.obj(), self.locale));
@@ -238,7 +238,7 @@ impl SimulationWorld {
             } else {
                 "hit"
             };
-            let name = self.obj_name(obj);
+            let name = self.obj_name_observe(obj);
             let line =
                 Messages::hits_surface(name.obj(), name.whose(), verb, surface(&tile), self.locale);
             say(events, &line);

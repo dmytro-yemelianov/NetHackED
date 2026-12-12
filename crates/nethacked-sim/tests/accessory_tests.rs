@@ -370,7 +370,6 @@ fn ring_levitation_replays_the_trace() {
     w.attach_tape(oracle::draws(&t));
     let mut events = put_on(&mut w, ring, Some(RingHand::Right));
     assert!(!w.oc_name_known(K::RIN_LEVITATION), "an unseen ring");
-    w.observe_object(ring); // C: on_msg's doname shows it to her
     events.extend(w.step_player_action(ActionAst::Descend));
     events.extend(remove(&mut w, ring));
     assert!(w.oc_name_known(K::RIN_LEVITATION), "she floats down");
