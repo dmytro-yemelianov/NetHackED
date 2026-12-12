@@ -17,6 +17,7 @@ mod weapon_prompts;
 mod weapons;
 mod worn_menus;
 
+pub use invent::Adjusted;
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

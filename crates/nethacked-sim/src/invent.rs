@@ -1,6 +1,6 @@
 //! The hero's inventory (invent.c): the order of the list (M4, card X2), the
 //! letters (`letters`), merging (`merge`), taking in and giving out (`hold`),
-//! and what the wave 2 cards of lane `invent` fill (`show`, `adjust`).
+//! the list (`show`) and `#adjust` (`adjust`).
 
 mod adjust;
 mod hold;
@@ -8,6 +8,7 @@ mod letters;
 mod merge;
 mod show;
 
+pub use adjust::{compactify, AdjustSlot, SplitAmount};
 pub use show::{InvRow, InvView};
 
 use nethacked_arena::{sort_invent, ItemId};

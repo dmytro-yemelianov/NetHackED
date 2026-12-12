@@ -8,7 +8,7 @@ use nethacked_data::NO_COLOR;
 use nethacked_i18n::{InUse, Messages};
 use nethacked_types::ItemClass;
 
-use super::letters::NOINVSYM;
+use super::letters::{GOLD_SYM, NOINVSYM};
 use crate::world::SimulationWorld;
 
 /// C `HANDS_SYM`.
@@ -47,7 +47,7 @@ pub enum InvRow {
 fn invletter_value(letter: char) -> u32 {
     let from = |first: char, value: u32| letter as u32 - first as u32 + value;
     match letter {
-        '$' => 1,
+        GOLD_SYM => 1,
         'a'..='z' => from('a', 2),
         'A'..='Z' => from('A', 28),
         NOINVSYM => 54,

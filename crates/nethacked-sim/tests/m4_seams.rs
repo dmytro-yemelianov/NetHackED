@@ -128,11 +128,6 @@ fn new_actions_say_not_yet_and_take_no_time() {
             obj: 3,
             name: "x".into(),
         },
-        ActionAst::Adjust {
-            from: 'a',
-            to: 'b',
-            count: None,
-        },
     ];
     let not_yet = Messages::not_yet(Locale::En);
     for action in actions {

@@ -66,7 +66,7 @@ pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
 pub use attributes::{attr_text, Attr};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
-pub use invent::{InvRow, InvView};
+pub use invent::{compactify, AdjustSlot, InvRow, InvView, SplitAmount};
 pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
