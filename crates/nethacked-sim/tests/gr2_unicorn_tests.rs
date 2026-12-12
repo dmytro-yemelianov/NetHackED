@@ -2,8 +2,8 @@
 //! unicorn as a gift, what a hero who does not see it is told, and the order
 //! of the identify menu.
 
-use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_data::{props::intrinsic::FROMOUTSIDE, ItemKindId as K, Prop, WornMask};
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld};
 
 #[path = "support/pack_hero.rs"]
@@ -83,4 +83,40 @@ fn stones_in_hand_do_not_put_the_quivered_ones_in_use() {
         let uncursed = w.arena.items[quivered].buc == Buc::Uncursed;
         assert_eq!(uncursed, lifted, "{wielded:?}");
     }
+}
+
+// ---- GR2-19, GR2-21: sight alone ----
+
+fn blind(w: &mut SimulationWorld) {
+    w.hero.afflictions.transient.blinded = 10;
+}
+
+/// Blind, she senses every monster that has a mind.
+fn blind_telepath(w: &mut SimulationWorld) {
+    blind(w);
+    w.set_intrinsic(Prop::Telepat, FROMOUTSIDE);
+}
+
+// C: steal.c mpickobj, `!canseemon(mtmp)`
+#[test]
+fn a_gem_taken_out_of_her_sight_is_unknown_again() {
+    let known_after = |state: fn(&mut SimulationWorld)| {
+        let (mut w, mon) = unicorn(1);
+        w.level.no_teleport = true;
+        state(&mut w);
+        let ruby = carry(&mut w, K::RUBY, Buc::Cursed);
+        w.arena.items[ruby].obj.bknown = true;
+        throw_east(&mut w, ruby);
+        assert_eq!(
+            w.arena.items[ruby].location,
+            ItemLocation::CarriedBy(mon),
+            "the gift is taken"
+        );
+        let obj = &w.arena.items[ruby].obj;
+        (obj.dknown, obj.bknown)
+    };
+    assert_eq!(known_after(|_| ()), (true, true));
+    assert_eq!(known_after(blind), (false, false));
+    // telepathy shows her the unicorn, not what it does with the gem
+    assert_eq!(known_after(blind_telepath), (false, false));
 }

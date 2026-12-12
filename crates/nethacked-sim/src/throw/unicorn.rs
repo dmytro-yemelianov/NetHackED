@@ -108,13 +108,13 @@ impl SimulationWorld {
         taken
     }
 
-    /// The monster `mon`, no pet, takes `obj`. Unseen, the hero loses track
-    /// of what she knew of it.
+    /// The monster `mon`, no pet, takes `obj`. If the hero does not see it
+    /// with her eyes, she loses track of what she knew of `obj`.
     // C: part of `mpickobj` (steal.c), mkobj.c add_to_minv
     fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
         // not modelled: a shop's bill and no_charge, a light source in an engulfer,
-        // carry_obj_effects (M5)
-        if !self.spots(mon) {
+        // carry_obj_effects, and u.ustuck, whom she feels (M5)
+        if !self.canseemon(&self.arena.actors[mon]) {
             self.unknow_object(obj);
         }
         let item = &mut self.arena.items[obj];
@@ -135,16 +135,11 @@ impl SimulationWorld {
     // C: teleport.c tele_restrict
     fn tele_restrict(&self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: noteleport_level's demon court and stronghold (M6)
-        if self.level.no_teleport && self.spots(mon) {
+        if self.level.no_teleport && self.canspotmon(&self.arena.actors[mon]) {
             let who = self.mon_nam(&self.arena.actors[mon]);
             say(events, &Messages::cannot_teleport_here(&who, self.locale));
         }
         self.level.no_teleport
-    }
-
-    /// C `canspotmon(mon)`: seen or sensed.
-    fn spots(&self, mon: ActorId) -> bool {
-        self.compute_perception().1.contains(&mon)
     }
 
     /// `rloc(mon, RLOC_MSG)`: the monster goes to a random place, and the hero
@@ -152,7 +147,7 @@ impl SimulationWorld {
     // C: part of `rloc_to_core` (teleport.c)
     fn rloc_with_message(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let from = self.arena.actors[mon].coord;
-        let seen = self.spots(mon);
+        let seen = self.canspotmon(&self.arena.actors[mon]);
         let mut moved = Vec::new();
         self.teleport_theft_attacker(mon, &mut moved);
         let actor = &self.arena.actors[mon];
@@ -168,7 +163,7 @@ impl SimulationWorld {
             say(events, &Messages::teleports_away(&who, self.locale));
         }
         events.extend(moved);
-        if !self.spots(mon) {
+        if !self.canspotmon(&self.arena.actors[mon]) {
             return;
         }
         let (du, olddu) = (dist2(to, here), dist2(from, here));
