@@ -159,7 +159,8 @@ fn item_input_step(key: KeyEvent, c: Option<char>, input: &mut PromptInput) -> P
         return PromptStep::Ignore;
     }
     match item_step(c) {
-        PromptStep::Answer(Answer::Item(l)) if input.count > 0 && !matches!(l, '-' | '#') => {
+        // C: invent.c getobj: only HANDS_SYM '-' returns before the count is used.
+        PromptStep::Answer(Answer::Item(l)) if input.count > 0 && l != '-' => {
             PromptStep::Answer(Answer::ItemCount(l, input.count))
         }
         step => step,
@@ -329,6 +330,21 @@ mod tests {
         assert_eq!(
             input_step(&item(), &keys, &mut input),
             answer(Answer::ItemCount('d', 1))
+        );
+    }
+
+    #[test]
+    fn a_count_before_the_overflow_letter_is_kept() {
+        // C: invent.c getobj reads the count for any letter; only '-' returns before it is used.
+        let mut input = PromptInput::default();
+        assert_eq!(
+            input_step(&item(), &[k('2'), k('#')], &mut input),
+            answer(Answer::ItemCount('#', 2))
+        );
+        let mut input = PromptInput::default();
+        assert_eq!(
+            input_step(&item(), &[k('2'), k('-')], &mut input),
+            answer(Answer::Item('-'))
         );
     }
 
