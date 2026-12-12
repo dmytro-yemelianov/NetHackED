@@ -10,11 +10,11 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 |---|---|---|---|---|---|
 | P | orchestrator | Opus | done |  | feat/m4 cut (e7c84d6); plan reviewed (50 confirmed, revised 32f866b); owner answers A–D bb82876; worktrees |
 | T-P | tools | Sonnet | done | 434f8b2 | Ports line read by engine_map --card/--size; M4 lanes in call_clusters; check-all 24/24; merged; re-measure: I2 is 587 C lines (plan 317: u_init_role/u_init_race), Ident 930, under 1,800 |
-| X0 | sim | Sonnet | running |  | batch Seams (X0→X1); extraction |
-| X1 | sim | Sonnet | running |  | batch Seams; state, accessors, actions, seams |
+| X0 | sim | Sonnet | done | afc7d1c | objclass rows, object tables, grammar word lists (`grammar.toml`, `object_tables.toml`); goldens unchanged |
+| X1 | sim | Sonnet | done | 12ce338 | `ObjState`, per-game `ObjClasses` and accessors, 7 new actions (answer `not_yet`), wave 1 stubs; 3 `split:` commits; `oinit` once at the top of `unpack_or_generate_level`; goldens unchanged; T15, T16 |
 | O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
 | T14 | oracle | Sonnet | running | | kit logs `end_menu` prompts; re-record menu traces only (findings T14) |
-| Gate 0 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR0 |
+| Gate 0 | | | running | | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI |
 | A0 | agent | Sonnet | todo |  | batch Wiring; after gate 0 |
 | I1 | ident | Opus | todo |  | batch Ident (I1→I2→I3); shuffled appearances |
 | I2 | ident | Opus | todo |  | batch Ident; discoveries, starting knowledge, identify |
