@@ -62,6 +62,12 @@
 //! Archaeologist RandomBaseline); reverting the set_wear call alone restores
 //! all four run fingerprints. Logs and combat are unchanged.
 //! Gate 1: the values are S3+S4 (Archaeologist set_wear luck, runs), K2+K3 (oc_hitbon, shade, dofire) and S5+S6 together.
+//! All three families were rebaselined on 2026-12-12 for M4 G3: the kit and
+//! room loot come from C's mksobj and mkobj (mkobj.c), with their id, class,
+//! type and erosion draws. Runs: 128 of 144 games; the kit alone moves 127,
+//! room loot alone 79. Logs: 8 of 9 roles (not the Rogue) and combat: 1147 of
+//! 1149 fights, all by the kit: they stay on level 1, which has no room loot.
+//! Reverting u_init.rs and stairs.rs to G2 restores all 16.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
