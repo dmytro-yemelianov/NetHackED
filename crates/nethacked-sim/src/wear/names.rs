@@ -1,13 +1,14 @@
 //! What do_wear.c asks of an object: its kind and armor category (C
 //! `objects[otyp]`, `is_suit` ..), the simple garment names of its messages
-//! (objnam.c `suit_simple_name` ..) and the hero's view of it (`doname`).
-//! Object identification is not modelled (M4): an object is named by its
-//! kind, `dknown` and `oc_name_known` hold, and `bknown` and `known` do not.
+//! (objnam.c `suit_simple_name` ..) and its names as the hero sees it
+//! (`xname`, `doname`; the one implementation is `nethacked_i18n::objnam`).
+//! These forms take `&self`: they give the text C gives after it observed
+//! the object, and store nothing (`xname_observe`, `doname_observe` do).
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{item_descr, item_skill_id, ItemKindId as K, Material, Prop, WornMask};
-use nethacked_i18n::{an, t_item, Messages, WornPhrase};
+use nethacked_data::{item_skill_id, ItemKindId as K, Material, Prop, WornMask};
+use nethacked_i18n::{an, objnam, WornPhrase};
 use nethacked_types::{ItemClass, Locale, Skill};
 
 use crate::actions::equipment::resolve_item_def;
@@ -84,19 +85,25 @@ impl SimulationWorld {
         }
     }
 
+    /// C `obj->dknown` once the hero named `id`: the look is seen unless the
+    /// hero is blind.
+    fn seen(&self, id: Option<ItemId>) -> bool {
+        let dknown = id.and_then(|i| self.arena.items.get(i));
+        dknown.is_some_and(|i| i.obj.dknown) || self.observes()
+    }
+
     /// C `suit_simple_name(suit)`.
     // C: objnam.c suit_simple_name
     pub(crate) fn suit_simple_name(&self, id: ItemId) -> &'static str {
-        let Some(otyp) = self.otyp(id) else {
-            return "suit";
-        };
-        if (K::GRAY_DRAGON_SCALE_MAIL..=K::YELLOW_DRAGON_SCALE_MAIL).contains(&otyp) {
+        let otyp = self.otyp(id);
+        let dragon = |range: std::ops::RangeInclusive<K>| otyp.is_some_and(|k| range.contains(&k));
+        if dragon(K::GRAY_DRAGON_SCALE_MAIL..=K::YELLOW_DRAGON_SCALE_MAIL) {
             return "dragon mail";
         }
-        if (K::GRAY_DRAGON_SCALES..=K::YELLOW_DRAGON_SCALES).contains(&otyp) {
+        if dragon(K::GRAY_DRAGON_SCALES..=K::YELLOW_DRAGON_SCALES) {
             return "dragon scales";
         }
-        let name = self.arena.items.get(id).map_or("", |i| i.name.as_str());
+        let name = self.obj_type_view(id).actual.unwrap_or_default();
         if name.len() > 5 && name.ends_with(" mail") {
             "mail"
         } else if name.len() > 7 && name.ends_with(" jacket") {
@@ -106,13 +113,19 @@ impl SimulationWorld {
         }
     }
 
-    /// C `cloak_simple_name(cloak)`; the alchemy smock's name is known.
-    // C: objnam.c cloak_simple_name
+    /// C `cloak_simple_name(cloak)`: "apron" for an alchemy smock whose
+    /// type or look is not known.
     pub(crate) fn cloak_simple_name(&self, id: Option<ItemId>) -> &'static str {
+        self.cloak_name(id, self.seen(id))
+    }
+
+    // C: objnam.c cloak_simple_name
+    fn cloak_name(&self, id: Option<ItemId>, dknown: bool) -> &'static str {
         match id.and_then(|c| self.otyp(c)) {
             Some(K::ROBE) => "robe",
             Some(K::MUMMY_WRAPPING) => "wrapping",
-            Some(K::ALCHEMY_SMOCK) => "smock",
+            Some(K::ALCHEMY_SMOCK) if dknown && self.oc_name_known(K::ALCHEMY_SMOCK) => "smock",
+            Some(K::ALCHEMY_SMOCK) => "apron",
             _ => "cloak",
         }
     }
@@ -131,28 +144,36 @@ impl SimulationWorld {
         }
     }
 
-    /// C `gloves_simple_name(gloves)`.
-    // C: objnam.c gloves_simple_name
+    /// C `gloves_simple_name(gloves)`: "gauntlets" when the known name, or
+    /// else the look, says so.
     pub(crate) fn gloves_simple_name(&self, id: Option<ItemId>) -> &'static str {
-        // not modelled: OBJ_DESCR, the unidentified look (M4)
-        let name = id
-            .and_then(|g| self.arena.items.get(g))
-            .map_or("", |i| i.name.as_str());
-        if name.contains("gauntlets") {
-            "gauntlets"
+        self.gloves_name(id, self.seen(id))
+    }
+
+    // C: objnam.c gloves_simple_name
+    fn gloves_name(&self, id: Option<ItemId>, dknown: bool) -> &'static str {
+        let Some(id) = id.filter(|_| dknown) else {
+            return "gloves";
+        };
+        let typ = self.obj_type_view(id);
+        let name = if typ.name_known {
+            typ.actual
         } else {
-            "gloves"
+            typ.descr
+        };
+        match name.is_some_and(|n| n.contains("gauntlets")) {
+            true => "gauntlets",
+            false => "gloves",
         }
     }
 
-    /// C `boots_simple_name(boots)`.
+    /// C `boots_simple_name(boots)`: "shoes" when the look says so, or the
+    /// known name.
     // C: objnam.c boots_simple_name
-    pub(crate) fn boots_simple_name(&self, id: ItemId) -> &'static str {
-        // C tests the look whether or not the name is known ("walking
-        // shoes" are low boots); no shuffled boots look says "shoes"
-        let descr = self.otyp(id).and_then(item_descr).unwrap_or("");
-        let name = self.arena.items.get(id).map_or("", |i| i.name.as_str());
-        if descr.contains("shoes") || name.contains("shoes") {
+    fn boots_simple_name(&self, id: ItemId, dknown: bool) -> &'static str {
+        let typ = self.obj_type_view(id);
+        let shoes = |n: Option<String>| n.is_some_and(|n| n.contains("shoes"));
+        if dknown && (shoes(typ.descr) || (typ.name_known && shoes(typ.actual))) {
             "shoes"
         } else {
             "boots"
@@ -161,49 +182,37 @@ impl SimulationWorld {
 
     /// C `shield_simple_name(shield)`.
     // C: objnam.c shield_simple_name
-    pub(crate) fn shield_simple_name(&self, id: ItemId) -> &'static str {
-        if self.otyp(id) == Some(K::SHIELD_OF_REFLECTION) {
-            "silver shield"
-        } else {
-            "shield"
+    fn shield_simple_name(&self, id: ItemId, dknown: bool) -> &'static str {
+        match self.otyp(id) == Some(K::SHIELD_OF_REFLECTION) {
+            true if dknown => "silver shield",
+            true => "smooth shield",
+            false => "shield",
         }
     }
 
     /// The simple name of a worn armor of category `slot` (C `armoroff`'s
     /// `what`).
     pub(crate) fn armor_simple_name(&self, id: ItemId) -> &'static str {
+        self.armor_name(id, self.seen(Some(id)))
+    }
+
+    /// C `armor_simple_name(armor)`, for an object whose `dknown` is given.
+    // C: objnam.c armor_simple_name, shirt_simple_name
+    pub(crate) fn armor_name(&self, id: ItemId, dknown: bool) -> &'static str {
         match self.armcat(id) {
             Some(ArmorSlot::Suit) => self.suit_simple_name(id),
-            Some(ArmorSlot::Shield) => self.shield_simple_name(id),
+            Some(ArmorSlot::Shield) => self.shield_simple_name(id, dknown),
             Some(ArmorSlot::Helmet) => self.helm_simple_name(id),
-            Some(ArmorSlot::Gloves) => self.gloves_simple_name(Some(id)),
-            Some(ArmorSlot::Boots) => self.boots_simple_name(id),
-            Some(ArmorSlot::Cloak) => self.cloak_simple_name(Some(id)),
+            Some(ArmorSlot::Gloves) => self.gloves_name(Some(id), dknown),
+            Some(ArmorSlot::Boots) => self.boots_simple_name(id, dknown),
+            Some(ArmorSlot::Cloak) => self.cloak_name(Some(id), dknown),
             Some(ArmorSlot::Shirt) | None => "shirt",
         }
     }
 
-    /// The object's name in the hero's language (C `xname` without
-    /// identification): "pair of" boots, gloves and lenses, "set of"
-    /// dragon scales.
-    // C: objnam.c xname
+    /// C `xname(obj)`: the object's name as the hero knows it.
     pub(crate) fn xname(&self, id: ItemId) -> String {
-        let name = self.arena.items.get(id).map_or("", |i| i.name.as_str());
-        let name = t_item(name, self.locale);
-        if self.locale != Locale::En {
-            return name;
-        }
-        // not modelled: unidentified appearances, dknown and known (M4)
-        let scales = self
-            .otyp(id)
-            .is_some_and(|k| (K::GRAY_DRAGON_SCALES..=K::YELLOW_DRAGON_SCALES).contains(&k));
-        let pair = self.otyp(id) == Some(K::LENSES)
-            || matches!(self.armcat(id), Some(ArmorSlot::Boots | ArmorSlot::Gloves));
-        match (scales, pair) {
-            (true, _) => format!("set of {name}"),
-            (_, true) => format!("pair of {name}"),
-            _ => name,
-        }
+        objnam::xname(&self.obj_view(id), self.locale)
     }
 
     /// C `an(xname(obj))`.
@@ -222,12 +231,10 @@ impl SimulationWorld {
         }
     }
 
-    /// C `doname(obj)`: `an(xname)` and the phrase of its slot.
-    // C: objnam.c doname
+    /// C `doname(obj)`: the whole name, with what the hero knows of its
+    /// blessing, enchantment and state, and the phrase of its slot.
     pub(crate) fn doname(&self, id: ItemId) -> String {
-        // not modelled: the BUC, enchantment and charges a known object shows (M4)
-        let phrase = Messages::worn_phrase(self.slot_phrase(id), 1, self.locale);
-        self.an_xname(id) + &phrase
+        objnam::doname(&self.obj_view(id), self.locale)
     }
 
     /// `doname`'s phrase for the slot `id` fills: a ring's hand; armor

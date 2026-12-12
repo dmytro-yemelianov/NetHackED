@@ -5,7 +5,7 @@
 //! tty top line (`win/tty/topl.c`). Which page a frontend shows, and when it
 //! waits for a key at `--More--`, is frontend state and stays out of here.
 
-use nethacked_i18n::{t, Messages, ObjName};
+use nethacked_i18n::{objnam::ObjView, t, Messages};
 use nethacked_sim::GameEvent;
 use nethacked_types::{DoorState, Locale};
 use std::collections::VecDeque;
@@ -59,11 +59,7 @@ struct Around<'e> {
 fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String> {
     let is =
         |line: Option<&str>, template: String| line.is_some_and(|l| matches_template(l, &template));
-    let missile = ObjName {
-        name: SENT_A,
-        quan: 1,
-        spe: None,
-    };
+    let missile = &ObjView::plain(SENT_A, 1);
     match ev {
         GameEvent::LogMessage { text } => Some(text.clone()),
         GameEvent::AttackLanded { damage, lethal, .. } => {

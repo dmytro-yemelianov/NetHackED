@@ -195,9 +195,9 @@ fn takeoffall_menus_with_three_items() {
         ("Weapons", ""),
         ("a +0 long sword (weapon in right hand)", "a)"),
         ("Armor", ""),
-        ("a +0 small shield (being worn)", "b["),
+        ("an uncursed +0 small shield (being worn)", "b["),
         ("Rings", ""),
-        ("a ring of adornment (on left hand)", "c="),
+        ("an uncursed +0 ring of adornment (on left hand)", "c="),
     ];
     let want: Vec<_> = want
         .iter()
@@ -273,7 +273,7 @@ fn see_worn_commands_print_cs_lines() {
     let lines = told(s.command(Command::SeeWeapon, &[]));
     assert_eq!(lines, ["a - a +1 spear (weapon in right hand)."]);
     let lines = told(s.command(Command::SeeArmor, &[]));
-    assert_eq!(lines, ["c - a +3 small shield (being worn)."]);
+    assert_eq!(lines, ["c - an uncursed +3 small shield (being worn)."]);
     let p = ask(s.command(Command::SeeAll, &[]));
     assert_eq!(p.id, "display_inventory:seeall");
     let want = [
@@ -282,7 +282,7 @@ fn see_worn_commands_print_cs_lines() {
         "a - a +1 spear (weapon in right hand)",
         "b - a +0 dagger (alternate weapon; not wielded)",
         "Worn Armor",
-        "c - a +3 small shield (being worn)",
+        "c - an uncursed +3 small shield (being worn)",
     ];
     assert_eq!(page(p), want);
     assert!(told(s.command(Command::SeeAll, &[Answer::Cancel])).is_empty());
@@ -298,15 +298,15 @@ fn two_rings_and_bare_hands_show_as_c_sorts_them() {
     let want = [
         "Inventory in use",
         "Rings",
-        "b - a ring of protection (on right hand)",
-        "a - a ring of adornment (on left hand)",
+        "b - an uncursed +0 ring of protection (on right hand)",
+        "a - an uncursed +0 ring of adornment (on left hand)",
     ];
     assert_eq!(page(ask(s.command(Command::SeeRings, &[]))), want);
     let want = [
         "Inventory in use",
         "Accessories",
-        "b - a ring of protection (on right hand)",
-        "a - a ring of adornment (on left hand)",
+        "b - an uncursed +0 ring of protection (on right hand)",
+        "a - an uncursed +0 ring of adornment (on left hand)",
         "Wielded/Readied Weapons",
         "- - gloved hands (no weapon)",
         "Worn Armor",
@@ -315,7 +315,10 @@ fn two_rings_and_bare_hands_show_as_c_sorts_them() {
     // add "pair of" yet (report A1A2.md).
     let lines = page(ask(s.command(Command::SeeAll, &[])));
     assert_eq!(lines[..7], want);
-    assert!(lines[7].starts_with("c - a +0 ") && lines[7].ends_with("gloves (being worn)"));
+    assert_eq!(
+        lines[7],
+        "c - an uncursed +0 pair of leather gloves (being worn)"
+    );
     let lines = told(s.command(Command::SeeWeapon, &[]));
     assert_eq!(lines, ["You are empty handed."]);
 }

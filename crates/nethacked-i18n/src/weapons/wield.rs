@@ -3,8 +3,9 @@
 
 use nethacked_types::Locale;
 
-use super::objnam::{aobjnam, otense, xname, yname2, yobjnam2, ObjName};
-use crate::{makeplural, t_item, Messages};
+use super::objnam::{aobjnam, otense, yname2, yobjnam2};
+use crate::objnam::{doname, xname, ObjView, WornPhrase};
+use crate::{makeplural, Messages};
 
 impl Messages {
     /// C `ready_weapon` (wield.c:178) and `doquiver_core` (wield.c:672):
@@ -37,7 +38,7 @@ impl Messages {
     /// C `ready_weapon` (wield.c:203): "The long sword welds itself to your
     /// dominant right hand!", "The 3 daggers weld themselves to your
     /// dominant right hand!"; a two-hander welds to "your hands".
-    pub fn welds_itself(o: ObjName<'_>, bimanual: bool, locale: Locale) -> String {
+    pub fn welds_itself(o: &ObjView, bimanual: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let the = if xname(o, locale).starts_with("The ") {
@@ -67,7 +68,7 @@ impl Messages {
     }
 
     /// C `weldmsg` (wield.c:1072): "Your long sword is welded to your hand!".
-    pub fn welded_to_hand(o: ObjName<'_>, bimanual: bool, locale: Locale) -> String {
+    pub fn welded_to_hand(o: &ObjView, bimanual: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let hand = if bimanual { "hands" } else { "hand" };
@@ -187,7 +188,7 @@ impl Messages {
 
     /// C `can_twoweapon` (wield.c:782): "Your bow isn't a suitable primary
     /// weapon."
-    pub fn not_suitable_weapon(o: ObjName<'_>, primary: bool, locale: Locale) -> String {
+    pub fn not_suitable_weapon(o: &ObjView, primary: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let is = if o.quan != 1 { "aren't" } else { "isn't a" };
@@ -207,7 +208,7 @@ impl Messages {
     }
 
     /// C `can_twoweapon` (wield.c:788).
-    pub fn not_one_handed(o: ObjName<'_>, locale: Locale) -> String {
+    pub fn not_one_handed(o: &ObjView, locale: Locale) -> String {
         match locale {
             Locale::En => format!("{} isn't one-handed.", yname2(o, locale)),
             Locale::Uk => format!("{} — не одноручна зброя.", yname2(o, locale)),
@@ -223,7 +224,7 @@ impl Messages {
     }
 
     /// C `can_twoweapon` (wield.c:792).
-    pub fn resists_held_second(o: ObjName<'_>, locale: Locale) -> String {
+    pub fn resists_held_second(o: &ObjView, locale: Locale) -> String {
         match locale {
             Locale::En => format!(
                 "{} being held second to another weapon!",
@@ -235,7 +236,7 @@ impl Messages {
 
     /// C `drop_uswapwep` (wield.c:821-829): `cursed`, and `twoweap` for a
     /// cursed one.
-    pub fn uswapwep_drops(o: ObjName<'_>, cursed: bool, twoweap: bool, locale: Locale) -> String {
+    pub fn uswapwep_drops(o: &ObjView, cursed: bool, twoweap: bool, locale: Locale) -> String {
         match (locale, cursed, twoweap) {
             (Locale::En, false, _) => {
                 format!("{} from your left hand!", yobjnam2(o, "slip", locale))
@@ -251,10 +252,9 @@ impl Messages {
                     aobjnam(o, locale)
                 )
             }
-            (Locale::Uk, _, true) if cursed => format!(
-                "Ваша ліва рука сіпається й випускає {}!",
-                t_item(o.name, locale)
-            ),
+            (Locale::Uk, _, true) if cursed => {
+                format!("Ваша ліва рука сіпається й випускає {}!", xname(o, locale))
+            }
             (Locale::Uk, _, _) => format!("{} випадає з вашої лівої руки!", yname2(o, locale)),
         }
     }
@@ -313,7 +313,7 @@ impl Messages {
     /// wearing it."
     pub fn cant_tool_while_wearing(
         verb: &str,
-        o: ObjName<'_>,
+        o: &ObjView,
         more_than_1: bool,
         locale: Locale,
     ) -> String {
@@ -334,7 +334,7 @@ impl Messages {
 
     /// C `wield_tool` (wield.c:711): "Since your weapon is welded to your
     /// hand, you cannot apply that pick-axe."
-    pub fn tool_weapon_welded(hands: bool, verb: &str, o: ObjName<'_>, locale: Locale) -> String {
+    pub fn tool_weapon_welded(hands: bool, verb: &str, o: &ObjView, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let hand = if hands { "hands" } else { "hand" };
@@ -372,8 +372,8 @@ impl Messages {
     }
 
     /// C `wield_tool` (wield.c:744): "You now wield a pick-axe."
-    pub fn now_wield(o: ObjName<'_>, w: super::WornPhrase, locale: Locale) -> String {
-        let name = super::objnam::doname(o, w, locale);
+    pub fn now_wield(o: &ObjView, w: WornPhrase, locale: Locale) -> String {
+        let name = doname(&o.worn_as(w), locale);
         match locale {
             Locale::En => format!("You now wield {name}."),
             Locale::Uk => format!("Тепер ви тримаєте {name}."),

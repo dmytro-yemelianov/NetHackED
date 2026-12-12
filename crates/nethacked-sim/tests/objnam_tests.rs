@@ -1,8 +1,11 @@
 //! The names of the objects of a world (C `objnam.c`): the view the
 //! simulation collects and what naming changes.
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
-use nethacked_data::{create_item_record, ItemKindId as K, ObjIdx};
-use nethacked_sim::{Buc, SimulationWorld};
+use nethacked_data::{create_item_record, objclass, ItemKindId as K, ObjIdx, WornMask};
+use nethacked_i18n::objnam;
+use nethacked_sim::oracle::{self, TraceEvent};
+use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld};
+use nethacked_types::{Direction, Locale};
 
 fn world() -> SimulationWorld {
     SimulationWorld::new_with_seed(9)
@@ -10,8 +13,13 @@ fn world() -> SimulationWorld {
 
 /// An object the hero has not looked at, of a type nobody knows.
 fn unknown(sim: &mut SimulationWorld, kind: K) -> ItemId {
-    let id = known(sim, kind);
     sim.set_oc_name_known(kind, false);
+    unknown_object(sim, kind)
+}
+
+/// An object the hero has not looked at.
+fn unknown_object(sim: &mut SimulationWorld, kind: K) -> ItemId {
+    let id = known(sim, kind);
     let o = &mut sim.arena.items[id].obj;
     (o.known, o.dknown, o.bknown) = (false, false, false);
     (o.rknown, o.cknown, o.lknown) = (false, false, false);
@@ -147,6 +155,203 @@ fn artifacts_and_monsters_of_objects() {
     let corpse = known(&mut sim, K::CORPSE);
     sim.arena.items[corpse].corpse_species = Some(CorpseSpecies::Vanilla("NEWT".into()));
     assert_eq!(sim.xname_observe(corpse), "corpse");
+}
+
+/// Gives `kind` the `look` that a trace's game shows, and its old look to
+/// the type that had it.
+fn set_look(sim: &mut SimulationWorld, kind: K, look: &str) {
+    let idx = kind.obj_index();
+    // the spare labels of the scrolls are rows without a kind
+    let mut rows = (0..ObjIdx::COUNT as u16).map(ObjIdx);
+    let same = |i: &ObjIdx| objclass(*i).class == objclass(idx).class;
+    let other = rows.find(|i| same(i) && sim.oc_descr_at(*i) == Some(look));
+    let other = other.expect(look);
+    let (a, b) = (sim.oc_descr_idx_at(idx), sim.oc_descr_idx_at(other));
+    sim.set_oc_descr_idx_at(idx, b);
+    sim.set_oc_descr_idx_at(other, a);
+}
+
+/// The pack of `names-pack.lua`, in the menus' order: kind, quantity, spe,
+/// blessing, and the look of a type the hero does not know.
+const PACK: &[(K, u32, i8, Buc, Option<&str>)] = &[
+    (
+        K::AMULET_OF_LIFE_SAVING,
+        1,
+        0,
+        Buc::Blessed,
+        Some("triangular"),
+    ),
+    (K::DAGGER, 1, 1, Buc::Uncursed, None),
+    (K::DAGGER, 2, -1, Buc::Uncursed, None),
+    (K::DART, 3, 2, Buc::Blessed, None),
+    (K::LONG_SWORD, 1, 1, Buc::Blessed, None),
+    (K::DWARVISH_IRON_HELM, 1, -1, Buc::Cursed, None),
+    (K::KICKING_BOOTS, 1, 0, Buc::Uncursed, Some("jungle boots")),
+    (
+        K::CLOAK_OF_PROTECTION,
+        1,
+        0,
+        Buc::Uncursed,
+        Some("tattered cape"),
+    ),
+    (K::FOOD_RATION, 3, 0, Buc::Uncursed, None),
+    (K::TIN, 1, 1, Buc::Uncursed, None),
+    (K::EGG, 1, 0, Buc::Uncursed, None),
+    (K::CORPSE, 1, 0, Buc::Uncursed, None),
+    (K::FORTUNE_COOKIE, 1, 0, Buc::Uncursed, None),
+    (K::CREAM_PIE, 1, 0, Buc::Uncursed, None),
+    (
+        K::SCR_IDENTIFY,
+        2,
+        0,
+        Buc::Blessed,
+        Some("STRC PRST SKRZ KRK"),
+    ),
+    (K::SCR_TELEPORTATION, 1, 0, Buc::Cursed, Some("KIRJE")),
+    (K::SPE_FORCE_BOLT, 1, 0, Buc::Uncursed, Some("light green")),
+    (K::POT_HEALING, 1, 0, Buc::Blessed, Some("ruby")),
+    (K::POT_WATER, 3, 0, Buc::Uncursed, Some("clear")),
+    (K::POT_SLEEPING, 1, 0, Buc::Uncursed, Some("bubbly")),
+    (K::RIN_PROTECTION, 1, 1, Buc::Uncursed, Some("brass")),
+    (K::RIN_FREE_ACTION, 1, 0, Buc::Uncursed, Some("ruby")),
+    (K::WAN_STRIKING, 1, 7, Buc::Uncursed, Some("zinc")),
+    (K::WAN_DIGGING, 1, 6, Buc::Blessed, Some("maple")),
+    (K::OIL_LAMP, 1, 1, Buc::Uncursed, Some("lamp")),
+    (K::WAX_CANDLE, 2, 0, Buc::Uncursed, Some("candle")),
+    (K::MAGIC_MARKER, 1, 55, Buc::Uncursed, None),
+    (K::BAG_OF_HOLDING, 1, 0, Buc::Uncursed, Some("bag")),
+    (K::SACK, 1, 0, Buc::Uncursed, Some("bag")),
+    (K::FIGURINE, 1, 0, Buc::Uncursed, None),
+    (K::LEASH, 1, 0, Buc::Uncursed, None),
+    (K::TOWEL, 1, 0, Buc::Uncursed, None),
+    (K::RUBY, 1, 0, Buc::Uncursed, Some("red")),
+    (K::WORTHLESS_BLUE_GLASS, 1, 0, Buc::Uncursed, Some("blue")),
+    (K::TOUCHSTONE, 1, 0, Buc::Uncursed, Some("gray")),
+    (K::STATUE, 1, 0, Buc::Uncursed, None),
+    (K::BOULDER, 1, 0, Buc::Uncursed, None),
+];
+
+#[test]
+fn names_pack_replays_the_trace() {
+    let t = oracle::load("names-pack");
+    let counted = |m: &String| {
+        let word = m.split(' ').next().unwrap();
+        word == "a" || word == "an" || word.parse::<u32>().is_ok()
+    };
+    let rows = t.events.iter().filter_map(|e| match e {
+        TraceEvent::Menu(m) => Some(m.trim().to_string()),
+        _ => None,
+    });
+    let rows: Vec<String> = rows.filter(counted).collect();
+    assert_eq!(rows.len(), 2 * PACK.len(), "the i menu, then the ^I menu");
+    let (seen, identified) = rows.split_at(PACK.len());
+
+    let mut sim = world();
+    for (kind, _, _, _, look) in PACK {
+        if let Some(look) = look {
+            sim.set_oc_name_known(*kind, false);
+            // a bag's look is every bag's
+            if sim.oc_descr(*kind) != Some(look) {
+                set_look(&mut sim, *kind, look);
+            }
+        }
+    }
+    let name_of = |pm: &str| Some(CorpseSpecies::Vanilla(pm.into()));
+    for (i, (kind, quan, spe, buc, _)) in PACK.iter().enumerate() {
+        let id = unknown_object(&mut sim, *kind);
+        let item = &mut sim.arena.items[id];
+        (item.quantity, item.enchantment, item.buc) = (*quan, *spe, *buc);
+        item.erosion = u8::from(*kind == K::DWARVISH_IRON_HELM);
+        match *kind {
+            K::CORPSE => item.corpse_species = name_of("KOBOLD"),
+            K::FIGURINE => item.obj.corpsenm = name_of("JACKAL"),
+            K::STATUE => item.obj.corpsenm = name_of("GNOME"),
+            _ => {}
+        }
+        let mut view = sim.obj_view(id);
+        // not modelled: a lamp that burns (M7); the view can show it
+        view.lit = *kind == K::OIL_LAMP;
+        assert_eq!(objnam::doname(&view, Locale::En), seen[i]);
+        view.override_id = true;
+        assert_eq!(objnam::doname(&view, Locale::En), identified[i]);
+    }
+}
+
+#[test]
+fn doname_observes_as_c() {
+    let mut sim = world();
+    let wand = unknown(&mut sim, K::WAN_STRIKING);
+    let look = sim.oc_descr(K::WAN_STRIKING).unwrap();
+    let an = nethacked_i18n::an(look);
+    assert_eq!(sim.doname_observe(wand), format!("{an} wand"));
+    let o = &sim.arena.items[wand].obj;
+    assert!(!o.known && !o.bknown, "a look tells no more");
+}
+
+#[test]
+fn garment_names_read_the_look() {
+    // C: gloves_simple_name, boots_simple_name, shield_simple_name and
+    // cloak_simple_name, seen through "called" (objnam.c:733).
+    let mut sim = world();
+    set_look(&mut sim, K::GAUNTLETS_OF_POWER, "riding gloves");
+    let mut called = |kind: K| {
+        let id = unknown(&mut sim, kind);
+        sim.set_oc_uname(kind, Some("foo".into()));
+        sim.xname_observe(id)
+    };
+    assert_eq!(called(K::GAUNTLETS_OF_POWER), "pair of gloves called foo");
+    assert_eq!(called(K::LOW_BOOTS), "pair of shoes called foo");
+    assert_eq!(called(K::KICKING_BOOTS), "pair of boots called foo");
+    assert_eq!(called(K::ALCHEMY_SMOCK), "apron called foo");
+    assert_eq!(called(K::SHIELD_OF_REFLECTION), "silver shield called foo");
+    assert_eq!(called(K::HELM_OF_BRILLIANCE), "helm called foo");
+}
+
+fn lines(events: &[GameEvent]) -> Vec<String> {
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    events.iter().filter_map(line).collect()
+}
+
+#[test]
+fn wield_and_throw_lines_show_the_look() {
+    // Review Focus 1: no line tells the true name of what is not known.
+    let mut sim = world();
+    sim.set_locale(Locale::En);
+    let pid = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == pid);
+    sim.setworn(None, nethacked_sim::ALL_WORN);
+    let ring = unknown(&mut sim, K::RIN_FREE_ACTION);
+    let wand = unknown(&mut sim, K::WAN_DIGGING);
+    set_look(&mut sim, K::RIN_FREE_ACTION, "ruby");
+    set_look(&mut sim, K::WAN_DIGGING, "maple");
+    let index = |sim: &SimulationWorld, id| {
+        let carried = sim.arena.items_carried_by(pid);
+        carried.iter().position(|c| *c == id).unwrap()
+    };
+    let i = index(&sim, ring);
+    let said = lines(&sim.step_player_action(ActionAst::Wield(i)));
+    let line = said.iter().find(|l| l.contains("ruby")).unwrap();
+    assert!(line.ends_with(" - a ruby ring (wielded)."), "{line}");
+    let up = |item| ActionAst::Throw {
+        item,
+        count: None,
+        shotlimit: None,
+        dir: Some(Direction::Up),
+    };
+    // rn2(5) = 1: it hits the ceiling
+    sim.attach_raw(vec![81; 4096]);
+    let i = index(&sim, wand);
+    let said = lines(&sim.step_player_action(up(i)));
+    sim.attach_raw(Vec::new());
+    assert_eq!(
+        said[0],
+        "A maple wand hits the ceiling, then falls back on top of your head."
+    );
+    assert!(said.iter().all(|l| !l.contains("digging")), "{said:?}");
+    assert!(!sim.owornmask(wand).intersects(WornMask::W_WEP));
 }
 
 // not modelled: the Priest role (M7): the Cleric's bknown of objnam.c:629 has

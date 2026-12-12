@@ -25,6 +25,9 @@ impl SimulationWorld {
     pub fn obj_view(&self, id: ItemId) -> ObjView {
         let mut view = self.obj_view_unobserved(id);
         view.dknown |= self.observes();
+        if view.typ.class == ItemClass::Armor {
+            view.armor_simple = self.armor_name(id, view.dknown);
+        }
         view
     }
 
@@ -44,7 +47,7 @@ impl SimulationWorld {
         ObjView {
             monster: self.corpsenm(item).map(mon_view),
             armor_simple: match item.class {
-                ItemClass::Armor => self.armor_simple_name(id),
+                ItemClass::Armor => self.armor_name(id, item.obj.dknown),
                 _ => "armor",
             },
             quan: item.quantity,
@@ -75,6 +78,13 @@ impl SimulationWorld {
             locked: item.locked,
             trapped: item.trapped,
             recharged: item.recharged,
+            // not modelled: candles that burn down (obj->age) and lit
+            // lamps (M7)
+            partly_used: false,
+            lit: false,
+            worn: self.slot_phrase(id),
+            slippery: self.worn_in(ArmorSlot::Gloves) == Some(id)
+                && self.uprop(Prop::Glib).intrinsic != 0,
             // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
             contents: self.arena.items_in_container(id).len() as u32,
             identified: !self.view_not_identified(item, &typ, otyp),
@@ -102,10 +112,24 @@ impl SimulationWorld {
         }
     }
 
+    /// C `objects[obj->otyp]` of an object, as the naming functions read it.
+    pub(crate) fn obj_type_view(&self, id: ItemId) -> TypeView {
+        match self.arena.items.get(id) {
+            Some(item) => self.item_type_view(item, self.base_def(item)),
+            None => TypeView::default(),
+        }
+    }
+
     fn item_type_view(&self, item: &ItemRecord, def: Option<&ItemDef>) -> TypeView {
         // a corpse the engine keeps by name only
         let corpse = item.is_corpse().then(|| self.ruleset.item_by_id(K::CORPSE));
-        if let Some(idx) = corpse.flatten().or(def).and_then(|d| self.obj_index_of(d)) {
+        let idx = corpse
+            .flatten()
+            .or(def)
+            .and_then(|d| self.obj_index_of(d))
+            // a pack item the game did not start with has no class row
+            .filter(|idx| idx.index() < self.objects.len());
+        if let Some(idx) = idx {
             return self.type_view(idx);
         }
         TypeView {

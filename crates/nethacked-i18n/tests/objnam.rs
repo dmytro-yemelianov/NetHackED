@@ -2,8 +2,8 @@
 //! state of knowledge. The English is C's, branch by branch; the rows that
 //! `tests/oracle/traces/names-pack.trace` shows are the trace's.
 use nethacked_i18n::objnam::{
-    fruitname, obj_typename, simple_typename, the_unique_obj, xname, MonView, ObjKind, ObjView,
-    TypeView,
+    doname, doname2, doname_vague_quan, erosion_matters, fruitname, obj_typename, simple_typename,
+    the_unique_obj, xname, Damageable, MonView, ObjKind, ObjView, TypeView, WornPhrase,
 };
 use nethacked_types::{Buc, ItemClass as C, Locale};
 
@@ -497,4 +497,439 @@ fn a_plain_view_is_its_name() {
     let o = ObjView::plain("silver spear", 1);
     assert_eq!(en(&o), "silver spear");
     assert_eq!(en(&ObjView::plain("dagger", 3)), "daggers");
+}
+
+/// `doname` of a known object of C's name `actual`, changed by `f`.
+fn full(class: C, kind: ObjKind, actual: &str, f: impl FnOnce(&mut ObjView)) -> String {
+    let mut o = view(&typ(class, kind, actual, ""), K::Known);
+    f(&mut o);
+    doname(&o, Locale::En)
+}
+
+const IRON: Damageable = Damageable {
+    rustprone: true,
+    corrodeable: true,
+    flammable: false,
+    rottable: false,
+    crackable: false,
+};
+
+#[test]
+fn doname_prefixes_stand_in_cs_order() {
+    use ObjKind as O;
+    let sword = |f: fn(&mut ObjView)| full(C::Weapon, O::Plain, "long sword", f);
+    assert_eq!(
+        sword(|o| {
+            (o.typ.charged, o.buc, o.greased) = (true, Buc::Blessed, true);
+            (o.damageable, o.oeroded, o.oeroded2) = (IRON, 1, 3);
+            (o.erodeproof, o.spe) = (true, -2);
+        }),
+        "a blessed greased rusty thoroughly corroded rustproof -2 long sword"
+    );
+    let arrow = |f: fn(&mut ObjView)| full(C::Weapon, O::Plain, "arrow", f);
+    // xname's "poisoned arrow" is doname's "poisoned +0 arrow"
+    assert_eq!(
+        arrow(|o| (o.poisoned, o.typ.charged) = (true, true)),
+        "a poisoned +0 arrow"
+    );
+    assert_eq!(
+        arrow(|o| {
+            (o.poisoned, o.quan, o.buc) = (true, 7, Buc::Cursed);
+        }),
+        "7 cursed poisoned +0 arrows"
+    );
+    let chest = |f: fn(&mut ObjView)| full(C::Tool, O::Box, "chest", f);
+    assert_eq!(chest(|_| {}), "an empty uncursed unlocked chest");
+    assert_eq!(
+        chest(|o| {
+            (o.locked, o.trapped, o.tknown, o.contents) = (true, true, true, 1);
+            o.greased = true;
+        }),
+        "an uncursed trapped locked greased chest containing 1 item"
+    );
+    assert_eq!(
+        chest(|o| {
+            (o.locked, o.broken, o.trapped) = (true, true, true);
+            (o.bknown, o.contents) = (false, 12);
+        }),
+        "a broken chest containing 12 items"
+    );
+    assert_eq!(
+        chest(|o| (o.bknown, o.lknown, o.cknown) = (false, false, false)),
+        "a chest"
+    );
+    // a statue holds things; a figurine does not
+    let statue = |o: &mut ObjView| o.monster = mon("gnome");
+    let name = full(C::Rock, O::Statue, "statue", statue);
+    assert_eq!(name, "an empty uncursed statue of a gnome");
+}
+
+#[test]
+fn empty_tricks_and_horns_are_not_containers() {
+    for (kind, actual) in [
+        (ObjKind::BagOfTricks, "bag of tricks"),
+        (ObjKind::HornOfPlenty, "horn of plenty"),
+    ] {
+        let name = |known, spe| {
+            full(C::Tool, kind, actual, |o| {
+                (o.typ.charged, o.bknown) = (true, false);
+                (o.known, o.spe) = (known, spe);
+            })
+        };
+        // the number of charges says it better than "empty"
+        assert_eq!(name(true, 0), format!("a {actual} (0:0)"));
+        assert_eq!(name(false, 0), format!("an empty {actual}"));
+        assert_eq!(name(false, 4), format!("a {actual}"));
+    }
+}
+
+#[test]
+fn articles_and_counts() {
+    use ObjKind as O;
+    let axe = |f: fn(&mut ObjView)| {
+        full(C::Weapon, O::Plain, "axe", |o| {
+            (o.known, o.bknown) = (false, false);
+            f(o);
+        })
+    };
+    assert_eq!(axe(|_| {}), "an axe");
+    assert_eq!(axe(|o| o.quan = 3), "3 axes");
+    assert_eq!(axe(|o| o.spe = 4), "an axe");
+    let amulet = |f: fn(&mut ObjView)| {
+        let name = "Amulet of Yendor";
+        full(C::Amulet, O::AmuletOfYendor, name, |o| {
+            (o.typ.descr, o.typ.unique) = (Some(name.into()), true);
+            f(o);
+        })
+    };
+    assert_eq!(amulet(|_| {}), "the Amulet of Yendor");
+    assert_eq!(
+        amulet(|o| o.buc = Buc::Cursed),
+        "the cursed Amulet of Yendor"
+    );
+    let excalibur = full(C::Weapon, O::Plain, "long sword", |o| {
+        (o.oname, o.artifact) = (Some("Excalibur".into()), true);
+        (o.typ.charged, o.spe) = (true, 3);
+    });
+    assert_eq!(excalibur, "the +3 Excalibur");
+
+    let mut far = view(&typ(C::Weapon, O::Plain, "dagger", ""), K::Unseen);
+    (far.known, far.bknown, far.quan) = (false, false, 5);
+    assert_eq!(doname_vague_quan(&far, Locale::En), "some daggers");
+    assert_eq!(doname(&far, Locale::En), "5 daggers");
+    far.dknown = true;
+    assert_eq!(doname_vague_quan(&far, Locale::En), "5 daggers");
+    assert_eq!(doname2(&far.singular(), Locale::En), "A dagger");
+}
+
+#[test]
+fn uncursed_only_where_c_shows_it() {
+    // C: the implicit_uncursed test, objnam.c:1328
+    use ObjKind as O;
+    let name = |class, kind, known, charged| {
+        full(class, kind, "thing", |o| {
+            (o.known, o.typ.charged) = (known, charged);
+        })
+    };
+    let says = |s: String| s.starts_with("an uncursed ");
+    // the charges or the enchantment of a known object say it
+    assert!(!says(name(C::Weapon, O::Plain, true, true)));
+    assert!(!says(name(C::Wand, O::Plain, true, true)));
+    assert!(!says(name(C::Tool, O::Plain, true, true)));
+    // unknown, or nothing to show
+    assert!(says(name(C::Weapon, O::Plain, false, true)));
+    assert!(says(name(C::Wand, O::Plain, false, true)));
+    assert!(says(name(C::Food, O::Plain, true, false)));
+    // armor and rings always
+    assert!(says(name(C::Armor, O::Plain, true, true)));
+    assert!(says(name(C::Ring, O::Plain, true, true)));
+    // never: mail, both amulets and coins
+    assert!(!says(name(C::Scroll, O::Mail, false, false)));
+    assert!(!says(name(C::Amulet, O::AmuletOfYendor, false, false)));
+    assert!(!says(name(C::Amulet, O::FakeAmuletOfYendor, false, false)));
+    assert!(!says(name(C::Coin, O::Plain, false, false)));
+    // a Cleric knows that what is not marked is uncursed
+    let ration = |f: fn(&mut ObjView)| full(C::Food, O::Plain, "food ration", f);
+    assert_eq!(ration(|o| o.cleric = true), "a food ration");
+    assert_eq!(
+        ration(|o| (o.cleric, o.buc) = (true, Buc::Cursed)),
+        "a cursed food ration"
+    );
+    assert_eq!(ration(|o| o.bknown = false), "a food ration");
+    // holy water says its blessing; clear potions do not
+    let water = |k, buc| {
+        let mut o = view(&typ(C::Potion, O::Water, "water", "clear"), k);
+        o.buc = buc;
+        doname(&o, Locale::En)
+    };
+    assert_eq!(water(K::Known, Buc::Blessed), "a potion of holy water");
+    assert_eq!(
+        water(K::Known, Buc::Uncursed),
+        "an uncursed potion of water"
+    );
+    assert_eq!(water(K::Look, Buc::Blessed), "a blessed clear potion");
+}
+
+#[test]
+fn enchantment_hidden_until_known() {
+    use ObjKind as O;
+    let name = |class, known, weptool| {
+        full(class, O::Plain, "thing", |o| {
+            (o.known, o.weptool, o.bknown) = (known, weptool, false);
+            (o.typ.charged, o.spe) = (true, 2);
+        })
+    };
+    for class in [C::Weapon, C::Armor] {
+        assert_eq!(name(class, true, false), "a +2 thing");
+        assert_eq!(name(class, false, false), "a thing");
+    }
+    assert_eq!(name(C::Ring, true, false), "a +2 ring of thing");
+    assert_eq!(name(C::Ring, false, false), "a ring of thing");
+    assert_eq!(name(C::Tool, true, true), "a +2 thing", "a pick-axe");
+    // a ring without charges shows no number
+    let ring = full(C::Ring, O::Plain, "hunger", |o| o.spe = 2);
+    assert_eq!(ring, "an uncursed ring of hunger");
+    let meat = full(C::Food, O::MeatRing, "meat ring", |o| {
+        o.worn = WornPhrase::OnHand { left: true };
+    });
+    assert_eq!(meat, "an uncursed meat ring (on left hand)");
+}
+
+#[test]
+fn wand_charges_when_known() {
+    let wand = |f: fn(&mut ObjView)| {
+        full(C::Wand, ObjKind::Plain, "sleep", |o| {
+            (o.typ.charged, o.recharged, o.spe) = (true, 1, 5);
+            f(o);
+        })
+    };
+    assert_eq!(wand(|_| {}), "a wand of sleep (1:5)");
+    assert_eq!(wand(|o| o.spe = -1), "a wand of sleep (1:-1)");
+    assert_eq!(wand(|o| o.known = false), "an uncursed wand of sleep");
+    let marker = full(C::Tool, ObjKind::Plain, "magic marker", |o| {
+        (o.typ.charged, o.spe) = (true, 55);
+    });
+    assert_eq!(marker, "a magic marker (0:55)");
+}
+
+#[test]
+fn rusty_and_very_corroded() {
+    let eroded = |d: Damageable, kind, f: fn(&mut ObjView)| {
+        full(C::Armor, kind, "thing", |o| {
+            (o.damageable, o.known, o.bknown) = (d, false, false);
+            f(o);
+        })
+    };
+    let plain = ObjKind::Plain;
+    let of = |f: fn(&mut Damageable)| {
+        let mut d = Damageable::default();
+        f(&mut d);
+        d
+    };
+    let both = |o: &mut ObjView| (o.oeroded, o.oeroded2) = (1, 2);
+    let proof = |o: &mut ObjView| o.erodeproof = true;
+    let rows = [
+        (IRON, "a rusty very corroded thing", "a rustproof thing"),
+        (
+            of(|d| d.corrodeable = true),
+            "a burnt very corroded thing",
+            "a corrodeproof thing",
+        ),
+        (
+            of(|d| (d.flammable, d.rottable) = (true, true)),
+            "a burnt very rotted thing",
+            "a fireproof thing",
+        ),
+        (
+            of(|d| d.crackable = true),
+            "a cracked very rotted thing",
+            "a tempered thing",
+        ),
+        (
+            of(|d| d.rottable = true),
+            "a burnt very rotted thing",
+            "a rotproof thing",
+        ),
+        // nothing can damage it
+        (Damageable::default(), "a thing", "a thing"),
+    ];
+    for (d, worn, safe) in rows {
+        assert_eq!(eroded(d, plain, both), worn);
+        assert_eq!(eroded(d, plain, proof), safe);
+        let unseen = |o: &mut ObjView| (o.erodeproof, o.rknown) = (true, false);
+        assert_eq!(eroded(d, plain, unseen), "a thing");
+    }
+    assert_eq!(
+        eroded(IRON, plain, |o| o.oeroded = 3),
+        "a thoroughly rusty thing"
+    );
+    // a crysknife is never worn, and can be fixed
+    let none = Damageable::default();
+    assert_eq!(eroded(none, ObjKind::Crysknife, both), "a thing");
+    assert_eq!(eroded(none, ObjKind::Crysknife, proof), "a fixed thing");
+    let ball = full(C::Ball, plain, "heavy iron ball", |o| {
+        (o.damageable, o.oeroded) = (IRON, 2);
+    });
+    assert_eq!(ball, "an uncursed very rusty heavy iron ball");
+    let class = |class, weptool| {
+        let mut o = view(&typ(class, plain, "thing", ""), K::Known);
+        o.weptool = weptool;
+        erosion_matters(&o)
+    };
+    assert!(class(C::Tool, true) && class(C::Chain, false) && class(C::Armor, false));
+    assert!(!class(C::Tool, false) && !class(C::Food, false) && !class(C::Wand, false));
+}
+
+#[test]
+fn food_names_what_is_left_and_whose() {
+    let food = |kind, name: &str, f: &dyn Fn(&mut ObjView)| {
+        full(C::Food, kind, name, |o| {
+            o.bknown = false;
+            f(o);
+        })
+    };
+    let corpse = |f: &dyn Fn(&mut ObjView)| food(ObjKind::Corpse, "corpse", f);
+    let newt = |o: &mut ObjView| o.monster = mon("newt");
+    assert_eq!(corpse(&newt), "a newt corpse");
+    assert_eq!(
+        corpse(&|o| {
+            (o.monster, o.eaten) = (mon("acid blob"), true);
+        }),
+        "a partly eaten acid blob corpse"
+    );
+    assert_eq!(
+        corpse(&|o| {
+            (o.monster, o.quan, o.bknown) = (mon("newt"), 3, true);
+        }),
+        "3 uncursed newt corpses"
+    );
+    let named = |pname, unique, name: &str| {
+        Some(MonView {
+            pname,
+            unique,
+            ..mon(name).unwrap()
+        })
+    };
+    assert_eq!(
+        corpse(&|o| {
+            (o.monster, o.bknown, o.buc) = (named(true, true, "Medusa"), true, Buc::Cursed);
+        }),
+        "Medusa's cursed corpse"
+    );
+    assert_eq!(
+        corpse(&|o| {
+            (o.monster, o.eaten) = (named(false, true, "Oracle"), true);
+        }),
+        "the Oracle's partly eaten corpse"
+    );
+    let egg = |f: &dyn Fn(&mut ObjView)| food(ObjKind::Egg, "egg", f);
+    assert_eq!(egg(&newt), "a newt egg");
+    assert_eq!(
+        egg(&|o| (o.monster, o.spe) = (mon("cockatrice"), 1)),
+        "a cockatrice egg (laid by you)"
+    );
+    assert_eq!(
+        egg(&|o| (o.monster, o.known) = (mon("newt"), false)),
+        "an egg"
+    );
+    let ration = food(ObjKind::Plain, "food ration", &|o| o.eaten = true);
+    assert_eq!(ration, "a partly eaten food ration");
+}
+
+#[test]
+fn class_tails_and_slots() {
+    use ObjKind as O;
+    let plain = |class, kind, name, f: fn(&mut ObjView)| {
+        full(class, kind, name, |o| {
+            o.bknown = false;
+            f(o);
+        })
+    };
+    let tool = |kind, name, f| plain(C::Tool, kind, name, f);
+    let rows = [
+        (
+            tool(O::Candelabrum, "Candelabrum of Invocation", |o| o.spe = 1),
+            "a Candelabrum of Invocation (1 of 7 candle attached)",
+        ),
+        (
+            tool(O::Candelabrum, "Candelabrum of Invocation", |o| {
+                (o.spe, o.lit, o.typ.unique) = (7, true, true);
+            }),
+            "the Candelabrum of Invocation (7 of 7 candles, lit)",
+        ),
+        (
+            tool(O::Candle, "wax candle", |o| {
+                (o.partly_used, o.lit) = (true, true);
+            }),
+            "a partly used wax candle (lit)",
+        ),
+        (
+            tool(O::Lamp, "oil lamp", |o| o.lit = true),
+            "an oil lamp (lit)",
+        ),
+        (
+            tool(O::Towel, "towel", |o| o.worn = WornPhrase::BeingWorn),
+            "a towel (being worn)",
+        ),
+        (
+            plain(C::Potion, O::Oil, "oil", |o| o.lit = true),
+            "a potion of oil (lit)",
+        ),
+        (
+            plain(C::Amulet, O::Plain, "amulet of ESP", |o| {
+                o.worn = WornPhrase::BeingWorn;
+            }),
+            "an amulet of ESP (being worn)",
+        ),
+        (
+            plain(C::Armor, O::Gloves, "leather gloves", |o| {
+                (o.worn, o.slippery) = (WornPhrase::BeingWorn, true);
+            }),
+            "a +0 pair of leather gloves (being worn; slippery)",
+        ),
+        (
+            plain(C::Weapon, O::Aklys, "aklys", |o| {
+                o.worn = WornPhrase::InHand {
+                    hands: false,
+                    twoweap: false,
+                    tethered: true,
+                };
+            }),
+            "a +0 aklys (tethered to right hand)",
+        ),
+        (
+            plain(C::Weapon, O::Plain, "dagger", |o| {
+                (o.worn, o.quan) = (WornPhrase::Alternate, 2);
+            }),
+            "2 +0 daggers (alternate weapons; not wielded)",
+        ),
+        (
+            plain(C::Weapon, O::Plain, "arrow", |o| {
+                (o.worn, o.quan) = (WornPhrase::Quiver(1), 9);
+            }),
+            "9 +0 arrows (in quiver)",
+        ),
+    ];
+    for (got, want) in rows {
+        assert_eq!(got, want);
+    }
+}
+
+#[test]
+fn ukrainian_doname_tells_the_same_facts() {
+    let mut o = ObjView::plain("long sword", 1);
+    assert_eq!(doname(&o, Locale::Uk), "довгий меч +0 (непрокляте)");
+    o.typ.charged = true;
+    (o.damageable, o.oeroded, o.oeroded2) = (IRON, 1, 2);
+    (o.buc, o.worn) = (Buc::Cursed, WornPhrase::Wielded);
+    assert_eq!(
+        doname(&o, Locale::Uk),
+        "довгий меч +0 (прокляте, іржаве, дуже роз'їдене) (у руці)"
+    );
+    (o.known, o.bknown, o.oeroded, o.oeroded2) = (false, false, 0, 0);
+    (o.quan, o.worn) = (3, WornPhrase::None);
+    assert_eq!(doname(&o, Locale::Uk), "довгий меч (3 шт.)");
+    let mut wand = view(&typ(C::Wand, ObjKind::Plain, "sleep", "oak"), K::Known);
+    (wand.typ.charged, wand.spe) = (true, 5);
+    assert_eq!(doname(&wand, Locale::Uk), "жезл сну (0:5)");
 }

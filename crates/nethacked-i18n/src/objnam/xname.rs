@@ -7,6 +7,7 @@ use nethacked_types::{Buc, ItemClass, Locale};
 
 use super::view::{MonView, ObjKind, ObjView, TypeView};
 use super::xname_uk::{obj_typename_uk, xname_uk};
+use crate::weapons::ordin;
 use crate::{an, makeplural};
 
 /// C `xname(obj)`: the object as the hero knows it, without article, count,
@@ -44,6 +45,18 @@ fn xname_flags(o: &ObjView) -> String {
         _ => buf.push_str(oname),
     }
     without_the(buf)
+}
+
+/// C `mshot_xname(obj)`: "the 2nd arrow" within a volley (`shot`), else the
+/// name.
+// C: objnam.c mshot_xname
+pub(crate) fn mshot_xname(o: &ObjView, shot: Option<u32>, locale: Locale) -> String {
+    let name = xname(o, locale);
+    match (shot, locale) {
+        (Some(i), Locale::En) => format!("the {i}{} {name}", ordin(i)),
+        (Some(i), Locale::Uk) => format!("{i}-й {name}"),
+        (None, _) => name,
+    }
 }
 
 /// The end of `xname_flags` (objnam.c:1011): a leading "the " goes.

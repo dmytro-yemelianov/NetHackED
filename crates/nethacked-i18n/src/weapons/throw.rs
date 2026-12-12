@@ -3,11 +3,12 @@
 
 use nethacked_types::Locale;
 
-use super::objnam::{doname, otense, xname, ObjName, WornPhrase};
-use crate::{capitalize_first, makeplural, tn, Messages};
+use super::objnam::{cap_the, otense};
+use crate::objnam::{doname2, mshot_xname, xname, ObjView};
+use crate::{capitalize_first, tn, Messages};
 
 /// C `ordin(n)`: "st", "nd", "rd" or "th".
-fn ordin(n: u32) -> &'static str {
+pub(crate) fn ordin(n: u32) -> &'static str {
     let dd = n % 10;
     if dd == 0 || dd > 3 || (n % 100) / 10 == 1 {
         "th"
@@ -31,7 +32,7 @@ pub fn mon_nam(name: &str, article: bool, locale: Locale) -> String {
 }
 
 /// C `Tobjnam(obj, verb)`: "The dagger slips".
-fn tobjnam(o: ObjName<'_>, verb: &str, locale: Locale) -> String {
+fn tobjnam(o: &ObjView, verb: &str, locale: Locale) -> String {
     let name = xname(o, locale);
     match locale {
         Locale::En => format!("The {name} {}", otense(o.quan, verb)),
@@ -39,40 +40,16 @@ fn tobjnam(o: ObjName<'_>, verb: &str, locale: Locale) -> String {
     }
 }
 
-/// C `Doname2(obj)`: "A dagger".
-fn doname2(o: ObjName<'_>, locale: Locale) -> String {
-    capitalize_first(&doname(o, WornPhrase::None, locale))
-}
-
-/// C `mshot_xname(obj)`: "the 2nd arrow" within a volley, else the name.
-fn mshot_xname(o: ObjName<'_>, shot: Option<u32>, locale: Locale) -> String {
-    let name = xname(o, locale);
-    match (shot, locale) {
-        (Some(i), Locale::En) => format!("the {i}{} {name}", ordin(i)),
-        (Some(i), Locale::Uk) => format!("{i}-й {name}"),
-        (None, _) => name,
-    }
-}
-
-/// C `The(str)`: "The dagger", keeping an existing "the ".
-fn the(s: &str) -> String {
-    if let Some(rest) = s.strip_prefix("the ") {
-        format!("The {rest}")
-    } else {
-        format!("The {s}")
-    }
-}
-
 impl Messages {
     /// C `throw_obj` (dothrow.c:245): "You throw 2 daggers.", "You shoot 3
     /// arrows."
-    pub fn you_volley(shoot: bool, n: u32, o: ObjName<'_>, locale: Locale) -> String {
-        let one = ObjName { quan: 1, ..o };
-        let name = if n == 1 {
-            xname(one, locale)
-        } else {
-            makeplural(&xname(one, locale))
+    pub fn you_volley(shoot: bool, n: u32, o: &ObjView, locale: Locale) -> String {
+        // C: (multishot == 1) ? singular(obj, xname) : xname(obj)
+        let volley = ObjView {
+            quan: n,
+            ..o.clone()
         };
+        let name = xname(&volley, locale);
         match locale {
             Locale::En => {
                 let verb = if shoot { "shoot" } else { "throw" };
@@ -164,7 +141,7 @@ impl Messages {
 
     /// C `throwit` (dothrow.c:1530, 1536): "The arrow misfires!", "The
     /// dagger slips as you throw it!"
-    pub fn throw_slips(o: ObjName<'_>, misfire: bool, locale: Locale) -> String {
+    pub fn throw_slips(o: &ObjView, misfire: bool, locale: Locale) -> String {
         match (locale, misfire) {
             (Locale::En, true) => format!("{}!", tobjnam(o, "misfire", locale)),
             (Locale::En, false) => format!("{} as you throw it!", tobjnam(o, "slip", locale)),
@@ -173,7 +150,7 @@ impl Messages {
     }
 
     /// C `throwit` (dothrow.c:1555).
-    pub fn little_stamina(o: ObjName<'_>, locale: Locale) -> String {
+    pub fn little_stamina(o: &ObjView, locale: Locale) -> String {
         match locale {
             Locale::En => format!(
                 "You have so little stamina, the {} drops from your grasp.",
@@ -200,7 +177,7 @@ impl Messages {
 
     /// C `throwit` (dothrow.c:1718, 1770): "The aklys returns to your
     /// hand!", "The boomerang fails to return!"
-    pub fn missile_returns(o: ObjName<'_>, returned: bool, locale: Locale) -> String {
+    pub fn missile_returns(o: &ObjView, returned: bool, locale: Locale) -> String {
         match (locale, returned) {
             (Locale::En, true) => format!("{} to your hand!", tobjnam(o, "return", locale)),
             (Locale::En, false) => format!("{} to return!", tobjnam(o, "fail", locale)),
@@ -212,7 +189,7 @@ impl Messages {
     /// C `throwit` (dothrow.c:1733, 1740): "The aklys returns back to you,
     /// landing at your feet.", "The aklys flies back toward you, hitting
     /// your arm!"
-    pub fn missed_catch(o: ObjName<'_>, hits: bool, levitation: bool, locale: Locale) -> String {
+    pub fn missed_catch(o: &ObjView, hits: bool, levitation: bool, locale: Locale) -> String {
         match (locale, hits) {
             (Locale::En, false) => {
                 let at = if levitation { "beneath" } else { "at" };
@@ -232,7 +209,7 @@ impl Messages {
 
     /// C `throwit` (dothrow.c:1585): "The aklys hits the ceiling and
     /// returns to your hand!"
-    pub fn ceiling_returns(o: ObjName<'_>, locale: Locale) -> String {
+    pub fn ceiling_returns(o: &ObjView, locale: Locale) -> String {
         match locale {
             Locale::En => format!(
                 "{} the ceiling and returns to your hand!",
@@ -258,30 +235,25 @@ impl Messages {
     /// C `hit(mshot_xname(obj), mon, exclam(dmg))` (zap.c:3566): "The
     /// dagger hits the straw golem.", "The 1st arrow hits it!"
     pub fn missile_hits(
-        o: ObjName<'_>,
+        o: &ObjView,
         shot: Option<u32>,
         target: &str,
         force: &str,
         locale: Locale,
     ) -> String {
-        let missile = mshot_xname(ObjName { quan: 1, ..o }, shot, locale);
+        let missile = mshot_xname(&o.singular(), shot, locale);
         match locale {
-            Locale::En => format!("{} hits {target}{force}", the(&missile)),
+            Locale::En => format!("{} hits {target}{force}", cap_the(&missile)),
             Locale::Uk => format!("{} влучає в {target}{force}", capitalize_first(&missile)),
         }
     }
 
     /// C `tmiss` (dothrow.c:1961) and `miss` (zap.c:3573): "The arrow
     /// misses the straw golem."
-    pub fn missile_misses(
-        o: ObjName<'_>,
-        shot: Option<u32>,
-        target: &str,
-        locale: Locale,
-    ) -> String {
-        let missile = mshot_xname(ObjName { quan: 1, ..o }, shot, locale);
+    pub fn missile_misses(o: &ObjView, shot: Option<u32>, target: &str, locale: Locale) -> String {
+        let missile = mshot_xname(&o.singular(), shot, locale);
         match locale {
-            Locale::En => format!("{} misses {target}.", the(&missile)),
+            Locale::En => format!("{} misses {target}.", cap_the(&missile)),
             Locale::Uk => format!("{} не влучає в {target}.", capitalize_first(&missile)),
         }
     }
@@ -291,7 +263,7 @@ impl Messages {
     pub fn boomerang_splinters(
         mon: &str,
         more_than_1: bool,
-        o: ObjName<'_>,
+        o: &ObjView,
         locale: Locale,
     ) -> String {
         let one = if more_than_1 { "one of " } else { "" };
@@ -344,7 +316,7 @@ impl Messages {
     }
 
     /// C `hitfloor` (dothrow.c:639): "A dagger hits the floor."
-    pub fn hits_surface(o: ObjName<'_>, verb: &str, surface: &str, locale: Locale) -> String {
+    pub fn hits_surface(o: &ObjView, verb: &str, surface: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!(
                 "{} {} the {surface}.",
@@ -357,7 +329,7 @@ impl Messages {
 
     /// C `toss_up` (dothrow.c:1284): "A dagger hits the ceiling, then falls
     /// back on top of your head."; `hits` false: "almost hits".
-    pub fn toss_up_falls(o: ObjName<'_>, hits: bool, locale: Locale) -> String {
+    pub fn toss_up_falls(o: &ObjView, hits: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let action = if hits { "hits" } else { "almost hits" };
@@ -374,7 +346,7 @@ impl Messages {
     }
 
     /// C `toss_up` (dothrow.c:1269): "A potion of water hits the ceiling."
-    pub fn toss_up_breaks(o: ObjName<'_>, locale: Locale) -> String {
+    pub fn toss_up_breaks(o: &ObjView, locale: Locale) -> String {
         match locale {
             Locale::En => format!("{} hits the ceiling.", doname2(o, locale)),
             Locale::Uk => format!("{} б'ється об стелю.", doname2(o, locale)),
@@ -463,7 +435,7 @@ pub enum TossUpHead<'a> {
 #[derive(Debug, Clone, Copy)]
 pub enum BreakLine<'a> {
     /// "%s shatter%s%s!": the object, and " into a thousand pieces".
-    Shatter(ObjName<'a>, bool),
+    Shatter(&'a ObjView, bool),
     HearShatter,
     Splat,
     Mess,
@@ -483,11 +455,7 @@ mod tests {
 
     #[test]
     fn missile_lines_read_as_c() {
-        let o = ObjName {
-            name: "arrow",
-            quan: 1,
-            spe: Some(2),
-        };
+        let o = &ObjView::plain("arrow", 1);
         let golem = mon_nam("straw golem", true, Locale::En);
         let hit = Messages::missile_hits(o, Some(1), &golem, "!", Locale::En);
         assert_eq!(hit, "The 1st arrow hits the straw golem!");
@@ -495,5 +463,16 @@ mod tests {
         assert_eq!(miss, "The arrow misses the straw golem.");
         let shoot = Messages::you_volley(true, 2, o, Locale::En);
         assert_eq!(shoot, "You shoot 2 arrows.");
+        let throw = Messages::you_volley(false, 1, o, Locale::En);
+        assert_eq!(throw, "You throw 1 arrow.");
+    }
+
+    #[test]
+    fn ukrainian_volley_has_no_english_plural() {
+        let o = &ObjView::plain("arrow", 7);
+        let one = Messages::you_volley(true, 1, o, Locale::Uk);
+        assert_eq!(one, "Ви стріляєте 1 × стріла.");
+        let volley = Messages::you_volley(true, 3, o, Locale::Uk);
+        assert_eq!(volley, "Ви стріляєте 3 × стріла.");
     }
 }

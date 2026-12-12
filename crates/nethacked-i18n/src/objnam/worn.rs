@@ -1,0 +1,116 @@
+//! The phrases `doname_base` adds for the slot an object fills.
+
+use nethacked_types::Locale;
+
+use crate::Messages;
+
+/// The phrase `doname` adds for the slot an object fills (objnam.c:1388-1645).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WornPhrase {
+    #[default]
+    None,
+    /// `W_WEP`, more than one or not a weapon: "(wielded)".
+    Wielded,
+    /// `W_WEP`: "(weapon in right hand)", "(weapon in hands)" for a
+    /// two-hander, "(wielded in right hand)" while two-weaponing,
+    /// "(tethered to right hand)" for an aklys.
+    InHand {
+        hands: bool,
+        twoweap: bool,
+        tethered: bool,
+    },
+    /// `W_SWAPWEP` while two-weaponing: "(wielded in left hand)".
+    LeftHand,
+    /// `W_SWAPWEP`: "(alternate weapon; not wielded)".
+    Alternate,
+    /// `W_QUIVER`: 1 "in quiver", 2 "in quiver pouch", 3 "at the ready".
+    Quiver(u8),
+    /// Worn armor, amulet or eyewear: "(being worn)".
+    BeingWorn,
+    /// Armor being taken off (`doffing`): "(being doffed)".
+    BeingDoffed,
+    /// Armor being put on (`donning`): "(being donned)".
+    BeingDonned,
+    /// A worn ring: "(on left hand)", "(on right hand)".
+    OnHand { left: bool },
+}
+
+fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
+    match w {
+        WornPhrase::None => String::new(),
+        WornPhrase::Wielded => " (wielded)".into(),
+        WornPhrase::InHand {
+            hands,
+            twoweap,
+            tethered,
+        } => {
+            let how = if tethered {
+                "tethered to"
+            } else if twoweap {
+                "wielded in"
+            } else {
+                "weapon in"
+            };
+            let hand = if hands { "hands" } else { "right hand" };
+            format!(" ({how} {hand})")
+        }
+        WornPhrase::LeftHand => " (wielded in left hand)".into(),
+        WornPhrase::Alternate => {
+            format!(" (alternate weapon{}; not wielded)", plur(quan))
+        }
+        WornPhrase::Quiver(q) => {
+            let what =
+                ["in quiver", "in quiver pouch", "at the ready"][usize::from(q.clamp(1, 3)) - 1];
+            format!(" ({what})")
+        }
+        _ => worn_phrase_uk_en(w, Locale::En).into(),
+    }
+}
+
+/// The phrases of the slots other than the weapon's, in either language.
+fn worn_phrase_uk_en(w: WornPhrase, locale: Locale) -> &'static str {
+    match w {
+        WornPhrase::BeingWorn => Messages::being_worn(locale),
+        WornPhrase::BeingDoffed => Messages::being_doffed(locale),
+        WornPhrase::BeingDonned => Messages::being_donned(locale),
+        WornPhrase::OnHand { left } => Messages::on_hand(left, locale),
+        _ => "",
+    }
+}
+
+fn worn_phrase_uk(w: WornPhrase) -> &'static str {
+    match w {
+        WornPhrase::None => "",
+        WornPhrase::Wielded => " (у руці)",
+        WornPhrase::InHand { tethered: true, .. } => " (прив'язано до правої руки)",
+        WornPhrase::InHand { hands: true, .. } => " (зброя в обох руках)",
+        WornPhrase::InHand { twoweap: true, .. } => " (у правій руці)",
+        WornPhrase::InHand { .. } => " (зброя в правій руці)",
+        WornPhrase::LeftHand => " (у лівій руці)",
+        WornPhrase::Alternate => " (запасна зброя; не в руках)",
+        WornPhrase::Quiver(1) => " (у сагайдаку)",
+        WornPhrase::Quiver(2) => " (у підсумку)",
+        WornPhrase::Quiver(_) => " (напоготові)",
+        _ => worn_phrase_uk_en(w, Locale::Uk),
+    }
+}
+
+/// C `plur(n)`.
+pub(super) fn plur(n: u32) -> &'static str {
+    if n == 1 {
+        ""
+    } else {
+        "s"
+    }
+}
+
+impl Messages {
+    /// `doname`'s phrase for the slot an object fills (objnam.c:1388-1645),
+    /// for `quan` of it.
+    pub fn worn_phrase(w: WornPhrase, quan: u32, locale: Locale) -> String {
+        match locale {
+            Locale::En => worn_phrase_en(w, quan),
+            Locale::Uk => worn_phrase_uk(w).into(),
+        }
+    }
+}

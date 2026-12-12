@@ -9,7 +9,7 @@ mod skip;
 mod throw;
 mod wield;
 
-pub use objnam::{ObjName, WornPhrase};
+pub(crate) use throw::ordin;
 pub use throw::{mon_nam, BreakLine, TossUpHead};
 
 /// Ukrainian skill names, in C order (`P_DAGGER` .. `P_RIDING`); bare hands

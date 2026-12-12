@@ -44,11 +44,11 @@ fn finish(w: &mut SimulationWorld) {
 fn plate_mail_is_being_donned_then_worn_then_doffed() {
     let (mut w, plate) = with_plate();
     w.step_player_action(ActionAst::Wear(index(&w, plate)));
-    assert_eq!(w.doname(plate), "a plate mail (being donned)");
+    assert_eq!(w.doname(plate), "an uncursed +0 plate mail (being donned)");
     finish(&mut w);
-    assert_eq!(w.doname(plate), "a plate mail (being worn)");
+    assert_eq!(w.doname(plate), "an uncursed +0 plate mail (being worn)");
     w.step_player_action(ActionAst::TakeOff(index(&w, plate)));
-    assert_eq!(w.doname(plate), "a plate mail (being doffed)");
+    assert_eq!(w.doname(plate), "an uncursed +0 plate mail (being doffed)");
     finish(&mut w);
-    assert_eq!(w.doname(plate), "a plate mail");
+    assert_eq!(w.doname(plate), "an uncursed +0 plate mail");
 }

@@ -4,7 +4,8 @@
 
 use nethacked_types::{ItemClass, Locale};
 
-use crate::{Messages, ObjName, WornPhrase};
+use crate::objnam::ObjView;
+use crate::Messages;
 
 /// The in-use menu's headings (C `inuse_headers[]`, invent.c:62).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -115,21 +116,13 @@ impl Messages {
     }
 
     /// C `xprname(obj, NULL, let, dot, 0, 0)` of a carried object: "x -
-    /// <doname>", with C's period when `dot`. `phrase` is `doname`'s
-    /// weapon-slot phrase and `suffix` its armor or accessory one (" (being
-    /// worn)", " (on left hand)").
-    pub fn in_use_line(
-        letter: char,
-        o: ObjName<'_>,
-        phrase: WornPhrase,
-        suffix: &str,
-        dot: bool,
-        locale: Locale,
-    ) -> String {
-        let line = Messages::prinv(None, letter, o, phrase, locale);
-        let body = line.strip_suffix('.').unwrap_or(&line);
-        let dot = if dot { "." } else { "" };
-        format!("{body}{suffix}{dot}")
+    /// <doname>", with C's period when `dot`.
+    pub fn in_use_line(letter: char, o: &ObjView, dot: bool, locale: Locale) -> String {
+        let line = Messages::prinv(None, letter, o, locale);
+        match line.strip_suffix('.') {
+            Some(body) if !dot => body.to_string(),
+            _ => line,
+        }
     }
 
     /// C `let_to_name(class, FALSE, FALSE)`: the class heading of a menu

@@ -4,6 +4,8 @@
 
 use nethacked_types::{Buc, ItemClass};
 
+use super::worn::WornPhrase;
+
 /// The objects C's naming code tests by number or by group (`otyp`,
 /// `oc_armcat`, obj.h's `Is_*`). No object is in two of them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -174,6 +176,15 @@ pub struct ObjView {
     pub trapped: bool,
     /// C `recharged`.
     pub recharged: u8,
+    /// A candle that has burned for a while (objnam.c:1449-1472).
+    pub partly_used: bool,
+    /// C `lamplit`.
+    // not modelled: lamps and candles that burn (M7); no object is lit
+    pub lit: bool,
+    /// The slot the object fills.
+    pub worn: WornPhrase,
+    /// C `obj == uarmg && Glib`: the gloves of slippery fingers.
+    pub slippery: bool,
     /// How many stacks a container or statue holds (C `count_contents`).
     pub contents: u32,
     /// C `iflags.override_ID`: the `^I` menu and `stage` show everything.
@@ -242,6 +253,10 @@ impl Default for ObjView {
             locked: false,
             trapped: false,
             recharged: 0,
+            partly_used: false,
+            lit: false,
+            worn: WornPhrase::None,
+            slippery: false,
             contents: 0,
             override_id: false,
             cleric: false,
@@ -260,6 +275,15 @@ impl ObjView {
         };
         view.typ.actual = Some(name.to_string());
         view
+    }
+
+    /// The object as if it filled the slot of `worn`: C prints some lines
+    /// before it sets the slot.
+    pub fn worn_as(&self, worn: WornPhrase) -> Self {
+        Self {
+            worn,
+            ..self.clone()
+        }
     }
 
     /// C `oc_name_known` or `iflags.override_ID`.
