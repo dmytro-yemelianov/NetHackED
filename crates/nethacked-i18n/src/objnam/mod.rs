@@ -6,3 +6,7 @@ mod doname;
 mod forms;
 mod view;
 mod xname;
+mod xname_uk;
+
+pub use view::{Damageable, MonView, ObjKind, ObjView, TypeView};
+pub use xname::{fruitname, obj_is_pname, obj_typename, simple_typename, the_unique_obj, xname};

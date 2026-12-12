@@ -10,7 +10,7 @@ mod endpages;
 mod equipment;
 pub mod grammar;
 mod hero;
-mod objnam;
+pub mod objnam;
 mod status;
 mod weapon_prompts;
 mod weapons;
