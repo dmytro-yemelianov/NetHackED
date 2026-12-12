@@ -914,16 +914,12 @@ impl SimulationWorld {
             Tile::Stairs { up: true } => {
                 if self.depth > 1 {
                     // Gehennom Mysterious Force when ascending with the real Amulet of Yendor
-                    let has_amulet =
+                    let has_amulet = self.invent().iter().any(|&iid| {
                         self.arena
-                            .items_carried_by(self.player_id)
-                            .iter()
-                            .any(|&iid| {
-                                self.arena
-                                    .items
-                                    .get(iid)
-                                    .is_some_and(crate::actions::items::is_real_amulet)
-                            });
+                            .items
+                            .get(iid)
+                            .is_some_and(crate::actions::items::is_real_amulet)
+                    });
                     if self.current_branch == BranchId::Gehennom && has_amulet {
                         let hero_align = player.alignment;
                         let t = self.rng.random::<u32>();
@@ -1018,16 +1014,12 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if self.current_branch == BranchId::DungeonsOfDoom {
                     // Surface check for Victory with Amulet of Yendor
-                    let has_amulet =
+                    let has_amulet = self.invent().iter().any(|&iid| {
                         self.arena
-                            .items_carried_by(self.player_id)
-                            .iter()
-                            .any(|&iid| {
-                                self.arena
-                                    .items
-                                    .get(iid)
-                                    .is_some_and(crate::actions::items::is_real_amulet)
-                            });
+                            .items
+                            .get(iid)
+                            .is_some_and(crate::actions::items::is_real_amulet)
+                    });
                     // C goes on to the Planes with the Amulet (M6 adds them);
                     // without it, `done(ESCAPED)`.
                     if has_amulet {

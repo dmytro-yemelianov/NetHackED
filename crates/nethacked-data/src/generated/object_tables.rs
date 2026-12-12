@@ -17,6 +17,28 @@ pub struct ORange {
     pub last: ObjIdx,
 }
 
+/// C's `enum mgender` (monflag.h:214): the gender a spelling of a monster name hints at.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GenderHint {
+    /// `MALE`.
+    Male,
+    /// `FEMALE`.
+    Female,
+    /// `NEUTRAL`: no hint.
+    Neutral,
+}
+
+/// C `struct alt_spl` (mondata.c:874): an alternate name of a monster.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AltSpl {
+    /// The spelling.
+    pub name: &'static str,
+    /// The species it names.
+    pub species: MonsterSpeciesId,
+    /// The gender it hints at.
+    pub gender: GenderHint,
+}
+
 /// C `Japanese_items[]` (src/objnam.c:105).
 pub static JAPANESE_ITEMS: &[(ItemKindId, &str)] = &[
     (ItemKindId::SHORT_SWORD, "wakizashi"),
@@ -269,4 +291,63 @@ pub static GROWNUPS: &[(MonsterSpeciesId, MonsterSpeciesId)] = &[
     (MonsterSpeciesId::KEYSTONE_KOP, MonsterSpeciesId::KOP_SERGEANT),
     (MonsterSpeciesId::KOP_SERGEANT, MonsterSpeciesId::KOP_LIEUTENANT),
     (MonsterSpeciesId::KOP_LIEUTENANT, MonsterSpeciesId::KOP_KAPTAIN),
+];
+
+/// C `names[]` of `name_to_monplus` (src/mondata.c:946), in C order without its terminator: the alternate spellings, outdated names and irregular plurals of monsters. C takes the first row whose name starts the string.
+pub static ALT_NAMES: &[AltSpl] = &[
+    AltSpl { name: "grey dragon", species: MonsterSpeciesId::GRAY_DRAGON, gender: GenderHint::Neutral },
+    AltSpl { name: "baby grey dragon", species: MonsterSpeciesId::BABY_GRAY_DRAGON, gender: GenderHint::Neutral },
+    AltSpl { name: "grey unicorn", species: MonsterSpeciesId::GRAY_UNICORN, gender: GenderHint::Neutral },
+    AltSpl { name: "grey ooze", species: MonsterSpeciesId::GRAY_OOZE, gender: GenderHint::Neutral },
+    AltSpl { name: "gray-elf", species: MonsterSpeciesId::GREY_ELF, gender: GenderHint::Neutral },
+    AltSpl { name: "mindflayer", species: MonsterSpeciesId::MIND_FLAYER, gender: GenderHint::Neutral },
+    AltSpl { name: "master mindflayer", species: MonsterSpeciesId::MASTER_MIND_FLAYER, gender: GenderHint::Neutral },
+    AltSpl { name: "aligned priest", species: MonsterSpeciesId::ALIGNED_CLERIC, gender: GenderHint::Male },
+    AltSpl { name: "aligned priestess", species: MonsterSpeciesId::ALIGNED_CLERIC, gender: GenderHint::Female },
+    AltSpl { name: "high priest", species: MonsterSpeciesId::HIGH_CLERIC, gender: GenderHint::Male },
+    AltSpl { name: "high priestess", species: MonsterSpeciesId::HIGH_CLERIC, gender: GenderHint::Female },
+    AltSpl { name: "master of thief", species: MonsterSpeciesId::MASTER_OF_THIEVES, gender: GenderHint::Neutral },
+    AltSpl { name: "master thief", species: MonsterSpeciesId::MASTER_OF_THIEVES, gender: GenderHint::Neutral },
+    AltSpl { name: "master of assassin", species: MonsterSpeciesId::MASTER_ASSASSIN, gender: GenderHint::Neutral },
+    AltSpl { name: "master-lich", species: MonsterSpeciesId::MASTER_LICH, gender: GenderHint::Neutral },
+    AltSpl { name: "masterlich", species: MonsterSpeciesId::MASTER_LICH, gender: GenderHint::Neutral },
+    AltSpl { name: "invisible stalker", species: MonsterSpeciesId::STALKER, gender: GenderHint::Neutral },
+    AltSpl { name: "high-elf", species: MonsterSpeciesId::ELVEN_MONARCH, gender: GenderHint::Neutral },
+    AltSpl { name: "wood-elf", species: MonsterSpeciesId::WOODLAND_ELF, gender: GenderHint::Neutral },
+    AltSpl { name: "wood elf", species: MonsterSpeciesId::WOODLAND_ELF, gender: GenderHint::Neutral },
+    AltSpl { name: "woodland nymph", species: MonsterSpeciesId::WOOD_NYMPH, gender: GenderHint::Neutral },
+    AltSpl { name: "halfling", species: MonsterSpeciesId::HOBBIT, gender: GenderHint::Neutral },
+    AltSpl { name: "genie", species: MonsterSpeciesId::DJINNI, gender: GenderHint::Neutral },
+    AltSpl { name: "human wererat", species: MonsterSpeciesId::HUMAN_WERERAT, gender: GenderHint::Neutral },
+    AltSpl { name: "human werejackal", species: MonsterSpeciesId::HUMAN_WEREJACKAL, gender: GenderHint::Neutral },
+    AltSpl { name: "human werewolf", species: MonsterSpeciesId::HUMAN_WEREWOLF, gender: GenderHint::Neutral },
+    AltSpl { name: "rat wererat", species: MonsterSpeciesId::WERERAT, gender: GenderHint::Neutral },
+    AltSpl { name: "jackal werejackal", species: MonsterSpeciesId::WEREJACKAL, gender: GenderHint::Neutral },
+    AltSpl { name: "wolf werewolf", species: MonsterSpeciesId::WEREWOLF, gender: GenderHint::Neutral },
+    AltSpl { name: "ki rin", species: MonsterSpeciesId::KI_RIN, gender: GenderHint::Neutral },
+    AltSpl { name: "kirin", species: MonsterSpeciesId::KI_RIN, gender: GenderHint::Neutral },
+    AltSpl { name: "uruk hai", species: MonsterSpeciesId::URUK_HAI, gender: GenderHint::Neutral },
+    AltSpl { name: "orc captain", species: MonsterSpeciesId::ORC_CAPTAIN, gender: GenderHint::Neutral },
+    AltSpl { name: "woodland elf", species: MonsterSpeciesId::WOODLAND_ELF, gender: GenderHint::Neutral },
+    AltSpl { name: "green elf", species: MonsterSpeciesId::GREEN_ELF, gender: GenderHint::Neutral },
+    AltSpl { name: "grey elf", species: MonsterSpeciesId::GREY_ELF, gender: GenderHint::Neutral },
+    AltSpl { name: "gray elf", species: MonsterSpeciesId::GREY_ELF, gender: GenderHint::Neutral },
+    AltSpl { name: "elf lady", species: MonsterSpeciesId::ELF_NOBLE, gender: GenderHint::Female },
+    AltSpl { name: "elf lord", species: MonsterSpeciesId::ELF_NOBLE, gender: GenderHint::Male },
+    AltSpl { name: "elf noble", species: MonsterSpeciesId::ELF_NOBLE, gender: GenderHint::Neutral },
+    AltSpl { name: "olog hai", species: MonsterSpeciesId::OLOG_HAI, gender: GenderHint::Neutral },
+    AltSpl { name: "arch lich", species: MonsterSpeciesId::ARCH_LICH, gender: GenderHint::Neutral },
+    AltSpl { name: "archlich", species: MonsterSpeciesId::ARCH_LICH, gender: GenderHint::Neutral },
+    AltSpl { name: "incubi", species: MonsterSpeciesId::AMOROUS_DEMON, gender: GenderHint::Male },
+    AltSpl { name: "succubi", species: MonsterSpeciesId::AMOROUS_DEMON, gender: GenderHint::Female },
+    AltSpl { name: "violet fungi", species: MonsterSpeciesId::VIOLET_FUNGUS, gender: GenderHint::Neutral },
+    AltSpl { name: "homunculi", species: MonsterSpeciesId::HOMUNCULUS, gender: GenderHint::Neutral },
+    AltSpl { name: "baluchitheria", species: MonsterSpeciesId::BALUCHITHERIUM, gender: GenderHint::Neutral },
+    AltSpl { name: "lurkers above", species: MonsterSpeciesId::LURKER_ABOVE, gender: GenderHint::Neutral },
+    AltSpl { name: "cavemen", species: MonsterSpeciesId::CAVE_DWELLER, gender: GenderHint::Male },
+    AltSpl { name: "cavewomen", species: MonsterSpeciesId::CAVE_DWELLER, gender: GenderHint::Female },
+    AltSpl { name: "watchmen", species: MonsterSpeciesId::WATCHMAN, gender: GenderHint::Neutral },
+    AltSpl { name: "djinn", species: MonsterSpeciesId::DJINNI, gender: GenderHint::Neutral },
+    AltSpl { name: "mumakil", species: MonsterSpeciesId::MUMAK, gender: GenderHint::Neutral },
+    AltSpl { name: "erinyes", species: MonsterSpeciesId::ERINYS, gender: GenderHint::Neutral },
 ];

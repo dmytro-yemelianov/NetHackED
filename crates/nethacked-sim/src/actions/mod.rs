@@ -17,6 +17,7 @@ pub mod religion;
 pub mod stairs;
 pub mod wand;
 pub(crate) mod wand_legacy;
+mod wish;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
 use nethacked_data::ItemKindId;
@@ -33,6 +34,9 @@ impl SimulationWorld {
     /// with `moveloop.multi` set to its count) runs here a move at a time
     /// until it ends or is interrupted.
     pub fn step_player_action(&mut self, action: ActionAst) -> Vec<GameEvent> {
+        if let Some(events) = self.refuse_while_pending(&action) {
+            return events;
+        }
         let mut events = self.finish_armor_delay(&action);
         self.begin_command(&action);
         events.extend(self.act(action));
@@ -173,6 +177,7 @@ impl SimulationWorld {
             | ActionAst::Adjust { .. } => events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::not_yet(self.locale).into(),
             }),
+            ActionAst::Answer(reply) => events.extend(self.handle_answer(reply)),
             other => self.dispatch_equipment(other, events),
         }
     }

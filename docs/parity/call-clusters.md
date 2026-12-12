@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 347 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1300 unported functions remain, with 2152 calls among them.
+- **Graph.** 1661 mechanics functions. 348 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1299 unported functions remain, with 2150 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (53, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3 and M4 plans (below): at most 7 functions and 481 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -70,12 +70,12 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M6 Dungeon breadth | 33 | 152 | 8535 | 380 | 188 | 15 | 0 | 18 |
 | M7 Content breadth | 73 | 345 | 25344 | 627 | 1492 | 52 | 19 | 2 |
 | M8 Text, flavor and meta | 12 | 55 | 3689 | 12 | 47 | 3 | 9 | 0 |
-| unassigned, first called from M4 | 12 | 61 | 3247 | 73 | 159 | 0 | 0 | 0 |
-| unassigned, first called from M5 | 32 | 149 | 10809 | 192 | 531 | 0 | 0 | 0 |
-| unassigned, first called from M7 | 21 | 118 | 7172 | 131 | 369 | 0 | 0 | 0 |
+| unassigned, first called from M4 | 12 | 61 | 3237 | 73 | 159 | 0 | 0 | 0 |
+| unassigned, first called from M5 | 32 | 149 | 10813 | 192 | 531 | 0 | 0 | 0 |
+| unassigned, first called from M7 | 21 | 117 | 7151 | 131 | 367 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 35 | 138 | 8021 | 85 | 262 | 0 | 0 | 0 |
-| all | 278 | 1300 | 87601 | 2064 | 3847 | | | |
+| all | 278 | 1299 | 87574 | 2064 | 3845 | | | |
 
 ## Calls against the milestone order
 
@@ -87,7 +87,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M4 | M6 | 4 | 3 | 1 |
 | M4 | M7 | 5 | 2 | 3 |
 | M4 | M8 | 2 | 1 | 1 |
-| M4 | unassigned | 12 | 5 | 6 |
+| M4 | unassigned | 10 | 5 | 6 |
 | M5 | M6 | 13 | 10 | 3 |
 | M5 | M7 | 46 | 18 | 21 |
 | M5 | M8 | 1 | 1 | 1 |
@@ -109,7 +109,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M4-02 | o_init.c: choose_disco_sort, dodiscovered, doclassdisco | 391 | 0 | 5 | rows | flow-ui: known / knownclass; flow-ui: Discoveries list; objects-dungeon: Discoveries list () | M8-01, U-03 |
 | M4-03 | mkobj.c: costly_alteration, shrink_glob, maybe_adjust_light, rnd_treefruit_at, mk_tt_object, peek_at_iced_corpse_age, obj_timer_checks | 376 | 2 | 10 | file | - | M5-37, U-03 |
 | M4-04 | objnam.c: rnd_otyp_by_wpnskill, rnd_otyp_by_namedesc, wizterrainwish, dbterrainmesg | 462 | 4 | 22 | file | - | M6-20, M7-62, M7-64, U-12 |
-| M4-05 | mkobj.c: hornoplenty | 89 | 2 | 3 | file | - | M5-09, U-02, U-03, U-04 |
+| M4-05 | mkobj.c: hornoplenty | 89 | 2 | 3 | file | - | M5-09, U-02, U-03 |
 | M4-06 | objnam.c: readobjnam_postparse1 | 423 | 1 | 0 | file | - | M6-20 |
 | M4-07 | objnam.c: readobjnam_preparse, readobjnam_postparse2 | 267 | 3 | 0 | file | - | - |
 
@@ -225,7 +225,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-05 | hack.c: revive_nasty, dopush, cannot_push_msg, cannot_push, rock_disappear_msg, moverock_core, showdamage | 477 | 1 | 25 | file | - | U-01, U-04, U-28, U-31, U-32 |
 | M7-06 | eat.c: maybe_cannibal, cprefx, eye_of_newt_buzz, consume_tin, opentin, start_tin, use_tin_opener | 413 | 13 | 25 | rows | hero: Tins (opening, contents, tinning kit); hero: Special corpse effects (lizard, acidic, newt Pw, wraith, nurse, mimic, stalker invis, cockatrice stoning, were); hero: Cannibalism penalty | U-07, U-12, U-31 |
 | M7-07 | apply.c: use_tinning_kit; eat.c: intrinsic_possible, should_givit, corpse_intrinsic, floorfood; mon.c: mon_give_prop, mon_givit | 451 | 4 | 26 | rows | hero: Corpse intrinsics (givit, intrinsic_possible) | U-02, U-03, U-31 |
-| M7-08 | steed.c: landing_spot, dismount_steed, poly_steed | 379 | 5 | 12 | rows | hero: Dismount and landing spot | U-14, U-49 |
+| M7-08 | steed.c: landing_spot, dismount_steed, poly_steed | 379 | 5 | 12 | rows | hero: Dismount and landing spot | U-14, U-54 |
 | M7-09 | apply.c: use_candle, use_lamp, dorub, use_stone, use_royal_jelly; potion.c: djinni_from_bottle | 461 | 9 | 54 | rows | objects-dungeon: Magic lamp rub / djinni; flow-ui: #rub (M-r); objects-dungeon: Lamps, lanterns, candles | - |
 | M7-10 | spell.c: spellsortmenu, dovspell | 73 | 0 | 1 | file | flow-ui: + showspells | M8-01 |
 | M7-11 | weapon.c: special_dmgval, possibly_unwield, mon_wield_item, dry_a_towel, setmnotwielded | 286 | 4 | 13 | file | - | U-03 |
@@ -238,27 +238,27 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-18 | hack.c: still_chewing, findtravelpath, u_rooted, swim_move_danger | 479 | 1 | 9 | rows | hero: Travel command _; hero: Swimming/drowning, water/lava entry | U-12 |
 | M7-19 | quest.c: is_pure, finish_quest, nemesis_speaks, prisoner_speaks | 115 | 2 | 7 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
 | M7-20 | artifact.c: nothing_special, invoke_healing, invoke_energy_boost, invoke_create_portal, invoke_create_ammo | 146 | 2 | 7 | file | - | M8-01, U-02, U-07 |
-| M7-21 | apply.c: m_unleash, use_candelabrum, use_whip; do.c: obj_no_longer_held; steed.c: kick_steed | 472 | 11 | 45 | rows | hero: Riding skill, kick steed, steed exercise, falls; objects-dungeon: Invocation tools (Bell, Candelabrum, candles) | U-02, U-03, U-50 |
+| M7-21 | apply.c: m_unleash, use_candelabrum, use_whip; do.c: obj_no_longer_held; steed.c: kick_steed | 472 | 11 | 45 | rows | hero: Riding skill, kick steed, steed exercise, falls; objects-dungeon: Invocation tools (Bell, Candelabrum, candles) | U-02, U-03, U-49 |
 | M7-22 | steed.c: rider_cant_reach, use_saddle, maybewakesteed | 127 | 2 | 12 | rows | hero: Saddling | U-45 |
 | M7-23 | were.c: were_change, new_were, were_summon, you_were, you_unwere | 158 | 11 | 3 | rows | hero: Were monsters changing form / summoning; hero: Lycanthropy cure (wolfsbane, holy water, prayer); hero: Lycanthropy infection from were bites | U-03, U-29 |
 | M7-24 | polyself.c: dosummon, uunstick, ugolemeffects | 53 | 0 | 5 | file | - | U-03 |
-| M7-25 | eat.c: fpostfx, edibility_prompts | 194 | 7 | 3 | rows | hero: Vegan food, eggs, royal jelly, lembas etc. | M8-07, U-07, U-49 |
-| M7-26 | uhitm.c: hmonas; weapon.c: silver_sears | 466 | 5 | 12 | file | monsters-combat: Polymorphed-hero attacks (hmonas) | U-03, U-42, U-44, U-51, U-55, U-59 |
+| M7-25 | eat.c: fpostfx, edibility_prompts | 194 | 7 | 3 | rows | hero: Vegan food, eggs, royal jelly, lembas etc. | M8-07, U-07, U-54 |
+| M7-26 | uhitm.c: hmonas; weapon.c: silver_sears | 466 | 5 | 12 | file | monsters-combat: Polymorphed-hero attacks (hmonas) | U-03, U-42, U-44, U-50, U-55, U-59 |
 | M7-27 | potion.c: make_confused, make_deaf, peffect_booze, peffect_confusion, potionbreathe, split_mon | 291 | 9 | 21 | rows | objects-dungeon: Potion vapors, breaking, thrown potions | - |
 | M7-28 | do.c: final_level; eat.c: Hear_again; minion.c: gain_guardian_angel; mplayer.c: dev_name, get_mplname, mk_mplayer, create_mplayers | 355 | 71 | 8 | file | monsters-combat: Player monsters (Astral Plane, mk_mplayer) | U-03 |
 | M7-29 | read.c: forget, seffect_amnesia; spell.c: rejectcasting, spell_backfire, spelleffects_check, losespells; weapon.c: drain_weapon_skill | 356 | 13 | 19 | rows | hero: Skill drain/lose; hero: Spell retention / forgetting | U-07 |
 | M7-30 | eat.c: recalc_wt, touchfood, eat_brains, temp_givit, violated_vegetarian, rottenfood, eatcorpse | 406 | 23 | 35 | rows | hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); objects-dungeon: Corpse aging/rotting | U-03, U-07 |
-| M7-31 | apply.c: its_dead, use_stethoscope, use_mirror | 444 | 11 | 53 | rows | objects-dungeon: Mirror; objects-dungeon: Stethoscope | M8-06, U-14, U-32, U-50 |
+| M7-31 | apply.c: its_dead, use_stethoscope, use_mirror | 444 | 11 | 53 | rows | objects-dungeon: Mirror; objects-dungeon: Stethoscope | M8-06, U-14, U-32, U-49 |
 | M7-32 | role.c: pick_align, reset_role_filtering | 63 | 1 | 0 | file | - | - |
 | M7-33 | role.c: randrole, randrace, randgend, randalign, pick_role, pick_race, pick_gend | 140 | 10 | 0 | file | - | - |
 | M7-34 | role.c: genl_player_setup | 519 | 0 | 4 | file | - | M8-01 |
 | M7-35 | restore.c: restgamestate, restore_msghistory; role.c: randrole_filtered, role_init | 387 | 3 | 3 | file | - | - |
 | M7-36 | attrib.c: rnd_attr, redist_attr, vary_init_attr | 42 | 4 | 0 | area | - | - |
-| M7-37 | dig.c: use_pick_axe, use_pick_axe2 | 261 | 3 | 25 | rows | objects-dungeon: Pick-axe / mattock digging | U-50 |
+| M7-37 | dig.c: use_pick_axe, use_pick_axe2 | 261 | 3 | 25 | rows | objects-dungeon: Pick-axe / mattock digging | U-49 |
 | M7-38 | hack.c: trapmove, domove_fight_empty, air_turbulence, slippery_ice_fumbling, avoid_trap_andor_region, move_out_of_bounds; trap.c: climb_pit | 428 | 7 | 29 | file | - | U-03, U-44 |
 | M7-39 | hack.c: water_turbulence; mkmaze.c: water_friction | 59 | 5 | 2 | file | - | - |
 | M7-40 | artifact.c: touch_artifact, Mb_hit, invoke_fling_poison, retouch_object, mkot_trap_warn; invent.c: display_minventory; zap.c: probe_monster | 425 | 14 | 15 | rows | hero: Magicbane special effects; hero: Artifact blast / touch_artifact | M8-06, U-02, U-07, U-33 |
-| M7-41 | lock.c: pick_lock; steal.c: maybe_absorb_item; trap.c: could_untrap | 362 | 0 | 25 | rows | objects-dungeon: Keys, lock picks, credit cards | U-03, U-50, U-53 |
+| M7-41 | lock.c: pick_lock; steal.c: maybe_absorb_item; trap.c: could_untrap | 362 | 0 | 25 | rows | objects-dungeon: Keys, lock picks, credit cards | U-03, U-49, U-52 |
 | M7-42 | artifact.c: spec_applies, spec_dbon, artifact_hit, Sting_effects; do.c: maybe_lvltport_feedback; makemon.c: monhp_per_lvl | 408 | 11 | 28 | rows | hero: Vorpal Blade / Tsurugi beheading; monsters-combat: Artifact special damage (Excalibur, Vorpal beheading, etc.); hero: Artifact damage bonus (spec_dbon) | U-03 |
 | M7-43 | trap.c: erode_obj, grease_protect, acid_damage, pot_acid_damage, water_damage; weapon.c: wet_a_towel | 460 | 7 | 24 | file | objects-dungeon: Erosion and erodeproofing | U-03, U-09 |
 | M7-44 | artifact.c: doinvoke, invoke_charge_obj, invoke_banish, invoke_blinding_ray, arti_invoke_cost, arti_invoke; teleport.c: u_teleport_mon | 266 | 8 | 15 | rows | hero: #invoke; flow-ui: #invoke (M-i); objects-dungeon: Teleporting monsters / no-teleport levels | U-03, U-28, U-36, U-40, U-64 |
@@ -267,10 +267,10 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-47 | pray.c: godvoice, consume_offering, offer_different_alignment_altar, sacrifice_your_race, bestow_artifact, eval_offering, offer_corpse | 457 | 9 | 37 | rows | hero: Sacrifice gifts (bestow_artifact); hero: Sacrifice value by corpse difficulty and age; hero: Cross-altar conversion; hero: Sacrifice reducing prayer timeout / luck gain; hero: Unicorn sacrifice; hero: Same-race sacrifice | U-02 |
 | M7-48 | pray.c: doturn, altar_wrath | 94 | 3 | 7 | file | flow-ui: #turn (M-t) | - |
 | M7-49 | eat.c: choke, bounded_increase, accessory_has_effect, eataccessory, eatspecial, doeat_nonfood, vomit | 426 | 9 | 23 | rows | hero: Choking when satiated | U-07 |
-| M7-50 | timeout.c: stoned_dialogue, vomiting_dialogue, sickness_dialogue, slime_dialogue, phaze_dialogue, region_dialogue, hatch_egg | 388 | 5 | 15 | rows | hero: Sliming countdown, death and fire cure; hero: Stoning countdown and death; hero: Vomiting | U-03, U-07, U-49 |
+| M7-50 | timeout.c: stoned_dialogue, vomiting_dialogue, sickness_dialogue, slime_dialogue, phaze_dialogue, region_dialogue, hatch_egg | 388 | 5 | 15 | rows | hero: Sliming countdown, death and fire cure; hero: Stoning countdown and death; hero: Vomiting | U-03, U-07, U-54 |
 | M7-51 | mklev.c: mkinvokearea; spell.c: cursed_book, confused_book, deadbook, book_cursed, learn | 383 | 14 | 30 | rows | hero: Learning from spellbooks (study time, difficulty, failure) | U-03, U-33 |
 | M7-52 | files.c: choose_passage, read_tribute; spell.c: study_book | 383 | 7 | 11 | rows | hero: Learning from spellbooks (study time, difficulty, failure); objects-dungeon: Spellbook reading/learning | U-03 |
-| M7-53 | pray.c: fix_curse_trouble, fix_worst_trouble, offer_too_soon, offer_fake_amulet, can_pray, maybe_turn_mon_iter; region.c: region_safety | 440 | 5 | 27 | rows | hero: Prayer timeout value and decay; hero: Prayer success depends on luck/alignment/anger; hero: Trouble detection and fixing (low HP, hunger, stoning, sliming, lycanthropy, cursed items...) | U-03, U-07, U-47, U-49 |
+| M7-53 | pray.c: fix_curse_trouble, fix_worst_trouble, offer_too_soon, offer_fake_amulet, can_pray, maybe_turn_mon_iter; region.c: region_safety | 440 | 5 | 27 | rows | hero: Prayer timeout value and decay; hero: Prayer success depends on luck/alignment/anger; hero: Trouble detection and fixing (low HP, hunger, stoning, sliming, lycanthropy, cursed items...) | U-03, U-07, U-47, U-54 |
 | M7-54 | zap.c: zhitm, inventory_resistance_check, maybe_destroy_item, destroy_items | 456 | 22 | 4 | rows | objects-dungeon: Breaking wands (apply) / item destruction by rays; objects-dungeon: Ray damage, resistances and reflection vs monsters | U-03, U-55 |
 | M7-55 | spell.c: dowizcast, cast_chain_lightning, cast_protection, spelleffects, throwspell | 463 | 3 | 15 | rows | hero: Spell catalog; hero: Pw cost = 5 x spell level; hero: Spell effects (force bolt 2d6, etc.) | M8-01, U-03, U-07, U-36, U-43, U-63 |
 | M7-56 | apply.c: use_bell, is_valid_jump_pos, jump; detect.c: openit; do.c: legs_in_no_shape; steed.c: stucksteed | 408 | 11 | 46 | rows | objects-dungeon: Invocation tools (Bell, Candelabrum, candles) | U-03, U-29 |
@@ -287,7 +287,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-67 | fountain.c: watchman_warn_fountain, drinksink, sink_backs_up | 157 | 5 | 25 | rows | hero: Sinks (quaff, kick, ring identification, dip) | U-05 |
 | M7-68 | artifact.c: spec_abon; mthrowu.c: ohitmon | 192 | 5 | 12 | rows | hero: Artifact to-hit (spec_abon) | - |
 | M7-69 | mon.c: egg_type_from_parent; sit.c: special_throne_effect, lay_an_egg, dosit, attrcurse | 448 | 14 | 64 | rows | hero: rndcurse / attrcurse; hero: #sit (on traps, items, water, lava); flow-ui: #sit (M-s); hero: Laying eggs while polymorphed; hero: Throne effects (wish, genocide, gold, curse...) | U-16 |
-| M7-70 | read.c: do_genocide; sit.c: take_gold, throne_sit_effect, rndcurse | 473 | 22 | 37 | rows | objects-dungeon: Scroll of genocide (BUC branches); hero: rndcurse / attrcurse; hero: Throne effects (wish, genocide, gold, curse...) | U-03, U-07, U-16, U-49 |
+| M7-70 | read.c: do_genocide; sit.c: take_gold, throne_sit_effect, rndcurse | 473 | 22 | 37 | rows | objects-dungeon: Scroll of genocide (BUC branches); hero: rndcurse / attrcurse; hero: Throne effects (wish, genocide, gold, curse...) | U-03, U-07, U-16, U-54 |
 | M7-71 | pray.c: god_zaps_you, fry_by_god, angrygods, at_your_feet, gcrownu, desecrate_altar, offer_real_amulet | 455 | 3 | 46 | rows | hero: Praying too soon: smiting / god anger; hero: Crowning (gcrownu) | U-13, U-40 |
 | M7-72 | music.c: do_pit, do_earthquake | 248 | 11 | 20 | rows | hero: Earthquake, sleep, charm, taming effects | U-14, U-39 |
 | M7-73 | pray.c: give_spell, pleased, water_prayer, prayer_done | 471 | 12 | 26 | rows | hero: Water prayer (bless/curse water) | U-03 |
@@ -313,7 +313,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-101 clusters, 468 functions, 29368 C lines, 481 draws, 1321 messages.
+101 clusters, 467 functions, 29341 C lines, 481 draws, 1319 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -322,7 +322,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-01 | dig.c: bury_an_obj, bury_objs, wiz_debug_cmd_bury | 126 | 2 | 7 | M4 | M4-01, U-04 | - |
 | U-02 | invent.c: hold_another_object, reroll_menu, menu_identify, doperminv, feel_cockatrice, invdisp_nothing, display_cinventory | 300 | 0 | 10 | M4 | M4-05, U-10 | - |
 | U-03 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M4 | M4-01, M4-02, M4-03, M4-05, U-04, U-05, U-06, U-09, U-10, U-11, U-12 | - |
-| U-04 | do.c: boulder_hits_pool, doaltarobj, polymorph_sink, teleport_sink, dosinkring, engulfer_digests_food, better_not_try_to_drop_that | 434 | 9 | 43 | M4 | M4-01, M4-05 | - |
+| U-04 | do.c: boulder_hits_pool, polymorph_sink, teleport_sink, dosinkring, engulfer_digests_food, better_not_try_to_drop_that, u_stuck_cannot_go | 424 | 9 | 43 | M4 | M4-01 | - |
 | U-05 | region.c: run_regions, inside_gas_cloud, make_gas_cloud, create_gas_cloud | 253 | 6 | 8 | M4 | U-12 | - |
 | U-06 | end.c: fuzzer_savelife, dealloc_killer | 90 | 6 | 1 | M4 | U-07 | - |
 | U-07 | potion.c: make_stunned, make_sick, make_slimed, make_stoned, make_vomiting, ghost_from_bottle, peffect_water | 202 | 6 | 21 | M4 | U-10, U-12 | - |
@@ -349,7 +349,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-28 | teleport.c: teleport_pet, level_tele, mlevel_tele_trap, random_teleport_level | 459 | 8 | 27 | M5 | M5-51, U-32, U-39 | objects-dungeon: Level teleport |
 | U-29 | worn.c: mon_adjust_speed, m_dowear_type, mon_break_armor | 437 | 1 | 33 | M5 | M5-06, M5-12, M5-25, M5-48, M5-49, M5-52, U-30 | - |
 | U-30 | zap.c: revive, obj_shudders, stone_to_flesh_obj, burn_floor_objects | 454 | 3 | 9 | M5 | U-31, U-33 | - |
-| U-31 | do.c: u_stuck_cannot_go, currentlevel_rewrite, familiar_level_msg, hellish_smoke_mesg, temperature_change_msg, deferred_goto, revive_corpse | 253 | 1 | 21 | M5 | M5-45, M5-46, U-32 | - |
+| U-31 | do.c: currentlevel_rewrite, familiar_level_msg, hellish_smoke_mesg, temperature_change_msg, deferred_goto, revive_corpse, cmd_safety_prevention | 257 | 1 | 21 | M5 | M5-45, M5-46, U-32 | - |
 | U-32 | teleport.c: enexto_core, dotelecmd, dotele, domagicportal, level_tele_trap, tele_restrict, rloco | 469 | 2 | 15 | M5 | M5-01, M5-20, M5-25, M5-26, M5-40, M5-50, M5-51, U-33 | flow-ui: ^T teleport |
 | U-33 | zap.c: release_hold, unturn_dead, unturn_you, bhito, cancel_monst | 477 | 1 | 26 | M5 | M5-25, U-36 | - |
 | U-34 | mcastu.c: mcast_insects, mcast_paralyze | 103 | 1 | 6 | M5 | M5-12 | - |
@@ -367,12 +367,12 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-46 | dothrow.c: release_camera_demon; uhitm.c: attack_checks, check_caitiff, hmon_hitmon_misc_obj, hmon_hitmon_poison, hmon_hitmon_stagger | 474 | 14 | 23 | M7 | U-56, U-57 | - |
 | U-47 | trap.c: back_on_ground, rescued_from_terrain | 73 | 0 | 5 | M7 | M7-53, M7-62, M7-63, U-62 | - |
 | U-48 | dbridge.c: close_drawbridge, open_drawbridge | 101 | 0 | 5 | M7 | M7-15, M7-45, U-63 | - |
-| U-49 | do.c: cmd_safety_prevention, wipeoff, dowipe, heal_legs | 97 | 0 | 6 | M7 | M7-08, M7-25, M7-50, M7-53, M7-70 | flow-ui: #wipe (M-w) |
-| U-50 | cmd.c: handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, get_adjacent_loc, confdir | 314 | 13 | 7 | M7 | M7-21, M7-31, M7-37, M7-41, U-60 | - |
-| U-51 | uhitm.c: hmon_hitmon_msg_silver, hmon_hitmon_msg_lightobj, m_slips_free, joust, demonpet, steal_it, damageum | 297 | 7 | 10 | M7 | M7-26 | - |
-| U-52 | potion.c: peffect_levitation, peffect_gain_energy, peffect_oil, peffect_acid, peffect_polymorph, strange_feeling, dip_into | 194 | 8 | 12 | M7 | U-63, U-64, U-65 | - |
-| U-53 | trap.c: disarm_holdingtrap, disarm_landmine, disarm_squeaky_board, disarm_shooting_trap, try_lift, help_monster_out, untrap | 444 | 6 | 36 | M7 | M7-41 | - |
-| U-54 | do.c: doddrop, menu_drop; invent.c: silly_thing, ggetobj, display_inventory, repopulate_perminvent, sync_perminvent | 472 | 0 | 12 | M7 | U-62 | flow-ui: Inventory grouped by class with headers; flow-ui: D droptype |
+| U-49 | cmd.c: handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, get_adjacent_loc, confdir | 314 | 13 | 7 | M7 | M7-21, M7-31, M7-37, M7-41, U-60 | - |
+| U-50 | uhitm.c: hmon_hitmon_msg_silver, hmon_hitmon_msg_lightobj, m_slips_free, joust, demonpet, steal_it, damageum | 297 | 7 | 10 | M7 | M7-26 | - |
+| U-51 | potion.c: peffect_levitation, peffect_gain_energy, peffect_oil, peffect_acid, peffect_polymorph, strange_feeling, dip_into | 194 | 8 | 12 | M7 | U-63, U-64, U-65 | - |
+| U-52 | trap.c: disarm_holdingtrap, disarm_landmine, disarm_squeaky_board, disarm_shooting_trap, try_lift, help_monster_out, untrap | 444 | 6 | 36 | M7 | M7-41 | - |
+| U-53 | do.c: doddrop, menu_drop; invent.c: silly_thing, ggetobj, display_inventory, repopulate_perminvent, sync_perminvent | 472 | 0 | 12 | M7 | U-62 | flow-ui: Inventory grouped by class with headers; flow-ui: D droptype |
+| U-54 | do.c: wipeoff, dowipe, heal_legs | 76 | 0 | 4 | M7 | M7-08, M7-25, M7-50, M7-53, M7-70 | flow-ui: #wipe (M-w) |
 | U-55 | uhitm.c: erode_armor, mon_maybe_unparalyze, hitum_cleave, passive, passive_obj | 470 | 19 | 17 | M7 | M7-26, M7-54 | monsters-combat: Floating-eye passive paralysis, acid passive, etc. (passive) |
 | U-56 | apply.c: light_cocktail, fig_transform, figurine_location_checks, use_figurine, use_grease, set_trap, use_pole | 462 | 5 | 37 | M7 | M7-46 | - |
 | U-57 | apply.c: use_cream_pie, use_grapple, flip_through_book, flip_coin | 259 | 13 | 30 | M7 | M7-46 | - |

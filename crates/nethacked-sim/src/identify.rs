@@ -99,7 +99,7 @@ impl SimulationWorld {
 
     /// The hero's objects that are not fully identified, in pack order.
     fn unidentified_pack(&self) -> Vec<ItemId> {
-        let mut pack = self.arena.items_carried_by(self.player_id);
+        let mut pack = self.invent();
         pack.retain(|id| self.not_fully_identified(*id));
         pack
     }
@@ -130,7 +130,7 @@ impl SimulationWorld {
         } else if id_limit == 0 || id_limit >= unid_cnt {
             // identify everything
             // each object is tested in its turn: its type may be known by then
-            for id in self.arena.items_carried_by(self.player_id) {
+            for id in self.invent() {
                 if self.not_fully_identified(id) {
                     self.identify(id, events);
                 }
@@ -152,7 +152,7 @@ impl SimulationWorld {
         }
         let cleric = self.role_named("Priest");
         let archeologist = self.role_id == Some(nethacked_data::RoleId::Archaeologist);
-        for id in self.arena.items_carried_by(self.player_id) {
+        for id in self.invent() {
             let item = &self.arena.items[id];
             if item.obj.dknown
                 && (item.obj.bknown || !cleric)
@@ -177,7 +177,7 @@ impl SimulationWorld {
         if how == EndHow::Panicked {
             return;
         }
-        let pack = self.arena.items_carried_by(self.player_id);
+        let pack = self.invent();
         for &id in &pack {
             self.disclose(id);
             self.set_cknown_lknown(id);

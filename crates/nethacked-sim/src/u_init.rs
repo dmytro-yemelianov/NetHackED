@@ -92,7 +92,7 @@ impl SimulationWorld {
         if self.ending.umoney0 > 0 {
             self.ini_inv(kits::MONEY);
         }
-        for id in self.arena.items_carried_by(self.player_id) {
+        for id in self.invent() {
             self.ini_inv_use_obj(id);
         }
     }
@@ -106,7 +106,7 @@ impl SimulationWorld {
     #[cfg(feature = "oracle")]
     pub fn u_init_inventory_attrs(&mut self) {
         // from the last, so that the arena gives the new pack the slots in order
-        let pack = self.arena.items_carried_by(self.player_id);
+        let pack = self.invent();
         for id in pack.into_iter().rev() {
             self.arena.destroy_item(id); // C: useupall
         }
@@ -384,7 +384,7 @@ impl SimulationWorld {
     /// or is carried itself; returns what holds it.
     // C: invent.c addinv_core0
     fn kit_addinv(&mut self, id: ItemId) -> ItemId {
-        for otmp in self.arena.items_carried_by(self.player_id) {
+        for otmp in self.invent() {
             if self.merge_new(otmp, id) {
                 return otmp;
             }

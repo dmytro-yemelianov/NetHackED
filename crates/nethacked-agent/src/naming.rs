@@ -9,9 +9,7 @@ use nethacked_i18n::Messages;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{ItemClass, Skill};
 
-use crate::command::inventory_letter;
 use crate::filters::otyp;
-use crate::getobj::carried_ids;
 
 /// An object for the stack questions: its name and count.
 pub(crate) struct Named {
@@ -106,8 +104,7 @@ pub(crate) fn slot_suffix(w: &SimulationWorld, id: ItemId) -> &'static str {
 
 /// The inventory letter of a carried `id`.
 pub(crate) fn letter(w: &SimulationWorld, id: ItemId) -> char {
-    let index = carried_ids(w).iter().position(|c| *c == id);
-    index.map_or('#', inventory_letter)
+    w.inv_letter(id)
 }
 
 /// C `xprname(obj, NULL, let, dot, 0, 0)`: "x - <doname>", with C's

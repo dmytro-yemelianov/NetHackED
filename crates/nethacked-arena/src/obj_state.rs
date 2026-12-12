@@ -6,6 +6,22 @@ use serde::{Deserialize, Serialize};
 
 use crate::CorpseSpecies;
 
+/// C's `how_lost` (obj.h:481): how an object left the hero's pack.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HowLost {
+    /// `LOST_NONE`: still in the pack, or a way not covered below.
+    #[default]
+    None,
+    /// `LOST_THROWN`: thrown or fired by the hero.
+    Thrown,
+    /// `LOST_DROPPED`: dropped or tipped out of a container by the hero.
+    Dropped,
+    /// `LOST_STOLEN`: stolen from the hero by a monster.
+    Stolen,
+    /// `LOST_EXPLODING`: the object is exploding (a potion of oil).
+    Exploding,
+}
+
 /// What C keeps in `struct obj` besides the fields [`crate::ItemRecord`]
 /// already models. The default is the *staged* state: every knowledge bit set,
 /// as for an object a test or the first level builds directly. Only `mksobj`
@@ -47,6 +63,13 @@ pub struct ObjState {
     pub lamplit: bool,
     /// C `invlet`: the inventory letter, `'\0'` while the object has none.
     pub invlet: char,
+    /// C `how_lost` (obj.h:147): how the object left the pack last.
+    pub how_lost: HowLost,
+    /// C `pickup_prev` (obj.h:145): the hero picked it up before.
+    pub pickup_prev: bool,
+    /// C `wishedfor` (obj.h:170, `usecount`): the object came from a wish,
+    /// for `hold_another_object`.
+    pub wishedfor: bool,
     /// C `ONAME`: the name the hero gave this object.
     pub oname: Option<String>,
     /// C `corpsenm` of an egg, tin, statue or figurine. A corpse keeps the
@@ -81,6 +104,9 @@ impl Default for ObjState {
             obroken: false,
             lamplit: false,
             invlet: '\0',
+            how_lost: HowLost::None,
+            pickup_prev: false,
+            wishedfor: false,
             oname: None,
             corpsenm: None,
         }

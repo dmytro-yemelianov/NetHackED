@@ -258,7 +258,7 @@ mod tests {
         let mut s = WasmGameSession::new_with_character(7, "valkyrie", "human", "T").unwrap();
         let carried = |s: &WasmGameSession| {
             let w = s.session.world();
-            w.arena.items_carried_by(w.player_id)
+            w.invent()
         };
         let (dagger, shield) = (carried(&s)[1], carried(&s)[2]);
         let worn = |s: &WasmGameSession| s.session.world().owornmask(shield).0 != 0;

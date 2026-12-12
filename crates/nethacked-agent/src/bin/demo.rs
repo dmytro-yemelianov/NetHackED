@@ -107,7 +107,7 @@ fn main() {
     let ev1 = sim.step_player_action(ActionAst::PickUp);
     print_events(&ev1);
 
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let saber_idx = carried.iter().position(|&id| id == saber).unwrap();
     let ev2 = sim.step_player_action(ActionAst::Wield(saber_idx));
     print_events(&ev2);
@@ -178,7 +178,7 @@ fn main() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let lamp_idx = carried.iter().position(|&id| id == lamp).unwrap();
     let ev_light = sim.step_player_action(ActionAst::Apply(lamp_idx));
     print_events(&ev_light);
@@ -355,7 +355,7 @@ fn main() {
 
     println!("\nAttaching 7 wax candles to the Candelabrum of Invocation:");
     for _ in 0..7 {
-        let carried = sim.arena.items_carried_by(sim.player_id);
+        let carried = sim.invent();
         let candle_idx = carried
             .iter()
             .position(|&id| {
@@ -374,21 +374,21 @@ fn main() {
     );
 
     println!("\nExecuting Step 1: Ring Bell of Opening");
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
     let ev_step1 = sim.step_player_action(ActionAst::Apply(bell_idx));
     print_events(&ev_step1);
     println!("  Ritual Progress: {:?}", sim.ritual_progress);
 
     println!("\nExecuting Step 2: Light Candelabrum of Invocation");
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let cand_idx = carried.iter().position(|&id| id == cand).unwrap();
     let ev_step2 = sim.step_player_action(ActionAst::Apply(cand_idx));
     print_events(&ev_step2);
     println!("  Ritual Progress: {:?}", sim.ritual_progress);
 
     println!("\nReciting Book of the Dead away from Vibrating Square (Negative Test):");
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let book_idx = carried.iter().position(|&id| id == book).unwrap();
     let ev_fail = sim.step_player_action(ActionAst::Read(book_idx));
     print_events(&ev_fail);
@@ -400,7 +400,7 @@ fn main() {
     }
 
     println!("Executing Step 3: Reciting Book of the Dead while standing on the Vibrating Square!");
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let book_idx = carried.iter().position(|&id| id == book).unwrap();
     let ev_step3 = sim.step_player_action(ActionAst::Read(book_idx));
     print_events(&ev_step3);
@@ -450,7 +450,7 @@ fn main() {
     }
 
     println!("Sacrificing the Amulet of Yendor to the Gods:");
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let amulet_idx = carried.iter().position(|&id| id == amulet).unwrap();
     let ev_ascend = sim.step_player_action(ActionAst::Sacrifice(amulet_idx));
     print_events(&ev_ascend);
@@ -465,7 +465,7 @@ fn main() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let poly_idx = carried.iter().position(|&id| id == poly_pot).unwrap();
     let ev_poly = sim.step_player_action(ActionAst::Quaff(poly_idx));
     print_events(&ev_poly);
@@ -512,7 +512,7 @@ fn main() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Blessed,
     ));
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let geno_idx = carried.iter().position(|&id| id == geno_scroll).unwrap();
     let ev_geno = sim.step_player_action(ActionAst::Read(geno_idx));
     print_events(&ev_geno);
@@ -580,7 +580,7 @@ fn main() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let corpse_idx = carried.iter().position(|&id| id == dragon_corpse).unwrap();
     let ev_eat = sim.step_player_action(ActionAst::Eat(corpse_idx));
     print_events(&ev_eat);

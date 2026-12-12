@@ -32,7 +32,7 @@ impl SimulationWorld {
         }
 
         let player = self.arena.actors.get(self.player_id).cloned()?;
-        let carried_ids = self.arena.items_carried_by(self.player_id);
+        let carried_ids = self.invent();
 
         let mut bones_items = Vec::new();
         for id in carried_ids {

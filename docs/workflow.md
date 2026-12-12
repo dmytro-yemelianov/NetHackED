@@ -59,6 +59,10 @@ archive. The reasons are in
    minutes: run your slice's tests (`--test <file>` or a name filter), not the
    whole workspace. Where the card names a longer command, run it with
    `run_in_background` and wait for the notice.
+   Stop only what you started, by its task id or PID. Never `pkill`, `killall`
+   or a kill by name: other lanes and other projects run the same commands on
+   this machine (2026-12-12: one `pkill -f 'cargo test'` ended a check here and
+   test runs of another project).
 5. Work only in your worktree and only on files your lane owns. Never edit the
    parity tables, `docs/status.md` or, outside the engine lane, `Cargo.lock`.
 6. Commit in your worktree. Do not push. Do not call the portfolio hub and do

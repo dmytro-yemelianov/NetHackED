@@ -999,7 +999,8 @@ impl OwnerBridge {
             | nethacked_core::ActionAst::NameItem { .. }
             | nethacked_core::ActionAst::CallFloor { .. }
             | nethacked_core::ActionAst::RenameDiscovery { .. }
-            | nethacked_core::ActionAst::Adjust { .. } => Err(owners::Error::Unsupported.into()),
+            | nethacked_core::ActionAst::Adjust { .. }
+            | nethacked_core::ActionAst::Answer(_) => Err(owners::Error::Unsupported.into()),
             nethacked_core::ActionAst::Dip {
                 item_index,
                 into_water,

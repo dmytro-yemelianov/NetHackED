@@ -284,11 +284,7 @@ impl NetHackEDEnv {
     }
 
     fn resolve_action(&self, action: usize) -> ActionAst {
-        let carried = self
-            .session
-            .world()
-            .arena
-            .items_carried_by(self.session.world().player_id);
+        let carried = self.session.world().invent();
         let player_coord = self
             .session
             .world()
@@ -412,7 +408,7 @@ impl NetHackEDEnv {
     fn compute_action_mask(&self) -> Vec<bool> {
         let mut mask = vec![true; ACTION_NAMES.len()];
         let world = self.session.world();
-        let carried = world.arena.items_carried_by(world.player_id);
+        let carried = world.invent();
         let player = world.arena.actors.get(world.player_id);
         let player_coord = player
             .map(|p| p.coord)
@@ -662,7 +658,7 @@ impl NetHackEDEnv {
         obs_dict.set_item("num_visible_actors", obs.visible_actors.len())?;
 
         // Carried items
-        let carried = world.arena.items_carried_by(world.player_id);
+        let carried = world.invent();
         let items_list = PyList::empty(py);
         for id in &carried {
             if let Some(item) = world.arena.items.get(*id) {

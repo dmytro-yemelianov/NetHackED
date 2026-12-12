@@ -314,7 +314,7 @@ impl AgentSession {
             .filter_map(|(index, id)| {
                 let item = w.arena.items.get(id)?;
                 let name = item_line(w, id, item);
-                let letter = inventory_letter(index);
+                let letter = w.inv_letter(id);
                 Some(ItemChoice {
                     letter,
                     index,
