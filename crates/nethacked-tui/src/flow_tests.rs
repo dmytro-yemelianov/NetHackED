@@ -426,6 +426,26 @@ fn the_scroll_of_identify_asks_a_menu_and_ends() {
 }
 
 #[test]
+fn a_cursed_levitation_on_the_first_stairs_asks_yes_or_no() {
+    for (locale, beware) in [(Locale::En, "Beware"), (Locale::Uk, "Обережно")] {
+        for (keys, leaves) in [("qn", false), ("\x1b", false), ("y", true)] {
+            let mut s = session(
+                locale,
+                r#"{"items":[{"name":"potion of levitation","buc":"cursed"}]}"#,
+            );
+            let potion = s.inventory().last().unwrap().letter.to_string();
+            let drunk = play(&mut s, "q", &[&potion]);
+            assert_eq!(drunk.messages.len(), 1, "{drunk:?}");
+            let p = play_question(&mut s, &[keys]);
+            p.finished();
+            let asked = p.screen("question:answer");
+            assert!(asked.contains(beware) && asked.ends_with(" [yn]"));
+            assert_eq!(s.world().game_end().is_some(), leaves, "{keys:?}");
+        }
+    }
+}
+
+#[test]
 fn the_wish_is_a_line_sent_as_typed() {
     for locale in LOCALES {
         let mut s = staged(locale);

@@ -171,7 +171,7 @@ fn mcp_carries_each_kind_and_takes_its_answer() {
             if *kind == "identify" { 2 } else { 0 }
         );
         let answer = match qk {
-            QuestionKind::YesNoQuit => "y",
+            QuestionKind::YesNo | QuestionKind::YesNoQuit => "y",
             QuestionKind::Text => "an axe",
             QuestionKind::Menu => "1:0 0",
         };
@@ -234,5 +234,67 @@ async fn graphql_step_result_has_no_question_when_none_is_pending() {
         let res = schema.execute(q).await;
         assert!(res.is_ok(), "{action}: {:?}", res.errors);
         assert!(res.data.into_json().unwrap()["stepAction"]["questionJson"].is_null());
+    }
+}
+
+const NO_RETURN: &str = "Beware, there will be no return!  Still climb?";
+const FLOAT: &str = "You start to float in the air!";
+
+/// The hero on the up stairs of the first level drinks an unknown cursed
+/// potion of levitation by `Command::Quaff`.
+fn quaffed_on_the_first_stairs() -> AgentSession {
+    let mut s = AgentSession::new(42).unwrap();
+    s.set_dev(true);
+    let potion = json!({"name": "potion of levitation", "buc": "cursed", "type_known": false});
+    s.stage(&json!({"items": [potion]}).to_string()).unwrap();
+    let up = s.world().level.stairs_up;
+    assert_eq!(
+        (s.world().depth, s.world().hero_coord()),
+        (1, up),
+        "she starts there"
+    );
+    let potion = s.inventory().last().unwrap().letter;
+    let lines = done_lines(s.command(Command::Quaff, &[Answer::Item(potion)]));
+    assert_eq!(lines, [FLOAT], "what C says before doup asks");
+    assert!(s.world().game_end().is_none());
+    s
+}
+
+// C: do.c:1330 doup, potion.c peffect_levitation
+#[test]
+fn a_potion_asks_before_it_takes_her_out_of_the_dungeon() {
+    // (the answer, whether she leaves); Escape is C's 'n' for "yn"
+    for (answer, leaves) in [
+        (Answer::YesNo('n'), false),
+        (Answer::Cancel, false),
+        (Answer::YesNo('y'), true),
+    ] {
+        let mut s = quaffed_on_the_first_stairs();
+        let p = ask(&mut s);
+        let yn = PromptKind::YesNo {
+            choices: "yn".into(),
+        };
+        assert_eq!((p.text.as_str(), p.kind), (NO_RETURN, yn));
+        assert!(matches!(
+            s.command(Command::Answer, &[Answer::YesNo('q')]),
+            Reply::Refused { .. }
+        ));
+        done_lines(s.command(Command::Answer, &[answer]));
+        assert!(s.pending_question().is_none());
+        assert_eq!(s.world().game_end().is_some(), leaves);
+    }
+    // MCP shows it in the observation and takes `answer`
+    for (args, leaves) in [
+        (json!({"action": "answer", "text": "n"}), false),
+        (json!({"action": "answer_quit"}), false),
+        (json!({"action": "answer", "text": "y"}), true),
+    ] {
+        let mut s = quaffed_on_the_first_stairs();
+        let obs = mcp(&mut s, json!({"action": "wait"}));
+        assert_eq!(obs["question"]["text"], NO_RETURN);
+        assert_eq!(obs["question"]["kind"], "YesNo");
+        let obs = mcp(&mut s, args);
+        assert!(obs["question"].is_null());
+        assert_eq!(s.world().game_end().is_some(), leaves);
     }
 }

@@ -13,9 +13,12 @@ use crate::session::AgentSession;
 /// Text actions that answer the pending question.
 pub const QUESTION_STEP_ACTIONS: &[&str] = &["answer", "answer_quit"];
 
-/// The prompt a pending question comes to: yes/no/quit, a line, or a menu.
+/// The prompt a pending question comes to: yes/no(/quit), a line, or a menu.
 pub(crate) fn prompt_of(q: &QuestionView) -> Prompt {
     let kind = match q.kind {
+        QuestionKind::YesNo => PromptKind::YesNo {
+            choices: "yn".into(),
+        },
         QuestionKind::YesNoQuit => PromptKind::YesNo {
             choices: "ynq".into(),
         },
@@ -46,8 +49,8 @@ pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::R
     use nethacked_core::Reply;
     match (kind, answer) {
         (_, Answer::Cancel) => Some(Reply::Quit),
-        (QuestionKind::YesNoQuit, Answer::YesNo('y')) => Some(Reply::Yes),
-        (QuestionKind::YesNoQuit, Answer::YesNo('n')) => Some(Reply::No),
+        (QuestionKind::YesNo | QuestionKind::YesNoQuit, Answer::YesNo('y')) => Some(Reply::Yes),
+        (QuestionKind::YesNo | QuestionKind::YesNoQuit, Answer::YesNo('n')) => Some(Reply::No),
         (QuestionKind::YesNoQuit, Answer::YesNo('q')) => Some(Reply::Quit),
         (QuestionKind::Text, Answer::Text(s)) => Some(Reply::Text(s.clone())),
         (QuestionKind::Menu, answer) => answer.picks().map(Reply::Picks),
@@ -56,17 +59,21 @@ pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::R
 }
 
 /// The `answer` text action's `text`, read for a question of `kind`: `y`,
-/// `n` or `q` (or the word); a line; `row[:count]` words (row from 0, count 0
-/// or none: all of it).
+/// `n` or, where the question has it, `q` (or the word); a line; `row[:count]`
+/// words (row from 0, count 0 or none: all of it).
 fn reply_from_text(kind: QuestionKind, text: &str) -> Result<nethacked_core::Reply, String> {
     use nethacked_core::Reply;
     match kind {
-        QuestionKind::YesNoQuit => match text.trim().to_ascii_lowercase().as_str() {
-            "y" | "yes" => Ok(Reply::Yes),
-            "n" | "no" => Ok(Reply::No),
-            "q" | "quit" => Ok(Reply::Quit),
-            other => Err(format!("answer y, n or q, not '{other}'")),
-        },
+        QuestionKind::YesNo | QuestionKind::YesNoQuit => {
+            let quits = kind == QuestionKind::YesNoQuit;
+            match text.trim().to_ascii_lowercase().as_str() {
+                "y" | "yes" => Ok(Reply::Yes),
+                "n" | "no" => Ok(Reply::No),
+                "q" | "quit" if quits => Ok(Reply::Quit),
+                other if quits => Err(format!("answer y, n or q, not '{other}'")),
+                other => Err(format!("answer y or n, not '{other}'")),
+            }
+        }
         QuestionKind::Text => Ok(Reply::Text(text.to_string())),
         QuestionKind::Menu => {
             let mut picks = Vec::new();

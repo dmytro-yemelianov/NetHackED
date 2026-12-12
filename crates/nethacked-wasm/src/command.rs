@@ -294,6 +294,27 @@ mod tests {
         }
     }
 
+    /// A cursed levitation on the up stairs of the first level asks C's
+    /// question (do.c `doup`) as any other, with "yn" for the page's keys.
+    #[test]
+    fn the_way_out_of_the_dungeon_is_asked_yes_or_no() {
+        for (answer, leaves) in [(r#"[{"YesNo":"n"}]"#, false), (r#"[{"YesNo":"y"}]"#, true)] {
+            let mut s = wizard();
+            s.session.set_dev(true);
+            let potion = r#"{"items":[{"name":"potion of levitation","buc":"cursed"}]}"#;
+            s.step("stage", Some(potion.into()), None, None);
+            let letter = s.session.inventory().last().unwrap().letter;
+            run(&mut s, "\"quaff\"", &format!(r#"[{{"Item":"{letter}"}}]"#));
+            let q: Value = serde_json::from_str(&s.pending_question_json()).unwrap();
+            assert_eq!(q["kind"], "YesNo");
+            let r = run(&mut s, "\"answer\"", "[]");
+            assert_eq!(r["reply"]["Ask"]["kind"]["YesNo"]["choices"], "yn");
+            let r = run(&mut s, "\"answer\"", answer);
+            let over = &r["reply"]["Done"]["observation"]["is_game_over"];
+            assert_eq!(over, leaves, "{r}");
+        }
+    }
+
     #[test]
     fn m4_actions_are_text_actions() {
         // M4 A0: every `M4_STEP_ACTIONS` name carries its argument as text.

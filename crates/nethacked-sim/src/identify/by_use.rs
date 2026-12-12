@@ -159,21 +159,26 @@ impl SimulationWorld {
         let otyp = self.kind_of(otmp);
         // a type of the ruleset's own has no effect
         let quaffed = otyp.map_or(Quaffed::Nothing, |otyp| self.peffects(otyp, otmp, events));
-        if self.ending.game.is_some() {
-            return; // C: done() does not come back
+        if quaffed == Quaffed::Asked || self.ending.game.is_some() {
+            return; // the answer goes on; C: done() does not come back
         }
         if quaffed == Quaffed::Nothing {
             let text = Messages::peculiar_feeling(self.hallucination(), self.locale);
             say(events, text);
         }
-        let unknown = |otyp: &K| otmp.obj.dknown && !self.oc_name_known(*otyp);
-        match otyp.filter(unknown) {
-            Some(otyp) if quaffed == Quaffed::Shown => {
-                self.makeknown(otyp);
-                more_experienced(&mut self.progress, 0, 10);
-            }
-            _ if quaffed == Quaffed::Shown => {}
+        match quaffed {
+            Quaffed::Shown => self.potion_shown(otyp.filter(|_| otmp.obj.dknown)),
             _ => self.trycall_used(otmp),
+        }
+    }
+
+    /// The end of `dopotion` when the effect showed: the type of the potion,
+    /// if she saw it, becomes known, with a little experience.
+    // C: potion.c dopotion
+    pub(super) fn potion_shown(&mut self, seen: Option<K>) {
+        if let Some(otyp) = seen.filter(|otyp| !self.oc_name_known(*otyp)) {
+            self.makeknown(otyp);
+            more_experienced(&mut self.progress, 0, 10);
         }
     }
 
