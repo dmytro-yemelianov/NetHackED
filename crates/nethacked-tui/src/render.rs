@@ -27,7 +27,7 @@ pub(crate) fn toggle(flag: &AtomicBool) -> bool {
 
 /// Width and height of the classic NetHack screen.
 const VIEW_COLS: u16 = 80;
-const VIEW_ROWS: u16 = 24;
+pub(crate) const VIEW_ROWS: u16 = 24;
 
 /// Offsets that centre an 80x24 view on a terminal; a smaller terminal draws
 /// from the top-left corner.

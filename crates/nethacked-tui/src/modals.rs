@@ -1,6 +1,6 @@
 use crate::keys::{help_lines, is_cancel, map_ukrainian_key};
 use crate::pager::Pager;
-use crate::render::screen_offsets;
+use crate::render::{screen_offsets, VIEW_ROWS};
 use crossterm::{
     cursor::MoveTo,
     event::{self, Event, KeyCode, KeyEventKind},
@@ -265,6 +265,11 @@ fn draw_menu_items_at(
     let width = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 1;
     let left = ox + cols.min(80).saturating_sub(width as u16);
     let page = window.page_range();
+    // A page that reaches the status lines takes the whole screen below the
+    // top line (C clears the screen for a menu that is not in a corner).
+    if page.len() + 2 > usize::from(VIEW_ROWS).saturating_sub(3) {
+        queue!(stdout, MoveTo(0, oy + 1), Clear(ClearType::FromCursorDown))?;
+    }
     let mut drawn = 0;
     for (i, row) in page.enumerate() {
         drawn = i + 1;
@@ -376,5 +381,15 @@ mod tests {
         assert!(last.contains("item59") && last.contains("(3 of 3)"));
         assert!(last.contains("a - item44"), "a again on the last page");
         assert_eq!(menu_footer(None), "(end) ");
+    }
+
+    #[test]
+    fn a_full_page_takes_the_screen_below_the_top_line() {
+        let long: Vec<MenuItem> = (0..30).map(|i| auto(&format!("item{i}"))).collect();
+        let short: Vec<MenuItem> = (0..5).map(|i| auto(&format!("item{i}"))).collect();
+        let size = (80, 24);
+        let clears = |items| drawn(&window(items, MenuMode::Any, size), size).contains("\x1b[J");
+        assert!(clears(long));
+        assert!(!clears(short));
     }
 }
