@@ -218,6 +218,13 @@ class CTree:
             self._headers = (macros, structs, heads)
         return self._headers
 
+    def _text(self, path):
+        if not hasattr(self, "_texts"):
+            self._texts = {}
+        if path not in self._texts:
+            self._texts[path] = path.read_text(errors="replace")
+        return self._texts[path]
+
     def resolve(self, spec):
         """`name` or `file.c:name` -> [record]: the index's, else one parsed from the C source."""
         fname, _, name = spec.rpartition(":")
@@ -227,7 +234,7 @@ class CTree:
         root = self.src / "src"
         files = [fname] if fname else (
             [p.name for p in sorted(root.glob("*.c")) if re.search(rf"^{re.escape(name)}\s*\(",
-                                                                  p.read_text(errors="replace"), re.M)]
+                                                                  self._text(p), re.M)]
             if root.is_dir() else [])
         out = []
         for f in files:
@@ -235,6 +242,14 @@ class CTree:
             if r:
                 out.append(dict(r, file=f, indexed=False, calls=r["callees"]))
         return out
+
+    def resolved(self, name):
+        """True when `name` is a C function in the index or in the C source (cached)."""
+        if not hasattr(self, "_resolved"):
+            self._resolved = {}
+        if name not in self._resolved:
+            self._resolved[name] = bool(self.resolve(name))
+        return self._resolved[name]
 
     def body(self, rec):
         """The function's C text with comments, strings and #lines blanked; None without the C tree."""
@@ -512,8 +527,13 @@ class EngineMap:
         return out
 
 
-def card_functions(plan, task, known):
-    """Backticked identifiers of task `task`'s section of `plan` that are C functions in the index."""
+def card_functions(plan, task, known, resolves=None):
+    """The C functions of task `task` of `plan`.
+
+    A line that starts `**Ports**` is the list: exactly the backticked identifiers on it that `resolves`
+    (the index or the C source; default: the index only). Without one: every backticked identifier of the
+    section that is a function in the index (`known`).
+    """
     text = Path(plan).read_text()
     m = re.search(rf"^#{{2,4}} Task [^(:\n]*\b{re.escape(task)}\b.*$", text, re.M)
     if not m:
@@ -522,6 +542,12 @@ def card_functions(plan, task, known):
     end = re.search(r"^#{1,3} ", rest, re.M)
     section = rest[:end.start()] if end else rest
     names = set()
+    ports = [l for l in section.split("\n") if l.startswith("**Ports**")]
+    if ports:
+        ok = resolves or (lambda w: w in known)
+        for span in re.findall(r"`([^`\n]+)`", "\n".join(ports)):
+            names.update(w for w in re.findall(r"[A-Za-z_]\w*", span) if ok(w))
+        return sorted(names)
     for span in re.findall(r"`([^`\n]+)`", section):
         names.update(w for w in re.findall(r"[A-Za-z_]\w*", span) if w in known)
     return sorted(names)
@@ -546,10 +572,10 @@ def main(argv=None):
         if not a.card:
             ap.error("--size needs --card")
         ids = [c.strip() for c in a.card.split(",") if c.strip()]
-        print("\n".join(em.size([(c, card_functions(plan, c, set(em.c.by_name))) for c in ids])))
+        print("\n".join(em.size([(c, card_functions(plan, c, set(em.c.by_name), em.c.resolved)) for c in ids])))
         return 0
     if a.card:
-        specs += card_functions(plan, a.card, set(em.c.by_name))
+        specs += card_functions(plan, a.card, set(em.c.by_name), em.c.resolved)
     if a.cluster:
         import sheet_skeleton
         specs += sheet_skeleton.cluster_functions(a.cluster, root / "docs" / "parity" / "call-clusters.md")

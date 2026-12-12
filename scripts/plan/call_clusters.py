@@ -40,17 +40,18 @@ ROADMAP = ROOT / "docs" / "roadmap.md"
 PARITY = ROOT / "docs" / "parity"
 PARITY_DOCS = ("hero.md", "flow-ui.md", "monsters-combat.md", "objects-dungeon.md")
 PLANS = (ROOT / "docs" / "superpowers" / "plans" / "2026-12-10-m2-progression-endings.md",
-         ROOT / "docs" / "superpowers" / "plans" / "2026-12-11-m3-equipment.md")
+         ROOT / "docs" / "superpowers" / "plans" / "2026-12-11-m3-equipment.md",
+         ROOT / "docs" / "superpowers" / "plans" / "2026-12-11-m4-identification.md")
 OUT = ROOT / "docs" / "parity" / "call-clusters.md"
 
 PRIMITIVES = c_logic.RNG | c_logic.MSG | set(c_logic.PROMPTS)
 DIMS = ("functions", "lines", "draws", "messages")
 CAPPED = ("functions", "lines")
-ENGINE_LANES = {"sim", "weapons"}
+ENGINE_LANES = {"sim", "weapons", "ident", "names", "grammar", "mkobj", "stacks", "wish", "invent"}
 # X0 cards five commands to extract tables and move seams, "behaviour, tests and
 # goldens unchanged" (M3 plan, Task X0): it ports no mechanics, so it does not
 # measure a slice.
-NOT_A_SLICE = {"X0"}
+NOT_A_SLICE = {"X0", "X1", "X2", "X3"}
 
 # Parity rows -> milestone, from docs/roadmap.md. None: the row belongs to a
 # released milestone, so it assigns nothing. Row rules (feature prefix) are

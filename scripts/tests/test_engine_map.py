@@ -127,7 +127,8 @@ def make_tree(root, lib):
     (r / "docs").mkdir()
     (r / "NetHack-5.0.0/src/t.c").write_text(
         "void\nlonely(void)\n{\n    if (Blind)\n        You(\"see nothing.\");\n}\n\n"
-        "void\ncited(void)\n{\n    lonely();\n}\n")
+        "void\ncited(void)\n{\n    lonely();\n}\n\n"
+        "void\nunindexed(void)\n{\n    lonely();\n    lonely();\n}\n")
     fn = lambda n, line, end, calls: {"name": n, "file": "t.c", "line": line, "end": end, "area": "x",  # noqa: E731
                                       "parser": "regex", "rng": 0, "msg": 1, "prompts": [], "calls": calls,
                                       "cases": [], "flags": [], "rust_src": [], "rust_test": []}
@@ -138,7 +139,9 @@ def make_tree(root, lib):
         "file\tline\tfunction\tcall\ttext\nt.c\t5\tlonely\tYou\tsee nothing.\n")
     (r / "crates/x/src/lib.rs").write_text(lib)
     (r / "docs/plan.md").write_text("### Task Z1: x\n\n- Sheet `cited`, `lonely`, `nothere`.\n\n"
-                                    "### Task Z2: y\n\n`cited`\n")
+                                    "### Task Z2: y\n\n`cited`\n\n"
+                                    "### Task Z3: z\n\n- Sheet `cited`.\n\n"
+                                    "**Ports** (card and sheet each): `unindexed`, `lonely`, `nothere`.\n")
     subprocess.run(["git", "init", "-q"], cwd=r, check=True)
     subprocess.run(["git", "add", "-A"], cwd=r, check=True)
 
@@ -182,6 +185,13 @@ class Fixture(unittest.TestCase):
         self.assertEqual(re.findall(r"^## (\S+)$", text, re.M), ["t.c:cited", "t.c:lonely"])
         text = run("--root", self.root, "--card", "Z2", "--plan", "docs/plan.md")
         self.assertEqual(re.findall(r"^## (\S+)$", text, re.M), ["t.c:cited"])
+
+    def test_ports_line_is_the_list_and_reads_the_c_source(self):
+        text = run("--root", self.root, "--card", "Z3", "--plan", "docs/plan.md")
+        self.assertEqual(re.findall(r"^## (\S+)$", text, re.M), ["t.c:lonely", "t.c:unindexed"])  # not `cited`
+        rows = run("--root", self.root, "--size", "--card", "Z3", "--plan", "docs/plan.md").splitlines()
+        # unindexed is lines 15-19 of t.c (5 lines, in no index), lonely 2-6 (5)
+        self.assertEqual([c.strip() for c in rows[2].strip("|").split("|")][:3], ["Z3", "2", "10"])
 
     def test_unknown_function(self):
         self.assertIn("not a C function", run("--root", self.root, "--functions", "nosuchfn"))
