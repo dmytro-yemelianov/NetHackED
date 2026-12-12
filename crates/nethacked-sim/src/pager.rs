@@ -5,8 +5,8 @@
 //! not seen, only its class; to a hero who hallucinates, any type. C then
 //! makes an object up for the look, with the draws of `mksobj`, and frees it.
 //! `#name` and the far look of `;` and `/` (the agent's look.rs) ask here.
-// not modelled: the list of nearby objects (`look_all`, call cluster U-71); a
-// mimic (`mhidden_description`, `that_is_a_mimic`; M5)
+// not modelled: the list of nearby objects (`look_all`, no card); a mimic
+// (`mhidden_description`, `that_is_a_mimic`; M5)
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, ObjIdx};

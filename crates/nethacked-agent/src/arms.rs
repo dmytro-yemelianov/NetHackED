@@ -109,14 +109,14 @@ impl AgentSession {
         Ok(Plan::Act(act(self.pick(cmd, q, answers)?)))
     }
 
-    // C: read.c doread
+    // C: part of `doread` (read.c), its getobj
     fn read(&self, answers: &mut Answers) -> Arm {
         let picked = self.pick_or_gold("read", &filters::READ, answers)?;
         let coin = ActionAst::Gold(GoldUse::Read);
         Ok(Plan::Act(picked.map_or(coin, ActionAst::Read)))
     }
 
-    // C: apply.c doapply
+    // C: part of `doapply` (apply.c), its getobj
     fn apply(&self, answers: &mut Answers) -> Arm {
         let picked = self.pick_or_gold("apply", &filters::APPLY, answers)?;
         let coin = ActionAst::Gold(GoldUse::Flip);
