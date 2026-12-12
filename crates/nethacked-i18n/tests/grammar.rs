@@ -1,7 +1,9 @@
 //! C's English grammar (`objnam.c`): the table recorded from C
-//! (`tests/oracle/grammar/cases.jsonl`) and each branch of `the` and `vtense`.
+//! (`tests/oracle/grammar/cases.jsonl`) and the branches the table does not reach.
 
-use nethacked_i18n::grammar::{an, cap_an, cap_the, just_an, otense, the, vtense};
+use nethacked_i18n::grammar::{
+    an, cap_an, cap_the, just_an, makeplural, makesingular, otense, the, vtense,
+};
 
 /// Runs `port` over every row of the table for C function `name`. There are 1,648
 /// rows for each function and none is skipped.
@@ -176,4 +178,119 @@ fn vtense_inflects_the_verb() {
         assert_eq!(otense(false, verb), want);
         assert_eq!(otense(true, verb), verb);
     }
+}
+
+#[test]
+fn makeplural_matches_recorded_c() {
+    replay("makeplural", makeplural);
+    replay("makeplural", nethacked_i18n::makeplural);
+}
+
+#[test]
+fn makesingular_matches_recorded_c() {
+    replay("makesingular", makesingular);
+}
+
+// C: objnam.c makeplural, singplur_lookup, badman, ch_ksound
+#[test]
+fn makeplural_beyond_the_table() {
+    for (s, want) in [
+        ("", "s"),
+        ("  dagger", "daggers"),
+        ("he", "they"),
+        ("It", "They"),
+        ("her", "them"),
+        ("HIS", "Their"),
+        ("pair of boots", "pair of boots"),
+        ("slice", "slices"),
+        ("slice of cake", "slices of cake"),
+        ("mongoose", "mongooses"),
+        ("hovercraft", "hovercraft"),
+        ("musk ox", "musk oxes"),
+        ("muskox", "muskoxen"),
+        ("K", "K's"),
+        ("F-16", "F-16's"),
+        ("ya", "ya"),
+        ("big ya", "big ya"),
+        ("papaya", "papayas"),
+        ("KNIFE", "KNIVES"),
+        ("caveman", "cavemen"),
+        ("shaman", "shamans"),
+        ("nerf", "nerfs"),
+        ("wolf", "wolves"),
+        ("elf mummy named Bo", "elf mummies named Bo"),
+        ("cliff", "cliffs"),
+        ("mycelium", "mycelia"),
+        ("vertebra", "vertebrae"),
+        ("wumpus", "wumpuses"),
+        ("pus", "puses"),
+        ("bus", "buses"),
+        ("basis", "bases"),
+        ("gateau", "gateaux"),
+        ("bureau", "bureaus"),
+        ("matzoh", "matzot"),
+        ("Matza", "Matzot"),
+        ("codex", "codices"),
+        ("index", "indexes"),
+        ("stomach", "stomachs"),
+        ("leech", "leeches"),
+        ("tomato", "tomatoes"),
+        ("dingo", "dingoes"),
+        ("ruby", "rubies"),
+        ("key", "keys"),
+    ] {
+        assert_eq!(makeplural(s), want, "{s:?}");
+    }
+}
+
+// C: objnam.c makesingular, singplur_lookup, badman
+#[test]
+fn makesingular_beyond_the_table() {
+    for (s, want) in [
+        ("", ""),
+        ("  daggers", "dagger"),
+        ("They", "It"),
+        ("them", "it"),
+        ("their", "its"),
+        ("slice", "slice"),
+        ("cookies", "cookie"),
+        ("2 pies", "2 pie"),
+        ("harpies", "harpy"),
+        ("genies", "genie"),
+        ("progenies", "progeny"),
+        ("zombies", "zombie"),
+        ("valkyries", "valkyrie"),
+        ("wolves of doom", "wolf of doom"),
+        ("cloves of garlic", "clove of garlic"),
+        ("nerves", "nerve"),
+        ("wumpuses", "wumpus"),
+        ("nurses", "nurse"),
+        ("tomatoes", "tomato"),
+        ("dingoes", "dingo"),
+        ("lotus", "lotus"),
+        ("hezrous", "hezrou"),
+        ("glass", "glass"),
+        ("lens", "lens"),
+        ("big lens", "big lens"),
+        ("CAVEMEN", "CAVEMAN"),
+        ("specimen", "specimen"),
+        ("matzot", "matzo"),
+        ("algae", "alga"),
+        ("gateaux", "gateau"),
+        ("mycelia", "mycelium"),
+        ("militia", "militia"),
+        ("knives", "knife"),
+    ] {
+        assert_eq!(makesingular(s), want, "{s:?}");
+    }
+}
+
+// The callers pass names of any script; C works on bytes.
+#[test]
+fn grammar_takes_other_scripts() {
+    for f in [an, the, makeplural, makesingular] {
+        assert!(f("кинджал").contains("кинджал"));
+        assert!(f("ґman").contains('ґ'));
+    }
+    assert_eq!(vtense(Some("стрілиs"), "glow"), "glow");
 }

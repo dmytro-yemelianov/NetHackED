@@ -6,9 +6,11 @@
 //! debug line); the text C returns after it is. C's `BUFSZ` limit is not modelled.
 
 mod articles;
+mod number;
 mod verbs;
 
 pub use articles::{an, cap_an, cap_the, just_an, the};
+pub use number::{makeplural, makesingular};
 pub use verbs::{otense, vtense};
 
 /// C `strchr(vowels, c)` (decl.c:111).
@@ -25,6 +27,11 @@ fn starts_ci(s: &str, prefix: &str) -> bool {
 fn ends_ci(s: &str, suffix: &str) -> bool {
     s.len() >= suffix.len()
         && s.as_bytes()[s.len() - suffix.len()..].eq_ignore_ascii_case(suffix.as_bytes())
+}
+
+/// Whether `s` ends in `word`, alone or after a space.
+fn ends_word_ci(s: &str, word: &str) -> bool {
+    ends_ci(s, word) && (s.len() == word.len() || s.as_bytes()[s.len() - word.len() - 1] == b' ')
 }
 
 /// The lower-case byte `back` places before the end of `s` (1 is the last one),

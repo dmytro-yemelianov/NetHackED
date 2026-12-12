@@ -2037,54 +2037,9 @@ pub fn ing_suffix(verb: &str) -> String {
     format!("{out}ing{onoff}")
 }
 
-/// C `objnam.c singplur_compound`: where the first compound starts ("amulet
-/// versus poison", "lurker above"), matched as C does, ignoring case.
-fn compound_at(s: &str) -> Option<usize> {
-    const COMPOUNDS: [&str; 17] = [
-        " of ",
-        " labeled ",
-        " called ",
-        " named ",
-        " above",
-        " versus ",
-        " from ",
-        " in ",
-        " on ",
-        " a la ",
-        " with",
-        " de ",
-        " d'",
-        " du ",
-        " au ",
-        "-in-",
-        "-at-",
-    ];
-    let lower = s.to_ascii_lowercase();
-    lower
-        .char_indices()
-        .filter(|&(_, c)| c == ' ' || c == '-')
-        .map(|(i, _)| i)
-        .find(|&i| COMPOUNDS.iter().any(|c| lower[i..].starts_with(c)))
-}
-
-/// C `objnam.c makeplural`, its regular cases: the head before a compound
-/// (C `singplur_compound`) takes "es" after s, x, z, ch or sh, "ies" for a
-/// consonant and y, else "s".
+/// C `objnam.c makeplural`: the plural of a name ("knives", "amulets of ESP").
 pub fn makeplural(s: &str) -> String {
-    let (head, tail) = compound_at(s).map_or((s, ""), |i| s.split_at(i));
-    let consonant_y =
-        head.ends_with('y') && !head[..head.len() - 1].ends_with(|c: char| "aeiou".contains(c));
-    let plural = if ["s", "x", "z", "ch", "sh"]
-        .iter()
-        .any(|e| head.ends_with(e))
-    {
-        format!("{head}es")
-    } else if consonant_y {
-        format!("{}ies", &head[..head.len() - 1])
-    } else {
-        format!("{head}s")
-    };
-    format!("{plural}{tail}")
+    grammar::makeplural(s)
 }
 
 /// Ukrainian look explanations (`data/symbols.uk.tsv`).

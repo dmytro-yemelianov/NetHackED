@@ -2,7 +2,7 @@
 
 use nethacked_types::generated::grammar::SPECIAL_SUBJS;
 
-use super::{ends_ci, is_vowel, low_at_end, starts_ci, strcasecpy};
+use super::{ends_ci, ends_word_ci, is_vowel, low_at_end, starts_ci, strcasecpy};
 
 /// C: objnam.c otense: `verb`, given in the plural, for an object; `plural` is C
 /// `is_plural(otmp)`.
@@ -47,16 +47,11 @@ fn looks_plural(subj: &str) -> bool {
             .iter()
             .any(|e| ends_ci(head, e))
     {
-        return !SPECIAL_SUBJS.iter().any(|spec| is_special(head, spec));
+        // "the invisible erinys"
+        return !SPECIAL_SUBJS.iter().any(|spec| ends_word_ci(head, spec));
     }
     // "they" has no telling 's'; "you" behaves as a plural
     subj.eq_ignore_ascii_case("they") || subj.eq_ignore_ascii_case("you")
-}
-
-/// Whether `head` is `spec`, alone or after a space ("the invisible erinys").
-fn is_special(head: &str, spec: &str) -> bool {
-    ends_ci(head, spec)
-        && (head.len() == spec.len() || head.as_bytes()[head.len() - spec.len() - 1] == b' ')
 }
 
 /// The verb half of C `vtense` (objnam.c:2630-2650, its label `sing`).
