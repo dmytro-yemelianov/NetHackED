@@ -105,8 +105,12 @@ In the order C produced them:
   A `probe mismatch`
   or `probe none` line would say that an id made another type or nothing
   (none does). `wish-forms` has `wish pack|floor invlet=... name=... ...`
-  after each wish: the newest object (highest `o_id`), which the inventory
-  line does not describe.
+  after each wish: the object that received it (O4b: before, the one with the
+  highest `o_id`, which was the wrong one when the wish merged into a stack),
+  with fields the inventory line does not describe. When the wish merged into
+  a stack, `merged=<n>` follows `invlet` (n is the quantity added; the fields
+  are those of the whole stack, which keeps the older `o_id`). When nothing
+  new came (`nothing`), the line is `probe wish none`.
 
 Text may be empty (a bare `msg` or `win`). Trailing spaces are stripped.
 
@@ -251,7 +255,7 @@ five files stay as they are: lanes pin their heroes.
 | `discover-by-use` | 8,000 | `i`, `\`; put on an unidentified +2 ring of protection (it shows itself), `\`, a +1 ring of the same type (renamed on the spot), an amulet of change (`You are suddenly very masculine!`), quaff gain ability, restore ability (`Call a magenta potion:`, answered `fizz`) and gain level; `\` after | I3, D1 |
 | `stack-merge` | 2,200 | pick up three daggers one by one (`a - a dagger (2 in total).`), throw one down and pick it up, `#adjust` splits one off, then moves it | K1, V2 |
 | `pickup-partial` | 1,600 | `,` on 300 daggers: `You can only lift some of the 300 daggers lying here.`, then the continue prompt | K2 |
-| `wish-forms` | 39,000 | 56 wishes by `^W` (`#wizwish`): erosion, proofing, grease, BUC, enchantment, counts, appearances, spellings, `holy water`, a refusal (`Nothing fitting that description exists in the game.`), `help`, `nothing`, and five refusals in a row (`That's enough tries!`, then a random object) | Q1, Q2 |
+| `wish-forms` | 40,000-120,000 (the random object of the last refusal may be a corpse: `rndmonst` draws hundreds of times) | 56 wishes by `^W` (`#wizwish`): erosion, proofing, grease, BUC, enchantment, counts, appearances, spellings, `holy water`, a refusal (`Nothing fitting that description exists in the game.`), `help`, `nothing`, and five refusals in a row (`That's enough tries!`, then a random object) | Q1, Q2 |
 | `identify-scroll` | 2,500 | read a cursed (teaches the type, identifies only itself), a blessed and an uncursed scroll of identify; each of the last two offers a menu, answered with every letter | D3 |
 
 `tests/oracle/grammar/cases.jsonl` (7,793 cases, in the dice table's format:

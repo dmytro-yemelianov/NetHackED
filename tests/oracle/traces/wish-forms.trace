@@ -3,11 +3,11 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18/02
-# Dx: 16
-# Co: 14
-# In: 9
-# Wi: 7
+# St: 17
+# Dx: 12
+# Co: 17
+# In: 10
+# Wi: 10
 # Ch: 9
 # hp: 16
 # hpmax: 16
@@ -22,11 +22,11 @@
 # encumbrance: Unencumbered
 # setup: wish-forms.lua
 # debug_flags: mongen=off hunger=off
-# end-St: 18/02
-# end-Dx: 16
-# end-Co: 14
-# end-In: 9
-# end-Wi: 7
+# end-St: 17
+# end-Dx: 12
+# end-Co: 17
+# end-In: 10
+# end-Wi: 10
 # end-Ch: 9
 # end-hp: 16
 # end-hpmax: 16
@@ -42,65 +42,119 @@
 cmd key ^W
 ask For what do you wish?
 cmd line orcish dagger
-rng rn2(13)=0 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(11)=9 @mksobj_init mkobj.c:878
-rng rn2(10)=3 @mksobj_init mkobj.c:881
-rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(13)=8 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=5 @mksobj_init mkobj.c:881
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
 msg e - an orcish dagger.
-rng rn2(100)=91 @makewish zap.c:6421
+rng rn2(100)=15 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=e name="orcish dagger" o_id=39 otyp=36 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=e name="orcish dagger" o_id=48 otyp=36 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line 3 daggers
-rng rn2(31)=26 @rnd_otyp_by_namedesc objnam.c:3522
+rng rn2(31)=18 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(11)=9 @mksobj_init mkobj.c:878
-rng rn2(10)=6 @mksobj_init mkobj.c:881
-rng rn2(10)=1 @blessorcurse mkobj.c:1846
+rng rn2(11)=6 @mksobj_init mkobj.c:878
+rng rn2(10)=7 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
 msg You learn more about your items by comparing them.
 msg b - 3 +0 daggers (alternate weapons; not wielded)
-rng rn2(100)=27 @makewish zap.c:6421
+rng rn2(100)=20 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=b merged=3 name="dagger" o_id=45 otyp=34 owt=40 quan=4 spe=0 known=1 dknown=1 bknown=1 rknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line blessed +2 long sword
+rng rn2(51)=6 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+msg f - a long sword.
+rng rn2(100)=62 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=e name="orcish dagger" o_id=39 otyp=36 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=f name="long sword" o_id=51 otyp=54 owt=40 quan=1 spe=2 blessed=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
-cmd line blessed +2 long sword
-rng rn2(51)=45 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(11)=2 @mksobj_init mkobj.c:878
-rng rn2(10)=1 @mksobj_init mkobj.c:881
+cmd line cursed -1 katana
+rng rn2(5)=3 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=8 @mksobj_init mkobj.c:881
 rng rn2(10)=0 @blessorcurse mkobj.c:1846
-rng rn2(2)=1 @blessorcurse mkobj.c:1847
-msg f - a long sword.
-rng rn2(100)=66 @makewish zap.c:6421
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+msg g - a katana.
+rng rn2(100)=90 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=f name="long sword" o_id=41 otyp=54 owt=40 quan=1 spe=2 blessed=1 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=g name="katana" o_id=52 otyp=56 owt=40 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
-cmd line cursed -1 katana
-rng rn2(5)=1 @rnd_otyp_by_namedesc objnam.c:3522
+cmd line uncursed +0 leather armor
+rng rn2(76)=59 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+msg h - a leather armor.
+rng rn2(100)=96 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=h name="leather armor" o_id=53 otyp=134 owt=150 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line very rusty +1 iron shoes
+rng rn2(8)=1 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(11)=9 @mksobj_init mkobj.c:878
-rng rn2(10)=5 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+msg i - a very rusty pair of iron shoes.
+rng rn2(100)=78 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=i name="iron shoes" o_id=54 otyp=164 owt=50 quan=1 spe=1 cursed=1 dknown=1 oeroded=2 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line thoroughly burnt orcish cloak
+rng rn2(9)=5 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
 rng rn2(10)=9 @blessorcurse mkobj.c:1846
-msg g - a katana.
+msg j - a thoroughly burnt orcish cloak.
 rng rn2(100)=45 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
@@ -108,288 +162,234 @@ ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=0 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=g name="katana" o_id=43 otyp=56 owt=40 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line uncursed +0 leather armor
-rng rn2(76)=18 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(10)=0 @mksobj_init mkobj.c:1086
-rng rn2(10)=1 @mksobj_init mkobj.c:1093
-rng rn2(10)=8 @blessorcurse mkobj.c:1846
-msg h - a leather armor.
-rng rn2(100)=41 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=h name="leather armor" o_id=45 otyp=134 owt=150 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line very rusty +1 iron shoes
-rng rn2(8)=1 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=5 @mksobj_init mkobj.c:1086
-rng rn2(11)=6 @mksobj_init mkobj.c:1090
-rng rn2(10)=6 @mksobj_init mkobj.c:1093
-rng rn2(10)=9 @blessorcurse mkobj.c:1846
-msg i - a very rusty pair of iron shoes.
-rng rn2(100)=90 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=i name="iron shoes" o_id=46 otyp=164 owt=50 quan=1 spe=1 dknown=1 oeroded=2 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line thoroughly burnt orcish cloak
-rng rn2(9)=3 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=3 @mksobj_init mkobj.c:1086
-rng rn2(11)=8 @mksobj_init mkobj.c:1090
-rng rn2(10)=2 @mksobj_init mkobj.c:1093
-rng rn2(10)=1 @blessorcurse mkobj.c:1846
-msg j - a thoroughly burnt orcish cloak.
-rng rn2(100)=31 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=j name="orcish cloak" o_id=48 otyp=140 owt=10 quan=1 spe=0 dknown=1 oeroded=3 corpsenm=-1 age=1
+probe wish pack invlet=j name="orcish cloak" o_id=56 otyp=140 owt=10 quan=1 spe=0 dknown=1 oeroded=3 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line rustproof +2 dwarvish iron helm
-rng rn2(7)=5 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(10)=1 @mksobj_init mkobj.c:1086
-rng rn2(11)=7 @mksobj_init mkobj.c:1090
-rng rn2(10)=1 @mksobj_init mkobj.c:1093
-rng rn2(10)=1 @blessorcurse mkobj.c:1846
+rng rn2(7)=4 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
 msg k - a dwarvish iron helm.
-rng rn2(100)=4 @makewish zap.c:6421
+rng rn2(100)=70 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=k name="dwarvish iron helm" o_id=50 otyp=91 owt=40 quan=1 spe=2 dknown=1 oerodeproof=1 corpsenm=-1 age=1
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=k name="dwarvish iron helm" o_id=57 otyp=91 owt=40 quan=1 spe=2 dknown=1 oerodeproof=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line fixed fireproof +1 elven mithril-coat
-rng rn2(16)=5 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=3 @mksobj_init mkobj.c:1086
-rng rn2(11)=7 @mksobj_init mkobj.c:1090
-rng rn2(10)=7 @mksobj_init mkobj.c:1093
-rng rn2(10)=6 @blessorcurse mkobj.c:1846
-msg l - an elven mithril-coat.
-rng rn2(100)=77 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=l name="elven mithril-coat" o_id=51 otyp=127 owt=150 quan=1 spe=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line greased blessed +0 helmet
-rng rn2(11)=3 @rnd_otyp_by_namedesc objnam.c:3522
+rng rn2(16)=11 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(10)=3 @mksobj_init mkobj.c:1086
-rng rn2(11)=9 @mksobj_init mkobj.c:1090
-rng rn2(10)=3 @mksobj_init mkobj.c:1093
-rng rn2(10)=6 @blessorcurse mkobj.c:1846
-msg m - a greased helmet.
-rng rn2(100)=49 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=m name="helmet" o_id=53 otyp=97 owt=30 quan=1 spe=0 blessed=1 dknown=1 greased=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line 2 blessed potions of healing
-rng rn2(116)=8 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(4)=2 @blessorcurse mkobj.c:1846
-msg n - 2 murky potions.
-rng rn2(100)=1 @makewish zap.c:6421
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+msg l - an elven mithril-coat.
+rng rn2(100)=83 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=n name="healing" o_id=54 otyp=307 owt=40 quan=2 spe=0 blessed=1 known=1 dknown=1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line holy water
-rng rn2(81)=20 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(4)=0 @blessorcurse mkobj.c:1846
-rng rn2(2)=0 @blessorcurse mkobj.c:1847
-msg o - a clear potion.
-rng rn2(100)=47 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=o name="water" o_id=56 otyp=322 owt=20 quan=1 spe=0 blessed=1 known=1 dknown=1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line unholy water
-rng rn2(81)=35 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(4)=1 @blessorcurse mkobj.c:1846
-msg p - a clear potion.
-rng rn2(100)=60 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=p name="water" o_id=57 otyp=322 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 age=1
+probe wish pack invlet=l name="elven mithril-coat" o_id=59 otyp=127 owt=150 quan=1 spe=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
-cmd line potion of water
-rng rn2(81)=15 @rnd_otyp_by_namedesc objnam.c:3522
+cmd line greased blessed +0 helmet
+rng rn2(11)=2 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(4)=3 @blessorcurse mkobj.c:1846
-msg q - a clear potion.
-rng rn2(100)=93 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=q name="water" o_id=58 otyp=322 owt=20 quan=1 spe=0 known=1 dknown=1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line 3 scrolls of identify
-rng rn2(181)=147 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(4)=0 @blessorcurse mkobj.c:1846
-rng rn2(2)=0 @blessorcurse mkobj.c:1847
-msg r - 3 scrolls labeled VE FORBRYDERNE.
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+msg m - a greased helmet.
 rng rn2(100)=82 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=m name="helmet" o_id=60 otyp=97 owt=30 quan=1 spe=0 blessed=1 dknown=1 greased=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 2 blessed potions of healing
+rng rn2(116)=9 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+msg n - 2 brown potions.
+rng rn2(100)=24 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=n name="healing" o_id=61 otyp=307 owt=40 quan=2 spe=0 blessed=1 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line holy water
+rng rn2(81)=4 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+msg o - a clear potion.
+rng rn2(100)=55 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=o name="water" o_id=63 otyp=322 owt=20 quan=1 spe=0 blessed=1 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line unholy water
+rng rn2(81)=28 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+msg p - a clear potion.
+rng rn2(100)=87 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=p name="water" o_id=64 otyp=322 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line potion of water
+rng rn2(81)=80 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+msg o - a clear potion
+rng rn2(100)=65 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=o merged=1 name="water" o_id=63 otyp=322 owt=40 quan=2 spe=0 blessed=1 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 3 scrolls of identify
+rng rn2(181)=52 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+msg q - 3 scrolls labeled THARR.
+rng rn2(100)=70 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=r name="identify" o_id=59 otyp=336 owt=15 quan=3 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=q name="identify" o_id=67 otyp=336 owt=15 quan=3 spe=0 known=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line scroll labeled ELBIB YLOH
-rng rn2(19)=16 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(4)=1 @blessorcurse mkobj.c:1846
-msg s - a scroll labeled ELBIB YLOH.
-rng rn2(100)=25 @makewish zap.c:6421
+rng rnd(1000)=832 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+msg r - a scroll labeled ASHPD SODALG.
+rng rn2(100)=55 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=0 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=s name="earth" o_id=61 otyp=340 owt=5 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=r name="magic mapping" o_id=68 otyp=337 owt=5 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line scroll labeled FOOBIE BLETCH
-rng rn2(66)=54 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(1000)=611 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(4)=0 @blessorcurse mkobj.c:1846
 rng rn2(2)=0 @blessorcurse mkobj.c:1847
-msg t - a scroll labeled FOOBIE BLETCH.
-rng rn2(100)=4 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=t name="remove curse" o_id=63 otyp=327 owt=5 quan=1 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line pink potion
-rng rn2(21)=14 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(4)=1 @blessorcurse mkobj.c:1846
-msg u - a pink potion.
-rng rn2(100)=48 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=u name="enlightenment" o_id=65 otyp=310 owt=20 quan=1 spe=0 known=1 dknown=1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line ruby ring
-rng rn2(2)=1 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=2 @mksobj_init mkobj.c:1143
-rng rn2(9)=7 @mksobj_init mkobj.c:1146
-msg v - a ruby ring.
-rng rn2(100)=40 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=v name="warning" o_id=67 otyp=187 owt=3 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line +2 ring of increase damage
-rng rn2(2)=0 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(3)=2 @blessorcurse mkobj.c:1846
-rng rn2(10)=9 @mksobj_init mkobj.c:1131
-rng rn2(10)=1 @mksobj_init mkobj.c:1132
-rng rn2(2)=0 @mksobj_init mkobj.c:1135
-rng rne(3)=1 @mksobj_init mkobj.c:1135
-rng rn2(5)=0 @mksobj_init mkobj.c:1141
-msg w - a twisted ring.
-rng rn2(100)=15 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=w name="increase damage" o_id=69 otyp=177 owt=3 quan=1 spe=2 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line cursed amulet of strangulation
-rng rn2(116)=90 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=5 @mksobj_init mkobj.c:1063
-msg x - a triangular amulet.
+msg s - a scroll labeled VENZAR BORGAVVE.
 rng rn2(100)=34 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=s name="food detection" o_id=69 otyp=335 owt=5 quan=1 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line pink potion
+rng rn2(41)=34 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+msg t - a pink potion.
+rng rn2(100)=94 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=x name="amulet of strangulation" o_id=71 otyp=203 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=t name="restore ability" o_id=70 otyp=298 owt=20 quan=1 spe=0 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line ruby ring
+rng rn2(2)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1143
+rng rn2(9)=5 @mksobj_init mkobj.c:1146
+msg u - a ruby ring.
+rng rn2(100)=66 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=u name="shock resistance" o_id=71 otyp=191 owt=3 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line +2 ring of increase damage
+rng rn2(2)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(10)=3 @mksobj_init mkobj.c:1131
+rng rn2(10)=2 @mksobj_init mkobj.c:1132
+rng rne(3)=1 @mksobj_init mkobj.c:1133
+rng rn2(5)=4 @mksobj_init mkobj.c:1141
+msg v - a brass ring.
+rng rn2(100)=69 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=v name="increase damage" o_id=72 otyp=177 owt=3 quan=1 spe=2 cursed=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line cursed amulet of strangulation
+rng rn2(116)=36 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1063
+msg w - a pyramidal amulet.
+rng rn2(100)=7 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=w name="amulet of strangulation" o_id=73 otyp=203 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line xyzzy
@@ -421,627 +421,623 @@ win
 win (Suppress this assistance with !cmdassist in your config file.)
 ask For what do you wish (enter 'help' for assistance)?
 cmd line blessed rustproof +2 elven shield
-rng rn2(3)=2 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(10)=4 @mksobj_init mkobj.c:1086
-rng rn2(11)=6 @mksobj_init mkobj.c:1090
-rng rn2(10)=0 @mksobj_init mkobj.c:1093
-rng rn2(2)=0 @mksobj_init mkobj.c:1094
-rng rne(3)=1 @mksobj_init mkobj.c:1095
-msg y - an elven shield.
-rng rn2(100)=2 @makewish zap.c:6421
+rng rn2(3)=1 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+msg x - an elven shield.
+rng rn2(100)=17 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=y name="elven shield" o_id=73 otyp=153 owt=40 quan=1 spe=2 blessed=1 dknown=1 oerodeproof=1 corpsenm=-1 age=1
+probe wish pack invlet=x name="elven shield" o_id=74 otyp=153 owt=40 quan=1 spe=2 blessed=1 dknown=1 oerodeproof=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line wand of sleep
-rng rn2(51)=45 @rnd_otyp_by_namedesc objnam.c:3522
+rng rn2(51)=25 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(5)=1 @mksobj_init mkobj.c:1124
-rng rn2(17)=12 @blessorcurse mkobj.c:1846
-msg z - a pine wand.
-rng rn2(100)=75 @makewish zap.c:6421
+rng rn2(5)=2 @mksobj_init mkobj.c:1124
+rng rn2(17)=1 @blessorcurse mkobj.c:1846
+msg y - an ebony wand.
+rng rn2(100)=23 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=z name="sleep" o_id=74 otyp=432 owt=7 quan=1 spe=5 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=y name="sleep" o_id=76 otyp=432 owt=7 quan=1 spe=6 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line wand of digging (0:3)
-rng rn2(41)=32 @rnd_otyp_by_namedesc objnam.c:3522
+rng rn2(41)=39 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(5)=4 @mksobj_init mkobj.c:1124
-rng rn2(17)=2 @blessorcurse mkobj.c:1846
-msg A - a marble wand.
-rng rn2(100)=5 @makewish zap.c:6421
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=15 @blessorcurse mkobj.c:1846
+msg z - a hexagonal wand.
+rng rn2(100)=31 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=2 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=A name="digging" o_id=76 otyp=428 owt=7 quan=1 spe=3 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=z name="digging" o_id=78 otyp=428 owt=7 quan=1 spe=3 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line tin of spinach
-rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(6)=2 @mksobj_init mkobj.c:927
-rng rn2(3)=2 @rndmonst_adj makemon.c:1716
-rng rn2(4)=3 @rndmonst_adj makemon.c:1716
-rng rn2(5)=0 @rndmonst_adj makemon.c:1716
-rng rn2(7)=5 @rndmonst_adj makemon.c:1716
-rng rn2(8)=7 @rndmonst_adj makemon.c:1716
-rng rn2(11)=0 @rndmonst_adj makemon.c:1716
-rng rn2(15)=9 @rndmonst_adj makemon.c:1716
-rng rn2(16)=1 @rndmonst_adj makemon.c:1716
-rng rn2(21)=10 @rndmonst_adj makemon.c:1716
-rng rn2(3)=0 @rndmonst_adj makemon.c:1716
-rng rn2(4)=1 @rndmonst_adj makemon.c:1716
-rng rn2(5)=4 @rndmonst_adj makemon.c:1716
-rng rn2(7)=6 @rndmonst_adj makemon.c:1716
-rng rn2(8)=7 @rndmonst_adj makemon.c:1716
-rng rn2(11)=7 @rndmonst_adj makemon.c:1716
-rng rn2(15)=2 @rndmonst_adj makemon.c:1716
-rng rn2(16)=3 @rndmonst_adj makemon.c:1716
-rng rn2(21)=7 @rndmonst_adj makemon.c:1716
-rng rn2(15)=13 @set_tin_variety eat.c:1481
-rng rn2(10)=3 @blessorcurse mkobj.c:1846
-rng rn2(6)=4 @mksobj_init mkobj.c:971
-msg B - a tin.
-rng rn2(100)=68 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=B name="tin" o_id=78 otyp=296 owt=10 quan=1 spe=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line tin of kobold meat
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(6)=1 @mksobj_init mkobj.c:927
-rng rn2(3)=1 @rndmonst_adj makemon.c:1716
-rng rn2(4)=3 @rndmonst_adj makemon.c:1716
-rng rn2(5)=3 @rndmonst_adj makemon.c:1716
-rng rn2(7)=6 @rndmonst_adj makemon.c:1716
-rng rn2(8)=0 @rndmonst_adj makemon.c:1716
-rng rn2(11)=10 @rndmonst_adj makemon.c:1716
-rng rn2(15)=12 @rndmonst_adj makemon.c:1716
-rng rn2(16)=11 @rndmonst_adj makemon.c:1716
-rng rn2(21)=9 @rndmonst_adj makemon.c:1716
-rng rn2(15)=11 @set_tin_variety eat.c:1481
-rng rn2(10)=7 @blessorcurse mkobj.c:1846
-rng rn2(6)=4 @mksobj_init mkobj.c:971
-msg C - a tin.
-msg Your movements are slowed slightly because of your load.
-rng rn2(100)=6 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=C name="tin" o_id=80 otyp=296 owt=10 quan=1 spe=0 dknown=1 corpsenm=59 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line kobold corpse
-rng rn2(1)=0 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(3)=1 @rndmonst_adj makemon.c:1716
 rng rn2(4)=2 @rndmonst_adj makemon.c:1716
-rng rn2(5)=4 @rndmonst_adj makemon.c:1716
-rng rn2(7)=5 @rndmonst_adj makemon.c:1716
-rng rn2(8)=3 @rndmonst_adj makemon.c:1716
-rng rn2(11)=3 @rndmonst_adj makemon.c:1716
-rng rn2(15)=12 @rndmonst_adj makemon.c:1716
-rng rn2(16)=0 @rndmonst_adj makemon.c:1716
-rng rn2(21)=3 @rndmonst_adj makemon.c:1716
-rng rn2(2)=0 @mksobj mkobj.c:1222
-rng rnz(10)=11 @start_corpse_timeout mkobj.c:1413
-rng rn2(2)=1 @readobjnam objnam.c:5163
-rng rnz(10)=7 @start_corpse_timeout mkobj.c:1413
-msg D - a kobold corpse.
-rng rn2(100)=53 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=D name="corpse" o_id=82 otyp=265 owt=400 quan=1 spe=2 known=1 dknown=1 corpsenm=59 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line 3 eggs
-rng rn2(86)=76 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(3)=1 @mksobj_init mkobj.c:915
-rng rn2(6)=3 @mksobj_init mkobj.c:971
-msg E - 3 eggs.
-rng rn2(100)=7 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=E name="egg" o_id=84 otyp=266 owt=3 quan=3 spe=0 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line statue of a gnome
-rng rn2(901)=64 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(3)=1 @rndmonst_adj makemon.c:1716
-rng rn2(4)=1 @rndmonst_adj makemon.c:1716
-rng rn2(5)=3 @rndmonst_adj makemon.c:1716
-rng rn2(7)=1 @rndmonst_adj makemon.c:1716
-rng rn2(8)=0 @rndmonst_adj makemon.c:1716
-rng rn2(11)=10 @rndmonst_adj makemon.c:1716
-rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
 rng rn2(16)=10 @rndmonst_adj makemon.c:1716
 rng rn2(21)=5 @rndmonst_adj makemon.c:1716
-rng rn2(2)=1 @mksobj mkobj.c:1222
-rng rn2(2)=0 @readobjnam objnam.c:5163
-msg Oops!  The statue of a gnome drops to the floor!
-rng rn2(100)=50 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish floor invlet=F name="statue" o_id=85 otyp=476 owt=975 quan=1 spe=1 known=1 dknown=1 corpsenm=165 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line figurine of a dwarf
-rng rn2(26)=23 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(2)=0 @rndmonst_adj makemon.c:1716
-rng rn2(4)=3 @rndmonst_adj makemon.c:1716
-rng rn2(5)=0 @rndmonst_adj makemon.c:1716
-rng rn2(8)=5 @rndmonst_adj makemon.c:1716
-rng rn2(10)=4 @rndmonst_adj makemon.c:1716
-rng rn2(12)=11 @rndmonst_adj makemon.c:1716
-rng rn2(13)=6 @rndmonst_adj makemon.c:1716
-rng rn2(18)=11 @rndmonst_adj makemon.c:1716
-rng rn2(19)=11 @rndmonst_adj makemon.c:1716
-rng rn2(20)=11 @rndmonst_adj makemon.c:1716
-rng rn2(21)=17 @rndmonst_adj makemon.c:1716
-rng rn2(22)=2 @rndmonst_adj makemon.c:1716
-rng rn2(24)=15 @rndmonst_adj makemon.c:1716
-rng rn2(26)=23 @rndmonst_adj makemon.c:1716
-rng rn2(28)=23 @rndmonst_adj makemon.c:1716
-rng rn2(29)=22 @rndmonst_adj makemon.c:1716
-rng rn2(31)=12 @rndmonst_adj makemon.c:1716
-rng rn2(33)=16 @rndmonst_adj makemon.c:1716
-rng rn2(35)=3 @rndmonst_adj makemon.c:1716
-rng rn2(36)=0 @rndmonst_adj makemon.c:1716
-rng rn2(38)=21 @rndmonst_adj makemon.c:1716
-rng rn2(39)=2 @rndmonst_adj makemon.c:1716
-rng rn2(40)=3 @rndmonst_adj makemon.c:1716
-rng rn2(41)=13 @rndmonst_adj makemon.c:1716
-rng rn2(43)=29 @rndmonst_adj makemon.c:1716
-rng rn2(45)=33 @rndmonst_adj makemon.c:1716
-rng rn2(47)=18 @rndmonst_adj makemon.c:1716
-rng rn2(48)=28 @rndmonst_adj makemon.c:1716
-rng rn2(49)=46 @rndmonst_adj makemon.c:1716
-rng rn2(51)=3 @rndmonst_adj makemon.c:1716
-rng rn2(52)=32 @rndmonst_adj makemon.c:1716
-rng rn2(54)=34 @rndmonst_adj makemon.c:1716
-rng rn2(57)=28 @rndmonst_adj makemon.c:1716
-rng rn2(59)=17 @rndmonst_adj makemon.c:1716
-rng rn2(60)=48 @rndmonst_adj makemon.c:1716
-rng rn2(62)=34 @rndmonst_adj makemon.c:1716
-rng rn2(64)=30 @rndmonst_adj makemon.c:1716
-rng rn2(65)=18 @rndmonst_adj makemon.c:1716
-rng rn2(66)=33 @rndmonst_adj makemon.c:1716
-rng rn2(68)=34 @rndmonst_adj makemon.c:1716
-rng rn2(70)=12 @rndmonst_adj makemon.c:1716
-rng rn2(72)=47 @rndmonst_adj makemon.c:1716
-rng rn2(73)=54 @rndmonst_adj makemon.c:1716
-rng rn2(74)=57 @rndmonst_adj makemon.c:1716
-rng rn2(75)=67 @rndmonst_adj makemon.c:1716
-rng rn2(76)=70 @rndmonst_adj makemon.c:1716
-rng rn2(78)=14 @rndmonst_adj makemon.c:1716
-rng rn2(79)=52 @rndmonst_adj makemon.c:1716
-rng rn2(80)=46 @rndmonst_adj makemon.c:1716
-rng rn2(82)=76 @rndmonst_adj makemon.c:1716
-rng rn2(83)=49 @rndmonst_adj makemon.c:1716
-rng rn2(84)=15 @rndmonst_adj makemon.c:1716
-rng rn2(86)=0 @rndmonst_adj makemon.c:1716
-rng rn2(88)=23 @rndmonst_adj makemon.c:1716
-rng rn2(89)=13 @rndmonst_adj makemon.c:1716
-rng rn2(90)=36 @rndmonst_adj makemon.c:1716
-rng rn2(92)=57 @rndmonst_adj makemon.c:1716
-rng rn2(94)=22 @rndmonst_adj makemon.c:1716
-rng rn2(96)=23 @rndmonst_adj makemon.c:1716
-rng rn2(97)=16 @rndmonst_adj makemon.c:1716
-rng rn2(98)=25 @rndmonst_adj makemon.c:1716
-rng rn2(100)=26 @rndmonst_adj makemon.c:1716
-rng rn2(103)=53 @rndmonst_adj makemon.c:1716
-rng rn2(107)=96 @rndmonst_adj makemon.c:1716
-rng rn2(109)=10 @rndmonst_adj makemon.c:1716
-rng rn2(111)=35 @rndmonst_adj makemon.c:1716
-rng rn2(112)=90 @rndmonst_adj makemon.c:1716
-rng rn2(114)=0 @rndmonst_adj makemon.c:1716
-rng rn2(116)=76 @rndmonst_adj makemon.c:1716
-rng rn2(117)=26 @rndmonst_adj makemon.c:1716
-rng rn2(118)=57 @rndmonst_adj makemon.c:1716
-rng rn2(119)=35 @rndmonst_adj makemon.c:1716
-rng rn2(122)=96 @rndmonst_adj makemon.c:1716
-rng rn2(123)=110 @rndmonst_adj makemon.c:1716
-rng rn2(124)=5 @rndmonst_adj makemon.c:1716
-rng rn2(125)=80 @rndmonst_adj makemon.c:1716
-rng rn2(126)=90 @rndmonst_adj makemon.c:1716
-rng rn2(128)=114 @rndmonst_adj makemon.c:1716
-rng rn2(129)=107 @rndmonst_adj makemon.c:1716
-rng rn2(130)=13 @rndmonst_adj makemon.c:1716
-rng rn2(131)=119 @rndmonst_adj makemon.c:1716
-rng rn2(132)=84 @rndmonst_adj makemon.c:1716
-rng rn2(133)=0 @rndmonst_adj makemon.c:1716
-rng rn2(134)=6 @rndmonst_adj makemon.c:1716
-rng rn2(135)=95 @rndmonst_adj makemon.c:1716
-rng rn2(136)=95 @rndmonst_adj makemon.c:1716
-rng rn2(137)=87 @rndmonst_adj makemon.c:1716
-rng rn2(138)=64 @rndmonst_adj makemon.c:1716
-rng rn2(139)=44 @rndmonst_adj makemon.c:1716
-rng rn2(140)=100 @rndmonst_adj makemon.c:1716
-rng rn2(141)=58 @rndmonst_adj makemon.c:1716
-rng rn2(142)=104 @rndmonst_adj makemon.c:1716
-rng rn2(143)=88 @rndmonst_adj makemon.c:1716
-rng rn2(145)=12 @rndmonst_adj makemon.c:1716
-rng rn2(147)=119 @rndmonst_adj makemon.c:1716
-rng rn2(148)=68 @rndmonst_adj makemon.c:1716
-rng rn2(151)=5 @rndmonst_adj makemon.c:1716
-rng rn2(153)=115 @rndmonst_adj makemon.c:1716
-rng rn2(155)=141 @rndmonst_adj makemon.c:1716
-rng rn2(156)=149 @rndmonst_adj makemon.c:1716
-rng rn2(157)=156 @rndmonst_adj makemon.c:1716
-rng rn2(158)=154 @rndmonst_adj makemon.c:1716
-rng rn2(160)=154 @rndmonst_adj makemon.c:1716
-rng rn2(161)=144 @rndmonst_adj makemon.c:1716
-rng rn2(163)=121 @rndmonst_adj makemon.c:1716
-rng rn2(164)=59 @rndmonst_adj makemon.c:1716
-rng rn2(166)=148 @rndmonst_adj makemon.c:1716
-rng rn2(169)=22 @rndmonst_adj makemon.c:1716
-rng rn2(171)=15 @rndmonst_adj makemon.c:1716
-rng rn2(172)=29 @rndmonst_adj makemon.c:1716
-rng rn2(173)=24 @rndmonst_adj makemon.c:1716
-rng rn2(174)=122 @rndmonst_adj makemon.c:1716
-rng rn2(175)=149 @rndmonst_adj makemon.c:1716
-rng rn2(176)=48 @rndmonst_adj makemon.c:1716
-rng rn2(177)=149 @rndmonst_adj makemon.c:1716
-rng rn2(178)=48 @rndmonst_adj makemon.c:1716
-rng rn2(179)=41 @rndmonst_adj makemon.c:1716
-rng rn2(180)=53 @rndmonst_adj makemon.c:1716
-rng rn2(181)=125 @rndmonst_adj makemon.c:1716
-rng rn2(182)=174 @rndmonst_adj makemon.c:1716
-rng rn2(183)=16 @rndmonst_adj makemon.c:1716
-rng rn2(185)=97 @rndmonst_adj makemon.c:1716
-rng rn2(187)=147 @rndmonst_adj makemon.c:1716
-rng rn2(189)=126 @rndmonst_adj makemon.c:1716
-rng rn2(191)=187 @rndmonst_adj makemon.c:1716
-rng rn2(192)=130 @rndmonst_adj makemon.c:1716
-rng rn2(193)=7 @rndmonst_adj makemon.c:1716
-rng rn2(194)=175 @rndmonst_adj makemon.c:1716
-rng rn2(195)=38 @rndmonst_adj makemon.c:1716
-rng rn2(196)=80 @rndmonst_adj makemon.c:1716
-rng rn2(201)=160 @rndmonst_adj makemon.c:1716
-rng rn2(203)=47 @rndmonst_adj makemon.c:1716
-rng rn2(204)=98 @rndmonst_adj makemon.c:1716
-rng rn2(4)=3 @blessorcurse mkobj.c:1846
-rng rn2(2)=1 @mksobj mkobj.c:1222
-rng rn2(2)=0 @readobjnam objnam.c:5163
-msg G - a figurine of a dwarf.
-msg You rebalance your load.  Movement is difficult.
-rng rn2(100)=5 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=G name="figurine" o_id=86 otyp=241 owt=50 quan=1 spe=1 known=1 dknown=1 corpsenm=44 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line sack
-rng rn2(36)=27 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(1)=0 @mkbox_cnts mkobj.c:338
-msg H - a bag.
-rng rn2(100)=87 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=H name="sack" o_id=88 otyp=217 owt=15 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line bag of holding
-rng rn2(21)=17 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(2)=1 @mkbox_cnts mkobj.c:338
-rng rnd(100)=50 @mkbox_cnts mkobj.c:354
-rng rnd(1000)=710 @mkobj mkobj.c:289
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(4)=1 @blessorcurse mkobj.c:1846
-msg I - a bag.
-rng rn2(100)=27 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=I name="bag of holding" o_id=90 otyp=219 owt=25 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1 has_contents=1
-cmd key ^W
-ask For what do you wish?
-cmd line chest
-rng rn2(36)=6 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(5)=4 @mksobj_init mkobj.c:1012
-rng rn2(10)=9 @mksobj_init mkobj.c:1013
-rng rn2(8)=2 @mkbox_cnts mkobj.c:338
-rng rnd(100)=67 @mkbox_cnts mkobj.c:354
-rng rnd(1000)=381 @mkobj mkobj.c:289
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(4)=3 @blessorcurse mkobj.c:1846
-rng rnd(100)=6 @mkbox_cnts mkobj.c:354
-rng rnd(1000)=207 @mkobj mkobj.c:289
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(6)=4 @mksobj_init mkobj.c:982
-msg Oops!  The chest drops to the floor!
-rng rn2(100)=78 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish floor invlet=J name="chest" o_id=93 otyp=215 owt=606 quan=1 spe=0 known=1 dknown=1 olocked=1 corpsenm=-1 age=1 has_contents=1
-cmd key ^W
-ask For what do you wish?
-cmd line oil lamp
-rng rn2(46)=44 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(500)=262 @mksobj_init mkobj.c:1001
-rng rn2(5)=1 @blessorcurse mkobj.c:1846
-msg K - a lamp.
+rng rn2(15)=1 @set_tin_variety eat.c:1481
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+msg A - a tin.
 rng rn2(100)=10 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=K name="oil lamp" o_id=99 otyp=227 owt=20 quan=1 spe=1 known=1 dknown=1 corpsenm=-1 age=1262
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=A name="tin" o_id=80 otyp=296 owt=10 quan=1 spe=1 cursed=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
-cmd line brass lantern
-rng rn2(31)=3 @rnd_otyp_by_namedesc objnam.c:3522
+cmd line tin of kobold meat
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(500)=86 @mksobj_init mkobj.c:1001
-rng rn2(5)=1 @blessorcurse mkobj.c:1846
-msg L - a brass lantern.
-rng rn2(100)=24 @makewish zap.c:6421
+rng rn2(6)=4 @mksobj_init mkobj.c:927
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @set_tin_variety eat.c:1481
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(6)=2 @mksobj_init mkobj.c:971
+msg B - a tin.
+rng rn2(100)=46 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
-rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=L name="brass lantern" o_id=101 otyp=226 owt=30 quan=1 spe=1 known=1 dknown=1 corpsenm=-1 age=1086
+probe wish pack invlet=B name="tin" o_id=81 otyp=296 owt=10 quan=1 spe=0 dknown=1 corpsenm=59 age=1
 cmd key ^W
 ask For what do you wish?
-cmd line 50 gold pieces
+cmd line kobold corpse
+rng rn2(1)=0 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=2 @next_ident mkobj.c:521
-msg $ - 50 gold pieces.
-rng rn2(100)=63 @makewish zap.c:6421
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=28 @start_corpse_timeout mkobj.c:1413
+rng rn2(2)=1 @readobjnam objnam.c:5163
+rng rnz(10)=2 @start_corpse_timeout mkobj.c:1413
+msg C - a kobold corpse.
+msg Your movements are slowed slightly because of your load.
+rng rn2(100)=19 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=2 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=$ name="gold piece" o_id=102 otyp=438 owt=1 quan=50 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=C name="corpse" o_id=82 otyp=265 owt=400 quan=1 spe=2 known=1 dknown=1 corpsenm=59 age=1
 cmd key ^W
 ask For what do you wish?
-cmd line 2 knives
-rng rn2(21)=18 @rnd_otyp_by_namedesc objnam.c:3522
+cmd line 3 eggs
+rng rn2(86)=83 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @mksobj_init mkobj.c:915
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+msg D - 3 eggs.
+rng rn2(100)=25 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=D name="egg" o_id=84 otyp=266 owt=3 quan=3 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line statue of a gnome
+rng rn2(901)=490 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(11)=0 @mksobj_init mkobj.c:878
-rng rne(3)=1 @mksobj_init mkobj.c:879
-rng rn2(2)=1 @mksobj_init mkobj.c:880
-msg M - 2 knives.
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rn2(2)=1 @readobjnam objnam.c:5163
+msg Oops!  The statue of a gnome drops to the floor!
+rng rn2(100)=85 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish floor invlet=E name="statue" o_id=86 otyp=476 owt=975 quan=1 spe=2 known=1 dknown=1 corpsenm=165 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line figurine of a dwarf
+rng rn2(26)=6 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(10)=8 @rndmonst_adj makemon.c:1716
+rng rn2(12)=9 @rndmonst_adj makemon.c:1716
+rng rn2(13)=12 @rndmonst_adj makemon.c:1716
+rng rn2(18)=5 @rndmonst_adj makemon.c:1716
+rng rn2(19)=15 @rndmonst_adj makemon.c:1716
+rng rn2(20)=18 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(22)=11 @rndmonst_adj makemon.c:1716
+rng rn2(24)=9 @rndmonst_adj makemon.c:1716
+rng rn2(26)=20 @rndmonst_adj makemon.c:1716
+rng rn2(28)=25 @rndmonst_adj makemon.c:1716
+rng rn2(29)=13 @rndmonst_adj makemon.c:1716
+rng rn2(31)=8 @rndmonst_adj makemon.c:1716
+rng rn2(33)=0 @rndmonst_adj makemon.c:1716
+rng rn2(35)=11 @rndmonst_adj makemon.c:1716
+rng rn2(36)=30 @rndmonst_adj makemon.c:1716
+rng rn2(38)=35 @rndmonst_adj makemon.c:1716
+rng rn2(39)=9 @rndmonst_adj makemon.c:1716
+rng rn2(40)=31 @rndmonst_adj makemon.c:1716
+rng rn2(41)=28 @rndmonst_adj makemon.c:1716
+rng rn2(43)=10 @rndmonst_adj makemon.c:1716
+rng rn2(45)=38 @rndmonst_adj makemon.c:1716
+rng rn2(47)=8 @rndmonst_adj makemon.c:1716
+rng rn2(48)=38 @rndmonst_adj makemon.c:1716
+rng rn2(49)=4 @rndmonst_adj makemon.c:1716
+rng rn2(51)=24 @rndmonst_adj makemon.c:1716
+rng rn2(52)=27 @rndmonst_adj makemon.c:1716
+rng rn2(54)=27 @rndmonst_adj makemon.c:1716
+rng rn2(57)=50 @rndmonst_adj makemon.c:1716
+rng rn2(59)=55 @rndmonst_adj makemon.c:1716
+rng rn2(60)=39 @rndmonst_adj makemon.c:1716
+rng rn2(62)=33 @rndmonst_adj makemon.c:1716
+rng rn2(64)=42 @rndmonst_adj makemon.c:1716
+rng rn2(65)=7 @rndmonst_adj makemon.c:1716
+rng rn2(66)=59 @rndmonst_adj makemon.c:1716
+rng rn2(68)=30 @rndmonst_adj makemon.c:1716
+rng rn2(70)=33 @rndmonst_adj makemon.c:1716
+rng rn2(72)=57 @rndmonst_adj makemon.c:1716
+rng rn2(73)=55 @rndmonst_adj makemon.c:1716
+rng rn2(74)=12 @rndmonst_adj makemon.c:1716
+rng rn2(75)=20 @rndmonst_adj makemon.c:1716
+rng rn2(76)=49 @rndmonst_adj makemon.c:1716
+rng rn2(78)=15 @rndmonst_adj makemon.c:1716
+rng rn2(79)=76 @rndmonst_adj makemon.c:1716
+rng rn2(80)=50 @rndmonst_adj makemon.c:1716
+rng rn2(82)=4 @rndmonst_adj makemon.c:1716
+rng rn2(83)=55 @rndmonst_adj makemon.c:1716
+rng rn2(84)=28 @rndmonst_adj makemon.c:1716
+rng rn2(86)=8 @rndmonst_adj makemon.c:1716
+rng rn2(88)=59 @rndmonst_adj makemon.c:1716
+rng rn2(89)=45 @rndmonst_adj makemon.c:1716
+rng rn2(90)=43 @rndmonst_adj makemon.c:1716
+rng rn2(92)=64 @rndmonst_adj makemon.c:1716
+rng rn2(94)=74 @rndmonst_adj makemon.c:1716
+rng rn2(96)=38 @rndmonst_adj makemon.c:1716
+rng rn2(97)=91 @rndmonst_adj makemon.c:1716
+rng rn2(98)=85 @rndmonst_adj makemon.c:1716
+rng rn2(100)=12 @rndmonst_adj makemon.c:1716
+rng rn2(103)=36 @rndmonst_adj makemon.c:1716
+rng rn2(107)=2 @rndmonst_adj makemon.c:1716
+rng rn2(109)=99 @rndmonst_adj makemon.c:1716
+rng rn2(111)=62 @rndmonst_adj makemon.c:1716
+rng rn2(112)=52 @rndmonst_adj makemon.c:1716
+rng rn2(114)=2 @rndmonst_adj makemon.c:1716
+rng rn2(116)=73 @rndmonst_adj makemon.c:1716
+rng rn2(117)=43 @rndmonst_adj makemon.c:1716
+rng rn2(118)=53 @rndmonst_adj makemon.c:1716
+rng rn2(119)=94 @rndmonst_adj makemon.c:1716
+rng rn2(122)=18 @rndmonst_adj makemon.c:1716
+rng rn2(123)=24 @rndmonst_adj makemon.c:1716
+rng rn2(124)=39 @rndmonst_adj makemon.c:1716
+rng rn2(125)=96 @rndmonst_adj makemon.c:1716
+rng rn2(126)=7 @rndmonst_adj makemon.c:1716
+rng rn2(128)=120 @rndmonst_adj makemon.c:1716
+rng rn2(129)=47 @rndmonst_adj makemon.c:1716
+rng rn2(130)=92 @rndmonst_adj makemon.c:1716
+rng rn2(131)=51 @rndmonst_adj makemon.c:1716
+rng rn2(132)=94 @rndmonst_adj makemon.c:1716
+rng rn2(133)=113 @rndmonst_adj makemon.c:1716
+rng rn2(134)=105 @rndmonst_adj makemon.c:1716
+rng rn2(135)=24 @rndmonst_adj makemon.c:1716
+rng rn2(136)=111 @rndmonst_adj makemon.c:1716
+rng rn2(137)=3 @rndmonst_adj makemon.c:1716
+rng rn2(138)=30 @rndmonst_adj makemon.c:1716
+rng rn2(139)=39 @rndmonst_adj makemon.c:1716
+rng rn2(140)=10 @rndmonst_adj makemon.c:1716
+rng rn2(141)=3 @rndmonst_adj makemon.c:1716
+rng rn2(142)=85 @rndmonst_adj makemon.c:1716
+rng rn2(143)=10 @rndmonst_adj makemon.c:1716
+rng rn2(145)=2 @rndmonst_adj makemon.c:1716
+rng rn2(147)=101 @rndmonst_adj makemon.c:1716
+rng rn2(148)=67 @rndmonst_adj makemon.c:1716
+rng rn2(151)=13 @rndmonst_adj makemon.c:1716
+rng rn2(153)=25 @rndmonst_adj makemon.c:1716
+rng rn2(155)=10 @rndmonst_adj makemon.c:1716
+rng rn2(156)=43 @rndmonst_adj makemon.c:1716
+rng rn2(157)=101 @rndmonst_adj makemon.c:1716
+rng rn2(158)=127 @rndmonst_adj makemon.c:1716
+rng rn2(160)=93 @rndmonst_adj makemon.c:1716
+rng rn2(161)=76 @rndmonst_adj makemon.c:1716
+rng rn2(163)=90 @rndmonst_adj makemon.c:1716
+rng rn2(164)=149 @rndmonst_adj makemon.c:1716
+rng rn2(166)=91 @rndmonst_adj makemon.c:1716
+rng rn2(169)=144 @rndmonst_adj makemon.c:1716
+rng rn2(171)=115 @rndmonst_adj makemon.c:1716
+rng rn2(172)=149 @rndmonst_adj makemon.c:1716
+rng rn2(173)=20 @rndmonst_adj makemon.c:1716
+rng rn2(174)=85 @rndmonst_adj makemon.c:1716
+rng rn2(175)=67 @rndmonst_adj makemon.c:1716
+rng rn2(176)=56 @rndmonst_adj makemon.c:1716
+rng rn2(177)=96 @rndmonst_adj makemon.c:1716
+rng rn2(178)=39 @rndmonst_adj makemon.c:1716
+rng rn2(179)=157 @rndmonst_adj makemon.c:1716
+rng rn2(180)=73 @rndmonst_adj makemon.c:1716
+rng rn2(181)=60 @rndmonst_adj makemon.c:1716
+rng rn2(182)=162 @rndmonst_adj makemon.c:1716
+rng rn2(183)=52 @rndmonst_adj makemon.c:1716
+rng rn2(185)=143 @rndmonst_adj makemon.c:1716
+rng rn2(187)=138 @rndmonst_adj makemon.c:1716
+rng rn2(189)=163 @rndmonst_adj makemon.c:1716
+rng rn2(191)=162 @rndmonst_adj makemon.c:1716
+rng rn2(192)=23 @rndmonst_adj makemon.c:1716
+rng rn2(193)=143 @rndmonst_adj makemon.c:1716
+rng rn2(194)=82 @rndmonst_adj makemon.c:1716
+rng rn2(195)=193 @rndmonst_adj makemon.c:1716
+rng rn2(196)=160 @rndmonst_adj makemon.c:1716
+rng rn2(201)=200 @rndmonst_adj makemon.c:1716
+rng rn2(203)=82 @rndmonst_adj makemon.c:1716
+rng rn2(204)=17 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @readobjnam objnam.c:5163
+msg F - a figurine of a dwarf.
+rng rn2(100)=42 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=F name="figurine" o_id=87 otyp=241 owt=50 quan=1 spe=2 known=1 dknown=1 corpsenm=44 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line sack
+rng rn2(36)=25 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(1)=0 @mkbox_cnts mkobj.c:338
+msg G - a bag.
+msg You rebalance your load.  Movement is difficult.
 rng rn2(100)=9 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=M name="knife" o_id=104 otyp=40 owt=10 quan=2 spe=1 blessed=1 dknown=1 corpsenm=-1 age=1
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=G name="sack" o_id=89 otyp=217 owt=15 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
-cmd line kicking boots
-rng rn2(13)=10 @rnd_otyp_by_namedesc objnam.c:3522
+cmd line bag of holding
+rng rn2(21)=7 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=4 @mksobj_init mkobj.c:1086
-rng rn2(11)=4 @mksobj_init mkobj.c:1090
-rng rn2(10)=3 @mksobj_init mkobj.c:1093
-rng rn2(10)=3 @blessorcurse mkobj.c:1846
-msg N - a pair of hiking boots.
-rng rn2(100)=93 @makewish zap.c:6421
+rng rn2(2)=0 @mkbox_cnts mkobj.c:338
+msg H - a bag.
+rng rn2(100)=21 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=2 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=N name="kicking boots" o_id=105 otyp=170 owt=50 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=H name="bag of holding" o_id=90 otyp=219 owt=15 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line chest
+rng rn2(36)=22 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=4 @mksobj_init mkobj.c:1012
+rng rn2(10)=8 @mksobj_init mkobj.c:1013
+rng rn2(8)=4 @mkbox_cnts mkobj.c:338
+rng rnd(100)=52 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=806 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rnd(100)=5 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=997 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:981
+rng rnd(882)=155 @rnd_class objnam.c:5413
+rng rnd(100)=95 @mkbox_cnts mkobj.c:354
+rng rnd(28)=14 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1143
+rng rnd(100)=58 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=689 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+msg Oops!  The chest drops to the floor!
+rng rn2(100)=25 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish floor invlet=I name="chest" o_id=92 otyp=215 owt=614 quan=1 spe=0 known=1 dknown=1 olocked=1 corpsenm=-1 age=1 has_contents=1
+cmd key ^W
+ask For what do you wish?
+cmd line oil lamp
+rng rn2(46)=18 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(500)=95 @mksobj_init mkobj.c:1001
+rng rn2(5)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+msg J - a lamp.
+rng rn2(100)=66 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=J name="oil lamp" o_id=99 otyp=227 owt=20 quan=1 spe=1 cursed=1 known=1 dknown=1 corpsenm=-1 age=1095
+cmd key ^W
+ask For what do you wish?
+cmd line brass lantern
+rng rn2(31)=4 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(500)=238 @mksobj_init mkobj.c:1001
+rng rn2(5)=2 @blessorcurse mkobj.c:1846
+msg K - a brass lantern.
+rng rn2(100)=50 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=K name="brass lantern" o_id=100 otyp=226 owt=30 quan=1 spe=1 known=1 dknown=1 corpsenm=-1 age=1238
+cmd key ^W
+ask For what do you wish?
+cmd line 50 gold pieces
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg $ - 50 gold pieces.
+rng rn2(100)=84 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=$ name="gold piece" o_id=102 otyp=438 owt=1 quan=50 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 2 knives
+rng rn2(21)=9 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+msg L - 2 knives.
+rng rn2(100)=75 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=L name="knife" o_id=104 otyp=40 owt=10 quan=2 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line kicking boots
+rng rn2(13)=2 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+msg M - a pair of riding boots.
+rng rn2(100)=77 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=M name="kicking boots" o_id=105 otyp=170 owt=50 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line samurai sword
 rng rn2(5)=1 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+msg N - a katana.
+rng rn2(100)=64 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=N name="katana" o_id=106 otyp=56 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line ya
+rng rn2(16)=1 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:877
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=70 @mksobj_init mkobj.c:886
+msg O - a ya.
+rng rn2(100)=33 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=O name="ya" o_id=107 otyp=22 owt=1 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line tsurugi
+rng rn2(1)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(11)=7 @mksobj_init mkobj.c:878
-rng rn2(10)=3 @mksobj_init mkobj.c:881
-rng rn2(10)=8 @blessorcurse mkobj.c:1846
-msg O - a katana.
+rng rn2(10)=0 @mksobj_init mkobj.c:881
+rng rne(3)=1 @mksobj_init mkobj.c:883
+msg P - a tsurugi.
+rng rn2(100)=55 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=P name="tsurugi" o_id=108 otyp=57 owt=60 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line runed dagger
+rng rn2(11)=5 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=8 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+msg Q - an elven dagger.
+rng rn2(100)=55 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=Q name="elven dagger" o_id=110 otyp=35 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line thoroughly rotted leather armor
+rng rn2(76)=32 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+msg R - a thoroughly rotted leather armor.
 rng rn2(100)=96 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=O name="katana" o_id=107 otyp=56 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line ya
-rng rn2(16)=12 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(6)=0 @mksobj_init mkobj.c:877
-rng rn2(11)=5 @mksobj_init mkobj.c:878
-rng rn2(10)=4 @mksobj_init mkobj.c:881
-rng rn2(10)=9 @blessorcurse mkobj.c:1846
-rng rn2(100)=44 @mksobj_init mkobj.c:886
-msg P - a ya.
-rng rn2(100)=39 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=P name="ya" o_id=108 otyp=22 owt=1 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line tsurugi
-rng rn2(1)=0 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(11)=3 @mksobj_init mkobj.c:878
-rng rn2(10)=0 @mksobj_init mkobj.c:881
-rng rne(3)=1 @mksobj_init mkobj.c:883
-msg Q - a tsurugi.
-rng rn2(100)=34 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=2 @nhl_rn2 nhlua.c:930
-rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=Q name="tsurugi" o_id=110 otyp=57 owt=60 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line runed dagger
-rng rn2(11)=8 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(11)=10 @mksobj_init mkobj.c:878
-rng rn2(10)=0 @mksobj_init mkobj.c:881
-rng rne(3)=1 @mksobj_init mkobj.c:883
-msg R - an elven dagger.
-rng rn2(100)=30 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=R name="elven dagger" o_id=111 otyp=35 owt=10 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line thoroughly rotted leather armor
-rng rn2(76)=61 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=9 @mksobj_init mkobj.c:1086
-rng rn2(11)=7 @mksobj_init mkobj.c:1090
-rng rn2(10)=2 @mksobj_init mkobj.c:1093
-rng rn2(10)=5 @blessorcurse mkobj.c:1846
-msg Oops!  The leather armor drops to the floor!
-rng rn2(100)=23 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish floor invlet=S name="leather armor" o_id=113 otyp=134 owt=150 quan=1 spe=0 dknown=1 oeroded2=3 corpsenm=-1 age=1
+probe wish pack invlet=R name="leather armor" o_id=112 otyp=134 owt=150 quan=1 spe=-1 cursed=1 dknown=1 oeroded2=3 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line a blessed +3 gray dragon scale mail
-rng rn2(67)=48 @rnd_otyp_by_namedesc objnam.c:3522
+rng rn2(67)=56 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(10)=4 @mksobj_init mkobj.c:1086
-rng rn2(11)=5 @mksobj_init mkobj.c:1090
-rng rn2(10)=3 @mksobj_init mkobj.c:1093
-rng rn2(10)=5 @blessorcurse mkobj.c:1846
-msg T - a gray dragon scale mail.
-rng rn2(100)=23 @makewish zap.c:6421
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+msg S - a gray dragon scale mail.
+rng rn2(100)=3 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=1 @nhl_rn2 nhlua.c:930
 rng rn2(2)=0 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=T name="gray dragon scale mail" o_id=115 otyp=101 owt=40 quan=1 spe=3 blessed=1 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=S name="gray dragon scale mail" o_id=114 otyp=101 owt=40 quan=1 spe=3 blessed=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line 2 cursed scrolls of enchant weapon
-rng rn2(81)=71 @rnd_otyp_by_namedesc objnam.c:3522
+rng rn2(81)=16 @rnd_otyp_by_namedesc objnam.c:3522
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(4)=0 @blessorcurse mkobj.c:1846
-rng rn2(2)=0 @blessorcurse mkobj.c:1847
-msg U - 2 scrolls labeled HACKEM MUCHE.
-rng rn2(100)=51 @makewish zap.c:6421
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+msg T - 2 scrolls labeled DAIYEN FOOELS.
+rng rn2(100)=13 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=U name="enchant weapon" o_id=117 otyp=328 owt=10 quan=2 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=T name="enchant weapon" o_id=116 otyp=328 owt=10 quan=2 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line 3 fortune cookies
-rng rn2(56)=20 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(6)=1 @mksobj_init mkobj.c:971
-msg V - 3 fortune cookies.
-rng rn2(100)=82 @makewish zap.c:6421
-cmd key #
-cmd ext wizloadlua
-ask Load which lua file?
-cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=V name="fortune cookie" o_id=118 otyp=289 owt=3 quan=3 spe=0 known=1 dknown=1 corpsenm=-1 age=1
-cmd key ^W
-ask For what do you wish?
-cmd line cursed +1 pair of fumble boots
-rng rn2(13)=2 @rnd_otyp_by_namedesc objnam.c:3522
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=2 @mksobj_init mkobj.c:1086
-rng rne(3)=2 @mksobj_init mkobj.c:1092
-msg W - a pair of snow boots.
-rng rn2(100)=45 @makewish zap.c:6421
+rng rn2(56)=21 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+msg U - 3 fortune cookies.
+rng rn2(100)=90 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=2 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=W name="fumble boots" o_id=120 otyp=171 owt=20 quan=1 spe=1 cursed=1 dknown=1 corpsenm=-1 age=1
+probe wish pack invlet=U name="fortune cookie" o_id=117 otyp=289 owt=3 quan=3 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line cursed +1 pair of fumble boots
+rng rn2(13)=7 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=1 @mksobj_init mkobj.c:1095
+msg Oops!  The pair of combat boots drops to the floor!
+rng rn2(100)=70 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish floor invlet=V name="fumble boots" o_id=118 otyp=171 owt=20 quan=1 spe=1 cursed=1 dknown=1 corpsenm=-1 age=1
 cmd key ^W
 ask For what do you wish?
 cmd line nothing
@@ -1049,9 +1045,9 @@ cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=W name="fumble boots" o_id=120 otyp=171 owt=20 quan=1 spe=1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish none
 cmd key ^W
 ask For what do you wish?
 cmd line frobozz0
@@ -1069,25 +1065,1825 @@ ask For what do you wish (enter 'help' for assistance)?
 cmd line frobozz4
 msg Nothing fitting that description exists in the game.
 msg That's enough tries!
-rng rn2(13)=1 @readobjnam objnam.c:4996
-rng rnd(28)=23 @mkobj mkobj.c:289
+rng rn2(13)=11 @readobjnam objnam.c:4996
+rng rnd(1000)=189 @mkobj mkobj.c:289
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(10)=8 @mksobj_init mkobj.c:1143
-rng rn2(9)=5 @mksobj_init mkobj.c:1146
-msg X - an opal ring.
-rng rn2(100)=76 @makewish zap.c:6421
+rng rn2(3)=0 @mksobj_init mkobj.c:915
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=12 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=18 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=1 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=18 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=18 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=1 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=18 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=12 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=12 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=12 @rndmonst_adj makemon.c:1716
+rng rn2(21)=18 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=12 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=4 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=12 @rndmonst_adj makemon.c:1716
+rng rn2(21)=1 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=18 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+msg D - an egg
+rng rn2(100)=36 @makewish zap.c:6421
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
 rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe wish pack invlet=X name="teleport control" o_id=122 otyp=195 owt=3 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=D merged=1 name="egg" o_id=84 otyp=266 owt=4 quan=4 spe=0 dknown=1 corpsenm=-1 age=1
 cmd key i
 menu Coins
 menu 50 gold pieces
 menu Amulets
-menu a triangular amulet
+menu a pyramidal amulet
 menu Weapons
 menu a +1 spear (weapon in right hand)
 menu 4 +0 daggers (alternate weapons; not wielded)
@@ -1108,34 +2904,32 @@ menu a dwarvish iron helm
 menu an elven mithril-coat
 menu a greased helmet
 menu an elven shield
-menu a pair of hiking boots
+menu a pair of riding boots
+menu a thoroughly rotted leather armor
 menu a gray dragon scale mail
-menu a pair of snow boots
 menu Comestibles
 menu an uncursed food ration
 menu a tin
 menu a tin
 menu a kobold corpse
-menu 3 eggs
+menu 4 eggs
 menu 3 fortune cookies
 menu Scrolls
-menu 3 scrolls labeled VE FORBRYDERNE
-menu a scroll labeled ELBIB YLOH
-menu a scroll labeled FOOBIE BLETCH
-menu 2 scrolls labeled HACKEM MUCHE
+menu 3 scrolls labeled THARR
+menu a scroll labeled ASHPD SODALG
+menu a scroll labeled VENZAR BORGAVVE
+menu 2 scrolls labeled DAIYEN FOOELS
 menu Potions
-menu 2 murky potions
-menu a clear potion
-menu a clear potion
+menu 2 brown potions
+menu 2 clear potions
 menu a clear potion
 menu a pink potion
 menu Rings
 menu a ruby ring
-menu a twisted ring
-menu an opal ring
+menu a brass ring
 menu Wands
-menu a pine wand
-menu a marble wand
+menu an ebony wand
+menu a hexagonal wand
 menu Tools
 menu a figurine of a dwarf
 menu a bag

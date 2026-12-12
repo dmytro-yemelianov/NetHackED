@@ -1,18 +1,32 @@
--- wish-dump: print the newest object (highest o_id) of the pack and of the
--- floor under the hero, with its fields: what the last wish made, which the
--- inventory line does not show (BUC, enchantment, erosion). The wish drops
--- it to the floor when she cannot carry it (sparse: a field not listed is 0).
+-- wish-dump: print the object that received the last wish, with its fields:
+-- what the inventory line does not show (BUC, enchantment, erosion). The wish
+-- drops it to the floor when she cannot carry it (sparse: a field not listed
+-- is 0). Which object it was comes from the snapshot the setup and the
+-- previous dump left (lib/wishsnap.lua), not from the highest o_id, because a
+-- wish that merges into a stack leaves the older object, with the lower id:
+--   an object that was not there before:  `wish pack|floor invlet=X name=...`
+--   a stack that grew:  the same, with `merged=<quantity added>` after invlet
+--   nothing new:  `wish none`
 --@include objfields
-local best, where = nil, nil
-local function consider(o, w)
-  while not o:isnull() do
-    local id = o:totable().o_id
-    if best == nil or id > best then best, where = id, w; best_o = o end
-    o = o:next(w == "floor")
+--@include wishsnap
+local before, now = wish_load(), wish_state()
+local newest, grown
+for id, v in pairs(now) do
+  if before[id] == nil then
+    if newest == nil or id > newest then newest = id end
+  elseif v.quan > before[id] then
+    grown = id
   end
 end
-consider(u.inventory, "pack")
-consider(obj.at(u.ux, u.uy), "floor")
-if best_o then
-  nh.pline(objline("wish " .. where .. (" invlet=" .. (best_o:totable().invlet or "")), best_o, true))
+local function show(id, extra)
+  local v = now[id]
+  nh.pline(objline("wish " .. v.where .. " invlet=" .. (v.o:totable().invlet or "") .. extra, v.o, true))
 end
+if newest then
+  show(newest, "")
+elseif grown then
+  show(grown, " merged=" .. (now[grown].quan - before[grown]))
+else
+  nh.pline("@probe wish none")
+end
+wish_save(now)

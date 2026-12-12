@@ -114,7 +114,10 @@ A script may start with `@key value` lines. Besides the character keys:
 
 A Lua file may say `--@include NAME` on a line of its own: `record.py` pastes
 `scenarios/lib/NAME.lua` there, because the wizard-mode sandbox has no
-`dofile`. `objfields` has the dump helpers (`objline`, `contents`);
+`dofile`. `objfields` has the dump helpers (`objline`, `contents`); `wishsnap` the pack and
+floor snapshot that `wish-forms.lua` saves and `wish-dump.lua` reads with
+`nh.variable` (the patch gives `nh.variable` room on its stack: without it the
+29th call failed);
 `grammar_words` is generated from the C source.
 
 For a startup trace there is no setup: `@log start`, `@lua -`, then `probe`,
