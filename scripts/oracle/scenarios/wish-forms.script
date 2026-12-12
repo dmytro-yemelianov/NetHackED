@@ -1,0 +1,167 @@
+; wish-forms: about 40 wishes by ^W (#wizwish), in wizard mode: counts, BUC,
+; enchantment, erosion, appearances, spellings and refusals. Wizard mode takes
+; the wizard side of every `wizard` test in readobjnam, so this records the
+; wizard path only (tests/oracle/README.md lists the branches the wishes avoid:
+; Q2 tests them from the sheet). After each wish, wish-dump.lua prints the
+; newest object's fields. Replayed by Q1 and Q2.
+@timeout 120
+setup
+probe
+log on
+key ^W
+line orcish dagger
+run wish-dump
+key ^W
+line 3 daggers
+run wish-dump
+key ^W
+line blessed +2 long sword
+run wish-dump
+key ^W
+line cursed -1 katana
+run wish-dump
+key ^W
+line uncursed +0 leather armor
+run wish-dump
+key ^W
+line very rusty +1 iron shoes
+run wish-dump
+key ^W
+line thoroughly burnt orcish cloak
+run wish-dump
+key ^W
+line rustproof +2 dwarvish iron helm
+run wish-dump
+key ^W
+line fixed fireproof +1 elven mithril-coat
+run wish-dump
+key ^W
+line greased blessed +0 helmet
+run wish-dump
+key ^W
+line 2 blessed potions of healing
+run wish-dump
+key ^W
+line holy water
+run wish-dump
+key ^W
+line unholy water
+run wish-dump
+key ^W
+line potion of water
+run wish-dump
+key ^W
+line 3 scrolls of identify
+run wish-dump
+key ^W
+line scroll labeled ELBIB YLOH
+run wish-dump
+key ^W
+line scroll labeled FOOBIE BLETCH
+run wish-dump
+key ^W
+line pink potion
+run wish-dump
+key ^W
+line ruby ring
+run wish-dump
+key ^W
+line +2 ring of increase damage
+run wish-dump
+key ^W
+line cursed amulet of strangulation
+run wish-dump
+key ^W
+line xyzzy
+line plugh
+line help
+line blessed rustproof +2 elven shield
+run wish-dump
+key ^W
+line wand of sleep
+run wish-dump
+key ^W
+line wand of digging (0:3)
+run wish-dump
+key ^W
+line tin of spinach
+run wish-dump
+key ^W
+line tin of kobold meat
+run wish-dump
+key ^W
+line kobold corpse
+run wish-dump
+key ^W
+line 3 eggs
+run wish-dump
+key ^W
+line statue of a gnome
+run wish-dump
+key ^W
+line figurine of a dwarf
+run wish-dump
+key ^W
+line sack
+run wish-dump
+key ^W
+line bag of holding
+run wish-dump
+key ^W
+line chest
+run wish-dump
+key ^W
+line oil lamp
+run wish-dump
+key ^W
+line brass lantern
+run wish-dump
+key ^W
+line 50 gold pieces
+run wish-dump
+key ^W
+line 2 knives
+run wish-dump
+key ^W
+line kicking boots
+run wish-dump
+key ^W
+line samurai sword
+run wish-dump
+key ^W
+line ya
+run wish-dump
+key ^W
+line tsurugi
+run wish-dump
+key ^W
+line runed dagger
+run wish-dump
+key ^W
+line thoroughly rotted leather armor
+run wish-dump
+key ^W
+line a blessed +3 gray dragon scale mail
+run wish-dump
+key ^W
+line 2 cursed scrolls of enchant weapon
+run wish-dump
+key ^W
+line 3 fortune cookies
+run wish-dump
+key ^W
+line cursed +1 pair of fumble boots
+run wish-dump
+key ^W
+line nothing
+run wish-dump
+key ^W
+line frobozz0
+line frobozz1
+line frobozz2
+line frobozz3
+line frobozz4
+run wish-dump
+key i
+log off
+probe

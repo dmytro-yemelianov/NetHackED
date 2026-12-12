@@ -1,0 +1,279 @@
+# scenario: discover-by-use
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 11
+# Co: 17
+# In: 9
+# Wi: 11
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: discover-by-use.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/02
+# end-Dx: 12
+# end-Co: 18
+# end-In: 10
+# end-Wi: 12
+# end-Ch: 9
+# end-hp: 26
+# end-hpmax: 26
+# end-pw: 4
+# end-pwmax: 4
+# end-xl: 2
+# end-exp: 20
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 7
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key i
+menu Amulets
+menu a spherical amulet
+menu Potions
+menu a dark green potion
+menu a magenta potion
+menu a dark potion
+menu Rings
+menu a wire ring
+menu a wire ring
+cmd key \
+win Discoveries, by order of discovery within each class
+win
+win Amulets
+win   amulet (spherical)
+win Weapons
+win * elven arrow (runed arrow)
+win * orcish arrow (crude arrow)
+win * ya (bamboo arrow)
+win * shuriken (throwing star)
+win * elven spear (runed spear)
+win * orcish spear (crude spear)
+win * dwarvish spear (stout spear)
+win * javelin (throwing spear)
+win * elven dagger (runed dagger)
+win * orcish dagger (crude dagger)
+win * battle-axe (double-headed axe)
+win * elven short sword (runed short sword)
+win * orcish short sword (crude short sword)
+win * dwarvish short sword (broad short sword)
+win * scimitar (curved sword)
+win * elven broadsword (runed broadsword)
+win * katana (samurai sword)
+win * tsurugi (long samurai sword)
+win * runesword (runed broadsword)
+win * dwarvish mattock (broad pick)
+win * quarterstaff (staff)
+win * aklys (thonged club)
+win * elven bow (runed bow)
+win * orcish bow (crude bow)
+win * yumi (long bow)
+win Armor
+win * elven leather helm (leather hat)
+win * orcish helm (iron skull cap)
+win * dwarvish iron helm (hard hat)
+win * helmet (etched helmet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win * orcish cloak (coarse mantelet)
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * elven shield (blue and green shield)
+win * Uruk-hai shield (white-handed shield)
+win * orcish shield (red-eyed shield)
+win * dwarvish roundshield (large round shield)
+win * pair of leather gloves (riding gloves)
+win * pair of low boots (walking shoes)
+win * pair of iron shoes (hard shoes)
+win * pair of high boots (jackboots)
+win   small shield (wooden shield)
+win Potions
+win   potion (dark green)
+win   potion (magenta)
+win   potion (dark)
+win Rings
+win   ring (wire)
+cmd key P
+ask What do you want to put on? [abc or ?*]
+cmd yn a
+ask Which ring-finger, Right or Left?
+cmd yn r
+rng rn2(19)=4 @exercise attrib.c:509
+msg a - a +2 ring of protection (on right hand).
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=66 @moveloop_core allmain.c:360
+cmd key \
+win Discoveries, by order of discovery within each class
+win
+win Amulets
+win   amulet (spherical)
+win Weapons
+win * elven arrow (runed arrow)
+win * orcish arrow (crude arrow)
+win * ya (bamboo arrow)
+win * shuriken (throwing star)
+win * elven spear (runed spear)
+win * orcish spear (crude spear)
+win * dwarvish spear (stout spear)
+win * javelin (throwing spear)
+win * elven dagger (runed dagger)
+win * orcish dagger (crude dagger)
+win * battle-axe (double-headed axe)
+win * elven short sword (runed short sword)
+win * orcish short sword (crude short sword)
+win * dwarvish short sword (broad short sword)
+win * scimitar (curved sword)
+win * elven broadsword (runed broadsword)
+win * katana (samurai sword)
+win * tsurugi (long samurai sword)
+win * runesword (runed broadsword)
+win * dwarvish mattock (broad pick)
+win * quarterstaff (staff)
+win * aklys (thonged club)
+win * elven bow (runed bow)
+win * orcish bow (crude bow)
+win * yumi (long bow)
+win Armor
+win * elven leather helm (leather hat)
+win * orcish helm (iron skull cap)
+win * dwarvish iron helm (hard hat)
+win * helmet (etched helmet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win * orcish cloak (coarse mantelet)
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * elven shield (blue and green shield)
+win * Uruk-hai shield (white-handed shield)
+win * orcish shield (red-eyed shield)
+win * dwarvish roundshield (large round shield)
+win * pair of leather gloves (riding gloves)
+win * pair of low boots (walking shoes)
+win * pair of iron shoes (hard shoes)
+win * pair of high boots (jackboots)
+win   small shield (wooden shield)
+win Potions
+win   potion (dark green)
+win   potion (magenta)
+win   potion (dark)
+win Rings
+win   ring of protection (wire)
+cmd key P
+ask What do you want to put on? [bc or ?*]
+cmd yn b
+msg b - a +1 ring of protection (on left hand).
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=32 @moveloop_core allmain.c:360
+cmd key P
+ask What do you want to put on? [c or ?*]
+cmd yn c
+rng rn2(19)=3 @exercise attrib.c:509
+msg c - an amulet of change (being worn).
+msg You are suddenly very masculine!
+msg The amulet disintegrates!
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=33 @moveloop_core allmain.c:360
+cmd key q
+ask What do you want to drink? [def or ?*]
+cmd yn d
+msg You feel strong!
+msg You feel smart!
+msg You feel wise!
+msg You feel agile!
+msg You feel tough!
+msg You feel charismatic!
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=49 @moveloop_core allmain.c:360
+cmd key q
+ask What do you want to drink? [ef or ?*]
+cmd yn e
+msg Wow!  This makes you feel good!
+rng rn2(6)=4 @peffect_restore_ability potion.c:662
+ask Call a magenta potion:
+cmd line fizz
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=67 @moveloop_core allmain.c:360
+cmd key q
+ask What do you want to drink? [f or ?*]
+cmd yn f
+msg You feel more experienced.
+rng rnd(8)=5 @newhp attrib.c:1101
+rng rnd(2)=2 @newhp attrib.c:1103
+rng rn2(7)=1 @newpw exper.c:64
+msg Welcome to experience level 2.
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=55 @moveloop_core allmain.c:360
+cmd key \
+win Discoveries, by order of discovery within each class
+win
+win Amulets
+win   amulet of change (spherical)
+win Weapons
+win * elven arrow (runed arrow)
+win * orcish arrow (crude arrow)
+win * ya (bamboo arrow)
+win * shuriken (throwing star)
+win * elven spear (runed spear)
+win * orcish spear (crude spear)
+win * dwarvish spear (stout spear)
+win * javelin (throwing spear)
+win * elven dagger (runed dagger)
+win * orcish dagger (crude dagger)
+win * battle-axe (double-headed axe)
+win * elven short sword (runed short sword)
+win * orcish short sword (crude short sword)
+win * dwarvish short sword (broad short sword)
+win * scimitar (curved sword)
+win * elven broadsword (runed broadsword)
+win * katana (samurai sword)
+win * tsurugi (long samurai sword)
+win * runesword (runed broadsword)
+win * dwarvish mattock (broad pick)
+win * quarterstaff (staff)
+win * aklys (thonged club)
+win * elven bow (runed bow)
+win * orcish bow (crude bow)
+win * yumi (long bow)
+win Armor
+win * elven leather helm (leather hat)
+win * orcish helm (iron skull cap)
+win * dwarvish iron helm (hard hat)
+win * helmet (etched helmet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win * orcish cloak (coarse mantelet)
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * elven shield (blue and green shield)
+win * Uruk-hai shield (white-handed shield)
+win * orcish shield (red-eyed shield)
+win * dwarvish roundshield (large round shield)
+win * pair of leather gloves (riding gloves)
+win * pair of low boots (walking shoes)
+win * pair of iron shoes (hard shoes)
+win * pair of high boots (jackboots)
+win   small shield (wooden shield)
+win Potions
+win   potion of gain ability (dark green)
+win   potion called fizz (magenta)
+win   potion of gain level (dark)
+win Rings
+win   ring of protection (wire)
+cmd key i
+menu Rings
+menu a +2 ring of protection (on right hand)
+menu a +1 ring of protection (on left hand)

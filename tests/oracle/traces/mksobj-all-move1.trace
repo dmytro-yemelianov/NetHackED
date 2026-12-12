@@ -1,0 +1,2298 @@
+# scenario: mksobj-all-move1
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 13
+# Co: 18
+# In: 9
+# Wi: 9
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: mksobj-all.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18
+# end-Dx: 13
+# end-Co: 18
+# end-In: 9
+# end-Wi: 9
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 1
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line mksobj-all-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:877
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=19 @mksobj_init mkobj.c:886
+probe obj 18 name="arrow" o_id=63 otyp=18 owt=6 quan=6 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:877
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=5 @mksobj_init mkobj.c:881
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=43 @mksobj_init mkobj.c:886
+probe obj 19 name="elven arrow" o_id=65 otyp=19 owt=9 quan=9 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:877
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=5 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=5 @mksobj_init mkobj.c:886
+probe obj 20 name="orcish arrow" o_id=67 otyp=20 owt=10 quan=10 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:877
+rng rn2(11)=8 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=37 @mksobj_init mkobj.c:886
+probe obj 21 name="silver arrow" o_id=69 otyp=21 owt=10 quan=10 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:877
+rng rn2(11)=6 @mksobj_init mkobj.c:878
+rng rn2(10)=9 @mksobj_init mkobj.c:881
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=0 @mksobj_init mkobj.c:886
+probe obj 22 name="ya" o_id=70 otyp=22 owt=9 quan=9 spe=0 opoisoned=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:877
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=99 @mksobj_init mkobj.c:886
+probe obj 23 name="crossbow bolt" o_id=71 otyp=23 owt=11 quan=11 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:877
+rng rn2(11)=0 @mksobj_init mkobj.c:878
+rng rne(3)=1 @mksobj_init mkobj.c:879
+rng rn2(2)=1 @mksobj_init mkobj.c:880
+rng rn2(100)=31 @mksobj_init mkobj.c:886
+probe obj 24 name="dart" o_id=73 otyp=24 owt=9 quan=9 spe=1 blessed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:877
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=0 @mksobj_init mkobj.c:881
+rng rne(3)=1 @mksobj_init mkobj.c:883
+rng rn2(100)=21 @mksobj_init mkobj.c:886
+probe obj 25 name="shuriken" o_id=74 otyp=25 owt=6 quan=6 spe=-1 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 26 name="boomerang" o_id=75 otyp=26 owt=5 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 27 name="spear" o_id=77 otyp=27 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=9 @mksobj_init mkobj.c:881
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 28 name="elven spear" o_id=79 otyp=28 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 29 name="orcish spear" o_id=80 otyp=29 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=8 @mksobj_init mkobj.c:881
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 30 name="dwarvish spear" o_id=82 otyp=30 owt=35 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=0 @mksobj_init mkobj.c:878
+rng rne(3)=1 @mksobj_init mkobj.c:879
+rng rn2(2)=1 @mksobj_init mkobj.c:880
+probe obj 31 name="silver spear" o_id=84 otyp=31 owt=36 quan=1 spe=1 blessed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 32 name="javelin" o_id=85 otyp=32 owt=20 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 33 name="trident" o_id=86 otyp=33 owt=25 quan=1 spe=0 blessed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=8 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 34 name="dagger" o_id=88 otyp=34 owt=10 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=0 @mksobj_init mkobj.c:878
+rng rne(3)=1 @mksobj_init mkobj.c:879
+rng rn2(2)=1 @mksobj_init mkobj.c:880
+probe obj 35 name="elven dagger" o_id=89 otyp=35 owt=10 quan=1 spe=1 blessed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 36 name="orcish dagger" o_id=91 otyp=36 owt=10 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=0 @mksobj_init mkobj.c:881
+rng rne(3)=1 @mksobj_init mkobj.c:883
+probe obj 37 name="silver dagger" o_id=92 otyp=37 owt=12 quan=1 spe=-1 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=7 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 38 name="athame" o_id=93 otyp=38 owt=10 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=9 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+probe obj 39 name="scalpel" o_id=94 otyp=39 owt=5 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=9 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 40 name="knife" o_id=96 otyp=40 owt=5 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=7 @mksobj_init mkobj.c:881
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 41 name="stiletto" o_id=98 otyp=41 owt=5 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=6 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 42 name="worm tooth" o_id=99 otyp=42 owt=20 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 43 name="crysknife" o_id=101 otyp=43 owt=20 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=7 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+probe obj 44 name="axe" o_id=102 otyp=44 owt=60 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=8 @mksobj_init mkobj.c:881
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 45 name="battle-axe" o_id=103 otyp=45 owt=120 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+probe obj 46 name="short sword" o_id=104 otyp=46 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 47 name="elven short sword" o_id=106 otyp=47 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 48 name="orcish short sword" o_id=107 otyp=48 owt=30 quan=1 spe=0 blessed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=5 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 49 name="dwarvish short sword" o_id=109 otyp=49 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 50 name="scimitar" o_id=111 otyp=50 owt=40 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 51 name="silver saber" o_id=113 otyp=51 owt=40 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 52 name="broadsword" o_id=115 otyp=52 owt=70 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=5 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 53 name="elven broadsword" o_id=116 otyp=53 owt=70 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=8 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+probe obj 54 name="long sword" o_id=118 otyp=54 owt=40 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 55 name="two-handed sword" o_id=120 otyp=55 owt=150 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=6 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 56 name="katana" o_id=122 otyp=56 owt=40 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=6 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 57 name="tsurugi" o_id=124 otyp=57 owt=60 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 58 name="runesword" o_id=125 otyp=58 owt=40 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=0 @mksobj_init mkobj.c:878
+rng rne(3)=1 @mksobj_init mkobj.c:879
+rng rn2(2)=1 @mksobj_init mkobj.c:880
+probe obj 59 name="partisan" o_id=127 otyp=59 owt=80 quan=1 spe=1 blessed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=7 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 60 name="ranseur" o_id=129 otyp=60 owt=50 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 61 name="spetum" o_id=131 otyp=61 owt=50 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+probe obj 62 name="glaive" o_id=132 otyp=62 owt=75 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=0 @mksobj_init mkobj.c:881
+rng rne(3)=1 @mksobj_init mkobj.c:883
+probe obj 63 name="halberd" o_id=134 otyp=63 owt=150 quan=1 spe=-1 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=0 @mksobj_init mkobj.c:878
+rng rne(3)=1 @mksobj_init mkobj.c:879
+rng rn2(2)=0 @mksobj_init mkobj.c:880
+probe obj 64 name="bardiche" o_id=135 otyp=64 owt=120 quan=1 spe=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=7 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+probe obj 65 name="voulge" o_id=137 otyp=65 owt=125 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 66 name="fauchard" o_id=138 otyp=66 owt=60 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 67 name="guisarme" o_id=139 otyp=67 owt=80 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=7 @mksobj_init mkobj.c:881
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 68 name="bill-guisarme" o_id=141 otyp=68 owt=120 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 69 name="lucern hammer" o_id=143 otyp=69 owt=150 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=6 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 70 name="bec de corbin" o_id=144 otyp=70 owt=100 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 71 name="dwarvish mattock" o_id=145 otyp=71 owt=120 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=8 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 72 name="lance" o_id=146 otyp=72 owt=180 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=0 @mksobj_init mkobj.c:881
+rng rne(3)=1 @mksobj_init mkobj.c:883
+probe obj 73 name="mace" o_id=148 otyp=73 owt=30 quan=1 spe=-1 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=5 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 74 name="silver mace" o_id=149 otyp=74 owt=36 quan=1 spe=0 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=0 @mksobj_init mkobj.c:881
+rng rne(3)=5 @mksobj_init mkobj.c:883
+probe obj 75 name="morning star" o_id=150 otyp=75 owt=120 quan=1 spe=-5 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 76 name="war hammer" o_id=152 otyp=76 owt=50 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 77 name="club" o_id=154 otyp=77 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=9 @mksobj_init mkobj.c:881
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 78 name="rubber hose" o_id=156 otyp=78 owt=20 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=4 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 79 name="quarterstaff" o_id=158 otyp=79 owt=40 quan=1 spe=0 blessed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 80 name="aklys" o_id=159 otyp=80 owt=15 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 81 name="flail" o_id=160 otyp=81 owt=15 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+probe obj 82 name="bullwhip" o_id=162 otyp=82 owt=20 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 83 name="bow" o_id=164 otyp=83 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 84 name="elven bow" o_id=165 otyp=84 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=0 @mksobj_init mkobj.c:878
+rng rne(3)=1 @mksobj_init mkobj.c:879
+rng rn2(2)=0 @mksobj_init mkobj.c:880
+probe obj 85 name="orcish bow" o_id=167 otyp=85 owt=30 quan=1 spe=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=8 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 86 name="yumi" o_id=168 otyp=86 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=9 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 87 name="sling" o_id=170 otyp=87 owt=3 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 88 name="crossbow" o_id=171 otyp=88 owt=50 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+probe obj 89 name="elven leather helm" o_id=173 otyp=89 owt=3 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 90 name="orcish helm" o_id=175 otyp=90 owt=30 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 91 name="dwarvish iron helm" o_id=176 otyp=91 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+probe obj 92 name="fedora" o_id=177 otyp=92 owt=3 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 93 name="cornuthaum" o_id=178 otyp=93 owt=4 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 94 name="dunce cap" o_id=180 otyp=94 owt=4 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 95 name="dented pot" o_id=182 otyp=95 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 96 name="helm of brilliance" o_id=183 otyp=96 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 97 name="helmet" o_id=184 otyp=97 owt=30 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 98 name="helm of caution" o_id=185 otyp=98 owt=50 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 99 name="helm of opposite alignment" o_id=187 otyp=99 owt=50 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 100 name="helm of telepathy" o_id=189 otyp=100 owt=50 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+probe obj 101 name="gray dragon scale mail" o_id=190 otyp=101 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 102 name="gold dragon scale mail" o_id=192 otyp=102 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=2 @mksobj_init mkobj.c:1092
+probe obj 103 name="silver dragon scale mail" o_id=193 otyp=103 owt=40 quan=1 spe=-2 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=2 @mksobj_init mkobj.c:1092
+probe obj 104 name="red dragon scale mail" o_id=194 otyp=104 owt=40 quan=1 spe=-2 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 105 name="white dragon scale mail" o_id=195 otyp=105 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 106 name="orange dragon scale mail" o_id=197 otyp=106 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=2 @mksobj_init mkobj.c:1095
+probe obj 107 name="black dragon scale mail" o_id=198 otyp=107 owt=40 quan=1 spe=2 blessed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 108 name="blue dragon scale mail" o_id=200 otyp=108 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 109 name="green dragon scale mail" o_id=201 otyp=109 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 110 name="yellow dragon scale mail" o_id=202 otyp=110 owt=40 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 111 name="gray dragon scales" o_id=203 otyp=111 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 112 name="gold dragon scales" o_id=204 otyp=112 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=2 @mksobj_init mkobj.c:1095
+probe obj 113 name="silver dragon scales" o_id=205 otyp=113 owt=40 quan=1 spe=2 blessed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 114 name="red dragon scales" o_id=206 otyp=114 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 115 name="white dragon scales" o_id=207 otyp=115 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 116 name="orange dragon scales" o_id=209 otyp=116 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=2 @mksobj_init mkobj.c:1092
+probe obj 117 name="black dragon scales" o_id=210 otyp=117 owt=40 quan=1 spe=-2 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 118 name="blue dragon scales" o_id=212 otyp=118 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 119 name="green dragon scales" o_id=213 otyp=119 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 120 name="yellow dragon scales" o_id=214 otyp=120 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 121 name="plate mail" o_id=215 otyp=121 owt=450 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 122 name="crystal plate mail" o_id=217 otyp=122 owt=415 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=0 @mksobj_init mkobj.c:1094
+rng rne(3)=2 @mksobj_init mkobj.c:1095
+probe obj 123 name="bronze plate mail" o_id=218 otyp=123 owt=450 quan=1 spe=2 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 124 name="splint mail" o_id=219 otyp=124 owt=400 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=1 @mksobj_init mkobj.c:1095
+probe obj 125 name="banded mail" o_id=220 otyp=125 owt=350 quan=1 spe=1 blessed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+probe obj 126 name="dwarvish mithril-coat" o_id=222 otyp=126 owt=150 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 127 name="elven mithril-coat" o_id=223 otyp=127 owt=150 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 128 name="chain mail" o_id=225 otyp=128 owt=300 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 129 name="orcish chain mail" o_id=227 otyp=129 owt=300 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 130 name="scale mail" o_id=229 otyp=130 owt=250 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 131 name="studded leather armor" o_id=230 otyp=131 owt=200 quan=1 spe=0 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 132 name="ring mail" o_id=232 otyp=132 owt=250 quan=1 spe=0 blessed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=9 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+probe obj 133 name="orcish ring mail" o_id=233 otyp=133 owt=250 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 134 name="leather armor" o_id=234 otyp=134 owt=150 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 135 name="leather jacket" o_id=235 otyp=135 owt=30 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 136 name="Hawaiian shirt" o_id=236 otyp=136 owt=5 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 137 name="T-shirt" o_id=238 otyp=137 owt=5 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 138 name="mummy wrapping" o_id=239 otyp=138 owt=3 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 139 name="elven cloak" o_id=241 otyp=139 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 140 name="orcish cloak" o_id=242 otyp=140 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 141 name="dwarvish cloak" o_id=243 otyp=141 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 142 name="oilskin cloak" o_id=244 otyp=142 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 143 name="robe" o_id=246 otyp=143 owt=15 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+probe obj 144 name="alchemy smock" o_id=247 otyp=144 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 145 name="leather cloak" o_id=248 otyp=145 owt=15 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 146 name="cloak of protection" o_id=249 otyp=146 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=2 @mksobj_init mkobj.c:1092
+probe obj 147 name="cloak of invisibility" o_id=250 otyp=147 owt=10 quan=1 spe=-2 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 148 name="cloak of magic resistance" o_id=252 otyp=148 owt=10 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 149 name="cloak of displacement" o_id=254 otyp=149 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 150 name="small shield" o_id=255 otyp=150 owt=30 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+probe obj 151 name="shield of drain resistance" o_id=256 otyp=151 owt=30 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=1 @mksobj_init mkobj.c:1095
+probe obj 152 name="shield of shock resistance" o_id=258 otyp=152 owt=30 quan=1 spe=1 blessed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 153 name="elven shield" o_id=259 otyp=153 owt=40 quan=1 spe=-1 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 154 name="Uruk-hai shield" o_id=260 otyp=154 owt=50 quan=1 spe=0 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+probe obj 155 name="orcish shield" o_id=262 otyp=155 owt=50 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+probe obj 156 name="large shield" o_id=263 otyp=156 owt=100 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 157 name="dwarvish roundshield" o_id=265 otyp=157 owt=100 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 158 name="shield of reflection" o_id=266 otyp=158 owt=50 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 159 name="leather gloves" o_id=268 otyp=159 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 160 name="gauntlets of fumbling" o_id=270 otyp=160 owt=10 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 161 name="gauntlets of power" o_id=271 otyp=161 owt=30 quan=1 spe=0 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 162 name="gauntlets of dexterity" o_id=273 otyp=162 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 163 name="low boots" o_id=275 otyp=163 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 164 name="iron shoes" o_id=276 otyp=164 owt=50 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 165 name="high boots" o_id=277 otyp=165 owt=20 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 166 name="speed boots" o_id=279 otyp=166 owt=20 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 167 name="water walking boots" o_id=281 otyp=167 owt=15 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+probe obj 168 name="jumping boots" o_id=283 otyp=168 owt=20 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 169 name="elven boots" o_id=285 otyp=169 owt=15 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 170 name="kicking boots" o_id=286 otyp=170 owt=50 quan=1 spe=0 blessed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 171 name="fumble boots" o_id=287 otyp=171 owt=20 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+probe obj 172 name="levitation boots" o_id=289 otyp=172 owt=15 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=2 @blessorcurse mkobj.c:1846
+rng rn2(10)=6 @mksobj_init mkobj.c:1131
+rng rn2(10)=6 @mksobj_init mkobj.c:1132
+rng rn2(2)=0 @mksobj_init mkobj.c:1135
+rng rne(3)=2 @mksobj_init mkobj.c:1135
+rng rn2(5)=2 @mksobj_init mkobj.c:1141
+probe obj 173 name="adornment" o_id=290 otyp=173 owt=3 quan=1 spe=-2 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @blessorcurse mkobj.c:1846
+rng rn2(10)=7 @mksobj_init mkobj.c:1131
+rng rn2(10)=6 @mksobj_init mkobj.c:1132
+rng rn2(2)=1 @mksobj_init mkobj.c:1135
+rng rne(3)=1 @mksobj_init mkobj.c:1135
+probe obj 174 name="gain strength" o_id=292 otyp=174 owt=3 quan=1 spe=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @blessorcurse mkobj.c:1846
+rng rn2(10)=7 @mksobj_init mkobj.c:1131
+rng rn2(10)=4 @mksobj_init mkobj.c:1132
+rng rn2(2)=0 @mksobj_init mkobj.c:1135
+rng rne(3)=1 @mksobj_init mkobj.c:1135
+rng rn2(5)=3 @mksobj_init mkobj.c:1141
+probe obj 175 name="gain constitution" o_id=294 otyp=175 owt=3 quan=1 spe=-1 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=1 @blessorcurse mkobj.c:1846
+rng rn2(10)=3 @mksobj_init mkobj.c:1131
+rng rn2(10)=6 @mksobj_init mkobj.c:1132
+rng rn2(2)=0 @mksobj_init mkobj.c:1135
+rng rne(3)=1 @mksobj_init mkobj.c:1135
+rng rn2(5)=4 @mksobj_init mkobj.c:1141
+probe obj 176 name="increase accuracy" o_id=295 otyp=176 owt=3 quan=1 spe=-1 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=1 @blessorcurse mkobj.c:1846
+rng rn2(10)=1 @mksobj_init mkobj.c:1131
+rng rn2(10)=0 @mksobj_init mkobj.c:1132
+rng rn2(2)=0 @mksobj_init mkobj.c:1135
+rng rne(3)=1 @mksobj_init mkobj.c:1135
+rng rn2(5)=2 @mksobj_init mkobj.c:1141
+probe obj 177 name="increase damage" o_id=296 otyp=177 owt=3 quan=1 spe=-1 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(10)=9 @mksobj_init mkobj.c:1131
+rng rn2(10)=0 @mksobj_init mkobj.c:1132
+rng rn2(2)=0 @mksobj_init mkobj.c:1135
+rng rne(3)=5 @mksobj_init mkobj.c:1135
+rng rn2(5)=0 @mksobj_init mkobj.c:1141
+probe obj 178 name="protection" o_id=297 otyp=178 owt=3 quan=1 spe=-5 blessed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1143
+probe obj 179 name="regeneration" o_id=298 otyp=179 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1143
+rng rn2(9)=8 @mksobj_init mkobj.c:1146
+probe obj 180 name="searching" o_id=300 otyp=180 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1143
+rng rn2(9)=6 @mksobj_init mkobj.c:1146
+probe obj 181 name="stealth" o_id=302 otyp=181 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1143
+rng rn2(9)=1 @mksobj_init mkobj.c:1146
+probe obj 182 name="sustain ability" o_id=304 otyp=182 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1143
+rng rn2(9)=5 @mksobj_init mkobj.c:1146
+probe obj 183 name="levitation" o_id=306 otyp=183 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1143
+probe obj 184 name="hunger" o_id=308 otyp=184 owt=3 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1143
+probe obj 185 name="aggravate monster" o_id=310 otyp=185 owt=3 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1143
+rng rn2(9)=2 @mksobj_init mkobj.c:1146
+probe obj 186 name="conflict" o_id=312 otyp=186 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1143
+rng rn2(9)=8 @mksobj_init mkobj.c:1146
+probe obj 187 name="warning" o_id=313 otyp=187 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1143
+rng rn2(9)=1 @mksobj_init mkobj.c:1146
+probe obj 188 name="poison resistance" o_id=315 otyp=188 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1143
+rng rn2(9)=1 @mksobj_init mkobj.c:1146
+probe obj 189 name="fire resistance" o_id=317 otyp=189 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1143
+rng rn2(9)=6 @mksobj_init mkobj.c:1146
+probe obj 190 name="cold resistance" o_id=318 otyp=190 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1143
+rng rn2(9)=1 @mksobj_init mkobj.c:1146
+probe obj 191 name="shock resistance" o_id=320 otyp=191 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1143
+rng rn2(9)=1 @mksobj_init mkobj.c:1146
+probe obj 192 name="free action" o_id=321 otyp=192 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1143
+rng rn2(9)=0 @mksobj_init mkobj.c:1146
+probe obj 193 name="slow digestion" o_id=322 otyp=193 owt=3 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1143
+probe obj 194 name="teleportation" o_id=324 otyp=194 owt=3 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1143
+probe obj 195 name="teleport control" o_id=326 otyp=195 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1143
+probe obj 196 name="polymorph" o_id=327 otyp=196 owt=3 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1143
+rng rn2(9)=4 @mksobj_init mkobj.c:1146
+probe obj 197 name="polymorph control" o_id=328 otyp=197 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1143
+rng rn2(9)=6 @mksobj_init mkobj.c:1146
+probe obj 198 name="invisibility" o_id=330 otyp=198 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1143
+rng rn2(9)=5 @mksobj_init mkobj.c:1146
+probe obj 199 name="see invisible" o_id=332 otyp=199 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1143
+rng rn2(9)=6 @mksobj_init mkobj.c:1146
+probe obj 200 name="protection from shape changers" o_id=333 otyp=200 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1063
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 201 name="amulet of ESP" o_id=335 otyp=201 owt=20 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1063
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 202 name="amulet of life saving" o_id=336 otyp=202 owt=20 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1063
+probe obj 203 name="amulet of strangulation" o_id=338 otyp=203 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1063
+probe obj 204 name="amulet of restful sleep" o_id=339 otyp=204 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1063
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+probe obj 205 name="amulet versus poison" o_id=341 otyp=205 owt=20 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1063
+probe obj 206 name="amulet of change" o_id=342 otyp=206 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1063
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+probe obj 207 name="amulet of unchanging" o_id=343 otyp=207 owt=20 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1063
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+probe obj 208 name="amulet of reflection" o_id=344 otyp=208 owt=20 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1063
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 209 name="amulet of magical breathing" o_id=346 otyp=209 owt=20 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1063
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 210 name="amulet of guarding" o_id=347 otyp=210 owt=20 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1063
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+probe obj 211 name="amulet of flying" o_id=349 otyp=211 owt=20 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1063
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 212 name="cheap plastic imitation of the Amulet of Yendor" o_id=350 otyp=212 owt=20 quan=1 spe=0 blessed=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1063
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 213 name="Amulet of Yendor" o_id=352 otyp=213 owt=20 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1012
+rng rn2(10)=7 @mksobj_init mkobj.c:1013
+rng rn2(6)=2 @mkbox_cnts mkobj.c:338
+rng rnd(100)=75 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=501 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rnd(100)=99 @mkbox_cnts mkobj.c:354
+rng rnd(28)=26 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1143
+rng rn2(9)=6 @mksobj_init mkobj.c:1146
+probe obj 214 name="large box" o_id=353 otyp=214 owt=403 quan=1 spe=0 known=1 olocked=1 corpsenm=-1 age=1 has_contents=1
+probe   in name="invisibility" o_id=356 otyp=198 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+probe   in name="detect food" o_id=354 otyp=383 owt=50 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1012
+rng rn2(10)=6 @mksobj_init mkobj.c:1013
+rng rn2(6)=3 @mkbox_cnts mkobj.c:338
+rng rnd(100)=81 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=215 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=1 @blessorcurse mkobj.c:1846
+rng rnd(100)=25 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=197 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @mksobj_init mkobj.c:915
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+rng rnd(100)=89 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=379 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1124
+rng rn2(17)=14 @blessorcurse mkobj.c:1846
+probe obj 215 name="chest" o_id=358 otyp=215 owt=658 quan=1 spe=0 known=1 corpsenm=-1 age=1 has_contents=1
+probe   in name="slow monster" o_id=362 otyp=419 owt=7 quan=1 spe=6 corpsenm=-1 age=1
+probe   in name="egg" o_id=361 otyp=266 owt=1 quan=1 spe=0 corpsenm=-1 age=1
+probe   in name="detect monsters" o_id=359 otyp=373 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(21)=18 @mkbox_cnts mkobj.c:338
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=1 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=9 @rndmonst_adj makemon.c:1716
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=9 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=6 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=19 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=1 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=14 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=2 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=37 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=0 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=7 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=15 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=9 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=14 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=8 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=18 @rndmonst_adj makemon.c:1716
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=13 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=2 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=19 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=15 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=9 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=8 @rndmonst_adj makemon.c:1716
+rng rn2(21)=14 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=6 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=5 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=12 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=5 @start_corpse_timeout mkobj.c:1413
+probe obj 216 name="ice box" o_id=364 otyp=216 owt=3770 quan=1 spe=0 known=1 corpsenm=-1 age=1 has_contents=1
+probe   in name="corpse" o_id=391 otyp=265 owt=300 quan=1 spe=2 known=1 corpsenm=13
+probe   in name="corpse" o_id=389 otyp=265 owt=300 quan=1 spe=2 known=1 corpsenm=12
+probe   in name="corpse" o_id=388 otyp=265 owt=600 quan=2 spe=1 known=1 corpsenm=13
+probe   in name="corpse" o_id=384 otyp=265 owt=20 quan=1 spe=2 known=1 corpsenm=88
+probe   in name="corpse" o_id=392 otyp=265 owt=20 quan=2 spe=1 known=1 corpsenm=322
+probe   in name="corpse" o_id=381 otyp=265 owt=300 quan=1 spe=1 known=1 corpsenm=12
+probe   in name="corpse" o_id=380 otyp=265 owt=10 quan=1 spe=2 known=1 corpsenm=322
+probe   in name="corpse" o_id=376 otyp=265 owt=800 quan=2 spe=1 known=1 corpsenm=59
+probe   in name="corpse" o_id=372 otyp=265 owt=400 quan=1 spe=2 known=1 corpsenm=59
+probe   in name="corpse" o_id=368 otyp=265 owt=120 quan=6 spe=3 known=1 corpsenm=158
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(1)=0 @mkbox_cnts mkobj.c:338
+probe obj 217 name="sack" o_id=393 otyp=217 owt=15 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(1)=0 @mkbox_cnts mkobj.c:338
+probe obj 218 name="oilskin sack" o_id=394 otyp=218 owt=15 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=1 @mkbox_cnts mkobj.c:338
+rng rnd(100)=58 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=872 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 219 name="bag of holding" o_id=396 otyp=219 owt=18 quan=1 spe=0 known=1 corpsenm=-1 age=1 has_contents=1
+probe   in name="amnesia" o_id=398 otyp=338 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(18)=10 @mksobj_init mkobj.c:1038
+probe obj 220 name="bag of tricks" o_id=400 otyp=220 owt=15 quan=1 spe=13 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 221 name="skeleton key" o_id=402 otyp=221 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 222 name="lock pick" o_id=403 otyp=222 owt=4 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 223 name="credit card" o_id=404 otyp=223 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=0 @mksobj_init mkobj.c:995
+rng rn2(5)=4 @blessorcurse mkobj.c:1846
+probe obj 224 name="tallow candle" o_id=405 otyp=224 owt=2 quan=1 spe=1 known=1 corpsenm=-1 age=200
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=0 @mksobj_init mkobj.c:995
+rng rn2(5)=3 @blessorcurse mkobj.c:1846
+probe obj 225 name="wax candle" o_id=407 otyp=225 owt=2 quan=1 spe=1 known=1 corpsenm=-1 age=400
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(500)=409 @mksobj_init mkobj.c:1001
+rng rn2(5)=2 @blessorcurse mkobj.c:1846
+probe obj 226 name="brass lantern" o_id=408 otyp=226 owt=30 quan=1 spe=1 known=1 corpsenm=-1 age=1409
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(500)=95 @mksobj_init mkobj.c:1001
+rng rn2(5)=2 @blessorcurse mkobj.c:1846
+probe obj 227 name="oil lamp" o_id=410 otyp=227 owt=20 quan=1 spe=1 known=1 corpsenm=-1 age=1095
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 228 name="magic lamp" o_id=411 otyp=228 owt=20 quan=1 spe=1 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(70)=62 @mksobj_init mkobj.c:1026
+probe obj 229 name="expensive camera" o_id=412 otyp=229 owt=12 quan=1 spe=92 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 230 name="mirror" o_id=413 otyp=230 owt=13 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=4 @mksobj_init mkobj.c:1033
+rng rn2(2)=1 @blessorcurse mkobj.c:1846
+probe obj 231 name="crystal ball" o_id=414 otyp=231 owt=150 quan=1 spe=7 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 232 name="lenses" o_id=416 otyp=232 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 233 name="blindfold" o_id=418 otyp=233 owt=2 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 234 name="towel" o_id=419 otyp=234 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 235 name="saddle" o_id=421 otyp=235 owt=200 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 236 name="leash" o_id=423 otyp=236 owt=12 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 237 name="stethoscope" o_id=425 otyp=237 owt=4 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(70)=45 @mksobj_init mkobj.c:1026
+probe obj 238 name="tinning kit" o_id=426 otyp=238 owt=100 quan=1 spe=75 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 239 name="tin opener" o_id=427 otyp=239 owt=4 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(21)=12 @mksobj_init mkobj.c:1029
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+probe obj 240 name="can of grease" o_id=428 otyp=240 owt=15 quan=1 spe=17 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(10)=2 @rndmonst_adj makemon.c:1716
+rng rn2(12)=0 @rndmonst_adj makemon.c:1716
+rng rn2(13)=1 @rndmonst_adj makemon.c:1716
+rng rn2(18)=9 @rndmonst_adj makemon.c:1716
+rng rn2(19)=16 @rndmonst_adj makemon.c:1716
+rng rn2(20)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rn2(22)=20 @rndmonst_adj makemon.c:1716
+rng rn2(24)=22 @rndmonst_adj makemon.c:1716
+rng rn2(26)=0 @rndmonst_adj makemon.c:1716
+rng rn2(28)=8 @rndmonst_adj makemon.c:1716
+rng rn2(29)=1 @rndmonst_adj makemon.c:1716
+rng rn2(31)=12 @rndmonst_adj makemon.c:1716
+rng rn2(33)=24 @rndmonst_adj makemon.c:1716
+rng rn2(35)=19 @rndmonst_adj makemon.c:1716
+rng rn2(36)=16 @rndmonst_adj makemon.c:1716
+rng rn2(38)=6 @rndmonst_adj makemon.c:1716
+rng rn2(39)=17 @rndmonst_adj makemon.c:1716
+rng rn2(40)=36 @rndmonst_adj makemon.c:1716
+rng rn2(41)=16 @rndmonst_adj makemon.c:1716
+rng rn2(43)=12 @rndmonst_adj makemon.c:1716
+rng rn2(45)=33 @rndmonst_adj makemon.c:1716
+rng rn2(47)=36 @rndmonst_adj makemon.c:1716
+rng rn2(48)=31 @rndmonst_adj makemon.c:1716
+rng rn2(49)=27 @rndmonst_adj makemon.c:1716
+rng rn2(51)=17 @rndmonst_adj makemon.c:1716
+rng rn2(52)=13 @rndmonst_adj makemon.c:1716
+rng rn2(54)=27 @rndmonst_adj makemon.c:1716
+rng rn2(57)=24 @rndmonst_adj makemon.c:1716
+rng rn2(59)=15 @rndmonst_adj makemon.c:1716
+rng rn2(60)=34 @rndmonst_adj makemon.c:1716
+rng rn2(62)=58 @rndmonst_adj makemon.c:1716
+rng rn2(64)=23 @rndmonst_adj makemon.c:1716
+rng rn2(65)=43 @rndmonst_adj makemon.c:1716
+rng rn2(66)=8 @rndmonst_adj makemon.c:1716
+rng rn2(68)=65 @rndmonst_adj makemon.c:1716
+rng rn2(70)=20 @rndmonst_adj makemon.c:1716
+rng rn2(72)=70 @rndmonst_adj makemon.c:1716
+rng rn2(73)=53 @rndmonst_adj makemon.c:1716
+rng rn2(74)=68 @rndmonst_adj makemon.c:1716
+rng rn2(75)=25 @rndmonst_adj makemon.c:1716
+rng rn2(76)=14 @rndmonst_adj makemon.c:1716
+rng rn2(78)=60 @rndmonst_adj makemon.c:1716
+rng rn2(79)=38 @rndmonst_adj makemon.c:1716
+rng rn2(80)=47 @rndmonst_adj makemon.c:1716
+rng rn2(82)=11 @rndmonst_adj makemon.c:1716
+rng rn2(83)=52 @rndmonst_adj makemon.c:1716
+rng rn2(84)=63 @rndmonst_adj makemon.c:1716
+rng rn2(86)=85 @rndmonst_adj makemon.c:1716
+rng rn2(88)=49 @rndmonst_adj makemon.c:1716
+rng rn2(89)=28 @rndmonst_adj makemon.c:1716
+rng rn2(90)=11 @rndmonst_adj makemon.c:1716
+rng rn2(92)=71 @rndmonst_adj makemon.c:1716
+rng rn2(94)=23 @rndmonst_adj makemon.c:1716
+rng rn2(96)=24 @rndmonst_adj makemon.c:1716
+rng rn2(97)=39 @rndmonst_adj makemon.c:1716
+rng rn2(98)=97 @rndmonst_adj makemon.c:1716
+rng rn2(100)=19 @rndmonst_adj makemon.c:1716
+rng rn2(103)=43 @rndmonst_adj makemon.c:1716
+rng rn2(107)=71 @rndmonst_adj makemon.c:1716
+rng rn2(109)=41 @rndmonst_adj makemon.c:1716
+rng rn2(111)=8 @rndmonst_adj makemon.c:1716
+rng rn2(112)=31 @rndmonst_adj makemon.c:1716
+rng rn2(114)=104 @rndmonst_adj makemon.c:1716
+rng rn2(116)=68 @rndmonst_adj makemon.c:1716
+rng rn2(117)=23 @rndmonst_adj makemon.c:1716
+rng rn2(118)=20 @rndmonst_adj makemon.c:1716
+rng rn2(119)=77 @rndmonst_adj makemon.c:1716
+rng rn2(122)=60 @rndmonst_adj makemon.c:1716
+rng rn2(123)=69 @rndmonst_adj makemon.c:1716
+rng rn2(124)=40 @rndmonst_adj makemon.c:1716
+rng rn2(125)=48 @rndmonst_adj makemon.c:1716
+rng rn2(126)=75 @rndmonst_adj makemon.c:1716
+rng rn2(128)=43 @rndmonst_adj makemon.c:1716
+rng rn2(129)=77 @rndmonst_adj makemon.c:1716
+rng rn2(130)=81 @rndmonst_adj makemon.c:1716
+rng rn2(131)=95 @rndmonst_adj makemon.c:1716
+rng rn2(132)=85 @rndmonst_adj makemon.c:1716
+rng rn2(133)=25 @rndmonst_adj makemon.c:1716
+rng rn2(134)=45 @rndmonst_adj makemon.c:1716
+rng rn2(135)=124 @rndmonst_adj makemon.c:1716
+rng rn2(136)=88 @rndmonst_adj makemon.c:1716
+rng rn2(137)=59 @rndmonst_adj makemon.c:1716
+rng rn2(138)=62 @rndmonst_adj makemon.c:1716
+rng rn2(139)=107 @rndmonst_adj makemon.c:1716
+rng rn2(140)=109 @rndmonst_adj makemon.c:1716
+rng rn2(141)=59 @rndmonst_adj makemon.c:1716
+rng rn2(142)=105 @rndmonst_adj makemon.c:1716
+rng rn2(143)=52 @rndmonst_adj makemon.c:1716
+rng rn2(145)=59 @rndmonst_adj makemon.c:1716
+rng rn2(147)=44 @rndmonst_adj makemon.c:1716
+rng rn2(148)=129 @rndmonst_adj makemon.c:1716
+rng rn2(151)=127 @rndmonst_adj makemon.c:1716
+rng rn2(153)=69 @rndmonst_adj makemon.c:1716
+rng rn2(155)=57 @rndmonst_adj makemon.c:1716
+rng rn2(156)=83 @rndmonst_adj makemon.c:1716
+rng rn2(157)=102 @rndmonst_adj makemon.c:1716
+rng rn2(158)=145 @rndmonst_adj makemon.c:1716
+rng rn2(160)=19 @rndmonst_adj makemon.c:1716
+rng rn2(161)=111 @rndmonst_adj makemon.c:1716
+rng rn2(163)=3 @rndmonst_adj makemon.c:1716
+rng rn2(164)=160 @rndmonst_adj makemon.c:1716
+rng rn2(166)=102 @rndmonst_adj makemon.c:1716
+rng rn2(169)=16 @rndmonst_adj makemon.c:1716
+rng rn2(171)=18 @rndmonst_adj makemon.c:1716
+rng rn2(172)=131 @rndmonst_adj makemon.c:1716
+rng rn2(173)=77 @rndmonst_adj makemon.c:1716
+rng rn2(174)=159 @rndmonst_adj makemon.c:1716
+rng rn2(175)=112 @rndmonst_adj makemon.c:1716
+rng rn2(176)=86 @rndmonst_adj makemon.c:1716
+rng rn2(177)=117 @rndmonst_adj makemon.c:1716
+rng rn2(178)=55 @rndmonst_adj makemon.c:1716
+rng rn2(179)=160 @rndmonst_adj makemon.c:1716
+rng rn2(180)=17 @rndmonst_adj makemon.c:1716
+rng rn2(181)=12 @rndmonst_adj makemon.c:1716
+rng rn2(182)=136 @rndmonst_adj makemon.c:1716
+rng rn2(183)=82 @rndmonst_adj makemon.c:1716
+rng rn2(185)=75 @rndmonst_adj makemon.c:1716
+rng rn2(187)=150 @rndmonst_adj makemon.c:1716
+rng rn2(189)=127 @rndmonst_adj makemon.c:1716
+rng rn2(191)=12 @rndmonst_adj makemon.c:1716
+rng rn2(192)=119 @rndmonst_adj makemon.c:1716
+rng rn2(193)=73 @rndmonst_adj makemon.c:1716
+rng rn2(194)=120 @rndmonst_adj makemon.c:1716
+rng rn2(195)=137 @rndmonst_adj makemon.c:1716
+rng rn2(196)=153 @rndmonst_adj makemon.c:1716
+rng rn2(201)=125 @rndmonst_adj makemon.c:1716
+rng rn2(203)=126 @rndmonst_adj makemon.c:1716
+rng rn2(204)=29 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(2)=0 @mksobj mkobj.c:1222
+probe obj 241 name="figurine" o_id=430 otyp=241 owt=50 quan=1 spe=2 cursed=1 known=1 corpsenm=22 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(70)=53 @mksobj_init mkobj.c:1026
+probe obj 242 name="magic marker" o_id=431 otyp=242 owt=2 quan=1 spe=83 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 243 name="land mine" o_id=432 otyp=243 owt=200 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 244 name="beartrap" o_id=433 otyp=244 owt=200 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 245 name="tin whistle" o_id=434 otyp=245 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 246 name="magic whistle" o_id=436 otyp=246 owt=3 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 247 name="wooden flute" o_id=437 otyp=247 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1056
+probe obj 248 name="magic flute" o_id=438 otyp=248 owt=5 quan=1 spe=7 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 249 name="tooled horn" o_id=439 otyp=249 owt=18 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1056
+probe obj 250 name="frost horn" o_id=440 otyp=250 owt=18 quan=1 spe=6 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=4 @mksobj_init mkobj.c:1056
+probe obj 251 name="fire horn" o_id=441 otyp=251 owt=18 quan=1 spe=8 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(18)=16 @mksobj_init mkobj.c:1038
+probe obj 252 name="horn of plenty" o_id=442 otyp=252 owt=18 quan=1 spe=19 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 253 name="wooden harp" o_id=443 otyp=253 owt=30 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @mksobj_init mkobj.c:1056
+probe obj 254 name="magic harp" o_id=444 otyp=254 owt=30 quan=1 spe=5 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 255 name="bell" o_id=445 otyp=255 owt=30 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 256 name="bugle" o_id=447 otyp=256 owt=10 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 257 name="leather drum" o_id=448 otyp=257 owt=25 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @mksobj_init mkobj.c:1056
+probe obj 258 name="drum of earthquake" o_id=449 otyp=258 owt=25 quan=1 spe=5 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 259 name="pick-axe" o_id=450 otyp=259 owt=100 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 260 name="grappling hook" o_id=451 otyp=260 owt=30 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 261 name="unicorn horn" o_id=453 otyp=261 owt=20 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 262 name="Candelabrum of Invocation" o_id=455 otyp=262 owt=10 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 263 name="Bell of Opening" o_id=457 otyp=263 owt=10 quan=1 spe=3 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:971
+probe obj 264 name="tripe ration" o_id=458 otyp=264 owt=10 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=7 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=11 @start_corpse_timeout mkobj.c:1413
+probe obj 265 name="corpse" o_id=460 otyp=265 owt=400 quan=1 spe=2 known=1 corpsenm=70 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=2 @mksobj_init mkobj.c:915
+rng rn2(6)=2 @mksobj_init mkobj.c:971
+probe obj 266 name="egg" o_id=462 otyp=266 owt=1 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+probe obj 267 name="meatball" o_id=464 otyp=267 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+probe obj 268 name="meat stick" o_id=466 otyp=268 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+probe obj 269 name="enormous meatball" o_id=467 otyp=269 owt=400 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 270 name="meat ring" o_id=468 otyp=270 owt=5 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @start_glob_timeout mkobj.c:1487
+probe obj 271 name="glob of gray ooze" o_id=470 otyp=271 owt=20 quan=1 spe=0 known=1 dknown=1 globby=1 corpsenm=206 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @start_glob_timeout mkobj.c:1487
+probe obj 272 name="glob of brown pudding" o_id=471 otyp=272 owt=20 quan=1 spe=0 known=1 dknown=1 globby=1 corpsenm=207 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @start_glob_timeout mkobj.c:1487
+probe obj 273 name="glob of green slime" o_id=472 otyp=273 owt=20 quan=1 spe=0 known=1 dknown=1 globby=1 corpsenm=208 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @start_glob_timeout mkobj.c:1487
+probe obj 274 name="glob of black pudding" o_id=473 otyp=274 owt=20 quan=1 spe=0 known=1 dknown=1 globby=1 corpsenm=209 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(2)=1 @mksobj_init mkobj.c:946
+probe obj 275 name="kelp frond" o_id=475 otyp=275 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+probe obj 276 name="eucalyptus leaf" o_id=476 otyp=276 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+probe obj 277 name="apple" o_id=477 otyp=277 owt=4 quan=2 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+probe obj 278 name="orange" o_id=479 otyp=278 owt=4 quan=2 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+probe obj 279 name="pear" o_id=481 otyp=279 owt=2 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:971
+probe obj 280 name="melon" o_id=482 otyp=280 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+probe obj 281 name="banana" o_id=483 otyp=281 owt=2 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+probe obj 282 name="carrot" o_id=485 otyp=282 owt=2 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:971
+probe obj 283 name="sprig of wolfsbane" o_id=486 otyp=283 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+probe obj 284 name="clove of garlic" o_id=488 otyp=284 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+probe obj 285 name="fruit" o_id=489 otyp=285 owt=10 quan=2 spe=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+probe obj 286 name="lump of royal jelly" o_id=491 otyp=286 owt=2 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:971
+probe obj 287 name="cream pie" o_id=493 otyp=287 owt=10 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(12)=7 @assign_candy_wrapper read.c:308
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+probe obj 288 name="candy bar" o_id=495 otyp=288 owt=4 quan=2 spe=8 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:971
+probe obj 289 name="fortune cookie" o_id=497 otyp=289 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+probe obj 290 name="pancake" o_id=498 otyp=290 owt=2 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:971
+probe obj 291 name="lembas wafer" o_id=499 otyp=291 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+probe obj 292 name="cram ration" o_id=500 otyp=292 owt=15 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:971
+probe obj 293 name="food ration" o_id=502 otyp=293 owt=20 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+probe obj 294 name="K-ration" o_id=503 otyp=294 owt=10 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+probe obj 295 name="C-ration" o_id=505 otyp=295 owt=20 quan=2 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:927
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=6 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @set_tin_variety eat.c:1481
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(6)=5 @mksobj_init mkobj.c:971
+probe obj 296 name="tin" o_id=506 otyp=296 owt=10 quan=1 spe=-10 corpsenm=12 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 297 name="gain ability" o_id=507 otyp=297 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 298 name="restore ability" o_id=508 otyp=298 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 299 name="confusion" o_id=509 otyp=299 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 300 name="blindness" o_id=510 otyp=300 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 301 name="paralysis" o_id=512 otyp=301 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 302 name="speed" o_id=513 otyp=302 owt=20 quan=1 spe=0 blessed=1 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 303 name="levitation" o_id=515 otyp=303 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 304 name="hallucination" o_id=516 otyp=304 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 305 name="invisibility" o_id=518 otyp=305 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 306 name="see invisible" o_id=520 otyp=306 owt=20 quan=1 spe=0 blessed=1 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 307 name="healing" o_id=522 otyp=307 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 308 name="extra healing" o_id=523 otyp=308 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 309 name="gain level" o_id=525 otyp=309 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 310 name="enlightenment" o_id=526 otyp=310 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 311 name="monster detection" o_id=528 otyp=311 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 312 name="object detection" o_id=530 otyp=312 owt=20 quan=1 spe=0 cursed=1 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 313 name="gain energy" o_id=531 otyp=313 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 314 name="sleeping" o_id=533 otyp=314 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 315 name="full healing" o_id=534 otyp=315 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 316 name="polymorph" o_id=535 otyp=316 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 317 name="booze" o_id=536 otyp=317 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 318 name="sickness" o_id=538 otyp=318 owt=20 quan=1 spe=0 cursed=1 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 319 name="fruit juice" o_id=539 otyp=319 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 320 name="acid" o_id=541 otyp=320 owt=20 quan=1 spe=0 cursed=1 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 321 name="oil" o_id=542 otyp=321 owt=20 quan=1 spe=0 known=1 age=400
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 322 name="water" o_id=543 otyp=322 owt=20 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 323 name="enchant armor" o_id=545 otyp=323 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 324 name="destroy armor" o_id=547 otyp=324 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 325 name="confuse monster" o_id=549 otyp=325 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 326 name="scare monster" o_id=551 otyp=326 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 327 name="remove curse" o_id=552 otyp=327 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 328 name="enchant weapon" o_id=553 otyp=328 owt=5 quan=1 spe=0 blessed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 329 name="create monster" o_id=555 otyp=329 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 330 name="taming" o_id=557 otyp=330 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 331 name="genocide" o_id=558 otyp=331 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 332 name="light" o_id=559 otyp=332 owt=5 quan=1 spe=0 blessed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 333 name="teleportation" o_id=560 otyp=333 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 334 name="gold detection" o_id=561 otyp=334 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 335 name="food detection" o_id=563 otyp=335 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 336 name="identify" o_id=564 otyp=336 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 337 name="magic mapping" o_id=565 otyp=337 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 338 name="amnesia" o_id=567 otyp=338 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 339 name="fire" o_id=568 otyp=339 owt=5 quan=1 spe=0 blessed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+probe obj 340 name="earth" o_id=569 otyp=340 owt=5 quan=1 spe=0 blessed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+probe obj 341 name="punishment" o_id=570 otyp=341 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 342 name="charging" o_id=571 otyp=342 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+probe obj 343 name="stinking cloud" o_id=572 otyp=343 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 364 name="mail" o_id=574 otyp=364 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+probe obj 365 name="blank paper" o_id=575 otyp=365 owt=5 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=14 @blessorcurse mkobj.c:1846
+probe obj 366 name="dig" o_id=576 otyp=366 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=14 @blessorcurse mkobj.c:1846
+probe obj 367 name="magic missile" o_id=578 otyp=367 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=5 @blessorcurse mkobj.c:1846
+probe obj 368 name="fireball" o_id=579 otyp=368 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+probe obj 369 name="cone of cold" o_id=580 otyp=369 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=4 @blessorcurse mkobj.c:1846
+probe obj 370 name="sleep" o_id=581 otyp=370 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=9 @blessorcurse mkobj.c:1846
+probe obj 371 name="finger of death" o_id=583 otyp=371 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=7 @blessorcurse mkobj.c:1846
+probe obj 372 name="light" o_id=585 otyp=372 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=16 @blessorcurse mkobj.c:1846
+probe obj 373 name="detect monsters" o_id=586 otyp=373 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=5 @blessorcurse mkobj.c:1846
+probe obj 374 name="healing" o_id=587 otyp=374 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=10 @blessorcurse mkobj.c:1846
+probe obj 375 name="knock" o_id=588 otyp=375 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=10 @blessorcurse mkobj.c:1846
+probe obj 376 name="force bolt" o_id=589 otyp=376 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 377 name="confuse monster" o_id=591 otyp=377 owt=50 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=5 @blessorcurse mkobj.c:1846
+probe obj 378 name="cure blindness" o_id=593 otyp=378 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=4 @blessorcurse mkobj.c:1846
+probe obj 379 name="drain life" o_id=594 otyp=379 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=7 @blessorcurse mkobj.c:1846
+probe obj 380 name="slow monster" o_id=595 otyp=380 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+probe obj 381 name="wizard lock" o_id=596 otyp=381 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=13 @blessorcurse mkobj.c:1846
+probe obj 382 name="create monster" o_id=597 otyp=382 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+probe obj 383 name="detect food" o_id=599 otyp=383 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 384 name="cause fear" o_id=600 otyp=384 owt=50 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=5 @blessorcurse mkobj.c:1846
+probe obj 385 name="clairvoyance" o_id=601 otyp=385 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=6 @blessorcurse mkobj.c:1846
+probe obj 386 name="cure sickness" o_id=602 otyp=386 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 387 name="charm monster" o_id=603 otyp=387 owt=50 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=16 @blessorcurse mkobj.c:1846
+probe obj 388 name="haste self" o_id=604 otyp=388 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+probe obj 389 name="detect unseen" o_id=605 otyp=389 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=2 @blessorcurse mkobj.c:1846
+probe obj 390 name="levitation" o_id=606 otyp=390 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=6 @blessorcurse mkobj.c:1846
+probe obj 391 name="extra healing" o_id=608 otyp=391 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=4 @blessorcurse mkobj.c:1846
+probe obj 392 name="restore ability" o_id=610 otyp=392 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=7 @blessorcurse mkobj.c:1846
+probe obj 393 name="invisibility" o_id=611 otyp=393 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=8 @blessorcurse mkobj.c:1846
+probe obj 394 name="detect treasure" o_id=612 otyp=394 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=9 @blessorcurse mkobj.c:1846
+probe obj 395 name="remove curse" o_id=613 otyp=395 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+probe obj 396 name="magic mapping" o_id=615 otyp=396 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=9 @blessorcurse mkobj.c:1846
+probe obj 397 name="identify" o_id=616 otyp=397 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=6 @blessorcurse mkobj.c:1846
+probe obj 398 name="turn undead" o_id=617 otyp=398 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=13 @blessorcurse mkobj.c:1846
+probe obj 399 name="polymorph" o_id=618 otyp=399 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=1 @blessorcurse mkobj.c:1846
+probe obj 400 name="teleport away" o_id=619 otyp=400 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=4 @blessorcurse mkobj.c:1846
+probe obj 401 name="create familiar" o_id=621 otyp=401 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 402 name="cancellation" o_id=622 otyp=402 owt=50 quan=1 spe=0 cursed=1 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=4 @blessorcurse mkobj.c:1846
+probe obj 403 name="protection" o_id=624 otyp=403 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=13 @blessorcurse mkobj.c:1846
+probe obj 404 name="jumping" o_id=626 otyp=404 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=11 @blessorcurse mkobj.c:1846
+probe obj 405 name="stone to flesh" o_id=628 otyp=405 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=6 @blessorcurse mkobj.c:1846
+probe obj 406 name="chain lightning" o_id=630 otyp=406 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=3 @blessorcurse mkobj.c:1846
+probe obj 407 name="blank paper" o_id=632 otyp=407 owt=50 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=13 @blessorcurse mkobj.c:1846
+rng rn2(41)=24 @noveltitle do_name.c:1615
+probe obj 408 name="novel" o_id=633 otyp=408 owt=10 quan=1 spe=0 corpsenm=24 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=14 @blessorcurse mkobj.c:1846
+probe obj 409 name="Book of the Dead" o_id=635 otyp=409 owt=50 quan=1 spe=0 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=4 @mksobj_init mkobj.c:1124
+rng rn2(17)=1 @blessorcurse mkobj.c:1846
+probe obj 410 name="light" o_id=637 otyp=410 owt=7 quan=1 spe=15 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1124
+rng rn2(17)=4 @blessorcurse mkobj.c:1846
+probe obj 411 name="secret door detection" o_id=639 otyp=411 owt=7 quan=1 spe=13 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @mksobj_init mkobj.c:1124
+rng rn2(17)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+probe obj 412 name="enlightenment" o_id=641 otyp=412 owt=7 quan=1 spe=12 cursed=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=15 @blessorcurse mkobj.c:1846
+probe obj 413 name="create monster" o_id=642 otyp=413 owt=7 quan=1 spe=14 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(17)=5 @blessorcurse mkobj.c:1846
+probe obj 414 name="wishing" o_id=644 otyp=414 owt=7 quan=1 spe=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @mksobj_init mkobj.c:1121
+rng rn2(17)=9 @blessorcurse mkobj.c:1846
+probe obj 415 name="stasis" o_id=646 otyp=415 owt=7 quan=1 spe=6 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=2 @blessorcurse mkobj.c:1846
+probe obj 416 name="nothing" o_id=648 otyp=416 owt=7 quan=1 spe=14 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=3 @blessorcurse mkobj.c:1846
+probe obj 417 name="striking" o_id=649 otyp=417 owt=7 quan=1 spe=4 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1124
+rng rn2(17)=16 @blessorcurse mkobj.c:1846
+probe obj 418 name="make invisible" o_id=650 otyp=418 owt=7 quan=1 spe=6 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1124
+rng rn2(17)=6 @blessorcurse mkobj.c:1846
+probe obj 419 name="slow monster" o_id=652 otyp=419 owt=7 quan=1 spe=6 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=1 @blessorcurse mkobj.c:1846
+probe obj 420 name="speed monster" o_id=653 otyp=420 owt=7 quan=1 spe=7 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=11 @blessorcurse mkobj.c:1846
+probe obj 421 name="undead turning" o_id=655 otyp=421 owt=7 quan=1 spe=7 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=3 @blessorcurse mkobj.c:1846
+probe obj 422 name="polymorph" o_id=657 otyp=422 owt=7 quan=1 spe=4 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @mksobj_init mkobj.c:1124
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+probe obj 423 name="cancellation" o_id=658 otyp=423 owt=7 quan=1 spe=5 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=10 @blessorcurse mkobj.c:1846
+probe obj 424 name="teleportation" o_id=659 otyp=424 owt=7 quan=1 spe=7 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=9 @blessorcurse mkobj.c:1846
+probe obj 425 name="opening" o_id=661 otyp=425 owt=7 quan=1 spe=4 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=9 @blessorcurse mkobj.c:1846
+probe obj 426 name="locking" o_id=663 otyp=426 owt=7 quan=1 spe=4 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=10 @blessorcurse mkobj.c:1846
+probe obj 427 name="probing" o_id=664 otyp=427 owt=7 quan=1 spe=7 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=4 @mksobj_init mkobj.c:1124
+rng rn2(17)=13 @blessorcurse mkobj.c:1846
+probe obj 428 name="digging" o_id=665 otyp=428 owt=7 quan=1 spe=8 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=4 @blessorcurse mkobj.c:1846
+probe obj 429 name="magic missile" o_id=666 otyp=429 owt=7 quan=1 spe=4 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=4 @mksobj_init mkobj.c:1124
+rng rn2(17)=16 @blessorcurse mkobj.c:1846
+probe obj 430 name="fire" o_id=667 otyp=430 owt=7 quan=1 spe=8 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=2 @mksobj_init mkobj.c:1124
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+probe obj 431 name="cold" o_id=669 otyp=431 owt=7 quan=1 spe=6 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+probe obj 432 name="sleep" o_id=670 otyp=432 owt=7 quan=1 spe=7 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=4 @blessorcurse mkobj.c:1846
+probe obj 433 name="death" o_id=672 otyp=433 owt=7 quan=1 spe=7 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1124
+rng rn2(17)=5 @blessorcurse mkobj.c:1846
+probe obj 434 name="lightning" o_id=674 otyp=434 owt=7 quan=1 spe=4 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 438 name="gold piece" o_id=675 otyp=438 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 439 name="dilithium crystal" o_id=677 otyp=439 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:982
+probe obj 440 name="diamond" o_id=679 otyp=440 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:982
+probe obj 441 name="ruby" o_id=680 otyp=441 owt=2 quan=2 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:982
+probe obj 442 name="jacinth" o_id=682 otyp=442 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:982
+probe obj 443 name="sapphire" o_id=683 otyp=443 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:982
+probe obj 444 name="black opal" o_id=685 otyp=444 owt=2 quan=2 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:982
+probe obj 445 name="emerald" o_id=687 otyp=445 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:982
+probe obj 446 name="turquoise" o_id=689 otyp=446 owt=2 quan=2 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+probe obj 447 name="citrine" o_id=690 otyp=447 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 448 name="aquamarine" o_id=692 otyp=448 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:982
+probe obj 449 name="amber" o_id=693 otyp=449 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 450 name="topaz" o_id=694 otyp=450 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 451 name="jet" o_id=696 otyp=451 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 452 name="opal" o_id=697 otyp=452 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 453 name="chrysoberyl" o_id=698 otyp=453 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:982
+probe obj 454 name="garnet" o_id=699 otyp=454 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:982
+probe obj 455 name="amethyst" o_id=700 otyp=455 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 456 name="jasper" o_id=701 otyp=456 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 457 name="fluorite" o_id=703 otyp=457 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 458 name="obsidian" o_id=704 otyp=458 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:982
+probe obj 459 name="agate" o_id=706 otyp=459 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:982
+probe obj 460 name="jade" o_id=708 otyp=460 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:982
+probe obj 461 name="worthless piece of white glass" o_id=709 otyp=461 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+probe obj 462 name="worthless piece of blue glass" o_id=711 otyp=462 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:982
+probe obj 463 name="worthless piece of red glass" o_id=712 otyp=463 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:982
+probe obj 464 name="worthless piece of yellowish brown glass" o_id=714 otyp=464 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:982
+probe obj 465 name="worthless piece of orange glass" o_id=715 otyp=465 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+probe obj 466 name="worthless piece of yellow glass" o_id=717 otyp=466 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:982
+probe obj 467 name="worthless piece of black glass" o_id=719 otyp=467 owt=2 quan=2 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=5 @mksobj_init mkobj.c:982
+probe obj 468 name="worthless piece of green glass" o_id=721 otyp=468 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+probe obj 469 name="worthless piece of violet glass" o_id=723 otyp=469 owt=1 quan=1 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 470 name="luckstone" o_id=725 otyp=470 owt=10 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 471 name="loadstone" o_id=726 otyp=471 owt=500 quan=1 spe=0 cursed=1 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+probe obj 472 name="touchstone" o_id=728 otyp=472 owt=10 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+probe obj 473 name="flint" o_id=730 otyp=473 owt=10 quan=1 spe=0 known=1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:981
+probe obj 474 name="rock" o_id=732 otyp=474 owt=70 quan=7 spe=0 known=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 475 name="boulder" o_id=734 otyp=475 owt=6000 quan=1 spe=0 known=1 dknown=1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(10)=1 @mksobj_init mkobj.c:1155
+rng rn2(2)=0 @mksobj mkobj.c:1222
+probe obj 476 name="statue" o_id=735 otyp=476 owt=450 quan=1 spe=2 known=1 dknown=1 corpsenm=12 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 477 name="heavy iron ball" o_id=736 otyp=477 owt=480 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=1 @next_ident mkobj.c:521
+probe obj 478 name="iron chain" o_id=737 otyp=478 owt=120 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 479 name="splash of blinding venom" o_id=738 otyp=479 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1
+rng rnd(2)=2 @next_ident mkobj.c:521
+probe obj 480 name="splash of acid venom" o_id=740 otyp=480 owt=1 quan=1 spe=0 known=1 corpsenm=-1 age=1

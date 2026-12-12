@@ -3,7 +3,9 @@
 
    usage: driver <script> [nethack args]
    The trace goes to $NH_RNGLOG (stderr if unset). $NH_DRIVER_TIMEOUT sets
-   the watchdog in seconds (default 30).
+   the watchdog in seconds (default 30). A set $NH_RNGLOG_ON starts logging
+   before the first draw, from process start (record.py: `@log start`);
+   the log then begins with "=== log on".
 
    Script lines (one per input; ';' starts a comment):
      key X        a key: one character, ^X for control, \n, \e
@@ -17,6 +19,9 @@
      yn-default X answer X to every later yn prompt the script does not
                   answer itself (endings: "Die?" and the DYWYPI questions)
      pick XY      the rows to select in the menu C asks next, by letter
+     pick? XY     the same, but a letter with no row is skipped, and a
+                  "pick?" no menu asks for is dropped (a scroll of identify
+                  asks for as many rows as a roll allows, or none)
    A yn prompt whose next script line is not "yn X" takes yn-default, or
    the prompt's own default. A menu whose next script line is not "pick"
    selects nothing (select_menu returns 0). Menu letters are tty's: a row
@@ -90,7 +95,9 @@ static const char *next_item(void) {
         if (!strcmp(it, "log on")) rnglog_enabled = 1;
         else if (!strcmp(it, "log off")) rnglog_enabled = 0;
         else if (!strncmp(it, "yn-default ", 11)) yn_default = it[11];
-        else if (strncmp(it, "mark ", 5)) return it;
+        else if (strncmp(it, "mark ", 5)) {
+            if (strncmp(it, "pick? ", 6)) return it;
+        }
         note("===", it);
         pos++;
     }
@@ -170,9 +177,27 @@ static int pick_rows(int w, int how, struct menu_item **out) {
     const char *letters;
     struct menu_item *sel;
     int k, n, r;
-    if (pos >= nitems || strncmp(items[pos], "pick ", 5)) return 0;
-    letters = take("pick ");
+    char got[64] = "";
+    int optional = pos < nitems && !strncmp(items[pos], "pick? ", 6);
+    if (pos >= nitems || (strncmp(items[pos], "pick ", 5) && !optional))
+        return 0;
+    if (optional) {
+        char buf[80];
+        letters = items[pos++] + 6;
+        for (k = 0; letters[k]; k++) {
+            for (r = 0; r < nrows[w] && rows[w][r].letter != letters[k]; r++) ;
+            if (r < nrows[w] && strlen(got) < sizeof got - 1)
+                strncat(got, &letters[k], 1);
+        }
+        if (got[0]) {
+            snprintf(buf, sizeof buf, "cmd pick %s", got);
+            rnglog_note(buf);
+        }
+        letters = got;
+    } else
+        letters = take("pick ");
     n = (int) strlen(letters);
+    if (!n) return 0;
     if (how == PICK_NONE || (how == PICK_ONE && n != 1) || w < 1 || w > 63)
         menu_fail("!! this menu cannot take pick", letters);
     sel = calloc((size_t) n, sizeof *sel);
@@ -253,6 +278,10 @@ int main(int argc, char *argv[]) {
     alarm(t ? (unsigned) atoi(t) : 30);
     if (argc < 2) { fprintf(stderr, "usage: driver script [nethack args]\n"); return 2; }
     load_script(argv[1]);
+    if (getenv("NH_RNGLOG_ON")) {
+        rnglog_enabled = 1;
+        rnglog_note("=== log on");
+    }
     atexit(on_exit_note);
     shim_graphics_set_callback(cb);
     argv[1] = argv[0];

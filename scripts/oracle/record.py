@@ -19,6 +19,8 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent
 SCENARIOS = KIT / "scenarios"
 TRACES = KIT.parent.parent / "tests" / "oracle" / "traces"
+GRAMMAR = KIT.parent.parent / "tests" / "oracle" / "grammar"
+C_SRC = Path(os.environ.get("NETHACK_SRC", KIT.parent.parent / "NetHack-5.0.0"))
 ORACLE = Path(os.environ.get("NETHACKED_ORACLE",
                              Path.home() / ".cache" / "nethacked-oracle"))
 PLAY = ORACLE / "play"
@@ -29,7 +31,12 @@ CAP = 200 * 1024
 OPTIONS = ("pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,"
            "!timed_delay,!tutorial,number_pad:0,toptenwin")
 META = {"role": "Valkyrie", "race": "human", "gender": "female",
-        "align": "neutral", "runs": "1", "timeout": "30"}
+        "align": "neutral", "runs": "1", "timeout": "30", "log": "",
+        "until": "", "lua": "", "cap": "200", "retry": "1", "want": "", "table": ""}
+# the steps of newgame() whose draws a trace keeps; any other step keeps one
+# `draws <n>` line, so a startup trace stays small
+KEEP_STEPS = {"init_objects", "u_init_inventory_attrs",
+              "u_init_skills_discoveries"}
 STATE = ["St", "Dx", "Co", "In", "Wi", "Ch", "hp", "hpmax", "pw", "pwmax",
          "xl", "exp", "dlvl", "nutrition", "moves", "luck", "encumbrance"]
 HEADER = (["scenario", "role", "race", "gender", "align"] + STATE
@@ -43,7 +50,8 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick) .*)$")
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick) .*"
+    r"|probe .*|step \S+ ident=\d+|draws \d+)$")
 
 
 class RecordError(Exception):
@@ -51,7 +59,8 @@ class RecordError(Exception):
 
 
 def expand(name, path):
-    """Read a .script file: return (metadata, driver items)."""
+    """Read a .script file: return (metadata, driver items). `@lua X` names
+    the setup file when it is not the scenario's own."""
     meta, items = dict(META), []
     for raw in path.read_text().splitlines():
         line = raw.strip()
@@ -61,14 +70,17 @@ def expand(name, path):
             key, _, value = line[1:].partition(" ")
             meta[key] = value.strip()
         else:
-            items += expand_line(name, line)
+            items += expand_line(meta["lua"] or name, line)
     return meta, items
 
 
 def expand_line(name, line):
-    """One script line as driver items (setup, probe, keys, repeat)."""
+    """One script line as driver items (setup, run, probe, keys, repeat);
+    `name` is the setup file's."""
     if line == "setup":
         return ["key #", "ext wizloadlua", f"line {name}.lua"]
+    if line.startswith("run "):
+        return ["key #", "ext wizloadlua", f"line {line[4:].strip()}.lua"]
     if line == "probe":
         return ["mark probe", "key #", "ext wizloadlua", "line probe.lua",
                 "key ^X", "mark probe-end"]
@@ -89,13 +101,62 @@ def debug_flags(lua_text):
     return " ".join(out)
 
 
+def c_strings(path, decl):
+    """Every string literal of the C array `decl` in `path`, read from the
+    source with c_tables.c_array, in order."""
+    sys.path.insert(0, str(KIT.parent / "extract"))
+    import c_tables  # noqa: E402
+    body, _ = c_tables.c_array(Path(path), decl)
+    body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
+    return re.findall(r'"((?:[^"\\]|\\.)*)"', body)
+
+
+# the word lists of C's grammar (objnam.c); decl as c_array finds it
+GRAMMAR_LISTS = ["Japanese_items[]", "wrp[]", "special_subjs[]", "one_off[]",
+                 "as_is[]", "already_plural[]", "ch_k[]", "no_men[]",
+                 "no_man[]", "compounds[]", "spellings[]"]
+
+
+def grammar_words():
+    """Monster names (include/monsters.h NAM and NAMS) then the word lists."""
+    mons = (C_SRC / "include" / "monsters.h").read_text()
+    words = []
+    for m in re.finditer(r"MON\(\s*NAMS?\(([^)]*)\)", mons):
+        words += re.findall(r'"([^"]*)"', m.group(1))
+    for decl in GRAMMAR_LISTS:
+        words += c_strings(C_SRC / "src" / "objnam.c", decl)
+    return list(dict.fromkeys(words))
+
+
+def lua_string(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def generated_libs():
+    words = grammar_words()
+    return {"grammar_words": "local words = {\n"
+            + "".join(f"  {lua_string(w)},\n" for w in words) + "}\n"}
+
+
+def include_libs(text):
+    """Paste scenarios/lib/<x>.lua where a file says `--@include <x>`: the
+    wizard-mode Lua sandbox has no dofile."""
+    def lib(m):
+        path = SCENARIOS / "lib" / f"{m.group(1)}.lua"
+        return path.read_text() if path.exists() else generated_libs()[m.group(1)]
+    return re.sub(r"^--@include (\w+)$", lib, text, flags=re.M)
+
+
 def reset_playground(name):
     for pattern in ("*wizard.*", "save/*", "bon*"):
         for p in PLAY.glob(pattern):
             p.unlink()
     for f in ("record", "logfile", "xlogfile", "livelog", "perm"):
         (PLAY / f).write_text("")
-    shutil.copy(SCENARIOS / f"{name}.lua", PLAY / f"{name}.lua")
+    for old in PLAY.glob("*.lua"):
+        old.unlink()
+    for src in SCENARIOS.glob("*.lua"):
+        (PLAY / src.name).write_text(include_libs(src.read_text()))
     shutil.copy(KIT / "probe.lua", PLAY / "probe.lua")
 
 
@@ -111,6 +172,8 @@ def run_driver(name, trace, meta, items):
             f"gender:{meta['gender']},align:{meta['align']}")
     env = dict(os.environ, NETHACKOPTIONS=opts, NH_RNGLOG=str(log),
                NH_DRIVER_TIMEOUT=meta["timeout"])
+    if meta["log"] == "start":
+        env["NH_RNGLOG_ON"] = "1"
     done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],
                           cwd=PLAY, env=env, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -123,14 +186,17 @@ def run_driver(name, trace, meta, items):
     return lines
 
 
-def split_log(lines):
-    """Return (probes, body): probe sections and the logged lines."""
+def split_log(lines, from_start=False):
+    """Return (probes, body): probe sections, each flagged `after` when it
+    ends the recording, and the logged lines. With `@log start` logging is
+    on from process start, so the first probe is the header's."""
     probes, body, probe, logging = [], [], None, False
     for ln in lines:
         if ln == "=== mark probe":
             probe = []
         elif ln == "=== mark probe-end":
-            probes.append((probe, logging or bool(body)))
+            after = bool(probes) if from_start else (logging or bool(body))
+            probes.append((probe, after))
             probe = None
         elif ln == "=== log on":
             logging = True
@@ -145,6 +211,8 @@ def split_log(lines):
 
 def body_line(ln):
     """Turn a raw log line into a trace line."""
+    if ln.startswith("msg @probe "):
+        return "probe " + ln[len("msg @probe "):].rstrip()
     if ln.startswith("rng "):
         m = re.match(r"rng \d+ (\S+=-?\d+) @(\S+)(?: (\S+:\d+))?", ln)
         if not m:
@@ -181,39 +249,81 @@ def read_probe(lines):
     return state
 
 
+def collapse_steps(body):
+    """Keep the draws of the steps in KEEP_STEPS; give each other `step`
+    line one `draws <n>` line, then the step's non-draw lines."""
+    out, slot, count = [], None, 0
+    for ln in body:
+        if ln.startswith("step "):
+            if slot is not None:
+                out[slot] = f"draws {count}"
+            out.append(ln)
+            keep = ln.split()[1] in KEEP_STEPS
+            slot, count = (None, 0) if keep else (len(out), 0)
+            if slot is not None:
+                out.append("")
+        elif slot is not None and ln.startswith("rng "):
+            count += 1
+        else:
+            out.append(ln)
+    if slot is not None:
+        out[slot] = f"draws {count}"
+    return out
+
+
 def build_trace(trace, name, meta, lines):
-    probes, body = split_log(lines)
+    probes, body = split_log(lines, meta["log"] == "start")
+    lua = meta["lua"] or name
     starts = [p for p, after in probes if not after]
     if not starts:
         raise RecordError("no probe before 'log on'")
     head = {"scenario": trace, "role": meta["role"], "race": meta["race"],
             "gender": meta["gender"], "align": meta["align"],
-            "setup": f"{name}.lua",
-            "debug_flags": debug_flags((SCENARIOS / f"{name}.lua").read_text())}
+            "setup": "none" if lua == "-" else f"{lua}.lua",
+            "debug_flags": "mongen=on hunger=on" if lua == "-" else
+            debug_flags((SCENARIOS / f"{lua}.lua").read_text())}
     head.update(read_probe(starts[-1]))
     header = [f"# {k}: {head[k]}" for k in HEADER]
     ends = [p for p, after in probes if after]
     if ends:
         end = read_probe(ends[-1])
         header += [f"# end-{k}: {end[k]}" for k in STATE]
-    out = [body_line(ln) for ln in body]
-    return cap_trace(header, out)
+    out = collapse_steps([body_line(ln) for ln in body])
+    return cap_trace(header, out, int(meta["cap"]) * 1024)
 
 
-def cap_trace(header, body):
+def cap_trace(header, body, cap=CAP):
     text = "\n".join(header + body) + "\n"
     full = len(text.encode())
-    if full <= CAP:
+    if full <= cap:
         return text
     header = header + [f"# truncated: the full trace was {full} bytes; "
-                       f"this file keeps the first {CAP // 1024} KB"]
+                       f"this file keeps the first {cap // 1024} KB"]
     size, kept = len(("\n".join(header) + "\n").encode()), []
     for ln in body:
         size += len(ln.encode()) + 1
-        if size > CAP:
+        if size > cap:
             break
         kept.append(ln)
     return "\n".join(header + kept) + "\n"
+
+
+def record_grammar(name, meta, items):
+    """Run grammar-dump.lua in C and write one JSON case per probe line, in
+    the dice table's format: {"fn", "args", "ok"}."""
+    import json
+    lines = run_driver(name, name, meta, items)
+    cases = []
+    for ln in lines:
+        if ln.startswith("msg @probe g\t"):
+            fn, arg, out = ln[len("msg @probe g\t"):].split("\t", 2)
+            cases.append({"fn": fn, "args": [arg], "ok": out})
+    if not cases:
+        raise RecordError("grammar-dump printed no cases")
+    GRAMMAR.mkdir(parents=True, exist_ok=True)
+    text = "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in cases)
+    (GRAMMAR / "cases.jsonl").write_text(text)
+    print(f"cases.jsonl {len(cases)} cases, {len(text.encode())} bytes")
 
 
 def record(name):
@@ -221,16 +331,32 @@ def record(name):
     if not path.exists():
         raise RecordError(f"no scenario {path}")
     meta, items = expand(name, path)
+    if meta["table"] == "grammar":
+        return record_grammar(name, meta, items)
     runs = int(meta["runs"])
     for old in TRACES.glob(f"{name}*.trace"):
         if re.fullmatch(rf"{re.escape(name)}(-\d\d)?\.trace", old.name):
             old.unlink()
     TRACES.mkdir(parents=True, exist_ok=True)
+    until = re.compile(meta["until"], re.M) if meta["until"] else None
     for i in range(1, runs + 1):
         trace = name if runs == 1 else f"{name}-{i:02d}"
-        text = build_trace(trace, name, meta, run_driver(name, trace, meta, items))
+        for attempt in range(int(meta["retry"])):
+            try:
+                text = build_trace(trace, name, meta,
+                                   run_driver(name, trace, meta, items))
+                if meta["want"] and not re.search(meta["want"], text, re.M | re.S):
+                    raise RecordError(f"no match for @want {meta['want']}")
+                break
+            except RecordError:
+                if attempt + 1 == int(meta["retry"]):
+                    raise
         (TRACES / f"{trace}.trace").write_text(text)
         print(f"{trace}.trace {len(text.encode())} bytes")
+        if until and until.search(text):
+            return
+    if until:
+        raise RecordError(f"{runs} runs, none matches @until {meta['until']}")
 
 
 def check(path):

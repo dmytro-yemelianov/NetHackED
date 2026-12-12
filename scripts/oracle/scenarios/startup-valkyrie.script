@@ -1,0 +1,13 @@
+; startup-valkyrie: process start to the first prompt, then every type's
+; look and knowledge, the kit's fields and the \ menu. Runs until one Valkyrie
+; has two food rations.
+@runs 60
+@until ^probe pack .*name="food ration" .*quan=2 
+@log start
+@lua -
+@timeout 60
+probe
+run startup-dump
+key \
+log off
+probe

@@ -14,12 +14,13 @@ diff -ruN a/include/hack.h b/include/hack.h
 diff -ruN a/include/rnglog.h b/include/rnglog.h
 --- a/include/rnglog.h
 +++ b/include/rnglog.h
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,19 @@
 +/* oracle kit (scripts/oracle): log every core RNG call with its call site */
 +#ifndef RNGLOG_H
 +#define RNGLOG_H
 +extern int rnglog_enabled;
 +extern void rnglog_note(const char *);
++extern void rnglog_step(const char *, long);
 +extern int rnglog_rn2(int, const char *, const char *, int);
 +extern int rnglog_rnl(int, const char *, const char *, int);
 +extern int rnglog_rnd(int, const char *, const char *, int);
@@ -33,6 +34,73 @@ diff -ruN a/include/rnglog.h b/include/rnglog.h
 +#define rnz(x) rnglog_rnz((x), __func__, __FILE__, __LINE__)
 +#define d(n, x) rnglog_d((n), (x), __func__, __FILE__, __LINE__)
 +#endif
+diff -ruN a/src/allmain.c b/src/allmain.c
+--- a/src/allmain.c
++++ b/src/allmain.c
+@@ -762,6 +762,13 @@
+ #endif
+ }
+ 
++#ifdef RNGLOG
++/* oracle kit: mark each step of newgame() in the RNG trace */
++#define NEWGAME_STEP(name) rnglog_step(name, (long) svc.context.ident)
++#else
++#define NEWGAME_STEP(name)
++#endif
++
+ void
+ newgame(void)
+ {
+@@ -780,17 +787,22 @@
+     for (i = LOW_PM; i < NUMMONS; i++)
+         svm.mvitals[i].mvflags = mons[i].geno & G_NOCORPSE;
+ 
++    NEWGAME_STEP("init_objects");
+     init_objects(); /* must be before u_init() */
+ 
+     flags.pantheon = -1; /* role_init() will reset this */
++    NEWGAME_STEP("role_init");
+     role_init();         /* must be before init_dungeons(), u_init(),
+                           * and init_artifacts() */
+ 
++    NEWGAME_STEP("init_dungeons");
+     init_dungeons();  /* must be before u_init() to avoid rndmonst()
+                        * creating odd monsters for any tins and eggs
+                        * in hero's initial inventory */
++    NEWGAME_STEP("init_artifacts");
+     init_artifacts(); /* before u_init() in case $WIZKIT specifies
+                        * any artifacts */
++    NEWGAME_STEP("u_init_misc");
+     u_init_misc();
+ 
+     l_nhcore_init();  /* create a Lua state that lasts until end of game */
+@@ -804,6 +816,7 @@
+ #endif
+     /* quest_init();  --  Now part of role_init() */
+ 
++    NEWGAME_STEP("mklev");
+     mklev();
+     u_on_upstairs();
+     vision_reset();          /* set up internals for level (after mklev) */
+@@ -811,8 +824,10 @@
+ 
+     if (MON_AT(u.ux, u.uy))
+         mnexto(m_at(u.ux, u.uy), RLOC_NOMSG);
++    NEWGAME_STEP("makedog");
+     (void) makedog();
+ 
++    NEWGAME_STEP("u_init_inventory_attrs");
+     u_init_inventory_attrs();
+     docrt();
+     flush_screen(1);
+@@ -821,6 +836,7 @@
+         u_init_inventory_attrs();
+         bot();
+     }
++    NEWGAME_STEP("u_init_skills_discoveries");
+     u_init_skills_discoveries();
+ 
+     if (wizard) {
 diff -ruN a/src/nhlua.c b/src/nhlua.c
 --- a/src/nhlua.c
 +++ b/src/nhlua.c
@@ -64,6 +132,18 @@ diff -ruN a/src/nhlua.c b/src/nhlua.c
      nhl_error(L, "Cannot set u table values");
      /*NOTREACHED*/
      return 0;
+@@ -2042,6 +2063,11 @@
+ {
+     while (gi.invent)
+         useupall(gi.invent);
++#ifdef RNGLOG
++    /* oracle kit: the next letter handed out is 'a' again, whatever the
++       role's kit used (as nhlua.c's own resets do) */
++    gl.lastinvnr = 51;
++#endif
+     return 0;
+ }
+ 
 diff -ruN a/src/rnd.c b/src/rnd.c
 --- a/src/rnd.c
 +++ b/src/rnd.c
@@ -94,7 +174,7 @@ diff -ruN a/src/rnd.c b/src/rnd.c
  }
  
  /* 0 <= rn2(x) < x, but on a different sequence from the "main" rn2;
-@@ -310,3 +318,97 @@
+@@ -310,3 +318,107 @@
  }
  
  /*rnd.c*/
@@ -124,6 +204,16 @@ diff -ruN a/src/rnd.c b/src/rnd.c
 +{
 +    fprintf(rnglog_out(), "%s\n", s);
 +    fflush(rnglog_out());
++}
++
++/* oracle kit: a mark before each step of newgame(), only while logging */
++void
++rnglog_step(const char *name, long ident)
++{
++    if (rnglog_enabled) {
++        fprintf(rnglog_out(), "step %s ident=%ld\n", name, ident);
++        fflush(rnglog_out());
++    }
 +}
 +
 +staticfn void
@@ -220,8 +310,8 @@ diff -ruN a/sys/libnh/libnhmain.c b/sys/libnh/libnhmain.c
      init_sco_cons();
  #endif
 diff -ruN a/sys/unix/hints/macOS.500 b/sys/unix/hints/macOS.500
---- a/sys/unix/hints/macOS.500
-+++ b/sys/unix/hints/macOS.500
+--- a/sys/unix/hints/macOS.500	2026-12-12 09:19:17
++++ b/sys/unix/hints/macOS.500	2026-12-12 09:19:17
 @@ -333,7 +333,7 @@
  endif
  

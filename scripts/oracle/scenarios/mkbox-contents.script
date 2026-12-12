@@ -1,0 +1,12 @@
+; mkbox-contents: 20 each of chest, large box, ice box, sack and bag of
+; holding with their contents. One turn passes first: on the first move
+; mkbox_cnts empties every sack and oilskin sack (mkobj.c:324): moves >= 2.
+@timeout 120
+@cap 360
+setup
+key s
+probe
+log on
+run mkbox-contents-dump
+log off
+probe

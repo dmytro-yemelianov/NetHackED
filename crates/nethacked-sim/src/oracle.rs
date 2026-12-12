@@ -27,6 +27,18 @@ pub enum TraceEvent {
     Win(String),
     /// `key o`, `yn l`, `ext quit`, `line ...`.
     Cmd(String),
+    /// `step <name> ident=<n>`: C is about to run this step of `newgame`
+    /// (`init_objects`, `role_init`, ...); `ident` is the id counter then.
+    Step {
+        name: String,
+        ident: u64,
+    },
+    /// `draws <n>`: after a `step` the trace does not keep, the number of
+    /// core RNG draws C made in it.
+    Draws(u64),
+    /// `probe <text>`: a line the kit's Lua printed (a type's look and
+    /// knowledge, a pack object's fields); `key=value` pairs.
+    Probe(String),
 }
 
 /// `rng <func>(<args>)=<result> @<caller> <file>:<line>`.
@@ -96,10 +108,51 @@ fn parse_line(t: &mut Trace, line: &str) -> Result<(), String> {
         "menu" => TraceEvent::Menu(text),
         "win" => TraceEvent::Win(text),
         "cmd" => TraceEvent::Cmd(text),
+        "step" => parse_step(&text).ok_or("bad step line")?,
+        "draws" => TraceEvent::Draws(text.parse().map_err(|_| "bad draws line")?),
+        "probe" => TraceEvent::Probe(text),
         _ => return Err("unknown line".into()),
     };
     t.events.push(event);
     Ok(())
+}
+
+/// `<name> ident=<n>`.
+fn parse_step(s: &str) -> Option<TraceEvent> {
+    let (name, ident) = s.split_once(" ident=")?;
+    Some(TraceEvent::Step {
+        name: name.to_string(),
+        ident: ident.parse().ok()?,
+    })
+}
+
+/// The `step` marks of `newgame`, in order, as `(name, ident)`.
+pub fn steps(t: &Trace) -> Vec<(String, u64)> {
+    let step = |e: &TraceEvent| match e {
+        TraceEvent::Step { name, ident } => Some((name.clone(), *ident)),
+        _ => None,
+    };
+    t.events.iter().filter_map(step).collect()
+}
+
+/// The `probe` lines, in order, without the tag.
+pub fn probes(t: &Trace) -> Vec<String> {
+    let probe = |e: &TraceEvent| match e {
+        TraceEvent::Probe(p) => Some(p.clone()),
+        _ => None,
+    };
+    t.events.iter().filter_map(probe).collect()
+}
+
+/// The value of `key` in a `probe` line's `key=value` pairs (a value in
+/// double quotes may hold spaces; the quotes are dropped).
+pub fn probe_field<'a>(line: &'a str, key: &str) -> Option<&'a str> {
+    let at = line.find(&format!(" {key}="))? + key.len() + 2;
+    let rest = &line[at..];
+    match rest.strip_prefix('"') {
+        Some(q) => q.split_once('"').map(|(v, _)| v),
+        None => Some(rest.split(' ').next().unwrap_or("")),
+    }
 }
 
 fn parse_draw(s: &str) -> Option<Draw> {
@@ -310,6 +363,80 @@ mod tests {
         assert_eq!(draws(&t)[0].args, [2, 6]);
         assert!(parse("rng rn2(5)").is_err());
         assert!(parse("bogus").unwrap_err().contains("line 1"));
+    }
+
+    #[test]
+    fn parses_step_marks_draw_counts_and_probe_lines() {
+        let t = parse(
+            "step init_objects ident=2\nrng rn2(2)=1 @randomize_gem_colors o_init.c:89\n\
+             step role_init ident=2\ndraws 12\n\
+             probe type 5 name=\"long sword\" descr=\"\" quan=2\n",
+        )
+        .unwrap();
+        assert_eq!(
+            steps(&t),
+            [
+                ("init_objects".to_string(), 2),
+                ("role_init".to_string(), 2)
+            ]
+        );
+        assert_eq!(t.events[3], TraceEvent::Draws(12));
+        let p = &probes(&t)[0];
+        assert_eq!(probe_field(p, "name"), Some("long sword"));
+        assert_eq!(probe_field(p, "descr"), Some(""));
+        assert_eq!(probe_field(p, "quan"), Some("2"));
+        assert_eq!(probe_field(p, "color"), None);
+        assert!(parse("step init_objects").is_err());
+        assert!(parse("draws many").is_err());
+    }
+
+    #[test]
+    fn every_stored_trace_parses() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle/traces");
+        let mut n = 0;
+        for e in std::fs::read_dir(dir).unwrap() {
+            let path = e.unwrap().path();
+            if path.extension().is_some_and(|x| x == "trace") {
+                let text = std::fs::read_to_string(&path).unwrap();
+                parse(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+                n += 1;
+            }
+        }
+        assert!(n >= 60, "only {n} traces");
+    }
+
+    #[test]
+    fn a_startup_trace_marks_the_steps_of_newgame() {
+        let t = load("startup-wizard-01");
+        let names: Vec<String> = steps(&t).into_iter().map(|(n, _)| n).collect();
+        assert_eq!(
+            names,
+            [
+                "init_objects",
+                "role_init",
+                "init_dungeons",
+                "init_artifacts",
+                "u_init_misc",
+                "mklev",
+                "makedog",
+                "u_init_inventory_attrs",
+                "u_init_skills_discoveries"
+            ]
+        );
+        // the kept steps keep their draws; the others give one count each
+        let counts = t
+            .events
+            .iter()
+            .filter(|e| matches!(e, TraceEvent::Draws(_)))
+            .count();
+        assert_eq!(counts, 6);
+        assert!(draws(&t).iter().any(|d| d.site.starts_with("shuffle ")));
+        // every type and the kit, as probe lines
+        let probes = probes(&t);
+        let types = probes.iter().filter(|p| p.starts_with("type ")).count();
+        assert_eq!(types, 480);
+        let pack = probes.iter().find(|p| p.starts_with("pack ")).unwrap();
+        assert_eq!(probe_field(pack, "name"), Some("quarterstaff"));
     }
 
     #[test]

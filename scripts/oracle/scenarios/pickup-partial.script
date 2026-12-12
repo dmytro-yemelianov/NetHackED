@@ -1,0 +1,10 @@
+; pickup-partial: `,` on a stack too heavy to lift whole; C lifts part of it.
+; Replayed by K2.
+@timeout 60
+setup
+probe
+log on
+key ,
+yn y
+log off
+probe

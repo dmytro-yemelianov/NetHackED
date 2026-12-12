@@ -1,0 +1,1124 @@
+# scenario: wish-forms
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/08
+# Dx: 8
+# Co: 17
+# In: 8
+# Wi: 10
+# Ch: 7
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: wish-forms.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/08
+# end-Dx: 8
+# end-Co: 17
+# end-In: 8
+# end-Wi: 10
+# end-Ch: 7
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 1
+# end-luck: 0
+# end-encumbrance: Stressed
+cmd key ^W
+ask For what do you wish?
+cmd line orcish dagger
+rng rn2(13)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=9 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+msg e - an orcish dagger.
+rng rn2(100)=90 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=e name="orcish dagger" o_id=66 otyp=36 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 3 daggers
+rng rn2(31)=10 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=9 @mksobj_init mkobj.c:881
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+msg You learn more about your items by comparing them.
+msg b - 3 +0 daggers (alternate weapons; not wielded)
+rng rn2(100)=28 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=e name="orcish dagger" o_id=66 otyp=36 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line blessed +2 long sword
+rng rn2(51)=7 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=2 @mksobj_init mkobj.c:878
+rng rn2(10)=7 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+msg f - a long sword.
+rng rn2(100)=40 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=f name="long sword" o_id=69 otyp=54 owt=40 quan=1 spe=2 blessed=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line cursed -1 katana
+rng rn2(5)=4 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+msg g - a katana.
+rng rn2(100)=74 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=g name="katana" o_id=71 otyp=56 owt=40 quan=1 spe=-1 cursed=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line uncursed +0 leather armor
+rng rn2(76)=1 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+msg h - a leather armor.
+rng rn2(100)=94 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=h name="leather armor" o_id=72 otyp=134 owt=150 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line very rusty +1 iron shoes
+rng rn2(8)=4 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+msg i - a very rusty pair of iron shoes.
+rng rn2(100)=69 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=i name="iron shoes" o_id=74 otyp=164 owt=50 quan=1 spe=1 dknown=1 oeroded=2 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line thoroughly burnt orcish cloak
+rng rn2(9)=8 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+msg j - a thoroughly burnt orcish cloak.
+rng rn2(100)=65 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=j name="orcish cloak" o_id=75 otyp=140 owt=10 quan=1 spe=-1 cursed=1 dknown=1 oeroded=3 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line rustproof +2 dwarvish iron helm
+rng rn2(7)=3 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+msg k - a dwarvish iron helm.
+rng rn2(100)=20 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=k name="dwarvish iron helm" o_id=76 otyp=91 owt=40 quan=1 spe=2 dknown=1 oerodeproof=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line fixed fireproof +1 elven mithril-coat
+rng rn2(16)=1 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+msg l - an elven mithril-coat.
+rng rn2(100)=47 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=l name="elven mithril-coat" o_id=77 otyp=127 owt=150 quan=1 spe=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line greased blessed +0 helmet
+rng rn2(11)=3 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+msg m - a greased helmet.
+rng rn2(100)=0 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=m name="helmet" o_id=78 otyp=97 owt=30 quan=1 spe=0 blessed=1 dknown=1 greased=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 2 blessed potions of healing
+rng rn2(116)=88 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+msg n - 2 puce potions.
+rng rn2(100)=48 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=n name="healing" o_id=79 otyp=307 owt=40 quan=2 spe=0 blessed=1 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line holy water
+rng rn2(81)=61 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+msg o - a clear potion.
+rng rn2(100)=36 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=o name="water" o_id=80 otyp=322 owt=20 quan=1 spe=0 blessed=1 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line unholy water
+rng rn2(81)=1 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+msg p - a clear potion.
+rng rn2(100)=95 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=p name="water" o_id=81 otyp=322 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line potion of water
+rng rn2(81)=5 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+msg q - a clear potion.
+rng rn2(100)=99 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=q name="water" o_id=83 otyp=322 owt=20 quan=1 spe=0 known=1 dknown=1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 3 scrolls of identify
+rng rn2(181)=147 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+msg r - 3 scrolls labeled ASHPD SODALG.
+rng rn2(100)=65 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=r name="identify" o_id=85 otyp=336 owt=15 quan=3 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line scroll labeled ELBIB YLOH
+rng rnd(1000)=848 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+msg s - a scroll labeled HACKEM MUCHE.
+rng rn2(100)=51 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=s name="amnesia" o_id=86 otyp=338 owt=5 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line scroll labeled FOOBIE BLETCH
+rng rnd(1000)=202 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+msg t - a scroll labeled PHOL ENDE WODAN.
+rng rn2(100)=52 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=t name="remove curse" o_id=88 otyp=327 owt=5 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line pink potion
+rng rn2(31)=4 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+msg u - a pink potion.
+rng rn2(100)=37 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=u name="oil" o_id=90 otyp=321 owt=20 quan=1 spe=0 known=1 dknown=1 age=400
+cmd key ^W
+ask For what do you wish?
+cmd line ruby ring
+rng rn2(2)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1143
+rng rn2(9)=7 @mksobj_init mkobj.c:1146
+msg v - a ruby ring.
+rng rn2(100)=94 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=v name="polymorph control" o_id=92 otyp=197 owt=3 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line +2 ring of increase damage
+rng rn2(2)=1 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(10)=4 @mksobj_init mkobj.c:1131
+rng rn2(10)=2 @mksobj_init mkobj.c:1132
+rng rne(3)=3 @mksobj_init mkobj.c:1133
+msg w - a brass ring.
+rng rn2(100)=0 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=w name="increase damage" o_id=94 otyp=177 owt=3 quan=1 spe=2 blessed=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line cursed amulet of strangulation
+rng rn2(116)=111 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1063
+msg x - a cubical amulet.
+rng rn2(100)=49 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=x name="amulet of strangulation" o_id=95 otyp=203 owt=20 quan=1 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line xyzzy
+msg Nothing fitting that description exists in the game.
+ask For what do you wish (enter 'help' for assistance)?
+cmd line plugh
+msg Nothing fitting that description exists in the game.
+ask For what do you wish (enter 'help' for assistance)?
+cmd line help
+win Wish details:
+win
+win Enter the name of an object, such as "potion of monster detection",
+win "scroll labeled README", "elven mithril-coat", or "Grimtooth"
+win (without the quotes).
+win
+win For object types which come in stacks, you may specify a plural name
+win such as "potions of healing", or specify a count, such as "1000 gold
+win pieces", although that aspect of your wish might not be granted.
+win
+win You may also specify various prefix values which might be used to
+win modify the item, such as "uncursed" or "rustproof" or "+1".
+win Most modifiers shown when viewing your inventory can be specified.
+win
+win You may specify 'nothing' to explicitly decline this wish.
+win
+win If you specify an unrecognized object name three more times,
+win a randomly chosen item will be granted.
+win
+win (Suppress this assistance with !cmdassist in your config file.)
+ask For what do you wish (enter 'help' for assistance)?
+cmd line blessed rustproof +2 elven shield
+rng rn2(3)=1 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=9 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+msg y - an elven shield.
+rng rn2(100)=48 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=y name="elven shield" o_id=96 otyp=153 owt=40 quan=1 spe=2 blessed=1 dknown=1 oerodeproof=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line wand of sleep
+rng rn2(51)=26 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @mksobj_init mkobj.c:1124
+rng rn2(17)=16 @blessorcurse mkobj.c:1846
+msg z - an iron wand.
+rng rn2(100)=3 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=z name="sleep" o_id=97 otyp=432 owt=7 quan=1 spe=5 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line wand of digging (0:3)
+rng rn2(41)=25 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @mksobj_init mkobj.c:1124
+rng rn2(17)=12 @blessorcurse mkobj.c:1846
+msg A - a crystal wand.
+rng rn2(100)=28 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=A name="digging" o_id=98 otyp=428 owt=7 quan=1 spe=3 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line tin of spinach
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:927
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=5 @rndmonst_adj makemon.c:1716
+rng rn2(16)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(15)=11 @set_tin_variety eat.c:1481
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+msg B - a tin.
+rng rn2(100)=88 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=B name="tin" o_id=100 otyp=296 owt=10 quan=1 spe=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line tin of kobold meat
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:927
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+rng rn2(6)=0 @mksobj_init mkobj.c:971
+msg C - a tin.
+rng rn2(100)=8 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=C name="tin" o_id=101 otyp=296 owt=10 quan=1 spe=0 dknown=1 corpsenm=59 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line kobold corpse
+rng rn2(1)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=4 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=13 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=7 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=9 @start_corpse_timeout mkobj.c:1413
+rng rn2(2)=0 @readobjnam objnam.c:5163
+rng rnz(10)=16 @start_corpse_timeout mkobj.c:1413
+msg D - a kobold corpse.
+msg Your movements are slowed slightly because of your load.
+rng rn2(100)=14 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=D name="corpse" o_id=103 otyp=265 owt=400 quan=1 spe=1 known=1 dknown=1 corpsenm=59 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 3 eggs
+rng rn2(86)=69 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=1 @mksobj_init mkobj.c:915
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+msg E - 3 eggs.
+rng rn2(100)=75 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=E name="egg" o_id=104 otyp=266 owt=3 quan=3 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line statue of a gnome
+rng rn2(901)=384 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=6 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rn2(2)=0 @readobjnam objnam.c:5163
+msg Oops!  The statue of a gnome drops to the floor!
+rng rn2(100)=95 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish floor invlet=F name="statue" o_id=105 otyp=476 owt=975 quan=1 spe=1 known=1 dknown=1 corpsenm=165 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line figurine of a dwarf
+rng rn2(26)=18 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(10)=4 @rndmonst_adj makemon.c:1716
+rng rn2(12)=3 @rndmonst_adj makemon.c:1716
+rng rn2(13)=3 @rndmonst_adj makemon.c:1716
+rng rn2(18)=13 @rndmonst_adj makemon.c:1716
+rng rn2(19)=7 @rndmonst_adj makemon.c:1716
+rng rn2(20)=18 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(22)=3 @rndmonst_adj makemon.c:1716
+rng rn2(24)=2 @rndmonst_adj makemon.c:1716
+rng rn2(26)=18 @rndmonst_adj makemon.c:1716
+rng rn2(28)=23 @rndmonst_adj makemon.c:1716
+rng rn2(29)=22 @rndmonst_adj makemon.c:1716
+rng rn2(31)=11 @rndmonst_adj makemon.c:1716
+rng rn2(33)=18 @rndmonst_adj makemon.c:1716
+rng rn2(35)=7 @rndmonst_adj makemon.c:1716
+rng rn2(36)=27 @rndmonst_adj makemon.c:1716
+rng rn2(38)=33 @rndmonst_adj makemon.c:1716
+rng rn2(39)=2 @rndmonst_adj makemon.c:1716
+rng rn2(40)=7 @rndmonst_adj makemon.c:1716
+rng rn2(41)=26 @rndmonst_adj makemon.c:1716
+rng rn2(43)=28 @rndmonst_adj makemon.c:1716
+rng rn2(45)=42 @rndmonst_adj makemon.c:1716
+rng rn2(47)=0 @rndmonst_adj makemon.c:1716
+rng rn2(48)=45 @rndmonst_adj makemon.c:1716
+rng rn2(49)=26 @rndmonst_adj makemon.c:1716
+rng rn2(51)=17 @rndmonst_adj makemon.c:1716
+rng rn2(52)=7 @rndmonst_adj makemon.c:1716
+rng rn2(54)=13 @rndmonst_adj makemon.c:1716
+rng rn2(57)=8 @rndmonst_adj makemon.c:1716
+rng rn2(59)=27 @rndmonst_adj makemon.c:1716
+rng rn2(60)=54 @rndmonst_adj makemon.c:1716
+rng rn2(62)=59 @rndmonst_adj makemon.c:1716
+rng rn2(64)=10 @rndmonst_adj makemon.c:1716
+rng rn2(65)=26 @rndmonst_adj makemon.c:1716
+rng rn2(66)=9 @rndmonst_adj makemon.c:1716
+rng rn2(68)=29 @rndmonst_adj makemon.c:1716
+rng rn2(70)=37 @rndmonst_adj makemon.c:1716
+rng rn2(72)=23 @rndmonst_adj makemon.c:1716
+rng rn2(73)=5 @rndmonst_adj makemon.c:1716
+rng rn2(74)=43 @rndmonst_adj makemon.c:1716
+rng rn2(75)=61 @rndmonst_adj makemon.c:1716
+rng rn2(76)=20 @rndmonst_adj makemon.c:1716
+rng rn2(78)=47 @rndmonst_adj makemon.c:1716
+rng rn2(79)=31 @rndmonst_adj makemon.c:1716
+rng rn2(80)=73 @rndmonst_adj makemon.c:1716
+rng rn2(82)=29 @rndmonst_adj makemon.c:1716
+rng rn2(83)=16 @rndmonst_adj makemon.c:1716
+rng rn2(84)=39 @rndmonst_adj makemon.c:1716
+rng rn2(86)=50 @rndmonst_adj makemon.c:1716
+rng rn2(88)=13 @rndmonst_adj makemon.c:1716
+rng rn2(89)=28 @rndmonst_adj makemon.c:1716
+rng rn2(90)=73 @rndmonst_adj makemon.c:1716
+rng rn2(92)=71 @rndmonst_adj makemon.c:1716
+rng rn2(94)=63 @rndmonst_adj makemon.c:1716
+rng rn2(96)=52 @rndmonst_adj makemon.c:1716
+rng rn2(97)=31 @rndmonst_adj makemon.c:1716
+rng rn2(98)=20 @rndmonst_adj makemon.c:1716
+rng rn2(100)=43 @rndmonst_adj makemon.c:1716
+rng rn2(103)=12 @rndmonst_adj makemon.c:1716
+rng rn2(107)=90 @rndmonst_adj makemon.c:1716
+rng rn2(109)=69 @rndmonst_adj makemon.c:1716
+rng rn2(111)=66 @rndmonst_adj makemon.c:1716
+rng rn2(112)=44 @rndmonst_adj makemon.c:1716
+rng rn2(114)=90 @rndmonst_adj makemon.c:1716
+rng rn2(116)=16 @rndmonst_adj makemon.c:1716
+rng rn2(117)=32 @rndmonst_adj makemon.c:1716
+rng rn2(118)=26 @rndmonst_adj makemon.c:1716
+rng rn2(119)=10 @rndmonst_adj makemon.c:1716
+rng rn2(122)=43 @rndmonst_adj makemon.c:1716
+rng rn2(123)=78 @rndmonst_adj makemon.c:1716
+rng rn2(124)=3 @rndmonst_adj makemon.c:1716
+rng rn2(125)=84 @rndmonst_adj makemon.c:1716
+rng rn2(126)=50 @rndmonst_adj makemon.c:1716
+rng rn2(128)=92 @rndmonst_adj makemon.c:1716
+rng rn2(129)=14 @rndmonst_adj makemon.c:1716
+rng rn2(130)=48 @rndmonst_adj makemon.c:1716
+rng rn2(131)=43 @rndmonst_adj makemon.c:1716
+rng rn2(132)=43 @rndmonst_adj makemon.c:1716
+rng rn2(133)=13 @rndmonst_adj makemon.c:1716
+rng rn2(134)=61 @rndmonst_adj makemon.c:1716
+rng rn2(135)=65 @rndmonst_adj makemon.c:1716
+rng rn2(136)=109 @rndmonst_adj makemon.c:1716
+rng rn2(137)=110 @rndmonst_adj makemon.c:1716
+rng rn2(138)=94 @rndmonst_adj makemon.c:1716
+rng rn2(139)=8 @rndmonst_adj makemon.c:1716
+rng rn2(140)=56 @rndmonst_adj makemon.c:1716
+rng rn2(141)=125 @rndmonst_adj makemon.c:1716
+rng rn2(142)=58 @rndmonst_adj makemon.c:1716
+rng rn2(143)=56 @rndmonst_adj makemon.c:1716
+rng rn2(145)=143 @rndmonst_adj makemon.c:1716
+rng rn2(147)=85 @rndmonst_adj makemon.c:1716
+rng rn2(148)=21 @rndmonst_adj makemon.c:1716
+rng rn2(151)=3 @rndmonst_adj makemon.c:1716
+rng rn2(153)=102 @rndmonst_adj makemon.c:1716
+rng rn2(155)=129 @rndmonst_adj makemon.c:1716
+rng rn2(156)=50 @rndmonst_adj makemon.c:1716
+rng rn2(157)=77 @rndmonst_adj makemon.c:1716
+rng rn2(158)=89 @rndmonst_adj makemon.c:1716
+rng rn2(160)=118 @rndmonst_adj makemon.c:1716
+rng rn2(161)=156 @rndmonst_adj makemon.c:1716
+rng rn2(163)=69 @rndmonst_adj makemon.c:1716
+rng rn2(164)=86 @rndmonst_adj makemon.c:1716
+rng rn2(166)=154 @rndmonst_adj makemon.c:1716
+rng rn2(169)=136 @rndmonst_adj makemon.c:1716
+rng rn2(171)=128 @rndmonst_adj makemon.c:1716
+rng rn2(172)=77 @rndmonst_adj makemon.c:1716
+rng rn2(173)=125 @rndmonst_adj makemon.c:1716
+rng rn2(174)=92 @rndmonst_adj makemon.c:1716
+rng rn2(175)=58 @rndmonst_adj makemon.c:1716
+rng rn2(176)=136 @rndmonst_adj makemon.c:1716
+rng rn2(177)=81 @rndmonst_adj makemon.c:1716
+rng rn2(178)=48 @rndmonst_adj makemon.c:1716
+rng rn2(179)=60 @rndmonst_adj makemon.c:1716
+rng rn2(180)=17 @rndmonst_adj makemon.c:1716
+rng rn2(181)=60 @rndmonst_adj makemon.c:1716
+rng rn2(182)=6 @rndmonst_adj makemon.c:1716
+rng rn2(183)=20 @rndmonst_adj makemon.c:1716
+rng rn2(185)=166 @rndmonst_adj makemon.c:1716
+rng rn2(187)=123 @rndmonst_adj makemon.c:1716
+rng rn2(189)=146 @rndmonst_adj makemon.c:1716
+rng rn2(191)=57 @rndmonst_adj makemon.c:1716
+rng rn2(192)=148 @rndmonst_adj makemon.c:1716
+rng rn2(193)=8 @rndmonst_adj makemon.c:1716
+rng rn2(194)=169 @rndmonst_adj makemon.c:1716
+rng rn2(195)=27 @rndmonst_adj makemon.c:1716
+rng rn2(196)=118 @rndmonst_adj makemon.c:1716
+rng rn2(201)=21 @rndmonst_adj makemon.c:1716
+rng rn2(203)=198 @rndmonst_adj makemon.c:1716
+rng rn2(204)=50 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rn2(2)=1 @readobjnam objnam.c:5163
+rng rnd(9000)=6919 @attach_fig_transform_timeout timeout.c:1214
+msg G - a figurine of a dwarf.
+rng rn2(100)=7 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=G name="figurine" o_id=107 otyp=241 owt=50 quan=1 spe=2 cursed=1 known=1 dknown=1 corpsenm=44 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line sack
+rng rn2(36)=34 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(1)=0 @mkbox_cnts mkobj.c:338
+msg H - a bag.
+rng rn2(100)=7 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=H name="sack" o_id=109 otyp=217 owt=15 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line bag of holding
+rng rn2(21)=15 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=0 @mkbox_cnts mkobj.c:338
+msg I - a bag.
+rng rn2(100)=38 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=I name="bag of holding" o_id=110 otyp=219 owt=15 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line chest
+rng rn2(36)=34 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=0 @mksobj_init mkobj.c:1012
+rng rn2(10)=6 @mksobj_init mkobj.c:1013
+rng rn2(6)=2 @mkbox_cnts mkobj.c:338
+rng rnd(100)=20 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=599 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+rng rnd(100)=17 @mkbox_cnts mkobj.c:354
+rng rnd(1000)=69 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=2 @mksobj_init mkobj.c:982
+msg Oops!  The chest drops to the floor!
+rng rn2(100)=95 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish floor invlet=J name="chest" o_id=112 otyp=215 owt=621 quan=1 spe=0 known=1 dknown=1 corpsenm=-1 age=1 has_contents=1
+cmd key ^W
+ask For what do you wish?
+cmd line oil lamp
+rng rn2(46)=24 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(500)=209 @mksobj_init mkobj.c:1001
+rng rn2(5)=4 @blessorcurse mkobj.c:1846
+msg K - a lamp.
+rng rn2(100)=29 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=K name="oil lamp" o_id=117 otyp=227 owt=20 quan=1 spe=1 known=1 dknown=1 corpsenm=-1 age=1209
+cmd key ^W
+ask For what do you wish?
+cmd line brass lantern
+rng rn2(31)=23 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(500)=316 @mksobj_init mkobj.c:1001
+rng rn2(5)=4 @blessorcurse mkobj.c:1846
+msg L - a brass lantern.
+rng rn2(100)=15 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=L name="brass lantern" o_id=118 otyp=226 owt=30 quan=1 spe=1 known=1 dknown=1 corpsenm=-1 age=1316
+cmd key ^W
+ask For what do you wish?
+cmd line 50 gold pieces
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg $ - 50 gold pieces.
+rng rn2(100)=27 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=$ name="gold piece" o_id=119 otyp=438 owt=1 quan=50 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 2 knives
+rng rn2(21)=19 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=7 @mksobj_init mkobj.c:878
+rng rn2(10)=3 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+msg M - 2 knives.
+msg You rebalance your load.  Movement is difficult.
+rng rn2(100)=9 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=M name="knife" o_id=120 otyp=40 owt=10 quan=2 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line kicking boots
+rng rn2(13)=6 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+msg N - a pair of combat boots.
+rng rn2(100)=74 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=N name="kicking boots" o_id=121 otyp=170 owt=50 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line samurai sword
+rng rn2(5)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=3 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=8 @blessorcurse mkobj.c:1846
+msg O - a katana.
+rng rn2(100)=24 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=O name="katana" o_id=122 otyp=56 owt=40 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line ya
+rng rn2(16)=5 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=3 @mksobj_init mkobj.c:877
+rng rn2(11)=1 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=21 @mksobj_init mkobj.c:886
+msg P - a ya.
+rng rn2(100)=76 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=P name="ya" o_id=123 otyp=22 owt=1 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line tsurugi
+rng rn2(1)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=6 @mksobj_init mkobj.c:881
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+msg Q - a tsurugi.
+rng rn2(100)=52 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=Q name="tsurugi" o_id=124 otyp=57 owt=60 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line runed dagger
+rng rn2(11)=4 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=8 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+msg R - an elven dagger.
+rng rn2(100)=72 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=R name="elven dagger" o_id=126 otyp=35 owt=10 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line thoroughly rotted leather armor
+rng rn2(76)=49 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+msg S - a thoroughly rotted leather armor.
+rng rn2(100)=27 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=S name="leather armor" o_id=127 otyp=134 owt=150 quan=1 spe=0 dknown=1 oeroded2=3 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line a blessed +3 gray dragon scale mail
+rng rn2(67)=27 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+msg T - a gray dragon scale mail.
+rng rn2(100)=49 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=T name="gray dragon scale mail" o_id=129 otyp=101 owt=40 quan=1 spe=3 blessed=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 2 cursed scrolls of enchant weapon
+rng rn2(81)=20 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+msg U - 2 scrolls labeled PRIRUTSENIE.
+rng rn2(100)=53 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=U name="enchant weapon" o_id=130 otyp=328 owt=10 quan=2 spe=0 cursed=1 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line 3 fortune cookies
+rng rn2(56)=47 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=4 @mksobj_init mkobj.c:971
+msg V - 3 fortune cookies.
+rng rn2(100)=46 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=V name="fortune cookie" o_id=131 otyp=289 owt=3 quan=3 spe=0 known=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line cursed +1 pair of fumble boots
+rng rn2(13)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rne(3)=5 @mksobj_init mkobj.c:1092
+msg W - a pair of mud boots.
+rng rn2(100)=31 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=W name="fumble boots" o_id=133 otyp=171 owt=20 quan=1 spe=1 cursed=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line nothing
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=W name="fumble boots" o_id=133 otyp=171 owt=20 quan=1 spe=1 cursed=1 dknown=1 corpsenm=-1 age=1
+cmd key ^W
+ask For what do you wish?
+cmd line frobozz0
+msg Nothing fitting that description exists in the game.
+ask For what do you wish (enter 'help' for assistance)?
+cmd line frobozz1
+msg Nothing fitting that description exists in the game.
+ask For what do you wish (enter 'help' for assistance)?
+cmd line frobozz2
+msg Nothing fitting that description exists in the game.
+ask For what do you wish (enter 'help' for assistance)?
+cmd line frobozz3
+msg Nothing fitting that description exists in the game.
+ask For what do you wish (enter 'help' for assistance)?
+cmd line frobozz4
+msg Nothing fitting that description exists in the game.
+msg That's enough tries!
+rng rn2(13)=12 @readobjnam objnam.c:4996
+rng rnd(1000)=148 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @mksobj_init mkobj.c:915
+rng rn2(6)=2 @mksobj_init mkobj.c:971
+msg E - an egg
+rng rn2(100)=4 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line wish-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe wish pack invlet=W name="fumble boots" o_id=133 otyp=171 owt=20 quan=1 spe=1 cursed=1 dknown=1 corpsenm=-1 age=1
+cmd key i
+menu Coins
+menu 50 gold pieces
+menu Amulets
+menu a cubical amulet
+menu Weapons
+menu a +1 spear (weapon in right hand)
+menu 4 +0 daggers (alternate weapons; not wielded)
+menu an orcish dagger
+menu a long sword
+menu a katana
+menu 2 knives
+menu a katana
+menu a ya
+menu a tsurugi
+menu an elven dagger
+menu Armor
+menu an uncursed +3 small shield (being worn)
+menu a leather armor
+menu a very rusty pair of iron shoes
+menu a thoroughly burnt orcish cloak
+menu a dwarvish iron helm
+menu an elven mithril-coat
+menu a greased helmet
+menu an elven shield
+menu a pair of combat boots
+menu a thoroughly rotted leather armor
+menu a gray dragon scale mail
+menu a pair of mud boots
+menu Comestibles
+menu an uncursed food ration
+menu a tin
+menu a tin
+menu a kobold corpse
+menu 4 eggs
+menu 3 fortune cookies
+menu Scrolls
+menu 3 scrolls labeled ASHPD SODALG
+menu a scroll labeled HACKEM MUCHE
+menu a scroll labeled PHOL ENDE WODAN
+menu 2 scrolls labeled PRIRUTSENIE
+menu Potions
+menu 2 puce potions
+menu a clear potion
+menu a clear potion
+menu a clear potion
+menu a pink potion
+menu Rings
+menu a ruby ring
+menu a brass ring
+menu Wands
+menu an iron wand
+menu a crystal wand
+menu Tools
+menu a figurine of a dwarf
+menu a bag
+menu a bag
+menu a lamp
+menu a brass lantern

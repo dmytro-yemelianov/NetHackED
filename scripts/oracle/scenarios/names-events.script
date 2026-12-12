@@ -1,0 +1,25 @@
+; names-events: pick up five unidentified objects (letters a-e: the setup
+; empties the pack), drop one of three daggers, wield the other two, wear the
+; boots, put on the ring and drop the potion, to record each line that names
+; them. Replayed by F1 and K1.
+@timeout 60
+setup
+probe
+log on
+key ,
+pick abcde
+key i
+key d
+yn 1
+key a
+key w
+yn a
+key W
+yn b
+key P
+yn e
+yn r
+key d
+yn d
+log off
+probe
