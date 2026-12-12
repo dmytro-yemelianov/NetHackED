@@ -1,0 +1,84 @@
+//! The per-object state of C's `struct obj` that the identification code
+//! reads and writes (obj.h): the knowledge bits, both erosion kinds, grease,
+//! the id, the age and the object's own name.
+
+use serde::{Deserialize, Serialize};
+
+use crate::CorpseSpecies;
+
+/// What C keeps in `struct obj` besides the fields [`crate::ItemRecord`]
+/// already models. The default is the *staged* state: every knowledge bit set,
+/// as for an object a test or the first level builds directly. Only `mksobj`
+/// makes an object as C does (`unknow_object`, M4 wave 1).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ObjState {
+    /// C `o_id`: the object's number, from `next_ident` (0: none yet).
+    pub o_id: u32,
+    /// C `known`: the enchantment or charges are known.
+    pub known: bool,
+    /// C `dknown`: the hero has seen the description.
+    pub dknown: bool,
+    /// C `bknown`: the blessed or cursed state is known.
+    pub bknown: bool,
+    /// C `rknown`: the erodeproofing is known.
+    pub rknown: bool,
+    /// C `cknown`: the contents of a container are known.
+    pub cknown: bool,
+    /// C `lknown`: the lock state is known.
+    pub lknown: bool,
+    /// C `oeroded2`: the second erosion kind (corrosion or rot), 0 to 3. The
+    /// record's `erosion` is C's `oeroded` (burn or rust).
+    pub oeroded2: u8,
+    /// C `greased`.
+    pub greased: bool,
+    /// C `nomerge`: the object must not merge (set while it is being split).
+    pub nomerge: bool,
+    /// C `age`: the turn the object was made, or its fuel.
+    pub age: i64,
+    /// C `oeaten`: the nutrition left of a partly eaten food.
+    pub oeaten: u32,
+    /// C `odiluted`: a diluted potion.
+    pub odiluted: bool,
+    /// C `obroken`: a broken lock or box.
+    pub obroken: bool,
+    /// C `invlet`: the inventory letter, `'\0'` while the object has none.
+    pub invlet: char,
+    /// C `ONAME`: the name the hero gave this object.
+    pub oname: Option<String>,
+    /// C `corpsenm` of an egg, tin, statue or figurine. A corpse keeps the
+    /// record's `corpse_species`, and `ItemRecord::is_corpse()` does not read
+    /// this field, so no reader of corpses sees an egg.
+    pub corpsenm: Option<CorpseSpecies>,
+}
+
+impl ObjState {
+    /// Whether this is the staged state (the wire omits it).
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+impl Default for ObjState {
+    fn default() -> Self {
+        Self {
+            o_id: 0,
+            known: true,
+            dknown: true,
+            bknown: true,
+            rknown: true,
+            cknown: true,
+            lknown: true,
+            oeroded2: 0,
+            greased: false,
+            nomerge: false,
+            age: 0,
+            oeaten: 0,
+            odiluted: false,
+            obroken: false,
+            invlet: '\0',
+            oname: None,
+            corpsenm: None,
+        }
+    }
+}

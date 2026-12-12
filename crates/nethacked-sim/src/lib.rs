@@ -14,6 +14,7 @@ mod exercise;
 mod experience;
 pub mod helpless;
 mod hunger;
+mod identify;
 mod item_lifetime;
 #[cfg(all(test, feature = "oracle"))]
 mod k1_closeout_tests;
@@ -21,11 +22,15 @@ mod killer;
 mod lregion;
 mod memory;
 mod mhitu_effects;
+mod mkobj;
 mod monster_generation;
 mod monster_turn;
 pub mod monsters;
 pub mod moveloop;
+mod o_init;
+pub mod obj_classes;
 pub mod object_timers;
+mod objnam;
 pub mod occupation;
 #[cfg(feature = "oracle")]
 pub mod oracle;

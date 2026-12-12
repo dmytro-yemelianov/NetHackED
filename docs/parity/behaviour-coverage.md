@@ -15,7 +15,7 @@ judged in the other parity tables.
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
-| Objects: tools | 50 | 12 | 24% |
+| Objects: tools | 50 | 10 | 20% |
 
 ## Attack types (AT_*)
 
@@ -285,9 +285,9 @@ judged in the other parity tables.
 | C id | Name | Engine references it |
 |---|---|---|
 | `LARGE_BOX` | large box | ❌ |
-| `CHEST` | chest | ✅ |
+| `CHEST` | chest | ❌ |
 | `ICE_BOX` | ice box | ✅ |
-| `SACK` | sack | ✅ |
+| `SACK` | sack | ❌ |
 | `OILSKIN_SACK` | oilskin sack | ❌ |
 | `BAG_OF_HOLDING` | bag of holding | ✅ |
 | `BAG_OF_TRICKS` | bag of tricks | ✅ |

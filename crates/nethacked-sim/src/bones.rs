@@ -94,7 +94,7 @@ impl SimulationWorld {
             for (i, b_item) in bones.items.into_iter().enumerate() {
                 let target_coord = scatter_coords[i % scatter_coords.len()];
                 if self.level.is_passable(target_coord) {
-                    let item_record = ItemRecord {
+                    self.arena.spawn_item(ItemRecord {
                         definition: b_item.definition,
                         saved_monster_traits: None,
                         artifact_id: b_item.artifact_id.or_else(|| {
@@ -124,8 +124,8 @@ impl SimulationWorld {
                         locked: false,
                         trapped: false,
                         trap_known: false,
-                    };
-                    self.arena.spawn_item(item_record);
+                        obj: Default::default(),
+                    });
                 }
             }
 

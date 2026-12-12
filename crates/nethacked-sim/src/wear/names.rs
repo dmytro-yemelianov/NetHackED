@@ -53,7 +53,7 @@ impl SimulationWorld {
     fn material(&self, id: ItemId) -> Material {
         let item = self.arena.items.get(id);
         item.and_then(|i| resolve_item_def(i, &self.ruleset))
-            .map_or(Material::NoMaterial, |d| d.material())
+            .map_or(Material::NoMaterial, |d| self.def_material(d))
     }
 
     /// C `is_sword(otmp)`: a weapon of the short sword .. saber skills.

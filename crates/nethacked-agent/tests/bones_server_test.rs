@@ -68,6 +68,7 @@ async fn test_networked_bones_flow_and_ghost_reincarnation() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     // 4. Conan falls in battle to a hill orc -> sync bones to server

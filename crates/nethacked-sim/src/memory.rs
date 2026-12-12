@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_data::symbols::cmap::*;
-use nethacked_data::{item_color, map_glyph, NO_COLOR};
+use nethacked_data::{map_glyph, NO_COLOR};
 use nethacked_types::{Coord, DoorState, Tile, TrapState, TrapType};
 
 use crate::SimulationWorld;
@@ -52,7 +52,9 @@ impl SimulationWorld {
             Some(identity) => self.ruleset.item_for_definition(identity),
             None => self.ruleset.item(&item.name),
         };
-        let color = def.and_then(|d| d.id).map_or(NO_COLOR, item_color);
+        let color = def
+            .and_then(|d| d.id)
+            .map_or(NO_COLOR, |id| self.oc_color(id));
         (item.class.symbol(), color)
     }
 

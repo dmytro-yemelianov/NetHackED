@@ -330,6 +330,7 @@ fn quaff_healing(sim: &mut SimulationWorld) {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let idx = sim
         .arena

@@ -162,6 +162,17 @@ impl SimulationWorld {
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
+            // M4's naming, dropping and picking commands: the rules come with
+            // their cards (K1, K2, D2, V2); until then they say so, in no time.
+            ActionAst::DropCount { .. }
+            | ActionAst::PickUpSome { .. }
+            | ActionAst::CallType { .. }
+            | ActionAst::NameItem { .. }
+            | ActionAst::CallFloor { .. }
+            | ActionAst::RenameDiscovery { .. }
+            | ActionAst::Adjust { .. } => events.push(GameEvent::LogMessage {
+                text: nethacked_i18n::Messages::not_yet(self.locale).into(),
+            }),
             other => self.dispatch_equipment(other, events),
         }
     }

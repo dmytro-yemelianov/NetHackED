@@ -315,6 +315,7 @@ fn monster_tick_pet_combat_and_movement() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
     w2.arena.spawn_item(cursed_item);
 

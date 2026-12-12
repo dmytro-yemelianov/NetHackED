@@ -9,6 +9,8 @@
 //! decide nothing for a C kit (every kit lists its weapons before its shield,
 //! and no kit with a shield has a two-hander).
 
+mod knows;
+
 use std::sync::Arc;
 
 use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
@@ -139,6 +141,7 @@ impl SimulationWorld {
                 break;
             }
         }
+        self.knows_role(role);
     }
 
     /// The race's extras: an elven wizard's instrument, an orc's extra food.
@@ -162,6 +165,7 @@ impl SimulationWorld {
             RaceId::Orc if role != RoleId::Wizard => self.ini_inv(kits::XTRA_FOOD),
             _ => {}
         }
+        self.knows_race();
     }
 
     /// Gives the hero `kit` (C `struct trobj[]`): each entry made, adjusted
@@ -184,7 +188,7 @@ impl SimulationWorld {
                     continue;
                 }
                 let (otyp, item) = match trop.trotyp {
-                    Some(otyp) => (Some(otyp), self.mksobj(otyp)),
+                    Some(otyp) => (Some(otyp), self.kit_mksobj(otyp)),
                     None => self.ini_inv_mkobj(trop.trclass, got_sp1, nc),
                 };
                 let Some(mut item) = item else { continue };
@@ -213,7 +217,7 @@ impl SimulationWorld {
     }
 
     /// C `mksobj(otyp, TRUE, FALSE)` through the engine's object generator.
-    fn mksobj(&mut self, otyp: K) -> Option<ItemRecord> {
+    fn kit_mksobj(&mut self, otyp: K) -> Option<ItemRecord> {
         let rules = Arc::clone(&self.ruleset);
         let loc = ItemLocation::CarriedBy(self.player_id);
         rules.create_random_item_supported_fields(otyp, loc, 1, |n| self.rn2(n))
@@ -272,7 +276,7 @@ impl SimulationWorld {
                 return (def.id, item);
             }
         }
-        (Some(K::PANCAKE), self.mksobj(K::PANCAKE))
+        (Some(K::PANCAKE), self.kit_mksobj(K::PANCAKE))
     }
 
     /// C `ini_inv_mkobj_filter`'s test: too powerful, useless, or a spell
@@ -428,13 +432,13 @@ impl SimulationWorld {
     /// Wears, wields, readies or learns from a starting item.
     // C: u_init.c ini_inv_use_obj
     fn ini_inv_use_obj(&mut self, id: ItemId) {
+        self.discover_kit_object(id); // C: discover_object() of a known OBJ_DESCR item, and POT_OIL for an OIL_LAMP
         let Some(item) = self.arena.items.get(id) else {
             return;
         };
         let class = item.class;
         let def = self.ruleset.item(&item.name);
         let otyp = def.and_then(|d| d.id);
-        // not modelled: discover_object() of a known OBJ_DESCR item, and of POT_OIL for an OIL_LAMP (M4)
         if class == ItemClass::Armor {
             match def.and_then(|d| d.armor.as_ref()).map(|a| a.slot) {
                 Some(ArmorSlot::Shield) => {

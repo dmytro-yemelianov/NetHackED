@@ -194,6 +194,9 @@ impl NativePartitions {
             progress,
             ending: _,
             moveloop: _,
+            // M4's per-game object state is not part of the parked owner partitions.
+            objects: _,
+            ident: _,
             #[cfg(feature = "oracle")]
                 replay: _,
         } = world;
@@ -345,6 +348,7 @@ impl NativePartitions {
             self.hero.hero.quivered_item,
             self.equipment.equipment,
         );
+        let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut world = SimulationWorld {
             ruleset,
             stored_levels,
@@ -395,6 +399,8 @@ impl NativePartitions {
             max_event_log_len: self.session.max_event_log_len,
             ending: Default::default(),
             moveloop: Default::default(),
+            objects,
+            ident: 2,
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

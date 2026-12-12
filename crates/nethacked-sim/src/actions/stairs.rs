@@ -287,9 +287,73 @@ impl SimulationWorld {
         }
     }
 
+    /// Puts a cached level back: its monsters and objects get new handles, and
+    /// every reference, bill and object timer follows them.
+    fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
+        self.level = stored.level;
+
+        // slotmap 1.1.1 serializes slots/versions but rebuilds its private
+        // freelist on deserialize (basic.rs:1357-1397). Normalize both live
+        // allocators to that same order before reminting cached handles,
+        // so a mid-cache save cannot change subsequent IDs or events.
+        // Existing occupied handles, records and slot versions are intact.
+        self.arena.actors = serde_json::from_value(
+            serde_json::to_value(&self.arena.actors).expect("actor arena serializes"),
+        )
+        .expect("serialized actor arena restores");
+        self.arena.items = serde_json::from_value(
+            serde_json::to_value(&self.arena.items).expect("item arena serializes"),
+        )
+        .expect("serialized item arena restores");
+
+        let mut actor_map = std::collections::HashMap::new();
+        for (old, m) in stored.monsters {
+            actor_map.insert(old, self.arena.spawn_actor(m));
+        }
+        let mut item_map = std::collections::HashMap::new();
+        let mut spawned = Vec::with_capacity(stored.items.len());
+        for (old, it) in stored.items {
+            let new = self.arena.spawn_item(it);
+            item_map.insert(old, new);
+            spawned.push(new);
+        }
+        let fallback = ItemLocation::Floor(self.level.stairs_up);
+        for new in spawned {
+            if let Some(it) = self.arena.items.get_mut(new) {
+                it.location = match it.location.clone() {
+                    ItemLocation::InContainer(old) => item_map
+                        .get(&old)
+                        .map(|n| ItemLocation::InContainer(*n))
+                        .unwrap_or(fallback.clone()),
+                    ItemLocation::CarriedBy(old) => actor_map
+                        .get(&old)
+                        .map(|n| ItemLocation::CarriedBy(*n))
+                        .unwrap_or(fallback.clone()),
+                    other => other,
+                };
+            }
+        }
+        for (old, cost) in stored.unpaid_items {
+            if let Some(new) = item_map.get(&old) {
+                self.unpaid_items.push((*new, cost));
+            }
+        }
+        // Only restored live handles move. Detached origins and creditor
+        // identities remain immutable historical traces, in Vec order.
+        for (id, _) in &mut self.billing.live_terms {
+            if let Some(new) = item_map.get(id) {
+                *id = *new;
+            }
+        }
+        self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
+    }
+
     /// Restore an existing cached level or procedurally generate a new level.
     pub fn unpack_or_generate_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         self.register_existing_artifacts();
+        // C oinit() (mklev.c:1264, sp_lev.c:6007, do.c:1713): once on every
+        // arrival, for a new level and for a cached one, before it is filled.
+        self.oinit();
         let mut events = Vec::new();
         let target_key = (branch, depth);
 
@@ -299,62 +363,7 @@ impl SimulationWorld {
             .position(|(k, _)| *k == target_key)
         {
             let (_, stored) = self.stored_levels.remove(pos);
-            self.level = stored.level;
-
-            // slotmap 1.1.1 serializes slots/versions but rebuilds its private
-            // freelist on deserialize (basic.rs:1357-1397). Normalize both live
-            // allocators to that same order before reminting cached handles,
-            // so a mid-cache save cannot change subsequent IDs or events.
-            // Existing occupied handles, records and slot versions are intact.
-            self.arena.actors = serde_json::from_value(
-                serde_json::to_value(&self.arena.actors).expect("actor arena serializes"),
-            )
-            .expect("serialized actor arena restores");
-            self.arena.items = serde_json::from_value(
-                serde_json::to_value(&self.arena.items).expect("item arena serializes"),
-            )
-            .expect("serialized item arena restores");
-
-            let mut actor_map = std::collections::HashMap::new();
-            for (old, m) in stored.monsters {
-                actor_map.insert(old, self.arena.spawn_actor(m));
-            }
-            let mut item_map = std::collections::HashMap::new();
-            let mut spawned = Vec::with_capacity(stored.items.len());
-            for (old, it) in stored.items {
-                let new = self.arena.spawn_item(it);
-                item_map.insert(old, new);
-                spawned.push(new);
-            }
-            let fallback = ItemLocation::Floor(self.level.stairs_up);
-            for new in spawned {
-                if let Some(it) = self.arena.items.get_mut(new) {
-                    it.location = match it.location.clone() {
-                        ItemLocation::InContainer(old) => item_map
-                            .get(&old)
-                            .map(|n| ItemLocation::InContainer(*n))
-                            .unwrap_or(fallback.clone()),
-                        ItemLocation::CarriedBy(old) => actor_map
-                            .get(&old)
-                            .map(|n| ItemLocation::CarriedBy(*n))
-                            .unwrap_or(fallback.clone()),
-                        other => other,
-                    };
-                }
-            }
-            for (old, cost) in stored.unpaid_items {
-                if let Some(new) = item_map.get(&old) {
-                    self.unpaid_items.push((*new, cost));
-                }
-            }
-            // Only restored live handles move. Detached origins and creditor
-            // identities remain immutable historical traces, in Vec order.
-            for (id, _) in &mut self.billing.live_terms {
-                if let Some(new) = item_map.get(id) {
-                    *id = *new;
-                }
-            }
-            self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
+            self.restore_stored_level(branch, depth, stored);
         } else {
             match (branch, depth) {
                 (BranchId::Sokoban, _) => {
@@ -1264,420 +1273,10 @@ impl SimulationWorld {
 }
 
 #[cfg(test)]
-mod room_item_tests {
-    use super::*;
-    use nethacked_data::generation::ObjectTable;
-    use rand::{RngCore, SeedableRng};
-    use rand_chacha::ChaCha8Rng;
-
-    use nethacked_data::ITEM_CATALOG as catalog; // static-ok: independent test oracle
-
-    #[test]
-    fn rejected_room_object_initializes_before_continuation_draw() {
-        let rules = nethacked_data::Ruleset::vanilla();
-        // Independent C class total; selecting zero gives the first kind, arrow.
-        let total: u32 = catalog
-            .iter() // static-ok: test oracle
-            .filter(|a| a.class == nethacked_types::ItemClass::Weapon && !a.artifact)
-            .map(|a| a.prob)
-            .sum();
-        let trace = [
-            (100, 0),   // mkobj class: weapon
-            (total, 0), // kind: arrow
-            (6, 0),     // multigen quantity: 6
-            (11, 0),    // positive enchantment branch
-            (3, 1),     // rne(3): +1
-            (2, 1),     // blessed
-            (100, 0),   // poisoned
-            (5, 1),     // room continuation: stop
-        ];
-        for passable in [false, true] {
-            let level = nethacked_dungeon::DungeonLevel::new_solid(if passable {
-                Tile::Room
-            } else {
-                Tile::Stone
-            });
-            let coord = Coord::new(3, 4).unwrap();
-            assert_eq!(level.is_passable(coord), passable);
-            let mut rng = ChaCha8Rng::seed_from_u64(918);
-            let mut expected_rng = rng.clone();
-            // This state oracle is independent of both the helper and replay:
-            // one consumed word for each of the eight prescribed C draws.
-            for _ in 0..8 {
-                expected_rng.next_u64();
-            }
-            let mut draws = trace.iter();
-            let (item, keep_generating) = roll_room_object(
-                &rules,
-                &level,
-                Some(coord),
-                ObjectTable::Dungeon,
-                nethacked_data::containers::ContainerContext {
-                    hero_level: 1,
-                    level_difficulty: 1,
-                    moves: 1,
-                    in_mklev: true,
-                },
-                None,
-                |n| {
-                    let &(bound, value) = draws.next().expect("unexpected draw");
-                    assert_eq!(
-                        n, bound,
-                        "initializer must precede continuation, including rejected placement"
-                    );
-                    rng.next_u64();
-                    value
-                },
-            );
-            assert_eq!(draws.len(), 0);
-            assert_eq!(rng.next_u64(), expected_rng.next_u64());
-            assert!(!keep_generating);
-            if passable {
-                let item = item.unwrap().item;
-                assert_eq!(item.name, rules.item_by_id(ItemKindId::ARROW).unwrap().name);
-                assert_eq!(item.location, ItemLocation::Floor(coord));
-                assert_eq!(
-                    (item.quantity, item.enchantment, item.buc, item.poisoned),
-                    (6, 1, Buc::Blessed, true)
-                );
-            } else {
-                assert!(
-                    item.is_none(),
-                    "walled room rejects the fully initialized object"
-                );
-            }
-        }
-    }
-    #[test]
-    fn rejected_room_container_finishes_contents_before_continuation() {
-        let rules = nethacked_data::Ruleset::vanilla();
-        let tool_total: u32 = catalog
-            .iter()
-            .filter(|a| a.class == nethacked_types::ItemClass::Tool && !a.artifact)
-            .map(|a| a.prob)
-            .sum(); // static-ok: test oracle
-        let chest_roll: u32 = catalog
-            .iter()
-            .filter(|a| {
-                a.class == nethacked_types::ItemClass::Tool
-                    && !a.artifact
-                    && a.id < ItemKindId::CHEST
-            })
-            .map(|a| a.prob)
-            .sum(); // static-ok: test oracle
-        let trace = [
-            (100, 41),
-            (tool_total, chest_roll),
-            (5, 1),
-            (10, 0),
-            (100, 0),
-            (8, 1),
-            (100, 81),
-            (1000, 0),
-            (3, 2),
-            (75, 74),
-            (5, 1),
-        ];
-        for passable in [false, true] {
-            let level = nethacked_dungeon::DungeonLevel::new_solid(if passable {
-                Tile::Room
-            } else {
-                Tile::Stone
-            });
-            let mut draws = trace.iter();
-            let (tree, keep) = roll_room_object(
-                &rules,
-                &level,
-                Coord::new(3, 4),
-                ObjectTable::Dungeon,
-                nethacked_data::containers::ContainerContext {
-                    hero_level: 1,
-                    level_difficulty: 1,
-                    moves: 1,
-                    in_mklev: true,
-                },
-                None,
-                |n| {
-                    let &(bound, value) = draws.next().expect("unexpected room-container draw");
-                    assert_eq!(n, bound);
-                    value
-                },
-            );
-            assert_eq!(draws.len(), 0);
-            assert!(!keep);
-            assert_eq!(tree.is_some(), passable);
-            if let Some(tree) = tree {
-                assert!(tree.item.locked && tree.item.trapped && tree.item.trap_known);
-                assert_eq!(tree.contents[0].item.quantity, 225);
-            }
-        }
-    }
-    #[test]
-    fn ice_box_room_uses_actual_species_context_registry_and_draws_before_continuation() {
-        let mut rules = (*nethacked_data::Ruleset::vanilla()).clone();
-        for def in &mut rules.monsters {
-            def.frequency = u32::from(def.id == Some(MonsterSpeciesId::JACKAL));
-            def.maligntyp = 0;
-        }
-        let jackal = rules
-            .monster_by_id(MonsterSpeciesId::JACKAL)
-            .unwrap()
-            .name
-            .clone();
-        let tool_total: u32 = catalog
-            .iter()
-            .filter(|a| a.class == nethacked_types::ItemClass::Tool && !a.artifact)
-            .map(|a| a.prob)
-            .sum(); // static-ok: independent test oracle
-        let ice_roll: u32 = catalog
-            .iter()
-            .filter(|a| {
-                a.class == nethacked_types::ItemClass::Tool
-                    && !a.artifact
-                    && a.id < ItemKindId::ICE_BOX
-            })
-            .map(|a| a.prob)
-            .sum(); // static-ok: independent test oracle
-                    // Lawful alignment adds weight 2 to frequency 1, unlike convenience context.
-        let context = nethacked_data::generation::MonsterGenContext {
-            hero_level: 1,
-            level_difficulty: 1,
-            in_hell: false,
-            align: nethacked_data::generation::DungeonAlign::Lawful,
-            temperature: 0,
-        };
-        // Eliminate alignment bonuses on the other definitions: uncommon flag.
-        for def in &mut rules.monsters {
-            if def.id != Some(MonsterSpeciesId::JACKAL) {
-                def.gen_flags.push("nogen".into());
-            }
-        }
-        for genocided in [false, true] {
-            let mut registry = nethacked_types::GenocideRegistry::default();
-            if genocided {
-                registry.genocided_species.insert(jackal.clone());
-            }
-            let selection = if genocided {
-                (
-                    MonsterSpeciesId::LONG_WORM_TAIL.index() as u32,
-                    MonsterSpeciesId::JACKAL.index() as u32,
-                )
-            } else {
-                (3, 0)
-            };
-            let trace = [
-                (100, 41),
-                (tool_total, ice_roll),
-                (21, 1),
-                selection,
-                (2, 0), // C mksobj corpse gender, before timeout sampling.
-                // mkobj.c start_corpse_timeout's rnz(25), before ice cancellation.
-                (1000, 0),
-                (4, 1),
-                (2, 1),
-                (5, 1),
-            ];
-            for passable in [false, true] {
-                let level = nethacked_dungeon::DungeonLevel::new_solid(if passable {
-                    Tile::Room
-                } else {
-                    Tile::Stone
-                });
-                let mut rng = ChaCha8Rng::seed_from_u64(811);
-                let mut expected_rng = rng.clone();
-                for _ in &trace {
-                    expected_rng.next_u64();
-                }
-                let mut draws = trace.iter();
-                let (tree, keep) = roll_room_object(
-                    &rules,
-                    &level,
-                    Coord::new(3, 4),
-                    ObjectTable::Dungeon,
-                    nethacked_data::containers::ContainerContext {
-                        hero_level: 1,
-                        level_difficulty: 1,
-                        moves: 1,
-                        in_mklev: true,
-                    },
-                    Some((&context, &registry)),
-                    |n| {
-                        let &(bound, value) = draws.next().expect("unexpected ice-box room draw");
-                        assert_eq!(n, bound);
-                        rng.next_u64();
-                        value
-                    },
-                );
-                assert_eq!(draws.len(), 0);
-                assert_eq!(rng.next_u64(), expected_rng.next_u64());
-                assert!(!keep);
-                assert_eq!(tree.is_some(), passable);
-                if let Some(tree) = tree {
-                    assert!(tree.item.is_ice_box);
-                    assert_eq!(tree.contents.len(), 1);
-                    assert_eq!(
-                        tree.contents[0].item.corpse_species,
-                        Some(nethacked_arena::CorpseSpecies::Vanilla("JACKAL".into()))
-                    );
-                    assert_eq!(tree.contents[0].item.corpse_age, 0);
-                }
-            }
-        }
-    }
-}
+mod room_item_tests;
 
 #[cfg(test)]
-mod artifact_room_tests {
-    use super::*;
-    use nethacked_data::generation::ObjectTable;
-    use std::collections::BTreeSet;
-
-    #[test]
-    fn accepted_and_rejected_rooms_consume_artifact_draw_before_continuation() {
-        let rules = nethacked_data::Ruleset::vanilla();
-        let weapons: Vec<_> = rules
-            .items
-            .iter()
-            .filter(|a| a.class == nethacked_types::ItemClass::Weapon && a.generation_weight > 0)
-            .collect();
-        let total: u32 = weapons.iter().map(|a| a.generation_weight).sum();
-        let offset: u32 = weapons
-            .iter()
-            .take_while(|a| a.id != Some(ItemKindId::LONG_SWORD))
-            .map(|a| a.generation_weight)
-            .sum();
-        for passable in [true, false] {
-            let level = nethacked_dungeon::DungeonLevel::new_solid(if passable {
-                Tile::Room
-            } else {
-                Tile::Stone
-            });
-            let mut history = BTreeSet::new();
-            let mut trace = [
-                (100, 0),
-                (total, offset),
-                (11, 1),
-                (10, 1),
-                (10, 1),
-                (20, 0),
-                (5, 1),
-                (5, 1),
-            ]
-            .into_iter();
-            let (tree, keep) = roll_room_object_with_artifacts(
-                &rules,
-                &level,
-                Coord::new(3, 4),
-                ObjectTable::Dungeon,
-                nethacked_data::containers::ContainerContext {
-                    hero_level: 1,
-                    level_difficulty: 1,
-                    moves: 1,
-                    in_mklev: true,
-                },
-                None,
-                Some(("Wizard", &mut history)),
-                |n| {
-                    let (bound, roll) = trace.next().expect("unexpected draw");
-                    assert_eq!(n, bound);
-                    roll
-                },
-            );
-            assert!(trace.next().is_none());
-            assert!(!keep);
-            assert_eq!(history, BTreeSet::from(["ART_FIRE_BRAND".to_owned()]));
-            assert_eq!(tree.is_some(), passable);
-            if let Some(tree) = tree {
-                assert_eq!(tree.item.artifact_id.as_deref(), Some("ART_FIRE_BRAND"));
-            }
-        }
-    }
-
-    #[test]
-    fn poison_draw_precedes_artifact_chance_even_without_candidates() {
-        let rules = nethacked_data::Ruleset::vanilla();
-        let total: u32 = rules
-            .items
-            .iter()
-            .filter(|a| a.class == nethacked_types::ItemClass::Weapon && a.generation_weight > 0)
-            .map(|a| a.generation_weight)
-            .sum();
-        let mut trace = [
-            (100, 0),
-            (total, 0),
-            (6, 0),
-            (11, 0),
-            (3, 1),
-            (2, 1),
-            (100, 0),
-            (20, 0),
-            (5, 1),
-        ]
-        .into_iter();
-        let mut history = BTreeSet::new();
-        let level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
-        let (tree, _) = roll_room_object_with_artifacts(
-            &rules,
-            &level,
-            Coord::new(3, 4),
-            ObjectTable::Dungeon,
-            nethacked_data::containers::ContainerContext {
-                hero_level: 1,
-                level_difficulty: 1,
-                moves: 1,
-                in_mklev: true,
-            },
-            None,
-            Some(("Wizard", &mut history)),
-            |n| {
-                let (bound, roll) = trace.next().expect("extra draw");
-                assert_eq!(n, bound);
-                roll
-            },
-        );
-        assert!(trace.next().is_none());
-        assert!(history.is_empty());
-        let item = tree.unwrap().item;
-        assert!(item.poisoned);
-        assert_eq!(item.quantity, 6);
-        assert!(item.artifact_id.is_none());
-    }
-}
+mod artifact_room_tests;
 
 #[cfg(test)]
-mod artifact_cache_tests {
-    use super::*;
-    #[test]
-    fn packing_registers_mutated_legacy_artifacts_and_restores_stable_identity() {
-        let mut world = SimulationWorld::new_with_seed(7);
-        let mut item = world
-            .ruleset
-            .create_item_record_by_id(
-                ItemKindId::ART_EXCALIBUR,
-                ItemLocation::Floor(Coord::new(3, 4).unwrap()),
-                Buc::Blessed,
-            )
-            .unwrap();
-        item.artifact_id = None;
-        let id = world.arena.spawn_item(item);
-        assert!(!world.arena.artifact_history.contains("ART_EXCALIBUR"));
-        world.pack_current_level();
-        assert!(!world.arena.items.contains_key(id));
-        assert!(world.arena.artifact_history.contains("ART_EXCALIBUR"));
-        assert!(world
-            .stored_levels
-            .iter()
-            .flat_map(|(_, l)| l.items.iter())
-            .any(|(_, i)| i.artifact_id.as_deref() == Some("ART_EXCALIBUR")));
-        let save = world.to_save_json().unwrap();
-        let mut loaded =
-            SimulationWorld::from_save_json(&save, world.ruleset.clone(), &world.ruleset_ref)
-                .unwrap();
-        loaded.unpack_or_generate_level(world.current_branch, world.depth);
-        assert!(loaded
-            .arena
-            .items
-            .iter()
-            .any(|(_, i)| i.artifact_id.as_deref() == Some("ART_EXCALIBUR")));
-    }
-}
+mod artifact_cache_tests;

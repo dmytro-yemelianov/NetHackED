@@ -133,6 +133,41 @@ pub enum ActionAst {
     },
     /// `#enhance`: advance a weapon skill (C `enhance_weapon_skill`).
     Enhance(Skill),
+    /// `d` with a count: drop `count` of the stack at `item` (C `dodrop`).
+    DropCount {
+        item: usize,
+        count: u32,
+    },
+    /// `,`: pick up some of the floor objects: each pick is an index into the
+    /// pile and a count (0: all of it) (C `pickup` over a menu's picks).
+    PickUpSome {
+        picks: Vec<(usize, u32)>,
+    },
+    /// `#name` type, `C`: call the type of the stack at `item` by `name`
+    /// (empty: clear it) (C `docallcmd`, `docall`).
+    CallType {
+        item: usize,
+        name: String,
+    },
+    /// `#name` object: name the stack at `item` (empty: clear it) (C `do_oname`).
+    NameItem {
+        item: usize,
+        name: String,
+    },
+    /// `#name` floor object: call the type of the object under the hero (C `namefloorobj`).
+    CallFloor {
+        name: String,
+    },
+    /// `\` menu: rename a discovery, given by its C `objects[]` index (C `rename_disco`).
+    RenameDiscovery {
+        obj: u16,
+        name: String,
+    },
+    /// `#adjust`: move or swap the inventory letter `from` to `to` (C `doorganize`).
+    Adjust {
+        from: char,
+        to: char,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
