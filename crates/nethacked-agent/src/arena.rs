@@ -716,6 +716,15 @@ pub fn run_single_game<P: AgentPolicy>(
     )
 }
 
+/// Why a bot's game is over, if it is.
+fn over(world: &SimulationWorld) -> Option<&'static str> {
+    match world.arena.actors.get(world.player_id) {
+        None => Some("Player removed from arena"),
+        Some(hero) if hero.is_dead => Some("Killed in dungeon"),
+        Some(_) => world.game_end().map(|_| "Left the dungeon"),
+    }
+}
+
 /// Executes a single simulation run under the given policy, configuration, and custom ruleset.
 pub fn run_single_game_with_ruleset<P: AgentPolicy>(
     mut policy: P,
@@ -734,22 +743,15 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
     let mut spells_cast = 0u32;
     let mut victory = false;
     let mut end_reason = "Turn limit reached".to_string();
+    let mut stuck = crate::bot_step::Stuck::default();
 
     while world.scheduler.turn < max_turns {
         if world.depth > max_depth {
             max_depth = world.depth;
         }
 
-        let player = match world.arena.actors.get(world.player_id) {
-            Some(p) => p.clone(),
-            None => {
-                end_reason = "Player removed from arena".into();
-                break;
-            }
-        };
-
-        if player.is_dead {
-            end_reason = "Killed in dungeon".into();
+        if let Some(why) = over(&world) {
+            end_reason = why.into();
             break;
         }
 
@@ -764,7 +766,7 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
             _ => {}
         }
 
-        let events = crate::bot_step::step(&mut world, action);
+        let events = stuck.step(&mut world, action);
 
         for e in &events {
             match e {
@@ -852,6 +854,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
     let mut spells_cast = 0u32;
     let mut victory = false;
     let mut end_reason = "Turn limit reached".to_string();
+    let mut stuck = crate::bot_step::Stuck::default();
     let mut steps = Vec::new();
 
     while world.scheduler.turn < max_turns {
@@ -859,18 +862,11 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
             max_depth = world.depth;
         }
 
-        let player = match world.arena.actors.get(world.player_id) {
-            Some(p) => p.clone(),
-            None => {
-                end_reason = "Player removed from arena".into();
-                break;
-            }
-        };
-
-        if player.is_dead {
-            end_reason = "Killed in dungeon".into();
+        if let Some(why) = over(&world) {
+            end_reason = why.into();
             break;
         }
+        let player = world.arena.actors[world.player_id].clone();
 
         // Legacy oracle path: observe without installing an owner runtime.
         let obs = crate::session::observe_world(&world, &[]);
@@ -884,7 +880,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
         }
 
         let action_str = format!("{action:?}");
-        let events = crate::bot_step::step(&mut world, action);
+        let events = stuck.step(&mut world, action);
 
         let mut log_msgs = Vec::new();
         for e in &events {
