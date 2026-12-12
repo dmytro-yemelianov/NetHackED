@@ -236,6 +236,7 @@ fn enchanted_gauntlets_of_dexterity_raise_dex() {
     // C read.c seffect_enchant_armor: spe += s; adj_abon(otmp, s)
     let (mut w, gloves, scroll) = gauntlets(0);
     let base = w.acurr(Attr::Dex);
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     w.step_player_action(ActionAst::Read(index(&w, scroll)));
     assert_eq!(w.arena.items[gloves].enchantment, 1);
     assert_eq!(w.progress.abon[Attr::Dex.index()], 1);

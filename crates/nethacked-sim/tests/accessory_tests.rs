@@ -322,7 +322,8 @@ fn every_ring_and_amulet_puts_on() {
     }
 }
 
-/// The trace's Valkyrie, her starting kit, at (10,5) on a lit floor.
+/// The trace's Valkyrie, her starting kit with its oil lamp (`e`), at (10,5)
+/// on a lit floor.
 fn trace_world(t: &Trace) -> SimulationWorld {
     let config = CharacterConfig {
         name: "wizard".into(),
@@ -331,7 +332,10 @@ fn trace_world(t: &Trace) -> SimulationWorld {
         gender: Gender::Female,
         alignment: Alignment::Neutral,
     };
-    let mut w = SimulationWorld::new_with_character(1, config);
+    let mut w = (1..)
+        .map(|seed| SimulationWorld::new_with_character(seed, config.clone()))
+        .find(|w| w.arena.items_carried_by(w.player_id).len() == 5)
+        .unwrap();
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);

@@ -3,6 +3,7 @@
 use nethacked_arena::{ItemLocation, ObjState};
 use nethacked_data::{create_item_record, item_descr, objclass, ItemKindId as K, Material, ObjIdx};
 use nethacked_i18n::{Locale, Messages};
+use nethacked_sim::obj_classes::ObjClasses;
 use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld};
 
 fn world() -> SimulationWorld {
@@ -67,8 +68,9 @@ fn armor_class_reads_the_greatest_erosion() {
 }
 
 #[test]
-fn new_world_looks_are_generated_descriptions() {
-    let sim = world();
+fn unshuffled_looks_are_generated_descriptions() {
+    let mut sim = world();
+    sim.objects = ObjClasses::new(&sim.ruleset); // as before init_objects
     for kind in K::all() {
         assert_eq!(sim.oc_descr(kind), item_descr(kind), "{kind:?}");
     }

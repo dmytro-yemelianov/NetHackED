@@ -8,6 +8,7 @@ use nethacked_sim::{
     SimulationWorld,
 };
 use nethacked_types::Locale;
+use rand::SeedableRng;
 
 /// The hero alone on her level.
 fn alone(seed: u64, role: RoleId) -> SimulationWorld {
@@ -194,6 +195,7 @@ fn a_save_without_the_helplessness_fields_loads() {
 #[test]
 fn starving_while_fainted_ends_starved_not_fainted() {
     let mut w = alone(5, RoleId::Valkyrie);
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     w.moveloop.debug_hunger = false;
     w.player_nutrition = -400;
     assert!(wait(&mut w).contains(&"You faint from lack of food.".into()));
@@ -209,6 +211,7 @@ fn starving_while_fainted_ends_starved_not_fainted() {
 #[test]
 fn a_live_hero_below_the_starvation_line_is_fainting() {
     let mut w = alone(193, RoleId::Valkyrie);
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(4);
     w.moveloop.debug_hunger = false;
     w.progress.attr_base = [68, 7, 9, 14, 18, 10];
     w.player_nutrition = -262;

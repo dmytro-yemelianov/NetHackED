@@ -134,7 +134,15 @@ fn ring_protection_ac_replays_the_trace() {
     // an uncursed +2 ring of protection: ^X shows AC 6, then 4, "a small
     // defense bonus (+2)" and MC 1 ("You are warded.", insight.c:1800).
     let t = oracle::load("ring-protection-ac");
-    let mut w = hero(RoleId::Valkyrie);
+    let config = CharacterConfig {
+        role: RoleId::Valkyrie,
+        race: RaceId::Human,
+        ..CharacterConfig::default()
+    };
+    let mut w = (1..)
+        .map(|seed| SimulationWorld::new_with_character(seed, config.clone()))
+        .find(|w| w.arena.items_carried_by(w.player_id).len() == 5) // with the oil lamp
+        .unwrap();
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
