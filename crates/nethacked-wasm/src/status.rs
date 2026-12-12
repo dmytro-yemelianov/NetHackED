@@ -17,7 +17,7 @@ impl WasmGameSession {
             "lines": self.session.status_lines(WIDTH, show_time, show_exp),
             "status": self.session.status(),
             "name": name.unwrap_or_default(),
-            "depth": w.depth,
+            "depth": w.shown_level(),
             "nutrition": w.player_nutrition,
         })
     }

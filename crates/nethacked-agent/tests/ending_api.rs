@@ -655,6 +655,49 @@ fn overview_heading_and_mark_as_c() {
     assert_eq!(page[1], "   Level 1: <- You are here.");
 }
 
+// C: dungeon.c print_mapseen depthstart, end.c really_done and topten.c
+// deathlev: a branch is told by its depth, and Sokoban climbs.
+#[test]
+fn a_branch_is_told_by_its_depth() {
+    let in_branch = |branch, level, before: &[(BranchId, usize)]| {
+        died_with(|w| {
+            for at in before {
+                let stored = StoredLevel {
+                    level: w.level.clone(),
+                    monsters: Vec::new(),
+                    items: Vec::new(),
+                    unpaid_items: Vec::new(),
+                };
+                w.stored_levels.push((*at, stored));
+            }
+            (w.current_branch, w.depth) = (branch, level);
+        })
+    };
+    let pages = |s: &mut AgentSession| {
+        let (_, pages, _) = disclose_all(s);
+        pages.concat()
+    };
+    let has = |all: &[String], line: &str| assert!(all.iter().any(|l| l == line), "{all:#?}");
+
+    let mut s = in_branch(
+        BranchId::GnomishMines,
+        2,
+        &[(BranchId::DungeonsOfDoom, 1), (BranchId::GnomishMines, 1)],
+    );
+    let end = s.world().game_end().unwrap().clone();
+    assert_eq!((end.depth, end.deepest), (5, 5));
+    let all = pages(&mut s);
+    has(&all, "The Gnomish Mines: levels 4 to 5");
+    has(&all, "   Level 4:");
+    has(&all, "   Level 5: <- You were here.");
+    has(&all, " You were in the Gnomish Mines, on level 5.");
+
+    let mut s = in_branch(BranchId::Sokoban, 2, &[(BranchId::Sokoban, 1)]);
+    let all = pages(&mut s);
+    has(&all, "Sokoban: levels 3 up to 2");
+    has(&all, "   Level 2: <- You were here.");
+}
+
 // C: topten.c outentry: the Planes by name, in the player's language.
 #[test]
 fn score_list_names_the_planes() {

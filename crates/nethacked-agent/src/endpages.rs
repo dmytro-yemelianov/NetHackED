@@ -2,12 +2,13 @@
 //! enlightenment, vanquished and genocided species, conduct and the dungeon
 //! overview, each as C words it in its final (past tense) form.
 
+use nethacked_core::{builds_up, shown_level};
 use nethacked_data::get_pantheon_for_role;
 use nethacked_data::roles::race_stats;
 use nethacked_i18n::{an, makeplural, t_align, t_monster, Messages};
 use nethacked_sim::progress::newuexp;
 use nethacked_sim::{attr_text, Attr, EndHow, GameEnd, SimulationWorld};
-use nethacked_types::{Alignment, Locale};
+use nethacked_types::{Alignment, BranchId, Locale};
 
 use crate::rip::{dnum, hero_name};
 use crate::save::Greeting;
@@ -72,7 +73,7 @@ fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
         }
     }
     let dungeon = Messages::dungeon_name(dnum(w.current_branch), loc);
-    out.push(Messages::enl_location(dungeon, end.depth, loc));
+    out.push(Messages::enl_location(dungeon, w.shown_level(), loc));
     out.push(Messages::enl_turns(end.turn, loc));
     let exp = w.progress.exp;
     let missing = (level < 30).then(|| newuexp(level) as i64 - exp as i64);
@@ -255,15 +256,15 @@ fn here_word(how: EndHow) -> &'static str {
 // dungeon; the features C lists per level are not modelled
 pub(crate) fn overview_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let loc = w.locale;
+    let here = (dnum(w.current_branch), w.shown_level());
     let mut seen: Vec<(i32, i32)> = w
         .stored_levels
         .iter()
-        .map(|((b, d), _)| (dnum(*b), *d as i32))
-        .chain([(dnum(w.current_branch), end.depth)])
+        .map(|((b, d), _)| (dnum(*b), shown_level(*b, *d)))
+        .chain([here])
         .collect();
     seen.sort_unstable();
     seen.dedup();
-    let here = (dnum(w.current_branch), end.depth);
     let mut out = Vec::new();
     for dn in seen
         .iter()
@@ -279,8 +280,11 @@ pub(crate) fn overview_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
         // is the entry level (the sim enters each dungeon at its first)
         let (lo, hi) = (levels[0], levels[levels.len() - 1]);
         let span = (hi != lo).then_some((lo, hi));
+        let up = [BranchId::Sokoban, BranchId::VladsTower]
+            .iter()
+            .any(|b| dnum(*b) == dn && builds_up(*b));
         let name = Messages::dungeon_name(dn, loc);
-        out.push(Messages::overview_dungeon(name, span, loc));
+        out.push(Messages::overview_dungeon(name, span, up, loc));
         for l in levels {
             let mark = ((dn, l) == here).then(|| here_word(end.how));
             out.push(Messages::overview_level(l, mark, loc));

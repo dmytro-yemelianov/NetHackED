@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 
 use nethacked_arena::ActorRecord;
 use nethacked_core::afflictions::AfflictionTickResult;
+use nethacked_core::{level_depth, shown_level};
 use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::Messages;
 use nethacked_types::Locale;
@@ -252,6 +253,12 @@ impl SimulationWorld {
         self.ending.died.iter().filter_map(named).collect()
     }
 
+    /// The number C shows for the hero's level (`In_quest(&u.uz) ?
+    /// dunlev(&u.uz) : depth(&u.uz)`).
+    pub fn shown_level(&self) -> i32 {
+        shown_level(self.current_branch, self.depth)
+    }
+
     /// C `deepest_lev_reached(FALSE)` over the levels the hero has been on
     /// (this one and the cached ones): the depth below the surface, not the
     /// number in the branch.
@@ -466,7 +473,7 @@ impl SimulationWorld {
             how,
             killer,
             turn: self.scheduler.turn,
-            depth: i32::try_from(self.depth).unwrap_or(i32::MAX),
+            depth: level_depth(self.current_branch, self.depth),
             deepest,
             score,
         });

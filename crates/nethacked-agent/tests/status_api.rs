@@ -14,7 +14,7 @@ use nethacked_data::role_tables::ROLE_STATS;
 use nethacked_data::roles::CharacterConfig;
 use nethacked_data::{ItemKindId as I, Prop};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, Direction, Locale, PetrificationState};
+use nethacked_types::{BranchId, Buc, Direction, Locale, PetrificationState};
 
 /// A Valkyrie at turn 1 as C starts one (no gold, AC 6), her attributes
 /// fixed: Str 18/50, Int 7, Wis 9, Dex 14, Con 18, Cha 10.
@@ -52,6 +52,18 @@ fn classic_lines_match_c() {
     );
     assert_eq!(two, format!("Dlvl:1  $:0  {} Xp:1", vitals(&s)));
     assert_eq!(two, "Dlvl:1  $:0  HP:16(16) Pw:2(2) AC:6  Xp:1");
+}
+
+// C: botl.c describe_level: depth(&u.uz), not the number in the branch
+#[test]
+fn a_branch_shows_its_depth() {
+    let mut s = valkyrie();
+    let w = s.world_mut();
+    (w.current_branch, w.depth) = (BranchId::GnomishMines, 2);
+    assert_eq!(s.status().dlvl, "Dlvl:5"); // the stairs are on level 3
+    let w = s.world_mut();
+    (w.current_branch, w.depth) = (BranchId::Sokoban, 2);
+    assert_eq!(s.status().dlvl, "Dlvl:2"); // up from level 4
 }
 
 #[test]

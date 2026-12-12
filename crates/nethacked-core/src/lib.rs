@@ -45,6 +45,7 @@ pub use ast::{ActionAst, Direction, EffectAst, GoldUse, Reply, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
 pub use branch::{
     branch_entrance_depth, branch_max_depth, builds_up, enter_branch, exit_branch, level_depth,
+    shown_level,
 };
 pub use buc::{dip_water, uncurse, Buc, WaterType};
 pub use combat::{
