@@ -285,3 +285,179 @@ fn short_name_fits_the_limit() {
     assert_eq!(short(22), "potion of unholy water");
     assert_eq!(short(21), "potion of water");
 }
+
+/// `id` lies beside the hero.
+fn drop_it(sim: &mut SimulationWorld, id: ItemId) {
+    let here = sim.hero_coord();
+    sim.arena.items[id].location = ItemLocation::Floor(here);
+}
+
+#[test]
+fn aobjnam_counts_and_agrees() {
+    let mut sim = world();
+    let daggers = known(&mut sim, K::DAGGER);
+    assert_eq!(sim.aobjnam_observe(daggers, Some("are")), "dagger is");
+    sim.arena.items[daggers].quantity = 3;
+    assert_eq!(sim.aobjnam_observe(daggers, None), "3 daggers");
+    assert_eq!(sim.aobjnam_observe(daggers, Some("are")), "3 daggers are");
+    let name = sim.yobjnam_observe(daggers, Some("glow"));
+    assert_eq!(name, "your 3 daggers glow");
+    let name = sim.yobjnam2_observe(daggers, Some("glow"));
+    assert_eq!(name, "Your 3 daggers glow");
+    assert_eq!(
+        sim.tobjnam_observe(daggers, Some("glow")),
+        "The daggers glow"
+    );
+    // cxname, but Tobjnam has xname
+    let newt = corpse(&mut sim, "NEWT", 1);
+    assert_eq!(sim.aobjnam_observe(newt, Some("rot")), "newt corpse rots");
+    assert_eq!(sim.tobjnam_observe(newt, Some("rot")), "The corpse rots");
+
+    // "the Eyes of the Overworld" are plural, a pair of lenses is not
+    // (obj.h:423)
+    let eyes = known(&mut sim, K::ART_EYES_OF_THE_OVERWORLD);
+    let name = sim.tobjnam_observe(eyes, Some("are"));
+    assert_eq!(name, "The Eyes of the Overworld are");
+    sim.arena.items[eyes].obj.bknown = false;
+    let name = sim.tobjnam_observe(eyes, Some("are"));
+    assert_eq!(
+        name,
+        "The pair of lenses named the Eyes of the Overworld is"
+    );
+}
+
+#[test]
+fn yname_of_a_carried_stack() {
+    let mut sim = world();
+    let daggers = known(&mut sim, K::DAGGER);
+    sim.arena.items[daggers].quantity = 3;
+    assert_eq!(sim.yname_observe(daggers), "your daggers");
+    assert_eq!(sim.yname2_observe(daggers), "Your daggers");
+    assert_eq!(sim.ysimple_name(daggers), "your dagger");
+    let one = sim.singular_observe(daggers, &objnam::cxname);
+    assert_eq!(one, "dagger");
+    sim.set_locale(Locale::Uk);
+    assert_eq!(sim.yname2_observe(daggers), "Кинджал");
+    sim.set_locale(Locale::En);
+    drop_it(&mut sim, daggers);
+    assert_eq!(sim.yname_observe(daggers), "the daggers");
+    assert_eq!(sim.ysimple_name2(daggers), "The dagger");
+    // a corpse: cxname stands in for xname
+    let newts = corpse(&mut sim, "NEWT", 2);
+    let one = sim.singular_observe(newts, &objnam::cxname);
+    assert_eq!(one, "newt corpse");
+}
+
+#[test]
+fn yname_leaves_your_off_most_artifacts() {
+    let mut sim = world();
+    let sword = known(&mut sim, K::ART_EXCALIBUR);
+    let orb = known(&mut sim, K::ART_ORB_OF_FATE);
+    assert_eq!(sim.yname_observe(sword), "Excalibur");
+    assert_eq!(sim.yobjnam_observe(sword, Some("glow")), "Excalibur glows");
+    assert_eq!(sim.yname_observe(orb), "your Orb of Fate");
+    // not wholly known: "your long sword named Excalibur"
+    sim.arena.items[sword].obj.bknown = false;
+    let name = sim.yname_observe(sword);
+    assert_eq!(name, "your long sword named Excalibur");
+    assert_eq!(sim.bare_artifactname_observe(sword), "Excalibur");
+    assert_eq!(sim.bare_artifactname_observe(orb), "the Orb of Fate");
+
+    // a corpse with its owner's name (shk.c shk_your)
+    let medusa = corpse(&mut sim, "MEDUSA", 1);
+    let oracle = corpse(&mut sim, "ORACLE", 1);
+    assert_eq!(sim.yname_observe(medusa), "Medusa's corpse");
+    assert_eq!(sim.ysimple_name(oracle), "the corpse");
+    // C's own slip: corpse_xname and shk_your both put "the"
+    assert_eq!(sim.yname_observe(oracle), "the the Oracle's corpse");
+}
+
+#[test]
+fn simple_names_use_no_hidden_knowledge() {
+    let mut sim = world();
+    let kind = K::SCR_IDENTIFY;
+    let scrolls = unknown(&mut sim, kind);
+    sim.set_oc_uname(kind, Some("id?".into()));
+    sim.arena.items[scrolls].quantity = 2;
+    assert_eq!(sim.simpleonames(scrolls), "scrolls");
+    assert!(
+        !sim.arena.items[scrolls].obj.dknown,
+        "a simple name looks at nothing"
+    );
+    sim.arena.items[scrolls].obj.dknown = true;
+    let look = sim.oc_descr(kind).unwrap().to_string();
+    let labeled = format!("scrolls labeled {look}");
+    assert_eq!(sim.simpleonames(scrolls), labeled);
+    assert_eq!(sim.ansimpleoname(scrolls), labeled);
+    assert_eq!(sim.thesimpleoname(scrolls), format!("the {labeled}"));
+    sim.arena.items[scrolls].quantity = 1;
+    let one = format!("a scroll labeled {look}");
+    assert_eq!(sim.ansimpleoname(scrolls), one);
+    // only actualoname tells, and learns nothing
+    assert_eq!(sim.actualoname(scrolls), "scroll of identify");
+    assert!(!sim.oc_name_known(kind));
+
+    // C: "a silver bell" or "the Bell of Opening" (objnam.c:2444)
+    let bell = unknown(&mut sim, K::BELL_OF_OPENING);
+    let look = sim.oc_descr(K::BELL_OF_OPENING).unwrap().to_string();
+    assert_eq!(sim.ansimpleoname(bell), format!("a {look}"));
+    sim.set_oc_name_known(K::BELL_OF_OPENING, true);
+    sim.arena.items[bell].obj.dknown = true;
+    assert_eq!(sim.ansimpleoname(bell), "the Bell of Opening");
+    // the imitation is not told from the Amulet until it is known
+    for kind in [K::AMULET_OF_YENDOR, K::FAKE_AMULET_OF_YENDOR] {
+        let amulet = unknown(&mut sim, kind);
+        assert_eq!(sim.ansimpleoname(amulet), "an amulet");
+        sim.arena.items[amulet].obj.dknown = true;
+        assert_eq!(sim.ansimpleoname(amulet), "the Amulet of Yendor");
+    }
+    let fake = known(&mut sim, K::FAKE_AMULET_OF_YENDOR);
+    let name = "a cheap plastic imitation of the Amulet of Yendor";
+    assert_eq!(sim.ansimpleoname(fake), name);
+}
+
+#[test]
+fn safe_qbuf_shortens_in_cs_order() {
+    let mut sim = world();
+    let wand = unknown(&mut sim, K::WAN_STRIKING);
+    sim.set_oc_uname(K::WAN_STRIKING, Some("abcdefghijklmnop".into()));
+    sim.arena.items[wand].obj.oname = Some("ABCDEFGHIJKLMNOPQRST".into());
+    let look = sim.oc_descr(K::WAN_STRIKING).unwrap().to_string();
+    let whose = sim.whose(wand);
+    let mut ask = |prefix: usize| {
+        let prefix = "p".repeat(prefix);
+        let q = sim.safe_qbuf_observe(
+            &prefix,
+            "?",
+            wand,
+            &|o, l| objnam::yname(o, whose, l),
+            Some(&|o, l| objnam::ysimple_name(o, whose, l)),
+            "it",
+        );
+        assert!(q.len() <= 127, "{q}");
+        q.trim_start_matches('p').to_string()
+    };
+    let full = "your wand called abcdefghijklmnop named ABCDEFGHIJKLMNOPQRST?";
+    let called = "your wand called abcdefgh... named ABCDEFGHIJKLMNOPQRST?";
+    let named = "your wand called abcdefghijklmnop named ABCDEFGH...?";
+    let both = "your wand called abcdefgh... named ABCDEFGH...?";
+    let simple = format!("your {look} wand?");
+    // the longest prefix each leaves room for, and one more
+    let room = |s: &str| 127 - s.len();
+    assert_eq!(ask(0), full);
+    assert_eq!(ask(room(full)), full);
+    assert_eq!(ask(room(full) + 1), called);
+    assert_eq!(ask(room(called)), called);
+    assert_eq!(ask(room(called) + 1), named);
+    assert_eq!(ask(room(named)), named);
+    assert_eq!(ask(room(named) + 1), both);
+    assert_eq!(ask(room(both)), both);
+    assert_eq!(ask(room(both) + 1), simple);
+    assert_eq!(ask(room(&simple)), simple);
+    assert_eq!(ask(room(&simple) + 1), "it?");
+    assert_eq!(ask(124), "it?");
+    // no room even for that: the end is cut off
+    assert_eq!(ask(125), "it");
+    assert_eq!(ask(126), "i");
+    assert_eq!(ask(130), "");
+}

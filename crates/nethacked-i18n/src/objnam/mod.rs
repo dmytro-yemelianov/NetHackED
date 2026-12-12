@@ -5,7 +5,10 @@ pub use corpse::{
     corpse_xname, cxname, cxname_singular, killer_xname, minimal_xname, mshot_xname, short_oname,
     Cxn, NameFn,
 };
-pub use forms::bare_artifactname;
+pub use forms::{
+    actualoname, ansimpleoname, aobjnam, bare_artifactname, safe_qbuf, simpleonames, singular,
+    thesimpleoname, tobjnam, yname, yname2, yobjnam, yobjnam2, ysimple_name, ysimple_name2, Whose,
+};
 
 mod corpse;
 mod doname;
