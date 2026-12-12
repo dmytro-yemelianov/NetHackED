@@ -632,7 +632,7 @@ The full tasks are in *Wave 2 tasks* below: X2, X3, F2, A4, K1 to K3, Q1, Q2, D1
 |---|---|---|---|
 | A1 | Opus | What C decides in `I`, `C` and `#name`: `dotypeinv`, `this_type_only`, `docallcmd`, `name_ok`, `call_ok`, `name_from_player` (390 C lines); the class question of the `` ` `` list. C's `C` menu (`docallcmd`, do_name.c:499-548) has six rows: `m` a monster (M5), `i` and `o` an object in the pack or its type (only with a non-empty pack), `f` a floor object's type, `d` a type on the discoveries list, `a` a level annotation (it runs `donamelevel`, dungeon.c:2571; M8, with `#overview`). The engine's menu omits `m` and `a` with `// not modelled` notes | D1, D2, V1 |
 | A2 | Opus | What C decides in pickup, drop by count, `#adjust`, the wish prompt and the identify menu: `query_objlist`, `query_category` and their class helpers, `adjust_ok` (645 C lines); `bknown` in the existing filters | K3, V2, Q2, D3 |
-| A3 | Sonnet | Wiring: `inventory()` and the GraphQL fields built from the engine's lines; the end-of-game disclosure calls I2's pack identification; menu headings; fixtures; the old naming copy in `crates/nethacked-agent/src/naming.rs` becomes calls. These rows still print the true name (GR1): `item_line` in `command.rs`, the disclosure in `ending.rs`, the item rows in `graphql.rs` and in `crates/nethacked-wasm/src/lib.rs` (`name`, `display_name`). The discoveries rows reach every client with their `ObjIdx`, and wasm's `step` takes a position for `call_floor` | A2 |
+| A3 | Sonnet | Wiring: `inventory()` and the GraphQL fields built from the engine's lines; the end-of-game disclosure calls I2's pack identification; menu headings; fixtures; the old naming copy in `crates/nethacked-agent/src/naming.rs` becomes calls. These rows still print the true name (GR1): `item_line` in `command.rs`, the disclosure in `ending.rs`, the item rows in `graphql.rs` and in `crates/nethacked-wasm/src/lib.rs` (`name`, `display_name`). The discoveries rows reach every client with their number (not the `ObjIdx`), and wasm's `step` takes a position for `call_floor` | A2 |
 | T1 · W1 | Sonnet | Draw the lists, menus and prompts; page a long menu; the terminal's help rows for `\` and the backtick (A0 rebound the keys: Owner answer 3, and Open owner question D for the turn counter's key). Live checks stage each identification state with `stage` (an unknown look, a known BUC, known charges, a stack), never a scratch save | A3 |
 | Y1 | Sonnet | Ukrainian words for the 255 looks and the kit names of F30 (Owner answer 2) | gate 2 |
 | Z1 | Sonnet | Delete what nothing calls: the data crate's generator and `ItemInitProfile`, the pack key `initialization` (from `ItemDef`, the wire format, the schema and the docs; the pack parser rejects unknown keys, and there is no backward compatibility: owner answer 5), the old `parse_wish`, the unused lattice in `crates/nethacked-core/src/identification.rs` | A3 |
@@ -859,7 +859,7 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 **Files:** `crates/nethacked-sim/src/discoveries.rs`, `crates/nethacked-i18n/src/discoveries.rs`, `crates/nethacked-sim/tests/discoveries_tests.rs`.
 
 **Interfaces produced:**
-- `SimulationWorld::dodiscovered(&self) -> Vec<DiscoLine>`, with `DiscoLine::{Title, Heading, Blank, Row}`; a row carries its text and its `ObjIdx`. Empty when C prints "You haven't discovered anything yet...".
+- `SimulationWorld::dodiscovered(&self) -> Vec<DiscoLine>`, with `DiscoLine::{Title, Heading, Blank, Row}`; a row carries its text, its `ObjIdx` (which stays in the engine) and its number (C's `disco[]` index: the class's base and the order of discovery; GR2-28). Empty when C prints "You haven't discovered anything yet...".
 - `discovered_classes(&self) -> Vec<DiscoClass>` (the rows of C's class menu: relics, then the classes in pack order, then venom) and `doclassdisco(&self, class: DiscoClass) -> Vec<DiscoLine>`.
 - `disco_orders(locale) -> [(char, String); 4]` and `SimulationWorld::set_discosort(&mut self, order: char)`. X2 adds the field `discosort`, `'o'` at the start.
 
@@ -894,7 +894,7 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 - [ ] `namefloorobj` (do_name.c:679): X1b's position, the hero's square when there is none; a remembered object elsewhere comes from the level memory; C's four answers in C's order, the hallucinated one first.
 - [ ] `rename_disco` (o_init.c:1131): the callable part of D1's list under its class headings, without relics and venom.
 - [ ] `trycall`: asks through `PendingQuestion`; X2's variant `Call` carries the type. I3 left three marked places for it: a scroll and a potion in `identify/by_use.rs`, and the amulet of change in `wear/amulet.rs`.
-- [ ] The four actions `CallType`, `NameItem`, `CallFloor` and `RenameDiscovery` leave the not-yet line. They take no time. `RenameDiscovery` takes the `ObjIdx` that D1's row carries; A3 gives clients that number with the row.
+- [ ] The four actions `CallType`, `NameItem`, `CallFloor` and `RenameDiscovery` leave the not-yet line. They take no time. `RenameDiscovery` takes the number that D1's row carries (the type's place in C's `disco[]`, which tells no type); the engine turns it into the `ObjIdx` in one function (`disco_object`); A3 gives clients that number with the row.
 - [ ] Tests (`naming_tests.rs`):
   - `a_called_type_shows_its_name_everywhere`: the pack, the floor and the discoveries list;
   - `an_empty_name_clears_it`; `a_known_type_cannot_be_called`; `yendor_cannot_be_called`;
@@ -1003,7 +1003,7 @@ For every task below:
   - `i`: `getobj("name", name_ok)`, always asked, then `do_oname_prompt`'s question or refusal, then `NameItem`.
   - `o`: `getobj("call", call_ok)`, then `docall_prompt`'s question, then `CallType`. An object not seen yet: "You would never recognize another one.".
   - `f`: the map position ("object on map (or '.' for one under you)"), then D2's answer or question, then `CallFloor`.
-  - `d`: D2's `callable_discoveries` as a menu, then the question, then `RenameDiscovery` with the row's `ObjIdx`.
+  - `d`: D2's `callable_discoveries` as a menu, then the question, then `RenameDiscovery` with the row's number.
 - [ ] `name_from_player` (do_name.c:105): an empty line or escape changes nothing and says nothing; a line of spaces clears the name.
 - [ ] `\` shows D1's `dodiscovered` as a page; with a count or through the menu request C asks for the order first: `disco_orders`, `set_discosort`. The backtick asks the class when there is more than one, then shows `doclassdisco`.
 - [ ] Tests (`naming_commands.rs`): `the_call_menu_has_c_s_rows_and_keys`; `an_empty_pack_hides_two_rows`; `a_type_called_from_the_pack_shows_its_name`; `a_space_clears_the_name_and_escape_keeps_it`; `a_discovery_is_renamed_by_its_row`; `the_floor_is_called_from_afar`; `the_inventory_by_type_filters_by_what_is_known`; the question texts of `discover-by-use` and `names-events`, whose `ask` lines leave their lists of skipped questions.
@@ -1019,17 +1019,33 @@ For every task below:
 - [ ] GraphQL's item rows and wasm's `name` and `display_name` (`crates/nethacked-wasm/src/lib.rs:154`) carry the engine's name. The true name of an unknown type reaches no client: not in a field, not in an id. Where a client needs the kind to draw a glyph, it gets the look (`object_glyph`), not the type.
 - [ ] `naming.rs`: what only repeats the engine becomes a call; what nothing calls goes.
 - [ ] wasm's `step` takes a position, so that `call_floor` reaches a square (finding in GR1's agent list).
-- [ ] After D1: the discoveries rows reach MCP, JSON-RPC, GraphQL and wasm with their `ObjIdx`, so that `rename_discovery` can be called.
+- [ ] After D1: the discoveries rows reach MCP, JSON-RPC, GraphQL and wasm with their number (never the `ObjIdx`), so that `rename_discovery` can be called.
 - [ ] Tests: `look_unknown_names.rs` also walks the GraphQL rows, the wasm rows, the disclosure and the dump log; a golden JSON fixture moves only in the name fields, and each change is listed.
 
-### Task T1 · W1: The lists on screen (Sonnet, lanes `terminal` and `browser`, after A1 and A3)
+### Task T1: The lists in the terminal (Sonnet, lane `terminal`, after A1 and A3)
 
-**Files:** `crates/nethacked-tui/src/`; `web/play/`, `web/js/`, `web/css/`.
+**Files:** `crates/nethacked-tui/src/`, `crates/nethacked-tui/tests/`.
 
-- [ ] Draw menus with headings, blank rows and `auto` letters; page a menu that is longer than the screen with C's keys (`>`, `<`, `^`, `|`) and its "(1 of 2)"; letters of `auto` rows start again on each page. A count typed before a letter goes into the pick.
-- [ ] `i`, `I`, `\`, the backtick, `C`, `#name`, `#adjust`, `,` and `d` with a count run to their end in both frontends, in both languages.
+- [ ] Draw `PromptKind::Menu` with headings, blank rows and plain lines. A row with `keys` empty and `heading` false is a plain line and cannot be picked. A row with `auto` gets its letter from the window (`a` to `z`, `A` to `Z`), and the letters start again on each page; any other row shows the first character of `keys`, and each character of `keys` picks it. `MenuMode::None` picks nothing: any key closes it.
+- [ ] A menu or window longer than the screen has pages, with C's keys (`>`, `<`, `^`, `|`, space and Enter as in wintty.c `process_menu_window`) and its "(1 of 2)". Every key of that function that the engine's menus can use works; one that is left out is named in the report with its C line.
+- [ ] A count typed before a row's letter goes into the pick: `Answer::MenuCounts(Vec<(row, count)>)`, 0 for the whole stack, in menu order. Closing a menu without a pick (`Answer::Menu(vec![])`) and escape (`Answer::Cancel`) are two answers: in the order menu the first goes on and the second ends the command.
+- [ ] `YesNo` with empty `choices` (the letter of `#adjust`): any key answers, its case is kept, and no `[]` is drawn. A text prompt sends the line as typed, untrimmed: an empty line changes nothing, spaces take a name away. `Page` windows close on any key.
+- [ ] `i`, `I`, `\`, the backtick, `C`, `#name`, `#adjust`, `,`, `d` with a count, the scroll of identify and the wish run to their end, in English and in Ukrainian. One test for each, at the client's own level, on a state made by `stage`.
 - [ ] The help lists the keys as A0 bound them.
-- [ ] Live check in a terminal (tmux) and in a browser at 390 and 1280 pixels, with states made by `stage`: an unknown look, a known curse state, known charges, a stack, a pile of more than one page. Screenshots to the report.
+- [ ] Live check in tmux at 80x24 and at 120x40, with states made by `stage`: an unknown look, a known curse state, known charges, a stack, a pile of more than one page. The screens as text go to the report.
+
+### Task W1: The lists in the browser (Sonnet, lane `browser`, after A1 and A3)
+
+**Files:** `web/play/`, `web/js/`, `web/css/`, `crates/nethacked-wasm/src/` only where a prompt does not reach the page. A rule that both frontends need (the letters of a page, the count before a letter) has one home in Rust that wasm exposes, or the page's own tested module when it is drawing only.
+
+- [ ] Draw `PromptKind::Menu` with headings, blank rows and plain lines. A row with `keys` empty and `heading` false is a plain line and cannot be picked. A row with `auto` gets its letter from the window (`a` to `z`, `A` to `Z`), and the letters start again on each page; any other row shows the first character of `keys`, and each character of `keys` picks it. `MenuMode::None` picks nothing: any key closes it.
+- [ ] A menu or window longer than the screen has pages, with C's keys (`>`, `<`, `^`, `|`, space and Enter as in wintty.c `process_menu_window`) and its "(1 of 2)". Every key of that function that the engine's menus can use works; one that is left out is named in the report with its C line.
+- [ ] A count typed before a row's letter goes into the pick: `Answer::MenuCounts(Vec<(row, count)>)`, 0 for the whole stack, in menu order. Closing a menu without a pick (`Answer::Menu(vec![])`) and escape (`Answer::Cancel`) are two answers: in the order menu the first goes on and the second ends the command.
+- [ ] `YesNo` with empty `choices` (the letter of `#adjust`): any key answers, its case is kept, and no `[]` is drawn. A text prompt sends the line as typed, untrimmed: an empty line changes nothing, spaces take a name away. `Page` windows close on any key.
+- [ ] `i`, `I`, `\`, the backtick, `C`, `#name`, `#adjust`, `,`, `d` with a count, the scroll of identify and the wish run to their end, in English and in Ukrainian. One test for each, at the client's own level, on a state made by `stage`.
+- [ ] The help lists the keys as A0 bound them.
+- [ ] On a phone a row is picked by a tap, a page is turned by a button, and a count can be typed without a keyboard.
+- [ ] Live check in a browser at 390 and 1280 pixels with the states of T1. Screenshots go to the report's folder.
 
 ### Task Y1: Ukrainian words for the looks (Sonnet, lane `stacks`, after N2)
 

@@ -58,6 +58,18 @@ class TestNetHackEDGymEnv(unittest.TestCase):
         # With atheist conduct active, Pray (action 23) must be masked out
         self.assertFalse(masks[23], "Pray action must be masked out while Atheist conduct is active")
 
+    def test_inventory_is_what_the_hero_knows(self):
+        # GR2-26: the rows every client gets; no true name, weight or record.
+        obs, info = self.env.reset()
+        rows = info["inventory"]
+        self.assertGreater(len(rows), 0)
+        self.assertEqual(obs["inventory_count"], len(rows))
+        for row in rows:
+            self.assertEqual(
+                set(row), {"name", "letter", "index", "class", "glyph", "buc", "enchantment"}
+            )
+            self.assertNotIn("weight", row)
+
     def test_render_ansi(self):
         obs, info = self.env.reset()
         ascii_frame = self.env.render()

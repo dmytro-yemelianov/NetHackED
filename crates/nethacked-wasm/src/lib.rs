@@ -159,8 +159,8 @@ impl WasmGameSession {
         serde_json::to_string(&inventory::inventory_value(&self.session)).unwrap_or_default()
     }
 
-    /// The discoveries list as JSON rows (`kind`, `text`, `idx`); `class` is an
-    /// item class symbol (`u`: the unique items), else all. A row's `idx` is
+    /// The discoveries list as JSON rows (`kind`, `text`, `number`); `class` is an
+    /// item class symbol (`u`: the unique items), else all. A row's `number` is
     /// what the `rename_discovery` action takes.
     #[wasm_bindgen]
     pub fn get_discoveries_json(&mut self, class: Option<String>) -> String {

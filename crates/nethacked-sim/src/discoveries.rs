@@ -2,6 +2,7 @@
 //! Reading them takes no time and draws nothing.
 
 mod loot_classify;
+mod number;
 
 use nethacked_data::object_tables::{DEF_INV_ORDER, UNIQ_OBJS};
 use nethacked_data::{ItemKindId as K, ObjIdx};
@@ -24,9 +25,12 @@ pub enum DiscoLine {
     Heading(String),
     Blank,
     /// A type; its text starts with C's "* " (known, never met) or "  ".
+    /// `idx` is the type and stays in the engine; `number` is what a client
+    /// gets (C's `disco[]` index, see [`SimulationWorld::disco_number`]).
     Row {
         text: String,
         idx: ObjIdx,
+        number: usize,
     },
 }
 
@@ -174,6 +178,7 @@ impl SimulationWorld {
         let line = |kind: &K| DiscoLine::Row {
             text: self.disco_fmt_uniq(*kind),
             idx: kind.obj_index(),
+            number: self.disco_number(kind.obj_index()),
         };
         relics.map(line).collect()
     }
@@ -215,6 +220,7 @@ impl SimulationWorld {
                 line: DiscoLine::Row {
                     text: format!("{mark}{name}"),
                     idx,
+                    number: self.disco_number(idx),
                 },
             });
         }
@@ -252,7 +258,7 @@ fn is_disco_order(order: char) -> bool {
 }
 
 /// `flags.inv_order` and the one class it leaves out that is of interest.
-fn disco_classes() -> impl Iterator<Item = ItemClass> {
+pub(crate) fn disco_classes() -> impl Iterator<Item = ItemClass> {
     // not modelled: the option `packorder` (M8)
     let classes = DEF_INV_ORDER.iter().copied();
     classes.chain([ItemClass::Venom])

@@ -14,7 +14,6 @@ use nethacked_agent::mcp::{handle_mcp_request, M4_STEP_ACTIONS};
 use nethacked_agent::{
     command_for_key, command_for_name, default_keymap, ActionArgs, AgentSession, Command, Reply,
 };
-use nethacked_data::ObjIdx;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, Coord, GameEvent};
 use nethacked_types::Locale;
@@ -96,7 +95,7 @@ fn cases() -> Vec<(&'static str, ActionArgs, ActionAst)> {
             "rename_discovery",
             args(None, "7 bad"),
             ActionAst::RenameDiscovery {
-                obj: 7,
+                number: 7,
                 name: s("bad"),
             },
         ),
@@ -253,19 +252,18 @@ fn call_floor_takes_a_whole_position_or_none() {
     }
 }
 
-/// GR1-23: the number of `rename_discovery` is an `ObjIdx`, as the text says.
+/// GR2-28: the number of `rename_discovery` is the row's place in `disco[]`
+/// (no type), as the text says.
 #[test]
 fn rename_discovery_says_which_number_it_takes() {
     let s = AgentSession::new(42).unwrap();
-    let spear = ObjIdx::from_c_otyp(27).unwrap();
-    assert_eq!(spear.index(), 9);
     let named = s
         .parse_named("rename_discovery", &args(None, "9 pointy"))
         .unwrap();
     assert_eq!(
         named,
         ActionAst::RenameDiscovery {
-            obj: 9,
+            number: 9,
             name: "pointy".into()
         }
     );
@@ -274,7 +272,11 @@ fn rename_discovery_says_which_number_it_takes() {
     let r = handle_mcp_request(&mut s, &list.to_string()).unwrap();
     let text = r["result"]["tools"].to_string();
     assert!(
-        text.contains("ObjIdx") && text.contains("minus 18"),
+        text.contains("disco[]") && text.contains("order in which you met it"),
+        "{text}"
+    );
+    assert!(
+        !text.contains("ObjIdx") && !text.contains("minus 18"),
         "{text}"
     );
     assert!(!text.contains("objects-index"), "{text}");

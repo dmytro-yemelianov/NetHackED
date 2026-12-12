@@ -43,6 +43,7 @@ pub mod oracle;
 pub mod owner_persistence;
 pub mod peace;
 mod pickup;
+mod placement;
 pub mod progress;
 pub mod props;
 pub mod question;

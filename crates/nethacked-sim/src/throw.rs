@@ -10,7 +10,7 @@ mod unicorn;
 mod up;
 mod volley;
 
-pub(crate) use flight::throwing_weapon;
+pub(crate) use flight::{closed_door, throwing_weapon, zap_pos};
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;

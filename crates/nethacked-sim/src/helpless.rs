@@ -55,6 +55,8 @@ pub enum MultiReason {
     DressingUp,
     /// do_wear.c armoroff.
     Disrobing,
+    /// spell.c, the study time of a book that was too hard.
+    ReadingABook,
 }
 
 impl MultiReason {
@@ -68,6 +70,7 @@ impl MultiReason {
             MultiReason::Fumbling => "fumbling",
             MultiReason::DressingUp => "dressing up",
             MultiReason::Disrobing => "disrobing",
+            MultiReason::ReadingABook => "reading a book",
         }
     }
 }

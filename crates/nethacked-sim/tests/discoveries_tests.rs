@@ -204,7 +204,7 @@ fn a_row_carries_its_type() {
     let lines = w.dodiscovered();
     let row = |text: &str| {
         lines.iter().find_map(|l| match l {
-            DiscoLine::Row { text: t, idx } if t == text => Some(*idx),
+            DiscoLine::Row { text: t, idx, .. } if t == text => Some(*idx),
             _ => None,
         })
     };

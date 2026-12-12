@@ -10,9 +10,10 @@
 //! - `call_type`, `name_item`: the name, the rest of `text`; empty clears;
 //! - `call_floor`: the name, all of `text`; the map square is `x`/`y` (or
 //!   `target_x`/`target_y`), none: the square under the hero;
-//! - `rename_discovery`: the type's `ObjIdx` (C's `objects[]` index minus 18,
-//!   so C's 27, the spear, is 9), then the name. A client learns the number
-//!   from a row of the discoveries list (`\`, cards D1 and D2);
+//! - `rename_discovery`: the row's number (its place in C's `disco[]`: the
+//!   class's base and the order of discovery; it tells no type), then the
+//!   name. A client learns the number from a row of the discoveries list
+//!   (`\`, cards D1 and D2);
 //! - `adjust`: the letters `from` and `to`, `"a b"` or `"ab"`, then an
 //!   optional count of the stack to split off: `"a b 2"`.
 
@@ -61,10 +62,11 @@ pub(super) fn parse_m4_action(n: &str, name: &str, args: &ActionArgs) -> Result<
         "call_floor" => call_floor(text, args)?,
         // C: o_init.c rename_disco
         "rename_discovery" => {
-            let (obj, name) = index_then(n, args, text)?;
-            let obj = u16::try_from(obj).map_err(|_| format!("{n}: '{obj}' is too large"))?;
+            let (number, name) = index_then(n, args, text)?;
+            let number =
+                u16::try_from(number).map_err(|_| format!("{n}: '{number}' is too large"))?;
             ActionAst::RenameDiscovery {
-                obj,
+                number,
                 name: name.into(),
             }
         }

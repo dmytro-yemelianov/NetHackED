@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 /// One object per carried item, in the order of the pack: `name` and
 /// `display_name` are the engine's name (the same text, in the session's
 /// locale), `class` the class every object shows, `glyph` and `color` its
-/// look. The blessing and the enchantment appear only once the hero knows
-/// them; a weight or a container flag would name a kind that the hero has
+/// look. The blessing appears once the hero knows it, the enchantment only
+/// where `doname` prints a number (`InventoryRow`); a weight or a container flag would name a kind that the hero has
 /// not identified, so they are not here.
 pub(crate) fn inventory_value(session: &AgentSession) -> Vec<Value> {
     let w = session.world();
@@ -19,17 +19,17 @@ pub(crate) fn inventory_value(session: &AgentSession) -> Vec<Value> {
         .filter_map(|row| {
             let index = row.index?;
             let id = *pack.get(index)?;
-            let it = w.arena.items.get(id)?;
+            w.arena.items.get(id)?;
             Some(json!({
                 "index": index,
                 "letter": row.letter,
                 "name": row.text,
                 "display_name": row.text,
-                "class": format!("{:?}", it.class),
+                "class": row.class,
                 "glyph": row.glyph,
                 "color": row.color,
-                "buc": it.obj.bknown.then(|| format!("{:?}", it.buc)),
-                "enchantment": it.obj.known.then_some(it.enchantment),
+                "buc": row.buc,
+                "enchantment": row.enchantment,
                 "unpaid_cost": w.get_unpaid_cost(id),
             }))
         })
@@ -41,11 +41,74 @@ mod tests {
     use crate::WasmGameSession;
 
     #[test]
-    fn discovery_rows_carry_their_obj_idx() {
+    fn discovery_rows_carry_their_number() {
         let mut s = WasmGameSession::new(7).unwrap();
         let rows: serde_json::Value = serde_json::from_str(&s.get_discoveries_json(None)).unwrap();
         for r in rows.as_array().unwrap() {
-            assert_eq!(r["idx"].is_u64(), r["kind"] == "row", "{r}");
+            assert_eq!(r["number"].is_u64(), r["kind"] == "row", "{r}");
+        }
+    }
+
+    /// GR2-25: the rows come in class order, and the `index` of a row (not its
+    /// position) names the object an action acts on.
+    #[test]
+    fn a_rows_index_names_the_object_the_action_takes() {
+        let roles = [
+            "wizard",
+            "healer",
+            "tourist",
+            "monk",
+            "archaeologist",
+            "valkyrie",
+        ];
+        let letters = |s: &WasmGameSession| -> Vec<(u64, String)> {
+            let rows: serde_json::Value = serde_json::from_str(&s.get_inventory_json()).unwrap();
+            let rows = rows.as_array().unwrap().clone();
+            rows.iter()
+                .map(|r| {
+                    (
+                        r["index"].as_u64().unwrap(),
+                        r["letter"].as_str().unwrap().into(),
+                    )
+                })
+                .collect()
+        };
+        let (mut misplaced, mut dropped) = (0, 0);
+        for role in roles {
+            let probe = WasmGameSession::new_with_character(7, role, "human", "T").unwrap();
+            let rows = letters(&probe);
+            for (pos, (index, letter)) in rows.iter().enumerate() {
+                misplaced += usize::from(pos as u64 != *index);
+                let mut s = WasmGameSession::new_with_character(7, role, "human", "T").unwrap();
+                s.step("drop", Some(index.to_string()), None, None);
+                // worn armor is refused; nothing but this row's object may go
+                let left: Vec<String> = letters(&s).into_iter().map(|r| r.1).collect();
+                for (_, other) in rows.iter().filter(|(_, l)| l != letter) {
+                    assert!(
+                        left.contains(other),
+                        "{role}: dropping row {pos} ({letter}) took {other}"
+                    );
+                }
+                dropped += usize::from(!left.contains(letter));
+            }
+        }
+        assert!(dropped > 20, "{dropped} objects dropped");
+        assert!(misplaced > 10, "{misplaced} rows out of pack order");
+    }
+
+    /// GR2-27: the number is there only where `doname` prints it: never for
+    /// a bag, a flute, a horn or an unidentified ring.
+    #[test]
+    fn enchantment_follows_what_doname_prints() {
+        let s = WasmGameSession::new_with_character(7, "valkyrie", "human", "T").unwrap();
+        let rows: serde_json::Value = serde_json::from_str(&s.get_inventory_json()).unwrap();
+        for r in rows.as_array().unwrap() {
+            let (name, number) = (r["name"].as_str().unwrap(), &r["enchantment"]);
+            assert_eq!(
+                !number.is_null(),
+                name.contains(['+', '-']),
+                "{name}: {number}"
+            );
         }
     }
 
