@@ -88,9 +88,11 @@ impl SimulationWorld {
     /// C `create_object(o, croom)`: an object a level script names, made like
     /// a random one and changed by what the script says of it. As no script
     /// here gives a name (`!named`), it may be an artifact, and as none gives
-    /// a wear, it has none. Nothing if the ruleset leaves the type out. Not
-    /// modelled: the achievement of a prize and that it never merges
-    /// (`record_achievement`, `nomerge`, M8).
+    /// a wear, it has none. Nothing if the ruleset leaves the type out.
+    ///
+    /// Not modelled: what no object here asks for (a species, charges, locks,
+    /// traps, contents; M6, with the level scripts), and the achievement of a
+    /// prize, which also never merges (`nomerge`, M8).
     // C: sp_lev.c create_object
     pub(super) fn create_object(
         &mut self,
@@ -115,11 +117,13 @@ impl SimulationWorld {
         Some(id)
     }
 
-    /// C `mongets(mtmp, otyp)`: an object its owner is made with, never an
-    /// artifact. Not modelled: its owner (the nemesis, Vlad, Moloch's high
-    /// priest), without whom it lies on the floor (M6). Nothing if the
-    /// ruleset leaves the type out.
-    // C: makemon.c mongets
+    /// The object C's `mongets(mtmp, otyp)` (makemon.c, line 2181) makes,
+    /// never an artifact. Nothing if the ruleset leaves the type out.
+    ///
+    /// Not modelled: its owner (the nemesis, Vlad, Moloch's high priest),
+    /// without whom it lies on the floor (M6), and what `mongets` does for
+    /// demons, lawful minions, princes and players' doubles (M5). That port is
+    /// still to do, so this one is not cited as it.
     pub(super) fn mongets(
         &mut self,
         otyp: ItemKindId,

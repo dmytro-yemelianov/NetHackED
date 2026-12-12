@@ -238,14 +238,15 @@ pub(crate) fn try_spawn_at<E>(
     rng: &mut impl Random<E>,
     session: &Session<'_>,
 ) -> Result<Option<ActorId>, E> {
+    let (branch, difficulty) = (session.branch, session.level_difficulty);
     if coord.x == 0 || coord.x >= COLNO || coord.y >= ROWNO || actors.at(coord)?.is_some() {
         return Ok(None);
     }
     let (birth, context) = birth_context(
         actors.actor(player)?.as_ref(),
         clock.turn()?,
-        session.branch,
-        session.level_difficulty,
+        branch,
+        difficulty,
         true,
     );
     let mut selected = None;
@@ -264,14 +265,7 @@ pub(crate) fn try_spawn_at<E>(
         };
         if attempt == 50
             || goodpos(
-                coord,
-                def,
-                true,
-                session.branch,
-                objects,
-                actors,
-                geography,
-                session,
+                coord, def, true, branch, objects, actors, geography, session,
             )?
         {
             selected = Some(def);
@@ -284,7 +278,7 @@ pub(crate) fn try_spawn_at<E>(
     Ok(Some(insert(
         selected,
         coord,
-        session.branch,
+        branch,
         (birth.level_difficulty, birth.hero_level),
         player,
         objects,

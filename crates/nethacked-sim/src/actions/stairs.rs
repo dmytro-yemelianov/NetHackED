@@ -493,7 +493,7 @@ impl SimulationWorld {
                         );
                     }
 
-                    // C: the high priest has it (priest.c:262)
+                    // C: the high priest has it (`priestini`)
                     let at = self.level.stairs_down;
                     self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
 

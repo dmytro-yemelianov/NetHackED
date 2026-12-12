@@ -22,8 +22,8 @@ fn made(seed: u64, branch: BranchId, depth: usize, name: &str) -> (SimulationWor
     (w, ids)
 }
 
-// C: makemon.c:2187 mongets `mksobj(otyp, TRUE, FALSE)`, :2209 neither
-// blessed nor cursed; mkobj.c:1048 `otmp->spe = 3`
+// C: `mongets`, makemon.c lines 2187 `mksobj(otyp, TRUE, FALSE)` and 2209
+// (neither blessed nor cursed); mkobj.c:1048 `otmp->spe = 3`
 #[test]
 fn the_bell_of_opening_has_its_three_charges() {
     for seed in 0..8 {
@@ -49,7 +49,7 @@ fn gehennoms_candles_are_whole_and_one_to_a_spot() {
             assert_eq!(state, (1, 400, 1, 2), "seed {seed}");
             blessings.insert(w.bcsign(id));
         }
-        // makemon.c:2204-2208
+        // C: `mongets`, makemon.c lines 2204 to 2208
         let (w, vlads) = made(seed, BranchId::Gehennom, 5, "Candelabrum of Invocation");
         let c = &w.arena.items[vlads[0]];
         let state = (c.enchantment, c.obj.age, c.obj.lamplit, c.buc);
@@ -76,7 +76,7 @@ fn sokobans_bag_may_hold_something_and_is_never_cursed() {
 }
 
 // C: sp_lev.c:2212 (`!named` allows an artifact; no erosion and no grease but
-// the script's), makemon.c:2187 (FALSE: no artifact)
+// the script's); `mongets`, makemon.c line 2187 (FALSE: no artifact)
 #[test]
 fn a_script_may_make_an_artifact_and_mongets_may_not() {
     let sword = [

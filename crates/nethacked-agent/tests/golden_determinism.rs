@@ -70,8 +70,8 @@
 //! Reverting u_init.rs and stairs.rs to G2 restores all 16.
 //! Arena runs were rebaselined on 2026-12-12 for the gate 1 repairs GR1-15 and
 //! GR1-16: 69 of 144 games (none of seed 1). GR1-15 alone moves 67, all by the
-//! Amulet of Dungeons level 5, which `mongets` makes with `init` true (its
-//! draws, makemon.c:2187, mkobj.c:1060-1068); GR1-16 alone moves 16, all the
+//! Amulet of Dungeons level 5, which `mongets` makes with `init` true (the
+//! draws of mkobj.c:1060-1068); GR1-16 alone moves 16, all the
 //! speedrunner's, by level_difficulty with the Amulet (dungeon.c:2034, the
 //! deepest level reached). Switching both off restores all four values; logs
 //! and combat are unchanged.
