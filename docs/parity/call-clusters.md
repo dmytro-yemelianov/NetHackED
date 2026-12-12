@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 396 are ported (`rust_src` is not empty) and 12 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1253 unported functions remain, with 1956 calls among them.
+- **Graph.** 1661 mechanics functions. 397 are ported (`rust_src` is not empty) and 12 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1252 unported functions remain, with 1955 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (42, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3 and M4 plans (below): at most 7 functions and 481 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -68,7 +68,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M4 Identification and items | 4 | 20 | 1533 | 17 | 69 | 0 | 4 | 0 |
 | M5 Living monsters | 51 | 247 | 17562 | 527 | 720 | 29 | 14 | 8 |
 | M6 Dungeon breadth | 32 | 147 | 8280 | 378 | 182 | 15 | 0 | 17 |
-| M7 Content breadth | 72 | 346 | 25300 | 621 | 1471 | 52 | 18 | 2 |
+| M7 Content breadth | 72 | 345 | 25262 | 621 | 1465 | 52 | 18 | 2 |
 | M8 Text, flavor and meta | 12 | 55 | 3689 | 12 | 47 | 3 | 9 | 0 |
 | unassigned, first called from M4 | 11 | 54 | 2937 | 73 | 149 | 0 | 0 | 0 |
 | unassigned, first called from M5 | 26 | 120 | 8581 | 157 | 421 | 0 | 0 | 0 |
@@ -76,7 +76,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 19 | 101 | 6174 | 102 | 300 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 38 | 154 | 9108 | 130 | 369 | 0 | 0 | 0 |
-| all | 267 | 1253 | 83764 | 2019 | 3745 | | | |
+| all | 267 | 1252 | 83726 | 2019 | 3739 | | | |
 
 ## Calls against the milestone order
 
@@ -209,7 +209,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-72 clusters, 346 functions, 25300 C lines, 621 draws, 1471 messages.
+72 clusters, 345 functions, 25262 C lines, 621 draws, 1465 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -226,7 +226,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-11 | steed.c: landing_spot, dismount_steed | 358 | 5 | 11 | rows | hero: Dismount and landing spot | U-49 |
 | M7-12 | apply.c: use_candle, use_lamp, dorub, use_stone, use_royal_jelly | 408 | 6 | 43 | rows | flow-ui: #rub (M-r); objects-dungeon: Magic lamp rub / djinni; objects-dungeon: Lamps, lanterns, candles | - |
 | M7-13 | weapon.c: special_dmgval, possibly_unwield, mon_wield_item, dry_a_towel, setmnotwielded | 286 | 4 | 13 | file | - | U-02 |
-| M7-14 | engrave.c: random_engraving, wipeout_text, cant_reach_floor, u_can_engrave, doengrave_sfx_item_WAN, doengrave_sfx_item, blengr | 431 | 6 | 24 | rows | hero: Random engravings / headstones; hero: Engraving degradation on engrave with fingers | M8-07, U-02 |
+| M7-14 | engrave.c: random_engraving, wipeout_text, cant_reach_floor, doengrave_sfx_item_WAN, doengrave_sfx_item, blengr | 393 | 6 | 18 | rows | hero: Random engravings / headstones; hero: Engraving degradation on engrave with fingers | M8-07, U-02 |
 | M7-15 | write.c: dowrite | 311 | 6 | 23 | rows | objects-dungeon: Magic marker writing | - |
 | M7-16 | engrave.c: make_engr_at, engrave | 275 | 1 | 9 | rows | hero: Engrave command with media (dust, burn, carve) | U-02 |
 | M7-17 | engrave.c: rloc_engr; invent.c: display_binventory; zap.c: zap_updown, maybe_explode_trap, zap_map | 465 | 8 | 19 | file | - | U-17, U-31, U-36, U-41, U-55 |

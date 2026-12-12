@@ -79,7 +79,7 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Breaking wands (apply) / item destruction by rays | apply.c do_break_wand; zap.c destroy_items | ❌ MISSING | no handler | No last-ditch wand break; fire does not burn scrolls. |
 | Lamps, lanterns, candles | apply.c use_lamp; light.c | 🟡 PARTIAL | `sim/identify/by_apply.rs` `use_lamp`, `use_candle`; `look_lines_tests` `a_lamp_does_not_tell_magic_from_oil` | lamps, lanterns and candles go on and off with C's lines and do not tell magic from oil; open: fuel, cursed lamps, water (M6) |
 | Magic lamp rub / djinni | apply.c dorub; potion.c djinni_from_bottle | 🟡 PARTIAL | `sim/actions/wish.rs`, `sim/placement.rs` `makemon_by_hero`, `enexto_core`; `wish_tests` `the_djinni_does_as_the_curse_has_it`, `placement_tests` (traces `wish-djinni-open`, `wish-djinni-scared`) | The five outcomes are C's, the wish is a real one and the djinni comes where C's makemon puts him, with its draws. open: taming (M7, peaceful instead), the smoky potion's djinni, wielding the lamp first, an oil lamp's line. |
-| Invocation tools (Bell, Candelabrum, candles) | apply.c use_bell/use_candelabrum | ✅ PRESENT | inventory.rs:332-380; core gehennom.rs:13-106 | The ritual is playable. |
+| Invocation tools (Bell, Candelabrum, candles) | apply.c use_bell/use_candelabrum | ✅ PRESENT | `sim/identify/by_apply.rs` `use_bell`, `use_candelabrum`; `core/gehennom.rs` | The ritual is playable. |
 | Keys, lock picks, credit cards | lock.c pick_lock | ❌ MISSING | no items, no action | Locked doors and boxes cannot be opened by skill. |
 | #force (open locked box with weapon) | lock.c doforce | ❌ MISSING | no ActionAst variant | |
 | Locked doors in levels | mklev.c dodoor | ❌ MISSING | generator.rs:54-121 places no doors; DoorState::Locked is used only in hand-made quest levels (quest.rs:74-81) | Doors barely appear in the main dungeon. |
@@ -102,7 +102,7 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | #loot floor containers, #tip, cursed BoH item loss | pickup.c doloot/dotip | ❌ MISSING | no loot/tip ActionAst | Chests on the floor cannot be opened in place. |
 | Trap type catalog | trap.h (23 types) | 🟡 PARTIAL | types lib.rs:189-203 has 13 types; no squeaky board, bear trap, land mine, rolling boulder, hole, trap door, magic portal, statue, magic trap or vibrating square trap | |
 | Trap generation on levels | mklev.c mktrap | ❌ MISSING | TrapRecord is built only in tests and demo.rs:542; no `traps.insert` in sim/dungeon src | Normal play has no traps at all. |
-| Trap effects | trap.c dotrap/trapeffect_* | 🟡 PARTIAL | movement.rs:339-385: arrow/dart deal 2 damage; teleport, level teleport and pit are message-only ("Teleport logic omitted"); other types get a generic message | Even placed traps do almost nothing. |
+| Trap effects | trap.c dotrap/trapeffect_* | 🟡 PARTIAL | `sim/actions/hero_step.rs` `trap_springs`: arrow/dart deal 2 damage; teleport, level teleport and pit are message-only ("Teleport logic omitted"); other types get a generic message | Even placed traps do almost nothing. |
 | Flying/levitation vs floor traps; seen-trap escape | trap.c floor_trigger, dotrap | ✅ PRESENT | core traps.rs:10-42 | Matches C rules. |
 | Searching (s) | detect.c dosearch0 | 🟡 PARTIAL | `dosearch0` (`crates/nethacked-sim/src/actions/mod.rs`, takes `aflag` and `events`) | Secret corridors (SCORR) remain (M6). |
 | #untrap | trap.c dountrap | 🟡 PARTIAL | actions/mod.rs:104-125 always succeeds; no failure or set-off chance | |
@@ -145,11 +145,11 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Astral Plane | dat/astral.lua | 🟡 PARTIAL | dungeon endgame.rs:92 generator used only by demo.rs:441; not reachable from the sim | No real endgame. |
 | Tutorial levels | dat/tut-1/2.lua | ❌ MISSING | no match | |
 | Special-level engine (sp_lev.c + Lua des.* API) | sp_lev.c, nhlua.c | ❌ MISSING | special levels are hard-coded Rust functions | Levels cannot be ported data-driven from dat/*.lua. |
-| Stairs and branch stairs | stairs.c | ✅ PRESENT | Tile::Stairs/BranchStairs (types lib.rs:383-390); stairs.rs:775-1150 | Works within the compressed topology. |
+| Stairs and branch stairs | stairs.c | ✅ PRESENT | Tile::Stairs/BranchStairs (`types/src/lib.rs`); `sim/actions/stairs.rs` `handle_descend`, `handle_ascend` | Works within the compressed topology. |
 | Level persistence on revisit | save.c savelev/getlev | ✅ PRESENT | stairs.rs:122 pack_current_level, :233 unpack_or_generate_level | Levels are kept. |
 | Vision / line of sight | vision.c clear_path/view_from | 🟡 PARTIAL | dungeon fov.rs:11-80 symmetric raycasting with radius 8 (world.rs:628) instead of C's lit-room/unlimited LOS | Lit rooms are not fully visible from the doorway. |
 | Light sources | light.c do_light_sources | 🟡 PARTIAL | dungeon fov.rs:83 compute_illumination; world.rs:609-630 carried lamps only; no floor light sources or light-emitting monsters | |
-| Map memory (remembered terrain, objects, invisible markers) | display.c, rm.glyph/levl[][].seenv | 🟡 PARTIAL | the TUI draws only currently visible cells (nethacked-tui/src/main.rs:955-976); no remembered-glyph store (`grep -i remember crates/*/src` no match) | Terrain, objects and seen traps are remembered per level; 'I' markers and engravings are not (engine gaps); the terminal draws remembered cells dim; browser done |
+| Map memory (remembered terrain, objects, invisible markers) | display.c, rm.glyph/levl[][].seenv | 🟡 PARTIAL | the engine keeps what the hero remembers (`agent/src/screen.rs` `CellKind::Remembered`, `memory_layer`) | Terrain, objects and seen traps are remembered per level; 'I' markers and engravings are not (engine gaps); the terminal draws remembered cells dim; browser done |
 | Engravings: types | engrave.c (DUST, ENGRAVE, BURN, MARK, ENGR_BLOOD, HEADSTONE) | 🟡 PARTIAL | core engraving.rs:9-14 has Burned/Carved/Marked/Dust; no blood or headstone | |
 | Engravings: Elbereth and degradation | engrave.c, monmove.c onscary | ✅ PRESENT | core engraving.rs:31-110; sim actions/engrave.rs | Works. |
 | Engrave-testing wands | engrave.c doengrave zapwand | ❌ MISSING | the medium is passed directly in ActionAst::Engrave (ast.rs:34-37) | No wand engrave-ID (moot without unidentified wands). |
