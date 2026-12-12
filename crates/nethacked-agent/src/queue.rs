@@ -1,49 +1,38 @@
 //! C's canned command queue (`cmdq_add_ec(CQ_CANNED, ...)`) for the steps
-//! one command sends in turn: `f`'s quiver question, then its fire-assist's
+//! one command sends in turn: `f`'s quiver refill, then its fire-assist's
 //! swap and wield, then the throw. The engine has no queue; `fireassist`
 //! says what C would queue and this runs it.
 
-use std::collections::VecDeque;
-
 use nethacked_arena::ItemId;
-use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::Direction;
 
 use crate::arms::fired;
 use crate::command::Reply;
 use crate::ending::game_over;
 use crate::getobj::carried_ids;
+use crate::messages::messages_for;
 use crate::session::AgentSession;
 
 impl AgentSession {
-    /// Run `steps` in turn, in one `Done`. The first `Fire` runs C's
-    /// fire-assist plan in its place when there is one (not for a wielded
-    /// aklys); a `Fire` with a `shotlimit` (C's count prefix) is the throw
-    /// of what `f` would throw. A step that failed clears the rest (C
-    /// `rhack`'s `reset_cmd_vars`), and so does the game's end.
+    /// Run `steps` in turn, in one `Done`. A `Fire` is the throw of what
+    /// `f` throws, at most `shotlimit` (C's count prefix: `rhack` runs the
+    /// queued `f` without `parse`, so its `ok_to_throw` reads the same
+    /// `command_count`). A step that failed clears the rest (C `rhack`'s
+    /// `reset_cmd_vars`), and so does the game's end.
     // C: cmd.c rhack (CQ_CANNED); dothrow.c dofire
     pub(crate) fn act_queue(&mut self, steps: Vec<ActionAst>, shotlimit: Option<u32>) -> Reply {
-        let mut queue: VecDeque<ActionAst> = steps.into();
-        // C dofire's skip_fireassist: the wielded aklys is thrown as is
-        let mut assisted = fired(self.world()).is_some_and(|id| self.world().uwep() == Some(id));
+        let locale = self.world().locale;
         let (mut events, mut messages) = (Vec::new(), Vec::new());
-        while let Some(action) = queue.pop_front() {
+        for action in steps {
             let action = match action {
-                ActionAst::Fire(dir) if !assisted => {
-                    assisted = true;
-                    if let Some(plan) = self.world().fireassist(dir) {
-                        plan.into_iter().rev().for_each(|a| queue.push_front(a));
-                        continue;
-                    }
-                    limited_fire(self.world(), dir, shotlimit)
-                }
+                ActionAst::Fire(dir) => limited_fire(self.world(), dir, shotlimit),
                 action => action,
             };
-            let before = Slots::of(self.world());
-            let goal = goal(self.world(), &action);
-            messages.extend(self.step_lines(action));
-            events.append(&mut self.last_events);
-            if game_over(self.world()) || !before.reached(self.world(), goal) {
+            let (mut step, go_on) = queued_step(self.world_mut(), action);
+            messages.extend(messages_for(&step, locale));
+            events.append(&mut step);
+            if !go_on {
                 break;
             }
         }
@@ -55,6 +44,60 @@ impl AgentSession {
             observation: self.get_observation(),
         }
     }
+}
+
+/// What `f` sends before its throw, run on a copy of the world: C's quiver
+/// refill (`doquiver_core("fire")`), then fire-assist's swap and wield (C
+/// queues them and `f` again, whose `throw_obj` asks the direction).
+pub(crate) struct Ahead {
+    pub(crate) steps: Vec<ActionAst>,
+    /// Their lines: C prints them before "In what direction?".
+    pub(crate) lines: Vec<String>,
+    /// Each step left what the next needs and the game goes on, so the
+    /// throw asks its direction.
+    pub(crate) asks: bool,
+}
+
+/// [`Ahead`] of `steps` (the refill, if any); `assist` adds fire-assist's
+/// plan for the quiver they leave (C `skip_fireassist` is its negation).
+// C: dothrow.c dofire
+pub(crate) fn ahead(w: &SimulationWorld, mut steps: Vec<ActionAst>, assist: bool) -> Ahead {
+    let mut lines = Vec::new();
+    if steps.is_empty() && !(assist && w.fireassist(Direction::None).is_some()) {
+        return Ahead {
+            steps,
+            lines,
+            asks: true,
+        };
+    }
+    let mut sim = w.clone();
+    let mut run = |sim: &mut SimulationWorld, action: &ActionAst| {
+        let (events, go_on) = queued_step(sim, action.clone());
+        lines.extend(messages_for(&events, sim.locale));
+        go_on
+    };
+    let mut asks = steps.iter().all(|step| run(&mut sim, step));
+    if asks && assist {
+        let mut plan = sim.fireassist(Direction::None).unwrap_or_default();
+        plan.pop(); // fire-assist's `f`: the throw below
+        for step in plan {
+            steps.push(step.clone());
+            if !run(&mut sim, &step) {
+                asks = false;
+                break;
+            }
+        }
+    }
+    Ahead { steps, lines, asks }
+}
+
+/// Step `w` once: the events, and whether the next queued step runs.
+fn queued_step(w: &mut SimulationWorld, action: ActionAst) -> (Vec<GameEvent>, bool) {
+    let before = Slots::of(w);
+    let goal = goal(w, &action);
+    let events = w.step_player_action(action);
+    let go_on = !game_over(w) && before.reached(w, goal);
+    (events, go_on)
 }
 
 /// `Fire(dir)`, or with a count prefix the throw of what `f` throws (the
