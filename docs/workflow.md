@@ -101,6 +101,7 @@ archive. The reasons are in
 
 - `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
 - After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
+- A commit of documents only: run `scripts/check-docs.sh` first. A plan edit makes `call-clusters.md` stale (`python3 scripts/plan/call_clusters.py` rebuilds it).
 - A merge into the milestone branch outside a gate needs the same proof as a gate: `cargo test --workspace` on the merged tree, and a watched CI run on the pushed commit, before any lane starts from it. A worker's green `check-all.sh` counts only when its worktree is clean (`git status --short` is empty) at the commit it reports.
 - After a lane's batch is merged at a gate, delete that worktree's `target/`. sccache (`~/.cargo/config.toml` `rustc-wrapper`) keeps compiled dependencies, so the next build in that lane is cheap. Check disk use with `du -sh target .worktrees/*/target`.
 - `scripts/update-goldens.py` rewrites the fingerprint arrays of `golden_determinism.rs` from the test's failure output (`--check` only reports).
