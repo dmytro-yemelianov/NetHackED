@@ -1,5 +1,6 @@
 //! GraphQL Schema and Resolvers for NetHackED remote agent swarms.
 
+use crate::naming::InventoryRow;
 use crate::observation::{GameObservation, TileInspection};
 use crate::{parse_character, render_ascii_map, ActionArgs, AgentSession};
 use async_graphql::{Context, EmptySubscription, Object, Schema, SimpleObject};
@@ -7,6 +8,8 @@ use nethacked_data::roles::CharacterConfig;
 use nethacked_data::ruleset::Ruleset;
 use std::sync::{Arc, Mutex};
 use tokio::sync::oneshot;
+
+pub use crate::graphql_types::{BestiaryEntryGql, ItemEntryGql, RaceEntryGql, RoleEntryGql};
 
 pub type NetHackEDSchema = Schema<QueryRoot, MutationRoot, EmptySubscription>;
 
@@ -18,6 +21,8 @@ pub type NetHackEDSchema = Schema<QueryRoot, MutationRoot, EmptySubscription>;
 enum SessionRequest {
     Observation(oneshot::Sender<GameObservation>),
     AsciiMap(oneshot::Sender<String>),
+    /// The pack as `display_inventory` shows it.
+    Inventory(oneshot::Sender<Vec<InventoryRow>>),
     InspectTile {
         x: usize,
         y: usize,
@@ -98,6 +103,9 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             SessionRequest::Observation(respond) => {
                 let _ = respond.send(session.get_observation());
             }
+            SessionRequest::Inventory(respond) => {
+                let _ = respond.send(session.inventory_rows());
+            }
             SessionRequest::AsciiMap(respond) => {
                 let _ = respond.send(render_ascii_map(session.world()));
             }
@@ -176,43 +184,6 @@ pub struct PlayerStateGql {
 }
 
 #[derive(SimpleObject)]
-pub struct RoleEntryGql {
-    pub id: String,
-    pub name: String,
-    pub base_hp: u32,
-    pub ac: i32,
-    pub speed: u32,
-    pub default_alignment: String,
-    pub starting_items: Vec<String>,
-}
-
-#[derive(SimpleObject)]
-pub struct RaceEntryGql {
-    pub id: String,
-    pub name: String,
-}
-
-#[derive(SimpleObject)]
-pub struct BestiaryEntryGql {
-    pub name: String,
-    pub glyph: String,
-    pub base_hp: u32,
-    pub ac: i32,
-    pub speed: u32,
-    pub level: u32,
-}
-
-#[derive(SimpleObject)]
-pub struct ItemEntryGql {
-    pub name: String,
-    pub class: String,
-    pub weight: u32,
-    pub cost: u32,
-    pub is_container: bool,
-    pub is_bag_of_holding: bool,
-}
-
-#[derive(SimpleObject)]
 pub struct StepResultGql {
     pub success: bool,
     pub events: Vec<String>,
@@ -276,6 +247,18 @@ impl QueryRoot {
             .await
             .map_err(async_graphql::Error::new)?;
         Ok(serde_json::to_string_pretty(&obs).unwrap_or_default())
+    }
+
+    /// The pack by class, each object named as the hero sees it, with the
+    /// look of its glyph; no row names a kind the hero has not identified.
+    async fn inventory(
+        &self,
+        ctx: &Context<'_>,
+    ) -> async_graphql::Result<async_graphql::Json<Vec<InventoryRow>>> {
+        let state = ctx.data_unchecked::<AppState>();
+        let rows = state.actor.call(SessionRequest::Inventory).await;
+        rows.map(async_graphql::Json)
+            .map_err(async_graphql::Error::new)
     }
 
     /// Renders classic 80x21 ASCII dungeon map.

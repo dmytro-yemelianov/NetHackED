@@ -438,9 +438,9 @@ fn a_worn_ring_is_named_by_its_hand() {
     w.setworn(Some(id(&w, 4)), WornMask::W_RINGL);
     let s = session(w);
     let names: Vec<String> = s.inventory().into_iter().map(|c| c.name).collect();
-    assert_eq!(names[4], "ring of searching (on left hand)");
-    assert_eq!(names[2], "+3 small shield (being worn)");
-    assert_eq!(names[5], "ring of adornment");
+    assert_eq!(names[4], "an uncursed ring of searching (on left hand)");
+    assert_eq!(names[2], "an uncursed +3 small shield (being worn)");
+    assert_eq!(names[5], "an uncursed +0 ring of adornment");
 }
 
 #[test]
@@ -458,14 +458,14 @@ fn worn_armor_is_named_as_it_goes_on_and_comes_off() {
     };
     w.step_player_action(ActionAst::Wear(0));
     assert!(w.dressing().is_some(), "plate mail takes turns to put on");
-    assert_eq!(name(&w), "plate mail (being donned)");
+    assert_eq!(name(&w), "an uncursed +0 plate mail (being donned)");
     finish(&mut w);
-    assert_eq!(name(&w), "plate mail (being worn)");
+    assert_eq!(name(&w), "an uncursed +0 plate mail (being worn)");
     w.step_player_action(ActionAst::TakeOff(0));
     assert!(w.doffing(id(&w, 0)) && w.donning(id(&w, 0)));
-    assert_eq!(name(&w), "plate mail (being doffed)");
+    assert_eq!(name(&w), "an uncursed +0 plate mail (being doffed)");
     finish(&mut w);
-    assert_eq!(name(&w), "plate mail");
+    assert_eq!(name(&w), "an uncursed +0 plate mail");
 }
 
 #[test]
@@ -477,7 +477,7 @@ fn remove_offers_the_worn_accessories_as_doremring_does() {
     let mut s = session(w.clone());
     let p = ask(s.command(Command::Remove, &[]));
     assert_eq!(p.text, "What do you want to remove? [*]");
-    let shield = ('c', "+3 small shield (being worn)".to_string());
+    let shield = ('c', "an uncursed +3 small shield (being worn)".to_string());
     assert_eq!(offered(&p), [shield]);
     // Two worn rings: only they are suggested, each by its hand.
     let mut w = w;
@@ -486,10 +486,10 @@ fn remove_offers_the_worn_accessories_as_doremring_does() {
     let mut s = session(w);
     let p = ask(s.command(Command::Remove, &[]));
     assert_eq!(p.text, "What do you want to remove? [ef or ?*]");
-    let hand = |l, n: &str, h: &str| (l, format!("ring of {n} (on {h} hand)"));
+    let hand = |l, n: &str, h: &str| (l, format!("an uncursed {n} (on {h} hand)"));
     let rings = [
-        hand('e', "searching", "left"),
-        hand('f', "adornment", "right"),
+        hand('e', "ring of searching", "left"),
+        hand('f', "+0 ring of adornment", "right"),
     ];
     assert_eq!(offered(&p), rings);
 }

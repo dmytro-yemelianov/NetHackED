@@ -143,10 +143,13 @@ impl AgentSession {
 
     // C: end.c disclose, then really_done's end window and topten
     #[allow(clippy::result_large_err)]
-    pub(crate) fn disclose(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+    pub(crate) fn disclose(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let Some(mut end) = self.world().game_end().cloned() else {
             return Err(refuse(""));
         };
+        // C: really_done identifies the pack before `disclose` (each call
+        // replays the answers; naming it again changes nothing)
+        self.world_mut().identify_at_end(end.how);
         end.score = final_points(self.world(), &end);
         let loc = self.world().locale;
         let mut stopped = false;
@@ -195,7 +198,7 @@ impl AgentSession {
         let w = self.world();
         let q = |key, choices, page| Question { key, choices, page };
         let mut out = Vec::new();
-        let inventory = self.inventory_page();
+        let inventory = self.inventory_page(false);
         if !inventory.is_empty() {
             out.push(q('i', "ynq", inventory));
         }
@@ -215,13 +218,23 @@ impl AgentSession {
         out
     }
 
-    /// C `display_inventory` at the end: every carried item, lettered.
-    pub(crate) fn inventory_page(&self) -> Vec<String> {
-        let items = self.inventory();
-        items
+    /// C `display_inventory` at the end: the rows of the menu, the class
+    /// headings and each object as `a - doname`. `dump` is the dumplog's
+    /// shape (C `dump_add_menu`: " heading", "  a - object", a blank line).
+    pub(crate) fn inventory_page(&self, dump: bool) -> Vec<String> {
+        let rows = self.inventory_rows();
+        let (head, item) = if dump { (" ", "  ") } else { ("", "") };
+        let mut lines: Vec<String> = rows
             .iter()
-            .map(|i| format!("{} - {}", i.letter, i.name))
-            .collect()
+            .map(|r| match r.letter {
+                Some(letter) if !r.heading => format!("{item}{letter} - {}", r.text),
+                _ => format!("{head}{}", r.text),
+            })
+            .collect();
+        if dump && !lines.is_empty() {
+            lines.push(String::new());
+        }
+        lines
     }
 
     // C: topten.c topten (the new entry, t0)

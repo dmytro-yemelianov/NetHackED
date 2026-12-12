@@ -3,13 +3,16 @@
 //! `nethacked_i18n::objnam`'s, of the engine's view of the object.
 
 use nethacked_arena::ItemId;
-use nethacked_data::{item_skill_id, ItemKindId as K, WornMask};
-use nethacked_i18n::objnam;
+use nethacked_data::item_skill_id;
 use nethacked_i18n::Messages;
-use nethacked_sim::SimulationWorld;
+use nethacked_sim::{InvRow, InvView, SimulationWorld};
 use nethacked_types::{ItemClass, Skill};
+use serde::Serialize;
 
+use crate::command::{MenuItem, MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::filters::otyp;
+use crate::getobj::{carried_ids, Answers};
+use crate::session::AgentSession;
 
 /// An object for the stack questions: its name and count.
 pub(crate) struct Named {
@@ -53,52 +56,12 @@ pub(crate) fn is_ammo(w: &SimulationWorld, id: ItemId) -> bool {
         )
 }
 
-/// C `is_weptool`.
-fn is_weptool(w: &SimulationWorld, id: ItemId) -> bool {
-    class(w, id) == ItemClass::Tool && skill(w, id).is_some()
-}
-
 /// The name and count of `id` for the stack questions: C's `simpleonames`
 /// (objnam.c:2428), which never observes the object.
 pub(crate) fn obj_name(w: &SimulationWorld, id: ItemId) -> Named {
     Named {
         name: w.simpleonames(id),
         quan: w.arena.items.get(id).map_or(0, |i| i.quantity),
-    }
-}
-
-/// `doname`'s armor or accessory phrase (objnam.c:1382-1500), by class
-/// with a weapon-tool as a weapon: worn armor " (being doffed)" while it
-/// comes off, " (being donned)" while it goes on (C tests `doffing`
-/// first: `donning` holds for both), else " (being worn)"; an amulet or a
-/// worn tool (a blindfold, towel or lenses) " (being worn)"; a ring or the
-/// meat ring " (on left hand)". Not modelled: armor's " (embedded in your
-/// skin)" (uskin, M7), Glib's "; slippery" (no text yet) and a lit
-/// artifact's light (M7), and the hand of a form whose `body_part(HAND)`
-/// differs (M7).
-// C: objnam.c doname_base
-pub(crate) fn slot_suffix(w: &SimulationWorld, id: ItemId) -> &'static str {
-    let mask = w.owornmask(id);
-    let class = match is_weptool(w, id) {
-        true => ItemClass::Weapon,
-        false => class(w, id),
-    };
-    // C: the meat ring jumps to the ring case (`goto ring`)
-    let meat_ring = class == ItemClass::Food && otyp(w, id) == Some(K::MEAT_RING);
-    let ring = class == ItemClass::Ring || meat_ring;
-    let worn = Messages::being_worn(w.locale);
-    match class {
-        ItemClass::Amulet if mask.intersects(WornMask::W_AMUL) => worn,
-        ItemClass::Armor if mask.intersects(WornMask::W_ARMOR) => match () {
-            _ if w.doffing(id) => Messages::being_doffed(w.locale),
-            _ if w.donning(id) => Messages::being_donned(w.locale),
-            _ => worn,
-        },
-        ItemClass::Tool if mask.intersects(WornMask::W_TOOL | WornMask::W_SADDLE) => worn,
-        _ if ring && mask.intersects(WornMask::W_RING) => {
-            Messages::on_hand(mask.intersects(WornMask::W_RINGL), w.locale)
-        }
-        _ => "",
     }
 }
 
@@ -115,5 +78,99 @@ pub(crate) fn xprname(w: &SimulationWorld, id: ItemId, dot: bool) -> String {
 
 /// C `doname(obj)` of a carried `id`.
 pub(crate) fn doname(w: &SimulationWorld, id: ItemId) -> String {
-    objnam::doname(&w.obj_view(id), w.locale)
+    w.doname(id)
+}
+
+/// A row of the inventory as every client draws it: a class heading, or an
+/// object as the hero sees it. The object's kind is not in it: the glyph is
+/// the class symbol and colour of its look (C `object_glyph`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct InventoryRow {
+    /// Carried index, as `ActionAst` item actions take it; none for a heading.
+    pub index: Option<usize>,
+    /// The inventory letter; none for a heading.
+    pub letter: Option<char>,
+    /// The heading, or `doname`.
+    pub text: String,
+    pub heading: bool,
+    /// The class symbol of the object's look; none for a heading.
+    pub glyph: Option<char>,
+    /// The C colour index of its glyph.
+    pub color: u8,
+}
+
+impl AgentSession {
+    /// The rows of `display_inventory` with the class headings, as C shows
+    /// them; stores nothing (what the hero saw is stored by `Command::Inventory`).
+    /// Empty when nothing is carried.
+    pub fn inventory_rows(&self) -> Vec<InventoryRow> {
+        let w = self.world();
+        let pack = carried_ids(w);
+        match w.display_pickinv(None, None) {
+            InvView::Menu(rows) => rows.iter().map(|row| row_of(w, &pack, row)).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    // C: invent.c display_inventory (the menu is PICK_NONE: no answer picks
+    // a row, any answer ends it); what the hero saw is stored when it shows
+    #[allow(clippy::result_large_err)]
+    pub(crate) fn inventory_menu(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
+        if answers.take().is_some() {
+            return Ok(Plan::Show(Vec::new()));
+        }
+        match self.world_mut().display_inventory(None) {
+            InvView::Empty(line) | InvView::Line(line) => Ok(Plan::Tell(vec![line])),
+            InvView::Menu(rows) => {
+                let w = self.world();
+                let pack = carried_ids(w);
+                let items = rows.iter().map(|row| menu_item(&row_of(w, &pack, row)));
+                Err(Reply::Ask(Prompt {
+                    id: "display_inventory:inventory".into(),
+                    text: String::new(),
+                    kind: PromptKind::Menu {
+                        items: items.collect(),
+                        mode: MenuMode::None,
+                    },
+                }))
+            }
+        }
+    }
+}
+
+/// A menu line of an inventory row: a heading is shown and never picked.
+fn menu_item(row: &InventoryRow) -> MenuItem {
+    MenuItem {
+        text: row.text.clone(),
+        keys: row.letter.map(String::from).unwrap_or_default(),
+        heading: row.heading,
+    }
+}
+
+fn row_of(w: &SimulationWorld, pack: &[ItemId], row: &InvRow) -> InventoryRow {
+    match row {
+        InvRow::Heading(text) => InventoryRow {
+            index: None,
+            letter: None,
+            text: text.clone(),
+            heading: true,
+            glyph: None,
+            color: 0,
+        },
+        InvRow::Item {
+            id,
+            letter,
+            text,
+            color,
+        } => InventoryRow {
+            index: id.and_then(|id| pack.iter().position(|p| *p == id)),
+            letter: Some(*letter),
+            text: text.clone(),
+            heading: false,
+            glyph: id
+                .and_then(|id| w.arena.items.get(id))
+                .map(|i| i.class.symbol()),
+            color: *color,
+        },
+    }
 }

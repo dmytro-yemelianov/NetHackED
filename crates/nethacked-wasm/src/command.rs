@@ -70,10 +70,12 @@ pub(crate) fn action_args_for(
     action: &str,
     arg: Option<String>,
     player: Option<Coord>,
+    target: Option<(usize, usize)>,
 ) -> ActionArgs {
     let a = action.trim().to_lowercase();
     let mut args = ActionArgs {
         player,
+        target,
         ..ActionArgs::default()
     };
     if INDEX_ACTIONS.contains(&a.as_str()) {
@@ -255,7 +257,7 @@ mod tests {
             let mut s = wizard();
             s.session.set_dev(true);
             let q = format!(r#"{{"question":{{"kind":"{kind}","prompt":"Staged?","items":[0]}}}}"#);
-            let r = s.step("stage", Some(q));
+            let r = s.step("stage", Some(q), None, None);
             assert!(!r.contains("\"error\""), "{kind}: {r}");
             let q: Value = serde_json::from_str(&s.pending_question_json()).unwrap();
             assert_eq!(q["text"], "Staged?", "{kind}");
@@ -276,7 +278,7 @@ mod tests {
                 assert_eq!(s.pending_question_json(), "null", "{kind}: answered");
                 continue;
             }
-            let r = s.step("answer", Some(text.into()));
+            let r = s.step("answer", Some(text.into()), None, None);
             assert!(!r.contains("\"error\""), "{kind}: {r}");
             assert!(
                 r.contains("Staged?"),
@@ -297,7 +299,7 @@ mod tests {
                 "call_floor" => "odd",
                 _ => "0 odd",
             };
-            let r = s.step(name, Some(arg.into()));
+            let r = s.step(name, Some(arg.into()), None, None);
             assert!(!r.contains("\"error\""), "{name}: {r}");
         }
     }
@@ -313,16 +315,20 @@ mod tests {
         };
         let (dagger, shield) = (carried(&s)[1], carried(&s)[2]);
         let worn = |s: &WasmGameSession| s.session.world().owornmask(shield).0 != 0;
-        assert!(!s.step("takeoff", Some("2".into())).contains("error"));
+        assert!(!s
+            .step("takeoff", Some("2".into()), None, None)
+            .contains("error"));
         assert!(!worn(&s), "takeoff 2 takes the shield off");
-        s.step("wear", Some("2".into()));
+        s.step("wear", Some("2".into()), None, None);
         assert!(worn(&s), "wear 2 puts it on");
-        s.step("remove", Some("2".into()));
+        s.step("remove", Some("2".into()), None, None);
         assert!(!worn(&s), "remove 2 takes it off");
-        assert!(!s.step("quiver", Some("1".into())).contains("error"));
+        assert!(!s
+            .step("quiver", Some("1".into()), None, None)
+            .contains("error"));
         assert_eq!(s.session.world().uquiver(), Some(dagger), "quiver 1");
-        s.step("quiverempty", None);
-        s.step("quivercount", Some("1 1".into()));
+        s.step("quiverempty", None, None, None);
+        s.step("quivercount", Some("1 1".into()), None, None);
         assert!(s.session.world().uquiver().is_some(), "quivercount 1 1");
     }
 
@@ -367,7 +373,7 @@ mod tests {
 
     #[test]
     fn quivercount_carries_its_count_and_token_as_text() {
-        let args = action_args_for("quivercount", Some("2 {\"slot\":1}".into()), None);
+        let args = action_args_for("quivercount", Some("2 {\"slot\":1}".into()), None, None);
         assert_eq!(args.text.as_deref(), Some("2 {\"slot\":1}"));
         assert_eq!(args.index, None);
     }

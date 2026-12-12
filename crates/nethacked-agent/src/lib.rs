@@ -40,6 +40,8 @@ mod valuables;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod graphql;
+#[cfg(not(target_arch = "wasm32"))]
+mod graphql_types;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod netconfig;
@@ -64,6 +66,7 @@ pub use keymap::{
 };
 pub use mcp::{handle_mcp_request, run_mcp_server};
 pub use messages::{messages_for, pack_messages, MessageRing};
+pub use naming::InventoryRow;
 pub use observation::{ActorObservation, GameObservation, TileInspection};
 #[doc(hidden)]
 pub use question::reply_of as question_reply_for_test;

@@ -331,11 +331,10 @@ impl AgentSession {
                 let mut rows = Vec::new();
                 for i in &q.items {
                     let id = *pack.get(*i).ok_or_else(|| format!("no carried item {i}"))?;
-                    let rec = w.arena.items.get(id).ok_or("no such item")?;
                     rows.push(QuestionRow {
                         item: id,
                         letter: w.inv_letter(id),
-                        text: crate::command::item_line(w, id, rec),
+                        text: w.doname(id),
                     });
                 }
                 PendingQuestion::Identify {

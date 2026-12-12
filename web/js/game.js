@@ -417,7 +417,7 @@ function renderInventoryTable() {
   tbody.innerHTML = '';
 
   if (cachedInventory.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-dim);">Inventory is empty.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-dim);">Inventory is empty.</td></tr>';
     document.getElementById('invSelectedItemName').textContent = 'None';
     document.getElementById('invSelectedMeta').textContent = '';
     return;
@@ -430,15 +430,11 @@ function renderInventoryTable() {
   cachedInventory.forEach((item, idx) => {
     const tr = document.createElement('tr');
     tr.className = `inv-row ${idx === selectedInvIndex ? 'selected' : ''}`;
-    const bucClass = item.buc === 'Blessed' ? 'buc-blessed' : (item.buc === 'Cursed' ? 'buc-cursed' : 'buc-uncursed');
     const costStr = item.unpaid_cost !== null && item.unpaid_cost !== undefined ? `${item.unpaid_cost} zm (unpaid)` : '-';
     tr.innerHTML = `
       <td>${idx}</td>
       <td style="font-weight:bold;">${escapeHtml(item.name)}</td>
       <td>${escapeHtml(item.class)}</td>
-      <td class="${bucClass}">${escapeHtml(item.buc)}</td>
-      <td>${item.enchantment >= 0 ? '+' : ''}${item.enchantment}</td>
-      <td>${item.weight}</td>
       <td style="color:${item.unpaid_cost ? 'var(--text-yellow)' : 'var(--text-dim)'};">${costStr}</td>
     `;
     tr.addEventListener('click', () => {
@@ -459,7 +455,7 @@ function selectInvItem(idx) {
   const item = cachedInventory[idx];
   if (item) {
     document.getElementById('invSelectedItemName').textContent = item.name;
-    document.getElementById('invSelectedMeta').textContent = `Class: ${item.class} | BUC: ${item.buc} | Wt: ${item.weight}`;
+    document.getElementById('invSelectedMeta').textContent = `Class: ${item.class}`;
   } else {
     document.getElementById('invSelectedItemName').textContent = 'None';
     document.getElementById('invSelectedMeta').textContent = '';
@@ -602,7 +598,7 @@ function updateUi(lastObs) {
 
 function updateProgress(done, total) {
   const tb = document.getElementById('tournamentTableBody');
-  tb.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#d6a3ff;">Running seed ${Number(done)} of ${Number(total)}...</td></tr>`;
+  tb.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#d6a3ff;">Running seed ${Number(done)} of ${Number(total)}...</td></tr>`;
 }
 
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1130,7 +1126,7 @@ document.getElementById('btnRunTournament').addEventListener('click', async () =
   const container = document.getElementById('tournamentResultsContainer');
   const tbody = document.getElementById('tournamentTableBody');
   container.style.display = 'block';
-  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#d6a3ff;">Running 25 seeds x 2 roles per policy via WASM engine... Please wait...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#d6a3ff;">Running 25 seeds x 2 roles per policy via WASM engine... Please wait...</td></tr>';
 
   await new Promise(r => setTimeout(r, 50));
   {
@@ -1163,7 +1159,7 @@ document.getElementById('btnRunTournament').addEventListener('click', async () =
       }
     } catch (e) {
       console.error(e);
-      tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-red);">Error running tournament: ${escapeHtml(e.message)}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-red);">Error running tournament: ${escapeHtml(e.message)}</td></tr>`;
     } finally {
       if (run) { try { run.free(); } catch (_) {} }
       runBtn.disabled = false;

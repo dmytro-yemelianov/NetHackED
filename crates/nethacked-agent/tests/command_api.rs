@@ -4,8 +4,8 @@
 //! `zap_ok`; `win/tty/topl.c update_topl`; `lock.c:906`, `:1040`.
 
 use nethacked_agent::{
-    inventory_letter, messages_for, pack_messages, AgentSession, Answer, Command, PromptKind,
-    Reply, ZAP_ENERGY,
+    inventory_letter, messages_for, pack_messages, AgentSession, Answer, Command, MenuMode,
+    PromptKind, Reply, ZAP_ENERGY,
 };
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId};
@@ -105,7 +105,7 @@ fn zap_asks_for_the_wand() {
     assert_eq!(verb, "zap");
     assert_eq!((candidates.len(), all.len()), (1, 3));
     assert_eq!((candidates[0].letter, candidates[0].index), ('c', 2));
-    assert!(candidates[0].name.ends_with("wand of striking"));
+    assert_eq!(candidates[0].name, "a curved wand (0:6)");
     assert_eq!(all[0].letter, 'a');
     assert_eq!(json(&s), before);
     assert_eq!(s.world().scheduler.turn, turn);
@@ -219,14 +219,37 @@ fn commands_without_prompts_and_read_only_commands() {
         panic!("Search is done at once");
     };
     assert_eq!(events, expected);
-    let before = json(&s);
+    // C display_inventory: a menu that picks nothing; any answer ends it
+    let menu = ask(s.command(Command::Inventory, &[]));
+    assert_eq!(menu.id, "display_inventory:inventory");
+    let PromptKind::Menu { items, mode } = menu.kind else {
+        panic!("a menu");
+    };
+    assert_eq!(mode, MenuMode::None);
+    let rows: Vec<_> = items.iter().map(|i| (i.heading, i.keys.as_str())).collect();
+    assert_eq!(
+        rows,
+        [
+            (true, ""),
+            (false, "b"),
+            (true, ""),
+            (false, "a"),
+            (true, ""),
+            (false, "c")
+        ]
+        .map(|(h, k)| (h, k)),
+    );
     let Reply::Done {
         events, messages, ..
-    } = s.command(Command::Inventory, &[])
+    } = s.command(Command::Inventory, &[Answer::Cancel])
     else {
-        panic!("Inventory is done at once");
+        panic!("Inventory ends with its answer");
     };
     assert!(events.is_empty() && messages.is_empty());
+    // it stored what the hero saw (C `doname`); seeing it again changes nothing
+    let before = json(&s);
+    ask(s.command(Command::Inventory, &[]));
+    assert_eq!(json(&s), before);
     let Reply::Done { messages, .. } = s.command(Command::PrevMsg, &[]) else {
         panic!("PrevMsg is done at once");
     };
