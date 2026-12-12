@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 313 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1334 unported functions remain, with 2241 calls among them.
+- **Graph.** 1661 mechanics functions. 314 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1333 unported functions remain, with 2239 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (77, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2 and M3 plans (below): at most 7 functions and 741 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -43,7 +43,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| M4 Identification and items | 8 | 45 | 3757 | 38 | 102 | 2 | 6 | 0 |
+| M4 Identification and items | 8 | 44 | 3673 | 37 | 102 | 2 | 6 | 0 |
 | M5 Living monsters | 47 | 255 | 18259 | 605 | 732 | 28 | 8 | 11 |
 | M6 Dungeon breadth | 30 | 166 | 10170 | 430 | 225 | 15 | 0 | 15 |
 | M7 Content breadth | 66 | 361 | 27279 | 578 | 1586 | 49 | 15 | 2 |
@@ -54,7 +54,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 13 | 64 | 3949 | 69 | 265 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 31 | 141 | 6731 | 90 | 226 | 0 | 0 | 0 |
-| all | 255 | 1334 | 89724 | 2112 | 3886 | | | |
+| all | 255 | 1333 | 89640 | 2111 | 3886 | | | |
 
 ## Calls against the milestone order
 
@@ -66,7 +66,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M4 | M6 | 6 | 3 | 2 |
 | M4 | M7 | 3 | 2 | 2 |
 | M4 | M8 | 5 | 3 | 1 |
-| M4 | unassigned | 18 | 7 | 8 |
+| M4 | unassigned | 17 | 7 | 8 |
 | M5 | M6 | 13 | 10 | 3 |
 | M5 | M7 | 48 | 20 | 20 |
 | M5 | M8 | 2 | 2 | 2 |
@@ -80,12 +80,12 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M4 — Identification and items
 
-8 clusters, 45 functions, 3757 C lines, 38 draws, 102 messages.
+8 clusters, 44 functions, 3673 C lines, 37 draws, 102 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M4-01 | do_name.c: name_from_player, alreadynamed, do_mgivenname, do_oname, docallcmd, namefloorobj; o_init.c: rename_disco | 477 | 0 | 21 | file | flow-ui: #name (M-n); flow-ui: Name a monster / pet; flow-ui: Name an object / artifact naming; flow-ui: C / #call | M5-04, M5-19, M7-10, M8-01, U-11 |
-| M4-02 | o_init.c: randomize_gem_colors, shuffle, init_objects, choose_disco_sort, dodiscovered, doclassdisco | 534 | 5 | 5 | rows | flow-ui: known / knownclass; flow-ui: Discoveries list; objects-dungeon: Discoveries list () | M8-01, U-04 |
+| M4-02 | o_init.c: randomize_gem_colors, shuffle, choose_disco_sort, dodiscovered, doclassdisco | 450 | 4 | 5 | rows | flow-ui: known / knownclass; flow-ui: Discoveries list; objects-dungeon: Discoveries list () | M8-01, U-04 |
 | M4-03 | mkobj.c: mkobj_erosions, rndmonnum_adj, costly_alteration, rider_revival_time, start_glob_timeout, shrink_glob, rnd_treefruit_at | 320 | 10 | 5 | file | - | M5-21, M5-22, U-04 |
 | M4-04 | objnam.c: wizterrainwish, dbterrainmesg, readobjnam_postparse2 | 426 | 3 | 22 | file | - | M6-17, M7-52, U-05, U-13 |
 | M4-05 | mkobj.c: mkgold, mk_tt_object, peek_at_iced_corpse_age, obj_timer_checks, hornoplenty, pudding_merge_message | 235 | 5 | 11 | file | - | M5-20, U-01, U-03, U-04 |
