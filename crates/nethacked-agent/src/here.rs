@@ -1,6 +1,8 @@
 //! What lies under the hero: `:` and the check after a step (C `invent.c
 //! look_here`, `dfeature_at`; `pickup.c check_here`; `engrave.c
-//! read_engr_at`). They pass no time and change nothing but the ring.
+//! read_engr_at`). They pass no time. An object they name is observed, as C's
+//! `doname` observes it; what the hero sees as she walks, the top of each pile
+//! near her, the engine observes (`u_on_newpos`, `see_nearby_objects`).
 //!
 //! Gas clouds (`visible_region_at`) are not in the core, and the core keeps
 //! no "read" mark on engravings. A blind `:` passes no time here (C takes a

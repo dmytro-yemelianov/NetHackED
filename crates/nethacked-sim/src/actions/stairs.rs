@@ -56,9 +56,7 @@ impl SimulationWorld {
             return;
         }
         let pick = spots[self.rn2(spots.len() as u32) as usize];
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = pick;
-        }
+        self.u_on_newpos(pick);
         self.place_steed_with_hero();
     }
 

@@ -3,10 +3,13 @@
 //! A seen cell remembers its top object, else a seen trap, else its terrain
 //! (C `display.c` `_map_location`). Monsters are not remembered. The memory
 //! lives on the level, so it leaves and returns with it.
+//!
+//! What the hero sees up close, on the map or as she walks past it, she has
+//! observed (`map_object`, `see_nearby_objects`).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
-use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::{map_glyph, monster_color, ItemKindId as K, NO_COLOR};
 use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapState, TrapType};
@@ -18,6 +21,18 @@ use crate::SimulationWorld;
 /// `GENERIC`).
 const CLR_GRAY: u8 = 7;
 
+/// Whether what lies at `at` is seen up close from `here`: a small square
+/// with rounded corners.
+// C: `r` and `neardist` of display.c see_nearby_objects and map_object and of
+// objnam.c distant_name
+pub(crate) fn is_near(here: Coord, at: Coord) -> bool {
+    // not modelled: u.xray_range, 3 with the Eyes of the Overworld (M7)
+    const R: usize = 2;
+    const NEARDIST: usize = R * R * 2 - R;
+    let (dx, dy) = (at.x.abs_diff(here.x), at.y.abs_diff(here.y));
+    dx * dx + dy * dy <= NEARDIST
+}
+
 impl SimulationWorld {
     /// The glyph and C colour the hero remembers at `c`, if it has seen `c`.
     pub fn remembered_glyph(&self, c: Coord) -> Option<(char, u8)> {
@@ -28,6 +43,7 @@ impl SimulationWorld {
     // C: display.c _map_location
     pub fn update_memory(&mut self) {
         let (seen, _) = self.compute_perception();
+        self.specify_near_generics(&seen);
         let objects = self.floor_object_glyphs();
         for c in seen {
             let glyph = objects
@@ -42,19 +58,22 @@ impl SimulationWorld {
     /// The class symbol and colour of the top object of every floor pile.
     // C: display.c map_object
     pub fn floor_object_glyphs(&self) -> HashMap<Coord, (char, u8)> {
-        // the top one of a pile: the highest chain number, the later slot
-        // among equals
-        let mut tops: HashMap<Coord, (u64, &ItemRecord)> = HashMap::new();
-        for item in self.arena.items.values() {
+        let tops = self.floor_tops().into_iter();
+        tops.map(|(c, id)| (c, self.map_glyph_of(id).0)).collect()
+    }
+
+    /// The top object of every floor pile (C `vobj_at`): the highest chain
+    /// number, the later slot among equals.
+    fn floor_tops(&self) -> HashMap<Coord, ItemId> {
+        let mut tops: HashMap<Coord, (u64, ItemId)> = HashMap::new();
+        for (id, item) in &self.arena.items {
             if let ItemLocation::Floor(c) = item.location {
                 if tops.get(&c).is_none_or(|(link, _)| item.link >= *link) {
-                    tops.insert(c, (item.link, item));
+                    tops.insert(c, (item.link, id));
                 }
             }
         }
-        tops.into_iter()
-            .map(|(c, (_, item))| (c, self.object_glyph(item)))
-            .collect()
+        tops.into_iter().map(|(c, (_, id))| (c, id)).collect()
     }
 
     /// The class symbol and colour of an object, by this game's looks. A corpse
@@ -77,10 +96,10 @@ impl SimulationWorld {
         (item.class.symbol(), color)
     }
 
-    /// The class symbol and colour of an object in a list, which the hero has
-    /// seen if `dknown`: the generic object's while its look would give away
-    /// what she does not know. Not modelled: a statue's monster letter and a
-    /// hallucinated glyph; and the map (`map_object`) has no generic objects.
+    /// The class symbol and colour of an object that the hero has seen if
+    /// `dknown`: the generic object's while its look would give away what she
+    /// does not know. Not modelled: a statue's monster letter and a
+    /// hallucinated glyph.
     // C: display.h obj_to_glyph
     pub(crate) fn obj_to_glyph(&self, item: &ItemRecord, dknown: bool) -> (char, u8) {
         if !dknown && self.obj_is_generic(item) {
@@ -106,6 +125,60 @@ impl SimulationWorld {
             otyp.is_some_and(|o| (first.obj_index()..=last.obj_index()).contains(&o))
         };
         item.class == ItemClass::Potion || hidden.into_iter().any(within)
+    }
+
+    /// The symbol and colour the map has for the object `id` (C `map_object`),
+    /// and whether it is only "some potion".
+    // C: display.h glyph_is_generic_object of its obj_to_glyph
+    pub(crate) fn map_glyph_of(&self, id: ItemId) -> ((char, u8), bool) {
+        let item = &self.arena.items[id];
+        let glyph = self.obj_to_glyph(item, item.obj.dknown);
+        (glyph, !item.obj.dknown && self.obj_is_generic(item))
+    }
+
+    /// The top object of each pile near `here` whose look the hero has not
+    /// seen, in C's order: rows, then columns.
+    pub(crate) fn unseen_objects_near(&self, here: Coord) -> Vec<(Coord, ItemId)> {
+        let unseen = |id: ItemId| !self.arena.items[id].obj.dknown;
+        let tops = self.floor_tops().into_iter();
+        let mut near: Vec<_> = tops
+            .filter(|(c, id)| is_near(here, *c) && unseen(*id))
+            .collect();
+        near.sort_by_key(|(c, _)| (c.y, c.x));
+        near
+    }
+
+    /// The hero marks the top object of nearby piles as seen up close, and the
+    /// map shows what it showed as generic. `cansee` are the squares she saw
+    /// last. Its caller asks whether she sees at all.
+    // C: display.c see_nearby_objects
+    pub(crate) fn see_nearby_objects(&mut self, cansee: &HashSet<Coord>) {
+        for (c, id) in self.unseen_objects_near(self.hero_coord()) {
+            if !cansee.contains(&c) {
+                continue;
+            }
+            let (glyph, generic) = self.map_glyph_of(id);
+            self.observe_object(id);
+            if generic && self.remembered_glyph(c) == Some(glyph) {
+                let glyph = self.map_glyph_of(id).0;
+                self.level.memory.insert(c, glyph); // C newsym_force
+            }
+        }
+    }
+
+    /// Drawing the map observes a generic object that is near and in sight:
+    /// it becomes a specific one. Any other object waits for her next move
+    /// ([`Self::see_nearby_objects`]).
+    // C: part of `map_object` (display.c)
+    fn specify_near_generics(&mut self, cansee: &HashSet<Coord>) {
+        if !self.observes() {
+            return; // blind, C's `cansee` is false
+        }
+        for (c, id) in self.unseen_objects_near(self.hero_coord()) {
+            if cansee.contains(&c) && self.map_glyph_of(id).1 {
+                self.observe_object(id);
+            }
+        }
     }
 
     /// The symbol and colour of a seen trap at `c`.

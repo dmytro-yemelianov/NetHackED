@@ -32,12 +32,10 @@ impl SimulationWorld {
         hero_from: Coord,
         to: Coord,
     ) -> [GameEvent; 2] {
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = to;
-        }
         if let Some(m) = self.arena.actors.get_mut(other) {
             m.coord = hero_from;
         }
+        self.u_on_newpos(to);
         [
             GameEvent::ActorMoved {
                 actor: self.player_id,
@@ -130,9 +128,7 @@ impl SimulationWorld {
         to: Coord,
         move_cost: u32,
     ) -> Vec<GameEvent> {
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = to;
-        }
+        self.u_on_newpos(to);
         let mut events = vec![GameEvent::ActorMoved {
             actor: self.player_id,
             from,

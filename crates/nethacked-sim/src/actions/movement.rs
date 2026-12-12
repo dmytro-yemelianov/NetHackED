@@ -107,6 +107,7 @@ impl SimulationWorld {
             return (events, false);
         }
         if self.refuses_swap(&target, hero_from) {
+            self.u_on_newpos(hero_from); // C domove_core, back where she was
             events.push(GameEvent::LogMessage {
                 text: Messages::peaceful_wont_swap(&target.name, article, self.locale),
             });

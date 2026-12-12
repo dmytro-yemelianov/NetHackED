@@ -217,9 +217,7 @@ impl SimulationWorld {
                             let room_idx = (self.rng.next_u32() as usize) % self.level.rooms.len();
                             let new_c = self.level.rooms[room_idx].center();
                             let old_c = self.hero_coord();
-                            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                p.coord = new_c;
-                            }
+                            self.u_on_newpos(new_c);
                             self.materializes(old_c, new_c, &mut events);
                         }
                     } else if item.name.contains("curse") {

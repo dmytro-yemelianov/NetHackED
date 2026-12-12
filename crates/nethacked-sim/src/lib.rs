@@ -41,6 +41,7 @@ pub mod occupation;
 pub mod oracle;
 #[cfg(feature = "owner-runtime")]
 pub mod owner_persistence;
+mod pager;
 pub mod peace;
 mod pickup;
 mod placement;
