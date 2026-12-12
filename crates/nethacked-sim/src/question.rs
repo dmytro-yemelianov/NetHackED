@@ -15,7 +15,7 @@
 //! an answer gets the not-yet line.
 
 use nethacked_arena::ItemId;
-use nethacked_core::Reply;
+use nethacked_core::{ActionAst, Reply};
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
@@ -93,19 +93,41 @@ impl SimulationWorld {
         })
     }
 
-    /// The answer to the pending question. Nothing pending: the hero is not
-    /// being asked, and no time passes. The four arms say so until their
-    /// cards (K2, D3, Q2, D2) fill them.
+    /// The ordering rule of a pending question, ahead of any state change
+    /// of a step. C is blocked inside the question: nothing else is read,
+    /// no time passes and the monsters do not move.
+    ///
+    /// - A question is pending and the action is not its answer: refused, and
+    ///   the question is shown again.
+    /// - Nothing is pending and the action is an answer: nobody asked, and it
+    ///   says nothing.
+    ///
+    /// `Some(events)` is the whole step; `None` lets the action run.
+    pub(crate) fn refuse_while_pending(&mut self, action: &ActionAst) -> Option<Vec<GameEvent>> {
+        let answer = matches!(action, ActionAst::Answer(_));
+        match (self.pending_question(), answer) {
+            (Some(_), true) | (None, false) => None,
+            (None, true) => Some(Vec::new()),
+            (Some(view), false) => {
+                let events = vec![GameEvent::LogMessage { text: view.text }];
+                self.record_events(&events);
+                Some(events)
+            }
+        }
+    }
+
+    /// The answer to the pending question. The four arms say so until their
+    /// cards (K2, D3, Q2, D2) fill them; the question stays.
     pub(crate) fn handle_answer(&mut self, _reply: Reply) -> Vec<GameEvent> {
-        let not_yet = || GameEvent::LogMessage {
+        let not_yet = GameEvent::LogMessage {
             text: nethacked_i18n::Messages::not_yet(self.locale).into(),
         };
         match self.pending {
-            None => vec![not_yet()],
+            None => Vec::new(),
             Some(PendingQuestion::Lift { .. })
             | Some(PendingQuestion::Identify { .. })
             | Some(PendingQuestion::Wish { .. })
-            | Some(PendingQuestion::Call { .. }) => vec![not_yet()],
+            | Some(PendingQuestion::Call { .. }) => vec![not_yet],
         }
     }
 }

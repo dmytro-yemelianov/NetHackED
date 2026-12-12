@@ -1,8 +1,10 @@
 //! M4's seams for wave 2 (card X2): the hero's list in C's order, the
 //! pending question and the weld check's knowledge.
 use nethacked_arena::ItemLocation;
+use nethacked_core::Reply;
 use nethacked_data::{create_item_record, ItemKindId as K};
-use nethacked_sim::{ActionAst, Buc, SimulationWorld};
+use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionRow};
+use nethacked_sim::{ActionAst, Buc, Direction, GameEvent, SimulationWorld};
 
 fn world() -> SimulationWorld {
     SimulationWorld::new_with_seed(9)
@@ -79,5 +81,142 @@ fn an_action_index_is_an_index_into_invent() {
     assert_eq!(
         sim.arena.items[ids[0]].location,
         nethacked_arena::ItemLocation::CarriedBy(sim.player_id)
+    );
+}
+
+fn ask(sim: &mut SimulationWorld) {
+    let id = sim.arena.items_carried_by(sim.player_id)[0];
+    sim.pending = Some(PendingQuestion::Call {
+        item: id,
+        prompt: "Call a type:".into(),
+    });
+}
+
+fn clock(sim: &SimulationWorld) -> (u64, u32, nethacked_types::Coord, usize) {
+    (
+        sim.scheduler.turn,
+        sim.scheduler.hero_energy,
+        sim.hero_coord(),
+        sim.arena.actors.len(),
+    )
+}
+
+#[test]
+fn a_pending_question_stops_other_actions_and_time() {
+    let mut sim = world();
+    // a hostile next to the hero would act on any turn that passes
+    ask(&mut sim);
+    let view = sim.pending_question().unwrap();
+    assert_eq!(view.text, "Call a type:");
+    assert_eq!(view.kind, QuestionKind::Text);
+    let before = clock(&sim);
+    let rng = sim.rng.clone();
+    let monsters: Vec<_> = sim.arena.actors.iter().map(|(_, a)| a.coord).collect();
+    for action in [
+        ActionAst::Wait,
+        ActionAst::Search,
+        ActionAst::Drop(0),
+        ActionAst::Move(Direction::East),
+        ActionAst::Descend,
+    ] {
+        let events = sim.step_player_action(action.clone());
+        // the question is shown again
+        assert_eq!(
+            events,
+            vec![GameEvent::LogMessage {
+                text: "Call a type:".into()
+            }],
+            "{action:?}"
+        );
+        assert_eq!(clock(&sim), before, "{action:?}");
+    }
+    assert_eq!(rng, sim.rng, "no draw");
+    let now: Vec<_> = sim.arena.actors.iter().map(|(_, a)| a.coord).collect();
+    assert_eq!(monsters, now, "the monsters did not move");
+    // the answer is let through; its arm is not built yet and takes no time
+    let events = sim.step_player_action(ActionAst::Answer(Reply::Text("x".into())));
+    assert_eq!(events.len(), 1);
+    assert_eq!(clock(&sim), before);
+    assert!(sim.pending.is_some());
+}
+
+#[test]
+fn an_answer_with_no_question_takes_no_time() {
+    let mut sim = world();
+    assert!(sim.pending_question().is_none());
+    let before = clock(&sim);
+    let rng = sim.rng.clone();
+    for reply in [Reply::Yes, Reply::No, Reply::Quit, Reply::Text("a".into())] {
+        let events = sim.step_player_action(ActionAst::Answer(reply));
+        assert!(events.is_empty());
+        assert_eq!(clock(&sim), before);
+    }
+    assert_eq!(rng, sim.rng);
+}
+
+#[test]
+fn pending_question_round_trips_through_save() {
+    let mut sim = world();
+    let pack = sim.arena.items_carried_by(sim.player_id);
+    let rows: Vec<_> = pack
+        .iter()
+        .map(|id| QuestionRow {
+            item: *id,
+            letter: sim.inv_letter(*id),
+            text: sim.arena.items[*id].name.clone(),
+        })
+        .collect();
+    for pending in [
+        PendingQuestion::Lift {
+            item: pack[0],
+            count: 3,
+            prompt: "Continue?".into(),
+        },
+        PendingQuestion::Identify {
+            remaining: 2,
+            rows,
+            prompt: "What would you like to identify first?".into(),
+        },
+        PendingQuestion::Wish {
+            tries: 4,
+            prompt: "For what do you wish?".into(),
+        },
+        PendingQuestion::Call {
+            item: pack[1],
+            prompt: "Call it:".into(),
+        },
+    ] {
+        sim.pending = Some(pending);
+        let json = serde_json::to_string(&sim).unwrap();
+        let back: SimulationWorld = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.pending, sim.pending);
+        assert_eq!(back.pending_question(), sim.pending_question());
+    }
+    // a save from before the field has no question, and C's starting counts
+    let mut value = serde_json::to_value(world()).unwrap();
+    for key in ["pending", "lastinvnr", "pickup_encumbrance", "discosort"] {
+        value.as_object_mut().unwrap().remove(key);
+    }
+    let old: SimulationWorld = serde_json::from_value(value).unwrap();
+    assert!(old.pending.is_none());
+    assert_eq!(
+        (old.lastinvnr, old.pickup_encumbrance, old.discosort),
+        (51, 0, 'o')
+    );
+    // the menu's kinds
+    sim.pending = Some(PendingQuestion::Identify {
+        remaining: 1,
+        rows: Vec::new(),
+        prompt: "?".into(),
+    });
+    assert_eq!(sim.pending_question().unwrap().kind, QuestionKind::Menu);
+    sim.pending = Some(PendingQuestion::Lift {
+        item: pack[0],
+        count: 1,
+        prompt: "?".into(),
+    });
+    assert_eq!(
+        sim.pending_question().unwrap().kind,
+        QuestionKind::YesNoQuit
     );
 }
