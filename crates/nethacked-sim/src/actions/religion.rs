@@ -1,8 +1,8 @@
-use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::religion::{clamp_favor, consecrate_water, resolve_sacrifice};
 use nethacked_i18n::Messages;
-use nethacked_types::{Alignment, Buc, ItemClass, SacrificeResult, Tile};
+use nethacked_types::{Alignment, Buc, SacrificeResult, Tile};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -102,6 +102,32 @@ impl SimulationWorld {
         events
     }
 
+    /// The artifact a god gives (C `dosacrifice`, the gift of pray.c): its
+    /// base type through `mksobj(otyp, TRUE, FALSE)` (artifact.c `mk_artifact`),
+    /// then its name and history. The choice of the artifact, where it lands
+    /// and the prayer timeout are not modelled (M7).
+    fn bestow_gift(&mut self, artifact_name: &str) -> Option<ItemId> {
+        let rules = std::sync::Arc::clone(&self.ruleset);
+        let kind = rules.item(artifact_name)?.id?;
+        let art = rules.artifacts.iter().find(|a| a.item == kind)?;
+        let id = self.mksobj(art.base, true, false);
+        let (item, history) = (&mut self.arena.items[id], &mut self.arena.artifact_history);
+        rules.christen_artifact(item, art, history);
+        item.enchantment = item.enchantment.max(0);
+        item.proofed = true;
+        item.location = ItemLocation::CarriedBy(self.player_id);
+        if self.arena.items[id].buc == Buc::Cursed {
+            self.uncurse(id);
+        }
+        self.set_own_weight(id);
+        // a hero who sees learns the object and its type
+        if !self.hallucination() && !self.blind() {
+            self.observe_object(id);
+            self.makeknown(art.base);
+        }
+        Some(id)
+    }
+
     pub(crate) fn handle_sacrifice(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
         nethacked_core::conducts::record_altar_action(&mut self.conducts);
@@ -152,37 +178,7 @@ impl SimulationWorld {
                             });
                         }
                         SacrificeResult::DivineGift(artifact_name) => {
-                            self.arena.spawn_item(ItemRecord {
-                                definition: None,
-                                saved_monster_traits: None,
-                                artifact_id: self
-                                    .ruleset
-                                    .artifact_id_for_item(&artifact_name)
-                                    .map(str::to_owned),
-                                name: artifact_name.clone(),
-                                class: ItemClass::Weapon,
-                                weight: 30,
-                                buc: Buc::Blessed,
-                                is_container: false,
-                                is_bag_of_holding: false,
-                                enchantment: 2,
-                                erosion: 0,
-                                proofed: true,
-                                location: ItemLocation::CarriedBy(self.player_id),
-                                corpse_no_revive: false,
-                                corpse_species: None,
-                                is_ice_box: false,
-                                corpse_race: None,
-                                corpse_age: 0,
-                                rot_threshold: 50,
-                                recharged: 0,
-                                quantity: 1,
-                                poisoned: false,
-                                locked: false,
-                                trapped: false,
-                                trap_known: false,
-                                obj: Default::default(),
-                            });
+                            self.bestow_gift(&artifact_name);
                             events.push(GameEvent::LogMessage {
                                 text: Messages::divine_crowning(&artifact_name, self.locale),
                             });

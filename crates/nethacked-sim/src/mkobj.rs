@@ -250,21 +250,26 @@ impl SimulationWorld {
     // C: mkobj.c unknow_object
     pub fn unknow_object(&mut self, id: ItemId) {
         self.clear_dknown(id);
-        let otyp = self.otyp(id);
+        let uses_known = self.uses_known(id);
         let item = &mut self.arena.items[id];
-        // A pack's item has no oc_uses_known: every C weapon, armor and wand has it.
-        let uses_known = otyp.map_or(
-            matches!(
-                item.class,
-                ItemClass::Weapon | ItemClass::Armor | ItemClass::Wand
-            ),
-            |o| objclass_of(o).uses_known,
-        );
         item.trap_known = false;
         let obj = &mut item.obj;
         (obj.bknown, obj.rknown) = (false, false);
         (obj.cknown, obj.lknown) = (false, false);
         obj.known = !uses_known;
+    }
+
+    /// C `objects[otmp->otyp].oc_uses_known`. A pack's item has none: every
+    /// C weapon, armor and wand has it.
+    pub(crate) fn uses_known(&self, id: ItemId) -> bool {
+        let item = &self.arena.items[id];
+        self.otyp(id).map_or(
+            matches!(
+                item.class,
+                ItemClass::Weapon | ItemClass::Armor | ItemClass::Wand
+            ),
+            |o| objclass_of(o).uses_known,
+        )
     }
 
     /// C `noveltitle(&novidx)`: a novel's number and title; a draw either

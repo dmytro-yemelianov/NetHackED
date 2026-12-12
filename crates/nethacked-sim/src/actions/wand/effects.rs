@@ -108,6 +108,7 @@ pub(super) fn killed<E>(
         || def.is_some_and(|m| m.msound == MonsterSound::Guardian);
     let priest =
         def.is_some_and(|m| m.is_priest()) || defender.name.to_ascii_lowercase().contains("priest");
+    let mut quest_artifact = None;
     let limit = alignlim(clock.turn()?);
     let alignment = actors
         .actor(player)?
@@ -181,7 +182,9 @@ pub(super) fn killed<E>(
             "healer" => ItemKindId::ART_STAFF_OF_AESCULAPIUS,
             _ => ItemKindId::ART_ORB_OF_DETECTION,
         };
-        if let Some(item) = session.ruleset.create_item_record_by_id(
+        if objects.defers_kill_drops() {
+            quest_artifact = Some(artifact);
+        } else if let Some(item) = session.ruleset.create_item_record_by_id(
             artifact,
             ItemLocation::Floor(defender.coord),
             Buc::Blessed,
@@ -195,6 +198,14 @@ pub(super) fn killed<E>(
                 session.locale,
             ),
         });
+    }
+    if objects.defers_kill_drops() {
+        // the hero's world makes the nemesis's artifact and the corpse
+        // with `mksobj`, once the zap is over
+        return Ok(objects.defer_kill_drop(KillDrop {
+            defender,
+            artifact: quest_artifact,
+        })?);
     }
     let (ctx, monster_ctx) = birth_context(
         actors.actor(player)?.as_ref(),

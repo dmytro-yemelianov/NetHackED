@@ -132,6 +132,69 @@ impl SimulationWorld {
         id
     }
 
+    /// What a kill leaves where the monster stood: the corpse that C's
+    /// `make_corpse` (mon.c, its default and undead cases) makes through
+    /// `mkcorpstat`. `None` for a species that leaves none. Not modelled: the
+    /// special drops of dragons, unicorns, golems and the long worm, `oname`
+    /// of a given name, `bypass_obj`, burying, and `stackobj` (M5, K1).
+    pub(crate) fn make_corpse(&mut self, mtmp: &ActorRecord) -> Option<ItemId> {
+        let rules = std::sync::Arc::clone(&self.ruleset);
+        let def = rules.monster_for_actor(mtmp)?;
+        let mndx = rules.monsters.iter().position(|d| std::ptr::eq(d, def))?;
+        // a zombie, mummy or vampire leaves its living kind's corpse
+        let ptr = self.undead_to_corpse(mndx);
+        let undead = ptr != mndx;
+        if !undead && self.no_corpse(mndx) {
+            return None;
+        }
+        // C: `mtmp->female`, else male unless the species is neuter. A record
+        // of unknown sex (an old save) stays unknown.
+        let spe = match mtmp.sex {
+            Some(nethacked_arena::ActorSex::Female) => 1,
+            Some(nethacked_arena::ActorSex::Male) if !def.has_flag("neuter") => 2,
+            _ => 0,
+        };
+        let keep = undead || nethacked_data::corpses::keep_monster_traits(mtmp, def);
+        let flags = CorpstatFlags { init: true, spe };
+        let id = self.mkcorpstat(
+            K::CORPSE,
+            keep.then_some(mtmp),
+            Some(ptr),
+            Some(mtmp.coord),
+            flags,
+        );
+        // an unseen monster's corpse stays unseen
+        if self.blind() && !self.sensemon(mtmp) {
+            self.clear_dknown(id);
+        }
+        Some(id)
+    }
+
+    /// The quest artifact a dead nemesis drops. C's nemesis carries it from
+    /// its level (M7), so it takes no draw here.
+    pub(crate) fn drop_nemesis_artifact(&mut self, art: K, at: Coord) -> Option<ItemId> {
+        let record = self.ruleset.create_item_record_by_id(
+            art,
+            ItemLocation::Floor(at),
+            nethacked_types::Buc::Blessed,
+        )?;
+        if let Some(artifact) = &record.artifact_id {
+            self.arena.artifact_history.insert(artifact.clone());
+        }
+        let id = self.arena.spawn_item(record);
+        self.unknow_object(id);
+        Some(id)
+    }
+
+    /// A kill that a wand made, applied after the zap: the nemesis's
+    /// artifact, then the corpse.
+    pub(crate) fn leave_kill_drop(&mut self, drop: crate::actions::wand::ports::KillDrop) {
+        if let Some(art) = drop.artifact {
+            self.drop_nemesis_artifact(art, drop.defender.coord);
+        }
+        self.make_corpse(&drop.defender);
+    }
+
     /// The species its caller wants instead of the drawn one; a corpse that
     /// is or was special gets a new timer.
     // C: mkobj.c mkcorpstat

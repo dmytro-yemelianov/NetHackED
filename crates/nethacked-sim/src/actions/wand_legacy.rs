@@ -41,6 +41,9 @@ struct LegacyObjects<'a> {
     cached_billing: Vec<CachedBilling<'a>>,
     // [`ZapPreflight::shop`].
     shop: Option<(ActorId, bool)>,
+    /// What the zap's kills leave, for the world to make; `None` makes them
+    /// in the effect.
+    kill_drops: Option<&'a mut Vec<KillDrop>>,
 }
 impl ObjectFacts for LegacyObjects<'_> {
     fn carried(&self, actor: ActorId) -> Vec<ItemId> {
@@ -88,6 +91,14 @@ impl Objects for LegacyObjects<'_> {
             self.artifact_history.insert(id.clone());
         }
         self.items.insert(item)
+    }
+    fn defers_kill_drops(&self) -> bool {
+        self.kill_drops.is_some()
+    }
+    fn defer_kill_drop(&mut self, drop: KillDrop) {
+        if let Some(drops) = self.kill_drops.as_mut() {
+            drops.push(drop);
+        }
     }
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> bool {
         match target {
@@ -518,6 +529,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     ruleset: &Ruleset,
     locale: Locale,
     (branch, depth, level_difficulty): (BranchId, usize, i32),
+    kill_drops: Option<&mut Vec<KillDrop>>,
 ) -> wand::WandOutcome {
     let session = Session {
         ruleset,
@@ -537,6 +549,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
         unpaid,
         cached_billing,
         shop: preflight.shop,
+        kill_drops,
     };
     let mut actors = LegacyActors { actors, genocide };
     let mut clock = LegacyClock { scheduler, timers };
@@ -727,7 +740,8 @@ fn zap_world(
 ) -> wand::WandOutcome {
     let preflight = world_preflight(world);
     let difficulty = world.level_difficulty(world.current_branch, world.depth);
-    zap_working(
+    let mut kill_drops = Vec::new();
+    let outcome = zap_working(
         world.player_id,
         selection,
         dir,
@@ -772,7 +786,14 @@ fn zap_world(
         &world.ruleset,
         world.locale,
         (world.current_branch, world.depth, difficulty),
-    )
+        Some(&mut kill_drops),
+    );
+    // C makes a kill's corpse where the monster dies; here the zap is over
+    // first (not modelled: the draws of a later target of the same beam).
+    for drop in kill_drops {
+        world.leave_kill_drop(drop);
+    }
+    outcome
 }
 
 /// [`backfire_working`] over the World's disjoint fields (the legacy caller).

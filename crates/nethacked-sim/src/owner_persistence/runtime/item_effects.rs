@@ -1597,6 +1597,7 @@ fn execute_zap(
         &config.ruleset,
         sess.locale,
         (geo.branch, geo.depth),
+        None,
     );
     events.extend(zap_events);
     if refusal.is_some() {
