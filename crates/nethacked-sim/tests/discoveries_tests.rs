@@ -367,9 +367,15 @@ fn the_list_is_ukrainian_for_a_ukrainian_hero() {
     w.set_discosort('a');
     let list = texts(&w.dodiscovered());
     assert_eq!(list[0], "Відкриття, за абеткою в усіх класах разом");
-    assert!(list.contains(&"Унікальні речі або реліквії".to_string()));
+    let relics = [
+        "Унікальні речі або реліквії",
+        "  срібний дзвіночок",
+        "  книга заклять (папірусна)",
+        "Відкриті речі",
+    ];
+    assert_eq!(list[2..6], relics);
     assert!(
-        list.contains(&"  каблучка під назвою Alpha (engagement)".to_string()),
+        list.contains(&"  каблучка під назвою Alpha (заручальна)".to_string()),
         "{list:#?}"
     );
 }

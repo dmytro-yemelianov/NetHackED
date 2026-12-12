@@ -4,6 +4,7 @@
 use nethacked_types::generated::grammar::DISCO_ORDERS_DESCR;
 use nethacked_types::{ItemClass, Locale};
 
+use crate::objnam::look_text_uk;
 use crate::Messages;
 
 /// A row of `doclassdisco`'s class menu.
@@ -184,12 +185,13 @@ impl Messages {
     /// A relic by its look; C adds the word to the Book of the Dead's, whose
     /// look alone ("papyrus") does not say what it is.
     // C: part of `disco_fmt_uniq` (o_init.c)
-    pub fn relic_by_look(look: &str, book: bool, locale: Locale) -> String {
-        let look = crate::t_item(look, locale);
+    pub fn relic_by_look(look: &str, class: ItemClass, locale: Locale) -> String {
+        let book = class == ItemClass::Spellbook;
         match (book, locale) {
-            (false, _) => look,
+            (false, Locale::En) => look.into(),
             (true, Locale::En) => format!("{look} spellbook"),
-            (true, Locale::Uk) => format!("книга заклять ({look})"),
+            (false, Locale::Uk) => look_text_uk(class, look),
+            (true, Locale::Uk) => format!("книга заклять ({})", look_text_uk(class, look)),
         }
     }
 }
