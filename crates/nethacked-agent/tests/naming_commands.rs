@@ -9,7 +9,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, TraceEvent};
-use nethacked_sim::{Buc, Coord, SimulationWorld, Tile};
+use nethacked_sim::{Buc, Coord, SimulationWorld, Tile, WornMask};
 use nethacked_types::Locale;
 
 #[path = "support/object_menus.rs"]
@@ -537,6 +537,35 @@ fn the_inventory_by_type_filters_by_what_is_known() {
     }
     let nothing = said(session(hero()).command(Command::InventType, &[]));
     assert_eq!(nothing, ["You aren't carrying anything."]);
+}
+
+/// The same price in the menu of `A` and in the unpaid list of `I`.
+// C: objnam.c doname_base:1659, invent.c currency
+#[test]
+fn one_zorkmid_is_singular_in_both_lists() {
+    let mut w = hero();
+    let fedora = carry(&mut w, K::FEDORA);
+    let dagger = carry(&mut w, K::DAGGER);
+    w.setworn(Some(fedora), WornMask::W_ARMH);
+    w.set_uwep(Some(dagger));
+    w.unpaid_items.extend([(fedora, 1), (dagger, 4)]);
+    assert_eq!(w.get_unpaid_cost(fedora), Some(1));
+    let mut s = session(w);
+    let kinds = ask(s.command(Command::TakeOffAll, &[]));
+    let p = ask(s.command(Command::TakeOffAll, &[pick(&kinds, "a")]));
+    let row = |p: &Prompt, name: &str| {
+        let texts = texts(p).into_iter().map(String::from);
+        texts.filter(|t| t.contains(name)).collect::<Vec<_>>()
+    };
+    let worn = "a fedora (being worn) (unpaid, 1 zorkmid)";
+    assert_eq!(row(&p, "fedora"), [worn]);
+    assert!(row(&p, "dagger")[0].ends_with(" zorkmids)"));
+    let kinds = ask(s.command(Command::InventType, &[]));
+    let list = page(s.command(Command::InventType, &[pick(&kinds, "u")]));
+    assert!(
+        list.iter().any(|l| l.ends_with("     1 zorkmid")),
+        "{list:?}"
+    );
 }
 
 /// C `dounpaid`: one object is told, several fill a window.

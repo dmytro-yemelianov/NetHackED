@@ -27,6 +27,9 @@ pub(crate) const FALLBACK_ATTACK: Attack = Attack {
     d: 6,
 };
 
+mod kill_line;
+pub(crate) use kill_line::you_kill;
+
 impl SimulationWorld {
     /// Copy the player actor's `hp`/`max_hp` (the single source of truth for
     /// hero HP) into the hero's current form before damage resolution: the
@@ -204,9 +207,7 @@ impl SimulationWorld {
         if attacker_id == self.player_id {
             nethacked_core::conducts::record_kill(&mut self.conducts);
         }
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::killed(&defender.name, self.locale),
-        });
+        self.say_killed(attacker_id, &defender, events);
         self.record_monster_death(&defender);
         if defender_id != self.player_id {
             let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);

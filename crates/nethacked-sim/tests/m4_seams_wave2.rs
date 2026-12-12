@@ -203,6 +203,11 @@ fn pending_question_round_trips_through_save() {
             spent: 12,
             rest: None,
         },
+        PendingQuestion::Climb {
+            prompt: "Still climb?".into(),
+            seen: true,
+            spent: 12,
+        },
     ] {
         sim.pending = Some(pending);
         let json = serde_json::to_string(&sim).unwrap();

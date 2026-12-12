@@ -8,10 +8,10 @@
 //! action takes time and the monsters do not move
 //! ([`SimulationWorld::refuse_while_pending`]).
 //!
-//! The four variants are the questions of wave 2: `Lift` (K2, pickup.c
-//! `lift_object`), `Identify` (D3, invent.c `identify_pack`), `Wish` (Q2,
-//! zap.c `makewish`) and `Call` (D2, do_name.c `docall`). Each card builds its
-//! own variant with the text of its own i18n line and answers it.
+//! The questions: `Lift` (K2, pickup.c `lift_object`), `Identify` (D3,
+//! invent.c `identify_pack`), `Wish` (Q2, zap.c `makewish`), `Call` (D2,
+//! do_name.c `docall`) and `Climb` (do.c `doup`). Each card builds its own
+//! variant with the text of its own i18n line and answers it.
 //!
 //! A question may come after the command spent its energy. C asks before the
 //! monsters move, so the energy waits in the question (`spent`) and the
@@ -97,11 +97,22 @@ pub enum PendingQuestion {
         #[serde(default)]
         rest: Option<Vec<(ItemId, u32)>>,
     },
+    /// do.c `doup` on the first level, which a cursed potion of levitation
+    /// calls (potion.c `peffect_levitation`): climb out of the dungeon?
+    Climb {
+        prompt: String,
+        /// C `otmp->dknown`: she saw the potion, so the answer teaches its type.
+        seen: bool,
+        /// The energy of the command that asked.
+        spent: u32,
+    },
 }
 
 /// How a question is answered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum QuestionKind {
+    /// Yes or no (`y_n`: `yn_function` with "yn"); Escape is no.
+    YesNo,
     /// Yes, no or quit (`yn_function` with "ynq").
     YesNoQuit,
     /// A line of text (`getlin`).
@@ -129,6 +140,7 @@ impl SimulationWorld {
             }
             PendingQuestion::Wish { prompt, .. } => (prompt, QuestionKind::Text, Vec::new()),
             PendingQuestion::Call { prompt, .. } => (prompt, QuestionKind::Text, Vec::new()),
+            PendingQuestion::Climb { prompt, .. } => (prompt, QuestionKind::YesNo, Vec::new()),
         };
         Some(QuestionView {
             text: text.clone(),
@@ -164,7 +176,8 @@ impl SimulationWorld {
     /// since `energy_before` goes into the question, and no turn passes.
     pub(crate) fn hold_time_while_asked(&mut self, energy_before: u32) {
         let (Some(PendingQuestion::Call { spent, .. })
-        | Some(PendingQuestion::Identify { spent, .. })) = &mut self.pending
+        | Some(PendingQuestion::Identify { spent, .. })
+        | Some(PendingQuestion::Climb { spent, .. })) = &mut self.pending
         else {
             return;
         };
@@ -184,6 +197,7 @@ impl SimulationWorld {
             }
             Some(PendingQuestion::Call { .. }) => self.answer_call(reply),
             Some(PendingQuestion::Identify { .. }) => self.answer_identify(reply),
+            Some(PendingQuestion::Climb { .. }) => self.answer_climb(reply),
         }
     }
 }

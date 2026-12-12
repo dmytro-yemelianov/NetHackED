@@ -2,6 +2,7 @@
 //! disclose`, `insight.c`), the tombstone and summary (`rip.c`, `end.c
 //! really_done`) and the score list (`topten.c`). Owned by the agent lane.
 
+use crate::counts::{currency, uk_n};
 use crate::{makeplural, t_item, Locale, Messages};
 
 /// C `plur(n)`.
@@ -11,19 +12,6 @@ fn plur(n: i64) -> &'static str {
     } else {
         "s"
     }
-}
-
-/// `n` and the Ukrainian noun form for it (1, 2-4, 5+).
-fn uk_n(n: i64, one: &str, few: &str, many: &str) -> String {
-    let (m10, m100) = (n.abs() % 10, n.abs() % 100);
-    let word = if m10 == 1 && m100 != 11 {
-        one
-    } else if (2..=4).contains(&m10) && !(12..=14).contains(&m100) {
-        few
-    } else {
-        many
-    };
-    format!("{n} {word}")
 }
 
 /// C `hacklib.c ordin`: "st", "nd", "rd" or "th".
@@ -374,8 +362,9 @@ impl Messages {
                 format!("{count:8} {name} (worth {worth} zorkmids),")
             }
             Locale::Uk => format!(
-                "{count:8} шт. {} (вартістю {worth} золотих),",
-                t_item(name, locale)
+                "{count:8} шт. {} (вартістю {worth} {}),",
+                t_item(name, locale),
+                currency(worth, locale)
             ),
         }
     }

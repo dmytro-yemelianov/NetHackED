@@ -179,7 +179,7 @@ fn lethal_shared_prefix_matches_existing_death_helper_including_experience_quest
                 GameEvent::AttackLanded { lethal: true, .. }
             ));
             assert_eq!(
-                snapshot(&events[3..]),
+                snapshot(&events[2..]),
                 snapshot(&expected),
                 "{name}, peaceful={peaceful}"
             );

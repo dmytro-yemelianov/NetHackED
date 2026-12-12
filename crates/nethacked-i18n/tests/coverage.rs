@@ -1,5 +1,5 @@
 use nethacked_i18n::{
-    t, t_item, t_monster, Messages, ALL_KEYS, UK_IDENTICAL_KEYS, UK_IDENTICAL_NAMES,
+    poor_pet, t, t_item, t_monster, Messages, ALL_KEYS, UK_IDENTICAL_KEYS, UK_IDENTICAL_NAMES,
 };
 use nethacked_types::Locale;
 
@@ -193,6 +193,10 @@ fn command_api_texts_follow_c_and_are_translated() {
         pairs(|l| Messages::not_implemented(l).into()),
         pairs(|l| Messages::being_worn(l).into()),
         pairs(|l| Messages::unpaid_cost(10, l)),
+        pairs(|l| Messages::you_kill(true, &poor_pet("little dog", l), l)),
+        pairs(|l| Messages::is_killed(false, &poor_pet("little dog", l), l)),
+        pairs(|l| Messages::is_killed(true, "", l)),
+        pairs(|l| Messages::sad_feeling(l).into()),
     ];
     for (en_text, uk_text) in all {
         assert_ne!(en_text, uk_text);

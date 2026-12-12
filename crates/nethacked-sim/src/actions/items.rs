@@ -552,15 +552,6 @@ impl SimulationWorld {
                                         });
                                     }
                                     if self.arena.actors.get(target_id).is_some_and(|t| t.is_dead) {
-                                        let name = self
-                                            .arena
-                                            .actors
-                                            .get(target_id)
-                                            .map(|a| a.name.as_str())
-                                            .unwrap_or("The monster");
-                                        events.push(GameEvent::LogMessage {
-                                            text: format!("{name} is slain by magic!"),
-                                        });
                                         self.on_actor_killed(
                                             self.player_id,
                                             target_id,

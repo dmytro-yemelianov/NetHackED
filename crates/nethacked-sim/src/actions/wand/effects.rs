@@ -193,14 +193,14 @@ pub(super) fn killed<E>(
     };
     hero.record_kill()?;
     award_experience(&defender, hero, session)?;
-    events.push(GameEvent::LogMessage {
-        text: nethacked_i18n::Messages::killed(&defender.name, session.locale),
-    });
+    let def = session.ruleset.monster_for_actor(&defender);
+    let spotted = !session.unspotted.contains(&defender_id);
+    let text = crate::combat::you_kill(&defender, def, spotted, session.locale);
+    events.push(GameEvent::LogMessage { text });
     if defender_id == player {
         return Ok(());
     }
     let quest = nethacked_core::get_role_quest_config_or_default(hero.role_name()?);
-    let def = session.ruleset.monster_for_actor(&defender);
     let leader = defender.name.eq_ignore_ascii_case(quest.leader_name);
     let nemesis = defender.name.eq_ignore_ascii_case(quest.nemesis_name)
         || def.is_some_and(|m| m.msound == MonsterSound::Nemesis);

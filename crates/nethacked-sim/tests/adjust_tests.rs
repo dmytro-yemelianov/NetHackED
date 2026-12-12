@@ -421,6 +421,39 @@ fn the_prompt_offers_free_letters_and_what_merges() {
     assert_eq!(w.adjust_slot(ids[0], false, 'b'), AdjustSlot::Take);
 }
 
+// C: invent.c doorganize_core:5115, mergable:4442 (the part and its rest)
+#[test]
+fn a_part_is_offered_its_own_letter_only_if_it_merges_back() {
+    let offered = |kind, species: Option<&str>, lit| {
+        let mut w = hero();
+        let id = carry(&mut w, kind, 3);
+        let item = &mut w.arena.items[id];
+        let species = species.map(|s| CorpseSpecies::Vanilla(s.into()));
+        match kind {
+            K::CORPSE => item.corpse_species = species.clone(),
+            _ => item.obj.corpsenm = species.clone(),
+        }
+        item.obj.lamplit = lit;
+        let letters = [false, true].map(|split| w.adjust_letters(id, split));
+        assert_eq!(letters[0], "a-zA-Z", "the whole stack keeps its letter");
+        // the same letters once the part is there: Escape leaves two stacks
+        adjust(&mut w, 'a', '\x1b', Some(1));
+        let apart = w.invent().len() == 2;
+        assert_eq!(apart, letters[1] == "b-zA-Z", "{kind:?} {species:?}");
+        letters[1].clone()
+    };
+    for reviver in ["TROLL", "ICE_TROLL", "DEATH"] {
+        assert_eq!(offered(K::CORPSE, Some(reviver), false), "b-zA-Z");
+    }
+    assert_eq!(offered(K::CORPSE, Some("NEWT"), false), "a-zA-Z");
+    assert_eq!(offered(K::EGG, Some("CHICKATRICE"), false), "b-zA-Z");
+    assert_eq!(offered(K::EGG, None, false), "a-zA-Z");
+    // burning oil never merges, burning candles do
+    assert_eq!(offered(K::POT_OIL, None, true), "b-zA-Z");
+    assert_eq!(offered(K::POT_OIL, None, false), "a-zA-Z");
+    assert_eq!(offered(K::WAX_CANDLE, None, true), "a-zA-Z");
+}
+
 // C: invent.c assigninvlet (an object keeps its letter), addinv_core0
 #[test]
 fn a_letter_set_by_hand_survives_drop_and_pickup() {

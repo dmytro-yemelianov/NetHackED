@@ -6,7 +6,6 @@
 //! [`SimulationWorld::adjust_slot`]), and `ActionAst::Adjust` has both answers.
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{Adjusted, Messages};
 use nethacked_types::ItemClass;
 
@@ -94,8 +93,8 @@ impl SimulationWorld {
         let mut pack = self.invent();
         pack.retain(|otmp| *otmp != id && !self.mergable(*otmp, id));
         // the rest of a split stack is another object in C's pack, with the
-        // same letter; only eggs that will hatch do not merge with their rest
-        if split && self.otyp(id) == Some(K::EGG) && self.corpsenm(id).is_some() {
+        // same letter
+        if split && !self.part_mergable(id) {
             pack.push(id);
         }
         let used: Vec<char> = pack.iter().map(|otmp| self.inv_letter(*otmp)).collect();
@@ -324,10 +323,10 @@ impl SimulationWorld {
         self.arena.items[obj].location = ItemLocation::Limbo;
     }
 
-    /// The part `obj` goes back into the stack it was split from. Eggs that
-    /// will hatch do not merge: the part stays beside its stack with the same
-    /// letter, as C leaves it when the hero cancels. (C loses the part when
-    /// the pack is too full.)
+    /// The part `obj` goes back into the stack it was split from. One that
+    /// does not merge with it (eggs that will hatch, trolls' corpses) stays
+    /// beside it with the same letter, as C leaves it when the hero cancels.
+    /// (C loses the part when the pack is too full.)
     // C: invent.c doorganize_core
     fn rejoin_split(
         &mut self,

@@ -29,14 +29,28 @@ impl SimulationWorld {
     /// the pack takes in only one that left it the same way.
     // C: invent.c mergable
     pub fn mergable(&self, otmp: ItemId, obj: ItemId) -> bool {
+        // fail if already the same object
+        otmp != obj && self.same_stack(otmp, obj)
+    }
+
+    /// Whether a part split off `obj` would go back into its rest: C's
+    /// `mergable(rest, part)`. C `splitobj` copies the object, so before the
+    /// split the stack stands for both.
+    // C: part of mergable (invent.c)
+    pub(super) fn part_mergable(&self, obj: ItemId) -> bool {
+        self.same_stack(obj, obj)
+    }
+
+    /// `mergable` but for its first test, that the two are not one object.
+    // C: part of mergable (invent.c)
+    fn same_stack(&self, otmp: ItemId, obj: ItemId) -> bool {
         let (Some(a), Some(b)) = (self.arena.items.get(otmp), self.arena.items.get(obj)) else {
             return false;
         };
         let otyp = self.otyp(obj);
-        // fail if already the same object, if different types, if either is
-        // explicitly marked to prevent merge, or if not mergable in general
-        if otmp == obj
-            || self.otyp(otmp) != otyp
+        // fail if different types, if either is explicitly marked to prevent
+        // merge, or if not mergable in general
+        if self.otyp(otmp) != otyp
             || (otyp.is_none() && a.definition != b.definition)
             || a.name != b.name
             || (a.obj.nomerge || b.obj.nomerge)

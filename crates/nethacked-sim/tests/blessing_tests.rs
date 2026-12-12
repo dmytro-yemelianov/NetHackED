@@ -8,8 +8,8 @@ use nethacked_data::{
     create_monster_record, ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask,
 };
 use nethacked_sim::oracle::{self, Trace};
-use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Buc, Coord, ItemClass, Tile};
+use nethacked_sim::{ActionAst, EndHow, SimulationWorld};
+use nethacked_types::{BranchId, Buc, Coord, ItemClass, Tile};
 use rand::{rngs::StdRng, SeedableRng};
 
 #[path = "support/pack.rs"]
@@ -233,6 +233,92 @@ fn a_cursed_levitation_goes_up_the_stairs() {
         assert!(!said.contains(&HEAD.to_string()) && !said.contains(&PECULIAR.to_string()));
         assert_eq!(w.scheduler.turn, moves + 1); // one command
     }
+}
+
+/// The hero on the up stairs of the first level drinks a cursed levitation
+/// she has seen: C asks before she leaves for good.
+fn rise_from_the_first_level(set: impl Fn(&mut SimulationWorld)) -> (SimulationWorld, Vec<String>) {
+    let mut w = hero();
+    (w.depth, w.current_branch) = (1, BranchId::DungeonsOfDoom);
+    w.level.set_tile(HERE, Tile::Stairs { up: true });
+    let potion = carry(&mut w, K::POT_LEVITATION, 1, Buc::Cursed, true);
+    set(&mut w);
+    let said = quaff(&mut w, potion);
+    (w, said)
+}
+
+const NO_RETURN: &str = "Beware, there will be no return!  Still climb?";
+const ON_THE_STAIRS: &str = "You float gently to the stairs.";
+
+fn asked(w: &SimulationWorld) -> Option<String> {
+    w.pending_question().map(|q| q.text)
+}
+
+// C: do.c:1330 doup, potion.c peffect_levitation, dopotion
+#[test]
+fn a_cursed_levitation_asks_before_it_leaves_the_dungeon() {
+    for reply in [Reply::No, Reply::Quit] {
+        let (mut w, said) = rise_from_the_first_level(|_| {});
+        let moves = w.scheduler.turn;
+        assert_eq!(said, [FLOAT], "C says so before doup asks");
+        assert_eq!(asked(&w).as_deref(), Some(NO_RETURN));
+        assert!(w.game_end().is_none() && !w.oc_name_known(K::POT_LEVITATION));
+        // nothing else goes on, and an answer of another kind asks again
+        for other in [
+            ActionAst::Wait,
+            ActionAst::Answer(Reply::Text("y".into())),
+            ActionAst::Answer(Reply::Picks(vec![(0, 0)])),
+        ] {
+            assert_eq!(act(&mut w, other), [NO_RETURN]);
+            assert_eq!((asked(&w).is_some(), w.scheduler.turn), (true, moves));
+        }
+        // any answer but `y`: she stays, the potion is used up and known, and
+        // the command took its one move
+        let score = w.progress.urexp;
+        assert_eq!(act(&mut w, ActionAst::Answer(reply)), [ON_THE_STAIRS]);
+        assert!(w.game_end().is_none() && w.pending_question().is_none());
+        assert_eq!((w.depth, w.hero_coord()), (1, HERE));
+        assert!(w.invent().is_empty() && w.oc_name_known(K::POT_LEVITATION));
+        assert_eq!(w.progress.urexp, score + 10); // more_experienced(0, 10)
+        assert_eq!(w.scheduler.turn, moves + 1);
+    }
+    let (mut w, _) = rise_from_the_first_level(|_| {});
+    act(&mut w, ActionAst::Answer(Reply::Yes));
+    let end = w.game_end().expect("she left");
+    assert_eq!((end.how, end.depth), (EndHow::Escaped, 1));
+    assert!(!w.oc_name_known(K::POT_LEVITATION)); // C done() does not come back
+}
+
+// C: do.c doup, potion.c peffect_levitation
+#[test]
+fn the_question_of_the_stairs_comes_after_the_load_and_only_on_the_first_level() {
+    // she levitates already: no line, and no peculiar feeling after a no
+    let floats = |w: &mut SimulationWorld| w.set_itimeout(Prop::Levitation, 50);
+    let (mut w, said) = rise_from_the_first_level(floats);
+    assert!(said.is_empty() && asked(&w).is_some());
+    assert!(act(&mut w, ActionAst::Answer(Reply::No)).is_empty());
+    assert!(w.oc_name_known(K::POT_LEVITATION) && w.levitation());
+    // do.c:1324: the load is looked at first
+    let load = |w: &mut SimulationWorld| {
+        let rock = carry(w, K::ROCK, 1, Buc::Uncursed, true);
+        w.arena.items[rock].weight = 1600; // more than Burdened
+    };
+    let (w, said) = rise_from_the_first_level(load);
+    let heavy = "Your load is too heavy to climb the stairs.";
+    assert!(said.contains(&heavy.to_string()), "{said:?}");
+    assert!(asked(&w).is_none() && w.oc_name_known(K::POT_LEVITATION));
+    // a potion she never saw stays unknown
+    let unseen = |w: &mut SimulationWorld| {
+        let id = w.invent()[0];
+        w.arena.items[id].obj.dknown = false;
+    };
+    let (mut w, _) = rise_from_the_first_level(unseen);
+    act(&mut w, ActionAst::Answer(Reply::No));
+    assert!(!w.oc_name_known(K::POT_LEVITATION));
+    // the first level of a branch leads back to the dungeon
+    let (w, _) = rise_from_the_first_level(|w| w.current_branch = BranchId::GnomishMines);
+    assert!(asked(&w).is_none() && w.current_branch == BranchId::DungeonsOfDoom);
+    assert!(w.game_end().is_none());
 }
 
 // C: potion.c peffect_levitation

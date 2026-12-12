@@ -768,11 +768,11 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
     );
     let hits = Messages::missile_hits(arrow, None, "the jackal", ".", en);
     assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
-    let killed = Messages::killed("jackal", en);
-    assert_eq!(
-        messages_for(&[hit(true), log(killed.clone())], en),
-        [killed]
-    );
+    for (destroy, who) in [(false, "the jackal"), (true, "it")] {
+        let killed = Messages::you_kill(destroy, who, en);
+        let events = [hit(true), log(killed.clone())];
+        assert_eq!(messages_for(&events, en), [killed]);
+    }
     // A proper name has no "The" (GR1-1): still one line, hit or miss.
     let mut sting = ObjView::plain("long sword", 1);
     (sting.artifact, sting.identified) = (true, true);

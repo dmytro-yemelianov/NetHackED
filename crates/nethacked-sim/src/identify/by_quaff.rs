@@ -4,6 +4,7 @@
 
 use nethacked_arena::ItemRecord;
 use nethacked_core::ac::ArmorSlot;
+use nethacked_core::Reply;
 use nethacked_data::{props::intrinsic::I_SPECIAL, ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Buc, Tile};
@@ -11,6 +12,7 @@ use nethacked_types::{BranchId, Buc, Tile};
 use crate::attributes::Attr;
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::question::PendingQuestion;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What an effect that does not show left C's `dopotion` with.
@@ -22,6 +24,8 @@ pub(super) enum Quaffed {
     Unknown,
     /// The line gives the type away.
     Shown,
+    /// C is still inside the effect's question: the answer does the rest.
+    Asked,
 }
 
 impl SimulationWorld {
@@ -40,7 +44,7 @@ impl SimulationWorld {
             // peffect_blindness (M7)
             K::POT_HALLUCINATION | K::POT_CONFUSION | K::POT_BLINDNESS => return Quaffed::Nothing,
             K::POT_INVISIBILITY => return self.peffect_invisibility(cursed, events),
-            K::POT_LEVITATION => return self.peffect_levitation(otmp.buc, events),
+            K::POT_LEVITATION => return self.peffect_levitation(otmp, events),
             K::POT_MONSTER_DETECTION => return self.peffect_monster_detection(otmp, events),
             K::POT_OBJECT_DETECTION => return self.peffect_object_detection(otmp, events),
             K::POT_WATER if otmp.buc == Buc::Uncursed => {
@@ -93,7 +97,7 @@ impl SimulationWorld {
     /// Levitation: the hero floats for a while, the longer the better the
     /// potion; a cursed one lifts her to the ceiling and lets her down.
     // C: potion.c peffect_levitation
-    fn peffect_levitation(&mut self, buc: Buc, events: &mut Vec<GameEvent>) -> Quaffed {
+    fn peffect_levitation(&mut self, otmp: &ItemRecord, events: &mut Vec<GameEvent>) -> Quaffed {
         let blocked = self.uprop(Prop::Levitation).blocked != 0;
         // already levitating, or can't levitate
         let mut quaffed = Quaffed::Nothing;
@@ -104,11 +108,15 @@ impl SimulationWorld {
             self.float_up(events);
             quaffed = Quaffed::Shown;
         }
-        match buc {
+        match otmp.buc {
             Buc::Cursed => {
                 self.clear_intrinsic(Prop::Levitation, I_SPECIAL); // can't descend upon demand
-                if !blocked && self.rise_to_the_ceiling(events) {
-                    quaffed = Quaffed::Shown; // not nothing after all
+                if !blocked {
+                    let rose = self.rise_to_the_ceiling(otmp.obj.dknown, events);
+                    quaffed = rose.unwrap_or(quaffed); // not nothing after all
+                }
+                if quaffed == Quaffed::Asked {
+                    return quaffed;
                 }
             }
             Buc::Blessed => {
@@ -128,21 +136,18 @@ impl SimulationWorld {
     }
 
     /// The cursed potion takes the hero up the stairs she is on, or bumps her
-    /// head. False where the level has no ceiling.
+    /// head. `None` where the level has no ceiling. `seen` is the potion's
+    /// `dknown`.
     // C: potion.c peffect_levitation
-    fn rise_to_the_ceiling(&mut self, events: &mut Vec<GameEvent>) -> bool {
+    fn rise_to_the_ceiling(&mut self, seen: bool, events: &mut Vec<GameEvent>) -> Option<Quaffed> {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here);
         if let Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. } = tile {
-            // C doup(); the potion takes the time, not the stairs
-            let energy = self.scheduler.hero_energy;
-            events.extend(self.handle_ascend());
-            self.scheduler.hero_energy = energy;
-            return true;
+            return Some(self.doup_by_potion(&tile.clone(), seen, events));
         }
         // C has_ceiling; not modelled: the Plane of Earth, which has one (M6)
         if self.current_branch == BranchId::AstralPlane {
-            return false;
+            return None;
         }
         let sides = match self.worn_in(ArmorSlot::Helmet) {
             None => 10,
@@ -154,7 +159,67 @@ impl SimulationWorld {
         say(events, &line);
         let dmg = maybe_half_phys(dmg, self.half_physical_damage());
         self.losehp(dmg, Killer::by("colliding with the ceiling"), events);
-        true
+        Some(Quaffed::Shown)
+    }
+
+    /// The stairs under a cursed potion. On the first level they lead out of
+    /// the dungeon for good, and C asks, once the load lets her climb.
+    /// [`Self::answer_climb`] goes on from there. The potion takes the time,
+    /// not the stairs.
+    // C: do.c doup
+    fn doup_by_potion(&mut self, tile: &Tile, seen: bool, events: &mut Vec<GameEvent>) -> Quaffed {
+        let energy = self.scheduler.hero_energy;
+        // C ledger_no(&u.uz) == 1
+        let first = self.depth == 1 && self.current_branch == BranchId::DungeonsOfDoom;
+        let mut quaffed = Quaffed::Shown;
+        if !first {
+            events.extend(self.handle_ascend());
+        } else if !self.doup_too_heavy(tile, events) {
+            self.pending = Some(PendingQuestion::Climb {
+                prompt: Messages::no_return(self.locale).into(),
+                seen,
+                spent: 0,
+            });
+            quaffed = Quaffed::Asked;
+        }
+        self.scheduler.hero_energy = energy;
+        quaffed
+    }
+
+    /// The answer to the question on the first level's stairs: `y` takes her
+    /// out of the dungeon, any other leaves her on the level. Then the rest of
+    /// the potion, which has shown itself either way.
+    // C: do.c doup; potion.c peffect_levitation, dopotion
+    pub(crate) fn answer_climb(&mut self, reply: Reply) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        let Some(PendingQuestion::Climb {
+            prompt,
+            seen,
+            spent,
+        }) = self.pending.take()
+        else {
+            return events;
+        };
+        if matches!(reply, Reply::Text(_) | Reply::Picks(_)) {
+            // C yn_function waits for one of its answers
+            say(&mut events, &prompt);
+            self.pending = Some(PendingQuestion::Climb {
+                prompt,
+                seen,
+                spent,
+            });
+            return events;
+        }
+        if reply == Reply::Yes {
+            // not modelled: next_to_u, a pet on a leash (M5)
+            events.extend(self.handle_ascend());
+        }
+        if self.ending.game.is_none() {
+            self.float_vs_flight(); // levitating blocks flying
+            self.potion_shown(Some(K::POT_LEVITATION).filter(|_| seen));
+            self.scheduler.hero_act(spent);
+        }
+        events
     }
 
     /// `peffect_acid`: it burns, and cures stoning. The type stays unknown:

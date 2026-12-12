@@ -5,6 +5,7 @@ use nethacked_types::{Locale, Skill};
 use crate::Messages;
 
 mod gold;
+mod kill;
 mod objnam;
 mod skip;
 mod throw;
@@ -12,6 +13,7 @@ mod unseen;
 mod wield;
 
 pub use gold::GoldThanks;
+pub use kill::poor_pet;
 pub use throw::{mon_nam, BreakLine, TossUpHead};
 pub use unseen::unseen_monster;
 

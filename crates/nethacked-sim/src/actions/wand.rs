@@ -469,11 +469,6 @@ pub fn try_zap_with_survivor<E>(
                         }
                     }
                     if actors.actor(target_id)?.is_some_and(|t| t.is_dead) {
-                        let name = actors
-                            .actor(target_id)?
-                            .map(|a| a.name)
-                            .unwrap_or_else(|| "The monster".into());
-                        events.extend(message(format!("{name} is destroyed by the wand beam!")));
                         effects::killed(
                             player_id,
                             target_id,
