@@ -1,0 +1,52 @@
+// The engine's pending question, as the developer page answers it. Pure
+// decisions only: the dialog and the session calls live in game.js.
+// A question is `{ text, kind: 'YesNo'|'YesNoQuit'|'Text'|'Menu', rows }`
+// (session.pendingQuestionJson()); an answer is `{ act, arg }` for doAction.
+
+export const QUIT = { act: 'answer_quit', arg: null };
+
+const say = (arg) => ({ act: 'answer', arg });
+
+// A key pressed in the dialog: the answer it gives, or null when it is none.
+// A menu row is toggled by its letter, not answered: see `rowOfKey`.
+export function keyAnswer(q, key) {
+  if (key === 'Escape') return QUIT;
+  if (q.kind !== 'YesNo' && q.kind !== 'YesNoQuit') return null;
+  const k = String(key).toLowerCase();
+  if (k === 'y' || k === 'n') return say(k);
+  if (k === 'q' && q.kind === 'YesNoQuit') return say('q');
+  return null;
+}
+
+// The position of the menu row an engine letter names, or -1.
+export function rowOfKey(q, key) {
+  if (q.kind !== 'Menu') return -1;
+  return q.rows.findIndex((r) => r.letter === key);
+}
+
+// Ticked rows (positions, from 0) to the `answer` text. None ticked: quit.
+export function menuAnswer(ticked) {
+  const rows = [...new Set(ticked)].sort((a, b) => a - b);
+  return rows.length ? say(rows.join(' ')) : QUIT;
+}
+
+// A line typed in a text question, as it is. A blank line is an answer (the
+// engine reads it as an empty line, C getlin), not Escape: only Escape quits.
+export function lineAnswer(line) {
+  return say(line);
+}
+
+// The arena's answer (the Rust bots, bot_step.rs): yes to yes/no/quit, no to
+// a plain yes/no, quit to a line or a menu.
+export function botAnswer(q) {
+  if (q.kind === 'YesNoQuit') return say('y');
+  if (q.kind === 'YesNo') return say('n');
+  return QUIT;
+}
+
+// The page's own words; the question's text comes from the engine.
+export const WORDS = {
+  en: { header: 'The game asks', yes: 'Yes', no: 'No', quit: 'Quit', ok: 'OK', close: 'Close' },
+  uk: { header: 'Гра питає', yes: 'Так', no: 'Ні', quit: 'Вийти', ok: 'Гаразд', close: 'Закрити' },
+};
+export const words = (locale) => WORDS[locale] ?? WORDS.en;

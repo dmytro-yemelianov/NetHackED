@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 408 | 215 |
+| all | 5099 | 1661 | 408 | 216 |
 
 ## By area
 
@@ -20,7 +20,7 @@ Referenced is not the same as ported exactly.
 | interface | 1620 | 233 | 38 | 20 |
 | items | 1303 | 541 | 204 | 115 |
 | levelgen | 586 | 122 | 6 | 3 |
-| monsters | 462 | 184 | 25 | 14 |
+| monsters | 462 | 184 | 25 | 15 |
 | world | 648 | 322 | 53 | 32 |
 
 ## By file
@@ -131,7 +131,7 @@ Referenced is not the same as ported exactly.
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
 | spell.c | items | 43 | 20 | 6 | 5 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
-| steal.c | monsters | 16 | 12 | 4 | 2 |
+| steal.c | monsters | 16 | 12 | 4 | 3 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |

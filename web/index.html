@@ -312,6 +312,17 @@
     </div>
   </dialog>
 
+  <!-- The engine's question (yes/no, a line, a menu) -->
+  <dialog id="questionDialog" style="max-width: 560px; width: 90vw;">
+    <div class="dialog-header">
+      <h2 id="lblQuestionHeader">The game asks</h2>
+      <button id="btnCloseQuestion" aria-label="Close" style="padding:0.2rem 0.5rem;">✕</button>
+    </div>
+    <p id="questionText" style="margin-bottom:0.8rem;"></p>
+    <div id="questionBody"></div>
+    <div class="dialog-footer" id="questionFooter"></div>
+  </dialog>
+
   <script type="module" src="js/game.js"></script>
 </body>
 </html>
