@@ -47,7 +47,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | A4 | agent | Sonnet | done | f523fd1 | pending-question wiring in every frontend, after X2's commit |
 | O5 | oracle | Sonnet | done | e7b4bb4 | F66, F67 and F69 reproduced in C 5.0 and unchanged upstream; three reports drafted, none sent |
 | X3 | sim | Sonnet | done | 22483a2 | batch Creation sites; after X2 |
-| X4 | sim | Sonnet | running | 28398f1 | F72: the order of a pile, a container and the `#` letters, newest first; merged, its report is due |
+| X4 | sim | Sonnet | done | 28398f1 | F72: a pile, a container and the `#` letters are listed newest first; two logged runs moved, cause shown |
 | K1 | stacks | Opus | done | 906a77a | batch Stacks (K1→K2→K3); after X2 |
 | K2 | stacks | Opus | done | 0698a86 | batch Stacks |
 | K3 | stacks | Opus | done | 1f4eeee | batch Stacks |
@@ -59,6 +59,8 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | D3 | ident | Opus | running | d0a6cb6 | batch Lists; merge and check-all left |
 | V1 | invent | Opus | done | c226e6d | batch Invent (V1→V2); after K1's commit |
 | V2 | invent | Opus | done | a3ce24f | batch Invent |
+| GR2-a | wish | Opus | running |  | batch Repair; GR2-1, 2, 3, 4, 12 |
+| GR2-b | stacks | Opus | running |  | batch Repair; GR2-5 to 11, 13 |
 | Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
 | P3 |  | orchestrator | done |  | wave 3 tasks in the plan; GR2 corrects them |
 | A1 | agent | Opus | running |  | batch Commands |
