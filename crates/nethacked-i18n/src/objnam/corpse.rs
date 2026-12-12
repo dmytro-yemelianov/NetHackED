@@ -175,6 +175,11 @@ pub fn minimal_xname(o: &ObjView, locale: Locale) -> String {
             uname: None,
             // no true name while the look is not known
             name_known: o.nn() && o.is_dknown(),
+            // C's `cg.zeroobj` is not `globby`: no size word
+            kind: match t.kind {
+                ObjKind::Glob => ObjKind::Plain,
+                kind => kind,
+            },
             ..t.clone()
         },
         dknown: o.is_dknown(),

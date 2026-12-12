@@ -247,6 +247,24 @@ fn minimal_name_is_the_object_at_a_glance() {
     assert_eq!(sim.minimal_xname(newt), "corpse");
 }
 
+// C: objnam.c:1057 `bareobj = cg.zeroobj`, and no line copies `globby`, which
+// xname_flags (:783) asks for before it gives the size.
+#[test]
+fn minimal_name_of_a_glob_has_no_size() {
+    let mut sim = world();
+    let glob = known(&mut sim, K::GLOB_OF_GRAY_OOZE);
+    sim.arena.items[glob].weight = 600;
+    assert_eq!(sim.xname_observe(glob), "very large glob of gray ooze");
+    assert_eq!(sim.minimal_xname(glob), "glob of gray ooze");
+    assert_eq!(sim.simpleonames(glob), "glob of gray ooze");
+    assert_eq!(sim.ansimpleoname(glob), "a glob of gray ooze");
+    assert_eq!(sim.ysimple_name(glob), "your glob of gray ooze");
+    sim.locale = Locale::Uk;
+    let uk = sim.minimal_xname(glob);
+    sim.arena.items[glob].weight = 20;
+    assert_eq!(sim.minimal_xname(glob), uk, "one name for every size");
+}
+
 #[test]
 fn a_volley_counts_its_missiles() {
     let mut sim = world();
