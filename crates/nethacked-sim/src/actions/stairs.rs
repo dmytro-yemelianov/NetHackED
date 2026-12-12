@@ -287,6 +287,67 @@ impl SimulationWorld {
         }
     }
 
+    /// Puts a cached level back: its monsters and objects get new handles, and
+    /// every reference, bill and object timer follows them.
+    fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
+        self.level = stored.level;
+
+        // slotmap 1.1.1 serializes slots/versions but rebuilds its private
+        // freelist on deserialize (basic.rs:1357-1397). Normalize both live
+        // allocators to that same order before reminting cached handles,
+        // so a mid-cache save cannot change subsequent IDs or events.
+        // Existing occupied handles, records and slot versions are intact.
+        self.arena.actors = serde_json::from_value(
+            serde_json::to_value(&self.arena.actors).expect("actor arena serializes"),
+        )
+        .expect("serialized actor arena restores");
+        self.arena.items = serde_json::from_value(
+            serde_json::to_value(&self.arena.items).expect("item arena serializes"),
+        )
+        .expect("serialized item arena restores");
+
+        let mut actor_map = std::collections::HashMap::new();
+        for (old, m) in stored.monsters {
+            actor_map.insert(old, self.arena.spawn_actor(m));
+        }
+        let mut item_map = std::collections::HashMap::new();
+        let mut spawned = Vec::with_capacity(stored.items.len());
+        for (old, it) in stored.items {
+            let new = self.arena.spawn_item(it);
+            item_map.insert(old, new);
+            spawned.push(new);
+        }
+        let fallback = ItemLocation::Floor(self.level.stairs_up);
+        for new in spawned {
+            if let Some(it) = self.arena.items.get_mut(new) {
+                it.location = match it.location.clone() {
+                    ItemLocation::InContainer(old) => item_map
+                        .get(&old)
+                        .map(|n| ItemLocation::InContainer(*n))
+                        .unwrap_or(fallback.clone()),
+                    ItemLocation::CarriedBy(old) => actor_map
+                        .get(&old)
+                        .map(|n| ItemLocation::CarriedBy(*n))
+                        .unwrap_or(fallback.clone()),
+                    other => other,
+                };
+            }
+        }
+        for (old, cost) in stored.unpaid_items {
+            if let Some(new) = item_map.get(&old) {
+                self.unpaid_items.push((*new, cost));
+            }
+        }
+        // Only restored live handles move. Detached origins and creditor
+        // identities remain immutable historical traces, in Vec order.
+        for (id, _) in &mut self.billing.live_terms {
+            if let Some(new) = item_map.get(id) {
+                *id = *new;
+            }
+        }
+        self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
+    }
+
     /// Restore an existing cached level or procedurally generate a new level.
     pub fn unpack_or_generate_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         self.register_existing_artifacts();
@@ -299,62 +360,7 @@ impl SimulationWorld {
             .position(|(k, _)| *k == target_key)
         {
             let (_, stored) = self.stored_levels.remove(pos);
-            self.level = stored.level;
-
-            // slotmap 1.1.1 serializes slots/versions but rebuilds its private
-            // freelist on deserialize (basic.rs:1357-1397). Normalize both live
-            // allocators to that same order before reminting cached handles,
-            // so a mid-cache save cannot change subsequent IDs or events.
-            // Existing occupied handles, records and slot versions are intact.
-            self.arena.actors = serde_json::from_value(
-                serde_json::to_value(&self.arena.actors).expect("actor arena serializes"),
-            )
-            .expect("serialized actor arena restores");
-            self.arena.items = serde_json::from_value(
-                serde_json::to_value(&self.arena.items).expect("item arena serializes"),
-            )
-            .expect("serialized item arena restores");
-
-            let mut actor_map = std::collections::HashMap::new();
-            for (old, m) in stored.monsters {
-                actor_map.insert(old, self.arena.spawn_actor(m));
-            }
-            let mut item_map = std::collections::HashMap::new();
-            let mut spawned = Vec::with_capacity(stored.items.len());
-            for (old, it) in stored.items {
-                let new = self.arena.spawn_item(it);
-                item_map.insert(old, new);
-                spawned.push(new);
-            }
-            let fallback = ItemLocation::Floor(self.level.stairs_up);
-            for new in spawned {
-                if let Some(it) = self.arena.items.get_mut(new) {
-                    it.location = match it.location.clone() {
-                        ItemLocation::InContainer(old) => item_map
-                            .get(&old)
-                            .map(|n| ItemLocation::InContainer(*n))
-                            .unwrap_or(fallback.clone()),
-                        ItemLocation::CarriedBy(old) => actor_map
-                            .get(&old)
-                            .map(|n| ItemLocation::CarriedBy(*n))
-                            .unwrap_or(fallback.clone()),
-                        other => other,
-                    };
-                }
-            }
-            for (old, cost) in stored.unpaid_items {
-                if let Some(new) = item_map.get(&old) {
-                    self.unpaid_items.push((*new, cost));
-                }
-            }
-            // Only restored live handles move. Detached origins and creditor
-            // identities remain immutable historical traces, in Vec order.
-            for (id, _) in &mut self.billing.live_terms {
-                if let Some(new) = item_map.get(id) {
-                    *id = *new;
-                }
-            }
-            self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
+            self.restore_stored_level(branch, depth, stored);
         } else {
             match (branch, depth) {
                 (BranchId::Sokoban, _) => {

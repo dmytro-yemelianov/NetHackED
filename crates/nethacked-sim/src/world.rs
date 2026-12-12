@@ -283,6 +283,40 @@ pub const INITIAL_ALIGNMENT_RECORD: i32 = 10;
 /// Default maximum length of the sliding window for `event_log` (prevents unbounded memory growth).
 pub const DEFAULT_MAX_EVENT_LOG_LEN: usize = 10_000;
 
+/// C's starting floor items next to the up stairs, from the item catalog.
+fn spawn_starting_floor_items(ruleset: &Ruleset, level: &DungeonLevel, arena: &mut EntityArena) {
+    // Spawn starting floor items near stairs from declarative item catalog
+    let item_coord1 =
+        Coord::new(level.stairs_up.x + 1, level.stairs_up.y).unwrap_or(level.stairs_up);
+    if let Some(it) = ruleset.create_item_record_by_id(
+        ItemKindId::SILVER_SABER,
+        ItemLocation::Floor(item_coord1),
+        Buc::Uncursed,
+    ) {
+        arena.spawn_item(it);
+    }
+
+    let item_coord2 =
+        Coord::new(level.stairs_up.x, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
+    if let Some(it) = ruleset.create_item_record_by_id(
+        ItemKindId::POT_HEALING,
+        ItemLocation::Floor(item_coord2),
+        Buc::Blessed,
+    ) {
+        arena.spawn_item(it);
+    }
+
+    let item_coord3 =
+        Coord::new(level.stairs_up.x + 1, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
+    if let Some(it) = ruleset.create_item_record_by_id(
+        ItemKindId::BAG_OF_HOLDING,
+        ItemLocation::Floor(item_coord3),
+        Buc::Uncursed,
+    ) {
+        arena.spawn_item(it);
+    }
+}
+
 pub fn default_rng() -> ChaCha8Rng {
     ChaCha8Rng::seed_from_u64(0)
 }
@@ -460,36 +494,7 @@ impl SimulationWorld {
             }
         }
 
-        // Spawn starting floor items near stairs from declarative item catalog
-        let item_coord1 =
-            Coord::new(level.stairs_up.x + 1, level.stairs_up.y).unwrap_or(level.stairs_up);
-        if let Some(it) = ruleset.create_item_record_by_id(
-            ItemKindId::SILVER_SABER,
-            ItemLocation::Floor(item_coord1),
-            Buc::Uncursed,
-        ) {
-            arena.spawn_item(it);
-        }
-
-        let item_coord2 =
-            Coord::new(level.stairs_up.x, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
-        if let Some(it) = ruleset.create_item_record_by_id(
-            ItemKindId::POT_HEALING,
-            ItemLocation::Floor(item_coord2),
-            Buc::Blessed,
-        ) {
-            arena.spawn_item(it);
-        }
-
-        let item_coord3 =
-            Coord::new(level.stairs_up.x + 1, level.stairs_up.y + 1).unwrap_or(level.stairs_up);
-        if let Some(it) = ruleset.create_item_record_by_id(
-            ItemKindId::BAG_OF_HOLDING,
-            ItemLocation::Floor(item_coord3),
-            Buc::Uncursed,
-        ) {
-            arena.spawn_item(it);
-        }
+        spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
         let mut sim = Self {
             ruleset,
