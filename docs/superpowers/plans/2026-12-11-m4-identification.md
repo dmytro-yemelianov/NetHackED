@@ -960,6 +960,7 @@ For every task below:
 
 - The agent crate holds what C decides in a command: which objects are offered, in which order, with which letters and texts. The engine gives every name (`doname`, `xname`, `simpleonames` of `SimulationWorld`) and every rule.
 - Texts are in `nethacked-i18n`, in both languages. The Ukrainian text of a C line is new work of the task that adds the line.
+- A table, a limit or a symbol of C is read from `crates/nethacked-data/src/generated/` or from the one constant that has its C name. Search for it before you write one: `grep -rnwi <C name> crates/*/src`. If it exists but is private, widen its visibility; do not copy it. A bare number in a rule needs its C name.
 - A command that only asks or shows takes no time and draws nothing.
 - No client prints `item.name` of an object whose type the hero does not know. `look_unknown_names.rs` walks every unknown type; a task that adds a list adds it there.
 

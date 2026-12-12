@@ -65,7 +65,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | A3 | names | Sonnet | running |  | one source of rows for every client; last step after D1 |
 | T1 | terminal | Sonnet | todo |  | batch Frontends; after A1 and A3 |
 | W1 | browser | Sonnet | todo |  | batch Frontends; after A1 and A3 |
-| Y1 | stacks | Sonnet | running |  | Ukrainian looks and kit names |
+| Y1 | stacks | Sonnet | done | 4533a0d | 237 looks and 14 Japanese names in Ukrainian; a test keeps every look and name with a word; 17 doubtful words in the report for the owner |
 | Z1 | sim | Sonnet | todo |  | cleanup, and the list of T17; after gate 2 |
 | T16 | tools | Sonnet | running |  | the shape check before every commit |
 | T17 | tools | Sonnet | running |  | finds hand-written copies of generated data; Z1 cleans, then a step of check-all |

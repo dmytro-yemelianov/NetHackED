@@ -78,7 +78,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F27 | objects.h `oc_bimanual` | data (generated items) | The two-hander flag is not carried; needed by the shield-with-two-hander rule and K2's two-handed Str rule | port | fixed d90ee76 (`ItemDef::bimanual`) |
 | F28 | u_init.c Barbarian kits | data/roles.rs `starting_skills` | Reads only the first of the Barbarian's two kits | port | fixed 3231c5e (`skill_init` over the real pack) |
 | F29 | u_init.c spellbooks | sim/src/u_init.rs | Kit spellbooks whose spell the engine lacks (stone to flesh, protection, confuse monster) teach nothing | port | later M7 (roadmap: spells) |
-| F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | later M4 (Y1) |
+| F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | fixed 4533a0d |
 | F31 | polyself.c:64-108 `set_uasmon` | sim/src/props.rs | A polymorphed form's FROMFORM property bits are not written | port | later M7 (roadmap: polymorph) |
 | F32 | artifact.c `set_artifact_intrinsic` | sim/src/props.rs:355 | Half physical damage scans carried artifacts instead of the stored W_ART bit | port | later M7 |
 | F33 | potion.c `speed_up` | sim/src/actions/items.rs:320 | Potion of speed is a stub that writes a lasting FROMOUTSIDE speed | port | fixed (2de8ae2) |
