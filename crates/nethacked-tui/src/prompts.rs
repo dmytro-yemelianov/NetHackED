@@ -96,6 +96,11 @@ pub fn answer_for_input(kind: &PromptKind, key: KeyEvent, input: &mut PromptInpu
             items,
             mode: MenuMode::Any,
         } => pick_any_step(items, key, c, input),
+        // C `PICK_NONE`: nothing to pick, any key ends it.
+        PromptKind::Menu {
+            mode: MenuMode::None,
+            ..
+        } => PromptStep::Answer(Answer::Cancel),
         // A page is drawn by the app (`modals::show_page`); the answer is Cancel.
         PromptKind::Page { .. } => PromptStep::Answer(Answer::Cancel),
     }

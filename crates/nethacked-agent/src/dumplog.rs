@@ -33,7 +33,7 @@ impl AgentSession {
             String::new(),
             Messages::dump_heading("inventory", loc).into(),
         ]);
-        out.extend(self.inventory_page());
+        out.extend(self.inventory_page(true));
         out.extend(attributes_page(w, end));
         out.push(String::new());
         out.extend(spells(w));
