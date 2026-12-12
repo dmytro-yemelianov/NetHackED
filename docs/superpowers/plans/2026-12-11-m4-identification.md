@@ -116,7 +116,8 @@ One agent runs a batch: two or three tasks in a row, a commit after each. Sizes 
 | 1 | Grammar | `grammar` | E1 (259) → E2 (489) | 748 | Opus | after gate 0 |
 | 1 | Forms | `grammar` | N3 (375) → E3 (248) | 623 | Opus | after Grammar's report and N1's commit |
 | 1 | Mkobj | `mkobj` | G1 (822) → G2 (401) → G3 (197) | 1,420 | Opus | after gate 0 |
-| 2 | Stacks | `stacks` | K1 (939) → K2 (403) → K3 (239) | 1,581 | Opus | after X2 |
+| 1 | Callers | `names` | F2 | – | Sonnet | right after gate 1, beside X2 |
+| 2 | Stacks | `stacks` | K1 (939) → K2 (403) → K3 (239) | 1,581 | Opus | after X2 and F2 |
 | 2 | Wish | `wish` | Q1 (1,389) | 1,389 | Opus | after X2 |
 | 2 | Wish 2 | `wish` | Q2 (654) | 654 | Opus | after Wish's report and K1's commit; merge K1's commit into `.worktrees/wish` first |
 | 2 | Lists | `ident` | D1 (518) → D2 (400) → D3 (183) | 1,101 | Opus | after X2 |
@@ -612,7 +613,7 @@ Scope, size and dependencies only. The orchestrator creates the worktrees `stack
 
 **Wave 2 (Opus).** Shared files to keep apart: `throw/flight.rs` (K1 only), `actions/inventory.rs` and `actions/burden.rs` (Stacks only), `wield/names.rs` (K1 only, for `prinv`), `actions/items.rs` (Lists only), `actions/wish.rs` (Wish only; X2 moved the wish and the djinni there).
 
-The full tasks are in *Wave 2 tasks* below: X2, A4, K1 to K3, Q1, Q2, D1 to D3, V1, V2 (72 C functions, 5,507 lines).
+The full tasks are in *Wave 2 tasks* below: X2, F2, A4, K1 to K3, Q1, Q2, D1 to D3, V1, V2 (72 C functions, 5,507 lines).
 
 **Wave 3.**
 
@@ -670,6 +671,20 @@ X2 adds state, one action and one ordering rule. It ports no C logic and moves n
 - [ ] Add an atom to `scripts/plan/c_rust_map.toml` for each new field.
 - [ ] Tests (`m4_seams_wave2.rs`): `invent_without_letters_is_the_arena_order`; `invent_sorts_lowercase_before_uppercase_and_gold_first`; `a_pending_question_stops_other_actions_and_time`; `an_answer_with_no_question_takes_no_time`; `pending_question_round_trips_through_save`; `taking_off_gloves_under_a_welded_weapon_learns_the_curse`.
 
+### Task F2: Callers that observe (Sonnet, lane `names`, right after gate 1, beside X2)
+
+C's `xname` and `doname` mark the object as seen. Wave 1 built the observing forms; the callers still use the `&self` forms. F2 moves them. It ports no C logic. K1 edits some of the same files, so K1 starts after F2 and X2 are both merged.
+
+**Files:** the files of the wave 2 caller list in `~/.cache/nethacked-m4/reports/N1N2.md` (in `crates/nethacked-sim/src/`: `wield.rs`, `wield/`, `throw/`, `wear/`, `uhitm/weapon_hit.rs`), `actions/inventory.rs` (one line), and the tests beside them.
+
+- [ ] Each caller on the list whose C function calls `xname`, `doname` or a form built on them goes through `xname_observe` or `doname_observe`, or calls N1's observe_for_name first (the report names it). Find the C call with `c_logic.py --card` before each change.
+- [ ] `killer_xname` (objnam.c:1961) never observes, nor does `minimal_xname` (objnam.c:1060), which `simpleonames` ends in: their callers stay.
+- [ ] The agent's menus hold `&SimulationWorld`: leave them to A3.
+- [ ] The three commands that still ask the pure `welded` (`actions/inventory.rs`, `throw/volley.rs`, `wield/tool.rs`) use I3's `welded_learn`, because C's `welded` sets `bknown` (wield.c:1054). The agent's filters keep the pure form.
+- [ ] `ring_levitation_replays_the_trace` drops its own `observe_object` line and still passes.
+- [ ] Tests (`crates/nethacked-sim/tests/observe_tests.rs`): `wielding_an_unseen_object_marks_it_seen`; `a_blind_hero_marks_nothing`; `a_killer_name_marks_nothing`; `a_failed_unwield_learns_the_curse`.
+- [ ] A golden that moves needs its cause: a line whose name changed, never a draw.
+
 ### Task A4: Pending-question wiring (Sonnet, lane `agent`, after X2's commit)
 
 Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends `ActionAst::Answer`. It writes no question text: the engine gives it.
@@ -680,7 +695,7 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 - [ ] Escape sends `Quit`.
 - [ ] Tests, with a question staged through the `stage` action: one for each kind in the terminal, the browser and MCP; `a_saved_game_reopens_its_question`.
 
-### Task K1: Merging and letters (Opus, lane `stacks`, after X2)
+### Task K1: Merging and letters (Opus, lane `stacks`, after X2 and F2)
 
 **Ports** (card and sheet each): `mergable`, `merged`, `stackobj`, `assigninvlet`, `reorder_invent`, `merge_choice`, `addinv_core0`, `addinv_core1`, `addinv_core2`, `addinv`, `addinv_nomerge`, `hold_another_object`, `splitobj`, `unsplitobj`, `freeinv`, `useup`, `prinv`, `xprname`, `dodrop`, `drop`.
 
@@ -697,7 +712,7 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 - [ ] `mergable` (invent.c:4379) test by test, in C's order. The engine has no options and no mail: say so at those tests. Unpaid compares `get_unpaid_cost`. A hatching egg and a reviver's corpse never merge.
 - [ ] `merged` (invent.c:814): the age is the weighted mean, the weight comes from G1's `weight`, a name moves to the unnamed stack, and each of `known`, `rknown` and `bknown` becomes set when the two differ. "You learn more about your items by comparing them." follows C's three conditions (invent.c:941): something was discovered, the stack is in the pack, and neither part was thrown. The worn slots merge as C's `wmask` (weapon, then alternate weapon, then quiver).
 - [ ] `assigninvlet` (invent.c:703): an object keeps its old letter while nobody else has it; else the next free letter after `lastinvnr`; gold is `$`; a 53rd object is `#`.
-- [ ] `addinv_core0` (invent.c:1056): the quiver is tried first, then the pack in order. A thrown weapon refills an empty quiver, except an aklys. `addinv_core2`: an Archeologist deciphers a scroll's label; the engine has no Archeologist (Open owner question A), so mark it `// not modelled`.
+- [ ] `addinv_core0` (invent.c:1056): the quiver is tried first, then the pack in order. A thrown weapon refills an empty quiver, except an aklys. `addinv_core2`: an Archeologist deciphers a scroll's label; the engine has no Archeologist (Open owner question A), so mark it `// not modelled`. I2's `learn_unseen_invent` (`identify.rs`) has a marked seam for it: fill it.
 - [ ] `kit_addinv` becomes a call of `addinv`. Its own merge rule goes away.
 - [ ] `splitobj` takes its id from G1's `next_ident` and its weights from `weight`; `unsplitobj` ends in `merged`.
 - [ ] `drop` (do.c:714): the line is "You drop <doname>." with no line on an altar; `how_lost` becomes `Dropped`; the object lands through `stackobj` (do.c:837), and on an altar through X2's `doaltarobj` stub. `DropCount` splits first, then drops the part. The sink keeps its present behaviour.
@@ -754,12 +769,12 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 
 - [ ] The prefix loop (objnam.c:3966) in C's order. "small" and "large" are glob sizes only before a glob. "wet" draws `rn2(3)` and "moist" draws `rnd(2)`. "trapped" counts only with `wizard`.
 - [ ] Charges and caps (`readobjnam_parse_charges`): "(1:3)", "(lit)", a missing bracket; the cap `SPE_LIM`; a recharge count over 7 is 7.
-- [ ] `readobjnam_postparse1`: " named ", " called ", " labeled "; the two Amulets; "pair of" and "set of"; globs; tins with a variety; a monster's name before or after the object; the singular (E2's `makesingular`), where a changed word turns a count of 1 into 2; C's `spellings`; dragon scales; holy water; gold with its cap of 5000; a class symbol; the class words of `wrp`.
+- [ ] `readobjnam_postparse1`: " named ", " called ", " labeled "; the two Amulets; "pair of" and "set of"; globs; tins with a variety; a monster's name before or after the object; the singular (E2's `makesingular`, which keeps a word it does not know and the plural words "boots", "gloves", "lenses"), where a changed word turns a count of 1 into 2; C's `spellings`; dragon scales; holy water; gold with its cap of 5000; a class symbol; the class words of `wrp`.
 - [ ] `readobjnam_postparse2` and `readobjnam_postparse3`: X0's `o_ranges`, gems and glass, the four lookups in C's order, Japanese names, the "mail" retry, fruit. The engine has one fruit and no bones; an artifact by name alone is `// not modelled` (M7).
 - [ ] `rnd_otyp_by_namedesc` (objnam.c:3455) reads the real name, this game's look and the player's type name through X1's accessors, and walks `oc_prob + xtra_prob`. The 23 unnamed scroll and wand looks match nothing.
 - [ ] `name_to_monplus` (mondata.c:893) takes the longest match over the three names of each species (X1b's table) after X2's table of alternate names, and returns the rest of the text.
 - [ ] Tests (`wish_parse_tests.rs`):
-  - every `cmd line` of `wish-forms` parses to the type, count, charges, curse state and erosion its `probe` shows, with the trace's draws;
+  - every `cmd line` of `wish-forms` parses to the type, count, charges, curse state and erosion its `probe` shows, with the trace's draws. `merged=N` in a `probe wish` line means that a stack grew and the fields are the whole stack's; `probe wish none` means that nothing came;
   - `a_class_word_before_or_after`, `an_inverted_of_name`, `detect_and_detection`, `helmet_and_helm`, one case for each branch of `wishymatch`;
   - `longest_monster_name_wins`: "ettin zombie corpse" is not an ettin's;
   - `a_look_and_a_called_name_match`;
@@ -836,7 +851,7 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 - [ ] `do_oname` (do_name.c:290): "What do you want to name this ...?", the novel's refusal. C's length cap is `PL_PSIZ`. The artifact rules (the slip of the hand, an artifact's refusal, an artifact made by its name) are `// not modelled` (M7). Until then a name on C's artifact list is not applied: the object keeps the name it had, and the report says so.
 - [ ] `namefloorobj` (do_name.c:679): X1b's position, the hero's square when there is none; a remembered object elsewhere comes from the level memory; C's four answers in C's order, the hallucinated one first.
 - [ ] `rename_disco` (o_init.c:1131): the callable part of D1's list under its class headings, without relics and venom.
-- [ ] `trycall`: asks through `PendingQuestion`; X2's variant `Call` carries the type.
+- [ ] `trycall`: asks through `PendingQuestion`; X2's variant `Call` carries the type. I3 left three marked places for it: a scroll and a potion in `identify/by_use.rs`, and the amulet of change in `wear/amulet.rs`.
 - [ ] The four actions `CallType`, `NameItem`, `CallFloor` and `RenameDiscovery` leave the not-yet line. They take no time.
 - [ ] Tests (`naming_tests.rs`):
   - `a_called_type_shows_its_name_everywhere`: the pack, the floor and the discoveries list;
@@ -854,7 +869,7 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 
 - [ ] `seffect_identify` (read.c:2055): the scroll is used up first; confused, or cursed and not known, it only identifies itself; then C's draws for the count, `rn2(5)` twice at most, with Luck's extra one; an empty pack has its own line.
 - [ ] `menu_identify` (invent.c:2660) through `PendingQuestion::Identify`: "What would you like to identify first?", then "next"; more picks than the limit are cut to the limit; an empty choice asks again up to five times; escape ends it. The menu shows only objects that are not fully identified, by class.
-- [ ] I2's `identify_pack` calls it in the branch that was left open.
+- [ ] I2's `identify_pack` returns `Some(limit)` in the branch where C asks; that branch now asks.
 - [ ] `doaltarobj` (do.c:363) in place of X2's stub: the flash with "amber" or "black", or the landing line, and `bknown`; coins lose their curse state; nothing while blind. The gnostic conduct counts.
 - [ ] `gem_accept` (dothrow.c:2309): the three cases (identified, guessed, unknown), the Luck change of each, and the unicorn's departure.
 - [ ] Tests (`identify_scroll_tests.rs`): replay `identify-scroll` (each line, each menu, each letter); `reload_in_the_middle_keeps_the_count_left`; `confused_reading_identifies_only_the_scroll`; `an_altar_shows_the_curse_state_and_names_follow`; `a_blind_hero_learns_nothing_at_an_altar`; one test for each case of `gem_accept`, with both alignments.
