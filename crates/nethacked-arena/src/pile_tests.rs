@@ -1,7 +1,7 @@
 //! The order of a pile (card X4): newest first, by chain number.
 
 use super::*;
-use nethacked_types::{Buc, Coord, ItemClass};
+use nethacked_types::{Coord, ItemClass};
 
 /// A plain record at `location`.
 fn plain(name: &str, class: ItemClass, weight: u32, location: ItemLocation) -> ItemRecord {
