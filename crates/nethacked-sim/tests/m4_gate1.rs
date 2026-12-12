@@ -319,7 +319,19 @@ fn names_events_world(t: &Trace) -> (SimulationWorld, Vec<ItemId>) {
         w.arena.items[id].quantity = quan;
         made.push(id);
     }
+    // the setup names no enchantment for the ring: the trace's game drew the
+    // +1 that its `P` line shows
+    w.arena.items[made[4]].enchantment = 1;
     (w, made)
+}
+
+/// The turn of a step whose command is staged: the draws C made after the
+/// command itself, so that the move counter (attrib.c exerper reads it) is
+/// C's when the next step starts.
+fn staged_turn(w: &mut SimulationWorld, draws: &[Draw]) {
+    w.attach_tape(draws.to_vec());
+    assert_eq!(lines(&w.step_player_action(ActionAst::Wait)), [""; 0]);
+    assert_eq!(w.tape_left(), 0, "staged: C draws Rust did not make");
 }
 
 /// What a section of `names-events` is, after the staged ones.
@@ -369,6 +381,7 @@ fn replay_names_events(upto: Upto) {
         "a black onyx ring",
     ];
     assert_eq!(seg[0].menus, floor_menu);
+    staged_turn(&mut w, &seg[0].draws);
     // `i`: the pack with its headings, unidentified
     assert_eq!(
         pack_menu(&mut w),
@@ -382,6 +395,10 @@ fn replay_names_events(upto: Upto) {
     // C leaves it: two daggers, her `a`.
     assert_eq!(seg[2].said, ["You drop a dagger."]);
     w.arena.items[made[0]].quantity = 2;
+    // the split's id draw is K1's; the rest of the step is its turn
+    let (split, turn) = seg[2].draws.split_first().unwrap();
+    assert_eq!(split.site, "next_ident mkobj.c:521");
+    staged_turn(&mut w, turn);
 
     // `w`, `a`: wield the daggers
     w.attach_tape(seg[3].draws.clone());
@@ -423,6 +440,7 @@ fn replay_names_events(upto: Upto) {
     let said = lines(&w.step_player_action(ActionAst::Drop(item)));
     assert_eq!(said, seg[6].said);
     assert_eq!(w.tape_left(), 0, "drop: C draws Rust did not make");
+    assert_eq!(w.scheduler.turn.to_string(), t.end["moves"]);
 }
 
 // C: pickup.c pickup, invent.c display_inventory, wield.c ready_weapon
