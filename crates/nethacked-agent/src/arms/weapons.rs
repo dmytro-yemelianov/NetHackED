@@ -226,14 +226,20 @@ impl AgentSession {
         if steps.is_empty() && dir == Direction::None {
             return Err(refuse(Messages::throw_at_yourself(loc)));
         }
-        let mut steps = steps;
-        match steps.as_mut_slice() {
-            // C dofire: the refill and its throw are one `f`
-            [ActionAst::FireRefill { dir: d, .. }] => *d = Some(dir),
-            _ => steps.push(ActionAst::Fire(dir)),
-        }
+        let steps = with_throw(steps, dir);
         Ok(Plan::Queue { steps, shotlimit })
     }
+}
+
+/// `f`'s `steps` with the throw toward `dir`: C `dofire`'s refill and its
+/// throw are one `f` when no fire-assist step follows the refill; else the
+/// throw is the queued `f`'s.
+fn with_throw(mut steps: Vec<ActionAst>, dir: Direction) -> Vec<ActionAst> {
+    match steps.as_mut_slice() {
+        [ActionAst::FireRefill { dir: d, .. }] => *d = Some(dir),
+        _ => steps.push(ActionAst::Fire(dir)),
+    }
+    steps
 }
 
 /// `p` after the lines C printed before it. They are not kept in the ring
