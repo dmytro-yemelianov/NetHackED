@@ -55,14 +55,15 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | Q2 | wish | Opus | done | 5f9af70 | batch Wish 2; after Wish and K1's commit |
 | D1 | ident | Opus | done | 0f4163c | the four discoveries lists |
 | D2 | ident | Opus | done | a03b102 | calling types, naming objects, `trycall` as a question; merged with K3: a pick up goes on after the question |
-| D3 | ident | Opus | running |  | batch Lists |
+| O6 | oracle | Sonnet | done | ba7ca2f | F71 and F73 reproduced in C 5.0; drafts for the owner |
+| D3 | ident | Opus | running | d0a6cb6 | batch Lists; merge and check-all left |
 | V1 | invent | Opus | done | c226e6d | batch Invent (V1→V2); after K1's commit |
 | V2 | invent | Opus | done | a3ce24f | batch Invent |
 | Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
 | P3 |  | orchestrator | done |  | wave 3 tasks in the plan; GR2 corrects them |
 | A1 | agent | Opus | running |  | batch Commands |
 | A2 | agent | Opus | running |  | batch Commands (A2→A1) |
-| A3 | names | Sonnet | running |  | one source of rows for every client; last step after D1 |
+| A3 | names | Sonnet | done | 0741281 | every client shows the engine's names; the discoveries rows carry `ObjIdx`; new MCP, JSON-RPC, GraphQL and wasm reads |
 | T1 | terminal | Sonnet | todo |  | batch Frontends; after A1 and A3 |
 | W1 | browser | Sonnet | todo |  | batch Frontends; after A1 and A3 |
 | Y1 | stacks | Sonnet | done | 4533a0d | 237 looks and 14 Japanese names in Ukrainian; a test keeps every look and name with a word; 17 doubtful words in the report for the owner |
