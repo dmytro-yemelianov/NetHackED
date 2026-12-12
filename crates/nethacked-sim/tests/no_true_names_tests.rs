@@ -187,6 +187,10 @@ const USING: &[Action] = &[
         t.target();
         t.on(zap);
     }),
+    ("zap when spent", |t| {
+        t.w.arena.items[t.obj].enchantment = -1;
+        t.on(zap);
+    }),
     ("put on", |t| {
         t.on(put_on);
         t.on(ActionAst::TakeOff);
