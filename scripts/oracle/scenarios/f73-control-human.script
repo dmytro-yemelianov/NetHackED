@@ -1,0 +1,15 @@
+; f73-control-human: one wish (human corpse) by ^W, then 15 turns of waiting; the corpse's timers are dumped (f73-zombify-dump.lua) after the wish and after the waiting
+; control: the same without the word
+; Evidence for F73 (objnam.c:5222 tests zombie_form(), which gives NON_PM (-1, true) for a species with no form). A human has a zombie form, a newt has none.
+@lua f73-zombify
+@timeout 60
+setup
+probe
+log on
+key ^W
+line human corpse
+run f73-zombify-dump
+keys 15s
+run f73-zombify-dump
+log off
+probe
