@@ -4,7 +4,6 @@ use nethacked_core::EngravingMedium;
 use nethacked_data::{CharacterConfig, Gender};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
 use nethacked_types::{SlotId, WaterType};
-
 pub(crate) mod m3;
 pub(crate) mod m4;
 
