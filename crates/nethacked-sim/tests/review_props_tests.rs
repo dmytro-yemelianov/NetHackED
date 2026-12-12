@@ -7,7 +7,9 @@
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
-use nethacked_data::{ruleset::PackManifest, CharacterConfig, ItemKindId as K, RaceId, RoleId};
+use nethacked_data::{
+    ruleset::PackManifest, CharacterConfig, ItemKindId as K, RaceId, RoleId, WornMask,
+};
 use nethacked_sim::{ActionAst, Buc, Coord, GameEvent, Ruleset, SimulationWorld, Tile};
 use nethacked_sim::{Gender, ALL_WORN};
 use nethacked_types::{Attack, AttackType, DamageType, Direction, DoorState, Locale, RingHand};
@@ -189,6 +191,32 @@ fn eyewear_stops_a_ravens_claw() {
     let id = raven(&mut w);
     let (got, _) = clawed(&mut w, id);
     assert!(got.iter().any(|l| l.contains("blinds you")), "{got:?}");
+}
+
+#[test]
+fn a_visor_stops_a_ravens_claw_whatever_the_helmet_is() {
+    // C can_blnd: objdescr_is(o, "visored helmet"), a look of this game;
+    // obj_shuffle_range shuffles HELMET to HELM_OF_TELEPATHY
+    let helmets = [
+        K::HELMET,
+        K::HELM_OF_CAUTION,
+        K::HELM_OF_OPPOSITE_ALIGNMENT,
+        K::HELM_OF_TELEPATHY,
+    ];
+    let mut visors = 0;
+    for kind in helmets {
+        let mut w = naked();
+        let helmet = carry(&mut w, kind);
+        w.setworn(Some(helmet), WornMask::W_ARMH);
+        let visor = w.oc_descr(kind) == Some("visored helmet");
+        visors += usize::from(visor);
+        let id = raven(&mut w);
+        let (got, hits) = clawed(&mut w, id);
+        assert!(hits > 0, "{kind:?}: the raven never hit");
+        let blinded = got.iter().any(|l| l.contains("blinds you"));
+        assert_eq!(blinded, !visor, "{kind:?}: {got:?}");
+    }
+    assert_eq!(visors, 1, "one of the four has the visor");
 }
 
 #[test]

@@ -48,7 +48,7 @@ fn pty() -> Option<(File, OwnedFd)> {
             &mut slave,
             std::ptr::null_mut(),
             std::ptr::null_mut(),
-            &mut size,
+            std::ptr::addr_of_mut!(size),
         )
     };
     if rc != 0 {
@@ -67,11 +67,22 @@ fn pty() -> Option<(File, OwnedFd)> {
 impl Client {
     /// `None` where there is no pseudo terminal: the test is skipped.
     fn start(dir: &Path, hup: Hup, args: &[&str]) -> Option<Client> {
+        Client::start_with(dir, hup, args, false)
+    }
+
+    /// With `stderr_on_pty` the client's stderr is the terminal too, as in a
+    /// real hangup: there is no pipe to read its message from.
+    fn start_with(dir: &Path, hup: Hup, args: &[&str], stderr_on_pty: bool) -> Option<Client> {
         // One start at a time: no other fork sees the descriptors before
         // they are close-on-exec.
         static STARTING: Mutex<()> = Mutex::new(());
         let _one = STARTING.lock().unwrap_or_else(|e| e.into_inner());
         let (master, slave) = pty()?;
+        let stderr = if stderr_on_pty {
+            Stdio::from(slave.try_clone().ok()?)
+        } else {
+            Stdio::piped()
+        };
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_nethacked"));
         cmd.args(args)
             .env("HOME", dir)
@@ -80,7 +91,7 @@ impl Client {
             .env_remove("NETHACKED_DEV")
             .stdin(Stdio::from(slave.try_clone().ok()?))
             .stdout(Stdio::from(slave.try_clone().ok()?))
-            .stderr(Stdio::piped());
+            .stderr(stderr);
         drop(slave);
         // SAFETY: setsid, ioctl and signal are async-signal-safe.
         unsafe {
@@ -422,5 +433,26 @@ fn a_failed_save_says_why_and_ends_with_a_code() {
     let (code, err) = c.hang_up();
     assert_eq!(code, Some(1), "stderr: {err}");
     assert!(err.contains("not saved"), "stderr: {err}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_failed_save_exits_1_when_stderr_is_the_closed_terminal_too() {
+    // T21: a failed save ends with exit 1. With stderr on the terminal that is gone,
+    // the message has nowhere to go and must not panic (101).
+    let dir = test_dir("nosave-tty", Hup::Ignored);
+    let Some(mut c) = Client::start_with(&dir, Hup::Ignored, &BASE, true) else {
+        eprintln!("no pseudo terminal: skipped");
+        return;
+    };
+    c.wait_for("Valkyrie");
+    c.send("v");
+    c.wait_for("--More--");
+    c.send(" ");
+    c.wait_for("Dlvl:1");
+    std::fs::create_dir_all(dir.join("nethacked")).unwrap();
+    std::fs::write(dir.join("nethacked/save"), b"in the way").unwrap();
+    let (code, _) = c.hang_up();
+    assert_eq!(code, Some(1));
     let _ = std::fs::remove_dir_all(&dir);
 }

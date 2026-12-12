@@ -260,7 +260,11 @@ fn describe_level(w: &SimulationWorld) -> String {
     let loc = w.locale;
     match w.current_branch {
         BranchId::FortLudios => t_branch(BranchId::FortLudios, loc).into(),
-        _ => format!("{}:{:<2}", Messages::status_label("Dlvl", loc), w.depth),
+        _ => format!(
+            "{}:{:<2}",
+            Messages::status_label("Dlvl", loc),
+            w.shown_level()
+        ),
     }
 }
 

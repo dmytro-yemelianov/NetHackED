@@ -45,7 +45,8 @@ fn parse_one(b: &[u8]) -> One {
         0x7f => key(KeyCode::Backspace, none, 1),
         0 => key(KeyCode::Char(' '), ctrl, 1),
         c @ 0x01..=0x1a => key(KeyCode::Char(char::from(c - 1 + b'a')), ctrl, 1),
-        c @ 0x1c..=0x1f => key(KeyCode::Char(char::from(c - 0x1c + b'4')), ctrl, 1),
+        // Ctrl+\ ] ^ _ (C: cmd.c C('_') is #retravel); crossterm's Ctrl+'4'..'7' would read as a count.
+        c @ 0x1c..=0x1f => key(KeyCode::Char(char::from(c - 0x1c + b'\\')), ctrl, 1),
         c if c < 0x80 => plain(char::from(c), 1),
         c => {
             let len = match c {
@@ -118,6 +119,14 @@ fn ss3(b: &[u8]) -> One {
 }
 
 fn csi(b: &[u8]) -> One {
+    // The Linux console's F1-F5 are `ESC [ [ A..E`; crossterm 0.28.1 parse_csi: `[` then A..E.
+    if b.get(2) == Some(&b'[') {
+        return match b.get(3) {
+            None => One::More,
+            Some(f @ b'A'..=b'E') => key(KeyCode::F(f - b'A' + 1), KeyModifiers::NONE, 4),
+            Some(_) => One::Skip(4),
+        };
+    }
     // parameter bytes 0x30-0x3f, intermediates 0x20-0x2f, final 0x40-0x7e
     let Some(end) = b[2..].iter().position(|&c| (0x40..=0x7e).contains(&c)) else {
         return One::More;
@@ -207,6 +216,27 @@ mod tests {
         assert_eq!(keys(b"\x1b[1;5A"), [(KeyCode::Up, KeyModifiers::CONTROL)]);
         // an unknown sequence is skipped whole
         assert_eq!(keys(b"\x1b[200~x"), [(KeyCode::Char('x'), N)]);
+    }
+
+    #[test]
+    fn linux_console_function_keys_are_one_key() {
+        // crossterm 0.28.1 parse_csi: `[` then A..E is F1..F5
+        for (i, f) in b"ABCDE".iter().enumerate() {
+            assert_eq!(
+                keys(&[0x1b, b'[', b'[', *f]),
+                [(KeyCode::F(i as u8 + 1), N)]
+            );
+        }
+        let (k, used, more) = parse(b"\x1b[[");
+        assert_eq!((k.len(), used, more), (0, 0, true));
+    }
+
+    #[test]
+    fn control_backslash_to_underscore_are_no_digits() {
+        // C: cmd.c binds C('_') to #retravel; the other three bytes mean no digit.
+        for (byte, c) in [(0x1c, '\\'), (0x1d, ']'), (0x1e, '^'), (0x1f, '_')] {
+            assert_eq!(keys(&[byte]), [(KeyCode::Char(c), KeyModifiers::CONTROL)]);
+        }
     }
 
     #[test]

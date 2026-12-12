@@ -256,7 +256,11 @@ impl MenuWindow {
         };
         let pattern = format!("*{text}*");
         for row in 0..self.items.len() {
-            if self.letters[row].is_some() && glob_ignoring_case(&pattern, &self.items[row].text) {
+            // C: wintty.c MENU_SEARCH matches curr->str, which starts "x - " with the row's letter.
+            let Some(letter) = self.letters[row] else {
+                continue;
+            };
+            if glob_ignoring_case(&pattern, &format!("{letter} - {}", self.items[row].text)) {
                 self.toggle(row, counted);
                 if self.mode == MenuMode::One {
                     return self.finish();
@@ -273,6 +277,8 @@ impl MenuWindow {
         match key {
             '>' | ' ' if self.page < last => self.page += 1,
             '<' if self.page > 0 => self.page -= 1,
+            // C: MENU_NEXT_PAGE on the last page and MENU_PREVIOUS_PAGE on the first do nothing.
+            '>' | '<' if last > 0 => {}
             '^' if self.page_count() > 1 => self.page = 0,
             '|' if self.page_count() > 1 => self.page = last,
             _ => return MenuStep::Done(Answer::Cancel),

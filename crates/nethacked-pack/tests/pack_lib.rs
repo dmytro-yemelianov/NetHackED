@@ -681,6 +681,28 @@ nutrition = 0
     }
 }
 
+/// The engine fills a box by its kind and weighs it by these flags, so a pack
+/// cannot set them apart (C has the kind alone: obj.h `Is_container`).
+#[test]
+fn a_built_in_item_keeps_its_container_flags() {
+    use nethacked_data::ItemKindId as K;
+    for (id, container, holding) in [
+        (K::SACK, false, false),
+        (K::SACK, true, true),
+        (K::BAG_OF_HOLDING, true, false),
+        (K::BAG_OF_HOLDING, false, true),
+        (K::CHEST, true, true),
+        (K::APPLE, true, false),
+    ] {
+        let mut rules = (*nethacked_data::ruleset::Ruleset::vanilla()).clone();
+        let def = rules.items.iter_mut().find(|d| d.id == Some(id)).unwrap();
+        (def.is_container, def.is_bag_of_holding) = (container, holding);
+        let report = nethacked_pack::validate(&rules);
+        let fields: Vec<_> = report.errors.iter().map(|e| e.field.as_deref()).collect();
+        assert_eq!(fields, [Some("is_container/is_bag_of_holding")], "{id:?}");
+    }
+}
+
 #[test]
 fn generation_weight_is_validated() {
     use nethacked_data::ItemKindId;

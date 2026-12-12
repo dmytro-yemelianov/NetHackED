@@ -167,3 +167,33 @@ What this says:
 - Reading C and the logic map take almost no time; reading engine code is the only navigation left worth a tool.
 - sccache hits 51%; its 10 GiB are full, so entries of one lane push out another's.
 - Three agents learned from the last step of `check-all.sh` that a function or a file was too long. T16 moved the check to every commit (0.2 s).
+
+## Wave 3 of M4 (2026-12-12, gate 2 to gate 3)
+
+The sixteen agents that worked on wave 3's cards and on the repairs of the
+reviews of gates 2 and 3.
+
+| Agent | Model | Active min | Out tokens | To 1st `.rs` edit | Workspace runs |
+|---|---|---:|---:|---:|---:|
+| M4 batch Commands A2,A1 | opus | 67.4 | 558k | 10.2 | 3 |
+| M4 repair Wish: GR2 | opus | 46.4 | 494k | 4.8 | 5 |
+| M4 repair Stacks: GR2 | opus | 49.7 | 291k | 7.9 | 5 |
+| M4 repair Naming: GR2 | opus | 28.1 | 392k | 8.9 | 7 |
+| M4 repair Unicorn: GR2 | opus | 27.5 | 215k | 3.7 | 3 |
+| M4 batch Purse A5 | opus | 49.2 | 574k | 12.7 | 0 |
+| M4 repair Stacks: GR3 | opus | 35.7 | 281k | 3.1 | 3 |
+| Clients GR2 repair (Sonnet) | sonnet | 32.0 | 118k | 1.9 | 4 |
+| Names A3 (Sonnet) | sonnet | 45.4 | 121k | 1.6 | 0 |
+| Browser W1 (Sonnet) | sonnet | 27.1 | 144k | 0.7 | 0 |
+| Terminal T1 (Sonnet) | sonnet | 28.8 | 187k | 2.1 | 0 |
+| Sim Z1, T19 (Sonnet) | sonnet | 72.5 | 272k | 1.6 | 6 |
+| Terminal T21 (Sonnet) | sonnet | 16.7 | 127k | 4.6 | 0 |
+| Tools T22 (Sonnet) | sonnet | 50.3 | 249k | 0.9 | 0 |
+| Terminal GR3 repair (Sonnet) | sonnet | 8.0 | 29k | 0.2 | 0 |
+| Browser GR3 repair (Sonnet) | sonnet | 5.5 | 61k | 1.6 | 0 |
+
+What this says:
+- Repairs of the two reviews took 233 active minutes, the wave's cards 357.
+- The two frontend repairs of gate 3 took 8 and 6 minutes. They are small fixes, so they do not compare with the engine repairs of 27 to 50 minutes; but each agent got a sheet made from the review's JSON (place, C lines, repro, the refuter's evidence) and made its first edit within 2 minutes.
+- CI's clippy on Linux refused a line that passed on the Mac: a change of `libc` calls runs `cargo clippy --target x86_64-unknown-linux-gnu -p nethacked-tui` first (83 s).
+- sccache still hits 51% with its 10 GiB full.

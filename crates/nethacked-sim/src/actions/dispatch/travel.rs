@@ -16,7 +16,7 @@ impl SimulationWorld {
             ActionAst::Kick(coord) => events.extend(self.handle_kick(coord)),
             ActionAst::MeleeAttack(coord) => events.extend(self.handle_melee_attack(coord)),
             ActionAst::Descend => events.extend(self.handle_descend()),
-            ActionAst::Ascend => events.extend(self.handle_ascend()),
+            ActionAst::Ascend => self.doup(events),
             ActionAst::Mount(actor_id) => events.extend(self.handle_mount(actor_id)),
             ActionAst::Dismount => events.extend(self.handle_dismount()),
             ActionAst::Search => events.extend(self.handle_search()),

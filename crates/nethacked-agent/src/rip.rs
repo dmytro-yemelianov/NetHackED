@@ -139,7 +139,7 @@ pub(crate) fn summary(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
             w.current_branch,
             BranchId::FortLudios | BranchId::AstralPlane
         );
-        let level = (!single).then_some(end.depth);
+        let level = (!single).then(|| w.shown_level());
         Messages::ended_in(how, dungeon, level, end.score, loc)
     };
     let hero = w.arena.actors.get(w.player_id);

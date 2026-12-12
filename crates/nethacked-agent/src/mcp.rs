@@ -60,7 +60,7 @@ pub const M3_STEP_ACTIONS: &[&str] = &[
 ];
 
 /// The naming, dropping and picking actions `nethacked_step` accepts besides
-/// [`STEP_ACTIONS`] and [`M3_STEP_ACTIONS`] (M4), also in the schema enum.
+/// [`STEP_ACTIONS`] and [`M3_STEP_ACTIONS`], also in the schema enum.
 /// `text` carries what `index` cannot (`commands/m4.rs`): the count, the
 /// picks, the name, the letters.
 pub const M4_STEP_ACTIONS: &[&str] = &[

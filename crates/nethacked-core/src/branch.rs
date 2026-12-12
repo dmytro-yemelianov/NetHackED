@@ -85,6 +85,18 @@ pub const fn level_depth(b: BranchId, level: usize) -> i32 {
     }
 }
 
+/// The number C gives a level on the status line, in the overview and on the
+/// end screens: its depth, but the quest and Fort Ludios count from 1. Not
+/// modelled (M7): the names of the endgame's planes, which count from 1 too.
+// C: dungeon.c print_mapseen depthstart
+// C: end.c really_done
+pub const fn shown_level(b: BranchId, level: usize) -> i32 {
+    match b {
+        BranchId::Quest | BranchId::FortLudios | BranchId::AstralPlane => level as i32,
+        _ => level_depth(b, level),
+    }
+}
+
 /// C `builds_up(lev)`: whether the hero climbs from the branch's entry.
 // C: dungeon.c builds_up
 pub const fn builds_up(b: BranchId) -> bool {

@@ -71,6 +71,7 @@ export function touchSync() {
   const p = state.mode === 'prompt' && state.pending;
   const menu = p && p.kind === 'Menu' && p.view;
   bar.hidden = !menu;
+  document.body.classList.toggle('touch', Boolean(menu)); // the screen makes room for the bar
   if (!menu) return;
   const paged = Boolean(p.view.label);
   const any = p.prompt.kind.Menu.mode === 'Any';

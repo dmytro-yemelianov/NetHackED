@@ -12,16 +12,19 @@ use crate::NetHackEDEnv;
 impl NetHackEDEnv {
     /// Runs `action`. None of the 26 actions answers a question, so the one
     /// it may lead to is settled here as for the arena's bots: yes to a heavy
-    /// load, no to the way out of the dungeon, and no name, no menu.
+    /// load, no to a way out of the dungeon that she did not choose herself,
+    /// and no name, no menu.
     pub(crate) fn step_and_settle(
         &mut self,
         action: ActionAst,
     ) -> Result<(GameObservation, Vec<GameEvent>), String> {
+        let climbs = action == ActionAst::Ascend;
         let mut observation = self.session.step(action)?;
         let mut events = self.session.last_events.clone();
         while let Some(question) = self.session.pending_question() {
             let reply = match question.kind {
                 QuestionKind::YesNoQuit => Reply::Yes,
+                QuestionKind::YesNo if climbs => Reply::Yes,
                 QuestionKind::YesNo => Reply::No,
                 QuestionKind::Text | QuestionKind::Menu => Reply::Quit,
             };

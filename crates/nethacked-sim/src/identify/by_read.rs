@@ -51,6 +51,19 @@ impl SimulationWorld {
         !self.strangled()
     }
 
+    /// The command `r`: refused under too great a load; what she reads is no
+    /// longer just picked up.
+    // C: part of `doread` (read.c)
+    pub(crate) fn doread(&mut self, idx: usize, events: &mut Vec<GameEvent>) {
+        if self.check_capacity(events) {
+            return;
+        }
+        if let Some(&id) = self.invent().get(idx) {
+            self.arena.items[id].obj.pickup_prev = false;
+        }
+        events.extend(self.handle_read(idx));
+    }
+
     /// `doread` up to the effect of the scroll `id`, whose copy is `scroll`:
     /// the hero is literate, the scroll goes, and she is told so. Blank paper
     /// stays, and is all there is to it. Returns C's `gk.known` so far.

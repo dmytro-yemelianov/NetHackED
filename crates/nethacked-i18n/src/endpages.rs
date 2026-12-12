@@ -233,11 +233,20 @@ impl Messages {
     /// C `dungeon.c print_mapseen`: the dungeon heading, "%s:" alone
     /// (`levels` `None`: only the entry level reached) or "%s: levels %d
     /// to %d".
-    pub fn overview_dungeon(dungeon: &str, levels: Option<(i32, i32)>, locale: Locale) -> String {
-        match (levels, locale) {
-            (None, _) => format!("{dungeon}:"),
-            (Some((lo, hi)), Locale::En) => format!("{dungeon}: levels {lo} to {hi}"),
-            (Some((lo, hi)), Locale::Uk) => format!("{dungeon}: рівні від {lo} до {hi}"),
+    pub fn overview_dungeon(
+        dungeon: &str,
+        levels: Option<(i32, i32)>,
+        up: bool,
+        locale: Locale,
+    ) -> String {
+        match (levels, up, locale) {
+            (None, ..) => format!("{dungeon}:"),
+            (Some((lo, hi)), false, Locale::En) => format!("{dungeon}: levels {lo} to {hi}"),
+            (Some((lo, hi)), true, Locale::En) => format!("{dungeon}: levels {hi} up to {lo}"),
+            (Some((lo, hi)), false, Locale::Uk) => format!("{dungeon}: рівні від {lo} до {hi}"),
+            (Some((lo, hi)), true, Locale::Uk) => {
+                format!("{dungeon}: рівні від {hi} вгору до {lo}")
+            }
         }
     }
 

@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 407 | 214 |
+| all | 5099 | 1661 | 408 | 215 |
 
 ## By area
 
@@ -21,7 +21,7 @@ Referenced is not the same as ported exactly.
 | items | 1303 | 541 | 204 | 115 |
 | levelgen | 586 | 122 | 6 | 3 |
 | monsters | 462 | 184 | 25 | 14 |
-| world | 648 | 322 | 52 | 31 |
+| world | 648 | 322 | 53 | 32 |
 
 ## By file
 
@@ -58,7 +58,7 @@ Referenced is not the same as ported exactly.
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 14 | 5 |
 | end.c | interface | 29 | 9 | 6 | 4 |
-| engrave.c | world | 34 | 14 | 3 | 2 |
+| engrave.c | world | 34 | 14 | 4 | 2 |
 | exper.c | hero | 9 | 4 | 4 | 1 |
 | explode.c | combat | 8 | 5 | 0 | 0 |
 | extralev.c | levelgen | 6 | 6 | 0 | 0 |
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 0 | 0 |
 | getpos.c | interface | 22 | 3 | 1 | 0 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 12 | 9 |
+| hack.c | world | 95 | 45 | 12 | 10 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |

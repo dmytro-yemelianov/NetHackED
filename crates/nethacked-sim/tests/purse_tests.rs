@@ -6,6 +6,7 @@
 mod stacks;
 
 use nethacked_arena::{ActorId, ItemLocation};
+use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
 use nethacked_sim::progress::A_DEX;
@@ -77,16 +78,6 @@ fn throws(t: &Trace) -> Vec<(Vec<Draw>, Vec<String>)> {
     throws
 }
 
-/// C's draws as the raw ones behind them.
-fn raw(draws: &[Draw]) -> Vec<u64> {
-    let raw = |d: &Draw| match d.func.as_str() {
-        "rnd" => d.result as u64 - 1,
-        "rn2" => d.result as u64,
-        other => panic!("{other}"),
-    };
-    draws.iter().map(raw).collect()
-}
-
 // C: dothrow.c throw_gold, dokick.c ghitm
 #[test]
 fn gold_thrown_at_a_newt_and_at_a_soldier_is_the_traces() {
@@ -116,8 +107,9 @@ fn gold_thrown_at_a_newt_and_at_a_soldier_is_the_traces() {
             w.arena.actors[mon].coord = at; // C's could not move away
         }
         let had = w.player_gold;
-        w.attach_raw(raw(&draws));
+        w.attach_open_tape(draws);
         let said = throw(&mut w, count, dir);
+        assert_eq!(w.tape_left(), 0, "{count} {dir:?}: her draws are C's");
         assert_eq!(said[..want.len()], want, "{count} {dir:?}: {said:?}");
         assert_eq!(w.player_gold, had - count);
     }
@@ -282,6 +274,47 @@ fn a_coin_is_read_and_flipped_and_may_slip() {
     w.attach_raw(vec![0]);
     let edge = gold(&mut w, GoldUse::Flip);
     assert_eq!(edge[1], "The coin miraculously lands on its edge!");
+}
+
+// C: hack.c check_capacity, at the head of doread, doapply, doengrave; after
+// floorfood in doeat
+#[test]
+fn a_load_too_great_refuses_the_command_and_takes_nothing() {
+    let engrave = ActionAst::Engrave {
+        text: "x".into(),
+        medium: EngravingMedium::Dust(0),
+    };
+    for action in [
+        ActionAst::Gold(GoldUse::Read),
+        ActionAst::Gold(GoldUse::Flip),
+        ActionAst::Read(0),
+        ActionAst::Apply(0),
+        ActionAst::Eat(0),
+        engrave,
+    ] {
+        let mut w = rich(300_000);
+        carry(&mut w, K::APPLE, 1);
+        let before = (rng(&w), w.scheduler.turn, w.player_nutrition);
+        let said = act(&mut w, action.clone());
+        let refusal = "You can't do that while carrying so much stuff.";
+        assert_eq!(said, [refusal], "{action:?}");
+        let after = (rng(&w), w.scheduler.turn, w.player_nutrition);
+        assert_eq!(after, before, "{action:?}");
+        assert_eq!(w.player_gold, 300_000);
+    }
+}
+
+// C: read.c:362 doread (`scroll->pickup_prev = 0`)
+#[test]
+fn what_is_read_is_no_longer_just_picked_up() {
+    let mut w = rich(30);
+    let scroll = carry(&mut w, K::SCR_BLANK_PAPER, 1);
+    w.progress.purse_picked = true;
+    w.arena.items[scroll].obj.pickup_prev = true;
+    gold(&mut w, GoldUse::Read);
+    assert!(!w.progress.purse_picked && w.arena.items[scroll].obj.pickup_prev);
+    act(&mut w, ActionAst::Read(0));
+    assert!(!w.arena.items[scroll].obj.pickup_prev);
 }
 
 /// No gold is made or lost: the purse, the floor and the monsters hold all.

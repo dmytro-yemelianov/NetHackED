@@ -8,8 +8,8 @@
 
 use nethacked_data::roles::race_stats;
 use nethacked_i18n::Messages;
-use nethacked_sim::{is_real_amulet, ActionAst, EndHow, GameEnd, Killer, SimulationWorld};
-use nethacked_types::{Alignment, BranchId, Locale, Tile};
+use nethacked_sim::{is_real_amulet, EndHow, GameEnd, Killer, SimulationWorld};
+use nethacked_types::{Alignment, Locale};
 
 use crate::command::{refuse, Answer, EndSummary, Plan, Prompt, PromptKind, Reply};
 use crate::endpages::{
@@ -115,29 +115,6 @@ impl AgentSession {
             events: self.last_events.clone(),
             messages,
             observation: self.get_observation(),
-        }
-    }
-
-    // C: do.c doup (the question on the first level; C asks it after the
-    // stairs, steed, stuck and load checks, which the step then makes)
-    #[allow(clippy::result_large_err)]
-    pub(crate) fn climb(&self, answers: &mut Answers) -> Result<Plan, Reply> {
-        let w = self.world();
-        let on_up = self
-            .player_coord()
-            .is_some_and(|c| matches!(w.level.get_tile(c), Tile::Stairs { up: true }));
-        let first = w.depth == 1 && w.current_branch == BranchId::DungeonsOfDoom;
-        if !(on_up && first) {
-            return Ok(Plan::Act(ActionAst::Ascend));
-        }
-        match answers.take() {
-            None => Err(yes_no(
-                "yn_function:up",
-                Messages::no_return(w.locale),
-                "yn",
-            )),
-            Some(Answer::YesNo('y')) => Ok(Plan::Act(ActionAst::Ascend)),
-            Some(_) => Err(refuse("")),
         }
     }
 
@@ -258,7 +235,7 @@ impl AgentSession {
             points: end.score,
             deathdnum: dnum(w.current_branch),
             deathlev: end.depth,
-            maxlvl: end.deepest,
+            maxlvl: end.maxlvl,
             hp,
             maxhp,
             deaths: i32::try_from(w.ending.umortality).unwrap_or(i32::MAX),

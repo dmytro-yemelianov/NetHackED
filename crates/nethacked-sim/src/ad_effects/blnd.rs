@@ -3,6 +3,7 @@
 //! asks, with the hero as the defender.
 
 use nethacked_arena::ActorRecord;
+use nethacked_core::ac::ArmorSlot;
 use nethacked_types::AttackType;
 
 use crate::events::GameEvent;
@@ -50,11 +51,13 @@ impl SimulationWorld {
             AttackType::Weapon | AttackType::Spit | AttackType::Passive => false,
             // not modelled: u.ucreamed, a cream pie on the face (M5)
             AttackType::Engulf => !(self.blindfolded() || self.unaware()),
-            // e.g. raven: all ublindf, including lenses, protect
-            AttackType::Claw if self.worn.ublindf.is_some() => false,
+            // e.g. raven: all ublindf, including lenses, protect, and so
+            // does a visor, told by the helmet's look in this game
+            AttackType::Claw => {
+                let visor = |uarmh| self.objdescr_is(uarmh, "visored helmet");
+                self.worn.ublindf.is_none() && !self.worn_in(ArmorSlot::Helmet).is_some_and(visor)
+            }
             AttackType::Touch | AttackType::Sting if magr.is_cancelled => false,
-            // not modelled: check_visor's objdescr_is(o, "visored helmet"),
-            // a shuffled helmet look (M4)
             _ => true,
         }
     }

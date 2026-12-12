@@ -22,7 +22,10 @@ pub fn key_char(key: KeyEvent) -> Option<char> {
         return Some(c);
     }
     let mut byte = c as u8;
-    if key.modifiers.contains(KeyModifiers::CONTROL) && c.is_ascii_alphabetic() {
+    // C: cmd.c C('_') is #retravel; the bytes 0x1c-0x1f are no digits.
+    if key.modifiers.contains(KeyModifiers::CONTROL)
+        && (c.is_ascii_alphabetic() || matches!(c, '\\' | ']' | '^' | '_'))
+    {
         byte &= 0x1f;
     }
     if key.modifiers.contains(KeyModifiers::ALT) {
@@ -159,7 +162,8 @@ fn item_input_step(key: KeyEvent, c: Option<char>, input: &mut PromptInput) -> P
         return PromptStep::Ignore;
     }
     match item_step(c) {
-        PromptStep::Answer(Answer::Item(l)) if input.count > 0 && !matches!(l, '-' | '#') => {
+        // C: invent.c getobj: only HANDS_SYM '-' returns before the count is used.
+        PromptStep::Answer(Answer::Item(l)) if input.count > 0 && l != '-' => {
             PromptStep::Answer(Answer::ItemCount(l, input.count))
         }
         step => step,
@@ -286,6 +290,15 @@ mod tests {
     }
 
     #[test]
+    fn control_punctuation_keeps_its_control_byte() {
+        // C: cmd.c C('_') is #retravel; none of 0x1c-0x1f is a digit.
+        let ctrl = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL);
+        for (c, byte) in [('\\', '\x1c'), (']', '\x1d'), ('^', '\x1e'), ('_', '\x1f')] {
+            assert_eq!(key_char(ctrl(c)), Some(byte));
+        }
+    }
+
+    #[test]
     fn item_prompt_takes_the_hash_letter() {
         assert_eq!(item_step(Some('#')), answer(Answer::Item('#')));
         assert_eq!(item_step(Some('$')), answer(Answer::Item('$')));
@@ -329,6 +342,21 @@ mod tests {
         assert_eq!(
             input_step(&item(), &keys, &mut input),
             answer(Answer::ItemCount('d', 1))
+        );
+    }
+
+    #[test]
+    fn a_count_before_the_overflow_letter_is_kept() {
+        // C: invent.c getobj reads the count for any letter; only '-' returns before it is used.
+        let mut input = PromptInput::default();
+        assert_eq!(
+            input_step(&item(), &[k('2'), k('#')], &mut input),
+            answer(Answer::ItemCount('#', 2))
+        );
+        let mut input = PromptInput::default();
+        assert_eq!(
+            input_step(&item(), &[k('2'), k('-')], &mut input),
+            answer(Answer::Item('-'))
         );
     }
 

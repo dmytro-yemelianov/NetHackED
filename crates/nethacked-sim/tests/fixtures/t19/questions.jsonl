@@ -5,4 +5,4 @@
 {"Wish":{"tries":0,"prompt":"For what do you wish?","giver":"Lamp"}}
 {"Call":{"otyp":414,"prompt":"Call a wand:","spent":12,"rest":[[{"idx":10,"version":1},2]]}}
 {"Call":{"otyp":155,"prompt":"Call a ring:","spent":0,"rest":null}}
-{"Climb":{"prompt":"Beware, there will be no return!  Still climb?","seen":true,"spent":12}}
+{"Climb":{"prompt":"Beware, there will be no return!  Still climb?","potion":true,"spent":12}}

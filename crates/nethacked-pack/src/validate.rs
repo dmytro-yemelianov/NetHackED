@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use nethacked_data::ruleset::{Ruleset, ENGINE_REQUIRED_ITEMS, ENGINE_REQUIRED_MONSTERS};
+use nethacked_data::ruleset::{ItemDef, Ruleset, ENGINE_REQUIRED_ITEMS, ENGINE_REQUIRED_MONSTERS};
 use nethacked_types::ItemClass;
 use serde::{Deserialize, Serialize};
 
@@ -244,7 +244,21 @@ pub fn validate(rs: &Ruleset) -> Report {
         }
     }
 
+    let vanilla = Ruleset::vanilla();
     for item in &rs.items {
+        // The engine fills a box by its kind, and weighs and stashes by these
+        // flags: C has the kind alone (obj.h Is_container), so a built-in item
+        // keeps both.
+        let builtin = item.id.and_then(|id| vanilla.item_by_id(id));
+        let flags = |def: &ItemDef| (def.is_container, def.is_bag_of_holding);
+        if builtin.is_some_and(|def| flags(def) != flags(item)) {
+            report.errors.push(Diagnostic {
+                file: "items.toml".into(),
+                entry: item.name.clone(),
+                field: Some("is_container/is_bag_of_holding".into()),
+                message: "a built-in item keeps its container and holding flags".into(),
+            });
+        }
         if item.generation_weight > 10000 {
             report.errors.push(Diagnostic {
                 file: "items.toml".into(),

@@ -11,7 +11,6 @@ use nethacked_types::{BranchId, Buc, Tile};
 use crate::attributes::Attr;
 use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::question::{ClimbQuestion, PendingQuestion};
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What an effect that does not show left C's `dopotion` with.
@@ -168,17 +167,11 @@ impl SimulationWorld {
     // C: do.c doup
     fn doup_by_potion(&mut self, tile: &Tile, seen: bool, events: &mut Vec<GameEvent>) -> Quaffed {
         let energy = self.scheduler.hero_energy;
-        // C ledger_no(&u.uz) == 1
-        let first = self.depth == 1 && self.current_branch == BranchId::DungeonsOfDoom;
         let mut quaffed = Quaffed::Shown;
-        if !first {
+        if !self.on_first_level() {
             events.extend(self.handle_ascend());
         } else if !self.doup_too_heavy(tile, events) {
-            self.pending = Some(PendingQuestion::Climb(ClimbQuestion {
-                prompt: Messages::no_return(self.locale).into(),
-                seen,
-                spent: 0,
-            }));
+            self.ask_climb(Some(seen));
             quaffed = Quaffed::Asked;
         }
         self.scheduler.hero_energy = energy;

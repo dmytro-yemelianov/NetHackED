@@ -11,7 +11,18 @@ import { addRecord, setEndContext } from './records.js';
 // A key's command from the engine's table (C `parse`: count digits too).
 export const commandOf = (key) => JSON.parse(wasm.commandForKey(key));
 const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
-export const arrowKey = (k) => ARROWS[k] || k;
+// An arrow is a move on the map, in a direction and in a position prompt only.
+// A menu, a text line, an any-key or a letter prompt ignores it (the tty reads
+// an arrow there as ESC first, never as a letter): it stays 'Arrow...' and the
+// page drops it.
+export function arrowKey(k) {
+  if (!ARROWS[k]) return k;
+  const p = state.mode === 'prompt' && state.pending;
+  return !p || p.kind === 'Direction' || p.kind === 'Position' ? ARROWS[k] : k;
+}
+
+// C getlin adds a character only if ' ' <= c and c != DEL.
+const lineChar = (key) => key.length === 1 && key >= ' ' && key !== '\x7f';
 
 // A key as C shows it: ^P for a control key, M-p for a meta key.
 export function keyLabel(k) {
@@ -185,7 +196,7 @@ export function promptKey(key) {
   const { kind, prompt } = state.pending;
   if (kind === 'Page') return pageKey(answer);
   if (kind === 'Menu') return menuKey(key); // Esc is the window's: it stops a count first
-  if (key === 'Escape') return answer('Cancel');
+  if (key === 'Escape') return kind === 'Text' && state.pending.text ? clearLine() : answer('Cancel');
   if (kind === 'Item') return itemKey(key, prompt.kind.Item);
   if (kind === 'Direction') return dirKey(key);
   if (kind === 'Position') return positionKey(key);
@@ -242,13 +253,19 @@ function menuKey(key) {
   const p = state.pending;
   if (p.search === null) return menuStep(JSON.parse(p.menu.key(key)));
   // the "Search for:" line of `:` (C tty_getlin); Enter ticks the matches
+  // C getlin: the first Escape empties a line with text; on an empty line it cancels
+  if (key === 'Escape' && p.search) {
+    p.search = '';
+    state.message = menuLine();
+    return undefined;
+  }
   if (key === 'Escape' || key === 'Enter') {
     const text = key === 'Enter' ? p.search : '';
     p.search = null;
     return menuStep(JSON.parse(p.menu.search(text)));
   }
   if (key === 'Backspace') p.search = p.search.slice(0, -1);
-  else if (key.length === 1) p.search += key;
+  else if (lineChar(key)) p.search += key;
   state.message = menuLine();
   return undefined;
 }
@@ -325,9 +342,20 @@ export function textKey(key, submit, trim = true) {
   const p = state.pending;
   if (key === 'Enter') return submit(trim ? p.text.trim() : p.text);
   if (key === 'Backspace') p.text = p.text.slice(0, -1);
-  else if (key.length === 1 && p.text.length < 255) p.text += key; // C BUFSZ
+  else if (lineChar(key) && p.text.length < 255) p.text += key; // C BUFSZ
+  showLine();
+}
+
+function showLine() {
+  const p = state.pending;
   const line = p.ext ? `# ${p.text}` : promptLine();
   state.message = line.length >= COLS ? line.slice(line.length - (COLS - 1)) : line;
+}
+
+// C hooked_tty_getlin: Escape on a line with text empties it and asks on.
+function clearLine() {
+  state.pending.text = '';
+  showLine();
 }
 
 // `#`: a text line, then the command by its C name.
@@ -338,6 +366,7 @@ export function startExt() {
 }
 
 export function extKey(key) {
+  if (key === 'Escape' && state.pending.text) return clearLine();
   if (key === 'Escape') {
     state.mode = 'play';
     state.pending = null;

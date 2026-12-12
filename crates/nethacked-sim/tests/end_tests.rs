@@ -4,6 +4,7 @@
 //! where they show the killer and the score inputs.
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply;
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::progress::A_CON;
 use nethacked_sim::{
@@ -254,6 +255,30 @@ fn a_monster_attacks_on_after_life_saving() {
     panic!("the ape never brought her to 0 HP");
 }
 
+/// `<` on the first level, and yes to C's question (do.c `doup`).
+fn climbs_out(w: &mut SimulationWorld) -> Vec<GameEvent> {
+    let (turn, rng) = (w.scheduler.turn, w.rng.clone());
+    assert!(w.step_player_action(ActionAst::Ascend).is_empty());
+    let asked = w.pending_question().expect("asked").text;
+    assert_eq!(asked, "Beware, there will be no return!  Still climb?");
+    assert!(w.game_end().is_none() && w.scheduler.turn == turn && w.rng == rng);
+    w.step_player_action(ActionAst::Answer(Reply::Yes))
+}
+
+// C: do.c doup: ECMD_OK on any answer but y
+#[test]
+fn a_refused_climb_takes_no_time() {
+    let mut w = alone(9);
+    on_dl1_up_stairs(&mut w);
+    w.step_player_action(ActionAst::Ascend);
+    let before = (w.scheduler.turn, w.scheduler.hero_energy);
+    assert!(w
+        .step_player_action(ActionAst::Answer(Reply::No))
+        .is_empty());
+    assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), before);
+    assert!(w.pending.is_none() && w.game_end().is_none());
+}
+
 fn on_dl1_up_stairs(w: &mut SimulationWorld) {
     let here = hero_at(w);
     w.level.set_tile(here, Tile::Stairs { up: true });
@@ -265,7 +290,7 @@ fn victory_ends_ascended() {
     let mut w = alone(8);
     carry(&mut w, ItemKindId::AMULET_OF_YENDOR);
     on_dl1_up_stairs(&mut w);
-    let events = w.step_player_action(ActionAst::Ascend);
+    let events = climbs_out(&mut w);
     assert!(events.contains(&GameEvent::Victory));
     assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Ascended));
     assert_eq!(w.killer_text().as_deref(), Some("ascended"));
@@ -278,7 +303,7 @@ fn dl1_up_without_amulet_escapes() {
     let mut w = alone(9);
     oracle::hero_from_header(&mut w, &t);
     on_dl1_up_stairs(&mut w);
-    let events = w.step_player_action(ActionAst::Ascend);
+    let events = climbs_out(&mut w);
     assert_eq!(lines(&events), oracle::messages(&t));
     let end = w.game_end().expect("escaped").clone();
     assert_eq!(end.how, EndHow::Escaped);

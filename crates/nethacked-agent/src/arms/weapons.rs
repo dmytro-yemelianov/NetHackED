@@ -6,7 +6,6 @@
 //! step says.
 
 use nethacked_core::ac::ArmorSlot;
-use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{item_skill_id, ItemKindId as K, MonsterDef, MonsterSize};
 use nethacked_i18n::{Messages, Stack};
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld, INVLET_BASIC};
@@ -346,7 +345,7 @@ fn cantwield(w: &SimulationWorld) -> bool {
 // C: dothrow.c ok_to_throw
 fn ok_to_throw(w: &SimulationWorld) -> bool {
     let nohands = form(w).is_some_and(|d| d.has_flag("nohands"));
-    !nohands && w.hero_encumbrance() < EncumbranceTier::Overtaxed
+    !nohands && !w.loaded_too_much()
 }
 
 /// The step whose `ok_to_throw` says C's refusal and takes no time.
