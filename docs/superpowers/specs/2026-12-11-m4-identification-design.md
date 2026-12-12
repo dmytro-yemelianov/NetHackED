@@ -102,9 +102,9 @@ The owner answered the five open questions of the first draft and one more. The 
 5. **The old generator and the pack key `initialization`.** *Answer:* delete both. No backward compatibility during development: the key leaves `ItemDef`, the wire format, the schema and the docs, and a pack that still has it fails to load (the pack parser rejects unknown keys). Z1 does it.
 6. **X0 and X1 on Sonnet.** *Answer:* by the model rule, since they port no C.
 
-## Open owner questions
+## Owner answers A–D (2026-12-12)
 
-Each needs a scope decision only the owner can make. The plan applies the recommendation until the owner answers; none blocks wave 0.
+Each was a scope decision only the owner could make. Answered on 2026-12-12: A (a), B (a), C (a), and D `O` (C's options key toggles the `time` option until the M8 options menu).
 
 **A. The engine has nine roles; C's knowledge lists cover thirteen.**
 - *Facts.* `RoleId` has Valkyrie, Wizard, Barbarian, Rogue, Knight, Monk, Healer, Tourist and Archaeologist (`crates/nethacked-data/src/roles.rs:10-20`). Caveman, Priest, Ranger and Samurai are not roles of the engine. C's starting knowledge is 47 call lines (18 in `u_init_role`, u_init.c:637; 29 in `u_init_race`, u_init.c:792). The Cleric's BUC rule (`xname_flags`, objnam.c:629-630), the Samurai's Japanese names and the Samurai clause of `discover_object` need those roles. The roadmap gives all 13 roles to M7.
@@ -124,7 +124,7 @@ Each needs a scope decision only the owner can make. The plan applies the recomm
 **D. The terminal's turn-counter key.**
 - *Facts.* The backtick toggles the turn counter (`LocalKey::ToggleTime`, `crates/nethacked-tui/src/keys.rs:26`), and `~` toggles the experience points. Owner answer 3 gives the backtick to C's class discoveries list.
 - *Options.* (a) `!`, which C uses for the shell escape and the engine does not offer. (b) An extended command (`#time`). (c) No key until the options screen (M8).
-- *Recommended:* (a), the cheapest that keeps the toggle. A0 applies it.
+- *Answer:* `O`, C's options key (cmd.c:1780). Until the options menu of M8 it toggles the `time` option (optlist.h:762). A0 applies it.
 
 ## Goals, non-goals, anti-goals
 

@@ -337,7 +337,7 @@ A0 is wiring only (spec, *Owner decisions on execution* 2). It writes no filter,
 - [ ] Map C's keys from the generated commands table. In `cmd.c` they are: `known` (cmd.c:1750), `knownclass` (cmd.c:1752), `call` (cmd.c:1687), `name` (cmd.c:1773), `adjust` (cmd.c:1673) and `inventtype` (cmd.c:1742).
 - [ ] Each new command and action reaches the engine's not-yet line until its engine task lands.
 - [ ] If `stage` is not on `main` yet, leave its keys out and say so in the report; A3 adds them.
-- [ ] **The terminal's keys** (Owner answer 3). `default_keymap()` is built from the commands table, so A0's `known` and `knownclass` rows bind `\` and the backtick, and the terminal answers both itself (`keys.rs:24-26`; its test `local_keys_never_take_a_bound_key`, `keys.rs:176-186`, would fail). In `keys.rs` the language switch answers `L` only, its `\` help row goes (the Ukrainian layout's `ґ` still maps to `\`), and the turn counter's `LocalKey::ToggleTime` leaves the backtick for the key of Open owner question D (`!` until the owner answers). The test lists `?`, `L`, `#`, `~` and that key. `cargo test -p nethacked-tui` passes at A0's commit.
+- [ ] **The terminal's keys** (Owner answer 3). `default_keymap()` is built from the commands table, so A0's `known` and `knownclass` rows bind `\` and the backtick, and the terminal answers both itself (`keys.rs:24-26`; its test `local_keys_never_take_a_bound_key`, `keys.rs:176-186`, would fail). In `keys.rs` the language switch answers `L` only, its `\` help row goes (the Ukrainian layout's `ґ` still maps to `\`), and the turn counter's `LocalKey::ToggleTime` leaves the backtick for `O`, C's options key (Owner answer D: until the options menu of M8, `O` toggles C's `time` option, optlist.h:762). The test lists `?`, `L`, `#`, `~` and `O`. `cargo test -p nethacked-tui` passes at A0's commit.
 - [ ] Tests (`m4_commands.rs`): each key resolves to its command; each text name reaches its `ActionAst`; MCP, JSON-RPC, GraphQL and wasm accept every name in `M4_STEP_ACTIONS`; `stage` sets each new key; `\` and the backtick are no local keys of the terminal.
 - [ ] Goldens must not move.
 
@@ -567,6 +567,8 @@ M3 left a `(M4)` marker wherever C learns something about an object. This task p
 
 **Ports** (card and sheet each): `ini_inv`, `ini_inv_mkobj_filter`, `ini_inv_obj_substitution`, `ini_inv_adjust_obj`, `trquan`.
 
+**Closes** findings F25 (the kit's food quantity, a `mksobj_init` draw) and F26 (the kit is made before the level's objects, so its ids come first, as in C's `newgame`). The M3 parity rows "Starting inventory" moved both here.
+
 **Files:** `crates/nethacked-sim/src/u_init.rs` (split it if it passes the cap; it is 481 lines now), `crates/nethacked-sim/src/actions/stairs.rs`, `crates/nethacked-sim/src/object_timers.rs`, `crates/nethacked-sim/tests/kit_tests.rs` (extend the existing file: 184 lines, 5 tests of M3's kit).
 
 - [ ] `ini_inv` (u_init.c:1301) makes a named kit item with `mksobj` and a class-only one with `mkobj`, under C's retry filter (`ini_inv_mkobj_filter`, u_init.c:1118). The `Wizard` kit has such entries (u_init.c:167). The kit's private wrapper is X1's `kit_mksobj`: delete it and point `ini_inv_with` and the pancake case at the new `mksobj`.
@@ -687,11 +689,11 @@ The spec's *Owner answers* give each in full. All six are applied.
 5. **The old generator and the pack key `initialization`:** delete both, with no backward compatibility (Z1).
 6. **X0 and X1 on Sonnet,** by the model rule: they port no C.
 
-## Open owner questions
+## Owner answers A–D (2026-12-12)
 
-The spec's *Open owner questions* give each with its options. Until the owner answers, this plan applies the recommendation; none blocks wave 0, and A and B touch wave 1 only where the text says so.
+The owner answered the spec's four open questions on 2026-12-12.
 
-- **A. The nine roles.** The engine has nine roles; C's knowledge lists and names cover thirteen. *Applied:* port the nine, mark the other four `// not modelled: role not in the engine (M7)` (I2, N1).
-- **B. Pack-added items in generation.** A pack item has no C id and no `oc_prob`. *Applied:* pack items get rows after the C rows, weighted by their `generation_weight`, and `mksobj_pack` runs their class's handler (X1, G1, G2).
-- **C. The djinni's wish.** Today's djinni gives a scroll of identify. *Applied:* it gives C's wish through Q2's one entry (X2 moves `handle_rub`).
-- **D. The turn counter's key in the terminal.** The backtick leaves it. *Applied:* `!` (A0).
+- **A. The nine roles.** The engine has nine roles; C's knowledge lists and names cover thirteen. *Answer:* port the nine, mark the other four `// not modelled: role not in the engine (M7)` (I2, N1).
+- **B. Pack-added items in generation.** A pack item has no C id and no `oc_prob`. *Answer:* pack items get rows after the C rows, weighted by their `generation_weight`, and `mksobj_pack` runs their class's handler (X1, G1, G2).
+- **C. The djinni's wish.** Today's djinni gives a scroll of identify. *Answer:* it gives C's wish through Q2's one entry (X2 moves `handle_rub`).
+- **D. The turn counter's key in the terminal.** The backtick leaves it. *Answer:* `O`, C's options key; until the options menu (M8) it toggles the `time` option (A0).
