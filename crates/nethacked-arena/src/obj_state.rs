@@ -42,6 +42,9 @@ pub struct ObjState {
     pub odiluted: bool,
     /// C `obroken`: a broken lock or box.
     pub obroken: bool,
+    /// C `lamplit` (obj.h:104): a lit lamp, lantern or candle. A new light is
+    /// dark (mkobj.c:989-1009); the engine used to read `enchantment > 0`.
+    pub lamplit: bool,
     /// C `invlet`: the inventory letter, `'\0'` while the object has none.
     pub invlet: char,
     /// C `ONAME`: the name the hero gave this object.
@@ -76,6 +79,7 @@ impl Default for ObjState {
             oeaten: 0,
             odiluted: false,
             obroken: false,
+            lamplit: false,
             invlet: '\0',
             oname: None,
             corpsenm: None,

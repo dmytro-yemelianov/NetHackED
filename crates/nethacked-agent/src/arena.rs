@@ -547,7 +547,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
                         (it.name.contains("lamp")
                             || it.name.contains("lantern")
                             || it.name.contains("candle"))
-                            && it.enchantment <= 0
+                            && !it.obj.lamplit
                     })
                     .unwrap_or(false)
             }) {

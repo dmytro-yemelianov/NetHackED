@@ -228,6 +228,7 @@ nomerge = { rust = "self.arena.items[{0}].obj.nomerge", type = "bool", place = t
 oeaten = { rust = "self.arena.items[{0}].obj.oeaten", place = true, seen = "crates/nethacked-arena/src/obj_state.rs oeaten" }
 odiluted = { rust = "self.arena.items[{0}].obj.odiluted", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs odiluted" }
 obroken = { rust = "self.arena.items[{0}].obj.obroken", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs obroken" }
+lamplit = { rust = "self.arena.items[{0}].obj.lamplit", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs lamplit" }
 invlet = { rust = "self.arena.items[{0}].obj.invlet", place = true, seen = "crates/nethacked-arena/src/obj_state.rs invlet" }
 
 [field."struct objclass"]

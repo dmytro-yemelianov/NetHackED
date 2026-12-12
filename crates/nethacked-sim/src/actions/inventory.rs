@@ -422,8 +422,8 @@ impl SimulationWorld {
                 } else {
                     // Regular candle lighting toggle
                     if let Some(item) = self.arena.items.get_mut(item_id) {
-                        if item.enchantment <= 0 {
-                            item.enchantment = 1;
+                        if !item.obj.lamplit {
+                            item.obj.lamplit = true;
                             events.push(GameEvent::LogMessage {
                                 text: format!(
                                     "You light the {}. It casts a bright illumination.",
@@ -431,7 +431,7 @@ impl SimulationWorld {
                                 ),
                             });
                         } else {
-                            item.enchantment = 0;
+                            item.obj.lamplit = false;
                             events.push(GameEvent::LogMessage {
                                 text: format!("You extinguish the {}.", item.name),
                             });
@@ -441,8 +441,8 @@ impl SimulationWorld {
                 }
             } else if name.contains("lamp") || name.contains("lantern") {
                 if let Some(item) = self.arena.items.get_mut(item_id) {
-                    if item.enchantment <= 0 {
-                        item.enchantment = 1;
+                    if !item.obj.lamplit {
+                        item.obj.lamplit = true;
                         events.push(GameEvent::LogMessage {
                             text: format!(
                                 "You light the {}. It casts a bright illumination.",
@@ -450,7 +450,7 @@ impl SimulationWorld {
                             ),
                         });
                     } else {
-                        item.enchantment = 0;
+                        item.obj.lamplit = false;
                         events.push(GameEvent::LogMessage {
                             text: format!("You extinguish the {}.", item.name),
                         });
