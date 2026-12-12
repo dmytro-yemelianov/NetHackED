@@ -10,6 +10,7 @@ mod endpages;
 mod equipment;
 pub mod grammar;
 mod hero;
+mod invent;
 pub mod objnam;
 mod status;
 mod weapon_prompts;
@@ -17,6 +18,7 @@ mod weapons;
 mod worn_menus;
 
 pub use discoveries::{ArmorGlow, RechargeGlow, Unreadable};
+pub use invent::Adjusted;
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

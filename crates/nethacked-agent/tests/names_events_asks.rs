@@ -14,8 +14,10 @@ use nethacked_types::{Buc, Locale};
 
 /// Questions of the trace that no code asks yet, with the card that brings
 /// them. A question that is not here must be asked, and is compared.
-const NOT_ASKED_YET: [(&str, &str); 1] =
-    [("Pick up what?", "K3 (PickUpSome, pickup.c menu_pickup)")];
+const NOT_ASKED_YET: [(&str, &str); 1] = [(
+    "Pick up what?",
+    "A2 (the menu of `,`, pickup.c query_objlist)",
+)];
 
 /// The pack the trace's game carried: a, 3 daggers; b, boots; c, a scroll;
 /// d, a potion; e, a ring; nothing wielded or worn.

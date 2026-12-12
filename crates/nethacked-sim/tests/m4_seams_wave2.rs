@@ -180,6 +180,7 @@ fn pending_question_round_trips_through_save() {
             item: pack[0],
             count: 3,
             prompt: "Continue?".into(),
+            rest: vec![(pack[1], 0)],
         },
         PendingQuestion::Identify {
             remaining: 2,
@@ -223,6 +224,7 @@ fn pending_question_round_trips_through_save() {
         item: pack[0],
         count: 1,
         prompt: "?".into(),
+        rest: Vec::new(),
     });
     assert_eq!(
         sim.pending_question().unwrap().kind,

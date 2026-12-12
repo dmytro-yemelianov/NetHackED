@@ -437,6 +437,11 @@ mod tests {
             let Reply::Done { messages, .. } = s.command(Command::Answer, &[a]) else {
                 panic!("{kind}: not answered");
             };
+            if kind == "lift" {
+                assert!(messages.iter().any(|m| m.contains("dagger")));
+                assert!(s.pending_question().is_none());
+                continue;
+            }
             assert_eq!(messages, vec![not_yet.to_string()], "{kind}");
         }
     }

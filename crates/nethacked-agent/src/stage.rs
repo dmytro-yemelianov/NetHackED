@@ -48,7 +48,8 @@ struct Stage {
 }
 
 /// A staged pending question. `kind` picks the engine's variant, so the
-/// transports see each way of answering: `lift` (yes/no/quit), `identify`
+/// transports see each way of answering: `lift` (yes/no/quit, about a dagger
+/// that the stage puts under the hero), `identify`
 /// (menu of the carried `items`, by index), `wish` and `call` (a line).
 /// `prompt` is the test's own text; the cards that ask for real use the
 /// engine's.
@@ -284,17 +285,22 @@ impl AgentSession {
         }
         w.update_memory();
         if let Some(q) = &st.question {
-            self.world_mut().pending = Some(self.question_of(q)?);
+            let lifted = (q.kind == "lift")
+                .then(|| add_floor_dagger(self.world_mut()))
+                .transpose()?;
+            self.world_mut().pending = Some(self.question_of(q, lifted)?);
         }
         self.last_events.clear();
         Ok(())
     }
 
     /// The pending question a staged one stands for, built once the staged
-    /// items are carried: `items` index the pack as it then is.
+    /// items are carried: `items` index the pack as it then is. `lifted` is the
+    /// floor object a `lift` question asks about.
     fn question_of(
         &self,
         q: &StageQuestion,
+        lifted: Option<nethacked_arena::ItemId>,
     ) -> Result<nethacked_sim::question::PendingQuestion, String> {
         use nethacked_sim::question::{PendingQuestion, QuestionRow};
         let w = self.world();
@@ -307,9 +313,10 @@ impl AgentSession {
         };
         Ok(match q.kind.as_str() {
             "lift" => PendingQuestion::Lift {
-                item: first(&pack)?,
+                item: lifted.ok_or("a staged lift needs its floor object")?,
                 count: 1,
                 prompt,
+                rest: Vec::new(),
             },
             "wish" => PendingQuestion::Wish { tries: 0, prompt },
             "call" => PendingQuestion::Call {
@@ -336,6 +343,16 @@ impl AgentSession {
             other => return Err(format!("unknown question kind '{other}'")),
         })
     }
+}
+
+/// The object a staged `lift` question asks about: a dagger under the hero.
+fn add_floor_dagger(w: &mut SimulationWorld) -> Result<nethacked_arena::ItemId, String> {
+    let here = w.arena.actors.get(w.player_id).ok_or("no hero")?.coord;
+    let rec = w
+        .ruleset
+        .create_item_record("dagger", ItemLocation::Floor(here), parse_buc(None)?)
+        .ok_or("unknown item 'dagger'")?;
+    Ok(w.arena.spawn_item(rec))
 }
 
 /// One staged item: carried, then worn or wielded through the engine.

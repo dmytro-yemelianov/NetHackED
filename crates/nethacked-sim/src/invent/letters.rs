@@ -9,7 +9,7 @@ use crate::world::SimulationWorld;
 /// C `NOINVSYM`: the letter of an object when all 52 are in use.
 pub(crate) const NOINVSYM: char = '#';
 /// C `GOLD_SYM`.
-const GOLD_SYM: char = '$';
+pub(crate) const GOLD_SYM: char = '$';
 /// C `invlet_basic`: the letters a-z and A-Z.
 pub(crate) const INVLET_BASIC: usize = 52;
 

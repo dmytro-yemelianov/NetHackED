@@ -1,6 +1,6 @@
 //! A2: the weapon commands at the command API, against C: `w` and `Q` with
 //! their stack questions, `t` with getobj's count, `f` with its quiver
-//! question and fire-assist, `,` with the lift question, `#enhance`'s menu
+//! question and fire-assist, `,` with the engine's lift question, `#enhance`'s menu
 //! and the dumplog's skills, and the thrown hits and misses paired with C's
 //! lines.
 //!
@@ -14,8 +14,10 @@
 use nethacked_agent::messages::messages_for;
 use nethacked_agent::{AgentSession, Answer, Command, MenuItem, Prompt, PromptKind, Reply};
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply as EngineReply;
 use nethacked_data::{ItemKindId as I, RoleId};
 use nethacked_i18n::{objnam::ObjView, Messages};
+use nethacked_sim::question::QuestionKind;
 use nethacked_sim::{
     ActionAst, CharacterConfig, Coord, Direction, EndHow, GameEvent, Gender, Killer, RaceId,
     SimulationWorld, Tile,
@@ -554,15 +556,23 @@ fn straining_lift() -> SimulationWorld {
 
 #[test]
 fn pickup_asks_before_a_straining_lift() {
+    // the engine asks: `,` leads to its question, and the answer ends it
     let w = straining_lift();
-    let mut s = session(w.clone());
-    let p = ask(s.command(Command::Pickup, &[]));
     let want = "You have much trouble lifting a rock.  Continue?";
-    yn(&p, "yn_function:pickup", want);
-    assert!(told(s.command(Command::Pickup, &[Answer::YesNo('n')])).is_empty());
-    assert!(told(s.command(Command::Pickup, &[Answer::Cancel])).is_empty());
-    let yes = [Answer::YesNo('y')];
-    assert_steps(w, 0, Command::Pickup, &yes, &[ActionAst::PickUp]);
+    for (reply, left) in [(EngineReply::No, 1), (EngineReply::Yes, 0)] {
+        let mut s = session(w.clone());
+        let turn = w.scheduler.turn;
+        s.command(Command::Pickup, &[]);
+        let question = s.world().pending_question().unwrap();
+        assert_eq!(question.text, want);
+        assert_eq!(question.kind, QuestionKind::YesNoQuit);
+        assert_eq!(s.world().scheduler.turn, turn);
+        s.step(ActionAst::Answer(reply)).unwrap();
+        assert!(s.world().pending_question().is_none());
+        let floor = s.world().arena.items_at_floor(w.hero_coord());
+        assert_eq!(floor.len(), left);
+        assert!(s.world().scheduler.turn > turn);
+    }
     // No question: `,` picks up at once.
     let mut w = valkyrie(0);
     let here: Coord = w.hero_coord();

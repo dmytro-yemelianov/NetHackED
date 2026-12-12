@@ -202,6 +202,13 @@ const USING: &[Action] = &[
 ];
 
 const HANDLING: &[Action] = &[
+    ("adjust", |t| {
+        t.step(ActionAst::Adjust {
+            from: t.w.inv_letter(t.obj),
+            to: 'Q',
+            count: None,
+        });
+    }),
     ("wield", |t| {
         t.on(ActionAst::Wield);
         t.on(ActionAst::Drop);
