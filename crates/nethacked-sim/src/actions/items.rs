@@ -174,13 +174,13 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
                     events.push(GameEvent::LogMessage {
-                        text: "You can only quaff potions!".into(),
+                        text: self.silly_thing("drink", item_id),
                     });
                 }
             }
         } else {
             events.push(GameEvent::LogMessage {
-                text: "You have no such potion to quaff.".into(),
+                text: Messages::no_such_object(self.locale).into(),
             });
         }
         events
@@ -497,13 +497,13 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
                     events.push(GameEvent::LogMessage {
-                        text: "You can only read scrolls or spellbooks!".into(),
+                        text: self.silly_thing("read", item_id),
                     });
                 }
             }
         } else {
             events.push(GameEvent::LogMessage {
-                text: "You have no such scroll or book to read.".into(),
+                text: Messages::no_such_object(self.locale).into(),
             });
         }
         events

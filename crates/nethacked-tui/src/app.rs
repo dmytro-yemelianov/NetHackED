@@ -364,7 +364,7 @@ mod tests {
 
     #[test]
     fn save_keeps_the_engine_farewell_for_after_the_screen_closes() {
-        let file = std::env::temp_dir().join(format!("nh-tui-save-{}", std::process::id()));
+        let file = std::env::temp_dir().join(format!("nh-tui-farewell-{}", std::process::id()));
         let session = AgentSession::new(3).unwrap();
         let lines = session.save_lines();
         let mut app = App {

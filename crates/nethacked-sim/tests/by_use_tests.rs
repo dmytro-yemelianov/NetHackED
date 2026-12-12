@@ -391,3 +391,36 @@ fn breaking_a_mirror_is_bad_luck() {
     assert!(w.arena.items.get(mirror).is_none(), "it shatters");
     assert_eq!(w.player_luck, -2);
 }
+
+/// C `silly_thing_to` (`invent.c silly_thing`, `read.c doread`) for an object
+/// that is no potion or scroll, and `getobj`'s line for one she has not got.
+#[test]
+fn a_silly_thing_is_refused_in_the_language_of_the_hero() {
+    let told = [
+        (
+            Locale::En,
+            "That is a silly thing to drink.",
+            "That is a silly thing to read.",
+            "You don't have that object.",
+        ),
+        (
+            Locale::Uk,
+            "Безглуздо таке випити.",
+            "Безглуздо таке прочитати.",
+            "У вас немає такого предмета.",
+        ),
+    ];
+    for (locale, drink, reads, none) in told {
+        let mut w = hero();
+        w.set_locale(locale);
+        let dagger = carry(&mut w, K::DAGGER, Buc::Uncursed);
+        let turn = w.scheduler.turn;
+        assert_eq!(lines(&quaff(&mut w, dagger)), [drink]);
+        assert_eq!(lines(&read(&mut w, dagger)), [reads]);
+        for action in [ActionAst::Quaff(9), ActionAst::Read(9)] {
+            assert_eq!(lines(&w.step_player_action(action)), [none]);
+        }
+        // C: ECMD_OK, the refusal takes no move
+        assert_eq!(w.scheduler.turn, turn);
+    }
+}
