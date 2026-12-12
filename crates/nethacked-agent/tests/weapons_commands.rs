@@ -542,6 +542,7 @@ fn straining_lift() -> SimulationWorld {
             .create_item_record_by_id(I::ROCK, at, Buc::Uncursed)
             .unwrap();
         item.weight = weight;
+        item.obj.bknown = false;
         w.arena.spawn_item(item);
     };
     let carried = 700 - w.hero_carried_weight();

@@ -1,0 +1,152 @@
+//! Applying the tools the engine knows (C `apply.c` `use_bell`,
+//! `use_candelabrum`, `use_candle`, `use_lamp`; `pickup.c` `in_container`;
+//! `zap.c` `dozap`, `backfire`): each line names the tool by its look, and
+//! the two of the invocation teach themselves where it works.
+
+use nethacked_arena::ItemId;
+use nethacked_core::{step_ritual, InvocationStep};
+use nethacked_data::ItemKindId as K;
+use nethacked_i18n::Messages;
+
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+
+impl SimulationWorld {
+    /// `use_bell` of the Bell of Opening; `invoking` at the vibrating square.
+    // C: apply.c use_bell
+    pub(crate) fn use_bell(&mut self, obj: ItemId, invoking: bool, events: &mut Vec<GameEvent>) {
+        self.ritual_progress = step_ritual(
+            self.ritual_progress,
+            InvocationStep::RingBell,
+            invoking,
+            &self.candelabrum_state,
+        );
+        let name = self.xname_observe(obj);
+        say(events, &Messages::you_ring(&name, self.locale));
+        // not modelled: the bell's charges, what it opens or finds away from
+        // the invocation position, the undead of a cursed one (M6)
+        if invoking {
+            say(events, &Messages::issues_shrill_sound(&name, self.locale));
+            self.makeknown(K::BELL_OF_OPENING);
+            self.set_known(obj);
+        }
+    }
+
+    /// `use_candelabrum`. Not modelled: snuffing it, a cursed one, and the
+    /// dim light of fewer than seven candles (M6).
+    // C: apply.c use_candelabrum
+    pub(crate) fn use_candelabrum(
+        &mut self,
+        obj: ItemId,
+        invoking: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let (blind, loc) = (self.blind(), self.locale);
+        let name = self.xname_observe(obj);
+        if !self.candelabrum_state.light() {
+            let spe = self.candelabrum_state.candle_count;
+            if spe > 0 {
+                say(events, &Messages::only_so_many_candles(spe, &name, loc));
+                return;
+            }
+            say(events, &Messages::this_has_no_candles(&name, loc));
+            let pack = self.arena.items_carried_by(self.player_id);
+            if pack.into_iter().any(|id| self.is_candle(id)) {
+                say(events, &Messages::apply_the_candles_instead(&name, loc));
+            }
+            return;
+        }
+        self.ritual_progress = step_ritual(
+            self.ritual_progress,
+            InvocationStep::LightCandelabrum,
+            invoking,
+            &self.candelabrum_state,
+        );
+        say(events, &Messages::candelabrum_burns(&name, blind, loc));
+        if invoking {
+            say(events, &Messages::strange_light(&name, blind, loc));
+            self.set_known(obj);
+        } else {
+            // not modelled: the candles' fuel (M6)
+            say(events, Messages::candles_are_consumed(loc));
+        }
+    }
+
+    /// C `Is_candle(obj)`.
+    // C: obj.h Is_candle
+    fn is_candle(&self, id: ItemId) -> bool {
+        matches!(self.otyp(id), Some(K::TALLOW_CANDLE | K::WAX_CANDLE))
+    }
+
+    /// `use_candle`: it joins a candelabrum in the pack that has room, or
+    /// burns by itself.
+    // C: apply.c use_candle
+    pub(crate) fn use_candle(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let pack = self.arena.items_carried_by(self.player_id);
+        let mut pack = pack.into_iter();
+        let holder = pack.find(|id| self.otyp(*id) == Some(K::CANDELABRUM_OF_INVOCATION));
+        let spe = self.candelabrum_state.candle_count;
+        let Some(otmp) = holder.filter(|_| self.candelabrum_state.attach_candle()) else {
+            return self.use_lamp(obj, events);
+        };
+        // not modelled: the question "Attach it?", a stack of candles, which
+        // the engine counts as one, and a lit candelabrum (M6)
+        let name = self.xname_observe(otmp);
+        let line = Messages::you_attach_candles(1, spe > 0, &name, self.locale);
+        say(events, &line);
+        if self.candelabrum_state.candle_count == 7 {
+            let line = Messages::now_has_seven_candles(&name, self.locale);
+            say(events, &line);
+        }
+        self.arena.destroy_item(obj);
+    }
+
+    /// `use_lamp`: a lamp, a lantern or a candle goes on or off.
+    // C: apply.c use_lamp
+    pub(crate) fn use_lamp(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        // not modelled: fuel, a magic lamp without its djinni, water, and a
+        // cursed lamp that flickers (M6)
+        let (candle, loc) = (self.is_candle(obj), self.locale);
+        let lantern = self.otyp(obj) == Some(K::BRASS_LANTERN);
+        let on = !self.arena.items[obj].obj.lamplit;
+        let line = match (candle, on) {
+            (false, on) => Messages::your_lamp_is_now(lantern, on, loc).into(),
+            (true, false) => Messages::you_snuff_out(&self.yname_observe(obj), loc),
+            (true, true) => {
+                let who = self.yname2_observe(obj);
+                let plural = self.is_plural(obj);
+                Messages::candle_flame_burns(&who, plural, self.blind(), loc)
+            }
+        };
+        say(events, &line);
+        self.arena.items[obj].obj.lamplit = on;
+    }
+
+    /// `dozap`'s line for the wand whose last charge was wrested from it.
+    // C: zap.c dozap
+    pub(crate) fn turns_to_dust(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let who = self.tobjnam_observe(obj, None);
+        let line = Messages::turns_to_dust(&who, self.is_plural(obj), self.locale);
+        say(events, &line);
+    }
+
+    /// `backfire`'s line for the cursed wand `otmp`.
+    // C: zap.c backfire
+    pub(crate) fn suddenly_explodes(&mut self, otmp: ItemId) -> String {
+        Messages::suddenly_explodes(&self.xname_observe(otmp), self.locale)
+    }
+
+    /// `in_container`'s line for `obj`, which is in no slot now.
+    // C: pickup.c in_container
+    pub(crate) fn put_into_line(&mut self, obj: ItemId, container: ItemId) -> String {
+        let (name, container) = (self.doname_observe(obj), self.xname_observe(container));
+        Messages::you_put_into(&name, &container, self.locale)
+    }
+
+    /// The engine's refusal to put a thing into `obj`; C offers containers
+    /// only.
+    pub(crate) fn not_a_container(&mut self, obj: ItemId) -> String {
+        let who = self.tobjnam_observe(obj, None);
+        Messages::is_not_a_container(&who, self.is_plural(obj), self.locale)
+    }
+}

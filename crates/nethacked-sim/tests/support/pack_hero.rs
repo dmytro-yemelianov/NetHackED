@@ -4,7 +4,7 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{CharacterConfig, ItemKindId as K, RaceId, RoleId};
 use nethacked_sim::obj_classes::ObjClasses;
-use nethacked_sim::{ActionAst, Buc, Coord, Direction, GameEvent, Gender, SimulationWorld, Tile};
+use nethacked_sim::{ActionAst, Buc, Coord, GameEvent, Gender, SimulationWorld, Tile};
 use nethacked_types::{Alignment, Locale};
 
 /// A Valkyrie with an empty pack, alone on a lit floor, who has discovered
@@ -71,6 +71,3 @@ pub fn lines(events: &[GameEvent]) -> Vec<String> {
 pub fn act(w: &mut SimulationWorld, action: ActionAst) -> Vec<String> {
     lines(&w.step_player_action(action))
 }
-
-/// One step east.
-pub const EAST: ActionAst = ActionAst::Move(Direction::East);

@@ -433,10 +433,8 @@ pub fn try_zap_with_survivor<E>(
                     };
                     if let Some(target) = actors.actor(target_id)? {
                         if wand_name.contains("digging") || wand_name.contains("teleport") {
-                            events.extend(message(format!(
-                                "The {} has no effect on {}.",
-                                wand_name, target.name
-                            )));
+                            // not modelled: bhitm of a wand of teleportation,
+                            // u_teleport_mon (M5); zap_dig has no line
                         } else if wand_name.contains("polymorph") {
                             if !target.is_unique && !target.is_player {
                                 if let Some(def) = session

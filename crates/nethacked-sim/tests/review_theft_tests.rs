@@ -288,4 +288,19 @@ fn a_stolen_wielded_weapon_keeps_its_slot_in_the_line() {
         got[0],
         "The wood nymph disarms your +0 long sword (weapon in right hand)."
     );
+    // C steal: "She" after the line that told who; doname
+    assert_eq!(got[1], "She stole a +0 long sword.");
+}
+
+#[test]
+fn a_stolen_object_is_named_by_its_look() {
+    // C steal: Monnam, doname
+    let mut w = naked();
+    let wand = carry(&mut w, K::WAN_SLEEP, 3);
+    w.set_oc_name_known(K::WAN_SLEEP, false);
+    let item = &mut w.arena.items[wand].obj;
+    (item.known, item.bknown, item.dknown) = (false, false, true);
+    let look = nethacked_i18n::grammar::an(w.oc_descr(K::WAN_SLEEP).unwrap());
+    let got = robbed(&mut w, wand);
+    assert_eq!(got[0], format!("The wood nymph stole {look} wand."));
 }

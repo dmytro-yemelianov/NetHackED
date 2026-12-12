@@ -450,7 +450,7 @@ fn test_container_put_and_take() {
         item_index: dagger_idx,
         container_index: sack_idx,
     });
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("put the dagger into the sack"))));
+    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You put a +0 dagger into the bag.")));
     assert_eq!(
         sim.arena.items.get(dagger).unwrap().location,
         ItemLocation::InContainer(sack)
@@ -462,7 +462,9 @@ fn test_container_put_and_take() {
         container_index: sack_idx_after,
         item_index: 0,
     });
-    assert!(events_take.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("take the dagger out of the sack"))));
+    assert!(events_take
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" - a +0 dagger."))));
     assert_eq!(
         sim.arena.items.get(dagger).unwrap().location,
         ItemLocation::CarriedBy(sim.player_id)
@@ -723,7 +725,7 @@ fn test_water_dipping() {
         into_water: WaterType::Holy,
     });
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("amber aura (blessed)"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "Your long sword glows with a light blue aura.")
     ));
     assert_eq!(sim.arena.items.get(weapon).unwrap().buc, Buc::Blessed);
 }
@@ -1661,7 +1663,7 @@ fn test_alchemy_potion_mixing() {
 
     let events = sim.handle_dip_potion(speed_idx, heal_idx);
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("potion of extra healing"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text.starts_with("The mixture looks "))
     ));
     assert_eq!(
         sim.arena.items.get(pot_heal).unwrap().name,
@@ -2660,7 +2662,7 @@ fn test_potion_dilution_and_water_transformation() {
         into_water: WaterType::Plain,
     });
     assert!(events1.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("potion of healing"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" potion dilutes."))
     ));
     assert_eq!(
         sim.arena.items.get(potion).unwrap().name,
@@ -2674,7 +2676,7 @@ fn test_potion_dilution_and_water_transformation() {
     });
     assert!(events2
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("potion of water"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" dilutes."))));
     assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
 
     // Dip Water into Holy Water -> Holy Water (Blessed)
@@ -3027,9 +3029,9 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
 
     // Apply (light) the lamp
     let light_events = sim.step_player_action(ActionAst::Apply(lamp_idx));
-    assert!(light_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("light the oil lamp"))
-    ));
+    assert!(light_events
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Your lamp is now on.")));
 
     // With lit lamp, perception expands to luminescence radius (3)
     let (vis_lit, _) = sim.compute_perception();
@@ -3046,9 +3048,9 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
     let carried2 = sim.arena.items_carried_by(sim.player_id);
     let lamp_idx2 = carried2.iter().position(|&id| id == lamp).unwrap();
     let extinguish_events = sim.step_player_action(ActionAst::Apply(lamp_idx2));
-    assert!(extinguish_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("extinguish the oil lamp"))
-    ));
+    assert!(extinguish_events
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Your lamp is now off.")));
 
     let (vis_after, _) = sim.compute_perception();
     assert_eq!(
@@ -3183,9 +3185,9 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
     let events = sim.step_player_action(ActionAst::Apply(bell_idx));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Bell of Opening"))));
+    assert!(events.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "You ring the silver bell.")
+    ));
     assert_eq!(
         sim.ritual_progress,
         nethacked_core::RitualProgress::BellResounding
@@ -3197,7 +3199,7 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
     let events = sim.step_player_action(ActionAst::Apply(cand_idx));
     assert!(events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("blaze with holy"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "The candelabrum's candles burn brightly!")));
     assert_eq!(
         sim.ritual_progress,
         nethacked_core::RitualProgress::CandlesBurning
@@ -5247,6 +5249,15 @@ fn test_kill_tame_pet_and_peaceful_monster() {
 /// and extinguishing flip `lamplit` and never touch `enchantment`.
 // A candle's radius (1) equals bare-hand darkness vision, so it cannot widen it.
 fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
+    // C use_lamp
+    let (on, off) = match word {
+        "candle" => (
+            "Your candle's flame burns brightly!",
+            "You snuff out your candle.",
+        ),
+        "lantern" => ("Your lantern is now on.", "Your lantern is now off."),
+        _ => ("Your lamp is now on.", "Your lamp is now off."),
+    };
     let mut sim = SimulationWorld::new_with_seed(42);
     sim.level.is_dark = true;
     let (dark, _) = sim.compute_perception();
@@ -5271,9 +5282,9 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
     };
     let i = idx(&sim);
     let ev = sim.step_player_action(ActionAst::Apply(i));
-    assert!(ev.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains(&format!("You light the {word}")))
-    ));
+    assert!(ev
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == on)));
     assert!(sim.arena.items[it].obj.lamplit);
     assert_eq!(sim.arena.items[it].enchantment, 1);
     assert_eq!(sim.compute_perception().0.len() > dark.len(), widens);
@@ -5284,9 +5295,9 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
     assert_eq!(back.compute_perception().0.len() > dark.len(), widens);
     let i = idx(&back);
     let ev = back.step_player_action(ActionAst::Apply(i));
-    assert!(ev.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains(&format!("You extinguish the {word}")))
-    ));
+    assert!(ev
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == off)));
     assert!(!back.arena.items[it].obj.lamplit);
     assert_eq!(back.arena.items[it].enchantment, 1);
     assert_eq!(back.compute_perception().0.len(), dark.len());
@@ -5294,16 +5305,16 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
 
 #[test]
 fn x1c_oil_lamp_is_born_dark_and_apply_toggles_lamplit() {
-    light_toggles_lamplit(ItemKindId::OIL_LAMP, "oil lamp", true);
+    light_toggles_lamplit(ItemKindId::OIL_LAMP, "lamp", true);
 }
 
 #[test]
 fn x1c_lantern_and_magic_lamp_toggle_lamplit() {
-    light_toggles_lamplit(ItemKindId::BRASS_LANTERN, "brass lantern", true);
-    light_toggles_lamplit(ItemKindId::MAGIC_LAMP, "magic lamp", true);
+    light_toggles_lamplit(ItemKindId::BRASS_LANTERN, "lantern", true);
+    light_toggles_lamplit(ItemKindId::MAGIC_LAMP, "lamp", true);
 }
 
 #[test]
 fn x1c_candle_is_born_dark_and_apply_toggles_lamplit() {
-    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "wax candle", false);
+    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "candle", false);
 }

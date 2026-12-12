@@ -1,9 +1,12 @@
 //! Identification (C `invent.c` `identify` and its callees, `objnam.c`
 //! `not_fully_identified`, `end.c` `really_done`'s disclosure).
 
+mod by_apply;
+mod by_dip;
 mod by_glow;
 mod by_quaff;
 mod by_read;
+mod by_theft;
 mod by_use;
 mod by_zap;
 

@@ -5,6 +5,7 @@
 //! name an object by its look.
 
 mod glow;
+mod objects;
 mod potions;
 mod reading;
 

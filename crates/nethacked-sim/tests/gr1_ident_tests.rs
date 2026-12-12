@@ -4,11 +4,11 @@
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, Prop};
-use nethacked_sim::{ActionAst, Attr, Buc, Coord, SimulationWorld, WornMask};
+use nethacked_sim::{ActionAst, Attr, Buc, Coord, Direction, SimulationWorld, WornMask};
 
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
-use pack_hero::{act, carry_spe, hero, index, new_object, EAST};
+use pack_hero::{act, carry_spe, hero, index, new_object};
 
 const DISAPPEARS: &str = "As you read the scroll, it disappears.";
 
@@ -381,7 +381,7 @@ fn tripping_over_an_object_names_its_look() {
         w.arena.items[id].obj.dknown = false;
     }
     w.set_itimeout(Prop::Fumbling, 1);
-    let lines = act(&mut w, EAST);
+    let lines = act(&mut w, ActionAst::Move(Direction::East));
     let trip = lines.iter().find(|l| l.starts_with("You trip over "));
     let trip = trip.unwrap_or_else(|| panic!("{lines:?}"));
     assert!(!trip.contains("sleeping"), "{trip}");

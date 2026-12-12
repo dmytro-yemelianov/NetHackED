@@ -178,9 +178,7 @@ impl SimulationWorld {
                     if let Some(item) = self.arena.items.get_mut(item_id) {
                         if item.buc != Buc::Cursed {
                             item.buc = Buc::Cursed;
-                            events.push(GameEvent::LogMessage {
-                                text: Messages::monster_curse_item(&item.name, self.locale),
-                            });
+                            self.pack_is_cursed(events);
                             return true;
                         }
                     }

@@ -4,12 +4,13 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
 use nethacked_data::ItemKindId;
 use nethacked_dungeon::trace_beam_path;
+use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::{Rng, RngCore};
 
 use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 /// Lowercase, trim and drop a leading article from a wish query.
 pub fn normalize_wish_name(query: &str) -> String {
@@ -57,52 +58,8 @@ impl SimulationWorld {
         let carried = self.arena.items_carried_by(self.player_id);
         if item_index < carried.len() {
             let item_id = carried[item_index];
-            if let Some(item) = self.arena.items.get_mut(item_id) {
-                let prev_buc = item.buc;
-                item.buc = nethacked_core::buc::dip_water(into_water, prev_buc);
-
-                // Handle potion dilution & water transformation
-                if item.class == ItemClass::Potion {
-                    if into_water == WaterType::Plain {
-                        if item.name.contains("extra healing") {
-                            let old = item.name.clone();
-                            item.name = "potion of healing".into();
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::potion_diluted(
-                                    &old,
-                                    &item.name,
-                                    self.locale,
-                                ),
-                            });
-                        } else if !item.name.contains("water") {
-                            let old = item.name.clone();
-                            item.name = "potion of water".into();
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::potion_diluted(
-                                    &old,
-                                    &item.name,
-                                    self.locale,
-                                ),
-                            });
-                        }
-                    } else if into_water == WaterType::Holy && item.name.contains("water") {
-                        item.name = "potion of holy water".into();
-                    } else if into_water == WaterType::Unholy && item.name.contains("water") {
-                        item.name = "potion of unholy water".into();
-                    }
-                }
-
-                let status_desc = match item.buc {
-                    Buc::Blessed => "glows with a pure amber aura (blessed)!",
-                    Buc::Uncursed => "glows softly and feels purified (uncursed).",
-                    Buc::Cursed => "emits an ominous black glow (cursed)!",
-                };
-                events.push(GameEvent::LogMessage {
-                    text: format!(
-                        "You dip the {} into the water. It {}",
-                        item.name, status_desc
-                    ),
-                });
+            if self.arena.items.contains_key(item_id) {
+                self.dip_into_water(item_id, into_water, &mut events);
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
         } else {
@@ -209,9 +166,7 @@ impl SimulationWorld {
                 });
                 self.scheduler.hero_act(NORMAL_SPEED);
             } else {
-                events.push(GameEvent::LogMessage {
-                    text: format!("Rubbing the {} doesn't seem to do anything.", item.name),
-                });
+                self.rub_in_vain(item_id, &mut events);
             }
         }
 
@@ -231,20 +186,10 @@ impl SimulationWorld {
                 if let Some(result_name) =
                     nethacked_core::enchantment::mix_alchemy(&r_name, &t_name)
                 {
-                    self.arena.destroy_item(reagent_id);
-                    if let Some(target_item) = self.arena.items.get_mut(target_id) {
-                        target_item.name = result_name.to_string();
-                    }
-                    events.push(GameEvent::LogMessage {
-                        text: format!(
-                            "The liquids fizz and bubble furiously! You produce a {result_name}."
-                        ),
-                    });
+                    self.potions_mix(target_id, reagent_id, result_name, &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
-                    events.push(GameEvent::LogMessage {
-                        text: "Nothing interesting happens.".into(),
-                    });
+                    say(&mut events, Messages::interesting(self.locale));
                 }
             }
         } else {
