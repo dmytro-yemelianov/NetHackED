@@ -4,7 +4,9 @@
 use nethacked_arena::ActorId;
 use nethacked_core::inventory::EncumbranceTier as Cap;
 use nethacked_core::nutrition::HungerState;
+use nethacked_data::props::intrinsic::{INTRINSIC, TIMEOUT};
 use nethacked_data::roles::race_stats;
+use nethacked_data::Prop;
 use nethacked_i18n::Messages;
 use rand::Rng;
 
@@ -56,9 +58,7 @@ impl SimulationWorld {
     }
 
     /// C `exerper`: every 10 turns hunger and burden exercise or abuse the
-    /// body, every 5 turns confusion, hallucination and stun abuse Wis and
-    /// Dex. Clairvoyance, regeneration, sickness, vomiting, wounded legs and
-    /// fumbling are not modelled yet. Called each turn.
+    /// body, every 5 turns the status checks do. Called each turn.
     // C: attrib.c exerper
     pub fn exerper(&mut self) -> Vec<GameEvent> {
         let mut ev = Vec::new();
@@ -95,15 +95,40 @@ impl SimulationWorld {
             }
         }
         if moves % 5 == 0 {
-            let t = self.hero.afflictions.transient.clone();
-            if t.confused > 0 || t.hallucinating > 0 {
-                self.exercise(Attr::Wis, false, &mut ev);
-            }
-            if t.stunned > 0 {
-                self.exercise(Attr::Dex, false, &mut ev);
-            }
+            self.exerper_status(&mut ev);
         }
         ev
+    }
+
+    /// `exerper`'s status checks: clairvoyance that is the hero's own
+    /// exercises Wis and her own regeneration Str; sickness or vomiting
+    /// abuses Con, confusion or hallucination Wis, and wounded legs (on
+    /// foot), fumbling or stun Dex. C's `HClairvoyant`, `HRegeneration`,
+    /// `Sick` and `Vomiting` are the intrinsic word alone; `Wounded_legs`
+    /// and `Fumbling` are either word.
+    // C: attrib.c exerper
+    fn exerper_status(&mut self, ev: &mut Vec<GameEvent>) {
+        let clairvoyant = self.uprop(Prop::Clairvoyant);
+        if clairvoyant.intrinsic & (INTRINSIC | TIMEOUT) != 0 && clairvoyant.blocked == 0 {
+            self.exercise(Attr::Wis, true, ev);
+        }
+        if self.uprop(Prop::Regeneration).intrinsic != 0 {
+            self.exercise(Attr::Str, true, ev);
+        }
+        // not modelled: make_sick and make_vomiting setting these words (M7)
+        let intrinsic = |p| self.uprop(p).intrinsic != 0;
+        if intrinsic(Prop::Sick) || intrinsic(Prop::Vomiting) {
+            self.exercise(Attr::Con, false, ev);
+        }
+        if self.hero.afflictions.transient.confused > 0 || self.hallucination() {
+            self.exercise(Attr::Wis, false, ev);
+        }
+        // not modelled: HStun's FROMFORM, a form that is always stunned (M7)
+        let stunned = self.hero.afflictions.transient.stunned > 0;
+        let on_foot = self.hero.mount.is_none();
+        if (self.wounded_legs() && on_foot) || self.fumbling() || stunned {
+            self.exercise(Attr::Dex, false, ev);
+        }
     }
 
     /// C `exerchk`: `exerper`, then from `next_attrib_check` on (and not

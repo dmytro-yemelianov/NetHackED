@@ -156,6 +156,8 @@ impl SimulationWorld {
         Deaf deaf => Deaf;
         // C: youprop.h Fumbling
         Fumbling fumbling => Fumbling;
+        // C: youprop.h Wounded_legs
+        Wounded_legs wounded_legs => WoundedLegs;
         // C: youprop.h Sleepy
         Sleepy sleepy => Sleepy;
         // C: youprop.h Hunger
