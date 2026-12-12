@@ -316,7 +316,7 @@ fn a_container_gives_what_she_can_carry() {
 }
 
 // C: invent.c addinv_core0 (gl.loot_reset_justpicked), which only pickup.c
-// doloot sets; apply.c doapply (use_container of a carried sack)
+// doloot sets: applying a carried sack leaves it alone
 #[test]
 fn a_carried_container_adds_to_what_was_just_picked_up() {
     let mut w = hero();

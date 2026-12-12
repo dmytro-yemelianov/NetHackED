@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 379 | 189 |
+| all | 5099 | 1661 | 379 | 190 |
 
 ## By area
 
@@ -20,7 +20,7 @@ Referenced is not the same as ported exactly.
 | interface | 1620 | 233 | 34 | 19 |
 | items | 1303 | 541 | 188 | 102 |
 | levelgen | 586 | 122 | 6 | 3 |
-| monsters | 462 | 184 | 22 | 11 |
+| monsters | 462 | 184 | 22 | 12 |
 | world | 648 | 322 | 47 | 23 |
 
 ## By file
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 1 | 0 |
 | mkobj.c | items | 99 | 23 | 12 | 8 |
 | mkroom.c | levelgen | 30 | 12 | 0 | 0 |
-| mon.c | monsters | 129 | 47 | 6 | 3 |
+| mon.c | monsters | 129 | 47 | 6 | 4 |
 | mondata.c | monsters | 59 | 3 | 0 | 0 |
 | monmove.c | monsters | 52 | 21 | 2 | 1 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
