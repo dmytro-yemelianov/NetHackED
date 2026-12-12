@@ -29,7 +29,9 @@ Lines `# <key>: <value>`, always in this order:
 | `debug_flags` | `mongen=<on\|off> hunger=<on\|off>`, as the Lua file sets them |
 
 The state keys (`St` to `encumbrance`) are read right before the first
-recorded command; no game time passes in between. Then, optionally:
+recorded command; no game time passes in between. In a startup trace (`setup:
+none`, `debug_flags` both on) logging starts at process start, so the keys are
+read at the first prompt, after the recording began. Then, optionally:
 
 - `end-<key>` for each state key: the state after the last recorded command.
   Endings have none, because C ends the process.
@@ -62,6 +64,32 @@ In the order C produced them:
   `a`-`z`, `A`-`Z` if it is selectable, as `tty_end_menu` assigns them on a
   page that holds the whole menu; headings and other rows get none). A menu
   with no `cmd pick` after it picked nothing.
+
+- `step <name> ident=<n>` (M4): C is about to run that step of `newgame()`;
+  `<n>` is `svc.context.ident` at that moment (the next object id, 2 at the
+  start). Only the startup traces have them. The nine marks, in order, are
+  `init_objects`, `role_init`, `init_dungeons`, `init_artifacts`,
+  `u_init_misc`, `mklev`, `makedog`, `u_init_inventory_attrs` and
+  `u_init_skills_discoveries` (allmain.c:783-824).
+- `draws <n>` (M4): follows a `step` the trace does not keep: the number of
+  core RNG draws C made in it. The draws of `init_objects`,
+  `u_init_inventory_attrs` and `u_init_skills_discoveries` are kept as `rng`
+  lines; every other step keeps this one line (`mklev` alone is thousands).
+  Messages in such a step are kept after it.
+- `probe <text>` (M4): a line the kit's Lua printed with `nh.pline`, as
+  `<tag> key=value ...`; a value in double quotes may hold spaces. Startup
+  traces have `type <otyp> name=... descr=... color material name_known
+  encountered uname tough prob` for every object type (C's Lua `obj.class`,
+  nhlobj.c:171-235) and `pack invlet=... owornmask=... name=... o_id otyp owt
+  quan spe cursed blessed known dknown bknown rknown tknown cknown lknown
+  oeroded oeroded2 oerodeproof greased ...` for each pack object (`totable`,
+  nhlobj.c:249-320). The `mksobj-all`, `mkobj-random` and `mkbox-contents`
+  traces have `obj`, `box` and `  in` lines. They are sparse: a field that is
+  0 is left out, except `o_id`, `otyp`, `quan` and `spe`. A `probe mismatch`
+  or `probe none` line would say that an id made another type or nothing
+  (none does). `wish-forms` has `wish pack|floor invlet=... name=... ...`
+  after each wish: the newest object (highest `o_id`), which the inventory
+  line does not describe.
 
 Text may be empty (a bare `msg` or `win`). Trailing spaces are stripped.
 
@@ -169,3 +197,85 @@ bare `s` while she is strangled (`Searching doesn't feel like a good idea
 right now.`), so `amulet-strangulation` uses `m` `s`. Turning squares to
 stone before `des.finalize_level()` breaks stair placement
 (`Couldn't place lregion type 6!`), so the corridor scenarios do it after.
+
+## M4: identification
+
+Recorded for the M4 tasks that replay them; the last column is the task. The
+kit is the one of M2 and M3 with three additions: a trace can start at process
+start, with a `step` mark at each step of `newgame()`; Lua dumps print `probe`
+lines; and a table (`tests/oracle/grammar/cases.jsonl`) is recorded from C's
+grammar functions. The kit runs C in wizard mode, so every trace below was made
+in wizard mode; where that shows, the list says so.
+
+| trace | bytes | what is recorded | task |
+|---|---|---|---|
+| `startup-valkyrie-01`, `-02` | 73,000 | process start to the first prompt (logged from the first draw, with the nine step marks and `init_objects`, `u_init_inventory_attrs` and `u_init_skills_discoveries` kept), then a `probe type` line for each of the 480 object slots, a `probe pack` line for each kit object, and the `\` menu as C prints it (`win` lines: the order of discovery; no Lua call exposes `disco[]`). Recorded until a run had two food rations (`mksobj_init`, mkobj.c:970-972): `-02` | I1, I2, G3 |
+| `startup-wizard-01` … `-03` | 77,000 | the same for a human male Wizard: the class-only kit items and their retries | I1, I2, G3 |
+| `mksobj-all-01` … `-03` | 134,000-208,000 | every object type made by `obj.new({id = name, class = c})`, i.e. `mksobj(id, TRUE, FALSE)` (nhlobj.c:370), each followed by a `probe obj` line and, for a container, its `probe   in` lines; `moves` is 2 | G1, G2 |
+| `mksobj-all-move1` | 116,000 | the same on the first move (`moves` 1): `mkobj_erosions` draws nothing and a sack is empty | G1 |
+| `mkobj-random-01` … `-03` | 255,000-333,000 | 300 objects each by `obj.new({})`, i.e. `mkobj(RANDOM_CLASS, FALSE)`; `moves` is 2 | G2 |
+| `mkbox-contents` | 194,000 | 20 each of chest, large box, ice box, sack and bag of holding, with their contents; `moves` is 2 | G2 |
+| `names-pack` | 3,000 | the pack of 37 objects staged by wish text, as `i` names it, then `^I` (`#wizidentify`), which lists them as identified | N2, F1 |
+| `names-events` | 2,500 | pick up five unidentified objects (`,` and a menu), drop one of three daggers, wield the rest, wear unknown boots, put on an unknown ring that shows itself (`+1 ring of protection`), drop an unknown potion | F1, K1 |
+| `discover-by-use` | 8,000 | `i`, `\`; put on an unidentified +2 ring of protection (it shows itself), `\`, a +1 ring of the same type (renamed on the spot), an amulet of change (`You are suddenly very masculine!`), quaff gain ability, restore ability (`Call a magenta potion:`, answered `fizz`) and gain level; `\` after | I3, D1 |
+| `stack-merge` | 2,200 | pick up three daggers one by one (`a - a dagger (2 in total).`), throw one down and pick it up, `#adjust` splits one off, then moves it | K1, V2 |
+| `pickup-partial` | 1,600 | `,` on 300 daggers: `You can only lift some of the 300 daggers lying here.`, then the continue prompt | K2 |
+| `wish-forms` | 39,000 | 56 wishes by `^W` (`#wizwish`): erosion, proofing, grease, BUC, enchantment, counts, appearances, spellings, `holy water`, a refusal (`Nothing fitting that description exists in the game.`), `help`, `nothing`, and five refusals in a row (`That's enough tries!`, then a random object) | Q1, Q2 |
+| `identify-scroll` | 2,500 | read a cursed (teaches the type, identifies only itself), a blessed and an uncursed scroll of identify; each of the last two offers a menu, answered with every letter | D3 |
+
+`tests/oracle/grammar/cases.jsonl` (4,944 cases, in the dice table's format:
+`{"fn", "args", "ok"}`) holds C's `nh.makeplural`, `nh.makesingular` and `nh.an`
+over every object name and description of `obj.class` (with the class words
+`xname` puts around them: `wand of striking`, `ruby ring`, `scroll labeled
+...`), every monster name of `include/monsters.h`, and every string of C's word
+lists in `objnam.c` (`Japanese_items`, `wrp`, `special_subjs`, `one_off`,
+`as_is`, `already_plural`, `ch_k`, `no_men`, `no_man`, `compounds`,
+`spellings`). The recorder reads the lists from the C source with
+`c_tables.c_array`, not from the extracted tables. Replayed by E1 and E2.
+
+**Moves.** A scenario runs through `#wizloadlua` after `des.finalize_level()`,
+which clears `in_mklev` (mklev.c:1551), and `moves` is 1. Then
+`may_generate_eroded` is false (mkobj.c:180), so `mkobj_erosions` draws nothing,
+and `mkbox_cnts` empties every sack and oilskin sack (mkobj.c:324). A trace
+recorded that way proves nothing about erosion, proofing, grease or a sack's
+contents. `mksobj-all`, `mkobj-random` and `mkbox-contents` therefore pass one
+turn (`s`) before `log on`, and their header reads `moves: 2`.
+`mksobj-all-move1` stays at move 1 to pin the first-move rule: it has no
+`mkobj_erosions` draw and its sacks are empty.
+
+**Wizard mode.** `readobjnam` takes the other side of every `wizard` test, and
+the engine, which has no wizard mode, takes the non-wizard side. `wish-forms`
+records the wizard path only, and its wishes do not reach these branches (the
+Amulet of Yendor and the other unique items, a magic lamp, a wand of wishing, an
+artifact, gold over 5000, a figurine or statue of a unique monster,
+"trapped"): objnam.c:4040 ("trapped"), 4537 (gold cap), 4550 (venom class
+symbol), 5002-5026 (unique-item swaps), 5064 (glob limit), 5073-5077 (quantity
+test), 5097-5102 (enchantment rule), 5181-5182 and 5293 (wand of wishing's
+charges), 5209-5216 (unique-monster figurine, statue, corpse), 5262-5265 and
+5287 (Luck-dependent BUC and proofing), 5343 (tin variety), 5373-5374
+(artifact refusal). The wishes with a count or an enchantment (`3 daggers`,
+`blessed +2 long sword`) took the wizard side of 5073 and 5097, so the trace
+shows no cap. Q2 tests every one of these branches from the sheet.
+
+What C or the kit cannot stage, or records oddly:
+
+- Every scenario above could be staged in wizard mode.
+- The first read of an unidentified scroll of identify identifies everything
+  (or, cursed, only itself): `learning_id` in `identify_pack`. `identify-scroll`
+  therefore reads the cursed one first.
+- A ring is discovered by use only if it was seen (`dknown`, `learnring`,
+  do_wear.c:1203): `u.giveobj` does not set it, so `discover-by-use` runs `i`
+  first.
+- `wish-forms` has `scroll labeled ELBIB YLOH`: C gave a scroll with another
+  label, in both runs tried. The label may be one of the five that belong to no
+  named type (`LOREM IPSUM` …), whose scrolls cannot be made; the trace records
+  what C does, and `scroll labeled FOOBIE BLETCH` next to it.
+- The `\` menu comes as `win` lines (a text window), the `i` menu as `menu`
+  lines. The prompt line of a menu (`What would you like to identify first?`) is
+  not recorded: the driver does not log `end_menu`.
+- The scenarios that empty the pack (`u.clear_inventory()`) start its letters
+  at `a` (the patch sets `lastinvnr`, as nhlua.c's own resets do); the ones that
+  do not have the Valkyrie's kit first (`a` to `d`, `e` with an oil lamp).
+- `mksobj-all` is larger than the 200 KB cap of the older traces, because
+  `rndmonst` draws hundreds of times for each corpse, egg, tin, figurine and
+  statue; the scenarios set `@cap`.

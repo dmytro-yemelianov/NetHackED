@@ -391,6 +391,55 @@ mod tests {
     }
 
     #[test]
+    fn every_stored_trace_parses() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle/traces");
+        let mut n = 0;
+        for e in std::fs::read_dir(dir).unwrap() {
+            let path = e.unwrap().path();
+            if path.extension().is_some_and(|x| x == "trace") {
+                let text = std::fs::read_to_string(&path).unwrap();
+                parse(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+                n += 1;
+            }
+        }
+        assert!(n >= 60, "only {n} traces");
+    }
+
+    #[test]
+    fn a_startup_trace_marks_the_steps_of_newgame() {
+        let t = load("startup-wizard-01");
+        let names: Vec<String> = steps(&t).into_iter().map(|(n, _)| n).collect();
+        assert_eq!(
+            names,
+            [
+                "init_objects",
+                "role_init",
+                "init_dungeons",
+                "init_artifacts",
+                "u_init_misc",
+                "mklev",
+                "makedog",
+                "u_init_inventory_attrs",
+                "u_init_skills_discoveries"
+            ]
+        );
+        // the kept steps keep their draws; the others give one count each
+        let counts = t
+            .events
+            .iter()
+            .filter(|e| matches!(e, TraceEvent::Draws(_)))
+            .count();
+        assert_eq!(counts, 6);
+        assert!(draws(&t).iter().any(|d| d.site.starts_with("shuffle ")));
+        // every type and the kit, as probe lines
+        let probes = probes(&t);
+        let types = probes.iter().filter(|p| p.starts_with("type ")).count();
+        assert_eq!(types, 480);
+        let pack = probes.iter().find(|p| p.starts_with("pack ")).unwrap();
+        assert_eq!(probe_field(pack, "name"), Some("quarterstaff"));
+    }
+
+    #[test]
     fn strength_reads_as_x_prints_it() {
         let got: Vec<i32> = ["3", "18", "18/03", "18/**", "19", "25"]
             .map(strength)
