@@ -145,10 +145,8 @@ fn run_extended(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
 
 /// Run `cmd`, answering its prompts in order, then show what it said.
 fn run_command(stdout: &mut Stdout, app: &mut App, cmd: Command) -> io::Result<()> {
-    match cmd {
-        Command::Inventory => return show_inventory(stdout, app),
-        Command::PrevMsg => return show_prev_messages(stdout, app),
-        _ => {}
+    if cmd == Command::PrevMsg {
+        return show_prev_messages(stdout, app);
     }
     let mut answers = Vec::new();
     loop {
@@ -226,17 +224,6 @@ fn show_prev_messages(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
     Ok(())
 }
 
-fn show_inventory(stdout: &mut Stdout, app: &App) -> io::Result<()> {
-    let loc = app.locale();
-    show_item_list(
-        stdout,
-        t("tui.inventory_title", loc),
-        &app.session.inventory(),
-        &app.session.empty_inventory_text(),
-        loc,
-    )
-}
-
 /// Ask one prompt on the top line until a key (or a line) answers it.
 pub(crate) fn ask_answer(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
     match &prompt.kind {
@@ -276,6 +263,7 @@ fn split_long_prompt(text: &str, width: usize) -> (Option<&str>, &str) {
 /// prompt's choices.
 fn top_text(prompt: &Prompt) -> String {
     match &prompt.kind {
+        PromptKind::YesNo { choices } if choices.is_empty() => format!("{} ", prompt.text),
         PromptKind::YesNo { choices } => format!("{} [{}] ", prompt.text, choices),
         _ => prompt.text.clone(),
     }
@@ -299,15 +287,22 @@ fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer
             top = Messages::count_prompt(input.count, app.locale());
         }
         draw(stdout, app, &top)?;
-        if let PromptKind::Menu { items, .. } = &prompt.kind {
-            input.per_page = menu_page_lines();
-            draw_menu_items(stdout, items, &input.picked, input.page)?;
+        input.per_page = menu_page_lines();
+        if let Some(window) = input.menu(&prompt.kind) {
+            draw_menu_items(stdout, window)?;
         }
-        match answer_for_input(&prompt.kind, read_key(stdout)?, &mut input) {
+        let step = match answer_for_input(&prompt.kind, read_key(stdout)?, &mut input) {
+            PromptStep::Search => {
+                let line = read_line(stdout, app, &Messages::search_for(app.locale()))?;
+                input.searched(line.as_deref())
+            }
+            step => step,
+        };
+        match step {
             PromptStep::Answer(answer) => return Ok(answer),
             PromptStep::ShowCandidates => show_choices(stdout, app, prompt, false)?,
             PromptStep::ShowAll => show_choices(stdout, app, prompt, true)?,
-            PromptStep::Ignore => {}
+            PromptStep::Search | PromptStep::Ignore => {}
         }
     }
 }
@@ -408,9 +403,6 @@ mod tests {
             return Answer::Text(line.into());
         }
         let mut input = PromptInput::default();
-        if let PromptKind::Menu { items, .. } = &prompt.kind {
-            input.picked = vec![false; items.len()];
-        }
         for k in keys {
             if let PromptStep::Answer(a) = answer_for_input(&prompt.kind, key(*k), &mut input) {
                 return a;

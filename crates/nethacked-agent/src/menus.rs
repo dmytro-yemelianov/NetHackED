@@ -21,6 +21,7 @@ use crate::getobj::Answers;
 
 mod category;
 mod objlist;
+pub mod window;
 
 pub(crate) use category::{is_worn, query_category, CategoryFlags, Filter, Pick};
 pub(crate) use objlist::{query_objlist, Objlist, ObjlistFlags};

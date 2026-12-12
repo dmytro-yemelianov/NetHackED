@@ -2,9 +2,8 @@
 //! or world access, so it is unit-testable.
 
 use crate::keys::map_ukrainian_key;
-use crate::menu_input::{menu_step, pick_any_step};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use nethacked_agent::{direction_for_key, Answer, MenuMode, PromptKind};
+use nethacked_agent::{direction_for_key, Answer, MenuStep, MenuWindow, PromptKind};
 
 /// The C key a press stands for: Ctrl+letter is `letter & 0x1f`, Alt+letter is
 /// `letter | 0x80`, arrows are `hjkl`. The Ukrainian layout is mapped first,
@@ -39,19 +38,67 @@ pub enum PromptStep {
     ShowCandidates,
     /// Draw all the items of an item prompt (`*`).
     ShowAll,
+    /// `:` in a menu: read a line, then give it to `PromptInput::searched`.
+    Search,
     Ignore,
 }
 
 /// What the user has typed so far into the current prompt: the digits before
-/// an item letter (C `getobj`'s count) and the rows ticked in a pick-any menu.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+/// an item letter (C `getobj`'s count) and the menu window of a menu prompt
+/// (its page, its ticks, the count before a letter).
+#[derive(Debug, Default, Clone, PartialEq)]
 pub struct PromptInput {
     pub count: u32,
-    pub picked: Vec<bool>,
-    /// The menu page shown (C `curr_page`).
-    pub page: usize,
     /// Rows per menu page (C `lmax`); 0 means one page for all rows.
     pub per_page: usize,
+    window: Option<MenuWindow>,
+}
+
+impl PromptInput {
+    /// The window of a menu prompt, made on first use and paged for
+    /// `per_page` rows; `None` for any other prompt.
+    pub fn menu(&mut self, kind: &PromptKind) -> Option<&mut MenuWindow> {
+        let PromptKind::Menu { items, mode } = kind else {
+            return None;
+        };
+        let per_page = self.per_page;
+        let window = self
+            .window
+            .get_or_insert_with(|| MenuWindow::new(items.clone(), mode.clone(), per_page));
+        window.set_per_page(per_page);
+        Some(window)
+    }
+
+    /// The line read for [`PromptStep::Search`], `None` for an escape.
+    pub fn searched(&mut self, line: Option<&str>) -> PromptStep {
+        self.window
+            .as_mut()
+            .map_or(PromptStep::Ignore, |w| menu_result(w.search(line)))
+    }
+}
+
+fn menu_result(step: MenuStep) -> PromptStep {
+    match step {
+        MenuStep::Continue => PromptStep::Ignore,
+        MenuStep::Search => PromptStep::Search,
+        MenuStep::Done(answer) => PromptStep::Answer(answer),
+    }
+}
+
+/// The char a key sends to a menu window: Enter and Esc as C reads them, the
+/// page keys of the terminal as the paging keys, letters as typed (arrows are
+/// no letters here).
+fn menu_char(key: KeyEvent) -> Option<char> {
+    match key.code {
+        KeyCode::Esc => Some('\x1b'),
+        KeyCode::Enter => Some('\n'),
+        KeyCode::PageDown => Some('>'),
+        KeyCode::PageUp => Some('<'),
+        KeyCode::Home => Some('^'),
+        KeyCode::End => Some('|'),
+        KeyCode::Char(_) => key_char(key),
+        _ => None,
+    }
 }
 
 /// C `parse`'s cap on a typed count (`LARGEST_INT`).
@@ -69,7 +116,7 @@ pub fn answer_for_key(kind: &PromptKind, key: KeyEvent) -> PromptStep {
 /// letter send `Answer::ItemCount`; in a pick-any menu a row's key ticks it
 /// and Enter sends the ticked rows.
 pub fn answer_for_input(kind: &PromptKind, key: KeyEvent, input: &mut PromptInput) -> PromptStep {
-    if key.code == KeyCode::Esc {
+    if key.code == KeyCode::Esc && !matches!(kind, PromptKind::Menu { .. }) {
         return PromptStep::Answer(Answer::Cancel);
     }
     let c = key_char(key);
@@ -77,7 +124,13 @@ pub fn answer_for_input(kind: &PromptKind, key: KeyEvent, input: &mut PromptInpu
         PromptKind::Item { .. } => item_input_step(key, c, input),
         PromptKind::Direction => direction_step(c),
         // C tty_yn_function (topl.c:400-433): the key is lower-cased unless the
-        // allowed set has an upper-case letter.
+        // allowed set has an upper-case letter. With no choices any key
+        // answers and keeps its case (the letter of `#adjust`).
+        PromptKind::YesNo { choices } if choices.is_empty() => match (key.code, c) {
+            (KeyCode::Enter, _) => PromptStep::Answer(Answer::YesNo('\n')),
+            (KeyCode::Char(_), Some(c)) => PromptStep::Answer(Answer::YesNo(c)),
+            _ => PromptStep::Ignore,
+        },
         PromptKind::YesNo { choices } => {
             let keep_case = choices.chars().any(|c| c.is_ascii_uppercase());
             let c = c.map(|c| if keep_case { c } else { c.to_ascii_lowercase() });
@@ -88,19 +141,10 @@ pub fn answer_for_input(kind: &PromptKind, key: KeyEvent, input: &mut PromptInpu
         }
         PromptKind::Text => PromptStep::Ignore,
         PromptKind::Position => PromptStep::Ignore,
-        PromptKind::Menu {
-            items,
-            mode: MenuMode::One,
-        } => menu_step(items, c, input),
-        PromptKind::Menu {
-            items,
-            mode: MenuMode::Any,
-        } => pick_any_step(items, key, c, input),
-        // C `PICK_NONE`: nothing to pick, any key ends it.
-        PromptKind::Menu {
-            mode: MenuMode::None,
-            ..
-        } => PromptStep::Answer(Answer::Cancel),
+        PromptKind::Menu { .. } => match (input.menu(kind), menu_char(key)) {
+            (Some(window), Some(c)) => menu_result(window.key(c)),
+            _ => PromptStep::Ignore,
+        },
         // A page is drawn by the app (`modals::show_page`); the answer is Cancel.
         PromptKind::Page { .. } => PromptStep::Answer(Answer::Cancel),
     }
@@ -325,5 +369,105 @@ mod tests {
         };
         assert_eq!(answer_for_key(&caps, k('N')), answer(Answer::YesNo('N')));
         assert_eq!(answer_for_key(&caps, k('n')), PromptStep::Ignore);
+    }
+
+    #[test]
+    fn yes_no_with_no_choices_takes_any_key_and_keeps_its_case() {
+        let any = PromptKind::YesNo {
+            choices: String::new(),
+        };
+        assert_eq!(answer_for_key(&any, k('Z')), answer(Answer::YesNo('Z')));
+        assert_eq!(answer_for_key(&any, k('j')), answer(Answer::YesNo('j')));
+        assert_eq!(answer_for_key(&any, k('?')), answer(Answer::YesNo('?')));
+        assert_eq!(
+            answer_for_key(&any, code(KeyCode::Esc)),
+            answer(Answer::Cancel)
+        );
+        assert_eq!(
+            answer_for_key(&any, code(KeyCode::F(1))),
+            PromptStep::Ignore
+        );
+    }
+
+    fn menu(items: Vec<nethacked_agent::MenuItem>, mode: nethacked_agent::MenuMode) -> PromptKind {
+        PromptKind::Menu { items, mode }
+    }
+
+    fn auto_rows(n: usize) -> Vec<nethacked_agent::MenuItem> {
+        (0..n)
+            .map(|i| nethacked_agent::MenuItem {
+                text: format!("row {i}"),
+                keys: "a".into(),
+                auto: true,
+                ..Default::default()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_menu_answers_with_counts_and_tells_escape_from_closing() {
+        let kind = menu(auto_rows(3), nethacked_agent::MenuMode::Any);
+        let mut input = PromptInput::default();
+        let keys = [k('2'), k('b'), k('c'), code(KeyCode::Enter)];
+        assert_eq!(
+            input_step(&kind, &keys, &mut input),
+            answer(Answer::MenuCounts(vec![(1, 2), (2, 0)]))
+        );
+        let mut input = PromptInput::default();
+        assert_eq!(
+            input_step(&kind, &[code(KeyCode::Enter)], &mut input),
+            answer(Answer::Menu(vec![]))
+        );
+        let mut input = PromptInput::default();
+        assert_eq!(
+            input_step(&kind, &[code(KeyCode::Esc)], &mut input),
+            answer(Answer::Cancel)
+        );
+    }
+
+    #[test]
+    fn a_menu_with_no_pick_closes_on_any_key() {
+        let kind = menu(auto_rows(2), nethacked_agent::MenuMode::None);
+        for key in [k('x'), k('a'), code(KeyCode::Enter), k(' ')] {
+            let mut input = PromptInput::default();
+            assert_eq!(
+                answer_for_input(&kind, key, &mut input),
+                answer(Answer::Cancel)
+            );
+        }
+    }
+
+    #[test]
+    fn a_colon_asks_for_a_line_and_the_line_ticks_the_rows() {
+        let kind = menu(auto_rows(3), nethacked_agent::MenuMode::Any);
+        let mut input = PromptInput::default();
+        assert_eq!(
+            answer_for_input(&kind, k(':'), &mut input),
+            PromptStep::Search
+        );
+        assert_eq!(input.searched(Some("ROW 2")), PromptStep::Ignore);
+        assert_eq!(
+            input_step(&kind, &[code(KeyCode::Enter)], &mut input),
+            answer(Answer::Menu(vec![2]))
+        );
+    }
+
+    #[test]
+    fn the_page_keys_of_the_terminal_turn_menu_pages() {
+        let kind = menu(auto_rows(5), nethacked_agent::MenuMode::Any);
+        let mut input = PromptInput {
+            per_page: 2,
+            ..PromptInput::default()
+        };
+        input_step(
+            &kind,
+            &[code(KeyCode::PageDown), code(KeyCode::PageDown)],
+            &mut input,
+        );
+        assert_eq!(input.menu(&kind).unwrap().page(), 2);
+        input_step(&kind, &[code(KeyCode::Home)], &mut input);
+        assert_eq!(input.menu(&kind).unwrap().page(), 0);
+        input_step(&kind, &[code(KeyCode::End)], &mut input);
+        assert_eq!(input.menu(&kind).unwrap().page(), 2);
     }
 }

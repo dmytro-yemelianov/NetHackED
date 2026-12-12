@@ -25,8 +25,9 @@ mod args;
 mod chargen;
 mod cursor;
 mod endgame;
+#[cfg(test)]
+mod flow_tests;
 mod keys;
-mod menu_input;
 mod modals;
 mod pager;
 mod prompts;
