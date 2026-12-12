@@ -14,6 +14,7 @@ use crate::events::GameEvent;
 use crate::peace::monnam_article;
 use crate::world::SimulationWorld;
 
+mod blnd;
 mod deth;
 mod poison;
 use nethacked_i18n::Messages;
@@ -162,19 +163,8 @@ impl SimulationWorld {
                 self.exercise(Attr::Str, false, events);
                 dmg
             }
-            // uhitm.c:2976-2985: can_blnd() is approximated by "not blind yet or
-            // already blind" (no eye protection is modelled).
-            DamageType::Blind => {
-                if !self.blind() {
-                    say(
-                        events,
-                        &format!("{} blinds you!", capitalize(&attacker.name)),
-                    );
-                }
-                let t = &mut self.hero.afflictions.transient;
-                t.blinded = t.blinded.saturating_add(dmg);
-                0
-            }
+            // C uhitm.c mhitm_ad_blnd
+            DamageType::Blind => self.hero_ad_blnd(attacker, attack.at, dmg, events),
             // uhitm.c:4403-4409
             DamageType::Stun => {
                 if self.rn2(4) != 0 {

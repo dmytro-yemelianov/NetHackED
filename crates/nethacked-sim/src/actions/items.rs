@@ -56,35 +56,34 @@ impl SimulationWorld {
         is_armor: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        let Some(name) = self.arena.items.get(id).map(|it| it.name.clone()) else {
+            return;
+        };
         match outcome {
             nethacked_core::EnchantOutcome::Evaporated => {
-                let name = self
-                    .arena
-                    .items
-                    .get(id)
-                    .map(|it| it.name.clone())
-                    .unwrap_or_default();
-                self.setnotworn(id);
-                self.arena.destroy_item(id);
-                events.push(GameEvent::LogMessage {
-                    text: format!("Your {name} glows violently and evaporates!"),
-                });
+                let text = format!("Your {name} glows violently and evaporates!");
+                events.push(GameEvent::LogMessage { text });
+                if is_armor {
+                    // C read.c seffect_enchant_armor: its _off undoes the bonus
+                    self.remove_worn_item(id, events);
+                    self.useup(id);
+                } else {
+                    self.setnotworn(id); // C wield.c chwepon: useupall
+                    self.arena.destroy_item(id);
+                }
             }
             nethacked_core::EnchantOutcome::Changed(new_spe) => {
-                if let Some(it) = self.arena.items.get_mut(id) {
-                    it.enchantment = new_spe;
-                    let text = if is_armor {
-                        format!(
-                            "Your {} glows with a protective silver sheen! ({:+})",
-                            it.name, new_spe
-                        )
-                    } else {
-                        format!(
-                            "Your {} glows with a silvery aura! ({:+})",
-                            it.name, new_spe
-                        )
-                    };
-                    events.push(GameEvent::LogMessage { text });
+                let old = self.spe(id);
+                self.arena.items[id].enchantment = new_spe;
+                let how = if is_armor {
+                    "with a protective silver sheen"
+                } else {
+                    "with a silvery aura"
+                };
+                let text = format!("Your {name} glows {how}! ({new_spe:+})");
+                events.push(GameEvent::LogMessage { text });
+                if is_armor {
+                    self.adj_abon(id, i32::from(new_spe) - old); // C read.c seffect_enchant_armor
                 }
             }
         }
@@ -305,7 +304,7 @@ impl SimulationWorld {
             let item = self.arena.items.get(item_id).cloned();
             if let Some(item) = item {
                 if item.class == ItemClass::Potion {
-                    self.arena.destroy_item(item_id);
+                    self.useup(item_id); // C potion.c dodrink
                     if item.name.contains("healing") {
                         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                             p.hp = (p.hp + 10).min(p.max_hp);
@@ -377,7 +376,7 @@ impl SimulationWorld {
             if let Some(item) = item {
                 if item.class == ItemClass::Scroll {
                     nethacked_core::conducts::record_read(&mut self.conducts);
-                    self.arena.destroy_item(item_id);
+                    self.useup(item_id); // C read.c doread
                     if item.name.contains("teleport") {
                         if self.level.rooms.len() > 1 {
                             let room_idx = (self.rng.next_u32() as usize) % self.level.rooms.len();

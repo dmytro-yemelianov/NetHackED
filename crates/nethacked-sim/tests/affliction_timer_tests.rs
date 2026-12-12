@@ -1,10 +1,13 @@
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{PetrificationState, SlimingState, TransientAfflictions};
 
+/// The blindness runs out while the hero still hallucinates: C nh_timeout
+/// handles BLINDED (15) before HALLUC (23), so make_blinded's line is the
+/// hallucinating one.
 const RECOVERIES: [&str; 4] = [
     "You feel a bit steadier now.",
     "You feel less confused now.",
-    "You can see again.",
+    "Far out!  Everything is all cosmic again!",
     "You wake up.",
 ];
 

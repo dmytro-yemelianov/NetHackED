@@ -6,6 +6,7 @@
 //! remove_worn_item.
 
 use nethacked_arena::ItemId;
+use nethacked_core::ActionAst;
 use nethacked_data::WornMask;
 use nethacked_i18n::Messages;
 
@@ -33,6 +34,29 @@ impl SimulationWorld {
         };
         self.nomul_helpless(delay, msg, why);
         self.moveloop.usleep = false;
+    }
+
+    /// C reads no command while the armor's delay runs (`nomul(-delay)`,
+    /// "dressing up" or "disrobing"): a command given meanwhile waits until
+    /// the delay's turns have passed. A wait is one of those turns.
+    // C: allmain.c moveloop_core
+    pub(crate) fn finish_armor_delay(&mut self, action: &ActionAst) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        // a Pay refused outright (a deferred settlement, see `act`) is no command
+        let refused = matches!(action, ActionAst::Pay) && self.billing_settlement_deferred();
+        if matches!(action, ActionAst::Wait) || refused {
+            return events;
+        }
+        let dressing = |w: &Self| {
+            let why = w.moveloop.multi_reason;
+            w.worn.dressing.is_some()
+                && w.hero_helpless()
+                && matches!(why, Some(MultiReason::DressingUp | MultiReason::Disrobing))
+        };
+        while dressing(self) && self.hero_in_play() {
+            events.extend(self.act(ActionAst::Wait));
+        }
+        events
     }
 
     /// C `cancel_don`'s `gm.multi = 0` and `gn.nomovemsg = 0`, which
@@ -84,7 +108,7 @@ impl SimulationWorld {
         } else {
             self.slot_off(slot, events);
         }
-        self.find_ac();
+        // not here: C find_ac waits for the next player input (allmain.c)
     }
 
     /// Kept for the turn loop's call after [`Self::advance_multi`], which now
@@ -120,6 +144,38 @@ impl SimulationWorld {
         if putting_on {
             self.remove_worn_item(otmp, events);
         }
+    }
+
+    /// C `worn_item_removal(mon, obj)`: "<Mon> removes your <obj>." ("disarms"
+    /// for a weapon slot, "takes off" for armor), then `remove_worn_item`,
+    /// whose `_off` may say more (a landing, a freed throat).
+    // C: steal.c worn_item_removal
+    pub(crate) fn worn_item_removal(
+        &mut self,
+        mon: &nethacked_arena::ActorRecord,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let loc = self.locale;
+        let objbuf = Messages::stolen_worn_name(&self.doname(obj), loc);
+        let mask = self.worn.owornmask(obj);
+        let weapon = mask.intersects(WornMask::W_WEAPONS);
+        let accessory = mask.intersects(WornMask::W_ACCESSORY);
+        // not modelled: some_mon_nam's AUGMENT_IT, "Someone" for a thief the
+        // hero cannot see (vision); iflags.last_msg, read by steal's "She
+        // stole" line (M5)
+        let article = crate::peace::monnam_article(&self.ruleset, &mon.name);
+        let name = nethacked_i18n::mon_nam(&mon.name, article, loc);
+        let mut chars = name.chars();
+        let monnam: String = chars
+            .next()
+            .into_iter()
+            .flat_map(char::to_uppercase)
+            .chain(chars)
+            .collect();
+        let line = Messages::mon_removes_worn(&monnam, weapon, accessory, &objbuf, loc);
+        say(events, &line);
+        self.remove_worn_item(obj, events);
     }
 
     /// C `remove_worn_item(obj, FALSE)`: the item leaves its slot through

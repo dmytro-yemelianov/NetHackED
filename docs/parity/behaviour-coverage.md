@@ -7,7 +7,7 @@ judged in the other parity tables.
 
 | Category | Total | Referenced | % |
 |---|---|---|---|
-| Attack types (AT_*) | 17 | 13 | 76% |
+| Attack types (AT_*) | 17 | 16 | 94% |
 | Damage types (AD_*) | 47 | 43 | 91% |
 | Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 6 | 23% |
@@ -26,14 +26,14 @@ judged in the other parity tables.
 | `AT_BREA` | `AttackType::Breath` | 19 | ✅ |
 | `AT_BUTT` | `AttackType::Butt` | 7 | ✅ |
 | `AT_CLAW` | `AttackType::Claw` | 125 | ✅ |
-| `AT_ENGL` | `AttackType::Engulf` | 12 | ❌ |
-| `AT_EXPL` | `AttackType::Explode` | 5 | ❌ |
+| `AT_ENGL` | `AttackType::Engulf` | 12 | ✅ |
+| `AT_EXPL` | `AttackType::Explode` | 5 | ✅ |
 | `AT_GAZE` | `AttackType::Gaze` | 5 | ✅ |
 | `AT_HUGS` | `AttackType::Hug` | 9 | ❌ |
 | `AT_KICK` | `AttackType::Kick` | 18 | ✅ |
 | `AT_MAGC` | `AttackType::Magic` | 42 | ✅ |
 | `AT_NONE` | `AttackType::Passive` | 20 | ✅ |
-| `AT_SPIT` | `AttackType::Spit` | 4 | ❌ |
+| `AT_SPIT` | `AttackType::Spit` | 4 | ✅ |
 | `AT_STNG` | `AttackType::Sting` | 15 | ✅ |
 | `AT_TENT` | `AttackType::Tentacle` | 2 | ✅ |
 | `AT_TUCH` | `AttackType::Touch` | 26 | ✅ |

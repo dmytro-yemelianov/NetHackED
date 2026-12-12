@@ -224,6 +224,8 @@ impl SimulationWorld {
         let weapon_hand = mask == WornMask::W_RINGR;
         let uwep = self.worn.uwep;
         if uwep.is_some() && (weapon_hand || self.bimanual(uwep)) && self.welded(uwep) {
+            // not modelled: res = !uwep->bknown, so a curse the weld made
+            // known spends no time (bknown, M4; wield.c sets it on the weld)
             let hands = self.bimanual(uwep);
             say(events, Messages::cannot_free_weapon_hand(hands, loc));
             return Err(Ecmd::Time);
@@ -274,7 +276,11 @@ impl SimulationWorld {
         let mask = self.worn.owornmask(otmp);
         // C flags.verbose holds: eyewear is not listed here
         if mask.intersects(WornMask::W_RING | WornMask::W_AMUL) {
-            say(events, &self.prinv_worn(otmp));
+            // C invent.c prinv: one port, given doname's slot phrase
+            say(
+                events,
+                &self.prinv(None, otmp, Some(self.slot_phrase(otmp))),
+            );
             return;
         }
         // not modelled: obj_is_pname, a named artifact's "the" (M7)
