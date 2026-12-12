@@ -3,7 +3,9 @@
 
    usage: driver <script> [nethack args]
    The trace goes to $NH_RNGLOG (stderr if unset). $NH_DRIVER_TIMEOUT sets
-   the watchdog in seconds (default 30).
+   the watchdog in seconds (default 30). A set $NH_RNGLOG_ON starts logging
+   before the first draw, from process start (record.py: `@log start`);
+   the log then begins with "=== log on".
 
    Script lines (one per input; ';' starts a comment):
      key X        a key: one character, ^X for control, \n, \e
@@ -253,6 +255,10 @@ int main(int argc, char *argv[]) {
     alarm(t ? (unsigned) atoi(t) : 30);
     if (argc < 2) { fprintf(stderr, "usage: driver script [nethack args]\n"); return 2; }
     load_script(argv[1]);
+    if (getenv("NH_RNGLOG_ON")) {
+        rnglog_enabled = 1;
+        rnglog_note("=== log on");
+    }
     atexit(on_exit_note);
     shim_graphics_set_callback(cb);
     argv[1] = argv[0];

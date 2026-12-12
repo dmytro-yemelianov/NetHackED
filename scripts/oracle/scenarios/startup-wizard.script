@@ -1,0 +1,14 @@
+; startup-wizard: the same for a human male Wizard, whose kit holds class-only
+; items (a random ring, potion, scroll, wand and spellbook) and their retries
+@role Wizard
+@gender male
+@align neutral
+@runs 3
+@log start
+@lua -
+@timeout 60
+probe
+run startup-dump
+key \
+log off
+probe

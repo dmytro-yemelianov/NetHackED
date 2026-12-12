@@ -27,6 +27,18 @@ pub enum TraceEvent {
     Win(String),
     /// `key o`, `yn l`, `ext quit`, `line ...`.
     Cmd(String),
+    /// `step <name> ident=<n>`: C is about to run this step of `newgame`
+    /// (`init_objects`, `role_init`, ...); `ident` is the id counter then.
+    Step {
+        name: String,
+        ident: u64,
+    },
+    /// `draws <n>`: after a `step` the trace does not keep, the number of
+    /// core RNG draws C made in it.
+    Draws(u64),
+    /// `probe <text>`: a line the kit's Lua printed (a type's look and
+    /// knowledge, a pack object's fields); `key=value` pairs.
+    Probe(String),
 }
 
 /// `rng <func>(<args>)=<result> @<caller> <file>:<line>`.
@@ -96,10 +108,51 @@ fn parse_line(t: &mut Trace, line: &str) -> Result<(), String> {
         "menu" => TraceEvent::Menu(text),
         "win" => TraceEvent::Win(text),
         "cmd" => TraceEvent::Cmd(text),
+        "step" => parse_step(&text).ok_or("bad step line")?,
+        "draws" => TraceEvent::Draws(text.parse().map_err(|_| "bad draws line")?),
+        "probe" => TraceEvent::Probe(text),
         _ => return Err("unknown line".into()),
     };
     t.events.push(event);
     Ok(())
+}
+
+/// `<name> ident=<n>`.
+fn parse_step(s: &str) -> Option<TraceEvent> {
+    let (name, ident) = s.split_once(" ident=")?;
+    Some(TraceEvent::Step {
+        name: name.to_string(),
+        ident: ident.parse().ok()?,
+    })
+}
+
+/// The `step` marks of `newgame`, in order, as `(name, ident)`.
+pub fn steps(t: &Trace) -> Vec<(String, u64)> {
+    let step = |e: &TraceEvent| match e {
+        TraceEvent::Step { name, ident } => Some((name.clone(), *ident)),
+        _ => None,
+    };
+    t.events.iter().filter_map(step).collect()
+}
+
+/// The `probe` lines, in order, without the tag.
+pub fn probes(t: &Trace) -> Vec<String> {
+    let probe = |e: &TraceEvent| match e {
+        TraceEvent::Probe(p) => Some(p.clone()),
+        _ => None,
+    };
+    t.events.iter().filter_map(probe).collect()
+}
+
+/// The value of `key` in a `probe` line's `key=value` pairs (a value in
+/// double quotes may hold spaces; the quotes are dropped).
+pub fn probe_field<'a>(line: &'a str, key: &str) -> Option<&'a str> {
+    let at = line.find(&format!(" {key}="))? + key.len() + 2;
+    let rest = &line[at..];
+    match rest.strip_prefix('"') {
+        Some(q) => q.split_once('"').map(|(v, _)| v),
+        None => Some(rest.split(' ').next().unwrap_or("")),
+    }
 }
 
 fn parse_draw(s: &str) -> Option<Draw> {
@@ -310,6 +363,31 @@ mod tests {
         assert_eq!(draws(&t)[0].args, [2, 6]);
         assert!(parse("rng rn2(5)").is_err());
         assert!(parse("bogus").unwrap_err().contains("line 1"));
+    }
+
+    #[test]
+    fn parses_step_marks_draw_counts_and_probe_lines() {
+        let t = parse(
+            "step init_objects ident=2\nrng rn2(2)=1 @randomize_gem_colors o_init.c:89\n\
+             step role_init ident=2\ndraws 12\n\
+             probe type 5 name=\"long sword\" descr=\"\" quan=2\n",
+        )
+        .unwrap();
+        assert_eq!(
+            steps(&t),
+            [
+                ("init_objects".to_string(), 2),
+                ("role_init".to_string(), 2)
+            ]
+        );
+        assert_eq!(t.events[3], TraceEvent::Draws(12));
+        let p = &probes(&t)[0];
+        assert_eq!(probe_field(p, "name"), Some("long sword"));
+        assert_eq!(probe_field(p, "descr"), Some(""));
+        assert_eq!(probe_field(p, "quan"), Some("2"));
+        assert_eq!(probe_field(p, "color"), None);
+        assert!(parse("step init_objects").is_err());
+        assert!(parse("draws many").is_err());
     }
 
     #[test]
