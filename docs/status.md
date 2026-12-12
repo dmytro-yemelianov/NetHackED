@@ -84,7 +84,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | GR3-b | terminal | Sonnet | done | 6a251a2 | GR3-10, 11, 12, 15, 16, 18, 19 |
 | GR3-c | browser | Sonnet | done | d43da4a | GR3-9, 12, 13, 14, 17; the touch bar is in the page's flow |
 | GR3-d | agent | orchestrator | done | 4b2623a, fd5606c | F77 (the engine asks before she leaves the dungeon); GR3-20 to 28 |
-| Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
+| Gate 3 |  |  | done | ce5a18b | tag `m4-gate-3` · check-all 34/34 (2,529 tests), page tests 68/68 · goldens: logs, combat and runs 2 to 4 moved by GR3-7, cause proven · rows applied, parity 131 ✅ of 543 · review GR3 in two parts: 28 confirmed (1 high), 2 refuted; all repaired |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
 | V | orchestrator |  | todo |  | release v0.7.0 |
 
