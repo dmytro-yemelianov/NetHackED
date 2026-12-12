@@ -160,7 +160,7 @@ impl SimulationWorld {
     /// `study_book`, with `learn` at once: the engine has no study time.
     // C: part of `study_book` (spell.c)
     pub(crate) fn study_book(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: a dull, difficult, cursed or confusing book (M7)
+        // not modelled: a dull book (M7)
         let otyp = self.otyp(book);
         match otyp {
             Some(K::SPE_BLANK_PAPER) => {
@@ -183,6 +183,10 @@ impl SimulationWorld {
             self.makeknown_obj(book);
             // not modelled: y_n("Refresh your memory anyway?"), taken as yes
         }
+        if self.book_too_hard(book) {
+            return self.study_fails(book, events);
+        }
+        // not modelled: confused_book, for a confused reader (M7)
         say(events, Messages::you_begin_the_runes(false, self.locale));
         self.learn(book, spell, events);
     }

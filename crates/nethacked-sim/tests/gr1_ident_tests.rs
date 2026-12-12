@@ -451,13 +451,14 @@ fn an_overcharged_wand_explodes_by_its_look() {
 fn studying_a_spellbook_discovers_it() {
     let mut w = hero();
     let begin = "You begin to memorize the runes.";
-    let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Uncursed);
+    // a blessed book is never too hard (hard_book_tests.rs)
+    let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Blessed);
     let lines = read(&mut w, book);
     assert_eq!(lines, [begin, "You learn the \"force bolt\" spell."]);
     assert!(w.oc_name_known(K::SPE_FORCE_BOLT) && w.known_spells.len() == 1);
     assert_eq!(w.doname(book), "a spellbook of force bolt");
 
-    let healing = carry(&mut w, K::SPE_HEALING, Buc::Uncursed);
+    let healing = carry(&mut w, K::SPE_HEALING, Buc::Blessed);
     let lines = read(&mut w, healing);
     let added = "You add the \"healing\" spell to your repertoire, as 'b'.";
     assert_eq!(lines, [begin, added]);
@@ -482,7 +483,7 @@ fn studying_a_spellbook_exercises_wisdom() {
         if known {
             w.makeknown(K::SPE_FORCE_BOLT);
         }
-        let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Uncursed);
+        let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Blessed);
         w.attach_raw(vec![18; 200]); // every rn2(19) is above her Wisdom
         let before = w.progress.attr_exercise[Attr::Wis.index()];
         read(&mut w, book);

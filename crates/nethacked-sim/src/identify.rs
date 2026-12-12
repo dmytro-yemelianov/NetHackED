@@ -10,6 +10,7 @@ mod by_read;
 mod by_theft;
 mod by_use;
 mod by_zap;
+mod hard_book;
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K};

@@ -134,6 +134,74 @@ impl Messages {
         }
     }
 
+    /// C `study_book` (spell.c) of a book that was too hard.
+    pub fn spellbook_crumbles(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "The spellbook crumbles to dust!",
+            Locale::Uk => "Книга заклять розсипається на порох!",
+        }
+    }
+
+    /// C `cursed_book` (spell.c), before `tele`.
+    pub fn you_feel_a_wrench(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel a wrenching sensation.",
+            Locale::Uk => "Вас ніби щось вириває з місця.",
+        }
+    }
+
+    /// C `make_blinded` (potion.c) of a hero who loses her sight.
+    pub fn darkness_falls(halluc: bool, locale: Locale) -> &'static str {
+        match (locale, halluc) {
+            (Locale::En, true) => "Oh, bummer!  Everything is dark!  Help!",
+            (Locale::En, false) => "A cloud of darkness falls upon you.",
+            (Locale::Uk, true) => "Ой, облом!  Усюди темно!  Рятуйте!",
+            (Locale::Uk, false) => "На вас опускається хмара темряви.",
+        }
+    }
+
+    /// C `take_gold` (sit.c); `lost`: the hero had some.
+    pub fn gold_is_taken(lost: bool, locale: Locale) -> &'static str {
+        match (locale, lost) {
+            (Locale::En, true) => "You notice you have no gold!",
+            (Locale::En, false) => "You feel a strange sensation.",
+            (Locale::Uk, true) => "Ви помічаєте, що у вас немає золота!",
+            (Locale::Uk, false) => "Вас охоплює дивне відчуття.",
+        }
+    }
+
+    /// C `cursed_book` (spell.c), before the confusion.
+    pub fn runes_too_much(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "These runes were just too much to comprehend.",
+            Locale::Uk => "Ці руни виявилися незбагненними.",
+        }
+    }
+
+    /// C `cursed_book` (spell.c).
+    pub fn book_has_contact_poison(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "The book was coated with contact poison!",
+            Locale::Uk => "Книгу було вкрито контактною отрутою!",
+        }
+    }
+
+    /// C `cursed_book` (spell.c): the book `explodes`; `unharmed` by
+    /// Antimagic.
+    // not modelled: the face of another form (M7)
+    pub fn book_radiates(unharmed: bool, locale: Locale) -> &'static str {
+        match (locale, unharmed) {
+            (Locale::En, true) => "The book radiates explosive energy, but you are unharmed!",
+            (Locale::En, false) => {
+                "As you read the book, it radiates explosive energy in your face!"
+            }
+            (Locale::Uk, true) => "Книга випромінює вибухову енергію, але вам це не шкодить!",
+            (Locale::Uk, false) => {
+                "Поки ви читаєте книгу, вона випромінює вибухову енергію вам в обличчя!"
+            }
+        }
+    }
+
     /// C `study_book` (spell.c) of a spell still fresh in memory.
     pub fn you_know_spell_well(spell: &str, locale: Locale) -> String {
         let spell = Self::spell_name(spell, locale);
