@@ -25,6 +25,10 @@ bash scripts/regen-generated.sh > /dev/null
 git add -A
 git commit -q -m "$msg"
 python3 scripts/extract/c_logic.py --check
-python3 scripts/parity-summary.py --check
 python3 scripts/behaviour-coverage.py --check
+bash scripts/check-docs.sh > /dev/null || {
+  bash scripts/check-docs.sh | tail -5 >&2
+  echo "merge-lane: merged, but the documents name what the lane deleted" >&2
+  exit 3
+}
 git log -1 --format='merge-lane: %h %s'

@@ -25,7 +25,7 @@ mechanic checked against C. M4 keeps M3's way of working:
 **Engine** (`crates/nethacked-{arena,sim,core,data,i18n,agent}`, excluding the
 disabled `owner_persistence` runtime):
 - **The object record.** `ItemRecord` (`crates/nethacked-arena/src/lib.rs`) holds a name, class, BUC, one enchantment byte, one erosion byte, `proofed`, `quantity`, `poisoned`, `locked`, `trapped` and `trap_known`. It has no C `o_id`, none of the knowledge bits (`known`, `dknown`, `bknown`, `rknown`, `cknown`, `lknown`), no second erosion kind, no grease, no inventory letter and no user-given name.
-- **Per-game knowledge.** There is none. No code shuffles appearances, and every type shows its true name. `crates/nethacked-core/src/identification.rs` is a lattice nothing reads.
+- **Per-game knowledge.** There is none. No code shuffles appearances, and every type shows its true name. `nethacked-core` (`identification`, deleted by Z1) is a lattice nothing reads.
 - **Names.** Object names are built in six places:
   - `crates/nethacked-i18n/src/weapons/objnam.rs` (`xname`, `doname` with the worn phrase, over `ObjName { name, quan, spe }`, which holds the true name only);
   - `crates/nethacked-i18n/src/weapons/{throw,wield,skip}.rs` and `worn_menus.rs` (21, 10, 3 and 2 uses of `ObjName`; `throw.rs` has its own `doname2`, `mshot_xname` and `the`);
