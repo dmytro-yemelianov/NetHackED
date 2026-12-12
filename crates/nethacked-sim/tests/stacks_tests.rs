@@ -9,7 +9,7 @@ use nethacked_arena::{CorpseSpecies, HowLost, ItemId, ItemLocation};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop};
 use nethacked_sim::oracle::{self, Draw, TraceEvent};
-use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_sim::{ActionAst, SimulationWorld, WornMask};
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -492,6 +492,52 @@ fn what_cannot_be_held_falls() {
     let ring = floor(&mut w, K::RIN_FREE_ACTION, 1, HERE);
     assert_eq!(hold(&mut w, ring).0, None);
     assert_eq!(w.invent().len(), 52);
+}
+
+/// She wields `wielded` daggers, and `quan` like them come out of her sack.
+fn daggers_join_the_wielded(wielded: u32, quan: u32) -> Vec<String> {
+    let mut w = hero();
+    let sack = carry(&mut w, K::SACK, 1);
+    let held = carry(&mut w, K::DAGGER, wielded);
+    w.setworn(Some(held), WornMask::W_WEP);
+    let inside = floor(&mut w, K::DAGGER, quan, HERE);
+    w.arena.items[inside].obj.dknown = true;
+    w.arena.items[inside].location = ItemLocation::InContainer(sack);
+    let take = ActionAst::TakeFromContainer {
+        container_index: index(&w, sack),
+        item_index: 0,
+    };
+    act(&mut w, take)
+}
+
+// C: invent.c xprname (obj->quan = quan); objnam.c doname_base (obj->quan != 1L)
+#[test]
+fn a_part_is_named_as_that_many() {
+    let one = "b - a dagger (weapon in right hand)";
+    assert_eq!(
+        daggers_join_the_wielded(2, 1),
+        [format!("{one} (3 in total).")]
+    );
+    assert_eq!(
+        daggers_join_the_wielded(1, 1),
+        [format!("{one} (2 in total).")]
+    );
+    let two = ["b - 2 daggers (wielded) (3 in total)."];
+    assert_eq!(daggers_join_the_wielded(1, 2), two);
+    // a gift that joins them, and one that joins the other hand's
+    for (slot, phrase) in [
+        (WornMask::W_WEP, "weapon in right hand"),
+        (WornMask::W_SWAPWEP, "alternate weapon; not wielded"),
+    ] {
+        let mut w = hero();
+        let held = carry(&mut w, K::DAGGER, 3);
+        w.setworn(Some(held), slot);
+        let gift = floor(&mut w, K::DAGGER, 1, HERE);
+        let mut events = Vec::new();
+        w.hold_another_object(gift, None, Some("Now:"), &mut events);
+        let line = format!("Now: a - a dagger ({phrase}) (4 in total).");
+        assert_eq!(lines(&events), [line]);
+    }
 }
 
 /// `quan` gold pieces that a gift puts into the hero's hands, with the words
