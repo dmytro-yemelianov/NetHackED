@@ -115,6 +115,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T11 | data/src/ruleset.rs:467 `RoleDef.skills` | No longer read by the sim since K1 | tool | fixed (228bc65: RoleDef.skills and the old skill helpers removed) |
 | T12 | data/nethack-5.0/logic-index.json | Holds only functions with draws, messages or prompts, so `find_ac`, `setworn`, `use_skill` and other plumbing have no `calls` or `rust_src`; `engine_map.py` falls back to a regex scan of the C source | tool | open |
 | T13 | invent.c `prinv`; `otyp` | sim: Weapons' `prinv` and Wear's `prinv_worn` (269ec9e) | Two lanes ported the same C helper; the gate kept both (one drops the slot phrase). Merge into one C-shaped `prinv` | tool | fixed (9a55eef: prinv_worn deleted, one prinv; its default phrase is still worn_phrase) |
+| T14 | scripts/oracle/driver.c `cb` (no `shim_end_menu` case) | The kit does not log a menu's prompt line (`end_menu`), so "What would you like to identify first?" is in no trace (O4 G1); D3 copies it from the C line | tool | later M4 (kit, before D3) |
 
 ## API gaps
 
@@ -157,3 +158,5 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 |---|---|---|
 | O1 | lich touch of death | The spell is picked by `rn2(m_lev)` and refused half the time against magic resistance; `cloak-mr-touch` uses Death's touch instead |
 | O2 | high-score list | Not recordable in wizard mode (M2) |
+| O3 | `wish-forms` | "scroll labeled ELBIB YLOH" gave another label in 2 of 2 runs (objnam.c readobjnam label lookup, ~4271); likely a label held by one of the 5 nameless scroll slots (objects[344..348]); the trace records C's answer, Q1 reads the sheet for that path (O4 G2) |
+| O4 | `wish-forms` | Wizard mode hides the count and enchantment caps (objnam.c:5073, 5097); Q2 tests them from the sheet (O4 G3) |

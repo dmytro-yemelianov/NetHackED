@@ -12,7 +12,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | T-P | tools | Sonnet | done | 434f8b2 | Ports line read by engine_map --card/--size; M4 lanes in call_clusters; check-all 24/24; merged; re-measure: I2 is 587 C lines (plan 317: u_init_role/u_init_race), Ident 930, under 1,800 |
 | X0 | sim | Sonnet | running |  | batch Seams (X0→X1); extraction |
 | X1 | sim | Sonnet | running |  | batch Seams; state, accessors, actions, seams |
-| O4 | oracle | Sonnet | running |  | batch Oracle; kit and traces |
+| O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
 | Gate 0 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR0 |
 | A0 | agent | Sonnet | todo |  | batch Wiring; after gate 0 |
 | I1 | ident | Opus | todo |  | batch Ident (I1→I2→I3); shuffled appearances |
