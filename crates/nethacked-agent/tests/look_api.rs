@@ -134,7 +134,7 @@ fn look_here_names_the_object() {
     assert_eq!(lines.len(), 3);
     assert!(lines.iter().any(|l| l.contains("dagger")), "{lines:?}");
 
-    let empty = session(lit_room());
+    let mut empty = session(lit_room());
     assert_eq!(empty.look_here(), vec!["You see no objects here."]);
 }
 
@@ -247,7 +247,7 @@ fn looking_is_free() {
 fn unseen_cells_tell_nothing() {
     let mut w = lit_room();
     put_monster(&mut w, M::JACKAL, UNSEEN);
-    let s = session(w);
+    let mut s = session(w);
     let text = s.farlook(UNSEEN);
     assert!(!text.contains("jackal"), "{text}");
     // C: ' ' can be a ghost, nothing, unexplored, stone or air.
@@ -271,7 +271,7 @@ fn look_texts_are_translated() {
     put_monster(&mut w, M::JACKAL, JACKAL);
     put_items(&mut w, I::DAGGER, HERO, 1);
     w.set_locale(Locale::Uk);
-    let s = session(w);
+    let mut s = session(w);
     for line in [
         s.farlook(JACKAL),
         s.look_here()[0].clone(),
