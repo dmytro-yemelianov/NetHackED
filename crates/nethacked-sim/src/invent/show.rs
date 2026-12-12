@@ -1,11 +1,12 @@
 //! The inventory list (C `invent.c`): the whole pack or the objects with given
 //! letters, by class (`display_pickinv`), and the letters in use that
-//! `#adjust` shows (`display_used_invlets`). The in-use list is the agent's.
+//! `#adjust` shows (`display_used_invlets`). The purse has the row of C's `$`
+//! stack in both. The in-use list is the agent's.
 
 use nethacked_arena::ItemId;
 use nethacked_data::object_tables::DEF_INV_ORDER;
-use nethacked_data::NO_COLOR;
-use nethacked_i18n::{InUse, Messages};
+use nethacked_data::{ItemKindId as K, NO_COLOR};
+use nethacked_i18n::{objnam, InUse, Messages};
 use nethacked_types::ItemClass;
 
 use super::letters::{GOLD_SYM, NOINVSYM};
@@ -31,7 +32,8 @@ pub enum InvRow {
     /// The heading of a class.
     Heading(String),
     Item {
-        /// The object; `None` for the extra choice ("your bare hands").
+        /// The object; `None` for the purse (`$`) and for the extra choice
+        /// ("your bare hands").
         id: Option<ItemId>,
         /// The letter that selects it. Several objects may have `#`.
         letter: char,
@@ -40,6 +42,15 @@ pub enum InvRow {
         /// The C colour index of its glyph.
         color: u8,
     },
+}
+
+/// What a list shows beside the objects it is given.
+#[derive(Debug, Clone, Copy)]
+struct Shown {
+    /// The hero's gold, if she has any.
+    purse: bool,
+    /// The hero saw all of them before their glyphs were taken.
+    observed: bool,
 }
 
 /// The place of a letter in a list: gold, `a`-`z`, `A`-`Z`, `#`.
@@ -69,18 +80,21 @@ impl SimulationWorld {
     // C: invent.c display_pickinv
     pub fn display_pickinv(&self, lets: Option<&str>, xtra_choice: Option<&str>) -> InvView {
         let lets = lets.filter(|lets| !lets.is_empty());
-        let invent = self.invent();
-        let listed = lets.map_or(invent.len(), |lets| lets.chars().count());
+        let listed = lets.map_or(self.listed(), |lets| lets.chars().count());
         match (listed, xtra_choice) {
             (0, None) => InvView::Empty(Messages::not_carrying_anything(self.locale).into()),
             (0, Some(txt)) => InvView::Line(format!("{HANDS_SYM} - {txt}.")),
-            (1, None) if lets.is_some() => match self.lettered(lets) {
-                Some(otmp) => {
-                    let (letter, obj) = (self.inv_letter(otmp), self.obj_view(otmp));
-                    InvView::Line(Messages::in_use_line(letter, &obj, true, self.locale))
+            (1, None) if lets.is_some() => {
+                let gold = (lets == Some("$") && self.player_gold > 0)
+                    .then(|| (GOLD_SYM, self.gold_view(self.player_gold)));
+                let item = |otmp| (self.inv_letter(otmp), self.obj_view(otmp));
+                match gold.or(self.lettered(lets).map(item)) {
+                    Some((letter, obj)) => {
+                        InvView::Line(Messages::in_use_line(letter, &obj, true, self.locale))
+                    }
+                    None => InvView::Menu(Vec::new()),
                 }
-                None => InvView::Menu(Vec::new()),
-            },
+            }
             _ => InvView::Menu(self.pickinv_menu(lets, xtra_choice)),
         }
     }
@@ -103,8 +117,13 @@ impl SimulationWorld {
         let mut invent = self.invent();
         invent.retain(|otmp| lets.is_none_or(|lets| lets.contains(self.inv_letter(*otmp))));
         invent.sort_by_key(|otmp| invletter_value(self.inv_letter(*otmp)));
+        let shown = Shown {
+            purse: lets.is_none_or(|lets| lets.contains(GOLD_SYM)),
+            // sortloot classifies, and so observes, a pack of two or more
+            observed: self.listed() > 1 && self.observes(),
+        };
         let classes = DEF_INV_ORDER.iter().copied().chain([ItemClass::Venom]);
-        self.rows_by_class(&invent, classes, &mut rows);
+        self.rows_by_class(&invent, shown, classes, &mut rows);
         rows
     }
 
@@ -125,9 +144,8 @@ impl SimulationWorld {
                 }
             }
             InvView::Menu(rows) => {
-                let invent = self.invent();
-                if invent.len() > 1 && !self.blind() {
-                    invent
+                if self.listed() > 1 && !self.blind() {
+                    self.invent()
                         .into_iter()
                         .for_each(|otmp| self.observe_object(otmp));
                 }
@@ -153,7 +171,11 @@ impl SimulationWorld {
         let mut invent = self.invent();
         invent.retain(|otmp| Some(self.inv_letter(*otmp)) != avoid);
         let mut rows = Vec::new();
-        self.rows_by_class(&invent, DEF_INV_ORDER.iter().copied(), &mut rows);
+        let shown = Shown {
+            purse: avoid != Some(GOLD_SYM),
+            observed: false,
+        };
+        self.rows_by_class(&invent, shown, DEF_INV_ORDER.iter().copied(), &mut rows);
         rows
     }
 
@@ -174,26 +196,51 @@ impl SimulationWorld {
         invent.find(|otmp| self.inv_letter(*otmp) == letter)
     }
 
+    /// How many objects C's pack has: the purse is one while there is gold.
+    fn listed(&self) -> usize {
+        self.invent().len() + usize::from(self.player_gold > 0)
+    }
+
+    /// The purse as C's `$` stack; none while it is empty.
+    fn purse_row(&self) -> Option<InvRow> {
+        let row = |gold| InvRow::Item {
+            id: None,
+            letter: GOLD_SYM,
+            text: objnam::doname(&self.gold_view(gold), self.locale),
+            color: self.oc_color(K::GOLD_PIECE),
+        };
+        (self.player_gold > 0).then(|| row(self.player_gold))
+    }
+
     /// Adds a heading and the objects of `ids`, in their order, for each of
-    /// `classes` that has any.
+    /// `classes` that has any. C takes an object's glyph before `doname`
+    /// observes it.
     fn rows_by_class(
         &self,
         ids: &[ItemId],
+        shown: Shown,
         classes: impl Iterator<Item = ItemClass>,
         rows: &mut Vec<InvRow>,
     ) {
         for class in classes {
             let of_class = |id: &&ItemId| self.arena.items[**id].class == class;
             let mut of_class = ids.iter().filter(of_class).peekable();
-            if of_class.peek().is_some() {
+            let gold = shown.purse && class == ItemClass::Coin;
+            let gold = gold.then(|| self.purse_row()).flatten();
+            if gold.is_some() || of_class.peek().is_some() {
                 let heading = Messages::let_to_name(Some(class), false, self.locale);
                 rows.push(InvRow::Heading(heading));
             }
-            rows.extend(of_class.map(|&id| InvRow::Item {
-                id: Some(id),
-                letter: self.inv_letter(id),
-                text: self.doname(id),
-                color: self.object_glyph(&self.arena.items[id]).1,
+            rows.extend(gold);
+            rows.extend(of_class.map(|&id| {
+                let item = &self.arena.items[id];
+                let dknown = shown.observed || item.obj.dknown;
+                InvRow::Item {
+                    id: Some(id),
+                    letter: self.inv_letter(id),
+                    text: self.doname(id),
+                    color: self.obj_to_glyph(item, dknown).1,
+                }
             }));
         }
     }

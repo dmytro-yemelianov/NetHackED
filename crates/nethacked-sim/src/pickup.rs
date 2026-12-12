@@ -291,18 +291,17 @@ impl SimulationWorld {
     }
 
     /// Takes `count` of `obj`, which the hero can and will lift, from the floor
-    /// or out of its container into the pack, and says so. Gold goes into her
-    /// purse: the engine counts it (`player_gold`).
+    /// or out of its container into the pack, and says so. Gold is in her purse
+    /// then (`addinv`), where its line counts it.
     // C: pickup.c pick_obj, out_container
     fn pick_obj(&mut self, obj: ItemId, count: u32, events: &mut Vec<GameEvent>) {
         let obj = self.part_of(obj, count);
         let removing = matches!(self.arena.items[obj].location, ItemLocation::InContainer(_));
         if self.arena.items[obj].class == ItemClass::Coin {
-            let view = self.observed_view(obj);
+            self.observe_for_name(obj);
             self.take_in(obj, events);
-            let total = (self.player_gold > count).then_some(self.player_gold);
             let prefix = self.load_prefix(removing);
-            let line = Messages::prinv(prefix.as_deref(), '$', &view, total, self.locale);
+            let line = self.prinv_gold(prefix.as_deref(), count);
             return say(events, &line);
         }
         let obj = self.take_in(obj, events);
@@ -319,22 +318,13 @@ impl SimulationWorld {
     }
 
     /// `obj` leaves the floor or its container for the pack, and the object it
-    /// ended up in. Gold goes into the hero's purse: `obj` is gone then.
+    /// ended up in. Gold goes into the hero's purse (`addinv`).
     // C: pickup.c pick_obj, out_container
     pub(crate) fn take_in(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
-        if matches!(self.arena.items[obj].location, ItemLocation::InContainer(_)) {
-            self.reset_justpicked(); // C gl.loot_reset_justpicked
-        }
         // not modelled: addtobill, remote_burglary (M5), pick_pick (M5)
         let frozen = self.corpse_freeze_snapshot(obj);
         self.arena.items[obj].location = ItemLocation::Limbo;
         self.apply_corpse_freeze_transitions(frozen);
-        let item = &self.arena.items[obj];
-        if item.class == ItemClass::Coin {
-            self.player_gold = self.player_gold.saturating_add(item.quantity);
-            self.arena.destroy_item(obj);
-            return obj;
-        }
         self.addinv(obj, events)
     }
 

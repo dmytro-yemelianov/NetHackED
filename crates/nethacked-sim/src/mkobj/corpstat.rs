@@ -5,7 +5,7 @@ use nethacked_arena::{ActorRecord, ItemId, ItemLocation, SavedMonsterTraits};
 use nethacked_core::level_depth;
 use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
 use nethacked_data::monsters::CorpseTimeoutPolicy;
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as M};
 use nethacked_types::{Coord, ItemClass};
 
 use super::species::Mndx;
@@ -132,14 +132,35 @@ impl SimulationWorld {
         id
     }
 
-    /// What a kill leaves where the monster stood: the corpse that C's
-    /// `make_corpse` (mon.c, its default and undead cases) makes through
-    /// `mkcorpstat`. `None` for a species that leaves none. Not modelled: the
-    /// special drops of dragons, unicorns, golems and the long worm, `oname`
-    /// of a given name, `bypass_obj`, burying, and `stackobj` (M5, K1).
+    /// What a kill leaves where the monster stood: its corpse, or a gold
+    /// golem's gold. `None` for a species that leaves nothing. Not modelled:
+    /// the special drops of dragons, unicorns, the other golems and the long
+    /// worm, `oname` of a given name, `bypass_obj`, burying, and `stackobj`
+    /// (M5, K1).
+    // C: mon.c make_corpse
     pub(crate) fn make_corpse(&mut self, mtmp: &ActorRecord) -> Option<ItemId> {
         let rules = std::sync::Arc::clone(&self.ruleset);
         let def = rules.monster_for_actor(mtmp)?;
+        let id = if def.id == Some(M::GOLD_GOLEM) {
+            // good luck gives more coins
+            let amount = 200 - self.rnl(101);
+            self.mkgold(amount, mtmp.coord)
+        } else {
+            self.kill_corpse(mtmp, def)?
+        };
+        // an unseen monster's corpse stays unseen. What mksobj made is unseen
+        // already; the gold may have joined a pile that the hero knows
+        if self.blind() && !self.sensemon(mtmp) {
+            self.clear_dknown(id);
+        }
+        Some(id)
+    }
+
+    /// The corpse of `make_corpse`'s default and undead cases, through
+    /// `mkcorpstat`.
+    // C: mon.c make_corpse
+    fn kill_corpse(&mut self, mtmp: &ActorRecord, def: &MonsterDef) -> Option<ItemId> {
+        let rules = std::sync::Arc::clone(&self.ruleset);
         let mndx = rules.monsters.iter().position(|d| std::ptr::eq(d, def))?;
         // a zombie, mummy or vampire leaves its living kind's corpse
         let ptr = self.undead_to_corpse(mndx);
@@ -163,10 +184,6 @@ impl SimulationWorld {
             Some(mtmp.coord),
             flags,
         );
-        // an unseen monster's corpse stays unseen
-        if self.blind() && !self.sensemon(mtmp) {
-            self.clear_dknown(id);
-        }
         Some(id)
     }
 

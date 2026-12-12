@@ -52,10 +52,12 @@ pub struct MoveLoop {
 }
 
 impl SimulationWorld {
-    /// C `moveloop_preamble` for a new game: the first random clairvoyance
-    /// is due on turn `rnd(30)`.
+    /// C `moveloop_preamble` for a new game, after its `set_wear`: the kit
+    /// was not just picked up, and the first random clairvoyance is due on
+    /// turn `rnd(30)`.
     // C: allmain.c moveloop_preamble
     pub(crate) fn moveloop_preamble(&mut self) {
+        self.reset_justpicked();
         self.moveloop.seer_turn = u64::from(self.rnd(30));
     }
 

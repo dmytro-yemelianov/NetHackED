@@ -203,9 +203,9 @@ impl SimulationWorld {
                     None => self.ini_inv_mkobj(trop.trclass, got_sp1, nc),
                 };
                 if trop.trclass == ItemClass::Coin {
-                    // C: the coins' quantity is u.umoney0; the engine counts gold.
-                    self.arena.destroy_item(id);
-                    self.player_gold = self.player_gold.saturating_add(self.ending.umoney0);
+                    // C ini_inv_adjust_obj: no "blessed" or "identified" money
+                    self.arena.items[id].quantity = self.ending.umoney0;
+                    self.kit_addinv(id);
                     continue;
                 }
                 self.ini_inv_obj_substitution(id);

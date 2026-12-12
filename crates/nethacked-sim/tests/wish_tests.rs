@@ -154,6 +154,12 @@ fn probed(w: &SimulationWorld, probe: &str) -> ItemId {
     found.unwrap_or_else(|| panic!("no such id: {probe}")).0
 }
 
+/// How many objects are coins.
+fn coins(w: &SimulationWorld) -> usize {
+    let coin = |i: &&ItemRecord| i.class == ItemClass::Coin;
+    w.arena.items.values().filter(coin).count()
+}
+
 // C: zap.c makewish, wishcmdassist
 // C: objnam.c readobjnam
 // C: invent.c hold_another_object
@@ -184,14 +190,21 @@ fn wish_forms_replays() {
             continue; // it asks again
         };
         assert_eq!(w.pending, None, "{}", a.line);
-        if probe != "wish none" {
+        if probe_field(&probe, "invlet") == Some("$") {
+            // C's `$` stack is the purse: a number, and no object
+            assert_eq!(i64::from(w.player_gold), num(&probe, "quan"));
+            assert_eq!(coins(&w), 0, "{probe}");
+            objects += 1;
+        } else if probe != "wish none" {
             let id = probed(&w, &probe);
             objects::check(&w, id, &probe);
             let letter = w.inv_letter(id).to_string();
             assert_eq!(Some(letter.as_str()), probe_field(&probe, "invlet"));
+            objects += 1;
+        }
+        if probe != "wish none" {
             let notice = notice.expect("rn2(100) @makewish").result as u32;
             assert_eq!(w.divine_state.prayer_timeout, prayer + 50 + notice);
-            objects += 1;
         }
     }
     assert_eq!(objects, 48);
@@ -626,6 +639,21 @@ fn three_daggers_merge_into_the_pack() {
         daggers == [4]
     });
     assert!(merged, "rnd(6) is over 3 half of the time");
+}
+
+// C: zap.c makewish; invent.c hold_another_object, addinv_core0, prinv
+#[test]
+fn wished_gold_goes_into_the_purse() {
+    let (mut w, _) = asked();
+    w.player_gold = 50;
+    let pack = w.invent();
+    let load = w.hero_carried_weight();
+    let said = answer(&mut w, "1000 gold pieces");
+    let line = "$ - 1000 gold pieces (1050 in total).";
+    assert!(said.contains(&line.into()), "{said:?}");
+    assert_eq!((w.player_gold, w.invent()), (1050, pack));
+    // C weight(): (quan + 50) / 100
+    assert_eq!(w.hero_carried_weight(), load - 1 + 11);
 }
 
 // C: zap.c makewish, oops_msg; invent.c hold_another_object

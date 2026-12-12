@@ -4,8 +4,8 @@
 #[path = "support/pack.rs"]
 mod support;
 
-use nethacked_arena::{CorpseSpecies, ItemId};
-use nethacked_data::{ItemKindId as K, NO_COLOR};
+use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
+use nethacked_data::{item_color, monster_color, ItemKindId as K, MonsterSpeciesId as M, NO_COLOR};
 use nethacked_i18n::Messages;
 use nethacked_sim::{oracle, InvRow, InvView, SimulationWorld};
 use nethacked_types::{ItemClass, Locale};
@@ -201,7 +201,8 @@ fn overflow_objects_show_a_hash() {
     for _ in 0..53 {
         carry(&mut w, K::ARROW, 1);
     }
-    let gold = carry(&mut w, K::GOLD_PIECE, 7);
+    let gold = floor(&mut w, K::GOLD_PIECE, 7, HERE);
+    w.addinv(gold, &mut Vec::new());
     let venom = carry(&mut w, K::ACID_VENOM, 1);
     let rows = menu(&w);
     // gold first; `#` after the letters; venom after all C has in its order
@@ -212,15 +213,43 @@ fn overflow_objects_show_a_hash() {
     assert_eq!(shown[..3], ["Coins", "7 gold pieces", "Weapons"]);
     assert_eq!(shown[shown.len() - 2], "Venoms");
     let ids = |row: &InvRow| match row {
-        InvRow::Item { id, .. } => *id,
+        InvRow::Item { id, .. } => Some(*id),
         InvRow::Heading(_) => None,
     };
-    let ids: Vec<ItemId> = rows.iter().filter_map(ids).collect();
-    assert_eq!((ids[0], ids[54]), (gold, venom));
+    let ids: Vec<Option<ItemId>> = rows.iter().filter_map(ids).collect();
+    // the purse is a number, not an object
+    assert_eq!((ids[0], ids[54]), (None, Some(venom)));
     // the used letters go by the pack's own order, where `#` is first, and
     // have no venom
     let used = letters(&w.display_used_invlets(None));
     assert!(used.starts_with("$#abc") && used.ends_with("XYZ"), "{used}");
+}
+
+// C: invent.c display_pickinv (n == 0, n == 1), display_used_invlets
+#[test]
+fn the_purse_has_the_row_of_the_gold() {
+    let mut w = hero();
+    w.player_gold = 50;
+    let line = |s: &str| InvView::Line(s.into());
+    assert_eq!(w.display_inventory(Some("$")), line("$ - 50 gold pieces."));
+    // gold alone is a pack with one object in it
+    let rows = menu(&w);
+    assert_eq!(texts(&rows), ["Coins", "50 gold pieces"]);
+    assert_eq!(letters(&rows), "$");
+    assert_eq!(w.display_used_invlets(None), rows);
+    assert_eq!(w.display_used_invlets(Some('$')), []);
+    carry(&mut w, K::DAGGER, 1);
+    let all = ["Coins", "50 gold pieces", "Weapons", "a dagger"];
+    assert_eq!(texts(&menu(&w)), all);
+    let InvView::Menu(rows) = w.display_inventory(Some("aa")) else {
+        panic!("two letters are a menu");
+    };
+    assert_eq!(letters(&rows), "a", "only what was asked for");
+    w.player_gold = 1;
+    assert_eq!(w.display_inventory(Some("$")), line("$ - a gold piece."));
+    w.player_gold = 0;
+    assert_eq!(w.display_inventory(Some("$")), InvView::Menu(vec![]));
+    assert_eq!(letters(&menu(&w)), "a");
 }
 
 // C: invent.c display_used_invlets
@@ -287,6 +316,128 @@ fn a_row_has_the_color_of_the_look() {
     };
     let colors: Vec<u8> = rows.iter().filter_map(color).collect();
     assert_eq!(colors, [NO_COLOR, 5]);
+}
+
+/// The C colour of each object of a list, in its order.
+fn colors(rows: &[InvRow]) -> Vec<u8> {
+    let color = |row: &InvRow| match row {
+        InvRow::Item { color, .. } => Some(*color),
+        InvRow::Heading(_) => None,
+    };
+    rows.iter().filter_map(color).collect()
+}
+
+/// C `CLR_GRAY` (color.h:21), the color of the generic objects (objects.h:73).
+const GRAY: u8 = 7;
+
+/// An object she never saw, whose type has the color 5 in this game.
+fn give_unseen(w: &mut SimulationWorld, kind: K) -> ItemId {
+    w.set_oc_color(kind, 5);
+    let id = floor(w, kind, 1, HERE);
+    w.addinv_nomerge(id, &mut Vec::new())
+}
+
+// C: display.h obj_is_generic, obj_to_glyph; invent.c display_pickinv
+#[test]
+fn an_unseen_object_has_the_generic_color() {
+    // the ends of C's ranges of gems and of spellbooks, and some between
+    let generic = [
+        (K::POT_SLEEPING, GRAY),
+        (K::POT_WATER, GRAY),
+        (K::SPE_DIG, GRAY),
+        (K::SPE_BLANK_PAPER, GRAY),
+        (K::DILITHIUM_CRYSTAL, GRAY),
+        (K::RUBY, GRAY),
+        (K::JADE, GRAY),
+        (K::WORTHLESS_WHITE_GLASS, GRAY),
+        (K::WORTHLESS_VIOLET_GLASS, GRAY),
+    ];
+    // a feel tells these from others of their class, or their class is no secret
+    let own = [
+        (K::SPE_NOVEL, 5),
+        (K::LUCKSTONE, 5),
+        (K::ROCK, 5),
+        (K::RIN_PROTECTION, 5),
+        (K::SCR_FIRE, 5),
+    ];
+    for (kind, color) in generic.into_iter().chain(own) {
+        let mut w = hero();
+        w.hero.afflictions.transient.blinded = 10;
+        let id = give_unseen(&mut w, kind);
+        carry(&mut w, K::DAGGER, 1);
+        let letter = w.inv_letter(id);
+        let only = format!("{letter}{letter}");
+        let of = |view: InvView| match view {
+            InvView::Menu(rows) => colors(&rows),
+            other => panic!("no menu: {other:?}"),
+        };
+        assert_eq!(
+            of(w.display_pickinv(Some(&only), None)),
+            [color],
+            "{kind:?}"
+        );
+        assert_eq!(of(w.display_inventory(Some(&only))), [color], "{kind:?}");
+        let used = w.display_used_invlets(Some('b'));
+        assert_eq!(colors(&used), [color], "{kind:?}");
+        // once she sees, sorting the pack observes it before its glyph is taken
+        w.hero.afflictions.transient.blinded = 0;
+        assert_eq!(colors(&w.display_used_invlets(Some('b'))), [color]);
+        assert_eq!(of(w.display_inventory(Some(&only))), [5], "{kind:?}");
+        assert_eq!(colors(&w.display_used_invlets(Some('b'))), [5]);
+    }
+}
+
+// C: invent.c display_pickinv (obj_to_glyph, then doname), sortloot (n > 1)
+#[test]
+fn a_pack_of_one_is_seen_by_its_first_list() {
+    let mut w = hero();
+    give_unseen(&mut w, K::POT_SLEEPING);
+    let list = |w: &mut SimulationWorld| match w.display_inventory(None) {
+        InvView::Menu(rows) => colors(&rows),
+        other => panic!("no menu: {other:?}"),
+    };
+    assert_eq!(
+        list(&mut w),
+        [GRAY],
+        "nothing is sorted: doname observes it"
+    );
+    assert_eq!(list(&mut w), [5]);
+}
+
+// C: display.h corpse_to_glyph, statue_to_glyph, obj_to_glyph; display.c
+// reset_glyphmap (GLYPH_BODY_OFF: mon_color; a statue: obj_color(STATUE))
+#[test]
+fn a_corpse_has_the_color_of_its_species() {
+    let color_of = |kind: K, species: M| {
+        let mut w = hero();
+        let id = carry(&mut w, kind, 1);
+        let is = CorpseSpecies::Vanilla(species.c_name().into());
+        let item = &mut w.arena.items[id];
+        match kind {
+            K::CORPSE => item.corpse_species = Some(is),
+            _ => item.obj.corpsenm = Some(is),
+        }
+        let row = colors(&menu(&w));
+        assert_eq!(colors(&w.display_used_invlets(None)), row);
+        // it looks the same on the floor
+        w.arena.set_location(id, ItemLocation::Floor(HERE));
+        assert_eq!(row, [w.floor_object_glyphs()[&HERE].1]);
+        row[0]
+    };
+    // monsters.h: CLR_YELLOW, CLR_BROWN, CLR_BRIGHT_GREEN, CLR_YELLOW
+    for (species, color) in [
+        (M::NEWT, 11),
+        (M::JACKAL, 3),
+        (M::LICHEN, 10),
+        (M::COCKATRICE, 11),
+    ] {
+        assert_eq!(color_of(K::CORPSE, species), color, "{species:?}");
+        assert_eq!(monster_color(species), color);
+        // a statue, an egg, a tin and a figurine have their type's
+        for kind in [K::STATUE, K::EGG, K::TIN, K::FIGURINE] {
+            assert_eq!(color_of(kind, species), item_color(kind), "{kind:?}");
+        }
+    }
 }
 
 // C: invent.c let_to_name

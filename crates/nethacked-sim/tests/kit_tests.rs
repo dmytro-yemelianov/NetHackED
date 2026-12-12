@@ -50,6 +50,29 @@ fn count(w: &SimulationWorld, class: ItemClass) -> u32 {
     of_class.map(|(_, it)| it.quantity).sum()
 }
 
+// C: allmain.c moveloop_preamble (reset_justpicked)
+#[test]
+fn a_new_games_kit_was_not_just_picked_up() {
+    for role in [RoleId::Valkyrie, RoleId::Healer, RoleId::Archaeologist] {
+        let mut w = hero(3, role, RaceId::Human);
+        let marked = |w: &SimulationWorld| -> Vec<String> {
+            let marked = pack(w).into_iter().filter(|(_, it)| it.obj.pickup_prev);
+            marked.map(|(_, it)| it.name.clone()).collect()
+        };
+        assert!(pack(&w).len() > 3, "{role:?} has a kit");
+        assert_eq!(marked(&w), [""; 0], "{role:?}");
+        // what she picks up is marked, alone
+        let floor = ItemLocation::Floor(w.hero_coord());
+        let rec = w
+            .ruleset
+            .create_item_record_by_id(K::BUGLE, floor.clone(), Buc::Uncursed);
+        w.arena.items.retain(|_, it| it.location != floor);
+        w.arena.spawn_item(rec.unwrap());
+        w.step_player_action(ActionAst::PickUp);
+        assert_eq!(marked(&w), ["bugle"], "{role:?}");
+    }
+}
+
 // C: u_init.c ini_inv_adjust_obj (trspe, no cursed kit)
 // C: u_init.c ini_inv_use_obj (her spear wielded, her shield worn)
 #[test]

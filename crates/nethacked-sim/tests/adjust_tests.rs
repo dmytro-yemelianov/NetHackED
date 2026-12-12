@@ -4,7 +4,7 @@
 #[path = "support/pack.rs"]
 mod support;
 
-use nethacked_arena::{CorpseSpecies, HowLost, ItemId};
+use nethacked_arena::{CorpseSpecies, HowLost, ItemId, ItemLocation};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_sim::{compactify, oracle, ActionAst, AdjustSlot, InvView, SimulationWorld};
@@ -23,6 +23,16 @@ fn named(w: &mut SimulationWorld, id: ItemId, name: &str) -> ItemId {
 
 fn name(w: &SimulationWorld, id: ItemId) -> Option<&str> {
     w.arena.items[id].obj.oname.as_deref()
+}
+
+/// Gold as an object of the pack. The engine makes none (`addinv` puts coins
+/// into the purse), but C's rules for gold in a wrong slot need one.
+fn stray_gold(w: &mut SimulationWorld, quan: u32) -> ItemId {
+    let id = floor(w, K::GOLD_PIECE, quan, HERE);
+    w.arena
+        .set_location(id, ItemLocation::CarriedBy(w.player_id));
+    w.assigninvlet(id);
+    id
 }
 
 /// How many objects there are anywhere.
@@ -311,18 +321,33 @@ fn only_gold_has_the_gold_slot() {
         adjust(&mut w, 'a', 'b', None),
         ["You aren't carrying anything to adjust."]
     );
-    let gold = carry(&mut w, K::GOLD_PIECE, 50);
+    w.player_gold = 50;
     assert_eq!(
         adjust(&mut w, '$', 'b', None),
         ["You aren't carrying anything adjustable."]
     );
     carry(&mut w, K::DAGGER, 1);
     assert_eq!(w.nothing_to_adjust(), None);
-    assert_eq!(adjust(&mut w, '$', 'b', None), ["You cannot adjust gold."]);
+    for count in [None, Some(0), Some(7), Some(99)] {
+        let gold = adjust(&mut w, '$', 'b', count);
+        assert_eq!(gold, ["You cannot adjust gold."], "{count:?}");
+    }
     let dagger = ["Only gold coins may be moved into the '$' slot."];
     assert_eq!(adjust(&mut w, 'a', '$', None), dagger);
-    assert_eq!(pack(&w), [('$', 50), ('a', 1)]);
+    assert_eq!((pack(&w), w.player_gold), (vec![('a', 1)], 50));
+    // without gold no object has that letter
+    w.player_gold = 0;
+    let none = ["You don't have that object."];
+    assert_eq!(adjust(&mut w, '$', 'b', None), none);
+}
 
+// C: invent.c check_invent_gold, doorganize_core ("misplaced gold")
+#[test]
+fn gold_in_a_wrong_slot_goes_to_its_own() {
+    let mut w = hero();
+    let gold = stray_gold(&mut w, 50);
+    carry(&mut w, K::DAGGER, 1);
+    assert!(!w.check_invent_gold());
     // gold that got lost goes to `$`, whatever the letter typed
     w.arena.items[gold].obj.invlet = 'b';
     assert!(w.check_invent_gold());
@@ -330,6 +355,9 @@ fn only_gold_has_the_gold_slot() {
     assert_eq!(adjust(&mut w, 'b', 'x', None), [gold_line]);
     assert_eq!(pack(&w), [('$', 50), ('a', 1)]);
     assert!(!w.check_invent_gold());
+    // the purse is a stack of gold too
+    w.player_gold = 5;
+    assert!(w.check_invent_gold());
 }
 
 // C: invent.c getobj (its refusals), doorganize
@@ -359,7 +387,7 @@ fn the_amount_to_split_is_checked() {
     let one = carry(&mut w, K::DAGGER, 1);
     let two = carry(&mut w, K::DAGGER, 2);
     let five = carry(&mut w, K::DAGGER, 5);
-    let gold = carry(&mut w, K::GOLD_PIECE, 5);
+    let gold = stray_gold(&mut w, 5);
     let refused = |s: &str| SplitAmount::Refused(s.into());
     assert_eq!(w.adjust_split(one, None), SplitAmount::Nothing);
     assert_eq!(w.adjust_split(gold, Some(2)), SplitAmount::Nothing);

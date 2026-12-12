@@ -1,9 +1,10 @@
 //! What enters and leaves the hero's pack (C `invent.c`): `addinv`, the gift
 //! she may not be able to hold (`hold_another_object`), `freeinv`, `useup`.
 
-use nethacked_arena::{HowLost, ItemId, ItemLocation};
+use nethacked_arena::{HowLost, ItemId, ItemLocation, ItemRecord};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Species, Prop};
+use nethacked_types::ItemClass;
 
 use super::letters::INVLET_BASIC;
 use crate::events::GameEvent;
@@ -18,30 +19,41 @@ pub(crate) const PICKUP_BURDEN: EncumbranceTier = EncumbranceTier::Stressed;
 
 impl SimulationWorld {
     /// Adds `obj` to the hero's inventory: it merges with what it can, or gets
-    /// a letter. Returns the object that holds it.
+    /// a letter. Returns the object that holds it. Coins go into the purse
+    /// (`player_gold`), which is C's `$` stack: `obj` is gone then, and the
+    /// id that is returned names nothing.
     // C: invent.c addinv
     pub fn addinv(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
         self.addinv_core0(obj, events)
     }
 
     /// `addinv` that merges with nothing: the return value is always `obj`.
+    /// The purse is one number, so coins join it all the same.
     // C: invent.c addinv_nomerge
     pub fn addinv_nomerge(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
         let save_nomerge = std::mem::replace(&mut self.arena.items[obj].obj.nomerge, true);
         let result = self.addinv_core0(obj, events);
-        self.arena.items[obj].obj.nomerge = save_nomerge;
+        if let Some(item) = self.arena.items.get_mut(obj) {
+            item.obj.nomerge = save_nomerge;
+        }
         result
     }
 
     /// Not modelled: `no_charge` and `picked_container` (M5), `other_obj`
-    /// (`!fixinv`, an option), `loot_reset_justpicked` (a container's command
-    /// resets them itself), an object that exploded (none has
+    /// (`!fixinv`, an option), `loot_reset_justpicked` (only `#loot` sets it,
+    /// which the engine does not have: M7), an object that exploded (none has
     /// `LOST_EXPLODING`) and `carry_obj_effects` (a cursed figurine's timer,
     /// M7).
     // C: invent.c addinv_core0
     fn addinv_core0(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
         let item = &mut self.arena.items[obj];
         item.location = ItemLocation::Limbo;
+        if item.class == ItemClass::Coin {
+            // the one way into the purse; `player_gold` is the `$` stack
+            self.player_gold = self.player_gold.saturating_add(item.quantity);
+            self.arena.destroy_item(obj);
+            return obj;
+        }
         let how_lost = std::mem::replace(&mut item.obj.how_lost, HowLost::None);
         let obj_was_thrown = how_lost == HowLost::Thrown;
         self.addinv_core1(obj, events);
@@ -114,7 +126,8 @@ impl SimulationWorld {
     /// The hero tries to hold `obj`, which she got by a wish, a gift or a
     /// theft. `drop_line` is said if she cannot and it falls (`None` is
     /// returned); else its inventory line follows `hold_msg`. C shows that
-    /// line when it has either of the two.
+    /// line when it has either of the two. Coins that she holds are in the
+    /// purse, and the id returned for them names nothing ([`Self::addinv`]).
     // C: invent.c hold_another_object
     pub fn hold_another_object(
         &mut self,
@@ -128,7 +141,11 @@ impl SimulationWorld {
         }
         // not modelled: touch_artifact (M7)
         let fumbling = self.uprop(Prop::Fumbling);
-        if fumbling.intrinsic != 0 || fumbling.extrinsic != 0 {
+        let fumbling = fumbling.intrinsic != 0 || fumbling.extrinsic != 0;
+        if self.arena.items[obj].class == ItemClass::Coin {
+            return self.hold_gold(obj, fumbling, (drop_line, hold_msg), events);
+        }
+        if fumbling {
             self.arena.items[obj].obj.nomerge = true;
             let obj = self.addinv(obj, events);
             self.drop_held(obj, drop_line, events);
@@ -165,6 +182,52 @@ impl SimulationWorld {
         }
         self.encumber_msg(events);
         Some(obj)
+    }
+
+    /// [`Self::hold_another_object`] of coins, with its two `lines`. The purse
+    /// is no object, so what falls is taken out of it again; fumbling hands
+    /// let the coins fall before they are in it (C's `nomerge`).
+    // C: invent.c hold_another_object
+    fn hold_gold(
+        &mut self,
+        gold: ItemId,
+        fumbling: bool,
+        lines: (Option<String>, Option<&str>),
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ItemId> {
+        let (drop_line, hold_msg) = lines;
+        if fumbling {
+            self.drop_held(gold, drop_line, events);
+            return None;
+        }
+        let coins = self.arena.items[gold].clone();
+        let quan = coins.quantity;
+        let prev_encumbr = self.hero_encumbrance().max(PICKUP_BURDEN);
+        let held = self.addinv(gold, events);
+        if self.inv_cnt(false) > INVLET_BASIC || self.hero_encumbrance() > prev_encumbr {
+            let gold = self.out_of_purse(coins);
+            self.drop_held(gold, drop_line, events);
+            return None;
+        }
+        if hold_msg.is_some() || drop_line.is_some() {
+            let line = self.prinv_gold(hold_msg, quan);
+            say(events, &line);
+        }
+        self.encumber_msg(events);
+        Some(held)
+    }
+
+    /// The `coins` that just went into the purse, as an object again. If there
+    /// was gold in it before, C splits them off its stack: a new object, with
+    /// one draw for its `o_id`.
+    // C: invent.c hold_another_object, mkobj.c splitobj
+    fn out_of_purse(&mut self, mut coins: ItemRecord) -> ItemId {
+        self.player_gold -= coins.quantity;
+        if self.player_gold > 0 {
+            coins.obj.o_id = self.next_ident();
+        }
+        coins.location = ItemLocation::Limbo;
+        self.arena.spawn_item(coins)
     }
 
     /// `hold_another_object`'s `drop_it:` label.
