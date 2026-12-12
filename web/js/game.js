@@ -596,7 +596,7 @@ function updateUi(lastObs) {
 
 function updateProgress(done, total) {
   const tb = document.getElementById('tournamentTableBody');
-  tb.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#d6a3ff;">Running seed ${Number(done)} of ${Number(total)}...</td></tr>`;
+  tb.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#d6a3ff;">Running seed ${Number(done)} of ${Number(total)}...</td></tr>`;
 }
 
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1124,7 +1124,7 @@ document.getElementById('btnRunTournament').addEventListener('click', async () =
   const container = document.getElementById('tournamentResultsContainer');
   const tbody = document.getElementById('tournamentTableBody');
   container.style.display = 'block';
-  tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#d6a3ff;">Running 25 seeds x 2 roles per policy via WASM engine... Please wait...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#d6a3ff;">Running 25 seeds x 2 roles per policy via WASM engine... Please wait...</td></tr>';
 
   await new Promise(r => setTimeout(r, 50));
   {
@@ -1157,7 +1157,7 @@ document.getElementById('btnRunTournament').addEventListener('click', async () =
       }
     } catch (e) {
       console.error(e);
-      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-red);">Error running tournament: ${escapeHtml(e.message)}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-red);">Error running tournament: ${escapeHtml(e.message)}</td></tr>`;
     } finally {
       if (run) { try { run.free(); } catch (_) {} }
       runBtn.disabled = false;
