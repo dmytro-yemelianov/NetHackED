@@ -89,7 +89,8 @@ fn an_altar_takes_the_drop_without_the_line() {
     assert_eq!(said, [format!("You drop {look}.")]);
 }
 
-// C: pickup.c pickup_object (observe_object), invent.c prinv (doname)
+// the engine's own line, with the name C's inventory line shows
+// C: objnam.c doname
 #[test]
 fn a_pick_up_names_the_look_and_the_count() {
     let (mut w, id, look) = world(Tile::Room, false);
