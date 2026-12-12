@@ -371,6 +371,47 @@ fn adjust_lists_the_used_letters() {
     assert!(!texts(&p).contains(&"7 arrows"), "{p:?}");
 }
 
+/// A count on a stack that stays whole: the question is that of the stack, the
+/// list of the letters in use has it, and no draw is made. A weld is known
+/// before the question.
+// C: invent.c getobj (split_otmp), splittable, doorganize_core
+#[test]
+fn a_count_on_a_stack_that_stays_whole_adjusts_all_of_it() {
+    for (kind, count, welded, line) in [
+        (K::LOADSTONE, 2, false, "Moving: z - 2 gray stones."),
+        (
+            K::DAGGER,
+            3,
+            true,
+            "Moving: z - 3 cursed daggers (wielded).",
+        ),
+    ] {
+        let mut w = hero();
+        let stack = carry(&mut w, count, kind);
+        let arrows = carry(&mut w, 2, K::ARROW);
+        w.arena.items[stack].buc = Buc::Cursed;
+        w.arena.items[stack].obj.invlet = 'a';
+        w.arena.items[arrows].obj.invlet = 'b';
+        if welded {
+            w.set_uwep(Some(stack));
+        }
+        let mut s = session(w);
+        let before = clock(s.world());
+        let one = Answer::ItemCount('a', 1);
+        let p = ask(s.command(Command::Adjust, &[one.clone()]));
+        let question = "Adjust letter to what [ac-zA-Z] (? see used letters)?";
+        assert_eq!(p.text, question);
+        assert_eq!(s.world().arena.items[stack].obj.bknown, welded);
+        let list = [one.clone(), Answer::YesNo('?')];
+        let p = ask(s.command(Command::Adjust, &list));
+        let letters: Vec<&str> = keys(&p).into_iter().filter(|k| !k.is_empty()).collect();
+        assert_eq!(letters.len(), 2, "both stacks: {p:?}");
+        let moved = said(s.command(Command::Adjust, &[one, Answer::YesNo('z')]));
+        assert_eq!(moved, [line]);
+        assert_eq!(clock(s.world()), before, "no split, no draw");
+    }
+}
+
 #[test]
 fn adjust_leaves_gold_alone_until_it_is_misplaced() {
     let never_asks = |w: &SimulationWorld, line: &str| {

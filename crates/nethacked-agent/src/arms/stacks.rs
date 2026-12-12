@@ -113,7 +113,11 @@ impl AgentSession {
         // gold has one slot to go to, and no question
         let to = match filters::is_coin(w, id) {
             true => '$',
-            false => adjust_slot(w, id, count, answers)?,
+            // getobj (split_otmp) hands a stack that cannot be split on whole
+            false => {
+                let part = count.filter(|_| w.splittable(id));
+                adjust_slot(w, id, part, answers)?
+            }
         };
         Ok(Plan::Act(ActionAst::Adjust { from, to, count }))
     }
