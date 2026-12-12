@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 356 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1291 unported functions remain, with 2123 calls among them.
+- **Graph.** 1661 mechanics functions. 358 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1289 unported functions remain, with 2117 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (53, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3 and M4 plans (below): at most 7 functions and 481 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -68,14 +68,14 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M4 Identification and items | 5 | 20 | 1705 | 14 | 65 | 1 | 4 | 0 |
 | M5 Living monsters | 52 | 255 | 18176 | 544 | 734 | 30 | 12 | 10 |
 | M6 Dungeon breadth | 33 | 152 | 8535 | 380 | 188 | 15 | 0 | 18 |
-| M7 Content breadth | 73 | 343 | 24970 | 621 | 1470 | 52 | 19 | 2 |
+| M7 Content breadth | 73 | 342 | 24917 | 618 | 1459 | 52 | 19 | 2 |
 | M8 Text, flavor and meta | 12 | 55 | 3689 | 12 | 47 | 3 | 9 | 0 |
 | unassigned, first called from M4 | 11 | 54 | 2937 | 73 | 149 | 0 | 0 | 0 |
-| unassigned, first called from M5 | 34 | 155 | 11649 | 192 | 539 | 0 | 0 | 0 |
+| unassigned, first called from M5 | 34 | 154 | 11541 | 191 | 536 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 21 | 117 | 7151 | 131 | 367 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 33 | 138 | 7387 | 85 | 262 | 0 | 0 | 0 |
-| all | 275 | 1291 | 86318 | 2052 | 3821 | | | |
+| all | 275 | 1289 | 86157 | 2048 | 3807 | | | |
 
 ## Calls against the milestone order
 
@@ -96,7 +96,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6 | M8 | 2 | 2 | 2 |
 | M6 | unassigned | 35 | 17 | 11 |
 | M7 | M8 | 10 | 9 | 3 |
-| M7 | unassigned | 179 | 56 | 44 |
+| M7 | unassigned | 177 | 55 | 43 |
 | M8 | unassigned | 5 | 4 | 3 |
 
 ## M4 — Identification and items
@@ -212,7 +212,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-73 clusters, 343 functions, 24970 C lines, 621 draws, 1470 messages.
+73 clusters, 342 functions, 24917 C lines, 618 draws, 1459 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -224,7 +224,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-06 | eat.c: maybe_cannibal, cprefx, eye_of_newt_buzz, consume_tin, opentin, start_tin, use_tin_opener | 413 | 13 | 25 | rows | hero: Tins (opening, contents, tinning kit); hero: Special corpse effects (lizard, acidic, newt Pw, wraith, nurse, mimic, stalker invis, cockatrice stoning, were); hero: Cannibalism penalty | U-06, U-11, U-32 |
 | M7-07 | apply.c: use_tinning_kit; eat.c: intrinsic_possible, should_givit, corpse_intrinsic, floorfood; mon.c: mon_give_prop, mon_givit | 451 | 4 | 26 | rows | hero: Corpse intrinsics (givit, intrinsic_possible) | U-02, U-28, U-32 |
 | M7-08 | steed.c: landing_spot, dismount_steed, poly_steed | 379 | 5 | 12 | rows | hero: Dismount and landing spot | U-13, U-55 |
-| M7-09 | apply.c: use_candle, use_lamp, dorub, use_stone, use_royal_jelly; potion.c: djinni_from_bottle | 461 | 9 | 54 | rows | objects-dungeon: Magic lamp rub / djinni; flow-ui: #rub (M-r); objects-dungeon: Lamps, lanterns, candles | - |
+| M7-09 | apply.c: use_candle, use_lamp, dorub, use_stone, use_royal_jelly | 408 | 6 | 43 | rows | flow-ui: #rub (M-r); objects-dungeon: Magic lamp rub / djinni; objects-dungeon: Lamps, lanterns, candles | - |
 | M7-10 | spell.c: spellsortmenu, dovspell | 73 | 0 | 1 | file | flow-ui: + showspells | M8-01 |
 | M7-11 | weapon.c: special_dmgval, possibly_unwield, mon_wield_item, dry_a_towel, setmnotwielded | 286 | 4 | 13 | file | - | U-02 |
 | M7-12 | engrave.c: random_engraving, wipeout_text, cant_reach_floor, u_can_engrave, doengrave_sfx_item_WAN, doengrave_sfx_item, blengr | 431 | 6 | 24 | rows | hero: Random engravings / headstones; hero: Engraving degradation on engrave with fingers | M8-07, U-02 |
@@ -284,8 +284,8 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-66 | potion.c: bottlename, H2Opotion_dip, potionhit | 400 | 19 | 19 | rows | objects-dungeon: Potion vapors, breaking, thrown potions | U-13, U-30, U-59 |
 | M7-67 | fountain.c: watchman_warn_fountain, drinksink, sink_backs_up | 157 | 5 | 25 | rows | hero: Sinks (quaff, kick, ring identification, dip) | U-04 |
 | M7-68 | artifact.c: spec_abon; mthrowu.c: ohitmon | 192 | 5 | 12 | rows | hero: Artifact to-hit (spec_abon) | - |
-| M7-69 | mon.c: egg_type_from_parent; sit.c: special_throne_effect, lay_an_egg, dosit, attrcurse | 448 | 14 | 64 | rows | hero: rndcurse / attrcurse; hero: #sit (on traps, items, water, lava); flow-ui: #sit (M-s); hero: Laying eggs while polymorphed; hero: Throne effects (wish, genocide, gold, curse...) | U-15 |
-| M7-70 | read.c: do_genocide; sit.c: take_gold, throne_sit_effect, rndcurse | 473 | 22 | 37 | rows | objects-dungeon: Scroll of genocide (BUC branches); hero: rndcurse / attrcurse; hero: Throne effects (wish, genocide, gold, curse...) | U-02, U-06, U-15, U-55 |
+| M7-69 | mon.c: egg_type_from_parent; sit.c: special_throne_effect, lay_an_egg, dosit, attrcurse | 448 | 14 | 64 | rows | hero: rndcurse / attrcurse; hero: #sit (on traps, items, water, lava); flow-ui: #sit (M-s); hero: Laying eggs while polymorphed; hero: Throne effects (wish, genocide, gold, curse...) | - |
+| M7-70 | read.c: do_genocide; sit.c: take_gold, throne_sit_effect, rndcurse | 473 | 22 | 37 | rows | objects-dungeon: Scroll of genocide (BUC branches); hero: rndcurse / attrcurse; hero: Throne effects (wish, genocide, gold, curse...) | U-02, U-06, U-55 |
 | M7-71 | pray.c: god_zaps_you, fry_by_god, angrygods, at_your_feet, gcrownu, desecrate_altar, offer_real_amulet | 455 | 3 | 46 | rows | hero: Praying too soon: smiting / god anger; hero: Crowning (gcrownu) | U-12, U-41 |
 | M7-72 | music.c: do_pit, do_earthquake | 248 | 11 | 20 | rows | hero: Earthquake, sleep, charm, taming effects | U-13, U-40 |
 | M7-73 | pray.c: give_spell, pleased, water_prayer, prayer_done | 471 | 12 | 26 | rows | hero: Water prayer (bless/curse water) | U-02 |
@@ -311,7 +311,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-100 clusters, 466 functions, 29243 C lines, 481 draws, 1317 messages.
+100 clusters, 465 functions, 29135 C lines, 480 draws, 1314 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -331,7 +331,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-12 | do_wear.c: already_wearing2, glibr, better_not_take_that_off, disintegrate_arm, destroy_arm | 215 | 2 | 11 | M5 | U-17 | - |
 | U-13 | do_name.c: name_from_player, alreadynamed, do_mgivenname, rndghostname, x_monnam | 352 | 3 | 10 | M5 | M5-01, M5-25, M5-36, M5-43, M5-46, M5-47, M5-49, U-26, U-45 | flow-ui: #name (M-n); flow-ui: Name a monster / pet |
 | U-14 | ball.c: ballrelease, drag_ball, drop_ball, litter, drag_down | 468 | 15 | 15 | M5 | U-25, U-26 | - |
-| U-15 | zap.c: bounce_dir, disintegrate_mon, mon_spell_hits_spot, wish_history_menu, makewish | 244 | 4 | 4 | M5 | U-38 | - |
+| U-15 | zap.c: bounce_dir, disintegrate_mon, mon_spell_hits_spot, wish_history_menu | 136 | 3 | 1 | M5 | U-38 | - |
 | U-16 | lock.c: picklock, breakchestlock, forcelock, doforce, obstructed, boxlock, chest_shatter_msg | 372 | 5 | 27 | M5 | U-18, U-34 | flow-ui: #force (M-f); objects-dungeon: #force (open locked box with weapon) |
 | U-17 | mcastu.c: cursetxt, choose_monster_spell, mcast_summon_mons, mcast_destroy_armor, mcast_weaken_you, spell_would_be_useless, buzzmu | 215 | 9 | 11 | M5 | M5-12 | monsters-combat: buzzmu (ray spells) |
 | U-18 | dokick.c: ghitm, container_impact_dmg, really_kick_object | 467 | 20 | 31 | M5 | M5-16 | - |
