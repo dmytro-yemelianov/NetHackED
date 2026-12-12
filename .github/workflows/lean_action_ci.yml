@@ -24,6 +24,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: git fetch origin main --depth=1
       - run: python3 scripts/check-code-shape.py --base origin/main
+      - run: python3 scripts/find-data-copies.py --check
 
   clippy:
     name: clippy
