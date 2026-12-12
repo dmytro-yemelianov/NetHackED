@@ -86,7 +86,8 @@ pub(crate) fn doname(w: &SimulationWorld, id: ItemId) -> String {
 /// the class symbol and colour of its look (C `object_glyph`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct InventoryRow {
-    /// Carried index, as `ActionAst` item actions take it; none for a heading.
+    /// Carried index, as `ActionAst` item actions take it; none for a heading
+    /// and for the purse (`$`), which no item action takes.
     pub index: Option<usize>,
     /// The inventory letter; none for a heading.
     pub letter: Option<String>,
@@ -215,9 +216,11 @@ fn row_of(w: &SimulationWorld, pack: &[ItemId], row: &InvRow) -> InventoryRow {
             letter: Some(letter.to_string()),
             text: text.clone(),
             heading: false,
-            glyph: id
-                .and_then(|id| w.arena.items.get(id))
-                .map(|i| i.class.symbol().to_string()),
+            // the purse is no object: its letter is its class symbol
+            glyph: id.map_or(Some(letter.to_string()), |id| {
+                let item = w.arena.items.get(id);
+                item.map(|i| i.class.symbol().to_string())
+            }),
             color: *color,
         },
     }

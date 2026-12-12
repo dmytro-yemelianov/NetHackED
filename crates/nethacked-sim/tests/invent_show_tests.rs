@@ -201,7 +201,8 @@ fn overflow_objects_show_a_hash() {
     for _ in 0..53 {
         carry(&mut w, K::ARROW, 1);
     }
-    let gold = carry(&mut w, K::GOLD_PIECE, 7);
+    let gold = floor(&mut w, K::GOLD_PIECE, 7, HERE);
+    w.addinv(gold, &mut Vec::new());
     let venom = carry(&mut w, K::ACID_VENOM, 1);
     let rows = menu(&w);
     // gold first; `#` after the letters; venom after all C has in its order
@@ -212,15 +213,43 @@ fn overflow_objects_show_a_hash() {
     assert_eq!(shown[..3], ["Coins", "7 gold pieces", "Weapons"]);
     assert_eq!(shown[shown.len() - 2], "Venoms");
     let ids = |row: &InvRow| match row {
-        InvRow::Item { id, .. } => *id,
+        InvRow::Item { id, .. } => Some(*id),
         InvRow::Heading(_) => None,
     };
-    let ids: Vec<ItemId> = rows.iter().filter_map(ids).collect();
-    assert_eq!((ids[0], ids[54]), (gold, venom));
+    let ids: Vec<Option<ItemId>> = rows.iter().filter_map(ids).collect();
+    // the purse is a number, not an object
+    assert_eq!((ids[0], ids[54]), (None, Some(venom)));
     // the used letters go by the pack's own order, where `#` is first, and
     // have no venom
     let used = letters(&w.display_used_invlets(None));
     assert!(used.starts_with("$#abc") && used.ends_with("XYZ"), "{used}");
+}
+
+// C: invent.c display_pickinv (n == 0, n == 1), display_used_invlets
+#[test]
+fn the_purse_has_the_row_of_the_gold() {
+    let mut w = hero();
+    w.player_gold = 50;
+    let line = |s: &str| InvView::Line(s.into());
+    assert_eq!(w.display_inventory(Some("$")), line("$ - 50 gold pieces."));
+    // gold alone is a pack with one object in it
+    let rows = menu(&w);
+    assert_eq!(texts(&rows), ["Coins", "50 gold pieces"]);
+    assert_eq!(letters(&rows), "$");
+    assert_eq!(w.display_used_invlets(None), rows);
+    assert_eq!(w.display_used_invlets(Some('$')), []);
+    carry(&mut w, K::DAGGER, 1);
+    let all = ["Coins", "50 gold pieces", "Weapons", "a dagger"];
+    assert_eq!(texts(&menu(&w)), all);
+    let InvView::Menu(rows) = w.display_inventory(Some("aa")) else {
+        panic!("two letters are a menu");
+    };
+    assert_eq!(letters(&rows), "a", "only what was asked for");
+    w.player_gold = 1;
+    assert_eq!(w.display_inventory(Some("$")), line("$ - a gold piece."));
+    w.player_gold = 0;
+    assert_eq!(w.display_inventory(Some("$")), InvView::Menu(vec![]));
+    assert_eq!(letters(&menu(&w)), "a");
 }
 
 // C: invent.c display_used_invlets

@@ -8,6 +8,7 @@ use nethacked_i18n::objnam::{ObjView, Whose};
 use nethacked_i18n::{Messages, WornPhrase};
 use nethacked_types::{ItemClass, Skill};
 
+use crate::invent::letters::GOLD_SYM;
 use crate::weapon::{is_ammo, is_missile, is_weptool, WeaponObj};
 use crate::world::SimulationWorld;
 
@@ -112,6 +113,14 @@ impl SimulationWorld {
         }
         let total = (view.quan < total).then_some(total);
         Messages::prinv(prefix, letter, &view, total, self.locale)
+    }
+
+    /// [`Self::prinv`] of `quan` coins of the purse, C's `$` stack.
+    // C: invent.c prinv
+    pub(crate) fn prinv_gold(&self, prefix: Option<&str>, quan: u32) -> String {
+        let total = (quan < self.player_gold).then_some(self.player_gold);
+        let view = self.gold_view(quan);
+        Messages::prinv(prefix, GOLD_SYM, &view, total, self.locale)
     }
 }
 

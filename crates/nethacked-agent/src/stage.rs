@@ -18,15 +18,16 @@
 //! `worn` is one of `wield`, `quiver`, `armor`, `ring_left`, `ring_right`,
 //! `amulet`. Everything is checked before anything changes, so a refused
 //! stage leaves the world as it was. Items are never merged into a carried
-//! stack. The effects go through the engine's own functions (`setworn`, the
-//! `_on` functions, `find_ac`, `set_intrinsic`, the monster records).
+//! stack; gold goes into the purse. The effects go through the engine's own
+//! functions (`setworn`, the `_on` functions, `find_ac`, `set_intrinsic`, the
+//! monster records).
 
 use nethacked_arena::ItemLocation;
 use nethacked_core::skills::{next_level, practice_needed_to_advance};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::Prop;
 use nethacked_sim::{normalize_wish_name, Coord, SimulationWorld};
-use nethacked_types::{Buc, RingHand, Skill, SkillLevel};
+use nethacked_types::{Buc, ItemClass, RingHand, Skill, SkillLevel};
 use serde::Deserialize;
 
 use crate::observation::GameObservation;
@@ -391,7 +392,12 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
     if let Some(kind) = w.ruleset.item(&name).and_then(|d| d.id) {
         w.set_oc_name_known(kind, it.type_known.unwrap_or(true));
     }
+    let coins = rec.class == ItemClass::Coin;
     let id = w.arena.spawn_item(rec);
+    if coins {
+        w.addinv(id, &mut Vec::new());
+        return Ok(());
+    }
     w.assigninvlet(id);
     let don = |w: &mut SimulationWorld, hand| {
         w.don_for_staging(id, hand)

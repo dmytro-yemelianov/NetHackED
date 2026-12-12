@@ -4,7 +4,7 @@
 #[path = "support/pack.rs"]
 mod support;
 
-use nethacked_arena::{CorpseSpecies, HowLost, ItemId};
+use nethacked_arena::{CorpseSpecies, HowLost, ItemId, ItemLocation};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_sim::{compactify, oracle, ActionAst, AdjustSlot, InvView, SimulationWorld};
@@ -23,6 +23,16 @@ fn named(w: &mut SimulationWorld, id: ItemId, name: &str) -> ItemId {
 
 fn name(w: &SimulationWorld, id: ItemId) -> Option<&str> {
     w.arena.items[id].obj.oname.as_deref()
+}
+
+/// Gold as an object of the pack. The engine makes none (`addinv` puts coins
+/// into the purse), but C's rules for gold in a wrong slot need one.
+fn stray_gold(w: &mut SimulationWorld, quan: u32) -> ItemId {
+    let id = floor(w, K::GOLD_PIECE, quan, HERE);
+    w.arena
+        .set_location(id, ItemLocation::CarriedBy(w.player_id));
+    w.assigninvlet(id);
+    id
 }
 
 /// How many objects there are anywhere.
@@ -311,7 +321,7 @@ fn only_gold_has_the_gold_slot() {
         adjust(&mut w, 'a', 'b', None),
         ["You aren't carrying anything to adjust."]
     );
-    let gold = carry(&mut w, K::GOLD_PIECE, 50);
+    let gold = stray_gold(&mut w, 50);
     assert_eq!(
         adjust(&mut w, '$', 'b', None),
         ["You aren't carrying anything adjustable."]
@@ -359,7 +369,7 @@ fn the_amount_to_split_is_checked() {
     let one = carry(&mut w, K::DAGGER, 1);
     let two = carry(&mut w, K::DAGGER, 2);
     let five = carry(&mut w, K::DAGGER, 5);
-    let gold = carry(&mut w, K::GOLD_PIECE, 5);
+    let gold = stray_gold(&mut w, 5);
     let refused = |s: &str| SplitAmount::Refused(s.into());
     assert_eq!(w.adjust_split(one, None), SplitAmount::Nothing);
     assert_eq!(w.adjust_split(gold, Some(2)), SplitAmount::Nothing);

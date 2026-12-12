@@ -10,7 +10,7 @@ use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop};
 use nethacked_sim::oracle::{self, Draw, TraceEvent};
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Buc, Coord, Direction};
+use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use stacks::{act, carry, floor, hero, index, lines, pack, HERE};
@@ -492,4 +492,77 @@ fn what_cannot_be_held_falls() {
     let ring = floor(&mut w, K::RIN_FREE_ACTION, 1, HERE);
     assert_eq!(hold(&mut w, ring).0, None);
     assert_eq!(w.invent().len(), 52);
+}
+
+/// `quan` gold pieces that a gift puts into the hero's hands, with the words
+/// of `what_cannot_be_held_falls`.
+fn given_gold(w: &mut SimulationWorld, quan: u32) -> (bool, Vec<String>) {
+    let gold = floor(w, K::GOLD_PIECE, quan, HERE);
+    let mut events = Vec::new();
+    let line = Some("Oops!".to_string());
+    let held = w.hold_another_object(gold, line, Some("You have"), &mut events);
+    (held.is_some(), lines(&events))
+}
+
+/// The stacks of gold at the hero's feet.
+fn gold_here(w: &SimulationWorld) -> Vec<u32> {
+    let here = w.arena.items_at_floor(HERE).into_iter();
+    let items = here.map(|id| &w.arena.items[id]);
+    let gold = items.filter(|i| i.class == ItemClass::Coin);
+    gold.map(|i| i.quantity).collect()
+}
+
+// C: invent.c addinv_core0, hold_another_object, prinv; hack.c inv_weight
+#[test]
+fn given_gold_goes_into_the_purse() {
+    let mut w = hero();
+    let said = vec!["You have $ - 60 gold pieces.".to_string()];
+    assert_eq!(given_gold(&mut w, 60), (true, said));
+    assert_eq!((w.player_gold, w.hero_carried_weight()), (60, 1));
+    let said = vec!["You have $ - 1000 gold pieces (1060 in total).".to_string()];
+    assert_eq!(given_gold(&mut w, 1000), (true, said));
+    assert_eq!((w.player_gold, w.hero_carried_weight()), (1060, 11));
+    assert!(w.arena.items.is_empty(), "no coin is left over");
+    // by `addinv` alone, and by the one that merges nothing
+    for nomerge in [false, true] {
+        let gold = floor(&mut w, K::GOLD_PIECE, 5, HERE);
+        match nomerge {
+            true => w.addinv_nomerge(gold, &mut Vec::new()),
+            false => w.addinv(gold, &mut Vec::new()),
+        };
+    }
+    assert_eq!((w.player_gold, w.arena.items.len()), (1070, 0));
+    // gold takes no letter, so a full pack holds it
+    for _ in 0..52 {
+        carry(&mut w, K::ARROW, 1);
+    }
+    assert!(given_gold(&mut w, 30).0);
+    assert_eq!((w.player_gold, w.invent().len()), (1100, 52));
+}
+
+// C: invent.c hold_another_object (Fumbling, near_capacity, splitobj)
+#[test]
+fn gold_that_cannot_be_held_falls() {
+    let oops = vec!["Oops!".to_string()];
+    // fumbling hands never put it into the purse
+    let mut w = hero();
+    w.player_gold = 50;
+    w.set_intrinsic(Prop::Fumbling, FROMOUTSIDE);
+    let ident = w.ident;
+    assert_eq!(given_gold(&mut w, 100), (false, oops.clone()));
+    assert_eq!((w.player_gold, gold_here(&w)), (50, vec![100]));
+    assert_eq!(w.ident, ident);
+
+    // too heavy: what came is taken out again, and is a new object (one
+    // number) only if there was gold to split it from
+    for purse in [0, 50] {
+        let mut w = hero();
+        w.player_gold = purse;
+        let (weight, ident) = (w.hero_carried_weight(), w.ident);
+        let (held, said) = given_gold(&mut w, 200_000);
+        assert_eq!((held, said[0].as_str()), (false, "Oops!"));
+        assert_eq!((w.player_gold, gold_here(&w)), (purse, vec![200_000]));
+        assert_eq!(w.hero_carried_weight(), weight);
+        assert_eq!(w.ident != ident, purse > 0);
+    }
 }

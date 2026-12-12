@@ -63,6 +63,15 @@ impl SimulationWorld {
         }
     }
 
+    /// `quan` coins of the purse, which the engine keeps as a number.
+    pub(crate) fn gold_view(&self, quan: u32) -> ObjView {
+        ObjView {
+            typ: self.type_view(K::GOLD_PIECE.obj_index()),
+            quan,
+            ..ObjView::default()
+        }
+    }
+
     /// The view of a record that may be in no pile: an object the hero has
     /// used up. Its slot, its contents and whether it is identified are not
     /// in it.
