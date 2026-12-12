@@ -65,6 +65,18 @@ fn any_class(text: &str) -> ItemClass {
     }
 }
 
+// Everything the replay of `wish-forms` leaves out, and the card that ends it.
+// Beside these, a dragon's scale mail is still a plain one here (Q2, `check`).
+
+/// Q2 makes the object: every draw from the first of these callers on.
+const MAKES_THE_OBJECT: [&str; 2] = ["next_ident", "mkobj"];
+/// Q2, `makewish`: the answers that are its own.
+const MAKEWISH_ANSWERS: [&str; 1] = ["help"];
+/// Q2, `is_damageable`: the wishes whose proofing C drops.
+const NOT_PROOFED: [&str; 1] = ["elven mithril-coat"];
+/// For good: the draws of the script that dumps the hero are no wish's.
+const DUMP_SCRIPT: &str = "nhlua.c";
+
 /// One wish of the trace: the line, C's draws after it and what came.
 struct Asked {
     line: String,
@@ -83,8 +95,7 @@ fn wishes(t: &Trace) -> Vec<Asked> {
                 draws: Vec::new(),
                 probe: None,
             }),
-            // the dump's own Lua draws are no part of a wish
-            TraceEvent::Rng(d) if d.file() != "nhlua.c" => {
+            TraceEvent::Rng(d) if d.file() != DUMP_SCRIPT => {
                 asked.last_mut().unwrap().draws.push(d.clone())
             }
             TraceEvent::Probe(p) => asked.last_mut().unwrap().probe = Some(p.clone()),
@@ -93,14 +104,6 @@ fn wishes(t: &Trace) -> Vec<Asked> {
     }
     asked
 }
-
-/// What the replay leaves to Q2, which makes the object: every draw from the
-/// first of these callers on.
-const MAKES_THE_OBJECT: [&str; 2] = ["next_ident", "mkobj"];
-/// "help" is `makewish`'s (Q2).
-const MAKEWISH_ANSWERS: [&str; 1] = ["help"];
-/// Mithril takes no proofing (Q2, `is_damageable`).
-const NOT_PROOFED: [&str; 1] = ["elven mithril-coat"];
 
 #[test]
 fn wish_forms_replays() {
