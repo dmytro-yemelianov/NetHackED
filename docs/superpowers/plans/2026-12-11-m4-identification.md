@@ -681,14 +681,20 @@ X2 adds state, one action and one ordering rule. It ports no C logic and moves n
 
 C's `xname` and `doname` mark the object as seen. Wave 1 built the observing forms; the callers still use the `&self` forms. F2 moves them. It ports no C logic. K1 edits some of the same files, so K1 starts after F2 and X2 are both merged.
 
-**Files:** the files of the wave 2 caller list in `~/.cache/nethacked-m4/reports/N1N2.md` (in `crates/nethacked-sim/src/`: `wield.rs`, `wield/`, `throw/`, `wear/`, `uhitm/weapon_hit.rs`), `actions/inventory.rs` (one line), and the tests beside them.
+**Files:** the files of the wave 2 caller list in `~/.cache/nethacked-m4/reports/N1N2.md` (in `crates/nethacked-sim/src/`: `wield.rs`, `wield/`, `throw/`, `wear/`, `uhitm/weapon_hit.rs`), `actions/inventory.rs` (one line), `eat.rs`, `crates/nethacked-agent/src/naming.rs`, and the tests beside them.
 
 - [ ] Each caller on the list whose C function calls `xname`, `doname` or a form built on them goes through `xname_observe` or `doname_observe`, or calls N1's observe_for_name first (the report names it). Find the C call with `c_logic.py --card` before each change.
-- [ ] `killer_xname` (objnam.c:1961) never observes, nor does `minimal_xname` (objnam.c:1060), which `simpleonames` ends in: their callers stay.
+- [ ] `minimal_xname` (objnam.c:1060), which `simpleonames` ends in, never observes: those callers stay. `killer_xname` (objnam.c:1942) puts the object back, but its inner `xname` leaves the type encountered: its callers use N3's `killer_xname_observe`, which does that.
+- [ ] Six places still make up a name. Give each the form that C calls:
+  - `throw/flight.rs`, the missed catch: `killer_xname_observe` with `KILLED_BY` (dothrow.c:1747), not `Killer::an` of the catalog name.
+  - `wear/delay.rs`, the interrupted donning: `thesimpleoname` (do_wear.c:1713), not `the_xname`.
+  - `wear/limbs.rs` `wielding_corpse`: the corpse by `corpse_xname` with `CXN_ARTICLE` (do_wear.c:625), not `Messages::corpse_an`; what came off by `simpleonames` without "set of " (do_wear.c:632); the death text by `killer_xname_observe` (do_wear.c:636).
+  - `eat.rs` `food_name`: C's `food_xname` (eat.c:216): a corpse by `corpse_xname` with `CXN_SINGULAR`, any other food by `singular(xname)`. Delete `food_name`, and `Messages::corpse_an` when nothing calls it.
+  - agent `naming.rs` `obj_name`: `simpleonames` (objnam.c:2428).
 - [ ] The agent's menus hold `&SimulationWorld`: leave them to A3.
 - [ ] The three commands that still ask the pure `welded` (`actions/inventory.rs`, `throw/volley.rs`, `wield/tool.rs`) use I3's `welded_learn`, because C's `welded` sets `bknown` (wield.c:1054). The agent's filters keep the pure form.
 - [ ] `ring_levitation_replays_the_trace` drops its own `observe_object` line and still passes.
-- [ ] Tests (`crates/nethacked-sim/tests/observe_tests.rs`): `wielding_an_unseen_object_marks_it_seen`; `a_blind_hero_marks_nothing`; `a_killer_name_marks_nothing`; `a_failed_unwield_learns_the_curse`.
+- [ ] Tests (`crates/nethacked-sim/tests/observe_tests.rs`): `wielding_an_unseen_object_marks_it_seen`; `a_blind_hero_marks_nothing`; `a_killer_name_leaves_the_object_and_marks_its_type_encountered`; `a_missed_aklys_kills_by_its_own_article`; `food_is_named_by_food_xname`; `a_failed_unwield_learns_the_curse`.
 - [ ] A golden that moves needs its cause: a line whose name changed, never a draw.
 
 ### Task A4: Pending-question wiring (Sonnet, lane `agent`, after X2's commit)
