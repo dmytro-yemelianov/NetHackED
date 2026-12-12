@@ -182,6 +182,13 @@ impl SimulationWorld {
         }
     }
 
+    /// Whether feeling around for `obj` touches a cockatrice corpse: the hero is
+    /// blind, with bare hands and no resistance.
+    // C: invent.c will_feel_cockatrice
+    pub fn will_feel_cockatrice(&self, obj: ItemId) -> bool {
+        self.blind() && !self.u_safe_from_fatal_corpse(obj)
+    }
+
     /// C `u_safe_from_fatal_corpse(obj, st_all)`: gloves, no corpse, one that
     /// does not petrify, or resistance.
     // C: pickup.c u_safe_from_fatal_corpse

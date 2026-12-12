@@ -116,7 +116,7 @@ pub struct ItemChoice {
 }
 
 /// One line of a menu: `keys[0]` is shown; any key in `keys` selects it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct MenuItem {
     pub text: String,
     pub keys: String,
@@ -124,6 +124,11 @@ pub struct MenuItem {
     /// selector).
     #[serde(default)]
     pub heading: bool,
+    /// C gave the row no letter of its own (`add_menu` with the selector 0):
+    /// the window letters such rows. `keys[0]` counts them from the first row
+    /// of the menu; a client that pages starts again from `a` on each page.
+    #[serde(default)]
+    pub auto: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -179,6 +184,8 @@ pub enum Answer {
     /// An item letter with the count typed before it (C `getobj`'s
     /// digits); only an item prompt whose command allows a count takes it.
     ItemCount(char, u32),
+    /// [`Answer::Menu`] with the count typed before each letter, 0 for none.
+    MenuCounts(Vec<(usize, u32)>),
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -347,7 +354,9 @@ impl AgentSession {
             Command::Move(dir) => act(ActionAst::Move(dir)),
             Command::Wait => act(ActionAst::Wait),
             Command::Search => act(ActionAst::Search),
-            Command::Pickup => Ok(Plan::Act(ActionAst::PickUp)),
+            Command::Pickup => self.pick_up(answers),
+            Command::TakeOffAll => self.take_off_all(answers),
+            Command::Adjust => self.adjust(answers),
             Command::Up => self.climb(answers),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),
@@ -358,7 +367,6 @@ impl AgentSession {
             | Command::ClassDiscoveries
             | Command::Call
             | Command::Name
-            | Command::Adjust
             | Command::InventType => Ok(Plan::Show(vec![
                 Messages::not_yet(self.world().locale).into()
             ])),

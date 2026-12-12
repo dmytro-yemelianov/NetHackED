@@ -1,15 +1,19 @@
 //! The hero's inventory (invent.c): the order of the list (M4, card X2), the
 //! letters (`letters`), merging (`merge`), taking in and giving out (`hold`),
-//! the list (`show`) and `#adjust` (`adjust`).
+//! the list (`show`), the order of a menu (`sortloot`) and `#adjust`
+//! (`adjust`).
 
 mod adjust;
 pub(crate) mod hold;
 pub(crate) mod letters;
 mod merge;
 mod show;
+mod sortloot;
 
 pub use adjust::{compactify, AdjustSlot, SplitAmount};
+pub use letters::INVLET_BASIC;
 pub use show::{InvRow, InvView};
+pub use sortloot::SortLoot;
 
 use nethacked_arena::{sort_invent, ItemId};
 

@@ -11,6 +11,7 @@ use nethacked_types::ItemClass;
 
 use crate::o_init::japanese_item_name;
 use crate::world::SimulationWorld;
+pub(crate) use loot_classify::LootClass;
 
 /// C's `BUFSZ`: a line of the list is shorter.
 pub(crate) const BUFSZ: usize = 256;

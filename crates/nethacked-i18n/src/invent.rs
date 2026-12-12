@@ -1,4 +1,5 @@
-//! Texts of the inventory list and of `#adjust` (C `invent.c`).
+//! Texts of the inventory list and of `#adjust` (C `invent.c`), and of the
+//! menus that ask what to pick up (`pickup.c`).
 
 use nethacked_types::Locale;
 
@@ -16,6 +17,31 @@ pub enum Adjusted {
 }
 
 impl Messages {
+    /// The title of `,`'s menu (pickup.c:774).
+    pub fn pick_up_what(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Pick up what?",
+            Locale::Uk => "Що підібрати?",
+        }
+    }
+
+    /// The title of `,`'s menu after a count (pickup.c:766).
+    pub fn pick_count_of_what(count: u32, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Pick {count} of what?"),
+            Locale::Uk => format!("Чого підібрати {count}?"),
+        }
+    }
+
+    /// The row of `query_category`'s menu for the one object just picked up
+    /// (pickup.c:1438); `name` is its `doname`.
+    pub fn just_picked_up(name: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Just picked up: {name}"),
+            Locale::Uk => format!("Щойно підібрано: {name}"),
+        }
+    }
+
     /// The title of the list that `?` shows at `#adjust`'s second prompt
     /// (invent.c:3508).
     pub fn inventory_letters_used(locale: Locale) -> &'static str {

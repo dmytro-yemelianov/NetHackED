@@ -201,7 +201,9 @@ fn new_actions_and_commands_say_not_yet_in_no_time() {
         let said = |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text == not_yet);
         assert!(obs.last_events.iter().any(said), "{name}: no not-yet line");
     }
-    for (_, _, cmd) in KEYS {
+    // A2 built `#adjust`
+    let wired = |(_, _, cmd): &&(char, &str, Command)| *cmd != Command::Adjust;
+    for (_, _, cmd) in KEYS.iter().filter(wired) {
         match s.command(cmd.clone(), &[]) {
             Reply::Done { messages, .. } => assert_eq!(messages, [not_yet], "{cmd:?}"),
             other => panic!("{cmd:?}: {other:?}"),

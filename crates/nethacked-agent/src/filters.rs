@@ -1,9 +1,8 @@
 //! The getobj callbacks of the item commands, as [`Fit`], and each
 //! command's [`ItemQuery`].
 //!
-//! The core keeps no identification state: every object counts as seen and
-//! known (C `dknown`, `oc_name_known`). Polymorphed forms (C `canwearobj`,
-//! `is_edible` for metallivores) are left out.
+//! Polymorphed forms (C `canwearobj`, `is_edible` for metallivores) are left
+//! out.
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
@@ -37,7 +36,7 @@ const fn counted(q: ItemQuery) -> ItemQuery {
     }
 }
 
-pub(crate) const DROP: ItemQuery = query("drop", any_obj_ok, true, Fit::Exclude);
+pub(crate) const DROP: ItemQuery = counted(query("drop", any_obj_ok, true, Fit::Exclude));
 pub(crate) const WIELD: ItemQuery = counted(query("wield", wield_ok, true, Fit::Suggest));
 pub(crate) const WEAR: ItemQuery = query("wear", wear_ok, false, Fit::Exclude);
 pub(crate) const PUT_ON: ItemQuery = query("put on", puton_ok, false, Fit::Exclude);
@@ -62,6 +61,11 @@ pub(crate) const fn ready_query(verb: &'static str, quivered: bool) -> ItemQuery
     counted(query(verb, ready_ok, true, hands))
 }
 pub(crate) const THROW: ItemQuery = counted(query("throw", throw_ok, true, Fit::Exclude));
+/// C `doorganize`'s getobj; with misplaced gold (`check_invent_gold`) the
+/// second, which takes gold.
+pub(crate) const ADJUST: ItemQuery = counted(query("adjust", adjust_ok, true, Fit::Exclude));
+pub(crate) const ADJUST_GOLD: ItemQuery =
+    counted(query("adjust", adjust_gold_ok, true, Fit::Exclude));
 pub(crate) const STYLUS: ItemQuery = query("write with", stylus_ok, true, Fit::Suggest);
 
 /// C `P_BOW`..`P_CROSSBOW`, the launcher skills.
@@ -217,13 +221,35 @@ pub(crate) fn ammo_and_launcher(w: &SimulationWorld, ammo: ItemId, l: Option<Ite
     is_ammo && matches!(pair, (Some((a, true)), Some((l, false))) if a == l)
 }
 
-// C: dothrow.c throw_ok. Every curse counts as known (C `bknown`, M4), as
-// for `A`; not modelled: Mjollnir (M7).
+/// Whether `id` is gold (C `oclass == COIN_CLASS`).
+pub(crate) fn is_coin(w: &SimulationWorld, id: ItemId) -> bool {
+    w.arena.items.get(id).is_some_and(|i| i.class == C::Coin)
+}
+
+// C: invent.c adjust_ok
+fn adjust_ok(w: &SimulationWorld, index: usize) -> Fit {
+    match obj(w, index) {
+        Some(o) if o.item.class != C::Coin => Fit::Suggest,
+        _ => Fit::Exclude,
+    }
+}
+
+// C: invent.c adjust_gold_ok
+fn adjust_gold_ok(w: &SimulationWorld, index: usize) -> Fit {
+    match obj(w, index) {
+        Some(_) => Fit::Suggest,
+        None => Fit::Exclude,
+    }
+}
+
+/// Not modelled: Mjollnir (M7).
+// C: dothrow.c throw_ok
 fn throw_ok(w: &SimulationWorld, index: usize) -> Fit {
     let Some(o) = obj(w, index) else {
         return Fit::Exclude;
     };
-    if w.welded(Some(o.id)) {
+    // not a candidate if known to be stuck
+    if o.item.obj.bknown && w.welded(Some(o.id)) {
         return Fit::Downplay;
     }
     let wielded = w.uwep() == Some(o.id);
@@ -356,13 +382,25 @@ fn apply_ok(w: &SimulationWorld, index: usize) -> Fit {
     };
     let tool_like = o.uses_skill(&["pick_axe", "axe", "polearms", "lance"])
         || o.is(&[K::BULLWHIP, K::ART_SNICKERSNEE]);
+    let dknown = o.item.obj.dknown;
+    let name_known = |kind: Option<K>| kind.is_some_and(|k| w.oc_name_known(k));
     match o.item.class {
         C::Tool | C::Wand | C::Spellbook => Fit::Suggest,
         C::Coin => Fit::Downplay,
         C::Weapon if tool_like => Fit::Suggest,
+        // an unknown potion may be applied, but is not suggested
+        C::Potion if !dknown || !name_known(o.kind()) => Fit::Downplay,
         _ if o.is(&[K::POT_OIL, K::CREAM_PIE, K::EUCALYPTUS_LEAF]) => Fit::Suggest,
-        _ if o.is(&[K::LUMP_OF_ROYAL_JELLY, K::TOUCHSTONE]) => Fit::Suggest,
-        // A banana while hallucinating (C GETOBJ_DOWNPLAY) is not in the core.
+        _ if o.is(&[K::LUMP_OF_ROYAL_JELLY]) => Fit::Suggest,
+        _ if o.is(&[K::BANANA]) && w.hallucination() => Fit::Downplay,
+        // a gray stone, unless the hero knows that it is no touchstone
+        _ if o.is(&GRAYSTONES) => {
+            let known = name_known(Some(K::TOUCHSTONE)) || name_known(o.kind());
+            match dknown && !o.is(&[K::TOUCHSTONE]) && known {
+                true => Fit::ExcludeSelectable,
+                false => Fit::Suggest,
+            }
+        }
         _ => Fit::ExcludeSelectable,
     }
 }

@@ -55,7 +55,7 @@ impl SimulationWorld {
 
     /// C `can_reach_floor(check_pit)`: a levitating hero cannot.
     // C: engrave.c can_reach_floor
-    pub(crate) fn can_reach_floor(&self) -> bool {
+    pub fn can_reach_floor(&self) -> bool {
         // not modelled: engulfed or held in a hug (M5), the Planes of Air
         // and Water (M6), an unskilled rider (M7), a hiding ceiling
         // clinger (M7), and, unless flying or huge, the edge of a seen pit

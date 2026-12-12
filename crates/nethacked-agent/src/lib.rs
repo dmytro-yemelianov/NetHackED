@@ -22,6 +22,7 @@ pub mod jsonrpc;
 pub mod keymap;
 mod look;
 pub mod mcp;
+mod menus;
 pub mod messages;
 mod naming;
 pub mod observation;

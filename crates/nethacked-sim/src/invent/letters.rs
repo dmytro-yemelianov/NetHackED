@@ -11,7 +11,7 @@ pub(crate) const NOINVSYM: char = '#';
 /// C `GOLD_SYM`.
 pub(crate) const GOLD_SYM: char = '$';
 /// C `invlet_basic`: the letters a-z and A-Z.
-pub(crate) const INVLET_BASIC: usize = 52;
+pub const INVLET_BASIC: usize = 52;
 
 /// C's inventory letters by index: `a`-`z`, `A`-`Z`, then `#`.
 fn letter(index: usize) -> char {

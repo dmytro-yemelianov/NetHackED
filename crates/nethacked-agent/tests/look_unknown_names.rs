@@ -4,11 +4,11 @@
 //! C reference: `invent.c look_here` (`doname`), `pickup.c check_here`,
 //! `pager.c look_at_object` (`distant_name` with `doname`).
 
-use nethacked_agent::{AgentSession, Answer, Command, Reply};
+use nethacked_agent::{AgentSession, Answer, Command, PromptKind, Reply};
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::ObjIdx;
 use nethacked_sim::{SimulationWorld, COLNO, ROWNO};
-use nethacked_types::{Buc, Coord, Direction, Tile};
+use nethacked_types::{Buc, Coord, Direction, ItemClass, Tile};
 
 const HERO: Coord = Coord::new_unchecked(40, 10);
 /// One step east of the hero.
@@ -95,8 +95,9 @@ fn has_word(text: &str, name: &str) -> bool {
     })
 }
 
-#[test]
-fn unknown_types_keep_their_looks_under_and_near_the_hero() {
+/// The types of unknown name that have a look of their own, with their true
+/// names.
+fn unknown_types() -> Vec<(ObjIdx, String)> {
     let probe = lit_room();
     let types: Vec<(ObjIdx, String)> = ObjIdx::all()
         .filter_map(|idx| {
@@ -106,6 +107,12 @@ fn unknown_types_keep_their_looks_under_and_near_the_hero() {
         })
         .collect();
     assert!(types.len() > 100, "{} types with a look", types.len());
+    types
+}
+
+#[test]
+fn unknown_types_keep_their_looks_under_and_near_the_hero() {
+    let types = unknown_types();
     let mut leaks = Vec::new();
     for (idx, actual) in types {
         let mut w = lit_room();
@@ -128,4 +135,44 @@ fn unknown_types_keep_their_looks_under_and_near_the_hero() {
         leaks.len(),
         &leaks[..leaks.len().min(8)]
     );
+}
+
+/// The texts of the menu `cmd` asks with after `answers`, and its question.
+fn menu_texts(s: &mut AgentSession, cmd: Command, answers: &[Answer]) -> Vec<String> {
+    let Reply::Ask(p) = s.command(cmd.clone(), answers) else {
+        panic!("{cmd:?} asks nothing");
+    };
+    let PromptKind::Menu { items, .. } = p.kind else {
+        panic!("{cmd:?} has no menu: {:?}", p.kind);
+    };
+    let texts = items.into_iter().map(|i| i.text);
+    texts.chain([p.text]).collect()
+}
+
+/// A2, A1: the menus that list objects on the floor and in the pack.
+#[test]
+fn the_menus_of_the_commands_keep_the_looks() {
+    let (mut leaks, mut checked) = (Vec::new(), 0);
+    for (idx, actual) in unknown_types() {
+        let mut w = lit_room();
+        // venom never lies on a floor, and C's `,` does not list it
+        let venom = w.type_view(idx).class == ItemClass::Venom;
+        if venom || !(put_unseen(&mut w, idx, HERO) && put_unseen(&mut w, idx, HERO)) {
+            continue;
+        }
+        let mut s = AgentSession::new_with_world(w).unwrap();
+        checked += 1;
+        let mut texts = menu_texts(&mut s, Command::Pickup, &[]);
+        let all = [Answer::Menu((0..texts.len()).collect())];
+        texts.extend(lines(s.command(Command::Pickup, &all)));
+        let letter = s.inventory()[0].letter;
+        let used = [Answer::Item(letter), Answer::YesNo('?')];
+        texts.extend(menu_texts(&mut s, Command::Adjust, &used));
+        for text in texts.iter().filter(|t| has_word(t, &actual)) {
+            leaks.push(format!("{actual}: {text}"));
+        }
+    }
+    assert!(checked > 100, "{checked} types");
+    let first = &leaks[..leaks.len().min(8)];
+    assert!(leaks.is_empty(), "{} leaks, first: {first:?}", leaks.len());
 }

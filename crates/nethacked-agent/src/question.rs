@@ -27,7 +27,7 @@ pub(crate) fn prompt_of(q: &QuestionView) -> Prompt {
                 .map(|r| MenuItem {
                     text: r.text.clone(),
                     keys: r.letter.to_string(),
-                    heading: false,
+                    ..MenuItem::default()
                 })
                 .collect(),
             mode: MenuMode::Any,
@@ -50,9 +50,7 @@ pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::R
         (QuestionKind::YesNoQuit, Answer::YesNo('n')) => Some(Reply::No),
         (QuestionKind::YesNoQuit, Answer::YesNo('q')) => Some(Reply::Quit),
         (QuestionKind::Text, Answer::Text(s)) => Some(Reply::Text(s.clone())),
-        (QuestionKind::Menu, Answer::Menu(rows)) => {
-            Some(Reply::Picks(rows.iter().map(|i| (*i, 0)).collect()))
-        }
+        (QuestionKind::Menu, answer) => answer.picks().map(Reply::Picks),
         _ => None,
     }
 }
