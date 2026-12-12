@@ -271,3 +271,49 @@ fn an_overflowing_count_starts_again() {
     press(&mut w, "99999999999999999999a");
     assert_eq!(w.ticked(0), Some(9));
 }
+
+#[test]
+fn search_matches_the_whole_row_string_with_its_letter() {
+    // C: wintty.c tty_add_menu builds "%c - " before the text, tty_end_menu puts the
+    // letter in str[0], and MENU_SEARCH runs pmatchi("*text*", curr->str).
+    let rows = || {
+        vec![
+            auto("3 +0 spears"),
+            auto("a +0 long sword"),
+            auto("an apple"),
+        ]
+    };
+    for (text, ticked) in [
+        ("b - ", [None, Some(0), None]),
+        ("b", [None, Some(0), None]),
+        ("b - a", [None, Some(0), None]),
+        ("-", [Some(0), Some(0), Some(0)]),
+        ("long", [None, Some(0), None]),
+    ] {
+        let mut w = MenuWindow::new(rows(), MenuMode::Any, 0);
+        w.search(Some(text));
+        assert_eq!(
+            (w.ticked(0), w.ticked(1), w.ticked(2)),
+            tuple(ticked),
+            "{text}"
+        );
+    }
+    let mut w = MenuWindow::new(rows(), MenuMode::One, 0);
+    assert_eq!(w.search(Some("b - ")), done(Answer::Menu(vec![1])));
+}
+
+fn tuple(t: [Option<u32>; 3]) -> (Option<u32>, Option<u32>, Option<u32>) {
+    (t[0], t[1], t[2])
+}
+
+#[test]
+fn a_list_window_of_several_pages_ignores_next_on_the_last_and_previous_on_the_first() {
+    // C: wintty.c process_menu_window: MENU_NEXT_PAGE on the last page does nothing
+    // unless it is ' ', MENU_PREVIOUS_PAGE acts only when curr_page != 0.
+    let mut w = MenuWindow::new(autos(5), MenuMode::None, 2);
+    assert_eq!(w.key('<'), MenuStep::Continue);
+    press(&mut w, ">>");
+    assert_eq!((w.page(), w.key('>')), (2, MenuStep::Continue));
+    assert_eq!(w.page(), 2);
+    assert_eq!(w.key('x'), done(Answer::Cancel));
+}
