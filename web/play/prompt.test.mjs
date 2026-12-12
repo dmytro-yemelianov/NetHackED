@@ -25,7 +25,7 @@ globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.location = { search: '' };
 
 const { state } = await import('./state.js');
-const { promptKey, run, askPending, arrowKey } = await import('./prompt.js');
+const { promptKey, run, askPending, arrowKey, extKey: promptKey2 } = await import('./prompt.js');
 const { cursorStart } = await import('./cursor.js');
 
 const blank = () => Array.from({ length: 21 }, () => Array.from({ length: 80 }, () => [' ', 'Blank', 0]));
@@ -203,3 +203,42 @@ test('an arrow key is a move only on the map, in a direction and in a position p
   state.mode = 'play';
 });
 
+// GR3-17: a line takes what C getlin takes: ' ' up, not DEL.
+test('a text line takes no control character and no DEL', () => {
+  state.session = session();
+  state.mode = 'prompt';
+  state.pending = { command: 'name', answers: [], kind: 'Text', text: '', prompt: { text: 'Name it:', kind: 'Text' } };
+  for (const k of ['a', '\x16', '\x7f', '\x00', 'b', ' ', 'é']) promptKey(k);
+  assert.equal(state.pending.text, 'ab é');
+});
+
+// GR3-12: C getlin: the first Escape empties a line that has text and goes on
+// asking; an Escape on an empty line cancels.
+test('Escape empties a text line that has text, and cancels an empty one', () => {
+  const s = session();
+  state.session = s;
+  state.mode = 'prompt';
+  state.pending = { command: 'name', answers: [], kind: 'Text', text: '', prompt: { text: 'Name it:', kind: 'Text' } };
+  for (const k of 'ab') promptKey(k);
+  promptKey('Escape');
+  assert.equal(s.sent.length, 0, 'nothing is sent yet');
+  assert.equal(state.pending.text, '');
+  assert.equal(state.message, 'Name it: ');
+  promptKey('c');
+  assert.equal(state.pending.text, 'c');
+  promptKey('Escape');
+  promptKey('Escape');
+  assert.deepEqual(s.sent.at(-1), ['Cancel']);
+});
+
+test('Escape in the # line empties it first, as in C getlin', () => {
+  state.mode = 'prompt';
+  state.pending = { ext: true, kind: 'Text', text: '' };
+  for (const k of 'pr') promptKey2(k);
+  promptKey2('Escape');
+  assert.equal(state.mode, 'prompt');
+  assert.equal(state.pending.text, '');
+  assert.equal(state.message, '# ');
+  promptKey2('Escape');
+  assert.equal(state.mode, 'play');
+});

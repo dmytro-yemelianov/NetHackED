@@ -194,14 +194,37 @@ export async function runFlows(lang) {
     assert.ok(carried().length >= 5);
   });
 
-  test(tag('escape ends a menu with Cancel; Enter on nothing sends an empty pick'), () => {
-    hero(STACK);
-    keys('d', '<Escape>');
-    done();
+  // The answers the page sends the engine, in order (the last is the menu's).
+  const spy = () => {
+    const sent = [];
+    const s = state.session;
+    const real = s.command_json.bind(s);
+    s.command_json = (cmd, answers, cols) => (sent.push(JSON.parse(answers)), real(cmd, answers, cols));
+    return sent;
+  };
+
+  test(tag('the : search line of a menu: Escape empties text, then cancels the line, not the menu'), () => {
     hero(STACK);
     keys('r', 'f');
-    keys('<Enter>'); // identify menu: nothing ticked goes on
-    assert.ok(state.mode === 'prompt' || state.mode === 'play');
+    keys(':', 'ab');
+    assert.equal(state.pending.search, 'ab');
+    keys('<Escape>');
+    assert.equal(state.pending.search, '', 'the first Escape empties the line');
+    assert.equal(state.pending.kind, 'Menu');
+    keys('c', '\x16', '\x7f');
+    assert.equal(state.pending.search, 'c', 'no control character');
+    keys('<Escape>', '<Escape>');
+    assert.equal(state.pending.search, null, 'the second Escape on an empty line ends it');
+    assert.equal(state.pending.kind, 'Menu', 'the menu stays');
+  });
+
+  test(tag('the wish line: one Escape empties it and the question stays'), () => {
+    hero({ question: { kind: 'wish', prompt: 'For what do you wish?' } });
+    keys('blessed', '<Escape>');
+    assert.equal(state.pending.kind, 'Text');
+    assert.equal(state.pending.text, '');
+    keys('<Escape>');
+    assert.equal(state.mode, 'play');
   });
 
   test(tag('a menu longer than the window has pages, letters start again, : searches'), () => {
