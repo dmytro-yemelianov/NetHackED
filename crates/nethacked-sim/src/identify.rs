@@ -2,6 +2,7 @@
 //! `not_fully_identified`, `end.c` `really_done`'s disclosure).
 
 mod by_apply;
+mod by_detect;
 mod by_dip;
 mod by_glow;
 mod by_quaff;
@@ -10,6 +11,7 @@ mod by_scroll;
 mod by_theft;
 mod by_use;
 mod by_zap;
+mod hard_book;
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K};

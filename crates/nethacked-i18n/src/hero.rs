@@ -5,6 +5,22 @@ mod end;
 mod helpless;
 mod occupation;
 
+/// C's `ceiling()` text in Ukrainian, accusative.
+fn ceiling_uk(what: &str) -> &'static str {
+    match what {
+        "vault's ceiling" => "стелю сховища",
+        "temple's ceiling" => "стелю храму",
+        "shop's ceiling" => "стелю крамниці",
+        "water above" => "воду вгорі",
+        "sky" => "небо",
+        "flames above" => "полум'я вгорі",
+        "expanse above" => "простір угорі",
+        "water's surface" => "поверхню води",
+        "rock cavern" => "кам'яне склепіння",
+        _ => "стелю",
+    }
+}
+
 impl Messages {
     /// C `lock.c doopen_indir`: the door did not give way.
     pub fn door_resists(locale: Locale) -> &'static str {
@@ -238,21 +254,19 @@ impl Messages {
     /// C `potion.c peffect_gain_level`, cursed: `You("rise up, through the
     /// %s!", ceiling(u.ux, u.uy))`; `what` is C's `ceiling()` text.
     pub fn rise_through_ceiling(what: &str, locale: Locale) -> String {
-        let uk = match what {
-            "vault's ceiling" => "стелю сховища",
-            "temple's ceiling" => "стелю храму",
-            "shop's ceiling" => "стелю крамниці",
-            "water above" => "воду вгорі",
-            "sky" => "небо",
-            "flames above" => "полум'я вгорі",
-            "expanse above" => "простір угорі",
-            "water's surface" => "поверхню води",
-            "rock cavern" => "кам'яне склепіння",
-            _ => "стелю",
-        };
         match locale {
             Locale::En => format!("You rise up, through the {what}!"),
-            Locale::Uk => format!("Ви здіймаєтеся вгору крізь {uk}!"),
+            Locale::Uk => format!("Ви здіймаєтеся вгору крізь {}!", ceiling_uk(what)),
+        }
+    }
+
+    /// C `potion.c peffect_levitation`, cursed: `You("hit your %s on the
+    /// %s.", body_part(HEAD), ceiling(u.ux, u.uy))`.
+    // not modelled: the head of another form (M7)
+    pub fn hit_head_on_ceiling(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You hit your head on the {what}."),
+            Locale::Uk => format!("Ви вдаряєтеся головою об {}.", ceiling_uk(what)),
         }
     }
 

@@ -159,6 +159,9 @@ impl SimulationWorld {
         let otyp = self.kind_of(otmp);
         // a type of the ruleset's own has no effect
         let quaffed = otyp.map_or(Quaffed::Nothing, |otyp| self.peffects(otyp, otmp, events));
+        if self.ending.game.is_some() {
+            return; // C: done() does not come back
+        }
         if quaffed == Quaffed::Nothing {
             let text = Messages::peculiar_feeling(self.hallucination(), self.locale);
             say(events, text);

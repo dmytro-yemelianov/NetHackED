@@ -218,11 +218,13 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let locale = self.locale;
-        let Some(djinni) = self.spawn_monster_near(M::DJINNI, self.hero_coord()) else {
+        let Some(djinni) = self.makemon_by_hero(M::DJINNI) else {
             say(events, Messages::bottle_is_empty(locale));
             return;
         };
-        for line in Messages::djinni_emerges(self.blind(), locale) {
+        // he may have found no place in her sight
+        let seen = self.compute_perception().1.contains(&djinni);
+        for line in Messages::djinni_emerges(self.blind(), seen, locale) {
             say(events, line);
         }
         let chance = match (self.rn2(5), self.arena.items[obj].buc) {
@@ -243,7 +245,7 @@ impl SimulationWorld {
             // not modelled: tamedog (M7), so the grateful one is peaceful
             1 | 2 => self.set_djinni_peace(djinni, true),
             3 => {
-                if self.compute_perception().1.contains(&djinni) {
+                if seen {
                     say(events, Messages::djinni_vanishes(locale));
                 }
                 self.arena.destroy_actor(djinni);

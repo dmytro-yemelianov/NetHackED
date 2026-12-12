@@ -9,10 +9,11 @@ use std::sync::LazyLock;
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation, ItemRecord};
 use nethacked_core::Reply;
 use nethacked_data::{objclass, ItemKindId as K, ObjIdx};
+use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, probe_field, Draw, Trace, TraceEvent};
 use nethacked_sim::question::WishGiver;
 use nethacked_sim::wish::Wished;
-use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
+use nethacked_sim::{ActionAst, GameEvent, InvRow, InvView, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, ItemClass, Locale, Tile};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -21,8 +22,25 @@ use rand_chacha::ChaCha8Rng;
 mod objects;
 use objects::{num, show_at};
 
-/// For good: the draws of the script that dumps the hero are no wish's.
+// ---- all that the replay of `wish-forms` leaves out ----
+
+/// For good: the kit's Lua dumps the hero after each wish. Its draws are no
+/// wish's, and neither is the question for its name.
 const DUMP_SCRIPT: &str = "nhlua.c";
+const DUMP_QUESTION: &str = "Load which lua file?";
+/// Until M8 has the option `verbose`: C's `wiz_wish` turns it off for the
+/// wish, so C does not say this line and leaves a stack's total out of the
+/// next one (`unless_verbose`). The engine is always verbose.
+const MAY_WISH: &str = "You may wish for an object.";
+
+/// See [`MAY_WISH`].
+fn unless_verbose(line: String) -> String {
+    let total = line.rfind(" (").filter(|_| line.ends_with(" in total)."));
+    total.map_or(line.clone(), |at| line[..at].into())
+}
+
+// ---- nothing else ----
+
 /// What C's game called the types its lines name; the two labels the wishes
 /// ask for sat on rows without a type.
 const LOOKS: [(K, &str); 14] = [
@@ -92,15 +110,16 @@ struct Asked {
     probe: Option<String>,
 }
 
-fn wishes(t: &Trace) -> Vec<Asked> {
-    let mut asked: Vec<Asked> = Vec::new();
+/// The wishes of a trace, and the pack that `i` lists after them.
+fn wishes(t: &Trace) -> (Vec<Asked>, Vec<String>) {
+    let (mut asked, mut pack): (Vec<Asked>, _) = (Vec::new(), Vec::new());
     let mut question = None;
     for event in &t.events {
         match event {
-            TraceEvent::Ask(ask) => {
-                question = ask.starts_with("For what do you wish").then(|| ask.clone())
-            }
+            TraceEvent::Ask(ask) if ask == DUMP_QUESTION => question = None,
+            TraceEvent::Ask(ask) => question = Some(ask.clone()),
             TraceEvent::Cmd(cmd) => {
+                // any other command is the key that brings a question up
                 let line = cmd.strip_prefix("line ").map(String::from);
                 if let (Some(line), Some(question)) = (line, question.take()) {
                     asked.push(Asked {
@@ -110,17 +129,17 @@ fn wishes(t: &Trace) -> Vec<Asked> {
                     });
                 }
             }
-            TraceEvent::Rng(d) if d.file() != DUMP_SCRIPT => {
-                asked.last_mut().unwrap().draws.push(d.clone())
-            }
-            TraceEvent::Msg(m) | TraceEvent::Win(m) if !m.is_empty() => {
+            TraceEvent::Rng(d) if d.file() == DUMP_SCRIPT => {}
+            TraceEvent::Rng(d) => asked.last_mut().unwrap().draws.push(d.clone()),
+            TraceEvent::Msg(m) | TraceEvent::Win(m) => {
                 asked.last_mut().unwrap().said.push(m.clone())
             }
             TraceEvent::Probe(p) => asked.last_mut().unwrap().probe = Some(p.clone()),
-            _ => {}
+            TraceEvent::Menu(row) => pack.push(row.clone()),
+            TraceEvent::Step { .. } | TraceEvent::Draws(_) => panic!("{event:?}"),
         }
     }
-    asked
+    (asked, pack)
 }
 
 fn question(w: &SimulationWorld) -> Option<String> {
@@ -135,22 +154,20 @@ fn probed(w: &SimulationWorld, probe: &str) -> ItemId {
     found.unwrap_or_else(|| panic!("no such id: {probe}")).0
 }
 
-/// `wiz_wish` turns `verbose` off for the wish, so that C leaves out a
-/// stack's total, and "You may wish for an object.", which the replay drops.
-fn unless_verbose(line: String) -> String {
-    let total = line.rfind(" (").filter(|_| line.ends_with(" in total)."));
-    total.map_or(line.clone(), |at| line[..at].into())
-}
-
-// C: zap.c makewish; objnam.c readobjnam; invent.c hold_another_object
+// C: zap.c makewish, wishcmdassist
+// C: objnam.c readobjnam
+// C: invent.c hold_another_object
 #[test]
 fn wish_forms_replays() {
     let t = oracle::load("wish-forms");
     let mut w = hero(&t);
+    let (asked, pack) = wishes(&t);
     let mut objects = 0;
-    for a in wishes(&t) {
+    for a in asked {
         if w.pending.is_none() {
-            w.makewish(WishGiver::Other, &mut Vec::new());
+            let mut events = Vec::new();
+            w.makewish(WishGiver::Other, &mut events);
+            assert_eq!(lines(&events), [MAY_WISH]);
         }
         assert_eq!(question(&w).as_ref(), Some(&a.question), "{}", a.line);
         let (notice, prayer) = (a.draws.last().cloned(), w.divine_state.prayer_timeout);
@@ -178,6 +195,18 @@ fn wish_forms_replays() {
         }
     }
     assert_eq!(objects, 48);
+    let InvView::Menu(rows) = w.display_pickinv(None, None) else {
+        panic!("no list of the pack");
+    };
+    assert_eq!(texts(&rows), pack);
+}
+
+/// The headings and texts of a menu's rows, as a trace's `menu` lines.
+fn texts(rows: &[InvRow]) -> Vec<String> {
+    let text = |row: &InvRow| match row {
+        InvRow::Heading(text) | InvRow::Item { text, .. } => text.clone(),
+    };
+    rows.iter().map(text).collect()
 }
 
 // ---- what debug mode hides: the sheet's caps and replacements ----
@@ -269,6 +298,8 @@ fn a_count_is_given_by_a_draw_or_by_its_type() {
     }
     // a dagger is thrown, but no missile by its skill
     assert!(!quan("20 daggers").contains(&20));
+    // the hero's fruit without a count comes as it is made
+    assert_eq!(quan("slime mold"), [1, 2].into());
 }
 
 // C: objnam.c readobjnam, the globs
@@ -435,6 +466,7 @@ fn a_wished_name_goes_onto_the_object() {
         names.into_iter().next().flatten().unwrap_or_default()
     };
     assert_eq!(oname("dagger named Sting Too"), "Sting Too");
+    assert_eq!(oname("polearm named Bob"), "", "lost with no artifact");
     assert_eq!(oname("novel named color of magic"), "The Colour of Magic");
     let long = format!("dagger named {}", "x".repeat(80));
     assert_eq!(oname(&long).len(), 62, "PL_PSIZ with its NUL");
@@ -442,7 +474,6 @@ fn a_wished_name_goes_onto_the_object() {
 
 // ---- the question, and who asks it ----
 
-const MAY_WISH: &str = "You may wish for an object.";
 const WHAT: &str = "For what do you wish?";
 const WHAT_HELP: &str = "For what do you wish (enter 'help' for assistance)?";
 const NOTHING_FITS: &str = "Nothing fitting that description exists in the game.";
@@ -521,6 +552,20 @@ fn a_failed_wish_asks_again_after_a_reload() {
     assert_eq!(back.pending, None);
     let json = |w: &SimulationWorld| serde_json::to_value(w).unwrap();
     assert_eq!(json(&back), json(&w));
+}
+
+// C: zap.c wishcmdassist, wishinfo[] and the two lines around retry_info
+#[test]
+fn the_help_has_its_empty_lines_in_every_language() {
+    for locale in [Locale::En, Locale::Uk] {
+        let empty = |wishless| {
+            let help = Messages::wish_help(5, wishless, locale).into_iter();
+            let empty = help.enumerate().filter(|(_, line)| line.is_empty());
+            empty.map(|(at, _)| at).collect::<Vec<_>>()
+        };
+        assert_eq!(empty(false), [1, 5, 9, 13, 15, 18], "{locale:?}");
+        assert_eq!(empty(true), [1, 5, 9, 13, 16, 19], "{locale:?}");
+    }
 }
 
 // C: zap.c makewish, wishcmdassist
@@ -774,7 +819,8 @@ fn a_wish_never_tells_the_true_name_of_an_unknown_type() {
 fn a_wish_speaks_ukrainian() {
     let (mut w, wand) = with(K::WAN_WISHING, Buc::Uncursed, 1);
     w.set_locale(Locale::Uk);
-    let is_uk = |l: &String| l.chars().any(|c| ('а'..='я').contains(&c));
+    // the help has empty lines, as C's
+    let is_uk = |l: &String| l.is_empty() || l.chars().any(|c| ('а'..='я').contains(&c));
     let mut said = zap(&mut w, wand);
     w.arena.items[wand].weight = 900; // too much to take a statue with it
     for text in ["help", "frobozz", "statue of a gnome"] {

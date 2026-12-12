@@ -13,6 +13,7 @@ use crate::world::SimulationWorld;
 mod effects;
 mod float;
 mod timeout;
+pub(crate) use timeout::accessible_at;
 
 /// C `struct prop` (include/prop.h): one property's three words.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -170,6 +171,8 @@ impl SimulationWorld {
         Warning warning => Warning;
         // C: youprop.h Searching
         Searching searching => Searching;
+        // C: youprop.h Detect_monsters
+        Detect_monsters detect_monsters => DetectMonsters;
         // C: youprop.h Infravision
         Infravision infravision => Infravision;
         // C: youprop.h Displaced

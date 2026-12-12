@@ -88,19 +88,7 @@ impl SimulationWorld {
                         && c != self.level.stairs_down
                         && self.actor_at(c).is_none()
                     {
-                        let mut rec = rs.create_monster_record_with_context(
-                            name,
-                            c,
-                            self.monster_spawn_context(),
-                            &mut self.rng,
-                        )?;
-                        if let Some(species) = def.id {
-                            rec.is_peaceful = self.roll_spawn_peaceful(species);
-                        } else {
-                            rec.is_peaceful = def.peaceful_by_default;
-                        }
-                        self.set_monster_malign(&mut rec, def);
-                        return Some(self.arena.spawn_actor(rec));
+                        return Some(self.make_monster_at(def, c));
                     }
                 }
             }
@@ -113,6 +101,7 @@ impl SimulationWorld {
     ///
     /// Like C `makemon` (`makemon.c:1299`), the new monster's peacefulness is
     /// `peace_minded(ptr)`, drawn from the sim RNG only when C draws.
+    // not modelled (M5): C's place and its draws (placement.rs `enexto_core`)
     pub fn spawn_monster_near(
         &mut self,
         species: MonsterSpeciesId,

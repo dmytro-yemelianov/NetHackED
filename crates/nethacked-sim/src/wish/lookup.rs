@@ -117,7 +117,11 @@ impl SimulationWorld {
         if d.fruit(&fruitname(false)) {
             return d.found(K::SLIME_MOLD);
         }
-        // not modelled: artifact_name, an artifact by its name alone (M7)
+        if d.oclass.is_none() && d.actualn.is_some() {
+            // not modelled: artifact_name, an artifact by its name alone (M7);
+            // without one it gives null, and the wish's own name is lost
+            d.name = None;
+        }
         if let Some(class) = d.oclass {
             let same = |(sp, otyp): &&(&str, K)| {
                 self.objects.row(otyp.obj_index()).class == class && wishymatch(d.bp(), sp, true)
@@ -186,10 +190,17 @@ impl SimulationWorld {
 
     /// Whether `name` means the type at `i`. "foo" also means "bar of foo",
     /// but "opening" no Bell of Opening, and a pudding's name no glob of it.
-    /// The looks that belong to no type mean nothing.
+    /// The looks that belong to no type mean nothing. The slime mold's row is
+    /// named "fruit" while a game runs: "slime mold" is only the hero's fruit.
     // C: objnam.c rnd_otyp_by_namedesc
+    // C: options.c initoptions_finish
     fn means(&self, name: &[u8], i: ObjIdx) -> bool {
-        let Some(real) = self.type_view(i).actual else {
+        let real = if i == K::SLIME_MOLD.obj_index() {
+            Some("fruit".into())
+        } else {
+            self.type_view(i).actual
+        };
+        let Some(real) = real else {
             return false;
         };
         let check_of = strstri(name, " of ").is_none();
@@ -285,8 +296,8 @@ impl WishData {
 mod tests {
     use super::*;
 
-    /// No wish comes here while the fruit is a slime mold: its type's own
-    /// name is found first.
+    /// The hero's fruit is a slime mold until fruits can be named (M8); the
+    /// loop takes any name.
     #[test]
     fn a_fruit_takes_its_own_prefixes() {
         let mut d = WishData::new("2 blessed partly eaten kiwis");

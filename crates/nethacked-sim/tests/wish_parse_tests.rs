@@ -372,7 +372,6 @@ fn other_names_of_a_type() {
     assert_eq!(kind("yellow dragon scales"), K::YELLOW_DRAGON_SCALES);
     assert_eq!(kind("bag of tricks"), K::BAG_OF_TRICKS);
     assert_eq!(kind("spinach"), K::TIN);
-    assert_eq!(kind("slime mold"), K::SLIME_MOLD);
     let (otyp, d) = typed(&mut world(), "potion of unholy water");
     assert_eq!((otyp, d.iscursed, d.blessed), (K::POT_WATER, true, false));
     let (otyp, d) = typed(&mut world(), "2 pairs of gloves");
@@ -380,6 +379,78 @@ fn other_names_of_a_type() {
         (objclass(otyp.obj_index()).class, d.cnt),
         (ItemClass::Armor, 4)
     );
+}
+
+/// C names the slime mold's row "fruit" when a game starts
+/// (`initoptions_finish`), so that word is looked up, with its draw. "slime
+/// mold" is the name of the hero's fruit, and only its own loop finds it:
+/// the letter case counts, few prefixes are read, and nothing is drawn.
+// C: options.c initoptions_finish
+// C: objnam.c readobjnam_postparse3
+#[test]
+fn a_slime_mold_is_the_fruit() {
+    let on_tape = |text: &str, tape: Vec<Draw>| {
+        let mut w = world();
+        w.attach_tape(tape);
+        let parsed = wish(&mut w, text);
+        assert_eq!(w.tape_left(), 0, "{text:?}");
+        parsed
+    };
+    let fruit = |text: &str, tape: Vec<Draw>| match on_tape(text, tape) {
+        Parsed::Type(d) => {
+            assert_eq!(d.typ, Some(K::SLIME_MOLD.obj_index()), "{text:?}");
+            (d.cnt, d.blessed, d.halfeaten)
+        }
+        other => panic!("{text:?}: {other:?}"),
+    };
+    for (text, cnt) in [("fruit", 1), ("FRUIT", 1), ("3 fruits", 3), ("fruits", 2)] {
+        let found = fruit(text, vec![draw("rn2", 76, 0)]);
+        assert_eq!(found, (cnt, false, false), "{text:?}");
+    }
+    for (text, found) in [
+        ("slime mold", (0, false, false)), // mksobj's own quantity stays
+        ("a slime mold", (1, false, false)),
+        ("slime molds", (2, false, false)),
+        ("3 blessed slime molds", (3, true, false)),
+        ("uncursed partly eaten slime mold", (0, false, true)),
+    ] {
+        assert_eq!(fruit(text, vec![]), found, "{text:?}");
+    }
+    for text in [
+        "Slime mold",
+        "the slime mold",
+        "+1 slime mold",
+        "greased slime mold",
+        "slime mold named Bob",
+        "slime mold (0:1)",
+    ] {
+        assert_eq!(on_tape(text, vec![]), Parsed::NoMatch, "{text:?}");
+    }
+}
+
+/// C gives a name that is no artifact's back as null, and only the "polearm"
+/// and "hammer" groups come after that.
+// C: objnam.c readobjnam_postparse3
+// C: objnam.c readobjnam
+#[test]
+fn only_a_group_of_weapons_loses_the_name() {
+    for text in [
+        "polearm named Bob",
+        "polearms named Bob",
+        "hammer named Bob",
+        "pair of hammer named Bob",
+    ] {
+        assert_eq!(data(text).named(), None, "{text:?}");
+    }
+    for text in [
+        "dagger named Bob",
+        "long sword named Bob",
+        "war hammer named Bob",
+        "lamp named Bob",
+        "wakizashi named Bob",
+    ] {
+        assert_eq!(data(text).named().as_deref(), Some("Bob"), "{text:?}");
+    }
 }
 
 #[test]

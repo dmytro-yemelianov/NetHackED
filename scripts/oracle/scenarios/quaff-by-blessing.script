@@ -1,0 +1,21 @@
+; quaff-by-blessing: the potions whose blessing C looks at before it says a
+; line. Monster detection twice (the second time she detects monsters
+; already), object detection where there is none, and cursed levitation. She
+; never looked at her pack: the object detection shows it to her, so that C asks
+; `Call a ... potion:` then and not before.
+setup
+probe
+log on
+key q
+yn a
+key q
+yn a
+key q
+yn b
+line buzz
+key q
+yn c
+key s
+key \
+log off
+probe

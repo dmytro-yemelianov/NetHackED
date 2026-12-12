@@ -1,5 +1,5 @@
-//! The texts of the potions whose effect the engine lacks: what C's
-//! `peffect_*` (`potion.c`) print when the effect shows nothing.
+//! The texts of the potions: what C's `peffect_*` (`potion.c`) print when
+//! the effect shows nothing, or only by the potion's blessing.
 
 use nethacked_types::{Buc, Locale};
 
@@ -94,6 +94,23 @@ impl Messages {
             (Locale::En, false) => "You feel threatened.",
             (Locale::Uk, true) => "Вас бере дрож.",
             (Locale::Uk, false) => "Ви відчуваєте загрозу.",
+        }
+    }
+
+    /// C `peffect_monster_detection` (potion.c), blessed, on a level without
+    /// a monster.
+    pub fn you_feel_lonely(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel lonely.",
+            Locale::Uk => "Вам самотньо.",
+        }
+    }
+
+    /// C `peffect_invisibility` (potion.c), cursed.
+    pub fn your_presence_is_known(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "For some reason, you feel your presence is known.",
+            Locale::Uk => "Чомусь вам здається, що про вашу присутність знають.",
         }
     }
 

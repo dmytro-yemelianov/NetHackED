@@ -22,7 +22,7 @@ const WT_NOISY_INV: i64 = 500;
 /// C `accessible(x, y)` (monmove.c): `ACCESSIBLE(typ)` and not a closed or
 /// locked door (`closed_door`).
 // C: monmove.c accessible, closed_door
-pub(super) fn accessible_at(tile: &Tile) -> bool {
+pub(crate) fn accessible_at(tile: &Tile) -> bool {
     let closed = matches!(
         tile,
         Tile::Door {
