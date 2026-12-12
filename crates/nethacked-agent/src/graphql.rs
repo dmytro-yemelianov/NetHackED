@@ -5,7 +5,6 @@ use crate::{parse_character, render_ascii_map, ActionArgs, AgentSession};
 use async_graphql::{Context, EmptySubscription, Object, Schema, SimpleObject};
 use nethacked_data::roles::CharacterConfig;
 use nethacked_data::ruleset::Ruleset;
-use nethacked_sim::{ActionAst, Coord};
 use std::sync::{Arc, Mutex};
 use tokio::sync::oneshot;
 
@@ -25,15 +24,11 @@ enum SessionRequest {
         respond: oneshot::Sender<Result<TileInspection, String>>,
     },
     Ruleset(oneshot::Sender<Arc<Ruleset>>),
-    PlayerCoord(oneshot::Sender<Option<Coord>>),
-    /// `AgentSession::parse_named`: the action, its item by carried index.
-    Parse {
+    /// A text action by name, parsed by the session (`parse_named`: the
+    /// hero's spot, an item by carried index), then stepped.
+    Step {
         name: String,
         args: ActionArgs,
-        respond: oneshot::Sender<Result<ActionAst, String>>,
-    },
-    Step {
-        action: ActionAst,
         respond: oneshot::Sender<Result<(GameObservation, String), String>>,
     },
     Reset {
@@ -112,19 +107,15 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             SessionRequest::Ruleset(respond) => {
                 let _ = respond.send(Arc::clone(&session.world().ruleset));
             }
-            SessionRequest::PlayerCoord(respond) => {
-                let _ = respond.send(session.player_coord());
-            }
-            SessionRequest::Parse {
+            SessionRequest::Step {
                 name,
-                args,
+                mut args,
                 respond,
             } => {
-                let _ = respond.send(session.parse_named(&name, &args));
-            }
-            SessionRequest::Step { action, respond } => {
+                args.player = session.player_coord();
                 let result = session
-                    .step(action)
+                    .parse_named(&name, &args)
+                    .and_then(|action| session.step(action))
                     .map(|obs| (obs, render_ascii_map(session.world())));
                 let _ = respond.send(result);
             }
@@ -404,30 +395,19 @@ impl MutationRoot {
         require_mutation_auth(ctx)?;
         let state = ctx.data_unchecked::<AppState>();
 
-        let player = state.actor.call(SessionRequest::PlayerCoord).await?;
         let args = ActionArgs {
             index,
             expected_item: crate::commands::m3::item_token(expected_item.as_ref().map(|j| &j.0))?,
             direction,
             target: target_x.zip(target_y),
             text,
-            player,
+            player: None,
         };
-        let action_ast = state
-            .actor
-            .call(|respond| SessionRequest::Parse {
-                name: action,
-                args,
-                respond,
-            })
-            .await
-            .map_err(async_graphql::Error::new)?
-            .map_err(async_graphql::Error::new)?;
-
         let (obs, ascii_map) = state
             .actor
             .call(|respond| SessionRequest::Step {
-                action: action_ast,
+                name: action,
+                args,
                 respond,
             })
             .await

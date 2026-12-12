@@ -228,6 +228,30 @@ mod tests {
     }
 
     #[test]
+    fn equipment_steps_take_their_item() {
+        // Valkyrie (u_init.c): a spear (0), a dagger (1), a worn small shield
+        // (2). C's T, W, R and Q act on the item the player names.
+        let mut s = WasmGameSession::new_with_character(7, "valkyrie", "human", "T").unwrap();
+        let carried = |s: &WasmGameSession| {
+            let w = s.session.world();
+            w.arena.items_carried_by(w.player_id)
+        };
+        let (dagger, shield) = (carried(&s)[1], carried(&s)[2]);
+        let worn = |s: &WasmGameSession| s.session.world().owornmask(shield).0 != 0;
+        assert!(!s.step("takeoff", Some("2".into())).contains("error"));
+        assert!(!worn(&s), "takeoff 2 takes the shield off");
+        s.step("wear", Some("2".into()));
+        assert!(worn(&s), "wear 2 puts it on");
+        s.step("remove", Some("2".into()));
+        assert!(!worn(&s), "remove 2 takes it off");
+        assert!(!s.step("quiver", Some("1".into())).contains("error"));
+        assert_eq!(s.session.world().uquiver(), Some(dagger), "quiver 1");
+        s.step("quiverempty", None);
+        s.step("quivercount", Some("1 1".into()));
+        assert!(s.session.world().uquiver().is_some(), "quivercount 1 1");
+    }
+
+    #[test]
     fn zap_round_trip() {
         let mut s = wizard();
         let v = run(&mut s, "\"zap\"", "[]");
