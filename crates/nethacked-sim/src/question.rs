@@ -19,11 +19,21 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::{ActionAst, Reply};
-use nethacked_data::ObjIdx;
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
+
+mod call;
+mod identify;
+mod lift;
+mod wish;
+
+pub use call::CallQuestion;
+pub use identify::IdentifyQuestion;
+pub(crate) use identify::Identifying;
+pub use lift::LiftQuestion;
+pub use wish::{WishGiver, WishQuestion};
 
 /// One offered object of a menu question.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,67 +46,18 @@ pub struct QuestionRow {
     pub text: String,
 }
 
-/// What gave the hero a wish: where C's `makewish` returns to.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub enum WishGiver {
-    /// Nothing is left to do.
-    #[default]
-    Other,
-    /// A zapped wand (zap.c `zapnodir`, `dozap`): it is learned, and dust if
-    /// this was its last charge.
-    Wand(ItemId),
-    /// The djinni of a rubbed lamp (apply.c `dorub`): the magic lamp is known.
-    Lamp,
-}
-
-/// What C's loop still needs after an answer comes in.
+/// What C's loop still needs after an answer comes in: one question, and its
+/// state in a file of its own (`question/`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PendingQuestion {
-    /// pickup.c `lift_object`: "You have ... lifting <it>.  Continue?" for
-    /// `count` of the floor object `item`; `rest` is what `pickup`'s loop
-    /// picks up after it, each with its count (0: all of it).
-    Lift {
-        item: ItemId,
-        count: u32,
-        prompt: String,
-        #[serde(default)]
-        rest: Vec<(ItemId, u32)>,
-    },
-    /// invent.c `identify_pack`: `remaining` objects still to identify, chosen
-    /// from `rows`.
-    Identify {
-        remaining: u32,
-        rows: Vec<QuestionRow>,
-        prompt: String,
-        /// C `!first`: some are identified already.
-        #[serde(default)]
-        next: bool,
-        /// The empty choices so far; the fifth ends it.
-        #[serde(default)]
-        tries: u8,
-        /// The energy of the command that asked.
-        #[serde(default)]
-        spent: u32,
-    },
-    /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY), and what
-    /// the command that gave the wish does after it.
-    Wish {
-        tries: u8,
-        prompt: String,
-        #[serde(default)]
-        giver: WishGiver,
-    },
-    /// do_name.c `docall`: call the type `otyp`. The object may be used up.
-    Call {
-        otyp: ObjIdx,
-        prompt: String,
-        /// The energy of the command that asked.
-        #[serde(default)]
-        spent: u32,
-        /// The picks of a pick up that the answer goes on with.
-        #[serde(default)]
-        rest: Option<Vec<(ItemId, u32)>>,
-    },
+    /// pickup.c `lift_object`.
+    Lift(LiftQuestion),
+    /// invent.c `identify_pack`.
+    Identify(IdentifyQuestion),
+    /// zap.c `makewish`.
+    Wish(WishQuestion),
+    /// do_name.c `docall`.
+    Call(CallQuestion),
 }
 
 /// How a question is answered.
@@ -122,18 +83,11 @@ pub struct QuestionView {
 impl SimulationWorld {
     /// The question the hero must answer, if any.
     pub fn pending_question(&self) -> Option<QuestionView> {
-        let (text, kind, rows) = match self.pending.as_ref()? {
-            PendingQuestion::Lift { prompt, .. } => (prompt, QuestionKind::YesNoQuit, Vec::new()),
-            PendingQuestion::Identify { prompt, rows, .. } => {
-                (prompt, QuestionKind::Menu, rows.clone())
-            }
-            PendingQuestion::Wish { prompt, .. } => (prompt, QuestionKind::Text, Vec::new()),
-            PendingQuestion::Call { prompt, .. } => (prompt, QuestionKind::Text, Vec::new()),
-        };
-        Some(QuestionView {
-            text: text.clone(),
-            kind,
-            rows,
+        Some(match self.pending.as_ref()? {
+            PendingQuestion::Lift(q) => q.view(),
+            PendingQuestion::Identify(q) => q.view(),
+            PendingQuestion::Wish(q) => q.view(),
+            PendingQuestion::Call(q) => q.view(),
         })
     }
 
@@ -163,8 +117,8 @@ impl SimulationWorld {
     /// The time of a command that C would still be in: the energy it spent
     /// since `energy_before` goes into the question, and no turn passes.
     pub(crate) fn hold_time_while_asked(&mut self, energy_before: u32) {
-        let (Some(PendingQuestion::Call { spent, .. })
-        | Some(PendingQuestion::Identify { spent, .. })) = &mut self.pending
+        let (Some(PendingQuestion::Call(CallQuestion { spent, .. }))
+        | Some(PendingQuestion::Identify(IdentifyQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
         };
@@ -176,14 +130,14 @@ impl SimulationWorld {
     pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
         match self.pending {
             None => Vec::new(),
-            Some(PendingQuestion::Wish { .. }) => self.answer_wish(reply),
-            Some(PendingQuestion::Lift { .. }) => {
+            Some(PendingQuestion::Wish(_)) => self.answer_wish(reply),
+            Some(PendingQuestion::Lift(_)) => {
                 let mut events = Vec::new();
                 self.answer_lift(reply, &mut events);
                 events
             }
-            Some(PendingQuestion::Call { .. }) => self.answer_call(reply),
-            Some(PendingQuestion::Identify { .. }) => self.answer_identify(reply),
+            Some(PendingQuestion::Call(_)) => self.answer_call(reply),
+            Some(PendingQuestion::Identify(_)) => self.answer_identify(reply),
         }
     }
 }

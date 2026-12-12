@@ -303,7 +303,10 @@ impl AgentSession {
         q: &StageQuestion,
         lifted: Option<nethacked_arena::ItemId>,
     ) -> Result<nethacked_sim::question::PendingQuestion, String> {
-        use nethacked_sim::question::{PendingQuestion, QuestionRow};
+        use nethacked_sim::question::{
+            CallQuestion, IdentifyQuestion, LiftQuestion, PendingQuestion, QuestionRow,
+            WishQuestion,
+        };
         let w = self.world();
         let pack = crate::getobj::carried_ids(w);
         let prompt = q.prompt.clone();
@@ -313,25 +316,25 @@ impl AgentSession {
                 .ok_or_else(|| "a staged question needs a carried item".to_string())
         };
         Ok(match q.kind.as_str() {
-            "lift" => PendingQuestion::Lift {
+            "lift" => PendingQuestion::Lift(LiftQuestion {
                 item: lifted.ok_or("a staged lift needs its floor object")?,
                 count: 1,
                 prompt,
                 rest: Vec::new(),
-            },
-            "wish" => PendingQuestion::Wish {
+            }),
+            "wish" => PendingQuestion::Wish(WishQuestion {
                 tries: 0,
                 prompt,
                 giver: Default::default(),
-            },
-            "call" => PendingQuestion::Call {
+            }),
+            "call" => PendingQuestion::Call(CallQuestion {
                 otyp: crate::filters::otyp(w, first(&pack)?)
                     .ok_or("the item has no type")?
                     .obj_index(),
                 prompt,
                 spent: 0,
                 rest: None,
-            },
+            }),
             "identify" => {
                 let mut rows = Vec::new();
                 for i in &q.items {
@@ -342,14 +345,14 @@ impl AgentSession {
                         text: w.doname(id),
                     });
                 }
-                PendingQuestion::Identify {
+                PendingQuestion::Identify(IdentifyQuestion {
                     remaining: rows.len() as u32,
                     rows,
                     prompt,
                     next: false,
                     tries: 0,
                     spent: 0,
-                }
+                })
             }
             other => return Err(format!("unknown question kind '{other}'")),
         })

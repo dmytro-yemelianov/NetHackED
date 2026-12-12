@@ -14,7 +14,7 @@ use nethacked_types::{Buc, Direction, Tile};
 
 use super::{wand::Selection, wand_legacy};
 use crate::events::GameEvent;
-use crate::question::{PendingQuestion, WishGiver};
+use crate::question::{PendingQuestion, WishGiver, WishQuestion};
 use crate::wish::{mungspaces, Wished};
 use crate::world::{say, SimulationWorld};
 
@@ -31,33 +31,6 @@ impl SimulationWorld {
         self.ask_wish(0, giver);
     }
 
-    /// Not modelled: `resume_wish`, for a terminal that is gone, and the menu
-    /// of earlier wishes (debug mode).
-    // C: zap.c makewish
-    fn ask_wish(&mut self, tries: u8, giver: WishGiver) {
-        self.pending = Some(PendingQuestion::Wish {
-            tries,
-            prompt: Messages::what_wish(tries > 0, self.locale).into(),
-            giver,
-        });
-    }
-
-    /// The answer to the wish's question: Escape is an empty line, which is a
-    /// wish for anything. An answer of another kind asks again.
-    pub(crate) fn answer_wish(&mut self, reply: Reply) -> Vec<GameEvent> {
-        match reply {
-            Reply::Text(line) => self.wish_for(&line, false),
-            Reply::Quit => self.wish_for("", false),
-            Reply::Yes | Reply::No | Reply::Picks(_) => {
-                let mut events = Vec::new();
-                if let Some(view) = self.pending_question() {
-                    say(&mut events, &view.text);
-                }
-                events
-            }
-        }
-    }
-
     /// One turn of `makewish`'s loop, with the line the player typed.
     /// `wizard` is C's debug mode, where a wish has no limits: the replay of
     /// a trace has it and the game never does. Not modelled: the livelog and
@@ -65,7 +38,7 @@ impl SimulationWorld {
     // C: zap.c makewish
     pub fn wish_for(&mut self, line: &str, wizard: bool) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(PendingQuestion::Wish { tries, giver, .. }) = self.pending else {
+        let Some(PendingQuestion::Wish(WishQuestion { tries, giver, .. })) = self.pending else {
             return events;
         };
         let locale = self.locale;
@@ -170,7 +143,7 @@ impl SimulationWorld {
             expected: None,
         };
         let mut events = wand_legacy::zap(self, wand, Direction::None, 0);
-        if matches!(self.pending, Some(PendingQuestion::Wish { .. })) {
+        if matches!(self.pending, Some(PendingQuestion::Wish(_))) {
             events.extend(self.answer_wish(Reply::Text(wish)));
         }
         events

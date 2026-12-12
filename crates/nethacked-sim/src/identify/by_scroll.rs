@@ -1,30 +1,15 @@
 //! The scroll of identify (C `read.c` `seffect_identify`) and the menu that
 //! asks which objects to identify (`invent.c` `menu_identify`).
 
-use nethacked_arena::{ItemId, ItemRecord};
-use nethacked_core::Reply;
-use nethacked_data::object_tables::DEF_INV_ORDER;
+use nethacked_arena::ItemRecord;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_types::Buc;
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::question::{PendingQuestion, QuestionRow};
+use crate::question::Identifying;
 use crate::world::{say, SimulationWorld};
-
-/// C `menu_identify`'s `tryct`.
-const TRYCT: u8 = 5;
-
-/// C `menu_identify`'s loop between two menus.
-struct Identifying {
-    /// C `id_limit`: how many objects are left to identify.
-    id_limit: u32,
-    /// C `!first`: some are identified already.
-    next: bool,
-    /// The empty choices so far, C `5 - tryct`.
-    tries: u8,
-}
 
 impl SimulationWorld {
     /// The effect of `sobj`, a scroll of identify the engine has used up.
@@ -78,106 +63,4 @@ impl SimulationWorld {
             events,
         );
     }
-
-    /// The next menu of `menu_identify`'s loop, or its end: no eligible
-    /// items are left.
-    fn ask_identify(&mut self, now: Identifying, events: &mut Vec<GameEvent>) {
-        let rows = self.unidentified_rows();
-        if rows.is_empty() {
-            say(events, Messages::that_was_all(self.locale));
-            return;
-        }
-        self.pending = Some(PendingQuestion::Identify {
-            remaining: now.id_limit,
-            rows,
-            prompt: Messages::what_to_identify(now.next, self.locale).into(),
-            next: now.next,
-            tries: now.tries,
-            spent: 0,
-        });
-    }
-
-    /// The menu's rows: the objects not fully identified, by class in the
-    /// pack's order, and by letter in each class. Its names observe them.
-    // C: part of `query_objlist` (pickup.c)
-    fn unidentified_rows(&mut self) -> Vec<QuestionRow> {
-        // not modelled: the sortloot option (ROGUE-like orders, M8)
-        let mut pack = self.unidentified_pack();
-        self.sort_by_invlet(&mut pack);
-        let classes = DEF_INV_ORDER.iter().copied();
-        let sorted: Vec<ItemId> = classes
-            .flat_map(|class| {
-                let of_class = |id: &ItemId| self.arena.items[*id].class == class;
-                pack.iter().copied().filter(of_class).collect::<Vec<_>>()
-            })
-            .collect();
-        let row = |id| QuestionRow {
-            item: id,
-            letter: self.arena.items[id].obj.invlet,
-            text: self.doname_observe(id),
-        };
-        sorted.into_iter().map(row).collect()
-    }
-
-    /// The answer to `menu_identify`'s question: more picks than the limit
-    /// are cut to it, and they are identified in the order the player's
-    /// window gives them. An empty choice asks again, five times at most;
-    /// Escape ends it, and then the command that asked takes its time.
-    // C: invent.c menu_identify
-    pub(crate) fn answer_identify(&mut self, reply: Reply) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(PendingQuestion::Identify {
-            remaining,
-            rows,
-            next,
-            tries,
-            spent,
-            ..
-        }) = self.pending.take()
-        else {
-            return events;
-        };
-        if let Reply::Picks(picks) = reply {
-            let picked = picked_rows(&rows, &picks);
-            let mut now = Identifying {
-                id_limit: remaining,
-                next,
-                tries,
-            };
-            if picked.is_empty() {
-                now.tries += 1;
-                if now.tries < TRYCT {
-                    say(&mut events, Messages::choose_or_decline(self.locale));
-                    self.ask_identify(now, &mut events);
-                } else {
-                    say(&mut events, Messages::no_more_choosing(self.locale));
-                }
-            } else {
-                for id in picked.into_iter().take(remaining as usize) {
-                    self.identify(id, &mut events);
-                    now.id_limit -= 1;
-                }
-                now.next = true;
-                if now.id_limit > 0 {
-                    self.ask_identify(now, &mut events);
-                }
-            }
-        }
-        match &mut self.pending {
-            Some(PendingQuestion::Identify { spent: held, .. }) => *held = spent,
-            _ => self.scheduler.hero_act(spent),
-        }
-        events
-    }
-}
-
-/// The objects of the picked rows, each once. A count means nothing here.
-fn picked_rows(rows: &[QuestionRow], picks: &[(usize, u32)]) -> Vec<ItemId> {
-    let mut picked = Vec::new();
-    for row in picks.iter().filter_map(|(i, _)| rows.get(*i)) {
-        if !picked.contains(&row.item) {
-            picked.push(row.item);
-        }
-    }
-    picked
 }

@@ -115,7 +115,7 @@ impl SimulationWorld {
     }
 
     /// The hero's objects that are not fully identified, in pack order.
-    fn unidentified_pack(&self) -> Vec<ItemId> {
+    pub(crate) fn unidentified_pack(&self) -> Vec<ItemId> {
         let mut pack = self.invent();
         pack.retain(|id| self.not_fully_identified(*id));
         pack

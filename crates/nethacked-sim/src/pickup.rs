@@ -5,16 +5,15 @@ mod lift;
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::Reply;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::{Messages, WornPhrase};
 use nethacked_types::{Buc, ItemClass};
 
 use crate::events::GameEvent;
-use crate::question::PendingQuestion;
+use crate::question::{CallQuestion, LiftQuestion, PendingQuestion};
 use crate::world::{say, SimulationWorld};
-use lift::Lift;
+pub(crate) use lift::Lift;
 
 /// What came of one object: C `pickup_object`'s results, and the question that
 /// waits for an answer ([`PendingQuestion::Lift`]).
@@ -89,14 +88,16 @@ impl SimulationWorld {
                 Pickup::Nothing | Pickup::Taken => {}
                 Pickup::Stop => break, // can't continue
                 Pickup::Asked => {
-                    if let Some(PendingQuestion::Lift { rest, .. }) = &mut self.pending {
+                    if let Some(PendingQuestion::Lift(LiftQuestion { rest, .. })) =
+                        &mut self.pending
+                    {
                         *rest = picks.collect();
                     }
                     return;
                 }
             }
             // the type of what turned to dust is asked about before the next
-            if let Some(PendingQuestion::Call { rest, .. }) = &mut self.pending {
+            if let Some(PendingQuestion::Call(CallQuestion { rest, .. })) = &mut self.pending {
                 *rest = Some(picks.collect());
                 return;
             }
@@ -202,7 +203,7 @@ impl SimulationWorld {
 
     /// What C does with `lift_object`'s result: on, or not at all. The
     /// question waits in [`Self::pending`].
-    fn lift(&mut self, obj: ItemId, lift: Lift, events: &mut Vec<GameEvent>) -> Pickup {
+    pub(crate) fn lift(&mut self, obj: ItemId, lift: Lift, events: &mut Vec<GameEvent>) -> Pickup {
         match lift {
             Lift::Stop => {
                 self.not_lifted(obj);
@@ -213,12 +214,12 @@ impl SimulationWorld {
                 Pickup::Taken
             }
             Lift::Ask { count, prompt } => {
-                self.pending = Some(PendingQuestion::Lift {
+                self.pending = Some(PendingQuestion::Lift(LiftQuestion {
                     item: obj,
                     count,
                     prompt,
                     rest: Vec::new(),
-                });
+                }));
                 Pickup::Asked
             }
         }
@@ -226,57 +227,12 @@ impl SimulationWorld {
 
     /// A scroll of scare monster that stays on the floor is as good as new.
     // C: pickup.c lift_object
-    fn not_lifted(&mut self, obj: ItemId) {
+    pub(crate) fn not_lifted(&mut self, obj: ItemId) {
         let item = &self.arena.items[obj];
         let floor = matches!(item.location, ItemLocation::Floor(_));
         if floor && self.otyp(obj) == Some(K::SCR_SCARE_MONSTER) {
             self.arena.items[obj].enchantment = 0;
         }
-    }
-
-    /// The answer to [`PendingQuestion::Lift`]: `y` lifts it, `n` leaves it,
-    /// and both go on with the other picks; `q` ends the command.
-    // C: pickup.c lift_object, pickup_object
-    pub(crate) fn answer_lift(&mut self, reply: Reply, events: &mut Vec<GameEvent>) {
-        let Some(PendingQuestion::Lift {
-            item,
-            count,
-            prompt,
-            rest,
-        }) = self.pending.take()
-        else {
-            return;
-        };
-        let there = self.arena.items.get(item).is_some_and(|i| {
-            let hers = i.location == ItemLocation::CarriedBy(self.player_id);
-            !hers && (1..=i.quantity).contains(&count)
-        });
-        let res = match reply {
-            _ if !there => Pickup::Stop,
-            Reply::Yes => self.lift(item, Lift::Take(count), events),
-            Reply::No => {
-                self.not_lifted(item);
-                Pickup::Nothing
-            }
-            Reply::Quit => self.lift(item, Lift::Stop, events),
-            Reply::Text(_) | Reply::Picks(_) => {
-                // C yn_function waits for one of its answers
-                say(events, &prompt);
-                self.pending = Some(PendingQuestion::Lift {
-                    item,
-                    count,
-                    prompt,
-                    rest,
-                });
-                return;
-            }
-        };
-        let rest = if res == Pickup::Stop {
-            Vec::new()
-        } else {
-            rest
-        };
-        self.menu_pickup(rest, events);
     }
 
     /// `count` of `obj`, split off it when it is not all. A pile of loadstones
