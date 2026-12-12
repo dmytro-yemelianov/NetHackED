@@ -1,12 +1,13 @@
 //! C `o_init.c`: the per-game object state at game start (the shuffle of
-//! looks) and the discovery entry points. The bodies of the latter are the
-//! `ident` lane's (I2); until then they change nothing.
+//! looks) and the discoveries: which types the hero knows or has met.
 
 use nethacked_arena::ItemId;
-use nethacked_data::object_tables::{SHUFFLE_CLASSES, SHUFFLE_TYPES};
+use nethacked_data::object_tables::{JAPANESE_ITEMS, SHUFFLE_CLASSES, SHUFFLE_TYPES};
 use nethacked_data::{objclass, ItemKindId, ObjIdx};
 use nethacked_types::ItemClass;
 
+use crate::actions::equipment::resolve_item_def;
+use crate::attributes::Attr;
 use crate::world::SimulationWorld;
 
 /// `objects[].oc_dir` of a wand or spell (objclass.h:75).
@@ -55,6 +56,15 @@ pub(crate) fn obj_shuffle_range(otyp: ObjIdx) -> (ObjIdx, ObjIdx) {
     range
         .filter(|(lo, hi)| (*lo..=*hi).contains(&otyp))
         .unwrap_or((otyp, otyp))
+}
+
+/// C `Japanese_item_name(i, NULL)`: the name a Samurai gives the type.
+// C: objnam.c Japanese_item_name
+pub(crate) fn japanese_item_name(idx: ObjIdx) -> Option<&'static str> {
+    let mut items = JAPANESE_ITEMS.iter();
+    items
+        .find(|(kind, _)| kind.obj_index() == idx)
+        .map(|(_, name)| *name)
 }
 
 impl SimulationWorld {
@@ -168,24 +178,111 @@ impl SimulationWorld {
             .is_some_and(|look| look == descr)
     }
 
-    /// C `observe_object` (objnam.c): the hero sees the object, which may
-    /// discover its type. Not ported yet (I2).
-    // C: objnam.c observe_object
-    pub fn observe_object(&mut self, _id: ItemId) {}
+    /// C `Role_if` of a role that is not an engine role (`RoleId`) yet.
+    pub(crate) fn role_named(&self, role: &str) -> bool {
+        self.role_name.eq_ignore_ascii_case(role)
+    }
 
-    /// C `discover_object` (o_init.c): the type becomes known and/or
-    /// encountered, in the order of discovery. Not ported yet (I2).
+    /// The row of the type of `id` in `objects[]`.
+    pub(crate) fn obj_idx(&self, id: ItemId) -> Option<ObjIdx> {
+        let item = self.arena.items.get(id)?;
+        self.obj_index_of(resolve_item_def(item, &self.ruleset)?)
+    }
+
+    /// C `observe_object` (o_init.c:442): the hero sees the object, so its
+    /// description is known and its type encountered, but not its name.
+    // C: o_init.c observe_object
+    pub fn observe_object(&mut self, id: ItemId) {
+        if self.hallucination() {
+            return;
+        }
+        let Some(item) = self.arena.items.get_mut(id) else {
+            return;
+        };
+        item.obj.dknown = true;
+        if let Some(idx) = self.obj_idx(id) {
+            self.discover_object_at(idx, false, true, false);
+        }
+    }
+
+    /// C `discover_object` (o_init.c:454): the type becomes known and/or
+    /// encountered and joins its class's discoveries once. A name that
+    /// becomes known exercises Wisdom if the hero is credited.
     // C: o_init.c discover_object
     pub fn discover_object(
         &mut self,
-        _kind: ItemKindId,
-        _mark_as_known: bool,
-        _mark_as_encountered: bool,
-        _credit_hero: bool,
+        kind: ItemKindId,
+        mark_as_known: bool,
+        mark_as_encountered: bool,
+        credit_hero: bool,
     ) {
+        let idx = kind.obj_index();
+        self.discover_object_at(idx, mark_as_known, mark_as_encountered, credit_hero);
     }
 
-    /// C `makeknown(otyp)`: `discover_object(otyp, TRUE, TRUE)`. Not ported yet (I3).
-    // C: o_init.c makeknown
-    pub fn makeknown(&mut self, _kind: ItemKindId) {}
+    /// [`Self::discover_object`] of the object at C index `idx`.
+    // C: o_init.c discover_object
+    pub fn discover_object_at(
+        &mut self,
+        idx: ObjIdx,
+        mark_as_known: bool,
+        mark_as_encountered: bool,
+        credit_hero: bool,
+    ) {
+        let learns = !self.oc_name_known_at(idx) && mark_as_known;
+        let meets = !self.oc_encountered_at(idx) && mark_as_encountered;
+        let samurai = self.role_named("Samurai") && japanese_item_name(idx).is_some();
+        if !(learns || meets || samurai) {
+            return;
+        }
+        let class = self.objects.row(idx).class;
+        if !self.disco(class).contains(&idx) {
+            let mut disco = self.disco(class).to_vec();
+            disco.push(idx);
+            self.set_disco(class, disco);
+        }
+        if mark_as_encountered {
+            self.set_oc_encountered_at(idx, true);
+        }
+        if learns {
+            self.set_oc_name_known_at(idx, true);
+            if credit_hero {
+                // Wisdom has no line to say
+                self.exercise(Attr::Wis, true, &mut Vec::new());
+            }
+            // not modelled: gem_learned, the price of unpaid gems (M5)
+        }
+    }
+
+    /// C `makeknown(otyp)` (hack.h:1530): `discover_object` with every flag set.
+    // C: hack.h makeknown
+    pub fn makeknown(&mut self, kind: ItemKindId) {
+        self.discover_object(kind, true, true, true);
+    }
+
+    /// C `undiscover_object` (o_init.c:498): a type that lost its given name
+    /// leaves the discoveries unless it is known or was encountered.
+    // C: o_init.c undiscover_object
+    pub fn undiscover_object(&mut self, idx: ObjIdx) {
+        if self.oc_name_known_at(idx) || self.oc_encountered_at(idx) {
+            return;
+        }
+        let class = self.objects.row(idx).class;
+        let mut disco = self.disco(class).to_vec();
+        disco.retain(|i| *i != idx);
+        self.set_disco(class, disco);
+        // not modelled: gem_learned (M5)
+    }
+
+    /// C `interesting_to_discover` (o_init.c:526): whether the discoveries
+    /// list shows the type.
+    // C: o_init.c interesting_to_discover
+    pub fn interesting_to_discover(&self, idx: ObjIdx) -> bool {
+        if self.role_named("Samurai") && japanese_item_name(idx).is_some() {
+            return true;
+        }
+        self.oc_uname_at(idx).is_some()
+            || ((self.oc_name_known_at(idx) || self.oc_encountered_at(idx))
+                && self.oc_descr_at(idx).is_some())
+    }
 }
