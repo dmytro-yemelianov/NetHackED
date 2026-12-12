@@ -1022,14 +1022,30 @@ For every task below:
 - [ ] After D1: the discoveries rows reach MCP, JSON-RPC, GraphQL and wasm with their number (never the `ObjIdx`), so that `rename_discovery` can be called.
 - [ ] Tests: `look_unknown_names.rs` also walks the GraphQL rows, the wasm rows, the disclosure and the dump log; a golden JSON fixture moves only in the name fields, and each change is listed.
 
-### Task T1 · W1: The lists on screen (Sonnet, lanes `terminal` and `browser`, after A1 and A3)
+### Task T1: The lists in the terminal (Sonnet, lane `terminal`, after A1 and A3)
 
-**Files:** `crates/nethacked-tui/src/`; `web/play/`, `web/js/`, `web/css/`.
+**Files:** `crates/nethacked-tui/src/`, `crates/nethacked-tui/tests/`.
 
-- [ ] Draw menus with headings, blank rows and `auto` letters; page a menu that is longer than the screen with C's keys (`>`, `<`, `^`, `|`) and its "(1 of 2)"; letters of `auto` rows start again on each page. A count typed before a letter goes into the pick.
-- [ ] `i`, `I`, `\`, the backtick, `C`, `#name`, `#adjust`, `,` and `d` with a count run to their end in both frontends, in both languages.
+- [ ] Draw `PromptKind::Menu` with headings, blank rows and plain lines. A row with `keys` empty and `heading` false is a plain line and cannot be picked. A row with `auto` gets its letter from the window (`a` to `z`, `A` to `Z`), and the letters start again on each page; any other row shows the first character of `keys`, and each character of `keys` picks it. `MenuMode::None` picks nothing: any key closes it.
+- [ ] A menu or window longer than the screen has pages, with C's keys (`>`, `<`, `^`, `|`, space and Enter as in wintty.c `process_menu_window`) and its "(1 of 2)". Every key of that function that the engine's menus can use works; one that is left out is named in the report with its C line.
+- [ ] A count typed before a row's letter goes into the pick: `Answer::MenuCounts(Vec<(row, count)>)`, 0 for the whole stack, in menu order. Closing a menu without a pick (`Answer::Menu(vec![])`) and escape (`Answer::Cancel`) are two answers: in the order menu the first goes on and the second ends the command.
+- [ ] `YesNo` with empty `choices` (the letter of `#adjust`): any key answers, its case is kept, and no `[]` is drawn. A text prompt sends the line as typed, untrimmed: an empty line changes nothing, spaces take a name away. `Page` windows close on any key.
+- [ ] `i`, `I`, `\`, the backtick, `C`, `#name`, `#adjust`, `,`, `d` with a count, the scroll of identify and the wish run to their end, in English and in Ukrainian. One test for each, at the client's own level, on a state made by `stage`.
 - [ ] The help lists the keys as A0 bound them.
-- [ ] Live check in a terminal (tmux) and in a browser at 390 and 1280 pixels, with states made by `stage`: an unknown look, a known curse state, known charges, a stack, a pile of more than one page. Screenshots to the report.
+- [ ] Live check in tmux at 80x24 and at 120x40, with states made by `stage`: an unknown look, a known curse state, known charges, a stack, a pile of more than one page. The screens as text go to the report.
+
+### Task W1: The lists in the browser (Sonnet, lane `browser`, after A1 and A3)
+
+**Files:** `web/play/`, `web/js/`, `web/css/`, `crates/nethacked-wasm/src/` only where a prompt does not reach the page. A rule that both frontends need (the letters of a page, the count before a letter) has one home in Rust that wasm exposes, or the page's own tested module when it is drawing only.
+
+- [ ] Draw `PromptKind::Menu` with headings, blank rows and plain lines. A row with `keys` empty and `heading` false is a plain line and cannot be picked. A row with `auto` gets its letter from the window (`a` to `z`, `A` to `Z`), and the letters start again on each page; any other row shows the first character of `keys`, and each character of `keys` picks it. `MenuMode::None` picks nothing: any key closes it.
+- [ ] A menu or window longer than the screen has pages, with C's keys (`>`, `<`, `^`, `|`, space and Enter as in wintty.c `process_menu_window`) and its "(1 of 2)". Every key of that function that the engine's menus can use works; one that is left out is named in the report with its C line.
+- [ ] A count typed before a row's letter goes into the pick: `Answer::MenuCounts(Vec<(row, count)>)`, 0 for the whole stack, in menu order. Closing a menu without a pick (`Answer::Menu(vec![])`) and escape (`Answer::Cancel`) are two answers: in the order menu the first goes on and the second ends the command.
+- [ ] `YesNo` with empty `choices` (the letter of `#adjust`): any key answers, its case is kept, and no `[]` is drawn. A text prompt sends the line as typed, untrimmed: an empty line changes nothing, spaces take a name away. `Page` windows close on any key.
+- [ ] `i`, `I`, `\`, the backtick, `C`, `#name`, `#adjust`, `,`, `d` with a count, the scroll of identify and the wish run to their end, in English and in Ukrainian. One test for each, at the client's own level, on a state made by `stage`.
+- [ ] The help lists the keys as A0 bound them.
+- [ ] On a phone a row is picked by a tap, a page is turned by a button, and a count can be typed without a keyboard.
+- [ ] Live check in a browser at 390 and 1280 pixels with the states of T1. Screenshots go to the report's folder.
 
 ### Task Y1: Ukrainian words for the looks (Sonnet, lane `stacks`, after N2)
 
