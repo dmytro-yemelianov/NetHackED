@@ -200,7 +200,7 @@ pub(super) fn killed<E>(
         actors.actor(player)?.as_ref(),
         clock.turn()?,
         session.branch,
-        session.depth,
+        session.level_difficulty,
         false,
     );
     let gone = actors.genocide_filter()?;

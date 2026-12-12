@@ -10,7 +10,7 @@ pub(super) fn birth_context(
     player: Option<&ActorRecord>,
     turn: u64,
     branch: BranchId,
-    depth: usize,
+    level_difficulty: i32,
     in_mklev: bool,
 ) -> (
     nethacked_data::containers::ContainerContext,
@@ -21,13 +21,13 @@ pub(super) fn birth_context(
     (
         nethacked_data::containers::ContainerContext {
             hero_level,
-            level_difficulty: depth.min(u32::MAX as usize) as u32,
+            level_difficulty: level_difficulty as u32,
             moves: turn,
             in_mklev,
         },
         MonsterGenContext {
             hero_level: hero_level.min(i32::MAX as u32) as i32,
-            level_difficulty: depth.min(i32::MAX as usize) as i32,
+            level_difficulty,
             in_hell: branch == BranchId::Gehennom,
             align: if branch == BranchId::GnomishMines {
                 DungeonAlign::Lawful
@@ -229,8 +229,6 @@ fn insert<E>(
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn try_spawn_at<E>(
     coord: Coord,
-    branch: BranchId,
-    depth: usize,
     player: ActorId,
     objects: &impl TryObjectFacts<E>,
     actors: &mut impl TryActors<E>,
@@ -246,8 +244,8 @@ pub(crate) fn try_spawn_at<E>(
     let (birth, context) = birth_context(
         actors.actor(player)?.as_ref(),
         clock.turn()?,
-        branch,
-        depth,
+        session.branch,
+        session.level_difficulty,
         true,
     );
     let mut selected = None;
@@ -266,7 +264,14 @@ pub(crate) fn try_spawn_at<E>(
         };
         if attempt == 50
             || goodpos(
-                coord, def, true, branch, objects, actors, geography, session,
+                coord,
+                def,
+                true,
+                session.branch,
+                objects,
+                actors,
+                geography,
+                session,
             )?
         {
             selected = Some(def);
@@ -279,7 +284,7 @@ pub(crate) fn try_spawn_at<E>(
     Ok(Some(insert(
         selected,
         coord,
-        branch,
+        session.branch,
         (birth.level_difficulty, birth.hero_level),
         player,
         objects,
@@ -325,7 +330,7 @@ fn expand<E>(
         actors.actor(player)?.as_ref(),
         clock.turn()?,
         session.branch,
-        session.depth,
+        session.level_difficulty,
         true,
     );
     for _ in 0..count {
@@ -407,17 +412,7 @@ pub(crate) fn try_create_by_hero<E>(
         let origin = actor.coord;
         if let Some(coord) = adjacent(origin, original, objects, actors, geography, rng, session)? {
             if let Some(leader) = try_spawn_at(
-                coord,
-                session.branch,
-                session.depth,
-                player,
-                objects,
-                actors,
-                geography,
-                hero,
-                clock,
-                rng,
-                session,
+                coord, player, objects, actors, geography, hero, clock, rng, session,
             )? {
                 made.push(leader);
                 expand(
@@ -432,8 +427,6 @@ pub(crate) fn try_create_by_hero<E>(
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn spawn_at(
     coord: Coord,
-    branch: BranchId,
-    depth: usize,
     player: ActorId,
     objects: &impl ObjectFacts,
     actors: &mut impl Actors,
@@ -449,8 +442,6 @@ pub(crate) fn spawn_at(
     let mut clock = clock;
     match try_spawn_at(
         coord,
-        branch,
-        depth,
         player,
         &InfalliblePort(&mut objects),
         &mut InfalliblePort(actors),

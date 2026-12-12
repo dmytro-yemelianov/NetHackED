@@ -46,7 +46,9 @@ pub use artifacts_wands::{
 };
 pub use ast::{ActionAst, Direction, EffectAst, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
-pub use branch::{branch_entrance_depth, branch_max_depth, enter_branch, exit_branch};
+pub use branch::{
+    branch_entrance_depth, branch_max_depth, builds_up, enter_branch, exit_branch, level_depth,
+};
 pub use buc::{dip_water, uncurse, Buc, WaterType};
 pub use combat::{
     ac_value, attack_hits, calculate_damage, dmgval, hero_damage_after_ac, is_melee_attack,

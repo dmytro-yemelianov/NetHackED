@@ -7,6 +7,7 @@ pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
+mod difficulty;
 pub mod eat;
 pub mod end;
 pub mod events;

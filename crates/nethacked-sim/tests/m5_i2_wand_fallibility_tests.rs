@@ -611,6 +611,7 @@ impl Fixture {
             locale,
             branch: BranchId::DungeonsOfDoom,
             depth: 4,
+            level_difficulty: 4,
             hero_blind: false,
         };
         wand::try_zap(
