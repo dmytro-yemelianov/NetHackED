@@ -84,9 +84,10 @@ fn released_suit_start_progress_finish_and_remove_cost_three_world_turns() {
     assert_eq!(sim.compute_hero_ac(), 8);
     assert_eq!(sim.worn_in(ArmorSlot::Suit), Some(suit));
     assert_eq!(sim.dressing().unwrap().turns_left, 2);
-    // All commands during negative multi consume waiting time, never execute.
+    // A wait during negative multi is one of its turns (a command given
+    // then waits for the delay to end: C reads none while multi < 0).
     let coord = sim.hero_coord();
-    let progress = sim.step_player_action(ActionAst::Drop(index(&sim, suit)));
+    let progress = sim.step_player_action(ActionAst::Wait);
     assert!(!finished(&progress));
     assert_eq!(sim.hero_coord(), coord);
     assert_eq!(

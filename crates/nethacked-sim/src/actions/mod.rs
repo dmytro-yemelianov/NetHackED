@@ -33,8 +33,9 @@ impl SimulationWorld {
     /// with `moveloop.multi` set to its count) runs here a move at a time
     /// until it ends or is interrupted.
     pub fn step_player_action(&mut self, action: ActionAst) -> Vec<GameEvent> {
+        let mut events = self.finish_armor_delay(&action);
         self.begin_command(&action);
-        let mut events = self.act(action);
+        events.extend(self.act(action));
         self.run_occupation(&mut events);
         events
     }
@@ -237,11 +238,10 @@ impl SimulationWorld {
     ) {
         let spent_time = self.scheduler.hero_energy != energy_before && self.ending.game.is_none();
 
-        // Hero AC is derived state (C `find_ac`, `do_wear.c:2473-2507`): refresh it
-        // once after any action so monster attacks this turn see the current worn
-        // armor, enchantment and divine protection.
+        // C find_ac is a once-per-player-input thing (allmain.c:453), after
+        // the monsters' turns: the attacks that follow this action still
+        // see the old armor class.
         self.reconcile_worn();
-        self.recompute_hero_ac();
 
         // Process monster actions and turn scheduler ticks
         // C u.umoved reflects actual walking, including a peaceful swap, rather
@@ -264,10 +264,9 @@ impl SimulationWorld {
             self.tick_luck_decay();
         }
 
-        // Monster turns can also change worn armor (theft, erosion); refresh again
-        // so `ActorRecord::ac` is never stale between steps.
+        // C allmain.c moveloop_core: find_ac before the next command.
         self.reconcile_worn();
-        self.recompute_hero_ac();
+        self.find_ac();
 
         self.record_events(events);
     }

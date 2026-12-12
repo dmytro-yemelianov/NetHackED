@@ -78,14 +78,18 @@ impl SimulationWorld {
         };
         // not modelled: uarm->known and update_inventory (M4)
         self.dragon_armor_handling(Some(uarm), true, true, events);
-        // not modelled: artifact_light, an artifact suit that shines (M7)
+        // C: do_wear.c Armor_on, artifact_light: worn gold dragon scales or
+        // scale mail (plain armor, artifact.c treats it as one) begin_burn
+        // and "Your <it> begins to shine <how>!". Not modelled: the engine has
+        // no light sources (light.c begin_burn, M7).
     }
 
     /// C `Armor_off`.
     // C: do_wear.c Armor_off
     pub(crate) fn armor_off(&mut self, events: &mut Vec<GameEvent>) {
         let otmp = self.worn.uarm;
-        // not modelled: was_arti_light, end_burn (M7)
+        // C: do_wear.c Armor_off, was_arti_light: end_burn and "The <it>
+        // stops shining." Not modelled: no light sources (light.c, M7).
         self.worn.takeoff.mask &= !WornMask::W_ARM.bits();
         self.setworn(None, WornMask::W_ARM);
         self.worn.takeoff.cancelled_don = false;

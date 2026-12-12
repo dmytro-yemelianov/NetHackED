@@ -131,6 +131,12 @@ pub fn item_skill_id(id: ItemKindId) -> Option<(Skill, bool)> {
     ITEM_SKILL_IDS[id.index()]
 }
 
+/// C `OBJ_DESCR(objects[id])`, the unidentified look, as objects.h gives it
+/// (o_init's shuffle of the random looks is not modelled, M4).
+pub fn item_descr(id: ItemKindId) -> Option<&'static str> {
+    ITEM_DESCRS[id.index()]
+}
+
 /// Look up a static archetype by its catalog name.
 pub fn item_archetype_by_name(name: &str) -> Option<&'static ItemArchetype> {
     ITEM_CATALOG

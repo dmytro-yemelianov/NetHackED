@@ -229,7 +229,7 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    9_457_895_569_065_079_207,
+    3_201_965_155_569_106_586,
     13_342_495_840_421_225_146,
     11_587_894_484_842_730_208,
 ];

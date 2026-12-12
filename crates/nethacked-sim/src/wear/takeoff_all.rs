@@ -35,11 +35,11 @@ impl SimulationWorld {
     /// it is an occupation).
     // C: do_wear.c doddoremarm, menu_remarm
     pub(crate) fn doddoremarm(&mut self, picked: &[ItemId], events: &mut Vec<GameEvent>) {
-        let t = &self.worn.takeoff;
-        if t.what != 0 || t.mask != 0 {
+        if self.takeoff_under_way() {
+            let disarming = self.worn.takeoff.disarming;
             say(
                 events,
-                &Messages::taking_off_all("continue", t.disarming, self.locale),
+                &Messages::taking_off_all("continue", disarming, self.locale),
             );
             self.moveloop.occupation = Some(self.taking_off());
             return;
@@ -63,6 +63,15 @@ impl SimulationWorld {
             self.worn.takeoff.disarming = mask & !WornMask::W_WEAPONS.bits() == 0;
             self.take_off_step(events);
         }
+    }
+
+    /// C `context.takeoff.what || context.takeoff.mask`: an `A` list was
+    /// stopped part way, so the next `A` says "You continue disrobing."
+    /// (or "disarming") and asks nothing.
+    // C: do_wear.c doddoremarm
+    pub fn takeoff_under_way(&self) -> bool {
+        let t = &self.worn.takeoff;
+        t.what != 0 || t.mask != 0
     }
 
     /// C `set_occupation(take_off, disrobing, 0)`'s occupation.

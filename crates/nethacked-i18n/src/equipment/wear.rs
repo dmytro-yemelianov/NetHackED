@@ -235,7 +235,7 @@ impl Messages {
                     "зняти"
                 };
                 format!(
-                    "Ви не можете {verb} {}, щоб зняти {what}.",
+                    "Ви не можете {verb} {}, щоб зняти: {what}.",
                     wear_word_uk(noun)
                 )
             }
@@ -269,7 +269,7 @@ impl Messages {
     pub fn were_wearing(what: &str, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You were wearing {what}."),
-            Locale::Uk => format!("Ви носили {what}."),
+            Locale::Uk => format!("Ви носили: {what}."),
         }
     }
 
@@ -279,8 +279,8 @@ impl Messages {
         match (locale, towel) {
             (Locale::En, false) => format!("You are now wearing {what}."),
             (Locale::En, true) => format!("You are now wearing {what} around your head."),
-            (Locale::Uk, false) => format!("Тепер ви носите {what}."),
-            (Locale::Uk, true) => format!("Тепер ви носите {what} на голові."),
+            (Locale::Uk, false) => format!("Тепер ви носите: {what}."),
+            (Locale::Uk, true) => format!("Тепер ви носите на голові: {what}."),
         }
     }
 
@@ -296,6 +296,22 @@ impl Messages {
             (Locale::En, false) => " (on right hand)",
             (Locale::Uk, true) => " (на лівій руці)",
             (Locale::Uk, false) => " (на правій руці)",
+        }
+    }
+
+    /// C `doname`'s suffix of armor being taken off: " (being doffed)".
+    pub fn being_doffed(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => " (being doffed)",
+            Locale::Uk => " (знімається)",
+        }
+    }
+
+    /// C `doname`'s suffix of armor being put on: " (being donned)".
+    pub fn being_donned(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => " (being donned)",
+            Locale::Uk => " (вдягається)",
         }
     }
 

@@ -263,3 +263,17 @@ fn evaporated_gauntlets_of_dexterity_take_their_bonus() {
     }
     assert!(evaporated, "no seed evaporated the +5 gauntlets");
 }
+
+#[test]
+fn a_stolen_wielded_weapon_keeps_its_slot_in_the_line() {
+    // C worn_item_removal: doname keeps " (weapon in right hand)"; only
+    // " (being worn)" and the alternate weapon's phrase are cut
+    let mut w = naked();
+    let sword = carry(&mut w, K::LONG_SWORD, 0);
+    w.step_player_action(ActionAst::Wield(index(&w, sword)));
+    let got = robbed(&mut w, sword);
+    assert_eq!(
+        got[0],
+        "The wood nymph disarms your long sword (weapon in right hand)."
+    );
+}

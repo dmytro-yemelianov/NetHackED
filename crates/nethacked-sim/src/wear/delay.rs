@@ -6,6 +6,7 @@
 //! remove_worn_item.
 
 use nethacked_arena::ItemId;
+use nethacked_core::ActionAst;
 use nethacked_data::WornMask;
 use nethacked_i18n::Messages;
 
@@ -33,6 +34,29 @@ impl SimulationWorld {
         };
         self.nomul_helpless(delay, msg, why);
         self.moveloop.usleep = false;
+    }
+
+    /// C reads no command while the armor's delay runs (`nomul(-delay)`,
+    /// "dressing up" or "disrobing"): a command given meanwhile waits until
+    /// the delay's turns have passed. A wait is one of those turns.
+    // C: allmain.c moveloop_core
+    pub(crate) fn finish_armor_delay(&mut self, action: &ActionAst) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        // a Pay refused outright (a deferred settlement, see `act`) is no command
+        let refused = matches!(action, ActionAst::Pay) && self.billing_settlement_deferred();
+        if matches!(action, ActionAst::Wait) || refused {
+            return events;
+        }
+        let dressing = |w: &Self| {
+            let why = w.moveloop.multi_reason;
+            w.worn.dressing.is_some()
+                && w.hero_helpless()
+                && matches!(why, Some(MultiReason::DressingUp | MultiReason::Disrobing))
+        };
+        while dressing(self) && self.hero_in_play() {
+            events.extend(self.act(ActionAst::Wait));
+        }
+        events
     }
 
     /// C `cancel_don`'s `gm.multi = 0` and `gn.nomovemsg = 0`, which
@@ -84,7 +108,7 @@ impl SimulationWorld {
         } else {
             self.slot_off(slot, events);
         }
-        self.find_ac();
+        // not here: C find_ac waits for the next player input (allmain.c)
     }
 
     /// Kept for the turn loop's call after [`Self::advance_multi`], which now
