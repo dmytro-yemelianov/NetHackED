@@ -287,6 +287,27 @@ fn adjust_asks_what_the_trace_asks() {
     assert!(asks.eq(&got), "{got:?}");
 }
 
+/// A troll's corpse does not merge with another, so a part of the stack is not
+/// offered the letter it came from.
+// C: invent.c doorganize_core, mergable:4443
+#[test]
+fn a_part_of_the_trolls_corpses_is_not_offered_their_letter() {
+    for (species, letters) in [("TROLL", "c-zA-Z"), ("NEWT", "ac-zA-Z")] {
+        let mut w = hero();
+        for (kind, letter) in [(K::CORPSE, 'a'), (K::ARROW, 'b')] {
+            let id = carry(&mut w, 2, kind);
+            w.arena.items[id].obj.invlet = letter;
+            if kind == K::CORPSE {
+                let species = CorpseSpecies::Vanilla(species.into());
+                w.arena.items[id].corpse_species = Some(species);
+            }
+        }
+        let got = ask(session(w).command(Command::Adjust, &[Answer::ItemCount('a', 1)]));
+        let want = format!("Split 1 to what [{letters}] (? see used letters)?");
+        assert_eq!(got.text, want, "{species}");
+    }
+}
+
 /// The prompt, or the last lines, as the trace shows them one by one.
 fn lines_of(reply: Reply) -> Vec<Shown> {
     match reply {
