@@ -68,6 +68,12 @@
 //! room loot alone 79. Logs: 8 of 9 roles (not the Rogue) and combat: 1147 of
 //! 1149 fights, all by the kit: they stay on level 1, which has no room loot.
 //! Reverting u_init.rs and stairs.rs to G2 restores all 16.
+//! Bestiary combat was rebaselined on 2026-12-12 for the repair of review GR1
+//! (no line shows the true name of an unknown object): 15 of 1149 fights, each
+//! in one line and in no result. 13 are thefts, now C steal's "She stole a +1
+//! spear." and "The monkey stole ..." (Valkyrie 5, Wizard 4, Rogue 4); 2 are
+//! the Valkyrie's liches that curse the pack, now sit.c rndcurse's two lines.
+//! Runs and logs are unchanged.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -235,9 +241,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    555_056_505_428_245_305,
-    5_883_875_556_880_986_224,
-    14_755_896_422_686_208_081,
+    2_966_164_991_149_718_914,
+    1_006_664_434_089_537_003,
+    17_532_503_725_615_162_799,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
