@@ -83,7 +83,7 @@ impl SimulationWorld {
         let left = self.take_leftover(id);
         let oeaten = left.unwrap_or(base);
         self.corpse_prefix(item, events);
-        if left.is_none() && !is_corpse(item) {
+        if left.is_none() && !self.is_corpse(item) {
             self.fprefx(item, events);
         }
         let reqtime = if base == 0 {
@@ -118,8 +118,6 @@ impl SimulationWorld {
         }
         match self.ruleset.item(&item.name) {
             Some(def) if def.nutrition > 0 => (def.oc_delay, def.nutrition),
-            _ if item.name.contains("ration") => (1, 800),
-            _ if item.name.contains("apple") => (1, 50),
             _ => (1, 400),
         }
     }
@@ -251,11 +249,11 @@ impl SimulationWorld {
     // C: eat.c adj_victual_nutrition
     fn adj_victual_nutrition(&self) -> i32 {
         let mut nut = -self.moveloop.victual.nmod;
-        let name = self.victual_item().map_or("", |it| it.name.as_str());
-        match (name, self.hero_race) {
-            ("lembas wafer", RaceId::Elf) => nut += (nut + 2) / 4,
-            ("lembas wafer", RaceId::Orc) => nut -= (nut + 2) / 4,
-            ("cram ration", RaceId::Dwarf) => nut += (nut + 3) / 6,
+        let kind = self.victual_item().and_then(|it| self.otyp_of(it));
+        match (kind, self.hero_race) {
+            (Some(K::LEMBAS_WAFER), RaceId::Elf) => nut += (nut + 2) / 4,
+            (Some(K::LEMBAS_WAFER), RaceId::Orc) => nut -= (nut + 2) / 4,
+            (Some(K::CRAM_RATION), RaceId::Dwarf) => nut += (nut + 3) / 6,
             _ => {}
         }
         nut.max(1)
@@ -362,20 +360,26 @@ impl SimulationWorld {
         let hallu = self.hero.afflictions.transient.hallucinating > 0;
         let cursed = item.buc == Buc::Cursed;
         let sleep_res = self.sleep_resistance();
-        let line = match item.name.as_str() {
-            "food ration" => {
+        let line = match self.otyp_of(item) {
+            Some(K::FOOD_RATION) => {
                 let line = Messages::food_ration_line(self.player_nutrition, hallu, self.locale);
                 line.map(str::to_string)
             }
-            "egg" | "tripe ration" | "slime mold" => None,
-            "apple" if cursed && !sleep_res => None,
-            "apple" | "pear" => {
+            Some(K::EGG | K::TRIPE_RATION | K::SLIME_MOLD) => None,
+            Some(K::APPLE) if cursed && !sleep_res => None,
+            Some(K::APPLE | K::PEAR) => {
                 let roll = if hallu { Some(self.rnd(100)) } else { None };
                 Some(Messages::core_dumped(roll, self.locale))
             }
-            name => {
-                let bland = matches!(name, "cram ration" | "K-ration" | "C-ration");
-                Some(Messages::food_is(name, cursed, bland, hallu, self.locale))
+            kind => {
+                let bland = matches!(kind, Some(K::CRAM_RATION | K::K_RATION | K::C_RATION));
+                Some(Messages::food_is(
+                    &item.name,
+                    cursed,
+                    bland,
+                    hallu,
+                    self.locale,
+                ))
             }
         };
         if let Some(line) = line {
@@ -383,10 +387,21 @@ impl SimulationWorld {
         }
     }
 
+    /// C `otmp->otyp == CORPSE`; a record that carries a species or race is one too.
+    fn is_corpse(&self, item: &ItemRecord) -> bool {
+        item.is_corpse() || self.otyp_of(item) == Some(K::CORPSE)
+    }
+
+    /// C `corpsenm == PM_WRAITH` of a corpse (eat.c cpostfx).
+    fn is_wraith_corpse(&self, item: &ItemRecord) -> bool {
+        self.is_corpse(item)
+            && self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::WRAITH)
+    }
+
     /// The old Rust test for meat: the catalogue's material, else a corpse.
     fn is_meat(&self, item: &ItemRecord) -> bool {
         let def = self.ruleset.item(&item.name);
-        def.map_or(is_corpse(item), |i| i.is_meat())
+        def.map_or(self.is_corpse(item), |i| i.is_meat())
     }
 
     /// The meat conducts and a corpse's first lines (the old Rust law).
@@ -402,7 +417,7 @@ impl SimulationWorld {
         if nethacked_core::nutrition::is_corpse_tainted(item.corpse_age, item.rot_threshold) {
             say(events, "Ugh, this corpse is tainted!");
         }
-        if item.name.contains("lizard") {
+        if self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::LIZARD) {
             nethacked_core::afflictions::cure_petrification(&mut self.hero);
             say(events, "You eat the lizard corpse. You feel limber!");
         }
@@ -432,7 +447,7 @@ impl SimulationWorld {
                 "You feel a healthy warmth suffuse your body! You gained Poison Resistance!",
             );
         }
-        if is_wraith_corpse(item) {
+        if self.is_wraith_corpse(item) {
             self.pluslvl(false, events);
         }
     }
@@ -442,13 +457,4 @@ impl SimulationWorld {
 // C: hack.c rounddiv
 fn rounddiv(x: u32, y: u32) -> u32 {
     x / y + u32::from(2 * (x % y) >= y)
-}
-
-fn is_corpse(item: &ItemRecord) -> bool {
-    item.is_corpse() || item.name.contains("corpse")
-}
-
-fn is_wraith_corpse(item: &ItemRecord) -> bool {
-    let species = matches!(&item.corpse_species, Some(CorpseSpecies::Vanilla(s)) if s == "WRAITH");
-    item.class == ItemClass::Food && (species || item.name == "wraith corpse")
 }

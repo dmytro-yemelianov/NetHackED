@@ -66,12 +66,8 @@ impl SimulationWorld {
     /// for `some_armor`); shirts are not in the item catalog, so the visible-shirt case is
     /// never true.
     pub(crate) fn hero_dunce_or_tourist(&self) -> bool {
-        let dunce_cap = self.invent().into_iter().any(|id| {
-            self.arena
-                .items
-                .get(id)
-                .is_some_and(|it| it.name.eq_ignore_ascii_case("dunce cap"))
-        });
+        // C shk.c get_cost: `uarmh && uarmh->otyp == DUNCE_CAP`, worn, not carried
+        let dunce_cap = self.wears_dunce_cap();
         let ulevel = self
             .arena
             .actors
@@ -80,7 +76,7 @@ impl SimulationWorld {
             .unwrap_or(1);
         nethacked_core::dunce_or_tourist_surcharge(
             dunce_cap,
-            self.role_name == "Tourist",
+            self.role_is(nethacked_data::RoleId::Tourist),
             ulevel,
             false,
         )

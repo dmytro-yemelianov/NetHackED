@@ -81,12 +81,11 @@ fn damage_player_saturates_and_marks_death() {
 }
 
 fn genocide_scroll(sim: &mut SimulationWorld, buc: Buc) -> usize {
-    let mut scroll = create_item_record(
-        ItemKindId::SCR_IDENTIFY,
+    let scroll = create_item_record(
+        ItemKindId::SCR_GENOCIDE,
         ItemLocation::CarriedBy(sim.player_id),
         buc,
     );
-    scroll.name = "scroll of genocide".into();
     let id = sim.arena.spawn_item(scroll);
     sim.arena
         .items_carried_by(sim.player_id)

@@ -75,7 +75,9 @@ impl SimulationWorld {
     /// A boulder lying on the floor at `c`.
     pub(crate) fn floor_boulder_at(&self, c: Coord) -> Option<ItemId> {
         self.arena.items.iter().find_map(|(id, item)| {
-            (item.location == ItemLocation::Floor(c) && item.name == "boulder").then_some(id)
+            (item.location == ItemLocation::Floor(c)
+                && self.otyp_of(item) == Some(nethacked_data::ItemKindId::BOULDER))
+            .then_some(id)
         })
     }
 

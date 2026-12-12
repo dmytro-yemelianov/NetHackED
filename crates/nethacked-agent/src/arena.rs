@@ -543,12 +543,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
                     .arena
                     .items
                     .get(iid)
-                    .map(|it| {
-                        (it.name.contains("lamp")
-                            || it.name.contains("lantern")
-                            || it.name.contains("candle"))
-                            && !it.obj.lamplit
-                    })
+                    .map(|it| world.is_lightable(it) && !it.obj.lamplit)
                     .unwrap_or(false)
             }) {
                 return ActionAst::Apply(idx);

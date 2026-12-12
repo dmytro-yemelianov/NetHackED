@@ -15,7 +15,10 @@ use nethacked_types::{
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
-use crate::items::{get_item_archetype, ItemKindId, WandDir, ITEM_CATALOG};
+use crate::items::{get_item_archetype, ItemKindId, Material, WandDir, ITEM_CATALOG};
+
+/// C vision.h `MAX_RADIUS`: the largest light radius.
+const MAX_RADIUS: u32 = 15;
 use crate::monsters::{
     AiBehavior, CorpseThawPolicy, CorpseTimeoutPolicy, MonsterSize, MonsterSound, MonsterSpeciesId,
     BESTIARY,
@@ -345,29 +348,54 @@ impl ItemDef {
         }
     }
 
-    /// Returns whether consuming this item breaks vegetarian conduct (meat, corpse, tripe, etc.).
+    /// C `objects[].oc_material == FLESH` and not an egg: what eating breaks vegetarian conduct with
+    /// (eat.c:2999-3010 `start_eating`; a corpse is `FLESH` too). A pack item has no C kind and no material.
+    // C: eat.c doeat (case FLESH, otyp != EGG)
     pub fn is_meat(&self) -> bool {
-        let n = self.name.to_lowercase();
-        n.contains("corpse") || n.contains("tripe") || n.contains("meat")
+        self.material() == Material::Flesh && self.id != Some(ItemKindId::EGG)
     }
 
-    /// Returns whether this item is a light source (lamp, lantern, candle).
+    /// Whether `begin_burn` (timeout.c) can light this kind: the lamps, the candles, the candelabrum,
+    /// and a potion of oil.
+    // C: timeout.c begin_burn
     pub fn is_light_source(&self) -> bool {
-        let n = self.name.to_lowercase();
-        n.contains("lamp") || n.contains("lantern") || n.contains("candle")
+        use ItemKindId as K;
+        matches!(
+            self.id,
+            Some(
+                K::OIL_LAMP
+                    | K::MAGIC_LAMP
+                    | K::BRASS_LANTERN
+                    | K::TALLOW_CANDLE
+                    | K::WAX_CANDLE
+                    | K::CANDELABRUM_OF_INVOCATION
+                    | K::POT_OIL
+            )
+        )
     }
 
-    /// Returns the light emission radius of this light source.
-    pub fn light_radius(&self) -> u32 {
-        let n = self.name.to_lowercase();
-        if n.contains("lantern") {
-            3
-        } else if n.contains("candle") {
-            1
-        } else if n.contains("lamp") {
-            2
-        } else {
-            0
+    /// The radius `begin_burn` gives a lit object: 3, a potion of oil 1, candles and the candelabrum
+    /// `candle_light_range`. `quan` is the stack, `spe` the candelabrum's candles. 0 for a kind that
+    /// does not burn.
+    // C: timeout.c begin_burn, light.c candle_light_range
+    pub fn light_radius(&self, quan: u32, spe: i8) -> u32 {
+        use ItemKindId as K;
+        match self.id {
+            Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN) => 3,
+            Some(K::POT_OIL) => 1,
+            Some(K::CANDELABRUM_OF_INVOCATION) => match spe {
+                i8::MIN..=3 => 2,
+                4..=6 => 3,
+                _ => 4,
+            },
+            Some(K::TALLOW_CANDLE | K::WAX_CANDLE) => {
+                let mut radius = 1;
+                while radius * radius <= quan && radius < MAX_RADIUS {
+                    radius += 1;
+                }
+                radius
+            }
+            _ => 0,
         }
     }
 }

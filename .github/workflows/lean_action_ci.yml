@@ -25,6 +25,7 @@ jobs:
       - run: git fetch origin main --depth=1
       - run: python3 scripts/check-code-shape.py --base origin/main
       - run: python3 scripts/find-data-copies.py --check
+      - run: python3 scripts/find-name-tests.py --check
 
   clippy:
     name: clippy
@@ -102,4 +103,5 @@ jobs:
       - run: python3 scripts/tests/test_code_shape.py
       - run: python3 scripts/tests/test_hooks.py
       - run: python3 scripts/tests/test_find_data_copies.py
+      - run: python3 scripts/tests/test_find_name_tests.py
       - run: python3 scripts/tests/test_clean_targets.py

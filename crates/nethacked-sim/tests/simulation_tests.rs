@@ -520,13 +520,12 @@ fn put_in(
     })
 }
 
-fn carried_wand(sim: &mut SimulationWorld, name: &str, charges: i8) -> nethacked_arena::ItemId {
-    let mut rec = create_item_record(
-        ItemKindId::DAGGER,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Uncursed,
-    );
-    rec.name = name.to_string();
+fn carried_wand(
+    sim: &mut SimulationWorld,
+    kind: ItemKindId,
+    charges: i8,
+) -> nethacked_arena::ItemId {
+    let mut rec = create_item_record(kind, ItemLocation::CarriedBy(sim.player_id), Buc::Uncursed);
     rec.enchantment = charges;
     sim.arena.spawn_item(rec)
 }
@@ -539,12 +538,12 @@ fn test_boh_explodes_on_charged_cancellation_not_empty() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
-    let empty = carried_wand(&mut sim, "wand of cancellation", 0);
+    let empty = carried_wand(&mut sim, ItemKindId::WAN_CANCELLATION, 0);
     let events = put_in(&mut sim, empty, boh);
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("You put"))));
-    let charged = carried_wand(&mut sim, "wand of cancellation", 2);
+    let charged = carried_wand(&mut sim, ItemKindId::WAN_CANCELLATION, 2);
     let events = put_in(&mut sim, charged, boh);
     assert!(events
         .iter()
@@ -652,11 +651,10 @@ fn test_boh_explodes_on_charged_bag_of_tricks() {
         Buc::Uncursed,
     ));
     let mut rec = create_item_record(
-        ItemKindId::SACK,
+        ItemKindId::BAG_OF_TRICKS,
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     );
-    rec.name = "bag of tricks".into();
     rec.enchantment = 0;
     let empty = sim.arena.spawn_item(rec.clone());
     let events = put_in(&mut sim, empty, boh);
@@ -685,11 +683,10 @@ fn test_boh_explosion_leaves_no_orphaned_contents() {
         Buc::Uncursed,
     ));
     let mut rec = create_item_record(
-        ItemKindId::DAGGER,
+        ItemKindId::WAN_CANCELLATION,
         ItemLocation::InContainer(sack),
         Buc::Uncursed,
     );
-    rec.name = "wand of cancellation".into();
     rec.enchantment = 4;
     let wand = sim.arena.spawn_item(rec);
     let events = put_in(&mut sim, sack, boh);
@@ -1095,7 +1092,7 @@ fn test_nutrition_decay_and_eating() {
         proofed: false,
         location: ItemLocation::CarriedBy(sim.player_id),
         corpse_no_revive: false,
-        corpse_species: None,
+        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("GIANT_ANT".into())),
         is_ice_box: false,
         corpse_race: None,
         corpse_age: 0,
@@ -2277,7 +2274,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
         link: 0,
         definition: None,
         saved_monster_traits: None,
-        artifact_id: None,
+        artifact_id: Some("ART_EXCALIBUR".into()),
         name: "Excalibur".into(),
         class: ItemClass::Weapon,
         weight: 30,
@@ -2779,7 +2776,7 @@ fn test_shopkeeper_price_identification() {
 #[test]
 fn test_shop_buy_price_c_get_cost() {
     // Default CHA 10 (x4/3, shk.c:2963); a level-1 Tourist adds the x4/3 tourist surcharge
-    // (shk.c:2949); a carried dunce cap stands in for a worn one (shk.c:2947).
+    // (shk.c:2949); a dunce cap adds it only when worn (shk.c:2947 `uarmh`), not when carried.
     let mut sim = SimulationWorld::new_with_seed(42);
     let item = sim.arena.spawn_item(create_item_record(
         ItemKindId::LONG_SWORD,
@@ -2788,7 +2785,16 @@ fn test_shop_buy_price_c_get_cost() {
     ));
     sim.unpaid_items.push((item, 300));
     assert_eq!(sim.get_unpaid_cost(item), Some(400)); // BUC does not matter
-    sim.arena.items.get_mut(item).unwrap().name = "dunce cap".into();
+    let cap = sim.arena.spawn_item(create_item_record(
+        ItemKindId::DUNCE_CAP,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    ));
+    assert_eq!(sim.get_unpaid_cost(item), Some(400)); // carried, not worn
+    sim.setworn(
+        Some(cap),
+        nethacked_sim::worn::armor_mask(nethacked_core::ac::ArmorSlot::Helmet),
+    );
     assert_eq!(sim.get_unpaid_cost(item), Some(533)); // 300*16/9 = 533.3
 
     let config = CharacterConfig {
@@ -3924,7 +3930,7 @@ fn test_petrification_countdown_and_lizard_cure() {
         proofed: false,
         location: ItemLocation::CarriedBy(sim.player_id),
         corpse_no_revive: false,
-        corpse_species: None,
+        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("LIZARD".into())),
         is_ice_box: false,
         corpse_race: None,
         corpse_age: 0,
@@ -3946,6 +3952,40 @@ fn test_petrification_countdown_and_lizard_cure() {
     // Affliction cleared and hero survived
     assert!(sim.hero.afflictions.petrification.is_none());
     assert!(!sim.arena.actors.get(sim.player_id).unwrap().is_dead);
+}
+
+#[test]
+fn t22_the_corpse_is_known_by_its_species_not_its_name() {
+    // eat.c cprefx: PM_LIZARD cures stoning; the record's name is only text
+    use nethacked_sim::{ActionAst, SimulationWorld};
+    use nethacked_types::PetrificationState;
+    let mut sim = SimulationWorld::new_with_seed(2003);
+    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
+    let mut rec = create_item_record(
+        ItemKindId::CORPSE,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    );
+    rec.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla("LIZARD".into()));
+    rec.name = "the thing the cat left".into();
+    let id = sim.arena.spawn_item(rec);
+    let idx = sim.invent().iter().position(|&c| c == id).unwrap();
+    sim.step_player_action(ActionAst::Eat(idx));
+    assert!(sim.hero.afflictions.petrification.is_none());
+    // a corpse whose name only mentions a lizard is not one
+    let mut sim = SimulationWorld::new_with_seed(2004);
+    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
+    let mut rec = create_item_record(
+        ItemKindId::CORPSE,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    );
+    rec.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla("NEWT".into()));
+    rec.name = "lizard-green newt corpse".into();
+    let id = sim.arena.spawn_item(rec);
+    let idx = sim.invent().iter().position(|&c| c == id).unwrap();
+    sim.step_player_action(ActionAst::Eat(idx));
+    assert!(sim.hero.afflictions.petrification.is_some());
 }
 
 #[test]
@@ -5277,7 +5317,7 @@ fn test_kill_tame_pet_and_peaceful_monster() {
 
 /// X1c: a new light has `spe` 1 and `lamplit` 0 (mkobj.c:989-1009); lighting
 /// and extinguishing flip `lamplit` and never touch `enchantment`.
-// A candle's radius (1) equals bare-hand darkness vision, so it cannot widen it.
+// A lit candle's range is 2 (light.c candle_light_range, one candle): it widens the hero's sight in the dark.
 fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
     // C use_lamp
     let (on, off) = match word {
@@ -5334,6 +5374,37 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
 }
 
 #[test]
+fn t22_apply_asks_the_kind_not_the_name() {
+    // apply.c doapply switches on `otyp`; a record named otherwise is still a candle,
+    // and an item with "lamp" in its name that is no lamp is not one
+    let mut sim = SimulationWorld::new_with_seed(42);
+    let mk = |sim: &mut SimulationWorld, kind: ItemKindId, name: &str| {
+        let id = sim.arena.spawn_item(create_item_record(
+            kind,
+            ItemLocation::CarriedBy(sim.player_id),
+            Buc::Uncursed,
+        ));
+        sim.arena.items.get_mut(id).unwrap().name = name.to_string();
+        id
+    };
+    let candle = mk(&mut sim, ItemKindId::WAX_CANDLE, "ye olde light");
+    let apply = |sim: &mut SimulationWorld, id| {
+        let i = sim
+            .arena
+            .items_carried_by(sim.player_id)
+            .iter()
+            .position(|&c| c == id)
+            .unwrap();
+        sim.step_player_action(ActionAst::Apply(i))
+    };
+    let ev = apply(&mut sim, candle);
+    assert!(sim.arena.items[candle].obj.lamplit);
+    assert!(ev
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Your candle's flame burns brightly!")));
+}
+
+#[test]
 fn x1c_oil_lamp_is_born_dark_and_apply_toggles_lamplit() {
     light_toggles_lamplit(ItemKindId::OIL_LAMP, "lamp", true);
 }
@@ -5346,5 +5417,5 @@ fn x1c_lantern_and_magic_lamp_toggle_lamplit() {
 
 #[test]
 fn x1c_candle_is_born_dark_and_apply_toggles_lamplit() {
-    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "candle", false);
+    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "candle", true);
 }

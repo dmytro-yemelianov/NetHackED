@@ -2,11 +2,13 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
+use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_dungeon::trace_beam_path;
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::RngCore;
 
+use super::equipment::resolve_item_def;
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -67,8 +69,9 @@ impl SimulationWorld {
         let item_id = carried[item_index];
         let item = self.arena.items.get(item_id).cloned();
         if let Some(item) = item {
-            let is_magic = item.name.contains("magic lamp");
-            let is_oil = item.name.contains("oil lamp");
+            let kind = self.otyp_of(&item);
+            let is_magic = kind == Some(K::MAGIC_LAMP);
+            let is_oil = kind == Some(K::OIL_LAMP);
 
             if is_magic {
                 events.extend(self.rub_magic_lamp(item_id, item.buc));
@@ -91,14 +94,16 @@ impl SimulationWorld {
         if reagent_idx < carried.len() && target_idx < carried.len() && reagent_idx != target_idx {
             let reagent_id = carried[reagent_idx];
             let target_id = carried[target_idx];
-            let reagent_name = self.arena.items.get(reagent_id).map(|it| it.name.clone());
-            let target_name = self.arena.items.get(target_id).map(|it| it.name.clone());
+            let (reagent, target) = (self.otyp(reagent_id), self.otyp(target_id));
 
-            if let (Some(r_name), Some(t_name)) = (reagent_name, target_name) {
-                if let Some(result_name) =
-                    nethacked_core::enchantment::mix_alchemy(&r_name, &t_name)
+            if self.arena.items.get(reagent_id).is_some()
+                && self.arena.items.get(target_id).is_some()
+            {
+                if let Some(result) = nethacked_data::mix_alchemy(reagent, target)
+                    .and_then(|kind| self.ruleset.item_by_id(kind))
+                    .map(|def| def.name.clone())
                 {
-                    self.potions_mix(target_id, reagent_id, result_name, &mut events);
+                    self.potions_mix(target_id, reagent_id, &result, &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
                     say(&mut events, Messages::interesting(self.locale));
@@ -121,14 +126,20 @@ impl SimulationWorld {
             if let Some(item) = item {
                 if item.class == ItemClass::Potion {
                     self.useup(item_id); // C potion.c dodrink
-                    if item.name.contains("healing") {
+                    let kind = self.otyp_of(&item);
+                    // The old Rust law: every healing potion gives 10 HP (C potion.c
+                    // peffect_healing, extra_healing and full_healing are not ported)
+                    if matches!(
+                        kind,
+                        Some(K::POT_HEALING | K::POT_EXTRA_HEALING | K::POT_FULL_HEALING)
+                    ) {
                         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                             p.hp = (p.hp + 10).min(p.max_hp);
                         }
                         events.push(GameEvent::LogMessage {
                             text: "You quaff the potion. You feel much better!".into(),
                         });
-                    } else if item.name.contains("polymorph") {
+                    } else if kind == Some(K::POT_POLYMORPH) {
                         // Apply polymorph to self. Save the current (actor)
                         // HP as the base form first: it is restored on
                         // rehumanize (C polymon sets only u.mh, polyself.c:872).
@@ -150,7 +161,7 @@ impl SimulationWorld {
                         events.push(GameEvent::LogMessage {
                             text: "You feel a change coming over you... you polymorph!".into(),
                         });
-                    } else if item.name.contains("acid") {
+                    } else if kind == Some(K::POT_ACID) {
                         self.peffect_acid(item.buc, &mut events);
                     } else {
                         self.dopotion(&item, &mut events);
@@ -195,7 +206,8 @@ impl SimulationWorld {
                 }
                 if item.class == ItemClass::Scroll {
                     let mut known = self.doread_scroll(item_id, &item, &mut events); // C gk.known
-                    if item.name.contains("teleport") {
+                    let kind = self.otyp_of(&item);
+                    if kind == Some(K::SCR_TELEPORTATION) {
                         if self.level.rooms.len() > 1 {
                             self.learnscroll(&item);
                             let room_idx = (self.rng.next_u32() as usize) % self.level.rooms.len();
@@ -204,28 +216,39 @@ impl SimulationWorld {
                             self.u_on_newpos(new_c);
                             self.materializes(old_c, new_c, &mut events);
                         }
-                    } else if item.name.contains("curse") {
+                    } else if kind == Some(K::SCR_REMOVE_CURSE) {
                         self.seffect_remove_curse(&item, &mut events);
-                    } else if item.name.contains("enchant weapon") {
+                    } else if kind == Some(K::SCR_ENCHANT_WEAPON) {
                         self.seffect_enchant_weapon(&item, &mut events);
-                    } else if item.name.contains("identify") {
+                    } else if kind == Some(K::SCR_IDENTIFY) {
                         // the type is known after it: doread_learns adds nothing
                         self.seffect_identify(&item, &mut events);
-                    } else if item.name.contains("enchant armor") {
+                    } else if kind == Some(K::SCR_ENCHANT_ARMOR) {
                         // Carried armor stands in for C `some_armor` (no worn slots).
                         let armor = self.invent().into_iter().find_map(|id| {
                             self.arena
                                 .items
                                 .get(id)
                                 .filter(|it| it.class == ItemClass::Armor)
-                                .map(|it| (id, it.enchantment, it.name.clone()))
+                                .map(|it| (id, it.enchantment, it.clone()))
                         });
-                        if let Some((aid, spe, name)) = armor {
-                            // Item records carry no object kind: elven / oc_magic are
-                            // classified by name; the cornuthaum is special for Wizards.
-                            let special = nethacked_core::armor_is_elven(&name)
-                                || (self.role_name == "Wizard" && name == "cornuthaum");
-                            let magical = nethacked_core::armor_is_magical(&name);
+                        if let Some((aid, spe, armor_item)) = armor {
+                            // C read.c seffect_enchant_armor: is_elven_armor, or a Wizard's
+                            // cornuthaum; `oc_magic` of the kind
+                            let akind = self.otyp_of(&armor_item);
+                            let special = matches!(
+                                akind,
+                                Some(
+                                    K::ELVEN_LEATHER_HELM
+                                        | K::ELVEN_MITHRIL_COAT
+                                        | K::ELVEN_CLOAK
+                                        | K::ELVEN_SHIELD
+                                        | K::ELVEN_BOOTS
+                                )
+                            ) || (self.role_is(RoleId::Wizard)
+                                && akind == Some(K::CORNUTHAUM));
+                            let magical = resolve_item_def(&armor_item, &self.ruleset)
+                                .is_some_and(|def| def.oc_magic);
                             let evaporate_roll = self.draw_enchant(
                                 nethacked_core::armor_evaporation_draw(spe, item.buc, special),
                             );
@@ -267,7 +290,7 @@ impl SimulationWorld {
                         } else {
                             self.no_armor_to_enchant(&item, &mut events);
                         }
-                    } else if item.name.contains("charging") {
+                    } else if kind == Some(K::SCR_CHARGING) {
                         self.charging_scroll_shown(&item, &mut events);
                         let wand_id = self.invent().into_iter().find(|&id| {
                             self.arena
@@ -277,30 +300,21 @@ impl SimulationWorld {
                                 .unwrap_or(false)
                         });
                         if let Some(wid) = wand_id {
-                            let (wand_name, charges, recharges, wand_blessed) = {
+                            let (wand_kind, charges, recharges, wand_blessed) = {
                                 let w = self.arena.items.get(wid).unwrap();
                                 (
-                                    w.name.clone(),
+                                    self.otyp_of(w),
                                     w.enchantment.max(0) as u32,
                                     w.recharged as u32,
                                     w.buc == Buc::Blessed,
                                 )
                             };
                             // read.c:737: lim = 1 wishing, 8 directional, 15 non-directional.
-                            let is_wishing = wand_name.contains("wishing");
-                            // Catalog `wand_dir` (objects.h oc_dir); wands outside the catalog
-                            // fall back to the NODIR name list.
-                            let nodir = match self.ruleset.item(&wand_name) {
-                                Some(a) => self.wand_is_nodir(a),
-                                None => [
-                                    "light",
-                                    "secret door detection",
-                                    "create monster",
-                                    "enlightenment",
-                                ]
-                                .iter()
-                                .any(|k| wand_name.contains(k)),
-                            };
+                            let is_wishing = wand_kind == Some(K::WAN_WISHING);
+                            // Catalog `wand_dir` (objects.h oc_dir)
+                            let nodir = wand_kind
+                                .and_then(|k| self.ruleset.item_by_id(k))
+                                .is_some_and(|a| self.wand_is_nodir(a));
                             let lim: u32 = if is_wishing {
                                 1
                             } else if nodir {
@@ -347,9 +361,7 @@ impl SimulationWorld {
                                         charges as i32,
                                         chg,
                                     );
-                                    let k = nethacked_core::artifacts_wands::wand_explode_die_size(
-                                        &wand_name,
-                                    );
+                                    let k = nethacked_data::wand_explode_die_size(wand_kind);
                                     let dmg: i32 = (0..dice).map(|_| self.rnd(k) as i32).sum();
                                     self.overcharged_explodes(wid, &mut events);
                                     self.arena.destroy_item(wid);
@@ -372,7 +384,7 @@ impl SimulationWorld {
                                 text: "You have no wands to recharge.".into(),
                             });
                         }
-                    } else if item.name.contains("genocide") {
+                    } else if kind == Some(K::SCR_GENOCIDE) {
                         self.conducts.genocideless = false;
                         known = self.genocide_scroll_shown(&mut events);
                         match item.buc {
@@ -447,7 +459,7 @@ impl SimulationWorld {
                     self.doread_learns(&item, known);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
-                    if item.name.contains("Book of the Dead") {
+                    if self.otyp_of(&item) == Some(K::SPE_BOOK_OF_THE_DEAD) {
                         self.deadbook_opens(item_id, &mut events);
                         let player_coord = self
                             .arena
@@ -610,5 +622,7 @@ impl SimulationWorld {
 
 /// True only for the genuine Amulet of Yendor (not the wished-for plastic imitation).
 pub fn is_real_amulet(item: &nethacked_arena::ItemRecord) -> bool {
-    item.name == "Amulet of Yendor"
+    // C `otyp == AMULET_OF_YENDOR`; the plastic one is FAKE_AMULET_OF_YENDOR
+    matches!(&item.definition,
+        Some(nethacked_types::ItemDefinition::Vanilla(symbol)) if symbol == K::AMULET_OF_YENDOR.c_name())
 }

@@ -1132,7 +1132,7 @@ impl SimulationWorld {
             self.arena
                 .items
                 .get(iid)
-                .filter(|it| it.name.eq_ignore_ascii_case("luckstone"))
+                .filter(|it| self.otyp_of(it) == Some(ItemKindId::LUCKSTONE))
                 .map(|it| it.buc)
         });
         self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
@@ -1167,7 +1167,7 @@ impl SimulationWorld {
             if let Some(it) = self.arena.items.get(iid) {
                 if let Some(arch) = self.ruleset.item(&it.name) {
                     if arch.is_light_source() && it.obj.lamplit {
-                        let radius = arch.light_radius();
+                        let radius = arch.light_radius(it.quantity, it.enchantment);
                         if radius > 0 {
                             light_sources.push((p_coord, radius));
                         }

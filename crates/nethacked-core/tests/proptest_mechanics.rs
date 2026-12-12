@@ -13,25 +13,24 @@ use nethacked_core::{
     interact_with_occupant, is_candelabrum_ready, is_elbereth_ward_active,
     is_hero_eligible_for_quest, is_hp_critical, is_sanctum_accessible, is_valid_bones_level,
     luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit,
-    mix_alchemy, monster_attack_damage, monster_attack_hits, monster_hit_damage,
-    monster_to_hit_value, mysterious_force, offer_amulet_on_high_altar, onscary_exempt,
-    peace_minded, pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome,
-    priest_donation_quan, priest_suggested_donation, priest_uncurse, promote_pet,
-    protection_purchase_count, protection_purchase_step, push_boulder, quest_progress_rank,
-    recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze, resolve_sacrifice,
-    return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, step_ritual,
-    swap_displacement, tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge,
-    uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, AscensionOutcome,
-    BagCheckItem, BagCheckKind, BeamRay, BranchCoord, BranchId, BreathType, Buc, CandelabrumState,
-    Combatant, Coord, DilutionState, Direction, DivineState, DonationOutcome, DoorState,
-    DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome, EncumbranceTier,
-    Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
-    HeroQuestEligibility, Intrinsics, InvocationStep, LightSource, MetricState,
-    MysteriousForceOutcome, PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier, PolyEntity,
-    PushOutcome, QuestProgress, QuestState, RechargeResult, RitualProgress, SchedulerState,
-    SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile,
-    Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
-    QUEST_MIN_LEVEL, REQUIRED_CANDLES,
+    monster_attack_damage, monster_attack_hits, monster_hit_damage, monster_to_hit_value,
+    mysterious_force, offer_amulet_on_high_altar, onscary_exempt, peace_minded, pet_tile_steppable,
+    pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
+    priest_suggested_donation, priest_uncurse, promote_pet, protection_purchase_count,
+    protection_purchase_step, push_boulder, quest_progress_rank, recharge_wand, reflect, resisted,
+    resolve_breath_damage, resolve_gaze, resolve_sacrifice, return_to_leader_with_artifact,
+    sell_price, step_luck_decay, step_ray, step_ritual, swap_displacement, tick_light_fuel,
+    tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit,
+    zap_wand, Alignment, ArtifactLocation, AscensionOutcome, BagCheckItem, BagCheckKind, BeamRay,
+    BranchCoord, BranchId, BreathType, Buc, CandelabrumState, Combatant, Coord, DilutionState,
+    Direction, DivineState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition,
+    DungeonDepth, EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats,
+    GazeEffect, GazeType, HeroInteraction, HeroQuestEligibility, Intrinsics, InvocationStep,
+    LightSource, MetricState, MysteriousForceOutcome, PeaceMindedInput, PetFamily, PetGoal,
+    PetSpeciesTier, PolyEntity, PushOutcome, QuestProgress, QuestState, RechargeResult,
+    RitualProgress, SchedulerState, SpellKind, StepAction, StepResult, SurfaceOrientation,
+    TacticalAction, TacticalContext, Tile, Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION,
+    NORMAL_SPEED, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL, REQUIRED_CANDLES,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -1180,17 +1179,6 @@ proptest! {
         } else {
             prop_assert!(next_erosion >= cur_erosion);
         }
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: alchemy_healing_energy_commutative
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_alchemy_theorems(_dummy in 0..1) {
-        let mix1 = mix_alchemy("potion of healing", "potion of speed");
-        let mix2 = mix_alchemy("potion of speed", "potion of healing");
-        prop_assert_eq!(mix1, mix2);
-        prop_assert_eq!(mix1, Some("potion of extra healing"));
     }
 
     // -------------------------------------------------------------

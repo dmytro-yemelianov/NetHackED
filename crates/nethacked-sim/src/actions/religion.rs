@@ -50,10 +50,10 @@ impl SimulationWorld {
                     // Check for water consecration into Holy Water!
                     let carried = self.invent();
                     for item_id in carried {
+                        let is_water =
+                            self.otyp(item_id) == Some(nethacked_data::ItemKindId::POT_WATER);
                         if let Some(item) = self.arena.items.get_mut(item_id) {
-                            if item.name.to_lowercase().contains("potion of water")
-                                && item.buc == Buc::Uncursed
-                            {
+                            if is_water && item.buc == Buc::Uncursed {
                                 item.buc =
                                     consecrate_water(item.buc, true, self.divine_state.favor);
                                 events.push(GameEvent::LogMessage {
@@ -163,8 +163,7 @@ impl SimulationWorld {
                 let carried = self.invent();
                 if idx < carried.len() {
                     let item_id = carried[idx];
-                    let item = self.arena.items.get(item_id);
-                    let corpse = item.is_some_and(|i| i.name.contains("corpse"));
+                    let corpse = self.otyp(item_id) == Some(nethacked_data::ItemKindId::CORPSE);
                     let item_name = self.cxname_observe(item_id);
                     self.useup(item_id); // C pray.c dosacrifice
 

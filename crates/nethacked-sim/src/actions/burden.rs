@@ -37,10 +37,10 @@ impl SimulationWorld {
         let here = self.hero_coord();
         let rank = |id: ItemId| {
             self.arena.items.get(id).map_or(0, |item| {
-                let name = &item.name;
-                if name.contains("Amulet") || name.starts_with("The ") || name.contains("Orb") {
+                // the real Amulet, or an artifact (the Orbs among them)
+                if super::items::is_real_amulet(item) || item.artifact_id.is_some() {
                     100
-                } else if name == "corpse" {
+                } else if self.otyp_of(item) == Some(nethacked_data::ItemKindId::CORPSE) {
                     1
                 } else {
                     10
@@ -79,5 +79,41 @@ impl SimulationWorld {
             let surface = self.surface(self.hero_coord());
             Messages::cannot_reach_surface(surface, self.locale)
         })
+    }
+}
+
+#[cfg(test)]
+mod pickup_tests {
+    use super::*;
+    use nethacked_arena::ItemLocation;
+    use nethacked_data::{create_item_record, ItemKindId};
+    use nethacked_types::Buc;
+
+    #[test]
+    fn next_pickup_ranks_by_kind_and_artifact_not_by_name() {
+        let mut sim = SimulationWorld::new_with_seed(6);
+        let here = ItemLocation::Floor(sim.hero_coord());
+        let put = |sim: &mut SimulationWorld, kind, name: Option<&str>| {
+            let mut rec = create_item_record(kind, here.clone(), Buc::Uncursed);
+            if let Some(name) = name {
+                rec.name = name.into();
+            }
+            sim.arena.spawn_item(rec)
+        };
+        let corpse = put(&mut sim, ItemKindId::CORPSE, None);
+        // a dagger "named" like an artifact is a dagger; a plain amulet is no Amulet of Yendor
+        let fake = put(&mut sim, ItemKindId::DAGGER, Some("The Orb of Fate"));
+        let life = put(&mut sim, ItemKindId::AMULET_OF_LIFE_SAVING, None);
+        assert_eq!(sim.next_pickup(), Some(life), "top of equal ranks");
+        let orb = put(&mut sim, ItemKindId::ART_ORB_OF_FATE, None);
+        let _top = put(&mut sim, ItemKindId::DAGGER, None);
+        assert_eq!(sim.next_pickup(), Some(orb), "an artifact first");
+        let yendor = put(&mut sim, ItemKindId::AMULET_OF_YENDOR, None);
+        let _ = (corpse, fake);
+        assert_eq!(
+            sim.next_pickup(),
+            Some(yendor),
+            "the Amulet of Yendor on top"
+        );
     }
 }

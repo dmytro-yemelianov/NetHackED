@@ -167,3 +167,121 @@ fn undead_and_demons_are_cs_flags() {
         assert!(!of(name).is_demon_or_undead(), "{name}");
     }
 }
+
+#[test]
+fn light_and_meat_are_cs_kinds_not_words_in_a_name() {
+    // timeout.c begin_burn: lamps and lantern 3, oil 1; light.c candle_light_range
+    let rules = nethacked_data::Ruleset::vanilla();
+    let of = |id: ItemKindId| rules.item_by_id(id).unwrap();
+    for id in [
+        ItemKindId::OIL_LAMP,
+        ItemKindId::MAGIC_LAMP,
+        ItemKindId::BRASS_LANTERN,
+    ] {
+        assert!(of(id).is_light_source());
+        assert_eq!(of(id).light_radius(1, 0), 3, "{id:?}");
+    }
+    assert_eq!(of(ItemKindId::POT_OIL).light_radius(1, 0), 1);
+    // one candle has range 2, 4 have 3, 9 have 4: the old word test said 1
+    let candle = of(ItemKindId::WAX_CANDLE);
+    let ranges: Vec<_> = [1, 3, 4, 8, 9, 15, 16]
+        .map(|n| candle.light_radius(n, 0))
+        .into();
+    assert_eq!(ranges, [2, 2, 3, 3, 4, 4, 5]);
+    // the candelabrum is a light source (its name has no "candle" in it)
+    let candelabrum = of(ItemKindId::CANDELABRUM_OF_INVOCATION);
+    assert!(candelabrum.is_light_source());
+    assert_eq!(
+        [0, 3, 4, 6, 7].map(|n| candelabrum.light_radius(1, n)),
+        [2, 2, 3, 3, 4]
+    );
+    assert!(!of(ItemKindId::TIN_WHISTLE).is_light_source());
+    assert_eq!(of(ItemKindId::TIN_WHISTLE).light_radius(1, 0), 0);
+    // eat.c: FLESH food breaks vegetarian conduct, an egg does not
+    for id in [
+        ItemKindId::CORPSE,
+        ItemKindId::TRIPE_RATION,
+        ItemKindId::MEATBALL,
+        ItemKindId::MEAT_STICK,
+    ] {
+        assert!(of(id).is_meat(), "{id:?}");
+    }
+    for id in [
+        ItemKindId::EGG,
+        ItemKindId::APPLE,
+        ItemKindId::FOOD_RATION,
+        ItemKindId::TIN,
+    ] {
+        assert!(!of(id).is_meat(), "{id:?}");
+    }
+}
+
+#[test]
+fn alchemy_and_wand_explosions_ask_the_kind() {
+    use nethacked_data::{mix_alchemy, wand_explode_die_size};
+    use ItemKindId as K;
+    // potion.c mixtype: only POT_HEALING with POT_SPEED makes extra healing, in either order;
+    // the old word test took "extra healing" and "full healing" for "healing" too
+    assert_eq!(
+        mix_alchemy(Some(K::POT_HEALING), Some(K::POT_SPEED)),
+        Some(K::POT_EXTRA_HEALING)
+    );
+    assert_eq!(
+        mix_alchemy(Some(K::POT_SPEED), Some(K::POT_HEALING)),
+        Some(K::POT_EXTRA_HEALING)
+    );
+    assert_eq!(
+        mix_alchemy(Some(K::POT_EXTRA_HEALING), Some(K::POT_SPEED)),
+        None
+    );
+    assert_eq!(
+        mix_alchemy(Some(K::POT_FULL_HEALING), Some(K::POT_SPEED)),
+        None
+    );
+    assert_eq!(
+        mix_alchemy(Some(K::POT_SPEED), Some(K::POT_WATER)),
+        Some(K::POT_WATER)
+    );
+    assert_eq!(mix_alchemy(None, Some(K::POT_WATER)), None);
+    // read.c wand_explode: the die size by otyp
+    assert_eq!(wand_explode_die_size(Some(K::WAN_WISHING)), 12);
+    assert_eq!(wand_explode_die_size(Some(K::WAN_DEATH)), 10);
+    assert_eq!(wand_explode_die_size(Some(K::WAN_FIRE)), 8);
+    assert_eq!(wand_explode_die_size(Some(K::WAN_NOTHING)), 4);
+    assert_eq!(wand_explode_die_size(Some(K::WAN_DIGGING)), 6);
+    assert_eq!(wand_explode_die_size(None), 6);
+}
+
+#[test]
+fn magical_armor_is_cs_oc_magic() {
+    // read.c seffect_enchant_armor asks `objects[otyp].oc_magic`; the old name table said
+    // "The Mitre of Holiness" (a helm of ...) was not magical
+    let rules = nethacked_data::Ruleset::vanilla();
+    let magic = |name: &str| {
+        rules
+            .items
+            .iter()
+            .find(|d| d.name == name)
+            .unwrap()
+            .oc_magic
+    };
+    assert!(magic("The Mitre of Holiness"));
+    for name in [
+        "cornuthaum",
+        "dunce cap",
+        "cloak of magic resistance",
+        "elven cloak",
+        "robe",
+        "speed boots",
+    ] {
+        assert!(magic(name), "{name}");
+    }
+    for name in [
+        "plate mail",
+        "leather armor",
+        "elven mithril-coat",
+        "silver dragon scales",
+    ] {
+        assert!(!magic(name), "{name}");
+    }
+}

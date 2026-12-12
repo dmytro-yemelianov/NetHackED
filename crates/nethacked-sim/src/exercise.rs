@@ -6,7 +6,7 @@ use nethacked_core::inventory::EncumbranceTier as Cap;
 use nethacked_core::nutrition::HungerState;
 use nethacked_data::props::intrinsic::{INTRINSIC, TIMEOUT};
 use nethacked_data::roles::race_stats;
-use nethacked_data::Prop;
+use nethacked_data::{Prop, RoleId};
 use nethacked_i18n::Messages;
 use rand::Rng;
 
@@ -64,7 +64,7 @@ impl SimulationWorld {
         let mut ev = Vec::new();
         let moves = self.scheduler.turn;
         if moves % 10 == 0 {
-            let monk = self.role_name.eq_ignore_ascii_case("monk");
+            let monk = self.role_is(RoleId::Monk);
             match crate::hunger::newhs(self.player_nutrition) {
                 HungerState::Satiated => {
                     self.exercise(Attr::Dex, false, &mut ev);

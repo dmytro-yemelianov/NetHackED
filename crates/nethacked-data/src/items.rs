@@ -299,3 +299,34 @@ pub fn create_item_record(id: ItemKindId, location: ItemLocation, buc: Buc) -> I
         obj: Default::default(),
     }
 }
+
+/// Die size `k` of C's `wand_explode` damage `d(n, k)` for a wand kind (read.c:2426-2455):
+/// wishing 12; cancellation, death, polymorph, undead turning 10; cold, fire, lightning,
+/// magic missile 8; nothing 4; every other kind, and a wand with no C kind, 6.
+// C: read.c wand_explode
+pub fn wand_explode_die_size(kind: Option<ItemKindId>) -> u32 {
+    use ItemKindId as K;
+    match kind {
+        Some(K::WAN_WISHING) => 12,
+        Some(K::WAN_CANCELLATION | K::WAN_DEATH | K::WAN_POLYMORPH | K::WAN_UNDEAD_TURNING) => 10,
+        Some(K::WAN_COLD | K::WAN_FIRE | K::WAN_LIGHTNING | K::WAN_MAGIC_MISSILE) => 8,
+        Some(K::WAN_NOTHING) => 4,
+        _ => 6,
+    }
+}
+
+/// What dipping a potion into another makes in the engine: healing with speed is extra healing
+/// (the one case of C's `mixtype`, potion.c, that the engine has), and anything with water is
+/// water. The order does not matter. `None` for a pair that makes nothing, and for a kind that has
+/// no C id.
+// C: potion.c mixtype (POT_HEALING with POT_SPEED)
+pub fn mix_alchemy(a: Option<ItemKindId>, b: Option<ItemKindId>) -> Option<ItemKindId> {
+    use ItemKindId as K;
+    match (a?, b?) {
+        (K::POT_HEALING, K::POT_SPEED) | (K::POT_SPEED, K::POT_HEALING) => {
+            Some(K::POT_EXTRA_HEALING)
+        }
+        (K::POT_WATER, _) | (_, K::POT_WATER) => Some(K::POT_WATER),
+        _ => None,
+    }
+}

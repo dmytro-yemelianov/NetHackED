@@ -56,10 +56,9 @@ pub use combat::{
 };
 pub use dungeon_stack::DungeonDepth;
 pub use enchantment::{
-    apply_erosion, armor_evaporates, armor_evaporation_draw, armor_gain_draw, armor_is_elven,
-    armor_is_magical, enchant_armor, enchant_weapon, mix_alchemy, weapon_evaporation_draw,
-    weapon_gain_draw, EnchantDraw, EnchantOutcome, ARMOR_SAFE_LIMIT, MAX_EROSION,
-    SPECIAL_ARMOR_SAFE_LIMIT, WEAPON_SAFE_LIMIT,
+    apply_erosion, armor_evaporates, armor_evaporation_draw, armor_gain_draw, enchant_armor,
+    enchant_weapon, weapon_evaporation_draw, weapon_gain_draw, EnchantDraw, EnchantOutcome,
+    ARMOR_SAFE_LIMIT, MAX_EROSION, SPECIAL_ARMOR_SAFE_LIMIT, WEAPON_SAFE_LIMIT,
 };
 pub use endgame::{destroy_drawbridge, offer_amulet_on_high_altar, toggle_drawbridge};
 pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
@@ -79,8 +78,8 @@ pub use inventory_interaction::{
     reverse_price_id, sell_factor, sell_price, shk_sell_lowball, DilutionState,
 };
 pub use lighting::{
-    can_detect_monster, can_see_tile, monster_has_mind, tick_light_fuel, LightSource,
-    CANDLE_RADIUS, DEFAULT_LAMP_FUEL, LANTERN_RADIUS, OIL_LAMP_RADIUS,
+    can_detect_monster, can_see_tile, tick_light_fuel, LightSource, CANDLE_RADIUS,
+    DEFAULT_LAMP_FUEL, LANTERN_RADIUS, OIL_LAMP_RADIUS,
 };
 pub use magic::{can_cast, cast_spell, decay_retention, mana_cost, SpellKind};
 pub use mines::{

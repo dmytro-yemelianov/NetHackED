@@ -369,7 +369,9 @@ impl SimulationWorld {
     pub(crate) fn hero_amphibious(&self) -> bool {
         let amulet = self.uamul();
         let amulet = amulet.and_then(|id| self.arena.items.get(id));
-        let breathing = amulet.is_some_and(|it| it.name == "amulet of magical breathing");
+        let breathing = amulet.is_some_and(|it| {
+            self.otyp_of(it) == Some(nethacked_data::ItemKindId::AMULET_OF_MAGICAL_BREATHING)
+        });
         let form = self.hero.polymorph.as_ref().and_then(|f| {
             let id = nethacked_data::MonsterSpeciesId(u16::try_from(f.monster_id).ok()?);
             self.ruleset.monster_by_id(id)

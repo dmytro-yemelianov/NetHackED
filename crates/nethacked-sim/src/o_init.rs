@@ -204,6 +204,11 @@ impl SimulationWorld {
             .is_some_and(|look| look == descr)
     }
 
+    /// C `Role_if(PM_x)` of an engine role: the id the character was made with.
+    pub(crate) fn role_is(&self, role: nethacked_data::RoleId) -> bool {
+        self.role_id == Some(role)
+    }
+
     /// C `Role_if` of a role that is not an engine role (`RoleId`) yet.
     pub(crate) fn role_named(&self, role: &str) -> bool {
         self.role_name.eq_ignore_ascii_case(role)
