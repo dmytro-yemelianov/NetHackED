@@ -69,6 +69,7 @@ fn carry(w: &mut SimulationWorld, name: &str, weight: u32) {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 }
 

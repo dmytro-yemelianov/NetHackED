@@ -161,6 +161,7 @@ fn test_small_shield_plus_two_with_leather_armor() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
     sim.arena.spawn_item(shield_rec);
 
@@ -206,6 +207,7 @@ fn test_two_helmets_do_not_stack() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
     sim.arena.spawn_item(helm1);
     wear_fixture_armor(&mut sim);
@@ -239,6 +241,7 @@ fn test_two_helmets_do_not_stack() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
     sim.arena.spawn_item(helm2);
     wear_fixture_armor(&mut sim);

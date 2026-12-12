@@ -8,6 +8,9 @@ use slotmap::SlotMap;
 
 pub use nethacked_types::{ActorId, ItemDefinition, ItemId, LevelId};
 
+mod obj_state;
+pub use obj_state::ObjState;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ItemLocation {
     Floor(Coord),
@@ -73,6 +76,9 @@ pub struct ItemRecord {
     pub trapped: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub trap_known: bool,
+    /// The rest of C's `struct obj` (knowledge bits, `o_id`, ...); see [`ObjState`].
+    #[serde(default, skip_serializing_if = "ObjState::is_default")]
+    pub obj: ObjState,
 }
 
 /// C pickup.c:64,2644–2663 freezes only an object directly in an ice box.

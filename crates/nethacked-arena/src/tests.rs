@@ -29,6 +29,7 @@ fn item_record_without_recharged_deserializes_to_zero() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let mut v = serde_json::to_value(arena.items.get(id).unwrap()).unwrap();
     assert_eq!(v["recharged"], 3);
@@ -228,23 +229,22 @@ fn test_actor_record_serde_default_malign() {
     assert_eq!(back.name, "goblin");
 }
 
-#[test]
-fn test_container_hierarchy_and_weight() {
-    let mut arena = EntityArena::new();
-    let dagger = arena.spawn_item(ItemRecord {
+/// A plain record: the fields of a bare item, no erosion, no quantity beyond one.
+fn plain(name: &str, class: ItemClass, weight: u32, location: ItemLocation) -> ItemRecord {
+    ItemRecord {
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,
-        name: "dagger".into(),
-        class: ItemClass::Weapon,
-        weight: 12,
+        name: name.into(),
+        class,
+        weight,
         buc: Buc::Uncursed,
         is_container: false,
         is_bag_of_holding: false,
         enchantment: 0,
         erosion: 0,
         proofed: false,
-        location: ItemLocation::Limbo,
+        location,
         corpse_no_revive: false,
         corpse_species: None,
         is_ice_box: false,
@@ -257,34 +257,24 @@ fn test_container_hierarchy_and_weight() {
         locked: false,
         trapped: false,
         trap_known: false,
-    });
+        obj: Default::default(),
+    }
+}
+
+#[test]
+fn test_container_hierarchy_and_weight() {
+    let mut arena = EntityArena::new();
+    let dagger = arena.spawn_item(plain("dagger", ItemClass::Weapon, 12, ItemLocation::Limbo));
 
     let boh = arena.spawn_item(ItemRecord {
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "bag of holding".into(),
-        class: ItemClass::Tool,
-        weight: 15,
-        buc: Buc::Uncursed,
         is_container: true,
         is_bag_of_holding: true,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::Floor(Coord::new(10, 10).unwrap()),
-        corpse_no_revive: false,
-        corpse_species: None,
-        is_ice_box: false,
-        corpse_race: None,
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
+        ..plain(
+            "bag of holding",
+            ItemClass::Tool,
+            15,
+            ItemLocation::Floor(Coord::new(10, 10).unwrap()),
+        )
     });
 
     // Place dagger inside bag
@@ -301,58 +291,17 @@ fn test_container_hierarchy_and_weight() {
 fn test_cycle_detection() {
     let mut arena = EntityArena::new();
     let box1 = arena.spawn_item(ItemRecord {
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "box 1".into(),
-        class: ItemClass::Tool,
-        weight: 10,
-        buc: Buc::Uncursed,
         is_container: true,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::Limbo,
-        corpse_no_revive: false,
-        corpse_species: None,
-        is_ice_box: false,
-        corpse_race: None,
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
+        ..plain("box 1", ItemClass::Tool, 10, ItemLocation::Limbo)
     });
     let box2 = arena.spawn_item(ItemRecord {
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "box 2".into(),
-        class: ItemClass::Tool,
-        weight: 10,
-        buc: Buc::Uncursed,
         is_container: true,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::InContainer(box1),
-        corpse_no_revive: false,
-        corpse_species: None,
-        is_ice_box: false,
-        corpse_race: None,
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
+        ..plain(
+            "box 2",
+            ItemClass::Tool,
+            10,
+            ItemLocation::InContainer(box1),
+        )
     });
 
     assert!(arena.contains_transitive(box1, box2));

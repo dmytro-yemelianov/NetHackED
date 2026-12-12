@@ -46,6 +46,10 @@ Upolyd = { rust = "self.hero.polymorph.is_some()", type = "bool", seen = "crates
 Confusion = { rust = "self.hero.afflictions.transient.confused > 0", type = "bool", seen = "crates/nethacked-sim/src/exercise.rs confused" }
 Stunned = { rust = "self.hero.afflictions.transient.stunned > 0", type = "bool", seen = "crates/nethacked-sim/src/exercise.rs stunned" }
 Unaware = { rust = "self.unaware()", type = "bool", seen = "crates/nethacked-sim/src/helpless.rs unaware" }
+# Object classes (M4, X1): C's mutable objects[] and disco[] (crates/nethacked-sim/src/obj_classes.rs)
+"objects[]" = { rust = "{0}", type = "struct objclass", args = ["int"], seen = "crates/nethacked-data/src/items.rs ObjIdx" }
+"go.oclass_prob_totals[]" = { rust = "self.oclass_prob_total({0})", args = ["itemclass"], seen = "crates/nethacked-sim/src/obj_classes.rs oclass_prob_total" }
+"svc.context.ident" = { rust = "self.ident", place = true, seen = "crates/nethacked-sim/src/world.rs ident" }
 # Time and the turn loop
 "svm.moves" = { rust = "self.scheduler.turn", place = true, seen = "crates/nethacked-sim/src/exercise.rs turn" }
 "svc.context.seer_turn" = { rust = "self.moveloop.seer_turn", place = true, seen = "crates/nethacked-sim/src/moveloop.rs seer_turn" }
@@ -153,6 +157,10 @@ Warning = { rust = "self.warning()", type = "bool", seen = "crates/nethacked-sim
 Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-sim/src/props.rs wwalking" }
 
 [call]
+# M4 object state (X1)
+greatest_erosion = { rust = "self.greatest_erosion({0})", args = ["struct obj *"], seen = "crates/nethacked-sim/src/obj_classes.rs greatest_erosion" }
+set_bknown = { rust = "self.set_bknown({0}, {1} != 0)", args = ["struct obj *", "int"], seen = "crates/nethacked-sim/src/obj_classes.rs set_bknown" }
+OBJ_DESCR = { rust = "self.oc_descr_at({0})", type = "option", args = ["struct objclass"], seen = "crates/nethacked-sim/src/obj_classes.rs oc_descr_at" }
 # attrib.h: ACURR(x) is acurr(x); ABASE, AMAX, ABON, ATEMP, ATIME, AEXE index u.* arrays by A_STR..A_CHA
 ACURR = { rust = "self.hero_attr({0})", args = ["int"], seen = "crates/nethacked-sim/src/attributes.rs hero_attr" }
 ABASE = { rust = "self.progress.attr_base[{0}]", place = true, args = ["int"], seen = "crates/nethacked-sim/src/progress.rs attr_base" }
@@ -202,6 +210,45 @@ tknown = { rust = "self.arena.items[{0}].trap_known", type = "bool", place = tru
 oerodeproof = { rust = "self.arena.items[{0}].proofed", type = "bool", place = true, seen = "crates/nethacked-arena/src/lib.rs proofed" }
 unpaid = { rust = "self.is_unpaid({0})", type = "bool", seen = "crates/nethacked-sim/src/world.rs is_unpaid" }
 otyp = { rust = "resolve_item_def(&self.arena.items[{0}], &self.ruleset).and_then(|def| def.id)", type = "otyp?", seen = "crates/nethacked-sim/src/actions/equipment.rs resolve_item_def" }
+
+# M4 object state (X1): C's `struct obj` fields beyond the record's own
+o_id = { rust = "self.arena.items[{0}].obj.o_id", place = true, seen = "crates/nethacked-arena/src/obj_state.rs o_id" }
+known = { rust = "self.arena.items[{0}].obj.known", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs known" }
+dknown = { rust = "self.arena.items[{0}].obj.dknown", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs dknown" }
+bknown = { rust = "self.arena.items[{0}].obj.bknown", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs bknown" }
+rknown = { rust = "self.arena.items[{0}].obj.rknown", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs rknown" }
+cknown = { rust = "self.arena.items[{0}].obj.cknown", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs cknown" }
+lknown = { rust = "self.arena.items[{0}].obj.lknown", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs lknown" }
+oeroded = { rust = "self.arena.items[{0}].erosion", place = true, seen = "crates/nethacked-arena/src/lib.rs erosion" }
+oeroded2 = { rust = "self.arena.items[{0}].obj.oeroded2", place = true, seen = "crates/nethacked-arena/src/obj_state.rs oeroded2" }
+greased = { rust = "self.arena.items[{0}].obj.greased", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs greased" }
+nomerge = { rust = "self.arena.items[{0}].obj.nomerge", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs nomerge" }
+age = { rust = "self.arena.items[{0}].obj.age", place = true, seen = "crates/nethacked-arena/src/obj_state.rs age" }
+oeaten = { rust = "self.arena.items[{0}].obj.oeaten", place = true, seen = "crates/nethacked-arena/src/obj_state.rs oeaten" }
+odiluted = { rust = "self.arena.items[{0}].obj.odiluted", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs odiluted" }
+obroken = { rust = "self.arena.items[{0}].obj.obroken", type = "bool", place = true, seen = "crates/nethacked-arena/src/obj_state.rs obroken" }
+invlet = { rust = "self.arena.items[{0}].obj.invlet", place = true, seen = "crates/nethacked-arena/src/obj_state.rs invlet" }
+corpsenm = { rust = "self.arena.items[{0}].obj.corpsenm", type = "option", place = true, seen = "crates/nethacked-arena/src/obj_state.rs corpsenm" }
+
+[field."struct objclass"]
+# C `objects[i]` (the engine's ObjClasses rows by C index, X1; the generated rows for the immutable fields)
+oc_name_known = { rust = "self.objects.row_mut({0}).name_known", type = "bool", place = true, seen = "crates/nethacked-sim/src/obj_classes.rs name_known" }
+oc_encountered = { rust = "self.objects.row_mut({0}).encountered", type = "bool", place = true, seen = "crates/nethacked-sim/src/obj_classes.rs encountered" }
+oc_uname = { rust = "self.objects.row_mut({0}).uname", type = "option", place = true, seen = "crates/nethacked-sim/src/obj_classes.rs uname" }
+oc_descr_idx = { rust = "self.objects.row_mut({0}).descr_idx", place = true, seen = "crates/nethacked-sim/src/obj_classes.rs descr_idx" }
+oc_color = { rust = "self.objects.row_mut({0}).color", place = true, seen = "crates/nethacked-sim/src/obj_classes.rs color" }
+oc_material = { rust = "self.objects.row_mut({0}).material", place = true, seen = "crates/nethacked-sim/src/obj_classes.rs material" }
+oc_tough = { rust = "self.objects.row_mut({0}).tough", type = "bool", place = true, seen = "crates/nethacked-sim/src/obj_classes.rs tough" }
+oc_prob = { rust = "self.objects.row_mut({0}).prob", place = true, seen = "crates/nethacked-sim/src/obj_classes.rs prob" }
+oc_class = { rust = "self.objects.row({0}).class", type = "itemclass", seen = "crates/nethacked-sim/src/obj_classes.rs class" }
+oc_merge = { rust = "objclass({0}).merge", type = "bool", seen = "crates/nethacked-data/src/items.rs merge" }
+oc_uses_known = { rust = "objclass({0}).uses_known", type = "bool", seen = "crates/nethacked-data/src/items.rs uses_known" }
+oc_magic = { rust = "objclass({0}).magic", type = "bool", seen = "crates/nethacked-data/src/items.rs magic" }
+oc_charged = { rust = "objclass({0}).charged", type = "bool", seen = "crates/nethacked-data/src/items.rs charged" }
+oc_unique = { rust = "objclass({0}).unique", type = "bool", seen = "crates/nethacked-data/src/items.rs unique" }
+oc_nowish = { rust = "objclass({0}).nowish", type = "bool", seen = "crates/nethacked-data/src/items.rs nowish" }
+oc_dir = { rust = "objclass({0}).dir", seen = "crates/nethacked-data/src/items.rs dir" }
+oc_level = { rust = "objclass({0}).level", seen = "crates/nethacked-data/src/items.rs level" }
 
 [field.coord]
 # nethacked_types::Coord

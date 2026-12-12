@@ -20,7 +20,7 @@ impl SimulationWorld {
         let a_ac = def
             .and_then(|d| d.armor.as_ref())
             .map_or_else(|| armor_base_ac(&item.name), |a| a.base_ac);
-        arm_bonus(a_ac, i32::from(item.enchantment), item.erosion)
+        arm_bonus(a_ac, i32::from(item.enchantment), self.greatest_erosion(id))
     }
 
     /// The `otyp` of the item in slot `mask`, with its `spe`.

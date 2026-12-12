@@ -859,11 +859,10 @@ impl Ruleset {
             0
         } else if def.id == Some(ItemKindId::WAN_WISHING) {
             1
+        } else if def.wand_dir == Some(WandDir::NoDir) {
+            13
         } else {
-            match def.wand_dir {
-                Some(WandDir::NoDir) => 13,
-                _ => 6,
-            }
+            6
         };
         Some(ItemRecord {
             definition: Some(match def.id {
@@ -900,6 +899,7 @@ impl Ruleset {
             locked: false,
             trapped: false,
             trap_known: false,
+            obj: Default::default(),
         })
     }
 

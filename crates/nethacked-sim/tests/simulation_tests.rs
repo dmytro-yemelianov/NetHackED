@@ -329,6 +329,7 @@ fn test_pickup_and_drop_lifecycle() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events_pickup = sim.step_player_action(ActionAst::PickUp);
@@ -381,6 +382,7 @@ fn test_wield_weapon() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -1099,6 +1101,7 @@ fn test_nutrition_decay_and_eating() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let carried2 = sim.arena.items_carried_by(sim.player_id);
     let corpse_idx = carried2.iter().position(|&id| id == corpse).unwrap();
@@ -1820,6 +1823,7 @@ fn test_altar_sacrifice_and_divine_crowning() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -1880,6 +1884,7 @@ fn test_altar_holy_water_consecration() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events = sim.step_player_action(ActionAst::Pray);
@@ -1918,6 +1923,7 @@ fn test_wand_of_wishing_spawns_item() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events = sim.step_player_action(ActionAst::Wish(
@@ -1986,6 +1992,7 @@ fn test_wand_of_striking_destroys_drawbridge() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events = sim.step_player_action(ActionAst::ZapWand {
@@ -2038,6 +2045,7 @@ fn test_wand_of_cold_freezes_pool() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let events = sim.step_player_action(ActionAst::ZapWand {
@@ -2080,6 +2088,7 @@ fn test_scroll_of_charging_and_explosion() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let scroll = sim.arena.spawn_item(ItemRecord {
@@ -2108,6 +2117,7 @@ fn test_scroll_of_charging_and_explosion() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -2154,6 +2164,7 @@ fn test_scroll_of_charging_and_explosion() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let carried2 = sim.arena.items_carried_by(sim.player_id);
     let s2_idx = carried2.iter().position(|&id| id == scroll2).unwrap();
@@ -2204,6 +2215,7 @@ fn test_wand_recharge_explosion_damage_is_d_n_k() {
             locked: false,
             trapped: false,
             trap_known: false,
+            obj: Default::default(),
         });
         let idx = sim
             .arena
@@ -2284,6 +2296,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     sim.set_uwep(Some(excalibur));
 
@@ -2360,6 +2373,7 @@ fn test_ukrainian_i18n_simulation_logging() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let wish_events = sim.step_player_action(ActionAst::Wish(
@@ -2485,6 +2499,7 @@ fn test_monster_lich_summon_and_curse() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let mut lich = nethacked_data::create_monster_record(
@@ -2548,6 +2563,7 @@ fn test_bones_file_generation_and_ghost_encounter() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     // Save bones on death
@@ -3476,6 +3492,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == potion).unwrap();
@@ -3596,6 +3613,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     sim1.step_player_action(ActionAst::ZapWand {
         dir: nethacked_types::Direction::East,
@@ -3666,6 +3684,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     sim2.step_player_action(ActionAst::ZapWand {
         dir: nethacked_types::Direction::East,
@@ -3739,6 +3758,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     assert!(sim.conducts.genocideless);
@@ -3796,6 +3816,7 @@ fn test_cursed_scroll_of_genocide_summons() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let before_count = sim.arena.actors.len();
@@ -3873,6 +3894,7 @@ fn test_petrification_countdown_and_lizard_cure() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -3957,6 +3979,7 @@ fn test_weapon_skill_combat_bonus() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     // Wield it
@@ -4074,6 +4097,7 @@ fn test_ranged_fire_arrow_hits_monster() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
 
     // Quiver the arrow
@@ -4282,6 +4306,7 @@ fn test_corpse_eating_and_conduct_invalidation() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
 
     let corpse_id = sim.arena.items.insert(corpse);
@@ -4336,6 +4361,7 @@ fn test_cannibalism_detection() {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     };
 
     let corpse_id = sim.arena.items.insert(human_corpse);

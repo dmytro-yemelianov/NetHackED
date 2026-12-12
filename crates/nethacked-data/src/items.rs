@@ -19,7 +19,7 @@ pub enum WandDir {
 
 /// C `enum obj_material_types` (objclass.h:12-35), with C's values, so
 /// objclass.h's ordered tests (`is_organic`, `is_metallic`) read as in C.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[repr(u8)]
 pub enum Material {
     NoMaterial = 0,
@@ -131,6 +131,8 @@ impl ItemKindId {
 /// copy that o_init shuffles is the world's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ObjClass {
+    /// `oc_class`.
+    pub class: ItemClass,
     /// `OBJ_DESCR`, the unidentified look; `None` when C has none.
     pub descr: Option<&'static str>,
     /// `oc_name_known` as objects.h sets it (C's `nmkn` bit): true exactly when there is no description.
@@ -273,5 +275,6 @@ pub fn create_item_record(id: ItemKindId, location: ItemLocation, buc: Buc) -> I
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     }
 }

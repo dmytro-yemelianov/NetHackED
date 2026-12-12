@@ -160,7 +160,7 @@ impl SimulationWorld {
                             });
                         }
                         SacrificeResult::DivineGift(artifact_name) => {
-                            let gift_record = ItemRecord {
+                            self.arena.spawn_item(ItemRecord {
                                 definition: None,
                                 saved_monster_traits: None,
                                 artifact_id: self
@@ -189,8 +189,8 @@ impl SimulationWorld {
                                 locked: false,
                                 trapped: false,
                                 trap_known: false,
-                            };
-                            self.arena.spawn_item(gift_record);
+                                obj: Default::default(),
+                            });
                             events.push(GameEvent::LogMessage {
                                 text: Messages::divine_crowning(&artifact_name, self.locale),
                             });

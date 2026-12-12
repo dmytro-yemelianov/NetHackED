@@ -65,6 +65,7 @@ fn world(t: &Trace, potion: &str, buc: Buc) -> (SimulationWorld, usize) {
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let idx = w.arena.items_carried_by(pid).iter().position(|&i| i == id);
     (w, idx.expect("carried"))

@@ -1403,6 +1403,7 @@ fn execute_sacrifice(
                             locked: false,
                             trapped: false,
                             trap_known: false,
+                            obj: Default::default(),
                         };
                         spawn_item(obj, gift_record);
                         events.push(GameEvent::LogMessage {

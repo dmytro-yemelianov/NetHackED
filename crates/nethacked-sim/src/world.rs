@@ -44,6 +44,14 @@ fn default_ruleset() -> Arc<Ruleset> {
     Ruleset::vanilla()
 }
 
+fn default_objects() -> crate::obj_classes::ObjClasses {
+    crate::obj_classes::ObjClasses::new(&default_ruleset())
+}
+
+fn default_ident() -> u32 {
+    2
+}
+
 fn default_ruleset_ref() -> RulesetRef {
     RulesetRef::vanilla()
 }
@@ -270,6 +278,14 @@ pub struct SimulationWorld {
     /// C `u.uprops[]`: the hero's properties (monsters keep `Intrinsics`).
     #[serde(default)]
     pub hero_props: crate::props::HeroProps,
+    /// C's mutable `objects[]` and `disco[]`: the shuffled looks, names known
+    /// and discoveries of this game (read through `oc_*`).
+    #[serde(default = "default_objects")]
+    pub objects: crate::obj_classes::ObjClasses,
+    /// C `svc.context.ident`: the next object number, from 2 (`newgame`,
+    /// allmain.c:773; id 1 is `youmonst`). G1 adds `next_ident()`, its one owner.
+    #[serde(default = "default_ident")]
+    pub ident: u32,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -496,6 +512,7 @@ impl SimulationWorld {
 
         spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
+        let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
             ruleset,
             ruleset_ref,
@@ -550,9 +567,12 @@ impl SimulationWorld {
             ending: crate::end::EndState::new(0),
             moveloop: Default::default(),
             hero_props: Default::default(),
+            objects,
+            ident: default_ident(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
+        sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();

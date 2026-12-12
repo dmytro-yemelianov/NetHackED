@@ -79,6 +79,7 @@ fn carry(w: &mut SimulationWorld, name: &str, class: ItemClass, buc: Buc) -> usi
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     });
     let idx = w.arena.items_carried_by(pid).iter().position(|&i| i == id);
     idx.expect("carried")

@@ -4,10 +4,13 @@
 //! localized ontologies, UI strings, message formatters, and status descriptions.
 
 mod commands;
+mod discoveries;
 mod ending;
 mod endpages;
 mod equipment;
+mod grammar;
 mod hero;
+mod objnam;
 mod status;
 mod weapon_prompts;
 mod weapons;

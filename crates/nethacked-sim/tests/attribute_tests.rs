@@ -49,6 +49,7 @@ fn item(name: &str, class: ItemClass, weight: u32, location: ItemLocation) -> It
         locked: false,
         trapped: false,
         trap_known: false,
+        obj: Default::default(),
     }
 }
 

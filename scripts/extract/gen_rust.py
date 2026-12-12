@@ -559,7 +559,7 @@ def render_objclass(objs, arts):
     for o in objs:
         f = o.get("flags", [])
         b = lambda n: str(n in f).lower()
-        rows += (f"    ObjClass {{ descr: {opt(o.get('appearance'))}, name_known: {b('name_known')}, merge: {b('mergeable')}, "
+        rows += (f"    ObjClass {{ class: ItemClass::{pick(CLASS, o['class'], o['src'])}, descr: {opt(o.get('appearance'))}, name_known: {b('name_known')}, merge: {b('mergeable')}, "
                  f"uses_known: {b('uses_known')}, charged: {b('charged')}, nowish: {b('no_wish')}, tough: {b('tough')}, "
                  f"unique: {b('unique')}, magic: {b('magic')}, color: {color_index(COLORS, o.get('color'), o['src'])}, "
                  f"material: Material::{camel_c(o['material'])}, prob: {o['prob']}, dir: {obj_dir(o)}, "

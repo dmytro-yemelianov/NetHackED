@@ -351,6 +351,9 @@ impl SimulationWorld {
     /// Restore an existing cached level or procedurally generate a new level.
     pub fn unpack_or_generate_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         self.register_existing_artifacts();
+        // C oinit() (mklev.c:1264, sp_lev.c:6007, do.c:1713): once on every
+        // arrival, for a new level and for a cached one, before it is filled.
+        self.oinit();
         let mut events = Vec::new();
         let target_key = (branch, depth);
 
