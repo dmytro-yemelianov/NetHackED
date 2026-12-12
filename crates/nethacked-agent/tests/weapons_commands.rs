@@ -585,7 +585,7 @@ fn menu(p: &Prompt) -> Vec<(String, String)> {
     match &p.kind {
         PromptKind::Menu { items, .. } => items
             .iter()
-            .map(|MenuItem { text, keys }| (text.clone(), keys.clone()))
+            .map(|MenuItem { text, keys, .. }| (text.clone(), keys.clone()))
             .collect(),
         other => panic!("expected a menu, got {other:?}"),
     }

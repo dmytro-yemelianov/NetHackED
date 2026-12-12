@@ -93,9 +93,13 @@ pub struct ItemArchetype {
 
 include!("generated/items.rs");
 
-/// C's index into `objects[]` (0 to 462, the order of `objects.toml`). It is not
-/// an [`ItemKindId`]: that skips the 23 unnamed objects (the scroll labels and
-/// the wand looks) that C still shuffles (`obj_shuffle_range`, o_init.c:293).
+/// C's `objects[]` index minus 18 (0 to 462, the order of `objects.toml`): C's
+/// slots 0 to 17 are the strange object and the 17 generic class objects
+/// (objects.h:86-108), `FIRST_OBJECT` is 18 (ARROW). So `ObjIdx(9)` is the spear,
+/// C's otyp 27: use [`ObjIdx::c_otyp`] and [`ObjIdx::from_c_otyp`] for C's number
+/// (the O4 traces print it). It is not an [`ItemKindId`]: that skips the 23
+/// unnamed objects (the scroll labels and the wand looks) that C still shuffles
+/// (`obj_shuffle_range`, o_init.c:293).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct ObjIdx(pub u16);
 
@@ -103,9 +107,28 @@ impl ObjIdx {
     /// Number of C objects.
     pub const COUNT: usize = 463;
 
-    /// Row index in `objects[]`.
+    /// C's `FIRST_OBJECT` (objects.h:108): the strange object and the 17 generic
+    /// class objects fill C's slots 0 to 17, so ARROW is 18.
+    pub const C_FIRST: u16 = 18;
+
+    /// Row index in the generated `objects[]` table (C's index minus 18).
     pub const fn index(self) -> usize {
         self.0 as usize
+    }
+
+    /// C's `otyp` of this object (`objects[]` index; the spear is 27).
+    pub const fn c_otyp(self) -> u16 {
+        self.0 + Self::C_FIRST
+    }
+
+    /// The object of C's `otyp`; `None` for the strange and the generic objects
+    /// (0 to 17) and past the last object (480).
+    pub const fn from_c_otyp(otyp: u16) -> Option<Self> {
+        if otyp >= Self::C_FIRST && ((otyp - Self::C_FIRST) as usize) < Self::COUNT {
+            Some(Self(otyp - Self::C_FIRST))
+        } else {
+            None
+        }
     }
 
     /// Every C object index, in order.

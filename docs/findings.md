@@ -155,6 +155,34 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A26 | dothrow.c dofire (refill time passes after the throw) | crates/nethacked-agent/src/queue.rs `ahead` | With fire-assist, an unwielding refill may show monster turns before "In what direction?"; C passes that time after the throw | api | later M4 (A3 wiring) |
 | A27 | crates/nethacked-tui menu modal | `MenuItem.heading` rows (A0, 38d6c4f) are drawn and selected like ordinary rows; a heading should be drawn apart and skipped | api | later M4 (T1) |
 
+## Gate 0 review of M4 (GR0)
+
+Found and confirmed by the find-then-refute review of `main..m4-gate-0` (2026-12-12): 21 of 25 findings. C citations, inputs and evidence are in the saved review result.
+
+| ID | Where | Problem | Severity | Status |
+|---|---|---|---|---|
+| R1 | scripts/extract/gen_rust.py:74 | C's three monster names (pmnames[MALE\|FEMALE\|NEUTRAL]) are extracted into monsters.toml, but X0 generates no Rust table for them. | medium | repair sim (X1b) |
+| R2 | crates/nethacked-data/src/items.rs:96 | ObjIdx is documented as C's index into objects[] (0 to 462), but C's index is ObjIdx + 18: slots 0 to 17 are the strange object and the 17 generic class objects. | low | repair sim (X1b) |
+| R3 | scripts/extract/c_tables.py:591 | X0 extracts candy_wrappers but not the other text lists that xname_flags prints once the game is over: shirt_msgs, apron_msgs and hawaiian_motifs. | low | repair sim (X1b) |
+| R4 | crates/nethacked-sim/src/obj_classes.rs:81 | ObjClasses::new overwrites the base object's oc_prob with an artifact's weight. | high | Mkobj batch (G2, granted) |
+| R5 | crates/nethacked-sim/src/obj_classes.rs:79 | Rows start from the generated C probability and are overwritten only for items the ruleset still holds. | medium | Mkobj batch (G2, granted) |
+| R6 | crates/nethacked-sim/src/obj_classes.rs:47 | X1's per-game state leaves out two C knowledge tables that wave 1 ports read and write: artidisco[] (which artifacts are identified) and the per-species MV_KNOWS_EGG flag. | medium | later M7 (artifacts, egg types; both lanes mark it "not modelled") |
+| R7 | crates/nethacked-core/src/ast.rs:167 | ActionAst::Adjust { from, to } has no split count, so it cannot carry C's #adjust of part of a stack. | medium | repair sim (X1b) |
+| R8 | crates/nethacked-core/src/ast.rs:158 | ActionAst::CallFloor { name } carries no position and is documented as 'the object under the hero'. | medium | repair sim (X1b) |
+| R9 | scripts/plan/c_rust_map.toml:231 | The new `corpsenm` atom (and `age`, line 226) maps every object to obj.corpsenm and obj.age. | low | repair sim (X1b) |
+| R10 | crates/nethacked-sim/src/actions/items.rs:508 | X1 added the per-game direction of the wand of nothing (wan_nothing_dir), but no reader of oc_dir moved to it. | low | repair sim (X1b); `item_init.rs` by the Mkobj batch |
+| R11 | scripts/oracle/scenarios/startup-dump.lua:18 | Every `probe pack` line in the five startup traces is cut short by C's own pline, so the kit's fields are incomplete. | medium | repair oracle (O4b) |
+| R12 | scripts/oracle/scenarios/grammar-dump.lua:13 | The grammar table feeds nh.makesingular almost only singular names, so it does not exercise most of the function. | medium | repair oracle (O4b) |
+| R13 | scripts/oracle/scenarios/wish-dump.lua:10 | The `probe wish` line can describe the wrong object. | medium | repair oracle (O4b) |
+| R14 | scripts/oracle/rnglog.patch:100 | The last step mark has no end, so the kept step `u_init_skills_discoveries` holds four draws that C does not make in it: two from moveloop_preamble and two from loading the kit's own Lua file. | low | repair oracle (O4b) |
+| R15 | scripts/oracle/record.py:108 | record.py can no longer record any scenario when the C tree is given only through the documented NETHACK_SRC variable. | low | repair oracle (O4b) |
+| R16 | scripts/plan/call_clusters.py:268 | plan_slices keeps only functions in logic-index.json (functions with a draw, message or prompt). | high | repair tools (T-Pb) |
+| R17 | docs/superpowers/specs/2026-12-11-m4-identification-design.md:262 | The regenerated call-clusters.md broke the M4 spec's cluster table, which P2 uses to place wave 2's functions. | medium | repair tools (T-Pb) |
+| R18 | scripts/plan/call_clusters.py:259 | call_clusters does not read a **Ports** line as the list. | low | repair tools (T-Pb) |
+| R19 | scripts/plan/call_clusters.py:54 | NOT_A_SLICE matches a bare task id across all plans, so adding X1 (as card T-P ordered) also removes M3's X1 from the calibration. | low | repair tools (T-Pb) |
+| R20 | scripts/tests/test_engine_map.py:189 | The new test test_ports_line_is_the_list_and_reads_the_c_source fails whenever NETHACK_SRC is set, as the plan's Global Constraints define it. | low | repair tools (T-Pb) |
+| R21 | docs/parity/call-clusters.md:11 | The generated page misstates how it was measured. | low | repair tools (T-Pb) |
+
 ## Oracle limits (not bugs)
 
 | ID | Scenario | Limit |

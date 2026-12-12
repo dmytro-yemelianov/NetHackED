@@ -297,6 +297,7 @@ fn spell_menu(w: &SimulationWorld) -> Prompt {
     let items = items.map(|(i, (kind, _))| MenuItem {
         text: Messages::spell_name(spell_name(*kind), w.locale),
         keys: inventory_letter(i).to_string(),
+        heading: false,
     });
     Prompt {
         id: "select_menu:cast".into(),

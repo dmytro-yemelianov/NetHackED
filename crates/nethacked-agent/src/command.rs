@@ -65,6 +65,18 @@ pub enum Command {
     Enhance,
     Ride,
     Inventory,
+    /// C `dodiscovered` (`\`, "known").
+    Discoveries,
+    /// C `doclassdisco` (`` ` ``, "knownclass").
+    ClassDiscoveries,
+    /// C `docallcmd` (`C`, "call").
+    Call,
+    /// C `docallcmd` (`#name`, M-n).
+    Name,
+    /// C `doorganize` (`#adjust`, M-a).
+    Adjust,
+    /// C `dotypeinv` (`I`, "inventtype").
+    InventType,
     Look,
     Glance,
     WhatIs,
@@ -106,6 +118,10 @@ pub struct ItemChoice {
 pub struct MenuItem {
     pub text: String,
     pub keys: String,
+    /// A class heading: shown, never selected (C `add_menu` with no
+    /// selector).
+    #[serde(default)]
+    pub heading: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -329,6 +345,15 @@ impl AgentSession {
             Command::Pay => act(ActionAst::Pay),
             Command::Zap => self.zap(answers),
             Command::Inventory => Ok(Plan::Show(Vec::new())),
+            // Wiring only (M4 A0): the engine says so until its cards land.
+            Command::Discoveries
+            | Command::ClassDiscoveries
+            | Command::Call
+            | Command::Name
+            | Command::Adjust
+            | Command::InventType => Ok(Plan::Show(vec![
+                Messages::not_yet(self.world().locale).into()
+            ])),
             Command::PrevMsg => Ok(Plan::Show(self.messages())),
             Command::Look => Ok(Plan::Tell(self.look_here())),
             Command::Glance => self.glance(answers),
@@ -382,10 +407,11 @@ fn zap_ok(w: &SimulationWorld, index: usize) -> Fit {
     }
 }
 
-/// C `oc_dir` of the carried wand at `index`, from the catalog.
+/// C `oc_dir` of the carried wand at `index`: the catalog's, or this game's
+/// for the wand of nothing.
 fn wand_dir(w: &SimulationWorld, index: usize) -> Option<WandDir> {
     let item = carried(w, index)?;
-    w.ruleset.item(&item.name)?.wand_dir
+    w.wand_oc_dir(w.ruleset.item(&item.name)?)
 }
 
 // C: cmd.c getdir. `None` is a cancel.

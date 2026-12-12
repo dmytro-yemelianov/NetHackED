@@ -94,6 +94,19 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "movesoutheast" => "рух на південний схід (праворуч униз)",
         "movesouth" => "рух на південь (униз)",
         "movesouthwest" => "рух на південний захід (ліворуч униз)",
+        _ => return command_help_uk_m4(name),
+    })
+}
+
+/// [`command_help_uk`] for the M4 identification commands.
+fn command_help_uk_m4(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "adjust" => "змінити літери інвентаря",
+        "call" => "назвати монстра, окремий предмет або тип предметів",
+        "inventtype" => "показати інвентар одного класу предметів",
+        "known" => "показати, які типи предметів відкриті",
+        "knownclass" => "показати відкриті типи одного класу предметів",
+        "name" => "те саме, що call: назвати монстра, предмет або тип предметів",
         _ => return None,
     })
 }

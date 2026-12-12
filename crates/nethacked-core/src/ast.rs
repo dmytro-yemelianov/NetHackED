@@ -154,19 +154,28 @@ pub enum ActionAst {
         item: usize,
         name: String,
     },
-    /// `#name` floor object: call the type of the object under the hero (C `namefloorobj`).
+    /// `#name` floor object: call the type of the object remembered at `at`, or
+    /// under the hero when `at` is `None` (C `namefloorobj`: getpos, then the
+    /// `u_at` branch or `object_from_map`).
     CallFloor {
         name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        at: Option<Coord>,
     },
-    /// `\` menu: rename a discovery, given by its C `objects[]` index (C `rename_disco`).
+    /// `\` menu: rename a discovery, given by its `ObjIdx` (C's `objects[]` index minus 18; C `rename_disco`).
     RenameDiscovery {
         obj: u16,
         name: String,
     },
     /// `#adjust`: move or swap the inventory letter `from` to `to` (C `doorganize`).
+    /// `count` is the typed count of GETOBJ_ALLOWCNT (invent.c:4981): only that many
+    /// of the stack move, the rest stays (C `doorganize_core` `splitting`); `None`
+    /// moves the whole stack.
     Adjust {
         from: char,
         to: char,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        count: Option<u32>,
     },
 }
 

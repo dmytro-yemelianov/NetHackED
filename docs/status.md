@@ -15,17 +15,20 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
 | T14 | oracle | Sonnet | done | 232c48f | kit logs `end_menu` prompts as `ask <prompt>`; 10 menu traces re-recorded, others byte-identical; the commit also carried a re-recorded `die-jackal-dywypi` (the agent restored the old one only in its worktree), which broke `ending_api` and CI on 255cc76 and 5d05947: the old trace is restored on feat/m4 |
 | X0b | sim | Sonnet | done | 1210d37 | `object_tables::GROWNUPS`, 67 rows in C order; only red test is the T14 trace; the Mkobj agent fills G1's seam with it after its report, before gate 1 |
-| Gate 0 | | | done | aec16e9 | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI 48949063758 green · tag m4-gate-0 · review GR0 running |
+| X1b | sim | Sonnet | running | | GR0 repair: `pmnames` and shirt/apron text tables, `Adjust` count, `CallFloor` position, wand of nothing readers, ObjIdx docs, expression map (R1–R3, R7–R10) |
+| O4b | oracle | Sonnet | running | | GR0 repair: complete pack lines, more `makesingular` rows, wish probe, last step mark, `NETHACK_SRC` (R11–R15) |
+| T-Pb | tools | Sonnet | running | | GR0 repair: `call_clusters` reads Ports lines, per-plan exclusions, the spec's cluster table; T15 (R16–R21) |
+| Gate 0 | | | done | aec16e9 | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI 48949063758 green · tag m4-gate-0 · review GR0: 21 confirmed, 4 refuted, repairs running |
 | A0 | agent | Sonnet | done | 38d6c4f | 6 commands on C's keys (answer `not_yet` until A1/A2), 7 step actions in MCP/JSON-RPC/GraphQL/wasm, `stage` knowledge keys, `L` language, `O` turn counter; goldens unchanged; its only red test is the T14 trace, fixed on feat/m4; A27 |
 | I1 | ident | Opus | running |  | batch Ident (I1→I2→I3); shuffled appearances |
 | I2 | ident | Opus | running |  | batch Ident; discoveries, starting knowledge, identify |
 | I3 | ident | Opus | running |  | batch Ident; identification by use |
 | N1 | names | Opus | running |  | batch Names (N1→N2); xname |
 | N2 | names | Opus | running |  | batch Names; doname, garment names, old copies |
-| E1 | grammar | Opus | running |  | batch Grammar (E1→E2); articles and verbs |
-| E2 | grammar | Opus | running |  | batch Grammar; plurals and singulars |
-| N3 | grammar | Opus | todo |  | batch Forms (N3→E3); after Grammar and N1's commit |
-| E3 | grammar | Opus | todo |  | batch Forms; object forms |
+| E1 | grammar | Opus | done | 187dffa | batch Grammar (E1→E2); articles and verbs |
+| E2 | grammar | Opus | done | 93a94e2 | batch Grammar; plurals and singulars |
+| N3 | grammar | Opus | running |  | batch Forms (N3→E3); after Grammar and N1's commit |
+| E3 | grammar | Opus | running |  | batch Forms; object forms |
 | G1 | mkobj | Opus | running |  | batch Mkobj (G1→G2→G3); mksobj |
 | G2 | mkobj | Opus | running |  | batch Mkobj; mkobj, containers |
 | G3 | mkobj | Opus | running |  | batch Mkobj; kit and room loot (closes F25, F26) |

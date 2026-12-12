@@ -4,8 +4,8 @@ use nethacked_core::EngravingMedium;
 use nethacked_data::{CharacterConfig, Gender};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
 use nethacked_types::{SlotId, WaterType};
-
 pub(crate) mod m3;
+pub(crate) mod m4;
 
 /// Energy used by the `zap` action.
 pub const ZAP_ENERGY: u32 = 6;
@@ -176,7 +176,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),
-        _ => m3::parse_m3_action(&n, name, args),
+        _ => m4::parse_m4_action(&n, name, args),
     }
 }
 
