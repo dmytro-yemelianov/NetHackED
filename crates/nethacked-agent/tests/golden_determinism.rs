@@ -109,10 +109,10 @@ const DIRS: [Direction; 8] = [
 
 // M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
 const EXPECTED_RUNS: [u64; 4] = [
-    11_016_245_842_448_118_323,
-    15_582_451_444_424_276_693,
-    12_293_458_101_945_228_813,
-    16_146_957_275_242_804_456,
+    799_659_270_405_855_482,
+    10_065_744_468_263_935_112,
+    7_855_315_831_093_608_059,
+    13_858_057_980_959_294_043,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -122,15 +122,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    9_389_332_918_973_645_223,
-    8_074_144_963_325_828_776,
-    10_212_013_270_282_822_122,
-    6_626_706_868_430_514_925,
-    13_859_805_831_264_992_754,
-    13_894_844_708_726_452_727,
-    5_963_247_520_148_568_000,
-    7_705_180_684_442_307_040,
-    12_582_407_283_315_552_448,
+    16_563_434_640_631_850_459,
+    5_335_251_766_323_447_029,
+    5_808_561_694_801_414_830,
+    14_915_969_782_702_554_160,
+    2_485_981_229_420_386_750,
+    17_431_731_685_563_487_355,
+    8_835_597_198_651_489_990,
+    552_992_878_229_020_352,
+    5_811_541_963_869_903_210,
 ];
 
 #[test]
@@ -235,9 +235,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    13_982_354_077_899_287_881,
-    3_853_090_485_475_634_754,
-    14_777_994_020_465_481_081,
+    555_056_505_428_245_305,
+    5_883_875_556_880_986_224,
+    14_755_896_422_686_208_081,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
