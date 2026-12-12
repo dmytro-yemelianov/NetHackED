@@ -50,33 +50,7 @@ impl SimulationWorld {
                 events.push(GameEvent::LogMessage {
                     text: nethacked_i18n::Messages::djinni_hostile(self.locale).into(),
                 });
-                let player_c = self
-                    .arena
-                    .actors
-                    .get(self.player_id)
-                    .map(|p| p.coord)
-                    .unwrap_or(Coord::new_unchecked(1, 1));
-                let spawn_c = player_c
-                    .neighbors()
-                    .into_iter()
-                    .find(|&c| self.level.is_passable(c) && self.actor_at(c).is_none())
-                    .unwrap_or(player_c);
-                if let Some(mut mon) = self.ruleset.create_monster_record_by_id_with_context(
-                    nethacked_data::MonsterSpeciesId::DJINNI,
-                    spawn_c,
-                    self.monster_spawn_context(),
-                    &mut self.rng,
-                ) {
-                    mon.name = "hostile djinni".into();
-                    mon.is_peaceful = false;
-                    if let Some(def) = self
-                        .ruleset
-                        .monster_by_id(nethacked_data::MonsterSpeciesId::DJINNI)
-                    {
-                        self.set_monster_malign(&mut mon, def);
-                    }
-                    self.arena.spawn_actor(mon);
-                }
+                self.spawn_hostile_djinni();
             }
             _ => {
                 events.push(GameEvent::LogMessage {
@@ -86,6 +60,37 @@ impl SimulationWorld {
         }
         self.scheduler.hero_act(NORMAL_SPEED);
         events
+    }
+
+    /// The hostile djinni next to the hero, as `#rub` released it.
+    fn spawn_hostile_djinni(&mut self) {
+        let player_c = self
+            .arena
+            .actors
+            .get(self.player_id)
+            .map(|p| p.coord)
+            .unwrap_or(Coord::new_unchecked(1, 1));
+        let spawn_c = player_c
+            .neighbors()
+            .into_iter()
+            .find(|&c| self.level.is_passable(c) && self.actor_at(c).is_none())
+            .unwrap_or(player_c);
+        if let Some(mut mon) = self.ruleset.create_monster_record_by_id_with_context(
+            nethacked_data::MonsterSpeciesId::DJINNI,
+            spawn_c,
+            self.monster_spawn_context(),
+            &mut self.rng,
+        ) {
+            mon.name = "hostile djinni".into();
+            mon.is_peaceful = false;
+            if let Some(def) = self
+                .ruleset
+                .monster_by_id(nethacked_data::MonsterSpeciesId::DJINNI)
+            {
+                self.set_monster_malign(&mut mon, def);
+            }
+            self.arena.spawn_actor(mon);
+        }
     }
 
     pub(crate) fn handle_wish(&mut self, wish_str: String) -> Vec<GameEvent> {
