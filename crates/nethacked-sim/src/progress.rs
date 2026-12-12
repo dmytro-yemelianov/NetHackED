@@ -94,6 +94,10 @@ pub struct HeroProgress {
     /// (`attributes_enlightenment`, unassigned).
     #[serde(default, skip_serializing_if = "is_zero_i32")]
     pub udaminc: i32,
+    /// C `pickup_prev` of the `$` stack, which is the number
+    /// [`SimulationWorld::player_gold`] here: she just picked gold up.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub purse_picked: bool,
 }
 
 fn is_zero_i32(n: &i32) -> bool {
@@ -138,6 +142,7 @@ impl Default for HeroProgress {
             uspellprot: 0,
             uhitinc: 0,
             udaminc: 0,
+            purse_picked: false,
         }
     }
 }

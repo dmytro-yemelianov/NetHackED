@@ -6,7 +6,7 @@
 use nethacked_arena::ItemId;
 use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_data::{ItemKindId as K, NO_COLOR};
-use nethacked_i18n::{objnam, InUse, Messages};
+use nethacked_i18n::{InUse, Messages};
 use nethacked_types::ItemClass;
 
 use super::letters::{GOLD_SYM, NOINVSYM};
@@ -55,7 +55,7 @@ struct Shown {
 
 /// The place of a letter in a list: gold, `a`-`z`, `A`-`Z`, `#`.
 // C: invent.c invletter_value
-pub(super) fn invletter_value(letter: char) -> u32 {
+pub fn invletter_value(letter: char) -> u32 {
     let from = |first: char, value: u32| letter as u32 - first as u32 + value;
     match letter {
         GOLD_SYM => 1,
@@ -210,13 +210,13 @@ impl SimulationWorld {
 
     /// The purse as C's `$` stack; none while it is empty.
     fn purse_row(&self) -> Option<InvRow> {
-        let row = |gold| InvRow::Item {
+        let row = |text| InvRow::Item {
             id: None,
             letter: GOLD_SYM,
-            text: objnam::doname(&self.gold_view(gold), self.locale),
+            text,
             color: self.oc_color(K::GOLD_PIECE),
         };
-        (self.player_gold > 0).then(|| row(self.player_gold))
+        self.purse_name().map(row)
     }
 
     /// Adds a heading and the objects of `ids`, in their order, for each of

@@ -1,0 +1,142 @@
+//! The hero's gold: C's one `$` stack of the pack, which the engine keeps as
+//! the number `player_gold`, the purse. It becomes an object when it leaves
+//! the pack. The commands whose object it is come here as `ActionAst::Gold`.
+
+use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
+use nethacked_core::conducts::record_read;
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_core::GoldUse;
+use nethacked_data::{ItemKindId as K, Prop};
+use nethacked_i18n::{objnam, Messages};
+
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+use crate::Attr;
+
+impl SimulationWorld {
+    /// Whether the hero carries nothing (C `!gi.invent`): her gold is a stack
+    /// of the pack.
+    pub fn pack_is_empty(&self) -> bool {
+        self.player_gold == 0 && self.invent().is_empty()
+    }
+
+    /// The inventory line of the gold, if there is any (C `doname` of the `$`
+    /// stack).
+    pub fn purse_name(&self) -> Option<String> {
+        let name = |gold| objnam::doname(&self.gold_view(gold), self.locale);
+        (self.player_gold > 0).then(|| name(self.player_gold))
+    }
+
+    /// What a command does with the gold, once getobj has the answer `$`.
+    pub(crate) fn use_gold(&mut self, gold: GoldUse, events: &mut Vec<GameEvent>) {
+        if self.player_gold == 0 {
+            return say(events, Messages::no_such_object(self.locale));
+        }
+        let time = match gold {
+            GoldUse::Drop { count } => self.drop_gold(count, events),
+            GoldUse::Throw { count, dir } => self.dothrow_gold(count, dir, events),
+            GoldUse::Ready { count } => self.ready_gold(count, events),
+            GoldUse::Read => self.read_coin(events),
+            GoldUse::Flip => self.flip_coin(events),
+        };
+        if time {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+    }
+
+    /// The gold of `obj`, an object no one holds, joins the purse: the one way
+    /// in. `obj` is gone then.
+    // C: part of `addinv_core0` and `merged` (invent.c)
+    pub(crate) fn fill_purse(&mut self, obj: ItemId) {
+        let Some(coins) = self.arena.items.get(obj) else {
+            return;
+        };
+        self.progress.purse_picked |= coins.obj.pickup_prev;
+        self.player_gold = self.player_gold.saturating_add(coins.quantity);
+        self.arena.destroy_item(obj);
+    }
+
+    /// `coins` of the purse as an object that no one holds. If gold is left
+    /// there, C splits them off its stack: a new object, with one draw for its
+    /// `o_id`.
+    // C: part of `splitobj` (mkobj.c)
+    pub(super) fn out_of_purse(&mut self, mut coins: ItemRecord) -> ItemId {
+        self.player_gold -= coins.quantity;
+        coins.obj.pickup_prev = self.progress.purse_picked;
+        if self.player_gold > 0 {
+            coins.obj.o_id = self.next_ident();
+        } else {
+            self.progress.purse_picked = false;
+        }
+        coins.location = ItemLocation::Limbo;
+        let gold = self.arena.spawn_item(coins);
+        self.set_own_weight(gold);
+        gold
+    }
+
+    /// getobj's answer `$`: the whole purse, or the part that its `count`
+    /// splits off. `None`: a count of 0, getobj's cancel.
+    // C: invent.c getobj (split_otmp)
+    pub(crate) fn getobj_gold(&mut self, count: Option<u32>) -> Option<ItemId> {
+        let quantity = count.unwrap_or(u32::MAX).min(self.player_gold);
+        if quantity == 0 {
+            return None;
+        }
+        let mut coins = self.plain_record(K::GOLD_PIECE);
+        coins.quantity = quantity;
+        (coins.obj.known, coins.obj.dknown) = (true, true);
+        Some(self.out_of_purse(coins))
+    }
+
+    /// `Q$`, and `f$` with nothing quivered: a part of the gold cannot be
+    /// readied. Whether time passes.
+    // C: part of `doquiver_core` (wield.c)
+    fn ready_gold(&mut self, count: Option<u32>, events: &mut Vec<GameEvent>) -> bool {
+        let line = if count.is_none_or(|n| n >= self.player_gold) {
+            // not modelled: all the gold in the quiver, as the purse is no
+            // object that a slot can hold (M5)
+            Messages::not_yet(self.locale)
+        } else if let Some(gold) = self.getobj_gold(count) {
+            self.fill_purse(gold);
+            Messages::ready_part_of_gold(self.locale)
+        } else {
+            return false;
+        };
+        say(events, line);
+        false
+    }
+
+    /// `r$`: what is written on a coin.
+    // C: part of `doread` (read.c)
+    fn read_coin(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        for line in Messages::zorkmid_reads(self.blind(), self.locale) {
+            say(events, line);
+        }
+        record_read(&mut self.conducts);
+        true
+    }
+
+    /// `a$`: the hero flips a coin, and may lose it.
+    // C: apply.c flip_coin
+    fn flip_coin(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let coin = self.gold_view(1);
+        say(events, &Messages::you_flip(&coin, self.locale));
+        // not modelled: Underwater, "It tumbles away." (M7)
+        let clumsy = self.h_or_e(Prop::Glib) || self.h_or_e(Prop::Fumbling);
+        let dex = self.acurr(Attr::Dex);
+        if clumsy || (dex < 10 && self.rn2(dex as u32) == 0) {
+            say(events, Messages::coin_slips(self.locale));
+            if let Some(coin) = self.getobj_gold(Some(1)) {
+                self.dropx(coin, events);
+            }
+            return true;
+        }
+        let line = if self.hallucination() {
+            Messages::coin_hallucinated(self.rn2(100) == 0, self.locale)
+        } else {
+            Messages::coin_comes_up(self.rn2(2) != 0, self.locale)
+        };
+        say(events, line);
+        true
+    }
+}

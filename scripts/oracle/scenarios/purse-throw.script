@@ -1,0 +1,44 @@
+; purse-throw: gold thrown at what does not want it (a newt), at a soldier, who
+; takes it as a bribe, and at the ceiling over a helmet. Recorded until the
+; soldier is first refused and then bribed. Replayed by A5: the hero's part of
+; each turn, not the monsters'.
+@timeout 60
+@want not enough[\s\S]*That should do[\s\S]*for the tip
+@retry 60
+setup
+key W
+yn a
+key ^G
+line newt
+key ^G
+line soldier
+probe
+log on
+key t
+yn 5
+key $
+yn h
+key t
+yn 1
+key $
+yn h
+key t
+yn 1
+key $
+yn <
+key t
+yn 5
+key $
+yn l
+key t
+yn 9
+key 0
+key 0
+key $
+yn l
+key t
+yn 5
+key $
+yn l
+log off
+probe

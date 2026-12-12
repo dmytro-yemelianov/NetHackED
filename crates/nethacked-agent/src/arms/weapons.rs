@@ -9,7 +9,7 @@ use nethacked_core::ac::ArmorSlot;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{item_skill_id, ItemKindId as K, MonsterDef, MonsterSize};
 use nethacked_i18n::{Messages, Stack};
-use nethacked_sim::{ActionAst, SimulationWorld, INVLET_BASIC};
+use nethacked_sim::{ActionAst, GoldUse, SimulationWorld, INVLET_BASIC};
 use nethacked_types::{Buc, Direction, ItemClass, ItemId, Skill};
 
 use super::Arm;
@@ -53,6 +53,7 @@ impl AgentSession {
             }
             ItemPick::Index(i) => (i, 0),
             ItemPick::Count(i, count) => (i, count),
+            ItemPick::Purse(_) => return Err(refuse("")), // wield_ok excludes it
         };
         let id = ids[index];
         if count > 0 {
@@ -92,8 +93,7 @@ impl AgentSession {
         answers: &mut Answers,
     ) -> Result<Result<Ready, Plan>, Reply> {
         let w = self.world();
-        let ids = carried_ids(w);
-        if ids.is_empty() {
+        if w.pack_is_empty() {
             return Err(refuse(Messages::nothing_to_ready(w.locale)));
         }
         let q = filters::ready_query(verb, w.uquiver().is_some());
@@ -103,8 +103,11 @@ impl AgentSession {
             ItemPick::Hands => return Err(refuse(Messages::no_ammo_readied_already(w.locale))),
             ItemPick::Index(i) => (i, 0),
             ItemPick::Count(i, count) => (i, count),
+            ItemPick::Purse(count) => {
+                return Ok(Err(Plan::Act(ActionAst::Gold(GoldUse::Ready { count }))))
+            }
         };
-        let id = ids[index];
+        let id = carried_ids(w)[index];
         if count > 0 {
             return Ok(Ok(Ready::Item(id, count)));
         }
@@ -142,8 +145,9 @@ impl AgentSession {
             return Ok(Plan::Act(engine_refusal()));
         }
         let (item, count) = match ask_item(self, "throw", &filters::THROW, answers)? {
-            ItemPick::Index(i) => (i, None),
-            ItemPick::Count(i, count) => (i, Some(count)),
+            ItemPick::Index(i) => (Some(i), None),
+            ItemPick::Count(i, count) => (Some(i), Some(count)),
+            ItemPick::Purse(count) => (None, count),
             ItemPick::Hands => return Err(refuse("")),
         };
         let shotlimit = (self.prefix > 0).then_some(self.prefix);
@@ -152,11 +156,14 @@ impl AgentSession {
             // C throw_obj's cancel: nothing was split, nothing happens
             return Err(refuse(""));
         }
-        Ok(Plan::Act(ActionAst::Throw {
-            item,
-            count,
-            shotlimit,
-            dir,
+        Ok(Plan::Act(match item {
+            Some(item) => ActionAst::Throw {
+                item,
+                count,
+                shotlimit,
+                dir,
+            },
+            None => ActionAst::Gold(GoldUse::Throw { count, dir }),
         }))
     }
 

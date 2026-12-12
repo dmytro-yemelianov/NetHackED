@@ -69,7 +69,9 @@ pub use attributes::{attr_text, Attr};
 pub use discoveries::{DiscoClass, DiscoLine};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
-pub use invent::{compactify, AdjustSlot, InvRow, InvView, SortLoot, SplitAmount, INVLET_BASIC};
+pub use invent::{
+    compactify, invletter_value, AdjustSlot, InvRow, InvView, SortLoot, SplitAmount, INVLET_BASIC,
+};
 pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
@@ -80,7 +82,7 @@ pub use worn::{Worn, ALL_WORN};
 
 // Re-exports from related crates for convenient downstream consumption
 pub use nethacked_core::nutrition::hunger_of_nutrition;
-pub use nethacked_core::{ActionAst, HungerState, SpellKind};
+pub use nethacked_core::{ActionAst, GoldUse, HungerState, SpellKind};
 pub use nethacked_data::ruleset::{Ruleset, RulesetRef};
 pub use nethacked_data::{
     CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId, WornMask,

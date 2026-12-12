@@ -98,7 +98,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let was_twoweap = self.worn().twoweap();
-        if self.invent().is_empty() {
+        if self.pack_is_empty() {
             say(events, Messages::nothing_to_ready(self.locale));
             return false;
         }

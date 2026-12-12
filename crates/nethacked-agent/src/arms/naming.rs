@@ -192,7 +192,7 @@ impl AgentSession {
 // C: part of `docallcmd` (do_name.c)
 fn name_rows(w: &SimulationWorld) -> Vec<Row<NameWhat>> {
     let mut rows = vec![(NameWhat::FloorType, "f,"), (NameWhat::Discovery, "d\\")];
-    if !carried_ids(w).is_empty() {
+    if !w.pack_is_empty() {
         rows.splice(0..0, [(NameWhat::Object, "iy"), (NameWhat::Type, "on")]);
     }
     let row = |(what, keys)| (Some(what), line(Messages::name_what(what, w.locale), keys));

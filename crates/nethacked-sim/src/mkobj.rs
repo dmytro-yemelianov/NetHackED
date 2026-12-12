@@ -81,8 +81,7 @@ impl SimulationWorld {
         self.make_object(rec, init, artif, place)
     }
 
-    /// [`Self::mksobj`] at `place`. A ruleset that leaves the type out gets
-    /// C's own record of it.
+    /// [`Self::mksobj`] at `place`.
     pub(crate) fn mksobj_in(
         &mut self,
         otyp: K,
@@ -90,12 +89,17 @@ impl SimulationWorld {
         artif: bool,
         place: Birthplace,
     ) -> ItemId {
-        let (loc, buc) = (ItemLocation::Limbo, Buc::Uncursed);
-        let rec = self
-            .ruleset
-            .create_item_record_by_id(otyp, loc.clone(), buc)
-            .unwrap_or_else(|| create_item_record(otyp, loc, buc));
+        let rec = self.plain_record(otyp);
         self.make_object(rec, init, artif, place)
+    }
+
+    /// The plain record of a type, for an object at `Limbo`. A ruleset that
+    /// leaves the type out gets C's own record of it.
+    pub(crate) fn plain_record(&self, otyp: K) -> ItemRecord {
+        let (loc, buc) = (ItemLocation::Limbo, Buc::Uncursed);
+        self.ruleset
+            .create_item_record_by_id(otyp, loc.clone(), buc)
+            .unwrap_or_else(|| create_item_record(otyp, loc, buc))
     }
 
     /// The body of C `mksobj` over the type's plain record.

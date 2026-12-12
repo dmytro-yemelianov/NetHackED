@@ -4,6 +4,7 @@
 mod boomerang;
 mod breaks;
 mod flight;
+mod gold;
 mod skip;
 mod thit;
 mod unicorn;
@@ -130,9 +131,10 @@ impl SimulationWorld {
         }
     }
 
-    /// C `splittable`: not a cursed loadstone, nor the welded weapon.
+    /// C `splittable`: not a cursed loadstone, nor the welded weapon, whose
+    /// curse the hero learns of by this.
     // C: invent.c splittable
-    fn splittable(&mut self, obj: ItemId) -> bool {
+    pub fn splittable(&mut self, obj: ItemId) -> bool {
         let cursed = self
             .arena
             .items

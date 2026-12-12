@@ -4,14 +4,12 @@
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
 
-use nethacked_arena::ItemId;
 use nethacked_data::object_tables::DEF_INV_ORDER;
-use nethacked_data::WornMask;
 use nethacked_i18n::{Category, Messages};
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{Buc, ItemClass};
+use nethacked_types::ItemClass;
 
-use super::{class, line, MenuAsk, Row};
+use super::{line, MenuAsk, Obj, Row};
 use crate::command::{inventory_letter, MenuItem, Reply};
 use crate::getobj::Answers;
 
@@ -49,43 +47,43 @@ pub(crate) enum Pick {
 }
 
 impl Pick {
-    /// Whether `I` lists `id` after this pick.
+    /// Whether `I` lists `obj` after this pick.
     // C: invent.c this_type_only
-    pub(crate) fn this_type_only(self, w: &SimulationWorld, id: ItemId) -> bool {
+    pub(crate) fn this_type_only(self, w: &SimulationWorld, obj: Obj) -> bool {
         match self {
-            Self::Class(c) => class(w, id) == c,
-            Self::Bucx(state) => bucx(w, id) == state,
-            Self::JustPicked => justpicked(w, id),
+            Self::Class(c) => obj.class(w) == c,
+            Self::Bucx(state) => obj.bucx(w) == state,
+            Self::JustPicked => obj.justpicked(w),
             Self::All | Self::Unpaid | Self::UsedUp => false,
         }
     }
 }
 
-/// Asks which kinds of the objects `ids` the hero means: the classes there
+/// Asks which kinds of the objects `objs` the hero means: the classes there
 /// are, then what is unpaid, the states of curse and what was just picked up
 /// (C's `UNPAID_TYPES | BUCX_TYPES`, which every caller passes). One class
 /// with one state is picked without asking. Empty: nothing picked.
 // C: pickup.c query_category, count_categories
 pub(crate) fn query_category(
     w: &mut SimulationWorld,
-    ids: &[ItemId],
+    objs: &[Obj],
     flags: CategoryFlags,
     ask: MenuAsk,
     answers: &mut Answers,
 ) -> Result<Vec<Pick>, Reply> {
-    let mut listed = ids.to_vec();
-    listed.retain(|id| !flags.worn || is_worn(w, *id));
-    let present = |c: &ItemClass| listed.iter().any(|id| class(w, *id) == *c);
+    let mut listed = objs.to_vec();
+    listed.retain(|obj| !flags.worn || obj.is_worn(w));
+    let present = |c: &ItemClass| listed.iter().any(|obj| obj.class(w) == *c);
     let mut classes: Vec<ItemClass> = DEF_INV_ORDER.iter().copied().filter(present).collect();
     let ccount = classes.len();
     if flags.venom && present(&ItemClass::Venom) {
         classes.push(ItemClass::Venom); // not in inv_order, so not counted
     }
-    let unpaid = ids.iter().any(|id| count_unpaid(w, *id) > 0);
-    let of_state = |b: &char| listed.iter().any(|id| bucx(w, *id) == *b);
+    let unpaid = objs.iter().any(|obj| obj.count_unpaid(w) > 0);
+    let of_state = |b: &char| listed.iter().any(|obj| obj.bucx(w) == *b);
     let states: Vec<char> = ['B', 'C', 'U', 'X'].into_iter().filter(of_state).collect();
     if ccount == 1 && !unpaid && !flags.billed && states.len() <= 1 {
-        let only = listed.first().map(|id| Pick::Class(class(w, *id)));
+        let only = listed.first().map(|obj| Pick::Class(obj.class(w)));
         return Ok(only.into_iter().collect());
     }
     let mut rows = class_rows(w, &classes, flags, ccount > 1);
@@ -94,7 +92,7 @@ pub(crate) fn query_category(
     others.extend(flags.billed.then_some(Pick::UsedUp));
     others.extend(states.into_iter().map(Pick::Bucx));
     let mut others: Vec<Row<Pick>> = others.into_iter().map(|p| other_row(w, p)).collect();
-    others.extend(flags.justpicked.then(|| justpicked_row(w, ids)).flatten());
+    others.extend(flags.justpicked.then(|| justpicked_row(w, objs)).flatten());
     if !others.is_empty() {
         rows.push((None, MenuItem::default()));
     }
@@ -152,16 +150,13 @@ fn other_row(w: &SimulationWorld, pick: Pick) -> Row<Pick> {
 
 /// The row of what was just picked up, which names the object when it is one.
 // C: pickup.c count_justpicked, find_justpicked; part of `query_category`
-fn justpicked_row(w: &mut SimulationWorld, ids: &[ItemId]) -> Option<Row<Pick>> {
-    let picked: Vec<ItemId> = ids
-        .iter()
-        .copied()
-        .filter(|id| justpicked(w, *id))
-        .collect();
+fn justpicked_row(w: &mut SimulationWorld, objs: &[Obj]) -> Option<Row<Pick>> {
+    let mut picked = objs.to_vec();
+    picked.retain(|obj| obj.justpicked(w));
     let text = match picked.as_slice() {
         [] => return None,
         [one] => {
-            let name = w.doname_observe(*one);
+            let name = one.doname(w);
             Messages::just_picked_up(&name, w.locale)
         }
         _ => Messages::category_row(Category::JustPicked, w.locale).into(),
@@ -206,52 +201,18 @@ impl Filter {
     /// the option `paranoid_confirm:AutoAll`, with which no filter lets
     /// everything through (M8).
     // C: pickup.c allow_category
-    pub(crate) fn allows(&self, w: &SimulationWorld, id: ItemId) -> bool {
+    pub(crate) fn allows(&self, w: &SimulationWorld, obj: Obj) -> bool {
         let by_class = !self.classes.is_empty();
         if !by_class && !self.beyond_classes() && !self.picked {
             return false;
         }
-        let c = class(w, id);
+        let c = obj.class(w);
         if c == ItemClass::Coin && by_class {
             return self.classes.contains(&c);
         }
         (!by_class || self.classes.contains(&c))
-            && (!self.unpaid || count_unpaid(w, id) > 0)
-            && (self.bucx.is_empty() || self.bucx.contains(&bucx(w, id)))
-            && (!self.picked || justpicked(w, id))
-    }
-}
-
-/// C `is_worn`: worn, wielded or readied.
-// C: invent.c is_worn
-pub(crate) fn is_worn(w: &SimulationWorld, id: ItemId) -> bool {
-    let mask = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0 | WornMask::W_WEAPONS.0);
-    w.owornmask(id).intersects(mask)
-}
-
-/// C `obj->pickup_prev`.
-fn justpicked(w: &SimulationWorld, id: ItemId) -> bool {
-    w.arena.items.get(id).is_some_and(|i| i.obj.pickup_prev)
-}
-
-/// How many unpaid objects `id` is and holds.
-// C: invent.c count_unpaid
-fn count_unpaid(w: &SimulationWorld, id: ItemId) -> usize {
-    let inside = w.arena.items_in_container(id).into_iter();
-    let inside: usize = inside.map(|id| count_unpaid(w, id)).sum();
-    usize::from(w.is_unpaid(id)) + inside
-}
-
-/// The letter of what the hero knows of the object's curse: `X` for nothing.
-/// Coins are uncursed (the option `goldX` is off). Not modelled: a Cleric, who
-/// always knows it (M7).
-// C: invent.c count_buc; pickup.c allow_category
-fn bucx(w: &SimulationWorld, id: ItemId) -> char {
-    match w.arena.items.get(id) {
-        Some(i) if i.class == ItemClass::Coin => 'U',
-        Some(i) if !i.obj.bknown => 'X',
-        Some(i) if i.buc == Buc::Blessed => 'B',
-        Some(i) if i.buc == Buc::Cursed => 'C',
-        _ => 'U',
+            && (!self.unpaid || obj.count_unpaid(w) > 0)
+            && (self.bucx.is_empty() || self.bucx.contains(&obj.bucx(w)))
+            && (!self.picked || obj.justpicked(w))
     }
 }

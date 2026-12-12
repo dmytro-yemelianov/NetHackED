@@ -49,7 +49,7 @@ impl SimulationWorld {
         if only_itself {
             return;
         }
-        if self.invent().is_empty() && self.player_gold == 0 {
+        if self.pack_is_empty() {
             say(events, Messages::nothing_else_to_identify(self.locale));
             return;
         }

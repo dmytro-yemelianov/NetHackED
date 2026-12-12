@@ -1,0 +1,215 @@
+# scenario: farlook
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 13
+# Co: 18
+# In: 9
+# Wi: 8
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: farlook.lua
+# debug_flags: mongen=off hunger=off
+cmd key ;
+msg Pick a monster, object or location.
+menu Tip: Farlooking or selecting a map location
+menu
+menu You are now in a "farlook" mode - the movement keys move the cursor,
+menu not your character.  Game time does not advance.  This mode is used
+menu to look around the map, or to select a location on it.
+menu
+menu When in this mode, you can press ESC to return to normal game mode,
+menu and pressing ? will show the key help.
+msg Move cursor to a monster, object or location:
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a potion
+cmd key .
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg !        a potion (a potion)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a potion
+cmd key l
+msg some scrolls
+cmd key .
+msg ?        a scroll (some scrolls)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg a potion
+cmd key l
+msg some scrolls
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a gem
+cmd key .
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg *        a gem or rock (a gem)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a potion
+cmd key l
+msg some scrolls
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a gem
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a spellbook
+cmd key .
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg +        a spellbook or a closed door (a spellbook)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a potion
+cmd key l
+msg some scrolls
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a gem
+cmd key l
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg a spellbook
+cmd key l
+msg some gold pieces
+cmd key .
+msg $        a pile of coins or a valid position (some gold pieces)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key L
+msg some darts
+cmd key .
+msg )        a weapon (some darts)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a potion
+cmd key k
+msg floor of a room
+cmd key k
+msg a dagger embedded in a wall
+cmd key .
+msg )        a weapon (a dagger embedded in a wall)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a potion
+cmd key j
+msg floor of a room
+cmd key j
+msg a dagger embedded in a door
+cmd key .
+msg )        a weapon (a dagger embedded in a door)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg a potion
+cmd key k
+msg floor of a room
+cmd key k
+msg a dagger embedded in a wall
+cmd key k
+msg a dagger stuck in a tree
+cmd key .
+msg )        a weapon (a dagger stuck in a tree)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a potion
+cmd key j
+msg floor of a room
+cmd key j
+msg a dagger embedded in a door
+cmd key j
+msg a dagger embedded in stone
+cmd key .
+msg )        a weapon (a dagger embedded in stone)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key k
+msg floor of a room
+cmd key k
+msg floor of a room
+cmd key k
+msg an apple dangling in a tree
+cmd key .
+msg %        a piece of food (an apple dangling in a tree)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key n
+msg a milky potion
+cmd key .
+msg !        a potion (a milky potion)
+cmd key ;
+msg Pick a monster, object or location.
+cmd key l
+msg floor of a room
+cmd key l
+msg floor of a room
+cmd key l
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg a potion
+cmd key k
+msg floor of a room
+cmd key .
+msg .        a doorway or the floor of a room or the dark part of a room or ice (floor of a room)

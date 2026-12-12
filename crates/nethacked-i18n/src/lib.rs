@@ -15,6 +15,7 @@ mod invent;
 pub mod naming;
 pub use naming::NameWhat;
 pub mod objnam;
+mod pager;
 mod religion;
 mod status;
 mod weapon_prompts;
@@ -23,13 +24,15 @@ mod wish;
 mod worn_menus;
 
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
+pub use equipment::Fixture;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;
+pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
-pub use weapons::{mon_nam, unseen_monster, BreakLine, TossUpHead};
+pub use weapons::{mon_nam, unseen_monster, BreakLine, GoldThanks, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].

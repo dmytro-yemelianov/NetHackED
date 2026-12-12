@@ -1,7 +1,7 @@
 //! What enters and leaves the hero's pack (C `invent.c`): `addinv`, the gift
 //! she may not be able to hold (`hold_another_object`), `freeinv`, `useup`.
 
-use nethacked_arena::{HowLost, ItemId, ItemLocation, ItemRecord};
+use nethacked_arena::{HowLost, ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Species, Prop};
 use nethacked_types::ItemClass;
@@ -49,9 +49,8 @@ impl SimulationWorld {
         let item = &mut self.arena.items[obj];
         item.location = ItemLocation::Limbo;
         if item.class == ItemClass::Coin {
-            // the one way into the purse; `player_gold` is the `$` stack
-            self.player_gold = self.player_gold.saturating_add(item.quantity);
-            self.arena.destroy_item(obj);
+            self.fill_purse(obj);
+            self.progress.purse_picked = true;
             return obj;
         }
         let how_lost = std::mem::replace(&mut item.obj.how_lost, HowLost::None);
@@ -121,6 +120,7 @@ impl SimulationWorld {
         for id in self.invent() {
             self.arena.items[id].obj.pickup_prev = false;
         }
+        self.progress.purse_picked = false;
     }
 
     /// The hero tries to hold `obj`, which she got by a wish, a gift or a
@@ -215,19 +215,6 @@ impl SimulationWorld {
         }
         self.encumber_msg(events);
         Some(held)
-    }
-
-    /// The `coins` that just went into the purse, as an object again. If there
-    /// was gold in it before, C splits them off its stack: a new object, with
-    /// one draw for its `o_id`.
-    // C: invent.c hold_another_object, mkobj.c splitobj
-    fn out_of_purse(&mut self, mut coins: ItemRecord) -> ItemId {
-        self.player_gold -= coins.quantity;
-        if self.player_gold > 0 {
-            coins.obj.o_id = self.next_ident();
-        }
-        coins.location = ItemLocation::Limbo;
-        self.arena.spawn_item(coins)
     }
 
     /// `hold_another_object`'s `drop_it:` label.

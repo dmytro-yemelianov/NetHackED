@@ -993,6 +993,7 @@ impl OwnerBridge {
             | nethacked_core::ActionAst::FireRefill { .. }
             | nethacked_core::ActionAst::Enhance(_)
             // M4's naming, dropping and picking commands have no owner route either.
+            | nethacked_core::ActionAst::Gold(_)
             | nethacked_core::ActionAst::DropCount { .. }
             | nethacked_core::ActionAst::PickUpSome { .. }
             | nethacked_core::ActionAst::CallType { .. }

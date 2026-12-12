@@ -284,3 +284,5 @@ mod stacks;
 mod theft;
 mod wear;
 mod wear_effects;
+
+pub use stacks::Fixture;

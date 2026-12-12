@@ -4,7 +4,34 @@
 use crate::grammar::otense;
 use crate::{Locale, Messages};
 
+/// What the hero stands on and `,` does not lift (hack.c `pickup_checks`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Fixture {
+    OpenDoor,
+    Altar,
+    Stairs,
+}
+
 impl Messages {
+    /// C `pickup_checks` (hack.c:3839-3843) where no object lies.
+    pub fn stays_where_it_is(what: Fixture, locale: Locale) -> &'static str {
+        let (en, uk) = match what {
+            Fixture::OpenDoor => (
+                "It won't come off the hinges.",
+                "Вони не знімаються із завіс.",
+            ),
+            Fixture::Altar => (
+                "Moving the altar would be a very bad idea.",
+                "Рухати вівтар було б дуже поганою ідеєю.",
+            ),
+            Fixture::Stairs => ("The stairs are solidly affixed.", "Сходи міцно закріплені."),
+        };
+        match locale {
+            Locale::En => en,
+            Locale::Uk => uk,
+        }
+    }
+
     /// C `merged` (invent.c:941): two stacks that differed only in what was
     /// known of them.
     pub fn learn_by_comparing(locale: Locale) -> &'static str {

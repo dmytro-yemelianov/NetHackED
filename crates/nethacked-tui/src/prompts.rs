@@ -161,7 +161,7 @@ fn item_input_step(key: KeyEvent, c: Option<char>, input: &mut PromptInput) -> P
         return PromptStep::Ignore;
     }
     match item_step(c) {
-        PromptStep::Answer(Answer::Item(l)) if input.count > 0 && l.is_ascii_alphabetic() => {
+        PromptStep::Answer(Answer::Item(l)) if input.count > 0 && !matches!(l, '-' | '#') => {
             PromptStep::Answer(Answer::ItemCount(l, input.count))
         }
         step => step,
@@ -171,7 +171,7 @@ fn item_input_step(key: KeyEvent, c: Option<char>, input: &mut PromptInput) -> P
 // C: invent.c getobj
 fn item_step(c: Option<char>) -> PromptStep {
     match c {
-        Some(c) if c.is_ascii_alphabetic() || c == '-' || c == '#' => {
+        Some(c) if c.is_ascii_alphabetic() || matches!(c, '-' | '#' | '$') => {
             PromptStep::Answer(Answer::Item(c))
         }
         Some('?') => PromptStep::ShowCandidates,
@@ -290,6 +290,7 @@ mod tests {
     #[test]
     fn item_prompt_takes_the_hash_letter() {
         assert_eq!(item_step(Some('#')), answer(Answer::Item('#')));
+        assert_eq!(item_step(Some('$')), answer(Answer::Item('$')));
     }
 
     #[test]

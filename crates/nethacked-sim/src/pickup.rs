@@ -8,8 +8,8 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::Reply;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::objnam::Cxn;
-use nethacked_i18n::{Messages, WornPhrase};
-use nethacked_types::{Buc, ItemClass};
+use nethacked_i18n::{Fixture, Messages, WornPhrase};
+use nethacked_types::{Buc, DoorState, ItemClass, Tile};
 
 use crate::events::GameEvent;
 use crate::question::PendingQuestion;
@@ -49,7 +49,7 @@ impl SimulationWorld {
         let mut list: Vec<(ItemId, u32)> = Vec::new();
         for (index, count) in picks {
             let Some(&obj) = pile.get(*index) else {
-                return say(events, Messages::nothing_to_pickup(self.locale));
+                return say(events, self.nothing_to_lift());
             };
             if !list.iter().any(|(listed, _)| *listed == obj) {
                 list.push((obj, (*count).min(self.arena.items[obj].quantity)));
@@ -69,7 +69,7 @@ impl SimulationWorld {
     fn pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
         // C pickup_checks takes no time
         if picks.is_empty() {
-            return say(events, Messages::nothing_to_pickup(self.locale));
+            return say(events, self.nothing_to_lift());
         }
         if let Some(line) = self.cannot_reach_floor_line() {
             return say(events, &line);
@@ -77,6 +77,23 @@ impl SimulationWorld {
         self.pickup_encumbrance = 0; // for pickup_prinv
         self.reset_justpicked();
         self.menu_pickup(picks, events);
+    }
+
+    /// What `,` says where no object lies. Not modelled: an engulfer (M5);
+    /// water and lava, which the hero cannot stand over yet (M6); a throne, a
+    /// sink, a grave and a fountain, which no tile is (M7).
+    // C: part of `pickup_checks` (hack.c)
+    fn nothing_to_lift(&self) -> &'static str {
+        let fixture = match self.level.get_tile(self.hero_coord()) {
+            Tile::Door {
+                state: DoorState::Open,
+                ..
+            } => Fixture::OpenDoor,
+            Tile::Altar { .. } | Tile::HighAltar { .. } => Fixture::Altar,
+            Tile::Stairs { .. } | Tile::BranchStairs { .. } => Fixture::Stairs,
+            _ => return Messages::nothing_to_pickup(self.locale),
+        };
+        Messages::stays_where_it_is(fixture, self.locale)
     }
 
     /// C's loop over the picks, and the end of the command. A question waits

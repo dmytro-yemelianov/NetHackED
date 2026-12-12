@@ -4,21 +4,20 @@
 //! engine as `TakeOffAll`, which runs `select_off` on each and starts the
 //! taking off.
 
-use nethacked_arena::ItemId;
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, SimulationWorld};
 
 use super::Arm;
 use crate::command::{MenuMode, Plan, Reply};
 use crate::getobj::{carried_ids, Answers};
-use crate::menus::{self, CategoryFlags, Filter, MenuAsk, Objlist, ObjlistFlags, Pick};
+use crate::menus::{self, CategoryFlags, Filter, MenuAsk, Obj, Objlist, ObjlistFlags, Pick};
 use crate::session::AgentSession;
 
 impl AgentSession {
     // C: do_wear.c doddoremarm
     pub(crate) fn take_off_all(&mut self, answers: &mut Answers) -> Arm {
         let w = self.world_mut();
-        let worn = carried_ids(w).into_iter().any(|id| menus::is_worn(w, id));
+        let worn = menus::pack(w).into_iter().any(|obj| obj.is_worn(w));
         if w.takeoff_under_way() || !worn {
             // no menu: the engine says "You continue %s." and resumes
             // (takeoff.what || takeoff.mask), or that nothing is worn
@@ -33,7 +32,7 @@ impl AgentSession {
 // C: do_wear.c menu_remarm
 fn menu_remarm(w: &mut SimulationWorld, answers: &mut Answers) -> Arm {
     let loc = w.locale;
-    let pack = carried_ids(w);
+    let pack = menus::pack(w);
     let picks = worn_categories(w, &pack, answers)?;
     if picks.is_empty() {
         return Ok(Plan::Show(Vec::new()));
@@ -41,8 +40,7 @@ fn menu_remarm(w: &mut SimulationWorld, answers: &mut Answers) -> Arm {
     let filter = Filter::of(&picks);
     let all = picks.contains(&Pick::All) && !filter.beyond_classes();
     // C `is_worn`, or `is_worn_by_type`
-    let allow =
-        |w: &SimulationWorld, id: ItemId| menus::is_worn(w, id) && (all || filter.allows(w, id));
+    let allow = |w: &SimulationWorld, obj: Obj| obj.is_worn(w) && (all || filter.allows(w, obj));
     let ask = MenuAsk {
         id: "takeoff_objlist",
         title: Messages::takeoff_what(loc).into(),
@@ -54,7 +52,8 @@ fn menu_remarm(w: &mut SimulationWorld, answers: &mut Answers) -> Arm {
     };
     let items: Vec<usize> = match menus::query_objlist(w, &pack, flags, ask, &allow, answers)? {
         Objlist::Picked(picked) => {
-            let index = |(id, _): &(ItemId, u32)| pack.iter().position(|p| p == id);
+            let ids = carried_ids(w);
+            let index = |(obj, _): &(Obj, u32)| ids.iter().position(|id| Obj::Item(*id) == *obj);
             picked.iter().filter_map(index).collect()
         }
         Objlist::Nothing | Objlist::Cockatrice => {
@@ -72,7 +71,7 @@ fn menu_remarm(w: &mut SimulationWorld, answers: &mut Answers) -> Arm {
 // C: part of `menu_remarm` (do_wear.c)
 fn worn_categories(
     w: &mut SimulationWorld,
-    pack: &[ItemId],
+    pack: &[Obj],
     answers: &mut Answers,
 ) -> Result<Vec<Pick>, Reply> {
     let ask = MenuAsk {

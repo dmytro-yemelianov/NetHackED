@@ -9,7 +9,7 @@ use nethacked_i18n::Messages;
 use nethacked_sim::{SimulationWorld, SortLoot};
 use nethacked_types::ItemClass;
 
-use super::{auto_line, class, heading, line, MenuAsk, Row};
+use super::{auto_line, heading, line, MenuAsk, Obj, Row};
 use crate::command::Reply;
 use crate::getobj::Answers;
 
@@ -35,83 +35,84 @@ pub(crate) enum Objlist {
     /// Nothing may be picked, and nothing was asked.
     Nothing,
     /// The picks and how many of each. Empty: the menu was closed.
-    Picked(Vec<(ItemId, u32)>),
+    Picked(Vec<(Obj, u32)>),
     /// A blind hero would feel a cockatrice corpse: C drops the menu and
     /// looks at what is here.
     Cockatrice,
 }
 
-/// Asks which of the objects `ids` that `allow` lets through the hero means.
+/// Asks which of the objects `objs` that `allow` lets through the hero means.
 /// They stand under the headings of their classes, by letter or as `sortloot`
 /// has them. Not modelled: the hero inside an engulfer (M5), and what
 /// `doname_with_price` adds on a shop's floor (M5).
 // C: pickup.c query_objlist
 pub(crate) fn query_objlist(
     w: &mut SimulationWorld,
-    ids: &[ItemId],
+    objs: &[Obj],
     flags: ObjlistFlags,
     ask: MenuAsk,
-    allow: &dyn Fn(&SimulationWorld, ItemId) -> bool,
+    allow: &dyn Fn(&SimulationWorld, Obj) -> bool,
     answers: &mut Answers,
 ) -> Result<Objlist, Reply> {
-    let allowed: Vec<ItemId> = ids.iter().copied().filter(|id| allow(w, *id)).collect();
+    let allowed: Vec<Obj> = objs.iter().copied().filter(|obj| allow(w, *obj)).collect();
     match allowed.as_slice() {
         [] => return Ok(Objlist::Nothing),
         [one] if flags.autoselect_single => {
-            return Ok(Objlist::Picked(vec![(*one, quan(w, *one))]));
+            return Ok(Objlist::Picked(vec![(*one, one.quan(w))]));
         }
         _ => {}
     }
     // also a corpse that `allow` does not let through
-    if flags.feel_cockatrice && ids.iter().any(|id| w.will_feel_cockatrice(*id)) {
+    let mut items = objs.iter().filter_map(|obj| obj.item());
+    if flags.feel_cockatrice && items.any(|id| w.will_feel_cockatrice(id)) {
         return Ok(Objlist::Cockatrice);
     }
     let rows = objlist_rows(w, &allowed, flags);
     let picked = ask.select(rows, answers)?.unwrap_or_default();
-    let counted = |(id, count): (ItemId, u32)| match quan(w, id) {
-        quan if count == 0 || count > quan => (id, quan),
-        _ => (id, count),
+    let counted = |(obj, count): (Obj, u32)| match obj.quan(w) {
+        quan if count == 0 || count > quan => (obj, quan),
+        _ => (obj, count),
     };
     Ok(Objlist::Picked(picked.into_iter().map(counted).collect()))
 }
 
 // C: part of `query_objlist` (pickup.c)
-fn objlist_rows(
-    w: &mut SimulationWorld,
-    allowed: &[ItemId],
-    flags: ObjlistFlags,
-) -> Vec<Row<ItemId>> {
+fn objlist_rows(w: &mut SimulationWorld, allowed: &[Obj], flags: ObjlistFlags) -> Vec<Row<Obj>> {
     let by = match flags.use_invlet {
         true => SortLoot::Invlet,
         false => SortLoot::Loot,
     };
-    let sorted = w.sortloot(allowed, by);
+    // the gold of the pack has the first letter
+    let mut sorted: Vec<Obj> = allowed.to_vec();
+    sorted.retain(|obj| *obj == Obj::Purse);
+    let items: Vec<ItemId> = allowed.iter().filter_map(|obj| obj.item()).collect();
+    sorted.extend(w.sortloot(&items, by).into_iter().map(Obj::Item));
     let title = flags.this_title.map(|title| (None, line(title, "")));
-    let mut rows: Vec<Row<ItemId>> = title.into_iter().collect();
+    let mut rows: Vec<Row<Obj>> = title.into_iter().collect();
     let venom = flags.venom.then_some(ItemClass::Venom);
     let mut first = true;
     for c in DEF_INV_ORDER.iter().copied().chain(venom) {
-        let mut of_class = sorted.iter().filter(|id| class(w, **id) == c).peekable();
-        if of_class.peek().is_none() {
+        let mut of_class = sorted.clone();
+        of_class.retain(|obj| obj.class(w) == c);
+        if of_class.is_empty() {
             continue;
         }
-        let of_class: Vec<ItemId> = of_class.copied().collect();
         rows.push((
             None,
             heading(Messages::let_to_name(Some(c), false, w.locale)),
         ));
-        for id in of_class {
-            let mut text = w.doname_observe(id);
-            if let Some(cost) = w.get_unpaid_cost(id) {
+        for obj in of_class {
+            let mut text = obj.doname(w);
+            if let Some(cost) = obj.item().and_then(|id| w.get_unpaid_cost(id)) {
                 text.push_str(&Messages::unpaid_cost(cost, w.locale));
             }
             let item = match flags.use_invlet {
-                true => line(text, keys(w.inv_letter(id), c)),
+                true => line(text, keys(obj.letter(w), c)),
                 false if first && c == ItemClass::Coin => line(text, keys('$', c)),
                 false => auto_line(text, Some(c.symbol())),
             };
             first = false;
-            rows.push((Some(id), item));
+            rows.push((Some(obj), item));
         }
     }
     rows
@@ -121,8 +122,4 @@ fn objlist_rows(
 fn keys(letter: char, class: ItemClass) -> String {
     let symbol = Some(class.symbol()).filter(|symbol| *symbol != letter);
     [Some(letter), symbol].into_iter().flatten().collect()
-}
-
-fn quan(w: &SimulationWorld, id: ItemId) -> u32 {
-    w.arena.items.get(id).map_or(0, |item| item.quantity)
 }

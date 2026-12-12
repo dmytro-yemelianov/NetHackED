@@ -9,7 +9,7 @@ use nethacked_sim::SimulationWorld;
 use super::{nothing, Arm};
 use crate::command::{MenuMode, Plan};
 use crate::getobj::{carried_ids, Answers};
-use crate::menus::{self, class, CategoryFlags, MenuAsk, Objlist, ObjlistFlags, Pick};
+use crate::menus::{self, CategoryFlags, MenuAsk, Obj, Objlist, ObjlistFlags, Pick};
 use crate::session::AgentSession;
 
 /// C `CONTAINED_SYM`, the letter of what lies in a container.
@@ -21,7 +21,7 @@ impl AgentSession {
     // C: invent.c dotypeinv
     pub(crate) fn type_inventory(&mut self, answers: &mut Answers) -> Arm {
         let w = self.world_mut();
-        let pack = carried_ids(w);
+        let pack = menus::pack(w);
         if pack.is_empty() {
             let line = Messages::arent_carrying_anything(w.locale);
             return Ok(Plan::Tell(vec![line.into()]));
@@ -41,7 +41,7 @@ impl AgentSession {
             return nothing();
         };
         if kind == Pick::Unpaid {
-            return dounpaid(w, &pack, answers);
+            return dounpaid(w, &carried_ids(w), answers);
         }
         let flags = ObjlistFlags {
             use_invlet: true,
@@ -54,7 +54,7 @@ impl AgentSession {
             title: String::new(),
             how: MenuMode::One,
         };
-        let this_type = |w: &SimulationWorld, id| kind.this_type_only(w, id);
+        let this_type = |w: &SimulationWorld, obj| kind.this_type_only(w, obj);
         match menus::query_objlist(w, &pack, flags, ask, &this_type, answers)? {
             // not modelled: the menu of what to do with the one picked
             // (itemactions, M8)
@@ -96,7 +96,7 @@ fn dounpaid(w: &mut SimulationWorld, pack: &[ItemId], answers: &mut Answers) -> 
     let (mut lines, mut total) = (Vec::new(), 0);
     for c in DEF_INV_ORDER.iter().copied() {
         let mut of_class = carried.clone();
-        of_class.retain(|id| class(w, *id) == c);
+        of_class.retain(|id| Obj::Item(*id).class(w) == c);
         if !of_class.is_empty() {
             lines.push(Messages::let_to_name(Some(c), true, w.locale));
         }

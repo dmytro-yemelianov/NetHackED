@@ -12,7 +12,8 @@ use nethacked_types::{BranchId, ItemClass as C};
 
 use crate::getobj::{carried_ids, Fit, ItemQuery};
 
-/// `hands` is the C callback's answer for `-` (`obj_ok(NULL)`).
+/// `hands` is the C callback's answer for `-` (`obj_ok(NULL)`). Gold is
+/// excluded; [`with_gold`] changes that.
 const fn query(
     verb: &'static str,
     fit: fn(&SimulationWorld, usize) -> Fit,
@@ -22,6 +23,7 @@ const fn query(
     ItemQuery {
         verb,
         fit,
+        gold: Fit::Exclude,
         prompt_always,
         hands,
         allow_count: false,
@@ -36,16 +38,34 @@ const fn counted(q: ItemQuery) -> ItemQuery {
     }
 }
 
-pub(crate) const DROP: ItemQuery = counted(query("drop", any_obj_ok, true, Fit::Exclude));
+/// What the C callback says of gold.
+const fn with_gold(gold: Fit, q: ItemQuery) -> ItemQuery {
+    ItemQuery { gold, ..q }
+}
+
+pub(crate) const DROP: ItemQuery = with_gold(
+    Fit::Suggest,
+    counted(query("drop", any_obj_ok, true, Fit::Exclude)),
+);
 pub(crate) const WIELD: ItemQuery = counted(query("wield", wield_ok, true, Fit::Suggest));
 pub(crate) const WEAR: ItemQuery = query("wear", wear_ok, false, Fit::Exclude);
 pub(crate) const PUT_ON: ItemQuery = query("put on", puton_ok, false, Fit::Exclude);
-pub(crate) const TAKE_OFF: ItemQuery = query("take off", takeoff_ok, false, Fit::Exclude);
-pub(crate) const REMOVE: ItemQuery = query("remove", remove_ok, false, Fit::Exclude);
+pub(crate) const TAKE_OFF: ItemQuery = with_gold(
+    Fit::Inaccess,
+    query("take off", takeoff_ok, false, Fit::Exclude),
+);
+pub(crate) const REMOVE: ItemQuery = with_gold(
+    Fit::Inaccess,
+    query("remove", remove_ok, false, Fit::Exclude),
+);
 pub(crate) const DRINK: ItemQuery = query("drink", drink_ok, false, Fit::Exclude);
-pub(crate) const READ: ItemQuery = query("read", read_ok, true, Fit::Exclude);
+pub(crate) const READ: ItemQuery =
+    with_gold(Fit::Downplay, query("read", read_ok, true, Fit::Exclude));
 pub(crate) const EAT: ItemQuery = query("eat", eat_ok, false, Fit::Exclude);
-pub(crate) const APPLY: ItemQuery = query("use or apply", apply_ok, false, Fit::Exclude);
+pub(crate) const APPLY: ItemQuery = with_gold(
+    Fit::Downplay,
+    query("use or apply", apply_ok, false, Fit::Exclude),
+);
 pub(crate) const RUB: ItemQuery = query("rub", rub_ok, false, Fit::Exclude);
 pub(crate) const OFFER: ItemQuery = query("sacrifice", offer_ok, false, Fit::Exclude);
 /// C `ready_ok(NULL)` downplays `-` with nothing quivered; the quiver
@@ -58,18 +78,26 @@ pub(crate) const fn ready_query(verb: &'static str, quivered: bool) -> ItemQuery
     } else {
         Fit::Downplay
     };
-    counted(query(verb, ready_ok, true, hands))
+    with_gold(Fit::Suggest, counted(query(verb, ready_ok, true, hands)))
 }
-pub(crate) const THROW: ItemQuery = counted(query("throw", throw_ok, true, Fit::Exclude));
+pub(crate) const THROW: ItemQuery = with_gold(
+    Fit::Suggest,
+    counted(query("throw", throw_ok, true, Fit::Exclude)),
+);
 /// C `doorganize`'s getobj; with misplaced gold (`check_invent_gold`) the
 /// second, which takes gold.
-pub(crate) const ADJUST: ItemQuery = counted(query("adjust", adjust_ok, true, Fit::Exclude));
-pub(crate) const ADJUST_GOLD: ItemQuery =
-    counted(query("adjust", adjust_gold_ok, true, Fit::Exclude));
+pub(crate) const ADJUST: ItemQuery = counted(query("adjust", any_obj_ok, true, Fit::Exclude));
+pub(crate) const ADJUST_GOLD: ItemQuery = with_gold(
+    Fit::Suggest,
+    counted(query("adjust", any_obj_ok, true, Fit::Exclude)),
+);
 /// The object `docallcmd` names, and the one whose type it calls.
 pub(crate) const NAME: ItemQuery = query("name", name_ok, true, Fit::Exclude);
 pub(crate) const CALL: ItemQuery = query("call", call_ok, false, Fit::Exclude);
-pub(crate) const STYLUS: ItemQuery = query("write with", stylus_ok, true, Fit::Suggest);
+pub(crate) const STYLUS: ItemQuery = with_gold(
+    Fit::Downplay,
+    query("write with", stylus_ok, true, Fit::Suggest),
+);
 
 /// C `P_BOW`..`P_CROSSBOW`, the launcher skills.
 const LAUNCHER_SKILLS: [&str; 3] = ["bow", "sling", "crossbow"];
@@ -167,7 +195,7 @@ fn covered(w: &SimulationWorld, id: ItemId) -> bool {
         || (w.worn_in(ArmorSlot::Shirt) == Some(id) && (cloak || suit.is_some()))
 }
 
-// C: invent.c any_obj_ok
+// C: invent.c any_obj_ok, adjust_ok, adjust_gold_ok
 fn any_obj_ok(_: &SimulationWorld, _: usize) -> Fit {
     Fit::Suggest
 }
@@ -178,7 +206,6 @@ fn wield_ok(w: &SimulationWorld, index: usize) -> Fit {
         return Fit::Exclude;
     };
     match o.item.class {
-        C::Coin => Fit::Exclude,
         C::Weapon => Fit::Suggest,
         C::Tool if o.skill().is_some() => Fit::Suggest, // is_weptool
         _ => Fit::Downplay,
@@ -204,7 +231,7 @@ fn ready_ok(w: &SimulationWorld, index: usize) -> Fit {
     }
     match o.item.class {
         _ if o.is_launcher() => Fit::Downplay,
-        C::Weapon | C::Coin => Fit::Suggest,
+        C::Weapon => Fit::Suggest,
         _ => Fit::Downplay,
     }
 }
@@ -229,22 +256,6 @@ pub(crate) fn is_coin(w: &SimulationWorld, id: ItemId) -> bool {
     w.arena.items.get(id).is_some_and(|i| i.class == C::Coin)
 }
 
-// C: invent.c adjust_ok
-fn adjust_ok(w: &SimulationWorld, index: usize) -> Fit {
-    match obj(w, index) {
-        Some(o) if o.item.class != C::Coin => Fit::Suggest,
-        _ => Fit::Exclude,
-    }
-}
-
-// C: invent.c adjust_gold_ok
-fn adjust_gold_ok(w: &SimulationWorld, index: usize) -> Fit {
-    match obj(w, index) {
-        Some(_) => Fit::Suggest,
-        None => Fit::Exclude,
-    }
-}
-
 /// Not modelled: Mjollnir (M7).
 // C: dothrow.c throw_ok
 fn throw_ok(w: &SimulationWorld, index: usize) -> Fit {
@@ -266,7 +277,6 @@ fn throw_ok(w: &SimulationWorld, index: usize) -> Fit {
     let uslinging =
         w.uwep().and_then(|u| otyp(w, u)).and_then(item_skill) == Some(("sling", false));
     match o.item.class {
-        C::Coin => Fit::Suggest,
         C::Weapon if !uslinging => Fit::Suggest,
         C::Gem if uslinging => Fit::Suggest,
         // not modelled: a boulder for a throws_rocks form (M7)
@@ -373,7 +383,6 @@ pub(crate) fn eat_ok(w: &SimulationWorld, index: usize) -> Fit {
     let unique = o.def.is_some_and(|d| d.unique);
     match o.item.class {
         C::Food if !unique => Fit::Suggest,
-        C::Coin => Fit::Exclude,
         _ => Fit::ExcludeSelectable,
     }
 }
@@ -389,7 +398,6 @@ fn apply_ok(w: &SimulationWorld, index: usize) -> Fit {
     let name_known = |kind: Option<K>| kind.is_some_and(|k| w.oc_name_known(k));
     match o.item.class {
         C::Tool | C::Wand | C::Spellbook => Fit::Suggest,
-        C::Coin => Fit::Downplay,
         C::Weapon if tool_like => Fit::Suggest,
         // an unknown potion may be applied, but is not suggested
         C::Potion if !dknown || !name_known(o.kind()) => Fit::Downplay,
@@ -442,7 +450,7 @@ fn offer_ok(w: &SimulationWorld, index: usize) -> Fit {
 
 // C: do_name.c name_ok
 fn name_ok(w: &SimulationWorld, index: usize) -> Fit {
-    let Some(o) = obj(w, index).filter(|o| o.item.class != C::Coin) else {
+    let Some(o) = obj(w, index) else {
         return Fit::Exclude;
     };
     let artifact = o.item.artifact_id.is_some();

@@ -104,7 +104,7 @@ fn zap_asks_for_the_wand() {
     };
     assert_eq!(verb, "zap");
     assert_eq!((candidates.len(), all.len()), (1, 3));
-    assert_eq!((candidates[0].letter, candidates[0].index), ('c', 2));
+    assert_eq!((candidates[0].letter, candidates[0].index), ('c', Some(2)));
     assert_eq!(candidates[0].name, "a curved wand (0:6)");
     assert_eq!(all[0].letter, 'a');
     assert_eq!(json(&s), before);

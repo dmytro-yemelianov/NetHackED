@@ -5,11 +5,11 @@ use nethacked_agent::{
     AgentSession, Answer, Command, MenuItem, MenuMode, Prompt, PromptKind, Reply,
 };
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, SimulationWorld, WornMask};
-use nethacked_types::Locale;
+use nethacked_types::{Alignment, DoorState, Locale, Tile};
 
 #[path = "support/object_menus.rs"]
 mod object_menus;
@@ -84,6 +84,47 @@ fn a_pile_is_asked_about_and_one_object_is_not() {
     // an empty floor: the engine's line
     let line = Messages::nothing_to_pickup(Locale::En);
     assert_eq!(said(s.command(Command::Pickup, &[])), [line]);
+}
+
+/// With no object here, C says what the thing is that the hero stands on.
+// C: hack.c pickup_checks
+#[test]
+fn an_empty_square_says_what_cannot_be_picked_up() {
+    let altar = "Moving the altar would be a very bad idea.";
+    let stairs = "The stairs are solidly affixed.";
+    let nothing = "There is nothing here to pick up.";
+    let align = Alignment::Lawful;
+    let door = |state| Tile::Door {
+        state,
+        trapped: false,
+    };
+    for (tile, line) in [
+        (Tile::Stairs { up: false }, stairs),
+        (Tile::Stairs { up: true }, stairs),
+        (Tile::Altar { align }, altar),
+        (Tile::HighAltar { align }, altar),
+        (door(DoorState::Open), "It won't come off the hinges."),
+        (door(DoorState::Broken), nothing),
+        (door(DoorState::NoDoor), nothing),
+        (Tile::Room, nothing),
+    ] {
+        let mut w = hero();
+        w.level.set_tile(w.hero_coord(), tile.clone());
+        let mut s = session(w.clone());
+        let before = clock(s.world());
+        assert_eq!(said(s.command(Command::Pickup, &[])), [line], "{tile:?}");
+        assert_eq!(clock(s.world()), before, "{tile:?}: no time");
+        // an object there is picked up
+        lay(&mut w, 1, K::DAGGER, 0);
+        let taken = said(session(w).command(Command::Pickup, &[]));
+        assert_eq!(taken.len(), 1, "{tile:?}: {taken:?}");
+        assert!(taken[0].ends_with(" - a dagger."), "{tile:?}: {taken:?}");
+        // a hero who floats is told of the stairs, not that she cannot reach
+        let mut w = hero();
+        w.level.set_tile(w.hero_coord(), tile.clone());
+        w.set_itimeout(Prop::Levitation, 50);
+        assert_eq!(said(session(w).command(Command::Pickup, &[])), [line]);
+    }
 }
 
 /// What C lists, in its order and under its headings: the trace's pile was
@@ -371,6 +412,86 @@ fn adjust_lists_the_used_letters() {
     assert!(!texts(&p).contains(&"7 arrows"), "{p:?}");
 }
 
+/// A count on a stack that stays whole: the question is that of the stack, the
+/// list of the letters in use has it, and no draw is made. A weld is known
+/// before the question.
+// C: invent.c getobj (split_otmp), splittable, doorganize_core
+#[test]
+fn a_count_on_a_stack_that_stays_whole_adjusts_all_of_it() {
+    for (kind, count, welded, line) in [
+        (K::LOADSTONE, 2, false, "Moving: z - 2 gray stones."),
+        (
+            K::DAGGER,
+            3,
+            true,
+            "Moving: z - 3 cursed daggers (wielded).",
+        ),
+    ] {
+        let mut w = hero();
+        let stack = carry(&mut w, count, kind);
+        let arrows = carry(&mut w, 2, K::ARROW);
+        w.arena.items[stack].buc = Buc::Cursed;
+        w.arena.items[stack].obj.invlet = 'a';
+        w.arena.items[arrows].obj.invlet = 'b';
+        if welded {
+            w.set_uwep(Some(stack));
+        }
+        let mut s = session(w);
+        let before = clock(s.world());
+        let one = Answer::ItemCount('a', 1);
+        let p = ask(s.command(Command::Adjust, &[one.clone()]));
+        let question = "Adjust letter to what [ac-zA-Z] (? see used letters)?";
+        assert_eq!(p.text, question);
+        assert_eq!(s.world().arena.items[stack].obj.bknown, welded);
+        let list = [one.clone(), Answer::YesNo('?')];
+        let p = ask(s.command(Command::Adjust, &list));
+        let letters: Vec<&str> = keys(&p).into_iter().filter(|k| !k.is_empty()).collect();
+        assert_eq!(letters.len(), 2, "both stacks: {p:?}");
+        let moved = said(s.command(Command::Adjust, &[one, Answer::YesNo('z')]));
+        assert_eq!(moved, [line]);
+        assert_eq!(clock(s.world()), before, "no split, no draw");
+    }
+}
+
+/// C sorts the pack by letter before it collects the letters and the
+/// candidates: `$`, `a` to `z`, `A` to `Z`, and `#` last.
+// C: invent.c getobj, invletter_value
+#[test]
+fn the_letters_of_a_prompt_come_in_c_s_order() {
+    let mut w = hero();
+    w.player_gold = 5;
+    for letter in ('a'..='z').chain('A'..='Z').chain(['#']) {
+        let id = carry(&mut w, 1, K::DAGGER);
+        w.arena.items[id].obj.invlet = letter;
+    }
+    let mut s = session(w);
+    let name = pick(&ask(s.command(Command::Call, &[])), "i");
+    for (cmd, before, text) in [
+        (Command::Drop, vec![], "drop? [$a-zA-Z# or ?*]"),
+        (Command::Adjust, vec![], "adjust? [a-zA-Z# or ?*]"),
+        (Command::Call, vec![name], "name? [a-zA-Z# or ?*]"),
+    ] {
+        let p = ask(s.command(cmd, &before));
+        assert_eq!(p.text, format!("What do you want to {text}"));
+        let PromptKind::Item {
+            candidates, all, ..
+        } = p.kind
+        else {
+            panic!("no item prompt")
+        };
+        let order: String = all.iter().map(|c| c.letter).collect();
+        let letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ#";
+        assert_eq!(order, format!("${letters}"));
+        let order: String = candidates.iter().map(|c| c.letter).collect();
+        assert_eq!(order.trim_start_matches('$'), letters);
+        // the order is of the list; the index is the item's
+        let pack = s.inventory();
+        for c in all.iter().filter_map(|c| Some((c.letter, c.index?))) {
+            assert_eq!(pack[c.1].letter, c.0);
+        }
+    }
+}
+
 #[test]
 fn adjust_leaves_gold_alone_until_it_is_misplaced() {
     let never_asks = |w: &SimulationWorld, line: &str| {
@@ -381,8 +502,7 @@ fn adjust_leaves_gold_alone_until_it_is_misplaced() {
     };
     let mut w = hero();
     never_asks(&w, "You aren't carrying anything to adjust.");
-    let gold = carry(&mut w, 9, K::GOLD_PIECE);
-    w.arena.items[gold].obj.invlet = '$';
+    w.player_gold = 9;
     never_asks(&w, "You aren't carrying anything adjustable.");
     let dagger = carry(&mut w, 1, K::DAGGER);
     w.arena.items[dagger].obj.invlet = 'a';
@@ -392,6 +512,8 @@ fn adjust_leaves_gold_alone_until_it_is_misplaced() {
     let refused = said(s.command(Command::Adjust, &[Answer::Item('$')]));
     assert_eq!(refused, ["You cannot adjust gold."]);
     // gold in another slot goes to its own without a second question
+    w.player_gold = 0;
+    let gold = carry(&mut w, 9, K::GOLD_PIECE);
     w.arena.items[gold].obj.invlet = 'b';
     let mut s = session(w);
     let p = ask(s.command(Command::Adjust, &[]));
