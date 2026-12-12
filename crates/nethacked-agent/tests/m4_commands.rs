@@ -1,7 +1,7 @@
 //! M4 A0: the wiring of the identification commands. C's keys reach their
-//! commands, each M4 text action reaches its `ActionAst` and, until its rules
-//! are built, says "not yet" in no time, every protocol takes every name of
-//! `M4_STEP_ACTIONS`, and the `stage` action sets the knowledge bits.
+//! commands, each M4 text action reaches its `ActionAst` and has its rules,
+//! every protocol takes every name of `M4_STEP_ACTIONS`, and the `stage`
+//! action sets the knowledge bits.
 //!
 //! C reference: `cmd.c extcmdlist[]` (`known` cmd.c:1750, `knownclass`
 //! cmd.c:1752, `call` cmd.c:1687, `name` cmd.c:1773, `adjust` cmd.c:1673,
@@ -176,36 +176,23 @@ fn each_text_name_reaches_its_action() {
     assert!(s.parse_named("drop_count", &args(Some(0), "0")).is_err());
 }
 
-/// The names whose rules are built: K1, K3, V2, D2.
-const BUILT: [&str; 7] = [
-    "drop_count",
-    "pickup_some",
-    "adjust",
-    "call_type",
-    "name_item",
-    "call_floor",
-    "rename_discovery",
-];
-
+/// Every action and command of M4 has its rules; the commands take no time.
 #[test]
-fn new_actions_and_commands_say_not_yet_in_no_time() {
-    let mut s = AgentSession::new(42).unwrap();
+fn no_m4_action_or_command_says_not_yet() {
     let not_yet = Messages::not_yet(Locale::En);
-    let turn = s.get_observation().turn;
     for (name, a, _) in cases() {
-        if BUILT.contains(&name) {
-            continue;
-        }
+        let mut s = AgentSession::new(42).unwrap();
         let obs = s.step_named(name, &a).unwrap();
-        assert_eq!(obs.turn, turn, "{name} took time");
         let said = |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text == not_yet);
-        assert!(obs.last_events.iter().any(said), "{name}: no not-yet line");
+        assert!(!obs.last_events.iter().any(said), "{name}");
     }
+    let mut s = AgentSession::new(42).unwrap();
+    let turn = s.get_observation().turn;
     for (_, _, cmd) in KEYS {
-        match s.command(cmd.clone(), &[]) {
-            Reply::Done { messages, .. } => assert_eq!(messages, [not_yet], "{cmd:?}"),
-            other => panic!("{cmd:?}: {other:?}"),
+        if let Reply::Done { messages, .. } = s.command(cmd.clone(), &[]) {
+            assert!(!messages.iter().any(|m| m == not_yet), "{cmd:?}");
         }
+        assert_eq!(s.get_observation().turn, turn, "{cmd:?} took time");
     }
 }
 

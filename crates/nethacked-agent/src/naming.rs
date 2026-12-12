@@ -144,6 +144,7 @@ fn menu_item(row: &InventoryRow) -> MenuItem {
         text: row.text.clone(),
         keys: row.letter.clone().unwrap_or_default(),
         heading: row.heading,
+        ..MenuItem::default()
     }
 }
 

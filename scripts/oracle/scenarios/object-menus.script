@@ -1,0 +1,49 @@
+; object-menus: C's menus of objects. `,` over a mixed pile, first with nothing
+; picked, then after a count, then all of it; I by class, by what is known of
+; a curse and by what was just picked up; #adjust with five wrong letters,
+; and with the list of the letters in use; the backtick for one class, closed
+; without a pick, and \. Replayed by A2 and A1.
+@timeout 60
+setup
+probe
+log on
+key ,
+keys 2,
+pick b
+keys 5,
+keys 9,
+key I
+pick a
+key ,
+pick? $abcdefghijklmnopqrstuvwxyz
+key I
+pick b
+key I
+pick X
+key I
+pick U
+key I
+pick P
+key I
+key #
+ext adjust
+yn 1
+key a
+yn 1
+yn -
+yn @
+yn !
+yn 5
+key #
+ext adjust
+yn b
+yn ?
+yn 1
+yn ?
+pick c
+key `
+pick b
+key `
+key \
+log off
+probe

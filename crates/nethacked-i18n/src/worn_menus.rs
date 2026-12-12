@@ -1,6 +1,6 @@
 //! Texts of the see-worn commands (C `invent.c` `doprwep` .. `doprinuse`
-//! and `display_pickinv`'s in-use menu) and of `A`'s two menus (C
-//! `do_wear.c menu_remarm`, `pickup.c query_category`, `query_objlist`).
+//! and `display_pickinv`'s in-use menu), of `A`'s two menus (C `do_wear.c
+//! menu_remarm`) and of the menu of categories (`pickup.c query_category`).
 
 use nethacked_types::{ItemClass, Locale};
 
@@ -28,13 +28,17 @@ pub enum InUse {
     Amulet,
 }
 
-/// The categories `query_category` lists for `A` besides the classes.
+/// The categories `query_category` lists besides the classes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Category {
-    /// "All worn and wielded types" (pickup.c:1345).
+    /// "All types" (pickup.c:1345).
     All,
+    /// "All worn and wielded types" (pickup.c:1345), for `A`.
+    AllWorn,
     /// "Unpaid items" (pickup.c:1391).
     Unpaid,
+    /// "Unpaid items already used up" (pickup.c:1399).
+    UsedUp,
     /// "Items known to be Blessed" (pickup.c:1410).
     Blessed,
     /// "Items known to be Cursed" (pickup.c:1417).
@@ -43,6 +47,8 @@ pub enum Category {
     Uncursed,
     /// "Items of unknown Bless/Curse status" (pickup.c:1431).
     Unknown,
+    /// "Items you just picked up" (pickup.c:1441), two or more.
+    JustPicked,
 }
 
 impl Messages {
@@ -171,11 +177,16 @@ impl Messages {
         }
     }
 
-    /// A row of `query_category`'s menu for `A` that is not a class.
-    pub fn takeoff_category(c: Category, locale: Locale) -> &'static str {
+    /// A row of `query_category`'s menu that is not a class.
+    pub fn category_row(c: Category, locale: Locale) -> &'static str {
         let (en, uk) = match c {
-            Category::All => ("All worn and wielded types", "Усе вдягнене й узяте в руки"),
+            Category::All => ("All types", "Речі всіх видів"),
+            Category::AllWorn => ("All worn and wielded types", "Усе вдягнене й узяте в руки"),
             Category::Unpaid => ("Unpaid items", "Неоплачені речі"),
+            Category::UsedUp => (
+                "Unpaid items already used up",
+                "Неоплачені речі, які ви вже витратили",
+            ),
             Category::Blessed => ("Items known to be Blessed", "Речі, відомі як благословенні"),
             Category::Cursed => ("Items known to be Cursed", "Речі, відомі як прокляті"),
             Category::Uncursed => ("Items known to be Uncursed", "Речі, відомі як непрокляті"),
@@ -183,6 +194,7 @@ impl Messages {
                 "Items of unknown Bless/Curse status",
                 "Речі з невідомим станом благословення",
             ),
+            Category::JustPicked => ("Items you just picked up", "Речі, які ви щойно підібрали"),
         };
         match locale {
             Locale::En => en,

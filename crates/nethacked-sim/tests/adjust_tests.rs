@@ -42,9 +42,9 @@ fn stacks(n: usize, quan: u32) -> (SimulationWorld, Vec<ItemId>) {
     (w, ids)
 }
 
-/// Prompts of `stack-merge` that no one asks yet: the agent's `#adjust` still
-/// says it is not there (A2 and A3 build `getobj("adjust")`).
-const NOT_ASKED_YET: [&str; 2] = [
+/// The first questions of `#adjust` in `stack-merge`: the agent asks them
+/// (`stack_commands.rs`, `adjust_asks_what_the_trace_asks`).
+const GETOBJ_ASKS: [&str; 2] = [
     "What do you want to adjust? [a or ?*]",
     "What do you want to adjust? [ab or ?*]",
 ];
@@ -60,7 +60,7 @@ fn stack_merge_replays_its_adjusts() {
     carry(&mut w, K::DAGGER, 3);
     for (n, (from, to, count)) in [('a', 'b', Some(1)), ('b', 'c', None)].iter().enumerate() {
         let [command, list]: &[Step; 2] = steps[at + 2 * n..][..2].try_into().unwrap();
-        assert_eq!(command.asks[0], NOT_ASKED_YET[n]);
+        assert_eq!(command.asks[0], GETOBJ_ASKS[n]);
         let ids = w.invent().into_iter();
         let id = ids.into_iter().find(|id| w.inv_letter(*id) == *from);
         let letters = w.adjust_letters(id.unwrap(), count.is_some());

@@ -12,16 +12,10 @@ use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Buc, Locale};
 
-/// Questions of the trace that no code asks yet, with the card that brings
-/// them. A question that is not here must be asked, and is compared.
-const NOT_ASKED_YET: [(&str, &str); 1] = [(
-    "Pick up what?",
-    "A2 (the menu of `,`, pickup.c query_objlist)",
-)];
-
-/// The pack the trace's game carried: a, 3 daggers; b, boots; c, a scroll;
-/// d, a potion; e, a ring; nothing wielded or worn.
-fn names_events_pack() -> SimulationWorld {
+/// The objects of the trace's game, carried (a, 3 daggers; b, boots; c, a
+/// scroll; d, a potion; e, a ring; nothing wielded or worn) or, before its
+/// first command, on the hero's square.
+fn names_events_world(carried: bool) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(1);
     w.set_locale(Locale::En);
     w.arena.items = Default::default();
@@ -38,7 +32,10 @@ fn names_events_pack() -> SimulationWorld {
         K::RIN_PROTECTION,
     ];
     for kind in kinds {
-        let at = ItemLocation::CarriedBy(w.player_id);
+        let at = match carried {
+            true => ItemLocation::CarriedBy(w.player_id),
+            false => ItemLocation::Floor(w.hero_coord()),
+        };
         let rec = w.ruleset.create_item_record_by_id(kind, at, Buc::Uncursed);
         let id = w.arena.spawn_item(rec.unwrap());
         w.arena.items[id].quantity = if kind == K::DAGGER { 3 } else { 1 };
@@ -77,6 +74,10 @@ fn asked(reply: Reply) -> String {
 /// place within the command).
 fn ours(s: &mut AgentSession, key: &str, nth: usize) -> Option<String> {
     Some(match (key, nth) {
+        (",", 0) => {
+            let mut s = AgentSession::new_with_world(names_events_world(false)).unwrap();
+            asked(s.command(Command::Pickup, &[]))
+        }
         ("d", _) => asked(s.command(Command::Drop, &[])),
         ("w", _) => asked(s.command(Command::Wield, &[])),
         ("W", _) => asked(s.command(Command::Wear, &[])),
@@ -88,21 +89,14 @@ fn ours(s: &mut AgentSession, key: &str, nth: usize) -> Option<String> {
 
 #[test]
 fn the_questions_of_names_events_are_the_agents() {
-    let mut s = AgentSession::new_with_world(names_events_pack()).unwrap();
+    let mut s = AgentSession::new_with_world(names_events_world(true)).unwrap();
     let mut seen: Vec<(String, usize)> = Vec::new();
     for (key, want) in trace_asks() {
         let nth = seen.iter().filter(|(k, _)| *k == key).count();
         seen.push((key.clone(), nth));
-        if let Some((_, card)) = NOT_ASKED_YET.iter().find(|(q, _)| *q == want) {
-            eprintln!("not asked yet: {want} ({card})");
-            continue;
-        }
         let got =
             ours(&mut s, &key, nth).unwrap_or_else(|| panic!("no code asks {want:?} for {key}"));
         assert_eq!(got, want, "key {key}, question {nth}");
     }
-    // the list names only questions the trace has
-    for (q, _) in NOT_ASKED_YET {
-        assert!(trace_asks().iter().any(|(_, a)| a == q), "{q}");
-    }
+    assert!(seen.contains(&(",".into(), 0)), "the trace has a pile");
 }

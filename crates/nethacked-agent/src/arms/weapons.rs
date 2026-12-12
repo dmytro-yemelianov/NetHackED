@@ -9,7 +9,7 @@ use nethacked_core::ac::ArmorSlot;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{item_skill_id, ItemKindId as K, MonsterDef, MonsterSize};
 use nethacked_i18n::{Messages, Stack};
-use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_sim::{ActionAst, SimulationWorld, INVLET_BASIC};
 use nethacked_types::{Buc, Direction, ItemClass, ItemId, Skill};
 
 use super::Arm;
@@ -19,9 +19,6 @@ use crate::getobj::{ask_item, carried_ids, Answers, ItemPick};
 use crate::naming::{is_ammo, obj_name};
 use crate::queue::{ahead, Ahead};
 use crate::session::AgentSession;
-
-/// C `invlet_basic`: the letters a split-off part can take.
-const INVLET_BASIC: usize = 52;
 
 /// What getobj and `doquiver_core`'s stack questions picked: `-`, or
 /// `count` of a carried item (0: the whole stack).

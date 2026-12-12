@@ -328,7 +328,7 @@ mod tests {
             .map(|i| MenuItem {
                 keys: format!("{}", (b'a' + (i % 26) as u8) as char),
                 text: "x".repeat(60),
-                heading: false,
+                ..MenuItem::default()
             })
             .collect();
         for size in [(40, 10), (10, 2), (0, 0), (80, 24)] {
@@ -340,7 +340,7 @@ mod tests {
         MenuItem {
             text: text.into(),
             keys: keys.into(),
-            heading: false,
+            ..MenuItem::default()
         }
     }
 

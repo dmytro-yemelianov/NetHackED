@@ -8,9 +8,9 @@ use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Skill, SkillTree};
 
 use super::Arm;
-use crate::command::{inventory_letter, refuse, Answer, MenuItem, MenuMode, Plan, Prompt};
-use crate::command::{PromptKind, Reply};
+use crate::command::{MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::getobj::Answers;
+use crate::menus::{auto_line, heading, line, MenuAsk};
 use crate::session::AgentSession;
 
 /// C `MAXULEV`.
@@ -40,42 +40,27 @@ impl AgentSession {
         let to_advance = shown().filter(|s| can_advance(tree, *s)).count();
         let lines = enhance_lines(w);
         let title = Messages::enhance_menu_title(to_advance > 0, loc).to_string();
-        let answer = answers.take();
         if to_advance == 0 {
-            return match answer {
+            return match answers.take() {
                 Some(_) => Ok(Plan::Show(Vec::new())),
                 None => Err(ask(title, page(lines))),
             };
         }
-        let mut letters = (0..).map(inventory_letter);
-        let items: Vec<MenuItem> = lines
-            .iter()
-            .map(|l| MenuItem {
-                text: l.text.clone(),
-                keys: match l.skill {
-                    Some(_) => letters.next().map(String::from).unwrap_or_default(),
-                    None => String::new(),
-                },
-                heading: l.heading,
-            })
-            .collect();
-        match answer {
-            None => Err(ask(
-                title,
-                PromptKind::Menu {
-                    items,
-                    mode: MenuMode::One,
-                },
-            )),
-            Some(Answer::Menu(picks)) => match picks.first().and_then(|i| lines.get(*i)) {
-                Some(SkillLine {
-                    skill: Some(skill), ..
-                }) => Ok(Plan::Act(ActionAst::Enhance(*skill))),
-                _ => Ok(Plan::Show(Vec::new())),
-            },
-            Some(Answer::Cancel) => Ok(Plan::Show(Vec::new())),
-            Some(_) => Err(refuse("")),
-        }
+        let rows = lines.into_iter().map(|l| match l.skill {
+            Some(_) => (l.skill, auto_line(l.text, None)),
+            None if l.heading => (None, heading(l.text)),
+            None => (None, line(l.text, "")),
+        });
+        let ask = MenuAsk {
+            id: "enhance",
+            title,
+            how: MenuMode::One,
+        };
+        let picked = ask.select(rows.collect(), answers)?.unwrap_or_default();
+        Ok(match picked.first() {
+            Some((skill, _)) => Plan::Act(ActionAst::Enhance(*skill)),
+            None => Plan::Show(Vec::new()),
+        })
     }
 }
 

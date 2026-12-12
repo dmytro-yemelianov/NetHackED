@@ -22,7 +22,6 @@ impl AgentSession {
             Command::Swap => Ok(Plan::Act(ActionAst::Swap)),
             // C: wield.c dotwoweapon
             Command::TwoWeapon => Ok(Plan::Act(ActionAst::TwoWeapon)),
-            Command::TakeOffAll => self.take_off_all(answers),
             Command::SeeAll
             | Command::SeeWeapon
             | Command::SeeArmor

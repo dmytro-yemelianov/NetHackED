@@ -13,22 +13,6 @@ use crate::events::GameEvent;
 use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
 
-/// C `surface(x, y)` for the engine's terrain.
-fn surface(tile: &Tile) -> &'static str {
-    match tile {
-        Tile::Pool { frozen: false } | Tile::Moat | Tile::Drawbridge { open: false } => "water",
-        Tile::Pool { frozen: true } => "ice",
-        Tile::Lava => "lava",
-        Tile::Drawbridge { open: true } => "bridge",
-        Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
-        Tile::Stairs { .. } | Tile::BranchStairs { .. } => "stairs",
-        Tile::Wall { .. } | Tile::SecretDoor { .. } => "wall",
-        Tile::Door { .. } => "doorway",
-        Tile::Room | Tile::Pit { .. } => "floor",
-        _ => "ground",
-    }
-}
-
 /// C `harmless_missile(obj)` (dothrow.c:1220) for the engine's objects:
 /// scrolls and cloth; the listed foods and tools by type.
 fn harmless_missile(otyp: Option<K>, class: ItemClass, material: Material) -> bool {
@@ -238,8 +222,13 @@ impl SimulationWorld {
                 "hit"
             };
             let name = self.obj_name_observe(obj);
-            let line =
-                Messages::hits_surface(name.obj(), name.whose(), verb, surface(&tile), self.locale);
+            let line = Messages::hits_surface(
+                name.obj(),
+                name.whose(),
+                verb,
+                self.surface(here),
+                self.locale,
+            );
             say(events, &line);
         }
         if self.hero_breaks(obj, here, events) {

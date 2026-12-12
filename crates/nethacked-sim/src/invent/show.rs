@@ -44,7 +44,7 @@ pub enum InvRow {
 
 /// The place of a letter in a list: gold, `a`-`z`, `A`-`Z`, `#`.
 // C: invent.c invletter_value
-fn invletter_value(letter: char) -> u32 {
+pub(super) fn invletter_value(letter: char) -> u32 {
     let from = |first: char, value: u32| letter as u32 - first as u32 + value;
     match letter {
         GOLD_SYM => 1,

@@ -1,7 +1,9 @@
-//! Texts of the inventory list and of `#adjust` (C `invent.c`).
+//! Texts of the inventory list, of `I` and of `#adjust` (C `invent.c`), and
+//! of the menus that ask what to pick up (`pickup.c`).
 
 use nethacked_types::Locale;
 
+use crate::grammar::s_suffix;
 use crate::Messages;
 
 /// What `#adjust` did to the stack it names (C `adj_type`, invent.c:5181).
@@ -16,6 +18,108 @@ pub enum Adjusted {
 }
 
 impl Messages {
+    /// The title of `I`'s menu (invent.c:3830).
+    pub fn what_type_of_object(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "What type of object do you want an inventory of?",
+            Locale::Uk => "Речі якого виду показати?",
+        }
+    }
+
+    /// `I` with an empty pack (invent.c:3845).
+    pub fn arent_carrying_anything(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You aren't carrying anything.",
+            Locale::Uk => "Ви нічого не несете.",
+        }
+    }
+
+    /// The line over `I`'s list of a state of curse `B`, `U`, `C` or `X`, or
+    /// of `P`, what was just picked up (invent.c:3975-3987, :4010).
+    pub fn items_by_state(state: char, locale: Locale) -> &'static str {
+        let (en, uk) = match state {
+            'B' => (
+                "Items known to be blessed:",
+                "Речі, про які відомо, що вони благословенні:",
+            ),
+            'U' => (
+                "Items known to be uncursed:",
+                "Речі, про які відомо, що вони не прокляті:",
+            ),
+            'C' => (
+                "Items known to be cursed:",
+                "Речі, про які відомо, що вони прокляті:",
+            ),
+            'P' => (
+                "Items that were just picked up:",
+                "Речі, які щойно підібрано:",
+            ),
+            _ => (
+                "Items whose blessed/uncursed/cursed status is unknown:",
+                "Речі, про прокляття чи благословення яких нічого не відомо:",
+            ),
+        };
+        match locale {
+            Locale::En => en,
+            Locale::Uk => uk,
+        }
+    }
+
+    /// A line of a list with prices: the letter, the name in 45 columns, the
+    /// price. Not modelled: the currencies of a hallucinating hero (M8).
+    // C: part of `xprname` (invent.c); invent.c currency
+    pub fn cost_line(letter: char, name: &str, cost: u32, locale: Locale) -> String {
+        let currency = match (locale, cost) {
+            (Locale::En, 1) => "zorkmid",
+            (Locale::En, _) => "zorkmids",
+            (Locale::Uk, _) => "золотих",
+        };
+        format!("{letter} - {name:<45} {cost:6} {currency}")
+    }
+
+    /// The sum under the unpaid objects (invent.c:3753).
+    pub fn total_cost(cost: u32, locale: Locale) -> String {
+        let total = match locale {
+            Locale::En => "Total:",
+            Locale::Uk => "Разом:",
+        };
+        Self::cost_line('*', total, cost, locale)
+    }
+
+    /// The unpaid things in a container the hero has not looked into
+    /// (invent.c:3741); `container` is its `xname`.
+    pub fn contents_of(container: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{} contents", s_suffix(container)),
+            Locale::Uk => format!("{container}: вміст"),
+        }
+    }
+
+    /// The title of `,`'s menu (pickup.c:774).
+    pub fn pick_up_what(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Pick up what?",
+            Locale::Uk => "Що підібрати?",
+        }
+    }
+
+    /// The title of `,`'s menu after a count (pickup.c:766).
+    pub fn pick_count_of_what(count: u32, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Pick {count} of what?"),
+            Locale::Uk => format!("Чого підібрати {count}?"),
+        }
+    }
+
+    /// The row of `query_category`'s menu for the one object just picked up
+    /// (pickup.c:1438); `name` is its `doname`.
+    pub fn just_picked_up(name: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Just picked up: {name}"),
+            Locale::Uk => format!("Щойно підібрано: {name}"),
+        }
+    }
+
     /// The title of the list that `?` shows at `#adjust`'s second prompt
     /// (invent.c:3508).
     pub fn inventory_letters_used(locale: Locale) -> &'static str {

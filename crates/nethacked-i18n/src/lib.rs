@@ -13,6 +13,7 @@ mod hero;
 mod identifying;
 mod invent;
 pub mod naming;
+pub use naming::NameWhat;
 pub mod objnam;
 mod religion;
 mod status;

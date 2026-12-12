@@ -13,8 +13,9 @@ use nethacked_i18n::{an, objnam, t_explain, Messages};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, Coord, DoorState, ItemClass, Locale, Tile};
 
-use crate::command::{refuse, Answer, MenuItem, MenuMode, Plan, Prompt, PromptKind, Reply};
+use crate::command::{refuse, Answer, MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::getobj::Answers;
+use crate::menus::{line, MenuAsk};
 use crate::screen::{hero_form, screen_of, Cell, CellKind};
 use crate::session::AgentSession;
 
@@ -42,59 +43,46 @@ impl AgentSession {
 
     // C: pager.c doquickwhatis
     pub(crate) fn glance(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
-        let c = ask_position("glance", false, self.world().locale, answers)?;
+        let text = Messages::pick_location(false, self.world().locale);
+        let c = ask_position("glance", text, answers)?;
         Ok(Plan::Tell(vec![self.farlook(c)]))
     }
 
     // C: pager.c dowhatis
     pub(crate) fn what_is(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let loc = self.world().locale;
-        let menu = || Prompt {
-            id: "select_menu:whatis".into(),
-            text: Messages::look_menu_title(loc).into(),
-            kind: PromptKind::Menu {
-                items: vec![
-                    menu_item(Messages::look_on_map(loc), "/y"),
-                    menu_item(Messages::look_by_symbol(loc), "?n"),
-                ],
-                mode: MenuMode::One,
-            },
+        let ask = MenuAsk {
+            id: "whatis",
+            title: Messages::look_menu_title(loc).into(),
+            how: MenuMode::One,
         };
-        match answers.take() {
-            None => Err(Reply::Ask(menu())),
-            Some(Answer::Menu(picks)) if picks.as_slice() == [0] => {
-                let c = ask_position("whatis", true, loc, answers)?;
+        let rows = vec![
+            (Some('/'), line(Messages::look_on_map(loc), "/y")),
+            (Some('?'), line(Messages::look_by_symbol(loc), "?n")),
+        ];
+        let picked = ask.select(rows, answers)?.unwrap_or_default();
+        match picked.first() {
+            None => Err(refuse("")),
+            Some(('/', _)) => {
+                let c = ask_position("whatis", Messages::pick_location(true, loc), answers)?;
                 Ok(Plan::Tell(vec![self.farlook(c)]))
             }
-            Some(Answer::Menu(picks)) if picks.as_slice() == [1] => {
+            Some(_) => {
                 // A word is C's encyclopedia, not in M1: its first character.
                 let symbol = ask_word(loc, answers)?;
                 Ok(Plan::Tell(self.whatis(symbol)))
             }
-            _ => Err(refuse("")),
         }
     }
 }
 
-fn menu_item(text: &str, keys: &str) -> MenuItem {
-    MenuItem {
-        text: text.into(),
-        keys: keys.into(),
-        heading: false,
-    }
-}
-
-// C: do_name.c getpos, after do_look's "Pick %s." / "Please move the cursor to %s."
-fn ask_position(
-    cmd: &str,
-    verbose: bool,
-    loc: Locale,
-    answers: &mut Answers,
-) -> Result<Coord, Reply> {
+/// A place on the map; `text` says which. Anything else ends the command.
+// C: getpos.c getpos
+pub(crate) fn ask_position(cmd: &str, text: &str, answers: &mut Answers) -> Result<Coord, Reply> {
     match answers.take() {
         None => Err(Reply::Ask(Prompt {
             id: format!("getpos:{cmd}"),
-            text: Messages::pick_location(verbose, loc).into(),
+            text: text.into(),
             kind: PromptKind::Position,
         })),
         Some(Answer::Position(c)) => Ok(*c),

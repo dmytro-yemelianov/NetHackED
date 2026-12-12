@@ -7,7 +7,7 @@
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_i18n::Messages;
-use nethacked_sim::SimulationWorld;
+use nethacked_sim::{compactify, SimulationWorld};
 use nethacked_types::{ItemClass, Locale};
 
 use crate::command::{refuse, Answer, ItemChoice, Prompt, PromptKind, Reply};
@@ -176,7 +176,8 @@ enum Picked {
 // C: invent.c getobj
 fn counted_pick(w: &SimulationWorld, q: &ItemQuery, i: usize, fit: Fit, count: u32) -> Picked {
     let loc = w.locale;
-    let Some(item) = carried(w, i) else {
+    let id = carried_ids(w).get(i).copied();
+    let Some((id, item)) = id.and_then(|id| Some((id, w.arena.items.get(id)?))) else {
         return Picked::Again(Messages::no_such_object(loc).into());
     };
     let (coins, quan) = (item.class == ItemClass::Coin, item.quantity);
@@ -193,7 +194,7 @@ fn counted_pick(w: &SimulationWorld, q: &ItemQuery, i: usize, fit: Fit, count: u
         return Picked::Again(Messages::not_that_many(quan, loc));
     }
     match fit {
-        Fit::Exclude => Picked::End(refuse(Messages::silly_thing(q.verb, loc))),
+        Fit::Exclude => Picked::End(refuse(w.silly_thing(q.verb, id))),
         _ if count > 0 && count < quan => Picked::Pick(ItemPick::Count(i, count)),
         _ => Picked::Pick(ItemPick::Index(i)),
     }
@@ -260,31 +261,4 @@ fn prompt_letters(candidates: &[ItemChoice], hands: bool) -> String {
         (true, false) => format!("- {letters}"),
         (false, _) => letters,
     }
-}
-
-/// C `invent.c compactify`: a run of three or more consecutive letters
-/// becomes `x-y`, and three or more `#` become `#-#`.
-fn compactify(letters: &[char]) -> String {
-    let follows = |a: char, b: char| {
-        if a == '#' {
-            b == '#'
-        } else {
-            b as u32 == a as u32 + 1
-        }
-    };
-    let mut out = String::new();
-    let mut i = 0;
-    while i < letters.len() {
-        let mut j = i + 1;
-        while j < letters.len() && follows(letters[j - 1], letters[j]) {
-            j += 1;
-        }
-        if j - i >= 3 {
-            out.extend([letters[i], '-', letters[j - 1]]);
-        } else {
-            out.extend(&letters[i..j]);
-        }
-        i = j;
-    }
-    out
 }

@@ -9,9 +9,9 @@
 
 use nethacked_agent::{AgentSession, Answer, Command, MenuMode, PromptKind, Reply};
 use nethacked_arena::{ActorId, ItemLocation};
-use nethacked_data::ObjIdx;
+use nethacked_data::{ItemKindId, ObjIdx};
 use nethacked_sim::{SimulationWorld, COLNO, ROWNO};
-use nethacked_types::{Buc, Coord, Direction, Tile};
+use nethacked_types::{Buc, Coord, Direction, ItemClass, Tile};
 
 const HERO: Coord = Coord::new_unchecked(40, 10);
 /// One step east of the hero.
@@ -184,4 +184,113 @@ fn unknown_types_keep_their_looks_under_and_near_the_hero() {
         leaks.len(),
         &leaks[..leaks.len().min(8)]
     );
+}
+
+/// The texts of the menu `cmd` asks with after `answers`, and its question.
+fn menu_texts(s: &mut AgentSession, cmd: Command, answers: &[Answer]) -> Vec<String> {
+    let Reply::Ask(p) = s.command(cmd.clone(), answers) else {
+        panic!("{cmd:?} asks nothing");
+    };
+    let PromptKind::Menu { items, .. } = p.kind else {
+        panic!("{cmd:?} has no menu: {:?}", p.kind);
+    };
+    let texts = items.into_iter().map(|i| i.text);
+    texts.chain([p.text]).collect()
+}
+
+/// What a reply shows: a question, a window or lines.
+fn shown(reply: Reply) -> Vec<String> {
+    match reply {
+        Reply::Ask(p) => match p.kind {
+            PromptKind::Page { lines } => lines,
+            _ => vec![p.text],
+        },
+        Reply::Refused { message } => vec![message],
+        other => lines(other),
+    }
+}
+
+/// The answer that picks the row with the key `key` in the first menu of
+/// `cmd`.
+fn row(s: &mut AgentSession, cmd: Command, key: char) -> Answer {
+    let Reply::Ask(p) = s.command(cmd, &[]) else {
+        panic!("no menu");
+    };
+    let PromptKind::Menu { items, .. } = p.kind else {
+        panic!("no menu: {:?}", p.kind);
+    };
+    let row = items.iter().position(|i| i.keys.contains(key));
+    Answer::Menu(vec![row.unwrap_or_else(|| panic!("no {key} in {items:?}"))])
+}
+
+/// The texts of `I`, of `C` for the object `letter`, and of the lists of
+/// discoveries.
+fn naming_texts(mut w: SimulationWorld, letter: char) -> Vec<String> {
+    // an object of another class, for a menu of classes, whose row of what
+    // was just picked up names the one object
+    let hers = ItemLocation::CarriedBy(w.player_id);
+    let apple = w
+        .ruleset
+        .create_item_record_by_id(ItemKindId::APPLE, hers, Buc::Uncursed);
+    let apple = w.arena.spawn_item(apple.unwrap());
+    w.arena.items[apple].obj.invlet = 'Z';
+    for id in w.invent() {
+        w.arena.items[id].obj.pickup_prev = w.inv_letter(id) == letter;
+    }
+    let s = &mut AgentSession::new_with_world(w).unwrap();
+    let just_picked_up = row(s, Command::InventType, 'P');
+    let mut texts = menu_texts(s, Command::InventType, &[]);
+    texts.extend(menu_texts(s, Command::InventType, &[just_picked_up]));
+    let item = Answer::Item(letter);
+    let what = row(s, Command::Call, 'i');
+    texts.extend(shown(s.command(Command::Call, &[what, item.clone()])));
+    let what = row(s, Command::Call, 'o');
+    let reply = s.command(Command::Call, &[what.clone(), item.clone()]);
+    let callable = matches!(reply, Reply::Ask(_));
+    texts.extend(shown(reply));
+    if callable {
+        // with a name, the type is in the menu that renames
+        let odd = Answer::Text("odd".into());
+        lines(s.command(Command::Call, &[what, item, odd]));
+        let what = row(s, Command::Call, 'd');
+        texts.extend(menu_texts(s, Command::Call, &[what.clone()]));
+        let first = Answer::Menu(vec![1]);
+        texts.extend(shown(s.command(Command::Call, &[what, first])));
+    }
+    texts.extend(shown(s.command(Command::Discoveries, &[])));
+    texts
+}
+
+/// A2, A1: the menus that list objects on the floor and in the pack.
+#[test]
+fn the_menus_of_the_commands_keep_the_looks() {
+    let (mut leaks, mut checked) = (Vec::new(), 0);
+    // what she knows from the start: "orcish chain mail" is no scroll of mail
+    let mut s = AgentSession::new_with_world(lit_room()).unwrap();
+    let known = shown(s.command(Command::Discoveries, &[]));
+    let is_known = |t: &str| known.iter().any(|k| k.ends_with(t));
+    for (idx, actual) in unknown_types() {
+        let mut w = lit_room();
+        // venom never lies on a floor, and C's `,` does not list it
+        let venom = w.type_view(idx).class == ItemClass::Venom;
+        if venom || !(put_unseen(&mut w, idx, HERO) && put_unseen(&mut w, idx, HERO)) {
+            continue;
+        }
+        let mut s = AgentSession::new_with_world(w).unwrap();
+        checked += 1;
+        let mut texts = menu_texts(&mut s, Command::Pickup, &[]);
+        let all = [Answer::Menu((0..texts.len()).collect())];
+        texts.extend(lines(s.command(Command::Pickup, &all)));
+        let letter = s.inventory()[0].letter;
+        let used = [Answer::Item(letter), Answer::YesNo('?')];
+        texts.extend(menu_texts(&mut s, Command::Adjust, &used));
+        texts.extend(naming_texts(s.world().clone(), letter));
+        let leak = |t: &&String| has_word(t, &actual) && !is_known(t);
+        for text in texts.iter().filter(leak) {
+            leaks.push(format!("{actual}: {text}"));
+        }
+    }
+    assert!(checked > 100, "{checked} types");
+    let first = &leaks[..leaks.len().min(8)];
+    assert!(leaks.is_empty(), "{} leaks, first: {first:?}", leaks.len());
 }
