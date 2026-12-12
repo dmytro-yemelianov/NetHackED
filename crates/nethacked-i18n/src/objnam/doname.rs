@@ -158,6 +158,33 @@ fn signed(spe: i32) -> String {
     format!("{spe:+} ")
 }
 
+/// The number `doname` prints for `o` (objnam.c:1382-1551): the `%+d` of a
+/// weapon, a weptool or armor and of a charged ring (also the meat ring), the
+/// charges of a wand or of a charged tool, each only when the object is
+/// known; none otherwise. The one rule every client's `enchantment` follows.
+// C: objnam.c doname_base
+pub fn doname_number(o: &ObjView) -> Option<i32> {
+    use ItemClass::{Armor, Ring, Tool, Wand, Weapon};
+    if !o.is_known() {
+        return None;
+    }
+    let class = if o.weptool { Weapon } else { o.typ.class };
+    let shown = match class {
+        Armor | Weapon | Wand => true,
+        Ring => o.typ.charged,
+        ItemClass::Food => o.typ.kind == ObjKind::MeatRing && o.typ.charged,
+        Tool => {
+            let lit_kind = matches!(
+                o.typ.kind,
+                ObjKind::Candelabrum | ObjKind::Lamp | ObjKind::Candle
+            );
+            o.typ.charged && !lit_kind && o.worn != WornPhrase::BeingWorn
+        }
+        _ => false,
+    };
+    shown.then_some(o.spe)
+}
+
 /// The switch on the class (objnam.c:1382-1551): the words before the name
 /// and the marks after it. The slot phrases are [`worn_suffix`]'s.
 fn class_words(o: &ObjView, poisoned: bool, prefix: &mut String, bp: &mut String) {

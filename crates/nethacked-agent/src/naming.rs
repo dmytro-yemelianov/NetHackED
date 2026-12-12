@@ -97,6 +97,13 @@ pub struct InventoryRow {
     pub glyph: Option<String>,
     /// The C colour index of its glyph.
     pub color: u8,
+    /// The class every object shows (`Weapon`, `Potion`, ...); none for a heading.
+    pub class: Option<String>,
+    /// The blessing, once the hero knows it (`bknown`); none otherwise.
+    pub buc: Option<String>,
+    /// The number `doname` prints (a `+n`, a ring's, a wand's charges): none
+    /// when `doname` prints none, whatever the object holds.
+    pub enchantment: Option<i32>,
 }
 
 impl AgentSession {
@@ -204,6 +211,9 @@ fn row_of(w: &SimulationWorld, pack: &[ItemId], row: &InvRow) -> InventoryRow {
             heading: true,
             glyph: None,
             color: 0,
+            class: None,
+            buc: None,
+            enchantment: None,
         },
         InvRow::Item {
             id,
@@ -219,6 +229,15 @@ fn row_of(w: &SimulationWorld, pack: &[ItemId], row: &InvRow) -> InventoryRow {
                 .and_then(|id| w.arena.items.get(id))
                 .map(|i| i.class.symbol().to_string()),
             color: *color,
+            class: item_of(w, *id).map(|i| format!("{:?}", i.class)),
+            buc: item_of(w, *id)
+                .filter(|i| i.obj.bknown)
+                .map(|i| format!("{:?}", i.buc)),
+            enchantment: id.and_then(|id| w.doname_number(id)),
         },
     }
+}
+
+fn item_of(w: &SimulationWorld, id: Option<ItemId>) -> Option<&nethacked_arena::ItemRecord> {
+    id.and_then(|id| w.arena.items.get(id))
 }
