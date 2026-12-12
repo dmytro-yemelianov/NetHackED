@@ -467,6 +467,14 @@ impl Messages {
         }
     }
 
+    /// C wintty.c `process_menu_window`: `tty_getlin("Search for:", ...)`.
+    pub fn search_for(locale: Locale) -> String {
+        match locale {
+            Locale::En => "Search for:".to_string(),
+            Locale::Uk => "Шукати:".to_string(),
+        }
+    }
+
     /// C `engrave.c read_engr_at`, blind: You("feel the words: \"%s\"%s").
     pub fn you_feel_the_words(text: &str, locale: Locale) -> String {
         let stop = engraving_stop(text);
