@@ -67,3 +67,16 @@ fn shuffle_tables_are_cs() {
     assert_eq!(SHUFFLE_TYPES.len(), 4);
     assert_eq!(SHUFFLE_TYPES[0], ItemKindId::HELMET.obj_index());
 }
+
+#[test]
+fn grownups_are_cs() {
+    use nethacked_data::object_tables::GROWNUPS;
+    use nethacked_data::MonsterSpeciesId as M;
+    // mondata.c:1228 grownups[][2]: 67 rows at extraction, without the NON_PM terminator
+    // and the `#if 0` shimmering dragon row.
+    assert_eq!(GROWNUPS.len(), 67);
+    assert_eq!(GROWNUPS[0], (M::CHICKATRICE, M::COCKATRICE));
+    // dog is the big form of little dog and the little form of large dog.
+    assert!(GROWNUPS.contains(&(M::LITTLE_DOG, M::DOG)));
+    assert!(GROWNUPS.contains(&(M::DOG, M::LARGE_DOG)));
+}

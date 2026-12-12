@@ -654,6 +654,341 @@ src = "src/options.c:118"
 class = "chain"
 src = "src/options.c:118"
 
+[[grownups]]
+little = "CHICKATRICE"
+big = "COCKATRICE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "LITTLE_DOG"
+big = "DOG"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "DOG"
+big = "LARGE_DOG"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "HELL_HOUND_PUP"
+big = "HELL_HOUND"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "WINTER_WOLF_CUB"
+big = "WINTER_WOLF"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "KITTEN"
+big = "HOUSECAT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "HOUSECAT"
+big = "LARGE_CAT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "PONY"
+big = "HORSE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "HORSE"
+big = "WARHORSE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "KOBOLD"
+big = "LARGE_KOBOLD"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "LARGE_KOBOLD"
+big = "KOBOLD_LEADER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "GNOME"
+big = "GNOME_LEADER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "GNOME_LEADER"
+big = "GNOME_RULER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "DWARF"
+big = "DWARF_LEADER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "DWARF_LEADER"
+big = "DWARF_RULER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "MIND_FLAYER"
+big = "MASTER_MIND_FLAYER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "ORC"
+big = "ORC_CAPTAIN"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "HILL_ORC"
+big = "ORC_CAPTAIN"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "MORDOR_ORC"
+big = "ORC_CAPTAIN"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "URUK_HAI"
+big = "ORC_CAPTAIN"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "SEWER_RAT"
+big = "GIANT_RAT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "CAVE_SPIDER"
+big = "GIANT_SPIDER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "OGRE"
+big = "OGRE_LEADER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "OGRE_LEADER"
+big = "OGRE_TYRANT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "ELF"
+big = "ELF_NOBLE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "WOODLAND_ELF"
+big = "ELF_NOBLE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "GREEN_ELF"
+big = "ELF_NOBLE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "GREY_ELF"
+big = "ELF_NOBLE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "ELF_NOBLE"
+big = "ELVEN_MONARCH"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "LICH"
+big = "DEMILICH"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "DEMILICH"
+big = "MASTER_LICH"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "MASTER_LICH"
+big = "ARCH_LICH"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "VAMPIRE"
+big = "VAMPIRE_LEADER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BAT"
+big = "GIANT_BAT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_GRAY_DRAGON"
+big = "GRAY_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_GOLD_DRAGON"
+big = "GOLD_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_SILVER_DRAGON"
+big = "SILVER_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_RED_DRAGON"
+big = "RED_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_WHITE_DRAGON"
+big = "WHITE_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_ORANGE_DRAGON"
+big = "ORANGE_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_BLACK_DRAGON"
+big = "BLACK_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_BLUE_DRAGON"
+big = "BLUE_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_GREEN_DRAGON"
+big = "GREEN_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_YELLOW_DRAGON"
+big = "YELLOW_DRAGON"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "RED_NAGA_HATCHLING"
+big = "RED_NAGA"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BLACK_NAGA_HATCHLING"
+big = "BLACK_NAGA"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "GOLDEN_NAGA_HATCHLING"
+big = "GOLDEN_NAGA"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "GUARDIAN_NAGA_HATCHLING"
+big = "GUARDIAN_NAGA"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "SMALL_MIMIC"
+big = "LARGE_MIMIC"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "LARGE_MIMIC"
+big = "GIANT_MIMIC"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_LONG_WORM"
+big = "LONG_WORM"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_PURPLE_WORM"
+big = "PURPLE_WORM"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "BABY_CROCODILE"
+big = "CROCODILE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "SOLDIER"
+big = "SERGEANT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "SERGEANT"
+big = "LIEUTENANT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "LIEUTENANT"
+big = "CAPTAIN"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "WATCHMAN"
+big = "WATCH_CAPTAIN"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "ALIGNED_CLERIC"
+big = "HIGH_CLERIC"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "STUDENT"
+big = "ARCHEOLOGIST"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "ATTENDANT"
+big = "HEALER"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "PAGE"
+big = "KNIGHT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "ACOLYTE"
+big = "CLERIC"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "APPRENTICE"
+big = "WIZARD"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "MANES"
+big = "LEMURE"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "KEYSTONE_KOP"
+big = "KOP_SERGEANT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "KOP_SERGEANT"
+big = "KOP_LIEUTENANT"
+src = "src/mondata.c:1228"
+
+[[grownups]]
+little = "KOP_LIEUTENANT"
+big = "KOP_KAPTAIN"
+src = "src/mondata.c:1228"
+
 [[dknowns]]
 class = "wand"
 src = "src/mkobj.c:828"

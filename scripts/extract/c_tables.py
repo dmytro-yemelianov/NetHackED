@@ -609,9 +609,35 @@ def m4_tables(objs, mons):
         "shuffle_types": objref(table_rows(src / "o_init.c", "shuffle_types[] =", ["obj"], ["obj"]), "obj"),
         "uniq_objs": objref(table_rows(src / "o_init.c", "uniq_objs[] =", ["obj"], ["obj"]), "obj"),
         "def_inv_order": classref(table_rows(src / "options.c", "def_inv_order[MAXOCLASSES] =", ["class"], ["class"]), "class"),
+        "grownups": grownups(mons),
         "dknowns": classref(table_rows(src / "mkobj.c", "dknowns[] =", ["class"], ["class"]), "class"),
     }
     return grammar, tables
+
+
+def grownups(mons):
+    """`grownups[][2]` (src/mondata.c:1228): `(little, big)` species, in C order.
+
+    The `#if 0` DEFERRED row is not compiled and the `NON_PM` terminator row is dropped
+    (`little_to_big` stops at the first entry below LOW_PM).
+    """
+    path = C / "src" / "mondata.c"
+    body, line = c_array(path, "grownups[][2]")
+    body = re.sub(r"#if 0.*?#endif", "", blank_comments(body), flags=re.S)
+    node, _ = brace(TOKEN.findall(body), 0)
+    ids = {m["id"] for m in mons}
+    where = f"src/mondata.c:{line} grownups[][2]"
+    out = []
+    for row in node:
+        if not row or not isinstance(row[0], list):
+            continue
+        names = [c_ident(c, where) for c in row]
+        if names == ["NON_PM", "NON_PM"]:
+            break
+        if len(names) != 2 or any(not n.startswith("PM_") or n[3:] not in ids for n in names):
+            die(f"{where}: bad row {names}")
+        out.append({"little": names[0][3:], "big": names[1][3:], "src": f"src/mondata.c:{line}"})
+    return out
 
 
 def capital_mons(mons):
