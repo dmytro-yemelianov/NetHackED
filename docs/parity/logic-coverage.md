@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 369 | 183 |
+| all | 5099 | 1661 | 374 | 187 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 55 | 15 |
-| hero | 229 | 90 | 24 | 16 |
+| hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 33 | 19 |
-| items | 1303 | 541 | 182 | 96 |
+| items | 1303 | 541 | 184 | 100 |
 | levelgen | 586 | 122 | 6 | 3 |
 | monsters | 462 | 184 | 22 | 11 |
 | world | 648 | 322 | 47 | 23 |
@@ -100,14 +100,14 @@ Referenced is not the same as ported exactly.
 | nhmd4.c | interface | 4 | 0 | 0 | 0 |
 | o_init.c | items | 27 | 7 | 4 | 3 |
 | objects.c | items | 1 | 0 | 0 | 0 |
-| objnam.c | items | 87 | 9 | 7 | 1 |
+| objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
 | pickup.c | items | 66 | 32 | 12 | 10 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
-| potion.c | items | 66 | 50 | 12 | 4 |
-| pray.c | hero | 45 | 28 | 2 | 1 |
+| potion.c | items | 66 | 50 | 13 | 5 |
+| pray.c | hero | 45 | 28 | 5 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
 | questpgr.c | hero | 21 | 3 | 0 | 0 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 0 | 0 |
 | worn.c | items | 27 | 3 | 0 | 0 |
 | write.c | items | 4 | 1 | 0 | 0 |
-| zap.c | items | 85 | 53 | 16 | 7 |
+| zap.c | items | 85 | 53 | 17 | 9 |
 
 ## Regex-fallback files
 
