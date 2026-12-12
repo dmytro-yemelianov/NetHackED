@@ -31,7 +31,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         // C: exper.c more_experienced, which clears flags.beginner
-        let wizard = self.role_named("Wizard");
+        let wizard = self.role_is(nethacked_data::RoleId::Wizard);
         let beginner = self.progress.urexp < if wizard { 1000 } else { 2000 };
         if beginner {
             let halluc = self.hallucination();

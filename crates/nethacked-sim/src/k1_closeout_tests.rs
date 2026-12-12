@@ -435,3 +435,24 @@ fn a_cockatrice_formed_hero_is_petrifying_by_species_not_by_name() {
     w.hero.polymorph = None;
     assert!(!w.hero_touch_petrifies());
 }
+
+/// C potion.c strange_feeling: a Wizard is a beginner until 1000 points
+/// (Role_if(PM_WIZARD)), by the id of the role, not its name.
+#[test]
+fn a_wizard_is_a_beginner_by_role_id_not_by_name() {
+    let say_it = |role: RoleId, name: &str| {
+        let mut w = world();
+        w.role_id = Some(role);
+        w.role_name = name.into();
+        w.progress.urexp = 1500;
+        let item = w
+            .ruleset
+            .create_item_record_by_id(ItemKindId::SCR_LIGHT, ItemLocation::Limbo, Buc::Uncursed)
+            .unwrap();
+        let mut events = Vec::new();
+        w.strange_feeling(&item, "it says this", &mut events);
+        lines(&events)
+    };
+    assert_eq!(say_it(RoleId::Wizard, "someone"), ["it says this"]);
+    assert_ne!(say_it(RoleId::Valkyrie, "Wizard"), ["it says this"]);
+}
