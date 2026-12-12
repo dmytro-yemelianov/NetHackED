@@ -212,7 +212,7 @@ impl SimulationWorld {
     }
 
     /// C `xname(obj)`: the object's name as the hero knows it.
-    pub(crate) fn xname(&self, id: ItemId) -> String {
+    pub fn xname(&self, id: ItemId) -> String {
         objnam::xname(&self.obj_view(id), self.locale)
     }
 
@@ -239,7 +239,7 @@ impl SimulationWorld {
 
     /// C `doname(obj)`: the whole name, with what the hero knows of its
     /// blessing, enchantment and state, and the phrase of its slot.
-    pub(crate) fn doname(&self, id: ItemId) -> String {
+    pub fn doname(&self, id: ItemId) -> String {
         objnam::doname(&self.obj_view(id), self.locale)
     }
 

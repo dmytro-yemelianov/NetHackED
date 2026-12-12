@@ -5,7 +5,7 @@ use nethacked_data::{create_item_record, objclass, ItemKindId as K, ObjIdx, Worn
 use nethacked_i18n::objnam;
 use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, EndHow, GameEvent, Killer, SimulationWorld};
-use nethacked_types::{Direction, Locale};
+use nethacked_types::{Direction, ItemClass, Locale};
 
 fn world() -> SimulationWorld {
     SimulationWorld::new_with_seed(9)
@@ -316,20 +316,58 @@ const PACK: &[(K, u32, i8, Buc, Option<&str>)] = &[
     (K::BOULDER, 1, 0, Buc::Uncursed, None),
 ];
 
+/// C's menu of a pack: a heading per class (`let_to_name`), then its
+/// objects, the classes in the order of C's `inv_order`.
+fn menu_of(rows: &[(ItemClass, String)]) -> Vec<String> {
+    let order = [
+        ItemClass::Amulet,
+        ItemClass::Weapon,
+        ItemClass::Armor,
+        ItemClass::Food,
+        ItemClass::Scroll,
+        ItemClass::Spellbook,
+        ItemClass::Potion,
+        ItemClass::Ring,
+        ItemClass::Wand,
+        ItemClass::Tool,
+        ItemClass::Gem,
+        ItemClass::Rock,
+    ];
+    let mut menu = Vec::new();
+    for class in order {
+        let of_class: Vec<&String> = rows.iter().filter(|r| r.0 == class).map(|r| &r.1).collect();
+        if !of_class.is_empty() {
+            menu.push(nethacked_i18n::Messages::class_name(class, Locale::En).to_string());
+            menu.extend(of_class.into_iter().cloned());
+        }
+    }
+    menu
+}
+
 #[test]
 fn names_pack_replays_the_trace() {
     let t = oracle::load("names-pack");
-    let counted = |m: &String| {
-        let word = m.split(' ').next().unwrap();
-        word == "a" || word == "an" || word.parse::<u32>().is_ok()
-    };
-    let rows = t.events.iter().filter_map(|e| match e {
-        TraceEvent::Menu(m) => Some(m.trim().to_string()),
-        _ => None,
-    });
-    let rows: Vec<String> = rows.filter(counted).collect();
-    assert_eq!(rows.len(), 2 * PACK.len(), "the i menu, then the ^I menu");
-    let (seen, identified) = rows.split_at(PACK.len());
+    let menus: Vec<String> = t
+        .events
+        .iter()
+        .filter_map(|e| match e {
+            TraceEvent::Menu(m) => Some(m.trim().to_string()),
+            _ => None,
+        })
+        .collect();
+    // the `i` menu, then C's `^I` menu: two lines of its own title, then the
+    // pack again with every object known
+    let at = menus
+        .iter()
+        .position(|m| m.starts_with("Debug Identify"))
+        .unwrap();
+    let seen = &menus[..at];
+    let title = &menus[at..at + 2];
+    let identified = &menus[at + 2..];
+    assert!(
+        title[1].starts_with("select any or all of them"),
+        "{title:?}"
+    );
 
     let mut sim = world();
     for (kind, _, _, _, look) in PACK {
@@ -342,24 +380,28 @@ fn names_pack_replays_the_trace() {
         }
     }
     let name_of = |pm: &str| Some(CorpseSpecies::Vanilla(pm.into()));
-    for (i, (kind, quan, spe, buc, _)) in PACK.iter().enumerate() {
+    let (mut now, mut all) = (Vec::new(), Vec::new());
+    for (kind, quan, spe, buc, _) in PACK {
         let id = unknown_object(&mut sim, *kind);
         let item = &mut sim.arena.items[id];
         (item.quantity, item.enchantment, item.buc) = (*quan, *spe, *buc);
         item.erosion = u8::from(*kind == K::DWARVISH_IRON_HELM);
+        // the lamp is lit through its state, as the hero's own is
+        item.obj.lamplit = *kind == K::OIL_LAMP;
         match *kind {
             K::CORPSE => item.corpse_species = name_of("KOBOLD"),
             K::FIGURINE => item.obj.corpsenm = name_of("JACKAL"),
             K::STATUE => item.obj.corpsenm = name_of("GNOME"),
             _ => {}
         }
+        let class = item.class;
         let mut view = sim.obj_view(id);
-        // not modelled: a lamp that burns (M7); the view can show it
-        view.lit = *kind == K::OIL_LAMP;
-        assert_eq!(objnam::doname(&view, Locale::En), seen[i]);
+        now.push((class, objnam::doname(&view, Locale::En)));
         view.override_id = true;
-        assert_eq!(objnam::doname(&view, Locale::En), identified[i]);
+        all.push((class, objnam::doname(&view, Locale::En)));
     }
+    assert_eq!(menu_of(&now), seen);
+    assert_eq!(menu_of(&all), identified);
 }
 
 #[test]
