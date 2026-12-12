@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 397 are ported (`rust_src` is not empty) and 12 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1252 unported functions remain, with 1955 calls among them.
+- **Graph.** 1661 mechanics functions. 399 are ported (`rust_src` is not empty) and 12 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1250 unported functions remain, with 1952 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (42, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3 and M4 plans (below): at most 7 functions and 481 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -68,7 +68,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M4 Identification and items | 4 | 20 | 1533 | 17 | 69 | 0 | 4 | 0 |
 | M5 Living monsters | 51 | 247 | 17562 | 527 | 720 | 29 | 14 | 8 |
 | M6 Dungeon breadth | 32 | 147 | 8280 | 378 | 182 | 15 | 0 | 17 |
-| M7 Content breadth | 72 | 345 | 25262 | 621 | 1465 | 52 | 18 | 2 |
+| M7 Content breadth | 72 | 343 | 25221 | 621 | 1461 | 52 | 18 | 2 |
 | M8 Text, flavor and meta | 12 | 55 | 3689 | 12 | 47 | 3 | 9 | 0 |
 | unassigned, first called from M4 | 11 | 54 | 2937 | 73 | 149 | 0 | 0 | 0 |
 | unassigned, first called from M5 | 26 | 120 | 8581 | 157 | 421 | 0 | 0 | 0 |
@@ -76,7 +76,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 19 | 101 | 6174 | 102 | 300 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 38 | 154 | 9108 | 130 | 369 | 0 | 0 | 0 |
-| all | 267 | 1252 | 83726 | 2019 | 3739 | | | |
+| all | 267 | 1250 | 83685 | 2019 | 3735 | | | |
 
 ## Calls against the milestone order
 
@@ -96,7 +96,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6 | M8 | 2 | 2 | 2 |
 | M6 | unassigned | 30 | 16 | 10 |
 | M7 | M8 | 10 | 8 | 3 |
-| M7 | unassigned | 169 | 56 | 41 |
+| M7 | unassigned | 168 | 56 | 41 |
 | M8 | unassigned | 4 | 3 | 2 |
 
 ## M4 — Identification and items
@@ -209,7 +209,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-72 clusters, 345 functions, 25262 C lines, 621 draws, 1465 messages.
+72 clusters, 343 functions, 25221 C lines, 621 draws, 1461 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -221,7 +221,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-06 | mklev.c: mkinvokearea; spell.c: confused_book, deadbook, book_cursed, learn, spellsortmenu, dovspell | 401 | 7 | 25 | rows | flow-ui: + showspells; hero: Learning from spellbooks (study time, difficulty, failure) | M8-01, U-02 |
 | M7-07 | hack.c: revive_nasty, dopush, cannot_push_msg, cannot_push, rock_disappear_msg, moverock_core, showdamage | 477 | 1 | 25 | file | - | U-01, U-03, U-23, U-26, U-38 |
 | M7-08 | files.c: choose_passage, read_tribute; spell.c: study_book | 383 | 7 | 11 | rows | hero: Learning from spellbooks (study time, difficulty, failure); objects-dungeon: Spellbook reading/learning | U-02 |
-| M7-09 | eat.c: eat_brains, maybe_cannibal, cprefx, consume_tin, opentin | 441 | 11 | 31 | rows | hero: Tins (opening, contents, tinning kit); hero: Special corpse effects (lizard, acidic, newt Pw, wraith, nurse, mimic, stalker invis, cockatrice stoning, were); hero: Cannibalism penalty | U-06, U-11, U-26 |
+| M7-09 | eat.c: eat_brains, maybe_cannibal, cprefx, temp_givit, eye_of_newt_buzz, consume_tin, opentin | 466 | 15 | 32 | rows | hero: Tins (opening, contents, tinning kit); hero: Special corpse effects (lizard, acidic, newt Pw, wraith, nurse, mimic, stalker invis, cockatrice stoning, were); hero: Cannibalism penalty | U-06, U-11, U-26 |
 | M7-10 | eat.c: intrinsic_possible, should_givit, corpse_intrinsic, start_tin, use_tin_opener; mon.c: mon_give_prop, mon_givit | 323 | 7 | 21 | rows | hero: Corpse intrinsics (givit, intrinsic_possible); hero: Tins (opening, contents, tinning kit) | - |
 | M7-11 | steed.c: landing_spot, dismount_steed | 358 | 5 | 11 | rows | hero: Dismount and landing spot | U-49 |
 | M7-12 | apply.c: use_candle, use_lamp, dorub, use_stone, use_royal_jelly | 408 | 6 | 43 | rows | flow-ui: #rub (M-r); objects-dungeon: Magic lamp rub / djinni; objects-dungeon: Lamps, lanterns, candles | - |
@@ -240,7 +240,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-25 | steed.c: rider_cant_reach, use_saddle, maybewakesteed | 127 | 2 | 12 | rows | hero: Saddling | U-45 |
 | M7-26 | were.c: were_change, new_were, were_summon, you_were, you_unwere | 158 | 11 | 3 | rows | hero: Were monsters changing form / summoning; hero: Lycanthropy cure (wolfsbane, holy water, prayer); hero: Lycanthropy infection from were bites | U-02, U-24 |
 | M7-27 | polyself.c: dosummon, uunstick, ugolemeffects | 53 | 0 | 5 | file | - | U-02 |
-| M7-28 | apply.c: use_tinning_kit; eat.c: fpostfx, edibility_prompts, floorfood | 425 | 7 | 14 | rows | hero: Vegan food, eggs, royal jelly, lembas etc. | M8-07, U-02, U-06, U-26, U-48, U-49 |
+| M7-28 | eat.c: fpostfx, edibility_prompts | 194 | 7 | 3 | rows | hero: Vegan food, eggs, royal jelly, lembas etc. | M8-07, U-06, U-49 |
 | M7-29 | uhitm.c: hmonas; weapon.c: silver_sears | 466 | 5 | 12 | file | monsters-combat: Polymorphed-hero attacks (hmonas) | U-02, U-35, U-37, U-43, U-50, U-52 |
 | M7-30 | potion.c: make_confused, make_deaf, peffect_booze, peffect_confusion, potionbreathe, split_mon | 291 | 9 | 21 | rows | objects-dungeon: Potion vapors, breaking, thrown potions | - |
 | M7-31 | do.c: final_level; eat.c: Hear_again; minion.c: gain_guardian_angel; mplayer.c: dev_name, get_mplname, mk_mplayer, create_mplayers | 355 | 71 | 8 | file | monsters-combat: Player monsters (Astral Plane, mk_mplayer) | U-02 |
@@ -248,7 +248,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-33 | lock.c: pick_lock; steal.c: maybe_absorb_item; trap.c: could_untrap | 362 | 0 | 25 | rows | objects-dungeon: Keys, lock picks, credit cards | U-02, U-42, U-47 |
 | M7-34 | pray.c: fix_curse_trouble, fix_worst_trouble, god_zaps_you, fry_by_god, desecrate_altar, offer_real_amulet; region.c: region_safety | 455 | 4 | 51 | rows | hero: Trouble detection and fixing (low HP, hunger, stoning, sliming, lycanthropy, cursed items...); hero: Praying too soon: smiting / god anger | U-02, U-06, U-12, U-39, U-49 |
 | M7-35 | read.c: forget, seffect_amnesia; spell.c: rejectcasting, spell_backfire, spelleffects_check, losespells; weapon.c: drain_weapon_skill | 356 | 13 | 19 | rows | hero: Skill drain/lose; hero: Spell retention / forgetting | U-06 |
-| M7-36 | eat.c: recalc_wt, touchfood, temp_givit, eye_of_newt_buzz, violated_vegetarian, rottenfood, eatcorpse | 275 | 22 | 23 | rows | hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); objects-dungeon: Corpse aging/rotting | U-02, U-06 |
+| M7-36 | apply.c: use_tinning_kit; eat.c: violated_vegetarian, rottenfood, eatcorpse, floorfood | 440 | 18 | 29 | rows | hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); objects-dungeon: Corpse aging/rotting | U-02, U-06, U-26, U-48 |
 | M7-37 | apply.c: its_dead, use_stethoscope, use_mirror | 444 | 11 | 53 | rows | objects-dungeon: Mirror; objects-dungeon: Stethoscope | M8-06, U-42 |
 | M7-38 | role.c: pick_align, reset_role_filtering | 63 | 1 | 0 | file | - | - |
 | M7-39 | role.c: randrole, randrace, randgend, randalign, pick_role, pick_race, pick_gend | 140 | 10 | 0 | file | - | - |
@@ -360,7 +360,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-45 | end.c: container_contents; pickup.c: do_loot_cont, u_handsy, use_container | 414 | 1 | 14 | M7 | M7-25 | - |
 | U-46 | potion.c: peffect_oil, peffect_polymorph, dip_into, dip_potion_explosion, potion_dip | 443 | 10 | 27 | M7 | M7-60 | - |
 | U-47 | trap.c: disarm_holdingtrap, disarm_landmine, disarm_squeaky_board, disarm_shooting_trap, try_lift, help_monster_out, untrap | 444 | 6 | 36 | M7 | M7-33 | - |
-| U-48 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, feel_cockatrice | 442 | 0 | 13 | M7 | M7-28, M7-71 | flow-ui: D droptype |
+| U-48 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, feel_cockatrice | 442 | 0 | 13 | M7 | M7-36, M7-71 | flow-ui: D droptype |
 | U-49 | do.c: wipeoff, dowipe, heal_legs | 76 | 0 | 4 | M7 | M7-11, M7-28, M7-34, M7-52, M7-70 | flow-ui: #wipe (M-w) |
 | U-50 | uhitm.c: erode_armor, mon_maybe_unparalyze, hitum_cleave, passive, passive_obj | 470 | 19 | 17 | M7 | M7-29, M7-48 | monsters-combat: Floating-eye passive paralysis, acid passive, etc. (passive) |
 | U-51 | mhitm.c: gulpmm, mon_poly, slept_monst, mswingsm | 224 | 2 | 13 | M7 | M7-49, M7-54 | monsters-combat: passivemm, gulpmm |

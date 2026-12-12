@@ -33,6 +33,16 @@ impl Messages {
         }
     }
 
+    /// C `doeat` for partly eaten food; `one_turn` is `oc_delay` 1.
+    pub fn begin_eating(one_turn: bool, food: &str, locale: Locale) -> String {
+        match (locale, one_turn) {
+            (Locale::En, true) => format!("You eat {food}."),
+            (Locale::En, false) => format!("You begin eating {food}."),
+            (Locale::Uk, true) => format!("Ви їсте: {food}."),
+            (Locale::Uk, false) => format!("Ви починаєте їсти: {food}."),
+        }
+    }
+
     /// C `done_eating` after `lesshungry` set `gn.nomovemsg`.
     pub fn finally_finished(locale: Locale) -> &'static str {
         match locale {
