@@ -226,7 +226,7 @@ impl AgentSession {
         let (head, item) = if dump { (" ", "  ") } else { ("", "") };
         let mut lines: Vec<String> = rows
             .iter()
-            .map(|r| match r.letter {
+            .map(|r| match &r.letter {
                 Some(letter) if !r.heading => format!("{item}{letter} - {}", r.text),
                 _ => format!("{head}{}", r.text),
             })

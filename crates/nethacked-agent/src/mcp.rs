@@ -132,6 +132,19 @@ fn tools_list() -> Value {
             },
             step_tool(),
             {
+                "name": "nethacked_get_inventory",
+                "description": "The pack by class, each object named as the hero sees it (C display_inventory), with the glyph and colour of its look.",
+                "inputSchema": { "type": "object", "properties": {} }
+            },
+            {
+                "name": "nethacked_get_discoveries",
+                "description": "The discoveries list (C `\\`, or `` ` `` with 'class': an item class symbol, or u for the unique items). A row carries 'idx', the number rename_discovery takes.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": { "class": { "type": "string" } }
+                }
+            },
+            {
                 "name": "nethacked_inspect_tile",
                 "description": "Inspect tile properties and occupant at specific (x, y) coordinate.",
                 "inputSchema": {
@@ -247,6 +260,12 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
                 .ok_or("missing integer 'y'")? as usize;
             let insp = session.inspect_tile(x, y)?;
             Ok(serde_json::to_string_pretty(&insp).unwrap_or_default())
+        }
+        "nethacked_get_inventory" => Ok(json!(session.inventory_rows()).to_string()),
+        "nethacked_get_discoveries" => {
+            let class = args.get("class").and_then(|c| c.as_str());
+            let rows = session.discovery_rows(class.and_then(|c| c.chars().next()));
+            Ok(json!(rows).to_string())
         }
         "nethacked_render_map" => Ok(crate::ascii::render_ascii_map(session.world())),
         "nethacked_reset_game" => {

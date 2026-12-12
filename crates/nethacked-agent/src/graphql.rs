@@ -1,6 +1,6 @@
 //! GraphQL Schema and Resolvers for NetHackED remote agent swarms.
 
-use crate::naming::InventoryRow;
+use crate::naming::{DiscoveryRow, InventoryRow};
 use crate::observation::{GameObservation, TileInspection};
 use crate::{parse_character, render_ascii_map, ActionArgs, AgentSession};
 use async_graphql::{Context, EmptySubscription, Object, Schema, SimpleObject};
@@ -23,6 +23,8 @@ enum SessionRequest {
     AsciiMap(oneshot::Sender<String>),
     /// The pack as `display_inventory` shows it.
     Inventory(oneshot::Sender<Vec<InventoryRow>>),
+    /// The discoveries list (`class`: a class symbol, else all).
+    Discoveries(Option<char>, oneshot::Sender<Vec<DiscoveryRow>>),
     InspectTile {
         x: usize,
         y: usize,
@@ -105,6 +107,9 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             }
             SessionRequest::Inventory(respond) => {
                 let _ = respond.send(session.inventory_rows());
+            }
+            SessionRequest::Discoveries(class, respond) => {
+                let _ = respond.send(session.discovery_rows(class));
             }
             SessionRequest::AsciiMap(respond) => {
                 let _ = respond.send(render_ascii_map(session.world()));
@@ -257,6 +262,23 @@ impl QueryRoot {
     ) -> async_graphql::Result<async_graphql::Json<Vec<InventoryRow>>> {
         let state = ctx.data_unchecked::<AppState>();
         let rows = state.actor.call(SessionRequest::Inventory).await;
+        rows.map(async_graphql::Json)
+            .map_err(async_graphql::Error::new)
+    }
+
+    /// The discoveries list; a row's `idx` is what `rename_discovery` takes.
+    /// `class` is an item class symbol (`u`: the unique items), else all.
+    async fn discoveries(
+        &self,
+        ctx: &Context<'_>,
+        class: Option<String>,
+    ) -> async_graphql::Result<async_graphql::Json<Vec<DiscoveryRow>>> {
+        let state = ctx.data_unchecked::<AppState>();
+        let class = class.and_then(|c| c.chars().next());
+        let rows = state
+            .actor
+            .call(|r| SessionRequest::Discoveries(class, r))
+            .await;
         rows.map(async_graphql::Json)
             .map_err(async_graphql::Error::new)
     }

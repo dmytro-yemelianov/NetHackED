@@ -159,6 +159,15 @@ impl WasmGameSession {
         serde_json::to_string(&inventory::inventory_value(&self.session)).unwrap_or_default()
     }
 
+    /// The discoveries list as JSON rows (`kind`, `text`, `idx`); `class` is an
+    /// item class symbol (`u`: the unique items), else all. A row's `idx` is
+    /// what the `rename_discovery` action takes.
+    #[wasm_bindgen]
+    pub fn get_discoveries_json(&mut self, class: Option<String>) -> String {
+        let class = class.and_then(|c| c.chars().next());
+        serde_json::to_string(&self.session.discovery_rows(class)).unwrap_or_default()
+    }
+
     #[wasm_bindgen]
     pub fn set_locale(&mut self, locale_str: &str) -> Result<(), JsValue> {
         let loc = nethacked_types::Locale::parse(locale_str);
@@ -365,6 +374,15 @@ mod tests {
         assert!(name.starts_with("кинджал"), "{name}");
         assert_eq!(uk[1]["display_name"], uk[1]["name"]);
         assert_eq!(uk[1]["glyph"], ")");
+    }
+
+    #[test]
+    fn discovery_rows_carry_their_obj_idx() {
+        let mut s = WasmGameSession::new(7).unwrap();
+        let rows: serde_json::Value = serde_json::from_str(&s.get_discoveries_json(None)).unwrap();
+        for r in rows.as_array().unwrap() {
+            assert_eq!(r["idx"].is_u64(), r["kind"] == "row", "{r}");
+        }
     }
 
     #[test]

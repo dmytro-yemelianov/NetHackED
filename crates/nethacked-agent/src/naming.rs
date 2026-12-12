@@ -5,7 +5,7 @@
 use nethacked_arena::ItemId;
 use nethacked_data::item_skill_id;
 use nethacked_i18n::Messages;
-use nethacked_sim::{InvRow, InvView, SimulationWorld};
+use nethacked_sim::{DiscoClass, DiscoLine, InvRow, InvView, SimulationWorld};
 use nethacked_types::{ItemClass, Skill};
 use serde::Serialize;
 
@@ -89,12 +89,12 @@ pub struct InventoryRow {
     /// Carried index, as `ActionAst` item actions take it; none for a heading.
     pub index: Option<usize>,
     /// The inventory letter; none for a heading.
-    pub letter: Option<char>,
+    pub letter: Option<String>,
     /// The heading, or `doname`.
     pub text: String,
     pub heading: bool,
     /// The class symbol of the object's look; none for a heading.
-    pub glyph: Option<char>,
+    pub glyph: Option<String>,
     /// The C colour index of its glyph.
     pub color: u8,
 }
@@ -142,8 +142,56 @@ impl AgentSession {
 fn menu_item(row: &InventoryRow) -> MenuItem {
     MenuItem {
         text: row.text.clone(),
-        keys: row.letter.map(String::from).unwrap_or_default(),
+        keys: row.letter.clone().unwrap_or_default(),
         heading: row.heading,
+    }
+}
+
+/// A line of a discoveries list as every client gets it: `idx` is the
+/// type's `ObjIdx` number (C's `objects[]` index minus 18) on a row, the
+/// number `rename_discovery` takes; no other line has one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DiscoveryRow {
+    /// `title`, `heading`, `blank` or `row`.
+    pub kind: &'static str,
+    pub text: String,
+    pub idx: Option<usize>,
+}
+
+impl AgentSession {
+    /// The list of `\` (`class` none) or of `` ` `` for the class with
+    /// the symbol `class` (`u` or `r`: the unique items), as C prints it and
+    /// the hero's order sorts it. Empty when she has discovered nothing
+    /// there. Seeing a list stores what the hero saw, as in C.
+    pub fn discovery_rows(&mut self, class: Option<char>) -> Vec<DiscoveryRow> {
+        let w = self.world_mut();
+        let lines = match class {
+            None => w.dodiscovered(),
+            Some(ch) => {
+                let found = w.discovered_classes().into_iter();
+                let pick = |c: &DiscoClass| match c {
+                    DiscoClass::Relics => matches!(ch, 'u' | 'r'),
+                    DiscoClass::Class(c) => c.symbol() == ch,
+                };
+                let class = found.into_iter().find(pick);
+                class.map_or_else(Vec::new, |c| w.doclassdisco(c))
+            }
+        };
+        lines.iter().map(disco_row).collect()
+    }
+}
+
+fn disco_row(line: &DiscoLine) -> DiscoveryRow {
+    let (kind, idx) = match line {
+        DiscoLine::Title(_) => ("title", None),
+        DiscoLine::Heading(_) => ("heading", None),
+        DiscoLine::Blank => ("blank", None),
+        DiscoLine::Row { idx, .. } => ("row", Some(idx.index())),
+    };
+    DiscoveryRow {
+        kind,
+        text: line.text().to_string(),
+        idx,
     }
 }
 
@@ -164,12 +212,12 @@ fn row_of(w: &SimulationWorld, pack: &[ItemId], row: &InvRow) -> InventoryRow {
             color,
         } => InventoryRow {
             index: id.and_then(|id| pack.iter().position(|p| *p == id)),
-            letter: Some(*letter),
+            letter: Some(letter.to_string()),
             text: text.clone(),
             heading: false,
             glyph: id
                 .and_then(|id| w.arena.items.get(id))
-                .map(|i| i.class.symbol()),
+                .map(|i| i.class.symbol().to_string()),
             color: *color,
         },
     }
