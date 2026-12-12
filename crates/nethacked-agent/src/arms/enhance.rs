@@ -54,6 +54,7 @@ impl AgentSession {
                     Some(_) => letters.next().map(String::from).unwrap_or_default(),
                     None => String::new(),
                 },
+                heading: l.skill.is_none(),
             })
             .collect();
         match answer {

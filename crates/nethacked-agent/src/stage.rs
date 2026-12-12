@@ -11,6 +11,10 @@
 //!  "hp":5, "level":3}
 //! ```
 //!
+//! An item may also set C's knowledge bits, each default true (the staged
+//! state): `known`, `dknown`, `bknown`, and `type_known` for its type
+//! (`oc_name_known`, shared by every object of the type).
+//!
 //! `worn` is one of `wield`, `quiver`, `armor`, `ring_left`, `ring_right`,
 //! `amulet`. Everything is checked before anything changes, so a refused
 //! stage leaves the world as it was. Items are never merged into a carried
@@ -50,6 +54,10 @@ struct StageItem {
     buc: Option<String>,
     spe: Option<i8>,
     worn: Option<String>,
+    known: Option<bool>,
+    dknown: Option<bool>,
+    bknown: Option<bool>,
+    type_known: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -268,6 +276,17 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
     }
     if let Some(spe) = it.spe {
         rec.enchantment = spe;
+    }
+    let flags = [
+        (it.known, &mut rec.obj.known),
+        (it.dknown, &mut rec.obj.dknown),
+        (it.bknown, &mut rec.obj.bknown),
+    ];
+    for (set, bit) in flags {
+        *bit = set.unwrap_or(*bit);
+    }
+    if let (Some(known), Some(kind)) = (it.type_known, w.ruleset.item(&name).and_then(|d| d.id)) {
+        w.set_oc_name_known(kind, known);
     }
     let id = w.arena.spawn_item(rec);
     let don = |w: &mut SimulationWorld, hand| {

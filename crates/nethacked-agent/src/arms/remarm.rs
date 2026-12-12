@@ -201,6 +201,7 @@ fn category_rows(w: &SimulationWorld, worn: &[ItemId]) -> Vec<(Option<Pick>, Men
     let item = |text: &str, keys: String| MenuItem {
         text: text.into(),
         keys,
+        heading: false,
     };
     let present: Vec<ItemClass> = INV_ORDER
         .into_iter()
@@ -272,6 +273,7 @@ fn objlist_menu(
         let heading = MenuItem {
             text: Messages::class_name(c, loc).into(),
             keys: String::new(),
+            heading: true,
         };
         rows.push((None, heading));
         for id in ids {
@@ -280,7 +282,14 @@ fn objlist_menu(
                 text.push_str(&Messages::unpaid_cost(cost, loc));
             }
             let keys = format!("{}{}", letter(w, id), c.symbol());
-            rows.push((Some(id), MenuItem { text, keys }));
+            rows.push((
+                Some(id),
+                MenuItem {
+                    text,
+                    keys,
+                    heading: false,
+                },
+            ));
         }
     }
     let title = Messages::takeoff_what(loc);
