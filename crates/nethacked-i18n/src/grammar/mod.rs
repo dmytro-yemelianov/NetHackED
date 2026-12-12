@@ -13,6 +13,18 @@ pub use articles::{an, cap_an, cap_the, just_an, the};
 pub use number::{makeplural, makesingular};
 pub use verbs::{otense, vtense};
 
+/// C `s_suffix(s)`: the possessive of a name.
+// C: hacklib.c s_suffix
+pub fn s_suffix(s: &str) -> String {
+    let suffix = match s {
+        _ if s.eq_ignore_ascii_case("it") => "s",
+        _ if s.eq_ignore_ascii_case("you") => "r",
+        _ if s.ends_with('s') => "'",
+        _ => "'s",
+    };
+    format!("{s}{suffix}")
+}
+
 /// C `strchr(vowels, c)` (decl.c:111).
 fn is_vowel(c: u8) -> bool {
     b"aeiou".contains(&c.to_ascii_lowercase())
