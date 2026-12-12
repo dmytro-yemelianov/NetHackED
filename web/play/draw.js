@@ -5,6 +5,7 @@ import { esc, pad } from './util.js';
 import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
 import { touchSync } from './touch.js';
+import { fitTerm } from './fit-math.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
 // cells are dimmed, the hero is bold, the getpos cursor is reversed.
@@ -99,8 +100,8 @@ export function draw() {
       return at === undefined ? esc(l) : `${esc(l.slice(0, at))}<span class="c-head">${esc(l.slice(at))}</span>`;
     })
     .join('\n');
+  touchSync(); // the bar's class first: fit() needs the room it leaves
   fit();
-  touchSync();
 }
 
 export function pickScreen() {
@@ -156,10 +157,18 @@ export function drawPixel(lines, mapShown) {
 
 export function fit() {
   if (pixel) return; // the canvas is sized by CSS
-  // Scale the 80x24 grid to the window while keeping crisp monospace text.
+  // Scale the 80x24 grid to the room the touch bar leaves, keeping crisp text.
   term.style.transform = 'none';
+  term.style.margin = '0';
   const r = term.getBoundingClientRect();
-  const s = Math.min(window.innerWidth / r.width, window.innerHeight / r.height) * 0.96;
-  term.style.transform = `scale(${s})`;
+  const bar = document.getElementById('touch');
+  const shown = document.body.classList.contains('touch') && bar && !bar.hidden && bar.offsetParent !== null;
+  const beside = shown && getComputedStyle(document.body).flexDirection === 'row';
+  const f = fitTerm({
+    winW: window.innerWidth, winH: window.innerHeight, w: r.width, h: r.height,
+    barW: beside ? bar.offsetWidth : 0, barH: shown && !beside ? bar.offsetHeight : 0,
+  });
+  term.style.margin = `${f.my}px ${f.mx}px`;
+  term.style.transform = `scale(${f.scale})`;
 }
 window.addEventListener('resize', fit);
