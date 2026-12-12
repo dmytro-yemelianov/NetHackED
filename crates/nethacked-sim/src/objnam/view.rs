@@ -3,7 +3,6 @@
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::object_tables::JAPANESE_ITEMS;
 use nethacked_data::{
     artifacts::canonical_artifact_id, item_skill_id, objclass, pmname, ItemDef, ItemKindId as K,
     Material, MonGender, MonsterDef, MonsterSpeciesId as Pm, ObjIdx, Prop, RoleId,
@@ -12,6 +11,7 @@ use nethacked_i18n::objnam::{Damageable, MonView, ObjKind, ObjView, TypeView};
 use nethacked_types::{ItemClass, Skill};
 
 use crate::actions::equipment::resolve_item_def;
+use crate::o_init::japanese_item_name;
 use crate::weapon::is_weptool;
 use crate::world::SimulationWorld;
 
@@ -176,7 +176,7 @@ impl SimulationWorld {
             actual,
             descr: self.oc_descr_at(idx).map(str::to_string),
             uname: self.oc_uname_at(idx).map(str::to_string),
-            japanese: kind.and_then(japanese_item_name),
+            japanese: kind.and_then(|k| japanese_item_name(k.obj_index())),
             name_known: self.oc_name_known_at(idx),
             uses_known: c.is_some_and(|c| c.uses_known),
             unique: c.map_or(def.is_some_and(|d| d.unique), |c| c.unique),
@@ -331,15 +331,6 @@ fn obj_name(def: &ItemDef) -> (Option<String>, bool) {
         Some(name) => (Some(name.to_string()), false),
         None => (Some(def.name.clone()), !bare),
     }
-}
-
-/// C `Japanese_item_name(i, NULL)`.
-// C: objnam.c Japanese_item_name
-fn japanese_item_name(k: K) -> Option<&'static str> {
-    JAPANESE_ITEMS
-        .iter()
-        .find(|(item, _)| *item == k)
-        .map(|(_, name)| *name)
 }
 
 /// The kinds that C's naming code tests by number.
