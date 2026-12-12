@@ -527,6 +527,19 @@ class EngineMap:
         return out
 
 
+def ports_lines(section):
+    """The lines of a task's text that start `**Ports**`: the list of the functions it ports."""
+    return [l for l in section.split("\n") if l.startswith("**Ports**")]
+
+
+def ports_names(lines, ok):
+    """The backticked identifiers on `lines` for which `ok(name)` holds, sorted (card_functions and call_clusters)."""
+    names = set()
+    for span in re.findall(r"`([^`\n]+)`", "\n".join(lines)):
+        names.update(w for w in re.findall(r"[A-Za-z_]\w*", span) if ok(w))
+    return sorted(names)
+
+
 def card_functions(plan, task, known, resolves=None):
     """The C functions of task `task` of `plan`.
 
@@ -542,12 +555,9 @@ def card_functions(plan, task, known, resolves=None):
     end = re.search(r"^#{1,3} ", rest, re.M)
     section = rest[:end.start()] if end else rest
     names = set()
-    ports = [l for l in section.split("\n") if l.startswith("**Ports**")]
+    ports = ports_lines(section)
     if ports:
-        ok = resolves or (lambda w: w in known)
-        for span in re.findall(r"`([^`\n]+)`", "\n".join(ports)):
-            names.update(w for w in re.findall(r"[A-Za-z_]\w*", span) if ok(w))
-        return sorted(names)
+        return ports_names(ports, resolves or (lambda w: w in known))
     for span in re.findall(r"`([^`\n]+)`", section):
         names.update(w for w in re.findall(r"[A-Za-z_]\w*", span) if w in known)
     return sorted(names)

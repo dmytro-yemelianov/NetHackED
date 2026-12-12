@@ -2,7 +2,7 @@
 """Remaining port work of NetHackED, derived from the C call graph.
 
 Reads the logic map (data/nethack-5.0/logic-index.json), the roadmap, the parity
-tables and the M2 and M3 plans, and writes docs/parity/call-clusters.md:
+tables and the engine plans (PLANS), and writes docs/parity/call-clusters.md:
 
 1. The graph of unported mechanics functions over `calls`. Ported functions
    (`rust_src` not empty) and c_logic's own primitives (the draw, message and
@@ -10,7 +10,7 @@ tables and the M2 and M3 plans, and writes docs/parity/call-clusters.md:
 2. Clusters: strongly connected parts first (a part above the slice size is cut
    by file, then callee first), then callees grouped with their single caller,
    then same-file affinity, never above the slice size. The slice size is the
-   median slice of the M2 and M3 engine lanes, measured from what each names
+   median slice of the engine lanes of those plans, measured from what each names
    for a card or a sheet.
 3. Each cluster goes to a milestone: through the parity rows that cite its
    functions, else the roadmap's scope by file and area, else the earliest
@@ -26,6 +26,7 @@ Standard library only.
 """
 import argparse
 import json
+import os
 import re
 import statistics
 import sys
@@ -33,7 +34,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "extract"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import c_logic  # noqa: E402
+import engine_map  # noqa: E402
 
 INDEX = ROOT / "data" / "nethack-5.0" / "logic-index.json"
 ROADMAP = ROOT / "docs" / "roadmap.md"
@@ -48,10 +51,27 @@ PRIMITIVES = c_logic.RNG | c_logic.MSG | set(c_logic.PROMPTS)
 DIMS = ("functions", "lines", "draws", "messages")
 CAPPED = ("functions", "lines")
 ENGINE_LANES = {"sim", "weapons", "ident", "names", "grammar", "mkobj", "stacks", "wish", "invent"}
-# X0 cards five commands to extract tables and move seams, "behaviour, tests and
-# goldens unchanged" (M3 plan, Task X0): it ports no mechanics, so it does not
-# measure a slice.
-NOT_A_SLICE = {"X0", "X1", "X2", "X3"}
+# Tasks that port no mechanics measure no slice, per plan (task ids repeat between plans: M3's X1 is an
+# Opus C port, M4's X1 is a seam). M3 X0 cards five commands to extract tables and move seams, "behaviour,
+# tests and goldens unchanged"; M4 X0 to X3 extract and move seams. A plan not listed excludes nothing.
+NOT_A_SLICE = {"2026-12-11-m3": {"X0"}, "2026-12-11-m4": {"X0", "X1", "X2", "X3"}}
+
+
+def not_a_slice(plan):
+    """The task ids of `plan` (a path) that are left out of the calibration."""
+    name = Path(plan).name
+    return set().union(*(ids for stem, ids in NOT_A_SLICE.items() if name.startswith(stem)))
+
+
+def plan_label(plan):
+    """`.../2026-12-11-m3-equipment.md` -> `M3`."""
+    m = re.search(r"-(m\d+)-", Path(plan).name)
+    return m.group(1).upper() if m else Path(plan).stem
+
+
+def join_and(items):
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 # Parity rows -> milestone, from docs/roadmap.md. None: the row belongs to a
 # released milestone, so it assigns nothing. Row rules (feature prefix) are
@@ -241,20 +261,33 @@ TASK_RE = re.compile(r"^### Task ([^:]+):(.*)$")
 NAMING_RE = re.compile(r"\b(card|sheet|sheets)\b", re.I)
 
 
-def plan_slices(text, index):
-    """-> [(task, lane, [mechanics functions named for a card or a sheet])]."""
+def default_ctree(index_path=INDEX):
+    """The C tree (the index, then the C source) that resolves a **Ports** list."""
+    src = os.environ.get("NETHACK_SRC") or str(ROOT / "NetHack-5.0.0")
+    return engine_map.CTree(ROOT, src, index_path)
+
+
+def plan_tasks(text, index, c=None):
+    """-> [(task, lane, names, ports)]: `ports` is true when the task has a **Ports** line.
+
+    A task with a **Ports** line takes exactly the functions on it that resolve (`c.resolved`: the index or
+    the C source, as `engine_map.card_functions` reads it; without `c`, the index). Without one, the
+    mechanics functions named for a card or a sheet.
+    """
     tasks, cur = [], None
     for line in text.splitlines():
         m = TASK_RE.match(line)
         if m:
             lane = re.search(r"\blane `(\w+)`", m.group(2))
-            cur = [m.group(1), lane.group(1) if lane else "", [], False]
+            cur = [m.group(1), lane.group(1) if lane else "", [], False, []]
             tasks.append(cur)
             continue
         if line.startswith(("## ", "---")):
             cur = None
         if cur is None:
             continue
+        if line.startswith("**Ports**"):
+            cur[4].append(line)
         s = line.strip()
         if NAMING_RE.search(line) and not s.startswith("**Files"):
             cur[3] = True
@@ -267,7 +300,14 @@ def plan_slices(text, index):
                 name = re.match(r"[A-Za-z_]\w*", tok)
                 if name and name.group(0) in index and name.group(0) not in cur[2]:
                     cur[2].append(name.group(0))
-    return [(t, lane, names) for t, lane, names, _ in tasks]
+    ok = c.resolved if c else (lambda w: w in index)
+    return [(t, lane, engine_map.ports_names(ports, ok) if ports else names, bool(ports))
+            for t, lane, names, _, ports in tasks]
+
+
+def plan_slices(text, index, c=None):
+    """-> [(task, lane, [functions named for a card or a sheet, or on the **Ports** line])]."""
+    return [t[:3] for t in plan_tasks(text, index, c)]
 
 
 def measure(names, index):
@@ -276,13 +316,27 @@ def measure(names, index):
             "draws": sum(f["rng"] for f in fs), "messages": sum(f["msg"] for f in fs)}
 
 
-def calibrate(plans, index):
+def measure_ports(names, c):
+    """Size of a **Ports** list as `engine_map.EngineMap.size` counts it: C lines are `end - line + 1`."""
+    recs, seen = [], set()
+    for n in names:
+        for r in c.resolve(n):
+            if (r["file"], r["name"]) not in seen:
+                seen.add((r["file"], r["name"]))
+                recs.append(r)
+    return {"functions": len(recs), "lines": sum(r["end"] - r["line"] + 1 for r in recs),
+            "draws": sum(r.get("rng", 0) for r in recs), "messages": sum(r.get("msg", 0) for r in recs)}
+
+
+def calibrate(plans, index, c=None):
     """-> (rows of (plan, task, size), cap): the median engine slice of the plans."""
     rows = []
     for p in plans:
-        for task, lane, names in plan_slices(Path(p).read_text(), index):
-            if lane in ENGINE_LANES and names and task not in NOT_A_SLICE:
-                rows.append((Path(p).name, task, measure(names, index)))
+        skip = not_a_slice(p)
+        for task, lane, names, ports in plan_tasks(Path(p).read_text(), index, c):
+            if lane in ENGINE_LANES and names and task not in skip:
+                size = measure_ports(names, c) if ports and c else measure([n for n in names if n in index], index)
+                rows.append((Path(p).name, task, size))
     cap = {d: statistics.median(r[2][d] for r in rows) for d in DIMS}
     return rows, cap
 
@@ -556,17 +610,25 @@ def label(cs, open_ms):
 
 # ---------------------------------------------------------------- model
 
-def build(index_path=INDEX, roadmap=ROADMAP, parity=PARITY, plans=PLANS):
+def plan_has_ports(plan):
+    return any(l.startswith("**Ports**") for l in Path(plan).read_text().splitlines())
+
+
+def build(index_path=INDEX, roadmap=ROADMAP, parity=PARITY, plans=PLANS, c=None):
     index = load_index(index_path)
+    if c is None and any(plan_has_ports(p) for p in plans):
+        c = default_ctree(index_path)
+        if not (c.src / "src").is_dir():
+            raise SystemExit(f"a plan has a **Ports** line and the C source is not at {c.src} (set NETHACK_SRC)")
     ms = milestones(Path(roadmap).read_text())
     rows = load_rows(index, parity)
-    calib, cap = calibrate(plans, index)
+    calib, cap = calibrate(plans, index, c)
     hint = hinter(index, rows, ms)
     clusters, adj, comps = cluster(index, cap, hint)
     cs = assign(clusters, adj, hint)
     seq = label(cs, hint.open)
     return {"index": index, "ms": ms, "rows": rows, "calib": calib, "cap": cap, "hint": hint,
-            "adj": adj, "cs": cs, "seq": seq, "comps": comps}
+            "adj": adj, "cs": cs, "seq": seq, "comps": comps, "plans": [Path(p) for p in plans], "c": c}
 
 
 # ---------------------------------------------------------------- page
@@ -607,7 +669,7 @@ def render_how(m):
            "call each other in the same file join; then what is left of a file packs in source order, "
            "one milestone hint at a time. No merge goes above the slice size; a single function above it "
            "is a cluster of its own.",
-           f"- **Slice size.** The median engine slice of the M2 and M3 plans (below): at most "
+           f"- **Slice size.** The median engine slice of the {join_and(plan_label(p) for p in m['plans'])} plans (below): at most "
            f"{cap['functions']:g} functions and {cap['lines']:g} C lines (`end - line`). Draws and messages "
            "are shown, not capped.",
            "- **Milestone.** Through the parity rows that cite a cluster's functions in their C column "
@@ -623,9 +685,15 @@ def render_how(m):
 
 
 def render_calib(m):
+    plans = m["plans"]
+    skipped = [f"{plan_label(p)} {join_and(sorted(not_a_slice(p)))}" for p in plans if not_a_slice(p)]
     out = ["### Slice size", "",
-           "Each engine slice (lanes `sim` and `weapons`) of the two plans, measured over the mechanics "
-           "functions it names for a card or a sheet. X0 is left out: it ports no mechanics.", "",
+           f"Each engine slice (lanes {join_and('`' + l + '`' for l in sorted(ENGINE_LANES))}) of the "
+           f"{join_and(plan_label(p) for p in plans)} plans, measured over the mechanics functions it names for a "
+           "card or a sheet; for a task with a **Ports** line, over exactly the functions on it, read from the "
+           "C source as well as the index, C lines as `end - line + 1`. "
+           + (f"Left out, as they port no mechanics: {join_and(skipped)}. " if skipped else "")
+           + "", "",
            "| Plan | Slice | Functions | C lines | Draws | Messages |", "|---|---|---:|---:|---:|---:|"]
     for plan, task, s in m["calib"]:
         out.append(f"| {plan[:13]} | {task} | " + " | ".join(str(s[d]) for d in DIMS) + " |")
@@ -714,7 +782,7 @@ def render_milestone(m, ms):
 def render(m):
     out = ["# Call clusters", "",
            "Generated by `scripts/plan/call_clusters.py` from `data/nethack-5.0/logic-index.json`, "
-           "[the roadmap](../roadmap.md), the parity tables and the M2 and M3 plans; do not edit. "
+           f"[the roadmap](../roadmap.md), the parity tables and the {join_and(plan_label(p) for p in m['plans'])} plans; do not edit. "
            "`python3 scripts/plan/call_clusters.py --check` fails when this page is stale.", "",
            "The port work left, derived from the C call graph: each cluster is a group of unported "
            "mechanics functions that call each other, at most one slice of work, placed in a milestone "
@@ -731,7 +799,7 @@ def compare(m, plan_text, milestone):
     """How a hand-made plan's engine slices fall into the clusters, as text lines."""
     index, cs = m["index"], m["cs"]
     of = {n: i for i, c in enumerate(cs) for n in c["names"]}
-    slices = [(t, names) for t, lane, names in plan_slices(plan_text, index) if lane in ENGINE_LANES and names]
+    slices = [(t, names) for t, lane, names in plan_slices(plan_text, index, m.get("c")) if lane in ENGINE_LANES and names]
     owners = {}
     for t, names in slices:
         for n in names:
