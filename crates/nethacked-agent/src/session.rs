@@ -239,5 +239,6 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
         ascii_map: screen_with(world, perception).to_text(),
         last_events: last_events.to_vec(),
         is_game_over,
+        question: world.pending_question().map(Box::new),
     }
 }

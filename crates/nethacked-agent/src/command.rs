@@ -99,6 +99,8 @@ pub enum Command {
     Quit,
     /// Continue the end flow (C `done` disclosure).
     Disclose,
+    /// Answer the question the engine waits on (`pending_question`).
+    Answer,
     /// A count digit, 0 to 9 (C `cmd.c parse`, number_pad off).
     Count(u8),
 }
@@ -252,6 +254,12 @@ impl AgentSession {
         if let Command::Count(digit) = cmd {
             return self.count_digit(digit);
         }
+        // C is blocked inside the question: only its answer is read.
+        if cmd != Command::Answer {
+            if let Some(q) = self.pending_question() {
+                return refuse(q.text);
+            }
+        }
         let count = std::mem::take(&mut self.count);
         let repeat = if repeats(&cmd, answers) { count } else { 0 };
         self.prefix = count;
@@ -361,6 +369,7 @@ impl AgentSession {
             Command::Save => self.ask_save(answers),
             Command::Quit => self.ask_quit(answers),
             Command::Disclose => self.disclose(answers),
+            Command::Answer => self.ask_answer(answers),
             // `command` takes the digits (count.rs).
             Command::Count(_) => Err(refuse("")),
             cmd => self.arm(cmd, answers),
@@ -436,7 +445,7 @@ pub(crate) fn ask_direction(
 /// The inventory line after the letter, in C `objnam.c doname` order: BUC,
 /// signed enchantment, name, wielded, `doname`'s worn phrase (a ring's
 /// hand), unpaid cost.
-fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
+pub(crate) fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
     let loc = w.locale;
     let mut line = String::new();
     if item.buc != Buc::Uncursed {

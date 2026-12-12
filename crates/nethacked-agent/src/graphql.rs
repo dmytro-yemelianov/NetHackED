@@ -221,6 +221,9 @@ pub struct StepResultGql {
     pub max_hp: u32,
     pub turn: u64,
     pub is_game_over: bool,
+    /// The question the engine waits on (JSON: text, kind, rows), if any;
+    /// answer it with the `answer` action.
+    pub question_json: Option<String>,
 }
 
 pub struct QueryRoot;
@@ -426,6 +429,10 @@ impl MutationRoot {
             max_hp: obs.player_max_hp,
             turn: obs.turn,
             is_game_over: obs.is_game_over,
+            question_json: obs
+                .question
+                .as_ref()
+                .and_then(|q| serde_json::to_string(q).ok()),
         })
     }
 
@@ -496,6 +503,10 @@ impl MutationRoot {
             max_hp: obs.player_max_hp,
             turn: obs.turn,
             is_game_over: obs.is_game_over,
+            question_json: obs
+                .question
+                .as_ref()
+                .and_then(|q| serde_json::to_string(q).ok()),
         })
     }
 }
@@ -604,6 +615,21 @@ mod tests {
         assert!(res.is_ok());
         let data = res.data.into_json().unwrap();
         assert_eq!(data["stepAction"]["success"], true);
+    }
+
+    #[tokio::test]
+    async fn test_graphql_answer_without_a_question_is_an_error() {
+        let schema = create_schema(AppState::new(42).unwrap());
+        let res = schema
+            .execute(r#"mutation { stepAction(action: "answer", text: "y") { questionJson } }"#)
+            .await;
+        assert!(!res.errors.is_empty());
+        let res = schema
+            .execute(r#"mutation { stepAction(action: "wait") { questionJson } }"#)
+            .await;
+        assert!(res.is_ok());
+        let data = res.data.into_json().unwrap();
+        assert!(data["stepAction"]["questionJson"].is_null());
     }
 
     #[tokio::test]

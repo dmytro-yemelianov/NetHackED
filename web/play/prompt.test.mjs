@@ -25,7 +25,7 @@ globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.location = { search: '' };
 
 const { state } = await import('./state.js');
-const { promptKey, menuLines, menuHeadings, run } = await import('./prompt.js');
+const { promptKey, menuLines, menuHeadings, run, askPending } = await import('./prompt.js');
 const { cursorStart } = await import('./cursor.js');
 
 const blank = () => Array.from({ length: 21 }, () => Array.from({ length: 80 }, () => [' ', 'Blank', 0]));
@@ -131,4 +131,68 @@ test('yes/no lowercases the key unless the choices have a capital', () => {
   ask('yNa');
   promptKey('n');
   assert.equal(s.sent.length, n);
+});
+
+// M4 A4: a question the engine waits on is asked with the prompt of its kind,
+// before the next key, and answered with the same answers every prompt sends.
+const QUESTIONS = {
+  yesno: { text: 'Continue?', kind: { YesNo: { choices: 'ynq' } } },
+  text: { text: 'For what do you wish?', kind: 'Text' },
+  menu: { text: 'Identify what?', kind: { Menu: { items: [{ keys: ['a'], text: 'a dagger' }, { keys: ['b'], text: 'a ring' }], mode: 'Any' } } },
+};
+function questionSession(prompt) {
+  return session({
+    pending: true,
+    pendingQuestionJson() {
+      return JSON.stringify(this.pending ? { text: prompt.text } : null);
+    },
+    command_json(cmd, answers) {
+      const a = JSON.parse(answers);
+      cmd = JSON.parse(cmd);
+      this.sent.push({ cmd, answers: a });
+      if (cmd === 'answer' && a.length === 0) return JSON.stringify({ reply: { Ask: { id: 'question:answer', ...prompt } }, pages: [] });
+      if (cmd === 'answer') {
+        this.pending = false;
+        return JSON.stringify({ reply: { Done: { observation: { is_game_over: false } } }, pages: ['done'] });
+      }
+      return JSON.stringify({ reply: { Refused: { message: prompt.text } }, pages: [prompt.text] });
+    },
+  });
+}
+
+test('a command that meets a pending question asks it for each kind', () => {
+  for (const [name, prompt] of Object.entries(QUESTIONS)) {
+    state.mode = 'play';
+    state.session = questionSession(prompt);
+    run('search');
+    assert.equal(state.mode, 'prompt', name);
+    assert.equal(state.pending.command, 'answer', name);
+    assert.equal(state.pending.prompt.text, prompt.text, name);
+    assert.equal(state.pending.kind, typeof prompt.kind === 'string' ? prompt.kind : Object.keys(prompt.kind)[0]);
+  }
+});
+
+test('the question is answered with its kind of answer and Escape cancels', () => {
+  const answerOf = (name, keys) => {
+    state.mode = 'play';
+    const s = (state.session = questionSession(QUESTIONS[name]));
+    run('answer');
+    keys.forEach((k) => promptKey(k));
+    return s.sent.at(-1);
+  };
+  assert.deepEqual(answerOf('yesno', ['y']).answers, [{ YesNo: 'y' }]);
+  assert.deepEqual(answerOf('yesno', ['Escape']).answers, ['Cancel']);
+  assert.deepEqual(answerOf('text', [...'axe', 'Enter']).answers, [{ Text: 'axe' }]);
+  assert.deepEqual(answerOf('text', ['Escape']).answers, ['Cancel']);
+  assert.deepEqual(answerOf('menu', ['b', 'Enter']).answers, [{ Menu: [1] }]);
+  assert.deepEqual(answerOf('menu', ['Escape']).answers, ['Cancel']);
+  assert.equal(state.mode, 'play');
+});
+
+test('a restored game with a pending question asks it at once', () => {
+  state.mode = 'play';
+  const s = (state.session = questionSession(QUESTIONS.yesno));
+  askPending();
+  assert.equal(state.mode, 'prompt');
+  assert.equal(s.sent.at(-1).cmd, 'answer');
 });
