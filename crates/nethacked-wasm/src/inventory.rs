@@ -41,11 +41,11 @@ mod tests {
     use crate::WasmGameSession;
 
     #[test]
-    fn discovery_rows_carry_their_obj_idx() {
+    fn discovery_rows_carry_their_number() {
         let mut s = WasmGameSession::new(7).unwrap();
         let rows: serde_json::Value = serde_json::from_str(&s.get_discoveries_json(None)).unwrap();
         for r in rows.as_array().unwrap() {
-            assert_eq!(r["idx"].is_u64(), r["kind"] == "row", "{r}");
+            assert_eq!(r["number"].is_u64(), r["kind"] == "row", "{r}");
         }
     }
 

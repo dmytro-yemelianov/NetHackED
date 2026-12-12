@@ -154,15 +154,16 @@ fn menu_item(row: &InventoryRow) -> MenuItem {
     }
 }
 
-/// A line of a discoveries list as every client gets it: `idx` is the
-/// type's `ObjIdx` number (C's `objects[]` index minus 18) on a row, the
-/// number `rename_discovery` takes; no other line has one.
+/// A line of a discoveries list as every client gets it: `number` is, on a
+/// row, the type's place in C's `disco[]` (its class's base and the order in
+/// which the hero met it), the number `rename_discovery` takes; no other line
+/// has one. It tells no type: the engine alone turns it back.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct DiscoveryRow {
     /// `title`, `heading`, `blank` or `row`.
     pub kind: &'static str,
     pub text: String,
-    pub idx: Option<usize>,
+    pub number: Option<usize>,
 }
 
 impl AgentSession {
@@ -189,16 +190,16 @@ impl AgentSession {
 }
 
 fn disco_row(line: &DiscoLine) -> DiscoveryRow {
-    let (kind, idx) = match line {
+    let (kind, number) = match line {
         DiscoLine::Title(_) => ("title", None),
         DiscoLine::Heading(_) => ("heading", None),
         DiscoLine::Blank => ("blank", None),
-        DiscoLine::Row { idx, .. } => ("row", Some(idx.index())),
+        DiscoLine::Row { number, .. } => ("row", Some(*number)),
     };
     DiscoveryRow {
         kind,
         text: line.text().to_string(),
-        idx,
+        number,
     }
 }
 

@@ -1,5 +1,6 @@
 //! A3: a row of the discoveries list reaches every transport with the
-//! `ObjIdx` number that `rename_discovery` takes (C `o_init.c dodiscovered`).
+//! number that `rename_discovery` takes (C `o_init.c dodiscovered`,
+//! `rename_disco`: the place in `disco[]`, which tells no type).
 
 use nethacked_agent::{handle_jsonrpc_request, handle_mcp_request, AgentSession};
 use nethacked_data::ItemKindId as K;
@@ -16,7 +17,12 @@ fn rows_of(rows: &Value) -> Vec<(String, Option<u64>)> {
         .unwrap()
         .iter()
         .filter(|r| r["kind"] == "row")
-        .map(|r| (r["text"].as_str().unwrap().to_string(), r["idx"].as_u64()))
+        .map(|r| {
+            (
+                r["text"].as_str().unwrap().to_string(),
+                r["number"].as_u64(),
+            )
+        })
         .collect()
 }
 
@@ -25,12 +31,12 @@ fn a_discovered_type_is_listed_with_its_number_by_mcp_and_json_rpc() {
     let mut s = session();
     let direct = s.discovery_rows(None);
     let row = direct.iter().find(|r| r.text.contains("healing")).unwrap();
-    let idx = row.idx.expect("a row has its ObjIdx") as u64;
+    let idx = row.number.expect("a row has its number") as u64;
     assert_eq!(row.kind, "row");
     assert!(direct
         .iter()
         .filter(|r| r.kind != "row")
-        .all(|r| r.idx.is_none()));
+        .all(|r| r.number.is_none()));
 
     let call = json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
         "params":{"name":"nethacked_get_discoveries","arguments":{}}});
@@ -74,6 +80,6 @@ async fn graphql_carries_the_inventory_and_the_discoveries() {
         .iter()
         .any(|r| r["index"].is_u64() && r["glyph"].is_string()));
     for r in data["discoveries"].as_array().unwrap() {
-        assert_eq!(r["idx"].is_u64(), r["kind"] == "row");
+        assert_eq!(r["number"].is_u64(), r["kind"] == "row");
     }
 }
