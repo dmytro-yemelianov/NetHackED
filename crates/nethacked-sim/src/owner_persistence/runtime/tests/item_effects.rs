@@ -327,7 +327,7 @@ fn item_effects_apply_lights_lamp() {
     )));
 
     let parts = bridge.partitions().unwrap();
-    assert_eq!(parts.objects.items.get(lamp).unwrap().enchantment, 1);
+    assert!(parts.objects.items.get(lamp).unwrap().obj.lamplit);
 }
 
 #[test]
@@ -598,7 +598,7 @@ fn item_effects_oracle_apply_matches_legacy() {
         .values()
         .find(|it| it.name == "oil lamp")
         .unwrap();
-    assert_eq!(lamp.enchantment, 1);
+    assert!(lamp.obj.lamplit);
 }
 
 #[test]

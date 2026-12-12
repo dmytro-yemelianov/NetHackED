@@ -3010,8 +3010,11 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
+    // C mksobj: a new lamp has spe 1 and lamplit 0 (mkobj.c:989-1009)
+    sim.arena.items.get_mut(lamp).unwrap().enchantment = 1;
     let carried = sim.arena.items_carried_by(sim.player_id);
     let lamp_idx = carried.iter().position(|&id| id == lamp).unwrap();
+    assert_eq!(sim.compute_perception().0.len(), vis_before.len());
 
     // Apply (light) the lamp
     let light_events = sim.step_player_action(ActionAst::Apply(lamp_idx));
@@ -5228,4 +5231,64 @@ fn test_kill_tame_pet_and_peaceful_monster() {
     sim.on_actor_killed(sim.player_id, peace_id, &mut events2);
     // Peaceful monster: adjalign(-5), malign -5 => -8 - 5 - 5 = -18.
     assert_eq!(sim.alignment_record, -18);
+}
+
+/// X1c: a new light has `spe` 1 and `lamplit` 0 (mkobj.c:989-1009); lighting
+/// and extinguishing flip `lamplit` and never touch `enchantment`.
+fn light_toggles_lamplit(kind: ItemKindId, word: &str) {
+    let mut sim = SimulationWorld::new_with_seed(42);
+    sim.level.is_dark = true;
+    let (dark, _) = sim.compute_perception();
+    let it = sim.arena.spawn_item(create_item_record(
+        kind,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    ));
+    sim.arena.items.get_mut(it).unwrap().enchantment = 1;
+    assert!(!sim.arena.items[it].obj.lamplit);
+    assert_eq!(sim.compute_perception().0.len(), dark.len(), "{word} born dark");
+    let idx = |s: &SimulationWorld| {
+        s.arena
+            .items_carried_by(s.player_id)
+            .iter()
+            .position(|&id| id == it)
+            .unwrap()
+    };
+    let i = idx(&sim);
+    let ev = sim.step_player_action(ActionAst::Apply(i));
+    assert!(ev.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text.contains(&format!("You light the {word}")))
+    ));
+    assert!(sim.arena.items[it].obj.lamplit);
+    assert_eq!(sim.arena.items[it].enchantment, 1);
+    assert!(sim.compute_perception().0.len() > dark.len());
+    // the state survives a save and restore
+    let json = serde_json::to_string(&sim).unwrap();
+    let mut back: SimulationWorld = serde_json::from_str(&json).unwrap();
+    assert!(back.arena.items[it].obj.lamplit);
+    assert!(back.compute_perception().0.len() > dark.len());
+    let i = idx(&back);
+    let ev = back.step_player_action(ActionAst::Apply(i));
+    assert!(ev.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text.contains(&format!("You extinguish the {word}")))
+    ));
+    assert!(!back.arena.items[it].obj.lamplit);
+    assert_eq!(back.arena.items[it].enchantment, 1);
+    assert_eq!(back.compute_perception().0.len(), dark.len());
+}
+
+#[test]
+fn x1c_oil_lamp_is_born_dark_and_apply_toggles_lamplit() {
+    light_toggles_lamplit(ItemKindId::OIL_LAMP, "oil lamp");
+}
+
+#[test]
+fn x1c_lantern_and_magic_lamp_toggle_lamplit() {
+    light_toggles_lamplit(ItemKindId::BRASS_LANTERN, "brass lantern");
+    light_toggles_lamplit(ItemKindId::MAGIC_LAMP, "magic lamp");
+}
+
+#[test]
+fn x1c_candle_is_born_dark_and_apply_toggles_lamplit() {
+    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "wax candle");
 }
