@@ -722,7 +722,10 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
     };
     // C tmiss says its line before the miss; thitmonst's hit line after.
     let missed = Messages::missile_misses(arrow, Some(2), "the jackal", en);
-    assert_eq!(messages_for(&[log(missed.clone()), miss.clone()], en), [missed]);
+    assert_eq!(
+        messages_for(&[log(missed.clone()), miss.clone()], en),
+        [missed]
+    );
     let hits = Messages::missile_hits(arrow, None, "the jackal", ".", en);
     assert_eq!(messages_for(&[hit(false), log(hits.clone())], en), [hits]);
     let killed = Messages::killed("jackal", en);
