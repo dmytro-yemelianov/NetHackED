@@ -75,7 +75,7 @@ class Packages(unittest.TestCase):
         self.assertEqual(self.affected(["crates/i18n/src/lib.rs"])[0], {"i18n", "wasm"})
 
     def test_root_files_take_everything_and_say_so(self):
-        for f in ("Cargo.lock", "Cargo.toml", "rust-toolchain.toml", ".github/workflows/lean_action_ci.yml"):
+        for f in ("Cargo.lock", "Cargo.toml", "rust-toolchain.toml", ".cargo/config.toml"):
             aff, _, why = self.affected([f])
             self.assertEqual(aff, set(WS))
             self.assertIn(f, why)

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Tests of scripts/plan/brief.py against the M3 plan."""
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -63,6 +65,37 @@ class BriefTests(unittest.TestCase):
         a = brief("--card", "S3", "--lane", "sim", "--model", "opus", "--base", "x").stdout
         b = brief("--card", "S3", "--lane", "sim", "--model", "opus", "--base", "x").stdout
         self.assertEqual(a, b)
+
+
+class PartsTests(unittest.TestCase):
+    """M5 ships in parts: a plan `2026-12-13-m5a-monsters.md` and lanes of new names."""
+
+    PLAN = ("# M5a plan\n\n## Global Constraints\n\nrules\n\n### Task S1: Monsters (Opus, lane `monsters`)\n\n"
+            "**Files:** `crates/nethacked-sim/src/a.rs`.\n\n- [ ] do it\n")
+
+    def run_brief(self, tmp, name):
+        plan = Path(tmp) / name
+        plan.write_text(self.PLAN)
+        env = dict(os.environ, HOME=str(tmp))
+        return subprocess.run([sys.executable, str(BRIEF), "--plan", str(plan), "--card", "S1", "--lane", "monsters",
+                               "--model", "opus", "--base", "abc"], capture_output=True, text=True, cwd=REPO, env=env)
+
+    def test_a_part_plan_and_a_new_lane(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sib = Path(tmp) / ".cache" / "nethacked-m5b" / "reports"
+            sib.mkdir(parents=True)
+            (sib / "S1.md").write_text("## Handoff for S1 monsters\n\nuse the table\n")
+            r = self.run_brief(tmp, "2026-12-13-m5a-monsters.md")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("(M5A, lane `monsters`, Opus)", r.stdout)
+            self.assertTrue((Path(tmp) / ".cache" / "nethacked-m5a" / "maps" / "S1.md").exists())
+            self.assertIn("use the table", r.stdout)  # the handoff of another part of the milestone
+
+    def test_a_plan_name_without_a_milestone_says_how_it_should_look(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = self.run_brief(tmp, "monsters.md")
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("-m<number>[<part letter>]-", r.stderr)
 
 
 if __name__ == "__main__":

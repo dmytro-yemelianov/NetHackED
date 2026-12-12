@@ -13,7 +13,7 @@ The owner's rule (2026-12-13): a lane's agent checks what it changed; the full
            on one of them, directly or not, normal, build or dev dependency (`cargo metadata`).
            A file outside every package is mapped to the packages whose sources name its path
            (include_str!, CARGO_MANIFEST_DIR joins). Root Cargo.toml, Cargo.lock,
-           rust-toolchain.toml, .cargo/ and the CI workflow take every package, and say so;
+           rust-toolchain.toml and .cargo/ take every package (the CI workflow does not: the steps are read from it), and say so;
            so does a file outside the crates that nothing explains and no known folder owns.
   steps    the `run:` steps of the CI workflow (parsed by scripts/ci_steps.py, as check-all.sh
            does). `--workspace` cargo commands are narrowed to `-p <affected>`. Steps that
@@ -39,9 +39,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ci_steps  # noqa: E402
+import milestones  # noqa: E402
 
 WORKFLOW = ".github/workflows/lean_action_ci.yml"
-ALL_FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rust-toolchain", WORKFLOW)
+ALL_FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rust-toolchain")
 ALL_PREFIXES = (".cargo/",)
 # Folders that no crate reads unless a crate's sources name a path inside them.
 NO_CRATE_TOP = {"docs", "scripts", "web", ".github", "deploy", "NetHack-5.0.0", "tools", "schemas"}
@@ -53,15 +54,6 @@ def git(*args, check=True):
     if check and p.returncode != 0:
         sys.exit(f"check-lane: git {' '.join(args)}: {p.stderr.strip()}")
     return p.stdout
-
-
-def default_trunk():
-    """The branch checked out in the main checkout: the first entry of `git worktree list`."""
-    first = git("worktree", "list", "--porcelain").split("\n\n")[0]
-    m = re.search(r"^branch refs/heads/(.*)$", first, re.M)
-    if not m:
-        sys.exit("check-lane: the main checkout has no branch (detached); pass --trunk BRANCH")
-    return m.group(1)
 
 
 def changed_files(trunk):
@@ -241,7 +233,7 @@ def main(argv=None):
     ap.add_argument("--trunk", help="the branch the lane was cut from (default: the branch of the main checkout)")
     ap.add_argument("--list", action="store_true", help="print what would run and why; run nothing")
     a = ap.parse_args(argv)
-    trunk = a.trunk or default_trunk()
+    trunk = a.trunk or milestones.trunk(ROOT)
     base, files = changed_files(trunk)
     ws = workspace()
     aff, why, all_reason, plan = build_plan(files, ws, ci_steps.steps(ROOT / WORKFLOW))

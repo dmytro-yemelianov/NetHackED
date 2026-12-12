@@ -164,9 +164,10 @@ def main():
         plan = REPO / plan
     if not plan.exists():
         fail(f"no plan {a.plan}")
-    mm = re.search(r"-(m\d+)-", plan.name)
+    mm = re.search(r"-(m\d+[a-z]?)-", plan.name)
     if not mm:
-        fail("cannot read the milestone from the plan's file name")
+        fail(f"cannot read the milestone from the plan's file name {plan.name}: "
+             "it must look like 2026-12-13-m5a-monsters.md (-m<number>[<part letter>]-)")
     milestone = mm.group(1)
     cards = [c for c in a.card.split(",") if c]
     lines = plan.read_text().splitlines()
@@ -178,6 +179,10 @@ def main():
 
     cache = Path.home() / ".cache" / f"nethacked-{milestone}"
     reports = Path(os.path.expanduser(a.reports)) if a.reports else cache / "reports"
+    # A milestone in parts (m5a, m5b, m5c) keeps one cache folder per part, so card ids that repeat between
+    # parts do not overwrite each other's maps and reports; the handoffs of the other parts are read too.
+    number = re.match(r"m(\d+)", milestone).group(1)
+    others = [] if a.reports else sorted(d / "reports" for d in cache.parent.glob(f"nethacked-m{number}[a-z]") if d != cache)
     joined = "".join(cards)
     name = batch_name(lines, cards, a.lane)
     wt = MAIN / ".worktrees" / a.lane
@@ -239,7 +244,7 @@ def main():
     for c in dict.fromkeys(card_text[c] for c in cards):
         w(c + "\n")
     w("## Handoffs\n")
-    hand = report_handoffs(reports, cards, a.lane)
+    hand = [h for d in [reports, *others] for h in report_handoffs(d, cards, a.lane)]
     if not hand:
         w("None found in the reports.\n")
     for path, ln, body in hand:
