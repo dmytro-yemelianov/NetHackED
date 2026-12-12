@@ -41,7 +41,7 @@ impl SimulationWorld {
     /// of the levels the hero has been on, the one at `level` of `branch`
     /// included.
     // C: dungeon.c deepest_lev_reached
-    fn deepest_lev_reached(&self, branch: BranchId, level: usize) -> i32 {
+    pub(crate) fn deepest_lev_reached(&self, branch: BranchId, level: usize) -> i32 {
         let here = level_depth(branch, level);
         let left = self.stored_levels.iter();
         let left = left.map(|&((branch, level), _)| level_depth(branch, level));

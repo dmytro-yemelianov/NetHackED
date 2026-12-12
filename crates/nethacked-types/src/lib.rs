@@ -22,8 +22,8 @@ new_key_type! {
 
 pub type SlotId = ItemId;
 
-pub const COLNO: usize = 80;
-pub const ROWNO: usize = 21;
+mod c_defines;
+pub use c_defines::*;
 
 /// Supported language locales for NetHackED internationalization (i18n).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]

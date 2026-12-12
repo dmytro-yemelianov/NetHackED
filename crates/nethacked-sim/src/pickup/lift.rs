@@ -23,7 +23,7 @@ pub(super) struct Load {
 
 /// What C's `lift_object` gives: its -1, its 1 with the count, or the
 /// question it asks.
-pub(super) enum Lift {
+pub(crate) enum Lift {
     Stop,
     Take(u32),
     Ask { count: u32, prompt: String },

@@ -16,7 +16,7 @@ use nethacked_data::object_tables::GROWNUPS;
 use nethacked_data::ruleset::role_monster;
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSize, MonsterSpeciesId as M};
 use nethacked_types::generated::grammar::TINTXTS;
-use nethacked_types::Buc;
+use nethacked_types::{Buc, HOMEMADE_TIN, ROTTEN_TIN};
 
 use super::Birthplace;
 use crate::object_timers::ObjectTimerTarget;
@@ -35,9 +35,6 @@ const TAINT_AGE: i64 = 50;
 const TROLL_REVIVE_CHANCE: u32 = 37;
 /// C `SPINACH_TIN` (hack.h).
 const SPINACH_TIN: i8 = -1;
-/// C `ROTTEN_TIN`, `HOMEMADE_TIN` (hack.h), indices of `tintxts[]`.
-const ROTTEN_TIN: i8 = 0;
-const HOMEMADE_TIN: i8 = 1;
 
 /// C `set_tin_variety`'s `forcetype`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

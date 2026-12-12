@@ -86,9 +86,6 @@ pub struct ItemArchetype {
     /// An `artilist[]` artifact (properties of its base object, its own cost).
     pub artifact: bool,
     pub unique: bool,
-    /// Generated supported-field profile from C class, flags and special kinds.
-    #[serde(default)]
-    pub initialization: crate::item_init::ItemInitProfile,
 }
 
 include!("generated/items.rs");

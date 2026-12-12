@@ -8,7 +8,7 @@ use nethacked_types::{ItemClass, Locale};
 use super::looks::{look_text_uk, with_class_word};
 use super::texts::gameover_text;
 use super::view::{ObjKind, ObjView, TypeView};
-use super::xname::{holiness, obj_is_pname, tin_variety, type_names};
+use super::xname::{class_word, has_class_word, holiness, obj_is_pname, tin_variety, type_names};
 use crate::{t_item, t_monster};
 
 const UK: Locale = Locale::Uk;
@@ -52,11 +52,7 @@ fn full_name(t: &TypeView, actual: &str) -> String {
         {
             return actual.to_string()
         }
-        ItemClass::Potion => "potion",
-        ItemClass::Scroll => "scroll",
-        ItemClass::Wand => "wand",
-        ItemClass::Ring => "ring",
-        ItemClass::Spellbook => "spellbook",
+        c if has_class_word(c) => class_word(c),
         _ => return actual.to_string(),
     };
     format!("{word} of {actual}")

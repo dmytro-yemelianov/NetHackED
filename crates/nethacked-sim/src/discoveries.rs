@@ -8,14 +8,11 @@ use nethacked_data::object_tables::{DEF_INV_ORDER, UNIQ_OBJS};
 use nethacked_data::{ItemKindId as K, ObjIdx};
 pub use nethacked_i18n::DiscoClass;
 use nethacked_i18n::{objnam, Messages};
-use nethacked_types::ItemClass;
+use nethacked_types::{ItemClass, BUFSZ};
 
 use crate::o_init::japanese_item_name;
 use crate::world::SimulationWorld;
 pub(crate) use loot_classify::LootClass;
-
-/// C's `BUFSZ`: a line of the list is shorter.
-pub(crate) const BUFSZ: usize = 256;
 
 /// One line of a discoveries list.
 #[derive(Debug, Clone, PartialEq, Eq)]

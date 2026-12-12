@@ -2,6 +2,7 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::containers::{ContainerContext, GeneratedItem};
 use nethacked_data::corpses::CorpseTimeoutRecipe as Recipe;
+use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
 use nethacked_data::monsters::CorpseTimeoutPolicy as Policy;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::obj_classes::ObjClasses;
@@ -47,23 +48,49 @@ fn generated_species(
     }
     rules.reindex();
     let mut trace = trace.iter();
-    let tree = rules
-        .create_random_item_tree(
-            &rules.item_by_id(kind).unwrap().name,
-            ItemLocation::Limbo,
-            ContainerContext {
-                hero_level: 18,
-                level_difficulty: 10,
-                moves,
-                in_mklev: true,
-            },
-            |bound| {
-                let &(expected, value) = trace.next().expect("unexpected generated draw");
-                assert_eq!(bound, expected);
-                value
-            },
-        )
-        .unwrap();
+    let mut draw = |bound| {
+        let &(expected, value) = trace.next().expect("unexpected generated draw");
+        assert_eq!(bound, expected);
+        value
+    };
+    let ctx = ContainerContext {
+        hero_level: 18,
+        level_difficulty: 10,
+        moves,
+        in_mklev: true,
+    };
+    let monsters = MonsterGenContext {
+        hero_level: 18,
+        level_difficulty: 10,
+        in_hell: false,
+        align: DungeonAlign::None,
+        temperature: 0,
+    };
+    let corpse = |draw: &mut dyn FnMut(u32) -> u32| {
+        rules
+            .create_random_corpse(ItemLocation::Limbo, ctx, &monsters, |_| false, draw)
+            .unwrap()
+    };
+    let tree = if kind == K::ICE_BOX {
+        // An ice box holds up to 20 corpses, with their age reset (mkbox_cnts).
+        let count = draw(21);
+        let mut tree = GeneratedItem {
+            item: rules
+                .create_item_record_by_id(K::ICE_BOX, ItemLocation::Limbo, Buc::Uncursed)
+                .unwrap(),
+            contents: Vec::new(),
+            corpse_timeout: None,
+            corpse_timer_operations: Vec::new(),
+        };
+        for _ in 0..count {
+            let mut child = corpse(&mut draw);
+            child.item.corpse_age = 0;
+            tree.contents.push(child);
+        }
+        tree
+    } else {
+        corpse(&mut draw)
+    };
     assert_eq!(trace.len(), 0);
     tree
 }

@@ -2,12 +2,13 @@
 //! new entry takes under C's limits, and the list as C shows it.
 
 use nethacked_i18n::Messages;
-use nethacked_types::Locale;
+use nethacked_types::{Locale, COLNO};
 use serde::{Deserialize, Serialize};
 
-/// C `NAMSZ`, `DTHSZ`, `ROLESZ`.
+use crate::ending::DTHSZ;
+
+/// C `NAMSZ`, `ROLESZ` (`DTHSZ` is in `ending`).
 const NAMSZ: usize = 10;
-const DTHSZ: usize = 100;
 const ROLESZ: usize = 3;
 /// C `config.h` defaults of `sysopt`: `PERSMAX`, `POINTSMIN`, `ENTRYMAX`.
 pub const PERSMAX: usize = 3;
@@ -16,8 +17,6 @@ pub const ENTRYMAX: usize = 100;
 /// C `flags.end_top`, `end_around`, `end_own` defaults (options.c).
 const END_TOP: usize = 3;
 const END_AROUND: usize = 2;
-/// C `COLNO`.
-const COLNO: usize = 80;
 /// C dungeon numbers of the Elemental Planes and Fort Ludios.
 const ASTRAL_DNUM: i32 = 7;
 const KNOX_DNUM: i32 = 5;

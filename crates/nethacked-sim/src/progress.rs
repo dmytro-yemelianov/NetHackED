@@ -29,9 +29,6 @@ pub enum ErosionKind {
     Rot,
 }
 
-/// C `MAXULEV` (global.h).
-pub(crate) const MAXULEV: u32 = 30;
-
 /// The hero's attributes and experience bookkeeping (C `u.acurr`/`u.amax`,
 /// `u.uexp`, `u.uhpinc[]`, `u.ueninc[]`, `u.aexe[]`, `go.oldcap`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

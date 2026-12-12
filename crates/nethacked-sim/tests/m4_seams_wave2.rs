@@ -3,7 +3,10 @@
 use nethacked_arena::ItemLocation;
 use nethacked_core::Reply;
 use nethacked_data::{create_item_record, ItemKindId as K};
-use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionRow, WishGiver};
+use nethacked_sim::question::{
+    CallQuestion, ClimbQuestion, IdentifyQuestion, LiftQuestion, PendingQuestion, QuestionKind,
+    QuestionRow, WishGiver, WishQuestion,
+};
 use nethacked_sim::{ActionAst, Buc, Direction, GameEvent, SimulationWorld};
 
 fn world() -> SimulationWorld {
@@ -94,12 +97,12 @@ fn an_action_index_is_an_index_into_invent() {
 }
 
 fn ask(sim: &mut SimulationWorld) {
-    sim.pending = Some(PendingQuestion::Call {
+    sim.pending = Some(PendingQuestion::Call(CallQuestion {
         otyp: K::POT_HEALING.obj_index(),
         prompt: "Call a type:".into(),
         spent: 0,
         rest: None,
-    });
+    }));
 }
 
 fn clock(sim: &SimulationWorld) -> (u64, u32, nethacked_types::Coord, usize) {
@@ -178,36 +181,36 @@ fn pending_question_round_trips_through_save() {
         })
         .collect();
     for pending in [
-        PendingQuestion::Lift {
+        PendingQuestion::Lift(LiftQuestion {
             item: pack[0],
             count: 3,
             prompt: "Continue?".into(),
             rest: vec![(pack[1], 0)],
-        },
-        PendingQuestion::Identify {
+        }),
+        PendingQuestion::Identify(IdentifyQuestion {
             remaining: 2,
             rows,
             prompt: "What would you like to identify first?".into(),
             next: true,
             tries: 2,
             spent: 12,
-        },
-        PendingQuestion::Wish {
+        }),
+        PendingQuestion::Wish(WishQuestion {
             tries: 4,
             prompt: "For what do you wish?".into(),
             giver: WishGiver::Wand(pack[0]),
-        },
-        PendingQuestion::Call {
+        }),
+        PendingQuestion::Call(CallQuestion {
             otyp: K::WAN_SLEEP.obj_index(),
             prompt: "Call it:".into(),
             spent: 12,
             rest: None,
-        },
-        PendingQuestion::Climb {
+        }),
+        PendingQuestion::Climb(ClimbQuestion {
             prompt: "Still climb?".into(),
             seen: true,
             spent: 12,
-        },
+        }),
     ] {
         sim.pending = Some(pending);
         let json = serde_json::to_string(&sim).unwrap();
@@ -227,21 +230,21 @@ fn pending_question_round_trips_through_save() {
         (51, 0, 'o')
     );
     // the menu's kinds
-    sim.pending = Some(PendingQuestion::Identify {
+    sim.pending = Some(PendingQuestion::Identify(IdentifyQuestion {
         remaining: 1,
         rows: Vec::new(),
         prompt: "?".into(),
         next: false,
         tries: 0,
         spent: 0,
-    });
+    }));
     assert_eq!(sim.pending_question().unwrap().kind, QuestionKind::Menu);
-    sim.pending = Some(PendingQuestion::Lift {
+    sim.pending = Some(PendingQuestion::Lift(LiftQuestion {
         item: pack[0],
         count: 1,
         prompt: "?".into(),
         rest: Vec::new(),
-    });
+    }));
     assert_eq!(
         sim.pending_question().unwrap().kind,
         QuestionKind::YesNoQuit

@@ -9,29 +9,29 @@ use nethacked_core::{
     can_see_tile, cast_spell, choose_pet_goal, clamp_favor, consecrate_water, consult_leader,
     corrupt_buc_on_death, create_ghost_hp, decide_tactical_action, destroy_drawbridge,
     dilute_potion, dip_water, dmgval, enchant_armor, enchant_weapon, enter_branch, exit_branch,
-    feed_pet, find_ac, hero_damage_after_ac, hunger_of_nutrition, hunger_tier, identify_fully,
+    feed_pet, find_ac, hero_damage_after_ac, hunger_of_nutrition, hunger_tier,
     interact_with_occupant, is_candelabrum_ready, is_elbereth_ward_active,
     is_hero_eligible_for_quest, is_hp_critical, is_sanctum_accessible, is_valid_bones_level,
-    learn_buc, learn_type, luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage,
-    mhitm_to_hit, mix_alchemy, monster_attack_damage, monster_attack_hits, monster_hit_damage,
+    luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit,
+    mix_alchemy, monster_attack_damage, monster_attack_hits, monster_hit_damage,
     monster_to_hit_value, mysterious_force, offer_amulet_on_high_altar, onscary_exempt,
     peace_minded, pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome,
     priest_donation_quan, priest_suggested_donation, priest_uncurse, promote_pet,
     protection_purchase_count, protection_purchase_step, push_boulder, quest_progress_rank,
     recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze, resolve_sacrifice,
-    return_to_leader_with_artifact, rub_lamp, sell_price, step_luck_decay, step_ray, step_ritual,
+    return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, step_ritual,
     swap_displacement, tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge,
     uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, AscensionOutcome,
     BagCheckItem, BagCheckKind, BeamRay, BranchCoord, BranchId, BreathType, Buc, CandelabrumState,
     Combatant, Coord, DilutionState, Direction, DivineState, DonationOutcome, DoorState,
     DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome, EncumbranceTier,
     Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
-    HeroQuestEligibility, Intrinsics, InvocationStep, KnowledgeLevel, LightSource, MetricState,
+    HeroQuestEligibility, Intrinsics, InvocationStep, LightSource, MetricState,
     MysteriousForceOutcome, PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier, PolyEntity,
-    PushOutcome, QuestProgress, QuestState, RechargeResult, RitualProgress, RubResult,
-    SchedulerState, SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction,
-    TacticalContext, Tile, Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED,
-    QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL, REQUIRED_CANDLES,
+    PushOutcome, QuestProgress, QuestState, RechargeResult, RitualProgress, SchedulerState,
+    SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile,
+    Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
+    QUEST_MIN_LEVEL, REQUIRED_CANDLES,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -852,22 +852,6 @@ proptest! {
     }
 
     // -------------------------------------------------------------
-    // Theorem: knowledge_monotone
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_identification_monotonicity(k_idx in 0u8..4) {
-        let k = match k_idx {
-            0 => KnowledgeLevel::Unidentified,
-            1 => KnowledgeLevel::TypeIdentified,
-            2 => KnowledgeLevel::BucKnown,
-            _ => KnowledgeLevel::FullyIdentified,
-        };
-        prop_assert!(k <= learn_type(k));
-        prop_assert!(k <= learn_buc(k));
-        prop_assert!(k <= identify_fully(k));
-    }
-
-    // -------------------------------------------------------------
     // Theorem: poly_damage_preserves_base_max_hp
     // -------------------------------------------------------------
     #[test]
@@ -1509,20 +1493,6 @@ proptest! {
         }
         prop_assert_eq!(current, DilutionState::Water);
         prop_assert_eq!(steps, tier + 1);
-    }
-
-    // -------------------------------------------------------------
-    // Theorems: rub_magic_lamp_exhausts_djinni & rub_oil_lamp_never_wishes
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_rub_lamp_theorems(buc in arb_buc(), turns in 0u32..2000) {
-        // Magic lamp with Djinni always consumes Djinni
-        let (_, consumed) = rub_lamp(true, true, buc, turns);
-        prop_assert!(consumed);
-
-        // Ordinary oil lamp never grants wishes
-        let (res, _) = rub_lamp(false, false, buc, turns);
-        prop_assert_ne!(res, RubResult::WishGranted);
     }
 
     // -------------------------------------------------------------

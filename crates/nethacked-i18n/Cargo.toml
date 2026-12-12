@@ -6,9 +6,9 @@ authors = ["Dmytro Yemelianov (Emelyanov)"]
 edition = "2021"
 
 [dependencies]
+nethacked-data = { path = "../nethacked-data" }
 nethacked-types = { path = "../nethacked-types" }
 serde = { version = "1.0", features = ["derive"] }
 
 [dev-dependencies]
-nethacked-data = { path = "../nethacked-data" }
 serde_json = "1.0"

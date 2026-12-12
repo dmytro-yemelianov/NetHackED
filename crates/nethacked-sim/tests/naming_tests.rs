@@ -6,7 +6,7 @@ use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, ObjIdx, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
-use nethacked_sim::question::PendingQuestion;
+use nethacked_sim::question::{CallQuestion, PendingQuestion};
 use nethacked_sim::{ActionAst, Buc, Coord, DiscoLine, InvRow, InvView, SimulationWorld, Tile};
 use nethacked_types::{Locale, RingHand};
 
@@ -687,7 +687,7 @@ fn every_marked_place_asks() {
     let scroll = carry(&mut w, K::SCR_REMOVE_CURSE);
     read(&mut w, scroll);
     let asks = |w: &SimulationWorld, kind: K| match &w.pending {
-        Some(PendingQuestion::Call { otyp, spent, .. }) => {
+        Some(PendingQuestion::Call(CallQuestion { otyp, spent, .. })) => {
             assert!(*spent > 0);
             *otyp == kind.obj_index()
         }

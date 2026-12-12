@@ -201,51 +201,6 @@ pub fn recharge_needs_explosion_roll(recharges: u32, is_wishing: bool) -> bool {
     recharges > 0 && !is_wishing
 }
 
-/// Parses a wishing string into (item_name, enchantment, buc).
-///
-/// Handles tokens like "blessed", "cursed", "+2", "-1".
-pub fn parse_wish(wish_str: &str) -> Option<(String, i8, Buc)> {
-    let raw = wish_str.trim().to_lowercase();
-    if raw.is_empty() {
-        return None;
-    }
-
-    let mut buc = Buc::Uncursed;
-    let mut enchantment: i8 = 0;
-    let mut words = Vec::new();
-
-    for token in raw.split_whitespace() {
-        if token == "blessed" {
-            buc = Buc::Blessed;
-        } else if token == "cursed" {
-            buc = Buc::Cursed;
-        } else if token == "uncursed" {
-            buc = Buc::Uncursed;
-        } else if let Some(stripped) = token.strip_prefix('+') {
-            if let Ok(val) = stripped.parse::<i8>() {
-                enchantment = val;
-            } else {
-                words.push(token);
-            }
-        } else if let Some(stripped) = token.strip_prefix('-') {
-            if let Ok(val) = stripped.parse::<i8>() {
-                enchantment = -val;
-            } else {
-                words.push(token);
-            }
-        } else {
-            words.push(token);
-        }
-    }
-
-    if words.is_empty() {
-        return None;
-    }
-
-    let item_name = words.join(" ");
-    Some((item_name, enchantment, buc))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -540,18 +495,5 @@ mod tests {
         assert!(!recharge_needs_explosion_roll(0, false));
         assert!(!recharge_needs_explosion_roll(3, true));
         assert!(recharge_needs_explosion_roll(1, false));
-    }
-
-    #[test]
-    fn test_parse_wish() {
-        let (name, ench, buc) = parse_wish("blessed +2 silver dragon scale mail").unwrap();
-        assert_eq!(name, "silver dragon scale mail");
-        assert_eq!(ench, 2);
-        assert_eq!(buc, Buc::Blessed);
-
-        let (name2, ench2, buc2) = parse_wish("wand of death").unwrap();
-        assert_eq!(name2, "wand of death");
-        assert_eq!(ench2, 0);
-        assert_eq!(buc2, Buc::Uncursed);
     }
 }

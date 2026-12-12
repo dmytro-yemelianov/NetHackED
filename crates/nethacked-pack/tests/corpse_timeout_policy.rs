@@ -115,9 +115,9 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     // Rebaselined by M3 X1: the vanilla roles carry C's kits and skills.
     // Rebaselined by M3 R: roles carry no skill list (`RoleDef.skills` removed).
     const OLD_HASH: &str =
-        "sha256:8204e0d1305471941e0feb23ed4e6a16e8eec2ba1eaa5e8164e63a454c0e2e0d";
+        "sha256:ca162c5df6f5da9629cb3ae5fae8bff3ddcf90ed7e21a8db1fda4a300bc00610";
     const OLD_BYTES_SHA256: &str =
-        "b38cd063177162f65fb3be8932b54969186a9744429f02e752fee158e2195fd3";
+        "4fb878c89729e83f6d0abde9fafc29574cbca4479e622ecc6d4683d7a4289ff3";
     let (mut old, _) = build_from_files(&vanilla_pack_files()).unwrap();
     for def in &mut old.ruleset.monsters {
         def.corpse_timeout_policy = Policy::Ordinary;
@@ -133,7 +133,7 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     old.hash = ruleset_hash(&old.ruleset);
     assert_eq!(old.hash, OLD_HASH);
     let bytes = nhpack_to_bytes(&old);
-    assert_eq!(bytes.len(), 996724);
+    assert_eq!(bytes.len(), 960822);
     assert_eq!(format!("{:x}", Sha256::digest(&bytes)), OLD_BYTES_SHA256);
     assert!(!std::str::from_utf8(&bytes)
         .unwrap()

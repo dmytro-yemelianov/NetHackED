@@ -9,7 +9,7 @@ use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_data::{ItemKindId as K, ObjIdx, Prop, RoleId, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
-use nethacked_sim::question::{PendingQuestion, QuestionKind};
+use nethacked_sim::question::{IdentifyQuestion, PendingQuestion, QuestionKind};
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
 use nethacked_types::{Alignment, Locale};
 
@@ -253,7 +253,7 @@ fn the_roll_and_her_luck_set_the_count() {
         rolls(&mut w, draws);
         read(&mut w, scroll);
         let asked = match &w.pending {
-            Some(PendingQuestion::Identify { remaining, .. }) => Some(*remaining),
+            Some(PendingQuestion::Identify(IdentifyQuestion { remaining, .. })) => Some(*remaining),
             _ => None,
         };
         assert_eq!(asked, count, "{buc:?} {luck} {draws:?}");

@@ -10,17 +10,17 @@ mod floor;
 mod oname;
 
 use nethacked_arena::{ItemId, ItemRecord};
-use nethacked_core::Reply;
 use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_data::{objclass, ItemKindId as K, ObjIdx};
 use nethacked_i18n::objnam::ObjView;
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
-use crate::discoveries::{disco_append_typename, DiscoLine, BUFSZ};
+use crate::discoveries::{disco_append_typename, DiscoLine};
 use crate::events::GameEvent;
-use crate::question::PendingQuestion;
+use crate::question::{CallQuestion, PendingQuestion};
 use crate::world::{say, SimulationWorld};
+use nethacked_types::BUFSZ;
 
 /// C `PL_PSIZ` (global.h:404): a name of a type or an object is shorter. C
 /// counts bytes; the engine counts characters.
@@ -138,7 +138,7 @@ impl SimulationWorld {
 
     /// The line the player gave for the type at `idx`.
     // C: do_name.c docall
-    fn docall_type(&mut self, idx: ObjIdx, line: &str) {
+    pub(crate) fn docall_type(&mut self, idx: ObjIdx, line: &str) {
         self.meet_type(idx); // the question
         let had_name = self.oc_uname_at(idx).is_some();
         // uncalls the type if all spaces
@@ -180,34 +180,12 @@ impl SimulationWorld {
             return;
         }
         let prompt = self.call_question(idx, &o);
-        self.pending = Some(PendingQuestion::Call {
+        self.pending = Some(PendingQuestion::Call(CallQuestion {
             otyp: idx,
             prompt,
             spent: 0,
             rest: None,
-        });
-    }
-
-    /// The answer to `trycall`'s question. An empty line and Escape leave the
-    /// type as it is; the command that asked ends now and takes its time.
-    pub(crate) fn answer_call(&mut self, reply: Reply) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        if let Some(PendingQuestion::Call {
-            otyp, spent, rest, ..
-        }) = self.pending.take()
-        {
-            match reply {
-                Reply::Text(line) if !line.is_empty() && !line.starts_with('\x1b') => {
-                    self.docall_type(otyp, &line);
-                }
-                _ => {}
-            }
-            match rest {
-                Some(rest) => self.menu_pickup(rest, &mut events),
-                None => self.scheduler.hero_act(spent),
-            }
-        }
-        events
+        }));
     }
 
     /// The menu of `rename_disco`: the discoveries the player may call, under

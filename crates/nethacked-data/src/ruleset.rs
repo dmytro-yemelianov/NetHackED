@@ -229,12 +229,6 @@ pub struct ItemDef {
     pub oprop: Option<crate::props::Prop>,
     /// Armor slot and C base AC (from `nethacked_core::ac` table); `None` for non-armor.
     pub armor: Option<ArmorDef>,
-    /// Missing metadata preserves the old fixed factory behavior and hash.
-    #[serde(
-        default,
-        skip_serializing_if = "crate::item_init::ItemInitProfile::is_fixed"
-    )]
-    pub initialization: crate::item_init::ItemInitProfile,
     /// Owned C oc_prob; custom definitions opt into content selection explicitly.
     #[serde(default)]
     pub generation_weight: u32,
@@ -279,12 +273,6 @@ struct ItemDefWire {
     pub oprop: Option<crate::props::Prop>,
     /// Armor slot and C base AC (from `nethacked_core::ac` table); `None` for non-armor.
     pub armor: Option<ArmorDef>,
-    /// Missing metadata preserves the old fixed factory behavior and hash.
-    #[serde(
-        default,
-        skip_serializing_if = "crate::item_init::ItemInitProfile::is_fixed"
-    )]
-    pub initialization: crate::item_init::ItemInitProfile,
     /// Owned C oc_prob; custom definitions opt into content selection explicitly.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generation_weight: Option<u32>,
@@ -310,7 +298,6 @@ impl From<ItemDefWire> for ItemDef {
             oc_delay: w.oc_delay,
             oprop: w.oprop,
             armor: w.armor,
-            initialization: w.initialization,
             generation_weight: w.generation_weight.unwrap_or_default(),
             generation_weight_missing: w.generation_weight.is_none(),
         }
@@ -336,7 +323,6 @@ impl From<ItemDef> for ItemDefWire {
             oc_delay: d.oc_delay,
             oprop: d.oprop,
             armor: d.armor,
-            initialization: d.initialization,
             generation_weight: (!d.generation_weight_missing || d.generation_weight != 0)
                 .then_some(d.generation_weight),
         }
@@ -867,12 +853,7 @@ impl Ruleset {
             corpse_no_revive: false,
             corpse_species: (def.id == Some(ItemKindId::CORPSE))
                 .then_some(nethacked_arena::CorpseSpecies::Unspecified),
-            is_ice_box: matches!(
-                def.initialization,
-                crate::item_init::ItemInitProfile::Container {
-                    container: crate::item_init::ContainerInit::IceBox
-                }
-            ),
+            is_ice_box: def.id == Some(ItemKindId::ICE_BOX),
             corpse_race: None,
             corpse_age: 0,
             rot_threshold: 50,
@@ -1031,7 +1012,6 @@ fn build_vanilla_ruleset() -> Ruleset {
                 oc_delay: arch.oc_delay,
                 oprop: arch.oprop,
                 armor,
-                initialization: arch.initialization,
                 generation_weight: arch.prob,
                 generation_weight_missing: false,
             }

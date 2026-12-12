@@ -4,7 +4,6 @@
 
 use nethacked_arena::ItemRecord;
 use nethacked_core::ac::ArmorSlot;
-use nethacked_core::Reply;
 use nethacked_data::{props::intrinsic::I_SPECIAL, ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Buc, Tile};
@@ -12,7 +11,7 @@ use nethacked_types::{BranchId, Buc, Tile};
 use crate::attributes::Attr;
 use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::question::PendingQuestion;
+use crate::question::{ClimbQuestion, PendingQuestion};
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What an effect that does not show left C's `dopotion` with.
@@ -175,51 +174,15 @@ impl SimulationWorld {
         if !first {
             events.extend(self.handle_ascend());
         } else if !self.doup_too_heavy(tile, events) {
-            self.pending = Some(PendingQuestion::Climb {
+            self.pending = Some(PendingQuestion::Climb(ClimbQuestion {
                 prompt: Messages::no_return(self.locale).into(),
                 seen,
                 spent: 0,
-            });
+            }));
             quaffed = Quaffed::Asked;
         }
         self.scheduler.hero_energy = energy;
         quaffed
-    }
-
-    /// The answer to the question on the first level's stairs: `y` takes her
-    /// out of the dungeon, any other leaves her on the level. Then the rest of
-    /// the potion, which has shown itself either way.
-    // C: do.c doup; potion.c peffect_levitation, dopotion
-    pub(crate) fn answer_climb(&mut self, reply: Reply) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(PendingQuestion::Climb {
-            prompt,
-            seen,
-            spent,
-        }) = self.pending.take()
-        else {
-            return events;
-        };
-        if matches!(reply, Reply::Text(_) | Reply::Picks(_)) {
-            // C yn_function waits for one of its answers
-            say(&mut events, &prompt);
-            self.pending = Some(PendingQuestion::Climb {
-                prompt,
-                seen,
-                spent,
-            });
-            return events;
-        }
-        if reply == Reply::Yes {
-            // not modelled: next_to_u, a pet on a leash (M5)
-            events.extend(self.handle_ascend());
-        }
-        if self.ending.game.is_none() {
-            self.float_vs_flight(); // levitating blocks flying
-            self.potion_shown(Some(K::POT_LEVITATION).filter(|_| seen));
-            self.scheduler.hero_act(spent);
-        }
-        events
     }
 
     /// `peffect_acid`: it burns, and cures stoning. The type stays unknown:

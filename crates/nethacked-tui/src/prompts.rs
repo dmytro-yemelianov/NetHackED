@@ -4,6 +4,7 @@
 use crate::keys::map_ukrainian_key;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use nethacked_agent::{direction_for_key, Answer, MenuStep, MenuWindow, PromptKind};
+use nethacked_types::LARGEST_INT;
 
 /// The C key a press stands for: Ctrl+letter is `letter & 0x1f`, Alt+letter is
 /// `letter | 0x80`, arrows are `hjkl`. The Ukrainian layout is mapped first,
@@ -100,9 +101,6 @@ fn menu_char(key: KeyEvent) -> Option<char> {
         _ => None,
     }
 }
-
-/// C `parse`'s cap on a typed count (`LARGEST_INT`).
-const LARGEST_INT: u32 = 32767;
 
 /// C `getobj`, `getdir`, `yn_function` keys, with no state: a count or a tick
 /// is lost. A `Text` prompt is answered by the line editor, not by one key; a

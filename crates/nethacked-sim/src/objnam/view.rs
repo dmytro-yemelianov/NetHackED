@@ -8,25 +8,15 @@ use nethacked_data::{
     Material, MonGender, MonsterDef, MonsterSpeciesId as Pm, ObjIdx, Prop, RoleId,
 };
 use nethacked_i18n::objnam::{Damageable, MonView, ObjKind, ObjView, TypeView};
-use nethacked_types::{ItemClass, Skill};
+use nethacked_types::{
+    ItemClass, Skill, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_HISTORIC, CORPSTAT_MALE,
+    CORPSTAT_RANDOM,
+};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::o_init::japanese_item_name;
 use crate::weapon::is_weptool;
 use crate::world::SimulationWorld;
-
-/// C `CORPSTAT_GENDER` (hack.h:1190), the gender in the `spe` of a corpse,
-/// statue or figurine: one of the values below, `CORPSTAT_NEUTER` (3) or
-/// `CORPSTAT_RANDOM`.
-const CORPSTAT_GENDER: i8 = 0x03;
-/// C `CORPSTAT_RANDOM` (hack.h:1197): no gender was set.
-const CORPSTAT_RANDOM: i8 = 0;
-/// C `CORPSTAT_FEMALE` (hack.h:1198).
-const CORPSTAT_FEMALE: i8 = 1;
-/// C `CORPSTAT_MALE` (hack.h:1199).
-const CORPSTAT_MALE: i8 = 2;
-/// C `CORPSTAT_HISTORIC` (hack.h:1191), a bit of a statue's `spe`.
-const CORPSTAT_HISTORIC: i8 = 0x04;
 
 impl SimulationWorld {
     /// The object as `xname` names it when the hero looks at it: `dknown`

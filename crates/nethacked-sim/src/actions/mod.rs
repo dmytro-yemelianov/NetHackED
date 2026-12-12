@@ -3,6 +3,7 @@
 mod burden;
 #[cfg(feature = "owner-runtime")]
 pub mod command_frame;
+mod dispatch;
 pub mod doors;
 mod drop;
 pub mod economy;
@@ -105,124 +106,8 @@ impl SimulationWorld {
         }
     }
 
-    /// Runs one command: moves, doors, fights, stairs and the pack.
-    fn dispatch(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
-        match action {
-            ActionAst::Move(dir) => events.extend(self.handle_move(dir)),
-            ActionAst::OpenDoor(coord) => events.extend(self.handle_open_door(coord)),
-            ActionAst::CloseDoor(coord) => events.extend(self.handle_close_door(coord)),
-            ActionAst::Kick(coord) => events.extend(self.handle_kick(coord)),
-            ActionAst::MeleeAttack(coord) => events.extend(self.handle_melee_attack(coord)),
-            ActionAst::Descend => events.extend(self.handle_descend()),
-            ActionAst::Ascend => events.extend(self.handle_ascend()),
-            ActionAst::PickUp => self.dopickup(events),
-            ActionAst::PickUpSome { picks } => self.dopickup_some(&picks, events),
-            ActionAst::Drop(idx) => events.extend(self.dodrop(idx, None)),
-            ActionAst::DropCount { item, count } => events.extend(self.dodrop(item, Some(count))),
-            ActionAst::Gold(gold) => self.use_gold(gold, events),
-            ActionAst::PutInContainer {
-                item_index,
-                container_index,
-            } => events.extend(self.handle_put_in_container(item_index, container_index)),
-            ActionAst::TakeFromContainer {
-                container_index,
-                item_index,
-            } => events.extend(self.handle_take_from_container(container_index, item_index)),
-            ActionAst::Dip {
-                item_index,
-                into_water,
-            } => events.extend(self.handle_dip(item_index, into_water)),
-            other => self.dispatch_use(other, events),
-        }
-    }
-
-    /// Runs one command: using items, magic, prayer, shops and the rest.
-    fn dispatch_use(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
-        match action {
-            ActionAst::Quaff(idx) => events.extend(self.handle_quaff(idx)),
-            ActionAst::Read(idx) => events.extend(self.handle_read(idx)),
-            ActionAst::Eat(idx) => events.extend(self.doeat(idx)),
-            ActionAst::Cast { spell_index, dir } => {
-                events.extend(self.handle_cast(spell_index, dir))
-            }
-            ActionAst::ZapWand { dir, energy } => events.extend(self.handle_zap_wand(dir, energy)),
-            ActionAst::ZapSelectedWand {
-                item_index,
-                expected_item,
-                dir,
-                energy,
-            } => {
-                events.extend(self.handle_zap_selected_wand(item_index, expected_item, dir, energy))
-            }
-            ActionAst::CancelZapSelection => events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::never_mind(self.locale).into(),
-            }),
-            ActionAst::Wish(wish_str) => events.extend(self.handle_wish(wish_str)),
-            ActionAst::Pray => events.extend(self.handle_pray()),
-            ActionAst::Sacrifice(idx) => events.extend(self.handle_sacrifice(idx)),
-            ActionAst::Pay => events.extend(self.handle_pay()),
-            ActionAst::Engrave { text, medium } => events.extend(self.handle_engrave(text, medium)),
-            ActionAst::Rub(idx) => events.extend(self.handle_rub(idx)),
-            ActionAst::PriceCheck(idx) => events.extend(self.handle_price_check(idx)),
-            ActionAst::Donate(amt) => events.extend(self.handle_donate(amt)),
-            ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
-            ActionAst::Mount(actor_id) => events.extend(self.handle_mount(actor_id)),
-            ActionAst::Dismount => events.extend(self.handle_dismount()),
-            ActionAst::Search => events.extend(self.handle_search()),
-            ActionAst::Untrap(coord) => self.handle_untrap(coord, events),
-            ActionAst::Wait => {
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-            ActionAst::CallType { item, name } => self.call_type(item, &name, events),
-            ActionAst::NameItem { item, name } => self.name_item(item, &name, events),
-            ActionAst::CallFloor { name, at } => self.namefloorobj(at, &name, events),
-            ActionAst::RenameDiscovery { number, name } => {
-                self.rename_disco_number(usize::from(number), &name, events);
-            }
-            ActionAst::Adjust { from, to, count } => {
-                events.extend(self.doorganize(from, to, count))
-            }
-            ActionAst::Answer(reply) => events.extend(self.handle_answer(reply)),
-            other => self.dispatch_equipment(other, events),
-        }
-    }
-
-    /// Runs one command of wearing, wielding, throwing and the skills.
-    fn dispatch_equipment(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
-        match action {
-            ActionAst::Wield(idx) => events.extend(self.wield(idx)),
-            ActionAst::Wear(idx) => events.extend(self.wear(idx)),
-            ActionAst::Remove(idx) => events.extend(self.take_off(idx)),
-            ActionAst::Quiver(idx) => events.extend(self.quiver(idx)),
-            ActionAst::Fire(dir) => events.extend(self.fire(dir)),
-            ActionAst::PutOn { item, hand } => events.extend(self.put_on(item, hand)),
-            ActionAst::TakeOff(idx) => events.extend(self.take_off_worn(idx)),
-            ActionAst::TakeOffAll(items) => events.extend(self.take_off_all(items)),
-            ActionAst::WieldHands => events.extend(self.wield_hands()),
-            ActionAst::WieldCount { item, count } => events.extend(self.wield_count(item, count)),
-            ActionAst::QuiverEmpty => events.extend(self.quiver_empty()),
-            ActionAst::QuiverCount { item, count } => events.extend(self.quiver_count(item, count)),
-            ActionAst::Swap => events.extend(self.swap_weapon()),
-            ActionAst::TwoWeapon => events.extend(self.two_weapon()),
-            ActionAst::Throw {
-                item,
-                count,
-                shotlimit,
-                dir,
-            } => events.extend(self.throw(item, count, shotlimit, dir)),
-            ActionAst::FireRefill {
-                item,
-                count,
-                shotlimit,
-                dir,
-            } => events.extend(self.fire_refill(item, count, shotlimit, dir)),
-            ActionAst::Enhance(skill) => events.extend(self.enhance(skill)),
-            other => debug_assert!(false, "{other:?} belongs to dispatch"),
-        }
-    }
-
     /// `#untrap` on a known trap.
-    fn handle_untrap(&mut self, coord: Coord, events: &mut Vec<GameEvent>) {
+    pub(super) fn handle_untrap(&mut self, coord: Coord, events: &mut Vec<GameEvent>) {
         if let Some(trap) = self.level.traps.get_mut(&coord) {
             if nethacked_core::traps::disarm_trap(trap) {
                 events.push(GameEvent::LogMessage {
@@ -299,7 +184,7 @@ impl SimulationWorld {
         self.record_events(events);
     }
 
-    fn handle_search(&mut self) -> Vec<GameEvent> {
+    pub(super) fn handle_search(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
         self.dosearch0(false, &mut events);
         self.scheduler.hero_act(NORMAL_SPEED);

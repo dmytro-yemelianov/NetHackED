@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, HowLost, ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile};
+use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile, BOLT_LIM};
 
 use super::Shot;
 use crate::end::Killer;
@@ -12,9 +12,6 @@ use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, WeaponObj};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
-
-/// C `BOLT_LIM`.
-const BOLT_LIM: i32 = 8;
 
 /// C `isok(x, y)`: a square on the map.
 pub(super) fn isok(x: isize, y: isize) -> Option<Coord> {

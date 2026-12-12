@@ -175,7 +175,7 @@ impl SimulationWorld {
     /// The end of `dopotion` when the effect showed: the type of the potion,
     /// if she saw it, becomes known, with a little experience.
     // C: potion.c dopotion
-    pub(super) fn potion_shown(&mut self, seen: Option<K>) {
+    pub(crate) fn potion_shown(&mut self, seen: Option<K>) {
         if let Some(otyp) = seen.filter(|otyp| !self.oc_name_known(*otyp)) {
             self.makeknown(otyp);
             more_experienced(&mut self.progress, 0, 10);

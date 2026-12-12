@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::progress::MAXULEV;
 use crate::world::{say, SimulationWorld};
+use nethacked_types::MAXULEV;
 
 /// The context of C's turn loop that the hero's steps read.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

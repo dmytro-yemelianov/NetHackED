@@ -1,0 +1,75 @@
+//! The question of a wish (zap.c `makewish`): its state, who gave the wish,
+//! its prompt and its answer. The turn of the loop is `wish_for`
+//! (`actions/wish.rs`).
+
+use nethacked_arena::ItemId;
+use nethacked_core::Reply;
+use nethacked_i18n::Messages;
+use serde::{Deserialize, Serialize};
+
+use super::{PendingQuestion, QuestionKind, QuestionView};
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+
+/// What gave the hero a wish: where C's `makewish` returns to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WishGiver {
+    /// Nothing is left to do.
+    #[default]
+    Other,
+    /// A zapped wand (zap.c `zapnodir`, `dozap`): it is learned, and dust if
+    /// this was its last charge.
+    Wand(ItemId),
+    /// The djinni of a rubbed lamp (apply.c `dorub`): the magic lamp is known.
+    Lamp,
+}
+
+/// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY), and what
+/// the command that gave the wish does after it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WishQuestion {
+    pub tries: u8,
+    pub prompt: String,
+    #[serde(default)]
+    pub giver: WishGiver,
+}
+
+impl WishQuestion {
+    /// A line of text.
+    pub(super) fn view(&self) -> QuestionView {
+        QuestionView {
+            text: self.prompt.clone(),
+            kind: QuestionKind::Text,
+            rows: Vec::new(),
+        }
+    }
+}
+
+impl SimulationWorld {
+    /// Not modelled: `resume_wish`, for a terminal that is gone, and the menu
+    /// of earlier wishes (debug mode).
+    // C: zap.c makewish
+    pub(crate) fn ask_wish(&mut self, tries: u8, giver: WishGiver) {
+        self.pending = Some(PendingQuestion::Wish(WishQuestion {
+            tries,
+            prompt: Messages::what_wish(tries > 0, self.locale).into(),
+            giver,
+        }));
+    }
+
+    /// The answer to the wish's question: Escape is an empty line, which is a
+    /// wish for anything. An answer of another kind asks again.
+    pub(crate) fn answer_wish(&mut self, reply: Reply) -> Vec<GameEvent> {
+        match reply {
+            Reply::Text(line) => self.wish_for(&line, false),
+            Reply::Quit => self.wish_for("", false),
+            Reply::Yes | Reply::No | Reply::Picks(_) => {
+                let mut events = Vec::new();
+                if let Some(view) = self.pending_question() {
+                    say(&mut events, &view.text);
+                }
+                events
+            }
+        }
+    }
+}

@@ -276,7 +276,7 @@ impl AgentSession {
 }
 
 /// C `DTHSZ`: the record's death text holds at most this many characters.
-const DTHSZ: usize = 100;
+pub(crate) const DTHSZ: usize = 100;
 
 // C: topten.c topten (t0->death): formatkiller(..., TRUE) on the killer
 // name really_done has noted the Amulet on. The record keeps C's English.

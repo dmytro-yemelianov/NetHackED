@@ -74,7 +74,7 @@ pub fn lines(events: &[GameEvent]) -> Vec<String> {
 #[allow(dead_code)] // not every test that has this hero is asked
 pub fn call_nothing(w: &mut SimulationWorld) -> Vec<GameEvent> {
     match &w.pending {
-        Some(PendingQuestion::Call { .. }) => w.step_player_action(ActionAst::Answer(Reply::Quit)),
+        Some(PendingQuestion::Call(_)) => w.step_player_action(ActionAst::Answer(Reply::Quit)),
         _ => Vec::new(),
     }
 }
