@@ -110,12 +110,16 @@ pub enum ActionAst {
     Swap,
     /// `X`: two-weapon combat on or off (C `dotwoweapon`).
     TwoWeapon,
-    /// `t`: throw the carried item at `item` toward `dir`; `shotlimit` is C's
-    /// count prefix, a cap on the volley (C `dothrow`).
+    /// `t`: throw the carried item at `item` toward `dir`; `count` is the
+    /// count typed at getobj's prompt, which splits that many off the stack
+    /// first (invent.c:2075-2084); `shotlimit` is C's count prefix, a cap on
+    /// the volley; `dir` is `None` when the direction was cancelled, which
+    /// undoes the split (C `dothrow`, `throw_obj`).
     Throw {
         item: usize,
+        count: Option<u32>,
         shotlimit: Option<u32>,
-        dir: Direction,
+        dir: Option<Direction>,
     },
     /// `#enhance`: advance a weapon skill (C `enhance_weapon_skill`).
     Enhance(Skill),

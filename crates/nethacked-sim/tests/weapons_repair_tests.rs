@@ -188,8 +188,9 @@ fn throw(w: &mut SimulationWorld, id: ItemId, dir: Direction, raw: Vec<u64>) -> 
     w.attach_raw(raw);
     let action = ActionAst::Throw {
         item,
+        count: None,
         shotlimit: None,
-        dir,
+        dir: Some(dir),
     };
     act(w, action).0
 }

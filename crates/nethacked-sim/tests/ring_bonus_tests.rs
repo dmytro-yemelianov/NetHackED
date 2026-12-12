@@ -149,8 +149,9 @@ fn throw_dagger(rings: Rings, ac: i32, raw: u64) -> Option<u32> {
     let item = index(&w, dagger);
     let events = w.step_player_action(ActionAst::Throw {
         item,
+        count: None,
         shotlimit: Some(1),
-        dir: Direction::East,
+        dir: Some(Direction::East),
     });
     w.attach_raw(Vec::new());
     outcome(&w, mon, &events)
@@ -229,8 +230,9 @@ fn tossed_up_dagger_takes_the_damage_ring() {
         let item = index(&w, dagger);
         w.step_player_action(ActionAst::Throw {
             item,
+            count: None,
             shotlimit: None,
-            dir: Direction::Up,
+            dir: Some(Direction::Up),
         });
         w.attach_raw(Vec::new());
         hp - w.arena.actors[w.player_id].hp

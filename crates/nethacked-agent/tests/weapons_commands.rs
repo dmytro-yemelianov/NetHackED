@@ -136,8 +136,9 @@ fn throw_limits_by_the_count_prefix_never_by_getobjs_count() {
     // C dothrow: `3t` limits the volley to 3 (ok_to_throw's shotlimit).
     let throw = |shotlimit| ActionAst::Throw {
         item: 4,
+        count: None,
         shotlimit,
-        dir: EAST,
+        dir: Some(EAST),
     };
     let answers = [Answer::Item('e'), Answer::Direction(EAST)];
     assert_steps(w.clone(), 3, Command::Throw, &answers, &[throw(Some(3))]);
@@ -155,17 +156,60 @@ fn throw_limits_by_the_count_prefix_never_by_getobjs_count() {
     assert!(p.text.starts_with(only), "{}", p.text);
     // A count of one only splits one off (invent.c:2075-2084); shotlimit
     // comes from the count prefix alone (dothrow.c:299), so it is never
-    // `Some(1)`. The engine cannot split the stack before `Throw` yet.
+    // `Some(1)`.
+    let part = ActionAst::Throw {
+        item: 4,
+        count: Some(1),
+        shotlimit: None,
+        dir: Some(EAST),
+    };
+    let answers = [Answer::ItemCount('e', 1), Answer::Direction(EAST)];
+    assert_steps(w.clone(), 0, Command::Throw, &answers, &[part]);
+}
+
+#[test]
+fn a_counted_throw_splits_the_part_off_and_a_cancel_puts_it_back() {
+    // An Expert Valkyrie's volley of the whole stack may be 3 (dothrow.c
+    // :177-184); `2t` with a count of one throws the one split off, so C
+    // says "You %s %d %s." (dothrow.c:245) with 1 whatever the roll.
+    let mut w = valkyrie(5);
+    w.hero
+        .skills
+        .skills
+        .insert(Skill::Dagger, SkillLevel::Expert);
+    let daggers = id(&w, 4);
     let mut s = session(w.clone());
-    match s.command(Command::Throw, &[Answer::ItemCount('e', 1)]) {
-        Reply::Refused { message } => assert_eq!(message, Messages::not_yet(Locale::En)),
-        other => panic!("expected the split's refusal, got {other:?}"),
-    }
+    s.command(Command::Count(2), &[]);
+    let answers = [Answer::ItemCount('e', 1), Answer::Direction(EAST)];
+    let Reply::Done { messages, .. } = s.command(Command::Throw, &answers) else {
+        panic!("expected the throw of the part");
+    };
     assert_eq!(
-        s.world().arena.items[id(&w, 4)].quantity,
-        5,
-        "nothing thrown"
+        messages.first().map(String::as_str),
+        Some("You throw 1 dagger.")
     );
+    assert_eq!(s.world().arena.items[daggers].quantity, 4);
+    assert_eq!(
+        s.world().arena.items_carried_by(s.world().player_id).len(),
+        5
+    );
+    // The direction cancelled: throw_obj's unsplit_stack (dothrow.c:278-292)
+    // puts the part back into its stack; nothing is said, no time passes.
+    let cancel = [Answer::ItemCount('e', 1), Answer::Cancel];
+    let back = ActionAst::Throw {
+        item: 4,
+        count: Some(1),
+        shotlimit: None,
+        dir: None,
+    };
+    assert_steps(w.clone(), 0, Command::Throw, &cancel, &[back]);
+    let mut s = session(w.clone());
+    assert!(told(s.command(Command::Throw, &cancel)).is_empty());
+    assert_eq!(
+        s.world().arena.items_carried_by(s.world().player_id),
+        w.arena.items_carried_by(w.player_id)
+    );
+    assert_eq!(s.world().arena.items[daggers].quantity, 5);
 }
 
 #[test]
@@ -340,8 +384,9 @@ fn fire_assist_wields_the_launcher_and_a_count_limits_the_volley() {
     w.set_uquiver(Some(id(&w, 4)));
     let throw = ActionAst::Throw {
         item: 4,
+        count: None,
         shotlimit: Some(2),
-        dir: EAST,
+        dir: Some(EAST),
     };
     assert_steps(w, 2, Command::Fire, &me, &[throw]);
 }

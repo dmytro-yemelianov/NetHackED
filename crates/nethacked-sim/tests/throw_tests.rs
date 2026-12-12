@@ -92,8 +92,9 @@ fn throw(
     let item = index(w, id);
     let action = ActionAst::Throw {
         item,
+        count: None,
         shotlimit: limit,
-        dir,
+        dir: Some(dir),
     };
     act(w, action)
 }
@@ -176,6 +177,83 @@ fn count_prefix_caps_the_volley() {
     w.attach_raw(Vec::new());
     assert_eq!(said, ["You throw 1 dagger."]);
     assert_eq!(count(&w, K::DAGGER).0, 4);
+}
+
+/// `t` with getobj's `count` of the carried `id` (C getobj's split).
+fn throw_part(
+    w: &mut SimulationWorld,
+    id: ItemId,
+    count: u32,
+    limit: Option<u32>,
+    dir: Option<Direction>,
+) -> (Vec<String>, bool) {
+    let item = index(w, id);
+    let action = ActionAst::Throw {
+        item,
+        count: Some(count),
+        shotlimit: limit,
+        dir,
+    };
+    act(w, action)
+}
+
+// C: invent.c getobj (split_otmp, :2075-2084); dothrow.c throw_obj
+// (unsplit_stack, :278-292); mkobj.c splitobj, unsplitobj
+#[test]
+fn a_counted_throw_splits_first_and_unsplits_what_is_left() {
+    // An Expert Rogue's volley of the whole stack is rnd(4) = 4 here; one
+    // split off is a stack of one, so no volley is rolled and nothing said
+    // (dothrow.c:163 obj->quan > 1, :243 shotlimit 0).
+    let mut w = hero(RoleId::Rogue);
+    set_skill(&mut w, Skill::Dagger, SkillLevel::Expert);
+    let daggers = carry(&mut w, K::DAGGER, Buc::Uncursed, 0, 5);
+    let weight = w.arena.items[daggers].weight;
+    w.attach_raw(vec![3; 4096]);
+    let (said, took) = throw_part(&mut w, daggers, 1, None, Some(Direction::East));
+    w.attach_raw(Vec::new());
+    assert!(said.is_empty(), "{said:?}");
+    assert!(took);
+    assert_eq!(count(&w, K::DAGGER).0, 4);
+    assert_eq!(w.arena.items_carried_by(w.player_id), [daggers]);
+
+    // Three split off and a prefix of 2: "You throw 2 daggers." (C
+    // dothrow.c:245 "You %s %d %s."), and the third goes back into the
+    // stack it came from, not into a slot of its own.
+    let mut w = hero(RoleId::Rogue);
+    set_skill(&mut w, Skill::Dagger, SkillLevel::Expert);
+    let daggers = carry(&mut w, K::DAGGER, Buc::Uncursed, 0, 5);
+    w.attach_raw(vec![3; 4096]);
+    let (said, _) = throw_part(&mut w, daggers, 3, Some(2), Some(Direction::East));
+    w.attach_raw(Vec::new());
+    assert_eq!(said, ["You throw 2 daggers."]);
+    assert_eq!(w.arena.items_carried_by(w.player_id), [daggers]);
+    assert_eq!(w.arena.items[daggers].quantity, 3);
+
+    // The direction cancelled: the split is undone, and its o_id draw
+    // (mkobj.c:521 rnd(2)) stays drawn, as in C. No time passes.
+    let mut w = hero(RoleId::Rogue);
+    let daggers = carry(&mut w, K::DAGGER, Buc::Uncursed, 0, 5);
+    let nextoid = oracle::Draw {
+        func: "rnd".into(),
+        args: vec![2],
+        result: 1,
+        site: "next_ident mkobj.c:521".into(),
+    };
+    w.attach_tape(vec![nextoid.clone()]);
+    let (said, took) = throw_part(&mut w, daggers, 1, None, None);
+    assert_eq!(w.tape_left(), 0, "getobj's split drew its o_id");
+    assert!(said.is_empty() && !took, "{said:?}");
+    assert_eq!(w.arena.items_carried_by(w.player_id), [daggers]);
+    let stack = &w.arena.items[daggers];
+    assert_eq!((stack.quantity, stack.weight), (5, weight));
+
+    // The hero's own spot refuses (dothrow.c:134), and the split is undone.
+    w.attach_tape(vec![nextoid]);
+    let (said, took) = throw_part(&mut w, daggers, 1, None, Some(Direction::None));
+    assert_eq!(said, ["You cannot throw an object at yourself."]);
+    assert!(!took);
+    assert_eq!(w.arena.items_carried_by(w.player_id), [daggers]);
+    assert_eq!(w.arena.items[daggers].quantity, 5);
 }
 
 #[test]

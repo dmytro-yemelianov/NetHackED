@@ -184,9 +184,10 @@ impl SimulationWorld {
             ActionAst::TwoWeapon => events.extend(self.two_weapon()),
             ActionAst::Throw {
                 item,
+                count,
                 shotlimit,
                 dir,
-            } => events.extend(self.throw(item, shotlimit, dir)),
+            } => events.extend(self.throw(item, count, shotlimit, dir)),
             ActionAst::Enhance(skill) => events.extend(self.enhance(skill)),
             other => debug_assert!(false, "{other:?} belongs to dispatch"),
         }

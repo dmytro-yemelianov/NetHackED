@@ -129,30 +129,32 @@ impl AgentSession {
     /// `t`: getobj with `throw_ok`, a count allowed, then the direction.
     /// The count prefix is C's `shotlimit` (`ok_to_throw` reads only
     /// `command_count`); a count at the prompt only splits that many off
-    /// the stack (getobj's `splitobj`). The engine says `canletgo`'s and
-    /// `throw_obj`'s lines, the hero's own spot among them.
+    /// the stack (getobj's `splitobj`), which the engine's step does, and
+    /// undoes when the direction is cancelled. The engine says
+    /// `canletgo`'s and `throw_obj`'s lines, the hero's own spot among them.
     // C: dothrow.c dothrow
     pub(super) fn throw(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
         if !ok_to_throw(w) {
             return Ok(Plan::Act(engine_refusal()));
         }
-        let item = match ask_item(self, "throw", &filters::THROW, answers)? {
-            ItemPick::Index(i) => i,
-            // not modelled: getobj's splitobj of the counted part before
-            // throw_obj; the engine's `Throw` has no count (gap, task R)
-            ItemPick::Count(..) => return Err(refuse(Messages::not_yet(w.locale))),
+        let (item, count) = match ask_item(self, "throw", &filters::THROW, answers)? {
+            ItemPick::Index(i) => (i, None),
+            ItemPick::Count(i, count) => (i, Some(count)),
             ItemPick::Hands => return Err(refuse("")),
         };
         let shotlimit = (self.prefix > 0).then_some(self.prefix);
-        match ask_direction("throw", w.locale, answers)? {
-            Some(dir) => Ok(Plan::Act(ActionAst::Throw {
-                item,
-                shotlimit,
-                dir,
-            })),
-            None => Err(refuse("")),
+        let dir = ask_direction("throw", w.locale, answers)?;
+        if dir.is_none() && count.is_none() {
+            // C throw_obj's cancel: nothing was split, nothing happens
+            return Err(refuse(""));
         }
+        Ok(Plan::Act(ActionAst::Throw {
+            item,
+            count,
+            shotlimit,
+            dir,
+        }))
     }
 
     /// `f`: throw the quivered item, or the wielded aklys. With nothing

@@ -107,8 +107,9 @@ fn limited_fire(w: &SimulationWorld, dir: Direction, shotlimit: Option<u32>) -> 
     match (item, shotlimit) {
         (Some(item), Some(_)) => ActionAst::Throw {
             item,
+            count: None,
             shotlimit,
-            dir,
+            dir: Some(dir),
         },
         _ => ActionAst::Fire(dir),
     }

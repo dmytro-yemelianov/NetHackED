@@ -23,38 +23,63 @@ fn multishot_class_bonus(role: Option<RoleId>, ammo: &WeaponObj) -> u32 {
 }
 
 impl SimulationWorld {
-    /// Throw `obj` toward `dir`: the checks, the volley's size and each
-    /// missile's flight. Returns whether time passes (C `ECMD_TIME`). Not
-    /// modelled: gold (`throw_gold`, M5-32), Mjollnir (M7), a boulder
-    /// (`throws_rocks` forms, M7), a wet towel (M7), the quest artifact's
-    /// bonus (M7), the Cave Dweller, Ranger, Ninja and Samurai bonuses
-    /// (not engine roles) and `unsplitobj` of a refused split (A2 splits
-    /// nothing before `t`).
+    /// Throw `obj` toward `dir` (`None`: getdir was cancelled): the checks,
+    /// the volley's size and each missile's flight, then C's
+    /// `unsplit_stack`: what is left of getobj's split-off part (`split`,
+    /// the part and its stack, C `save_osplit`) goes back into the stack.
+    /// Returns whether time passes (C `ECMD_TIME`). Not modelled: gold
+    /// (`throw_gold`, M5-32), Mjollnir (M7), a boulder (`throws_rocks`
+    /// forms, M7), a wet towel (M7), the quest artifact's bonus (M7), the
+    /// Cave Dweller, Ranger, Ninja and Samurai bonuses (not engine roles).
     // C: dothrow.c throw_obj
     pub(crate) fn throw_obj(
         &mut self,
         obj: ItemId,
         shotlimit: u32,
-        dir: Direction,
+        dir: Option<Direction>,
+        split: Option<(ItemId, ItemId)>,
         events: &mut Vec<GameEvent>,
     ) -> bool {
+        let (time, left) = self.throw_checked(obj, shotlimit, dir, events);
+        // C unsplit_stack: not when all of it left or it is the quiver
+        if let (Some(left), Some((child, parent))) = (left, split) {
+            if Some(left) != self.uquiver() && (left == child || left == parent) {
+                self.unsplitobj(child, parent);
+            }
+        }
+        time
+    }
+
+    /// `throw_obj` before its `unsplit_stack` label: whether time passes,
+    /// and `obj` unless all of it left the inventory or the game ended.
+    fn throw_checked(
+        &mut self,
+        obj: ItemId,
+        shotlimit: u32,
+        dir: Option<Direction>,
+        events: &mut Vec<GameEvent>,
+    ) -> (bool, Option<ItemId>) {
+        // C: no direction specified, so cancel the throw (ECMD_CANCEL)
+        let Some(dir) = dir else {
+            return (false, Some(obj));
+        };
         if !self.canletgo(obj, "throw", events) {
-            return false;
+            return (false, Some(obj));
         }
         if dir == Direction::None {
             say(events, Messages::throw_at_yourself(self.locale));
-            return false;
+            return (false, Some(obj));
         }
         events.extend(self.u_wipe_engr(2));
         if self.throw_corpse_stones(obj, events) {
-            return true;
+            return (true, None);
         }
         if self.welded(Some(obj)) {
             self.weldmsg(Some(obj), events);
-            return true;
+            return (true, Some(obj));
         }
         let Some(wobj) = self.weapon_obj(obj) else {
-            return false;
+            return (false, Some(obj));
         };
         let multishot = self.multishot(&wobj, shotlimit);
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
@@ -65,8 +90,20 @@ impl SimulationWorld {
             let line = Messages::you_volley(shot.s, multishot, name.obj(), self.locale);
             say(events, &line);
         }
-        let wep_mask = self.owornmask(obj);
         (shot.o, shot.n) = (wobj.otyp, multishot);
+        (true, self.volley(obj, &mut shot, events))
+    }
+
+    /// C `throw_obj`'s loop: `shot.n` missiles off `obj`, one at a time.
+    /// Returns what is left of `obj` (`None`: all of it left the inventory,
+    /// or the game ended).
+    fn volley(
+        &mut self,
+        obj: ItemId,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ItemId> {
+        let wep_mask = self.owornmask(obj);
         let mut obj = Some(obj);
         shot.i = 1;
         while shot.i <= shot.n {
@@ -77,19 +114,19 @@ impl SimulationWorld {
                 obj = None;
             }
             let umortality = self.ending.umortality;
-            self.throwit(otmp, wep_mask, twoweap, &mut shot, events);
+            self.throwit(otmp, wep_mask, twoweap, shot, events);
             if self.ending.umortality != umortality {
                 if self.ending.game.is_some() {
                     // C done(): the game is over, nothing more is thrown
-                    break;
+                    return None;
                 }
                 // C: end.c savelife -> endmultishot(FALSE)
-                self.endmultishot(&mut shot, false, events);
+                self.endmultishot(shot, false, events);
             }
             self.encumber_msg(events);
             shot.i += 1;
         }
-        true
+        obj
     }
 
     /// One object of the volley out of the inventory (dothrow.c
