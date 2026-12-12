@@ -2,6 +2,7 @@
 //! `not_fully_identified`, `end.c` `really_done`'s disclosure).
 
 mod by_use;
+mod by_zap;
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K, Material, Prop};

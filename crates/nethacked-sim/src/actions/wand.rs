@@ -1,6 +1,8 @@
 //! Shared implementation of the currently supported selected and legacy wands.
 //! Authorities expose bounded domain facts and legal wand operations separately.
-//! Not modelled: zap.c's `learnwand` calls, with their functions (weffects, zapnodir, bhitm: M5).
+//! Not modelled (M5): `learnwand` for the effects the engine lacks: `zap_dig`,
+//! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
+//! wands of `zapnodir`, `bhitm` and `zap_map`.
 pub(super) mod creation;
 #[cfg(feature = "owner-runtime")]
 pub(crate) use creation::{spawn_at, tile_placement};
@@ -9,8 +11,8 @@ pub mod ports;
 mod usage_fee;
 use crate::GameEvent;
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::ItemKindId;
-use nethacked_types::{Buc, Coord, Direction, ItemClass, Tile, COLNO, ROWNO};
+use nethacked_data::{ItemKindId, WandDir};
+use nethacked_types::{Buc, Coord, Direction, DoorState, ItemClass, Tile, COLNO, ROWNO};
 use ports::*;
 use rand::Rng;
 
@@ -46,6 +48,20 @@ fn message(text: impl Into<String>) -> Vec<GameEvent> {
 
 /// C `WAND_WREST_CHANCE` (hack.h:1411): the zero-charge wrest bound.
 const WAND_WREST_CHANCE: u32 = 121;
+
+/// C `weffects`: the wands whose zap is `ubuzz`. The wand of digging is a
+/// ray too, but its `zap_dig` is not modelled (M5).
+fn is_buzz(kind: ItemKindId) -> bool {
+    matches!(
+        kind,
+        ItemKindId::WAN_MAGIC_MISSILE
+            | ItemKindId::WAN_FIRE
+            | ItemKindId::WAN_COLD
+            | ItemKindId::WAN_SLEEP
+            | ItemKindId::WAN_DEATH
+            | ItemKindId::WAN_LIGHTNING
+    )
+}
 
 #[allow(clippy::too_many_arguments)]
 pub fn try_zap<E>(
@@ -325,11 +341,24 @@ pub fn try_zap_with_survivor<E>(
             });
             return Ok(());
         }
+        // C dozap: "." with a directional wand is `zapyourself` (M5), every
+        // other zap is `weffects`, which starts with `exercise(A_WIS, TRUE)`
+        // (zap.c:3436). not modelled: the wand of nothing's direction is
+        // drawn per game (o_init.c:234); this is its catalog one
+        let nodir = definition.and_then(|def| def.wand_dir) == Some(WandDir::NoDir);
+        if nodir || dir != Direction::None {
+            usage_fee::exercise_wisdom(hero, rng)?;
+        }
         if ordinary_creation {
-            if let Err(text) = creation::try_create_by_hero(
+            match creation::try_create_by_hero(
                 player_id, objects, actors, geography, hero, clock, rng, session,
             )? {
-                events.extend(message(text));
+                Ok(made) => {
+                    for id in made {
+                        geography.disclose(Disclosure::Created(id))?;
+                    }
+                }
+                Err(text) => events.extend(message(text)),
             }
             clock.hero_act()?;
             return Ok(());
@@ -356,11 +385,15 @@ pub fn try_zap_with_survivor<E>(
             } else {
                 "You feel a tingling sensation, but sense no hidden doors.".into()
             }));
+            geography.disclose(Disclosure::SecretDoors)?;
             clock.hero_act()?;
             return Ok(());
         }
         let path = geography.trajectory(player.coord, dir, energy)?;
         events.push(GameEvent::BeamPropagated { path: path.clone() });
+        if dir != Direction::None && resolved_id.is_some_and(is_buzz) {
+            geography.disclose(Disclosure::Ray)?;
+        }
         let mut hit_coords = path;
         let (dx, dy) = dir.delta();
         if dx != 0 || dy != 0 {
@@ -377,11 +410,16 @@ pub fn try_zap_with_survivor<E>(
                 if matches!(tile, Tile::Drawbridge { .. }) {
                     let _ = nethacked_core::endgame::destroy_drawbridge();
                     geography.collapse_drawbridge(coord)?;
+                    geography.disclose(Disclosure::DrawbridgeDestroyed)?;
                     events.extend(message(nethacked_i18n::Messages::drawbridge_collapse(
                         session.locale,
                     )));
                     break;
-                } else if matches!(tile, Tile::Door { .. }) {
+                } else if let Tile::Door { state, .. } = tile {
+                    // lock.c doorlock: only a closed door breaks
+                    if matches!(state, DoorState::Closed | DoorState::Locked) {
+                        geography.disclose(Disclosure::DoorBroken(coord))?;
+                    }
                     geography.break_door(coord)?;
                     events.extend(message(nethacked_i18n::Messages::door_splinters(
                         session.locale,
@@ -421,6 +459,7 @@ pub fn try_zap_with_survivor<E>(
                                 };
                                 let name = target.name;
                                 events.extend(message(format!("The monster turns into a {name}!")));
+                                geography.disclose(Disclosure::Polymorphed(coord))?;
                             } else {
                                 events.extend(message("The monster shudders but is unaffected."));
                             }
@@ -431,6 +470,9 @@ pub fn try_zap_with_survivor<E>(
                                 damage,
                                 lethal,
                             });
+                            if wand_name.contains("striking") {
+                                geography.disclose(Disclosure::Struck(coord))?;
+                            }
                         }
                     }
                     if actors.actor(target_id)?.is_some_and(|t| t.is_dead) {

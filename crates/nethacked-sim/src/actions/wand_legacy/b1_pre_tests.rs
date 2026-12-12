@@ -24,6 +24,8 @@ fn world() -> SimulationWorld {
     w.scheduler.turn = 1;
     w.scheduler.hero_energy = 12;
     w.scheduler.hero_speed = 12;
+    // C attrib.c AVAL: at the cap weffects' exercise(A_WIS) draws nothing
+    w.progress.attr_exercise[crate::progress::A_WIS] = 50;
     w
 }
 
@@ -79,7 +81,13 @@ fn run(
     wand::WandOutcome,
     Option<Result<BackfireEnd, BackfireError>>,
 ) {
-    let mut outcome = zap_world(w, wand::Selection::First, Direction::East, 6);
+    let mut outcome = zap_world(
+        w,
+        wand::Selection::First,
+        Direction::East,
+        6,
+        &mut Vec::new(),
+    );
     let tail = outcome.backfire.map(|backfire| {
         let mut events = std::mem::take(&mut outcome.events);
         let result = backfire_world(w, backfire, &mut events);
@@ -269,7 +277,13 @@ fn f_b1_pre_16_post_damage_retirement_error_contract() {
         .unwrap();
     w.rng = gate_seed(true);
     // The algorithm's preflight passes and the gate fires.
-    let mut outcome = zap_world(&mut w, wand::Selection::First, Direction::East, 6);
+    let mut outcome = zap_world(
+        &mut w,
+        wand::Selection::First,
+        Direction::East,
+        6,
+        &mut Vec::new(),
+    );
     let backfire = outcome.backfire.take().expect("backfire");
     assert!(outcome.refusal.is_none());
     // Ledger corrupted between the preflight and the retirement.
@@ -297,7 +311,13 @@ fn f_b1_pre_16_post_damage_retirement_error_contract() {
     let mut w = world();
     wand(&mut w, Buc::Cursed, 2);
     w.rng = gate_seed(true);
-    let mut outcome = zap_world(&mut w, wand::Selection::First, Direction::East, 6);
+    let mut outcome = zap_world(
+        &mut w,
+        wand::Selection::First,
+        Direction::East,
+        6,
+        &mut Vec::new(),
+    );
     let backfire = outcome.backfire.take().expect("backfire");
     let pid = w.player_id;
     w.arena.actors.remove(pid);

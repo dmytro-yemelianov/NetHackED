@@ -38,6 +38,8 @@ fn world(seed: u64) -> SimulationWorld {
     world.depth = 10;
     world.arena.actors[world.player_id].level = 18;
     world.rng = ChaCha8Rng::seed_from_u64(seed);
+    // C attrib.c AVAL: at the cap a discovery's exercise(A_WIS) draws nothing
+    world.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     turn::quiet(&mut world);
     let mut rules = (*world.ruleset).clone();
     for def in &mut rules.monsters {

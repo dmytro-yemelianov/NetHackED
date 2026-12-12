@@ -289,6 +289,8 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
         .unwrap();
     wand.enchantment = 3;
     w.arena.spawn_item(wand);
+    // C attrib.c AVAL: at the cap a zap's exercise(A_WIS) draws nothing
+    w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     turn::quiet(&mut w);
     w
@@ -520,6 +522,8 @@ fn identity_world(rules: Ruleset) -> SimulationWorld {
     world.scheduler.hero_energy = 12;
     world.scheduler.hero_speed = 12;
     world.depth = 7;
+    // C attrib.c AVAL: at the cap a zap's exercise(A_WIS) draws nothing
+    world.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     world.rng = ChaCha8Rng::seed_from_u64(33);
     turn::quiet(&mut world);
     world
@@ -1133,11 +1137,13 @@ mod p1_pre {
                     assert!(w.billing.live_terms.is_empty() && w.billing.consumed.is_empty());
                     assert_eq!(w.arena.items[id].enchantment, 0);
                     assert_eq!(w.scheduler.turn, 1);
-                    assert_eq!(w.progress.attr_exercise[A_WIS], i8::from(gain));
+                    // the twin has the zap's and the discovery's exercise
+                    let wisdom = twin.progress.attr_exercise[A_WIS] + i8::from(gain);
+                    assert_eq!(w.progress.attr_exercise[A_WIS], wisdom);
                     let mut expected = twin.clone();
                     expected.unpaid_items = vec![(id, base)];
                     expected.billing.usage_debits = w.billing.usage_debits.clone();
-                    expected.progress.attr_exercise[A_WIS] = i8::from(gain);
+                    expected.progress.attr_exercise[A_WIS] = wisdom;
                     assert_eq!(state(&w), state(&expected));
                 }
             }
@@ -1497,7 +1503,8 @@ mod p1_pre {
     /// Range pin for attrib.c:509 `rn2(19) > ACURR(A_WIS)`: the expected
     /// gain comes from a cloned RNG with an explicit `random_range(0..19)`
     /// after the two `random_range(0..3)` prefixes, so a changed bound or
-    /// order changes the asserted AEXE for some seed.
+    /// order changes the asserted AEXE for some seed. The zap's own exercise
+    /// (zap.c:3436) and the discovery's (o_init.c:481) follow it.
     #[test]
     fn f_pre_04_wis_exercise_roll_is_pinned_to_rn2_19() {
         let (mut base, _) = shop_world();
@@ -1515,15 +1522,16 @@ mod p1_pre {
             let _ = oracle.random_range(0..3u32);
             let _ = oracle.random_range(0..3u32);
             let roll = oracle.random_range(0..19u32) as i32;
-            let gained = roll > wisdom;
+            let gained = i8::from(roll > wisdom)
+                + i8::from(oracle.random_range(0..19u32) as i32 > wisdom)
+                + i8::from(oracle.random_range(0..19u32) as i32 > wisdom);
             w.step_player_action(selected(&w, id, true));
             assert_eq!(
-                w.progress.attr_exercise[A_WIS],
-                i8::from(gained),
+                w.progress.attr_exercise[A_WIS], gained,
                 "seed {seed} roll {roll} wis {wisdom}"
             );
-            gains += usize::from(gained);
-            misses += usize::from(!gained);
+            gains += usize::from(roll > wisdom);
+            misses += usize::from(roll <= wisdom);
             top |= wisdom == 17 && roll == 18;
         }
         assert!(gains > 0 && misses > 0 && top);
@@ -1549,7 +1557,10 @@ mod p1_pre {
             let hey = oracle.random_range(0..3u32) == 0;
             let ahem = oracle.random_range(0..3u32) == 0;
             let index = oracle.random_range(0..21u32) as usize;
-            let gained = oracle.random_range(0..19u32) > 10;
+            // the fee's, the zap's and the discovery's
+            let gained: i8 = (0..3)
+                .map(|_| i8::from(oracle.random_range(0..19u32) > 10))
+                .sum();
             let events = w.step_player_action(selected(&w, id, true));
             let text = format!(
                 "\"{}{}Usage fee, 233 {}s.\"",
@@ -1558,11 +1569,7 @@ mod p1_pre {
                 C_CURRENCIES[index]
             );
             assert_eq!(events[0], log(&text), "seed {seed}");
-            assert_eq!(
-                w.progress.attr_exercise[A_WIS],
-                i8::from(gained),
-                "seed {seed}"
-            );
+            assert_eq!(w.progress.attr_exercise[A_WIS], gained, "seed {seed}");
             seen[index] = true;
         }
         assert!(seen.iter().all(|&s| s), "every currency rolled");

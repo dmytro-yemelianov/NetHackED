@@ -220,21 +220,27 @@ impl Actors for LegacyActors<'_> {
         nethacked_core::genocide::is_genocided(self.genocide, name, glyph)
     }
 }
-struct LegacyGeography<'a>(&'a mut DungeonLevel);
+struct LegacyGeography<'a> {
+    level: &'a mut DungeonLevel,
+    shown: &'a mut Vec<Disclosure>,
+}
 impl GeographyFacts for LegacyGeography<'_> {
     fn tile(&self, coord: Coord) -> Tile {
-        self.0.get_tile(coord).clone()
+        self.level.get_tile(coord).clone()
     }
     fn trajectory(&self, origin: Coord, dir: Direction, energy: u32) -> Vec<Coord> {
-        nethacked_dungeon::trace_beam_path(self.0, origin, dir, energy)
+        nethacked_dungeon::trace_beam_path(self.level, origin, dir, energy)
     }
     fn engraving(&self, coord: Coord) -> Option<Engraving> {
-        self.0.get_engraving(coord).cloned()
+        self.level.get_engraving(coord).cloned()
     }
 }
 impl Geography for LegacyGeography<'_> {
+    fn disclose(&mut self, shown: Disclosure) {
+        self.shown.push(shown);
+    }
     fn reveal_secret_door(&mut self, coord: Coord) -> bool {
-        let tile = self.0.get_tile_mut(coord);
+        let tile = self.level.get_tile_mut(coord);
         if matches!(tile, Tile::SecretDoor { .. }) {
             tile.reveal_secret_door();
             true
@@ -243,16 +249,16 @@ impl Geography for LegacyGeography<'_> {
         }
     }
     fn collapse_drawbridge(&mut self, coord: Coord) {
-        self.0.set_tile(coord, Tile::Moat);
+        self.level.set_tile(coord, Tile::Moat);
     }
     fn break_door(&mut self, coord: Coord) {
-        self.0.get_tile_mut(coord).break_door();
+        self.level.get_tile_mut(coord).break_door();
     }
     fn freeze_pool(&mut self, coord: Coord) {
-        self.0.set_tile(coord, Tile::Pool { frozen: true });
+        self.level.set_tile(coord, Tile::Pool { frozen: true });
     }
     fn erase_engraving(&mut self, coord: Coord) {
-        self.0.remove_engraving(coord);
+        self.level.remove_engraving(coord);
     }
 }
 struct LegacyClock<'a> {
@@ -285,8 +291,7 @@ impl Clock for LegacyClock<'_> {
 }
 struct LegacyHero<'a> {
     polymorphed: bool,
-    overtaxed: bool,
-    hallucinating: bool,
+    preflight: ZapPreflight,
     role_id: Option<RoleId>,
     role_name: &'a str,
     race: RaceId,
@@ -371,34 +376,30 @@ impl Hero for LegacyHero<'_> {
         self.progress.level_max = self.progress.level_max.max(from + 1);
     }
     fn overtaxed(&self) -> bool {
-        self.overtaxed
+        self.preflight.overtaxed
     }
     fn wisdom_exercise(&self) -> Option<i32> {
-        usage_fee_wisdom(self.progress)
+        can_exercise_wisdom(self.progress).then_some(self.preflight.wisdom)
     }
     fn exercise_wisdom(&mut self, gained: bool) {
         usage_fee_wisdom_gain(self.progress, gained);
     }
     fn hallucinating(&self) -> bool {
-        self.hallucinating
+        self.preflight.hallucinating
     }
 }
 
 /// C `AVAL` (attrib.c:486): exercise saturation bound.
 const AVAL: i32 = 50;
 
-/// C `exercise(A_WIS, TRUE)` (attrib.c:488-518) for the zap usage-fee path
-/// only (shk.c:5730). `None` when `abs(AEXE(A_WIS)) >= AVAL` (attrib.c:499):
-/// no draw, no state change. Otherwise `Some(ACURR(A_WIS))`: the stored Wis
-/// clamped to 3..=25 as C `acurr` does (attrib.c:1237-1238; bonuses,
-/// temporary changes and the dunce cap are not modelled). A_WIS is exercised
-/// even while polymorphed (attrib.c:495-497), and it never reports
-/// encumbrance (attrib.c:516). The shk.c:5727 guard (hero `Deaf`, shopkeeper
-/// `muteshk`) is not modelled: the exercise always runs.
-fn usage_fee_wisdom(progress: &HeroProgress) -> Option<i32> {
-    use crate::progress::A_WIS;
-    (i32::from(progress.attr_exercise[A_WIS]).abs() < AVAL)
-        .then(|| progress.attr_base[A_WIS].clamp(3, 25))
+/// C `exercise(A_WIS, TRUE)` (attrib.c:488-518) for the zap: the usage fee
+/// (shk.c:5730) and `weffects` (zap.c:3436). False when `abs(AEXE(A_WIS)) >=
+/// AVAL` (attrib.c:499): no draw, no state change. A_WIS is exercised even
+/// while polymorphed (attrib.c:495-497), and it never reports encumbrance
+/// (attrib.c:516). The shk.c:5727 guard (hero `Deaf`, shopkeeper `muteshk`)
+/// is not modelled: the fee's exercise always runs.
+fn can_exercise_wisdom(progress: &HeroProgress) -> bool {
+    i32::from(progress.attr_exercise[crate::progress::A_WIS]).abs() < AVAL
 }
 
 /// attrib.c:509 TRUE arm: `AEXE(A_WIS) += (rn2(19) > ACURR(A_WIS))`, the
@@ -422,6 +423,8 @@ pub(crate) struct ZapPreflight {
     pub(crate) hallucinating: bool,
     /// C `Blind` ([`SimulationWorld::blind`]), for [`Session::hero_blind`].
     pub(crate) blind: bool,
+    /// C `ACURR(A_WIS)`, what `exercise` compares its draw with.
+    pub(crate) wisdom: i32,
 }
 
 /// Computes [`ZapPreflight`] from the split borrows both routes hold.
@@ -467,6 +470,8 @@ pub(crate) fn zap_preflight(
         shop,
         hallucinating,
         blind,
+        // without bonuses and temporary changes; `zap_world` has them
+        wisdom: progress.attr_base[crate::progress::A_WIS].clamp(3, 25),
     }
 }
 
@@ -530,8 +535,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     let mut clock = LegacyClock { scheduler, timers };
     let mut hero = LegacyHero {
         polymorphed: hero_polymorphed,
-        overtaxed: preflight.overtaxed,
-        hallucinating: preflight.hallucinating,
+        preflight,
         role_id,
         role_name,
         race: hero_race,
@@ -687,22 +691,32 @@ pub(crate) fn backfire_working<'a>(
     })
 }
 
+/// [`zap_preflight`] over the World, with the hero's real `ACURR(A_WIS)`.
+fn world_preflight(world: &SimulationWorld) -> ZapPreflight {
+    ZapPreflight {
+        wisdom: world.acurr(crate::Attr::Wis),
+        ..zap_preflight(
+            world.player_id,
+            &world.arena.items,
+            &world.arena.actors,
+            (world.levitation(), world.blind(), world.hallucination()),
+            &world.progress,
+            &world.level,
+            &world.role_name,
+        )
+    }
+}
+
 /// [`zap_working`] over the World's disjoint fields (the legacy caller).
+/// `shown` collects what may tell the hero her wand.
 fn zap_world(
     world: &mut SimulationWorld,
     selection: wand::Selection,
     dir: Direction,
     energy: u32,
+    shown: &mut Vec<Disclosure>,
 ) -> wand::WandOutcome {
-    let preflight = zap_preflight(
-        world.player_id,
-        &world.arena.items,
-        &world.arena.actors,
-        (world.levitation(), world.blind(), world.hallucination()),
-        &world.progress,
-        &world.level,
-        &world.role_name,
-    );
+    let preflight = world_preflight(world);
     zap_working(
         world.player_id,
         selection,
@@ -724,7 +738,10 @@ fn zap_world(
             .collect(),
         &mut world.arena.actors,
         &world.genocide_registry,
-        &mut LegacyGeography(&mut world.level),
+        &mut LegacyGeography {
+            level: &mut world.level,
+            shown,
+        },
         &mut world.scheduler,
         &mut world.object_timers,
         preflight,
@@ -789,12 +806,13 @@ pub(super) fn zap(
     dir: Direction,
     energy: u32,
 ) -> Vec<GameEvent> {
+    let mut shown = Vec::new();
     let wand::WandOutcome {
         mut events,
         survivor,
         backfire,
         refusal,
-    } = zap_world(world, selection, dir, energy);
+    } = zap_world(world, selection, dir, energy, &mut shown);
     if refusal.is_some() {
         // The refusal line is already in `events`; nothing was charged.
         return events;
@@ -810,7 +828,11 @@ pub(super) fn zap(
         return events;
     }
     world.newexplevel(&mut events);
-    // C xkilled -> newexplevel, once per zap. zap.c:2677-2679 `if (obj && obj->spe < 0)`:
+    // C xkilled -> newexplevel, once per zap.
+    if let Some(wand) = survivor {
+        world.zap_discloses(wand, &shown);
+    }
+    // zap.c:2677-2679 `if (obj && obj->spe < 0)`:
     // only a surviving negative-charge wand reaches the accepted LIFE finalizer, which emits
     // the dust line itself. The filter keeps nonnegative survivors (including definition-less
     // ones the finalizer would refuse before its sign check, world.rs:1001-1003) away from it.

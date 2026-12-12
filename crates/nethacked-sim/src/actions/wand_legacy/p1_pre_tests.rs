@@ -77,6 +77,21 @@ fn oracle(rng: &ChaCha8Rng, draws: &[u32]) -> ChaCha8Rng {
     rng
 }
 
+/// `rng` after the fee path's `draws` and weffects' own `exercise(A_WIS,
+/// TRUE)` (zap.c:3436), with the AEXE they leave a hero of Wis 10: each one
+/// rolls `rn2(19) > ACURR(A_WIS)` below attrib.c's AVAL.
+fn with_exercise(rng: &ChaCha8Rng, draws: &[u32], aexe: i8) -> (ChaCha8Rng, i8) {
+    let (mut rng, mut aexe) = (rng.clone(), aexe);
+    for &n in draws {
+        let roll = WandDraw::Below(n).sample(&mut rng);
+        aexe += i8::from(n == 19 && roll > 10);
+    }
+    if aexe.abs() < 50 {
+        aexe += i8::from(WandDraw::Below(19).sample(&mut rng) > 10);
+    }
+    (rng, aexe)
+}
+
 /// First seed whose roll after `prefix` is (or is not) the backfire roll.
 fn seed(prefix: &[u32], backfire: bool) -> ChaCha8Rng {
     (0u64..10_000)
@@ -111,7 +126,13 @@ fn f_pre_04_fee_path_draws_exactly() {
         let rng = w.rng.clone();
         let fee = w.get_unpaid_cost(id).unwrap();
         assert_eq!(fee, 233);
-        let outcome = zap_world(&mut w, wand::Selection::First, Direction::North, 6);
+        let outcome = zap_world(
+            &mut w,
+            wand::Selection::First,
+            Direction::North,
+            6,
+            &mut Vec::new(),
+        );
         assert!(outcome.backfire.is_none() && outcome.refusal.is_none());
         assert_eq!(outcome.survivor, Some(id));
         assert!(
@@ -119,7 +140,10 @@ fn f_pre_04_fee_path_draws_exactly() {
             "{buc:?} {aexe}: {:?}",
             outcome.events
         );
-        assert_eq!(w.rng, oracle(&rng, draws), "{buc:?} {aexe}: fee-path draws");
+        // attrib.c:509: `rn2(19) > ACURR(A_WIS)` with Wis 10.
+        let (after, gained) = with_exercise(&rng, draws, aexe);
+        assert_eq!(w.rng, after, "{buc:?} {aexe}: fee-path draws");
+        assert_eq!(w.progress.attr_exercise[A_WIS], gained);
         assert_eq!(
             w.billing.usage_debits,
             vec![UsageDebit {
@@ -131,12 +155,6 @@ fn f_pre_04_fee_path_draws_exactly() {
                 amount: u64::from(fee),
             }]
         );
-        // attrib.c:509: `rn2(19) > ACURR(A_WIS)` with Wis 10.
-        let gained = draws.contains(&19) && {
-            let mut r = oracle(&rng, &[3, 3]);
-            WandDraw::Below(19).sample(&mut r) > 10
-        };
-        assert_eq!(w.progress.attr_exercise[A_WIS], aexe + i8::from(gained));
         assert_eq!(w.arena.items[id].enchantment, 0);
         assert!(w.billing.live_terms.is_empty() && w.billing.consumed.is_empty());
     }
@@ -158,9 +176,17 @@ fn f_pre_04_hallucinated_fee_path_draws_exactly() {
         let prefix: Vec<u32> = draws.iter().copied().filter(|&n| n != 100).collect();
         w.rng = seed(&prefix, false);
         let rng = w.rng.clone();
-        let outcome = zap_world(&mut w, wand::Selection::First, Direction::North, 6);
+        let outcome = zap_world(
+            &mut w,
+            wand::Selection::First,
+            Direction::North,
+            6,
+            &mut Vec::new(),
+        );
         assert!(outcome.backfire.is_none() && outcome.refusal.is_none());
-        assert_eq!(w.rng, oracle(&rng, draws), "{buc:?} {aexe}");
+        let (after, gained) = with_exercise(&rng, draws, aexe);
+        assert_eq!(w.rng, after, "{buc:?} {aexe}");
+        assert_eq!(w.progress.attr_exercise[A_WIS], gained);
         assert_eq!(w.billing.usage_debits.len(), 1);
     }
 }
@@ -176,7 +202,13 @@ fn f_pre_04_debit_survives_the_backfire_retirement() {
         WandDraw::SignedDie(6).sample(&mut expected);
     }
     let _ = expected.random_range(0..2u32);
-    let mut outcome = zap_world(&mut w, wand::Selection::First, Direction::North, 6);
+    let mut outcome = zap_world(
+        &mut w,
+        wand::Selection::First,
+        Direction::North,
+        6,
+        &mut Vec::new(),
+    );
     let backfire = outcome.backfire.take().expect("backfire");
     let mut events = std::mem::take(&mut outcome.events);
     let end = backfire_world(&mut w, backfire, &mut events).unwrap();
@@ -237,7 +269,7 @@ fn f_pre_02_capacity_refusal_draws_nothing_and_leaves_the_world() {
                 expected: None,
             },
         ] {
-            let outcome = zap_world(&mut w, selection, Direction::North, 6);
+            let outcome = zap_world(&mut w, selection, Direction::North, 6, &mut Vec::new());
             assert_eq!(
                 outcome.events,
                 vec![GameEvent::LogMessage {

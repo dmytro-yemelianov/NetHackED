@@ -31,6 +31,8 @@ fn world(seed: u64) -> SimulationWorld {
     w.scheduler.monster_speed = 0;
     w.scheduler.monster_energy = 0;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
+    // C attrib.c AVAL: at the cap a discovery's exercise(A_WIS) draws nothing
+    w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     turn::quiet(&mut w);
     w
 }

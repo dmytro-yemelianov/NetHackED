@@ -870,17 +870,15 @@ impl SimulationWorld {
         };
 
         // Find carried wand of wishing
-        let wow_id = self
-            .arena
-            .items_carried_by(self.player_id)
-            .into_iter()
-            .find(|&id| {
-                self.arena
-                    .items
-                    .get(id)
-                    .map(|it| it.class == ItemClass::Wand && it.name == "wand of wishing")
-                    .unwrap_or(false)
-            });
+        let wow_id =
+            self.arena
+                .items_carried_by(self.player_id)
+                .into_iter()
+                .find(|&id| {
+                    self.arena.items.get(id).is_some_and(|it| {
+                        it.class == ItemClass::Wand && it.name == "wand of wishing"
+                    })
+                });
 
         let Some(wid) = wow_id else {
             events.push(GameEvent::LogMessage {
@@ -1003,7 +1001,7 @@ impl SimulationWorld {
                 text: "Your mind draws a blank. Nothing happens.".into(),
             });
         }
-
+        self.zapnodir_learns(wid); // C zapnodir, after makewish
         self.scheduler.hero_act(NORMAL_SPEED);
         events
     }

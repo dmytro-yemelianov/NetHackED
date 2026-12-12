@@ -65,8 +65,8 @@ impl SimulationWorld {
 
     /// Wand discovery, with special handling of a blinded hero. `obj` is the
     /// wand or wand-like tool whose effect was observable; a spell's fake
-    /// book teaches nothing. No caller yet: the engine has none of the C
-    /// functions that call it (zap.c M5, doengrave M7, mon_adjust_speed M5).
+    /// book teaches nothing. `by_zap` calls it for the zaps. not modelled:
+    /// the calls of doengrave (M7) and mon_adjust_speed (M5).
     // C: zap.c learnwand
     pub fn learnwand(&mut self, obj: ItemId) {
         let Some(otyp) = self.otyp(obj) else {
