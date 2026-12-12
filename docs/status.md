@@ -85,7 +85,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | GR3-c | browser | Sonnet | done | d43da4a | GR3-9, 12, 13, 14, 17; the touch bar is in the page's flow |
 | GR3-d | agent | orchestrator | done | 4b2623a, fd5606c | F77 (the engine asks before she leaves the dungeon); GR3-20 to 28 |
 | Gate 3 |  |  | done | ce5a18b | tag `m4-gate-3` · check-all 34/34 (2,529 tests), page tests 68/68 · goldens: logs, combat and runs 2 to 4 moved by GR3-7, cause proven · rows applied, parity 131 ✅ of 543 · review GR3 in two parts: 28 confirmed (1 high), 2 refuted; all repaired |
-| R | orchestrator | Opus, Sonnet | done | RCOMMIT | review GR-R of the whole branch in three areas (claims, late repairs, play): 23 confirmed (3 high), 0 refuted; all repaired on four lanes; `check-parity-evidence.py` is a step of CI; F87 (bones, M8) and F88 (stairs lines, M6) moved on |
+| R | orchestrator | Opus, Sonnet | done | ebcd5ff | review GR-R of the whole branch in three areas (claims, late repairs, play): 23 confirmed (3 high), 0 refuted; all repaired on four lanes; `check-parity-evidence.py` is a step of CI · check-all 36/36 (2,547 tests), page tests 82/82, goldens did not move; F87 (bones, M8) and F88 (stairs lines, M6) moved on |
 | V | orchestrator |  | done |  | release v0.7.0 |
 
 ## Open, for later milestones
