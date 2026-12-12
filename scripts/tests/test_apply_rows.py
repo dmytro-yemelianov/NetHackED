@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Tests of scripts/plan/apply_rows.py on a throwaway parity table."""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+TOOL = REPO / "scripts" / "plan" / "apply_rows.py"
+
+TABLE = """# Table
+
+| Mechanic | C reference | NetHackED status | Evidence | Player impact |
+|---|---|---|---|---|
+| Rings (a \\| b) | do_wear.c | ✅ PRESENT | `old.rs` | old impact |
+| Potions | quaff | 🟡 PARTIAL | `p.rs` | p impact |
+| Scrolls | read | ❌ MISSING | none | s impact |
+
+## Other
+
+| Feature | Status | Where | Notes |
+|---|---|---|---|
+| Twin | 🟡 PARTIAL | x | n |
+| Twin | 🟡 PARTIAL | y | n |
+"""
+
+
+class Apply(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        (self.dir / "hero.md").write_text(TABLE)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def report(self, name, *lines):
+        p = self.dir / name
+        p.write_text("text\n\nrows:\n" + "\n".join(lines) + "\n\ngaps:\n- x\n")
+        return str(p)
+
+    def run_tool(self, *args):
+        return subprocess.run([sys.executable, str(TOOL), *args, "--parity", str(self.dir)], capture_output=True, text=True)
+
+    def table(self):
+        return (self.dir / "hero.md").read_text()
+
+    def test_applies_and_prints_old_new(self):
+        r1 = self.report("r1.md", '- hero.md "Potions" -> done | speed is C\'s | `sim/potion.rs` `speed_up`',
+                         '- docs/parity/hero.md "Scrolls" -> 🟡 | some read | `sim/scroll.rs`')
+        r = self.run_tool(r1)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("status: 🟡 PARTIAL -> ✅ PRESENT", r.stdout)
+        t = self.table()
+        self.assertIn("| Potions | quaff | ✅ PRESENT | `sim/potion.rs` `speed_up` | speed is C's |", t)
+        self.assertIn("| Scrolls | read | 🟡 PARTIAL | `sim/scroll.rs` | some read |", t)
+        self.assertEqual(self.run_tool(r1, "--check").returncode, 0)
+
+    def test_check_writes_nothing_and_exits_1(self):
+        r1 = self.report("r1.md", '- hero.md "Potions" -> done | n | e')
+        before = self.table()
+        r = self.run_tool(r1, "--check")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(self.table(), before)
+
+    def test_never_lowers_without_lower_and_later_report_wins(self):
+        low = self.report("a.md", '- hero.md "Rings (a \\| b)" -> 🟡 | stale | stale.rs')
+        r = self.run_tool(low)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("kept", r.stdout)
+        self.assertIn("| Rings (a \\| b) | do_wear.c | ✅ PRESENT | `old.rs` | old impact |", self.table())
+        lowered = self.report("b.md", '- hero.md "Rings (a \\| b)" -> lower: 🟡 | really lower | low.rs')
+        self.assertEqual(self.run_tool(lowered).returncode, 0)
+        self.assertIn("| 🟡 PARTIAL | low.rs | really lower |", self.table())
+        again = self.report("c.md", '- hero.md "Potions" -> 🟡 | first | first.rs')
+        later = self.report("d.md", '- hero.md "Potions" -> done | second | second.rs')
+        self.assertEqual(self.run_tool(again, later).returncode, 0)
+        self.assertIn("| Potions | quaff | ✅ PRESENT | second.rs | second |", self.table())
+
+    def test_refuses_and_writes_nothing(self):
+        before = self.table()
+        for bad, why in [
+            ('- hero.md "Potions" -> ✅ | n | e', "status must be"),
+            ('- hero.md "Potions" -> done | only a note', "status must be"),
+            ('- hero.md "Potions" -> done | n | ', "must not be empty"),
+            ('- hero.md "Nope" -> done | n | e', 'no row "Nope"'),
+            ('- hero.md "Twin" -> done | n | e', "2 times"),
+            ('- gone.md "Potions" -> done | n | e', "no table file"),
+            ('- docs/findings.md "F33" -> done | n | e', "not a parity table"),
+            ('- hero.md "Potions" -> done | n | e\n  continued', "second line"),
+            ("some prose", "cannot parse"),
+        ]:
+            report = self.report("bad.md", '- hero.md "Scrolls" -> done | fine | fine.rs', bad)
+            r = self.run_tool(report)
+            self.assertEqual(r.returncode, 1, bad)
+            self.assertIn(why, r.stderr, bad)
+            self.assertIn("bad.md:", r.stderr)
+            self.assertEqual(self.table(), before, bad)
+
+    def test_row_line_number_is_the_report_line(self):
+        report = self.report("n.md", '- hero.md "Nope" -> done | n | e')
+        self.assertIn("n.md:4: no row", self.run_tool(report).stderr)
+
+    def test_rows_none_and_four_column_table_without_evidence(self):
+        p = self.dir / "none.md"
+        p.write_text("rows: none\n")
+        self.assertEqual(self.run_tool(str(p)).returncode, 0)
+        r = self.run_tool(self.report("e.md", '- hero.md "Twin" -> done | n | e'))
+        self.assertEqual(r.returncode, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

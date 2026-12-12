@@ -35,6 +35,10 @@ class BriefTests(unittest.TestCase):
             self.assertIn(title, out)
         self.assertLess(out.index("## Where"), out.index("## Read once"))
         self.assertLess(out.index("## Rules"), out.index("## Report"))
+        report = out.split("## Report")[1]
+        self.assertIn("-> <status> | <note> | <evidence>", report)
+        self.assertIn("lower: 🟡", report)
+        self.assertIn("apply_rows.py", report)
 
     def test_agent_batch_has_api_flow(self):
         r = brief("--card", "A1,A2", "--lane", "agent", "--model", "sonnet")
