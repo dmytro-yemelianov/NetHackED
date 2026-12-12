@@ -178,6 +178,19 @@ class SourceTests(Base):
         self.assertEqual(cap, {"functions": 5, "lines": 50 + 20 + 30 + 10 + 30, "draws": 2, "messages": 3})
 
 
+class M4Tests(Base):
+    def test_m4_lanes_ports_line_and_not_a_slice(self):
+        plan = ("### Task X1: Seams (Sonnet, lane `sim`)\n\n- [ ] Sheet `doa`.\n\n"
+                "### Task N1: Names (Opus, lane `names`)\n\n**Ports** (card and sheet each): `ping`, `pong`.\n")
+        slices = cc.plan_slices(plan, self.index)
+        self.assertEqual(slices, [("X1", "sim", ["doa"]), ("N1", "names", ["ping", "pong"])])
+        self.assertTrue({"ident", "names", "grammar", "mkobj", "stacks", "wish", "invent"} <= cc.ENGINE_LANES)
+        self.assertTrue({"X1", "X2", "X3"} <= cc.NOT_A_SLICE)
+        (self.tmp / "m4.md").write_text(plan)
+        rows, _ = cc.calibrate([self.tmp / "m4.md"], self.index)
+        self.assertEqual([r[1] for r in rows], ["N1"])
+
+
 class AssignTests(Base):
     def test_rows_then_file_then_area_else_unassigned(self):
         m = self.build()
