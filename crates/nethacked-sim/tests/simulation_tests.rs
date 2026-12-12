@@ -464,7 +464,7 @@ fn test_container_put_and_take() {
     });
     // it joins the Valkyrie's own dagger (C out_container -> addinv)
     assert!(events_take.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" - a +0 dagger (2 in total)."))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "b - a +0 dagger (alternate weapon; not wielded) (2 in total).")
     ));
     let carried = sim.invent().into_iter().map(|id| &sim.arena.items[id]);
     let daggers = carried.filter(|item| item.name == "dagger");
