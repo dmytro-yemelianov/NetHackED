@@ -202,11 +202,11 @@ fn name_rows(w: &SimulationWorld) -> Vec<Row<NameWhat>> {
 /// The action that calls the type of `line`, a row of the discoveries. The
 /// one place that builds it.
 fn rename(line: Option<&DiscoLine>, name: String) -> ActionAst {
-    let obj = match line {
-        Some(DiscoLine::Row { idx, .. }) => idx.0,
+    let number = match line {
+        Some(DiscoLine::Row { number, .. }) => *number as u16,
         _ => 0,
     };
-    ActionAst::RenameDiscovery { obj, name }
+    ActionAst::RenameDiscovery { number, name }
 }
 
 /// Asks `question` and calls a type by the answer. Without a question the

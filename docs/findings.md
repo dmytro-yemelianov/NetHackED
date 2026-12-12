@@ -120,7 +120,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | T5 | scripts/oracle/driver.c | Menu letters restart per tty page in C; the driver assigns them over the whole menu | tool | open (no trace affected) |
 | T6 | docs/superpowers/plans/2026-12-11-m3-equipment.md (first draft) | 103 review findings in a plan written without checks; now caught by `scripts/check-plan-refs.py` | tool | fixed 3aba432, 6940394 |
 | T7 | data/nethack-5.0/logic-messages.tsv | Double spaces in C strings are squeezed to one (timeout.c:1251 "Egads!  %s" has two) | tool | open |
-| T8 | crates/nethacked-agent/src/here.rs:228 | A private copy of sim `lregion.rs` `surface()` | tool | slice A1 |
+| T8 | crates/nethacked-agent/src/here.rs:228 | A private copy of sim `lregion.rs` `surface()` | tool | fixed (bbff543, A1): one `SimulationWorld::surface` |
 | T9 | owner-runtime feature (parked) | `partitions.rs:126`, `:313` do not build after S1's new world field; the feature is not in CI | tool | library fixed d90ee76; its tests (`--all-targets`, ~130 errors) were already broken |
 | T10 | sim/src/u_init.rs:67, :76; sim/src/props/timeout.rs:37 | Private copies of `is_ammo`, `is_missile`, `is_pool` that `weapon.rs` now has | tool | slice S3 |
 | T11 | data/src/ruleset.rs:467 `RoleDef.skills` | No longer read by the sim since K1 | tool | fixed (228bc65: RoleDef.skills and the old skill helpers removed) |
