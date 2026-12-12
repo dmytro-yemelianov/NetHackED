@@ -91,6 +91,9 @@ fn draw_page(
     locale: Locale,
 ) -> io::Result<()> {
     let (ox, oy) = screen_offsets();
+    // C cuts a text window's line at the screen width (wintty.c:1810).
+    let room = crate::render::terminal_size().0.saturating_sub(ox + 2);
+    let title = &clip(title, room);
     let pages = Pager::page_count(rows.len());
     let shown = Pager { page }.page_items(rows);
     queue!(
@@ -106,7 +109,7 @@ fn draw_page(
             stdout,
             MoveTo(ox + 2, oy + 3 + idx as u16),
             SetForegroundColor(Color::White),
-            Print(row),
+            Print(clip(row, room)),
             ResetColor
         )?;
     }
@@ -116,7 +119,7 @@ fn draw_page(
             stdout,
             MoveTo(ox + 2, oy + 23),
             SetForegroundColor(Color::DarkGrey),
-            Print(footer),
+            Print(clip(&footer, room)),
             ResetColor
         )?;
     }
@@ -257,10 +260,18 @@ fn draw_menu_items_at(
 ) -> io::Result<()> {
     let (ox, oy) = crate::render::screen_offsets_for(cols, rows);
     let items = window.items();
+    // C `tty_end_menu` cuts a line longer than the screen to `cols - 2`
+    // characters (wintty.c:2729-2731); here `cols` is the 80 of the frame.
+    let frame = cols.min(80);
     let lines: Vec<String> = items
         .iter()
         .enumerate()
-        .map(|(i, item)| menu_line(item, window.letter(i), window.ticked(i)))
+        .map(|(i, item)| {
+            clip(
+                &menu_line(item, window.letter(i), window.ticked(i)),
+                frame.saturating_sub(2),
+            )
+        })
         .collect();
     let width = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 1;
     let left = ox + cols.min(80).saturating_sub(width as u16);
@@ -285,7 +296,7 @@ fn draw_menu_items_at(
             ResetColor
         )?;
     }
-    let footer = menu_footer(window.page_label());
+    let footer = clip(&menu_footer(window.page_label()), frame.saturating_sub(2));
     let width = width.max(footer.chars().count() + 1);
     queue!(
         stdout,
@@ -391,5 +402,65 @@ mod tests {
         let clears = |items| drawn(&window(items, MenuMode::Any, size), size).contains("\x1b[J");
         assert!(clears(long));
         assert!(!clears(short));
+    }
+
+    /// The text of what `draw_menu_items_at` printed, line by line (the escape
+    /// sequences cut out), each with the column it started at.
+    fn printed(out: &str) -> Vec<(usize, String)> {
+        let mut lines = Vec::new();
+        let (mut col, mut text) = (0, String::new());
+        let mut chars = out.chars().peekable();
+        while let Some(c) = chars.next() {
+            if c != '\x1b' {
+                text.push(c);
+                continue;
+            }
+            let seq: String =
+                std::iter::from_fn(|| chars.next_if(|c| !c.is_ascii_alphabetic())).collect();
+            let end = chars.next().unwrap();
+            if end == 'H' {
+                if !text.is_empty() {
+                    lines.push((col, std::mem::take(&mut text)));
+                }
+                let x: usize = seq
+                    .trim_start_matches('[')
+                    .split(';')
+                    .nth(1)
+                    .unwrap()
+                    .parse()
+                    .unwrap();
+                col = x - 1;
+            }
+        }
+        lines.push((col, text));
+        lines.retain(|(_, t)| !t.is_empty());
+        lines
+    }
+
+    #[test]
+    fn a_row_of_100_characters_is_cut_not_wrapped() {
+        for (text, name) in [("x".repeat(100), "en"), ("ї".repeat(100), "uk")] {
+            for size in [(80, 24), (120, 40)] {
+                let items = vec![auto(&text), auto("next row")];
+                let w = window(items, MenuMode::Any, size);
+                let out = drawn(&w, size);
+                let (ox, _) = crate::render::screen_offsets_for(size.0, size.1);
+                let lines = printed(&out);
+                for (col, line) in &lines {
+                    let frame_end = usize::from(ox) + 80;
+                    assert!(
+                        col + line.chars().count() <= frame_end,
+                        "{name} {size:?}: {col} {line:?}"
+                    );
+                }
+                assert!(lines.iter().any(|(_, l)| l.starts_with("a - ")
+                    && l.contains(&text[..text.char_indices().nth(10).unwrap().0])));
+                assert!(
+                    lines.iter().any(|(_, l)| l.starts_with("b - next row")),
+                    "{name} {size:?}: {lines:?}"
+                );
+                assert!(lines.iter().all(|(_, l)| l.chars().count() <= 80));
+            }
+        }
     }
 }
