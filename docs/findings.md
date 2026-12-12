@@ -105,7 +105,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F52 | pickup.c:1636-1696 `carry_count` partial stacks and messages, gold weight rounding | sim/src/actions/inventory.rs:69 | The old "You are carrying too much to pick that up." stays | port | fixed (0698a86, K2) |
 | F53 | wield.c:129-134, 380, 756 `gu.unweapon` "bashing" line | sim/src/wield.rs:91, 193, 286; wield/tool.rs:17 | No "You begin bashing monsters with ..." line; needs a hero flag | port | open |
 | F54 | uhitm.c `u.udaminc`, dothrow.c:2036 `u.uhitinc` (rings of increase damage and accuracy) | sim/src/uhitm.rs:260; throw/thit.rs:42 | Melee and thrown hits ignore the two ring bonuses; S4 adds the fields, the reads are in the weapons lane | port | fixed f88dd81 (kick, digging, chewing and uhitm.c:4010, :5714 readers land with their clusters) |
-| F55 | dothrow.c:23, 115, 2656 `throw_gold` | sim/src/throw/volley.rs:28 | Throwing gold is not modelled | port | later M5 |
+| F55 | dothrow.c:23, 115, 2656 `throw_gold` | sim/src/throw/volley.rs:28 | Throwing gold is not modelled | port | fixed (A5, bf8aa05f) |
 | F56 | o_init.c:483 `makeknown` -> `exercise(A_WIS, TRUE)` | sim/src/wear/amulet.rs:59, wear/ring.rs:158 | No discoveries yet, so the Wisdom exercise draw is skipped; the ring and amulet replays drop it | port | fixed (2de8ae2) |
 | F57 | polyself.c:284 `change_sex` | sim/src/experience.rs:35-38 `hero_female` | A Valkyrie is always female in the engine, so the amulet of change cannot make her male | port | open |
 
@@ -149,9 +149,9 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A13 | dofire (dothrow.c:432) | agent `f` arm | Asks the direction before fire-assist's swap and wield; C asks after them | api | fixed (9f540b2: f runs its refill and fire-assist before the direction prompt) |
 | A14 | sim quiver action | `ActionAst::Quiver` | Knows only the verb "ready", so `f`'s refill line lacks C's "You ready:" | api | fixed (2b812c4: f's refill is doquiver_core, so "You ready:" shows) |
 | A15 | sim `take_off_delay` pending field | private | "You continue disrobing." is never shown | api | fixed (44a20f7: takeoff_under_way; "You continue disrobing." shows) |
-| A16 | wintty.c `add_menu_heading` | agent `MenuItem{text, keys}` | No heading flag: headings, legends and blank rows look alike, so both frontends guess | api | later M4 (Z1 cleanup / A3 wiring) |
-| A17 | objnam.c `readobjnam` quantity; invent.c `merged` | agent `wish` text action | Wishing ignores a count ("3 daggers" gives nothing) and wished items do not merge into a stack | port | later M4 |
-| A18 | invent.c `xprname` / objnam.c `doname` | agent `inventory()` names | Names show no quantity | port | later M4 |
+| A16 | wintty.c `add_menu_heading` | agent `MenuItem{text, keys}` | No heading flag: headings, legends and blank rows look alike, so both frontends guess | api | fixed (A0: `MenuItem.heading`) |
+| A17 | objnam.c `readobjnam` quantity; invent.c `merged` | agent `wish` text action | Wishing ignores a count ("3 daggers" gives nothing) and wished items do not merge into a stack | port | fixed (Q1, Q2) |
+| A18 | invent.c `xprname` / objnam.c `doname` | agent `inventory()` names | Names show no quantity | port | fixed (N2: `doname`) |
 | A19 | do_wear.c `doremring` getobj filter | agent `R` arm | The `R` prompt reads `[*]` and lists armor; C offers worn accessories only | api | not a bug (C does the same; test pins it) |
 | A20 | do_wear.c `Armor_on` delay (`afternmv`, `nomul`) | sim wear delay | The donning delay does not block the next command; `P` right after `W` is a silent no-op | port | fixed (44a20f7: a command waits out the armor delay; other helplessness still open) |
 | A21 | - | i18n `enhance_title`, `tui.enhance_prompt` | Dead after the terminal's `#enhance` moved to the engine menu | tool | fixed (d8a5a46: enhance strings dropped from i18n) |
@@ -189,7 +189,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F85 | apply.c `dorub` | crates/nethacked-sim/src/actions/items.rs `handle_rub` | Rubbing an oil lamp shows a puff of smoke; in C nothing happens | port | later M7 |
 | F86 | mon.c `mvitals[].mvflags` | crates/nethacked-core/src/genocide.rs | The registry of genocided species is keyed by the lower-case name, not by the species | port | later M7 |
 | A26 | dothrow.c dofire (refill time passes after the throw) | crates/nethacked-agent/src/queue.rs `ahead` | With fire-assist, an unwielding refill may show monster turns before "In what direction?"; C passes that time after the throw | api | later M4 (A3 wiring) |
-| A27 | crates/nethacked-tui menu modal | `MenuItem.heading` rows (A0, 38d6c4f) are drawn and selected like ordinary rows; a heading should be drawn apart and skipped | api | later M4 (T1) |
+| A27 | crates/nethacked-tui menu modal | `MenuItem.heading` rows (A0, 38d6c4f) are drawn and selected like ordinary rows; a heading should be drawn apart and skipped | api | fixed (T1) |
 
 ## Gate 0 review of M4 (GR0)
 
