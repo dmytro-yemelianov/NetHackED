@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 374 | 187 |
+| all | 5099 | 1661 | 379 | 188 |
 
 ## By area
 
@@ -17,8 +17,8 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 27 | 16 |
-| interface | 1620 | 233 | 33 | 19 |
-| items | 1303 | 541 | 184 | 100 |
+| interface | 1620 | 233 | 34 | 19 |
+| items | 1303 | 541 | 188 | 101 |
 | levelgen | 586 | 122 | 6 | 3 |
 | monsters | 462 | 184 | 22 | 11 |
 | world | 648 | 322 | 47 | 23 |
@@ -47,7 +47,7 @@ Referenced is not the same as ported exactly.
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 8 | 4 |
-| do_name.c | interface | 55 | 12 | 4 | 0 |
+| do_name.c | interface | 55 | 12 | 5 | 0 |
 | do_wear.c | items | 79 | 42 | 35 | 15 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
@@ -70,7 +70,7 @@ Referenced is not the same as ported exactly.
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |
-| invent.c | items | 119 | 37 | 21 | 13 |
+| invent.c | items | 119 | 37 | 22 | 13 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 3 | 2 |
@@ -98,7 +98,7 @@ Referenced is not the same as ported exactly.
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
 | nhlua.c | levelgen | 98 | 9 | 0 | 0 |
 | nhmd4.c | interface | 4 | 0 | 0 | 0 |
-| o_init.c | items | 27 | 7 | 4 | 3 |
+| o_init.c | items | 27 | 7 | 7 | 3 |
 | objects.c | items | 1 | 0 | 0 | 0 |
 | objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
@@ -106,7 +106,7 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 12 | 10 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
-| potion.c | items | 66 | 50 | 13 | 5 |
+| potion.c | items | 66 | 50 | 13 | 6 |
 | pray.c | hero | 45 | 28 | 5 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |

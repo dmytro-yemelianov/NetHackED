@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 369 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1278 unported functions remain, with 2092 calls among them.
+- **Graph.** 1661 mechanics functions. 374 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1273 unported functions remain, with 2086 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (53, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3 and M4 plans (below): at most 7 functions and 481 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -65,17 +65,17 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| M4 Identification and items | 5 | 20 | 1705 | 14 | 65 | 1 | 4 | 0 |
+| M4 Identification and items | 4 | 17 | 1314 | 14 | 60 | 0 | 4 | 0 |
 | M5 Living monsters | 52 | 255 | 18176 | 544 | 734 | 30 | 12 | 10 |
-| M6 Dungeon breadth | 32 | 148 | 8295 | 380 | 182 | 15 | 0 | 17 |
+| M6 Dungeon breadth | 32 | 147 | 8280 | 378 | 182 | 15 | 0 | 17 |
 | M7 Content breadth | 72 | 341 | 25197 | 621 | 1478 | 52 | 18 | 2 |
 | M8 Text, flavor and meta | 12 | 55 | 3689 | 12 | 47 | 3 | 9 | 0 |
 | unassigned, first called from M4 | 11 | 54 | 2937 | 73 | 149 | 0 | 0 | 0 |
-| unassigned, first called from M5 | 34 | 155 | 11584 | 191 | 539 | 0 | 0 | 0 |
+| unassigned, first called from M5 | 34 | 154 | 11541 | 191 | 536 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 19 | 103 | 6485 | 123 | 343 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 35 | 145 | 7625 | 92 | 271 | 0 | 0 | 0 |
-| all | 273 | 1278 | 85812 | 2050 | 3808 | | | |
+| unassigned, first called from no milestone | 35 | 145 | 7631 | 92 | 272 | 0 | 0 | 0 |
+| all | 272 | 1273 | 85369 | 2048 | 3801 | | | |
 
 ## Calls against the milestone order
 
@@ -86,8 +86,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M4 | M5 | 3 | 3 | 3 |
 | M4 | M6 | 3 | 2 | 1 |
 | M4 | M7 | 5 | 2 | 3 |
-| M4 | M8 | 2 | 1 | 1 |
-| M4 | unassigned | 9 | 5 | 5 |
+| M4 | unassigned | 8 | 4 | 5 |
 | M5 | M6 | 13 | 10 | 3 |
 | M5 | M7 | 46 | 18 | 21 |
 | M5 | M8 | 1 | 1 | 1 |
@@ -101,15 +100,14 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M4 — Identification and items
 
-5 clusters, 20 functions, 1705 C lines, 14 draws, 65 messages.
+4 clusters, 17 functions, 1314 C lines, 14 draws, 60 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M4-01 | apply.c: catch_lit; do.c: flooreffects; mkobj.c: obj_nexto_xy, obj_meld, pudding_merge_message; trap.c: fire_damage, lava_damage | 481 | 8 | 25 | file | - | M5-41, M6-19, M7-44, U-01, U-02, U-03, U-07 |
-| M4-02 | o_init.c: choose_disco_sort, dodiscovered, doclassdisco | 391 | 0 | 5 | rows | flow-ui: known / knownclass; flow-ui: Discoveries list; objects-dungeon: Discoveries list () | M8-01, U-02 |
-| M4-03 | mkobj.c: costly_alteration, shrink_glob, maybe_adjust_light, rnd_treefruit_at, mk_tt_object, peek_at_iced_corpse_age, obj_timer_checks | 376 | 2 | 10 | file | - | M5-37, U-02 |
-| M4-04 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | file | - | M6-19, M7-62, M7-64, U-11 |
-| M4-05 | mkobj.c: hornoplenty | 89 | 2 | 3 | file | - | M5-09, U-02 |
+| M4-02 | mkobj.c: costly_alteration, shrink_glob, maybe_adjust_light, rnd_treefruit_at, mk_tt_object, peek_at_iced_corpse_age, obj_timer_checks | 376 | 2 | 10 | file | - | M5-37, U-02 |
+| M4-03 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | file | - | M6-19, M7-62, M7-64, U-11 |
+| M4-04 | mkobj.c: hornoplenty | 89 | 2 | 3 | file | - | M5-09, U-02 |
 
 ## M5 — Living monsters
 
@@ -172,7 +170,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M6 — Dungeon breadth
 
-32 clusters, 148 functions, 8295 C lines, 380 draws, 182 messages.
+32 clusters, 147 functions, 8280 C lines, 378 draws, 182 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -206,7 +204,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6-28 | mkroom.c: somey | 3 | 1 | 0 | area | - | - |
 | M6-29 | do_name.c: rndorcname; mkmaze.c: fixup_special, migrate_orc, migr_booty_item, stolen_booty, setup_waterlevel, mk_bubble | 381 | 28 | 0 | area | - | M8-03, U-02 |
 | M6-30 | sp_lev.c: lspo_map | 244 | 2 | 0 | area | - | - |
-| M6-31 | do_name.c: roguename; extralev.c: makerogueghost | 80 | 21 | 0 | area | - | - |
+| M6-31 | extralev.c: makerogueghost | 65 | 19 | 0 | area | - | - |
 | M6-32 | trap.c: trapeffect_landmine | 129 | 7 | 7 | rows | objects-dungeon: Trap effects | - |
 
 ## M7 — Content breadth
@@ -309,14 +307,14 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-100 clusters, 459 functions, 28750 C lines, 479 draws, 1302 messages.
+100 clusters, 458 functions, 28713 C lines, 479 draws, 1300 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
 | # | Functions | Lines | Draws | Msgs | First called from | Callers | Parity rows |
 |---|---|---:|---:|---:|---|---|---|
 | U-01 | dig.c: bury_an_obj, bury_objs, wiz_debug_cmd_bury | 126 | 2 | 7 | M4 | M4-01, U-03 | - |
-| U-02 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M4 | M4-01, M4-02, M4-03, M4-05, U-03, U-04, U-05, U-08, U-09, U-10, U-11 | - |
+| U-02 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M4 | M4-01, M4-02, M4-04, U-03, U-04, U-05, U-08, U-09, U-10, U-11 | - |
 | U-03 | do.c: boulder_hits_pool, polymorph_sink, teleport_sink, dosinkring, engulfer_digests_food, better_not_try_to_drop_that, u_stuck_cannot_go | 424 | 9 | 43 | M4 | M4-01 | - |
 | U-04 | region.c: run_regions, inside_gas_cloud, make_gas_cloud, create_gas_cloud | 253 | 6 | 8 | M4 | U-11 | - |
 | U-05 | end.c: fuzzer_savelife, dealloc_killer | 90 | 6 | 1 | M4 | U-06 | - |
@@ -325,7 +323,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-08 | apply.c: use_magic_whistle, magic_whistled, mleashed_next2u, snuff_candle, snuff_lit, splash_lit; teleport.c: tele_to_rnd_pet | 325 | 5 | 8 | M4 | U-09 | - |
 | U-09 | mthrowu.c: rnd_hallublast, ucatchgem, u_catch_thrown_obj, m_throw, return_from_mtoss | 431 | 11 | 19 | M4 | U-10 | monsters-combat: Monster throws or fires missiles (thrwmu, m_throw, monmulti) |
 | U-10 | mthrowu.c: monmulti, monshoot, thrwmm, spitmm, thrwmu, linedup, m_lined_up | 363 | 6 | 5 | M4 | U-11 | monsters-combat: Monster throws or fires missiles (thrwmu, m_throw, monmulti) |
-| U-11 | do_name.c: rndcolor; trap.c: find_random_launch_coord, fire_damage_chain, disarm_box, untrap_box, chest_trap, b_trapped | 350 | 20 | 21 | M4 | M4-04 | - |
+| U-11 | do_name.c: rndcolor; trap.c: find_random_launch_coord, fire_damage_chain, disarm_box, untrap_box, chest_trap, b_trapped | 350 | 20 | 21 | M4 | M4-03 | - |
 | U-12 | do_wear.c: already_wearing2, glibr, better_not_take_that_off, disintegrate_arm, destroy_arm | 215 | 2 | 11 | M5 | U-17 | - |
 | U-13 | do_name.c: name_from_player, alreadynamed, do_mgivenname, rndghostname, x_monnam | 352 | 3 | 10 | M5 | M5-01, M5-25, M5-36, M5-43, M5-46, M5-47, M5-49, U-26, U-45 | flow-ui: #name (M-n); flow-ui: Name a monster / pet |
 | U-14 | ball.c: ballrelease, drag_ball, drop_ball, litter, drag_down | 468 | 15 | 15 | M5 | U-25, U-26 | - |
@@ -342,7 +340,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-25 | apply.c: check_leash; trap.c: hole_destination, animate_statue, choose_trapnote, untrap_prob, move_into_trap, try_disarm | 440 | 11 | 19 | M5 | U-31 | - |
 | U-26 | dothrow.c: hurtle_step, mhurtle_step, hurtle, mhurtle; region.c: in_out_region | 418 | 1 | 22 | M5 | U-45 | - |
 | U-27 | iactions.c: itemactions | 436 | 0 | 0 | M5 | U-28 | - |
-| U-28 | invent.c: doperminv, dounpaid, dotypeinv, feel_cockatrice, invdisp_nothing, display_cinventory | 443 | 0 | 11 | M5 | U-34 | flow-ui: I inventtype; flow-ui: Unpaid item cost in inventory |
+| U-28 | invent.c: dounpaid, dotypeinv, feel_cockatrice, invdisp_nothing, display_cinventory | 400 | 0 | 8 | M5 | U-34 | flow-ui: I inventtype; flow-ui: Unpaid item cost in inventory |
 | U-29 | teleport.c: teleport_pet, level_tele, mlevel_tele_trap, random_teleport_level | 459 | 8 | 27 | M5 | M5-51, U-33, U-40 | objects-dungeon: Level teleport |
 | U-30 | worn.c: mon_adjust_speed, m_dowear_type, mon_break_armor | 437 | 1 | 33 | M5 | M5-06, M5-12, M5-25, M5-48, M5-49, M5-52, U-31 | - |
 | U-31 | zap.c: revive, obj_shudders, stone_to_flesh_obj, burn_floor_objects | 454 | 3 | 9 | M5 | U-32, U-34 | - |
@@ -397,7 +395,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-80 | symbols.c: do_symset | 190 | 0 | 3 | - | - | - |
 | U-81 | report.c: dobugreport | 10 | 0 | 1 | - | - | - |
 | U-82 | files.c: docompress_file, livelog_add | 223 | 0 | 2 | - | - | - |
-| U-83 | do.c: doddrop, menu_drop; invent.c: silly_thing, ggetobj, reroll_menu, menu_identify, repopulate_perminvent | 453 | 0 | 13 | - | - | flow-ui: D droptype |
+| U-83 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, menu_identify, doperminv, repopulate_perminvent | 459 | 0 | 14 | - | - | flow-ui: D droptype |
 | U-84 | cmd.c: dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 145 | 0 | 2 | - | - | - |
 | U-85 | cmd.c: extcmd_via_menu, doterrain, dotoggleoption, dotravel, dotravel_target; detect.c: reveal_terrain; getpos.c: getpos_menu | 423 | 0 | 7 | - | - | flow-ui: #terrain; flow-ui: _ travel / ^_ retravel |
 | U-86 | dothrow.c: gem_accept | 73 | 3 | 1 | - | - | - |
