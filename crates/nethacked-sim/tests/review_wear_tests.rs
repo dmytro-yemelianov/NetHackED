@@ -192,6 +192,8 @@ fn a_command_waits_for_the_armor_delay() {
 fn accessories_show_their_inventory_line_through_one_prinv() {
     // C do_wear.c on_msg -> invent.c prinv: "<letter> - <doname>."
     let mut w = naked();
+    // the line shows the name the hero knows: this game knows the amulet
+    w.set_oc_name_known(K::AMULET_OF_ESP, true);
     let amulet = carry(&mut w, K::AMULET_OF_ESP);
     let ring = carry(&mut w, K::RIN_SEARCHING);
     let letter = |i: usize| (b'a' + i as u8) as char;

@@ -210,7 +210,7 @@ fn starving_while_fainted_ends_starved_not_fainted() {
 /// `-(100 + 10 * Con)` (her faint roll passed) is Fainting.
 #[test]
 fn a_live_hero_below_the_starvation_line_is_fainting() {
-    let mut w = alone(193, RoleId::Valkyrie);
+    let mut w = alone(3, RoleId::Valkyrie);
     w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(4);
     w.moveloop.debug_hunger = false;
     w.progress.attr_base = [68, 7, 9, 14, 18, 10];

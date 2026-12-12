@@ -33,6 +33,8 @@ fn valkyrie(extra: &[I]) -> SimulationWorld {
     };
     let mut w = SimulationWorld::new_with_character(7, config);
     w.set_locale(Locale::En);
+    // the commands are the subject, not the names: every type is known
+    w.discover_all();
     carry(&mut w, extra);
     w
 }
@@ -42,6 +44,7 @@ fn valkyrie(extra: &[I]) -> SimulationWorld {
 fn world_with(kinds: &[I]) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(7);
     w.set_locale(Locale::En);
+    w.discover_all();
     w.arena.items = Default::default();
     w.set_uwep(None);
     w.set_uquiver(None);

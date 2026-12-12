@@ -49,6 +49,8 @@ fn world() -> SimulationWorld {
     sim.scheduler.monster_speed = 0;
     sim.scheduler.monster_energy = 0;
     sim.rng = ChaCha8Rng::seed_from_u64(7);
+    // a test of the slot, not of names: every type is known
+    sim.discover_all();
     sim
 }
 fn add(sim: &mut SimulationWorld, kind: ItemKindId) -> ItemId {

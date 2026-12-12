@@ -908,9 +908,9 @@ initialization = {{ kind = "tool", charges = "camera" }}
             .generation_weight_missing
     );
     assert_eq!(ruleset_hash(&rules), pack.hash);
-    // A seed whose depth 4 holds the custom item (4 since M4 I1's shuffle).
+    // A seed whose depth 4 holds the custom item (33 since M4 G3's kit and I1's shuffle).
     let mut world = SimulationWorld::new_with_character_and_ruleset(
-        4,
+        33,
         CharacterConfig::default(),
         rules.clone(),
         reference.clone(),

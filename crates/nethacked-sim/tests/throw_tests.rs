@@ -513,8 +513,8 @@ fn fire_arrows_trace_replays() {
     }
 }
 
-/// The trace's dagger is not identified ("A dagger"); the engine names
-/// every weapon with its enchantment (`known` is M4).
+/// The trace's dagger is not identified ("A dagger"): the test clears its
+/// `known` and `bknown`, as the trace's game had them.
 #[test]
 fn throw_up_trace_replays() {
     for i in 1..=3 {
@@ -525,14 +525,12 @@ fn throw_up_trace_replays() {
         let sword = carry(&mut w, K::LONG_SWORD, Buc::Uncursed, 1, 1);
         let spare = carry(&mut w, K::DAGGER, Buc::Uncursed, 0, 1);
         let dagger = carry(&mut w, K::DAGGER, Buc::Uncursed, 0, 1);
+        w.arena.items[dagger].obj.known = false;
+        w.arena.items[dagger].obj.bknown = false;
         w.set_uwep(Some(sword));
         w.set_uswapwep(Some(spare));
         w.attach_tape(oracle::draws(&t));
         let (said, took) = throw(&mut w, dagger, None, Direction::Up);
-        let said: Vec<String> = said
-            .iter()
-            .map(|l| l.replace("A +0 dagger", "A dagger"))
-            .collect();
         assert_eq!(said, oracle::messages(&t), "{name}");
         assert!(took);
         assert_eq!(w.tape_left(), 0, "{name}");
