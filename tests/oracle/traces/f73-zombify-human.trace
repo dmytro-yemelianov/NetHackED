@@ -1,0 +1,164 @@
+# scenario: f73-zombify-human
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 13
+# Co: 16
+# In: 8
+# Wi: 9
+# Ch: 11
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: f73-zombify.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 18
+# end-Dx: 13
+# end-Co: 16
+# end-In: 8
+# end-Wi: 9
+# end-Ch: 11
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 15
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key ^W
+ask For what do you wish?
+cmd line zombifying human corpse
+rng rn2(1)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=7 @rndmonst_adj makemon.c:1716
+rng rn2(11)=2 @rndmonst_adj makemon.c:1716
+rng rn2(15)=14 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=15 @start_corpse_timeout mkobj.c:1413
+rng rn2(2)=1 @readobjnam objnam.c:5163
+rng rnz(10)=13 @start_corpse_timeout mkobj.c:1413
+rng rn2(5)=3 @readobjnam objnam.c:5223
+msg e - a human corpse.
+msg You rebalance your load.  Movement is difficult.
+rng rn2(100)=97 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line f73-zombify-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe tmr pack o_id=73 quan=1 corpsenm=260 zombify-mon=14 rot-corpse=254 revive-mon=0 now=1
+probe tmr end
+cmd key 1
+cmd key 5
+msg Count: 15
+cmd key s
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=74 @moveloop_core allmain.c:360
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=40 @moveloop_core allmain.c:360
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=76 @moveloop_core allmain.c:360
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=17 @moveloop_core allmain.c:360
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=37 @moveloop_core allmain.c:360
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=18 @moveloop_core allmain.c:360
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=66 @moveloop_core allmain.c:360
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=34 @moveloop_core allmain.c:360
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(79)=30 @moveloop_core allmain.c:360
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=19 @moveloop_core allmain.c:360
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=51 @moveloop_core allmain.c:360
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=71 @moveloop_core allmain.c:360
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rnz(10)=5 @start_corpse_timeout mkobj.c:1413
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=10 @collect_coords teleport.c:700
+rng rn2(14)=1 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=7 @collect_coords teleport.c:700
+rng rn2(23)=8 @collect_coords teleport.c:700
+rng rn2(22)=18 @collect_coords teleport.c:700
+rng rn2(21)=12 @collect_coords teleport.c:700
+rng rn2(20)=7 @collect_coords teleport.c:700
+rng rn2(19)=8 @collect_coords teleport.c:700
+rng rn2(18)=7 @collect_coords teleport.c:700
+rng rn2(17)=14 @collect_coords teleport.c:700
+rng rn2(16)=13 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=11 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=3 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(3,8)=15 @newmonhp makemon.c:1042
+msg You stop searching.
+msg You feel squirming in your backpack!
+rng rn2(79)=53 @moveloop_core allmain.c:360
+msg Your movements are now unencumbered.
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=13 @moveloop_core allmain.c:360
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line f73-zombify-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe tmr end

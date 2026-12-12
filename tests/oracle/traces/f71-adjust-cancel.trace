@@ -1,0 +1,122 @@
+# scenario: f71-adjust-cancel
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 15
+# Co: 18
+# In: 8
+# Wi: 8
+# Ch: 7
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: f71-adjust.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 18/01
+# end-Dx: 15
+# end-Co: 18
+# end-In: 8
+# end-Wi: 8
+# end-Ch: 7
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 1
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line f71-adjust-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe eggs invlet=a quan=5 corpsenm=214 hatch-egg=156 now=1
+probe pack objects=52 eggs=5
+cmd key #
+cmd ext adjust
+ask What do you want to adjust? [a-zA-Z or ?*]
+cmd yn 2
+cmd key a
+rng rnd(2)=2 @next_ident mkobj.c:521
+ask Split 2 to what [] (? see used letters)?
+cmd yn 
+msg Never mind.
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line f71-adjust-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe eggs invlet=a quan=3 corpsenm=214 hatch-egg=156 now=1
+probe eggs invlet=a quan=2 corpsenm=214 hatch-egg=156 now=1
+probe pack objects=53 eggs=5
+cmd key i
+menu Comestibles
+menu 3 eggs
+menu 2 eggs
+menu a fortune cookie named c01
+menu a fortune cookie named c02
+menu a fortune cookie named c03
+menu a fortune cookie named c04
+menu a fortune cookie named c05
+menu a fortune cookie named c06
+menu a fortune cookie named c07
+menu a fortune cookie named c08
+menu a fortune cookie named c09
+menu a fortune cookie named c10
+menu a fortune cookie named c11
+menu a fortune cookie named c12
+menu a fortune cookie named c13
+menu a fortune cookie named c14
+menu a fortune cookie named c15
+menu a fortune cookie named c16
+menu a fortune cookie named c17
+menu a fortune cookie named c18
+menu a fortune cookie named c19
+menu a fortune cookie named c20
+menu a fortune cookie named c21
+menu a fortune cookie named c22
+menu a fortune cookie named c23
+menu a fortune cookie named c24
+menu a fortune cookie named c25
+menu a fortune cookie named c26
+menu a fortune cookie named c27
+menu a fortune cookie named c28
+menu a fortune cookie named c29
+menu a fortune cookie named c30
+menu a fortune cookie named c31
+menu a fortune cookie named c32
+menu a fortune cookie named c33
+menu a fortune cookie named c34
+menu a fortune cookie named c35
+menu a fortune cookie named c36
+menu a fortune cookie named c37
+menu a fortune cookie named c38
+menu a fortune cookie named c39
+menu a fortune cookie named c40
+menu a fortune cookie named c41
+menu a fortune cookie named c42
+menu a fortune cookie named c43
+menu a fortune cookie named c44
+menu a fortune cookie named c45
+menu a fortune cookie named c46
+menu a fortune cookie named c47
+menu a fortune cookie named c48
+menu a fortune cookie named c49
+menu a fortune cookie named c50
+menu a fortune cookie named c51

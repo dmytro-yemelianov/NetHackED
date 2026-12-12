@@ -772,7 +772,8 @@ fn a_death_counts_no_valuables() {
     });
     let (_, _, summary) = disclose_all(&mut s);
     assert_eq!(summary.score, 0);
-    assert!(!summary.dumplog.contains("rubies"));
+    // the inventory lists the rubies; the valuables list gives their worth
+    assert!(!summary.dumplog.contains("(worth"));
 }
 
 #[test]
@@ -929,4 +930,39 @@ fn reply_messages(r: Reply) -> Vec<String> {
         Reply::Done { messages, .. } => messages,
         other => panic!("step: {other:?}"),
     }
+}
+
+// ---- A3: the disclosure names the pack as C's `done` leaves it ----
+
+/// Carries a potion of healing the hero has not identified and has not
+/// looked at up close.
+fn with_unknown_potion(w: &mut SimulationWorld) {
+    let me = ItemLocation::CarriedBy(w.player_id);
+    let id = put(w, ItemKindId::POT_HEALING, 1, me);
+    let obj = &mut w.arena.items.get_mut(id).unwrap().obj;
+    (obj.known, obj.dknown, obj.bknown) = (false, false, false);
+}
+
+// C: end.c really_done identifies the pack (`discover_object`, `known`,
+// `bknown`, `dknown`) before `disclose` shows it; display_inventory lists
+// it by class, as the dumplog's menu does (" heading", "  a - object").
+#[test]
+fn the_disclosure_and_the_dumplog_list_the_identified_pack_by_class() {
+    let mut s = died_with(with_unknown_potion);
+    let before: Vec<String> = s.inventory().into_iter().map(|i| i.name).collect();
+    assert!(before
+        .iter()
+        .any(|n| n.contains("potion") && !n.contains("healing")));
+    let (_, pages, summary) = disclose_all(&mut s);
+    let page = &pages[0];
+    assert_eq!(page[0], "Weapons", "{page:?}");
+    assert!(
+        page.iter()
+            .any(|l| l.contains(" - ") && l.contains("potion of healing")),
+        "{page:?}"
+    );
+    let d = summary.dumplog;
+    assert!(d.contains("Inventory:\n Weapons\n  a - "), "{d}");
+    assert!(d.contains("\n Potions\n  "), "{d}");
+    assert!(d.contains("potion of healing"), "{d}");
 }

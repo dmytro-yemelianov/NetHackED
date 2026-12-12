@@ -212,6 +212,7 @@ function positionKey(key) {
 // toggles on the key and answers on Enter. A row without keys cannot be picked.
 function menuKey(key, menu) {
   const p = state.pending;
+  if (menu.mode === 'None') return answer('Cancel'); // C PICK_NONE: any key ends it
   const { pages } = menuPaging(menu.items);
   if (key === '>' || key === ' ') {
     if (p.page < pages - 1) p.page++;

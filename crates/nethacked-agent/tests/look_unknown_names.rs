@@ -3,8 +3,11 @@
 //!
 //! C reference: `invent.c look_here` (`doname`), `pickup.c check_here`,
 //! `pager.c look_at_object` (`distant_name` with `doname`).
+//!
+//! A3: the same walk over every row a client gets of a carried object: the
+//! inventory, the `i` menu, the rows GraphQL and wasm carry (their JSON).
 
-use nethacked_agent::{AgentSession, Answer, Command, Reply};
+use nethacked_agent::{AgentSession, Answer, Command, MenuMode, PromptKind, Reply};
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::ObjIdx;
 use nethacked_sim::{SimulationWorld, COLNO, ROWNO};
@@ -66,10 +69,13 @@ fn lit_room() -> SimulationWorld {
 
 /// One object of `idx` on `c`, as a found object: not yet seen up close.
 fn put_unseen(w: &mut SimulationWorld, idx: ObjIdx, c: Coord) -> bool {
+    put_at(w, idx, ItemLocation::Floor(c))
+}
+
+fn put_at(w: &mut SimulationWorld, idx: ObjIdx, loc: ItemLocation) -> bool {
     let Some(kind) = idx.kind() else {
         return false;
     };
-    let loc = ItemLocation::Floor(c);
     let Some(mut item) = w.ruleset.create_item_record_by_id(kind, loc, Buc::Uncursed) else {
         return false;
     };
@@ -95,8 +101,9 @@ fn has_word(text: &str, name: &str) -> bool {
     })
 }
 
-#[test]
-fn unknown_types_keep_their_looks_under_and_near_the_hero() {
+/// The types of unknown name that have a look of their own, with their true
+/// names.
+fn unknown_types() -> Vec<(ObjIdx, String)> {
     let probe = lit_room();
     let types: Vec<(ObjIdx, String)> = ObjIdx::all()
         .filter_map(|idx| {
@@ -106,6 +113,55 @@ fn unknown_types_keep_their_looks_under_and_near_the_hero() {
         })
         .collect();
     assert!(types.len() > 100, "{} types with a look", types.len());
+    types
+}
+
+/// Every text a client gets of the pack of `s`: the carried rows, the rows
+/// of `inventory_rows` as JSON (GraphQL and wasm send that JSON) and the
+/// lines of the `i` menu.
+fn pack_texts(s: &mut AgentSession) -> Vec<String> {
+    let mut texts: Vec<String> = s.inventory().into_iter().map(|i| i.name).collect();
+    texts.push(serde_json::to_string(&s.inventory_rows()).unwrap());
+    match s.command(Command::Inventory, &[]) {
+        Reply::Ask(p) => match p.kind {
+            PromptKind::Menu { items, mode } => {
+                assert_eq!(mode, MenuMode::None, "the inventory picks nothing");
+                texts.extend(items.into_iter().map(|i| i.text));
+            }
+            other => panic!("expected a menu, got {other:?}"),
+        },
+        other => panic!("expected the inventory menu, got {other:?}"),
+    }
+    texts
+}
+
+#[test]
+fn carried_unknown_types_keep_their_looks_in_every_row() {
+    let (mut leaks, mut checked) = (Vec::new(), 0);
+    for (idx, actual) in unknown_types() {
+        let mut w = lit_room();
+        let me = nethacked_arena::ItemLocation::CarriedBy(w.player_id);
+        if !put_at(&mut w, idx, me) {
+            continue;
+        }
+        let mut s = AgentSession::new_with_world(w).unwrap();
+        checked += 1;
+        for text in pack_texts(&mut s).iter().filter(|t| has_word(t, &actual)) {
+            leaks.push(format!("{actual}: {text}"));
+        }
+    }
+    assert!(checked > 100, "{checked} types carried");
+    assert!(
+        leaks.is_empty(),
+        "{} leaks, first: {:?}",
+        leaks.len(),
+        &leaks[..leaks.len().min(8)]
+    );
+}
+
+#[test]
+fn unknown_types_keep_their_looks_under_and_near_the_hero() {
+    let types = unknown_types();
     let mut leaks = Vec::new();
     for (idx, actual) in types {
         let mut w = lit_room();

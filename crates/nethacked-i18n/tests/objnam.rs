@@ -470,7 +470,7 @@ fn ukrainian_reads_the_same_view() {
     let uk = |t: &TypeView, k| xname(&view(t, k), Locale::Uk);
     let potion = typ(C::Potion, ObjKind::Plain, "healing", "bubbly");
     assert_eq!(uk(&potion, K::Unseen), "зілля");
-    assert_eq!(uk(&potion, K::Look), "зілля (bubbly)"); // no word before Y1
+    assert_eq!(uk(&potion, K::Look), "булькаюче зілля");
     assert_eq!(uk(&potion, K::Called), "зілля під назвою foo");
     assert_eq!(uk(&potion, K::Known), "зілля зцілення");
     let water = typ(C::Potion, ObjKind::Water, "water", "clear");

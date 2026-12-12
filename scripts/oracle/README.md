@@ -137,6 +137,8 @@ Things that do not work the obvious way in 5.0:
 - `des.stair("up")` cannot make the up stairs of level 1. Use
   `des.levregion({ ..., type = "branch" })`; the hero cannot be placed on
   them, so the script steps onto them.
+- `mongen = false` also stops `makemon()` for a named species, so a hatching egg or a reviving corpse makes nothing. Use `mongen = true` with `des.level_flags("noflip", "nomongen")` (no random generation; see `f73-zombify.lua`). Keep the words `mongen = false` out of the Lua file's comments: `record.py` reads the header from the text.
+- `yn` takes one character; for ESC at a `yn`-style prompt put a raw ESC byte after `yn ` (`f71-adjust-cancel.script`).
 - `s` and `.` refuse next to a monster; use the `m` prefix.
 - Debug mode asks `Die?`, `Dump core?` and `Save bones?`; scripts answer them
   (`n` to `Dump core?`, which otherwise aborts).

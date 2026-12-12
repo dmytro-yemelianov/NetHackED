@@ -15,6 +15,7 @@ mod corpse;
 mod doname;
 mod doname_uk;
 mod forms;
+mod looks;
 mod texts;
 mod view;
 mod worn;
@@ -22,6 +23,7 @@ mod xname;
 mod xname_uk;
 
 pub use doname::{doname, doname2, doname_vague_quan, erosion_matters};
+pub use looks::{look_text_uk, look_uk};
 pub use view::{Damageable, MonView, ObjKind, ObjView, TypeView};
 pub use worn::WornPhrase;
 pub use xname::{fruitname, obj_is_pname, obj_typename, simple_typename, the_unique_obj, xname};

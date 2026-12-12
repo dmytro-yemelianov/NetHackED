@@ -1,0 +1,66 @@
+# scenario: f71-adjust-split
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 13
+# Co: 16
+# In: 9
+# Wi: 10
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: f71-adjust.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 18
+# end-Dx: 13
+# end-Co: 16
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 9
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 1
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line f71-adjust-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe eggs invlet=a quan=5 corpsenm=214 hatch-egg=168 now=1
+probe pack objects=52 eggs=5
+cmd key #
+cmd ext adjust
+ask What do you want to adjust? [a-zA-Z or ?*]
+cmd yn 2
+cmd key a
+rng rnd(2)=2 @next_ident mkobj.c:521
+ask Split 2 to what [] (? see used letters)?
+cmd yn b
+msg Your pack is too full.
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line f71-adjust-dump.lua
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe eggs invlet=a quan=3 corpsenm=214 hatch-egg=168 now=1
+probe pack objects=52 eggs=3

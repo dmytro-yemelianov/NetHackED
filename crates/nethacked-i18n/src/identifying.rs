@@ -1,7 +1,8 @@
 //! The texts of the scroll of identify and its menu (C `read.c`
 //! `seffect_identify`, `invent.c` `menu_identify`), of an object on an altar
 //! (`do.c` `doaltarobj`) and of a gift to a unicorn (`dothrow.c` `thitmonst`,
-//! `gem_accept`; `teleport.c` `tele_restrict`, `rloc_to_core`; D3).
+//! `gem_accept`; `teleport.c` `tele_restrict`; D3). How the unicorn is seen to
+//! leave is a part of `rloc_to_core` (teleport.c).
 
 use nethacked_types::Locale;
 
@@ -21,7 +22,7 @@ pub enum GemGift {
     Gratefully,
 }
 
-/// Where a monster that teleports comes back (teleport.c:1704-1719).
+/// Where a monster that teleports comes back (part of `rloc_to_core`, teleport.c).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reappears {
     NextToYou,
@@ -156,7 +157,7 @@ impl Messages {
         }
     }
 
-    /// `rloc_to_core` (teleport.c:1666): the monster went out of sight.
+    /// Part of `rloc_to_core` (teleport.c): the monster went out of sight.
     pub fn teleports_away(mon: &str, locale: Locale) -> String {
         let mon = capitalize_first(mon);
         match locale {
@@ -165,7 +166,7 @@ impl Messages {
         }
     }
 
-    /// `rloc_to_core` (teleport.c:1713): the hero saw it go and come.
+    /// Part of `rloc_to_core` (teleport.c): the hero saw it go and come.
     pub fn teleports_in_sight(mon: &str, to: Reappears, locale: Locale) -> String {
         let mon = capitalize_first(mon);
         match locale {
@@ -192,7 +193,7 @@ impl Messages {
         }
     }
 
-    /// `rloc_to_core` (teleport.c:1721): the hero did not see it go.
+    /// Part of `rloc_to_core` (teleport.c): the hero did not see it go.
     // not modelled: "suddenly", STRAT_APPEARMSG (M5)
     pub fn teleports_into_sight(mon: &str, to: Reappears, blind: bool, locale: Locale) -> String {
         let mon = capitalize_first(mon);

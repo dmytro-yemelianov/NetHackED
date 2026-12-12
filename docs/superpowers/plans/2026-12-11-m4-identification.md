@@ -129,7 +129,8 @@ One agent runs a batch: two or three tasks in a row, a commit after each. Sizes 
 | 3 | Rows | `names` | A3 | – | Sonnet | after V1; its last step after D1 |
 | 3 | Looks | `stacks` | Y1 | – | Sonnet | after N2 |
 | 3 | Frontends | `terminal`, `browser` | T1 · W1 | – | Sonnet | after A1 and A3 |
-| 3 | Cleanup | `sim` | Z1 | – | Sonnet | after gate 2 |
+| 3 | Cleanup | `sim` | Z1 → T19 | – | Sonnet | after gate 2 and D3's merge |
+| – | Guards | `tools` | T16 → T17 → T18 | – | Sonnet | now; T18 before gate 2 |
 
 - **Totals:** wave 1 is 4,898 C lines, wave 2 is 5,309, wave 3 is 1,035; M4 is about 11,240 (M3: 11,164).
 - **Longest path of wave 1:** `names`, 1,447 lines in one batch; the `grammar` lane is 1,371 in two; `mkobj` is 1,420. No batch is over 1,800 lines (wave 2's longest is Stacks, 1,652). M3's lesson: a batch of about 4,300 lines took four times as long as one of about 2,000.
@@ -959,6 +960,7 @@ For every task below:
 
 - The agent crate holds what C decides in a command: which objects are offered, in which order, with which letters and texts. The engine gives every name (`doname`, `xname`, `simpleonames` of `SimulationWorld`) and every rule.
 - Texts are in `nethacked-i18n`, in both languages. The Ukrainian text of a C line is new work of the task that adds the line.
+- A table, a limit or a symbol of C is read from `crates/nethacked-data/src/generated/` or from the one constant that has its C name. Search for it before you write one: `grep -rnwi <C name> crates/*/src`. If it exists but is private, widen its visibility; do not copy it. A bare number in a rule needs its C name.
 - A command that only asks or shows takes no time and draws nothing.
 - No client prints `item.name` of an object whose type the hero does not know. `look_unknown_names.rs` walks every unknown type; a task that adds a list adds it there.
 
@@ -974,6 +976,7 @@ For every task below:
 - `Answer::MenuCounts(Vec<(usize, u32)>)`: menu picks with the count typed before each letter, 0 for all.
 
 - [ ] `query_category` (pickup.c:1226): no menu when there is one category and at most one kind of curse state; "All types"; the classes with C's letters; the rows `u`, `B`, `C`, `U`, `X` and `P` behind a blank row, in that order. `X` is "Items of unknown Bless/Curse status"; `P` names the object when there is only one.
+- [ ] `INV_ORDER` in `arms/remarm.rs` goes: it is a hand-written copy of the generated `DEF_INV_ORDER` (`nethacked_data::object_tables`), which the engine's lists already read. The menus take their class order from there, with venom added where C adds it.
 - [ ] `bknown` decides: `B`, `C` and `U` count and let through only objects whose state the hero knows; `bucx` in `remarm.rs` ignores it today. Gold is uncursed (`flags.goldX` is off).
 - [ ] `query_objlist` (pickup.c:1025): headings by `let_to_name`; rows in C's order (`sortloot` with its default `l`: by name for the floor, by letter for the pack); `doname_with_price`; a pile's gold gets `$` when it is the first row; a single object is taken without a menu when the caller asks for that; a count above the stack means all of it.
 - [ ] `,` (pickup.c:750-776): a pile asks "Pick up what?" and sends `PickUpSome` with indexes into `items_at_floor`; one object goes at once. With a count typed before, "Pick %d of what?" lists only stacks of at least that many and takes one. `PickUp` with the engine's own choice stays for bots. Touching a cockatrice corpse by feel (`FEEL_COCKATRICE`) shows what is here instead of the menu.
@@ -1043,6 +1046,56 @@ For every task below:
 - [ ] The leftovers of Q2 (its report, *gaps*): `nethacked_core::{parse_wish, rub_lamp, RubResult}`, the old wish and djinni texts, `normalize_wish_name` where only the stage still uses it, `UNWISHABLE`.
 - [ ] `Messages::divine_crowning` when only the owner runtime still calls it; finding F68 (`deepest_level` in `end.rs` uses the branch number).
 - [ ] No golden moves; the pack schema's tests change only where the key goes.
+
+## Tool tasks (owner, 2026-12-12)
+
+They keep mistakes of the process from coming back: each turns a rule that agents forget into a check or a script. T16 to T18 run in order on lane `tools` beside the waves; T19 waits for the engine files to be free.
+
+### Task T16: The shape check before every commit (Sonnet, lane `tools`)
+
+**Why:** `check-code-shape.py` is the last of `check-all.sh`'s 28 steps. X3, V1 and Q2 each learned only there that a function was too long, after the whole run.
+
+**Files:** `scripts/hooks/pre-commit` and `scripts/hooks/pre-merge-commit` (new), `scripts/setup-hooks.sh` (new), `scripts/check-all.sh` (the order), `scripts/tests/test_hooks.py` (new), `docs/workflow.md`.
+
+- [ ] The hook runs `python3 scripts/check-code-shape.py --base origin/main --worktree` when the commit touches a `.rs` or `.js` file, and refuses the commit with the script's own lines. It takes under two seconds; measure it and write the time down.
+- [ ] `setup-hooks.sh` sets `core.hooksPath` to the new folder by its relative path, so every worktree runs its own version and a branch without the folder runs nothing. Look first whether the repository already has hooks in `.git/hooks` and keep them working (`setup-merge-driver.sh` is the model for such a script). Run it once.
+- [ ] `check-all.sh` runs the shape check right after `cargo fmt`, not last.
+- [ ] Tests in a scratch repository: a function that is too long stops the commit; a commit of documents runs nothing; a merge commit is checked too.
+
+### Task T17: Hand-written copies of data (Sonnet, lane `tools`, after T16)
+
+**Why:** the rule is that tables come from C through the generators (`crates/nethacked-data/src/generated/`), but nothing finds a copy written by hand. Known today: `INV_ORDER` in `arms/remarm.rs` beside the generated `DEF_INV_ORDER`; `INVLET_BASIC` in `crates/nethacked-agent/src/arms/weapons.rs` and `crates/nethacked-sim/src/invent/letters.rs`; `BUFSZ` in `crates/nethacked-sim/src/discoveries.rs` and `crates/nethacked-sim/src/wish/text.rs`. `check-no-static-tables.sh` looks only for old table names.
+
+**Files:** `scripts/find-data-copies.py` (new), `scripts/data-copies-allowed.txt` (new), `scripts/tests/test_find_data_copies.py` (new).
+
+- [ ] It reports, in `crates/*/src` outside the generated files and tests: a `const`, `static`, array or `match` table of four or more entries whose entries are those of a generated table, or a run of them; two constants with one name; a constant with the name of a C `#define` whose value is not C's; a bare number beside a comment that names the C macro it stands for.
+- [ ] Every line names the copy, the original and the place. Read each finding before you trust the rule: the report gives the count per rule, and how many were false. An entry of the allowed file needs a reason.
+- [ ] The result is a list, not a repair: `~/.cache/nethacked-m4/reports/T17.md`, grouped by the lane that owns the file. Files of running batches are left alone.
+- [ ] Z1 cleans the list. The commit that empties it also adds `find-data-copies.py --check` to `check-all.sh` and to CI.
+
+### Task T18: Build directories of merged lanes (Sonnet, lane `tools`, before gate 2)
+
+**Why:** a lane's `target/` is 11 to 26 GB, and the disk was down to 38 GB twice in M4.
+
+**Files:** `scripts/plan/clean_targets.py` (new), `scripts/tests/test_clean_targets.py` (new), the gate procedure in this plan (step 8).
+
+- [ ] `clean_targets.py <lane>...` deletes `.worktrees/<lane>/target` and nothing else. For each lane it checks, and refuses with the reason: the branch is an ancestor of the trunk named by `--into`, the worktree is clean, no process works inside it (`lsof -d cwd`), and the path is a real directory under `.worktrees/`, not a link.
+- [ ] Without `--yes` it only prints what it would delete and how much that frees. Without a lane name it lists every lane with its state. It never removes a worktree or a branch.
+- [ ] Tests for each refusal, in a scratch repository.
+- [ ] The gate procedure calls it in place of the deletion by hand, and after each merge outside a gate.
+
+### Task T19: Fewer conflicts in shared files (Sonnet, lane `sim`, after D3's merge, with Z1)
+
+**Why:** `crates/nethacked-sim/src/question.rs` and `crates/nethacked-sim/src/actions/mod.rs` were in conflict in the merges of K2 with Q2 and of D2 with both: every task adds its arm in the same place.
+
+**Files:** `crates/nethacked-sim/src/question.rs` and a new `question/` folder; `crates/nethacked-sim/src/actions/mod.rs`; `crates/nethacked-sim/src/lib.rs` where it must.
+
+- [ ] Each question (lift, identify, wish, call) has its own file with its state, its prompt and its answer. `question.rs` keeps the enum and one line for each.
+- [ ] `dispatch` in `actions/mod.rs` hands each family of actions (pack, names, worn things, magic, movement) to its own file, each with its own `match`. An action that no family takes is a compile error, not a silent arm.
+- [ ] A move of code only: no rule changes, no golden moves, the JSON of the actions and of the saved question stays byte-identical (a test compares both before and after).
+- [ ] `scripts/plan/lane_collisions.py` shows the effect: the report gives its count for these files on the wave 2 branches, and what it would be now.
+
+**Metrics** (orchestrator, at gate 2): a section for gates 1 and 2 in `docs/pipeline-metrics.md`.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
