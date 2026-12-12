@@ -76,7 +76,16 @@ impl SimulationWorld {
             if last {
                 obj = None;
             }
+            let umortality = self.ending.umortality;
             self.throwit(otmp, wep_mask, twoweap, &mut shot, events);
+            if self.ending.umortality != umortality {
+                if self.ending.game.is_some() {
+                    // C done(): the game is over, nothing more is thrown
+                    break;
+                }
+                // C: end.c savelife -> endmultishot(FALSE)
+                self.endmultishot(&mut shot, false, events);
+            }
             self.encumber_msg(events);
             shot.i += 1;
         }

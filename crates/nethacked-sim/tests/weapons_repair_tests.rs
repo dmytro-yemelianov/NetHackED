@@ -8,10 +8,10 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, ItemKindId as K, MonsterSpeciesId,
-    RoleId,
+    RoleId, WornMask,
 };
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
-use nethacked_types::{Buc, Coord, Locale, Tile};
+use nethacked_types::{Buc, Coord, Direction, Locale, Skill, SkillLevel, Tile};
 
 const HERE: Coord = Coord::new_unchecked(10, 5);
 const EAST: Coord = Coord::new_unchecked(11, 5);
@@ -84,7 +84,6 @@ fn act(w: &mut SimulationWorld, action: ActionAst) -> (Vec<String>, bool) {
 }
 
 /// A `species` east of the hero that never moves, with `ac` and `hp`.
-#[allow(dead_code)]
 fn target(w: &mut SimulationWorld, species: MonsterSpeciesId, ac: i32, hp: u32) -> ActorId {
     let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0);
     let mut mon = create_monster_record(species, EAST, &mut rng);
@@ -181,4 +180,120 @@ fn readying_to_fire_says_you_ready() {
     let part = w.uquiver().expect("the part is readied");
     assert_eq!(w.arena.items[part].quantity, 2);
     assert_eq!(w.arena.items[daggers].quantity, 3);
+}
+
+/// `t` of the carried `id` toward `dir`, every draw from `raw`.
+fn throw(w: &mut SimulationWorld, id: ItemId, dir: Direction, raw: Vec<u64>) -> Vec<String> {
+    let item = index(w, id);
+    w.attach_raw(raw);
+    let action = ActionAst::Throw {
+        item,
+        shotlimit: None,
+        dir,
+    };
+    act(w, action).0
+}
+
+/// A Valkyrie at 1 HP of 20 throws Expert daggers up: two, by raw draws
+/// of 1. The first falls on her head and kills her.
+fn dying_volley(lifesaver: bool) -> (SimulationWorld, ItemId, Vec<String>) {
+    let mut w = hero(RoleId::Valkyrie);
+    let pid = w.player_id;
+    (w.arena.actors[pid].hp, w.arena.actors[pid].max_hp) = (1, 20);
+    (w.hero.base_hp, w.hero.base_max_hp) = (1, 20);
+    if lifesaver {
+        let amulet = carry(&mut w, K::AMULET_OF_LIFE_SAVING, Buc::Uncursed, 0, 1);
+        w.setworn(Some(amulet), WornMask::W_AMUL);
+    }
+    w.hero
+        .skills
+        .skills
+        .insert(Skill::Dagger, SkillLevel::Expert);
+    let daggers = carry(&mut w, K::DAGGER, Buc::Uncursed, 0, 5);
+    let said = throw(&mut w, daggers, Direction::Up, vec![1; 4096]);
+    assert_eq!(said[0], "You throw 2 daggers.");
+    (w, daggers, said)
+}
+
+fn ceiling_lines(said: &[String]) -> usize {
+    said.iter()
+        .filter(|l| l.contains("hits the ceiling"))
+        .count()
+}
+
+// C: end.c savelife -> dothrow.c endmultishot(FALSE)
+#[test]
+fn life_saving_ends_the_volley() {
+    let (w, daggers, said) = dying_volley(true);
+    let saved = said
+        .iter()
+        .position(|l| l == "The medallion crumbles to dust!");
+    let saved = saved.expect("life saved");
+    assert_eq!(ceiling_lines(&said), 1, "{said:?}");
+    assert!(
+        !said[saved..].iter().any(|l| l.contains("dagger")),
+        "{said:?}"
+    );
+    assert!(w.ending.game.is_none());
+    assert_eq!(w.arena.items[daggers].quantity, 4);
+}
+
+// C: end.c done -> the game is over, nothing more is thrown
+#[test]
+fn death_ends_the_volley() {
+    let (w, daggers, said) = dying_volley(false);
+    assert_eq!(ceiling_lines(&said), 1, "{said:?}");
+    assert!(w.ending.game.is_some());
+    assert_eq!(w.arena.items[daggers].quantity, 4);
+}
+
+// C: zap.c bhit -> skiprange (rnd(1), rnd(3)), then !rn2(3)
+#[test]
+fn a_rock_skips_over_water() {
+    let mut w = hero(RoleId::Valkyrie);
+    let pool = Coord::new_unchecked(11, 5);
+    w.level.set_tile(pool, Tile::Pool { frozen: false });
+    let rock = carry(&mut w, K::ROCK, Buc::Uncursed, 0, 1);
+    // range 5: the rock skips at (11,5), 4 left, and flies on to (15,5)
+    let said = throw(&mut w, rock, Direction::East, vec![0; 4096]);
+    assert_eq!(said, ["The rock skips."]);
+    let landed = ItemLocation::Floor(Coord::new_unchecked(15, 5));
+    assert_eq!(w.arena.items[rock].location, landed);
+}
+
+// C: zap.c bhit draws its three before thitmonst's d20
+#[test]
+fn a_thrown_rock_draws_the_skip_before_the_to_hit() {
+    let mut w = hero(RoleId::Valkyrie);
+    target(&mut w, MonsterSpeciesId::STRAW_GOLEM, 10, 20);
+    let rock = carry(&mut w, K::ROCK, Buc::Uncursed, 0, 1);
+    // bhit: rnd(1), rnd(3), rn2(3) = 1 (no skip); then the d20 rolls 1
+    let mut raw = vec![19, 19, 19];
+    raw.resize(4096, 0);
+    let said = throw(&mut w, rock, Direction::East, raw);
+    assert_eq!(said[0], "The rock hits the straw golem.", "{said:?}");
+}
+
+// C: zap.c bhit: in the skip, a monster in the water is passed over
+#[test]
+fn a_skipping_rock_passes_over_an_eel() {
+    let mut w = hero(RoleId::Valkyrie);
+    for x in 11..=13 {
+        let at = Coord::new_unchecked(x, 5);
+        w.level.set_tile(at, Tile::Pool { frozen: false });
+    }
+    let at = Coord::new_unchecked(12, 5);
+    let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0);
+    let mut eel = create_monster_record(MonsterSpeciesId::GIANT_EEL, at, &mut rng);
+    eel.speed = 0;
+    w.arena.spawn_actor(eel);
+    let rock = carry(&mut w, K::ROCK, Buc::Uncursed, 0, 1);
+    // skiprange: start 5 - rnd(1) = 4, end 4 - rnd(3) = 1; allow_skip
+    let mut raw = vec![0, 2, 0];
+    raw.resize(4096, 0);
+    let said = throw(&mut w, rock, Direction::East, raw);
+    let want = ["The rock skips.", "The rock passes over the giant eel."];
+    assert_eq!(said, want);
+    let landed = ItemLocation::Floor(Coord::new_unchecked(15, 5));
+    assert_eq!(w.arena.items[rock].location, landed);
 }
