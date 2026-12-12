@@ -162,7 +162,7 @@ pub enum ActionAst {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         at: Option<Coord>,
     },
-    /// `\` menu: rename a discovery, given by its C `objects[]` index (C `rename_disco`).
+    /// `\` menu: rename a discovery, given by its `ObjIdx` (C's `objects[]` index minus 18; C `rename_disco`).
     RenameDiscovery {
         obj: u16,
         name: String,

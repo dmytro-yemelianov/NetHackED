@@ -1,4 +1,4 @@
-//! M4's generated C tables (card X0): the `objects[]` rows by C index, the
+//! M4's generated C tables (card X0): the `objects[]` rows by `ObjIdx`, the
 //! word lists of naming and grammar, and the o_init tables.
 use std::collections::HashSet;
 
@@ -24,8 +24,9 @@ fn every_kind_maps_to_a_row_and_unnamed_rows_have_no_kind() {
     let reached: HashSet<ObjIdx> = ItemKindId::all().map(ItemKindId::obj_index).collect();
     assert!(ItemKindId::all().all(|k| k.obj_index().index() < ObjIdx::COUNT));
     assert_eq!(reached.len(), 440);
-    // objects.h: the 23 unnamed objects are the scroll labels (SC01..SC20, C indices
-    // 326..=345) and the wand looks (WAN1..WAN3, 417..=419).
+    // objects.h: the 23 unnamed objects are the scroll labels (SC01..SC20, C's indices
+    // 344..=363, ObjIdx 326..=345) and the wand looks (WAN1..WAN3, C 435..=437,
+    // ObjIdx 417..=419).
     let unnamed: Vec<_> = ObjIdx::all().filter(|i| !reached.contains(i)).collect();
     assert_eq!(unnamed.len(), 23);
     assert_eq!(unnamed.first(), Some(&ObjIdx(326)));
@@ -110,4 +111,18 @@ fn worn_text_lists_match_the_c_row_counts() {
         SHIRT_MSGS[0],
         "I explored the Dungeons of Doom and all I got was this lousy T-shirt!"
     );
+}
+
+#[test]
+fn c_otyp_is_the_object_index_plus_18() {
+    // objects.h:86-108: slots 0 to 17 are the strange and generic objects; the
+    // startup-valkyrie trace prints name="spear" otyp=27.
+    let spear = ItemKindId::SPEAR.obj_index();
+    assert_eq!(spear.c_otyp(), 27);
+    assert_eq!(ObjIdx::from_c_otyp(27), Some(spear));
+    assert_eq!(ItemKindId::ARROW.obj_index().c_otyp(), 18);
+    assert_eq!(ObjIdx::from_c_otyp(17), None);
+    assert_eq!(ObjIdx::from_c_otyp(480).map(ObjIdx::c_otyp), Some(480));
+    assert_eq!(ObjIdx::from_c_otyp(481), None);
+    assert!(ObjIdx::all().all(|i| ObjIdx::from_c_otyp(i.c_otyp()) == Some(i)));
 }

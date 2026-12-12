@@ -4,7 +4,7 @@ use nethacked_types::ItemClass;
 
 use crate::{ItemKindId, MonsterSpeciesId, ObjIdx};
 
-/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by C index.
+/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by `ObjIdx` (C's index minus 18).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ORange {
     /// Name.

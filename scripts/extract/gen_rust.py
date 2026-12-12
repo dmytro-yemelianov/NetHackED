@@ -562,7 +562,7 @@ def obj_dir(o):
 
 
 def render_objclass(objs, arts):
-    """The 463 `objects[]` rows by C index and each item kind's row (`ItemKindId::obj_index`)."""
+    """The 463 `objects[]` rows by `ObjIdx` (C index minus 18) and each item kind's row (`ItemKindId::obj_index`)."""
     index = {o["id"]: i for i, o in enumerate(objs)}
     named = [o["id"] for o in objs if "name" in o]
     kind_rows = [index[i] for i in named] + [index[a["base"]] for a in arts]
@@ -575,9 +575,9 @@ def render_objclass(objs, arts):
                  f"unique: {b('unique')}, magic: {b('magic')}, color: {color_index(COLORS, o.get('color'), o['src'])}, "
                  f"material: Material::{camel_c(o['material'])}, prob: {o['prob']}, dir: {obj_dir(o)}, "
                  f"level: {o['oc2'] if o['class'] == 'spbook' else 0} }},\n")
-    return (HEADER + f"\n/// C `objects[]` before o_init, by C index (`ObjIdx`); the order of `objects.toml`.\n"
+    return (HEADER + f"\n/// C `objects[]` before o_init, by `ObjIdx` (C's index minus 18: slots 0 to 17 are the strange and generic\n/// objects); the order of `objects.toml`.\n"
             f"pub static OBJCLASSES: [ObjClass; {len(objs)}] = [\n{rows}];\n"
-            f"\n/// C `objects[]` index of each item kind (an artifact: its base object's).\n"
+            f"\n/// `ObjIdx` (C's `objects[]` index minus 18) of each item kind (an artifact: its base object's).\n"
             f"pub static ITEM_OBJ_INDEX: [ObjIdx; {len(kind_rows)}] = [\n"
             + "".join(f"    ObjIdx({i}),\n" for i in kind_rows) + "];\n")
 
@@ -625,7 +625,7 @@ def render_object_tables(t, objs):
     cls = lambda n: f"ItemClass::{pick(CLASS, n, 'object_tables')}"
     where = lambda k: t[k][0]["src"]
     out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::{ItemKindId, MonsterSpeciesId, ObjIdx};\n\n"
-           "/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by C index.\n"
+           "/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by `ObjIdx` (C's index minus 18).\n"
            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ORange {\n    /// Name.\n"
            "    pub name: &'static str,\n    /// Object class.\n    pub oclass: ItemClass,\n"
            "    /// First object of the range.\n    pub first: ObjIdx,\n    /// Last object of the range.\n"
