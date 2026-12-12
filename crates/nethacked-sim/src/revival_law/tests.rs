@@ -22,7 +22,7 @@ fn input<'a>(
         genocide_registry: genocide,
         player,
         branch: BranchId::DungeonsOfDoom,
-        depth: 10,
+        level_difficulty: 10,
         hero_alignment: Alignment::Neutral,
         hero_race: RaceId::Human,
         alignment_record: 0,

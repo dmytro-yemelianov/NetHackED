@@ -15,7 +15,8 @@ pub struct Session<'a> {
     pub locale: Locale,
     pub branch: BranchId,
     pub depth: usize,
-    pub hero_blind: bool, // C `Blind` as the command starts
+    pub level_difficulty: i32, // C `level_difficulty()` of the level
+    pub hero_blind: bool,      // C `Blind` as the command starts
 }
 
 pub struct SelectedObject {

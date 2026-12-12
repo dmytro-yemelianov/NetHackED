@@ -70,6 +70,14 @@ impl SimulationWorld {
     /// Whether the hero has something left to learn of the object.
     // C: objnam.c not_fully_identified
     pub fn not_fully_identified(&self, id: ItemId) -> bool {
+        let dknown = self.arena.items.get(id).is_some_and(|o| o.obj.dknown);
+        self.not_fully_identified_at(id, dknown)
+    }
+
+    /// [`Self::not_fully_identified`] of an object whose `dknown` is given:
+    /// C `xname` observes the object first and asks this after.
+    // C: objnam.c not_fully_identified
+    pub(crate) fn not_fully_identified_at(&self, id: ItemId, dknown: bool) -> bool {
         let Some(item) = self.arena.items.get(id) else {
             return false;
         };
@@ -80,7 +88,7 @@ impl SimulationWorld {
         let (otyp, obj) = (self.otyp(id), &item.obj);
         let name_known = self.obj_idx(id).is_none_or(|i| self.oc_name_known_at(i));
         let bknown = obj.bknown || otyp == Some(K::SCR_MAIL);
-        if !obj.known || !obj.dknown || !bknown || !name_known {
+        if !obj.known || !dknown || !bknown || !name_known {
             return true;
         }
         let contents = otyp.is_some_and(|k| is_container(k) || k == K::STATUE);

@@ -68,6 +68,13 @@
 //! room loot alone 79. Logs: 8 of 9 roles (not the Rogue) and combat: 1147 of
 //! 1149 fights, all by the kit: they stay on level 1, which has no room loot.
 //! Reverting u_init.rs and stairs.rs to G2 restores all 16.
+//! Arena runs were rebaselined on 2026-12-12 for the gate 1 repairs GR1-15 and
+//! GR1-16: 69 of 144 games (none of seed 1). GR1-15 alone moves 67, all by the
+//! Amulet of Dungeons level 5, which `mongets` makes with `init` true (the
+//! draws of mkobj.c:1060-1068); GR1-16 alone moves 16, all the
+//! speedrunner's, by level_difficulty with the Amulet (dungeon.c:2034, the
+//! deepest level reached). Switching both off restores all four values; logs
+//! and combat are unchanged.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -110,9 +117,9 @@ const DIRS: [Direction; 8] = [
 // M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
 const EXPECTED_RUNS: [u64; 4] = [
     799_659_270_405_855_482,
-    10_065_744_468_263_935_112,
-    7_855_315_831_093_608_059,
-    13_858_057_980_959_294_043,
+    6_570_587_561_856_726_089,
+    16_846_501_308_413_457_586,
+    1_934_983_665_362_890_501,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

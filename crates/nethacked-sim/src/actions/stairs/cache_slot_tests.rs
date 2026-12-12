@@ -1,4 +1,5 @@
 use super::*;
+use nethacked_types::Buc;
 
 /// A level the hero left comes back through `spawn_actor`/`spawn_item`, so a
 /// save taken while it is cached must not change any handle it gets, nor the

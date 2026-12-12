@@ -237,6 +237,34 @@ fn under(edit: impl FnOnce(&mut Ruleset)) -> SimulationWorld {
     SimulationWorld::new_with_character_and_ruleset(3, config, Arc::new(rules), reference)
 }
 
+/// The vanilla item `kind` under another name, as a pack's own.
+fn own_item(rules: &Ruleset, kind: K, name: &str) -> nethacked_data::ItemDef {
+    let def = rules.item_by_id(kind).expect("in vanilla").clone();
+    nethacked_data::ItemDef {
+        id: None,
+        name: name.into(),
+        ..def
+    }
+}
+
+// C: mkobj.c:842 clear_dknown, the `oc_merge` term: an object that stacks
+// looks like the others of its kind until the hero sees it.
+#[test]
+fn a_packs_own_food_is_unseen_and_its_armor_is_not() {
+    let vanilla = Ruleset::vanilla();
+    let pemmican = own_item(&vanilla, K::FOOD_RATION, "pemmican");
+    let jerkin = own_item(&vanilla, K::LEATHER_ARMOR, "quilted jerkin");
+    let (food, armor) = (pemmican.clone(), jerkin.clone());
+    let mut w = under(|rules| rules.items.extend([pemmican, jerkin]));
+    let dknown = |w: &SimulationWorld, id| w.arena.items[id].obj.dknown;
+    let ration = w.mksobj(K::FOOD_RATION, false, false);
+    assert!(!dknown(&w, ration), "as C's food");
+    let food = w.mksobj_pack(&food, false, false);
+    assert!(!dknown(&w, food));
+    let armor = w.mksobj_pack(&armor, false, false);
+    assert!(dknown(&w, armor));
+}
+
 #[test]
 fn a_pack_removes_a_type_or_moves_it_to_another_class() {
     let mut w = under(|rules| {

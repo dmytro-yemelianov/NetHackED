@@ -247,6 +247,40 @@ fn minimal_name_is_the_object_at_a_glance() {
     assert_eq!(sim.minimal_xname(newt), "corpse");
 }
 
+// C: objnam.c:1057 `bareobj = cg.zeroobj`, and no line copies `globby`, which
+// xname_flags (:783) asks for before it gives the size.
+#[test]
+fn minimal_name_of_a_glob_has_no_size() {
+    let mut sim = world();
+    let glob = known(&mut sim, K::GLOB_OF_GRAY_OOZE);
+    sim.arena.items[glob].weight = 600;
+    assert_eq!(sim.xname_observe(glob), "very large glob of gray ooze");
+    assert_eq!(sim.minimal_xname(glob), "glob of gray ooze");
+    assert_eq!(sim.simpleonames(glob), "glob of gray ooze");
+    assert_eq!(sim.ansimpleoname(glob), "a glob of gray ooze");
+    assert_eq!(sim.ysimple_name(glob), "your glob of gray ooze");
+    sim.locale = Locale::Uk;
+    let uk = sim.minimal_xname(glob);
+    sim.arena.items[glob].weight = 20;
+    assert_eq!(sim.minimal_xname(glob), uk, "one name for every size");
+}
+
+// C: objnam.c xname_flags observes the object (:628) before it asks
+// obj_is_pname (:663), which needs not_fully_identified's `dknown`.
+#[test]
+fn a_look_names_an_identified_artifact() {
+    let mut sim = world();
+    let at = ItemLocation::CarriedBy(sim.player_id);
+    let rec = create_item_record(K::ART_EXCALIBUR, at, Buc::Blessed);
+    let sword = sim.arena.spawn_item(rec);
+    sim.fully_identify_obj(sword);
+    assert_eq!(sim.xname(sword), "Excalibur");
+    sim.arena.items[sword].obj.dknown = false;
+    assert_eq!(sim.xname(sword), "Excalibur");
+    assert!(!sim.arena.items[sword].obj.dknown, "xname stores nothing");
+    assert_eq!(sim.xname_observe(sword), "Excalibur");
+}
+
 #[test]
 fn a_volley_counts_its_missiles() {
     let mut sim = world();

@@ -8,6 +8,7 @@ pub mod billing;
 pub mod bones;
 pub mod combat;
 mod corpse_revival;
+mod difficulty;
 mod discoveries;
 pub mod eat;
 pub mod end;

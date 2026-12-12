@@ -6,7 +6,7 @@ use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
-use nethacked_types::{Buc, Coord, ItemClass};
+use nethacked_types::{BranchId, Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
 pub const DEFAULT_PLAYER_CON: i32 = 10;
@@ -377,18 +377,18 @@ impl SimulationWorld {
         nethacked_data::generation::MonsterGenContext,
     ) {
         use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
-        use nethacked_types::BranchId;
         let hero_level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
+        let difficulty = self.level_difficulty(branch, depth);
         (
             nethacked_data::containers::ContainerContext {
                 hero_level,
-                level_difficulty: depth.min(u32::MAX as usize) as u32,
+                level_difficulty: difficulty as u32,
                 moves: self.scheduler.turn,
                 in_mklev,
             },
             MonsterGenContext {
                 hero_level: hero_level.min(i32::MAX as u32) as i32,
-                level_difficulty: depth.min(i32::MAX as usize) as i32,
+                level_difficulty: difficulty,
                 in_hell: branch == BranchId::Gehennom,
                 align: if branch == BranchId::GnomishMines {
                     DungeonAlign::Lawful
