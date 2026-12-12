@@ -269,6 +269,8 @@ fn a_count_is_given_by_a_draw_or_by_its_type() {
     }
     // a dagger is thrown, but no missile by its skill
     assert!(!quan("20 daggers").contains(&20));
+    // the hero's fruit without a count comes as it is made
+    assert_eq!(quan("slime mold"), [1, 2].into());
 }
 
 // C: objnam.c readobjnam, the globs
