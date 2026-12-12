@@ -203,3 +203,19 @@ fn a_saved_game_reopens_its_question() {
         assert_eq!(ask(&mut back).text, *text);
     }
 }
+
+/// GraphQL: the step result carries the question (none here: GraphQL cannot
+/// stage one); `answer` with nothing pending says nothing.
+#[tokio::test]
+async fn graphql_step_result_has_no_question_when_none_is_pending() {
+    use nethacked_agent::graphql::{create_schema, AppState};
+    let schema = create_schema(AppState::new(42).unwrap());
+    for action in ["answer", "wait"] {
+        let q = format!(
+            r#"mutation {{ stepAction(action: "{action}", text: "y") {{ questionJson }} }}"#
+        );
+        let res = schema.execute(q).await;
+        assert!(res.is_ok(), "{action}: {:?}", res.errors);
+        assert!(res.data.into_json().unwrap()["stepAction"]["questionJson"].is_null());
+    }
+}

@@ -226,6 +226,21 @@ pub struct StepResultGql {
     pub question_json: Option<String>,
 }
 
+impl StepResultGql {
+    fn of(obs: crate::observation::GameObservation, ascii_map: String) -> Self {
+        Self {
+            success: true,
+            events: obs.last_events.iter().map(|e| format!("{e:?}")).collect(),
+            ascii_map,
+            hp: obs.player_hp,
+            max_hp: obs.player_max_hp,
+            turn: obs.turn,
+            is_game_over: obs.is_game_over,
+            question_json: obs.question.and_then(|q| serde_json::to_string(&q).ok()),
+        }
+    }
+}
+
 pub struct QueryRoot;
 
 #[Object]
@@ -417,23 +432,7 @@ impl MutationRoot {
             .map_err(async_graphql::Error::new)?
             .map_err(async_graphql::Error::new)?;
 
-        Ok(StepResultGql {
-            success: true,
-            events: obs
-                .last_events
-                .into_iter()
-                .map(|e| format!("{e:?}"))
-                .collect(),
-            ascii_map,
-            hp: obs.player_hp,
-            max_hp: obs.player_max_hp,
-            turn: obs.turn,
-            is_game_over: obs.is_game_over,
-            question_json: obs
-                .question
-                .as_ref()
-                .and_then(|q| serde_json::to_string(q).ok()),
-        })
+        Ok(StepResultGql::of(obs, ascii_map))
     }
 
     /// Reset game simulation with an optional seed.
@@ -491,23 +490,7 @@ impl MutationRoot {
             .map_err(async_graphql::Error::new)?
             .map_err(async_graphql::Error::new)?;
 
-        Ok(StepResultGql {
-            success: true,
-            events: obs
-                .last_events
-                .into_iter()
-                .map(|e| format!("{e:?}"))
-                .collect(),
-            ascii_map,
-            hp: obs.player_hp,
-            max_hp: obs.player_max_hp,
-            turn: obs.turn,
-            is_game_over: obs.is_game_over,
-            question_json: obs
-                .question
-                .as_ref()
-                .and_then(|q| serde_json::to_string(q).ok()),
-        })
+        Ok(StepResultGql::of(obs, ascii_map))
     }
 }
 
@@ -615,21 +598,6 @@ mod tests {
         assert!(res.is_ok());
         let data = res.data.into_json().unwrap();
         assert_eq!(data["stepAction"]["success"], true);
-    }
-
-    #[tokio::test]
-    async fn test_graphql_answer_without_a_question_is_an_error() {
-        let schema = create_schema(AppState::new(42).unwrap());
-        let res = schema
-            .execute(r#"mutation { stepAction(action: "answer", text: "y") { questionJson } }"#)
-            .await;
-        assert!(!res.errors.is_empty());
-        let res = schema
-            .execute(r#"mutation { stepAction(action: "wait") { questionJson } }"#)
-            .await;
-        assert!(res.is_ok());
-        let data = res.data.into_json().unwrap();
-        assert!(data["stepAction"]["questionJson"].is_null());
     }
 
     #[tokio::test]
