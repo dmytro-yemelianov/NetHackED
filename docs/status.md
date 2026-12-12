@@ -41,15 +41,15 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | F1-a | sim | Sonnet | done | b5c8ac8 | the arena keeps its free slots across a save |
 | F1-b | ident | Opus | done | 7dad1cb | batch Repair; `exerper` status checks, the fumble boots, the drop line by `doname` |
 | P2 |  | orchestrator | done |  | wave 2 tasks: X2, A4 and ten Opus cards (72 C functions, 5,507 lines); review next, corrected at gate 1 |
-| X2 | sim | Sonnet | running |  | seams for wave 2; started before gate 1 closed (needs only merged code) |
+| X2 | sim | Sonnet | done | 389a718 | seams for wave 2; started before gate 1 closed (needs only merged code) |
 | F2 | names | Sonnet | done | 6082246 | callers that observe; started before gate 1 closed |
 | T-Pc | tools | Sonnet | done | 9f14399 | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
-| A4 | agent | Sonnet | todo | | pending-question wiring in every frontend, after X2's commit |
+| A4 | agent | Sonnet | running | | pending-question wiring in every frontend, after X2's commit |
 | X3 | sim | Sonnet | todo |  | batch Creation sites; after X2 |
-| K1 | stacks | Opus | todo |  | batch Stacks (K1→K2→K3); after X2 |
-| K2 | stacks | Opus | todo |  | batch Stacks |
-| K3 | stacks | Opus | todo |  | batch Stacks |
-| Q1 | wish | Opus | todo |  | batch Wish; after X2 |
+| K1 | stacks | Opus | running |  | batch Stacks (K1→K2→K3); after X2 |
+| K2 | stacks | Opus | running |  | batch Stacks |
+| K3 | stacks | Opus | running |  | batch Stacks |
+| Q1 | wish | Opus | running |  | batch Wish; after X2 |
 | Q2 | wish | Opus | todo |  | batch Wish 2; after Wish and K1's commit |
 | D1 | ident | Opus | todo |  | batch Lists (D1→D2→D3); after X2 |
 | D2 | ident | Opus | todo |  | batch Lists |
