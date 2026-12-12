@@ -1,0 +1,15 @@
+# Ukrainian looks of NetHack 5.0 tools (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. The whole name: a tool has no class word.
+bag	торба
+candelabrum	свічник
+candle	свічка
+drum	барабан
+flute	флейта
+glass orb	скляна куля
+harp	арфа
+horn	ріг
+key	ключ
+lamp	лампа
+looking glass	люстерко
+silver bell	срібний дзвіночок
+whistle	свисток

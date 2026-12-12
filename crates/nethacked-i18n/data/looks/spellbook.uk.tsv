@@ -1,0 +1,46 @@
+# Ukrainian looks of NetHack 5.0 spellbooks (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. Adjective in the feminine, agreeing with "книга". A leading ~ marks a phrase that follows the class word.
+bronze	бронзова
+checkered	шахова
+cloth	тканинна
+copper	мідна
+cyan	блакитна
+dark blue	темно-синя
+dark brown	темно-коричнева
+dark green	темно-зелена
+dog eared	~із загнутими кутами
+dull	тьмяна
+dusty	запилена
+glittering	виблискуюча
+gold	золота
+gray	сіра
+indigo	індигова
+leathery	шкіряста
+light blue	світло-синя
+light brown	світло-коричнева
+light green	світло-зелена
+magenta	малинова
+mottled	плямиста
+orange	помаранчева
+paperback	~у м'якій обкладинці
+papyrus	папірусна
+parchment	пергаментна
+pink	рожева
+plaid	картата
+plain	проста
+purple	пурпурова
+ragged	пошарпана
+red	червона
+shining	сяюча
+silver	срібна
+stained	заплямована
+tan	палева
+thick	товста
+thin	тонка
+turquoise	бірюзова
+vellum	~із велені
+velvet	оксамитова
+violet	фіолетова
+white	біла
+wrinkled	зморшкувата
+yellow	жовта

@@ -1,0 +1,28 @@
+# Ukrainian looks of NetHack 5.0 potions (OBJ_DESCR of data/nethack-5.0/objects.toml).
+# Format: english<TAB>ukrainian. Adjective in the neuter, agreeing with "зілля".
+black	чорне
+brilliant blue	яскраво-синє
+brown	коричневе
+bubbly	булькаюче
+clear	прозоре
+cloudy	мутне
+cyan	блакитне
+dark	темне
+dark green	темно-зелене
+effervescent	шипуче
+emerald	смарагдове
+fizzy	газоване
+golden	золотисте
+magenta	малинове
+milky	молочне
+murky	каламутне
+orange	помаранчеве
+pink	рожеве
+puce	бордове
+purple-red	пурпурово-червоне
+ruby	рубінове
+sky blue	небесно-синє
+smoky	димчасте
+swirly	завихрене
+white	біле
+yellow	жовте

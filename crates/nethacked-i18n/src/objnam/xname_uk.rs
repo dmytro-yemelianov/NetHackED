@@ -1,10 +1,11 @@
 //! The Ukrainian `xname` and type names: built from the same view as C's.
-//! A known type has one whole word or phrase in `t_item`; a look without a
-//! Ukrainian word shows C's (Y1 translates the looks).
+//! A known type has one whole word or phrase in `t_item`; a look has its
+//! word in `looks`, in the gender of the class word.
 
 use nethacked_types::generated::grammar::TINTXTS;
 use nethacked_types::{ItemClass, Locale};
 
+use super::looks::{look_text_uk, with_class_word};
 use super::texts::gameover_text;
 use super::view::{ObjKind, ObjView, TypeView};
 use super::xname::{holiness, obj_is_pname, tin_variety, type_names};
@@ -84,7 +85,7 @@ fn base_uk(o: &ObjView) -> String {
         return match class_word_uk(t) {
             Some(word) => word.to_string(),
             None if shield => t_item("shield", UK),
-            None => t_item(dn, UK),
+            None => look_name(t, dn, descr.is_some()),
         };
     }
     if yendor {
@@ -98,15 +99,23 @@ fn base_uk(o: &ObjView) -> String {
     }
     let word = class_word_uk(t);
     if let Some(un) = t.uname.as_deref() {
-        let word = word.map_or_else(|| t_item(dn, UK), str::to_string);
+        let word = word.map_or_else(|| look_name(t, dn, descr.is_some()), str::to_string);
         return format!("{word} під назвою {un}");
     }
     match word {
         Some(word) if t.class == ItemClass::Scroll && t.magic => {
             format!("{word} з написом {dn}")
         }
-        Some(word) => format!("{word} ({})", t_item(dn, UK)),
-        None => t_item(dn, UK),
+        Some(word) => with_class_word(t.class, word, dn),
+        None => look_name(t, dn, descr.is_some()),
+    }
+}
+
+/// A name with no class word: the look's whole name, or the type's own.
+fn look_name(t: &TypeView, dn: &str, is_look: bool) -> String {
+    match is_look {
+        true => look_text_uk(t.class, dn),
+        false => t_item(dn, UK),
     }
 }
 
@@ -181,14 +190,16 @@ pub(super) fn obj_typename_uk(t: &TypeView, samurai: bool) -> String {
         t_item(&full_name(t, actual), UK)
     } else {
         word.clone()
-            .unwrap_or_else(|| t_item(descr.unwrap_or(actual), UK))
+            .unwrap_or_else(|| look_name(t, descr.unwrap_or(actual), descr.is_some()))
     };
     let called = match t.uname.as_deref() {
         Some(un) => format!("{name} під назвою {un}"),
         None => name,
     };
     match descr {
-        Some(dn) if t.name_known || word.is_some() => format!("{called} ({})", t_item(dn, UK)),
+        Some(dn) if t.name_known || word.is_some() => {
+            format!("{called} ({})", look_text_uk(t.class, dn))
+        }
         _ => called,
     }
 }
