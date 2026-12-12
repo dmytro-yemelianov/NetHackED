@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 383 | 190 |
+| all | 5099 | 1661 | 386 | 196 |
 
 ## By area
 
@@ -17,11 +17,11 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 27 | 16 |
-| interface | 1620 | 233 | 34 | 19 |
-| items | 1303 | 541 | 191 | 102 |
+| interface | 1620 | 233 | 35 | 20 |
+| items | 1303 | 541 | 191 | 104 |
 | levelgen | 586 | 122 | 6 | 3 |
-| monsters | 462 | 184 | 22 | 11 |
-| world | 648 | 322 | 48 | 24 |
+| monsters | 462 | 184 | 23 | 12 |
+| world | 648 | 322 | 49 | 26 |
 
 ## By file
 
@@ -47,12 +47,12 @@ Referenced is not the same as ported exactly.
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 8 | 5 |
-| do_name.c | interface | 55 | 12 | 5 | 0 |
+| do_name.c | interface | 55 | 12 | 6 | 1 |
 | do_wear.c | items | 79 | 42 | 35 | 15 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
 | dokick.c | world | 22 | 15 | 1 | 1 |
-| dothrow.c | items | 39 | 21 | 15 | 9 |
+| dothrow.c | items | 39 | 21 | 15 | 10 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 112 | 12 | 1 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
@@ -111,7 +111,7 @@ Referenced is not the same as ported exactly.
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
 | questpgr.c | hero | 21 | 3 | 0 | 0 |
-| read.c | items | 62 | 39 | 11 | 7 |
+| read.c | items | 62 | 39 | 11 | 8 |
 | rect.c | levelgen | 10 | 1 | 0 | 0 |
 | region.c | world | 33 | 6 | 0 | 0 |
 | report.c | interface | 10 | 1 | 0 | 0 |
@@ -131,12 +131,12 @@ Referenced is not the same as ported exactly.
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
 | spell.c | items | 43 | 20 | 4 | 3 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
-| steal.c | monsters | 16 | 12 | 3 | 1 |
+| steal.c | monsters | 16 | 12 | 4 | 2 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
-| teleport.c | world | 37 | 23 | 7 | 2 |
+| teleport.c | world | 37 | 23 | 8 | 4 |
 | timeout.c | world | 54 | 19 | 7 | 1 |
 | topten.c | interface | 24 | 2 | 0 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
