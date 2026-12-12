@@ -31,9 +31,10 @@ test('ticked rows make the answer text, in row order, once', () => {
   assert.deepEqual(menuAnswer([]), QUIT);
 });
 
-test('a line goes as typed; a blank one quits', () => {
+test('a line goes as typed; a blank one is an empty line, not a quit', () => {
   assert.deepEqual(lineAnswer('2 blessed scrolls'), { act: 'answer', arg: '2 blessed scrolls' });
-  assert.deepEqual(lineAnswer('  '), QUIT);
+  assert.deepEqual(lineAnswer(''), { act: 'answer', arg: '' });
+  assert.deepEqual(lineAnswer('  '), { act: 'answer', arg: '  ' });
 });
 
 test('the arena answers as the Rust bots do', () => {

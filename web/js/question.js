@@ -30,10 +30,10 @@ export function menuAnswer(ticked) {
   return rows.length ? say(rows.join(' ')) : QUIT;
 }
 
-// A line typed in a text question. Escape/empty is the engine's call: the
-// line goes as it is; a blank one is a quit (nothing was wished for).
+// A line typed in a text question, as it is. A blank line is an answer (the
+// engine reads it as an empty line, C getlin), not Escape: only Escape quits.
 export function lineAnswer(line) {
-  return line.trim() === '' ? QUIT : say(line);
+  return say(line);
 }
 
 // The arena's answer (the Rust bots, bot_step.rs): yes to yes/no/quit, no to
