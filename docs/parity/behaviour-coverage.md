@@ -9,7 +9,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 16 | 94% |
 | Damage types (AD_*) | 47 | 43 | 91% |
-| Objects: wands | 25 | 14 | 56% |
+| Objects: wands | 25 | 11 | 44% |
 | Objects: potions | 26 | 6 | 23% |
 | Objects: scrolls | 23 | 3 | 13% |
 | Objects: spellbooks | 44 | 1 | 2% |
@@ -114,12 +114,12 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `WAN_LOCKING` | wand of locking | ❌ |
 | `WAN_PROBING` | wand of probing | ❌ |
 | `WAN_DIGGING` | wand of digging | ❌ |
-| `WAN_MAGIC_MISSILE` | wand of magic missile | ✅ |
+| `WAN_MAGIC_MISSILE` | wand of magic missile | ❌ |
 | `WAN_FIRE` | wand of fire | ✅ |
 | `WAN_COLD` | wand of cold | ✅ |
-| `WAN_SLEEP` | wand of sleep | ✅ |
+| `WAN_SLEEP` | wand of sleep | ❌ |
 | `WAN_DEATH` | wand of death | ✅ |
-| `WAN_LIGHTNING` | wand of lightning | ✅ |
+| `WAN_LIGHTNING` | wand of lightning | ❌ |
 
 ## Objects: potions
 
