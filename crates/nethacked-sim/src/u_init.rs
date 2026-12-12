@@ -28,7 +28,7 @@ use crate::worn::armor_mask;
 type NoCreate = [Option<K>; 4];
 
 /// C `KEEN` (spell.c): the memory of a spell learned at creation.
-const KEEN: u32 = 20_000;
+pub(crate) const KEEN: u32 = 20_000;
 
 /// The optional extras `u_init_role` may give `role`, in C's order: the
 /// chain `if (!rn2(a)) ini_inv(A); else if (!rn2(b)) ini_inv(B); ...`.
@@ -68,7 +68,7 @@ fn spell_level(def: &ItemDef) -> u32 {
 }
 
 /// The engine's spell of a spellbook, if it has one.
-fn book_spell(otyp: K) -> Option<SpellKind> {
+pub(crate) fn book_spell(otyp: K) -> Option<SpellKind> {
     match otyp {
         K::SPE_FORCE_BOLT => Some(SpellKind::ForceBolt),
         K::SPE_MAGIC_MISSILE => Some(SpellKind::MagicMissile),

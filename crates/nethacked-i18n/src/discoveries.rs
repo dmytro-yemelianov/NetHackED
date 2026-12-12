@@ -5,8 +5,11 @@
 //! name an object by its look.
 
 mod glow;
+mod potions;
+mod reading;
 
 pub use glow::{ArmorGlow, RechargeGlow};
+pub use reading::Unreadable;
 
 use nethacked_types::Locale;
 

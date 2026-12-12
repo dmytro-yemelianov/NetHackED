@@ -294,16 +294,9 @@ impl SimulationWorld {
                             text: "You feel a change coming over you... you polymorph!".into(),
                         });
                     } else if item.name.contains("acid") {
-                        nethacked_core::afflictions::cure_petrification(&mut self.hero);
-                        events.push(GameEvent::LogMessage {
-                            text:
-                                "You quaff the potion of acid. It burns, but you feel less stiff!"
-                                    .into(),
-                        });
-                    } else if !self.dopotion(&item, &mut events) {
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You quaff the {}. It tastes like water.", item.name),
-                        });
+                        self.peffect_acid(item.buc, &mut events);
+                    } else {
+                        self.dopotion(&item, &mut events);
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
@@ -340,23 +333,24 @@ impl SimulationWorld {
             let item_id = carried[idx];
             let item = self.arena.items.get(item_id).cloned();
             if let Some(item) = item {
+                if self.cannot_read_blind(&item, &mut events) {
+                    return events; // C ECMD_OK
+                }
                 if item.class == ItemClass::Scroll {
-                    nethacked_core::conducts::record_read(&mut self.conducts);
-                    self.useup(item_id); // C read.c doread
-                    let mut known = false; // C gk.known
+                    let mut known = self.doread_scroll(item_id, &item, &mut events); // C gk.known
                     if item.name.contains("teleport") {
                         if self.level.rooms.len() > 1 {
                             self.learnscroll(&item);
                             let room_idx = (self.rng.next_u32() as usize) % self.level.rooms.len();
                             let new_c = self.level.rooms[room_idx].center();
+                            let old_c = self.hero_coord();
                             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                                 p.coord = new_c;
                             }
-                            events.push(GameEvent::LogMessage { text: "You read the scroll of teleportation and vanish in a flash of light!".into() });
+                            self.materializes(old_c, new_c, &mut events);
                         }
                     } else if item.name.contains("curse") {
-                        self.scroll_uncurses_pack();
-                        events.push(GameEvent::LogMessage { text: "You feel as though someone is helping you. Your possessions are uncursed!".into() });
+                        self.seffect_remove_curse(&item, &mut events);
                     } else if item.name.contains("enchant weapon") {
                         self.seffect_enchant_weapon(&item, &mut events);
                     } else if item.name.contains("enchant armor") {
@@ -598,16 +592,13 @@ impl SimulationWorld {
                                 events.push(GameEvent::LogMessage { text: "You read the blessed scroll of genocide. A whole class of monsters is wiped out!".into() });
                             }
                         }
-                    } else {
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You read the {}. Knowledge fills your mind!", item.name),
-                        });
                     }
+                    // not modelled: the seffect_* of the other scrolls (M7)
                     self.doread_learns(&item, known);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
-                    nethacked_core::conducts::record_read(&mut self.conducts);
                     if item.name.contains("Book of the Dead") {
+                        self.deadbook_opens(item_id, &mut events);
                         let player_coord = self
                             .arena
                             .actors
@@ -635,17 +626,7 @@ impl SimulationWorld {
                             });
                         }
                     } else {
-                        let spell = if item.name.contains("force bolt") {
-                            SpellKind::ForceBolt
-                        } else {
-                            SpellKind::CureLightWounds
-                        };
-                        if !self.known_spells.iter().any(|(s, _)| *s == spell) {
-                            self.known_spells.push((spell, 20000));
-                        }
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You study the {} and memorize the spell!", item.name),
-                        });
+                        self.study_book(item_id, &mut events);
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {

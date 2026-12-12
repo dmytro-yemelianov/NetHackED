@@ -2,6 +2,8 @@
 //! `not_fully_identified`, `end.c` `really_done`'s disclosure).
 
 mod by_glow;
+mod by_quaff;
+mod by_read;
 mod by_use;
 mod by_zap;
 

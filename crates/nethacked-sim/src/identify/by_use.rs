@@ -8,6 +8,7 @@ use nethacked_data::{objclass, ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, ItemClass};
 
+use super::by_quaff::Quaffed;
 use crate::actions::equipment::resolve_item_def;
 use crate::attributes::Attr;
 use crate::end::more_experienced;
@@ -15,6 +16,11 @@ use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
+    /// The C type of a copied object.
+    pub(super) fn kind_of(&self, obj: &ItemRecord) -> Option<K> {
+        resolve_item_def(obj, &self.ruleset).and_then(|def| def.id)
+    }
+
     /// C `obj->dknown`.
     pub(crate) fn dknown(&self, id: ItemId) -> bool {
         self.arena.items.get(id).is_some_and(|i| i.obj.dknown)
@@ -107,8 +113,10 @@ impl SimulationWorld {
     /// uses the scroll up first. It's implied that its `dknown` is set.
     // C: read.c learnscroll
     pub(crate) fn learnscroll(&mut self, sobj: &ItemRecord) {
-        let otyp = resolve_item_def(sobj, &self.ruleset).and_then(|def| def.id);
-        if let Some(otyp) = otyp.filter(|_| sobj.class != ItemClass::Spellbook) {
+        if let Some(otyp) = self
+            .kind_of(sobj)
+            .filter(|_| sobj.class != ItemClass::Spellbook)
+        {
             self.learnscrolltyp(otyp);
         }
     }
@@ -122,22 +130,6 @@ impl SimulationWorld {
         }
         // not modelled: else trycall(scroll), naming the scroll (D2); the
         // gk.known of the seffect_* the engine has no effect for (M7)
-    }
-
-    /// The pack's curses lift; an object known to be cursed, and now known
-    /// not to be, gives the scroll away.
-    // C: read.c seffect_remove_curse
-    pub(crate) fn scroll_uncurses_pack(&mut self) {
-        for id in self.arena.items_carried_by(self.player_id) {
-            let Some(obj) = self.arena.items.get_mut(id) else {
-                continue;
-            };
-            let cursed = obj.buc == Buc::Cursed;
-            obj.buc = nethacked_core::buc::uncurse(obj.buc);
-            if cursed && obj.obj.bknown {
-                self.learnscrolltyp(K::SCR_REMOVE_CURSE);
-            }
-        }
     }
 
     /// An unknown scroll of charging says what it is.
@@ -158,42 +150,44 @@ impl SimulationWorld {
         true
     }
 
-    /// The potions of C `peffects` the engine ports, then what drinking them
-    /// teaches; false for any other potion. `otmp` is a copy: the engine uses
-    /// the potion up first.
+    /// `peffects`, then what drinking the potion teaches. `otmp` is a copy:
+    /// the engine uses the potion up first.
     // C: potion.c dopotion
-    pub(crate) fn dopotion(&mut self, otmp: &ItemRecord, events: &mut Vec<GameEvent>) -> bool {
-        let Some(otyp) = resolve_item_def(otmp, &self.ruleset).and_then(|def| def.id) else {
-            return false;
-        };
-        let cursed = otmp.buc == Buc::Cursed;
-        let mut potion_nothing = false;
-        // C's gp.potion_unkn of each peffect_*: how many things went unnoticed
-        let mut potion_unkn = match otyp {
-            K::POT_GAIN_ABILITY => {
-                potion_nothing = !cursed && self.fixed_abil();
-                cursed
-            }
-            K::POT_RESTORE_ABILITY => true,
-            K::POT_GAIN_LEVEL => cursed,
-            _ => false,
-        };
-        if otyp == K::POT_SPEED {
-            self.peffect_speed(otmp.buc, events);
-        } else if !potion_nothing && !self.quaff_attribute_potion(otmp, events) {
-            return false;
-        }
-        if potion_nothing {
-            potion_unkn = true;
+    pub(crate) fn dopotion(&mut self, otmp: &ItemRecord, events: &mut Vec<GameEvent>) {
+        let otyp = self.kind_of(otmp);
+        // a type of the ruleset's own has no effect
+        let quaffed = otyp.map_or(Quaffed::Nothing, |otyp| self.peffects(otyp, otmp, events));
+        if quaffed == Quaffed::Nothing {
             let text = Messages::peculiar_feeling(self.hallucination(), self.locale);
             say(events, text);
         }
-        if otmp.obj.dknown && !self.oc_name_known(otyp) && !potion_unkn {
+        let otyp = otyp.filter(|otyp| otmp.obj.dknown && !self.oc_name_known(*otyp));
+        if let Some(otyp) = otyp.filter(|_| quaffed == Quaffed::Shown) {
             self.makeknown(otyp);
             more_experienced(&mut self.progress, 0, 10);
         }
         // not modelled: else trycall(otmp), naming the potion (D2)
-        true
+    }
+
+    /// The effect of a potion, and what it shows.
+    // C: potion.c peffects
+    fn peffects(&mut self, otyp: K, otmp: &ItemRecord, events: &mut Vec<GameEvent>) -> Quaffed {
+        let cursed = otmp.buc == Buc::Cursed;
+        if otyp == K::POT_SPEED {
+            self.peffect_speed(otmp.buc, events);
+            return Quaffed::Shown;
+        }
+        if otyp == K::POT_GAIN_ABILITY && !cursed && self.fixed_abil() {
+            return Quaffed::Nothing;
+        }
+        if !self.quaff_attribute_potion(otmp, events) {
+            return self.peffects_unseen(otyp, otmp, events);
+        }
+        match otyp {
+            K::POT_RESTORE_ABILITY => Quaffed::Unknown,
+            K::POT_GAIN_ABILITY | K::POT_GAIN_LEVEL if cursed => Quaffed::Unknown,
+            _ => Quaffed::Shown,
+        }
     }
 
     /// A potion of speed: fast for a while, and a little faster for good

@@ -1144,9 +1144,9 @@ fn test_magic_spellcasting_and_mana() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let book_idx = carried.iter().position(|&id| id == spellbook).unwrap();
     let read_events = sim.step_player_action(ActionAst::Read(book_idx));
-    assert!(read_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("memorize the spell"))
-    ));
+    assert!(read_events
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with("to your repertoire, as 'b'."))));
     assert!(sim
         .known_spells
         .iter()

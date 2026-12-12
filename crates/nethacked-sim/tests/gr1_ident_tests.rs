@@ -30,6 +30,177 @@ fn gone(w: &SimulationWorld, id: ItemId) -> bool {
     w.arena.items.get(id).is_none()
 }
 
+// ---- GR1-5: an effect the engine lacks names no type ----
+
+#[test]
+fn a_scroll_without_an_effect_only_disappears() {
+    for kind in [K::SCR_IDENTIFY, K::SCR_LIGHT, K::SCR_FOOD_DETECTION] {
+        let mut w = hero();
+        let scroll = carry(&mut w, kind, Buc::Uncursed);
+        assert_eq!(read(&mut w, scroll), [DISAPPEARS], "{kind:?}");
+        assert!(gone(&w, scroll) && !w.oc_name_known(kind), "{kind:?}");
+    }
+    // a scroll that burns or disintegrates does not "disappear"
+    let mut w = hero();
+    let fire = carry(&mut w, K::SCR_FIRE, Buc::Uncursed);
+    assert_eq!(read(&mut w, fire), ["You read the scroll."]);
+}
+
+#[test]
+fn a_blank_scroll_is_seen_to_be_blank() {
+    let mut w = hero();
+    let scroll = carry(&mut w, K::SCR_BLANK_PAPER, Buc::Uncursed);
+    assert_eq!(read(&mut w, scroll), ["This scroll seems to be blank."]);
+    assert!(!gone(&w, scroll) && w.oc_name_known(K::SCR_BLANK_PAPER));
+    assert!(w.conducts.illiterate, "nothing was read");
+
+    let mut w = hero();
+    let scroll = carry(&mut w, K::SCR_BLANK_PAPER, Buc::Uncursed);
+    w.hero.afflictions.transient.blinded = 50;
+    let blind = "You don't remember there being any magic words on this scroll.";
+    assert_eq!(read(&mut w, scroll), [blind]);
+}
+
+#[test]
+fn a_confused_reader_gets_the_words_wrong() {
+    let confused = "Being confused, you mispronounce the magic words...";
+    let mut w = hero();
+    let scroll = carry(&mut w, K::SCR_IDENTIFY, Buc::Uncursed);
+    w.hero.afflictions.transient.confused = 50;
+    assert_eq!(read(&mut w, scroll), [DISAPPEARS, confused]);
+
+    let mut w = hero();
+    let scroll = carry(&mut w, K::SCR_IDENTIFY, Buc::Uncursed);
+    w.hero.afflictions.transient.confused = 50;
+    w.hero.afflictions.transient.hallucinating = 50;
+    let trippy = "Being so trippy, you screw up...";
+    assert_eq!(read(&mut w, scroll), [DISAPPEARS, trippy]);
+}
+
+#[test]
+fn a_potion_without_an_effect_says_what_c_says_of_nothing() {
+    let nothing = "You have a peculiar feeling for a moment, then it passes.";
+    let lacking = "You have a strange feeling for a moment, then it passes.";
+    let (un, cursed) = (Buc::Uncursed, Buc::Cursed);
+    // (type, its curse, the line, whether the line gives the type away)
+    let cases = [
+        (K::POT_BLINDNESS, un, nothing, false),
+        (K::POT_CONFUSION, un, nothing, false),
+        (K::POT_HALLUCINATION, un, nothing, false),
+        (K::POT_INVISIBILITY, un, nothing, false),
+        (K::POT_LEVITATION, un, nothing, false),
+        (K::POT_MONSTER_DETECTION, un, lacking, false),
+        (K::POT_OBJECT_DETECTION, un, lacking, false),
+        (K::POT_SLEEPING, un, "You yawn.", true),
+        (K::POT_PARALYSIS, un, "You stiffen momentarily.", true),
+        (K::POT_WATER, un, "This tastes like water.", true),
+        (K::POT_OIL, un, "That was smooth!", true),
+        (K::POT_OIL, cursed, "This tastes like castor oil.", true),
+        (
+            K::POT_SICKNESS,
+            un,
+            "Yecch!  This stuff tastes like poison.",
+            true,
+        ),
+        (
+            K::POT_BOOZE,
+            un,
+            "Ooph!  This tastes like liquid fire!",
+            false,
+        ),
+        (
+            K::POT_SEE_INVISIBLE,
+            un,
+            "This tastes like slime mold juice.",
+            false,
+        ),
+        (
+            K::POT_FRUIT_JUICE,
+            cursed,
+            "Yecch!  This tastes rotten.",
+            false,
+        ),
+        (
+            K::POT_ENLIGHTENMENT,
+            cursed,
+            "You have an uneasy feeling...",
+            false,
+        ),
+        (K::POT_ACID, un, "This burns like acid!", false),
+        (K::POT_ACID, cursed, "This burns a lot!", false),
+    ];
+    for (kind, buc, line, known) in cases {
+        let mut w = hero();
+        let potion = carry(&mut w, kind, buc);
+        assert_eq!(quaff(&mut w, potion), [line], "{kind:?}");
+        assert!(gone(&w, potion), "{kind:?}");
+        assert_eq!(w.oc_name_known(kind), known, "{kind:?}");
+    }
+    // C has only the effect's own line for these, and the engine no effect
+    for (kind, buc) in [(K::POT_GAIN_ENERGY, un), (K::POT_ENLIGHTENMENT, un)] {
+        let mut w = hero();
+        let potion = carry(&mut w, kind, buc);
+        assert!(quaff(&mut w, potion).is_empty(), "{kind:?}");
+        assert!(gone(&w, potion) && !w.oc_name_known(kind), "{kind:?}");
+    }
+}
+
+#[test]
+fn a_potion_that_detects_nothing_is_plainer_to_an_old_hand() {
+    // C flags.beginner: under 2000 points every strange_feeling is the same
+    for (kind, line) in [
+        (K::POT_MONSTER_DETECTION, "You feel threatened."),
+        (K::POT_OBJECT_DETECTION, "You feel a lack of something."),
+    ] {
+        let mut w = hero();
+        w.progress.urexp = 2000;
+        let potion = carry(&mut w, kind, Buc::Uncursed);
+        assert_eq!(quaff(&mut w, potion), [line]);
+        assert!(!w.oc_name_known(kind));
+    }
+}
+
+// ---- GR1-6: a blind hero reads only a scroll she has seen ----
+
+#[test]
+fn a_blind_hero_cannot_read_what_she_never_saw() {
+    for kind in [K::SCR_TELEPORTATION, K::SCR_GENOCIDE, K::SCR_CHARGING] {
+        let mut w = hero();
+        let scroll = carry(&mut w, kind, Buc::Uncursed);
+        w.arena.items[scroll].obj.dknown = false;
+        w.hero.afflictions.transient.blinded = 50;
+        let turn = w.scheduler.turn;
+        let refusal = "Being blind, you cannot read the formula on the scroll.";
+        assert_eq!(read(&mut w, scroll), [refusal], "{kind:?}");
+        assert!(!gone(&w, scroll) && w.scheduler.turn == turn);
+        assert!(!w.oc_name_known(kind) && !w.oc_encountered(kind));
+        assert!(w.conducts.illiterate);
+    }
+    // even a book she has seen
+    let mut w = hero();
+    let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Uncursed);
+    w.hero.afflictions.transient.blinded = 50;
+    let refusal = "Being blind, you cannot read the mystic runes.";
+    assert_eq!(read(&mut w, book), [refusal]);
+    assert!(w.known_spells.is_empty());
+}
+
+#[test]
+fn a_blind_hero_pronounces_the_formula_of_a_scroll_she_saw() {
+    let blind_read = |kind| {
+        let mut w = hero();
+        let scroll = carry(&mut w, kind, Buc::Uncursed);
+        w.hero.afflictions.transient.blinded = 50;
+        let lines = read(&mut w, scroll);
+        assert!(gone(&w, scroll));
+        lines
+    };
+    let gone = "As you pronounce the formula on it, the scroll disappears.";
+    assert_eq!(blind_read(K::SCR_IDENTIFY), [gone]);
+    let fire = "You pronounce the formula on the scroll.";
+    assert_eq!(blind_read(K::SCR_FIRE), [fire]);
+}
+
 // ---- GR1-7: the end of timed blindness shows the pack ----
 
 #[test]
@@ -122,6 +293,82 @@ fn enchant_weapon_and_armor_glow_by_the_look() {
     assert_eq!(lines, [DISAPPEARS.to_string(), glow]);
 }
 
+// ---- GR1-9: an uncursed remove curse touches what is in use ----
+
+#[test]
+fn an_uncursed_remove_curse_reaches_only_what_is_in_use() {
+    let helped = "You feel like someone is helping you.";
+    let setup = |kind, buc| {
+        let mut w = hero();
+        let object = carry(&mut w, kind, Buc::Cursed);
+        w.arena.items[object].obj.bknown = true;
+        let scroll = carry(&mut w, K::SCR_REMOVE_CURSE, buc);
+        (w, object, scroll)
+    };
+    let cases = [
+        (K::DAGGER, None, false, Buc::Uncursed),
+        (K::DAGGER, Some(WornMask::W_WEP), true, Buc::Uncursed),
+        // the alternate weapon counts only in two-weapon combat
+        (K::DAGGER, Some(WornMask::W_SWAPWEP), false, Buc::Uncursed),
+        // the quiver: weapons that merge, and gems with a sling in hand
+        (K::DAGGER, Some(WornMask::W_QUIVER), true, Buc::Uncursed),
+        (
+            K::LONG_SWORD,
+            Some(WornMask::W_QUIVER),
+            false,
+            Buc::Uncursed,
+        ),
+        (K::FLINT, Some(WornMask::W_QUIVER), false, Buc::Uncursed),
+        (K::LOADSTONE, None, true, Buc::Uncursed),
+        (K::DAGGER, None, true, Buc::Blessed),
+        (K::DAGGER, Some(WornMask::W_SWAPWEP), true, Buc::Blessed),
+    ];
+    for (kind, slot, lifted, buc) in cases {
+        let (mut w, object, scroll) = setup(kind, buc);
+        if let Some(slot) = slot {
+            w.setworn(Some(object), slot);
+        }
+        assert_eq!(read(&mut w, scroll), [DISAPPEARS, helped]);
+        let uncursed = w.arena.items[object].buc == Buc::Uncursed;
+        assert_eq!(uncursed, lifted, "{kind:?} {slot:?} {buc:?}");
+        // an object known to be cursed gives the scroll away
+        assert_eq!(w.oc_name_known(K::SCR_REMOVE_CURSE), lifted, "{kind:?}");
+    }
+
+    let (mut w, object, scroll) = setup(K::FLINT, Buc::Uncursed);
+    let sling = carry(&mut w, K::SLING, Buc::Uncursed);
+    w.setworn(Some(sling), WornMask::W_WEP);
+    w.setworn(Some(object), WornMask::W_QUIVER);
+    read(&mut w, scroll);
+    assert_eq!(w.arena.items[object].buc, Buc::Uncursed);
+}
+
+#[test]
+fn a_cursed_or_confused_remove_curse_lifts_nothing() {
+    let mut w = hero();
+    let sword = carry(&mut w, K::LONG_SWORD, Buc::Cursed);
+    w.arena.items[sword].obj.bknown = true;
+    w.setworn(Some(sword), WornMask::W_WEP);
+    let scroll = carry(&mut w, K::SCR_REMOVE_CURSE, Buc::Cursed);
+    let lines = read(&mut w, scroll);
+    let helped = "You feel like someone is helping you.";
+    let dust = "The scroll disintegrates.";
+    assert_eq!(lines, ["You read the scroll.", helped, dust]);
+    assert_eq!(w.arena.items[sword].buc, Buc::Cursed);
+    assert!(gone(&w, scroll) && !w.oc_name_known(K::SCR_REMOVE_CURSE));
+
+    // confused, she loses track of what is in use
+    w.hero.afflictions.transient.confused = 50;
+    let scroll = carry(&mut w, K::SCR_REMOVE_CURSE, Buc::Uncursed);
+    let lines = read(&mut w, scroll);
+    let mispronounced = "Being confused, you mispronounce the magic words...";
+    let helpless = "You feel like you need some help.";
+    assert_eq!(lines, [DISAPPEARS, mispronounced, helpless]);
+    let item = &w.arena.items[sword];
+    assert!(item.buc == Buc::Cursed && !item.obj.bknown);
+    assert!(!w.oc_name_known(K::SCR_REMOVE_CURSE));
+}
+
 // ---- GR1-10: tripping over an object shows it ----
 
 #[test]
@@ -195,4 +442,59 @@ fn an_overcharged_wand_explodes_by_its_look() {
     let boom = format!("Your {name} vibrates violently and explodes!");
     assert!(lines.contains(&boom), "{lines:?}");
     assert!(gone(&w, wand) && !w.oc_name_known(K::WAN_SLEEP));
+}
+
+// ---- GR1-12: studying a spellbook teaches its type ----
+
+#[test]
+fn studying_a_spellbook_discovers_it() {
+    let mut w = hero();
+    let begin = "You begin to memorize the runes.";
+    let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Uncursed);
+    let lines = read(&mut w, book);
+    assert_eq!(lines, [begin, "You learn the \"force bolt\" spell."]);
+    assert!(w.oc_name_known(K::SPE_FORCE_BOLT) && w.known_spells.len() == 1);
+    assert_eq!(w.doname(book), "a spellbook of force bolt");
+
+    let healing = carry(&mut w, K::SPE_HEALING, Buc::Uncursed);
+    let lines = read(&mut w, healing);
+    let added = "You add the \"healing\" spell to your repertoire, as 'b'.";
+    assert_eq!(lines, [begin, added]);
+    assert!(w.oc_name_known(K::SPE_HEALING));
+
+    // she knows it, and is told so; the type is known now
+    let lines = read(&mut w, book);
+    let known = "You know \"force bolt\" quite well already.";
+    let keener = "Your knowledge of \"force bolt\" is keener.";
+    assert_eq!(lines, [known, begin, keener]);
+    w.known_spells[0].1 = 0; // long forgotten
+    let restored = "Your knowledge of \"force bolt\" is restored.";
+    assert_eq!(read(&mut w, book), [begin, restored]);
+    assert!(w.known_spells[0].1 > 0);
+}
+
+#[test]
+fn studying_a_spellbook_exercises_wisdom() {
+    // C learn: "you're studying", and the credit of the discovery
+    for (known, exercised) in [(true, 1), (false, 2)] {
+        let mut w = hero();
+        if known {
+            w.makeknown(K::SPE_FORCE_BOLT);
+        }
+        let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Uncursed);
+        w.attach_raw(vec![18; 200]); // every rn2(19) is above her Wisdom
+        let before = w.progress.attr_exercise[Attr::Wis.index()];
+        read(&mut w, book);
+        let after = w.progress.attr_exercise[Attr::Wis.index()];
+        assert_eq!(after - before, exercised, "{known}");
+    }
+}
+
+#[test]
+fn a_blank_spellbook_teaches_no_spell() {
+    let mut w = hero();
+    let book = carry(&mut w, K::SPE_BLANK_PAPER, Buc::Uncursed);
+    assert_eq!(read(&mut w, book), ["This spellbook is all blank."]);
+    assert!(w.known_spells.is_empty() && w.oc_name_known(K::SPE_BLANK_PAPER));
+    assert!(w.conducts.illiterate);
 }
