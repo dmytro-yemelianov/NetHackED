@@ -66,7 +66,11 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | T1 | terminal | Sonnet | todo |  | batch Frontends; after A1 and A3 |
 | W1 | browser | Sonnet | todo |  | batch Frontends; after A1 and A3 |
 | Y1 | stacks | Sonnet | running |  | Ukrainian looks and kit names |
-| Z1 | sim | Sonnet | todo |  | cleanup; after gate 2 |
+| Z1 | sim | Sonnet | todo |  | cleanup, and the list of T17; after gate 2 |
+| T16 | tools | Sonnet | running |  | the shape check before every commit |
+| T17 | tools | Sonnet | running |  | finds hand-written copies of generated data; Z1 cleans, then a step of check-all |
+| T18 | tools | Sonnet | running |  | deletes the build directory of a merged lane, with checks |
+| T19 | sim | Sonnet | todo |  | `question.rs` and `actions/mod.rs` by family; after D3's merge, with Z1 |
 | Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
 | V | orchestrator |  | todo |  | release v0.7.0 |
