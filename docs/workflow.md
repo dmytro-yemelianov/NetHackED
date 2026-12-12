@@ -111,7 +111,7 @@ archive. The reasons are in
 - Full gate: CI, once per wave, on the milestone branch.
 - Models (design Part 2, owner's rule): porting C into the engine on Opus; frontends, tools and mechanical work (moving readers, fixture values, compile fixes) on Sonnet; wave chores on Haiku. Fable only for planning, or a review when the owner asks for it.
 - Frontend and test cards stage state with the `stage` text action (dev mode: `AgentSession::set_dev`, terminal `--dev` or `NETHACKED_DEV=1`, web `?dev=1`): `{"items":[{"name":"dagger","qty":3,"buc":"uncursed","spe":0,"worn":"wield|quiver|armor|ring_left|ring_right|amulet"}],"intrinsics":[{"prop":"Strangled","timeout":N}],"monsters":[{"name":"jackal","dx":3,"dy":0,"peaceful":false}],"skills":{"dagger":"Basic","slots":3},"hp":N,"level":N}`, every field optional.
-- Review: once per milestone, by a model that wrote none of the code.
+- Review: after each gate's merge, a find-then-refute Workflow reviews only that gate's diff (`git diff <milestone>-gate-<n-1>..<milestone>-gate-<n>`); confirmed findings become work at once, a step in a next-wave task or a repair task (owner, 2026-12-11). The milestone's final pass is a short whole-branch review. Reviewers wrote none of the code. Reviews run on Opus until 2026-12-18, then on Fable (owner, 2026-12-12).
 
 ## Report
 
