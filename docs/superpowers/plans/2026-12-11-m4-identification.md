@@ -124,10 +124,12 @@ One agent runs a batch: two or three tasks in a row, a commit after each. Sizes 
 | 2 | Creation sites | `sim` | X3 | – | Sonnet | after X2's commit (same lane) |
 | 2 | Invent | `invent` | V1 (481) → V2 (301) | 782 | Opus | after K1's commit |
 | 2 | Questions | `agent` | A4 | wiring | Sonnet | after X2's commit |
-| 3 | Commands | `agent` | A1 (390) → A2 (645) | 1,035 | Opus | after gate 2 |
-| 3 | Wiring 2 | `agent` | A3 | – | Sonnet | after Commands |
-| 3 | Frontends | `terminal`, `browser` | T1 · W1 | – | Sonnet | after A3 |
-| 3 | Looks, cleanup | `i18n`, `sim` | Y1 · Z1 | – | Sonnet | after gate 2; Z1 after A3 |
+| 2 | Pile order | `sim` | X4 | – | Sonnet | after X3 and K3 (finding F72) |
+| 3 | Commands | `agent` | A2 (645) → A1 (390) | 1,035 | Opus | A2 after X4; A1 after D2's commit |
+| 3 | Rows | `names` | A3 | – | Sonnet | after V1; its last step after D1 |
+| 3 | Looks | `stacks` | Y1 | – | Sonnet | after N2 |
+| 3 | Frontends | `terminal`, `browser` | T1 · W1 | – | Sonnet | after A1 and A3 |
+| 3 | Cleanup | `sim` | Z1 | – | Sonnet | after gate 2 |
 
 - **Totals:** wave 1 is 4,898 C lines, wave 2 is 5,309, wave 3 is 1,035; M4 is about 11,240 (M3: 11,164).
 - **Longest path of wave 1:** `names`, 1,447 lines in one batch; the `grammar` lane is 1,371 in two; `mkobj` is 1,420. No batch is over 1,800 lines (wave 2's longest is Stacks, 1,652). M3's lesson: a batch of about 4,300 lines took four times as long as one of about 2,000.
@@ -621,6 +623,8 @@ Scope, size and dependencies only. The orchestrator creates the worktrees `stack
 
 The full tasks are in *Wave 2 tasks* below: X2, X3, F2, A4, K1 to K3, Q1, Q2, D1 to D3, V1, V2 (72 C functions, 5,507 lines).
 
+**Wave 3's** full tasks are in *Wave 3 tasks* below (P3); the table here is their first outline.
+
 **Wave 3.**
 
 | Task | Model | Scope | Needs |
@@ -946,6 +950,95 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 - [ ] It takes no time. The split takes an id (`next_ident`), as in C, also when it is undone.
 - [ ] Tests (`adjust_tests.rs`): replay the two `#adjust` commands of `stack-merge`; one test for each of the six results; `an_undone_split_keeps_the_total`; `a_letter_set_by_hand_survives_drop_and_pickup`; `letters_survive_a_reload`.
 - [ ] No golden moves.
+
+## Wave 3 tasks
+
+P3 writes these from the C source and the merged wave 2 (2026-12-12). A task starts when the code it needs is merged, not at the gate.
+
+For every task below:
+
+- The agent crate holds what C decides in a command: which objects are offered, in which order, with which letters and texts. The engine gives every name (`doname`, `xname`, `simpleonames` of `SimulationWorld`) and every rule.
+- Texts are in `nethacked-i18n`, in both languages. The Ukrainian text of a C line is new work of the task that adds the line.
+- A command that only asks or shows takes no time and draws nothing.
+- No client prints `item.name` of an object whose type the hero does not know. `look_unknown_names.rs` walks every unknown type; a task that adds a list adds it there.
+
+### Task A2: The object menus, pick up, drop, adjust (Opus, lane `agent`, after X4)
+
+**Ports** (card and sheet each where the index has them): `query_category`, `query_objlist` (pickup.c), `allow_category`, `is_worn_by_type`, `n_or_more`, `count_buc`, `count_justpicked`, `count_categories`, `adjust_ok`, `adjust_gold_ok`.
+
+**Files:** `crates/nethacked-agent/src/menus.rs` (new), `crates/nethacked-agent/src/arms/remarm.rs`, `crates/nethacked-agent/src/arms/stacks.rs` (new), `crates/nethacked-agent/src/getobj.rs`, `crates/nethacked-agent/src/filters.rs`, `crates/nethacked-agent/src/command.rs` (the arms of its commands and `MenuItem`), `crates/nethacked-i18n/src/invent.rs`, `crates/nethacked-agent/tests/stack_commands.rs` (new).
+
+**Interfaces produced:**
+- `menus::query_category(w, ids, flags, how, title, answers)` and `menus::query_objlist(w, ids, flags, how, title, allow, answers)`: the two menus of `arms/remarm.rs`, made general, with C's flags as one small struct each. `remarm.rs` calls them and keeps only `doddoremarm`.
+- `MenuItem` gets `auto: bool` (`#[serde(default)]`): C gave the row no letter, so the window gives one. The agent fills `keys` with `a` to `z`, then `A` to `Z`, from the first row on; a frontend that pages starts again from `a` on each page, as `tty_end_menu` in win/tty/wintty.c does.
+- `Answer::MenuCounts(Vec<(usize, u32)>)`: menu picks with the count typed before each letter, 0 for all.
+
+- [ ] `query_category` (pickup.c:1226): no menu when there is one category and at most one kind of curse state; "All types"; the classes with C's letters; the rows `u`, `B`, `C`, `U`, `X` and `P` behind a blank row, in that order. `X` is "Items of unknown Bless/Curse status"; `P` names the object when there is only one.
+- [ ] `bknown` decides: `B`, `C` and `U` count and let through only objects whose state the hero knows; `bucx` in `remarm.rs` ignores it today. Gold is uncursed (`flags.goldX` is off).
+- [ ] `query_objlist` (pickup.c:1025): headings by `let_to_name`; rows in C's order (`sortloot` with its default `l`: by name for the floor, by letter for the pack); `doname_with_price`; a pile's gold gets `$` when it is the first row; a single object is taken without a menu when the caller asks for that; a count above the stack means all of it.
+- [ ] `,` (pickup.c:750-776): a pile asks "Pick up what?" and sends `PickUpSome` with indexes into `items_at_floor`; one object goes at once. With a count typed before, "Pick %d of what?" lists only stacks of at least that many and takes one. `PickUp` with the engine's own choice stays for bots. Touching a cockatrice corpse by feel (`FEEL_COCKATRICE`) shows what is here instead of the menu.
+- [ ] `d` takes a count (do.c:35, `GETOBJ_ALLOWCNT`) and sends `DropCount`.
+- [ ] `#adjust`: the handoff of V2 in `V1V2.md` is the list of steps. Refuse with `nothing_to_adjust`; choose the filter by `check_invent_gold`; ask with the count allowed; ask the second letter up to five times; `?` and `*` show `display_used_invlets`. Send `Adjust` also when the player cancels.
+- [ ] `getobj.rs` uses the engine's `compactify`; its own copy goes.
+- [ ] Filters that read what the hero knows: `throw_ok` refuses a welded weapon only when `bknown` (dothrow.c:317), `apply_ok` downplays an unknown potion and tells a touchstone or a gem by `dknown` and the known type (apply.c:4151).
+- [ ] The lift question of the engine after `,` and after a take-out needs nothing more: A4's `Command::Answer` shows it.
+- [ ] Tests (`stack_commands.rs`): `a_pile_is_asked_about_and_one_object_is_not`; `a_count_before_comma_lists_big_enough_stacks`; `picks_with_counts_split_the_stacks`; `the_menu_order_is_c_s` against the pile menus of `stack-merge` and `pickup-partial`; `unknown_curse_states_have_their_own_row`; `a_dropped_count_splits`; `adjust_asks_five_times`; `adjust_lists_the_used_letters`; `a_welded_weapon_is_offered_until_its_curse_is_known`.
+- [ ] No golden moves: bots send `PickUp`.
+
+### Task A1: Naming, discoveries and the inventory by type (Opus, lane `agent`, after A2 and D2's commit)
+
+**Ports** (card and sheet each where the index has them): `dotypeinv`, `this_type_only`, `docallcmd`, `name_ok`, `call_ok`, `name_from_player`, and the class question of `doclassdisco`.
+
+**Files:** `crates/nethacked-agent/src/arms/naming.rs` (new), `crates/nethacked-agent/src/arms/typeinv.rs` (new), `crates/nethacked-agent/src/command.rs` (the arms of its commands), `crates/nethacked-i18n/src/` (their lines), `crates/nethacked-agent/tests/naming_commands.rs` (new).
+
+- [ ] `I` (`dotypeinv`, invent.c:3827), with C's default menu style: the category menu over the pack with the prompt "What type of object do you want an inventory of?", one pick; then `query_objlist` with `this_type_only`, titled "Items known to be blessed:" and so on for the `BUCXP` rows. An empty pack: "You aren't carrying anything.". Unpaid and billed rows follow `get_unpaid_cost`. C opens the item's action menu on a pick; `// not modelled: itemactions (M8)`.
+- [ ] `C` and `#name` (do_name.c:499): the menu "What do you want to name?" with C's letters and its second keys (`i` or `y`, `o` or `n`, `f` or `,`, `d` or `\`). The rows `m` (monsters, M5) and `a` (a level's annotation, M8) are left out with `// not modelled` notes; `i` and `o` show only with a pack.
+  - `i`: `getobj("name", name_ok)`, always asked, then `do_oname_prompt`'s question or refusal, then `NameItem`.
+  - `o`: `getobj("call", call_ok)`, then `docall_prompt`'s question, then `CallType`. An object not seen yet: "You would never recognize another one.".
+  - `f`: the map position ("object on map (or '.' for one under you)"), then D2's answer or question, then `CallFloor`.
+  - `d`: D2's `callable_discoveries` as a menu, then the question, then `RenameDiscovery` with the row's `ObjIdx`.
+- [ ] `name_from_player` (do_name.c:105): an empty line or escape changes nothing and says nothing; a line of spaces clears the name.
+- [ ] `\` shows D1's `dodiscovered` as a page; with a count or through the menu request C asks for the order first: `disco_orders`, `set_discosort`. The backtick asks the class when there is more than one, then shows `doclassdisco`.
+- [ ] Tests (`naming_commands.rs`): `the_call_menu_has_c_s_rows_and_keys`; `an_empty_pack_hides_two_rows`; `a_type_called_from_the_pack_shows_its_name`; `a_space_clears_the_name_and_escape_keeps_it`; `a_discovery_is_renamed_by_its_row`; `the_floor_is_called_from_afar`; `the_inventory_by_type_filters_by_what_is_known`; the question texts of `discover-by-use` and `names-events`, whose `ask` lines leave their lists of skipped questions.
+- [ ] No golden moves.
+
+### Task A3: One source of rows for every client (Sonnet, lane `names`, after V1; the last step after D1)
+
+**Files:** `crates/nethacked-agent/src/command.rs` (`inventory`, `item_line`), `crates/nethacked-agent/src/naming.rs`, `crates/nethacked-agent/src/ending.rs`, `crates/nethacked-agent/src/graphql.rs`, `crates/nethacked-agent/src/observation.rs`, `crates/nethacked-wasm/src/lib.rs`, their tests and fixtures. Not `arms/`, `getobj.rs` or `filters.rs`: A2 works there.
+
+- [ ] `AgentSession::inventory()` builds its names with the engine's `doname` in the order of `invent()`; `item_line` goes. `ItemChoice` keeps its fields.
+- [ ] `Command::Inventory` gives the rows of `display_inventory`, with class headings, as a menu prompt that takes no pick (C `PICK_NONE`), or its one line. It stores what the hero saw.
+- [ ] The disclosure at the end (`ending.rs`) and the dump log call I2's pack identification first, as C's `done` does (end.c, `disclose`), and print the same rows.
+- [ ] GraphQL's item rows and wasm's `name` and `display_name` (`crates/nethacked-wasm/src/lib.rs:154`) carry the engine's name. The true name of an unknown type reaches no client: not in a field, not in an id. Where a client needs the kind to draw a glyph, it gets the look (`object_glyph`), not the type.
+- [ ] `naming.rs`: what only repeats the engine becomes a call; what nothing calls goes.
+- [ ] wasm's `step` takes a position, so that `call_floor` reaches a square (finding in GR1's agent list).
+- [ ] After D1: the discoveries rows reach MCP, JSON-RPC, GraphQL and wasm with their `ObjIdx`, so that `rename_discovery` can be called.
+- [ ] Tests: `look_unknown_names.rs` also walks the GraphQL rows, the wasm rows, the disclosure and the dump log; a golden JSON fixture moves only in the name fields, and each change is listed.
+
+### Task T1 · W1: The lists on screen (Sonnet, lanes `terminal` and `browser`, after A1 and A3)
+
+**Files:** `crates/nethacked-tui/src/`; `web/play/`, `web/js/`, `web/css/`.
+
+- [ ] Draw menus with headings, blank rows and `auto` letters; page a menu that is longer than the screen with C's keys (`>`, `<`, `^`, `|`) and its "(1 of 2)"; letters of `auto` rows start again on each page. A count typed before a letter goes into the pick.
+- [ ] `i`, `I`, `\`, the backtick, `C`, `#name`, `#adjust`, `,` and `d` with a count run to their end in both frontends, in both languages.
+- [ ] The help lists the keys as A0 bound them.
+- [ ] Live check in a terminal (tmux) and in a browser at 390 and 1280 pixels, with states made by `stage`: an unknown look, a known curse state, known charges, a stack, a pile of more than one page. Screenshots to the report.
+
+### Task Y1: Ukrainian words for the looks (Sonnet, lane `stacks`, after N2)
+
+**Files:** `crates/nethacked-i18n/src/` (the word tables), `crates/nethacked-i18n/tests/`.
+
+- [ ] Every look of the generated appearance table, the five kinds of class words that go with them, and the kit names of finding F30 have a Ukrainian form in the nominative and, where a line needs it, the accusative.
+- [ ] A test walks the generated tables and fails on a look or an item name without a Ukrainian word, so that a later extraction cannot add one unnoticed.
+- [ ] The gaps named in `GR1-ident-done.md`: no English verb behind a Ukrainian name (`with_verb`).
+- [ ] No English text changes; no golden moves.
+
+### Task Z1: Cleanup (Sonnet, lane `sim`, after gate 2)
+
+- [ ] Delete what nothing calls: the data crate's generator and `ItemInitProfile`, the pack key `initialization` (from `ItemDef`, the wire format, the schema and the docs; the pack parser rejects unknown keys, and there is no backward compatibility: owner answer 5), the unused lattice in `crates/nethacked-core/src/identification.rs`.
+- [ ] The leftovers of Q2 (its report, *gaps*): `nethacked_core::{parse_wish, rub_lamp, RubResult}`, the old wish and djinni texts, `normalize_wish_name` where only the stage still uses it, `UNWISHABLE`.
+- [ ] `Messages::divine_crowning` when only the owner runtime still calls it; finding F68 (`deepest_level` in `end.rs` uses the branch number).
+- [ ] No golden moves; the pack schema's tests change only where the key goes.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 

@@ -59,14 +59,14 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | V1 | invent | Opus | done | c226e6d | batch Invent (V1→V2); after K1's commit |
 | V2 | invent | Opus | done | a3ce24f | batch Invent |
 | Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
-| P3 |  | orchestrator | todo |  | wave 3 tasks, while wave 2 runs |
-| A1 | agent | Opus | todo |  | batch Commands (A1→A2); after gate 2 |
-| A2 | agent | Opus | todo |  | batch Commands |
-| A3 | agent | Sonnet | todo |  | batch Wiring 2; after Commands |
-| T1 | terminal | Sonnet | todo |  | batch Frontends; after A3 |
-| W1 | browser | Sonnet | todo |  | batch Frontends; after A3 |
-| Y1 | i18n | Sonnet | todo |  | Ukrainian looks; after gate 2 |
-| Z1 | sim | Sonnet | todo |  | cleanup; after A3 |
+| P3 |  | orchestrator | done |  | wave 3 tasks in the plan; GR2 corrects them |
+| A1 | agent | Opus | todo |  | batch Commands (A2→A1); after A2 and D2's commit |
+| A2 | agent | Opus | todo |  | batch Commands; after X4 |
+| A3 | names | Sonnet | running |  | one source of rows for every client; last step after D1 |
+| T1 | terminal | Sonnet | todo |  | batch Frontends; after A1 and A3 |
+| W1 | browser | Sonnet | todo |  | batch Frontends; after A1 and A3 |
+| Y1 | stacks | Sonnet | running |  | Ukrainian looks and kit names |
+| Z1 | sim | Sonnet | todo |  | cleanup; after gate 2 |
 | Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
 | V | orchestrator |  | todo |  | release v0.7.0 |
