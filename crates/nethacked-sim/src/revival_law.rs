@@ -21,7 +21,7 @@ pub(crate) struct RevivalInput<'a> {
     pub genocide_registry: &'a GenocideRegistry,
     pub player: ActorId,
     pub branch: BranchId,
-    pub depth: usize,
+    pub level_difficulty: u32,
     pub hero_alignment: Alignment,
     pub hero_race: RaceId,
     pub alignment_record: i32,
@@ -174,7 +174,6 @@ fn try_revive_troll(
         }
     };
     let hero_level = input.actors.get(input.player).map_or(1, |p| p.level);
-    let level_difficulty = input.depth.min(u32::MAX as usize) as u32;
     let plane = nethacked_data::monsters::MonsterSpawnContext {
         endgame_plane: (input.branch == BranchId::AstralPlane)
             .then_some(nethacked_types::EndgamePlane::Astral),
@@ -183,7 +182,7 @@ fn try_revive_troll(
         def,
         coord,
         plane,
-        (level_difficulty, hero_level),
+        (input.level_difficulty, hero_level),
         forced,
         rng,
     );

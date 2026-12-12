@@ -517,13 +517,14 @@ pub(crate) fn zap_working<'a, G: Geography>(
     rng: &mut ChaCha8Rng,
     ruleset: &Ruleset,
     locale: Locale,
-    (branch, depth): (BranchId, usize),
+    (branch, depth, level_difficulty): (BranchId, usize, i32),
 ) -> wand::WandOutcome {
     let session = Session {
         ruleset,
         locale,
         branch,
         depth,
+        level_difficulty,
         hero_blind: preflight.blind,
     };
     let mut objects = LegacyObjects {
@@ -724,6 +725,7 @@ fn zap_world(
     shown: &mut Vec<Disclosure>,
 ) -> wand::WandOutcome {
     let preflight = world_preflight(world);
+    let difficulty = world.level_difficulty(world.current_branch, world.depth);
     zap_working(
         world.player_id,
         selection,
@@ -768,7 +770,7 @@ fn zap_world(
         &mut world.rng,
         &world.ruleset,
         world.locale,
-        (world.current_branch, world.depth),
+        (world.current_branch, world.depth, difficulty),
     )
 }
 
@@ -867,8 +869,9 @@ pub(crate) fn spawn_random_at(
     let session = Session {
         ruleset: &world.ruleset,
         locale: world.locale,
-        branch: world.current_branch,
-        depth: world.depth,
+        branch,
+        depth,
+        level_difficulty: world.level_difficulty(branch, depth),
         hero_blind: world.blind(),
     };
     let objects = CreationObjects(&world.arena.items);
@@ -886,8 +889,6 @@ pub(crate) fn spawn_random_at(
     };
     wand::creation::spawn_at(
         coord,
-        branch,
-        depth,
         world.player_id,
         &objects,
         &mut actors,

@@ -221,6 +221,24 @@ pub struct StepResultGql {
     pub max_hp: u32,
     pub turn: u64,
     pub is_game_over: bool,
+    /// The question the engine waits on (JSON: text, kind, rows), if any;
+    /// answer it with the `answer` action.
+    pub question_json: Option<String>,
+}
+
+impl StepResultGql {
+    fn of(obs: crate::observation::GameObservation, ascii_map: String) -> Self {
+        Self {
+            success: true,
+            events: obs.last_events.iter().map(|e| format!("{e:?}")).collect(),
+            ascii_map,
+            hp: obs.player_hp,
+            max_hp: obs.player_max_hp,
+            turn: obs.turn,
+            is_game_over: obs.is_game_over,
+            question_json: obs.question.and_then(|q| serde_json::to_string(&q).ok()),
+        }
+    }
 }
 
 pub struct QueryRoot;
@@ -414,19 +432,7 @@ impl MutationRoot {
             .map_err(async_graphql::Error::new)?
             .map_err(async_graphql::Error::new)?;
 
-        Ok(StepResultGql {
-            success: true,
-            events: obs
-                .last_events
-                .into_iter()
-                .map(|e| format!("{e:?}"))
-                .collect(),
-            ascii_map,
-            hp: obs.player_hp,
-            max_hp: obs.player_max_hp,
-            turn: obs.turn,
-            is_game_over: obs.is_game_over,
-        })
+        Ok(StepResultGql::of(obs, ascii_map))
     }
 
     /// Reset game simulation with an optional seed.
@@ -484,19 +490,7 @@ impl MutationRoot {
             .map_err(async_graphql::Error::new)?
             .map_err(async_graphql::Error::new)?;
 
-        Ok(StepResultGql {
-            success: true,
-            events: obs
-                .last_events
-                .into_iter()
-                .map(|e| format!("{e:?}"))
-                .collect(),
-            ascii_map,
-            hp: obs.player_hp,
-            max_hp: obs.player_max_hp,
-            turn: obs.turn,
-            is_game_over: obs.is_game_over,
-        })
+        Ok(StepResultGql::of(obs, ascii_map))
     }
 }
 

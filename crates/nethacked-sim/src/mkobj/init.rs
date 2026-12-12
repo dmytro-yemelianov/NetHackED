@@ -410,7 +410,8 @@ impl SimulationWorld {
         }
         let m = self.rndmonnum(place);
         self.put_corpsenm(id, Some(m));
-        if !self.verysmall(m) && self.rn2(place.depth as u32 / 2 + 10) > 10 {
+        let difficulty = self.level_difficulty(place.branch, place.depth) as u32;
+        if !self.verysmall(m) && self.rn2(difficulty / 2 + 10) > 10 {
             let book = self.mkobj_no_novel(false, place);
             self.add_to_container(id, book);
         }

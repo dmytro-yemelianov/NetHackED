@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 fn accepted_and_rejected_rooms_consume_artifact_draw_before_continuation() {
     for tile in [Tile::Room, Tile::Stone] {
         let mut w = one_square(tile.clone());
+        w.scheduler.turn = 250;
         let sword = roll_of(&w, ItemKindId::LONG_SWORD);
         w.attach_tape(tape(&[
             ("rn2", 3, 0),
@@ -30,6 +31,7 @@ fn accepted_and_rejected_rooms_consume_artifact_draw_before_continuation() {
         assert_eq!(made.is_some(), tile == Tile::Room);
         if let Some(item) = made {
             assert_eq!(item.artifact_id.as_deref(), Some("ART_FIRE_BRAND"));
+            assert_eq!(item.obj.age, 0, "artifact.c:385: not the turn");
         }
     }
 }

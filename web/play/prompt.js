@@ -50,8 +50,18 @@ export function run(command, answers = []) {
   if (reply.Ask) return ask(command, answers, reply.Ask);
   if (reply.Saved) return saved(reply.Saved.bytes);
   if (reply.Ended) return ended(reply.Ended);
-  if (reply.Refused) state.message = pages[0] || '';
-  else showPages(pages, reply.Done.observation.is_game_over);
+  if (reply.Refused) {
+    state.message = pages[0] || '';
+    // an answer the engine refuses is not asked again at once
+    if (command === 'answer') return;
+  } else showPages(pages, reply.Done.observation.is_game_over);
+  askPending();
+}
+
+// C is blocked inside a question (yn_function, getlin, a menu): the engine
+// gives its words and kind, and the page asks it with the prompt of that kind.
+export function askPending() {
+  if (state.mode === 'play' && JSON.parse(state.session.pendingQuestionJson())) run('answer');
 }
 
 export function showPages(pages, over) {

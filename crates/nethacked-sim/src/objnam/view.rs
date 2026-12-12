@@ -32,9 +32,11 @@ impl SimulationWorld {
     /// The object as `xname` names it when the hero looks at it: `dknown`
     /// holds unless the hero is blind or hallucinates (C `observe_object`).
     /// Nothing is stored; `xname_observe` does that.
+    // C: objnam.c xname_flags (observe_object, then obj_is_pname)
     pub fn obj_view(&self, id: ItemId) -> ObjView {
         let mut view = self.obj_view_unobserved(id);
         view.dknown |= self.observes();
+        view.identified = !self.not_fully_identified_at(id, view.dknown);
         if view.typ.class == ItemClass::Armor {
             view.armor_simple = self.armor_name(id, view.dknown);
         }

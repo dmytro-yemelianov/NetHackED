@@ -47,6 +47,7 @@ const DIRECTION_ACTIONS: &[&str] = &[
 const TEXT_ACTIONS: &[&str] = &[
     "wish",
     "stage",
+    "answer",
     "engrave",
     "dip",
     "puton",
@@ -118,6 +119,12 @@ impl WasmGameSession {
         let locale = self.session.world().get_locale();
         let pages = pages_of(&reply, width as usize, locale);
         serde_json::json!({ "reply": reply, "pages": pages }).to_string()
+    }
+
+    /// The question the engine waits on, as JSON (`QuestionView`), or `null`.
+    #[wasm_bindgen(js_name = pendingQuestionJson)]
+    pub fn pending_question_json(&self) -> String {
+        serde_json::to_string(&self.session.pending_question()).unwrap_or_else(|_| "null".into())
     }
 
     /// Lines packed into top-line pages of `width`, `--More--` on all but the
@@ -232,6 +239,46 @@ mod tests {
 
     fn run(s: &mut WasmGameSession, cmd: &str, answers: &str) -> Value {
         serde_json::from_str(&s.command_json(cmd, answers, 80)).unwrap()
+    }
+
+    /// M4 A4: a staged question of each kind is asked by `command_json`, shown
+    /// by `pendingQuestionJson`, answered by `Answer` and by the `answer` text
+    /// action; the engine's words come through.
+    #[test]
+    fn a_pending_question_is_asked_and_answered_for_each_kind() {
+        let kinds = [
+            ("lift", "YesNo", r#"[{"YesNo":"y"}]"#, "y"),
+            ("wish", "Text", r#"[{"Text":"axe"}]"#, "axe"),
+            ("identify", "Menu", r#"[{"Menu":[0]}]"#, "0"),
+        ];
+        for (kind, prompt_kind, answers, text) in kinds {
+            let mut s = wizard();
+            s.session.set_dev(true);
+            let q = format!(r#"{{"question":{{"kind":"{kind}","prompt":"Staged?","items":[0]}}}}"#);
+            let r = s.step("stage", Some(q));
+            assert!(!r.contains("\"error\""), "{kind}: {r}");
+            let q: Value = serde_json::from_str(&s.pending_question_json()).unwrap();
+            assert_eq!(q["text"], "Staged?", "{kind}");
+            // another command shows the question as a refusal
+            let r = run(&mut s, "\"search\"", "[]");
+            assert_eq!(r["reply"]["Refused"]["message"], "Staged?", "{kind}");
+            let r = run(&mut s, "\"answer\"", "[]");
+            let ask = &r["reply"]["Ask"];
+            assert_eq!(ask["text"], "Staged?", "{kind}");
+            let k = &ask["kind"];
+            assert!(
+                k == prompt_kind || k.get(prompt_kind).is_some(),
+                "{kind}: {k}"
+            );
+            let r = run(&mut s, "\"answer\"", answers);
+            assert!(r["reply"].get("Done").is_some(), "{kind}: {r}");
+            let r = s.step("answer", Some(text.into()));
+            assert!(!r.contains("\"error\""), "{kind}: {r}");
+            assert!(
+                r.contains("Staged?"),
+                "{kind}: the observation carries the question"
+            );
+        }
     }
 
     #[test]

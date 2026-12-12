@@ -35,7 +35,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | G3 | mkobj | Opus | done | b7ee662 | batch Mkobj; kit and room loot (closes F25, F26); fills the `grownups` seam next |
 | Gate 1 |  |  | done | e895c61 | tag `m4-gate-1` · check-all 28/28 (2,067 tests) · CI green · goldens: all 16 moved, causes proven (I1, G3, N2) · Cw ada2628 · review GR1: 26 confirmed, 0 refuted |
 | GR1-a | ident | Opus | running |  | batch Repair; reading, potions, recharge, blindness; no line shows an unknown type's true name (GR1-5 to 12) |
-| GR1-b | grammar | Opus | running |  | batch Repair; fixed-place objects with `init`, `level_difficulty`, artifact age, glob and artifact names (GR1-2, 3, 15 to 19) |
+| GR1-b | grammar | Opus | done | ab9a495 | batch Repair; fixed-place objects with `init`, `level_difficulty`, artifact age, glob and artifact names (GR1-2, 3, 15 to 19) |
 | GR1-c | agent | Sonnet | done | 09bc7fe | look and farlook by the look, one line per throw, API texts, test gaps (GR1-1, 4, 13, 14, 21 to 26) |
 | F1 | main | Sonnet | done | 3e2939c | gate 1 joins, 13 test files, `m4_gate1.rs`; found two engine defects (next two rows) |
 | F1-a | sim | Sonnet | done | b5c8ac8 | the arena keeps its free slots across a save |
@@ -44,8 +44,9 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | X2 | sim | Sonnet | done | 389a718 | seams for wave 2; started before gate 1 closed (needs only merged code) |
 | F2 | names | Sonnet | done | 6082246 | callers that observe; started before gate 1 closed |
 | T-Pc | tools | Sonnet | done | 9f14399 | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
-| A4 | agent | Sonnet | running | | pending-question wiring in every frontend, after X2's commit |
-| X3 | sim | Sonnet | todo |  | batch Creation sites; after X2 |
+| A4 | agent | Sonnet | done | f523fd1 | pending-question wiring in every frontend, after X2's commit |
+| O5 | oracle | Sonnet | running |  | reproduce F66 and F67 (two wishes that hang C 5.0) and check NetHack's current master; for *Upstream candidates* |
+| X3 | sim | Sonnet | running |  | batch Creation sites; after X2 |
 | K1 | stacks | Opus | running |  | batch Stacks (K1→K2→K3); after X2 |
 | K2 | stacks | Opus | running |  | batch Stacks |
 | K3 | stacks | Opus | running |  | batch Stacks |

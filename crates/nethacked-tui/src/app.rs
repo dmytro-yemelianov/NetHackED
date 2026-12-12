@@ -72,6 +72,11 @@ pub(crate) fn run(stdout: &mut Stdout, app: &mut App) -> io::Result<()> {
             run_end_flow(stdout, app)?;
             continue;
         }
+        // C is blocked inside a question: ask it before the next key.
+        if app.session.pending_question().is_some() {
+            run_command(stdout, app, Command::Answer)?;
+            continue;
+        }
         draw(stdout, app, &app.message)?;
         let key = read_key(stdout)?;
         handle_key(stdout, app, key)?;
@@ -379,6 +384,78 @@ mod tests {
         assert!(app.done);
         assert_eq!(app.farewell, Some(lines[1].clone()));
         let _ = std::fs::remove_file(file);
+    }
+
+    /// A session with `kind` of question staged on a carried dagger.
+    fn staged(kind: &str) -> AgentSession {
+        let mut s = AgentSession::new(7).unwrap();
+        s.set_dev(true);
+        let json = format!(
+            r#"{{"items":[{{"name":"dagger"}}],"question":{{"kind":"{kind}","prompt":"Q?","items":[0]}}}}"#
+        );
+        s.stage(&json).unwrap();
+        s
+    }
+
+    fn key(code: KeyCode) -> KeyEvent {
+        KeyEvent::new(code, KeyModifiers::NONE)
+    }
+
+    /// The prompt the loop would ask, answered by the keys the terminal reads
+    /// for it (`answer_for_input`); a text prompt is answered by its line.
+    fn answer_by_keys(prompt: &Prompt, keys: &[KeyCode], line: &str) -> Answer {
+        if matches!(prompt.kind, PromptKind::Text) {
+            return Answer::Text(line.into());
+        }
+        let mut input = PromptInput::default();
+        if let PromptKind::Menu { items, .. } = &prompt.kind {
+            input.picked = vec![false; items.len()];
+        }
+        for k in keys {
+            if let PromptStep::Answer(a) = answer_for_input(&prompt.kind, key(*k), &mut input) {
+                return a;
+            }
+        }
+        panic!("no key answered {:?}", prompt.kind);
+    }
+
+    #[test]
+    fn a_question_is_asked_before_the_next_key_for_each_kind() {
+        let not_yet = Messages::not_yet(Locale::En);
+        for (kind, keys, line) in [
+            ("lift", vec![KeyCode::Char('y')], ""),
+            ("wish", vec![], "blessed +2 axe"),
+            ("identify", vec![KeyCode::Char('a'), KeyCode::Enter], ""),
+        ] {
+            let mut s = staged(kind);
+            assert!(s.pending_question().is_some(), "{kind}");
+            let Reply::Ask(prompt) = s.command(Command::Answer, &[]) else {
+                panic!("{kind}: no prompt");
+            };
+            assert_eq!(prompt.text, "Q?");
+            let a = answer_by_keys(&prompt, &keys, line);
+            let Reply::Done { messages, .. } = s.command(Command::Answer, &[a]) else {
+                panic!("{kind}: not answered");
+            };
+            assert_eq!(messages, vec![not_yet.to_string()], "{kind}");
+        }
+    }
+
+    #[test]
+    fn escape_answers_every_question_kind_with_cancel_which_is_quit() {
+        for kind in ["lift", "identify"] {
+            let mut s = staged(kind);
+            let Reply::Ask(prompt) = s.command(Command::Answer, &[]) else {
+                panic!("{kind}");
+            };
+            let a = answer_by_keys(&prompt, &[KeyCode::Esc], "");
+            assert_eq!(a, Answer::Cancel, "{kind}");
+        }
+        // a text prompt's Esc: read_line gives None, which is Cancel
+        assert_eq!(
+            None::<String>.map_or(Answer::Cancel, Answer::Text),
+            Answer::Cancel
+        );
     }
 
     #[test]

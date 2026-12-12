@@ -139,3 +139,16 @@ fn a_stack_split_takes_its_id_from_next_ident() {
         assert_eq!(w.arena.items[stack].obj.o_id, stack_id);
     }
 }
+
+// C: artifact.c:385 artifact_exists (`otmp->age = 0`): the turn its power may
+// be invoked again, not the turn it was made
+#[test]
+fn an_artifact_is_born_at_age_zero() {
+    let mut w = SimulationWorld::new_with_seed(1);
+    w.scheduler.turn = 250;
+    let sword = w.mksobj(K::LONG_SWORD, false, false);
+    assert_eq!(w.arena.items[sword].obj.age, 250);
+    let excalibur = w.mksobj(K::ART_EXCALIBUR, false, false);
+    assert!(w.arena.items[excalibur].artifact_id.is_some());
+    assert_eq!(w.arena.items[excalibur].obj.age, 0);
+}
