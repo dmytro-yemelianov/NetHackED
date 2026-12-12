@@ -9,10 +9,10 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | Task | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
 | P | orchestrator | Opus | done |  | feat/m4 cut (e7c84d6); plan reviewed (50 confirmed, revised 32f866b); owner answers A–D bb82876; worktrees |
-| T-P | tools | Sonnet | todo |  | planning tools for M4; blocks nothing; merged before gate 0 |
-| X0 | sim | Sonnet | todo |  | batch Seams (X0→X1); extraction |
-| X1 | sim | Sonnet | todo |  | batch Seams; state, accessors, actions, seams |
-| O4 | oracle | Sonnet | todo |  | batch Oracle; kit and traces |
+| T-P | tools | Sonnet | running |  | planning tools for M4; blocks nothing; merged before gate 0 |
+| X0 | sim | Sonnet | running |  | batch Seams (X0→X1); extraction |
+| X1 | sim | Sonnet | running |  | batch Seams; state, accessors, actions, seams |
+| O4 | oracle | Sonnet | running |  | batch Oracle; kit and traces |
 | Gate 0 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR0 |
 | A0 | agent | Sonnet | todo |  | batch Wiring; after gate 0 |
 | I1 | ident | Opus | todo |  | batch Ident (I1→I2→I3); shuffled appearances |
