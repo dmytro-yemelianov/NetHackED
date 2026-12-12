@@ -594,6 +594,12 @@ F1 runs after gate 1's merges. It ports nothing.
 
 - [ ] Point the old `otense`, `yname2` and `yobjnam2` in `i18n/src/weapons/objnam.rs` at E1's and E3's functions.
 - [ ] Turn on every test ignored with the reason `grammar`. Each must pass.
+- [ ] Join the seams that two lanes left open:
+  - the name view's `lit` reads X1c's `obj.lamplit`, and the `names-pack` test no longer sets it by hand;
+  - one copy of `not_fully_identified` stays (I2's), and N1's private copy goes;
+  - I1's `init_objects` calls G2's `setgemprobs(None)` in the gem class's turn (o_init.c:188) and `init_oclass_probs` near its end (o_init.c:227);
+  - I2's `discover_kit_object` runs for each kit object that G3 makes;
+  - the zap of a wand of nothing reads X1b's `wand_oc_dir`, and one of the two `wand_is_nodir` stays.
 - [ ] Fix the tests that fail only because a name changed. A test of a mechanic gets `discover_all()`. A test of naming, identification or generation, and a trace replay, is never given it: report it as failing.
 - [ ] Cross-lane tests (`m4_gate1.rs`):
   - `xname_observe_of_an_unseen_object_marks_it_seen`, and the `&self` `xname` stores nothing;

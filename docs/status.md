@@ -15,7 +15,8 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
 | T14 | oracle | Sonnet | done | 232c48f | kit logs `end_menu` prompts as `ask <prompt>`; 10 menu traces re-recorded, others byte-identical; the commit also carried a re-recorded `die-jackal-dywypi` (the agent restored the old one only in its worktree), which broke `ending_api` and CI on 255cc76 and 5d05947: the old trace is restored on feat/m4 |
 | X0b | sim | Sonnet | done | 1210d37 | `object_tables::GROWNUPS`, 67 rows in C order; only red test is the T14 trace; the Mkobj agent fills G1's seam with it after its report, before gate 1 |
-| X1b | sim | Sonnet | running | | GR0 repair: `pmnames` and shirt/apron text tables, `Adjust` count, `CallFloor` position, wand of nothing readers, ObjIdx docs, expression map (R1–R3, R7–R10) |
+| X1b | sim | Sonnet | done | fe4f101 | GR0 repair: `pmnames` and shirt/apron text tables, `Adjust` count, `CallFloor` position, wand of nothing readers, ObjIdx docs, expression map (R1–R3, R7–R10); check-all green, no golden moved |
+| X1c | sim | Sonnet | running | | `obj.lamplit`: lamps and candles were born lit (Mkobj report, gap 1) |
 | O4b | oracle | Sonnet | done | 78eacd0 | GR0 repair: complete pack lines, more `makesingular` rows, wish probe, last step mark, `NETHACK_SRC` (R11–R15); check-all green |
 | T-Pb | tools | Sonnet | done | eb801d8 | `call_clusters` reads Ports lines (slice cap 8 / 489), per-plan exclusions, page text derived, spec cluster table rewritten (9 M4 clusters, 3,627 lines), T15; merged |
 | Gate 0 | | | done | aec16e9 | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI 48949063758 green · tag m4-gate-0 · review GR0: 21 confirmed, 4 refuted, repairs running |
@@ -27,11 +28,11 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | N2 | names | Opus | done | b5b9f55 | batch Names; doname, garment names, old copies; check-all 23/24 (the base failure); closing its seams on merged Forms and X1b |
 | E1 | grammar | Opus | done | 187dffa | batch Grammar (E1→E2); articles and verbs |
 | E2 | grammar | Opus | done | 93a94e2 | batch Grammar; plurals and singulars |
-| N3 | grammar | Opus | done | c7b89ca | batch Forms (N3→E3); after Grammar and N1's commit |
+| N3 | grammar | Opus | done | c7b89ca | batch Forms (N3→E3); after Grammar and N1's commit; check-all green |
 | E3 | grammar | Opus | done | 77ac05c | batch Forms; object forms |
 | G1 | mkobj | Opus | done | a3321f8 | batch Mkobj (G1→G2→G3); mksobj |
 | G2 | mkobj | Opus | done | bf73b29 | batch Mkobj; mkobj, containers |
-| G3 | mkobj | Opus | running |  | batch Mkobj; kit and room loot (closes F25, F26) |
+| G3 | mkobj | Opus | done | b7ee662 | batch Mkobj; kit and room loot (closes F25, F26); fills the `grownups` seam next |
 | Gate 1 |  |  | todo |  | merge · regen · F1 · goldens · check-all · Cw · CI · review GR1 · P2 |
 | F1 | main | Sonnet | todo |  | gate 1 fixtures and cross-lane tests |
 | P2 |  | orchestrator | done |  | wave 2 tasks: X2, A4 and ten Opus cards (72 C functions, 5,507 lines); review next, corrected at gate 1 |
