@@ -238,7 +238,10 @@ impl SimulationWorld {
         }
         let mut item_map = std::collections::HashMap::new();
         let mut spawned = Vec::with_capacity(stored.items.len());
-        for (old, it) in stored.items {
+        // oldest first, so that each pile and pack keeps its order
+        let mut stored_items = stored.items;
+        stored_items.sort_by_key(|(_, it)| it.link);
+        for (old, it) in stored_items {
             let new = self.arena.spawn_item(it);
             item_map.insert(old, new);
             spawned.push(new);

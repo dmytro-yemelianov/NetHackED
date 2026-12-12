@@ -37,13 +37,18 @@ impl SimulationWorld {
     /// The class symbol and colour of the top object of every floor pile.
     // C: display.c map_object
     pub fn floor_object_glyphs(&self) -> HashMap<Coord, (char, u8)> {
-        self.arena
-            .items
-            .values()
-            .filter_map(|item| match item.location {
-                ItemLocation::Floor(c) => Some((c, self.object_glyph(item))),
-                _ => None,
-            })
+        // the top one of a pile: the highest chain number, the later slot
+        // among equals
+        let mut tops: HashMap<Coord, (u64, &ItemRecord)> = HashMap::new();
+        for item in self.arena.items.values() {
+            if let ItemLocation::Floor(c) = item.location {
+                if tops.get(&c).is_none_or(|(link, _)| item.link >= *link) {
+                    tops.insert(c, (item.link, item));
+                }
+            }
+        }
+        tops.into_iter()
+            .map(|(c, (_, item))| (c, self.object_glyph(item)))
             .collect()
     }
 

@@ -28,11 +28,11 @@ impl SimulationWorld {
     /// there; an `amount` of 0 is drawn for the level.
     // C: mkobj.c mkgold
     pub fn mkgold(&mut self, amount: u32, at: Coord) -> ItemId {
-        let here = ItemLocation::Floor(at);
         // C: invent.c g_at
-        let mut floor = self.arena.items.iter();
-        let gold = floor.find(|(_, i)| i.class == ItemClass::Coin && i.location == here);
-        let gold = gold.map(|(id, _)| id);
+        let pile = self.arena.items_at_floor(at);
+        let gold = pile
+            .into_iter()
+            .find(|id| self.arena.items[*id].class == ItemClass::Coin);
         let amount = if amount == 0 {
             let depth = level_depth(self.current_branch, self.depth);
             let mul = self.rnd(30 / (12 - depth).max(2) as u32);

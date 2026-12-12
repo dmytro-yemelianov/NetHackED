@@ -270,6 +270,7 @@ pub fn initial_wand_charges(id: ItemKindId) -> i8 {
 pub fn create_item_record(id: ItemKindId, location: ItemLocation, buc: Buc) -> ItemRecord {
     let arch = get_item_archetype(id);
     ItemRecord {
+        link: 0,
         definition: Some(nethacked_types::ItemDefinition::Vanilla(
             id.c_name().to_owned(),
         )),

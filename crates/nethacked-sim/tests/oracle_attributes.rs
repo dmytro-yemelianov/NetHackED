@@ -40,6 +40,7 @@ fn world(t: &Trace, potion: &str, buc: Buc) -> (SimulationWorld, usize) {
     w.arena.actors.get_mut(pid).unwrap().coord = HERE;
     oracle::hero_from_header(&mut w, t);
     let id = w.arena.spawn_item(ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,

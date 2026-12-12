@@ -125,10 +125,14 @@ const DIRS: [Direction; 8] = [
 ];
 
 // M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
+// M4 X4: seeds 2 and 3 move with the order of a pile. `,` takes the top
+// object of equal rank, and the top one is the newest (mkobj.c place_object):
+// of two corpses it took the one in the higher arena slot, which a reused
+// slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
     8_452_354_198_332_427_955,
-    9_810_070_965_391_185_639,
-    1_548_250_663_353_579_777,
+    3_691_814_958_019_227_919,
+    14_847_400_184_432_999_150,
     3_908_659_952_941_613_529,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus

@@ -40,7 +40,7 @@ impl SimulationWorld {
     }
 
     /// `,` with the picks of a menu: each is an index into the pile (the order
-    /// of `items_at_floor`) and a count, 0 for all of it. A menu gives each
+    /// of `items_at_floor`: the top object is 0) and a count, 0 for all of it. A menu gives each
     /// object once, and nothing that is not there: an index out of range
     /// refuses the list.
     // C: hack.c dopickup; pickup.c query_objlist

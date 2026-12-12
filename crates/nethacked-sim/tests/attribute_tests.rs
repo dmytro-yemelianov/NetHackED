@@ -24,6 +24,7 @@ fn world() -> SimulationWorld {
 
 fn item(name: &str, class: ItemClass, weight: u32, location: ItemLocation) -> ItemRecord {
     ItemRecord {
+        link: 0,
         definition: None,
         saved_monster_traits: None,
         artifact_id: None,

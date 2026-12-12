@@ -414,3 +414,28 @@ fn look_here_speaks_the_locale() {
     ];
     assert_eq!(lines, uk);
 }
+
+// The top object of a pile (C pager.c look_at_object, invent.c look_here) is
+// the newest one, also when a freed slot gave it a lower place in the arena.
+#[test]
+fn a_look_names_the_top_object() {
+    let mut w = lit_room();
+    for c in [EAST, HERO] {
+        put_items(&mut w, I::DAGGER, c, 1);
+        put_items(&mut w, I::POT_WATER, c, 1);
+        let dagger = w.arena.items_at_floor(c)[1];
+        w.arena.destroy_item(dagger);
+        // the arrow takes the freed slot, so it comes before the potion there
+        put_items(&mut w, I::ARROW, c, 1);
+    }
+    let mut s = session(w);
+    let seen = s.farlook(EAST);
+    assert!(seen.contains("arrow"), "{seen}");
+    assert!(!seen.contains("potion"), "{seen}");
+    // the list of `:` runs from the top
+    let lines = s.look_here();
+    assert!(
+        lines[1].contains("arrow") && lines[2].contains("potion"),
+        "{lines:?}"
+    );
+}
