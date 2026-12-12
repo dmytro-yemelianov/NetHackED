@@ -8,8 +8,9 @@ export function pickRow(rows, letter) {
   return rows.find((r) => r.letter === letter) ?? rows[0];
 }
 
-// The `index` an inventory action sends for the selected row.
+// The `index` an inventory action sends for the selected row; none for the
+// purse (`$`), which is a row of the list and no object an action takes.
 export function actionIndex(rows, letter) {
   const row = pickRow(rows, letter);
-  return row === undefined ? null : String(row.index);
+  return row === undefined || row.index == null ? null : String(row.index);
 }

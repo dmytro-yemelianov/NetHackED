@@ -67,6 +67,23 @@
     .c-water { color: #4a7dff; }
     .c-hl { color: #fff; }
     .c-bad { color: #ff5555; }
+    /* Touch controls of a menu window (touch.js). */
+    #touch {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+      display: flex; flex-direction: column; gap: 0.3rem;
+      padding: 0.4rem 0.4rem max(0.4rem, env(safe-area-inset-bottom));
+      background: rgba(5, 7, 10, 0.95); border-top: 1px solid #596273;
+    }
+    #touch[hidden], #touch [hidden] { display: none; }
+    /* a desktop with a mouse and a keyboard has no use for them */
+    @media (hover: hover) and (pointer: fine) and (min-width: 701px) { #touch { display: none; } }
+    .touch-keys, .touch-pad { display: flex; gap: 0.3rem; }
+    #touch button {
+      flex: 1; min-height: 2.75rem; min-width: 0; padding: 0;
+      font: 1rem ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      color: #c0c0c0; background: #151a22; border: 1px solid #596273; border-radius: 4px;
+    }
+    #touch button:active { color: #fff; border-color: #fff; }
     .project-links {
       position: fixed;
       top: max(0.5rem, env(safe-area-inset-top));

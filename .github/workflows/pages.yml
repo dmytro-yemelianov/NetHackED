@@ -31,6 +31,8 @@ jobs:
         run: node --test web/js/toml-lite.test.mjs web/play/prompt.test.mjs web/js/inv-select.test.mjs web/js/page-tables.test.mjs
       - name: Build site
         run: scripts/build-web.sh --release
+      - name: Page flows over the real engine
+        run: node --test web/play/flows.en.test.mjs web/play/flows.uk.test.mjs
       - name: Check bundled pack index
         run: |
           python3 -c "import json;d=json.load(open('web/packs/index.json'));assert d and all(e['hash'].startswith('sha256:') for e in d), d"

@@ -4,6 +4,7 @@ import { COLS, ROWS, STR, ROLES, ROLE } from './strings.js';
 import { esc, pad } from './util.js';
 import { menuLines, menuHeadings } from './prompt.js';
 import { saves } from './saves.js';
+import { touchSync } from './touch.js';
 
 // C colour index (include/color.h CLR_*) to the CSS class .k<n>; remembered
 // cells are dimmed, the hero is bold, the getpos cursor is reversed.
@@ -76,7 +77,9 @@ export function draw() {
     const win = state.overlay || menuLines();
     if (win) {
       // Right-aligned overlay window, like NetHack's menus.
-      const width = Math.min(COLS, Math.max(...win.map((l) => l.length)) + 2);
+      // A window that reaches the status lines takes the whole screen (C clears it).
+      const full = win.length > 21;
+      const width = full ? COLS : Math.min(COLS, Math.max(...win.map((l) => l.length)) + 2);
       const left = COLS - width;
       menuHeadings().forEach((i) => headings.set(i + 1, left));
       win.slice(0, 22).forEach((l, i) => {
@@ -97,6 +100,7 @@ export function draw() {
     })
     .join('\n');
   fit();
+  touchSync();
 }
 
 export function pickScreen() {

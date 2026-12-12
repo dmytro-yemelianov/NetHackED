@@ -25,7 +25,7 @@ globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.location = { search: '' };
 
 const { state } = await import('./state.js');
-const { promptKey, menuLines, menuHeadings, run, askPending } = await import('./prompt.js');
+const { promptKey, run, askPending } = await import('./prompt.js');
 const { cursorStart } = await import('./cursor.js');
 
 const blank = () => Array.from({ length: 21 }, () => Array.from({ length: 80 }, () => [' ', 'Blank', 0]));
@@ -45,33 +45,6 @@ function session(over = {}) {
     ...over,
   };
 }
-const menuPending = (n, mode = 'One') => {
-  const items = Array.from({ length: n }, (_, i) => ({ keys: [String.fromCharCode(97 + (i % 26))], text: `skill ${i}` }));
-  state.mode = 'prompt';
-  state.pending = { kind: 'Menu', prompt: { text: 'Pick a skill', kind: { Menu: { items, mode } } }, picked: new Set(), page: 0 };
-  return items;
-};
-
-test('a menu longer than a window is paged and every row is reachable', () => {
-  menuPending(25);
-  const first = menuLines();
-  assert.equal(first.length, 22);
-  assert.equal(first.at(-1), '(1 of 2)');
-  promptKey('>');
-  const second = menuLines();
-  assert.ok(second.some((l) => l.includes('skill 24')));
-  assert.equal(second.at(-1), '(2 of 2)');
-  assert.equal(menuHeadings()[0], 0);
-  promptKey('<');
-  assert.equal(menuLines().at(-1), '(1 of 2)');
-});
-
-test('a menu that fits has one page and no footer', () => {
-  menuPending(20);
-  assert.equal(menuLines().length, 22);
-  assert.ok(!menuLines().some((l) => l.startsWith('(')));
-});
-
 test('a long prompt shows its earlier line behind --More--, then the whole question', () => {
   const text = 'You only have 5 and can only throw one at a time.  What do you want to throw? [be or ?*]';
   state.session = session({ command_json: () => JSON.stringify({ reply: { Ask: { text, kind: { Item: { candidates: [], all: [] } } } }, pages: [] }) });
@@ -85,7 +58,7 @@ test('the item count is capped at LARGEST_INT and echoed as Count: N', () => {
   const s = session();
   state.session = s;
   state.mode = 'prompt';
-  state.pending = { command: 'wield', answers: [], kind: 'Item', prompt: { text: 'What do you want to wield? [b or ?*]', kind: { Item: { candidates: [], all: [] } } }, count: '', picked: new Set(), page: 0 };
+  state.pending = { command: 'wield', answers: [], kind: 'Item', prompt: { text: 'What do you want to wield? [b or ?*]', kind: { Item: { candidates: [], all: [] } } }, count: '' };
   for (let i = 0; i < 11; i++) promptKey('9');
   assert.equal(state.pending.count, '32767');
   assert.equal(state.message, 'Count: 32767');
@@ -99,27 +72,12 @@ test('the getpos cursor starts on a hidden hero at the engine position', () => {
   assert.deepEqual(state.cursor, { x: 12, y: 7 });
 });
 
-test('a class symbol ticks every row of its group in a pick-any menu', () => {
-  const items = [
-    { keys: [], text: 'Weapons' },
-    { keys: ['a', ')'], text: 'a dagger' },
-    { keys: ['b', ')'], text: 'a sword' },
-    { keys: ['c', '['], text: 'a cloak' },
-  ];
-  state.mode = 'prompt';
-  state.pending = { kind: 'Menu', prompt: { text: 'Drop what?', kind: { Menu: { items, mode: 'Any' } } }, picked: new Set(), page: 0 };
-  promptKey(')');
-  assert.deepEqual([...state.pending.picked].sort(), [1, 2]);
-  promptKey(')');
-  assert.deepEqual([...state.pending.picked], []);
-});
-
 test('yes/no lowercases the key unless the choices have a capital', () => {
   const s = session();
   state.session = s;
   const ask = (choices) => {
     state.mode = 'prompt';
-    state.pending = { command: 'p', answers: [], kind: 'YesNo', prompt: { text: 'q', kind: { YesNo: { choices } } }, picked: new Set(), page: 0 };
+    state.pending = { command: 'p', answers: [], kind: 'YesNo', prompt: { text: 'q', kind: { YesNo: { choices } } } };
   };
   ask('rl');
   promptKey('R');
@@ -138,7 +96,6 @@ test('yes/no lowercases the key unless the choices have a capital', () => {
 const QUESTIONS = {
   yesno: { text: 'Continue?', kind: { YesNo: { choices: 'ynq' } } },
   text: { text: 'For what do you wish?', kind: 'Text' },
-  menu: { text: 'Identify what?', kind: { Menu: { items: [{ keys: ['a'], text: 'a dagger' }, { keys: ['b'], text: 'a ring' }], mode: 'Any' } } },
 };
 function questionSession(prompt) {
   return session({
@@ -184,8 +141,6 @@ test('the question is answered with its kind of answer and Escape cancels', () =
   assert.deepEqual(answerOf('yesno', ['Escape']).answers, ['Cancel']);
   assert.deepEqual(answerOf('text', [...'axe', 'Enter']).answers, [{ Text: 'axe' }]);
   assert.deepEqual(answerOf('text', ['Escape']).answers, ['Cancel']);
-  assert.deepEqual(answerOf('menu', ['b', 'Enter']).answers, [{ Menu: [1] }]);
-  assert.deepEqual(answerOf('menu', ['Escape']).answers, ['Cancel']);
   assert.equal(state.mode, 'play');
 });
 
@@ -195,4 +150,31 @@ test('a restored game with a pending question asks it at once', () => {
   askPending();
   assert.equal(state.mode, 'prompt');
   assert.equal(s.sent.at(-1).cmd, 'answer');
+});
+
+test('a yes/no with no choices is answered by any key, its case kept, and draws no []', () => {
+  const ask = { text: 'Adjust letter to what?', kind: { YesNo: { choices: '' } } };
+  const s = session({ command_json: (c, answers) => (s.sent.push(JSON.parse(answers)), JSON.stringify({ reply: { Ask: ask }, pages: [] })) });
+  state.session = s;
+  run('adjust');
+  assert.equal(state.message, 'Adjust letter to what? ');
+  assert.ok(!state.message.includes('['));
+  promptKey('Q');
+  assert.deepEqual(s.sent.at(-1), [{ YesNo: 'Q' }]);
+});
+
+test('a text prompt sends its line as typed, untrimmed, and an empty line too', () => {
+  const s = session();
+  state.session = s;
+  const ask = () => {
+    state.mode = 'prompt';
+    state.pending = { command: 'name', answers: [], kind: 'Text', text: '', prompt: { text: 'Name it:', kind: 'Text' } };
+  };
+  ask();
+  for (const k of ' ab ') promptKey(k);
+  promptKey('Enter');
+  assert.deepEqual(s.sent.at(-1), [{ Text: ' ab ' }]);
+  ask();
+  promptKey('Enter');
+  assert.deepEqual(s.sent.at(-1), [{ Text: '' }]);
 });
