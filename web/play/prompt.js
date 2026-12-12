@@ -11,7 +11,15 @@ import { addRecord, setEndContext } from './records.js';
 // A key's command from the engine's table (C `parse`: count digits too).
 export const commandOf = (key) => JSON.parse(wasm.commandForKey(key));
 const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
-export const arrowKey = (k) => ARROWS[k] || k;
+// An arrow is a move on the map, in a direction and in a position prompt only.
+// A menu, a text line, an any-key or a letter prompt ignores it (the tty reads
+// an arrow there as ESC first, never as a letter): it stays 'Arrow...' and the
+// page drops it.
+export function arrowKey(k) {
+  if (!ARROWS[k]) return k;
+  const p = state.mode === 'prompt' && state.pending;
+  return !p || p.kind === 'Direction' || p.kind === 'Position' ? ARROWS[k] : k;
+}
 
 // A key as C shows it: ^P for a control key, M-p for a meta key.
 export function keyLabel(k) {

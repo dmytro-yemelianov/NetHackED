@@ -25,7 +25,7 @@ globalThis.localStorage = { getItem: () => null, setItem() {} };
 globalThis.location = { search: '' };
 
 const { state } = await import('./state.js');
-const { promptKey, run, askPending } = await import('./prompt.js');
+const { promptKey, run, askPending, arrowKey } = await import('./prompt.js');
 const { cursorStart } = await import('./cursor.js');
 
 const blank = () => Array.from({ length: 21 }, () => Array.from({ length: 80 }, () => [' ', 'Blank', 0]));
@@ -178,3 +178,28 @@ test('a text prompt sends its line as typed, untrimmed, and an empty line too', 
   promptKey('Enter');
   assert.deepEqual(s.sent.at(-1), [{ Text: '' }]);
 });
+
+// GR3-13: an arrow is a move on the map (and in a direction or position
+// prompt); in a menu, a text line, an any-key or a letter prompt it is ignored.
+test('an arrow key is a move only on the map, in a direction and in a position prompt', () => {
+  const asking = (kind, extra = {}) => {
+    state.mode = 'prompt';
+    state.pending = { kind, text: '', ...extra };
+  };
+  state.mode = 'play';
+  state.pending = null;
+  assert.equal(arrowKey('ArrowDown'), 'j');
+  assert.equal(arrowKey('x'), 'x');
+  asking('Direction');
+  assert.equal(arrowKey('ArrowLeft'), 'h');
+  asking('Position');
+  assert.equal(arrowKey('ArrowUp'), 'k');
+  for (const [kind, extra] of [['Menu', {}], ['Text', {}], ['Text', { ext: true }], ['Item', {}], ['YesNo', {}], ['Page', {}]]) {
+    asking(kind, extra);
+    for (const a of ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight']) {
+      assert.equal(arrowKey(a), a, `${kind} ignores ${a}`);
+    }
+  }
+  state.mode = 'play';
+});
+
