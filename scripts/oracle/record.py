@@ -30,7 +30,7 @@ OPTIONS = ("pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,"
            "!timed_delay,!tutorial,number_pad:0,toptenwin")
 META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
-        "until": "", "lua": ""}
+        "until": "", "lua": "", "cap": "200"}
 # the steps of newgame() whose draws a trace keeps; any other step keeps one
 # `draws <n>` line, so a startup trace stays small
 KEEP_STEPS = {"init_objects", "u_init_inventory_attrs",
@@ -249,20 +249,20 @@ def build_trace(trace, name, meta, lines):
         end = read_probe(ends[-1])
         header += [f"# end-{k}: {end[k]}" for k in STATE]
     out = collapse_steps([body_line(ln) for ln in body])
-    return cap_trace(header, out)
+    return cap_trace(header, out, int(meta["cap"]) * 1024)
 
 
-def cap_trace(header, body):
+def cap_trace(header, body, cap=CAP):
     text = "\n".join(header + body) + "\n"
     full = len(text.encode())
-    if full <= CAP:
+    if full <= cap:
         return text
     header = header + [f"# truncated: the full trace was {full} bytes; "
-                       f"this file keeps the first {CAP // 1024} KB"]
+                       f"this file keeps the first {cap // 1024} KB"]
     size, kept = len(("\n".join(header) + "\n").encode()), []
     for ln in body:
         size += len(ln.encode()) + 1
-        if size > CAP:
+        if size > cap:
             break
         kept.append(ln)
     return "\n".join(header + kept) + "\n"

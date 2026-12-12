@@ -1,0 +1,12 @@
+; mkobj-random: 300 random-class objects per run. One turn passes before
+; logging, so may_generate_eroded is true (mkobj.c:180): moves >= 2.
+@runs 3
+@timeout 120
+@cap 640
+setup
+key s
+probe
+log on
+run mkobj-random-dump
+log off
+probe
