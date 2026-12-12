@@ -263,7 +263,10 @@ fn evaporated_gauntlets_of_dexterity_take_their_bonus() {
         let mut t = w.clone();
         t.rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed);
         let events = t.step_player_action(ActionAst::Read(index(&t, scroll)));
-        if lines(&events).iter().any(|l| l.ends_with("evaporates!")) {
+        if lines(&events)
+            .iter()
+            .any(|l| l.ends_with(", then evaporates."))
+        {
             assert!(t.arena.items.get(gloves).is_none());
             assert_eq!(t.progress.abon[Attr::Dex.index()], 0);
             evaporated = true;

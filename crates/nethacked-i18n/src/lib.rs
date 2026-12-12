@@ -16,6 +16,7 @@ mod weapon_prompts;
 mod weapons;
 mod worn_menus;
 
+pub use discoveries::{ArmorGlow, RechargeGlow};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

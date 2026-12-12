@@ -140,20 +140,6 @@ impl SimulationWorld {
         }
     }
 
-    /// `chwepon`'s discovery: the hero sees a weapon of known enchantment
-    /// `oldspe` glow. A scroll that lowers it must be known to be cursed.
-    // C: wield.c chwepon
-    pub(crate) fn chwepon_learns(&mut self, otmp: &ItemRecord, uwep: ItemId, oldspe: i8) {
-        let Some(weapon) = self.arena.items.get(uwep) else {
-            return; // it evaporated
-        };
-        let lowered = weapon.enchantment < oldspe;
-        let amount = weapon.enchantment != oldspe;
-        if !self.blind() && weapon.obj.known && amount && (!lowered || otmp.obj.bknown) {
-            self.makeknown(K::SCR_ENCHANT_WEAPON);
-        }
-    }
-
     /// An unknown scroll of charging says what it is.
     // C: read.c seffect_charging
     pub(crate) fn charging_scroll_shown(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {

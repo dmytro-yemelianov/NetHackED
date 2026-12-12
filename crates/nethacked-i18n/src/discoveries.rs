@@ -1,7 +1,12 @@
 //! The texts of identification (C `invent.c` `identify_pack`), of the potions
 //! that teach themselves (`potion.c` `dopotion`, `speed_up`) and of the
 //! discoveries lists (C `o_init.c` `dodiscovered`, `doclassdisco`; D1): the
-//! `ident` lane's.
+//! `ident` lane's. Its parts: reading, drinking, the glows and the lines that
+//! name an object by its look.
+
+mod glow;
+
+pub use glow::{ArmorGlow, RechargeGlow};
 
 use nethacked_types::Locale;
 

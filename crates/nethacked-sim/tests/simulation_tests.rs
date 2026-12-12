@@ -1533,9 +1533,9 @@ fn test_scroll_of_enchant_weapon() {
     let scroll_idx = carried.iter().position(|&id| id == scroll).unwrap();
 
     let events = sim.step_player_action(ActionAst::Read(scroll_idx));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("silvery aura"))));
+    assert!(events.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text.starts_with("Your long sword glow"))
+    ));
     assert_eq!(sim.arena.items.get(sword).unwrap().enchantment, 2);
 }
 
@@ -1573,7 +1573,7 @@ fn test_scroll_of_enchant_armor() {
 
     let events = sim.step_player_action(ActionAst::Read(scroll_idx));
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("protective silver sheen"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("glows silver for a "))
     ));
     let enchanted_armor = sim
         .arena
@@ -2129,7 +2129,7 @@ fn test_scroll_of_charging_and_explosion() {
     let events = sim.step_player_action(ActionAst::Read(s_idx));
     assert!(events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Recharged to ("))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains(" wand glows "))));
     let w_after = sim.arena.items.get(wand).unwrap();
     assert!((4..=8).contains(&w_after.enchantment));
     assert_eq!(w_after.recharged, 1);
@@ -2171,7 +2171,7 @@ fn test_scroll_of_charging_and_explosion() {
     let s2_idx = carried2.iter().position(|&id| id == scroll2).unwrap();
 
     let explode_events = sim.step_player_action(ActionAst::Read(s2_idx));
-    assert!(explode_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("explodes in a blast of shards"))));
+    assert!(explode_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" vibrates violently and explodes!"))));
     assert!(sim.arena.items.get(wand).is_none());
 }
 
