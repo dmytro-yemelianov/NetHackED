@@ -1,7 +1,7 @@
 # Status
 
-**M3 — Equipment** is running. Updated: 2026-12-11.
-Latest release: v0.5.1. Branch `feat/m3`.
+**M3 — Equipment** is done (v0.6.0). Updated: 2026-12-12.
+Latest release: v0.6.0. Branch `feat/m3`; next `feat/m4`.
 Design: [m3 design](superpowers/specs/2026-12-11-m3-equipment-design.md).
 Plan: [m3 plan](superpowers/plans/2026-12-11-m3-equipment.md).
 Reports: `~/.cache/nethacked-m3/reports/`.
