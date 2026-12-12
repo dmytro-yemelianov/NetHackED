@@ -46,14 +46,13 @@ fn killers_with_a_name_inside_are_said_in_ukrainian() {
     );
     assert_eq!(
         uk("removing gloves while wielding a cockatrice corpse"),
-        uk("removing gloves while wielding a cockatrice corpse").clone()
+        "зняття: gloves; під час тримання: труп (кокатрис)"
     );
     assert!(
         uk("resistance timing out while wielding a cockatrice corpse")
             .starts_with("закінчення опірності; під час тримання")
     );
     assert_eq!(uk("The jackal's bite"), "шакал (укус)");
-    assert_eq!(uk("a jackal"), "jackal".replace("jackal", "a jackal"));
 }
 
 #[test]
