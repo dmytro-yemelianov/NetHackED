@@ -100,6 +100,9 @@ archive. The reasons are in
 ## Checks
 
 - `scripts/check-all.sh` is the local check: every CI step, in CI's order. A batch is not done until it passes.
+- Before the merges of a gate, run `python3 scripts/plan/lane_collisions.py <milestone>-gate-<n-1> lane/<a> lane/<b> ...` (every lane of the wave). It lists the `// C: <file>.c <function>` markers and the method or function names that two lanes added since their merge base, the same name added twice on one lane, and the files that conflict in a trial merge of each pair (`git merge-tree`; nothing is checked out). Exit 1 means work done twice: settle which copy stays, and tell the lane, before the merge.
+- At a gate the parity tables are not edited by hand: run `python3 scripts/plan/apply_rows.py --check <report> <report> ...` on the wave's reports (earlier first: a later report wins for a row), then without `--check`. It writes the status, the evidence and the note of each row, prints each change old -> new, never lowers a `✅ PRESENT` row without `lower:` in the line, and refuses (with `<report>:<line>`) a line it cannot read or a row it cannot find, writing nothing. The Haiku step Cw is left with what a tool cannot write: notes that fit no row line, closed findings and the commit.
+- `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since <time>` splits each worker's wall time; a gap of more than 10 minutes that no background command or test run of the agent explains is `idle` (a sleeping machine, a dropped network), and `active` is wall minus idle. Plan from `active`. Its first `.rs` edit counts edits through Bash too.
 - After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
 - A commit of documents only: run `scripts/check-docs.sh` first. A plan edit makes `call-clusters.md` stale (`python3 scripts/plan/call_clusters.py` rebuilds it).
 - A merge into the milestone branch outside a gate needs the same proof as a gate: `cargo test --workspace` on the merged tree, and a watched CI run on the pushed commit, before any lane starts from it. A worker's green `check-all.sh` counts only when its worktree is clean (`git status --short` is empty) at the commit it reports.
@@ -124,7 +127,9 @@ slice: <id>    result: done | blocked | stopped
 branch: <branch>
 commits: <sha> <subject>            (one per line)
 tests: <command> -> <passed>/<failed>
-rows: <table file> "<row's first cell>" -> done | 🟡 <note>
+rows: (one line per row, never wrapped; or `rows: none`)
+  - <table file> "<row's first cell>" -> done | 🟡 | lower: 🟡 | <note> | <evidence>
+findings: <ids this batch closes, or none>
 gaps: <what stays 🟡, one line each>
 strings: <user-visible text a frontend still needs from the engine>
 blocked: <what and why, or none>

@@ -84,3 +84,41 @@ What these say:
 - The disk had filled to 98% (about 121 GB of `target/` across worktrees). sccache, a lighter dev profile (`Cargo.toml` `[profile.dev]`) and deleting a lane's `target/` after its merge brought the main `target/` from 46 GB to 6.7 GB.
 
 Gate 2 full check (`scripts/check-all.sh`, 23 steps, warm sccache at 33% hits, nothing else building): 217 s. The cold run beside a batch build at gate 1 took about 45 min.
+
+## Idle time and first edits (2026-12-12, wave 0 to gate 1)
+
+Generated with `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since 2026-12-12T07:00`. `idle` is a gap of more than 10 minutes with no activity that a background command or a test run of the agent's own explains; `active` is wall minus idle; the first `.rs` edit counts edits through Bash and leaves idle out.
+
+| Agent | Model | Wall min | Idle min | Active min | First `.rs` edit min | Whole-workspace test runs |
+|---|---|---:|---:|---:|---:|---:|
+| Oracle O4 (M4 Oracle batch, Sonnet) | sonnet | 23.6 | 0.0 | 23.6 | 4.9 | 0 |
+| Sim X0,X1 (M4 Seams batch, Sonnet) | sonnet | 25.2 | 0.0 | 25.2 | 3.2 | 0 |
+| Tools T-P (M4 planning tools, Sonnet) | sonnet | 31.2 | 22.6 | 8.7 | - | 0 |
+| Oracle T14: kit logs menu prompts (Sonnet) | sonnet | 10.4 | 0.0 | 10.4 | - | 2 |
+| M4 batch Names N1,N2 | opus | 389.9 | 292.2 | 97.7 | 6.5 | 2 |
+| M4 batch Ident I1,I2,I3 | opus | 398.4 | 244.9 | 153.5 | 7.6 | 5 |
+| M4 batch Grammar E1,E2 | opus | 275.1 | 244.5 | 30.6 | 9.3 | 3 |
+| M4 batch Mkobj G1,G2,G3 | opus | 398.4 | 290.2 | 108.2 | 21.2 | 4 |
+| Agent A0 wiring (M4 Wiring batch, Sonnet) | sonnet | 266.6 | 246.9 | 19.7 | 0.7 | 0 |
+| Sim X0b: extract grownups table (Sonnet) | sonnet | 158.8 | 147.8 | 11.1 | 0.4 | 1 |
+| M4 batch Forms N3,E3 | opus | 88.7 | 35.5 | 53.2 | 3.0 | 0 |
+| Oracle O4b: gate 0 repair (Sonnet) | sonnet | 69.7 | 50.6 | 19.1 | 5.2 | 0 |
+| Sim X1b: gate 0 repair (Sonnet) | sonnet | 93.6 | 0.0 | 93.6 | 0.7 | 5 |
+| Tools T-Pb: gate 0 repair (Sonnet) | sonnet | 6.8 | 0.0 | 6.8 | 3.4 | 0 |
+| Sim X1c: lamplit object field (Sonnet) | sonnet | 25.7 | 0.0 | 25.7 | 1.0 | 0 |
+| F1 gate 1 fixtures (Sonnet) | sonnet | 28.6 | 0.0 | 28.6 | 0.4 | 6 |
+| Cw parity rows for gate 1 (Haiku) | haiku | 5.6 | 0.0 | 5.6 | 4.3 | 0 |
+| Arena slot order survives a save (Sonnet) | sonnet | 18.0 | 0.0 | 18.0 | 0.9 | 4 |
+| M4 repair Exercise and drop line | opus | 14.8 | 0.0 | 14.8 | 1.3 | 3 |
+| Tools T-Pc: gate utilities (Sonnet) | sonnet | 8.7 | 0.0 | 8.7 | 1.0 | 1 |
+| Names F2: callers that observe (Sonnet) | sonnet | 7.1 | 0.0 | 7.1 | 2.9 | 0 |
+| Sim X2: wave 2 seams (Sonnet) | sonnet | 3.8 | 0.0 | 3.8 | 0.9 | 0 |
+
+Total wall 2349 min, idle 1575 min (67%), active 773 min over 22 agents.
+
+What this says:
+- Two thirds of the wall time was a sleeping machine or a dropped network (six agents lost 148 to 292 min each); the active time is 773 min, not 2,349.
+- With idle out, `other` falls from 63% of the wall time to 3%; the model (341 min), full checks and crate tests are the largest parts of the active time.
+- The first `.rs` edit comes at 1 to 9 min for all but Mkobj (21 min); before, it showed `None` for nearly every agent because the edits went through Bash.
+- A finished background command arrives as a queued command, not as a user message; the old reader missed it, so those waits fell into `other`.
+- Plan wall time from the active column, not the wall column.

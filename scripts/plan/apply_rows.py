@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Apply the `rows:` sections of worker reports to the parity tables in docs/parity/.
+
+  apply_rows.py <report>... [--check] [--parity DIR]
+
+A report's `rows:` section is the line `rows:` (or `rows: none`) followed by one
+line per row, nothing else, no wrapping (the form is in scripts/plan/brief.py,
+section Report):
+
+  - <table file> "<row's first cell>" -> done | <note> | <evidence>
+  - <table file> "<row's first cell>" -> 🟡 | <note> | <evidence>
+  - <table file> "<row's first cell>" -> lower: 🟡 | <note> | <evidence>
+
+<table file> is `objects-dungeon.md` or `docs/parity/objects-dungeon.md`. The status
+cell becomes `✅ PRESENT` for `done` and `🟡 PARTIAL` for `🟡`; the note goes into
+the table's last column and the evidence into its `Evidence` column, each replacing
+the old cell. A row at `✅ PRESENT` is never lowered unless the line says `lower:`:
+a `🟡` line for it is printed as `kept` and changes nothing. Reports are read in the
+order given and the state is kept in memory, so a later report wins over an earlier
+one for the same row.
+
+Every line is checked before anything is written. A line it cannot parse, a table
+file it does not know, a row it cannot find (or finds twice), or a table without
+Status and Evidence columns is printed as `<report>:<line>: <reason>` and nothing
+is written. Each change is printed `file:line "row": field: old -> new`.
+
+--check prints the same and writes nothing. Exit codes: 0 applied (or nothing to do);
+1 a line was refused, or, with --check, a change is pending; 2 usage.
+Deterministic. Standard library only.
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+LINE_RE = re.compile(r'^- (?P<file>\S+) "(?P<row>.+)" -> (?P<status>lower: 🟡|done|🟡) \| (?P<note>[^|]*?) \| (?P<ev>[^|]*?)\s*$')
+HEAD_RE = re.compile(r"^(?:#+\s*|\*\*)?rows:(?:\*\*)?\s*(?P<rest>.*)$")
+STATUS = {"done": "✅ PRESENT", "🟡": "🟡 PARTIAL", "lower: 🟡": "🟡 PARTIAL"}
+PIPE = re.compile(r"(?<!\\)\|")
+
+
+def sections(path):
+    """[(line_no, text)] of the row lines of every `rows:` section, and [(line_no, reason)] of bad lines."""
+    rows, bad = [], []
+    lines = path.read_text(encoding="utf-8").splitlines()
+    fence = False
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("```"):
+            fence = not fence
+        m = HEAD_RE.match(line.strip())
+        i += 1
+        if not m or (line.startswith(" ") and not fence):
+            continue
+        rest = m.group("rest").strip()
+        if rest and rest != "none":
+            bad.append((i, f"text after `rows:`: put each row on its own `- ` line (or write `rows: none`)"))
+            continue
+        while i < len(lines) and lines[i].strip():
+            nxt = lines[i]
+            i += 1
+            if nxt.startswith("- "):
+                rows.append((i, nxt))
+            elif nxt[:1] in (" ", "\t"):
+                bad.append((i, "a row continues on a second line: one line per row"))
+            else:
+                bad.append((i, "cannot parse: a line of the `rows:` section is not a `- ` row line (end the section with a blank line)"))
+    return rows, bad
+
+
+def parse(line):
+    m = LINE_RE.match(line)
+    if not m:
+        if re.match(r'^- \S+ ".+" -> ', line):
+            return None, "status must be `done`, `🟡` or `lower: 🟡`, then ` | <note> | <evidence>` (no `|` inside a field)"
+        return None, 'cannot parse; the form is `- <table file> "<row\'s first cell>" -> done | 🟡 | lower: 🟡 | <note> | <evidence>`'
+    d = m.groupdict()
+    if not d["note"].strip() or not d["ev"].strip():
+        return None, "note and evidence must not be empty"
+    name = d["file"][len("docs/parity/"):] if d["file"].startswith("docs/parity/") else d["file"]
+    if not re.fullmatch(r"[\w-]+\.md", name):
+        return None, f"`{d['file']}` is not a parity table file"
+    d["file"] = name
+    return d, None
+
+
+class Table:
+    """One parity file: its lines, and the rows found by first cell."""
+
+    def __init__(self, path):
+        self.path = path
+        self.lines = path.read_text(encoding="utf-8").split("\n")
+        self.rows = {}  # first cell -> [(line index, status col, evidence col, note col)]
+        head = None
+        for i, line in enumerate(self.lines):
+            if not line.startswith("|"):
+                head = None
+                continue
+            cells = [c.strip() for c in PIPE.split(line.strip().strip("|"))]
+            low = [c.lower() for c in cells]
+            if head is None and any("status" in c for c in low) and not set("".join(cells)) <= set("-: "):
+                st = next(k for k, c in enumerate(low) if "status" in c)
+                ev = next((k for k, c in enumerate(low) if "evidence" in c), None)
+                head = (len(cells), st, ev, len(cells) - 1)
+                continue
+            if head is None or set("".join(cells)) <= set("-: "):
+                continue
+            if len(cells) == head[0]:
+                self.rows.setdefault(cells[0], []).append((i, *head[1:]))
+
+    def spans(self, i):
+        line, out, start = self.lines[i], [], None
+        marks = [m.start() for m in PIPE.finditer(line)]
+        return [(a + 1, b) for a, b in zip(marks, marks[1:])]
+
+    def cell(self, i, col):
+        a, b = self.spans(i)[col]
+        return self.lines[i][a:b].strip()
+
+    def set_cell(self, i, col, text):
+        a, b = self.spans(i)[col]
+        self.lines[i] = self.lines[i][:a] + " " + text + " " + self.lines[i][b:]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("reports", nargs="+")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--parity", default=str(REPO / "docs" / "parity"))
+    a = ap.parse_args()
+    pdir = Path(a.parity)
+    tables, errors, changes, kept, seen = {}, [], [], [], 0
+
+    for rp in a.reports:
+        rpath = Path(rp).expanduser()
+        if not rpath.is_file():
+            print(f"apply_rows.py: no report {rp}", file=sys.stderr)
+            sys.exit(2)
+        rows, bad = sections(rpath)
+        errors += [f"{rpath.name}:{n}: {why}" for n, why in bad]
+        for n, text in rows:
+            where = f"{rpath.name}:{n}"
+            d, why = parse(text)
+            if why:
+                errors.append(f"{where}: {why}")
+                continue
+            tpath = pdir / d["file"]
+            if not tpath.is_file():
+                errors.append(f"{where}: no table file {tpath}")
+                continue
+            t = tables.setdefault(d["file"], Table(tpath))
+            hits = t.rows.get(d["row"], [])
+            if not hits:
+                errors.append(f'{where}: no row "{d["row"]}" in {d["file"]}')
+                continue
+            if len(hits) > 1:
+                errors.append(f'{where}: row "{d["row"]}" is in {d["file"]} {len(hits)} times (lines '
+                              + ", ".join(str(h[0] + 1) for h in hits) + ")")
+                continue
+            i, st, ev, note = hits[0]
+            if ev is None or ev == note:
+                errors.append(f"{where}: {d['file']} has no separate Evidence column before the last column")
+                continue
+            seen += 1
+            old = t.cell(i, st)
+            new = STATUS[d["status"]]
+            if old.startswith("✅") and new.startswith("🟡") and not d["status"].startswith("lower:"):
+                kept.append(f'{where}: kept {d["file"]}:{i + 1} "{d["row"]}" at {old} (the line says 🟡 without `lower:`)')
+                continue
+            for field, col, value in (("status", st, new), ("evidence", ev, d["ev"].strip()), ("note", note, d["note"].strip())):
+                before = t.cell(i, col)
+                if before != value:
+                    changes.append(f'{d["file"]}:{i + 1} "{d["row"]}": {field}: {before} -> {value}   [{where}]')
+                    t.set_cell(i, col, value)
+
+    if errors:
+        for e in errors:
+            print(e, file=sys.stderr)
+        print(f"apply_rows.py: {len(errors)} line(s) refused; nothing written", file=sys.stderr)
+        sys.exit(1)
+    for c in changes:
+        print(c)
+    for k in kept:
+        print(k)
+    print(f"apply_rows: {seen} row line(s), {len(changes)} field change(s), {len(kept)} kept")
+    if a.check:
+        sys.exit(1 if changes else 0)
+    for name, t in sorted(tables.items()):
+        text = "\n".join(t.lines)
+        if text != t.path.read_text(encoding="utf-8"):
+            t.path.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

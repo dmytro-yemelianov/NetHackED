@@ -941,9 +941,9 @@ Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends 
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
-The orchestrator gives you the wave's `rows:` lines.
+The orchestrator gives you the wave's reports, earliest first.
 
-- [ ] **Step 1.** Apply them to `docs/parity/*.md`; change only status cells and notes, and keep evidence columns to code names. Write a status cell exactly as `✅ PRESENT` or `🟡 PARTIAL`. A row is `✅ PRESENT` when the engine reports it done and, for a row a player sees, both frontends report it done.
+- [ ] **Step 1.** Run `python3 scripts/plan/apply_rows.py <reports>` (first with `--check`). It applies the status, evidence and note of every `rows:` line and prints each change; do not edit a status cell by hand. If it refuses a line, report the line it names and stop; do not repair the report. By hand only what a `rows:` line cannot carry: a row's note a worker put in `gaps:` and the closed findings in `docs/findings.md`. A row is `✅ PRESENT` when the engine reports it done and, for a row a player sees, both frontends report it done.
 - [ ] **Step 2.** Regenerate: `python3 scripts/extract/c_logic.py --join`, `python3 scripts/parity-summary.py`, `python3 scripts/behaviour-coverage.py`, `python3 scripts/plan/call_clusters.py`.
 - [ ] **Step 3.** `git add docs/parity data/nethack-5.0/logic-index.json`.
 - [ ] **Step 4.** Each of those four with `--check`, and `bash scripts/check-doc-links.sh`, pass.
