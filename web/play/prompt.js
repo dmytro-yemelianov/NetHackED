@@ -182,8 +182,15 @@ export function promptKey(key) {
   if (kind === 'Direction') return dirKey(key);
   if (kind === 'Position') return positionKey(key);
   if (kind === 'Menu') return menuKey(key, prompt.kind.Menu);
-  if (kind === 'YesNo') return key.length === 1 && prompt.kind.YesNo.choices.includes(key) ? answer({ YesNo: key }) : undefined;
+  if (kind === 'YesNo') return yesNoKey(key, prompt.kind.YesNo.choices);
   return textKey(key, (text) => answer({ Text: text }));
+}
+
+// As the tty: the key is lower-cased unless the choices carry a capital.
+function yesNoKey(key, choices) {
+  if (key.length !== 1) return undefined;
+  const c = /[A-Z]/.test(choices) ? key : key.toLowerCase();
+  return choices.includes(c) ? answer({ YesNo: c }) : undefined;
 }
 
 function positionKey(key) {
@@ -206,6 +213,13 @@ function menuKey(key, menu) {
     return undefined;
   }
   if (menu.mode === 'Any' && key === 'Enter') return answer({ Menu: [...p.picked].sort((a, b) => a - b) });
+  // C checks group accelerators first: a class symbol ticks every row carrying it.
+  if (menu.mode === 'Any' && key.length === 1 && menu.items.some((it) => it.keys.slice(1).includes(key))) {
+    menu.items.forEach((it, j) => {
+      if (it.keys.slice(1).includes(key) && !p.picked.delete(j)) p.picked.add(j);
+    });
+    return undefined;
+  }
   const i = key.length === 1 ? menu.items.findIndex((it) => it.keys.includes(key)) : -1;
   if (i < 0) return undefined;
   if (menu.mode !== 'Any') return answer({ Menu: [i] });

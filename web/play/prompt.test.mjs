@@ -98,3 +98,37 @@ test('the getpos cursor starts on a hidden hero at the engine position', () => {
   cursorStart();
   assert.deepEqual(state.cursor, { x: 12, y: 7 });
 });
+
+test('a class symbol ticks every row of its group in a pick-any menu', () => {
+  const items = [
+    { keys: [], text: 'Weapons' },
+    { keys: ['a', ')'], text: 'a dagger' },
+    { keys: ['b', ')'], text: 'a sword' },
+    { keys: ['c', '['], text: 'a cloak' },
+  ];
+  state.mode = 'prompt';
+  state.pending = { kind: 'Menu', prompt: { text: 'Drop what?', kind: { Menu: { items, mode: 'Any' } } }, picked: new Set(), page: 0 };
+  promptKey(')');
+  assert.deepEqual([...state.pending.picked].sort(), [1, 2]);
+  promptKey(')');
+  assert.deepEqual([...state.pending.picked], []);
+});
+
+test('yes/no lowercases the key unless the choices have a capital', () => {
+  const s = session();
+  state.session = s;
+  const ask = (choices) => {
+    state.mode = 'prompt';
+    state.pending = { command: 'p', answers: [], kind: 'YesNo', prompt: { text: 'q', kind: { YesNo: { choices } } }, picked: new Set(), page: 0 };
+  };
+  ask('rl');
+  promptKey('R');
+  assert.deepEqual(s.sent.at(-1), [{ YesNo: 'r' }]);
+  ask('yNa');
+  promptKey('N');
+  assert.deepEqual(s.sent.at(-1), [{ YesNo: 'N' }]);
+  const n = s.sent.length;
+  ask('yNa');
+  promptKey('n');
+  assert.equal(s.sent.length, n);
+});
