@@ -8,6 +8,11 @@ use nethacked_data::{ItemDef, ItemKindId, WandDir};
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
+    /// C `objects[otyp].oc_dir == NODIR` of this game (`wand_oc_dir`).
+    pub fn wand_is_nodir(&self, def: &ItemDef) -> bool {
+        self.wand_oc_dir(def) == Some(WandDir::NoDir)
+    }
+
     /// C `objects[def.otyp].oc_dir` of this game: the wand of nothing's
     /// direction is drawn per game (o_init.c:234, `wan_nothing_dir()`), every
     /// other type has its generated one (`ItemDef.wand_dir`).

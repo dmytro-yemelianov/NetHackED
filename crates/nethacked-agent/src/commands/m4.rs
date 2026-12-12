@@ -56,13 +56,7 @@ pub(super) fn parse_m4_action(n: &str, name: &str, args: &ActionArgs) -> Result<
             }
         }
         // C: do_name.c namefloorobj
-        "call_floor" => ActionAst::CallFloor {
-            name: text.into(),
-            at: match args.target {
-                Some((x, y)) => Some(Coord::new(x, y).ok_or("call_floor: target off the map")?),
-                None => None,
-            },
-        },
+        "call_floor" => call_floor(text, args)?,
         // C: o_init.c rename_disco
         "rename_discovery" => {
             let (obj, name) = index_then(n, args, text)?;
@@ -73,19 +67,7 @@ pub(super) fn parse_m4_action(n: &str, name: &str, args: &ActionArgs) -> Result<
             }
         }
         // C: invent.c doorganize
-        "adjust" => {
-            let (letters, count) = match text.trim().rsplit_once(char::is_whitespace) {
-                Some((l, w)) if w.chars().all(|c| c.is_ascii_digit()) && !l.trim().is_empty() => {
-                    (l, Some(self::count(n, Some(w))?))
-                }
-                _ => (text, None),
-            };
-            let mut letters = letters.chars().filter(|c| !c.is_whitespace());
-            match (letters.next(), letters.next(), letters.next()) {
-                (Some(from), Some(to), None) => ActionAst::Adjust { from, to, count },
-                _ => return Err("adjust requires two inventory letters".into()),
-            }
-        }
+        "adjust" => adjust(text)?,
         _ => return parse_m3_action(n, name, args),
     };
     Ok(action)
@@ -121,4 +103,31 @@ fn pick(action: &str, word: &str) -> Result<(usize, u32), String> {
     let (i, c) = word.split_once(':').unwrap_or((word, "0"));
     let bad = || format!("{action}: '{word}' is not index:count");
     Ok((i.parse().map_err(|_| bad())?, c.parse().map_err(|_| bad())?))
+}
+
+/// `call_floor`: the name and the optional map square.
+fn call_floor(text: &str, args: &ActionArgs) -> Result<ActionAst, String> {
+    let at = match args.target {
+        Some((x, y)) => Some(Coord::new(x, y).ok_or("call_floor: target off the map")?),
+        None => None,
+    };
+    Ok(ActionAst::CallFloor {
+        name: text.into(),
+        at,
+    })
+}
+
+/// `adjust`: two letters, then an optional count.
+fn adjust(text: &str) -> Result<ActionAst, String> {
+    let (letters, count) = match text.trim().rsplit_once(char::is_whitespace) {
+        Some((l, w)) if w.chars().all(|c| c.is_ascii_digit()) && !l.trim().is_empty() => {
+            (l, Some(count("adjust", Some(w))?))
+        }
+        _ => (text, None),
+    };
+    let mut letters = letters.chars().filter(|c| !c.is_whitespace());
+    match (letters.next(), letters.next(), letters.next()) {
+        (Some(from), Some(to), None) => Ok(ActionAst::Adjust { from, to, count }),
+        _ => Err("adjust requires two inventory letters".into()),
+    }
 }
