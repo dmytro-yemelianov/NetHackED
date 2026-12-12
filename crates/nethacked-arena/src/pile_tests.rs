@@ -45,10 +45,29 @@ fn boulders_stay_above_a_placed_object() {
     let mut arena = EntityArena::new();
     let at = ItemLocation::Floor(spot());
     let under = arena.spawn_item(plain("dagger", ItemClass::Weapon, 10, at.clone()));
-    let b1 = arena.spawn_item(plain("boulder", ItemClass::Rock, 6000, at.clone()));
-    let b2 = arena.spawn_item(plain("boulder", ItemClass::Rock, 6000, at.clone()));
+    let b1 = arena.spawn_item(boulder("boulder", at.clone()));
+    let b2 = arena.spawn_item(boulder("boulder", at.clone()));
     let c = arena.spawn_item(plain("arrow", ItemClass::Weapon, 1, at));
     assert_eq!(arena.items_at_floor(spot()), vec![b2, b1, c, under]);
+}
+
+/// A record of C's `BOULDER` kind under any name.
+fn boulder(name: &str, at: ItemLocation) -> ItemRecord {
+    let mut item = plain(name, ItemClass::Rock, 6000, at);
+    item.definition = Some(ItemDefinition::Vanilla("BOULDER".into()));
+    item
+}
+
+#[test]
+fn a_boulder_is_the_kind_not_the_name() {
+    let mut arena = EntityArena::new();
+    let at = ItemLocation::Floor(spot());
+    let under = arena.spawn_item(plain("dagger", ItemClass::Weapon, 10, at.clone()));
+    // renamed boulder stays on top; an item only named "boulder" does not
+    let big = arena.spawn_item(boulder("big rock", at.clone()));
+    let fake = arena.spawn_item(plain("boulder", ItemClass::Rock, 10, at.clone()));
+    let c = arena.spawn_item(plain("arrow", ItemClass::Weapon, 1, at));
+    assert_eq!(arena.items_at_floor(spot()), vec![big, c, fake, under]);
 }
 
 #[test]

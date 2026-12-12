@@ -63,7 +63,7 @@ pub mod world;
 pub mod worn;
 
 pub use actions::economy::EconomyLedger;
-pub use actions::items::{is_real_amulet, normalize_wish_name};
+pub use actions::items::{is_fake_amulet, is_real_amulet, normalize_wish_name};
 pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
 pub use attributes::{attr_text, Attr};
 pub use discoveries::{DiscoClass, DiscoLine};

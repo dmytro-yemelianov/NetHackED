@@ -77,6 +77,21 @@ class NameTests(unittest.TestCase):
                          [("a.rs", "f", "contains")])
         self.assertEqual(self.one('fn f(n: u32) -> bool {\n let a = n.to_lowercase();\n a.contains("healing")\n}'), [])
 
+    def test_a_string_constant_on_either_side(self):
+        self.assertEqual(self.one('fn f(it: &I) -> bool { it.name == BOULDER }'), [("a.rs", "f", "eq")])
+        self.assertEqual(self.one('fn f(it: &I) -> bool { FAKE_AMULET != it.name }'), [("a.rs", "f", "eq")])
+        self.assertEqual(self.one('fn f(it: &I) -> bool { it.name == K::BOULDER.c_name() || it.name == Kind::X }'), [])
+
+    def test_a_closure_that_tests_its_parameter(self):
+        self.assertEqual(self.one('fn f(w: &W) -> bool { w.polymorph_name().is_some_and(|n| n == "cockatrice") }'),
+                         [("a.rs", "f", "eq")])
+        self.assertEqual(self.one('fn f(it: &I) -> bool { it.name.as_str().eq("x") }'), [])
+        self.assertEqual(self.one('fn f(w: &W) -> bool { w.item_name().map(|n| n.len() > 3).unwrap_or(false) }'), [])
+        self.assertEqual(self.one('fn f(it: Option<&I>) -> bool { it.map(|i| i.name.len()).is_some_and(|n| n == 3) }'), [])
+
+    def test_a_name_passed_to_a_function_is_not_seen(self):
+        self.assertEqual(self.one('fn g(s: &str) -> bool { s.len() > 2 }\nfn f(it: &I) -> bool { g(&it.name) }'), [])
+
     def test_one_finding_per_function(self):
         self.assertEqual(self.one('fn f(a: &A) -> bool { a.name == "x" || a.name.contains("y") }'), [("a.rs", "f", "contains/eq")])
 

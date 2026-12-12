@@ -620,6 +620,12 @@ impl SimulationWorld {
     }
 }
 
+/// C `otyp == FAKE_AMULET_OF_YENDOR`, the plastic imitation.
+pub fn is_fake_amulet(item: &nethacked_arena::ItemRecord) -> bool {
+    matches!(&item.definition,
+        Some(nethacked_types::ItemDefinition::Vanilla(symbol)) if symbol == K::FAKE_AMULET_OF_YENDOR.c_name())
+}
+
 /// True only for the genuine Amulet of Yendor (not the wished-for plastic imitation).
 pub fn is_real_amulet(item: &nethacked_arena::ItemRecord) -> bool {
     // C `otyp == AMULET_OF_YENDOR`; the plastic one is FAKE_AMULET_OF_YENDOR
