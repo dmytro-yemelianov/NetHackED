@@ -90,7 +90,6 @@ fn a_potion_without_an_effect_says_what_c_says_of_nothing() {
         (K::POT_CONFUSION, un, nothing, false),
         (K::POT_HALLUCINATION, un, nothing, false),
         (K::POT_INVISIBILITY, un, nothing, false),
-        (K::POT_LEVITATION, un, nothing, false),
         (K::POT_MONSTER_DETECTION, un, lacking, false),
         (K::POT_OBJECT_DETECTION, un, lacking, false),
         (K::POT_SLEEPING, un, "You yawn.", true),

@@ -1,15 +1,17 @@
-//! The potions whose effect the engine lacks (C `potion.c` `peffects`): the
-//! hero is told what C tells one on whom the effect does not show, and
-//! learns what that line teaches.
+//! Levitation, and the potions whose effect the engine lacks (C `potion.c`
+//! `peffects`): the hero is told what C tells one on whom the effect does not
+//! show, and learns what that line teaches.
 
 use nethacked_arena::ItemRecord;
-use nethacked_data::ItemKindId as K;
+use nethacked_core::ac::ArmorSlot;
+use nethacked_data::{props::intrinsic::I_SPECIAL, ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
-use nethacked_types::Buc;
+use nethacked_types::{BranchId, Buc, Tile};
 
 use crate::attributes::Attr;
+use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::world::{say, SimulationWorld};
+use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What an effect that does not show left C's `dopotion` with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,13 +36,13 @@ impl SimulationWorld {
         let (cursed, diluted) = (otmp.buc == Buc::Cursed, otmp.obj.odiluted);
         let (halluc, loc) = (self.hallucination(), self.locale);
         let (line, quaffed) = match otyp {
-            // not modelled: peffect_hallucination, peffect_invisibility,
-            // peffect_confusion, peffect_blindness, peffect_levitation (M7)
-            K::POT_HALLUCINATION
-            | K::POT_INVISIBILITY
-            | K::POT_CONFUSION
-            | K::POT_BLINDNESS
-            | K::POT_LEVITATION => return Quaffed::Nothing,
+            // not modelled: peffect_hallucination, peffect_confusion,
+            // peffect_blindness (M7)
+            K::POT_HALLUCINATION | K::POT_CONFUSION | K::POT_BLINDNESS => return Quaffed::Nothing,
+            K::POT_INVISIBILITY => return self.peffect_invisibility(cursed, events),
+            K::POT_LEVITATION => return self.peffect_levitation(otmp.buc, events),
+            K::POT_MONSTER_DETECTION => return self.peffect_monster_detection(otmp, events),
+            K::POT_OBJECT_DETECTION => return self.peffect_object_detection(otmp, events),
             K::POT_WATER if otmp.buc == Buc::Uncursed => {
                 // not modelled: its nutrition (M7)
                 (Messages::tastes_like_water(loc).into(), Quaffed::Shown)
@@ -62,27 +64,97 @@ impl SimulationWorld {
             // not modelled: the paralysis and the sleep (M7)
             K::POT_PARALYSIS => (Messages::you_stiffen(loc).into(), Quaffed::Shown),
             K::POT_SLEEPING => (Messages::you_yawn(loc).into(), Quaffed::Shown),
-            K::POT_MONSTER_DETECTION => {
-                // not modelled: `monster_detect` (detect.c) of a monster (M7)
-                self.strange_feeling(otmp, Messages::you_feel_threatened(halluc, loc), events);
-                return Quaffed::Unknown;
-            }
-            K::POT_OBJECT_DETECTION => {
-                // not modelled: `object_detect` (detect.c) of an object (M7)
-                self.strange_feeling(otmp, Messages::you_feel_a_lack(loc), events);
-                return Quaffed::Unknown;
-            }
             // not modelled: what the poison does, and the rest of the lines (M7)
             K::POT_SICKNESS => (Messages::tastes_like_poison(loc).into(), Quaffed::Shown),
             // not modelled: burning oil (M7)
             K::POT_OIL => (Messages::oil_goes_down(cursed, loc).into(), Quaffed::Shown),
             // not modelled: peffect_enlightenment, peffect_gain_energy, and
-            // peffect_water of holy and unholy water: C has no line for an
-            // effect that does not show (M7)
+            // peffect_water of holy and unholy water (M7): all C's lines for
+            // them tell the effect
             _ => return Quaffed::Unknown,
         };
         say(events, &line);
         quaffed
+    }
+
+    /// Invisibility: a cursed potion makes the hero's presence known, before
+    /// C says what did not show.
+    // C: potion.c peffect_invisibility
+    fn peffect_invisibility(&mut self, cursed: bool, events: &mut Vec<GameEvent>) -> Quaffed {
+        // not modelled: the invisibility, for a time or for good, and its
+        // draws (M7)
+        if cursed {
+            say(events, Messages::your_presence_is_known(self.locale));
+            // not modelled: aggravate(), which wakes the monsters (M5)
+        }
+        Quaffed::Nothing
+    }
+
+    /// Levitation: the hero floats for a while, the longer the better the
+    /// potion; a cursed one lifts her to the ceiling and lets her down.
+    // C: potion.c peffect_levitation
+    fn peffect_levitation(&mut self, buc: Buc, events: &mut Vec<GameEvent>) -> Quaffed {
+        let blocked = self.uprop(Prop::Levitation).blocked != 0;
+        // already levitating, or can't levitate
+        let mut quaffed = Quaffed::Nothing;
+        if !self.levitation() && !blocked {
+            // to ensure proper operation of float_up(); left so that the
+            // cursed effect yields "you float down" on the next turn
+            self.set_itimeout(Prop::Levitation, 1);
+            self.float_up(events);
+            quaffed = Quaffed::Shown;
+        }
+        match buc {
+            Buc::Cursed => {
+                self.clear_intrinsic(Prop::Levitation, I_SPECIAL); // can't descend upon demand
+                if !blocked && self.rise_to_the_ceiling(events) {
+                    quaffed = Quaffed::Shown; // not nothing after all
+                }
+            }
+            Buc::Blessed => {
+                let n = self.rn1(50, 250);
+                self.incr_itimeout(Prop::Levitation, n);
+                // can descend at will (stop levitating via '>')
+                self.set_intrinsic(Prop::Levitation, I_SPECIAL);
+            }
+            Buc::Uncursed => {
+                let n = self.rn1(140, 10);
+                self.incr_itimeout(Prop::Levitation, n);
+            }
+        }
+        // not modelled: spoteffects(FALSE) over a sink (M6)
+        self.float_vs_flight(); // levitating blocks flying
+        quaffed
+    }
+
+    /// The cursed potion takes the hero up the stairs she is on, or bumps her
+    /// head. False where the level has no ceiling.
+    // C: potion.c peffect_levitation
+    fn rise_to_the_ceiling(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let here = self.hero_coord();
+        let tile = self.level.get_tile(here);
+        if let Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. } = tile {
+            // C doup(); the potion takes the time, not the stairs
+            let energy = self.scheduler.hero_energy;
+            events.extend(self.handle_ascend());
+            self.scheduler.hero_energy = energy;
+            return true;
+        }
+        // C has_ceiling; not modelled: the Plane of Earth, which has one (M6)
+        if self.current_branch == BranchId::AstralPlane {
+            return false;
+        }
+        let sides = match self.worn_in(ArmorSlot::Helmet) {
+            None => 10,
+            Some(uarmh) if !self.hard_helmet(uarmh) => 6,
+            Some(_) => 3,
+        };
+        let dmg = self.rnd(sides) as i32;
+        let line = Messages::hit_head_on_ceiling(self.ceiling(here), self.locale);
+        say(events, &line);
+        let dmg = maybe_half_phys(dmg, self.half_physical_damage());
+        self.losehp(dmg, Killer::by("colliding with the ceiling"), events);
+        true
     }
 
     /// `peffect_acid`: it burns, and cures stoning. The type stays unknown:

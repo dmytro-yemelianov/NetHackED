@@ -171,6 +171,8 @@ impl SimulationWorld {
         Warning warning => Warning;
         // C: youprop.h Searching
         Searching searching => Searching;
+        // C: youprop.h Detect_monsters
+        Detect_monsters detect_monsters => DetectMonsters;
         // C: youprop.h Infravision
         Infravision infravision => Infravision;
         // C: youprop.h Displaced

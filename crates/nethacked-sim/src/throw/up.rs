@@ -130,7 +130,7 @@ impl SimulationWorld {
     }
 
     /// C `hard_helmet(obj)`: metal, or crackable glass.
-    fn hard_helmet(&self, h: ItemId) -> bool {
+    pub(crate) fn hard_helmet(&self, h: ItemId) -> bool {
         self.weapon_obj(h).is_some_and(|h| {
             (Material::Iron..=Material::Mithril).contains(&h.material)
                 || h.material == Material::Glass
