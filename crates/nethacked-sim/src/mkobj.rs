@@ -234,11 +234,9 @@ impl SimulationWorld {
         let item = &mut self.arena.items[id];
         let shields = K::ELVEN_SHIELD.obj_index()..=K::ORCISH_SHIELD.obj_index();
         let unseen = DKNOWNS.contains(&item.class)
-            || otyp.is_some_and(|o| {
-                shields.contains(&o.obj_index())
-                    || o == K::SHIELD_OF_REFLECTION
-                    || objclass_of(o).merge
-            });
+            || otyp
+                .is_some_and(|o| shields.contains(&o.obj_index()) || o == K::SHIELD_OF_REFLECTION)
+            || kinds::oc_merge(item.class, otyp);
         item.obj.dknown = !unseen || kinds::is_pudding(otyp);
     }
 

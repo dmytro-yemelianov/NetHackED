@@ -4,19 +4,12 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
-use nethacked_data::{objclass_of, ItemKindId as K};
+use nethacked_data::ItemKindId as K;
 use nethacked_types::ItemClass;
 
+use super::kinds::oc_merge;
 use crate::object_timers::ObjectTimerTarget;
 use crate::world::SimulationWorld;
-
-/// The classes whose C types merge (`oc_merge`), but for the meat ring.
-const STACKS: [ItemClass; 4] = [
-    ItemClass::Food,
-    ItemClass::Potion,
-    ItemClass::Scroll,
-    ItemClass::Gem,
-];
 
 impl SimulationWorld {
     /// C `mergable(otmp, obj)` in what two new objects can differ in. Not
@@ -26,8 +19,7 @@ impl SimulationWorld {
     fn new_mergable(&self, otmp: ItemId, obj: ItemId) -> bool {
         let (a, b) = (&self.arena.items[otmp], &self.arena.items[obj]);
         let otyp = self.otyp(obj);
-        // a pack's own item has no oc_merge: the classes where C's have it
-        let merges = otyp.map_or(STACKS.contains(&b.class), |o| objclass_of(o).merge);
+        let merges = oc_merge(b.class, otyp);
         if otmp == obj || a.definition != b.definition || a.name != b.name || !merges {
             return false;
         }
