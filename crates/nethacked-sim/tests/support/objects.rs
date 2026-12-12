@@ -112,10 +112,13 @@ pub fn check(w: &SimulationWorld, id: ItemId, line: &str) {
         ("age", item.obj.age),
         ("globby", globby.into()),
     ];
-    for (key, value) in got {
+    // C's message line cuts the middle out of a long one ("recharge...s=0")
+    let cut = |key: &str| line.contains("...") && probe_field(line, key).is_none();
+    for (key, value) in got.into_iter().filter(|&(key, _)| !cut(key)) {
         assert_eq!(value, num(line, key), "{key} of {line}");
     }
     match kind {
+        _ if cut("corpsenm") => {}
         K::SPE_NOVEL => {
             let title = SIR_TERRY_NOVELS[num(line, "corpsenm") as usize];
             assert_eq!(item.obj.oname.as_deref(), Some(title), "{line}");

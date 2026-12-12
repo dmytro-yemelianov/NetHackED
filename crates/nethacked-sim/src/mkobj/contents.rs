@@ -121,4 +121,15 @@ impl SimulationWorld {
     pub fn container_weight(&mut self, object: ItemId) {
         self.set_own_weight(object);
     }
+
+    /// C `dealloc_obj(obj)` of an object no one saw: it is gone with its
+    /// timers and its contents.
+    // C: mkobj.c dealloc_obj
+    pub(crate) fn dealloc_obj(&mut self, id: ItemId) {
+        for child in self.arena.items_in_container(id) {
+            self.dealloc_obj(child);
+        }
+        self.cancel_object_timers(ObjectTimerTarget::Active(id));
+        self.arena.destroy_item(id);
+    }
 }

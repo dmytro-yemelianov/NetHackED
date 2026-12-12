@@ -21,13 +21,14 @@ fn staged_object_is_fully_known() {
     let o = &rec.obj;
     assert!(o.known && o.dknown && o.bknown && o.rknown && o.cknown && o.lknown);
     assert_eq!(*o, ObjState::default());
-    // so does every object of the starting kit
+    // the starting kit is what C's ini_inv_adjust_obj knows of it: cknown and
+    // lknown are a container's
     let sim = world();
     let pack = sim.arena.items_carried_by(sim.player_id);
     assert!(!pack.is_empty());
     for id in pack {
         let o = &sim.arena.items[id].obj;
-        assert!(o.known && o.dknown && o.bknown && o.rknown && o.cknown && o.lknown);
+        assert!(o.dknown && o.bknown && o.rknown && !o.cknown && !o.lknown);
     }
     // an egg's species is not a corpse's
     assert!(!rec.is_corpse() && rec.obj.corpsenm.is_none());
@@ -177,7 +178,11 @@ fn state_round_trips_through_save() {
     assert_eq!(back.ident, 17);
     assert_eq!(back.oc_uname(K::SCR_IDENTIFY), Some("papers"));
     assert_eq!(back.oc_descr(K::POT_SLEEPING), item_descr(K::POT_WATER));
-    assert_eq!(world().ident, 2); // C newgame: svc.context.ident = 2
+    // C newgame: svc.context.ident = 2, the first kit object's number
+    let first = world();
+    let pack = first.arena.items_carried_by(first.player_id);
+    let ids = pack.iter().map(|id| first.arena.items[*id].obj.o_id);
+    assert_eq!(ids.min(), Some(2));
 }
 
 #[test]

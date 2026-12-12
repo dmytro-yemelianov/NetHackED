@@ -2994,6 +2994,14 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
     // Mark whole level as dark to simulate a dark cavern
     sim.level.is_dark = true;
 
+    // This hero's kit has an oil lamp, and the engine takes a light's
+    // enchantment of 1, which every new lamp has in C, for a lit one
+    for id in sim.arena.items_carried_by(sim.player_id) {
+        if sim.arena.items[id].name == "oil lamp" {
+            sim.arena.destroy_item(id);
+        }
+    }
+
     // Without a lit lamp, in a dark room:
     let (vis_before, _) = sim.compute_perception();
     // Only adjacent tiles (dist <= 1) are felt/seen in darkness

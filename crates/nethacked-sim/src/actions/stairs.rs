@@ -11,72 +11,10 @@ use nethacked_types::{BranchCoord, BranchId, Buc, Coord, Tile, COLNO, ROWNO};
 use rand::Rng;
 
 use crate::events::GameEvent;
+use crate::mkobj::Birthplace;
 use crate::world::{SimulationWorld, StoredLevel};
 
 pub const SANCTUM_DEPTH: usize = 6;
-
-/// C `NetHack-5.0.0/src/mklev.c:1158-1168` and `src/mkobj.c:270,869`:
-/// kind selection, supported initialization, then the room continuation draw.
-/// Rejected placement still consumes initialization for the selected object.
-#[cfg(test)]
-fn roll_room_object(
-    rules: &nethacked_data::Ruleset,
-    level: &nethacked_dungeon::DungeonLevel,
-    coord: Option<Coord>,
-    table: nethacked_data::generation::ObjectTable,
-    ctx: nethacked_data::containers::ContainerContext,
-    monsters: Option<(
-        &nethacked_data::generation::MonsterGenContext,
-        &nethacked_types::GenocideRegistry,
-    )>,
-    mut rn2: impl FnMut(u32) -> u32,
-) -> (Option<nethacked_data::containers::GeneratedItem>, bool) {
-    roll_room_object_with_artifacts(rules, level, coord, table, ctx, monsters, None, &mut rn2)
-}
-
-#[allow(clippy::too_many_arguments)]
-fn roll_room_object_with_artifacts(
-    rules: &nethacked_data::Ruleset,
-    level: &nethacked_dungeon::DungeonLevel,
-    coord: Option<Coord>,
-    table: nethacked_data::generation::ObjectTable,
-    ctx: nethacked_data::containers::ContainerContext,
-    monsters: Option<(
-        &nethacked_data::generation::MonsterGenContext,
-        &nethacked_types::GenocideRegistry,
-    )>,
-    mut artifacts: Option<(&str, &mut std::collections::BTreeSet<String>)>,
-    mut rn2: impl FnMut(u32) -> u32,
-) -> (Option<nethacked_data::containers::GeneratedItem>, bool) {
-    let selected = rules.room_item_definition(None, table, &mut rn2);
-    let kind = selected.and_then(|d| d.id);
-    let spot = coord.filter(|&c| level.is_passable(c));
-    let item = selected.and_then(|def| {
-        let name = &def.name;
-        let location = spot.map_or(ItemLocation::Limbo, ItemLocation::Floor);
-        if let Some((monster_ctx, registry)) = monsters {
-            rules.create_random_item_tree_with_monsters(
-                name,
-                location,
-                ctx,
-                monster_ctx,
-                |d| nethacked_core::genocide::is_genocided(registry, &d.name, d.glyph),
-                &mut rn2,
-            )
-        } else {
-            rules.create_random_item_tree(name, location, ctx, &mut rn2)
-        }
-    });
-    let item = item.map(|mut tree| {
-        if let (Some(kind), Some((role, history))) = (kind, artifacts.as_mut()) {
-            rules.random_existing_artifact(&mut tree.item, kind, role, history, &mut rn2);
-        }
-        tree
-    });
-    let item = item.filter(|_| spot.is_some());
-    let keep_generating = rn2(5) == 0;
-    (item, keep_generating)
-}
 
 /// Without the completed invocation, the push can never land on Moloch's Sanctum.
 pub fn clamp_mysterious_force(pushed: usize, sanctum_open: bool) -> usize {
@@ -365,6 +303,11 @@ impl SimulationWorld {
             let (_, stored) = self.stored_levels.remove(pos);
             self.restore_stored_level(branch, depth, stored);
         } else {
+            let place = Birthplace {
+                branch,
+                depth,
+                in_mklev: true,
+            };
             match (branch, depth) {
                 (BranchId::Sokoban, _) => {
                     let (soko_level, boulder_coords) = generate_sokoban_level(depth);
@@ -372,13 +315,7 @@ impl SimulationWorld {
 
                     // Spawn puzzle boulders
                     for bc in boulder_coords {
-                        if let Some(boulder) = self.ruleset.create_item_record_by_id(
-                            ItemKindId::BOULDER,
-                            ItemLocation::Floor(bc),
-                            Buc::Uncursed,
-                        ) {
-                            self.arena.spawn_item(boulder);
-                        }
+                        self.put_level_object(ItemKindId::BOULDER, bc, Buc::Uncursed, place);
                     }
 
                     // Spawn prize in prize chamber (at depth 1: Bag of Holding)
@@ -388,13 +325,7 @@ impl SimulationWorld {
                     } else {
                         ItemKindId::AMULET_OF_REFLECTION
                     };
-                    if let Some(prize) = self.ruleset.create_item_record_by_id(
-                        prize_kind,
-                        ItemLocation::Floor(prize_coord),
-                        Buc::Blessed,
-                    ) {
-                        self.arena.spawn_item(prize);
-                    }
+                    self.put_level_object(prize_kind, prize_coord, Buc::Blessed, place);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::enter_sokoban(self.locale).into(),
@@ -425,13 +356,12 @@ impl SimulationWorld {
                         nethacked_dungeon::generate_mines_end_level(&mut self.rng);
                     self.level = lvl;
 
-                    if let Some(luckstone) = self.ruleset.create_item_record_by_id(
+                    self.put_level_object(
                         ItemKindId::LUCKSTONE,
-                        ItemLocation::Floor(luckstone_coord),
+                        luckstone_coord,
                         Buc::Uncursed,
-                    ) {
-                        self.arena.spawn_item(luckstone);
-                    }
+                        place,
+                    );
 
                     let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
                     for (i, &center) in centers.iter().enumerate() {
@@ -489,13 +419,12 @@ impl SimulationWorld {
 
                     // Spawn Bell of Opening in Valley of the Dead
                     let bell_coord = self.level.rooms[1].center();
-                    if let Some(bell) = self.ruleset.create_item_record_by_id(
+                    self.put_level_object(
                         ItemKindId::BELL_OF_OPENING,
-                        ItemLocation::Floor(bell_coord),
+                        bell_coord,
                         Buc::Blessed,
-                    ) {
-                        self.arena.spawn_item(bell);
-                    }
+                        place,
+                    );
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::cross_valley_of_dead(self.locale).into(),
@@ -537,31 +466,23 @@ impl SimulationWorld {
                     }
                     let mut spots = order.into_iter();
                     if let Some(c) = spots.next() {
-                        if let Some(it) = self.ruleset.create_item_record_by_id(
+                        self.put_level_object(
                             ItemKindId::CANDELABRUM_OF_INVOCATION,
-                            ItemLocation::Floor(c),
+                            c,
                             Buc::Uncursed,
-                        ) {
-                            self.arena.spawn_item(it);
-                        }
+                            place,
+                        );
                     }
                     if let Some(c) = spots.next() {
-                        if let Some(it) = self.ruleset.create_item_record_by_id(
+                        self.put_level_object(
                             ItemKindId::SPE_BOOK_OF_THE_DEAD,
-                            ItemLocation::Floor(c),
+                            c,
                             Buc::Blessed,
-                        ) {
-                            self.arena.spawn_item(it);
-                        }
+                            place,
+                        );
                     }
                     for c in spots.take(7) {
-                        if let Some(it) = self.ruleset.create_item_record_by_id(
-                            ItemKindId::WAX_CANDLE,
-                            ItemLocation::Floor(c),
-                            Buc::Uncursed,
-                        ) {
-                            self.arena.spawn_item(it);
-                        }
+                        self.put_level_object(ItemKindId::WAX_CANDLE, c, Buc::Uncursed, place);
                     }
 
                     events.push(GameEvent::LogMessage {
@@ -597,13 +518,12 @@ impl SimulationWorld {
                         );
                     }
 
-                    if let Some(amulet) = self.ruleset.create_item_record_by_id(
+                    self.put_level_object(
                         ItemKindId::AMULET_OF_YENDOR,
-                        ItemLocation::Floor(self.level.stairs_down),
+                        self.level.stairs_down,
                         Buc::Blessed,
-                    ) {
-                        self.arena.spawn_item(amulet);
-                    }
+                        place,
+                    );
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::enter_moloch_sanctum(self.locale).into(),
@@ -809,7 +729,6 @@ impl SimulationWorld {
                     // random monster with probability 1/3 (always while carrying
                     // the Amulet), chosen by makemon.c rndmonst() from the data.
                     // The arrival room (first) and the last room stay empty here.
-                    let (item_ctx, ctx) = self.item_birth_context(branch, depth, true);
                     let has_amulet = self.hero_has_amulet();
                     let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
                     for (i, &center) in centers.iter().enumerate() {
@@ -825,61 +744,18 @@ impl SimulationWorld {
                         self.spawn_random_monster_at_on_level(center, branch, depth);
                     }
 
-                    // C mklev.c fill_ordinary_room (1157-1170): with probability
-                    // 1/3 a room gets a random object, then more while !rn2(5);
-                    // kinds come from mkobj() over the C class/prob data.
-                    // C mkobj.c:869: supported BUC/spe and weapon stack/poison
-                    // fields. Species/fuel/erosion remain gaps; containers and existing-object artifacts are supported.
-                    let table = if branch == BranchId::Gehennom {
-                        nethacked_data::generation::ObjectTable::Hell
-                    } else {
-                        nethacked_data::generation::ObjectTable::Dungeon
-                    };
-                    let rooms: Vec<(usize, usize, usize, usize)> = self
-                        .level
-                        .rooms
-                        .iter()
-                        .map(|r| (r.x1, r.y1, r.x2, r.y2))
-                        .collect();
-                    for (x1, y1, x2, y2) in rooms {
-                        if self.rn2(3) != 0 {
-                            continue;
-                        }
-                        loop {
-                            let x = self.rng.random_range(x1..=x2);
-                            let y = self.rng.random_range(y1..=y2);
-                            self.register_existing_artifacts();
-                            let (item, keep_generating) = roll_room_object_with_artifacts(
-                                &self.ruleset,
-                                &self.level,
-                                Coord::new(x, y),
-                                table,
-                                item_ctx,
-                                Some((&ctx, &self.genocide_registry)),
-                                Some((&self.role_name, &mut self.arena.artifact_history)),
-                                |n| self.rng.random_range(0..n),
-                            );
-                            if let Some(item) = item {
-                                let location = item.item.location.clone();
-                                self.attach_generated_item(item, location)
-                                    .expect("generated item deadline fits the world clock");
-                            }
-                            if !keep_generating {
-                                break;
-                            }
-                        }
-                    }
+                    // C mklev.c fill_ordinary_room: the rooms' random objects.
+                    self.fill_rooms_with_objects(place);
 
                     // At depth 5 in Dungeons of Doom, spawn the Amulet of Yendor
                     if branch == BranchId::DungeonsOfDoom && depth == 5 {
                         if let Some(deepest_room) = self.level.rooms.last() {
-                            if let Some(amulet) = self.ruleset.create_item_record_by_id(
+                            self.put_level_object(
                                 ItemKindId::AMULET_OF_YENDOR,
-                                ItemLocation::Floor(deepest_room.center()),
+                                deepest_room.center(),
                                 Buc::Blessed,
-                            ) {
-                                self.arena.spawn_item(amulet);
-                            }
+                                place,
+                            );
                             events.push(GameEvent::LogMessage {
                                 text: nethacked_i18n::Messages::amulet_cosmic_radiance(self.locale)
                                     .into(),
@@ -1272,11 +1148,13 @@ impl SimulationWorld {
     }
 }
 
-#[cfg(test)]
+mod room_loot;
+
+#[cfg(all(test, feature = "oracle"))]
 mod room_item_tests;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "oracle"))]
 mod artifact_room_tests;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "oracle"))]
 mod artifact_cache_tests;

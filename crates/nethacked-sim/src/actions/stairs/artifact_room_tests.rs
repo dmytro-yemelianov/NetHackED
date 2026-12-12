@@ -1,114 +1,64 @@
+//! An object of a room may be an artifact (C `mksobj_init`, `mk_artifact`).
+
+use super::room_item_tests::{first, one_square, roll_of, tape};
 use super::*;
-use nethacked_data::generation::ObjectTable;
 use std::collections::BTreeSet;
 
+// C: mkobj.c mksobj_init (a weapon: !rn2(20 + 10 * nartifacts))
 #[test]
 fn accepted_and_rejected_rooms_consume_artifact_draw_before_continuation() {
-    let rules = nethacked_data::Ruleset::vanilla();
-    let weapons: Vec<_> = rules
-        .items
-        .iter()
-        .filter(|a| a.class == nethacked_types::ItemClass::Weapon && a.generation_weight > 0)
-        .collect();
-    let total: u32 = weapons.iter().map(|a| a.generation_weight).sum();
-    let offset: u32 = weapons
-        .iter()
-        .take_while(|a| a.id != Some(ItemKindId::LONG_SWORD))
-        .map(|a| a.generation_weight)
-        .sum();
-    for passable in [true, false] {
-        let level = nethacked_dungeon::DungeonLevel::new_solid(if passable {
-            Tile::Room
-        } else {
-            Tile::Stone
-        });
-        let mut history = BTreeSet::new();
-        let mut trace = [
-            (100, 0),
-            (total, offset),
-            (11, 1),
-            (10, 1),
-            (10, 1),
-            (20, 0),
-            (5, 1),
-            (5, 1),
-        ]
-        .into_iter();
-        let (tree, keep) = roll_room_object_with_artifacts(
-            &rules,
-            &level,
-            Coord::new(3, 4),
-            ObjectTable::Dungeon,
-            nethacked_data::containers::ContainerContext {
-                hero_level: 1,
-                level_difficulty: 1,
-                moves: 1,
-                in_mklev: true,
-            },
-            None,
-            Some(("Wizard", &mut history)),
-            |n| {
-                let (bound, roll) = trace.next().expect("unexpected draw");
-                assert_eq!(n, bound);
-                roll
-            },
-        );
-        assert!(trace.next().is_none());
-        assert!(!keep);
-        assert_eq!(history, BTreeSet::from(["ART_FIRE_BRAND".to_owned()]));
-        assert_eq!(tree.is_some(), passable);
-        if let Some(tree) = tree {
-            assert_eq!(tree.item.artifact_id.as_deref(), Some("ART_FIRE_BRAND"));
+    for tile in [Tile::Room, Tile::Stone] {
+        let mut w = one_square(tile.clone());
+        let sword = roll_of(&w, ItemKindId::LONG_SWORD);
+        w.attach_tape(tape(&[
+            ("rn2", 3, 0),
+            ("rnd", 100, 1),
+            ("rnd", 1002, sword),
+            ("rnd", 2, 1),
+            ("rn2", 11, 1),
+            ("rn2", 10, 1),
+            ("rn2", 10, 1),
+            ("rn2", 20, 0), // an artifact,
+            ("rn2", 5, 1),  // one of five
+            ("rn2", 5, 1),  // no more objects
+        ]));
+        w.fill_rooms_with_objects(first(BranchId::DungeonsOfDoom));
+        assert_eq!(w.tape_left(), 0);
+        let history = BTreeSet::from(["ART_FIRE_BRAND".to_owned()]);
+        assert_eq!(w.arena.artifact_history, history);
+        let made = w.arena.items.values().next();
+        assert_eq!(made.is_some(), tile == Tile::Room);
+        if let Some(item) = made {
+            assert_eq!(item.artifact_id.as_deref(), Some("ART_FIRE_BRAND"));
         }
     }
 }
 
+// C: mkobj.c mksobj_init (the poison before the artifact)
 #[test]
 fn poison_draw_precedes_artifact_chance_even_without_candidates() {
-    let rules = nethacked_data::Ruleset::vanilla();
-    let total: u32 = rules
-        .items
-        .iter()
-        .filter(|a| a.class == nethacked_types::ItemClass::Weapon && a.generation_weight > 0)
-        .map(|a| a.generation_weight)
-        .sum();
-    let mut trace = [
-        (100, 0),
-        (total, 0),
-        (6, 0),
-        (11, 0),
-        (3, 1),
-        (2, 1),
-        (100, 0),
-        (20, 0),
-        (5, 1),
-    ]
-    .into_iter();
-    let mut history = BTreeSet::new();
-    let level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
-    let (tree, _) = roll_room_object_with_artifacts(
-        &rules,
-        &level,
-        Coord::new(3, 4),
-        ObjectTable::Dungeon,
-        nethacked_data::containers::ContainerContext {
-            hero_level: 1,
-            level_difficulty: 1,
-            moves: 1,
-            in_mklev: true,
-        },
-        None,
-        Some(("Wizard", &mut history)),
-        |n| {
-            let (bound, roll) = trace.next().expect("extra draw");
-            assert_eq!(n, bound);
-            roll
-        },
-    );
-    assert!(trace.next().is_none());
-    assert!(history.is_empty());
-    let item = tree.unwrap().item;
-    assert!(item.poisoned);
+    let mut w = one_square(Tile::Room);
+    w.attach_tape(tape(&[
+        ("rn2", 3, 0),
+        ("rnd", 100, 1),
+        ("rnd", 1002, 1),
+        ("rnd", 2, 1),
+        ("rn2", 6, 0),
+        ("rn2", 11, 0),
+        ("rne", 3, 1),
+        ("rn2", 2, 1),
+        ("rn2", 100, 0),
+        ("rn2", 20, 0), // an artifact, but no arrow is one
+        ("rn2", 100, 1),
+        ("rn2", 80, 1),
+        ("rn2", 80, 1),
+        ("rn2", 1000, 1),
+        ("rn2", 5, 1),
+    ]));
+    w.fill_rooms_with_objects(first(BranchId::DungeonsOfDoom));
+    assert_eq!(w.tape_left(), 0);
+    assert!(w.arena.artifact_history.is_empty());
+    let item = w.arena.items.values().next().expect("the arrows");
+    assert!(item.poisoned && item.artifact_id.is_none());
     assert_eq!(item.quantity, 6);
-    assert!(item.artifact_id.is_none());
 }

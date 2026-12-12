@@ -10,17 +10,25 @@ use nethacked_types::ItemClass;
 use crate::object_timers::ObjectTimerTarget;
 use crate::world::SimulationWorld;
 
+/// The classes whose C types merge (`oc_merge`), but for the meat ring.
+const STACKS: [ItemClass; 4] = [
+    ItemClass::Food,
+    ItemClass::Potion,
+    ItemClass::Scroll,
+    ItemClass::Gem,
+];
+
 impl SimulationWorld {
     /// C `mergable(otmp, obj)` in what two new objects can differ in. Not
     /// modelled (K1): `nomerge`, prices and lost, lit, saved or mailed
     /// objects, which no new object has, and the globs' absorption (M7).
     // C: invent.c mergable
     fn new_mergable(&self, otmp: ItemId, obj: ItemId) -> bool {
-        let Some(otyp) = self.otyp(obj) else {
-            return false; // a pack's own item has no oc_merge
-        };
         let (a, b) = (&self.arena.items[otmp], &self.arena.items[obj]);
-        if otmp == obj || self.otyp(otmp) != Some(otyp) || !objclass_of(otyp).merge {
+        let otyp = self.otyp(obj);
+        // a pack's own item has no oc_merge: the classes where C's have it
+        let merges = otyp.map_or(STACKS.contains(&b.class), |o| objclass_of(o).merge);
+        if otmp == obj || a.definition != b.definition || a.name != b.name || !merges {
             return false;
         }
         if a.class == ItemClass::Coin {
@@ -38,13 +46,13 @@ impl SimulationWorld {
         let same_name = match (&a.obj.oname, &b.obj.oname) {
             (Some(a), Some(b)) => a == b,
             (None, None) => true,
-            _ => otyp != K::CORPSE,
+            _ => otyp != Some(K::CORPSE),
         };
         let same_erosion = a.erosion == b.erosion
             && a.obj.oeroded2 == b.obj.oeroded2
-            && (a.proofed == b.proofed || !self.erosion_matters(b.class, Some(otyp)));
+            && (a.proofed == b.proofed || !self.erosion_matters(b.class, otyp));
         let same_species = match otyp {
-            K::CORPSE | K::EGG | K::TIN => self.corpsenm(otmp) == species,
+            Some(K::CORPSE | K::EGG | K::TIN) => self.corpsenm(otmp) == species,
             _ => true,
         };
         // an egg with a species has a hatching timer, and a reviver its own
@@ -52,9 +60,9 @@ impl SimulationWorld {
             d.glyph == 'T' || d.corpse_timeout_policy == CorpseTimeoutPolicy::Rider
         });
         let alone = match otyp {
-            K::EGG => species.is_some(),
-            K::CORPSE => reviver,
-            K::TALLOW_CANDLE | K::WAX_CANDLE => a.obj.age / 25 != b.obj.age / 25,
+            Some(K::EGG) => species.is_some(),
+            Some(K::CORPSE) => reviver,
+            Some(K::TALLOW_CANDLE | K::WAX_CANDLE) => a.obj.age / 25 != b.obj.age / 25,
             _ => false,
         };
         same_state && same_name && same_erosion && same_species && !alone

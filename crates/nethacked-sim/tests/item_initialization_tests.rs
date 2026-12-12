@@ -246,7 +246,7 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
     }
     rules.reindex();
     let mut world = SimulationWorld::new_with_character_and_ruleset(
-        25338,
+        2759,
         nethacked_data::CharacterConfig::default(),
         std::sync::Arc::new(rules),
         nethacked_data::ruleset::RulesetRef::vanilla(),

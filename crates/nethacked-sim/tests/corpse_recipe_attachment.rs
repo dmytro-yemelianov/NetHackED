@@ -4,6 +4,7 @@ use nethacked_data::containers::{ContainerContext, GeneratedItem};
 use nethacked_data::corpses::CorpseTimeoutRecipe as Recipe;
 use nethacked_data::monsters::CorpseTimeoutPolicy as Policy;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_sim::obj_classes::ObjClasses;
 use nethacked_sim::{
     ActionAst, ObjectTimerError, ObjectTimerKind as Kind, ObjectTimerTarget as Target,
     SimulationWorld, StoredLevel,
@@ -318,6 +319,8 @@ fn public_descend_generates_sampled_timers_with_actual_clock_and_hero_level() {
             }
         }
         rules.reindex();
+        // mkobj reads the per-game probabilities, made from the weights
+        world.objects = ObjClasses::new(&rules);
         world.ruleset = std::sync::Arc::new(rules);
         world.scheduler.turn = 73;
         world.arena.actors[world.player_id].level = 18;
@@ -535,6 +538,8 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
             });
         }
         rules.reindex();
+        // mkobj reads the per-game probabilities, made from the weights
+        world.objects = ObjClasses::new(&rules);
         world.ruleset = std::sync::Arc::new(rules);
         world.scheduler.turn = 73;
         world.arena.actors[world.player_id].level = 18;
