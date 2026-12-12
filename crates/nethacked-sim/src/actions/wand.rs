@@ -49,20 +49,6 @@ fn message(text: impl Into<String>) -> Vec<GameEvent> {
 /// C `WAND_WREST_CHANCE` (hack.h:1411): the zero-charge wrest bound.
 const WAND_WREST_CHANCE: u32 = 121;
 
-/// C `weffects`: the wands whose zap is `ubuzz`. The wand of digging is a
-/// ray too, but its `zap_dig` is not modelled (M5).
-fn is_buzz(kind: ItemKindId) -> bool {
-    matches!(
-        kind,
-        ItemKindId::WAN_MAGIC_MISSILE
-            | ItemKindId::WAN_FIRE
-            | ItemKindId::WAN_COLD
-            | ItemKindId::WAN_SLEEP
-            | ItemKindId::WAN_DEATH
-            | ItemKindId::WAN_LIGHTNING
-    )
-}
-
 #[allow(clippy::too_many_arguments)]
 pub fn try_zap<E>(
     selection: Selection,
@@ -345,8 +331,8 @@ pub fn try_zap_with_survivor<E>(
         // other zap is `weffects`, which starts with `exercise(A_WIS, TRUE)`
         // (zap.c:3436). not modelled: the wand of nothing's direction is
         // drawn per game (o_init.c:234); this is its catalog one
-        let nodir = definition.and_then(|def| def.wand_dir) == Some(WandDir::NoDir);
-        if nodir || dir != Direction::None {
+        let oc_dir = definition.and_then(|def| def.wand_dir);
+        if oc_dir == Some(WandDir::NoDir) || dir != Direction::None {
             usage_fee::exercise_wisdom(hero, rng)?;
         }
         if ordinary_creation {
@@ -391,7 +377,9 @@ pub fn try_zap_with_survivor<E>(
         }
         let path = geography.trajectory(player.coord, dir, energy)?;
         events.push(GameEvent::BeamPropagated { path: path.clone() });
-        if dir != Direction::None && resolved_id.is_some_and(is_buzz) {
+        // not modelled: the wand of digging, a ray too, for its zap_dig (M5)
+        let ray = oc_dir == Some(WandDir::Ray) && !wand_name.contains("digging");
+        if ray && dir != Direction::None {
             geography.disclose(Disclosure::Ray)?;
         }
         let mut hit_coords = path;
