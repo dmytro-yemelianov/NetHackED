@@ -203,6 +203,27 @@ export async function runFlows(lang) {
     return sent;
   };
 
+  test(tag('Escape in a real menu sends Cancel and ends it'), () => {
+    hero(STACK);
+    keys('r', 'f');
+    assert.equal(state.pending.kind, 'Menu', 'the identify menu is open');
+    keys('a'); // a tick that Escape must drop
+    const sent = spy();
+    keys('<Escape>');
+    assert.deepEqual(sent.at(-1).at(-1), 'Cancel');
+    assert.notEqual(state.pending?.kind, 'Menu', 'the menu is gone');
+  });
+
+  test(tag('Enter on a menu with nothing ticked sends an empty pick'), () => {
+    hero(STACK);
+    keys('r', 'f');
+    assert.equal(state.pending.kind, 'Menu', 'the identify menu is open');
+    const sent = spy();
+    keys('<Enter>');
+    // the engine answers an empty identify with its question again: the first send is the pick
+    assert.deepEqual(sent[0].at(-1), { Menu: [] });
+  });
+
   test(tag('the : search line of a menu: Escape empties text, then cancels the line, not the menu'), () => {
     hero(STACK);
     keys('r', 'f');
