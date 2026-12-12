@@ -69,7 +69,7 @@ impl SimulationWorld {
     /// step, swap and teleport within a level. Coming closer she sees what
     /// lies near. A hero who comes from another level sees nothing by it: her
     /// arrival writes the place itself, and the map does the rest.
-    // C: dungeon.c u_on_newpos
+    // C: part of `u_on_newpos` (dungeon.c)
     pub(crate) fn u_on_newpos(&mut self, c: Coord) {
         // not modelled: uundetected (M7), earth_sense (M7), uswallow (M5); the
         // steed, which only `teleds` and the teleports move with her (M7);

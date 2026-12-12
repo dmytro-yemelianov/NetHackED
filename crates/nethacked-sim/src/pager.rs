@@ -82,7 +82,7 @@ impl SimulationWorld {
     /// The object at `at` that the map shows as `glyph`, or one like it, which
     /// C makes: no object has a generic type, and one of a random type need
     /// not lie there. A real one next to the hero is seen up close.
-    // C: pager.c object_from_map
+    // C: part of `object_from_map` (pager.c)
     pub(crate) fn object_from_map(&mut self, glyph: ObjGlyph, at: Coord) -> MapObject {
         match glyph {
             ObjGlyph::Of(id) => {
@@ -140,10 +140,12 @@ impl SimulationWorld {
         Some(self.describe_object(glyph, at))
     }
 
-    // C: pager.c look_at_object
+    /// [`Self::look_at_object`] of a glyph already taken from the map.
+    // C: part of `look_at_object` (pager.c)
     pub(crate) fn describe_object(&mut self, glyph: ObjGlyph, at: Coord) -> String {
         let obj = self.object_from_map(glyph, at);
-        // not modelled: doname_with_price, what a shop asks (M5)
+        // not modelled: doname_with_price, what a shop asks (M5); where the
+        // object is stuck: " embedded in a wall", " in water", ... (U-71)
         let func: fn(&ObjView, Locale) -> String = match obj.view.dknown {
             true => objnam::doname,
             false => objnam::doname_vague_quan,
