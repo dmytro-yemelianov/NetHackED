@@ -44,6 +44,15 @@ pub enum InvRow {
     },
 }
 
+/// What a list shows beside the objects it is given.
+#[derive(Debug, Clone, Copy)]
+struct Shown {
+    /// The hero's gold, if she has any.
+    purse: bool,
+    /// The hero saw all of them before their glyphs were taken.
+    observed: bool,
+}
+
 /// The place of a letter in a list: gold, `a`-`z`, `A`-`Z`, `#`.
 // C: invent.c invletter_value
 fn invletter_value(letter: char) -> u32 {
@@ -108,9 +117,13 @@ impl SimulationWorld {
         let mut invent = self.invent();
         invent.retain(|otmp| lets.is_none_or(|lets| lets.contains(self.inv_letter(*otmp))));
         invent.sort_by_key(|otmp| invletter_value(self.inv_letter(*otmp)));
-        let purse = lets.is_none_or(|lets| lets.contains(GOLD_SYM));
+        let shown = Shown {
+            purse: lets.is_none_or(|lets| lets.contains(GOLD_SYM)),
+            // sortloot classifies, and so observes, a pack of two or more
+            observed: self.listed() > 1 && self.observes(),
+        };
         let classes = DEF_INV_ORDER.iter().copied().chain([ItemClass::Venom]);
-        self.rows_by_class(&invent, purse, classes, &mut rows);
+        self.rows_by_class(&invent, shown, classes, &mut rows);
         rows
     }
 
@@ -158,8 +171,11 @@ impl SimulationWorld {
         let mut invent = self.invent();
         invent.retain(|otmp| Some(self.inv_letter(*otmp)) != avoid);
         let mut rows = Vec::new();
-        let purse = avoid != Some(GOLD_SYM);
-        self.rows_by_class(&invent, purse, DEF_INV_ORDER.iter().copied(), &mut rows);
+        let shown = Shown {
+            purse: avoid != Some(GOLD_SYM),
+            observed: false,
+        };
+        self.rows_by_class(&invent, shown, DEF_INV_ORDER.iter().copied(), &mut rows);
         rows
     }
 
@@ -197,29 +213,34 @@ impl SimulationWorld {
     }
 
     /// Adds a heading and the objects of `ids`, in their order, for each of
-    /// `classes` that has any. With `purse`, the hero's gold is among them.
+    /// `classes` that has any. C takes an object's glyph before `doname`
+    /// observes it.
     fn rows_by_class(
         &self,
         ids: &[ItemId],
-        purse: bool,
+        shown: Shown,
         classes: impl Iterator<Item = ItemClass>,
         rows: &mut Vec<InvRow>,
     ) {
         for class in classes {
             let of_class = |id: &&ItemId| self.arena.items[**id].class == class;
             let mut of_class = ids.iter().filter(of_class).peekable();
-            let gold = purse && class == ItemClass::Coin;
+            let gold = shown.purse && class == ItemClass::Coin;
             let gold = gold.then(|| self.purse_row()).flatten();
             if gold.is_some() || of_class.peek().is_some() {
                 let heading = Messages::let_to_name(Some(class), false, self.locale);
                 rows.push(InvRow::Heading(heading));
             }
             rows.extend(gold);
-            rows.extend(of_class.map(|&id| InvRow::Item {
-                id: Some(id),
-                letter: self.inv_letter(id),
-                text: self.doname(id),
-                color: self.object_glyph(&self.arena.items[id]).1,
+            rows.extend(of_class.map(|&id| {
+                let item = &self.arena.items[id];
+                let dknown = shown.observed || item.obj.dknown;
+                InvRow::Item {
+                    id: Some(id),
+                    letter: self.inv_letter(id),
+                    text: self.doname(id),
+                    color: self.obj_to_glyph(item, dknown).1,
+                }
             }));
         }
     }

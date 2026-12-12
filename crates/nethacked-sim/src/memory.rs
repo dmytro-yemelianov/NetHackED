@@ -8,10 +8,15 @@ use std::collections::HashMap;
 
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_data::symbols::cmap::*;
-use nethacked_data::{map_glyph, NO_COLOR};
-use nethacked_types::{Coord, DoorState, Tile, TrapState, TrapType};
+use nethacked_data::{map_glyph, ItemKindId as K, NO_COLOR};
+use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapState, TrapType};
 
+use crate::actions::equipment::resolve_item_def;
 use crate::SimulationWorld;
+
+/// C `CLR_GRAY` (color.h), the colour of every generic object (objects.h
+/// `GENERIC`).
+const CLR_GRAY: u8 = 7;
 
 impl SimulationWorld {
     /// The glyph and C colour the hero remembers at `c`, if it has seen `c`.
@@ -62,6 +67,37 @@ impl SimulationWorld {
             .and_then(|d| d.id)
             .map_or(NO_COLOR, |id| self.oc_color(id));
         (item.class.symbol(), color)
+    }
+
+    /// The class symbol and colour of an object in a list, which the hero has
+    /// seen if `dknown`: the generic object's while its look would give away
+    /// what she does not know. Not modelled: a statue's monster letter and a
+    /// hallucinated glyph; and the map (`map_object`) has no generic objects.
+    // C: display.h obj_to_glyph
+    pub(crate) fn obj_to_glyph(&self, item: &ItemRecord, dknown: bool) -> (char, u8) {
+        if !dknown && self.obj_is_generic(item) {
+            return (item.class.symbol(), CLR_GRAY);
+        }
+        self.object_glyph(item)
+    }
+
+    /// Whether an object looks like any other of its class until it is seen: a
+    /// potion, a gem but for the gray stones and rocks, a spellbook but for
+    /// the novel and the Book of the Dead. The caller has `dknown`.
+    // C: display.h obj_is_generic
+    fn obj_is_generic(&self, item: &ItemRecord) -> bool {
+        // C's markers (objects.h): FIRST_REAL_GEM to LAST_GLASS_GEM, and
+        // FIRST_SPELL to LAST_SPELL
+        let hidden = [
+            (K::DILITHIUM_CRYSTAL, K::WORTHLESS_VIOLET_GLASS),
+            (K::SPE_DIG, K::SPE_BLANK_PAPER),
+        ];
+        let def = resolve_item_def(item, &self.ruleset);
+        let otyp = def.and_then(|d| d.id).map(|id| id.obj_index());
+        let within = |(first, last): (K, K)| {
+            otyp.is_some_and(|o| (first.obj_index()..=last.obj_index()).contains(&o))
+        };
+        item.class == ItemClass::Potion || hidden.into_iter().any(within)
     }
 
     /// The symbol and colour of a seen trap at `c`.

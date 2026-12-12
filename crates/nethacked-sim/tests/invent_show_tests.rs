@@ -318,6 +318,92 @@ fn a_row_has_the_color_of_the_look() {
     assert_eq!(colors, [NO_COLOR, 5]);
 }
 
+/// The C colour of each object of a list, in its order.
+fn colors(rows: &[InvRow]) -> Vec<u8> {
+    let color = |row: &InvRow| match row {
+        InvRow::Item { color, .. } => Some(*color),
+        InvRow::Heading(_) => None,
+    };
+    rows.iter().filter_map(color).collect()
+}
+
+/// C `CLR_GRAY` (color.h:21), the color of the generic objects (objects.h:73).
+const GRAY: u8 = 7;
+
+/// An object she never saw, whose type has the color 5 in this game.
+fn give_unseen(w: &mut SimulationWorld, kind: K) -> ItemId {
+    w.set_oc_color(kind, 5);
+    let id = floor(w, kind, 1, HERE);
+    w.addinv_nomerge(id, &mut Vec::new())
+}
+
+// C: display.h obj_is_generic, obj_to_glyph; invent.c display_pickinv
+#[test]
+fn an_unseen_object_has_the_generic_color() {
+    // the ends of C's ranges of gems and of spellbooks, and some between
+    let generic = [
+        (K::POT_SLEEPING, GRAY),
+        (K::POT_WATER, GRAY),
+        (K::SPE_DIG, GRAY),
+        (K::SPE_BLANK_PAPER, GRAY),
+        (K::DILITHIUM_CRYSTAL, GRAY),
+        (K::RUBY, GRAY),
+        (K::JADE, GRAY),
+        (K::WORTHLESS_WHITE_GLASS, GRAY),
+        (K::WORTHLESS_VIOLET_GLASS, GRAY),
+    ];
+    // a feel tells these from others of their class, or their class is no secret
+    let own = [
+        (K::SPE_NOVEL, 5),
+        (K::LUCKSTONE, 5),
+        (K::ROCK, 5),
+        (K::RIN_PROTECTION, 5),
+        (K::SCR_FIRE, 5),
+    ];
+    for (kind, color) in generic.into_iter().chain(own) {
+        let mut w = hero();
+        w.hero.afflictions.transient.blinded = 10;
+        let id = give_unseen(&mut w, kind);
+        carry(&mut w, K::DAGGER, 1);
+        let letter = w.inv_letter(id);
+        let only = format!("{letter}{letter}");
+        let of = |view: InvView| match view {
+            InvView::Menu(rows) => colors(&rows),
+            other => panic!("no menu: {other:?}"),
+        };
+        assert_eq!(
+            of(w.display_pickinv(Some(&only), None)),
+            [color],
+            "{kind:?}"
+        );
+        assert_eq!(of(w.display_inventory(Some(&only))), [color], "{kind:?}");
+        let used = w.display_used_invlets(Some('b'));
+        assert_eq!(colors(&used), [color], "{kind:?}");
+        // once she sees, sorting the pack observes it before its glyph is taken
+        w.hero.afflictions.transient.blinded = 0;
+        assert_eq!(colors(&w.display_used_invlets(Some('b'))), [color]);
+        assert_eq!(of(w.display_inventory(Some(&only))), [5], "{kind:?}");
+        assert_eq!(colors(&w.display_used_invlets(Some('b'))), [5]);
+    }
+}
+
+// C: invent.c display_pickinv (obj_to_glyph, then doname), sortloot (n > 1)
+#[test]
+fn a_pack_of_one_is_seen_by_its_first_list() {
+    let mut w = hero();
+    give_unseen(&mut w, K::POT_SLEEPING);
+    let list = |w: &mut SimulationWorld| match w.display_inventory(None) {
+        InvView::Menu(rows) => colors(&rows),
+        other => panic!("no menu: {other:?}"),
+    };
+    assert_eq!(
+        list(&mut w),
+        [GRAY],
+        "nothing is sorted: doname observes it"
+    );
+    assert_eq!(list(&mut w), [5]);
+}
+
 // C: invent.c let_to_name
 #[test]
 fn a_class_heading_tells_unpaid_and_bagged() {
