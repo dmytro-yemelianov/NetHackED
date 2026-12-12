@@ -4,6 +4,7 @@
 //! localized ontologies, UI strings, message formatters, and status descriptions.
 
 mod commands;
+mod counts;
 mod discoveries;
 mod ending;
 mod endpages;
@@ -22,6 +23,7 @@ mod weapons;
 mod wish;
 mod worn_menus;
 
+pub use counts::currency;
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
@@ -1221,22 +1223,24 @@ impl Messages {
     }
 
     pub fn not_enough_gold(due: u32, gold: u32, locale: Locale) -> String {
+        let zm = currency(due, locale);
         match locale {
             Locale::En => {
-                format!("You don't have enough gold! You owe {due} zorkmids but only have {gold}.")
+                format!("You don't have enough gold! You owe {due} {zm} but only have {gold}.")
             }
             Locale::Uk => {
-                format!("У вас недостатньо золота! Ви винні {due} зоркмідів, а маєте лише {gold}.")
+                format!("У вас недостатньо золота! Ви винні {due} {zm}, а маєте лише {gold}.")
             }
         }
     }
 
     pub fn pay_shopkeeper(paid: u32, locale: Locale) -> String {
+        let zm = currency(paid, locale);
         match locale {
             Locale::En => {
-                format!("You pay the shopkeeper {paid} zorkmids. 'Thank you for your business!'")
+                format!("You pay the shopkeeper {paid} {zm}. 'Thank you for your business!'")
             }
-            Locale::Uk => format!("Ви платите крамарю {paid} зоркмідів. 'Дякую за покупку!'"),
+            Locale::Uk => format!("Ви платите крамарю {paid} {zm}. 'Дякую за покупку!'"),
         }
     }
 
@@ -1759,9 +1763,10 @@ impl Messages {
 
     /// C `objnam.c doname` suffix of unpaid shop goods.
     pub fn unpaid_cost(cost: u32, locale: Locale) -> String {
+        let zm = currency(cost, locale);
         match locale {
-            Locale::En => format!(" (unpaid, {cost} zorkmids)"),
-            Locale::Uk => format!(" (не оплачено, {cost} золотих)"),
+            Locale::En => format!(" (unpaid, {cost} {zm})"),
+            Locale::Uk => format!(" (не оплачено, {cost} {zm})"),
         }
     }
 }

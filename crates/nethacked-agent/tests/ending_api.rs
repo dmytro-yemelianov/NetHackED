@@ -787,7 +787,7 @@ fn ukrainian_valuables_lines() {
     let (_, _, summary) = disclose_all(&mut s);
     let d = summary.dumplog;
     assert!(
-        d.contains("       2 шт. рубін (вартістю 7000 золотих),\n"),
+        d.contains("       2 шт. рубін (вартістю 7000 зоркмідів),\n"),
         "{d}"
     );
     assert!(

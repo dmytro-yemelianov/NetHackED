@@ -3,6 +3,7 @@
 
 use nethacked_types::Locale;
 
+use crate::currency;
 use crate::grammar::s_suffix;
 use crate::Messages;
 
@@ -66,14 +67,10 @@ impl Messages {
     }
 
     /// A line of a list with prices: the letter, the name in 45 columns, the
-    /// price. Not modelled: the currencies of a hallucinating hero (M8).
-    // C: part of `xprname` (invent.c); invent.c currency
+    /// price.
+    // C: part of `xprname` (invent.c)
     pub fn cost_line(letter: char, name: &str, cost: u32, locale: Locale) -> String {
-        let currency = match (locale, cost) {
-            (Locale::En, 1) => "zorkmid",
-            (Locale::En, _) => "zorkmids",
-            (Locale::Uk, _) => "золотих",
-        };
+        let currency = currency(cost, locale);
         format!("{letter} - {name:<45} {cost:6} {currency}")
     }
 
