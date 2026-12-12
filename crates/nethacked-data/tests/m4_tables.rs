@@ -1,0 +1,69 @@
+//! M4's generated C tables (card X0): the `objects[]` rows by C index, the
+//! word lists of naming and grammar, and the o_init tables.
+use std::collections::HashSet;
+
+use nethacked_data::object_tables::{SHUFFLE_CLASSES, SHUFFLE_TYPES, SPELLINGS};
+use nethacked_data::{objclass, objclass_of, ItemKindId, ObjIdx};
+use nethacked_types::generated::grammar::{AS_IS, CAPITAL_MONS, ONE_OFF};
+
+#[test]
+fn objclass_rows_are_the_463_c_objects() {
+    // include/objects.h: 463 objects; 324 have a description, 139 have none.
+    assert_eq!(ObjIdx::COUNT, 463);
+    let rows: Vec<_> = ObjIdx::all().map(objclass).collect();
+    assert_eq!(rows.len(), 463);
+    assert_eq!(rows.iter().filter(|r| r.descr.is_some()).count(), 324);
+    // objects.h `nmkn` (BITS, objclass.h:42): set on exactly the objects without a description.
+    assert_eq!(rows.iter().filter(|r| r.name_known).count(), 139);
+    assert!(rows.iter().all(|r| r.descr.is_some() != r.name_known));
+}
+
+#[test]
+fn every_kind_maps_to_a_row_and_unnamed_rows_have_no_kind() {
+    assert_eq!(ItemKindId::COUNT, 473);
+    let reached: HashSet<ObjIdx> = ItemKindId::all().map(ItemKindId::obj_index).collect();
+    assert!(ItemKindId::all().all(|k| k.obj_index().index() < ObjIdx::COUNT));
+    assert_eq!(reached.len(), 440);
+    // objects.h: the 23 unnamed objects are the scroll labels (SC01..SC20, C indices
+    // 326..=345) and the wand looks (WAN1..WAN3, 417..=419).
+    let unnamed: Vec<_> = ObjIdx::all().filter(|i| !reached.contains(i)).collect();
+    assert_eq!(unnamed.len(), 23);
+    assert_eq!(unnamed.first(), Some(&ObjIdx(326)));
+    assert!(unnamed.iter().all(|i| i.kind().is_none()));
+    // an artifact has its base object's row
+    assert_eq!(
+        ItemKindId::ART_EXCALIBUR.obj_index(),
+        ItemKindId::LONG_SWORD.obj_index()
+    );
+    assert_eq!(objclass_of(ItemKindId::LONG_SWORD).descr, None);
+}
+
+#[test]
+fn capital_mons_are_the_capitalized_mons_names() {
+    // rumors.c:836 init_CapMons, pass 1.
+    for name in ["Elvenking", "Kop Sergeant", "Green-elf"] {
+        assert!(CAPITAL_MONS.contains(&name), "{name}");
+    }
+    assert!(CAPITAL_MONS
+        .iter()
+        .all(|n| !n.starts_with(|c: char| c.is_lowercase())));
+    // Medusa has a personal name (`the_unique_pm` rejects it).
+    assert!(!CAPITAL_MONS.contains(&"Medusa"));
+}
+
+#[test]
+fn objnam_word_lists_are_cs() {
+    // objnam.c:2662 one_off[]; objnam.c:2689 as_is[].
+    assert!(ONE_OFF.contains(&("knife", "knives")));
+    assert!(AS_IS.contains(&"boots"));
+    // objnam.c:3377 spellings[]: the first entry.
+    assert_eq!(SPELLINGS[0], ("pickax", ItemKindId::PICK_AXE));
+}
+
+#[test]
+fn shuffle_tables_are_cs() {
+    // o_init.c:325 shuffle_all: seven classes and four types.
+    assert_eq!(SHUFFLE_CLASSES.len(), 7);
+    assert_eq!(SHUFFLE_TYPES.len(), 4);
+    assert_eq!(SHUFFLE_TYPES[0], ItemKindId::HELMET.obj_index());
+}

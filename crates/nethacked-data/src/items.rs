@@ -93,6 +93,86 @@ pub struct ItemArchetype {
 
 include!("generated/items.rs");
 
+/// C's index into `objects[]` (0 to 462, the order of `objects.toml`). It is not
+/// an [`ItemKindId`]: that skips the 23 unnamed objects (the scroll labels and
+/// the wand looks) that C still shuffles (`obj_shuffle_range`, o_init.c:293).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct ObjIdx(pub u16);
+
+impl ObjIdx {
+    /// Number of C objects.
+    pub const COUNT: usize = 463;
+
+    /// Row index in `objects[]`.
+    pub const fn index(self) -> usize {
+        self.0 as usize
+    }
+
+    /// Every C object index, in order.
+    pub fn all() -> impl Iterator<Item = Self> {
+        (0..Self::COUNT as u16).map(Self)
+    }
+
+    /// The item kind of this object; `None` for one of the 23 unnamed objects.
+    pub fn kind(self) -> Option<ItemKindId> {
+        ItemKindId::all().find(|k| k.obj_index() == self)
+    }
+}
+
+impl ItemKindId {
+    /// C's `objects[]` index of this kind; an `ART_*` kind has its base object's.
+    pub fn obj_index(self) -> ObjIdx {
+        ITEM_OBJ_INDEX[self.index()]
+    }
+}
+
+/// One C `objects[]` row before o_init (objclass.h `struct objclass`): the
+/// fields the identification code reads. A generated constant; the per-game
+/// copy that o_init shuffles is the world's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ObjClass {
+    /// `OBJ_DESCR`, the unidentified look; `None` when C has none.
+    pub descr: Option<&'static str>,
+    /// `oc_name_known` as objects.h sets it (C's `nmkn` bit): true exactly when there is no description.
+    pub name_known: bool,
+    /// `oc_merge`.
+    pub merge: bool,
+    /// `oc_uses_known`.
+    pub uses_known: bool,
+    /// `oc_charged`.
+    pub charged: bool,
+    /// `oc_nowish`.
+    pub nowish: bool,
+    /// `oc_tough`.
+    pub tough: bool,
+    /// `oc_unique`.
+    pub unique: bool,
+    /// `oc_magic`.
+    pub magic: bool,
+    /// `oc_color`, a C colour index (`include/color.h`).
+    pub color: u8,
+    /// `oc_material`.
+    pub material: Material,
+    /// `oc_prob`.
+    pub prob: i16,
+    /// `oc_dir`: NODIR 1, IMMEDIATE 2, RAY 3 for wands and spells; PIERCE 1, SLASH 2, WHACK 4 for weapons.
+    pub dir: u8,
+    /// `oc_level` (`oc_oc2`) of a spellbook; 0 for every other class.
+    pub level: i8,
+}
+
+/// The C object at `idx`.
+pub fn objclass(idx: ObjIdx) -> &'static ObjClass {
+    &OBJCLASSES[idx.index()]
+}
+
+/// The C object of an item kind (an artifact: its base object).
+pub fn objclass_of(kind: ItemKindId) -> &'static ObjClass {
+    objclass(kind.obj_index())
+}
+
+include!("generated/objclass.rs");
+
 impl crate::ruleset::ItemDef {
     /// C `bimanual(otmp)` (obj.h): a weapon or tool whose `oc_bimanual` is
     /// set. A pack item without a C kind is one-handed.
