@@ -15,6 +15,7 @@ use nethacked_data::monsters::CorpseTimeoutPolicy;
 use nethacked_data::ruleset::role_monster;
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSize, MonsterSpeciesId as M};
 use nethacked_types::generated::grammar::TINTXTS;
+use nethacked_types::Buc;
 
 use super::Birthplace;
 use crate::object_timers::ObjectTimerTarget;
@@ -31,6 +32,8 @@ const ROT_AGE: i64 = 250;
 const TAINT_AGE: i64 = 50;
 /// C `TROLL_REVIVE_CHANCE` (hack.h).
 const TROLL_REVIVE_CHANCE: u32 = 37;
+/// C `SPINACH_TIN` (hack.h).
+const SPINACH_TIN: i8 = -1;
 /// C `ROTTEN_TIN`, `HOMEMADE_TIN` (hack.h), indices of `tintxts[]`.
 const ROTTEN_TIN: i8 = 0;
 const HOMEMADE_TIN: i8 = 1;
@@ -335,5 +338,29 @@ impl SimulationWorld {
             },
         };
         self.arena.items[id].enchantment = -(r + 1); // index 0 is -1
+    }
+
+    /// C `tin_variety(obj, displ)`: the variety the tin opens as, an index of
+    /// `tintxts[]` or -1 for spinach; `displ` only looks and draws nothing
+    /// for a homemade tin gone bad.
+    // C: eat.c tin_variety
+    pub fn tin_variety(&mut self, id: ItemId, displ: bool) -> i8 {
+        let (spe, buc) = (self.arena.items[id].enchantment, self.arena.items[id].buc);
+        let mut r = if spe == 1 {
+            SPINACH_TIN
+        } else if buc == Buc::Cursed {
+            ROTTEN_TIN
+        } else if spe < 0 {
+            -spe - 1
+        } else {
+            self.rn2(TINTXTS.len() as u32 - 1) as i8
+        };
+        if !displ && r == HOMEMADE_TIN && buc != Buc::Blessed && self.rn2(7) == 0 {
+            r = ROTTEN_TIN; // some homemade tins go bad
+        }
+        if r == ROTTEN_TIN && self.corpsenm(id).is_some_and(|m| self.nonrotting_corpse(m)) {
+            r = HOMEMADE_TIN; // lizards don't rot
+        }
+        r
     }
 }

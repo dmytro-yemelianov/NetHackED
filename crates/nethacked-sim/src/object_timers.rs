@@ -8,7 +8,6 @@
 
 use crate::{GameEvent, SimulationWorld};
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
 use nethacked_types::BranchId;
 use serde::{Deserialize, Serialize};
 
@@ -419,7 +418,7 @@ impl SimulationWorld {
         self.start_object_timer_at(target, kind, due)
     }
 
-    fn start_object_timer_at(
+    pub(crate) fn start_object_timer_at(
         &mut self,
         target: ObjectTimerTarget,
         kind: ObjectTimerKind,
@@ -455,7 +454,8 @@ impl SimulationWorld {
         // nonempty stream is authoritative; its summary is never replayed.
         if tree.corpse_timer_operations.is_empty() {
             if let Some(recipe) = tree.corpse_timeout {
-                tree.corpse_timer_operations.push(Op::Start(recipe));
+                let start = nethacked_data::corpses::CorpseTimerOperation::Start(recipe);
+                tree.corpse_timer_operations.push(start);
             }
         }
         self.install_corpse_timers(id, tree.corpse_timer_operations)?;
@@ -463,41 +463,6 @@ impl SimulationWorld {
             self.attach_generated_item(child, ItemLocation::InContainer(id))?;
         }
         Ok(id)
-    }
-
-    /// Installs a corpse's sampled timers in order: each start, and each
-    /// cancellation. A corpse in an ice box keeps none.
-    pub(crate) fn install_corpse_timers(
-        &mut self,
-        id: ItemId,
-        operations: Vec<Op>,
-    ) -> Result<(), ObjectTimerError> {
-        let target = ObjectTimerTarget::Active(id);
-        for operation in operations {
-            match operation {
-                Op::Cancel => {
-                    self.cancel_object_timers(target);
-                }
-                Op::Start(recipe) => {
-                    let (sampled_at, delay, kind) = match recipe {
-                        Recipe::Rot { sampled_at, delay } => {
-                            (sampled_at, delay, ObjectTimerKind::RotCorpse)
-                        }
-                        Recipe::Revive { sampled_at, delay } => {
-                            (sampled_at, delay, ObjectTimerKind::ReviveMonster)
-                        }
-                        Recipe::UnsupportedRider => continue,
-                    };
-                    self.start_object_timer_at(target, kind, sampled_at.checked_add_signed(delay))?;
-                }
-            }
-        }
-        if nethacked_arena::frozen_in_ice_box(&self.arena.items[id], |parent| {
-            self.arena.items.get(parent)
-        }) {
-            self.cancel_object_timers(target);
-        }
-        Ok(())
     }
 
     /// Cancel without changing the object; overdue timers have zero remaining.

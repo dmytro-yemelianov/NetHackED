@@ -416,20 +416,17 @@ impl SimulationWorld {
         }
     }
 
-    /// A statue of any species. Not modelled: the spellbook in one
-    /// (`mkobj(SPBOOK_no_NOVEL)`, G2).
+    /// A statue of any species; a spellbook may be in one that is not tiny.
     // C: mkobj.c mksobj_init
     fn init_rock(&mut self, id: ItemId, otyp: Option<K>, place: Birthplace) {
-        if otyp == Some(K::STATUE) {
-            let m = self.rndmonnum(place);
-            self.put_corpsenm(id, Some(m));
-            if !self.verysmall(m) {
-                let _book = self.rn2(place.depth as u32 / 2 + 10) > 10;
-            }
+        if otyp != Some(K::STATUE) {
+            return;
+        }
+        let m = self.rndmonnum(place);
+        self.put_corpsenm(id, Some(m));
+        if !self.verysmall(m) && self.rn2(place.depth as u32 / 2 + 10) > 10 {
+            let book = self.mkobj_no_novel(false, place);
+            self.add_to_container(id, book);
         }
     }
-
-    /// C `mkbox_cnts(box)`: a container's contents (G2).
-    // C: mkobj.c mkbox_cnts
-    fn mkbox_cnts(&mut self, _id: ItemId, _place: Birthplace) {}
 }

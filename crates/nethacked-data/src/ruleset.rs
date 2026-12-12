@@ -1171,8 +1171,7 @@ pub const ENGINE_REQUIRED_ITEMS: &[&str] = &[
     "The Orb of Detection",
 ];
 
-/// C `urole.mnum` (role.c): the monster that stands for a hero of `role`.
-// C: role.c roles
+// C: role.c roles (urole.mnum: the monster that stands for a hero of the role)
 pub fn role_monster(role: RoleId) -> MonsterSpeciesId {
     use MonsterSpeciesId as M;
     match role {

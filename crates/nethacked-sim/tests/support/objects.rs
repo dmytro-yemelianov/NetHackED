@@ -53,11 +53,13 @@ pub fn objects(t: &Trace) -> Vec<Made> {
     for event in &t.events {
         match event {
             TraceEvent::Rng(d) if d.file() != "nhlua.c" => draws.push(d.clone()),
-            TraceEvent::Probe(p) if p.starts_with("obj ") => made.push(Made {
-                draws: std::mem::take(&mut draws),
-                line: p.clone(),
-                contents: Vec::new(),
-            }),
+            TraceEvent::Probe(p) if p.starts_with("obj ") || p.starts_with("box ") => {
+                made.push(Made {
+                    draws: std::mem::take(&mut draws),
+                    line: p.clone(),
+                    contents: Vec::new(),
+                })
+            }
             TraceEvent::Probe(p) if p.trim_start().starts_with("in ") => {
                 let last = made.last_mut().expect("contents follow their box");
                 last.contents.push(p.clone());
@@ -126,12 +128,30 @@ pub fn check(w: &SimulationWorld, id: ItemId, line: &str) {
     }
 }
 
-/// The objects in `id`, newest first as C's `cobj` chain is.
+/// The objects in `id` by number, as [`numbered`] sorts C's lines: the
+/// record keeps no order inside a container, which C's `cobj` chain has.
 pub fn contents(w: &SimulationWorld, id: ItemId) -> Vec<ItemId> {
     let inside = |(_, i): &(ItemId, &ItemRecord)| i.location == ItemLocation::InContainer(id);
     let mut found: Vec<(u32, ItemId)> = (w.arena.items.iter().filter(inside))
         .map(|(child, i)| (i.obj.o_id, child))
         .collect();
-    found.sort_unstable_by_key(|&(o_id, _)| std::cmp::Reverse(o_id));
+    found.sort_unstable_by_key(|&(o_id, _)| o_id);
     found.into_iter().map(|(_, child)| child).collect()
+}
+
+/// C's lines of a container's contents, by number.
+pub fn numbered(lines: &[String]) -> Vec<String> {
+    let mut lines = lines.to_vec();
+    lines.sort_unstable_by_key(|line| num(line, "o_id"));
+    lines
+}
+
+/// The object's line, and the line of each object in it.
+pub fn check_with_contents(w: &SimulationWorld, id: ItemId, object: &Made) {
+    check(w, id, &object.line);
+    let (inside, lines) = (contents(w, id), numbered(&object.contents));
+    assert_eq!(inside.len(), lines.len(), "{}", object.line);
+    for (child, line) in inside.into_iter().zip(&lines) {
+        check(w, child, line);
+    }
 }

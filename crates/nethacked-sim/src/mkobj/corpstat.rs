@@ -1,0 +1,203 @@
+//! Objects made for a place or a monster (C `mkobj.c`): gold, oil, corpses
+//! and statues.
+
+use nethacked_arena::{ActorRecord, ItemId, ItemLocation, SavedMonsterTraits};
+use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
+use nethacked_data::monsters::CorpseTimeoutPolicy;
+use nethacked_data::ItemKindId as K;
+use nethacked_types::{Coord, ItemClass};
+
+use super::species::Mndx;
+use super::MAX_OIL_IN_FLASK;
+use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
+use crate::world::SimulationWorld;
+
+/// C `mkcorpstat`'s `corpstatflags`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CorpstatFlags {
+    /// `CORPSTAT_INIT`: the object is initialized (a statue may hold a book).
+    pub init: bool,
+    /// `CORPSTAT_SPE_VAL`: the gender (1 female, 2 male, 3 neuter) and, with
+    /// 4 added, a historic statue.
+    pub spe: i8,
+}
+
+impl SimulationWorld {
+    /// C `mkgold(amount, x, y)`: gold on the floor, more of it if some lies
+    /// there; an `amount` of 0 is drawn for the level.
+    // C: mkobj.c mkgold
+    pub fn mkgold(&mut self, amount: u32, at: Coord) -> ItemId {
+        let here = ItemLocation::Floor(at);
+        // C: invent.c g_at
+        let mut floor = self.arena.items.iter();
+        let gold = floor.find(|(_, i)| i.class == ItemClass::Coin && i.location == here);
+        let gold = gold.map(|(id, _)| id);
+        let amount = if amount == 0 {
+            let depth = self.depth as u32;
+            let mul = self.rnd(30 / 12u32.saturating_sub(depth).max(2));
+            1 + self.rnd(depth + 2) * mul
+        } else {
+            amount
+        };
+        let id = match gold {
+            Some(id) => {
+                self.arena.items[id].quantity += amount;
+                id
+            }
+            None => {
+                let id = self.mksobj_at(K::GOLD_PIECE, at, true, false);
+                self.arena.items[id].quantity = amount;
+                id
+            }
+        };
+        self.set_own_weight(id);
+        id
+    }
+
+    /// C `fixup_oil(potion, source)`: a potion that just became oil, or
+    /// stopped being it, gets the age its kind uses (`source` is what it was
+    /// made from).
+    // C: mkobj.c fixup_oil
+    pub fn fixup_oil(&mut self, potion: ItemId, source: Option<ItemId>) {
+        let oil = source.filter(|&s| self.otyp(s) == Some(K::POT_OIL));
+        let source_age = oil.map(|s| self.arena.items[s].obj.age);
+        let moves = self.scheduler.turn as i64;
+        let is_oil = self.otyp(potion) == Some(K::POT_OIL);
+        let obj = &mut self.arena.items[potion].obj;
+        match source_age {
+            _ if is_oil => obj.age = source_age.unwrap_or(MAX_OIL_IN_FLASK),
+            Some(age) => {
+                if obj.age == age {
+                    obj.age = moves;
+                }
+                // made from partly used oil, the potion is diluted
+                if age < MAX_OIL_IN_FLASK {
+                    obj.odiluted = true;
+                }
+            }
+            None => {}
+        }
+    }
+
+    /// C `special_corpse(num)`: it never rots, or it revives.
+    // C: mkobj.c special_corpse
+    fn special_corpse(&self, m: Option<Mndx>) -> bool {
+        m.map(|m| &self.ruleset.monsters[m]).is_some_and(|d| {
+            d.glyph == 'T' || d.corpse_timeout_policy != CorpseTimeoutPolicy::Ordinary
+        })
+    }
+
+    /// C `mkcorpstat(objtype, mtmp, ptr, x, y, corpstatflags)`: a corpse or a
+    /// statue of species `ptr` (an index into the ruleset's monsters) or of
+    /// the monster `mtmp`, whose traits it keeps. Not modelled: `rloco`, the
+    /// random spot of `at` `None`, which leaves it at `Limbo` (M6), and
+    /// `mkcorpstat_norevive` and `zombify`, which a death sets (M5).
+    // C: mkobj.c mkcorpstat
+    pub fn mkcorpstat(
+        &mut self,
+        objtype: K,
+        mtmp: Option<&ActorRecord>,
+        ptr: Option<usize>,
+        at: Option<Coord>,
+        flags: CorpstatFlags,
+    ) -> ItemId {
+        let id = self.mksobj(objtype, flags.init, false);
+        if let Some(at) = at {
+            self.place_object(id, at);
+        }
+        // the gender and the historic statue replace what mksobj drew
+        self.arena.items[id].enchantment = flags.spe;
+        let mut ptr = ptr;
+        if let Some(mtmp) = mtmp {
+            let rules = std::sync::Arc::clone(&self.ruleset);
+            if let Some(def) = rules.monster_for_actor(mtmp) {
+                let traits = SavedMonsterTraits::from_actor(mtmp, def.level);
+                self.arena.items[id].saved_monster_traits = Some(Box::new(traits));
+                let same = |d: &nethacked_data::MonsterDef| std::ptr::eq(d, def);
+                ptr = ptr.or_else(|| rules.monsters.iter().position(same));
+            }
+            // a cancelled troll's corpse does not revive
+            let rider = ptr.is_some_and(|m| {
+                rules.monsters[m].corpse_timeout_policy == CorpseTimeoutPolicy::Rider
+            });
+            if mtmp.is_cancelled && !rider {
+                self.arena.items[id].corpse_no_revive = true;
+            }
+        }
+        if ptr.is_some() {
+            self.override_corpsenm(id, ptr);
+        }
+        id
+    }
+
+    /// The species its caller wants instead of the drawn one; a corpse that
+    /// is or was special gets a new timer.
+    // C: mkobj.c mkcorpstat
+    fn override_corpsenm(&mut self, id: ItemId, ptr: Option<Mndx>) {
+        let old = self.corpsenm(id);
+        self.put_corpsenm(id, ptr);
+        self.set_own_weight(id);
+        let special = self.special_corpse(old) || self.special_corpse(ptr);
+        if let (Some(K::CORPSE), Some(m), true) = (self.otyp(id), ptr, special) {
+            self.cancel_object_timers(ObjectTimerTarget::Active(id));
+            let place = self.birthplace();
+            self.start_corpse_timeout(id, m, place);
+        }
+    }
+
+    /// C `mk_named_object(objtype, ptr, x, y, nm)`: a named corpse, or a named
+    /// statue, which holds no book.
+    // C: mkobj.c mk_named_object
+    pub fn mk_named_object(
+        &mut self,
+        objtype: K,
+        ptr: Option<usize>,
+        at: Option<Coord>,
+        name: Option<&str>,
+    ) -> ItemId {
+        let flags = CorpstatFlags {
+            init: objtype != K::STATUE,
+            spe: 0,
+        };
+        let id = self.mkcorpstat(objtype, None, ptr, at, flags);
+        if let Some(name) = name {
+            self.arena.items[id].obj.oname = Some(name.to_owned());
+        }
+        id
+    }
+
+    /// Installs a corpse's sampled timers in order: each start, and each
+    /// cancellation. A corpse in an ice box keeps none.
+    pub(crate) fn install_corpse_timers(
+        &mut self,
+        id: ItemId,
+        operations: Vec<Op>,
+    ) -> Result<(), ObjectTimerError> {
+        let target = ObjectTimerTarget::Active(id);
+        for operation in operations {
+            match operation {
+                Op::Cancel => {
+                    self.cancel_object_timers(target);
+                }
+                Op::Start(recipe) => {
+                    let (sampled_at, delay, kind) = match recipe {
+                        Recipe::Rot { sampled_at, delay } => {
+                            (sampled_at, delay, ObjectTimerKind::RotCorpse)
+                        }
+                        Recipe::Revive { sampled_at, delay } => {
+                            (sampled_at, delay, ObjectTimerKind::ReviveMonster)
+                        }
+                        Recipe::UnsupportedRider => continue,
+                    };
+                    self.start_object_timer_at(target, kind, sampled_at.checked_add_signed(delay))?;
+                }
+            }
+        }
+        if nethacked_arena::frozen_in_ice_box(&self.arena.items[id], |parent| {
+            self.arena.items.get(parent)
+        }) {
+            self.cancel_object_timers(target);
+        }
+        Ok(())
+    }
+}

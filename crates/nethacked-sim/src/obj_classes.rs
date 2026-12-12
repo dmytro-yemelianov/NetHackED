@@ -8,6 +8,7 @@
 //! (I1) turns C's knowledge on. Product code reads and writes a type's state
 //! only through the accessors below, never from `ItemDef` or the generated row.
 
+use nethacked_data::artifacts::canonical_artifact_id;
 use nethacked_data::{
     objclass, ItemDef, ItemKindId, Material, ObjIdx, Ruleset, NO_COLOR as NO_COLOUR,
 };
@@ -52,13 +53,13 @@ pub struct ObjClasses {
     prob_totals: Vec<i32>,
     /// `objects[WAN_NOTHING].oc_dir`.
     wan_nothing_dir: u8,
-    /// How many times `oinit` ran (a counter G2 replaces).
-    pub oinit_calls: u32,
 }
 
 impl ObjClasses {
     /// The state of a new world: C's generated rows, then the ruleset's pack
-    /// items. The probability of a row is the weight the ruleset gives its item.
+    /// items. A row's probability is the weight the ruleset gives its item,
+    /// and 0 when the ruleset leaves the item out; its class is the item's.
+    /// An artifact is no `objects[]` row: it leaves its base type's alone.
     pub fn new(ruleset: &Ruleset) -> Self {
         let mut rows: Vec<ObjRow> = ObjIdx::all()
             .map(|idx| {
@@ -72,13 +73,17 @@ impl ObjClasses {
                     color: c.color,
                     material: c.material,
                     tough: c.tough,
-                    prob: c.prob,
+                    prob: 0,
                 }
             })
             .collect();
         for def in &ruleset.items {
             match def.id {
-                Some(kind) => rows[kind.obj_index().index()].prob = weight(def),
+                Some(kind) if canonical_artifact_id(kind).is_some() => {}
+                Some(kind) => {
+                    let row = &mut rows[kind.obj_index().index()];
+                    (row.class, row.prob) = (def.class, weight(def));
+                }
                 None => {
                     let idx = ObjIdx(rows.len() as u16);
                     rows.push(ObjRow {
@@ -100,7 +105,6 @@ impl ObjClasses {
             disco: vec![Vec::new(); CLASS_COUNT],
             prob_totals: vec![0; CLASS_COUNT],
             wan_nothing_dir: objclass(ItemKindId::WAN_NOTHING.obj_index()).dir,
-            oinit_calls: 0,
         };
         for class in 0..CLASS_COUNT {
             classes.prob_totals[class] = classes
@@ -141,7 +145,7 @@ impl ObjClasses {
 
 /// The weight the ruleset gives an item (`room_item_definition`'s rule): an
 /// omitted legacy weight is C's `oc_prob`.
-fn weight(def: &ItemDef) -> i16 {
+pub(crate) fn weight(def: &ItemDef) -> i16 {
     let w = if def.generation_weight_missing && def.generation_weight == 0 {
         def.id
             .map_or(0, |id| objclass(id.obj_index()).prob.max(0) as u32)

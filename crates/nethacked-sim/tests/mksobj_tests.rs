@@ -8,16 +8,7 @@ use nethacked_arena::ItemLocation;
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::oracle::{self, Draw};
 use nethacked_sim::{ActionAst, SimulationWorld};
-
-/// The containers whose contents `mkobj` makes (G2).
-const WAIT_FOR_MKOBJ: [K; 6] = [
-    K::LARGE_BOX,
-    K::CHEST,
-    K::ICE_BOX,
-    K::SACK,
-    K::OILSKIN_SACK,
-    K::BAG_OF_HOLDING,
-];
+use nethacked_types::BranchId;
 
 /// C `NODIR`, `IMMEDIATE` (objclass.h).
 const NODIR: u8 = 1;
@@ -27,23 +18,21 @@ const IMMEDIATE: u8 = 2;
 fn replay(name: &str) -> usize {
     let t = oracle::load(name);
     let mut w = objects::world(&t);
+    w.setgemprobs(Some((BranchId::DungeonsOfDoom, w.depth))); // for a box's gems
     let mut made = 0;
     for object in objects::objects(&t) {
         let kind = objects::kind(&object.line);
-        if WAIT_FOR_MKOBJ.contains(&kind) {
-            continue;
-        }
         if kind == K::WAN_NOTHING {
             // init_objects drew its direction: 11 to 15 charges are NODIR's
             let nodir = objects::num(&object.line, "spe") >= 11;
             w.set_wan_nothing_dir(if nodir { NODIR } else { IMMEDIATE });
         }
         w.ident = objects::num(&object.line, "o_id") as u32;
-        w.attach_tape(object.draws);
+        w.attach_tape(object.draws.clone());
         let id = w.mksobj(kind, true, false);
         assert_eq!(w.tape_left(), 0, "C drew more for {}", object.line);
         assert_eq!(w.arena.items[id].location, ItemLocation::Limbo);
-        objects::check(&w, id, &object.line);
+        objects::check_with_contents(&w, id, &object);
         made += 1;
     }
     made
@@ -55,7 +44,7 @@ fn replay(name: &str) -> usize {
 #[test]
 fn every_type_is_made_as_c_makes_it() {
     for name in ["mksobj-all-01", "mksobj-all-02", "mksobj-all-03"] {
-        assert_eq!(replay(name), 440 - WAIT_FOR_MKOBJ.len(), "{name}");
+        assert_eq!(replay(name), 440, "{name}");
     }
 }
 
@@ -65,7 +54,7 @@ fn the_first_move_draws_no_erosion() {
     let t = oracle::load("mksobj-all-move1");
     let erosion = |d: &Draw| d.site.starts_with("mkobj_erosions ");
     assert!(!oracle::draws(&t).iter().any(erosion));
-    assert_eq!(replay("mksobj-all-move1"), 440 - WAIT_FOR_MKOBJ.len());
+    assert_eq!(replay("mksobj-all-move1"), 440);
 }
 
 fn draw(func: &str, arg: i64, result: i64) -> Draw {

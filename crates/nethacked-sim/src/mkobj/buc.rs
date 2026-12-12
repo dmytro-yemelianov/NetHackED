@@ -56,6 +56,26 @@ impl SimulationWorld {
             }
         }
     }
+    /// C `unbless(otmp)`. Not modelled: the Luck of a carried item and an
+    /// artifact's light, as in [`Self::bless`] (M5).
+    // C: mkobj.c unbless
+    pub fn unbless(&mut self, id: ItemId) {
+        let item = &mut self.arena.items[id];
+        if item.buc == Buc::Blessed {
+            item.buc = Buc::Uncursed;
+        }
+    }
+
+    /// C `uncurse(otmp)`. Not modelled: the Luck of a carried item, an
+    /// artifact's light and a figurine's transformation (M5).
+    // C: mkobj.c uncurse
+    pub fn uncurse(&mut self, id: ItemId) {
+        let item = &mut self.arena.items[id];
+        if item.buc == Buc::Cursed {
+            item.buc = Buc::Uncursed;
+        }
+    }
+
     /// C `bcsign(otmp)`: 1 blessed, -1 cursed, else 0.
     // C: mkobj.c bcsign
     pub fn bcsign(&self, id: ItemId) -> i32 {

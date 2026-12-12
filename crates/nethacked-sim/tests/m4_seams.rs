@@ -1,5 +1,5 @@
 //! M4's seams (card X1): the object state, the per-game object classes, the
-//! new actions and the call counter of `oinit`.
+//! new actions and the calls of `oinit`.
 use nethacked_arena::{ItemLocation, ObjState};
 use nethacked_data::{create_item_record, item_descr, objclass, ItemKindId as K, Material, ObjIdx};
 use nethacked_i18n::{Locale, Messages};
@@ -183,13 +183,14 @@ fn state_round_trips_through_save() {
 #[test]
 fn oinit_runs_on_a_new_level_and_on_a_return() {
     let mut sim = world();
-    assert_eq!(sim.objects.oinit_calls, 0);
+    // the most valuable gem has no chance this high: oinit puts the 0 back
+    let first_gem = K::DILITHIUM_CRYSTAL.obj_index();
+    sim.set_oc_prob_at(first_gem, 99);
     let down = sim.level.stairs_down;
     sim.arena.actors.get_mut(sim.player_id).unwrap().coord = down;
     sim.step_player_action(ActionAst::Descend); // a new level
-    assert_eq!(sim.depth, 2);
-    assert_eq!(sim.objects.oinit_calls, 1);
+    assert_eq!((sim.depth, sim.oc_prob_at(first_gem)), (2, 0));
+    sim.set_oc_prob_at(first_gem, 99);
     sim.step_player_action(ActionAst::Ascend); // the cached level
-    assert_eq!(sim.depth, 1);
-    assert_eq!(sim.objects.oinit_calls, 2);
+    assert_eq!((sim.depth, sim.oc_prob_at(first_gem)), (1, 0));
 }

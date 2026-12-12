@@ -8,10 +8,14 @@
 //! [`SimulationWorld::weight`] is C's `owt`).
 
 mod buc;
+mod contents;
+mod corpstat;
 mod erosion;
 mod init;
 mod kinds;
+mod merge;
 pub(crate) mod probs;
+mod select;
 mod species;
 mod weight;
 
