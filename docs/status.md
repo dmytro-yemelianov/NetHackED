@@ -34,7 +34,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | G3 | mkobj | Opus | running |  | batch Mkobj; kit and room loot (closes F25, F26) |
 | Gate 1 |  |  | todo |  | merge · regen · F1 · goldens · check-all · Cw · CI · review GR1 · P2 |
 | F1 | main | Sonnet | todo |  | gate 1 fixtures and cross-lane tests |
-| P2 |  | Opus (review model) | todo |  | wave 2 tasks, while wave 1 runs |
+| P2 |  | orchestrator | running |  | wave 2 tasks, while wave 1 runs |
 | X2 | sim | Sonnet | todo |  | after gate 1 |
 | X3 | sim | Sonnet | todo |  | batch Creation sites; after X2 |
 | K1 | stacks | Opus | todo |  | batch Stacks (K1→K2→K3); after X2 |
@@ -48,7 +48,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | V1 | invent | Opus | todo |  | batch Invent (V1→V2); after K1's commit |
 | V2 | invent | Opus | todo |  | batch Invent |
 | Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
-| P3 |  | Opus (review model) | todo |  | wave 3 tasks, while wave 2 runs |
+| P3 |  | orchestrator | todo |  | wave 3 tasks, while wave 2 runs |
 | A1 | agent | Opus | todo |  | batch Commands (A1→A2); after gate 2 |
 | A2 | agent | Opus | todo |  | batch Commands |
 | A3 | agent | Sonnet | todo |  | batch Wiring 2; after Commands |

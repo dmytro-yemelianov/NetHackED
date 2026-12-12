@@ -34,7 +34,8 @@ and tables.
 - **Opus ports C:** I1–I3, N1–N3, E1–E3, G1–G3, K1–K3, Q1–Q2, D1–D3, V1–V2, A1–A2. The description starts `M4 batch <name>`; a repair's starts `M4 repair <lane>`.
 - **Sonnet does tools, wiring, frontends and mechanical work:** T-P, X0, X1, X2, X3, A0, A3, O4, F1, T1, W1, Y1, Z1, the golden agent and merge conflicts. X0 and X1 port no C (owner, 2026-12-12: they stay on Sonnet by this rule).
 - **Haiku:** Cw.
-- **Reviews and plan writing:** the plan review, every gate review (finders and refuters), the later waves' tasks (P2, P3) and the final pass. The description contains `review` or `plan`. **They run on Opus until 2026-12-18 and on Fable from 2026-12-18 on** (owner, 2026-12-12: the Fable limit is spent until then). The orchestrator reads the date at dispatch and passes the model. A review that is already running keeps its model. Before the first dispatch, Prep checks that the model hook accepts Opus for a `review` or `plan` description until 2026-12-18 and asks for Fable after it. This is the one use of Opus that is not a C port, and it ends on 2026-12-18.
+- **Reviews:** the plan review, every gate review (finders and refuters) and the final pass. The description contains `review`. **They run on Opus until 2026-12-18 and on Fable from 2026-12-18 on** (owner, 2026-12-12: the Fable limit is spent until then). The orchestrator reads the date at dispatch and passes the model. A review that is already running keeps its model. This is the one use of an Opus agent that is not a C port, and it ends on 2026-12-18.
+- **Plan writing** (P2, P3): the orchestrator writes the later waves' tasks in its own session. The owner's exception of 2026-12-12 covers reviews only, and the model hook denies an Opus agent for a `plan` description; do not reword a description to pass it.
 - A repair agent uses the model of the task it repairs.
 
 **Reading C:**
@@ -602,7 +603,7 @@ F1 runs after gate 1's merges. It ports nothing.
 
 ## Later waves
 
-Scope, size and dependencies only. The orchestrator creates the worktrees `stacks`, `wish` and `invent` at gate 1. P2 writes wave 2's full tasks while wave 1 runs, against X1's merged code, and folds in wave 1's handoffs and gate 1's review at the gate. P3 does the same for wave 3. Both run on the review model (*Models*; description `M4 plan wave <n> tasks`), and `scripts/check-plan-refs.py` must pass on what they write.
+Scope, size and dependencies only. The orchestrator creates the worktrees `stacks`, `wish` and `invent` at gate 1. P2 writes wave 2's full tasks while wave 1 runs, against X1's merged code, and folds in wave 1's handoffs and gate 1's review at the gate. P3 does the same for wave 3. The orchestrator writes both (*Models*), and `scripts/check-plan-refs.py` must pass on what they write.
 
 **X2: seams for wave 2** (Sonnet, lane `sim`, right after gate 1). It adds the pending-question state and its reply action (Owner answer 1), moves `handle_wish` and `handle_rub` (the djinni) out of `actions/items.rs` into the wish lane's own file `actions/wish.rs`, so that Q2 never opens a file D3 edits (Open owner question C), and creates the empty modules of wave 2. No golden moves.
 
