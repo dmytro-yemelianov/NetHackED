@@ -146,6 +146,10 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A24 | - | wasm `step('wish')` | Needs a carried wand of wishing, so frontends cannot stage items without a scratch save | tool | fixed a976e38 (dev-only `stage`; GraphQL lacks it) |
 | A25 | cmd.c count echo "Count: %d"; wintty.c menu page footer | web/play/strings.js | The browser holds the "Count: N" and "(n of m)" texts itself (en, uk); they belong in the engine or i18n behind a wasm export | api | later M4 |
 | F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | later M4 |
+| F59 | do_wear.c:2302-2315 (`select_off` weld check reads `uwep->bknown`), wield.c:209 | crates/nethacked-sim/src/wear/on.rs:227 | Taking off gloves under a welded weapon cannot report whether the hero already knew the weapon was cursed, because `bknown` is not modelled (review sim-3) | port | later M4 (bknown, X1) |
+| F60 | do_wear.c:896-904, 918-926 (gold dragon scales light), artifact.c artifact_light | crates/nethacked-sim/src/wear/body.rs:81, :91 | Gold dragon scales and scale mail give no light: the engine lights only from carried lamps (world.rs, objects-dungeon.md "Light sources" 🟡), with no worn or floor light source (review sim-6) | port | open (no roadmap milestone names light sources) |
+| F61 | trap.c:3026 dotrap "You fly over a trap." | crates/nethacked-sim/src/actions/hero_step.rs:178 | A flying hero passes a seen trap silently; C prints the line (trap code lives in nethacked-core) | port | later M6 (traps) |
+| A26 | dothrow.c dofire (refill time passes after the throw) | crates/nethacked-agent/src/queue.rs `ahead` | With fire-assist, an unwielding refill may show monster turns before "In what direction?"; C passes that time after the throw | api | later M4 (A3 wiring) |
 
 ## Oracle limits (not bugs)
 
