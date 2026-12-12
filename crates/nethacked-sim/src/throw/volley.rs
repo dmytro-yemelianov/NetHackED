@@ -76,7 +76,16 @@ impl SimulationWorld {
             if last {
                 obj = None;
             }
+            let umortality = self.ending.umortality;
             self.throwit(otmp, wep_mask, twoweap, &mut shot, events);
+            if self.ending.umortality != umortality {
+                if self.ending.game.is_some() {
+                    // C done(): the game is over, nothing more is thrown
+                    break;
+                }
+                // C: end.c savelife -> endmultishot(FALSE)
+                self.endmultishot(&mut shot, false, events);
+            }
             self.encumber_msg(events);
             shot.i += 1;
         }
@@ -203,7 +212,7 @@ impl SimulationWorld {
         }
         let line = Messages::throw_corpse_bare_handed(&species, self.locale);
         say(events, &line);
-        let killer = format!("throwing {species} corpse bare-handed");
+        let killer = format!("throwing {} bare-handed", self.killer_xname(obj));
         self.instapetrify_wielded(&killer, events);
         self.ending.game.is_some()
     }

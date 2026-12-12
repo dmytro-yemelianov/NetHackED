@@ -1,6 +1,6 @@
 //! C's skill rules (`weapon.c`) over the hero's [`SkillTree`].
 
-use nethacked_types::{Skill, SkillClass, SkillLevel, SkillTree};
+use nethacked_types::{Skill, SkillLevel, SkillTree};
 
 /// C `enum skill_levels` by value.
 const LEVELS: [SkillLevel; 7] = [
@@ -182,50 +182,6 @@ pub fn weapon_dam_bonus(tree: &SkillTree, wep_type: Option<Skill>, ctx: BonusCon
         };
     }
     bonus
-}
-
-pub fn skill_to_hit_bonus(level: SkillLevel) -> i32 {
-    match level {
-        SkillLevel::Restricted | SkillLevel::Unskilled => -4,
-        SkillLevel::Basic => 0,
-        SkillLevel::Skilled => 2,
-        SkillLevel::Expert | SkillLevel::Master | SkillLevel::GrandMaster => 3,
-    }
-}
-
-pub fn skill_damage_bonus(level: SkillLevel) -> i32 {
-    match level {
-        SkillLevel::Restricted | SkillLevel::Unskilled => -2,
-        SkillLevel::Basic => 0,
-        SkillLevel::Skilled => 1,
-        SkillLevel::Expert | SkillLevel::Master | SkillLevel::GrandMaster => 2,
-    }
-}
-
-pub fn enhance_skill(tree: &mut SkillTree, skill: SkillClass) -> Result<(), &'static str> {
-    let current = tree
-        .skills
-        .get(&skill)
-        .copied()
-        .unwrap_or(SkillLevel::Unskilled);
-
-    if tree.available_slots == 0 {
-        return Err("No skill slots available");
-    }
-
-    let next = match current {
-        SkillLevel::Restricted | SkillLevel::Unskilled => SkillLevel::Basic,
-        SkillLevel::Basic => SkillLevel::Skilled,
-        SkillLevel::Skilled => SkillLevel::Expert,
-        SkillLevel::Expert | SkillLevel::Master | SkillLevel::GrandMaster => {
-            return Err("Skill is already at maximum level")
-        }
-    };
-
-    tree.available_slots -= 1;
-    tree.skills.insert(skill, next);
-
-    Ok(())
 }
 
 #[cfg(test)]

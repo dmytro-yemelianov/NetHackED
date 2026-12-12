@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Tests of scripts/plan/brief.py against the M3 plan."""
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+BRIEF = REPO / "scripts" / "plan" / "brief.py"
+PLAN = "docs/superpowers/plans/2026-12-11-m3-equipment.md"
+FIXTURES = REPO / "scripts" / "tests" / "fixtures" / "reports"
+
+
+def brief(*args):
+    return subprocess.run([sys.executable, str(BRIEF), "--plan", PLAN, "--reports", str(FIXTURES), *args],
+                          capture_output=True, text=True, cwd=REPO)
+
+
+class BriefTests(unittest.TestCase):
+    def test_sim_batch(self):
+        r = brief("--card", "S3,S4", "--lane", "sim", "--model", "opus", "--base", "abc1234")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = r.stdout
+        self.assertIn("### Task S3:", out)
+        self.assertIn("### Task S4:", out)
+        self.assertIn("nethacked-m3/maps/S3S4.md", out)
+        self.assertIn("### Handoff from", out)
+        self.assertIn("S3S4.md", out.split("## Handoffs")[1].split("## Open findings")[0])
+        self.assertIn("## Rules", out)
+        self.assertIn("scripts/update-goldens.py", out)
+        self.assertIn("Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>", out)
+        self.assertIn("M3 batch Wear S3,S4", out)
+        self.assertIn("branch `lane/sim`, base commit `abc1234`", out)
+        for title in ("Global Constraints", "Batching", "Engine map before each batch", "Review Focus"):
+            self.assertIn(title, out)
+        self.assertLess(out.index("## Where"), out.index("## Read once"))
+        self.assertLess(out.index("## Rules"), out.index("## Report"))
+
+    def test_agent_batch_has_api_flow(self):
+        r = brief("--card", "A1,A2", "--lane", "agent", "--model", "sonnet")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("API flows appended to the map", r.stdout)
+        mapfile = Path.home() / ".cache" / "nethacked-m3" / "maps" / "A1A2.md"
+        self.assertIn("API flow: Command::", mapfile.read_text())
+        self.assertIn("# flow Command::", mapfile.read_text())
+        self.assertIn("Claude Sonnet 5.5", r.stdout)
+
+    def test_unknown_card_fails(self):
+        r = brief("--card", "S3,ZZ9", "--lane", "sim", "--model", "opus")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("unknown card ZZ9", r.stderr)
+
+    def test_deterministic(self):
+        a = brief("--card", "S3", "--lane", "sim", "--model", "opus", "--base", "x").stdout
+        b = brief("--card", "S3", "--lane", "sim", "--model", "opus", "--base", "x").stdout
+        self.assertEqual(a, b)
+
+
+if __name__ == "__main__":
+    unittest.main()

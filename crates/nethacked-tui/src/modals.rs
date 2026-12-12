@@ -209,14 +209,35 @@ pub(crate) fn show_help_modal(stdout: &mut Stdout, locale: Locale, seed: u64) ->
 
 /// A menu drawn over the right side of the map, as tty draws one: a pickable
 /// row as `k - text` (`k + text` once ticked), a heading in inverse video,
-/// any other row as text under four spaces. `picked` is the pick-any menu's
+/// any other row as its bare text (the engine's text already has room for the
+/// letter). `picked` is the pick-any menu's
 /// ticks, empty for a one-of menu.
 pub(crate) fn draw_menu_items(
     stdout: &mut Stdout,
     items: &[MenuItem],
     picked: &[bool],
+    page: usize,
 ) -> io::Result<()> {
-    draw_menu_items_at(stdout, items, picked, crate::render::terminal_size())
+    draw_menu_items_at(stdout, items, picked, page, crate::render::terminal_size())
+}
+
+/// Rows per menu page: C `tty_end_menu`'s `lmax = min(52, rows - 1)`, less the
+/// top message line and the footer row this frontend keeps.
+pub(crate) fn menu_page_lines() -> usize {
+    menu_page_lines_for(crate::render::terminal_size().1)
+}
+
+fn menu_page_lines_for(rows: u16) -> usize {
+    usize::from(rows.min(24).saturating_sub(2)).clamp(1, 52)
+}
+
+/// C `process_menu_window`'s footer: "(n of m)" on a paged menu, "(end) " otherwise.
+pub(crate) fn menu_footer(page: usize, pages: usize) -> String {
+    if pages > 1 {
+        format!("({} of {})", page + 1, pages)
+    } else {
+        "(end) ".to_string()
+    }
 }
 
 /// C tty `add_menu_heading`: an unpickable row that starts a section. The
@@ -236,7 +257,7 @@ pub(crate) fn menu_line(item: &MenuItem, ticked: bool) -> String {
     match item.keys.chars().next() {
         Some(k) => format!("{k} {} {}", if ticked { '+' } else { '-' }, item.text),
         None if is_heading(item) => item.text.clone(),
-        None => format!("    {}", item.text),
+        None => item.text.clone(),
     }
 }
 
@@ -244,6 +265,7 @@ fn draw_menu_items_at(
     stdout: &mut impl Write,
     items: &[MenuItem],
     picked: &[bool],
+    page: usize,
     (cols, rows): (u16, u16),
 ) -> io::Result<()> {
     let (ox, oy) = crate::render::screen_offsets_for(cols, rows);
@@ -254,8 +276,13 @@ fn draw_menu_items_at(
         .collect();
     let width = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 1;
     let left = ox + cols.min(80).saturating_sub(width as u16);
-    let room = rows.min(24).saturating_sub(1) as usize;
-    for (i, (line, item)) in lines.iter().zip(items).take(room).enumerate() {
+    let room = menu_page_lines_for(rows);
+    let pages = items.len().div_ceil(room).max(1);
+    let page = page.min(pages - 1);
+    let shown = lines.iter().zip(items).skip(page * room).take(room);
+    let mut drawn = 0;
+    for (i, (line, item)) in shown.enumerate() {
+        drawn = i + 1;
         queue!(stdout, MoveTo(left, oy + 1 + i as u16))?;
         if is_heading(item) {
             queue!(stdout, SetAttribute(Attribute::Reverse))?;
@@ -268,6 +295,18 @@ fn draw_menu_items_at(
             ResetColor
         )?;
     }
+    let footer = menu_footer(page, pages);
+    let width = width.max(footer.chars().count() + 1);
+    queue!(
+        stdout,
+        MoveTo(
+            ox + cols.min(80).saturating_sub(width as u16),
+            oy + 1 + drawn as u16
+        ),
+        SetForegroundColor(Color::White),
+        Print(format!("{footer:<width$}")),
+        ResetColor
+    )?;
     stdout.flush()
 }
 
@@ -292,7 +331,7 @@ mod tests {
             })
             .collect();
         for size in [(40, 10), (10, 2), (0, 0), (80, 24)] {
-            draw_menu_items_at(&mut Vec::new(), &items, &[], size).unwrap();
+            draw_menu_items_at(&mut Vec::new(), &items, &[], 0, size).unwrap();
         }
     }
 
@@ -312,7 +351,7 @@ mod tests {
         assert!(!is_heading(&row("Dagger [Basic]", "a")));
         let mut out = Vec::new();
         let items = [row("Fighting Skills", ""), row("Dagger [Basic]", "a")];
-        draw_menu_items_at(&mut out, &items, &[], (80, 24)).unwrap();
+        draw_menu_items_at(&mut out, &items, &[], 0, (80, 24)).unwrap();
         let text = String::from_utf8_lossy(&out);
         assert!(text.contains("\x1b[7m"), "inverse before the heading");
         assert!(text.contains("a - Dagger [Basic]"));
@@ -322,6 +361,43 @@ mod tests {
     fn ticked_rows_show_a_plus() {
         assert_eq!(menu_line(&row("ring", "b="), true), "b + ring");
         assert_eq!(menu_line(&row("ring", "b="), false), "b - ring");
-        assert_eq!(menu_line(&row("  * Dagger", ""), false), "      * Dagger");
+        assert_eq!(
+            menu_line(&row("      * Dagger", ""), false),
+            "      * Dagger"
+        );
+    }
+
+    #[test]
+    fn unpickable_rows_that_are_not_headings_are_bare_text() {
+        let axe = row("      axe                [Unskilled]", "");
+        assert_eq!(menu_line(&axe, false), axe.text);
+        let dagger = row("  dagger             [Basic]", "a");
+        let (a, b) = (menu_line(&dagger, false), menu_line(&axe, false));
+        assert_eq!(a, "a -   dagger             [Basic]");
+        assert_eq!(a.find("dagger"), b.find("axe"));
+    }
+
+    #[test]
+    fn a_long_menu_draws_one_page_and_c_footer() {
+        let items: Vec<MenuItem> = (0..60)
+            .map(|i| {
+                row(
+                    &format!("item{i}"),
+                    &format!("{}", (b'a' + (i % 26) as u8) as char),
+                )
+            })
+            .collect();
+        let draw = |page| {
+            let mut out = Vec::new();
+            draw_menu_items_at(&mut out, &items, &[], page, (80, 24)).unwrap();
+            String::from_utf8_lossy(&out).into_owned()
+        };
+        let first = draw(0);
+        assert!(first.contains("item0") && first.contains("(1 of 3)"));
+        assert!(!first.contains("item22 "));
+        let last = draw(2);
+        assert!(last.contains("item59") && last.contains("(3 of 3)"));
+        assert!(!last.contains("item0 "));
+        assert_eq!(menu_footer(0, 1), "(end) ");
     }
 }

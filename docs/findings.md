@@ -135,6 +135,16 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A13 | dofire (dothrow.c:432) | agent `f` arm | Asks the direction before fire-assist's swap and wield; C asks after them | api | task R |
 | A14 | sim quiver action | `ActionAst::Quiver` | Knows only the verb "ready", so `f`'s refill line lacks C's "You ready:" | api | task R |
 | A15 | sim `take_off_delay` pending field | private | "You continue disrobing." is never shown | api | task R |
+| A16 | wintty.c `add_menu_heading` | agent `MenuItem{text, keys}` | No heading flag: headings, legends and blank rows look alike, so both frontends guess | api | later M4 (Z1 cleanup / A3 wiring) |
+| A17 | objnam.c `readobjnam` quantity; invent.c `merged` | agent `wish` text action | Wishing ignores a count ("3 daggers" gives nothing) and wished items do not merge into a stack | port | later M4 |
+| A18 | invent.c `xprname` / objnam.c `doname` | agent `inventory()` names | Names show no quantity | port | later M4 |
+| A19 | do_wear.c `doremring` getobj filter | agent `R` arm | The `R` prompt reads `[*]` and lists armor; C offers worn accessories only | api | task R |
+| A20 | do_wear.c `Armor_on` delay (`afternmv`, `nomul`) | sim wear delay | The donning delay does not block the next command; `P` right after `W` is a silent no-op | port | task R |
+| A21 | - | i18n `enhance_title`, `tui.enhance_prompt` | Dead after the terminal's `#enhance` moved to the engine menu | tool | task R |
+| A22 | wintty.c menu paging | tui menus | Menus longer than the screen are clipped, not paged | api | task R |
+| A23 | - | web/play/cursor.js:11 | With the hero hidden the browser cursor starts at (1,1) | api | fixed (browser R: cursor starts at the engine hero position) |
+| A24 | - | wasm `step('wish')` | Needs a carried wand of wishing, so frontends cannot stage items without a scratch save | tool | fixed a976e38 (dev-only `stage`; GraphQL lacks it) |
+| A25 | cmd.c count echo "Count: %d"; wintty.c menu page footer | web/play/strings.js | The browser holds the "Count: N" and "(n of m)" texts itself (en, uk); they belong in the engine or i18n behind a wasm export | api | later M4 |
 | F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | later M4 |
 
 ## Oracle limits (not bugs)

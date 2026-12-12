@@ -82,3 +82,5 @@ What these say:
 - Batch size must come from `engine_map.py --size`: Wear (about 4,300 C lines) took four times as long as Effects (about 2,000).
 - Do not run a full check in the main checkout while a batch builds: on 10 cores two cold workspace builds roughly doubled the batch's wait. Gates run the full check after the batches end.
 - The disk had filled to 98% (about 121 GB of `target/` across worktrees). sccache, a lighter dev profile (`Cargo.toml` `[profile.dev]`) and deleting a lane's `target/` after its merge brought the main `target/` from 46 GB to 6.7 GB.
+
+Gate 2 full check (`scripts/check-all.sh`, 23 steps, warm sccache at 33% hits, nothing else building): 217 s. The cold run beside a batch build at gate 1 took about 45 min.

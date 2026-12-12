@@ -114,7 +114,7 @@ impl SimulationWorld {
             shot.returning = false;
         } else {
             let range = self.throw_range(&wobj, tethered, events);
-            mon = self.bhit(shot, range);
+            mon = self.bhit(obj, shot, range, events);
         }
         // C throwit_mon_hit
         if let Some(m) = mon {
@@ -258,18 +258,29 @@ impl SimulationWorld {
     }
 
     /// C `bhit(u.dx, u.dy, range, THROWN_WEAPON, ...)`: the square the
-    /// missile reaches (`shot.bhitpos`) and the monster there.
+    /// missile `obj` reaches (`shot.bhitpos`) and the monster there, a
+    /// rock skipping over water on the way.
     // C: zap.c bhit
-    fn bhit(&mut self, shot: &mut Shot, range: i32) -> Option<ActorId> {
+    fn bhit(
+        &mut self,
+        obj: ItemId,
+        shot: &mut Shot,
+        mut range: i32,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ActorId> {
         shot.bhitpos = self.hero_coord();
-        for _ in 0..range.max(0) {
+        let mut skip = self.rock_skip(obj, range);
+        while range > 0 {
+            range -= 1;
             let x = shot.bhitpos.x as isize + shot.dx;
             let y = shot.bhitpos.y as isize + shot.dy;
             let Some(next) = isok(x, y) else {
                 break;
             };
             shot.bhitpos = next;
-            if let Some(m) = self.actor_at(next).filter(|m| *m != self.player_id) {
+            let mon = self.actor_at(next).filter(|m| *m != self.player_id);
+            let mon = self.skip_rock(&mut skip, (obj, next, range), mon, events);
+            if let Some(m) = mon {
                 return Some(m);
             }
             let tile = self.level.get_tile(next);

@@ -3920,7 +3920,7 @@ fn test_weapon_skill_combat_bonus() {
     use nethacked_sim::{ActionAst, SimulationWorld};
     use nethacked_types::Buc;
     use nethacked_types::ItemClass;
-    use nethacked_types::{Alignment, Intrinsics, SkillClass, SkillLevel, Tile};
+    use nethacked_types::{Alignment, Intrinsics, Skill, SkillLevel, Tile};
 
     let mut sim = SimulationWorld::new_with_seed(2003);
 
@@ -3928,7 +3928,7 @@ fn test_weapon_skill_combat_bonus() {
     sim.hero
         .skills
         .skills
-        .insert(SkillClass::LongSword, SkillLevel::Expert);
+        .insert(Skill::LongSword, SkillLevel::Expert);
 
     // Spawn long sword
     let sword = sim.arena.spawn_item(ItemRecord {
@@ -4573,7 +4573,7 @@ fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
     sim.set_uwep(Some(vorpal));
     // Basic in long sword, so the swing cannot miss (C's Valkyrie kit has none).
     sim.hero.skills.skills.insert(
-        nethacked_types::SkillClass::LongSword,
+        nethacked_types::Skill::LongSword,
         nethacked_types::SkillLevel::Basic,
     );
     if let Some(n) = sim.arena.actors.get_mut(nem_id) {
@@ -4747,7 +4747,7 @@ fn test_fresh_valkyrie_to_hit_matches_c_basic_skill() {
     let w = sim.arena.items.get(sim.uwep().unwrap()).unwrap();
     let ench = w.enchantment as i32;
     let level = sim.arena.actors.get(sim.player_id).unwrap().level as i32;
-    let lvl_skill = sim.hero.skills.skills[&nethacked_types::SkillClass::Spear];
+    let lvl_skill = sim.hero.skills.skills[&nethacked_types::Skill::Spear];
     assert_eq!(lvl_skill, nethacked_types::SkillLevel::Basic);
     // C uhitm.c:365: tmp = 1 + abon(0) + AC 7 + level + Luck 0 + enchant + skill 0.
     let tmp = 1 + 7 + level + ench;

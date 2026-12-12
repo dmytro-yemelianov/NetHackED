@@ -26,7 +26,8 @@ pub mod u_init;
 
 pub use items::{
     create_item_record, get_item_archetype, initial_wand_charges, item_archetype_by_name,
-    item_skill, item_skill_id, ItemArchetype, ItemKindId, Material, WandDir, ITEM_CATALOG,
+    item_descr, item_skill, item_skill_id, ItemArchetype, ItemKindId, Material, WandDir,
+    ITEM_CATALOG,
 };
 pub use monsters::{
     create_ghost_record, create_monster_record, get_monster_species, monster_archetype_by_name,
@@ -38,8 +39,8 @@ pub use pantheons::{get_pantheon_for_role, get_patron_deity};
 pub use props::{Prop, WornMask};
 pub use roles::{
     get_race, get_role, race_hatemask, race_hostile, race_lovemask, race_peaceful,
-    spawn_player_character, spawn_starting_pet, starting_skills, CharacterConfig, Gender, RaceId,
-    RaceSpec, RoleId, RoleSpec, RACES, ROLES,
+    spawn_player_character, spawn_starting_pet, CharacterConfig, Gender, RaceId, RaceSpec, RoleId,
+    RoleSpec, RACES, ROLES,
 };
 pub use ruleset::{
     ArmorDef, ItemDef, MechanicsSection, MonsterDef, PackManifest, QuestDef, RaceDef, RoleDef,
@@ -177,39 +178,5 @@ mod tests {
             let item = def.starting_items.iter().find(|s| s.item == want);
             assert_eq!(item.map(|s| s.spe), Some(spe), "{role:?} {want}");
         }
-    }
-
-    fn level_of(role: RoleId, class: nethacked_types::SkillClass) -> nethacked_types::SkillLevel {
-        starting_skills(role)
-            .into_iter()
-            .find(|(c, _)| *c == class)
-            .map(|(_, l)| l)
-            .unwrap_or(nethacked_types::SkillLevel::Unskilled)
-    }
-
-    #[test]
-    fn starting_skills_follow_c_skill_init() {
-        use nethacked_types::{SkillClass as C, SkillLevel as L};
-        // weapon.c:1752 skill_init: every kit weapon's skill starts Basic.
-        assert_eq!(level_of(RoleId::Valkyrie, C::Spear), L::Basic); // u_init.c:160 Valkyrie[]
-        assert_eq!(level_of(RoleId::Valkyrie, C::Dagger), L::Basic);
-        assert_eq!(level_of(RoleId::Valkyrie, C::LongSword), L::Unskilled);
-        assert_eq!(level_of(RoleId::Knight, C::LongSword), L::Basic);
-        assert_eq!(level_of(RoleId::Knight, C::Lance), L::Basic);
-        assert_eq!(level_of(RoleId::Rogue, C::Dagger), L::Basic);
-        assert_eq!(level_of(RoleId::Rogue, C::ShortSword), L::Basic);
-        assert_eq!(level_of(RoleId::Archaeologist, C::Whip), L::Basic);
-        assert_eq!(level_of(RoleId::Archaeologist, C::PickAxe), L::Basic);
-        // The touchstone is sling ammunition: no skill (weapon.c:1755).
-        assert_eq!(level_of(RoleId::Archaeologist, C::Sling), L::Unskilled);
-        assert_eq!(level_of(RoleId::Wizard, C::Quarterstaff), L::Basic);
-        assert_eq!(level_of(RoleId::Wizard, C::Dagger), L::Unskilled);
-        assert_eq!(level_of(RoleId::Tourist, C::Dart), L::Basic);
-        // weapon.c:1784: max skill above Expert => bare hands start Basic.
-        assert_eq!(level_of(RoleId::Monk, C::BareHanded), L::Basic); // Skill_Mon martial arts GM
-        assert_eq!(level_of(RoleId::Barbarian, C::BareHanded), L::Basic); // Skill_B Master
-        assert_eq!(level_of(RoleId::Valkyrie, C::BareHanded), L::Unskilled); // Skill_V Expert
-        assert_eq!(level_of(RoleId::Healer, C::BareHanded), L::Unskilled);
-        assert_eq!(level_of(RoleId::Monk, C::LongSword), L::Unskilled);
     }
 }

@@ -11,7 +11,6 @@ use nethacked_core::ac::ArmorSlot;
 use nethacked_core::quest::get_role_quest_config;
 use nethacked_types::{
     Alignment, Attack, Buc, Coord, Intrinsics, ItemClass, ItemDefinition, MonsterAbility,
-    SkillClass, SkillLevel,
 };
 use rand::Rng;
 use serde::{Deserialize, Serialize};
@@ -22,7 +21,7 @@ use crate::monsters::{
     BESTIARY,
 };
 use crate::pantheons::get_pantheon_for_role;
-use crate::roles::{starting_skills, CharacterConfig, RaceId, RoleId, RACES, ROLES};
+use crate::roles::{CharacterConfig, RaceId, RoleId, RACES, ROLES};
 
 /// Owned definition of a monster species.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -366,27 +365,6 @@ impl ItemDef {
         self.generation_weight_missing = false;
     }
 
-    /// Canonical weapon skill associated with this item archetype.
-    pub fn weapon_skill(&self) -> Option<SkillClass> {
-        let n = self.name.to_lowercase();
-        if n.contains("dagger") {
-            Some(SkillClass::Dagger)
-        } else if n.contains("short sword") {
-            Some(SkillClass::ShortSword)
-        } else if n.contains("long sword") || n.contains("excalibur") || n.contains("vorpal blade")
-        {
-            Some(SkillClass::LongSword)
-        } else if n.contains("crossbow") {
-            Some(SkillClass::Crossbow)
-        } else if n.contains("bow") {
-            Some(SkillClass::Bow)
-        } else if n.contains("club") {
-            Some(SkillClass::Club)
-        } else {
-            None
-        }
-    }
-
     /// Returns the weapon base dice (small, large) for melee combat.
     pub fn weapon_damage_dice(&self) -> Option<(u32, u32)> {
         if self.damage_small.1 > 0 || self.damage_large.1 > 0 {
@@ -464,7 +442,6 @@ pub struct RoleDef {
     /// The fixed items of the role's kit, for packs. The game gives C's kit
     /// ([`role_kit`](crate::role_kit)) through the simulation's `ini_inv`.
     pub starting_items: Vec<StartingItem>,
-    pub skills: Vec<(SkillClass, SkillLevel)>,
     pub pantheon: [String; 3],
     pub quest: Option<QuestDef>,
     /// NetHack 5.0 C `urole.initrecord` (`role.c`, `attrib.c:1094`).
@@ -1082,7 +1059,6 @@ fn build_vanilla_ruleset() -> Ruleset {
         .iter()
         .map(|role| {
             let starting_items = vanilla_starting_items(role.id);
-            let skills = starting_skills(role.id);
             let pantheon = get_pantheon_for_role(role.id);
             let quest = get_role_quest_config(role.name).map(|q| QuestDef {
                 leader: q.leader_name.to_string(),
@@ -1104,7 +1080,6 @@ fn build_vanilla_ruleset() -> Ruleset {
                 speed: role.speed,
                 default_alignment: role.default_alignment,
                 starting_items,
-                skills,
                 pantheon: [
                     pantheon.lawful.name,
                     pantheon.neutral.name,
@@ -1236,7 +1211,6 @@ mod tests {
             "speed": 12,
             "default_alignment": "Chaotic",
             "starting_items": [],
-            "skills": [],
             "pantheon": ["Mitra", "Crom", "Set"],
             "quest": null
         }"#;

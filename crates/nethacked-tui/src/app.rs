@@ -5,7 +5,8 @@ use crate::cursor::{position_step, PosStep};
 use crate::endgame::run_end_flow;
 use crate::keys::{local_key, LocalKey};
 use crate::modals::{
-    draw_menu_items, show_conducts_modal, show_help_modal, show_item_list, show_page,
+    draw_menu_items, menu_page_lines, show_conducts_modal, show_help_modal, show_item_list,
+    show_page,
 };
 use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
 use crate::render::{render, toggle, top_width, SHOW_EXP, SHOW_TIME};
@@ -294,7 +295,8 @@ fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer
         }
         draw(stdout, app, &top)?;
         if let PromptKind::Menu { items, .. } = &prompt.kind {
-            draw_menu_items(stdout, items, &input.picked)?;
+            input.per_page = menu_page_lines();
+            draw_menu_items(stdout, items, &input.picked, input.page)?;
         }
         match answer_for_input(&prompt.kind, read_key(stdout)?, &mut input) {
             PromptStep::Answer(answer) => return Ok(answer),

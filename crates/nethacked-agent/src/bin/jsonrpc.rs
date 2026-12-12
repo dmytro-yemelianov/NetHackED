@@ -3,7 +3,7 @@
 //! Feeds continuous structured JSON observations to autonomous agents,
 //! bash pipes, or RL environments.
 
-use nethacked_agent::commands::{action_args_from_json, parse_action};
+use nethacked_agent::commands::action_args_from_json;
 use nethacked_agent::stdio::serve_lines;
 use nethacked_agent::AgentSession;
 use serde_json::{json, Value};
@@ -11,6 +11,8 @@ use std::io::{self, Write};
 
 fn main() -> io::Result<()> {
     let mut session = AgentSession::new(42).map_err(io::Error::other)?;
+    session
+        .set_dev(std::env::args().any(|a| a == "--dev") || nethacked_agent::stage::dev_from_env());
     let stdin = io::stdin();
     let mut stdout = io::stdout();
 
@@ -36,11 +38,8 @@ fn main() -> io::Result<()> {
                 Ok(a) => a,
                 Err(e) => return Some(json!({ "error": e }).to_string()),
             };
-            match parse_action(action_name, &args) {
-                Ok(action) => match session.step(action) {
-                    Ok(obs) => obs,
-                    Err(e) => return Some(json!({ "error": e }).to_string()),
-                },
+            match session.step_named(action_name, &args) {
+                Ok(obs) => obs,
                 Err(e) => return Some(json!({ "error": e }).to_string()),
             }
         };

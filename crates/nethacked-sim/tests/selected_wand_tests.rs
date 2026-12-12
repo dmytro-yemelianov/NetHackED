@@ -867,7 +867,7 @@ fn existing_charge_behavior_matches_legacy_for_empty_negative_zero_cursed_blesse
 }
 
 #[test]
-fn helpless_and_dressing_still_replace_selection_actions_with_wait() {
+fn helpless_replaces_and_dressing_delays_selection_actions() {
     for dressing in [false, true] {
         let mut a = identity_world(identity_rules());
         spawn(&mut a, I::WAN_FIRE, 5, Buc::Uncursed);
@@ -895,10 +895,19 @@ fn helpless_and_dressing_still_replace_selection_actions_with_wait() {
         ] {
             let mut selected_world = load(&a);
             let mut wait_world = load(&a);
-            assert_eq!(
-                selected_world.step_player_action(action),
-                wait_world.step_player_action(ActionAst::Wait)
-            );
+            let selected = selected_world.step_player_action(action.clone());
+            let mut expected = Vec::new();
+            if dressing {
+                // C reads no command during the armor's delay: the command
+                // runs once the delay's turns have passed.
+                while wait_world.dressing().is_some() {
+                    expected.extend(wait_world.step_player_action(ActionAst::Wait));
+                }
+                expected.extend(wait_world.step_player_action(action));
+            } else {
+                expected = wait_world.step_player_action(ActionAst::Wait);
+            }
+            assert_eq!(selected, expected);
             assert_eq!(save(&selected_world), save(&wait_world));
         }
     }

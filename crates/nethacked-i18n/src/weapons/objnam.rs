@@ -39,6 +39,16 @@ pub enum WornPhrase {
     Alternate,
     /// `W_QUIVER`: 1 "in quiver", 2 "in quiver pouch", 3 "at the ready".
     Quiver(u8),
+    /// Worn armor, amulet or eyewear: "(being worn)".
+    BeingWorn,
+    /// Armor being taken off (`doffing`): "(being doffed)".
+    BeingDoffed,
+    /// Armor being put on (`donning`): "(being donned)".
+    BeingDonned,
+    /// A worn ring: "(on left hand)", "(on right hand)".
+    OnHand {
+        left: bool,
+    },
 }
 
 /// C `xname`: the name, plural for more than one.
@@ -79,9 +89,20 @@ pub fn yname2(o: ObjName<'_>, locale: Locale) -> String {
     }
 }
 
-/// C `Yobjnam2(obj, verb)`: "Your long sword is".
+/// C `aobjnam(obj, NULL)`: the count before a stack's name, "3 daggers".
+pub fn aobjnam(o: ObjName<'_>, locale: Locale) -> String {
+    match locale {
+        Locale::En if o.quan != 1 => format!("{} {}", o.quan, xname(o, locale)),
+        _ => xname(o, locale),
+    }
+}
+
+/// C `Yobjnam2(obj, verb)`: "Your long sword is", "Your 3 daggers are".
 pub fn yobjnam2(o: ObjName<'_>, verb: &str, locale: Locale) -> String {
-    format!("{} {}", yname2(o, locale), otense(o.quan, verb))
+    match locale {
+        Locale::En => format!("Your {} {}", aobjnam(o, locale), otense(o.quan, verb)),
+        Locale::Uk => format!("{} {}", yname2(o, locale), otense(o.quan, verb)),
+    }
 }
 
 fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
@@ -112,6 +133,18 @@ fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
                 ["in quiver", "in quiver pouch", "at the ready"][usize::from(q.clamp(1, 3)) - 1];
             format!(" ({what})")
         }
+        _ => worn_phrase_uk_en(w, Locale::En).into(),
+    }
+}
+
+/// The phrases of the slots other than the weapon's, in either language.
+fn worn_phrase_uk_en(w: WornPhrase, locale: Locale) -> &'static str {
+    match w {
+        WornPhrase::BeingWorn => Messages::being_worn(locale),
+        WornPhrase::BeingDoffed => Messages::being_doffed(locale),
+        WornPhrase::BeingDonned => Messages::being_donned(locale),
+        WornPhrase::OnHand { left } => Messages::on_hand(left, locale),
+        _ => "",
     }
 }
 
@@ -128,6 +161,7 @@ fn worn_phrase_uk(w: WornPhrase) -> &'static str {
         WornPhrase::Quiver(1) => " (у сагайдаку)",
         WornPhrase::Quiver(2) => " (у підсумку)",
         WornPhrase::Quiver(_) => " (напоготові)",
+        _ => worn_phrase_uk_en(w, Locale::Uk),
     }
 }
 
@@ -171,6 +205,15 @@ pub fn doname(o: ObjName<'_>, w: WornPhrase, locale: Locale) -> String {
 }
 
 impl Messages {
+    /// `doname`'s phrase for the slot an object fills (objnam.c:1388-1645),
+    /// for `quan` of it.
+    pub fn worn_phrase(w: WornPhrase, quan: u32, locale: Locale) -> String {
+        match locale {
+            Locale::En => worn_phrase_en(w, quan),
+            Locale::Uk => worn_phrase_uk(w).into(),
+        }
+    }
+
     /// C `prinv(prefix, obj, 0)`: "b - a +0 dagger (weapon in right hand).",
     /// after `prefix` ("You ready:") when there is one.
     pub fn prinv(

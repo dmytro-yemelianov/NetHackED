@@ -6,8 +6,8 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{item_skill_id, ItemKindId as K, Material, Prop, WornMask};
-use nethacked_i18n::{an, t_item, Messages};
+use nethacked_data::{item_descr, item_skill_id, ItemKindId as K, Material, Prop, WornMask};
+use nethacked_i18n::{an, t_item, Messages, WornPhrase};
 use nethacked_types::{ItemClass, Locale, Skill};
 
 use crate::actions::equipment::resolve_item_def;
@@ -148,9 +148,11 @@ impl SimulationWorld {
     /// C `boots_simple_name(boots)`.
     // C: objnam.c boots_simple_name
     pub(crate) fn boots_simple_name(&self, id: ItemId) -> &'static str {
-        // not modelled: OBJ_DESCR, the unidentified look (M4)
+        // C tests the look whether or not the name is known ("walking
+        // shoes" are low boots); no shuffled boots look says "shoes"
+        let descr = self.otyp(id).and_then(item_descr).unwrap_or("");
         let name = self.arena.items.get(id).map_or("", |i| i.name.as_str());
-        if name.contains("shoes") {
+        if descr.contains("shoes") || name.contains("shoes") {
             "shoes"
         } else {
             "boots"
@@ -220,33 +222,51 @@ impl SimulationWorld {
         }
     }
 
-    /// C `doname(obj)`: `an(xname)` and the worn suffix.
+    /// C `doname(obj)`: `an(xname)` and the phrase of its slot.
     // C: objnam.c doname
     pub(crate) fn doname(&self, id: ItemId) -> String {
         // not modelled: the BUC, enchantment and charges a known object shows (M4)
-        let mut s = self.an_xname(id);
+        let phrase = Messages::worn_phrase(self.slot_phrase(id), 1, self.locale);
+        self.an_xname(id) + &phrase
+    }
+
+    /// `doname`'s phrase for the slot `id` fills: a ring's hand; armor
+    /// "(being doffed)", "(being donned)" or "(being worn)" (C tests
+    /// `doffing` first, as `donning` holds for both); an amulet's or
+    /// eyewear's "(being worn)"; else the weapon slots' phrase.
+    // C: objnam.c doname
+    pub(crate) fn slot_phrase(&self, id: ItemId) -> WornPhrase {
         let mask = self.worn.owornmask(id);
         if mask.intersects(WornMask::W_RING) {
             let left = mask.intersects(WornMask::W_RINGL);
-            s.push_str(Messages::on_hand(left, self.locale));
-        } else if mask.intersects(WornMask::W_ARMOR | WornMask::W_AMUL | WornMask::W_TOOL) {
-            s.push_str(Messages::being_worn(self.locale));
+            WornPhrase::OnHand { left }
+        } else if mask.intersects(WornMask::W_AMUL | WornMask::W_TOOL) {
+            WornPhrase::BeingWorn
+        } else if !mask.intersects(WornMask::W_ARMOR) {
+            self.worn_phrase(id)
+        } else if self.worn.doffing(id) {
+            WornPhrase::BeingDoffed
+        } else if self.worn.donning(id) {
+            WornPhrase::BeingDonned
+        } else {
+            WornPhrase::BeingWorn
         }
-        s
     }
 
-    /// C `prinv((char *) 0, obj, 0L)`: "f - <doname>." with the engine's
-    /// letter for the carried index (wear's own line: `doname` names the
-    /// worn slot).
-    // C: invent.c prinv
-    pub(crate) fn prinv_worn(&self, id: ItemId) -> String {
-        let carried = self.arena.items_carried_by(self.player_id);
-        let index = carried.iter().position(|c| *c == id).unwrap_or(0);
-        let letter = match index {
-            0..=25 => (b'a' + index as u8) as char,
-            26..=51 => (b'A' + (index - 26) as u8) as char,
-            _ => '#',
-        };
-        Messages::inventory_line(letter, &self.doname(id))
+    /// C `doffing(obj)`: worn armor or an accessory is being taken off, by
+    /// `T`'s delay or `A`'s list.
+    // C: do_wear.c doffing
+    pub fn doffing(&self, obj: ItemId) -> bool {
+        self.worn.doffing(obj)
+    }
+
+    /// C `donning(obj)`: armor is being put on, or taken off.
+    // C: do_wear.c donning
+    pub fn donning(&self, obj: ItemId) -> bool {
+        self.worn.donning(obj)
     }
 }
+
+#[cfg(test)]
+#[path = "names_tests.rs"]
+mod names_tests;

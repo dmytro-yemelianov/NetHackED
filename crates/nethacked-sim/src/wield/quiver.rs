@@ -41,16 +41,35 @@ impl SimulationWorld {
     /// (invent.c:2075-2084) unless it is the whole stack.
     // C: wield.c dowieldquiver
     pub(crate) fn quiver_count(&mut self, item: SlotId, count: u32) -> Vec<GameEvent> {
+        let pick = self.ready_pick(item, count);
+        self.ready_command("ready", pick)
+    }
+
+    /// `f` with nothing quivered: `doquiver_core("fire")` readies
+    /// `count` of the carried `item` (0: the whole stack), with C's
+    /// "You ready:" line. The throw is a separate `Fire`.
+    // C: dothrow.c dofire -> wield.c doquiver_core("fire")
+    pub fn ready_to_fire(&mut self, item: SlotId, count: u32) -> Vec<GameEvent> {
+        let pick = if count == 0 {
+            Some(Readied::Obj(item))
+        } else {
+            self.ready_pick(item, count)
+        };
+        self.ready_command("fire", pick)
+    }
+
+    /// What getobj hands `doquiver_core` for `count` of `item`: a split
+    /// part unless the count covers the stack (`None`: a count of 0).
+    fn ready_pick(&mut self, item: SlotId, count: u32) -> Option<Readied> {
         let quan = self.arena.items.get(item).map_or(0, |i| i.quantity);
         let carried = self.arena.items_carried_by(self.player_id).contains(&item);
-        let pick = if count == 0 {
+        if count == 0 {
             None
         } else if count >= quan || !carried {
             Some(Readied::Obj(item))
         } else {
             Some(Readied::Split(self.splitobj(item, count), item))
-        };
-        self.ready_command("ready", pick)
+        }
     }
 
     /// `doquiver_core(verb)` as a command, with its time.
@@ -63,9 +82,8 @@ impl SimulationWorld {
     }
 
     /// `doquiver_core(verb)` after getobj (`None`: cancelled). Returns
-    /// whether time passes. Not modelled: `gm.multi = 0` (no repeat),
-    /// `reset_remarm` (the `A` command's list, A1) and C's
-    /// `unsplitobj` of a split-off part (the engine keeps two stacks).
+    /// whether time passes. Not modelled: `gm.multi = 0` (no repeat) and
+    /// `reset_remarm` (the `A` command's list, A1).
     // C: wield.c doquiver_core
     pub(crate) fn doquiver_core(
         &mut self,
@@ -91,10 +109,12 @@ impl SimulationWorld {
             }
             Some(Readied::Split(child, parent)) => {
                 if self.uquiver() == Some(parent) {
+                    self.unsplitobj(child, parent);
                     say(events, Messages::ammunition_already_readied(self.locale));
                     return false;
                 } else if self.arena.items.get(child).map(|i| i.class) == Some(ItemClass::Coin) {
                     say(events, Messages::ready_part_of_gold(self.locale));
+                    self.unsplitobj(child, parent);
                     return false;
                 }
                 (child, false)
@@ -151,11 +171,17 @@ impl SimulationWorld {
         was_twoweap: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        // place item in quiver before printing so that inventory feedback
-        // includes "(at the ready)" or "(in quiver)" or such
-        let prefix = (verb != "ready").then(|| Messages::you_ready(self.locale));
-        self.set_uquiver(Some(newquiver));
-        let line = self.prinv(prefix, newquiver, None);
+        let line = if verb == "ready" {
+            // place item in quiver before printing so that inventory
+            // feedback includes "(at the ready)"
+            self.set_uquiver(Some(newquiver));
+            self.prinv(None, newquiver, None)
+        } else {
+            // "fire": the prefix describes the action, so no "(at the ready)"
+            let line = self.prinv(Some(Messages::you_ready(self.locale)), newquiver, None);
+            self.set_uquiver(Some(newquiver));
+            line
+        };
         say(events, &line);
         if was_uwep {
             let gloves = self.worn_in(ArmorSlot::Gloves).is_some();

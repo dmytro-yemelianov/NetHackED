@@ -56,7 +56,8 @@ impl SimulationWorld {
             return events;
         };
         let res = run(self, obj, &mut events);
-        self.find_ac();
+        // C find_ac runs once per player input, after the monsters
+        // (allmain.c moveloop_core), not here
         self.spend(res);
         events
     }

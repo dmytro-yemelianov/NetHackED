@@ -119,11 +119,10 @@ impl SimulationWorld {
         let carried = self.arena.items_carried_by(self.player_id);
         if idx < carried.len() {
             let item_id = carried[idx];
-            // C canletgo/do.c:665-670,718-719: no time and no transfer.
-            if self.selected_suit_is_worn(item_id) {
-                return vec![GameEvent::LogMessage {
-                    text: "You cannot drop something you are wearing.".into(),
-                }];
+            // C: do.c drop -> canletgo(obj, "drop"): something worn or a
+            // welded weapon stays, with no time (ECMD_FAIL)
+            if !self.canletgo(item_id, "drop", &mut events) {
+                return events;
             }
             self.setnotworn(item_id);
             if let Some(item) = self.arena.items.get_mut(item_id) {
@@ -203,6 +202,23 @@ impl SimulationWorld {
         self.arena.destroy_item(id);
     }
 
+    /// C `in_container`'s refusals of something worn or a welded weapon,
+    /// before even checking magic bags.
+    // C: pickup.c in_container
+    fn stash_refused(&self, item_id: nethacked_arena::ItemId) -> Option<Vec<GameEvent>> {
+        let mut events = Vec::new();
+        if self.selected_suit_is_worn(item_id) {
+            events.push(GameEvent::LogMessage {
+                text: "You cannot stash something you are wearing.".into(),
+            });
+        } else if Some(item_id) == self.uwep() && self.welded(self.uwep()) {
+            self.weldmsg(self.uwep(), &mut events);
+        } else {
+            return None;
+        }
+        Some(events)
+    }
+
     pub(crate) fn handle_put_in_container(
         &mut self,
         item_index: usize,
@@ -213,14 +229,11 @@ impl SimulationWorld {
         if item_index < carried.len() && container_index < carried.len() {
             let item_id = carried[item_index];
             let container_id = carried[container_index];
-            // C in_container rejects worn armor before even checking magic bags.
             // Indexed selection maps to menu_loot's n=1 attempt: even a rejected
             // callback costs time (pickup.c:3365-3376,3391), without bag RNG.
-            if self.selected_suit_is_worn(item_id) {
+            if let Some(refused) = self.stash_refused(item_id) {
                 self.scheduler.hero_act(NORMAL_SPEED);
-                return vec![GameEvent::LogMessage {
-                    text: "You cannot stash something you are wearing.".into(),
-                }];
+                return refused;
             }
             if item_id == container_id {
                 events.push(GameEvent::LogMessage {

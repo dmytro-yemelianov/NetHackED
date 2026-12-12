@@ -6,7 +6,7 @@
 //! object's own, M4), user-given names, lit lamps and leashes (M7).
 
 use nethacked_arena::{CorpseSpecies, ItemId};
-use nethacked_data::{item_skill_id, MonsterSpeciesId, WornMask};
+use nethacked_data::{item_skill_id, ItemKindId as K, MonsterSpeciesId, WornMask};
 use nethacked_i18n::{Messages, ObjName, WornPhrase};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{ItemClass, Skill};
@@ -108,7 +108,7 @@ pub(crate) fn worn_phrase(w: &SimulationWorld, id: ItemId) -> WornPhrase {
         return WornPhrase::InHand {
             hands: w.bimanual(Some(id)),
             twoweap,
-            tethered: otyp(w, id) == Some(nethacked_data::ItemKindId::AKLYS),
+            tethered: otyp(w, id) == Some(K::AKLYS),
         };
     }
     if mask.intersects(WornMask::W_SWAPWEP) {
@@ -138,16 +138,33 @@ fn quiver_type(w: &SimulationWorld, id: ItemId) -> u8 {
     }
 }
 
-/// `doname`'s armor or accessory phrase: " (on left hand)", " (being
-/// worn)".
-fn slot_suffix(w: &SimulationWorld, id: ItemId) -> &'static str {
+/// `doname`'s armor or accessory phrase (objnam.c:1382-1500), by class
+/// with a weapon-tool as a weapon: an amulet, armor or a worn tool (a
+/// blindfold, towel or lenses) " (being worn)", a ring or the meat ring
+/// " (on left hand)". Not modelled: armor's " (embedded in your skin)"
+/// (uskin, M7), " (being doffed)" and " (being donned)" (the engine's
+/// `doffing` and `donning` are private and i18n has no text; task R gap),
+/// Glib's "; slippery" and a lit artifact's light (M7), and the hand of a
+/// form whose `body_part(HAND)` differs (M7).
+// C: objnam.c doname_base
+pub(crate) fn slot_suffix(w: &SimulationWorld, id: ItemId) -> &'static str {
     let mask = w.owornmask(id);
-    if mask.intersects(WornMask::W_RING) {
-        Messages::on_hand(mask.intersects(WornMask::W_RINGL), w.locale)
-    } else if mask.intersects(WornMask::W_ARMOR | WornMask::W_AMUL | WornMask::W_TOOL) {
-        Messages::being_worn(w.locale)
-    } else {
-        ""
+    let class = match is_weptool(w, id) {
+        true => ItemClass::Weapon,
+        false => class(w, id),
+    };
+    // C: the meat ring jumps to the ring case (`goto ring`)
+    let meat_ring = class == ItemClass::Food && otyp(w, id) == Some(K::MEAT_RING);
+    let ring = class == ItemClass::Ring || meat_ring;
+    let worn = Messages::being_worn(w.locale);
+    match class {
+        ItemClass::Amulet if mask.intersects(WornMask::W_AMUL) => worn,
+        ItemClass::Armor if mask.intersects(WornMask::W_ARMOR) => worn,
+        ItemClass::Tool if mask.intersects(WornMask::W_TOOL | WornMask::W_SADDLE) => worn,
+        _ if ring && mask.intersects(WornMask::W_RING) => {
+            Messages::on_hand(mask.intersects(WornMask::W_RINGL), w.locale)
+        }
+        _ => "",
     }
 }
 

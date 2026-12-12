@@ -7,7 +7,7 @@ use nethacked_core::ac::ArmorSlot;
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL, TIMEOUT};
 use nethacked_data::{ItemKindId, MonsterSpeciesId, Prop};
 use nethacked_i18n::Messages;
-use nethacked_types::Tile;
+use nethacked_types::{DoorState, Tile};
 
 use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
@@ -18,6 +18,20 @@ use crate::world::{say, SimulationWorld};
 /// C `WT_NOISY_INV` (include/weight.h:20): past `-WT_NOISY_INV` of
 /// `inv_weight()` a fumbling hero is noisy.
 const WT_NOISY_INV: i64 = 500;
+
+/// C `accessible(x, y)` (monmove.c): `ACCESSIBLE(typ)` and not a closed or
+/// locked door (`closed_door`).
+// C: monmove.c accessible, closed_door
+pub(super) fn accessible_at(tile: &Tile) -> bool {
+    let closed = matches!(
+        tile,
+        Tile::Door {
+            state: DoorState::Closed | DoorState::Locked,
+            ..
+        }
+    );
+    accessible(tile) && !closed
+}
 
 /// C `ACCESSIBLE(typ)` (rm.h:125): `typ >= DOOR`.
 pub(super) fn accessible(tile: &Tile) -> bool {

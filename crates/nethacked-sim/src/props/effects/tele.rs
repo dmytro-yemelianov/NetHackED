@@ -7,7 +7,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType, COLNO, ROWNO};
 
 use crate::events::GameEvent;
-use crate::props::timeout::accessible;
+use crate::props::timeout::accessible_at;
 use crate::world::{say, SimulationWorld};
 
 /// C `isok(x, y)`: column 0 is never on the map.
@@ -181,7 +181,7 @@ impl SimulationWorld {
             return self.levitation() || self.flying();
         }
         // not modelled: a form that throws rocks past the boulder (M7)
-        if !accessible(tile) {
+        if !accessible_at(tile) {
             return false;
         }
         let mut here = self.arena.items_at_floor(c).into_iter();

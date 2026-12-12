@@ -1,7 +1,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::{AiBehavior, MonsterSpeciesId, Ruleset};
 use nethacked_sim::{ActionAst, Coord, Direction, GameEvent, SimulationWorld, Tile};
-use nethacked_types::{SkillClass, SkillLevel};
+use nethacked_types::{Skill, SkillLevel};
 use rand::{Rng, RngCore, SeedableRng};
 use std::sync::Arc;
 
@@ -18,7 +18,7 @@ fn world(custom: bool) -> (SimulationWorld, ActorId) {
         .hero
         .skills
         .skills
-        .insert(SkillClass::BareHanded, SkillLevel::Basic);
+        .insert(Skill::BareHanded, SkillLevel::Basic);
     world.arena.actors.get_mut(world.player_id).unwrap().coord = HERO;
     world.level.set_tile(HERO, Tile::Room);
     world.level.set_tile(TARGET, Tile::Room);
@@ -113,7 +113,7 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                                 .hero
                                 .skills
                                 .skills
-                                .insert(SkillClass::Dagger, SkillLevel::Expert);
+                                .insert(Skill::Dagger, SkillLevel::Expert);
                             // Owned ant-sized identity selects d4 despite
                             // display rename to red dragon (large uses d3).
                             (4, -5, 3, 2, 2)
@@ -204,7 +204,7 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     world.progress.attr_base[0] = 125;
     // Unskilled bare hands: no skill bonus either (weapon.c:1698).
     let skills = &mut world.hero.skills.skills;
-    skills.insert(SkillClass::BareHanded, SkillLevel::Unskilled);
+    skills.insert(Skill::BareHanded, SkillLevel::Unskilled);
     world.hero.polymorph = Some(nethacked_types::PolymorphForm {
         monster_id: 1,
         hp: 20,

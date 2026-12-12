@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use crate::commands::{action_args_from_json, parse_action};
+use crate::commands::action_args_from_json;
 use crate::rpc::{
     self, error_response, result_response, RpcRequest, INTERNAL_ERROR, INVALID_PARAMS,
     METHOD_NOT_FOUND,
@@ -45,7 +45,9 @@ fn dispatch(
                 .unwrap_or("wait");
             let args = action_args_from_json(params, session.player_coord())
                 .map_err(|m| (INVALID_PARAMS, m))?;
-            let action = parse_action(action_str, &args).map_err(|m| (INVALID_PARAMS, m))?;
+            let action = session
+                .parse_named(action_str, &args)
+                .map_err(|m| (INVALID_PARAMS, m))?;
             let obs = session.step(action).map_err(|m| (INTERNAL_ERROR, m))?;
             Ok(json!(obs))
         }

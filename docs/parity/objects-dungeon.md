@@ -94,7 +94,7 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Kicking objects, monsters, boxes, fountains/sinks/thrones | dokick.c | ❌ MISSING | handle_kick only checks door/wall | No kicking things open, no sink kicking. |
 | Kick wall damage / hurt self | dokick.c | ❌ MISSING | doors.rs:104-108 prints a message without damage | |
 | Throwing arbitrary items (t) | dothrow.c dothrow | ✅ PRESENT | `ActionAst::Throw{item, shotlimit, dir}` → `SimulationWorld::throw` (`crates/nethacked-sim/src/throw.rs`); `crates/nethacked-sim/tests/throw_tests.rs` | - |
-| Fire from quiver | dothrow.c dofire | 🟡 PARTIAL | `SimulationWorld::fireassist(dir)` (`crates/nethacked-sim/src/throw.rs`); `crates/nethacked-sim/tests/throw_tests.rs` | The owner runtime still runs the old Fire path (`owner_persistence/runtime/default_commands.rs:971`). |
+| Fire from quiver | dothrow.c dofire | 🟡 PARTIAL | agent `Command::Fire` (command.rs) runs `fire` in `arms/weapons.rs`; `SimulationWorld::fireassist(dir)` (`crates/nethacked-sim/src/throw.rs`); `crates/nethacked-sim/tests/throw_tests.rs` | owner runtime still runs the old Fire path (K2K3; `owner_persistence/runtime/default_commands.rs:971`) |
 | Multishot, launchers, ammo breakage | dothrow.c throw_obj/m_shot | ✅ PRESENT | `crates/nethacked-sim/tests/throw_tests.rs` (`daggers_multishot_split_the_stack`) | - |
 | Returning throws (Mjollnir, boomerang, aklys) | dothrow.c | 🟡 PARTIAL | `crates/nethacked-sim/tests/throw_tests.rs` | Mjollnir (M7) remains. |
 | Pickup | pickup.c pickup | 🟡 PARTIAL | `pickup_question()` (`crates/nethacked-sim/src/actions/burden.rs`); `handle_pickup` in `sim/actions/inventory.rs` | The burden question and floor reach are done; menu and quantity selection (M4) remain. |

@@ -407,7 +407,8 @@ impl SimulationWorld {
             return;
         }
         let gloves = how.filter(|h| self.worn_gloves_kind(*h));
-        let corpse = self.the_xname(obj);
+        // C corpse_xname(obj, NULL, CXN_ARTICLE)
+        let corpse = Messages::corpse_an(&name, self.locale);
         say(
             events,
             &Messages::wielding_corpse_bare(gloves.is_some(), &corpse, self.locale),
@@ -417,14 +418,13 @@ impl SimulationWorld {
                 let verb = if voluntary { "removing" } else { "losing" };
                 let what = match gloves {
                     Some(g) => self.gloves_simple_name(Some(g)).to_string(),
-                    None => self.xname(h),
+                    None => self.xname(h).replacen("set of ", "", 1),
                 };
                 format!("{verb} {what}")
             }
             None => "resistance timing out".to_string(),
         };
-        // C killer_xname(obj)
-        let killer = format!("{hbuf} while wielding {} corpse", nethacked_i18n::an(&name));
+        let killer = format!("{hbuf} while wielding {}", self.killer_xname(obj));
         self.instapetrify(&killer, events);
         if !self.stone_resistance() {
             self.remove_worn_item(obj, events);

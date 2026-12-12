@@ -8,7 +8,7 @@ use slotmap::new_key_type;
 mod skills;
 pub use skills::{Skill, SkillLevel};
 mod skill_tree;
-pub use skill_tree::{SkillClass, SkillTree};
+pub use skill_tree::SkillTree;
 mod tile_water;
 
 new_key_type! {

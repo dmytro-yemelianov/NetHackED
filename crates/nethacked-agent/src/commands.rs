@@ -308,7 +308,7 @@ pub fn action_args_from_json(
             Some(usize::try_from(index).map_err(|_| "zap_selected index exceeds u32 range")?),
             m3::item_token(args.get("expected_item"))?,
         )
-    } else if action == "quivercount" {
+    } else if action == "quivercount" || action == "quiver" {
         let token = m3::item_token(args.get("expected_item"))?;
         (json_number(args, "index")?, token)
     } else {
@@ -332,7 +332,11 @@ pub fn action_args_from_json(
         expected_item,
         direction: json_string(args, "direction")?,
         target: x.zip(y),
-        text: json_string(args, "text")?,
+        text: match args.get("stage") {
+            // `stage` takes its JSON as `text`, or as an object under `stage`.
+            Some(v) if v.is_object() && action == "stage" => Some(v.to_string()),
+            _ => json_string(args, "text")?,
+        },
         player,
     })
 }
