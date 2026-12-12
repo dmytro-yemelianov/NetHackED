@@ -6,7 +6,7 @@ use nethacked_arena::{ActorId, ActorRecord, ItemDefinition, ItemId, ItemRecord};
 use nethacked_core::{engraving::Engraving, QuestProgress};
 use nethacked_data::{
     ruleset::{MonsterDef, Ruleset},
-    ItemKindId, RaceId, RoleId,
+    ItemKindId, RaceId, RoleId, WandDir,
 };
 use nethacked_types::{BranchId, Coord, Direction, Locale, Tile};
 
@@ -177,6 +177,11 @@ pub trait Hero: HeroFacts {
     /// (invent.c:1550). Default: never hallucinating on this route.
     fn hallucinating(&self) -> bool {
         false
+    }
+    /// C `objects[WAN_NOTHING].oc_dir` of this game (o_init.c:234).
+    /// Default: `None`, the catalog's direction.
+    fn wand_of_nothing_dir(&self) -> Option<WandDir> {
+        None
     }
 }
 
@@ -553,6 +558,10 @@ pub trait TryHero<E>: TryHeroFacts<E> {
     fn hallucinating(&self) -> Result<bool, E> {
         Ok(false)
     }
+    /// See [`Hero::wand_of_nothing_dir`]. Default: `None`.
+    fn wand_of_nothing_dir(&self) -> Result<Option<WandDir>, E> {
+        Ok(None)
+    }
 }
 impl<T: Hero> TryHero<std::convert::Infallible> for InfalliblePort<'_, T> {
     fn polymorphed(&self) -> Result<bool, std::convert::Infallible> {
@@ -627,6 +636,9 @@ impl<T: Hero> TryHero<std::convert::Infallible> for InfalliblePort<'_, T> {
     }
     fn hallucinating(&self) -> Result<bool, std::convert::Infallible> {
         Ok(self.0.hallucinating())
+    }
+    fn wand_of_nothing_dir(&self) -> Result<Option<WandDir>, std::convert::Infallible> {
+        Ok(self.0.wand_of_nothing_dir())
     }
 }
 

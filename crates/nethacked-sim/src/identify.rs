@@ -5,11 +5,10 @@ mod by_use;
 mod by_zap;
 
 use nethacked_arena::ItemId;
-use nethacked_data::{item_skill_id, ItemKindId as K, Material, Prop};
+use nethacked_data::{item_skill_id, ItemKindId as K};
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
-use crate::actions::equipment::resolve_item_def;
 use crate::end::EndHow;
 use crate::events::GameEvent;
 use crate::weapon::is_weptool;
@@ -95,30 +94,7 @@ impl SimulationWorld {
             item.class,
             ItemClass::Armor | ItemClass::Weapon | ItemClass::Ball
         ) || is_weptool(item.class, skill);
-        !obj.rknown && erodes && self.is_damageable(id)
-    }
-
-    /// C `is_damageable(otmp)` (objclass.h:209): subject to any damage.
-    // C: objclass.h is_damageable
-    pub(crate) fn is_damageable(&self, id: ItemId) -> bool {
-        let Some(item) = self.arena.items.get(id) else {
-            return false;
-        };
-        let def = resolve_item_def(item, &self.ruleset);
-        let material = def.map_or(Material::NoMaterial, |d| self.def_material(d));
-        let otyp = def.and_then(|d| d.id);
-        // mkobj.c is_flammable
-        let organic = material <= Material::Wood && material != Material::Liquid;
-        let candle = matches!(otyp, Some(K::TALLOW_CANDLE | K::WAX_CANDLE));
-        let fireproof =
-            def.is_some_and(|d| d.oprop == Some(Prop::FireRes)) || otyp == Some(K::WAN_FIRE);
-        let flammable = !candle && !fireproof && (organic || material == Material::Plastic);
-        // mkobj.c is_rottable
-        let rottable = organic || material == Material::DragonHide;
-        // is_rustprone, is_corrodeable
-        let rusts = matches!(material, Material::Iron | Material::Copper);
-        let crackable = material == Material::Glass && item.class == ItemClass::Armor;
-        flammable || rottable || rusts || crackable
+        !obj.rknown && erodes && self.damageable(item.class, otyp).any()
     }
 
     /// The hero's objects that are not fully identified, in pack order.

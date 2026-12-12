@@ -79,13 +79,19 @@ impl SimulationWorld {
     // C: objects.h oc_dir; o_init.c:234
     pub fn wand_oc_dir(&self, def: &ItemDef) -> Option<WandDir> {
         if def.id == Some(ItemKindId::WAN_NOTHING) {
-            return Some(match self.wan_nothing_dir() {
-                1 => WandDir::NoDir,
-                2 => WandDir::Immediate,
-                _ => WandDir::Ray,
-            });
+            return Some(self.wan_nothing_oc_dir());
         }
         def.wand_dir
+    }
+
+    /// C `objects[WAN_NOTHING].oc_dir` of this game.
+    // C: o_init.c init_objects
+    pub fn wan_nothing_oc_dir(&self) -> WandDir {
+        match self.wan_nothing_dir() {
+            1 => WandDir::NoDir,
+            2 => WandDir::Immediate,
+            _ => WandDir::Ray,
+        }
     }
 
     /// C `init_objects` (o_init.c:151): which names are known from the start,

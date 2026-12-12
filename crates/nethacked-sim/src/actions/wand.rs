@@ -329,9 +329,12 @@ pub fn try_zap_with_survivor<E>(
         }
         // C dozap: "." with a directional wand is `zapyourself` (M5), every
         // other zap is `weffects`, which starts with `exercise(A_WIS, TRUE)`
-        // (zap.c:3436). not modelled: the wand of nothing's direction is
-        // drawn per game (o_init.c:234); this is its catalog one
-        let oc_dir = definition.and_then(|def| def.wand_dir);
+        // (zap.c:3436). The wand of nothing's direction is drawn per game
+        // (o_init.c:234); the route carries it.
+        let oc_dir = match hero.wand_of_nothing_dir()? {
+            Some(dir) if resolved_id == Some(ItemKindId::WAN_NOTHING) => Some(dir),
+            _ => definition.and_then(|def| def.wand_dir),
+        };
         if oc_dir == Some(WandDir::NoDir) || dir != Direction::None {
             usage_fee::exercise_wisdom(hero, rng)?;
         }

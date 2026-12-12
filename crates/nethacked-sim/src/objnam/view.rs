@@ -86,15 +86,14 @@ impl SimulationWorld {
             locked: item.locked,
             trapped: item.trapped,
             recharged: item.recharged,
-            // not modelled: candles that burn down (obj->age) and lit
-            // lamps (M7)
+            // not modelled: candles that burn down (obj->age) (M7)
             partly_used: false,
-            lit: false,
+            lit: o.lamplit,
             worn: self.slot_phrase(id),
             slippery: self.slippery_gloves(id),
             // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
             contents: self.arena.items_in_container(id).len() as u32,
-            identified: !self.view_not_identified(item, &typ, otyp),
+            identified: !self.not_fully_identified(id),
             gameover: self.game_end().is_some(),
             o_id: o.o_id,
             override_id: false,
@@ -318,36 +317,6 @@ impl SimulationWorld {
             rottable: organic || omat == M::DragonHide,
             crackable: omat == M::Glass && class == ItemClass::Armor,
         }
-    }
-
-    /// Whether something of the object is not known yet, for an artifact's
-    /// name (C `not_fully_identified`; the `ident` lane ports it for the
-    /// identify menu, and gate 1 leaves one copy).
-    // C: objnam.c not_fully_identified
-    fn view_not_identified(&self, item: &ItemRecord, typ: &TypeView, otyp: Option<K>) -> bool {
-        let o = &item.obj;
-        if item.class == ItemClass::Coin {
-            return false;
-        }
-        let mail = otyp == Some(K::SCR_MAIL);
-        if !o.known || !o.dknown || (!o.bknown && !mail) || !typ.name_known {
-            return true;
-        }
-        let holds = matches!(
-            typ.kind,
-            ObjKind::Box | ObjKind::Container | ObjKind::BagOfTricks | ObjKind::Statue
-        );
-        if (!o.cknown && holds) || (!o.lknown && typ.kind == ObjKind::Box) {
-            return true;
-        }
-        // not modelled: undiscovered_artifact, the list of artifacts (M7)
-        let weptool = is_weptool(item.class, otyp.and_then(item_skill_id));
-        let erodes = weptool
-            || matches!(
-                item.class,
-                ItemClass::Armor | ItemClass::Weapon | ItemClass::Ball
-            );
-        !o.rknown && erodes && self.damageable(item.class, otyp).any()
     }
 }
 

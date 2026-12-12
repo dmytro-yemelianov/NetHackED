@@ -16,6 +16,7 @@ use nethacked_core::{
     engraving::Engraving,
     QuestProgress, QuestState,
 };
+use nethacked_data::WandDir;
 use nethacked_data::{
     ruleset::{MonsterDef, Ruleset},
     ItemKindId, RaceId, RoleId,
@@ -387,6 +388,9 @@ impl Hero for LegacyHero<'_> {
     fn hallucinating(&self) -> bool {
         self.preflight.hallucinating
     }
+    fn wand_of_nothing_dir(&self) -> Option<WandDir> {
+        self.preflight.nothing_dir
+    }
 }
 
 /// C `AVAL` (attrib.c:486): exercise saturation bound.
@@ -425,6 +429,9 @@ pub(crate) struct ZapPreflight {
     pub(crate) blind: bool,
     /// C `ACURR(A_WIS)`, what `exercise` compares its draw with.
     pub(crate) wisdom: i32,
+    /// C `objects[WAN_NOTHING].oc_dir` of this game (o_init.c:234); `None`
+    /// on a route without a game's object table (the catalog's direction).
+    pub(crate) nothing_dir: Option<WandDir>,
 }
 
 /// Computes [`ZapPreflight`] from the split borrows both routes hold.
@@ -472,6 +479,7 @@ pub(crate) fn zap_preflight(
         blind,
         // without bonuses and temporary changes; `zap_world` has them
         wisdom: progress.attr_base[crate::progress::A_WIS].clamp(3, 25),
+        nothing_dir: None,
     }
 }
 
@@ -695,6 +703,7 @@ pub(crate) fn backfire_working<'a>(
 fn world_preflight(world: &SimulationWorld) -> ZapPreflight {
     ZapPreflight {
         wisdom: world.acurr(crate::Attr::Wis),
+        nothing_dir: Some(world.wan_nothing_oc_dir()),
         ..zap_preflight(
             world.player_id,
             &world.arena.items,
