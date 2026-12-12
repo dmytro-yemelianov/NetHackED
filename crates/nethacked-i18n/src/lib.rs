@@ -12,6 +12,7 @@ pub mod grammar;
 mod hero;
 mod invent;
 pub mod objnam;
+mod religion;
 mod status;
 mod weapon_prompts;
 mod weapons;

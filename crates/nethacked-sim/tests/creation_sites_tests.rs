@@ -3,7 +3,7 @@
 //! hero knows of a new object is what C leaves her.
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
+use nethacked_sim::{ActionAst, Buc, Coord, Direction, GameEvent, SimulationWorld, Tile};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
@@ -174,6 +174,14 @@ fn at_the_altar(w: &mut SimulationWorld) {
 }
 
 /// The gift of the altar, if the sacrifice made one.
+fn said(events: Vec<GameEvent>) -> Vec<String> {
+    let text = |e| match e {
+        GameEvent::LogMessage { text } => Some(text),
+        _ => None,
+    };
+    events.into_iter().filter_map(text).collect()
+}
+
 fn find_gift(w: &SimulationWorld) -> Option<ItemId> {
     let ours = |(_, i): &(ItemId, &nethacked_arena::ItemRecord)| i.artifact_id.is_some();
     w.arena.items.iter().find(ours).map(|(id, _)| id)
@@ -183,10 +191,17 @@ fn find_gift(w: &SimulationWorld) -> Option<ItemId> {
 fn a_gift_is_known_to_a_hero_who_sees() {
     let mut w = world(17);
     at_the_altar(&mut w);
-    w.step_player_action(ActionAst::Sacrifice(0));
+    let lines = said(w.step_player_action(ActionAst::Sacrifice(0)));
     let gift = find_gift(&w).expect("a god's gift");
     let item = &w.arena.items[gift];
-    assert_eq!(item.location, ItemLocation::CarriedBy(w.player_id));
+    // C bestow_artifact: at_your_feet, dropy, godvoice
+    assert_eq!(item.location, ItemLocation::Floor(w.hero_coord()));
+    assert_eq!(
+        lines[0],
+        "A long sword named Excalibur appears at your feet!"
+    );
+    assert!(lines[1].starts_with("The voice of "), "{lines:?}");
+    assert!(lines[1].ends_with(": \"Use my gift wisely!\""), "{lines:?}");
     assert!(item.enchantment >= 0 && item.proofed && item.buc != Buc::Cursed);
     assert_eq!(item.obj.age, 0);
     assert!(item.obj.dknown);
@@ -197,7 +212,8 @@ fn a_gift_is_known_to_a_hero_who_sees() {
     let mut w = world(17);
     at_the_altar(&mut w);
     w.hero.afflictions.transient.blinded = 10;
-    w.step_player_action(ActionAst::Sacrifice(0));
+    let lines = said(w.step_player_action(ActionAst::Sacrifice(0)));
+    assert_eq!(lines[0], "Something lands at your feet!");
     let gift = find_gift(&w).expect("a god's gift");
     assert!(!w.arena.items[gift].obj.dknown);
     assert!(!w.oc_name_known(K::LONG_SWORD));

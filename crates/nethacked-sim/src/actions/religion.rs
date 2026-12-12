@@ -1,11 +1,11 @@
-use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::religion::{clamp_favor, consecrate_water, resolve_sacrifice};
 use nethacked_i18n::Messages;
 use nethacked_types::{Alignment, Buc, SacrificeResult, Tile};
 
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     pub(crate) fn handle_pray(&mut self) -> Vec<GameEvent> {
@@ -102,30 +102,51 @@ impl SimulationWorld {
         events
     }
 
-    /// The artifact a god gives (C `dosacrifice`, the gift of pray.c): its
-    /// base type through `mksobj(otyp, TRUE, FALSE)` (artifact.c `mk_artifact`),
-    /// then its name and history. The choice of the artifact, where it lands
-    /// and the prayer timeout are not modelled (M7).
-    fn bestow_gift(&mut self, artifact_name: &str) -> Option<ItemId> {
+    /// The artifact a god gives: its base type through `mksobj(otyp, TRUE,
+    /// FALSE)` (artifact.c `mk_artifact`), its name and history, and then it
+    /// lies at the hero's feet. Not modelled (M7): whether there is a gift and
+    /// which one, the count of gifts, the prayer timeout, wisdom, and the
+    /// weapon skill that a gift opens.
+    // part of C `bestow_artifact` (pray.c)
+    fn bestow_gift(&mut self, artifact_name: &str, events: &mut Vec<GameEvent>) {
         let rules = std::sync::Arc::clone(&self.ruleset);
-        let kind = rules.item(artifact_name)?.id?;
-        let art = rules.artifacts.iter().find(|a| a.item == kind)?;
+        let kind = rules.item(artifact_name).and_then(|def| def.id);
+        let Some(art) = rules.artifacts.iter().find(|a| Some(a.item) == kind) else {
+            return;
+        };
         let id = self.mksobj(art.base, true, false);
         let (item, history) = (&mut self.arena.items[id], &mut self.arena.artifact_history);
         rules.christen_artifact(item, art, history);
         item.enchantment = item.enchantment.max(0);
         item.proofed = true;
-        item.location = ItemLocation::CarriedBy(self.player_id);
-        if self.arena.items[id].buc == Buc::Cursed {
+        if item.buc == Buc::Cursed {
             self.uncurse(id);
         }
         self.set_own_weight(id);
+        self.gift_lands(id, events);
+        self.dropy(id, events);
+        let god = self.align_gname(Some(self.hero_alignment()));
+        let voice = self.rn2(4) as usize; // C ROLL_FROM(godvoices)
+        let words = Messages::use_my_gift_wisely(self.locale);
+        say(events, &Messages::godvoice(&god, voice, words, self.locale));
         // a hero who sees learns the object and its type
         if !self.hallucination() && !self.blind() {
             self.observe_object(id);
             self.makeknown(art.base);
         }
-        Some(id)
+    }
+
+    /// `at_your_feet` for a god's gift. Not modelled: an engulfer (M5) and
+    /// the feet of another form (M7).
+    // part of C `bestow_artifact` and `at_your_feet` (pray.c)
+    fn gift_lands(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
+        let what = (!self.blind()).then(|| {
+            let named = self.bare_artifactname_observe(id);
+            let simple = (!self.hallucination()).then(|| self.ansimpleoname(id));
+            Messages::divine_gift(simple.as_deref(), &named, self.locale)
+        });
+        let line = Messages::at_your_feet(what.as_deref(), self.levitation(), self.locale);
+        say(events, &line);
     }
 
     pub(crate) fn handle_sacrifice(&mut self, idx: usize) -> Vec<GameEvent> {
@@ -178,10 +199,7 @@ impl SimulationWorld {
                             });
                         }
                         SacrificeResult::DivineGift(artifact_name) => {
-                            self.bestow_gift(&artifact_name);
-                            events.push(GameEvent::LogMessage {
-                                text: Messages::divine_crowning(&artifact_name, self.locale),
-                            });
+                            self.bestow_gift(&artifact_name, &mut events);
                         }
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
