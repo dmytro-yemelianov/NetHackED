@@ -8,7 +8,7 @@
 
 use nethacked_data::WandDir;
 use nethacked_i18n::Messages;
-use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
+use nethacked_sim::{invletter_value, ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Coord, Direction, ItemClass, Locale};
 use serde::{Deserialize, Serialize};
 
@@ -336,15 +336,18 @@ impl AgentSession {
             .collect()
     }
 
-    /// What C's pack holds: the gold (`$`), if she has any, and the carried
-    /// items.
+    /// What C's pack holds, in the order of its letters: the gold (`$`), if
+    /// she has any, and the carried items.
+    // C: part of `getobj` (invent.c), sortedinvent
     pub(crate) fn pack_choices(&self) -> Vec<ItemChoice> {
         let purse = self.world().purse_name().map(|name| ItemChoice {
             letter: '$',
             index: None,
             name,
         });
-        purse.into_iter().chain(self.inventory()).collect()
+        let mut pack: Vec<ItemChoice> = purse.into_iter().chain(self.inventory()).collect();
+        pack.sort_by_key(|choice| invletter_value(choice.letter));
+        pack
     }
 
     /// The `^P` ring: the last top lines, oldest first, at most 20. Each is

@@ -13,7 +13,7 @@ mod sortloot;
 
 pub use adjust::{compactify, AdjustSlot, SplitAmount};
 pub use letters::INVLET_BASIC;
-pub use show::{InvRow, InvView};
+pub use show::{invletter_value, InvRow, InvView};
 pub use sortloot::SortLoot;
 
 use nethacked_arena::{sort_invent, ItemId};

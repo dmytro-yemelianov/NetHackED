@@ -412,6 +412,45 @@ fn a_count_on_a_stack_that_stays_whole_adjusts_all_of_it() {
     }
 }
 
+/// C sorts the pack by letter before it collects the letters and the
+/// candidates: `$`, `a` to `z`, `A` to `Z`, and `#` last.
+// C: invent.c getobj, invletter_value
+#[test]
+fn the_letters_of_a_prompt_come_in_c_s_order() {
+    let mut w = hero();
+    w.player_gold = 5;
+    for letter in ('a'..='z').chain('A'..='Z').chain(['#']) {
+        let id = carry(&mut w, 1, K::DAGGER);
+        w.arena.items[id].obj.invlet = letter;
+    }
+    let mut s = session(w);
+    let name = pick(&ask(s.command(Command::Call, &[])), "i");
+    for (cmd, before, text) in [
+        (Command::Drop, vec![], "drop? [$a-zA-Z# or ?*]"),
+        (Command::Adjust, vec![], "adjust? [a-zA-Z# or ?*]"),
+        (Command::Call, vec![name], "name? [a-zA-Z# or ?*]"),
+    ] {
+        let p = ask(s.command(cmd, &before));
+        assert_eq!(p.text, format!("What do you want to {text}"));
+        let PromptKind::Item {
+            candidates, all, ..
+        } = p.kind
+        else {
+            panic!("no item prompt")
+        };
+        let order: String = all.iter().map(|c| c.letter).collect();
+        let letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ#";
+        assert_eq!(order, format!("${letters}"));
+        let order: String = candidates.iter().map(|c| c.letter).collect();
+        assert_eq!(order.trim_start_matches('$'), letters);
+        // the order is of the list; the index is the item's
+        let pack = s.inventory();
+        for c in all.iter().filter_map(|c| Some((c.letter, c.index?))) {
+            assert_eq!(pack[c.1].letter, c.0);
+        }
+    }
+}
+
 #[test]
 fn adjust_leaves_gold_alone_until_it_is_misplaced() {
     let never_asks = |w: &SimulationWorld, line: &str| {

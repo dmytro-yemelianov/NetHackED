@@ -69,7 +69,9 @@ pub use attributes::{attr_text, Attr};
 pub use discoveries::{DiscoClass, DiscoLine};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::GameEvent;
-pub use invent::{compactify, AdjustSlot, InvRow, InvView, SortLoot, SplitAmount, INVLET_BASIC};
+pub use invent::{
+    compactify, invletter_value, AdjustSlot, InvRow, InvView, SortLoot, SplitAmount, INVLET_BASIC,
+};
 pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,
