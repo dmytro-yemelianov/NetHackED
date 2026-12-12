@@ -56,6 +56,13 @@ fn invletter_value(letter: char) -> u32 {
 }
 
 impl SimulationWorld {
+    /// Sorts objects of the pack by letter, as C's menus with inventory
+    /// letters list them (`SORTLOOT_INVLET`). Several `#` keep their order.
+    // C: part of sortloot_cmp (invent.c)
+    pub fn sort_by_invlet(&self, objs: &mut [ItemId]) {
+        objs.sort_by_key(|otmp| invletter_value(self.inv_letter(*otmp)));
+    }
+
     /// The objects of the pack with the letters `lets`, or all of them
     /// (`None` or no letter), after `xtra_choice`, which is no object ("your
     /// bare hands"). One letter gives the object's line; the whole pack is a
@@ -102,7 +109,7 @@ impl SimulationWorld {
         }
         let mut invent = self.invent();
         invent.retain(|otmp| lets.is_none_or(|lets| lets.contains(self.inv_letter(*otmp))));
-        invent.sort_by_key(|otmp| invletter_value(self.inv_letter(*otmp)));
+        self.sort_by_invlet(&mut invent);
         let classes = DEF_INV_ORDER.iter().copied().chain([ItemClass::Venom]);
         self.rows_by_class(&invent, classes, &mut rows);
         rows

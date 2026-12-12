@@ -4,8 +4,8 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{props::intrinsic::FROMOUTSIDE, ItemKindId as K, Prop, WornMask};
-use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
-use nethacked_types::Locale;
+use nethacked_sim::{ActionAst, Buc, Coord, Direction, InvRow, InvView, SimulationWorld, Tile};
+use nethacked_types::{ItemClass, Locale};
 
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
@@ -247,4 +247,42 @@ fn a_telepath_is_not_told_what_she_senses_to_vanish() {
     // and behind stone, within 8 squares, it does
     let back = "The gray unicorn vanishes and reappears close by.";
     assert_eq!(leaves_to(K::HELM_OF_TELEPATHY, (15, 5)), [back]);
+}
+
+// ---- GR2-23: the identify menu goes by invletter_value ----
+
+// C: invent.c invletter_value, sortloot_cmp
+#[test]
+fn the_overflow_letter_is_last_in_the_identify_menu() {
+    let mut w = hero();
+    w.makeknown(K::SCR_IDENTIFY);
+    for (kind, letter) in [
+        (K::RIN_HUNGER, '#'),
+        (K::RIN_ADORNMENT, 'B'),
+        (K::RIN_STEALTH, '#'),
+        (K::RIN_WARNING, 'a'),
+        (K::WAN_SLEEP, 'A'),
+    ] {
+        let id = carry(&mut w, kind, Buc::Uncursed);
+        w.arena.items[id].obj.invlet = letter;
+    }
+    let scroll = carry(&mut w, K::SCR_IDENTIFY, Buc::Cursed);
+    w.arena.items[scroll].obj.invlet = 'z';
+    // with letters the pack goes by them
+    let item = w.invent().iter().position(|id| *id == scroll).unwrap();
+    act(&mut w, ActionAst::Read(item));
+    let rows = w.pending_question().unwrap().rows;
+    let letters: String = rows.iter().map(|r| r.letter).collect();
+    assert_eq!(letters, "aB##A");
+    // the order of `i`, two '#' as they lie in the pack
+    let InvView::Menu(listed) = w.display_pickinv(None, None) else {
+        panic!("no menu");
+    };
+    let listed = listed.iter().filter_map(|row| match row {
+        InvRow::Item { id, .. } => *id,
+        InvRow::Heading(_) => None,
+    });
+    let asked: Vec<_> = rows.iter().map(|r| r.item).collect();
+    assert_eq!(asked, listed.collect::<Vec<_>>());
+    assert_eq!(w.arena.items[asked[0]].class, ItemClass::Ring);
 }
