@@ -4,12 +4,13 @@ use nethacked_arena::ItemId;
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
 use nethacked_data::ItemKindId;
 use nethacked_dungeon::trace_beam_path;
+use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, Direction, ItemClass};
 use rand::RngCore;
 
 use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 /// Lowercase, trim and drop a leading article from a wish query.
 pub fn normalize_wish_name(query: &str) -> String {
@@ -40,52 +41,11 @@ pub(crate) const UNWISHABLE: &[ItemKindId] = &[
 impl SimulationWorld {
     /// Draws one C enchant roll from `self.rng` in the range of `draw`
     /// (`rn2(n)`: `0..n`, `rnd(n)`: `1..=n`); no draw yields 0.
-    fn draw_enchant(&mut self, draw: nethacked_core::EnchantDraw) -> u32 {
+    pub(crate) fn draw_enchant(&mut self, draw: nethacked_core::EnchantDraw) -> u32 {
         match draw {
             nethacked_core::EnchantDraw::None => 0,
             nethacked_core::EnchantDraw::Rn2(n) => self.rn2(n.max(1)),
             nethacked_core::EnchantDraw::Rnd(n) => self.rnd(n.max(1)),
-        }
-    }
-
-    /// Applies an enchant scroll outcome to item `id` and logs it.
-    fn apply_enchant_outcome(
-        &mut self,
-        id: nethacked_arena::ItemId,
-        outcome: nethacked_core::EnchantOutcome,
-        is_armor: bool,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let Some(name) = self.arena.items.get(id).map(|it| it.name.clone()) else {
-            return;
-        };
-        match outcome {
-            nethacked_core::EnchantOutcome::Evaporated => {
-                let text = format!("Your {name} glows violently and evaporates!");
-                events.push(GameEvent::LogMessage { text });
-                if is_armor {
-                    // C read.c seffect_enchant_armor: its _off undoes the bonus
-                    self.remove_worn_item(id, events);
-                    self.useup(id);
-                } else {
-                    self.setnotworn(id); // C wield.c chwepon: useupall
-                    self.arena.destroy_item(id);
-                }
-            }
-            nethacked_core::EnchantOutcome::Changed(new_spe) => {
-                let old = self.spe(id);
-                self.arena.items[id].enchantment = new_spe;
-                let how = if is_armor {
-                    "with a protective silver sheen"
-                } else {
-                    "with a silvery aura"
-                };
-                let text = format!("Your {name} glows {how}! ({new_spe:+})");
-                events.push(GameEvent::LogMessage { text });
-                if is_armor {
-                    self.adj_abon(id, i32::from(new_spe) - old); // C read.c seffect_enchant_armor
-                }
-            }
         }
     }
 
@@ -98,52 +58,8 @@ impl SimulationWorld {
         let carried = self.invent();
         if item_index < carried.len() {
             let item_id = carried[item_index];
-            if let Some(item) = self.arena.items.get_mut(item_id) {
-                let prev_buc = item.buc;
-                item.buc = nethacked_core::buc::dip_water(into_water, prev_buc);
-
-                // Handle potion dilution & water transformation
-                if item.class == ItemClass::Potion {
-                    if into_water == WaterType::Plain {
-                        if item.name.contains("extra healing") {
-                            let old = item.name.clone();
-                            item.name = "potion of healing".into();
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::potion_diluted(
-                                    &old,
-                                    &item.name,
-                                    self.locale,
-                                ),
-                            });
-                        } else if !item.name.contains("water") {
-                            let old = item.name.clone();
-                            item.name = "potion of water".into();
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::potion_diluted(
-                                    &old,
-                                    &item.name,
-                                    self.locale,
-                                ),
-                            });
-                        }
-                    } else if into_water == WaterType::Holy && item.name.contains("water") {
-                        item.name = "potion of holy water".into();
-                    } else if into_water == WaterType::Unholy && item.name.contains("water") {
-                        item.name = "potion of unholy water".into();
-                    }
-                }
-
-                let status_desc = match item.buc {
-                    Buc::Blessed => "glows with a pure amber aura (blessed)!",
-                    Buc::Uncursed => "glows softly and feels purified (uncursed).",
-                    Buc::Cursed => "emits an ominous black glow (cursed)!",
-                };
-                events.push(GameEvent::LogMessage {
-                    text: format!(
-                        "You dip the {} into the water. It {}",
-                        item.name, status_desc
-                    ),
-                });
+            if self.arena.items.contains_key(item_id) {
+                self.dip_into_water(item_id, into_water, &mut events);
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
         } else {
@@ -178,9 +94,7 @@ impl SimulationWorld {
                 });
                 self.scheduler.hero_act(NORMAL_SPEED);
             } else {
-                events.push(GameEvent::LogMessage {
-                    text: format!("Rubbing the {} doesn't seem to do anything.", item.name),
-                });
+                self.rub_in_vain(item_id, &mut events);
             }
         }
 
@@ -200,20 +114,10 @@ impl SimulationWorld {
                 if let Some(result_name) =
                     nethacked_core::enchantment::mix_alchemy(&r_name, &t_name)
                 {
-                    self.useup(reagent_id); // C potion.c potion_dip
-                    if let Some(target_item) = self.arena.items.get_mut(target_id) {
-                        target_item.name = result_name.to_string();
-                    }
-                    events.push(GameEvent::LogMessage {
-                        text: format!(
-                            "The liquids fizz and bubble furiously! You produce a {result_name}."
-                        ),
-                    });
+                    self.potions_mix(target_id, reagent_id, result_name, &mut events);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
-                    events.push(GameEvent::LogMessage {
-                        text: "Nothing interesting happens.".into(),
-                    });
+                    say(&mut events, Messages::interesting(self.locale));
                 }
             }
         } else {
@@ -263,16 +167,9 @@ impl SimulationWorld {
                             text: "You feel a change coming over you... you polymorph!".into(),
                         });
                     } else if item.name.contains("acid") {
-                        nethacked_core::afflictions::cure_petrification(&mut self.hero);
-                        events.push(GameEvent::LogMessage {
-                            text:
-                                "You quaff the potion of acid. It burns, but you feel less stiff!"
-                                    .into(),
-                        });
-                    } else if !self.dopotion(&item, &mut events) {
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You quaff the {}. It tastes like water.", item.name),
-                        });
+                        self.peffect_acid(item.buc, &mut events);
+                    } else {
+                        self.dopotion(&item, &mut events);
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
@@ -309,48 +206,26 @@ impl SimulationWorld {
             let item_id = carried[idx];
             let item = self.arena.items.get(item_id).cloned();
             if let Some(item) = item {
+                if self.cannot_read_blind(&item, &mut events) {
+                    return events; // C ECMD_OK
+                }
                 if item.class == ItemClass::Scroll {
-                    nethacked_core::conducts::record_read(&mut self.conducts);
-                    self.useup(item_id); // C read.c doread
-                    let mut known = false; // C gk.known
+                    let mut known = self.doread_scroll(item_id, &item, &mut events); // C gk.known
                     if item.name.contains("teleport") {
                         if self.level.rooms.len() > 1 {
                             self.learnscroll(&item);
                             let room_idx = (self.rng.next_u32() as usize) % self.level.rooms.len();
                             let new_c = self.level.rooms[room_idx].center();
+                            let old_c = self.hero_coord();
                             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                                 p.coord = new_c;
                             }
-                            events.push(GameEvent::LogMessage { text: "You read the scroll of teleportation and vanish in a flash of light!".into() });
+                            self.materializes(old_c, new_c, &mut events);
                         }
                     } else if item.name.contains("curse") {
-                        self.scroll_uncurses_pack();
-                        events.push(GameEvent::LogMessage { text: "You feel as though someone is helping you. Your possessions are uncursed!".into() });
+                        self.seffect_remove_curse(&item, &mut events);
                     } else if item.name.contains("enchant weapon") {
-                        let wielded = self
-                            .uwep()
-                            .and_then(|id| self.arena.items.get(id).map(|w| (id, w.enchantment)));
-                        if let Some((wielded_id, spe)) = wielded {
-                            // C draws the amount (read.c:1667) before chwepon's
-                            // evaporation roll (wield.c:999-1000).
-                            let gain_roll =
-                                self.draw_enchant(nethacked_core::weapon_gain_draw(spe, item.buc));
-                            let evaporate_roll = self.draw_enchant(
-                                nethacked_core::weapon_evaporation_draw(spe, item.buc),
-                            );
-                            let outcome = nethacked_core::enchant_weapon(
-                                spe,
-                                item.buc,
-                                evaporate_roll,
-                                gain_roll,
-                            );
-                            self.apply_enchant_outcome(wielded_id, outcome, false, &mut events);
-                            self.chwepon_learns(&item, wielded_id, spe);
-                        } else {
-                            events.push(GameEvent::LogMessage {
-                                text: "Your hands itch for a moment.".into(),
-                            });
-                        }
+                        self.seffect_enchant_weapon(&item, &mut events);
                     } else if item.name.contains("enchant armor") {
                         // Carried armor stands in for C `some_armor` (no worn slots).
                         let armor = self.invent().into_iter().find_map(|id| {
@@ -403,11 +278,9 @@ impl SimulationWorld {
                                     };
                                 }
                             }
-                            self.apply_enchant_outcome(aid, outcome, true, &mut events);
+                            self.armor_enchanted(&item, aid, outcome, &mut events);
                         } else {
-                            events.push(GameEvent::LogMessage {
-                                text: "Your skin feels warm for a moment.".into(),
-                            });
+                            self.no_armor_to_enchant(&item, &mut events);
                         }
                     } else if item.name.contains("charging") {
                         self.charging_scroll_shown(&item, &mut events);
@@ -482,7 +355,6 @@ impl SimulationWorld {
                                 rnd_roll,
                             ) {
                                 nethacked_types::RechargeResult::Exploded => {
-                                    self.arena.destroy_item(wid);
                                     // read.c:763 wand_explode(obj, rnd(lim)); :2420-2445 dmg = d(n, k)
                                     // with n = max(2, spe + chg).
                                     let chg = self.rnd(lim) as _;
@@ -494,12 +366,8 @@ impl SimulationWorld {
                                         &wand_name,
                                     );
                                     let dmg: i32 = (0..dice).map(|_| self.rnd(k) as i32).sum();
-                                    events.push(GameEvent::LogMessage {
-                                        text: nethacked_i18n::Messages::wand_exploded(
-                                            &wand_name,
-                                            self.locale,
-                                        ),
-                                    });
+                                    self.overcharged_explodes(wid, &mut events);
+                                    self.arena.destroy_item(wid);
                                     let half = self.half_physical_damage();
                                     let dmg = crate::world::maybe_half_phys(dmg, half);
                                     let killer = Killer::an(crate::world::EXPLODING_WAND_KILLER);
@@ -510,15 +378,8 @@ impl SimulationWorld {
                                         let charges_now = new_w.charges;
                                         w_mut.enchantment = charges_now.min(i8::MAX as u32) as i8;
                                         w_mut.recharged = new_w.recharges.min(u8::MAX as u32) as u8;
-                                        events.push(GameEvent::LogMessage {
-                                            text: nethacked_i18n::Messages::wand_recharged(
-                                                &wand_name,
-                                                charges_now,
-                                                new_w.recharges,
-                                                self.locale,
-                                            ),
-                                        });
                                     }
+                                    self.recharge_glows(&item, wid, charges, lim, &mut events);
                                 }
                             }
                         } else {
@@ -596,16 +457,13 @@ impl SimulationWorld {
                                 events.push(GameEvent::LogMessage { text: "You read the blessed scroll of genocide. A whole class of monsters is wiped out!".into() });
                             }
                         }
-                    } else {
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You read the {}. Knowledge fills your mind!", item.name),
-                        });
                     }
+                    // not modelled: the seffect_* of the other scrolls (M7)
                     self.doread_learns(&item, known);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
-                    nethacked_core::conducts::record_read(&mut self.conducts);
                     if item.name.contains("Book of the Dead") {
+                        self.deadbook_opens(item_id, &mut events);
                         let player_coord = self
                             .arena
                             .actors
@@ -633,17 +491,7 @@ impl SimulationWorld {
                             });
                         }
                     } else {
-                        let spell = if item.name.contains("force bolt") {
-                            SpellKind::ForceBolt
-                        } else {
-                            SpellKind::CureLightWounds
-                        };
-                        if !self.known_spells.iter().any(|(s, _)| *s == spell) {
-                            self.known_spells.push((spell, 20000));
-                        }
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You study the {} and memorize the spell!", item.name),
-                        });
+                        self.study_book(item_id, &mut events);
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {

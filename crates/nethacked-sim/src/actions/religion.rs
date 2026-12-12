@@ -116,19 +116,12 @@ impl SimulationWorld {
                 let carried = self.invent();
                 if idx < carried.len() {
                     let item_id = carried[idx];
-                    let item_name = self
-                        .arena
-                        .items
-                        .get(item_id)
-                        .map(|i| i.name.clone())
-                        .unwrap_or_default();
+                    let item = self.arena.items.get(item_id);
+                    let corpse = item.is_some_and(|i| i.name.contains("corpse"));
+                    let item_name = self.cxname_observe(item_id);
                     self.useup(item_id); // C pray.c dosacrifice
 
-                    let corpse_nutrition = if item_name.contains("corpse") {
-                        250
-                    } else {
-                        100
-                    };
+                    let corpse_nutrition = if corpse { 250 } else { 100 };
                     let (new_div, sac_res) = resolve_sacrifice(
                         self.divine_state,
                         player.alignment,

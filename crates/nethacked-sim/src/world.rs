@@ -985,14 +985,6 @@ impl SimulationWorld {
         if object.enchantment >= 0 {
             return Ok(None);
         }
-        let quantity = object.quantity;
-        let name = match &object.definition {
-            Some(identity) => self.ruleset.item_for_definition(identity),
-            None => self.ruleset.item(&object.name),
-        }
-        .ok_or(BillError::InvalidDefinition)?
-        .name
-        .clone();
         // Immutable ledger/terms preflight.
         let (base, receipt) = self.bill_ledger(id)?;
         // Immutable reference validation: reject cached ambiguity before the
@@ -1002,20 +994,9 @@ impl SimulationWorld {
         ) {
             return Err(BillError::LifecycleReferencesPresent);
         }
-        // Stage the private ticket and the exact bounded dust text; the dust
-        // is appended before cleanup.
+        // Stage the private ticket; the dust is appended before cleanup.
         let prepared = prepare_disposal(id, object, base, receipt)?;
-        let dust = if quantity == 1 {
-            format!("The {name} turns to dust.")
-        } else {
-            // C makeplural pluralizes the leading noun of an " of " compound.
-            let plural = match name.split_once(" of ") {
-                Some((head, tail)) => format!("{head}s of {tail}"),
-                None => format!("{name}s"),
-            };
-            format!("The {plural} turn to dust.")
-        };
-        events.push(GameEvent::LogMessage { text: dust });
+        self.turns_to_dust(id, events);
         // C setnotworn, then the affected AC recomputation.
         let worn = self.owornmask(id).intersects(WornMask::W_ARMOR)
             || self.dressing().is_some_and(|d| d.item == id);
@@ -1312,19 +1293,17 @@ impl SimulationWorld {
             say(events, "The thief cannot finish removing your worn armor.");
             return false;
         }
+        let told = events.len();
         if self.owornmask(id).bits() != 0 {
             self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
         }
-        let name = self.arena.items.get(id).unwrap().name.clone();
+        let named = events.len() == told + 1; // C PLNMSG_MON_TAKES_OFF_ITEM
         self.arena.items.get_mut(id).unwrap().location = ItemLocation::CarriedBy(attacker_id);
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,
             item: id,
         });
-        say(
-            events,
-            &format!("{} steals your {}!", capitalize(&attacker.name), name),
-        );
+        self.stole(attacker, id, named, events);
         true
     }
 

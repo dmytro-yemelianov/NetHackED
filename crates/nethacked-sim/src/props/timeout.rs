@@ -276,7 +276,7 @@ impl SimulationWorld {
         // not modelled: iflags.last_msg == PLNMSG_ONE_ITEM_HERE ("it",
         // "they", "them").
         let what = if item.obj.dknown || !self.blind() {
-            Messages::floor_object(&item.name, item.quantity, self.locale)
+            self.doname_observe(id)
         } else {
             Messages::trip_unseen(self.rocks_here(), self.locale).to_string()
         };

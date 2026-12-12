@@ -171,6 +171,7 @@ impl SimulationWorld {
         }
 
         let item_id = carried[item_index];
+        let name = self.cxname_observe(item_id);
         if let Some(item) = self.arena.items.get(item_id) {
             let base_cost = self
                 .ruleset
@@ -181,7 +182,7 @@ impl SimulationWorld {
             let sell = self.shop_sell_price(base_cost);
             events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::price_appraisal(
-                    &item.name,
+                    &name,
                     sell,
                     buy,
                     base_cost,

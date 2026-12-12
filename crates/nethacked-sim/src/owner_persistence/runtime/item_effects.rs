@@ -1607,6 +1607,7 @@ fn execute_zap(
         // A tail failure discards the whole action: nothing is published.
         crate::actions::wand_legacy::backfire_working(
             backfire,
+            None, // parked: no discoveries here
             h.player_id,
             (false, false), // parked: no hero_props here (Levitation, Half_physical_damage)
             &config.ruleset,

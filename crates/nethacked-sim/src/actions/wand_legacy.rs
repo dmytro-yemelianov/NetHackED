@@ -584,6 +584,22 @@ pub(crate) enum BackfireError {
     RetirementInconsistent(BillError),
 }
 
+/// The name of `object` by its definition, for the owner route, which has no
+/// discoveries to name a look by: C makeplural on the leading noun of an
+/// " of " compound. English only.
+pub(super) fn definition_noun(ruleset: &Ruleset, object: &ItemRecord) -> Option<String> {
+    let def = match &object.definition {
+        Some(identity) => ruleset.item_for_definition(identity),
+        None => ruleset.item(&object.name),
+    };
+    let name = &def?.name;
+    Some(match name.split_once(" of ") {
+        _ if object.quantity == 1 => name.clone(),
+        Some((head, tail)) => format!("{head}s of {tail}"),
+        None => format!("{name}s"),
+    })
+}
+
 /// How a [`backfire_working`] tail ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum BackfireEnd {
@@ -605,6 +621,7 @@ pub(crate) enum BackfireEnd {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn backfire_working<'a>(
     backfire: wand::Backfire,
+    explodes: Option<String>,
     player: ActorId,
     (levitating, half): (bool, bool),
     ruleset: &Ruleset,
@@ -626,31 +643,15 @@ pub(crate) fn backfire_working<'a>(
     if !actors.contains_key(player) {
         return Err(BackfireError::MissingPlayer);
     }
-    // zap.c:2610 `The(xname(otmp))`: canonical definition name (as the
-    // lifetime finalizer); the q>1 plural is Rust-only. English only.
+    // zap.c:2610 `The(xname(otmp))`: the line of a caller that knows the look
     let object = items
         .get(backfire.wand)
         .ok_or(BackfireError::RetirementInconsistent(BillError::StaleItem))?;
-    let name = match &object.definition {
-        Some(identity) => ruleset.item_for_definition(identity),
-        None => ruleset.item(&object.name),
-    }
-    .ok_or(BackfireError::RetirementInconsistent(
+    let noun = definition_noun(ruleset, object).ok_or(BackfireError::RetirementInconsistent(
         BillError::InvalidDefinition,
-    ))?
-    .name
-    .clone();
-    let noun = if object.quantity == 1 {
-        name
-    } else {
-        match name.split_once(" of ") {
-            Some((head, tail)) => format!("{head}s of {tail}"),
-            None => format!("{name}s"),
-        }
-    };
-    events.push(GameEvent::LogMessage {
-        text: format!("The {noun} suddenly explodes!"),
-    });
+    ))?;
+    let text = explodes.unwrap_or_else(|| format!("The {noun} suddenly explodes!"));
+    events.push(GameEvent::LogMessage { text });
     // zap.c:2611 `d(otmp->spe + 2, 6)` over the post-charge spe.
     let mut sum = 0u32;
     for _ in 0..i32::from(backfire.post_charge) + 2 {
@@ -780,8 +781,10 @@ fn backfire_world(
     backfire: wand::Backfire,
     events: &mut Vec<GameEvent>,
 ) -> Result<BackfireEnd, BackfireError> {
+    let explodes = world.suddenly_explodes(backfire.wand);
     backfire_working(
         backfire,
+        Some(explodes),
         world.player_id,
         (world.levitation(), world.half_physical_damage()),
         &world.ruleset,
