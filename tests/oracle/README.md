@@ -50,7 +50,9 @@ In the order C produced them:
 - `msg <text>`: a message.
 - `ask <text>`: a prompt, exactly as the game passes it to the window port:
   yes/no questions, `getobj` (`What do you want to drink? [e or ?*]`),
-  `getdir` (`In what direction?`) and `getlin` prompts. The tty suffix
+  `getdir` (`In what direction?`) and `getlin` prompts, and the prompt line of
+  a menu (`What would you like to identify first?`), logged when C ends the
+  menu, after its `menu` lines. The tty suffix
   ` [yn] (n)` is not part of it.
 - `menu <text>`: a menu entry (inventory lists), without its selector letter.
 - `win <text>`: a line of a text window: tombstone, the DYWYPI attribute and
@@ -272,7 +274,10 @@ What C or the kit cannot stage, or records oddly:
   what C does, and `scroll labeled FOOBIE BLETCH` next to it.
 - The `\` menu comes as `win` lines (a text window), the `i` menu as `menu`
   lines. The prompt line of a menu (`What would you like to identify first?`) is
-  not recorded: the driver does not log `end_menu`.
+  an `ask` line after its `menu` rows (the driver logs `end_menu`). Traces
+  recorded before T14 lack it, and `amulet-strangulation` and
+  `ring-protection-ac` still do: a re-record rolls a new hero, and their tests
+  pin the letters and appearances of the old run.
 - The scenarios that empty the pack (`u.clear_inventory()`) start its letters
   at `a` (the patch sets `lastinvnr`, as nhlua.c's own resets do); the ones that
   do not have the Valkyrie's kit first (`a` to `d`, `e` with an oil lamp).

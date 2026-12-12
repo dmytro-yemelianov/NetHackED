@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 17
-# Dx: 15
-# Co: 18
-# In: 10
-# Wi: 8
-# Ch: 7
+# St: 18/07
+# Dx: 9
+# Co: 16
+# In: 9
+# Wi: 9
+# Ch: 8
 # hp: 2
 # hpmax: 16
 # pw: 2
@@ -24,29 +24,29 @@
 # debug_flags: mongen=off hunger=off
 cmd key m
 cmd key s
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=99 @regen_hp allmain.c:659
-rng rn2(85)=50 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:659
+rng rn2(67)=14 @moveloop_core allmain.c:360
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=86 @regen_hp allmain.c:659
-rng rn2(85)=83 @moveloop_core allmain.c:360
-cmd key m
-cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
 rng d(1,2)=2 @hitmu mhitu.c:1187
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:659
+rng rn2(67)=29 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 msg You die...
 ask Die?
@@ -58,9 +58,11 @@ menu Weapons
 menu a +1 spear (weapon in right hand)
 menu a +0 dagger (alternate weapon; not wielded)
 menu Armor
-menu an uncursed +3 small shield (being worn)
+menu a blessed +3 small shield (being worn)
 menu Comestibles
 menu an uncursed food ration
+menu Tools
+menu an uncursed oil lamp
 ask Do you want to see your attributes?
 cmd yn y
 win Wizard the Valkyrie's attributes:
@@ -72,7 +74,6 @@ win  who was opposed by Tyr (lawful) and Loki (chaotic).
 win  You were right-handed.
 win  You were in the Dungeons of Doom, on level 1.
 win  You entered the dungeon 3 turns ago.
-win  There was a new moon in effect when your adventure ended.
 win  You had 0 experience points, 20 were needed to attain level 2.
 win
 win Basics:
@@ -83,16 +84,16 @@ win  Your wallet was empty.
 win  Autopickup was off.
 win
 win Final Characteristics:
-win  Your strength was 17 (limit:18/100).
-win  Your dexterity was 15 (limit:18).
-win  Your constitution was 18 (limit:18).
-win  Your intelligence was 10 (limit:18).
-win  Your wisdom was 8 (limit:18).
-win  Your charisma was 7 (limit:18).
+win  Your strength was 18/07 (limit:18/100).
+win  Your dexterity was 9 (limit:18).
+win  Your constitution was 16 (limit:18).
+win  Your intelligence was 9 (limit:18).
+win  Your wisdom was 9 (limit:18).
+win  Your charisma was 8 (limit:18).
 win
 win Final Status:
 win  You weren't hungry <900>.
-win  You were unencumbered <-835>.
+win  You were unencumbered <-815>.
 win  You were wielding a spear.
 win  You had basic skill with spear.
 win
@@ -124,27 +125,29 @@ win  You used no wishes.
 ask Do you want to see the dungeon overview?
 cmd yn y
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(3)=2 @rndmonst_adj makemon.c:1716
-rng rn2(4)=2 @rndmonst_adj makemon.c:1716
-rng rn2(5)=4 @rndmonst_adj makemon.c:1716
-rng rn2(7)=6 @rndmonst_adj makemon.c:1716
-rng rn2(8)=5 @rndmonst_adj makemon.c:1716
-rng rn2(11)=3 @rndmonst_adj makemon.c:1716
-rng rn2(15)=12 @rndmonst_adj makemon.c:1716
-rng rn2(16)=6 @rndmonst_adj makemon.c:1716
-rng rn2(21)=6 @rndmonst_adj makemon.c:1716
-rng rn2(2)=1 @mksobj mkobj.c:1222
-rng rnz(10)=16 @start_corpse_timeout mkobj.c:1413
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=1 @rndmonst_adj makemon.c:1716
+rng rn2(11)=8 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=11 @rndmonst_adj makemon.c:1716
+rng rn2(21)=8 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=9 @start_corpse_timeout mkobj.c:1413
 ask Save bones?
 cmd yn y
+rng rn2(5)=0 @drop_upon_death bones.c:290
+rng rn2(8)=3 @drop_upon_death bones.c:296
+rng rn2(5)=3 @drop_upon_death bones.c:290
+rng rn2(8)=5 @drop_upon_death bones.c:296
 rng rn2(5)=4 @drop_upon_death bones.c:290
-rng rn2(8)=4 @drop_upon_death bones.c:296
-rng rn2(5)=3 @drop_upon_death bones.c:290
-rng rn2(8)=1 @drop_upon_death bones.c:296
-rng rn2(5)=3 @drop_upon_death bones.c:290
-rng rn2(8)=0 @drop_upon_death bones.c:296
-rng rn2(5)=3 @drop_upon_death bones.c:290
-rng rn2(8)=4 @drop_upon_death bones.c:296
+rng rn2(8)=6 @drop_upon_death bones.c:296
+rng rn2(5)=4 @drop_upon_death bones.c:290
+rng rn2(8)=7 @drop_upon_death bones.c:296
+rng rn2(5)=2 @drop_upon_death bones.c:290
+rng rn2(8)=5 @drop_upon_death bones.c:296
 win
 win                        ----------
 win                       /          \

@@ -236,6 +236,10 @@ static void cb(const char *name, void *ret, const char *fmt, ...) {
         for (int i = 0; i < 3; i++) (void) va_arg(ap, int);
         add_row(w, id, ch);
         note("menu", va_arg(ap, const char *));
+    } else if (!strcmp(name, "shim_end_menu")) {
+        (void) va_arg(ap, int);
+        const char *q = va_arg(ap, const char *);
+        if (q && *q) note("ask", q);
     } else if (!strcmp(name, "shim_select_menu")) {
         int w = va_arg(ap, int), how = va_arg(ap, int);
         *(int *) ret = pick_rows(w, how, va_arg(ap, struct menu_item **));

@@ -3,11 +3,11 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 16
-# Dx: 15
+# St: 18/04
+# Dx: 10
 # Co: 18
 # In: 8
-# Wi: 10
+# Wi: 9
 # Ch: 8
 # hp: 16
 # hpmax: 16
@@ -31,7 +31,7 @@ cmd yn n
 ask Do you want your possessions identified?
 cmd yn y
 menu Weapons
-menu a +1 spear (weapon in left hand)
+menu a +1 spear (weapon in right hand)
 menu a +0 dagger (alternate weapon; not wielded)
 menu Armor
 menu an uncursed +3 small shield (being worn)
@@ -45,10 +45,9 @@ win Background:
 win  You were a Stripling, a level 1 human Valkyrie.
 win  You were neutral, on a mission for Odin
 win  who was opposed by Tyr (lawful) and Loki (chaotic).
-win  You were left-handed.
+win  You were right-handed.
 win  You were in the Dungeons of Doom, on level 1.
 win  You had just started your adventure.
-win  There was a new moon in effect when your adventure ended.
 win  You had 0 experience points, 20 were needed to attain level 2.
 win
 win Basics:
@@ -59,16 +58,16 @@ win  Your wallet was empty.
 win  Autopickup was off.
 win
 win Final Characteristics:
-win  Your strength was 16 (limit:18/100).
-win  Your dexterity was 15 (limit:18).
+win  Your strength was 18/04 (limit:18/100).
+win  Your dexterity was 10 (limit:18).
 win  Your constitution was 18 (limit:18).
 win  Your intelligence was 8 (limit:18).
-win  Your wisdom was 10 (limit:18).
+win  Your wisdom was 9 (limit:18).
 win  Your charisma was 8 (limit:18).
 win
 win Final Status:
 win  You weren't hungry <900>.
-win  You were unencumbered <-810>.
+win  You were unencumbered <-885>.
 win  You were wielding a spear.
 win  You had basic skill with spear.
 win

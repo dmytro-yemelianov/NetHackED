@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18
-# Dx: 12
-# Co: 15
-# In: 8
-# Wi: 11
-# Ch: 11
+# St: 15
+# Dx: 14
+# Co: 16
+# In: 12
+# Wi: 8
+# Ch: 10
 # hp: 16
 # hpmax: 16
 # pw: 2
@@ -22,12 +22,12 @@
 # encumbrance: Unencumbered
 # setup: identify-scroll.lua
 # debug_flags: mongen=off hunger=off
-# end-St: 18
-# end-Dx: 12
-# end-Co: 15
-# end-In: 8
-# end-Wi: 11
-# end-Ch: 11
+# end-St: 15
+# end-Dx: 14
+# end-Co: 16
+# end-In: 12
+# end-Wi: 8
+# end-Ch: 10
 # end-hp: 16
 # end-hpmax: 16
 # end-pw: 2
@@ -43,69 +43,72 @@ cmd key r
 ask What do you want to read? [eghij or ?*]
 cmd yn j
 msg As you read the scroll, it disappears.
-rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(19)=11 @exercise attrib.c:509
 msg You identify this as an identify scroll.
-rng rn2(19)=7 @exercise attrib.c:509
-rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=72 @moveloop_core allmain.c:360
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=47 @moveloop_core allmain.c:360
 cmd key r
 ask What do you want to read? [eghi or ?*]
 cmd yn h
 msg As you read the scroll, it disappears.
-rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(19)=18 @exercise attrib.c:509
 rng rn2(5)=3 @seffect_identify read.c:2087
 menu Amulets
-menu a cubical amulet
+menu a square amulet
 menu Weapons
 menu 3 daggers
 menu Scrolls
-menu a scroll labeled HAPAX LEGOMENON
+menu a scroll labeled TEMOV
 menu a scroll of identify
 menu Spellbooks
-menu a dark brown spellbook
+menu a light blue spellbook
 menu Potions
-menu a swirly potion
+menu a pink potion
 menu Rings
-menu a jade ring
+menu an ivory ring
 menu Wands
-menu a curved wand
+menu a steel wand
+ask What would you like to identify first?
 cmd pick abcdefg
-rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(19)=4 @exercise attrib.c:509
 msg a - an uncursed ring of free action.
-rng rn2(19)=12 @exercise attrib.c:509
+rng rn2(19)=6 @exercise attrib.c:509
 msg b - a wand of striking (0:4).
-rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(19)=7 @exercise attrib.c:509
 msg c - an uncursed amulet of ESP.
-rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=71 @moveloop_core allmain.c:360
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=78 @moveloop_core allmain.c:360
+rng rn2(31)=19 @moveloop_core allmain.c:415
 cmd key r
 ask What do you want to read? [egi or ?*]
 cmd yn i
 msg As you read the scroll, it disappears.
-rng rn2(19)=10 @exercise attrib.c:509
-rng rn2(5)=4 @seffect_identify read.c:2086
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(5)=3 @seffect_identify read.c:2086
 menu Weapons
 menu 3 daggers
 menu Scrolls
-menu a scroll labeled HAPAX LEGOMENON
+menu a scroll labeled TEMOV
 menu Spellbooks
-menu a dark brown spellbook
+menu a light blue spellbook
 menu Potions
-menu a swirly potion
+menu a pink potion
+ask What would you like to identify first?
 cmd pick defg
-rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(19)=6 @exercise attrib.c:509
 msg d - an uncursed potion of healing.
-rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=15 @moveloop_core allmain.c:360
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=43 @moveloop_core allmain.c:360
 cmd key i
 menu Amulets
 menu an uncursed amulet of ESP
 menu Weapons
 menu 3 daggers
 menu Scrolls
-menu a scroll labeled HAPAX LEGOMENON
+menu a scroll labeled TEMOV
 menu Spellbooks
-menu a dark brown spellbook
+menu a light blue spellbook
 menu Potions
 menu an uncursed potion of healing
 menu Rings

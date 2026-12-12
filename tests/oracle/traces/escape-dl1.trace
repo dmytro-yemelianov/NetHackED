@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 17
-# Dx: 12
+# St: 18
+# Dx: 13
 # Co: 18
-# In: 9
-# Wi: 11
-# Ch: 7
+# In: 7
+# Wi: 8
+# Ch: 11
 # hp: 16
 # hpmax: 16
 # pw: 2
@@ -45,7 +45,6 @@ win  who was opposed by Tyr (lawful) and Loki (chaotic).
 win  You were right-handed.
 win  You were in the Dungeons of Doom, on level 1.
 win  You entered the dungeon 2 turns ago.
-win  There was a new moon in effect when your adventure ended.
 win  You had 0 experience points, 20 were needed to attain level 2.
 win
 win Basics:
@@ -56,16 +55,16 @@ win  Your wallet was empty.
 win  Autopickup was off.
 win
 win Final Characteristics:
-win  Your strength was 17 (limit:18/100).
-win  Your dexterity was 12 (limit:18).
+win  Your strength was 18 (limit:18/100).
+win  Your dexterity was 13 (limit:18).
 win  Your constitution was 18 (limit:18).
-win  Your intelligence was 9 (limit:18).
-win  Your wisdom was 11 (limit:18).
-win  Your charisma was 7 (limit:18).
+win  Your intelligence was 7 (limit:18).
+win  Your wisdom was 8 (limit:18).
+win  Your charisma was 11 (limit:18).
 win
 win Final Status:
 win  You weren't hungry <900>.
-win  You were unencumbered <-835>.
+win  You were unencumbered <-860>.
 win  You were wielding a spear.
 win  You had basic skill with spear.
 win
