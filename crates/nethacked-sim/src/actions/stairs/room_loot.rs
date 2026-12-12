@@ -10,10 +10,22 @@ use crate::mkobj::Birthplace;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// The objects of C `fill_ordinary_room`, in every room: one time in
-    /// three an object of `mkobj`, then more while `!rn2(5)`. Not modelled:
-    /// `somexyspace`, which looks for a free spot (M6); an object rolled for
-    /// a spot that is not passable is made and gone.
+    /// The last objects of C `fill_ordinary_room` (mklev.c:1158-1170), in
+    /// every room: one time in three an object of `mkobj`, then more while
+    /// `!rn2(5)`. The room's monster comes before (`unpack_or_generate_level`).
+    ///
+    /// Not modelled (M6): `somexyspace`, which looks for a free spot (an
+    /// object rolled for a spot that is not passable is made and gone), and
+    /// what else C puts in a room, with its draws:
+    /// - the web under a giant spider (mklev.c:976-978);
+    /// - traps, `mktrap` (:981-985), and gold, `mkgold` (:986-987);
+    /// - a fountain (:990-991), a sink (:992-993), an altar (:994-995) and a
+    ///   grave (:996-1000);
+    /// - a statue (:1003-1006);
+    /// - the level's bonus item, in one room: food above the Mines' stairs
+    ///   (:1032-1035) or the supply chest above the Oracle (:1036-1125);
+    /// - a large box or a chest (:1137-1139);
+    /// - an engraving, "graffiti" (:1142-1155).
     // C: mklev.c fill_ordinary_room
     pub(super) fn fill_rooms_with_objects(&mut self, place: Birthplace) {
         let rooms = self.level.rooms.iter();
