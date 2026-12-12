@@ -179,9 +179,11 @@ pub enum ActionAst {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         at: Option<Coord>,
     },
-    /// `\` menu: rename a discovery, given by its `ObjIdx` (C's `objects[]` index minus 18; C `rename_disco`).
+    /// `\` menu: rename a discovery, given by the row's number: the type's
+    /// place in C's `disco[]` (its class's base and the order of discovery;
+    /// C `rename_disco`'s menu identifier). It tells no type.
     RenameDiscovery {
-        obj: u16,
+        number: u16,
         name: String,
     },
     /// `#adjust`: move or swap the inventory letter `from` to `to` (C `doorganize`).

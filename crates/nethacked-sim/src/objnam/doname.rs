@@ -13,4 +13,11 @@ impl SimulationWorld {
         self.observe_for_name(id);
         objnam::doname(&self.obj_view(id), self.locale)
     }
+
+    /// The number `doname` prints for `id` (a plus or minus, or the charges),
+    /// as the hero knows it; none when `doname` prints none.
+    // C: objnam.c doname_base
+    pub fn doname_number(&self, id: ItemId) -> Option<i32> {
+        objnam::doname_number(&self.obj_view(id))
+    }
 }

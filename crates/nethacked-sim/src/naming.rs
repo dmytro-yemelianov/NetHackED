@@ -219,6 +219,7 @@ impl SimulationWorld {
             lines.extend(types.into_iter().map(|idx| DiscoLine::Row {
                 text: disco_append_typename(&self.disco_typename(idx), BUFSZ - 1),
                 idx,
+                number: self.disco_number(idx),
             }));
         }
         lines
@@ -238,6 +239,21 @@ impl SimulationWorld {
             self.docall_type(idx, name);
             return;
         }
+        self.rename_disco_refused(events);
+    }
+
+    /// `rename_disco` for a row `number` of a list ([`Self::disco_object`]):
+    /// a number no list gave is refused as a type the menu does not offer.
+    // C: o_init.c rename_disco
+    pub fn rename_disco_number(&mut self, number: usize, name: &str, events: &mut Vec<GameEvent>) {
+        match self.disco_object(number) {
+            Some(idx) => self.rename_disco(idx, name, events),
+            None => self.rename_disco_refused(events),
+        }
+    }
+
+    /// What C says when nothing the menu offers is picked.
+    fn rename_disco_refused(&mut self, events: &mut Vec<GameEvent>) {
         let locale = self.locale;
         let mut classes = DEF_INV_ORDER.iter();
         let line = if classes.all(|class| self.disco_types(*class).is_empty()) {

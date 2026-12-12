@@ -175,8 +175,8 @@ impl SimulationWorld {
             ActionAst::CallType { item, name } => self.call_type(item, &name, events),
             ActionAst::NameItem { item, name } => self.name_item(item, &name, events),
             ActionAst::CallFloor { name, at } => self.namefloorobj(at, &name, events),
-            ActionAst::RenameDiscovery { obj, name } => {
-                self.rename_disco(nethacked_data::ObjIdx(obj), &name, events);
+            ActionAst::RenameDiscovery { number, name } => {
+                self.rename_disco_number(usize::from(number), &name, events);
             }
             ActionAst::Adjust { from, to, count } => {
                 events.extend(self.doorganize(from, to, count))

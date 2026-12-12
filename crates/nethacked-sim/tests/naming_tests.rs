@@ -45,8 +45,14 @@ fn call_floor(w: &mut SimulationWorld, at: Option<Coord>, name: &str) -> Vec<Str
 }
 
 fn rename(w: &mut SimulationWorld, kind: K, name: &str) -> Vec<String> {
-    let (obj, name) = (kind.obj_index().0, name.into());
-    act(w, ActionAst::RenameDiscovery { obj, name })
+    let number = u16::try_from(w.disco_number(kind.obj_index())).unwrap();
+    act(
+        w,
+        ActionAst::RenameDiscovery {
+            number,
+            name: name.into(),
+        },
+    )
 }
 
 fn answer(w: &mut SimulationWorld, reply: Reply) -> Vec<String> {

@@ -2,7 +2,7 @@
 //! word, so a later extraction cannot add one unnoticed.
 
 use nethacked_data::object_tables::JAPANESE_ITEMS;
-use nethacked_data::{item_descr, ITEM_CATALOG};
+use nethacked_data::{objclass, ObjIdx, ITEM_CATALOG};
 use nethacked_i18n::objnam::look_uk;
 use nethacked_i18n::{t_item, Locale};
 use nethacked_types::ItemClass;
@@ -12,12 +12,27 @@ fn is_label(class: ItemClass, magic: bool) -> bool {
     class == ItemClass::Scroll && magic
 }
 
+/// The class and look of every row of C's `objects[]`, the nameless ones too
+/// (the wand looks "forked", "spiked", "jeweled" of objects.h "extra
+/// descriptions"), but not the scroll labels.
+fn looks() -> Vec<(ItemClass, &'static str)> {
+    ObjIdx::all()
+        .map(objclass)
+        .filter(|c| !is_label(c.class, c.magic))
+        .filter_map(|c| c.descr.map(|d| (c.class, d)))
+        .collect()
+}
+
 #[test]
 fn every_look_has_a_ukrainian_word() {
-    let missing: Vec<String> = ITEM_CATALOG
+    let all = looks();
+    assert!(all.len() > 250, "{} looks", all.len());
+    assert!(
+        all.contains(&(ItemClass::Wand, "forked")),
+        "the nameless rows"
+    );
+    let missing: Vec<String> = all
         .iter()
-        .filter(|a| !is_label(a.class, a.oc_magic))
-        .filter_map(|a| item_descr(a.id).map(|d| (a.class, d)))
         .filter(|(class, d)| look_uk(*class, d).is_none())
         .map(|(class, d)| format!("{class:?}: {d}"))
         .collect();
@@ -38,9 +53,9 @@ fn every_item_name_has_a_ukrainian_word() {
 
 #[test]
 fn a_look_word_is_ukrainian() {
-    let latin: Vec<String> = ITEM_CATALOG
-        .iter()
-        .filter_map(|a| item_descr(a.id).and_then(|d| look_uk(a.class, d)))
+    let latin: Vec<String> = looks()
+        .into_iter()
+        .filter_map(|(class, d)| look_uk(class, d))
         .filter(|uk: &&str| uk.chars().any(|c| c.is_ascii_alphabetic()))
         .map(str::to_string)
         .collect();
@@ -50,10 +65,7 @@ fn a_look_word_is_ukrainian() {
 /// A row no object has is a typo: the look would stay English.
 #[test]
 fn a_look_table_row_is_a_real_look() {
-    let looks: Vec<(ItemClass, &str)> = ITEM_CATALOG
-        .iter()
-        .filter_map(|a| item_descr(a.id).map(|d| (a.class, d)))
-        .collect();
+    let looks = looks();
     for dir in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/data/looks")).unwrap() {
         let path = dir.unwrap().path();
         let class = match path.file_name().unwrap().to_str().unwrap() {
@@ -161,17 +173,24 @@ mod agreement {
         assert_eq!(obj_typename(&ring.typ, false, Uk), "каблучка (з рубіном)");
     }
 
-    /// C's `otense` is English: a Ukrainian name takes no English verb.
+    /// C's `otense` is English: the verb of a Ukrainian line is the caller's
+    /// own word, and the form puts it after the name as it is, whole.
     #[test]
-    fn a_ukrainian_name_has_no_english_verb() {
+    fn a_ukrainian_verb_is_kept_as_given() {
         let o = look(C::Potion, "x", "smoky", |_| {});
         let whose = Whose::default();
-        for line in [
-            aobjnam(&o, whose, Some("glow"), Uk),
-            yobjnam2(&o, whose, Some("are"), Uk),
-            tobjnam(&o, whose, Some("slip"), Uk),
-        ] {
-            assert!(!line.chars().any(|c| c.is_ascii_alphabetic()), "{line}");
-        }
+        assert_eq!(
+            aobjnam(&o, whose, Some("світиться"), Uk),
+            "димчасте зілля світиться"
+        );
+        assert_eq!(
+            yobjnam2(&o, whose, Some("падає"), Uk),
+            "Димчасте зілля падає"
+        );
+        assert_eq!(
+            tobjnam(&o, whose, Some("відлітає"), Uk),
+            "Димчасте зілля відлітає"
+        );
+        assert_eq!(aobjnam(&o, whose, None, Uk), "димчасте зілля");
     }
 }

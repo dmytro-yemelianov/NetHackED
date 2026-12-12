@@ -266,7 +266,7 @@ impl QueryRoot {
             .map_err(async_graphql::Error::new)
     }
 
-    /// The discoveries list; a row's `idx` is what `rename_discovery` takes.
+    /// The discoveries list; a row's `number` is what `rename_discovery` takes.
     /// `class` is an item class symbol (`u`: the unique items), else all.
     async fn discoveries(
         &self,

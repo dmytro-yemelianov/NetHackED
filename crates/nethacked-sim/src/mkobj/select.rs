@@ -94,7 +94,7 @@ impl SimulationWorld {
     /// # Panics
     ///
     /// As C's `panic("mksobj tried to make type ...")`: the class has none.
-    fn first_of_class(&self, class: ItemClass) -> ObjIdx {
+    pub(crate) fn first_of_class(&self, class: ItemClass) -> ObjIdx {
         let first = |&idx: &ObjIdx| self.objects.row(idx).class == class;
         let idx = self.objects.indices().find(first);
         idx.unwrap_or_else(|| panic!("mksobj: no object of class {class:?}"))

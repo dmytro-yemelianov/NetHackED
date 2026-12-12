@@ -8,6 +8,7 @@ use nethacked_types::ItemClass;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
+mod inventory;
 mod settle;
 
 /// (observation, reward, terminated, truncated, info) as returned by `step`.
@@ -542,8 +543,8 @@ impl NetHackEDEnv {
                         .get(id)
                         .map(|i| {
                             i.corpse_race.is_some()
-                                || i.name.contains("corpse")
-                                || i.name.contains("meat")
+                                || (i.class == ItemClass::Food
+                                    && (i.name.contains("corpse") || i.name.contains("meat")))
                         })
                         .unwrap_or(true)
                 });
@@ -657,22 +658,10 @@ impl NetHackEDEnv {
         obs_dict.set_item("visible_actors", actors_list)?;
         obs_dict.set_item("num_visible_actors", obs.visible_actors.len())?;
 
-        // Carried items
-        let carried = world.invent();
-        let items_list = PyList::empty(py);
-        for id in &carried {
-            if let Some(item) = world.arena.items.get(*id) {
-                let it_dict = PyDict::new(py);
-                it_dict.set_item("name", &item.name)?;
-                it_dict.set_item("class", format!("{:?}", item.class))?;
-                it_dict.set_item("buc", format!("{:?}", item.buc))?;
-                it_dict.set_item("weight", item.weight)?;
-                it_dict.set_item("enchantment", item.enchantment)?;
-                items_list.append(it_dict)?;
-            }
-        }
+        // Carried items, as the hero knows them
+        let items_list = inventory::inventory_list(py, &self.session)?;
+        obs_dict.set_item("inventory_count", items_list.len())?;
         obs_dict.set_item("inventory", items_list)?;
-        obs_dict.set_item("inventory_count", carried.len())?;
 
         Ok(obs_dict)
     }

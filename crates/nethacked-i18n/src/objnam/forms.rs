@@ -31,8 +31,9 @@ pub fn is_plural(o: &ObjView, whose: Whose) -> bool {
     o.quan != 1 || (whose.overworld_eyes && obj_is_pname(o))
 }
 
-/// `name`, then C `otense(obj, verb)`. Ukrainian takes no English verb: the
-/// verb agrees with the gender of the noun, so the caller's own line has it.
+/// `name`, then C `otense(obj, verb)`. In Ukrainian the verb is the caller's
+/// own (the locale's word, in the form of the line) and follows the name as
+/// it is; none is dropped, and no English verb is made of it.
 fn with_verb(
     name: String,
     o: &ObjView,
@@ -43,7 +44,7 @@ fn with_verb(
     match (verb, locale) {
         (None, _) => name,
         (Some(verb), Locale::En) => format!("{name} {}", otense(is_plural(o, whose), verb)),
-        (Some(_), Locale::Uk) => name,
+        (Some(verb), Locale::Uk) => format!("{name} {verb}"),
     }
 }
 
