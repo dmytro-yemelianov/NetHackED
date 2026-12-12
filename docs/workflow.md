@@ -97,7 +97,7 @@ archive. The reasons are in
 - One handler per C tag behind a dispatch table. The hero and monsters share a
   handler. A C god function becomes a dispatcher plus small handlers.
 - Before writing a helper, search the core for one. No second copy.
-- `python3 scripts/check-code-shape.py --base origin/main` checks this. Before
+- `python3 scripts/check-code-shape.py --base origin/main` checks this (the commit hook runs it on the staged files). Before
   that script exists (wave 0), compare `wc -l <path>` with
   `git show origin/main:<path> | wc -l` yourself.
 
@@ -108,6 +108,7 @@ archive. The reasons are in
 - At a gate the parity tables are not edited by hand: run `python3 scripts/plan/apply_rows.py --check <report> <report> ...` on the wave's reports (earlier first: a later report wins for a row), then without `--check`. It writes the status, the evidence and the note of each row, prints each change old -> new, never lowers a `✅ PRESENT` row without `lower:` in the line, and refuses (with `<report>:<line>`) a line it cannot read or a row it cannot find, writing nothing. The Haiku step Cw is left with what a tool cannot write: notes that fit no row line, closed findings and the commit.
 - `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since <time>` splits each worker's wall time; a gap of more than 10 minutes that no background command or test run of the agent explains is `idle` (a sleeping machine, a dropped network), and `active` is wall minus idle. Plan from `active`. Its first `.rs` edit counts edits through Bash too.
 - After any merge, run `scripts/regen-generated.sh`: it rebuilds the four generated files (`logic-index.json`, `logic-coverage.md`, `behaviour-coverage.md`, `call-clusters.md`) that `.gitattributes` keeps on our side (`scripts/setup-merge-driver.sh`, once per clone).
+- `scripts/setup-hooks.sh` (once per clone) sets `core.hooksPath` to `scripts/hooks`, a relative path: each worktree runs the hooks of its own checkout, and a branch without the folder runs none. `pre-commit` and `pre-merge-commit` run `check-code-shape.py --base origin/main --worktree --staged` when the commit stages a `.rs` or `.js` file (about 0.2 s: only the staged files are read) and refuse the commit with the script's lines; fix the function or file, or skip once with `git commit --no-verify`. A fault of the hook itself (no `python3`, no `origin/main`) only warns. `check-all.sh` runs the same check, over the whole branch, right after `cargo fmt`.
 - A commit of documents only: run `scripts/check-docs.sh` first. A plan edit makes `call-clusters.md` stale (`python3 scripts/plan/call_clusters.py` rebuilds it).
 - A merge into the milestone branch outside a gate needs the same proof as a gate: `cargo test --workspace` on the merged tree, and a watched CI run on the pushed commit, before any lane starts from it. A worker's green `check-all.sh` counts only when its worktree is clean (`git status --short` is empty) at the commit it reports.
 - After a lane's batch is merged at a gate, delete that worktree's `target/`. sccache (`~/.cargo/config.toml` `rustc-wrapper`) keeps compiled dependencies, so the next build in that lane is cheap. Check disk use with `du -sh target .worktrees/*/target`.

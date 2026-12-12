@@ -22,6 +22,8 @@ jobs:
         with:
           components: rustfmt
       - run: cargo fmt --all --check
+      - run: git fetch origin main --depth=1
+      - run: python3 scripts/check-code-shape.py --base origin/main
 
   clippy:
     name: clippy
@@ -96,6 +98,5 @@ jobs:
       - run: python3 scripts/tests/test_pipeline_metrics.py
       - run: python3 scripts/tests/test_behaviour_coverage.py
       - run: python3 scripts/plan/call_clusters.py --check
-      - run: git fetch origin main --depth=1
       - run: python3 scripts/tests/test_code_shape.py
-      - run: python3 scripts/check-code-shape.py --base origin/main
+      - run: python3 scripts/tests/test_hooks.py
