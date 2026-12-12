@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 399 | 206 |
+| all | 5099 | 1661 | 399 | 207 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 38 | 20 |
-| items | 1303 | 541 | 199 | 109 |
+| items | 1303 | 541 | 199 | 110 |
 | levelgen | 586 | 122 | 6 | 3 |
 | monsters | 462 | 184 | 23 | 13 |
 | world | 648 | 322 | 51 | 30 |
@@ -70,7 +70,7 @@ Referenced is not the same as ported exactly.
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 3 | 0 |
-| invent.c | items | 119 | 37 | 25 | 13 |
+| invent.c | items | 119 | 37 | 25 | 14 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 3 | 2 |
