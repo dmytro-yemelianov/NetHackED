@@ -135,7 +135,18 @@ def lua_string(s):
 
 def generated_libs():
     words = grammar_words()
-    return {"grammar_words": "local words = {\n"
+    old, seen = [], set()
+    cases = GRAMMAR / "cases.jsonl"
+    if cases.exists():
+        import json
+        for ln in cases.read_text().splitlines():
+            arg = json.loads(ln)["args"][0]
+            if arg not in seen:
+                seen.add(arg)
+                old.append(arg)
+    return {"grammar_old": "local old = {\n"
+            + "".join(f"  {lua_string(w)},\n" for w in old) + "}\n",
+            "grammar_words": "local words = {\n"
             + "".join(f"  {lua_string(w)},\n" for w in words) + "}\n"}
 
 
@@ -337,9 +348,16 @@ def record_grammar(name, meta, items):
     if not cases:
         raise RecordError("grammar-dump printed no cases")
     GRAMMAR.mkdir(parents=True, exist_ok=True)
-    text = "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in cases)
-    (GRAMMAR / "cases.jsonl").write_text(text)
-    print(f"cases.jsonl {len(cases)} cases, {len(text.encode())} bytes")
+    path = GRAMMAR / "cases.jsonl"
+    # the rows of the file stay as they are, in order (object appearances are
+    # shuffled per game, so a new run cannot repeat them); new ones follow
+    old = path.read_text() if path.exists() else ""
+    have = {(c["fn"], c["args"][0]) for c in map(json.loads, old.splitlines())}
+    new = [c for c in cases if (c["fn"], c["args"][0]) not in have]
+    text = old + "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in new)
+    path.write_text(text)
+    print(f"cases.jsonl {len(have) + len(new)} cases ({len(new)} new), "
+          f"{len(text.encode())} bytes")
 
 
 def record(name):

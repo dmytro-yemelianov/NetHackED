@@ -254,7 +254,7 @@ five files stay as they are: lanes pin their heroes.
 | `wish-forms` | 39,000 | 56 wishes by `^W` (`#wizwish`): erosion, proofing, grease, BUC, enchantment, counts, appearances, spellings, `holy water`, a refusal (`Nothing fitting that description exists in the game.`), `help`, `nothing`, and five refusals in a row (`That's enough tries!`, then a random object) | Q1, Q2 |
 | `identify-scroll` | 2,500 | read a cursed (teaches the type, identifies only itself), a blessed and an uncursed scroll of identify; each of the last two offers a menu, answered with every letter | D3 |
 
-`tests/oracle/grammar/cases.jsonl` (4,944 cases, in the dice table's format:
+`tests/oracle/grammar/cases.jsonl` (7,793 cases, in the dice table's format:
 `{"fn", "args", "ok"}`) holds C's `nh.makeplural`, `nh.makesingular` and `nh.an`
 over every object name and description of `obj.class` (with the class words
 `xname` puts around them: `wand of striking`, `ruby ring`, `scroll labeled
@@ -263,6 +263,21 @@ lists in `objnam.c` (`Japanese_items`, `wrp`, `special_subjs`, `one_off`,
 `as_is`, `already_plural`, `ch_k`, `no_men`, `no_man`, `compounds`,
 `spellings`). The recorder reads the lists from the C source with
 `c_tables.c_array`, not from the extracted tables. Replayed by E1 and E2.
+
+The first 4,944 rows are the M4 table (1,648 each of the three functions); they
+cannot be recorded again, because object appearances are shuffled in every
+game, so `record.py grammar` keeps the rows of the file and appends the new
+ones. The 2,849 rows after them (O4b) are all `makesingular`, so that each branch
+of C's function (objnam.c:3037) is reached: the plural `nh.makeplural` gave for
+every input of the first 4,944 rows and for about 400 added nouns; real plurals
+for the -ies words and their exceptions (cookies, pies, genies, zombies,
+valkyries, with `harpies` and `progenies` as the false matches), -ves and
+`cloves`/`nerves`, the drop-es group (`eses oxes nxes ches uses shes sses atoes
+dingoes Aleaxes`), `-us`, `-ss`, `lens`, `matzot`, `-ae`, `-eaux`, `-ia`, the
+pronouns, and, for the `badman` lists, each `no_men` and `no_man` word as
+`prefix+men`, `prefix+man` (and with `s`), alone, after a space (`big abdomen`),
+glued to another word (`xabdomen`) and in capitals. A test that counts the
+`makesingular` rows must expect 4,497.
 
 **Moves.** A scenario runs through `#wizloadlua` after `des.finalize_level()`,
 which clears `in_mklev` (mklev.c:1551), and `moves` is 1. Then
