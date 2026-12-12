@@ -245,19 +245,19 @@ Part 1: an Opus find-then-refute review of `m4-gate-1..d4aab6d` (wishes, stacks 
 
 | ID | Where | What | Severity | Status |
 |---|---|---|---|---|
-| GR2-1 | crates/nethacked-sim/src/wish/lookup.rs:192 | A wish finds the slime mold by "slime mold"; C renames the row to "fruit" at startup (options.c:7341), so "fruit" must match with its rn2(76), and "slime mold" only in the fruit loop, which draws nothing | medium | open: repair `wish` |
-| GR2-2 | crates/nethacked-sim/src/actions/wish.rs:221 | The djinni is placed by `spawn_monster_near`: no draws, always the same side, and with no floor within 3 squares the wish is lost. C: `enexto_core` (teleport.c), shuffled rings, then the whole map, and he flies | medium | open: repair `wish` |
-| GR2-3 | crates/nethacked-sim/src/wish/lookup.rs:120 | "polearm named Bob" keeps the name; C has lost it by then (`d->name = artifact_name(..)`, objnam.c:4876) | low | open: repair `wish` |
-| GR2-4 | crates/nethacked-sim/tests/wish_tests.rs:116 | The `wish-forms` replay drops C's empty window lines without saying so, which hides six blank lines missing from the wish help (zap.c:6165) | low | open: repair `wish` |
-| GR2-5 | crates/nethacked-sim/src/invent/hold.rs:145 | Wished gold lies in the pack as an object beside the purse (`player_gold`): it cannot pay, and is missing from the score and the status line | medium | open: repair `stacks` |
-| GR2-6 | crates/nethacked-sim/src/invent/adjust.rs:183 | `#adjust` does not see the purse: "$" gives "You don't have that object.", and a hero with gold only is told "anything to adjust"; C: "You cannot adjust gold.", "anything adjustable" | low | open: repair `stacks` |
-| GR2-7 | crates/nethacked-sim/src/wield/names.rs:105 | `prinv` with a partial count takes the wielded phrase from the whole stack: "(wielded)" where C says "(weapon in right hand)" (invent.c:2895-2918) | low | open: repair `stacks` |
-| GR2-8 | crates/nethacked-sim/src/u_init.rs:388 | The starting kit stays marked as just picked up; C clears the marks on a new game (allmain.c:74) | low | open: repair `stacks` |
-| GR2-9 | crates/nethacked-sim/src/pickup.rs:321 | Taking something out of a carried container clears the just-picked-up marks; C does so only for `#loot` (pickup.c:2170, apply.c:4277) | low | open: repair `stacks` |
-| GR2-10 | crates/nethacked-sim/src/invent/show.rs:196 | A row of the inventory list has the shuffled colour of an unseen object's true type; C draws the generic glyph, gray (display.h:806) | medium | open: repair `stacks` |
-| GR2-11 | crates/nethacked-sim/tests/creation_sites_tests.rs:88 | `a_blind_kill_leaves_an_unseen_corpse` passes without the rule it names: every new corpse has dknown 0 | medium | open: repair `stacks` |
-| GR2-12 | crates/nethacked-sim/src/identify/by_quaff.rs:65 | A blessed potion of monster detection says the uncursed lines; C draws rn2(100)+100 and returns before them (potion.c `peffect_monster_detection`) | low | open: repair `wish` |
-| GR2-13 | crates/nethacked-sim/src/invent/show.rs:196 | Every corpse in the inventory list has the colour of the CORPSE type; C takes the species' colour (display.c:3004) | low | open: repair `stacks` |
+| GR2-1 | crates/nethacked-sim/src/wish/lookup.rs:192 | A wish finds the slime mold by "slime mold"; C renames the row to "fruit" at startup (options.c:7341), so "fruit" must match with its rn2(76), and "slime mold" only in the fruit loop, which draws nothing | medium | fixed (d607420) |
+| GR2-2 | crates/nethacked-sim/src/actions/wish.rs:221 | The djinni is placed by `spawn_monster_near`: no draws, always the same side, and with no floor within 3 squares the wish is lost. C: `enexto_core` (teleport.c), shuffled rings, then the whole map, and he flies | medium | fixed (c784bc0) |
+| GR2-3 | crates/nethacked-sim/src/wish/lookup.rs:120 | "polearm named Bob" keeps the name; C has lost it by then (`d->name = artifact_name(..)`, objnam.c:4876) | low | fixed (3db99a3) |
+| GR2-4 | crates/nethacked-sim/tests/wish_tests.rs:116 | The `wish-forms` replay drops C's empty window lines without saying so, which hides six blank lines missing from the wish help (zap.c:6165) | low | fixed (a1a188a) |
+| GR2-5 | crates/nethacked-sim/src/invent/hold.rs:145 | Wished gold lies in the pack as an object beside the purse (`player_gold`): it cannot pay, and is missing from the score and the status line | medium | fixed (aea30a2) |
+| GR2-6 | crates/nethacked-sim/src/invent/adjust.rs:183 | `#adjust` does not see the purse: "$" gives "You don't have that object.", and a hero with gold only is told "anything to adjust"; C: "You cannot adjust gold.", "anything adjustable" | low | fixed (4eb8e78) |
+| GR2-7 | crates/nethacked-sim/src/wield/names.rs:105 | `prinv` with a partial count takes the wielded phrase from the whole stack: "(wielded)" where C says "(weapon in right hand)" (invent.c:2895-2918) | low | fixed (cc54561) |
+| GR2-8 | crates/nethacked-sim/src/u_init.rs:388 | The starting kit stays marked as just picked up; C clears the marks on a new game (allmain.c:74) | low | fixed (56fadda) |
+| GR2-9 | crates/nethacked-sim/src/pickup.rs:321 | Taking something out of a carried container clears the just-picked-up marks; C does so only for `#loot` (pickup.c:2170, apply.c:4277) | low | fixed (9a22e14) |
+| GR2-10 | crates/nethacked-sim/src/invent/show.rs:196 | A row of the inventory list has the shuffled colour of an unseen object's true type; C draws the generic glyph, gray (display.h:806) | medium | fixed (a5b28fa) |
+| GR2-11 | crates/nethacked-sim/tests/creation_sites_tests.rs:88 | `a_blind_kill_leaves_an_unseen_corpse` passes without the rule it names: every new corpse has dknown 0 | medium | fixed (164ad10) |
+| GR2-12 | crates/nethacked-sim/src/identify/by_quaff.rs:65 | A blessed potion of monster detection says the uncursed lines; C draws rn2(100)+100 and returns before them (potion.c `peffect_monster_detection`) | low | fixed (4bc6c14) |
+| GR2-13 | crates/nethacked-sim/src/invent/show.rs:196 | Every corpse in the inventory list has the colour of the CORPSE type; C takes the species' colour (display.c:3004) | low | fixed (8c36273) |
 
 Part 2: the same review of `d4aab6d..b6d4be0` (discoveries and naming, identification, pile order, client rows, Ukrainian looks). 18 confirmed, 1 refuted.
 
@@ -267,20 +267,20 @@ Part 2: the same review of `d4aab6d..b6d4be0` (discoveries and naming, identific
 | GR2-15 | crates/nethacked-sim/src/naming/floor.rs:47 | The refusal for an unseen stack of potions, gems or spellbooks seen from afar is in the plural and tells the count; C describes one made-up object and draws `rnd(2)` | medium | open: repair `naming` (lane grammar) |
 | GR2-16 | crates/nethacked-sim/src/naming/floor.rs:81 | A hallucinating hero who points at a distant object is told its true class; C names what the map shows | low | open: repair `naming` (lane grammar) |
 | GR2-17 | crates/nethacked-sim/tests/naming_tests.rs:77 | The replay of `naming.trace` drops the `getobj` questions and the cursor's lines without a visible list | low | open: repair `naming` (lane grammar) |
-| GR2-18 | crates/nethacked-sim/src/identify/by_read.rs:155 | `uslinging()` drops the sign of the skill, so a wielded stack of gems or rocks counts as a sling and a gem given to a unicorn becomes an attack | medium | open: repair `unicorn` (lane mkobj) |
-| GR2-19 | crates/nethacked-sim/src/throw/unicorn.rs:117 | A blind telepath keeps what one knew of a gem the unicorn took out of sight; C tests sight alone (steal.c:663) | medium | open: repair `unicorn` (lane mkobj) |
-| GR2-20 | crates/nethacked-sim/src/throw/unicorn.rs:52 | The lines of the unicorn's gift name a monster the hero cannot spot; C says "It" | medium | open: repair `unicorn` (lane mkobj) |
-| GR2-21 | crates/nethacked-sim/src/throw/unicorn.rs:138 | `tele_restrict` tells a blind telepath that the level is no-teleport; C prints the line only for a seen monster | low | open: repair `unicorn` (lane mkobj) |
-| GR2-22 | crates/nethacked-sim/src/throw/unicorn.rs:166 | Telepathy is judged after a teleport, not before it (teleport.c:1661), so "vanishes!" appears where C is silent | low | open: repair `unicorn` (lane mkobj) |
-| GR2-23 | crates/nethacked-sim/src/identify/by_scroll.rs:105 | The identify menu puts the overflow letter `#` first in its class; C puts it last (invent.c:391) | low | open: repair `unicorn` (lane mkobj) |
-| GR2-24 | crates/nethacked-sim/tests/identify_scroll_tests.rs:382 | The replay of `altar-drop.trace` compares a hand-written pile and says the engine has no pile order; X4 gave it one | low | open: repair `unicorn` (lane mkobj) |
-| GR2-25 | web/js/game.js:994 | The old web page sends the row's position as the action's index, so wield, drop, quaff, read, eat and dip act on another object than the one picked (since A3, not released) | high | open: repair `clients` (lane names) |
-| GR2-26 | crates/nethacked-py/src/lib.rs:666 | The Python observation lists true names, unknown blessings, enchantments and weights | medium | open: repair `clients` (lane names) |
-| GR2-27 | crates/nethacked-wasm/src/inventory.rs:32 | The wasm row's `enchantment` is null or 0 by the type, and so tells look-alikes apart | medium | open: repair `clients` (lane names) |
-| GR2-28 | crates/nethacked-agent/src/naming.rs:189 | The number of a discoveries row is the type's `ObjIdx`, which tells the true type. Decision: the place in C's `disco[]` | medium | open: repair `clients` (lane names) |
-| GR2-29 | crates/nethacked-i18n/src/objnam/forms.rs:46 | The Ukrainian lines of a wish that falls have lost their verb (since Y1) | medium | open: repair `clients` (lane names) |
-| GR2-30 | crates/nethacked-i18n/data/looks/wand.uk.tsv:1 | The wand looks "forked", "spiked" and "jeweled" have no Ukrainian word; the test skips C's nameless rows | low | open: repair `clients` (lane names) |
-| GR2-31 | web/js/game.js:601 | Three rows of the tournament table cover 4 of its 7 columns | low | open: repair `clients` (lane names) |
+| GR2-18 | crates/nethacked-sim/src/identify/by_read.rs:155 | `uslinging()` drops the sign of the skill, so a wielded stack of gems or rocks counts as a sling and a gem given to a unicorn becomes an attack | medium | fixed (b9ff490) |
+| GR2-19 | crates/nethacked-sim/src/throw/unicorn.rs:117 | A blind telepath keeps what one knew of a gem the unicorn took out of sight; C tests sight alone (steal.c:663) | medium | fixed (4e12248) |
+| GR2-20 | crates/nethacked-sim/src/throw/unicorn.rs:52 | The lines of the unicorn's gift name a monster the hero cannot spot; C says "It" | medium | fixed (41c28fa) |
+| GR2-21 | crates/nethacked-sim/src/throw/unicorn.rs:138 | `tele_restrict` tells a blind telepath that the level is no-teleport; C prints the line only for a seen monster | low | fixed (c929098) |
+| GR2-22 | crates/nethacked-sim/src/throw/unicorn.rs:166 | Telepathy is judged after a teleport, not before it (teleport.c:1661), so "vanishes!" appears where C is silent | low | fixed (7ae43bb) |
+| GR2-23 | crates/nethacked-sim/src/identify/by_scroll.rs:105 | The identify menu puts the overflow letter `#` first in its class; C puts it last (invent.c:391) | low | fixed (72ec936) |
+| GR2-24 | crates/nethacked-sim/tests/identify_scroll_tests.rs:382 | The replay of `altar-drop.trace` compares a hand-written pile and says the engine has no pile order; X4 gave it one | low | fixed (ef15f90) |
+| GR2-25 | web/js/game.js:994 | The old web page sends the row's position as the action's index, so wield, drop, quaff, read, eat and dip act on another object than the one picked (since A3, not released) | high | fixed (c05dafd) |
+| GR2-26 | crates/nethacked-py/src/lib.rs:666 | The Python observation lists true names, unknown blessings, enchantments and weights | medium | fixed (8cdff44) |
+| GR2-27 | crates/nethacked-wasm/src/inventory.rs:32 | The wasm row's `enchantment` is null or 0 by the type, and so tells look-alikes apart | medium | fixed (74c7f20) |
+| GR2-28 | crates/nethacked-agent/src/naming.rs:189 | The number of a discoveries row is the type's `ObjIdx`, which tells the true type. Decision: the place in C's `disco[]` | medium | fixed (205bdf6) |
+| GR2-29 | crates/nethacked-i18n/src/objnam/forms.rs:46 | The Ukrainian lines of a wish that falls have lost their verb (since Y1) | medium | fixed (6492f6c) |
+| GR2-30 | crates/nethacked-i18n/data/looks/wand.uk.tsv:1 | The wand looks "forked", "spiked" and "jeweled" have no Ukrainian word; the test skips C's nameless rows | low | fixed (8076082) |
+| GR2-31 | web/js/game.js:601 | Three rows of the tournament table cover 4 of its 7 columns | low | fixed (60829c1) |
 
 ## Oracle limits (not bugs)
 

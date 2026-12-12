@@ -59,24 +59,25 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | D3 | ident | Opus | done | d0a6cb6 | batch Lists; the scroll of identify asks, altars flash, unicorns judge gems; 3 new traces replayed; goldens unchanged |
 | V1 | invent | Opus | done | c226e6d | batch Invent (V1→V2); after K1's commit |
 | V2 | invent | Opus | done | a3ce24f | batch Invent |
-| GR2-a | wish | Opus | running |  | batch Repair; GR2-1, 2, 3, 4, 12 |
-| GR2-b | stacks | Opus | running |  | batch Repair; GR2-5 to 11, 13 |
+| GR2-a | wish | Opus | done | 0165acb | batch Repair; GR2-1, 2, 3, 4, 12 and four neighbours; `enexto_core` ready for M5; 4 new traces |
+| GR2-b | stacks | Opus | done | 55a1972 | batch Repair; GR2-5 to 11, 13; all gold is in the purse; a gold golem leaves its gold |
 | GR2-c | grammar | Opus | running |  | batch Repair; GR2-14 to 17 |
-| GR2-d | mkobj | Opus | running |  | batch Repair; GR2-18 to 24 |
-| GR2-e | names | Sonnet | running |  | clients; GR2-25 to 31 |
+| GR2-d | mkobj | Opus | done | 0a9e93e | batch Repair; GR2-18 to 24; `canseemon` and `canspotmon`, "It" for an unseen monster |
+| GR2-e | names | Sonnet | done | 277329b | clients; GR2-25 to 31; a discoveries row carries its place in `disco[]` |
 | Gate 2 |  |  | done | 8220af5 | tag `m4-gate-2` · check-all 31/31 (2,341 tests) · goldens: logged runs 1, 2 (X4) and 3 (K3) moved, causes proven · rows applied · review GR2: 31 confirmed (1 high), 1 refuted; five repairs run |
 | P3 |  | orchestrator | done |  | wave 3 tasks in the plan; GR2 corrects them |
-| A1 | agent | Opus | running |  | batch Commands |
-| A2 | agent | Opus | running |  | batch Commands (A2→A1) |
+| A1 | agent | Opus | done | a74356b | `C`, `#name`, `\`, the backtick, `I`; the trace `naming` replayed through the commands |
+| A2 | agent | Opus | done | ff85fa9 | the menus of `,`, counts for `d`, `#adjust`; `query_category` and `query_objlist` for every menu |
 | A3 | names | Sonnet | done | 0741281 | every client shows the engine's names; the discoveries rows carry `ObjIdx`; new MCP, JSON-RPC, GraphQL and wasm reads |
-| T1 | terminal | Sonnet | todo |  | batch Frontends; after A1 and A3 |
-| W1 | browser | Sonnet | todo |  | batch Frontends; after A1 and A3 |
+| T1 | terminal | Sonnet | running |  | batch Frontends |
+| W1 | browser | Sonnet | running |  | batch Frontends |
+| A5 | agent | Opus | running |  | batch Purse: `$` in the commands |
 | Y1 | stacks | Sonnet | done | 4533a0d | 237 looks and 14 Japanese names in Ukrainian; a test keeps every look and name with a word; 17 doubtful words in the report for the owner |
-| Z1 | sim | Sonnet | todo |  | cleanup, and the list of T17; after gate 2 |
+| Z1 | sim | Sonnet | running |  | batch Cleanup (Z1→T19): old generator, leftovers, the list of T17 |
 | T16 | tools | Sonnet | done | 9b80ae6 | the shape check before every commit (0.2 s), second step of check-all |
 | T17 | tools | Sonnet | done | a9be33a | `find-data-copies.py`: 21 hand-written copies, none false; Z1 cleans, then a step of check-all |
 | T18 | tools | Sonnet | done | ff0b131 | `clean_targets.py`: deletes the build directory of a merged, clean, idle lane |
-| T19 | sim | Sonnet | todo |  | `question.rs` and `actions/mod.rs` by family; after D3's merge, with Z1 |
+| T19 | sim | Sonnet | running |  | `question.rs` and `actions/mod.rs` by family; after Z1 |
 | Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
 | V | orchestrator |  | todo |  | release v0.7.0 |
