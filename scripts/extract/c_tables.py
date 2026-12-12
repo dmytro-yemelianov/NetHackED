@@ -10,13 +10,15 @@ headers define; an unknown symbol aborts with its source line.
 Usage: c_tables.py [--check]   (writes data/nethack-5.0/*.toml: objects, monsters, ...,
                                  and the display symbols of include/defsym.h)
 """
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-C = ROOT / "NetHack-5.0.0"
+# the C tree: $NETHACK_SRC (as the oracle kit reads it), else the link in the repo root
+C = Path(os.environ.get("NETHACK_SRC") or ROOT / "NetHack-5.0.0")
 INC = C / "include"
 OUT = ROOT / "data" / "nethack-5.0"
 C_TAG = "NetHack-5.0.0_Released"  # github.com/NetHack/NetHack tag the tree must match

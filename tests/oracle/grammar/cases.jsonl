@@ -4942,3 +4942,2852 @@
 {"fn": "makeplural", "args": ["splash of acid venom"], "ok": "splashes of acid venom"}
 {"fn": "makesingular", "args": ["splash of acid venom"], "ok": "splash of acid venom"}
 {"fn": "an", "args": ["splash of acid venom"], "ok": "a splash of acid venom"}
+{"fn": "makesingular", "args": ["giant ants"], "ok": "giant ant"}
+{"fn": "makesingular", "args": ["killer bees"], "ok": "killer bee"}
+{"fn": "makesingular", "args": ["soldier ants"], "ok": "soldier ant"}
+{"fn": "makesingular", "args": ["fire ants"], "ok": "fire ant"}
+{"fn": "makesingular", "args": ["giant beetles"], "ok": "giant beetle"}
+{"fn": "makesingular", "args": ["queen bees"], "ok": "queen bee"}
+{"fn": "makesingular", "args": ["acid blobs"], "ok": "acid blob"}
+{"fn": "makesingular", "args": ["quivering blobs"], "ok": "quivering blob"}
+{"fn": "makesingular", "args": ["gelatinous cubes"], "ok": "gelatinous cube"}
+{"fn": "makesingular", "args": ["chickatrices"], "ok": "chickatrice"}
+{"fn": "makesingular", "args": ["cockatrices"], "ok": "cockatrice"}
+{"fn": "makesingular", "args": ["pyrolisks"], "ok": "pyrolisk"}
+{"fn": "makesingular", "args": ["jackals"], "ok": "jackal"}
+{"fn": "makesingular", "args": ["foxes"], "ok": "fox"}
+{"fn": "makesingular", "args": ["coyotes"], "ok": "coyote"}
+{"fn": "makesingular", "args": ["werejackals"], "ok": "werejackal"}
+{"fn": "makesingular", "args": ["little dogs"], "ok": "little dog"}
+{"fn": "makesingular", "args": ["dingoes"], "ok": "dingo"}
+{"fn": "makesingular", "args": ["dogs"], "ok": "dog"}
+{"fn": "makesingular", "args": ["large dogs"], "ok": "large dog"}
+{"fn": "makesingular", "args": ["wolves"], "ok": "wolf"}
+{"fn": "makesingular", "args": ["werewolves"], "ok": "werewolf"}
+{"fn": "makesingular", "args": ["winter wolf cubs"], "ok": "winter wolf cub"}
+{"fn": "makesingular", "args": ["wargs"], "ok": "warg"}
+{"fn": "makesingular", "args": ["winter wolves"], "ok": "winter wolf"}
+{"fn": "makesingular", "args": ["hell hound pups"], "ok": "hell hound pup"}
+{"fn": "makesingular", "args": ["hell hounds"], "ok": "hell hound"}
+{"fn": "makesingular", "args": ["Cerberi"], "ok": "Cerberi"}
+{"fn": "makesingular", "args": ["gas spores"], "ok": "gas spore"}
+{"fn": "makesingular", "args": ["floating eyes"], "ok": "floating eyes"}
+{"fn": "makesingular", "args": ["freezing spheres"], "ok": "freezing sphere"}
+{"fn": "makesingular", "args": ["flaming spheres"], "ok": "flaming sphere"}
+{"fn": "makesingular", "args": ["shocking spheres"], "ok": "shocking sphere"}
+{"fn": "makesingular", "args": ["beholders"], "ok": "beholder"}
+{"fn": "makesingular", "args": ["kittens"], "ok": "kitten"}
+{"fn": "makesingular", "args": ["housecats"], "ok": "housecat"}
+{"fn": "makesingular", "args": ["jaguars"], "ok": "jaguar"}
+{"fn": "makesingular", "args": ["lynxes"], "ok": "lynx"}
+{"fn": "makesingular", "args": ["panthers"], "ok": "panther"}
+{"fn": "makesingular", "args": ["large cats"], "ok": "large cat"}
+{"fn": "makesingular", "args": ["tigers"], "ok": "tiger"}
+{"fn": "makesingular", "args": ["displacer beasts"], "ok": "displacer beast"}
+{"fn": "makesingular", "args": ["gremlins"], "ok": "gremlin"}
+{"fn": "makesingular", "args": ["gargoyles"], "ok": "gargoyle"}
+{"fn": "makesingular", "args": ["winged gargoyles"], "ok": "winged gargoyle"}
+{"fn": "makesingular", "args": ["hobbits"], "ok": "hobbit"}
+{"fn": "makesingular", "args": ["dwarves"], "ok": "dwarf"}
+{"fn": "makesingular", "args": ["bugbears"], "ok": "bugbear"}
+{"fn": "makesingular", "args": ["dwarf lords"], "ok": "dwarf lord"}
+{"fn": "makesingular", "args": ["dwarf ladies"], "ok": "dwarf lady"}
+{"fn": "makesingular", "args": ["dwarf leaders"], "ok": "dwarf leader"}
+{"fn": "makesingular", "args": ["dwarf kings"], "ok": "dwarf king"}
+{"fn": "makesingular", "args": ["dwarf queens"], "ok": "dwarf queen"}
+{"fn": "makesingular", "args": ["dwarf rulers"], "ok": "dwarf ruler"}
+{"fn": "makesingular", "args": ["mind flayers"], "ok": "mind flayer"}
+{"fn": "makesingular", "args": ["master mind flayers"], "ok": "master mind flayer"}
+{"fn": "makesingular", "args": ["homunculi"], "ok": "homunculus"}
+{"fn": "makesingular", "args": ["imps"], "ok": "imp"}
+{"fn": "makesingular", "args": ["lemures"], "ok": "lemure"}
+{"fn": "makesingular", "args": ["quasits"], "ok": "quasit"}
+{"fn": "makesingular", "args": ["blue jellies"], "ok": "blue jelly"}
+{"fn": "makesingular", "args": ["spotted jellies"], "ok": "spotted jelly"}
+{"fn": "makesingular", "args": ["ochre jellies"], "ok": "ochre jelly"}
+{"fn": "makesingular", "args": ["kobolds"], "ok": "kobold"}
+{"fn": "makesingular", "args": ["large kobolds"], "ok": "large kobold"}
+{"fn": "makesingular", "args": ["kobold lords"], "ok": "kobold lord"}
+{"fn": "makesingular", "args": ["kobold ladies"], "ok": "kobold lady"}
+{"fn": "makesingular", "args": ["kobold leaders"], "ok": "kobold leader"}
+{"fn": "makesingular", "args": ["kobold shamans"], "ok": "kobold shaman"}
+{"fn": "makesingular", "args": ["leprechauns"], "ok": "leprechaun"}
+{"fn": "makesingular", "args": ["small mimics"], "ok": "small mimic"}
+{"fn": "makesingular", "args": ["large mimics"], "ok": "large mimic"}
+{"fn": "makesingular", "args": ["giant mimics"], "ok": "giant mimic"}
+{"fn": "makesingular", "args": ["wood nymphs"], "ok": "wood nymph"}
+{"fn": "makesingular", "args": ["water nymphs"], "ok": "water nymph"}
+{"fn": "makesingular", "args": ["mountain nymphs"], "ok": "mountain nymph"}
+{"fn": "makesingular", "args": ["goblins"], "ok": "goblin"}
+{"fn": "makesingular", "args": ["hobgoblins"], "ok": "hobgoblin"}
+{"fn": "makesingular", "args": ["orcs"], "ok": "orc"}
+{"fn": "makesingular", "args": ["hill orcs"], "ok": "hill orc"}
+{"fn": "makesingular", "args": ["Mordor orcs"], "ok": "Mordor orc"}
+{"fn": "makesingular", "args": ["orc shamans"], "ok": "orc shaman"}
+{"fn": "makesingular", "args": ["orc-captains"], "ok": "orc-captain"}
+{"fn": "makesingular", "args": ["rock piercers"], "ok": "rock piercer"}
+{"fn": "makesingular", "args": ["iron piercers"], "ok": "iron piercer"}
+{"fn": "makesingular", "args": ["glass piercers"], "ok": "glass piercer"}
+{"fn": "makesingular", "args": ["rothes"], "ok": "rothe"}
+{"fn": "makesingular", "args": ["leocrottas"], "ok": "leocrotta"}
+{"fn": "makesingular", "args": ["wumpuses"], "ok": "wumpus"}
+{"fn": "makesingular", "args": ["titanotheres"], "ok": "titanothere"}
+{"fn": "makesingular", "args": ["baluchitheria"], "ok": "baluchitherium"}
+{"fn": "makesingular", "args": ["mastodons"], "ok": "mastodon"}
+{"fn": "makesingular", "args": ["sewer rats"], "ok": "sewer rat"}
+{"fn": "makesingular", "args": ["giant rats"], "ok": "giant rat"}
+{"fn": "makesingular", "args": ["rabid rats"], "ok": "rabid rat"}
+{"fn": "makesingular", "args": ["wererats"], "ok": "wererat"}
+{"fn": "makesingular", "args": ["rock moles"], "ok": "rock mole"}
+{"fn": "makesingular", "args": ["woodchucks"], "ok": "woodchuck"}
+{"fn": "makesingular", "args": ["cave spiders"], "ok": "cave spider"}
+{"fn": "makesingular", "args": ["centipedes"], "ok": "centipede"}
+{"fn": "makesingular", "args": ["giant spiders"], "ok": "giant spider"}
+{"fn": "makesingular", "args": ["scorpions"], "ok": "scorpion"}
+{"fn": "makesingular", "args": ["lurkers above"], "ok": "lurker above"}
+{"fn": "makesingular", "args": ["trappers"], "ok": "trapper"}
+{"fn": "makesingular", "args": ["ponies"], "ok": "pony"}
+{"fn": "makesingular", "args": ["white unicorns"], "ok": "white unicorn"}
+{"fn": "makesingular", "args": ["gray unicorns"], "ok": "gray unicorn"}
+{"fn": "makesingular", "args": ["black unicorns"], "ok": "black unicorn"}
+{"fn": "makesingular", "args": ["horses"], "ok": "horse"}
+{"fn": "makesingular", "args": ["warhorses"], "ok": "warhorse"}
+{"fn": "makesingular", "args": ["fog clouds"], "ok": "fog cloud"}
+{"fn": "makesingular", "args": ["dust vortices"], "ok": "dust vortex"}
+{"fn": "makesingular", "args": ["ice vortices"], "ok": "ice vortex"}
+{"fn": "makesingular", "args": ["energy vortices"], "ok": "energy vortex"}
+{"fn": "makesingular", "args": ["steam vortices"], "ok": "steam vortex"}
+{"fn": "makesingular", "args": ["fire vortices"], "ok": "fire vortex"}
+{"fn": "makesingular", "args": ["baby long worms"], "ok": "baby long worm"}
+{"fn": "makesingular", "args": ["baby purple worms"], "ok": "baby purple worm"}
+{"fn": "makesingular", "args": ["long worms"], "ok": "long worm"}
+{"fn": "makesingular", "args": ["purple worms"], "ok": "purple worm"}
+{"fn": "makesingular", "args": ["grid bugs"], "ok": "grid bug"}
+{"fn": "makesingular", "args": ["xans"], "ok": "xan"}
+{"fn": "makesingular", "args": ["yellow lights"], "ok": "yellow light"}
+{"fn": "makesingular", "args": ["black lights"], "ok": "black light"}
+{"fn": "makesingular", "args": ["zruties"], "ok": "zruty"}
+{"fn": "makesingular", "args": ["couatls"], "ok": "couatl"}
+{"fn": "makesingular", "args": ["Aleaxes"], "ok": "Aleax"}
+{"fn": "makesingular", "args": ["Angels"], "ok": "Angel"}
+{"fn": "makesingular", "args": ["Archons"], "ok": "Archon"}
+{"fn": "makesingular", "args": ["bats"], "ok": "bat"}
+{"fn": "makesingular", "args": ["giant bats"], "ok": "giant bat"}
+{"fn": "makesingular", "args": ["ravens"], "ok": "raven"}
+{"fn": "makesingular", "args": ["vampire bats"], "ok": "vampire bat"}
+{"fn": "makesingular", "args": ["plains centaurs"], "ok": "plains centaur"}
+{"fn": "makesingular", "args": ["forest centaurs"], "ok": "forest centaur"}
+{"fn": "makesingular", "args": ["mountain centaurs"], "ok": "mountain centaur"}
+{"fn": "makesingular", "args": ["baby gray dragons"], "ok": "baby gray dragon"}
+{"fn": "makesingular", "args": ["baby gold dragons"], "ok": "baby gold dragon"}
+{"fn": "makesingular", "args": ["baby silver dragons"], "ok": "baby silver dragon"}
+{"fn": "makesingular", "args": ["baby shimmering dragons"], "ok": "baby shimmering dragon"}
+{"fn": "makesingular", "args": ["baby red dragons"], "ok": "baby red dragon"}
+{"fn": "makesingular", "args": ["baby white dragons"], "ok": "baby white dragon"}
+{"fn": "makesingular", "args": ["baby orange dragons"], "ok": "baby orange dragon"}
+{"fn": "makesingular", "args": ["baby black dragons"], "ok": "baby black dragon"}
+{"fn": "makesingular", "args": ["baby blue dragons"], "ok": "baby blue dragon"}
+{"fn": "makesingular", "args": ["baby green dragons"], "ok": "baby green dragon"}
+{"fn": "makesingular", "args": ["baby yellow dragons"], "ok": "baby yellow dragon"}
+{"fn": "makesingular", "args": ["gray dragons"], "ok": "gray dragon"}
+{"fn": "makesingular", "args": ["gold dragons"], "ok": "gold dragon"}
+{"fn": "makesingular", "args": ["silver dragons"], "ok": "silver dragon"}
+{"fn": "makesingular", "args": ["shimmering dragons"], "ok": "shimmering dragon"}
+{"fn": "makesingular", "args": ["red dragons"], "ok": "red dragon"}
+{"fn": "makesingular", "args": ["white dragons"], "ok": "white dragon"}
+{"fn": "makesingular", "args": ["orange dragons"], "ok": "orange dragon"}
+{"fn": "makesingular", "args": ["black dragons"], "ok": "black dragon"}
+{"fn": "makesingular", "args": ["blue dragons"], "ok": "blue dragon"}
+{"fn": "makesingular", "args": ["green dragons"], "ok": "green dragon"}
+{"fn": "makesingular", "args": ["yellow dragons"], "ok": "yellow dragon"}
+{"fn": "makesingular", "args": ["stalkers"], "ok": "stalker"}
+{"fn": "makesingular", "args": ["air elementals"], "ok": "air elemental"}
+{"fn": "makesingular", "args": ["fire elementals"], "ok": "fire elemental"}
+{"fn": "makesingular", "args": ["earth elementals"], "ok": "earth elemental"}
+{"fn": "makesingular", "args": ["water elementals"], "ok": "water elemental"}
+{"fn": "makesingular", "args": ["lichens"], "ok": "lichen"}
+{"fn": "makesingular", "args": ["brown molds"], "ok": "brown mold"}
+{"fn": "makesingular", "args": ["yellow molds"], "ok": "yellow mold"}
+{"fn": "makesingular", "args": ["green molds"], "ok": "green mold"}
+{"fn": "makesingular", "args": ["red molds"], "ok": "red mold"}
+{"fn": "makesingular", "args": ["shriekers"], "ok": "shrieker"}
+{"fn": "makesingular", "args": ["violet fungi"], "ok": "violet fungus"}
+{"fn": "makesingular", "args": ["gnomes"], "ok": "gnome"}
+{"fn": "makesingular", "args": ["gnome lords"], "ok": "gnome lord"}
+{"fn": "makesingular", "args": ["gnome ladies"], "ok": "gnome lady"}
+{"fn": "makesingular", "args": ["gnome leaders"], "ok": "gnome leader"}
+{"fn": "makesingular", "args": ["gnomish wizards"], "ok": "gnomish wizard"}
+{"fn": "makesingular", "args": ["gnome kings"], "ok": "gnome king"}
+{"fn": "makesingular", "args": ["gnome queens"], "ok": "gnome queen"}
+{"fn": "makesingular", "args": ["gnome rulers"], "ok": "gnome ruler"}
+{"fn": "makesingular", "args": ["giants"], "ok": "giant"}
+{"fn": "makesingular", "args": ["stone giants"], "ok": "stone giant"}
+{"fn": "makesingular", "args": ["hill giants"], "ok": "hill giant"}
+{"fn": "makesingular", "args": ["fire giants"], "ok": "fire giant"}
+{"fn": "makesingular", "args": ["frost giants"], "ok": "frost giant"}
+{"fn": "makesingular", "args": ["ettins"], "ok": "ettin"}
+{"fn": "makesingular", "args": ["storm giants"], "ok": "storm giant"}
+{"fn": "makesingular", "args": ["titans"], "ok": "titan"}
+{"fn": "makesingular", "args": ["minotaurs"], "ok": "minotaur"}
+{"fn": "makesingular", "args": ["jabberwocks"], "ok": "jabberwock"}
+{"fn": "makesingular", "args": ["vorpal jabberwocks"], "ok": "vorpal jabberwock"}
+{"fn": "makesingular", "args": ["Keystone Kops"], "ok": "Keystone Kop"}
+{"fn": "makesingular", "args": ["Kop Sergeants"], "ok": "Kop Sergeant"}
+{"fn": "makesingular", "args": ["Kop Lieutenants"], "ok": "Kop Lieutenant"}
+{"fn": "makesingular", "args": ["Kop Kaptains"], "ok": "Kop Kaptain"}
+{"fn": "makesingular", "args": ["liches"], "ok": "lich"}
+{"fn": "makesingular", "args": ["demiliches"], "ok": "demilich"}
+{"fn": "makesingular", "args": ["master liches"], "ok": "master lich"}
+{"fn": "makesingular", "args": ["arch-liches"], "ok": "arch-lich"}
+{"fn": "makesingular", "args": ["kobold mummies"], "ok": "kobold mummy"}
+{"fn": "makesingular", "args": ["gnome mummies"], "ok": "gnome mummy"}
+{"fn": "makesingular", "args": ["orc mummies"], "ok": "orc mummy"}
+{"fn": "makesingular", "args": ["dwarf mummies"], "ok": "dwarf mummy"}
+{"fn": "makesingular", "args": ["elf mummies"], "ok": "elf mummy"}
+{"fn": "makesingular", "args": ["human mummies"], "ok": "human mummy"}
+{"fn": "makesingular", "args": ["ettin mummies"], "ok": "ettin mummy"}
+{"fn": "makesingular", "args": ["giant mummies"], "ok": "giant mummy"}
+{"fn": "makesingular", "args": ["red naga hatchlings"], "ok": "red naga hatchling"}
+{"fn": "makesingular", "args": ["black naga hatchlings"], "ok": "black naga hatchling"}
+{"fn": "makesingular", "args": ["golden naga hatchlings"], "ok": "golden naga hatchling"}
+{"fn": "makesingular", "args": ["guardian naga hatchlings"], "ok": "guardian naga hatchling"}
+{"fn": "makesingular", "args": ["red nagas"], "ok": "red naga"}
+{"fn": "makesingular", "args": ["black nagas"], "ok": "black naga"}
+{"fn": "makesingular", "args": ["golden nagas"], "ok": "golden naga"}
+{"fn": "makesingular", "args": ["guardian nagas"], "ok": "guardian naga"}
+{"fn": "makesingular", "args": ["ogres"], "ok": "ogre"}
+{"fn": "makesingular", "args": ["ogre lords"], "ok": "ogre lord"}
+{"fn": "makesingular", "args": ["ogre ladies"], "ok": "ogre lady"}
+{"fn": "makesingular", "args": ["ogre leaders"], "ok": "ogre leader"}
+{"fn": "makesingular", "args": ["ogre kings"], "ok": "ogre king"}
+{"fn": "makesingular", "args": ["ogre queens"], "ok": "ogre queen"}
+{"fn": "makesingular", "args": ["ogre tyrants"], "ok": "ogre tyrant"}
+{"fn": "makesingular", "args": ["gray oozes"], "ok": "gray ooze"}
+{"fn": "makesingular", "args": ["brown puddings"], "ok": "brown pudding"}
+{"fn": "makesingular", "args": ["green slimes"], "ok": "green slime"}
+{"fn": "makesingular", "args": ["black puddings"], "ok": "black pudding"}
+{"fn": "makesingular", "args": ["quantum mechanics"], "ok": "quantum mechanic"}
+{"fn": "makesingular", "args": ["genetic engineers"], "ok": "genetic engineer"}
+{"fn": "makesingular", "args": ["rust monsters"], "ok": "rust monster"}
+{"fn": "makesingular", "args": ["disenchanters"], "ok": "disenchanter"}
+{"fn": "makesingular", "args": ["garter snakes"], "ok": "garter snake"}
+{"fn": "makesingular", "args": ["snakes"], "ok": "snake"}
+{"fn": "makesingular", "args": ["water moccasins"], "ok": "water moccasin"}
+{"fn": "makesingular", "args": ["pythons"], "ok": "python"}
+{"fn": "makesingular", "args": ["pit vipers"], "ok": "pit viper"}
+{"fn": "makesingular", "args": ["cobras"], "ok": "cobra"}
+{"fn": "makesingular", "args": ["trolls"], "ok": "troll"}
+{"fn": "makesingular", "args": ["ice trolls"], "ok": "ice troll"}
+{"fn": "makesingular", "args": ["rock trolls"], "ok": "rock troll"}
+{"fn": "makesingular", "args": ["water trolls"], "ok": "water troll"}
+{"fn": "makesingular", "args": ["umber hulks"], "ok": "umber hulk"}
+{"fn": "makesingular", "args": ["vampires"], "ok": "vampire"}
+{"fn": "makesingular", "args": ["vampire lords"], "ok": "vampire lord"}
+{"fn": "makesingular", "args": ["vampire ladies"], "ok": "vampire lady"}
+{"fn": "makesingular", "args": ["vampire leaders"], "ok": "vampire leader"}
+{"fn": "makesingular", "args": ["vampire mages"], "ok": "vampire mage"}
+{"fn": "makesingular", "args": ["Vlad the Impalers"], "ok": "Vlad the Impaler"}
+{"fn": "makesingular", "args": ["barrow wights"], "ok": "barrow wight"}
+{"fn": "makesingular", "args": ["wraiths"], "ok": "wraith"}
+{"fn": "makesingular", "args": ["xorns"], "ok": "xorn"}
+{"fn": "makesingular", "args": ["monkeys"], "ok": "monkey"}
+{"fn": "makesingular", "args": ["apes"], "ok": "ape"}
+{"fn": "makesingular", "args": ["owlbears"], "ok": "owlbear"}
+{"fn": "makesingular", "args": ["yetis"], "ok": "yeti"}
+{"fn": "makesingular", "args": ["carnivorous apes"], "ok": "carnivorous ape"}
+{"fn": "makesingular", "args": ["sasquatches"], "ok": "sasquatch"}
+{"fn": "makesingular", "args": ["kobold zombies"], "ok": "kobold zombie"}
+{"fn": "makesingular", "args": ["gnome zombies"], "ok": "gnome zombie"}
+{"fn": "makesingular", "args": ["orc zombies"], "ok": "orc zombie"}
+{"fn": "makesingular", "args": ["dwarf zombies"], "ok": "dwarf zombie"}
+{"fn": "makesingular", "args": ["elf zombies"], "ok": "elf zombie"}
+{"fn": "makesingular", "args": ["human zombies"], "ok": "human zombie"}
+{"fn": "makesingular", "args": ["ettin zombies"], "ok": "ettin zombie"}
+{"fn": "makesingular", "args": ["ghouls"], "ok": "ghoul"}
+{"fn": "makesingular", "args": ["giant zombies"], "ok": "giant zombie"}
+{"fn": "makesingular", "args": ["skeletons"], "ok": "skeleton"}
+{"fn": "makesingular", "args": ["straw golems"], "ok": "straw golem"}
+{"fn": "makesingular", "args": ["paper golems"], "ok": "paper golem"}
+{"fn": "makesingular", "args": ["rope golems"], "ok": "rope golem"}
+{"fn": "makesingular", "args": ["gold golems"], "ok": "gold golem"}
+{"fn": "makesingular", "args": ["leather golems"], "ok": "leather golem"}
+{"fn": "makesingular", "args": ["wood golems"], "ok": "wood golem"}
+{"fn": "makesingular", "args": ["flesh golems"], "ok": "flesh golem"}
+{"fn": "makesingular", "args": ["clay golems"], "ok": "clay golem"}
+{"fn": "makesingular", "args": ["stone golems"], "ok": "stone golem"}
+{"fn": "makesingular", "args": ["glass golems"], "ok": "glass golem"}
+{"fn": "makesingular", "args": ["iron golems"], "ok": "iron golem"}
+{"fn": "makesingular", "args": ["humans"], "ok": "human"}
+{"fn": "makesingular", "args": ["elves"], "ok": "elf"}
+{"fn": "makesingular", "args": ["Woodland-elves"], "ok": "Woodland-elf"}
+{"fn": "makesingular", "args": ["Green-elves"], "ok": "Green-elf"}
+{"fn": "makesingular", "args": ["Grey-elves"], "ok": "Grey-elf"}
+{"fn": "makesingular", "args": ["elf-lords"], "ok": "elf-lord"}
+{"fn": "makesingular", "args": ["elf-ladies"], "ok": "elf-lady"}
+{"fn": "makesingular", "args": ["elf-nobles"], "ok": "elf-noble"}
+{"fn": "makesingular", "args": ["Elvenkings"], "ok": "Elvenking"}
+{"fn": "makesingular", "args": ["Elvenqueens"], "ok": "Elvenqueen"}
+{"fn": "makesingular", "args": ["elven monarchs"], "ok": "elven monarch"}
+{"fn": "makesingular", "args": ["doppelgangers"], "ok": "doppelganger"}
+{"fn": "makesingular", "args": ["shopkeepers"], "ok": "shopkeeper"}
+{"fn": "makesingular", "args": ["guards"], "ok": "guard"}
+{"fn": "makesingular", "args": ["prisoners"], "ok": "prisoner"}
+{"fn": "makesingular", "args": ["Oracles"], "ok": "Oracle"}
+{"fn": "makesingular", "args": ["priests"], "ok": "priest"}
+{"fn": "makesingular", "args": ["priestesses"], "ok": "priestess"}
+{"fn": "makesingular", "args": ["aligned clerics"], "ok": "aligned cleric"}
+{"fn": "makesingular", "args": ["high priests"], "ok": "high priest"}
+{"fn": "makesingular", "args": ["high priestesses"], "ok": "high priestess"}
+{"fn": "makesingular", "args": ["high clerics"], "ok": "high cleric"}
+{"fn": "makesingular", "args": ["soldiers"], "ok": "soldier"}
+{"fn": "makesingular", "args": ["sergeants"], "ok": "sergeant"}
+{"fn": "makesingular", "args": ["nurses"], "ok": "nurse"}
+{"fn": "makesingular", "args": ["lieutenants"], "ok": "lieutenant"}
+{"fn": "makesingular", "args": ["captains"], "ok": "captain"}
+{"fn": "makesingular", "args": ["watchmen"], "ok": "watchman"}
+{"fn": "makesingular", "args": ["watch captains"], "ok": "watch captain"}
+{"fn": "makesingular", "args": ["Medusas"], "ok": "Medusa"}
+{"fn": "makesingular", "args": ["Wizards of Yendor"], "ok": "Wizard of Yendor"}
+{"fn": "makesingular", "args": ["Croesi"], "ok": "Croesi"}
+{"fn": "makesingular", "args": ["Charons"], "ok": "Charon"}
+{"fn": "makesingular", "args": ["ghosts"], "ok": "ghost"}
+{"fn": "makesingular", "args": ["shades"], "ok": "shade"}
+{"fn": "makesingular", "args": ["water demons"], "ok": "water demon"}
+{"fn": "makesingular", "args": ["incubi"], "ok": "incubus"}
+{"fn": "makesingular", "args": ["succubi"], "ok": "succubus"}
+{"fn": "makesingular", "args": ["amorous demons"], "ok": "amorous demon"}
+{"fn": "makesingular", "args": ["horned devils"], "ok": "horned devil"}
+{"fn": "makesingular", "args": ["barbed devils"], "ok": "barbed devil"}
+{"fn": "makesingular", "args": ["mariliths"], "ok": "marilith"}
+{"fn": "makesingular", "args": ["vrocks"], "ok": "vrock"}
+{"fn": "makesingular", "args": ["hezrous"], "ok": "hezrou"}
+{"fn": "makesingular", "args": ["bone devils"], "ok": "bone devil"}
+{"fn": "makesingular", "args": ["ice devils"], "ok": "ice devil"}
+{"fn": "makesingular", "args": ["nalfeshnees"], "ok": "nalfeshnee"}
+{"fn": "makesingular", "args": ["pit fiends"], "ok": "pit fiend"}
+{"fn": "makesingular", "args": ["sandestins"], "ok": "sandestin"}
+{"fn": "makesingular", "args": ["balrogs"], "ok": "balrog"}
+{"fn": "makesingular", "args": ["Juiblexes"], "ok": "Juiblexe"}
+{"fn": "makesingular", "args": ["Yeenoghus"], "ok": "Yeenoghus"}
+{"fn": "makesingular", "args": ["Orci"], "ok": "Orci"}
+{"fn": "makesingular", "args": ["Geryons"], "ok": "Geryon"}
+{"fn": "makesingular", "args": ["Dispaters"], "ok": "Dispater"}
+{"fn": "makesingular", "args": ["Baalzebubs"], "ok": "Baalzebub"}
+{"fn": "makesingular", "args": ["Asmodei"], "ok": "Asmodei"}
+{"fn": "makesingular", "args": ["Demogorgons"], "ok": "Demogorgon"}
+{"fn": "makesingular", "args": ["Deaths"], "ok": "Death"}
+{"fn": "makesingular", "args": ["Pestilences"], "ok": "Pestilence"}
+{"fn": "makesingular", "args": ["Famines"], "ok": "Famine"}
+{"fn": "makesingular", "args": ["mail daemons"], "ok": "mail daemon"}
+{"fn": "makesingular", "args": ["sharks"], "ok": "shark"}
+{"fn": "makesingular", "args": ["giant eels"], "ok": "giant eel"}
+{"fn": "makesingular", "args": ["electric eels"], "ok": "electric eel"}
+{"fn": "makesingular", "args": ["krakens"], "ok": "kraken"}
+{"fn": "makesingular", "args": ["newts"], "ok": "newt"}
+{"fn": "makesingular", "args": ["geckos"], "ok": "gecko"}
+{"fn": "makesingular", "args": ["iguanas"], "ok": "iguana"}
+{"fn": "makesingular", "args": ["baby crocodiles"], "ok": "baby crocodile"}
+{"fn": "makesingular", "args": ["lizards"], "ok": "lizard"}
+{"fn": "makesingular", "args": ["chameleons"], "ok": "chameleon"}
+{"fn": "makesingular", "args": ["crocodiles"], "ok": "crocodile"}
+{"fn": "makesingular", "args": ["salamanders"], "ok": "salamander"}
+{"fn": "makesingular", "args": ["long worm tails"], "ok": "long worm tail"}
+{"fn": "makesingular", "args": ["archeologists"], "ok": "archeologist"}
+{"fn": "makesingular", "args": ["barbarians"], "ok": "barbarian"}
+{"fn": "makesingular", "args": ["cavemen"], "ok": "caveman"}
+{"fn": "makesingular", "args": ["cavewomen"], "ok": "cavewoman"}
+{"fn": "makesingular", "args": ["cave dwellers"], "ok": "cave dweller"}
+{"fn": "makesingular", "args": ["healers"], "ok": "healer"}
+{"fn": "makesingular", "args": ["knights"], "ok": "knight"}
+{"fn": "makesingular", "args": ["monks"], "ok": "monk"}
+{"fn": "makesingular", "args": ["clerics"], "ok": "cleric"}
+{"fn": "makesingular", "args": ["rangers"], "ok": "ranger"}
+{"fn": "makesingular", "args": ["rogues"], "ok": "rogue"}
+{"fn": "makesingular", "args": ["tourists"], "ok": "tourist"}
+{"fn": "makesingular", "args": ["valkyries"], "ok": "valkyrie"}
+{"fn": "makesingular", "args": ["wizards"], "ok": "wizard"}
+{"fn": "makesingular", "args": ["Lord Carnarvons"], "ok": "Lord Carnarvon"}
+{"fn": "makesingular", "args": ["Peliases"], "ok": "Peliase"}
+{"fn": "makesingular", "args": ["Shaman Karnovs"], "ok": "Shaman Karnov"}
+{"fn": "makesingular", "args": ["Earendils"], "ok": "Earendil"}
+{"fn": "makesingular", "args": ["Elwings"], "ok": "Elwing"}
+{"fn": "makesingular", "args": ["Hippocrateses"], "ok": "Hippocrates"}
+{"fn": "makesingular", "args": ["King Arthurs"], "ok": "King Arthur"}
+{"fn": "makesingular", "args": ["Grand Masters"], "ok": "Grand Master"}
+{"fn": "makesingular", "args": ["Arch Priests"], "ok": "Arch Priest"}
+{"fn": "makesingular", "args": ["Orions"], "ok": "Orion"}
+{"fn": "makesingular", "args": ["Masters of Thieves"], "ok": "Master of Thieves"}
+{"fn": "makesingular", "args": ["Lord Satoes"], "ok": "Lord Sato"}
+{"fn": "makesingular", "args": ["Twoflowers"], "ok": "Twoflower"}
+{"fn": "makesingular", "args": ["Norns"], "ok": "Norn"}
+{"fn": "makesingular", "args": ["Neferet the Greens"], "ok": "Neferet the Green"}
+{"fn": "makesingular", "args": ["Minions of Huhetotl"], "ok": "Minion of Huhetotl"}
+{"fn": "makesingular", "args": ["Thoth Amons"], "ok": "Thoth Amon"}
+{"fn": "makesingular", "args": ["Chromatic Dragons"], "ok": "Chromatic Dragon"}
+{"fn": "makesingular", "args": ["Goblin Kings"], "ok": "Goblin King"}
+{"fn": "makesingular", "args": ["Ixoths"], "ok": "Ixoth"}
+{"fn": "makesingular", "args": ["Master Kaens"], "ok": "Master Kaen"}
+{"fn": "makesingular", "args": ["Nalzoks"], "ok": "Nalzok"}
+{"fn": "makesingular", "args": ["Scorpii"], "ok": "Scorpii"}
+{"fn": "makesingular", "args": ["Master Assassins"], "ok": "Master Assassin"}
+{"fn": "makesingular", "args": ["Ashikaga Takaujis"], "ok": "Ashikaga Takauji"}
+{"fn": "makesingular", "args": ["Lord Surturs"], "ok": "Lord Surtur"}
+{"fn": "makesingular", "args": ["Dark Ones"], "ok": "Dark One"}
+{"fn": "makesingular", "args": ["students"], "ok": "student"}
+{"fn": "makesingular", "args": ["chieftains"], "ok": "chieftain"}
+{"fn": "makesingular", "args": ["neanderthals"], "ok": "neanderthal"}
+{"fn": "makesingular", "args": ["High-elves"], "ok": "High-elf"}
+{"fn": "makesingular", "args": ["attendants"], "ok": "attendant"}
+{"fn": "makesingular", "args": ["pages"], "ok": "page"}
+{"fn": "makesingular", "args": ["abbots"], "ok": "abbot"}
+{"fn": "makesingular", "args": ["acolytes"], "ok": "acolyte"}
+{"fn": "makesingular", "args": ["hunters"], "ok": "hunter"}
+{"fn": "makesingular", "args": ["thugs"], "ok": "thug"}
+{"fn": "makesingular", "args": ["guides"], "ok": "guide"}
+{"fn": "makesingular", "args": ["warriors"], "ok": "warrior"}
+{"fn": "makesingular", "args": ["apprentices"], "ok": "apprentice"}
+{"fn": "makesingular", "args": ["wakizashis"], "ok": "wakizashi"}
+{"fn": "makesingular", "args": ["ninja-tos"], "ok": "ninja-to"}
+{"fn": "makesingular", "args": ["nunchakus"], "ok": "nunchakus"}
+{"fn": "makesingular", "args": ["naginatas"], "ok": "naginata"}
+{"fn": "makesingular", "args": ["osakus"], "ok": "osakus"}
+{"fn": "makesingular", "args": ["kotos"], "ok": "koto"}
+{"fn": "makesingular", "args": ["magic kotos"], "ok": "magic koto"}
+{"fn": "makesingular", "args": ["tankos"], "ok": "tanko"}
+{"fn": "makesingular", "args": ["kabutos"], "ok": "kabuto"}
+{"fn": "makesingular", "args": ["yugakes"], "ok": "yugake"}
+{"fn": "makesingular", "args": ["sakes"], "ok": "sake"}
+{"fn": "makesingular", "args": ["wands"], "ok": "wand"}
+{"fn": "makesingular", "args": ["rings"], "ok": "ring"}
+{"fn": "makesingular", "args": ["potions"], "ok": "potion"}
+{"fn": "makesingular", "args": ["scrolls"], "ok": "scroll"}
+{"fn": "makesingular", "args": ["gems"], "ok": "gem"}
+{"fn": "makesingular", "args": ["amulets"], "ok": "amulet"}
+{"fn": "makesingular", "args": ["spellbooks"], "ok": "spellbook"}
+{"fn": "makesingular", "args": ["spell books"], "ok": "spell book"}
+{"fn": "makesingular", "args": ["weapons"], "ok": "weapon"}
+{"fn": "makesingular", "args": ["armors"], "ok": "armor"}
+{"fn": "makesingular", "args": ["tools"], "ok": "tool"}
+{"fn": "makesingular", "args": ["foods"], "ok": "food"}
+{"fn": "makesingular", "args": ["comestibles"], "ok": "comestible"}
+{"fn": "makesingular", "args": ["aklyses"], "ok": "aklyse"}
+{"fn": "makesingular", "args": ["amnesias"], "ok": "amnesia"}
+{"fn": "makesingular", "args": ["detect monsterses"], "ok": "detect monsterse"}
+{"fn": "makesingular", "args": ["paralyses"], "ok": "paralyse"}
+{"fn": "makesingular", "args": ["shape changerses"], "ok": "shape changerse"}
+{"fn": "makesingular", "args": ["monarchs"], "ok": "monarch"}
+{"fn": "makesingular", "args": ["pochs"], "ok": "poch"}
+{"fn": "makesingular", "args": ["techs"], "ok": "tech"}
+{"fn": "makesingular", "args": ["mechs"], "ok": "mech"}
+{"fn": "makesingular", "args": ["stomachs"], "ok": "stomach"}
+{"fn": "makesingular", "args": ["psychs"], "ok": "psych"}
+{"fn": "makesingular", "args": ["amphibrachs"], "ok": "amphibrach"}
+{"fn": "makesingular", "args": ["anarchs"], "ok": "anarch"}
+{"fn": "makesingular", "args": ["atriarchs"], "ok": "atriarch"}
+{"fn": "makesingular", "args": ["azedarachs"], "ok": "azedarach"}
+{"fn": "makesingular", "args": ["brochs"], "ok": "broch"}
+{"fn": "makesingular", "args": ["gastrotrichs"], "ok": "gastrotrich"}
+{"fn": "makesingular", "args": ["isopachs"], "ok": "isopach"}
+{"fn": "makesingular", "args": ["lochs"], "ok": "loch"}
+{"fn": "makesingular", "args": ["oligarchs"], "ok": "oligarch"}
+{"fn": "makesingular", "args": ["peritrichs"], "ok": "peritrich"}
+{"fn": "makesingular", "args": ["sandarachs"], "ok": "sandarach"}
+{"fn": "makesingular", "args": ["sumachs"], "ok": "sumach"}
+{"fn": "makesingular", "args": ["symposiarchs"], "ok": "symposiarch"}
+{"fn": "makesingular", "args": ["albus"], "ok": "albus"}
+{"fn": "makesingular", "args": ["antihus"], "ok": "antihus"}
+{"fn": "makesingular", "args": ["antis"], "ok": "anti"}
+{"fn": "makesingular", "args": ["atas"], "ok": "ata"}
+{"fn": "makesingular", "args": ["autos"], "ok": "auto"}
+{"fn": "makesingular", "args": ["bildungsros"], "ok": "bildungsro"}
+{"fn": "makesingular", "args": ["cais"], "ok": "cai"}
+{"fn": "makesingular", "args": ["cays"], "ok": "cay"}
+{"fn": "makesingular", "args": ["cerus"], "ok": "cerus"}
+{"fn": "makesingular", "args": ["corners"], "ok": "corner"}
+{"fn": "makesingular", "args": ["decus"], "ok": "decus"}
+{"fn": "makesingular", "args": ["deses"], "ok": "des"}
+{"fn": "makesingular", "args": ["duras"], "ok": "dura"}
+{"fn": "makesingular", "args": ["firs"], "ok": "fir"}
+{"fn": "makesingular", "args": ["hanus"], "ok": "hanus"}
+{"fn": "makesingular", "args": ["hets"], "ok": "het"}
+{"fn": "makesingular", "args": ["infrahus"], "ok": "infrahus"}
+{"fn": "makesingular", "args": ["inhus"], "ok": "inhus"}
+{"fn": "makesingular", "args": ["nonhus"], "ok": "nonhus"}
+{"fn": "makesingular", "args": ["ottos"], "ok": "otto"}
+{"fn": "makesingular", "args": ["outs"], "ok": "out"}
+{"fn": "makesingular", "args": ["prehus"], "ok": "prehus"}
+{"fn": "makesingular", "args": ["protohus"], "ok": "protohus"}
+{"fn": "makesingular", "args": ["subhus"], "ok": "subhus"}
+{"fn": "makesingular", "args": ["superhus"], "ok": "superhus"}
+{"fn": "makesingular", "args": ["talises"], "ok": "talise"}
+{"fn": "makesingular", "args": ["unhus"], "ok": "unhus"}
+{"fn": "makesingular", "args": ["shas"], "ok": "sha"}
+{"fn": "makesingular", "args": ["hus"], "ok": "hus"}
+{"fn": "makesingular", "args": ["uns"], "ok": "un"}
+{"fn": "makesingular", "args": ["les"], "ok": "le"}
+{"fn": "makesingular", "args": ["res"], "ok": "re"}
+{"fn": "makesingular", "args": ["sos"], "ok": "so"}
+{"fn": "makesingular", "args": ["tos"], "ok": "to"}
+{"fn": "makesingular", "args": ["ats"], "ok": "at"}
+{"fn": "makesingular", "args": ["a's"], "ok": "a'"}
+{"fn": "makesingular", "args": ["abdos"], "ok": "abdo"}
+{"fn": "makesingular", "args": ["acus"], "ok": "acus"}
+{"fn": "makesingular", "args": ["agnos"], "ok": "agno"}
+{"fn": "makesingular", "args": ["cognos"], "ok": "cogno"}
+{"fn": "makesingular", "args": ["cyclas"], "ok": "cycla"}
+{"fn": "makesingular", "args": ["flehs"], "ok": "fleh"}
+{"fn": "makesingular", "args": ["gravas"], "ok": "grava"}
+{"fn": "makesingular", "args": ["hegus"], "ok": "hegus"}
+{"fn": "makesingular", "args": ["prenos"], "ok": "preno"}
+{"fn": "makesingular", "args": ["sonars"], "ok": "sonar"}
+{"fn": "makesingular", "args": ["specis"], "ok": "speci"}
+{"fn": "makesingular", "args": ["dais"], "ok": "dai"}
+{"fn": "makesingular", "args": ["exas"], "ok": "exa"}
+{"fn": "makesingular", "args": ["flas"], "ok": "fla"}
+{"fn": "makesingular", "args": ["stas"], "ok": "sta"}
+{"fn": "makesingular", "args": ["tegs"], "ok": "teg"}
+{"fn": "makesingular", "args": ["tegus"], "ok": "tegus"}
+{"fn": "makesingular", "args": ["velas"], "ok": "vela"}
+{"fn": "makesingular", "args": ["das"], "ok": "da"}
+{"fn": "makesingular", "args": ["hies"], "ok": "hy"}
+{"fn": "makesingular", "args": ["lus"], "ok": "lus"}
+{"fn": "makesingular", "args": ["nos"], "ok": "no"}
+{"fn": "makesingular", "args": ["nus"], "ok": "nus"}
+{"fn": "makesingular", "args": ["ras"], "ok": "ra"}
+{"fn": "makesingular", "args": ["rus"], "ok": "rus"}
+{"fn": "makesingular", "args": ["ses"], "ok": "se"}
+{"fn": "makesingular", "args": ["vis"], "ok": "vi"}
+{"fn": "makesingular", "args": ["o's"], "ok": "o'"}
+{"fn": "makesingular", "args": ["oves"], "ok": "of"}
+{"fn": "makesingular", "args": ["labeleds"], "ok": "labeled"}
+{"fn": "makesingular", "args": ["calleds"], "ok": "called"}
+{"fn": "makesingular", "args": ["nameds"], "ok": "named"}
+{"fn": "makesingular", "args": ["aboves"], "ok": "abof"}
+{"fn": "makesingular", "args": ["versi"], "ok": "versi"}
+{"fn": "makesingular", "args": ["froms"], "ok": "from"}
+{"fn": "makesingular", "args": ["ins"], "ok": "in"}
+{"fn": "makesingular", "args": ["ons"], "ok": "on"}
+{"fn": "makesingular", "args": ["a las"], "ok": "a la"}
+{"fn": "makesingular", "args": ["withs"], "ok": "with"}
+{"fn": "makesingular", "args": ["d''s"], "ok": "d''"}
+{"fn": "makesingular", "args": ["dus"], "ok": "dus"}
+{"fn": "makesingular", "args": ["aus"], "ok": "aus"}
+{"fn": "makesingular", "args": ["'s-in-"], "ok": "'-in-"}
+{"fn": "makesingular", "args": ["'s-at-"], "ok": "'-at-"}
+{"fn": "makesingular", "args": ["pickaxes"], "ok": "pickaxe"}
+{"fn": "makesingular", "args": ["whips"], "ok": "whip"}
+{"fn": "makesingular", "args": ["sabers"], "ok": "saber"}
+{"fn": "makesingular", "args": ["silver sabres"], "ok": "silver sabre"}
+{"fn": "makesingular", "args": ["smooth shields"], "ok": "smooth shield"}
+{"fn": "makesingular", "args": ["grey dragon scale mails"], "ok": "grey dragon scale mail"}
+{"fn": "makesingular", "args": ["iron balls"], "ok": "iron ball"}
+{"fn": "makesingular", "args": ["lanterns"], "ok": "lantern"}
+{"fn": "makesingular", "args": ["mattocks"], "ok": "mattock"}
+{"fn": "makesingular", "args": ["amulets of poison resistance"], "ok": "amulet of poison resistance"}
+{"fn": "makesingular", "args": ["amulets of protection"], "ok": "amulet of protection"}
+{"fn": "makesingular", "args": ["amulets of telepathy"], "ok": "amulet of telepathy"}
+{"fn": "makesingular", "args": ["helms of esp"], "ok": "helm of esp"}
+{"fn": "makesingular", "args": ["elven chain mails"], "ok": "elven chain mail"}
+{"fn": "makesingular", "args": ["silver shields"], "ok": "silver shield"}
+{"fn": "makesingular", "args": ["potions of sleep"], "ok": "potion of sleep"}
+{"fn": "makesingular", "args": ["scrolls of recharging"], "ok": "scroll of recharging"}
+{"fn": "makesingular", "args": ["rechargings"], "ok": "recharging"}
+{"fn": "makesingular", "args": ["stones"], "ok": "stone"}
+{"fn": "makesingular", "args": ["cameras"], "ok": "camera"}
+{"fn": "makesingular", "args": ["tee shirts"], "ok": "tee shirt"}
+{"fn": "makesingular", "args": ["cans"], "ok": "can"}
+{"fn": "makesingular", "args": ["can openers"], "ok": "can opener"}
+{"fn": "makesingular", "args": ["kelps"], "ok": "kelp"}
+{"fn": "makesingular", "args": ["eucalypti"], "ok": "eucalypti"}
+{"fn": "makesingular", "args": ["lembases"], "ok": "lembase"}
+{"fn": "makesingular", "args": ["tripes"], "ok": "tripe"}
+{"fn": "makesingular", "args": ["cookies"], "ok": "cookie"}
+{"fn": "makesingular", "args": ["pies"], "ok": "pie"}
+{"fn": "makesingular", "args": ["huge meatballs"], "ok": "huge meatball"}
+{"fn": "makesingular", "args": ["huge chunks of meat"], "ok": "huge chunk of meat"}
+{"fn": "makesingular", "args": ["markers"], "ok": "marker"}
+{"fn": "makesingular", "args": ["hooks"], "ok": "hook"}
+{"fn": "makesingular", "args": ["grappling irons"], "ok": "grappling iron"}
+{"fn": "makesingular", "args": ["grapnels"], "ok": "grapnel"}
+{"fn": "makesingular", "args": ["grapples"], "ok": "grapple"}
+{"fn": "makesingular", "args": ["protections from shape shifters"], "ok": "protection from shape shifters"}
+{"fn": "makesingular", "args": ["accuracies"], "ok": "accuracy"}
+{"fn": "makesingular", "args": ["boxes"], "ok": "box"}
+{"fn": "makesingular", "args": ["luck stones"], "ok": "luck stone"}
+{"fn": "makesingular", "args": ["load stones"], "ok": "load stone"}
+{"fn": "makesingular", "args": ["touch stones"], "ok": "touch stone"}
+{"fn": "makesingular", "args": ["flintstones"], "ok": "flintstone"}
+{"fn": "makesingular", "args": ["generic iron chains"], "ok": "generic iron chain"}
+{"fn": "makesingular", "args": ["iron chains"], "ok": "iron chain"}
+{"fn": "makesingular", "args": ["generic venoms"], "ok": "generic venom"}
+{"fn": "makesingular", "args": ["venoms"], "ok": "venom"}
+{"fn": "makesingular", "args": ["arrows"], "ok": "arrow"}
+{"fn": "makesingular", "args": ["elven arrows"], "ok": "elven arrow"}
+{"fn": "makesingular", "args": ["runed arrows"], "ok": "runed arrow"}
+{"fn": "makesingular", "args": ["orcish arrows"], "ok": "orcish arrow"}
+{"fn": "makesingular", "args": ["crude arrows"], "ok": "crude arrow"}
+{"fn": "makesingular", "args": ["silver arrows"], "ok": "silver arrow"}
+{"fn": "makesingular", "args": ["bamboo arrows"], "ok": "bamboo arrow"}
+{"fn": "makesingular", "args": ["crossbow bolts"], "ok": "crossbow bolt"}
+{"fn": "makesingular", "args": ["darts"], "ok": "dart"}
+{"fn": "makesingular", "args": ["throwing stars"], "ok": "throwing star"}
+{"fn": "makesingular", "args": ["boomerangs"], "ok": "boomerang"}
+{"fn": "makesingular", "args": ["spears"], "ok": "spear"}
+{"fn": "makesingular", "args": ["elven spears"], "ok": "elven spear"}
+{"fn": "makesingular", "args": ["runed spears"], "ok": "runed spear"}
+{"fn": "makesingular", "args": ["orcish spears"], "ok": "orcish spear"}
+{"fn": "makesingular", "args": ["crude spears"], "ok": "crude spear"}
+{"fn": "makesingular", "args": ["dwarvish spears"], "ok": "dwarvish spear"}
+{"fn": "makesingular", "args": ["stout spears"], "ok": "stout spear"}
+{"fn": "makesingular", "args": ["silver spears"], "ok": "silver spear"}
+{"fn": "makesingular", "args": ["javelins"], "ok": "javelin"}
+{"fn": "makesingular", "args": ["throwing spears"], "ok": "throwing spear"}
+{"fn": "makesingular", "args": ["tridents"], "ok": "trident"}
+{"fn": "makesingular", "args": ["daggers"], "ok": "dagger"}
+{"fn": "makesingular", "args": ["elven daggers"], "ok": "elven dagger"}
+{"fn": "makesingular", "args": ["runed daggers"], "ok": "runed dagger"}
+{"fn": "makesingular", "args": ["orcish daggers"], "ok": "orcish dagger"}
+{"fn": "makesingular", "args": ["crude daggers"], "ok": "crude dagger"}
+{"fn": "makesingular", "args": ["silver daggers"], "ok": "silver dagger"}
+{"fn": "makesingular", "args": ["athames"], "ok": "athame"}
+{"fn": "makesingular", "args": ["scalpels"], "ok": "scalpel"}
+{"fn": "makesingular", "args": ["stilettos"], "ok": "stiletto"}
+{"fn": "makesingular", "args": ["worm teeth"], "ok": "worm tooth"}
+{"fn": "makesingular", "args": ["crysknives"], "ok": "crysknife"}
+{"fn": "makesingular", "args": ["axes"], "ok": "axe"}
+{"fn": "makesingular", "args": ["battle-axes"], "ok": "battle-axe"}
+{"fn": "makesingular", "args": ["double-headed axes"], "ok": "double-headed axe"}
+{"fn": "makesingular", "args": ["short swords"], "ok": "short sword"}
+{"fn": "makesingular", "args": ["elven short swords"], "ok": "elven short sword"}
+{"fn": "makesingular", "args": ["runed short swords"], "ok": "runed short sword"}
+{"fn": "makesingular", "args": ["orcish short swords"], "ok": "orcish short sword"}
+{"fn": "makesingular", "args": ["crude short swords"], "ok": "crude short sword"}
+{"fn": "makesingular", "args": ["dwarvish short swords"], "ok": "dwarvish short sword"}
+{"fn": "makesingular", "args": ["broad short swords"], "ok": "broad short sword"}
+{"fn": "makesingular", "args": ["scimitars"], "ok": "scimitar"}
+{"fn": "makesingular", "args": ["curved swords"], "ok": "curved sword"}
+{"fn": "makesingular", "args": ["silver sabers"], "ok": "silver saber"}
+{"fn": "makesingular", "args": ["broadswords"], "ok": "broadsword"}
+{"fn": "makesingular", "args": ["elven broadswords"], "ok": "elven broadsword"}
+{"fn": "makesingular", "args": ["runed broadswords"], "ok": "runed broadsword"}
+{"fn": "makesingular", "args": ["long swords"], "ok": "long sword"}
+{"fn": "makesingular", "args": ["two-handed swords"], "ok": "two-handed sword"}
+{"fn": "makesingular", "args": ["katanas"], "ok": "katana"}
+{"fn": "makesingular", "args": ["samurai swords"], "ok": "samurai sword"}
+{"fn": "makesingular", "args": ["tsurugis"], "ok": "tsurugi"}
+{"fn": "makesingular", "args": ["long samurai swords"], "ok": "long samurai sword"}
+{"fn": "makesingular", "args": ["runeswords"], "ok": "runesword"}
+{"fn": "makesingular", "args": ["partisans"], "ok": "partisan"}
+{"fn": "makesingular", "args": ["vulgar polearms"], "ok": "vulgar polearm"}
+{"fn": "makesingular", "args": ["ranseurs"], "ok": "ranseur"}
+{"fn": "makesingular", "args": ["hilted polearms"], "ok": "hilted polearm"}
+{"fn": "makesingular", "args": ["spetums"], "ok": "spetum"}
+{"fn": "makesingular", "args": ["forked polearms"], "ok": "forked polearm"}
+{"fn": "makesingular", "args": ["glaives"], "ok": "glaif"}
+{"fn": "makesingular", "args": ["single-edged polearms"], "ok": "single-edged polearm"}
+{"fn": "makesingular", "args": ["halberds"], "ok": "halberd"}
+{"fn": "makesingular", "args": ["angled poleaxes"], "ok": "angled poleaxe"}
+{"fn": "makesingular", "args": ["bardiches"], "ok": "bardich"}
+{"fn": "makesingular", "args": ["long poleaxes"], "ok": "long poleaxe"}
+{"fn": "makesingular", "args": ["voulges"], "ok": "voulge"}
+{"fn": "makesingular", "args": ["pole cleavers"], "ok": "pole cleaver"}
+{"fn": "makesingular", "args": ["fauchards"], "ok": "fauchard"}
+{"fn": "makesingular", "args": ["pole sickles"], "ok": "pole sickle"}
+{"fn": "makesingular", "args": ["guisarmes"], "ok": "guisarme"}
+{"fn": "makesingular", "args": ["pruning hooks"], "ok": "pruning hook"}
+{"fn": "makesingular", "args": ["bill-guisarmes"], "ok": "bill-guisarme"}
+{"fn": "makesingular", "args": ["hooked polearms"], "ok": "hooked polearm"}
+{"fn": "makesingular", "args": ["lucern hammers"], "ok": "lucern hammer"}
+{"fn": "makesingular", "args": ["pronged polearms"], "ok": "pronged polearm"}
+{"fn": "makesingular", "args": ["becs de corbin"], "ok": "bec de corbin"}
+{"fn": "makesingular", "args": ["beaked polearms"], "ok": "beaked polearm"}
+{"fn": "makesingular", "args": ["dwarvish mattocks"], "ok": "dwarvish mattock"}
+{"fn": "makesingular", "args": ["broad picks"], "ok": "broad pick"}
+{"fn": "makesingular", "args": ["lances"], "ok": "lance"}
+{"fn": "makesingular", "args": ["maces"], "ok": "mace"}
+{"fn": "makesingular", "args": ["silver maces"], "ok": "silver mace"}
+{"fn": "makesingular", "args": ["morning stars"], "ok": "morning star"}
+{"fn": "makesingular", "args": ["war hammers"], "ok": "war hammer"}
+{"fn": "makesingular", "args": ["clubs"], "ok": "club"}
+{"fn": "makesingular", "args": ["rubber hoses"], "ok": "rubber hose"}
+{"fn": "makesingular", "args": ["quarterstaves"], "ok": "quarterstaff"}
+{"fn": "makesingular", "args": ["thonged clubs"], "ok": "thonged club"}
+{"fn": "makesingular", "args": ["flails"], "ok": "flail"}
+{"fn": "makesingular", "args": ["bullwhips"], "ok": "bullwhip"}
+{"fn": "makesingular", "args": ["bows"], "ok": "bow"}
+{"fn": "makesingular", "args": ["elven bows"], "ok": "elven bow"}
+{"fn": "makesingular", "args": ["runed bows"], "ok": "runed bow"}
+{"fn": "makesingular", "args": ["orcish bows"], "ok": "orcish bow"}
+{"fn": "makesingular", "args": ["crude bows"], "ok": "crude bow"}
+{"fn": "makesingular", "args": ["yumis"], "ok": "yumi"}
+{"fn": "makesingular", "args": ["long bows"], "ok": "long bow"}
+{"fn": "makesingular", "args": ["slings"], "ok": "sling"}
+{"fn": "makesingular", "args": ["crossbows"], "ok": "crossbow"}
+{"fn": "makesingular", "args": ["elven leather helms"], "ok": "elven leather helm"}
+{"fn": "makesingular", "args": ["leather hats"], "ok": "leather hat"}
+{"fn": "makesingular", "args": ["orcish helms"], "ok": "orcish helm"}
+{"fn": "makesingular", "args": ["iron skull caps"], "ok": "iron skull cap"}
+{"fn": "makesingular", "args": ["dwarvish iron helms"], "ok": "dwarvish iron helm"}
+{"fn": "makesingular", "args": ["hard hats"], "ok": "hard hat"}
+{"fn": "makesingular", "args": ["fedoras"], "ok": "fedora"}
+{"fn": "makesingular", "args": ["cornuthaums"], "ok": "cornuthaum"}
+{"fn": "makesingular", "args": ["conical hats"], "ok": "conical hat"}
+{"fn": "makesingular", "args": ["dunce caps"], "ok": "dunce cap"}
+{"fn": "makesingular", "args": ["dented pots"], "ok": "dented pot"}
+{"fn": "makesingular", "args": ["helms of brilliance"], "ok": "helm of brilliance"}
+{"fn": "makesingular", "args": ["crystal helmets"], "ok": "crystal helmet"}
+{"fn": "makesingular", "args": ["helmets"], "ok": "helmet"}
+{"fn": "makesingular", "args": ["crested helmets"], "ok": "crested helmet"}
+{"fn": "makesingular", "args": ["helms of caution"], "ok": "helm of caution"}
+{"fn": "makesingular", "args": ["etched helmets"], "ok": "etched helmet"}
+{"fn": "makesingular", "args": ["helms of opposite alignment"], "ok": "helm of opposite alignment"}
+{"fn": "makesingular", "args": ["plumed helmets"], "ok": "plumed helmet"}
+{"fn": "makesingular", "args": ["helms of telepathy"], "ok": "helm of telepathy"}
+{"fn": "makesingular", "args": ["visored helmets"], "ok": "visored helmet"}
+{"fn": "makesingular", "args": ["gray dragon scale mails"], "ok": "gray dragon scale mail"}
+{"fn": "makesingular", "args": ["gold dragon scale mails"], "ok": "gold dragon scale mail"}
+{"fn": "makesingular", "args": ["silver dragon scale mails"], "ok": "silver dragon scale mail"}
+{"fn": "makesingular", "args": ["red dragon scale mails"], "ok": "red dragon scale mail"}
+{"fn": "makesingular", "args": ["white dragon scale mails"], "ok": "white dragon scale mail"}
+{"fn": "makesingular", "args": ["orange dragon scale mails"], "ok": "orange dragon scale mail"}
+{"fn": "makesingular", "args": ["black dragon scale mails"], "ok": "black dragon scale mail"}
+{"fn": "makesingular", "args": ["blue dragon scale mails"], "ok": "blue dragon scale mail"}
+{"fn": "makesingular", "args": ["green dragon scale mails"], "ok": "green dragon scale mail"}
+{"fn": "makesingular", "args": ["yellow dragon scale mails"], "ok": "yellow dragon scale mail"}
+{"fn": "makesingular", "args": ["plate mails"], "ok": "plate mail"}
+{"fn": "makesingular", "args": ["crystal plate mails"], "ok": "crystal plate mail"}
+{"fn": "makesingular", "args": ["bronze plate mails"], "ok": "bronze plate mail"}
+{"fn": "makesingular", "args": ["splint mails"], "ok": "splint mail"}
+{"fn": "makesingular", "args": ["banded mails"], "ok": "banded mail"}
+{"fn": "makesingular", "args": ["dwarvish mithril-coats"], "ok": "dwarvish mithril-coat"}
+{"fn": "makesingular", "args": ["elven mithril-coats"], "ok": "elven mithril-coat"}
+{"fn": "makesingular", "args": ["chain mails"], "ok": "chain mail"}
+{"fn": "makesingular", "args": ["orcish chain mails"], "ok": "orcish chain mail"}
+{"fn": "makesingular", "args": ["crude chain mails"], "ok": "crude chain mail"}
+{"fn": "makesingular", "args": ["scale mails"], "ok": "scale mail"}
+{"fn": "makesingular", "args": ["studded leather armors"], "ok": "studded leather armor"}
+{"fn": "makesingular", "args": ["ring mails"], "ok": "ring mail"}
+{"fn": "makesingular", "args": ["orcish ring mails"], "ok": "orcish ring mail"}
+{"fn": "makesingular", "args": ["crude ring mails"], "ok": "crude ring mail"}
+{"fn": "makesingular", "args": ["leather armors"], "ok": "leather armor"}
+{"fn": "makesingular", "args": ["leather jackets"], "ok": "leather jacket"}
+{"fn": "makesingular", "args": ["Hawaiian shirts"], "ok": "Hawaiian shirt"}
+{"fn": "makesingular", "args": ["T-shirts"], "ok": "T-shirt"}
+{"fn": "makesingular", "args": ["mummy wrappings"], "ok": "mummy wrapping"}
+{"fn": "makesingular", "args": ["elven cloaks"], "ok": "elven cloak"}
+{"fn": "makesingular", "args": ["faded palls"], "ok": "faded pall"}
+{"fn": "makesingular", "args": ["orcish cloaks"], "ok": "orcish cloak"}
+{"fn": "makesingular", "args": ["coarse mantelets"], "ok": "coarse mantelet"}
+{"fn": "makesingular", "args": ["dwarvish cloaks"], "ok": "dwarvish cloak"}
+{"fn": "makesingular", "args": ["hooded cloaks"], "ok": "hooded cloak"}
+{"fn": "makesingular", "args": ["oilskin cloaks"], "ok": "oilskin cloak"}
+{"fn": "makesingular", "args": ["slippery cloaks"], "ok": "slippery cloak"}
+{"fn": "makesingular", "args": ["robes"], "ok": "robe"}
+{"fn": "makesingular", "args": ["alchemy smocks"], "ok": "alchemy smock"}
+{"fn": "makesingular", "args": ["aprons"], "ok": "apron"}
+{"fn": "makesingular", "args": ["leather cloaks"], "ok": "leather cloak"}
+{"fn": "makesingular", "args": ["cloaks of protection"], "ok": "cloak of protection"}
+{"fn": "makesingular", "args": ["ornamental copes"], "ok": "ornamental cope"}
+{"fn": "makesingular", "args": ["cloaks of invisibility"], "ok": "cloak of invisibility"}
+{"fn": "makesingular", "args": ["tattered capes"], "ok": "tattered cape"}
+{"fn": "makesingular", "args": ["cloaks of magic resistance"], "ok": "cloak of magic resistance"}
+{"fn": "makesingular", "args": ["pieces of cloth"], "ok": "piece of cloth"}
+{"fn": "makesingular", "args": ["cloaks of displacement"], "ok": "cloak of displacement"}
+{"fn": "makesingular", "args": ["opera cloaks"], "ok": "opera cloak"}
+{"fn": "makesingular", "args": ["small shields"], "ok": "small shield"}
+{"fn": "makesingular", "args": ["wooden shields"], "ok": "wooden shield"}
+{"fn": "makesingular", "args": ["shields of drain resistance"], "ok": "shield of drain resistance"}
+{"fn": "makesingular", "args": ["shields of shock resistance"], "ok": "shield of shock resistance"}
+{"fn": "makesingular", "args": ["elven shields"], "ok": "elven shield"}
+{"fn": "makesingular", "args": ["blue and green shields"], "ok": "blue and green shield"}
+{"fn": "makesingular", "args": ["Uruk-hai shields"], "ok": "Uruk-hai shield"}
+{"fn": "makesingular", "args": ["white-handed shields"], "ok": "white-handed shield"}
+{"fn": "makesingular", "args": ["orcish shields"], "ok": "orcish shield"}
+{"fn": "makesingular", "args": ["red-eyed shields"], "ok": "red-eyed shield"}
+{"fn": "makesingular", "args": ["large shields"], "ok": "large shield"}
+{"fn": "makesingular", "args": ["dwarvish roundshields"], "ok": "dwarvish roundshield"}
+{"fn": "makesingular", "args": ["large round shields"], "ok": "large round shield"}
+{"fn": "makesingular", "args": ["shields of reflection"], "ok": "shield of reflection"}
+{"fn": "makesingular", "args": ["polished silver shields"], "ok": "polished silver shield"}
+{"fn": "makesingular", "args": ["adornments"], "ok": "adornment"}
+{"fn": "makesingular", "args": ["silvers"], "ok": "silver"}
+{"fn": "makesingular", "args": ["rings of adornment"], "ok": "ring of adornment"}
+{"fn": "makesingular", "args": ["silver rings"], "ok": "silver ring"}
+{"fn": "makesingular", "args": ["gain strengths"], "ok": "gain strength"}
+{"fn": "makesingular", "args": ["emeralds"], "ok": "emerald"}
+{"fn": "makesingular", "args": ["rings of gain strength"], "ok": "ring of gain strength"}
+{"fn": "makesingular", "args": ["emerald rings"], "ok": "emerald ring"}
+{"fn": "makesingular", "args": ["gain constitutions"], "ok": "gain constitution"}
+{"fn": "makesingular", "args": ["moonstones"], "ok": "moonstone"}
+{"fn": "makesingular", "args": ["rings of gain constitution"], "ok": "ring of gain constitution"}
+{"fn": "makesingular", "args": ["moonstone rings"], "ok": "moonstone ring"}
+{"fn": "makesingular", "args": ["increase accuracies"], "ok": "increase accuracy"}
+{"fn": "makesingular", "args": ["wires"], "ok": "wire"}
+{"fn": "makesingular", "args": ["rings of increase accuracy"], "ok": "ring of increase accuracy"}
+{"fn": "makesingular", "args": ["wire rings"], "ok": "wire ring"}
+{"fn": "makesingular", "args": ["increase damages"], "ok": "increase damage"}
+{"fn": "makesingular", "args": ["granites"], "ok": "granite"}
+{"fn": "makesingular", "args": ["rings of increase damage"], "ok": "ring of increase damage"}
+{"fn": "makesingular", "args": ["granite rings"], "ok": "granite ring"}
+{"fn": "makesingular", "args": ["protections"], "ok": "protection"}
+{"fn": "makesingular", "args": ["diamonds"], "ok": "diamond"}
+{"fn": "makesingular", "args": ["rings of protection"], "ok": "ring of protection"}
+{"fn": "makesingular", "args": ["diamond rings"], "ok": "diamond ring"}
+{"fn": "makesingular", "args": ["regenerations"], "ok": "regeneration"}
+{"fn": "makesingular", "args": ["woodens"], "ok": "wooden"}
+{"fn": "makesingular", "args": ["rings of regeneration"], "ok": "ring of regeneration"}
+{"fn": "makesingular", "args": ["wooden rings"], "ok": "wooden ring"}
+{"fn": "makesingular", "args": ["searchings"], "ok": "searching"}
+{"fn": "makesingular", "args": ["irons"], "ok": "iron"}
+{"fn": "makesingular", "args": ["rings of searching"], "ok": "ring of searching"}
+{"fn": "makesingular", "args": ["iron rings"], "ok": "iron ring"}
+{"fn": "makesingular", "args": ["stealths"], "ok": "stealth"}
+{"fn": "makesingular", "args": ["steels"], "ok": "steel"}
+{"fn": "makesingular", "args": ["rings of stealth"], "ok": "ring of stealth"}
+{"fn": "makesingular", "args": ["steel rings"], "ok": "steel ring"}
+{"fn": "makesingular", "args": ["sustain abilities"], "ok": "sustain ability"}
+{"fn": "makesingular", "args": ["opals"], "ok": "opal"}
+{"fn": "makesingular", "args": ["rings of sustain ability"], "ok": "ring of sustain ability"}
+{"fn": "makesingular", "args": ["opal rings"], "ok": "opal ring"}
+{"fn": "makesingular", "args": ["levitations"], "ok": "levitation"}
+{"fn": "makesingular", "args": ["clays"], "ok": "clay"}
+{"fn": "makesingular", "args": ["rings of levitation"], "ok": "ring of levitation"}
+{"fn": "makesingular", "args": ["clay rings"], "ok": "clay ring"}
+{"fn": "makesingular", "args": ["hungers"], "ok": "hunger"}
+{"fn": "makesingular", "args": ["engagements"], "ok": "engagement"}
+{"fn": "makesingular", "args": ["rings of hunger"], "ok": "ring of hunger"}
+{"fn": "makesingular", "args": ["engagement rings"], "ok": "engagement ring"}
+{"fn": "makesingular", "args": ["aggravate monsters"], "ok": "aggravate monster"}
+{"fn": "makesingular", "args": ["bronzes"], "ok": "bronze"}
+{"fn": "makesingular", "args": ["rings of aggravate monster"], "ok": "ring of aggravate monster"}
+{"fn": "makesingular", "args": ["bronze rings"], "ok": "bronze ring"}
+{"fn": "makesingular", "args": ["conflicts"], "ok": "conflict"}
+{"fn": "makesingular", "args": ["twisteds"], "ok": "twisted"}
+{"fn": "makesingular", "args": ["rings of conflict"], "ok": "ring of conflict"}
+{"fn": "makesingular", "args": ["twisted rings"], "ok": "twisted ring"}
+{"fn": "makesingular", "args": ["warnings"], "ok": "warning"}
+{"fn": "makesingular", "args": ["rubies"], "ok": "ruby"}
+{"fn": "makesingular", "args": ["rings of warning"], "ok": "ring of warning"}
+{"fn": "makesingular", "args": ["ruby rings"], "ok": "ruby ring"}
+{"fn": "makesingular", "args": ["poison resistances"], "ok": "poison resistance"}
+{"fn": "makesingular", "args": ["jades"], "ok": "jade"}
+{"fn": "makesingular", "args": ["rings of poison resistance"], "ok": "ring of poison resistance"}
+{"fn": "makesingular", "args": ["jade rings"], "ok": "jade ring"}
+{"fn": "makesingular", "args": ["fire resistances"], "ok": "fire resistance"}
+{"fn": "makesingular", "args": ["agates"], "ok": "agate"}
+{"fn": "makesingular", "args": ["rings of fire resistance"], "ok": "ring of fire resistance"}
+{"fn": "makesingular", "args": ["agate rings"], "ok": "agate ring"}
+{"fn": "makesingular", "args": ["cold resistances"], "ok": "cold resistance"}
+{"fn": "makesingular", "args": ["sapphires"], "ok": "sapphire"}
+{"fn": "makesingular", "args": ["rings of cold resistance"], "ok": "ring of cold resistance"}
+{"fn": "makesingular", "args": ["sapphire rings"], "ok": "sapphire ring"}
+{"fn": "makesingular", "args": ["shock resistances"], "ok": "shock resistance"}
+{"fn": "makesingular", "args": ["corals"], "ok": "coral"}
+{"fn": "makesingular", "args": ["rings of shock resistance"], "ok": "ring of shock resistance"}
+{"fn": "makesingular", "args": ["coral rings"], "ok": "coral ring"}
+{"fn": "makesingular", "args": ["free actions"], "ok": "free action"}
+{"fn": "makesingular", "args": ["coppers"], "ok": "copper"}
+{"fn": "makesingular", "args": ["rings of free action"], "ok": "ring of free action"}
+{"fn": "makesingular", "args": ["copper rings"], "ok": "copper ring"}
+{"fn": "makesingular", "args": ["slow digestions"], "ok": "slow digestion"}
+{"fn": "makesingular", "args": ["tiger eyes"], "ok": "tiger eyes"}
+{"fn": "makesingular", "args": ["rings of slow digestion"], "ok": "ring of slow digestion"}
+{"fn": "makesingular", "args": ["tiger eye rings"], "ok": "tiger eye ring"}
+{"fn": "makesingular", "args": ["teleportations"], "ok": "teleportation"}
+{"fn": "makesingular", "args": ["topazes"], "ok": "topaze"}
+{"fn": "makesingular", "args": ["rings of teleportation"], "ok": "ring of teleportation"}
+{"fn": "makesingular", "args": ["topaz rings"], "ok": "topaz ring"}
+{"fn": "makesingular", "args": ["teleport controls"], "ok": "teleport control"}
+{"fn": "makesingular", "args": ["shinies"], "ok": "shiny"}
+{"fn": "makesingular", "args": ["rings of teleport control"], "ok": "ring of teleport control"}
+{"fn": "makesingular", "args": ["shiny rings"], "ok": "shiny ring"}
+{"fn": "makesingular", "args": ["polymorphs"], "ok": "polymorph"}
+{"fn": "makesingular", "args": ["ivories"], "ok": "ivory"}
+{"fn": "makesingular", "args": ["rings of polymorph"], "ok": "ring of polymorph"}
+{"fn": "makesingular", "args": ["ivory rings"], "ok": "ivory ring"}
+{"fn": "makesingular", "args": ["polymorph controls"], "ok": "polymorph control"}
+{"fn": "makesingular", "args": ["black onyxes"], "ok": "black onyxe"}
+{"fn": "makesingular", "args": ["rings of polymorph control"], "ok": "ring of polymorph control"}
+{"fn": "makesingular", "args": ["black onyx rings"], "ok": "black onyx ring"}
+{"fn": "makesingular", "args": ["invisibilities"], "ok": "invisibility"}
+{"fn": "makesingular", "args": ["pearls"], "ok": "pearl"}
+{"fn": "makesingular", "args": ["rings of invisibility"], "ok": "ring of invisibility"}
+{"fn": "makesingular", "args": ["pearl rings"], "ok": "pearl ring"}
+{"fn": "makesingular", "args": ["see invisibles"], "ok": "see invisible"}
+{"fn": "makesingular", "args": ["golds"], "ok": "gold"}
+{"fn": "makesingular", "args": ["rings of see invisible"], "ok": "ring of see invisible"}
+{"fn": "makesingular", "args": ["gold rings"], "ok": "gold ring"}
+{"fn": "makesingular", "args": ["protections from shape changers"], "ok": "protection from shape changers"}
+{"fn": "makesingular", "args": ["brasses"], "ok": "brass"}
+{"fn": "makesingular", "args": ["rings of protection from shape changers"], "ok": "ring of protection from shape changers"}
+{"fn": "makesingular", "args": ["brass rings"], "ok": "brass ring"}
+{"fn": "makesingular", "args": ["amulets of ESP"], "ok": "amulet of ESP"}
+{"fn": "makesingular", "args": ["hexagonals"], "ok": "hexagonal"}
+{"fn": "makesingular", "args": ["hexagonal amulets"], "ok": "hexagonal amulet"}
+{"fn": "makesingular", "args": ["amulets of life saving"], "ok": "amulet of life saving"}
+{"fn": "makesingular", "args": ["octagonals"], "ok": "octagonal"}
+{"fn": "makesingular", "args": ["octagonal amulets"], "ok": "octagonal amulet"}
+{"fn": "makesingular", "args": ["amulets of strangulation"], "ok": "amulet of strangulation"}
+{"fn": "makesingular", "args": ["circulars"], "ok": "circular"}
+{"fn": "makesingular", "args": ["circular amulets"], "ok": "circular amulet"}
+{"fn": "makesingular", "args": ["amulets of restful sleep"], "ok": "amulet of restful sleep"}
+{"fn": "makesingular", "args": ["sphericals"], "ok": "spherical"}
+{"fn": "makesingular", "args": ["spherical amulets"], "ok": "spherical amulet"}
+{"fn": "makesingular", "args": ["amulets versus poison"], "ok": "amulet versus poison"}
+{"fn": "makesingular", "args": ["pyramidals"], "ok": "pyramidal"}
+{"fn": "makesingular", "args": ["pyramidal amulets"], "ok": "pyramidal amulet"}
+{"fn": "makesingular", "args": ["amulets of change"], "ok": "amulet of change"}
+{"fn": "makesingular", "args": ["perforateds"], "ok": "perforated"}
+{"fn": "makesingular", "args": ["perforated amulets"], "ok": "perforated amulet"}
+{"fn": "makesingular", "args": ["amulets of unchanging"], "ok": "amulet of unchanging"}
+{"fn": "makesingular", "args": ["triangulars"], "ok": "triangular"}
+{"fn": "makesingular", "args": ["triangular amulets"], "ok": "triangular amulet"}
+{"fn": "makesingular", "args": ["amulets of reflection"], "ok": "amulet of reflection"}
+{"fn": "makesingular", "args": ["cubicals"], "ok": "cubical"}
+{"fn": "makesingular", "args": ["cubical amulets"], "ok": "cubical amulet"}
+{"fn": "makesingular", "args": ["amulets of magical breathing"], "ok": "amulet of magical breathing"}
+{"fn": "makesingular", "args": ["ovals"], "ok": "oval"}
+{"fn": "makesingular", "args": ["oval amulets"], "ok": "oval amulet"}
+{"fn": "makesingular", "args": ["amulets of guarding"], "ok": "amulet of guarding"}
+{"fn": "makesingular", "args": ["squares"], "ok": "square"}
+{"fn": "makesingular", "args": ["square amulets"], "ok": "square amulet"}
+{"fn": "makesingular", "args": ["amulets of flying"], "ok": "amulet of flying"}
+{"fn": "makesingular", "args": ["concaves"], "ok": "concaf"}
+{"fn": "makesingular", "args": ["concave amulets"], "ok": "concave amulet"}
+{"fn": "makesingular", "args": ["cheap plastic imitations of the Amulet of Yendor"], "ok": "cheap plastic imitation of the Amulet of Yendor"}
+{"fn": "makesingular", "args": ["Amulets of Yendor"], "ok": "Amulet of Yendor"}
+{"fn": "makesingular", "args": ["Amulets of Yendor amulet"], "ok": "Amulet of Yendor amulet"}
+{"fn": "makesingular", "args": ["large boxes"], "ok": "large box"}
+{"fn": "makesingular", "args": ["chests"], "ok": "chest"}
+{"fn": "makesingular", "args": ["ice boxes"], "ok": "ice box"}
+{"fn": "makesingular", "args": ["sacks"], "ok": "sack"}
+{"fn": "makesingular", "args": ["bags"], "ok": "bag"}
+{"fn": "makesingular", "args": ["oilskin sacks"], "ok": "oilskin sack"}
+{"fn": "makesingular", "args": ["bags of holding"], "ok": "bag of holding"}
+{"fn": "makesingular", "args": ["bags of tricks"], "ok": "bag of tricks"}
+{"fn": "makesingular", "args": ["skeleton keys"], "ok": "skeleton key"}
+{"fn": "makesingular", "args": ["keys"], "ok": "key"}
+{"fn": "makesingular", "args": ["lock picks"], "ok": "lock pick"}
+{"fn": "makesingular", "args": ["credit cards"], "ok": "credit card"}
+{"fn": "makesingular", "args": ["tallow candles"], "ok": "tallow candle"}
+{"fn": "makesingular", "args": ["candles"], "ok": "candle"}
+{"fn": "makesingular", "args": ["wax candles"], "ok": "wax candle"}
+{"fn": "makesingular", "args": ["brass lanterns"], "ok": "brass lantern"}
+{"fn": "makesingular", "args": ["oil lamps"], "ok": "oil lamp"}
+{"fn": "makesingular", "args": ["lamps"], "ok": "lamp"}
+{"fn": "makesingular", "args": ["magic lamps"], "ok": "magic lamp"}
+{"fn": "makesingular", "args": ["expensive cameras"], "ok": "expensive camera"}
+{"fn": "makesingular", "args": ["mirrors"], "ok": "mirror"}
+{"fn": "makesingular", "args": ["looking glasses"], "ok": "looking glass"}
+{"fn": "makesingular", "args": ["crystal balls"], "ok": "crystal ball"}
+{"fn": "makesingular", "args": ["glass orbs"], "ok": "glass orb"}
+{"fn": "makesingular", "args": ["blindfolds"], "ok": "blindfold"}
+{"fn": "makesingular", "args": ["towels"], "ok": "towel"}
+{"fn": "makesingular", "args": ["saddles"], "ok": "saddle"}
+{"fn": "makesingular", "args": ["leashes"], "ok": "leash"}
+{"fn": "makesingular", "args": ["stethoscopes"], "ok": "stethoscope"}
+{"fn": "makesingular", "args": ["tinning kits"], "ok": "tinning kit"}
+{"fn": "makesingular", "args": ["tin openers"], "ok": "tin opener"}
+{"fn": "makesingular", "args": ["cans of grease"], "ok": "can of grease"}
+{"fn": "makesingular", "args": ["figurines"], "ok": "figurine"}
+{"fn": "makesingular", "args": ["magic markers"], "ok": "magic marker"}
+{"fn": "makesingular", "args": ["land mines"], "ok": "land mine"}
+{"fn": "makesingular", "args": ["beartraps"], "ok": "beartrap"}
+{"fn": "makesingular", "args": ["tin whistles"], "ok": "tin whistle"}
+{"fn": "makesingular", "args": ["whistles"], "ok": "whistle"}
+{"fn": "makesingular", "args": ["magic whistles"], "ok": "magic whistle"}
+{"fn": "makesingular", "args": ["wooden flutes"], "ok": "wooden flute"}
+{"fn": "makesingular", "args": ["flutes"], "ok": "flute"}
+{"fn": "makesingular", "args": ["magic flutes"], "ok": "magic flute"}
+{"fn": "makesingular", "args": ["tooled horns"], "ok": "tooled horn"}
+{"fn": "makesingular", "args": ["horns"], "ok": "horn"}
+{"fn": "makesingular", "args": ["frost horns"], "ok": "frost horn"}
+{"fn": "makesingular", "args": ["fire horns"], "ok": "fire horn"}
+{"fn": "makesingular", "args": ["horns of plenty"], "ok": "horn of plenty"}
+{"fn": "makesingular", "args": ["wooden harps"], "ok": "wooden harp"}
+{"fn": "makesingular", "args": ["harps"], "ok": "harp"}
+{"fn": "makesingular", "args": ["magic harps"], "ok": "magic harp"}
+{"fn": "makesingular", "args": ["bells"], "ok": "bell"}
+{"fn": "makesingular", "args": ["bugles"], "ok": "bugle"}
+{"fn": "makesingular", "args": ["leather drums"], "ok": "leather drum"}
+{"fn": "makesingular", "args": ["drums"], "ok": "drum"}
+{"fn": "makesingular", "args": ["drums of earthquake"], "ok": "drum of earthquake"}
+{"fn": "makesingular", "args": ["pick-axes"], "ok": "pick-axe"}
+{"fn": "makesingular", "args": ["grappling hooks"], "ok": "grappling hook"}
+{"fn": "makesingular", "args": ["unicorn horns"], "ok": "unicorn horn"}
+{"fn": "makesingular", "args": ["Candelabra of Invocation"], "ok": "Candelabrum of Invocation"}
+{"fn": "makesingular", "args": ["candelabra"], "ok": "candelabrum"}
+{"fn": "makesingular", "args": ["Bells of Opening"], "ok": "Bell of Opening"}
+{"fn": "makesingular", "args": ["silver bells"], "ok": "silver bell"}
+{"fn": "makesingular", "args": ["tripe rations"], "ok": "tripe ration"}
+{"fn": "makesingular", "args": ["corpses"], "ok": "corpse"}
+{"fn": "makesingular", "args": ["eggs"], "ok": "egg"}
+{"fn": "makesingular", "args": ["meatballs"], "ok": "meatball"}
+{"fn": "makesingular", "args": ["meat sticks"], "ok": "meat stick"}
+{"fn": "makesingular", "args": ["enormous meatballs"], "ok": "enormous meatball"}
+{"fn": "makesingular", "args": ["meat rings"], "ok": "meat ring"}
+{"fn": "makesingular", "args": ["globs of gray ooze"], "ok": "glob of gray ooze"}
+{"fn": "makesingular", "args": ["globs of brown pudding"], "ok": "glob of brown pudding"}
+{"fn": "makesingular", "args": ["globs of green slime"], "ok": "glob of green slime"}
+{"fn": "makesingular", "args": ["globs of black pudding"], "ok": "glob of black pudding"}
+{"fn": "makesingular", "args": ["kelp fronds"], "ok": "kelp frond"}
+{"fn": "makesingular", "args": ["eucalyptus leaves"], "ok": "eucalyptus leaf"}
+{"fn": "makesingular", "args": ["apples"], "ok": "apple"}
+{"fn": "makesingular", "args": ["oranges"], "ok": "orange"}
+{"fn": "makesingular", "args": ["pears"], "ok": "pear"}
+{"fn": "makesingular", "args": ["melons"], "ok": "melon"}
+{"fn": "makesingular", "args": ["bananas"], "ok": "banana"}
+{"fn": "makesingular", "args": ["carrots"], "ok": "carrot"}
+{"fn": "makesingular", "args": ["sprigs of wolfsbane"], "ok": "sprig of wolfsbane"}
+{"fn": "makesingular", "args": ["cloves of garlic"], "ok": "clove of garlic"}
+{"fn": "makesingular", "args": ["fruits"], "ok": "fruit"}
+{"fn": "makesingular", "args": ["lumps of royal jelly"], "ok": "lump of royal jelly"}
+{"fn": "makesingular", "args": ["cream pies"], "ok": "cream pie"}
+{"fn": "makesingular", "args": ["candy bars"], "ok": "candy bar"}
+{"fn": "makesingular", "args": ["fortune cookies"], "ok": "fortune cookie"}
+{"fn": "makesingular", "args": ["pancakes"], "ok": "pancake"}
+{"fn": "makesingular", "args": ["lembas wafers"], "ok": "lembas wafer"}
+{"fn": "makesingular", "args": ["cram rations"], "ok": "cram ration"}
+{"fn": "makesingular", "args": ["food rations"], "ok": "food ration"}
+{"fn": "makesingular", "args": ["K-rations"], "ok": "K-ration"}
+{"fn": "makesingular", "args": ["C-rations"], "ok": "C-ration"}
+{"fn": "makesingular", "args": ["tins"], "ok": "tin"}
+{"fn": "makesingular", "args": ["gain abilities"], "ok": "gain ability"}
+{"fn": "makesingular", "args": ["potions of gain ability"], "ok": "potion of gain ability"}
+{"fn": "makesingular", "args": ["orange potions"], "ok": "orange potion"}
+{"fn": "makesingular", "args": ["restore abilities"], "ok": "restore ability"}
+{"fn": "makesingular", "args": ["darks"], "ok": "dark"}
+{"fn": "makesingular", "args": ["potions of restore ability"], "ok": "potion of restore ability"}
+{"fn": "makesingular", "args": ["dark potions"], "ok": "dark potion"}
+{"fn": "makesingular", "args": ["confusions"], "ok": "confusion"}
+{"fn": "makesingular", "args": ["potions of confusion"], "ok": "potion of confusion"}
+{"fn": "makesingular", "args": ["emerald potions"], "ok": "emerald potion"}
+{"fn": "makesingular", "args": ["blindnesses"], "ok": "blindness"}
+{"fn": "makesingular", "args": ["milkies"], "ok": "milky"}
+{"fn": "makesingular", "args": ["potions of blindness"], "ok": "potion of blindness"}
+{"fn": "makesingular", "args": ["milky potions"], "ok": "milky potion"}
+{"fn": "makesingular", "args": ["yellows"], "ok": "yellow"}
+{"fn": "makesingular", "args": ["potions of paralysis"], "ok": "potion of paralysis"}
+{"fn": "makesingular", "args": ["yellow potions"], "ok": "yellow potion"}
+{"fn": "makesingular", "args": ["speeds"], "ok": "speed"}
+{"fn": "makesingular", "args": ["whites"], "ok": "white"}
+{"fn": "makesingular", "args": ["potions of speed"], "ok": "potion of speed"}
+{"fn": "makesingular", "args": ["white potions"], "ok": "white potion"}
+{"fn": "makesingular", "args": ["magentas"], "ok": "magenta"}
+{"fn": "makesingular", "args": ["potions of levitation"], "ok": "potion of levitation"}
+{"fn": "makesingular", "args": ["magenta potions"], "ok": "magenta potion"}
+{"fn": "makesingular", "args": ["hallucinations"], "ok": "hallucination"}
+{"fn": "makesingular", "args": ["cyans"], "ok": "cyan"}
+{"fn": "makesingular", "args": ["potions of hallucination"], "ok": "potion of hallucination"}
+{"fn": "makesingular", "args": ["cyan potions"], "ok": "cyan potion"}
+{"fn": "makesingular", "args": ["pinks"], "ok": "pink"}
+{"fn": "makesingular", "args": ["potions of invisibility"], "ok": "potion of invisibility"}
+{"fn": "makesingular", "args": ["pink potions"], "ok": "pink potion"}
+{"fn": "makesingular", "args": ["smokies"], "ok": "smoky"}
+{"fn": "makesingular", "args": ["potions of see invisible"], "ok": "potion of see invisible"}
+{"fn": "makesingular", "args": ["smoky potions"], "ok": "smoky potion"}
+{"fn": "makesingular", "args": ["healings"], "ok": "healing"}
+{"fn": "makesingular", "args": ["blacks"], "ok": "black"}
+{"fn": "makesingular", "args": ["potions of healing"], "ok": "potion of healing"}
+{"fn": "makesingular", "args": ["black potions"], "ok": "black potion"}
+{"fn": "makesingular", "args": ["extra healings"], "ok": "extra healing"}
+{"fn": "makesingular", "args": ["fizzies"], "ok": "fizzy"}
+{"fn": "makesingular", "args": ["potions of extra healing"], "ok": "potion of extra healing"}
+{"fn": "makesingular", "args": ["fizzy potions"], "ok": "fizzy potion"}
+{"fn": "makesingular", "args": ["gain levels"], "ok": "gain level"}
+{"fn": "makesingular", "args": ["purple-reds"], "ok": "purple-red"}
+{"fn": "makesingular", "args": ["potions of gain level"], "ok": "potion of gain level"}
+{"fn": "makesingular", "args": ["purple-red potions"], "ok": "purple-red potion"}
+{"fn": "makesingular", "args": ["enlightenments"], "ok": "enlightenment"}
+{"fn": "makesingular", "args": ["swirlies"], "ok": "swirly"}
+{"fn": "makesingular", "args": ["potions of enlightenment"], "ok": "potion of enlightenment"}
+{"fn": "makesingular", "args": ["swirly potions"], "ok": "swirly potion"}
+{"fn": "makesingular", "args": ["monster detections"], "ok": "monster detection"}
+{"fn": "makesingular", "args": ["bubblies"], "ok": "bubbly"}
+{"fn": "makesingular", "args": ["potions of monster detection"], "ok": "potion of monster detection"}
+{"fn": "makesingular", "args": ["bubbly potions"], "ok": "bubbly potion"}
+{"fn": "makesingular", "args": ["object detections"], "ok": "object detection"}
+{"fn": "makesingular", "args": ["murkies"], "ok": "murky"}
+{"fn": "makesingular", "args": ["potions of object detection"], "ok": "potion of object detection"}
+{"fn": "makesingular", "args": ["murky potions"], "ok": "murky potion"}
+{"fn": "makesingular", "args": ["gain energies"], "ok": "gain energy"}
+{"fn": "makesingular", "args": ["potions of gain energy"], "ok": "potion of gain energy"}
+{"fn": "makesingular", "args": ["ruby potions"], "ok": "ruby potion"}
+{"fn": "makesingular", "args": ["sleepings"], "ok": "sleeping"}
+{"fn": "makesingular", "args": ["puces"], "ok": "puce"}
+{"fn": "makesingular", "args": ["potions of sleeping"], "ok": "potion of sleeping"}
+{"fn": "makesingular", "args": ["puce potions"], "ok": "puce potion"}
+{"fn": "makesingular", "args": ["full healings"], "ok": "full healing"}
+{"fn": "makesingular", "args": ["browns"], "ok": "brown"}
+{"fn": "makesingular", "args": ["potions of full healing"], "ok": "potion of full healing"}
+{"fn": "makesingular", "args": ["brown potions"], "ok": "brown potion"}
+{"fn": "makesingular", "args": ["dark greens"], "ok": "dark green"}
+{"fn": "makesingular", "args": ["potions of polymorph"], "ok": "potion of polymorph"}
+{"fn": "makesingular", "args": ["dark green potions"], "ok": "dark green potion"}
+{"fn": "makesingular", "args": ["boozes"], "ok": "booze"}
+{"fn": "makesingular", "args": ["brilliant blues"], "ok": "brilliant blue"}
+{"fn": "makesingular", "args": ["potions of booze"], "ok": "potion of booze"}
+{"fn": "makesingular", "args": ["brilliant blue potions"], "ok": "brilliant blue potion"}
+{"fn": "makesingular", "args": ["sicknesses"], "ok": "sickness"}
+{"fn": "makesingular", "args": ["effervescents"], "ok": "effervescent"}
+{"fn": "makesingular", "args": ["potions of sickness"], "ok": "potion of sickness"}
+{"fn": "makesingular", "args": ["effervescent potions"], "ok": "effervescent potion"}
+{"fn": "makesingular", "args": ["fruit juices"], "ok": "fruit juice"}
+{"fn": "makesingular", "args": ["sky blues"], "ok": "sky blue"}
+{"fn": "makesingular", "args": ["potions of fruit juice"], "ok": "potion of fruit juice"}
+{"fn": "makesingular", "args": ["sky blue potions"], "ok": "sky blue potion"}
+{"fn": "makesingular", "args": ["acids"], "ok": "acid"}
+{"fn": "makesingular", "args": ["cloudies"], "ok": "cloudy"}
+{"fn": "makesingular", "args": ["potions of acid"], "ok": "potion of acid"}
+{"fn": "makesingular", "args": ["cloudy potions"], "ok": "cloudy potion"}
+{"fn": "makesingular", "args": ["oils"], "ok": "oil"}
+{"fn": "makesingular", "args": ["goldens"], "ok": "golden"}
+{"fn": "makesingular", "args": ["potions of oil"], "ok": "potion of oil"}
+{"fn": "makesingular", "args": ["golden potions"], "ok": "golden potion"}
+{"fn": "makesingular", "args": ["waters"], "ok": "water"}
+{"fn": "makesingular", "args": ["clears"], "ok": "clear"}
+{"fn": "makesingular", "args": ["potions of water"], "ok": "potion of water"}
+{"fn": "makesingular", "args": ["clear potions"], "ok": "clear potion"}
+{"fn": "makesingular", "args": ["enchant armors"], "ok": "enchant armor"}
+{"fn": "makesingular", "args": ["PHOL ENDE WODANS"], "ok": "PHOL ENDE WODAN"}
+{"fn": "makesingular", "args": ["scrolls of enchant armor"], "ok": "scroll of enchant armor"}
+{"fn": "makesingular", "args": ["scrolls labeled PHOL ENDE WODAN"], "ok": "scroll labeled PHOL ENDE WODAN"}
+{"fn": "makesingular", "args": ["destroy armors"], "ok": "destroy armor"}
+{"fn": "makesingular", "args": ["ETAOIN SHRDLUS"], "ok": "ETAOIN SHRDLUS"}
+{"fn": "makesingular", "args": ["scrolls of destroy armor"], "ok": "scroll of destroy armor"}
+{"fn": "makesingular", "args": ["scrolls labeled ETAOIN SHRDLU"], "ok": "scroll labeled ETAOIN SHRDLU"}
+{"fn": "makesingular", "args": ["confuse monsters"], "ok": "confuse monster"}
+{"fn": "makesingular", "args": ["DAIYEN FOOELSES"], "ok": "DAIYEN FOOELSE"}
+{"fn": "makesingular", "args": ["scrolls of confuse monster"], "ok": "scroll of confuse monster"}
+{"fn": "makesingular", "args": ["scrolls labeled DAIYEN FOOELS"], "ok": "scroll labeled DAIYEN FOOELS"}
+{"fn": "makesingular", "args": ["scare monsters"], "ok": "scare monster"}
+{"fn": "makesingular", "args": ["ZLORFIKS"], "ok": "ZLORFIK"}
+{"fn": "makesingular", "args": ["scrolls of scare monster"], "ok": "scroll of scare monster"}
+{"fn": "makesingular", "args": ["scrolls labeled ZLORFIK"], "ok": "scroll labeled ZLORFIK"}
+{"fn": "makesingular", "args": ["remove curses"], "ok": "remove curse"}
+{"fn": "makesingular", "args": ["STRC PRST SKRZ KRKS"], "ok": "STRC PRST SKRZ KRK"}
+{"fn": "makesingular", "args": ["scrolls of remove curse"], "ok": "scroll of remove curse"}
+{"fn": "makesingular", "args": ["scrolls labeled STRC PRST SKRZ KRK"], "ok": "scroll labeled STRC PRST SKRZ KRK"}
+{"fn": "makesingular", "args": ["enchant weapons"], "ok": "enchant weapon"}
+{"fn": "makesingular", "args": ["VAS CORP BET MANIS"], "ok": "VAS CORP BET MANI"}
+{"fn": "makesingular", "args": ["scrolls of enchant weapon"], "ok": "scroll of enchant weapon"}
+{"fn": "makesingular", "args": ["scrolls labeled VAS CORP BET MANI"], "ok": "scroll labeled VAS CORP BET MANI"}
+{"fn": "makesingular", "args": ["create monsters"], "ok": "create monster"}
+{"fn": "makesingular", "args": ["READ MES"], "ok": "READ ME"}
+{"fn": "makesingular", "args": ["scrolls of create monster"], "ok": "scroll of create monster"}
+{"fn": "makesingular", "args": ["scrolls labeled READ ME"], "ok": "scroll labeled READ ME"}
+{"fn": "makesingular", "args": ["tamings"], "ok": "taming"}
+{"fn": "makesingular", "args": ["ELBIB YLOHS"], "ok": "ELBIB YLOH"}
+{"fn": "makesingular", "args": ["scrolls of taming"], "ok": "scroll of taming"}
+{"fn": "makesingular", "args": ["scrolls labeled ELBIB YLOH"], "ok": "scroll labeled ELBIB YLOH"}
+{"fn": "makesingular", "args": ["genocides"], "ok": "genocide"}
+{"fn": "makesingular", "args": ["VE FORBRYDERNES"], "ok": "VE FORBRYDERNE"}
+{"fn": "makesingular", "args": ["scrolls of genocide"], "ok": "scroll of genocide"}
+{"fn": "makesingular", "args": ["scrolls labeled VE FORBRYDERNE"], "ok": "scroll labeled VE FORBRYDERNE"}
+{"fn": "makesingular", "args": ["lights"], "ok": "light"}
+{"fn": "makesingular", "args": ["GARVEN DEHS"], "ok": "GARVEN DEH"}
+{"fn": "makesingular", "args": ["scrolls of light"], "ok": "scroll of light"}
+{"fn": "makesingular", "args": ["scrolls labeled GARVEN DEH"], "ok": "scroll labeled GARVEN DEH"}
+{"fn": "makesingular", "args": ["VENZAR BORGAVVES"], "ok": "VENZAR BORGAVVE"}
+{"fn": "makesingular", "args": ["scrolls of teleportation"], "ok": "scroll of teleportation"}
+{"fn": "makesingular", "args": ["scrolls labeled VENZAR BORGAVVE"], "ok": "scroll labeled VENZAR BORGAVVE"}
+{"fn": "makesingular", "args": ["gold detections"], "ok": "gold detection"}
+{"fn": "makesingular", "args": ["VERR YED HORRES"], "ok": "VERR YED HORRE"}
+{"fn": "makesingular", "args": ["scrolls of gold detection"], "ok": "scroll of gold detection"}
+{"fn": "makesingular", "args": ["scrolls labeled VERR YED HORRE"], "ok": "scroll labeled VERR YED HORRE"}
+{"fn": "makesingular", "args": ["food detections"], "ok": "food detection"}
+{"fn": "makesingular", "args": ["LEP GEX VEN ZEAS"], "ok": "LEP GEX VEN ZEA"}
+{"fn": "makesingular", "args": ["scrolls of food detection"], "ok": "scroll of food detection"}
+{"fn": "makesingular", "args": ["scrolls labeled LEP GEX VEN ZEA"], "ok": "scroll labeled LEP GEX VEN ZEA"}
+{"fn": "makesingular", "args": ["identifies"], "ok": "identify"}
+{"fn": "makesingular", "args": ["ABRA KA DABRAS"], "ok": "ABRA KA DABRA"}
+{"fn": "makesingular", "args": ["scrolls of identify"], "ok": "scroll of identify"}
+{"fn": "makesingular", "args": ["scrolls labeled ABRA KA DABRA"], "ok": "scroll labeled ABRA KA DABRA"}
+{"fn": "makesingular", "args": ["magic mappings"], "ok": "magic mapping"}
+{"fn": "makesingular", "args": ["ASHPD SODALGS"], "ok": "ASHPD SODALG"}
+{"fn": "makesingular", "args": ["scrolls of magic mapping"], "ok": "scroll of magic mapping"}
+{"fn": "makesingular", "args": ["scrolls labeled ASHPD SODALG"], "ok": "scroll labeled ASHPD SODALG"}
+{"fn": "makesingular", "args": ["PRIRUTSENIES"], "ok": "PRIRUTSENY"}
+{"fn": "makesingular", "args": ["scrolls of amnesia"], "ok": "scroll of amnesia"}
+{"fn": "makesingular", "args": ["scrolls labeled PRIRUTSENIE"], "ok": "scroll labeled PRIRUTSENIE"}
+{"fn": "makesingular", "args": ["fires"], "ok": "fire"}
+{"fn": "makesingular", "args": ["PRATYAVAYAHS"], "ok": "PRATYAVAYAH"}
+{"fn": "makesingular", "args": ["scrolls of fire"], "ok": "scroll of fire"}
+{"fn": "makesingular", "args": ["scrolls labeled PRATYAVAYAH"], "ok": "scroll labeled PRATYAVAYAH"}
+{"fn": "makesingular", "args": ["earths"], "ok": "earth"}
+{"fn": "makesingular", "args": ["GNIK SISI VLES"], "ok": "GNIK SISI VLE"}
+{"fn": "makesingular", "args": ["scrolls of earth"], "ok": "scroll of earth"}
+{"fn": "makesingular", "args": ["scrolls labeled GNIK SISI VLE"], "ok": "scroll labeled GNIK SISI VLE"}
+{"fn": "makesingular", "args": ["punishments"], "ok": "punishment"}
+{"fn": "makesingular", "args": ["EIRIS SAZUN IDISIS"], "ok": "EIRIS SAZUN IDISI"}
+{"fn": "makesingular", "args": ["scrolls of punishment"], "ok": "scroll of punishment"}
+{"fn": "makesingular", "args": ["scrolls labeled EIRIS SAZUN IDISI"], "ok": "scroll labeled EIRIS SAZUN IDISI"}
+{"fn": "makesingular", "args": ["chargings"], "ok": "charging"}
+{"fn": "makesingular", "args": ["DUAM XNAHTS"], "ok": "DUAM XNAHT"}
+{"fn": "makesingular", "args": ["scrolls of charging"], "ok": "scroll of charging"}
+{"fn": "makesingular", "args": ["scrolls labeled DUAM XNAHT"], "ok": "scroll labeled DUAM XNAHT"}
+{"fn": "makesingular", "args": ["stinking clouds"], "ok": "stinking cloud"}
+{"fn": "makesingular", "args": ["VELOX NEBS"], "ok": "VELOX NEB"}
+{"fn": "makesingular", "args": ["scrolls of stinking cloud"], "ok": "scroll of stinking cloud"}
+{"fn": "makesingular", "args": ["scrolls labeled VELOX NEB"], "ok": "scroll labeled VELOX NEB"}
+{"fn": "makesingular", "args": ["XOR OTAS"], "ok": "XOR OTA"}
+{"fn": "makesingular", "args": ["scrolls labeled XOR OTA"], "ok": "scroll labeled XOR OTA"}
+{"fn": "makesingular", "args": ["MAPIRO MAHAMA DIROMATS"], "ok": "MAPIRO MAHAMA DIROMAT"}
+{"fn": "makesingular", "args": ["scrolls labeled MAPIRO MAHAMA DIROMAT"], "ok": "scroll labeled MAPIRO MAHAMA DIROMAT"}
+{"fn": "makesingular", "args": ["LOREM IPSUMS"], "ok": "LOREM IPSUM"}
+{"fn": "makesingular", "args": ["scrolls labeled LOREM IPSUM"], "ok": "scroll labeled LOREM IPSUM"}
+{"fn": "makesingular", "args": ["ANDOVA BEGARINS"], "ok": "ANDOVA BEGARIN"}
+{"fn": "makesingular", "args": ["scrolls labeled ANDOVA BEGARIN"], "ok": "scroll labeled ANDOVA BEGARIN"}
+{"fn": "makesingular", "args": ["XIXAXA XOXAXA XUXAXAS"], "ok": "XIXAXA XOXAXA XUXAXA"}
+{"fn": "makesingular", "args": ["scrolls labeled XIXAXA XOXAXA XUXAXA"], "ok": "scroll labeled XIXAXA XOXAXA XUXAXA"}
+{"fn": "makesingular", "args": ["THARRS"], "ok": "THARR"}
+{"fn": "makesingular", "args": ["scrolls labeled THARR"], "ok": "scroll labeled THARR"}
+{"fn": "makesingular", "args": ["FNORDS"], "ok": "FNORD"}
+{"fn": "makesingular", "args": ["scrolls labeled FNORD"], "ok": "scroll labeled FNORD"}
+{"fn": "makesingular", "args": ["KIRJES"], "ok": "KIRJE"}
+{"fn": "makesingular", "args": ["scrolls labeled KIRJE"], "ok": "scroll labeled KIRJE"}
+{"fn": "makesingular", "args": ["HAPAX LEGOMENONS"], "ok": "HAPAX LEGOMENON"}
+{"fn": "makesingular", "args": ["scrolls labeled HAPAX LEGOMENON"], "ok": "scroll labeled HAPAX LEGOMENON"}
+{"fn": "makesingular", "args": ["KERNOD WELS"], "ok": "KERNOD WEL"}
+{"fn": "makesingular", "args": ["scrolls labeled KERNOD WEL"], "ok": "scroll labeled KERNOD WEL"}
+{"fn": "makesingular", "args": ["TEMOVS"], "ok": "TEMOV"}
+{"fn": "makesingular", "args": ["scrolls labeled TEMOV"], "ok": "scroll labeled TEMOV"}
+{"fn": "makesingular", "args": ["KO BATES"], "ok": "KO BATE"}
+{"fn": "makesingular", "args": ["scrolls labeled KO BATE"], "ok": "scroll labeled KO BATE"}
+{"fn": "makesingular", "args": ["FOOBIE BLETCHES"], "ok": "FOOBIE BLETCH"}
+{"fn": "makesingular", "args": ["scrolls labeled FOOBIE BLETCH"], "ok": "scroll labeled FOOBIE BLETCH"}
+{"fn": "makesingular", "args": ["JUYED AWK YACCS"], "ok": "JUYED AWK YACC"}
+{"fn": "makesingular", "args": ["scrolls labeled JUYED AWK YACC"], "ok": "scroll labeled JUYED AWK YACC"}
+{"fn": "makesingular", "args": ["HACKEM MUCHES"], "ok": "HACKEM MUCH"}
+{"fn": "makesingular", "args": ["scrolls labeled HACKEM MUCHE"], "ok": "scroll labeled HACKEM MUCHE"}
+{"fn": "makesingular", "args": ["ZELGO MERS"], "ok": "ZELGO MER"}
+{"fn": "makesingular", "args": ["scrolls labeled ZELGO MER"], "ok": "scroll labeled ZELGO MER"}
+{"fn": "makesingular", "args": ["NR 9's"], "ok": "NR 9'"}
+{"fn": "makesingular", "args": ["scrolls labeled NR 9"], "ok": "scroll labeled NR 9"}
+{"fn": "makesingular", "args": ["YUM YUMS"], "ok": "YUM YUM"}
+{"fn": "makesingular", "args": ["scrolls labeled YUM YUM"], "ok": "scroll labeled YUM YUM"}
+{"fn": "makesingular", "args": ["GHOTIS"], "ok": "GHOTI"}
+{"fn": "makesingular", "args": ["scrolls labeled GHOTI"], "ok": "scroll labeled GHOTI"}
+{"fn": "makesingular", "args": ["ELAM EBOWS"], "ok": "ELAM EBOW"}
+{"fn": "makesingular", "args": ["scrolls labeled ELAM EBOW"], "ok": "scroll labeled ELAM EBOW"}
+{"fn": "makesingular", "args": ["mails"], "ok": "mail"}
+{"fn": "makesingular", "args": ["stampeds"], "ok": "stamped"}
+{"fn": "makesingular", "args": ["scrolls of mail"], "ok": "scroll of mail"}
+{"fn": "makesingular", "args": ["scrolls labeled stamped"], "ok": "scroll labeled stamped"}
+{"fn": "makesingular", "args": ["blank papers"], "ok": "blank paper"}
+{"fn": "makesingular", "args": ["unlabeleds"], "ok": "unlabeled"}
+{"fn": "makesingular", "args": ["scrolls of blank paper"], "ok": "scroll of blank paper"}
+{"fn": "makesingular", "args": ["scrolls labeled unlabeled"], "ok": "scroll labeled unlabeled"}
+{"fn": "makesingular", "args": ["digs"], "ok": "dig"}
+{"fn": "makesingular", "args": ["light blues"], "ok": "light blue"}
+{"fn": "makesingular", "args": ["spellbooks of dig"], "ok": "spellbook of dig"}
+{"fn": "makesingular", "args": ["light blue spellbooks"], "ok": "light blue spellbook"}
+{"fn": "makesingular", "args": ["magic missiles"], "ok": "magic missile"}
+{"fn": "makesingular", "args": ["cloths"], "ok": "cloth"}
+{"fn": "makesingular", "args": ["spellbooks of magic missile"], "ok": "spellbook of magic missile"}
+{"fn": "makesingular", "args": ["cloth spellbooks"], "ok": "cloth spellbook"}
+{"fn": "makesingular", "args": ["fireballs"], "ok": "fireball"}
+{"fn": "makesingular", "args": ["spellbooks of fireball"], "ok": "spellbook of fireball"}
+{"fn": "makesingular", "args": ["cyan spellbooks"], "ok": "cyan spellbook"}
+{"fn": "makesingular", "args": ["cones of cold"], "ok": "cone of cold"}
+{"fn": "makesingular", "args": ["light browns"], "ok": "light brown"}
+{"fn": "makesingular", "args": ["spellbooks of cone of cold"], "ok": "spellbook of cone of cold"}
+{"fn": "makesingular", "args": ["light brown spellbooks"], "ok": "light brown spellbook"}
+{"fn": "makesingular", "args": ["sleeps"], "ok": "sleep"}
+{"fn": "makesingular", "args": ["spellbooks of sleep"], "ok": "spellbook of sleep"}
+{"fn": "makesingular", "args": ["white spellbooks"], "ok": "white spellbook"}
+{"fn": "makesingular", "args": ["fingers of death"], "ok": "finger of death"}
+{"fn": "makesingular", "args": ["parchments"], "ok": "parchment"}
+{"fn": "makesingular", "args": ["spellbooks of finger of death"], "ok": "spellbook of finger of death"}
+{"fn": "makesingular", "args": ["parchment spellbooks"], "ok": "parchment spellbook"}
+{"fn": "makesingular", "args": ["indigos"], "ok": "indigo"}
+{"fn": "makesingular", "args": ["spellbooks of light"], "ok": "spellbook of light"}
+{"fn": "makesingular", "args": ["indigo spellbooks"], "ok": "indigo spellbook"}
+{"fn": "makesingular", "args": ["shinings"], "ok": "shining"}
+{"fn": "makesingular", "args": ["spellbooks of detect monsters"], "ok": "spellbook of detect monsters"}
+{"fn": "makesingular", "args": ["shining spellbooks"], "ok": "shining spellbook"}
+{"fn": "makesingular", "args": ["spellbooks of healing"], "ok": "spellbook of healing"}
+{"fn": "makesingular", "args": ["pink spellbooks"], "ok": "pink spellbook"}
+{"fn": "makesingular", "args": ["knocks"], "ok": "knock"}
+{"fn": "makesingular", "args": ["glitterings"], "ok": "glittering"}
+{"fn": "makesingular", "args": ["spellbooks of knock"], "ok": "spellbook of knock"}
+{"fn": "makesingular", "args": ["glittering spellbooks"], "ok": "glittering spellbook"}
+{"fn": "makesingular", "args": ["force bolts"], "ok": "force bolt"}
+{"fn": "makesingular", "args": ["dog eareds"], "ok": "dog eared"}
+{"fn": "makesingular", "args": ["spellbooks of force bolt"], "ok": "spellbook of force bolt"}
+{"fn": "makesingular", "args": ["dog eared spellbooks"], "ok": "dog eared spellbook"}
+{"fn": "makesingular", "args": ["staineds"], "ok": "stained"}
+{"fn": "makesingular", "args": ["spellbooks of confuse monster"], "ok": "spellbook of confuse monster"}
+{"fn": "makesingular", "args": ["stained spellbooks"], "ok": "stained spellbook"}
+{"fn": "makesingular", "args": ["cure blindnesses"], "ok": "cure blindness"}
+{"fn": "makesingular", "args": ["wrinkleds"], "ok": "wrinkled"}
+{"fn": "makesingular", "args": ["spellbooks of cure blindness"], "ok": "spellbook of cure blindness"}
+{"fn": "makesingular", "args": ["wrinkled spellbooks"], "ok": "wrinkled spellbook"}
+{"fn": "makesingular", "args": ["drain lifes"], "ok": "drain life"}
+{"fn": "makesingular", "args": ["vellums"], "ok": "vellum"}
+{"fn": "makesingular", "args": ["spellbooks of drain life"], "ok": "spellbook of drain life"}
+{"fn": "makesingular", "args": ["vellum spellbooks"], "ok": "vellum spellbook"}
+{"fn": "makesingular", "args": ["slow monsters"], "ok": "slow monster"}
+{"fn": "makesingular", "args": ["mottleds"], "ok": "mottled"}
+{"fn": "makesingular", "args": ["spellbooks of slow monster"], "ok": "spellbook of slow monster"}
+{"fn": "makesingular", "args": ["mottled spellbooks"], "ok": "mottled spellbook"}
+{"fn": "makesingular", "args": ["wizard locks"], "ok": "wizard lock"}
+{"fn": "makesingular", "args": ["spellbooks of wizard lock"], "ok": "spellbook of wizard lock"}
+{"fn": "makesingular", "args": ["magenta spellbooks"], "ok": "magenta spellbook"}
+{"fn": "makesingular", "args": ["light greens"], "ok": "light green"}
+{"fn": "makesingular", "args": ["spellbooks of create monster"], "ok": "spellbook of create monster"}
+{"fn": "makesingular", "args": ["light green spellbooks"], "ok": "light green spellbook"}
+{"fn": "makesingular", "args": ["detect foods"], "ok": "detect food"}
+{"fn": "makesingular", "args": ["grays"], "ok": "gray"}
+{"fn": "makesingular", "args": ["spellbooks of detect food"], "ok": "spellbook of detect food"}
+{"fn": "makesingular", "args": ["gray spellbooks"], "ok": "gray spellbook"}
+{"fn": "makesingular", "args": ["cause fears"], "ok": "cause fear"}
+{"fn": "makesingular", "args": ["dusties"], "ok": "dusty"}
+{"fn": "makesingular", "args": ["spellbooks of cause fear"], "ok": "spellbook of cause fear"}
+{"fn": "makesingular", "args": ["dusty spellbooks"], "ok": "dusty spellbook"}
+{"fn": "makesingular", "args": ["clairvoyances"], "ok": "clairvoyance"}
+{"fn": "makesingular", "args": ["purples"], "ok": "purple"}
+{"fn": "makesingular", "args": ["spellbooks of clairvoyance"], "ok": "spellbook of clairvoyance"}
+{"fn": "makesingular", "args": ["purple spellbooks"], "ok": "purple spellbook"}
+{"fn": "makesingular", "args": ["cure sicknesses"], "ok": "cure sickness"}
+{"fn": "makesingular", "args": ["thicks"], "ok": "thick"}
+{"fn": "makesingular", "args": ["spellbooks of cure sickness"], "ok": "spellbook of cure sickness"}
+{"fn": "makesingular", "args": ["thick spellbooks"], "ok": "thick spellbook"}
+{"fn": "makesingular", "args": ["charm monsters"], "ok": "charm monster"}
+{"fn": "makesingular", "args": ["spellbooks of charm monster"], "ok": "spellbook of charm monster"}
+{"fn": "makesingular", "args": ["gold spellbooks"], "ok": "gold spellbook"}
+{"fn": "makesingular", "args": ["haste selves"], "ok": "haste self"}
+{"fn": "makesingular", "args": ["raggeds"], "ok": "ragged"}
+{"fn": "makesingular", "args": ["spellbooks of haste self"], "ok": "spellbook of haste self"}
+{"fn": "makesingular", "args": ["ragged spellbooks"], "ok": "ragged spellbook"}
+{"fn": "makesingular", "args": ["detect unseens"], "ok": "detect unseen"}
+{"fn": "makesingular", "args": ["dark browns"], "ok": "dark brown"}
+{"fn": "makesingular", "args": ["spellbooks of detect unseen"], "ok": "spellbook of detect unseen"}
+{"fn": "makesingular", "args": ["dark brown spellbooks"], "ok": "dark brown spellbook"}
+{"fn": "makesingular", "args": ["leatheries"], "ok": "leathery"}
+{"fn": "makesingular", "args": ["spellbooks of levitation"], "ok": "spellbook of levitation"}
+{"fn": "makesingular", "args": ["leathery spellbooks"], "ok": "leathery spellbook"}
+{"fn": "makesingular", "args": ["spellbooks of extra healing"], "ok": "spellbook of extra healing"}
+{"fn": "makesingular", "args": ["dark green spellbooks"], "ok": "dark green spellbook"}
+{"fn": "makesingular", "args": ["checkereds"], "ok": "checkered"}
+{"fn": "makesingular", "args": ["spellbooks of restore ability"], "ok": "spellbook of restore ability"}
+{"fn": "makesingular", "args": ["checkered spellbooks"], "ok": "checkered spellbook"}
+{"fn": "makesingular", "args": ["spellbooks of invisibility"], "ok": "spellbook of invisibility"}
+{"fn": "makesingular", "args": ["copper spellbooks"], "ok": "copper spellbook"}
+{"fn": "makesingular", "args": ["detect treasures"], "ok": "detect treasure"}
+{"fn": "makesingular", "args": ["spellbooks of detect treasure"], "ok": "spellbook of detect treasure"}
+{"fn": "makesingular", "args": ["orange spellbooks"], "ok": "orange spellbook"}
+{"fn": "makesingular", "args": ["velvets"], "ok": "velvet"}
+{"fn": "makesingular", "args": ["spellbooks of remove curse"], "ok": "spellbook of remove curse"}
+{"fn": "makesingular", "args": ["velvet spellbooks"], "ok": "velvet spellbook"}
+{"fn": "makesingular", "args": ["violets"], "ok": "violet"}
+{"fn": "makesingular", "args": ["spellbooks of magic mapping"], "ok": "spellbook of magic mapping"}
+{"fn": "makesingular", "args": ["violet spellbooks"], "ok": "violet spellbook"}
+{"fn": "makesingular", "args": ["reds"], "ok": "red"}
+{"fn": "makesingular", "args": ["spellbooks of identify"], "ok": "spellbook of identify"}
+{"fn": "makesingular", "args": ["red spellbooks"], "ok": "red spellbook"}
+{"fn": "makesingular", "args": ["turn undeads"], "ok": "turn undead"}
+{"fn": "makesingular", "args": ["dulls"], "ok": "dull"}
+{"fn": "makesingular", "args": ["spellbooks of turn undead"], "ok": "spellbook of turn undead"}
+{"fn": "makesingular", "args": ["dull spellbooks"], "ok": "dull spellbook"}
+{"fn": "makesingular", "args": ["thins"], "ok": "thin"}
+{"fn": "makesingular", "args": ["spellbooks of polymorph"], "ok": "spellbook of polymorph"}
+{"fn": "makesingular", "args": ["thin spellbooks"], "ok": "thin spellbook"}
+{"fn": "makesingular", "args": ["teleport aways"], "ok": "teleport away"}
+{"fn": "makesingular", "args": ["spellbooks of teleport away"], "ok": "spellbook of teleport away"}
+{"fn": "makesingular", "args": ["yellow spellbooks"], "ok": "yellow spellbook"}
+{"fn": "makesingular", "args": ["create familiars"], "ok": "create familiar"}
+{"fn": "makesingular", "args": ["tans"], "ok": "tan"}
+{"fn": "makesingular", "args": ["spellbooks of create familiar"], "ok": "spellbook of create familiar"}
+{"fn": "makesingular", "args": ["tan spellbooks"], "ok": "tan spellbook"}
+{"fn": "makesingular", "args": ["cancellations"], "ok": "cancellation"}
+{"fn": "makesingular", "args": ["spellbooks of cancellation"], "ok": "spellbook of cancellation"}
+{"fn": "makesingular", "args": ["silver spellbooks"], "ok": "silver spellbook"}
+{"fn": "makesingular", "args": ["spellbooks of protection"], "ok": "spellbook of protection"}
+{"fn": "makesingular", "args": ["bronze spellbooks"], "ok": "bronze spellbook"}
+{"fn": "makesingular", "args": ["jumpings"], "ok": "jumping"}
+{"fn": "makesingular", "args": ["turquoises"], "ok": "turquoise"}
+{"fn": "makesingular", "args": ["spellbooks of jumping"], "ok": "spellbook of jumping"}
+{"fn": "makesingular", "args": ["turquoise spellbooks"], "ok": "turquoise spellbook"}
+{"fn": "makesingular", "args": ["stone to fleshes"], "ok": "stone to flesh"}
+{"fn": "makesingular", "args": ["dark blues"], "ok": "dark blue"}
+{"fn": "makesingular", "args": ["spellbooks of stone to flesh"], "ok": "spellbook of stone to flesh"}
+{"fn": "makesingular", "args": ["dark blue spellbooks"], "ok": "dark blue spellbook"}
+{"fn": "makesingular", "args": ["chain lightnings"], "ok": "chain lightning"}
+{"fn": "makesingular", "args": ["plaids"], "ok": "plaid"}
+{"fn": "makesingular", "args": ["spellbooks of chain lightning"], "ok": "spellbook of chain lightning"}
+{"fn": "makesingular", "args": ["plaid spellbooks"], "ok": "plaid spellbook"}
+{"fn": "makesingular", "args": ["plains"], "ok": "plain"}
+{"fn": "makesingular", "args": ["spellbooks of blank paper"], "ok": "spellbook of blank paper"}
+{"fn": "makesingular", "args": ["plain spellbooks"], "ok": "plain spellbook"}
+{"fn": "makesingular", "args": ["novels"], "ok": "novel"}
+{"fn": "makesingular", "args": ["paperbacks"], "ok": "paperback"}
+{"fn": "makesingular", "args": ["spellbooks of novel"], "ok": "spellbook of novel"}
+{"fn": "makesingular", "args": ["paperback spellbooks"], "ok": "paperback spellbook"}
+{"fn": "makesingular", "args": ["Books of the Dead"], "ok": "Book of the Dead"}
+{"fn": "makesingular", "args": ["papyri"], "ok": "papyri"}
+{"fn": "makesingular", "args": ["spellbooks of Book of the Dead"], "ok": "spellbook of Book of the Dead"}
+{"fn": "makesingular", "args": ["papyrus spellbooks"], "ok": "papyrus spellbook"}
+{"fn": "makesingular", "args": ["glasses"], "ok": "glass"}
+{"fn": "makesingular", "args": ["wands of light"], "ok": "wand of light"}
+{"fn": "makesingular", "args": ["glass wands"], "ok": "glass wand"}
+{"fn": "makesingular", "args": ["secret door detections"], "ok": "secret door detection"}
+{"fn": "makesingular", "args": ["maples"], "ok": "maple"}
+{"fn": "makesingular", "args": ["wands of secret door detection"], "ok": "wand of secret door detection"}
+{"fn": "makesingular", "args": ["maple wands"], "ok": "maple wand"}
+{"fn": "makesingular", "args": ["redwoods"], "ok": "redwood"}
+{"fn": "makesingular", "args": ["wands of enlightenment"], "ok": "wand of enlightenment"}
+{"fn": "makesingular", "args": ["redwood wands"], "ok": "redwood wand"}
+{"fn": "makesingular", "args": ["spikeds"], "ok": "spiked"}
+{"fn": "makesingular", "args": ["wands of create monster"], "ok": "wand of create monster"}
+{"fn": "makesingular", "args": ["spiked wands"], "ok": "spiked wand"}
+{"fn": "makesingular", "args": ["wishings"], "ok": "wishing"}
+{"fn": "makesingular", "args": ["crystals"], "ok": "crystal"}
+{"fn": "makesingular", "args": ["wands of wishing"], "ok": "wand of wishing"}
+{"fn": "makesingular", "args": ["crystal wands"], "ok": "crystal wand"}
+{"fn": "makesingular", "args": ["stases"], "ok": "stase"}
+{"fn": "makesingular", "args": ["wands of stasis"], "ok": "wand of stasis"}
+{"fn": "makesingular", "args": ["steel wands"], "ok": "steel wand"}
+{"fn": "makesingular", "args": ["nothings"], "ok": "nothing"}
+{"fn": "makesingular", "args": ["marbles"], "ok": "marble"}
+{"fn": "makesingular", "args": ["wands of nothing"], "ok": "wand of nothing"}
+{"fn": "makesingular", "args": ["marble wands"], "ok": "marble wand"}
+{"fn": "makesingular", "args": ["strikings"], "ok": "striking"}
+{"fn": "makesingular", "args": ["jeweleds"], "ok": "jeweled"}
+{"fn": "makesingular", "args": ["wands of striking"], "ok": "wand of striking"}
+{"fn": "makesingular", "args": ["jeweled wands"], "ok": "jeweled wand"}
+{"fn": "makesingular", "args": ["make invisibles"], "ok": "make invisible"}
+{"fn": "makesingular", "args": ["urania"], "ok": "urania"}
+{"fn": "makesingular", "args": ["wands of make invisible"], "ok": "wand of make invisible"}
+{"fn": "makesingular", "args": ["uranium wands"], "ok": "uranium wand"}
+{"fn": "makesingular", "args": ["wands of slow monster"], "ok": "wand of slow monster"}
+{"fn": "makesingular", "args": ["brass wands"], "ok": "brass wand"}
+{"fn": "makesingular", "args": ["speed monsters"], "ok": "speed monster"}
+{"fn": "makesingular", "args": ["zincs"], "ok": "zinc"}
+{"fn": "makesingular", "args": ["wands of speed monster"], "ok": "wand of speed monster"}
+{"fn": "makesingular", "args": ["zinc wands"], "ok": "zinc wand"}
+{"fn": "makesingular", "args": ["undead turnings"], "ok": "undead turning"}
+{"fn": "makesingular", "args": ["oaks"], "ok": "oak"}
+{"fn": "makesingular", "args": ["wands of undead turning"], "ok": "wand of undead turning"}
+{"fn": "makesingular", "args": ["oak wands"], "ok": "oak wand"}
+{"fn": "makesingular", "args": ["ebonies"], "ok": "ebony"}
+{"fn": "makesingular", "args": ["wands of polymorph"], "ok": "wand of polymorph"}
+{"fn": "makesingular", "args": ["ebony wands"], "ok": "ebony wand"}
+{"fn": "makesingular", "args": ["pines"], "ok": "pine"}
+{"fn": "makesingular", "args": ["wands of cancellation"], "ok": "wand of cancellation"}
+{"fn": "makesingular", "args": ["pine wands"], "ok": "pine wand"}
+{"fn": "makesingular", "args": ["wands of teleportation"], "ok": "wand of teleportation"}
+{"fn": "makesingular", "args": ["copper wands"], "ok": "copper wand"}
+{"fn": "makesingular", "args": ["openings"], "ok": "opening"}
+{"fn": "makesingular", "args": ["aluminums"], "ok": "aluminum"}
+{"fn": "makesingular", "args": ["wands of opening"], "ok": "wand of opening"}
+{"fn": "makesingular", "args": ["aluminum wands"], "ok": "aluminum wand"}
+{"fn": "makesingular", "args": ["lockings"], "ok": "locking"}
+{"fn": "makesingular", "args": ["wands of locking"], "ok": "wand of locking"}
+{"fn": "makesingular", "args": ["tin wands"], "ok": "tin wand"}
+{"fn": "makesingular", "args": ["probings"], "ok": "probing"}
+{"fn": "makesingular", "args": ["iridia"], "ok": "iridia"}
+{"fn": "makesingular", "args": ["wands of probing"], "ok": "wand of probing"}
+{"fn": "makesingular", "args": ["iridium wands"], "ok": "iridium wand"}
+{"fn": "makesingular", "args": ["diggings"], "ok": "digging"}
+{"fn": "makesingular", "args": ["wands of digging"], "ok": "wand of digging"}
+{"fn": "makesingular", "args": ["iron wands"], "ok": "iron wand"}
+{"fn": "makesingular", "args": ["wands of magic missile"], "ok": "wand of magic missile"}
+{"fn": "makesingular", "args": ["silver wands"], "ok": "silver wand"}
+{"fn": "makesingular", "args": ["curveds"], "ok": "curved"}
+{"fn": "makesingular", "args": ["wands of fire"], "ok": "wand of fire"}
+{"fn": "makesingular", "args": ["curved wands"], "ok": "curved wand"}
+{"fn": "makesingular", "args": ["colds"], "ok": "cold"}
+{"fn": "makesingular", "args": ["forkeds"], "ok": "forked"}
+{"fn": "makesingular", "args": ["wands of cold"], "ok": "wand of cold"}
+{"fn": "makesingular", "args": ["forked wands"], "ok": "forked wand"}
+{"fn": "makesingular", "args": ["platinums"], "ok": "platinum"}
+{"fn": "makesingular", "args": ["wands of sleep"], "ok": "wand of sleep"}
+{"fn": "makesingular", "args": ["platinum wands"], "ok": "platinum wand"}
+{"fn": "makesingular", "args": ["deaths"], "ok": "death"}
+{"fn": "makesingular", "args": ["longs"], "ok": "long"}
+{"fn": "makesingular", "args": ["wands of death"], "ok": "wand of death"}
+{"fn": "makesingular", "args": ["long wands"], "ok": "long wand"}
+{"fn": "makesingular", "args": ["lightnings"], "ok": "lightning"}
+{"fn": "makesingular", "args": ["runeds"], "ok": "runed"}
+{"fn": "makesingular", "args": ["wands of lightning"], "ok": "wand of lightning"}
+{"fn": "makesingular", "args": ["runed wands"], "ok": "runed wand"}
+{"fn": "makesingular", "args": ["shorts"], "ok": "short"}
+{"fn": "makesingular", "args": ["short wands"], "ok": "short wand"}
+{"fn": "makesingular", "args": ["hexagonal wands"], "ok": "hexagonal wand"}
+{"fn": "makesingular", "args": ["balsas"], "ok": "balsa"}
+{"fn": "makesingular", "args": ["balsa wands"], "ok": "balsa wand"}
+{"fn": "makesingular", "args": ["gold pieces"], "ok": "gold piece"}
+{"fn": "makesingular", "args": ["dilithium crystals"], "ok": "dilithium crystal"}
+{"fn": "makesingular", "args": ["white gems"], "ok": "white gem"}
+{"fn": "makesingular", "args": ["red gems"], "ok": "red gem"}
+{"fn": "makesingular", "args": ["jacinths"], "ok": "jacinth"}
+{"fn": "makesingular", "args": ["orange gems"], "ok": "orange gem"}
+{"fn": "makesingular", "args": ["blues"], "ok": "blue"}
+{"fn": "makesingular", "args": ["blue gems"], "ok": "blue gem"}
+{"fn": "makesingular", "args": ["black opals"], "ok": "black opal"}
+{"fn": "makesingular", "args": ["black gems"], "ok": "black gem"}
+{"fn": "makesingular", "args": ["greens"], "ok": "green"}
+{"fn": "makesingular", "args": ["green gems"], "ok": "green gem"}
+{"fn": "makesingular", "args": ["citrines"], "ok": "citrine"}
+{"fn": "makesingular", "args": ["yellow gems"], "ok": "yellow gem"}
+{"fn": "makesingular", "args": ["aquamarines"], "ok": "aquamarine"}
+{"fn": "makesingular", "args": ["ambers"], "ok": "amber"}
+{"fn": "makesingular", "args": ["yellowish browns"], "ok": "yellowish brown"}
+{"fn": "makesingular", "args": ["yellowish brown gems"], "ok": "yellowish brown gem"}
+{"fn": "makesingular", "args": ["jets"], "ok": "jet"}
+{"fn": "makesingular", "args": ["chrysoberyls"], "ok": "chrysoberyl"}
+{"fn": "makesingular", "args": ["garnets"], "ok": "garnet"}
+{"fn": "makesingular", "args": ["amethysts"], "ok": "amethyst"}
+{"fn": "makesingular", "args": ["violet gems"], "ok": "violet gem"}
+{"fn": "makesingular", "args": ["jaspers"], "ok": "jasper"}
+{"fn": "makesingular", "args": ["fluorites"], "ok": "fluorite"}
+{"fn": "makesingular", "args": ["obsidians"], "ok": "obsidian"}
+{"fn": "makesingular", "args": ["worthless pieces of white glass"], "ok": "worthless piece of white glass"}
+{"fn": "makesingular", "args": ["worthless pieces of blue glass"], "ok": "worthless piece of blue glass"}
+{"fn": "makesingular", "args": ["worthless pieces of red glass"], "ok": "worthless piece of red glass"}
+{"fn": "makesingular", "args": ["worthless pieces of yellowish brown glass"], "ok": "worthless piece of yellowish brown glass"}
+{"fn": "makesingular", "args": ["worthless pieces of orange glass"], "ok": "worthless piece of orange glass"}
+{"fn": "makesingular", "args": ["worthless pieces of yellow glass"], "ok": "worthless piece of yellow glass"}
+{"fn": "makesingular", "args": ["worthless pieces of black glass"], "ok": "worthless piece of black glass"}
+{"fn": "makesingular", "args": ["worthless pieces of green glass"], "ok": "worthless piece of green glass"}
+{"fn": "makesingular", "args": ["worthless pieces of violet glass"], "ok": "worthless piece of violet glass"}
+{"fn": "makesingular", "args": ["luckstones"], "ok": "luckstone"}
+{"fn": "makesingular", "args": ["gray gems"], "ok": "gray gem"}
+{"fn": "makesingular", "args": ["loadstones"], "ok": "loadstone"}
+{"fn": "makesingular", "args": ["touchstones"], "ok": "touchstone"}
+{"fn": "makesingular", "args": ["flints"], "ok": "flint"}
+{"fn": "makesingular", "args": ["rocks"], "ok": "rock"}
+{"fn": "makesingular", "args": ["boulders"], "ok": "boulder"}
+{"fn": "makesingular", "args": ["statues"], "ok": "statue"}
+{"fn": "makesingular", "args": ["heavy iron balls"], "ok": "heavy iron ball"}
+{"fn": "makesingular", "args": ["splashes of blinding venom"], "ok": "splash of blinding venom"}
+{"fn": "makesingular", "args": ["splashes of venom"], "ok": "splash of venom"}
+{"fn": "makesingular", "args": ["splashes of acid venom"], "ok": "splash of acid venom"}
+{"fn": "makesingular", "args": ["fairy"], "ok": "fairy"}
+{"fn": "makesingular", "args": ["fairies"], "ok": "fairy"}
+{"fn": "makesingular", "args": ["harpy"], "ok": "harpy"}
+{"fn": "makesingular", "args": ["harpies"], "ok": "harpy"}
+{"fn": "makesingular", "args": ["lily"], "ok": "lily"}
+{"fn": "makesingular", "args": ["lilies"], "ok": "lily"}
+{"fn": "makesingular", "args": ["jelly"], "ok": "jelly"}
+{"fn": "makesingular", "args": ["jellies"], "ok": "jelly"}
+{"fn": "makesingular", "args": ["dragonfly"], "ok": "dragonfly"}
+{"fn": "makesingular", "args": ["dragonflies"], "ok": "dragonfly"}
+{"fn": "makesingular", "args": ["candy"], "ok": "candy"}
+{"fn": "makesingular", "args": ["candies"], "ok": "candy"}
+{"fn": "makesingular", "args": ["body"], "ok": "body"}
+{"fn": "makesingular", "args": ["bodies"], "ok": "body"}
+{"fn": "makesingular", "args": ["city"], "ok": "city"}
+{"fn": "makesingular", "args": ["cities"], "ok": "city"}
+{"fn": "makesingular", "args": ["party"], "ok": "party"}
+{"fn": "makesingular", "args": ["parties"], "ok": "party"}
+{"fn": "makesingular", "args": ["berry"], "ok": "berry"}
+{"fn": "makesingular", "args": ["berries"], "ok": "berry"}
+{"fn": "makesingular", "args": ["story"], "ok": "story"}
+{"fn": "makesingular", "args": ["stories"], "ok": "story"}
+{"fn": "makesingular", "args": ["cherry"], "ok": "cherry"}
+{"fn": "makesingular", "args": ["cherries"], "ok": "cherry"}
+{"fn": "makesingular", "args": ["baby"], "ok": "baby"}
+{"fn": "makesingular", "args": ["babies"], "ok": "baby"}
+{"fn": "makesingular", "args": ["family"], "ok": "family"}
+{"fn": "makesingular", "args": ["families"], "ok": "family"}
+{"fn": "makesingular", "args": ["spy"], "ok": "spy"}
+{"fn": "makesingular", "args": ["spies"], "ok": "spy"}
+{"fn": "makesingular", "args": ["lady"], "ok": "lady"}
+{"fn": "makesingular", "args": ["ladies"], "ok": "lady"}
+{"fn": "makesingular", "args": ["army"], "ok": "army"}
+{"fn": "makesingular", "args": ["armies"], "ok": "army"}
+{"fn": "makesingular", "args": ["enemy"], "ok": "enemy"}
+{"fn": "makesingular", "args": ["enemies"], "ok": "enemy"}
+{"fn": "makesingular", "args": ["progeny"], "ok": "progeny"}
+{"fn": "makesingular", "args": ["progenies"], "ok": "progeny"}
+{"fn": "makesingular", "args": ["magpie"], "ok": "magpie"}
+{"fn": "makesingular", "args": ["magpies"], "ok": "magpy"}
+{"fn": "makesingular", "args": ["apple pie"], "ok": "apple pie"}
+{"fn": "makesingular", "args": ["apple pies"], "ok": "apple pie"}
+{"fn": "makesingular", "args": ["genie"], "ok": "genie"}
+{"fn": "makesingular", "args": ["genies"], "ok": "genie"}
+{"fn": "makesingular", "args": ["zombie"], "ok": "zombie"}
+{"fn": "makesingular", "args": ["zombies"], "ok": "zombie"}
+{"fn": "makesingular", "args": ["Valkyrie"], "ok": "Valkyrie"}
+{"fn": "makesingular", "args": ["Valkyries"], "ok": "Valkyrie"}
+{"fn": "makesingular", "args": ["Pie"], "ok": "Pie"}
+{"fn": "makesingular", "args": ["Pies"], "ok": "Pie"}
+{"fn": "makesingular", "args": ["COOKIE"], "ok": "COOKIE"}
+{"fn": "makesingular", "args": ["COOKIES"], "ok": "COOKIE"}
+{"fn": "makesingular", "args": ["leaf"], "ok": "leaf"}
+{"fn": "makesingular", "args": ["leaves"], "ok": "leaf"}
+{"fn": "makesingular", "args": ["loaf"], "ok": "loaf"}
+{"fn": "makesingular", "args": ["loaves"], "ok": "loaf"}
+{"fn": "makesingular", "args": ["thief"], "ok": "thief"}
+{"fn": "makesingular", "args": ["thieves"], "ok": "thief"}
+{"fn": "makesingular", "args": ["shelf"], "ok": "shelf"}
+{"fn": "makesingular", "args": ["shelves"], "ok": "shelf"}
+{"fn": "makesingular", "args": ["half"], "ok": "half"}
+{"fn": "makesingular", "args": ["halves"], "ok": "half"}
+{"fn": "makesingular", "args": ["calf"], "ok": "calf"}
+{"fn": "makesingular", "args": ["calves"], "ok": "calf"}
+{"fn": "makesingular", "args": ["self"], "ok": "self"}
+{"fn": "makesingular", "args": ["selves"], "ok": "self"}
+{"fn": "makesingular", "args": ["scarf"], "ok": "scarf"}
+{"fn": "makesingular", "args": ["scarves"], "ok": "scarf"}
+{"fn": "makesingular", "args": ["hoof"], "ok": "hoof"}
+{"fn": "makesingular", "args": ["hooves"], "ok": "hoof"}
+{"fn": "makesingular", "args": ["wife"], "ok": "wife"}
+{"fn": "makesingular", "args": ["wifes"], "ok": "wife"}
+{"fn": "makesingular", "args": ["life"], "ok": "life"}
+{"fn": "makesingular", "args": ["lifes"], "ok": "life"}
+{"fn": "makesingular", "args": ["clove"], "ok": "clove"}
+{"fn": "makesingular", "args": ["cloves"], "ok": "clove"}
+{"fn": "makesingular", "args": ["nerve"], "ok": "nerve"}
+{"fn": "makesingular", "args": ["nerves"], "ok": "nerve"}
+{"fn": "makesingular", "args": ["glove"], "ok": "glove"}
+{"fn": "makesingular", "args": ["sleeve"], "ok": "sleeve"}
+{"fn": "makesingular", "args": ["sleeves"], "ok": "sleef"}
+{"fn": "makesingular", "args": ["valve"], "ok": "valve"}
+{"fn": "makesingular", "args": ["valves"], "ok": "valf"}
+{"fn": "makesingular", "args": ["olive"], "ok": "olive"}
+{"fn": "makesingular", "args": ["olives"], "ok": "olif"}
+{"fn": "makesingular", "args": ["cave"], "ok": "cave"}
+{"fn": "makesingular", "args": ["caves"], "ok": "caf"}
+{"fn": "makesingular", "args": ["drive"], "ok": "drive"}
+{"fn": "makesingular", "args": ["drives"], "ok": "drif"}
+{"fn": "makesingular", "args": ["Wolf"], "ok": "Wolf"}
+{"fn": "makesingular", "args": ["Wolves"], "ok": "Wolf"}
+{"fn": "makesingular", "args": ["ELF"], "ok": "ELF"}
+{"fn": "makesingular", "args": ["ELVES"], "ok": "ELF"}
+{"fn": "makesingular", "args": ["diagnosis"], "ok": "diagnosi"}
+{"fn": "makesingular", "args": ["diagnoses"], "ok": "diagnose"}
+{"fn": "makesingular", "args": ["analysis"], "ok": "analysi"}
+{"fn": "makesingular", "args": ["analyses"], "ok": "analyse"}
+{"fn": "makesingular", "args": ["thesis"], "ok": "thesi"}
+{"fn": "makesingular", "args": ["theses"], "ok": "thes"}
+{"fn": "makesingular", "args": ["basis"], "ok": "basi"}
+{"fn": "makesingular", "args": ["bases"], "ok": "base"}
+{"fn": "makesingular", "args": ["oasis"], "ok": "oasi"}
+{"fn": "makesingular", "args": ["oases"], "ok": "oase"}
+{"fn": "makesingular", "args": ["crisis"], "ok": "crisi"}
+{"fn": "makesingular", "args": ["crises"], "ok": "crise"}
+{"fn": "makesingular", "args": ["emphasis"], "ok": "emphasi"}
+{"fn": "makesingular", "args": ["emphases"], "ok": "emphase"}
+{"fn": "makesingular", "args": ["axis"], "ok": "axi"}
+{"fn": "makesingular", "args": ["axises"], "ok": "axise"}
+{"fn": "makesingular", "args": ["sphinx"], "ok": "sphinx"}
+{"fn": "makesingular", "args": ["sphinxes"], "ok": "sphinx"}
+{"fn": "makesingular", "args": ["larynx"], "ok": "larynx"}
+{"fn": "makesingular", "args": ["larynxes"], "ok": "larynx"}
+{"fn": "makesingular", "args": ["church"], "ok": "church"}
+{"fn": "makesingular", "args": ["churches"], "ok": "church"}
+{"fn": "makesingular", "args": ["bench"], "ok": "bench"}
+{"fn": "makesingular", "args": ["benches"], "ok": "bench"}
+{"fn": "makesingular", "args": ["witch"], "ok": "witch"}
+{"fn": "makesingular", "args": ["witches"], "ok": "witch"}
+{"fn": "makesingular", "args": ["watch"], "ok": "watch"}
+{"fn": "makesingular", "args": ["watches"], "ok": "watch"}
+{"fn": "makesingular", "args": ["branch"], "ok": "branch"}
+{"fn": "makesingular", "args": ["branches"], "ok": "branch"}
+{"fn": "makesingular", "args": ["coach"], "ok": "coach"}
+{"fn": "makesingular", "args": ["coaches"], "ok": "coach"}
+{"fn": "makesingular", "args": ["lotus"], "ok": "lotus"}
+{"fn": "makesingular", "args": ["lotuses"], "ok": "lotus"}
+{"fn": "makesingular", "args": ["bus"], "ok": "bus"}
+{"fn": "makesingular", "args": ["buses"], "ok": "bus"}
+{"fn": "makesingular", "args": ["virus"], "ok": "virus"}
+{"fn": "makesingular", "args": ["viri"], "ok": "viri"}
+{"fn": "makesingular", "args": ["status"], "ok": "status"}
+{"fn": "makesingular", "args": ["stati"], "ok": "stati"}
+{"fn": "makesingular", "args": ["focus"], "ok": "focus"}
+{"fn": "makesingular", "args": ["foci"], "ok": "foci"}
+{"fn": "makesingular", "args": ["bonus"], "ok": "bonus"}
+{"fn": "makesingular", "args": ["boni"], "ok": "boni"}
+{"fn": "makesingular", "args": ["splash"], "ok": "splash"}
+{"fn": "makesingular", "args": ["splashes"], "ok": "splash"}
+{"fn": "makesingular", "args": ["dish"], "ok": "dish"}
+{"fn": "makesingular", "args": ["dishes"], "ok": "dish"}
+{"fn": "makesingular", "args": ["bush"], "ok": "bush"}
+{"fn": "makesingular", "args": ["bushes"], "ok": "bush"}
+{"fn": "makesingular", "args": ["brush"], "ok": "brush"}
+{"fn": "makesingular", "args": ["brushes"], "ok": "brush"}
+{"fn": "makesingular", "args": ["wish"], "ok": "wish"}
+{"fn": "makesingular", "args": ["wishes"], "ok": "wish"}
+{"fn": "makesingular", "args": ["class"], "ok": "class"}
+{"fn": "makesingular", "args": ["classes"], "ok": "class"}
+{"fn": "makesingular", "args": ["moss"], "ok": "moss"}
+{"fn": "makesingular", "args": ["mosses"], "ok": "moss"}
+{"fn": "makesingular", "args": ["boss"], "ok": "boss"}
+{"fn": "makesingular", "args": ["bosses"], "ok": "boss"}
+{"fn": "makesingular", "args": ["kiss"], "ok": "kiss"}
+{"fn": "makesingular", "args": ["kisses"], "ok": "kiss"}
+{"fn": "makesingular", "args": ["princess"], "ok": "princess"}
+{"fn": "makesingular", "args": ["princesses"], "ok": "princess"}
+{"fn": "makesingular", "args": ["tomato"], "ok": "tomato"}
+{"fn": "makesingular", "args": ["tomatoes"], "ok": "tomato"}
+{"fn": "makesingular", "args": ["potato"], "ok": "potato"}
+{"fn": "makesingular", "args": ["potatoes"], "ok": "potato"}
+{"fn": "makesingular", "args": ["hero"], "ok": "hero"}
+{"fn": "makesingular", "args": ["heros"], "ok": "hero"}
+{"fn": "makesingular", "args": ["echo"], "ok": "echo"}
+{"fn": "makesingular", "args": ["echos"], "ok": "echo"}
+{"fn": "makesingular", "args": ["volcano"], "ok": "volcano"}
+{"fn": "makesingular", "args": ["volcanos"], "ok": "volcano"}
+{"fn": "makesingular", "args": ["torpedo"], "ok": "torpedo"}
+{"fn": "makesingular", "args": ["torpedos"], "ok": "torpedo"}
+{"fn": "makesingular", "args": ["mass"], "ok": "mass"}
+{"fn": "makesingular", "args": ["masses"], "ok": "mass"}
+{"fn": "makesingular", "args": ["Box"], "ok": "Box"}
+{"fn": "makesingular", "args": ["Boxes"], "ok": "Box"}
+{"fn": "makesingular", "args": ["WITCH"], "ok": "WITCH"}
+{"fn": "makesingular", "args": ["WITCHES"], "ok": "WITCH"}
+{"fn": "makesingular", "args": ["box of candy"], "ok": "box of candy"}
+{"fn": "makesingular", "args": ["boxes of candy"], "ok": "box of candy"}
+{"fn": "makesingular", "args": ["church of nowhere"], "ok": "church of nowhere"}
+{"fn": "makesingular", "args": ["churches of nowhere"], "ok": "church of nowhere"}
+{"fn": "makesingular", "args": ["glass of water"], "ok": "glass of water"}
+{"fn": "makesingular", "args": ["glasses of water"], "ok": "glass of water"}
+{"fn": "makesingular", "args": ["octopus"], "ok": "octopus"}
+{"fn": "makesingular", "args": ["octopi"], "ok": "octopi"}
+{"fn": "makesingular", "args": ["nexus"], "ok": "nexus"}
+{"fn": "makesingular", "args": ["nexi"], "ok": "nexi"}
+{"fn": "makesingular", "args": ["lens"], "ok": "lens"}
+{"fn": "makesingular", "args": ["magic lens"], "ok": "magic lens"}
+{"fn": "makesingular", "args": ["magic lenses"], "ok": "magic lenses"}
+{"fn": "makesingular", "args": ["pair of lenses"], "ok": "pair of lenses"}
+{"fn": "makesingular", "args": ["matzo"], "ok": "matzo"}
+{"fn": "makesingular", "args": ["alga"], "ok": "alga"}
+{"fn": "makesingular", "args": ["algae"], "ok": "alga"}
+{"fn": "makesingular", "args": ["larva"], "ok": "larva"}
+{"fn": "makesingular", "args": ["larvae"], "ok": "larva"}
+{"fn": "makesingular", "args": ["alumna"], "ok": "alumna"}
+{"fn": "makesingular", "args": ["alumnas"], "ok": "alumna"}
+{"fn": "makesingular", "args": ["vertebra"], "ok": "vertebra"}
+{"fn": "makesingular", "args": ["vertebrae"], "ok": "vertebra"}
+{"fn": "makesingular", "args": ["bureau"], "ok": "bureau"}
+{"fn": "makesingular", "args": ["bureaus"], "ok": "bureaus"}
+{"fn": "makesingular", "args": ["plateau"], "ok": "plateau"}
+{"fn": "makesingular", "args": ["plateaux"], "ok": "plateau"}
+{"fn": "makesingular", "args": ["chateau"], "ok": "chateau"}
+{"fn": "makesingular", "args": ["chateaux"], "ok": "chateau"}
+{"fn": "makesingular", "args": ["tableau"], "ok": "tableau"}
+{"fn": "makesingular", "args": ["tableaux"], "ok": "tableau"}
+{"fn": "makesingular", "args": ["gateau"], "ok": "gateau"}
+{"fn": "makesingular", "args": ["gateaux"], "ok": "gateau"}
+{"fn": "makesingular", "args": ["trousseau"], "ok": "trousseau"}
+{"fn": "makesingular", "args": ["trousseaux"], "ok": "trousseau"}
+{"fn": "makesingular", "args": ["bacterium"], "ok": "bacterium"}
+{"fn": "makesingular", "args": ["bacteria"], "ok": "bacterium"}
+{"fn": "makesingular", "args": ["criterium"], "ok": "criterium"}
+{"fn": "makesingular", "args": ["criteria"], "ok": "criterium"}
+{"fn": "makesingular", "args": ["cafeteria"], "ok": "cafeterium"}
+{"fn": "makesingular", "args": ["cafeterias"], "ok": "cafeteria"}
+{"fn": "makesingular", "args": ["galleria"], "ok": "gallerium"}
+{"fn": "makesingular", "args": ["gallerias"], "ok": "galleria"}
+{"fn": "makesingular", "args": ["media"], "ok": "media"}
+{"fn": "makesingular", "args": ["medias"], "ok": "media"}
+{"fn": "makesingular", "args": ["man"], "ok": "man"}
+{"fn": "makesingular", "args": ["men"], "ok": "man"}
+{"fn": "makesingular", "args": ["woman"], "ok": "woman"}
+{"fn": "makesingular", "args": ["women"], "ok": "woman"}
+{"fn": "makesingular", "args": ["fireman"], "ok": "fireman"}
+{"fn": "makesingular", "args": ["firemen"], "ok": "fireman"}
+{"fn": "makesingular", "args": ["gentleman"], "ok": "gentleman"}
+{"fn": "makesingular", "args": ["gentlemen"], "ok": "gentleman"}
+{"fn": "makesingular", "args": ["mailman"], "ok": "mailman"}
+{"fn": "makesingular", "args": ["mailmen"], "ok": "mailman"}
+{"fn": "makesingular", "args": ["Norseman"], "ok": "Norseman"}
+{"fn": "makesingular", "args": ["Norsemen"], "ok": "Norseman"}
+{"fn": "makesingular", "args": ["Roman"], "ok": "Roman"}
+{"fn": "makesingular", "args": ["Romen"], "ok": "Roman"}
+{"fn": "makesingular", "args": ["Norman"], "ok": "Norman"}
+{"fn": "makesingular", "args": ["Normen"], "ok": "Norman"}
+{"fn": "makesingular", "args": ["German"], "ok": "German"}
+{"fn": "makesingular", "args": ["Germen"], "ok": "German"}
+{"fn": "makesingular", "args": ["shaman"], "ok": "shaman"}
+{"fn": "makesingular", "args": ["shamans"], "ok": "shaman"}
+{"fn": "makesingular", "args": ["talisman"], "ok": "talisman"}
+{"fn": "makesingular", "args": ["talismans"], "ok": "talisman"}
+{"fn": "makesingular", "args": ["ottoman"], "ok": "ottoman"}
+{"fn": "makesingular", "args": ["ottomans"], "ok": "ottoman"}
+{"fn": "makesingular", "args": ["caiman"], "ok": "caiman"}
+{"fn": "makesingular", "args": ["caimans"], "ok": "caiman"}
+{"fn": "makesingular", "args": ["cayman"], "ok": "cayman"}
+{"fn": "makesingular", "args": ["caymans"], "ok": "cayman"}
+{"fn": "makesingular", "args": ["Dwarf lord"], "ok": "Dwarf lord"}
+{"fn": "makesingular", "args": ["Dwarf lords"], "ok": "Dwarf lord"}
+{"fn": "makesingular", "args": ["were-man"], "ok": "were-man"}
+{"fn": "makesingular", "args": ["were-men"], "ok": "were-man"}
+{"fn": "makesingular", "args": ["gas"], "ok": "ga"}
+{"fn": "makesingular", "args": ["gases"], "ok": "gase"}
+{"fn": "makesingular", "args": ["iris"], "ok": "iri"}
+{"fn": "makesingular", "args": ["irises"], "ok": "irise"}
+{"fn": "makesingular", "args": ["gnus"], "ok": "gnus"}
+{"fn": "makesingular", "args": ["gni"], "ok": "gni"}
+{"fn": "makesingular", "args": ["mess"], "ok": "mess"}
+{"fn": "makesingular", "args": ["messes"], "ok": "mess"}
+{"fn": "makesingular", "args": ["they"], "ok": "it"}
+{"fn": "makesingular", "args": ["theys"], "ok": "they"}
+{"fn": "makesingular", "args": ["them"], "ok": "it"}
+{"fn": "makesingular", "args": ["thems"], "ok": "them"}
+{"fn": "makesingular", "args": ["their"], "ok": "its"}
+{"fn": "makesingular", "args": ["theirs"], "ok": "their"}
+{"fn": "makesingular", "args": ["They"], "ok": "It"}
+{"fn": "makesingular", "args": ["Theys"], "ok": "They"}
+{"fn": "makesingular", "args": ["Them"], "ok": "It"}
+{"fn": "makesingular", "args": ["Thems"], "ok": "Them"}
+{"fn": "makesingular", "args": ["Their"], "ok": "Its"}
+{"fn": "makesingular", "args": ["Theirs"], "ok": "Their"}
+{"fn": "makesingular", "args": ["THEY"], "ok": "It"}
+{"fn": "makesingular", "args": ["THEYS"], "ok": "THEY"}
+{"fn": "makesingular", "args": ["theirses"], "ok": "theirse"}
+{"fn": "makesingular", "args": ["progenies of the genies"], "ok": "progeny of the genies"}
+{"fn": "makesingular", "args": ["lombies"], "ok": "lombie"}
+{"fn": "makesingular", "args": ["hobbies"], "ok": "hobby"}
+{"fn": "makesingular", "args": ["Cookies"], "ok": "Cookie"}
+{"fn": "makesingular", "args": ["WOLVES"], "ok": "WOLF"}
+{"fn": "makesingular", "args": ["knives of the north"], "ok": "knife of the north"}
+{"fn": "makesingular", "args": ["nerves of steel"], "ok": "nerve of steel"}
+{"fn": "makesingular", "args": ["eses"], "ok": "es"}
+{"fn": "makesingular", "args": ["oxes"], "ok": "ox"}
+{"fn": "makesingular", "args": ["viruses"], "ok": "virus"}
+{"fn": "makesingular", "args": ["heroes"], "ok": "heroe"}
+{"fn": "makesingular", "args": ["echoes"], "ok": "echoe"}
+{"fn": "makesingular", "args": ["BOXES"], "ok": "BOX"}
+{"fn": "makesingular", "args": ["tengus"], "ok": "tengu"}
+{"fn": "makesingular", "args": ["bureaux"], "ok": "bureau"}
+{"fn": "makesingular", "args": ["Germans"], "ok": "German"}
+{"fn": "makesingular", "args": ["Romans"], "ok": "Roman"}
+{"fn": "makesingular", "args": ["Normans"], "ok": "Norman"}
+{"fn": "makesingular", "args": ["specimen"], "ok": "specimen"}
+{"fn": "makesingular", "args": ["abdomen"], "ok": "abdomen"}
+{"fn": "makesingular", "args": ["Abdomen"], "ok": "Abdomen"}
+{"fn": "makesingular", "args": ["big abdomen"], "ok": "big abdomen"}
+{"fn": "makesingular", "args": ["xabdomen"], "ok": "xabdoman"}
+{"fn": "makesingular", "args": ["stamen"], "ok": "stamen"}
+{"fn": "makesingular", "args": ["omen"], "ok": "omen"}
+{"fn": "makesingular", "args": ["women of the north"], "ok": "woman of the north"}
+{"fn": "makesingular", "args": ["amen"], "ok": "amen"}
+{"fn": "makesingular", "args": ["hymen"], "ok": "hymen"}
+{"fn": "makesingular", "args": ["yamen"], "ok": "yamen"}
+{"fn": "makesingular", "args": ["dolmen"], "ok": "dolman"}
+{"fn": "makesingular", "args": ["regimen"], "ok": "regiman"}
+{"fn": "makesingular", "args": ["lumen"], "ok": "lumen"}
+{"fn": "makesingular", "args": ["nomen"], "ok": "nomen"}
+{"fn": "makesingular", "args": ["numen"], "ok": "numen"}
+{"fn": "makesingular", "args": ["semen"], "ok": "semen"}
+{"fn": "makesingular", "args": ["ramen"], "ok": "ramen"}
+{"fn": "makesingular", "args": ["ruben"], "ok": "ruben"}
+{"fn": "makesingular", "args": ["oven"], "ok": "oven"}
+{"fn": "makesingular", "args": ["albumen"], "ok": "albuman"}
+{"fn": "makesingular", "args": ["big albumen"], "ok": "big albuman"}
+{"fn": "makesingular", "args": ["xalbumen"], "ok": "xalbuman"}
+{"fn": "makesingular", "args": ["ALBUMEN"], "ok": "ALBUMAN"}
+{"fn": "makesingular", "args": ["albumans"], "ok": "albuman"}
+{"fn": "makesingular", "args": ["albuman"], "ok": "albuman"}
+{"fn": "makesingular", "args": ["big albuman"], "ok": "big albuman"}
+{"fn": "makesingular", "args": ["xalbuman"], "ok": "xalbuman"}
+{"fn": "makesingular", "args": ["ALBUMAN"], "ok": "ALBUMAN"}
+{"fn": "makesingular", "args": ["albumens"], "ok": "albumen"}
+{"fn": "makesingular", "args": ["big albumens"], "ok": "big albumen"}
+{"fn": "makesingular", "args": ["xalbumens"], "ok": "xalbumen"}
+{"fn": "makesingular", "args": ["ALBUMENS"], "ok": "ALBUMEN"}
+{"fn": "makesingular", "args": ["big albumans"], "ok": "big albuman"}
+{"fn": "makesingular", "args": ["xalbumans"], "ok": "xalbuman"}
+{"fn": "makesingular", "args": ["ALBUMANS"], "ok": "ALBUMAN"}
+{"fn": "makesingular", "args": ["antihumen"], "ok": "antihuman"}
+{"fn": "makesingular", "args": ["big antihumen"], "ok": "big antihuman"}
+{"fn": "makesingular", "args": ["xantihumen"], "ok": "xantihuman"}
+{"fn": "makesingular", "args": ["ANTIHUMEN"], "ok": "ANTIHUMAN"}
+{"fn": "makesingular", "args": ["antihumans"], "ok": "antihuman"}
+{"fn": "makesingular", "args": ["antihuman"], "ok": "antihuman"}
+{"fn": "makesingular", "args": ["big antihuman"], "ok": "big antihuman"}
+{"fn": "makesingular", "args": ["xantihuman"], "ok": "xantihuman"}
+{"fn": "makesingular", "args": ["ANTIHUMAN"], "ok": "ANTIHUMAN"}
+{"fn": "makesingular", "args": ["antihumens"], "ok": "antihumen"}
+{"fn": "makesingular", "args": ["big antihumens"], "ok": "big antihumen"}
+{"fn": "makesingular", "args": ["xantihumens"], "ok": "xantihumen"}
+{"fn": "makesingular", "args": ["ANTIHUMENS"], "ok": "ANTIHUMEN"}
+{"fn": "makesingular", "args": ["big antihumans"], "ok": "big antihuman"}
+{"fn": "makesingular", "args": ["xantihumans"], "ok": "xantihuman"}
+{"fn": "makesingular", "args": ["ANTIHUMANS"], "ok": "ANTIHUMAN"}
+{"fn": "makesingular", "args": ["antimen"], "ok": "antiman"}
+{"fn": "makesingular", "args": ["big antimen"], "ok": "big antiman"}
+{"fn": "makesingular", "args": ["xantimen"], "ok": "xantiman"}
+{"fn": "makesingular", "args": ["ANTIMEN"], "ok": "ANTIMAN"}
+{"fn": "makesingular", "args": ["antimans"], "ok": "antiman"}
+{"fn": "makesingular", "args": ["antiman"], "ok": "antiman"}
+{"fn": "makesingular", "args": ["big antiman"], "ok": "big antiman"}
+{"fn": "makesingular", "args": ["xantiman"], "ok": "xantiman"}
+{"fn": "makesingular", "args": ["ANTIMAN"], "ok": "ANTIMAN"}
+{"fn": "makesingular", "args": ["antimens"], "ok": "antimen"}
+{"fn": "makesingular", "args": ["big antimens"], "ok": "big antimen"}
+{"fn": "makesingular", "args": ["xantimens"], "ok": "xantimen"}
+{"fn": "makesingular", "args": ["ANTIMENS"], "ok": "ANTIMEN"}
+{"fn": "makesingular", "args": ["big antimans"], "ok": "big antiman"}
+{"fn": "makesingular", "args": ["xantimans"], "ok": "xantiman"}
+{"fn": "makesingular", "args": ["ANTIMANS"], "ok": "ANTIMAN"}
+{"fn": "makesingular", "args": ["atamen"], "ok": "ataman"}
+{"fn": "makesingular", "args": ["big atamen"], "ok": "big ataman"}
+{"fn": "makesingular", "args": ["xatamen"], "ok": "xataman"}
+{"fn": "makesingular", "args": ["ATAMEN"], "ok": "ATAMAN"}
+{"fn": "makesingular", "args": ["atamans"], "ok": "ataman"}
+{"fn": "makesingular", "args": ["ataman"], "ok": "ataman"}
+{"fn": "makesingular", "args": ["big ataman"], "ok": "big ataman"}
+{"fn": "makesingular", "args": ["xataman"], "ok": "xataman"}
+{"fn": "makesingular", "args": ["ATAMAN"], "ok": "ATAMAN"}
+{"fn": "makesingular", "args": ["atamens"], "ok": "atamen"}
+{"fn": "makesingular", "args": ["big atamens"], "ok": "big atamen"}
+{"fn": "makesingular", "args": ["xatamens"], "ok": "xatamen"}
+{"fn": "makesingular", "args": ["ATAMENS"], "ok": "ATAMEN"}
+{"fn": "makesingular", "args": ["big atamans"], "ok": "big ataman"}
+{"fn": "makesingular", "args": ["xatamans"], "ok": "xataman"}
+{"fn": "makesingular", "args": ["ATAMANS"], "ok": "ATAMAN"}
+{"fn": "makesingular", "args": ["automen"], "ok": "automan"}
+{"fn": "makesingular", "args": ["big automen"], "ok": "big automan"}
+{"fn": "makesingular", "args": ["xautomen"], "ok": "xautoman"}
+{"fn": "makesingular", "args": ["AUTOMEN"], "ok": "AUTOMAN"}
+{"fn": "makesingular", "args": ["automans"], "ok": "automan"}
+{"fn": "makesingular", "args": ["automan"], "ok": "automan"}
+{"fn": "makesingular", "args": ["big automan"], "ok": "big automan"}
+{"fn": "makesingular", "args": ["xautoman"], "ok": "xautoman"}
+{"fn": "makesingular", "args": ["AUTOMAN"], "ok": "AUTOMAN"}
+{"fn": "makesingular", "args": ["automens"], "ok": "automen"}
+{"fn": "makesingular", "args": ["big automens"], "ok": "big automen"}
+{"fn": "makesingular", "args": ["xautomens"], "ok": "xautomen"}
+{"fn": "makesingular", "args": ["AUTOMENS"], "ok": "AUTOMEN"}
+{"fn": "makesingular", "args": ["big automans"], "ok": "big automan"}
+{"fn": "makesingular", "args": ["xautomans"], "ok": "xautoman"}
+{"fn": "makesingular", "args": ["AUTOMANS"], "ok": "AUTOMAN"}
+{"fn": "makesingular", "args": ["bildungsromen"], "ok": "bildungsroman"}
+{"fn": "makesingular", "args": ["big bildungsromen"], "ok": "big bildungsroman"}
+{"fn": "makesingular", "args": ["xbildungsromen"], "ok": "xbildungsroman"}
+{"fn": "makesingular", "args": ["BILDUNGSROMEN"], "ok": "BILDUNGSROMAN"}
+{"fn": "makesingular", "args": ["bildungsromans"], "ok": "bildungsroman"}
+{"fn": "makesingular", "args": ["bildungsroman"], "ok": "bildungsroman"}
+{"fn": "makesingular", "args": ["big bildungsroman"], "ok": "big bildungsroman"}
+{"fn": "makesingular", "args": ["xbildungsroman"], "ok": "xbildungsroman"}
+{"fn": "makesingular", "args": ["BILDUNGSROMAN"], "ok": "BILDUNGSROMAN"}
+{"fn": "makesingular", "args": ["bildungsromens"], "ok": "bildungsromen"}
+{"fn": "makesingular", "args": ["big bildungsromens"], "ok": "big bildungsromen"}
+{"fn": "makesingular", "args": ["xbildungsromens"], "ok": "xbildungsromen"}
+{"fn": "makesingular", "args": ["BILDUNGSROMENS"], "ok": "BILDUNGSROMEN"}
+{"fn": "makesingular", "args": ["big bildungsromans"], "ok": "big bildungsroman"}
+{"fn": "makesingular", "args": ["xbildungsromans"], "ok": "xbildungsroman"}
+{"fn": "makesingular", "args": ["BILDUNGSROMANS"], "ok": "BILDUNGSROMAN"}
+{"fn": "makesingular", "args": ["caimen"], "ok": "caiman"}
+{"fn": "makesingular", "args": ["big caimen"], "ok": "big caiman"}
+{"fn": "makesingular", "args": ["xcaimen"], "ok": "xcaiman"}
+{"fn": "makesingular", "args": ["CAIMEN"], "ok": "CAIMAN"}
+{"fn": "makesingular", "args": ["big caiman"], "ok": "big caiman"}
+{"fn": "makesingular", "args": ["xcaiman"], "ok": "xcaiman"}
+{"fn": "makesingular", "args": ["CAIMAN"], "ok": "CAIMAN"}
+{"fn": "makesingular", "args": ["caimens"], "ok": "caimen"}
+{"fn": "makesingular", "args": ["big caimens"], "ok": "big caimen"}
+{"fn": "makesingular", "args": ["xcaimens"], "ok": "xcaimen"}
+{"fn": "makesingular", "args": ["CAIMENS"], "ok": "CAIMEN"}
+{"fn": "makesingular", "args": ["big caimans"], "ok": "big caiman"}
+{"fn": "makesingular", "args": ["xcaimans"], "ok": "xcaiman"}
+{"fn": "makesingular", "args": ["CAIMANS"], "ok": "CAIMAN"}
+{"fn": "makesingular", "args": ["caymen"], "ok": "cayman"}
+{"fn": "makesingular", "args": ["big caymen"], "ok": "big cayman"}
+{"fn": "makesingular", "args": ["xcaymen"], "ok": "xcayman"}
+{"fn": "makesingular", "args": ["CAYMEN"], "ok": "CAYMAN"}
+{"fn": "makesingular", "args": ["big cayman"], "ok": "big cayman"}
+{"fn": "makesingular", "args": ["xcayman"], "ok": "xcayman"}
+{"fn": "makesingular", "args": ["CAYMAN"], "ok": "CAYMAN"}
+{"fn": "makesingular", "args": ["caymens"], "ok": "caymen"}
+{"fn": "makesingular", "args": ["big caymens"], "ok": "big caymen"}
+{"fn": "makesingular", "args": ["xcaymens"], "ok": "xcaymen"}
+{"fn": "makesingular", "args": ["CAYMENS"], "ok": "CAYMEN"}
+{"fn": "makesingular", "args": ["big caymans"], "ok": "big cayman"}
+{"fn": "makesingular", "args": ["xcaymans"], "ok": "xcayman"}
+{"fn": "makesingular", "args": ["CAYMANS"], "ok": "CAYMAN"}
+{"fn": "makesingular", "args": ["cerumen"], "ok": "cerumen"}
+{"fn": "makesingular", "args": ["big cerumen"], "ok": "big cerumen"}
+{"fn": "makesingular", "args": ["xcerumen"], "ok": "xceruman"}
+{"fn": "makesingular", "args": ["CERUMEN"], "ok": "CERUMEN"}
+{"fn": "makesingular", "args": ["cerumans"], "ok": "ceruman"}
+{"fn": "makesingular", "args": ["ceruman"], "ok": "ceruman"}
+{"fn": "makesingular", "args": ["big ceruman"], "ok": "big ceruman"}
+{"fn": "makesingular", "args": ["xceruman"], "ok": "xceruman"}
+{"fn": "makesingular", "args": ["CERUMAN"], "ok": "CERUMAN"}
+{"fn": "makesingular", "args": ["cerumens"], "ok": "cerumen"}
+{"fn": "makesingular", "args": ["big cerumens"], "ok": "big cerumen"}
+{"fn": "makesingular", "args": ["xcerumens"], "ok": "xcerumen"}
+{"fn": "makesingular", "args": ["CERUMENS"], "ok": "CERUMEN"}
+{"fn": "makesingular", "args": ["big cerumans"], "ok": "big ceruman"}
+{"fn": "makesingular", "args": ["xcerumans"], "ok": "xceruman"}
+{"fn": "makesingular", "args": ["CERUMANS"], "ok": "CERUMAN"}
+{"fn": "makesingular", "args": ["cornermen"], "ok": "cornerman"}
+{"fn": "makesingular", "args": ["big cornermen"], "ok": "big cornerman"}
+{"fn": "makesingular", "args": ["xcornermen"], "ok": "xcornerman"}
+{"fn": "makesingular", "args": ["CORNERMEN"], "ok": "CORNERMAN"}
+{"fn": "makesingular", "args": ["cornermans"], "ok": "cornerman"}
+{"fn": "makesingular", "args": ["cornerman"], "ok": "cornerman"}
+{"fn": "makesingular", "args": ["big cornerman"], "ok": "big cornerman"}
+{"fn": "makesingular", "args": ["xcornerman"], "ok": "xcornerman"}
+{"fn": "makesingular", "args": ["CORNERMAN"], "ok": "CORNERMAN"}
+{"fn": "makesingular", "args": ["cornermens"], "ok": "cornermen"}
+{"fn": "makesingular", "args": ["big cornermens"], "ok": "big cornermen"}
+{"fn": "makesingular", "args": ["xcornermens"], "ok": "xcornermen"}
+{"fn": "makesingular", "args": ["CORNERMENS"], "ok": "CORNERMEN"}
+{"fn": "makesingular", "args": ["big cornermans"], "ok": "big cornerman"}
+{"fn": "makesingular", "args": ["xcornermans"], "ok": "xcornerman"}
+{"fn": "makesingular", "args": ["CORNERMANS"], "ok": "CORNERMAN"}
+{"fn": "makesingular", "args": ["decumen"], "ok": "decuman"}
+{"fn": "makesingular", "args": ["big decumen"], "ok": "big decuman"}
+{"fn": "makesingular", "args": ["xdecumen"], "ok": "xdecuman"}
+{"fn": "makesingular", "args": ["DECUMEN"], "ok": "DECUMAN"}
+{"fn": "makesingular", "args": ["decumans"], "ok": "decuman"}
+{"fn": "makesingular", "args": ["decuman"], "ok": "decuman"}
+{"fn": "makesingular", "args": ["big decuman"], "ok": "big decuman"}
+{"fn": "makesingular", "args": ["xdecuman"], "ok": "xdecuman"}
+{"fn": "makesingular", "args": ["DECUMAN"], "ok": "DECUMAN"}
+{"fn": "makesingular", "args": ["decumens"], "ok": "decumen"}
+{"fn": "makesingular", "args": ["big decumens"], "ok": "big decumen"}
+{"fn": "makesingular", "args": ["xdecumens"], "ok": "xdecumen"}
+{"fn": "makesingular", "args": ["DECUMENS"], "ok": "DECUMEN"}
+{"fn": "makesingular", "args": ["big decumans"], "ok": "big decuman"}
+{"fn": "makesingular", "args": ["xdecumans"], "ok": "xdecuman"}
+{"fn": "makesingular", "args": ["DECUMANS"], "ok": "DECUMAN"}
+{"fn": "makesingular", "args": ["desmen"], "ok": "desman"}
+{"fn": "makesingular", "args": ["big desmen"], "ok": "big desman"}
+{"fn": "makesingular", "args": ["xdesmen"], "ok": "xdesman"}
+{"fn": "makesingular", "args": ["DESMEN"], "ok": "DESMAN"}
+{"fn": "makesingular", "args": ["desmans"], "ok": "desman"}
+{"fn": "makesingular", "args": ["desman"], "ok": "desman"}
+{"fn": "makesingular", "args": ["big desman"], "ok": "big desman"}
+{"fn": "makesingular", "args": ["xdesman"], "ok": "xdesman"}
+{"fn": "makesingular", "args": ["DESMAN"], "ok": "DESMAN"}
+{"fn": "makesingular", "args": ["desmens"], "ok": "desmen"}
+{"fn": "makesingular", "args": ["big desmens"], "ok": "big desmen"}
+{"fn": "makesingular", "args": ["xdesmens"], "ok": "xdesmen"}
+{"fn": "makesingular", "args": ["DESMENS"], "ok": "DESMEN"}
+{"fn": "makesingular", "args": ["big desmans"], "ok": "big desman"}
+{"fn": "makesingular", "args": ["xdesmans"], "ok": "xdesman"}
+{"fn": "makesingular", "args": ["DESMANS"], "ok": "DESMAN"}
+{"fn": "makesingular", "args": ["duramen"], "ok": "duraman"}
+{"fn": "makesingular", "args": ["big duramen"], "ok": "big duraman"}
+{"fn": "makesingular", "args": ["xduramen"], "ok": "xduraman"}
+{"fn": "makesingular", "args": ["DURAMEN"], "ok": "DURAMAN"}
+{"fn": "makesingular", "args": ["duramans"], "ok": "duraman"}
+{"fn": "makesingular", "args": ["duraman"], "ok": "duraman"}
+{"fn": "makesingular", "args": ["big duraman"], "ok": "big duraman"}
+{"fn": "makesingular", "args": ["xduraman"], "ok": "xduraman"}
+{"fn": "makesingular", "args": ["DURAMAN"], "ok": "DURAMAN"}
+{"fn": "makesingular", "args": ["duramens"], "ok": "duramen"}
+{"fn": "makesingular", "args": ["big duramens"], "ok": "big duramen"}
+{"fn": "makesingular", "args": ["xduramens"], "ok": "xduramen"}
+{"fn": "makesingular", "args": ["DURAMENS"], "ok": "DURAMEN"}
+{"fn": "makesingular", "args": ["big duramans"], "ok": "big duraman"}
+{"fn": "makesingular", "args": ["xduramans"], "ok": "xduraman"}
+{"fn": "makesingular", "args": ["DURAMANS"], "ok": "DURAMAN"}
+{"fn": "makesingular", "args": ["firmen"], "ok": "firman"}
+{"fn": "makesingular", "args": ["big firmen"], "ok": "big firman"}
+{"fn": "makesingular", "args": ["xfirmen"], "ok": "xfirman"}
+{"fn": "makesingular", "args": ["FIRMEN"], "ok": "FIRMAN"}
+{"fn": "makesingular", "args": ["firmans"], "ok": "firman"}
+{"fn": "makesingular", "args": ["firman"], "ok": "firman"}
+{"fn": "makesingular", "args": ["big firman"], "ok": "big firman"}
+{"fn": "makesingular", "args": ["xfirman"], "ok": "xfirman"}
+{"fn": "makesingular", "args": ["FIRMAN"], "ok": "FIRMAN"}
+{"fn": "makesingular", "args": ["firmens"], "ok": "firmen"}
+{"fn": "makesingular", "args": ["big firmens"], "ok": "big firmen"}
+{"fn": "makesingular", "args": ["xfirmens"], "ok": "xfirmen"}
+{"fn": "makesingular", "args": ["FIRMENS"], "ok": "FIRMEN"}
+{"fn": "makesingular", "args": ["big firmans"], "ok": "big firman"}
+{"fn": "makesingular", "args": ["xfirmans"], "ok": "xfirman"}
+{"fn": "makesingular", "args": ["FIRMANS"], "ok": "FIRMAN"}
+{"fn": "makesingular", "args": ["hanumen"], "ok": "hanuman"}
+{"fn": "makesingular", "args": ["big hanumen"], "ok": "big hanuman"}
+{"fn": "makesingular", "args": ["xhanumen"], "ok": "xhanuman"}
+{"fn": "makesingular", "args": ["HANUMEN"], "ok": "HANUMAN"}
+{"fn": "makesingular", "args": ["hanumans"], "ok": "hanuman"}
+{"fn": "makesingular", "args": ["hanuman"], "ok": "hanuman"}
+{"fn": "makesingular", "args": ["big hanuman"], "ok": "big hanuman"}
+{"fn": "makesingular", "args": ["xhanuman"], "ok": "xhanuman"}
+{"fn": "makesingular", "args": ["HANUMAN"], "ok": "HANUMAN"}
+{"fn": "makesingular", "args": ["hanumens"], "ok": "hanumen"}
+{"fn": "makesingular", "args": ["big hanumens"], "ok": "big hanumen"}
+{"fn": "makesingular", "args": ["xhanumens"], "ok": "xhanumen"}
+{"fn": "makesingular", "args": ["HANUMENS"], "ok": "HANUMEN"}
+{"fn": "makesingular", "args": ["big hanumans"], "ok": "big hanuman"}
+{"fn": "makesingular", "args": ["xhanumans"], "ok": "xhanuman"}
+{"fn": "makesingular", "args": ["HANUMANS"], "ok": "HANUMAN"}
+{"fn": "makesingular", "args": ["hetmen"], "ok": "hetman"}
+{"fn": "makesingular", "args": ["big hetmen"], "ok": "big hetman"}
+{"fn": "makesingular", "args": ["xhetmen"], "ok": "xhetman"}
+{"fn": "makesingular", "args": ["HETMEN"], "ok": "HETMAN"}
+{"fn": "makesingular", "args": ["hetmans"], "ok": "hetman"}
+{"fn": "makesingular", "args": ["hetman"], "ok": "hetman"}
+{"fn": "makesingular", "args": ["big hetman"], "ok": "big hetman"}
+{"fn": "makesingular", "args": ["xhetman"], "ok": "xhetman"}
+{"fn": "makesingular", "args": ["HETMAN"], "ok": "HETMAN"}
+{"fn": "makesingular", "args": ["hetmens"], "ok": "hetmen"}
+{"fn": "makesingular", "args": ["big hetmens"], "ok": "big hetmen"}
+{"fn": "makesingular", "args": ["xhetmens"], "ok": "xhetmen"}
+{"fn": "makesingular", "args": ["HETMENS"], "ok": "HETMEN"}
+{"fn": "makesingular", "args": ["big hetmans"], "ok": "big hetman"}
+{"fn": "makesingular", "args": ["xhetmans"], "ok": "xhetman"}
+{"fn": "makesingular", "args": ["HETMANS"], "ok": "HETMAN"}
+{"fn": "makesingular", "args": ["infrahumen"], "ok": "infrahuman"}
+{"fn": "makesingular", "args": ["big infrahumen"], "ok": "big infrahuman"}
+{"fn": "makesingular", "args": ["xinfrahumen"], "ok": "xinfrahuman"}
+{"fn": "makesingular", "args": ["INFRAHUMEN"], "ok": "INFRAHUMAN"}
+{"fn": "makesingular", "args": ["infrahumans"], "ok": "infrahuman"}
+{"fn": "makesingular", "args": ["infrahuman"], "ok": "infrahuman"}
+{"fn": "makesingular", "args": ["big infrahuman"], "ok": "big infrahuman"}
+{"fn": "makesingular", "args": ["xinfrahuman"], "ok": "xinfrahuman"}
+{"fn": "makesingular", "args": ["INFRAHUMAN"], "ok": "INFRAHUMAN"}
+{"fn": "makesingular", "args": ["infrahumens"], "ok": "infrahumen"}
+{"fn": "makesingular", "args": ["big infrahumens"], "ok": "big infrahumen"}
+{"fn": "makesingular", "args": ["xinfrahumens"], "ok": "xinfrahumen"}
+{"fn": "makesingular", "args": ["INFRAHUMENS"], "ok": "INFRAHUMEN"}
+{"fn": "makesingular", "args": ["big infrahumans"], "ok": "big infrahuman"}
+{"fn": "makesingular", "args": ["xinfrahumans"], "ok": "xinfrahuman"}
+{"fn": "makesingular", "args": ["INFRAHUMANS"], "ok": "INFRAHUMAN"}
+{"fn": "makesingular", "args": ["inhumen"], "ok": "inhuman"}
+{"fn": "makesingular", "args": ["big inhumen"], "ok": "big inhuman"}
+{"fn": "makesingular", "args": ["xinhumen"], "ok": "xinhuman"}
+{"fn": "makesingular", "args": ["INHUMEN"], "ok": "INHUMAN"}
+{"fn": "makesingular", "args": ["inhumans"], "ok": "inhuman"}
+{"fn": "makesingular", "args": ["inhuman"], "ok": "inhuman"}
+{"fn": "makesingular", "args": ["big inhuman"], "ok": "big inhuman"}
+{"fn": "makesingular", "args": ["xinhuman"], "ok": "xinhuman"}
+{"fn": "makesingular", "args": ["INHUMAN"], "ok": "INHUMAN"}
+{"fn": "makesingular", "args": ["inhumens"], "ok": "inhumen"}
+{"fn": "makesingular", "args": ["big inhumens"], "ok": "big inhumen"}
+{"fn": "makesingular", "args": ["xinhumens"], "ok": "xinhumen"}
+{"fn": "makesingular", "args": ["INHUMENS"], "ok": "INHUMEN"}
+{"fn": "makesingular", "args": ["big inhumans"], "ok": "big inhuman"}
+{"fn": "makesingular", "args": ["xinhumans"], "ok": "xinhuman"}
+{"fn": "makesingular", "args": ["INHUMANS"], "ok": "INHUMAN"}
+{"fn": "makesingular", "args": ["nonhumen"], "ok": "nonhuman"}
+{"fn": "makesingular", "args": ["big nonhumen"], "ok": "big nonhuman"}
+{"fn": "makesingular", "args": ["xnonhumen"], "ok": "xnonhuman"}
+{"fn": "makesingular", "args": ["NONHUMEN"], "ok": "NONHUMAN"}
+{"fn": "makesingular", "args": ["nonhumans"], "ok": "nonhuman"}
+{"fn": "makesingular", "args": ["nonhuman"], "ok": "nonhuman"}
+{"fn": "makesingular", "args": ["big nonhuman"], "ok": "big nonhuman"}
+{"fn": "makesingular", "args": ["xnonhuman"], "ok": "xnonhuman"}
+{"fn": "makesingular", "args": ["NONHUMAN"], "ok": "NONHUMAN"}
+{"fn": "makesingular", "args": ["nonhumens"], "ok": "nonhumen"}
+{"fn": "makesingular", "args": ["big nonhumens"], "ok": "big nonhumen"}
+{"fn": "makesingular", "args": ["xnonhumens"], "ok": "xnonhumen"}
+{"fn": "makesingular", "args": ["NONHUMENS"], "ok": "NONHUMEN"}
+{"fn": "makesingular", "args": ["big nonhumans"], "ok": "big nonhuman"}
+{"fn": "makesingular", "args": ["xnonhumans"], "ok": "xnonhuman"}
+{"fn": "makesingular", "args": ["NONHUMANS"], "ok": "NONHUMAN"}
+{"fn": "makesingular", "args": ["ottomen"], "ok": "ottoman"}
+{"fn": "makesingular", "args": ["big ottomen"], "ok": "big ottoman"}
+{"fn": "makesingular", "args": ["xottomen"], "ok": "xottoman"}
+{"fn": "makesingular", "args": ["OTTOMEN"], "ok": "OTTOMAN"}
+{"fn": "makesingular", "args": ["big ottoman"], "ok": "big ottoman"}
+{"fn": "makesingular", "args": ["xottoman"], "ok": "xottoman"}
+{"fn": "makesingular", "args": ["OTTOMAN"], "ok": "OTTOMAN"}
+{"fn": "makesingular", "args": ["ottomens"], "ok": "ottomen"}
+{"fn": "makesingular", "args": ["big ottomens"], "ok": "big ottomen"}
+{"fn": "makesingular", "args": ["xottomens"], "ok": "xottomen"}
+{"fn": "makesingular", "args": ["OTTOMENS"], "ok": "OTTOMEN"}
+{"fn": "makesingular", "args": ["big ottomans"], "ok": "big ottoman"}
+{"fn": "makesingular", "args": ["xottomans"], "ok": "xottoman"}
+{"fn": "makesingular", "args": ["OTTOMANS"], "ok": "OTTOMAN"}
+{"fn": "makesingular", "args": ["outmen"], "ok": "outman"}
+{"fn": "makesingular", "args": ["big outmen"], "ok": "big outman"}
+{"fn": "makesingular", "args": ["xoutmen"], "ok": "xoutman"}
+{"fn": "makesingular", "args": ["OUTMEN"], "ok": "OUTMAN"}
+{"fn": "makesingular", "args": ["outmans"], "ok": "outman"}
+{"fn": "makesingular", "args": ["outman"], "ok": "outman"}
+{"fn": "makesingular", "args": ["big outman"], "ok": "big outman"}
+{"fn": "makesingular", "args": ["xoutman"], "ok": "xoutman"}
+{"fn": "makesingular", "args": ["OUTMAN"], "ok": "OUTMAN"}
+{"fn": "makesingular", "args": ["outmens"], "ok": "outmen"}
+{"fn": "makesingular", "args": ["big outmens"], "ok": "big outmen"}
+{"fn": "makesingular", "args": ["xoutmens"], "ok": "xoutmen"}
+{"fn": "makesingular", "args": ["OUTMENS"], "ok": "OUTMEN"}
+{"fn": "makesingular", "args": ["big outmans"], "ok": "big outman"}
+{"fn": "makesingular", "args": ["xoutmans"], "ok": "xoutman"}
+{"fn": "makesingular", "args": ["OUTMANS"], "ok": "OUTMAN"}
+{"fn": "makesingular", "args": ["prehumen"], "ok": "prehuman"}
+{"fn": "makesingular", "args": ["big prehumen"], "ok": "big prehuman"}
+{"fn": "makesingular", "args": ["xprehumen"], "ok": "xprehuman"}
+{"fn": "makesingular", "args": ["PREHUMEN"], "ok": "PREHUMAN"}
+{"fn": "makesingular", "args": ["prehumans"], "ok": "prehuman"}
+{"fn": "makesingular", "args": ["prehuman"], "ok": "prehuman"}
+{"fn": "makesingular", "args": ["big prehuman"], "ok": "big prehuman"}
+{"fn": "makesingular", "args": ["xprehuman"], "ok": "xprehuman"}
+{"fn": "makesingular", "args": ["PREHUMAN"], "ok": "PREHUMAN"}
+{"fn": "makesingular", "args": ["prehumens"], "ok": "prehumen"}
+{"fn": "makesingular", "args": ["big prehumens"], "ok": "big prehumen"}
+{"fn": "makesingular", "args": ["xprehumens"], "ok": "xprehumen"}
+{"fn": "makesingular", "args": ["PREHUMENS"], "ok": "PREHUMEN"}
+{"fn": "makesingular", "args": ["big prehumans"], "ok": "big prehuman"}
+{"fn": "makesingular", "args": ["xprehumans"], "ok": "xprehuman"}
+{"fn": "makesingular", "args": ["PREHUMANS"], "ok": "PREHUMAN"}
+{"fn": "makesingular", "args": ["protohumen"], "ok": "protohuman"}
+{"fn": "makesingular", "args": ["big protohumen"], "ok": "big protohuman"}
+{"fn": "makesingular", "args": ["xprotohumen"], "ok": "xprotohuman"}
+{"fn": "makesingular", "args": ["PROTOHUMEN"], "ok": "PROTOHUMAN"}
+{"fn": "makesingular", "args": ["protohumans"], "ok": "protohuman"}
+{"fn": "makesingular", "args": ["protohuman"], "ok": "protohuman"}
+{"fn": "makesingular", "args": ["big protohuman"], "ok": "big protohuman"}
+{"fn": "makesingular", "args": ["xprotohuman"], "ok": "xprotohuman"}
+{"fn": "makesingular", "args": ["PROTOHUMAN"], "ok": "PROTOHUMAN"}
+{"fn": "makesingular", "args": ["protohumens"], "ok": "protohumen"}
+{"fn": "makesingular", "args": ["big protohumens"], "ok": "big protohumen"}
+{"fn": "makesingular", "args": ["xprotohumens"], "ok": "xprotohumen"}
+{"fn": "makesingular", "args": ["PROTOHUMENS"], "ok": "PROTOHUMEN"}
+{"fn": "makesingular", "args": ["big protohumans"], "ok": "big protohuman"}
+{"fn": "makesingular", "args": ["xprotohumans"], "ok": "xprotohuman"}
+{"fn": "makesingular", "args": ["PROTOHUMANS"], "ok": "PROTOHUMAN"}
+{"fn": "makesingular", "args": ["subhumen"], "ok": "subhuman"}
+{"fn": "makesingular", "args": ["big subhumen"], "ok": "big subhuman"}
+{"fn": "makesingular", "args": ["xsubhumen"], "ok": "xsubhuman"}
+{"fn": "makesingular", "args": ["SUBHUMEN"], "ok": "SUBHUMAN"}
+{"fn": "makesingular", "args": ["subhumans"], "ok": "subhuman"}
+{"fn": "makesingular", "args": ["subhuman"], "ok": "subhuman"}
+{"fn": "makesingular", "args": ["big subhuman"], "ok": "big subhuman"}
+{"fn": "makesingular", "args": ["xsubhuman"], "ok": "xsubhuman"}
+{"fn": "makesingular", "args": ["SUBHUMAN"], "ok": "SUBHUMAN"}
+{"fn": "makesingular", "args": ["subhumens"], "ok": "subhumen"}
+{"fn": "makesingular", "args": ["big subhumens"], "ok": "big subhumen"}
+{"fn": "makesingular", "args": ["xsubhumens"], "ok": "xsubhumen"}
+{"fn": "makesingular", "args": ["SUBHUMENS"], "ok": "SUBHUMEN"}
+{"fn": "makesingular", "args": ["big subhumans"], "ok": "big subhuman"}
+{"fn": "makesingular", "args": ["xsubhumans"], "ok": "xsubhuman"}
+{"fn": "makesingular", "args": ["SUBHUMANS"], "ok": "SUBHUMAN"}
+{"fn": "makesingular", "args": ["superhumen"], "ok": "superhuman"}
+{"fn": "makesingular", "args": ["big superhumen"], "ok": "big superhuman"}
+{"fn": "makesingular", "args": ["xsuperhumen"], "ok": "xsuperhuman"}
+{"fn": "makesingular", "args": ["SUPERHUMEN"], "ok": "SUPERHUMAN"}
+{"fn": "makesingular", "args": ["superhumans"], "ok": "superhuman"}
+{"fn": "makesingular", "args": ["superhuman"], "ok": "superhuman"}
+{"fn": "makesingular", "args": ["big superhuman"], "ok": "big superhuman"}
+{"fn": "makesingular", "args": ["xsuperhuman"], "ok": "xsuperhuman"}
+{"fn": "makesingular", "args": ["SUPERHUMAN"], "ok": "SUPERHUMAN"}
+{"fn": "makesingular", "args": ["superhumens"], "ok": "superhumen"}
+{"fn": "makesingular", "args": ["big superhumens"], "ok": "big superhumen"}
+{"fn": "makesingular", "args": ["xsuperhumens"], "ok": "xsuperhumen"}
+{"fn": "makesingular", "args": ["SUPERHUMENS"], "ok": "SUPERHUMEN"}
+{"fn": "makesingular", "args": ["big superhumans"], "ok": "big superhuman"}
+{"fn": "makesingular", "args": ["xsuperhumans"], "ok": "xsuperhuman"}
+{"fn": "makesingular", "args": ["SUPERHUMANS"], "ok": "SUPERHUMAN"}
+{"fn": "makesingular", "args": ["talismen"], "ok": "talisman"}
+{"fn": "makesingular", "args": ["big talismen"], "ok": "big talisman"}
+{"fn": "makesingular", "args": ["xtalismen"], "ok": "xtalisman"}
+{"fn": "makesingular", "args": ["TALISMEN"], "ok": "TALISMAN"}
+{"fn": "makesingular", "args": ["big talisman"], "ok": "big talisman"}
+{"fn": "makesingular", "args": ["xtalisman"], "ok": "xtalisman"}
+{"fn": "makesingular", "args": ["TALISMAN"], "ok": "TALISMAN"}
+{"fn": "makesingular", "args": ["talismens"], "ok": "talismen"}
+{"fn": "makesingular", "args": ["big talismens"], "ok": "big talismen"}
+{"fn": "makesingular", "args": ["xtalismens"], "ok": "xtalismen"}
+{"fn": "makesingular", "args": ["TALISMENS"], "ok": "TALISMEN"}
+{"fn": "makesingular", "args": ["big talismans"], "ok": "big talisman"}
+{"fn": "makesingular", "args": ["xtalismans"], "ok": "xtalisman"}
+{"fn": "makesingular", "args": ["TALISMANS"], "ok": "TALISMAN"}
+{"fn": "makesingular", "args": ["unhumen"], "ok": "unhuman"}
+{"fn": "makesingular", "args": ["big unhumen"], "ok": "big unhuman"}
+{"fn": "makesingular", "args": ["xunhumen"], "ok": "xunhuman"}
+{"fn": "makesingular", "args": ["UNHUMEN"], "ok": "UNHUMAN"}
+{"fn": "makesingular", "args": ["unhumans"], "ok": "unhuman"}
+{"fn": "makesingular", "args": ["unhuman"], "ok": "unhuman"}
+{"fn": "makesingular", "args": ["big unhuman"], "ok": "big unhuman"}
+{"fn": "makesingular", "args": ["xunhuman"], "ok": "xunhuman"}
+{"fn": "makesingular", "args": ["UNHUMAN"], "ok": "UNHUMAN"}
+{"fn": "makesingular", "args": ["unhumens"], "ok": "unhumen"}
+{"fn": "makesingular", "args": ["big unhumens"], "ok": "big unhumen"}
+{"fn": "makesingular", "args": ["xunhumens"], "ok": "xunhumen"}
+{"fn": "makesingular", "args": ["UNHUMENS"], "ok": "UNHUMEN"}
+{"fn": "makesingular", "args": ["big unhumans"], "ok": "big unhuman"}
+{"fn": "makesingular", "args": ["xunhumans"], "ok": "xunhuman"}
+{"fn": "makesingular", "args": ["UNHUMANS"], "ok": "UNHUMAN"}
+{"fn": "makesingular", "args": ["shamen"], "ok": "shaman"}
+{"fn": "makesingular", "args": ["big shamen"], "ok": "big shaman"}
+{"fn": "makesingular", "args": ["xshamen"], "ok": "xshaman"}
+{"fn": "makesingular", "args": ["SHAMEN"], "ok": "SHAMAN"}
+{"fn": "makesingular", "args": ["big shaman"], "ok": "big shaman"}
+{"fn": "makesingular", "args": ["xshaman"], "ok": "xshaman"}
+{"fn": "makesingular", "args": ["SHAMAN"], "ok": "SHAMAN"}
+{"fn": "makesingular", "args": ["shamens"], "ok": "shamen"}
+{"fn": "makesingular", "args": ["big shamens"], "ok": "big shamen"}
+{"fn": "makesingular", "args": ["xshamens"], "ok": "xshamen"}
+{"fn": "makesingular", "args": ["SHAMENS"], "ok": "SHAMEN"}
+{"fn": "makesingular", "args": ["big shamans"], "ok": "big shaman"}
+{"fn": "makesingular", "args": ["xshamans"], "ok": "xshaman"}
+{"fn": "makesingular", "args": ["SHAMANS"], "ok": "SHAMAN"}
+{"fn": "makesingular", "args": ["humen"], "ok": "human"}
+{"fn": "makesingular", "args": ["big humen"], "ok": "big human"}
+{"fn": "makesingular", "args": ["xhumen"], "ok": "xhuman"}
+{"fn": "makesingular", "args": ["HUMEN"], "ok": "HUMAN"}
+{"fn": "makesingular", "args": ["big human"], "ok": "big human"}
+{"fn": "makesingular", "args": ["xhuman"], "ok": "xhuman"}
+{"fn": "makesingular", "args": ["HUMAN"], "ok": "HUMAN"}
+{"fn": "makesingular", "args": ["humens"], "ok": "humen"}
+{"fn": "makesingular", "args": ["big humens"], "ok": "big humen"}
+{"fn": "makesingular", "args": ["xhumens"], "ok": "xhumen"}
+{"fn": "makesingular", "args": ["HUMENS"], "ok": "HUMEN"}
+{"fn": "makesingular", "args": ["big humans"], "ok": "big human"}
+{"fn": "makesingular", "args": ["xhumans"], "ok": "xhuman"}
+{"fn": "makesingular", "args": ["HUMANS"], "ok": "HUMAN"}
+{"fn": "makesingular", "args": ["unmen"], "ok": "unman"}
+{"fn": "makesingular", "args": ["big unmen"], "ok": "big unman"}
+{"fn": "makesingular", "args": ["xunmen"], "ok": "xunman"}
+{"fn": "makesingular", "args": ["UNMEN"], "ok": "UNMAN"}
+{"fn": "makesingular", "args": ["unmans"], "ok": "unman"}
+{"fn": "makesingular", "args": ["unman"], "ok": "unman"}
+{"fn": "makesingular", "args": ["big unman"], "ok": "big unman"}
+{"fn": "makesingular", "args": ["xunman"], "ok": "xunman"}
+{"fn": "makesingular", "args": ["UNMAN"], "ok": "UNMAN"}
+{"fn": "makesingular", "args": ["unmens"], "ok": "unmen"}
+{"fn": "makesingular", "args": ["big unmens"], "ok": "big unmen"}
+{"fn": "makesingular", "args": ["xunmens"], "ok": "xunmen"}
+{"fn": "makesingular", "args": ["UNMENS"], "ok": "UNMEN"}
+{"fn": "makesingular", "args": ["big unmans"], "ok": "big unman"}
+{"fn": "makesingular", "args": ["xunmans"], "ok": "xunman"}
+{"fn": "makesingular", "args": ["UNMANS"], "ok": "UNMAN"}
+{"fn": "makesingular", "args": ["lemen"], "ok": "leman"}
+{"fn": "makesingular", "args": ["big lemen"], "ok": "big leman"}
+{"fn": "makesingular", "args": ["xlemen"], "ok": "xleman"}
+{"fn": "makesingular", "args": ["LEMEN"], "ok": "LEMAN"}
+{"fn": "makesingular", "args": ["lemans"], "ok": "leman"}
+{"fn": "makesingular", "args": ["leman"], "ok": "leman"}
+{"fn": "makesingular", "args": ["big leman"], "ok": "big leman"}
+{"fn": "makesingular", "args": ["xleman"], "ok": "xleman"}
+{"fn": "makesingular", "args": ["LEMAN"], "ok": "LEMAN"}
+{"fn": "makesingular", "args": ["lemens"], "ok": "lemen"}
+{"fn": "makesingular", "args": ["big lemens"], "ok": "big lemen"}
+{"fn": "makesingular", "args": ["xlemens"], "ok": "xlemen"}
+{"fn": "makesingular", "args": ["LEMENS"], "ok": "LEMEN"}
+{"fn": "makesingular", "args": ["big lemans"], "ok": "big leman"}
+{"fn": "makesingular", "args": ["xlemans"], "ok": "xleman"}
+{"fn": "makesingular", "args": ["LEMANS"], "ok": "LEMAN"}
+{"fn": "makesingular", "args": ["remen"], "ok": "reman"}
+{"fn": "makesingular", "args": ["big remen"], "ok": "big reman"}
+{"fn": "makesingular", "args": ["xremen"], "ok": "xreman"}
+{"fn": "makesingular", "args": ["REMEN"], "ok": "REMAN"}
+{"fn": "makesingular", "args": ["remans"], "ok": "reman"}
+{"fn": "makesingular", "args": ["reman"], "ok": "reman"}
+{"fn": "makesingular", "args": ["big reman"], "ok": "big reman"}
+{"fn": "makesingular", "args": ["xreman"], "ok": "xreman"}
+{"fn": "makesingular", "args": ["REMAN"], "ok": "REMAN"}
+{"fn": "makesingular", "args": ["remens"], "ok": "remen"}
+{"fn": "makesingular", "args": ["big remens"], "ok": "big remen"}
+{"fn": "makesingular", "args": ["xremens"], "ok": "xremen"}
+{"fn": "makesingular", "args": ["REMENS"], "ok": "REMEN"}
+{"fn": "makesingular", "args": ["big remans"], "ok": "big reman"}
+{"fn": "makesingular", "args": ["xremans"], "ok": "xreman"}
+{"fn": "makesingular", "args": ["REMANS"], "ok": "REMAN"}
+{"fn": "makesingular", "args": ["somen"], "ok": "soman"}
+{"fn": "makesingular", "args": ["big somen"], "ok": "big soman"}
+{"fn": "makesingular", "args": ["xsomen"], "ok": "xsoman"}
+{"fn": "makesingular", "args": ["SOMEN"], "ok": "SOMAN"}
+{"fn": "makesingular", "args": ["somans"], "ok": "soman"}
+{"fn": "makesingular", "args": ["soman"], "ok": "soman"}
+{"fn": "makesingular", "args": ["big soman"], "ok": "big soman"}
+{"fn": "makesingular", "args": ["xsoman"], "ok": "xsoman"}
+{"fn": "makesingular", "args": ["SOMAN"], "ok": "SOMAN"}
+{"fn": "makesingular", "args": ["somens"], "ok": "somen"}
+{"fn": "makesingular", "args": ["big somens"], "ok": "big somen"}
+{"fn": "makesingular", "args": ["xsomens"], "ok": "xsomen"}
+{"fn": "makesingular", "args": ["SOMENS"], "ok": "SOMEN"}
+{"fn": "makesingular", "args": ["big somans"], "ok": "big soman"}
+{"fn": "makesingular", "args": ["xsomans"], "ok": "xsoman"}
+{"fn": "makesingular", "args": ["SOMANS"], "ok": "SOMAN"}
+{"fn": "makesingular", "args": ["tomen"], "ok": "toman"}
+{"fn": "makesingular", "args": ["big tomen"], "ok": "big toman"}
+{"fn": "makesingular", "args": ["xtomen"], "ok": "xtoman"}
+{"fn": "makesingular", "args": ["TOMEN"], "ok": "TOMAN"}
+{"fn": "makesingular", "args": ["tomans"], "ok": "toman"}
+{"fn": "makesingular", "args": ["toman"], "ok": "toman"}
+{"fn": "makesingular", "args": ["big toman"], "ok": "big toman"}
+{"fn": "makesingular", "args": ["xtoman"], "ok": "xtoman"}
+{"fn": "makesingular", "args": ["TOMAN"], "ok": "TOMAN"}
+{"fn": "makesingular", "args": ["tomens"], "ok": "tomen"}
+{"fn": "makesingular", "args": ["big tomens"], "ok": "big tomen"}
+{"fn": "makesingular", "args": ["xtomens"], "ok": "xtomen"}
+{"fn": "makesingular", "args": ["TOMENS"], "ok": "TOMEN"}
+{"fn": "makesingular", "args": ["big tomans"], "ok": "big toman"}
+{"fn": "makesingular", "args": ["xtomans"], "ok": "xtoman"}
+{"fn": "makesingular", "args": ["TOMANS"], "ok": "TOMAN"}
+{"fn": "makesingular", "args": ["atmen"], "ok": "atman"}
+{"fn": "makesingular", "args": ["big atmen"], "ok": "big atman"}
+{"fn": "makesingular", "args": ["xatmen"], "ok": "xatman"}
+{"fn": "makesingular", "args": ["ATMEN"], "ok": "ATMAN"}
+{"fn": "makesingular", "args": ["atmans"], "ok": "atman"}
+{"fn": "makesingular", "args": ["atman"], "ok": "atman"}
+{"fn": "makesingular", "args": ["big atman"], "ok": "big atman"}
+{"fn": "makesingular", "args": ["xatman"], "ok": "xatman"}
+{"fn": "makesingular", "args": ["ATMAN"], "ok": "ATMAN"}
+{"fn": "makesingular", "args": ["atmens"], "ok": "atmen"}
+{"fn": "makesingular", "args": ["big atmens"], "ok": "big atmen"}
+{"fn": "makesingular", "args": ["xatmens"], "ok": "xatmen"}
+{"fn": "makesingular", "args": ["ATMENS"], "ok": "ATMEN"}
+{"fn": "makesingular", "args": ["big atmans"], "ok": "big atman"}
+{"fn": "makesingular", "args": ["xatmans"], "ok": "xatman"}
+{"fn": "makesingular", "args": ["ATMANS"], "ok": "ATMAN"}
+{"fn": "makesingular", "args": ["big amen"], "ok": "big amen"}
+{"fn": "makesingular", "args": ["xamen"], "ok": "xaman"}
+{"fn": "makesingular", "args": ["AMEN"], "ok": "AMEN"}
+{"fn": "makesingular", "args": ["amans"], "ok": "aman"}
+{"fn": "makesingular", "args": ["aman"], "ok": "aman"}
+{"fn": "makesingular", "args": ["big aman"], "ok": "big aman"}
+{"fn": "makesingular", "args": ["xaman"], "ok": "xaman"}
+{"fn": "makesingular", "args": ["AMAN"], "ok": "AMAN"}
+{"fn": "makesingular", "args": ["amens"], "ok": "amen"}
+{"fn": "makesingular", "args": ["big amens"], "ok": "big amen"}
+{"fn": "makesingular", "args": ["xamens"], "ok": "xamen"}
+{"fn": "makesingular", "args": ["AMENS"], "ok": "AMEN"}
+{"fn": "makesingular", "args": ["big amans"], "ok": "big aman"}
+{"fn": "makesingular", "args": ["xamans"], "ok": "xaman"}
+{"fn": "makesingular", "args": ["AMANS"], "ok": "AMAN"}
+{"fn": "makesingular", "args": ["ABDOMEN"], "ok": "ABDOMEN"}
+{"fn": "makesingular", "args": ["abdoman"], "ok": "abdoman"}
+{"fn": "makesingular", "args": ["big abdoman"], "ok": "big abdoman"}
+{"fn": "makesingular", "args": ["xabdoman"], "ok": "xabdoman"}
+{"fn": "makesingular", "args": ["ABDOMAN"], "ok": "ABDOMAN"}
+{"fn": "makesingular", "args": ["abdomens"], "ok": "abdomen"}
+{"fn": "makesingular", "args": ["big abdomens"], "ok": "big abdomen"}
+{"fn": "makesingular", "args": ["xabdomens"], "ok": "xabdomen"}
+{"fn": "makesingular", "args": ["ABDOMENS"], "ok": "ABDOMEN"}
+{"fn": "makesingular", "args": ["abdomans"], "ok": "abdoman"}
+{"fn": "makesingular", "args": ["big abdomans"], "ok": "big abdoman"}
+{"fn": "makesingular", "args": ["xabdomans"], "ok": "xabdoman"}
+{"fn": "makesingular", "args": ["ABDOMANS"], "ok": "ABDOMAN"}
+{"fn": "makesingular", "args": ["acumen"], "ok": "acumen"}
+{"fn": "makesingular", "args": ["big acumen"], "ok": "big acumen"}
+{"fn": "makesingular", "args": ["xacumen"], "ok": "xacuman"}
+{"fn": "makesingular", "args": ["ACUMEN"], "ok": "ACUMEN"}
+{"fn": "makesingular", "args": ["acuman"], "ok": "acuman"}
+{"fn": "makesingular", "args": ["big acuman"], "ok": "big acuman"}
+{"fn": "makesingular", "args": ["xacuman"], "ok": "xacuman"}
+{"fn": "makesingular", "args": ["ACUMAN"], "ok": "ACUMAN"}
+{"fn": "makesingular", "args": ["acumens"], "ok": "acumen"}
+{"fn": "makesingular", "args": ["big acumens"], "ok": "big acumen"}
+{"fn": "makesingular", "args": ["xacumens"], "ok": "xacumen"}
+{"fn": "makesingular", "args": ["ACUMENS"], "ok": "ACUMEN"}
+{"fn": "makesingular", "args": ["acumans"], "ok": "acuman"}
+{"fn": "makesingular", "args": ["big acumans"], "ok": "big acuman"}
+{"fn": "makesingular", "args": ["xacumans"], "ok": "xacuman"}
+{"fn": "makesingular", "args": ["ACUMANS"], "ok": "ACUMAN"}
+{"fn": "makesingular", "args": ["agnomen"], "ok": "agnomen"}
+{"fn": "makesingular", "args": ["big agnomen"], "ok": "big agnomen"}
+{"fn": "makesingular", "args": ["xagnomen"], "ok": "xagnoman"}
+{"fn": "makesingular", "args": ["AGNOMEN"], "ok": "AGNOMEN"}
+{"fn": "makesingular", "args": ["agnoman"], "ok": "agnoman"}
+{"fn": "makesingular", "args": ["big agnoman"], "ok": "big agnoman"}
+{"fn": "makesingular", "args": ["xagnoman"], "ok": "xagnoman"}
+{"fn": "makesingular", "args": ["AGNOMAN"], "ok": "AGNOMAN"}
+{"fn": "makesingular", "args": ["agnomens"], "ok": "agnomen"}
+{"fn": "makesingular", "args": ["big agnomens"], "ok": "big agnomen"}
+{"fn": "makesingular", "args": ["xagnomens"], "ok": "xagnomen"}
+{"fn": "makesingular", "args": ["AGNOMENS"], "ok": "AGNOMEN"}
+{"fn": "makesingular", "args": ["agnomans"], "ok": "agnoman"}
+{"fn": "makesingular", "args": ["big agnomans"], "ok": "big agnoman"}
+{"fn": "makesingular", "args": ["xagnomans"], "ok": "xagnoman"}
+{"fn": "makesingular", "args": ["AGNOMANS"], "ok": "AGNOMAN"}
+{"fn": "makesingular", "args": ["cognomen"], "ok": "cognomen"}
+{"fn": "makesingular", "args": ["big cognomen"], "ok": "big cognomen"}
+{"fn": "makesingular", "args": ["xcognomen"], "ok": "xcognoman"}
+{"fn": "makesingular", "args": ["COGNOMEN"], "ok": "COGNOMEN"}
+{"fn": "makesingular", "args": ["cognoman"], "ok": "cognoman"}
+{"fn": "makesingular", "args": ["big cognoman"], "ok": "big cognoman"}
+{"fn": "makesingular", "args": ["xcognoman"], "ok": "xcognoman"}
+{"fn": "makesingular", "args": ["COGNOMAN"], "ok": "COGNOMAN"}
+{"fn": "makesingular", "args": ["cognomens"], "ok": "cognomen"}
+{"fn": "makesingular", "args": ["big cognomens"], "ok": "big cognomen"}
+{"fn": "makesingular", "args": ["xcognomens"], "ok": "xcognomen"}
+{"fn": "makesingular", "args": ["COGNOMENS"], "ok": "COGNOMEN"}
+{"fn": "makesingular", "args": ["cognomans"], "ok": "cognoman"}
+{"fn": "makesingular", "args": ["big cognomans"], "ok": "big cognoman"}
+{"fn": "makesingular", "args": ["xcognomans"], "ok": "xcognoman"}
+{"fn": "makesingular", "args": ["COGNOMANS"], "ok": "COGNOMAN"}
+{"fn": "makesingular", "args": ["cyclamen"], "ok": "cyclamen"}
+{"fn": "makesingular", "args": ["big cyclamen"], "ok": "big cyclamen"}
+{"fn": "makesingular", "args": ["xcyclamen"], "ok": "xcyclaman"}
+{"fn": "makesingular", "args": ["CYCLAMEN"], "ok": "CYCLAMEN"}
+{"fn": "makesingular", "args": ["cyclaman"], "ok": "cyclaman"}
+{"fn": "makesingular", "args": ["big cyclaman"], "ok": "big cyclaman"}
+{"fn": "makesingular", "args": ["xcyclaman"], "ok": "xcyclaman"}
+{"fn": "makesingular", "args": ["CYCLAMAN"], "ok": "CYCLAMAN"}
+{"fn": "makesingular", "args": ["cyclamens"], "ok": "cyclamen"}
+{"fn": "makesingular", "args": ["big cyclamens"], "ok": "big cyclamen"}
+{"fn": "makesingular", "args": ["xcyclamens"], "ok": "xcyclamen"}
+{"fn": "makesingular", "args": ["CYCLAMENS"], "ok": "CYCLAMEN"}
+{"fn": "makesingular", "args": ["cyclamans"], "ok": "cyclaman"}
+{"fn": "makesingular", "args": ["big cyclamans"], "ok": "big cyclaman"}
+{"fn": "makesingular", "args": ["xcyclamans"], "ok": "xcyclaman"}
+{"fn": "makesingular", "args": ["CYCLAMANS"], "ok": "CYCLAMAN"}
+{"fn": "makesingular", "args": ["flehmen"], "ok": "flehmen"}
+{"fn": "makesingular", "args": ["big flehmen"], "ok": "big flehmen"}
+{"fn": "makesingular", "args": ["xflehmen"], "ok": "xflehman"}
+{"fn": "makesingular", "args": ["FLEHMEN"], "ok": "FLEHMEN"}
+{"fn": "makesingular", "args": ["flehman"], "ok": "flehman"}
+{"fn": "makesingular", "args": ["big flehman"], "ok": "big flehman"}
+{"fn": "makesingular", "args": ["xflehman"], "ok": "xflehman"}
+{"fn": "makesingular", "args": ["FLEHMAN"], "ok": "FLEHMAN"}
+{"fn": "makesingular", "args": ["flehmens"], "ok": "flehmen"}
+{"fn": "makesingular", "args": ["big flehmens"], "ok": "big flehmen"}
+{"fn": "makesingular", "args": ["xflehmens"], "ok": "xflehmen"}
+{"fn": "makesingular", "args": ["FLEHMENS"], "ok": "FLEHMEN"}
+{"fn": "makesingular", "args": ["flehmans"], "ok": "flehman"}
+{"fn": "makesingular", "args": ["big flehmans"], "ok": "big flehman"}
+{"fn": "makesingular", "args": ["xflehmans"], "ok": "xflehman"}
+{"fn": "makesingular", "args": ["FLEHMANS"], "ok": "FLEHMAN"}
+{"fn": "makesingular", "args": ["gravamen"], "ok": "gravamen"}
+{"fn": "makesingular", "args": ["big gravamen"], "ok": "big gravamen"}
+{"fn": "makesingular", "args": ["xgravamen"], "ok": "xgravaman"}
+{"fn": "makesingular", "args": ["GRAVAMEN"], "ok": "GRAVAMEN"}
+{"fn": "makesingular", "args": ["gravaman"], "ok": "gravaman"}
+{"fn": "makesingular", "args": ["big gravaman"], "ok": "big gravaman"}
+{"fn": "makesingular", "args": ["xgravaman"], "ok": "xgravaman"}
+{"fn": "makesingular", "args": ["GRAVAMAN"], "ok": "GRAVAMAN"}
+{"fn": "makesingular", "args": ["gravamens"], "ok": "gravamen"}
+{"fn": "makesingular", "args": ["big gravamens"], "ok": "big gravamen"}
+{"fn": "makesingular", "args": ["xgravamens"], "ok": "xgravamen"}
+{"fn": "makesingular", "args": ["GRAVAMENS"], "ok": "GRAVAMEN"}
+{"fn": "makesingular", "args": ["gravamans"], "ok": "gravaman"}
+{"fn": "makesingular", "args": ["big gravamans"], "ok": "big gravaman"}
+{"fn": "makesingular", "args": ["xgravamans"], "ok": "xgravaman"}
+{"fn": "makesingular", "args": ["GRAVAMANS"], "ok": "GRAVAMAN"}
+{"fn": "makesingular", "args": ["hegumen"], "ok": "hegumen"}
+{"fn": "makesingular", "args": ["big hegumen"], "ok": "big hegumen"}
+{"fn": "makesingular", "args": ["xhegumen"], "ok": "xheguman"}
+{"fn": "makesingular", "args": ["HEGUMEN"], "ok": "HEGUMEN"}
+{"fn": "makesingular", "args": ["heguman"], "ok": "heguman"}
+{"fn": "makesingular", "args": ["big heguman"], "ok": "big heguman"}
+{"fn": "makesingular", "args": ["xheguman"], "ok": "xheguman"}
+{"fn": "makesingular", "args": ["HEGUMAN"], "ok": "HEGUMAN"}
+{"fn": "makesingular", "args": ["hegumens"], "ok": "hegumen"}
+{"fn": "makesingular", "args": ["big hegumens"], "ok": "big hegumen"}
+{"fn": "makesingular", "args": ["xhegumens"], "ok": "xhegumen"}
+{"fn": "makesingular", "args": ["HEGUMENS"], "ok": "HEGUMEN"}
+{"fn": "makesingular", "args": ["hegumans"], "ok": "heguman"}
+{"fn": "makesingular", "args": ["big hegumans"], "ok": "big heguman"}
+{"fn": "makesingular", "args": ["xhegumans"], "ok": "xheguman"}
+{"fn": "makesingular", "args": ["HEGUMANS"], "ok": "HEGUMAN"}
+{"fn": "makesingular", "args": ["prenomen"], "ok": "prenomen"}
+{"fn": "makesingular", "args": ["big prenomen"], "ok": "big prenomen"}
+{"fn": "makesingular", "args": ["xprenomen"], "ok": "xprenoman"}
+{"fn": "makesingular", "args": ["PRENOMEN"], "ok": "PRENOMEN"}
+{"fn": "makesingular", "args": ["prenoman"], "ok": "prenoman"}
+{"fn": "makesingular", "args": ["big prenoman"], "ok": "big prenoman"}
+{"fn": "makesingular", "args": ["xprenoman"], "ok": "xprenoman"}
+{"fn": "makesingular", "args": ["PRENOMAN"], "ok": "PRENOMAN"}
+{"fn": "makesingular", "args": ["prenomens"], "ok": "prenomen"}
+{"fn": "makesingular", "args": ["big prenomens"], "ok": "big prenomen"}
+{"fn": "makesingular", "args": ["xprenomens"], "ok": "xprenomen"}
+{"fn": "makesingular", "args": ["PRENOMENS"], "ok": "PRENOMEN"}
+{"fn": "makesingular", "args": ["prenomans"], "ok": "prenoman"}
+{"fn": "makesingular", "args": ["big prenomans"], "ok": "big prenoman"}
+{"fn": "makesingular", "args": ["xprenomans"], "ok": "xprenoman"}
+{"fn": "makesingular", "args": ["PRENOMANS"], "ok": "PRENOMAN"}
+{"fn": "makesingular", "args": ["sonarmen"], "ok": "sonarmen"}
+{"fn": "makesingular", "args": ["big sonarmen"], "ok": "big sonarmen"}
+{"fn": "makesingular", "args": ["xsonarmen"], "ok": "xsonarman"}
+{"fn": "makesingular", "args": ["SONARMEN"], "ok": "SONARMEN"}
+{"fn": "makesingular", "args": ["sonarman"], "ok": "sonarman"}
+{"fn": "makesingular", "args": ["big sonarman"], "ok": "big sonarman"}
+{"fn": "makesingular", "args": ["xsonarman"], "ok": "xsonarman"}
+{"fn": "makesingular", "args": ["SONARMAN"], "ok": "SONARMAN"}
+{"fn": "makesingular", "args": ["sonarmens"], "ok": "sonarmen"}
+{"fn": "makesingular", "args": ["big sonarmens"], "ok": "big sonarmen"}
+{"fn": "makesingular", "args": ["xsonarmens"], "ok": "xsonarmen"}
+{"fn": "makesingular", "args": ["SONARMENS"], "ok": "SONARMEN"}
+{"fn": "makesingular", "args": ["sonarmans"], "ok": "sonarman"}
+{"fn": "makesingular", "args": ["big sonarmans"], "ok": "big sonarman"}
+{"fn": "makesingular", "args": ["xsonarmans"], "ok": "xsonarman"}
+{"fn": "makesingular", "args": ["SONARMANS"], "ok": "SONARMAN"}
+{"fn": "makesingular", "args": ["big specimen"], "ok": "big specimen"}
+{"fn": "makesingular", "args": ["xspecimen"], "ok": "xspeciman"}
+{"fn": "makesingular", "args": ["SPECIMEN"], "ok": "SPECIMEN"}
+{"fn": "makesingular", "args": ["speciman"], "ok": "speciman"}
+{"fn": "makesingular", "args": ["big speciman"], "ok": "big speciman"}
+{"fn": "makesingular", "args": ["xspeciman"], "ok": "xspeciman"}
+{"fn": "makesingular", "args": ["SPECIMAN"], "ok": "SPECIMAN"}
+{"fn": "makesingular", "args": ["specimens"], "ok": "specimen"}
+{"fn": "makesingular", "args": ["big specimens"], "ok": "big specimen"}
+{"fn": "makesingular", "args": ["xspecimens"], "ok": "xspecimen"}
+{"fn": "makesingular", "args": ["SPECIMENS"], "ok": "SPECIMEN"}
+{"fn": "makesingular", "args": ["specimans"], "ok": "speciman"}
+{"fn": "makesingular", "args": ["big specimans"], "ok": "big speciman"}
+{"fn": "makesingular", "args": ["xspecimans"], "ok": "xspeciman"}
+{"fn": "makesingular", "args": ["SPECIMANS"], "ok": "SPECIMAN"}
+{"fn": "makesingular", "args": ["daimen"], "ok": "daimen"}
+{"fn": "makesingular", "args": ["big daimen"], "ok": "big daimen"}
+{"fn": "makesingular", "args": ["xdaimen"], "ok": "xdaiman"}
+{"fn": "makesingular", "args": ["DAIMEN"], "ok": "DAIMEN"}
+{"fn": "makesingular", "args": ["daiman"], "ok": "daiman"}
+{"fn": "makesingular", "args": ["big daiman"], "ok": "big daiman"}
+{"fn": "makesingular", "args": ["xdaiman"], "ok": "xdaiman"}
+{"fn": "makesingular", "args": ["DAIMAN"], "ok": "DAIMAN"}
+{"fn": "makesingular", "args": ["daimens"], "ok": "daimen"}
+{"fn": "makesingular", "args": ["big daimens"], "ok": "big daimen"}
+{"fn": "makesingular", "args": ["xdaimens"], "ok": "xdaimen"}
+{"fn": "makesingular", "args": ["DAIMENS"], "ok": "DAIMEN"}
+{"fn": "makesingular", "args": ["daimans"], "ok": "daiman"}
+{"fn": "makesingular", "args": ["big daimans"], "ok": "big daiman"}
+{"fn": "makesingular", "args": ["xdaimans"], "ok": "xdaiman"}
+{"fn": "makesingular", "args": ["DAIMANS"], "ok": "DAIMAN"}
+{"fn": "makesingular", "args": ["examen"], "ok": "examen"}
+{"fn": "makesingular", "args": ["big examen"], "ok": "big examen"}
+{"fn": "makesingular", "args": ["xexamen"], "ok": "xexaman"}
+{"fn": "makesingular", "args": ["EXAMEN"], "ok": "EXAMEN"}
+{"fn": "makesingular", "args": ["examan"], "ok": "examan"}
+{"fn": "makesingular", "args": ["big examan"], "ok": "big examan"}
+{"fn": "makesingular", "args": ["xexaman"], "ok": "xexaman"}
+{"fn": "makesingular", "args": ["EXAMAN"], "ok": "EXAMAN"}
+{"fn": "makesingular", "args": ["examens"], "ok": "examen"}
+{"fn": "makesingular", "args": ["big examens"], "ok": "big examen"}
+{"fn": "makesingular", "args": ["xexamens"], "ok": "xexamen"}
+{"fn": "makesingular", "args": ["EXAMENS"], "ok": "EXAMEN"}
+{"fn": "makesingular", "args": ["examans"], "ok": "examan"}
+{"fn": "makesingular", "args": ["big examans"], "ok": "big examan"}
+{"fn": "makesingular", "args": ["xexamans"], "ok": "xexaman"}
+{"fn": "makesingular", "args": ["EXAMANS"], "ok": "EXAMAN"}
+{"fn": "makesingular", "args": ["flamen"], "ok": "flamen"}
+{"fn": "makesingular", "args": ["big flamen"], "ok": "big flamen"}
+{"fn": "makesingular", "args": ["xflamen"], "ok": "xflaman"}
+{"fn": "makesingular", "args": ["FLAMEN"], "ok": "FLAMEN"}
+{"fn": "makesingular", "args": ["flaman"], "ok": "flaman"}
+{"fn": "makesingular", "args": ["big flaman"], "ok": "big flaman"}
+{"fn": "makesingular", "args": ["xflaman"], "ok": "xflaman"}
+{"fn": "makesingular", "args": ["FLAMAN"], "ok": "FLAMAN"}
+{"fn": "makesingular", "args": ["flamens"], "ok": "flamen"}
+{"fn": "makesingular", "args": ["big flamens"], "ok": "big flamen"}
+{"fn": "makesingular", "args": ["xflamens"], "ok": "xflamen"}
+{"fn": "makesingular", "args": ["FLAMENS"], "ok": "FLAMEN"}
+{"fn": "makesingular", "args": ["flamans"], "ok": "flaman"}
+{"fn": "makesingular", "args": ["big flamans"], "ok": "big flaman"}
+{"fn": "makesingular", "args": ["xflamans"], "ok": "xflaman"}
+{"fn": "makesingular", "args": ["FLAMANS"], "ok": "FLAMAN"}
+{"fn": "makesingular", "args": ["big stamen"], "ok": "big stamen"}
+{"fn": "makesingular", "args": ["xstamen"], "ok": "xstaman"}
+{"fn": "makesingular", "args": ["STAMEN"], "ok": "STAMEN"}
+{"fn": "makesingular", "args": ["staman"], "ok": "staman"}
+{"fn": "makesingular", "args": ["big staman"], "ok": "big staman"}
+{"fn": "makesingular", "args": ["xstaman"], "ok": "xstaman"}
+{"fn": "makesingular", "args": ["STAMAN"], "ok": "STAMAN"}
+{"fn": "makesingular", "args": ["stamens"], "ok": "stamen"}
+{"fn": "makesingular", "args": ["big stamens"], "ok": "big stamen"}
+{"fn": "makesingular", "args": ["xstamens"], "ok": "xstamen"}
+{"fn": "makesingular", "args": ["STAMENS"], "ok": "STAMEN"}
+{"fn": "makesingular", "args": ["stamans"], "ok": "staman"}
+{"fn": "makesingular", "args": ["big stamans"], "ok": "big staman"}
+{"fn": "makesingular", "args": ["xstamans"], "ok": "xstaman"}
+{"fn": "makesingular", "args": ["STAMANS"], "ok": "STAMAN"}
+{"fn": "makesingular", "args": ["tegmen"], "ok": "tegmen"}
+{"fn": "makesingular", "args": ["big tegmen"], "ok": "big tegmen"}
+{"fn": "makesingular", "args": ["xtegmen"], "ok": "xtegman"}
+{"fn": "makesingular", "args": ["TEGMEN"], "ok": "TEGMEN"}
+{"fn": "makesingular", "args": ["tegman"], "ok": "tegman"}
+{"fn": "makesingular", "args": ["big tegman"], "ok": "big tegman"}
+{"fn": "makesingular", "args": ["xtegman"], "ok": "xtegman"}
+{"fn": "makesingular", "args": ["TEGMAN"], "ok": "TEGMAN"}
+{"fn": "makesingular", "args": ["tegmens"], "ok": "tegmen"}
+{"fn": "makesingular", "args": ["big tegmens"], "ok": "big tegmen"}
+{"fn": "makesingular", "args": ["xtegmens"], "ok": "xtegmen"}
+{"fn": "makesingular", "args": ["TEGMENS"], "ok": "TEGMEN"}
+{"fn": "makesingular", "args": ["tegmans"], "ok": "tegman"}
+{"fn": "makesingular", "args": ["big tegmans"], "ok": "big tegman"}
+{"fn": "makesingular", "args": ["xtegmans"], "ok": "xtegman"}
+{"fn": "makesingular", "args": ["TEGMANS"], "ok": "TEGMAN"}
+{"fn": "makesingular", "args": ["tegumen"], "ok": "tegumen"}
+{"fn": "makesingular", "args": ["big tegumen"], "ok": "big tegumen"}
+{"fn": "makesingular", "args": ["xtegumen"], "ok": "xteguman"}
+{"fn": "makesingular", "args": ["TEGUMEN"], "ok": "TEGUMEN"}
+{"fn": "makesingular", "args": ["teguman"], "ok": "teguman"}
+{"fn": "makesingular", "args": ["big teguman"], "ok": "big teguman"}
+{"fn": "makesingular", "args": ["xteguman"], "ok": "xteguman"}
+{"fn": "makesingular", "args": ["TEGUMAN"], "ok": "TEGUMAN"}
+{"fn": "makesingular", "args": ["tegumens"], "ok": "tegumen"}
+{"fn": "makesingular", "args": ["big tegumens"], "ok": "big tegumen"}
+{"fn": "makesingular", "args": ["xtegumens"], "ok": "xtegumen"}
+{"fn": "makesingular", "args": ["TEGUMENS"], "ok": "TEGUMEN"}
+{"fn": "makesingular", "args": ["tegumans"], "ok": "teguman"}
+{"fn": "makesingular", "args": ["big tegumans"], "ok": "big teguman"}
+{"fn": "makesingular", "args": ["xtegumans"], "ok": "xteguman"}
+{"fn": "makesingular", "args": ["TEGUMANS"], "ok": "TEGUMAN"}
+{"fn": "makesingular", "args": ["velamen"], "ok": "velamen"}
+{"fn": "makesingular", "args": ["big velamen"], "ok": "big velamen"}
+{"fn": "makesingular", "args": ["xvelamen"], "ok": "xvelaman"}
+{"fn": "makesingular", "args": ["VELAMEN"], "ok": "VELAMEN"}
+{"fn": "makesingular", "args": ["velaman"], "ok": "velaman"}
+{"fn": "makesingular", "args": ["big velaman"], "ok": "big velaman"}
+{"fn": "makesingular", "args": ["xvelaman"], "ok": "xvelaman"}
+{"fn": "makesingular", "args": ["VELAMAN"], "ok": "VELAMAN"}
+{"fn": "makesingular", "args": ["velamens"], "ok": "velamen"}
+{"fn": "makesingular", "args": ["big velamens"], "ok": "big velamen"}
+{"fn": "makesingular", "args": ["xvelamens"], "ok": "xvelamen"}
+{"fn": "makesingular", "args": ["VELAMENS"], "ok": "VELAMEN"}
+{"fn": "makesingular", "args": ["velamans"], "ok": "velaman"}
+{"fn": "makesingular", "args": ["big velamans"], "ok": "big velaman"}
+{"fn": "makesingular", "args": ["xvelamans"], "ok": "xvelaman"}
+{"fn": "makesingular", "args": ["VELAMANS"], "ok": "VELAMAN"}
+{"fn": "makesingular", "args": ["damen"], "ok": "damen"}
+{"fn": "makesingular", "args": ["big damen"], "ok": "big damen"}
+{"fn": "makesingular", "args": ["xdamen"], "ok": "xdaman"}
+{"fn": "makesingular", "args": ["DAMEN"], "ok": "DAMEN"}
+{"fn": "makesingular", "args": ["daman"], "ok": "daman"}
+{"fn": "makesingular", "args": ["big daman"], "ok": "big daman"}
+{"fn": "makesingular", "args": ["xdaman"], "ok": "xdaman"}
+{"fn": "makesingular", "args": ["DAMAN"], "ok": "DAMAN"}
+{"fn": "makesingular", "args": ["damens"], "ok": "damen"}
+{"fn": "makesingular", "args": ["big damens"], "ok": "big damen"}
+{"fn": "makesingular", "args": ["xdamens"], "ok": "xdamen"}
+{"fn": "makesingular", "args": ["DAMENS"], "ok": "DAMEN"}
+{"fn": "makesingular", "args": ["damans"], "ok": "daman"}
+{"fn": "makesingular", "args": ["big damans"], "ok": "big daman"}
+{"fn": "makesingular", "args": ["xdamans"], "ok": "xdaman"}
+{"fn": "makesingular", "args": ["DAMANS"], "ok": "DAMAN"}
+{"fn": "makesingular", "args": ["big hymen"], "ok": "big hymen"}
+{"fn": "makesingular", "args": ["xhymen"], "ok": "xhyman"}
+{"fn": "makesingular", "args": ["HYMEN"], "ok": "HYMEN"}
+{"fn": "makesingular", "args": ["hyman"], "ok": "hyman"}
+{"fn": "makesingular", "args": ["big hyman"], "ok": "big hyman"}
+{"fn": "makesingular", "args": ["xhyman"], "ok": "xhyman"}
+{"fn": "makesingular", "args": ["HYMAN"], "ok": "HYMAN"}
+{"fn": "makesingular", "args": ["hymens"], "ok": "hymen"}
+{"fn": "makesingular", "args": ["big hymens"], "ok": "big hymen"}
+{"fn": "makesingular", "args": ["xhymens"], "ok": "xhymen"}
+{"fn": "makesingular", "args": ["HYMENS"], "ok": "HYMEN"}
+{"fn": "makesingular", "args": ["hymans"], "ok": "hyman"}
+{"fn": "makesingular", "args": ["big hymans"], "ok": "big hyman"}
+{"fn": "makesingular", "args": ["xhymans"], "ok": "xhyman"}
+{"fn": "makesingular", "args": ["HYMANS"], "ok": "HYMAN"}
+{"fn": "makesingular", "args": ["big lumen"], "ok": "big lumen"}
+{"fn": "makesingular", "args": ["xlumen"], "ok": "xluman"}
+{"fn": "makesingular", "args": ["LUMEN"], "ok": "LUMEN"}
+{"fn": "makesingular", "args": ["luman"], "ok": "luman"}
+{"fn": "makesingular", "args": ["big luman"], "ok": "big luman"}
+{"fn": "makesingular", "args": ["xluman"], "ok": "xluman"}
+{"fn": "makesingular", "args": ["LUMAN"], "ok": "LUMAN"}
+{"fn": "makesingular", "args": ["lumens"], "ok": "lumen"}
+{"fn": "makesingular", "args": ["big lumens"], "ok": "big lumen"}
+{"fn": "makesingular", "args": ["xlumens"], "ok": "xlumen"}
+{"fn": "makesingular", "args": ["LUMENS"], "ok": "LUMEN"}
+{"fn": "makesingular", "args": ["lumans"], "ok": "luman"}
+{"fn": "makesingular", "args": ["big lumans"], "ok": "big luman"}
+{"fn": "makesingular", "args": ["xlumans"], "ok": "xluman"}
+{"fn": "makesingular", "args": ["LUMANS"], "ok": "LUMAN"}
+{"fn": "makesingular", "args": ["big nomen"], "ok": "big nomen"}
+{"fn": "makesingular", "args": ["xnomen"], "ok": "xnoman"}
+{"fn": "makesingular", "args": ["NOMEN"], "ok": "NOMEN"}
+{"fn": "makesingular", "args": ["noman"], "ok": "noman"}
+{"fn": "makesingular", "args": ["big noman"], "ok": "big noman"}
+{"fn": "makesingular", "args": ["xnoman"], "ok": "xnoman"}
+{"fn": "makesingular", "args": ["NOMAN"], "ok": "NOMAN"}
+{"fn": "makesingular", "args": ["nomens"], "ok": "nomen"}
+{"fn": "makesingular", "args": ["big nomens"], "ok": "big nomen"}
+{"fn": "makesingular", "args": ["xnomens"], "ok": "xnomen"}
+{"fn": "makesingular", "args": ["NOMENS"], "ok": "NOMEN"}
+{"fn": "makesingular", "args": ["nomans"], "ok": "noman"}
+{"fn": "makesingular", "args": ["big nomans"], "ok": "big noman"}
+{"fn": "makesingular", "args": ["xnomans"], "ok": "xnoman"}
+{"fn": "makesingular", "args": ["NOMANS"], "ok": "NOMAN"}
+{"fn": "makesingular", "args": ["big numen"], "ok": "big numen"}
+{"fn": "makesingular", "args": ["xnumen"], "ok": "xnuman"}
+{"fn": "makesingular", "args": ["NUMEN"], "ok": "NUMEN"}
+{"fn": "makesingular", "args": ["numan"], "ok": "numan"}
+{"fn": "makesingular", "args": ["big numan"], "ok": "big numan"}
+{"fn": "makesingular", "args": ["xnuman"], "ok": "xnuman"}
+{"fn": "makesingular", "args": ["NUMAN"], "ok": "NUMAN"}
+{"fn": "makesingular", "args": ["numens"], "ok": "numen"}
+{"fn": "makesingular", "args": ["big numens"], "ok": "big numen"}
+{"fn": "makesingular", "args": ["xnumens"], "ok": "xnumen"}
+{"fn": "makesingular", "args": ["NUMENS"], "ok": "NUMEN"}
+{"fn": "makesingular", "args": ["numans"], "ok": "numan"}
+{"fn": "makesingular", "args": ["big numans"], "ok": "big numan"}
+{"fn": "makesingular", "args": ["xnumans"], "ok": "xnuman"}
+{"fn": "makesingular", "args": ["NUMANS"], "ok": "NUMAN"}
+{"fn": "makesingular", "args": ["big ramen"], "ok": "big ramen"}
+{"fn": "makesingular", "args": ["xramen"], "ok": "xraman"}
+{"fn": "makesingular", "args": ["RAMEN"], "ok": "RAMEN"}
+{"fn": "makesingular", "args": ["raman"], "ok": "raman"}
+{"fn": "makesingular", "args": ["big raman"], "ok": "big raman"}
+{"fn": "makesingular", "args": ["xraman"], "ok": "xraman"}
+{"fn": "makesingular", "args": ["RAMAN"], "ok": "RAMAN"}
+{"fn": "makesingular", "args": ["ramens"], "ok": "ramen"}
+{"fn": "makesingular", "args": ["big ramens"], "ok": "big ramen"}
+{"fn": "makesingular", "args": ["xramens"], "ok": "xramen"}
+{"fn": "makesingular", "args": ["RAMENS"], "ok": "RAMEN"}
+{"fn": "makesingular", "args": ["ramans"], "ok": "raman"}
+{"fn": "makesingular", "args": ["big ramans"], "ok": "big raman"}
+{"fn": "makesingular", "args": ["xramans"], "ok": "xraman"}
+{"fn": "makesingular", "args": ["RAMANS"], "ok": "RAMAN"}
+{"fn": "makesingular", "args": ["rumen"], "ok": "rumen"}
+{"fn": "makesingular", "args": ["big rumen"], "ok": "big rumen"}
+{"fn": "makesingular", "args": ["xrumen"], "ok": "xruman"}
+{"fn": "makesingular", "args": ["RUMEN"], "ok": "RUMEN"}
+{"fn": "makesingular", "args": ["ruman"], "ok": "ruman"}
+{"fn": "makesingular", "args": ["big ruman"], "ok": "big ruman"}
+{"fn": "makesingular", "args": ["xruman"], "ok": "xruman"}
+{"fn": "makesingular", "args": ["RUMAN"], "ok": "RUMAN"}
+{"fn": "makesingular", "args": ["rumens"], "ok": "rumen"}
+{"fn": "makesingular", "args": ["big rumens"], "ok": "big rumen"}
+{"fn": "makesingular", "args": ["xrumens"], "ok": "xrumen"}
+{"fn": "makesingular", "args": ["RUMENS"], "ok": "RUMEN"}
+{"fn": "makesingular", "args": ["rumans"], "ok": "ruman"}
+{"fn": "makesingular", "args": ["big rumans"], "ok": "big ruman"}
+{"fn": "makesingular", "args": ["xrumans"], "ok": "xruman"}
+{"fn": "makesingular", "args": ["RUMANS"], "ok": "RUMAN"}
+{"fn": "makesingular", "args": ["big semen"], "ok": "big semen"}
+{"fn": "makesingular", "args": ["xsemen"], "ok": "xseman"}
+{"fn": "makesingular", "args": ["SEMEN"], "ok": "SEMEN"}
+{"fn": "makesingular", "args": ["seman"], "ok": "seman"}
+{"fn": "makesingular", "args": ["big seman"], "ok": "big seman"}
+{"fn": "makesingular", "args": ["xseman"], "ok": "xseman"}
+{"fn": "makesingular", "args": ["SEMAN"], "ok": "SEMAN"}
+{"fn": "makesingular", "args": ["semens"], "ok": "semen"}
+{"fn": "makesingular", "args": ["big semens"], "ok": "big semen"}
+{"fn": "makesingular", "args": ["xsemens"], "ok": "xsemen"}
+{"fn": "makesingular", "args": ["SEMENS"], "ok": "SEMEN"}
+{"fn": "makesingular", "args": ["semans"], "ok": "seman"}
+{"fn": "makesingular", "args": ["big semans"], "ok": "big seman"}
+{"fn": "makesingular", "args": ["xsemans"], "ok": "xseman"}
+{"fn": "makesingular", "args": ["SEMANS"], "ok": "SEMAN"}
+{"fn": "makesingular", "args": ["vimen"], "ok": "vimen"}
+{"fn": "makesingular", "args": ["big vimen"], "ok": "big vimen"}
+{"fn": "makesingular", "args": ["xvimen"], "ok": "xviman"}
+{"fn": "makesingular", "args": ["VIMEN"], "ok": "VIMEN"}
+{"fn": "makesingular", "args": ["viman"], "ok": "viman"}
+{"fn": "makesingular", "args": ["big viman"], "ok": "big viman"}
+{"fn": "makesingular", "args": ["xviman"], "ok": "xviman"}
+{"fn": "makesingular", "args": ["VIMAN"], "ok": "VIMAN"}
+{"fn": "makesingular", "args": ["vimens"], "ok": "vimen"}
+{"fn": "makesingular", "args": ["big vimens"], "ok": "big vimen"}
+{"fn": "makesingular", "args": ["xvimens"], "ok": "xvimen"}
+{"fn": "makesingular", "args": ["VIMENS"], "ok": "VIMEN"}
+{"fn": "makesingular", "args": ["vimans"], "ok": "viman"}
+{"fn": "makesingular", "args": ["big vimans"], "ok": "big viman"}
+{"fn": "makesingular", "args": ["xvimans"], "ok": "xviman"}
+{"fn": "makesingular", "args": ["VIMANS"], "ok": "VIMAN"}
+{"fn": "makesingular", "args": ["big yamen"], "ok": "big yamen"}
+{"fn": "makesingular", "args": ["xyamen"], "ok": "xyaman"}
+{"fn": "makesingular", "args": ["YAMEN"], "ok": "YAMEN"}
+{"fn": "makesingular", "args": ["yaman"], "ok": "yaman"}
+{"fn": "makesingular", "args": ["big yaman"], "ok": "big yaman"}
+{"fn": "makesingular", "args": ["xyaman"], "ok": "xyaman"}
+{"fn": "makesingular", "args": ["YAMAN"], "ok": "YAMAN"}
+{"fn": "makesingular", "args": ["yamens"], "ok": "yamen"}
+{"fn": "makesingular", "args": ["big yamens"], "ok": "big yamen"}
+{"fn": "makesingular", "args": ["xyamens"], "ok": "xyamen"}
+{"fn": "makesingular", "args": ["YAMENS"], "ok": "YAMEN"}
+{"fn": "makesingular", "args": ["yamans"], "ok": "yaman"}
+{"fn": "makesingular", "args": ["big yamans"], "ok": "big yaman"}
+{"fn": "makesingular", "args": ["xyamans"], "ok": "xyaman"}
+{"fn": "makesingular", "args": ["YAMANS"], "ok": "YAMAN"}
+{"fn": "makesingular", "args": ["big omen"], "ok": "big omen"}
+{"fn": "makesingular", "args": ["xomen"], "ok": "xoman"}
+{"fn": "makesingular", "args": ["OMEN"], "ok": "OMEN"}
+{"fn": "makesingular", "args": ["oman"], "ok": "oman"}
+{"fn": "makesingular", "args": ["big oman"], "ok": "big oman"}
+{"fn": "makesingular", "args": ["xoman"], "ok": "xoman"}
+{"fn": "makesingular", "args": ["OMAN"], "ok": "OMAN"}
+{"fn": "makesingular", "args": ["omens"], "ok": "omen"}
+{"fn": "makesingular", "args": ["big omens"], "ok": "big omen"}
+{"fn": "makesingular", "args": ["xomens"], "ok": "xomen"}
+{"fn": "makesingular", "args": ["OMENS"], "ok": "OMEN"}
+{"fn": "makesingular", "args": ["omans"], "ok": "oman"}
+{"fn": "makesingular", "args": ["big omans"], "ok": "big oman"}
+{"fn": "makesingular", "args": ["xomans"], "ok": "xoman"}
+{"fn": "makesingular", "args": ["OMANS"], "ok": "OMAN"}

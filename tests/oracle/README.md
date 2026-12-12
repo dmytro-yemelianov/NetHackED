@@ -69,10 +69,21 @@ In the order C produced them:
 
 - `step <name> ident=<n>` (M4): C is about to run that step of `newgame()`;
   `<n>` is `svc.context.ident` at that moment (the next object id, 2 at the
-  start). Only the startup traces have them. The nine marks, in order, are
+  start). Only the startup traces have them. The ten marks, in order, are
   `init_objects`, `role_init`, `init_dungeons`, `init_artifacts`,
-  `u_init_misc`, `mklev`, `makedog`, `u_init_inventory_attrs` and
-  `u_init_skills_discoveries` (allmain.c:783-824).
+  `u_init_misc`, `mklev`, `makedog`, `u_init_inventory_attrs`,
+  `u_init_skills_discoveries` (allmain.c:783-824) and `newgame_end`, which
+  follows the call of `u_init_skills_discoveries` (the kit's patch, O4b).
+  The step `u_init_skills_discoveries` draws nothing in C; what comes after
+  `newgame_end` is `moveloop_preamble` (`rnd(9000)`, `rnd(30)`) and the load
+  of the kit's own Lua file (two `nhl_rn2` draws), which `newgame_end` keeps as
+  `draws 4`. **Old startup traces** (`startup-valkyrie-01`, `-02`,
+  `startup-wizard-01` to `-03`) have only the first nine marks, so these four
+  draws are listed as `rng` lines after `step u_init_skills_discoveries`: they
+  are not that step's: `rnd(9000) @moveloop_preamble allmain.c:72`,
+  `rnd(30) @moveloop_preamble allmain.c:79` and two `rn2 @nhl_rn2 nhlua.c:930`.
+  A replay of an old trace drops draws whose caller is `moveloop_preamble` or
+  `nhl_rn2`.
 - `draws <n>` (M4): follows a `step` the trace does not keep: the number of
   core RNG draws C made in it. The draws of `init_objects`,
   `u_init_inventory_attrs` and `u_init_skills_discoveries` are kept as `rng`
@@ -86,12 +97,20 @@ In the order C produced them:
   quan spe cursed blessed known dknown bknown rknown tknown cknown lknown
   oeroded oeroded2 oerodeproof greased ...` for each pack object (`totable`,
   nhlobj.c:249-320). The `mksobj-all`, `mkobj-random` and `mkbox-contents`
-  traces have `obj`, `box` and `  in` lines. They are sparse: a field that is
-  0 is left out, except `o_id`, `otyp`, `quan` and `spe`. A `probe mismatch`
+  traces have `obj`, `box` and `  in` lines, and the **new** startup traces
+  (`startup-valkyrie-03`, `-04`, `startup-wizard-04` to `-06`) have sparse
+  `pack` lines. A sparse line leaves out a field that is 0, except `o_id`,
+  `otyp`, `quan` and `spe`: a missing field is 0 (`corpsenm=-1` and `age=1`
+  are printed). The old startup traces' `pack` lines are **cut**, see below.
+  A `probe mismatch`
   or `probe none` line would say that an id made another type or nothing
   (none does). `wish-forms` has `wish pack|floor invlet=... name=... ...`
-  after each wish: the newest object (highest `o_id`), which the inventory
-  line does not describe.
+  after each wish: the object that received it (O4b: before, the one with the
+  highest `o_id`, which was the wrong one when the wish merged into a stack),
+  with fields the inventory line does not describe. When the wish merged into
+  a stack, `merged=<n>` follows `invlet` (n is the quantity added; the fields
+  are those of the whole stack, which keeps the older `o_id`). When nothing
+  new came (`nothing`), the line is `probe wish none`.
 
 Text may be empty (a bare `msg` or `win`). Trailing spaces are stripped.
 
@@ -213,6 +232,20 @@ in wizard mode; where that shows, the list says so.
 |---|---|---|---|
 | `startup-valkyrie-01`, `-02` | 73,000 | process start to the first prompt (logged from the first draw, with the nine step marks and `init_objects`, `u_init_inventory_attrs` and `u_init_skills_discoveries` kept), then a `probe type` line for each of the 480 object slots, a `probe pack` line for each kit object, and the `\` menu as C prints it (`win` lines: the order of discovery; no Lua call exposes `disco[]`). Recorded until a run had two food rations (`mksobj_init`, mkobj.c:970-972): `-02` | I1, I2, G3 |
 | `startup-wizard-01` … `-03` | 77,000 | the same for a human male Wizard: the class-only kit items and their retries | I1, I2, G3 |
+| `startup-valkyrie-03`, `-04` | 73,000 | O4b: the same as `-01`, `-02` with the fixes of R11 and R14: sparse `pack` lines (none cut), and a tenth mark `newgame_end` after `u_init_skills_discoveries`. `-04` has two food rations (`owt=40`) | G3, I1, I2 |
+| `startup-wizard-04` … `-06` | 75,000 | O4b: the same for a human male Wizard, with the same two fixes | G3, I1, I2 |
+
+**Cut `probe pack` lines (old startup traces).** C's `pline` shortens a message
+over 255 characters to its first characters, `...` and its last 3 (pline.c
+`vpline`), and the old `startup-dump.lua` printed every field. In
+`startup-valkyrie-01` and `-02` (4 pack lines each) and `startup-wizard-01` to
+`-03` (14 each) every `probe pack` line ends in `...s=0` (254 characters): it
+lost `corpsenm`, `age`, `oeaten`, `lamplit` and `globby`, nearly always
+`recharged`, and `otrapped` on the cloak of magic resistance and one detection
+item of each Wizard. Do not read those fields from these five traces; read
+them from `startup-valkyrie-03`, `-04` and `startup-wizard-04` to `-06`. No other
+trace has a cut probe line, and `record.py` now refuses to write one. These
+five files stay as they are: lanes pin their heroes.
 | `mksobj-all-01` … `-03` | 134,000-208,000 | every object type made by `obj.new({id = name, class = c})`, i.e. `mksobj(id, TRUE, FALSE)` (nhlobj.c:370), each followed by a `probe obj` line and, for a container, its `probe   in` lines; `moves` is 2 | G1, G2 |
 | `mksobj-all-move1` | 116,000 | the same on the first move (`moves` 1): `mkobj_erosions` draws nothing and a sack is empty | G1 |
 | `mkobj-random-01` … `-03` | 255,000-333,000 | 300 objects each by `obj.new({})`, i.e. `mkobj(RANDOM_CLASS, FALSE)`; `moves` is 2 | G2 |
@@ -222,10 +255,10 @@ in wizard mode; where that shows, the list says so.
 | `discover-by-use` | 8,000 | `i`, `\`; put on an unidentified +2 ring of protection (it shows itself), `\`, a +1 ring of the same type (renamed on the spot), an amulet of change (`You are suddenly very masculine!`), quaff gain ability, restore ability (`Call a magenta potion:`, answered `fizz`) and gain level; `\` after | I3, D1 |
 | `stack-merge` | 2,200 | pick up three daggers one by one (`a - a dagger (2 in total).`), throw one down and pick it up, `#adjust` splits one off, then moves it | K1, V2 |
 | `pickup-partial` | 1,600 | `,` on 300 daggers: `You can only lift some of the 300 daggers lying here.`, then the continue prompt | K2 |
-| `wish-forms` | 39,000 | 56 wishes by `^W` (`#wizwish`): erosion, proofing, grease, BUC, enchantment, counts, appearances, spellings, `holy water`, a refusal (`Nothing fitting that description exists in the game.`), `help`, `nothing`, and five refusals in a row (`That's enough tries!`, then a random object) | Q1, Q2 |
+| `wish-forms` | 40,000-120,000 (the random object of the last refusal may be a corpse: `rndmonst` draws hundreds of times) | 56 wishes by `^W` (`#wizwish`): erosion, proofing, grease, BUC, enchantment, counts, appearances, spellings, `holy water`, a refusal (`Nothing fitting that description exists in the game.`), `help`, `nothing`, and five refusals in a row (`That's enough tries!`, then a random object) | Q1, Q2 |
 | `identify-scroll` | 2,500 | read a cursed (teaches the type, identifies only itself), a blessed and an uncursed scroll of identify; each of the last two offers a menu, answered with every letter | D3 |
 
-`tests/oracle/grammar/cases.jsonl` (4,944 cases, in the dice table's format:
+`tests/oracle/grammar/cases.jsonl` (7,793 cases, in the dice table's format:
 `{"fn", "args", "ok"}`) holds C's `nh.makeplural`, `nh.makesingular` and `nh.an`
 over every object name and description of `obj.class` (with the class words
 `xname` puts around them: `wand of striking`, `ruby ring`, `scroll labeled
@@ -234,6 +267,21 @@ lists in `objnam.c` (`Japanese_items`, `wrp`, `special_subjs`, `one_off`,
 `as_is`, `already_plural`, `ch_k`, `no_men`, `no_man`, `compounds`,
 `spellings`). The recorder reads the lists from the C source with
 `c_tables.c_array`, not from the extracted tables. Replayed by E1 and E2.
+
+The first 4,944 rows are the M4 table (1,648 each of the three functions); they
+cannot be recorded again, because object appearances are shuffled in every
+game, so `record.py grammar` keeps the rows of the file and appends the new
+ones. The 2,849 rows after them (O4b) are all `makesingular`, so that each branch
+of C's function (objnam.c:3037) is reached: the plural `nh.makeplural` gave for
+every input of the first 4,944 rows and for about 400 added nouns; real plurals
+for the -ies words and their exceptions (cookies, pies, genies, zombies,
+valkyries, with `harpies` and `progenies` as the false matches), -ves and
+`cloves`/`nerves`, the drop-es group (`eses oxes nxes ches uses shes sses atoes
+dingoes Aleaxes`), `-us`, `-ss`, `lens`, `matzot`, `-ae`, `-eaux`, `-ia`, the
+pronouns, and, for the `badman` lists, each `no_men` and `no_man` word as
+`prefix+men`, `prefix+man` (and with `s`), alone, after a space (`big abdomen`),
+glued to another word (`xabdomen`) and in capitals. A test that counts the
+`makesingular` rows must expect 4,497.
 
 **Moves.** A scenario runs through `#wizloadlua` after `des.finalize_level()`,
 which clears `in_mklev` (mklev.c:1551), and `moves` is 1. Then

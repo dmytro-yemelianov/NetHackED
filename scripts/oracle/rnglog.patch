@@ -93,18 +93,32 @@ diff -ruN a/src/allmain.c b/src/allmain.c
      u_init_inventory_attrs();
      docrt();
      flush_screen(1);
-@@ -821,6 +836,7 @@
+@@ -821,6 +836,9 @@
          u_init_inventory_attrs();
          bot();
      }
 +    NEWGAME_STEP("u_init_skills_discoveries");
      u_init_skills_discoveries();
++    /* ends that step: what runs after newgame() is not part of it */
++    NEWGAME_STEP("newgame_end");
  
      if (wizard) {
 diff -ruN a/src/nhlua.c b/src/nhlua.c
 --- a/src/nhlua.c
 +++ b/src/nhlua.c
-@@ -2030,6 +2030,27 @@
+@@ -1230,6 +1230,11 @@
+         return 0;
+     }
+ 
++#ifdef RNGLOG
++    /* oracle kit: this function leaves slots on luacore's stack, and the
++       call after about 28 of them failed; make room for each call */
++    lua_checkstack(gl.luacore, 8);
++#endif
+     lua_getglobal(gl.luacore, "nh_lua_variables");
+     if (!lua_istable(gl.luacore, -1)) {
+         impossible("nh_lua_variables is not a lua table");
+@@ -2030,6 +2035,27 @@
  staticfn int
  nhl_meta_u_newindex(lua_State *L)
  {
@@ -132,7 +146,7 @@ diff -ruN a/src/nhlua.c b/src/nhlua.c
      nhl_error(L, "Cannot set u table values");
      /*NOTREACHED*/
      return 0;
-@@ -2042,6 +2063,11 @@
+@@ -2042,6 +2068,11 @@
  {
      while (gi.invent)
          useupall(gi.invent);

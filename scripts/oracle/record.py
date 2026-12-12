@@ -32,7 +32,8 @@ OPTIONS = ("pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,"
            "!timed_delay,!tutorial,number_pad:0,toptenwin")
 META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
-        "until": "", "lua": "", "cap": "200", "retry": "1", "want": "", "table": ""}
+        "until": "", "lua": "", "cap": "200", "retry": "1", "want": "", "table": "",
+        "from": "", "min": "1"}
 # the steps of newgame() whose draws a trace keeps; any other step keeps one
 # `draws <n>` line, so a startup trace stays small
 KEEP_STEPS = {"init_objects", "u_init_inventory_attrs",
@@ -134,7 +135,18 @@ def lua_string(s):
 
 def generated_libs():
     words = grammar_words()
-    return {"grammar_words": "local words = {\n"
+    old, seen = [], set()
+    cases = GRAMMAR / "cases.jsonl"
+    if cases.exists():
+        import json
+        for ln in cases.read_text().splitlines():
+            arg = json.loads(ln)["args"][0]
+            if arg not in seen:
+                seen.add(arg)
+                old.append(arg)
+    return {"grammar_old": "local old = {\n"
+            + "".join(f"  {lua_string(w)},\n" for w in old) + "}\n",
+            "grammar_words": "local words = {\n"
             + "".join(f"  {lua_string(w)},\n" for w in words) + "}\n"}
 
 
@@ -209,10 +221,25 @@ def split_log(lines, from_start=False):
     return probes, body
 
 
+# pline (pline.c vpline) shortens a message over 255 characters to its first
+# characters, `...` and its last 3; a probe line with that cut lost fields
+CUT_RE = re.compile(r"\.\.\..{0,3}$")
+
+
+def check_probe_cut(ln):
+    """Fail on a probe line C's pline cut (the text is `probe ...`, so a
+    message of 255 characters is 7 less here)."""
+    if ln.startswith("probe ") and len(ln) >= 240 and CUT_RE.search(ln):
+        raise RecordError(f"probe line cut by pline at {len(ln)} characters "
+                          f"(print fewer fields or split it): {ln[:60]}...")
+
+
 def body_line(ln):
     """Turn a raw log line into a trace line."""
     if ln.startswith("msg @probe "):
-        return "probe " + ln[len("msg @probe "):].rstrip()
+        out = "probe " + ln[len("msg @probe "):].rstrip()
+        check_probe_cut(out)
+        return out
     if ln.startswith("rng "):
         m = re.match(r"rng \d+ (\S+=-?\d+) @(\S+)(?: (\S+:\d+))?", ln)
         if not m:
@@ -321,9 +348,16 @@ def record_grammar(name, meta, items):
     if not cases:
         raise RecordError("grammar-dump printed no cases")
     GRAMMAR.mkdir(parents=True, exist_ok=True)
-    text = "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in cases)
-    (GRAMMAR / "cases.jsonl").write_text(text)
-    print(f"cases.jsonl {len(cases)} cases, {len(text.encode())} bytes")
+    path = GRAMMAR / "cases.jsonl"
+    # the rows of the file stay as they are, in order (object appearances are
+    # shuffled per game, so a new run cannot repeat them); new ones follow
+    old = path.read_text() if path.exists() else ""
+    have = {(c["fn"], c["args"][0]) for c in map(json.loads, old.splitlines())}
+    new = [c for c in cases if (c["fn"], c["args"][0]) not in have]
+    text = old + "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in new)
+    path.write_text(text)
+    print(f"cases.jsonl {len(have) + len(new)} cases ({len(new)} new), "
+          f"{len(text.encode())} bytes")
 
 
 def record(name):
@@ -334,11 +368,19 @@ def record(name):
     if meta["table"] == "grammar":
         return record_grammar(name, meta, items)
     runs = int(meta["runs"])
-    for old in TRACES.glob(f"{name}*.trace"):
-        if re.fullmatch(rf"{re.escape(name)}(-\d\d)?\.trace", old.name):
-            old.unlink()
+    first = int(meta["from"] or 1)
+    # `@from N` numbers the traces from N and leaves the files of that name
+    # alone: a lane may pin them, and a re-record rolls a new hero. With
+    # `@until`, it keeps `@min` traces, the last one the first that matches.
+    # Without `@from` the old files are removed first and every run is kept.
+    legacy = not meta["from"]
+    if legacy:
+        for old in TRACES.glob(f"{name}*.trace"):
+            if re.fullmatch(rf"{re.escape(name)}(-\d\d)?\.trace", old.name):
+                old.unlink()
     TRACES.mkdir(parents=True, exist_ok=True)
     until = re.compile(meta["until"], re.M) if meta["until"] else None
+    texts, hit = [], None
     for i in range(1, runs + 1):
         trace = name if runs == 1 else f"{name}-{i:02d}"
         for attempt in range(int(meta["retry"])):
@@ -351,12 +393,29 @@ def record(name):
             except RecordError:
                 if attempt + 1 == int(meta["retry"]):
                     raise
+        matched = bool(until and until.search(text))
+        if not until or legacy:
+            texts.append(text)
+            hit = text if matched else hit
+            if matched:
+                break
+        elif matched:
+            hit = hit or text
+        elif len(texts) < int(meta["min"]) - 1:
+            texts.append(text)
+        if not legacy and hit and len(texts) >= int(meta["min"]) - 1:
+            break
+    if until and not hit:
+        raise RecordError(f"{runs} runs, none matches @until {meta['until']}")
+    if until and not legacy:
+        texts.append(hit)
+    for k, text in enumerate(texts):
+        n = first + k
+        trace = name if runs == 1 else f"{name}-{n:02d}"
+        text = re.sub(r"^# scenario: .*$", f"# scenario: {trace}", text,
+                      count=1, flags=re.M)
         (TRACES / f"{trace}.trace").write_text(text)
         print(f"{trace}.trace {len(text.encode())} bytes")
-        if until and until.search(text):
-            return
-    if until:
-        raise RecordError(f"{runs} runs, none matches @until {meta['until']}")
 
 
 def check(path):
