@@ -17,7 +17,7 @@ impl SimulationWorld {
     /// "Books are often wiser than their readers (Rus.)": a cursed book is
     /// too hard, an uncursed one by the hero's wits and luck, a blessed one
     /// never.
-    // C: spell.c study_book
+    // C: part of `study_book` (spell.c)
     pub(super) fn book_too_hard(&mut self, book: ItemId) -> bool {
         let Some(otyp) = self.otyp(book) else {
             return false; // a type of the ruleset's own has no level
@@ -39,7 +39,7 @@ impl SimulationWorld {
 
     /// The hero fails to learn from `book`: it does its worst, the study time
     /// passes all the same, and it may crumble.
-    // C: spell.c study_book
+    // C: part of `study_book` (spell.c)
     pub(super) fn study_fails(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
         let Some(otyp) = self.otyp(book) else {
             return;

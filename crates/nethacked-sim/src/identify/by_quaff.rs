@@ -79,7 +79,7 @@ impl SimulationWorld {
 
     /// Invisibility: a cursed potion makes the hero's presence known, before
     /// C says what did not show.
-    // C: potion.c peffect_invisibility
+    // C: part of `peffect_invisibility` (potion.c)
     fn peffect_invisibility(&mut self, cursed: bool, events: &mut Vec<GameEvent>) -> Quaffed {
         // not modelled: the invisibility, for a time or for good, and its
         // draws (M7)

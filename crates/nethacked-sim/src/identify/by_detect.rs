@@ -14,7 +14,7 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// A blessed potion lets the hero detect monsters for a while, and shows
     /// itself by the first one on the level; the others look once.
-    // C: potion.c peffect_monster_detection, detect.c monster_detect
+    // C: potion.c peffect_monster_detection
     pub(super) fn peffect_monster_detection(
         &mut self,
         otmp: &ItemRecord,
@@ -52,7 +52,7 @@ impl SimulationWorld {
 
     /// Object detection: a blessed potion shows the hero every object of the
     /// level and of the pack, itself too, before it finds one or none.
-    // C: potion.c peffect_object_detection, detect.c object_detect
+    // C: potion.c peffect_object_detection
     pub(super) fn peffect_object_detection(
         &mut self,
         otmp: &ItemRecord,
@@ -70,7 +70,7 @@ impl SimulationWorld {
     /// The `do_dknown` loops of `object_detect`: the pack, the floor, then
     /// what the monsters carry. The engine has used `detector` up already; in
     /// C it is still in the pack, at its letter.
-    // C: detect.c object_detect
+    // C: part of `object_detect` (detect.c)
     fn observe_all_objects(&mut self, detector: &mut ItemRecord) {
         let rank = |item: &ItemRecord| inv_rank(item.obj.invlet);
         let pack = self.invent();

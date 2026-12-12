@@ -55,7 +55,7 @@ pub enum MultiReason {
     DressingUp,
     /// do_wear.c armoroff.
     Disrobing,
-    /// spell.c study_book.
+    /// spell.c, the study time of a book that was too hard.
     ReadingABook,
 }
 

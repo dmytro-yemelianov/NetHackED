@@ -94,7 +94,7 @@ fn misread(raw: &[u64], set: impl Fn(&mut SimulationWorld)) -> (SimulationWorld,
     (w, said)
 }
 
-// C: spell.c cursed_book
+// C: spell.c cursed_book; sit.c take_gold
 #[test]
 fn a_cursed_book_does_one_of_seven_things() {
     let (w, said) = misread(&[0], |_| {});
