@@ -49,6 +49,24 @@ impl SimulationWorld {
         let Some(item) = self.arena.items.get(id) else {
             return ObjView::plain("", 1);
         };
+        ObjView {
+            armor_simple: match item.class {
+                ItemClass::Armor => self.armor_name(id, item.obj.dknown),
+                _ => "armor",
+            },
+            worn: self.slot_phrase(id),
+            slippery: self.slippery_gloves(id),
+            // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
+            contents: self.arena.items_in_container(id).len() as u32,
+            identified: !self.not_fully_identified(id),
+            ..self.record_view(item)
+        }
+    }
+
+    /// The view of a record that may be in no pile: an object the hero has
+    /// used up. Its slot, its contents and whether it is identified are not
+    /// in it.
+    pub(crate) fn record_view(&self, item: &ItemRecord) -> ObjView {
         let def = self.base_def(item);
         let typ = self.item_type_view(item, def);
         let otyp = def.and_then(|d| d.id);
@@ -56,10 +74,6 @@ impl SimulationWorld {
         let skill = otyp.and_then(item_skill_id);
         ObjView {
             monster: self.mon_view(item, typ.kind),
-            armor_simple: match item.class {
-                ItemClass::Armor => self.armor_name(id, item.obj.dknown),
-                _ => "armor",
-            },
             quan: item.quantity,
             spe: i32::from(item.enchantment),
             buc: item.buc,
@@ -70,7 +84,7 @@ impl SimulationWorld {
             cknown: o.cknown,
             lknown: o.lknown,
             tknown: item.trap_known,
-            oname: self.oname(item),
+            oname: self.oname_of(item),
             artifact: item.artifact_id.is_some(),
             poisoned: item.poisoned && self.is_poisonable(item, skill),
             diluted: o.odiluted,
@@ -91,17 +105,14 @@ impl SimulationWorld {
             // not modelled: candles that burn down (obj->age) (M7)
             partly_used: false,
             lit: o.lamplit,
-            worn: self.slot_phrase(id),
-            slippery: self.slippery_gloves(id),
-            // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
-            contents: self.arena.items_in_container(id).len() as u32,
-            identified: !self.not_fully_identified(id),
+            identified: false,
             gameover: self.game_end().is_some(),
             o_id: o.o_id,
             override_id: false,
             cleric: false,
             samurai: false,
             typ,
+            ..ObjView::default()
         }
     }
 
@@ -133,14 +144,6 @@ impl SimulationWorld {
         }
     }
 
-    /// C `objects[obj->otyp]` of an object, as the naming functions read it.
-    pub(crate) fn obj_type_view(&self, id: ItemId) -> TypeView {
-        match self.arena.items.get(id) {
-            Some(item) => self.item_type_view(item, self.base_def(item)),
-            None => TypeView::default(),
-        }
-    }
-
     fn item_type_view(&self, item: &ItemRecord, def: Option<&ItemDef>) -> TypeView {
         // a corpse the engine keeps by name only
         let corpse = item.is_corpse().then(|| self.ruleset.item_by_id(K::CORPSE));
@@ -158,11 +161,8 @@ impl SimulationWorld {
     /// C `objects[otyp]` at C index `idx`, as the naming functions read it.
     pub fn type_view(&self, idx: ObjIdx) -> TypeView {
         let row = self.objects.row(idx);
-        let kind = (idx.index() < ObjIdx::COUNT).then(|| idx.kind()).flatten();
-        let def = match kind {
-            Some(kind) => self.ruleset.item_by_id(kind),
-            None => self.pack_item(idx),
-        };
+        let kind = idx.kind();
+        let def = self.def_at(idx);
         let (actual, whole) = match def {
             Some(def) => obj_name(def),
             None => (None, false),
@@ -185,6 +185,14 @@ impl SimulationWorld {
             magic: c.map_or(def.is_some_and(|d| d.oc_magic), |c| c.magic),
             charged: c.is_some_and(|c| c.charged),
             mineral: self.oc_material_at(idx) == Material::Mineral,
+        }
+    }
+
+    /// The definition of the type at `idx`; none for C's unnamed objects.
+    pub(crate) fn def_at(&self, idx: ObjIdx) -> Option<&ItemDef> {
+        match idx.kind() {
+            Some(kind) => self.ruleset.item_by_id(kind),
+            None => self.pack_item(idx),
         }
     }
 
@@ -232,7 +240,7 @@ impl SimulationWorld {
     }
 
     /// C `ONAME(obj)`: the object's name; an artifact's is its own.
-    fn oname(&self, item: &ItemRecord) -> Option<String> {
+    fn oname_of(&self, item: &ItemRecord) -> Option<String> {
         if item.obj.oname.is_some() {
             return item.obj.oname.clone();
         }

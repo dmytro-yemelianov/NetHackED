@@ -3,8 +3,9 @@
 //! hero finds out about, and the `discover-by-use` trace replayed.
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply;
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, TIMEOUT};
-use nethacked_data::{CharacterConfig, ItemKindId as K, Prop, RaceId, RoleId};
+use nethacked_data::{CharacterConfig, ItemKindId as K, ObjIdx, Prop, RaceId, RoleId};
 use nethacked_sim::obj_classes::ObjClasses;
 use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{attr_text, ActionAst, Attr, Buc, GameEvent, SimulationWorld, ALL_WORN};
@@ -118,6 +119,10 @@ fn discover_by_use_replays_the_trace() {
         (K::POT_GAIN_LEVEL, Buc::Uncursed, 0),
     ];
     let pack = pack.map(|(kind, buc, spe)| carry_spe(&mut w, kind, buc, spe));
+    let blue = ObjIdx::all().find(|i| w.oc_descr_at(*i) == Some("brilliant blue"));
+    let (blue, had) = (blue.unwrap(), w.oc_descr_idx(K::POT_RESTORE_ABILITY));
+    w.set_oc_descr_idx(K::POT_RESTORE_ABILITY, w.oc_descr_idx_at(blue));
+    w.set_oc_descr_idx_at(blue, had);
     for id in pack {
         w.observe_object(id); // `i` shows the pack to her
     }
@@ -129,9 +134,17 @@ fn discover_by_use_replays_the_trace() {
     events.extend(put_on(&mut w, one, RingHand::Left));
     assert!(w.arena.items[one].obj.known);
     events.extend(put_on(&mut w, amulet, RingHand::Left));
-    for potion in [ability, restore, level] {
-        events.extend(quaff(&mut w, potion));
-    }
+    events.extend(quaff(&mut w, ability));
+    events.extend(quaff(&mut w, restore));
+    // C asks before the turn's draws
+    let in_c = t.events.iter().find_map(|e| match e {
+        TraceEvent::Ask(l) if l.starts_with("Call ") => Some(l.clone()),
+        _ => None,
+    });
+    assert_eq!(w.pending_question().map(|q| q.text), in_c);
+    let name = Reply::Text("fizz".into());
+    events.extend(w.step_player_action(ActionAst::Answer(name)));
+    events.extend(quaff(&mut w, level));
     assert_eq!(w.tape_left(), 0, "C draws Rust did not make");
 
     assert_eq!(lines(&events), oracle::messages(&t));

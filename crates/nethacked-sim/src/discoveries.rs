@@ -13,7 +13,7 @@ use crate::o_init::japanese_item_name;
 use crate::world::SimulationWorld;
 
 /// C's `BUFSZ`: a line of the list is shorter.
-const BUFSZ: usize = 256;
+pub(crate) const BUFSZ: usize = 256;
 
 /// One line of a discoveries list.
 #[derive(Debug, Clone, PartialEq, Eq)]

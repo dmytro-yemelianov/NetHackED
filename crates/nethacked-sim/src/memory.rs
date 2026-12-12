@@ -47,7 +47,7 @@ impl SimulationWorld {
             .collect()
     }
 
-    fn object_glyph(&self, item: &ItemRecord) -> (char, u8) {
+    pub(crate) fn object_glyph(&self, item: &ItemRecord) -> (char, u8) {
         let def = match &item.definition {
             Some(identity) => self.ruleset.item_for_definition(identity),
             None => self.ruleset.item(&item.name),

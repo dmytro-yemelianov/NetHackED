@@ -3,6 +3,7 @@
 //! `discover-orders`.
 
 use nethacked_arena::ItemId;
+use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, ObjIdx, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
@@ -92,9 +93,11 @@ fn the_lists_of_discover_by_use_are_the_traces() {
     for potion in [ability, restore, level] {
         let item = index(&w, potion);
         act(&mut w, ActionAst::Quaff(item));
+        if w.pending.is_some() {
+            let name = Reply::Text("fizz".into());
+            act(&mut w, ActionAst::Answer(name));
+        }
     }
-    // the answer to C's question after the potion; D2 asks it
-    w.set_oc_uname(K::POT_RESTORE_ABILITY, Some("fizz".into()));
     assert_eq!(texts(&w.dodiscovered()), lists[2]);
     assert_eq!(w.tape_left(), 0, "the lists draw nothing");
 }

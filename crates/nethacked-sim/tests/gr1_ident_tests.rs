@@ -8,7 +8,7 @@ use nethacked_sim::{ActionAst, Attr, Buc, Coord, Direction, SimulationWorld, Wor
 
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
-use pack_hero::{act, carry_spe, hero, index, new_object};
+use pack_hero::{act, call_nothing, carry_spe, hero, index, new_object};
 
 const DISAPPEARS: &str = "As you read the scroll, it disappears.";
 
@@ -18,7 +18,9 @@ fn carry(w: &mut SimulationWorld, kind: K, buc: Buc) -> ItemId {
 
 fn read(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {
     let item = index(w, id);
-    act(w, ActionAst::Read(item))
+    let said = act(w, ActionAst::Read(item));
+    call_nothing(w);
+    said
 }
 
 fn quaff(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {

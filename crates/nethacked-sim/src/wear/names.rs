@@ -7,7 +7,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{item_skill_id, ItemKindId as K, Material, Prop, WornMask};
+use nethacked_data::{item_skill_id, ItemKindId as K, Material, ObjIdx, Prop, WornMask};
 use nethacked_i18n::grammar::{an, the};
 use nethacked_i18n::{objnam, WornPhrase};
 use nethacked_types::{ItemClass, Locale, Skill};
@@ -94,9 +94,13 @@ impl SimulationWorld {
     }
 
     /// C `suit_simple_name(suit)`.
-    // C: objnam.c suit_simple_name
     pub(crate) fn suit_simple_name(&self, id: ItemId) -> &'static str {
-        let otyp = self.otyp(id);
+        self.obj_idx(id).map_or("suit", |idx| self.suit_name(idx))
+    }
+
+    // C: objnam.c suit_simple_name
+    fn suit_name(&self, idx: ObjIdx) -> &'static str {
+        let otyp = idx.kind();
         let dragon = |range: std::ops::RangeInclusive<K>| otyp.is_some_and(|k| range.contains(&k));
         if dragon(K::GRAY_DRAGON_SCALE_MAIL..=K::YELLOW_DRAGON_SCALE_MAIL) {
             return "dragon mail";
@@ -104,7 +108,7 @@ impl SimulationWorld {
         if dragon(K::GRAY_DRAGON_SCALES..=K::YELLOW_DRAGON_SCALES) {
             return "dragon scales";
         }
-        let name = self.obj_type_view(id).actual.unwrap_or_default();
+        let name = self.type_view(idx).actual.unwrap_or_default();
         if name.len() > 5 && name.ends_with(" mail") {
             "mail"
         } else if name.len() > 7 && name.ends_with(" jacket") {
@@ -117,12 +121,13 @@ impl SimulationWorld {
     /// C `cloak_simple_name(cloak)`: "apron" for an alchemy smock whose
     /// type or look is not known.
     pub(crate) fn cloak_simple_name(&self, id: Option<ItemId>) -> &'static str {
-        self.cloak_name(id, self.seen(id))
+        let idx = id.and_then(|id| self.obj_idx(id));
+        idx.map_or("cloak", |idx| self.cloak_name(idx, self.seen(id)))
     }
 
     // C: objnam.c cloak_simple_name
-    fn cloak_name(&self, id: Option<ItemId>, dknown: bool) -> &'static str {
-        match id.and_then(|c| self.otyp(c)) {
+    fn cloak_name(&self, idx: ObjIdx, dknown: bool) -> &'static str {
+        match idx.kind() {
             Some(K::ROBE) => "robe",
             Some(K::MUMMY_WRAPPING) => "wrapping",
             Some(K::ALCHEMY_SMOCK) if dknown && self.oc_name_known(K::ALCHEMY_SMOCK) => "smock",
@@ -132,31 +137,23 @@ impl SimulationWorld {
     }
 
     /// C `helm_simple_name(helmet)`: "helm" for a hard helmet, else "hat".
-    // C: objnam.c helm_simple_name, do_wear.c hard_helmet
     pub(crate) fn helm_simple_name(&self, id: ItemId) -> &'static str {
-        let m = self.material(id);
-        let metallic = m >= Material::Iron && m <= Material::Mithril;
-        // C is_crackable: glass armor
-        let crackable = m == Material::Glass;
-        if metallic || crackable {
-            "helm"
-        } else {
-            "hat"
-        }
+        helm_name(self.material(id))
     }
 
     /// C `gloves_simple_name(gloves)`: "gauntlets" when the known name, or
     /// else the look, says so.
     pub(crate) fn gloves_simple_name(&self, id: Option<ItemId>) -> &'static str {
-        self.gloves_name(id, self.seen(id))
+        let idx = id.and_then(|id| self.obj_idx(id));
+        idx.map_or("gloves", |idx| self.gloves_name(idx, self.seen(id)))
     }
 
     // C: objnam.c gloves_simple_name
-    fn gloves_name(&self, id: Option<ItemId>, dknown: bool) -> &'static str {
-        let Some(id) = id.filter(|_| dknown) else {
+    fn gloves_name(&self, idx: ObjIdx, dknown: bool) -> &'static str {
+        if !dknown {
             return "gloves";
-        };
-        let typ = self.obj_type_view(id);
+        }
+        let typ = self.type_view(idx);
         let name = if typ.name_known {
             typ.actual
         } else {
@@ -171,23 +168,13 @@ impl SimulationWorld {
     /// C `boots_simple_name(boots)`: "shoes" when the look says so, or the
     /// known name.
     // C: objnam.c boots_simple_name
-    fn boots_simple_name(&self, id: ItemId, dknown: bool) -> &'static str {
-        let typ = self.obj_type_view(id);
+    fn boots_simple_name(&self, idx: ObjIdx, dknown: bool) -> &'static str {
+        let typ = self.type_view(idx);
         let shoes = |n: Option<String>| n.is_some_and(|n| n.contains("shoes"));
         if dknown && (shoes(typ.descr) || (typ.name_known && shoes(typ.actual))) {
             "shoes"
         } else {
             "boots"
-        }
-    }
-
-    /// C `shield_simple_name(shield)`.
-    // C: objnam.c shield_simple_name
-    fn shield_simple_name(&self, id: ItemId, dknown: bool) -> &'static str {
-        match self.otyp(id) == Some(K::SHIELD_OF_REFLECTION) {
-            true if dknown => "silver shield",
-            true => "smooth shield",
-            false => "shield",
         }
     }
 
@@ -198,15 +185,22 @@ impl SimulationWorld {
     }
 
     /// C `armor_simple_name(armor)`, for an object whose `dknown` is given.
-    // C: objnam.c armor_simple_name, shirt_simple_name
     pub(crate) fn armor_name(&self, id: ItemId, dknown: bool) -> &'static str {
-        match self.armcat(id) {
-            Some(ArmorSlot::Suit) => self.suit_simple_name(id),
-            Some(ArmorSlot::Shield) => self.shield_simple_name(id, dknown),
-            Some(ArmorSlot::Helmet) => self.helm_simple_name(id),
-            Some(ArmorSlot::Gloves) => self.gloves_name(Some(id), dknown),
-            Some(ArmorSlot::Boots) => self.boots_simple_name(id, dknown),
-            Some(ArmorSlot::Cloak) => self.cloak_name(Some(id), dknown),
+        let idx = self.obj_idx(id);
+        idx.map_or("shirt", |idx| self.armor_type_name(idx, dknown))
+    }
+
+    /// [`Self::armor_name`] of an object of type `idx`.
+    // C: objnam.c armor_simple_name, shirt_simple_name
+    pub(crate) fn armor_type_name(&self, idx: ObjIdx, dknown: bool) -> &'static str {
+        let armor = self.def_at(idx).and_then(|d| d.armor.as_ref());
+        match armor.map(|a| a.slot) {
+            Some(ArmorSlot::Suit) => self.suit_name(idx),
+            Some(ArmorSlot::Shield) => shield_simple_name(idx.kind(), dknown),
+            Some(ArmorSlot::Helmet) => helm_name(self.oc_material_at(idx)),
+            Some(ArmorSlot::Gloves) => self.gloves_name(idx, dknown),
+            Some(ArmorSlot::Boots) => self.boots_simple_name(idx, dknown),
+            Some(ArmorSlot::Cloak) => self.cloak_name(idx, dknown),
             Some(ArmorSlot::Shirt) | None => "shirt",
         }
     }
@@ -277,6 +271,28 @@ impl SimulationWorld {
     // C: do_wear.c donning
     pub fn donning(&self, obj: ItemId) -> bool {
         self.worn.donning(obj)
+    }
+}
+
+/// C `helm_simple_name` of a helmet of material `m`.
+// C: objnam.c helm_simple_name, do_wear.c hard_helmet
+fn helm_name(m: Material) -> &'static str {
+    let metallic = m >= Material::Iron && m <= Material::Mithril;
+    // C is_crackable: glass armor
+    let crackable = m == Material::Glass;
+    if metallic || crackable {
+        "helm"
+    } else {
+        "hat"
+    }
+}
+
+// C: objnam.c shield_simple_name
+fn shield_simple_name(otyp: Option<K>, dknown: bool) -> &'static str {
+    match otyp == Some(K::SHIELD_OF_REFLECTION) {
+        true if dknown => "silver shield",
+        true => "smooth shield",
+        false => "shield",
     }
 }
 

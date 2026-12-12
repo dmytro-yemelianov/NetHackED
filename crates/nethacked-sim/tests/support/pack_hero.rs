@@ -2,8 +2,10 @@
 //! her actions say and teach.
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply;
 use nethacked_data::{CharacterConfig, ItemKindId as K, RaceId, RoleId};
 use nethacked_sim::obj_classes::ObjClasses;
+use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::{ActionAst, Buc, Coord, GameEvent, Gender, SimulationWorld, Tile};
 use nethacked_types::{Alignment, Locale};
 
@@ -65,6 +67,16 @@ pub fn lines(events: &[GameEvent]) -> Vec<String> {
         _ => None,
     };
     events.iter().filter_map(line).collect()
+}
+
+/// Leaves the question of C's `trycall` with Escape, if one waits: the type
+/// keeps no name, and the turn ends.
+#[allow(dead_code)] // not every test that has this hero is asked
+pub fn call_nothing(w: &mut SimulationWorld) -> Vec<GameEvent> {
+    match &w.pending {
+        Some(PendingQuestion::Call { .. }) => w.step_player_action(ActionAst::Answer(Reply::Quit)),
+        _ => Vec::new(),
+    }
 }
 
 /// The lines of one action.

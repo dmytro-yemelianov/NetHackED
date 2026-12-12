@@ -64,6 +64,7 @@ impl SimulationWorld {
         let action = self.redirect_action(action);
         let movement_action = matches!(action, ActionAst::Move(_));
         self.dispatch(action, &mut events);
+        self.hold_time_while_asked(start.0);
         self.end_hero_action(start, movement_action, &mut events);
         events
     }
@@ -72,7 +73,9 @@ impl SimulationWorld {
     /// hero's move picks a random direction.
     fn redirect_action(&mut self, action: ActionAst) -> ActionAst {
         // C multi < 0 (fall_asleep, paralysis): the hero cannot act this turn.
-        let action = if self.hero_helpless() {
+        // An answer is no command: the player gives it, not the hero.
+        let answer = matches!(action, ActionAst::Answer(_));
+        let action = if self.hero_helpless() && !answer {
             ActionAst::Wait
         } else {
             action
@@ -168,16 +171,19 @@ impl SimulationWorld {
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
-            // M4's naming, dropping and picking commands: the rules come with
-            // their cards (K3, D2, V2); until then they say so, in no time.
-            ActionAst::PickUpSome { .. }
-            | ActionAst::CallType { .. }
-            | ActionAst::NameItem { .. }
-            | ActionAst::CallFloor { .. }
-            | ActionAst::RenameDiscovery { .. }
-            | ActionAst::Adjust { .. } => events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::not_yet(self.locale).into(),
-            }),
+            ActionAst::CallType { item, name } => self.call_type(item, &name, events),
+            ActionAst::NameItem { item, name } => self.name_item(item, &name, events),
+            ActionAst::CallFloor { name, at } => self.namefloorobj(at, &name, events),
+            ActionAst::RenameDiscovery { obj, name } => {
+                self.rename_disco(nethacked_data::ObjIdx(obj), &name, events);
+            }
+            // M4's dropping and picking commands: the rules come with their
+            // cards (K3, V2); until then they say so, in no time.
+            ActionAst::PickUpSome { .. } | ActionAst::Adjust { .. } => {
+                events.push(GameEvent::LogMessage {
+                    text: nethacked_i18n::Messages::not_yet(self.locale).into(),
+                })
+            }
             ActionAst::Answer(reply) => events.extend(self.handle_answer(reply)),
             other => self.dispatch_equipment(other, events),
         }

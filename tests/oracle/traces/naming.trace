@@ -1,0 +1,355 @@
+# scenario: naming
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 13
+# Co: 15
+# In: 10
+# Wi: 10
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: naming.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18
+# end-Dx: 13
+# end-Co: 15
+# end-In: 10
+# end-Wi: 10
+# end-Ch: 9
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 1
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key i
+menu Coins
+menu 7 gold pieces
+menu Amulets
+menu the Amulet of Yendor
+menu Weapons
+menu a dagger
+menu Spellbooks
+menu a paperback book named Thud!
+menu Potions
+menu 3 brown potions
+menu an orange potion
+menu Rings
+menu a silver ring
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick o
+ask What do you want to call? [acef or ?*]
+cmd yn a
+ask Call a brown potion:
+cmd line   the "red"   juice
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick o
+ask What do you want to call? [acef or ?*]
+cmd yn a
+ask Call a potion called the "red" juice:
+cmd line abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick o
+ask What do you want to call? [acef or ?*]
+cmd yn b
+msg That is a silly thing to call.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick o
+ask What do you want to call? [acef or ?*]
+cmd yn c
+ask Call a paperback book:
+cmd line tale
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick o
+ask What do you want to call? [acef or ?*]
+cmd yn d
+msg The Amulet doesn't like being called names.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick i
+ask What do you want to name? [abdef or ?*]
+cmd yn a
+ask What do you want to name these potions called abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz?
+cmd line three   friends
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick i
+ask What do you want to name? [abdef or ?*]
+cmd yn b
+ask What do you want to name this dagger?
+cmd line Bob's "knife"
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick i
+ask What do you want to name? [abdef or ?*]
+cmd yn c
+msg Your paperback book already has a published name.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick i
+ask What do you want to name? [abdef or ?*]
+cmd yn f
+ask What do you want to name this orange potion?
+cmd line Wine
+cmd key i
+menu Coins
+menu 7 gold pieces
+menu Amulets
+menu the Amulet of Yendor
+menu Weapons
+menu a dagger named Bob's "knife"
+menu Spellbooks
+menu a novel called tale named Thud!
+menu Potions
+menu 3 potions called abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz named three friends
+menu an orange potion named Wine
+menu Rings
+menu a silver ring
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick f
+menu Tip: Farlooking or selecting a map location
+menu
+menu You are now in a "farlook" mode - the movement keys move the cursor,
+menu not your character.  Game time does not advance.  This mode is used
+menu to look around the map, or to select a location on it.
+menu
+menu When in this mode, you can press ESC to return to normal game mode,
+menu and pressing ? will show the key help.
+msg (For instructions type a '?')
+msg Move cursor to object on map (or '.' for one under you):
+cmd key .
+msg Those darts can't be assigned a type name.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick f
+msg (For instructions type a '?')
+cmd key l
+msg an ebony wand
+cmd key .
+ask Call an ebony wand:
+cmd line napper
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick f
+msg (For instructions type a '?')
+cmd key L
+msg floor of a room
+cmd key h
+msg floor of a room
+cmd key h
+msg floor of a room
+cmd key h
+msg a ring
+cmd key .
+msg You don't know that ring well enough to name it.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick f
+msg (For instructions type a '?')
+cmd key l
+msg a wand called napper
+cmd key l
+msg floor of a room
+cmd key .
+msg There doesn't seem to be any object there.
+cmd key C
+menu a monster
+menu a particular object in inventory
+menu the type of an object in inventory
+menu the type of an object upon the floor
+menu the type of an object on discoveries list
+menu record an annotation for the current level
+ask What do you want to name?
+cmd pick d
+menu Armor
+menu elven leather helm (leather hat)
+menu orcish helm (iron skull cap)
+menu dwarvish iron helm (hard hat)
+menu helmet (visored helmet)
+menu orcish chain mail (crude chain mail)
+menu orcish ring mail (crude ring mail)
+menu orcish cloak (coarse mantelet)
+menu dwarvish cloak (hooded cloak)
+menu oilskin cloak (slippery cloak)
+menu elven shield (blue and green shield)
+menu Uruk-hai shield (white-handed shield)
+menu orcish shield (red-eyed shield)
+menu dwarvish roundshield (large round shield)
+menu pair of leather gloves (riding gloves)
+menu pair of low boots (walking shoes)
+menu pair of iron shoes (hard shoes)
+menu pair of high boots (jackboots)
+menu small shield (wooden shield)
+menu Spellbooks
+menu book called tale (paperback)
+menu Potions
+menu potion called abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz (brown)
+menu potion (orange)
+menu Rings
+menu ring (silver)
+menu Wands
+menu wand called napper (ebony)
+ask Pick an object type to name
+cmd pick a
+ask Call an elven leather helm:
+cmd line fizz
+cmd key \
+win Discoveries, by order of discovery within each class
+win
+win Amulets
+win   amulet (Amulet of Yendor)
+win Weapons
+win * elven arrow (runed arrow)
+win * orcish arrow (crude arrow)
+win * ya (bamboo arrow)
+win * shuriken (throwing star)
+win * elven spear (runed spear)
+win * orcish spear (crude spear)
+win * dwarvish spear (stout spear)
+win * javelin (throwing spear)
+win * elven dagger (runed dagger)
+win * orcish dagger (crude dagger)
+win * battle-axe (double-headed axe)
+win * elven short sword (runed short sword)
+win * orcish short sword (crude short sword)
+win * dwarvish short sword (broad short sword)
+win * scimitar (curved sword)
+win * elven broadsword (runed broadsword)
+win * katana (samurai sword)
+win * tsurugi (long samurai sword)
+win * runesword (runed broadsword)
+win * dwarvish mattock (broad pick)
+win * quarterstaff (staff)
+win * aklys (thonged club)
+win * elven bow (runed bow)
+win * orcish bow (crude bow)
+win * yumi (long bow)
+win Armor
+win   elven leather helm called fizz (leather hat)
+win * orcish helm (iron skull cap)
+win * dwarvish iron helm (hard hat)
+win * helmet (visored helmet)
+win * orcish chain mail (crude chain mail)
+win * orcish ring mail (crude ring mail)
+win * orcish cloak (coarse mantelet)
+win * dwarvish cloak (hooded cloak)
+win * oilskin cloak (slippery cloak)
+win * elven shield (blue and green shield)
+win * Uruk-hai shield (white-handed shield)
+win * orcish shield (red-eyed shield)
+win * dwarvish roundshield (large round shield)
+win * pair of leather gloves (riding gloves)
+win * pair of low boots (walking shoes)
+win * pair of iron shoes (hard shoes)
+win * pair of high boots (jackboots)
+win   small shield (wooden shield)
+win Spellbooks
+win   book called tale (paperback)
+win Potions
+win   potion called abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz (brown)
+win   potion (orange)
+win Rings
+win   ring (silver)
+win Wands
+win   wand called napper (ebony)
