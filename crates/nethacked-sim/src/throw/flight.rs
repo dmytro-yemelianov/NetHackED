@@ -153,12 +153,12 @@ impl SimulationWorld {
         if ammo_and_launcher(wobj, uwep.as_ref()) {
             say(
                 events,
-                &Messages::throw_slips(name.obj(), true, self.locale),
+                &Messages::throw_slips(name.obj(), name.whose(), true, self.locale),
             );
         } else if throwing_weapon(wobj) {
             say(
                 events,
-                &Messages::throw_slips(name.obj(), false, self.locale),
+                &Messages::throw_slips(name.obj(), name.whose(), false, self.locale),
             );
         } else {
             return false;
@@ -211,7 +211,10 @@ impl SimulationWorld {
     ) {
         if shot.dz < 0 && shot.returning && !impaired {
             let name = self.obj_name(obj);
-            say(events, &Messages::ceiling_returns(name.obj(), self.locale));
+            say(
+                events,
+                &Messages::ceiling_returns(name.obj(), name.whose(), self.locale),
+            );
             self.return_throw_to_inv(obj, wep_mask, twoweap, events);
         } else if shot.dz < 0 {
             // not modelled: Underwater (M7)
@@ -310,7 +313,7 @@ impl SimulationWorld {
                     let name = self.obj_name(obj);
                     say(
                         events,
-                        &Messages::missile_returns(name.obj(), true, self.locale),
+                        &Messages::missile_returns(name.obj(), name.whose(), true, self.locale),
                     );
                     self.return_throw_to_inv(obj, wep_mask, twoweap, events);
                 } else {
@@ -321,7 +324,7 @@ impl SimulationWorld {
             let name = self.obj_name(obj);
             say(
                 events,
-                &Messages::missile_returns(name.obj(), false, self.locale),
+                &Messages::missile_returns(name.obj(), name.whose(), false, self.locale),
             );
         }
         let at = shot.bhitpos;
@@ -347,14 +350,14 @@ impl SimulationWorld {
             let lev = self.levitation();
             say(
                 events,
-                &Messages::missed_catch(name.obj(), false, lev, self.locale),
+                &Messages::missed_catch(name.obj(), name.whose(), false, lev, self.locale),
             );
         } else {
             dmg += self.rnd(3) as i32;
             let lev = self.levitation();
             say(
                 events,
-                &Messages::missed_catch(name.obj(), true, lev, self.locale),
+                &Messages::missed_catch(name.obj(), name.whose(), true, lev, self.locale),
             );
             if self.half_physical_damage() {
                 dmg = (dmg + 1) / 2;

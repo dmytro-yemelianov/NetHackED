@@ -1,33 +1,35 @@
 //! C `objnam.c doname` of a carried object as the see-worn and `A` menus
-//! show it: count or article, enchantment, name and the phrase of the slot
-//! it fills. The engine builds the same names for its own lines, but its
-//! naming is private to the core; this copy reads only public state.
-//! Not modelled: identification (`known`, `bknown`; the name is the
-//! object's own, M4), user-given names, lit lamps and leashes (M7).
+//! show it, with its inventory letter: the names are
+//! `nethacked_i18n::objnam`'s, of the engine's view of the object.
 
-use nethacked_arena::{CorpseSpecies, ItemId};
-use nethacked_data::{item_skill_id, ItemKindId as K, MonsterSpeciesId, WornMask};
-use nethacked_i18n::{Messages, ObjName, WornPhrase};
+use nethacked_arena::ItemId;
+use nethacked_data::{item_skill_id, ItemKindId as K, WornMask};
+use nethacked_i18n::objnam::{self, ObjKind};
+use nethacked_i18n::Messages;
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{ItemClass, Skill};
+use nethacked_types::{ItemClass, Locale, Skill};
 
 use crate::command::inventory_letter;
 use crate::filters::otyp;
 use crate::getobj::carried_ids;
 
-/// What `doname` reads of an object, owned.
+/// An object for the stack questions: its name and count.
 pub(crate) struct Named {
     name: String,
     quan: u32,
-    spe: Option<i32>,
+}
+
+/// What [`Named::obj`] lends.
+pub(crate) struct NamedObj<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) quan: u32,
 }
 
 impl Named {
-    pub(crate) fn obj(&self) -> ObjName<'_> {
-        ObjName {
+    pub(crate) fn obj(&self) -> NamedObj<'_> {
+        NamedObj {
             name: &self.name,
             quan: self.quan,
-            spe: self.spe,
         }
     }
 }
@@ -53,88 +55,27 @@ pub(crate) fn is_ammo(w: &SimulationWorld, id: ItemId) -> bool {
         )
 }
 
-/// C `is_missile`.
-fn is_missile(w: &SimulationWorld, id: ItemId) -> bool {
-    matches!(class(w, id), ItemClass::Weapon | ItemClass::Tool)
-        && matches!(
-            skill(w, id),
-            Some((Skill::Dart | Skill::Shuriken | Skill::Boomerang, true))
-        )
-}
-
 /// C `is_weptool`.
 fn is_weptool(w: &SimulationWorld, id: ItemId) -> bool {
     class(w, id) == ItemClass::Tool && skill(w, id).is_some()
 }
 
-/// The naming facts of `id`: name (a corpse by its species), count and,
-/// for a weapon, a weapon-tool or armor, its enchantment.
+/// The name and count of `id` for the stack questions: what C's
+/// `simpleonames` keeps of `xname` (no own name, user's type name or state),
+/// a corpse with its species.
+// not modelled: minimal_xname's other rules, card N3 (objnam.c:1038)
 pub(crate) fn obj_name(w: &SimulationWorld, id: ItemId) -> Named {
-    let Some(item) = w.arena.items.get(id) else {
-        return Named {
-            name: String::new(),
-            quan: 0,
-            spe: None,
-        };
-    };
-    let shows = matches!(item.class, ItemClass::Weapon | ItemClass::Armor) || is_weptool(w, id);
-    let species = match &item.corpse_species {
-        Some(CorpseSpecies::Vanilla(c)) => MonsterSpeciesId::from_c_name(c)
-            .and_then(|m| w.ruleset.monster_by_id(m))
-            .map(|m| m.name.clone()),
-        Some(CorpseSpecies::Custom(n)) => w.ruleset.monster(n).map(|m| m.name.clone()),
-        _ => None,
-    };
+    let mut view = w.obj_view(id).singular();
+    (view.oname, view.typ.uname) = (None, None);
+    (view.poisoned, view.diluted, view.bknown) = (false, false, false);
+    let name = objnam::xname(&view, Locale::En);
+    let corpse = view.typ.kind == ObjKind::Corpse;
     Named {
-        name: species.map_or_else(|| item.name.clone(), |s| format!("{s} corpse")),
-        quan: item.quantity,
-        spe: shows.then_some(i32::from(item.enchantment)),
-    }
-}
-
-/// `doname`'s weapon-slot phrase of `id` (objnam.c:1561-1645).
-pub(crate) fn worn_phrase(w: &SimulationWorld, id: ItemId) -> WornPhrase {
-    let mask = w.owornmask(id);
-    let twoweap = w.worn().twoweap();
-    if mask.intersects(WornMask::W_WEP) {
-        let odd = match class(w, id) {
-            ItemClass::Weapon => is_ammo(w, id) || is_missile(w, id),
-            _ => !is_weptool(w, id),
-        };
-        let quan = w.arena.items.get(id).map_or(1, |i| i.quantity);
-        if (quan != 1 || odd) && !twoweap {
-            return WornPhrase::Wielded;
-        }
-        return WornPhrase::InHand {
-            hands: w.bimanual(Some(id)),
-            twoweap,
-            tethered: otyp(w, id) == Some(K::AKLYS),
-        };
-    }
-    if mask.intersects(WornMask::W_SWAPWEP) {
-        return if twoweap {
-            WornPhrase::LeftHand
-        } else {
-            WornPhrase::Alternate
-        };
-    }
-    if mask.intersects(WornMask::W_QUIVER) {
-        return WornPhrase::Quiver(quiver_type(w, id));
-    }
-    WornPhrase::None
-}
-
-/// `doname`'s quiver phrase (objnam.c:1621-1640): 1 "in quiver" for bow
-/// ammunition, 2 "in quiver pouch" for other ammunition and small things,
-/// 3 "at the ready".
-fn quiver_type(w: &SimulationWorld, id: ItemId) -> u8 {
-    match class(w, id) {
-        ItemClass::Weapon if !is_ammo(w, id) => 3,
-        ItemClass::Weapon if skill(w, id) != Some((Skill::Bow, true)) => 2,
-        ItemClass::Weapon => 1,
-        ItemClass::Ring | ItemClass::Amulet | ItemClass::Wand | ItemClass::Coin => 2,
-        ItemClass::Gem => 2,
-        _ => 3,
+        name: match view.monster.filter(|_| corpse) {
+            Some(m) => format!("{} {name}", m.name),
+            None => name,
+        },
+        quan: w.arena.items.get(id).map_or(0, |i| i.quantity),
     }
 }
 
@@ -182,14 +123,10 @@ pub(crate) fn letter(w: &SimulationWorld, id: ItemId) -> char {
 /// C `xprname(obj, NULL, let, dot, 0, 0)`: "x - <doname>", with C's
 /// period when `dot` (`prinv`'s line).
 pub(crate) fn xprname(w: &SimulationWorld, id: ItemId, dot: bool) -> String {
-    let named = obj_name(w, id);
-    let (phrase, suffix) = (worn_phrase(w, id), slot_suffix(w, id));
-    Messages::in_use_line(letter(w, id), named.obj(), phrase, suffix, dot, w.locale)
+    Messages::in_use_line(letter(w, id), &w.obj_view(id), dot, w.locale)
 }
 
 /// C `doname(obj)` of a carried `id`.
 pub(crate) fn doname(w: &SimulationWorld, id: ItemId) -> String {
-    let line = xprname(w, id, false);
-    line.split_once(" - ")
-        .map_or(line.clone(), |(_, d)| d.to_string())
+    objnam::doname(&w.obj_view(id), w.locale)
 }

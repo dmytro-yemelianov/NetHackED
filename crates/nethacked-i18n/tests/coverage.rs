@@ -14,6 +14,20 @@ fn every_bestiary_name_is_translated() {
     assert!(missing.is_empty(), "untranslated monsters: {missing:?}");
 }
 
+/// The names a corpse, statue or figurine has by the monster's gender (C
+/// `mons[].pmnames[]`).
+#[test]
+fn every_gendered_monster_name_is_translated() {
+    let missing: Vec<_> = nethacked_data::PMNAMES
+        .iter()
+        .flatten()
+        .flatten()
+        .filter(|n| !UK_IDENTICAL_NAMES.contains(&n.to_lowercase().as_str()))
+        .filter(|n| t_monster(n, Locale::Uk) == **n)
+        .collect();
+    assert!(missing.is_empty(), "untranslated monsters: {missing:?}");
+}
+
 #[test]
 fn every_catalog_item_is_translated() {
     let missing: Vec<_> = nethacked_data::ITEM_CATALOG

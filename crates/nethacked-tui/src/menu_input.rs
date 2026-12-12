@@ -152,6 +152,7 @@ mod tests {
         let item = |text: &str, keys: &str| nethacked_agent::MenuItem {
             text: text.into(),
             keys: keys.into(),
+            heading: false,
         };
         let menu = PromptKind::Menu {
             items: vec![item("a", "/y"), item("b", "?n")],
@@ -167,6 +168,7 @@ mod tests {
         let row = |text: &str, keys: &str| MenuItem {
             text: text.into(),
             keys: keys.into(),
+            heading: false,
         };
         PromptKind::Menu {
             items: vec![
@@ -210,6 +212,7 @@ mod tests {
             items: vec![MenuItem {
                 text: "Fighting Skills".into(),
                 keys: String::new(),
+                heading: false,
             }],
             mode: MenuMode::One,
         };
@@ -221,6 +224,7 @@ mod tests {
         MenuItem {
             text: text.into(),
             keys: keys.into(),
+            heading: false,
         }
     }
 

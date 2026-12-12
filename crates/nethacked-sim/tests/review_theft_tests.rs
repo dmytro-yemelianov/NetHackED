@@ -136,9 +136,12 @@ fn stolen_amulet_of_strangulation_frees_the_throat() {
     let got = robbed(&mut w, amulet);
     assert_eq!(
         got[0],
-        "The wood nymph removes your amulet of strangulation."
+        "The wood nymph removes your uncursed amulet of strangulation."
     );
-    assert_eq!(got[1], "You were wearing an amulet of strangulation.");
+    assert_eq!(
+        got[1],
+        "You were wearing an uncursed amulet of strangulation."
+    );
     assert_eq!(got[2], "You can breathe more easily!");
     assert!(!w.strangled());
     for _ in 0..8 {
@@ -158,7 +161,7 @@ fn stolen_ring_of_gain_strength_takes_its_bonus() {
     let got = robbed(&mut w, ring);
     assert_eq!(
         got[0],
-        "The wood nymph removes your ring of gain strength (from left hand)."
+        "The wood nymph removes your uncursed +3 ring of gain strength (from left hand)."
     );
     assert_eq!(w.progress.abon[Attr::Str.index()], 0);
     assert_eq!(w.acurr(Attr::Str), base);
@@ -274,6 +277,6 @@ fn a_stolen_wielded_weapon_keeps_its_slot_in_the_line() {
     let got = robbed(&mut w, sword);
     assert_eq!(
         got[0],
-        "The wood nymph disarms your long sword (weapon in right hand)."
+        "The wood nymph disarms your +0 long sword (weapon in right hand)."
     );
 }

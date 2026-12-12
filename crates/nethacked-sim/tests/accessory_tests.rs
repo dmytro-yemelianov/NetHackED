@@ -5,7 +5,7 @@
 //! `amulet-strangulation` traces replayed.
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_data::{CharacterConfig, ItemKindId as K, Prop, RaceId, RoleId};
+use nethacked_data::{objclass_of, CharacterConfig, ItemKindId as K, Prop, RaceId, RoleId};
 use nethacked_sim::oracle::{self, Trace};
 use nethacked_sim::{ActionAst, Attr, Buc, GameEvent, ItemClass, SimulationWorld, ALL_WORN};
 use nethacked_sim::{Coord, Gender, Tile, WornMask};
@@ -355,11 +355,10 @@ fn draws_but_discoveries(t: &Trace) -> Vec<oracle::Draw> {
     draws
 }
 
-/// C's lines with the unidentified appearance named as the engine names
-/// it (appearances are M4).
-fn c_lines(t: &Trace, appearance: &str, name: &str) -> Vec<String> {
-    let lines = oracle::messages(t).into_iter();
-    lines.map(|m| m.replace(appearance, name)).collect()
+/// `id` as C stages it for a trace: the hero knows nothing of it.
+fn unidentified(w: &mut SimulationWorld, id: ItemId) {
+    let o = &mut w.arena.items[id].obj;
+    (o.known, o.dknown, o.bknown) = (false, false, false);
 }
 
 #[test]
@@ -368,13 +367,17 @@ fn ring_levitation_replays_the_trace() {
     let mut w = trace_world(&t);
     w.level.set_tile(w.hero_coord(), Tile::Stairs { up: false });
     let ring = carry(&mut w, K::RIN_LEVITATION, Buc::Uncursed);
+    unidentified(&mut w, ring);
+    // the trace's game shows levitation as a granite ring
+    let granite = K::all().find(|k| objclass_of(*k).descr == Some("granite"));
+    w.set_oc_descr_idx(K::RIN_LEVITATION, granite.unwrap().obj_index());
+    w.set_oc_name_known(K::RIN_LEVITATION, false);
     w.attach_tape(draws_but_discoveries(&t));
     let mut events = put_on(&mut w, ring, Some(RingHand::Right));
     events.extend(w.step_player_action(ActionAst::Descend));
     events.extend(remove(&mut w, ring));
     assert_eq!(w.tape_left(), 0, "C draws Rust did not make");
-    let want = c_lines(&t, "a granite ring", "a ring of levitation");
-    assert_eq!(lines(&events), want);
+    assert_eq!(lines(&events), oracle::messages(&t));
     assert_eq!(w.scheduler.turn.to_string(), t.end["moves"]);
 }
 
@@ -383,6 +386,7 @@ fn amulet_strangulation_replays_the_trace() {
     let t = oracle::load("amulet-strangulation");
     let mut w = trace_world(&t);
     let amulet = carry(&mut w, K::AMULET_OF_STRANGULATION, Buc::Uncursed);
+    unidentified(&mut w, amulet);
     // C's end flow (Die?, bones, disclosure) draws past the death.
     let mut draws = draws_but_discoveries(&t);
     let bones = draws.iter().position(|d| d.site.contains("can_make_bones"));

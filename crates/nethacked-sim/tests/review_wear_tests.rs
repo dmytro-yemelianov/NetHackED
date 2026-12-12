@@ -138,7 +138,7 @@ fn ukrainian_wear_lines_name_the_item_after_a_colon() {
     let on = act_and_finish(&mut w, ActionAst::Wear, shirt);
     assert_eq!(on, ["Тепер ви носите: футболка."]);
     let off = act_and_finish(&mut w, ActionAst::TakeOff, shirt);
-    assert_eq!(off, ["Ви носили: футболка."]);
+    assert_eq!(off, ["Ви носили: футболка +0 (непрокляте)."]);
 }
 
 /// A helmet and leather armor worn, a newt beside the hero, `A` on both:
@@ -198,7 +198,10 @@ fn accessories_show_their_inventory_line_through_one_prinv() {
     let item = index(&w, amulet);
     let got = lines(&w.step_player_action(ActionAst::PutOn { item, hand: None }));
     let a = letter(item);
-    assert_eq!(got, [format!("{a} - an amulet of ESP (being worn).")]);
+    assert_eq!(
+        got,
+        [format!("{a} - an uncursed amulet of ESP (being worn).")]
+    );
     w.set_locale(Locale::Uk);
     let (item, hand) = (index(&w, ring), Some(RingHand::Left));
     let got = lines(&w.step_player_action(ActionAst::PutOn { item, hand }));

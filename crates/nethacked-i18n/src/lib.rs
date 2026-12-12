@@ -8,9 +8,9 @@ mod discoveries;
 mod ending;
 mod endpages;
 mod equipment;
-mod grammar;
+pub mod grammar;
 mod hero;
-mod objnam;
+pub mod objnam;
 mod status;
 mod weapon_prompts;
 mod weapons;
@@ -18,8 +18,9 @@ mod worn_menus;
 
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
+pub use objnam::WornPhrase;
 pub use weapon_prompts::Stack;
-pub use weapons::{mon_nam, BreakLine, ObjName, TossUpHead, WornPhrase};
+pub use weapons::{mon_nam, BreakLine, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
@@ -2008,33 +2009,7 @@ fn surface_uk(surface: &str) -> &'static str {
 
 /// C `objnam.c an`: `s` after "a " or "an ", or bare where C uses none.
 pub fn an(s: &str) -> String {
-    let lower = s.to_ascii_lowercase();
-    let mut chars = lower.chars();
-    let c0 = chars.next().unwrap_or(' ');
-    let c1 = chars.next();
-    let starts = |p: &str| lower.starts_with(p);
-    let article = if c1.is_none() || c1 == Some(' ') {
-        if "aefhilmnosx".contains(c0) {
-            "an "
-        } else {
-            "a "
-        }
-    } else if starts("the ") || ["molten lava", "iron bars", "ice"].contains(&lower.as_str()) {
-        ""
-    } else {
-        let vowel = |c: char| "aeiou".contains(c);
-        let one = starts("one") && lower[3..].chars().next().is_none_or(|c| "-_ ".contains(c));
-        let long_u = ["eu", "uke", "ukulele", "unicorn", "uranium", "useful"]
-            .iter()
-            .any(|p| starts(p));
-        let x = c0 == 'x' && !c1.is_some_and(vowel);
-        if (vowel(c0) && !one && !long_u) || x {
-            "an "
-        } else {
-            "a "
-        }
-    };
-    format!("{article}{s}")
+    grammar::an(s)
 }
 
 /// C `hacklib.c ing_suffix`: the gerund of a verb ("zap" -> "zapping",
@@ -2063,54 +2038,9 @@ pub fn ing_suffix(verb: &str) -> String {
     format!("{out}ing{onoff}")
 }
 
-/// C `objnam.c singplur_compound`: where the first compound starts ("amulet
-/// versus poison", "lurker above"), matched as C does, ignoring case.
-fn compound_at(s: &str) -> Option<usize> {
-    const COMPOUNDS: [&str; 17] = [
-        " of ",
-        " labeled ",
-        " called ",
-        " named ",
-        " above",
-        " versus ",
-        " from ",
-        " in ",
-        " on ",
-        " a la ",
-        " with",
-        " de ",
-        " d'",
-        " du ",
-        " au ",
-        "-in-",
-        "-at-",
-    ];
-    let lower = s.to_ascii_lowercase();
-    lower
-        .char_indices()
-        .filter(|&(_, c)| c == ' ' || c == '-')
-        .map(|(i, _)| i)
-        .find(|&i| COMPOUNDS.iter().any(|c| lower[i..].starts_with(c)))
-}
-
-/// C `objnam.c makeplural`, its regular cases: the head before a compound
-/// (C `singplur_compound`) takes "es" after s, x, z, ch or sh, "ies" for a
-/// consonant and y, else "s".
+/// C `objnam.c makeplural`: the plural of a name ("knives", "amulets of ESP").
 pub fn makeplural(s: &str) -> String {
-    let (head, tail) = compound_at(s).map_or((s, ""), |i| s.split_at(i));
-    let consonant_y =
-        head.ends_with('y') && !head[..head.len() - 1].ends_with(|c: char| "aeiou".contains(c));
-    let plural = if ["s", "x", "z", "ch", "sh"]
-        .iter()
-        .any(|e| head.ends_with(e))
-    {
-        format!("{head}es")
-    } else if consonant_y {
-        format!("{}ies", &head[..head.len() - 1])
-    } else {
-        format!("{head}s")
-    };
-    format!("{plural}{tail}")
+    grammar::makeplural(s)
 }
 
 /// Ukrainian look explanations (`data/symbols.uk.tsv`).

@@ -2,9 +2,9 @@
 // Do not edit: change the data or the generator.
 use nethacked_types::ItemClass;
 
-use crate::{ItemKindId, ObjIdx};
+use crate::{ItemKindId, MonsterSpeciesId, ObjIdx};
 
-/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by C index.
+/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by `ObjIdx` (C's index minus 18).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ORange {
     /// Name.
@@ -198,4 +198,75 @@ pub static DKNOWNS: &[ItemClass] = &[
     ItemClass::Weapon,
     ItemClass::Tool,
     ItemClass::Venom,
+];
+
+/// C `grownups[][2]` (src/mondata.c:1228), in C order without the `NON_PM` terminator: `(little, big)`. Some species appear in two rows; C's loops take the first match.
+pub static GROWNUPS: &[(MonsterSpeciesId, MonsterSpeciesId)] = &[
+    (MonsterSpeciesId::CHICKATRICE, MonsterSpeciesId::COCKATRICE),
+    (MonsterSpeciesId::LITTLE_DOG, MonsterSpeciesId::DOG),
+    (MonsterSpeciesId::DOG, MonsterSpeciesId::LARGE_DOG),
+    (MonsterSpeciesId::HELL_HOUND_PUP, MonsterSpeciesId::HELL_HOUND),
+    (MonsterSpeciesId::WINTER_WOLF_CUB, MonsterSpeciesId::WINTER_WOLF),
+    (MonsterSpeciesId::KITTEN, MonsterSpeciesId::HOUSECAT),
+    (MonsterSpeciesId::HOUSECAT, MonsterSpeciesId::LARGE_CAT),
+    (MonsterSpeciesId::PONY, MonsterSpeciesId::HORSE),
+    (MonsterSpeciesId::HORSE, MonsterSpeciesId::WARHORSE),
+    (MonsterSpeciesId::KOBOLD, MonsterSpeciesId::LARGE_KOBOLD),
+    (MonsterSpeciesId::LARGE_KOBOLD, MonsterSpeciesId::KOBOLD_LEADER),
+    (MonsterSpeciesId::GNOME, MonsterSpeciesId::GNOME_LEADER),
+    (MonsterSpeciesId::GNOME_LEADER, MonsterSpeciesId::GNOME_RULER),
+    (MonsterSpeciesId::DWARF, MonsterSpeciesId::DWARF_LEADER),
+    (MonsterSpeciesId::DWARF_LEADER, MonsterSpeciesId::DWARF_RULER),
+    (MonsterSpeciesId::MIND_FLAYER, MonsterSpeciesId::MASTER_MIND_FLAYER),
+    (MonsterSpeciesId::ORC, MonsterSpeciesId::ORC_CAPTAIN),
+    (MonsterSpeciesId::HILL_ORC, MonsterSpeciesId::ORC_CAPTAIN),
+    (MonsterSpeciesId::MORDOR_ORC, MonsterSpeciesId::ORC_CAPTAIN),
+    (MonsterSpeciesId::URUK_HAI, MonsterSpeciesId::ORC_CAPTAIN),
+    (MonsterSpeciesId::SEWER_RAT, MonsterSpeciesId::GIANT_RAT),
+    (MonsterSpeciesId::CAVE_SPIDER, MonsterSpeciesId::GIANT_SPIDER),
+    (MonsterSpeciesId::OGRE, MonsterSpeciesId::OGRE_LEADER),
+    (MonsterSpeciesId::OGRE_LEADER, MonsterSpeciesId::OGRE_TYRANT),
+    (MonsterSpeciesId::ELF, MonsterSpeciesId::ELF_NOBLE),
+    (MonsterSpeciesId::WOODLAND_ELF, MonsterSpeciesId::ELF_NOBLE),
+    (MonsterSpeciesId::GREEN_ELF, MonsterSpeciesId::ELF_NOBLE),
+    (MonsterSpeciesId::GREY_ELF, MonsterSpeciesId::ELF_NOBLE),
+    (MonsterSpeciesId::ELF_NOBLE, MonsterSpeciesId::ELVEN_MONARCH),
+    (MonsterSpeciesId::LICH, MonsterSpeciesId::DEMILICH),
+    (MonsterSpeciesId::DEMILICH, MonsterSpeciesId::MASTER_LICH),
+    (MonsterSpeciesId::MASTER_LICH, MonsterSpeciesId::ARCH_LICH),
+    (MonsterSpeciesId::VAMPIRE, MonsterSpeciesId::VAMPIRE_LEADER),
+    (MonsterSpeciesId::BAT, MonsterSpeciesId::GIANT_BAT),
+    (MonsterSpeciesId::BABY_GRAY_DRAGON, MonsterSpeciesId::GRAY_DRAGON),
+    (MonsterSpeciesId::BABY_GOLD_DRAGON, MonsterSpeciesId::GOLD_DRAGON),
+    (MonsterSpeciesId::BABY_SILVER_DRAGON, MonsterSpeciesId::SILVER_DRAGON),
+    (MonsterSpeciesId::BABY_RED_DRAGON, MonsterSpeciesId::RED_DRAGON),
+    (MonsterSpeciesId::BABY_WHITE_DRAGON, MonsterSpeciesId::WHITE_DRAGON),
+    (MonsterSpeciesId::BABY_ORANGE_DRAGON, MonsterSpeciesId::ORANGE_DRAGON),
+    (MonsterSpeciesId::BABY_BLACK_DRAGON, MonsterSpeciesId::BLACK_DRAGON),
+    (MonsterSpeciesId::BABY_BLUE_DRAGON, MonsterSpeciesId::BLUE_DRAGON),
+    (MonsterSpeciesId::BABY_GREEN_DRAGON, MonsterSpeciesId::GREEN_DRAGON),
+    (MonsterSpeciesId::BABY_YELLOW_DRAGON, MonsterSpeciesId::YELLOW_DRAGON),
+    (MonsterSpeciesId::RED_NAGA_HATCHLING, MonsterSpeciesId::RED_NAGA),
+    (MonsterSpeciesId::BLACK_NAGA_HATCHLING, MonsterSpeciesId::BLACK_NAGA),
+    (MonsterSpeciesId::GOLDEN_NAGA_HATCHLING, MonsterSpeciesId::GOLDEN_NAGA),
+    (MonsterSpeciesId::GUARDIAN_NAGA_HATCHLING, MonsterSpeciesId::GUARDIAN_NAGA),
+    (MonsterSpeciesId::SMALL_MIMIC, MonsterSpeciesId::LARGE_MIMIC),
+    (MonsterSpeciesId::LARGE_MIMIC, MonsterSpeciesId::GIANT_MIMIC),
+    (MonsterSpeciesId::BABY_LONG_WORM, MonsterSpeciesId::LONG_WORM),
+    (MonsterSpeciesId::BABY_PURPLE_WORM, MonsterSpeciesId::PURPLE_WORM),
+    (MonsterSpeciesId::BABY_CROCODILE, MonsterSpeciesId::CROCODILE),
+    (MonsterSpeciesId::SOLDIER, MonsterSpeciesId::SERGEANT),
+    (MonsterSpeciesId::SERGEANT, MonsterSpeciesId::LIEUTENANT),
+    (MonsterSpeciesId::LIEUTENANT, MonsterSpeciesId::CAPTAIN),
+    (MonsterSpeciesId::WATCHMAN, MonsterSpeciesId::WATCH_CAPTAIN),
+    (MonsterSpeciesId::ALIGNED_CLERIC, MonsterSpeciesId::HIGH_CLERIC),
+    (MonsterSpeciesId::STUDENT, MonsterSpeciesId::ARCHEOLOGIST),
+    (MonsterSpeciesId::ATTENDANT, MonsterSpeciesId::HEALER),
+    (MonsterSpeciesId::PAGE, MonsterSpeciesId::KNIGHT),
+    (MonsterSpeciesId::ACOLYTE, MonsterSpeciesId::CLERIC),
+    (MonsterSpeciesId::APPRENTICE, MonsterSpeciesId::WIZARD),
+    (MonsterSpeciesId::MANES, MonsterSpeciesId::LEMURE),
+    (MonsterSpeciesId::KEYSTONE_KOP, MonsterSpeciesId::KOP_SERGEANT),
+    (MonsterSpeciesId::KOP_SERGEANT, MonsterSpeciesId::KOP_LIEUTENANT),
+    (MonsterSpeciesId::KOP_LIEUTENANT, MonsterSpeciesId::KOP_KAPTAIN),
 ];

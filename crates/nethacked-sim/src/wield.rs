@@ -164,7 +164,8 @@ impl SimulationWorld {
             return false;
         }
         if self.will_weld(wep) {
-            let line = Messages::welds_itself(self.obj_name(wep).obj(), obj.bimanual, self.locale);
+            let name = self.obj_name(wep);
+            let line = Messages::welds_itself(name.obj(), name.whose(), obj.bimanual, self.locale);
             say(events, &line);
             // not modelled: set_bknown(wep, 1), BUC knowledge (M4)
         } else {
@@ -224,7 +225,8 @@ impl SimulationWorld {
             return;
         };
         let bimanual = self.bimanual(obj);
-        let line = Messages::welded_to_hand(self.obj_name(id).obj(), bimanual, self.locale);
+        let name = self.obj_name(id);
+        let line = Messages::welded_to_hand(name.obj(), name.whose(), bimanual, self.locale);
         say(events, &line);
     }
 

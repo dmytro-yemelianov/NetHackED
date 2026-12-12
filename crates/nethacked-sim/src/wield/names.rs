@@ -1,30 +1,31 @@
-//! What the wielding and throwing lines read of an object: its name and
-//! count for `xname`, its inventory letter and its worn phrase for
+//! What the wielding and throwing lines read of an object: its view for
+//! `xname` and `doname`, its inventory letter and its worn phrase for
 //! `prinv` (C `objnam.c doname`, `invent.c prinv`).
 
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::{Messages, ObjName, WornPhrase};
+use nethacked_i18n::objnam::{self, ObjView, Whose};
+use nethacked_i18n::{Messages, WornPhrase};
 use nethacked_types::{ItemClass, Skill};
 
 use crate::weapon::{is_ammo, is_missile, is_weptool, WeaponObj};
 use crate::world::SimulationWorld;
 
 /// An object's naming facts, owned.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub(crate) struct Named {
-    name: String,
-    quan: u32,
-    spe: Option<i32>,
+    view: ObjView,
+    whose: Whose,
 }
 
 impl Named {
-    pub(crate) fn obj(&self) -> ObjName<'_> {
-        ObjName {
-            name: &self.name,
-            quan: self.quan,
-            spe: self.spe,
-        }
+    pub(crate) fn obj(&self) -> &ObjView {
+        &self.view
+    }
+
+    /// Who has it, for "your" or "the" and for the verb.
+    pub(crate) fn whose(&self) -> Whose {
+        self.whose
     }
 }
 
@@ -39,40 +40,21 @@ fn invlet(index: usize) -> char {
 }
 
 impl SimulationWorld {
-    /// The naming facts of `id`: its name, count and, for a weapon, a
-    /// weapon-tool or armor, its enchantment.
+    /// The naming facts of `id`: the object as the hero knows it once C's
+    /// naming observed it.
     pub(crate) fn obj_name(&self, id: ItemId) -> Named {
-        let Some(item) = self.arena.items.get(id) else {
-            return Named::default();
-        };
-        let tool = self
-            .weapon_obj(id)
-            .is_some_and(|o| is_weptool(o.class, o.skill));
-        let shows_spe = matches!(item.class, ItemClass::Weapon | ItemClass::Armor) || tool;
-        // C xname: a corpse is named by its species (corpse_xname)
-        let name = match self.corpse_def(item) {
-            Some(m) if item.corpse_species.is_some() => format!("{} corpse", m.name),
-            _ => item.name.clone(),
-        };
         Named {
-            name,
-            quan: item.quantity,
-            spe: shows_spe.then_some(i32::from(item.enchantment)),
+            view: self.obj_view(id),
+            whose: self.whose(id),
         }
     }
 
-    /// C `killer_xname(obj)`: `xname` (a corpse by its species), with
-    /// `an()` for one: "a cockatrice corpse". Not modelled: "the" for a
-    /// unique or named object (artifacts, M7).
+    /// C `killer_xname(obj)`: the name of the identified object for the
+    /// death text, in English: "a cockatrice corpse". Nothing is stored;
+    /// `killer_xname_observe` does that.
     // C: objnam.c killer_xname
     pub(crate) fn killer_xname(&self, id: ItemId) -> String {
-        let named = self.obj_name(id);
-        let o = named.obj();
-        if o.quan == 1 {
-            nethacked_i18n::an(o.name)
-        } else {
-            nethacked_i18n::makeplural(o.name)
-        }
+        objnam::killer_xname(&self.obj_view(id))
     }
 
     /// `doname`'s phrase for a wielded `obj` (objnam.c:1561-1606), as if
@@ -125,9 +107,11 @@ impl SimulationWorld {
     ) -> String {
         let carried = self.arena.items_carried_by(self.player_id);
         let letter = carried.iter().position(|c| *c == id).map_or('#', invlet);
-        let phrase = phrase.unwrap_or_else(|| self.worn_phrase(id));
-        let named = self.obj_name(id);
-        Messages::prinv(prefix, letter, named.obj(), phrase, self.locale)
+        let mut view = self.obj_view(id);
+        if let Some(phrase) = phrase {
+            view.worn = phrase;
+        }
+        Messages::prinv(prefix, letter, &view, self.locale)
     }
 }
 

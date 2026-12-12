@@ -59,6 +59,20 @@ pub const M3_STEP_ACTIONS: &[&str] = &[
     "enhance",
 ];
 
+/// The naming, dropping and picking actions `nethacked_step` accepts besides
+/// [`STEP_ACTIONS`] and [`M3_STEP_ACTIONS`] (M4), also in the schema enum.
+/// `text` carries what `index` cannot (`commands/m4.rs`): the count, the
+/// picks, the name, the letters.
+pub const M4_STEP_ACTIONS: &[&str] = &[
+    "drop_count",
+    "pickup_some",
+    "call_type",
+    "name_item",
+    "call_floor",
+    "rename_discovery",
+    "adjust",
+];
+
 pub fn handle_mcp_request(session: &mut AgentSession, line: &str) -> Option<Value> {
     handle_mcp_line(session, Ok(line))
 }
@@ -179,13 +193,13 @@ fn tools_list() -> Value {
 fn step_tool() -> Value {
     json!({
         "name": "nethacked_step",
-        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x/y of the map square, else the hero's own), 'rename_discovery' (text 'objects-index name'), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },

@@ -226,12 +226,12 @@ fn takeoff_all_order() {
         .filter_map(|l| l.strip_prefix("You were wearing ").map(str::to_owned))
         .collect();
     let want = [
-        "a small shield.",
-        "a pair of leather gloves.",
-        "a leather cloak.",
-        "a helmet.",
-        "a leather armor.",
-        "a pair of low boots.",
+        "an uncursed +0 small shield.",
+        "an uncursed +0 pair of leather gloves.",
+        "an uncursed +0 leather cloak.",
+        "an uncursed +0 helmet.",
+        "an uncursed +0 leather armor.",
+        "an uncursed +0 pair of low boots.",
     ];
     assert_eq!(off, want);
     assert_eq!(lines(&events).last().unwrap(), "You finish disrobing.");

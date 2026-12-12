@@ -1,4 +1,4 @@
-//! M4's generated C tables (card X0): the `objects[]` rows by C index, the
+//! M4's generated C tables (card X0): the `objects[]` rows by `ObjIdx`, the
 //! word lists of naming and grammar, and the o_init tables.
 use std::collections::HashSet;
 
@@ -24,8 +24,9 @@ fn every_kind_maps_to_a_row_and_unnamed_rows_have_no_kind() {
     let reached: HashSet<ObjIdx> = ItemKindId::all().map(ItemKindId::obj_index).collect();
     assert!(ItemKindId::all().all(|k| k.obj_index().index() < ObjIdx::COUNT));
     assert_eq!(reached.len(), 440);
-    // objects.h: the 23 unnamed objects are the scroll labels (SC01..SC20, C indices
-    // 326..=345) and the wand looks (WAN1..WAN3, 417..=419).
+    // objects.h: the 23 unnamed objects are the scroll labels (SC01..SC20, C's indices
+    // 344..=363, ObjIdx 326..=345) and the wand looks (WAN1..WAN3, C 435..=437,
+    // ObjIdx 417..=419).
     let unnamed: Vec<_> = ObjIdx::all().filter(|i| !reached.contains(i)).collect();
     assert_eq!(unnamed.len(), 23);
     assert_eq!(unnamed.first(), Some(&ObjIdx(326)));
@@ -66,4 +67,62 @@ fn shuffle_tables_are_cs() {
     assert_eq!(SHUFFLE_CLASSES.len(), 7);
     assert_eq!(SHUFFLE_TYPES.len(), 4);
     assert_eq!(SHUFFLE_TYPES[0], ItemKindId::HELMET.obj_index());
+}
+
+#[test]
+fn grownups_are_cs() {
+    use nethacked_data::object_tables::GROWNUPS;
+    use nethacked_data::MonsterSpeciesId as M;
+    // mondata.c:1228 grownups[][2]: 67 rows at extraction, without the NON_PM terminator
+    // and the `#if 0` shimmering dragon row.
+    assert_eq!(GROWNUPS.len(), 67);
+    assert_eq!(GROWNUPS[0], (M::CHICKATRICE, M::COCKATRICE));
+    // dog is the big form of little dog and the little form of large dog.
+    assert!(GROWNUPS.contains(&(M::LITTLE_DOG, M::DOG)));
+    assert!(GROWNUPS.contains(&(M::DOG, M::LARGE_DOG)));
+}
+
+#[test]
+fn pmnames_follow_c_pmname() {
+    use nethacked_data::{pmname, MonGender, MonsterSpeciesId as M};
+    // monsters.h NAMS(lord, lady, leader) etc.; the BESTIARY display names stay as they were.
+    assert_eq!(pmname(M::GNOME_LEADER, MonGender::Neutral), "gnome leader");
+    assert_eq!(pmname(M::ELVEN_MONARCH, MonGender::Female), "Elvenqueen");
+    assert_eq!(pmname(M::ELVEN_MONARCH, MonGender::Male), "Elvenking");
+    // a null gendered name falls back to NEUTRAL (do_name.c:1305)
+    assert_eq!(pmname(M::GIANT_ANT, MonGender::Female), "giant ant");
+    assert_eq!(pmname(M::GIANT_ANT, MonGender::Male), "giant ant");
+    // 17 species display a name other than pmnames[NEUTRAL]
+    let differ = M::all()
+        .filter(|m| nethacked_data::get_monster_species(*m).name != pmname(*m, MonGender::Neutral))
+        .count();
+    assert_eq!(differ, 17);
+}
+
+#[test]
+fn worn_text_lists_match_the_c_row_counts() {
+    use nethacked_types::generated::grammar::{APRON_MSGS, HAWAIIAN_MOTIFS, SHIRT_MSGS};
+    // read.c:102 shirt_msgs, :192 hawaiian_motifs, :256 apron_msgs
+    assert_eq!(SHIRT_MSGS.len(), 70);
+    assert_eq!(HAWAIIAN_MOTIFS.len(), 16);
+    assert_eq!(APRON_MSGS.len(), 10);
+    assert_eq!(HAWAIIAN_MOTIFS[1], "parrot");
+    assert_eq!(
+        SHIRT_MSGS[0],
+        "I explored the Dungeons of Doom and all I got was this lousy T-shirt!"
+    );
+}
+
+#[test]
+fn c_otyp_is_the_object_index_plus_18() {
+    // objects.h:86-108: slots 0 to 17 are the strange and generic objects; the
+    // startup-valkyrie trace prints name="spear" otyp=27.
+    let spear = ItemKindId::SPEAR.obj_index();
+    assert_eq!(spear.c_otyp(), 27);
+    assert_eq!(ObjIdx::from_c_otyp(27), Some(spear));
+    assert_eq!(ItemKindId::ARROW.obj_index().c_otyp(), 18);
+    assert_eq!(ObjIdx::from_c_otyp(17), None);
+    assert_eq!(ObjIdx::from_c_otyp(480).map(ObjIdx::c_otyp), Some(480));
+    assert_eq!(ObjIdx::from_c_otyp(481), None);
+    assert!(ObjIdx::all().all(|i| ObjIdx::from_c_otyp(i.c_otyp()) == Some(i)));
 }

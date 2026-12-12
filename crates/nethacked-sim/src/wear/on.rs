@@ -283,7 +283,6 @@ impl SimulationWorld {
             );
             return;
         }
-        // not modelled: obj_is_pname, a named artifact's "the" (M7)
         let towel = self.otyp(otmp) == Some(K::TOWEL);
         say(
             events,

@@ -15,7 +15,7 @@ use nethacked_agent::messages::messages_for;
 use nethacked_agent::{AgentSession, Answer, Command, MenuItem, Prompt, PromptKind, Reply};
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as I, RoleId};
-use nethacked_i18n::{Messages, ObjName};
+use nethacked_i18n::{objnam::ObjView, Messages};
 use nethacked_sim::{
     ActionAst, CharacterConfig, Coord, Direction, EndHow, GameEvent, Gender, Killer, RaceId,
     SimulationWorld, Tile,
@@ -585,7 +585,7 @@ fn menu(p: &Prompt) -> Vec<(String, String)> {
     match &p.kind {
         PromptKind::Menu { items, .. } => items
             .iter()
-            .map(|MenuItem { text, keys }| (text.clone(), keys.clone()))
+            .map(|MenuItem { text, keys, .. }| (text.clone(), keys.clone()))
             .collect(),
         other => panic!("expected a menu, got {other:?}"),
     }
@@ -708,11 +708,7 @@ fn dumplog_lists_the_valkyries_skills() {
 fn thrown_hits_and_misses_print_cs_lines_once() {
     let w = valkyrie(0);
     let (en, p) = (Locale::En, w.player_id);
-    let arrow = ObjName {
-        name: "arrow",
-        quan: 1,
-        spe: None,
-    };
+    let arrow = &ObjView::plain("arrow", 1);
     let log = |text: String| GameEvent::LogMessage { text };
     let miss = GameEvent::AttackMissed {
         attacker: p,

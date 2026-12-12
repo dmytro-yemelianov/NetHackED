@@ -260,7 +260,7 @@ fn cockatrice_corpse_bare_handed_stones() {
     let corpse = w.ruleset.create_corpse_record("cockatrice", at).unwrap();
     let corpse = w.arena.spawn_item(corpse);
     let (said, took) = wield(&mut w, corpse);
-    assert_eq!(said, ["b - a cockatrice corpse (wielded)."]);
+    assert_eq!(said, ["b - an uncursed cockatrice corpse (wielded)."]);
     assert!(took);
     assert!(w.ending.game.is_none(), "gloved hands are safe");
     w.setworn(None, WornMask::W_WEP);

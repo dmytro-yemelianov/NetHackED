@@ -1040,6 +1040,7 @@ dependencies = [
  "nethacked-data",
  "nethacked-types",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

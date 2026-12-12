@@ -77,6 +77,7 @@ fn menu_item(text: &str, keys: &str) -> MenuItem {
     MenuItem {
         text: text.into(),
         keys: keys.into(),
+        heading: false,
     }
 }
 

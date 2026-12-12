@@ -62,6 +62,11 @@
 //! Archaeologist RandomBaseline); reverting the set_wear call alone restores
 //! all four run fingerprints. Logs and combat are unchanged.
 //! Gate 1: the values are S3+S4 (Archaeologist set_wear luck, runs), K2+K3 (oc_hitbon, shade, dofire) and S5+S6 together.
+//! Bestiary combat was rebaselined for M4 N2: 5 of 1149 fights, all the
+//! Valkyrie's, where a nymph, the monkey or the incubus takes a wielded or
+//! alternate weapon: `doname` (objnam.c:1223) now says its enchantment and
+//! blessing ("The wood nymph disarms your +0 dagger."). Reverting the body of
+//! the engine's `doname` alone restores all three; runs and logs are unchanged.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -229,7 +234,7 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    3_201_965_155_569_106_586,
+    7_916_517_126_654_630_967,
     13_342_495_840_421_225_146,
     11_587_894_484_842_730_208,
 ];

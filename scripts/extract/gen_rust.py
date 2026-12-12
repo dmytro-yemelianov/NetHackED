@@ -174,7 +174,18 @@ def render_monsters(mons, colors):
             + "/// The bestiary, generated from `data/nethack-5.0/monsters.toml`; index = id.\n"
             "pub static BESTIARY: &[MonsterArchetype] = &[\n"
             + "".join(monster_entry(m, names[m["id"]]) for m in mons) + "];\n"
-            + color_table("MONSTER_COLORS", "C `mons[].mcolor`", mons, colors))
+            + color_table("MONSTER_COLORS", "C `mons[].mcolor`", mons, colors)
+            + pmnames_table(mons))
+
+
+def pmnames_table(mons):
+    """C `mons[].pmnames[MALE|FEMALE|NEUTRAL]` (monsters.h NAM/NAMS/NAMF), by species id."""
+    opt = lambda v: f"Some({rs(v)})" if v else "None"
+    rows = "".join(f"    [{opt(m.get('name_male'))}, {opt(m.get('name_female'))}, {opt(m.get('name'))}],\n"
+                   for m in mons)
+    return ("\n/// C `mons[].pmnames`, by species id: `[MALE, FEMALE, NEUTRAL]`; a null name is `None`\n"
+            "/// (`pmname()` falls back to NEUTRAL, see `pmname`).\n"
+            f"pub static PMNAMES: [[Option<&str>; 3]; {len(mons)}] = [\n{rows}];\n")
 
 
 # -------------------------------------------------------------------- items
@@ -551,7 +562,7 @@ def obj_dir(o):
 
 
 def render_objclass(objs, arts):
-    """The 463 `objects[]` rows by C index and each item kind's row (`ItemKindId::obj_index`)."""
+    """The 463 `objects[]` rows by `ObjIdx` (C index minus 18) and each item kind's row (`ItemKindId::obj_index`)."""
     index = {o["id"]: i for i, o in enumerate(objs)}
     named = [o["id"] for o in objs if "name" in o]
     kind_rows = [index[i] for i in named] + [index[a["base"]] for a in arts]
@@ -564,9 +575,9 @@ def render_objclass(objs, arts):
                  f"unique: {b('unique')}, magic: {b('magic')}, color: {color_index(COLORS, o.get('color'), o['src'])}, "
                  f"material: Material::{camel_c(o['material'])}, prob: {o['prob']}, dir: {obj_dir(o)}, "
                  f"level: {o['oc2'] if o['class'] == 'spbook' else 0} }},\n")
-    return (HEADER + f"\n/// C `objects[]` before o_init, by C index (`ObjIdx`); the order of `objects.toml`.\n"
+    return (HEADER + f"\n/// C `objects[]` before o_init, by `ObjIdx` (C's index minus 18: slots 0 to 17 are the strange and generic\n/// objects); the order of `objects.toml`.\n"
             f"pub static OBJCLASSES: [ObjClass; {len(objs)}] = [\n{rows}];\n"
-            f"\n/// C `objects[]` index of each item kind (an artifact: its base object's).\n"
+            f"\n/// `ObjIdx` (C's `objects[]` index minus 18) of each item kind (an artifact: its base object's).\n"
             f"pub static ITEM_OBJ_INDEX: [ObjIdx; {len(kind_rows)}] = [\n"
             + "".join(f"    ObjIdx({i}),\n" for i in kind_rows) + "];\n")
 
@@ -584,7 +595,8 @@ def render_grammar(g):
     where = lambda k: g[k][0]["src"]
     out = HEADER + "//! C's word lists of naming and grammar, each named after its C array.\n\n"
     for k in ("special_subjs", "as_is", "already_plural", "ch_k", "no_men", "no_man", "compounds",
-              "sir_terry_novels", "candy_wrappers", "disco_orders_descr"):
+              "sir_terry_novels", "candy_wrappers", "disco_orders_descr",
+              "shirt_msgs", "hawaiian_motifs", "apron_msgs"):
         out += slice_of(k.upper(), f"C `{k}[]` ({where(k)}).", "&str", [rs(r["value"]) for r in g[k]])
     out += slice_of("ONE_OFF", f"C `one_off[]` ({where('one_off')}): `(singular, plural)`.", "(&str, &str)",
                     [tup([rs(r["sing"]), rs(r["plur"])]) for r in g["one_off"]])
@@ -612,8 +624,8 @@ def render_object_tables(t, objs):
     idx = lambda n: f"ObjIdx({index[n]})"
     cls = lambda n: f"ItemClass::{pick(CLASS, n, 'object_tables')}"
     where = lambda k: t[k][0]["src"]
-    out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::{ItemKindId, ObjIdx};\n\n"
-           "/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by C index.\n"
+    out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::{ItemKindId, MonsterSpeciesId, ObjIdx};\n\n"
+           "/// C `struct o_range` (objnam.c:3338): a wishable subrange of objects, by `ObjIdx` (C's index minus 18).\n"
            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ORange {\n    /// Name.\n"
            "    pub name: &'static str,\n    /// Object class.\n    pub oclass: ItemClass,\n"
            "    /// First object of the range.\n    pub first: ObjIdx,\n    /// Last object of the range.\n"
@@ -637,6 +649,10 @@ def render_object_tables(t, objs):
     out += slice_of("DEF_INV_ORDER", f"C `def_inv_order[]` ({where('def_inv_order')}), without its 0 terminator.",
                     "ItemClass", [cls(r["class"]) for r in t["def_inv_order"]])
     out += slice_of("DKNOWNS", f"C `dknowns[]` ({where('dknowns')}).", "ItemClass", [cls(r["class"]) for r in t["dknowns"]])
+    out += slice_of("GROWNUPS", f"C `grownups[][2]` ({where('grownups')}), in C order without the `NON_PM` "
+                    "terminator: `(little, big)`. Some species appear in two rows; C's loops take the first match.",
+                    "(MonsterSpeciesId, MonsterSpeciesId)",
+                    [tup([f"MonsterSpeciesId::{r['little']}", f"MonsterSpeciesId::{r['big']}"]) for r in t["grownups"]])
     return out.rstrip("\n") + "\n"
 
 
@@ -709,9 +725,10 @@ HEADER = ("// GENERATED by scripts/extract/gen_rust.py from data/nethack-5.0/*.t
 
 
 GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k", "no_men", "no_man", "compounds",
-                  "sir_terry_novels", "candy_wrappers", "tintxts", "names", "disco_orders_descr", "capital_mons"]
+                  "sir_terry_novels", "candy_wrappers", "tintxts", "names", "disco_orders_descr", "capital_mons",
+                  "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
 OBJECT_TABLES = ["japanese_items", "wrp", "wrpsym", "o_ranges", "spellings", "shuffle_classes", "shuffle_types",
-                 "uniq_objs", "def_inv_order", "dknowns"]
+                 "uniq_objs", "def_inv_order", "dknowns", "grownups"]
 COLORS = {}  # set by main(): C colour name -> index
 
 

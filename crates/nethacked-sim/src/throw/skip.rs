@@ -82,8 +82,13 @@ impl SimulationWorld {
         if skip.start != 0 && range == skip.start && skip.allow {
             if is_pool(self.level.get_tile(at)) && mon.is_none() {
                 skip.in_skip = true;
-                let line =
-                    Messages::rock_skips(name.obj(), skip.count > 0, self.blind(), self.locale);
+                let line = Messages::rock_skips(
+                    name.obj(),
+                    name.whose(),
+                    skip.count > 0,
+                    self.blind(),
+                    self.locale,
+                );
                 say(events, &line);
                 skip.count += 1;
             } else if skip.start > skip.end + 1 {
@@ -105,7 +110,7 @@ impl SimulationWorld {
                 let target = target.unwrap_or_default();
                 say(
                     events,
-                    &Messages::rock_passes_over(name.obj(), &target, self.locale),
+                    &Messages::rock_passes_over(name.obj(), name.whose(), &target, self.locale),
                 );
             }
             return None;
