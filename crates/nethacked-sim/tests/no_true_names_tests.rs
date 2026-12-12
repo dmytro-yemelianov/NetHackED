@@ -1,0 +1,339 @@
+//! No line tells what an object is before the hero knows it. Since the looks
+//! are shuffled (C `o_init.c`), an object of a type she has not discovered is
+//! named by its look: "a milky potion". Every type with a look of its own
+//! goes through every action that takes an object, each time in a fresh copy
+//! of one world, and no line may hold the true name of a type the hero did
+//! not know when the action began. The types that C names in the step that
+//! discovers them are in [`TAUGHT`]: the events do not tell which line the
+//! discovery came before, so each was compared with C by hand.
+
+use nethacked_arena::ItemId;
+use nethacked_data::ItemKindId as K;
+use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
+use nethacked_types::{Alignment, ItemClass, RingHand, WaterType};
+
+#[path = "support/pack_hero.rs"]
+mod pack_hero;
+use pack_hero::{act, carry_spe, hero, index};
+
+/// The lines that still hold a true name: the trial, the kind, and the card
+/// or milestone that removes the line, or why it may stay.
+const EXCEPTIONS: &[(&str, K, &str)] = &[
+    // C potion.c H2Opotion_dip: NH_AMBER is the color of the glow
+    (
+        "dip",
+        K::AMBER,
+        "stays: \"Your yellowish brown gem glows amber.\"",
+    ),
+];
+
+/// The types that C itself names in the step that discovers them.
+const TAUGHT: &[K] = &[
+    // read.c seffect_genocide: "You have found a scroll of genocide!"; the
+    // engine's own lines after it go in M7
+    K::SCR_GENOCIDE,
+    // spell.c deadbook: "You turn the pages of the Book of the Dead...",
+    // then makeknown
+    K::SPE_BOOK_OF_THE_DEAD,
+    // do_wear.c Amulet_on: makeknown, then on_msg
+    K::AMULET_OF_CHANGE,
+    K::AMULET_OF_FLYING,
+    K::AMULET_OF_GUARDING,
+    K::AMULET_OF_STRANGULATION,
+    // do_wear.c Ring_on: learnring, then on_msg
+    K::RIN_ADORNMENT,
+    K::RIN_GAIN_CONSTITUTION,
+    K::RIN_GAIN_STRENGTH,
+    K::RIN_INVISIBILITY,
+    K::RIN_LEVITATION,
+    K::RIN_PROTECTION,
+    K::RIN_STEALTH,
+    // do_wear.c Cloak_on: makeknown, then on_msg
+    K::CLOAK_OF_DISPLACEMENT,
+    K::CLOAK_OF_INVISIBILITY,
+    K::CLOAK_OF_PROTECTION,
+    K::ELVEN_CLOAK,
+];
+
+/// The object of one trial in its own copy of the world.
+struct Trial {
+    w: SimulationWorld,
+    obj: ItemId,
+    kind: K,
+    /// The true name of `kind`, in lower case.
+    name: String,
+    leaks: Vec<String>,
+}
+
+impl Trial {
+    /// One action, and what it said of a type unknown before it.
+    fn step(&mut self, action: ActionAst) {
+        let known = self.w.oc_name_known(self.kind);
+        for line in act(&mut self.w, action) {
+            let lower = line.to_lowercase();
+            let taught = self.w.oc_name_known(self.kind) && TAUGHT.contains(&self.kind);
+            let own = !known && !taught && says(&lower, &self.name);
+            if own || says(&lower, "sack") && !self.w.oc_name_known(K::SACK) {
+                self.leaks.push(line);
+            }
+        }
+    }
+
+    /// One action on the object, by its index in the pack.
+    fn on(&mut self, action: impl Fn(usize) -> ActionAst) {
+        let pack = self.w.arena.items_carried_by(self.w.player_id);
+        if pack.contains(&self.obj) {
+            let item = index(&self.w, self.obj);
+            self.step(action(item));
+        }
+        while self.w.dressing().is_some() {
+            self.step(ActionAst::Wait);
+        }
+    }
+
+    /// Reads a new scroll of `kind`.
+    fn read_scroll(&mut self, kind: K, buc: Buc) {
+        let scroll = self.carry(kind, buc);
+        let item = index(&self.w, scroll);
+        // its own name is the trial of the scroll, not of this object
+        self.w.makeknown(kind);
+        self.step(ActionAst::Read(item));
+    }
+
+    /// Another object in the pack.
+    fn carry(&mut self, kind: K, buc: Buc) -> ItemId {
+        carry_spe(&mut self.w, kind, buc, 0)
+    }
+
+    /// Something to hit, two steps east.
+    fn target(&mut self) {
+        let at = Coord::new_unchecked(12, 5);
+        self.w.spawn_monster_by_name("newt", at).unwrap();
+    }
+}
+
+/// Whether `line` holds `name` as whole words ("ya" is an arrow).
+fn says(line: &str, name: &str) -> bool {
+    line.match_indices(name).any(|(at, _)| {
+        let before = line[..at].chars().next_back();
+        let after = line[at + name.len()..].chars().next();
+        !before.is_some_and(char::is_alphanumeric) && !after.is_some_and(char::is_alphanumeric)
+    })
+}
+
+fn zap(item: usize) -> ActionAst {
+    ActionAst::ZapSelectedWand {
+        item_index: item as u32,
+        expected_item: None,
+        dir: Direction::East,
+        energy: 0,
+    }
+}
+
+fn throw(item: usize) -> ActionAst {
+    ActionAst::Throw {
+        item,
+        count: None,
+        shotlimit: None,
+        dir: Some(Direction::East),
+    }
+}
+
+fn put_on(item: usize) -> ActionAst {
+    let hand = Some(RingHand::Left);
+    ActionAst::PutOn { item, hand }
+}
+
+fn dip(t: &mut Trial, into_water: WaterType) {
+    t.on(|item_index| ActionAst::Dip {
+        item_index,
+        into_water,
+    });
+}
+
+/// The object goes into a sack and out, then a sack's dagger into it.
+fn container(t: &mut Trial) {
+    let sack = t.carry(K::SACK, Buc::Uncursed);
+    let container_index = index(&t.w, sack);
+    t.on(|item_index| ActionAst::PutInContainer {
+        item_index,
+        container_index,
+    });
+    let container_index = index(&t.w, sack);
+    t.step(ActionAst::TakeFromContainer {
+        container_index,
+        item_index: 0,
+    });
+    let dagger = t.carry(K::DAGGER, Buc::Uncursed);
+    let item_index = index(&t.w, dagger);
+    t.on(|container_index| ActionAst::PutInContainer {
+        item_index,
+        container_index,
+    });
+    t.on(|container_index| ActionAst::TakeFromContainer {
+        container_index,
+        item_index: 0,
+    });
+}
+
+/// A trial's name and what it does.
+type Action = (&'static str, fn(&mut Trial));
+
+/// Where a blessing or a curse changes the lines.
+const USING: &[Action] = &[
+    ("read", |t| t.on(ActionAst::Read)),
+    ("quaff", |t| t.on(ActionAst::Quaff)),
+    ("zap", |t| {
+        t.target();
+        t.on(zap);
+    }),
+    ("zap when spent", |t| {
+        t.w.arena.items[t.obj].enchantment = -1;
+        t.on(zap);
+    }),
+    ("put on", |t| {
+        t.on(put_on);
+        t.on(ActionAst::TakeOff);
+    }),
+    ("wear", |t| {
+        t.on(ActionAst::Wear);
+        t.on(ActionAst::TakeOff);
+    }),
+];
+
+const HANDLING: &[Action] = &[
+    ("adjust", |t| {
+        t.step(ActionAst::Adjust {
+            from: t.w.inv_letter(t.obj),
+            to: 'Q',
+            count: None,
+        });
+    }),
+    ("wield", |t| {
+        t.on(ActionAst::Wield);
+        t.on(ActionAst::Drop);
+        t.step(ActionAst::WieldHands);
+    }),
+    ("quiver", |t| {
+        t.step(ActionAst::Quiver(t.obj));
+        t.step(ActionAst::Fire(Direction::East));
+    }),
+    ("throw", |t| {
+        t.target();
+        t.on(throw);
+    }),
+    ("container", container),
+    ("drop and pick up", |t| {
+        t.on(ActionAst::Drop);
+        t.step(ActionAst::PickUp);
+    }),
+    ("eat", |t| t.on(ActionAst::Eat)),
+    ("price", |t| {
+        let at = Coord::new_unchecked(12, 5);
+        let keeper = t.w.spawn_monster_by_name("newt", at).unwrap();
+        t.w.arena.actors[keeper].name = "shopkeeper".into();
+        t.on(ActionAst::PriceCheck);
+    }),
+];
+
+const CHANGING: &[Action] = &[
+    ("dip", |t| dip(t, WaterType::Plain)),
+    ("dip in holy water", |t| dip(t, WaterType::Holy)),
+    ("dip in unholy water", |t| dip(t, WaterType::Unholy)),
+    ("rub", |t| t.on(ActionAst::Rub)),
+    ("apply", |t| {
+        t.on(ActionAst::Apply);
+        t.on(ActionAst::Apply);
+    }),
+    ("sacrifice", |t| {
+        let align = Alignment::Neutral;
+        let here = t.w.hero_coord();
+        t.w.level.set_tile(here, Tile::Altar { align });
+        t.on(ActionAst::Sacrifice);
+    }),
+    ("enchant weapon", |t| {
+        t.on(ActionAst::Wield);
+        t.read_scroll(K::SCR_ENCHANT_WEAPON, Buc::Uncursed);
+    }),
+    ("enchant armor", |t| {
+        t.on(ActionAst::Wear);
+        t.read_scroll(K::SCR_ENCHANT_ARMOR, Buc::Uncursed);
+    }),
+    ("charge", |t| t.read_scroll(K::SCR_CHARGING, Buc::Blessed)),
+];
+
+/// The types the hero must recognize by their look, and their true names.
+fn looks(w: &SimulationWorld) -> Vec<(K, String)> {
+    let shown = |kind: K| {
+        let name = w.ruleset.item_by_id(kind)?.name.to_lowercase();
+        let look = w.oc_descr(kind)?.to_lowercase();
+        // the Amulet of Yendor looks like itself
+        Some((kind, name)).filter(|(_, name)| !look.contains(name.as_str()))
+    };
+    let of_c = |kind: &K| !format!("{kind:?}").starts_with("ART_");
+    K::all().filter(of_c).filter_map(shown).collect()
+}
+
+/// The enchantment or the charges of an object of `class`.
+fn spe(class: ItemClass, buc: Buc) -> i8 {
+    match (class, buc) {
+        (ItemClass::Wand, _) => 3,
+        (ItemClass::Ring, Buc::Cursed) => -2,
+        (ItemClass::Ring, _) => 2,
+        _ => 0,
+    }
+}
+
+/// Runs `actions` on every unknown type of each blessing in `bucs`.
+fn try_all(actions: &[Action], bucs: &[Buc]) {
+    let world = hero();
+    let unknown = looks(&world).into_iter();
+    let unknown = unknown.filter(|(kind, _)| !world.oc_name_known(*kind));
+    let mut leaks = Vec::new();
+    for (kind, name) in unknown {
+        let class = world.ruleset.item_by_id(kind).unwrap().class;
+        for (buc, (action, run)) in bucs
+            .iter()
+            .flat_map(|b| actions.iter().map(move |a| (*b, a)))
+        {
+            let mut w = world.clone();
+            let obj = carry_spe(&mut w, kind, buc, spe(class, buc));
+            let name = name.clone();
+            let mut t = Trial {
+                w,
+                obj,
+                kind,
+                name,
+                leaks: Vec::new(),
+            };
+            run(&mut t);
+            let excepted = |(a, k, _): &(&str, K, &str)| a == action && *k == kind;
+            if !t.leaks.is_empty() && !EXCEPTIONS.iter().any(excepted) {
+                leaks.push(format!("{action} {kind:?}: {:?}", t.leaks));
+            }
+        }
+    }
+    assert!(
+        leaks.is_empty(),
+        "{} leaks\n{}",
+        leaks.len(),
+        leaks.join("\n")
+    );
+}
+
+const ANY_BUC: [Buc; 3] = [Buc::Uncursed, Buc::Blessed, Buc::Cursed];
+
+#[test]
+fn using_an_unknown_object_names_its_look() {
+    try_all(USING, &ANY_BUC);
+}
+
+#[test]
+fn handling_an_unknown_object_names_its_look() {
+    try_all(HANDLING, &[Buc::Uncursed]);
+}
+
+#[test]
+fn changing_an_unknown_object_names_its_look() {
+    try_all(CHANGING, &[Buc::Uncursed]);
+}

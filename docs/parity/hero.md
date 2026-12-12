@@ -67,7 +67,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Unicorn sacrifice | pray.c:offer_corpse unicorn | ❌ MISSING | no unicorn corpse species | n/a |
 | High altar / Amulet offering | pray.c:dosacrifice Astral | ✅ PRESENT | religion.rs:186-230 (HighAltar branch) | Ascension offering is modelled (endgame audit) |
 | **Spells (spell.c)** | | | | |
-| Learning from spellbooks (study time, difficulty, failure) | spell.c:study_book (468), learn (356), cursed_book (130) | 🟡 PARTIAL | sim/actions/items.rs:693-732 instant learn; unknown book becomes cure light wounds; no level/Int check or cursed-book effects | No risk in reading books |
+| Learning from spellbooks (study time, difficulty, failure) | spell.c:study_book (468), learn (356), cursed_book (130) | 🟡 PARTIAL | `sim/identify/by_read.rs` `study_book`, `learn`; `gr1_ident_tests` `studying_a_spellbook_exercises_wisdom` | the book is discovered and wisdom exercised; open: study time, difficulty, cursed books, and an unknown spell that becomes cure light wounds (M7) |
 | Spell catalog | spell.c spelleffects (1385) | 🟡 PARTIAL | core/magic.rs:9-14 four spells; only two books exist (data/items.rs:62-63) | About 4 of 40+ spells |
 | Spell failure rate (armor, Int/Wis, role emergency spell) | spell.c:percent_success (2173) | ❌ MISSING | sim/actions/items.rs:859-870 always succeeds when Pw is enough | Casting in plate mail is free of penalty |
 | Pw cost = 5 x spell level | spell.c:spelleffects energy | 🟡 PARTIAL | core/magic.rs:17-24 ad-hoc (force bolt 5, MM 10, CLW 5, EH 15) | Costs do not match C |

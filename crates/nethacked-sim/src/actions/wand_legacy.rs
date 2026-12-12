@@ -41,6 +41,9 @@ struct LegacyObjects<'a> {
     cached_billing: Vec<CachedBilling<'a>>,
     // [`ZapPreflight::shop`].
     shop: Option<(ActorId, bool)>,
+    /// What the zap's kills leave, for the world to make; `None` makes them
+    /// in the effect.
+    kill_drops: Option<&'a mut Vec<KillDrop>>,
 }
 impl ObjectFacts for LegacyObjects<'_> {
     fn carried(&self, actor: ActorId) -> Vec<ItemId> {
@@ -88,6 +91,14 @@ impl Objects for LegacyObjects<'_> {
             self.artifact_history.insert(id.clone());
         }
         self.items.insert(item)
+    }
+    fn defers_kill_drops(&self) -> bool {
+        self.kill_drops.is_some()
+    }
+    fn defer_kill_drop(&mut self, drop: KillDrop) {
+        if let Some(drops) = self.kill_drops.as_mut() {
+            drops.push(drop);
+        }
     }
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> bool {
         match target {
@@ -518,6 +529,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     ruleset: &Ruleset,
     locale: Locale,
     (branch, depth, level_difficulty): (BranchId, usize, i32),
+    kill_drops: Option<&mut Vec<KillDrop>>,
 ) -> wand::WandOutcome {
     let session = Session {
         ruleset,
@@ -537,6 +549,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
         unpaid,
         cached_billing,
         shop: preflight.shop,
+        kill_drops,
     };
     let mut actors = LegacyActors { actors, genocide };
     let mut clock = LegacyClock { scheduler, timers };
@@ -584,6 +597,22 @@ pub(crate) enum BackfireError {
     RetirementInconsistent(BillError),
 }
 
+/// The name of `object` by its definition, for the owner route, which has no
+/// discoveries to name a look by: C makeplural on the leading noun of an
+/// " of " compound. English only.
+pub(super) fn definition_noun(ruleset: &Ruleset, object: &ItemRecord) -> Option<String> {
+    let def = match &object.definition {
+        Some(identity) => ruleset.item_for_definition(identity),
+        None => ruleset.item(&object.name),
+    };
+    let name = &def?.name;
+    Some(match name.split_once(" of ") {
+        _ if object.quantity == 1 => name.clone(),
+        Some((head, tail)) => format!("{head}s of {tail}"),
+        None => format!("{name}s"),
+    })
+}
+
 /// How a [`backfire_working`] tail ended.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum BackfireEnd {
@@ -605,6 +634,7 @@ pub(crate) enum BackfireEnd {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn backfire_working<'a>(
     backfire: wand::Backfire,
+    explodes: Option<String>,
     player: ActorId,
     (levitating, half): (bool, bool),
     ruleset: &Ruleset,
@@ -626,31 +656,15 @@ pub(crate) fn backfire_working<'a>(
     if !actors.contains_key(player) {
         return Err(BackfireError::MissingPlayer);
     }
-    // zap.c:2610 `The(xname(otmp))`: canonical definition name (as the
-    // lifetime finalizer); the q>1 plural is Rust-only. English only.
+    // zap.c:2610 `The(xname(otmp))`: the line of a caller that knows the look
     let object = items
         .get(backfire.wand)
         .ok_or(BackfireError::RetirementInconsistent(BillError::StaleItem))?;
-    let name = match &object.definition {
-        Some(identity) => ruleset.item_for_definition(identity),
-        None => ruleset.item(&object.name),
-    }
-    .ok_or(BackfireError::RetirementInconsistent(
+    let noun = definition_noun(ruleset, object).ok_or(BackfireError::RetirementInconsistent(
         BillError::InvalidDefinition,
-    ))?
-    .name
-    .clone();
-    let noun = if object.quantity == 1 {
-        name
-    } else {
-        match name.split_once(" of ") {
-            Some((head, tail)) => format!("{head}s of {tail}"),
-            None => format!("{name}s"),
-        }
-    };
-    events.push(GameEvent::LogMessage {
-        text: format!("The {noun} suddenly explodes!"),
-    });
+    ))?;
+    let text = explodes.unwrap_or_else(|| format!("The {noun} suddenly explodes!"));
+    events.push(GameEvent::LogMessage { text });
     // zap.c:2611 `d(otmp->spe + 2, 6)` over the post-charge spe.
     let mut sum = 0u32;
     for _ in 0..i32::from(backfire.post_charge) + 2 {
@@ -726,7 +740,8 @@ fn zap_world(
 ) -> wand::WandOutcome {
     let preflight = world_preflight(world);
     let difficulty = world.level_difficulty(world.current_branch, world.depth);
-    zap_working(
+    let mut kill_drops = Vec::new();
+    let outcome = zap_working(
         world.player_id,
         selection,
         dir,
@@ -771,7 +786,14 @@ fn zap_world(
         &world.ruleset,
         world.locale,
         (world.current_branch, world.depth, difficulty),
-    )
+        Some(&mut kill_drops),
+    );
+    // C makes a kill's corpse where the monster dies; here the zap is over
+    // first (not modelled: the draws of a later target of the same beam).
+    for drop in kill_drops {
+        world.leave_kill_drop(drop);
+    }
+    outcome
 }
 
 /// [`backfire_working`] over the World's disjoint fields (the legacy caller).
@@ -780,8 +802,10 @@ fn backfire_world(
     backfire: wand::Backfire,
     events: &mut Vec<GameEvent>,
 ) -> Result<BackfireEnd, BackfireError> {
+    let explodes = world.suddenly_explodes(backfire.wand);
     backfire_working(
         backfire,
+        Some(explodes),
         world.player_id,
         (world.levitation(), world.half_physical_damage()),
         &world.ruleset,

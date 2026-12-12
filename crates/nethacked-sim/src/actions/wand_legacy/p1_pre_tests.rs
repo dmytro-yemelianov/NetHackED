@@ -17,6 +17,7 @@ fn world() -> (SimulationWorld, ActorId) {
     let mut w = SimulationWorld::new_with_character(33, CharacterConfig::default());
     let pid = w.player_id;
     w.locale = Locale::En;
+    w.set_oc_name_known(nethacked_data::ItemKindId::WAN_FIRE, true);
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, crate::worn::ALL_WORN);
     w.arena.items.clear();

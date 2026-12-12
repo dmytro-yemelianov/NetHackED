@@ -11,6 +11,7 @@ fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_character(33, CharacterConfig::default());
     let pid = w.player_id;
     w.locale = Locale::En;
+    w.set_oc_name_known(nethacked_data::ItemKindId::WAN_FIRE, true);
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, crate::worn::ALL_WORN);
     w.arena.items.clear();
@@ -47,7 +48,9 @@ fn wand(w: &mut SimulationWorld, buc: Buc, spe: i8) -> ItemId {
         )
         .unwrap();
     object.enchantment = spe;
-    w.arena.spawn_item(object)
+    let id = w.arena.spawn_item(object);
+    w.xname_observe(id); // the hero has seen it
+    id
 }
 
 /// First seed whose gate draw is (or is not) the backfire roll.

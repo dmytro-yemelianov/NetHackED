@@ -17,7 +17,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 |---|---|---|---|---|
 | `#` extended command | cmd.c:493 doextcmd | 🟡 PARTIAL | `#` is a TUI local key (keys.rs:22): `run_extended` (app.rs:139) reads a name and runs `command_for_name` (keymap.rs:29), unknown names get `unknown_command_text` (keymap.rs:97); web `startExt`/`extKey` (prompt.js:144,150) through `command_for_name_json` (wasm/command.rs:151) | Open from the October run: UI01-CONFIG-COMMANDS; the browser takes any name through `command_for_name_json`. Names the engine does not run show the engine's unknown-command text, and `M-?` (list of extended commands) is not offered |
 | `M-?` list extended commands | cmd.c:562 doextlist | ❌ MISSING | no match for grep `extlist` | No way to discover commands |
-| `#adjust` (M-a) | invent.c:5033 doorganize | ❌ MISSING | no match for grep `adjust\|invlet` in frontends | Cannot fix inventory letters |
+| `#adjust` (M-a) | invent.c:5033 doorganize | 🟡 PARTIAL | `sim/invent/adjust.rs` `doorganize`, `adjust_letters`, `adjust_split`; `i18n/invent.rs`; `adjust_tests` (`stack_merge_replays_its_adjusts`) | The engine moves, swaps, collects, merges and splits stacks with C's lines, names and refusals; open: the commands and prompts in both frontends (A2, A3) |
 | `#annotate` (M-A) | do_name.c donamelevel | ❌ MISSING | no match for grep `annotate` | Cannot label levels |
 | `a` apply | apply.c doapply | 🟡 PARTIAL | `Command::Apply` (command.rs:39) runs `item_arm` with the `APPLY` filter (arms.rs:35, filters.rs:41), the same item prompt in both frontends; key `a` (generated/commands.rs:10) | Every item counts as identified, and a hallucinated banana is not downplayed |
 | `^X` attributes | insight.c:2009 doattributes | ❌ MISSING | no match for grep `doattributes\|enlighten` in frontends | No character sheet |
@@ -127,9 +127,9 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 
 | Feature | C reference | NetHackED status | Evidence | Player impact |
 |---|---|---|---|---|
-| Fixed inventory letters | invent.c:694 assigninvlet | 🟡 PARTIAL | letter = position in list (tui main.rs:357; play.js:266); letters shift when items leave | Item letters change between turns |
-| Inventory grouped by class with headers | invent.c:3474 display_inventory | ❌ MISSING | flat list (main.rs:356-377) | Harder to read packs |
-| Quantity/stacks in inventory | invent.c / objnam.c | ❌ MISSING | `ItemRecord` has no quantity field (arena/lib.rs:20-37) | No "3 daggers" |
+| Fixed inventory letters | invent.c:694 assigninvlet | ✅ PRESENT | `sim/invent/letters.rs` `assigninvlet`, `inv_letter`; `stacks_tests` (`a_letter_returns_to_its_object`, `the_53rd_object_is_a_hash`) | An object keeps its letter while she carries it and gets it back when it returns; `#adjust` is its own row |
+| Inventory grouped by class with headers | invent.c:3474 display_inventory | 🟡 PARTIAL | `sim/invent/show.rs` `display_pickinv`, `display_inventory`; `i18n/worn_menus.rs` `let_to_name`; `invent_show_tests` (`names_pack_lists_the_pack_as_c`, `names_events_lists_the_pack_as_c`) | The engine has C's list: classes in C's order with their headings, letters, `doname` and colors, one candidate as a line; open: the frontends still draw their flat list (A3, T1, W1) |
+| Quantity/stacks in inventory | invent.c / objnam.c | ✅ PRESENT | `i18n/weapons/objnam.rs` `prinv`; `sim/wield/names.rs` `prinv`; `stacks_tests` (`stack_merge_replays_up_to_its_adjust`) | Stacks show and keep their count: "3 daggers", "(3 in total)" |
 | BUC/enchantment shown only when known | objnam.c doname | 🟡 PARTIAL | web always shows blessed/cursed and enchantment (play.js:57,267-268); TUI shows neither | Web leaks unknown BUC; TUI hides known BUC |
 | Unidentified appearances in inventory | objnam.c xname | ❌ MISSING | items display true name (`t_item(&item.name)`, main.rs:365); no ident state on `ItemRecord` | No identification game in the UI |
 | "(weapon in hand)" / worn tags | objnam.c doname | 🟡 PARTIAL | TUI "in hand" tag only (main.rs:360-364); web none; no "(being worn)" | Cannot tell what is worn |

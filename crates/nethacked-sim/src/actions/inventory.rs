@@ -3,6 +3,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{Prop, WornMask};
+use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 use rand::Rng;
 
@@ -202,9 +203,7 @@ impl SimulationWorld {
                 let item = self.arena.items.get(item_id).unwrap().clone();
                 let container = self.arena.items.get(container_id).unwrap().clone();
                 if !container.is_container {
-                    events.push(GameEvent::LogMessage {
-                        text: format!("The {} is not a container.", container.name),
-                    });
+                    say(&mut events, &self.not_a_container(container_id));
                 } else if container.is_bag_of_holding && {
                     // pickup.c:2658: only a BoH checks the inserted object.
                     let tree = self.bag_check_tree(item_id);
@@ -235,15 +234,14 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else {
                     self.setnotworn(item_id);
+                    let line = self.put_into_line(item_id, container_id);
                     let frozen = self.corpse_freeze_snapshot(item_id);
                     self.freeinv(item_id);
                     if let Some(i) = self.arena.items.get_mut(item_id) {
                         i.location = ItemLocation::InContainer(container_id);
                     }
                     self.apply_corpse_freeze_transitions(frozen);
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You put the {} into the {}.", item.name, container.name),
-                    });
+                    say(&mut events, &line);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 }
             }
@@ -283,27 +281,17 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                     return events;
                 }
-                let item_name = self
-                    .arena
-                    .items
-                    .get(item_id)
-                    .map(|i| i.name.clone())
-                    .unwrap_or_default();
-                let container_name = self
-                    .arena
-                    .items
-                    .get(container_id)
-                    .map(|c| c.name.clone())
-                    .unwrap_or_default();
                 if let Some(i) = self.arena.items.get_mut(item_id) {
                     i.location = ItemLocation::Limbo;
                 }
                 self.apply_corpse_freeze_transitions(frozen);
                 self.reset_justpicked(); // C gl.loot_reset_justpicked
-                self.addinv(item_id, &mut events);
-                events.push(GameEvent::LogMessage {
-                    text: format!("You take the {item_name} out of the {container_name}."),
-                });
+                                         // C: pickup.c out_container, pickup_prinv
+                                         // not modelled: lift_object's "You have a little trouble
+                                         // removing" before the line (M7)
+                let count = self.arena.items.get(item_id).map_or(0, |i| i.quantity);
+                let held = self.addinv(item_id, &mut events);
+                say(&mut events, &self.prinv(None, held, None, count));
                 self.scheduler.hero_act(NORMAL_SPEED);
             } else {
                 events.push(GameEvent::LogMessage {
@@ -324,13 +312,11 @@ impl SimulationWorld {
         let carried = self.invent();
         if idx < carried.len() {
             let item_id = carried[idx];
-            let (item_name, _enchantment) = if let Some(it) = self.arena.items.get(item_id) {
-                (it.name.clone(), it.enchantment)
-            } else {
+            let Some(item) = self.arena.items.get(item_id) else {
                 return events;
             };
 
-            let name = item_name.to_lowercase();
+            let name = item.name.to_lowercase();
             let player_coord = self
                 .arena
                 .actors
@@ -340,90 +326,23 @@ impl SimulationWorld {
             let on_vs = self.vibrating_square == Some(player_coord);
 
             if name.contains("bell of opening") {
-                self.ritual_progress = nethacked_core::step_ritual(
-                    self.ritual_progress,
-                    nethacked_core::InvocationStep::RingBell,
-                    on_vs,
-                    &self.candelabrum_state,
-                );
-                events.push(GameEvent::LogMessage {
-                    text: "You ring the Bell of Opening. It produces an otherworldly, reverberating silver chime.".into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
+                self.use_bell(item_id, on_vs, &mut events);
             } else if name.contains("candelabrum") {
-                if self.candelabrum_state.light() {
-                    self.ritual_progress = nethacked_core::step_ritual(
-                        self.ritual_progress,
-                        nethacked_core::InvocationStep::LightCandelabrum,
-                        on_vs,
-                        &self.candelabrum_state,
-                    );
-                    events.push(GameEvent::LogMessage {
-                        text: "The seven candles on the Candelabrum of Invocation blaze with holy incandescent flame!".into(),
-                    });
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: format!("The Candelabrum of Invocation is not ready. It needs 7 candles (currently has {}).", self.candelabrum_state.candle_count),
-                    });
-                }
-                self.scheduler.hero_act(NORMAL_SPEED);
+                self.use_candelabrum(item_id, on_vs, &mut events);
             } else if name.contains("candle") {
-                let has_candelabrum = carried.iter().any(|&cid| {
-                    self.arena
-                        .items
-                        .get(cid)
-                        .map(|it| it.name.contains("Candelabrum"))
-                        .unwrap_or(false)
-                });
-                if has_candelabrum && self.candelabrum_state.attach_candle() {
-                    self.useup(item_id);
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You attach the candle to the Candelabrum of Invocation. ({}/7 candles attached)", self.candelabrum_state.candle_count),
-                    });
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else {
-                    // Regular candle lighting toggle
-                    if let Some(item) = self.arena.items.get_mut(item_id) {
-                        if !item.obj.lamplit {
-                            item.obj.lamplit = true;
-                            events.push(GameEvent::LogMessage {
-                                text: format!(
-                                    "You light the {}. It casts a bright illumination.",
-                                    item.name
-                                ),
-                            });
-                        } else {
-                            item.obj.lamplit = false;
-                            events.push(GameEvent::LogMessage {
-                                text: format!("You extinguish the {}.", item.name),
-                            });
-                        }
-                    }
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                }
+                self.use_candle(item_id, &mut events);
             } else if name.contains("lamp") || name.contains("lantern") {
-                if let Some(item) = self.arena.items.get_mut(item_id) {
-                    if !item.obj.lamplit {
-                        item.obj.lamplit = true;
-                        events.push(GameEvent::LogMessage {
-                            text: format!(
-                                "You light the {}. It casts a bright illumination.",
-                                item.name
-                            ),
-                        });
-                    } else {
-                        item.obj.lamplit = false;
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You extinguish the {}.", item.name),
-                        });
-                    }
-                }
-                self.scheduler.hero_act(NORMAL_SPEED);
+                self.use_lamp(item_id, &mut events);
             } else {
-                events.push(GameEvent::LogMessage {
-                    text: format!("You don't know how to apply the {item_name}."),
-                });
+                // C: the last line of `doapply` (apply.c); not modelled:
+                // the other tools (M7)
+                say(
+                    &mut events,
+                    Messages::dont_know_how_to_use_that(self.locale),
+                );
+                return events;
             }
+            self.scheduler.hero_act(NORMAL_SPEED);
         } else {
             events.push(GameEvent::LogMessage {
                 text: "You don't have that item in your pack.".into(),

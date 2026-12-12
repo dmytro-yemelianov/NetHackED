@@ -48,6 +48,7 @@ fn rock(w: &mut SimulationWorld, weight: u32, at: ItemLocation) -> ItemId {
         .create_item_record_by_id(K::ROCK, at, Buc::Uncursed)
         .unwrap();
     item.weight = weight;
+    item.obj.bknown = false;
     w.arena.spawn_item(item)
 }
 

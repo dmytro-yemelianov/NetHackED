@@ -260,6 +260,10 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
         Arc::new(rs),
         nethacked_data::ruleset::RulesetRef::vanilla(),
     );
+    // known types: the lines name them, not their looks
+    for kind in [I::WAN_FIRE, I::WAN_CREATE_MONSTER] {
+        w.set_oc_name_known(kind, true);
+    }
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
     w.setworn(None, nethacked_sim::ALL_WORN);
@@ -1194,7 +1198,9 @@ mod p1_pre {
                 }]
             );
             if backfire {
-                assert_eq!(events[1], log("The wand of fire suddenly explodes!"));
+                let look = w.oc_descr(I::WAN_FIRE).unwrap();
+                let line = format!("The {look} wand suddenly explodes!");
+                assert_eq!(events[1], log(&line));
                 assert!(w.arena.items.get(id).is_none());
                 // Billed retirement (the wand was unpaid); the debit stays.
                 assert_eq!(w.billing.consumed.len(), 1);
@@ -1261,6 +1267,7 @@ mod p1_pre {
     fn f_pre_06_empty_and_negative_unpaid_wands_pay_nothing() {
         for spe in [0i8, -1] {
             let (mut w, _) = shop_world();
+            w.set_oc_name_known(I::WAN_FIRE, true); // the line names it
             let base = wand_base(&w);
             let id = unpaid(&mut w, spe, Buc::Uncursed, base);
             ready(&mut w);
@@ -1666,6 +1673,7 @@ mod in1 {
                                 "spe {spe} {buc:?} q{quantity} index {by_index} billed {billed}"
                             );
                             let mut w = identity_world(identity_rules());
+                            w.set_oc_name_known(I::WAN_FIRE, true); // the line names it
                             let other = spawn(&mut w, I::WAN_FIRE, 7, Buc::Uncursed);
                             let chosen = spawn(&mut w, I::WAN_FIRE, spe, buc);
                             // ZapWand takes the first wand: the chosen one.
@@ -1872,6 +1880,7 @@ mod in1 {
             for charge in [-1i8, 0] {
                 let case = format!("{variant} charge {charge}");
                 let mut w = identity_world(identity_rules());
+                w.set_oc_name_known(I::WAN_CREATE_MONSTER, true); // the line names it
                 let other = spawn(&mut w, I::WAN_FIRE, 7, Buc::Uncursed);
                 let chosen = identity_wand(
                     &mut w,
@@ -1911,7 +1920,7 @@ mod in1 {
                 if charge < 0 {
                     // Named from the definition, never the display name.
                     let dust = if variant == "custom" {
-                        "The Pack ROD turns to dust."
+                        "Pack ROD turns to dust." // C the(): a proper name
                     } else {
                         "The Owned rod turns to dust."
                     };
@@ -1947,6 +1956,7 @@ mod in1 {
     fn f13_dust_clears_wield_quiver_and_timers_and_keeps_the_first_wand() {
         for by_index in [true, false] {
             let mut w = identity_world(identity_rules());
+            w.set_oc_name_known(I::WAN_FIRE, true); // the line names it
             let other = spawn(&mut w, I::WAN_FIRE, 7, Buc::Uncursed);
             let chosen = spawn(&mut w, I::WAN_FIRE, -1, Buc::Cursed);
             let (other, chosen) = if by_index {
@@ -1987,6 +1997,7 @@ mod in1 {
     fn f14_nonpositive_active_and_cached_signed_saves_continue_canonically() {
         for oldsave in [false, true] {
             let mut original = identity_world(identity_rules());
+            original.set_oc_name_known(I::WAN_FIRE, true); // the line names it
             let mut active = Vec::new();
             let mut cached = Vec::new();
             for charge in [-128i8, -1, 0] {

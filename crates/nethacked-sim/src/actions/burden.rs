@@ -89,7 +89,6 @@ impl SimulationWorld {
     // C: pickup.c lift_object
     pub fn pickup_question(&self) -> Option<String> {
         let id = self.next_pickup()?;
-        let item = self.arena.items.get(id)?;
         if !self.can_reach_floor() {
             return None;
         }
@@ -109,7 +108,7 @@ impl SimulationWorld {
         if next <= prev {
             return None;
         }
-        let what = Messages::floor_object(&item.name, item.quantity, self.locale);
+        let what = self.doname(id);
         Some(Messages::lift_question(next as u8, &what, self.locale))
     }
 }
