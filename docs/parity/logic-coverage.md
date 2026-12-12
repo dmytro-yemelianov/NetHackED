@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 362 | 172 |
+| all | 5099 | 1661 | 366 | 179 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 55 | 15 |
 | hero | 229 | 90 | 24 | 16 |
 | interface | 1620 | 233 | 33 | 19 |
-| items | 1303 | 541 | 175 | 85 |
+| items | 1303 | 541 | 179 | 92 |
 | levelgen | 586 | 122 | 6 | 3 |
 | monsters | 462 | 184 | 22 | 11 |
 | world | 648 | 322 | 47 | 23 |
@@ -48,7 +48,7 @@ Referenced is not the same as ported exactly.
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 8 | 4 |
 | do_name.c | interface | 55 | 12 | 4 | 0 |
-| do_wear.c | items | 79 | 42 | 35 | 12 |
+| do_wear.c | items | 79 | 42 | 35 | 15 |
 | dog.c | monsters | 21 | 9 | 0 | 0 |
 | dogmove.c | monsters | 20 | 9 | 1 | 1 |
 | dokick.c | world | 22 | 15 | 1 | 1 |
@@ -106,12 +106,12 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 9 | 6 |
 | pline.c | interface | 31 | 11 | 1 | 0 |
 | polyself.c | hero | 34 | 20 | 2 | 1 |
-| potion.c | items | 66 | 50 | 10 | 3 |
+| potion.c | items | 66 | 50 | 12 | 4 |
 | pray.c | hero | 45 | 28 | 2 | 1 |
 | priest.c | monsters | 23 | 6 | 2 | 2 |
 | quest.c | hero | 22 | 4 | 0 | 0 |
 | questpgr.c | hero | 21 | 3 | 0 | 0 |
-| read.c | items | 62 | 39 | 10 | 6 |
+| read.c | items | 62 | 39 | 10 | 7 |
 | rect.c | levelgen | 10 | 1 | 0 | 0 |
 | region.c | world | 33 | 6 | 0 | 0 |
 | report.c | interface | 10 | 1 | 0 | 0 |
@@ -126,10 +126,10 @@ Referenced is not the same as ported exactly.
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
 | shk.c | items | 137 | 47 | 1 | 1 |
 | shknam.c | items | 17 | 7 | 0 | 0 |
-| sit.c | items | 7 | 7 | 0 | 0 |
+| sit.c | items | 7 | 7 | 1 | 1 |
 | sounds.c | interface | 28 | 15 | 0 | 0 |
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
-| spell.c | items | 43 | 20 | 3 | 2 |
+| spell.c | items | 43 | 20 | 4 | 3 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 3 | 1 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |
