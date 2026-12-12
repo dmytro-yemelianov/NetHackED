@@ -237,13 +237,15 @@ impl SimulationWorld {
                     self.setnotworn(item_id);
                     let frozen = self.corpse_freeze_snapshot(item_id);
                     self.freeinv(item_id);
-                    if let Some(i) = self.arena.items.get_mut(item_id) {
-                        i.location = ItemLocation::InContainer(container_id);
-                    }
+                    // C: an ice box changes the corpse before it joins a stack
+                    self.arena.items[item_id].location = ItemLocation::InContainer(container_id);
                     self.apply_corpse_freeze_transitions(frozen);
+                    self.arena.items[item_id].location = ItemLocation::Limbo;
                     events.push(GameEvent::LogMessage {
                         text: format!("You put the {} into the {}.", item.name, container.name),
                     });
+                    // C: pickup.c in_container
+                    self.add_to_container(container_id, item_id);
                     self.scheduler.hero_act(NORMAL_SPEED);
                 }
             }

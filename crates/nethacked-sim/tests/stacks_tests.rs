@@ -488,6 +488,31 @@ fn a_missile_that_returns_rejoins_its_stack() {
     assert_eq!(w.arena.items[stack].obj.how_lost, HowLost::None);
 }
 
+// C: pickup.c in_container, mkobj.c add_to_container
+#[test]
+fn what_is_put_in_joins_its_stack() {
+    for (spe, want) in [(0, vec![5]), (1, vec![2, 3])] {
+        let mut w = hero();
+        let sack = carry(&mut w, K::SACK, 1);
+        let put = carry(&mut w, K::DAGGER, 3);
+        let inside = floor(&mut w, K::DAGGER, 2, HERE);
+        w.arena.items[inside].location = ItemLocation::InContainer(sack);
+        w.arena.items[inside].obj.dknown = true;
+        w.arena.items[put].enchantment = spe;
+        let put_in = ActionAst::PutInContainer {
+            item_index: index(&w, put),
+            container_index: index(&w, sack),
+        };
+        assert_eq!(act(&mut w, put_in).len(), 1);
+        let held = w.arena.items_in_container(sack);
+        let quan = |id: &ItemId| w.arena.items[*id].quantity;
+        let mut counts: Vec<u32> = held.iter().map(quan).collect();
+        counts.sort_unstable();
+        assert_eq!(counts, want, "spe {spe}");
+        assert_eq!((pack(&w), w.weight(sack)), (vec![('a', 1)], 15 + 50));
+    }
+}
+
 // C: invent.c hold_another_object
 #[test]
 fn what_cannot_be_held_falls() {
