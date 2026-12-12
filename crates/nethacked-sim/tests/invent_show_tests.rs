@@ -4,8 +4,8 @@
 #[path = "support/pack.rs"]
 mod support;
 
-use nethacked_arena::{CorpseSpecies, ItemId};
-use nethacked_data::{ItemKindId as K, NO_COLOR};
+use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
+use nethacked_data::{item_color, monster_color, ItemKindId as K, MonsterSpeciesId as M, NO_COLOR};
 use nethacked_i18n::Messages;
 use nethacked_sim::{oracle, InvRow, InvView, SimulationWorld};
 use nethacked_types::{ItemClass, Locale};
@@ -402,6 +402,42 @@ fn a_pack_of_one_is_seen_by_its_first_list() {
         "nothing is sorted: doname observes it"
     );
     assert_eq!(list(&mut w), [5]);
+}
+
+// C: display.h corpse_to_glyph, statue_to_glyph, obj_to_glyph; display.c
+// reset_glyphmap (GLYPH_BODY_OFF: mon_color; a statue: obj_color(STATUE))
+#[test]
+fn a_corpse_has_the_color_of_its_species() {
+    let color_of = |kind: K, species: M| {
+        let mut w = hero();
+        let id = carry(&mut w, kind, 1);
+        let is = CorpseSpecies::Vanilla(species.c_name().into());
+        let item = &mut w.arena.items[id];
+        match kind {
+            K::CORPSE => item.corpse_species = Some(is),
+            _ => item.obj.corpsenm = Some(is),
+        }
+        let row = colors(&menu(&w));
+        assert_eq!(colors(&w.display_used_invlets(None)), row);
+        // it looks the same on the floor
+        w.arena.set_location(id, ItemLocation::Floor(HERE));
+        assert_eq!(row, [w.floor_object_glyphs()[&HERE].1]);
+        row[0]
+    };
+    // monsters.h: CLR_YELLOW, CLR_BROWN, CLR_BRIGHT_GREEN, CLR_YELLOW
+    for (species, color) in [
+        (M::NEWT, 11),
+        (M::JACKAL, 3),
+        (M::LICHEN, 10),
+        (M::COCKATRICE, 11),
+    ] {
+        assert_eq!(color_of(K::CORPSE, species), color, "{species:?}");
+        assert_eq!(monster_color(species), color);
+        // a statue, an egg, a tin and a figurine have their type's
+        for kind in [K::STATUE, K::EGG, K::TIN, K::FIGURINE] {
+            assert_eq!(color_of(kind, species), item_color(kind), "{kind:?}");
+        }
+    }
 }
 
 // C: invent.c let_to_name

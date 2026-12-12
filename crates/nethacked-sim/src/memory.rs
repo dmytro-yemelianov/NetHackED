@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_data::symbols::cmap::*;
-use nethacked_data::{map_glyph, ItemKindId as K, NO_COLOR};
+use nethacked_data::{map_glyph, monster_color, ItemKindId as K, NO_COLOR};
 use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapState, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
@@ -57,8 +57,16 @@ impl SimulationWorld {
             .collect()
     }
 
-    /// The class symbol and colour of an object, by this game's looks.
+    /// The class symbol and colour of an object, by this game's looks. A corpse
+    /// has the colour of its species; a statue has its type's.
+    // C: display.h corpse_to_glyph; display.c reset_glyphmap
     pub(crate) fn object_glyph(&self, item: &ItemRecord) -> (char, u8) {
+        if let Some(mndx) = self.corpsenm_of(item).filter(|_| item.is_corpse()) {
+            let species = self.ruleset.monsters[mndx].id;
+            // C mons[].mcolor; a pack's monster has none
+            let color = species.map_or(NO_COLOR, monster_color);
+            return (item.class.symbol(), color);
+        }
         let def = match &item.definition {
             Some(identity) => self.ruleset.item_for_definition(identity),
             None => self.ruleset.item(&item.name),
