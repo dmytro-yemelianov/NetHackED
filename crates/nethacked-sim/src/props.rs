@@ -13,6 +13,7 @@ use crate::world::SimulationWorld;
 mod effects;
 mod float;
 mod timeout;
+pub(crate) use timeout::accessible_at;
 
 /// C `struct prop` (include/prop.h): one property's three words.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

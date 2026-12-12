@@ -25,8 +25,8 @@ pub(super) fn isok(x: isize, y: isize) -> Option<Coord> {
     }
 }
 
-/// C `ZAP_POS(typ)`: a missile can pass.
-pub(super) fn zap_pos(tile: &Tile) -> bool {
+/// C `ZAP_POS(typ)` (rm.h): `typ >= POOL`, what a zap or a missile passes.
+pub(crate) fn zap_pos(tile: &Tile) -> bool {
     !matches!(
         tile,
         Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
@@ -34,7 +34,7 @@ pub(super) fn zap_pos(tile: &Tile) -> bool {
 }
 
 /// C `closed_door(x, y)`.
-pub(super) fn closed_door(tile: &Tile) -> bool {
+pub(crate) fn closed_door(tile: &Tile) -> bool {
     matches!(
         tile,
         Tile::Door {

@@ -1,0 +1,15 @@
+; wish-djinni-scared: rub a blessed magic lamp; recorded again until a djinni
+; comes and stays untamed (one time in 30). Then a farlook at the nearest monster,
+; `m`, whose autodescribe names the square he came to: nobody has moved yet.
+@retry 200
+@want msg (peaceful )?djinni <
+setup
+probe
+log on
+key #
+ext rub
+yn $
+key ;
+key m
+key .
+log off

@@ -145,16 +145,18 @@ impl Messages {
     }
 
     /// C `djinni_from_bottle`: the djinni comes out and speaks, as the hero
-    /// sees or smells it.
-    pub fn djinni_emerges(blind: bool, locale: Locale) -> [&'static str; 2] {
-        match (locale, blind) {
-            (Locale::En, false) => [
+    /// sees or smells it; out of her sight he is "it".
+    pub fn djinni_emerges(blind: bool, seen: bool, locale: Locale) -> [&'static str; 2] {
+        match (locale, blind, seen) {
+            (Locale::En, true, _) => ["You smell acrid fumes.", "Something speaks."],
+            (Locale::En, false, true) => [
                 "In a cloud of smoke, a djinni emerges!",
                 "The djinni speaks.",
             ],
-            (Locale::En, true) => ["You smell acrid fumes.", "Something speaks."],
-            (Locale::Uk, false) => ["У хмарі диму з'являється джин!", "Джин промовляє."],
-            (Locale::Uk, true) => ["Ви відчуваєте їдкий дим.", "Щось промовляє."],
+            (Locale::En, false, false) => ["In a cloud of smoke, it emerges!", "It speaks."],
+            (Locale::Uk, true, _) => ["Ви відчуваєте їдкий дим.", "Щось промовляє."],
+            (Locale::Uk, false, true) => ["У хмарі диму з'являється джин!", "Джин промовляє."],
+            (Locale::Uk, false, false) => ["У хмарі диму щось з'являється!", "Щось промовляє."],
         }
     }
 
