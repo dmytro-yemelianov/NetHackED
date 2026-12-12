@@ -33,14 +33,17 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | G1 | mkobj | Opus | done | a3321f8 | batch Mkobj (G1→G2→G3); mksobj |
 | G2 | mkobj | Opus | done | bf73b29 | batch Mkobj; mkobj, containers |
 | G3 | mkobj | Opus | done | b7ee662 | batch Mkobj; kit and room loot (closes F25, F26); fills the `grownups` seam next |
-| Gate 1 |  |  | todo |  | merge · regen · F1 · goldens · check-all · Cw · CI · review GR1 · P2 |
+| Gate 1 |  |  | running | e895c61 | merged · regen · F1 · goldens redone, cause check running · check-all 28/28 (2,067 tests) · Cw ada2628 · review GR1: 26 confirmed, 0 refuted · CI running |
+| GR1-a | ident | Opus | running |  | batch Repair; reading, potions, recharge, blindness; no line shows an unknown type's true name (GR1-5 to 12) |
+| GR1-b | grammar | Opus | running |  | batch Repair; fixed-place objects with `init`, `level_difficulty`, artifact age, glob and artifact names (GR1-2, 3, 15 to 19) |
+| GR1-c | agent | Sonnet | running |  | look and farlook by the look, one line per throw, API texts, test gaps (GR1-1, 4, 13, 14, 21 to 26) |
 | F1 | main | Sonnet | done | 3e2939c | gate 1 joins, 13 test files, `m4_gate1.rs`; found two engine defects (next two rows) |
 | F1-a | sim | Sonnet | done | b5c8ac8 | the arena keeps its free slots across a save |
-| F1-b | ident | Opus | running |  | batch Repair; `exerper` status checks, the fumble boots, the drop line by `doname` |
+| F1-b | ident | Opus | done | 7dad1cb | batch Repair; `exerper` status checks, the fumble boots, the drop line by `doname` |
 | P2 |  | orchestrator | done |  | wave 2 tasks: X2, A4 and ten Opus cards (72 C functions, 5,507 lines); review next, corrected at gate 1 |
 | X2 | sim | Sonnet | running |  | seams for wave 2; started before gate 1 closed (needs only merged code) |
 | F2 | names | Sonnet | running |  | callers that observe; started before gate 1 closed |
-| T-Pc | tools | Sonnet | running |  | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
+| T-Pc | tools | Sonnet | done | 9f14399 | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
 | A4 | agent | Sonnet | todo | | pending-question wiring in every frontend, after X2's commit |
 | X3 | sim | Sonnet | todo |  | batch Creation sites; after X2 |
 | K1 | stacks | Opus | todo |  | batch Stacks (K1→K2→K3); after X2 |
