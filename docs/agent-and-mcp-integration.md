@@ -40,13 +40,56 @@ cargo run --bin nethacked-mcp
 
 | Tool Name | Arguments | Description |
 | :--- | :--- | :--- |
-| `nethacked_get_observation` | `{}` | Returns structured JSON observation: player stats, visible monsters, turn, and ASCII viewport with FOV fog-of-war. |
-| `nethacked_step` | `{"action": "move_east"}` | Steps the simulation with an action and returns the new observation. Actions: `move_<dir>` (8 directions: `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), `wait`, `pickup`, `pay`, `pray`, `sacrifice`, `eat`, `cast`, `ascend`, `descend`, and `kick_<north\|east\|south\|west>`. Optional arguments: `index` (inventory/spell slot for `sacrifice`, `eat`, `cast`; default 0) and `direction` (for `cast`; default east). |
+| `nethacked_get_observation` | `{}` | Returns structured JSON observation: player stats, visible monsters, turn, and ASCII viewport with FOV fog-of-war. When the engine waits for an answer, the observation also has a `question` (see *Questions* below). |
+| `nethacked_step` | `{"action": "move_east"}` | Steps the simulation with an action and returns the new observation. The actions are listed under *Step actions*. Optional arguments: `index` (the item, the spell or the discovery), `direction`, `text`, `x` and `y` (a map square), `expected_item` (an item token). |
 | `nethacked_inspect_tile` | `{"x": 10, "y": 14}` | Inspects tile sum-type and any occupant actor at coordinate $(x, y)$. |
 | `nethacked_render_map` | `{}` | Returns the complete 80×21 ASCII dungeon level with FOV visibility shading. |
 | `nethacked_reset_game` | `{"seed": 42}` | Resets the dungeon level with a deterministic PRNG seed. |
 | `nethacked_get_roles` | `{}` | Returns available classic NetHack roles (Valkyrie, Wizard, Barbarian, etc.), races, starting stats, and inventories. |
 | `nethacked_reset_with_character` | `{"seed": 42, "role": "valkyrie", "race": "human"}` | Resets the game session with customizable role, race, gender, and alignment. |
+| `nethacked_get_inventory` | `{}` | The pack by class, each object named as the hero sees it (C `display_inventory`). A row has `heading` (true for a class heading), `index`, `letter`, `text`, `class`, `glyph`, `color`, `buc` and `enchantment` (all `null` on a heading). |
+| `nethacked_get_discoveries` | `{}` or `{"class": "!"}` | The discoveries list (C `\`), or with `class` the list of one item class (C `` ` ``): a class symbol, or `u` for the unique items. A row has `kind` (`title`, `blank`, `heading` or `row`), `text` and, on a `row`, `number`: the number `rename_discovery` takes. The number tells the class and the order of discovery, not the type. |
+
+### Step actions
+
+`nethacked_step` takes one of these names in `action` (the schema lists them all in its `enum`):
+
+* **Moves and simple commands** (`STEP_ACTIONS` in `crates/nethacked-agent/src/mcp.rs`): `move_<dir>` (8 directions: `north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), `wait`, `pickup`, `pay`, `pray`, `sacrifice`, `eat`, `cast`, `ascend`, `descend`, and `kick_<north|east|south|west>`. `index` is the item or the spell slot for `sacrifice`, `eat` and `cast` (default 0); `direction` is for `cast` (default east).
+* **Equipment and throwing** (`M3_STEP_ACTIONS`): `wield`, `wear`, `remove`, `takeoff`, `puton`, `takeoffall`, `wieldhands`, `wieldcount`, `quiver`, `quiverempty`, `quivercount`, `swap`, `twoweapon`, `throw`, `fire`, `enhance`. The item is `index`. `text` carries the rest: the hand of `puton` (`left` or `right`), the item indices of `takeoffall`, the count of `wieldcount` and `quivercount`, the shot limit of `throw`, and the skill of `enhance` (C's name, for example `long sword`). `throw` and `fire` take a `direction`. `quiver` and `quivercount` take `index` or the `expected_item` token.
+* **Dropping, picking, naming** (`M4_STEP_ACTIONS`): `drop_count` (`index`; `text` is the count), `pickup_some` (`text` is `index:count ...`), `call_type` and `name_item` (`index`; `text` is the name, empty takes it away), `call_floor` (`text` is the name; `x` and `y` together name the map square, else it is the hero's own), `rename_discovery` (`text` is `number name`, the number from `nethacked_get_discoveries`), `adjust` (`text` is `from to [count]`, the inventory letters).
+* **Answers** (`QUESTION_STEP_ACTIONS`): `answer` and `answer_quit`, see below.
+
+With `NETHACKED_DEV=1` the server also accepts `stage`, which sets up a game state from a JSON object in `stage` (see `docs/workflow.md`). It is not in the schema.
+
+### Questions
+
+Some commands ask the hero something (C's `yn_function`, `getlin`, a menu). The engine then waits: the observation from `nethacked_step` carries a `question` with `text`, `kind` and `rows`, and nothing else is done until it is answered.
+
+| `kind` | `answer` takes in `text` |
+| :--- | :--- |
+| `YesNo` | `y` or `n` |
+| `YesNoQuit` | `y`, `n` or `q` |
+| `Text` | the line to send (an empty line is allowed) |
+| `Menu` | the numbers of the rows to pick, counting from 0, each `row` or `row:count`; empty for none |
+
+`answer_quit` leaves the question (Escape). A step with any other action while a question waits asks it again as a log message and spends no time; an answer that does not fit the question is a tool error (`answer y or n, not 'maybe'`).
+
+A question and its answer, run against `nethacked-mcp` (the observation is cut to the fields that matter; the hero stands on the up stairs of level 1):
+
+```jsonc
+// request
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"nethacked_step","arguments":{"action":"ascend"}}}
+// the text of the result: nothing happened yet, the engine asks
+{"turn": 1, "depth": 1, "last_events": [], "is_game_over": false,
+ "question": {"text": "Beware, there will be no return!  Still climb?", "kind": "YesNo", "rows": []}}
+
+// request: no
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nethacked_step","arguments":{"action":"answer","text":"n"}}}
+// the text of the result: no `question` any more, the hero is still on level 1, turn 1
+{"turn": 1, "depth": 1, "last_events": [], "is_game_over": false}
+```
+
+Answering `y` instead leaves the dungeon and ends the game.
 
 ### Protocol Behavior
 
