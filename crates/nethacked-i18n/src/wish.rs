@@ -106,8 +106,8 @@ impl Messages {
         }
     }
 
-    /// C `wishcmdassist(triesleft)`: the help window, line by line, without
-    /// its empty lines. `wishless`: no wish was made yet.
+    /// C `wishcmdassist(triesleft)`: the help window, line by line, with its
+    /// empty lines. `wishless`: no wish was made yet.
     // C: zap.c wishcmdassist
     pub fn wish_help(triesleft: u8, wishless: bool, locale: Locale) -> Vec<String> {
         let (info, preserve, retry_too, suppress) = match locale {
@@ -128,8 +128,10 @@ impl Messages {
         if wishless {
             lines.push(preserve.into());
         }
+        lines.push(String::new());
         lines.push(wish_retry(triesleft, locale));
         lines.push(retry_too.into());
+        lines.push(String::new());
         lines.push(suppress.into());
         lines
     }
@@ -231,29 +233,37 @@ fn wish_retry(triesleft: u8, locale: Locale) -> String {
 /// C `wishcmdassist`'s `wishinfo[]`.
 const WISHINFO: &[&str] = &[
     "Wish details:",
+    "",
     "Enter the name of an object, such as \"potion of monster detection\",",
     "\"scroll labeled README\", \"elven mithril-coat\", or \"Grimtooth\"",
     "(without the quotes).",
+    "",
     "For object types which come in stacks, you may specify a plural name",
     "such as \"potions of healing\", or specify a count, such as \"1000 gold",
     "pieces\", although that aspect of your wish might not be granted.",
+    "",
     "You may also specify various prefix values which might be used to",
     "modify the item, such as \"uncursed\" or \"rustproof\" or \"+1\".",
     "Most modifiers shown when viewing your inventory can be specified.",
+    "",
     "You may specify 'nothing' to explicitly decline this wish.",
 ];
 
 /// The wish itself is read in English, so the examples stay as they are.
 const WISHINFO_UK: &[&str] = &[
     "Про бажання:",
+    "",
     "Введіть назву предмета англійською, наприклад \"potion of monster",
     "detection\", \"scroll labeled README\", \"elven mithril-coat\" або",
     "\"Grimtooth\" (без лапок).",
+    "",
     "Для предметів, що складаються в стоси, можна вказати множину, як-от",
     "\"potions of healing\", або кількість, як-от \"1000 gold pieces\", хоча",
     "цю частину бажання можуть і не виконати.",
+    "",
     "Можна також додати слова, що змінюють предмет, як-от \"uncursed\",",
     "\"rustproof\" або \"+1\".",
     "Годиться більшість уточнень, які видно у вашому спорядженні.",
+    "",
     "Введіть 'nothing', щоб відмовитися від бажання.",
 ];
