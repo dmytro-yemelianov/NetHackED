@@ -36,9 +36,8 @@ impl SimulationWorld {
 
     /// `obj` flies at `mon`: to-hit, then the hit or the miss. Returns
     /// whether the object is gone. Not modelled: an engulfer's sure hit
-    /// (M5); a gem caught by a unicorn (`gem_accept`, M4); the quest
-    /// leader catching the quest artifact (M7); the heavy iron ball and a
-    /// boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
+    /// (M5); the quest leader catching the quest artifact (M7); the heavy
+    /// iron ball and a boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
     /// on a non-weapon, M5); a potion's `potionhit` (M7); taming with food
     /// (`tamedog`, M5-20); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
@@ -58,6 +57,9 @@ impl SimulationWorld {
         // not modelled: HMON_APPLIED (use_pole, M7) and HMON_KICKED (M7)
         let target = self.weapon_target(&defender);
         let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
+        if self.is_gift_to_unicorn(&defender, &wobj) {
+            return self.unicorn_catches(mon, obj, events);
+        }
         let dex = self.acurr(Attr::Dex);
         let dieroll = self.rnd(20) as i32;
         let weaponlike = matches!(wobj.class, ItemClass::Weapon | ItemClass::Gem)

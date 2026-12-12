@@ -152,7 +152,7 @@ impl SimulationWorld {
 
     /// C `uslinging()`.
     // C: obj.h uslinging
-    fn uslinging(&self) -> bool {
+    pub(crate) fn uslinging(&self) -> bool {
         let uwep = self.uwep().and_then(|id| self.weapon_obj(id));
         uwep.is_some_and(|w| w.skill.is_some_and(|(skill, _)| skill == Skill::Sling))
     }

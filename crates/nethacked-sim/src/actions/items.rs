@@ -226,6 +226,9 @@ impl SimulationWorld {
                         self.seffect_remove_curse(&item, &mut events);
                     } else if item.name.contains("enchant weapon") {
                         self.seffect_enchant_weapon(&item, &mut events);
+                    } else if item.name.contains("identify") {
+                        // the type is known after it: doread_learns adds nothing
+                        self.seffect_identify(&item, &mut events);
                     } else if item.name.contains("enchant armor") {
                         // Carried armor stands in for C `some_armor` (no worn slots).
                         let armor = self.invent().into_iter().find_map(|id| {

@@ -70,6 +70,13 @@ fn each_kind_is_asked_as_its_prompt_and_answered_through_the_engine() {
         };
         let before = s.world().scheduler.turn;
         let lines = done_lines(s.command(Command::Answer, &[answer]));
+        if *kind == "identify" {
+            // the hero knows all of her kit: nothing is left to choose next
+            assert!(lines[0].starts_with("b - "), "{lines:?}");
+            assert_eq!(lines[1..], ["That was all."]);
+            assert!(s.pending_question().is_none());
+            continue;
+        }
         assert_eq!(
             lines,
             vec![not_yet(&s)],
@@ -89,6 +96,10 @@ fn escape_is_quit_for_every_kind() {
     for (kind, text, _) in KINDS {
         let mut s = staged(kind, text);
         let lines = done_lines(s.command(Command::Answer, &[Answer::Cancel]));
+        if *kind == "identify" {
+            assert!(lines.is_empty() && s.pending_question().is_none());
+            continue;
+        }
         assert_eq!(lines, vec![not_yet(&s)], "{kind}");
     }
     use nethacked_agent::question_reply_for_test as reply;
@@ -157,6 +168,11 @@ fn mcp_carries_each_kind_and_takes_its_answer() {
             QuestionKind::Menu => "1:0 0",
         };
         let obs = mcp(&mut s, json!({"action": "answer", "text": answer}));
+        if *kind == "identify" {
+            assert!(obs["question"].is_null(), "{obs}");
+            assert!(obs["last_events"].to_string().contains("b - "), "{obs}");
+            continue;
+        }
         assert_eq!(
             obs["question"]["text"], *text,
             "{kind}: not yet, still asked"

@@ -1353,7 +1353,7 @@ impl SimulationWorld {
         };
         let mut destination = None;
         for _ in 0..50 {
-            let x = self.rn1((COLNO - 1) as u32, 1) as _;
+            let x = self.rnd((COLNO - 1) as u32) as _;
             let y = self.rn2(ROWNO as u32) as _;
             let coord = Coord::new_unchecked(x, y);
             if valid(self, coord) {

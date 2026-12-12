@@ -10,6 +10,7 @@ mod endpages;
 mod equipment;
 pub mod grammar;
 mod hero;
+mod identifying;
 pub mod naming;
 pub mod objnam;
 mod status;
@@ -18,6 +19,7 @@ mod weapons;
 mod worn_menus;
 
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
+pub use identifying::{GemGift, Reappears};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

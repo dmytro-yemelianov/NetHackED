@@ -8,6 +8,7 @@
 //! discovery came before, so each was compared with C by hand.
 
 use nethacked_arena::ItemId;
+use nethacked_core::Reply;
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
 use nethacked_types::{Alignment, ItemClass, RingHand, WaterType};
@@ -24,6 +25,12 @@ const EXCEPTIONS: &[(&str, K, &str)] = &[
         "dip",
         K::AMBER,
         "stays: \"Your yellowish brown gem glows amber.\"",
+    ),
+    // C do.c doaltarobj: NH_AMBER is the color of the flash
+    (
+        "drop on an altar",
+        K::AMBER,
+        "stays: \"There is an amber flash as a yellowish brown gem hits the altar.\"",
     ),
 ];
 
@@ -149,6 +156,13 @@ fn throw(item: usize) -> ActionAst {
     }
 }
 
+/// The hero stands on an altar.
+fn altar(t: &mut Trial) {
+    let align = Alignment::Neutral;
+    let here = t.w.hero_coord();
+    t.w.level.set_tile(here, Tile::Altar { align });
+}
+
 fn put_on(item: usize) -> ActionAst {
     let hand = Some(RingHand::Left);
     ActionAst::PutOn { item, hand }
@@ -209,6 +223,11 @@ const USING: &[Action] = &[
         t.on(ActionAst::Wear);
         t.on(ActionAst::TakeOff);
     }),
+    ("drop on an altar", |t| {
+        altar(t);
+        t.on(ActionAst::Drop);
+        t.step(ActionAst::PickUp);
+    }),
 ];
 
 const HANDLING: &[Action] = &[
@@ -231,6 +250,19 @@ const HANDLING: &[Action] = &[
         t.step(ActionAst::PickUp);
     }),
     ("eat", |t| t.on(ActionAst::Eat)),
+    ("identify menu", |t| {
+        // something else to choose from, so that she is asked
+        t.carry(K::DAGGER, Buc::Uncursed);
+        t.read_scroll(K::SCR_IDENTIFY, Buc::Cursed);
+        let question = t.w.pending_question().unwrap();
+        t.hear(|_| question.rows.into_iter().map(|row| row.text).collect());
+        t.step(ActionAst::Answer(Reply::Quit));
+    }),
+    ("gift to a unicorn", |t| {
+        let at = Coord::new_unchecked(11, 5);
+        t.w.spawn_monster_by_name("gray unicorn", at).unwrap();
+        t.on(throw);
+    }),
     ("call and name", |t| {
         let questions = [
             t.w.docall_prompt(t.obj),
@@ -276,9 +308,7 @@ const CHANGING: &[Action] = &[
         t.on(ActionAst::Apply);
     }),
     ("sacrifice", |t| {
-        let align = Alignment::Neutral;
-        let here = t.w.hero_coord();
-        t.w.level.set_tile(here, Tile::Altar { align });
+        altar(t);
         t.on(ActionAst::Sacrifice);
     }),
     ("enchant weapon", |t| {

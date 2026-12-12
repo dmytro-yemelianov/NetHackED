@@ -53,6 +53,15 @@ pub enum PendingQuestion {
         remaining: u32,
         rows: Vec<QuestionRow>,
         prompt: String,
+        /// C `!first`: some are identified already.
+        #[serde(default)]
+        next: bool,
+        /// The empty choices so far; the fifth ends it.
+        #[serde(default)]
+        tries: u8,
+        /// The energy of the command that asked.
+        #[serde(default)]
+        spent: u32,
     },
     /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY).
     Wish { tries: u8, prompt: String },
@@ -130,14 +139,16 @@ impl SimulationWorld {
     /// The time of a command that C would still be in: the energy it spent
     /// since `energy_before` goes into the question, and no turn passes.
     pub(crate) fn hold_time_while_asked(&mut self, energy_before: u32) {
-        let Some(PendingQuestion::Call { spent, .. }) = &mut self.pending else {
+        let (Some(PendingQuestion::Call { spent, .. })
+        | Some(PendingQuestion::Identify { spent, .. })) = &mut self.pending
+        else {
             return;
         };
         *spent += energy_before.saturating_sub(self.scheduler.hero_energy);
         self.scheduler.hero_energy = energy_before;
     }
 
-    /// The answer to the pending question. The arms of K2, D3 and Q2 say so
+    /// The answer to the pending question. The arms of K2 and Q2 say so
     /// until those cards fill them; the question stays.
     pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
         let not_yet = GameEvent::LogMessage {
@@ -146,9 +157,10 @@ impl SimulationWorld {
         match self.pending {
             None => Vec::new(),
             Some(PendingQuestion::Call { .. }) => self.answer_call(reply),
-            Some(PendingQuestion::Lift { .. })
-            | Some(PendingQuestion::Identify { .. })
-            | Some(PendingQuestion::Wish { .. }) => vec![not_yet],
+            Some(PendingQuestion::Identify { .. }) => self.answer_identify(reply),
+            Some(PendingQuestion::Lift { .. }) | Some(PendingQuestion::Wish { .. }) => {
+                vec![not_yet]
+            }
         }
     }
 }

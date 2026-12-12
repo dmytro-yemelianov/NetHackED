@@ -36,7 +36,7 @@ fn gone(w: &SimulationWorld, id: ItemId) -> bool {
 
 #[test]
 fn a_scroll_without_an_effect_only_disappears() {
-    for kind in [K::SCR_IDENTIFY, K::SCR_LIGHT, K::SCR_FOOD_DETECTION] {
+    for kind in [K::SCR_LIGHT, K::SCR_FOOD_DETECTION] {
         let mut w = hero();
         let scroll = carry(&mut w, kind, Buc::Uncursed);
         assert_eq!(read(&mut w, scroll), [DISAPPEARS], "{kind:?}");
@@ -67,12 +67,12 @@ fn a_blank_scroll_is_seen_to_be_blank() {
 fn a_confused_reader_gets_the_words_wrong() {
     let confused = "Being confused, you mispronounce the magic words...";
     let mut w = hero();
-    let scroll = carry(&mut w, K::SCR_IDENTIFY, Buc::Uncursed);
+    let scroll = carry(&mut w, K::SCR_FOOD_DETECTION, Buc::Uncursed);
     w.hero.afflictions.transient.confused = 50;
     assert_eq!(read(&mut w, scroll), [DISAPPEARS, confused]);
 
     let mut w = hero();
-    let scroll = carry(&mut w, K::SCR_IDENTIFY, Buc::Uncursed);
+    let scroll = carry(&mut w, K::SCR_FOOD_DETECTION, Buc::Uncursed);
     w.hero.afflictions.transient.confused = 50;
     w.hero.afflictions.transient.hallucinating = 50;
     let trippy = "Being so trippy, you screw up...";
@@ -198,7 +198,7 @@ fn a_blind_hero_pronounces_the_formula_of_a_scroll_she_saw() {
         lines
     };
     let gone = "As you pronounce the formula on it, the scroll disappears.";
-    assert_eq!(blind_read(K::SCR_IDENTIFY), [gone]);
+    assert_eq!(blind_read(K::SCR_FOOD_DETECTION), [gone]);
     let fire = "You pronounce the formula on the scroll.";
     assert_eq!(blind_read(K::SCR_FIRE), [fire]);
 }

@@ -260,6 +260,9 @@ five files stay as they are: lanes pin their heroes.
 | `wish-forms` | 40,000-120,000 (the random object of the last refusal may be a corpse: `rndmonst` draws hundreds of times) | 56 wishes by `^W` (`#wizwish`): erosion, proofing, grease, BUC, enchantment, counts, appearances, spellings, `holy water`, a refusal (`Nothing fitting that description exists in the game.`), `help`, `nothing`, and five refusals in a row (`That's enough tries!`, then a random object) | Q1, Q2 |
 | `merge-thrown`, `merge-dropped` | 1,700 | the kit's dagger is thrown down (or dropped), an unknown dagger picked up, then the first one picked up again: both print `You learn more about your items by comparing them.` although `invent.c:935` says a thrown item must not (O5, F69) | O5 |
 | `identify-scroll` | 2,500 | read a cursed (teaches the type, identifies only itself), a blessed and an uncursed scroll of identify; each of the last two offers a menu, answered with every letter | D3 |
+| `altar-drop` | 2,700 | on a neutral altar `d` drops a blessed dagger, 3 cursed arrows, an uncursed spear and 2 blessed crossbow bolts; with the blindfold on a cursed dented pot (no line); then gold and the blindfold; `:` names all of them | D3 |
+| `unicorn-gems` | 15,700 | between a peaceful gray and a peaceful white unicorn that cannot move, on a no-teleport level, `t` throws a gem and a piece of glass at each: identified, called `Alpha` and `Beta`, unknown (`end-luck` is 7). The monsters' own moves are in it | D3 |
+| `unicorn-leaves` | 4,500 | an unknown ruby for a peaceful gray unicorn at the end of a lit corridor: it takes it and teleports along the corridor (`vanishes and reappears farther away.`) after many tries of `rloc` in the rock | D3 |
 
 `tests/oracle/grammar/cases.jsonl` (7,793 cases, in the dice table's format:
 `{"fn", "args", "ok"}`) holds C's `nh.makeplural`, `nh.makesingular` and `nh.an`

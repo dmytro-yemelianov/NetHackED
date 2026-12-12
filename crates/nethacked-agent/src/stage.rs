@@ -334,6 +334,9 @@ impl AgentSession {
                     remaining: rows.len() as u32,
                     rows,
                     prompt,
+                    next: false,
+                    tries: 0,
+                    spent: 0,
                 }
             }
             other => return Err(format!("unknown question kind '{other}'")),

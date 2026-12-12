@@ -70,14 +70,16 @@ fn a_dropped_weapon_is_no_longer_wielded_in_its_line() {
     assert_eq!(said, [format!("You drop {look}.")]);
 }
 
-// C: do.c drop (do.c:774; do.c:767 when she cannot reach the floor)
+// C: do.c drop (do.c:774; do.c:767 when she cannot reach the floor), doaltarobj
 #[test]
 fn an_altar_takes_the_drop_without_the_line() {
     let altar = Tile::Altar {
         align: Alignment::Neutral,
     };
-    let (mut w, id, _) = world(altar.clone(), true);
-    assert!(act(&mut w, ActionAst::Drop(0)).is_empty());
+    let (mut w, id, look) = world(altar.clone(), true);
+    let said = act(&mut w, ActionAst::Drop(0));
+    let look = look.replacen('a', "A", 1);
+    assert_eq!(said, [format!("{look} lands on the altar.")]);
     assert_eq!(
         w.arena.items[id].location,
         ItemLocation::Floor(w.hero_coord())
