@@ -305,6 +305,8 @@ impl SimulationWorld {
             .iter()
             .filter(|d| d.id.is_none())
             .position(|d| d.name == def.name)?;
-        Some(ObjIdx((ObjIdx::COUNT + pos) as u16))
+        // a pack item the game did not start with has no class row
+        let idx = ObjIdx((ObjIdx::COUNT + pos) as u16);
+        (idx.index() < self.objects.len()).then_some(idx)
     }
 }

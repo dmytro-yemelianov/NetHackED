@@ -142,12 +142,7 @@ impl SimulationWorld {
     fn item_type_view(&self, item: &ItemRecord, def: Option<&ItemDef>) -> TypeView {
         // a corpse the engine keeps by name only
         let corpse = item.is_corpse().then(|| self.ruleset.item_by_id(K::CORPSE));
-        let idx = corpse
-            .flatten()
-            .or(def)
-            .and_then(|d| self.obj_index_of(d))
-            // a pack item the game did not start with has no class row
-            .filter(|idx| idx.index() < self.objects.len());
+        let idx = corpse.flatten().or(def).and_then(|d| self.obj_index_of(d));
         if let Some(idx) = idx {
             return self.type_view(idx);
         }
