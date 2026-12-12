@@ -118,7 +118,7 @@ fn assert_steps(
 }
 
 #[test]
-fn throw_takes_the_count_prefix_and_a_count_of_one() {
+fn throw_limits_by_the_count_prefix_never_by_getobjs_count() {
     let w = valkyrie(5);
     let mut s = session(w.clone());
     let p = ask(s.command(Command::Throw, &[]));
@@ -153,9 +153,19 @@ fn throw_takes_the_count_prefix_and_a_count_of_one() {
     let p = ask(s.command(Command::Throw, &[Answer::ItemCount('e', 9)]));
     let only = "You only have 5 and can only throw one at a time.  What do you want to throw?";
     assert!(p.text.starts_with(only), "{}", p.text);
-    // A count of one throws one of the stack.
-    let answers = [Answer::ItemCount('e', 1), Answer::Direction(EAST)];
-    assert_steps(w, 0, Command::Throw, &answers, &[throw(Some(1))]);
+    // A count of one only splits one off (invent.c:2075-2084); shotlimit
+    // comes from the count prefix alone (dothrow.c:299), so it is never
+    // `Some(1)`. The engine cannot split the stack before `Throw` yet.
+    let mut s = session(w.clone());
+    match s.command(Command::Throw, &[Answer::ItemCount('e', 1)]) {
+        Reply::Refused { message } => assert_eq!(message, Messages::not_yet(Locale::En)),
+        other => panic!("expected the split's refusal, got {other:?}"),
+    }
+    assert_eq!(
+        s.world().arena.items[id(&w, 4)].quantity,
+        5,
+        "nothing thrown"
+    );
 }
 
 #[test]
@@ -334,6 +344,98 @@ fn fire_assist_wields_the_launcher_and_a_count_limits_the_volley() {
         dir: EAST,
     };
     assert_steps(w, 2, Command::Fire, &me, &[throw]);
+}
+
+/// A Barbarian orc with an orcish bow and 20 quivered orcish arrows: her
+/// race's bonus (dothrow.c:204-207) makes a volley of `rnd(2)`.
+fn orc_archer(seed: u64) -> (SimulationWorld, ItemId) {
+    let config = CharacterConfig {
+        name: "Hero".into(),
+        role: RoleId::Barbarian,
+        race: RaceId::Orc,
+        gender: Gender::Male,
+        alignment: Alignment::Chaotic,
+    };
+    let mut w = SimulationWorld::new_with_character(seed, config);
+    w.set_locale(Locale::En);
+    stack(&mut w, I::ORCISH_BOW, 1);
+    let arrows = stack(&mut w, I::ORCISH_ARROW, 20);
+    w.set_uquiver(Some(arrows));
+    (w, arrows)
+}
+
+#[test]
+fn a_count_prefix_limits_the_volley_after_fire_assist() {
+    // C dofire queues itself again after fire-assist's x and w
+    // (dothrow.c:569-577); rhack runs it without parse (cmd.c:3642), so its
+    // ok_to_throw reads the same command_count (dothrow.c:299), which caps
+    // the volley and says so (dothrow.c:236-247).
+    for seed in 1..=11 {
+        let (w, arrows) = orc_archer(seed);
+        assert!(w.fireassist(EAST).is_some(), "seed {seed}: bow wielded");
+        let mut s = session(w);
+        s.command(Command::Count(1), &[]);
+        let Reply::Done { messages, .. } = s.command(Command::Fire, &[Answer::Direction(EAST)])
+        else {
+            panic!("seed {seed}: expected Done");
+        };
+        let one = messages.iter().any(|m| m == "You shoot 1 orcish arrow.");
+        assert!(one, "seed {seed}: {messages:?}");
+        assert_eq!(s.world().arena.items[arrows].quantity, 19, "seed {seed}");
+    }
+}
+
+/// The lines `actions` print in turn on a copy of `w`, as C prints them
+/// before a prompt.
+fn said_by(w: &SimulationWorld, actions: &[ActionAst]) -> String {
+    let mut twin = w.clone();
+    let lines = actions
+        .iter()
+        .flat_map(|a| messages_for(&twin.step_player_action(a.clone()), Locale::En));
+    lines.map(|l| format!("{l}  ")).collect()
+}
+
+#[test]
+fn fire_readies_and_assists_before_it_asks_the_direction() {
+    // C dofire: doquiver_core("fire") readies the pick at once
+    // (dothrow.c:550); throw_obj's getdir cancel cancels the throw only
+    // (dothrow.c:98-101), so the quiver stays filled.
+    let w = valkyrie(5);
+    let dagger = id(&w, 4);
+    let ready = [ActionAst::Quiver(dagger)];
+    let mut s = session(w.clone());
+    let p = ask(s.command(Command::Fire, &[Answer::Item('e')]));
+    assert_eq!(p.id, "getdir:fire");
+    assert_eq!(p.text, format!("{}In what direction?", said_by(&w, &ready)));
+    assert_eq!(s.world().uquiver(), None, "an Ask changes nothing");
+    let cancel = [Answer::Item('e'), Answer::Cancel];
+    assert_steps(w.clone(), 0, Command::Fire, &cancel, &ready);
+    let mut s = session(w);
+    s.command(Command::Fire, &cancel);
+    assert_eq!(s.world().uquiver(), Some(dagger));
+    let p = ask(s.command(Command::Fire, &[]));
+    assert_eq!(p.id, "getdir:fire", "the next f fires the readied daggers");
+
+    // Fire-assist's x and w run first too (dothrow.c:572-577), and C prints
+    // their lines before the queued f asks; a cancel keeps them.
+    let mut w = valkyrie(0);
+    stack(&mut w, I::BOW, 1);
+    let arrows = stack(&mut w, I::ARROW, 10);
+    w.set_uquiver(Some(arrows));
+    let assist = [ActionAst::Swap, ActionAst::Wield(4)];
+    let p = ask(session(w.clone()).command(Command::Fire, &[]));
+    assert_eq!(
+        p.text,
+        format!("{}In what direction?", said_by(&w, &assist))
+    );
+    assert_steps(w.clone(), 0, Command::Fire, &[Answer::Cancel], &assist);
+
+    // A welded spear stops the swap; rhack clears the queue (wield.c:472-474
+    // returns ECMD_FAIL), so no direction is asked.
+    let spear = id(&w, 0);
+    w.arena.items[spear].buc = Buc::Cursed;
+    assert!(w.welded(Some(spear)));
+    assert_steps(w, 0, Command::Fire, &[], &[ActionAst::Swap]);
 }
 
 /// A Valkyrie with Str 10 and Con 10 (C `weight_cap` 550) carrying 700,

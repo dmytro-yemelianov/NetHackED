@@ -15,8 +15,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::commands::ZAP_ENERGY;
 use crate::count::repeats;
-use crate::filters::is_worn;
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
+use crate::naming::slot_suffix;
 use crate::observation::GameObservation;
 use crate::session::{observe_world, AgentSession};
 
@@ -408,7 +408,8 @@ pub(crate) fn ask_direction(
 }
 
 /// The inventory line after the letter, in C `objnam.c doname` order: BUC,
-/// signed enchantment, name, wielded or worn, unpaid cost.
+/// signed enchantment, name, wielded, `doname`'s worn phrase (a ring's
+/// hand), unpaid cost.
 fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
     let loc = w.locale;
     let mut line = String::new();
@@ -423,9 +424,7 @@ fn item_line(w: &SimulationWorld, id: ItemId, item: &ItemRecord) -> String {
     if w.uwep() == Some(id) {
         line.push_str(t("tui.in_hand", loc));
     }
-    if is_worn(w, id) {
-        line.push_str(Messages::being_worn(loc));
-    }
+    line.push_str(slot_suffix(w, id));
     if let Some(cost) = w.get_unpaid_cost(id) {
         line.push_str(&Messages::unpaid_cost(cost, loc));
     }

@@ -387,3 +387,53 @@ fn warning_digits_and_an_unseen_hero_on_the_screen() {
         .all(|c| c.kind != CellKind::Hero));
     let _ = GameEvent::TurnAdvanced { turn: 0 };
 }
+
+/// What an item prompt's `?` lists, by letter and name.
+fn offered(p: &Prompt) -> Vec<(char, String)> {
+    match &p.kind {
+        PromptKind::Item { candidates, .. } => candidates
+            .iter()
+            .map(|c| (c.letter, c.name.clone()))
+            .collect(),
+        other => panic!("expected an item prompt, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_worn_ring_is_named_by_its_hand() {
+    // objnam.c doname: RING_CLASS says the hand (1492-1499); " (being
+    // worn)" is for amulets, armor and worn tools only (1385-1396, 1428).
+    let mut w = valkyrie(&[I::RIN_SEARCHING, I::RIN_ADORNMENT]);
+    w.setworn(Some(id(&w, 4)), WornMask::W_RINGL);
+    let s = session(w);
+    let names: Vec<String> = s.inventory().into_iter().map(|c| c.name).collect();
+    assert_eq!(names[4], "ring of searching (on left hand)");
+    assert_eq!(names[2], "+3 small shield (being worn)");
+    assert_eq!(names[5], "ring of adornment");
+}
+
+#[test]
+fn remove_offers_the_worn_accessories_as_doremring_does() {
+    // doremring: no accessory and one armor piece still asks (do_wear.c:1883,
+    // Naccessories != 1); remove_ok downplays armor (do_wear.c:3424), so the
+    // prompt reads [*] and `?` lists it (invent.c:1969 altlets).
+    let w = valkyrie(&[I::RIN_SEARCHING, I::RIN_ADORNMENT]);
+    let mut s = session(w.clone());
+    let p = ask(s.command(Command::Remove, &[]));
+    assert_eq!(p.text, "What do you want to remove? [*]");
+    let shield = ('c', "+3 small shield (being worn)".to_string());
+    assert_eq!(offered(&p), [shield]);
+    // Two worn rings: only they are suggested, each by its hand.
+    let mut w = w;
+    w.setworn(Some(id(&w, 4)), WornMask::W_RINGL);
+    w.setworn(Some(id(&w, 5)), WornMask::W_RINGR);
+    let mut s = session(w);
+    let p = ask(s.command(Command::Remove, &[]));
+    assert_eq!(p.text, "What do you want to remove? [ef or ?*]");
+    let hand = |l, n: &str, h: &str| (l, format!("ring of {n} (on {h} hand)"));
+    let rings = [
+        hand('e', "searching", "left"),
+        hand('f', "adornment", "right"),
+    ];
+    assert_eq!(offered(&p), rings);
+}

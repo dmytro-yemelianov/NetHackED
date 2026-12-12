@@ -141,7 +141,7 @@ fn parse_level(s: &str) -> Result<SkillLevel, String> {
 
 impl AgentSession {
     /// A text action by name: `stage` (its JSON in `args.text`) here, every
-    /// other name through `parse_action` and one step.
+    /// other name through [`Self::parse_named`] and one step.
     pub fn step_named(
         &mut self,
         name: &str,
@@ -150,8 +150,20 @@ impl AgentSession {
         if name.trim().eq_ignore_ascii_case("stage") {
             return self.stage(args.text.as_deref().unwrap_or("{}"));
         }
-        let action = crate::commands::parse_action(name, args)?;
+        let action = self.parse_named(name, args)?;
         self.step(action)
+    }
+
+    /// `parse_action` with this session's inventory: `quiver` and
+    /// `quivercount` may name their item by carried index.
+    pub fn parse_named(
+        &self,
+        name: &str,
+        args: &crate::commands::ActionArgs,
+    ) -> Result<nethacked_sim::ActionAst, String> {
+        let carried = crate::getobj::carried_ids(self.world());
+        let args = crate::commands::m3::with_item_token(&carried, name, args)?;
+        crate::commands::parse_action(name, &args)
     }
 
     /// The `stage` text action: `json` is the argument above. Refused unless

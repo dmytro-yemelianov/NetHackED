@@ -1,7 +1,7 @@
 //! The weapon commands' prompts: `w` and `Q` with C's stack questions
 //! (wield.c `dowield`, `doquiver_core`), `t` with getobj's count (dothrow.c
 //! `dothrow`) and `f` with its empty-quiver question and fire-assist
-//! (dothrow.c `dofire`). What C checks after the prompts (the wielded
+//! (dothrow.c `dofire`), whose steps run before its direction prompt. What C checks after the prompts (the wielded
 //! weapon, a weld, worn armor, the split of a counted stack) the engine's
 //! step says.
 
@@ -17,6 +17,7 @@ use crate::command::{ask_direction, refuse, Answer, Plan, Prompt, PromptKind, Re
 use crate::filters::{self, is_worn, otyp, pair_of};
 use crate::getobj::{ask_item, carried_ids, Answers, ItemPick};
 use crate::naming::{is_ammo, obj_name};
+use crate::queue::{ahead, Ahead};
 use crate::session::AgentSession;
 
 /// C `invlet_basic`: the letters a split-off part can take.
@@ -126,8 +127,9 @@ impl AgentSession {
     }
 
     /// `t`: getobj with `throw_ok`, a count allowed, then the direction.
-    /// The count prefix is C's `shotlimit`; a count at the prompt throws
-    /// that many of the stack. The engine says `canletgo`'s and
+    /// The count prefix is C's `shotlimit` (`ok_to_throw` reads only
+    /// `command_count`); a count at the prompt only splits that many off
+    /// the stack (getobj's `splitobj`). The engine says `canletgo`'s and
     /// `throw_obj`'s lines, the hero's own spot among them.
     // C: dothrow.c dothrow
     pub(super) fn throw(&self, answers: &mut Answers) -> Arm {
@@ -135,12 +137,14 @@ impl AgentSession {
         if !ok_to_throw(w) {
             return Ok(Plan::Act(engine_refusal()));
         }
-        let (item, count) = match ask_item(self, "throw", &filters::THROW, answers)? {
-            ItemPick::Index(i) => (i, None),
-            ItemPick::Count(i, count) => (i, Some(count)),
+        let item = match ask_item(self, "throw", &filters::THROW, answers)? {
+            ItemPick::Index(i) => i,
+            // not modelled: getobj's splitobj of the counted part before
+            // throw_obj; the engine's `Throw` has no count (gap, task R)
+            ItemPick::Count(..) => return Err(refuse(Messages::not_yet(w.locale))),
             ItemPick::Hands => return Err(refuse("")),
         };
-        let shotlimit = count.or((self.prefix > 0).then_some(self.prefix));
+        let shotlimit = (self.prefix > 0).then_some(self.prefix);
         match ask_direction("throw", w.locale, answers)? {
             Some(dir) => Ok(Plan::Act(ActionAst::Throw {
                 item,
@@ -152,9 +156,11 @@ impl AgentSession {
     }
 
     /// `f`: throw the quivered item, or the wielded aklys. With nothing
-    /// quivered C says so and asks `doquiver_core("fire")`; fire-assist's
-    /// swap and wield run before the throw ([`Plan::Queue`]). The direction
-    /// is asked here, before them (C asks it when the queued `f` runs).
+    /// quivered C says so and runs `doquiver_core("fire")`, which readies
+    /// the pick at once; fire-assist then queues its swap and wield and `f`
+    /// again. All of them run before `throw_obj` asks the direction, so a
+    /// cancel there keeps them, and a step that fails asks nothing
+    /// ([`ahead`] runs them on a copy; [`Plan::Queue`] runs them).
     // C: dothrow.c dofire
     pub(super) fn fire(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
@@ -162,11 +168,13 @@ impl AgentSession {
         if !ok_to_throw(w) {
             return Ok(Plan::Act(engine_refusal()));
         }
+        let shotlimit = (self.prefix > 0).then_some(self.prefix);
         let uwep = w.uwep();
         let aklys = uwep.is_some_and(|u| otyp(w, u) == Some(K::AKLYS));
-        let quiver = w.uquiver();
+        // C skip_fireassist: the wielded aklys is thrown as is
+        let assist = fired(w).is_none_or(|id| uwep != Some(id));
         let mut steps = Vec::new();
-        if quiver.is_none() && !aklys {
+        if w.uquiver().is_none() && !aklys {
             let applied = uwep.is_some_and(|u| applies(w, u));
             if applied {
                 // not modelled: use_pole, use_whip (apply, M7)
@@ -183,17 +191,39 @@ impl AgentSession {
                 Err(plan) => return Ok(plan),
             }
         }
-        let Some(dir) = ask_direction("fire", loc, answers)? else {
-            return Err(refuse(""));
+        let Ahead { steps, lines, asks } = ahead(w, steps, assist);
+        if !asks {
+            // C rhack clears the queue: the queued `f` never runs
+            return Ok(Plan::Queue { steps, shotlimit });
+        }
+        let dir = match ask_direction("fire", loc, answers) {
+            Err(Reply::Ask(p)) => return Err(Reply::Ask(said_first(&lines, p))),
+            dir => dir?,
         };
-        // C throw_obj: the hero's own spot, when nothing is queued first
-        let thrown = steps.is_empty().then(|| fired(w)).flatten();
-        if thrown.is_some() && dir == Direction::None && w.fireassist(dir).is_none() {
+        let Some(dir) = dir else {
+            // C throw_obj's cancel: what ran before it stays
+            return match steps.is_empty() {
+                true => Err(refuse("")),
+                false => Ok(Plan::Queue { steps, shotlimit }),
+            };
+        };
+        // C throw_obj: the hero's own spot, when nothing ran first
+        if steps.is_empty() && dir == Direction::None {
             return Err(refuse(Messages::throw_at_yourself(loc)));
         }
+        let mut steps = steps;
         steps.push(ActionAst::Fire(dir));
-        let shotlimit = (self.prefix > 0).then_some(self.prefix);
         Ok(Plan::Queue { steps, shotlimit })
+    }
+}
+
+/// `p` after the lines C printed before it. They are not kept in the ring
+/// here: the steps that print them have not run yet.
+fn said_first(lines: &[String], p: Prompt) -> Prompt {
+    let said: String = lines.iter().map(|l| format!("{l}  ")).collect();
+    Prompt {
+        text: format!("{said}{}", p.text),
+        ..p
     }
 }
 
