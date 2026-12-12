@@ -1,0 +1,147 @@
+# scenario: f73-control-human
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 16
+# Co: 16
+# In: 9
+# Wi: 7
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: f73-zombify.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 18
+# end-Dx: 16
+# end-Co: 16
+# end-In: 9
+# end-Wi: 7
+# end-Ch: 9
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 31
+# end-luck: 0
+# end-encumbrance: Stressed
+cmd key ^W
+ask For what do you wish?
+cmd line human corpse
+rng rn2(1)=0 @rnd_otyp_by_namedesc objnam.c:3522
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=3 @rndmonst_adj makemon.c:1716
+rng rn2(16)=3 @rndmonst_adj makemon.c:1716
+rng rn2(21)=11 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @readobjnam objnam.c:5163
+rng rnz(10)=6 @start_corpse_timeout mkobj.c:1413
+msg e - a human corpse.
+msg You rebalance your load.  Movement is difficult.
+rng rn2(100)=13 @makewish zap.c:6421
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line f73-zombify-dump.lua
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe tmr pack o_id=73 quan=1 corpsenm=260 zombify-mon=0 rot-corpse=247 revive-mon=0 now=1
+probe tmr end
+cmd key 1
+cmd key 5
+msg Count: 15
+cmd key s
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=56 @moveloop_core allmain.c:360
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=16 @moveloop_core allmain.c:360
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=17 @moveloop_core allmain.c:360
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=62 @moveloop_core allmain.c:360
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=3 @moveloop_core allmain.c:360
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=60 @moveloop_core allmain.c:360
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=40 @moveloop_core allmain.c:360
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=24 @moveloop_core allmain.c:360
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(88)=20 @moveloop_core allmain.c:360
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=16 @moveloop_core allmain.c:360
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=57 @moveloop_core allmain.c:360
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=76 @moveloop_core allmain.c:360
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=26 @moveloop_core allmain.c:360
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=28 @moveloop_core allmain.c:360
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=6 @moveloop_core allmain.c:360
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=85 @moveloop_core allmain.c:360
+rng rn2(31)=13 @moveloop_core allmain.c:415
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=33 @moveloop_core allmain.c:360
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=72 @moveloop_core allmain.c:360
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(88)=65 @moveloop_core allmain.c:360
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=77 @moveloop_core allmain.c:360
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=83 @moveloop_core allmain.c:360
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=39 @moveloop_core allmain.c:360
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=7 @moveloop_core allmain.c:360
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=31 @moveloop_core allmain.c:360
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=60 @moveloop_core allmain.c:360
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=20 @moveloop_core allmain.c:360
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=56 @moveloop_core allmain.c:360
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=77 @moveloop_core allmain.c:360
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(88)=9 @moveloop_core allmain.c:360
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=23 @moveloop_core allmain.c:360
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line f73-zombify-dump.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+probe tmr pack o_id=73 quan=1 corpsenm=260 zombify-mon=0 rot-corpse=247 revive-mon=0 now=31
+probe tmr end

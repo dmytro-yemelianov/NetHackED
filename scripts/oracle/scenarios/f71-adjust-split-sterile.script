@@ -1,0 +1,17 @@
+; f71-adjust-split-sterile: control for f71-adjust-split: the same eggs with their hatch timer stopped, so that merged() can put the split part back.
+; Evidence for F71.
+@lua f71-adjust-sterile
+@timeout 60
+setup
+probe
+run f71-adjust-dump
+log on
+run f71-adjust-dump
+key #
+ext adjust
+yn 2
+key a
+yn b
+run f71-adjust-dump
+log off
+probe
