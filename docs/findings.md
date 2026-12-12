@@ -72,7 +72,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | open |
 | F31 | polyself.c:64-108 `set_uasmon` | sim/src/props.rs | A polymorphed form's FROMFORM property bits are not written | port | later M7 (roadmap: polymorph) |
 | F32 | artifact.c `set_artifact_intrinsic` | sim/src/props.rs:355 | Half physical damage scans carried artifacts instead of the stored W_ART bit | port | later M7 |
-| F33 | potion.c `speed_up` | sim/src/actions/items.rs:320 | Potion of speed is a stub that writes a lasting FROMOUTSIDE speed | port | later M4 |
+| F33 | potion.c `speed_up` | sim/src/actions/items.rs:320 | Potion of speed is a stub that writes a lasting FROMOUTSIDE speed | port | fixed (2de8ae2) |
 | F34 | timeout.c:623-640 | sim/src/props.rs:235; sim/src/helpless.rs `tick_timeouts` | Blinded, confusion, stun and hallucination timers expire in the afflictions code, before the property timers; C runs them in one loop | port | open |
 | F35 | display.h `tp_sensemon` | sim/src/world.rs:1200; core/src/lighting.rs:97 | `compute_perception` reads Blind_telepat while the core ignores blindness | port | open |
 | F36 | uhitm.c `mhitm_ad_plys` | sim/src/ad_effects.rs:281 | Free action is not checked against a paralysing attack | port | fixed d90ee76 |
@@ -95,7 +95,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F53 | wield.c:129-134, 380, 756 `gu.unweapon` "bashing" line | sim/src/wield.rs:91, 193, 286; wield/tool.rs:17 | No "You begin bashing monsters with ..." line; needs a hero flag | port | open |
 | F54 | uhitm.c `u.udaminc`, dothrow.c:2036 `u.uhitinc` (rings of increase damage and accuracy) | sim/src/uhitm.rs:260; throw/thit.rs:42 | Melee and thrown hits ignore the two ring bonuses; S4 adds the fields, the reads are in the weapons lane | port | fixed f88dd81 (kick, digging, chewing and uhitm.c:4010, :5714 readers land with their clusters) |
 | F55 | dothrow.c:23, 115, 2656 `throw_gold` | sim/src/throw/volley.rs:28 | Throwing gold is not modelled | port | later M5 |
-| F56 | o_init.c:483 `makeknown` -> `exercise(A_WIS, TRUE)` | sim/src/wear/amulet.rs:59, wear/ring.rs:158 | No discoveries yet, so the Wisdom exercise draw is skipped; the ring and amulet replays drop it | port | later M4 |
+| F56 | o_init.c:483 `makeknown` -> `exercise(A_WIS, TRUE)` | sim/src/wear/amulet.rs:59, wear/ring.rs:158 | No discoveries yet, so the Wisdom exercise draw is skipped; the ring and amulet replays drop it | port | fixed (2de8ae2) |
 | F57 | polyself.c:284 `change_sex` | sim/src/experience.rs:35-38 `hero_female` | A Valkyrie is always female in the engine, so the amulet of change cannot make her male | port | open |
 
 ## Tools and generated data
@@ -148,7 +148,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A23 | - | web/play/cursor.js:11 | With the hero hidden the browser cursor starts at (1,1) | api | fixed (1fe2aae: getpos starts on the engine hero when the hero is hidden) |
 | A24 | - | wasm `step('wish')` | Needs a carried wand of wishing, so frontends cannot stage items without a scratch save | tool | fixed a976e38 (dev-only `stage`; GraphQL lacks it) |
 | A25 | cmd.c count echo "Count: %d"; wintty.c menu page footer | web/play/strings.js | The browser holds the "Count: N" and "(n of m)" texts itself (en, uk); they belong in the engine or i18n behind a wasm export | api | later M4 |
-| F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | later M4 |
+| F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | fixed (b5b9f55) |
 | F59 | do_wear.c:2302-2315 (`select_off` weld check reads `uwep->bknown`), wield.c:209 | crates/nethacked-sim/src/wear/on.rs:227 | Taking off gloves under a welded weapon cannot report whether the hero already knew the weapon was cursed, because `bknown` is not modelled (review sim-3) | port | later M4 (X2: `ObjState.bknown` and `set_bknown` exist since X1) |
 | F60 | do_wear.c:896-904, 918-926 (gold dragon scales light), artifact.c artifact_light | crates/nethacked-sim/src/wear/body.rs:81, :91 | Gold dragon scales and scale mail give no light: the engine lights only from carried lamps (world.rs, objects-dungeon.md "Light sources" 🟡), with no worn or floor light source (review sim-6) Same gap: `maybe_adjust_light` (mkobj.c:1704, called by `bless`, `curse` and the others in mkobj.c) is in no task. | port | open (no roadmap milestone names light sources) |
 | F61 | trap.c:3026 dotrap "You fly over a trap." | crates/nethacked-sim/src/actions/hero_step.rs:178 | A flying hero passes a seen trap silently; C prints the line (trap code lives in nethacked-core) | port | later M6 (traps) |
