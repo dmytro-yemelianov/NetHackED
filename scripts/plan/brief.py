@@ -264,6 +264,9 @@ def main():
       "After any merge, run `scripts/regen-generated.sh`. No command may run longer than five minutes in the foreground.")
     w("- Stop only what you started, by its task id (TaskStop) or its PID. Never `pkill`, `killall` or a kill by name or pattern: "
       "other lanes and other projects run the same commands on this machine.")
+    w("- A waiting loop ends by a PID or by a file that your own command writes, never by `pgrep -f cargo`: the other lanes keep such a loop alive forever.")
+    w("- `ls` is an alias of a program that can hang here: call `/bin/ls`. `NetHack-5.0.0` is a symlink to the one real C tree: never write through it, and copy it only with `cp -RL`.")
+    w(f"- Scratch files go to a folder of your own, `<scratchpad>/{joined.lower()}/`: every agent of this session shares the scratchpad, and two lost a log to another's file of the same name.")
     w("- Commit in the worktree; do not push. Do not touch `docs/status.md`, the parity tables, `docs/findings.md` or the hub.")
     w("- Commit subjects start with `feat:`, `fix:`, `split:`, `test:` or `docs:` and end with:")
     w("```")
