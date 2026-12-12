@@ -102,7 +102,8 @@ impl SimulationWorld {
     // C: part of `query_objlist` (pickup.c)
     fn unidentified_rows(&mut self) -> Vec<QuestionRow> {
         // not modelled: the sortloot option (ROGUE-like orders, M8)
-        let pack = self.unidentified_pack();
+        let mut pack = self.unidentified_pack();
+        self.sort_by_invlet(&mut pack);
         let classes = DEF_INV_ORDER.iter().copied();
         let sorted: Vec<ItemId> = classes
             .flat_map(|class| {

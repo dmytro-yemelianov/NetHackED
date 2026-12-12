@@ -379,10 +379,9 @@ fn an_altar_shows_the_curse_state_and_names_follow() {
         _ => None,
     });
     let names = list.skip_while(|l| l != "Things that are here:").skip(1);
-    // not modelled: C's order of a pile, the last one dropped on top; the
-    // engine's is the arena's
-    let pile = [blindfold, gold, pot, bolts, spear, arrows, dagger];
-    assert_eq!(w.arena.items_at_floor(w.hero_coord()).len(), pile.len());
+    let pile = w.arena.items_at_floor(w.hero_coord());
+    // C: mkobj.c place_object, the last one dropped on top
+    assert_eq!(pile, [blindfold, gold, pot, bolts, spear, arrows, dagger]);
     let shown: Vec<_> = pile.iter().map(|id| w.doname(*id)).collect();
     assert_eq!(shown, names.collect::<Vec<_>>());
 }

@@ -1,7 +1,7 @@
 //! The hero's property effects at C's call sites (M3 S5): the regeneration
 //! and hunger terms the turn loop reads, the sleepy timeout, searching,
-//! teleportitis ([`tele`]), and what telepathy and warning let the hero
-//! sense.
+//! teleportitis ([`tele`]), and which monsters the hero sees, senses or is
+//! warned of.
 
 use nethacked_arena::{ActorRecord, ItemId};
 use nethacked_data::item_init::ItemInitProfile;
@@ -165,6 +165,20 @@ impl SimulationWorld {
         if self.searching() && !self.hero_helpless() {
             self.dosearch0(true, events);
         }
+    }
+
+    /// C `canseemon(mon)`: the hero sees the monster with her eyes; what she
+    /// senses does not count. Not modelled: infravision (M6); a long worm's
+    /// tail, an invisible or a hidden monster (M5).
+    // C: display.h _canseemon
+    pub(crate) fn canseemon(&self, mon: &ActorRecord) -> bool {
+        self.compute_perception().0.contains(&mon.coord)
+    }
+
+    /// C `canspotmon(mon)`: the hero sees the monster or senses it.
+    // C: display.h canspotmon
+    pub(crate) fn canspotmon(&self, mon: &ActorRecord) -> bool {
+        self.canseemon(mon) || self.sensemon(mon)
     }
 
     /// C `sensemon(mon)`: monster detection, or telepathy. Not modelled:
