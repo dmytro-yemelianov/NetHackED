@@ -274,10 +274,9 @@ mod tests {
             assert!(r["reply"].get("Done").is_some(), "{kind}: {r}");
             let r = s.step("answer", Some(text.into()));
             assert!(!r.contains("\"error\""), "{kind}: {r}");
-            assert!(
-                r.contains("Staged?"),
-                "{kind}: the observation carries the question"
-            );
+            // the observation carries the question; the wish is granted (Q2)
+            assert_eq!(r.contains("Staged?"), kind != "wish", "{kind}: {r}");
+            assert_eq!(s.pending_question_json() == "null", kind == "wish");
         }
     }
 
