@@ -101,3 +101,4 @@ jobs:
       - run: python3 scripts/tests/test_code_shape.py
       - run: python3 scripts/tests/test_hooks.py
       - run: python3 scripts/tests/test_find_data_copies.py
+      - run: python3 scripts/tests/test_clean_targets.py
