@@ -56,8 +56,11 @@ impl Drop for TerminalGuard {
     }
 }
 
+use std::io::Write as _;
+
 fn fail(msg: impl std::fmt::Display) -> ! {
-    eprintln!("{msg}");
+    // After a hangup stderr can be the terminal that is gone: eprintln! would panic (101).
+    let _ = writeln!(std::io::stderr(), "{msg}");
     std::process::exit(1);
 }
 

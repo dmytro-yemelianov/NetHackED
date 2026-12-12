@@ -363,20 +363,42 @@ fn show_choices(stdout: &mut Stdout, app: &App, prompt: &Prompt, all: bool) -> i
     Ok(())
 }
 
-/// A line editor on the top line: Enter returns the text, Esc cancels.
-fn read_line(stdout: &mut Stdout, app: &App, prompt: &str) -> io::Result<Option<String>> {
-    let mut text = String::new();
-    loop {
-        draw(stdout, app, &format!("{prompt} {text}_"))?;
-        let key = read_key(stdout)?;
+/// The text of a line editor and what one key does to it.
+#[derive(Default)]
+struct LineEdit {
+    text: String,
+}
+
+enum LineStep {
+    Continue,
+    /// Enter gives the text, an Esc on an empty line gives `None`.
+    Done(Option<String>),
+}
+
+impl LineEdit {
+    fn key(&mut self, key: KeyEvent) -> LineStep {
         match key.code {
-            KeyCode::Esc => return Ok(None),
-            KeyCode::Enter => return Ok(Some(text)),
+            // C: getline.c hooked_tty_getlin: ESC with text empties the line and asks on.
+            KeyCode::Esc if self.text.is_empty() => return LineStep::Done(None),
+            KeyCode::Esc => self.text.clear(),
+            KeyCode::Enter => return LineStep::Done(Some(std::mem::take(&mut self.text))),
             KeyCode::Backspace => {
-                text.pop();
+                self.text.pop();
             }
-            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => text.push(c),
+            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => self.text.push(c),
             _ => {}
+        }
+        LineStep::Continue
+    }
+}
+
+/// A line editor on the top line: Enter returns the text, Esc empties it, Esc on an empty line cancels.
+fn read_line(stdout: &mut Stdout, app: &App, prompt: &str) -> io::Result<Option<String>> {
+    let mut line = LineEdit::default();
+    loop {
+        draw(stdout, app, &format!("{prompt} {}_", line.text))?;
+        if let LineStep::Done(text) = line.key(read_key(stdout)?) {
+            return Ok(text);
         }
     }
 }
