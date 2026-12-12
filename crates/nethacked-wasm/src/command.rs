@@ -242,7 +242,7 @@ mod tests {
             let arg = match *name {
                 "drop_count" => "0 1",
                 "pickup_some" => "0:1",
-                "adjust" => "a b",
+                "adjust" => "a b 2",
                 "call_floor" => "odd",
                 _ => "0 odd",
             };

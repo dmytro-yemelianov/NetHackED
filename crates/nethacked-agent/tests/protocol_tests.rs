@@ -173,6 +173,13 @@ fn mcp_step_enum_matches_accepted_actions() {
             "quiver" => json!({"index": 1}),
             "throw" | "fire" => json!({"direction": "east"}),
             "enhance" => json!({"text": "dagger"}),
+            // M4's text actions (`commands/m4.rs`)
+            "drop_count" => json!({"index": 0, "text": "1"}),
+            "pickup_some" => json!({"text": "0:1"}),
+            "call_type" | "name_item" => json!({"index": 0, "text": "odd"}),
+            "call_floor" => json!({"text": "odd"}),
+            "rename_discovery" => json!({"text": "7 odd"}),
+            "adjust" => json!({"text": "a b"}),
             _ => json!({}),
         };
         args["action"] = json!(a);

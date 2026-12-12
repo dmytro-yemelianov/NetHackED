@@ -8,11 +8,13 @@
 //! - `pickup_some`: `index:count` picks (count 0 or absent: all of the
 //!   pile's object), e.g. `0:2 3`;
 //! - `call_type`, `name_item`: the name, the rest of `text`; empty clears;
-//! - `call_floor`: the name, all of `text`;
+//! - `call_floor`: the name, all of `text`; the map square is `x`/`y` (or
+//!   `target_x`/`target_y`), none: the square under the hero;
 //! - `rename_discovery`: the `objects[]` index, then the name;
-//! - `adjust`: the letters `from` and `to`, `"a b"` or `"ab"`.
+//! - `adjust`: the letters `from` and `to`, `"a b"` or `"ab"`, then an
+//!   optional count of the stack to split off: `"a b 2"`.
 
-use nethacked_sim::ActionAst;
+use nethacked_sim::{ActionAst, Coord};
 
 use super::m3::parse_m3_action;
 use super::ActionArgs;
@@ -54,7 +56,13 @@ pub(super) fn parse_m4_action(n: &str, name: &str, args: &ActionArgs) -> Result<
             }
         }
         // C: do_name.c namefloorobj
-        "call_floor" => ActionAst::CallFloor { name: text.into() },
+        "call_floor" => ActionAst::CallFloor {
+            name: text.into(),
+            at: match args.target {
+                Some((x, y)) => Some(Coord::new(x, y).ok_or("call_floor: target off the map")?),
+                None => None,
+            },
+        },
         // C: o_init.c rename_disco
         "rename_discovery" => {
             let (obj, name) = index_then(n, args, text)?;
@@ -66,9 +74,15 @@ pub(super) fn parse_m4_action(n: &str, name: &str, args: &ActionArgs) -> Result<
         }
         // C: invent.c doorganize
         "adjust" => {
-            let mut letters = text.chars().filter(|c| !c.is_whitespace());
+            let (letters, count) = match text.trim().rsplit_once(char::is_whitespace) {
+                Some((l, w)) if w.chars().all(|c| c.is_ascii_digit()) && !l.trim().is_empty() => {
+                    (l, Some(self::count(n, Some(w))?))
+                }
+                _ => (text, None),
+            };
+            let mut letters = letters.chars().filter(|c| !c.is_whitespace());
             match (letters.next(), letters.next(), letters.next()) {
-                (Some(from), Some(to), None) => ActionAst::Adjust { from, to },
+                (Some(from), Some(to), None) => ActionAst::Adjust { from, to, count },
                 _ => return Err("adjust requires two inventory letters".into()),
             }
         }

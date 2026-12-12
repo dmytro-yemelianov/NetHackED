@@ -14,7 +14,7 @@ use nethacked_agent::{
     command_for_key, command_for_name, default_keymap, ActionArgs, AgentSession, Command, Reply,
 };
 use nethacked_i18n::Messages;
-use nethacked_sim::{ActionAst, GameEvent};
+use nethacked_sim::{ActionAst, Coord, GameEvent};
 use nethacked_types::Locale;
 use serde_json::json;
 
@@ -85,7 +85,10 @@ fn cases() -> Vec<(&'static str, ActionArgs, ActionAst)> {
         (
             "call_floor",
             args(None, "odd"),
-            ActionAst::CallFloor { name: s("odd") },
+            ActionAst::CallFloor {
+                name: s("odd"),
+                at: None,
+            },
         ),
         (
             "rename_discovery",
@@ -98,12 +101,20 @@ fn cases() -> Vec<(&'static str, ActionArgs, ActionAst)> {
         (
             "adjust",
             args(None, "a b"),
-            ActionAst::Adjust { from: 'a', to: 'b' },
+            ActionAst::Adjust {
+                from: 'a',
+                to: 'b',
+                count: None,
+            },
         ),
         (
             "adjust",
             args(None, "ab"),
-            ActionAst::Adjust { from: 'a', to: 'b' },
+            ActionAst::Adjust {
+                from: 'a',
+                to: 'b',
+                count: None,
+            },
         ),
     ]
 }
@@ -118,6 +129,48 @@ fn each_text_name_reaches_its_action() {
         assert!(cases().iter().any(|(c, ..)| c == n), "{n} has no case");
     }
     assert!(s.parse_named("adjust", &args(None, "a")).is_err());
+    // the optional wire fields: a split count and a map square
+    assert_eq!(
+        s.parse_named("adjust", &args(None, "a b 2")).unwrap(),
+        ActionAst::Adjust {
+            from: 'a',
+            to: 'b',
+            count: Some(2)
+        }
+    );
+    assert!(s.parse_named("adjust", &args(None, "a b 0")).is_err());
+    let mut at = args(None, "odd");
+    at.target = Some((14, 5));
+    assert_eq!(
+        s.parse_named("call_floor", &at).unwrap(),
+        ActionAst::CallFloor {
+            name: "odd".into(),
+            at: Coord::new(14, 5)
+        }
+    );
+    // both stay off the wire when absent
+    let none = serde_json::to_string(&ActionAst::CallFloor {
+        name: "x".into(),
+        at: None,
+    })
+    .unwrap();
+    assert!(!none.contains("at"), "{none}");
+    let none = serde_json::to_string(&ActionAst::Adjust {
+        from: 'a',
+        to: 'b',
+        count: None,
+    })
+    .unwrap();
+    assert!(!none.contains("count"), "{none}");
+    let old: ActionAst = serde_json::from_str(r#"{"Adjust":{"from":"a","to":"b"}}"#).unwrap();
+    assert_eq!(
+        old,
+        ActionAst::Adjust {
+            from: 'a',
+            to: 'b',
+            count: None
+        }
+    );
     assert!(s.parse_named("drop_count", &args(Some(0), "0")).is_err());
 }
 
