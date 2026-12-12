@@ -69,7 +69,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F27 | objects.h `oc_bimanual` | data (generated items) | The two-hander flag is not carried; needed by the shield-with-two-hander rule and K2's two-handed Str rule | port | fixed d90ee76 (`ItemDef::bimanual`) |
 | F28 | u_init.c Barbarian kits | data/roles.rs `starting_skills` | Reads only the first of the Barbarian's two kits | port | fixed 3231c5e (`skill_init` over the real pack) |
 | F29 | u_init.c spellbooks | sim/src/u_init.rs | Kit spellbooks whose spell the engine lacks (stone to flesh, protection, confuse monster) teach nothing | port | later M7 (roadmap: spells) |
-| F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | open |
+| F30 | objects.toml names | crates/nethacked-i18n | No Ukrainian names for the new kit items, starting with "spear" | port | later M4 (Y1) |
 | F31 | polyself.c:64-108 `set_uasmon` | sim/src/props.rs | A polymorphed form's FROMFORM property bits are not written | port | later M7 (roadmap: polymorph) |
 | F32 | artifact.c `set_artifact_intrinsic` | sim/src/props.rs:355 | Half physical damage scans carried artifacts instead of the stored W_ART bit | port | later M7 |
 | F33 | potion.c `speed_up` | sim/src/actions/items.rs:320 | Potion of speed is a stub that writes a lasting FROMOUTSIDE speed | port | fixed (2de8ae2) |
@@ -78,10 +78,10 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F36 | uhitm.c `mhitm_ad_plys` | sim/src/ad_effects.rs:281 | Free action is not checked against a paralysing attack | port | fixed d90ee76 |
 | F37 | role.c race abilities | data/src/roles.rs:181 `RaceSpec` | The elf's see-invisible entry no longer reaches the hero (dead data since S1) | port | open |
 | F38 | youprop.h form predicates | sim/src/props.rs | No eyeless form, no Deaf from `u.uroleplay`, no Wwalking on the Plane of Water, no form-based Amphibious, Breathless, Swimming | port | later M7 (roadmap: polymorph) |
-| F39 | objclass.h:100 `oc_hitbon`, :82 `oc_material` | data `ItemDef`; sim/src/weapon.rs:158, :207, :315 | To-hit bonus, silver and leather-against-thick-hide terms of `hitval`/`dmgval` are skipped: the item data lacks the fields (already in objects.toml) | port | fields d90ee76; use in K2 |
-| F40 | attrib.c `adjabil` (weapon slots) | sim/src/experience.rs:280 | The lines `adjust_weapon_slots` returns are dropped on a level change | port | slice S3 |
-| F41 | worn.c:282 `wearslot` | sim/src/worn.rs | Not ported; wear and put-on need it | port | slice S3 |
-| F42 | do_wear.c `select_off` and worn checks | sim/src/actions/equipment.rs:178 `selected_suit_is_worn` | Looks only at the suit and the amulet | port | slice S3 |
+| F39 | objclass.h:100 `oc_hitbon`, :82 `oc_material` | data `ItemDef`; sim/src/weapon.rs:158, :207, :315 | To-hit bonus, silver and leather-against-thick-hide terms of `hitval`/`dmgval` are skipped: the item data lacks the fields (already in objects.toml) | port | fixed cf7dedf (`hitval`, `dmgval`) |
+| F40 | attrib.c `adjabil` (weapon slots) | sim/src/experience.rs:280 | The lines `adjust_weapon_slots` returns are dropped on a level change | port | fixed 2adc7b4 |
+| F41 | worn.c:282 `wearslot` | sim/src/worn.rs | Not ported; wear and put-on need it | port | fixed 2adc7b4 (`worn/slot.rs`) |
+| F42 | do_wear.c `select_off` and worn checks | sim/src/actions/equipment.rs:178 `selected_suit_is_worn` | Looks only at the suit and the amulet | port | fixed 2adc7b4 (`selected_suit_is_worn` reads every armor and accessory slot) |
 | F43 | mhitu.c:1985 `doseduce`, :2309 `mayberem` | sim/src/world.rs:1418 | An old approximation stands in | port | later M5 |
 | F44 | mhitu.c:1233 `permdmg` | sim/src/ad_effects/deth.rs:43 | Death's touch does not drain max HP permanently | port | later M5 |
 | F45 | do_wear.c:2502 `uspellprot` | sim/src/progress.rs:81; worn/ac.rs:63 | Spell protection stays 0 | port | later M7 (roadmap: spells) |
@@ -149,7 +149,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | A24 | - | wasm `step('wish')` | Needs a carried wand of wishing, so frontends cannot stage items without a scratch save | tool | fixed a976e38 (dev-only `stage`; GraphQL lacks it) |
 | A25 | cmd.c count echo "Count: %d"; wintty.c menu page footer | web/play/strings.js | The browser holds the "Count: N" and "(n of m)" texts itself (en, uk); they belong in the engine or i18n behind a wasm export | api | later M4 |
 | F58 | objnam.c `xname` "pair of" | i18n item names | Gloves and boots lack C's "pair of" | port | fixed (b5b9f55) |
-| F59 | do_wear.c:2302-2315 (`select_off` weld check reads `uwep->bknown`), wield.c:209 | crates/nethacked-sim/src/wear/on.rs:227 | Taking off gloves under a welded weapon cannot report whether the hero already knew the weapon was cursed, because `bknown` is not modelled (review sim-3) | port | later M4 (X2: `ObjState.bknown` and `set_bknown` exist since X1) |
+| F59 | do_wear.c:2302-2315 (`select_off` weld check reads `uwep->bknown`), wield.c:209 | crates/nethacked-sim/src/wear/on.rs:227 | Taking off gloves under a welded weapon cannot report whether the hero already knew the weapon was cursed, because `bknown` is not modelled (review sim-3) | port | later M4 (X2) |
 | F60 | do_wear.c:896-904, 918-926 (gold dragon scales light), artifact.c artifact_light | crates/nethacked-sim/src/wear/body.rs:81, :91 | Gold dragon scales and scale mail give no light: the engine lights only from carried lamps (world.rs, objects-dungeon.md "Light sources" 🟡), with no worn or floor light source (review sim-6) Same gap: `maybe_adjust_light` (mkobj.c:1704, called by `bless`, `curse` and the others in mkobj.c) is in no task. | port | open (no roadmap milestone names light sources) |
 | F61 | trap.c:3026 dotrap "You fly over a trap." | crates/nethacked-sim/src/actions/hero_step.rs:178 | A flying hero passes a seen trap silently; C prints the line (trap code lives in nethacked-core) | port | later M6 (traps) |
 | F62 | attrib.c:764 vary_init_attr, u_init.c:929 u_init_carry_attr_boost (called at u_init.c:1391, :1392) | crates/nethacked-sim/src/progress.rs, experience.rs | The engine rolls the starting attributes but not C's small variation (one `rn2(20)` for each attribute, then `rn2(7) - 2`) and does not raise strength or constitution of a hero whose kit is too heavy. The end of every startup trace holds these draws (Mkobj report, gap 2) | port | later M7 (call cluster M7-35) |
