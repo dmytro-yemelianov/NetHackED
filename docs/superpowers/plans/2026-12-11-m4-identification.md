@@ -132,6 +132,7 @@ One agent runs a batch: two or three tasks in a row, a commit after each. Sizes 
 | 3 | Frontends | `terminal`, `browser` | T1 · W1 | – | Sonnet | after A1 and A3 |
 | 3 | Hangup | `terminal` | T21 | – | Sonnet | after T1 (finding F76) |
 | 3 | Cleanup | `sim` | Z1 → T19 | – | Sonnet | after gate 2 and D3's merge |
+| 3 | Names | `tools` | T22 | – | Sonnet | after T19's merge (finding F80) |
 | – | Guards | `tools` | T16 → T17 → T18 | – | Sonnet | now; T18 before gate 2 |
 
 - **Totals:** wave 1 is 4,898 C lines, wave 2 is 5,309, wave 3 is 1,035; M4 is about 11,240 (M3: 11,164).
@@ -1035,6 +1036,19 @@ For every task below:
 - [ ] A failed save says why on stderr and ends with a code other than 0.
 - [ ] The idle client uses no CPU that can be measured: no short polling loop.
 - [ ] Tests drive the real binary in a pseudo terminal (a start: `~/.cache/nethacked-m4/reports/F76-hup.py`): the window closes with SIGHUP at its default and ignored, on the map, in a menu, inside the wish's line, in character creation; each ends within two seconds, and the next start restores the game at the same turn. They run in `cargo test` and are skipped only where there is no pseudo terminal.
+
+### Task T22: No rule goes by a name (Sonnet, lane `tools`, after T19)
+
+**Files:** a new `scripts/find-name-tests.py` with its test and `scripts/name-tests-allowed.txt`; `scripts/check-all.sh`; in `crates/nethacked-{core,data,arena,sim,agent}/src` the lines it finds.
+
+**Why:** finding F80. T17 looked for copies of C's tables and constants; code that decides by a name (`item.name.contains("acid")`, `a.name == "shopkeeper"`) is the same kind of copy, and it is wrong as soon as two names share a word.
+
+- [ ] The script lists each place where a branch depends on the text of an object's, a monster's, an artifact's or a role's name: `contains`, `starts_with`, `ends_with`, `==`, `eq_ignore_ascii_case`, `match` on `name.as_str()` or on a lower-cased copy of it, and a list of words used with `any`. Tests, `owner_persistence/` and text that a player or a client typed (the wish, search, commands) are not findings. `--check` fails on a line that the allow list does not name.
+- [ ] A test of the script has one case of each form and one of each exception.
+- [ ] Each finding is replaced by what C asks at that place: the type (`ItemKindId`), the species (`MonsterSpeciesId`), a flag of `permonst` or `objclass`, the role's id. Read C's line first and cite it. What the name test got wrong gets a test and a line in the report.
+- [ ] Objects and monsters of a rule pack have no C id: read docs/ and the packs' tests for what a name gives them today. If a pack needs it, it stays in one function, with that reason.
+- [ ] Code that a later milestone replaces whole (shops and priests M5, the quest M6) may stay, with its milestone in the allow list. Nothing else may.
+- [ ] `--check` is a step of `check-all.sh`. If goldens move, prove each cause.
 
 ### Task A5: The purse and the far look in the commands (Opus, lane `agent`, after the repairs of GR2)
 

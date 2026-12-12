@@ -144,3 +144,26 @@ fn alternate_monster_names_are_cs() {
     assert_eq!(find("incubi").gender, GenderHint::Male);
     assert_eq!(ALT_NAMES.last().unwrap().name, "erinyes");
 }
+
+#[test]
+fn undead_and_demons_are_cs_flags() {
+    // mondata.h is_undead, is_demon: the flag decides, never the name
+    let rules = nethacked_data::Ruleset::vanilla();
+    let of = |name: &str| rules.monsters.iter().find(|m| m.name == name).unwrap();
+    for name in [
+        "kobold zombie",
+        "human mummy",
+        "arch-lich",
+        "vampire lord",
+        "ghoul",
+        "ghost",
+    ] {
+        assert!(of(name).is_undead() && !of(name).is_demon(), "{name}");
+    }
+    for name in ["balrog", "Orcus", "marilith", "ice devil", "incubus"] {
+        assert!(of(name).is_demon() && !of(name).is_undead(), "{name}");
+    }
+    for name in ["human", "jackal", "priest", "ki-rin"] {
+        assert!(!of(name).is_demon_or_undead(), "{name}");
+    }
+}

@@ -79,7 +79,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | T17 | tools | Sonnet | done | a9be33a | `find-data-copies.py`: 21 hand-written copies, none false; Z1 cleans, then a step of check-all |
 | T18 | tools | Sonnet | done | ff0b131 | `clean_targets.py`: deletes the build directory of a merged, clean, idle lane |
 | T19 | sim | Sonnet | running |  | `question.rs` and `actions/mod.rs` by family; after Z1 |
-| GR3-a | stacks | Opus | running |  | batch Repair; GR3-4 to 7 |
+| GR3-a | stacks | Opus | done | b03b80b | batch Repair; GR3-4 to 7; `currency`, the kill lines of `xkilled` |
 | Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
 | V | orchestrator |  | todo |  | release v0.7.0 |

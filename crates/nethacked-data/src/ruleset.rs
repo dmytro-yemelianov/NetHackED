@@ -164,20 +164,19 @@ impl MonsterDef {
 }
 
 impl MonsterDef {
-    /// Returns whether this monster is an undead species (skeleton, vampire, lich, master lich, ghost, zombie).
+    /// C `is_undead(ptr)`: `M2_UNDEAD`.
+    // C: mondata.h is_undead
     pub fn is_undead(&self) -> bool {
-        matches!(
-            self.name.to_lowercase().as_str(),
-            "skeleton" | "vampire" | "lich" | "master lich" | "ghost" | "zombie"
-        )
+        self.has_flag("undead")
     }
 
-    /// Returns whether this monster is a demon species.
+    /// C `is_demon(ptr)`: `M2_DEMON`.
+    // C: mondata.h is_demon
     pub fn is_demon(&self) -> bool {
-        self.name.to_lowercase().contains("demon")
+        self.has_flag("demon")
     }
 
-    /// Returns whether this monster is considered demon or undead (e.g. for holy damage bonuses).
+    /// What holy damage hurts (weapon.c `dmgval`).
     pub fn is_demon_or_undead(&self) -> bool {
         self.is_demon() || self.is_undead()
     }
@@ -185,20 +184,6 @@ impl MonsterDef {
     /// Returns whether this monster is a temple priest or priest archetype.
     pub fn is_priest(&self) -> bool {
         self.name.to_lowercase().contains("priest")
-    }
-
-    /// Pet promotion tier for canine and feline pets (1 = little dog / kitten, 2 = dog / housecat, 3 = large dog / large cat).
-    pub fn pet_tier(&self) -> Option<u32> {
-        let n = self.name.to_lowercase();
-        if n.contains("little dog") || n.contains("kitten") {
-            Some(1)
-        } else if n.contains("large dog") || n.contains("large cat") {
-            Some(3)
-        } else if n.contains("dog") || n.contains("housecat") {
-            Some(2)
-        } else {
-            None
-        }
     }
 }
 

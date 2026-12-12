@@ -365,18 +365,7 @@ impl SimulationWorld {
         let is_demon_or_undead = self
             .ruleset
             .monster_for_actor(defender)
-            .map(|m| m.is_demon_or_undead())
-            .unwrap_or_else(|| {
-                if defender.species.is_some() {
-                    return false;
-                }
-                let lower = defender.name.to_lowercase();
-                lower.contains("demon")
-                    || lower.contains("lich")
-                    || lower.contains("vampire")
-                    || lower.contains("zombie")
-                    || lower.contains("skeleton")
-            });
+            .is_some_and(|m| m.is_demon_or_undead());
 
         let mut final_damage = damage;
         if let Some(art) = artifact {
