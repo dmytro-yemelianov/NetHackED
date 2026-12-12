@@ -2,12 +2,14 @@
 """Tests for scripts/plan/engine_map.py, on the tree it is run in and on a small fixture tree."""
 import contextlib
 import io
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[0] / "plan"))
@@ -157,6 +159,10 @@ class Fixture(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = self.tmp.name
         make_tree(self.root, LIB)
+        # the fixture's C tree wins over an exported NETHACK_SRC
+        patch = mock.patch.dict(os.environ, {"NETHACK_SRC": str(Path(self.root) / "NetHack-5.0.0")})
+        patch.start()
+        self.addCleanup(patch.stop)
 
     def test_counterparts_callers_and_texts(self):
         text = run("--root", self.root, "--functions", "lonely,cited")
@@ -192,6 +198,15 @@ class Fixture(unittest.TestCase):
         rows = run("--root", self.root, "--size", "--card", "Z3", "--plan", "docs/plan.md").splitlines()
         # unindexed is lines 15-19 of t.c (5 lines, in no index), lonely 2-6 (5)
         self.assertEqual([c.strip() for c in rows[2].strip("|").split("|")][:3], ["Z3", "2", "10"])
+
+    def test_fixture_does_not_depend_on_nethack_src(self):
+        for env in ({}, {"NETHACK_SRC": "/nonexistent"}):
+            with mock.patch.dict(os.environ, env):
+                if not env:
+                    os.environ.pop("NETHACK_SRC", None)
+                text = run("--root", self.root, "--src", str(Path(self.root) / "NetHack-5.0.0"),
+                           "--card", "Z3", "--plan", "docs/plan.md")
+                self.assertEqual(re.findall(r"^## (\S+)$", text, re.M), ["t.c:lonely", "t.c:unindexed"])
 
     def test_unknown_function(self):
         self.assertIn("not a C function", run("--root", self.root, "--functions", "nosuchfn"))

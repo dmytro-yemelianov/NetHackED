@@ -185,10 +185,47 @@ class M4Tests(Base):
         slices = cc.plan_slices(plan, self.index)
         self.assertEqual(slices, [("X1", "sim", ["doa"]), ("N1", "names", ["ping", "pong"])])
         self.assertTrue({"ident", "names", "grammar", "mkobj", "stacks", "wish", "invent"} <= cc.ENGINE_LANES)
-        self.assertTrue({"X1", "X2", "X3"} <= cc.NOT_A_SLICE)
-        (self.tmp / "m4.md").write_text(plan)
-        rows, _ = cc.calibrate([self.tmp / "m4.md"], self.index)
+        self.assertTrue({"X1", "X2", "X3"} <= cc.not_a_slice("2026-12-11-m4-identification.md"))
+        (self.tmp / "2026-12-11-m4-x.md").write_text(plan)
+        rows, _ = cc.calibrate([self.tmp / "2026-12-11-m4-x.md"], self.index)
         self.assertEqual([r[1] for r in rows], ["N1"])
+
+    def test_ports_line_reads_the_c_source_and_counts_end_minus_line_plus_one(self):
+        class C:  # the index, then the C source: `ghost` is only in the C source
+            recs = {"ping": dict(self.index["ping"], file="c.c"),
+                    "ghost": {"name": "ghost", "file": "z.c", "line": 5, "end": 14, "calls": []}}
+            resolved = staticmethod(lambda n: n in C.recs)
+            resolve = staticmethod(lambda n: [C.recs[n]] if n in C.recs else [])
+        plan = ("### Task N1: Names (Opus, lane `names`)\n\n- [ ] Card `doa`.\n"
+                "**Ports** (card and sheet each): `ping`, `ghost`, `nothere`.\n")
+        self.assertEqual(cc.plan_slices(plan, self.index), [("N1", "names", ["ping"])])  # index only
+        self.assertEqual(cc.plan_slices(plan, self.index, C), [("N1", "names", ["ghost", "ping"])])
+        (self.tmp / "p.md").write_text(plan)
+        rows, cap = cc.calibrate([self.tmp / "p.md"], self.index, C)
+        self.assertEqual(rows[0][2]["functions"], 2)
+        self.assertEqual(rows[0][2]["lines"], 31 + 10)  # ping 10-40 and ghost 5-14, both ends counted
+        self.assertEqual(cap["lines"], 41)
+
+    def test_not_a_slice_is_per_plan(self):
+        plan = ("### Task X1: Kits (Opus, lane `sim`)\n\n- [ ] Sheet `doa`.\n"
+                "### Task S9: Rest (Opus, lane `sim`)\n\n- [ ] Sheet `ping`.\n")
+        for name, kept in (("2026-12-11-m3-equipment.md", ["X1", "S9"]), ("2026-12-11-m4-identification.md", ["S9"])):
+            (self.tmp / name).write_text(plan)
+            rows, _ = cc.calibrate([self.tmp / name], self.index)
+            self.assertEqual([r[1] for r in rows], kept, name)
+        self.assertEqual(cc.not_a_slice("2026-12-11-m3-equipment.md"), {"X0"})
+
+    def test_page_text_follows_plans_lanes_and_exclusions(self):
+        (self.tmp / "2026-12-11-m4-x.md").write_text(
+            "### Task X0: Seams (Sonnet, lane `sim`)\n\n- [ ] Sheet `doa`.\n"
+            "### Task N1: Names (Opus, lane `names`)\n\n**Ports**: `ping`.\n")
+        m = cc.build(self.tmp / "index.json", self.tmp / "roadmap.md", self.tmp, [self.tmp / "2026-12-11-m4-x.md"],
+                     c=None)
+        text = cc.render(m)
+        self.assertIn("the M4 plans", text)
+        self.assertIn("M4 X0, X1, X2 and X3", text)
+        self.assertIn("`grammar`, `ident`", text)
+        self.assertNotIn("M2 and M3", text)
 
 
 class AssignTests(Base):
