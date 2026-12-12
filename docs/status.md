@@ -34,8 +34,9 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | G3 | mkobj | Opus | running |  | batch Mkobj; kit and room loot (closes F25, F26) |
 | Gate 1 |  |  | todo |  | merge · regen · F1 · goldens · check-all · Cw · CI · review GR1 · P2 |
 | F1 | main | Sonnet | todo |  | gate 1 fixtures and cross-lane tests |
-| P2 |  | orchestrator | running |  | wave 2 tasks, while wave 1 runs |
+| P2 |  | orchestrator | done |  | wave 2 tasks: X2, A4 and ten Opus cards (72 C functions, 5,507 lines); review next, corrected at gate 1 |
 | X2 | sim | Sonnet | todo |  | after gate 1 |
+| A4 | agent | Sonnet | todo | | pending-question wiring in every frontend, after X2's commit |
 | X3 | sim | Sonnet | todo |  | batch Creation sites; after X2 |
 | K1 | stacks | Opus | todo |  | batch Stacks (K1→K2→K3); after X2 |
 | K2 | stacks | Opus | todo |  | batch Stacks |
