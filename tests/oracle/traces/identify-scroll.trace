@@ -1,0 +1,114 @@
+# scenario: identify-scroll
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 12
+# Co: 15
+# In: 8
+# Wi: 11
+# Ch: 11
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: identify-scroll.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18
+# end-Dx: 12
+# end-Co: 15
+# end-In: 8
+# end-Wi: 11
+# end-Ch: 11
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key r
+ask What do you want to read? [eghij or ?*]
+cmd yn j
+msg As you read the scroll, it disappears.
+rng rn2(19)=15 @exercise attrib.c:509
+msg You identify this as an identify scroll.
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=72 @moveloop_core allmain.c:360
+cmd key r
+ask What do you want to read? [eghi or ?*]
+cmd yn h
+msg As you read the scroll, it disappears.
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(5)=3 @seffect_identify read.c:2087
+menu Amulets
+menu a cubical amulet
+menu Weapons
+menu 3 daggers
+menu Scrolls
+menu a scroll labeled HAPAX LEGOMENON
+menu a scroll of identify
+menu Spellbooks
+menu a dark brown spellbook
+menu Potions
+menu a swirly potion
+menu Rings
+menu a jade ring
+menu Wands
+menu a curved wand
+cmd pick abcdefg
+rng rn2(19)=18 @exercise attrib.c:509
+msg a - an uncursed ring of free action.
+rng rn2(19)=12 @exercise attrib.c:509
+msg b - a wand of striking (0:4).
+rng rn2(19)=14 @exercise attrib.c:509
+msg c - an uncursed amulet of ESP.
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=71 @moveloop_core allmain.c:360
+cmd key r
+ask What do you want to read? [egi or ?*]
+cmd yn i
+msg As you read the scroll, it disappears.
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(5)=4 @seffect_identify read.c:2086
+menu Weapons
+menu 3 daggers
+menu Scrolls
+menu a scroll labeled HAPAX LEGOMENON
+menu Spellbooks
+menu a dark brown spellbook
+menu Potions
+menu a swirly potion
+cmd pick defg
+rng rn2(19)=3 @exercise attrib.c:509
+msg d - an uncursed potion of healing.
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=15 @moveloop_core allmain.c:360
+cmd key i
+menu Amulets
+menu an uncursed amulet of ESP
+menu Weapons
+menu 3 daggers
+menu Scrolls
+menu a scroll labeled HAPAX LEGOMENON
+menu Spellbooks
+menu a dark brown spellbook
+menu Potions
+menu an uncursed potion of healing
+menu Rings
+menu an uncursed ring of free action
+menu Wands
+menu a wand of striking (0:4)

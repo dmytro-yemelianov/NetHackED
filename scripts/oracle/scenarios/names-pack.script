@@ -1,0 +1,10 @@
+; names-pack: the pack as `i` names it, then #wizidentify (^I), which names
+; every object as identified. Replayed by the naming tasks (N2, F1).
+@timeout 60
+setup
+probe
+log on
+key i
+key ^I
+log off
+probe

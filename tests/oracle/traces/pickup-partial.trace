@@ -1,0 +1,61 @@
+# scenario: pickup-partial
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 11
+# Co: 18
+# In: 9
+# Wi: 7
+# Ch: 10
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: pickup-partial.lua
+# debug_flags: mongen=off hunger=off
+# end-St: 18/02
+# end-Dx: 11
+# end-Co: 18
+# end-In: 9
+# end-Wi: 7
+# end-Ch: 10
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 7
+# end-luck: 0
+# end-encumbrance: Overtaxed
+cmd key ,
+msg You can only lift some of the 300 daggers lying here.
+ask You have extreme difficulty lifting 281 daggers.  Continue?
+cmd yn y
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg You learn more about your items by comparing them.
+msg You have extreme difficulty lifting b - 281 +0 daggers (alternate weapons; not wielded) (282 in total).
+msg You can barely move a handspan with this load!
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=21 @moveloop_core allmain.c:360
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=43 @moveloop_core allmain.c:360
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=4 @moveloop_core allmain.c:360
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=41 @moveloop_core allmain.c:360
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=48 @moveloop_core allmain.c:360
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=38 @moveloop_core allmain.c:360

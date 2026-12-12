@@ -1,0 +1,30 @@
+; discover-by-use: `i` (it sets dknown, which learnring needs; a ring never
+; displayed is not discovered), the \ menu, then put on a ring of protection (+2: the change
+; in armor class shows it), \, a second ring of the type, the amulet (the
+; change of sex shows it), quaff the three potions (the restore ability potion changes nothing she can
+; see, so C asks `Call a ... potion:`; the answer shows in the last \), \ again. Replayed by I3 and D1.
+@timeout 60
+setup
+probe
+log on
+key i
+key \
+key P
+yn a
+yn r
+key \
+key P
+yn b
+key P
+yn c
+key q
+yn d
+key q
+yn e
+line fizz
+key q
+yn f
+key \
+key i
+log off
+probe

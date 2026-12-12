@@ -19,6 +19,8 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent
 SCENARIOS = KIT / "scenarios"
 TRACES = KIT.parent.parent / "tests" / "oracle" / "traces"
+GRAMMAR = KIT.parent.parent / "tests" / "oracle" / "grammar"
+C_SRC = Path(os.environ.get("NETHACK_SRC", KIT.parent.parent / "NetHack-5.0.0"))
 ORACLE = Path(os.environ.get("NETHACKED_ORACLE",
                              Path.home() / ".cache" / "nethacked-oracle"))
 PLAY = ORACLE / "play"
@@ -30,7 +32,7 @@ OPTIONS = ("pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,"
            "!timed_delay,!tutorial,number_pad:0,toptenwin")
 META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
-        "until": "", "lua": "", "cap": "200"}
+        "until": "", "lua": "", "cap": "200", "retry": "1", "want": "", "table": ""}
 # the steps of newgame() whose draws a trace keeps; any other step keeps one
 # `draws <n>` line, so a startup trace stays small
 KEEP_STEPS = {"init_objects", "u_init_inventory_attrs",
@@ -99,12 +101,50 @@ def debug_flags(lua_text):
     return " ".join(out)
 
 
+def c_strings(path, decl):
+    """Every string literal of the C array `decl` in `path`, read from the
+    source with c_tables.c_array, in order."""
+    sys.path.insert(0, str(KIT.parent / "extract"))
+    import c_tables  # noqa: E402
+    body, _ = c_tables.c_array(Path(path), decl)
+    body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
+    return re.findall(r'"((?:[^"\\]|\\.)*)"', body)
+
+
+# the word lists of C's grammar (objnam.c); decl as c_array finds it
+GRAMMAR_LISTS = ["Japanese_items[]", "wrp[]", "special_subjs[]", "one_off[]",
+                 "as_is[]", "already_plural[]", "ch_k[]", "no_men[]",
+                 "no_man[]", "compounds[]", "spellings[]"]
+
+
+def grammar_words():
+    """Monster names (include/monsters.h NAM and NAMS) then the word lists."""
+    mons = (C_SRC / "include" / "monsters.h").read_text()
+    words = []
+    for m in re.finditer(r"MON\(\s*NAMS?\(([^)]*)\)", mons):
+        words += re.findall(r'"([^"]*)"', m.group(1))
+    for decl in GRAMMAR_LISTS:
+        words += c_strings(C_SRC / "src" / "objnam.c", decl)
+    return list(dict.fromkeys(words))
+
+
+def lua_string(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def generated_libs():
+    words = grammar_words()
+    return {"grammar_words": "local words = {\n"
+            + "".join(f"  {lua_string(w)},\n" for w in words) + "}\n"}
+
+
 def include_libs(text):
     """Paste scenarios/lib/<x>.lua where a file says `--@include <x>`: the
     wizard-mode Lua sandbox has no dofile."""
-    return re.sub(r"^--@include (\w+)$",
-                  lambda m: (SCENARIOS / "lib" / f"{m.group(1)}.lua").read_text(),
-                  text, flags=re.M)
+    def lib(m):
+        path = SCENARIOS / "lib" / f"{m.group(1)}.lua"
+        return path.read_text() if path.exists() else generated_libs()[m.group(1)]
+    return re.sub(r"^--@include (\w+)$", lib, text, flags=re.M)
 
 
 def reset_playground(name):
@@ -268,11 +308,31 @@ def cap_trace(header, body, cap=CAP):
     return "\n".join(header + kept) + "\n"
 
 
+def record_grammar(name, meta, items):
+    """Run grammar-dump.lua in C and write one JSON case per probe line, in
+    the dice table's format: {"fn", "args", "ok"}."""
+    import json
+    lines = run_driver(name, name, meta, items)
+    cases = []
+    for ln in lines:
+        if ln.startswith("msg @probe g\t"):
+            fn, arg, out = ln[len("msg @probe g\t"):].split("\t", 2)
+            cases.append({"fn": fn, "args": [arg], "ok": out})
+    if not cases:
+        raise RecordError("grammar-dump printed no cases")
+    GRAMMAR.mkdir(parents=True, exist_ok=True)
+    text = "".join(json.dumps(c, ensure_ascii=False) + "\n" for c in cases)
+    (GRAMMAR / "cases.jsonl").write_text(text)
+    print(f"cases.jsonl {len(cases)} cases, {len(text.encode())} bytes")
+
+
 def record(name):
     path = SCENARIOS / f"{name}.script"
     if not path.exists():
         raise RecordError(f"no scenario {path}")
     meta, items = expand(name, path)
+    if meta["table"] == "grammar":
+        return record_grammar(name, meta, items)
     runs = int(meta["runs"])
     for old in TRACES.glob(f"{name}*.trace"):
         if re.fullmatch(rf"{re.escape(name)}(-\d\d)?\.trace", old.name):
@@ -281,7 +341,16 @@ def record(name):
     until = re.compile(meta["until"], re.M) if meta["until"] else None
     for i in range(1, runs + 1):
         trace = name if runs == 1 else f"{name}-{i:02d}"
-        text = build_trace(trace, name, meta, run_driver(name, trace, meta, items))
+        for attempt in range(int(meta["retry"])):
+            try:
+                text = build_trace(trace, name, meta,
+                                   run_driver(name, trace, meta, items))
+                if meta["want"] and not re.search(meta["want"], text, re.M | re.S):
+                    raise RecordError(f"no match for @want {meta['want']}")
+                break
+            except RecordError:
+                if attempt + 1 == int(meta["retry"]):
+                    raise
         (TRACES / f"{trace}.trace").write_text(text)
         print(f"{trace}.trace {len(text.encode())} bytes")
         if until and until.search(text):

@@ -1,0 +1,26 @@
+; identify-scroll: read a cursed, a blessed and an uncursed scroll of identify.
+; The first read of an unknown one identifies everything or, if cursed, only
+; the scroll itself (read.c seffect_identify), so the cursed one goes first
+; and teaches the type; the blessed and the uncursed one then ask for as many
+; items as a roll allows (0 means all, with no menu), so each offers every
+; letter with `pick?`, which skips rows that are gone and menus that never
+; come. `@want` reruns until both show the menu. Replayed by D3.
+@retry 30
+@want ^cmd pick .*cmd pick 
+@timeout 60
+setup
+key i
+probe
+log on
+key r
+yn j
+pick? abcdefg
+key r
+yn h
+pick? abcdefg
+key r
+yn i
+pick? abcdefg
+key i
+log off
+probe

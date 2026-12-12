@@ -132,6 +132,18 @@ diff -ruN a/src/nhlua.c b/src/nhlua.c
      nhl_error(L, "Cannot set u table values");
      /*NOTREACHED*/
      return 0;
+@@ -2042,6 +2063,11 @@
+ {
+     while (gi.invent)
+         useupall(gi.invent);
++#ifdef RNGLOG
++    /* oracle kit: the next letter handed out is 'a' again, whatever the
++       role's kit used (as nhlua.c's own resets do) */
++    gl.lastinvnr = 51;
++#endif
+     return 0;
+ }
+ 
 diff -ruN a/src/rnd.c b/src/rnd.c
 --- a/src/rnd.c
 +++ b/src/rnd.c
