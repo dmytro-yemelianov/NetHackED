@@ -80,3 +80,34 @@ fn grownups_are_cs() {
     assert!(GROWNUPS.contains(&(M::LITTLE_DOG, M::DOG)));
     assert!(GROWNUPS.contains(&(M::DOG, M::LARGE_DOG)));
 }
+
+#[test]
+fn pmnames_follow_c_pmname() {
+    use nethacked_data::{pmname, MonGender, MonsterSpeciesId as M};
+    // monsters.h NAMS(lord, lady, leader) etc.; the BESTIARY display names stay as they were.
+    assert_eq!(pmname(M::GNOME_LEADER, MonGender::Neutral), "gnome leader");
+    assert_eq!(pmname(M::ELVEN_MONARCH, MonGender::Female), "Elvenqueen");
+    assert_eq!(pmname(M::ELVEN_MONARCH, MonGender::Male), "Elvenking");
+    // a null gendered name falls back to NEUTRAL (do_name.c:1305)
+    assert_eq!(pmname(M::GIANT_ANT, MonGender::Female), "giant ant");
+    assert_eq!(pmname(M::GIANT_ANT, MonGender::Male), "giant ant");
+    // 17 species display a name other than pmnames[NEUTRAL]
+    let differ = M::all()
+        .filter(|m| nethacked_data::get_monster_species(*m).name != pmname(*m, MonGender::Neutral))
+        .count();
+    assert_eq!(differ, 17);
+}
+
+#[test]
+fn worn_text_lists_match_the_c_row_counts() {
+    use nethacked_types::generated::grammar::{APRON_MSGS, HAWAIIAN_MOTIFS, SHIRT_MSGS};
+    // read.c:102 shirt_msgs, :192 hawaiian_motifs, :256 apron_msgs
+    assert_eq!(SHIRT_MSGS.len(), 70);
+    assert_eq!(HAWAIIAN_MOTIFS.len(), 16);
+    assert_eq!(APRON_MSGS.len(), 10);
+    assert_eq!(HAWAIIAN_MOTIFS[1], "parrot");
+    assert_eq!(
+        SHIRT_MSGS[0],
+        "I explored the Dungeons of Doom and all I got was this lousy T-shirt!"
+    );
+}

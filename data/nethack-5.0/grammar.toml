@@ -928,6 +928,390 @@ src = "src/read.c:283"
 value = "Wonka Bar"
 src = "src/read.c:283"
 
+[[shirt_msgs]]
+value = "I explored the Dungeons of Doom and all I got was this lousy T-shirt!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Is that Mjollnir in your pocket or are you just happy to see me?"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "It's not the size of your sword, it's how #enhance'd you are with it."
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Madame Elvira's House O' Succubi Lifetime Customer"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Madame Elvira's House O' Succubi Employee of the Month"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Ludios Vault Guards Do It In Small, Dark Rooms"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Yendor Military Soldiers Do It In Large Groups"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I survived Yendor Military Boot Camp"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Ludios Accounting School Intra-Mural Lacrosse Team"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Oracle(TM) Fountains 10th Annual Wet T-Shirt Contest"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Hey, black dragon!  Disintegrate THIS!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I'm With Stupid -->"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Don't blame me, I voted for Izchak!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Don't Panic"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Furinkan High School Athletic Dept."
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Hel-LOOO, Nurse!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "=^.^="
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "100% goblin hair - do not wash"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Aberzombie and Fitch"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "cK -- Cockatrice touches the Kop"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Don't ask me, I only adventure here"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Down with pants!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "d, your dog or a killer?"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "FREE PUG AND NEWT!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Go team ant!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Got newt?"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Hello, my darlings!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Hey!  Nymphs!  Steal This T-Shirt!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I <3 Dungeon of Doom"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I <3 Maud"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I am a Valkyrie.  If you see me running, try to keep up."
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I am not a pack rat - I am a collector"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I bounced off a rubber tree"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Plunder Island Brimstone Beach Club"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "If you can read this, I can hit you with my polearm"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I'm confused!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I scored with the princess"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I want to live forever or die in the attempt."
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Lichen Park"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "LOST IN THOUGHT - please send search party"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Meat is Mordor"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Minetown Better Business Bureau"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Minetown Watch"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Ms. Palm's House of Negotiable Affection--A Very Reputable House Of Disrepute"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Protection Racketeer"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Real men love Crom"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Somebody stole my Mojo!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "The Hellhound Gang"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "The Werewolves"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "They Might Be Storm Giants"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Weapons don't kill people, I kill people"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "White Zombie"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "You're killing me!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Anhur State University - Home of the Fighting Fire Ants!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "FREE HUGS"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Serial Ascender"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Real men are valkyries"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Young Men's Cavedigging Association"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Occupy Fort Ludios"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I couldn't afford this T-shirt so I stole it!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Mind flayers suck"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "I'm not wearing any pants"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Down with the living!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Pudding farmer"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Vegetarian"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "Hello, I'm War!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "It is better to light a candle than to curse the darkness"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "It is easier to curse the darkness than to light a candle"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "rock--paper--scissors--lizard--Spock!"
+src = "src/read.c:102"
+
+[[shirt_msgs]]
+value = "/Valar morghulis/ -- /Valar dohaeris/"
+src = "src/read.c:102"
+
+[[hawaiian_motifs]]
+value = "flamingo"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "parrot"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "toucan"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "bird of paradise"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "sea turtle"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "tropical fish"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "jellyfish"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "giant eel"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "water nymph"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "plumeria"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "orchid"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "hibiscus flower"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "palm tree"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "hula dancer"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "sailboat"
+src = "src/read.c:192"
+
+[[hawaiian_motifs]]
+value = "ukulele"
+src = "src/read.c:192"
+
+[[apron_msgs]]
+value = "Kiss the cook"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "I'm making SCIENCE!"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "Don't mess with the chef"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "Don't make me poison you"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "Gehennom's Kitchen"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "Rat: The other white meat"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "If you can't stand the heat, get out of Gehennom!"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "If we weren't meant to eat animals, why are they made out of meat?"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "If you don't like the food, I'll stab you"
+src = "src/read.c:256"
+
+[[apron_msgs]]
+value = "I am an alchemist; if you see me running, try to catch up..."
+src = "src/read.c:256"
+
 [[tintxts]]
 txt = "rotten"
 nut = -50

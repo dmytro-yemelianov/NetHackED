@@ -190,6 +190,26 @@ pub fn monster_archetype_by_name(name: &str) -> Option<&'static MonsterArchetype
     BESTIARY.iter().find(|m| m.name.eq_ignore_ascii_case(base))
 }
 
+/// C's gender index of `pmnames[]` (`MALE`, `FEMALE`, `NEUTRAL`; monst.h).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MonGender {
+    /// C `MALE` (0).
+    Male,
+    /// C `FEMALE` (1).
+    Female,
+    /// C `NEUTRAL` (2).
+    Neutral,
+}
+
+/// C `pmname(&mons[id], gender)` (do_name.c:1303): the species name for a gender,
+/// falling back to the NEUTRAL name when the gendered one is null.
+pub fn pmname(id: MonsterSpeciesId, gender: MonGender) -> &'static str {
+    let names = &PMNAMES[id.index()];
+    names[gender as usize]
+        .or(names[MonGender::Neutral as usize])
+        .unwrap_or("")
+}
+
 /// Look up a monster archetype from the bestiary table.
 pub fn get_monster_species(id: MonsterSpeciesId) -> &'static MonsterArchetype {
     &BESTIARY[id.index()]
