@@ -990,6 +990,7 @@ impl OwnerBridge {
             | nethacked_core::ActionAst::Swap
             | nethacked_core::ActionAst::TwoWeapon
             | nethacked_core::ActionAst::Throw { .. }
+            | nethacked_core::ActionAst::FireRefill { .. }
             | nethacked_core::ActionAst::Enhance(_) => Err(owners::Error::Unsupported.into()),
             nethacked_core::ActionAst::Dip {
                 item_index,

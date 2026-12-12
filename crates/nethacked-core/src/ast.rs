@@ -121,6 +121,16 @@ pub enum ActionAst {
         shotlimit: Option<u32>,
         dir: Option<Direction>,
     },
+    /// `f` with nothing quivered: C `dofire`'s `doquiver_core("fire")`
+    /// readies `count` of the carried `item` (0: the whole stack), then the
+    /// same `f` goes on to fire-assist or to the throw toward `dir` (`None`:
+    /// the direction was cancelled), capped by the count prefix `shotlimit`.
+    FireRefill {
+        item: SlotId,
+        count: u32,
+        shotlimit: Option<u32>,
+        dir: Option<Direction>,
+    },
     /// `#enhance`: advance a weapon skill (C `enhance_weapon_skill`).
     Enhance(Skill),
 }

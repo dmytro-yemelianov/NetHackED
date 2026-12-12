@@ -348,9 +348,9 @@ fn fire_with_nothing_quivered_asks_what_to_fire() {
     assert!(p.text.starts_with(head), "{}", p.text);
     let p = ask(s.command(Command::Fire, &[Answer::Item('e')]));
     assert_eq!(p.id, "getdir:fire");
-    // C doquiver_core("fire") readies the daggers, then throw_obj.
+    // C doquiver_core("fire") readies the daggers, then throw_obj: one `f`.
     let answers = [Answer::Item('e'), Answer::Direction(EAST)];
-    let steps = [ActionAst::Quiver(id(&w, 4)), ActionAst::Fire(EAST)];
+    let steps = [refill(id(&w, 4), Some(EAST))];
     assert_steps(w.clone(), 0, Command::Fire, &answers, &steps);
     // `-` readies nothing and asks no direction (doquiver_core's ECMD_OK).
     match s.command(Command::Fire, &[Answer::Item('-')]) {
@@ -359,6 +359,50 @@ fn fire_with_nothing_quivered_asks_what_to_fire() {
         }
         other => panic!("expected Refused, got {other:?}"),
     }
+}
+
+/// `f`'s refill of the whole carried stack `item`, then the throw toward
+/// `dir` (`None`: cancelled).
+fn refill(item: ItemId, dir: Option<Direction>) -> ActionAst {
+    ActionAst::FireRefill {
+        item,
+        count: 0,
+        shotlimit: None,
+        dir,
+    }
+}
+
+#[test]
+fn fire_refills_the_quiver_as_dofire_does() {
+    // C dofire -> doquiver_core("fire") prints the pick with the prefix
+    // "You ready:" before readying it, so without "(at the ready)"
+    // (wield.c:656-662), before throw_obj asks the direction.
+    let w = valkyrie(5);
+    let p = ask(session(w.clone()).command(Command::Fire, &[Answer::Item('e')]));
+    assert_eq!(p.text, "You ready: e - 5 +0 daggers.  In what direction?");
+
+    // Readying the wielded daggers unwields them, "You are now %s."
+    // (wield.c:672) with empty_handed()'s "bare handed" (wield.c:163),
+    // which takes time; the throw is the same
+    // `f`, which returns ECMD_TIME once (dothrow.c:582-585): one move.
+    let mut w = valkyrie(5);
+    w.set_uwep(Some(id(&w, 4)));
+    let mut s = session(w.clone());
+    let turn = s.world().scheduler.turn;
+    let (e, n, y) = (Answer::Item('e'), Answer::YesNo('n'), Answer::YesNo('y'));
+    let p = ask(s.command(Command::Fire, &[e.clone(), n.clone(), y.clone()]));
+    let said = "You ready: e - 5 +0 daggers.  You are now bare handed.  ";
+    assert_eq!(p.text, format!("{said}In what direction?"));
+    let answers = [e, n, y, Answer::Direction(EAST)];
+    let Reply::Done { messages, .. } = s.command(Command::Fire, &answers) else {
+        panic!("expected the refill and the throw");
+    };
+    assert_eq!(
+        messages[..2],
+        ["You ready: e - 5 +0 daggers.", "You are now bare handed."]
+    );
+    assert_eq!(s.world().uwep(), None);
+    assert_eq!(s.world().scheduler.turn, turn + 1, "one move");
 }
 
 #[test]
@@ -447,7 +491,7 @@ fn fire_readies_and_assists_before_it_asks_the_direction() {
     // (dothrow.c:98-101), so the quiver stays filled.
     let w = valkyrie(5);
     let dagger = id(&w, 4);
-    let ready = [ActionAst::Quiver(dagger)];
+    let ready = [refill(dagger, None)];
     let mut s = session(w.clone());
     let p = ask(s.command(Command::Fire, &[Answer::Item('e')]));
     assert_eq!(p.id, "getdir:fire");

@@ -188,6 +188,12 @@ impl SimulationWorld {
                 shotlimit,
                 dir,
             } => events.extend(self.throw(item, count, shotlimit, dir)),
+            ActionAst::FireRefill {
+                item,
+                count,
+                shotlimit,
+                dir,
+            } => events.extend(self.fire_refill(item, count, shotlimit, dir)),
             ActionAst::Enhance(skill) => events.extend(self.enhance(skill)),
             other => debug_assert!(false, "{other:?} belongs to dispatch"),
         }

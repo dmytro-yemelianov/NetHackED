@@ -15,7 +15,7 @@ use nethacked_core::inventory::EncumbranceTier;
 use nethacked_core::ActionAst;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, Coord, Direction};
+use nethacked_types::{Buc, Coord, Direction, SlotId};
 
 use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_pole};
@@ -141,9 +141,9 @@ impl SimulationWorld {
     /// fire-assist (on by default) queues commands; see [`Self::fireassist`]:
     /// when it has a plan, `f` takes no time and does nothing else.
     /// Not modelled: `flags.autoquiver` (off by default); a wielded
-    /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7) and C's
-    /// `doquiver_core("fire")` question when the quiver is empty (A2 asks
-    /// it and sends `Quiver`).
+    /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7). C's
+    /// `doquiver_core("fire")` when the quiver is empty is
+    /// [`Self::fire_refill`] (A2 asks its question).
     // C: dothrow.c dofire
     pub(crate) fn fire(&mut self, dir: Direction) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -178,6 +178,43 @@ impl SimulationWorld {
             return events;
         };
         if self.throw_obj(obj, 0, Some(dir), None, &mut events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+        events
+    }
+
+    /// `f` with nothing quivered, from C `dofire`'s refill on:
+    /// `doquiver_core("fire")` readies `count` of the carried `item` (0:
+    /// the whole stack) with C's "You ready:" line; then fire-assist, when
+    /// it has a plan, ends this `f` (A2 sends its steps), else `throw_obj`
+    /// throws the quiver toward `dir` (`None`: the direction was
+    /// cancelled). One command, so it takes one move when either part
+    /// takes time (dothrow.c:582-585). A2 sends it only when `dofire`
+    /// reaches the refill: no wielded aklys, polearm or bullwhip, and no
+    /// polearm to swap to.
+    // C: dothrow.c dofire
+    pub(crate) fn fire_refill(
+        &mut self,
+        item: SlotId,
+        count: u32,
+        shotlimit: Option<u32>,
+        dir: Option<Direction>,
+    ) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        let pick = self.fire_pick(item, count);
+        let res = self.doquiver_core("fire", pick, &mut events);
+        // C obj = uquiver: nothing readied ends `f`, and so does a plan of
+        // fire-assist's (it queues its steps and returns res)
+        let altres = match self.uquiver() {
+            Some(obj) if self.fireassist(Direction::None).is_none() => {
+                self.throw_obj(obj, shotlimit.unwrap_or(0), dir, None, &mut events)
+            }
+            _ => false,
+        };
+        if res || altres {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
