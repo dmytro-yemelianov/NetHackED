@@ -153,6 +153,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F60 | do_wear.c:896-904, 918-926 (gold dragon scales light), artifact.c artifact_light | crates/nethacked-sim/src/wear/body.rs:81, :91 | Gold dragon scales and scale mail give no light: the engine lights only from carried lamps (world.rs, objects-dungeon.md "Light sources" 🟡), with no worn or floor light source (review sim-6) | port | open (no roadmap milestone names light sources) |
 | F61 | trap.c:3026 dotrap "You fly over a trap." | crates/nethacked-sim/src/actions/hero_step.rs:178 | A flying hero passes a seen trap silently; C prints the line (trap code lives in nethacked-core) | port | later M6 (traps) |
 | A26 | dothrow.c dofire (refill time passes after the throw) | crates/nethacked-agent/src/queue.rs `ahead` | With fire-assist, an unwielding refill may show monster turns before "In what direction?"; C passes that time after the throw | api | later M4 (A3 wiring) |
+| A27 | crates/nethacked-tui menu modal | `MenuItem.heading` rows (A0, 38d6c4f) are drawn and selected like ordinary rows; a heading should be drawn apart and skipped | api | later M4 (T1) |
 
 ## Oracle limits (not bugs)
 

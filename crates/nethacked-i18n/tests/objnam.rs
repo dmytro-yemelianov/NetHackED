@@ -408,7 +408,8 @@ fn names_are_plural_before_the_look_and_the_own_name() {
     let boots = typ(C::Armor, ObjKind::Boots, "kicking boots", "jungle boots");
     let mut o = view(&boots, K::Known);
     o.quan = 2;
-    assert_eq!(en(&o), "pairs of kicking boots");
+    // C: objnam.c:2874, "3 pair of boots"
+    assert_eq!(en(&o), "pair of kicking boots");
 }
 
 #[test]
