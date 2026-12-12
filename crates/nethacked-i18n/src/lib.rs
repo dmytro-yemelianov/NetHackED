@@ -862,14 +862,6 @@ impl Messages {
         }
     }
 
-    pub fn divine_crowning(gift: &str, locale: Locale) -> String {
-        let gift = tn(gift, locale);
-        match locale {
-            Locale::En => format!("A thunderous celestial horn sounds! Your deity crowns you their champion and gifts you {gift}!"),
-            Locale::Uk => format!("Лунає громовий небесний ріг! Ваше божество вінчає вас своїм чемпіоном і дарує {gift}!"),
-        }
-    }
-
     pub fn ascension_victory(god_align: Alignment, locale: Locale) -> String {
         let align_str = t_align(god_align, locale);
         match locale {

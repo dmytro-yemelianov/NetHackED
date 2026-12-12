@@ -5,6 +5,7 @@ use super::*;
 use crate::mkobj::Birthplace;
 use crate::oracle::Draw;
 use nethacked_arena::ItemLocation;
+use nethacked_core::level_depth;
 use nethacked_data::ItemKindId as K;
 use nethacked_types::Coord;
 
@@ -74,6 +75,19 @@ fn the_amulet_and_the_endgame_count_the_deepest_level() {
         w.arena.actors[player].level = level;
         assert_eq!(w.level_difficulty(BranchId::AstralPlane, 1), difficulty);
     }
+}
+
+// C: dungeon.c deepest_lev_reached; finding F68
+#[test]
+fn the_deepest_level_is_a_depth_not_a_number_in_the_branch() {
+    let mut w = world();
+    w.pack_current_level(); // Dungeons 1
+    (w.current_branch, w.depth) = (BranchId::GnomishMines, 3);
+    assert_eq!(w.deepest_level(), level_depth(BranchId::GnomishMines, 3));
+    assert!(w.deepest_level() > 3);
+    w.pack_current_level();
+    (w.current_branch, w.depth) = (BranchId::DungeonsOfDoom, 2);
+    assert_eq!(w.deepest_level(), level_depth(BranchId::GnomishMines, 3));
 }
 
 // C: dungeon.c:2081; youprop.h:213 (the ring, not the intrinsic)

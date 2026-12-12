@@ -253,11 +253,10 @@ impl SimulationWorld {
     }
 
     /// C `deepest_lev_reached(FALSE)` over the levels the hero has been on
-    /// (this one and the cached ones), by the sim's level depth.
+    /// (this one and the cached ones): the depth below the surface, not the
+    /// number in the branch.
     pub fn deepest_level(&self) -> i32 {
-        let seen = self.stored_levels.iter().map(|((_, depth), _)| *depth);
-        let deepest = seen.chain([self.depth]).max().unwrap_or(1);
-        i32::try_from(deepest).unwrap_or(i32::MAX)
+        self.deepest_lev_reached(self.current_branch, self.depth)
     }
 
     /// C `done_in_by(mtmp, how)` (end.c): "You die..." (or "You turn to
