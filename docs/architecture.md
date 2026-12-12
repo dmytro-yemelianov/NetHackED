@@ -326,7 +326,7 @@ The [formal mechanics spec](formal-mechanics-spec.md#known-divergences-from-neth
 - **Replay.** A recorded game consists of its seed and its `ActionAst` sequence, and replaying that sequence reproduces the same events (§4.5). C NetHack does not support seeded replay by design: it seeds from the OS, can reseed, and uses a separate display stream.
 - **Saves** are JSON produced by `serde_json`. `HashMap<Coord, _>` fields go through a `coord_map` adapter. The C save format is binary and depends on struct layout.
   - **Back-compatibility:** new fields get `#[serde(default)]`. Examples on `SimulationWorld` include `priest_cheapskate`, `quest_state`, `mysterious_force_count`, `genocide_registry`, `conducts` and the RNG itself; others are `ItemRecord.recharged` and `DungeonLevel.traps` / `is_dark`. The test `mysterious_force_count_serde_default` deletes a field from saved JSON and reloads it. The D2 design (as of 2026-10-04) adopts this as a rule.
-  - **Limitation:** the TUI has no save or restore command. Serialization is used through tests and the API.
+  - **TUI:** `S` (after "Really save?") saves the game, and a closed terminal saves it the same way, to `<data dir>/save/<hero name>.ned` ([saves.rs](../crates/nethacked-tui/src/saves.rs)). The next start with the same role restores the game and deletes the file. The engine's `Save` command produces the bytes; the terminal only moves them.
 
 ### 7.5 One parser for every frontend
 
@@ -377,7 +377,7 @@ C supports display back ends through one `window_procs` vtable. NetHackED has a 
   - Pets don't follow the hero to other levels.
 - **Movement:** encumbrance doesn't slow movement.
 - **Dungeon:** the Wizard's Tower, Vlad's Tower and Fort Ludios are stubs (solid stone with one staircase).
-- **Configuration and saves:** no options or config file, and no save game in the TUI.
+- **Configuration:** no options or config file. The TUI saves one game per role name, not several.
 
 ### 9.2 Next fidelity passes (as of 2026-10-04)
 

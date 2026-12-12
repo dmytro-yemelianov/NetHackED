@@ -7,6 +7,7 @@ use nethacked_types::{SlotId, WaterType};
 pub(crate) mod m3;
 pub(crate) mod m4;
 mod target;
+pub(crate) use target::whole_square;
 
 /// Energy used by the `zap` action.
 pub const ZAP_ENERGY: u32 = 6;

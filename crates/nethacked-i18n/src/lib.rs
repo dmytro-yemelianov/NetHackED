@@ -158,6 +158,8 @@ pub const ALL_KEYS: &[&str] = &[
     "help.conducts",
     "help.inventory",
     "help.lang",
+    "help.time",
+    "help.exp",
     "help.help",
     "help.ext",
 ];
@@ -295,6 +297,8 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "help.conducts" => "list voluntary challenges you have maintained",
             "help.inventory" => "Inventory",
             "help.lang" => "Language UK/EN",
+            "help.time" => "show or hide the turn counter in the status line",
+            "help.exp" => "show or hide the experience points in the status line",
             "help.help" => "This help",
             "help.ext" => "enter and perform an extended command",
             _ => key,
@@ -421,6 +425,8 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "help.conducts" => "показати добровільні обітниці, яких ви дотримуєтесь",
             "help.inventory" => "Інвентар",
             "help.lang" => "Мова UK/EN",
+            "help.time" => "показати чи сховати лічильник ходів у рядку стану",
+            "help.exp" => "показати чи сховати очки досвіду в рядку стану",
             "help.help" => "Ця довідка",
             "help.ext" => "ввести й виконати розширену команду",
             _ => key,
@@ -563,6 +569,22 @@ impl Messages {
         match locale {
             Locale::En => format!("(page {page}/{pages}, >/< to turn)"),
             Locale::Uk => format!("(сторінка {page}/{pages}, > та < для перегортання)"),
+        }
+    }
+
+    /// C `process_menu_window`'s footer of a paged menu.
+    pub fn menu_page_footer(page: usize, pages: usize, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("({page} of {pages})"),
+            Locale::Uk => format!("({page} з {pages})"),
+        }
+    }
+
+    /// C `process_menu_window`'s footer of the last or only page.
+    pub fn menu_end_footer(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "(end) ",
+            Locale::Uk => "(кінець) ",
         }
     }
 
@@ -2203,6 +2225,9 @@ fn monster_uk_from_table(name: &str) -> Option<&'static str> {
 
 /// Ukrainian names of the NetHack 5.0 object kinds and artifacts.
 static OBJECTS_UK_TSV: &str = include_str!("../data/objects.uk.tsv");
+
+/// Ukrainian names of the spells (`data/spells.uk.tsv`), in the nominative.
+static SPELLS_UK_TSV: &str = include_str!("../data/spells.uk.tsv");
 
 /// Look up `name` in an `english<TAB>ukrainian` table (`#` lines are comments).
 fn uk_from_table(table: &'static str, name: &str) -> Option<&'static str> {

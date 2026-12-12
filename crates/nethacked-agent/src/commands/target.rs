@@ -23,6 +23,17 @@ pub(super) fn pair(
     }
     let x = json_number(args, xk)?;
     let y = json_number(args, yk)?;
+    whole_square(action, x, y, (xk, yk))
+}
+
+/// `(x, y)` if both are given; `call_floor` with only one is an error (the
+/// names are those the caller's front end spells). Shared by MCP and GraphQL.
+pub(crate) fn whole_square(
+    action: &str,
+    x: Option<usize>,
+    y: Option<usize>,
+    (xk, yk): (&str, &str),
+) -> Result<Option<(usize, usize)>, String> {
     if action == "call_floor" && x.is_some() != y.is_some() {
         return Err(format!("call_floor: '{xk}' and '{yk}' go together"));
     }
