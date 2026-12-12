@@ -265,6 +265,22 @@ fn minimal_name_of_a_glob_has_no_size() {
     assert_eq!(sim.minimal_xname(glob), uk, "one name for every size");
 }
 
+// C: objnam.c xname_flags observes the object (:628) before it asks
+// obj_is_pname (:663), which needs not_fully_identified's `dknown`.
+#[test]
+fn a_look_names_an_identified_artifact() {
+    let mut sim = world();
+    let at = ItemLocation::CarriedBy(sim.player_id);
+    let rec = create_item_record(K::ART_EXCALIBUR, at, Buc::Blessed);
+    let sword = sim.arena.spawn_item(rec);
+    sim.fully_identify_obj(sword);
+    assert_eq!(sim.xname(sword), "Excalibur");
+    sim.arena.items[sword].obj.dknown = false;
+    assert_eq!(sim.xname(sword), "Excalibur");
+    assert!(!sim.arena.items[sword].obj.dknown, "xname stores nothing");
+    assert_eq!(sim.xname_observe(sword), "Excalibur");
+}
+
 #[test]
 fn a_volley_counts_its_missiles() {
     let mut sim = world();
