@@ -103,12 +103,13 @@ pub enum Command {
     Count(u8),
 }
 
-/// A carried item as a prompt offers it.
+/// A carried item as a prompt offers it, or the hero's gold.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ItemChoice {
     pub letter: char,
-    /// Carried index, as `ActionAst` item actions take it.
-    pub index: usize,
+    /// Carried index, as `ActionAst` item actions take it; none for the gold
+    /// (`$`), which is no item (`ActionAst::Gold`).
+    pub index: Option<usize>,
     /// The localized inventory line after `<letter> - `.
     pub name: String,
 }
@@ -329,10 +330,21 @@ impl AgentSession {
             .enumerate()
             .map(|(index, id)| ItemChoice {
                 letter: w.inv_letter(id),
-                index,
+                index: Some(index),
                 name: w.doname(id),
             })
             .collect()
+    }
+
+    /// What C's pack holds: the gold (`$`), if she has any, and the carried
+    /// items.
+    pub(crate) fn pack_choices(&self) -> Vec<ItemChoice> {
+        let purse = self.world().purse_name().map(|name| ItemChoice {
+            letter: '$',
+            index: None,
+            name,
+        });
+        purse.into_iter().chain(self.inventory()).collect()
     }
 
     /// The `^P` ring: the last top lines, oldest first, at most 20. Each is
@@ -403,6 +415,7 @@ impl AgentSession {
 const ZAP: ItemQuery = ItemQuery {
     verb: "zap",
     fit: zap_ok,
+    gold: Fit::Exclude,
     prompt_always: false,
     hands: Fit::Exclude,
     allow_count: false,

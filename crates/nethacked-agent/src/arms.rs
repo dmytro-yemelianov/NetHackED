@@ -9,7 +9,7 @@ use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::magic::SpellKind;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
 use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
 use crate::command::{
@@ -49,8 +49,8 @@ impl AgentSession {
             Command::Drop => self.drop_item(answers),
             Command::Wield => self.wield(answers),
             Command::Quaff => self.item_arm("quaff", &filters::DRINK, answers, ActionAst::Quaff),
-            Command::Read => self.item_arm("read", &filters::READ, answers, ActionAst::Read),
-            Command::Apply => self.item_arm("apply", &filters::APPLY, answers, ActionAst::Apply),
+            Command::Read => self.read(answers),
+            Command::Apply => self.apply(answers),
             Command::Rub => self.item_arm("rub", &filters::RUB, answers, ActionAst::Rub),
             Command::Eat => self.eat(answers),
             Command::Wear => self.put_on("wear", &filters::WEAR, answers),
@@ -75,10 +75,26 @@ impl AgentSession {
         }
     }
 
-    /// C `getobj` for a query whose `-` mimes: the carried index picked.
+    /// C `getobj` for a query whose `-` mimes and which takes no gold: the
+    /// carried index picked.
     fn pick(&self, cmd: &str, q: &ItemQuery, answers: &mut Answers) -> Result<usize, Reply> {
+        match self.pick_or_gold(cmd, q, answers)? {
+            Some(index) => Ok(index),
+            None => Err(refuse("")),
+        }
+    }
+
+    /// C `getobj` for a query whose `-` mimes: the carried index picked, or
+    /// none for the gold.
+    fn pick_or_gold(
+        &self,
+        cmd: &str,
+        q: &ItemQuery,
+        answers: &mut Answers,
+    ) -> Result<Option<usize>, Reply> {
         match ask_item(self, cmd, q, answers)? {
-            ItemPick::Index(index) | ItemPick::Count(index, _) => Ok(index),
+            ItemPick::Index(index) | ItemPick::Count(index, _) => Ok(Some(index)),
+            ItemPick::Purse(_) => Ok(None),
             ItemPick::Hands => Err(refuse("")),
         }
     }
@@ -91,6 +107,20 @@ impl AgentSession {
         act: fn(usize) -> ActionAst,
     ) -> Arm {
         Ok(Plan::Act(act(self.pick(cmd, q, answers)?)))
+    }
+
+    // C: read.c doread
+    fn read(&self, answers: &mut Answers) -> Arm {
+        let picked = self.pick_or_gold("read", &filters::READ, answers)?;
+        let coin = ActionAst::Gold(GoldUse::Read);
+        Ok(Plan::Act(picked.map_or(coin, ActionAst::Read)))
+    }
+
+    // C: apply.c doapply
+    fn apply(&self, answers: &mut Answers) -> Arm {
+        let picked = self.pick_or_gold("apply", &filters::APPLY, answers)?;
+        let coin = ActionAst::Gold(GoldUse::Flip);
+        Ok(Plan::Act(picked.map_or(coin, ActionAst::Apply)))
     }
 
     // C: eat.c doeat (floor food is not offered)
@@ -152,12 +182,12 @@ impl AgentSession {
         };
         let ids = carried_ids(w);
         let index = match only.as_slice() {
-            [id] => ids.iter().position(|c| c == id).ok_or_else(|| refuse(""))?,
-            _ => self.pick(cmd, q, answers)?,
+            [id] => ids.iter().position(|c| c == id),
+            _ => self.pick_or_gold(cmd, q, answers)?,
         };
-        if !is_worn(w, ids[index]) {
+        let Some(index) = index.filter(|i| is_worn(w, ids[*i])) else {
             return Err(refuse(Messages::not_wearing_that(w.locale)));
-        }
+        };
         match accessory {
             true => Ok(Plan::Act(ActionAst::Remove(index))),
             false => Ok(Plan::Act(ActionAst::TakeOff(index))),

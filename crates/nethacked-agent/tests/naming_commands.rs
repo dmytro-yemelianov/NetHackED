@@ -16,8 +16,7 @@ use nethacked_types::Locale;
 #[allow(dead_code)]
 mod object_menus;
 use object_menus::{
-    ask, counted, hero, new_object, of_prompt, packed, pick, purse_to_pack, said, show, shown,
-    stage,
+    ask, counted, hero, new_object, of_prompt, packed, pick, said, show, shown, stage,
 };
 
 const CALL: Command = Command::Call;
@@ -194,7 +193,6 @@ fn what_cannot_be_called_is_said() {
     assert_eq!(said(call(&mut s, "o", &[])), [nothing.as_str()]);
     // gold is never named, but the question comes
     w.player_gold = 5;
-    purse_to_pack(&mut w);
     w.arena.items.retain(|_, i| i.name != "dagger");
     let mut s = session(w);
     let p = ask(call(&mut s, "i", &[]));
@@ -513,12 +511,7 @@ fn the_inventory_by_type_filters_by_what_is_known() {
     let daggers = pick(&p, "b");
     s.command(Command::Pickup, &[daggers]);
     counted(&mut s, 9, Command::Pickup, &[]);
-    let mut w = s.world().clone();
-    purse_to_pack(&mut w);
-    for id in w.invent() {
-        let gold = w.inv_letter(id) == '$';
-        w.arena.items[id].obj.pickup_prev = gold;
-    }
+    let w = s.world().clone();
     let before = clock(&w);
     for (w, nth, key) in [(w, 0, "a")]
         .into_iter()

@@ -286,7 +286,7 @@ function itemKey(key, item) {
   } else if (key === 'Backspace') {
     p.count = p.count.slice(0, -1);
     state.message = promptLine();
-  } else if (/^[A-Za-z#-]$/.test(key)) {
+  } else if (/^[A-Za-z#$-]$/.test(key)) {
     const n = Number(p.count);
     answer(n > 0 ? { ItemCount: [key, n] } : { Item: key });
   }

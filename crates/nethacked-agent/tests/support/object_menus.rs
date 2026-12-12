@@ -90,21 +90,7 @@ pub fn packed() -> SimulationWorld {
     let p = ask(s.command(Command::Pickup, &[]));
     let all = pick(&p, "$abcdefghijklmnopqrst");
     said(s.command(Command::Pickup, &[all]));
-    let mut w = s.world().clone();
-    purse_to_pack(&mut w);
-    w
-}
-
-/// C keeps the hero's gold as an object with the letter `$`, which the lists
-/// show; the engine counts it (`player_gold`). This makes the object, as just
-/// picked up.
-pub fn purse_to_pack(w: &mut SimulationWorld) {
-    let count = std::mem::take(&mut w.player_gold);
-    let at = ItemLocation::CarriedBy(w.player_id);
-    let gold = new_object(w, K::GOLD_PIECE, at, Buc::Uncursed, 0);
-    let gold = &mut w.arena.items[gold];
-    gold.quantity = count;
-    (gold.obj.invlet, gold.obj.pickup_prev) = ('$', true);
+    s.world().clone()
 }
 
 /// What C shows between two commands of the trace: `menu` lines up to their

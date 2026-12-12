@@ -4,13 +4,13 @@
 
 use nethacked_arena::ItemId;
 use nethacked_i18n::Messages;
-use nethacked_sim::{ActionAst, AdjustSlot, InvRow, SimulationWorld};
+use nethacked_sim::{ActionAst, AdjustSlot, GoldUse, InvRow, SimulationWorld};
 
 use super::{nothing, Arm};
 use crate::command::{refuse, Answer, MenuMode, Plan, Prompt, PromptKind, Reply};
 use crate::filters;
 use crate::getobj::{ask_item, carried_ids, Answers, ItemPick};
-use crate::menus::{self, heading, line, MenuAsk, Objlist, ObjlistFlags};
+use crate::menus::{self, heading, line, MenuAsk, Obj, Objlist, ObjlistFlags};
 use crate::session::AgentSession;
 
 /// C `\033`, which closes a menu or a question.
@@ -47,10 +47,8 @@ impl AgentSession {
             feel_cockatrice: count == 0,
             ..ObjlistFlags::default()
         };
-        let enough = |w: &SimulationWorld, id: ItemId| {
-            let item = w.arena.items.get(id);
-            item.is_some_and(|item| item.quantity >= count)
-        };
+        let enough = |w: &SimulationWorld, obj: Obj| obj.quan(w) >= count;
+        let pile: Vec<Obj> = pile.into_iter().map(Obj::Item).collect();
         let picked = match menus::query_objlist(w, &pile, flags, ask, &enough, answers)? {
             Objlist::Picked(picked) => picked,
             Objlist::Nothing => Vec::new(),
@@ -61,9 +59,9 @@ impl AgentSession {
         if picked.is_empty() {
             return nothing();
         }
-        let index = |(id, n): (ItemId, u32)| {
+        let index = |(obj, n): (Obj, u32)| {
             let n = if count > 0 { count } else { n };
-            Some((pile.iter().position(|p| *p == id)?, n))
+            Some((pile.iter().position(|p| *p == obj)?, n))
         };
         let picks = picked.into_iter().filter_map(index).collect();
         Ok(Plan::Act(ActionAst::PickUpSome { picks }))
@@ -77,6 +75,7 @@ impl AgentSession {
             match ask_item(self, "drop", &filters::DROP, answers)? {
                 ItemPick::Index(item) => ActionAst::Drop(item),
                 ItemPick::Count(item, count) => ActionAst::DropCount { item, count },
+                ItemPick::Purse(count) => ActionAst::Gold(GoldUse::Drop { count }),
                 ItemPick::Hands => return Err(refuse("")),
             },
         ))
@@ -100,6 +99,10 @@ impl AgentSession {
         let (index, count) = match ask_item(self, "adjust", query, answers)? {
             ItemPick::Index(index) => (index, None),
             ItemPick::Count(index, count) => (index, Some(count)),
+            ItemPick::Purse(count) => {
+                let (from, to) = ('$', '$');
+                return Ok(Plan::Act(ActionAst::Adjust { from, to, count }));
+            }
             ItemPick::Hands => return Err(refuse("")),
         };
         let w = self.world_mut();

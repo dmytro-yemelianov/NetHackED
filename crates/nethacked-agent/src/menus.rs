@@ -10,9 +10,7 @@
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
 
-use nethacked_arena::ItemId;
-use nethacked_sim::{SimulationWorld, INVLET_BASIC};
-use nethacked_types::ItemClass;
+use nethacked_sim::INVLET_BASIC;
 
 use crate::command::{
     inventory_letter, refuse, Answer, MenuItem, MenuMode, Prompt, PromptKind, Reply,
@@ -20,9 +18,11 @@ use crate::command::{
 use crate::getobj::Answers;
 
 mod category;
+mod obj;
 mod objlist;
 
-pub(crate) use category::{is_worn, query_category, CategoryFlags, Filter, Pick};
+pub(crate) use category::{query_category, CategoryFlags, Filter, Pick};
+pub(crate) use obj::{pack, Obj};
 pub(crate) use objlist::{query_objlist, Objlist, ObjlistFlags};
 
 /// A line of a menu and what it picks; `None` is a line that is no choice.
@@ -152,11 +152,6 @@ pub(crate) fn heading(text: impl Into<String>) -> MenuItem {
         heading: true,
         ..line(text, "")
     }
-}
-
-pub(crate) fn class(w: &SimulationWorld, id: ItemId) -> ItemClass {
-    let item = w.arena.items.get(id);
-    item.map_or(ItemClass::Illegal, |item| item.class)
 }
 
 #[cfg(test)]

@@ -381,8 +381,7 @@ fn adjust_leaves_gold_alone_until_it_is_misplaced() {
     };
     let mut w = hero();
     never_asks(&w, "You aren't carrying anything to adjust.");
-    let gold = carry(&mut w, 9, K::GOLD_PIECE);
-    w.arena.items[gold].obj.invlet = '$';
+    w.player_gold = 9;
     never_asks(&w, "You aren't carrying anything adjustable.");
     let dagger = carry(&mut w, 1, K::DAGGER);
     w.arena.items[dagger].obj.invlet = 'a';
@@ -392,6 +391,8 @@ fn adjust_leaves_gold_alone_until_it_is_misplaced() {
     let refused = said(s.command(Command::Adjust, &[Answer::Item('$')]));
     assert_eq!(refused, ["You cannot adjust gold."]);
     // gold in another slot goes to its own without a second question
+    w.player_gold = 0;
+    let gold = carry(&mut w, 9, K::GOLD_PIECE);
     w.arena.items[gold].obj.invlet = 'b';
     let mut s = session(w);
     let p = ask(s.command(Command::Adjust, &[]));
