@@ -55,7 +55,7 @@ mod uhitm;
 mod weapon;
 mod wear;
 mod wield;
-mod wish;
+pub mod wish;
 pub mod world;
 pub mod worn;
 
