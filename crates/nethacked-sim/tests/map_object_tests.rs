@@ -119,3 +119,105 @@ fn a_seen_stack_is_itself_again() {
     assert!(call_floor(&mut w, FAR).is_empty());
     assert_eq!(w.oc_uname(K::POT_BOOZE), Some("x"));
 }
+
+/// What a hallucinating hero's command says of the object at [`FAR`].
+fn who_calls_her(w: &mut SimulationWorld) -> String {
+    assert_eq!(w.namefloorobj_prompt(Some(FAR)), None);
+    let said = call_floor(w, FAR);
+    let [line] = &said[..] else {
+        panic!("one line: {said:?}");
+    };
+    let (what, _) = line
+        .split_once(" decides to call you \"")
+        .or_else(|| line.split_once(" decide to call you \""))
+        .unwrap_or_else(|| panic!("{line}"));
+    what.to_string()
+}
+
+/// The map shows her a random object, and C makes one of that type. Four
+/// recordings with a ring there: `msg The gem decides to call you ...`, `The
+/// concave amulet ...`, `The set of gray dragon scales ...`, `The pronged
+/// polearm ...`, with `next_ident` for the look and again for the choice, then
+/// `roguename`.
+#[test]
+fn a_hallucinating_hero_is_not_told_what_lies_there() {
+    let (mut w, id) = afar(K::RIN_ADORNMENT, 1);
+    w.hero.afflictions.transient.hallucinating = 1000;
+    let mut named = std::collections::BTreeSet::new();
+    let (mut rings, mut plain) = (0, 0);
+    for _ in 0..100 {
+        let mut c = w.clone();
+        c.rnd(2);
+        c.rnd(2);
+        if c.rn2(3) != 0 {
+            c.rn2(2);
+        }
+        let what = who_calls_her(&mut w);
+        rings += usize::from(what.ends_with(" ring"));
+        plain += usize::from(state(&w) == state(&c));
+        named.insert(what);
+    }
+    assert!(named.len() > 40, "{named:?}");
+    // 28 of C's 463 types are rings
+    assert!(rings < 20, "{rings} rings");
+    // the few others are corpses and such, whose species is drawn too, and
+    // the looks without a type
+    assert!((80..100).contains(&plain), "{plain}");
+    assert!(!w.arena.items[id].obj.dknown);
+}
+
+/// The draws to come.
+fn state(w: &SimulationWorld) -> String {
+    serde_json::to_string(&w.rng).unwrap()
+}
+
+/// C's `sobj_at`: an object of the type she sees, if one lies there, is named
+/// itself, with no draw.
+#[test]
+fn a_type_she_sees_that_lies_there_is_the_real_one() {
+    let (mut w, _) = afar(K::STATUE, 1);
+    for kind in K::all().filter(|k| *k != K::STATUE) {
+        let on_floor = ItemLocation::Floor(FAR);
+        new_object(&mut w, kind, on_floor, Buc::Uncursed, 0);
+    }
+    w.update_memory();
+    w.hero.afflictions.transient.hallucinating = 1000;
+    let mut real = 0;
+    for _ in 0..100 {
+        let before = state(&w);
+        w.look_at_object(FAR).unwrap();
+        real += usize::from(state(&w) == before);
+        w.rn2(2); // the next look is another one
+    }
+    // but for the 23 looks without a type
+    assert!((85..100).contains(&real), "{real}");
+}
+
+/// The made-up object goes: nothing of it stays in the world.
+#[test]
+fn a_hallucinated_object_leaves_nothing_behind() {
+    let (mut w, _) = afar(K::RIN_ADORNMENT, 1);
+    w.hero.afflictions.transient.hallucinating = 1000;
+    let left = |w: &SimulationWorld| {
+        let timers = serde_json::to_string(&w.object_timers).unwrap();
+        (w.arena.items.len(), timers)
+    };
+    let before = left(&w);
+    for _ in 0..200 {
+        w.look_at_object(FAR).unwrap();
+    }
+    assert_eq!(left(&w), before);
+}
+
+/// A statue in sight looks like a monster to her: `msg ettin zombie`, `cmd
+/// key .`, `msg There doesn't seem to be any object there.`
+#[test]
+fn a_hallucinated_statue_is_no_object() {
+    let (mut w, _) = afar(K::STATUE, 1);
+    w.hero.afflictions.transient.hallucinating = 1000;
+    let none = ["There doesn't seem to be any object there."];
+    assert_eq!(call_floor(&mut w, FAR), none);
+    assert_eq!(w.look_at_object(FAR), None);
+    // nor is an empty square an object
+    assert_eq!(call_floor(&mut w, at(14, 5)), none);
+}
