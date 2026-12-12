@@ -93,9 +93,7 @@ impl SimulationWorld {
             return false;
         }
         // not modelled: orotten (eat.c, M7)
-        if b.class == ItemClass::Food
-            && (a.obj.oeaten != b.obj.oeaten || self.meal_left(otmp) || self.meal_left(obj))
-        {
+        if b.class == ItemClass::Food && a.obj.oeaten != b.obj.oeaten {
             return false;
         }
         // C oeroded and oeroded2, whose other names are odiluted and norevive
