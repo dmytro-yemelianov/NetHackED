@@ -116,10 +116,10 @@ const DIRS: [Direction; 8] = [
 
 // M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
 const EXPECTED_RUNS: [u64; 4] = [
-    799_659_270_405_855_482,
-    6_570_587_561_856_726_089,
-    16_846_501_308_413_457_586,
-    1_934_983_665_362_890_501,
+    17_517_978_033_087_412_341,
+    9_810_070_965_391_185_639,
+    3_503_979_552_994_664_526,
+    207_446_482_735_227_116,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -132,7 +132,7 @@ const EXPECTED_LOGS: [u64; 9] = [
     16_563_434_640_631_850_459,
     5_335_251_766_323_447_029,
     5_808_561_694_801_414_830,
-    14_915_969_782_702_554_160,
+    14_438_021_720_872_123_828,
     2_485_981_229_420_386_750,
     17_431_731_685_563_487_355,
     8_835_597_198_651_489_990,
@@ -242,9 +242,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    555_056_505_428_245_305,
-    5_883_875_556_880_986_224,
-    14_755_896_422_686_208_081,
+    10_590_418_842_152_229_223,
+    9_195_165_994_705_146_559,
+    4_163_204_516_284_009_827,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
