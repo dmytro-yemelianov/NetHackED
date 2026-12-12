@@ -58,7 +58,9 @@ Environment:
 
 - `include/rnglog.h`, `src/rnd.c`, `src/allmain.c`: `rnglog_step()` writes a
   `step <name> ident=<n>` line before each step of `newgame()` (the nine steps
-  of allmain.c:783-824); `record.py` keeps the draws of `init_objects`,
+  of allmain.c:783-824, and `newgame_end` after the last, so that step holds
+  nothing from `moveloop_preamble` or the kit's Lua load); `record.py` refuses a `probe` line C's `pline` cut (`...` and the last 3 characters
+  at 255), and keeps the draws of `init_objects`,
   `u_init_inventory_attrs` and `u_init_skills_discoveries` and turns every other
   step's draws into one `draws <n>` line.
 - `src/nhlua.c`: `u.clear_inventory()` also restarts the letters at `a`.
@@ -104,6 +106,7 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
+| `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |
 | `@want REGEX` | rerun until the trace matches (`identify-scroll`) |
 | `@retry N` | how often a failed or unwanted run is retried |
 | `@cap KB` | the trace's size cap (default 200); a longer one is cut |

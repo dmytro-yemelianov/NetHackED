@@ -69,10 +69,21 @@ In the order C produced them:
 
 - `step <name> ident=<n>` (M4): C is about to run that step of `newgame()`;
   `<n>` is `svc.context.ident` at that moment (the next object id, 2 at the
-  start). Only the startup traces have them. The nine marks, in order, are
+  start). Only the startup traces have them. The ten marks, in order, are
   `init_objects`, `role_init`, `init_dungeons`, `init_artifacts`,
-  `u_init_misc`, `mklev`, `makedog`, `u_init_inventory_attrs` and
-  `u_init_skills_discoveries` (allmain.c:783-824).
+  `u_init_misc`, `mklev`, `makedog`, `u_init_inventory_attrs`,
+  `u_init_skills_discoveries` (allmain.c:783-824) and `newgame_end`, which
+  follows the call of `u_init_skills_discoveries` (the kit's patch, O4b).
+  The step `u_init_skills_discoveries` draws nothing in C; what comes after
+  `newgame_end` is `moveloop_preamble` (`rnd(9000)`, `rnd(30)`) and the load
+  of the kit's own Lua file (two `nhl_rn2` draws), which `newgame_end` keeps as
+  `draws 4`. **Old startup traces** (`startup-valkyrie-01`, `-02`,
+  `startup-wizard-01` to `-03`) have only the first nine marks, so these four
+  draws are listed as `rng` lines after `step u_init_skills_discoveries`: they
+  are not that step's: `rnd(9000) @moveloop_preamble allmain.c:72`,
+  `rnd(30) @moveloop_preamble allmain.c:79` and two `rn2 @nhl_rn2 nhlua.c:930`.
+  A replay of an old trace drops draws whose caller is `moveloop_preamble` or
+  `nhl_rn2`.
 - `draws <n>` (M4): follows a `step` the trace does not keep: the number of
   core RNG draws C made in it. The draws of `init_objects`,
   `u_init_inventory_attrs` and `u_init_skills_discoveries` are kept as `rng`
@@ -86,8 +97,12 @@ In the order C produced them:
   quan spe cursed blessed known dknown bknown rknown tknown cknown lknown
   oeroded oeroded2 oerodeproof greased ...` for each pack object (`totable`,
   nhlobj.c:249-320). The `mksobj-all`, `mkobj-random` and `mkbox-contents`
-  traces have `obj`, `box` and `  in` lines. They are sparse: a field that is
-  0 is left out, except `o_id`, `otyp`, `quan` and `spe`. A `probe mismatch`
+  traces have `obj`, `box` and `  in` lines, and the **new** startup traces
+  (`startup-valkyrie-03`, `-04`, `startup-wizard-04` to `-06`) have sparse
+  `pack` lines. A sparse line leaves out a field that is 0, except `o_id`,
+  `otyp`, `quan` and `spe`: a missing field is 0 (`corpsenm=-1` and `age=1`
+  are printed). The old startup traces' `pack` lines are **cut**, see below.
+  A `probe mismatch`
   or `probe none` line would say that an id made another type or nothing
   (none does). `wish-forms` has `wish pack|floor invlet=... name=... ...`
   after each wish: the newest object (highest `o_id`), which the inventory
@@ -213,6 +228,20 @@ in wizard mode; where that shows, the list says so.
 |---|---|---|---|
 | `startup-valkyrie-01`, `-02` | 73,000 | process start to the first prompt (logged from the first draw, with the nine step marks and `init_objects`, `u_init_inventory_attrs` and `u_init_skills_discoveries` kept), then a `probe type` line for each of the 480 object slots, a `probe pack` line for each kit object, and the `\` menu as C prints it (`win` lines: the order of discovery; no Lua call exposes `disco[]`). Recorded until a run had two food rations (`mksobj_init`, mkobj.c:970-972): `-02` | I1, I2, G3 |
 | `startup-wizard-01` … `-03` | 77,000 | the same for a human male Wizard: the class-only kit items and their retries | I1, I2, G3 |
+| `startup-valkyrie-03`, `-04` | 73,000 | O4b: the same as `-01`, `-02` with the fixes of R11 and R14: sparse `pack` lines (none cut), and a tenth mark `newgame_end` after `u_init_skills_discoveries`. `-04` has two food rations (`owt=40`) | G3, I1, I2 |
+| `startup-wizard-04` … `-06` | 75,000 | O4b: the same for a human male Wizard, with the same two fixes | G3, I1, I2 |
+
+**Cut `probe pack` lines (old startup traces).** C's `pline` shortens a message
+over 255 characters to its first characters, `...` and its last 3 (pline.c
+`vpline`), and the old `startup-dump.lua` printed every field. In
+`startup-valkyrie-01` and `-02` (4 pack lines each) and `startup-wizard-01` to
+`-03` (14 each) every `probe pack` line ends in `...s=0` (254 characters): it
+lost `corpsenm`, `age`, `oeaten`, `lamplit` and `globby`, nearly always
+`recharged`, and `otrapped` on the cloak of magic resistance and one detection
+item of each Wizard. Do not read those fields from these five traces; read
+them from `startup-valkyrie-03`, `-04` and `startup-wizard-04` to `-06`. No other
+trace has a cut probe line, and `record.py` now refuses to write one. These
+five files stay as they are: lanes pin their heroes.
 | `mksobj-all-01` … `-03` | 134,000-208,000 | every object type made by `obj.new({id = name, class = c})`, i.e. `mksobj(id, TRUE, FALSE)` (nhlobj.c:370), each followed by a `probe obj` line and, for a container, its `probe   in` lines; `moves` is 2 | G1, G2 |
 | `mksobj-all-move1` | 116,000 | the same on the first move (`moves` 1): `mkobj_erosions` draws nothing and a sack is empty | G1 |
 | `mkobj-random-01` … `-03` | 255,000-333,000 | 300 objects each by `obj.new({})`, i.e. `mkobj(RANDOM_CLASS, FALSE)`; `moves` is 2 | G2 |

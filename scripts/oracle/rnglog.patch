@@ -93,12 +93,14 @@ diff -ruN a/src/allmain.c b/src/allmain.c
      u_init_inventory_attrs();
      docrt();
      flush_screen(1);
-@@ -821,6 +836,7 @@
+@@ -821,6 +836,9 @@
          u_init_inventory_attrs();
          bot();
      }
 +    NEWGAME_STEP("u_init_skills_discoveries");
      u_init_skills_discoveries();
++    /* ends that step: what runs after newgame() is not part of it */
++    NEWGAME_STEP("newgame_end");
  
      if (wizard) {
 diff -ruN a/src/nhlua.c b/src/nhlua.c

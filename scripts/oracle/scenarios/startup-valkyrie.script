@@ -1,7 +1,10 @@
 ; startup-valkyrie: process start to the first prompt, then every type's
 ; look and knowledge, the kit's fields and the \ menu. Runs until one Valkyrie
-; has two food rations.
+; has two food rations: numbered from 03 (01 and 02 are pinned),
+; two traces, the last with the rations.
 @runs 60
+@from 3
+@min 2
 @until ^probe pack .*name="food ration" .*quan=2 
 @log start
 @lua -
