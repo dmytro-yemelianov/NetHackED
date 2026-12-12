@@ -14,6 +14,17 @@ fn context() -> CorpseTimeoutContext {
         in_mklev: true,
     }
 }
+/// The monster context `mksobj` of a corpse gets at XL18 on level difficulty 10.
+fn monsters() -> nethacked_data::generation::MonsterGenContext {
+    nethacked_data::generation::MonsterGenContext {
+        hero_level: 18,
+        level_difficulty: 10,
+        in_hell: false,
+        align: nethacked_data::generation::DungeonAlign::None,
+        temperature: 0,
+    }
+}
+
 fn only_jackal() -> Ruleset {
     let mut rules = (*Ruleset::vanilla()).clone();
     for def in &mut rules.monsters {
@@ -97,24 +108,46 @@ fn generated_ice_children_sample_before_next_selection_with_native_rng_continuat
         let _: u32 = expected_rng.random_range(0..bound);
     }
     let mut draws = trace.iter();
-    let tree = rules
-        .create_random_item_tree(
-            &rules.item_by_id(K::ICE_BOX).unwrap().name,
-            ItemLocation::Limbo,
-            ContainerContext {
-                hero_level: 18,
-                level_difficulty: 10,
-                moves: 73,
-                in_mklev: true,
-            },
-            |bound| {
-                let &(expected, value) = draws.next().expect("extra tree draw");
-                assert_eq!(bound, expected);
-                let _: u32 = rng.random_range(0..bound);
-                value
-            },
-        )
-        .unwrap();
+    let mut next = |bound: u32| {
+        let &(expected, value) = draws.next().expect("extra tree draw");
+        assert_eq!(bound, expected);
+        let _: u32 = rng.random_range(0..bound);
+        value
+    };
+    // mkbox_cnts: the count, then each corpse samples before the next selection.
+    let count = next(21);
+    let contents: Vec<_> = (0..count)
+        .map(|_| {
+            let mut child = rules
+                .create_random_corpse(
+                    ItemLocation::Limbo,
+                    ContainerContext {
+                        hero_level: 18,
+                        level_difficulty: 10,
+                        moves: 73,
+                        in_mklev: true,
+                    },
+                    &monsters(),
+                    |_| false,
+                    &mut next,
+                )
+                .unwrap();
+            child.item.corpse_age = 0;
+            child
+        })
+        .collect();
+    let tree = nethacked_data::containers::GeneratedItem {
+        item: rules
+            .create_item_record_by_id(
+                K::ICE_BOX,
+                ItemLocation::Limbo,
+                nethacked_types::Buc::Uncursed,
+            )
+            .unwrap(),
+        contents,
+        corpse_timeout: None,
+        corpse_timer_operations: Vec::new(),
+    };
     assert_eq!(draws.len(), 0);
     assert_eq!(rng.next_u64(), expected_rng.next_u64());
     assert_eq!(tree.contents.len(), 2);
@@ -151,7 +184,6 @@ fn pure_corpse_factories_have_no_transient_recipe_or_random_draw_requirement() {
 #[test]
 fn generated_context_and_policy_controls_have_complete_literal_traces() {
     let mut rules = only_jackal();
-    let name = rules.item_by_id(K::CORPSE).unwrap().name.clone();
     // XL18 has five zero rn2(4) draws, not XL14/15's four. At moves=0
     // the fresh corpse has elapsed age0; rnz(10)=60 gives delay300.
     let trace = [
@@ -167,8 +199,7 @@ fn generated_context_and_policy_controls_have_complete_literal_traces() {
     ];
     let mut draws = trace.iter();
     let tree = rules
-        .create_random_item_tree(
-            &name,
+        .create_random_corpse(
             ItemLocation::Limbo,
             ContainerContext {
                 hero_level: 18,
@@ -176,6 +207,8 @@ fn generated_context_and_policy_controls_have_complete_literal_traces() {
                 moves: 0,
                 in_mklev: false,
             },
+            &monsters(),
+            |_| false,
             |bound| {
                 let &(expected, value) = draws.next().expect("extra context draw");
                 assert_eq!(bound, expected);
@@ -205,8 +238,7 @@ fn generated_context_and_policy_controls_have_complete_literal_traces() {
     let _: u32 = expected_rng.random_range(0..2);
     let mut calls = 0;
     let never = rules
-        .create_random_item_tree(
-            &name,
+        .create_random_corpse(
             ItemLocation::Limbo,
             ContainerContext {
                 hero_level: 18,
@@ -214,6 +246,8 @@ fn generated_context_and_policy_controls_have_complete_literal_traces() {
                 moves: 100,
                 in_mklev: true,
             },
+            &monsters(),
+            |_| false,
             |bound| {
                 calls += 1;
                 assert_eq!(bound, [1, 2][calls - 1]);

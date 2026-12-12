@@ -155,22 +155,37 @@ impl Ruleset {
         }
     }
 
-    /// C mksobj: owned species selection, gender, then the initial timeout.
-    /// Corpse gender has neuter/female/male precedence, unlike makemon.
-    pub(crate) fn initialize_corpse<'a>(
-        &'a self,
-        item: &mut ItemRecord,
+    /// C mksobj of a corpse: owned species selection, gender, then the initial
+    /// timeout, with the timer operation the sim installs. For tests and the
+    /// first-level objects; play makes its corpses through `mksobj`.
+    pub fn create_random_corpse(
+        &self,
+        location: ItemLocation,
         ctx: crate::containers::ContainerContext,
         monsters: &MonsterGenContext,
         gone: impl Fn(&MonsterDef) -> bool,
         mut rn2: impl FnMut(u32) -> u32,
-    ) -> Option<(&'a MonsterDef, Option<CorpseTimeoutRecipe>)> {
-        self.try_initialize_corpse(item, ctx, monsters, gone, |n| {
-            Ok::<_, std::convert::Infallible>(rn2(n))
+    ) -> Option<crate::containers::GeneratedItem> {
+        let mut item =
+            self.create_item_record_by_id(crate::ItemKindId::CORPSE, location, Buc::Uncursed)?;
+        let (_, recipe) = self
+            .try_initialize_corpse(&mut item, ctx, monsters, gone, |n| {
+                Ok::<_, std::convert::Infallible>(rn2(n))
+            })
+            .unwrap()?;
+        Some(crate::containers::GeneratedItem {
+            item,
+            contents: Vec::new(),
+            corpse_timeout: recipe,
+            corpse_timer_operations: recipe
+                .map(CorpseTimerOperation::Start)
+                .into_iter()
+                .collect(),
         })
-        .unwrap()
     }
 
+    /// C mksobj: owned species selection, gender, then the initial timeout.
+    /// Corpse gender has neuter/female/male precedence, unlike makemon.
     fn try_initialize_corpse<'a, E>(
         &'a self,
         item: &mut ItemRecord,

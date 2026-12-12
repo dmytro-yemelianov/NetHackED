@@ -56,29 +56,6 @@ impl Ruleset {
             .and_then(canonical_artifact_id)
     }
 
-    /// Chance follows all supported weapon/armor draws, including weapon poison.
-    /// Children and explicit inventory never call this hook.
-    pub fn random_existing_artifact(
-        &self,
-        item: &mut ItemRecord,
-        base: ItemKindId,
-        role: &str,
-        history: &mut BTreeSet<String>,
-        mut rn2: impl FnMut(u32) -> u32,
-    ) {
-        let Some(def) = self.item_by_id(base) else {
-            return;
-        };
-        let chance = match def.initialization {
-            crate::item_init::ItemInitProfile::Weapon { .. } => 20u32,
-            crate::item_init::ItemInitProfile::Armor { .. } => 40u32,
-            _ => return,
-        }
-        .saturating_add(10u32.saturating_mul(history.len().min(u32::MAX as usize) as u32));
-        if rn2(chance).min(chance - 1) == 0 {
-            self.make_existing_artifact(item, base, role, history, rn2);
-        }
-    }
     /// C artifact.c:172 mk_artifact(obj,A_NONE,99,TRUE), in extracted C order.
     pub fn make_existing_artifact(
         &self,

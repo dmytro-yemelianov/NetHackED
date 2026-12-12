@@ -1,9 +1,7 @@
-use nethacked_arena::{CorpseSpecies, EntityArena, ItemLocation};
-use nethacked_data::containers::ContainerContext;
+use nethacked_arena::{CorpseSpecies, ItemLocation};
 use nethacked_data::corpses::undead_to_corpse;
 use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Ruleset};
-use nethacked_types::Buc;
+use nethacked_data::{MonsterSpeciesId as M, Ruleset};
 
 fn context() -> MonsterGenContext {
     MonsterGenContext {
@@ -25,79 +23,6 @@ fn only_species(id: M) -> Ruleset {
         }
     }
     rules
-}
-
-#[test]
-fn ice_box_count_and_direct_corpse_draws_owned_weight_and_zero_age() {
-    let mut rules = only_species(M::JACKAL);
-    let index = rules
-        .monsters
-        .iter()
-        .position(|d| d.id == Some(M::JACKAL))
-        .unwrap();
-    rules.monsters[index].name = "renamed canid".into();
-    rules.monsters[index].body_weight = 321;
-    rules.reindex();
-    for count in [0, 1, 20] {
-        let mut draws = vec![(21, count)];
-        // Species selection, corpse gender, then C rnz(25).
-        // Every corpse samples before mkbox_cnts freezes/cancels it.
-        for _ in 0..count {
-            draws.extend([(1, 0), (2, 0), (1000, 0), (4, 1), (2, 1)]);
-        }
-        let mut expected = draws.iter();
-        let tree = rules
-            .create_random_item_tree_with_monsters(
-                &rules.item_by_id(K::ICE_BOX).unwrap().name,
-                ItemLocation::Limbo,
-                ContainerContext {
-                    hero_level: 10,
-                    level_difficulty: 10,
-                    moves: 200,
-                    in_mklev: true,
-                },
-                &context(),
-                |_| false,
-                |n| {
-                    let &(bound, value) = expected.next().expect("extra draw");
-                    assert_eq!(n, bound);
-                    value
-                },
-            )
-            .unwrap();
-        assert_eq!(expected.len(), 0);
-        assert_eq!(tree.contents.len(), count as usize);
-        assert!(tree.item.is_ice_box && tree.item.is_container);
-        assert!(!tree.item.locked && !tree.item.trapped && !tree.item.trap_known);
-        assert_eq!(tree.item.buc, Buc::Uncursed);
-        for child in &tree.contents {
-            assert!(child.contents.is_empty());
-            assert_eq!(
-                child.item.corpse_species,
-                Some(CorpseSpecies::Vanilla("JACKAL".into()))
-            );
-            assert_eq!(child.item.corpse_race, None);
-            assert_eq!(
-                (
-                    child.item.corpse_age,
-                    child.item.weight,
-                    child.item.quantity
-                ),
-                (0, 321, 1)
-            );
-        }
-        let mut arena = EntityArena::default();
-        let id = tree.attach(&mut arena, ItemLocation::Limbo);
-        assert_eq!(
-            arena.calculate_total_weight(id),
-            rules.item_by_id(K::ICE_BOX).unwrap().weight + count * 321
-        );
-        arena.advance_corpse_ages();
-        assert!(arena
-            .items_in_container(id)
-            .iter()
-            .all(|&child| arena.items[child].corpse_age == 0));
-    }
 }
 
 #[test]

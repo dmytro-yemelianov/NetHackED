@@ -154,8 +154,6 @@ pub struct ItemPatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub armor: Option<Option<ArmorDef>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub initialization: Option<nethacked_data::item_init::ItemInitProfile>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generation_weight: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unique: Option<bool>,

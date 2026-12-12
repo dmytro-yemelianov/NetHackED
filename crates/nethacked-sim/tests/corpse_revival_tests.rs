@@ -710,8 +710,7 @@ fn actual_death_generated_and_wish_revival() {
             };
             let rs = w.ruleset.clone();
             let tree = rs
-                .create_random_item_tree_with_monsters(
-                    "corpse",
+                .create_random_corpse(
                     ItemLocation::Limbo,
                     ContainerContext {
                         hero_level: 18,

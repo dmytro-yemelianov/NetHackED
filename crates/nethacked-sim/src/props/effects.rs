@@ -4,9 +4,8 @@
 //! warned of.
 
 use nethacked_arena::{ActorRecord, ItemId};
-use nethacked_data::item_init::ItemInitProfile;
 use nethacked_data::props::intrinsic::TIMEOUT;
-use nethacked_data::{ItemKindId as K, Prop, WornMask};
+use nethacked_data::{objclass_of, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 
@@ -90,12 +89,7 @@ impl SimulationWorld {
         };
         let def = resolve_item_def(item, &self.ruleset);
         let otyp = def.and_then(|d| d.id);
-        let charged = def.is_some_and(|d| {
-            matches!(
-                d.initialization,
-                ItemInitProfile::Ring { charged: true, .. }
-            )
-        });
+        let charged = otyp.is_some_and(|o| objclass_of(o).charged);
         if otyp == Some(K::MEAT_RING) {
             return false;
         }

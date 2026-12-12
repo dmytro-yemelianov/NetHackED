@@ -193,8 +193,7 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
         } else {
             let rules = w.ruleset.clone();
             let tree = rules
-                .create_random_item_tree_with_monsters(
-                    "corpse",
+                .create_random_corpse(
                     ItemLocation::Limbo,
                     ContainerContext {
                         hero_level: 18,

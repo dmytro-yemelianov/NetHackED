@@ -696,12 +696,7 @@ impl SimulationWorld {
                 if def.id == Some(ItemKindId::CORPSE) && item.corpse_species.is_none() {
                     item.corpse_species = Some(nethacked_arena::CorpseSpecies::Unspecified);
                 }
-                if matches!(
-                    def.initialization,
-                    nethacked_data::item_init::ItemInitProfile::Container {
-                        container: nethacked_data::item_init::ContainerInit::IceBox
-                    }
-                ) {
+                if def.id == Some(ItemKindId::ICE_BOX) {
                     item.is_ice_box = true;
                 }
             }

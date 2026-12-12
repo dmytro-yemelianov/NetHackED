@@ -623,11 +623,9 @@ fn old_fixed_hp_pack_loads_without_changing_its_hash() {
 }
 
 #[test]
-fn old_item_profiles_load_fixed_without_changing_hash() {
-    use nethacked_data::item_init::ItemInitProfile;
+fn old_item_weights_load_missing_without_changing_hash() {
     let mut rules = (*Ruleset::vanilla()).clone();
     for item in &mut rules.items {
-        item.initialization = ItemInitProfile::Fixed;
         item.generation_weight = 0;
         item.generation_weight_missing = true;
     }
@@ -638,12 +636,8 @@ fn old_item_profiles_load_fixed_without_changing_hash() {
         ruleset: rules,
     };
     let bytes = nethacked_pack::nhpack_to_bytes(&bundle);
-    assert!(!std::str::from_utf8(&bytes)
-        .unwrap()
-        .contains("initialization"));
     let (loaded, reference, _) = nethacked_pack::load_nhpack_bytes(&bytes).unwrap();
     assert_eq!(reference.hash, bundle.hash);
-    assert!(loaded.items.iter().all(|i| i.initialization.is_fixed()));
     assert!(loaded.items.iter().all(|i| i.generation_weight == 0));
     assert!(!std::str::from_utf8(&bytes)
         .unwrap()
@@ -651,8 +645,7 @@ fn old_item_profiles_load_fixed_without_changing_hash() {
 }
 
 #[test]
-fn item_profiles_are_explicit_custom_opt_in_and_class_validated() {
-    use nethacked_data::item_init::ItemInitProfile;
+fn the_pack_key_initialization_is_gone() {
     let dir = temp_pack_dir("item-profile");
     write_vanilla_manifest(&dir, "item-profile");
     let custom = r#"
@@ -671,53 +664,25 @@ oc_magic = false
 nutrition = 0
 "#;
     fs::write(dir.join("items.toml"), custom).unwrap();
-    let (fixed, report) = build(&dir).unwrap();
+    let (built, report) = build(&dir).unwrap();
     assert!(report.is_ok());
-    assert_eq!(
-        fixed.ruleset.item("custom camera").unwrap().initialization,
-        ItemInitProfile::Fixed
-    );
-    let item = fixed
-        .ruleset
-        .create_random_item_supported_fields_by_name(
-            "custom camera",
-            serde_json::from_str("\"Limbo\"").unwrap(),
-            1,
-            |_| panic!("custom fixed draw"),
+    assert_eq!(built.ruleset.item("custom camera").unwrap().weight, 17);
+    // The parser rejects the key as unknown (M4 owner answer 5).
+    for profile in [
+        r#"{ kind = "tool", charges = "camera" }"#,
+        r#"{ kind = "wand", charges = "standard" }"#,
+    ] {
+        fs::write(
+            dir.join("items.toml"),
+            format!("{custom}initialization = {profile}\n"),
         )
         .unwrap();
-    assert_eq!((item.weight, item.enchantment), (17, 0));
-    fs::write(
-        dir.join("items.toml"),
-        format!("{custom}initialization = {{ kind = \"tool\", charges = \"camera\" }}\n"),
-    )
-    .unwrap();
-    let (sampled, report) = build(&dir).unwrap();
-    assert!(report.is_ok());
-    let item = sampled
-        .ruleset
-        .create_random_item_supported_fields_by_name(
-            "custom camera",
-            serde_json::from_str("\"Limbo\"").unwrap(),
-            1,
-            |n| {
-                assert_eq!(n, 70);
-                69
-            },
-        )
-        .unwrap();
-    assert_eq!((item.weight, item.enchantment), (17, 99));
-    fs::write(
-        dir.join("items.toml"),
-        format!("{custom}initialization = {{ kind = \"wand\", charges = \"standard\" }}\n"),
-    )
-    .unwrap();
-    assert!(build(&dir).is_err());
+        assert!(build(&dir).is_err());
+    }
 }
 
 #[test]
-fn container_profiles_validate_flags_and_generation_weight() {
-    use nethacked_data::item_init::{ContainerInit, ItemInitProfile};
+fn generation_weight_is_validated() {
     use nethacked_data::ItemKindId;
     let mut rules = (*Ruleset::vanilla()).clone();
     assert!(nethacked_pack::validate(&rules).errors.is_empty());
@@ -726,20 +691,6 @@ fn container_profiles_validate_flags_and_generation_weight() {
         .iter()
         .position(|d| d.id == Some(ItemKindId::SACK))
         .unwrap();
-    rules.items[index].is_container = false;
-    assert!(nethacked_pack::validate(&rules)
-        .errors
-        .iter()
-        .any(|d| d.message.contains("coherent container")));
-    rules.items[index].is_container = true;
-    rules.items[index].initialization = ItemInitProfile::Container {
-        container: ContainerInit::HoldingBag,
-    };
-    assert!(nethacked_pack::validate(&rules)
-        .errors
-        .iter()
-        .any(|d| d.message.contains("coherent container")));
-    rules.items[index].is_bag_of_holding = true;
     rules.items[index].generation_weight = 10001;
     assert!(nethacked_pack::validate(&rules)
         .errors
@@ -838,7 +789,6 @@ fn old_compiled_artifact_metadata_defaults_load_with_verified_hash() {
 
 #[test]
 fn authored_owned_items_reach_public_levels_and_replay_full_saves() {
-    use nethacked_data::item_init::{ItemInitProfile, ToolCharges};
     use nethacked_data::roles::CharacterConfig;
     use nethacked_sim::SimulationWorld;
     use nethacked_types::{BranchId, ItemClass};
@@ -868,7 +818,6 @@ is_bag_of_holding = false
 oc_magic = false
 nutrition = 0
 generation_weight = {weight}
-initialization = {{ kind = "tool", charges = "camera" }}
 "#
         ));
     }
@@ -895,12 +844,6 @@ initialization = {{ kind = "tool", charges = "camera" }}
     write_nhpack(&pack, &path).unwrap();
     let (rules, reference) = load_nhpack(&path).unwrap();
     assert_eq!(rules.item("owned camera").unwrap().id, None);
-    assert_eq!(
-        rules.item("owned camera").unwrap().initialization,
-        ItemInitProfile::Tool {
-            charges: ToolCharges::Camera
-        }
-    );
     assert!(
         !rules
             .item("disabled camera")

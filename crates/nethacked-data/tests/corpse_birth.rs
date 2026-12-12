@@ -188,8 +188,7 @@ fn corpse_gender_has_distinct_neuter_first_precedence_and_exact_variable_draw() 
         let mut calls = trace.iter();
         let (ctx, monsters) = context();
         let tree = rules
-            .create_random_item_tree_with_monsters(
-                "corpse",
+            .create_random_corpse(
                 ItemLocation::Limbo,
                 ctx,
                 &monsters,
