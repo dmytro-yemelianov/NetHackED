@@ -47,7 +47,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | A4 | agent | Sonnet | done | f523fd1 | pending-question wiring in every frontend, after X2's commit |
 | O5 | oracle | Sonnet | done | e7b4bb4 | F66, F67 and F69 reproduced in C 5.0 and unchanged upstream; three reports drafted, none sent |
 | X3 | sim | Sonnet | done | 22483a2 | batch Creation sites; after X2 |
-| X4 | sim | Sonnet | running |  | F72: the order of a pile, a container and the `#` letters, newest first; before A2 |
+| X4 | sim | Sonnet | running | 28398f1 | F72: the order of a pile, a container and the `#` letters, newest first; merged, its report is due |
 | K1 | stacks | Opus | done | 906a77a | batch Stacks (K1→K2→K3); after X2 |
 | K2 | stacks | Opus | done | 0698a86 | batch Stacks |
 | K3 | stacks | Opus | done | 1f4eeee | batch Stacks |

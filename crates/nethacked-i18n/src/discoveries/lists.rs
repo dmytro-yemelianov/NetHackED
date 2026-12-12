@@ -184,12 +184,15 @@ impl Messages {
     /// A relic by its look; C adds the word to the Book of the Dead's, whose
     /// look alone ("papyrus") does not say what it is.
     // C: part of `disco_fmt_uniq` (o_init.c)
-    pub fn relic_by_look(look: &str, book: bool, locale: Locale) -> String {
-        let look = crate::t_item(look, locale);
-        match (book, locale) {
-            (false, _) => look,
-            (true, Locale::En) => format!("{look} spellbook"),
-            (true, Locale::Uk) => format!("книга заклять ({look})"),
+    pub fn relic_by_look(look: &str, class: ItemClass, locale: Locale) -> String {
+        let look = match locale {
+            Locale::En => look.to_string(),
+            Locale::Uk => crate::objnam::look_text_uk(class, look),
+        };
+        match (class, locale) {
+            (ItemClass::Spellbook, Locale::En) => format!("{look} spellbook"),
+            (ItemClass::Spellbook, Locale::Uk) => format!("книга заклять ({look})"),
+            _ => look,
         }
     }
 }

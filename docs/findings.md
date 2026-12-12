@@ -239,6 +239,26 @@ Found and confirmed by the find-then-refute review of `m4-gate-0..9baa3c2` (2026
 | GR1-25 | crates/nethacked-agent/src/stage.rs:14 | The stage contract says the knowledge bits `known`, `dknown`, `bknown` and `type_known` are "each default true (the staged state)". | low | fixed (ce8a7dd) |
 | GR1-26 | crates/nethacked-sim/tests/m4_gate1.rs:198 | The names-events replay collects C's `ask` lines into Segment.asks and never compares them, so every question of the trace is silently skipped. | low | fixed (ce8a7dd) |
 
+## Gate 2 review of M4 (GR2)
+
+Part 1: an Opus find-then-refute review of `m4-gate-1..d4aab6d` (wishes, stacks and pickup, inventory and creation sites), 2026-12-12. 13 findings, all confirmed, none high.
+
+| ID | Where | What | Severity | Status |
+|---|---|---|---|---|
+| GR2-1 | crates/nethacked-sim/src/wish/lookup.rs:192 | A wish finds the slime mold by "slime mold"; C renames the row to "fruit" at startup (options.c:7341), so "fruit" must match with its rn2(76), and "slime mold" only in the fruit loop, which draws nothing | medium | open: repair `wish` |
+| GR2-2 | crates/nethacked-sim/src/actions/wish.rs:221 | The djinni is placed by `spawn_monster_near`: no draws, always the same side, and with no floor within 3 squares the wish is lost. C: `enexto_core` (teleport.c), shuffled rings, then the whole map, and he flies | medium | open: repair `wish` |
+| GR2-3 | crates/nethacked-sim/src/wish/lookup.rs:120 | "polearm named Bob" keeps the name; C has lost it by then (`d->name = artifact_name(..)`, objnam.c:4876) | low | open: repair `wish` |
+| GR2-4 | crates/nethacked-sim/tests/wish_tests.rs:116 | The `wish-forms` replay drops C's empty window lines without saying so, which hides six blank lines missing from the wish help (zap.c:6165) | low | open: repair `wish` |
+| GR2-5 | crates/nethacked-sim/src/invent/hold.rs:145 | Wished gold lies in the pack as an object beside the purse (`player_gold`): it cannot pay, and is missing from the score and the status line | medium | open: repair `stacks` |
+| GR2-6 | crates/nethacked-sim/src/invent/adjust.rs:183 | `#adjust` does not see the purse: "$" gives "You don't have that object.", and a hero with gold only is told "anything to adjust"; C: "You cannot adjust gold.", "anything adjustable" | low | open: repair `stacks` |
+| GR2-7 | crates/nethacked-sim/src/wield/names.rs:105 | `prinv` with a partial count takes the wielded phrase from the whole stack: "(wielded)" where C says "(weapon in right hand)" (invent.c:2895-2918) | low | open: repair `stacks` |
+| GR2-8 | crates/nethacked-sim/src/u_init.rs:388 | The starting kit stays marked as just picked up; C clears the marks on a new game (allmain.c:74) | low | open: repair `stacks` |
+| GR2-9 | crates/nethacked-sim/src/pickup.rs:321 | Taking something out of a carried container clears the just-picked-up marks; C does so only for `#loot` (pickup.c:2170, apply.c:4277) | low | open: repair `stacks` |
+| GR2-10 | crates/nethacked-sim/src/invent/show.rs:196 | A row of the inventory list has the shuffled colour of an unseen object's true type; C draws the generic glyph, gray (display.h:806) | medium | open: repair `stacks` |
+| GR2-11 | crates/nethacked-sim/tests/creation_sites_tests.rs:88 | `a_blind_kill_leaves_an_unseen_corpse` passes without the rule it names: every new corpse has dknown 0 | medium | open: repair `stacks` |
+| GR2-12 | crates/nethacked-sim/src/identify/by_quaff.rs:65 | A blessed potion of monster detection says the uncursed lines; C draws rn2(100)+100 and returns before them (potion.c `peffect_monster_detection`) | low | open: repair `wish` |
+| GR2-13 | crates/nethacked-sim/src/invent/show.rs:196 | Every corpse in the inventory list has the colour of the CORPSE type; C takes the species' colour (display.c:3004) | low | open: repair `stacks` |
+
 ## Oracle limits (not bugs)
 
 | ID | Scenario | Limit |

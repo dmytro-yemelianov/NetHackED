@@ -183,8 +183,8 @@ impl SimulationWorld {
         let look = self.oc_descr(kind).filter(|_| !self.oc_name_known(kind));
         let name = match look {
             Some(look) => {
-                let book = self.objects.row(kind.obj_index()).class == ItemClass::Spellbook;
-                Messages::relic_by_look(look, book, self.locale)
+                let class = self.objects.row(kind.obj_index()).class;
+                Messages::relic_by_look(look, class, self.locale)
             }
             None => {
                 let actual = self.type_view(kind.obj_index()).actual;
@@ -235,7 +235,11 @@ impl SimulationWorld {
             _ if harp.contains(&idx) && !typ.name_known => "harp".into(),
             actual => actual.unwrap_or_default(),
         };
-        Messages::with_actual_name(&name, &actual, self.locale)
+        Messages::with_actual_name(
+            &name,
+            &nethacked_i18n::t_item(&actual, self.locale),
+            self.locale,
+        )
     }
 }
 

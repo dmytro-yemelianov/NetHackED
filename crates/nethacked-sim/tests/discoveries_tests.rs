@@ -368,8 +368,16 @@ fn the_list_is_ukrainian_for_a_ukrainian_hero() {
     let list = texts(&w.dodiscovered());
     assert_eq!(list[0], "Відкриття, за абеткою в усіх класах разом");
     assert!(list.contains(&"Унікальні речі або реліквії".to_string()));
-    assert!(
-        list.contains(&"  каблучка під назвою Alpha (engagement)".to_string()),
-        "{list:#?}"
-    );
+    for row in [
+        "  каблучка під назвою Alpha (заручальна)",
+        "  срібний дзвіночок",
+        "  книга заклять (папірусна)",
+    ] {
+        assert!(list.contains(&row.to_string()), "{row}: {list:#?}");
+    }
+    // and no row shows C's word for a look; a name the hero gave is hers
+    let hers = |l: &String| l.contains(" під назвою ");
+    let latin = |l: &&String| !hers(l) && l.chars().any(|c| c.is_ascii_lowercase());
+    let left: Vec<_> = list.iter().filter(latin).collect();
+    assert_eq!(left, Vec::<&String>::new());
 }
