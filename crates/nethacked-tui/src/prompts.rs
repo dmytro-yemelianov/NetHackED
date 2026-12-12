@@ -22,7 +22,10 @@ pub fn key_char(key: KeyEvent) -> Option<char> {
         return Some(c);
     }
     let mut byte = c as u8;
-    if key.modifiers.contains(KeyModifiers::CONTROL) && c.is_ascii_alphabetic() {
+    // C: cmd.c C('_') is #retravel; the bytes 0x1c-0x1f are no digits.
+    if key.modifiers.contains(KeyModifiers::CONTROL)
+        && (c.is_ascii_alphabetic() || matches!(c, '\\' | ']' | '^' | '_'))
+    {
         byte &= 0x1f;
     }
     if key.modifiers.contains(KeyModifiers::ALT) {
@@ -284,6 +287,15 @@ mod tests {
         assert_eq!(key_char(with('з', KeyModifiers::ALT)), Some('\u{f0}'));
         assert_eq!(key_char(code(KeyCode::Up)), Some('k'));
         assert_eq!(key_char(code(KeyCode::Enter)), None);
+    }
+
+    #[test]
+    fn control_punctuation_keeps_its_control_byte() {
+        // C: cmd.c C('_') is #retravel; none of 0x1c-0x1f is a digit.
+        let ctrl = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL);
+        for (c, byte) in [('\\', '\x1c'), (']', '\x1d'), ('^', '\x1e'), ('_', '\x1f')] {
+            assert_eq!(key_char(ctrl(c)), Some(byte));
+        }
     }
 
     #[test]
