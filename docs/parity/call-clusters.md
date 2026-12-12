@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 348 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1299 unported functions remain, with 2150 calls among them.
+- **Graph.** 1661 mechanics functions. 353 are ported (`rust_src` is not empty) and 14 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1294 unported functions remain, with 2148 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (53, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3 and M4 plans (below): at most 7 functions and 481 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -65,7 +65,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| M4 Identification and items | 7 | 25 | 2489 | 20 | 65 | 1 | 6 | 0 |
+| M4 Identification and items | 5 | 20 | 1705 | 14 | 65 | 1 | 4 | 0 |
 | M5 Living monsters | 52 | 255 | 18176 | 544 | 734 | 30 | 12 | 10 |
 | M6 Dungeon breadth | 33 | 152 | 8535 | 380 | 188 | 15 | 0 | 18 |
 | M7 Content breadth | 73 | 345 | 25344 | 627 | 1492 | 52 | 19 | 2 |
@@ -75,7 +75,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 21 | 117 | 7151 | 131 | 367 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 35 | 138 | 8021 | 85 | 262 | 0 | 0 | 0 |
-| all | 278 | 1299 | 87574 | 2064 | 3845 | | | |
+| all | 276 | 1294 | 86790 | 2058 | 3845 | | | |
 
 ## Calls against the milestone order
 
@@ -84,7 +84,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | From | Into | Calls | Calling clusters | Called clusters |
 |---|---|---:|---:|---:|
 | M4 | M5 | 3 | 3 | 3 |
-| M4 | M6 | 4 | 3 | 1 |
+| M4 | M6 | 3 | 2 | 1 |
 | M4 | M7 | 5 | 2 | 3 |
 | M4 | M8 | 2 | 1 | 1 |
 | M4 | unassigned | 10 | 5 | 6 |
@@ -101,17 +101,15 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M4 — Identification and items
 
-7 clusters, 25 functions, 2489 C lines, 20 draws, 65 messages.
+5 clusters, 20 functions, 1705 C lines, 14 draws, 65 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M4-01 | apply.c: catch_lit; do.c: flooreffects; mkobj.c: obj_nexto_xy, obj_meld, pudding_merge_message; trap.c: fire_damage, lava_damage | 481 | 8 | 25 | file | - | M5-41, M6-20, M7-43, U-01, U-03, U-04, U-08 |
 | M4-02 | o_init.c: choose_disco_sort, dodiscovered, doclassdisco | 391 | 0 | 5 | rows | flow-ui: known / knownclass; flow-ui: Discoveries list; objects-dungeon: Discoveries list () | M8-01, U-03 |
 | M4-03 | mkobj.c: costly_alteration, shrink_glob, maybe_adjust_light, rnd_treefruit_at, mk_tt_object, peek_at_iced_corpse_age, obj_timer_checks | 376 | 2 | 10 | file | - | M5-37, U-03 |
-| M4-04 | objnam.c: rnd_otyp_by_wpnskill, rnd_otyp_by_namedesc, wizterrainwish, dbterrainmesg | 462 | 4 | 22 | file | - | M6-20, M7-62, M7-64, U-12 |
+| M4-04 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | file | - | M6-20, M7-62, M7-64, U-12 |
 | M4-05 | mkobj.c: hornoplenty | 89 | 2 | 3 | file | - | M5-09, U-02, U-03 |
-| M4-06 | objnam.c: readobjnam_postparse1 | 423 | 1 | 0 | file | - | M6-20 |
-| M4-07 | objnam.c: readobjnam_preparse, readobjnam_postparse2 | 267 | 3 | 0 | file | - | - |
 
 ## M5 — Living monsters
 

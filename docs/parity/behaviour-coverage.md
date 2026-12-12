@@ -15,7 +15,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
-| Objects: tools | 50 | 10 | 20% |
+| Objects: tools | 50 | 11 | 22% |
 
 ## Attack types (AT_*)
 
@@ -319,7 +319,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `MAGIC_WHISTLE` | magic whistle | ❌ |
 | `WOODEN_FLUTE` | wooden flute | ❌ |
 | `MAGIC_FLUTE` | magic flute | ❌ |
-| `TOOLED_HORN` | tooled horn | ❌ |
+| `TOOLED_HORN` | tooled horn | ✅ |
 | `FROST_HORN` | frost horn | ❌ |
 | `FIRE_HORN` | fire horn | ❌ |
 | `HORN_OF_PLENTY` | horn of plenty | ❌ |
