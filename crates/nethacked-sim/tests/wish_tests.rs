@@ -437,6 +437,7 @@ fn a_wished_name_goes_onto_the_object() {
         names.into_iter().next().flatten().unwrap_or_default()
     };
     assert_eq!(oname("dagger named Sting Too"), "Sting Too");
+    assert_eq!(oname("polearm named Bob"), "", "lost with no artifact");
     assert_eq!(oname("novel named color of magic"), "The Colour of Magic");
     let long = format!("dagger named {}", "x".repeat(80));
     assert_eq!(oname(&long).len(), 62, "PL_PSIZ with its NUL");

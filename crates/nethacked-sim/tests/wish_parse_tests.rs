@@ -428,6 +428,31 @@ fn a_slime_mold_is_the_fruit() {
     }
 }
 
+/// C gives a name that is no artifact's back as null, and only the "polearm"
+/// and "hammer" groups come after that.
+// C: objnam.c readobjnam_postparse3
+// C: objnam.c readobjnam
+#[test]
+fn only_a_group_of_weapons_loses_the_name() {
+    for text in [
+        "polearm named Bob",
+        "polearms named Bob",
+        "hammer named Bob",
+        "pair of hammer named Bob",
+    ] {
+        assert_eq!(data(text).named(), None, "{text:?}");
+    }
+    for text in [
+        "dagger named Bob",
+        "long sword named Bob",
+        "war hammer named Bob",
+        "lamp named Bob",
+        "wakizashi named Bob",
+    ] {
+        assert_eq!(data(text).named().as_deref(), Some("Bob"), "{text:?}");
+    }
+}
+
 #[test]
 fn the_amulet_is_fake_unless_named_in_full() {
     let amulet = |text: &str| {

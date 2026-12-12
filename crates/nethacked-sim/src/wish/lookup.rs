@@ -117,7 +117,11 @@ impl SimulationWorld {
         if d.fruit(&fruitname(false)) {
             return d.found(K::SLIME_MOLD);
         }
-        // not modelled: artifact_name, an artifact by its name alone (M7)
+        if d.oclass.is_none() && d.actualn.is_some() {
+            // not modelled: artifact_name, an artifact by its name alone (M7);
+            // without one it gives null, and the wish's own name is lost
+            d.name = None;
+        }
         if let Some(class) = d.oclass {
             let same = |(sp, otyp): &&(&str, K)| {
                 self.objects.row(otyp.obj_index()).class == class && wishymatch(d.bp(), sp, true)
