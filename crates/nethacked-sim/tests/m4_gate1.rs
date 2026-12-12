@@ -7,7 +7,7 @@
 mod objects;
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_data::{objclass, CharacterConfig, ItemKindId as K, ObjIdx, RaceId, RoleId};
+use nethacked_data::{objclass, CharacterConfig, ItemKindId as K, ObjIdx, RaceId, RoleId, WandDir};
 use nethacked_i18n::Messages;
 use nethacked_sim::obj_classes::ObjClasses;
 use nethacked_sim::oracle::{self, probe_field, Draw, Trace, TraceEvent};
@@ -128,9 +128,19 @@ fn the_steps_of_a_startup_trace_run_in_one_world_in_order() {
 
         // step 1, init_objects: the looks and the direction of the wand of
         // nothing, every draw of C's
-        w.attach_tape(step_draws(&t, "init_objects"));
+        let draws = step_draws(&t, "init_objects");
+        w.attach_tape(draws.clone());
         w.init_objects();
         assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
+        // o_init.c:234: rn2(2) ? NODIR : IMMEDIATE, from the trace's own draw
+        let dir = draws.iter().find(|d| d.site.ends_with("o_init.c:234"));
+        let dir = dir.unwrap_or_else(|| panic!("{name}: no draw at o_init.c:234"));
+        let want = if dir.result != 0 {
+            WandDir::NoDir
+        } else {
+            WandDir::Immediate
+        };
+        assert_eq!(w.wan_nothing_oc_dir(), want, "{name}");
         for p in oracle::probes(&t) {
             let Some(rest) = p.strip_prefix("type ") else {
                 continue;

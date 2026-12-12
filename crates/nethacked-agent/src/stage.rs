@@ -285,8 +285,9 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
     for (set, bit) in flags {
         *bit = set.unwrap_or(*bit);
     }
-    if let (Some(known), Some(kind)) = (it.type_known, w.ruleset.item(&name).and_then(|d| d.id)) {
-        w.set_oc_name_known(kind, known);
+    // the staged state knows the type unless the item says it does not
+    if let Some(kind) = w.ruleset.item(&name).and_then(|d| d.id) {
+        w.set_oc_name_known(kind, it.type_known.unwrap_or(true));
     }
     let id = w.arena.spawn_item(rec);
     let don = |w: &mut SimulationWorld, hand| {

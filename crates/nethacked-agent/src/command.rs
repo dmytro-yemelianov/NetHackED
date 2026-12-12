@@ -333,7 +333,7 @@ impl AgentSession {
 
     // The error is an Ask or a Refused reply, never the large Done.
     #[allow(clippy::result_large_err)]
-    fn plan(&self, cmd: Command, answers: &mut Answers) -> Result<Plan, Reply> {
+    fn plan(&mut self, cmd: Command, answers: &mut Answers) -> Result<Plan, Reply> {
         let act = |action| Ok(Plan::Act(action));
         match cmd {
             Command::Move(dir) => act(ActionAst::Move(dir)),
