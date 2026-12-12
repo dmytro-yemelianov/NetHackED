@@ -1167,7 +1167,7 @@ impl SimulationWorld {
             if let Some(it) = self.arena.items.get(iid) {
                 if let Some(arch) = self.ruleset.item(&it.name) {
                     if arch.is_light_source() && it.obj.lamplit {
-                        let radius = arch.light_radius();
+                        let radius = arch.light_radius(it.quantity, it.enchantment);
                         if radius > 0 {
                             light_sources.push((p_coord, radius));
                         }

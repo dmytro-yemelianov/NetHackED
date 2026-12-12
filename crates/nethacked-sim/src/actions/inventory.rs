@@ -2,11 +2,12 @@
 
 use nethacked_arena::ItemLocation;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::{Prop, WornMask};
+use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 use rand::Rng;
 
+use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
 use crate::end::{Killer, MAGICAL_EXPLOSION};
 use crate::events::GameEvent;
@@ -51,20 +52,19 @@ impl SimulationWorld {
     }
 
     /// Builds the C `mbag_explodes` view of an arena item and its recursive
-    /// contents. Kind is detected by name; charges are `enchantment` (`obj->spe`).
-    /// STOPGAP: name matching stands in for real item kinds, which the data
-    /// catalog lacks for wand of cancellation / bag of tricks.
+    /// contents. The kind is the object's `otyp`; charges are `enchantment` (`obj->spe`).
     fn bag_check_tree(&self, id: nethacked_arena::ItemId) -> nethacked_core::BagCheckItem {
         use nethacked_core::{BagCheckItem, BagCheckKind};
         let rec = self.arena.items.get(id);
+        let otyp = rec
+            .and_then(|r| resolve_item_def(r, &self.ruleset))
+            .and_then(|def| def.id);
         let kind = match rec {
             Some(r) if r.is_bag_of_holding => BagCheckKind::BagOfHolding,
-            Some(r) if r.name.contains("wand of cancellation") => {
-                BagCheckKind::WandOfCancellation {
-                    charges: i32::from(r.enchantment),
-                }
-            }
-            Some(r) if r.name.contains("bag of tricks") => BagCheckKind::BagOfTricks {
+            Some(r) if otyp == Some(K::WAN_CANCELLATION) => BagCheckKind::WandOfCancellation {
+                charges: i32::from(r.enchantment),
+            },
+            Some(r) if otyp == Some(K::BAG_OF_TRICKS) => BagCheckKind::BagOfTricks {
                 charges: i32::from(r.enchantment),
             },
             _ => BagCheckKind::Other,
@@ -246,7 +246,7 @@ impl SimulationWorld {
                 return events;
             };
 
-            let name = item.name.to_lowercase();
+            let kind = resolve_item_def(item, &self.ruleset).and_then(|def| def.id);
             let player_coord = self
                 .arena
                 .actors
@@ -255,13 +255,14 @@ impl SimulationWorld {
                 .unwrap_or(Coord::new_unchecked(0, 0));
             let on_vs = self.vibrating_square == Some(player_coord);
 
-            if name.contains("bell of opening") {
+            // C: apply.c doapply, the switch on `obj->otyp`
+            if kind == Some(K::BELL_OF_OPENING) {
                 self.use_bell(item_id, on_vs, &mut events);
-            } else if name.contains("candelabrum") {
+            } else if kind == Some(K::CANDELABRUM_OF_INVOCATION) {
                 self.use_candelabrum(item_id, on_vs, &mut events);
-            } else if name.contains("candle") {
+            } else if matches!(kind, Some(K::TALLOW_CANDLE | K::WAX_CANDLE)) {
                 self.use_candle(item_id, &mut events);
-            } else if name.contains("lamp") || name.contains("lantern") {
+            } else if matches!(kind, Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN)) {
                 self.use_lamp(item_id, &mut events);
             } else {
                 // C: the last line of `doapply` (apply.c); not modelled:

@@ -167,3 +167,51 @@ fn undead_and_demons_are_cs_flags() {
         assert!(!of(name).is_demon_or_undead(), "{name}");
     }
 }
+
+#[test]
+fn light_and_meat_are_cs_kinds_not_words_in_a_name() {
+    // timeout.c begin_burn: lamps and lantern 3, oil 1; light.c candle_light_range
+    let rules = nethacked_data::Ruleset::vanilla();
+    let of = |id: ItemKindId| rules.item_by_id(id).unwrap();
+    for id in [
+        ItemKindId::OIL_LAMP,
+        ItemKindId::MAGIC_LAMP,
+        ItemKindId::BRASS_LANTERN,
+    ] {
+        assert!(of(id).is_light_source());
+        assert_eq!(of(id).light_radius(1, 0), 3, "{id:?}");
+    }
+    assert_eq!(of(ItemKindId::POT_OIL).light_radius(1, 0), 1);
+    // one candle has range 2, 4 have 3, 9 have 4: the old word test said 1
+    let candle = of(ItemKindId::WAX_CANDLE);
+    let ranges: Vec<_> = [1, 3, 4, 8, 9, 15, 16]
+        .map(|n| candle.light_radius(n, 0))
+        .into();
+    assert_eq!(ranges, [2, 2, 3, 3, 4, 4, 5]);
+    // the candelabrum is a light source (its name has no "candle" in it)
+    let candelabrum = of(ItemKindId::CANDELABRUM_OF_INVOCATION);
+    assert!(candelabrum.is_light_source());
+    assert_eq!(
+        [0, 3, 4, 6, 7].map(|n| candelabrum.light_radius(1, n)),
+        [2, 2, 3, 3, 4]
+    );
+    assert!(!of(ItemKindId::TIN_WHISTLE).is_light_source());
+    assert_eq!(of(ItemKindId::TIN_WHISTLE).light_radius(1, 0), 0);
+    // eat.c: FLESH food breaks vegetarian conduct, an egg does not
+    for id in [
+        ItemKindId::CORPSE,
+        ItemKindId::TRIPE_RATION,
+        ItemKindId::MEATBALL,
+        ItemKindId::MEAT_STICK,
+    ] {
+        assert!(of(id).is_meat(), "{id:?}");
+    }
+    for id in [
+        ItemKindId::EGG,
+        ItemKindId::APPLE,
+        ItemKindId::FOOD_RATION,
+        ItemKindId::TIN,
+    ] {
+        assert!(!of(id).is_meat(), "{id:?}");
+    }
+}

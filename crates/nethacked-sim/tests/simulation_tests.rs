@@ -520,13 +520,12 @@ fn put_in(
     })
 }
 
-fn carried_wand(sim: &mut SimulationWorld, name: &str, charges: i8) -> nethacked_arena::ItemId {
-    let mut rec = create_item_record(
-        ItemKindId::DAGGER,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Uncursed,
-    );
-    rec.name = name.to_string();
+fn carried_wand(
+    sim: &mut SimulationWorld,
+    kind: ItemKindId,
+    charges: i8,
+) -> nethacked_arena::ItemId {
+    let mut rec = create_item_record(kind, ItemLocation::CarriedBy(sim.player_id), Buc::Uncursed);
     rec.enchantment = charges;
     sim.arena.spawn_item(rec)
 }
@@ -539,12 +538,12 @@ fn test_boh_explodes_on_charged_cancellation_not_empty() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
-    let empty = carried_wand(&mut sim, "wand of cancellation", 0);
+    let empty = carried_wand(&mut sim, ItemKindId::WAN_CANCELLATION, 0);
     let events = put_in(&mut sim, empty, boh);
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("You put"))));
-    let charged = carried_wand(&mut sim, "wand of cancellation", 2);
+    let charged = carried_wand(&mut sim, ItemKindId::WAN_CANCELLATION, 2);
     let events = put_in(&mut sim, charged, boh);
     assert!(events
         .iter()
@@ -652,11 +651,10 @@ fn test_boh_explodes_on_charged_bag_of_tricks() {
         Buc::Uncursed,
     ));
     let mut rec = create_item_record(
-        ItemKindId::SACK,
+        ItemKindId::BAG_OF_TRICKS,
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     );
-    rec.name = "bag of tricks".into();
     rec.enchantment = 0;
     let empty = sim.arena.spawn_item(rec.clone());
     let events = put_in(&mut sim, empty, boh);
@@ -685,11 +683,10 @@ fn test_boh_explosion_leaves_no_orphaned_contents() {
         Buc::Uncursed,
     ));
     let mut rec = create_item_record(
-        ItemKindId::DAGGER,
+        ItemKindId::WAN_CANCELLATION,
         ItemLocation::InContainer(sack),
         Buc::Uncursed,
     );
-    rec.name = "wand of cancellation".into();
     rec.enchantment = 4;
     let wand = sim.arena.spawn_item(rec);
     let events = put_in(&mut sim, sack, boh);
@@ -5277,7 +5274,7 @@ fn test_kill_tame_pet_and_peaceful_monster() {
 
 /// X1c: a new light has `spe` 1 and `lamplit` 0 (mkobj.c:989-1009); lighting
 /// and extinguishing flip `lamplit` and never touch `enchantment`.
-// A candle's radius (1) equals bare-hand darkness vision, so it cannot widen it.
+// A lit candle's range is 2 (light.c candle_light_range, one candle): it widens the hero's sight in the dark.
 fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
     // C use_lamp
     let (on, off) = match word {
@@ -5334,6 +5331,37 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
 }
 
 #[test]
+fn t22_apply_asks_the_kind_not_the_name() {
+    // apply.c doapply switches on `otyp`; a record named otherwise is still a candle,
+    // and an item with "lamp" in its name that is no lamp is not one
+    let mut sim = SimulationWorld::new_with_seed(42);
+    let mk = |sim: &mut SimulationWorld, kind: ItemKindId, name: &str| {
+        let id = sim.arena.spawn_item(create_item_record(
+            kind,
+            ItemLocation::CarriedBy(sim.player_id),
+            Buc::Uncursed,
+        ));
+        sim.arena.items.get_mut(id).unwrap().name = name.to_string();
+        id
+    };
+    let candle = mk(&mut sim, ItemKindId::WAX_CANDLE, "ye olde light");
+    let apply = |sim: &mut SimulationWorld, id| {
+        let i = sim
+            .arena
+            .items_carried_by(sim.player_id)
+            .iter()
+            .position(|&c| c == id)
+            .unwrap();
+        sim.step_player_action(ActionAst::Apply(i))
+    };
+    let ev = apply(&mut sim, candle);
+    assert!(sim.arena.items[candle].obj.lamplit);
+    assert!(ev
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Your candle's flame burns brightly!")));
+}
+
+#[test]
 fn x1c_oil_lamp_is_born_dark_and_apply_toggles_lamplit() {
     light_toggles_lamplit(ItemKindId::OIL_LAMP, "lamp", true);
 }
@@ -5346,5 +5374,5 @@ fn x1c_lantern_and_magic_lamp_toggle_lamplit() {
 
 #[test]
 fn x1c_candle_is_born_dark_and_apply_toggles_lamplit() {
-    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "candle", false);
+    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "candle", true);
 }
