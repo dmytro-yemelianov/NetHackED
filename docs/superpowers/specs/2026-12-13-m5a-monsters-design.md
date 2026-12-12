@@ -32,7 +32,7 @@ whole functions in the C source:
 
 | Part | Roadmap said | Counted |
 |---|---:|---:|
-| M5a, 19 cards (the functions are in the plan) | 7,834 | 15,075 |
+| M5a, 19 cards (the functions are in the plan) | 7,834 | 14,904 |
 | M5b: `mhitu.c`, `mhitm.c`, `mcastu.c`, `mthrowu.c`, `muse.c`, `wizard.c`, `minion.c`, `steal.c`, `were.c` (11,260) and the 48 damage functions of `uhitm.c` (3,654) | 5,242 | 14,914 |
 | M5c: `shk.c`, `shknam.c`, `vault.c`, `priest.c` | 4,794 | 7,874 |
 
@@ -143,15 +143,16 @@ The owner may overrule any of them.
 
 ### Part 1. Extraction, state and seams (lane `sim`, Sonnet)
 
-- **X0** extracts. `MonsterDef` gains `mr`, `resists`, `conveys` and color. The flags become bit words. The predicates of `mondata.h` are generated. The static tables M5a reads come from C: `grownups` (mondata.c:1228), `rwep`, `pwep` and `arwep` (weapon.c:498-514), `hwep` (weapon.c:691), `syms` and `furnsyms` (makemon.c:2385, makemon.c:2491) and `ghostnames` (do_name.c:759).
-- **X1** adds state and seams, and changes no golden:
+- **X0** extracts. `MonsterDef` gains `mr`, `resists`, `conveys` and color. The flags become bit words. The predicates of `mondata.h` are generated. The static tables M5a reads come from C: `rwep`, `pwep` and `arwep` (weapon.c:498-514), `hwep` (weapon.c:691), `syms` and `furnsyms` (makemon.c:2385, makemon.c:2491) and `ghostnames` (do_name.c:759).
+- **X1** adds state and seams. Its defaults change no golden:
   - one grouped field `mon` on `ActorRecord` with C's fields listed above, and `edog` inside it as an option;
-  - a birth number on each actor, and one function `fmon()` that returns the level's monsters newest first. Every walk over monsters goes through it, the present ones included;
+  - a birth number on each actor, and one function `fmon()` that returns the level's monsters newest first;
   - births per species (C `mvitals`), the tracks of the hero, and the list of monsters on their way to another level;
   - the trap bit of a door is already there (`Tile::Door`);
   - `mattacku(mon)` and `mattackm(attacker, defender)`, two functions around today's attack code, with C's result flags;
   - `find_defensive` and `find_misc` as stubs that find nothing (M5b), and a `mintrap` stub that does nothing (M6);
   - empty modules for every card, so that lanes edit separate files.
+- **X2** sends the present walks over monsters through `fmon()`. It moves the goldens for that one cause, at gate 0, before anything else changes.
 
 ### Part 2. Sight and names (lane `sight`)
 
@@ -201,7 +202,9 @@ A monster's belongings are arena items at `ItemLocation::CarriedBy(actor)`, as t
 
 ### Part 9. Oracle (lane `oracle`, Sonnet)
 
-The kit gains three things: a `level` block (map, light, doors, floor objects), a `mon` line for each monster at the start and each turn, and a scenario key for the pet.
+The kit gains four things: a `level` block (map, light, doors, floor objects), a `mon` line for each monster at the start and each turn, a scenario key for the pet, and a record of single calls.
+
+A call record holds the state before and after one call of a C function, with its draws between. So a function ported in wave 1 is compared with C at once, not only when the new turn calls it after wave 2.
 
 | Trace | What it records | Replayed by |
 |---|---|---|
@@ -225,12 +228,12 @@ A replay compares messages, draws and every `mon` line. The first difference nam
 
 | Wave | Opus (C lines) | Sonnet |
 |---|---|---|
-| 0 | | X0 extraction → X1 state and seams; O5 oracle; the loader of traces |
+| 0 | | X0 extraction → X1 state and seams → X2 order of the walks; O5 oracle; X3 the loader of traces |
 | 1 | Sight: S1, N1 (1,834) · Walk: W1, W2 (1,702) · Create: C1, C2, C3 (2,027) · Gear: G1, G2, G3 (1,715) | F1 fixtures at gate 1 |
-| 2 | Turn: T1, T2 (1,836) · Death: D1, D2 (1,867) · Pets: P1, P2 (1,913) · Travel: V1, V2 (1,716) | F2 fixtures at gate 2 |
+| 2 | Turn: T1, T2 (1,665) · Death: D1, D2 (1,867) · Pets: P1, P2 (1,913) · Travel: V1, V2 (1,716) | F2 fixtures at gate 2 |
 | 3 | Fight and commands: P3 (465), naming a monster | wiring, terminal, page, cleanup of marks |
 
-The wave totals are 7,278, 7,332 and 465. No batch is over 2,030 lines: in M3 a batch of 4,300 took four times as long as one of 2,000.
+The wave totals are 7,278, 7,161 and 465. No batch is over 2,030 lines: in M3 a batch of 4,300 took four times as long as one of 2,000.
 
 Where a lane calls another lane's function in the same wave, X1 leaves a stub with a fixed signature, and the test of the pair is written at the gate.
 

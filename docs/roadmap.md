@@ -144,7 +144,7 @@ functions that draw, print or ask and leave out those the engine cites.
 
 | Release | Part | What it holds | C lines |
 |---|---|---|---:|
-| v0.8.0 | [M5a](superpowers/specs/2026-12-13-m5a-monsters-design.md) | how monsters move, wake, appear and grow; what the hero sees; the pet | 15,075 |
+| v0.8.0 | [M5a](superpowers/specs/2026-12-13-m5a-monsters-design.md) | how monsters move, wake, appear and grow; what the hero sees; the pet | 14,904 |
 | v0.9.0 | M5b | monsters' attacks, their use of items, the Wizard of Yendor | 14,914 |
 | v0.10.0 | M5c | shops, vault guards, temple priests | 7,874 |
 
