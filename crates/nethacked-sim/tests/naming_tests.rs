@@ -7,7 +7,7 @@ use nethacked_data::{ItemKindId as K, ObjIdx, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::question::PendingQuestion;
-use nethacked_sim::{ActionAst, Buc, Coord, DiscoLine, SimulationWorld, Tile};
+use nethacked_sim::{ActionAst, Buc, Coord, DiscoLine, InvRow, InvView, SimulationWorld, Tile};
 use nethacked_types::{Locale, RingHand};
 
 #[path = "support/pack_hero.rs"]
@@ -73,23 +73,109 @@ fn clock(w: &SimulationWorld) -> (u64, u32, String) {
     (w.scheduler.turn, w.scheduler.hero_energy, rng)
 }
 
-/// What C asks for a name with, and its lines that are no prompt of getpos.
-fn asked(t: &Trace) -> Vec<String> {
-    let of_c = |l: &String| {
-        let menus = ["What do you want to name?", "Pick an object type to name"];
-        !menus.contains(&l.as_str()) && !l.ends_with("or ?*]")
+/// The questions of getpos, which the client asks.
+const GETPOS: &str = "A1: the prompt of C's getpos";
+/// getpos's tip (hack.c `handle_tip`) and what `auto_describe` says of a square
+/// that shows no object. No card has them: they are in call cluster U-67.
+const NO_CARD: &str = "no card yet (U-67): getpos.c getpos, auto_describe";
+
+/// The lines of `naming` this replay does not compare: the line, how often C
+/// has it, and the card that takes it off the list. The replay compares every
+/// other line, in C's order, and refuses an entry that the engine says.
+const NOT_COMPARED: [(&str, usize, &str); 21] = [
+    // the letters of C's filters and the menu of `C` are the agent's
+    ("ask What do you want to name?", 14, "A1: docallcmd"),
+    ("menu a monster", 14, "M5: do_mgivenname"),
+    ("menu a particular object in inventory", 14, "A1: docallcmd"),
+    (
+        "menu the type of an object in inventory",
+        14,
+        "A1: docallcmd",
+    ),
+    (
+        "menu the type of an object upon the floor",
+        14,
+        "A1: docallcmd",
+    ),
+    (
+        "menu the type of an object on discoveries list",
+        14,
+        "A1: docallcmd",
+    ),
+    (
+        "menu record an annotation for the current level",
+        14,
+        "M8: donamelevel",
+    ),
+    (
+        "ask What do you want to call? [acef or ?*]",
+        5,
+        "A1: call_ok",
+    ),
+    (
+        "ask What do you want to name? [abdef or ?*]",
+        4,
+        "A1: name_ok",
+    ),
+    // her gold is no object of the pack
+    ("menu Coins", 2, "GR2-5, lane stacks: the purse in `i`"),
+    (
+        "menu 7 gold pieces",
+        2,
+        "GR2-5, lane stacks: the purse in `i`",
+    ),
+    // getpos itself: its tip, its prompt and a square without an object
+    (
+        "menu Tip: Farlooking or selecting a map location",
+        1,
+        NO_CARD,
+    ),
+    ("menu ", 2, NO_CARD),
+    (
+        "menu You are now in a \"farlook\" mode - the movement keys move the cursor,",
+        1,
+        NO_CARD,
+    ),
+    (
+        "menu not your character.  Game time does not advance.  This mode is used",
+        1,
+        NO_CARD,
+    ),
+    (
+        "menu to look around the map, or to select a location on it.",
+        1,
+        NO_CARD,
+    ),
+    (
+        "menu When in this mode, you can press ESC to return to normal game mode,",
+        1,
+        NO_CARD,
+    ),
+    ("menu and pressing ? will show the key help.", 1, NO_CARD),
+    ("msg (For instructions type a '?')", 4, GETPOS),
+    (
+        "msg Move cursor to object on map (or '.' for one under you):",
+        1,
+        GETPOS,
+    ),
+    ("msg floor of a room", 4, NO_CARD),
+];
+
+/// Every line of the trace with its kind, but for those [`NOT_COMPARED`].
+fn compared(t: &Trace) -> Vec<String> {
+    let line = |e: &TraceEvent| match e {
+        TraceEvent::Msg(l) => Some(format!("msg {l}")),
+        TraceEvent::Ask(l) => Some(format!("ask {l}")),
+        TraceEvent::Menu(l) => Some(format!("menu {l}")),
+        TraceEvent::Win(l) => Some(format!("win {l}")),
+        TraceEvent::Cmd(_) => None,
+        other => panic!("the trace has no draws and no steps: {other:?}"),
     };
-    let mut lines = Vec::new();
-    let mut cursor = false;
-    for e in &t.events {
-        match e {
-            TraceEvent::Msg(l) if l.starts_with("(For instructions") => cursor = true,
-            // the map's square as the cursor moves over it
-            TraceEvent::Cmd(c) => cursor &= c != "key .",
-            TraceEvent::Msg(l) if !cursor => lines.push(l.clone()),
-            TraceEvent::Ask(l) if of_c(l) => lines.push(l.clone()),
-            _ => {}
-        }
+    let mut lines: Vec<String> = t.events.iter().filter_map(line).collect();
+    for (line, times, card) in NOT_COMPARED {
+        let before = lines.len();
+        lines.retain(|l| l != line);
+        assert_eq!(before - lines.len(), times, "{line} ({card})");
     }
     lines
 }
@@ -131,10 +217,19 @@ fn stage() -> Stage {
     ]
     .map(|kind| carry(&mut w, kind));
     w.arena.items[pack[0]].quantity = 3;
+    w.arena.items[pack[2]].obj.oname = Some("Thud!".into());
+    w.player_gold = 7;
     for id in pack {
         w.observe_object(id); // `i` shows the pack to her
     }
     let here = w.hero_coord();
+    for x in 1..=5 {
+        w.level.set_tile(east(here, x), Tile::Room);
+    }
+    let darts = lay(&mut w, K::DART, here);
+    w.arena.items[darts].quantity = 2;
+    lay(&mut w, K::WAN_SLEEP, east(here, 1));
+    lay(&mut w, K::RIN_ADORNMENT, east(here, 5));
     Stage { w, pack, here }
 }
 
@@ -150,92 +245,92 @@ fn lay(w: &mut SimulationWorld, kind: K, at: Coord) -> ItemId {
     id
 }
 
+/// C's lines of the trace as the engine says them.
+#[derive(Default)]
+struct Said(Vec<String>);
+
+impl Said {
+    fn add(&mut self, kind: &str, lines: impl IntoIterator<Item = String>) {
+        let lines = lines.into_iter().map(|l| format!("{kind} {l}"));
+        self.0.extend(lines);
+    }
+
+    /// `i`.
+    fn pack(&mut self, w: &SimulationWorld) {
+        let InvView::Menu(rows) = w.display_pickinv(None, None) else {
+            panic!("six objects are a menu");
+        };
+        let text = |row: InvRow| match row {
+            InvRow::Heading(text) | InvRow::Item { text, .. } => text,
+        };
+        self.add("menu", rows.into_iter().map(text));
+    }
+
+    /// `C o`: the question, if C asks it, and what the answer gets.
+    fn call(&mut self, w: &mut SimulationWorld, id: ItemId, line: &str) {
+        self.add("ask", w.docall_prompt(id));
+        self.add("msg", call(w, id, line));
+    }
+
+    /// `C i`.
+    fn name(&mut self, w: &mut SimulationWorld, id: ItemId, line: &str) {
+        self.add("ask", w.do_oname_prompt(id).ok());
+        self.add("msg", name(w, id, line));
+    }
+
+    /// `C f`, the cursor on each of `looks` and the choice of `at`.
+    fn floor(&mut self, w: &mut SimulationWorld, looks: &[Coord], at: Option<Coord>, line: &str) {
+        for c in looks {
+            self.add("msg", w.look_at_object(*c));
+        }
+        self.add("ask", w.namefloorobj_prompt(at));
+        self.add("msg", call_floor(w, at, line));
+    }
+}
+
+/// The whole trace: the pack, every question, refusal and look of `C`, the
+/// menu of the discoveries and the list after it.
 #[test]
-fn every_question_and_refusal_is_the_traces() {
-    let expected = asked(&oracle::load("naming"));
+fn the_trace_naming_is_replayed() {
+    let expected = compared(&oracle::load("naming"));
     let Stage { mut w, pack, here } = stage();
     let [potion, dagger, novel, amulet, _, healing] = pack;
     let before = clock(&w);
-    let mut said: Vec<String> = Vec::new();
-
-    said.extend(w.docall_prompt(potion));
-    said.extend(call(&mut w, potion, "  the \"red\"   juice  "));
-    said.extend(w.docall_prompt(potion));
+    let mut said = Said::default();
     let long = "abcdefghijklmnopqrstuvwxyz0123456789".repeat(2);
-    said.extend(call(&mut w, potion, &long));
-    assert_eq!(w.docall_prompt(dagger), None);
-    said.extend(call(&mut w, dagger, ""));
-    said.extend(w.docall_prompt(novel));
-    said.extend(call(&mut w, novel, "tale"));
-    assert_eq!(w.docall_prompt(amulet), None);
-    said.extend(call(&mut w, amulet, ""));
 
-    said.push(w.do_oname_prompt(potion).unwrap());
-    said.extend(name(&mut w, potion, "three   friends"));
-    said.push(w.do_oname_prompt(dagger).unwrap());
-    said.extend(name(&mut w, dagger, "Bob's \"knife\""));
-    assert!(w.do_oname_prompt(novel).is_err());
-    said.extend(name(&mut w, novel, ""));
-    said.push(w.do_oname_prompt(healing).unwrap());
-    said.extend(name(&mut w, healing, "Wine"));
-    let pack_lines = ["Bob's \"knife\"", "three friends", "Wine"];
-    for (id, oname) in [dagger, potion, healing].into_iter().zip(pack_lines) {
-        assert_eq!(w.arena.items[id].obj.oname.as_deref(), Some(oname));
+    said.pack(&w);
+    said.call(&mut w, potion, "  the \"red\"   juice  ");
+    said.call(&mut w, potion, &long);
+    said.call(&mut w, dagger, "");
+    said.call(&mut w, novel, "tale");
+    said.call(&mut w, amulet, "");
+    said.name(&mut w, potion, "three   friends");
+    said.name(&mut w, dagger, "Bob's \"knife\"");
+    said.name(&mut w, novel, "");
+    said.name(&mut w, healing, "Wine");
+    said.pack(&w);
+
+    said.floor(&mut w, &[], None, "x");
+    let [wand, floor, ring] = [1, 2, 5].map(|steps| east(here, steps));
+    said.floor(&mut w, &[wand], Some(wand), "napper");
+    said.floor(&mut w, &[ring], Some(ring), "x");
+    said.floor(&mut w, &[wand, floor], Some(floor), "x");
+
+    said.add("menu", texts(&w.callable_discoveries()));
+    let title = Messages::pick_a_type_to_name(Locale::En);
+    said.add("ask", [title.to_string()]);
+    let helm = K::ELVEN_LEATHER_HELM;
+    said.add("ask", w.rename_disco_prompt(helm.obj_index()));
+    said.add("msg", rename(&mut w, helm, "fizz"));
+    said.add("win", texts(&w.dodiscovered()));
+
+    let Said(said) = said;
+    for (line, _, card) in NOT_COMPARED {
+        assert!(!said.iter().any(|l| l == line), "compare {line:?}: {card}");
     }
-
-    let darts = lay(&mut w, K::DART, here);
-    w.arena.items[darts].quantity = 2;
-    lay(&mut w, K::WAN_SLEEP, east(here, 1));
-    for x in 1..=5 {
-        w.level.set_tile(east(here, x), Tile::Room);
-    }
-    lay(&mut w, K::RIN_ADORNMENT, east(here, 5));
-    assert_eq!(w.namefloorobj_prompt(None), None);
-    said.extend(call_floor(&mut w, None, "x"));
-    let wand = Some(east(here, 1));
-    said.extend(w.namefloorobj_prompt(wand));
-    said.extend(call_floor(&mut w, wand, "napper"));
-    said.extend(call_floor(&mut w, Some(east(here, 5)), "x"));
-    said.extend(call_floor(&mut w, Some(east(here, 2)), "x"));
-
-    let helm = K::ELVEN_LEATHER_HELM.obj_index();
-    said.extend(w.rename_disco_prompt(helm));
-    said.extend(rename(&mut w, K::ELVEN_LEATHER_HELM, "fizz"));
-
-    let expected: Vec<&String> = expected.iter().collect();
-    assert_eq!(said.iter().collect::<Vec<_>>(), expected);
+    assert_eq!(said, expected);
     assert_eq!(clock(&w), before, "no time and no draw");
-}
-
-#[test]
-fn the_menu_and_the_list_after_it_are_the_traces() {
-    let t = oracle::load("naming");
-    let Stage { mut w, pack, here } = stage();
-    let long = "abcdefghijklmnopqrstuvwxyz0123456789".repeat(2);
-    call(&mut w, pack[0], &long);
-    call(&mut w, pack[2], "tale");
-    lay(&mut w, K::WAN_SLEEP, east(here, 1));
-    call_floor(&mut w, Some(east(here, 1)), "napper");
-
-    let menu = t.events.iter().rev();
-    let menu = menu.skip_while(
-        |e| !matches!(e, TraceEvent::Ask(l) if l == Messages::pick_a_type_to_name(Locale::En)),
-    );
-    let menu = menu.skip(1).map_while(|e| match e {
-        TraceEvent::Menu(l) => Some(l.clone()),
-        _ => None,
-    });
-    let mut menu: Vec<_> = menu.collect();
-    menu.reverse();
-    let first = menu.iter().position(|l| l == "Armor").unwrap();
-    assert_eq!(texts(&w.callable_discoveries()), menu[first..]);
-
-    rename(&mut w, K::ELVEN_LEATHER_HELM, "fizz");
-    let list = t.events.iter().filter_map(|e| match e {
-        TraceEvent::Win(l) => Some(l.clone()),
-        _ => None,
-    });
-    assert_eq!(texts(&w.dodiscovered()), list.collect::<Vec<_>>());
 }
 
 #[test]
