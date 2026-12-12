@@ -35,11 +35,12 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | G3 | mkobj | Opus | done | b7ee662 | batch Mkobj; kit and room loot (closes F25, F26); fills the `grownups` seam next |
 | Gate 1 |  |  | todo |  | merge · regen · F1 · goldens · check-all · Cw · CI · review GR1 · P2 |
 | F1 | main | Sonnet | done | 3e2939c | gate 1 joins, 13 test files, `m4_gate1.rs`; found two engine defects (next two rows) |
-| F1-a | sim | Sonnet | running |  | the arena keeps its free slots across a save |
+| F1-a | sim | Sonnet | done | b5c8ac8 | the arena keeps its free slots across a save |
 | F1-b | ident | Opus | running |  | batch Repair; `exerper` status checks, the fumble boots, the drop line by `doname` |
 | P2 |  | orchestrator | done |  | wave 2 tasks: X2, A4 and ten Opus cards (72 C functions, 5,507 lines); review next, corrected at gate 1 |
-| X2 | sim | Sonnet | todo |  | after gate 1 |
-| F2 | names | Sonnet | todo |  | callers that observe, right after gate 1, beside X2 |
+| X2 | sim | Sonnet | running |  | seams for wave 2; started before gate 1 closed (needs only merged code) |
+| F2 | names | Sonnet | running |  | callers that observe; started before gate 1 closed |
+| T-Pc | tools | Sonnet | running |  | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
 | A4 | agent | Sonnet | todo | | pending-question wiring in every frontend, after X2's commit |
 | X3 | sim | Sonnet | todo |  | batch Creation sites; after X2 |
 | K1 | stacks | Opus | todo |  | batch Stacks (K1→K2→K3); after X2 |
