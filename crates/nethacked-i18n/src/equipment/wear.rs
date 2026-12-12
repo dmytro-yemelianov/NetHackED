@@ -284,11 +284,6 @@ impl Messages {
         }
     }
 
-    /// C `prinv`'s line for a worn item: "f - a ring (on right hand)."
-    pub fn inventory_line(letter: char, what: &str) -> String {
-        format!("{letter} - {what}.")
-    }
-
     /// C `doname`'s suffix of a worn ring: " (on left hand)".
     pub fn on_hand(left: bool, locale: Locale) -> &'static str {
         match (locale, left) {

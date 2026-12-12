@@ -265,21 +265,6 @@ impl SimulationWorld {
     pub fn donning(&self, obj: ItemId) -> bool {
         self.worn.donning(obj)
     }
-
-    /// C `prinv((char *) 0, obj, 0L)`: "f - <doname>." with the engine's
-    /// letter for the carried index (wear's own line: `doname` names the
-    /// worn slot).
-    // C: invent.c prinv
-    pub(crate) fn prinv_worn(&self, id: ItemId) -> String {
-        let carried = self.arena.items_carried_by(self.player_id);
-        let index = carried.iter().position(|c| *c == id).unwrap_or(0);
-        let letter = match index {
-            0..=25 => (b'a' + index as u8) as char,
-            26..=51 => (b'A' + (index - 26) as u8) as char,
-            _ => '#',
-        };
-        Messages::inventory_line(letter, &self.doname(id))
-    }
 }
 
 #[cfg(test)]

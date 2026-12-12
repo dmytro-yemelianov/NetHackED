@@ -187,3 +187,23 @@ fn a_command_waits_for_the_armor_delay() {
     assert!(w.owornmask(ring).intersects(WornMask::W_RINGL));
     assert!(w.owornmask(plate).intersects(WornMask::W_ARM));
 }
+
+#[test]
+fn accessories_show_their_inventory_line_through_one_prinv() {
+    // C do_wear.c on_msg -> invent.c prinv: "<letter> - <doname>."
+    let mut w = naked();
+    let amulet = carry(&mut w, K::AMULET_OF_ESP);
+    let ring = carry(&mut w, K::RIN_SEARCHING);
+    let letter = |i: usize| (b'a' + i as u8) as char;
+    let item = index(&w, amulet);
+    let got = lines(&w.step_player_action(ActionAst::PutOn { item, hand: None }));
+    let a = letter(item);
+    assert_eq!(got, [format!("{a} - an amulet of ESP (being worn).")]);
+    w.set_locale(Locale::Uk);
+    let (item, hand) = (index(&w, ring), Some(RingHand::Left));
+    let got = lines(&w.step_player_action(ActionAst::PutOn { item, hand }));
+    assert_eq!(got.len(), 1);
+    let b = letter(item);
+    assert!(got[0].starts_with(&format!("{b} - ")), "{got:?}");
+    assert!(got[0].ends_with(" (на лівій руці)."), "{got:?}");
+}
