@@ -126,3 +126,21 @@ fn c_otyp_is_the_object_index_plus_18() {
     assert_eq!(ObjIdx::from_c_otyp(481), None);
     assert!(ObjIdx::all().all(|i| ObjIdx::from_c_otyp(i.c_otyp()) == Some(i)));
 }
+
+#[test]
+fn alternate_monster_names_are_cs() {
+    use nethacked_data::object_tables::{GenderHint, ALT_NAMES};
+    use nethacked_data::MonsterSpeciesId as M;
+    // mondata.c:946 names[]: 55 rows, without the `{ 0, NON_PM, NEUTRAL }` terminator.
+    assert_eq!(ALT_NAMES.len(), 55);
+    let first = ALT_NAMES[0];
+    assert_eq!(
+        (first.name, first.species, first.gender),
+        ("grey dragon", M::GRAY_DRAGON, GenderHint::Neutral)
+    );
+    let find = |name: &str| ALT_NAMES.iter().find(|r| r.name == name).unwrap();
+    assert_eq!(find("high priestess").gender, GenderHint::Female);
+    assert_eq!(find("high priest").species, M::HIGH_CLERIC);
+    assert_eq!(find("incubi").gender, GenderHint::Male);
+    assert_eq!(ALT_NAMES.last().unwrap().name, "erinyes");
+}

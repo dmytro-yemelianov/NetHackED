@@ -220,3 +220,51 @@ fn pending_question_round_trips_through_save() {
         QuestionKind::YesNoQuit
     );
 }
+
+fn carry(sim: &mut SimulationWorld, kind: K, buc: Buc) -> nethacked_arena::ItemId {
+    let at = ItemLocation::CarriedBy(sim.player_id);
+    sim.arena.spawn_item(create_item_record(kind, at, buc))
+}
+
+fn said(events: &[GameEvent]) -> Vec<String> {
+    events
+        .iter()
+        .filter_map(|e| match e {
+            GameEvent::LogMessage { text } => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn taking_off_gloves_under_a_welded_weapon_learns_the_curse() {
+    // C do_wear.c:2731-2735: welded(uwep) refuses, and uwep's bknown is set
+    let mut sim = world();
+    let gloves = carry(&mut sim, K::LEATHER_GLOVES, Buc::Uncursed);
+    let weapon = carry(&mut sim, K::DAGGER, Buc::Cursed);
+    sim.setworn(Some(gloves), nethacked_data::WornMask::W_ARMG);
+    sim.set_uwep(Some(weapon));
+    sim.arena.items[weapon].obj.bknown = false;
+    let index = sim.invent().iter().position(|id| *id == gloves).unwrap();
+    let events = sim.step_player_action(ActionAst::TakeOff(index));
+    assert_eq!(
+        said(&events)[0],
+        "You are unable to take off your gloves while wielding that weapon."
+    );
+    assert!(sim.arena.items[weapon].obj.bknown, "the curse is learned");
+    assert_eq!(
+        sim.worn().slot(nethacked_data::WornMask::W_ARMG),
+        Some(gloves)
+    );
+
+    // an uncursed weapon does not weld: nothing is learned, the gloves come off
+    let mut sim = world();
+    let gloves = carry(&mut sim, K::LEATHER_GLOVES, Buc::Uncursed);
+    let weapon = carry(&mut sim, K::DAGGER, Buc::Uncursed);
+    sim.setworn(Some(gloves), nethacked_data::WornMask::W_ARMG);
+    sim.set_uwep(Some(weapon));
+    sim.arena.items[weapon].obj.bknown = false;
+    let index = sim.invent().iter().position(|id| *id == gloves).unwrap();
+    sim.step_player_action(ActionAst::TakeOff(index));
+    assert!(!sim.arena.items[weapon].obj.bknown);
+}

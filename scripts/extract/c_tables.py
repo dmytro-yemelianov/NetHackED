@@ -615,6 +615,7 @@ def m4_tables(objs, mons):
         "uniq_objs": objref(table_rows(src / "o_init.c", "uniq_objs[] =", ["obj"], ["obj"]), "obj"),
         "def_inv_order": classref(table_rows(src / "options.c", "def_inv_order[MAXOCLASSES] =", ["class"], ["class"]), "class"),
         "grownups": grownups(mons),
+        "alt_names": alt_names(mons),
         "dknowns": classref(table_rows(src / "mkobj.c", "dknowns[] =", ["class"], ["class"]), "class"),
     }
     return grammar, tables
@@ -642,6 +643,36 @@ def grownups(mons):
         if len(names) != 2 or any(not n.startswith("PM_") or n[3:] not in ids for n in names):
             die(f"{where}: bad row {names}")
         out.append({"little": names[0][3:], "big": names[1][3:], "src": f"src/mondata.c:{line}"})
+    return out
+
+
+def alt_names(mons):
+    """`names[]` of `name_to_monplus` (src/mondata.c:946): `struct alt_spl` rows, in C order.
+
+    The alternate spellings, outdated names and irregular plurals a wish or `#genesis` accepts, each with
+    its species and gender hint (`enum mgender`, include/monflag.h:214). The `{ 0, NON_PM, NEUTRAL }`
+    terminator is dropped.
+    """
+    path = C / "src" / "mondata.c"
+    body, line = c_array(path, "struct alt_spl names[]")
+    node, _ = brace(TOKEN.findall(blank_comments(body)), 0)
+    ids = {m["id"] for m in mons}
+    where = f"src/mondata.c:{line} struct alt_spl names[]"
+    out = []
+    for row in node:
+        if not row or not isinstance(row[0], list):
+            continue
+        if len(row) != 3:
+            die(f"{where}: bad row {row}")
+        name = c_str(row[0], where)
+        if name is None:
+            break
+        pm, gender = c_ident(row[1], where), c_ident(row[2], where)
+        if not pm.startswith("PM_") or pm[3:] not in ids:
+            die(f"{where}: unknown species {pm}")
+        if gender not in ("MALE", "FEMALE", "NEUTRAL"):
+            die(f"{where}: unknown gender hint {gender}")
+        out.append({"name": name, "species": pm[3:], "gender": gender.lower(), "src": f"src/mondata.c:{line}"})
     return out
 
 
