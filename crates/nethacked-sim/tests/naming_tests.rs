@@ -75,9 +75,10 @@ fn clock(w: &SimulationWorld) -> (u64, u32, String) {
 
 /// The questions of getpos, which the client asks.
 const GETPOS: &str = "A1: the prompt of C's getpos";
-/// getpos's tip (hack.c `handle_tip`) and what `auto_describe` says of a square
-/// that shows no object. No card has them: they are in call cluster U-67.
-const NO_CARD: &str = "no card yet (U-67): getpos.c getpos, auto_describe";
+/// The tip of C's `getpos` (`handle_tip`) and what its `auto_describe` says of
+/// a square that shows no object. No card has them; the latter is call cluster
+/// U-67.
+const NO_CARD: &str = "no card yet: getpos's tip and its auto_describe";
 
 /// The lines of `naming` this replay does not compare: the line, how often C
 /// has it, and the card that takes it off the list. The replay compares every

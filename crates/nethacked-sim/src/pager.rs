@@ -5,10 +5,9 @@
 //! not seen, only its class; to a hero who hallucinates, any type. C then
 //! makes an object up for the look, with the draws of `mksobj`, and frees it.
 //! Only `#name` asks here.
-// not modelled: the callers that do not ask here yet: farlook (pager.c lookat,
-// the agent's look.rs) and the list of nearby objects (pager.c look_all), both
-// call cluster U-71; a mimic (pager.c mhidden_description, uhitm.c
-// that_is_a_mimic; M5)
+// not modelled: the callers that do not ask here yet: farlook (`lookat`, the
+// agent's look.rs); the list of nearby objects (`look_all`, call cluster U-71);
+// a mimic (`mhidden_description`, `that_is_a_mimic`; M5)
 
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, ObjIdx};
@@ -145,7 +144,8 @@ impl SimulationWorld {
     pub(crate) fn describe_object(&mut self, glyph: ObjGlyph, at: Coord) -> String {
         let obj = self.object_from_map(glyph, at);
         // not modelled: doname_with_price, what a shop asks (M5); where the
-        // object is stuck: " embedded in a wall", " in water", ... (U-71)
+        // object is stuck, " embedded in a wall", " in water" and so on, which
+        // farlook needs (no card)
         let func: fn(&ObjView, Locale) -> String = match obj.view.dknown {
             true => objnam::doname,
             false => objnam::doname_vague_quan,
