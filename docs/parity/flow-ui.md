@@ -54,7 +54,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | `#lookaround` | pager.c | ❌ MISSING | no match | Minor |
 | `#loot` (M-l) / `#tip` (M-T) | pickup.c doloot / dotip | ❌ MISSING | `PutInContainer`/`TakeFromContainer` exist (actions/mod.rs:44-51) but no frontend key or parse_action name | Containers/bags cannot be used by players |
 | `#monster` (M-m) | polyself.c domonability | ❌ MISSING | no match | Poly abilities unusable |
-| `#name` (M-n) | do_name.c:199/290 | ❌ MISSING | no match for grep `christen\|do_oname` | Cannot name pets/objects/artifacts (no Sting/Orcrist naming) |
+| `#name` (M-n) | do_name.c:199/290 | 🟡 PARTIAL | `sim/naming/oname.rs` `do_oname`, `oname`; `naming_tests` | Objects and types can be named through four actions; open: the menu (A1), monsters (M5), artifacts (M7) |
 | `#offer` (M-o) | pray.c dosacrifice | 🟡 PARTIAL | `Command::Offer` runs `offer` (arms.rs:137, floor corpses not offered); key `M-o` (generated/commands.rs:51); `S` is `save` (generated/commands.rs:77) | the floor food/corpse question `There is X here; eat it?` is not asked; works through `M-o` and `#offer`; Alt may not reach macOS Terminal; only `#offer` is sure |
 | `o` open door | lock.c doopen | 🟡 PARTIAL | `Command::Open` runs `toward` (arms.rs:47) and asks a direction; key `o` (generated/commands.rs:52) | the `rnl(20)` resist roll matches C (replay test `oracle_door`); a locked door's autounlock and "Kick it?" prompt, door traps and tiny forms are not ported |
 | `O` options | options.c:8796 doset | ❌ MISSING | no in-game options; only CLI `--lang/--seed/--pack` (tui args.rs:18-57), URL `?lang/?seed/?pack` (play.js:3), F2-F4 pixel toggles (play.js:42-45); `options` is key `O` (generated/commands.rs:53) with no `Command` | No in-game settings |
@@ -165,7 +165,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Conduct display | insight.c:2089 show_conduct | 🟡 PARTIAL | 8 conducts (TUI main.rs:432-441); C tracks more (weaponless, foodless, sokoban, elbereth, ...) | Fewer challenges tracked |
 | Achievements | insight.c:2243 show_achievements | ❌ MISSING | no match for grep `achievement` | - |
 | Dungeon overview | dungeon.c:3305 dooverview | ❌ MISSING | no match | - |
-| Discoveries list | o_init.c:764 dodiscovered | ❌ MISSING | no match | - |
+| Discoveries list | o_init.c:764 dodiscovered | 🟡 PARTIAL | `sim/discoveries.rs` `dodiscovered`, `discovered_classes`; `discoveries_tests` | The engine has C's list and its class menu, and A3 gives its rows to MCP, JSON-RPC, GraphQL and wasm; the keys of the terminal and the browser are open (A1) |
 | Fortune cookies / rumors | rumors.c:117 getrumor, :529 outrumor | ❌ MISSING | no match for grep `rumor\|fortune\|cookie` | No rumors |
 | Oracle consultations | rumors.c:697 doconsult, :641 outoracle | ❌ MISSING | no match for grep `doconsult\|oracle` (only a comment, actions/movement.rs:38) | Oracle is useless |
 | Quest text (leader, nemesis, home messages) | questpgr.c:640 com_pager, :646 qt_pager | 🟡 PARTIAL | short one-line messages only (i18n/lib.rs:1141-1180, 1531) | No quest story text |

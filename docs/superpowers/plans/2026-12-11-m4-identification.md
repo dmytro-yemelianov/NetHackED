@@ -1045,6 +1045,8 @@ For every task below:
 - [ ] Delete what nothing calls: the data crate's generator and `ItemInitProfile`, the pack key `initialization` (from `ItemDef`, the wire format, the schema and the docs; the pack parser rejects unknown keys, and there is no backward compatibility: owner answer 5), the unused lattice in `crates/nethacked-core/src/identification.rs`.
 - [ ] The leftovers of Q2 (its report, *gaps*): `nethacked_core::{parse_wish, rub_lamp, RubResult}`, the old wish and djinni texts, `normalize_wish_name` where only the stage still uses it, `UNWISHABLE`.
 - [ ] `Messages::divine_crowning` when only the owner runtime still calls it; finding F68 (`deepest_level` in `end.rs` uses the branch number).
+- [ ] The hand-written copies of C data that `python3 scripts/find-data-copies.py` lists (21 at a9be33a: 3 tables, 18 constants). A table goes: its reader takes the generated one (`DEF_INV_ORDER`, `WRP`). A constant gets one home: the generated data where the extractor has it or can have it, or else one named constant with its C line in the lowest crate that needs it (`nethacked-types`), and every other place takes it from there. `owner_persistence/` does not build: leave it, and put its line in `scripts/data-copies-allowed.txt` with the reason.
+- [ ] When the list is empty, the script becomes a step of `check-all.sh`, right after the shape check.
 - [ ] No golden moves; the pack schema's tests change only where the key goes.
 
 ## Tool tasks (owner, 2026-12-12)

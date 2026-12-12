@@ -56,7 +56,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | D1 | ident | Opus | done | 0f4163c | the four discoveries lists |
 | D2 | ident | Opus | done | a03b102 | calling types, naming objects, `trycall` as a question; merged with K3: a pick up goes on after the question |
 | O6 | oracle | Sonnet | done | ba7ca2f | F71 and F73 reproduced in C 5.0; drafts for the owner |
-| D3 | ident | Opus | running | d0a6cb6 | batch Lists; merge and check-all left |
+| D3 | ident | Opus | done | d0a6cb6 | batch Lists; the scroll of identify asks, altars flash, unicorns judge gems; 3 new traces replayed; goldens unchanged |
 | V1 | invent | Opus | done | c226e6d | batch Invent (V1→V2); after K1's commit |
 | V2 | invent | Opus | done | a3ce24f | batch Invent |
 | GR2-a | wish | Opus | running |  | batch Repair; GR2-1, 2, 3, 4, 12 |
@@ -70,9 +70,9 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | W1 | browser | Sonnet | todo |  | batch Frontends; after A1 and A3 |
 | Y1 | stacks | Sonnet | done | 4533a0d | 237 looks and 14 Japanese names in Ukrainian; a test keeps every look and name with a word; 17 doubtful words in the report for the owner |
 | Z1 | sim | Sonnet | todo |  | cleanup, and the list of T17; after gate 2 |
-| T16 | tools | Sonnet | running |  | the shape check before every commit |
-| T17 | tools | Sonnet | running |  | finds hand-written copies of generated data; Z1 cleans, then a step of check-all |
-| T18 | tools | Sonnet | running |  | deletes the build directory of a merged lane, with checks |
+| T16 | tools | Sonnet | done | 9b80ae6 | the shape check before every commit (0.2 s), second step of check-all |
+| T17 | tools | Sonnet | done | a9be33a | `find-data-copies.py`: 21 hand-written copies, none false; Z1 cleans, then a step of check-all |
+| T18 | tools | Sonnet | done | ff0b131 | `clean_targets.py`: deletes the build directory of a merged, clean, idle lane |
 | T19 | sim | Sonnet | todo |  | `question.rs` and `actions/mod.rs` by family; after D3's merge, with Z1 |
 | Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
