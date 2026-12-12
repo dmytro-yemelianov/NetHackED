@@ -1,6 +1,6 @@
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{BranchId, Buc, ItemClass};
-use rand::RngCore;
+use rand::{RngCore, SeedableRng};
 
 #[test]
 fn ordinary_rooms_initialize_objects_and_save_replays_same_rng() {
@@ -235,7 +235,7 @@ fn explicitly_mutated_and_imported_artifacts_register_without_rng() {
 
 #[test]
 fn public_room_generation_artifact_hook_and_save_continuation() {
-    // Pinned vanilla seed: room generation creates Grimtooth on floor 4.
+    // Pinned stream: room generation creates Grimtooth on floor 4.
     // Requires the public world path to pass its role/history to the hook.
     // Keep the pinned item stream independent of variable monster sex.
     let mut rules = (*nethacked_data::Ruleset::vanilla()).clone();
@@ -246,13 +246,14 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
     }
     rules.reindex();
     let mut world = SimulationWorld::new_with_character_and_ruleset(
-        25338,
+        1,
         nethacked_data::CharacterConfig::default(),
         std::sync::Arc::new(rules),
         nethacked_data::ruleset::RulesetRef::vanilla(),
     );
     assert!(world.arena.artifact_history.is_empty());
     let initial_ids: Vec<_> = world.arena.items.iter().map(|(id, _)| id).collect();
+    world.rng = rand_chacha::ChaCha8Rng::seed_from_u64(9268);
     world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 4);
     let artifacts: Vec<_> = world
         .arena

@@ -145,6 +145,9 @@ fn quaff(name: &str, buc: Buc, depth: usize) {
     let mut w = world(&t);
     w.depth = depth;
     let idx = carry(&mut w, "potion of gain level", ItemClass::Potion, buc);
+    // the scenario never shows the potion, so drinking it teaches nothing
+    let potion = w.arena.items_carried_by(w.player_id)[idx];
+    w.arena.items[potion].obj.dknown = false;
     if depth > 1 {
         store_level_above(&mut w);
     }

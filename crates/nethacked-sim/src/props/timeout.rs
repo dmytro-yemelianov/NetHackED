@@ -274,8 +274,8 @@ impl SimulationWorld {
             return;
         };
         // not modelled: iflags.last_msg == PLNMSG_ONE_ITEM_HERE ("it",
-        // "they", "them") and otmp->dknown (M4).
-        let what = if !self.blind() {
+        // "they", "them").
+        let what = if item.obj.dknown || !self.blind() {
             Messages::floor_object(&item.name, item.quantity, self.locale)
         } else {
             Messages::trip_unseen(self.rocks_here(), self.locale).to_string()

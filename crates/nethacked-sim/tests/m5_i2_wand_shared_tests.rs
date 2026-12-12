@@ -39,6 +39,8 @@ fn fixture(wand: &str, target: Option<&str>) -> (SimulationWorld, ItemId, Option
         )
         .unwrap();
     item.enchantment = 3;
+    // C attrib.c AVAL: at the cap a zap's exercise(A_WIS) draws nothing
+    world.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     let id = world.arena.spawn_item(item);
     let actor = target.map(|name| {
         let mut actor = world
@@ -167,6 +169,8 @@ fn lethal_shared_prefix_matches_existing_death_helper_including_experience_quest
             reference.arena.actors[reference_target].is_dead = true;
             reference.arena.items[reference_wand].enchantment -= 1;
             reference.on_actor_killed(reference.player_id, reference_target, &mut expected);
+            // zap.c weffects: the ray teaches its wand
+            reference.progress.urexp += 10;
             expected.extend(reference.step_player_action(ActionAst::Wait));
             let events = actual.step_player_action(selected(wand));
             assert!(matches!(events[0], GameEvent::BeamPropagated { .. }));

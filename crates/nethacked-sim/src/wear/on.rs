@@ -215,20 +215,23 @@ impl SimulationWorld {
                 return Err(Ecmd::Time);
             }
             if self.is_cursed(gloves) {
-                // not modelled: bknown, a known curse spends no time (M4)
+                // uses a move iff we learned gloves are cursed
+                let res = !self.bknown(gloves);
+                self.set_bknown(gloves, true);
                 say(events, Messages::gloves_cursed_for_ring(loc));
-                return Err(Ecmd::Time);
+                return Err(if res { Ecmd::Time } else { Ecmd::Ok });
             }
         }
         // not modelled: u.uhandedness, the hero is right-handed (URIGHTY)
         let weapon_hand = mask == WornMask::W_RINGR;
         let uwep = self.worn.uwep;
-        if uwep.is_some() && (weapon_hand || self.bimanual(uwep)) && self.welded(uwep) {
-            // not modelled: res = !uwep->bknown, so a curse the weld made
-            // known spends no time (bknown, M4; wield.c sets it on the weld)
+        // check this before calling welded()
+        let res = uwep.is_some_and(|w| !self.bknown(w));
+        if (weapon_hand || self.bimanual(uwep)) && self.welded_learn(uwep) {
+            // uses a move iff we learned weapon is cursed
             let hands = self.bimanual(uwep);
             say(events, Messages::cannot_free_weapon_hand(hands, loc));
-            return Err(Ecmd::Time);
+            return Err(if res { Ecmd::Time } else { Ecmd::Ok });
         }
         Ok(mask)
     }
@@ -306,7 +309,7 @@ impl SimulationWorld {
         let slot = self.armcat(otmp)?;
         let uwep = self.worn.uwep;
         let body = matches!(slot, ArmorSlot::Suit | ArmorSlot::Shirt);
-        if self.welded(uwep) && self.bimanual(uwep) && body {
+        if self.welded_learn(uwep) && self.bimanual(uwep) && body {
             let what = self.sword_or_weapon();
             say(events, &Messages::cannot_while_holding(what, self.locale));
             return None;
@@ -323,7 +326,7 @@ impl SimulationWorld {
 
     /// `canwearobj`'s rules for the armor's category: C's text when it
     /// cannot go on.
-    fn slot_refusal(&self, otmp: ItemId, slot: ArmorSlot) -> Option<String> {
+    fn slot_refusal(&mut self, otmp: ItemId, slot: ArmorSlot) -> Option<String> {
         let w = &self.worn;
         let loc = self.locale;
         let already = |cc: &str| Some(Messages::already_wearing(Some(cc), loc));
@@ -372,11 +375,11 @@ impl SimulationWorld {
         }
     }
 
-    fn gloves_refusal(&self, otmp: ItemId) -> Option<String> {
+    fn gloves_refusal(&mut self, otmp: ItemId) -> Option<String> {
         let loc = self.locale;
         if self.worn.uarmg.is_some() {
             Some(Messages::already_wearing(Some("gloves"), loc))
-        } else if self.welded(self.worn.uwep) {
+        } else if self.welded_learn(self.worn.uwep) {
             Some(Messages::gloves_over_weapon(self.sword_or_weapon(), loc))
         } else if self.uprop(nethacked_data::Prop::Glib).intrinsic != 0 {
             let gloves = self.gloves_simple_name(Some(otmp));

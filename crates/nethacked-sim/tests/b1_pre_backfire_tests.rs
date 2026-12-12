@@ -52,6 +52,10 @@ fn world() -> SimulationWorld {
     w.progress.attr_base[A_STR] = 16;
     w.progress.attr_base[A_CON] = 16;
     w.progress.attr_exercise = [0; 6];
+    // C attrib.c AVAL: at the cap a zap's exercise(A_WIS) draws nothing; a
+    // known wand has nothing left to teach
+    w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
+    w.makeknown(I::WAN_FIRE);
     w
 }
 

@@ -13,7 +13,7 @@ use nethacked_sim::{
     ActionAst, Alignment, Buc, Coord, Direction, DoorState, GameEvent, Intrinsics, ItemClass,
     SimulationWorld, SpellKind, Tile,
 };
-use rand::Rng;
+use rand::{Rng, SeedableRng};
 
 #[test]
 fn test_simulation_world_init() {
@@ -1450,6 +1450,7 @@ fn test_companion_pet_buc_reluctance() {
     ));
 
     // Wait turn: pet desires to move towards player, but detects cursed item!
+    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     sim.arena.actors[pet_id].movement = 12;
     let events = sim.step_player_action(ActionAst::Wait);
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("whimpering") || text.contains("backs away"))));
@@ -3532,6 +3533,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
         is_cancelled: false,
     };
     sim.arena.spawn_actor(mon);
+    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
 
     let mut poly_dropped = false;
     for _ in 0..20 {
@@ -5246,7 +5248,11 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str) {
     ));
     sim.arena.items.get_mut(it).unwrap().enchantment = 1;
     assert!(!sim.arena.items[it].obj.lamplit);
-    assert_eq!(sim.compute_perception().0.len(), dark.len(), "{word} born dark");
+    assert_eq!(
+        sim.compute_perception().0.len(),
+        dark.len(),
+        "{word} born dark"
+    );
     let idx = |s: &SimulationWorld| {
         s.arena
             .items_carried_by(s.player_id)

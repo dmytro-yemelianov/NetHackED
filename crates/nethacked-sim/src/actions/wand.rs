@@ -1,14 +1,18 @@
 //! Shared implementation of the currently supported selected and legacy wands.
 //! Authorities expose bounded domain facts and legal wand operations separately.
+//! Not modelled (M5): `learnwand` for the effects the engine lacks: `zap_dig`,
+//! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
+//! wands of `zapnodir`, `bhitm` and `zap_map`.
 pub(super) mod creation;
 #[cfg(feature = "owner-runtime")]
 pub(crate) use creation::{spawn_at, tile_placement};
 mod effects;
 pub mod ports;
+mod usage_fee;
 use crate::GameEvent;
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::ItemKindId;
-use nethacked_types::{Buc, Coord, Direction, ItemClass, Tile, COLNO, ROWNO};
+use nethacked_data::{ItemKindId, WandDir};
+use nethacked_types::{Buc, Coord, Direction, DoorState, ItemClass, Tile, COLNO, ROWNO};
 use ports::*;
 use rand::Rng;
 
@@ -44,44 +48,6 @@ fn message(text: impl Into<String>) -> Vec<GameEvent> {
 
 /// C `WAND_WREST_CHANCE` (hack.h:1411): the zero-charge wrest bound.
 const WAND_WREST_CHANCE: u32 = 121;
-
-/// C `currencies[]` (invent.c:1521-1543), verbatim and in order; a
-/// hallucinating hero's `currency()` rolls one of them (invent.c:1550).
-const CURRENCIES: [&str; 21] = [
-    "Altarian Dollar",
-    "Ankh-Morpork Dollar",
-    "auric",
-    "buckazoid",
-    "cirbozoid",
-    "credit chit",
-    "cubit",
-    "Flanian Pobble Bead",
-    "fretzer",
-    "imperial credit",
-    "Hong Kong Luna Dollar",
-    "kongbuck",
-    "nanite",
-    "quatloo",
-    "simoleon",
-    "solari",
-    "spacebuck",
-    "sporebuck",
-    "Triganic Pu",
-    "woolong",
-    "zorkmid",
-];
-
-/// invent.c:1551-1552 `if (amount != 1L) res = makeplural(res)`. For every
-/// [`CURRENCIES`] entry C `makeplural` (objnam.c:2836-3022) reaches only its
-/// default arm, appending a lowercase "s" (objnam.c:3015-3016): no entry is
-/// a compound, as-is or one-off word or ends in a special suffix.
-fn currency_plural(unit: &str, amount: u32) -> String {
-    if amount == 1 {
-        unit.to_string()
-    } else {
-        format!("{unit}s")
-    }
-}
 
 #[allow(clippy::too_many_arguments)]
 pub fn try_zap<E>(
@@ -251,58 +217,16 @@ pub fn try_zap_with_survivor<E>(
                 return Ok(());
             }
         }
-        // C zap.c:2642 `check_unpaid` -> shk.c:5687-5733 `check_unpaid_usage`:
-        // after the selection and the preflight, before the charge
-        // (zap.c:2645) and the backfire roll (zap.c:2647). A wand without
-        // charges never pays (shk.c:5695-5696).
         if wand.enchantment > 0 {
-            if let Some(usage) = objects.unpaid_usage(wid)? {
-                // shk.c:5666-5668: a wand with spe > 1 pays a quarter.
-                let fee = if wand.enchantment > 1 {
-                    usage.cost / 4
-                } else {
-                    usage.cost
-                };
-                // shk.c:5701-5702: a zero fee returns before any draw.
-                if fee > 0 {
-                    // shk.c:5721, 5723: `if (!rn2(3))` for each prefix.
-                    let hey = rng.sample(WandDraw::Below(3))? == 0;
-                    let ahem = rng.sample(WandDraw::Below(3))? == 0;
-                    // shk.c:5729 `verbalize(fmt, arg1, arg2, tmp,
-                    // currency(tmp))`: the currency is drawn after both
-                    // prefixes. invent.c:1550 `Hallucination ?
-                    // ROLL_FROM(currencies) : "zorkmid"`, one
-                    // `rn2(SIZE(currencies))` (hack.h:1493); invent.c:1551
-                    // pluralizes unless the amount is 1.
-                    let unit = if hero.hallucinating()? {
-                        CURRENCIES[rng.sample(WandDraw::Below(CURRENCIES.len() as u32))? as usize]
-                    } else {
-                        "zorkmid"
-                    };
-                    // shk.c:5727 guard (hero Deaf, muteshk) unmodelled: always speaks; debit (:5732) unconditional.
-                    // `verbalize` adds the quotes (pline.c:476-490). English only.
-                    events.extend(message(format!(
-                        "\"{}{}Usage fee, {fee} {}.\"",
-                        if hey { "Hey!  " } else { "" },
-                        if ahem { "Ahem.  " } else { "" },
-                        currency_plural(unit, fee),
-                    )));
-                    // shk.c:5730 `exercise(A_WIS, TRUE)` (attrib.c:499, 509).
-                    if let Some(wisdom) = hero.wisdom_exercise()? {
-                        let roll = rng.sample(WandDraw::Below(19))?;
-                        hero.exercise_wisdom(i64::from(roll) > i64::from(wisdom))?;
-                    }
-                    // shk.c:5732 `debit += tmp`.
-                    objects.record_usage_debit(
-                        crate::billing::BillCreditor {
-                            branch: session.branch,
-                            depth: session.depth,
-                            shopkeeper: usage.shopkeeper,
-                        },
-                        fee,
-                    )?;
-                }
-            }
+            usage_fee::check_unpaid_usage(
+                wid,
+                wand.enchantment,
+                objects,
+                hero,
+                rng,
+                session,
+                &mut events,
+            )?;
         }
         // A zero-charge wand reaches the creation only after a wrest (the
         // zero-fail branch returns below).
@@ -403,11 +327,24 @@ pub fn try_zap_with_survivor<E>(
             });
             return Ok(());
         }
+        // C dozap: "." with a directional wand is `zapyourself` (M5), every
+        // other zap is `weffects`, which starts with `exercise(A_WIS, TRUE)`
+        // (zap.c:3436). not modelled: the wand of nothing's direction is
+        // drawn per game (o_init.c:234); this is its catalog one
+        let oc_dir = definition.and_then(|def| def.wand_dir);
+        if oc_dir == Some(WandDir::NoDir) || dir != Direction::None {
+            usage_fee::exercise_wisdom(hero, rng)?;
+        }
         if ordinary_creation {
-            if let Err(text) = creation::try_create_by_hero(
+            match creation::try_create_by_hero(
                 player_id, objects, actors, geography, hero, clock, rng, session,
             )? {
-                events.extend(message(text));
+                Ok(made) => {
+                    for id in made {
+                        geography.disclose(Disclosure::Created(id))?;
+                    }
+                }
+                Err(text) => events.extend(message(text)),
             }
             clock.hero_act()?;
             return Ok(());
@@ -434,11 +371,17 @@ pub fn try_zap_with_survivor<E>(
             } else {
                 "You feel a tingling sensation, but sense no hidden doors.".into()
             }));
+            geography.disclose(Disclosure::SecretDoors)?;
             clock.hero_act()?;
             return Ok(());
         }
         let path = geography.trajectory(player.coord, dir, energy)?;
         events.push(GameEvent::BeamPropagated { path: path.clone() });
+        // not modelled: the wand of digging, a ray too, for its zap_dig (M5)
+        let ray = oc_dir == Some(WandDir::Ray) && !wand_name.contains("digging");
+        if ray && dir != Direction::None {
+            geography.disclose(Disclosure::Ray)?;
+        }
         let mut hit_coords = path;
         let (dx, dy) = dir.delta();
         if dx != 0 || dy != 0 {
@@ -455,11 +398,16 @@ pub fn try_zap_with_survivor<E>(
                 if matches!(tile, Tile::Drawbridge { .. }) {
                     let _ = nethacked_core::endgame::destroy_drawbridge();
                     geography.collapse_drawbridge(coord)?;
+                    geography.disclose(Disclosure::DrawbridgeDestroyed)?;
                     events.extend(message(nethacked_i18n::Messages::drawbridge_collapse(
                         session.locale,
                     )));
                     break;
-                } else if matches!(tile, Tile::Door { .. }) {
+                } else if let Tile::Door { state, .. } = tile {
+                    // lock.c doorlock: only a closed door breaks
+                    if matches!(state, DoorState::Closed | DoorState::Locked) {
+                        geography.disclose(Disclosure::DoorBroken(coord))?;
+                    }
                     geography.break_door(coord)?;
                     events.extend(message(nethacked_i18n::Messages::door_splinters(
                         session.locale,
@@ -499,6 +447,7 @@ pub fn try_zap_with_survivor<E>(
                                 };
                                 let name = target.name;
                                 events.extend(message(format!("The monster turns into a {name}!")));
+                                geography.disclose(Disclosure::Polymorphed(coord))?;
                             } else {
                                 events.extend(message("The monster shudders but is unaffected."));
                             }
@@ -509,6 +458,9 @@ pub fn try_zap_with_survivor<E>(
                                 damage,
                                 lethal,
                             });
+                            if wand_name.contains("striking") {
+                                geography.disclose(Disclosure::Struck(coord))?;
+                            }
                         }
                     }
                     if actors.actor(target_id)?.is_some_and(|t| t.is_dead) {
@@ -583,7 +535,6 @@ pub fn zap(
     .events
 }
 
-#[allow(clippy::too_many_arguments)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn zap_with_survivor(
     selection: Selection,

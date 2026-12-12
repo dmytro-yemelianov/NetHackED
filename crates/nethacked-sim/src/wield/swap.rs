@@ -31,7 +31,7 @@ impl SimulationWorld {
             say(events, Messages::dont_be_ridiculous(self.locale));
             return false;
         }
-        if self.welded(self.uwep()) {
+        if self.welded_learn(self.uwep()) {
             self.weldmsg(self.uwep(), events);
             return false;
         }
@@ -137,7 +137,9 @@ impl SimulationWorld {
         } else if s.otyp == Some(K::CORPSE) && self.cant_wield_corpse(swap, events) {
             // nothing
         } else if self.glib() || self.item_buc(swap) == Buc::Cursed {
-            // not modelled: set_bknown(uswapwep, 1), BUC knowledge (M4)
+            if !self.glib() {
+                self.set_bknown(swap, true);
+            }
             self.drop_uswapwep(events);
         } else {
             return true;

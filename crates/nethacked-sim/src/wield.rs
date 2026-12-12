@@ -68,7 +68,7 @@ impl SimulationWorld {
             }
             return events;
         }
-        if self.welded(self.uwep()) {
+        if self.welded_learn(self.uwep()) {
             self.weldmsg(self.uwep(), &mut events);
             return events;
         }
@@ -100,7 +100,7 @@ impl SimulationWorld {
         if wep.is_some() && wep == self.uwep() {
             say(events, Messages::already_wielding_that(self.locale));
             return false;
-        } else if self.welded(self.uwep()) {
+        } else if self.welded_learn(self.uwep()) {
             self.weldmsg(self.uwep(), events);
             return false;
         }
@@ -167,7 +167,7 @@ impl SimulationWorld {
             let name = self.obj_name(wep);
             let line = Messages::welds_itself(name.obj(), name.whose(), obj.bimanual, self.locale);
             say(events, &line);
-            // not modelled: set_bknown(wep, 1), BUC knowledge (M4)
+            self.set_bknown(wep, true);
         } else {
             if obj.otyp == Some(K::AKLYS) {
                 say(events, Messages::secure_the_tether(self.locale));

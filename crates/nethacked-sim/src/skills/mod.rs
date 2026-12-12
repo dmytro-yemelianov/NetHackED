@@ -19,8 +19,7 @@ impl SimulationWorld {
     /// skill of the role's table at least Unskilled with its maximum. Not
     /// modelled: `unrestrict_weapon_skill(spell_skilltype(urole.spelspec))`
     /// (none: the role's special spell is not in the data; its school is in every
-    /// engine role's table, so C's call changes nothing) and
-    /// `skill_based_spellbook_id` (spellbook discoveries, M4).
+    /// engine role's table, so C's call changes nothing).
     // C: weapon.c skill_init
     pub(crate) fn skill_init(&mut self) {
         let Some(role) = self.role_id else {
@@ -46,6 +45,7 @@ impl SimulationWorld {
         }
         self.skill_init_role(role);
         self.skill_init_advance();
+        self.skill_based_spellbook_id();
     }
 
     /// `skill_init`'s spell schools, the role's maximums and its riders.
@@ -209,8 +209,7 @@ impl SimulationWorld {
         events
     }
 
-    /// Spend the slots and raise `skill` one level. Not modelled:
-    /// `skill_based_spellbook_id` for a spell school (M4).
+    /// Spend the slots and raise `skill` one level.
     // C: weapon.c skill_advance
     fn skill_advance(&mut self, skill: Skill, events: &mut Vec<GameEvent>) {
         let tree = &mut self.hero.skills;
@@ -224,6 +223,9 @@ impl SimulationWorld {
         let most = level >= tree.max_level(skill);
         let name = Messages::skill_name(skill, self.martial_bonus(), self.locale);
         say(events, &Messages::skill_advanced(most, name, self.locale));
+        if (Skill::AttackSpell..=Skill::MatterSpell).contains(&skill) {
+            self.skill_based_spellbook_id();
+        }
     }
 
     /// C `martial_bonus()`: a Samurai or a Monk (C's Samurai is not an

@@ -10,6 +10,10 @@ use super::Ecmd;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
+/// C `W_WEP | W_RING`.
+const WEP_OR_RING: WornMask =
+    WornMask(WornMask::W_WEP.0 | WornMask::W_RINGL.0 | WornMask::W_RINGR.0);
+
 impl SimulationWorld {
     /// C `dotakeoff` once `getobj` picked `obj`.
     // C: do_wear.c dotakeoff
@@ -120,18 +124,21 @@ impl SimulationWorld {
 
     /// `select_off` for a ring: a welded weapon in its hand, or cursed or
     /// slippery gloves over it.
-    fn ring_off_refusal(&self, otmp: ItemId) -> Option<String> {
-        let w = &self.worn;
-        if Some(otmp) != w.uright && Some(otmp) != w.uleft {
+    fn ring_off_refusal(&mut self, otmp: ItemId) -> Option<String> {
+        let (uwep, uarmg) = (self.worn.uwep, self.worn.uarmg);
+        if Some(otmp) != self.worn.uright && Some(otmp) != self.worn.uleft {
             return None;
         }
         // not modelled: nolimbs forms, "The ring is stuck." (M7)
         let glib = self.uprop(Prop::Glib).intrinsic != 0;
         // not modelled: u.uhandedness; RING_ON_PRIMARY is uright, the hero is right-handed
-        let primary = Some(otmp) == w.uright;
-        let why = if self.welded(w.uwep) && (primary || self.bimanual(w.uwep)) {
-            "free a weapon hand".to_string()
-        } else if let Some(g) = w.uarmg.filter(|g| self.is_cursed(*g) || glib) {
+        let primary = Some(otmp) == self.worn.uright;
+        let why = if self.welded_learn(uwep) && (primary || self.bimanual(uwep)) {
+            "free a weapon hand".to_string() // welded() set its bknown
+        } else if let Some(g) = uarmg.filter(|g| self.is_cursed(*g) || glib) {
+            if !glib {
+                self.set_bknown(g, true);
+            }
             let slippery = if glib { "slippery " } else { "" };
             format!(
                 "take off your {slippery}{}",
@@ -140,23 +147,21 @@ impl SimulationWorld {
         } else {
             return None;
         };
-        // not modelled: set_bknown (M4)
         Some(Messages::cannot_to_remove_ring(&why, self.locale))
     }
 
     /// `select_off` for the gloves: a welded weapon, slippery fingers, a
     /// cockatrice corpse carried.
-    fn gloves_off_refusal(&self, otmp: ItemId) -> Option<String> {
-        let w = &self.worn;
-        if Some(otmp) != w.uarmg {
+    fn gloves_off_refusal(&mut self, otmp: ItemId) -> Option<String> {
+        if Some(otmp) != self.worn.uarmg {
             return None;
         }
-        if self.welded(w.uwep) {
+        if self.welded_learn(self.worn.uwep) {
             let what = self.sword_or_weapon();
             return Some(Messages::gloves_while_wielding(what, self.locale));
         }
         if self.uprop(Prop::Glib).intrinsic != 0 {
-            // not modelled: unpaid gloves, "The" (M4)
+            // not modelled: unpaid gloves, "The" (shops, M5)
             let gloves = self.gloves_simple_name(Some(otmp));
             return Some(Messages::gloves_too_slippery(gloves, self.locale));
         }
@@ -166,21 +171,24 @@ impl SimulationWorld {
 
     /// `select_off` for the suit or the shirt: a cursed cloak or suit over
     /// it, or a welded two-hander.
-    fn body_off_refusal(&self, otmp: ItemId) -> Option<String> {
+    fn body_off_refusal(&mut self, otmp: ItemId) -> Option<String> {
         let w = &self.worn;
-        if Some(otmp) != w.uarm && Some(otmp) != w.uarmu {
+        let (uarm, uwep) = (w.uarm, w.uwep);
+        let shirt = Some(otmp) == w.uarmu;
+        if Some(otmp) != uarm && !shirt {
             return None;
         }
         let why = if let Some(c) = w.uarmc.filter(|c| self.is_cursed(*c)) {
+            self.set_bknown(c, true);
             format!("remove your {}", self.cloak_simple_name(Some(c)))
-        } else if Some(otmp) == w.uarmu && w.uarm.is_some_and(|a| self.is_cursed(a)) {
+        } else if let Some(a) = uarm.filter(|a| shirt && self.is_cursed(*a)) {
+            self.set_bknown(a, true);
             "remove your suit".to_string()
-        } else if self.welded(w.uwep) && self.bimanual(w.uwep) {
+        } else if self.welded_learn(uwep) && self.bimanual(uwep) {
             format!("release your {}", self.sword_axe_or_weapon())
         } else {
             return None;
         };
-        // not modelled: set_bknown (M4)
         Some(Messages::cannot_to_take_off(
             &why,
             &self.the_xname(otmp),
@@ -191,9 +199,9 @@ impl SimulationWorld {
     /// C `cursed(otmp)`: a cursed item (a welded weapon) cannot come off,
     /// "You can't.  It is cursed."
     // C: do_wear.c cursed
-    pub(crate) fn cursed(&self, otmp: ItemId, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn cursed(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let stuck = if Some(otmp) == self.worn.uwep {
-            self.welded(Some(otmp))
+            self.welded_learn(Some(otmp))
         } else {
             self.is_cursed(otmp)
         };
@@ -205,8 +213,21 @@ impl SimulationWorld {
         let plural = matches!(slot, Some(ArmorSlot::Boots | ArmorSlot::Gloves))
             || self.otyp(otmp) == Some(K::LENSES)
             || quan > 1;
-        // not modelled: bknown, "Despite your slippery fingers, you can't." (M4); set_bknown (M4)
-        say(events, Messages::cant_it_is_cursed(plural, self.locale));
+        // might be trying again after applying grease to hands
+        let hands = match self.worn.uarmg {
+            Some(_) => Some(otmp) == self.worn.uwep,
+            None => self.worn.owornmask(otmp).intersects(WEP_OR_RING),
+        };
+        if self.uprop(Prop::Glib).intrinsic != 0 && self.bknown(otmp) && hands {
+            let gloves = self.worn.uarmg.map(|g| self.gloves_simple_name(Some(g)));
+            say(
+                events,
+                &Messages::cant_despite_slippery(gloves, self.locale),
+            );
+        } else {
+            say(events, Messages::cant_it_is_cursed(plural, self.locale));
+        }
+        self.set_bknown(otmp, true);
         true
     }
 

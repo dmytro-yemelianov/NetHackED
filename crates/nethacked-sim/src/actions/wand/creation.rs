@@ -372,6 +372,7 @@ fn expand<E>(
     }
     Ok(())
 }
+/// The monsters made, without the groups they bring (C `makemon`'s result).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn try_create_by_hero<E>(
     player: ActorId,
@@ -382,7 +383,7 @@ pub(crate) fn try_create_by_hero<E>(
     clock: &impl TryWorldClock<E>,
     rng: &mut impl Random<E>,
     session: &Session<'_>,
-) -> Result<Result<(), &'static str>, E> {
+) -> Result<Result<Vec<ActorId>, &'static str>, E> {
     let role = match hero.role_id()? {
         Some(role) => Some(role),
         None => serde_json::from_value(serde_json::Value::String(hero.role_name()?.into())).ok(),
@@ -398,9 +399,10 @@ pub(crate) fn try_create_by_hero<E>(
     } else {
         rng.sample(WandDraw::Below(7))? + 2
     };
+    let mut made = Vec::new();
     for _ in 0..count {
         let Some(actor) = actors.actor(player)? else {
-            return Ok(Ok(()));
+            return Ok(Ok(made));
         };
         let origin = actor.coord;
         if let Some(coord) = adjacent(origin, original, objects, actors, geography, rng, session)? {
@@ -417,13 +419,14 @@ pub(crate) fn try_create_by_hero<E>(
                 rng,
                 session,
             )? {
+                made.push(leader);
                 expand(
                     leader, player, objects, actors, geography, hero, clock, rng, session,
                 )?;
             }
         }
     }
-    Ok(Ok(()))
+    Ok(Ok(made))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -473,7 +476,7 @@ pub(crate) fn create_by_hero(
     clock: &impl WorldClock,
     rng: &mut impl Rng,
     session: &Session<'_>,
-) -> Result<(), &'static str> {
+) -> Result<Vec<ActorId>, &'static str> {
     let mut objects = objects;
     let mut geography = geography;
     let mut hero = hero;

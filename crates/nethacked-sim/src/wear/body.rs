@@ -76,7 +76,8 @@ impl SimulationWorld {
         let Some(uarm) = self.worn.uarm else {
             return;
         };
-        // not modelled: uarm->known and update_inventory (M4)
+        // suit's +/- evident because of status line AC
+        self.set_known(uarm);
         self.dragon_armor_handling(Some(uarm), true, true, events);
         // C: do_wear.c Armor_on, artifact_light: worn gold dragon scales or
         // scale mail (plain armor, artifact.c treats it as one) begin_burn
@@ -99,7 +100,10 @@ impl SimulationWorld {
     /// C `Shirt_on` and `Shield_on`: no effect.
     // C: do_wear.c Shirt_on
     fn shirt_on(&mut self) {
-        // not modelled: the shirt's known flag (M4)
+        // shirt's +/- evident because of status line AC
+        if let Some(uarmu) = self.worn.uarmu {
+            self.set_known(uarmu);
+        }
     }
 
     /// C `Shirt_off`.
@@ -112,7 +116,10 @@ impl SimulationWorld {
     /// C `Shield_on`: no effect.
     // C: do_wear.c Shield_on
     fn shield_on(&mut self) {
-        // not modelled: the shield's known flag (M4)
+        // shield's +/- evident because of status line AC
+        if let Some(uarms) = self.worn.uarms {
+            self.set_known(uarms);
+        }
     }
 
     /// C `Shield_off`.
@@ -132,7 +139,9 @@ impl SimulationWorld {
         let loc = self.locale;
         match self.otyp(uarmc) {
             Some(K::ELVEN_CLOAK) => self.toggle_stealth(uarmc, oldprop, true, events),
-            Some(K::CLOAK_OF_DISPLACEMENT) => self.toggle_displacement(oldprop, true, events),
+            Some(K::CLOAK_OF_DISPLACEMENT) => {
+                self.toggle_displacement(uarmc, oldprop, true, events)
+            }
             Some(K::MUMMY_WRAPPING) => {
                 if self.h_or_e_invis() && !self.blind() {
                     // not modelled: newsym, the frontends draw every step
@@ -144,7 +153,7 @@ impl SimulationWorld {
             }
             Some(K::CLOAK_OF_INVISIBILITY) => {
                 if oldprop == 0 && self.uprop(Prop::Invis).intrinsic == 0 && !self.blind() {
-                    // not modelled: makeknown (M4)
+                    self.makeknown(K::CLOAK_OF_INVISIBILITY);
                     say(
                         events,
                         Messages::suddenly_invisible(true, self.see_invisible(), loc),
@@ -158,10 +167,12 @@ impl SimulationWorld {
             Some(K::ALCHEMY_SMOCK) => {
                 self.hero_props.get_mut(Prop::AcidRes).extrinsic |= WornMask::W_ARMC.bits();
             }
-            // C ORCISH_CLOAK, DWARVISH_CLOAK, CLOAK_OF_MAGIC_RESISTANCE, ROBE, LEATHER_CLOAK; CLOAK_OF_PROTECTION's makeknown (M4)
+            Some(K::CLOAK_OF_PROTECTION) => self.makeknown(K::CLOAK_OF_PROTECTION),
+            // C ORCISH_CLOAK, DWARVISH_CLOAK, CLOAK_OF_MAGIC_RESISTANCE, ROBE, LEATHER_CLOAK
             _ => {}
         }
-        // not modelled: uarmc->known (M4)
+        // cloak's +/- evident because of status line AC
+        self.set_known(uarmc);
     }
 
     /// C `HInvis || EInvis`.
@@ -183,7 +194,9 @@ impl SimulationWorld {
         let loc = self.locale;
         match otyp {
             Some(K::ELVEN_CLOAK) => self.toggle_stealth(otmp, oldprop, false, events),
-            Some(K::CLOAK_OF_DISPLACEMENT) => self.toggle_displacement(oldprop, false, events),
+            Some(K::CLOAK_OF_DISPLACEMENT) => {
+                self.toggle_displacement(otmp, oldprop, false, events)
+            }
             Some(K::MUMMY_WRAPPING) => {
                 if self.invis() && !self.blind() {
                     say(
@@ -194,6 +207,7 @@ impl SimulationWorld {
             }
             Some(K::CLOAK_OF_INVISIBILITY) => {
                 if oldprop == 0 && self.uprop(Prop::Invis).intrinsic == 0 && !self.blind() {
+                    self.makeknown(K::CLOAK_OF_INVISIBILITY);
                     say(
                         events,
                         Messages::suddenly_invisible(false, self.see_invisible(), loc),

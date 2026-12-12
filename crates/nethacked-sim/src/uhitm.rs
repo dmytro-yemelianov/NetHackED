@@ -136,7 +136,7 @@ impl SimulationWorld {
 
     /// The outcome of a rolled attack: a miss, or the hit's damage.
     /// Returns whether the target lives. Not modelled: the conduct's
-    /// `weaphit` (M4), the 1 in 25 flight of a badly hurt target
+    /// `weaphit` (M5), the 1 in 25 flight of a badly hurt target
     /// (`monflee`, M5-22) and a long worm's cut (`cutworm`, cluster U-08).
     // C: uhitm.c known_hitum
     fn known_hitum(
@@ -242,7 +242,7 @@ impl SimulationWorld {
             self.hmon_hitmon_weapon(hmd, obj, mon, events);
         } else {
             // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
-            // (C's weight-based damage of a non-weapon, M4); the engine
+            // (C's weight-based damage of a non-weapon, M5); the engine
             // rolls the item's die, else rnd(2).
             let die = if mon.big { obj.ldam } else { obj.sdam };
             let die = if die == 0 { 2 } else { die };

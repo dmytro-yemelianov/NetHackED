@@ -1,4 +1,5 @@
 //! Command-specific observations and operations for the implemented wand slice.
+mod refs;
 use crate::billing::{BillCreditor, BillError};
 use crate::object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget};
 use nethacked_arena::{ActorId, ActorRecord, ItemDefinition, ItemId, ItemRecord};
@@ -89,7 +90,28 @@ pub trait GeographyFacts {
     fn engraving(&self, coord: Coord) -> Option<Engraving>;
 }
 
+/// An effect C may call `learnwand` for, with what its test needs to know.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Disclosure {
+    /// A ray left the wand (zap.c `weffects`).
+    Ray,
+    /// The hero felt for secret doors, with or without success (`zapnodir`).
+    SecretDoors,
+    /// A monster was created (`zapnodir`; makemon.c `create_critters`).
+    Created(ActorId),
+    /// A wand of striking hit the monster here (`bhitm`).
+    Struck(Coord),
+    /// The monster here took another form (`bhitm`).
+    Polymorphed(Coord),
+    /// A wand of striking broke the closed door here (`bhit`).
+    DoorBroken(Coord),
+    /// A wand of striking destroyed a drawbridge (`zap_map`).
+    DrawbridgeDestroyed,
+}
+
 pub trait Geography: GeographyFacts {
+    /// The zap did what may tell the hero its wand. Default: not recorded.
+    fn disclose(&mut self, _shown: Disclosure) {}
     fn reveal_secret_door(&mut self, coord: Coord) -> bool;
     fn collapse_drawbridge(&mut self, coord: Coord);
     fn break_door(&mut self, coord: Coord);
@@ -142,8 +164,8 @@ pub trait Hero: HeroFacts {
     fn overtaxed(&self) -> bool {
         false
     }
-    /// C `exercise(A_WIS, TRUE)` guard for the usage-fee path only
-    /// (shk.c:5730, attrib.c:499): `Some(ACURR(A_WIS))` while
+    /// C `exercise(A_WIS, TRUE)` guard for the usage fee (shk.c:5730) and
+    /// `weffects` (zap.c:3436; attrib.c:499): `Some(ACURR(A_WIS))` while
     /// `abs(AEXE(A_WIS)) < AVAL`, so the arm draws `rn2(19)`; `None` when
     /// saturated. Default: `None` (no exercise state on this route).
     fn wisdom_exercise(&self) -> Option<i32> {
@@ -391,6 +413,10 @@ impl<T: GeographyFacts> TryGeographyFacts<std::convert::Infallible> for Infallib
 }
 
 pub trait TryGeography<E>: TryGeographyFacts<E> {
+    /// See [`Geography::disclose`]. Default: not recorded.
+    fn disclose(&mut self, _shown: Disclosure) -> Result<(), E> {
+        Ok(())
+    }
     fn reveal_secret_door(&mut self, coord: Coord) -> Result<bool, E>;
     fn collapse_drawbridge(&mut self, coord: Coord) -> Result<(), E>;
     fn break_door(&mut self, coord: Coord) -> Result<(), E>;
@@ -398,6 +424,10 @@ pub trait TryGeography<E>: TryGeographyFacts<E> {
     fn erase_engraving(&mut self, coord: Coord) -> Result<(), E>;
 }
 impl<T: Geography> TryGeography<std::convert::Infallible> for InfalliblePort<'_, T> {
+    fn disclose(&mut self, shown: Disclosure) -> Result<(), std::convert::Infallible> {
+        self.0.disclose(shown);
+        Ok(())
+    }
     fn reveal_secret_door(&mut self, coord: Coord) -> Result<bool, std::convert::Infallible> {
         Ok(self.0.reveal_secret_door(coord))
     }
@@ -659,53 +689,5 @@ pub trait Random<E> {
 impl<T: rand::Rng> Random<std::convert::Infallible> for InfalliblePort<'_, T> {
     fn sample(&mut self, draw: WandDraw) -> Result<u32, std::convert::Infallible> {
         Ok(draw.sample(self.0))
-    }
-}
-
-impl<T: ObjectFacts> ObjectFacts for &T {
-    fn carried(&self, actor: ActorId) -> Vec<ItemId> {
-        (*self).carried(actor)
-    }
-    fn object(&self, id: ItemId) -> Option<SelectedObject> {
-        (*self).object(id)
-    }
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> bool {
-        (*self).floor_kind(coord, kind, ruleset)
-    }
-    fn has_amulet(&self, actor: ActorId) -> bool {
-        (*self).has_amulet(actor)
-    }
-}
-
-impl<T: GeographyFacts> GeographyFacts for &T {
-    fn tile(&self, coord: Coord) -> Tile {
-        (*self).tile(coord)
-    }
-    fn trajectory(&self, origin: Coord, direction: Direction, energy: u32) -> Vec<Coord> {
-        (*self).trajectory(origin, direction, energy)
-    }
-    fn engraving(&self, coord: Coord) -> Option<Engraving> {
-        (*self).engraving(coord)
-    }
-}
-
-impl<T: WorldClock> WorldClock for &T {
-    fn turn(&self) -> u64 {
-        (*self).turn()
-    }
-}
-
-impl<T: HeroFacts> HeroFacts for &T {
-    fn role_id(&self) -> Option<RoleId> {
-        (*self).role_id()
-    }
-    fn role_name(&self) -> &str {
-        (*self).role_name()
-    }
-    fn race(&self) -> RaceId {
-        (*self).race()
-    }
-    fn alignment_record(&self) -> i32 {
-        (*self).alignment_record()
     }
 }

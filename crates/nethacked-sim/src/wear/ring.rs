@@ -62,9 +62,9 @@ impl SimulationWorld {
             ItemKindId::RIN_STEALTH => self.toggle_stealth(obj, oldprop, true, events),
             // not modelled: see_monsters, the map redraws from the predicates
             ItemKindId::RIN_WARNING => {}
-            ItemKindId::RIN_SEE_INVISIBLE => self.ring_see_invisible_on(oldprop, events),
-            ItemKindId::RIN_INVISIBILITY => self.ring_invisibility_on(oldprop, events),
-            ItemKindId::RIN_LEVITATION => self.ring_of_levitation_on(oldprop, events),
+            ItemKindId::RIN_SEE_INVISIBLE => self.ring_see_invisible_on(obj, oldprop, events),
+            ItemKindId::RIN_INVISIBILITY => self.ring_invisibility_on(obj, oldprop, events),
+            ItemKindId::RIN_LEVITATION => self.ring_of_levitation_on(obj, oldprop, events),
             ItemKindId::RIN_GAIN_STRENGTH
             | ItemKindId::RIN_GAIN_CONSTITUTION
             | ItemKindId::RIN_ADORNMENT
@@ -80,11 +80,12 @@ impl SimulationWorld {
 
     /// `Ring_on`'s ring of levitation: up into the air unless already
     /// floating.
-    fn ring_of_levitation_on(&mut self, oldprop: u32, events: &mut Vec<GameEvent>) {
+    fn ring_of_levitation_on(&mut self, obj: ItemId, oldprop: u32, events: &mut Vec<GameEvent>) {
         let w = self.uprop(Prop::Levitation);
         if oldprop == 0 && w.intrinsic == 0 && w.blocked & FROMOUTSIDE == 0 {
             self.float_up(events);
-            // not modelled: learnring (M4); spoteffects for a sink below (M6)
+            self.learnring(obj, true);
+            // not modelled: spoteffects for a sink below (M6)
         } else {
             self.float_vs_flight();
         }
@@ -150,13 +151,14 @@ impl SimulationWorld {
             }
             // not modelled: see_monsters, the map redraws from the predicates
             ItemKindId::RIN_WARNING => {}
-            ItemKindId::RIN_SEE_INVISIBLE => self.ring_see_invisible_off(events),
-            ItemKindId::RIN_INVISIBILITY => self.ring_invisibility_off(events),
+            ItemKindId::RIN_SEE_INVISIBLE => self.ring_see_invisible_off(obj, events),
+            ItemKindId::RIN_INVISIBILITY => self.ring_invisibility_off(obj, events),
             ItemKindId::RIN_LEVITATION => {
                 if self.uprop(Prop::Levitation).blocked & FROMOUTSIDE == 0 {
                     self.float_down(0, 0, events);
-                    // not modelled: learnring's makeknown of a seen ring, and its
-                    // exercise(A_WIS, TRUE) draw (o_init.c discover_object; M4)
+                    if !self.levitation() {
+                        self.learnring(obj, true);
+                    }
                 } else {
                     self.float_vs_flight();
                 }
@@ -180,13 +182,14 @@ impl SimulationWorld {
     fn ring_charge(&mut self, obj: ItemId, otyp: ItemKindId, sign: i32) {
         let spe = self.spe(obj);
         match otyp {
-            ItemKindId::RIN_GAIN_STRENGTH => self.adjust_attrib(Attr::Str, sign * spe),
-            ItemKindId::RIN_GAIN_CONSTITUTION => self.adjust_attrib(Attr::Con, sign * spe),
-            ItemKindId::RIN_ADORNMENT => self.adjust_attrib(Attr::Cha, sign * spe),
+            ItemKindId::RIN_GAIN_STRENGTH => self.adjust_attrib(obj, Attr::Str, sign * spe),
+            ItemKindId::RIN_GAIN_CONSTITUTION => self.adjust_attrib(obj, Attr::Con, sign * spe),
+            ItemKindId::RIN_ADORNMENT => self.adjust_attrib(obj, Attr::Cha, sign * spe),
             ItemKindId::RIN_INCREASE_ACCURACY => self.progress.uhitinc += sign * spe,
             ItemKindId::RIN_INCREASE_DAMAGE => self.progress.udaminc += sign * spe,
             ItemKindId::RIN_PROTECTION => {
-                // not modelled: learnring (M4)
+                // usually learn enchantment and discover type
+                self.learnring(obj, spe != 0);
                 if spe != 0 {
                     self.find_ac();
                 }
@@ -197,20 +200,21 @@ impl SimulationWorld {
     }
 
     /// `Ring_on`'s ring of see invisible: an invisible hero sees herself.
-    fn ring_see_invisible_on(&mut self, oldprop: u32, events: &mut Vec<GameEvent>) {
+    fn ring_see_invisible_on(&mut self, obj: ItemId, oldprop: u32, events: &mut Vec<GameEvent>) {
         // not modelled: set_mimic_blocking, see_monsters and newsym (the map)
         let h_see = self.uprop(Prop::SeeInvis).intrinsic;
         if self.invis() && oldprop == 0 && h_see == 0 && !self.blind() {
             say(events, Messages::transparent_but_there(self.locale));
-            // not modelled: learnring, discovering the ring (M4)
+            self.learnring(obj, true);
         }
     }
 
     /// `Ring_on`'s ring of invisibility: the hero fades.
-    fn ring_invisibility_on(&mut self, oldprop: u32, events: &mut Vec<GameEvent>) {
+    fn ring_invisibility_on(&mut self, obj: ItemId, oldprop: u32, events: &mut Vec<GameEvent>) {
         let w = self.uprop(Prop::Invis);
         if oldprop == 0 && w.intrinsic == 0 && w.blocked == 0 && !self.blind() {
-            // not modelled: learnring (M4) and newsym
+            self.learnring(obj, true);
+            // not modelled: newsym
             let halluc = self.hallucination();
             let text = Messages::self_invis_message(halluc, self.see_invisible(), self.locale);
             say(events, text);
@@ -218,19 +222,19 @@ impl SimulationWorld {
     }
 
     /// `Ring_off_or_gone`'s ring of see invisible.
-    fn ring_see_invisible_off(&mut self, events: &mut Vec<GameEvent>) {
+    fn ring_see_invisible_off(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         // not modelled: set_mimic_blocking, see_monsters and newsym (the map)
         if self.invisible() && !self.blind() {
             say(
                 events,
                 Messages::suddenly_invisible(true, false, self.locale),
             );
-            // not modelled: learnring (M4)
+            self.learnring(obj, true);
         }
     }
 
     /// `Ring_off_or_gone`'s ring of invisibility: the hero shows again.
-    fn ring_invisibility_off(&mut self, events: &mut Vec<GameEvent>) {
+    fn ring_invisibility_off(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let blocked = self.uprop(Prop::Invis).blocked != 0;
         if !self.invis() && !blocked && !self.blind() {
             // not modelled: newsym
@@ -238,15 +242,49 @@ impl SimulationWorld {
                 events,
                 Messages::body_unfades(self.see_invisible(), self.locale),
             );
-            // not modelled: learnring (M4)
+            self.learnring(obj, true);
         }
     }
 
     /// C `adjust_attrib(obj, which, val)`: the ring's charge goes to
-    /// `ABON(which)`.
+    /// `ABON(which)`. No change usually means a +0 ring, which the hero
+    /// learns unless the attribute is stuck at a limit.
     // C: do_wear.c adjust_attrib
-    fn adjust_attrib(&mut self, which: Attr, val: i32) {
+    fn adjust_attrib(&mut self, obj: ItemId, which: Attr, val: i32) {
+        let old_attrib = self.acurr(which);
         self.progress.abon[which.index()] += val;
-        // not modelled: learnring when the attribute changed or is not at a limit (M4)
+        let observable = old_attrib != self.acurr(which);
+        if observable || !self.extremeattr(which) {
+            self.learnring(obj, observable);
+        }
+    }
+
+    /// Whether the attribute's value matches its maximum or minimum.
+    // C: attrib.c extremeattr
+    fn extremeattr(&self, attrindx: Attr) -> bool {
+        let (mut lolimit, mut hilimit) = (3, 25);
+        match attrindx {
+            Attr::Str => {
+                hilimit = 125; // C STR19(25)
+                if self.otyp(self.worn.uarmg) == Some(ItemKindId::GAUNTLETS_OF_POWER) {
+                    lolimit = hilimit;
+                }
+            }
+            // C u_wield_art(ART_OGRESMASHER)
+            Attr::Con => {
+                let wep = self.worn.uwep.and_then(|id| self.arena.items.get(id));
+                if wep.is_some_and(|w| w.artifact_id.as_deref() == Some("ART_OGRESMASHER")) {
+                    lolimit = hilimit;
+                }
+            }
+            Attr::Int | Attr::Wis => {
+                if self.otyp(self.worn.uarmh) == Some(ItemKindId::DUNCE_CAP) {
+                    (lolimit, hilimit) = (6, 6);
+                }
+            }
+            _ => {}
+        }
+        let curval = self.acurr(attrindx);
+        curval == lolimit || curval == hilimit
     }
 }

@@ -126,47 +126,46 @@ impl SimulationWorld {
                 (child, false)
             }
             Some(Readied::Obj(obj)) => match self.quiver_from(verb, obj, events) {
-                Some(was_uwep) => (obj, was_uwep),
-                None => return false,
+                Ok(was_uwep) => (obj, was_uwep),
+                Err(time) => return time,
             },
         };
         self.quivering(verb, newquiver, was_twoweap, events)
     }
 
-    /// `doquiver_core`'s checks of a whole object: `None` refuses (no
-    /// time; a welded weapon's refusal is C's `ECMD_TIME` only for a
-    /// weapon whose curse was unknown, and the engine has no `bknown`),
-    /// else whether it was the wielded weapon.
+    /// `doquiver_core`'s checks of a whole object: `Err` refuses, with
+    /// whether time passes (C's `ECMD_TIME`, only for a welded weapon whose
+    /// curse was unknown), else whether it was the wielded weapon.
     fn quiver_from(
         &mut self,
         verb: &str,
         obj: ItemId,
         events: &mut Vec<GameEvent>,
-    ) -> Option<bool> {
+    ) -> Result<bool, bool> {
         if !self.arena.items_carried_by(self.player_id).contains(&obj) {
             say(events, Messages::no_such_object(self.locale));
-            return None;
+            return Err(false);
         } else if Some(obj) == self.uquiver() {
             say(events, Messages::ammunition_already_readied(self.locale));
-            return None;
+            return Err(false);
         } else if self.owornmask(obj).bits() & WORN_NOT_WEAPON != 0 {
             say(events, &Messages::cannot_wield_that(verb, self.locale));
-            return None;
+            return Err(false);
         } else if Some(obj) == self.uwep() {
-            if self.welded(self.uwep()) {
+            let weld_res = !self.bknown(obj);
+            if self.welded_learn(self.uwep()) {
                 self.weldmsg(self.uwep(), events);
-                // not modelled: weld_res, !uwep->bknown -> ECMD_TIME (M4)
-                return None;
+                return Err(weld_res);
             }
             // C's "Ready all of them instead?" was answered yes (A2)
             self.setuwep(None);
             self.untwoweapon(events);
-            return Some(true);
+            return Ok(true);
         } else if Some(obj) == self.uswapwep() {
             self.set_uswapwep(None);
             self.untwoweapon(events);
         }
-        Some(false)
+        Ok(false)
     }
 
     /// `doquiver_core`'s `quivering:` label.

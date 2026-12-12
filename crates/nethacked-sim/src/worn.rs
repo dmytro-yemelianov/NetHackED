@@ -414,7 +414,20 @@ impl SimulationWorld {
         def.is_some_and(ItemDef::bimanual)
     }
 
-    /// C `welded(obj)`: the wielded `obj` is cursed and welds (C `will_weld`).
+    /// C `welded(obj)` for a command the hero tries: a weld that stops it
+    /// makes the curse known.
+    // C: wield.c welded
+    pub(crate) fn welded_learn(&mut self, obj: Option<ItemId>) -> bool {
+        let welds = self.welded(obj);
+        if let Some(id) = obj.filter(|_| welds) {
+            self.set_bknown(id, true);
+        }
+        welds
+    }
+
+    /// C `welded(obj)`'s answer alone, for queries: the wielded `obj` is
+    /// cursed and welds (C `will_weld`). [`Self::welded_learn`] also sets
+    /// `bknown`.
     // C: wield.c welded
     pub fn welded(&self, obj: Option<ItemId>) -> bool {
         let Some(id) = obj.filter(|id| Some(*id) == self.worn.uwep) else {
@@ -429,7 +442,6 @@ impl SimulationWorld {
         let erodeable = item.class == ItemClass::Weapon
             || is_weptool(item, def)
             || matches!(otyp, Some(K::HEAVY_IRON_BALL | K::IRON_CHAIN));
-        // not modelled: set_bknown(obj, 1), BUC knowledge (M4)
         item.buc == nethacked_types::Buc::Cursed && (erodeable || otyp == Some(K::TIN_OPENER))
     }
 
