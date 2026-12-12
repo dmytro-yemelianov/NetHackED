@@ -108,7 +108,7 @@ impl SimulationWorld {
     /// The monster `mon`, no pet, takes `obj`. If the hero does not see it
     /// with her eyes, she loses track of what she knew of `obj`.
     // C: part of `mpickobj` (steal.c), mkobj.c add_to_minv
-    pub(super) fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
         // not modelled: a shop's bill and no_charge, a light source in an engulfer,
         // carry_obj_effects, and u.ustuck, whom she feels (M5)
         if !self.canseemon(&self.arena.actors[mon]) {

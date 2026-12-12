@@ -827,7 +827,7 @@ impl SimulationWorld {
                     to_depth: self.depth,
                 });
                 events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::descend_deeper(self.depth, self.locale),
+                    text: nethacked_i18n::Messages::descend_deeper(self.shown_level(), self.locale),
                 });
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
@@ -981,7 +981,10 @@ impl SimulationWorld {
                         to_depth: self.depth,
                     });
                     events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::ascend_to_level(self.depth, self.locale),
+                        text: nethacked_i18n::Messages::ascend_to_level(
+                            self.shown_level(),
+                            self.locale,
+                        ),
                     });
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if self.current_branch == BranchId::DungeonsOfDoom {

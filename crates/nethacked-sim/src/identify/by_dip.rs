@@ -38,16 +38,7 @@ impl SimulationWorld {
             self.set_bknown(obj, useeit && !self.hallucination());
             res = true;
         }
-        let is_water = self.otyp(obj) == Some(K::POT_WATER);
-        let item = &mut self.arena.items[obj];
-        item.buc = new;
-        if item.class == ItemClass::Potion && is_water {
-            match water {
-                WaterType::Holy => item.name = "potion of holy water".into(),
-                WaterType::Unholy => item.name = "potion of unholy water".into(),
-                WaterType::Plain => {}
-            }
-        }
+        self.arena.items[obj].buc = new;
         if !res {
             say(events, Messages::interesting(self.locale));
         }

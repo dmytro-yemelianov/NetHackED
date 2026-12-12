@@ -1727,13 +1727,7 @@ fn execute_price_check(
         let buy = shop_buy_price(&obj.items, h.player_id, &sess.role_name, ulevel, base_cost);
         let sell = shop_sell_price(&obj.items, h.player_id, &sess.role_name, ulevel, base_cost);
         events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::price_appraisal(
-                &item.name,
-                sell,
-                buy,
-                base_cost,
-                sess.locale,
-            ),
+            text: nethacked_i18n::Messages::price_appraisal(&item.name, sell, buy, sess.locale),
         });
         clk.scheduler.hero_act(NORMAL_SPEED);
     }

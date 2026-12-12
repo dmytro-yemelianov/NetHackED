@@ -2685,10 +2685,8 @@ fn test_potion_dilution_and_water_transformation() {
         item_index: idx,
         into_water: WaterType::Holy,
     });
-    assert_eq!(
-        sim.arena.items.get(potion).unwrap().name,
-        "potion of holy water"
-    );
+    // C's otyp stays POT_WATER
+    assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
     assert_eq!(sim.arena.items.get(potion).unwrap().buc, Buc::Blessed);
 }
 
@@ -2840,6 +2838,17 @@ fn test_gnomish_mines_branch_transition() {
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("GnomishMines"))));
     assert_eq!(sim.current_branch, BranchId::GnomishMines);
     assert_eq!(sim.depth, 1);
+
+    // The next level down is told by its depth, as the status line has it
+    let mut below = sim.clone();
+    below.arena.actors[below.player_id].coord = below.level.stairs_down;
+    let events = below.step_player_action(ActionAst::Descend);
+    assert_eq!(below.depth, 2);
+    let told = format!(
+        "You descend deeper into dungeon level {}.",
+        below.shown_level()
+    );
+    assert!(below.shown_level() > 2 && events.contains(&GameEvent::LogMessage { text: told }));
 
     // Verify cavern monsters (Gnomes, Dwarves) were generated
     let has_miners = sim

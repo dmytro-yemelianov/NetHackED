@@ -818,7 +818,7 @@ impl SimulationWorld {
         self.unpaid_items
             .iter()
             .find(|(i, _)| *i == id)
-            .map(|(_, base)| self.shop_buy_price(*base))
+            .map(|(_, base)| self.shop_buy_price(id, *base))
     }
 
     /// Check if an item is unpaid store merchandise.
@@ -1291,13 +1291,13 @@ impl SimulationWorld {
             self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
         }
         let named = events.len() == told + 1; // C PLNMSG_MON_TAKES_OFF_ITEM
-        self.arena
-            .set_location(id, ItemLocation::CarriedBy(attacker_id));
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,
             item: id,
         });
         self.stole(attacker, id, named, events);
+        self.arena.items[id].obj.how_lost = nethacked_arena::HowLost::Stolen;
+        self.mpickobj(attacker_id, id, events);
         true
     }
 

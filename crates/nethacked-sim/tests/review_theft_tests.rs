@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
-use nethacked_data::props::intrinsic::I_SPECIAL;
+use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL};
 use nethacked_data::{
     ruleset::PackManifest, CharacterConfig, ItemKindId as K, Prop, RaceId, RoleId,
 };
@@ -303,4 +303,25 @@ fn a_stolen_object_is_named_by_its_look() {
     let look = nethacked_i18n::grammar::an(w.oc_descr(K::WAN_SLEEP).unwrap());
     let got = robbed(&mut w, wand);
     assert_eq!(got[0], format!("The wood nymph stole {look} wand."));
+}
+
+/// What a thief takes is marked as stolen, and a hero who does not see the
+/// thief loses what she knew of it.
+// C: steal.c steal, mpickobj; mkobj.c unknow_object
+#[test]
+fn a_blind_hero_loses_track_of_what_is_stolen() {
+    for blind in [false, true] {
+        let mut w = naked();
+        let wand = carry(&mut w, K::WAN_SLEEP, 3);
+        w.arena.items[wand].obj.known = true;
+        w.arena.items[wand].obj.bknown = true;
+        w.arena.items[wand].obj.dknown = true;
+        if blind {
+            w.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
+        }
+        robbed(&mut w, wand);
+        let obj = &w.arena.items[wand].obj;
+        assert_eq!(obj.how_lost, nethacked_arena::HowLost::Stolen);
+        assert_eq!([obj.known, obj.bknown, obj.dknown], [!blind; 3], "{blind}");
+    }
 }

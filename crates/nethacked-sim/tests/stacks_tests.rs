@@ -612,3 +612,23 @@ fn gold_that_cannot_be_held_falls() {
         assert_eq!(w.ident != ident, purse > 0);
     }
 }
+
+/// Water that a dip has blessed is C's blessed `POT_WATER`, as any other.
+// C: invent.c mergable
+#[test]
+fn dipped_water_stacks_with_holy_water() {
+    let mut w = hero();
+    let dipped = carry(&mut w, K::POT_WATER, 1);
+    let into_water = nethacked_types::WaterType::Holy;
+    let item_index = index(&w, dipped);
+    w.step_player_action(ActionAst::Dip {
+        item_index,
+        into_water,
+    });
+    let holy = floor(&mut w, K::POT_WATER, 1, HERE);
+    w.arena.items[holy].buc = Buc::Blessed;
+    w.arena.items[holy].obj = w.arena.items[dipped].obj.clone();
+    act(&mut w, ActionAst::PickUp);
+    assert_eq!(pack(&w).len(), 1);
+    assert_eq!(pack(&w)[0].1, 2);
+}

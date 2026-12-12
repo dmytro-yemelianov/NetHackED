@@ -1035,16 +1035,15 @@ impl Messages {
         item_name: &str,
         sell_price: u32,
         buy_price: u32,
-        base: u32,
         locale: Locale,
     ) -> String {
         let item_name = tn(item_name, locale);
         match locale {
             Locale::En => format!(
-                "The shopkeeper appraises your {item_name}: 'I'll give you {sell_price} zm for it, or sell it for {buy_price} zm.' (Base value: ~{base} zm)"
+                "The shopkeeper appraises your {item_name}: 'I'll give you {sell_price} zm for it, or sell it for {buy_price} zm.'"
             ),
             Locale::Uk => format!(
-                "Крамар оцінює ваш {item_name}: 'Я можу дати вам {sell_price} зм, або продати за {buy_price} зм.' (Базова вартість: ~{base} зм)"
+                "Крамар оцінює ваш {item_name}: 'Я можу дати вам {sell_price} зм, або продати за {buy_price} зм.'"
             ),
         }
     }
@@ -1525,7 +1524,7 @@ impl Messages {
         }
     }
 
-    pub fn descend_deeper(depth: usize, locale: Locale) -> String {
+    pub fn descend_deeper(depth: i32, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You descend deeper into dungeon level {depth}."),
             Locale::Uk => format!("Ви спускаєтеся глибше на рівень підземелля {depth}."),
@@ -1555,7 +1554,7 @@ impl Messages {
         }
     }
 
-    pub fn ascend_to_level(depth: usize, locale: Locale) -> String {
+    pub fn ascend_to_level(depth: i32, locale: Locale) -> String {
         match locale {
             Locale::En => format!("You ascend to dungeon level {depth}."),
             Locale::Uk => format!("Ви піднімаєтеся на рівень підземелля {depth}."),

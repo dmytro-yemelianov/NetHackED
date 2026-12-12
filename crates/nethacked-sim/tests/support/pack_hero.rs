@@ -80,6 +80,7 @@ pub fn call_nothing(w: &mut SimulationWorld) -> Vec<GameEvent> {
 }
 
 /// The lines of one action.
+#[allow(dead_code)] // not every test asks for the lines alone
 pub fn act(w: &mut SimulationWorld, action: ActionAst) -> Vec<String> {
     lines(&w.step_player_action(action))
 }

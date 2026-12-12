@@ -51,8 +51,7 @@ impl SimulationWorld {
         // fail if different types, if either is explicitly marked to prevent
         // merge, or if not mergable in general
         if self.otyp(otmp) != otyp
-            || (otyp.is_none() && a.definition != b.definition)
-            || a.name != b.name
+            || (otyp.is_none() && (&a.definition, &a.name) != (&b.definition, &b.name))
             || (a.obj.nomerge || b.obj.nomerge)
             || !oc_merge(b.class, otyp)
         {
