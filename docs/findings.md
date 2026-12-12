@@ -299,6 +299,8 @@ Part 2: the same review of `d4aab6d..b6d4be0` (discoveries and naming, identific
 
 Part 1: an Opus find-then-refute review of `b6d4be0..5c8e6dd` (the player's commands A2 and A1, the repairs of GR2), 2026-12-12. 9 findings: 8 confirmed (one high), 1 refuted (answers given all at once lose C's lines: the contract of `command` since M1).
 
+Part 2: the same over the rest of the wave at `2b72854` (the frontends T1, W1 and T21, the purse A5, the repairs of part 1, the cleanup Z1 and T19), 2026-12-12. 21 findings: 20 confirmed (GR3-9 to GR3-28), 1 refuted (with a Ukrainian keyboard layout the browser's menus take no letter).
+
 | ID | Where | What | Severity | Status |
 |---|---|---|---|---|
 | GR3-1 | crates/nethacked-agent/src/arms/stacks.rs:129 | `#adjust` with a count on a stack that cannot be split (cursed loadstones, a welded weapon) asks "Split 1 to what"; C asks "Adjust letter to what" (invent.c:2075) | medium | fixed (7fff894) |
