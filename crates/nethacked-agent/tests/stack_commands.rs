@@ -5,11 +5,11 @@ use nethacked_agent::{
     AgentSession, Answer, Command, MenuItem, MenuMode, Prompt, PromptKind, Reply,
 };
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, SimulationWorld, WornMask};
-use nethacked_types::Locale;
+use nethacked_types::{Alignment, DoorState, Locale, Tile};
 
 #[path = "support/object_menus.rs"]
 mod object_menus;
@@ -84,6 +84,47 @@ fn a_pile_is_asked_about_and_one_object_is_not() {
     // an empty floor: the engine's line
     let line = Messages::nothing_to_pickup(Locale::En);
     assert_eq!(said(s.command(Command::Pickup, &[])), [line]);
+}
+
+/// With no object here, C says what the thing is that the hero stands on.
+// C: hack.c pickup_checks
+#[test]
+fn an_empty_square_says_what_cannot_be_picked_up() {
+    let altar = "Moving the altar would be a very bad idea.";
+    let stairs = "The stairs are solidly affixed.";
+    let nothing = "There is nothing here to pick up.";
+    let align = Alignment::Lawful;
+    let door = |state| Tile::Door {
+        state,
+        trapped: false,
+    };
+    for (tile, line) in [
+        (Tile::Stairs { up: false }, stairs),
+        (Tile::Stairs { up: true }, stairs),
+        (Tile::Altar { align }, altar),
+        (Tile::HighAltar { align }, altar),
+        (door(DoorState::Open), "It won't come off the hinges."),
+        (door(DoorState::Broken), nothing),
+        (door(DoorState::NoDoor), nothing),
+        (Tile::Room, nothing),
+    ] {
+        let mut w = hero();
+        w.level.set_tile(w.hero_coord(), tile.clone());
+        let mut s = session(w.clone());
+        let before = clock(s.world());
+        assert_eq!(said(s.command(Command::Pickup, &[])), [line], "{tile:?}");
+        assert_eq!(clock(s.world()), before, "{tile:?}: no time");
+        // an object there is picked up
+        lay(&mut w, 1, K::DAGGER, 0);
+        let taken = said(session(w).command(Command::Pickup, &[]));
+        assert_eq!(taken.len(), 1, "{tile:?}: {taken:?}");
+        assert!(taken[0].ends_with(" - a dagger."), "{tile:?}: {taken:?}");
+        // a hero who floats is told of the stairs, not that she cannot reach
+        let mut w = hero();
+        w.level.set_tile(w.hero_coord(), tile.clone());
+        w.set_itimeout(Prop::Levitation, 50);
+        assert_eq!(said(session(w).command(Command::Pickup, &[])), [line]);
+    }
 }
 
 /// What C lists, in its order and under its headings: the trace's pile was

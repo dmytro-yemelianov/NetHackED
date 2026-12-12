@@ -24,6 +24,7 @@ mod wish;
 mod worn_menus;
 
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
+pub use equipment::Fixture;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use nethacked_types::Locale;
