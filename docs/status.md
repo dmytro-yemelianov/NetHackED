@@ -45,7 +45,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | F2 | names | Sonnet | done | 6082246 | callers that observe; started before gate 1 closed |
 | T-Pc | tools | Sonnet | done | 9f14399 | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
 | A4 | agent | Sonnet | done | f523fd1 | pending-question wiring in every frontend, after X2's commit |
-| O5 | oracle | Sonnet | running |  | reproduce F66 and F67 (two wishes that hang C 5.0) and check NetHack's current master; for *Upstream candidates* |
+| O5 | oracle | Sonnet | done | e7b4bb4 | F66, F67 and F69 reproduced in C 5.0 and unchanged upstream; three reports drafted, none sent |
 | X3 | sim | Sonnet | running |  | batch Creation sites; after X2 |
 | K1 | stacks | Opus | done | 906a77a | batch Stacks (K1→K2→K3); after X2 |
 | K2 | stacks | Opus | running |  | batch Stacks |
