@@ -49,12 +49,7 @@ name-test crates/nethacked-sim/src/actions/wand_legacy.rs guardians  # T22: to c
 name-test crates/nethacked-sim/src/actions/wand_legacy.rs zap_preflight  # T22: to convert
 name-test crates/nethacked-sim/src/combat.rs anger_quest_guardians  # T22: to convert
 name-test crates/nethacked-sim/src/combat.rs on_actor_killed  # T22: to convert
-name-test crates/nethacked-sim/src/eat.rs food_delay_and_nutrition  # T22: to convert
-name-test crates/nethacked-sim/src/eat.rs fprefx  # T22: to convert
-name-test crates/nethacked-sim/src/eat.rs corpse_prefix  # T22: to convert
-name-test crates/nethacked-sim/src/eat.rs corpse_postfx  # T22: to convert
-name-test crates/nethacked-sim/src/eat.rs is_corpse  # T22: to convert
-name-test crates/nethacked-sim/src/eat.rs is_wraith_corpse  # T22: to convert
+name-test crates/nethacked-sim/src/eat.rs corpse_postfx  # gap: C eat.c:1129 cpostfx / :1003 givit / :890 intrinsic_possible give an intrinsic by the species' mconveys and a chance; the engine has no mconveys, so the old word test (ant, kobold, orc) stays until the rule is ported
 name-test crates/nethacked-sim/src/exercise.rs exerper  # T22: to convert
 name-test crates/nethacked-sim/src/experience.rs hero_female  # T22: to convert
 name-test crates/nethacked-sim/src/experience.rs u_init  # T22: to convert

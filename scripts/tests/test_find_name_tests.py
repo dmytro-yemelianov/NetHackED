@@ -51,6 +51,12 @@ class NameTests(unittest.TestCase):
         self.assertEqual(self.one('fn f(role_name: &str) -> u8 { match role_name { "x" => 1, _ => 0 } }'),
                          [("a.rs", "f", "match")])
 
+    def test_match_on_a_tuple_and_matches_macro(self):
+        self.assertEqual(self.one('fn f(it: &I, r: R) -> u8 { match (it.name.as_str(), r) { ("lembas wafer", R::Elf) => 1, _ => 0 } }'),
+                         [("a.rs", "f", "match")])
+        self.assertEqual(self.one('fn f(name: &str) -> bool { matches!(name, "cram ration" | "K-ration") }'),
+                         [("a.rs", "f", "match")])
+
     def test_word_list_with_any(self):
         self.assertEqual(self.one('fn f(name: &str) -> bool { ["ant", "orc"].iter().any(|k| name.contains(k)) }'),
                          [("a.rs", "f", "contains")])

@@ -13,7 +13,7 @@ name ending `_name`, or a variable bound in the same function from one by `to_lo
 
   contains      `.contains(` `.starts_with(` `.ends_with(` on a name (a word list with `any` ends here)
   eq            `== "text"`, `!= "text"`, `.eq_ignore_ascii_case(` on a name
-  match         `match <name> {`
+  match         `match <name> {`, `match (<name>, ..) {`, `matches!(<name>, ..)`
 
 Not findings: text a player or a client typed (the wish, search, commands: the folders and files in
 TYPED), and a line (or the one above it) that carries `// typed:` with its reason.
@@ -115,6 +115,8 @@ def scan(code, rel, text):
                 form = "match"
             elif re.search(r'"\s*[!=]=\s*&?\s*$', before):
                 form = "eq"
+            elif re.search(r"(?:\bmatch\s*\(|\bmatches!\s*\()[^{};]*$", before) and re.match(r"\s*[,)]", after):
+                form = "match"
             if not form:
                 continue
             line = fdc.line_of(code, start + m.start())

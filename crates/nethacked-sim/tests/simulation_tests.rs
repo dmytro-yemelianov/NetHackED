@@ -1092,7 +1092,7 @@ fn test_nutrition_decay_and_eating() {
         proofed: false,
         location: ItemLocation::CarriedBy(sim.player_id),
         corpse_no_revive: false,
-        corpse_species: None,
+        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("GIANT_ANT".into())),
         is_ice_box: false,
         corpse_race: None,
         corpse_age: 0,
@@ -3921,7 +3921,7 @@ fn test_petrification_countdown_and_lizard_cure() {
         proofed: false,
         location: ItemLocation::CarriedBy(sim.player_id),
         corpse_no_revive: false,
-        corpse_species: None,
+        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("LIZARD".into())),
         is_ice_box: false,
         corpse_race: None,
         corpse_age: 0,
@@ -3943,6 +3943,40 @@ fn test_petrification_countdown_and_lizard_cure() {
     // Affliction cleared and hero survived
     assert!(sim.hero.afflictions.petrification.is_none());
     assert!(!sim.arena.actors.get(sim.player_id).unwrap().is_dead);
+}
+
+#[test]
+fn t22_the_corpse_is_known_by_its_species_not_its_name() {
+    // eat.c cprefx: PM_LIZARD cures stoning; the record's name is only text
+    use nethacked_sim::{ActionAst, SimulationWorld};
+    use nethacked_types::PetrificationState;
+    let mut sim = SimulationWorld::new_with_seed(2003);
+    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
+    let mut rec = create_item_record(
+        ItemKindId::CORPSE,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    );
+    rec.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla("LIZARD".into()));
+    rec.name = "the thing the cat left".into();
+    let id = sim.arena.spawn_item(rec);
+    let idx = sim.invent().iter().position(|&c| c == id).unwrap();
+    sim.step_player_action(ActionAst::Eat(idx));
+    assert!(sim.hero.afflictions.petrification.is_none());
+    // a corpse whose name only mentions a lizard is not one
+    let mut sim = SimulationWorld::new_with_seed(2004);
+    sim.hero.afflictions.petrification = Some(PetrificationState { turns_remaining: 5 });
+    let mut rec = create_item_record(
+        ItemKindId::CORPSE,
+        ItemLocation::CarriedBy(sim.player_id),
+        Buc::Uncursed,
+    );
+    rec.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla("NEWT".into()));
+    rec.name = "lizard-green newt corpse".into();
+    let id = sim.arena.spawn_item(rec);
+    let idx = sim.invent().iter().position(|&c| c == id).unwrap();
+    sim.step_player_action(ActionAst::Eat(idx));
+    assert!(sim.hero.afflictions.petrification.is_some());
 }
 
 #[test]
