@@ -83,8 +83,7 @@ impl SimulationWorld {
             partly_used: false,
             lit: false,
             worn: self.slot_phrase(id),
-            slippery: self.worn_in(ArmorSlot::Gloves) == Some(id)
-                && self.uprop(Prop::Glib).intrinsic != 0,
+            slippery: self.slippery_gloves(id),
             // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
             contents: self.arena.items_in_container(id).len() as u32,
             identified: !self.view_not_identified(item, &typ, otyp),
@@ -93,6 +92,11 @@ impl SimulationWorld {
             samurai: false,
             typ,
         }
+    }
+
+    /// C `obj == uarmg && Glib` (objnam.c:1402).
+    fn slippery_gloves(&self, id: ItemId) -> bool {
+        self.worn_in(ArmorSlot::Gloves) == Some(id) && self.uprop(Prop::Glib).intrinsic != 0
     }
 
     /// Whether naming an object observes it (C `xname_flags`, objnam.c:627,
