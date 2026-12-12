@@ -4,18 +4,19 @@
 //! The map may show a type that no object there has: of a potion the hero has
 //! not seen, only its class; to a hero who hallucinates, any type. C then
 //! makes an object up for the look, with the draws of `mksobj`, and frees it.
-//! Only `#name` asks here.
-// not modelled: the callers that do not ask here yet: farlook (`lookat`, the
-// agent's look.rs); the list of nearby objects (`look_all`, call cluster U-71);
-// a mimic (`mhidden_description`, `that_is_a_mimic`; M5)
+//! `#name` and the far look of `;` and `/` (the agent's look.rs) ask here.
+// not modelled: the list of nearby objects (`look_all`, call cluster U-71); a
+// mimic (`mhidden_description`, `that_is_a_mimic`; M5)
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_i18n::objnam::{self, ObjKind, ObjView, TypeView};
-use nethacked_types::{Coord, ItemClass, Locale};
+use nethacked_i18n::StuckIn;
+use nethacked_types::{Coord, ItemClass, Locale, Tile};
 use rand::Rng;
 
 use crate::mkobj::species::Mndx;
+use crate::throw::closed_door;
 use crate::world::SimulationWorld;
 
 /// What the map shows at a square that an object lies on.
@@ -39,13 +40,18 @@ pub(crate) struct MapObject {
 }
 
 impl SimulationWorld {
-    /// The object the map shows at `at`, which is not the hero's square.
+    /// The object the map shows at `at`; on the hero's square only while she
+    /// does not see herself.
     // C: glyph_at (display.h), where glyph_is_object
     pub(crate) fn object_glyph_at(&self, at: Coord) -> Option<ObjGlyph> {
         let shown = self.remembered_glyph(at)?;
         let monster = self.actor_at(at);
         let (cansee, monsters) = self.compute_perception();
-        if monster.is_some_and(|id| monsters.contains(&id)) {
+        let is_shown = |id: ActorId| match id == self.player_id {
+            true => self.canspotself(),
+            false => monsters.contains(&id),
+        };
+        if monster.is_some_and(is_shown) {
             return None; // the map shows the monster
         }
         // not modelled: an object the map still shows and that is gone: the
@@ -63,6 +69,19 @@ impl SimulationWorld {
             true => ObjGlyph::Generic(self.arena.items[id].class),
             false => ObjGlyph::Of(id),
         })
+    }
+
+    /// The symbol the map has for the object it shows at `at`. A hero who
+    /// hallucinates sees that of a random type, the one that
+    /// [`Self::look_at_object`] names until the next draw.
+    // C: part of `do_screen_description` (pager.c)
+    pub fn object_symbol_at(&self, at: Coord) -> Option<char> {
+        let class = match self.object_glyph_at(at)? {
+            ObjGlyph::Of(id) => self.arena.items[id].class,
+            ObjGlyph::Generic(class) => class,
+            ObjGlyph::Random(otyp, _) => self.objects.row(otyp).class,
+        };
+        Some(class.symbol())
     }
 
     /// What an object looks like to a hero who hallucinates.
@@ -133,7 +152,8 @@ impl SimulationWorld {
     }
 
     /// What getpos and farlook say of the object that the map shows at `at`:
-    /// "a potion", "an ebony wand". `None` if it shows none.
+    /// "a potion", "an ebony wand", "a dagger embedded in a wall". `None` if it
+    /// shows none. A look at what is not itself on the map draws.
     pub fn look_at_object(&mut self, at: Coord) -> Option<String> {
         let glyph = self.object_glyph_at(at)?;
         Some(self.describe_object(glyph, at))
@@ -143,16 +163,30 @@ impl SimulationWorld {
     // C: part of `look_at_object` (pager.c)
     pub(crate) fn describe_object(&mut self, glyph: ObjGlyph, at: Coord) -> String {
         let obj = self.object_from_map(glyph, at);
-        // not modelled: doname_with_price, what a shop asks (M5); where the
-        // object is stuck, " embedded in a wall", " in water" and so on, which
-        // farlook needs (no card)
+        // not modelled: doname_with_price, what a shop asks (M5)
         let func: fn(&ObjView, Locale) -> String = match obj.view.dknown {
             true => objnam::doname,
             false => objnam::doname_vague_quan,
         };
-        match obj.real {
+        let name = match obj.real {
             Some(id) => self.distant_name(id, func),
             None => func(&obj.view, self.locale),
+        };
+        let stuck = self.stuck_in(at).map(|what| what.after_name(self.locale));
+        name + stuck.unwrap_or_default()
+    }
+
+    /// What an object at `at` is stuck in.
+    // C: part of `look_at_object` (pager.c)
+    fn stuck_in(&self, at: Coord) -> Option<StuckIn> {
+        // not modelled: " (buried)" (M7); a tree, which no tile is (M8)
+        match self.level.get_tile(at) {
+            Tile::Stone => Some(StuckIn::Stone),
+            Tile::Wall { .. } | Tile::SecretDoor { .. } => Some(StuckIn::Wall),
+            door if closed_door(door) => Some(StuckIn::Door),
+            pool if pool.is_pool() => Some(StuckIn::Water),
+            lava if lava.is_lava() => Some(StuckIn::Lava),
+            _ => None,
         }
     }
 }

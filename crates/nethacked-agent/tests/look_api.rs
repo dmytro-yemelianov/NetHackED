@@ -250,7 +250,7 @@ fn looking_is_free() {
 fn unseen_cells_tell_nothing() {
     let mut w = lit_room();
     put_monster(&mut w, M::JACKAL, UNSEEN);
-    let mut s = session(w);
+    let s = session(w);
     let text = s.farlook(UNSEEN);
     assert!(!text.contains("jackal"), "{text}");
     // C: ' ' can be a ghost, nothing, unexplored, stone or air.

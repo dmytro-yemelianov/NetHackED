@@ -1,6 +1,9 @@
 //! The look commands `;` and `/` (C `pager.c do_look`,
 //! `do_screen_description`, `lookat`); `:` is in [`crate::here`]. They pass
-//! no time, draw no RNG and change nothing but the message ring.
+//! no time. A far look at an object draws as C does: the map may show a type
+//! that no object there has, and C makes one for its name. What a client shows
+//! without a command, as under its cursor, is [`AgentSession::farlook`], which
+//! draws nothing.
 
 // Every error is an Ask or a Refused reply, never the large Done.
 #![allow(clippy::result_large_err)]
@@ -9,7 +12,7 @@
 
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
-use nethacked_i18n::{an, objnam, t_explain, Messages};
+use nethacked_i18n::{an, t_explain, Messages};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Alignment, Coord, DoorState, ItemClass, Locale, Tile};
 
@@ -20,20 +23,11 @@ use crate::screen::{hero_form, screen_of, Cell, CellKind};
 use crate::session::AgentSession;
 
 impl AgentSession {
-    /// What the hero sees or remembers at `c` (C `pager.c` farlook:
-    /// `do_screen_description` with `lookat`).
-    ///
-    /// Takes `&mut self`: `lookat` names an object by `distant_name`, which
-    /// observes what is close enough (the engine form needs the world).
-    pub fn farlook(&mut self, c: Coord) -> String {
-        let screen = screen_of(self.world());
-        let w = self.world_mut();
-        let Some(&cell) = screen.rows.get(c.y).and_then(|r| r.get(c.x)) else {
-            return Messages::never_heard(w.locale).into();
-        };
-        let found = Explained::of(cell.ch, true);
-        let detail = (found.found > 1 || found.need_to_look).then(|| lookat(w, c, cell));
-        found.render(detail, w.locale)
+    /// The line that `;` would say of `c`, for a client that shows what is
+    /// under its cursor. It looks in a copy of the game: nothing is drawn and
+    /// the hero learns nothing.
+    pub fn farlook(&self, c: Coord) -> String {
+        screen_description(&mut self.world().clone(), c)
     }
 
     /// What map symbol `symbol` can be (C `pager.c dowhatis`, by symbol).
@@ -45,7 +39,7 @@ impl AgentSession {
     pub(crate) fn glance(&mut self, answers: &mut Answers) -> Result<Plan, Reply> {
         let text = Messages::pick_location(false, self.world().locale);
         let c = ask_position("glance", text, answers)?;
-        Ok(Plan::Tell(vec![self.farlook(c)]))
+        Ok(Plan::Tell(vec![screen_description(self.world_mut(), c)]))
     }
 
     // C: pager.c dowhatis
@@ -65,7 +59,7 @@ impl AgentSession {
             None => Err(refuse("")),
             Some(('/', _)) => {
                 let c = ask_position("whatis", Messages::pick_location(true, loc), answers)?;
-                Ok(Plan::Tell(vec![self.farlook(c)]))
+                Ok(Plan::Tell(vec![screen_description(self.world_mut(), c)]))
             }
             Some(_) => {
                 // A word is C's encyclopedia, not in M1: its first character.
@@ -111,21 +105,24 @@ pub(crate) fn floor_names(w: &mut SimulationWorld, c: Coord) -> Vec<String> {
     ids.iter().map(|&id| w.doname_observe(id)).collect()
 }
 
-/// The top object at `c` as seen on the map (C `pager.c look_at_object`):
-/// `distant_name` with `doname`, or `doname_vague_quan` while the hero has
-/// not seen it up close (`dknown` false). It observes only what is near.
-fn top_object_name(w: &mut SimulationWorld, c: Coord) -> String {
-    let Some(&id) = w.arena.items_at_floor(c).first() else {
-        return String::new();
+/// What the hero sees or remembers at `c`. `lookat` may draw and may observe
+/// an object, as the player's own look does.
+// C: part of `do_screen_description` (pager.c), looked
+fn screen_description(w: &mut SimulationWorld, c: Coord) -> String {
+    let screen = screen_of(w);
+    let Some(&cell) = screen.rows.get(c.y).and_then(|r| r.get(c.x)) else {
+        return Messages::never_heard(w.locale).into();
     };
-    if w.obj_view_unobserved(id).is_dknown() {
-        w.distant_name(id, objnam::doname)
-    } else {
-        w.distant_name(id, objnam::doname_vague_quan)
-    }
+    // the map has the true symbols (M7); the look has the glyph she sees
+    let sees = w.hallucination().then(|| w.object_symbol_at(c)).flatten();
+    let found = Explained::of(sees.unwrap_or(cell.ch), true);
+    let detail = (found.found > 1 || found.need_to_look).then(|| lookat(w, c, cell));
+    found.render(detail, w.locale)
 }
 
 /// C `pager.c lookat`: the name of what the screen shows at `c`.
+// not modelled: `rndmonnam`, the name of a monster or a statue to a hero who
+// hallucinates (M7)
 fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
     let loc = w.locale;
     match cell.kind {
@@ -136,7 +133,7 @@ fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
             let level = cell.ch.to_digit(10).unwrap_or(0);
             Messages::warning_explain(level, loc).into()
         }
-        CellKind::Object => top_object_name(w, c),
+        CellKind::Object => w.look_at_object(c).unwrap_or_default(),
         CellKind::Trap => trap_lookat(w, c),
         CellKind::Terrain => terrain_lookat(w, c),
         CellKind::Remembered => remembered_lookat(w, c, cell),
@@ -201,8 +198,8 @@ fn altar(align: Alignment, high: bool) -> &'static str {
 /// A remembered cell: named only while it still shows what is remembered.
 fn remembered_lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
     let glyph = Some((cell.ch, cell.color));
-    if w.floor_object_glyphs().get(&c).copied() == glyph {
-        top_object_name(w, c)
+    if let Some(object) = w.look_at_object(c) {
+        object
     } else if w.trap_glyph(c) == glyph {
         trap_lookat(w, c)
     } else if Some(w.terrain_glyph(c)) == glyph {
