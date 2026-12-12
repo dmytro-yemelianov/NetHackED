@@ -55,7 +55,7 @@ disabled `owner_persistence` runtime):
 
 The second column is from `logic-coverage.md`. Only 9 of `objnam.c`'s 87 functions make a draw or print a message, so the logic index, the call clusters and `engine_map.py --size --card` do not see the naming code. Sizes in this spec and the plan are C lines from `engine_map.py`'s own resolver over each card's function list (index or C source).
 
-**Size.** The functions M4 ports are about 11,240 C lines: 4,898 in wave 1, 5,309 in wave 2 and 1,035 in wave 3 (M3: 11,164; the first draft had 11,100, before the review moved functions between cards). `docs/parity/call-clusters.md` shows 3,757 lines in 8 M4 clusters, because it lists unported mechanics functions only.
+**Size.** The functions M4 ports are about 11,240 C lines: 4,898 in wave 1, 5,309 in wave 2 and 1,035 in wave 3 (M3: 11,164; the first draft had 11,100, before the review moved functions between cards). `docs/parity/call-clusters.md` shows 3,627 lines in 9 M4 clusters, because it lists unported mechanics functions only.
 
 **C facts the plan rests on** (each read in the source):
 - `newgame` (allmain.c:766) runs `init_objects()` (allmain.c:783) before everything else, `mklev()` at allmain.c:807, `u_init_inventory_attrs()` at allmain.c:816 and `u_init_skills_discoveries()` at allmain.c:824. So C makes the kit after the first level. Finding F26 says the opposite; see *Risks*.
@@ -145,7 +145,7 @@ Each was a scope decision only the owner could make. Answered on 2026-12-12: A (
 **Non-goals** (each names the milestone that owns it):
 - Shop prices, price identification, `paydoname`, `costly_alteration`, unpaid marks in names. M5.
 - Monster inventories and monsters' use of items; monster names (*Owner answers* 4). M5. M4's `mksobj` is what M5 calls.
-- Object placement by `mklev.c` (`makelevel`, niches, vaults), `flooreffects`, water, lava and fire damage to objects, buried objects, kicked objects (clusters M4-07, U-12, U-18, U-21). M6.
+- Object placement by `mklev.c` (`makelevel`, niches, vaults), `flooreffects`, water, lava and fire damage to objects, buried objects, kicked objects (clusters M4-08, U-01, U-04, U-07). M6.
 - The erosion process (`erode_obj`). M5 for monster attacks, M6 for traps and water. M4 stores both erosion kinds and names them.
 - Globs, the horn of plenty, light sources in names, polymorphed objects, artifact naming by `#name`. M7.
 - `mk_tt_object` (it reads the record file). M8.
@@ -259,20 +259,23 @@ Written as full tasks while wave 1 runs, and corrected at gate 1 against the cod
 | `weaphit`, `hmon_hitmon_misc_obj` | M5 |
 | the wand of stasis | M7 |
 
-**The call clusters.** `docs/parity/call-clusters.md` gives M4 eight clusters. Their functions go to:
+**The call clusters.** `docs/parity/call-clusters.md` gives M4 nine clusters. Their functions go to:
 
 | Cluster | In M4 | Elsewhere |
 |---|---|---|
 | M4-01 | `do_oname`, `namefloorobj`, `rename_disco` (D2); `docallcmd`, `name_from_player` (A1) | `do_mgivenname`, `alreadynamed`: M5 (*Owner answers* 4) |
-| M4-02 | `init_objects`, `randomize_gem_colors`, `shuffle` (I1); `dodiscovered`, `doclassdisco`, `choose_disco_sort` (D1) | |
-| M4-03 | `mkobj_erosions` (G1); `rndmonnum_adj` (G2) | `costly_alteration`: M5; `rider_revival_time`, `start_glob_timeout`, `shrink_glob`: M7; `rnd_treefruit_at`: M6 |
-| M4-04 | `readobjnam_postparse2` (Q1) | `wizterrainwish`, `dbterrainmesg`: not planned |
-| M4-05 | `mkgold` (G2) | `mk_tt_object`: M8; `obj_timer_checks`, `peek_at_iced_corpse_age`: M6; `hornoplenty`, `pudding_merge_message`: M7 |
-| M4-06 | `merged` (K1); `display_used_invlets` (V1); `doorganize`, `doorganize_core`, `adjust_split` (V2) | |
-| M4-07 | | `flooreffects`, `fire_damage`, `lava_damage`, `obj_meld`, `boulder_hits_pool`, `catch_lit`, `obj_nexto_xy`: M6 |
-| M4-08 | `readobjnam_preparse`, `readobjnam_postparse1`, `rnd_otyp_by_namedesc`, `rnd_otyp_by_wpnskill` (Q1) | |
+| M4-02 | `randomize_gem_colors`, `shuffle` (I1); `dodiscovered`, `doclassdisco`, `choose_disco_sort` (D1) | |
+| M4-03 | `mkobj_erosions` (G1); `rndmonnum_adj` (G2) | `costly_alteration`: M5; `rider_revival_time`, `start_glob_timeout`, `shrink_glob`: M7; `rnd_treefruit_at`: M6; `maybe_adjust_light`: no task names it (see below) |
+| M4-04 | `rnd_otyp_by_namedesc`, `rnd_otyp_by_wpnskill` (Q1) | `wizterrainwish`, `dbterrainmesg`: not planned |
+| M4-05 | `readobjnam_postparse1` (Q1) | |
+| M4-06 | `readobjnam_preparse`, `readobjnam_postparse2` (Q1) | |
+| M4-07 | `merged` (K1); `display_used_invlets` (V1); `doorganize`, `doorganize_core`, `adjust_split` (V2) | |
+| M4-08 | `doaltarobj` (D3) | `flooreffects`, `fire_damage`, `lava_damage`, `obj_meld`, `catch_lit`, `obj_nexto_xy`: M6 |
+| M4-09 | `mkgold` (G2) | `mk_tt_object`: M8; `obj_timer_checks`, `peek_at_iced_corpse_age`: M6; `hornoplenty`, `pudding_merge_message`: M7 |
 
-The clusters first called from M4 (U-11 to U-21) hang off M4-04 and M4-07 and leave with them, except `doaltarobj` (D3).
+`init_objects` (I1) is no longer in a cluster: it is ported (`o_init.rs`). `boulder_hits_pool` (M6) is in U-04, no longer in an M4 cluster. In M4-08 `doaltarobj` (D3) shares a cluster with M6 functions, and in M4-09 `mkgold` (G2) with functions of M6, M7 and M8; the assignment above stands, so the cluster ids do not follow the tasks there. `maybe_adjust_light` (mkobj.c) is new in M4-03; the spec and the plan do not name it, and light sources in names are M7 (Non-goals).
+
+The clusters first called from M4 are U-01 to U-10. They hang off M4-01 (U-10), M4-04 (U-09, `wizterrainwish` and `dbterrainmesg`, not planned), M4-08 (U-01, U-04, U-07: buried, sunk and kicked objects, M6) and M4-09 (U-02), and U-03 (`impossible`) off most of them. They leave with those clusters, except the M4 functions in two of them: U-02 holds `hold_another_object` (K1), `identify_pack` (I2), `menu_identify` (D3) and `display_inventory` (V1), and U-10 holds `noveltitle` (G1). Those tasks port them; the cluster's other functions (`silly_thing`, `sync_perminvent`, `rndghostname`, `x_monnam`, `roguename`) stay out of M4.
 
 ### Part 7. Commands and frontends (wave 3)
 

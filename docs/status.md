@@ -13,25 +13,31 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | X0 | sim | Sonnet | done | afc7d1c | objclass rows, object tables, grammar word lists (`grammar.toml`, `object_tables.toml`); goldens unchanged |
 | X1 | sim | Sonnet | done | 12ce338 | `ObjState`, per-game `ObjClasses` and accessors, 7 new actions (answer `not_yet`), wave 1 stubs; 3 `split:` commits; `oinit` once at the top of `unpack_or_generate_level`; goldens unchanged; T15, T16 |
 | O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
-| T14 | oracle | Sonnet | done | 232c48f | kit logs `end_menu` prompts as `ask <prompt>`; 10 menu traces re-recorded (new heroes), others byte-identical; `amulet-strangulation`, `ring-protection-ac`, `die-jackal-dywypi` kept (tests pin their letters); merged after gate 0 |
-| Gate 0 | | | done | aec16e9 | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI 48949063758 green · tag m4-gate-0 · review GR0 running |
-| A0 | agent | Sonnet | running |  | batch Wiring; after gate 0 |
-| I1 | ident | Opus | running |  | batch Ident (I1→I2→I3); shuffled appearances |
-| I2 | ident | Opus | running |  | batch Ident; discoveries, starting knowledge, identify |
-| I3 | ident | Opus | running |  | batch Ident; identification by use |
-| N1 | names | Opus | running |  | batch Names (N1→N2); xname |
-| N2 | names | Opus | running |  | batch Names; doname, garment names, old copies |
-| E1 | grammar | Opus | running |  | batch Grammar (E1→E2); articles and verbs |
-| E2 | grammar | Opus | running |  | batch Grammar; plurals and singulars |
-| N3 | grammar | Opus | todo |  | batch Forms (N3→E3); after Grammar and N1's commit |
-| E3 | grammar | Opus | todo |  | batch Forms; object forms |
-| G1 | mkobj | Opus | running |  | batch Mkobj (G1→G2→G3); mksobj |
-| G2 | mkobj | Opus | running |  | batch Mkobj; mkobj, containers |
+| T14 | oracle | Sonnet | done | 232c48f | kit logs `end_menu` prompts as `ask <prompt>`; 10 menu traces re-recorded, others byte-identical; the commit also carried a re-recorded `die-jackal-dywypi` (the agent restored the old one only in its worktree), which broke `ending_api` and CI on 255cc76 and 5d05947: the old trace is restored on feat/m4 |
+| X0b | sim | Sonnet | done | 1210d37 | `object_tables::GROWNUPS`, 67 rows in C order; only red test is the T14 trace; the Mkobj agent fills G1's seam with it after its report, before gate 1 |
+| X1b | sim | Sonnet | running | | GR0 repair: `pmnames` and shirt/apron text tables, `Adjust` count, `CallFloor` position, wand of nothing readers, ObjIdx docs, expression map (R1–R3, R7–R10) |
+| O4b | oracle | Sonnet | done | 78eacd0 | GR0 repair: complete pack lines, more `makesingular` rows, wish probe, last step mark, `NETHACK_SRC` (R11–R15); check-all green |
+| T-Pb | tools | Sonnet | done | eb801d8 | `call_clusters` reads Ports lines (slice cap 8 / 489), per-plan exclusions, page text derived, spec cluster table rewritten (9 M4 clusters, 3,627 lines), T15; merged |
+| Gate 0 | | | done | aec16e9 | merged bdca4a7, e5b6fe0 · regen · goldens unchanged · check-all 24/24 (372 s) · no rows · CI 48949063758 green · tag m4-gate-0 · review GR0: 21 confirmed, 4 refuted, repairs running |
+| A0 | agent | Sonnet | done | 38d6c4f | 6 commands on C's keys (answer `not_yet` until A1/A2), 7 step actions in MCP/JSON-RPC/GraphQL/wasm, `stage` knowledge keys, `L` language, `O` turn counter; goldens unchanged; its only red test is the T14 trace, fixed on feat/m4; A27 |
+| I1 | ident | Opus | done | cada732 | batch Ident (I1→I2→I3); shuffled appearances |
+| I2 | ident | Opus | done | 09bb956 | batch Ident; discoveries, starting knowledge, identify |
+| I3 | ident | Opus | done | 2de8ae2 | batch Ident; identification by use |
+| N1 | names | Opus | done | 8bfa163 | batch Names (N1→N2); xname |
+| N2 | names | Opus | done | b5b9f55 | batch Names; doname, garment names, old copies; check-all 23/24 (the base failure); closing its seams on merged Forms and X1b |
+| E1 | grammar | Opus | done | 187dffa | batch Grammar (E1→E2); articles and verbs |
+| E2 | grammar | Opus | done | 93a94e2 | batch Grammar; plurals and singulars |
+| N3 | grammar | Opus | done | c7b89ca | batch Forms (N3→E3); after Grammar and N1's commit |
+| E3 | grammar | Opus | done | 77ac05c | batch Forms; object forms |
+| G1 | mkobj | Opus | done | a3321f8 | batch Mkobj (G1→G2→G3); mksobj |
+| G2 | mkobj | Opus | done | bf73b29 | batch Mkobj; mkobj, containers |
 | G3 | mkobj | Opus | running |  | batch Mkobj; kit and room loot (closes F25, F26) |
 | Gate 1 |  |  | todo |  | merge · regen · F1 · goldens · check-all · Cw · CI · review GR1 · P2 |
 | F1 | main | Sonnet | todo |  | gate 1 fixtures and cross-lane tests |
-| P2 |  | Opus (review model) | todo |  | wave 2 tasks, while wave 1 runs |
+| P2 |  | orchestrator | done |  | wave 2 tasks: X2, A4 and ten Opus cards (72 C functions, 5,507 lines); review next, corrected at gate 1 |
 | X2 | sim | Sonnet | todo |  | after gate 1 |
+| F2 | names | Sonnet | todo |  | callers that observe, right after gate 1, beside X2 |
+| A4 | agent | Sonnet | todo | | pending-question wiring in every frontend, after X2's commit |
 | X3 | sim | Sonnet | todo |  | batch Creation sites; after X2 |
 | K1 | stacks | Opus | todo |  | batch Stacks (K1→K2→K3); after X2 |
 | K2 | stacks | Opus | todo |  | batch Stacks |
@@ -44,7 +50,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | V1 | invent | Opus | todo |  | batch Invent (V1→V2); after K1's commit |
 | V2 | invent | Opus | todo |  | batch Invent |
 | Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
-| P3 |  | Opus (review model) | todo |  | wave 3 tasks, while wave 2 runs |
+| P3 |  | orchestrator | todo |  | wave 3 tasks, while wave 2 runs |
 | A1 | agent | Opus | todo |  | batch Commands (A1→A2); after gate 2 |
 | A2 | agent | Opus | todo |  | batch Commands |
 | A3 | agent | Sonnet | todo |  | batch Wiring 2; after Commands |

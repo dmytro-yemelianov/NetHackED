@@ -34,7 +34,8 @@ and tables.
 - **Opus ports C:** I1–I3, N1–N3, E1–E3, G1–G3, K1–K3, Q1–Q2, D1–D3, V1–V2, A1–A2. The description starts `M4 batch <name>`; a repair's starts `M4 repair <lane>`.
 - **Sonnet does tools, wiring, frontends and mechanical work:** T-P, X0, X1, X2, X3, A0, A3, O4, F1, T1, W1, Y1, Z1, the golden agent and merge conflicts. X0 and X1 port no C (owner, 2026-12-12: they stay on Sonnet by this rule).
 - **Haiku:** Cw.
-- **Reviews and plan writing:** the plan review, every gate review (finders and refuters), the later waves' tasks (P2, P3) and the final pass. The description contains `review` or `plan`. **They run on Opus until 2026-12-18 and on Fable from 2026-12-18 on** (owner, 2026-12-12: the Fable limit is spent until then). The orchestrator reads the date at dispatch and passes the model. A review that is already running keeps its model. Before the first dispatch, Prep checks that the model hook accepts Opus for a `review` or `plan` description until 2026-12-18 and asks for Fable after it. This is the one use of Opus that is not a C port, and it ends on 2026-12-18.
+- **Reviews:** the plan review, every gate review (finders and refuters) and the final pass. The description contains `review`. **They run on Opus until 2026-12-18 and on Fable from 2026-12-18 on** (owner, 2026-12-12: the Fable limit is spent until then). The orchestrator reads the date at dispatch and passes the model. A review that is already running keeps its model. This is the one use of an Opus agent that is not a C port, and it ends on 2026-12-18.
+- **Plan writing** (P2, P3): the orchestrator writes the later waves' tasks in its own session. The owner's exception of 2026-12-12 covers reviews only, and the model hook denies an Opus agent for a `plan` description; do not reword a description to pass it.
 - A repair agent uses the model of the task it repairs.
 
 **Reading C:**
@@ -115,12 +116,14 @@ One agent runs a batch: two or three tasks in a row, a commit after each. Sizes 
 | 1 | Grammar | `grammar` | E1 (259) → E2 (489) | 748 | Opus | after gate 0 |
 | 1 | Forms | `grammar` | N3 (375) → E3 (248) | 623 | Opus | after Grammar's report and N1's commit |
 | 1 | Mkobj | `mkobj` | G1 (822) → G2 (401) → G3 (197) | 1,420 | Opus | after gate 0 |
-| 2 | Stacks | `stacks` | K1 (1,010) → K2 (403) → K3 (239) | 1,652 | Opus | after X2 |
-| 2 | Wish | `wish` | Q1 (1,151) | 1,151 | Opus | after X2 |
-| 2 | Wish 2 | `wish` | Q2 (600) | 600 | Opus | after Wish's report and K1's commit; merge K1's commit into `.worktrees/wish` first |
-| 2 | Lists | `ident` | D1 (541) → D2 (400) → D3 (183) | 1,124 | Opus | after X2 |
+| 1 | Callers | `names` | F2 | – | Sonnet | right after gate 1, beside X2 |
+| 2 | Stacks | `stacks` | K1 (939) → K2 (403) → K3 (239) | 1,581 | Opus | after X2 and F2 |
+| 2 | Wish | `wish` | Q1 (1,389) | 1,389 | Opus | after X2 |
+| 2 | Wish 2 | `wish` | Q2 (654) | 654 | Opus | after Wish's report and K1's commit; merge K1's commit into `.worktrees/wish` first |
+| 2 | Lists | `ident` | D1 (518) → D2 (400) → D3 (183) | 1,101 | Opus | after X2 |
 | 2 | Creation sites | `sim` | X3 | – | Sonnet | after X2's commit (same lane) |
 | 2 | Invent | `invent` | V1 (481) → V2 (301) | 782 | Opus | after K1's commit |
+| 2 | Questions | `agent` | A4 | wiring | Sonnet | after X2's commit |
 | 3 | Commands | `agent` | A1 (390) → A2 (645) | 1,035 | Opus | after gate 2 |
 | 3 | Wiring 2 | `agent` | A3 | – | Sonnet | after Commands |
 | 3 | Frontends | `terminal`, `browser` | T1 · W1 | – | Sonnet | after A3 |
@@ -602,7 +605,7 @@ F1 runs after gate 1's merges. It ports nothing.
 
 ## Later waves
 
-Scope, size and dependencies only. The orchestrator creates the worktrees `stacks`, `wish` and `invent` at gate 1. P2 writes wave 2's full tasks while wave 1 runs, against X1's merged code, and folds in wave 1's handoffs and gate 1's review at the gate. P3 does the same for wave 3. Both run on the review model (*Models*; description `M4 plan wave <n> tasks`), and `scripts/check-plan-refs.py` must pass on what they write.
+Scope, size and dependencies only. The orchestrator creates the worktrees `stacks`, `wish` and `invent` at gate 1. P2 writes wave 2's full tasks while wave 1 runs, against X1's merged code, and folds in wave 1's handoffs and gate 1's review at the gate. P3 does the same for wave 3. The orchestrator writes both (*Models*), and `scripts/check-plan-refs.py` must pass on what they write.
 
 **X2: seams for wave 2** (Sonnet, lane `sim`, right after gate 1). It adds the pending-question state and its reply action (Owner answer 1), moves `handle_wish` and `handle_rub` (the djinni) out of `actions/items.rs` into the wish lane's own file `actions/wish.rs`, so that Q2 never opens a file D3 edits (Open owner question C), and creates the empty modules of wave 2. No golden moves.
 
@@ -610,18 +613,7 @@ Scope, size and dependencies only. The orchestrator creates the worktrees `stack
 
 **Wave 2 (Opus).** Shared files to keep apart: `throw/flight.rs` (K1 only), `actions/inventory.rs` and `actions/burden.rs` (Stacks only), `wield/names.rs` (K1 only, for `prinv`), `actions/items.rs` (Lists only), `actions/wish.rs` (Wish only; X2 moved the wish and the djinni there).
 
-| Task | Scope | Ports (C lines) | Needs |
-|---|---|---|---|
-| K1 | Merging and letters: stacks merge and split, C's inventory letters, a full pack; the line printer of a pickup (`prinv` with a count, `xprname`); drop by count (the `DropCount` handler in `actions/inventory.rs`, split with `splitobj`, then the existing drop) | `mergable`, `merged`, `addinv` and its parts, `hold_another_object`, `assigninvlet`, `splitobj`, `unsplitobj`, `freeinv`, `useup`, `prinv`, `xprname`, `dodrop`, `drop` (1,010) | G1's `next_ident`, N2 |
-| K2 | Pickup by count with C's texts (F52): `pickup_prinv` ends in `prinv(pbuf, obj, count)` (pickup.c:1971), K1's | `carry_count`, `lift_object`, `pickup_object`, `pick_obj`, `pickup_prinv`, `delta_cwt` (403) | K1 (same batch) |
-| K3 | `pickup` with a list of picks and counts | `pickup` (239) | K2 |
-| Q1 | The wish parser's phases | `readobjnam_init`, `readobjnam_preparse`, `readobjnam_parse_charges`, `readobjnam_postparse1` to `readobjnam_postparse3`, `wishymatch`, `rnd_otyp_by_wpnskill`, `rnd_otyp_by_namedesc`, `shiny_obj` (1,151) | N1's type names, E2 |
-| Q2 | One wish entry for the wand, the djinni (Open owner question C) and the text action; every `wizard` branch of `readobjnam` tested from the sheet on its non-wizard side (the caps, the unique-item swaps, the wand of wishing's charges, the Luck rules, the artifact refusal); the object goes into the pack and merges | `readobjnam`, `makewish` (600) | Q1, K1's commit (merged before Wish 2 starts), X2 |
-| D1 | The two discoveries lists, their sort orders and lines | `dodiscovered`, `doclassdisco`, `choose_disco_sort`, `disco_typename` and the sort helpers (541) | N1 |
-| D2 | Naming an object, calling a type or a floor object, renaming from the list | `docall`, `docall_xname`, `do_oname`, `oname`, `objtyp_is_callable`, `namefloorobj`, `rename_disco`, `trycall` (400) | D1, X2 |
-| D3 | The scroll of identify with its menu; objects on an altar; gems thrown to a unicorn | `seffect_identify`, `menu_identify`, `doaltarobj`, `gem_accept` (183) | I2, X2 |
-| V1 | The inventory by class with C's letters and lines. `prinv` and `xprname` are K1's, and T13's duplicate `prinv_worn` is gone (M3, 9a55eef) | `display_pickinv`, `display_inventory`, `let_to_name`, `display_used_invlets` (481) | K1's commit, N2 |
-| V2 | `#adjust` | `doorganize`, `doorganize_core`, `adjust_split` (301) | V1 |
+The full tasks are in *Wave 2 tasks* below: X2, F2, A4, K1 to K3, Q1, Q2, D1 to D3, V1, V2 (72 C functions, 5,507 lines).
 
 **Wave 3.**
 
@@ -647,6 +639,276 @@ Scope, size and dependencies only. The orchestrator creates the worktrees `stack
 | Wishing parser; Wish restrictions | Q1, Q2 |
 | Discoveries list | D1, A1 |
 | #name / #call | D2, A1 |
+
+## Wave 2 tasks
+
+P2 writes these from the C source and the code of wave 1's lanes (2026-12-12). At gate 1 the orchestrator checks each signature against the merged tree and adds wave 1's handoffs and the gate review's findings.
+
+### Task X2: Seams for wave 2 (Sonnet, lane `sim`, right after gate 1)
+
+X2 adds state, one action and one ordering rule. It ports no C logic and moves no golden.
+
+**Files:** `crates/nethacked-arena/src/obj_state.rs`; `crates/nethacked-core/src/ast.rs`; in `crates/nethacked-sim/src/`: `world.rs`, `lib.rs`, `actions/mod.rs`, `actions/items.rs` and the new `actions/wish.rs`, `question.rs`, `invent.rs`, `invent/{merge,letters,hold,show,adjust}.rs`, `pickup.rs`, `wish.rs`, `wish/{parse,names,make}.rs`, `discoveries.rs`, `naming.rs`, `altar.rs`; `wear/on.rs` (F59 only); every reader of the hero's carried list in the sim, agent, wasm and python crates; `crates/nethacked-sim/tests/m4_seams_wave2.rs`.
+
+**Interfaces produced:**
+- `SimulationWorld::invent(&self) -> Vec<ItemId>`: the hero's objects in C's order, a stable sort by the letter's code with bit 040 flipped (`reorder_invent`, invent.c:739). An object with no letter (`'\0'`) keeps its arena order.
+- `SimulationWorld::inv_letter(&self, id: ItemId) -> char`: `obj.invlet`, or today's letter of the position while the object has none.
+- `ObjState.how_lost: HowLost` (`None`, `Thrown`, `Dropped`, `Stolen`, `Exploding`: C's `LOST_NONE` to `LOST_EXPLODING`, obj.h:481).
+- `ObjState.pickup_prev: bool` (obj.h:145).
+- `ObjState.wishedfor: bool` (obj.h:170).
+- `SimulationWorld.lastinvnr: u8` (starts at 51, as u_init.c:1375 leaves it) and `pickup_encumbrance: u8`.
+- `SimulationWorld.pending: Option<PendingQuestion>`, serialized, with `PendingQuestion::{Lift, Identify, Wish, Call}`; each variant holds what its C loop still needs. `SimulationWorld::pending_question(&self) -> Option<QuestionView>`: the text, the kind (yes/no/quit, text line, menu of objects) and, for a menu, the rows.
+- `SimulationWorld.discosort: char`, `'o'` at the start (for D1).
+- Stubs at the seams between lanes, each empty: `doaltarobj(id, events)` in `altar.rs` (K1 calls it when an object lands on an altar, D3 fills it); `trycall(id)` in `naming.rs` (K2 calls it, D2 fills it).
+- `ActionAst::Answer(Reply)`, `Reply::{Yes, No, Quit, Text(String), Picks(Vec<(usize, u32)>)}`.
+
+- [ ] List the readers first: `git grep -n 'items_carried_by(' crates`. Every reader of the hero's list in product code moves to `invent()`; a monster's list stays. An action's item index is an index into `invent()`. Tests keep their calls: with no letters both lists are equal.
+- [ ] The letter readers use `inv_letter`: `wield/names.rs:33`, and in the agent `command.rs:198`, `naming.rs:177` and `getobj.rs:244`, `:256`.
+- [ ] While `pending` is set, an action other than `Answer` is refused with no time, and the monsters do not move. `Answer` with nothing pending does the same. The arms of the four variants return the not-yet line until K2, D3, Q2 and D2 fill them.
+- [ ] Move `handle_wish` (`actions/items.rs:874`) and the djinni part of `handle_rub` (`:157`) into `actions/wish.rs` without a change.
+- [ ] F59: the weld check of `select_off` (do_wear.c:2302) reads the weapon's `obj.bknown` and calls `set_bknown`.
+- [ ] Extraction, as X0 did it: the alternate monster names of `name_to_monplus` (mondata.c:893, its `names[]`, with the gender hint), for Q1.
+- [ ] Add an atom to `scripts/plan/c_rust_map.toml` for each new field.
+- [ ] Tests (`m4_seams_wave2.rs`): `invent_without_letters_is_the_arena_order`; `invent_sorts_lowercase_before_uppercase_and_gold_first`; `a_pending_question_stops_other_actions_and_time`; `an_answer_with_no_question_takes_no_time`; `pending_question_round_trips_through_save`; `taking_off_gloves_under_a_welded_weapon_learns_the_curse`.
+
+### Task F2: Callers that observe (Sonnet, lane `names`, right after gate 1, beside X2)
+
+C's `xname` and `doname` mark the object as seen. Wave 1 built the observing forms; the callers still use the `&self` forms. F2 moves them. It ports no C logic. K1 edits some of the same files, so K1 starts after F2 and X2 are both merged.
+
+**Files:** the files of the wave 2 caller list in `~/.cache/nethacked-m4/reports/N1N2.md` (in `crates/nethacked-sim/src/`: `wield.rs`, `wield/`, `throw/`, `wear/`, `uhitm/weapon_hit.rs`), `actions/inventory.rs` (one line), and the tests beside them.
+
+- [ ] Each caller on the list whose C function calls `xname`, `doname` or a form built on them goes through `xname_observe` or `doname_observe`, or calls N1's observe_for_name first (the report names it). Find the C call with `c_logic.py --card` before each change.
+- [ ] `killer_xname` (objnam.c:1961) never observes, nor does `minimal_xname` (objnam.c:1060), which `simpleonames` ends in: their callers stay.
+- [ ] The agent's menus hold `&SimulationWorld`: leave them to A3.
+- [ ] The three commands that still ask the pure `welded` (`actions/inventory.rs`, `throw/volley.rs`, `wield/tool.rs`) use I3's `welded_learn`, because C's `welded` sets `bknown` (wield.c:1054). The agent's filters keep the pure form.
+- [ ] `ring_levitation_replays_the_trace` drops its own `observe_object` line and still passes.
+- [ ] Tests (`crates/nethacked-sim/tests/observe_tests.rs`): `wielding_an_unseen_object_marks_it_seen`; `a_blind_hero_marks_nothing`; `a_killer_name_marks_nothing`; `a_failed_unwield_learns_the_curse`.
+- [ ] A golden that moves needs its cause: a line whose name changed, never a draw.
+
+### Task A4: Pending-question wiring (Sonnet, lane `agent`, after X2's commit)
+
+Wiring only, beside wave 2. Every frontend shows `pending_question()` and sends `ActionAst::Answer`. It writes no question text: the engine gives it.
+
+**Files:** `crates/nethacked-agent/src/` (session, commands, MCP, JSON-RPC, GraphQL), `crates/nethacked-tui/src/`, `crates/nethacked-wasm/src/`, the web page's prompt code, and the tests beside them.
+
+- [ ] After each action the session reads `pending_question()`. The terminal and the browser open their existing yes/no prompt, text prompt or object menu; the API transports return the question and take an `answer` action.
+- [ ] Escape sends `Quit`.
+- [ ] Tests, with a question staged through the `stage` action: one for each kind in the terminal, the browser and MCP; `a_saved_game_reopens_its_question`.
+
+### Task K1: Merging and letters (Opus, lane `stacks`, after X2 and F2)
+
+**Ports** (card and sheet each): `mergable`, `merged`, `stackobj`, `assigninvlet`, `reorder_invent`, `merge_choice`, `addinv_core0`, `addinv_core1`, `addinv_core2`, `addinv`, `addinv_nomerge`, `hold_another_object`, `splitobj`, `unsplitobj`, `freeinv`, `useup`, `prinv`, `xprname`, `dodrop`, `drop`.
+
+**Files:** `crates/nethacked-sim/src/invent.rs`, `invent/{merge,letters,hold}.rs`, `wield/split.rs`, `wield/names.rs`, `throw/flight.rs`, `actions/inventory.rs` (the drop handlers), `u_init.rs` (`kit_addinv` only), `eat.rs` (`useup` only); `crates/nethacked-sim/tests/stacks_tests.rs`.
+
+**Interfaces produced:**
+- `mergable(&self, otmp: ItemId, obj: ItemId) -> bool`; `merged(&mut self, otmp: ItemId, obj: ItemId, events) -> bool`: on true `obj` is gone and `otmp` holds both.
+- `addinv(&mut self, obj: ItemId, events) -> ItemId` and `addinv_nomerge`: the object it ended up in.
+- `merge_choice(&self, obj: ItemId) -> Option<ItemId>` over the hero's pack.
+- `hold_another_object(&mut self, obj: ItemId, drop_line: Option<String>, hold_msg: Option<&str>, events) -> Option<ItemId>`: `None` when it was dropped.
+- `stackobj(&mut self, obj: ItemId, events)`.
+- `prinv(&self, prefix: Option<&str>, id: ItemId, phrase: Option<WornPhrase>, quan: u32) -> String`: 0 is the whole stack.
+
+- [ ] `mergable` (invent.c:4379) test by test, in C's order. The engine has no options and no mail: say so at those tests. Unpaid compares `get_unpaid_cost`. A hatching egg and a reviver's corpse never merge.
+- [ ] `merged` (invent.c:814): the age is the weighted mean, the weight comes from G1's `weight`, a name moves to the unnamed stack, and each of `known`, `rknown` and `bknown` becomes set when the two differ. "You learn more about your items by comparing them." follows C's three conditions (invent.c:941): something was discovered, the stack is in the pack, and neither part was thrown. The worn slots merge as C's `wmask` (weapon, then alternate weapon, then quiver).
+- [ ] `assigninvlet` (invent.c:703): an object keeps its old letter while nobody else has it; else the next free letter after `lastinvnr`; gold is `$`; a 53rd object is `#`.
+- [ ] `addinv_core0` (invent.c:1056): the quiver is tried first, then the pack in order. A thrown weapon refills an empty quiver, except an aklys. `addinv_core2`: an Archeologist deciphers a scroll's label; the engine has no Archeologist (Open owner question A), so mark it `// not modelled`. I2's `learn_unseen_invent` (`identify.rs`) has a marked seam for it: fill it.
+- [ ] `kit_addinv` becomes a call of `addinv`. Its own merge rule goes away.
+- [ ] `splitobj` takes its id from G1's `next_ident` and its weights from `weight`; `unsplitobj` ends in `merged`.
+- [ ] `drop` (do.c:714): the line is "You drop <doname>." with no line on an altar; `how_lost` becomes `Dropped`; the object lands through `stackobj` (do.c:837), and on an altar through X2's `doaltarobj` stub. `DropCount` splits first, then drops the part. The sink keeps its present behaviour.
+- [ ] A missile that lands calls `stackobj` (dothrow.c:1838), with `how_lost` `Thrown`.
+- [ ] Tests (`stacks_tests.rs`):
+  - replay `stack-merge` up to its `#adjust`: every line, the letters and the counts (V2 replays the rest);
+  - `merging_keeps_the_total`: a generated sequence of pickups, splits, throws and drops never changes the total;
+  - `comparing_two_stacks_teaches`, and `a_thrown_dagger_merges_without_the_line`;
+  - `a_letter_returns_to_its_object` and `the_53rd_object_is_a_hash`;
+  - `quiver_takes_the_merge_before_the_wielded_stack`;
+  - `different_buc_age_or_name_does_not_merge`, one case for each `return FALSE` of `mergable` the engine can reach.
+- [ ] Goldens move: letters, drop lines and the kit's order. Report each cause.
+
+### Task K2: Pickup by count (Opus, lane `stacks`, after K1)
+
+**Ports** (card and sheet each): `carry_count`, `lift_object`, `pickup_object`, `pick_obj`, `pickup_prinv`, `delta_cwt`.
+
+**Files:** `crates/nethacked-sim/src/pickup.rs`, `actions/burden.rs`, `actions/inventory.rs` (the pickup handlers), `crates/nethacked-i18n/src/equipment.rs` (the lift lines), `crates/nethacked-sim/tests/pickup_tests.rs`.
+
+**Interfaces produced:** `pickup_object(&mut self, obj: ItemId, count: u32, events) -> Pickup`, with `Pickup::{Stop, Nothing, Taken, Asked}` for C's -1, 0 and 1 and for a question now pending.
+
+- [ ] `carry_count` (pickup.c:1570): how many of the stack can be lifted, with "You can only lift some of the 300 daggers lying here." and the two refusals. Gold's rounding with the purse is C's `GOLD_WT`.
+- [ ] `lift_object` (pickup.c:1705): the loadstone's exception, the full pack ("Your knapsack cannot accommodate any more items.", with " (except gold)" when gold lies here), and the burden question. The question is asked after `carry_count`'s line, so the engine asks it through `PendingQuestion::Lift`. `pickup_question` and its call in the agent's `arms.rs:164` go away.
+- [ ] `pickup_object` (pickup.c:1803): the hero sees the object first (`observe_object`); the scroll of scare monster's states, with X2's `trycall` stub; then split, `pick_obj` and `pickup_prinv`.
+- [ ] `pickup_prinv` (pickup.c:1948): the encumbrance prefix appears once per change of load, and the line ends in K1's `prinv` with the count. This closes F52.
+- [ ] Answering no to the question leaves the stack whole on the floor and takes C's time.
+- [ ] Tests (`pickup_tests.rs`): replay `pickup-partial` (each line in order, 281 of 300 lifted, 282 in total); `a_refused_lift_leaves_the_stack_whole`; `a_full_pack_takes_only_what_merges`; `scare_monster_turns_to_dust_the_second_time`; `the_prefix_shows_once_per_load_change`.
+- [ ] Goldens move: the pickup lines. Report each cause.
+
+### Task K3: Pickup of several objects (Opus, lane `stacks`, after K2)
+
+**Ports** (card and sheet): `pickup`.
+
+**Files:** `crates/nethacked-sim/src/pickup.rs`, `crates/nethacked-sim/tests/pickup_tests.rs`.
+
+- [ ] `PickUpSome` runs the loop at C's label `menu_pickup` in `pickup` (pickup.c:672). Each pick goes through K2's port, in the order given; a count of 0 is the whole stack; a stop ends the loop. The picks are resolved to objects before the first one moves, because each pickup changes the floor's indices.
+- [ ] A question in the middle keeps the rest of the picks in `PendingQuestion::Lift`; the answer goes on with them, and quit ends the loop.
+- [ ] `PickUp` with no list keeps `next_pickup`'s choice until A2 gives the frontends C's menu. The class questions of the old style interface and autopickup are `// not modelled`.
+- [ ] The whole list is one turn, as in C.
+- [ ] Tests: `picks_survive_the_index_shift`; `quit_in_the_middle_keeps_the_rest_on_the_floor`; `a_list_takes_one_turn`; `an_index_out_of_range_takes_no_time`.
+
+### Task Q1: The wish parser (Opus, lane `wish`, after X2)
+
+**Ports** (card and sheet each): `readobjnam_init`, `readobjnam_preparse`, `readobjnam_parse_charges`, `readobjnam_postparse1`, `readobjnam_postparse2`, `readobjnam_postparse3`, `wishymatch`, `rnd_otyp_by_wpnskill`, `rnd_otyp_by_namedesc`, `shiny_obj`, `name_to_mon`, `name_to_monplus`, `fuzzymatch`, `tin_variety_txt`.
+
+**Files:** `crates/nethacked-sim/src/wish.rs`, `wish/{parse,names}.rs`, `crates/nethacked-sim/tests/wish_parse_tests.rs`.
+
+**Interfaces produced:**
+- `WishData`: C's `struct _readobjnam_data`, field by field, with the text as an owned `String` and C's pointers into it as byte offsets.
+- `parse_wish_text(&mut self, text: &str, wizard: bool) -> Parsed`, with `Parsed::{Nothing, Type(WishData), Any(WishData), Gold(WishData), NoMatch}`. It runs C's phases and its `goto`s up to the label `typfnd`, and draws what they draw.
+- `rnd_otyp_by_namedesc(&mut self, name: &str, class: Option<ItemClass>, xtra_prob: i32) -> Option<ObjIdx>`.
+
+`wizard` is `false` in the product and `true` only in the replay of `wish-forms`: the kit plays C in wizard mode, where C skips some draws. Wishes for traps and terrain (`wizterrainwish`) are `// not modelled`.
+
+- [ ] The prefix loop (objnam.c:3966) in C's order. "small" and "large" are glob sizes only before a glob. "wet" draws `rn2(3)` and "moist" draws `rnd(2)`. "trapped" counts only with `wizard`.
+- [ ] Charges and caps (`readobjnam_parse_charges`): "(1:3)", "(lit)", a missing bracket; the cap `SPE_LIM`; a recharge count over 7 is 7.
+- [ ] `readobjnam_postparse1`: " named ", " called ", " labeled "; the two Amulets; "pair of" and "set of"; globs; tins with a variety; a monster's name before or after the object; the singular (E2's `makesingular`, which keeps a word it does not know and the plural words "boots", "gloves", "lenses"), where a changed word turns a count of 1 into 2; C's `spellings`; dragon scales; holy water; gold with its cap of 5000; a class symbol; the class words of `wrp`.
+- [ ] `readobjnam_postparse2` and `readobjnam_postparse3`: X0's `o_ranges`, gems and glass, the four lookups in C's order, Japanese names, the "mail" retry, fruit. The engine has one fruit and no bones; an artifact by name alone is `// not modelled` (M7).
+- [ ] `rnd_otyp_by_namedesc` (objnam.c:3455) reads the real name, this game's look and the player's type name through X1's accessors, and walks `oc_prob + xtra_prob`. The 23 unnamed scroll and wand looks match nothing.
+- [ ] `name_to_monplus` (mondata.c:893) takes the longest match over the three names of each species (X1b's table) after X2's table of alternate names, and returns the rest of the text.
+- [ ] Tests (`wish_parse_tests.rs`):
+  - every `cmd line` of `wish-forms` parses to the type, count, charges, curse state and erosion its `probe` shows, with the trace's draws. `merged=N` in a `probe wish` line means that a stack grew and the fields are the whole stack's; `probe wish none` means that nothing came;
+  - `a_class_word_before_or_after`, `an_inverted_of_name`, `detect_and_detection`, `helmet_and_helm`, one case for each branch of `wishymatch`;
+  - `longest_monster_name_wins`: "ettin zombie corpse" is not an ettin's;
+  - `a_look_and_a_called_name_match`;
+  - `nothing_is_not_an_object`;
+  - `any_text_is_safe`: generated text of up to 300 characters, with letters outside ASCII, never panics.
+- [ ] No golden moves: nothing calls the parser until Q2.
+
+### Task Q2: The wish (Opus, lane `wish`, after Q1; merge K1's commit first)
+
+**Ports** (card and sheet each): `readobjnam`, `makewish`, `djinni_from_bottle`.
+
+**Files:** `crates/nethacked-sim/src/actions/wish.rs`, `crates/nethacked-sim/src/wish/make.rs`, `crates/nethacked-i18n/src/` (the wish lines), `crates/nethacked-sim/tests/wish_tests.rs`.
+
+**Interfaces produced:** `makewish(&mut self, events)` asks through `PendingQuestion::Wish`; `readobjnam(&mut self, text: Option<&str>, wizard: bool) -> Wished`, with `Wished::{Nothing, Refused, NoMatch, Object(ItemId)}`.
+
+- [ ] `readobjnam` from the label `typfnd` on (objnam.c:4910), in C's order, because each test may draw:
+  - the unique items' replacements (the Amulet's imitation, a candle, a bell, blank paper, an oil lamp) and `oc_nowish`;
+  - `mksobj` or `mkobj`, then the count: at most 5 by `rnd(6)`, 7 candles, 20 missiles;
+  - the enchantment: above `rnd(5)` it becomes 0; above 2 it turns negative with bad Luck;
+  - the species of a corpse, tin, egg, figurine or statue, and dragon scale mail from a dragon;
+  - the curse state with Luck, both erosions, the proofing, the poison, the box's lock, grease, dilution;
+  - the wand of wishing gets no charges, or -1 nine times in ten, and counts as recharged.
+- [ ] An artifact by its name, the quest artifact's refusal and "For a moment, you feel something in your hands, but it disappears!" need the artifact state: `// not modelled` (M7). The name still goes onto the object with D2's `oname` at gate 2; until then set `obj.oname`.
+- [ ] `makewish` (zap.c:6314): "You may wish for an object.", "For what do you wish?", and on no match "Nothing fitting that description exists in the game." and the question again. After the fifth failure it prints `thats_enough_tries` and gives a random object. "nothing" ends the wish and gives nothing. "help" prints C's `wishcmdassist` text and does not count as a try. Escape is an empty wish, as in C.
+- [ ] The object goes through K1's `hold_another_object` with C's "Oops!" line, so it merges or falls. The prayer timeout grows by `rn1(100, 50)`. The conduct counts after the object is made.
+- [ ] **One entry** (Open owner question C): the wand, the djinni and the text action all call `makewish`. `ActionAst::Wish(text)` zaps the wand and answers the first question with `text`.
+- [ ] `djinni_from_bottle` (potion.c:2815): the five outcomes by curse state with C's lines; the wish is a real wish, and the gift of a scroll goes away. Taming is `// not modelled` (M7), with the peaceful outcome in its place.
+- [ ] Tests (`wish_tests.rs`):
+  - replay `wish-forms` with `wizard` true: the line and the `probe` fields after each wish;
+  - with `wizard` false, from the sheet: one test for each cap, replacement and Luck rule above;
+  - `five_failures_give_a_random_object`; `a_failed_wish_asks_again_after_a_reload`;
+  - `three_daggers_merge_into_the_pack`; `a_full_pack_drops_the_wish`;
+  - `the_djinni_and_the_wand_ask_the_same_question`.
+- [ ] Goldens move where a wish is played. Report each cause.
+
+### Task D1: The discoveries lists (Opus, lane `ident`, after X2)
+
+**Ports** (card and sheet each): `dodiscovered`, `doclassdisco`, `choose_disco_sort`, `disco_typename`, `disco_append_typename`, `disco_fmt_uniq`, `disco_output_sorted`, `sortloot_descr`, `oclass_to_name`.
+
+**Files:** `crates/nethacked-sim/src/discoveries.rs`, `crates/nethacked-i18n/src/discoveries.rs`, `crates/nethacked-sim/tests/discoveries_tests.rs`.
+
+**Interfaces produced:**
+- `SimulationWorld::dodiscovered(&self) -> Vec<DiscoLine>`, with `DiscoLine::{Title, Heading, Blank, Row}`; a row carries its text and its `ObjIdx`. Empty when C prints "You haven't discovered anything yet...".
+- `discovered_classes(&self) -> Vec<DiscoClass>` (the rows of C's class menu: relics, then the classes in pack order, then venom) and `doclassdisco(&self, class: DiscoClass) -> Vec<DiscoLine>`.
+- `disco_orders(locale) -> [(char, String); 4]` and `SimulationWorld::set_discosort(&mut self, order: char)`. X2 adds the field `discosort`, `'o'` at the start.
+
+- [ ] The order inside a class is the order of discovery, from X1's `disco(class)`; only what `interesting_to_discover` (I2) accepts is listed. `* ` marks a type known from the start but not met.
+- [ ] The four orders of `choose_disco_sort` (o_init.c:611): by discovery, by subclass (`sortloot_descr`, with C's `loot_classify` keys), alphabetical in each class, alphabetical over all. In the last one the heading "Discovered items" appears only after relics.
+- [ ] The relics come first under "Unique items or Relics", and stand in their class too. The Amulet appears only when its name is known.
+- [ ] `disco_typename` (o_init.c:661) adds the Samurai's names. The artifact list and the price quotes are `// not modelled` (M7; shops).
+- [ ] The lists take no time and draw nothing.
+- [ ] Tests (`discoveries_tests.rs`):
+  - replay each `\` list of `discover-by-use`, line by line;
+  - `each_order_sorts_as_c`, one for each of the four;
+  - `a_class_with_nothing_says_so`; `an_empty_list_says_so`;
+  - `calling_a_type_puts_it_on_the_list_and_clearing_takes_it_off` (with X1's setters until D2).
+- [ ] No golden moves.
+
+### Task D2: Naming and calling (Opus, lane `ident`, after D1)
+
+**Ports** (card and sheet each): `docall`, `docall_xname`, `do_oname`, `oname`, `objtyp_is_callable`, `namefloorobj`, `rename_disco`, `trycall`.
+
+**Files:** `crates/nethacked-sim/src/naming.rs`, `crates/nethacked-i18n/src/` (the naming lines, a new file), `crates/nethacked-sim/tests/naming_tests.rs`.
+
+**Interfaces produced:**
+- `docall_prompt(&self, id: ItemId) -> Option<String>`: C's "Call <object>:"; `None` when C would not ask. `docall(&mut self, id: ItemId, name: &str, events)`.
+- `do_oname_prompt(&self, id: ItemId) -> Result<String, String>`: the question, or C's refusal line. `oname(&mut self, id: ItemId, name: &str)`.
+- `callable_discoveries(&self) -> Vec<DiscoLine>` for `rename_disco`'s menu.
+- `trycall(&mut self, id: ItemId)` in place of X2's stub.
+
+- [ ] `docall` (do_name.c:636): the name is trimmed and its inner spaces collapse; an empty name clears the type's name and calls `undiscover_object`; another name calls `discover_object(type, false, true, true)`.
+- [ ] `docall_xname` hides what belongs to this object only: the count, holy or unholy water, poison, dilution, the kind of a tin or figurine.
+- [ ] `objtyp_is_callable`: a type that has a name already, or a class with a look; never an Amulet of Yendor, real or imitation.
+- [ ] `do_oname` (do_name.c:290): "What do you want to name this ...?", the novel's refusal. C's length cap is `PL_PSIZ`. The artifact rules (the slip of the hand, an artifact's refusal, an artifact made by its name) are `// not modelled` (M7). Until then a name on C's artifact list is not applied: the object keeps the name it had, and the report says so.
+- [ ] `namefloorobj` (do_name.c:679): X1b's position, the hero's square when there is none; a remembered object elsewhere comes from the level memory; C's four answers in C's order, the hallucinated one first.
+- [ ] `rename_disco` (o_init.c:1131): the callable part of D1's list under its class headings, without relics and venom.
+- [ ] `trycall`: asks through `PendingQuestion`; X2's variant `Call` carries the type. I3 left three marked places for it: a scroll and a potion in `identify/by_use.rs`, and the amulet of change in `wear/amulet.rs`.
+- [ ] The four actions `CallType`, `NameItem`, `CallFloor` and `RenameDiscovery` leave the not-yet line. They take no time.
+- [ ] Tests (`naming_tests.rs`):
+  - `a_called_type_shows_its_name_everywhere`: the pack, the floor and the discoveries list;
+  - `an_empty_name_clears_it`; `a_known_type_cannot_be_called`; `yendor_cannot_be_called`;
+  - `a_named_stack_keeps_its_name_after_a_split`;
+  - `a_remembered_object_can_be_called_from_afar`; `an_empty_square_says_so`;
+  - `a_name_with_quotes_and_cyrillic_is_kept`; `a_long_name_is_cut_at_c_s_length`, counted in characters.
+- [ ] Goldens move only where a test names something.
+
+### Task D3: The scroll of identify, the altar, the unicorn (Opus, lane `ident`, after D2)
+
+**Ports** (card and sheet each): `seffect_identify`, `menu_identify`, `doaltarobj`, `gem_accept`.
+
+**Files:** `crates/nethacked-sim/src/identify.rs`, `actions/items.rs` (the scroll's arm only), `altar.rs`, `throw/thit.rs` (the unicorn's arm only), `crates/nethacked-i18n/src/` (their lines), `crates/nethacked-sim/tests/identify_scroll_tests.rs`.
+
+- [ ] `seffect_identify` (read.c:2055): the scroll is used up first; confused, or cursed and not known, it only identifies itself; then C's draws for the count, `rn2(5)` twice at most, with Luck's extra one; an empty pack has its own line.
+- [ ] `menu_identify` (invent.c:2660) through `PendingQuestion::Identify`: "What would you like to identify first?", then "next"; more picks than the limit are cut to the limit; an empty choice asks again up to five times; escape ends it. The menu shows only objects that are not fully identified, by class.
+- [ ] I2's `identify_pack` returns `Some(limit)` in the branch where C asks; that branch now asks.
+- [ ] `doaltarobj` (do.c:363) in place of X2's stub: the flash with "amber" or "black", or the landing line, and `bknown`; coins lose their curse state; nothing while blind. The gnostic conduct counts.
+- [ ] `gem_accept` (dothrow.c:2309): the three cases (identified, guessed, unknown), the Luck change of each, and the unicorn's departure.
+- [ ] Tests (`identify_scroll_tests.rs`): replay `identify-scroll` (each line, each menu, each letter); `reload_in_the_middle_keeps_the_count_left`; `confused_reading_identifies_only_the_scroll`; `an_altar_shows_the_curse_state_and_names_follow`; `a_blind_hero_learns_nothing_at_an_altar`; one test for each case of `gem_accept`, with both alignments.
+- [ ] Goldens move: the scroll and the altar. Report each cause.
+
+### Task V1: The inventory list (Opus, lane `invent`, after K1's commit)
+
+**Ports** (card and sheet each): `display_pickinv`, `display_inventory`, `let_to_name`, `display_used_invlets`.
+
+**Files:** `crates/nethacked-sim/src/invent/show.rs`, `crates/nethacked-i18n/src/worn_menus.rs` (`class_name` only), `crates/nethacked-sim/tests/invent_show_tests.rs`.
+
+**Interfaces produced:**
+- `display_pickinv(&self, lets: Option<&str>, xtra_choice: Option<&str>) -> InvView`, with `InvView::{Empty(String), Line(String), Menu(Vec<InvRow>)}` and `InvRow::{Heading(String), Item { id, letter, text, color }}`.
+- `display_used_invlets(&self, avoid: Option<char>) -> Vec<InvRow>`.
+
+- [ ] The order is C's `flags.inv_order` by class, and the letter inside a class. Venom comes last.
+- [ ] One candidate gives a line (`xprname` with its period), not a menu; a list of the whole pack with one object is a menu (invent.c:3057 and the count it adds to `n`).
+- [ ] The text is N2's `doname`; the letter is the object's own. A gold stack shows `$`.
+- [ ] The permanent inventory window, the wizard's identification and the loot order options are `// not modelled`. The in-use list stays M3's.
+- [ ] `class_name` already has C's `names[]`; `let_to_name` adds "Unpaid " and "Bagged/Boxed items".
+- [ ] Tests (`invent_show_tests.rs`): replay the `i` lists of `names-pack`, `names-events` and `stack-merge`, headings and rows; `one_candidate_is_a_line`; `an_empty_pack_says_not_carrying_anything`; `overflow_objects_show_a_hash`.
+- [ ] No golden moves: the frontends read it in A3.
+
+### Task V2: `#adjust` (Opus, lane `invent`, after V1)
+
+**Ports** (card and sheet each): `doorganize`, `doorganize_core`, `adjust_split`.
+
+**Files:** `crates/nethacked-sim/src/invent/adjust.rs`, `crates/nethacked-i18n/src/` (its lines), `crates/nethacked-sim/tests/adjust_tests.rs`.
+
+**Interfaces produced:** `adjust_letters(&self, id: ItemId, split: bool) -> String`, the letters C offers, as `compactify` writes them; `ActionAst::Adjust` with X1b's count leaves the not-yet line.
+
+- [ ] The six results of `doorganize_core` (invent.c:5068): "Moving:", "Swapping:", "Collecting:", "Merging:", "Splitting:" and "Splitting and merging:", each with K1's `prinv`; a split that bumps another object prints a second line, "Moving:".
+- [ ] The rules for names: a named stack takes in unnamed ones; an unnamed one does not take in a named one when collecting; a split that merges keeps the destination's name.
+- [ ] A full pack undoes the split: "Your pack is too full."
+- [ ] Gold moves only to `$`, and only gold goes there.
+- [ ] `adjust_split`: the amount is at least 1 and less than the stack, with C's two lines.
+- [ ] It takes no time. The split takes an id (`next_ident`), as in C, also when it is undone.
+- [ ] Tests (`adjust_tests.rs`): replay the two `#adjust` commands of `stack-merge`; one test for each of the six results; `an_undone_split_keeps_the_total`; `a_letter_set_by_hand_survives_drop_and_pickup`; `letters_survive_a_reload`.
+- [ ] No golden moves.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
