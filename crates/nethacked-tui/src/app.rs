@@ -437,7 +437,9 @@ mod tests {
             let Reply::Done { messages, .. } = s.command(Command::Answer, &[a]) else {
                 panic!("{kind}: not answered");
             };
-            assert_eq!(messages, vec![not_yet.to_string()], "{kind}");
+            // the wish is granted (Q2); the others wait for their cards
+            assert_eq!(messages == [not_yet], kind != "wish", "{messages:?}");
+            assert_eq!(s.pending_question().is_some(), kind != "wish", "{kind}");
         }
     }
 

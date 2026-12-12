@@ -98,6 +98,16 @@ fn c_troll_recipe(rng: &mut ChaCha8Rng) -> (Kind, i64) {
     }
     (Kind::RotCorpse, rot)
 }
+/// What a wish for a corpse draws before the corpse: Luck (zap.c zapnodir),
+/// the one type of that name (objnam.c rnd_otyp_by_namedesc) and its number.
+fn c_wish_draws(rng: &mut ChaCha8Rng) {
+    let _: [u32; 3] = [5, 51, 2].map(|n| rng.random_range(0..n));
+}
+/// And after it: whether so many may come (objnam.c readobjnam), and the gods
+/// take notice (zap.c makewish).
+fn c_notice(rng: &mut ChaCha8Rng) {
+    let _: [u32; 2] = [6, 100].map(|n| rng.random_range(0..n));
+}
 fn c_initial_draws(rng: &mut ChaCha8Rng, selection_bound: u32) -> i64 {
     let _: u32 = rng.random_range(0..selection_bound);
     let _: u32 = rng.random_range(0..2); // discarded initial corpse gender
@@ -244,6 +254,7 @@ fn public_generic_wish_uses_gameplay_clock_hero_geography_and_zero_final_gender(
         world.arena.spawn_item(wand);
         let mut expected_rng = world.rng.clone();
         let t0 = world.scheduler.turn;
+        c_wish_draws(&mut expected_rng);
         let delay = c_initial_draws(
             &mut expected_rng,
             if branch == BranchId::GnomishMines {
@@ -252,6 +263,7 @@ fn public_generic_wish_uses_gameplay_clock_hero_geography_and_zero_final_gender(
                 1
             },
         );
+        c_notice(&mut expected_rng);
         let events = world.step_player_action(ActionAst::Wish("blessed +5 corpse".into()));
         assert!(events
             .iter()
@@ -300,17 +312,14 @@ fn public_wish_passes_actual_genocide_registry_to_initial_selection() {
     world.arena.spawn_item(wand);
     let mut expected_rng = world.rng.clone();
     let t0 = world.scheduler.turn;
-    // No common candidate: C rndmonnum Plan B ignores G_GONE. The owned
-    // compatibility guard caps at256; other canonical species have nogen.
-    for _ in 0..256 {
-        if expected_rng.random_range(0..M::LONG_WORM_TAIL.index() as u32)
-            == M::JACKAL.index() as u32
-        {
-            break;
-        }
-    }
+    c_wish_draws(&mut expected_rng);
+    // No common candidate: C rndmonnum Plan B ignores G_GONE, and draws until
+    // the one species that is not nogen comes.
+    let jackal = M::JACKAL.index() as u32;
+    while expected_rng.random_range(0..M::LONG_WORM_TAIL.index() as u32) != jackal {}
     let _: u32 = expected_rng.random_range(0..2);
     let delay = c_rot_delay(&mut expected_rng, 10);
+    c_notice(&mut expected_rng);
     world.step_player_action(ActionAst::Wish("corpse".into()));
     assert_eq!(
         world.rng.clone().next_u64(),

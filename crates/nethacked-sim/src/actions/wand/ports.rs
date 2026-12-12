@@ -98,6 +98,9 @@ pub enum Disclosure {
     Ray,
     /// The hero felt for secret doors, with or without success (`zapnodir`).
     SecretDoors,
+    /// A wand of wishing was zapped (`zapnodir`): the caller asks for the
+    /// wish and spends the hero's time.
+    Wishing,
     /// A monster was created (`zapnodir`; makemon.c `create_critters`).
     Created(ActorId),
     /// A wand of striking hit the monster here (`bhitm`).

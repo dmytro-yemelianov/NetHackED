@@ -209,21 +209,12 @@ fn wish_requires_charged_wand_of_wishing() {
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
-    let pcoord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    let floor_swords = |sim: &SimulationWorld| {
-        sim.arena
-            .items
-            .values()
-            .filter(|it| it.name == "long sword" && it.location == ItemLocation::Floor(pcoord))
-            .count()
-    };
-    let floor_before = floor_swords(&sim);
+    let held = sim.invent().len();
     sim.step_player_action(ActionAst::Wish("a blessed +2 long sword".into()));
-    assert_eq!(floor_swords(&sim), floor_before + 1);
-    let sword = sim
-        .arena
-        .items
-        .values()
+    let pack = sim.invent();
+    assert_eq!(pack.len(), held + 1);
+    let mut pack = pack.into_iter().map(|id| &sim.arena.items[id]);
+    let sword = pack
         .find(|it| it.name == "long sword" && it.buc == Buc::Blessed && it.enchantment == 2)
         .expect("wish granted");
     assert_eq!(sword.buc, Buc::Blessed);
@@ -271,8 +262,10 @@ fn wish_substring_does_not_match() {
         Buc::Uncursed,
     ));
     let before = sim.arena.items.len();
-    sim.step_player_action(ActionAst::Wish("sword".into()));
+    // "sword" itself is any sword, in C (objnam.c o_ranges)
+    sim.step_player_action(ActionAst::Wish("swor".into()));
     assert_eq!(sim.arena.items.len(), before);
+    assert!(sim.pending_question().is_some(), "asks again");
 }
 
 #[test]
@@ -378,12 +371,14 @@ fn wished_wands_keep_initial_charges() {
         sim.step_player_action(ActionAst::Wish(q.into()));
     }
     for name in ["wand of striking", "wand of death"] {
-        let w = sim
-            .arena
-            .items
-            .values()
-            .find(|it| it.name == name && matches!(it.location, ItemLocation::Floor(_)))
-            .unwrap_or_else(|| panic!("{name} not wished"));
-        assert_eq!(w.enchantment, 6, "{name}");
+        let mut pack = sim.invent().into_iter().map(|id| &sim.arena.items[id]);
+        let w = pack.find(|it| it.name == name);
+        let w = w.unwrap_or_else(|| panic!("{name} not wished"));
+        // C mksobj_init: rn1(5, 4), and no wish gives more than that
+        assert!(
+            (4..=8).contains(&w.enchantment),
+            "{name}: {}",
+            w.enchantment
+        );
     }
 }

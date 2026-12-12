@@ -3,7 +3,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_core::Reply;
 use nethacked_data::{create_item_record, ItemKindId as K};
-use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionRow};
+use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionRow, WishGiver};
 use nethacked_sim::{ActionAst, Buc, Direction, GameEvent, SimulationWorld};
 
 fn world() -> SimulationWorld {
@@ -189,6 +189,7 @@ fn pending_question_round_trips_through_save() {
         PendingQuestion::Wish {
             tries: 4,
             prompt: "For what do you wish?".into(),
+            giver: WishGiver::Wand(pack[0]),
         },
         PendingQuestion::Call {
             item: pack[1],

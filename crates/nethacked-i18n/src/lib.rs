@@ -14,6 +14,7 @@ pub mod objnam;
 mod status;
 mod weapon_prompts;
 mod weapons;
+mod wish;
 mod worn_menus;
 
 pub use nethacked_types::Locale;
