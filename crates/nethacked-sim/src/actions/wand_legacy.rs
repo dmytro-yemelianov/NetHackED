@@ -197,11 +197,6 @@ impl Actors for LegacyActors<'_> {
             .collect()
     }
     fn spawn_initialized(&mut self, actor: ActorRecord) -> ActorId {
-        // Preserve the preexisting restored SlotMap freelist normalization.
-        *self.actors = serde_json::from_value(
-            serde_json::to_value(&self.actors).expect("actor arena serializes"),
-        )
-        .expect("serialized actor arena restores");
         self.actors.insert(actor)
     }
     fn force_hostile_malign(&mut self, id: ActorId, malign: i32) {

@@ -1111,17 +1111,6 @@ impl SimulationWorld {
         })
     }
 
-    /// Match SlotMap's restored freelist before revival inserts one actor.
-    /// Like cached-level restoration, this preserves every occupied key and
-    /// slot version while making a full-save boundary invisible to allocation.
-    /// Arena keys are not C global monster IDs or linked-list ordering.
-    pub(crate) fn normalize_revival_actor_allocator(&mut self) {
-        self.arena.actors = serde_json::from_value(
-            serde_json::to_value(&self.arena.actors).expect("actor arena serializes"),
-        )
-        .expect("serialized actor arena restores");
-    }
-
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).
     ///
     /// The Amulet of Yendor must be carried. `divine_state` has no god-anger field yet,

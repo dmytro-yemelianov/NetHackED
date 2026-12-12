@@ -19,7 +19,7 @@ const POTION_SCROLL_WAND: [I; 3] = [I::POT_WATER, I::SCR_IDENTIFY, I::WAN_STRIKI
 fn world_with(kinds: &[I]) -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(7);
     w.set_locale(Locale::En);
-    // Default, not clear(): a cleared SlotMap reuses slots last-in-first-out.
+    // Default, not clear(): a cleared arena keeps its slots and reuses them last-in-first-out.
     w.arena.items = Default::default();
     w.set_uwep(None);
     w.setworn(None, nethacked_sim::ALL_WORN);
