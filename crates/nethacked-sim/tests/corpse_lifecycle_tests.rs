@@ -156,6 +156,9 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
         let mut expected_rng = w.rng.clone();
         let t0 = w.scheduler.turn;
         let mut trace = Vec::new();
+        if mode == "death" {
+            draw(&mut expected_rng, &mut trace, 2); // mksobj's next_ident, before init
+        }
         draw(&mut expected_rng, &mut trace, 1); // initial owned Jackal selection
         draw(&mut expected_rng, &mut trace, 2); // initial gender, consumed for wish too
         let delay = c_rot(

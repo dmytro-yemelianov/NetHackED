@@ -1,6 +1,6 @@
 //! Graveyard bones level persistence and ghost reincarnation.
 
-use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_arena::{HowLost, ItemId, ItemLocation, ItemRecord};
 use nethacked_core::{corrupt_buc_on_death, is_valid_bones_level};
 use nethacked_i18n::Messages;
 use nethacked_types::{BonesData, BonesItem};
@@ -24,6 +24,23 @@ pub fn always_cursed_in_bones(name: &str) -> bool {
 }
 
 impl SimulationWorld {
+    /// An object of a bones level as it is read back (C `savebones`, bones.c
+    /// :104, saves it; `getlev`, restore.c:255, numbers it): what the old hero
+    /// knew of it is gone, and it takes a new number.
+    fn restore_bones_object(&mut self, id: ItemId) {
+        let uses_known = self.uses_known(id);
+        let o_id = self.next_ident();
+        let item = &mut self.arena.items[id];
+        item.trap_known = false;
+        let obj = &mut item.obj;
+        obj.known = !uses_known;
+        (obj.dknown, obj.bknown, obj.rknown) = (false, false, false);
+        (obj.lknown, obj.cknown) = (false, false);
+        obj.invlet = '\0';
+        obj.how_lost = HowLost::None;
+        obj.o_id = o_id;
+    }
+
     /// Saves dead adventurer state and corrupted gear to the bones graveyard file.
     pub fn save_bones(&mut self, killer: &str) -> Option<BonesData> {
         self.register_existing_artifacts();
@@ -94,7 +111,7 @@ impl SimulationWorld {
             for (i, b_item) in bones.items.into_iter().enumerate() {
                 let target_coord = scatter_coords[i % scatter_coords.len()];
                 if self.level.is_passable(target_coord) {
-                    self.arena.spawn_item(ItemRecord {
+                    let id = self.arena.spawn_item(ItemRecord {
                         definition: b_item.definition,
                         saved_monster_traits: None,
                         artifact_id: b_item.artifact_id.or_else(|| {
@@ -126,6 +143,7 @@ impl SimulationWorld {
                         trap_known: false,
                         obj: Default::default(),
                     });
+                    self.restore_bones_object(id);
                 }
             }
 

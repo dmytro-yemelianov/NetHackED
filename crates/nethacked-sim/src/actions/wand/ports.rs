@@ -36,6 +36,15 @@ pub struct UnpaidUsage {
     pub cost: u32,
 }
 
+/// What a monster's death in the zap leaves, for a world that makes it with
+/// `mksobj` once the zap is over (a route that cannot, makes it itself).
+#[derive(Debug, Clone)]
+pub struct KillDrop {
+    pub defender: ActorRecord,
+    /// The quest artifact of a nemesis (C carries it from the level).
+    pub artifact: Option<ItemKindId>,
+}
+
 pub trait ObjectFacts {
     fn carried(&self, actor: ActorId) -> Vec<ItemId>;
     fn object(&self, id: ItemId) -> Option<SelectedObject>;
@@ -46,6 +55,13 @@ pub trait ObjectFacts {
 pub trait Objects: ObjectFacts {
     fn spend_positive_charge(&mut self, id: ItemId, remaining: i8);
     fn insert_generated(&mut self, item: ItemRecord) -> ItemId;
+    /// Whether this route makes a kill's objects itself, after the zap
+    /// ([`Self::defer_kill_drop`]). Default: the effect makes them.
+    fn defers_kill_drops(&self) -> bool {
+        false
+    }
+    /// Keeps a kill's drop for the route to make. Default: no-op.
+    fn defer_kill_drop(&mut self, _drop: KillDrop) {}
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> bool;
     fn frozen(&self, id: ItemId) -> bool;
     /// Whether this route composes the cursed wand backfire (zap.c:2647).
@@ -237,6 +253,14 @@ pub trait TryObjects<E>: TryObjectFacts<E> {
     }
     fn spend_positive_charge(&mut self, id: ItemId, remaining: i8) -> Result<(), E>;
     fn insert_generated(&mut self, item: ItemRecord) -> Result<ItemId, E>;
+    /// See [`Objects::defers_kill_drops`]. Default: the effect makes them.
+    fn defers_kill_drops(&self) -> bool {
+        false
+    }
+    /// See [`Objects::defer_kill_drop`]. Default: no-op.
+    fn defer_kill_drop(&mut self, _drop: KillDrop) -> Result<(), E> {
+        Ok(())
+    }
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> Result<bool, E>;
     fn frozen(&self, id: ItemId) -> Result<bool, E>;
     /// See [`Objects::backfire_policy`]. Default: no backfire on this route.
@@ -294,6 +318,13 @@ impl<T: Objects> TryObjects<std::convert::Infallible> for InfalliblePort<'_, T> 
     }
     fn insert_generated(&mut self, item: ItemRecord) -> Result<ItemId, std::convert::Infallible> {
         Ok(self.0.insert_generated(item))
+    }
+    fn defers_kill_drops(&self) -> bool {
+        self.0.defers_kill_drops()
+    }
+    fn defer_kill_drop(&mut self, drop: KillDrop) -> Result<(), std::convert::Infallible> {
+        self.0.defer_kill_drop(drop);
+        Ok(())
     }
     fn timer_target_exists(
         &self,

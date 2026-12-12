@@ -98,7 +98,14 @@ fn c_troll_recipe(rng: &mut ChaCha8Rng) -> (Kind, i64) {
     }
     (Kind::RotCorpse, rot)
 }
+/// A kill's corpse: `mksobj` draws the number first (`next_ident`), then
+/// `c_wish_draws`.
 fn c_initial_draws(rng: &mut ChaCha8Rng, selection_bound: u32) -> i64 {
+    let _: u32 = rng.random_range(1..=2);
+    c_wish_draws(rng, selection_bound)
+}
+/// A wished corpse, which is not made by `mksobj` yet (Q2).
+fn c_wish_draws(rng: &mut ChaCha8Rng, selection_bound: u32) -> i64 {
     let _: u32 = rng.random_range(0..selection_bound);
     let _: u32 = rng.random_range(0..2); // discarded initial corpse gender
     c_rot_delay(rng, 10)
@@ -244,7 +251,7 @@ fn public_generic_wish_uses_gameplay_clock_hero_geography_and_zero_final_gender(
         world.arena.spawn_item(wand);
         let mut expected_rng = world.rng.clone();
         let t0 = world.scheduler.turn;
-        let delay = c_initial_draws(
+        let delay = c_wish_draws(
             &mut expected_rng,
             if branch == BranchId::GnomishMines {
                 3
