@@ -1247,13 +1247,7 @@ impl SimulationWorld {
         let worn = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
         let weights: Vec<u32> = carried
             .iter()
-            .map(|id| {
-                if self.owornmask(*id).intersects(worn) {
-                    5
-                } else {
-                    1
-                }
-            })
+            .map(|id| 1 + 4 * u32::from(self.owornmask(*id).intersects(worn)))
             .collect();
         let total: u32 = weights.iter().sum();
         if total == 0 {
@@ -1278,8 +1272,10 @@ impl SimulationWorld {
             say(events, "The thief cannot finish removing your worn armor.");
             return false;
         }
+        if self.owornmask(id).bits() != 0 {
+            self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
+        }
         let name = self.arena.items.get(id).unwrap().name.clone();
-        self.setnotworn(id);
         self.arena.items.get_mut(id).unwrap().location = ItemLocation::CarriedBy(attacker_id);
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,

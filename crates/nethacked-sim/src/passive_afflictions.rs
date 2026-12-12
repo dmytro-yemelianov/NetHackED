@@ -6,12 +6,14 @@ use nethacked_types::{AfflictionState, Locale};
 pub(crate) fn recovery(
     state: &mut AfflictionState,
 ) -> (AfflictionTickResult, bool, Vec<GameEvent>) {
-    recovery_with(state, "You wake up.")
+    recovery_with(state, "You wake up.", Some("You can see again."))
 }
-/// The recovery phase with `wake` as the line at the end of helplessness.
+/// The recovery phase with `wake` as the line at the end of helplessness
+/// and `sight` as the one when the timed blindness runs out.
 pub(crate) fn recovery_with(
     state: &mut AfflictionState,
     wake: &str,
+    sight: Option<&str>,
 ) -> (AfflictionTickResult, bool, Vec<GameEvent>) {
     let before = state.transient.clone();
     let result = tick_state(state);
@@ -27,7 +29,7 @@ pub(crate) fn recovery_with(
             before.confused > 0 && t.confused == 0,
             "You feel less confused now.",
         ),
-        (cleared, "You can see again."),
+        (cleared && sight.is_some(), sight.unwrap_or_default()),
         (before.helpless > 0 && t.helpless == 0, wake),
     ] {
         if emit {

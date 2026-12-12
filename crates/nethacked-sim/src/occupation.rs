@@ -124,7 +124,7 @@ impl SimulationWorld {
         }
     }
 
-    fn hero_in_play(&self) -> bool {
+    pub(crate) fn hero_in_play(&self) -> bool {
         let alive = self.arena.actors.get(self.player_id);
         self.ending.game.is_none() && alive.is_some_and(|p| !p.is_dead && p.hp > 0)
     }
