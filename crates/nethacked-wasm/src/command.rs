@@ -272,16 +272,15 @@ mod tests {
             );
             let r = run(&mut s, "\"answer\"", answers);
             assert!(r["reply"].get("Done").is_some(), "{kind}: {r}");
-            if kind == "lift" {
-                assert_eq!(s.pending_question_json(), "null", "the dagger is lifted");
+            if kind != "identify" {
+                assert_eq!(s.pending_question_json(), "null", "{kind}: answered");
                 continue;
             }
             let r = s.step("answer", Some(text.into()));
             assert!(!r.contains("\"error\""), "{kind}: {r}");
-            assert!(
-                r.contains("Staged?"),
-                "{kind}: the observation carries the question"
-            );
+            // the observation carries the question; the wish is granted (Q2)
+            assert_eq!(r.contains("Staged?"), kind != "wish", "{kind}: {r}");
+            assert_eq!(s.pending_question_json() == "null", kind == "wish");
         }
     }
 

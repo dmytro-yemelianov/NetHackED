@@ -15,7 +15,7 @@ mod init;
 pub(crate) mod kinds;
 pub(crate) mod probs;
 mod select;
-mod species;
+pub(crate) mod species;
 mod weight;
 
 use std::sync::Arc;

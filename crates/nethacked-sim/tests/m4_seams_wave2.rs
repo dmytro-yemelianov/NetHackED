@@ -3,7 +3,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_core::Reply;
 use nethacked_data::{create_item_record, ItemKindId as K};
-use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionRow};
+use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionRow, WishGiver};
 use nethacked_sim::{ActionAst, Buc, Direction, GameEvent, SimulationWorld};
 
 fn world() -> SimulationWorld {
@@ -94,10 +94,11 @@ fn an_action_index_is_an_index_into_invent() {
 }
 
 fn ask(sim: &mut SimulationWorld) {
-    let id = sim.arena.items_carried_by(sim.player_id)[0];
     sim.pending = Some(PendingQuestion::Call {
-        item: id,
+        otyp: K::POT_HEALING.obj_index(),
         prompt: "Call a type:".into(),
+        spent: 0,
+        rest: None,
     });
 }
 
@@ -142,11 +143,12 @@ fn a_pending_question_stops_other_actions_and_time() {
     assert_eq!(rng, sim.rng, "no draw");
     let now: Vec<_> = sim.arena.actors.iter().map(|(_, a)| a.coord).collect();
     assert_eq!(monsters, now, "the monsters did not move");
-    // the answer is let through; its arm is not built yet and takes no time
+    // the answer is let through; the command that asked had spent no time
     let events = sim.step_player_action(ActionAst::Answer(Reply::Text("x".into())));
-    assert_eq!(events.len(), 1);
+    assert!(events.is_empty());
     assert_eq!(clock(&sim), before);
-    assert!(sim.pending.is_some());
+    assert!(sim.pending.is_none());
+    assert_eq!(sim.oc_uname(K::POT_HEALING), Some("x"));
 }
 
 #[test]
@@ -190,10 +192,13 @@ fn pending_question_round_trips_through_save() {
         PendingQuestion::Wish {
             tries: 4,
             prompt: "For what do you wish?".into(),
+            giver: WishGiver::Wand(pack[0]),
         },
         PendingQuestion::Call {
-            item: pack[1],
+            otyp: K::WAN_SLEEP.obj_index(),
             prompt: "Call it:".into(),
+            spent: 12,
+            rest: None,
         },
     ] {
         sim.pending = Some(pending);

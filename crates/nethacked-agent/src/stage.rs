@@ -318,10 +318,18 @@ impl AgentSession {
                 prompt,
                 rest: Vec::new(),
             },
-            "wish" => PendingQuestion::Wish { tries: 0, prompt },
-            "call" => PendingQuestion::Call {
-                item: first(&pack)?,
+            "wish" => PendingQuestion::Wish {
+                tries: 0,
                 prompt,
+                giver: Default::default(),
+            },
+            "call" => PendingQuestion::Call {
+                otyp: crate::filters::otyp(w, first(&pack)?)
+                    .ok_or("the item has no type")?
+                    .obj_index(),
+                prompt,
+                spent: 0,
+                rest: None,
             },
             "identify" => {
                 let mut rows = Vec::new();

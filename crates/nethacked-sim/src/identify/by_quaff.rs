@@ -26,7 +26,7 @@ impl SimulationWorld {
     /// `peffects` of a potion without an effect in the engine.
     // C: potion.c peffects
     pub(super) fn peffects_unseen(
-        &self,
+        &mut self,
         otyp: K,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,
@@ -64,12 +64,12 @@ impl SimulationWorld {
             K::POT_SLEEPING => (Messages::you_yawn(loc).into(), Quaffed::Shown),
             K::POT_MONSTER_DETECTION => {
                 // not modelled: `monster_detect` (detect.c) of a monster (M7)
-                self.strange_feeling(Messages::you_feel_threatened(halluc, loc), events);
+                self.strange_feeling(otmp, Messages::you_feel_threatened(halluc, loc), events);
                 return Quaffed::Unknown;
             }
             K::POT_OBJECT_DETECTION => {
                 // not modelled: `object_detect` (detect.c) of an object (M7)
-                self.strange_feeling(Messages::you_feel_a_lack(loc), events);
+                self.strange_feeling(otmp, Messages::you_feel_a_lack(loc), events);
                 return Quaffed::Unknown;
             }
             // not modelled: what the poison does, and the rest of the lines (M7)

@@ -102,7 +102,7 @@ impl SimulationWorld {
             say(events, Messages::suddenly_very(new_sex, loc));
         } else {
             say(events, Messages::not_like_yourself(loc));
-            // not modelled: trycall, naming the amulet (D2)
+            self.trycall(amul);
         }
         // not modelled: livelog_newform (M8)
         say(events, Messages::amulet_disintegrates(loc));

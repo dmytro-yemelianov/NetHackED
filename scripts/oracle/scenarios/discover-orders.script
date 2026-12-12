@@ -1,0 +1,38 @@
+; discover-orders: `i` shows the pack, the types of the harp and the ring get
+; names, then \ in each of C's four orders (m\ asks for the order); the
+; sortloot order twice, because it marks each type it lists as encountered.
+; Then ` for one class and for the relics. Replayed by D1.
+@timeout 60
+setup
+probe
+log on
+key i
+key C
+pick o
+yn d
+line zither
+key C
+pick o
+yn l
+line Alpha
+key \
+key m
+key \
+pick s
+key \
+key m
+key \
+pick c
+key m
+key \
+pick a
+key `
+pick a
+key `
+pick b
+key m
+key `
+pick s
+pick c
+log off
+probe

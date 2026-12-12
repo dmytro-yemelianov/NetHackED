@@ -63,7 +63,7 @@ impl SimulationWorld {
     }
 
     /// C `objects[otyp].oc_charged`; a pack's own ring is not charged.
-    pub(super) fn oc_charged(&self, otyp: Option<K>) -> bool {
+    pub(crate) fn oc_charged(&self, otyp: Option<K>) -> bool {
         otyp.is_some_and(|o| objclass_of(o).charged)
     }
 }

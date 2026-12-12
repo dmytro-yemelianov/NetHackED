@@ -82,7 +82,7 @@ impl SimulationWorld {
     /// C's loop over the picks, and the end of the command. A question waits
     /// with the picks behind it, and its answer comes back here.
     // C: pickup.c pickup
-    fn menu_pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
+    pub(crate) fn menu_pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
         let mut picks = picks.into_iter();
         while let Some((obj, count)) = picks.next() {
             match self.pickup_object(obj, count, events) {
@@ -94,6 +94,11 @@ impl SimulationWorld {
                     }
                     return;
                 }
+            }
+            // the type of what turned to dust is asked about before the next
+            if let Some(PendingQuestion::Call { rest, .. }) = &mut self.pending {
+                *rest = Some(picks.collect());
+                return;
             }
         }
         self.pickup_done(events);

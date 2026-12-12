@@ -3,6 +3,8 @@
 use nethacked_agent::{render_ascii_map, AgentSession, GameObservation};
 use nethacked_core::ast::{ActionAst, Direction};
 use nethacked_core::engraving::EngravingMedium;
+use nethacked_core::Reply;
+use nethacked_sim::question::QuestionKind;
 use nethacked_sim::GameEvent;
 use nethacked_types::ItemClass;
 use pyo3::prelude::*;
@@ -172,11 +174,9 @@ impl NetHackEDEnv {
         let prev_atheist = self.session.world().conducts.atheist;
 
         let action_ast = self.resolve_action(action);
-        let obs_state = self
-            .session
-            .step(action_ast)
+        let (obs_state, events) = self
+            .step_and_settle(action_ast)
             .map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
-        let events = self.session.last_events.clone();
 
         let new_explored = self.record_exploration();
 
@@ -403,6 +403,26 @@ impl NetHackEDEnv {
             },
             _ => ActionAst::Wait,
         }
+    }
+
+    /// Runs `action`. None of the 26 actions answers a question, so the one
+    /// it may lead to is settled here as for the arena's bots: yes to a heavy
+    /// load, and no name, no menu.
+    fn step_and_settle(
+        &mut self,
+        action: ActionAst,
+    ) -> Result<(GameObservation, Vec<GameEvent>), String> {
+        let mut observation = self.session.step(action)?;
+        let mut events = self.session.last_events.clone();
+        while let Some(question) = self.session.pending_question() {
+            let reply = match question.kind {
+                QuestionKind::YesNoQuit => Reply::Yes,
+                QuestionKind::Text | QuestionKind::Menu => Reply::Quit,
+            };
+            observation = self.session.step(ActionAst::Answer(reply))?;
+            events.extend(self.session.last_events.iter().cloned());
+        }
+        Ok((observation, events))
     }
 
     fn compute_action_mask(&self) -> Vec<bool> {

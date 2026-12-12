@@ -1,235 +1,266 @@
-//! The wish commands (zap.c `makewish`; the djinni of `#rub`).
+//! The wish (zap.c `makewish`) and who grants it: the wand of wishing and the
+//! djinni of a magic lamp (potion.c `djinni_from_bottle`). C asks in the
+//! middle of the command; here the question waits in
+//! [`PendingQuestion::Wish`], and the answer goes on from there.
 
-use nethacked_arena::{ItemId, ItemLocation};
+use std::sync::Arc;
+
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::ItemKindId;
-use nethacked_types::{Buc, Coord, ItemClass};
-use rand::Rng;
+use nethacked_core::Reply;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_i18n::Messages;
+use nethacked_types::{Buc, Direction, Tile};
 
-use super::items::{normalize_wish_name, UNWISHABLE};
+use super::{wand::Selection, wand_legacy};
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::question::{PendingQuestion, WishGiver};
+use crate::wish::{mungspaces, Wished};
+use crate::world::{say, SimulationWorld};
+
+/// C `MAXWISHTRY` (zap.c).
+const MAXWISHTRY: u8 = 5;
 
 impl SimulationWorld {
-    /// The rub of a magic lamp: the djinni's three kinds, or smoke.
-    pub(super) fn rub_magic_lamp(&mut self, item_id: ItemId, buc: Buc) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let (res, consumed) = nethacked_core::rub_lamp(true, true, buc, 1000);
-        if consumed {
-            if let Some(it_mut) = self.arena.items.get_mut(item_id) {
-                it_mut.name = "oil lamp".into();
-            }
-        }
-
-        match res {
-            nethacked_core::RubResult::WishGranted => {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::djinni_wishing(self.locale).into(),
-                });
-                // Grant an immediate boon / blessed scroll of identify
-                let player_c = self
-                    .arena
-                    .actors
-                    .get(self.player_id)
-                    .map(|p| p.coord)
-                    .unwrap_or(Coord::new_unchecked(1, 1));
-                if let Some(gift) = self.ruleset.create_item_record_by_id(
-                    ItemKindId::SCR_IDENTIFY,
-                    ItemLocation::Floor(player_c),
-                    Buc::Blessed,
-                ) {
-                    self.arena.spawn_item(gift);
-                }
-            }
-            nethacked_core::RubResult::PeacefulDjinni => {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::djinni_peaceful(self.locale).into(),
-                });
-            }
-            nethacked_core::RubResult::HostileDjinni => {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::djinni_hostile(self.locale).into(),
-                });
-                self.spawn_hostile_djinni();
-            }
-            _ => {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::lamp_smoke(self.locale).into(),
-                });
-            }
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
-        events
+    /// C `makewish`: the hero may wish for an object. The question is asked
+    /// and the hero's time is not spent yet: [`Self::answer_wish`] spends it
+    /// once the wish is made, and does what `giver` still does then.
+    // C: zap.c makewish
+    pub fn makewish(&mut self, giver: WishGiver, events: &mut Vec<GameEvent>) {
+        say(events, Messages::may_wish(self.locale));
+        self.ask_wish(0, giver);
     }
 
-    /// The hostile djinni next to the hero, as `#rub` released it.
-    fn spawn_hostile_djinni(&mut self) {
-        let player_c = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .map(|p| p.coord)
-            .unwrap_or(Coord::new_unchecked(1, 1));
-        let spawn_c = player_c
-            .neighbors()
-            .into_iter()
-            .find(|&c| self.level.is_passable(c) && self.actor_at(c).is_none())
-            .unwrap_or(player_c);
-        if let Some(mut mon) = self.ruleset.create_monster_record_by_id_with_context(
-            nethacked_data::MonsterSpeciesId::DJINNI,
-            spawn_c,
-            self.monster_spawn_context(),
-            &mut self.rng,
-        ) {
-            mon.name = "hostile djinni".into();
-            mon.is_peaceful = false;
-            if let Some(def) = self
-                .ruleset
-                .monster_by_id(nethacked_data::MonsterSpeciesId::DJINNI)
-            {
-                self.set_monster_malign(&mut mon, def);
-            }
-            self.arena.spawn_actor(mon);
-        }
-    }
-
-    pub(crate) fn handle_wish(&mut self, wish_str: String) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-
-        // Find carried wand of wishing
-        let wow_id = self.invent().into_iter().find(|&id| {
-            self.arena
-                .items
-                .get(id)
-                .is_some_and(|it| it.class == ItemClass::Wand && it.name == "wand of wishing")
+    /// Not modelled: `resume_wish`, for a terminal that is gone, and the menu
+    /// of earlier wishes (debug mode).
+    // C: zap.c makewish
+    fn ask_wish(&mut self, tries: u8, giver: WishGiver) {
+        self.pending = Some(PendingQuestion::Wish {
+            tries,
+            prompt: Messages::what_wish(tries > 0, self.locale).into(),
+            giver,
         });
+    }
 
-        let Some(wid) = wow_id else {
-            events.push(GameEvent::LogMessage {
-                text: "You have no means of wishing.".into(),
-            });
+    /// The answer to the wish's question: Escape is an empty line, which is a
+    /// wish for anything. An answer of another kind asks again.
+    pub(crate) fn answer_wish(&mut self, reply: Reply) -> Vec<GameEvent> {
+        match reply {
+            Reply::Text(line) => self.wish_for(&line, false),
+            Reply::Quit => self.wish_for("", false),
+            Reply::Yes | Reply::No | Reply::Picks(_) => {
+                let mut events = Vec::new();
+                if let Some(view) = self.pending_question() {
+                    say(&mut events, &view.text);
+                }
+                events
+            }
+        }
+    }
+
+    /// One turn of `makewish`'s loop, with the line the player typed.
+    /// `wizard` is C's debug mode, where a wish has no limits: the replay of
+    /// a trace has it and the game never does. Not modelled: the livelog and
+    /// the history of wishes (`livelog_printf`, `wish_history_add`, M8).
+    // C: zap.c makewish
+    pub fn wish_for(&mut self, line: &str, wizard: bool) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        let Some(PendingQuestion::Wish { tries, giver, .. }) = self.pending else {
             return events;
         };
-        {
-            let Some(wand_item) = self.arena.items.get_mut(wid) else {
-                return events;
-            };
-            let charges = wand_item.enchantment.max(0) as u32;
-            let recharges = wand_item.recharged as u32;
-            if let Some(new_w) =
-                nethacked_core::artifacts_wands::zap_wand(nethacked_types::WandCharges {
-                    charges,
-                    recharges,
-                })
-            {
-                wand_item.enchantment = new_w.charges.min(i8::MAX as u32) as i8;
-            } else {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::wish_empty(self.locale).into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
+        let locale = self.locale;
+        if mungspaces(line.bytes()).eq_ignore_ascii_case(b"help") {
+            for line in Messages::wish_help(MAXWISHTRY - tries, self.conducts.wishless, locale) {
+                say(&mut events, &line);
+            }
+            return events; // the question stays, and this was no try
+        }
+        self.pending = None;
+        let mut wished = self.readobjnam(Some(line), wizard);
+        if wished == Wished::NoMatch {
+            say(&mut events, Messages::nothing_fits(locale));
+            if tries + 1 < MAXWISHTRY {
+                self.ask_wish(tries + 1, giver);
                 return events;
             }
+            say(&mut events, Messages::enough_tries(locale));
+            wished = self.readobjnam(None, wizard);
         }
+        if let Wished::Object(otmp) = wished {
+            self.grant_wish(otmp, &mut events);
+        }
+        self.wish_is_over(giver, &mut events);
+        events
+    }
+
+    /// The end of `makewish`: the wish counts, the hero holds the object if
+    /// she can, and the gods take notice. Not modelled: the origin of an
+    /// artifact (`artifact_origin`, M7).
+    // C: zap.c makewish
+    fn grant_wish(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         nethacked_core::conducts::record_wish(&mut self.conducts);
-
-        if let Some((item_query, ench, buc)) =
-            nethacked_core::artifacts_wands::parse_wish(&wish_str)
-        {
-            let wanted = normalize_wish_name(&item_query);
-            let matched_arch = self.ruleset.item(&wanted).cloned();
-
-            match matched_arch {
-                Some(arch) if arch.id == Some(ItemKindId::AMULET_OF_YENDOR) => {
-                    if let Some(mut fake) = self.ruleset.create_item_record(
-                        &arch.name,
-                        ItemLocation::Floor(player.coord),
-                        buc,
-                    ) {
-                        fake.name = "cheap plastic imitation of the Amulet of Yendor".into();
-                        self.arena.spawn_item(fake);
-                    }
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::wish_granted(
-                            "cheap plastic imitation of the Amulet of Yendor",
-                            self.locale,
-                        ),
-                    });
-                }
-                Some(arch) if arch.id.map(|id| UNWISHABLE.contains(&id)).unwrap_or(false) => {
-                    events.push(GameEvent::LogMessage {
-                        text: format!(
-                            "You feel a vague sense of loss. The {} cannot be wished for.",
-                            arch.name
-                        ),
-                    });
-                }
-                Some(arch) if arch.id == Some(ItemKindId::CORPSE) => {
-                    let rs = std::sync::Arc::clone(&self.ruleset);
-                    let (ctx, monster_ctx) =
-                        self.item_birth_context(self.current_branch, self.depth, false);
-                    let registry = &self.genocide_registry;
-                    let location = ItemLocation::Floor(player.coord);
-                    if let Some(mut tree) = rs.create_random_item_tree_with_monsters(
-                        &arch.name,
-                        location.clone(),
-                        ctx,
-                        &monster_ctx,
-                        |d| nethacked_core::genocide::is_genocided(registry, &d.name, d.glyph),
-                        |n| self.rng.random_range(0..n),
-                    ) {
-                        tree.item.buc = buc;
-                        // C objnam.c:5148–5169: generic corpse wishes consume
-                        // initialization gender, then overwrite spe with zero.
-                        tree.item.enchantment = 0;
-                        let id = self
-                            .attach_generated_item(tree, location)
-                            .expect("wished corpse deadline fits the world clock");
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::wish_granted(
-                                &self.arena.items[id].name,
-                                self.locale,
-                            ),
-                        });
-                    }
-                }
-                Some(arch) => {
-                    if let Some(mut record) = self.ruleset.create_item_record(
-                        &arch.name,
-                        ItemLocation::Floor(player.coord),
-                        buc,
-                    ) {
-                        // Wands keep their initial charges; the parsed enchantment applies to other items.
-                        if record.class != ItemClass::Wand {
-                            record.enchantment = ench;
-                        }
-                        let spawned_id = self.arena.spawn_item(record);
-                        let item_name = self.arena.items.get(spawned_id).unwrap().name.clone();
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::wish_granted(&item_name, self.locale),
-                        });
-                    } else {
-                        events.push(GameEvent::LogMessage {
-                            text: format!("You feel a vague sense of loss. You wished for '{wish_str}', but received nothing."),
-                        });
-                    }
-                }
-                None => {
-                    events.push(GameEvent::LogMessage {
-                        text: format!("You feel a vague sense of loss. You wished for '{wish_str}', but received nothing."),
-                    });
-                }
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "Your mind draws a blank. Nothing happens.".into(),
-            });
+        let deadly = !self.u_safe_from_fatal_corpse(otmp);
+        if deadly {
+            self.arena.items[otmp].obj.wishedfor = true;
         }
-        self.zapnodir_learns(wid); // C zapnodir, after makewish
+        // not modelled: "slip" and "out of your reach", on the air level, in
+        // the water (M6) and inside a monster (M5)
+        let away = self.no_floor_here();
+        let verb = Messages::wish_falls_verb(away, deadly, self.locale);
+        let it = self.aobjnam_observe(otmp, Some(verb));
+        let oops = Messages::wish_falls(&it, away, deadly, self.locale);
+        self.hold_another_object(otmp, Some(oops), None, events);
+        let notice = self.rn1(100, 50);
+        self.divine_state.prayer_timeout += notice as u32;
+    }
+
+    /// C's `levl[u.ux][u.uy].typ < IRONBARS || >= ICE`: rock, water, lava,
+    /// ice or a drawbridge, where what falls does not stay with the hero.
+    // C: zap.c makewish
+    fn no_floor_here(&self) -> bool {
+        matches!(
+            self.level.get_tile(self.hero_coord()),
+            Tile::Stone
+                | Tile::Wall { .. }
+                | Tile::SecretDoor { .. }
+                | Tile::Drawbridge { .. }
+                | Tile::Moat
+                | Tile::Pool { .. }
+                | Tile::Lava
+        )
+    }
+
+    /// What C does after `makewish` returns, and the time of the command.
+    fn wish_is_over(&mut self, giver: WishGiver, events: &mut Vec<GameEvent>) {
+        match giver {
+            WishGiver::Other => {}
+            WishGiver::Wand(wand) => {
+                self.zapnodir_learns(wand);
+                wand_legacy::turn_to_dust(self, wand, events);
+            }
+            WishGiver::Lamp => self.makeknown(K::MAGIC_LAMP),
+        }
+        self.scheduler.hero_act(NORMAL_SPEED);
+    }
+
+    /// The zap of a wand of wishing, its charge spent: a hero out of luck
+    /// gets no wish and learns nothing.
+    // C: zap.c zapnodir
+    pub(super) fn zap_wishing(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) {
+        if self.player_luck + (self.rn2(5) as i32) < 0 {
+            say(events, Messages::unfortunately_nothing(self.locale));
+            wand_legacy::turn_to_dust(self, wand, events);
+            self.scheduler.hero_act(NORMAL_SPEED);
+            return;
+        }
+        self.makewish(WishGiver::Wand(wand), events);
+    }
+
+    /// The `wish` text action: zaps the hero's wand of wishing and answers the
+    /// first question with `wish`.
+    pub(crate) fn handle_wish(&mut self, wish: String) -> Vec<GameEvent> {
+        let is_wishing = |id: &ItemId| self.otyp(*id) == Some(K::WAN_WISHING);
+        let Some(index) = self.invent().iter().position(is_wishing) else {
+            let mut events = Vec::new();
+            say(&mut events, Messages::no_means_of_wishing(self.locale));
+            return events;
+        };
+        let wand = Selection::Selected {
+            index: index as u32,
+            expected: None,
+        };
+        let mut events = wand_legacy::zap(self, wand, Direction::None, 0);
+        if matches!(self.pending, Some(PendingQuestion::Wish { .. })) {
+            events.extend(self.answer_wish(Reply::Text(wish)));
+        }
+        events
+    }
+
+    /// The magic lamp's part of C's `dorub`: one time in three the djinni
+    /// comes out, else smoke or nothing. `_buc` is the lamp's, which the
+    /// djinni reads himself. Not modelled: wielding the lamp first and a
+    /// shop's fee (`wield_tool`, `check_unpaid_usage`, M5), and a lit lamp
+    /// that burns on as oil (`begin_burn`, M7).
+    pub(super) fn rub_magic_lamp(&mut self, lamp: ItemId, _buc: Buc) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if self.arena.items[lamp].enchantment > 0 && self.rn2(3) == 0 {
+            // the lamp changes first: the djinni may be the end of the hero
+            self.set_otyp(lamp, K::OIL_LAMP);
+            let fuel = self.rn1(500, 1000);
+            let item = &mut self.arena.items[lamp];
+            item.enchantment = 0;
+            item.obj.age = fuel.into();
+            self.djinni_from_bottle(lamp, WishGiver::Lamp, &mut events);
+            if self.pending.is_none() {
+                self.wish_is_over(WishGiver::Lamp, &mut events);
+            }
+            return events;
+        }
+        let line = if self.rn2(2) != 0 {
+            Messages::puff_of_smoke(self.blind(), self.locale)
+        } else {
+            Messages::rub_nothing_happens(self.locale)
+        };
+        say(&mut events, line);
         self.scheduler.hero_act(NORMAL_SPEED);
         events
+    }
+
+    /// C `djinni_from_bottle(obj)`: a djinni comes out of the lamp `obj` and
+    /// grants a wish, is peaceful, leaves or attacks, by a draw and by the
+    /// lamp's curse. A wish leaves its question pending, for `giver`. Not
+    /// modelled: a hallucinating hero's name for him (`a_monnam`, M7).
+    // C: potion.c djinni_from_bottle
+    pub(crate) fn djinni_from_bottle(
+        &mut self,
+        obj: ItemId,
+        giver: WishGiver,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let locale = self.locale;
+        let Some(djinni) = self.spawn_monster_near(M::DJINNI, self.hero_coord()) else {
+            say(events, Messages::bottle_is_empty(locale));
+            return;
+        };
+        for line in Messages::djinni_emerges(self.blind(), locale) {
+            say(events, line);
+        }
+        let chance = match (self.rn2(5), self.arena.items[obj].buc) {
+            (4, Buc::Blessed) => self.rnd(4),
+            (_, Buc::Blessed) => 0,
+            (0, Buc::Cursed) => self.rn2(4),
+            (_, Buc::Cursed) => 4,
+            (chance, Buc::Uncursed) => chance,
+        };
+        // 0,1,2,3,4:  b=80%,5,5,5,5; nc=20%,20,20,20,20; c=5%,5,5,5,80
+        say(events, Messages::djinni_says(chance, locale));
+        match chance {
+            0 => {
+                // C mongrantswish: he goes first, for the wish may be fatal
+                self.arena.destroy_actor(djinni);
+                self.makewish(giver, events);
+            }
+            // not modelled: tamedog (M7), so the grateful one is peaceful
+            1 | 2 => self.set_djinni_peace(djinni, true),
+            3 => {
+                if self.compute_perception().1.contains(&djinni) {
+                    say(events, Messages::djinni_vanishes(locale));
+                }
+                self.arena.destroy_actor(djinni);
+            }
+            _ => self.set_djinni_peace(djinni, false),
+        }
+    }
+
+    /// C `mtmp->mpeaceful = peaceful; set_malign(mtmp)`.
+    fn set_djinni_peace(&mut self, djinni: ActorId, peaceful: bool) {
+        let rules = Arc::clone(&self.ruleset);
+        let Some(def) = rules.monster_by_id(M::DJINNI) else {
+            return;
+        };
+        let mut rec = self.arena.actors[djinni].clone();
+        rec.is_peaceful = peaceful;
+        self.set_monster_malign(&mut rec, def);
+        self.arena.actors[djinni] = rec;
     }
 }
