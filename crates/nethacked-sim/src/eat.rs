@@ -15,7 +15,6 @@ use nethacked_types::{Buc, ItemClass, Locale};
 use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
-use crate::object_timers::ObjectTimerTarget;
 use crate::occupation::Occupation;
 use crate::world::{say, SimulationWorld};
 
@@ -171,6 +170,13 @@ impl SimulationWorld {
             .retain(|(p, _)| self.arena.items.contains_key(*p));
         let at = v.leftovers.iter().position(|&(p, _)| p == id)?;
         Some(v.leftovers.swap_remove(at).1)
+    }
+
+    /// Whether `id` is partly eaten: C `obj->oeaten`, which the engine keeps
+    /// with the meal.
+    pub(crate) fn meal_left(&self, id: ItemId) -> bool {
+        let v = &self.moveloop.victual;
+        v.piece == Some(id) || v.leftovers.iter().any(|(p, _)| *p == id)
     }
 
     /// C `start_eating`: the first bite; the meal ends at once when it takes
@@ -347,23 +353,6 @@ impl SimulationWorld {
         }
         self.corpse_postfx(&item, events);
         self.useup(id);
-    }
-
-    /// C `useup`: one of the stack is gone, with its share of the weight.
-    // C: invent.c useup
-    pub(crate) fn useup(&mut self, id: ItemId) {
-        match self.arena.items.get_mut(id) {
-            Some(it) if it.quantity > 1 => {
-                it.weight -= it.weight / it.quantity;
-                it.quantity -= 1;
-            }
-            Some(_) => {
-                self.cancel_object_timers(ObjectTimerTarget::Active(id));
-                self.arena.destroy_item(id);
-                self.forget_rot_corpse_references(id);
-            }
-            None => {}
-        }
     }
 
     /// C `fprefx`: the food's first line. Eggs, tripe, the fruit and the

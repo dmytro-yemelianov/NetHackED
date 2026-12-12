@@ -1,6 +1,6 @@
 //! The volley: C `throw_obj`, its multishot and `endmultishot`.
 
-use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop, RaceId, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_types::{Direction, ItemClass, Skill, SkillLevel};
@@ -40,11 +40,11 @@ impl SimulationWorld {
         split: Option<(ItemId, ItemId)>,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let (time, left) = self.throw_checked(obj, shotlimit, dir, events);
+        let (time, left) = self.throw_checked(obj, shotlimit, dir, split, events);
         // C unsplit_stack: not when all of it left or it is the quiver
         if let (Some(left), Some((child, parent))) = (left, split) {
             if Some(left) != self.uquiver() && (left == child || left == parent) {
-                self.unsplitobj(child, parent);
+                self.unsplitobj(child, parent, events);
             }
         }
         time
@@ -57,6 +57,7 @@ impl SimulationWorld {
         obj: ItemId,
         shotlimit: u32,
         dir: Option<Direction>,
+        split: Option<(ItemId, ItemId)>,
         events: &mut Vec<GameEvent>,
     ) -> (bool, Option<ItemId>) {
         // C: no direction specified, so cancel the throw (ECMD_CANCEL)
@@ -84,6 +85,7 @@ impl SimulationWorld {
         let multishot = self.multishot(&wobj, shotlimit);
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
         let mut shot = Shot::new(dir, self.hero_coord());
+        shot.split = split;
         shot.s = ammo_and_launcher(&wobj, uwep.as_ref());
         if multishot > 1 || shotlimit > 0 {
             let name = self.obj_name_observe(obj);
@@ -109,7 +111,7 @@ impl SimulationWorld {
         while shot.i <= shot.n {
             let Some(stack) = obj else { break };
             let twoweap = self.worn().twoweap();
-            let (otmp, last) = self.take_one_to_throw(stack);
+            let (otmp, last) = self.take_one_to_throw(stack, shot);
             if last {
                 obj = None;
             }
@@ -132,10 +134,12 @@ impl SimulationWorld {
     /// One object of the volley out of the inventory (dothrow.c
     /// throw_obj): split one off a stack, or take the last one off its
     /// slot. Returns the thrown object and whether the stack is gone.
-    fn take_one_to_throw(&mut self, stack: ItemId) -> (ItemId, bool) {
+    fn take_one_to_throw(&mut self, stack: ItemId, shot: &mut Shot) -> (ItemId, bool) {
         let quan = self.arena.items.get(stack).map_or(0, |i| i.quantity);
         let otmp = if quan > 1 {
-            self.splitobj(stack, 1)
+            let part = self.splitobj(stack, 1);
+            shot.split = Some((part, stack));
+            part
         } else {
             // C remove_worn_item(otmp, FALSE)
             if Some(stack) == self.uwep() {
@@ -149,10 +153,7 @@ impl SimulationWorld {
             }
             stack
         };
-        // C freeinv
-        if let Some(item) = self.arena.items.get_mut(otmp) {
-            item.location = ItemLocation::Limbo;
-        }
+        self.freeinv(otmp);
         (otmp, quan <= 1)
     }
 

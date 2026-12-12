@@ -358,17 +358,20 @@ pub fn calculate_total_weight(items: &ItemStorage, id: ItemId) -> u32 {
 }
 
 /// C `inv_rank(o)` (invent.c:739): the letter's code with bit 040 flipped, so
-/// that `$` comes first and lowercase before uppercase. An object with no
-/// letter (`'\0'`) ranks 040.
+/// that `$` comes first and lowercase before uppercase.
 pub fn inv_rank(invlet: char) -> u8 {
     (invlet as u32 as u8) ^ 0o40
 }
 
 /// Sort `ids` into C's inventory order (`reorder_invent`, invent.c:742): a
-/// stable sort by [`inv_rank`], so objects with equal rank (none has a letter
-/// yet) keep the order given.
+/// stable sort by [`inv_rank`]. Every object C carries has a letter; a record
+/// a test or a tool puts in a pack by hand has none (`'\0'`) and goes last, so
+/// that it stays behind the kit, as in the order given.
 pub fn sort_invent(items: &ItemStorage, ids: &mut [ItemId]) {
-    ids.sort_by_key(|id| items.get(*id).map_or(0, |item| inv_rank(item.obj.invlet)));
+    ids.sort_by_key(|id| {
+        let invlet = items.get(*id).map_or('\0', |item| item.obj.invlet);
+        (invlet == '\0', inv_rank(invlet))
+    });
 }
 
 /// Sum every directly carried root using the recursive item weight law.

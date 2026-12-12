@@ -9,7 +9,7 @@ use crate::world::SimulationWorld;
 
 /// C `Is_pudding(o)`.
 // C: obj.h Is_pudding
-pub(super) fn is_pudding(otyp: Option<K>) -> bool {
+pub(crate) fn is_pudding(otyp: Option<K>) -> bool {
     matches!(
         otyp,
         Some(
@@ -38,7 +38,7 @@ pub(super) fn is_multigen(class: ItemClass, otyp: Option<K>) -> bool {
 impl SimulationWorld {
     /// C `erosion_matters(obj)`.
     // C: objnam.c erosion_matters
-    pub(super) fn erosion_matters(&self, class: ItemClass, otyp: Option<K>) -> bool {
+    pub(crate) fn erosion_matters(&self, class: ItemClass, otyp: Option<K>) -> bool {
         match class {
             ItemClass::Tool => is_weptool(class, otyp.and_then(item_skill_id)),
             ItemClass::Weapon | ItemClass::Armor | ItemClass::Ball | ItemClass::Chain => true,

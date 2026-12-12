@@ -290,6 +290,7 @@ fn add_item(w: &mut SimulationWorld, it: &StageItem) -> Result<(), String> {
         w.set_oc_name_known(kind, it.type_known.unwrap_or(true));
     }
     let id = w.arena.spawn_item(rec);
+    w.assigninvlet(id);
     let don = |w: &mut SimulationWorld, hand| {
         w.don_for_staging(id, hand)
             .map_err(|e| format!("{}: {e}", it.name))

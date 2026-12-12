@@ -106,7 +106,8 @@ impl SimulationWorld {
     // C: mkobj.c add_to_container
     pub fn add_to_container(&mut self, container: ItemId, obj: ItemId) -> ItemId {
         for otmp in self.arena.items_in_container(container) {
-            if self.merge_new(otmp, obj) {
+            // only a merger in the pack has a line to say
+            if self.merged(otmp, obj, &mut Vec::new()) {
                 return otmp;
             }
         }

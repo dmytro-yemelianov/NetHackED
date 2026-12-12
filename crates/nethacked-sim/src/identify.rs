@@ -64,7 +64,7 @@ impl SimulationWorld {
     pub fn identify(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
         self.fully_identify_obj(id);
         let phrase = self.slot_phrase(id);
-        say(events, &self.prinv(None, id, Some(phrase)));
+        say(events, &self.prinv(None, id, Some(phrase), 0));
     }
 
     /// Whether the hero has something left to learn of the object.
@@ -165,7 +165,7 @@ impl SimulationWorld {
             if cleric {
                 self.arena.items[id].obj.bknown = true;
             }
-            // not modelled: addinv_core2 (K1)
+            self.addinv_core2(id);
         }
     }
 

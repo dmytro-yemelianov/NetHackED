@@ -88,14 +88,17 @@ impl SimulationWorld {
         }
     }
 
-    /// C `prinv(prefix, obj, 0)`: the inventory line of `id`, with `phrase`
-    /// in place of its own (`None`: the slots it fills). `doname` observes
-    /// the object.
+    /// C `prinv(prefix, obj, quan)`: the inventory line of `quan` of `id` (0:
+    /// the whole stack), with `phrase` in place of its own (`None`: the slots
+    /// it fills). A part tells the stack's total. `doname` observes the
+    /// object.
+    // C: invent.c prinv, xprname
     pub(crate) fn prinv(
         &mut self,
         prefix: Option<&str>,
         id: ItemId,
         phrase: Option<WornPhrase>,
+        quan: u32,
     ) -> String {
         self.observe_for_name(id);
         let letter = self.inv_letter(id);
@@ -103,7 +106,12 @@ impl SimulationWorld {
         if let Some(phrase) = phrase {
             view.worn = phrase;
         }
-        Messages::prinv(prefix, letter, &view, self.locale)
+        let total = view.quan;
+        if quan != 0 {
+            view.quan = quan;
+        }
+        let total = (view.quan < total).then_some(total);
+        Messages::prinv(prefix, letter, &view, total, self.locale)
     }
 }
 

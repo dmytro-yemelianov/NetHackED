@@ -68,6 +68,10 @@
 //! room loot alone 79. Logs: 8 of 9 roles (not the Rogue) and combat: 1147 of
 //! 1149 fights, all by the kit: they stay on level 1, which has no room loot.
 //! Reverting u_init.rs and stairs.rs to G2 restores all 16.
+//! Runs 1, 3 and 4 were rebaselined on 2026-12-12 for M4 K1: what is picked up
+//! gets the letter after the last one given (invent.c assigninvlet) and the
+//! pack is in letter order, so it no longer takes the place of something used
+//! up. Reverting the order alone (arena `sort_invent`) restores all three.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -109,10 +113,10 @@ const DIRS: [Direction; 8] = [
 
 // M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
 const EXPECTED_RUNS: [u64; 4] = [
-    799_659_270_405_855_482,
+    10_188_267_490_412_851_240,
     10_065_744_468_263_935_112,
-    7_855_315_831_093_608_059,
-    13_858_057_980_959_294_043,
+    5_134_832_037_871_757_432,
+    18_129_163_738_941_306_067,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

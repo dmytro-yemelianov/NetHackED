@@ -1,7 +1,7 @@
 //! M4 A0: the wiring of the identification commands. C's keys reach their
-//! commands, each M4 text action reaches its `ActionAst` and says "not yet"
-//! in no time, every protocol takes every name of `M4_STEP_ACTIONS`, and the
-//! `stage` action sets the knowledge bits.
+//! commands, each M4 text action reaches its `ActionAst` and, until its rules
+//! are built, says "not yet" in no time, every protocol takes every name of
+//! `M4_STEP_ACTIONS`, and the `stage` action sets the knowledge bits.
 //!
 //! C reference: `cmd.c extcmdlist[]` (`known` cmd.c:1750, `knownclass`
 //! cmd.c:1752, `call` cmd.c:1687, `name` cmd.c:1773, `adjust` cmd.c:1673,
@@ -176,12 +176,18 @@ fn each_text_name_reaches_its_action() {
     assert!(s.parse_named("drop_count", &args(Some(0), "0")).is_err());
 }
 
+/// The names whose rules are built: K1.
+const BUILT: [&str; 1] = ["drop_count"];
+
 #[test]
 fn new_actions_and_commands_say_not_yet_in_no_time() {
     let mut s = AgentSession::new(42).unwrap();
     let not_yet = Messages::not_yet(Locale::En);
     let turn = s.get_observation().turn;
     for (name, a, _) in cases() {
+        if BUILT.contains(&name) {
+            continue;
+        }
         let obs = s.step_named(name, &a).unwrap();
         assert_eq!(obs.turn, turn, "{name} took time");
         let said = |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text == not_yet);

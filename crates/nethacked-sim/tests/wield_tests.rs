@@ -57,8 +57,7 @@ fn carry(w: &mut SimulationWorld, kind: K, buc: Buc, spe: i8, quan: u32) -> Item
 }
 
 fn index(w: &SimulationWorld, id: ItemId) -> usize {
-    let carried = w.arena.items_carried_by(w.player_id);
-    carried.iter().position(|c| *c == id).unwrap()
+    w.invent().iter().position(|c| *c == id).unwrap()
 }
 
 fn lines(events: &[GameEvent]) -> Vec<String> {
@@ -323,7 +322,8 @@ fn wield_one_of_a_quivered_stack() {
     assert!(took);
     let one = w.uwep().expect("one dagger wielded");
     assert_ne!(one, daggers);
-    assert_eq!(said, ["b - a +0 dagger (weapon in right hand)."]);
+    // the letter after the kit's four (C finish_splitting)
+    assert_eq!(said, ["e - a +0 dagger (weapon in right hand)."]);
     assert_eq!(w.arena.items[one].quantity, 1);
     assert_eq!(w.arena.items[daggers].quantity, 4);
     assert_eq!(w.uquiver(), Some(daggers), "the rest stays readied");

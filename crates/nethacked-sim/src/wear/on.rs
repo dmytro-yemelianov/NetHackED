@@ -281,7 +281,7 @@ impl SimulationWorld {
         if mask.intersects(WornMask::W_RING | WornMask::W_AMUL) {
             // C invent.c prinv: one port, given doname's slot phrase
             let phrase = self.slot_phrase(otmp);
-            let line = self.prinv(None, otmp, Some(phrase));
+            let line = self.prinv(None, otmp, Some(phrase), 0);
             say(events, &line);
             return;
         }

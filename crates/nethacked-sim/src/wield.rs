@@ -73,10 +73,18 @@ impl SimulationWorld {
             return events;
         }
         let wep = self.splitobj(obj, count);
-        // finish_splitting; goto wielding
+        self.finish_splitting(wep, &mut events);
         let time = self.wielding(Some(wep), &mut events);
         self.end_wield(time);
         events
+    }
+
+    /// C `finish_splitting(obj)`: an object split off a stack gets its own
+    /// letter.
+    // C: wield.c finish_splitting
+    fn finish_splitting(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.freeinv(obj);
+        self.addinv_nomerge(obj, events);
     }
 
     fn end_wield(&mut self, time: bool) {
@@ -172,7 +180,7 @@ impl SimulationWorld {
             if obj.otyp == Some(K::AKLYS) {
                 say(events, Messages::secure_the_tether(self.locale));
             }
-            let line = self.prinv(None, wep, Some(self.wep_phrase(&obj)));
+            let line = self.prinv(None, wep, Some(self.wep_phrase(&obj)), 0);
             say(events, &line);
         }
         self.setuwep(Some(wep));

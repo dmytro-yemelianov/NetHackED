@@ -1,5 +1,5 @@
 //! The lines of `d` and `,` name an object by what the hero knows of it
-//! (C do.c drop; the pick up line is the engine's own until K1 and K2).
+//! (C do.c drop, pickup.c pickup_prinv).
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
@@ -83,24 +83,26 @@ fn an_altar_takes_the_drop_without_the_line() {
         ItemLocation::Floor(w.hero_coord())
     );
 
-    let (mut w, _, look) = world(altar, true);
+    // a levitating hero lets it fall: the line, then hitfloor breaks it
+    let (mut w, id, look) = world(altar, true);
     w.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
     let said = act(&mut w, ActionAst::Drop(0));
-    assert_eq!(said, [format!("You drop {look}.")]);
+    assert_eq!(said[0], format!("You drop {look}."));
+    assert!(!w.arena.items.contains_key(id), "{said:?}");
 }
 
-// the engine's own line, with the name C's inventory line shows
-// C: objnam.c doname
+// C: pickup.c pickup_prinv, invent.c prinv
 #[test]
 fn a_pick_up_names_the_look_and_the_count() {
     let (mut w, id, look) = world(Tile::Room, false);
     let said = act(&mut w, ActionAst::PickUp);
-    assert_eq!(said, [format!("You pick up {look}.")]);
+    // the letter after the Valkyrie kit's four
+    assert_eq!(said, [format!("e - {look}.")]);
     assert!(w.arena.items[id].obj.dknown);
 
     let (mut w, id, look) = world(Tile::Room, false);
     w.arena.items[id].quantity = 3;
     let said = act(&mut w, ActionAst::PickUp);
     let look = look.split_once(' ').unwrap().1;
-    assert_eq!(said, [format!("You pick up 3 {look}s.")]);
+    assert_eq!(said, [format!("e - 3 {look}s.")]);
 }

@@ -9,6 +9,8 @@ mod thit;
 mod up;
 mod volley;
 
+pub(crate) use flight::throwing_weapon;
+
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::inventory::EncumbranceTier;
@@ -40,6 +42,8 @@ pub(crate) struct Shot {
     pub(crate) thrown: Option<ItemId>,
     /// C `iflags.returning_missile`.
     pub(crate) returning: bool,
+    /// C `context.objsplit`: the last part split off and its stack.
+    pub(crate) split: Option<(ItemId, ItemId)>,
 }
 
 impl Shot {
@@ -61,6 +65,7 @@ impl Shot {
             bhitpos: at,
             thrown: None,
             returning: false,
+            split: None,
         }
     }
 
@@ -108,7 +113,7 @@ impl SimulationWorld {
     /// does an unsplittable stack. Not modelled: the cursed loadstone's
     /// `corpsenm` kludge for `canletgo` (M6).
     // C: invent.c getobj (split_otmp)
-    fn getobj_split(
+    pub(crate) fn getobj_split(
         &mut self,
         obj: ItemId,
         count: Option<u32>,

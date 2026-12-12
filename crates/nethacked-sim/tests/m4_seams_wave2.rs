@@ -12,16 +12,23 @@ fn world() -> SimulationWorld {
 
 #[test]
 fn invent_without_letters_is_the_arena_order() {
-    let sim = world();
+    let mut sim = world();
     let arena_order = sim.arena.items_carried_by(sim.player_id);
     assert!(arena_order.len() > 2);
-    assert!(arena_order
-        .iter()
-        .all(|id| sim.arena.items[*id].obj.invlet == '\0'));
+    let letters = |sim: &SimulationWorld| -> String {
+        arena_order.iter().map(|id| sim.inv_letter(*id)).collect()
+    };
+    // the kit has its own letters, from a on (C assigninvlet)
+    let first = sim.arena.items[arena_order[0]].obj.invlet;
+    assert_eq!(first, 'a');
+    let kit = letters(&sim);
+    assert!(kit.starts_with("abc"));
+    // an object put in the pack by hand has none: it shows its position's
+    for id in &arena_order {
+        sim.arena.items[*id].obj.invlet = '\0';
+    }
     assert_eq!(sim.invent(), arena_order);
-    // the letter is today's: the position
-    let letters: String = arena_order.iter().map(|id| sim.inv_letter(*id)).collect();
-    assert!(letters.starts_with("abc"));
+    assert_eq!(letters(&sim), kit);
 }
 
 #[test]
@@ -35,6 +42,9 @@ fn invent_sorts_lowercase_before_uppercase_and_gold_first() {
             .spawn_item(create_item_record(K::DAGGER, at.clone(), Buc::Uncursed));
         ids.push(id);
     }
+    for id in &ids {
+        sim.arena.items[*id].obj.invlet = '\0';
+    }
     // C inv_rank: the letter's code with bit 040 flipped.
     for (id, letter) in ids.iter().zip(['B', 'a', 'Z', '$', 'c']) {
         sim.arena.items[*id].obj.invlet = letter;
@@ -47,10 +57,9 @@ fn invent_sorts_lowercase_before_uppercase_and_gold_first() {
             .map(|id| sim.arena.items[*id].obj.invlet)
             .collect()
     };
-    // a letterless object ranks 040: after gold, before every letter
-    let mut want = vec!['$'];
+    // a letterless object, which C does not have, goes last
+    let mut want = vec!['$', 'a', 'c', 'B', 'Z'];
     want.extend(bare.iter().map(|_| '\0'));
-    want.extend(['a', 'c', 'B', 'Z']);
     assert_eq!(letters(&sim), want);
     // and the letterless keep their arena order
     let order = sim.invent();

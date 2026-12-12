@@ -1,0 +1,110 @@
+//! Dropping (C `do.c`): `d`, with and without a count, and what puts an
+//! object on the floor at the hero's feet (`dropx`, `dropy`, `dropz`).
+
+use nethacked_arena::{HowLost, ItemId};
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_i18n::Messages;
+use nethacked_types::Tile;
+
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
+
+impl SimulationWorld {
+    /// `d`: drops the object at `idx` of the pack, or `count` of it: getobj
+    /// splits that many off the stack first. A count of 0 cancels. Not
+    /// modelled: `sellobj_state` (M5) and `reset_occupations` (M7).
+    // C: do.c dodrop
+    pub(crate) fn dodrop(&mut self, idx: usize, count: Option<u32>) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        let Some(obj) = self.carried_at(idx) else {
+            say(&mut events, "You don't have that item in your pack.");
+            return events;
+        };
+        let Some((obj, _)) = self.getobj_split(obj, count) else {
+            return events;
+        };
+        if self.drop(obj, &mut events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+        events
+    }
+
+    /// Drops `obj` out of the pack; whether time passes.
+    // C: do.c drop
+    fn drop(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        // something worn or a welded weapon stays, with no time (ECMD_FAIL)
+        if !self.canletgo(obj, "drop", events) {
+            return false;
+        }
+        // not modelled: better_not_try_to_drop_that's question about a
+        // cockatrice corpse (M7)
+        self.leave_slots(obj);
+        // not modelled: u.uswallow, "You drop %s into %s." (M5), dosinkring
+        // (M7) and finesse_ahriman (M7)
+        if !self.can_reach_floor() {
+            self.say_drop(obj, events);
+            self.freeinv(obj);
+            self.hitfloor(obj, true, events);
+            return true;
+        }
+        if !self.on_altar() {
+            self.say_drop(obj, events);
+        }
+        self.arena.items[obj].obj.how_lost = HowLost::Dropped;
+        self.dropx(obj, events);
+        true
+    }
+
+    /// "You drop <doname>.", which observes the object.
+    fn say_drop(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let name = self.doname_observe(obj);
+        say(events, &Messages::you_drop(&name, self.locale));
+    }
+
+    /// C `IS_ALTAR` of the hero's square.
+    pub(crate) fn on_altar(&self) -> bool {
+        let tile = self.level.get_tile(self.hero_coord());
+        matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. })
+    }
+
+    /// `drop`'s and `dropz`'s `setuwep`, `setuqwep` and `setuswapwep`.
+    fn leave_slots(&mut self, obj: ItemId) {
+        if Some(obj) == self.uwep() {
+            self.setuwep(None);
+        }
+        if Some(obj) == self.uquiver() {
+            self.set_uquiver(None);
+        }
+        if Some(obj) == self.uswapwep() {
+            self.set_uswapwep(None);
+        }
+    }
+
+    /// Takes a dropped object out of the inventory and onto the floor.
+    // C: do.c dropx
+    pub(crate) fn dropx(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.freeinv(obj);
+        // not modelled: ship_object, a hole or trap door below (M6)
+        if self.on_altar() {
+            self.doaltarobj(obj, events); // set bknown
+        }
+        self.dropy(obj, events);
+    }
+
+    /// Puts an object no one holds on the floor at the hero's feet, where it
+    /// joins a stack.
+    // C: do.c dropy
+    pub(crate) fn dropy(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.leave_slots(obj);
+        // not modelled: flooreffects (M6), container_impact_dmg,
+        // impact_disturbs_zombies and sellobj (M5)
+        let here = self.hero_coord();
+        self.place_object(obj, here);
+        events.push(GameEvent::ItemDropped {
+            actor: self.player_id,
+            item: obj,
+        });
+        self.stackobj(obj, events);
+        self.encumber_msg(events);
+    }
+}

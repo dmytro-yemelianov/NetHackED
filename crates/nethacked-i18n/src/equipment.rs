@@ -20,15 +20,6 @@ impl Messages {
         }
     }
 
-    /// An object picked up, by its `doname`. An engine line, not C's, whose
-    /// `pickup_prinv` shows the inventory line; it goes with K1 and K2.
-    pub fn you_pick_up(doname: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You pick up {doname}."),
-            Locale::Uk => format!("Ви підбираєте {doname}."),
-        }
-    }
-
     /// C `nh_timeout`, FAST runs out: `You_feel("yourself slow down%s.",
     /// Fast ? " a bit" : "")`.
     pub fn slow_down_timeout(still_fast: bool, locale: Locale) -> &'static str {
@@ -312,6 +303,7 @@ fn surface_to_uk(surface: &str) -> &'static str {
 
 // ---- Wear batch (M3 S3, S4): wearing and taking off, C do_wear.c ----
 mod accessories;
+mod stacks;
 mod theft;
 mod wear;
 mod wear_effects;

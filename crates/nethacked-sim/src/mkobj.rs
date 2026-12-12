@@ -12,8 +12,7 @@ mod contents;
 mod corpstat;
 mod erosion;
 mod init;
-mod kinds;
-mod merge;
+pub(crate) mod kinds;
 pub(crate) mod probs;
 mod select;
 mod species;
@@ -217,7 +216,7 @@ impl SimulationWorld {
     /// C `oid_price_adjustment(obj, oid)`: whether an unidentified object
     /// with this number costs a third more.
     // C: shk.c oid_price_adjustment
-    fn oid_price_adjustment(&self, obj: &ItemRecord, oid: u32) -> bool {
+    pub(crate) fn oid_price_adjustment(&self, obj: &ItemRecord, oid: u32) -> bool {
         let otyp = resolve_item_def(obj, &self.ruleset).and_then(|d| d.id);
         let named = otyp.is_none_or(|o| self.oc_name_known(o));
         let glass = otyp.is_some_and(|o| self.oc_material(o) == Material::Glass);
