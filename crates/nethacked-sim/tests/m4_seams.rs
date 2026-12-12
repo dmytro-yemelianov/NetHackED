@@ -1,5 +1,5 @@
 //! M4's seams (card X1): the object state, the per-game object classes, the
-//! new actions and the call counter of `oinit`.
+//! new actions and the calls of `oinit`.
 use nethacked_arena::{ItemLocation, ObjState};
 use nethacked_data::{create_item_record, item_descr, objclass, ItemKindId as K, Material, ObjIdx};
 use nethacked_i18n::{Locale, Messages};
@@ -22,13 +22,14 @@ fn staged_object_is_fully_known() {
     let o = &rec.obj;
     assert!(o.known && o.dknown && o.bknown && o.rknown && o.cknown && o.lknown);
     assert_eq!(*o, ObjState::default());
-    // so does every object of the starting kit
+    // the starting kit is what C's ini_inv_adjust_obj knows of it: cknown and
+    // lknown are a container's
     let sim = world();
     let pack = sim.arena.items_carried_by(sim.player_id);
     assert!(!pack.is_empty());
     for id in pack {
         let o = &sim.arena.items[id].obj;
-        assert!(o.known && o.dknown && o.bknown && o.rknown && o.cknown && o.lknown);
+        assert!(o.dknown && o.bknown && o.rknown && !o.cknown && !o.lknown);
     }
     // an egg's species is not a corpse's
     assert!(!rec.is_corpse() && rec.obj.corpsenm.is_none());
@@ -186,19 +187,24 @@ fn state_round_trips_through_save() {
     assert_eq!(back.ident, 17);
     assert_eq!(back.oc_uname(K::SCR_IDENTIFY), Some("papers"));
     assert_eq!(back.oc_descr(K::POT_SLEEPING), item_descr(K::POT_WATER));
-    assert_eq!(world().ident, 2); // C newgame: svc.context.ident = 2
+    // C newgame: svc.context.ident = 2, the first kit object's number
+    let first = world();
+    let pack = first.arena.items_carried_by(first.player_id);
+    let ids = pack.iter().map(|id| first.arena.items[*id].obj.o_id);
+    assert_eq!(ids.min(), Some(2));
 }
 
 #[test]
 fn oinit_runs_on_a_new_level_and_on_a_return() {
     let mut sim = world();
-    assert_eq!(sim.objects.oinit_calls, 0);
+    // the most valuable gem has no chance this high: oinit puts the 0 back
+    let first_gem = K::DILITHIUM_CRYSTAL.obj_index();
+    sim.set_oc_prob_at(first_gem, 99);
     let down = sim.level.stairs_down;
     sim.arena.actors.get_mut(sim.player_id).unwrap().coord = down;
     sim.step_player_action(ActionAst::Descend); // a new level
-    assert_eq!(sim.depth, 2);
-    assert_eq!(sim.objects.oinit_calls, 1);
+    assert_eq!((sim.depth, sim.oc_prob_at(first_gem)), (2, 0));
+    sim.set_oc_prob_at(first_gem, 99);
     sim.step_player_action(ActionAst::Ascend); // the cached level
-    assert_eq!(sim.depth, 1);
-    assert_eq!(sim.objects.oinit_calls, 2);
+    assert_eq!((sim.depth, sim.oc_prob_at(first_gem)), (1, 0));
 }

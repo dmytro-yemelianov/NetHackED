@@ -62,6 +62,12 @@
 //! Archaeologist RandomBaseline); reverting the set_wear call alone restores
 //! all four run fingerprints. Logs and combat are unchanged.
 //! Gate 1: the values are S3+S4 (Archaeologist set_wear luck, runs), K2+K3 (oc_hitbon, shade, dofire) and S5+S6 together.
+//! All three families were rebaselined on 2026-12-12 for M4 G3: the kit and
+//! room loot come from C's mksobj and mkobj (mkobj.c), with their id, class,
+//! type and erosion draws. Runs: 128 of 144 games; the kit alone moves 127,
+//! room loot alone 79. Logs: 8 of 9 roles (not the Rogue) and combat: 1147 of
+//! 1149 fights, all by the kit: they stay on level 1, which has no room loot.
+//! Reverting u_init.rs and stairs.rs to G2 restores all 16.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -103,10 +109,10 @@ const DIRS: [Direction; 8] = [
 
 // M3 K2: seeds 2-4 moved with `oc_hitbon` in `hitval` (weapon.c:159).
 const EXPECTED_RUNS: [u64; 4] = [
-    10_706_947_500_886_351_815,
-    904_743_207_373_245_336,
-    7_846_952_194_139_574_648,
-    10_714_807_646_947_002_790,
+    11_016_245_842_448_118_323,
+    15_582_451_444_424_276_693,
+    12_293_458_101_945_228_813,
+    16_146_957_275_242_804_456,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -116,15 +122,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    15_188_477_982_810_667_452,
-    14_016_643_834_318_763_201,
-    17_377_882_146_363_494_404,
-    13_718_834_198_932_761_817,
-    18_175_103_112_869_768_859,
-    16_146_335_062_023_689_986,
-    962_249_776_724_399_748,
-    11_499_848_898_884_734_662,
-    40_539_023_792_409_943,
+    9_389_332_918_973_645_223,
+    8_074_144_963_325_828_776,
+    10_212_013_270_282_822_122,
+    6_626_706_868_430_514_925,
+    13_859_805_831_264_992_754,
+    13_894_844_708_726_452_727,
+    5_963_247_520_148_568_000,
+    7_705_180_684_442_307_040,
+    12_582_407_283_315_552_448,
 ];
 
 #[test]
@@ -229,9 +235,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    4_488_060_657_512_354_396,
-    3_223_901_420_249_853_584,
-    13_105_328_225_470_430_502,
+    13_982_354_077_899_287_881,
+    3_853_090_485_475_634_754,
+    14_777_994_020_465_481_081,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

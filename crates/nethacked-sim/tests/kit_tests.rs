@@ -1,12 +1,17 @@
-//! The starting kits as C gives them (C `u_init.c`), through world creation.
+//! The starting kits as C gives them (C `u_init.c`): through world creation,
+//! and replayed from the kit's `startup-*` traces.
 
-use nethacked_arena::ItemRecord;
+#[path = "support/objects.rs"]
+mod objects;
+
+use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::u_init::ELF_INSTRUMENTS;
 use nethacked_data::{
     race_kit_substitute, role_kits, CharacterConfig, ItemKindId as K, RaceId, RoleId,
 };
-use nethacked_sim::{SimulationWorld, SpellKind};
+use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
+use nethacked_sim::{ActionAst, SimulationWorld, SpellKind};
 use nethacked_types::{Buc, ItemClass};
 
 const SEEDS: std::ops::Range<u64> = 1..13;
@@ -58,7 +63,9 @@ fn valkyrie_kit_is_cs() {
         let (shield, it) = find(&w, K::SMALL_SHIELD).expect("small shield");
         assert_eq!(it.enchantment, 3);
         let (_, it) = find(&w, K::FOOD_RATION).expect("food ration");
-        assert_eq!((it.quantity, it.buc), (1, Buc::Uncursed));
+        // C mksobj_init: one time in six a food comes in two
+        assert!((1..=2).contains(&it.quantity), "{}", it.quantity);
+        assert_eq!(it.buc, Buc::Uncursed);
         // C's 1-in-6 Lamp is the only other thing she may carry.
         let lamp = name(&w, K::OIL_LAMP);
         assert_eq!(pack(&w).iter().filter(|(_, i)| i.name != lamp).count(), 4);
@@ -181,4 +188,140 @@ fn starting_gold_is_cs() {
         assert!((1001..=2000).contains(&gold(RoleId::Healer)));
         assert!((1..=1000).contains(&gold(RoleId::Tourist)));
     }
+}
+
+/// The draws of C's `u_init_inventory_attrs`, and the number its first
+/// object gets.
+fn kit_step(t: &Trace) -> (Vec<Draw>, u32) {
+    let mut kit = None;
+    for event in &t.events {
+        match (event, &mut kit) {
+            (TraceEvent::Step { name, ident }, None) if name == "u_init_inventory_attrs" => {
+                kit = Some((Vec::new(), *ident as u32));
+            }
+            (TraceEvent::Step { .. }, Some(_)) => break,
+            (TraceEvent::Rng(d), Some((draws, _))) => draws.push(d.clone()),
+            _ => {}
+        }
+    }
+    kit.expect("the trace marks the kit's step")
+}
+
+/// The hero of the trace with the kit made again from C's draws, and C's
+/// draws the engine does not take.
+fn replay_kit(name: &str, role: RoleId) -> (SimulationWorld, Trace, Vec<Draw>) {
+    let t = oracle::load(name);
+    let mut w = hero(1, role, RaceId::Human);
+    let (draws, ident) = kit_step(&t);
+    w.ident = ident;
+    w.attach_tape(draws.clone());
+    w.u_init_inventory_attrs();
+    let left = draws[draws.len() - w.tape_left()..].to_vec();
+    (w, t, left)
+}
+
+/// The pack against the trace's `pack` lines, in C's order of letters.
+fn check_pack(w: &SimulationWorld, t: &Trace) {
+    let probes = oracle::probes(t);
+    let lines = probes.iter().filter(|p| p.starts_with("pack "));
+    let lines: Vec<&String> = lines.collect();
+    let carried = pack(w);
+    assert_eq!(carried.len(), lines.len(), "{carried:?}");
+    for ((id, item), line) in carried.into_iter().zip(lines) {
+        objects::check(w, id, line);
+        let o = &item.obj;
+        for (key, bit) in [
+            ("bknown", o.bknown),
+            ("rknown", o.rknown),
+            ("cknown", o.cknown),
+            ("lknown", o.lknown),
+        ] {
+            assert_eq!(i64::from(bit), objects::num(line, key), "{key} of {line}");
+        }
+        let worn = objects::num(line, "owornmask");
+        assert_eq!(i64::from(w.owornmask(id).bits()), worn, "{line}");
+    }
+}
+
+const STARTUPS: [(&str, RoleId); 5] = [
+    ("startup-valkyrie-01", RoleId::Valkyrie),
+    ("startup-valkyrie-02", RoleId::Valkyrie),
+    ("startup-wizard-01", RoleId::Wizard),
+    ("startup-wizard-02", RoleId::Wizard),
+    ("startup-wizard-03", RoleId::Wizard),
+];
+
+// C: u_init.c u_init_inventory_attrs
+// C: u_init.c ini_inv (the kit's numbers start where the level's end: F26)
+#[test]
+fn the_kit_is_made_as_c_makes_it() {
+    for (name, role) in STARTUPS {
+        let (w, t, left) = replay_kit(name, role);
+        check_pack(&w, &t);
+        // What is left is C's vary_init_attr, which the engine has not: six
+        // draws, and one more for each attribute that varies.
+        let vary = |d: &&Draw| d.site.starts_with("vary_init_attr ");
+        assert_eq!(left.iter().filter(vary).count(), left.len(), "{left:?}");
+        let varied = left.iter().filter(|d| d.args == [7]).count();
+        assert_eq!(left.len(), 6 + varied, "{name}");
+        if varied == 0 {
+            let attrs: Vec<i32> = (0..6).map(|i| w.hero_attr(i)).collect();
+            let mut c = hero(1, role, RaceId::Human);
+            oracle::hero_from_header(&mut c, &t);
+            let c: Vec<i32> = (0..6).map(|i| c.hero_attr(i)).collect();
+            assert_eq!(attrs, c, "{name}");
+        }
+        let steps = oracle::steps(&t);
+        let after = steps.iter().find(|s| s.0 == "u_init_skills_discoveries");
+        assert_eq!(u64::from(w.ident), after.expect("the next step").1);
+    }
+}
+
+// C: mkobj.c mksobj_init (food: !rn2(6) makes two)
+// C: u_init.c ini_inv (F25)
+#[test]
+fn valkyrie_with_two_food_rations() {
+    let (w, _, _) = replay_kit("startup-valkyrie-02", RoleId::Valkyrie);
+    let (_, food) = find(&w, K::FOOD_RATION).expect("food ration");
+    assert_eq!((food.quantity, food.weight), (2, 40));
+    let (w, _, _) = replay_kit("startup-valkyrie-01", RoleId::Valkyrie);
+    let (_, food) = find(&w, K::FOOD_RATION).expect("food ration");
+    assert_eq!((food.quantity, food.weight), (1, 20));
+}
+
+// C: mklev.c fill_ordinary_room (mkobj_at(RANDOM_CLASS, x, y, TRUE))
+#[test]
+fn room_loot_goes_through_mkobj() {
+    let (mut made, mut boxes) = (0, 0);
+    for seed in 0..60 {
+        let mut w = SimulationWorld::new_with_seed(seed);
+        for _ in 0..4 {
+            let before = w.ident;
+            let hero = &mut w.arena.actors[w.player_id];
+            (hero.hp, hero.coord) = (5000, w.level.stairs_down);
+            w.step_player_action(ActionAst::Descend);
+            for (id, item) in w.arena.items.iter() {
+                if !matches!(item.location, ItemLocation::Floor(_)) {
+                    continue;
+                }
+                // a number of its own, and no one has seen it
+                let o = &item.obj;
+                assert!((before..w.ident).contains(&o.o_id), "{item:?}");
+                assert!(!o.bknown && !o.rknown && !o.lknown, "{item:?}");
+                made += 1;
+                for inside in objects::contents(&w, id) {
+                    // the box is numbered before what is in it
+                    assert!(w.arena.items[inside].obj.o_id > o.o_id);
+                    boxes += 1;
+                }
+            }
+            let numbers = w.arena.items.values().map(|i| i.obj.o_id);
+            let mut numbers: Vec<u32> = numbers.filter(|&n| n >= before).collect();
+            let count = numbers.len();
+            numbers.sort_unstable();
+            numbers.dedup();
+            assert_eq!(numbers.len(), count, "no number twice");
+        }
+    }
+    assert!(made > 200 && boxes > 0, "{made} objects, {boxes} in boxes");
 }

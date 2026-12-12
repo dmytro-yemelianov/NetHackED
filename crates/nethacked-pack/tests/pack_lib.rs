@@ -964,7 +964,9 @@ initialization = {{ kind = "tool", charges = "camera" }}
             (def.cost, def.damage_small, def.damage_large),
             (73, (2, 7), (3, 8))
         );
-        assert!((30..=99).contains(&item.enchantment));
+        // a pack's own item has its class's defaults: mkobj does not read the
+        // pack key `initialization`, which goes away (M4 owner answer 5)
+        assert_eq!(item.enchantment, 0);
     }
     assert_eq!(
         serde_json::from_str::<serde_json::Value>(&world.to_save_json().unwrap()).unwrap(),

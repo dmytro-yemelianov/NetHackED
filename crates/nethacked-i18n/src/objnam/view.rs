@@ -122,7 +122,17 @@ pub struct Damageable {
 impl Damageable {
     /// C `is_damageable`: something can damage it.
     pub fn any(self) -> bool {
-        self.rustprone || self.flammable || self.rottable || self.corrodeable || self.crackable
+        self.first() || self.second()
+    }
+
+    /// C `is_flammable || is_rustprone || is_crackable`: what `oeroded` counts.
+    pub fn first(self) -> bool {
+        self.flammable || self.rustprone || self.crackable
+    }
+
+    /// C `is_rottable || is_corrodeable`: what `oeroded2` counts.
+    pub fn second(self) -> bool {
+        self.rottable || self.corrodeable
     }
 }
 

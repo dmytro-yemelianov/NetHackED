@@ -10,12 +10,16 @@ use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile, WornMask, 
 use nethacked_types::{Locale, RingHand};
 
 fn hero(role: RoleId) -> SimulationWorld {
+    hero_of(11, role)
+}
+
+fn hero_of(seed: u64, role: RoleId) -> SimulationWorld {
     let config = CharacterConfig {
         role,
         race: RaceId::Human,
         ..CharacterConfig::default()
     };
-    SimulationWorld::new_with_character(11, config)
+    SimulationWorld::new_with_character(seed, config)
 }
 
 fn ac(w: &SimulationWorld) -> i32 {
@@ -143,6 +147,7 @@ fn ring_protection_ac_replays_the_trace() {
     // A new Valkyrie (C kit: +1 spear, +0 dagger, +3 small shield) puts on
     // an uncursed +2 ring of protection: ^X shows AC 6, then 4, "a small
     // defense bonus (+2)" and MC 1 ("You are warded.", insight.c:1800).
+    // Her kit has the lamp, as C had it: the ring is her `f`.
     let t = oracle::load("ring-protection-ac");
     let config = CharacterConfig {
         role: RoleId::Valkyrie,

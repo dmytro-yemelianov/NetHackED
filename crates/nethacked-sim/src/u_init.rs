@@ -2,29 +2,23 @@
 //! optional extras, the race's extras and the starting gold, then what the
 //! hero wears, wields, readies and knows from it.
 //!
-//! Not here yet: identification (`knows_object`, `knows_class`,
-//! `discover_object` and the `known` bits) is M4's; the alternate weapon
-//! (`setuswapwep`) has no slot until S2, so that item stays carried; C's
-//! two-hander tests (`bimanual`) need `oc_bimanual`, which the tables lack, and
-//! decide nothing for a C kit (every kit lists its weapons before its shield,
-//! and no kit with a shield has a two-hander).
+//! Every object is C's `mksobj` or `mkobj` (`mkobj.rs`). Not here yet: what
+//! the hero knows of types (`knows_object`, `knows_class`, `discover_object`)
+//! is `knows.rs`, I2's.
 
 mod knows;
 
-use std::sync::Arc;
-
-use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{ac::ArmorSlot, SpellKind};
-use nethacked_data::generation::ObjectTable;
-use nethacked_data::item_init::ItemInitProfile;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::u_init as kits;
 use nethacked_data::{
-    item_skill_id, race_kit_substitute, role_kits, role_skill_max, ItemDef, ItemKindId as K,
-    KitItem, Prop, RaceId, RoleId, SkillLevel, WornMask,
+    item_skill_id, objclass_of, race_kit_substitute, role_kits, role_skill_max, ItemDef,
+    ItemKindId as K, KitItem, Prop, RaceId, RoleId, SkillLevel, WornMask,
 };
 use nethacked_types::{Alignment, Buc, ItemClass};
 
+use crate::actions::equipment::resolve_item_def;
 use crate::weapon::{is_ammo, is_missile};
 use crate::world::SimulationWorld;
 use crate::worn::armor_mask;
@@ -103,6 +97,25 @@ impl SimulationWorld {
         }
     }
 
+    /// C `u_init_inventory_attrs` whole, for the replay of a new game: an
+    /// empty pack, the kit and the gold, then `init_attr`. World creation
+    /// draws the hit points and the power in between, where C draws them
+    /// before the level. Not modelled: `vary_init_attr` and
+    /// `u_init_carry_attr_boost`.
+    // C: u_init.c u_init_inventory_attrs
+    #[cfg(feature = "oracle")]
+    pub fn u_init_inventory_attrs(&mut self) {
+        // from the last, so that the arena gives the new pack the slots in order
+        let pack = self.arena.items_carried_by(self.player_id);
+        for id in pack.into_iter().rev() {
+            self.arena.destroy_item(id); // C: useupall
+        }
+        self.worn = Default::default();
+        self.player_gold = 0;
+        self.u_init_inventory();
+        self.init_hero_attributes();
+    }
+
     /// The role's kit and its optional extras, in C's draw order.
     // C: u_init.c u_init_role
     fn u_init_role(&mut self, role: RoleId) {
@@ -175,6 +188,7 @@ impl SimulationWorld {
         self.ini_inv_with(kit, &mut NoCreate::default());
     }
 
+    /// Not modelled: the pauper's and the nudist's conducts (M6).
     // C: u_init.c ini_inv
     fn ini_inv_with(&mut self, kit: &[KitItem], nc: &mut NoCreate) {
         let mut got_sp1 = false;
@@ -182,26 +196,27 @@ impl SimulationWorld {
             let mut quan = self.trquan(trop);
             while quan > 0 {
                 quan -= 1;
+                let id = match trop.trotyp {
+                    // a ruleset without the type gives nothing for it
+                    Some(otyp) if self.ruleset.item_by_id(otyp).is_none() => continue,
+                    Some(otyp) => self.mksobj(otyp, true, false),
+                    None => self.ini_inv_mkobj(trop.trclass, got_sp1, nc),
+                };
                 if trop.trclass == ItemClass::Coin {
                     // C: the coins' quantity is u.umoney0; the engine counts gold.
+                    self.arena.destroy_item(id);
                     self.player_gold = self.player_gold.saturating_add(self.ending.umoney0);
                     continue;
                 }
-                let (otyp, item) = match trop.trotyp {
-                    Some(otyp) => (Some(otyp), self.kit_mksobj(otyp)),
-                    None => self.ini_inv_mkobj(trop.trclass, got_sp1, nc),
-                };
-                let Some(mut item) = item else { continue };
-                let otyp = self.ini_inv_obj_substitution(otyp, &mut item);
-                if self.ini_inv_adjust_obj(trop, otyp, &mut item) {
+                self.ini_inv_obj_substitution(id);
+                if self.ini_inv_adjust_obj(trop, id) {
                     quan = 0;
                 }
-                let level1 = |d: &ItemDef| spell_level(d) == 1;
-                let def = self.ruleset.item(&item.name);
-                if item.class == ItemClass::Spellbook && def.is_some_and(level1) {
-                    got_sp1 = true;
-                }
-                self.kit_addinv(item);
+                let id = self.kit_addinv(id);
+                // C: first spellbook should be level 1 - did we get it?
+                let item = &self.arena.items[id];
+                let level = resolve_item_def(item, &self.ruleset).map(spell_level);
+                got_sp1 |= item.class == ItemClass::Spellbook && level == Some(1);
             }
         }
     }
@@ -216,22 +231,11 @@ impl SimulationWorld {
         u32::from(trop.trquan_min) + self.rn2(span)
     }
 
-    /// C `mksobj(otyp, TRUE, FALSE)` through the engine's object generator.
-    fn kit_mksobj(&mut self, otyp: K) -> Option<ItemRecord> {
-        let rules = Arc::clone(&self.ruleset);
-        let loc = ItemLocation::CarriedBy(self.player_id);
-        rules.create_random_item_supported_fields(otyp, loc, 1, |n| self.rn2(n))
-    }
-
     /// A class-only entry's object, and the kinds it bars from later entries.
     // C: u_init.c ini_inv
-    fn ini_inv_mkobj(
-        &mut self,
-        class: ItemClass,
-        got_sp1: bool,
-        nc: &mut NoCreate,
-    ) -> (Option<K>, Option<ItemRecord>) {
-        let (otyp, item) = self.ini_inv_mkobj_filter(class, got_sp1, nc);
+    fn ini_inv_mkobj(&mut self, class: ItemClass, got_sp1: bool, nc: &mut NoCreate) -> ItemId {
+        let id = self.ini_inv_mkobj_filter(class, got_sp1, nc);
+        let otyp = self.otyp(id);
         match otyp {
             Some(K::WAN_POLYMORPH | K::RIN_POLYMORPH | K::POT_POLYMORPH) => {
                 nc[0] = Some(K::RIN_POLYMORPH_CONTROL);
@@ -244,50 +248,43 @@ impl SimulationWorld {
             _ => {}
         }
         // C: don't have 2 of the same ring or spellbook
-        let class = item.as_ref().map(|i| i.class);
-        if matches!(class, Some(ItemClass::Ring | ItemClass::Spellbook)) {
+        let class = self.arena.items[id].class;
+        if matches!(class, ItemClass::Ring | ItemClass::Spellbook) {
             nc[3] = otyp;
         }
-        (otyp, item)
+        id
     }
 
-    /// A random object of `class` through the engine's generator (C `mkobj`),
-    /// remade while C refuses it; a pancake after 1000 refusals.
+    /// A random object of `class`, remade while C refuses it; a pancake after
+    /// 1000 refusals, or if a pack turned the class off.
     // C: u_init.c ini_inv_mkobj_filter
-    fn ini_inv_mkobj_filter(
-        &mut self,
-        class: ItemClass,
-        got_sp1: bool,
-        nc: &NoCreate,
-    ) -> (Option<K>, Option<ItemRecord>) {
-        let rules = Arc::clone(&self.ruleset);
-        let loc = ItemLocation::CarriedBy(self.player_id);
+    fn ini_inv_mkobj_filter(&mut self, class: ItemClass, got_sp1: bool, nc: &NoCreate) -> ItemId {
+        let place = self.birthplace();
         for _ in 0..=1000 {
-            let Some(def) =
-                rules.room_item_definition(Some(class), ObjectTable::Dungeon, |n| self.rn2(n))
-            else {
+            let Some(id) = self.mkobj_in(Some(class), false, place) else {
                 break;
             };
-            let item =
-                rules.create_random_item_supported_fields_by_name(&def.name, loc.clone(), 1, |n| {
-                    self.rn2(n)
-                });
-            if !self.ini_inv_refuses(def, got_sp1, nc) {
-                return (def.id, item);
+            if !self.ini_inv_refuses(id, got_sp1, nc) {
+                return id;
             }
+            self.dealloc_obj(id);
         }
-        (Some(K::PANCAKE), self.kit_mksobj(K::PANCAKE))
+        self.mksobj(K::PANCAKE, true, false)
     }
 
     /// C `ini_inv_mkobj_filter`'s test: too powerful, useless, or a spell
     /// the hero should not start with.
-    fn ini_inv_refuses(&self, def: &ItemDef, got_sp1: bool, nc: &NoCreate) -> bool {
-        let Some(otyp) = def.id else {
+    // C: u_init.c ini_inv_mkobj_filter
+    fn ini_inv_refuses(&self, id: ItemId, got_sp1: bool, nc: &NoCreate) -> bool {
+        let item = &self.arena.items[id];
+        let book = item.class == ItemClass::Spellbook;
+        let Some((otyp, def)) =
+            resolve_item_def(item, &self.ruleset).and_then(|d| d.id.map(|o| (o, d)))
+        else {
             // A pack's own spellbook has no school: C's P_NONE is restricted.
-            return def.class == ItemClass::Spellbook;
+            return book;
         };
         let role = self.role_id;
-        let book = def.class == ItemClass::Spellbook;
         let max_level = if got_sp1 { 3 } else { 1 };
         nc.contains(&Some(otyp))
             || matches!(
@@ -320,113 +317,80 @@ impl SimulationWorld {
         }
     }
 
-    /// The race's object in place of the kit's (C `inv_subs[]`).
+    /// The race's object in place of the kit's (C `inv_subs[]`): only the
+    /// type changes.
     // C: u_init.c ini_inv_obj_substitution
-    fn ini_inv_obj_substitution(&self, otyp: Option<K>, item: &mut ItemRecord) -> Option<K> {
-        let Some(subs) = otyp.and_then(|o| race_kit_substitute(self.hero_race, o)) else {
-            return otyp;
-        };
-        let Some(mut obj) =
-            self.ruleset
-                .create_item_record_by_id(subs, item.location.clone(), item.buc)
-        else {
-            return otyp;
-        };
-        // C changes only obj->otyp: the made object keeps its other fields.
-        obj.enchantment = item.enchantment;
-        obj.quantity = item.quantity;
-        obj.poisoned = item.poisoned;
-        obj.erosion = item.erosion;
-        *item = obj;
-        Some(subs)
+    fn ini_inv_obj_substitution(&mut self, id: ItemId) {
+        let otyp = self.otyp(id);
+        if let Some(subs) = otyp.and_then(|o| race_kit_substitute(self.hero_race, o)) {
+            self.set_otyp(id, subs);
+        }
     }
 
-    /// Fixes a kit object's quantity, enchantment and blessing; `true` ends
-    /// the entry (a weapon or tool is one stack of `trquan`).
+    /// What the hero knows of a kit object, its quantity, enchantment and
+    /// blessing; `true` ends the entry (a weapon or tool is one stack of
+    /// `trquan`).
     // C: u_init.c ini_inv_adjust_obj
-    fn ini_inv_adjust_obj(
-        &mut self,
-        trop: &KitItem,
-        otyp: Option<K>,
-        item: &mut ItemRecord,
-    ) -> bool {
-        let mut stop = false;
+    fn ini_inv_adjust_obj(&mut self, trop: &KitItem, id: ItemId) -> bool {
+        let otyp = self.otyp(id);
+        let chaotic = self.hero_alignment() == Alignment::Chaotic;
+        let item = &mut self.arena.items[id];
+        // C sets `known` where the type uses it; mksobj set it elsewhere.
+        item.obj.known = true;
+        (item.obj.dknown, item.obj.bknown, item.obj.rknown) = (true, true, true);
         if item.is_container || otyp == Some(K::STATUE) {
-            item.trapped = false;
-            item.trap_known = false;
+            (item.obj.cknown, item.obj.lknown) = (true, true);
+            (item.trapped, item.trap_known) = (false, false);
         }
         if item.buc == Buc::Cursed {
             item.buc = Buc::Uncursed;
         }
-        if item.poisoned && self.hero_alignment() != Alignment::Chaotic {
-            item.poisoned = false;
-        }
-        if matches!(item.class, ItemClass::Weapon | ItemClass::Tool) {
-            item.quantity = self.trquan(trop);
-            stop = true;
-        } else if item.class == ItemClass::Gem && is_graystone(otyp) && otyp != Some(K::FLINT) {
+        item.poisoned &= chaotic;
+        let stop = matches!(item.class, ItemClass::Weapon | ItemClass::Tool);
+        if stop {
+            self.arena.items[id].quantity = self.trquan(trop);
+        } else if is_graystone(otyp) && otyp != Some(K::FLINT) {
             item.quantity = 1;
         }
-        let def = self.ruleset.item(&item.name);
-        let charged_ring = def.is_some_and(|d| {
-            matches!(
-                d.initialization,
-                ItemInitProfile::Ring { charged: true, .. }
-            )
-        });
-        if trop.trspe != KitItem::UNDEF_SPE {
-            item.enchantment = trop.trspe;
-            if trop.trotyp == Some(K::MAGIC_MARKER) && item.enchantment < 96 {
-                item.enchantment += self.rn2(4) as i8;
-            }
-        } else if charged_ring && item.enchantment <= 0 {
-            // C: don't start with +0 or negative rings
-            item.enchantment = self.rne(3) as i8;
-        }
+        self.ini_inv_adjust_spe(trop, id);
         if trop.trbless != KitItem::UNDEF_BLESS {
-            item.buc = if trop.trbless == 1 {
-                Buc::Blessed
-            } else {
-                Buc::Uncursed
-            };
+            let blessed = trop.trbless == 1;
+            self.arena.items[id].buc = if blessed { Buc::Blessed } else { Buc::Uncursed };
         }
-        let unit = self
-            .ruleset
-            .item(&item.name)
-            .map_or(item.weight, |d| d.weight);
-        item.weight = unit.saturating_mul(item.quantity);
+        self.set_own_weight(id);
         stop
     }
 
-    /// C `addinv` for a kit object: it joins a carried stack it merges with
-    /// (C `mergable`: same kind, BUC, enchantment and poison). C's `oc_merge`
-    /// holds for every food, potion, scroll and gem a kit makes, and for no
-    /// other class a kit repeats.
-    fn kit_addinv(&mut self, item: ItemRecord) -> ItemId {
-        let merges = matches!(
-            item.class,
-            ItemClass::Food | ItemClass::Potion | ItemClass::Scroll | ItemClass::Gem
-        );
-        let same = |s: &ItemRecord| {
-            s.definition == item.definition
-                && s.name == item.name
-                && s.buc == item.buc
-                && s.enchantment == item.enchantment
-                && s.poisoned == item.poisoned
-                && s.erosion == item.erosion
-        };
-        let carried = self.arena.items_carried_by(self.player_id);
-        let stack = carried
-            .into_iter()
-            .find(|&id| merges && self.arena.items.get(id).is_some_and(same));
-        match stack.and_then(|id| self.arena.items.get_mut(id).map(|s| (id, s))) {
-            Some((id, s)) => {
-                s.quantity += item.quantity;
-                s.weight += item.weight;
-                id
+    /// The entry's enchantment, or a positive one for a random charged ring.
+    // C: u_init.c ini_inv_adjust_obj
+    fn ini_inv_adjust_spe(&mut self, trop: &KitItem, id: ItemId) {
+        let item = &self.arena.items[id];
+        let charged = self.otyp(id).is_some_and(|o| objclass_of(o).charged);
+        let charged_ring = item.class == ItemClass::Ring && charged;
+        let mut spe = item.enchantment;
+        if trop.trspe != KitItem::UNDEF_SPE {
+            spe = trop.trspe;
+            if trop.trotyp == Some(K::MAGIC_MARKER) && spe < 96 {
+                spe += self.rn2(4) as i8;
             }
-            None => self.arena.spawn_item(item),
+        } else if charged_ring && spe <= 0 {
+            // C: don't start with +0 or negative rings
+            spe = self.rne(3) as i8;
         }
+        self.arena.items[id].enchantment = spe;
+    }
+
+    /// C `addinv` for a kit object: it joins a carried stack it merges with,
+    /// or is carried itself; returns what holds it.
+    // C: invent.c addinv_core0
+    fn kit_addinv(&mut self, id: ItemId) -> ItemId {
+        for otmp in self.arena.items_carried_by(self.player_id) {
+            if self.merge_new(otmp, id) {
+                return otmp;
+            }
+        }
+        self.arena.items[id].location = ItemLocation::CarriedBy(self.player_id);
+        id
     }
 
     /// Wears, wields, readies or learns from a starting item.

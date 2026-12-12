@@ -1,7 +1,7 @@
 //! The plain view of an object, its type and the hero (N1): what C's naming
 //! functions read, collected for `nethacked_i18n::objnam` to render.
 
-use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
+use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::object_tables::JAPANESE_ITEMS;
 use nethacked_data::{
@@ -75,7 +75,7 @@ impl SimulationWorld {
             historic: typ.kind == ObjKind::Statue && self.sees_historic(item),
             owt: item.weight,
             oc_weight: def.map_or(item.weight, |d| d.weight),
-            damageable: self.damageable(item, otyp),
+            damageable: self.damageable(item.class, otyp),
             weptool: is_weptool(item.class, skill),
             oeroded: item.erosion,
             oeroded2: o.oeroded2,
@@ -245,21 +245,14 @@ impl SimulationWorld {
         Some(self.ruleset.item_by_id(kind)?.name.clone())
     }
 
-    /// C `obj->corpsenm`: a corpse's species, or that of an egg, tin, statue
-    /// or figurine.
-    pub(crate) fn corpsenm(&self, item: &ItemRecord) -> Option<&MonsterDef> {
-        match item.obj.corpsenm.as_ref() {
-            Some(CorpseSpecies::Vanilla(c)) => self.ruleset.monster_by_id(Pm::from_c_name(c)?),
-            Some(CorpseSpecies::Custom(name)) => self.ruleset.monster(name),
-            Some(CorpseSpecies::Unspecified) => None,
-            None => self.corpse_def(item),
-        }
-    }
-
     /// What the names of corpses, statues, figurines, tins and eggs read of
     /// the monster. A monster of a rule pack has its one name.
     fn mon_view(&self, item: &ItemRecord, kind: ObjKind) -> Option<MonView> {
-        let m = self.corpsenm(item)?;
+        let of = |m: usize| &self.ruleset.monsters[m];
+        let m = self
+            .corpsenm_of(item)
+            .map(of)
+            .or_else(|| self.corpse_def(item))?;
         Some(MonView {
             name: match m.id {
                 Some(id) => obj_pmname(kind, item.enchantment, id).to_string(),
@@ -300,8 +293,13 @@ impl SimulationWorld {
 
     /// C `is_rustprone`, `is_crackable`, `is_corrodeable`, `is_flammable` and
     /// `is_rottable` of an object.
-    // C: objclass.h is_damageable, mkobj.c is_flammable, is_rottable
-    fn damageable(&self, item: &ItemRecord, otyp: Option<K>) -> Damageable {
+    /// A pack's item has no material: nothing damages it.
+    // C: mkobj.c is_flammable
+    // C: mkobj.c is_rottable
+    // C: objclass.h is_rustprone
+    // C: objclass.h is_crackable
+    // C: objclass.h is_corrodeable
+    pub(crate) fn damageable(&self, class: ItemClass, otyp: Option<K>) -> Damageable {
         use Material as M;
         let Some(otyp) = otyp else {
             return Damageable::default();
@@ -318,7 +316,7 @@ impl SimulationWorld {
             corrodeable: matches!(omat, M::Copper | M::Iron),
             flammable: !fireproof && (organic || omat == M::Plastic),
             rottable: organic || omat == M::DragonHide,
-            crackable: omat == M::Glass && item.class == ItemClass::Armor,
+            crackable: omat == M::Glass && class == ItemClass::Armor,
         }
     }
 
@@ -349,7 +347,7 @@ impl SimulationWorld {
                 item.class,
                 ItemClass::Armor | ItemClass::Weapon | ItemClass::Ball
             );
-        !o.rknown && erodes && self.damageable(item, otyp).any()
+        !o.rknown && erodes && self.damageable(item.class, otyp).any()
     }
 }
 

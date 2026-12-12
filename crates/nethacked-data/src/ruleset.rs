@@ -644,7 +644,7 @@ impl Ruleset {
     pub fn original_monster_for_role(&self, id: RoleId) -> Option<&MonsterDef> {
         match &self.role(id)?.original_monster {
             Some(species) => self.monster_for_species(species),
-            None => self.monster_by_id(original_role_monster(id)),
+            None => self.monster_by_id(role_monster(id)),
         }
     }
 
@@ -1072,7 +1072,7 @@ fn build_vanilla_ruleset() -> Ruleset {
             RoleDef {
                 id: role.id,
                 original_monster: Some(ActorSpecies::Vanilla(
-                    original_role_monster(role.id).c_name().to_owned(),
+                    role_monster(role.id).c_name().to_owned(),
                 )),
                 name: role.name.to_string(),
                 base_hp: role.base_hp,
@@ -1171,8 +1171,8 @@ pub const ENGINE_REQUIRED_ITEMS: &[&str] = &[
     "The Orb of Detection",
 ];
 
-/// Released role.c mnum, u_init.c:991; these are canonical identifiers.
-fn original_role_monster(role: RoleId) -> MonsterSpeciesId {
+// C: role.c roles (urole.mnum: the monster that stands for a hero of the role)
+pub fn role_monster(role: RoleId) -> MonsterSpeciesId {
     use MonsterSpeciesId as M;
     match role {
         RoleId::Archaeologist => M::ARCHEOLOGIST,

@@ -205,8 +205,11 @@ fn left(w: &SimulationWorld, name: &str) -> u32 {
 fn drinking_one_of_a_stack_leaves_the_rest() {
     // C potion.c dodrink -> useup: quan--
     let mut w = hero(RoleId::Healer);
+    // u_init.c Healer[]: four potions, each with its own BUC (UNDEF_BLESS),
+    // so they may be two stacks
+    assert_eq!(left(&w, "potion of healing"), 4);
     let (id, quan) = stack(&w, "potion of healing");
-    assert_eq!(quan, 4);
+    assert!(quan > 1);
     w.step_player_action(ActionAst::Quaff(index(&w, id)));
     assert_eq!(left(&w, "potion of healing"), 3);
 }
@@ -241,8 +244,10 @@ fn enchanted_gauntlets_of_dexterity_raise_dex() {
     let base = w.acurr(Attr::Dex);
     w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
     w.step_player_action(ActionAst::Read(index(&w, scroll)));
-    assert_eq!(w.arena.items[gloves].enchantment, 1);
-    assert_eq!(w.progress.abon[Attr::Dex.index()], 1);
+    // C: s = rnd((4 - 0) / 2) for an uncursed scroll and +0 magic gloves
+    let spe = w.arena.items[gloves].enchantment;
+    assert!((1..=2).contains(&spe));
+    assert_eq!(w.progress.abon[Attr::Dex.index()], i32::from(spe));
     w.step_player_action(ActionAst::TakeOff(index(&w, gloves)));
     assert_eq!(w.progress.abon[Attr::Dex.index()], 0);
     assert_eq!(w.acurr(Attr::Dex), base);
