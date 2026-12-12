@@ -16,6 +16,7 @@ mod religion;
 mod status;
 mod weapon_prompts;
 mod weapons;
+mod wish;
 mod worn_menus;
 
 pub use discoveries::{ArmorGlow, RechargeGlow, Unreadable};

@@ -863,25 +863,28 @@ pub(super) fn zap(
     world.newexplevel(&mut events);
     // C xkilled -> newexplevel, once per zap.
     if let Some(wand) = survivor {
+        if shown.contains(&Disclosure::Wishing) {
+            world.zap_wishing(wand, &mut events);
+            return events;
+        }
         world.zap_discloses(wand, &shown);
+        turn_to_dust(world, wand, &mut events);
     }
-    // zap.c:2677-2679 `if (obj && obj->spe < 0)`:
-    // only a surviving negative-charge wand reaches the accepted LIFE finalizer, which emits
-    // the dust line itself. The filter keeps nonnegative survivors (including definition-less
-    // ones the finalizer would refuse before its sign check, world.rs:1001-1003) away from it.
-    let survivor = survivor.filter(|&id| {
-        world
-            .arena
-            .items
-            .get(id)
-            .is_some_and(|object| object.enchantment < 0)
-    });
-    if world.finalize_wand_lifetime(survivor, &mut events).is_err() {
+    events
+}
+
+/// zap.c:2677-2679 `if (obj && obj->spe < 0)`: only a surviving negative-charge
+/// wand reaches the accepted LIFE finalizer, which emits the dust line itself.
+/// The test keeps the others (including definition-less ones the finalizer
+/// would refuse before its sign check, world.rs:1001-1003) away from it.
+pub(super) fn turn_to_dust(world: &mut SimulationWorld, wand: ItemId, events: &mut Vec<GameEvent>) {
+    let object = world.arena.items.get(wand);
+    let spent = object.is_some_and(|object| object.enchantment < 0);
+    if spent && world.finalize_wand_lifetime(Some(wand), events).is_err() {
         events.push(GameEvent::LogMessage {
             text: "The wand cannot be retired: its accounting is inconsistent.".into(),
         });
     }
-    events
 }
 
 pub(crate) fn spawn_random_at(

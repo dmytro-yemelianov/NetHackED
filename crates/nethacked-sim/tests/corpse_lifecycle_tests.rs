@@ -156,7 +156,11 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
         let mut expected_rng = w.rng.clone();
         let t0 = w.scheduler.turn;
         let mut trace = Vec::new();
-        if mode == "death" {
+        if mode == "wish" {
+            // zapnodir's Luck and the one type of that name
+            [5, 51].map(|n| draw(&mut expected_rng, &mut trace, n));
+        }
+        if mode == "wish" || mode == "death" {
             draw(&mut expected_rng, &mut trace, 2); // mksobj's next_ident, before init
         }
         draw(&mut expected_rng, &mut trace, 1); // initial owned Jackal selection
@@ -168,6 +172,10 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
             18,
             if mode == "generated" { 25 } else { 10 },
         );
+        if mode == "wish" {
+            // readobjnam's count, and the gods take notice
+            [6, 100].map(|n| draw(&mut expected_rng, &mut trace, n));
+        }
         if mode == "death" {
             let mut actor = w
                 .ruleset

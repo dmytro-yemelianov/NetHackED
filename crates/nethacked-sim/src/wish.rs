@@ -13,8 +13,11 @@ mod make;
 mod names;
 mod parse;
 mod prefix;
+mod state;
 mod text;
 
+pub use make::Wished;
+pub(crate) use text::mungspaces;
 pub use text::Buf;
 
 /// What a wish's text came to.

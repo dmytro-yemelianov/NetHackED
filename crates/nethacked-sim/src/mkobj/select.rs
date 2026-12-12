@@ -101,7 +101,12 @@ impl SimulationWorld {
     }
 
     /// `mksobj(i, TRUE, artif)` of a row: a C type's, or a pack's own item's.
-    fn mksobj_at_index(&mut self, idx: ObjIdx, artif: bool, place: Birthplace) -> ItemId {
+    pub(crate) fn mksobj_at_index(
+        &mut self,
+        idx: ObjIdx,
+        artif: bool,
+        place: Birthplace,
+    ) -> ItemId {
         if let Some(kind) = idx.kind() {
             return self.mksobj_in(kind, true, artif, place);
         }

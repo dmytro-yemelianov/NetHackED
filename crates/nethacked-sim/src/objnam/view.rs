@@ -274,7 +274,7 @@ impl SimulationWorld {
     /// C `is_poisonable(otmp)` (obj.h:264): ammunition and missiles up to the
     /// shuriken, and a permanently poisoned artifact.
     // C: obj.h is_poisonable
-    fn is_poisonable(&self, item: &ItemRecord, skill: Option<(Skill, bool)>) -> bool {
+    pub(crate) fn is_poisonable(&self, item: &ItemRecord, skill: Option<(Skill, bool)>) -> bool {
         let thrown =
             matches!(skill, Some((s, true)) if (Skill::Bow..=Skill::Shuriken).contains(&s));
         let id = item.artifact_id.as_deref();

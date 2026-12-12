@@ -39,6 +39,33 @@ fn not_yet(s: &AgentSession) -> String {
     Messages::not_yet(s.world().locale).into()
 }
 
+/// The engine took the answer to a `kind` question: the dagger is lifted, or
+/// left without a line (K2), and a wish is granted (Q2); "identify" says that
+/// it cannot be answered yet, and stays.
+fn assert_answered(s: &AgentSession, kind: &str, lines: &[String]) {
+    if kind == "lift" {
+        let w = s.world();
+        let floor = w.arena.items_at_floor(w.hero_coord());
+        let left = floor.iter().any(|id| w.arena.items[*id].name == "dagger");
+        assert_eq!(lines.is_empty(), left, "{lines:?}");
+        assert!(s.pending_question().is_none());
+        return;
+    }
+    if kind == "wish" {
+        assert!(
+            !lines.is_empty() && !lines.contains(&not_yet(s)),
+            "{lines:?}"
+        );
+        assert!(s.pending_question().is_none() && !s.world().conducts.wishless);
+        return;
+    }
+    assert_eq!(lines, [not_yet(s)], "{kind}: the answer reached the engine");
+    assert!(
+        s.pending_question().is_some(),
+        "{kind}: still pending until its card"
+    );
+}
+
 fn done_lines(r: Reply) -> Vec<String> {
     match r {
         Reply::Done { messages, .. } => messages,
@@ -70,21 +97,8 @@ fn each_kind_is_asked_as_its_prompt_and_answered_through_the_engine() {
         };
         let before = s.world().scheduler.turn;
         let lines = done_lines(s.command(Command::Answer, &[answer]));
-        if *kind == "lift" {
-            assert!(lines.iter().any(|l| l.contains("dagger")), "{lines:?}");
-            assert!(s.pending_question().is_none(), "the dagger is lifted");
-            continue;
-        }
-        assert_eq!(
-            lines,
-            vec![not_yet(&s)],
-            "{kind}: the answer reached the engine"
-        );
-        assert_eq!(s.world().scheduler.turn, before);
-        assert!(
-            s.pending_question().is_some(),
-            "{kind}: still pending until its card"
-        );
+        assert_answered(&s, kind, &lines);
+        assert!(s.world().scheduler.turn == before || *kind != "identify");
     }
 }
 
@@ -94,12 +108,7 @@ fn escape_is_quit_for_every_kind() {
     for (kind, text, _) in KINDS {
         let mut s = staged(kind, text);
         let lines = done_lines(s.command(Command::Answer, &[Answer::Cancel]));
-        if *kind == "lift" {
-            // C lift_object: 'q' stops without a line
-            assert!(lines.is_empty() && s.pending_question().is_none());
-            continue;
-        }
-        assert_eq!(lines, vec![not_yet(&s)], "{kind}");
+        assert_answered(&s, kind, &lines);
     }
     use nethacked_agent::question_reply_for_test as reply;
     use nethacked_core::Reply as R;
@@ -167,9 +176,8 @@ fn mcp_carries_each_kind_and_takes_its_answer() {
             QuestionKind::Menu => "1:0 0",
         };
         let obs = mcp(&mut s, json!({"action": "answer", "text": answer}));
-        if *kind == "lift" {
-            assert!(obs["question"].is_null(), "the answer lifts the dagger");
-            assert!(obs["last_events"].to_string().contains("dagger"));
+        if *kind != "identify" {
+            assert!(obs["question"].is_null(), "{kind}: lifted, granted");
             continue;
         }
         assert_eq!(

@@ -32,6 +32,19 @@ pub struct QuestionRow {
     pub text: String,
 }
 
+/// What gave the hero a wish: where C's `makewish` returns to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WishGiver {
+    /// Nothing is left to do.
+    #[default]
+    Other,
+    /// A zapped wand (zap.c `zapnodir`, `dozap`): it is learned, and dust if
+    /// this was its last charge.
+    Wand(ItemId),
+    /// The djinni of a rubbed lamp (apply.c `dorub`): the magic lamp is known.
+    Lamp,
+}
+
 /// What C's loop still needs after an answer comes in.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PendingQuestion {
@@ -52,8 +65,14 @@ pub enum PendingQuestion {
         rows: Vec<QuestionRow>,
         prompt: String,
     },
-    /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY).
-    Wish { tries: u8, prompt: String },
+    /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY), and what
+    /// the command that gave the wish does after it.
+    Wish {
+        tries: u8,
+        prompt: String,
+        #[serde(default)]
+        giver: WishGiver,
+    },
     /// do_name.c `docall`: name the type of `item`.
     Call { item: ItemId, prompt: String },
 }
@@ -119,22 +138,23 @@ impl SimulationWorld {
         }
     }
 
-    /// The answer to the pending question. The arms of D3, Q2 and D2 say so
-    /// until those cards fill them; the question stays.
+    /// The answer to the pending question. Two arms say they cannot until
+    /// their cards (D3, D2) fill them; the question stays.
     pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
         let not_yet = GameEvent::LogMessage {
             text: nethacked_i18n::Messages::not_yet(self.locale).into(),
         };
         match self.pending {
             None => Vec::new(),
+            Some(PendingQuestion::Wish { .. }) => self.answer_wish(reply),
             Some(PendingQuestion::Lift { .. }) => {
                 let mut events = Vec::new();
                 self.answer_lift(reply, &mut events);
                 events
             }
-            Some(PendingQuestion::Identify { .. })
-            | Some(PendingQuestion::Wish { .. })
-            | Some(PendingQuestion::Call { .. }) => vec![not_yet],
+            Some(PendingQuestion::Identify { .. }) | Some(PendingQuestion::Call { .. }) => {
+                vec![not_yet]
+            }
         }
     }
 }

@@ -202,6 +202,19 @@ const USING: &[Action] = &[
 ];
 
 const HANDLING: &[Action] = &[
+    ("pick up some", |t| {
+        t.on(ActionAst::Drop);
+        t.step(ActionAst::PickUpSome {
+            picks: vec![(0, 0)],
+        });
+    }),
+    ("pick up a heavy load", |t| {
+        t.on(ActionAst::Drop);
+        t.w.progress.attr_base[0] = 3; // C A_STR
+        t.w.arena.items[t.obj].weight = 700;
+        t.step(ActionAst::PickUp);
+        t.step(ActionAst::Answer(nethacked_core::Reply::Yes));
+    }),
     ("adjust", |t| {
         t.step(ActionAst::Adjust {
             from: t.w.inv_letter(t.obj),

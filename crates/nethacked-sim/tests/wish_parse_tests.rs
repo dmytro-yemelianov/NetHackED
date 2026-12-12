@@ -1,30 +1,25 @@
 //! M4 Q1: what a wish asks for (C objnam.c `readobjnam` up to `typfnd`),
-//! against the 56 wishes of the trace `wish-forms` and C's port sheets.
+//! against C's port sheets. `wish_tests.rs` replays the trace `wish-forms`,
+//! these draws included.
 
 use nethacked_data::{objclass, ItemKindId as K, MonGender, MonsterSpeciesId as M, ObjIdx};
 use nethacked_sim::obj_classes::ObjClasses;
-use nethacked_sim::oracle::{self, probe_field, Draw, Trace, TraceEvent};
+use nethacked_sim::oracle::Draw;
 use nethacked_sim::wish::{Parsed, TinContents, WishData};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::ItemClass;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, TestRunner};
 
+#[path = "support/objects.rs"]
+mod objects;
+use objects::show_at;
+
 /// A world whose types have C's names and the looks of objects.h, unshuffled.
 fn world() -> SimulationWorld {
     let mut w = SimulationWorld::new_with_seed(7);
     w.objects = ObjClasses::new(&w.ruleset);
     w
-}
-
-/// Gives the type at `idx` the look `look`, and its own to the type that had it.
-fn show_at(w: &mut SimulationWorld, idx: ObjIdx, look: &str) {
-    let class = objclass(idx).class;
-    let has = |i: &ObjIdx| objclass(*i).class == class && w.oc_descr_at(*i) == Some(look);
-    let other = ObjIdx::all().find(has).expect("a look of the class");
-    let (mine, theirs) = (w.oc_descr_idx_at(idx), w.oc_descr_idx_at(other));
-    w.set_oc_descr_idx_at(idx, theirs);
-    w.set_oc_descr_idx_at(other, mine);
 }
 
 /// A draw C makes, for a tape.
@@ -63,130 +58,6 @@ fn any_class(text: &str) -> ItemClass {
         Parsed::Any(d) => d.oclass.unwrap(),
         other => panic!("{text:?}: {other:?}"),
     }
-}
-
-// Everything the replay of `wish-forms` leaves out, and the card that ends it.
-// Beside these, a dragon's scale mail is still a plain one here (Q2, `check`).
-
-/// Q2 makes the object: every draw from the first of these callers on.
-const MAKES_THE_OBJECT: [&str; 2] = ["next_ident", "mkobj"];
-/// Q2, `makewish`: the answers that are its own.
-const MAKEWISH_ANSWERS: [&str; 1] = ["help"];
-/// Q2, `is_damageable`: the wishes whose proofing C drops.
-const NOT_PROOFED: [&str; 1] = ["elven mithril-coat"];
-/// For good: the draws of the script that dumps the hero are no wish's.
-const DUMP_SCRIPT: &str = "nhlua.c";
-
-/// One wish of the trace: the line, C's draws after it and what came.
-struct Asked {
-    line: String,
-    draws: Vec<Draw>,
-    probe: Option<String>,
-}
-
-fn wishes(t: &Trace) -> Vec<Asked> {
-    let mut asked: Vec<Asked> = Vec::new();
-    let mut wishing = false;
-    for event in &t.events {
-        match event {
-            TraceEvent::Ask(ask) => wishing = ask.starts_with("For what do you wish"),
-            TraceEvent::Cmd(cmd) if wishing && cmd.starts_with("line ") => asked.push(Asked {
-                line: cmd["line ".len()..].into(),
-                draws: Vec::new(),
-                probe: None,
-            }),
-            TraceEvent::Rng(d) if d.file() != DUMP_SCRIPT => {
-                asked.last_mut().unwrap().draws.push(d.clone())
-            }
-            TraceEvent::Probe(p) => asked.last_mut().unwrap().probe = Some(p.clone()),
-            _ => {}
-        }
-    }
-    asked
-}
-
-#[test]
-fn wish_forms_replays() {
-    let t = oracle::load("wish-forms");
-    let mut w = world();
-    show_at(&mut w, K::POT_RESTORE_ABILITY.obj_index(), "pink");
-    show_at(&mut w, K::RIN_SHOCK_RESISTANCE.obj_index(), "ruby");
-    // both labels belonged to no type in C's game
-    let is_free = |i: &ObjIdx| objclass(*i).class == ItemClass::Scroll && i.kind().is_none();
-    let free: Vec<ObjIdx> = ObjIdx::all().filter(is_free).collect();
-    show_at(&mut w, free[0], "ELBIB YLOH");
-    show_at(&mut w, free[1], "FOOBIE BLETCH");
-
-    let asked = wishes(&t);
-    assert_eq!(asked.len(), 56);
-    for a in asked {
-        if MAKEWISH_ANSWERS.contains(&a.line.as_str()) {
-            continue;
-        }
-        let made = |d: &&Draw| !MAKES_THE_OBJECT.iter().any(|f| d.site.starts_with(f));
-        let parsers: Vec<Draw> = a.draws.iter().take_while(made).cloned().collect();
-        w.attach_tape(parsers);
-        let mut parsed = w.parse_wish_text(&a.line, true);
-        if parsed == Parsed::NoMatch && a.probe.is_some() {
-            parsed = w.parse_wish_text("", true); // C gave up after five tries
-        }
-        assert_eq!(w.tape_left(), 0, "{}: C draws Rust did not make", a.line);
-        match (&parsed, a.probe.as_deref()) {
-            (Parsed::Nothing, Some("wish none")) | (Parsed::NoMatch, None) => {}
-            (Parsed::Type(d) | Parsed::Any(d) | Parsed::Gold(d), Some(probe)) => {
-                check(&parsed, d, probe)
-            }
-            other => panic!("{}: {other:?}", a.line),
-        }
-    }
-}
-
-/// The parsed wish against the object it became.
-fn check(parsed: &Parsed, d: &WishData, probe: &str) {
-    let num = |key: &str| probe_field(probe, key).map_or(0, |v| v.parse::<i32>().unwrap());
-    let otyp = ObjIdx::from_c_otyp(num("otyp") as u16).unwrap();
-    let dragon = |m: M| (M::GRAY_DRAGON.0..=M::YELLOW_DRAGON.0).contains(&m.0);
-    match parsed {
-        Parsed::Gold(_) => assert_eq!(otyp, K::GOLD_PIECE.obj_index(), "{probe}"),
-        Parsed::Any(_) => {
-            assert_eq!(Some(objclass(otyp).class), d.oclass, "{probe}");
-            return;
-        }
-        // Q2 turns a dragon's scale mail into dragon scale mail
-        _ if d.mntmp.is_some_and(dragon) => {
-            assert_eq!(d.typ, Some(K::SCALE_MAIL.obj_index()));
-            let nth = d.mntmp.unwrap().0 - M::GRAY_DRAGON.0;
-            let mail = K::GRAY_DRAGON_SCALE_MAIL.obj_index().0;
-            assert_eq!(otyp, ObjIdx(mail + nth), "{probe}");
-        }
-        _ => assert_eq!(d.typ, Some(otyp), "{probe}"),
-    }
-    // a count that came to a stack is the part that was added
-    let quan = match num("merged") {
-        0 => num("quan"),
-        merged => merged,
-    };
-    let cnt = if objclass(otyp).merge { d.cnt } else { 1 };
-    assert_eq!(cnt, quan, "quan of {probe}");
-    if d.spesgn != 0 {
-        assert_eq!(d.spe * d.spesgn, num("spe"), "{probe}");
-    }
-    assert_eq!(d.rechrg, num("recharged"), "{probe}");
-    if d.blessed || d.uncursed || d.iscursed {
-        assert_eq!(i32::from(d.blessed), num("blessed"), "{probe}");
-        assert_eq!(i32::from(d.iscursed), num("cursed"), "{probe}");
-    }
-    assert_eq!(d.eroded, num("oeroded"), "{probe}");
-    assert_eq!(d.eroded2, num("oeroded2"), "{probe}");
-    assert_eq!(i32::from(d.isgreased), num("greased"), "{probe}");
-    if !NOT_PROOFED.contains(&probe_field(probe, "name").unwrap()) {
-        assert_eq!(i32::from(d.erodeproof), num("oerodeproof"), "{probe}");
-    }
-    if let Some(m) = d.mntmp.filter(|&m| !dragon(m)) {
-        assert_eq!(i32::from(m.0), num("corpsenm"), "{probe}");
-    }
-    let spinach = otyp == K::TIN.obj_index() && num("spe") == 1;
-    assert_eq!(d.contents == TinContents::Spinach, spinach, "{probe}");
 }
 
 #[test]

@@ -2,7 +2,7 @@
 
 use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
 use nethacked_core::engraving::EngravingMedium;
-use nethacked_core::WaterType;
+use nethacked_core::{Reply, WaterType};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, Gender, ItemKindId,
@@ -1833,18 +1833,12 @@ fn test_altar_sacrifice_and_divine_crowning() {
     let corpse_idx = carried.iter().position(|&id| id == corpse).unwrap();
 
     let events = sim.step_player_action(ActionAst::Sacrifice(corpse_idx));
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("crowns you their champion and gifts you Excalibur"))));
-    assert!(sim
-        .arena
-        .items_carried_by(sim.player_id)
-        .into_iter()
-        .any(|id| {
-            sim.arena
-                .items
-                .get(id)
-                .map(|i| i.name == "Excalibur")
-                .unwrap_or(false)
-        }));
+    // C bestow_artifact: at_your_feet, dropy
+    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "A long sword named Excalibur appears at your feet!")));
+    let floor = sim.arena.items_at_floor(p_coord);
+    assert!(floor
+        .iter()
+        .any(|id| sim.arena.items[*id].name == "Excalibur"));
 }
 
 #[test]
@@ -1898,7 +1892,6 @@ fn test_altar_holy_water_consecration() {
 #[test]
 fn test_wand_of_wishing_spawns_item() {
     let mut sim = SimulationWorld::new_with_seed(42);
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     let wand_id = sim.arena.spawn_item(ItemRecord {
         definition: None,
@@ -1940,14 +1933,9 @@ fn test_wand_of_wishing_spawns_item() {
     let wand = sim.arena.items.get(wand_id).unwrap();
     assert_eq!(wand.enchantment, 2);
 
-    // Verify item created on floor at player coordinate
-    let spawned = sim.arena.items_at_floor(p_coord).into_iter().find(|&id| {
-        sim.arena
-            .items
-            .get(id)
-            .map(|i| i.name == "silver dragon scale mail")
-            .unwrap_or(false)
-    });
+    // Verify the hero holds it
+    let mut pack = sim.invent().into_iter();
+    let spawned = pack.find(|&id| sim.arena.items[id].name == "silver dragon scale mail");
     assert!(spawned.is_some());
     let item = sim.arena.items.get(spawned.unwrap()).unwrap();
     assert_eq!(item.buc, Buc::Blessed);
@@ -2384,7 +2372,7 @@ fn test_ukrainian_i18n_simulation_logging() {
     ));
     assert!(wish_events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("падає з небес"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("загадати предмет"))));
 }
 
 #[test]
@@ -2700,12 +2688,22 @@ fn test_magic_lamp_rub_djinni_and_wishing() {
         Buc::Blessed,
     ));
 
-    let carried = sim.arena.items_carried_by(sim.player_id);
+    let carried = sim.invent();
     let idx = carried.iter().position(|&id| id == lamp).unwrap();
 
-    // Rub blessed magic lamp -> Djinni wish granted, transforms into oil lamp
-    let events = sim.step_player_action(ActionAst::Rub(idx));
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Djinni") && text.contains("wish"))));
+    // Rub blessed magic lamp until the djinni comes -> wish, transforms into oil lamp
+    sim.arena.items[lamp].enchantment = 1;
+    let says = |events: &[GameEvent], part: &str| {
+        let has =
+            |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text.contains(part));
+        events.iter().any(has)
+    };
+    let mut events = Vec::new();
+    while !says(&events, "djinni") {
+        events = sim.step_player_action(ActionAst::Rub(idx));
+    }
+    assert!(says(&events, "one wish") && says(&events, "You may wish"));
+    sim.step_player_action(ActionAst::Answer(Reply::Text("nothing".into())));
     assert_eq!(sim.arena.items.get(lamp).unwrap().name, "oil lamp");
 
     // Rub oil lamp -> just smoke
@@ -2714,21 +2712,27 @@ fn test_magic_lamp_rub_djinni_and_wishing() {
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("smoke"))));
 
-    // Rub cursed magic lamp -> Hostile Djinni spawned
-    let cursed_lamp = sim.arena.spawn_item(create_item_record(
-        ItemKindId::MAGIC_LAMP,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Cursed,
-    ));
-    let carried2 = sim.arena.items_carried_by(sim.player_id);
-    let idx2 = carried2.iter().position(|&id| id == cursed_lamp).unwrap();
-    let events_hostile = sim.step_player_action(ActionAst::Rub(idx2));
-    assert!(events_hostile.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("enraged Djinni") || text.contains("Who dares"))));
-    assert!(sim
-        .arena
-        .actors
-        .values()
-        .any(|a| a.name == "hostile djinni"));
+    // Rub cursed magic lamps -> most of their djinn are hostile
+    let mut events = Vec::new();
+    while !says(&events, "You disturbed me, fool!") {
+        let cursed_lamp = sim.arena.spawn_item(create_item_record(
+            ItemKindId::MAGIC_LAMP,
+            ItemLocation::CarriedBy(sim.player_id),
+            Buc::Cursed,
+        ));
+        sim.arena.items[cursed_lamp].enchantment = 1;
+        let carried = sim.invent();
+        let idx = carried.iter().position(|&id| id == cursed_lamp).unwrap();
+        while !says(&events, "djinni") {
+            events = sim.step_player_action(ActionAst::Rub(idx));
+        }
+        if !says(&events, "You disturbed me, fool!") {
+            sim.step_player_action(ActionAst::Answer(Reply::Text("nothing".into())));
+            events.clear();
+        }
+    }
+    let mut actors = sim.arena.actors.values();
+    assert!(actors.any(|a| a.name == "djinni" && !a.is_peaceful));
 }
 
 #[test]

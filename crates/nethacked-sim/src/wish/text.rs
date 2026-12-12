@@ -54,7 +54,7 @@ impl Buf {
 /// C `mungspaces(bp)`: runs of blanks to one, none at either end; a newline
 /// ends the line.
 // C: hacklib.c mungspaces
-fn mungspaces(line: impl Iterator<Item = u8>) -> Vec<u8> {
+pub(crate) fn mungspaces(line: impl Iterator<Item = u8>) -> Vec<u8> {
     let mut out = Vec::new();
     for c in line.take_while(|&c| c != b'\n') {
         let c = if c == b'\t' { b' ' } else { c };

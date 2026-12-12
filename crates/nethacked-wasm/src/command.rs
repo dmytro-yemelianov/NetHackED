@@ -272,8 +272,8 @@ mod tests {
             );
             let r = run(&mut s, "\"answer\"", answers);
             assert!(r["reply"].get("Done").is_some(), "{kind}: {r}");
-            if kind == "lift" {
-                assert_eq!(s.pending_question_json(), "null", "the dagger is lifted");
+            if kind != "identify" {
+                assert_eq!(s.pending_question_json(), "null", "{kind}: answered");
                 continue;
             }
             let r = s.step("answer", Some(text.into()));

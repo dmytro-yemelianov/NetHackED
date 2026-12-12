@@ -318,7 +318,11 @@ impl AgentSession {
                 prompt,
                 rest: Vec::new(),
             },
-            "wish" => PendingQuestion::Wish { tries: 0, prompt },
+            "wish" => PendingQuestion::Wish {
+                tries: 0,
+                prompt,
+                giver: Default::default(),
+            },
             "call" => PendingQuestion::Call {
                 item: first(&pack)?,
                 prompt,

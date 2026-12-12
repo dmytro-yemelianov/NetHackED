@@ -674,6 +674,10 @@ fn actual_death_generated_and_wish_revival() {
         rules.reindex();
         w.ruleset = Arc::new(rules);
         let mut birth_rng = w.rng.clone();
+        if mode == "wish" {
+            // zapnodir's Luck, the one type of that name, next_ident
+            [5, 51, 2].map(|n| draw(&mut birth_rng, n));
+        }
         draw(&mut birth_rng, 1);
         draw(&mut birth_rng, 2);
         let mut delay = birth_recipe(&mut birth_rng, if mode == "generated" { 25 } else { 10 });
@@ -696,6 +700,8 @@ fn actual_death_generated_and_wish_revival() {
             let hero = w.player_id;
             container(&mut w, K::WAN_WISHING, ItemLocation::CarriedBy(hero));
             w.step_player_action(ActionAst::Wish("corpse".into()));
+            // readobjnam's count, and the gods take notice
+            [6, 100].map(|n| draw(&mut birth_rng, n));
             turn::hero_turn(&mut birth_rng, &w, w.scheduler.turn);
         } else {
             use nethacked_data::{
