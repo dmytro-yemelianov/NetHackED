@@ -1,6 +1,7 @@
 //! Borrowed compatibility adapters. No adapter retains the legacy host.
 use super::item_lifetime_legacy::CachedBilling;
 use super::wand::{self, ports::*};
+use crate::StoredLevel;
 use crate::{
     billing::{BillCreditor, BillError, BillingState, WholeDisposal},
     object_timers::*,
@@ -41,6 +42,9 @@ struct LegacyObjects<'a> {
     cached_billing: Vec<CachedBilling<'a>>,
     // [`ZapPreflight::shop`].
     shop: Option<(ActorId, bool)>,
+    /// What the zap's kills leave, for the world to make; `None` makes them
+    /// in the effect.
+    kill_drops: Option<&'a mut Vec<KillDrop>>,
 }
 impl ObjectFacts for LegacyObjects<'_> {
     fn carried(&self, actor: ActorId) -> Vec<ItemId> {
@@ -88,6 +92,14 @@ impl Objects for LegacyObjects<'_> {
             self.artifact_history.insert(id.clone());
         }
         self.items.insert(item)
+    }
+    fn defers_kill_drops(&self) -> bool {
+        self.kill_drops.is_some()
+    }
+    fn defer_kill_drop(&mut self, drop: KillDrop) {
+        if let Some(drops) = self.kill_drops.as_mut() {
+            drops.push(drop);
+        }
     }
     fn timer_target_exists(&self, target: ObjectTimerTarget) -> bool {
         match target {
@@ -443,13 +455,13 @@ pub(crate) fn zap_preflight(
     player: ActorId,
     items: &ItemStorage,
     actors: &ActorStorage,
-    (levitating, blind, hallucinating): (bool, bool, bool),
+    (load, blind, hallucinating): (crate::exercise::Load, bool, bool),
     progress: &HeroProgress,
     level: &DungeonLevel,
     role_name: &str,
 ) -> ZapPreflight {
     let hero = actors.get(player);
-    let overtaxed = crate::world::hero_encumbrance_parts(items, player, levitating, progress)
+    let overtaxed = crate::world::hero_encumbrance_parts(items, player, load, progress)
         >= nethacked_core::inventory::EncumbranceTier::Overtaxed;
     let shop = hero.and_then(|hero| {
         let room = level
@@ -478,6 +490,24 @@ pub(crate) fn zap_preflight(
         // without bonuses and temporary changes; `zap_world` has them
         wisdom: progress.attr_base[crate::progress::A_WIS].clamp(3, 25),
         nothing_dir: None,
+    }
+}
+
+/// The [`Session`] of a zap: the level it happens on and whether the hero is
+/// blind as the command starts.
+fn zap_session(
+    ruleset: &Ruleset,
+    locale: Locale,
+    (branch, depth, level_difficulty): (BranchId, usize, i32),
+    hero_blind: bool,
+) -> Session<'_> {
+    Session {
+        ruleset,
+        locale,
+        branch,
+        depth,
+        level_difficulty,
+        hero_blind,
     }
 }
 
@@ -518,15 +548,14 @@ pub(crate) fn zap_working<'a, G: Geography>(
     ruleset: &Ruleset,
     locale: Locale,
     (branch, depth, level_difficulty): (BranchId, usize, i32),
+    kill_drops: Option<&mut Vec<KillDrop>>,
 ) -> wand::WandOutcome {
-    let session = Session {
+    let session = zap_session(
         ruleset,
         locale,
-        branch,
-        depth,
-        level_difficulty,
-        hero_blind: preflight.blind,
-    };
+        (branch, depth, level_difficulty),
+        preflight.blind,
+    );
     let mut objects = LegacyObjects {
         items,
         artifact_history,
@@ -537,6 +566,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
         unpaid,
         cached_billing,
         shop: preflight.shop,
+        kill_drops,
     };
     let mut actors = LegacyActors { actors, genocide };
     let mut clock = LegacyClock { scheduler, timers };
@@ -623,7 +653,7 @@ pub(crate) fn backfire_working<'a>(
     backfire: wand::Backfire,
     explodes: Option<String>,
     player: ActorId,
-    (levitating, half): (bool, bool),
+    (load, half): (crate::exercise::Load, bool),
     ruleset: &Ruleset,
     locale: Locale,
     items: &mut ItemStorage,
@@ -681,7 +711,7 @@ pub(crate) fn backfire_working<'a>(
     )
     .map_err(BackfireError::RetirementInconsistent)?;
     // zap.c:2649: live form after the damage, tier after the retirement.
-    let tier = crate::world::hero_encumbrance_parts(items, player, levitating, progress);
+    let tier = crate::world::hero_encumbrance_parts(items, player, load, progress);
     let exercise = crate::world::exercise_str_abuse_parts(
         hero.polymorph.is_some(),
         progress,
@@ -708,12 +738,28 @@ fn world_preflight(world: &SimulationWorld) -> ZapPreflight {
             world.player_id,
             &world.arena.items,
             &world.arena.actors,
-            (world.levitation(), world.blind(), world.hallucination()),
+            (world.load(), world.blind(), world.hallucination()),
             &world.progress,
             &world.level,
             &world.role_name,
         )
     }
+}
+
+/// The items of every stored level, by level, for a zap's cached facts.
+fn stored_items(levels: &[((BranchId, usize), StoredLevel)]) -> Vec<CachedItems<'_>> {
+    levels
+        .iter()
+        .map(|(key, stored)| (*key, stored.items.as_slice()))
+        .collect()
+}
+
+/// The items and unpaid lists of every stored level, for a zap's billing.
+fn stored_billing(levels: &[((BranchId, usize), StoredLevel)]) -> Vec<CachedBilling<'_>> {
+    levels
+        .iter()
+        .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
+        .collect()
 }
 
 /// [`zap_working`] over the World's disjoint fields (the legacy caller).
@@ -727,25 +773,18 @@ fn zap_world(
 ) -> wand::WandOutcome {
     let preflight = world_preflight(world);
     let difficulty = world.level_difficulty(world.current_branch, world.depth);
-    zap_working(
+    let mut kill_drops = Vec::new();
+    let outcome = zap_working(
         world.player_id,
         selection,
         dir,
         energy,
         &mut world.arena.items,
         &mut world.arena.artifact_history,
-        world
-            .stored_levels
-            .iter()
-            .map(|(key, stored)| (*key, stored.items.as_slice()))
-            .collect(),
+        stored_items(&world.stored_levels),
         &mut world.billing,
         &world.unpaid_items,
-        world
-            .stored_levels
-            .iter()
-            .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
-            .collect(),
+        stored_billing(&world.stored_levels),
         &mut world.arena.actors,
         &world.genocide_registry,
         &mut LegacyGeography {
@@ -772,7 +811,14 @@ fn zap_world(
         &world.ruleset,
         world.locale,
         (world.current_branch, world.depth, difficulty),
-    )
+        Some(&mut kill_drops),
+    );
+    // C makes a kill's corpse where the monster dies; here the zap is over
+    // first (not modelled: the draws of a later target of the same beam).
+    for drop in kill_drops {
+        world.leave_kill_drop(drop);
+    }
+    outcome
 }
 
 /// [`backfire_working`] over the World's disjoint fields (the legacy caller).
@@ -786,7 +832,7 @@ fn backfire_world(
         backfire,
         Some(explodes),
         world.player_id,
-        (world.levitation(), world.half_physical_damage()),
+        (world.load(), world.half_physical_damage()),
         &world.ruleset,
         world.locale,
         &mut world.arena.items,
@@ -798,11 +844,7 @@ fn backfire_world(
         &mut world.object_timers,
         &mut world.billing,
         &mut world.unpaid_items,
-        world
-            .stored_levels
-            .iter()
-            .map(|(_, l)| (l.items.as_slice(), l.unpaid_items.as_slice()))
-            .collect(),
+        stored_billing(&world.stored_levels),
         &mut world.arena.actors,
         &mut world.hero,
         &mut world.progress,
@@ -842,25 +884,28 @@ pub(super) fn zap(
     world.newexplevel(&mut events);
     // C xkilled -> newexplevel, once per zap.
     if let Some(wand) = survivor {
+        if shown.contains(&Disclosure::Wishing) {
+            world.zap_wishing(wand, &mut events);
+            return events;
+        }
         world.zap_discloses(wand, &shown);
+        turn_to_dust(world, wand, &mut events);
     }
-    // zap.c:2677-2679 `if (obj && obj->spe < 0)`:
-    // only a surviving negative-charge wand reaches the accepted LIFE finalizer, which emits
-    // the dust line itself. The filter keeps nonnegative survivors (including definition-less
-    // ones the finalizer would refuse before its sign check, world.rs:1001-1003) away from it.
-    let survivor = survivor.filter(|&id| {
-        world
-            .arena
-            .items
-            .get(id)
-            .is_some_and(|object| object.enchantment < 0)
-    });
-    if world.finalize_wand_lifetime(survivor, &mut events).is_err() {
+    events
+}
+
+/// zap.c:2677-2679 `if (obj && obj->spe < 0)`: only a surviving negative-charge
+/// wand reaches the accepted LIFE finalizer, which emits the dust line itself.
+/// The test keeps the others (including definition-less ones the finalizer
+/// would refuse before its sign check, world.rs:1001-1003) away from it.
+pub(super) fn turn_to_dust(world: &mut SimulationWorld, wand: ItemId, events: &mut Vec<GameEvent>) {
+    let object = world.arena.items.get(wand);
+    let spent = object.is_some_and(|object| object.enchantment < 0);
+    if spent && world.finalize_wand_lifetime(Some(wand), events).is_err() {
         events.push(GameEvent::LogMessage {
             text: "The wand cannot be retired: its accounting is inconsistent.".into(),
         });
     }
-    events
 }
 
 pub(crate) fn spawn_random_at(

@@ -48,7 +48,7 @@ fn special_corpse(def: &MonsterDef) -> bool {
 
 /// Supported C KEEPTRAITS predicates. Shopkeeper mextra and the original
 /// dynamic quest-leader ID are not owned yet; names/sounds cannot substitute.
-fn keep_monster_traits(actor: &ActorRecord, def: &MonsterDef) -> bool {
+pub fn keep_monster_traits(actor: &ActorRecord, def: &MonsterDef) -> bool {
     actor.is_tame
         || def.is_unique
         || def.glyph == 'T'

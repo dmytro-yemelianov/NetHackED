@@ -61,7 +61,7 @@ impl SimulationWorld {
     /// C `align_gname`: the hero's pantheon's god of `align`; Moloch for
     /// none (C `A_NONE`).
     // C: pray.c align_gname
-    fn align_gname(&self, align: Option<Alignment>) -> String {
+    pub(crate) fn align_gname(&self, align: Option<Alignment>) -> String {
         let (Some(role), Some(align)) = (self.role_id, align) else {
             return "Moloch".into();
         };

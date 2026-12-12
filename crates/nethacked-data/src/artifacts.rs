@@ -110,8 +110,21 @@ impl Ruleset {
         }
         let n = candidates.len() as u32;
         let a = candidates[rn2(n).min(n - 1) as usize];
-        let def = self.item_by_id(a.item).expect("filtered owned definition");
-        item.name = def.name.clone();
+        self.christen_artifact(item, a, history);
+    }
+
+    /// The end of C `mk_artifact` once the artifact is chosen: `oname` and the
+    /// artifact's history, no erosion, and `gen_spe` added to the charge.
+    /// Not modelled: `artifact_origin`'s reason bits (M5).
+    pub fn christen_artifact(
+        &self,
+        item: &mut ItemRecord,
+        a: &ArtifactDef,
+        history: &mut BTreeSet<String>,
+    ) {
+        if let Some(def) = self.item_by_id(a.item) {
+            item.name = def.name.clone();
+        }
         item.artifact_id = Some(a.id.clone());
         history.insert(a.id.clone());
         // C: artifact.c artifact_exists (the turn its power is ready again)

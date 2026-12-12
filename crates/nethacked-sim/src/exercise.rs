@@ -207,6 +207,14 @@ impl SimulationWorld {
         outcome
     }
 
+    /// The hero's [`Load`] now.
+    pub(crate) fn load(&self) -> Load {
+        Load {
+            levitating: self.levitation(),
+            gold: self.player_gold,
+        }
+    }
+
     /// C `encumber_msg()` (pickup.c:1978-2019): report a change of
     /// `near_capacity()` (here [`Self::hero_encumbrance`]) since the last
     /// report, then remember the new tier.
@@ -216,24 +224,38 @@ impl SimulationWorld {
     }
 }
 
+/// What [`hero_encumbrance_parts`] reads of the hero beside her pack: C
+/// `Levitation` and the gold in her purse.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Load {
+    pub(crate) levitating: bool,
+    pub(crate) gold: u32,
+}
+
+/// The weight of `gold` gold pieces (C `inv_weight`): a hundred weigh 1.
+// C: hack.c inv_weight
+pub(crate) fn gold_weight(gold: u32) -> u32 {
+    gold.saturating_add(50) / 100
+}
+
 /// [`SimulationWorld::hero_encumbrance`] over split borrows: the same
 /// ordinary-form capacity (stored Str/Con, live levitation) and top-level
 /// carried weight, for callers that cannot borrow the whole World.
 pub(crate) fn hero_encumbrance_parts(
     items: &nethacked_arena::ItemStorage,
     player: ActorId,
-    levitating: bool,
+    load: Load,
     progress: &crate::progress::HeroProgress,
 ) -> nethacked_core::inventory::EncumbranceTier {
     use crate::progress::{A_CON, A_STR};
     let capacity = nethacked_core::inventory::weight_cap(
         nethacked_core::inventory::capacity_strength(progress.attr_base[A_STR]),
         progress.attr_base[A_CON].clamp(3, 25),
-        levitating,
+        load.levitating,
         0,
     );
     nethacked_core::inventory::encumbrance_tier(
-        nethacked_arena::carried_weight(items, player),
+        nethacked_arena::carried_weight(items, player).saturating_add(gold_weight(load.gold)),
         capacity,
     )
 }

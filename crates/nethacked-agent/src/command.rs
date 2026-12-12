@@ -347,7 +347,7 @@ impl AgentSession {
             Command::Move(dir) => act(ActionAst::Move(dir)),
             Command::Wait => act(ActionAst::Wait),
             Command::Search => act(ActionAst::Search),
-            Command::Pickup => self.pickup(answers),
+            Command::Pickup => Ok(Plan::Act(ActionAst::PickUp)),
             Command::Up => self.climb(answers),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),

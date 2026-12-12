@@ -1,6 +1,6 @@
 //! Graveyard bones level persistence and ghost reincarnation.
 
-use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_arena::{HowLost, ItemId, ItemLocation, ItemRecord};
 use nethacked_core::{corrupt_buc_on_death, is_valid_bones_level};
 use nethacked_i18n::Messages;
 use nethacked_types::{BonesData, BonesItem};
@@ -24,6 +24,23 @@ pub fn always_cursed_in_bones(name: &str) -> bool {
 }
 
 impl SimulationWorld {
+    /// An object of a bones level as it is read back (C `savebones`, bones.c
+    /// :104, saves it; `getlev`, restore.c:255, numbers it): what the old hero
+    /// knew of it is gone, and it takes a new number.
+    fn restore_bones_object(&mut self, id: ItemId) {
+        let uses_known = self.uses_known(id);
+        let o_id = self.next_ident();
+        let item = &mut self.arena.items[id];
+        item.trap_known = false;
+        let obj = &mut item.obj;
+        obj.known = !uses_known;
+        (obj.dknown, obj.bknown, obj.rknown) = (false, false, false);
+        (obj.lknown, obj.cknown) = (false, false);
+        obj.invlet = '\0';
+        obj.how_lost = HowLost::None;
+        obj.o_id = o_id;
+    }
+
     /// Saves dead adventurer state and corrupted gear to the bones graveyard file.
     pub fn save_bones(&mut self, killer: &str) -> Option<BonesData> {
         self.register_existing_artifacts();
@@ -65,6 +82,19 @@ impl SimulationWorld {
         Some(bones)
     }
 
+    /// Spawns the vengeful ghost of a bones file at the death site, with the
+    /// hit points `create_ghost_hp` gives it.
+    fn spawn_bones_ghost(&mut self, bones: &BonesData) {
+        let ghost_hp = nethacked_core::create_ghost_hp(bones.max_hp);
+        if let Some(def) = self.ruleset.monster("ghost") {
+            let mut ghost =
+                def.create_record_with_hp(bones.death_coord, ghost_hp, ghost_hp, bones.hero_level);
+            ghost.name = format!("ghost of {}", bones.hero_name);
+            self.set_monster_malign(&mut ghost, def);
+            self.arena.spawn_actor(ghost);
+        }
+    }
+
     /// Checks if a graveyard bones file exists for the current depth and spawns the ghost and corrupted items.
     pub fn check_and_load_bones(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -74,18 +104,7 @@ impl SimulationWorld {
             let bones = self.bones_storage.remove(idx);
 
             // 1. Spawn the vengeful ghost at the death site
-            let ghost_hp = nethacked_core::create_ghost_hp(bones.max_hp);
-            if let Some(def) = self.ruleset.monster("ghost") {
-                let mut ghost = def.create_record_with_hp(
-                    bones.death_coord,
-                    ghost_hp,
-                    ghost_hp,
-                    bones.hero_level,
-                );
-                ghost.name = format!("ghost of {}", bones.hero_name);
-                self.set_monster_malign(&mut ghost, def);
-                self.arena.spawn_actor(ghost);
-            }
+            self.spawn_bones_ghost(&bones);
 
             // 2. Scatter corrupted (cursed) equipment across neighboring floor tiles
             let mut scatter_coords = bones.death_coord.neighbors();
@@ -94,7 +113,7 @@ impl SimulationWorld {
             for (i, b_item) in bones.items.into_iter().enumerate() {
                 let target_coord = scatter_coords[i % scatter_coords.len()];
                 if self.level.is_passable(target_coord) {
-                    self.arena.spawn_item(ItemRecord {
+                    let id = self.arena.spawn_item(ItemRecord {
                         definition: b_item.definition,
                         saved_monster_traits: None,
                         artifact_id: b_item.artifact_id.or_else(|| {
@@ -126,6 +145,7 @@ impl SimulationWorld {
                         trap_known: false,
                         obj: Default::default(),
                     });
+                    self.restore_bones_object(id);
                 }
             }
 

@@ -175,22 +175,30 @@ impl SimulationWorld {
             otyp: idx,
             prompt,
             spent: 0,
+            rest: None,
         });
     }
 
     /// The answer to `trycall`'s question. An empty line and Escape leave the
     /// type as it is; the command that asked ends now and takes its time.
     pub(crate) fn answer_call(&mut self, reply: Reply) -> Vec<GameEvent> {
-        if let Some(PendingQuestion::Call { otyp, spent, .. }) = self.pending.take() {
+        let mut events = Vec::new();
+        if let Some(PendingQuestion::Call {
+            otyp, spent, rest, ..
+        }) = self.pending.take()
+        {
             match reply {
                 Reply::Text(line) if !line.is_empty() && !line.starts_with('\x1b') => {
                     self.docall_type(otyp, &line);
                 }
                 _ => {}
             }
-            self.scheduler.hero_act(spent);
+            match rest {
+                Some(rest) => self.menu_pickup(rest, &mut events),
+                None => self.scheduler.hero_act(spent),
+            }
         }
-        Vec::new()
+        events
     }
 
     /// The menu of `rename_disco`: the discoveries the player may call, under

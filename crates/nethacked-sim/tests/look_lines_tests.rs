@@ -140,7 +140,8 @@ fn a_container_is_named_by_its_look() {
             item_index: 0,
         },
     );
-    assert_eq!(take, [format!("b - {name}.")]);
+    // the first letter after the kit's four (C assigninvlet)
+    assert_eq!(take, [format!("e - {name}.")]);
 }
 
 #[test]

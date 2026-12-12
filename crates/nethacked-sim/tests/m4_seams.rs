@@ -2,9 +2,8 @@
 //! new actions and the calls of `oinit`.
 use nethacked_arena::{ItemLocation, ObjState};
 use nethacked_data::{create_item_record, item_descr, objclass, ItemKindId as K, Material, ObjIdx};
-use nethacked_i18n::{Locale, Messages};
 use nethacked_sim::obj_classes::ObjClasses;
-use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld};
+use nethacked_sim::{ActionAst, Buc, SimulationWorld};
 
 fn world() -> SimulationWorld {
     SimulationWorld::new_with_seed(9)
@@ -102,37 +101,6 @@ fn discover_all_leaves_nothing_unknown() {
         assert!(
             sim.oc_name_known_at(idx) && sim.oc_encountered_at(idx),
             "{idx:?}"
-        );
-    }
-}
-
-#[test]
-fn new_actions_say_not_yet_and_take_no_time() {
-    let actions = [
-        ActionAst::PickUpSome {
-            picks: vec![(0, 1)],
-        },
-        ActionAst::Adjust {
-            from: 'a',
-            to: 'b',
-            count: None,
-        },
-    ];
-    let not_yet = Messages::not_yet(Locale::En);
-    for action in actions {
-        let mut sim = world();
-        let (turn, energy) = (sim.scheduler.turn, sim.scheduler.hero_energy);
-        let events = sim.step_player_action(action.clone());
-        assert!(
-            events
-                .iter()
-                .any(|e| matches!(e, GameEvent::LogMessage { text } if text == not_yet)),
-            "{action:?}: {events:?}"
-        );
-        assert_eq!(
-            (sim.scheduler.turn, sim.scheduler.hero_energy),
-            (turn, energy),
-            "{action:?}"
         );
     }
 }

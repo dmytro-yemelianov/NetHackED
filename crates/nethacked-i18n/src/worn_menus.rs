@@ -125,8 +125,25 @@ impl Messages {
         }
     }
 
-    /// C `let_to_name(class, FALSE, FALSE)`: the class heading of a menu
-    /// (C `names[]`, invent.c:4789).
+    /// C `let_to_name(let, unpaid, FALSE)`: the heading of a class in a list.
+    /// `None` is C's `CONTAINED_SYM`, the things inside containers. Not
+    /// modelled: `showsym`, the class symbol after the name
+    /// (`menu_head_objsym`, an option that is off).
+    // C: invent.c let_to_name
+    pub fn let_to_name(class: Option<ItemClass>, unpaid: bool, locale: Locale) -> String {
+        let name = match (class, locale) {
+            (Some(class), _) => Self::class_name(class, locale),
+            (None, Locale::En) => "Bagged/Boxed items",
+            (None, Locale::Uk) => "Речі в торбах і скринях",
+        };
+        match (unpaid, locale) {
+            (false, _) => name.into(),
+            (true, Locale::En) => format!("Unpaid {name}"),
+            (true, Locale::Uk) => format!("Неоплачене: {name}"),
+        }
+    }
+
+    /// The name of a class in a heading (C `names[]`, invent.c:4789).
     pub fn class_name(class: ItemClass, locale: Locale) -> &'static str {
         use ItemClass as C;
         let (en, uk) = match class {

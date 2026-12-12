@@ -129,7 +129,7 @@ impl SimulationWorld {
     }
 
     /// C `mons[m].geno & G_NOCORPSE`.
-    pub(super) fn no_corpse(&self, m: Mndx) -> bool {
+    pub(crate) fn no_corpse(&self, m: Mndx) -> bool {
         let flags = &self.ruleset.monsters[m].gen_flags;
         flags.iter().any(|f| f == "nocorpse")
     }
@@ -148,7 +148,7 @@ impl SimulationWorld {
 
     /// C `verysmall(&mons[m])`.
     // C: mondata.h verysmall
-    pub(super) fn verysmall(&self, m: Mndx) -> bool {
+    pub(crate) fn verysmall(&self, m: Mndx) -> bool {
         self.ruleset.monsters[m].size == MonsterSize::Tiny
     }
 

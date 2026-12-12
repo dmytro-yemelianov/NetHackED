@@ -11,8 +11,7 @@
 //! The four variants are the questions of wave 2: `Lift` (K2, pickup.c
 //! `lift_object`), `Identify` (D3, invent.c `identify_pack`), `Wish` (Q2,
 //! zap.c `makewish`) and `Call` (D2, do_name.c `docall`). Each card builds its
-//! own variant with the text of its own i18n line and answers it; until then
-//! an answer gets the not-yet line.
+//! own variant with the text of its own i18n line and answers it.
 //!
 //! A question may come after the command spent its energy. C asks before the
 //! monsters move, so the energy waits in the question (`spent`) and the
@@ -37,15 +36,31 @@ pub struct QuestionRow {
     pub text: String,
 }
 
+/// What gave the hero a wish: where C's `makewish` returns to.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum WishGiver {
+    /// Nothing is left to do.
+    #[default]
+    Other,
+    /// A zapped wand (zap.c `zapnodir`, `dozap`): it is learned, and dust if
+    /// this was its last charge.
+    Wand(ItemId),
+    /// The djinni of a rubbed lamp (apply.c `dorub`): the magic lamp is known.
+    Lamp,
+}
+
 /// What C's loop still needs after an answer comes in.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PendingQuestion {
     /// pickup.c `lift_object`: "You have ... lifting <it>.  Continue?" for
-    /// `count` of the floor object `item`.
+    /// `count` of the floor object `item`; `rest` is what `pickup`'s loop
+    /// picks up after it, each with its count (0: all of it).
     Lift {
         item: ItemId,
         count: u32,
         prompt: String,
+        #[serde(default)]
+        rest: Vec<(ItemId, u32)>,
     },
     /// invent.c `identify_pack`: `remaining` objects still to identify, chosen
     /// from `rows`.
@@ -63,8 +78,14 @@ pub enum PendingQuestion {
         #[serde(default)]
         spent: u32,
     },
-    /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY).
-    Wish { tries: u8, prompt: String },
+    /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY), and what
+    /// the command that gave the wish does after it.
+    Wish {
+        tries: u8,
+        prompt: String,
+        #[serde(default)]
+        giver: WishGiver,
+    },
     /// do_name.c `docall`: call the type `otyp`. The object may be used up.
     Call {
         otyp: ObjIdx,
@@ -72,6 +93,9 @@ pub enum PendingQuestion {
         /// The energy of the command that asked.
         #[serde(default)]
         spent: u32,
+        /// The picks of a pick up that the answer goes on with.
+        #[serde(default)]
+        rest: Option<Vec<(ItemId, u32)>>,
     },
 }
 
@@ -148,19 +172,18 @@ impl SimulationWorld {
         self.scheduler.hero_energy = energy_before;
     }
 
-    /// The answer to the pending question. The arms of K2 and Q2 say so
-    /// until those cards fill them; the question stays.
+    /// The answer to the pending question, taken by the card's own file.
     pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
-        let not_yet = GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::not_yet(self.locale).into(),
-        };
         match self.pending {
             None => Vec::new(),
+            Some(PendingQuestion::Wish { .. }) => self.answer_wish(reply),
+            Some(PendingQuestion::Lift { .. }) => {
+                let mut events = Vec::new();
+                self.answer_lift(reply, &mut events);
+                events
+            }
             Some(PendingQuestion::Call { .. }) => self.answer_call(reply),
             Some(PendingQuestion::Identify { .. }) => self.answer_identify(reply),
-            Some(PendingQuestion::Lift { .. }) | Some(PendingQuestion::Wish { .. }) => {
-                vec![not_yet]
-            }
         }
     }
 }

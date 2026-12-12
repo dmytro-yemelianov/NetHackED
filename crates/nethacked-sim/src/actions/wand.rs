@@ -338,6 +338,10 @@ pub fn try_zap_with_survivor<E>(
         if oc_dir == Some(WandDir::NoDir) || dir != Direction::None {
             usage_fee::exercise_wisdom(hero, rng)?;
         }
+        if resolved_id == Some(ItemKindId::WAN_WISHING) {
+            geography.disclose(Disclosure::Wishing)?;
+            return Ok(());
+        }
         if ordinary_creation {
             match creation::try_create_by_hero(
                 player_id, objects, actors, geography, hero, clock, rng, session,

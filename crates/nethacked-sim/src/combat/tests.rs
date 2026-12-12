@@ -1,6 +1,7 @@
 //! Unit tests of `combat.rs` that need its private items.
 use super::*;
 use nethacked_types::{Alignment, Coord, Intrinsics};
+use rand::Rng;
 
 /// A hero melee miss draws only the to-hit `rnd(20)` (uhitm.c:780); the
 /// weapon damage roll (`dmgval`, uhitm.c:944) is drawn only on a hit.

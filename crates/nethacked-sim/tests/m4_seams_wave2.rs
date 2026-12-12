@@ -3,7 +3,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_core::Reply;
 use nethacked_data::{create_item_record, ItemKindId as K};
-use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionRow};
+use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionRow, WishGiver};
 use nethacked_sim::{ActionAst, Buc, Direction, GameEvent, SimulationWorld};
 
 fn world() -> SimulationWorld {
@@ -98,6 +98,7 @@ fn ask(sim: &mut SimulationWorld) {
         otyp: K::POT_HEALING.obj_index(),
         prompt: "Call a type:".into(),
         spent: 0,
+        rest: None,
     });
 }
 
@@ -181,6 +182,7 @@ fn pending_question_round_trips_through_save() {
             item: pack[0],
             count: 3,
             prompt: "Continue?".into(),
+            rest: vec![(pack[1], 0)],
         },
         PendingQuestion::Identify {
             remaining: 2,
@@ -193,11 +195,13 @@ fn pending_question_round_trips_through_save() {
         PendingQuestion::Wish {
             tries: 4,
             prompt: "For what do you wish?".into(),
+            giver: WishGiver::Wand(pack[0]),
         },
         PendingQuestion::Call {
             otyp: K::WAN_SLEEP.obj_index(),
             prompt: "Call it:".into(),
             spent: 12,
+            rest: None,
         },
     ] {
         sim.pending = Some(pending);
@@ -231,6 +235,7 @@ fn pending_question_round_trips_through_save() {
         item: pack[0],
         count: 1,
         prompt: "?".into(),
+        rest: Vec::new(),
     });
     assert_eq!(
         sim.pending_question().unwrap().kind,

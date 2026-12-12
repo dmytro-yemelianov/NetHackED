@@ -90,7 +90,7 @@ impl SimulationWorld {
 
     /// C `obj_nutrition(otmp)`: the nutrition of an untouched food.
     // C: eat.c obj_nutrition
-    fn obj_nutrition(&self, id: ItemId) -> u32 {
+    pub(crate) fn obj_nutrition(&self, id: ItemId) -> u32 {
         let item = &self.arena.items[id];
         let otyp = self.otyp(id);
         match self.corpsenm(id) {

@@ -4,7 +4,7 @@
 #![allow(dead_code)]
 
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation, ItemRecord};
-use nethacked_data::{item_archetype_by_name, ItemKindId, MonsterSpeciesId, ObjIdx};
+use nethacked_data::{item_archetype_by_name, objclass, ItemKindId, MonsterSpeciesId, ObjIdx};
 use nethacked_data::{CharacterConfig, RaceId, RoleId};
 use nethacked_sim::oracle::{self, probe_field, Draw, Trace, TraceEvent};
 use nethacked_sim::SimulationWorld;
@@ -43,6 +43,16 @@ pub fn world(t: &Trace) -> SimulationWorld {
     oracle::hero_from_header(&mut w, t);
     w.depth = t.header["dlvl"].parse().expect("dlvl");
     w
+}
+
+/// Gives the type at `idx` the look `look`, and its own to the type that had it.
+pub fn show_at(w: &mut SimulationWorld, idx: ObjIdx, look: &str) {
+    let class = objclass(idx).class;
+    let has = |i: &ObjIdx| objclass(*i).class == class && w.oc_descr_at(*i) == Some(look);
+    let other = ObjIdx::all().find(has).expect("a look of the class");
+    let (mine, theirs) = (w.oc_descr_idx_at(idx), w.oc_descr_idx_at(other));
+    w.set_oc_descr_idx_at(idx, theirs);
+    w.set_oc_descr_idx_at(other, mine);
 }
 
 /// Every object of the trace, in order. The Lua's own draws are no part of

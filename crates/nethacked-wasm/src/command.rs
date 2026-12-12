@@ -241,6 +241,16 @@ mod tests {
         serde_json::from_str(&s.command_json(cmd, answers, 80)).unwrap()
     }
 
+    /// A wizard who is asked `kind` of question about her first object.
+    fn staged(kind: &str) -> WasmGameSession {
+        let mut s = wizard();
+        s.session.set_dev(true);
+        let q = format!(r#"{{"question":{{"kind":"{kind}","prompt":"Staged?","items":[0]}}}}"#);
+        let r = s.step("stage", Some(q));
+        assert!(!r.contains("\"error\""), "{kind}: {r}");
+        s
+    }
+
     /// M4 A4: a staged question of each kind is asked by `command_json`, shown
     /// by `pendingQuestionJson`, answered by `Answer` and by the `answer` text
     /// action; the engine's words come through.
@@ -252,11 +262,7 @@ mod tests {
             ("identify", "Menu", r#"[{"Menu":[0]}]"#, "0"),
         ];
         for (kind, prompt_kind, answers, text) in kinds {
-            let mut s = wizard();
-            s.session.set_dev(true);
-            let q = format!(r#"{{"question":{{"kind":"{kind}","prompt":"Staged?","items":[0]}}}}"#);
-            let r = s.step("stage", Some(q));
-            assert!(!r.contains("\"error\""), "{kind}: {r}");
+            let mut s = staged(kind);
             let q: Value = serde_json::from_str(&s.pending_question_json()).unwrap();
             assert_eq!(q["text"], "Staged?", "{kind}");
             // another command shows the question as a refusal
@@ -272,16 +278,17 @@ mod tests {
             );
             let r = run(&mut s, "\"answer\"", answers);
             assert!(r["reply"].get("Done").is_some(), "{kind}: {r}");
-            if kind == "identify" {
-                assert_eq!(s.pending_question_json(), "null", "{kind}: answered");
-                continue;
-            }
-            let r = s.step("answer", Some(text.into()));
-            assert!(!r.contains("\"error\""), "{kind}: {r}");
+            assert_eq!(s.pending_question_json(), "null", "{kind}: answered");
+            // the text action answers the same question
+            let mut s = staged(kind);
+            let r = s.step("wait", None);
             assert!(
                 r.contains("Staged?"),
                 "{kind}: the observation carries the question"
             );
+            let r = s.step("answer", Some(text.into()));
+            assert!(!r.contains("\"error\""), "{kind}: {r}");
+            assert_eq!(s.pending_question_json(), "null", "{kind}: answered");
         }
     }
 

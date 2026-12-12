@@ -1,7 +1,7 @@
 //! M4 gate 1 (F1): what the lanes of wave 1 say together. Each test uses
 //! one world and runs the steps in C's order: the unseen object that a name
 //! marks seen, the start of `startup-valkyrie-01`, and the `names-events`
-//! trace, whose pick up of several objects is K3's (wave 2).
+//! trace.
 
 #[path = "support/objects.rs"]
 mod objects;
@@ -294,8 +294,7 @@ fn pack_menu(w: &mut SimulationWorld) -> Vec<String> {
 }
 
 /// The hero of `names-events` on her square, with what the trace's game
-/// showed: the five objects of the floor in her pack, as the pick up leaves
-/// them.
+/// showed: the five objects on the floor.
 fn names_events_world(t: &Trace) -> (SimulationWorld, Vec<ItemId>) {
     let mut w = hero(1, RoleId::Valkyrie);
     let pid = w.player_id;
@@ -304,6 +303,7 @@ fn names_events_world(t: &Trace) -> (SimulationWorld, Vec<ItemId>) {
     for id in w.arena.items_carried_by(pid) {
         w.arena.items[id].location = ItemLocation::Limbo;
     }
+    w.lastinvnr = 51; // C u.clear_inventory: the next letter is `a`
     let here = w.hero_coord();
     w.level.set_tile(here, Tile::Room);
     oracle::hero_from_header(&mut w, t);
@@ -327,6 +327,7 @@ fn names_events_world(t: &Trace) -> (SimulationWorld, Vec<ItemId>) {
     ] {
         let id = carry_unseen(&mut w, kind);
         w.arena.items[id].quantity = quan;
+        w.arena.items[id].location = ItemLocation::Floor(here);
         made.push(id);
     }
     // the setup names no enchantment for the ring: the trace's game drew the
@@ -335,16 +336,7 @@ fn names_events_world(t: &Trace) -> (SimulationWorld, Vec<ItemId>) {
     (w, made)
 }
 
-/// The turn of a step whose command is staged: the draws C made after the
-/// command itself, so that the move counter (attrib.c exerper reads it) is
-/// C's when the next step starts.
-fn staged_turn(w: &mut SimulationWorld, draws: &[Draw]) {
-    w.attach_tape(draws.to_vec());
-    assert_eq!(lines(&w.step_player_action(ActionAst::Wait)), [""; 0]);
-    assert_eq!(w.tape_left(), 0, "staged: C draws Rust did not make");
-}
-
-/// What a section of `names-events` is, after the staged ones.
+/// What a section of `names-events` is, after the pick up.
 #[derive(Clone, Copy, PartialEq, PartialOrd)]
 enum Upto {
     Wield,
@@ -353,31 +345,26 @@ enum Upto {
     Drop,
 }
 
-/// Runs `names-events` in one world, in order, through `upto`. The pick up
-/// of several objects is K3's: see the note.
+/// Runs `names-events` in one world, in order, through `upto`.
 fn replay_names_events(upto: Upto) {
     let t = oracle::load("names-events");
     let seg = segments(&t);
     let keys: Vec<&str> = seg.iter().map(|s| s.key.as_str()).collect();
     assert_eq!(keys, [",", "i", "d", "w", "W", "P", "d"]);
     let (mut w, made) = names_events_world(&t);
-    let letter = |w: &SimulationWorld, id: ItemId| {
-        let carried = w.arena.items_carried_by(w.player_id);
-        (b'a' + carried.iter().position(|c| *c == id).unwrap() as u8) as char
-    };
     let position = |w: &SimulationWorld, id: ItemId| {
         let carried = w.arena.items_carried_by(w.player_id);
         carried.iter().position(|c| *c == id).unwrap()
     };
 
-    // `,`: C picks the five up from one menu. The engine's `,` takes one
-    // object and its `PickUpSome` is K3's (wave 2): the objects are in the
-    // pack already, and each pick's line is checked as `prinv` makes it.
-    let got: Vec<String> = made
-        .iter()
-        .map(|id| format!("{} - {}.", letter(&w, *id), w.doname_observe(*id)))
-        .collect();
-    assert_eq!(got, seg[0].said, "the lines of the pick up");
+    // `,`: the five from one menu, in its order
+    let pile = w.arena.items_at_floor(w.hero_coord());
+    let index = |id: &ItemId| pile.iter().position(|o| o == id).unwrap();
+    let picks = made.iter().map(|id| (index(id), 0)).collect();
+    w.attach_tape(seg[0].draws.clone());
+    let said = lines(&w.step_player_action(ActionAst::PickUpSome { picks }));
+    assert_eq!(said, seg[0].said, "the lines of the pick up");
+    assert_eq!(w.tape_left(), 0, "pick up: C draws Rust did not make");
     let floor_menu = [
         "Weapons",
         "3 daggers",
@@ -391,7 +378,6 @@ fn replay_names_events(upto: Upto) {
         "a black onyx ring",
     ];
     assert_eq!(seg[0].menus, floor_menu);
-    staged_turn(&mut w, &seg[0].draws);
     // `i`: the pack with its headings, unidentified
     assert_eq!(
         pack_menu(&mut w),

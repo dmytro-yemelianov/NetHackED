@@ -352,7 +352,7 @@ fn hero_weight_capacity(h: &HeroFacts, levitating: bool) -> u32 {
     )
 }
 
-/// C `carry_count` prospective check (inventory.rs `can_lift_weight`).
+/// C `carry_count`'s prospective check, for a whole stack.
 fn can_lift_weight(h: &HeroFacts, levitating: bool, weight: u32) -> bool {
     weight < hero_weight_capacity(h, levitating).saturating_mul(3)
 }

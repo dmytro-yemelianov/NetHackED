@@ -34,7 +34,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | G2 | mkobj | Opus | done | bf73b29 | batch Mkobj; mkobj, containers |
 | G3 | mkobj | Opus | done | b7ee662 | batch Mkobj; kit and room loot (closes F25, F26); fills the `grownups` seam next |
 | Gate 1 |  |  | done | e895c61 | tag `m4-gate-1` · check-all 28/28 (2,067 tests) · CI green · goldens: all 16 moved, causes proven (I1, G3, N2) · Cw ada2628 · review GR1: 26 confirmed, 0 refuted |
-| GR1-a | ident | Opus | running |  | batch Repair; reading, potions, recharge, blindness; no line shows an unknown type's true name (GR1-5 to 12) |
+| GR1-a | ident | Opus | done | 5088a84 | batch Repair; reading, potions, recharge, blindness; no line shows an unknown type's true name (GR1-5 to 12) |
 | GR1-b | grammar | Opus | done | ab9a495 | batch Repair; fixed-place objects with `init`, `level_difficulty`, artifact age, glob and artifact names (GR1-2, 3, 15 to 19) |
 | GR1-c | agent | Sonnet | done | 09bc7fe | look and farlook by the look, one line per throw, API texts, test gaps (GR1-1, 4, 13, 14, 21 to 26) |
 | F1 | main | Sonnet | done | 3e2939c | gate 1 joins, 13 test files, `m4_gate1.rs`; found two engine defects (next two rows) |
@@ -46,26 +46,27 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | T-Pc | tools | Sonnet | done | 9f14399 | `lane_collisions.py`, `apply_rows.py`, idle time and Bash edits in the metrics |
 | A4 | agent | Sonnet | done | f523fd1 | pending-question wiring in every frontend, after X2's commit |
 | O5 | oracle | Sonnet | done | e7b4bb4 | F66, F67 and F69 reproduced in C 5.0 and unchanged upstream; three reports drafted, none sent |
-| X3 | sim | Sonnet | running |  | batch Creation sites; after X2 |
+| X3 | sim | Sonnet | done | 22483a2 | batch Creation sites; after X2 |
+| X4 | sim | Sonnet | running |  | F72: the order of a pile, a container and the `#` letters, newest first; before A2 |
 | K1 | stacks | Opus | done | 906a77a | batch Stacks (K1→K2→K3); after X2 |
-| K2 | stacks | Opus | running |  | batch Stacks |
-| K3 | stacks | Opus | running |  | batch Stacks |
+| K2 | stacks | Opus | done | 0698a86 | batch Stacks |
+| K3 | stacks | Opus | done | 1f4eeee | batch Stacks |
 | Q1 | wish | Opus | done | 96f4110 | batch Wish; after X2 |
-| Q2 | wish | Opus | running |  | batch Wish 2; after Wish and K1's commit |
-| D1 | ident | Opus | todo |  | batch Lists (D1→D2→D3); after X2 |
-| D2 | ident | Opus | todo |  | batch Lists |
-| D3 | ident | Opus | todo |  | batch Lists |
-| V1 | invent | Opus | running |  | batch Invent (V1→V2); after K1's commit |
-| V2 | invent | Opus | running |  | batch Invent |
+| Q2 | wish | Opus | done | 5f9af70 | batch Wish 2; after Wish and K1's commit |
+| D1 | ident | Opus | done | 0f4163c | the four discoveries lists |
+| D2 | ident | Opus | done | a03b102 | calling types, naming objects, `trycall` as a question; merged with K3: a pick up goes on after the question |
+| D3 | ident | Opus | running |  | batch Lists |
+| V1 | invent | Opus | done | c226e6d | batch Invent (V1→V2); after K1's commit |
+| V2 | invent | Opus | done | a3ce24f | batch Invent |
 | Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
-| P3 |  | orchestrator | todo |  | wave 3 tasks, while wave 2 runs |
-| A1 | agent | Opus | todo |  | batch Commands (A1→A2); after gate 2 |
-| A2 | agent | Opus | todo |  | batch Commands |
-| A3 | agent | Sonnet | todo |  | batch Wiring 2; after Commands |
-| T1 | terminal | Sonnet | todo |  | batch Frontends; after A3 |
-| W1 | browser | Sonnet | todo |  | batch Frontends; after A3 |
-| Y1 | i18n | Sonnet | todo |  | Ukrainian looks; after gate 2 |
-| Z1 | sim | Sonnet | todo |  | cleanup; after A3 |
+| P3 |  | orchestrator | done |  | wave 3 tasks in the plan; GR2 corrects them |
+| A1 | agent | Opus | running |  | batch Commands |
+| A2 | agent | Opus | running |  | batch Commands (A2→A1) |
+| A3 | names | Sonnet | running |  | one source of rows for every client; last step after D1 |
+| T1 | terminal | Sonnet | todo |  | batch Frontends; after A1 and A3 |
+| W1 | browser | Sonnet | todo |  | batch Frontends; after A1 and A3 |
+| Y1 | stacks | Sonnet | running |  | Ukrainian looks and kit names |
+| Z1 | sim | Sonnet | todo |  | cleanup; after gate 2 |
 | Gate 3 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR3 |
 | R | orchestrator |  | todo |  | short whole-branch pass, PR |
 | V | orchestrator |  | todo |  | release v0.7.0 |
