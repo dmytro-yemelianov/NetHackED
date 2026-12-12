@@ -368,7 +368,7 @@ impl AgentSession {
             Command::Pickup => self.pick_up(answers),
             Command::TakeOffAll => self.take_off_all(answers),
             Command::Adjust => self.adjust(answers),
-            Command::Up => self.climb(answers),
+            Command::Up => Ok(Plan::Act(ActionAst::Ascend)),
             Command::Down => act(ActionAst::Descend),
             Command::Pay => act(ActionAst::Pay),
             Command::Zap => self.zap(answers),
@@ -394,6 +394,7 @@ impl AgentSession {
     // C: zap.c dozap
     #[allow(clippy::result_large_err)]
     fn zap(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+        self.load_allows()?;
         let ItemPick::Index(index) = ask_item(self, "zap", &ZAP, answers)? else {
             return Err(refuse(""));
         };

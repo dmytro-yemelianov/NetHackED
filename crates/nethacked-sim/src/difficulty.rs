@@ -19,7 +19,7 @@ impl SimulationWorld {
             // C In_endgame: depth(&sanctum_level) + u.ulevel / 2
             level_depth(BranchId::Gehennom, SANCTUM_DEPTH) + self.hero_level() as i32 / 2
         } else if self.hero_has_amulet() {
-            self.deepest_lev_reached(branch, level)
+            self.deepest_lev_reached(false, branch, level)
         } else if builds_up(branch) {
             // C: 2 * (entry_lev - u.uz.dlevel + 1), and the first level here
             // is C's entry_lev
@@ -37,15 +37,16 @@ impl SimulationWorld {
         }
     }
 
-    /// C `deepest_lev_reached(FALSE)`: the greatest depth below the surface
-    /// of the levels the hero has been on, the one at `level` of `branch`
-    /// included.
+    /// The greatest depth below the surface of the levels the hero has been
+    /// on, the one at `level` of `branch` included. `noquest` leaves out the
+    /// Quest, which is no way down but a way home.
     // C: dungeon.c deepest_lev_reached
-    pub(crate) fn deepest_lev_reached(&self, branch: BranchId, level: usize) -> i32 {
-        let here = level_depth(branch, level);
-        let left = self.stored_levels.iter();
-        let left = left.map(|&((branch, level), _)| level_depth(branch, level));
-        left.fold(here, i32::max)
+    pub(crate) fn deepest_lev_reached(&self, noquest: bool, branch: BranchId, level: usize) -> i32 {
+        let left = self.stored_levels.iter().map(|&(at, _)| at);
+        left.chain([(branch, level)])
+            .filter(|&(branch, _)| !(noquest && branch == BranchId::Quest))
+            .map(|(branch, level)| level_depth(branch, level))
+            .fold(0, i32::max)
     }
 }
 

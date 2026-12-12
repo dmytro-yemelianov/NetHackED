@@ -260,6 +260,25 @@ fn quaffed_on_the_first_stairs() -> AgentSession {
     s
 }
 
+// C: do.c:1330 doup: a client of the text actions is asked too
+#[test]
+fn the_text_action_asks_before_it_leaves_the_dungeon() {
+    let first = || {
+        let mut s = AgentSession::new(42).unwrap();
+        assert_eq!(s.world().hero_coord(), s.world().level.stairs_up);
+        let obs = mcp(&mut s, json!({"action": "ascend"}));
+        assert_eq!(obs["question"]["text"], NO_RETURN);
+        assert_eq!(obs["turn"], 1);
+        s
+    };
+    let mut s = first();
+    let obs = mcp(&mut s, json!({"action": "answer", "text": "n"}));
+    assert!(obs["question"].is_null() && s.world().game_end().is_none());
+    let mut s = first();
+    mcp(&mut s, json!({"action": "answer", "text": "y"}));
+    assert!(s.world().game_end().is_some());
+}
+
 // C: do.c:1330 doup, potion.c peffect_levitation
 #[test]
 fn a_potion_asks_before_it_takes_her_out_of_the_dungeon() {

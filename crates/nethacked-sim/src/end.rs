@@ -119,6 +119,9 @@ pub struct GameEnd {
     pub depth: i32,
     /// C `deepest_lev_reached(FALSE)`.
     pub deepest: i32,
+    /// C `deepest_lev_reached(TRUE)`, the record's `maxlvl`: the Quest is left
+    /// out.
+    pub maxlvl: i32,
     /// The points: C `u.urexp` after `really_done`'s additions.
     pub score: i64,
 }
@@ -263,7 +266,7 @@ impl SimulationWorld {
     /// (this one and the cached ones): the depth below the surface, not the
     /// number in the branch.
     pub fn deepest_level(&self) -> i32 {
-        self.deepest_lev_reached(self.current_branch, self.depth)
+        self.deepest_lev_reached(false, self.current_branch, self.depth)
     }
 
     /// C `done_in_by(mtmp, how)` (end.c): "You die..." (or "You turn to
@@ -475,6 +478,7 @@ impl SimulationWorld {
             turn: self.scheduler.turn,
             depth: level_depth(self.current_branch, self.depth),
             deepest,
+            maxlvl: self.deepest_lev_reached(true, self.current_branch, self.depth),
             score,
         });
     }

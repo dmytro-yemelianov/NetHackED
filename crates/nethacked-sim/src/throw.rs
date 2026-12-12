@@ -15,7 +15,6 @@ pub(crate) use flight::{closed_door, throwing_weapon, zap_pos};
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::inventory::EncumbranceTier;
 use nethacked_core::ActionAst;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
@@ -307,12 +306,7 @@ impl SimulationWorld {
             say(events, Messages::cannot_throw_form(true, self.locale));
             return false;
         }
-        // C check_capacity((char *) 0)
-        if self.hero_encumbrance() >= EncumbranceTier::Overtaxed {
-            say(events, Messages::too_much_stuff(self.locale));
-            return false;
-        }
-        true
+        !self.check_capacity(events)
     }
 
     /// Whether `obj` may leave the hero's hands to `verb` it. Not

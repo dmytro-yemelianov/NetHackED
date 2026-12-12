@@ -3,7 +3,7 @@
 //! (`lift_object`).
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_core::inventory::encumbrance_tier;
+use nethacked_core::inventory::{encumbrance_tier, EncumbranceTier};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{grammar, objnam, Messages};
 use nethacked_types::{BranchId, ItemClass, Locale};
@@ -46,6 +46,23 @@ impl SimulationWorld {
     // C: hack.c max_capacity
     fn max_capacity(&self) -> i64 {
         i64::from(self.hero_carried_weight()) - 3 * i64::from(self.hero_weight_capacity())
+    }
+
+    /// Whether the load keeps the hero from most commands (C
+    /// `near_capacity() >= EXT_ENCUMBER`).
+    pub fn loaded_too_much(&self) -> bool {
+        self.hero_encumbrance() >= EncumbranceTier::Overtaxed
+    }
+
+    /// C `check_capacity((char *) 0)`: whether the load refuses the command,
+    /// with C's line.
+    // C: hack.c check_capacity
+    pub(crate) fn check_capacity(&self, events: &mut Vec<GameEvent>) -> bool {
+        let refused = self.loaded_too_much();
+        if refused {
+            say(events, Messages::too_much_stuff(self.locale));
+        }
+        refused
     }
 
     /// The weight of `quan` of `obj` (C sets `quan` and calls `weight`).

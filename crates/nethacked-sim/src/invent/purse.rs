@@ -106,9 +106,13 @@ impl SimulationWorld {
         false
     }
 
-    /// `r$`: what is written on a coin.
+    /// `r$`: what is written on a coin. The gold is no longer just picked up.
     // C: part of `doread` (read.c)
     fn read_coin(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if self.check_capacity(events) {
+            return false;
+        }
+        self.progress.purse_picked = false;
         for line in Messages::zorkmid_reads(self.blind(), self.locale) {
             say(events, line);
         }
@@ -119,6 +123,9 @@ impl SimulationWorld {
     /// `a$`: the hero flips a coin, and may lose it.
     // C: apply.c flip_coin
     fn flip_coin(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if self.check_capacity(events) {
+            return false; // C doapply
+        }
         let coin = self.gold_view(1);
         say(events, &Messages::you_flip(&coin, self.locale));
         // not modelled: Underwater, "It tumbles away." (M7)

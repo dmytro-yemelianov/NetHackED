@@ -285,3 +285,26 @@ fn the_row_of_the_gold_has_its_class() {
     // nothing is known of a curse, and no item has this index
     assert_eq!((gold.buc.as_deref(), gold.index), (None, None));
 }
+
+// C: hack.c check_capacity, ahead of getobj in doread, doapply, dozap and
+// doengrave: no question, no time
+#[test]
+fn a_load_too_great_asks_nothing() {
+    for command in [
+        Command::Read,
+        Command::Apply,
+        Command::Zap,
+        Command::Engrave,
+    ] {
+        let mut w = stage();
+        w.player_gold = 300_000;
+        let mut s = session(w);
+        let turn = s.world().scheduler.turn;
+        let reply = s.command(command.clone(), &[]);
+        let Reply::Refused { message } = reply else {
+            panic!("{command:?} asked: {reply:?}");
+        };
+        assert_eq!(message, "You can't do that while carrying so much stuff.");
+        assert_eq!(s.world().scheduler.turn, turn);
+    }
+}

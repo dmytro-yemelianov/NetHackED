@@ -179,15 +179,20 @@ fn escape_asks_first() {
     let at = w.arena.actors[w.player_id].coord;
     w.level.set_tile(at, Tile::Stairs { up: true });
     let mut s = session(w);
-    let Reply::Ask(p) = s.command(Command::Up, &[]) else {
-        panic!("no question");
+    let ask = |s: &mut AgentSession| {
+        assert!(matches!(s.command(Command::Up, &[]), Reply::Done { .. }));
+        let Reply::Ask(p) = s.command(Command::Answer, &[]) else {
+            panic!("no question");
+        };
+        p
     };
+    let p = ask(&mut s);
     assert_eq!(p.text, "Beware, there will be no return!  Still climb?");
-    let no = s.command(Command::Up, &[Answer::YesNo('n')]);
-    assert!(matches!(no, Reply::Refused { .. }));
+    s.command(Command::Answer, &[Answer::YesNo('n')]);
     assert_eq!(s.world().depth, 1);
     assert!(!s.get_observation().is_game_over);
-    let Reply::Done { observation, .. } = s.command(Command::Up, &[Answer::YesNo('y')]) else {
+    ask(&mut s);
+    let Reply::Done { observation, .. } = s.command(Command::Answer, &[Answer::YesNo('y')]) else {
         panic!("the climb did not end the game");
     };
     assert!(observation.is_game_over);
@@ -592,7 +597,8 @@ fn record_death_notes_the_amulet() {
     let at = w.arena.actors[w.player_id].coord;
     w.level.set_tile(at, Tile::Stairs { up: true });
     let mut s = session(w);
-    s.command(Command::Up, &[Answer::YesNo('y')]);
+    s.command(Command::Up, &[]);
+    s.command(Command::Answer, &[Answer::YesNo('y')]);
     let (_, pages, summary) = disclose_all(&mut s);
     assert!(
         summary
@@ -743,7 +749,8 @@ fn escaped_with(f: impl FnOnce(&mut SimulationWorld)) -> AgentSession {
     let at = w.arena.actors[w.player_id].coord;
     w.level.set_tile(at, Tile::Stairs { up: true });
     let mut s = session(w);
-    s.command(Command::Up, &[Answer::YesNo('y')]);
+    s.command(Command::Up, &[]);
+    s.command(Command::Answer, &[Answer::YesNo('y')]);
     s
 }
 

@@ -208,7 +208,7 @@ fn pending_question_round_trips_through_save() {
         }),
         PendingQuestion::Climb(ClimbQuestion {
             prompt: "Still climb?".into(),
-            seen: true,
+            potion: Some(true),
             spent: 12,
         }),
     ] {
