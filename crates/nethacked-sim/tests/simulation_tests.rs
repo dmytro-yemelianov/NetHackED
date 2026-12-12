@@ -5245,7 +5245,8 @@ fn test_kill_tame_pet_and_peaceful_monster() {
 
 /// X1c: a new light has `spe` 1 and `lamplit` 0 (mkobj.c:989-1009); lighting
 /// and extinguishing flip `lamplit` and never touch `enchantment`.
-fn light_toggles_lamplit(kind: ItemKindId, word: &str) {
+// A candle's radius (1) equals bare-hand darkness vision, so it cannot widen it.
+fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
     let mut sim = SimulationWorld::new_with_seed(42);
     sim.level.is_dark = true;
     let (dark, _) = sim.compute_perception();
@@ -5275,12 +5276,12 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str) {
     ));
     assert!(sim.arena.items[it].obj.lamplit);
     assert_eq!(sim.arena.items[it].enchantment, 1);
-    assert!(sim.compute_perception().0.len() > dark.len());
+    assert_eq!(sim.compute_perception().0.len() > dark.len(), widens);
     // the state survives a save and restore
     let json = serde_json::to_string(&sim).unwrap();
     let mut back: SimulationWorld = serde_json::from_str(&json).unwrap();
     assert!(back.arena.items[it].obj.lamplit);
-    assert!(back.compute_perception().0.len() > dark.len());
+    assert_eq!(back.compute_perception().0.len() > dark.len(), widens);
     let i = idx(&back);
     let ev = back.step_player_action(ActionAst::Apply(i));
     assert!(ev.iter().any(
@@ -5293,16 +5294,16 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str) {
 
 #[test]
 fn x1c_oil_lamp_is_born_dark_and_apply_toggles_lamplit() {
-    light_toggles_lamplit(ItemKindId::OIL_LAMP, "oil lamp");
+    light_toggles_lamplit(ItemKindId::OIL_LAMP, "oil lamp", true);
 }
 
 #[test]
 fn x1c_lantern_and_magic_lamp_toggle_lamplit() {
-    light_toggles_lamplit(ItemKindId::BRASS_LANTERN, "brass lantern");
-    light_toggles_lamplit(ItemKindId::MAGIC_LAMP, "magic lamp");
+    light_toggles_lamplit(ItemKindId::BRASS_LANTERN, "brass lantern", true);
+    light_toggles_lamplit(ItemKindId::MAGIC_LAMP, "magic lamp", true);
 }
 
 #[test]
 fn x1c_candle_is_born_dark_and_apply_toggles_lamplit() {
-    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "wax candle");
+    light_toggles_lamplit(ItemKindId::WAX_CANDLE, "wax candle", false);
 }
