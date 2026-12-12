@@ -37,6 +37,7 @@ if [ ! -f "$NH/.oracle-patch" ] || [ "$(cat "$NH/.oracle-patch")" != "$stamp" ];
     rm -rf "$NH"
     echo "build.sh: copying $SRC"
     cp -R "$SRC/" "$NH"
+    chmod -R u+w "$NH"   # the C tree itself is kept read-only
     (cd "$NH" && patch -s -p1 < "$KIT/rnglog.patch")
     (cd "$NH/sys/unix" && sh setup.sh hints/macOS.500 > "$ORACLE/setup.log" 2>&1)
     if [ -n "$lua_keep" ]; then

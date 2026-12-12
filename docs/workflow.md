@@ -48,7 +48,8 @@ archive. The reasons are in
    <function>`. Open a C file only at the lines a sheet points to. Until
    `c_logic.py` is in your worktree (wave 0), open C only at the files and lines
    your card names. The C tree is at `$NETHACK_SRC`; it is not in the repo and
-   is never committed.
+   is never committed. Its files are closed for writing (owner, 2026-12-13): to
+   try a patch, copy the tree, as `scripts/oracle/build.sh` does.
    Start each port from its skeleton: `python3 scripts/plan/sheet_skeleton.py
    <function>`. Keep every draw, branch and message of the skeleton in C's
    order, or turn it into a `// not modelled: <what> (<milestone>)` comment.
@@ -62,7 +63,8 @@ archive. The reasons are in
    Stop only what you started, by its task id or PID. Never `pkill`, `killall`
    or a kill by name: other lanes and other projects run the same commands on
    this machine (2026-12-12: one `pkill -f 'cargo test'` ended a check here and
-   test runs of another project).
+   test runs of another project). A hook refuses such a
+   command (owner, 2026-12-13).
 5. Work only in your worktree and only on files your lane owns. Never edit the
    parity tables, `docs/status.md` or, outside the engine lane, `Cargo.lock`.
 6. Commit in your worktree. Do not push. Do not call the portfolio hub and do
