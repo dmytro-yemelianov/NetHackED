@@ -1,6 +1,7 @@
 // Game page: session UI, HUD, input, inventory, i18n, plus the AI arena and
 // benchmark panels (they share the session and renderer).
 import { loadWasm, enableDev } from './wasm.js';
+import { pickRow, actionIndex } from './inv-select.js';
 import { listPacks, openPack, ACTIVE_KEY } from './pack-store.js';
 
 const wasmModule = await loadWasm();
@@ -397,7 +398,7 @@ function toggleSound() {
 
 const inventoryDialog = document.getElementById('inventoryDialog');
 const engraveDialog = document.getElementById('engraveDialog');
-let selectedInvIndex = 0;
+let selectedInvLetter = null;
 let cachedInventory = [];
 
 function openInventoryDialog() {
@@ -423,16 +424,13 @@ function renderInventoryTable() {
     return;
   }
 
-  if (selectedInvIndex >= cachedInventory.length) {
-    selectedInvIndex = 0;
-  }
-
+  const selected = cachedInventory.indexOf(pickRow(cachedInventory, selectedInvLetter));
   cachedInventory.forEach((item, idx) => {
     const tr = document.createElement('tr');
-    tr.className = `inv-row ${idx === selectedInvIndex ? 'selected' : ''}`;
+    tr.className = `inv-row ${idx === selected ? 'selected' : ''}`;
     const costStr = item.unpaid_cost !== null && item.unpaid_cost !== undefined ? `${item.unpaid_cost} zm (unpaid)` : '-';
     tr.innerHTML = `
-      <td>${idx}</td>
+      <td>${escapeHtml(String(item.index))}</td>
       <td style="font-weight:bold;">${escapeHtml(item.name)}</td>
       <td>${escapeHtml(item.class)}</td>
       <td style="color:${item.unpaid_cost ? 'var(--text-yellow)' : 'var(--text-dim)'};">${costStr}</td>
@@ -443,11 +441,11 @@ function renderInventoryTable() {
     tbody.appendChild(tr);
   });
 
-  selectInvItem(selectedInvIndex);
+  selectInvItem(selected);
 }
 
 function selectInvItem(idx) {
-  selectedInvIndex = idx;
+  selectedInvLetter = cachedInventory[idx]?.letter ?? null;
   const rows = document.querySelectorAll('.inv-row');
   rows.forEach((r, i) => {
     r.classList.toggle('selected', i === idx);
@@ -991,13 +989,13 @@ async function start() {
 
 function execInvAction(act) {
   if (cachedInventory.length === 0) return;
-  doAction(act, String(selectedInvIndex));
+  doAction(act, actionIndex(cachedInventory, selectedInvLetter));
   renderInventoryTable();
 }
 
 function execDipAction(waterType) {
   if (cachedInventory.length === 0) return;
-  doAction('dip', `${selectedInvIndex}:${waterType}`);
+  doAction('dip', `${actionIndex(cachedInventory, selectedInvLetter)}:${waterType}`);
   renderInventoryTable();
 }
 
