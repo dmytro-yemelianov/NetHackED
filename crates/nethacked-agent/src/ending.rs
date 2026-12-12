@@ -8,7 +8,7 @@
 
 use nethacked_data::roles::race_stats;
 use nethacked_i18n::Messages;
-use nethacked_sim::{is_real_amulet, EndHow, GameEnd, Killer, SimulationWorld};
+use nethacked_sim::{is_fake_amulet, is_real_amulet, EndHow, GameEnd, Killer, SimulationWorld};
 use nethacked_types::{Alignment, Locale};
 
 use crate::command::{refuse, Answer, EndSummary, Plan, Prompt, PromptKind, Reply};
@@ -280,15 +280,12 @@ fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
     let carried: Vec<_> = ids.iter().filter_map(|id| w.arena.items.get(*id)).collect();
     if carried.iter().any(|it| is_real_amulet(it)) {
         " (with the Amulet)"
-    } else if how == EndHow::Escaped && carried.iter().any(|it| it.name == FAKE_AMULET) {
+    } else if how == EndHow::Escaped && carried.iter().any(|it| is_fake_amulet(it)) {
         " (with a fake Amulet)"
     } else {
         ""
     }
 }
-
-/// C `objects[FAKE_AMULET_OF_YENDOR]`'s name, as the sim names the item.
-const FAKE_AMULET: &str = "cheap plastic imitation of the Amulet of Yendor";
 
 /// C `end.c death_fixups[]`: a death (`why`) whose while-helpless reason
 /// (`exclude`) is replaced by `include`, or removed when `include` is `None`;

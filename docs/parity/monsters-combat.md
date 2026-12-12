@@ -27,7 +27,7 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 |---|---|---|---|---|---|
 | **monst.c / monsters.h** |||||
 | 1 | Full bestiary (383 species) | include/monsters.h | ✅ PRESENT | data/nethack-5.0/monsters.toml, generated/monsters.rs; agent/tests/golden_determinism.rs `golden_vanilla_bestiary_combat_is_unchanged` (all 383 fight) | Every C species exists as data, with Ukrainian names. Whether it shows up in play depends on monster generation (makemon rows) |
-| 2 | Per-monster stats (lvl, spd, AC, align, size, G_UNIQ) | monsters.h | ✅ PRESENT | data/monsters.rs; pinned by data/tests/bestiary_c_table.rs (spec div. "Bestiary data") | Stats of the existing 55 match C |
+| 2 | Per-monster stats (lvl, spd, AC, align, size, G_UNIQ) | monsters.h | ✅ PRESENT | data/monsters.rs; generated from C by `scripts/extract/gen_rust.py` (CI runs it with `--check`) and pinned by `data/tests/ruleset_vanilla.rs` `test_ruleset_vanilla_monsters_parity` (spec div. "Bestiary data") | Stats of the existing 55 match C |
 | 3 | Per-monster MR %, stone res, M2_MAGIC flags | monsters.h `mr`, `mflags2` | ❌ MISSING | spec div. "Bestiary data" | Spells and wands are resisted differently from C |
 | 4 | Full AD_* set (50) | include/monattk.h | 🟡 PARTIAL | types/lib.rs:591-610 (12 variants) | Most special attacks cannot even be represented |
 | 5 | Full AT_* set (16) | include/monattk.h | 🟡 PARTIAL | types/lib.rs:576-584 (9 variants) | No engulfers, exploders, huggers, stingers, spitters |
@@ -64,7 +64,7 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 33 | Monster digging, tunneling, phasing, swimming, flying | monmove.c:1108 `m_digweapon_check` | ❌ MISSING | movement uses only `is_passable` | Terrain blocks every monster equally |
 | 34 | Invisible or displaced monsters | various | ❌ MISSING | no match for grep `invisible` in sim | None |
 | **mhitu.c (monster vs hero); per AD_ type** |||||
-| 35 | Melee slot loop, to-hit `rnd(20+i)`, `d(n,d)` | mhitu.c:768-912, 1187 | ✅ PRESENT | sim/combat.rs:558-656, core/combat.rs:228-325 | Melee numbers match C |
+| 35 | Melee slot loop, to-hit `rnd(20+i)`, `d(n,d)` | mhitu.c:768-912, 1187 | ✅ PRESENT | `sim/combat.rs` `resolve_monster_attacks`; `core/combat.rs` `mattacku_die`, `mhitm_to_hit` | Melee numbers match C |
 | 36 | AD_PHYS | mhitu.c `hitmu` | ✅ PRESENT | core/combat.rs:293 | Matches C |
 | 37 | AD_FIRE / AD_COLD (resistance zeroes damage) | mhitu.c, uhitm.c `mhitm_ad_fire/cold` | 🟡 PARTIAL | core/combat.rs:278 `resisted`; no item burning or freezing | Potions and scrolls are never destroyed |
 | 38 | AD_DRST / DRDX / DRCO (poison, attribute loss, instadeath) | uhitm.c `mhitm_ad_drst` | 🟡 PARTIAL | sim/ad_effects.rs + sim/progress.rs `poisoned` (attrib.c:317): 1/8, MC, poison resistance, 1/30 deadly, HP or attribute loss | Poisonous stings and bites work against the hero; Str-dependent HP loss at Str 3 missing |
@@ -83,12 +83,12 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 51 | AD_SLIM / AD_POLY / AD_HEAL / AD_DRIN / AD_CURS / AD_RBRE | `mhitm_ad_*` | ❌ MISSING | not in enum (sliming exists only as a hero affliction) | None |
 | 52 | AD_CLRC / AD_SPEL via AT_MAGC | mhitu.c:926 to `castmu` | 🟡 PARTIAL | see mcastu row 70 | Casters only summon skeletons or curse items |
 | 53 | Explode-on-hit (AT_EXPL, `explmu`) | mhitu.c:1591 | ❌ MISSING | no AT_EXPL | No yellow lights or gas spores |
-| 54 | Gaze attacks (`gazemu`) | mhitu.c:1668 | 🟡 PARTIAL | sim/monsters.rs:454-492: Medusa only, flat damage | Simplified |
+| 54 | Gaze attacks (`gazemu`) | mhitu.c:1668 | 🟡 PARTIAL | `sim/monsters.rs` `monster_gazes`: Medusa only, flat damage | Simplified |
 | 55 | Hero passive vs monster (`passiveum`) | mhitu.c:2435 | ❌ MISSING | no match | Polymorphed-hero passives do nothing |
 | 56 | Magic cancellation (MC) | mhitu.c `mhitm_mgc_atk_negated` | 🟡 PARTIAL | sim/worn/ac.rs `magic_negation` (C mhitu.c `magic_negation`): worn armor `a_can`, amulet of guarding, divine protection; tests `guarding_ac_and_mc`, `divine_protection_gives_mc_one` (worn_tests.rs) | Hero side as C; the monster side is M5 |
 | 57 | AC damage reduction `rnd(-u.uac)` | mhitu.c:1208 | ✅ PRESENT | core/combat.rs:181 | Matches C |
 | **mhitm.c (monster vs monster)** |||||
-| 58 | `mattackm` to-hit and damage | mhitm.c:293, 375-441, 1016 | ✅ PRESENT | core/combat.rs:238 `mhitm_to_hit`, sim/combat.rs:558 | Pet fights use C numbers |
+| 58 | `mattackm` to-hit and damage | mhitm.c:293, 375-441, 1016 | ✅ PRESENT | `core/combat.rs` `mhitm_to_hit`, `sim/combat.rs` `resolve_monster_attacks` | Pet fights use C numbers |
 | 59 | Hostiles attacking pets, monster infighting (`fightm`) | mhitm.c:106 | ❌ MISSING | sim/monsters.rs:318: hostiles only attack the hero | Pets are never attacked, so they cannot die in combat |
 | 60 | `passivemm`, `gulpmm` | mhitm.c:1304, 849 | ❌ MISSING | no match | Pets suffer no passive damage, for example from acid blobs |
 | **uhitm.c (hero attacks)** |||||
@@ -98,11 +98,11 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 64 | Artifact special damage (Excalibur, Vorpal beheading, etc.) | artifact.c `artifact_hit` | 🟡 PARTIAL | sim/combat.rs:59-75, 191-217; name-matched; 1/20 Vorpal | Only 5 artifacts are handled |
 | 65 | Floating-eye passive paralysis, acid passive, etc. (`passive`) | uhitm.c:5865 | ❌ MISSING | spec div. (g) | Hitting a floating eye is safe, which removes a classic death |
 | 66 | Polymorphed-hero attacks (`hmonas`) | uhitm.c `hmonas` | ❌ MISSING | PolymorphForm has no archetype (spec div. "Worn armor") | Polymorph gives no new attacks |
-| 67 | Thrown and fired missiles (hero) | dothrow.c `thitmonst` | 🟡 PARTIAL | sim/actions/ranged.rs:68: always hits for a flat 2 | Ranged combat is nearly useless |
+| 67 | Thrown and fired missiles (hero) | dothrow.c `thitmonst` | 🟡 PARTIAL | `sim/throw/thit.rs` `thitmonst`: C's to-hit, then the hit or the miss | Thrown and fired objects follow C; open: an engulfer's sure hit (M5), the heavy iron ball and boulders (M6, M7), eggs, cream pies and venom (M5), a potion that breaks on a monster (M7), taming with food (M5) |
 | 68 | Peaceful attack confirm and safe displacement | uhitm.c:462-509 | ✅ PRESENT | sim/actions/movement.rs; spec div. "Peacefulness" | Matches C, with the listed gaps |
 | 69 | `wakeup` on attack | uhitm.c:1923 | 🟡 PARTIAL | sim/combat.rs:188-195 calls setmangry; there is no sleep to wake from | Only peaceful-angering works |
 | **mcastu.c** |||||
-| 70 | Mage and cleric spell lists (`castmu`, `choose_magic_spell`) | mcastu.c:130 | 🟡 PARTIAL | sim/monsters.rs:497-575: only SummonMonsters (skeletons) and CurseItems, on a turn-modulo cooldown | No psi bolt, destroy armor, touch of death, haste self, or other spells |
+| 70 | Mage and cleric spell lists (`castmu`, `choose_magic_spell`) | mcastu.c:130 | 🟡 PARTIAL | `sim/monsters.rs` `cast_monster_spell`: only SummonMonsters (skeletons) and CurseItems, any other spell does nothing | No psi bolt, destroy armor, touch of death, haste self, or other spells |
 | 71 | `buzzmu` (ray spells) | mcastu.c:989 | ❌ MISSING | no match | Liches do not cast cone of cold or fire |
 | **muse.c** |||||
 | 72 | Defensive item use (healing potions, teleport, digging to escape) | muse.c:441, 796 | ❌ MISSING | no match for grep `find_defensive` | Monsters never quaff or flee by item |
@@ -121,9 +121,9 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 83 | Pet goal and movement (`dog_goal`, `dog_move`) | dogmove.c:485, 979 | 🟡 PARTIAL | sim/monsters.rs:77-210: attacks an adjacent hostile or follows within 2 tiles | Basic following works |
 | 84 | Pet avoids cursed items | dogmove.c | ✅ PRESENT | core/pet_coop.rs:10, sim/monsters.rs:150 | Matches C |
 | 85 | Pet displacement | hack.c | ✅ PRESENT | core/pet.rs:22, sim/actions/movement.rs:159-183 | Works (always swaps; spec div.) |
-| 86 | Pet level-up and promotion | makemon.c:2121 `grow_up` | 🟡 PARTIAL | sim/monsters.rs:653-700: by feeding, at 4/7 instead of 4/6 (spec div.) | Unreachable in play |
+| 86 | Pet level-up and promotion | makemon.c:2121 `grow_up` | 🟡 PARTIAL | `sim/monsters.rs` `feed_companion_pet`: by feeding, at 4/7 instead of 4/6 (spec div.) | Unreachable in play |
 | 87 | Abuse, `wary_dog`, untaming, killing-pet penalty | dog.c:1366, 1296; mon.c:3706 | 🟡 PARTIAL | only the -15 alignment for killing a pet (sim/combat.rs:465) | No tameness loss from abuse |
-| 88 | Riding (`mount_steed`) | steed.c | 🟡 PARTIAL | sim/actions/ranged.rs:132-170 | Present in basic form (outside core scope) |
+| 88 | Riding (`mount_steed`) | steed.c | 🟡 PARTIAL | `sim/actions/ranged.rs` `handle_mount`, `handle_dismount` | Present in basic form (outside core scope) |
 | **steal.c** |||||
 | 89 | Nymph item theft and teleport away | steal.c:343 | ❌ MISSING | no nymph species | None |
 | 90 | Leprechaun gold theft | steal.c:58 | ❌ MISSING | no leprechaun | None |
@@ -140,8 +140,8 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | 98 | Buy: pick up an item, get a quote, pay (`addtobill`, `dopay`) | shk.c:3512, 1759 | 🟡 PARTIAL | sim/actions/inventory.rs:56-60, sim/actions/economy.rs:113-150; price computed at pay time (spec div.) | Buying works |
 | 99 | Price formula (`get_cost`; CHA, dunce, tourist) | shk.c:2899 | 🟡 PARTIAL | sim/actions/economy.rs:96-111; fixed CHA, no o_id surcharge | Prices are close to C |
 | 100 | Sell: drop an item, get an offer (`sellobj`, `set_cost`) | shk.c:3935, 3170 | ❌ MISSING | sim/actions/inventory.rs:72-104 `handle_drop` has no shop logic | You cannot sell loot |
-| 101 | Price identification | shk.c `get_cost` o_id variance | 🟡 PARTIAL | sim/actions/economy.rs:152 non-C "appraise" command; no unidentified variance, so there is nothing to identify | Price-ID strategy is not possible |
-| 102 | Shoplifting (`u_left_shop`, `rob_shop`, `call_kops`) | shk.c:579, 687, 510 | 🟡 PARTIAL | sim/actions/movement.rs:389-418: shopkeeper turns hostile; no Kops, no stolen_value | Theft is easier than in C |
+| 101 | Price identification | shk.c `get_cost` o_id variance | 🟡 PARTIAL | `sim/actions/economy.rs` `handle_price_check` (non-C "appraise" command), `shop_buy_price` and `shop_sell_price` pass no o_id surcharge (`core` `buy_price` has it) | Unidentified objects exist since M4, but no shop prices them by o_id yet (M5) |
+| 102 | Shoplifting (`u_left_shop`, `rob_shop`, `call_kops`) | shk.c:579, 687, 510 | 🟡 PARTIAL | `sim/actions/hero_step.rs` `leave_shop_unpaid`: shopkeeper turns hostile; no Kops, no stolen_value | Theft is easier than in C |
 | 103 | Shopkeeper blocks the door or follows (`shk_move`) | shk.c `shk_move` | ❌ MISSING | shopkeeper is stationary (sim/monsters.rs:221-227) | You can walk out freely while carrying a pick |
 | 104 | Shop damage (dig, break door, `pay_for_damage`) | shk.c `costly_damage` / `pay_for_damage` | ❌ MISSING | no match for grep `costly\|pay_for` | No repair bills |
 | 105 | Used-up merchandise fees (`stolen_value`, usage fee) | shk.c:3776 | ❌ MISSING | no match | Eating or using unpaid items is free |
@@ -162,12 +162,12 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | **quest.c** |||||
 | 115 | Leader chat, level gate, artifact return | quest.c:282 `chat_with_leader`, 371 | 🟡 PARTIAL | core/quest.rs:80-131, sim/actions/stairs.rs:834 | Works, but needs XL 14, which is unreachable (row 17) |
 | 116 | Expulsion for bad alignment | quest.c:186 `expulsion` | ❔ UNSURE | consult_leader returns Err strings; no permanent expulsion was found | Possibly missing |
-| 117 | Nemesis speech, nemesis artifact drop | quest.c:403 `nemesis_speaks` | 🟡 PARTIAL | sim/combat.rs:483-500 drops the artifact on kill; no speech | Works mechanically |
+| 117 | Nemesis speech, nemesis artifact drop | quest.c:403 `nemesis_speaks` | 🟡 PARTIAL | `sim/combat.rs` `on_actor_killed` drops the artifact on kill; no speech | Works mechanically |
 | 118 | Guardian anger on attacking or killing the leader | mon.c:3733 | ✅ PRESENT | sim/combat.rs:349 | Matches C |
 | **Bosses and other** |||||
 | 119 | Vlad, Croesus, Medusa, master lich placement | special levels | ❌ MISSING (UNSURE for Medusa) | archetypes exist; no spawn found in sim/actions/stairs.rs | Bosses are not in play |
 | 120 | Bones ghost | bones.c | ✅ PRESENT | sim/bones.rs:67-90 | Works |
-| 121 | Summon-skeleton spell (non-C approximation) | mcastu.c | 🟡 PARTIAL | sim/monsters.rs:504-540 | Not C (C uses `nasty` or `makemon`) |
+| 121 | Summon-skeleton spell (non-C approximation) | mcastu.c | 🟡 PARTIAL | `sim/monsters.rs` `summon_skeletons` | Not C (C uses `nasty` or `makemon`) |
 
 ## Status counts (rows 1-121)
 

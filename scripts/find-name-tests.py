@@ -11,10 +11,14 @@ Looked at: .rs files of crates/*/src outside `generated/`, `tests/`, `owner_pers
 name ending `_name`, or a variable bound in the same function from one by `to_lowercase()`,
 `as_str()` and the like. One finding (rule `name-test`) per function, naming the forms met:
 
-  contains      `.contains(` `.starts_with(` `.ends_with(` on a name (a word list with `any` ends here)
-  eq            `== "text"`, `!= "text"`, `.eq_ignore_ascii_case(` on a name
+  contains      `.contains(` `.starts_with(` `.ends_with(` on a name, or on the parameter of a closure the name is
+                handed to (`n.is_some_and(|x| x.contains("cat"))`; a word list with `any` ends here)
+  eq            `== "text"`, `== CONST` (a constant), `!= "text"`, `.eq_ignore_ascii_case(` on a name, also in such a closure
   member        `LIST.contains(&<name>)`, a set or list of names asked for one name
   match         `match <name> {`, `match (<name>, ..) {`, `matches!(<name>, ..)`
+
+Not seen: a name passed to a function that tests it (`is_acid(&item.name)`). Such calls are mostly lookups
+of a table keyed by the name (`role_stats(&w.role_name)`), and the tester itself is found by its own text test.
 
 Not findings: text a player or a client typed (the wish, search, commands: the folders and files in
 TYPED), and a line (or the one above it) that carries `// typed:` with its reason.
@@ -85,6 +89,23 @@ def typed_lines(text):
     return out
 
 
+CLOSURE_RE = re.compile(r"\s*(?:\(\s*\)\s*)?\.\s*(?:is_some_and|is_ok_and|map_or|map|filter|any|all|find|position)\s*\(\s*(?:[^|(),]*,\s*)?\|\s*&?\s*([a-z_]\w*)\s*\|")
+
+
+def closure_form(after):
+    """A name handed to a closure that tests its parameter: `n.is_some_and(|x| x == "cat")`."""
+    m = CLOSURE_RE.match(after)
+    if not m:
+        return None
+    v = re.escape(m.group(1))
+    body = after[m.end():m.end() + 200]
+    if re.search(r"(?<![\w.])" + v + r"\s*\.\s*(?:contains|starts_with|ends_with|eq_ignore_ascii_case)\s*\(", body):
+        return "contains"
+    if re.search(r'(?<![\w.])&?\s*\*?' + v + r'\s*[!=]=\s*"|"\s*[!=]=\s*&?\*?' + v + r"\b", body):
+        return "eq"
+    return None
+
+
 def scan(code, rel, text):
     """[(file, line, function, forms)] of one blanked, test-free source text."""
     spans = fn_spans(code)
@@ -119,12 +140,15 @@ def scan(code, rel, text):
                 form = "eq"
             elif re.search(r"\bmatch\s+$", before) and re.match(r"\s*\{", after):
                 form = "match"
-            elif re.search(r'"\s*[!=]=\s*&?\s*$', before):
-                form = "eq"
+            elif re.search(r'"\s*[!=]=\s*&?\s*$', before) or re.match(r"\s*[!=]=\s*&?\s*[A-Z][A-Z0-9_]+\b(?!\s*[(:])", after) \
+                    or re.search(r"(?<![\w:])[A-Z][A-Z0-9_]+\s*[!=]=\s*&?\s*$", before):
+                form = "eq"  # text, or a string constant, on the other side
             elif re.search(r"\.\s*contains(?:_key)?\s*\(\s*&?\s*$", before) and re.match(r"\s*\)", after):
                 form = "member"  # a set or a list of names asked for this one
             elif re.search(r"(?:\bmatch\s*\(|\bmatches!\s*\()[^{};]*$", before) and re.match(r"\s*[,)]", after):
                 form = "match"
+            if not form:
+                form = closure_form(after)
             if not form:
                 continue
             line = fdc.line_of(code, start + m.start())

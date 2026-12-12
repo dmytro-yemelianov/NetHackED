@@ -594,6 +594,12 @@ fn record_death_notes_the_amulet() {
     let t = oracle::load("escape-dl1");
     let mut w = hero(&t);
     carry(&mut w, ItemKindId::FAKE_AMULET_OF_YENDOR);
+    // the note follows the kind, not the name
+    for (_, item) in w.arena.items.iter_mut() {
+        if item.name.contains("imitation") {
+            item.name = "plastic toy".into();
+        }
+    }
     let at = w.arena.actors[w.player_id].coord;
     w.level.set_tile(at, Tile::Stairs { up: true });
     let mut s = session(w);

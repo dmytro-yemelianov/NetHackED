@@ -12,8 +12,13 @@ pub use obj_state::{HowLost, ObjState};
 mod slots;
 pub use slots::Slots;
 
-/// The name of C's `BOULDER` object, for the pile order.
-const BOULDER: &str = "boulder";
+/// C's `BOULDER` object symbol, for the pile order.
+const BOULDER: &str = "BOULDER";
+
+/// C `otyp == BOULDER`.
+fn is_boulder(item: &ItemRecord) -> bool {
+    matches!(&item.definition, Some(ItemDefinition::Vanilla(symbol)) if symbol == BOULDER)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ItemLocation {
@@ -395,12 +400,12 @@ pub fn relink(items: &mut ItemStorage, next_link: &mut u64, id: ItemId) {
     let ItemLocation::Floor(at) = item.location else {
         return;
     };
-    if item.name == BOULDER {
+    if is_boulder(item) {
         return;
     }
     let mut pile = chain(items, &ItemLocation::Floor(at));
     pile.retain(|other| *other != id);
-    let boulders = pile.into_iter().take_while(|o| items[*o].name == BOULDER);
+    let boulders = pile.into_iter().take_while(|o| is_boulder(&items[*o]));
     // lowest boulder first, so that their order stays
     for boulder in boulders.collect::<Vec<_>>().into_iter().rev() {
         *next_link += 1;

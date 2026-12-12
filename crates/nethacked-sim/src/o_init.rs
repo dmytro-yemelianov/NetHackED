@@ -209,7 +209,8 @@ impl SimulationWorld {
         self.role_id == Some(role)
     }
 
-    /// C `Role_if` of a role that is not an engine role (`RoleId`) yet.
+    /// C `Role_if` of a role that has no `RoleId` yet (Priest, Samurai): the
+    /// character's role name. An engine role goes by [`Self::role_is`].
     pub(crate) fn role_named(&self, role: &str) -> bool {
         self.role_name.eq_ignore_ascii_case(role)
     }
