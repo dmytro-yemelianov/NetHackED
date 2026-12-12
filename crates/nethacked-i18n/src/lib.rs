@@ -2227,6 +2227,9 @@ fn monster_uk_from_table(name: &str) -> Option<&'static str> {
 /// Ukrainian names of the NetHack 5.0 object kinds and artifacts.
 static OBJECTS_UK_TSV: &str = include_str!("../data/objects.uk.tsv");
 
+/// Ukrainian names of the spells (`data/spells.uk.tsv`), in the nominative.
+static SPELLS_UK_TSV: &str = include_str!("../data/spells.uk.tsv");
+
 /// Look up `name` in an `english<TAB>ukrainian` table (`#` lines are comments).
 fn uk_from_table(table: &'static str, name: &str) -> Option<&'static str> {
     table

@@ -275,18 +275,13 @@ impl Messages {
         }
     }
 
-    /// A C spell name (`force bolt`) in the locale.
+    /// A C spell name (`force bolt`) in the locale, from `data/spells.uk.tsv`.
     pub fn spell_name(name: &str, locale: Locale) -> String {
-        let uk = match name {
-            "force bolt" => "силовий удар",
-            "magic missile" => "магічна стріла",
-            "healing" => "зцілення",
-            "extra healing" => "сильне зцілення",
-            _ => name,
-        };
         match locale {
             Locale::En => name.into(),
-            Locale::Uk => uk.into(),
+            Locale::Uk => crate::uk_from_table(crate::SPELLS_UK_TSV, name)
+                .unwrap_or(name)
+                .into(),
         }
     }
 

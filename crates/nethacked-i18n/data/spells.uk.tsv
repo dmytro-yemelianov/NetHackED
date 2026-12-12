@@ -1,0 +1,43 @@
+# Ukrainian names of the spells of NetHack 5.0 (OBJ_NAME of the SPE_* objects in data/nethack-5.0/objects.toml), in the nominative.
+# Format: english<TAB>ukrainian. The book names in objects.uk.tsv carry the same words in the genitive.
+dig	копання
+magic missile	магічна стріла
+fireball	вогняна куля
+cone of cold	конус холоду
+sleep	сон
+finger of death	перст смерті
+light	світло
+detect monsters	виявлення монстрів
+healing	зцілення
+knock	відмикання
+force bolt	силовий удар
+confuse monster	сум'яття монстра
+cure blindness	зцілення сліпоти
+drain life	висмоктування життя
+slow monster	уповільнення монстра
+wizard lock	чарівний замок
+create monster	створення монстра
+detect food	виявлення їжі
+cause fear	страх
+clairvoyance	ясновидіння
+cure sickness	зцілення хвороби
+charm monster	зачарування монстра
+haste self	прискорення
+detect unseen	виявлення невидимого
+levitation	левітація
+extra healing	сильне зцілення
+restore ability	відновлення здібностей
+invisibility	невидимість
+detect treasure	виявлення скарбів
+remove curse	зняття прокляття
+magic mapping	магічна мапа
+identify	розпізнавання
+turn undead	вигнання нежиті
+polymorph	перетворення
+teleport away	телепортація геть
+create familiar	створення фамільяра
+cancellation	скасування
+protection	захист
+jumping	стрибок
+stone to flesh	камінь у плоть
+chain lightning	ланцюгова блискавка

@@ -51,6 +51,7 @@ impl Messages {
     /// C `peffect_see_invisible` (potion.c), of fruit juice too.
     pub fn tastes_like_juice(cursed: bool, diluted: bool, halluc: bool, locale: Locale) -> String {
         let juice = fruitname(true);
+        let juice_uk = crate::t_item(&juice, Locale::Uk);
         match (locale, cursed, halluc) {
             (Locale::En, true, true) => "Yecch!  This tastes overripe.".into(),
             (Locale::En, true, false) => "Yecch!  This tastes rotten.".into(),
@@ -71,9 +72,9 @@ impl Messages {
                     ""
                 };
                 if halluc {
-                    format!("На смак як цілком природний напій, 10% {mixed}{juice}.")
+                    format!("На смак як цілком природний напій, 10% {mixed}{juice_uk}.")
                 } else {
-                    format!("На смак як {mixed}{juice}.")
+                    format!("На смак як {mixed}{juice_uk}.")
                 }
             }
         }
