@@ -407,10 +407,11 @@ fn zap_ok(w: &SimulationWorld, index: usize) -> Fit {
     }
 }
 
-/// C `oc_dir` of the carried wand at `index`, from the catalog.
+/// C `oc_dir` of the carried wand at `index`: the catalog's, or this game's
+/// for the wand of nothing.
 fn wand_dir(w: &SimulationWorld, index: usize) -> Option<WandDir> {
     let item = carried(w, index)?;
-    w.ruleset.item(&item.name)?.wand_dir
+    w.wand_oc_dir(w.ruleset.item(&item.name)?)
 }
 
 // C: cmd.c getdir. `None` is a cancel.

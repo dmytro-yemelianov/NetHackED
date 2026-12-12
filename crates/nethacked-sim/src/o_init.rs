@@ -3,11 +3,26 @@
 //! change nothing.
 
 use nethacked_arena::ItemId;
-use nethacked_data::ItemKindId;
+use nethacked_data::{ItemDef, ItemKindId, WandDir};
 
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
+    /// C `objects[def.otyp].oc_dir` of this game: the wand of nothing's
+    /// direction is drawn per game (o_init.c:234, `wan_nothing_dir()`), every
+    /// other type has its generated one (`ItemDef.wand_dir`).
+    // C: objects.h oc_dir; o_init.c:234
+    pub fn wand_oc_dir(&self, def: &ItemDef) -> Option<WandDir> {
+        if def.id == Some(ItemKindId::WAN_NOTHING) {
+            return Some(match self.wan_nothing_dir() {
+                1 => WandDir::NoDir,
+                2 => WandDir::Immediate,
+                _ => WandDir::Ray,
+            });
+        }
+        def.wand_dir
+    }
+
     /// C `init_objects` (o_init.c:151): the shuffle of looks, the pre-known
     /// names and the gem colors. Not ported yet (I1).
     ///
