@@ -66,6 +66,7 @@ pub use keymap::{
     unknown_command_text,
 };
 pub use mcp::{handle_mcp_request, run_mcp_server};
+pub use menus::window::{MenuStep, MenuWindow};
 pub use messages::{messages_for, pack_messages, MessageRing};
 pub use naming::{DiscoveryRow, InventoryRow};
 pub use observation::{ActorObservation, GameObservation, TileInspection};
