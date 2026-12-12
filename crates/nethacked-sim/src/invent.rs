@@ -3,8 +3,8 @@
 //! the list (`show`) and `#adjust` (`adjust`).
 
 mod adjust;
-mod hold;
-mod letters;
+pub(crate) mod hold;
+pub(crate) mod letters;
 mod merge;
 mod show;
 

@@ -134,7 +134,7 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Unidentified appearances in inventory | objnam.c xname | ❌ MISSING | items display true name (`t_item(&item.name)`, main.rs:365); no ident state on `ItemRecord` | No identification game in the UI |
 | "(weapon in hand)" / worn tags | objnam.c doname | 🟡 PARTIAL | TUI "in hand" tag only (main.rs:360-364); web none; no "(being worn)" | Cannot tell what is worn |
 | Unpaid item cost in inventory | invent.c:3700 dounpaid | 🟡 PARTIAL | web shows unpaid cost (play.js:269); TUI no | TUI shoppers lack prices |
-| Item pick-up menu for piles | pickup.c pickup | 🟡 PARTIAL | `,` picks one auto-chosen item (actions/inventory.rs:12-30) | the menu for piles (M4) |
+| Item pick-up menu for piles | pickup.c pickup | 🟡 PARTIAL | `sim/pickup.rs` `dopickup_some`, `menu_pickup`; `pickup_tests` (`picks_survive_the_index_shift`, `a_list_takes_one_turn`), `m4_gate1` (`names_events_pick_up_inventory_and_wield`) | The engine picks up a list of floor objects, each with a count, as one command; the frontends do not show the menu yet, so `,` takes one object of its own choice (A2) |
 | Status: name and title | botl.c:48 do_statusline1 | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
 | Status: St Dx Co In Wi Ch | botl.c:48 | ✅ PRESENT | agent status.rs status_lines; terminal render.rs, browser statusJson | - |
 | Status: alignment | botl.c:48 | ✅ PRESENT | TUI 3-letter (main.rs:1164-1165); web full (play.js:207) | - |

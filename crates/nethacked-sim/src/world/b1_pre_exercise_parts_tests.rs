@@ -47,8 +47,8 @@ fn world() -> (SimulationWorld, ItemId) {
 }
 
 fn tier_parts(world: &SimulationWorld) -> EncumbranceTier {
-    let (items, lev) = (&world.arena.items, world.levitation());
-    hero_encumbrance_parts(items, world.player_id, lev, &world.progress)
+    let (items, load) = (&world.arena.items, world.load());
+    hero_encumbrance_parts(items, world.player_id, load, &world.progress)
 }
 
 #[test]

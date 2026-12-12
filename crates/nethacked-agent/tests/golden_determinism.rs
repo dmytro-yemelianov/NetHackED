@@ -129,7 +129,7 @@ const EXPECTED_RUNS: [u64; 4] = [
     8_452_354_198_332_427_955,
     9_810_070_965_391_185_639,
     1_548_250_663_353_579_777,
-    6_959_746_301_135_034_514,
+    3_908_659_952_941_613_529,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

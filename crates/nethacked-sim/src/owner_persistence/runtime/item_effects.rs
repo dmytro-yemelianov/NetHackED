@@ -1545,11 +1545,15 @@ fn execute_zap(
     // Parked: these facts carry no `hero_props`; the timed afflictions stand
     // in for C's Levitation, Blind and Hallucination.
     let t = &h.hero.afflictions.transient;
+    let load = crate::exercise::Load {
+        levitating: false,
+        gold: bill.player_gold,
+    };
     let preflight = crate::actions::wand_legacy::zap_preflight(
         h.player_id,
         &obj.items,
         &a.actors,
-        (false, t.blinded > 0, t.hallucinating > 0),
+        (load, t.blinded > 0, t.hallucinating > 0),
         &h.progress,
         &geo.level,
         &sess.role_name,
@@ -1610,7 +1614,7 @@ fn execute_zap(
             backfire,
             None, // parked: no discoveries here
             h.player_id,
-            (false, false), // parked: no hero_props here (Levitation, Half_physical_damage)
+            (load, false), // parked: no hero_props here (Levitation, Half_physical_damage)
             &config.ruleset,
             sess.locale,
             &mut obj.items,

@@ -2,6 +2,7 @@
 //! hack.c2616-2635/4295-4395, pickup.c1583-1609, mkobj.c1947-1955.
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier::*;
+use nethacked_core::Reply;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId, Prop, Ruleset};
 use nethacked_sim::{ActionAst, Coord, Direction, GameEvent, SimulationWorld, Tile};
@@ -69,6 +70,15 @@ fn world() -> SimulationWorld {
     world
 }
 
+/// `action`, and yes to C `lift_object`'s question about a heavier load.
+fn lift(w: &mut SimulationWorld, action: ActionAst) -> Vec<GameEvent> {
+    let mut events = w.step_player_action(action);
+    if w.pending_question().is_some() {
+        events.extend(w.step_player_action(ActionAst::Answer(Reply::Yes)));
+    }
+    events
+}
+
 fn owned_item(world: &mut SimulationWorld, weight: u32, location: ItemLocation) -> ItemId {
     let mut rules = (*Ruleset::vanilla()).clone();
     let def = rules
@@ -129,7 +139,7 @@ fn public_owned_pickup_drop_and_exact_lifting_boundary() {
             serde_json::from_value(serde_json::to_value(&world).unwrap()).unwrap();
         wait.step_player_action(ActionAst::Wait);
         let turn = world.scheduler.turn;
-        let events = world.step_player_action(ActionAst::PickUp);
+        let events = lift(&mut world, ActionAst::PickUp);
         assert_eq!(
             events
                 .iter()
@@ -142,9 +152,14 @@ fn public_owned_pickup_drop_and_exact_lifting_boundary() {
         );
         assert_eq!(world.hero_encumbrance(), tier);
         if !accepted {
+            wait.observe_object(item); // the refusal names it
             assert_eq!(world.scheduler.turn, wait.scheduler.turn);
             assert_eq!(world.scheduler.hero_energy, wait.scheduler.hero_energy);
-            assert_same_state(&world, &wait, "You are carrying too much to pick that up.");
+            assert_same_state(
+                &world,
+                &wait,
+                "There is a +0 dagger here, but it is too heavy for you to lift.",
+            );
         }
         if accepted {
             assert_eq!(
@@ -268,6 +283,8 @@ fn container_removal_refusal_projects_weight_and_restores_parent() {
         container_index: 0,
         item_index: 0,
     });
+    wait.observe_object(item); // the refusal names both
+    wait.observe_object(bag);
     assert_eq!(
         world.arena.items.get(item).unwrap().location,
         ItemLocation::InContainer(bag)
@@ -278,14 +295,15 @@ fn container_removal_refusal_projects_weight_and_restores_parent() {
     assert_same_state(
         &world,
         &wait,
-        "You are carrying too much to remove that item.",
+        "There is a +0 dagger in the bag, but you cannot carry any more.",
     );
     assert_eq!(world.rng.next_u64(), wait.rng.next_u64());
     world.progress.attr_base[4] = 11;
-    world.step_player_action(ActionAst::TakeFromContainer {
+    let take = ActionAst::TakeFromContainer {
         container_index: 0,
         item_index: 0,
-    });
+    };
+    lift(&mut world, take);
     assert_eq!(world.hero_carried_weight(), 2475);
     assert_eq!(
         world.arena.items.get(item).unwrap().location,

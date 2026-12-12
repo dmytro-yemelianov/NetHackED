@@ -506,6 +506,14 @@ fn owned_custom_speed_is_snapshotted_and_constructors_never_allocate() {
     );
 }
 
+/// `,`, and yes to C `lift_object`'s question about a heavier load.
+fn pick_up(w: &mut SimulationWorld) {
+    w.step_player_action(ActionAst::PickUp);
+    if w.pending_question().is_some() {
+        w.step_player_action(ActionAst::Answer(nethacked_core::Reply::Yes));
+    }
+}
+
 #[test]
 fn public_burden_counts_repeat_after_inventory_and_attribute_transitions() {
     for (load, turns, actions) in [
@@ -523,14 +531,14 @@ fn public_burden_counts_repeat_after_inventory_and_attribute_transitions() {
                 w.progress.attr_base[4] = 25;
                 let item = weight(&mut w, load);
                 w.arena.items[item].location = ItemLocation::Floor(w.hero_coord());
-                w.step_player_action(ActionAst::PickUp);
+                pick_up(&mut w);
                 assert_eq!(
                     w.arena.items[item].location,
                     ItemLocation::CarriedBy(w.player_id)
                 );
                 w.step_player_action(ActionAst::Drop(0));
                 assert_eq!(w.hero_carried_weight(), 0);
-                w.step_player_action(ActionAst::PickUp);
+                pick_up(&mut w);
                 w.progress.attr_base[0] = 16;
                 w.progress.attr_base[4] = 15;
             } else {

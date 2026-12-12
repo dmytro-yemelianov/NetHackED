@@ -769,7 +769,7 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
             _ => {}
         }
 
-        let events = world.step_player_action(action);
+        let events = crate::bot_step::step(&mut world, action);
 
         for e in &events {
             match e {
@@ -892,7 +892,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
         }
 
         let action_str = format!("{action:?}");
-        let events = world.step_player_action(action);
+        let events = crate::bot_step::step(&mut world, action);
 
         let mut log_msgs = Vec::new();
         for e in &events {
