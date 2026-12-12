@@ -614,6 +614,40 @@ fn a_full_pack_drops_the_wish() {
     assert_eq!(w.invent().len(), 52);
 }
 
+// C: zap.c makewish, oops_msg: the verb of `aobjnam(otmp, verb)`, as the
+// Ukrainian line says it (a verb the line lost once).
+#[test]
+fn a_wish_that_falls_keeps_its_verb_in_ukrainian() {
+    let (mut w, _) = asked();
+    w.set_locale(Locale::Uk);
+    while w.invent().len() < 52 {
+        let at = ItemLocation::CarriedBy(w.player_id);
+        let def = w
+            .ruleset
+            .create_item_record_by_id(K::LOCK_PICK, at, Buc::Uncursed);
+        let id = w.arena.spawn_item(def.unwrap());
+        w.addinv_nomerge(id, &mut Vec::new());
+    }
+    let here = w.hero_coord();
+    for (tile, text, line) in [
+        (Tile::Room, "blessed sack", "Ой!  Торба падає на підлогу!"),
+        (
+            Tile::Room,
+            "cockatrice corpse",
+            "Обережно! Труп (кокатрис) з'являється на підлозі!",
+        ),
+        (
+            Tile::Pool { frozen: true },
+            "lamp",
+            "Ой!  Лампа відлітає від вас!",
+        ),
+    ] {
+        w.level.set_tile(here, tile);
+        w.makewish(WishGiver::Other, &mut Vec::new());
+        assert_eq!(lines(&w.wish_for(text, false)), [line]);
+    }
+}
+
 // C: zap.c makewish, otmp->wishedfor; invent.c hold_another_object
 #[test]
 fn a_corpse_that_kills_at_a_touch_is_laid_down() {
