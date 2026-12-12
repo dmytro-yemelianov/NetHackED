@@ -7,12 +7,14 @@ use nethacked_dungeon::{
     generate_dungeon_level, generate_gehennom_maze_level, generate_moloch_sanctum_level,
     generate_sokoban_level, generate_valley_of_the_dead,
 };
-use nethacked_types::{BranchCoord, BranchId, Buc, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{BranchCoord, BranchId, Coord, Tile, COLNO, ROWNO};
 use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::mkobj::Birthplace;
 use crate::world::{SimulationWorld, StoredLevel};
+
+use room_loot::Script;
 
 pub const SANCTUM_DEPTH: usize = 6;
 
@@ -299,19 +301,19 @@ impl SimulationWorld {
                     let (soko_level, boulder_coords) = generate_sokoban_level(depth);
                     self.level = soko_level;
 
-                    // Spawn puzzle boulders
+                    // Spawn puzzle boulders (C: soko1-1.lua:40)
                     for bc in boulder_coords {
-                        self.put_level_object(ItemKindId::BOULDER, bc, Buc::Uncursed, place);
+                        self.create_object(ItemKindId::BOULDER, bc, Script::default(), place);
                     }
 
-                    // Spawn prize in prize chamber (at depth 1: Bag of Holding)
+                    // Prize chamber (at depth 1: Bag of Holding; C: soko1-1.lua:104)
                     let prize_coord = Coord::new_unchecked(64, 10);
                     let prize_kind = if depth == 1 {
                         ItemKindId::BAG_OF_HOLDING
                     } else {
                         ItemKindId::AMULET_OF_REFLECTION
                     };
-                    self.put_level_object(prize_kind, prize_coord, Buc::Blessed, place);
+                    self.create_object(prize_kind, prize_coord, Script::PRIZE, place);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::enter_sokoban(self.locale).into(),
@@ -342,12 +344,9 @@ impl SimulationWorld {
                         nethacked_dungeon::generate_mines_end_level(&mut self.rng);
                     self.level = lvl;
 
-                    self.put_level_object(
-                        ItemKindId::LUCKSTONE,
-                        luckstone_coord,
-                        Buc::Uncursed,
-                        place,
-                    );
+                    // C: minend-1.lua:77
+                    let (stone, at) = (ItemKindId::LUCKSTONE, luckstone_coord);
+                    self.create_object(stone, at, Script::PRIZE, place);
 
                     let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
                     for (i, &center) in centers.iter().enumerate() {
@@ -403,14 +402,10 @@ impl SimulationWorld {
                         }
                     }
 
-                    // Spawn Bell of Opening in Valley of the Dead
+                    // Bell of Opening in Valley of the Dead (C: the nemesis
+                    // has it, makemon.c:1379)
                     let bell_coord = self.level.rooms[1].center();
-                    self.put_level_object(
-                        ItemKindId::BELL_OF_OPENING,
-                        bell_coord,
-                        Buc::Blessed,
-                        place,
-                    );
+                    self.mongets(ItemKindId::BELL_OF_OPENING, bell_coord, place);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::cross_valley_of_dead(self.locale).into(),
@@ -452,23 +447,17 @@ impl SimulationWorld {
                     }
                     let mut spots = order.into_iter();
                     if let Some(c) = spots.next() {
-                        self.put_level_object(
-                            ItemKindId::CANDELABRUM_OF_INVOCATION,
-                            c,
-                            Buc::Uncursed,
-                            place,
-                        );
+                        // C: Vlad has it (makemon.c:1354)
+                        self.mongets(ItemKindId::CANDELABRUM_OF_INVOCATION, c, place);
                     }
                     if let Some(c) = spots.next() {
-                        self.put_level_object(
-                            ItemKindId::SPE_BOOK_OF_THE_DEAD,
-                            c,
-                            Buc::Blessed,
-                            place,
-                        );
+                        // C: wizard1.lua:60
+                        let book = ItemKindId::SPE_BOOK_OF_THE_DEAD;
+                        self.create_object(book, c, Script::default(), place);
                     }
                     for c in spots.take(7) {
-                        self.put_level_object(ItemKindId::WAX_CANDLE, c, Buc::Uncursed, place);
+                        // C: minetn-1.lua:99-102, where `quantity` is drawn
+                        self.create_object(ItemKindId::WAX_CANDLE, c, Script::ONE, place);
                     }
 
                     events.push(GameEvent::LogMessage {
@@ -504,12 +493,9 @@ impl SimulationWorld {
                         );
                     }
 
-                    self.put_level_object(
-                        ItemKindId::AMULET_OF_YENDOR,
-                        self.level.stairs_down,
-                        Buc::Blessed,
-                        place,
-                    );
+                    // C: the high priest has it (priest.c:262)
+                    let at = self.level.stairs_down;
+                    self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::enter_moloch_sanctum(self.locale).into(),
@@ -736,12 +722,8 @@ impl SimulationWorld {
                     // At depth 5 in Dungeons of Doom, spawn the Amulet of Yendor
                     if branch == BranchId::DungeonsOfDoom && depth == 5 {
                         if let Some(deepest_room) = self.level.rooms.last() {
-                            self.put_level_object(
-                                ItemKindId::AMULET_OF_YENDOR,
-                                deepest_room.center(),
-                                Buc::Blessed,
-                                place,
-                            );
+                            let at = deepest_room.center();
+                            self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
                             events.push(GameEvent::LogMessage {
                                 text: nethacked_i18n::Messages::amulet_cosmic_radiance(self.locale)
                                     .into(),
@@ -1138,6 +1120,9 @@ mod room_loot;
 
 #[cfg(all(test, feature = "oracle"))]
 mod room_item_tests;
+
+#[cfg(all(test, feature = "oracle"))]
+mod fixed_object_tests;
 
 #[cfg(all(test, feature = "oracle"))]
 mod artifact_room_tests;
