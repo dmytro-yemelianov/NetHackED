@@ -145,8 +145,9 @@ fn show_rows(stdout: &mut Stdout, title: &str, rows: &[String], locale: Locale) 
     }
 }
 
-/// A `PromptKind::Page`: the lines in a full-screen window; any key closes it
-/// and the screen is erased (C `tty_dismiss_nhwindow`, `erase_menu_or_text`).
+/// A `PromptKind::Page`: the lines in a full-screen window; a key turns the
+/// page and Escape closes the window (C `process_text_window`). Then the
+/// screen is erased (C `tty_dismiss_nhwindow`, `erase_menu_or_text`).
 pub(crate) fn show_page(stdout: &mut Stdout, lines: &[String], more: &str) -> io::Result<()> {
     let (cols, rows) = crossterm::terminal::size().unwrap_or((80, 24));
     let room = usize::from(rows.saturating_sub(1)).max(1);
@@ -161,7 +162,9 @@ pub(crate) fn show_page(stdout: &mut Stdout, lines: &[String], more: &str) -> io
             Print(clip(more, cols))
         )?;
         stdout.flush()?;
-        wait_key()?;
+        if wait_key()? == KeyCode::Esc {
+            break;
+        }
     }
     queue!(stdout, Clear(ClearType::All))?;
     stdout.flush()
@@ -172,11 +175,11 @@ fn clip(text: &str, cols: u16) -> String {
     text.chars().take(usize::from(cols)).collect()
 }
 
-fn wait_key() -> io::Result<()> {
+fn wait_key() -> io::Result<KeyCode> {
     loop {
         if let Event::Key(key) = crate::input::read_event()? {
             if key.kind == KeyEventKind::Press {
-                return Ok(());
+                return Ok(key.code);
             }
         }
     }

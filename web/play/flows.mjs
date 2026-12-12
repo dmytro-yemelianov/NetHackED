@@ -45,8 +45,8 @@ function harness({ wasm, state, commandOf, runCommand, promptKey, extKey, startE
   function press(key) {
     if (state.messages.length) state.messages.shift();
     else if (state.mode === 'overlay') {
-      if (!nextPage()) state.mode = 'play';
-    } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') nextPage();
+      if (!nextPage(key)) state.mode = 'play';
+    } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') nextPage(key);
     else if (state.mode === 'prompt') (state.pending.ext ? extKey : promptKey)(key);
     else if (key === '#') startExt();
     else {
@@ -115,6 +115,14 @@ export async function runFlows(lang) {
     keys('\\');
     assert.equal(id(), 'display_nhwindow:known');
     for (let i = 0; i < 20 && state.mode === 'prompt'; i++) keys('x');
+    done();
+  });
+
+  test(tag('Escape closes a list of several pages at once'), () => {
+    hero();
+    keys('\\');
+    assert.ok(state.overlayRest.length > 0, 'more than one page');
+    keys('<Escape>');
     done();
   });
 

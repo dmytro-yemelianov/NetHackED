@@ -136,8 +136,8 @@ function modalKey(key) {
     if (key === 'd') downloadDumplog(state.over.dumplog, state.over.name);
     else endGame();
   } else if (state.mode === 'overlay') {
-    if (!nextPage()) state.mode = 'play';
-  } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') nextPage();
+    if (!nextPage(key)) state.mode = 'play';
+  } else if (state.mode === 'prompt' && state.overlay && state.pending.kind !== 'Page') nextPage(key);
   else if (state.mode === 'prompt') (state.pending.ext ? extKey : promptKey)(key);
   else return false;
   return true;

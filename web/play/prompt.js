@@ -174,8 +174,10 @@ export function openPages(pages) {
   [state.overlay, ...state.overlayRest] = pages;
 }
 
-// The next page of the open text window; false when it was the last.
-export function nextPage() {
+// The next page of the open text window; false when it was the last. Escape
+// closes the window at once (wintty.c process_text_window, WIN_CANCELLED).
+export function nextPage(key) {
+  if (key === 'Escape') state.overlayRest = [];
   state.overlay = state.overlayRest.shift() ?? null;
   return state.overlay !== null;
 }
@@ -186,15 +188,15 @@ function list(items) {
 }
 
 // Any key turns the page; after the last the engine is answered Cancel.
-function pageKey(send) {
-  if (nextPage()) return undefined;
+function pageKey(send, key) {
+  if (nextPage(key)) return undefined;
   return send('Cancel');
 }
 
 // One key in a prompt. Esc is Cancel for every kind.
 export function promptKey(key) {
   const { kind, prompt } = state.pending;
-  if (kind === 'Page') return pageKey(answer);
+  if (kind === 'Page') return pageKey(answer, key);
   if (kind === 'Menu') return menuKey(key); // Esc is the window's: it stops a count first
   if (key === 'Escape') return kind === 'Text' && state.pending.text ? clearLine() : answer('Cancel');
   if (kind === 'Item') return itemKey(key, prompt.kind.Item);
