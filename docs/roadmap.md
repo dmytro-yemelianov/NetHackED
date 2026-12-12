@@ -137,14 +137,16 @@ Golden fingerprints are updated on purpose; the pull request lists each cause.
 
 **Goal.** Monsters act like NetHack monsters.
 
-**Three releases** (owner, 2026-12-13): 251 C functions and 17,870 C lines in
-52 [call clusters](parity/call-clusters.md) are too much for one release.
+**Three releases** (owner, 2026-12-13): M5 is too much for one release. The
+C lines are counted over whole functions of the C source. The
+[call clusters](parity/call-clusters.md) show 17,870, because they hold only
+functions that draw, print or ask and leave out those the engine cites.
 
 | Release | Part | What it holds | C lines |
 |---|---|---|---:|
-| v0.8.0 | M5a | how monsters move, wake, appear and grow; the pet | 7,834 |
-| v0.9.0 | M5b | monsters' attacks, their use of items, the Wizard of Yendor | 5,242 |
-| v0.10.0 | M5c | shops, vault guards, temple priests | 4,794 |
+| v0.8.0 | [M5a](superpowers/specs/2026-12-13-m5a-monsters-design.md) | how monsters move, wake, appear and grow; what the hero sees; the pet | 15,075 |
+| v0.9.0 | M5b | monsters' attacks, their use of items, the Wizard of Yendor | 14,914 |
+| v0.10.0 | M5c | shops, vault guards, temple priests | 7,874 |
 
 Each part has its own specification, plan, branch review and pull request.
 
