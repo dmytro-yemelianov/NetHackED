@@ -1195,6 +1195,7 @@ name = "nethacked-tui"
 version = "0.6.0"
 dependencies = [
  "crossterm",
+ "libc",
  "nethacked-agent",
  "nethacked-arena",
  "nethacked-core",
@@ -1204,6 +1205,8 @@ dependencies = [
  "nethacked-pack",
  "nethacked-sim",
  "nethacked-types",
+ "serde_json",
+ "signal-hook",
 ]
 
 [[package]]

@@ -2,7 +2,7 @@ use crate::keys::map_ukrainian_key;
 use crate::render::screen_offsets;
 use crossterm::{
     cursor::MoveTo,
-    event::{self, Event, KeyCode, KeyEventKind},
+    event::{Event, KeyCode, KeyEventKind},
     execute,
     style::{Color, Print, ResetColor, SetForegroundColor},
     terminal::{Clear, ClearType},
@@ -125,7 +125,7 @@ pub(crate) fn select_character(
     )?;
 
     loop {
-        if let Event::Key(key) = event::read()? {
+        if let Event::Key(key) = crate::input::read_event()? {
             if key.kind != KeyEventKind::Press {
                 continue;
             }

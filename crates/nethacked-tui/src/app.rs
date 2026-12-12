@@ -12,7 +12,7 @@ use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
 use crate::render::{render, toggle, top_width, SHOW_EXP, SHOW_TIME};
 use crate::saves::write_save;
 use crossterm::{
-    event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
+    event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers},
     execute,
     terminal::{Clear, ClearType},
 };
@@ -52,7 +52,7 @@ impl App {
 /// The next key press; a resize clears the screen and redraws through `redraw`.
 pub(crate) fn read_key(stdout: &mut Stdout) -> io::Result<KeyEvent> {
     loop {
-        match event::read()? {
+        match crate::input::read_event()? {
             Event::Key(key) if key.kind == KeyEventKind::Press => return Ok(key),
             Event::Resize(..) => execute!(stdout, Clear(ClearType::All))?,
             _ => {}
@@ -189,6 +189,29 @@ fn save_and_exit(stdout: &mut Stdout, app: &mut App, bytes: &[u8]) -> io::Result
         }
         Err(e) => app.message = format!("{}: {e}", app.save_file.display()),
     }
+    Ok(())
+}
+
+/// C `end_of_input` (cmd.c) after the terminal is gone: no drawing and no
+/// question. A hero who is dead is not saved: the end flow runs without input
+/// (`done_hangup`). Any other session is saved as `S` saves it, a pending
+/// question with it. `Err` is what stderr says when the save failed.
+pub(crate) fn end_after_hangup(app: &mut App, data_dir: &std::path::Path) -> Result<(), String> {
+    if app.done {
+        return Ok(());
+    }
+    let over = app.is_dead() || app.session.world().game_end().is_some();
+    if over {
+        crate::endgame::end_without_input(app, data_dir);
+        return Ok(());
+    }
+    write_save(&app.save_file, &app.session.save_bytes()).map_err(|e| {
+        format!(
+            "nethacked: the terminal is gone and the game was not saved ({}): {e}",
+            app.save_file.display()
+        )
+    })?;
+    app.done = true;
     Ok(())
 }
 
@@ -359,106 +382,4 @@ fn read_line(stdout: &mut Stdout, app: &App, prompt: &str) -> io::Result<Option<
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn save_keeps_the_engine_farewell_for_after_the_screen_closes() {
-        let file = std::env::temp_dir().join(format!("nh-tui-farewell-{}", std::process::id()));
-        let session = AgentSession::new(3).unwrap();
-        let lines = session.save_lines();
-        let mut app = App {
-            session,
-            seed: 3,
-            message: String::new(),
-            save_file: file.clone(),
-            done: false,
-            farewell: None,
-        };
-        save_and_exit(&mut std::io::stdout(), &mut app, b"x").unwrap();
-        assert!(app.done);
-        assert_eq!(app.farewell, Some(lines[1].clone()));
-        let _ = std::fs::remove_file(file);
-    }
-
-    /// A session with `kind` of question staged on a carried dagger.
-    fn staged(kind: &str) -> AgentSession {
-        let mut s = AgentSession::new(7).unwrap();
-        s.set_dev(true);
-        let json = format!(
-            r#"{{"items":[{{"name":"dagger"}}],"question":{{"kind":"{kind}","prompt":"Q?","items":[0]}}}}"#
-        );
-        s.stage(&json).unwrap();
-        s
-    }
-
-    fn key(code: KeyCode) -> KeyEvent {
-        KeyEvent::new(code, KeyModifiers::NONE)
-    }
-
-    /// The prompt the loop would ask, answered by the keys the terminal reads
-    /// for it (`answer_for_input`); a text prompt is answered by its line.
-    fn answer_by_keys(prompt: &Prompt, keys: &[KeyCode], line: &str) -> Answer {
-        if matches!(prompt.kind, PromptKind::Text) {
-            return Answer::Text(line.into());
-        }
-        let mut input = PromptInput::default();
-        for k in keys {
-            if let PromptStep::Answer(a) = answer_for_input(&prompt.kind, key(*k), &mut input) {
-                return a;
-            }
-        }
-        panic!("no key answered {:?}", prompt.kind);
-    }
-
-    #[test]
-    fn a_question_is_asked_before_the_next_key_for_each_kind() {
-        let not_yet = Messages::not_yet(Locale::En);
-        for (kind, keys, line) in [
-            ("lift", vec![KeyCode::Char('y')], ""),
-            ("wish", vec![], "blessed +2 axe"),
-            ("identify", vec![KeyCode::Char('a'), KeyCode::Enter], ""),
-        ] {
-            let mut s = staged(kind);
-            assert!(s.pending_question().is_some(), "{kind}");
-            let Reply::Ask(prompt) = s.command(Command::Answer, &[]) else {
-                panic!("{kind}: no prompt");
-            };
-            assert_eq!(prompt.text, "Q?");
-            let a = answer_by_keys(&prompt, &keys, line);
-            let Reply::Done { messages, .. } = s.command(Command::Answer, &[a]) else {
-                panic!("{kind}: not answered");
-            };
-            // lifted (K2), granted (Q2) and identified (D3)
-            assert_ne!(messages, [not_yet], "{kind}");
-            assert!(s.pending_question().is_none(), "{kind}");
-        }
-    }
-
-    #[test]
-    fn escape_answers_every_question_kind_with_cancel_which_is_quit() {
-        for kind in ["lift", "identify"] {
-            let mut s = staged(kind);
-            let Reply::Ask(prompt) = s.command(Command::Answer, &[]) else {
-                panic!("{kind}");
-            };
-            let a = answer_by_keys(&prompt, &[KeyCode::Esc], "");
-            assert_eq!(a, Answer::Cancel, "{kind}");
-        }
-        // a text prompt's Esc: read_line gives None, which is Cancel
-        assert_eq!(
-            None::<String>.map_or(Answer::Cancel, Answer::Text),
-            Answer::Cancel
-        );
-    }
-
-    #[test]
-    fn a_long_prompt_shows_its_earlier_lines_first() {
-        let long = format!("{}  What do you want to fire? [e or ?*]", "x".repeat(60));
-        let (before, question) = split_long_prompt(&long, 80);
-        assert_eq!(before, Some("x".repeat(60).as_str()));
-        assert_eq!(question, "What do you want to fire? [e or ?*]");
-        let short = "What do you want to fire? [e or ?*]";
-        assert_eq!(split_long_prompt(short, 80), (None, short));
-    }
-}
+mod tests;

@@ -3,7 +3,7 @@ use crate::pager::Pager;
 use crate::render::{screen_offsets, VIEW_ROWS};
 use crossterm::{
     cursor::MoveTo,
-    event::{self, Event, KeyCode, KeyEventKind},
+    event::{Event, KeyCode, KeyEventKind},
     execute, queue,
     style::{Attribute, Color, Print, ResetColor, SetAttribute, SetForegroundColor},
     terminal::{Clear, ClearType},
@@ -66,7 +66,7 @@ pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) 
     )?;
 
     loop {
-        if let Event::Key(key) = event::read()? {
+        if let Event::Key(key) = crate::input::read_event()? {
             let code = match key.code {
                 KeyCode::Char(c) => KeyCode::Char(map_ukrainian_key(c)),
                 other => other,
@@ -131,7 +131,7 @@ fn show_rows(stdout: &mut Stdout, title: &str, rows: &[String], locale: Locale) 
     let mut pager = Pager::default();
     loop {
         draw_page(stdout, title, rows, pager.page, locale)?;
-        let Event::Key(key) = event::read()? else {
+        let Event::Key(key) = crate::input::read_event()? else {
             continue;
         };
         if key.kind != KeyEventKind::Press {
@@ -174,7 +174,7 @@ fn clip(text: &str, cols: u16) -> String {
 
 fn wait_key() -> io::Result<()> {
     loop {
-        if let Event::Key(key) = event::read()? {
+        if let Event::Key(key) = crate::input::read_event()? {
             if key.kind == KeyEventKind::Press {
                 return Ok(());
             }
