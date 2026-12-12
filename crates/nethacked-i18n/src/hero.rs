@@ -3,6 +3,7 @@ use crate::Messages;
 use nethacked_types::{DoorState, Locale};
 mod end;
 mod helpless;
+mod killers;
 mod occupation;
 
 /// C's `ceiling()` text in Ukrainian, accusative.
