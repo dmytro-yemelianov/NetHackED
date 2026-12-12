@@ -10,7 +10,7 @@ use nethacked_data::{
     create_item_record, create_monster_record, ItemKindId, MonsterSpeciesId, RoleId,
 };
 use nethacked_sim::{ActionAst, CharacterConfig, GameEvent, SimulationWorld};
-use nethacked_types::{Buc, Coord, SkillClass, SkillLevel};
+use nethacked_types::{Buc, Coord, Skill, SkillLevel};
 use std::collections::BTreeSet;
 
 /// Set up an open floor tile adjacent to the player and return its coordinate.
@@ -37,7 +37,7 @@ fn test_hero_dagger_damage_vs_small_and_large_monsters() {
         sim.hero
             .skills
             .skills
-            .insert(SkillClass::Dagger, SkillLevel::Basic);
+            .insert(Skill::Dagger, SkillLevel::Basic);
 
         let dagger = sim.arena.spawn_item(create_item_record(
             ItemKindId::DAGGER,
@@ -75,7 +75,7 @@ fn test_hero_dagger_damage_vs_small_and_large_monsters() {
         sim.hero
             .skills
             .skills
-            .insert(SkillClass::Dagger, SkillLevel::Basic);
+            .insert(Skill::Dagger, SkillLevel::Basic);
 
         let dagger = sim.arena.spawn_item(create_item_record(
             ItemKindId::DAGGER,
@@ -144,7 +144,7 @@ fn test_hero_long_sword_damage_vs_small_and_large_monsters() {
         sim.hero
             .skills
             .skills
-            .insert(SkillClass::LongSword, SkillLevel::Basic);
+            .insert(Skill::LongSword, SkillLevel::Basic);
 
         let sword = sim.arena.spawn_item(create_item_record(
             ItemKindId::LONG_SWORD,
@@ -182,7 +182,7 @@ fn test_hero_long_sword_damage_vs_small_and_large_monsters() {
         sim.hero
             .skills
             .skills
-            .insert(SkillClass::LongSword, SkillLevel::Basic);
+            .insert(Skill::LongSword, SkillLevel::Basic);
 
         let sword = sim.arena.spawn_item(create_item_record(
             ItemKindId::LONG_SWORD,
@@ -254,7 +254,7 @@ fn test_hero_bare_hands_damage_non_monk() {
         sim.hero
             .skills
             .skills
-            .insert(SkillClass::BareHanded, SkillLevel::Basic);
+            .insert(Skill::BareHanded, SkillLevel::Basic);
 
         let east = open_east(&mut sim);
         let mut mon = create_monster_record(
@@ -302,7 +302,7 @@ fn test_hero_bare_hands_damage_monk_martial_arts() {
         sim.hero
             .skills
             .skills
-            .insert(SkillClass::BareHanded, SkillLevel::Basic);
+            .insert(Skill::BareHanded, SkillLevel::Basic);
 
         let east = open_east(&mut sim);
         let mut mon = create_monster_record(

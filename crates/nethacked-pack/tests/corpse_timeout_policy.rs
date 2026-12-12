@@ -113,10 +113,11 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     // P04-P08a working tree. Both literal hashes identify the actual old bundle,
     // rather than an expected value sampled from the new implementation.
     // Rebaselined by M3 X1: the vanilla roles carry C's kits and skills.
+    // Rebaselined by M3 R: roles carry no skill list (`RoleDef.skills` removed).
     const OLD_HASH: &str =
-        "sha256:c2e6b1b9118031205016099f0687e7eb043280c15317f2eb14916a19705a7169";
+        "sha256:8204e0d1305471941e0feb23ed4e6a16e8eec2ba1eaa5e8164e63a454c0e2e0d";
     const OLD_BYTES_SHA256: &str =
-        "99628eaabc69fa320df895243c3171114a01cbaeabc78f7d03a61b1433d1c683";
+        "b38cd063177162f65fb3be8932b54969186a9744429f02e752fee158e2195fd3";
     let (mut old, _) = build_from_files(&vanilla_pack_files()).unwrap();
     for def in &mut old.ruleset.monsters {
         def.corpse_timeout_policy = Policy::Ordinary;
@@ -132,7 +133,7 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     old.hash = ruleset_hash(&old.ruleset);
     assert_eq!(old.hash, OLD_HASH);
     let bytes = nhpack_to_bytes(&old);
-    assert_eq!(bytes.len(), 998164);
+    assert_eq!(bytes.len(), 996724);
     assert_eq!(format!("{:x}", Sha256::digest(&bytes)), OLD_BYTES_SHA256);
     assert!(!std::str::from_utf8(&bytes)
         .unwrap()

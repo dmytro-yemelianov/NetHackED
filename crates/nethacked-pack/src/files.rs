@@ -290,7 +290,6 @@ pub fn vanilla_pack_files() -> PackFiles {
                 speed: Some(r.speed),
                 default_alignment: Some(r.default_alignment),
                 starting_items: Some(r.starting_items.clone()),
-                skills: Some(r.skills.clone()),
                 pantheon: Some(r.pantheon.clone()),
                 quest: r.quest.clone().map(Some),
                 initial_alignment_record: Some(r.initial_alignment_record),

@@ -273,7 +273,7 @@ fn cockatrice_corpse_bare_handed_stones() {
     assert_eq!(said[..2], want);
     let end = w.ending.game.as_ref().expect("stoned");
     assert_eq!(end.how, EndHow::Stoning);
-    assert_eq!(end.killer.name, "wielding cockatrice corpse bare-handed");
+    assert_eq!(end.killer.name, "wielding a cockatrice corpse bare-handed");
 }
 
 #[test]

@@ -3,7 +3,7 @@
 
 use nethacked_types::Locale;
 
-use super::objnam::{otense, xname, yname2, yobjnam2, ObjName};
+use super::objnam::{aobjnam, otense, xname, yname2, yobjnam2, ObjName};
 use crate::{makeplural, t_item, Messages};
 
 impl Messages {
@@ -35,12 +35,17 @@ impl Messages {
     }
 
     /// C `ready_weapon` (wield.c:203): "The long sword welds itself to your
+    /// dominant right hand!", "The 3 daggers weld themselves to your
     /// dominant right hand!"; a two-hander welds to "your hands".
     pub fn welds_itself(o: ObjName<'_>, bimanual: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {
-                let name = xname(o, locale);
-                let the = if name.starts_with("The ") { "" } else { "The " };
+                let the = if xname(o, locale).starts_with("The ") {
+                    ""
+                } else {
+                    "The "
+                };
+                let name = aobjnam(o, locale);
                 let selves = if o.quan == 1 { "itself" } else { "themselves" };
                 let (dominant, hand) = if bimanual {
                     ("", "hands")
@@ -121,6 +126,14 @@ impl Messages {
                 "Ви берете труп ({}) голими руками.",
                 crate::t_monster(species, locale)
             ),
+        }
+    }
+
+    /// C `corpse_xname(obj, NULL, CXN_ARTICLE)`: "a cockatrice corpse".
+    pub fn corpse_an(species: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => crate::an(&format!("{species} corpse")),
+            Locale::Uk => format!("труп ({})", crate::t_monster(species, locale)),
         }
     }
 
@@ -233,7 +246,10 @@ impl Messages {
                 otense(o.quan, "drop")
             ),
             (Locale::En, true, true) => {
-                format!("Your left hand spasms and drops your {}!", xname(o, locale))
+                format!(
+                    "Your left hand spasms and drops your {}!",
+                    aobjnam(o, locale)
+                )
             }
             (Locale::Uk, _, true) if cursed => format!(
                 "Ваша ліва рука сіпається й випускає {}!",

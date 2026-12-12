@@ -1,7 +1,7 @@
 //! NetHack Role and Race definitions and character generator.
 
 use nethacked_arena::{ActorId, ActorRecord, EntityArena};
-use nethacked_types::{Alignment, Coord, Intrinsics, ItemClass, Skill, SkillClass, SkillLevel};
+use nethacked_types::{Alignment, Coord, Intrinsics};
 use serde::{Deserialize, Serialize};
 
 /// Classic NetHack Player Roles.
@@ -133,33 +133,6 @@ pub static ROLES: &[RoleSpec] = &[
         initial_alignment_record: 10,
     },
 ];
-
-/// Weapon skills a role starts with above Unskilled (everything else is
-/// Unskilled): C `skill_init` (weapon.c:1751-1761) over the fixed entries of
-/// [`role_kit`](crate::role_kit) (of a Barbarian's two kits, the first). Every
-/// kit object with a skill, ammunition aside, starts Basic; a role whose
-/// bare-handed maximum exceeds Expert starts Basic bare-handed (weapon.c:1784).
-/// Spell skills and riding are not modelled. K1 replaces this with
-/// `skill_init` over the hero's inventory.
-pub fn starting_skills(role: RoleId) -> Vec<(SkillClass, SkillLevel)> {
-    let mut out: Vec<(SkillClass, SkillLevel)> = Vec::new();
-    for entry in crate::role_kit(role) {
-        let Some((skill, negated)) = entry.trotyp.and_then(crate::item_skill_id) else {
-            continue;
-        };
-        // C is_ammo: Weapon or Gem class, skill -P_BOW..-P_CROSSBOW.
-        let ammo = negated
-            && matches!(entry.trclass, ItemClass::Weapon | ItemClass::Gem)
-            && matches!(skill, Skill::Bow | Skill::Sling | Skill::Crossbow);
-        if !ammo && !out.iter().any(|(s, _)| *s == skill) {
-            out.push((skill, SkillLevel::Basic));
-        }
-    }
-    if crate::role_skill_max(role, Skill::BareHanded) > SkillLevel::Expert {
-        out.push((Skill::BareHanded, SkillLevel::Basic));
-    }
-    out
-}
 
 /// Specification of a race and its passive intrinsics.
 #[derive(Debug, Clone, Serialize, Deserialize)]

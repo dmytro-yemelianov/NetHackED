@@ -4,6 +4,7 @@
 mod boomerang;
 mod breaks;
 mod flight;
+mod skip;
 mod thit;
 mod up;
 mod volley;

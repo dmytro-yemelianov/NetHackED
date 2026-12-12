@@ -1,5 +1,6 @@
 //! Splitting a stack (C `mkobj.c splitobj`), for a counted wield or quiver
-//! and for each missile of a volley.
+//! and for each missile of a volley, and undoing a refused split
+//! (`unsplitobj`).
 
 use nethacked_arena::ItemId;
 
@@ -41,5 +42,22 @@ impl SimulationWorld {
         parent.weight -= otmp.weight;
         // owornmask = 0: the engine's slots name `obj`, not the copy
         self.arena.spawn_item(otmp)
+    }
+
+    /// C `unsplitobj(obj)`: the part getobj split off (`child`) goes back
+    /// into the stack it came from, as if never split. Its `o_id` draw
+    /// stays drawn, as in C.
+    // C: mkobj.c unsplitobj
+    pub(crate) fn unsplitobj(&mut self, child: ItemId, parent: ItemId) {
+        let Some(part) = self.arena.items.get(child).cloned() else {
+            return;
+        };
+        let Some(stack) = self.arena.items.get_mut(parent) else {
+            return;
+        };
+        // C merged(&oparent, &ochild)
+        stack.quantity += part.quantity;
+        stack.weight += part.weight;
+        self.arena.destroy_item(child);
     }
 }

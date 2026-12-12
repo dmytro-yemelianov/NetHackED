@@ -5,6 +5,7 @@ use nethacked_types::{Locale, Skill};
 use crate::Messages;
 
 mod objnam;
+mod skip;
 mod throw;
 mod wield;
 

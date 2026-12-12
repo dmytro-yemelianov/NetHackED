@@ -251,7 +251,8 @@ impl SimulationWorld {
             events,
             &Messages::wield_corpse_bare_handed(&name, self.locale),
         );
-        self.instapetrify_wielded(&format!("wielding {name} corpse bare-handed"), events);
+        let killer = format!("wielding {} bare-handed", self.killer_xname(id));
+        self.instapetrify_wielded(&killer, events);
         true
     }
 
