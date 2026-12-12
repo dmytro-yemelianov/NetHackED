@@ -4,7 +4,8 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{props::intrinsic::FROMOUTSIDE, ItemKindId as K, Prop, WornMask};
-use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld};
+use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
+use nethacked_types::Locale;
 
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
@@ -136,4 +137,75 @@ fn only_who_sees_the_unicorn_sees_it_held() {
     assert_eq!(said(|_| ())[2], held);
     let caught = "The gray unicorn catches the ruby.";
     assert_eq!(said(blind_telepath), [caught]);
+}
+
+// ---- GR2-20: a monster she cannot spot is "it" ----
+
+// C: do_name.c x_monnam, do_it
+#[test]
+fn an_unseen_unicorn_is_it() {
+    let said = |state: fn(&mut SimulationWorld), locale| {
+        let (mut w, _) = unicorn(2);
+        w.level.no_teleport = true;
+        w.set_locale(locale);
+        state(&mut w);
+        w.makeknown(K::RUBY);
+        let ruby = carry(&mut w, K::RUBY, Buc::Uncursed);
+        throw_east(&mut w, ruby)
+    };
+    let caught = "It catches the ruby.";
+    assert_eq!(said(blind, Locale::En), [caught]);
+    // she sees no farther than the next square in the dark
+    let dark = |w: &mut SimulationWorld| w.level.is_dark = true;
+    let thanks = "It gratefully accepts your gift.";
+    assert_eq!(said(dark, Locale::En), [caught, thanks]);
+    let named = "The gray unicorn catches the ruby.";
+    assert_eq!(said(blind_telepath, Locale::En), [named]);
+    assert!(said(blind, Locale::Uk)[0].starts_with("Щось ловить: "));
+}
+
+// C: dothrow.c tmiss, zap.c hit and miss
+#[test]
+fn a_missile_tells_no_name_in_the_dark() {
+    // rnd(20) of the to-hit roll: 1 hits, 20 misses
+    let cases = [
+        (1, false, "The dagger hits the gray unicorn!"),
+        (1, true, "The dagger hits it!"),
+        (20, false, "The dagger misses the gray unicorn."),
+        (20, true, "The dagger misses."),
+    ];
+    for (roll, dark, want) in cases {
+        let (mut w, mon) = unicorn(2);
+        w.level.is_dark = dark;
+        w.arena.actors[mon].hp = 200;
+        let dagger = carry(&mut w, K::DAGGER, Buc::Uncursed);
+        w.attach_raw(vec![roll - 1]);
+        let said = throw_east(&mut w, dagger);
+        assert!(said.iter().any(|l| l == want), "{want} {said:?}");
+    }
+}
+
+// C: zap.c bhit, `!Blind && canspotmon(mtmp)`
+#[test]
+fn a_rock_skips_over_an_eel_she_does_not_see() {
+    for dark in [false, true] {
+        let mut w = hero();
+        for x in [11, 12] {
+            let at = Coord::new_unchecked(x, 5);
+            w.level.set_tile(at, Tile::Pool { frozen: false });
+        }
+        let at = Coord::new_unchecked(12, 5);
+        let eel = w.spawn_monster_by_name("giant eel", at).unwrap();
+        w.arena.actors[eel].coord = at; // no one is spawned in water
+        w.arena.actors[eel].speed = 0;
+        w.level.is_dark = dark;
+        let rock = carry(&mut w, K::ROCK, Buc::Uncursed);
+        // skiprange's rnd(2) and rnd(3), and rn2(3): it may skip
+        w.attach_raw(vec![0, 2, 0]);
+        let said = throw_east(&mut w, rock);
+        assert_eq!(said[0], "The rock skips.", "{said:?}");
+        let over = said.iter().find(|l| l.contains(" passes over "));
+        let want = "The rock passes over the giant eel.".to_string();
+        assert_eq!(over, (!dark).then_some(&want), "{said:?}");
+    }
 }

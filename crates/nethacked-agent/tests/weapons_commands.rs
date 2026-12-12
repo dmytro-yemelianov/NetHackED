@@ -16,7 +16,10 @@ use nethacked_agent::{AgentSession, Answer, Command, MenuItem, Prompt, PromptKin
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::Reply as EngineReply;
 use nethacked_data::{ItemKindId as I, RoleId};
-use nethacked_i18n::{objnam::ObjView, Messages};
+use nethacked_i18n::{
+    objnam::{ObjView, Whose},
+    Messages,
+};
 use nethacked_sim::question::QuestionKind;
 use nethacked_sim::{
     ActionAst, CharacterConfig, Coord, Direction, EndHow, GameEvent, Gender, Killer, RaceId,
@@ -753,6 +756,12 @@ fn thrown_hits_and_misses_print_cs_lines_once() {
     };
     // C tmiss says its line before the miss; thitmonst's hit line after.
     let missed = Messages::missile_misses(arrow, Some(2), "the jackal", en);
+    assert_eq!(
+        messages_for(&[log(missed.clone()), miss.clone()], en),
+        [missed]
+    );
+    let missed = Messages::missile_misses_unseen(arrow, Whose::default(), Some(2), en);
+    assert_eq!(missed, "The 2nd arrow misses.");
     assert_eq!(
         messages_for(&[log(missed.clone()), miss.clone()], en),
         [missed]

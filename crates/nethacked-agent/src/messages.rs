@@ -5,7 +5,10 @@
 //! tty top line (`win/tty/topl.c`). Which page a frontend shows, and when it
 //! waits for a key at `--More--`, is frontend state and stays out of here.
 
-use nethacked_i18n::{objnam::ObjView, t, Messages};
+use nethacked_i18n::{
+    objnam::{ObjView, Whose},
+    t, Messages,
+};
 use nethacked_sim::GameEvent;
 use nethacked_types::{DoorState, Locale};
 use std::collections::VecDeque;
@@ -26,7 +29,8 @@ const RING_COLUMNS: usize = 80;
 /// generic hit / miss text. C's lines are melee's (the next line is
 /// [`Messages::attack_hit`] with the same damage, or [`Messages::attack_miss`])
 /// and a missile's (C `dothrow.c tmiss` before a miss: the line before is
-/// [`Messages::missile_misses`]; `thitmonst` after a hit: the next line is
+/// [`Messages::missile_misses`] or, with the target unseen,
+/// [`Messages::missile_misses_unseen`]; `thitmonst` after a hit: the next line is
 /// [`Messages::missile_hits`], or [`Messages::killed`] after a lethal one).
 /// `DoorToggled` Open / Closed prints "The door opens." / "The door closes."
 /// (C: `lock.c:906`, `:1040`); a broken door prints nothing here (the kick
@@ -76,6 +80,10 @@ fn event_line(ev: &GameEvent, around: Around<'_>, loc: Locale) -> Option<String>
                 || is(
                     around.prev,
                     Messages::missile_misses(missile, None, SENT_B, loc),
+                )
+                || is(
+                    around.prev,
+                    Messages::missile_misses_unseen(missile, Whose::default(), None, loc),
                 );
             (!paired).then(|| t("tui.miss", loc).to_string())
         }

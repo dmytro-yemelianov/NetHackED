@@ -28,8 +28,15 @@ fn msize(size: MonsterSize) -> i32 {
 }
 
 impl SimulationWorld {
-    /// C `mon_nam(mon)`: "the straw golem".
-    pub(crate) fn mon_nam(&self, mon: &nethacked_arena::ActorRecord) -> String {
+    /// C `mon_nam(mon)`: "the straw golem", or "it" for a monster the hero
+    /// neither sees nor senses.
+    // C: part of x_monnam (do_name.c)
+    pub(crate) fn mon_nam(&self, mon: &ActorRecord) -> String {
+        // not modelled: an engulfer (M5) and the steed (M7), whom she always
+        // names, a name the player gave and a hallucinated one (M7)
+        if !self.canspotmon(mon) {
+            return nethacked_i18n::unseen_monster(self.locale).into();
+        }
         let article = crate::peace::monnam_article(&self.ruleset, &mon.name);
         nethacked_i18n::mon_nam(&mon.name, article, self.locale)
     }
@@ -226,9 +233,14 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let name = self.obj_name_observe(obj.id);
-        let target = self.mon_nam(mon);
         let ordinal = shot.ordinal(obj.otyp);
-        let line = Messages::missile_misses(name.obj(), ordinal, &target, self.locale);
+        // not modelled: a mimic that looks like an object or furniture (M5)
+        let line = if self.canseemon(mon) {
+            let target = self.mon_nam(mon);
+            Messages::missile_misses(name.obj(), ordinal, &target, self.locale)
+        } else {
+            Messages::missile_misses_unseen(name.obj(), name.whose(), ordinal, self.locale)
+        };
         say(events, &line);
         events.push(GameEvent::AttackMissed {
             attacker: self.player_id,

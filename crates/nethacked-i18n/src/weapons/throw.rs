@@ -250,8 +250,8 @@ impl Messages {
         }
     }
 
-    /// C `tmiss` (dothrow.c:1961) and `miss` (zap.c:3573): "The arrow
-    /// misses the straw golem."
+    /// C `miss` (zap.c:3573) from `tmiss`: "The arrow misses the straw
+    /// golem."
     pub fn missile_misses(o: &ObjView, shot: Option<u32>, target: &str, locale: Locale) -> String {
         let missile = mshot_xname(&o.singular(), shot, locale);
         match locale {

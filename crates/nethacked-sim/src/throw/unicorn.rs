@@ -148,10 +148,11 @@ impl SimulationWorld {
     fn rloc_with_message(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let from = self.arena.actors[mon].coord;
         let seen = self.canspotmon(&self.arena.actors[mon]);
+        let who = self.mon_nam(&self.arena.actors[mon]);
         let mut moved = Vec::new();
         self.teleport_theft_attacker(mon, &mut moved);
         let actor = &self.arena.actors[mon];
-        let (to, who) = (actor.coord, self.mon_nam(actor));
+        let to = actor.coord;
         if to == from {
             return;
         }
@@ -166,6 +167,7 @@ impl SimulationWorld {
         if !self.canspotmon(&self.arena.actors[mon]) {
             return;
         }
+        let who = self.mon_nam(&self.arena.actors[mon]);
         let (du, olddu) = (dist2(to, here), dist2(from, here));
         let place = match du {
             ..=2 => Reappears::NextToYou,

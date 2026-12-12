@@ -28,7 +28,7 @@ pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;
 pub use weapon_prompts::Stack;
-pub use weapons::{mon_nam, BreakLine, TossUpHead};
+pub use weapons::{mon_nam, unseen_monster, BreakLine, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].
