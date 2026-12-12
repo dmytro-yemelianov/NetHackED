@@ -61,7 +61,10 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | V2 | invent | Opus | done | a3ce24f | batch Invent |
 | GR2-a | wish | Opus | running |  | batch Repair; GR2-1, 2, 3, 4, 12 |
 | GR2-b | stacks | Opus | running |  | batch Repair; GR2-5 to 11, 13 |
-| Gate 2 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR2 · P3 |
+| GR2-c | grammar | Opus | running |  | batch Repair; GR2-14 to 17 |
+| GR2-d | mkobj | Opus | running |  | batch Repair; GR2-18 to 24 |
+| GR2-e | names | Sonnet | running |  | clients; GR2-25 to 31 |
+| Gate 2 |  |  | done | 8220af5 | tag `m4-gate-2` · check-all 31/31 (2,341 tests) · goldens: logged runs 1, 2 (X4) and 3 (K3) moved, causes proven · rows applied · review GR2: 31 confirmed (1 high), 1 refuted; five repairs run |
 | P3 |  | orchestrator | done |  | wave 3 tasks in the plan; GR2 corrects them |
 | A1 | agent | Opus | running |  | batch Commands |
 | A2 | agent | Opus | running |  | batch Commands (A2→A1) |

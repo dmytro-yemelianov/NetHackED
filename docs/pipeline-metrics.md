@@ -122,3 +122,48 @@ What this says:
 - The first `.rs` edit comes at 1 to 9 min for all but Mkobj (21 min); before, it showed `None` for nearly every agent because the edits went through Bash.
 - A finished background command arrives as a queued command, not as a user message; the old reader missed it, so those waits fell into `other`.
 - Plan wall time from the active column, not the wall column.
+
+## Wave 2 of M4 (2026-12-12, gate 1 to gate 2)
+
+Generated with `python3 scripts/plan/pipeline_metrics.py <subagents dir> --since 2026-12-12T15:36:28 --json` (UTC; tag `m4-gate-1`). Finished agents only; the reviews and the repairs of GR2 are not in it.
+
+| Agent | Model | Active min | Output tokens | First `.rs` edit min | Whole-workspace test runs |
+|---|---|---:|---:|---:|---:|
+| M4 repair Ident: GR1 findings, true names | opus | 82.3 | 705k | 13.0 | 6 |
+| M4 repair Mkobj: GR1 creation findings | opus | 57.1 | 338k | 5.9 | 9 |
+| Agent GR1 repair: look, texts, tests (Sonnet) | sonnet | 27.2 | 101k | 0.7 | 3 |
+| Agent A4: pending-question wiring (Sonnet) | sonnet | 26.6 | 85k | 1.6 | 0 |
+| M4 batch Stacks K1,K2,K3 | opus | 84.9 | 690k | 7.2 | 7 |
+| M4 batch Wish Q1 | opus | 97.1 | 849k | 7.8 | 0 |
+| Oracle O5: reproduce two C hangs (Sonnet) | sonnet | 22.9 | 111k | - | 0 |
+| Sim X3: creation sites (Sonnet) | sonnet | 29.1 | 128k | 3.3 | 3 |
+| M4 batch Invent V1,V2 | opus | 32.7 | 274k | 7.1 | 0 |
+| M4 batch Lists D1,D2,D3 | opus | 120.1 | 830k | 8.6 | 0 |
+| Sim X3 split: code shape (Sonnet) | sonnet | 22.3 | 21k | 0.2 | 0 |
+| Sim X4: pile order in the arena (Sonnet) | sonnet | 76.7 | 156k | 1.2 | 6 |
+| Golden runs[3] cause proof (Sonnet) | sonnet | 7.9 | 30k | 0.2 | 0 |
+| Stacks Y1: Ukrainian looks (Sonnet) | sonnet | 23.8 | 88k | 0.5 | 0 |
+| Names A3: one source of rows (Sonnet) | sonnet | 45.4 | 120k | 1.6 | 0 |
+| Oracle O6: reproduce F71 and F73 (Sonnet) | sonnet | 25.4 | 111k | 23.7 | 0 |
+| Tools T16,T17,T18 (Sonnet) | sonnet | 27.7 | 153k | 1.0 | 1 |
+
+Total: 17 agents, 809 active minutes of 827 wall minutes (Opus 474, Sonnet 335), 35 whole-workspace test runs.
+
+| Part | Min | Share |
+|---|---:|---:|
+| model | 317 | 38% |
+| whole-tree checks (`check-all.sh`, clippy, workspace tests, build, fmt) | 160 | 19% |
+| crate tests | 134 | 16% |
+| reading engine code | 127 | 15% |
+| other | 35 | 4% |
+| edits | 20 | 2% |
+| idle | 18 | 2% |
+| the oracle | 10 | 1% |
+| C source and the logic map | 7 | 1% |
+
+What this says:
+- Nothing slept: idle is 18 min (67% in waves 0 and 1). Wave 2 took about 3 h 25 min from tag to tag.
+- Checks take about as much time as the model: 294 min (36%) against 317. Each lane runs the whole `check-all.sh` and the whole workspace suite, and the merged tree runs them once more.
+- Reading C and the logic map take almost no time; reading engine code is the only navigation left worth a tool.
+- sccache hits 51%; its 10 GiB are full, so entries of one lane push out another's.
+- Three agents learned from the last step of `check-all.sh` that a function or a file was too long. T16 moved the check to every commit (0.2 s).

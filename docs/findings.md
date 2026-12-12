@@ -259,6 +259,29 @@ Part 1: an Opus find-then-refute review of `m4-gate-1..d4aab6d` (wishes, stacks 
 | GR2-12 | crates/nethacked-sim/src/identify/by_quaff.rs:65 | A blessed potion of monster detection says the uncursed lines; C draws rn2(100)+100 and returns before them (potion.c `peffect_monster_detection`) | low | open: repair `wish` |
 | GR2-13 | crates/nethacked-sim/src/invent/show.rs:196 | Every corpse in the inventory list has the colour of the CORPSE type; C takes the species' colour (display.c:3004) | low | open: repair `stacks` |
 
+Part 2: the same review of `d4aab6d..b6d4be0` (discoveries and naming, identification, pile order, client rows, Ukrainian looks). 18 confirmed, 1 refuted.
+
+| ID | Where | What | Severity | Status |
+|---|---|---|---|---|
+| GR2-14 | crates/nethacked-sim/src/naming/floor.rs:67 | What the hero walks past, or stands on in a pile of 5 or more, is never observed: C's `see_nearby_objects` is missing. `C f` refuses types C lets one call, and the `*` mark stays in the `\` list | medium | open: repair `naming` (lane grammar) |
+| GR2-15 | crates/nethacked-sim/src/naming/floor.rs:47 | The refusal for an unseen stack of potions, gems or spellbooks seen from afar is in the plural and tells the count; C describes one made-up object and draws `rnd(2)` | medium | open: repair `naming` (lane grammar) |
+| GR2-16 | crates/nethacked-sim/src/naming/floor.rs:81 | A hallucinating hero who points at a distant object is told its true class; C names what the map shows | low | open: repair `naming` (lane grammar) |
+| GR2-17 | crates/nethacked-sim/tests/naming_tests.rs:77 | The replay of `naming.trace` drops the `getobj` questions and the cursor's lines without a visible list | low | open: repair `naming` (lane grammar) |
+| GR2-18 | crates/nethacked-sim/src/identify/by_read.rs:155 | `uslinging()` drops the sign of the skill, so a wielded stack of gems or rocks counts as a sling and a gem given to a unicorn becomes an attack | medium | open: repair `unicorn` (lane mkobj) |
+| GR2-19 | crates/nethacked-sim/src/throw/unicorn.rs:117 | A blind telepath keeps what one knew of a gem the unicorn took out of sight; C tests sight alone (steal.c:663) | medium | open: repair `unicorn` (lane mkobj) |
+| GR2-20 | crates/nethacked-sim/src/throw/unicorn.rs:52 | The lines of the unicorn's gift name a monster the hero cannot spot; C says "It" | medium | open: repair `unicorn` (lane mkobj) |
+| GR2-21 | crates/nethacked-sim/src/throw/unicorn.rs:138 | `tele_restrict` tells a blind telepath that the level is no-teleport; C prints the line only for a seen monster | low | open: repair `unicorn` (lane mkobj) |
+| GR2-22 | crates/nethacked-sim/src/throw/unicorn.rs:166 | Telepathy is judged after a teleport, not before it (teleport.c:1661), so "vanishes!" appears where C is silent | low | open: repair `unicorn` (lane mkobj) |
+| GR2-23 | crates/nethacked-sim/src/identify/by_scroll.rs:105 | The identify menu puts the overflow letter `#` first in its class; C puts it last (invent.c:391) | low | open: repair `unicorn` (lane mkobj) |
+| GR2-24 | crates/nethacked-sim/tests/identify_scroll_tests.rs:382 | The replay of `altar-drop.trace` compares a hand-written pile and says the engine has no pile order; X4 gave it one | low | open: repair `unicorn` (lane mkobj) |
+| GR2-25 | web/js/game.js:994 | The old web page sends the row's position as the action's index, so wield, drop, quaff, read, eat and dip act on another object than the one picked (since A3, not released) | high | open: repair `clients` (lane names) |
+| GR2-26 | crates/nethacked-py/src/lib.rs:666 | The Python observation lists true names, unknown blessings, enchantments and weights | medium | open: repair `clients` (lane names) |
+| GR2-27 | crates/nethacked-wasm/src/inventory.rs:32 | The wasm row's `enchantment` is null or 0 by the type, and so tells look-alikes apart | medium | open: repair `clients` (lane names) |
+| GR2-28 | crates/nethacked-agent/src/naming.rs:189 | The number of a discoveries row is the type's `ObjIdx`, which tells the true type. Decision: the place in C's `disco[]` | medium | open: repair `clients` (lane names) |
+| GR2-29 | crates/nethacked-i18n/src/objnam/forms.rs:46 | The Ukrainian lines of a wish that falls have lost their verb (since Y1) | medium | open: repair `clients` (lane names) |
+| GR2-30 | crates/nethacked-i18n/data/looks/wand.uk.tsv:1 | The wand looks "forked", "spiked" and "jeweled" have no Ukrainian word; the test skips C's nameless rows | low | open: repair `clients` (lane names) |
+| GR2-31 | web/js/game.js:601 | Three rows of the tournament table cover 4 of its 7 columns | low | open: repair `clients` (lane names) |
+
 ## Oracle limits (not bugs)
 
 | ID | Scenario | Limit |
