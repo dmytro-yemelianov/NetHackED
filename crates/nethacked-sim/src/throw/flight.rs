@@ -82,14 +82,11 @@ impl SimulationWorld {
         };
         let mut impaired = self.throw_impaired();
         let tethered = wobj.otyp == Some(K::AKLYS) && wep_mask.intersects(WornMask::W_WEP);
-        let cursed = self
-            .arena
-            .items
-            .get(obj)
-            .is_some_and(|i| i.buc == nethacked_types::Buc::Cursed);
-        // not modelled: greased objects (M4)
-        if cursed && (shot.dx != 0 || shot.dy != 0) && self.rn2(7) == 0 {
-            impaired |= self.throw_slips(&wobj, shot, events);
+        let item = self.arena.items.get(obj);
+        let greased = item.is_some_and(|i| i.obj.greased);
+        let cursed = item.is_some_and(|i| i.buc == nethacked_types::Buc::Cursed);
+        if (cursed || greased) && (shot.dx != 0 || shot.dy != 0) && self.rn2(7) == 0 {
+            impaired |= self.throw_slips(&wobj, greased, shot, events);
         }
         self.little_stamina(&wobj, shot, events);
         shot.thrown = Some(obj);
@@ -140,27 +137,30 @@ impl SimulationWorld {
             || fumbling.extrinsic != 0
     }
 
-    /// A cursed missile slips or misfires (dothrow.c:1526-1547): a random
-    /// direction. Returns whether it slipped.
+    /// A cursed or greased missile misfires or slips (dothrow.c:1526-1547): a
+    /// random direction. A cursed one slips only if it is meant to be thrown.
+    /// Returns whether it slipped.
     fn throw_slips(
         &mut self,
         wobj: &WeaponObj,
+        greased: bool,
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
-        let slips = ammo_and_launcher(wobj, uwep.as_ref());
-        if slips || throwing_weapon(wobj) {
+        let misfires = ammo_and_launcher(wobj, uwep.as_ref());
+        let slips = greased || throwing_weapon(wobj);
+        if misfires || slips {
             // Tobjnam (dothrow.c:1530, 1536) names it
             self.observe_for_name(wobj.id);
         }
         let name = self.obj_name(wobj.id);
-        if slips {
+        if misfires {
             say(
                 events,
                 &Messages::throw_slips(name.obj(), name.whose(), true, self.locale),
             );
-        } else if throwing_weapon(wobj) {
+        } else if slips {
             say(
                 events,
                 &Messages::throw_slips(name.obj(), name.whose(), false, self.locale),

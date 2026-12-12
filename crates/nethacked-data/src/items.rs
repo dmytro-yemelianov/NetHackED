@@ -233,8 +233,8 @@ pub fn item_skill_id(id: ItemKindId) -> Option<(Skill, bool)> {
     ITEM_SKILL_IDS[id.index()]
 }
 
-/// C `OBJ_DESCR(objects[id])`, the unidentified look, as objects.h gives it
-/// (o_init's shuffle of the random looks is not modelled, M4).
+/// C `OBJ_DESCR(objects[id])`, the unidentified look, as objects.h gives it.
+/// The look in a game, after o_init's shuffle, is the engine's `oc_descr`.
 pub fn item_descr(id: ItemKindId) -> Option<&'static str> {
     ITEM_DESCRS[id.index()]
 }
