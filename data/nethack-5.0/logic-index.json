@@ -869,7 +869,7 @@
 {"name":"nhl_random","file":"nhlua.c","line":940,"end":953,"area":"levelgen","parser":"regex","rng":2,"msg":0,"prompts":[],"calls":[],"cases":[],"flags":[],"rust_src":[],"rust_test":[]},
 {"name":"nhl_test","file":"nhlua.c","line":1400,"end":1419,"area":"levelgen","parser":"regex","rng":0,"msg":1,"prompts":[],"calls":[],"cases":[],"flags":[],"rust_src":[],"rust_test":[]},
 {"name":"nhl_gamestate","file":"nhlua.c","line":1722,"end":1802,"area":"levelgen","parser":"regex","rng":0,"msg":1,"prompts":[],"calls":["impossible"],"cases":[],"flags":[],"rust_src":[],"rust_test":[]},
-{"name":"randomize_gem_colors","file":"o_init.c","line":85,"end":109,"area":"items","parser":"clang","rng":3,"msg":0,"prompts":[],"calls":[],"cases":[],"flags":[],"rust_src":[],"rust_test":[]},
+{"name":"randomize_gem_colors","file":"o_init.c","line":85,"end":109,"area":"items","parser":"clang","rng":3,"msg":0,"prompts":[],"calls":[],"cases":[],"flags":[],"rust_src":[],"rust_test":["nethacked-sim/src/oracle.rs"]},
 {"name":"shuffle","file":"o_init.c","line":113,"end":148,"area":"items","parser":"clang","rng":1,"msg":0,"prompts":[],"calls":[],"cases":[],"flags":[],"rust_src":[],"rust_test":[]},
 {"name":"init_objects","file":"o_init.c","line":151,"end":235,"area":"items","parser":"clang","rng":1,"msg":0,"prompts":[],"calls":["impossible","randomize_gem_colors"],"cases":[],"flags":[],"rust_src":["nethacked-sim/src/o_init.rs"],"rust_test":[]},
 {"name":"choose_disco_sort","file":"o_init.c","line":611,"end":657,"area":"items","parser":"clang","rng":0,"msg":0,"prompts":["menu"],"calls":["add_menu"],"cases":[],"flags":[],"rust_src":[],"rust_test":[]},
