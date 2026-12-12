@@ -57,8 +57,9 @@ fn cases(item: SlotId) -> Vec<(&'static str, Value, ActionAst)> {
             json!({"index": 0, "direction": "east", "text": "2"}),
             ActionAst::Throw {
                 item: 0,
+                count: None,
                 shotlimit: Some(2),
-                dir: Direction::East,
+                dir: Some(Direction::East),
             },
         ),
         (
@@ -88,8 +89,9 @@ fn new_names_parse() {
         one("throw", "1 west"),
         ActionAst::Throw {
             item: 1,
+            count: None,
             shotlimit: None,
-            dir: Direction::West
+            dir: Some(Direction::West)
         }
     );
     assert_eq!(

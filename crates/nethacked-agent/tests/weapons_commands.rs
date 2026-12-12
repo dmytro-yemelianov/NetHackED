@@ -136,8 +136,9 @@ fn throw_limits_by_the_count_prefix_never_by_getobjs_count() {
     // C dothrow: `3t` limits the volley to 3 (ok_to_throw's shotlimit).
     let throw = |shotlimit| ActionAst::Throw {
         item: 4,
+        count: None,
         shotlimit,
-        dir: EAST,
+        dir: Some(EAST),
     };
     let answers = [Answer::Item('e'), Answer::Direction(EAST)];
     assert_steps(w.clone(), 3, Command::Throw, &answers, &[throw(Some(3))]);
@@ -155,17 +156,60 @@ fn throw_limits_by_the_count_prefix_never_by_getobjs_count() {
     assert!(p.text.starts_with(only), "{}", p.text);
     // A count of one only splits one off (invent.c:2075-2084); shotlimit
     // comes from the count prefix alone (dothrow.c:299), so it is never
-    // `Some(1)`. The engine cannot split the stack before `Throw` yet.
+    // `Some(1)`.
+    let part = ActionAst::Throw {
+        item: 4,
+        count: Some(1),
+        shotlimit: None,
+        dir: Some(EAST),
+    };
+    let answers = [Answer::ItemCount('e', 1), Answer::Direction(EAST)];
+    assert_steps(w.clone(), 0, Command::Throw, &answers, &[part]);
+}
+
+#[test]
+fn a_counted_throw_splits_the_part_off_and_a_cancel_puts_it_back() {
+    // An Expert Valkyrie's volley of the whole stack may be 3 (dothrow.c
+    // :177-184); `2t` with a count of one throws the one split off, so C
+    // says "You %s %d %s." (dothrow.c:245) with 1 whatever the roll.
+    let mut w = valkyrie(5);
+    w.hero
+        .skills
+        .skills
+        .insert(Skill::Dagger, SkillLevel::Expert);
+    let daggers = id(&w, 4);
     let mut s = session(w.clone());
-    match s.command(Command::Throw, &[Answer::ItemCount('e', 1)]) {
-        Reply::Refused { message } => assert_eq!(message, Messages::not_yet(Locale::En)),
-        other => panic!("expected the split's refusal, got {other:?}"),
-    }
+    s.command(Command::Count(2), &[]);
+    let answers = [Answer::ItemCount('e', 1), Answer::Direction(EAST)];
+    let Reply::Done { messages, .. } = s.command(Command::Throw, &answers) else {
+        panic!("expected the throw of the part");
+    };
     assert_eq!(
-        s.world().arena.items[id(&w, 4)].quantity,
-        5,
-        "nothing thrown"
+        messages.first().map(String::as_str),
+        Some("You throw 1 dagger.")
     );
+    assert_eq!(s.world().arena.items[daggers].quantity, 4);
+    assert_eq!(
+        s.world().arena.items_carried_by(s.world().player_id).len(),
+        5
+    );
+    // The direction cancelled: throw_obj's unsplit_stack (dothrow.c:278-292)
+    // puts the part back into its stack; nothing is said, no time passes.
+    let cancel = [Answer::ItemCount('e', 1), Answer::Cancel];
+    let back = ActionAst::Throw {
+        item: 4,
+        count: Some(1),
+        shotlimit: None,
+        dir: None,
+    };
+    assert_steps(w.clone(), 0, Command::Throw, &cancel, &[back]);
+    let mut s = session(w.clone());
+    assert!(told(s.command(Command::Throw, &cancel)).is_empty());
+    assert_eq!(
+        s.world().arena.items_carried_by(s.world().player_id),
+        w.arena.items_carried_by(w.player_id)
+    );
+    assert_eq!(s.world().arena.items[daggers].quantity, 5);
 }
 
 #[test]
@@ -304,9 +348,9 @@ fn fire_with_nothing_quivered_asks_what_to_fire() {
     assert!(p.text.starts_with(head), "{}", p.text);
     let p = ask(s.command(Command::Fire, &[Answer::Item('e')]));
     assert_eq!(p.id, "getdir:fire");
-    // C doquiver_core("fire") readies the daggers, then throw_obj.
+    // C doquiver_core("fire") readies the daggers, then throw_obj: one `f`.
     let answers = [Answer::Item('e'), Answer::Direction(EAST)];
-    let steps = [ActionAst::Quiver(id(&w, 4)), ActionAst::Fire(EAST)];
+    let steps = [refill(id(&w, 4), Some(EAST))];
     assert_steps(w.clone(), 0, Command::Fire, &answers, &steps);
     // `-` readies nothing and asks no direction (doquiver_core's ECMD_OK).
     match s.command(Command::Fire, &[Answer::Item('-')]) {
@@ -315,6 +359,50 @@ fn fire_with_nothing_quivered_asks_what_to_fire() {
         }
         other => panic!("expected Refused, got {other:?}"),
     }
+}
+
+/// `f`'s refill of the whole carried stack `item`, then the throw toward
+/// `dir` (`None`: cancelled).
+fn refill(item: ItemId, dir: Option<Direction>) -> ActionAst {
+    ActionAst::FireRefill {
+        item,
+        count: 0,
+        shotlimit: None,
+        dir,
+    }
+}
+
+#[test]
+fn fire_refills_the_quiver_as_dofire_does() {
+    // C dofire -> doquiver_core("fire") prints the pick with the prefix
+    // "You ready:" before readying it, so without "(at the ready)"
+    // (wield.c:656-662), before throw_obj asks the direction.
+    let w = valkyrie(5);
+    let p = ask(session(w.clone()).command(Command::Fire, &[Answer::Item('e')]));
+    assert_eq!(p.text, "You ready: e - 5 +0 daggers.  In what direction?");
+
+    // Readying the wielded daggers unwields them, "You are now %s."
+    // (wield.c:672) with empty_handed()'s "bare handed" (wield.c:163),
+    // which takes time; the throw is the same
+    // `f`, which returns ECMD_TIME once (dothrow.c:582-585): one move.
+    let mut w = valkyrie(5);
+    w.set_uwep(Some(id(&w, 4)));
+    let mut s = session(w.clone());
+    let turn = s.world().scheduler.turn;
+    let (e, n, y) = (Answer::Item('e'), Answer::YesNo('n'), Answer::YesNo('y'));
+    let p = ask(s.command(Command::Fire, &[e.clone(), n.clone(), y.clone()]));
+    let said = "You ready: e - 5 +0 daggers.  You are now bare handed.  ";
+    assert_eq!(p.text, format!("{said}In what direction?"));
+    let answers = [e, n, y, Answer::Direction(EAST)];
+    let Reply::Done { messages, .. } = s.command(Command::Fire, &answers) else {
+        panic!("expected the refill and the throw");
+    };
+    assert_eq!(
+        messages[..2],
+        ["You ready: e - 5 +0 daggers.", "You are now bare handed."]
+    );
+    assert_eq!(s.world().uwep(), None);
+    assert_eq!(s.world().scheduler.turn, turn + 1, "one move");
 }
 
 #[test]
@@ -340,8 +428,9 @@ fn fire_assist_wields_the_launcher_and_a_count_limits_the_volley() {
     w.set_uquiver(Some(id(&w, 4)));
     let throw = ActionAst::Throw {
         item: 4,
+        count: None,
         shotlimit: Some(2),
-        dir: EAST,
+        dir: Some(EAST),
     };
     assert_steps(w, 2, Command::Fire, &me, &[throw]);
 }
@@ -402,7 +491,7 @@ fn fire_readies_and_assists_before_it_asks_the_direction() {
     // (dothrow.c:98-101), so the quiver stays filled.
     let w = valkyrie(5);
     let dagger = id(&w, 4);
-    let ready = [ActionAst::Quiver(dagger)];
+    let ready = [refill(dagger, None)];
     let mut s = session(w.clone());
     let p = ask(s.command(Command::Fire, &[Answer::Item('e')]));
     assert_eq!(p.id, "getdir:fire");

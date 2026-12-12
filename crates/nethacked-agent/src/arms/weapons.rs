@@ -23,6 +23,13 @@ use crate::session::AgentSession;
 /// C `invlet_basic`: the letters a split-off part can take.
 const INVLET_BASIC: usize = 52;
 
+/// What getobj and `doquiver_core`'s stack questions picked: `-`, or
+/// `count` of a carried item (0: the whole stack).
+enum Ready {
+    Hands,
+    Item(ItemId, u32),
+}
+
 /// The answer to C's stack questions.
 enum Choice {
     /// `y` to the first: split part of the stack off.
@@ -72,19 +79,21 @@ impl AgentSession {
     // C: wield.c dowieldquiver -> doquiver_core("ready")
     pub(super) fn quiver(&self, answers: &mut Answers) -> Arm {
         Ok(match self.ready("ready", answers)? {
-            Ok(action) => Plan::Act(action),
+            Ok(Ready::Hands) => Plan::Act(ActionAst::QuiverEmpty),
+            Ok(Ready::Item(id, 0)) => Plan::Act(ActionAst::Quiver(id)),
+            Ok(Ready::Item(item, count)) => Plan::Act(ActionAst::QuiverCount { item, count }),
             Err(plan) => plan,
         })
     }
 
-    /// C `doquiver_core(verb)`: `Ok` is the quiver action to send, `Err`
+    /// C `doquiver_core(verb)`'s questions: `Ok` is what to ready, `Err`
     /// ends the command.
     // C: wield.c doquiver_core
     fn ready(
         &self,
         verb: &'static str,
         answers: &mut Answers,
-    ) -> Result<Result<ActionAst, Plan>, Reply> {
+    ) -> Result<Result<Ready, Plan>, Reply> {
         let w = self.world();
         let ids = carried_ids(w);
         if ids.is_empty() {
@@ -93,14 +102,14 @@ impl AgentSession {
         let q = filters::ready_query(verb, w.uquiver().is_some());
         let cmd = if verb == "ready" { "quiver" } else { verb };
         let (index, count) = match ask_item(self, cmd, &q, answers)? {
-            ItemPick::Hands if w.uquiver().is_some() => return Ok(Ok(ActionAst::QuiverEmpty)),
+            ItemPick::Hands if w.uquiver().is_some() => return Ok(Ok(Ready::Hands)),
             ItemPick::Hands => return Err(refuse(Messages::no_ammo_readied_already(w.locale))),
             ItemPick::Index(i) => (i, 0),
             ItemPick::Count(i, count) => (i, count),
         };
         let id = ids[index];
         if count > 0 {
-            return Ok(Ok(ActionAst::QuiverCount { item: id, count }));
+            return Ok(Ok(Ready::Item(id, count)));
         }
         let quan = w.arena.items.get(id).map_or(1, |i| i.quantity);
         let stack = match () {
@@ -114,14 +123,11 @@ impl AgentSession {
             _ => None,
         };
         let Some(stack) = stack else {
-            return Ok(Ok(ActionAst::Quiver(id)));
+            return Ok(Ok(Ready::Item(id, 0)));
         };
         Ok(match stack_question(w, stack, id, "quiver", answers)? {
-            Choice::Split => Ok(ActionAst::QuiverCount {
-                item: id,
-                count: quan - 1,
-            }),
-            Choice::Whole => Ok(ActionAst::Quiver(id)),
+            Choice::Split => Ok(Ready::Item(id, quan - 1)),
+            Choice::Whole => Ok(Ready::Item(id, 0)),
             Choice::Keep(plan) => Err(plan),
         })
     }
@@ -129,38 +135,42 @@ impl AgentSession {
     /// `t`: getobj with `throw_ok`, a count allowed, then the direction.
     /// The count prefix is C's `shotlimit` (`ok_to_throw` reads only
     /// `command_count`); a count at the prompt only splits that many off
-    /// the stack (getobj's `splitobj`). The engine says `canletgo`'s and
-    /// `throw_obj`'s lines, the hero's own spot among them.
+    /// the stack (getobj's `splitobj`), which the engine's step does, and
+    /// undoes when the direction is cancelled. The engine says
+    /// `canletgo`'s and `throw_obj`'s lines, the hero's own spot among them.
     // C: dothrow.c dothrow
     pub(super) fn throw(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
         if !ok_to_throw(w) {
             return Ok(Plan::Act(engine_refusal()));
         }
-        let item = match ask_item(self, "throw", &filters::THROW, answers)? {
-            ItemPick::Index(i) => i,
-            // not modelled: getobj's splitobj of the counted part before
-            // throw_obj; the engine's `Throw` has no count (gap, task R)
-            ItemPick::Count(..) => return Err(refuse(Messages::not_yet(w.locale))),
+        let (item, count) = match ask_item(self, "throw", &filters::THROW, answers)? {
+            ItemPick::Index(i) => (i, None),
+            ItemPick::Count(i, count) => (i, Some(count)),
             ItemPick::Hands => return Err(refuse("")),
         };
         let shotlimit = (self.prefix > 0).then_some(self.prefix);
-        match ask_direction("throw", w.locale, answers)? {
-            Some(dir) => Ok(Plan::Act(ActionAst::Throw {
-                item,
-                shotlimit,
-                dir,
-            })),
-            None => Err(refuse("")),
+        let dir = ask_direction("throw", w.locale, answers)?;
+        if dir.is_none() && count.is_none() {
+            // C throw_obj's cancel: nothing was split, nothing happens
+            return Err(refuse(""));
         }
+        Ok(Plan::Act(ActionAst::Throw {
+            item,
+            count,
+            shotlimit,
+            dir,
+        }))
     }
 
     /// `f`: throw the quivered item, or the wielded aklys. With nothing
     /// quivered C says so and runs `doquiver_core("fire")`, which readies
-    /// the pick at once; fire-assist then queues its swap and wield and `f`
-    /// again. All of them run before `throw_obj` asks the direction, so a
-    /// cancel there keeps them, and a step that fails asks nothing
-    /// ([`ahead`] runs them on a copy; [`Plan::Queue`] runs them).
+    /// the pick at once ("You ready: ..."); fire-assist then queues its swap
+    /// and wield and `f` again. All of them run before `throw_obj` asks the
+    /// direction, so a cancel there keeps them, and a step that fails asks
+    /// nothing ([`ahead`] runs them on a copy; [`Plan::Queue`] runs them).
+    /// The refill is `FireRefill`, C's own `f`: with no fire-assist it
+    /// throws too, as one command.
     // C: dothrow.c dofire
     pub(super) fn fire(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
@@ -186,8 +196,13 @@ impl AgentSession {
             }
             answers.say(Messages::have_no_ammunition(loc));
             match self.ready("fire", answers)? {
-                Ok(ActionAst::QuiverEmpty) => return Ok(Plan::Act(ActionAst::QuiverEmpty)),
-                Ok(action) => steps.push(action),
+                Ok(Ready::Hands) => return Ok(Plan::Act(ActionAst::QuiverEmpty)),
+                Ok(Ready::Item(item, count)) => steps.push(ActionAst::FireRefill {
+                    item,
+                    count,
+                    shotlimit,
+                    dir: None,
+                }),
                 Err(plan) => return Ok(plan),
             }
         }
@@ -211,10 +226,20 @@ impl AgentSession {
         if steps.is_empty() && dir == Direction::None {
             return Err(refuse(Messages::throw_at_yourself(loc)));
         }
-        let mut steps = steps;
-        steps.push(ActionAst::Fire(dir));
+        let steps = with_throw(steps, dir);
         Ok(Plan::Queue { steps, shotlimit })
     }
+}
+
+/// `f`'s `steps` with the throw toward `dir`: C `dofire`'s refill and its
+/// throw are one `f` when no fire-assist step follows the refill; else the
+/// throw is the queued `f`'s.
+fn with_throw(mut steps: Vec<ActionAst>, dir: Direction) -> Vec<ActionAst> {
+    match steps.as_mut_slice() {
+        [ActionAst::FireRefill { dir: d, .. }] => *d = Some(dir),
+        _ => steps.push(ActionAst::Fire(dir)),
+    }
+    steps
 }
 
 /// `p` after the lines C printed before it. They are not kept in the ring

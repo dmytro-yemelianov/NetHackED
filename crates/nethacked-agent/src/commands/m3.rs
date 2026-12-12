@@ -78,8 +78,9 @@ fn throw<'a>(
     let shotlimit = words.next().map(|w| count("throw", Some(w))).transpose()?;
     Ok(ActionAst::Throw {
         item,
+        count: None,
         shotlimit,
-        dir,
+        dir: Some(dir),
     })
 }
 

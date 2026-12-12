@@ -413,6 +413,31 @@ fn a_worn_ring_is_named_by_its_hand() {
 }
 
 #[test]
+fn worn_armor_is_named_as_it_goes_on_and_comes_off() {
+    // objnam.c doname (1388-1396): " (being doffed)" when doffing(), else
+    // " (being donned)" when donning() (true for both), else " (being
+    // worn)". Plate mail's delay is 5 (do_wear.c:1574 donning, :1603
+    // doffing).
+    let mut w = world_with(&[I::PLATE_MAIL]);
+    let name = |w: &SimulationWorld| session(w.clone()).inventory()[0].name.clone();
+    let finish = |w: &mut SimulationWorld| {
+        while w.dressing().is_some() {
+            w.step_player_action(ActionAst::Wait);
+        }
+    };
+    w.step_player_action(ActionAst::Wear(0));
+    assert!(w.dressing().is_some(), "plate mail takes turns to put on");
+    assert_eq!(name(&w), "plate mail (being donned)");
+    finish(&mut w);
+    assert_eq!(name(&w), "plate mail (being worn)");
+    w.step_player_action(ActionAst::TakeOff(0));
+    assert!(w.doffing(id(&w, 0)) && w.donning(id(&w, 0)));
+    assert_eq!(name(&w), "plate mail (being doffed)");
+    finish(&mut w);
+    assert_eq!(name(&w), "plate mail");
+}
+
+#[test]
 fn remove_offers_the_worn_accessories_as_doremring_does() {
     // doremring: no accessory and one armor piece still asks (do_wear.c:1883,
     // Naccessories != 1); remove_ok downplays armor (do_wear.c:3424), so the

@@ -139,13 +139,14 @@ fn quiver_type(w: &SimulationWorld, id: ItemId) -> u8 {
 }
 
 /// `doname`'s armor or accessory phrase (objnam.c:1382-1500), by class
-/// with a weapon-tool as a weapon: an amulet, armor or a worn tool (a
-/// blindfold, towel or lenses) " (being worn)", a ring or the meat ring
-/// " (on left hand)". Not modelled: armor's " (embedded in your skin)"
-/// (uskin, M7), " (being doffed)" and " (being donned)" (the engine's
-/// `doffing` and `donning` are private and i18n has no text; task R gap),
-/// Glib's "; slippery" and a lit artifact's light (M7), and the hand of a
-/// form whose `body_part(HAND)` differs (M7).
+/// with a weapon-tool as a weapon: worn armor " (being doffed)" while it
+/// comes off, " (being donned)" while it goes on (C tests `doffing`
+/// first: `donning` holds for both), else " (being worn)"; an amulet or a
+/// worn tool (a blindfold, towel or lenses) " (being worn)"; a ring or the
+/// meat ring " (on left hand)". Not modelled: armor's " (embedded in your
+/// skin)" (uskin, M7), Glib's "; slippery" (no text yet) and a lit
+/// artifact's light (M7), and the hand of a form whose `body_part(HAND)`
+/// differs (M7).
 // C: objnam.c doname_base
 pub(crate) fn slot_suffix(w: &SimulationWorld, id: ItemId) -> &'static str {
     let mask = w.owornmask(id);
@@ -159,7 +160,11 @@ pub(crate) fn slot_suffix(w: &SimulationWorld, id: ItemId) -> &'static str {
     let worn = Messages::being_worn(w.locale);
     match class {
         ItemClass::Amulet if mask.intersects(WornMask::W_AMUL) => worn,
-        ItemClass::Armor if mask.intersects(WornMask::W_ARMOR) => worn,
+        ItemClass::Armor if mask.intersects(WornMask::W_ARMOR) => match () {
+            _ if w.doffing(id) => Messages::being_doffed(w.locale),
+            _ if w.donning(id) => Messages::being_donned(w.locale),
+            _ => worn,
+        },
         ItemClass::Tool if mask.intersects(WornMask::W_TOOL | WornMask::W_SADDLE) => worn,
         _ if ring && mask.intersects(WornMask::W_RING) => {
             Messages::on_hand(mask.intersects(WornMask::W_RINGL), w.locale)

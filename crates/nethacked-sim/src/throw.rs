@@ -15,7 +15,7 @@ use nethacked_core::inventory::EncumbranceTier;
 use nethacked_core::ActionAst;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Direction};
+use nethacked_types::{Buc, Coord, Direction, SlotId};
 
 use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_pole};
@@ -72,14 +72,18 @@ impl Shot {
 
 impl SimulationWorld {
     /// `t`: throw the carried item at `item` toward `dir`, at most
-    /// `shotlimit` of a volley (C's count prefix). A2 asks getobj's
-    /// question; a count above one is getobj's refusal (A2).
+    /// `shotlimit` of a volley (C's count prefix). `count` is the count
+    /// typed at getobj's prompt: getobj splits that many off the stack and
+    /// `throw_obj` throws the part; a cancelled or refused throw puts what
+    /// is left of it back (`unsplit_stack`). A2 asks getobj's question and
+    /// its one-at-a-time rule (invent.c:2028-2047).
     // C: dothrow.c dothrow
     pub(crate) fn throw(
         &mut self,
         item: usize,
+        count: Option<u32>,
         shotlimit: Option<u32>,
-        dir: Direction,
+        dir: Option<Direction>,
     ) -> Vec<GameEvent> {
         let mut events = Vec::new();
         if !self.ok_to_throw(&mut events) {
@@ -89,19 +93,57 @@ impl SimulationWorld {
             say(&mut events, Messages::no_such_object(self.locale));
             return events;
         };
-        if self.throw_obj(obj, shotlimit.unwrap_or(0), dir, &mut events) {
+        let Some((obj, split)) = self.getobj_split(obj, count) else {
+            return events;
+        };
+        if self.throw_obj(obj, shotlimit.unwrap_or(0), dir, split, &mut events) {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
+    }
+
+    /// getobj's split of a counted pick (invent.c:2075-2084): the object
+    /// handed on and the split (the part, its stack). `None`: a count of 0,
+    /// getobj's cancel. A count of the whole stack splits nothing, nor
+    /// does an unsplittable stack. Not modelled: the cursed loadstone's
+    /// `corpsenm` kludge for `canletgo` (M6).
+    // C: invent.c getobj (split_otmp)
+    fn getobj_split(
+        &mut self,
+        obj: ItemId,
+        count: Option<u32>,
+    ) -> Option<(ItemId, Option<(ItemId, ItemId)>)> {
+        let quan = self.arena.items.get(obj).map_or(0, |i| i.quantity);
+        match count {
+            Some(0) => None,
+            Some(cnt) if cnt < quan && self.splittable(obj) => {
+                let part = self.splitobj(obj, cnt);
+                Some((part, Some((part, obj))))
+            }
+            _ => Some((obj, None)),
+        }
+    }
+
+    /// C `splittable`: not a cursed loadstone, nor the welded weapon.
+    // C: invent.c splittable
+    fn splittable(&self, obj: ItemId) -> bool {
+        let cursed = self
+            .arena
+            .items
+            .get(obj)
+            .is_some_and(|i| i.buc == Buc::Cursed);
+        let loadstone = self.weapon_obj(obj).and_then(|o| o.otyp) == Some(K::LOADSTONE);
+        let welded = Some(obj) == self.uwep() && self.welded(self.uwep());
+        !((loadstone && cursed) || welded)
     }
 
     /// `f`: fire the quivered item toward `dir`, or the wielded aklys. C's
     /// fire-assist (on by default) queues commands; see [`Self::fireassist`]:
     /// when it has a plan, `f` takes no time and does nothing else.
     /// Not modelled: `flags.autoquiver` (off by default); a wielded
-    /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7) and C's
-    /// `doquiver_core("fire")` question when the quiver is empty (A2 asks
-    /// it and sends `Quiver`).
+    /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7). C's
+    /// `doquiver_core("fire")` when the quiver is empty is
+    /// [`Self::fire_refill`] (A2 asks its question).
     // C: dothrow.c dofire
     pub(crate) fn fire(&mut self, dir: Direction) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -135,7 +177,44 @@ impl SimulationWorld {
         let Some(obj) = obj else {
             return events;
         };
-        if self.throw_obj(obj, 0, dir, &mut events) {
+        if self.throw_obj(obj, 0, Some(dir), None, &mut events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
+        events
+    }
+
+    /// `f` with nothing quivered, from C `dofire`'s refill on:
+    /// `doquiver_core("fire")` readies `count` of the carried `item` (0:
+    /// the whole stack) with C's "You ready:" line; then fire-assist, when
+    /// it has a plan, ends this `f` (A2 sends its steps), else `throw_obj`
+    /// throws the quiver toward `dir` (`None`: the direction was
+    /// cancelled). One command, so it takes one move when either part
+    /// takes time (dothrow.c:582-585). A2 sends it only when `dofire`
+    /// reaches the refill: no wielded aklys, polearm or bullwhip, and no
+    /// polearm to swap to.
+    // C: dothrow.c dofire
+    pub(crate) fn fire_refill(
+        &mut self,
+        item: SlotId,
+        count: u32,
+        shotlimit: Option<u32>,
+        dir: Option<Direction>,
+    ) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        let pick = self.fire_pick(item, count);
+        let res = self.doquiver_core("fire", pick, &mut events);
+        // C obj = uquiver: nothing readied ends `f`, and so does a plan of
+        // fire-assist's (it queues its steps and returns res)
+        let altres = match self.uquiver() {
+            Some(obj) if self.fireassist(Direction::None).is_none() => {
+                self.throw_obj(obj, shotlimit.unwrap_or(0), dir, None, &mut events)
+            }
+            _ => false,
+        };
+        if res || altres {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events

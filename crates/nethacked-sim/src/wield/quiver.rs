@@ -50,12 +50,18 @@ impl SimulationWorld {
     /// "You ready:" line. The throw is a separate `Fire`.
     // C: dothrow.c dofire -> wield.c doquiver_core("fire")
     pub fn ready_to_fire(&mut self, item: SlotId, count: u32) -> Vec<GameEvent> {
-        let pick = if count == 0 {
+        let pick = self.fire_pick(item, count);
+        self.ready_command("fire", pick)
+    }
+
+    /// What getobj hands `doquiver_core("fire")` for `count` of `item`
+    /// (0: the whole stack).
+    pub(crate) fn fire_pick(&mut self, item: SlotId, count: u32) -> Option<Readied> {
+        if count == 0 {
             Some(Readied::Obj(item))
         } else {
             self.ready_pick(item, count)
-        };
-        self.ready_command("fire", pick)
+        }
     }
 
     /// What getobj hands `doquiver_core` for `count` of `item`: a split

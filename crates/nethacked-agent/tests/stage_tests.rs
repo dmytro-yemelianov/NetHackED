@@ -46,8 +46,9 @@ fn three_daggers_are_one_stack_and_t_throws_two() {
     let item = before;
     twin.step_player_action(nethacked_sim::ActionAst::Throw {
         item,
+        count: None,
         shotlimit: Some(2),
-        dir: nethacked_types::Direction::East,
+        dir: Some(nethacked_types::Direction::East),
     });
     let letter = nethacked_agent::inventory_letter(item);
     s.command(Command::Count(2), &[]);

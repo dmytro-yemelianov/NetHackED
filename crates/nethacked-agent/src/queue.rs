@@ -47,8 +47,9 @@ impl AgentSession {
 }
 
 /// What `f` sends before its throw, run on a copy of the world: C's quiver
-/// refill (`doquiver_core("fire")`), then fire-assist's swap and wield (C
-/// queues them and `f` again, whose `throw_obj` asks the direction).
+/// refill (`FireRefill` without a direction: `doquiver_core("fire")`),
+/// then fire-assist's swap and wield (C queues them and `f` again, whose
+/// `throw_obj` asks the direction).
 pub(crate) struct Ahead {
     pub(crate) steps: Vec<ActionAst>,
     /// Their lines: C prints them before "In what direction?".
@@ -107,8 +108,9 @@ fn limited_fire(w: &SimulationWorld, dir: Direction, shotlimit: Option<u32>) -> 
     match (item, shotlimit) {
         (Some(item), Some(_)) => ActionAst::Throw {
             item,
+            count: None,
             shotlimit,
-            dir,
+            dir: Some(dir),
         },
         _ => ActionAst::Fire(dir),
     }
@@ -133,7 +135,9 @@ fn goal(w: &SimulationWorld, action: &ActionAst) -> Goal {
         ActionAst::Wield(i) => carried_ids(w)
             .get(*i)
             .map_or(Goal::Any, |id| Goal::Wielded(*id)),
-        ActionAst::Quiver(_) | ActionAst::QuiverCount { .. } => Goal::Readied,
+        ActionAst::Quiver(_) | ActionAst::QuiverCount { .. } | ActionAst::FireRefill { .. } => {
+            Goal::Readied
+        }
         _ => Goal::Any,
     }
 }
