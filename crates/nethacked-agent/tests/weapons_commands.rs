@@ -626,6 +626,26 @@ fn enhance_menu_picks_a_skill_to_advance() {
     assert!(told(s.command(Command::Enhance, &[Answer::Cancel])).is_empty());
 }
 
+/// C `add_skills_to_menu`: only the three range names are headings
+/// (`add_menu_heading`); skill rows are plain `add_menu` lines (GR1-22).
+#[test]
+fn enhance_marks_only_the_range_names_as_headings() {
+    let mut s = session(practised(80, 2));
+    let p = ask(s.command(Command::Enhance, &[]));
+    let PromptKind::Menu { items, .. } = p.kind else {
+        panic!("expected a menu");
+    };
+    let headings: Vec<&str> = items
+        .iter()
+        .filter(|i| i.heading)
+        .map(|i| i.text.as_str())
+        .collect();
+    assert_eq!(
+        headings,
+        ["Fighting Skills", "Weapon Skills", "Spellcasting Skills"]
+    );
+}
+
 #[test]
 fn enhance_without_a_slot_shows_the_legend() {
     let w = practised(80, 0);
