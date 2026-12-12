@@ -78,7 +78,7 @@ impl SimulationWorld {
         // not modelled: an object the map still shows and that is gone: the
         // memory has its symbol, not its type (M6); buried objects (M7); a
         // mimic (M5)
-        let is_shown = |id: &ItemId| self.object_glyph(&self.arena.items[*id]) == shown;
+        let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
         let id = pile.into_iter().find(is_shown)?;
         // getpos describes what its cursor lands on (pager.c look_at_object),
         // and `distant_name` observes an object a knight's jump away

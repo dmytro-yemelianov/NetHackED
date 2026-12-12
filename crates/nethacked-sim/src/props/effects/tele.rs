@@ -196,9 +196,7 @@ impl SimulationWorld {
         // not modelled: the buried ball, the ball and chain (M7),
         // reset_utrap (traps, M6), set_ustuck (M5), hideunder and mimics (M7)
         let old = self.hero_coord();
-        if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
-            hero.coord = c;
-        }
+        self.u_on_newpos(c);
         self.place_steed_with_hero();
         // not modelled: fill_pit (M6); newsym, see_monsters and vision (the
         // frontends draw every step)

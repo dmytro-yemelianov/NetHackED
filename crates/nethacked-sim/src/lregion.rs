@@ -1,6 +1,9 @@
-//! Arriving on a level by other means than stairs, and what is above and
-//! below the hero: C dungeon.c u_on_rndspot, ceiling, surface; mkmaze.c place_lregion,
-//! put_lregion_here, bad_location; mklev.c occupied.
+//! Putting the hero somewhere, on her level or on another by other means than
+//! stairs, and what is above and below her: C dungeon.c u_on_newpos,
+//! u_on_rndspot, ceiling, surface; mkmaze.c place_lregion, put_lregion_here,
+//! bad_location; mklev.c occupied.
+
+use std::collections::HashSet;
 
 use nethacked_dungeon::room::RoomType;
 use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
@@ -62,6 +65,30 @@ impl SimulationWorld {
         }
     }
 
+    /// The hero comes to `c` (or stays there) on the level she is on: every
+    /// step, swap and teleport within a level. Coming closer she sees what
+    /// lies near. A hero who comes from another level sees nothing by it: her
+    /// arrival writes the place itself, and the map does the rest.
+    // C: dungeon.c u_on_newpos
+    pub(crate) fn u_on_newpos(&mut self, c: Coord) {
+        // not modelled: uundetected (M7), earth_sense (M7), uswallow (M5); the
+        // steed, which only `teleds` and the teleports move with her (M7);
+        // jump (M7) and hurtle (M6), which will come through here
+        let looks = self.observes() && !self.unseen_objects_near(c).is_empty();
+        // C has not looked round yet (`vision_recalc` comes after): `cansee`
+        // is that of the square she leaves
+        let cansee = match looks {
+            true => self.compute_perception().0,
+            false => HashSet::new(),
+        };
+        if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
+            hero.coord = c;
+        }
+        if looks {
+            self.see_nearby_objects(&cansee);
+        }
+    }
+
     /// C `u_on_rndspot(up)`: the hero lands in the level's destination
     /// region for arrivals from below (`updest`; the engine keeps no
     /// `dndest` yet, so from above it is anywhere), the whole level when
@@ -111,7 +138,7 @@ impl SimulationWorld {
             self.teleport_theft_attacker(mon, &mut Vec::new()); // C rloc(RLOC_NOMSG)
         }
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = c; // C u_on_newpos
+            p.coord = c; // C u_on_newpos, from another level
         }
         self.place_steed_with_hero();
         true

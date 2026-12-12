@@ -6,6 +6,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_i18n::objnam::{self, Cxn, NameFn, ObjKind, ObjView};
 use nethacked_types::{Coord, Locale};
 
+use crate::memory::is_near;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -89,16 +90,11 @@ impl SimulationWorld {
     /// `distant_name`'s test (objnam.c:387): `cansee` of the object's place,
     /// and within `neardist` of the hero unless it is an artifact.
     fn seen_up_close(&self, id: ItemId) -> bool {
-        // not modelled: u.xray_range, 3 with the Eyes of the Overworld (M7)
-        const R: usize = 2;
-        const NEARDIST: usize = R * R * 2 - R;
         let Some(at) = self.get_obj_location(id) else {
             return false;
         };
-        let here = self.hero_coord();
-        let (dx, dy) = (at.x.abs_diff(here.x), at.y.abs_diff(here.y));
         let artifact = self.arena.items[id].artifact_id.is_some();
-        (artifact || dx * dx + dy * dy <= NEARDIST) && self.compute_perception().0.contains(&at)
+        (artifact || is_near(self.hero_coord(), at)) && self.compute_perception().0.contains(&at)
     }
 
     /// C `get_obj_location(obj, &x, &y, 0)`: on the floor or carried, not in
