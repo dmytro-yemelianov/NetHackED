@@ -235,7 +235,7 @@ impl AgentSession {
             points: end.score,
             deathdnum: dnum(w.current_branch),
             deathlev: end.depth,
-            maxlvl: end.deepest,
+            maxlvl: end.maxlvl,
             hp,
             maxhp,
             deaths: i32::try_from(w.ending.umortality).unwrap_or(i32::MAX),

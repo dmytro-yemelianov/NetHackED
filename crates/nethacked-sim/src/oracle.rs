@@ -263,7 +263,11 @@ fn seer_turn(t: &Trace, mut moves: u64) -> u64 {
 
 /// The C draws a replay still has to take (`None`: no tape attached).
 #[derive(Debug, Clone, Default)]
-pub(crate) struct Tape(Option<VecDeque<Draw>>);
+pub(crate) struct Tape {
+    draws: Option<VecDeque<Draw>>,
+    /// The world's own generator goes on after the last draw.
+    open: bool,
+}
 
 impl Tape {
     /// The next C draw, if a tape is attached.
@@ -271,10 +275,13 @@ impl Tape {
     /// # Panics
     ///
     /// Panics with the Rust caller and the C site when the next draw is
-    /// another call, or when the tape is used up.
+    /// another call, or when a tape that is not open is used up.
     #[track_caller]
     pub(crate) fn take(&mut self, func: &str, args: &[i64]) -> Option<i64> {
-        let draws = self.0.as_mut()?;
+        let draws = self.draws.as_mut()?;
+        if draws.is_empty() && self.open {
+            return None;
+        }
         let at = std::panic::Location::caller();
         let rust = format!("{func}({})", join(args));
         let Some(d) = draws.pop_front() else {
@@ -320,12 +327,22 @@ impl SimulationWorld {
     /// Replays `draws`: from now on each C-named draw (`rn2`, `rnd`, `rnl`,
     /// `d`, `rne`, `rnz`; `rn1` is `rn2`) takes the next one.
     pub fn attach_tape(&mut self, draws: Vec<Draw>) {
-        self.replay.tape = Tape(Some(draws.into()));
+        self.replay.tape = Tape {
+            draws: Some(draws.into()),
+            open: false,
+        };
+    }
+
+    /// [`Self::attach_tape`], and the world's own draws after the last one: for
+    /// a command whose rest (the monsters' moves) is not the trace's.
+    pub fn attach_open_tape(&mut self, draws: Vec<Draw>) {
+        self.attach_tape(draws);
+        self.replay.tape.open = true;
     }
 
     /// Draws of the attached tape not taken yet (0 without a tape).
     pub fn tape_left(&self) -> usize {
-        self.replay.tape.0.as_ref().map_or(0, VecDeque::len)
+        self.replay.tape.draws.as_ref().map_or(0, VecDeque::len)
     }
 }
 

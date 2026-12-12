@@ -4,6 +4,7 @@
 use super::*;
 use crate::mkobj::Birthplace;
 use crate::oracle::Draw;
+use crate::{EndHow, Killer};
 use nethacked_arena::ItemLocation;
 use nethacked_core::level_depth;
 use nethacked_data::ItemKindId as K;
@@ -88,6 +89,21 @@ fn the_deepest_level_is_a_depth_not_a_number_in_the_branch() {
     w.pack_current_level();
     (w.current_branch, w.depth) = (BranchId::DungeonsOfDoom, 2);
     assert_eq!(w.deepest_level(), level_depth(BranchId::GnomishMines, 3));
+}
+
+// C: dungeon.c deepest_lev_reached (noquest), topten.c:684
+#[test]
+fn the_quest_is_deep_for_the_score_but_not_for_the_record() {
+    let mut w = world();
+    (w.current_branch, w.depth) = (BranchId::DungeonsOfDoom, 4);
+    w.pack_current_level();
+    (w.current_branch, w.depth) = (BranchId::Quest, 3);
+    let quest = level_depth(BranchId::Quest, 3);
+    assert!(quest > 4);
+    assert_eq!(w.deepest_level(), quest);
+    w.end_game(EndHow::Died, Killer::an("newt"));
+    let end = w.game_end().unwrap();
+    assert_eq!((end.deepest, end.maxlvl), (quest, 4));
 }
 
 // C: dungeon.c:2081; youprop.h:213 (the ring, not the intrinsic)

@@ -10,7 +10,7 @@ impl SimulationWorld {
     pub(super) fn dispatch_magic(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
         match action {
             ActionAst::Quaff(idx) => events.extend(self.handle_quaff(idx)),
-            ActionAst::Read(idx) => events.extend(self.handle_read(idx)),
+            ActionAst::Read(idx) => self.doread(idx, events),
             ActionAst::Cast { spell_index, dir } => {
                 events.extend(self.handle_cast(spell_index, dir))
             }
@@ -30,6 +30,8 @@ impl SimulationWorld {
             ActionAst::Pray => events.extend(self.handle_pray()),
             ActionAst::Sacrifice(idx) => events.extend(self.handle_sacrifice(idx)),
             ActionAst::Rub(idx) => events.extend(self.handle_rub(idx)),
+            // C apply.c doapply
+            ActionAst::Apply(_) if self.check_capacity(events) => {}
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
             ActionAst::Dip {
                 item_index,

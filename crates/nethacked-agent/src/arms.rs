@@ -109,8 +109,18 @@ impl AgentSession {
         Ok(Plan::Act(act(self.pick(cmd, q, answers)?)))
     }
 
+    /// C's `check_capacity((char *) 0)` ahead of a command's prompts.
+    pub(crate) fn load_allows(&self) -> Result<(), Reply> {
+        let w = self.world();
+        if w.loaded_too_much() {
+            return Err(refuse(Messages::too_much_stuff(w.locale)));
+        }
+        Ok(())
+    }
+
     // C: part of `doread` (read.c), its getobj
     fn read(&self, answers: &mut Answers) -> Arm {
+        self.load_allows()?;
         let picked = self.pick_or_gold("read", &filters::READ, answers)?;
         let coin = ActionAst::Gold(GoldUse::Read);
         Ok(Plan::Act(picked.map_or(coin, ActionAst::Read)))
@@ -118,6 +128,7 @@ impl AgentSession {
 
     // C: part of `doapply` (apply.c), its getobj
     fn apply(&self, answers: &mut Answers) -> Arm {
+        self.load_allows()?;
         let picked = self.pick_or_gold("apply", &filters::APPLY, answers)?;
         let coin = ActionAst::Gold(GoldUse::Flip);
         Ok(Plan::Act(picked.map_or(coin, ActionAst::Apply)))
@@ -212,6 +223,7 @@ impl AgentSession {
     // the item (doengrave_sfx_item) is not ported.
     fn engrave(&self, answers: &mut Answers) -> Arm {
         let loc = self.world().locale;
+        self.load_allows()?;
         ask_item(self, "engrave", &filters::STYLUS, answers)?;
         let text = match answers.take() {
             None => {

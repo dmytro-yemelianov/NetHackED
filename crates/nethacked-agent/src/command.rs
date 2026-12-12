@@ -394,6 +394,7 @@ impl AgentSession {
     // C: zap.c dozap
     #[allow(clippy::result_large_err)]
     fn zap(&self, answers: &mut Answers) -> Result<Plan, Reply> {
+        self.load_allows()?;
         let ItemPick::Index(index) = ask_item(self, "zap", &ZAP, answers)? else {
             return Err(refuse(""));
         };

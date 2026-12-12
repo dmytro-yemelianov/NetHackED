@@ -22,6 +22,8 @@ impl SimulationWorld {
                 container_index,
                 item_index,
             } => events.extend(self.handle_take_from_container(container_index, item_index)),
+            // C eat.c doeat
+            ActionAst::Eat(_) if self.check_capacity(events) => {}
             ActionAst::Eat(idx) => events.extend(self.doeat(idx)),
             ActionAst::Pay => events.extend(self.handle_pay()),
             ActionAst::PriceCheck(idx) => events.extend(self.handle_price_check(idx)),

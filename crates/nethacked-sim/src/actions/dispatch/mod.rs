@@ -1,5 +1,7 @@
 //! The one command of the hero, handed to the family that runs it. The `match`
 //! below has no catch-all arm: an action that no family takes does not compile.
+//! That the family has an arm for it is the test
+//! `every_action_has_an_arm_in_its_family`.
 
 mod magic;
 mod names;

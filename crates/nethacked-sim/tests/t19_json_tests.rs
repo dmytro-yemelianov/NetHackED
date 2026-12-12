@@ -235,6 +235,29 @@ fn variant(action: &A) -> usize {
     }
 }
 
+/// The number of a question, so that a list of them can be checked for a gap.
+fn question(q: &PendingQuestion) -> usize {
+    // No catch-all: a new question must be added to the fixture.
+    match q {
+        PendingQuestion::Lift(_) => 0,
+        PendingQuestion::Identify(_) => 1,
+        PendingQuestion::Wish(_) => 2,
+        PendingQuestion::Call(_) => 3,
+        PendingQuestion::Climb(_) => 4,
+    }
+}
+
+/// Each family of `dispatch` ends in a `debug_assert!` for an action that is
+/// not its own: one that `dispatch` hands to a family without an arm for it
+/// fails here.
+#[test]
+fn every_action_has_an_arm_in_its_family() {
+    let world = SimulationWorld::new_with_seed(9);
+    for action in every_action(&world) {
+        world.clone().step_player_action(action);
+    }
+}
+
 #[test]
 fn the_json_of_every_action_is_what_it_was() {
     let world = SimulationWorld::new_with_seed(9);
@@ -260,8 +283,10 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
         8,
         "lift, identify (two), wish (two), call (two), climb"
     );
+    let mut seen = std::collections::BTreeSet::new();
     for line in lines {
         let pending: PendingQuestion = serde_json::from_str(line).unwrap();
+        seen.insert(question(&pending));
         assert_eq!(serde_json::to_string(&pending).unwrap(), line);
         world.pending = Some(pending);
         let save = serde_json::to_string(&world).unwrap();
@@ -272,6 +297,7 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
         let back: SimulationWorld = serde_json::from_str(&save).unwrap();
         assert_eq!(back.pending, world.pending);
     }
+    assert_eq!(seen.len(), 5, "a question is missing from the fixture");
     world.pending = None;
     assert!(serde_json::to_string(&world)
         .unwrap()

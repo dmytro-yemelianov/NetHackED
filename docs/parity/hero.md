@@ -62,7 +62,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Cross-altar conversion | pray.c:offer_corpse altar conversion | 🟡 PARTIAL | core/religion.rs:32-39 always converts (+2 favor) | No luck roll, no failure, no -1 alignment for converting; no temple priest anger |
 | Same-race sacrifice | pray.c:sacrifice_your_race (1698) | ❌ MISSING | no race on corpses | No demon summons or alignment shift |
 | Sacrifice gifts (bestow_artifact) | pray.c:bestow_artifact (1781) | 🟡 PARTIAL | core/religion.rs:44-51: Excalibur once at favor >= 15, for every role/alignment; religion.rs:161-185 untyped item record | Wrong gift for most roles; no gift-chance formula, no skill unlock |
-| Crowning (gcrownu) | pray.c:gcrownu (805) | ❌ MISSING | `Messages::divine_crowning` is only the gift message (religion.rs:183); grep `gcrownu`: no match | No Hand of Elbereth, no crowning intrinsics or artifact |
+| Crowning (gcrownu) | pray.c:gcrownu (805) | ❌ MISSING | grep `gcrownu`: no match; a gift of the god is only an artifact (the row above) | No Hand of Elbereth, no crowning intrinsics or artifact |
 | Sacrifice reducing prayer timeout / luck gain | pray.c:offer_corpse (luck, timeout) | ❌ MISSING | resolve_sacrifice never touches prayer_timeout or luck | Sacrifice has no luck payoff |
 | Unicorn sacrifice | pray.c:offer_corpse unicorn | ❌ MISSING | no unicorn corpse species | n/a |
 | High altar / Amulet offering | pray.c:dosacrifice Astral | ✅ PRESENT | religion.rs:186-230 (HighAltar branch) | Ascension offering is modelled (endgame audit) |
