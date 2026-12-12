@@ -71,6 +71,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | A3 | names | Sonnet | done | 0741281 | every client shows the engine's names; the discoveries rows carry `ObjIdx`; new MCP, JSON-RPC, GraphQL and wasm reads |
 | T1 | terminal | Sonnet | done | 2c3710e, 1264e31 | `menus/window.rs` (C `process_menu_window`), the lists in the terminal |
 | W1 | browser | Sonnet | done | 6254198 | the lists in the browser, touch controls on a phone |
+| T20 | terminal | Sonnet | running |  | a closed terminal saves the game (F76) |
 | A5 | agent | Opus | running |  | batch Purse: `$` in the commands, farlook by `look_at_object`; then GR3-1, 2, 3, 8 |
 | Y1 | stacks | Sonnet | done | 4533a0d | 237 looks and 14 Japanese names in Ukrainian; a test keeps every look and name with a word; 17 doubtful words in the report for the owner |
 | Z1 | sim | Sonnet | running |  | batch Cleanup (Z1→T19): old generator, leftovers, the list of T17 |
