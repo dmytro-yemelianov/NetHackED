@@ -2,18 +2,20 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::role_tables::{rank_of, role_stats};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{objnam, Messages};
 use nethacked_types::Coord;
 use rand::Rng;
 
 use crate::events::GameEvent;
+use crate::pager::{MapObject, ObjGlyph};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The question about the object at `at`, or under the hero; `None` when
     /// C does not ask: [`Self::namefloorobj`] then says why.
     pub fn namefloorobj_prompt(&mut self, at: Option<Coord>) -> Option<String> {
-        if self.hallucination() {
+        let shown = at.and_then(|at| self.object_glyph_at(at));
+        if self.hallucination() || matches!(shown, Some(ObjGlyph::Generic(_))) {
             return None; // the line has draws: it is the action's
         }
         let id = self.floor_type_to_call(at).ok()?;
@@ -40,53 +42,43 @@ impl SimulationWorld {
         let locale = self.locale;
         let here = self.hero_coord();
         let at = at.unwrap_or(here);
-        let Some(id) = self.object_on_map(at) else {
+        let obj = match at == here {
+            true => self.object_under_hero(),
+            false => self.object_glyph_at(at).map(|glyph| {
+                // getpos describes what its cursor lands on, and so observes
+                // an object a knight's jump away; not modelled: what else the
+                // cursor passes on its way there (U-67)
+                self.describe_object(glyph, at);
+                self.object_from_map(glyph, at)
+            }),
+        };
+        let Some(MapObject { real, view }) = obj else {
             return Err(Messages::no_object_there(at == here, locale).into());
         };
-        let what = self.simpleonames(id);
-        let plural = self.arena.items[id].quantity > 1;
-        let callable = self.obj_idx(id);
-        let callable = callable.is_some_and(|idx| self.objtyp_is_callable(idx));
+        let (what, plural) = (objnam::simpleonames(&view, locale), view.quan > 1);
         if self.hallucination() {
             let name = self.name_for_the_hero();
-            let line = Messages::decides_to_call_you(&what, plural, name, locale);
-            Err(line)
-        } else if !callable {
+            return Err(Messages::decides_to_call_you(&what, plural, name, locale));
+        }
+        // C's call_ok takes the generic types, which have a look
+        let callable = |id| {
+            let idx = self.obj_idx(id);
+            idx.is_some_and(|idx| self.objtyp_is_callable(idx))
+        };
+        if !real.is_none_or(callable) {
             let line = Messages::cant_be_assigned_a_type_name(&what, plural, locale);
-            Err(line)
-        } else if !self.dknown(id) {
-            Err(Messages::dont_know_well_enough(&what, plural, locale))
-        } else {
-            Ok(id)
+            return Err(line);
+        }
+        match real {
+            Some(id) if view.dknown => Ok(id),
+            _ => Err(Messages::dont_know_well_enough(&what, plural, locale)),
         }
     }
 
-    /// The top object under the hero (C `vobj_at`), or the one the map shows
-    /// at `at`. One next to the hero is seen up close.
-    // C: part of `object_from_map` (pager.c)
-    fn object_on_map(&mut self, at: Coord) -> Option<ItemId> {
-        let pile = self.arena.items_at_floor(at);
-        let here = self.hero_coord();
-        if at == here {
-            return pile.first().copied();
-        }
-        let shown = self.remembered_glyph(at)?;
-        let monster = self.actor_at(at);
-        if monster.is_some_and(|id| self.compute_perception().1.contains(&id)) {
-            return None; // the map shows the monster
-        }
-        // not modelled: an object the map still shows and that is gone: the
-        // memory has its symbol, not its type (M6); buried objects (M7); a
-        // mimic (M5)
-        let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
-        let id = pile.into_iter().find(is_shown)?;
-        // getpos describes what its cursor lands on (pager.c look_at_object),
-        // and `distant_name` observes an object a knight's jump away
-        self.distant_name(id, nethacked_i18n::objnam::doname);
-        if at.is_adjacent(here) && self.observes() {
-            self.observe_object(id);
-        }
-        Some(id)
+    /// The top object under the hero (C `vobj_at`).
+    fn object_under_hero(&self) -> Option<MapObject> {
+        let pile = self.arena.items_at_floor(self.hero_coord());
+        pile.first().map(|id| self.real_object(*id))
     }
 
     /// The `unames[]` of `namefloorobj`: what an object calls a hero who
