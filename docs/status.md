@@ -13,6 +13,7 @@ Reports: `~/.cache/nethacked-m4/reports/`.
 | X0 | sim | Sonnet | running |  | batch Seams (X0→X1); extraction |
 | X1 | sim | Sonnet | running |  | batch Seams; state, accessors, actions, seams |
 | O4 | oracle | Sonnet | done | 9e04b95 | 19 traces (startup ×5, mksobj/mkobj/mkbox, names, discover, stacks, wish-forms 56 wishes, identify-scroll) + grammar 4,944 cases; per-scenario @cap; goldens unchanged; kit gap T14, oddities O3/O4 |
+| T14 | oracle | Sonnet | running | | kit logs `end_menu` prompts; re-record menu traces only (findings T14) |
 | Gate 0 |  |  | todo |  | merge · regen · goldens · check-all · Cw · CI · review GR0 |
 | A0 | agent | Sonnet | todo |  | batch Wiring; after gate 0 |
 | I1 | ident | Opus | todo |  | batch Ident (I1→I2→I3); shuffled appearances |
