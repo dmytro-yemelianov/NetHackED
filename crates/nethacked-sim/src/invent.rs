@@ -8,6 +8,8 @@ mod letters;
 mod merge;
 mod show;
 
+pub use show::{InvRow, InvView};
+
 use nethacked_arena::{sort_invent, ItemId};
 
 use crate::world::SimulationWorld;
