@@ -132,3 +132,25 @@ fn a_long_prompt_shows_its_earlier_lines_first() {
     let short = "What do you want to fire? [e or ?*]";
     assert_eq!(split_long_prompt(short, 80), (None, short));
 }
+
+fn typed(line: &mut LineEdit, keys: &[KeyCode]) -> Vec<Option<Option<String>>> {
+    keys.iter()
+        .map(|k| match line.key(KeyEvent::new(*k, KeyModifiers::NONE)) {
+            LineStep::Continue => None,
+            LineStep::Done(text) => Some(text),
+        })
+        .collect()
+}
+
+#[test]
+fn the_first_escape_empties_a_line_with_text_and_the_second_cancels() {
+    // C: getline.c hooked_tty_getlin: an ESC with text empties the line and asks on;
+    // an ESC on an empty line returns "\033".
+    let mut line = LineEdit::default();
+    let keys = [KeyCode::Char('a'), KeyCode::Char('b'), KeyCode::Esc];
+    assert_eq!(typed(&mut line, &keys), [None, None, None]);
+    assert_eq!(line.text, "");
+    let keys = [KeyCode::Char('c'), KeyCode::Enter];
+    assert_eq!(typed(&mut line, &keys), [None, Some(Some("c".to_string()))]);
+    assert_eq!(typed(&mut line, &[KeyCode::Esc]), [Some(None)]);
+}
