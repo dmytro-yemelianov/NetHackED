@@ -677,17 +677,11 @@ fn the_unicorn_leaves_as_in_the_trace() {
     w.arena.actors[mon].speed = 0;
     w.attach_raw(raw(draws));
     let said = throw(&mut w, ruby, Direction::East);
-    assert_eq!(said[..2], want[..2]);
+    // she sees the whole lit corridor: the unicorn is farther away
+    assert_eq!(said[..3], want[..3]);
     assert_eq!(w.player_luck.to_string(), t.end["luck"]);
     let last = draws.iter().rev().find(|d| d.func == "rnd").unwrap();
     assert_eq!(w.arena.actors[mon].coord.x as i64, last.result);
-    // the engine's hero sees 8 squares far (world.rs compute_perception),
-    // C's the whole lit corridor: "vanishes and reappears farther away."
-    assert_eq!(
-        want[2],
-        "The gray unicorn vanishes and reappears farther away."
-    );
-    assert_eq!(said[2], "The gray unicorn vanishes!");
 }
 
 #[test]
@@ -695,7 +689,9 @@ fn she_sees_where_the_unicorn_comes_back() {
     let arrive = |x: usize, y: usize, blind: bool| {
         let (mut w, mon) = unicorn(GRAY, Alignment::Neutral);
         for (x, y) in (2..=30).flat_map(|x| (1..=12).map(move |y| (x, y))) {
-            w.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
+            // a wall of stone hides the last columns from her
+            let tile = if x == 28 { Tile::Stone } else { Tile::Room };
+            w.level.set_tile(Coord::new_unchecked(x, y), tile);
         }
         w.arena.actors[mon].speed = 0;
         let ruby = carry_spe(&mut w, K::RUBY, Buc::Uncursed, 0);
@@ -712,6 +708,7 @@ fn she_sees_where_the_unicorn_comes_back() {
     assert_eq!(arrive(9, 4, false), back(" next to you"));
     assert_eq!(arrive(14, 8, false), back(" close by"));
     assert_eq!(arrive(17, 11, false), back(" farther away"));
+    assert_eq!(arrive(27, 5, false), back(" farther away"));
     assert_eq!(arrive(29, 5, false), "The gray unicorn vanishes!");
     // a blind hero sees neither the gift taken nor the unicorn leave
     assert!(arrive(9, 4, true).contains(" catches "));

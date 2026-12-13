@@ -32,6 +32,8 @@ pub fn hero() -> SimulationWorld {
     for (x, y) in (8..=12).flat_map(|x| (3..=7).map(move |y| (x, y))) {
         w.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
     }
+    // without rooms the whole level is lit, unless it `is_dark`
+    w.level.rooms.clear();
     w.level.traps.clear();
     w.level.engravings.clear();
     w.arena.actors.get_mut(pid).unwrap().coord = Coord::new_unchecked(10, 5);

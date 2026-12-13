@@ -1,0 +1,109 @@
+//! Which monsters the hero sees, senses and spots (display.h), and how
+//! (vision.c `howmonseen`).
+
+use nethacked_arena::ActorRecord;
+use nethacked_data::mondata;
+
+use super::Vision;
+use crate::props::effects::dist2;
+use crate::world::SimulationWorld;
+
+/// C `MONSEEN_NORMAL` (vision.h): normal vision.
+pub const MONSEEN_NORMAL: u32 = 0x0001;
+/// C `MONSEEN_SEEINVIS` (vision.h): seeing invisible.
+pub const MONSEEN_SEEINVIS: u32 = 0x0002;
+/// C `MONSEEN_INFRAVIS` (vision.h): via infravision.
+pub const MONSEEN_INFRAVIS: u32 = 0x0004;
+/// C `MONSEEN_TELEPAT` (vision.h): via telepathy.
+pub const MONSEEN_TELEPAT: u32 = 0x0008;
+/// C `MONSEEN_DETECT` (vision.h): via extended monster detection.
+pub const MONSEEN_DETECT: u32 = 0x0020;
+
+impl SimulationWorld {
+    /// C `canseemon(mon)`: the hero sees the monster with her eyes; what she
+    /// senses does not count. As in C it does not look at a disguise: it is
+    /// true for a mimic in sight, and a caller tests `m_ap_type` itself.
+    // C: display.h _canseemon
+    pub(crate) fn canseemon(&self, mon: &ActorRecord) -> bool {
+        self.mon_visible(mon) && self.seen_in(&self.view(), mon)
+    }
+
+    /// [`Self::canseemon`] in a given view.
+    // C: display.h _canseemon
+    pub(super) fn seen_in(&self, view: &Vision, mon: &ActorRecord) -> bool {
+        // not modelled: the tail of a long worm (`worm_known`, M5b)
+        (view.cansee.contains(mon.coord) || self.see_with_infrared(view, mon))
+            && self.mon_visible(mon)
+    }
+
+    /// C `mon_visible(mon)`: in a place the hero sees the monster would be
+    /// seen: it is not invisible to her and not hiding.
+    // C: display.h _mon_visible
+    fn mon_visible(&self, mon: &ActorRecord) -> bool {
+        (!mon.mon.minvis || self.see_invisible()) && !mon.mon.mundetected
+    }
+
+    /// C `see_with_infrared(mon)`: a warm monster in the dark. The caller asks
+    /// whether it is invisible.
+    // C: display.h _see_with_infrared
+    fn see_with_infrared(&self, view: &Vision, mon: &ActorRecord) -> bool {
+        let is_warm = || {
+            let def = self.ruleset.monster_for_actor(mon);
+            def.is_some_and(mondata::infravisible)
+        };
+        !self.blind() && self.infravision() && view.couldsee.contains(mon.coord) && is_warm()
+    }
+
+    /// C `canspotmon(mon)`: the hero sees the monster or senses it.
+    // C: display.h canspotmon
+    pub(crate) fn canspotmon(&self, mon: &ActorRecord) -> bool {
+        self.canseemon(mon) || self.sensemon(mon)
+    }
+
+    /// C `sensemon(mon)`: monster detection, or telepathy. Neither asks
+    /// whether the monster is invisible, hiding or disguised. Not modelled:
+    /// being engulfed or underwater (M5b, M6) and Warn_of_mon (M7).
+    // C: display.h _sensemon
+    pub(crate) fn sensemon(&self, mon: &ActorRecord) -> bool {
+        self.detect_monsters() || self.tp_sensemon(mon)
+    }
+
+    /// C `tp_sensemon(mon)`: a monster with a mind, sensed while blind
+    /// with telepathy, or within `u.unblind_telepat_range` of a worn
+    /// telepathy item.
+    // C: display.h _tp_sensemon
+    pub(crate) fn tp_sensemon(&self, mon: &ActorRecord) -> bool {
+        let senses = (self.blind() && self.blind_telepat())
+            || (self.unblind_telepat()
+                && dist2(mon.coord, self.hero_coord()) <= self.unblind_telepat_range());
+        senses && {
+            let def = self.ruleset.monster_for_actor(mon);
+            !def.is_some_and(mondata::mindless)
+        }
+    }
+
+    /// C `howmonseen(mon)` (vision.c): the ways the hero perceives the monster,
+    /// as `MONSEEN_*` bits.
+    // C: vision.c howmonseen
+    pub fn howmonseen(&self, mon: &ActorRecord) -> u32 {
+        let view = self.view();
+        let useemon = self.seen_in(&view, mon);
+        let minvis = mon.mon.minvis;
+        // not modelled: a worm's tail (M5b); MONSEEN_XRAYVIS (M7);
+        // MONSEEN_WARNMON (Warn_of_mon, M7)
+        let in_view = view.cansee.contains(mon.coord) && view.couldsee.contains(mon.coord);
+        let ways = [
+            (in_view && self.mon_visible(mon) && !minvis, MONSEEN_NORMAL),
+            (useemon && minvis, MONSEEN_SEEINVIS),
+            (
+                (!minvis || self.see_invisible()) && self.see_with_infrared(&view, mon),
+                MONSEEN_INFRAVIS,
+            ),
+            (self.tp_sensemon(mon), MONSEEN_TELEPAT),
+            (self.detect_monsters(), MONSEEN_DETECT),
+        ];
+        ways.iter()
+            .filter(|(seen, _)| *seen)
+            .fold(0, |bits, (_, bit)| bits | bit)
+    }
+}

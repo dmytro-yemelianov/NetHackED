@@ -73,6 +73,9 @@ impl SimulationWorld {
                 self.monster_turn(mon_id, mon, &phase, &mut events);
             }
         }
+        if self.any_light_source() {
+            self.vision.full_recalc = true; // C mon.c:1332, a light has moved
+        }
         events
     }
 

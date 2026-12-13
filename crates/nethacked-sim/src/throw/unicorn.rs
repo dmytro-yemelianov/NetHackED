@@ -120,9 +120,7 @@ impl SimulationWorld {
             return;
         }
         let here = self.hero_coord();
-        // C couldsee, as far as the engine's hero sees
-        let fov = nethacked_dungeon::compute_fov(&self.level, here, BOLT_LIM as usize);
-        let telemsg = seen && (fov.contains(&to) || sensed);
+        let telemsg = seen && (self.couldsee(to) || sensed);
         if seen && !telemsg {
             say(events, &Messages::teleports_away(&who, self.locale));
         }
