@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1661 mechanics functions. 429 are ported (`rust_src` is not empty) and 12 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1220 unported functions remain, with 1761 calls among them.
+- **Graph.** 1661 mechanics functions. 430 are ported (`rust_src` is not empty) and 12 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 1219 unported functions remain, with 1757 calls among them.
 - **Clusters.** Strongly connected parts first: 3 with more than one function (16, 3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4 and M5A plans (below): at most 10 functions and 587 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -85,7 +85,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| M5 Living monsters | 41 | 246 | 15930 | 472 | 755 | 23 | 11 | 7 |
+| M5 Living monsters | 41 | 245 | 15924 | 471 | 755 | 23 | 11 | 7 |
 | M6 Dungeon breadth | 24 | 156 | 8776 | 385 | 208 | 12 | 0 | 12 |
 | M7 Content breadth | 61 | 325 | 24466 | 530 | 1448 | 46 | 13 | 2 |
 | M8 Text, flavor and meta | 10 | 54 | 3675 | 9 | 47 | 3 | 7 | 0 |
@@ -94,7 +94,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 19 | 138 | 9105 | 150 | 494 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 31 | 130 | 7767 | 92 | 288 | 0 | 0 | 0 |
-| all | 217 | 1220 | 79764 | 1844 | 3694 | | | |
+| all | 217 | 1219 | 79758 | 1843 | 3694 | | | |
 
 ## Calls against the milestone order
 
@@ -115,17 +115,17 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M5 — Living monsters
 
-41 clusters, 246 functions, 15930 C lines, 472 draws, 755 messages.
+41 clusters, 245 functions, 15924 C lines, 471 draws, 755 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M5-01 | dog.c: pet_type, pick_familiar_pm, make_familiar, mon_catchup_elapsed_time, keepdogs, wary_dog, abuse_dog; makemon.c: rndmonst_adj; questpgr.c: qt_montype | 495 | 16 | 12 | rows | monsters-combat: Abuse, wary_dog, untaming, killing-pet penalty; monsters-combat: Pets follow on stairs (keepdogs, losedogs) | M7-08, M7-17, U-02, U-06 |
 | M5-02 | shk.c: block_entry, globby_bill_fixup | 153 | 0 | 6 | file | - | U-06 |
 | M5-03 | minion.c: msummon, summon_minion, demon_talk, dprince, dlord, lose_guardian_angel | 338 | 21 | 19 | area | - | U-06 |
-| M5-04 | muse.c: find_offensive, ureflects | 203 | 2 | 5 | rows | monsters-combat: Offensive item use (attack wands, potions, scrolls) | - |
-| M5-05 | mondata.c: pronoun_gender, resist_conflict, get_atkdam_type | 31 | 3 | 0 | area | - | - |
-| M5-06 | mhitu.c: doseduce, mayberem | 363 | 16 | 36 | rows | monsters-combat: AD_SSEX (seduction, foocubi) | U-06 |
-| M5-07 | mhitm.c: fightm; monmove.c: itsstuck | 73 | 3 | 2 | file | monsters-combat: Hostiles attacking pets, monster infighting (fightm) | - |
+| M5-04 | mhitm.c: fightm; monmove.c: itsstuck | 73 | 3 | 2 | file | monsters-combat: Hostiles attacking pets, monster infighting (fightm) | - |
+| M5-05 | muse.c: find_offensive, ureflects | 203 | 2 | 5 | rows | monsters-combat: Offensive item use (attack wands, potions, scrolls) | - |
+| M5-06 | mondata.c: pronoun_gender, get_atkdam_type | 25 | 2 | 0 | area | - | - |
+| M5-07 | mhitu.c: doseduce, mayberem | 363 | 16 | 36 | rows | monsters-combat: AD_SSEX (seduction, foocubi) | U-06 |
 | M5-08 | makemon.c: m_initgrp, m_initthrow, propagate, mkclass_aligned, mkclass_poly, grow_up, mongets | 399 | 11 | 3 | rows | monsters-combat: Monster growth from kills (grow_up); monsters-combat: Pet level-up and promotion; monsters-combat: Group generation (G_SGROUP/G_LGROUP, m_initgrp) | U-06 |
 | M5-09 | mkroom.c: mk_zoo_thronemon, fill_zoo, squadmon; shknam.c: shkveg, mkshobj_at, nameshk, shkinit, stock_room, get_shop_item; sp_lev.c: fill_special_room | 569 | 25 | 3 | file | - | M6-04, M7-14, U-06, U-09 |
 | M5-10 | mon.c: shieldeff_mon | 6 | 0 | 1 | area | - | - |
@@ -290,7 +290,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-03 | dig.c: bury_an_obj, bury_objs, wiz_debug_cmd_bury | 126 | 2 | 7 | M5 | M5-36, U-24 | - |
 | U-04 | cmd.c: do_repeat, handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, get_adjacent_loc, confdir, dotherecmdmenu, there_cmd_menu | 421 | 13 | 8 | M5 | U-13 | - |
 | U-05 | teleport.c: dotele, level_tele, level_tele_trap, random_teleport_level | 504 | 7 | 30 | M5 | M5-40 | objects-dungeon: Level teleport |
-| U-06 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M5 | M5-01, M5-02, M5-03, M5-06, M5-08, M5-09, M5-11, M5-14, M5-16, M5-17, M5-19, M5-20, M5-22, M5-23, M5-25, M5-28, M5-31, M5-32, M5-33, M5-34, M5-35, M5-37, M5-38, M5-39, M5-40, M5-41, U-07, U-08, U-09, U-10, U-11, U-12, U-13, U-17, U-18, U-19, U-20, U-21, U-23, U-24, U-28, U-29 | - |
+| U-06 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M5 | M5-01, M5-02, M5-03, M5-07, M5-08, M5-09, M5-11, M5-14, M5-16, M5-17, M5-19, M5-20, M5-22, M5-23, M5-25, M5-28, M5-31, M5-32, M5-33, M5-34, M5-35, M5-37, M5-38, M5-39, M5-40, M5-41, U-07, U-08, U-09, U-10, U-11, U-12, U-13, U-17, U-18, U-19, U-20, U-21, U-23, U-24, U-28, U-29 | - |
 | U-07 | zap.c: revive, polyuse, create_polymon, bounce_dir, disintegrate_mon, wish_history_menu | 481 | 5 | 6 | M5 | U-08, U-19 | - |
 | U-08 | do.c: deferred_goto, revive_corpse, cmd_safety_prevention, wipeoff, dowipe, heal_legs | 261 | 0 | 19 | M5 | U-26 | flow-ui: #wipe (M-w) |
 | U-09 | mkobj.c: costly_alteration, shrink_glob, rnd_treefruit_at, mk_tt_object, peek_at_iced_corpse_age, obj_timer_checks | 344 | 2 | 9 | M5 | M5-09, M5-38 | - |

@@ -18,10 +18,11 @@ use crate::world::SimulationWorld;
 const SQ_KEYS: [&str; 7] = ["typ", "flags", "lit", "trap", "engr", "pile", "region"];
 
 /// C `ttyp` and the engine's trap type (trap.h:60-81).
-const TRAPS: [(i64, TrapType); 11] = [
+const TRAPS: [(i64, TrapType); 13] = [
     (1, TrapType::Arrow),
     (2, TrapType::Dart),
     (3, TrapType::RockFall),
+    (8, TrapType::SleepingGas),
     (9, TrapType::Rust),
     (10, TrapType::Fire),
     (11, TrapType::Pit),
@@ -30,6 +31,7 @@ const TRAPS: [(i64, TrapType); 11] = [
     (16, TrapType::LevelTeleport),
     (18, TrapType::Web),
     (21, TrapType::AntiMagic),
+    (22, TrapType::Polymorph),
 ];
 
 fn align_mask(a: Alignment) -> i64 {

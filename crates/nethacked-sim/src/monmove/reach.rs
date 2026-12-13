@@ -98,10 +98,12 @@ impl SimulationWorld {
     /// Sokoban.
     // C: hack.c bad_rock
     pub fn bad_rock(&self, mdat: &MonsterDef, c: Coord) -> bool {
-        (self.current_branch == BranchId::Sokoban && self.sobj_at(K::BOULDER, c))
-            || (!zap_pos(self.level.get_tile(c))
-                && (!tunnels(mdat) || needspick(mdat) || !self.may_dig(c))
-                && !(passes_walls(mdat) && self.may_passwall(c)))
+        if self.current_branch == BranchId::Sokoban && self.sobj_at(K::BOULDER, c) {
+            return true;
+        }
+        let digs = tunnels(mdat) && !needspick(mdat) && self.may_dig(c);
+        let passes = passes_walls(mdat) && self.may_passwall(c);
+        !zap_pos(self.level.get_tile(c)) && !digs && !passes
     }
 
     // not modelled: dissolve_bars, what is left of iron bars that were eaten

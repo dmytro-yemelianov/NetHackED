@@ -152,11 +152,15 @@ fn a_door_closed_with_set_tile_is_seen_by_compute_perception() {
 #[test]
 fn tracks_go_with_their_level() {
     let mut sim = world();
-    sim.level.utrack.pnt = 3;
+    sim.level.utrack.clear();
+    sim.level.utrack.pnt = 1;
     sim.level.utrack.ring.push(Coord::new_unchecked(5, 5));
     go_down_and_up(&mut sim);
-    assert_eq!(sim.level.utrack.pnt, 3);
-    assert_eq!(sim.level.utrack.ring, [Coord::new_unchecked(5, 5)]);
+    // the old track, and what settrack (W1) put behind it since
+    let track = &sim.level.utrack;
+    assert_eq!(track.ring.first(), Some(&Coord::new_unchecked(5, 5)));
+    assert_eq!(track.pnt, track.ring.len());
+    assert!(track.ring[1..].iter().all(|c| *c == sim.hero_coord()));
 }
 
 #[test]
