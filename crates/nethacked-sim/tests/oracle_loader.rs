@@ -856,16 +856,7 @@ fn first_line(t: &Trace, tag: &str, must: &str) -> (String, StateLine) {
         .unwrap_or_else(|| panic!("no {tag} line with {must}"))
 }
 
-/// What the first onscary call of flee-elbereth reports when `text` (a whole
-/// line of tag `tag`) is planted inside it.
-fn plant_kinds(tag: &str, text: &str) -> BTreeSet<DiffKind> {
-    let r = planted(|ev, call, _| ev.insert(call + 1, line(&format!("{tag} {text}"))));
-    r.first_difference()
-        .map(|d| d.diffs.iter().map(|d| d.kind).collect())
-        .unwrap_or_default()
-}
-
-/// As `plant_kinds`, over a world that `base` (a whole line) has given both worlds.
+/// What the first onscary call of flee-elbereth reports when `text` is planted inside it, over a world that `base` (a whole line) has given both worlds.
 fn plant_over(base: &str, text: &str) -> BTreeSet<DiffKind> {
     let r = planted(|ev, call, _| {
         ev.insert(call, line(base));
