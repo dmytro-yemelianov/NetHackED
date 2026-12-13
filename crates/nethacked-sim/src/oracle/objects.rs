@@ -12,14 +12,36 @@ use crate::world::SimulationWorld;
 
 /// The fields of an object the engine cannot hold: they are neither applied
 /// nor compared, and the report names them.
-pub const SKIPPED_OBJ_FIELDS: [&str; 6] = [
-    "oartifact",
+pub const SKIPPED_OBJ_FIELDS: [&str; 5] = [
+    // C `globby` (a glob of pudding): no place; mon.c meatobj (G3), M7
     "globby",
+    // C `unpaid`: the bill is `unpaid_items` but a trace has no shop; mpickstuff
+    // mon.c:1857 (G3), steal.c: M5c shops
     "unpaid",
+    // C `no_charge`: not modelled (invent/hold.rs, mgear/pack.rs); G3 `mpickobj`, M5c
     "no_charge",
+    // C `usecount`: no place; apply.c (M7)
     "usecount",
+    // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
+    // start one with; mon.c meatcorpse (G3), revive timers (M5b)
     "timed",
 ];
+
+/// C's artifact number (`oartifact`, from 1) to the engine's `artifact_id`:
+/// the artifacts of `artilist` are in the order of the engine's table.
+fn artifact_id(n: i64) -> Option<String> {
+    let all = nethacked_data::artifacts::vanilla_artifacts();
+    usize::try_from(n - 1)
+        .ok()
+        .and_then(|i| all.get(i))
+        .map(|a| a.id.clone())
+}
+
+fn artifact_number(id: Option<&str>) -> i64 {
+    let all = nethacked_data::artifacts::vanilla_artifacts();
+    id.and_then(|id| all.iter().position(|a| a.id == id))
+        .map_or(0, |i| i as i64 + 1)
+}
 
 /// The flags of `struct obj` that are 0 or 1 and the field of the engine
 /// that holds each: (name, get, set).
@@ -150,6 +172,7 @@ fn spawn_object(
         .any(|k| known(k))
             || NUMS.iter().any(|n| known(n.0))
             || FLAGS.iter().any(|f| known(f.0))
+            || key == "oartifact"
             || SKIPPED_OBJ_FIELDS.contains(&key.as_str());
         assert!(ok, "unknown object field {key}");
         if SKIPPED_OBJ_FIELDS.contains(&key.as_str()) {
@@ -179,6 +202,7 @@ fn spawn_object(
     rec.enchantment = i8::try_from(num(o, "spe")).expect("spe fits the engine's i8");
     rec.obj.invlet = char::from_u32(num(o, "invlet") as u32).unwrap_or('\0');
     rec.obj.oname = o.get("oname").and_then(Value::as_str).map(str::to_string);
+    rec.artifact_id = artifact_id(num(o, "oartifact"));
     let id = w.arena.spawn_item(rec);
     finish_object(w, id, o, kind, skipped);
     id
@@ -201,6 +225,8 @@ fn finish_object(
             .position(|d| d.id.is_some_and(|i| i.0 as i64 == species));
         w.put_corpsenm(id, Some(mndx.expect("corpsenm is a species")));
     } else if species != -1 {
+        // C leaves 0 or -1 in `corpsenm` of other types; only figurines, statues, tins,
+        // eggs and corpses have a species, and the engine holds exactly those
         skipped.insert("obj.corpsenm (of a type that has no species)".into());
     }
     let contents = o.get("contents").and_then(Value::as_array);
@@ -237,6 +263,10 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
         if get(item) {
             o.insert(name.into(), 1.into());
         }
+    }
+    let art = artifact_number(item.artifact_id.as_deref());
+    if art != 0 {
+        o.insert("oartifact".into(), art.into());
     }
     if item.obj.invlet != '\0' {
         o.insert("invlet".into(), (item.obj.invlet as u32).into());
