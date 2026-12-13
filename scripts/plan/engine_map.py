@@ -225,17 +225,22 @@ class CTree:
             self._texts[path] = path.read_text(errors="replace")
         return self._texts[path]
 
+    def _heads(self):
+        """name -> the C files with a line that starts `name(`, in file order; scanned once per run."""
+        if not hasattr(self, "_heads_map"):
+            self._heads_map = {}
+            for p in sorted((self.src / "src").glob("*.c")):
+                for name in dict.fromkeys(re.findall(r"^(\w+)\s*\(", self._text(p), re.M)):
+                    self._heads_map.setdefault(name, []).append(p.name)
+        return self._heads_map
+
     def resolve(self, spec):
         """`name` or `file.c:name` -> [record]: the index's, else one parsed from the C source."""
         fname, _, name = spec.rpartition(":")
         hits = [f for f in self.by_name.get(name, []) if not fname or f["file"] == fname]
         if hits:
             return sorted(hits, key=lambda f: (f["file"], f["line"]))
-        root = self.src / "src"
-        files = [fname] if fname else (
-            [p.name for p in sorted(root.glob("*.c")) if re.search(rf"^{re.escape(name)}\s*\(",
-                                                                  self._text(p), re.M)]
-            if root.is_dir() else [])
+        files = [fname] if fname else self._heads().get(name, [])
         out = []
         for f in files:
             r = self.parsed(f).get(name)
