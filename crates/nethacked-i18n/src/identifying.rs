@@ -193,21 +193,30 @@ impl Messages {
         }
     }
 
-    /// Part of `rloc_to_core` (teleport.c): the hero did not see it go.
-    // not modelled: "suddenly", STRAT_APPEARMSG (M5)
-    pub fn teleports_into_sight(mon: &str, to: Reappears, blind: bool, locale: Locale) -> String {
+    /// Part of `rloc_to_core` (teleport.c:1721): the hero did not see it go.
+    /// `suddenly`: one whose arrival is told (`STRAT_APPEARMSG`), named with
+    /// "a".
+    pub fn teleports_into_sight(
+        mon: &str,
+        to: Reappears,
+        suddenly: bool,
+        blind: bool,
+        locale: Locale,
+    ) -> String {
         let mon = capitalize_first(mon);
         match locale {
             Locale::En => {
+                let suddenly = if suddenly { "suddenly " } else { "" };
                 let comes = if blind { "arrives" } else { "appears" };
                 let place = match to {
                     Reappears::NextToYou => " next to you",
                     Reappears::CloseBy => " close by",
                     _ => "",
                 };
-                format!("{mon} {comes}{place}!")
+                format!("{mon} {suddenly}{comes}{place}!")
             }
             Locale::Uk => {
+                let suddenly = if suddenly { "раптом " } else { "" };
                 let comes = if blind {
                     "прибуває"
                 } else {
@@ -218,7 +227,7 @@ impl Messages {
                     Reappears::CloseBy => " неподалік",
                     _ => "",
                 };
-                format!("{mon} {comes}{place}!")
+                format!("{mon} {suddenly}{comes}{place}!")
             }
         }
     }

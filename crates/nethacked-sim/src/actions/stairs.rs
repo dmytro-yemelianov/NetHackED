@@ -70,11 +70,9 @@ impl SimulationWorld {
             self.set_uwep(None);
         }
 
-        let monster_ids: Vec<ActorId> = self
-            .arena
-            .actors
-            .iter()
-            .filter(|(id, _)| *id != self.player_id && Some(*id) != steed_id)
+        // the hero's companions are off the map (column 0): C's `mydogs`
+        let monster_ids: Vec<ActorId> = (self.arena.actors.iter())
+            .filter(|(id, a)| *id != self.player_id && Some(*id) != steed_id && a.coord.x != 0)
             .map(|(id, _)| id)
             .collect();
 
@@ -197,10 +195,25 @@ impl SimulationWorld {
             }
         }
         self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
+        self.catch_up_restored(actor_map.into_values());
     }
 
     /// Restore an existing cached level or procedurally generate a new level.
     pub fn unpack_or_generate_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
+        let mut events = self.unpack_level(branch, depth);
+        events.extend(self.level_settled());
+        events
+    }
+
+    /// C do.c:1816-1823: after the monsters' arrival, the view and the
+    /// object timers that went off while the hero was away.
+    pub(crate) fn level_settled(&mut self) -> Vec<GameEvent> {
+        self.vision_recalc();
+        self.run_object_timers()
+    }
+
+    /// The level `branch`, `depth`, restored or made; the hero is not there yet.
+    pub(crate) fn unpack_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         self.register_existing_artifacts();
         // C oinit() (mklev.c:1264, sp_lev.c:6007, do.c:1713): on every arrival, before the fill.
         self.oinit();
@@ -227,10 +240,7 @@ impl SimulationWorld {
             (self.current_branch, self.depth) = from;
         }
 
-        // C do.c:1816-1823: catch up after delivery and reference restoration.
         self.in_mklev = false;
-        self.vision_recalc();
-        events.extend(self.run_object_timers());
         events
     }
 

@@ -66,7 +66,7 @@ impl SimulationWorld {
         if goaway {
             self.arena.actors.remove(nurse_id); // C mongone
         } else if done {
-            self.teleport_theft_attacker(nurse_id, events); // C rloc
+            self.rloc_unless_restricted(nurse_id, events);
             let _fleetim = self.d(3, 6); // C monflee(magr, d(3, 6), ...)
             if let Some(m) = self.arena.actors.get_mut(nurse_id) {
                 m.is_fleeing = true;

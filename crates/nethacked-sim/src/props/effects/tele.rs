@@ -71,6 +71,7 @@ impl SimulationWorld {
             ring_pairs: true,
             skip_mons: true,
             skip_inaccs: !self.passes_walls(),
+            ..Collect::default()
         };
         let candy = self.collect_coords(self.hero_coord(), 0, how);
         let mut backupspot = None;

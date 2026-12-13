@@ -3,18 +3,13 @@
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_data::Material;
-use nethacked_i18n::{GemGift, Messages, Reappears};
-use nethacked_types::{Coord, ItemClass, BOLT_LIM};
+use nethacked_i18n::{GemGift, Messages};
+use nethacked_types::ItemClass;
 
 use crate::events::GameEvent;
 use crate::peace::alignment_type;
 use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
-
-fn dist2(a: Coord, b: Coord) -> i64 {
-    let (dx, dy) = (a.x.abs_diff(b.x) as i64, a.y.abs_diff(b.y) as i64);
-    dx * dx + dy * dy
-}
 
 impl SimulationWorld {
     /// Whether `mon` is a unicorn and `obj` a gem or a piece of glass thrown
@@ -99,53 +94,7 @@ impl SimulationWorld {
         if !self.blind() {
             say(events, &Messages::unicorn_gift(&who, gift, self.locale));
         }
-        if !self.tele_restrict(mon, events) {
-            self.rloc_with_message(mon, events);
-        }
+        self.rloc_unless_restricted(mon, events);
         taken
-    }
-
-    /// `rloc(mon, RLOC_MSG)`: the monster goes to a random place, and the hero
-    /// is told what she sees of it. What she spots and senses of its leaving
-    /// is judged before it goes.
-    // C: part of `rloc_to_core` (teleport.c)
-    fn rloc_with_message(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        let leaving = &self.arena.actors[mon];
-        let (from, who) = (leaving.coord, self.mon_nam(leaving));
-        let (seen, sensed) = (self.canspotmon(leaving), self.sensemon(leaving));
-        let mut moved = Vec::new();
-        self.teleport_theft_attacker(mon, &mut moved);
-        let to = self.arena.actors[mon].coord;
-        if to == from {
-            return;
-        }
-        let here = self.hero_coord();
-        let telemsg = seen && (self.couldsee(to) || sensed);
-        if seen && !telemsg {
-            say(events, &Messages::teleports_away(&who, self.locale));
-        }
-        events.extend(moved);
-        if !self.canspotmon(&self.arena.actors[mon]) {
-            return;
-        }
-        let who = self.mon_nam(&self.arena.actors[mon]);
-        let (du, olddu) = (dist2(to, here), dist2(from, here));
-        let place = match du {
-            ..=2 => Reappears::NextToYou,
-            _ if du <= i64::from(BOLT_LIM * BOLT_LIM) => Reappears::CloseBy,
-            _ if du == olddu => Reappears::SameDistance,
-            _ if du < olddu => Reappears::CloserToYou,
-            _ => Reappears::FartherAway,
-        };
-        // not modelled: u.ustuck teleports with the hero; what a shopkeeper
-        // or a trapped monster does next (M5)
-        // C asks couldsee or sensemon of the new place again for the first line;
-        // one of them holds for a monster she spots there
-        let line = if telemsg {
-            Messages::teleports_in_sight(&who, place, self.locale)
-        } else {
-            Messages::teleports_into_sight(&who, place, self.blind(), self.locale)
-        };
-        say(events, &line);
     }
 }

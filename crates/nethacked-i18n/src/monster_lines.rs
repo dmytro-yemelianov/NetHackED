@@ -5,6 +5,7 @@
 mod create;
 mod gear;
 mod meal;
+mod travel;
 
 pub use create::Near;
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};

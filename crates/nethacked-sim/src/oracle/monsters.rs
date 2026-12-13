@@ -96,11 +96,19 @@ impl Loader {
         if int(fields, "mux") != 0 {
             self.skip("mon", "offlevel to a dungeon but the Dungeons of Doom");
         }
-        let to = (
-            nethacked_types::BranchId::DungeonsOfDoom,
-            int(fields, "muy") as usize,
-        );
-        self.world.migrating.push(MigratingMon { actor, pack, to });
+        // C overloads mux, muy and mtrack[] (dog.c:917); a follower of the
+        // hero keeps its own track there
+        let doom = nethacked_types::BranchId::DungeonsOfDoom;
+        let track = actor.mon.mtrack;
+        self.world.migrating.push(MigratingMon {
+            mux: doom,
+            muy: int(fields, "muy") as usize,
+            mtrack2: (doom, track[2].y as usize),
+            mtrack1: track[1],
+            mtrack0: track[0],
+            actor,
+            pack,
+        });
     }
 
     /// A monster that left `fmon`.

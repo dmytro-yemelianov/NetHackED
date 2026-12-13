@@ -108,7 +108,7 @@ impl SimulationWorld {
             })
             && !self.level.no_teleport
         {
-            self.teleport_theft_attacker(mon_id, events);
+            self.rloc(mon_id, crate::mtravel::RLOC_MSG, events);
             return; // teleportation consumes the monster's turn
         }
         // C monmove.c:757-760: untimed fleeing can regain courage at

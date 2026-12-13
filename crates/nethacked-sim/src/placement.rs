@@ -14,10 +14,14 @@ use crate::props::accessible_at;
 use crate::throw::{closed_door, zap_pos};
 use crate::world::SimulationWorld;
 
-/// C's `cc_flags` of `collect_coords`. Not here: `CC_INCL_CENTER`,
-/// `CC_UNSHUFFLED` and the filter, which no caller in the engine passes.
+/// C's `cc_flags` of `collect_coords`. Not here: the filter, which no
+/// caller in the engine passes.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Collect {
+    /// `CC_INCL_CENTER`: the center itself comes first, as ring 0.
+    pub incl_center: bool,
+    /// `CC_UNSHUFFLED`: the places stay in the order they were collected.
+    pub unshuffled: bool,
     /// `CC_RING_PAIRS`: rings 1 and 2, 3 and 4, ... are shuffled together.
     pub ring_pairs: bool,
     /// `CC_SKIP_MONS`: no place with a monster.
@@ -122,10 +126,11 @@ impl SimulationWorld {
         };
         let mut out: Vec<Coord> = Vec::new();
         let mut pass_start = 0;
-        for radius in 1..=maxradius {
+        let ring_pairs = how.ring_pairs && !how.unshuffled;
+        for radius in i64::from(!how.incl_center)..=maxradius {
             // without ring_pairs every ring is a pass of its own
-            let newpass = !how.ring_pairs || radius % 2 != 0;
-            let passend = !how.ring_pairs || radius % 2 == 0 || radius == maxradius;
+            let newpass = !ring_pairs || radius % 2 != 0 || radius == 0;
+            let passend = !ring_pairs || radius % 2 == 0 || radius == maxradius;
             if newpass {
                 pass_start = out.len();
             }
@@ -138,7 +143,7 @@ impl SimulationWorld {
                     }
                 }
             }
-            if passend {
+            if passend && !how.unshuffled {
                 self.shuffle_pass(&mut out[pass_start..]);
             }
         }
@@ -187,12 +192,65 @@ impl SimulationWorld {
         let water = tile.is_pool() && !gpflags.contains(MmFlags::IGNOREWATER);
         let lava = tile.is_lava() && !gpflags.contains(MmFlags::IGNORELAVA);
         if let Some(mdat) = mdat {
-            if let Some(answer) = self.goodpos_for(c, mdat, &tile, (water, lava), gpflags) {
+            let in_air = m_in_air(mdat);
+            if let Some(answer) = self.goodpos_for(mdat, &tile, (water, lava), gpflags, in_air) {
                 return answer;
             }
+            if gpflags.contains(MmFlags::GP_CHECKSCARY) && self.goodpos_onscary(c, mdat) {
+                return false;
+            }
         }
+        self.goodpos_ground(c, &tile, mdat, (water, lava))
+    }
+
+    /// C `goodpos(x, y, mtmp, gpflags)` for `mon`, a monster on the level or
+    /// one that arrives: its own square is good for it, the hero's only for
+    /// her steed and for the engulfer that holds her, and `onscary` asks the
+    /// monster itself.
+    // not modelled: a long worm, whose own square is never good (M5b)
+    // C: teleport.c goodpos
+    pub(crate) fn goodpos_mon(&mut self, c: Coord, mon: ActorId, gpflags: MmFlags) -> bool {
+        if !((1..COLNO).contains(&c.x) && c.y < ROWNO) {
+            return false;
+        }
+        let steed = self.is_usteed(mon);
+        let engulfer = self.plight.ustuck == Some(mon) && self.plight.uswallow;
+        if !gpflags.contains(MmFlags::GP_ALLOW_U) && c == self.hero_coord() && !engulfer && !steed {
+            return false;
+        }
+        let avoid = gpflags.contains(MmFlags::GP_AVOID_MONPOS);
+        if self.mon_at(c).is_some_and(|other| avoid || other != mon) {
+            return false;
+        }
+        let rules = Arc::clone(&self.ruleset);
+        let Some(mdat) = rules.monster_for_actor(&self.arena.actors[mon]) else {
+            return false;
+        };
+        let tile = self.level.get_tile(c).clone();
+        let water = tile.is_pool() && !gpflags.contains(MmFlags::IGNOREWATER);
+        let lava = tile.is_lava() && !gpflags.contains(MmFlags::IGNORELAVA);
+        let in_air = self.m_in_air(mon);
+        if let Some(answer) = self.goodpos_for(mdat, &tile, (water, lava), gpflags, in_air) {
+            return answer;
+        }
+        if gpflags.contains(MmFlags::GP_CHECKSCARY) && self.onscary(c, mon) {
+            return false;
+        }
+        self.goodpos_ground(c, &tile, Some(mdat), (water, lava))
+    }
+
+    /// The end of C `goodpos`: the terrain, and a boulder that only a giant
+    /// shares.
+    // C: teleport.c goodpos
+    fn goodpos_ground(
+        &self,
+        c: Coord,
+        tile: &Tile,
+        mdat: Option<&MonsterDef>,
+        (water, lava): (bool, bool),
+    ) -> bool {
         let wet = (tile.is_pool() && !water) || (tile.is_lava() && !lava);
-        if !accessible_at(&tile) && !wet {
+        if !accessible_at(tile) && !wet {
             return false;
         }
         // not modelled: is_exclusion_zone(LR_MONGEN, x, y) (M6)
@@ -200,21 +258,21 @@ impl SimulationWorld {
     }
 
     /// The part of C `goodpos` that asks the species; `None` leaves the
-    /// answer to the terrain. `(water, lava)`: the square is wet and the
-    /// flags do not ignore it.
+    /// answer to `onscary` and the terrain. `(water, lava)`: the square is
+    /// wet and the flags do not ignore it; `in_air`: C `m_in_air`.
     // C: teleport.c goodpos
     fn goodpos_for(
         &mut self,
-        c: Coord,
         mdat: &MonsterDef,
         tile: &Tile,
         (water, lava): (bool, bool),
         gpflags: MmFlags,
+        in_air: bool,
     ) -> Option<bool> {
         if water {
             // not modelled: the Plane of Water, walls of water, and the moat
             // under a raised drawbridge (M6)
-            return Some(mondata::is_swimmer(mdat) || m_in_air(mdat));
+            return Some(mondata::is_swimmer(mdat) || in_air);
         }
         if mdat.glyph == ';' && self.rn2(13) != 0 && !gpflags.contains(MmFlags::IGNOREWATER) {
             return Some(false);
@@ -222,14 +280,11 @@ impl SimulationWorld {
         if lava {
             // a floating eye could, but would dry out
             let eye = mdat.id == Some(M::FLOATING_EYE);
-            return Some(!eye && (m_in_air(mdat) || mondata::likes_lava(mdat)));
+            return Some(!eye && (in_air || mondata::likes_lava(mdat)));
         }
         // not modelled: may_passwall, the walls that nobody passes (M6)
-        if mondata::passes_walls(mdat) || (mondata::amorphous(mdat) && closed_door(tile)) {
-            return Some(true);
-        }
-        let scared = gpflags.contains(MmFlags::GP_CHECKSCARY) && self.goodpos_onscary(c, mdat);
-        scared.then_some(false)
+        let walls = mondata::passes_walls(mdat) || (mondata::amorphous(mdat) && closed_door(tile));
+        walls.then_some(true)
     }
 
     /// C `goodpos_onscary(x, y, mptr)`: whether the place scares a new `mdat`:
