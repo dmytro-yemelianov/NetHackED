@@ -61,7 +61,6 @@ mod placement;
 pub mod progress;
 pub mod props;
 pub mod question;
-mod revival_law;
 mod rng;
 pub mod sight;
 mod skills;

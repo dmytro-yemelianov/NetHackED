@@ -276,6 +276,7 @@ fn create_monster_is_known_by_the_monster_that_appears() {
         (false, true, false),
     ] {
         let mut w = hero();
+        w.moveloop.debug_mongen = false; // C makemon makes nothing under it
         let id = wand(&mut w, K::WAN_CREATE_MONSTER, dknown);
         if !sees {
             blind(&mut w);

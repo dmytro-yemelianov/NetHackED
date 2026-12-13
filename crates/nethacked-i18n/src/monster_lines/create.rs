@@ -3,7 +3,7 @@
 use nethacked_types::Locale;
 
 use crate::grammar::vtense;
-use crate::{capitalize_first, Messages};
+use crate::{an, capitalize_first, makeplural, tn, Messages};
 
 /// How near to the hero a new monster stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,6 +45,18 @@ impl Messages {
             }
         }
     }
+
+    /// read.c:3011: "Sent in some jackals." or "Sent in a jackal.", by a
+    /// cursed scroll of genocide.
+    // C: read.c do_genocide
+    pub fn sent_in(what: &str, several: bool, locale: Locale) -> String {
+        match (locale, several) {
+            (Locale::En, true) => format!("Sent in some {}.", makeplural(what)),
+            (Locale::En, false) => format!("Sent in {}.", an(what)),
+            (Locale::Uk, true) => format!("Прислано кілька таких: {}.", tn(what, locale)),
+            (Locale::Uk, false) => format!("Прислано: {}.", tn(what, locale)),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -69,5 +81,12 @@ mod tests {
             Messages::monster_appears("шакал", true, Near::CloseBy, Locale::Uk),
             "Шакал раптом з'являється неподалік!"
         );
+    }
+
+    #[test]
+    fn the_line_of_those_sent_in() {
+        let en = |what: &str, several| Messages::sent_in(what, several, Locale::En);
+        assert_eq!(en("wolf", true), "Sent in some wolves.");
+        assert_eq!(en("owlbear", false), "Sent in an owlbear.");
     }
 }

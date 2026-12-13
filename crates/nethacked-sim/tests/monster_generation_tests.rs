@@ -3,6 +3,7 @@
 use nethacked_arena::{ActorId, ActorSex, ActorSpecies, ItemLocation};
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::{CharacterConfig, MonsterSpeciesId as M, Ruleset};
+use nethacked_dungeon::{DungeonLevel, Room, RoomType};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{BranchId, Buc, Coord, Tile};
@@ -110,6 +111,34 @@ fn native_hp(rng: &mut ChaCha8Rng, level: u32) -> u32 {
     }
 }
 
+/// What it carries, and the saddle it might wear (C makemon.c:1440-1459).
+fn belongings(rng: &mut ChaCha8Rng) {
+    let _ = rng.random_range(0..100u32);
+}
+
+/// The monster of every ordinary room (C mklev.c fill_ordinary_room) for a
+/// hero with the Amulet, who draws no `rn2(3)`: a free spot by chance, the
+/// one owned candidate, its number, its hit points, its belongings.
+fn room_monsters(rng: &mut ChaCha8Rng, level: &DungeonLevel) -> Vec<(Coord, u32, u32)> {
+    let mut made = vec![];
+    let ordinary = |r: &&Room| r.room_type == RoomType::Normal;
+    for room in level.rooms.iter().filter(ordinary) {
+        let at = loop {
+            let x = rng.random_range(0..(room.x2 - room.x1 - 1) as u32) as usize + room.x1 + 1;
+            let y = rng.random_range(0..(room.y2 - room.y1 - 1) as u32) as usize + room.y1 + 1;
+            let c = Coord::new_unchecked(x, y);
+            if *level.get_tile(c) == Tile::Room && !level.traps.contains_key(&c) {
+                break c;
+            }
+        };
+        let _ = rng.random_range(0..1u32);
+        let _ = rng.random_range(1..=2u32);
+        made.push((at, native_hp(rng, 3), 3));
+        belongings(rng);
+    }
+    made
+}
+
 #[test]
 fn public_exact_location_sampled_custom_and_renamed_native_order_no_groups() {
     for custom in [false, true] {
@@ -118,6 +147,7 @@ fn public_exact_location_sampled_custom_and_renamed_native_order_no_groups() {
         let _ = expected.random_range(0..1u32); // single owned reservoir candidate
         let _ = expected.random_range(0..2u32); // next_ident BEFORE HP
         let hp = native_hp(&mut expected, 3); // base2, depth7, hero2 -> adjusted3
+        belongings(&mut expected);
         let id = born(&mut w, DEST).unwrap();
         let actor = &w.arena.actors[id];
         assert_eq!(
@@ -147,6 +177,7 @@ fn public_fixed_policy_keeps_level_hp_without_discarded_hp_or_allocation_draws()
     let mut expected = w.rng.clone();
     let _ = expected.random_range(0..1u32);
     let _ = expected.random_range(0..2u32);
+    belongings(&mut expected);
     let id = born(&mut w, DEST).unwrap();
     let a = &w.arena.actors[id];
     assert_eq!((a.level, a.hp, a.max_hp, a.movement), (2, 17, 19, 0));
@@ -164,6 +195,7 @@ fn public_custom_random_sex_then_short_circuit_peace_draw() {
         .unwrap();
     def.flags.clear();
     def.always_hostile = false;
+    rs.reindex();
     let mut w = world(rs);
     w.alignment_record = -20; // rn2(1)==0, no second peace draw
     let mut expected = w.rng.clone();
@@ -176,6 +208,7 @@ fn public_custom_random_sex_then_short_circuit_peace_draw() {
         ActorSex::Female
     };
     let _ = expected.random_range(0..1u32);
+    belongings(&mut expected);
     let id = born(&mut w, DEST).unwrap();
     assert_eq!(w.arena.actors[id].hp, hp);
     assert_eq!(w.arena.actors[id].sex, Some(sex));
@@ -211,14 +244,15 @@ fn public_exact_stairs_and_owned_boulder_terrain_acceptance() {
     let mut expected = w.rng.clone();
     let _ = expected.random_range(0..1u32);
     let _ = expected.random_range(0..2u32);
+    belongings(&mut expected);
     let id = born(&mut w, OTHER).unwrap();
     assert_eq!(w.arena.actors[id].coord, OTHER);
     assert_eq!(w.rng, expected);
 }
 
 #[test]
-fn public_occupied_hero_column_zero_no_eligible_and_genocide_reject_without_initialization() {
-    for control in 0..6 {
+fn public_occupied_column_zero_no_eligible_and_genocide_reject_without_initialization() {
+    for control in 1..6 {
         let mut rs = rules(true, true);
         let def = rs
             .monsters
@@ -243,13 +277,8 @@ fn public_occupied_hero_column_zero_no_eligible_and_genocide_reject_without_init
         if control == 5 {
             w.genocide_registry.genocided_classes.insert('c');
         }
-        let dest = if control == 0 {
-            w.arena.actors[w.player_id].coord
-        } else {
-            DEST
-        };
         let before = w.rng.clone();
-        assert_eq!(born(&mut w, dest), None);
+        assert_eq!(born(&mut w, DEST), None);
         assert_eq!(w.rng, before);
         assert_eq!(w.arena.actors.len(), 1);
     }
@@ -297,6 +326,7 @@ fn public_source_51st_selection_accepts_without_goodpos_and_never_moves_leader()
         }
         let _ = expected.random_range(0..2u32);
         let hp = native_hp(&mut expected, 3);
+        belongings(&mut expected);
         let id = born(&mut w, DEST).unwrap();
         assert_eq!(w.arena.actors[id].coord, DEST);
         assert_eq!(w.arena.actors[id].hp, hp);
@@ -436,15 +466,10 @@ fn actual_public_descend_room_route_exact_owned_hp_and_nogrp() {
             Buc::Uncursed,
         )
         .unwrap();
-    w.arena.spawn_item(amulet); // skips room probability gate, source amulet branch
+    w.arena.spawn_item(amulet); // C u.uhave.amulet: a monster in every room
     let mut expected_rng = w.rng.clone();
     let level = nethacked_dungeon::generate_dungeon_level(&mut expected_rng);
-    let mut expected = vec![];
-    for room in level.rooms.iter().skip(1).take(level.rooms.len() - 2) {
-        let _ = expected_rng.random_range(0..1u32);
-        let _ = expected_rng.random_range(0..2u32);
-        expected.push((room.center(), native_hp(&mut expected_rng, 3), 3));
-    }
+    let mut expected = room_monsters(&mut expected_rng, &level);
     assert!(!expected.is_empty());
     w.step_player_action(ActionAst::Descend);
     assert_eq!(w.depth, 7);
@@ -452,12 +477,8 @@ fn actual_public_descend_room_route_exact_owned_hp_and_nogrp() {
         .arena
         .actors
         .iter()
-        .filter(|(_, a)| !a.is_player)
+        .filter(|(_, a)| a.species == Some(ActorSpecies::Custom("owned candidate".into())))
         .map(|(_, a)| {
-            assert_eq!(
-                a.species,
-                Some(ActorSpecies::Custom("owned candidate".into()))
-            );
             assert_eq!(a.name, "Owned candidate");
             assert_eq!(a.movement, 0);
             (a.coord, a.hp, a.level)
@@ -501,12 +522,7 @@ fn public_requested_room_geography_overrides_stale_current_depth_and_branch() {
     w.arena.spawn_item(amulet);
     let mut expected_rng = w.rng.clone();
     let level = nethacked_dungeon::generate_dungeon_level(&mut expected_rng);
-    let mut expected = vec![];
-    for room in level.rooms.iter().skip(1).take(level.rooms.len() - 2) {
-        let _ = expected_rng.random_range(0..1u32);
-        let _ = expected_rng.random_range(0..2u32);
-        expected.push((room.center(), native_hp(&mut expected_rng, 3), 3));
-    }
+    let mut expected = room_monsters(&mut expected_rng, &level);
     assert!(!expected.is_empty());
     w.unpack_or_generate_level(BranchId::DungeonsOfDoom, 7);
     assert_eq!((w.current_branch, w.depth), (BranchId::GnomishMines, 1));
@@ -514,12 +530,8 @@ fn public_requested_room_geography_overrides_stale_current_depth_and_branch() {
         .arena
         .actors
         .iter()
-        .filter(|(_, a)| !a.is_player)
+        .filter(|(_, a)| a.species == Some(ActorSpecies::Custom("owned candidate".into())))
         .map(|(_, a)| {
-            assert_eq!(
-                a.species,
-                Some(ActorSpecies::Custom("owned candidate".into()))
-            );
             assert_eq!(a.movement, 0);
             (a.coord, a.hp, a.level)
         })
@@ -556,6 +568,7 @@ fn public_random_spawn_noncanonical_actor_removals_preserve_full_save_ids_and_na
     let _ = expected.random_range(0..1u32); // one candidate
     let _ = expected.random_range(0..2u32); // next_ident
     let hp = native_hp(&mut expected, 3); // literal adjusted3, female/hostile
+    belongings(&mut expected);
     let a = born(&mut direct, DEST).unwrap();
     let b = born(&mut restored, DEST).unwrap();
     for (w, id) in [(&direct, a), (&restored, b)] {

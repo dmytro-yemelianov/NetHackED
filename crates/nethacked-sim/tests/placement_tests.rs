@@ -22,11 +22,12 @@ use pack::{act, floor, hero, HERE};
 /// draws come before `dorub`'s first.
 const WIELDED: &str = "You now wield a lamp.";
 /// M5a C3: what he comes with; and then the draws for his moves.
-const MAKING: [&str; 6] = [
+const MAKING: [&str; 7] = [
     "m_initweap",
     "m_initinv",
     "rnd_defensive_item",
     "rnd_misc_item",
+    "next_ident",
     "blessorcurse",
     "mcalcmove",
 ];
@@ -57,7 +58,12 @@ fn djinni_trace(name: &str) -> (SimulationWorld, usize, Vec<Draw>, Vec<String>, 
     }
     let first = draws.iter().position(|d: &Draw| caller(d) == "dorub");
     let tape = draws.split_off(first.unwrap()).into_iter();
-    let draws = tape.filter(|d| !MAKING.contains(&caller(d))).collect();
+    let mut comes_with = false;
+    let mut left_out = |d: &Draw| {
+        comes_with |= caller(d) == "m_initweap"; // his own number comes before
+        (comes_with || caller(d) == "mcalcmove") && MAKING.contains(&caller(d))
+    };
+    let draws = tape.filter(|d| !left_out(d)).collect();
     let square = farlook.iter().find_map(|e| match e {
         TraceEvent::Msg(line) => line.split_once("djinni <")?.1.strip_suffix('>'),
         _ => None,
@@ -127,6 +133,8 @@ fn rub(floor: &[Coord], seed: u64) -> (Vec<String>, Option<Coord>) {
     }
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     loop {
+        // a random monster of an earlier turn may stand on the place
+        w.arena.actors.retain(|id, _| id == w.player_id);
         let said = act(&mut w, ActionAst::Rub(lamp));
         if !["You see a puff of smoke.", "Nothing happens."].contains(&said[0].as_str()) {
             return (said, djinni(&w));

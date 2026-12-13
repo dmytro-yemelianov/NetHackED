@@ -6,6 +6,7 @@
 //! - `company`: the group it brings, and `create_critters`;
 //! - `weapons`, `belongings`: what it carries;
 //! - `rooms`: the monsters a level is made with;
+//! - `sends`: those a cursed scroll of genocide or a spell sends;
 //! - `births`: how many of a species there were; `appears`: the line.
 
 use std::sync::Arc;
@@ -32,6 +33,7 @@ mod mimic;
 mod nature;
 mod place;
 mod rooms;
+mod sends;
 mod staging;
 mod weapons;
 

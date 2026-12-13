@@ -20,7 +20,7 @@ impl SimulationWorld {
         let rules = Arc::clone(&self.ruleset);
         let (_, ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
         let registry = self.genocide_registry.clone();
-        let gone = |d: &MonsterDef| is_genocided(&registry, &d.name, d.glyph);
+        let gone = |d: &MonsterDef| is_genocided(&registry, &d.name.to_lowercase(), d.glyph);
         let def = rndmonst_adj(&rules, &ctx, 0, 0, gone, |n| self.rn2(n))?;
         rules.monsters.iter().position(|d| std::ptr::eq(d, def))
     }

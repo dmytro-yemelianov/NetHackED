@@ -6,6 +6,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{BonesData, BonesItem};
 
 use crate::events::GameEvent;
+use crate::mon_types::MmFlags;
 use crate::world::SimulationWorld;
 
 /// Items that `resetobjs` always curses in bones (C `bones.c:170-189`): the Amulet of
@@ -82,17 +83,27 @@ impl SimulationWorld {
         Some(bones)
     }
 
-    /// Spawns the vengeful ghost of a bones file at the death site, with the
-    /// hit points `create_ghost_hp` gives it.
-    fn spawn_bones_ghost(&mut self, bones: &BonesData) {
-        let ghost_hp = nethacked_core::create_ghost_hp(bones.max_hp);
-        if let Some(def) = self.ruleset.monster("ghost") {
-            let mut ghost =
-                def.create_record_with_hp(bones.death_coord, ghost_hp, ghost_hp, bones.hero_level);
-            ghost.name = format!("ghost of {}", bones.hero_name);
-            self.set_monster_malign(&mut ghost, def);
-            self.arena.spawn_actor(ghost);
-        }
+    /// The ghost of a bones file, asleep where its hero died. C makes it while
+    /// it saves the bones level; the engine, when the next hero comes.
+    // not modelled: the sex of the dead hero and `mextra->ebones` (M7)
+    // C: bones.c savebones
+    fn make_bones_ghost(&mut self, bones: &BonesData, events: &mut Vec<GameEvent>) {
+        let Some(species) = self.species_named("ghost") else {
+            return;
+        };
+        // C: "trick makemon() into allowing monster creation on your location"
+        let in_mklev = std::mem::replace(&mut self.in_mklev, true);
+        let flags = MmFlags::NONAME | MmFlags::ADJACENTOK;
+        let ghost = self.makemon(Some(species), Some(bones.death_coord), flags, events);
+        self.in_mklev = in_mklev;
+        let Some(ghost) = ghost.map(|id| &mut self.arena.actors[id]) else {
+            return;
+        };
+        ghost.name = format!("ghost of {}", bones.hero_name);
+        ghost.level = bones.hero_level.max(1);
+        ghost.max_hp = nethacked_core::create_ghost_hp(bones.max_hp);
+        ghost.hp = ghost.max_hp;
+        ghost.mon.msleeping = true;
     }
 
     /// Checks if a graveyard bones file exists for the current depth and spawns the ghost and corrupted items.
@@ -104,7 +115,7 @@ impl SimulationWorld {
             let bones = self.bones_storage.remove(idx);
 
             // 1. Spawn the vengeful ghost at the death site
-            self.spawn_bones_ghost(&bones);
+            self.make_bones_ghost(&bones, &mut events);
 
             // 2. Scatter corrupted (cursed) equipment across neighboring floor tiles
             let mut scatter_coords = bones.death_coord.neighbors();

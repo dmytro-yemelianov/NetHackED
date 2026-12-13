@@ -82,7 +82,7 @@ impl SimulationWorld {
         entflags: MmFlags,
     ) -> Option<Coord> {
         let rules = Arc::clone(&self.ruleset);
-        let own = || self.role_monster().map(|m| &rules.monsters[m]);
+        let own = || rules.original_monster_for_role(self.role_id?);
         // a pack's role without a species of its own is placed as a human
         let human = || rules.monster_by_id(M::HUMAN);
         let mdat = mdat.or_else(own).or_else(human)?;

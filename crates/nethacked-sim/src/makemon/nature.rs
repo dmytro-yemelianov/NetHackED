@@ -210,8 +210,9 @@ impl SimulationWorld {
             self.hero_alignment(),
             peaceful,
             def.msound == MonsterSound::Leader,
-            mondata::always_peaceful(def),
-            mondata::always_hostile(def),
+            // the fields of the species, which a pack can set, as peace_minded
+            def.peaceful_by_default,
+            def.always_hostile,
         );
     }
 

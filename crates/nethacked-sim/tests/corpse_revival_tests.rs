@@ -34,6 +34,7 @@ fn world(seed: u64) -> SimulationWorld {
     // C attrib.c AVAL: at the cap a discovery's exercise(A_WIS) draws nothing
     w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     turn::quiet(&mut w);
+    w.moveloop.debug_mongen = false; // C makemon makes nothing under it
     w
 }
 fn corpse(w: &mut SimulationWorld, location: ItemLocation) -> ItemId {
@@ -117,6 +118,14 @@ fn revived(w: &SimulationWorld) -> &nethacked_arena::ActorRecord {
         .collect();
     assert_eq!(actors.len(), 1);
     actors[0].1
+}
+/// What the creature has of the new body C `montraits` puts it in: its
+/// number, and that it came back from the dead.
+fn made_anew(saved: &mut nethacked_arena::ActorRecord, w: &SimulationWorld) {
+    let new = &revived(w).mon;
+    (saved.mon.birth, saved.mon.m_id) = (new.birth, new.m_id);
+    assert!(new.m_id > 0);
+    saved.mon.mrevived = true;
 }
 // Independent coordinate oracle: source row-major clipped rings, then forward
 // Fisher-Yates; each near ring is shuffled before ANY placement evaluation.
@@ -244,7 +253,7 @@ fn saved_traits_heal_restore_and_repair() {
             saved.is_cancelled = false;
             saved.intrinsics.blind = false;
             let out = run(&mut w, id);
-            saved.mon.birth = revived(&out).mon.birth; // new at its spawn (M5a X1)
+            made_anew(&mut saved, &out);
             assert_eq!(revived(&out), &saved);
             same_rng(&out, &r);
         }
@@ -267,7 +276,7 @@ fn saved_traits_heal_restore_and_repair() {
     saved.hp = 85;
     saved.is_dead = false;
     let out = run(&mut w, id);
-    saved.mon.birth = revived(&out).mon.birth; // new at its spawn (M5a X1)
+    made_anew(&mut saved, &out);
     assert_eq!(revived(&out), &saved);
     same_rng(&out, &r);
 }

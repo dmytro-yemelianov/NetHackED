@@ -140,7 +140,8 @@ impl SimulationWorld {
     /// C `mvitals[m].mvflags & G_GENOD`.
     pub(crate) fn is_genod(&self, m: Mndx) -> bool {
         let d = &self.ruleset.monsters[m];
-        is_genocided(&self.genocide_registry, &d.name, d.glyph)
+        // the registry keeps names in lower case
+        is_genocided(&self.genocide_registry, &d.name.to_lowercase(), d.glyph)
     }
 
     /// C `verysmall(&mons[m])`.
@@ -174,7 +175,7 @@ impl SimulationWorld {
         let rules = Arc::clone(&self.ruleset);
         let (_, ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
         let registry = self.genocide_registry.clone();
-        let gone = |d: &MonsterDef| is_genocided(&registry, &d.name, d.glyph);
+        let gone = |d: &MonsterDef| is_genocided(&registry, &d.name.to_lowercase(), d.glyph);
         if let Some(def) = rndmonst_adj(&rules, &ctx, minadj, maxadj, gone, |n| self.rn2(n)) {
             let found = rules.monsters.iter().position(|d| std::ptr::eq(d, def));
             return found.expect("the choice is one of the ruleset's monsters");

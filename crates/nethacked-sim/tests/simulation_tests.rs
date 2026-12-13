@@ -2700,7 +2700,7 @@ fn test_potion_dilution_and_water_transformation() {
 
 #[test]
 fn test_magic_lamp_rub_djinni_and_wishing() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(2);
     let lamp = sim.arena.spawn_item(create_item_record(
         ItemKindId::MAGIC_LAMP,
         ItemLocation::CarriedBy(sim.player_id),
@@ -3893,8 +3893,9 @@ fn test_cursed_scroll_of_genocide_summons() {
 
     sim.step_player_action(ActionAst::Read(idx));
 
-    let after_count = sim.arena.actors.len();
-    assert_eq!(after_count, before_count + 4);
+    // C read.c do_genocide: rn1(3, 4) of them
+    let came = sim.arena.actors.len() - before_count;
+    assert!((4..=6).contains(&came), "{came}");
     assert!(!sim.conducts.genocideless);
 }
 

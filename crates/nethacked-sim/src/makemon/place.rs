@@ -32,12 +32,13 @@ impl SimulationWorld {
         mmflags: MmFlags,
     ) -> Option<Coord> {
         let gpflags = gpflags(mmflags);
+        let scary_too = MmFlags(gpflags.0 & !MmFlags::GP_CHECKSCARY.0);
         let here = self.hero_coord();
         let at = match at {
             None => self.makemon_rnd_goodpos(species, gpflags)?,
             Some(at) if at == here && !self.in_mklev => self
                 .enexto_core(at, species, gpflags)
-                .or_else(|| self.enexto_core(at, species, MmFlags::GP_AVOID_MONPOS))?,
+                .or_else(|| self.enexto_core(at, species, scary_too))?,
             Some(at) => at,
         };
         if !(1..COLNO).contains(&at.x) || at.y >= ROWNO {

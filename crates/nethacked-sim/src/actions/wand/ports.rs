@@ -643,14 +643,12 @@ impl<T: Hero> TryHero<std::convert::Infallible> for InfalliblePort<'_, T> {
 pub enum WandDraw {
     Below(u32),
     SignedDie(i32),
-    Monster(nethacked_data::monsters::MonsterDraw),
 }
 impl WandDraw {
     pub fn sample(self, rng: &mut impl rand::Rng) -> u32 {
         match self {
             Self::Below(n) => rng.random_range(0..n),
             Self::SignedDie(n) => rng.random_range(1..=n) as u32,
-            Self::Monster(draw) => draw.sample(rng),
         }
     }
 }

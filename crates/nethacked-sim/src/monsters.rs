@@ -2,7 +2,6 @@
 //! feeding. The monster action phase is in `monster_turn.rs`.
 
 use nethacked_arena::ActorId;
-use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::Messages;
 use nethacked_types::{
     Attack, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterSpell, Tile, BOLT_LIM,
@@ -184,56 +183,6 @@ impl SimulationWorld {
             }
             _ => false,
         }
-    }
-
-    /// The summoning half of [`Self::cast_monster_spell`]: skeletons on the
-    /// free squares around the caster.
-    fn summon_skeletons(
-        &mut self,
-        mon: &nethacked_arena::ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        let cur_count = self
-            .arena
-            .actors
-            .iter()
-            .filter(|(_, a)| !a.is_player && !a.is_dead)
-            .count();
-        let spawn_count = nethacked_core::calculate_summon_count(cur_count, 30, 2);
-        let mut spawned = 0;
-        for neighbor in mon.coord.neighbors() {
-            if spawned >= spawn_count {
-                break;
-            }
-            if self.level.is_passable(neighbor) && self.actor_at(neighbor).is_none() {
-                let rs = std::sync::Arc::clone(&self.ruleset);
-                if let Some(arch) = rs.monster_by_id(MonsterSpeciesId::SKELETON) {
-                    if !nethacked_core::genocide::is_genocided(
-                        &self.genocide_registry,
-                        &arch.name,
-                        arch.glyph,
-                    ) {
-                        if let Some(mut skeleton) = rs.create_monster_record_with_context(
-                            &arch.name,
-                            neighbor,
-                            self.monster_spawn_context(),
-                            &mut self.rng,
-                        ) {
-                            self.set_monster_malign(&mut skeleton, arch);
-                            self.arena.spawn_actor(skeleton);
-                            spawned += 1;
-                        }
-                    }
-                }
-            }
-        }
-        if spawned > 0 {
-            events.push(GameEvent::LogMessage {
-                text: Messages::monster_summon_incantation(&mon.name, spawned, self.locale),
-            });
-            return true;
-        }
-        false
     }
 
     /// A monster breathes its AT_BREA attack at the hero (C `breamm`

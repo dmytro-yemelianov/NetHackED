@@ -304,11 +304,14 @@ fn bones_objects_are_unknown_and_renumbered() {
         .map(|(id, _)| id)
         .collect();
     assert_eq!(made.len(), 2);
+    // the ghost takes a number of its own from the same count
     let mut ids: Vec<u32> = made.iter().map(|i| w.arena.items[*i].obj.o_id).collect();
+    let ghost = |a: &&nethacked_arena::ActorRecord| a.name.starts_with("ghost of");
+    ids.extend(w.arena.actors.values().find(ghost).map(|a| a.mon.m_id));
     ids.sort_unstable();
-    assert_eq!(ids[0], 900);
-    assert!((901..=902).contains(&ids[1]), "{ids:?}");
-    assert!(w.ident > ids[1]);
+    assert_eq!((ids.len(), ids[0]), (3, 900));
+    assert!(ids.windows(2).all(|p| (1..=2).contains(&(p[1] - p[0]))));
+    assert!(w.ident > ids[2]);
     for id in made {
         let obj = &w.arena.items[id].obj;
         assert!(!obj.dknown && !obj.bknown && !obj.rknown && !obj.lknown && !obj.cknown);

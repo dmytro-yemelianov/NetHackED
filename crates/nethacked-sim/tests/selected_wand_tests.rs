@@ -297,6 +297,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     turn::quiet(&mut w);
+    w.moveloop.debug_mongen = false; // C makemon makes nothing under it
     w
 }
 fn save(w: &SimulationWorld) -> serde_json::Value {
@@ -377,8 +378,14 @@ fn initialize(rng: &mut ChaCha8Rng, attempts: u32) -> u32 {
     for _ in 0..attempts {
         let _ = rng.random_range(0..1u32);
     }
-    let _ = rng.random_range(0..2u32);
-    hp(rng)
+    let _ = rng.random_range(1..=2u32);
+    let hp = hp(rng);
+    belongings(rng);
+    hp
+}
+/// What it carries, and the saddle it might wear (C makemon.c:1440-1459).
+fn belongings(rng: &mut ChaCha8Rng) {
+    let _ = rng.random_range(0..100u32);
 }
 fn allocations(rng: &mut ChaCha8Rng, quantity: usize) {
     for _ in 0..quantity {
@@ -530,6 +537,7 @@ fn identity_world(rules: Ruleset) -> SimulationWorld {
     world.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     world.rng = ChaCha8Rng::seed_from_u64(33);
     turn::quiet(&mut world);
+    world.moveloop.debug_mongen = false; // C makemon makes nothing under it
     world
 }
 
@@ -1844,10 +1852,12 @@ mod in1 {
                 .iter()
                 .any(|event| matches!(event, GameEvent::BeamPropagated { .. })));
             let dust = log("The Owned rod turns to dust.");
-            let logs: Vec<_> = events
-                .iter()
-                .filter(|event| matches!(event, GameEvent::LogMessage { .. }))
-                .collect();
+            // but for the line of each monster that she sees come
+            let told = |event: &&GameEvent| match event {
+                GameEvent::LogMessage { text } => !text.contains(" suddenly appears"),
+                _ => false,
+            };
+            let logs: Vec<_> = events.iter().filter(told).collect();
             assert_eq!(logs, vec![&log(WREST), &dust], "count {quantity}");
             // Wrest first; dust after the effects, before the turn tick.
             assert_eq!(events[0], log(WREST));

@@ -602,8 +602,6 @@ fn json(events: &[GameEvent]) -> serde_json::Value {
 #[test]
 fn every_observed_authority_and_nested_draw_refusal_stops_with_exact_prefix() {
     let mut classes = std::collections::BTreeSet::new();
-    let mut hp_draw = false;
-    let mut peace_draw = false;
     let mut corpse_draw = false;
     for (wand, target, creation) in [
         ("wand of striking", None, false),
@@ -617,8 +615,8 @@ fn every_observed_authority_and_nested_draw_refusal_stops_with_exact_prefix() {
         let calls = success.port.trace.borrow().calls.clone();
         let draws = success.port.trace.borrow().draws.clone();
         assert!(calls.len() < 400, "fixture must stay bounded");
-        hp_draw |= draws.iter().any(|d| matches!(d, WandDraw::Monster(_)));
-        peace_draw |= creation && draws.contains(&WandDraw::Below(16 + 10));
+        // makemon draws for the new monster after the zap
+        assert!(!creation || draws.is_empty());
         corpse_draw |= target.is_some() && draws.iter().any(|d| matches!(d, WandDraw::Below(_)));
         for (index, (name, digest)) in calls.iter().enumerate() {
             classes.insert(name.split('.').next().unwrap());
@@ -656,10 +654,7 @@ fn every_observed_authority_and_nested_draw_refusal_stops_with_exact_prefix() {
             .into_iter()
             .collect()
     );
-    assert!(
-        hp_draw && peace_draw && corpse_draw,
-        "hp={hp_draw},peace={peace_draw},corpse={corpse_draw}"
-    );
+    assert!(corpse_draw);
 }
 
 #[test]

@@ -102,6 +102,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     turn::quiet(&mut w);
+    w.moveloop.debug_mongen = false; // C makemon makes nothing under it
     w
 }
 fn save(w: &SimulationWorld) -> serde_json::Value {
@@ -184,12 +185,22 @@ fn hp(rng: &mut ChaCha8Rng) -> u32 {
     let sum: u32 = (0..3).map(|_| rng.random_range(1..=8u32)).sum();
     sum + u32::from(sum == 3)
 }
-fn initialize(rng: &mut ChaCha8Rng, attempts: u32) -> u32 {
+/// Its species, its number (C next_ident) and its hit points.
+fn newborn(rng: &mut ChaCha8Rng, attempts: u32) -> u32 {
     for _ in 0..attempts {
         let _ = rng.random_range(0..1u32);
     }
-    let _ = rng.random_range(0..2u32);
+    let _ = rng.random_range(1..=2u32);
     hp(rng)
+}
+/// What it carries, and the saddle it might wear (C makemon.c:1440-1459).
+fn belongings(rng: &mut ChaCha8Rng) {
+    let _ = rng.random_range(0..100u32);
+}
+fn initialize(rng: &mut ChaCha8Rng, attempts: u32) -> u32 {
+    let hp = newborn(rng, attempts);
+    belongings(rng);
+    hp
 }
 /// The rest of the zap's turn: one allocation draw per monster, then the
 /// hero's quiet turn (support/turn.rs).
@@ -350,8 +361,8 @@ fn blocked_all_map_attempts_and_genocided_disabled_or_exhausted_selection_have_e
         }
         allocations(&mut oracle, 0, &w);
         zap(&mut w);
-        assert!(actors(&w).is_empty());
-        assert_eq!(w.rng, oracle);
+        assert!(actors(&w).is_empty(), "{mode}");
+        assert_eq!(w.rng, oracle, "{mode}");
         assert_eq!(w.scheduler.turn, 1);
         assert_eq!(w.arena.items.values().next().unwrap().enchantment, 2);
     }
@@ -458,13 +469,14 @@ fn variable_sex_and_coaligned_owned_peace_draws_follow_hp_before_turn_allocation
     let mut oracle = w.rng.clone();
     assert_eq!(count(&mut oracle), 1);
     let c = placement(&mut oracle, |c, _| c != HERO).unwrap();
-    let expected_hp = initialize(&mut oracle, 1);
+    let expected_hp = newborn(&mut oracle, 1);
     let expected_sex = if oracle.random_range(0..2u32) == 0 {
         ActorSex::Male
     } else {
         ActorSex::Female
     };
     let expected_peace = oracle.random_range(0..26u32) != 0 && oracle.random_range(0..2u32) != 0;
+    belongings(&mut oracle);
     allocations(&mut oracle, 1, &w);
     zap(&mut w);
     let a = &actors(&w)[0].1;
@@ -516,8 +528,10 @@ fn new_and_legacy_role_identity_full_load_uses_canonical_identifier_without_load
     }
 }
 
+/// A role without a species of its own (an old save, a pack) places the
+/// monster as for a human: the zap makes it all the same.
 #[test]
-fn unknown_legacy_or_missing_owned_identity_consumes_charge_time_without_creation_draws() {
+fn a_hero_without_a_species_makes_the_monster_as_a_human_would() {
     for mode in [
         "unknown",
         "missing-role",
@@ -547,16 +561,15 @@ fn unknown_legacy_or_missing_owned_identity_consumes_charge_time_without_creatio
         let mut loaded = load(&w);
         assert_eq!(save(&loaded), save(&w));
         assert_eq!(loaded.rng, w.rng);
-        let mut before_rng = loaded.rng.clone();
-        allocations(&mut before_rng, 0, &loaded);
-        let events = loaded.step_player_action(ActionAst::ZapWand {
-            dir: Direction::North,
-            energy: 0,
-        });
-        assert!(events.iter().any(|event|matches!(event,nethacked_sim::GameEvent::LogMessage{text} if text=="Your original form is unknown.")));
-        assert!(actors(&loaded).is_empty());
-        assert_eq!(loaded.rng, before_rng);
-        assert_eq!(loaded.scheduler.turn, 1);
+        let mut oracle = loaded.rng.clone();
+        assert_eq!(count(&mut oracle), 1);
+        let c = placement(&mut oracle, |c, _| c != HERO).unwrap();
+        let expected_hp = initialize(&mut oracle, 1);
+        allocations(&mut oracle, 1, &loaded);
+        zap(&mut loaded);
+        let made = actors(&loaded);
+        assert_eq!((made[0].1.coord, made[0].1.hp), (c, expected_hp), "{mode}");
+        assert_eq!(loaded.rng, oracle, "{mode}");
         assert_eq!(loaded.arena.items.values().next().unwrap().enchantment, 2);
     }
 }
@@ -688,26 +701,4 @@ fn real_owned_scare_scroll_is_exempt_for_original_human_but_not_selected_species
         (destination, expected_hp)
     );
     assert_eq!(w.rng, oracle);
-}
-
-#[test]
-fn unknown_original_identity_still_allocates_existing_speed_zero_actor_normally() {
-    let mut w = world(rules(), seed_for(1));
-    w.role_id = None;
-    w.role_name = "Unknown".into();
-    let mut actor = w.arena.actors[w.player_id].clone();
-    actor.is_player = false;
-    actor.coord = Coord::new_unchecked(60, 10);
-    actor.speed = 0;
-    actor.movement = 0;
-    let id = w.arena.spawn_actor(actor.clone());
-    actor.mon.birth = w.arena.actors[id].mon.birth; // new at its spawn (M5a X1)
-    let mut oracle = w.rng.clone();
-    allocations(&mut oracle, 1, &w);
-    zap(&mut w);
-    assert_eq!(w.arena.actors[id], actor);
-    assert_eq!(actors(&w).len(), 1);
-    assert_eq!(w.rng, oracle);
-    assert_eq!(w.scheduler.turn, 1);
-    assert_eq!(w.arena.items.values().next().unwrap().enchantment, 2);
 }

@@ -17,11 +17,6 @@ pub fn apply_genocide(registry: &mut GenocideRegistry, target: GenocideTarget) {
     }
 }
 
-/// Calculates the number of monsters to summon when reading a cursed scroll of genocide.
-pub fn cursed_genocide_summon_count() -> usize {
-    4 // According to the instructions: "summon 4 hostiles adjacent to hero."
-}
-
 /// Attempts to write with a magic marker.
 /// Reduces the ink by `cost` if sufficient, returns error otherwise.
 // TODO(fidelity): unit error type kept for API stability; see review
