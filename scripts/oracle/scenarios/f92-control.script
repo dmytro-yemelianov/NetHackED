@@ -1,0 +1,15 @@
+; f92-control: the same, with one gem per square, which it takes whole.
+; Control for F92: the message names the whole stack that was taken.
+@lua f92-control
+@want ^msg The rock mole picks up
+@retry 12
+@turns
+@calls mpickstuff
+@cap 12000
+@timeout 120
+setup
+probe
+log on
+repeat 80 keys ms
+log off
+probe
