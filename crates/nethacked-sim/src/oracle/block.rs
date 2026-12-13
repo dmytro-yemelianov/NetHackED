@@ -50,10 +50,14 @@ pub fn block_of(w: &SimulationWorld) -> Vec<String> {
     let mut out = Vec::new();
     let mut begin = Fields::new();
     begin.insert("depth".into(), w.depth.into());
+    begin.insert("cols".into(), COLNO.into());
+    begin.insert("rows".into(), ROWNO.into());
+    begin.insert("nroom".into(), w.level.rooms.len().into());
     let nt = w.level.no_teleport as i64;
     begin.insert("flags".into(), json!({ "noteleport": nt }));
     out.push(line_text("level", &["begin".into()], &begin));
     out.extend(level_lines(w));
+    out.extend(super::rooms::room_lines(w));
     out.extend(sq_lines(w));
     for id in w.fmon() {
         let id_word = w.arena.actors[id].mon.m_id.to_string();
