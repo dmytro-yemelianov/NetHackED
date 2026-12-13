@@ -22,7 +22,7 @@ if [ $# -gt 0 ]; then
     scen="$*"
 else
     scen=$(cd "$KIT/scenarios" && /bin/ls | sed -n 's/\.script$//p' |
-        grep -E '^(walk-|makemon-|startup-pet-|items-|sleep-|flee-|shape-|death-|pet-|sight-|names$|mondata$)')
+        grep -E '^(walk-|makemon-|startup-pet-|items-|sleep-|flee-|shape-|death-|pet-|sight-|names$|names-monster$|mondata$)')
 fi
 
 rm -rf "$COV/prof" "$COV/out"
@@ -30,13 +30,11 @@ mkdir -p "$COV/prof" "$COV/out"
 n=0
 for s in $scen; do
     before=$(/bin/ls "$COV/prof" | wc -l)
-    # a recording can fail by chance (the game is random): try three times
+    # the seed of a scenario is fixed, so the recording is the stored trace's
     ok=0
-    for try in 1 2 3; do
-        if NETHACKED_ORACLE=$COV NETHACKED_OUT=$COV/out LLVM_PROFILE_FILE="$COV/prof/%p.profraw" \
-            python3 "$KIT/record.py" "$s" > /dev/null 2>&1; then ok=1; break; fi
-    done
-    [ $ok = 1 ] || echo "coverage.sh: $s failed three times" >&2
+    if NETHACKED_ORACLE=$COV NETHACKED_OUT=$COV/out LLVM_PROFILE_FILE="$COV/prof/%p.profraw" \
+        python3 "$KIT/record.py" "$s" > /dev/null 2>&1; then ok=1; fi
+    [ $ok = 1 ] || echo "coverage.sh: $s failed" >&2
     after=$(/bin/ls "$COV/prof" | wc -l)
     # a killed driver writes no counters: say so
     [ "$after" -gt "$before" ] || echo "coverage.sh: $s left no counters (driver killed?)" >&2
@@ -45,5 +43,5 @@ done
 
 "$TOOLS/llvm-profdata" merge -sparse "$COV"/prof/*.profraw -o "$COV/all.profdata"
 "$TOOLS/llvm-cov" export -format=lcov -instr-profile="$COV/all.profdata" "$COV/driver" > "$COV/all.lcov"
-python3 "$KIT/coverage.py" "$COV/all.lcov" "$ROOT/tests/oracle/coverage.tsv"
+python3 "$KIT/coverage.py" "$COV/all.lcov" "${COVERAGE_TSV:-$ROOT/tests/oracle/coverage.tsv}"
 echo "coverage.sh: $n scenarios"

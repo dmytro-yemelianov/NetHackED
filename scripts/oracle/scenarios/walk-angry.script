@@ -1,0 +1,14 @@
+; walk-angry: the hero attacks a peaceful gnome with other peacefuls looking on: it gets angry and so do some of them (attack_checks, setmangry, peacefuls_respond, wakeup)
+@want ^msg The [\w -]+ gets angry!
+@turns
+@calls m_move set_apparxy
+@cap 800
+@timeout 60
+setup
+probe
+log on
+keys Fl
+repeat 3 keys Fl
+repeat 12 keys ms
+log off
+probe

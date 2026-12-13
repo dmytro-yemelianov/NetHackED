@@ -1,5 +1,7 @@
 ; walk-liquid: monsters made in water and lava: a jackal, a gnome and a hill orc in a pool (they drown), a fire ant and a newt in lava, a giant eel in a pool, a rust monster and an iron golem
 ; in water, a flying bat over lava (minliquid, minliquid_core, m_in_air)
+@want ^msg You are burning to a crisp!
+@seed 2318251607
 @turns
 @calls m_move
 @cap 800

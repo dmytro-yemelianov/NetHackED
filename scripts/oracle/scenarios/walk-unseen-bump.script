@@ -1,0 +1,18 @@
+; walk-unseen-bump: the hero bumps into an unseen (invisible, sleeping) jackal, searches beside it and strikes it (attack_checks, map_invisible, unmap_invisible, mfind0)
+@want \A(?=.*^msg Wait!  There's something there you can't see!)(?=.*^msg You (feel|find) an unseen monster)
+@turns
+@calls m_move
+@cap 800
+@timeout 60
+setup
+probe
+log on
+keys l
+repeat 3 keys s
+keys Fl
+keys Fl
+keys Fk
+keys l
+repeat 3 keys s
+log off
+probe

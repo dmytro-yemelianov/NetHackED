@@ -1,5 +1,6 @@
 ; walk-doors-stuff: a fog cloud with gold, a brown pudding with a long sword, an ochre jelly empty-handed and a vampire at a closed door: what an amorphous monster carries can
 ; keep it from flowing under the door (can_ooze, can_fog, stuff_prevents_passage), a vampire turns into a fog cloud to pass (vamp_shift)
+@want ^msg The fog cloud flows under the door\.
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 800

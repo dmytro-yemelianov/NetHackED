@@ -1,5 +1,7 @@
 ; items-wield-throw: a hill orc with five daggers, an Uruk-hai with a bow and arrows, an elf with an elven bow, arrows and a dagger and a hobbit with a sling:
 ; they take a ranged weapon when lined up (select_rwep, monmightthrowwep, autoreturn_weapon), then fight with melee when close
+@want ^msg The (hill orc|Uruk-hai|Woodland-elf|hobbit) (throws|shoots) 
+@seed 707992994
 @turns
 @calls m_move mpickstuff m_dowear mon_wield_item postmov
 @cap 600

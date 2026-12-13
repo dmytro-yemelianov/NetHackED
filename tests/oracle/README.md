@@ -27,6 +27,7 @@ Lines `# <key>: <value>`, always in this order:
 | `encumbrance` | `near_capacity()` as a name: `Unencumbered`, `Burdened`, `Stressed`, `Strained`, `Overtaxed`, `Overloaded` |
 | `setup` | the scenario's Lua file, e.g. `door-open.lua` |
 | `debug_flags` | `mongen=<on\|off> hunger=<on\|off>`, as the Lua file sets them |
+| `seed` `now` | (O6, after `debug_flags`; old traces have none) the seed given to both generators and the clock of the recording in seconds; a recording with them again is the same bytes (scripts/oracle/README.md) |
 
 The state keys (`St` to `encumbrance`) are read right before the first
 recorded command; no game time passes in between. In a startup trace (`setup:
@@ -284,6 +285,13 @@ fumaroles stormy temperature nfountains nsinks`) and `debug_mongen`
 valley sanctum wiz1 bigroom juiblex mineend sokoban endgame hell quest mines wtower vtower invocation}`,
 one 0/1 for each kind of special level the level is (`oraclestate.h`; `stateline.py` keeps it as one JSON object).
 
+**`level looks`** (O6; old traces have none): `level looks <otyp>:<descr_idx> ...`,
+each kind whose `oc_descr_idx` is not its own, in `otyp` order, as `init_objects`
+(o_init.c `shuffle_all`, `randomize_gem_colors`) left them. A line with no word
+means every kind has its own. The loader gives each kind its own look and then the
+listed ones, so a name that depends on a look (`a granite ring`) is the trace's.
+The materials, toughness and colors that go with a shuffled look are not written.
+
 **`level row <y>`**: one line per row 0 to 20 with the planes `typ flags bits
 seenv roomno`, each the value of squares x=0 to 79 (x=0 is never used). A value
 is two characters of the alphabet `0-9A-Za-z+/` (the value as base 64, high digit
@@ -463,14 +471,47 @@ Part 2 (found by `scripts/oracle/coverage.sh`, see its README section):
 
 | Trace | Covers |
 |---|---|
-| `walk-boxed`, `walk-gridbug`, `walk-unicorn`, `walk-bat`, `walk-peaceful`, `walk-hider`, `walk-aggress`, `walk-displace`, `walk-pudding`, `walk-lamp`, `walk-hallu` | a monster shut in (`m_move` returns 0); grid bugs; unicorns; bats; peacefuls; snakes and a piercer hiding; zombies and a purple worm against others; a displacer beast; puddings that divide; a lit lamp; hallucination |
-| `walk-doors-burst`, `-under`, `-key`, `-stuff` | giants burst doors; amorphous ones flow under; keys and lock picks; what an amorphous one carries; a vampire as fog |
+| `walk-boxed`, `walk-gridbug`, `walk-unicorn`, `walk-bat`, `walk-peaceful`, `walk-hider`, `walk-aggress`, `walk-displace`, `walk-pudding`, `walk-lamp`, `walk-hallu` | a monster shut in (`m_move` returns 4, `MMOVE_NOMOVES`, hack.h:1326); grid bugs; unicorns; bats; peacefuls; snakes that walk over objects and hide under them; zombies and a purple worm against others; a displacer beast; puddings that divide; a lit lamp; hallucination |
+| `walk-doors-burst`, `-under`, `-key`, `-stuff` | giants burst doors; amorphous ones flow or ooze under a closed door; keys and lock picks; what an amorphous one carries; a vampire as fog |
 | `walk-dig-pick`, `-claws`, `-welded`, `walk-phase`, `walk-boulder`, `walk-squeeze` | digging with a pick and a mattock, with claws, with a welded weapon; passing walls; boulders; a tight diagonal gap |
 | `walk-water`, `walk-liquid`, `walk-trapped`, `walk-traps-known`, `walk-track`, `walk-ranged` | swimmers and flyers at water and lava, monsters made in a pool or lava; known and unknown traps (`monset ... traps`); a tracker round three corners; archers that keep distance |
 | `items-meat-metal`, `-cube`, `-corpse`, `items-eat-mimic`, `items-eat-props` | `meatmetal`, `meatobj`, `meatbox`, `meatcorpse`, `quickmimic`, `mon_givit` |
 | `items-wear-mummy`, `-mithril`, `-magic`, `items-wield-giant`, `-silver`, `-throw`, `items-search` | wrapping, mithril, a cursed helm, a cloak over a suit, speed boots, cloaks and amulets with powers; a club, silver refused, a two-hander and a shield, a welded weapon, ranged weapons; monsters that look for magic items |
 | `pet-cat`, `pet-wraith`, `pet-crowd`, `pet-left`, `pet-tame` | a kitten with a cursed object in its way; a dog that grows up on wraith corpses; followers (tame and hostile) on the stairs; a tame monster left behind and found again; food thrown at wild ones |
-| `death-vampire`, `death-wraith`, `death-corpses`, `flee-weak`, `shape-armor`, `makemon-mimics`, `makemon-ponies` | vampires killed in their other shapes; a dog that grows up by kills and by a corpse; kills that leave or explode; weak monsters that flee; chameleons in armor; mimics on objects and a door; ponies with saddles |
+| `death-vampire`, `death-wraith`, `death-corpses`, `flee-weak`, `shape-armor`, `makemon-mimics`, `makemon-ponies` | vampires killed in their other shapes; a dog that grows up by kills and by a corpse; kills that leave or explode; wounded monsters that flee after the hero's hit (uhitm.c:628; C has no flee rule for 1 hit point); chameleons in armor; mimics on objects, furniture and a door; ponies with saddles in a room big enough for all 300 |
+
+### Monster traces, wave 2 (O6)
+
+Each scene states its subject as `@want`; `record.py --check` fails for a
+stored trace that lacks it. The scenes were made from the lines of
+`coverage.tsv` that no earlier trace reached.
+
+| Trace | Covers | Card |
+|---|---|---|
+| `pet-swap` | the hero walks into her tame dog and kitten and swaps places (`domove_swap_with_pet`, `dog_move`) | V3, P1 |
+| `walk-mimic` | she walks into two mimics that pretend to be boulders and strikes them (`stumble_onto_mimic`, `seemimic`) | V3 |
+| `walk-hidden` | a snake hides under a dagger; she walks into it (`hideunder`, `attack_checks`) | V3, V2 |
+| `walk-unseen-bump` | an invisible sleeping jackal: "Wait! There's something there you can't see!", search beside it, strike it (`map_invisible`, `mfind0`) | V3 |
+| `pet-beg` | tame dog and kitten far beyond weak with hunger, out of sight in line with her (`dog_hunger`, `beg`, `whimper`) | P1 |
+| `pet-away-long` | she goes down, waits 400 turns, comes back up; the gnome that stayed grew wild (`mon_catchup_elapsed_time`) | P1 |
+| `walk-shrieker` | a shrieker beside her shrieks; sleepers wake (`m_respond_shrieker`, `aggravate`) | T2, V2 |
+| `walk-mindflayer` | a peaceful flayer close by, a hostile one far away: the blast (`mind_blast`) | T2 |
+| `items-bee-jelly` | killer bees on lumps of royal jelly eat them and grow (`bee_eat_jelly`, `grow_up`) | T2 |
+| `walk-leprechaun` | leprechauns with gold, shut in a dark room, flee and teleport and bury gold (`leppie_stash`) | T2 |
+| `walk-angry` | she hits a peaceful gnome; the others see it and some get angry (`setmangry`, `peacefuls_respond`) | V2 |
+| `death-undead` | eight kinds of zombie and eight of mummy die, each by one blow, and leave what they were (`undead_to_corpse`, `zombie_form`) | D1, D2 |
+| `shape-burst` | chameleons and a doppelganger in armor of many kinds change shape; large forms burst it (`mon_break_armor`) | D2 |
+| `names-monster` | `C` on a jackal (name, empty name, rename), a jackal named "jackal", the Oracle named "Oracle" (refused), oneself (`do_mgivenname`, `alreadynamed`) | N1 |
+| `pet-nowhere` | a closet whose stairs a sleeping gnome stands on: she falls through a hole with her dog and climbs back up (`u_collide_m`, `mnexto`, the arrival of followers) | V1 |
+
+Not staged, and why. A follower that finds no room at all (`mon_arrive`,
+dog.c:396, `losedogs` `failed_arrivals`): the hero's own square, vacated when
+she left, always has room for the monster displaced by her arrival, and a
+level that is full of monsters cannot be made from a script without the
+monsters leaving with her; `pet-nowhere` reaches `mnexto` with the stairs
+taken and the displaced gnome. A thrown treat that tames (`tamedog`, P1): `pet-tame`
+has it, with its want `more amiable`. Sleepers woken by a noise
+(`wake_nearto`): `sleep-noise` has it.
 
 A trace names its subject in `@want` where C's chance may leave it out: the recorder runs again until the trace has it (`death-vampire`: `rises as`, `pet-abuse`: `yelps`, `shape-vampire`: a `newcham` call, ...).
 

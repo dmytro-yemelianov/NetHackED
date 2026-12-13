@@ -3,7 +3,7 @@
 @want more amiable
 @retry 12
 @turns
-@calls dog_move tamedog
+@calls dog_move
 @cap 800
 @timeout 90
 setup

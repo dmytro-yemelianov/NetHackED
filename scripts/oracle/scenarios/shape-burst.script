@@ -1,0 +1,12 @@
+; shape-burst: chameleons and a doppelganger in armor of many kinds change shape for 300 turns: forms too big for it burst the armor, small ones let it fall (newcham, mon_break_armor, break_armor)
+@want ^msg The [\w -]+ (breaks out of|'s [\w -]+ tears apart|'s [\w -]+ falls off|slips out of)
+@turns
+@calls newcham
+@cap 2500
+@timeout 60
+setup
+probe
+log on
+repeat 300 keys ms
+log off
+probe

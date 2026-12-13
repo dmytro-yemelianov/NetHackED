@@ -1,5 +1,6 @@
 ; walk-doors-burst: a hill giant and a stone giant behind a locked door of the room; giants burst doors (BUSTDOOR)
 @want smashes down a door
+@seed 876358854
 @retry 12
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary

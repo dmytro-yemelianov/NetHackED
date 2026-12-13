@@ -1,0 +1,52 @@
+; death-undead: the hero kills a ring of eight kinds of zombie and then eight kinds of mummy, each with 1 hit point: they leave corpses of what they were (xkilled, corpse_chance, undead_to_corpse, zombie_form, mondead)
+@want \A(?=.*^msg You (destroy|kill) the ettin zombie)(?=.*^msg You (destroy|kill) the human mummy)
+@turns
+@calls m_dowear
+@cap 1500
+@timeout 60
+setup
+probe
+log on
+monset kobold_zombie hp 1
+monset gnome_zombie hp 1
+monset orc_zombie hp 1
+monset dwarf_zombie hp 1
+monset elf_zombie hp 1
+monset human_zombie hp 1
+monset ettin_zombie hp 1
+monset giant_zombie hp 1
+keys Fy
+keys Fk
+keys Fu
+keys Fh
+keys Fl
+keys Fb
+keys Fj
+keys Fn
+mkmon 192 7 4 0
+mkmon 193 8 4 0
+mkmon 194 9 4 0
+mkmon 195 7 5 0
+mkmon 196 9 5 0
+mkmon 197 7 6 0
+mkmon 198 8 6 0
+mkmon 199 9 6 0
+monset kobold_mummy hp 1
+monset gnome_mummy hp 1
+monset orc_mummy hp 1
+monset dwarf_mummy hp 1
+monset elf_mummy hp 1
+monset human_mummy hp 1
+monset ettin_mummy hp 1
+monset giant_mummy hp 1
+keys Fy
+keys Fk
+keys Fu
+keys Fh
+keys Fl
+keys Fb
+keys Fj
+keys Fn
+repeat 5 keys ms
+log off
+probe

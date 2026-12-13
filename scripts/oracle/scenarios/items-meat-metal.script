@@ -1,4 +1,5 @@
 ; items-meat-metal: a rock mole and a rust monster eat the metal objects lying in their way (meatmetal, m_consume_obj), a gnome ignores them
+@want \A(?=.*^msg The rust monster eats)(?=.*^msg The rock mole eats)
 @turns
 @calls m_move mpickstuff m_dowear mon_wield_item postmov
 @cap 600

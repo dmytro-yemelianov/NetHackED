@@ -441,6 +441,14 @@ orc_level_block(void)
           Inhell, In_quest(&u.uz), In_mines(&u.uz), On_W_tower_level(&u.uz),
           In_V_tower(&u.uz), Invocation_lev(&u.uz));
     orc_emit(b->p);
+    /* O6: the looks C shuffled at the start: each kind whose description is
+       not its own, as otyp:descr_idx (o_init.c shuffle, randomize_gem_colors) */
+    osb_clear(b);
+    osb_f(b, "level looks");
+    for (i = 0; i < NUM_OBJECTS; i++)
+        if (objects[i].oc_descr_idx != i)
+            osb_f(b, " %d:%d", i, (int) objects[i].oc_descr_idx);
+    orc_emit(b->p);
     for (y = 0; y < ROWNO; y++) {
         osb_clear(b);
         osb_f(b, "level row %d", y);
@@ -770,6 +778,18 @@ oracle_changed(void)
     if (!orc_ready || !rnglog_enabled)
         return;
     orc_diff(0);
+}
+
+/* O6: before the log is switched on, C's view is made from the map as it is
+   now. A scene that changes terrain after finalize_level (des.terrain) asks
+   for no new view, so C would go on seeing through a new wall. */
+void
+oracle_vision_refresh(void)
+{
+    if (program_state.in_moveloop && u.ux) {
+        gv.vision_full_recalc = 1;
+        vision_recalc(0);
+    }
 }
 
 /* the log was switched on: the first block, unless a block was written */
@@ -1441,6 +1461,10 @@ oracle_monset(const char *args)
             m->mpeaceful = (unsigned) v;
         else if (!strcmp(f, "traps"))
             m->mtrapseen = (unsigned long) v;
+        else if (!strcmp(f, "flee")) { /* O6: flees for v turns (0: until it stops by itself) */
+            m->mflee = 1;
+            m->mfleetim = (unsigned) v;
+        }
     }
 }
 

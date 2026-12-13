@@ -1,5 +1,7 @@
 ; items-meat-cube: a gelatinous cube moves over organic and other objects and eats the organic ones (meatobj, meatbox: a chest with things in it),
 ; engulfing the rest
+@want ^msg The gelatinous cube eats 
+@seed 4213135996
 @turns
 @calls m_move mpickstuff m_dowear mon_wield_item postmov
 @cap 600

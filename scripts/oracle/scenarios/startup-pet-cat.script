@@ -2,6 +2,7 @@
 ; pet (@pet cat): the steps of newgame() with the kit's state lines. The whole
 ; state is written at the mark makedog, before makedog makes the pet, and the
 ; changes at each mark after it (the pet, the hero's kit, the vitals).
+@want \A(?=.*^step makedog )(?=.*^mon \d+ [^\n]*mtame=1)
 @runs 3
 @log start
 @lua -

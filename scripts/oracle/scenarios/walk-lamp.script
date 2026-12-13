@@ -1,4 +1,5 @@
 ; walk-lamp: the hero carries a lit oil lamp in a dark room; monsters come for her; the light source lights squares around her (do_light_sources, do_clear_area)
+@want ^msg Your lamp is now on\.
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 800

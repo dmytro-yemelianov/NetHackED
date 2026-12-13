@@ -83,6 +83,32 @@ C tree twice (`cp -R NetHack-5.0.0/ a; cp -R a b`, remove the link
 `NetHack-5.0.0` inside each, `patch -p1 < rnglog.patch` in `b`), edit `b`, and
 `scripts/oracle/mkpatch.sh a b > rnglog.patch`.
 
+## The same game twice (O6)
+
+Found late, two more sources of difference: `ubirthday` of C (`u_init.c`,
+`time(&ubirthday)`) makes shopkeeper names and sexes and T-shirt texts, so a
+trace with a shop on a later level changed with the hour of the recording;
+the kit sets it to the fixed clock (`getnow`). And before `log on` the driver
+asks C for a full recalculation of the view (`oracle_vision_refresh`: a scene
+that changes terrain after `finalize_level` with `des.terrain` asks for none,
+so C could go on seeing through a new wall). Re-recording every stored trace
+with it gave the same bytes for all but the six `startup-pet-*` (their draws
+cite `u_init.c` line numbers, moved by the patch)
+
+Two recordings of one scenario are the same bytes. `record.py` gives the driver
+`NH_ORACLE_SEED` and `NH_ORACLE_NOW`, and a clean environment (`PATH`, `HOME`,
+`TMPDIR` only, `TZ=UTC`, `LC_ALL=C`, `-u Oracle`); the playground is emptied
+before each run (record, logfile, bones, saves). The patch makes
+`sys_random_seed` (libnhmain.c) return a splitmix64 stream that starts at the
+seed: `init_random` of both generators takes the first two numbers, and each
+`reseed_random` (mklev.c:1579, 1591, do.c:1709) the next, so C still reseeds as it
+does and the game is the same. `has_strong_rngseed` stays as `/dev/random`
+leaves it. `getnow` (calendar.c) returns `NH_ORACLE_NOW`. Lua's `math.random` is
+NetHack's `nh.random` (dat/nhlib.lua:5), so it uses the same generator. A seed made
+from the trace's name does not depend on the platform or on Python's hash
+randomisation. `coverage.sh` records with the same seeds, so its table is about the
+stored traces. Test: `python3 -m unittest scripts/tests/test_oracle_record.py`.
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -113,7 +139,7 @@ The script, one line each (`;` starts a comment):
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
 | `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
 | `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
-| `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `peaceful`, `traps` (`mtrapseen` bits). The change shows in the next state lines. `des.monster` has no hit points or tameness |
+| `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `peaceful`, `traps` (`mtrapseen` bits), `flee` (N turns, 0: until it stops itself). The change shows in the next state lines. `des.monster` has no hit points or tameness |
 | `hungry N` | each pet's `hungrytime` becomes `moves + N` (N may be negative: a hungry pet) |
 | `table NAME ARGS` | write a table (see `@table`) |
 | `repeat N LINE` | LINE, N times |
@@ -128,8 +154,10 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
 | `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |
-| `@want REGEX` | rerun until the trace matches (`identify-scroll`) |
-| `@retry N` | how often a failed or unwanted run is retried |
+| `@want REGEX` | the trace must match (the regex is searched with `re.M|re.S`): the scenario's **subject**, which C's chance may leave out. Every monster scenario has one (a trace can show what it is about: a message, a state line, a call), and `record.py --check` fails for a stored trace that lacks it (`scripts/tests/test_oracle_record.py` runs it over every stored trace). A run without it is tried again with the next seed |
+| `@retry N` | how many seeds a failed or unwanted run may try (default 12; a game that asks an unplanned question fails too) |
+| `@seed N` | the seed of the scenario (with `@runs`, run k takes N + 1000 (k-1)); default: 32 bits of the SHA-256 of the trace's name. The trace keeps the seed it used as `# seed:`; each retry takes the next number |
+| `@now T` | the clock of the recording, UTC: seconds, or `YYYY-MM-DDTHH:MM`; default `2026-12-13T12:00` (moon phase 1, day, no Friday 13th). The trace keeps it as `# now:` (seconds) |
 | `@cap KB` | the trace's size cap (default 200); a longer one is cut |
 | `@state` | the state lines of a monster trace (`level`, `sq`, `mon`, `hero`, `vitals`): the whole state at `log on` (with `@log start`: at the mark `makedog`, before the pet is made) and the changes at the next marks. See *Monster state lines* in the traces README |
 | `@turns` | `@state`, and the changed lines each time C is about to take the hero's next command (`moveloop_core`, before `rhack(0)`, allmain.c:536): they follow everything the last command caused. Such a scenario presses single keys, no counts |
@@ -207,8 +235,11 @@ cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `ll
   `flee-`, `shape-`, `death-`, `pet-`, `sight-` scenario, `names` and `mondata`), merges the counters and
   writes `tests/oracle/coverage.tsv`.
 - `record.py` writes under `$NETHACKED_OUT` when it is set (`cov/out` here), so a coverage run never
-  changes a stored trace. (A trace is not reproducible by a second recording anyway: the seed is the
-  system's, so each recording is a new game and the coverage of one run is a sample.)
+  changes a stored trace. A scenario has a fixed seed and clock (see *The same game twice*), so the run
+  of `coverage.sh` is the stored trace, and the table is about the stored traces and not about a sample.
+- Only the recorded part counts: the driver (built with `-DORACLE_COVERAGE`) resets the counters at `log on`
+  and writes them at `log off` (what runs later, the probe and the end of the game, goes to a `.dead` file
+  nobody merges). A scenario with no `log on` (`@log start`, tables) counts from the start of the process.
 - The counters are written when the driver exits (`exit(0)` at the end of a script, also when the hero
   dies); a driver killed by the watchdog (`_exit(4)`) writes none, and the tool says so.
 - `coverage.tsv`: card, function, file, executable lines, lines reached, the ranges not reached.

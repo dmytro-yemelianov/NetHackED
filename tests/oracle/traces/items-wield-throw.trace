@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18/05
+# St: 17
 # Dx: 11
 # Co: 18
-# In: 7
+# In: 11
 # Wi: 8
-# Ch: 8
+# Ch: 10
 # hp: 900
 # hpmax: 900
 # pw: 2
@@ -22,13 +22,15 @@
 # encumbrance: Unencumbered
 # setup: items-wield-throw.lua
 # debug_flags: mongen=on hunger=off
-# end-St: 18/05
+# seed: 707992994
+# now: 1797163200
+# end-St: 17
 # end-Dx: 11
 # end-Co: 18
-# end-In: 7
+# end-In: 11
 # end-Wi: 8
-# end-Ch: 8
-# end-hp: 852
+# end-Ch: 10
+# end-hp: 824
 # end-hpmax: 900
 # end-pw: 2
 # end-pwmax: 2
@@ -40,13 +42,14 @@
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:97 99:98 100:99 146:147 147:146 159:160 160:159 161:162 162:161 166:172 167:169 168:171 169:167 171:166 172:168 173:186 174:173 175:199 176:191 177:198 178:182 179:189 180:187 181:175 182:174 183:179 184:188 185:200 186:196 187:193 188:183 189:190 190:194 191:178 192:197 193:192 194:176 195:184 196:181 197:177 198:185 199:195 200:180 201:203 202:209 203:208 204:206 205:204 206:211 207:201 208:205 209:210 210:202 211:207 297:311 298:320 299:317 300:299 302:297 303:318 304:302 305:312 306:316 307:304 308:315 309:319 311:313 312:303 313:306 314:307 315:314 316:300 317:309 318:308 319:298 320:305 323:336 324:351 325:334 326:345 327:342 328:349 329:357 330:350 331:341 332:343 333:337 334:339 335:323 336:352 337:354 338:355 339:325 340:348 341:356 342:361 343:346 344:326 345:347 346:324 347:362 348:330 349:338 350:333 351:353 352:332 353:363 354:331 355:327 356:358 357:359 358:344 359:328 360:335 361:340 362:329 363:360 366:383 367:387 368:366 369:406 370:390 371:399 372:404 373:374 374:395 375:403 376:377 377:369 378:400 379:384 380:385 381:373 382:370 383:389 384:380 385:396 386:391 387:372 388:393 389:398 390:381 391:376 392:378 393:386 394:371 395:379 396:388 397:367 398:397 399:405 400:382 401:375 403:392 404:368 405:394 406:401 410:423 411:424 412:419 413:433 414:431 415:427 416:430 417:412 419:425 420:411 421:422 422:410 423:417 424:428 425:434 426:436 427:437 428:435 429:416 430:420 431:413 433:421 434:414 435:426 436:429 437:415 446:443 448:443 457:440 479:480 480:479
 level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
 level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{17}0W10{3}00{54} roomno=00{80}
-level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{17}0W10{3}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}08010100{18}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{17}0W10{3}00{54} roomno=00{80}
 level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{17}0W10{3}00{54} roomno=00{80}
 level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{17}3/20{3}00{54} roomno=00{80}
-level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{11}0100{7}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{17}0201{3}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{17}0201{3}00{54} roomno=00{80}
 level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{17}0201{3}00{54} roomno=00{80}
 level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{17}0201{3}00{54} roomno=00{80}
 level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
@@ -61,1422 +64,1673 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
-level stair 17,6 up=1 ladder=0 to=7,5 traversed=0
-mon 85 mnum=43 species=43 cham=-1 x=9 y=4 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=6 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 minvent=[{"o_id":89,"otyp":473,"quan":3,"spe":0,"corpsenm":0,"owt":30,"known":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"age":1}]
-mon 70 mnum=265 species=265 cham=-1 x=8 y=7 mux=0 muy=0 mhp=15 mhpmax=15 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":81,"otyp":19,"quan":15,"spe":0,"corpsenm":-1,"owt":15,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1}]
-mon 58 mnum=75 species=75 cham=-1 x=8 y=3 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":68,"otyp":20,"quan":18,"spe":0,"corpsenm":-1,"owt":18,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"age":1}]
-mon 47 mnum=73 species=73 cham=-1 x=8 y=5 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"age":1}]
-hero x=22 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=23 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=91 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=77 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":41,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":43,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":44,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":46,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+level stair 6,3 up=1 ladder=0 to=7,5 traversed=0
+mon 125 mnum=43 species=43 cham=-1 x=9 y=4 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=6 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"age":1}]
+mon 112 mnum=265 species=265 cham=-1 x=8 y=7 mux=0 muy=0 mhp=9 mhpmax=9 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":121,"otyp":19,"quan":18,"spe":0,"corpsenm":-1,"owt":18,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"age":1}]
+mon 99 mnum=75 species=75 cham=-1 x=8 y=3 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":108,"otyp":20,"quan":24,"spe":0,"corpsenm":-1,"owt":24,"age":1},{"o_id":105,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1}]
+mon 88 mnum=73 species=73 cham=-1 x=8 y=5 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":93,"otyp":34,"quan":1,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"age":1}]
+hero x=22 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=135 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=74 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":82,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":83,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":85,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":87,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 43 born=1 died=0 flags=0
 vitals 73 born=1 died=0 flags=0
 vitals 75 born=1 died=0 flags=0
 vitals 265 born=1 died=0 flags=0
 cmd key m
 cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=13 @moveloop_core allmain.c:360
-mon 85 movement=12
-mon 70 movement=12
-mon 58 movement=12
-mon 47 movement=12
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=20 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+mon 99 movement=12
+mon 88 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[22,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 85 mux=22 muy=5 movement=0
+mon 125 movement=0 misc_worn_check=0
 hero umovement=0
-call m_move 85 after=0
-mon 85 x=10 y=5 mtrack=[[9,4],[0,0],[0,0],[0,0]]
-call postmov 85 ptr=43 omx=9 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 70 movement=0 misc_worn_check=0
-call m_dowear 70 creation=0
+call m_dowear 125 creation=0
 ret m_dowear -
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 70 mux=22 muy=5
-call m_move 70 after=0
-mon 70 x=9 y=6 mtrack=[[8,7],[0,0],[0,0],[0,0]]
-call postmov 70 ptr=265 omx=8 omy=7 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 58 movement=0 misc_worn_check=0
-call m_dowear 58 creation=0
-ret m_dowear -
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 58 mux=22 muy=5
-call m_move 58 after=0
-mon 58 x=9 y=4 mtrack=[[8,3],[0,0],[0,0],[0,0]]
-call postmov 58 ptr=75 omx=8 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 125 mux=22 muy=5
+call m_move 125 after=0
+mon 125 x=10 y=5 mtrack=[[9,4],[0,0],[0,0],[0,0]]
+call postmov 125 ptr=43 omx=9 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
-mon 47 movement=0 misc_worn_check=0
-call m_dowear 47 creation=0
+mon 112 movement=0 misc_worn_check=0
+call m_dowear 112 creation=0
 ret m_dowear -
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 47 mux=22 muy=5
-call m_move 47 after=0
-mon 47 x=9 mtrack=[[8,5],[0,0],[0,0],[0,0]]
-call postmov 47 ptr=73 omx=8 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 112 mux=22 muy=5
+call m_move 112 after=0
+mon 112 x=9 y=6 mtrack=[[8,7],[0,0],[0,0],[0,0]]
+call postmov 112 ptr=265 omx=8 omy=7 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
+mon 99 movement=0 misc_worn_check=0
+call m_dowear 99 creation=0
+ret m_dowear -
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 99 mux=22 muy=5
+call m_move 99 after=0
+mon 99 x=9 y=4 mtrack=[[8,3],[0,0],[0,0],[0,0]]
+call postmov 99 ptr=75 omx=8 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 88 movement=0 misc_worn_check=0
+call m_dowear 88 creation=0
+ret m_dowear -
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 88 mux=22 muy=5
+call m_move 88 after=0
+mon 88 x=9 mtrack=[[8,5],[0,0],[0,0],[0,0]]
+call postmov 88 ptr=73 omx=8 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=68 @moveloop_core allmain.c:360
-mon 85 movement=12
-mon 70 movement=12
-mon 47 movement=12
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=26 @moveloop_core allmain.c:360
+mon 112 movement=12
+mon 88 movement=12
 hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[22,5],[22,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-mon 85 movement=0
+mon 112 movement=0
 hero umovement=0
-call m_move 85 after=0
-mon 85 x=11 mtrack=[[10,5],[9,4],[0,0],[0,0]]
-call postmov 85 ptr=43 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 movement=0
-call m_move 70 after=0
-rng rn2(28)=7 @m_move_real monmove.c:1963
-mon 70 x=10 y=5 mtrack=[[9,6],[8,7],[0,0],[0,0]]
-call postmov 70 ptr=265 omx=9 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 47 movement=0
-call m_move 47 after=0
-rng rn2(24)=19 @m_move_real monmove.c:1963
-mon 47 x=10 y=4 mtrack=[[9,5],[8,5],[0,0],[0,0]]
-call postmov 47 ptr=73 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 112 after=0
+rng rn2(24)=15 @m_move monmove.c:1963
+mon 112 x=10 mtrack=[[9,6],[8,7],[0,0],[0,0]]
+call postmov 112 ptr=265 omx=9 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 88 movement=0
+call m_move 88 after=0
+rng rn2(20)=19 @m_move monmove.c:1963
+mon 88 x=10 y=4 mtrack=[[9,5],[8,5],[0,0],[0,0]]
+call postmov 88 ptr=73 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=37 @moveloop_core allmain.c:360
-mon 70 movement=12
-mon 47 movement=12
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=7 @moveloop_core allmain.c:360
+mon 112 movement=12
 hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
-mon 70 movement=0
+mon 112 movement=0
 hero umovement=0
-call m_move 70 after=0
-rng rn2(20)=5 @m_move_real monmove.c:1963
-mon 70 x=11 y=4 mtrack=[[10,5],[9,6],[8,7],[0,0]]
-call postmov 70 ptr=265 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 47 movement=0
-call m_move 47 after=0
-rng rn2(20)=10 @m_move_real monmove.c:1963
-mon 47 x=11 y=3 mtrack=[[10,4],[9,5],[8,5],[0,0]]
-call postmov 47 ptr=73 omx=10 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=44 @moveloop_core allmain.c:360
-mon 85 movement=12
-mon 70 movement=12
-mon 58 movement=12
-hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 85 movement=0
-hero umovement=0
-call m_move 85 after=0
-rng rn2(28)=24 @m_move_real monmove.c:1963
-mon 85 x=12 mtrack=[[11,5],[10,5],[9,4],[0,0]]
-call postmov 85 ptr=43 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 movement=0
-call m_move 70 after=0
-rng rn2(24)=19 @m_move_real monmove.c:1963
-mon 70 x=12 mtrack=[[11,4],[10,5],[9,6],[8,7]]
-call postmov 70 ptr=265 omx=11 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 58 movement=0
-call m_move 58 after=0
-rng rn2(32)=21 @m_move_real monmove.c:1963
-mon 58 x=10 y=5 mtrack=[[9,4],[8,3],[0,0],[0,0]]
-call postmov 58 ptr=75 omx=9 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=21 @moveloop_core allmain.c:360
-mon 85 movement=12
-mon 70 movement=12
-mon 58 movement=12
-mon 47 movement=12
-hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 85 movement=0
-hero umovement=0
-call m_move 85 after=0
-rng rn2(28)=17 @m_move_real monmove.c:1963
-mon 85 x=13 mtrack=[[12,5],[11,5],[10,5],[9,4]]
-call postmov 85 ptr=43 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 70 movement=0
-call m_move 70 after=0
-rng rn2(24)=15 @m_move_real monmove.c:1963
-mon 70 x=13 mtrack=[[12,4],[11,4],[10,5],[9,6]]
-call postmov 70 ptr=265 omx=12 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 58 movement=0
-call m_move 58 after=0
-rng rn2(32)=0 @m_move_real monmove.c:1963
-mon 58 x=11 mtrack=[[10,5],[9,4],[8,3],[0,0]]
-call postmov 58 ptr=75 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 47 movement=0
-call m_move 47 after=0
-rng rn2(20)=5 @m_move_real monmove.c:1963
-mon 47 x=12 y=4 mtrack=[[11,3],[10,4],[9,5],[8,5]]
-call postmov 47 ptr=73 omx=11 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=37 @moveloop_core allmain.c:360
-mon 85 movement=12
-mon 70 movement=12
-hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 85 movement=0
-hero umovement=0
-call m_move 85 after=0
-rng rn2(24)=3 @m_move_real monmove.c:1963
-mon 85 x=14 mtrack=[[13,5],[12,5],[11,5],[10,5]]
-call postmov 85 ptr=43 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 85 weapon_check=2
-call mon_wield_item 85
-msg The hobbit wields a sling!
-mon 85 weapon_check=1 mw=88 minvent=[{"o_id":89,"otyp":473,"quan":3,"spe":0,"corpsenm":0,"owt":30,"known":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1,"owornmask":256}]
-ret mon_wield_item 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 70 movement=0
-call m_move 70 after=0
-mon 70 x=14 mtrack=[[13,4],[12,4],[11,4],[10,5]]
-call postmov 70 ptr=265 omx=13 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 112 after=0
+rng rn2(28)=10 @m_move monmove.c:1963
+mon 112 x=11 y=5 mtrack=[[10,6],[9,6],[8,7],[0,0]]
+call postmov 112 ptr=265 omx=10 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=9 @moveloop_core allmain.c:360
-mon 85 movement=12
-mon 70 movement=12
-mon 58 movement=12
-mon 47 movement=12
-hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=27 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+mon 99 movement=12
+mon 88 movement=12
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 85 movement=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 125 movement=0
 hero umovement=0
-call m_move 85 after=0
-rng rn2(28)=21 @m_move_real monmove.c:1963
-mon 85 x=15 mtrack=[[14,5],[13,5],[12,5],[11,5]]
-call postmov 85 ptr=43 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 85 weapon_check=2
-call mon_wield_item 85
-mon 85 weapon_check=1
-ret mon_wield_item 0
-rng rnd(1)=1 @monmulti mthrowu.c:238
-msg The hobbit shoots a gray stone!
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(89)=23 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(6)=4 @dmgval weapon.c:265
-rng rnd(20)=16 @thitu mthrowu.c:106
-msg A gray stone misses you.
-rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rn2(5)=3 @distfleeck monmove.c:538
-sq 22 5 pile=[{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 85 minvent=[{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1,"owornmask":256}]
-mon 70 movement=0
-hero ident=92
-call m_move 70 after=0
-rng rn2(28)=15 @m_move_real monmove.c:1963
-mon 70 x=15 mtrack=[[14,4],[13,4],[12,4],[11,4]]
-call postmov 70 ptr=265 omx=14 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-msg The Woodland-elf wields an elven bow!
-mon 70 weapon_check=1 mw=79 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":81,"otyp":19,"quan":15,"spe":0,"corpsenm":-1,"owt":15,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-ret mon_wield_item 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 58 movement=0
-call m_move 58 after=0
-rng rn2(28)=10 @m_move_real monmove.c:1963
-mon 58 x=12 mtrack=[[11,5],[10,5],[9,4],[8,3]]
-call postmov 58 ptr=75 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 125 after=0
+mon 125 x=11 y=4 mtrack=[[10,5],[9,4],[0,0],[0,0]]
+call postmov 125 ptr=43 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 47 movement=0
-call m_move 47 after=0
-rng rn2(28)=19 @m_move_real monmove.c:1963
-mon 47 x=13 y=5 mtrack=[[12,4],[11,3],[10,4],[9,5]]
-call postmov 47 ptr=73 omx=12 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+mon 112 movement=0
+call m_move 112 after=0
+rng rn2(24)=7 @m_move monmove.c:1963
+mon 112 x=12 mtrack=[[11,5],[10,6],[9,6],[8,7]]
+call postmov 112 ptr=265 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 99 movement=0
+call m_move 99 after=0
+rng rn2(28)=15 @m_move monmove.c:1963
+mon 99 x=10 y=5 mtrack=[[9,4],[8,3],[0,0],[0,0]]
+call postmov 99 ptr=75 omx=9 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 88 movement=0
+call m_move 88 after=0
+rng rn2(24)=1 @m_move monmove.c:1963
+mon 88 x=11 y=5 mtrack=[[10,4],[9,5],[8,5],[0,0]]
+call postmov 88 ptr=73 omx=10 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=39 @moveloop_core allmain.c:360
-mon 70 movement=12
-mon 47 movement=12
-hero moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=11 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+mon 99 movement=12
+mon 88 movement=12
+hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 125 movement=0
+hero umovement=0
+call m_move 125 after=0
+mon 125 x=12 mtrack=[[11,4],[10,5],[9,4],[0,0]]
+call postmov 125 ptr=43 omx=11 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 112 movement=0
+call m_move 112 after=0
+mon 112 x=13 mtrack=[[12,5],[11,5],[10,6],[9,6]]
+call postmov 112 ptr=265 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 99 movement=0
+call m_move 99 after=0
+rng rn2(28)=22 @m_move monmove.c:1963
+mon 99 x=11 y=4 mtrack=[[10,5],[9,4],[8,3],[0,0]]
+call postmov 99 ptr=75 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 88 movement=0
+call m_move 88 after=0
+rng rn2(24)=11 @m_move monmove.c:1963
+mon 88 x=12 mtrack=[[11,5],[10,4],[9,5],[8,5]]
+call postmov 88 ptr=73 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=68 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+mon 99 movement=12
+mon 88 movement=12
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 70 movement=0
+mon 125 movement=0
 hero umovement=0
-call m_move 70 after=0
-rng rn2(28)=18 @m_move_real monmove.c:1963
-mon 70 x=16 y=5 mtrack=[[15,4],[14,4],[13,4],[12,4]]
-call postmov 70 ptr=265 omx=15 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 125 after=0
+mon 125 x=13 mtrack=[[12,4],[11,4],[10,5],[9,4]]
+call postmov 125 ptr=43 omx=12 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 movement=0
+call m_move 112 after=0
+mon 112 x=14 mtrack=[[13,5],[12,5],[11,5],[10,6]]
+call postmov 112 ptr=265 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+msg The Woodland-elf wields an elven bow!
+msg The elven bow welds itself to the Woodland-elf's hand!
+mon 112 weapon_check=1 mw=119 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":121,"otyp":19,"quan":18,"spe":0,"corpsenm":-1,"owt":18,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+ret mon_wield_item 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 99 movement=0
+call m_move 99 after=0
+rng rn2(28)=20 @m_move monmove.c:1963
+mon 99 x=12 mtrack=[[11,4],[10,5],[9,4],[8,3]]
+call postmov 99 ptr=75 omx=11 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 88 movement=0
+call m_move 88 after=0
+rng rn2(24)=8 @m_move monmove.c:1963
+mon 88 x=13 mtrack=[[12,5],[11,5],[10,4],[9,5]]
+call postmov 88 ptr=73 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=27 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+mon 88 movement=12
+hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 125 movement=0
+hero umovement=0
+call m_move 125 after=0
+mon 125 x=14 mtrack=[[13,4],[12,4],[11,4],[10,5]]
+call postmov 125 ptr=43 omx=13 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 112 movement=0
+call m_move 112 after=0
+mon 112 x=15 mtrack=[[14,5],[13,5],[12,5],[11,5]]
+call postmov 112 ptr=265 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
 ret mon_wield_item 0
-rng rnd(3)=2 @monmulti mthrowu.c:238
+rng rnd(2)=2 @monmulti mthrowu.c:238
 msg The Woodland-elf shoots 3 elven arrows!
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(89)=87 @u_catch_thrown_obj mthrowu.c:541
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=17 @u_catch_thrown_obj mthrowu.c:541
 rng rnd(7)=6 @dmgval weapon.c:265
 rng rnd(20)=10 @thitu mthrowu.c:106
 msg You are hit by the 1st elven arrow!
 rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=69 @obj_resists zap.c:1469
-rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
 rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=18 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=1 @dmgval weapon.c:265
+rng rnd(20)=3 @thitu mthrowu.c:106
+msg You are hit by the 2nd elven arrow.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=17 @obj_resists zap.c:1469
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
 rng rn2(5)=1 @m_throw mthrowu.c:798
 rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(89)=59 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=6 @dmgval weapon.c:265
+rng rnd(20)=14 @thitu mthrowu.c:106
+msg The 3rd elven arrow misses you.
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=4 @distfleeck monmove.c:538
+sq 22 5 pile=[{"o_id":138,"otyp":19,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"dknown":1,"age":1}]
+mon 112 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":121,"otyp":19,"quan":15,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+mon 88 movement=0
+hero hp=891 ident=139
+call m_move 88 after=0
+rng rn2(24)=23 @m_move monmove.c:1963
+mon 88 x=14 mtrack=[[13,5],[12,5],[11,5],[10,4]]
+call postmov 88 ptr=73 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 88 weapon_check=2
+call mon_wield_item 88
+mon 88 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=63 @regen_hp allmain.c:662
+rng rn2(73)=5 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+hero moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 125 movement=0
+hero umovement=0
+call m_move 125 after=0
+rng rn2(24)=3 @m_move monmove.c:1963
+mon 125 x=15 mtrack=[[14,4],[13,4],[12,4],[11,4]]
+call postmov 125 ptr=43 omx=14 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 125 weapon_check=2
+call mon_wield_item 125
+msg The hobbit wields a sling!
+mon 125 weapon_check=1 mw=130 minvent=[{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1,"owornmask":256}]
+ret mon_wield_item 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 112 movement=0
+call m_move 112 after=0
+mon 112 x=16 mtrack=[[15,5],[14,5],[13,5],[12,5]]
+call postmov 112 ptr=265 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rnd(2)=1 @monmulti mthrowu.c:238
+msg The Woodland-elf shoots 2 elven arrows!
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(89)=73 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=6 @dmgval weapon.c:265
+rng rnd(20)=18 @thitu mthrowu.c:106
+msg The 1st elven arrow misses you.
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(5)=2 @m_throw mthrowu.c:798
 rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(89)=22 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=5 @dmgval weapon.c:265
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=79 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=6 @dmgval weapon.c:265
 rng rnd(20)=10 @thitu mthrowu.c:106
 msg You are hit by the 2nd elven arrow!
 rng rn2(2)=0 @exercise attrib.c:509
 rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=54 @obj_resists zap.c:1469
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rn2(89)=49 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=5 @dmgval weapon.c:265
-rng rnd(20)=8 @thitu mthrowu.c:106
-msg You are hit by the 3rd elven arrow!
-rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
-rng rn2(5)=4 @distfleeck monmove.c:538
-sq 22 5 pile=[{"o_id":95,"otyp":19,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1},{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 70 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":81,"otyp":19,"quan":12,"spe":0,"corpsenm":-1,"owt":12,"dknown":1,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-mon 47 movement=0
-hero hp=881 ident=96
-call m_move 47 after=0
-rng rn2(28)=17 @m_move_real monmove.c:1963
-mon 47 x=14 mtrack=[[13,5],[12,4],[11,3],[10,4]]
-call postmov 47 ptr=73 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(100)=83 @obj_resists zap.c:1469
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(73)=12 @moveloop_core allmain.c:360
+sq 22 5 pile=[{"o_id":139,"otyp":19,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1}]
+mon 125 movement=12
+mon 112 movement=12 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":121,"otyp":19,"quan":13,"spe":0,"corpsenm":-1,"owt":13,"dknown":1,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+mon 88 movement=12
+hero hp=885 moves=10 ident=142 umovement=12 track={"cnt":9,"pnt":9,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 125 movement=0
+hero umovement=0
+call m_move 125 after=0
+rng rn2(24)=3 @m_move monmove.c:1963
+mon 125 x=16 mtrack=[[15,4],[14,4],[13,4],[12,4]]
+call postmov 125 ptr=43 omx=15 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 47 weapon_check=2
-call mon_wield_item 47
-mon 47 weapon_check=1
+mon 125 weapon_check=2
+call mon_wield_item 125
+mon 125 weapon_check=1
 ret mon_wield_item 0
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=27 @regen_hp allmain.c:662
-rng rn2(19)=8 @exercise attrib.c:509
-rng rn2(73)=47 @moveloop_core allmain.c:360
-mon 85 movement=12
-mon 70 movement=12
-mon 47 movement=12
-hero moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 85 movement=0
-hero umovement=0
-call m_move 85 after=0
-mon 85 x=16 y=4 mtrack=[[15,5],[14,5],[13,5],[12,5]]
-call postmov 85 ptr=43 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 112 movement=0
+call m_move 112 after=0
+rng rn2(28)=22 @m_move monmove.c:1963
+mon 112 x=17 mtrack=[[16,5],[15,5],[14,5],[13,5]]
+call postmov 112 ptr=265 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 85 weapon_check=2
-call mon_wield_item 85
-mon 85 weapon_check=1
-ret mon_wield_item 0
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 70 movement=0
-call m_move 70 after=0
-rng rn2(28)=17 @m_move_real monmove.c:1963
-mon 70 x=17 mtrack=[[16,5],[15,4],[14,4],[13,4]]
-call postmov 70 ptr=265 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
 ret mon_wield_item 0
-rng rnd(3)=2 @monmulti mthrowu.c:238
+rng rnd(2)=2 @monmulti mthrowu.c:238
 msg The Woodland-elf shoots 3 elven arrows!
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
 rng rn2(5)=0 @m_throw mthrowu.c:798
 rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(89)=65 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=5 @dmgval weapon.c:265
-rng rnd(20)=2 @thitu mthrowu.c:106
-msg You are hit by the 1st elven arrow!
-rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
-rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(89)=44 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=7 @dmgval weapon.c:265
+rng rnd(20)=15 @thitu mthrowu.c:106
+msg You are almost hit by the 1st elven arrow.
 rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(5)=1 @m_throw mthrowu.c:798
 rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(89)=68 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=1 @dmgval weapon.c:265
-rng rnd(20)=18 @thitu mthrowu.c:106
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(89)=37 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=4 @dmgval weapon.c:265
+rng rnd(20)=17 @thitu mthrowu.c:106
 msg The 2nd elven arrow misses you.
-rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(89)=57 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=7 @dmgval weapon.c:265
-rng rnd(20)=19 @thitu mthrowu.c:106
-msg The 3rd elven arrow misses you.
 rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=2 @distfleeck monmove.c:538
-sq 22 5 pile=[{"o_id":99,"otyp":19,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"dknown":1,"age":1},{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 70 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":81,"otyp":19,"quan":9,"spe":0,"corpsenm":-1,"owt":9,"dknown":1,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-mon 47 movement=0
-hero hp=875 ident=100
-call m_move 47 after=0
-rng rn2(32)=20 @m_move_real monmove.c:1963
-mon 47 x=15 mtrack=[[14,5],[13,5],[12,4],[11,3]]
-call postmov 47 ptr=73 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 47 weapon_check=2
-call mon_wield_item 47
-mon 47 weapon_check=1
-ret mon_wield_item 0
-rng rnd(1)=1 @monmulti mthrowu.c:238
-msg The hill orc throws a dagger!
-rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rnd(20)=9 @ohitmon mthrowu.c:350
-rng rnd(4)=1 @dmgval weapon.c:265
-msg The dagger hits the Woodland-elf.
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=23 @regen_hp allmain.c:662
-rng rn2(73)=66 @moveloop_core allmain.c:360
-sq 17 5 pile=[{"o_id":100,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
-mon 85 movement=12
-mon 70 mhp=14 movement=12
-mon 58 movement=12
-mon 47 minvent=[{"o_id":52,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1}]
-hero moves=11 ident=102 umovement=12 track={"cnt":10,"pnt":10,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 85 movement=0
-hero umovement=0
-call m_move 85 after=0
-mon 85 y=5 mtrack=[[16,4],[15,5],[14,5],[13,5]]
-call postmov 85 ptr=43 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(89)=35 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=1 @dmgval weapon.c:265
+rng rnd(20)=3 @thitu mthrowu.c:106
+msg You are hit by the 3rd elven arrow.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=26 @obj_resists zap.c:1469
+rng rn2(5)=1 @distfleeck monmove.c:538
+sq 22 5 pile=[{"o_id":143,"otyp":19,"quan":5,"spe":0,"corpsenm":-1,"owt":5,"dknown":1,"age":1}]
+mon 112 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":121,"otyp":19,"quan":10,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+mon 88 movement=0
+hero hp=883 ident=145
+call m_move 88 after=0
+rng rn2(32)=27 @m_move monmove.c:1963
+mon 88 x=15 mtrack=[[14,5],[13,5],[12,5],[11,5]]
+call postmov 88 ptr=73 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 85 weapon_check=2
-call mon_wield_item 85
-mon 85 weapon_check=1
+mon 88 weapon_check=2
+call mon_wield_item 88
+mon 88 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc throws a dagger!
+rng rn2(7)=3 @m_throw mthrowu.c:622
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rnd(20)=14 @ohitmon mthrowu.c:350
+rng rnd(4)=1 @dmgval weapon.c:265
+msg The dagger hits the Woodland-elf.
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=47 @regen_hp allmain.c:662
+rng rn2(73)=4 @moveloop_core allmain.c:360
+sq 17 5 pile=[{"o_id":93,"otyp":34,"quan":1,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1}]
+mon 125 movement=12
+mon 112 movement=12
+mon 99 movement=12
+mon 88 movement=12 minvent=[{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"age":1}]
+hero moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 125 movement=0
+hero umovement=0
+call m_move 125 after=0
+rng rn2(24)=5 @m_move monmove.c:1963
+mon 125 y=5 mtrack=[[16,4],[15,4],[14,4],[13,4]]
+call postmov 125 ptr=43 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 125 weapon_check=2
+call mon_wield_item 125
+mon 125 weapon_check=1
 ret mon_wield_item 0
 rng rnd(1)=1 @monmulti mthrowu.c:238
 msg The hobbit shoots a gray stone!
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng rnd(20)=7 @ohitmon mthrowu.c:350
-rng rnd(6)=2 @dmgval weapon.c:265
-msg The gray stone hits the Woodland-elf.
-rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
-rng rn2(2)=0 @should_mulch_missile dothrow.c:1998
-rng rn2(5)=4 @distfleeck monmove.c:538
-sq 17 5 pile=[{"o_id":102,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1},{"o_id":100,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
-mon 85 minvent=[{"o_id":89,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1,"owornmask":256}]
-mon 70 mhp=12 movement=0
-hero ident=104
-call m_move 70 after=0
-mon 70 x=18 mtrack=[[17,5],[16,5],[15,4],[14,4]]
-call postmov 70 ptr=265 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
-ret mon_wield_item 0
-rng rnd(3)=2 @monmulti mthrowu.c:238
-msg The Woodland-elf shoots 3 elven arrows!
-rng rnd(2)=1 @next_ident mkobj.c:521
+rng rnd(20)=19 @ohitmon mthrowu.c:350
+msg The gray stone misses the Woodland-elf.
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
 rng rn2(5)=0 @m_throw mthrowu.c:798
 rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=41 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(6)=2 @dmgval weapon.c:265
+rng rnd(20)=8 @thitu mthrowu.c:106
+msg You are hit by a gray stone.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
+rng rn2(2)=0 @should_mulch_missile dothrow.c:1998
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 22 5 pile=[{"o_id":148,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1},{"o_id":143,"otyp":19,"quan":5,"spe":0,"corpsenm":-1,"owt":5,"dknown":1,"age":1}]
+mon 125 minvent=[{"o_id":132,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1},{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1,"owornmask":256}]
+mon 112 movement=0
+hero hp=881 ident=150
+call m_move 112 after=0
+mon 112 x=18 mtrack=[[17,5],[16,5],[15,5],[14,5]]
+call postmov 112 ptr=265 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rnd(2)=1 @monmulti mthrowu.c:238
+msg The Woodland-elf shoots 2 elven arrows!
+rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(89)=88 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=2 @dmgval weapon.c:265
-rng rnd(20)=7 @thitu mthrowu.c:106
-msg You are hit by the 1st elven arrow.
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(89)=14 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=5 @dmgval weapon.c:265
+rng rnd(20)=20 @thitu mthrowu.c:106
+msg The 1st elven arrow misses you.
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(89)=8 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=4 @dmgval weapon.c:265
+rng rnd(20)=14 @thitu mthrowu.c:106
+msg You are hit by the 2nd elven arrow!
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=88 @obj_resists zap.c:1469
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rn2(89)=63 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=5 @dmgval weapon.c:265
-rng rnd(20)=16 @thitu mthrowu.c:106
-msg You are almost hit by the 2nd elven arrow.
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(89)=70 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=4 @dmgval weapon.c:265
-rng rnd(20)=15 @thitu mthrowu.c:106
-msg You are almost hit by the 3rd elven arrow.
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=3 @distfleeck monmove.c:538
-sq 22 5 pile=[{"o_id":107,"otyp":19,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"dknown":1,"age":1},{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 70 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":81,"otyp":19,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"dknown":1,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-mon 58 movement=0
-hero hp=872 ident=109
-call m_move 58 after=0
-rng rn2(32)=1 @m_move_real monmove.c:1963
-mon 58 x=13 mtrack=[[12,5],[11,5],[10,5],[9,4]]
-call postmov 58 ptr=75 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(100)=36 @obj_resists zap.c:1469
+rng rn2(5)=2 @distfleeck monmove.c:538
+sq 22 5 pile=[{"o_id":150,"otyp":19,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"dknown":1,"age":1},{"o_id":148,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
+mon 112 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":121,"otyp":19,"quan":8,"spe":0,"corpsenm":-1,"owt":8,"dknown":1,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+mon 99 movement=0
+hero hp=876 ident=153
+call m_move 99 after=0
+rng rn2(32)=7 @m_move monmove.c:1963
+mon 99 x=13 y=5 mtrack=[[12,4],[11,4],[10,5],[9,4]]
+call postmov 99 ptr=75 omx=12 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 88 movement=0
+call m_move 88 after=0
+rng rn2(28)=4 @m_move monmove.c:1963
+mon 88 x=16 y=4 mtrack=[[15,5],[14,5],[13,5],[12,5]]
+call postmov 88 ptr=73 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 88 weapon_check=2
+call mon_wield_item 88
+mon 88 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=59 @regen_hp allmain.c:662
-rng rn2(73)=59 @moveloop_core allmain.c:360
-mon 85 movement=12
-mon 70 movement=12
-mon 47 movement=12
-hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=10 @regen_hp allmain.c:662
+rng rn2(73)=34 @moveloop_core allmain.c:360
+mon 112 movement=12
+mon 88 movement=12
+hero hp=877 moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 85 movement=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 112 movement=0
 hero umovement=0
-call m_move 85 after=0
-rng rn2(28)=6 @m_move_real monmove.c:1963
-mon 85 x=17 mtrack=[[16,5],[16,4],[15,5],[14,5]]
-call postmov 85 ptr=43 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 85
-msg The hobbit picks up a gray stone.
-sq 17 5 pile=[{"o_id":100,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
-mon 85 misc_worn_check=536870912 minvent=[{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1,"owornmask":256}]
+call m_move 112 after=0
+rng rn2(32)=9 @m_move monmove.c:1963
+mon 112 x=17 y=4 mtrack=[[18,5],[17,5],[16,5],[15,5]]
+call postmov 112 ptr=265 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 88 movement=0
+call m_move 88 after=0
+rng rn2(24)=19 @m_move monmove.c:1963
+mon 88 x=17 y=5 mtrack=[[16,4],[15,5],[14,5],[13,5]]
+call postmov 88 ptr=73 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 88
+msg The hill orc picks up a dagger.
+sq 17 5 pile=[]
+mon 88 misc_worn_check=536870912 minvent=[{"o_id":93,"otyp":34,"quan":1,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1},{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"age":1}]
 ret mpickstuff 1
 ret postmov 3
 ret m_move 3
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 70 movement=0
-call m_move 70 after=0
-mon 70 x=17 y=4 mtrack=[[18,5],[17,5],[16,5],[15,4]]
-call postmov 70 ptr=265 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
-ret mon_wield_item 0
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 47 movement=0
-call m_move 47 after=0
-rng rn2(32)=15 @m_move_real monmove.c:1963
-mon 47 x=16 mtrack=[[15,5],[14,5],[13,5],[12,4]]
-call postmov 47 ptr=73 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 47 weapon_check=2
-call mon_wield_item 47
-mon 47 weapon_check=1
-ret mon_wield_item 0
-rng rnd(1)=1 @monmulti mthrowu.c:238
-msg The hill orc throws a dagger!
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rnd(20)=7 @ohitmon mthrowu.c:350
-rng rnd(4)=3 @dmgval weapon.c:265
-msg The dagger hits the hobbit.
-msg The hobbit is killed!
-rng rn2(2)=1 @corpse_chance mon.c:3248
-rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=41 @regen_hp allmain.c:662
-rng rn2(73)=30 @moveloop_core allmain.c:360
-sq 17 5 pile=[{"o_id":109,"otyp":34,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
-mon 70 movement=12
-mon 58 movement=12
-mon 47 movement=12 minvent=[{"o_id":52,"otyp":34,"quan":3,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1}]
-mongone 85
-hero moves=13 ident=111 umovement=12 track={"cnt":12,"pnt":12,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-vitals 43 born=1 died=1 flags=0
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=15 @regen_hp allmain.c:662
+rng rn2(73)=68 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+hero hp=878 moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 70 movement=0
+mon 125 movement=0
 hero umovement=0
-call m_move 70 after=0
-rng rn2(24)=9 @m_move_real monmove.c:1963
-rng rn2(28)=19 @m_move_real monmove.c:1963
-mon 70 x=16 mtrack=[[17,4],[18,5],[17,5],[16,5]]
-call postmov 70 ptr=265 omx=17 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 125 after=0
+rng rn2(20)=12 @m_move monmove.c:1963
+rng rn2(24)=18 @m_move monmove.c:1963
+mon 125 x=17 y=6 mtrack=[[16,5],[16,4],[15,4],[14,4]]
+call postmov 125 ptr=43 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
-ret mon_wield_item 0
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 58 movement=0
-call m_move 58 after=0
-rng rn2(32)=26 @m_move_real monmove.c:1963
-mon 58 x=14 mtrack=[[13,5],[12,5],[11,5],[10,5]]
-call postmov 58 ptr=75 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 58 weapon_check=2
-call mon_wield_item 58
-msg The Uruk-hai wields an orcish bow!
-mon 58 weapon_check=1 mw=65 minvent=[{"o_id":68,"otyp":20,"quan":18,"spe":0,"corpsenm":-1,"owt":18,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-ret mon_wield_item 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 47 movement=0
-call m_move 47 after=0
-rng rn2(28)=15 @m_move_real monmove.c:1963
-mon 47 x=17 mtrack=[[16,5],[15,5],[14,5],[13,5]]
-call postmov 47 ptr=73 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 47
-msg The hill orc picks up 2 daggers.
-sq 17 5 pile=[{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
-mon 47 misc_worn_check=536870912 minvent=[{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1}]
-ret mpickstuff 1
-ret postmov 3
-ret m_move 3
+mon 125 weapon_check=2
+call mon_wield_item 125
+mon 125 weapon_check=1
+ret mon_wield_item 0
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
+mon 112 movement=0
+call m_move 112 after=0
+rng rn2(20)=14 @m_move monmove.c:1963
+rng rn2(28)=2 @m_move monmove.c:1963
+mon 112 x=18 mtrack=[[17,4],[18,5],[17,5],[16,5]]
+call postmov 112 ptr=265 omx=17 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=93 @regen_hp allmain.c:662
-rng rn2(73)=62 @moveloop_core allmain.c:360
-rng rn2(31)=24 @moveloop_core allmain.c:415
-mon 70 movement=12
-mon 58 movement=12
-mon 47 movement=12
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=33 @regen_hp allmain.c:662
+rng rn2(73)=67 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+mon 99 movement=12
+mon 88 movement=12
 hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 movement=0
+mon 125 movement=0
 hero umovement=0
-call m_move 70 after=0
-rng rn2(16)=0 @m_move_real monmove.c:1963
-rng rn2(28)=7 @m_move_real monmove.c:1963
-mon 70 y=5 mtrack=[[16,4],[17,4],[18,5],[17,5]]
-call postmov 70 ptr=265 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
-ret mon_wield_item 0
-rng rnd(3)=2 @monmulti mthrowu.c:238
-msg The Woodland-elf shoots 3 elven arrows!
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rnd(20)=7 @ohitmon mthrowu.c:350
-rng rnd(7)=1 @dmgval weapon.c:265
-msg The 1st elven arrow hits the hill orc.
-rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=73 @obj_resists zap.c:1469
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rnd(20)=9 @ohitmon mthrowu.c:350
-rng rnd(7)=5 @dmgval weapon.c:265
-msg The 2nd elven arrow hits the hill orc!
-msg The hill orc is killed!
-rng rn2(2)=1 @corpse_chance mon.c:3248
-rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(89)=25 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=6 @dmgval weapon.c:265
-rng rnd(20)=19 @thitu mthrowu.c:106
-msg The 3rd elven arrow misses you.
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=2 @distfleeck monmove.c:538
-sq 17 5 pile=[{"o_id":112,"otyp":19,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1},{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
-sq 22 5 pile=[{"o_id":113,"otyp":19,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"dknown":1,"age":1},{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 70 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":81,"otyp":19,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-mon 58 movement=0
-mon 47 mhp=0 mstate=2 minvent=[]
-hero ident=114
-vitals 73 born=1 died=1 flags=0
-call m_move 58 after=0
-rng rn2(32)=27 @m_move_real monmove.c:1963
-mon 58 x=15 mtrack=[[14,5],[13,5],[12,5],[11,5]]
-call postmov 58 ptr=75 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 125 after=0
+rng rn2(28)=16 @m_move monmove.c:1963
+mon 125 x=18 y=5 mtrack=[[17,6],[16,5],[16,4],[15,4]]
+call postmov 125 ptr=43 omx=17 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
-mon 58 weapon_check=2
-call mon_wield_item 58
-mon 58 weapon_check=1
+mon 125 weapon_check=2
+call mon_wield_item 125
+mon 125 weapon_check=1
+ret mon_wield_item 0
+msg The hobbit shoots a gray stone!
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=57 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(6)=3 @dmgval weapon.c:265
+rng rnd(20)=12 @thitu mthrowu.c:106
+msg You are hit by a gray stone.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
+rng rn2(2)=0 @should_mulch_missile dothrow.c:1998
+rng rn2(5)=1 @distfleeck monmove.c:538
+sq 22 5 pile=[{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1},{"o_id":150,"otyp":19,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"dknown":1,"age":1}]
+mon 125 minvent=[{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1,"owornmask":256}]
+mon 112 movement=0
+hero hp=875
+call m_move 112 after=0
+rng rn2(24)=13 @m_move monmove.c:1963
+mon 112 x=19 y=5 mtrack=[[18,4],[17,4],[18,5],[17,5]]
+call postmov 112 ptr=265 omx=18 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rnd(2)=2 @monmulti mthrowu.c:238
+msg The Woodland-elf shoots 3 elven arrows!
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=48 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=1 @dmgval weapon.c:265
+rng rnd(20)=11 @thitu mthrowu.c:106
+msg You are hit by the 1st elven arrow.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=91 @obj_resists zap.c:1469
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(89)=58 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=7 @dmgval weapon.c:265
+rng rnd(20)=4 @thitu mthrowu.c:106
+msg You are hit by the 2nd elven arrow!
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(89)=11 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=5 @dmgval weapon.c:265
+rng rnd(20)=7 @thitu mthrowu.c:106
+msg You are hit by the 3rd elven arrow!
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=69 @obj_resists zap.c:1469
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 22 5 pile=[{"o_id":154,"otyp":19,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"dknown":1,"age":1},{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+mon 112 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":121,"otyp":19,"quan":5,"spe":0,"corpsenm":-1,"owt":5,"dknown":1,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+mon 99 movement=0
+hero hp=859 ident=157
+call m_move 99 after=0
+rng rn2(32)=18 @m_move monmove.c:1963
+mon 99 x=14 mtrack=[[13,5],[12,4],[11,4],[10,5]]
+call postmov 99 ptr=75 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+msg The Uruk-hai wields an orcish bow!
+mon 99 weapon_check=1 mw=105 minvent=[{"o_id":108,"otyp":20,"quan":24,"spe":0,"corpsenm":-1,"owt":24,"age":1},{"o_id":105,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+ret mon_wield_item 1
+mon 88 movement=0 misc_worn_check=0
+call m_dowear 88 creation=0
+ret m_dowear -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call m_move 88 after=0
+rng rn2(28)=19 @m_move monmove.c:1963
+mon 88 x=18 y=4 mtrack=[[17,5],[16,4],[15,5],[14,5]]
+call postmov 88 ptr=73 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 88 weapon_check=2
+call mon_wield_item 88
+mon 88 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(73)=28 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+mon 99 movement=12
+hero moves=15 umovement=12 track={"cnt":14,"pnt":14,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 125 movement=0
+hero umovement=0
+call m_move 125 after=0
+rng rn2(24)=20 @m_move monmove.c:1963
+mon 125 x=19 y=4 mtrack=[[18,5],[17,6],[16,5],[16,4]]
+call postmov 125 ptr=43 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 125 weapon_check=2
+call mon_wield_item 125
+mon 125 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 112 movement=0
+call m_move 112 after=0
+rng rn2(16)=14 @m_move monmove.c:1963
+mon 112 x=18 y=6 mtrack=[[19,5],[18,4],[17,4],[18,5]]
+call postmov 112 ptr=265 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 99 movement=0
+call m_move 99 after=0
+rng rn2(32)=25 @m_move monmove.c:1963
+mon 99 x=15 mtrack=[[14,5],[13,5],[12,4],[11,4]]
+call postmov 99 ptr=75 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
 ret mon_wield_item 0
 rng rnd(1)=1 @monmulti mthrowu.c:238
 msg The Uruk-hai shoots 2 orcish arrows!
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rnd(20)=4 @ohitmon mthrowu.c:350
-rng rnd(5)=2 @dmgval weapon.c:265
-msg The 1st orcish arrow hits the Woodland-elf.
-rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=87 @obj_resists zap.c:1469
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rnd(20)=3 @ohitmon mthrowu.c:350
-rng rnd(5)=5 @dmgval weapon.c:265
-msg The 2nd orcish arrow hits the Woodland-elf!
-rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=12 @regen_hp allmain.c:662
-rng rn2(73)=25 @moveloop_core allmain.c:360
-sq 16 5 pile=[{"o_id":116,"otyp":20,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1}]
-mon 70 mhp=5 movement=12
-mon 58 movement=12 minvent=[{"o_id":68,"otyp":20,"quan":16,"spe":0,"corpsenm":-1,"owt":16,"dknown":1,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-mongone 47
-hero hp=873 moves=15 ident=117 umovement=12 track={"cnt":14,"pnt":14,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 70 movement=0
-hero umovement=0
-call m_move 70 after=0
-rng rn2(28)=22 @m_move_real monmove.c:1963
-rng rn2(24)=11 @m_move_real monmove.c:1963
-rng rn2(16)=12 @m_move_real monmove.c:1963
-mon 70 x=17 y=6 mtrack=[[16,5],[16,4],[17,4],[18,5]]
-call postmov 70 ptr=265 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
-ret mon_wield_item 0
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 58 movement=0
-call m_move 58 after=0
-rng rn2(32)=27 @m_move_real monmove.c:1963
-mon 58 x=16 mtrack=[[15,5],[14,5],[13,5],[12,5]]
-call postmov 58 ptr=75 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 58
-msg The Uruk-hai picks up an orcish arrow.
-sq 16 5 pile=[]
-mon 58 misc_worn_check=536870912 minvent=[{"o_id":68,"otyp":20,"quan":17,"spe":0,"corpsenm":-1,"owt":17,"dknown":1,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-ret mpickstuff 1
-ret postmov 3
-ret m_move 3
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=61 @regen_hp allmain.c:662
-rng rn2(73)=67 @moveloop_core allmain.c:360
-mon 70 movement=12
-hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 70 movement=0
-hero umovement=0
-call m_move 70 after=0
-rng rn2(16)=2 @m_move_real monmove.c:1963
-mon 70 y=5 mtrack=[[17,6],[16,5],[16,4],[17,4]]
-call postmov 70 ptr=265 omx=17 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 70
-msg The Woodland-elf picks up an elven arrow.
-sq 17 5 pile=[{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
-mon 70 misc_worn_check=536870912 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":81,"otyp":19,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"dknown":1,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-ret mpickstuff 1
-ret postmov 3
-ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=96 @regen_hp allmain.c:662
-rng rn2(73)=67 @moveloop_core allmain.c:360
-mon 70 movement=12
-mon 58 movement=12
-hero moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-mon 70 movement=0 misc_worn_check=0
-hero umovement=0
-call m_dowear 70 creation=0
-ret m_dowear -
-rng rn2(5)=1 @distfleeck monmove.c:538
-call m_move 70 after=0
-rng rn2(20)=16 @m_move_real monmove.c:1963
-rng rn2(16)=9 @m_move_real monmove.c:1963
-rng rn2(28)=23 @m_move_real monmove.c:1963
-mon 70 x=18 mtrack=[[17,5],[17,6],[16,5],[16,4]]
-call postmov 70 ptr=265 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
-ret mon_wield_item 0
-rng rnd(3)=2 @monmulti mthrowu.c:238
-msg The Woodland-elf shoots 3 elven arrows!
-rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
 rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(89)=43 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(5)=4 @dmgval weapon.c:265
+rng rnd(20)=9 @thitu mthrowu.c:106
+msg You are hit by the 1st orcish arrow.
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
 rng rn2(5)=4 @m_throw mthrowu.c:798
 rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(89)=59 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=3 @dmgval weapon.c:265
-rng rnd(20)=9 @thitu mthrowu.c:106
-msg You are hit by the 1st elven arrow.
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(89)=60 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(5)=3 @dmgval weapon.c:265
+rng rnd(20)=13 @thitu mthrowu.c:106
+msg The 2nd orcish arrow misses you.
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(73)=18 @moveloop_core allmain.c:360
+rng rn2(31)=24 @moveloop_core allmain.c:415
+sq 22 5 pile=[{"o_id":158,"otyp":20,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"dknown":1,"age":1},{"o_id":154,"otyp":19,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"dknown":1,"age":1},{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+mon 112 movement=12
+mon 99 movement=12 minvent=[{"o_id":108,"otyp":20,"quan":22,"spe":0,"corpsenm":-1,"owt":22,"dknown":1,"age":1},{"o_id":105,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+mon 88 movement=12
+hero hp=855 moves=16 ident=159 umovement=12 track={"cnt":15,"pnt":15,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 112 movement=0
+hero umovement=0
+call m_move 112 after=0
+rng rn2(20)=8 @m_move monmove.c:1963
+rng rn2(32)=24 @m_move monmove.c:1963
+mon 112 x=19 mtrack=[[18,6],[19,5],[18,4],[17,4]]
+call postmov 112 ptr=265 omx=18 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 99 movement=0
+call m_move 99 after=0
+rng rn2(32)=12 @m_move monmove.c:1963
+mon 99 x=16 mtrack=[[15,5],[14,5],[13,5],[12,4]]
+call postmov 99 ptr=75 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
+ret mon_wield_item 0
+rng rnd(1)=1 @monmulti mthrowu.c:238
+msg The Uruk-hai shoots 2 orcish arrows!
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(89)=41 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(5)=4 @dmgval weapon.c:265
+rng rnd(20)=1 @thitu mthrowu.c:106
+msg You are hit by the 1st orcish arrow.
 rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=39 @obj_resists zap.c:1469
-rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=62 @obj_resists zap.c:1469
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
 rng rn2(5)=2 @m_throw mthrowu.c:798
 rng rn2(5)=3 @m_throw mthrowu.c:798
 rng rn2(5)=2 @m_throw mthrowu.c:798
 rng rn2(89)=28 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=7 @dmgval weapon.c:265
-rng rnd(20)=7 @thitu mthrowu.c:106
-msg You are hit by the 2nd elven arrow!
-rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=7 @obj_resists zap.c:1469
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(89)=4 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=5 @dmgval weapon.c:265
-rng rnd(20)=11 @thitu mthrowu.c:106
-msg You are hit by the 3rd elven arrow!
-rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
-sq 22 5 pile=[{"o_id":121,"otyp":19,"quan":8,"spe":0,"corpsenm":-1,"owt":8,"dknown":1,"age":1},{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 70 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":81,"otyp":19,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-mon 58 movement=0 misc_worn_check=0
-hero hp=855 ident=122
-call m_dowear 58 creation=0
-ret m_dowear -
-rng rn2(5)=0 @distfleeck monmove.c:538
-call m_move 58 after=0
-rng rn2(32)=18 @m_move_real monmove.c:1963
-mon 58 x=17 mtrack=[[16,5],[15,5],[14,5],[13,5]]
-call postmov 58 ptr=75 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 58
-msg The Uruk-hai picks up 5 daggers.
-sq 17 5 pile=[{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
-mon 58 misc_worn_check=536870912 minvent=[{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":68,"otyp":20,"quan":17,"spe":0,"corpsenm":-1,"owt":17,"dknown":1,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-ret mpickstuff 1
-ret postmov 3
-ret m_move 3
+rng rnd(5)=5 @dmgval weapon.c:265
+rng rnd(20)=16 @thitu mthrowu.c:106
+msg The 2nd orcish arrow misses you.
+rng rn2(5)=2 @m_throw mthrowu.c:798
 rng rn2(5)=4 @distfleeck monmove.c:538
+sq 22 5 pile=[{"o_id":160,"otyp":20,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":154,"otyp":19,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"dknown":1,"age":1},{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+mon 99 minvent=[{"o_id":108,"otyp":20,"quan":20,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1},{"o_id":105,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+mon 88 movement=0
+hero hp=851 ident=161
+call m_move 88 after=0
+rng rn2(28)=11 @m_move monmove.c:1963
+mon 88 x=19 y=5 mtrack=[[18,4],[17,5],[16,4],[15,5]]
+call postmov 88 ptr=73 omx=18 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 88 weapon_check=2
+call mon_wield_item 88
+mon 88 weapon_check=1
+ret mon_wield_item 0
+msg The hill orc throws a dagger!
+rng rn2(7)=1 @m_throw mthrowu.c:622
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=48 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(4)=2 @dmgval weapon.c:265
+rng rnd(20)=11 @thitu mthrowu.c:106
+msg You are hit by a dagger.
+rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=85 @regen_hp allmain.c:662
-rng rn2(73)=1 @moveloop_core allmain.c:360
-mon 70 movement=12
-mon 58 movement=12
-hero moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(73)=60 @moveloop_core allmain.c:360
+sq 22 5 pile=[{"o_id":93,"otyp":34,"quan":1,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1},{"o_id":160,"otyp":20,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":154,"otyp":19,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"dknown":1,"age":1},{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+mon 125 movement=12
+mon 112 movement=12
+mon 88 movement=12 minvent=[{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"age":1}]
+hero moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 movement=0
+mon 125 movement=0
 hero umovement=0
-call m_move 70 after=0
-rng rn2(24)=14 @m_move_real monmove.c:1963
-mon 70 x=17 y=4 mtrack=[[18,5],[17,5],[17,6],[16,5]]
-call postmov 70 ptr=265 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 125 after=0
+rng rn2(28)=9 @m_move monmove.c:1963
+mon 125 x=20 y=5 mtrack=[[19,4],[18,5],[17,6],[16,5]]
+call postmov 125 ptr=43 omx=19 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
+mon 125 weapon_check=2
+call mon_wield_item 125
+mon 125 weapon_check=1
 ret mon_wield_item 0
-mon 58 movement=0 misc_worn_check=0
-call m_dowear 58 creation=0
-ret m_dowear -
-rng rn2(5)=0 @distfleeck monmove.c:538
-call m_move 58 after=0
-rng rn2(28)=16 @m_move_real monmove.c:1963
-mon 58 x=18 mtrack=[[17,5],[16,5],[15,5],[14,5]]
-call postmov 58 ptr=75 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 movement=0
+call m_move 112 after=0
+rng rn2(24)=17 @m_move monmove.c:1963
+mon 112 x=18 y=7 mtrack=[[19,6],[18,6],[19,5],[18,4]]
+call postmov 112 ptr=265 omx=19 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 58 weapon_check=2
-call mon_wield_item 58
-mon 58 weapon_check=1
+mon 88 movement=0
+call m_move 88 after=0
+rng rn2(28)=7 @m_move monmove.c:1963
+mon 88 x=20 y=4 mtrack=[[19,5],[18,4],[17,5],[16,4]]
+call postmov 88 ptr=73 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 88 weapon_check=2
+call mon_wield_item 88
+mon 88 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=43 @regen_hp allmain.c:662
+rng rn2(73)=71 @moveloop_core allmain.c:360
+mon 125 movement=12
+mon 112 movement=12
+mon 99 movement=12
+mon 88 movement=12
+hero moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 125 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 125
+mon 125 weapon_check=1
+ret mon_wield_item 0
+call m_move 125 after=0
+rng rn2(28)=7 @m_move monmove.c:1963
+mon 125 x=21 mtrack=[[20,5],[19,4],[18,5],[17,6]]
+call postmov 125 ptr=43 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 112 movement=0
+call m_move 112 after=0
+rng rn2(16)=9 @m_move monmove.c:1963
+rng rn2(20)=0 @m_move monmove.c:1963
+mon 112 x=19 y=6 mtrack=[[18,7],[19,6],[18,6],[19,5]]
+call postmov 112 ptr=265 omx=18 omy=7 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 99 movement=0
+call m_move 99 after=0
+rng rn2(32)=6 @m_move monmove.c:1963
+mon 99 x=17 mtrack=[[16,5],[15,5],[14,5],[13,5]]
+call postmov 99 ptr=75 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
+ret mon_wield_item 0
+rng rnd(1)=1 @monmulti mthrowu.c:238
+msg The Uruk-hai shoots 2 orcish arrows!
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rnd(20)=10 @ohitmon mthrowu.c:350
+rng rnd(5)=3 @dmgval weapon.c:265
+msg The 1st orcish arrow hits the hobbit.
+rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rnd(20)=5 @ohitmon mthrowu.c:350
+rng rnd(5)=4 @dmgval weapon.c:265
+msg The 2nd orcish arrow hits the hobbit.
+msg The hobbit is killed!
+rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=1 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=2 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=16 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=7 @start_corpse_timeout mkobj.c:1413
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=69 @obj_resists zap.c:1469
+rng rn2(5)=1 @distfleeck monmove.c:538
+sq 21 5 pile=[{"o_id":164,"otyp":265,"quan":1,"spe":1,"corpsenm":43,"owt":500,"known":1,"age":18,"timed":1},{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":161,"otyp":20,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1}]
+mon 125 mhp=0 mstate=2 misc_worn_check=536870912 mw=0 minvent=[]
+mon 99 minvent=[{"o_id":108,"otyp":20,"quan":18,"spe":0,"corpsenm":-1,"owt":18,"dknown":1,"age":1},{"o_id":105,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+mon 88 movement=0 weapon_check=3
+hero ident=166
+vitals 43 born=1 died=1 flags=0
+call mon_wield_item 88
+msg The hill orc wields 4 daggers!
+mon 88 weapon_check=1 mw=92 minvent=[{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":256}]
+ret mon_wield_item 1
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(73)=40 @moveloop_core allmain.c:360
+mon 112 movement=12
+mon 88 movement=12
+mongone 125
+hero moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 movement=0
+hero umovement=0
+call m_move 112 after=0
+rng rn2(24)=2 @m_move monmove.c:1963
+rng rn2(32)=31 @m_move monmove.c:1963
+rng rn2(20)=3 @m_move monmove.c:1963
+mon 112 x=18 y=5 mtrack=[[19,6],[18,7],[19,6],[18,6]]
+call postmov 112 ptr=265 omx=19 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rnd(2)=2 @monmulti mthrowu.c:238
+msg The Woodland-elf shoots 3 elven arrows!
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(89)=78 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=2 @dmgval weapon.c:265
+rng rnd(20)=5 @thitu mthrowu.c:106
+msg You are hit by the 1st elven arrow.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=54 @obj_resists zap.c:1469
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=58 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=1 @dmgval weapon.c:265
+rng rnd(20)=2 @thitu mthrowu.c:106
+msg You are hit by the 2nd elven arrow.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=28 @obj_resists zap.c:1469
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(89)=45 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(7)=1 @dmgval weapon.c:265
+rng rnd(20)=13 @thitu mthrowu.c:106
+msg You are hit by the 3rd elven arrow.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=49 @obj_resists zap.c:1469
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":121,"otyp":19,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"dknown":1,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+mon 88 movement=0 weapon_check=3
+hero hp=844 ident=171
+call mon_wield_item 88
+mon 88 weapon_check=1
+ret mon_wield_item 0
+call m_move 88 after=0
+rng rn2(32)=11 @m_move monmove.c:1963
+mon 88 x=21 y=5 mtrack=[[20,4],[19,5],[18,4],[17,5]]
+call postmov 88 ptr=73 omx=20 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 88
+msg The hill orc picks up a sling.
+sq 21 5 pile=[{"o_id":164,"otyp":265,"quan":1,"spe":1,"corpsenm":43,"owt":500,"known":1,"age":18,"timed":1},{"o_id":161,"otyp":20,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1}]
+mon 88 misc_worn_check=536870912 minvent=[{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":256}]
+ret mpickstuff 1
+ret postmov 3
+ret m_move 3
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(73)=16 @moveloop_core allmain.c:360
+mon 112 movement=12
+mon 88 movement=12
+hero moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 movement=0
+hero umovement=0
+call m_move 112 after=0
+rng rn2(16)=6 @m_move monmove.c:1963
+rng rn2(28)=26 @m_move monmove.c:1963
+mon 112 x=19 mtrack=[[18,5],[19,6],[18,7],[19,6]]
+call postmov 112 ptr=265 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+rng rnd(2)=1 @monmulti mthrowu.c:238
+msg The Woodland-elf shoots 2 elven arrows!
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rnd(20)=7 @ohitmon mthrowu.c:350
+rng rnd(7)=4 @dmgval weapon.c:265
+msg The 1st elven arrow hits the hill orc.
+rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=15 @obj_resists zap.c:1469
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rnd(20)=1 @ohitmon mthrowu.c:350
+rng rnd(7)=3 @dmgval weapon.c:265
+msg The 2nd elven arrow hits the hill orc.
+msg The hill orc is killed!
+rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=4 @rndmonst_adj makemon.c:1716
+rng rn2(8)=5 @rndmonst_adj makemon.c:1716
+rng rn2(11)=1 @rndmonst_adj makemon.c:1716
+rng rn2(15)=8 @rndmonst_adj makemon.c:1716
+rng rn2(16)=13 @rndmonst_adj makemon.c:1716
+rng rn2(21)=3 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=11 @start_corpse_timeout mkobj.c:1413
+rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=67 @obj_resists zap.c:1469
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=15 @regen_hp allmain.c:662
+rng rn2(73)=41 @moveloop_core allmain.c:360
+sq 21 5 pile=[{"o_id":173,"otyp":265,"quan":1,"spe":2,"corpsenm":73,"owt":1000,"known":1,"age":20,"timed":1},{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1},{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":164,"otyp":265,"quan":1,"spe":1,"corpsenm":43,"owt":500,"known":1,"age":18,"timed":1},{"o_id":161,"otyp":20,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1}]
+mon 112 movement=12 minvent=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+mongone 88
+hero hp=845 moves=21 ident=175 umovement=12 track={"cnt":20,"pnt":20,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+vitals 73 born=1 died=1 flags=0
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 movement=0
+hero umovement=0
+call m_move 112 after=0
+rng rn2(32)=1 @m_move monmove.c:1963
+rng rn2(28)=1 @m_move monmove.c:1963
+mon 112 x=20 mtrack=[[19,5],[18,5],[19,6],[18,7]]
+call postmov 112 ptr=265 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 112 weapon_check=2
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+msg The Woodland-elf throws an elven dagger!
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(89)=18 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(5)=4 @dmgval weapon.c:265
+rng rnd(20)=16 @thitu mthrowu.c:106
+msg You are hit by an elven dagger!
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(73)=53 @moveloop_core allmain.c:360
+sq 22 5 pile=[{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":93,"otyp":34,"quan":1,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1},{"o_id":160,"otyp":20,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":154,"otyp":19,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"dknown":1,"age":1},{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+mon 112 movement=12 minvent=[{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+mon 99 movement=12
+hero hp=838 moves=22 umovement=12 track={"cnt":21,"pnt":21,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 112 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 112
+mon 112 weapon_check=1
+ret mon_wield_item 0
+call m_move 112 after=0
+rng rn2(32)=21 @m_move monmove.c:1963
+rng rn2(24)=21 @m_move monmove.c:1963
+mon 112 x=21 mtrack=[[20,5],[19,5],[18,5],[19,6]]
+call postmov 112 ptr=265 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 112
+msg The Woodland-elf picks up 4 daggers.
+sq 21 5 pile=[{"o_id":173,"otyp":265,"quan":1,"spe":2,"corpsenm":73,"owt":1000,"known":1,"age":20,"timed":1},{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":164,"otyp":265,"quan":1,"spe":1,"corpsenm":43,"owt":500,"known":1,"age":18,"timed":1},{"o_id":161,"otyp":20,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1}]
+mon 112 misc_worn_check=536870912 minvent=[{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1},{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+ret mpickstuff 1
+ret postmov 3
+ret m_move 3
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 99 movement=0
+call m_move 99 after=0
+rng rn2(32)=0 @m_move monmove.c:1963
+mon 99 x=18 mtrack=[[17,5],[16,5],[15,5],[14,5]]
+call postmov 99 ptr=75 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
+ret mon_wield_item 0
+rng rnd(1)=1 @monmulti mthrowu.c:238
+msg The Uruk-hai shoots 2 orcish arrows!
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rnd(20)=7 @ohitmon mthrowu.c:350
+rng rnd(5)=1 @dmgval weapon.c:265
+msg The 1st orcish arrow hits the Woodland-elf.
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=99 @obj_resists zap.c:1469
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rnd(20)=1 @ohitmon mthrowu.c:350
+rng rnd(5)=3 @dmgval weapon.c:265
+msg The 2nd orcish arrow hits the Woodland-elf.
+rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=58 @regen_hp allmain.c:662
+rng rn2(73)=66 @moveloop_core allmain.c:360
+sq 21 5 pile=[{"o_id":176,"otyp":20,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"dknown":1,"age":1},{"o_id":173,"otyp":265,"quan":1,"spe":2,"corpsenm":73,"owt":1000,"known":1,"age":20,"timed":1},{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":164,"otyp":265,"quan":1,"spe":1,"corpsenm":43,"owt":500,"known":1,"age":18,"timed":1}]
+mon 112 mhp=5 movement=12
+mon 99 minvent=[{"o_id":108,"otyp":20,"quan":16,"spe":0,"corpsenm":-1,"owt":16,"dknown":1,"age":1},{"o_id":105,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+hero moves=23 ident=177 umovement=12 track={"cnt":22,"pnt":22,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 112 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 112
+msg The Woodland-elf tries to wield 4 daggers.
+msg The Woodland-elf's elven bow is welded to his hand!
+mon 112 weapon_check=0
+ret mon_wield_item 1
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(73)=4 @moveloop_core allmain.c:360
+mon 112 movement=12
+hero moves=24 umovement=12 track={"cnt":23,"pnt":23,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Woodland-elf swings his elven bow.
+rng rnd(20)=16 @mattacku mhitu.c:912
+rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(2)=1 @dmgval weapon.c:265
+msg The Woodland-elf hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(73)=56 @moveloop_core allmain.c:360
+hero hp=833 moves=25 track={"cnt":24,"pnt":24,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Woodland-elf swings his elven bow.
+rng rnd(20)=19 @mattacku mhitu.c:912
+msg The Woodland-elf misses!
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(73)=30 @moveloop_core allmain.c:360
+mon 99 movement=12
+hero hp=834 moves=26 track={"cnt":25,"pnt":25,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Woodland-elf swings his elven bow.
+rng rnd(20)=9 @mattacku mhitu.c:912
+rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(2)=1 @dmgval weapon.c:265
+msg The Woodland-elf hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 112 movement=0
+mon 99 movement=0
+hero hp=828 umovement=0
+call m_move 99 after=0
+rng rn2(32)=10 @m_move monmove.c:1963
+mon 99 x=19 mtrack=[[18,5],[17,5],[16,5],[15,5]]
+call postmov 99 ptr=75 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
 ret mon_wield_item 0
 rng rnd(1)=1 @monmulti mthrowu.c:238
 msg The Uruk-hai shoots 2 orcish arrows!
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rnd(20)=3 @ohitmon mthrowu.c:350
+rng rnd(5)=5 @dmgval weapon.c:265
+msg The 1st orcish arrow hits the Woodland-elf!
+msg The Woodland-elf is killed!
+rng rn2(2)=1 @corpse_chance mon.c:3248
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=85 @obj_resists zap.c:1469
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=2 @m_throw mthrowu.c:798
 rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(89)=13 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(5)=4 @dmgval weapon.c:265
-rng rnd(20)=14 @thitu mthrowu.c:106
-msg You are almost hit by the 1st orcish arrow.
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(89)=88 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(5)=1 @dmgval weapon.c:265
+rng rn2(89)=43 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(5)=2 @dmgval weapon.c:265
 rng rnd(20)=7 @thitu mthrowu.c:106
 msg You are hit by the 2nd orcish arrow.
 rng rn2(2)=1 @exercise attrib.c:509
 rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=11 @obj_resists zap.c:1469
+rng rn2(100)=56 @obj_resists zap.c:1469
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(73)=14 @moveloop_core allmain.c:360
+sq 21 5 pile=[{"o_id":119,"otyp":84,"quan":1,"spe":-2,"corpsenm":-1,"owt":30,"cursed":1,"dknown":1,"bknown":1,"age":1},{"o_id":92,"otyp":34,"quan":4,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1},{"o_id":176,"otyp":20,"quan":2,"spe":0,"corpsenm":-1,"owt":2,"dknown":1,"age":1},{"o_id":173,"otyp":265,"quan":1,"spe":2,"corpsenm":73,"owt":1000,"known":1,"age":20,"timed":1},{"o_id":130,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":164,"otyp":265,"quan":1,"spe":1,"corpsenm":43,"owt":500,"known":1,"age":18,"timed":1}]
+mon 99 minvent=[{"o_id":108,"otyp":20,"quan":14,"spe":0,"corpsenm":-1,"owt":14,"dknown":1,"age":1},{"o_id":105,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+mongone 112
+hero hp=826 moves=27 ident=180 umovement=12 track={"cnt":26,"pnt":26,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+vitals 265 born=1 died=1 flags=0
+cmd key m
+cmd key s
 rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=90 @regen_hp allmain.c:662
-rng rn2(73)=50 @moveloop_core allmain.c:360
-sq 22 5 pile=[{"o_id":122,"otyp":20,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1},{"o_id":121,"otyp":19,"quan":8,"spe":0,"corpsenm":-1,"owt":8,"dknown":1,"age":1},{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 70 movement=12
-mon 58 movement=12 minvent=[{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":68,"otyp":20,"quan":15,"spe":0,"corpsenm":-1,"owt":15,"dknown":1,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-hero hp=854 moves=19 ident=124 umovement=12 track={"cnt":18,"pnt":18,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(73)=12 @moveloop_core allmain.c:360
+mon 99 movement=12
+hero moves=28 track={"cnt":27,"pnt":27,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 70 movement=0
+mon 99 movement=0
 hero umovement=0
-call m_move 70 after=0
-rng rn2(16)=3 @m_move_real monmove.c:1963
-rng rn2(24)=10 @m_move_real monmove.c:1963
-mon 70 x=16 mtrack=[[17,4],[18,5],[17,5],[17,6]]
-call postmov 70 ptr=265 omx=17 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 99 after=0
+rng rn2(32)=3 @m_move monmove.c:1963
+mon 99 x=18 y=6 mtrack=[[19,5],[18,5],[17,5],[16,5]]
+call postmov 99 ptr=75 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
 ret mon_wield_item 0
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 58 movement=0
-call m_move 58 after=0
-rng rn2(32)=3 @m_move_real monmove.c:1963
-mon 58 x=17 y=4 mtrack=[[18,5],[17,5],[16,5],[15,5]]
-call postmov 58 ptr=75 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 58 weapon_check=2
-call mon_wield_item 58
-mon 58 weapon_check=1
-ret mon_wield_item 0
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=27 @regen_hp allmain.c:662
-rng rn2(19)=14 @exercise attrib.c:509
-rng rn2(73)=59 @moveloop_core allmain.c:360
-mon 70 movement=12
-mon 58 movement=12
-hero moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=44 @regen_hp allmain.c:662
+rng rn2(73)=49 @moveloop_core allmain.c:360
+hero moves=29 umovement=12 track={"cnt":28,"pnt":28,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 70 movement=0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(73)=70 @moveloop_core allmain.c:360
+mon 99 movement=12
+hero hp=827 moves=30 track={"cnt":29,"pnt":29,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 99 movement=0
 hero umovement=0
-call m_move 70 after=0
-rng rn2(20)=1 @m_move_real monmove.c:1963
-mon 70 y=5 mtrack=[[16,4],[17,4],[18,5],[17,5]]
-call postmov 70 ptr=265 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call m_move 99 after=0
+rng rn2(24)=18 @m_move monmove.c:1963
+rng rn2(28)=4 @m_move monmove.c:1963
+rng rn2(32)=1 @m_move monmove.c:1963
+mon 99 x=19 mtrack=[[18,6],[19,5],[18,5],[17,5]]
+call postmov 99 ptr=75 omx=18 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
 ret mon_wield_item 0
-msg The Woodland-elf shoots an elven arrow!
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(89)=1 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(7)=3 @dmgval weapon.c:265
-rng rnd(20)=1 @thitu mthrowu.c:106
-msg You are hit by an elven arrow.
-rng rn2(2)=0 @exercise attrib.c:509
-rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=21 @obj_resists zap.c:1469
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 minvent=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-mon 58 movement=0
-hero hp=850
-call m_move 58 after=0
-rng rn2(24)=15 @m_move_real monmove.c:1963
-rng rn2(28)=8 @m_move_real monmove.c:1963
-mon 58 x=16 mtrack=[[17,4],[18,5],[17,5],[16,5]]
-call postmov 58 ptr=75 omx=17 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(73)=53 @moveloop_core allmain.c:360
+mon 99 movement=12
+hero moves=31 umovement=12 track={"cnt":30,"pnt":30,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 99 movement=0
+hero umovement=0
+call m_move 99 after=0
+rng rn2(24)=4 @m_move monmove.c:1963
+rng rn2(32)=5 @m_move monmove.c:1963
+rng rn2(28)=11 @m_move monmove.c:1963
+mon 99 x=18 y=7 mtrack=[[19,6],[18,6],[19,5],[18,5]]
+call postmov 99 ptr=75 omx=19 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 58 weapon_check=2
-call mon_wield_item 58
-mon 58 weapon_check=1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(73)=55 @moveloop_core allmain.c:360
+hero hp=828 moves=32 umovement=12 track={"cnt":31,"pnt":31,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:662
+rng rn2(73)=18 @moveloop_core allmain.c:360
+mon 99 movement=12
+hero moves=33 track={"cnt":32,"pnt":32,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 99 movement=0
+hero umovement=0
+call m_move 99 after=0
+rng rn2(16)=10 @m_move monmove.c:1963
+rng rn2(20)=0 @m_move monmove.c:1963
+mon 99 x=19 y=6 mtrack=[[18,7],[19,6],[18,6],[19,5]]
+call postmov 99 ptr=75 omx=18 omy=7 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
 ret mon_wield_item 0
 rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=36 @regen_hp allmain.c:662
-rng rn2(73)=69 @moveloop_core allmain.c:360
-mon 70 mhp=6 movement=12
-hero moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(73)=3 @moveloop_core allmain.c:360
+mon 99 movement=12
+hero moves=34 umovement=12 track={"cnt":33,"pnt":33,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 70 movement=0
-hero umovement=0
-call m_move 70 after=0
-rng rn2(24)=15 @m_move_real monmove.c:1963
-rng rn2(16)=7 @m_move_real monmove.c:1963
-mon 70 x=17 y=6 mtrack=[[16,5],[16,4],[17,4],[18,5]]
-call postmov 70 ptr=265 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
-ret mon_wield_item 0
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=76 @regen_hp allmain.c:662
-rng rn2(73)=40 @moveloop_core allmain.c:360
-mon 70 movement=12
-hero moves=22 umovement=12 track={"cnt":21,"pnt":21,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 70 movement=0
-hero umovement=0
-call m_move 70 after=0
-rng rn2(32)=29 @m_move_real monmove.c:1963
-rng rn2(20)=19 @m_move_real monmove.c:1963
-mon 70 y=5 mtrack=[[17,6],[16,5],[16,4],[17,4]]
-call postmov 70 ptr=265 omx=17 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 70
-msg The Woodland-elf picks up a sling.
-sq 17 5 pile=[{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
-mon 70 misc_worn_check=536870912 minvent=[{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-ret mpickstuff 1
-ret postmov 3
-ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=54 @regen_hp allmain.c:662
-rng rn2(73)=19 @moveloop_core allmain.c:360
-mon 70 movement=12
-mon 58 movement=12
-hero moves=23 umovement=12 track={"cnt":22,"pnt":22,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-mon 70 movement=0 misc_worn_check=0
-hero umovement=0
-call m_dowear 70 creation=0
-ret m_dowear -
-rng rn2(5)=3 @distfleeck monmove.c:538
-call m_move 70 after=0
-rng rn2(24)=7 @m_move_real monmove.c:1963
-rng rn2(16)=15 @m_move_real monmove.c:1963
-rng rn2(28)=17 @m_move_real monmove.c:1963
-mon 70 x=18 mtrack=[[17,5],[17,6],[16,5],[16,4]]
-call postmov 70 ptr=265 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 70 weapon_check=2
-call mon_wield_item 70
-mon 70 weapon_check=1
-ret mon_wield_item 0
-msg The Woodland-elf throws an elven dagger!
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(89)=24 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(5)=4 @dmgval weapon.c:265
-rng rnd(20)=17 @thitu mthrowu.c:106
-msg An elven dagger misses you.
-rng rn2(5)=0 @m_throw mthrowu.c:798
 rng rn2(5)=0 @distfleeck monmove.c:538
-sq 22 5 pile=[{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":122,"otyp":20,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1},{"o_id":121,"otyp":19,"quan":8,"spe":0,"corpsenm":-1,"owt":8,"dknown":1,"age":1},{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 70 minvent=[{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
-mon 58 movement=0
-call m_move 58 after=0
-rng rn2(20)=15 @m_move_real monmove.c:1963
-rng rn2(32)=9 @m_move_real monmove.c:1963
-rng rn2(24)=22 @m_move_real monmove.c:1963
-mon 58 x=15 y=5 mtrack=[[16,4],[17,4],[18,5],[17,5]]
-call postmov 58 ptr=75 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+mon 99 movement=0
+hero umovement=0
+call m_move 99 after=0
+rng rn2(24)=1 @m_move monmove.c:1963
+rng rn2(32)=21 @m_move monmove.c:1963
+rng rn2(20)=13 @m_move monmove.c:1963
+mon 99 x=18 y=5 mtrack=[[19,6],[18,7],[19,6],[18,6]]
+call postmov 99 ptr=75 omx=19 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 58 weapon_check=2
-call mon_wield_item 58
-mon 58 weapon_check=1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 99 weapon_check=2
+call mon_wield_item 99
+mon 99 weapon_check=1
 ret mon_wield_item 0
 rng rnd(1)=1 @monmulti mthrowu.c:238
 msg The Uruk-hai shoots 2 orcish arrows!
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rnd(20)=6 @ohitmon mthrowu.c:350
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(5)=4 @m_throw mthrowu.c:798
+rng rn2(89)=46 @u_catch_thrown_obj mthrowu.c:541
+rng rnd(5)=4 @dmgval weapon.c:265
+rng rnd(20)=3 @thitu mthrowu.c:106
+msg You are hit by the 1st orcish arrow.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(3)=1 @should_mulch_missile dothrow.c:1991
+rng rn2(100)=12 @obj_resists zap.c:1469
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(5)=2 @m_throw mthrowu.c:798
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rn2(89)=19 @u_catch_thrown_obj mthrowu.c:541
 rng rnd(5)=2 @dmgval weapon.c:265
-msg The 1st orcish arrow hits the Woodland-elf.
-rng rn2(3)=2 @should_mulch_missile dothrow.c:1991
-rng rn2(100)=6 @obj_resists zap.c:1469
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=1 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rnd(20)=11 @ohitmon mthrowu.c:350
-rng rnd(5)=4 @dmgval weapon.c:265
-msg The 2nd orcish arrow hits the Woodland-elf.
-msg The Woodland-elf is killed!
-rng rn2(2)=0 @corpse_chance mon.c:3248
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(3)=0 @rndmonst_adj makemon.c:1716
-rng rn2(4)=2 @rndmonst_adj makemon.c:1716
-rng rn2(5)=2 @rndmonst_adj makemon.c:1716
-rng rn2(7)=3 @rndmonst_adj makemon.c:1716
-rng rn2(8)=6 @rndmonst_adj makemon.c:1716
-rng rn2(11)=10 @rndmonst_adj makemon.c:1716
-rng rn2(15)=1 @rndmonst_adj makemon.c:1716
-rng rn2(16)=11 @rndmonst_adj makemon.c:1716
-rng rn2(21)=20 @rndmonst_adj makemon.c:1716
-rng rnz(10)=19 @start_corpse_timeout mkobj.c:1413
+rng rnd(20)=12 @thitu mthrowu.c:106
+msg You are hit by the 2nd orcish arrow.
+rng rn2(2)=0 @exercise attrib.c:509
 rng rn2(3)=0 @should_mulch_missile dothrow.c:1991
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=50 @regen_hp allmain.c:662
-rng rn2(73)=21 @moveloop_core allmain.c:360
-sq 18 5 pile=[{"o_id":126,"otyp":20,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"dknown":1,"age":1},{"o_id":127,"otyp":265,"quan":1,"spe":1,"corpsenm":265,"owt":800,"known":1,"age":23,"timed":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1}]
-mon 58 minvent=[{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":68,"otyp":20,"quan":13,"spe":0,"corpsenm":-1,"owt":13,"dknown":1,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-mongone 70
-hero moves=24 ident=128 umovement=12 track={"cnt":23,"pnt":23,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-vitals 265 born=1 died=1 flags=0
-cmd key m
-cmd key s
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=63 @regen_hp allmain.c:662
-rng rn2(73)=64 @moveloop_core allmain.c:360
-hero moves=25 track={"cnt":24,"pnt":24,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=42 @regen_hp allmain.c:662
-rng rn2(73)=69 @moveloop_core allmain.c:360
-hero moves=26 track={"cnt":25,"pnt":25,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=82 @regen_hp allmain.c:662
-rng rn2(73)=49 @moveloop_core allmain.c:360
-hero moves=27 track={"cnt":26,"pnt":26,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=16 @regen_hp allmain.c:662
-rng rn2(73)=66 @moveloop_core allmain.c:360
-mon 58 movement=12
-hero hp=851 moves=28 track={"cnt":27,"pnt":27,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 58 movement=0
-hero umovement=0
-call m_move 58 after=0
-rng rn2(32)=30 @m_move_real monmove.c:1963
-mon 58 x=16 mtrack=[[15,5],[16,4],[17,4],[18,5]]
-call postmov 58 ptr=75 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 58 weapon_check=2
-call mon_wield_item 58
-mon 58 weapon_check=1
-ret mon_wield_item 0
-rng rnd(1)=1 @monmulti mthrowu.c:238
-msg The Uruk-hai shoots 2 orcish arrows!
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(89)=17 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(5)=3 @dmgval weapon.c:265
-rng rnd(20)=14 @thitu mthrowu.c:106
-msg The 1st orcish arrow misses you.
-rng rn2(5)=0 @m_throw mthrowu.c:798
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=4 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(5)=3 @m_throw mthrowu.c:798
-rng rn2(89)=72 @u_catch_thrown_obj mthrowu.c:541
-rng rnd(5)=4 @dmgval weapon.c:265
-rng rnd(20)=20 @thitu mthrowu.c:106
-msg The 2nd orcish arrow misses you.
-rng rn2(5)=1 @m_throw mthrowu.c:798
 rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=87 @regen_hp allmain.c:662
-rng rn2(73)=25 @moveloop_core allmain.c:360
-sq 22 5 pile=[{"o_id":129,"otyp":20,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1},{"o_id":84,"otyp":35,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":121,"otyp":19,"quan":8,"spe":0,"corpsenm":-1,"owt":8,"dknown":1,"age":1},{"o_id":91,"otyp":473,"quan":1,"spe":0,"corpsenm":0,"owt":10,"known":1,"dknown":1,"age":1}]
-mon 58 minvent=[{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":68,"otyp":20,"quan":11,"spe":0,"corpsenm":-1,"owt":11,"dknown":1,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-hero moves=29 ident=130 umovement=12 track={"cnt":28,"pnt":28,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=27 @regen_hp allmain.c:662
-rng rn2(19)=1 @exercise attrib.c:509
-rng rn2(73)=37 @moveloop_core allmain.c:360
-hero moves=30 track={"cnt":29,"pnt":29,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=28 @regen_hp allmain.c:662
-rng rn2(73)=22 @moveloop_core allmain.c:360
-mon 58 movement=12
-hero moves=31 track={"cnt":30,"pnt":30,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 58 movement=0
-hero umovement=0
-call m_move 58 after=0
-rng rn2(32)=24 @m_move_real monmove.c:1963
-rng rn2(28)=8 @m_move_real monmove.c:1963
-rng rn2(24)=21 @m_move_real monmove.c:1963
-mon 58 x=17 mtrack=[[16,5],[15,5],[16,4],[17,4]]
-call postmov 58 ptr=75 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 58
-msg The Uruk-hai picks up 2 gray stones.
-sq 17 5 pile=[]
-mon 58 misc_worn_check=536870912 minvent=[{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1},{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":68,"otyp":20,"quan":11,"spe":0,"corpsenm":-1,"owt":11,"dknown":1,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-ret mpickstuff 1
-ret postmov 3
-ret m_move 3
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=74 @regen_hp allmain.c:662
-rng rn2(73)=5 @moveloop_core allmain.c:360
-mon 58 movement=12
-hero moves=32 umovement=12 track={"cnt":31,"pnt":31,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-mon 58 movement=0 misc_worn_check=0
-hero umovement=0
-call m_dowear 58 creation=0
-ret m_dowear -
-rng rn2(5)=4 @distfleeck monmove.c:538
-call m_move 58 after=0
-rng rn2(24)=18 @m_move_real monmove.c:1963
-rng rn2(32)=1 @m_move_real monmove.c:1963
-rng rn2(20)=7 @m_move_real monmove.c:1963
-mon 58 x=18 mtrack=[[17,5],[16,5],[15,5],[16,4]]
-call postmov 58 ptr=75 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-call mpickstuff 58
-msg The Uruk-hai picks up an orcish arrow.
-sq 18 5 pile=[{"o_id":127,"otyp":265,"quan":1,"spe":1,"corpsenm":265,"owt":800,"known":1,"age":23,"timed":1},{"o_id":79,"otyp":84,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1},{"o_id":88,"otyp":87,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":1}]
-mon 58 misc_worn_check=536870912 minvent=[{"o_id":89,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1},{"o_id":52,"otyp":34,"quan":5,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":68,"otyp":20,"quan":12,"spe":0,"corpsenm":-1,"owt":12,"dknown":1,"age":1},{"o_id":66,"otyp":20,"quan":10,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":65,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":256}]
-ret mpickstuff 1
-ret postmov 3
-ret m_move 3
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=19 @regen_hp allmain.c:662
-rng rn2(73)=3 @moveloop_core allmain.c:360
-hero moves=33 umovement=12 track={"cnt":32,"pnt":32,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=20 @regen_hp allmain.c:662
-rng rn2(73)=33 @moveloop_core allmain.c:360
-hero moves=34 track={"cnt":33,"pnt":33,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=97 @regen_hp allmain.c:662
-rng rn2(73)=45 @moveloop_core allmain.c:360
-hero moves=35 track={"cnt":34,"pnt":34,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=10 @regen_hp allmain.c:662
-rng rn2(73)=69 @moveloop_core allmain.c:360
-hero hp=852 moves=36 track={"cnt":35,"pnt":35,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+rng rn2(73)=65 @moveloop_core allmain.c:360
+sq 22 5 pile=[{"o_id":182,"otyp":20,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"dknown":1,"age":1},{"o_id":124,"otyp":35,"quan":1,"spe":3,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":93,"otyp":34,"quan":1,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1},{"o_id":154,"otyp":19,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"dknown":1,"age":1},{"o_id":132,"otyp":473,"quan":2,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1}]
+mon 99 minvent=[{"o_id":108,"otyp":20,"quan":12,"spe":0,"corpsenm":-1,"owt":12,"dknown":1,"age":1},{"o_id":105,"otyp":85,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":256}]
+hero hp=823 moves=35 ident=183 umovement=12 track={"cnt":34,"pnt":34,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(73)=43 @moveloop_core allmain.c:360
+hero hp=824 moves=36 track={"cnt":35,"pnt":35,"sq":[[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5],[22,5]]}

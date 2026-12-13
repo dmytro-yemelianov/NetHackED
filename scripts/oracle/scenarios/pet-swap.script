@@ -1,0 +1,15 @@
+; pet-swap: the hero walks into her tame little dog and kitten and swaps places with them, again and back (domove_swap_with_pet, dog_move)
+@want ^msg You swap places with your (little dog|kitten)\.
+@turns
+@calls dog_move m_move
+@cap 800
+@timeout 60
+setup
+probe
+log on
+monset little_dog tame 1
+monset kitten tame 1
+keys lhlhhlhlhl
+repeat 10 keys ms
+log off
+probe

@@ -1,5 +1,7 @@
 ; items-wear-mithril: a hobbit and a gnome lord and a dwarf come over armor on the floor: an elven mithril-coat, a cursed dwarvish iron helm, a dwarvish cloak over
 ; a plate mail, speed boots, a cursed pair of levitation boots (m_dowear_type, which_armor, mon_adjust_speed, update_mon_extrinsics)
+@want ^msg The (hobbit|gnome lord|dwarf) puts on 
+@seed 738394541
 @turns
 @calls m_move mpickstuff m_dowear mon_wield_item postmov
 @cap 600
