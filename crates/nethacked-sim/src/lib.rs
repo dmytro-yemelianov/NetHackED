@@ -86,6 +86,7 @@ pub use events::GameEvent;
 pub use invent::{
     compactify, invletter_value, AdjustSlot, InvRow, InvView, SortLoot, SplitAmount, INVLET_BASIC,
 };
+pub use makemon::ClassPick;
 pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,

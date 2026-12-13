@@ -7,6 +7,7 @@
 //! - `weapons`, `belongings`: what it carries;
 //! - `rooms`: the monsters a level is made with;
 //! - `sends`: those a cursed scroll of genocide or a spell sends;
+//! - `mimic`: what a mimic looks like; `clone`: one that becomes two;
 //! - `births`: how many of a species there were; `appears`: the line.
 
 use std::sync::Arc;
@@ -26,6 +27,7 @@ mod appears;
 mod belongings;
 mod births;
 mod choice;
+mod clone;
 mod company;
 mod first_level;
 mod hp;
@@ -36,6 +38,9 @@ mod rooms;
 mod sends;
 mod staging;
 mod weapons;
+
+pub(crate) use choice::gen_context;
+pub use choice::ClassPick;
 
 /// C `STRAT_APPEARMSG` (monst.h:172): its arrival is told once.
 const STRAT_APPEARMSG: u32 = 0x8000_0000;

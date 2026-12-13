@@ -37,6 +37,12 @@ impl SimulationWorld {
         }
     }
 
+    /// [`Self::level_difficulty`] of the level the hero is on.
+    // C: dungeon.c level_difficulty
+    pub(crate) fn hero_level_difficulty(&self) -> i32 {
+        self.level_difficulty(self.current_branch, self.depth)
+    }
+
     /// The greatest depth below the surface of the levels the hero has been
     /// on, the one at `level` of `branch` included. `noquest` leaves out the
     /// Quest, which is no way down but a way home.

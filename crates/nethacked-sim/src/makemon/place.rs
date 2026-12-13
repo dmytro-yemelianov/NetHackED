@@ -68,7 +68,7 @@ impl SimulationWorld {
             let giant = tryct == 1
                 && mondata::throws_rocks(def)
                 && self.current_branch == BranchId::Sokoban;
-            if tryct > 50 || !(giant || !self.goodpos(at, Some(def), gpflags)) {
+            if tryct > 50 || (!giant && self.goodpos(at, Some(def), gpflags)) {
                 return Some(m);
             }
         }

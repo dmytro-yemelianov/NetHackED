@@ -1,7 +1,7 @@
 //! Represented corpse identity/weight and C mkobj.c:388,898 species selection.
 //! Initial rot/Troll recipes are transient; simulation callbacks and glob
 //! conversion remain separate.
-use crate::generation::{try_rndmonst_adj, MonsterGenContext};
+use crate::generation::{reservoir, rndmonst_candidates, MonsterGenContext};
 use crate::roles::RaceId;
 use crate::{MonsterDef, MonsterSpeciesId as M, Ruleset};
 use nethacked_arena::{
@@ -383,8 +383,9 @@ impl Ruleset {
         gone: &impl Fn(&MonsterDef) -> bool,
         rn2: &mut impl FnMut(u32) -> Result<u32, E>,
     ) -> Result<Option<&'a MonsterDef>, E> {
-        if let Some(def) = try_rndmonst_adj(self, ctx, 0, 0, gone, &mut *rn2)? {
-            return Ok(Some(def));
+        let candidates = rndmonst_candidates(self, ctx, 0, 0, |_, d| gone(d));
+        if let Some(m) = reservoir(&candidates, &mut *rn2)? {
+            return Ok(Some(&self.monsters[m]));
         }
         let eligible = |def: &&MonsterDef| {
             def.id.is_some_and(|id| id < M::LONG_WORM_TAIL)

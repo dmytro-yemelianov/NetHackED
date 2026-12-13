@@ -7,7 +7,7 @@ use nethacked_types::BranchId;
 
 use crate::actions::wand_legacy::turn_to_dust;
 use crate::events::GameEvent;
-use crate::placement::hellish;
+use crate::makemon::gen_context;
 use crate::world::SimulationWorld;
 
 pub(super) fn birth_context(
@@ -20,7 +20,6 @@ pub(super) fn birth_context(
     nethacked_data::containers::ContainerContext,
     nethacked_data::generation::MonsterGenContext,
 ) {
-    use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
     let hero_level = player.map_or(1, |p| p.level);
     (
         nethacked_data::containers::ContainerContext {
@@ -29,17 +28,7 @@ pub(super) fn birth_context(
             moves: turn,
             in_mklev,
         },
-        MonsterGenContext {
-            hero_level: hero_level.min(i32::MAX as u32) as i32,
-            level_difficulty,
-            in_hell: hellish(branch),
-            align: if branch == BranchId::GnomishMines {
-                DungeonAlign::Lawful
-            } else {
-                DungeonAlign::None
-            },
-            temperature: 0,
-        },
+        gen_context(branch, level_difficulty, hero_level),
     )
 }
 

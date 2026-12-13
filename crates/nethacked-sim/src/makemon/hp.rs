@@ -29,8 +29,7 @@ impl SimulationWorld {
         if def.level > 49 {
             return 50; // "special" demons/devils
         }
-        let place = self.birthplace();
-        let difficulty = self.level_difficulty(place.branch, place.depth);
+        let difficulty = self.hero_level_difficulty();
         ordinary_adjusted_level(def.level, difficulty.max(0) as u32, self.hero_level())
     }
 

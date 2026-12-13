@@ -1,9 +1,11 @@
 //! The line of a new monster the hero sees, "A jackal suddenly appears next
 //! to you!" (makemon.c:1476-1505).
 
-use nethacked_arena::MApType;
-use nethacked_i18n::{monnam, Messages, Near};
-use nethacked_types::BOLT_LIM;
+use nethacked_arena::{ActorId, MApType};
+use nethacked_data::symbols::MAP_SYMS;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId, ObjIdx};
+use nethacked_i18n::{an, monnam, t_explain, Messages, Near};
+use nethacked_types::{ItemClass, Locale, BOLT_LIM};
 
 use super::Birth;
 use crate::events::GameEvent;
@@ -30,24 +32,69 @@ impl SimulationWorld {
 
     /// The line, if she sees or senses the monster.
     // C: makemon.c makemon
-    fn appears_line(&self, birth: &Birth) -> Option<String> {
+    fn appears_line(&mut self, birth: &Birth) -> Option<String> {
         let m = &self.arena.actors[birth.mon];
-        let itself = matches!(m.mon.m_ap_type, MApType::Nothing | MApType::Monster);
+        let (at, shape) = (m.coord, m.mon.m_ap_type);
+        let itself = matches!(shape, MApType::Nothing | MApType::Monster);
         let seen = self.canseemon(m);
-        if !((seen && itself) || self.sensemon(m)) {
+        let what = if (seen && itself) || self.sensemon(m) {
+            monnam::a_monnam(&self.monster_view(birth.mon), self.locale)
+        } else if seen {
+            self.disguise(birth.mon)
+        } else {
             return None;
-        }
-        let view = self.monster_view(birth.mon);
-        let what = monnam::a_monnam(&view, self.locale);
-        let exclaim =
-            !birth.mmflags.contains(MmFlags::NOEXCLAM) || m.mon.m_ap_type == MApType::Monster;
-        let distu = dist2(m.coord, self.hero_coord());
+        };
+        let exclaim = !birth.mmflags.contains(MmFlags::NOEXCLAM) || shape == MApType::Monster;
+        let distu = dist2(at, self.hero_coord());
         let near = match distu {
             ..=2 => Near::NextToYou,
             d if d <= i64::from(BOLT_LIM * BOLT_LIM) => Near::CloseBy,
             _ => Near::Far,
         };
         Some(Messages::monster_appears(&what, exclaim, near, self.locale))
+    }
+
+    /// What the furniture or the object that `mon` looks like is called: "a
+    /// door", "gold pieces". C makes such an object for its name alone, which
+    /// draws its number.
+    // not modelled: that she has seen this shape up close, for a later look
+    // (`M_AP_F_DKNOWN`, M5c)
+    // C: pager.c mhidden_description, object_from_map
+    fn disguise(&mut self, mon: ActorId) -> String {
+        let m = &self.arena.actors[mon];
+        let (at, shape, look) = (m.coord, m.mon.m_ap_type, m.mon.mappearance);
+        let body = m.mon.mcorpsenm;
+        let locale = self.locale;
+        let a = |what: String| match locale {
+            Locale::En => an(&what),
+            Locale::Uk => what,
+        };
+        if shape == MApType::Furniture {
+            return a(t_explain(MAP_SYMS[look as usize].explain, locale));
+        }
+        let Some(kind) = ObjIdx(look as u16).kind() else {
+            self.next_ident();
+            return a(t_explain("strange object", locale));
+        };
+        let obj = self.mksobj(kind, false, false);
+        if self.oclass(obj) == Some(ItemClass::Coin) {
+            self.arena.items[obj].quantity = 2; // to force pluralization
+        }
+        if let Some(species) = body.filter(|_| kind != K::SLIME_MOLD) {
+            let species = self.species_index(MonsterSpeciesId(species as u16));
+            self.put_corpsenm(obj, species);
+        }
+        if at.is_adjacent(self.hero_coord()) && self.observes() {
+            self.observe_object(obj);
+        }
+        let name = self.simpleonames(obj);
+        let one = self.arena.items[obj].quantity == 1;
+        self.dealloc_obj(obj);
+        if one {
+            a(name)
+        } else {
+            name
+        }
     }
 
     /// C `Norep(line)`: the line, unless it is the one shown last.

@@ -127,9 +127,14 @@ fn replayed(name: &str) -> Replayed {
     for d in all.into_values() {
         let draws = draws_of(&t, d.event);
         let name_of = |n: usize| draws.get(n).map(caller);
-        // S1: the engine's hero sees only eight squares far
+        // S1: the engine's hero sees only eight squares far, but through a
+        // mimic that looks like a boulder; so one side takes a place and the
+        // other one goes on
+        let near = d.draws_agreed.saturating_sub(1)..=d.draws_agreed;
         let unseen = d.entered.iter().any(|s| s == "cansee")
-            && name_of(d.draws_agreed) == Some("makemon_rnd_goodpos");
+            && near
+                .into_iter()
+                .any(|n| name_of(n) == Some("makemon_rnd_goodpos"));
         let other = draws.iter().position(|x| OTHERS.contains(&caller(x)));
         // an object's number comes before its other draws
         let other = other.map(|n| {
@@ -146,7 +151,10 @@ fn replayed(name: &str) -> Replayed {
                 let by = name_of(n + usize::from(!held)).unwrap_or_default();
                 *out.until.entry(by.to_owned()).or_default() += 1;
             }
-            _ => out.wrong.push(format!("{name}: {d:?}")),
+            _ => out.wrong.push(format!(
+                "{name}: call {}, event {}, after {} draws: {:?}",
+                d.call, d.event, d.draws_agreed, d.diffs
+            )),
         }
     }
     out
@@ -162,7 +170,7 @@ fn every_species_is_made_as_c_makes_it() {
         r.wrong.is_empty(),
         "{} wrong: {:#?}",
         r.wrong.len(),
-        &r.wrong[..r.wrong.len().min(5)]
+        &r.wrong[..r.wrong.len().min(9)]
     );
 }
 
@@ -176,7 +184,35 @@ fn a_random_monster_comes_as_c_makes_it() {
         r.wrong.is_empty(),
         "{} wrong: {:#?}",
         r.wrong.len(),
-        &r.wrong[..r.wrong.len().min(5)]
+        &r.wrong[..r.wrong.len().min(9)]
+    );
+}
+
+// C: makemon.c set_mimic_sym, makemon
+#[test]
+fn a_mimic_comes_as_c_makes_it() {
+    let r = replayed("makemon-mimics");
+    println!("{} calls, {} whole, until {:?}", r.calls, r.whole, r.until);
+    assert!(r.calls > 0);
+    assert!(
+        r.wrong.is_empty(),
+        "{} wrong: {:#?}",
+        r.wrong.len(),
+        &r.wrong[..r.wrong.len().min(9)]
+    );
+}
+
+// C: makemon.c makemon, the saddle of a domestic animal
+#[test]
+fn a_pony_comes_as_c_makes_it() {
+    let r = replayed("makemon-ponies");
+    println!("{} calls, {} whole, until {:?}", r.calls, r.whole, r.until);
+    assert!(r.calls > 0);
+    assert!(
+        r.wrong.is_empty(),
+        "{} wrong: {:#?}",
+        r.wrong.len(),
+        &r.wrong[..r.wrong.len().min(9)]
     );
 }
 
