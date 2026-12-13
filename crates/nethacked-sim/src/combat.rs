@@ -329,6 +329,7 @@ impl SimulationWorld {
     ///    (`mhitu.c:1208`).
     ///
     /// The round stops when the defender dies (C: hero death ends the game; `mhitm.c:380` skips attacks once `DEADMONSTER(mdef)`).
+    #[allow(clippy::obfuscated_if_else)] // keeps the function as short as it was
     pub(crate) fn resolve_monster_attacks(
         &mut self,
         attacker_id: ActorId,
