@@ -7,7 +7,7 @@ mod walk;
 use nethacked_arena::ActorId;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::mgear::NEED_WEAPON;
-use nethacked_sim::oracle::Draw;
+use nethacked_sim::oracle::{replay_turns, DiffKind, Draw, Trace, TraceEvent, TurnDiff};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Coord, Tile};
 use walk::{at, drop_at, give, put_hero, room, spawn, HERO};
@@ -277,4 +277,148 @@ fn a_threat_in_view_stops_the_search() {
     w.arena.actors[gnome].is_peaceful = true;
     w.dochugw(gnome, false, &mut Vec::new());
     assert_eq!(w.occupation(), Some("searching"));
+}
+
+// ---- the traces ----
+
+/// The traces of monsters that walk, sleep and flee.
+fn turn_traces() -> Vec<String> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle/traces");
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .expect("the traces")
+        .filter_map(|e| {
+            let name = e.ok()?.file_name().to_string_lossy().into_owned();
+            let stem = name.strip_suffix(".trace")?.to_string();
+            ["walk-", "sleep-", "flee-"]
+                .iter()
+                .any(|p| stem.starts_with(p))
+                .then_some(stem)
+        })
+        .collect();
+    names.sort();
+    names
+}
+
+/// The C functions of lane `turn` (T1, T2): a difference that starts in one
+/// of them is this lane's.
+const OURS: [&str; 22] = [
+    "dochug",
+    "dochugw",
+    "distfleeck",
+    "disturb",
+    "monflee",
+    "m_calcdistress",
+    "mcalcmove",
+    "mon_regen",
+    "minliquid",
+    "minliquid_core",
+    "movemon",
+    "movemon_singlemon",
+    "m_respond",
+    "m_respond_shrieker",
+    "mind_blast",
+    "bee_eat_jelly",
+    "leppie_stash",
+    "split_mon",
+    "postmov",
+    "mdig_tunnel",
+    "maybe_spin_web",
+    "mb_trapped",
+];
+
+/// Who owns the first difference of a trace's turns: the card that ports
+/// C's side of it.
+fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
+    // the hero's own blow at what she cannot see, before any monster moved
+    if name == "walk-unseen-bump" || name == "walk-mimic" {
+        return Some("attack_checks, the hero walks into what she does not see (V3)");
+    }
+    if name == "walk-traps-known" || name == "walk-leprechaun" {
+        return Some("monset of the driver, which the replay does not apply (oracle)");
+    }
+    let text = d.text.as_str();
+    match d.kind {
+        DiffKind::Draw => {
+            let c_site = text.split("; C: ").nth(1)?.split(" at ").nth(1)?;
+            let function = c_site.split(' ').next()?;
+            if OURS.contains(&function) {
+                return None;
+            }
+            Some(match function {
+                "thrwmu" | "m_throw" | "hitmu" | "mattacku" | "gazemu" | "passive" => {
+                    "mattacku and the hero's blow (M5b)"
+                }
+                "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
+                "moveloop_core" if text.contains("makemon") => {
+                    "a level without random monsters, rndmongen (M6)"
+                }
+                "peacefuls_respond" => "the peacefuls that see a fight (V2)",
+                "corpse_chance" => "the corpse of a death (D1)",
+                _ => return None,
+            })
+        }
+        DiffKind::Message if text.contains("wakes up") || text.contains("under") => {
+            Some("wake_msg and hideunder (V2)")
+        }
+        DiffKind::Message if text.contains(" wields ") => Some("mon_wield_item of thrwmu (M5b)"),
+        DiffKind::Mon if text.contains("weapon_check") => Some("mon_wield_item of mattacku (M5b)"),
+        DiffKind::Mon if text.contains("meverseen") => Some("display_monster of the view (S1)"),
+        _ => None,
+    }
+}
+
+/// C's draws in `dochug`, `distfleeck` and `mcalcmove` before the command
+/// `upto` of the trace (all when `None`).
+fn our_draws(t: &Trace, upto: Option<usize>) -> usize {
+    let (mut command, mut draws, mut prefix) = (0, 0, false);
+    for e in &t.events {
+        match e {
+            TraceEvent::Cmd(c) => {
+                let answer = ["yn ", "pick ", "line ", "ext "]
+                    .iter()
+                    .any(|p| c.starts_with(p));
+                let key = c.strip_prefix("key ");
+                if !answer && !prefix {
+                    if upto == Some(command) {
+                        return draws;
+                    }
+                    command += 1;
+                }
+                prefix = key.is_some_and(|k| k == "m" || k == "F" || k.parse::<u32>().is_ok());
+            }
+            TraceEvent::Rng(d) => {
+                let f = d.site.split(' ').next().unwrap_or("");
+                draws += usize::from(matches!(f, "dochug" | "distfleeck" | "mcalcmove"));
+            }
+            _ => {}
+        }
+    }
+    draws
+}
+
+// C: allmain.c moveloop_core; mon.c movemon; monmove.c dochug, distfleeck
+#[test]
+fn the_turns_of_the_traces() {
+    let (mut agreed, mut draws, mut bad) = (0, 0, Vec::new());
+    for name in turn_traces() {
+        let t = nethacked_sim::oracle::load(&name);
+        let r = replay_turns(&t);
+        agreed += r.agreed;
+        let upto = r.difference.as_ref().map(|d| d.command);
+        draws += our_draws(&t, upto);
+        let Some(d) = &r.difference else {
+            println!("{name}: {} commands agree", r.agreed);
+            continue;
+        };
+        match owner(&name, d) {
+            Some(why) => println!("{name}: {} agree, then {why}", r.agreed),
+            None => bad.push(format!(
+                "{name}: command {}: {:?} {}",
+                d.command, d.kind, d.text
+            )),
+        }
+    }
+    println!("{agreed} commands agree, with {draws} draws of dochug, distfleeck and mcalcmove");
+    assert!(draws > 100);
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }

@@ -37,7 +37,7 @@ pub use monsters::{mon_diff, mon_fields, MonLine};
 pub use objects::SKIPPED_OBJ_FIELDS;
 pub use state::{Fields, StateLine};
 pub use tables::{load_table, SightRow, Table, TableGroup};
-pub use turns::{replay_turns, TurnReport};
+pub use turns::{replay_turns, TurnDiff, TurnReport};
 
 /// A parsed trace: `# key: value` header (the `end-` keys go to `end`, with
 /// the prefix removed) and the body in C's order.

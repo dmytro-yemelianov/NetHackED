@@ -98,3 +98,31 @@ fn what_runs_down_once_a_turn() {
     assert_eq!((m.mon.mfrozen, m.mon.mcanmove), (1, false));
     assert_eq!(m.mspec_used, 2);
 }
+
+/// A hundred newts around a hero who cannot die, for a hundred turns: the
+/// time of the round (the report of T2 gives it before and after).
+#[test]
+#[ignore = "a measure: cargo test --release --test round_tests -- --ignored --nocapture"]
+fn a_hundred_monsters_for_a_hundred_turns() {
+    let mut w = room();
+    let pid = w.player_id;
+    (w.arena.actors[pid].hp, w.arena.actors[pid].max_hp) = (1_000_000, 1_000_000);
+    let squares = (5..=30).flat_map(|x| (5..=15).map(move |y| at(x, y)));
+    let free: Vec<_> = squares.filter(|c| *c != w.hero_coord()).take(100).collect();
+    for c in free {
+        spawn(&mut w, M::NEWT, c);
+    }
+    let start = std::time::Instant::now();
+    for _ in 0..100 {
+        w.step_player_action(ActionAst::Wait);
+    }
+    let alive = w
+        .fmon()
+        .iter()
+        .filter(|id| !w.arena.actors[**id].is_dead)
+        .count();
+    println!(
+        "100 monsters, 100 turns: {:?}, {alive} alive",
+        start.elapsed()
+    );
+}

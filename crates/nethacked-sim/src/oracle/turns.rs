@@ -309,7 +309,9 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
                 break;
             }
             if s.group.is_empty() {
-                // the lines of the block so far are the world before the command
+                // the lines of the block so far are the world before the
+                // command: its new monsters are on the map now (T2)
+                s.exp.end_group();
                 s.actual.get_or_insert_with(|| s.exp.world.clone());
                 s.start_turn = s.turn();
                 s.touched = Touched::default();
