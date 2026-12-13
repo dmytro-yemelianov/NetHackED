@@ -128,10 +128,16 @@ fn count_stops_when_monster_appears() {
 fn death_during_count_ends_once() {
     let mut w = world();
     w.arena.actors[w.player_id].hp = 1;
+    // a jackal next to her whose bite lands: in C's turn a monster two
+    // squares away steps up first, and the count stops (monster_nearby)
+    // before it bites (T2)
+    w.arena.actors[w.player_id].ac = 30;
+    // not on the first move, which has "Do not pass Go." (end.c:1186)
+    w.scheduler.turn = 10;
     monster(
         &mut w,
-        MonsterSpeciesId::SOLDIER_ANT,
-        Coord::new_unchecked(12, 10),
+        MonsterSpeciesId::JACKAL,
+        Coord::new_unchecked(11, 10),
     );
     let mut s = AgentSession::new_with_world(w).unwrap();
     count(&mut s, "20");

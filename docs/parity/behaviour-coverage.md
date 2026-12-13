@@ -7,7 +7,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 
 | Category | Total | Referenced | % |
 |---|---|---|---|
-| Attack types (AT_*) | 17 | 16 | 94% |
+| Attack types (AT_*) | 17 | 17 | 100% |
 | Damage types (AD_*) | 47 | 44 | 93% |
 | Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 6 | 23% |
@@ -29,7 +29,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AT_ENGL` | `AttackType::Engulf` | 12 | ✅ |
 | `AT_EXPL` | `AttackType::Explode` | 5 | ✅ |
 | `AT_GAZE` | `AttackType::Gaze` | 5 | ✅ |
-| `AT_HUGS` | `AttackType::Hug` | 9 | ❌ |
+| `AT_HUGS` | `AttackType::Hug` | 9 | ✅ |
 | `AT_KICK` | `AttackType::Kick` | 18 | ✅ |
 | `AT_MAGC` | `AttackType::Magic` | 42 | ✅ |
 | `AT_NONE` | `AttackType::Passive` | 20 | ✅ |
