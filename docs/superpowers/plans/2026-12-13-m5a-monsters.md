@@ -469,6 +469,7 @@ F1 runs after the merges of gate 1. It ports nothing.
 - [ ] Take out every stub of X1 whose card is merged, and join what two lanes left open, the readers of a monster's armor class among them.
 - [ ] Fix the tests that fail only because the hero sees farther, a level has other monsters or a name changed. A trace replay or a test of a ported mechanic is never changed: report it.
 - [ ] Cross-lane tests: `items-pickup` replays whole, `makemon-all` and `makemon-random` except the calls that enter D2; a monster made with a pack wears and wields it; a mimic is drawn as its disguise; a monster picks up through `can_carry`; armor lowers the hero's chance to hit.
+- [ ] `mintrap` takes C's `mintrapflags` (trap.c:3733), and its callers pass none (GR4-14).
 - [ ] If more than 60 test files need a change, stop and report.
 
 **Gate 1:** merge, regenerate, F1, goldens, `check-all.sh`, rows, push, CI, tag, review. Then the cards of wave 2 are written in full against the merged code.
@@ -485,6 +486,8 @@ Only the function lists are fixed here. The full cards are written at the gate b
 
 Doors opened, unlocked, broken and flowed under, with their lines and noises; digging; webs; what a step leaves behind.
 
+From the review of gate 0: `postmov` takes both bits of `seenflgs`, seen and sensed (monmove.c:1757); only a seen monster gives the line of `vamp_shift` (GR4-12). The meat functions return C's 0, 1 or 2, and only 2 ends the move.
+
 ### Task T2: The turn (Opus, lane `turn`, after T1)
 
 **Ports** `dochug`, `dochugw`, `m_arrival`, `disturb`, `distfleeck`, `monflee`, `release_hero`, `bee_eat_jelly`, `gelcube_digests`, `mind_blast`, `leppie_stash`, `mon_yells`, `watch_on_duty`, `mon_regen`, `find_pmmonst`, `msg_mon_movement`, `mcalcdistress`, `m_calcdistress`, `movemon`, `movemon_singlemon`, `mcalcmove`, `minliquid`, `minliquid_core`, `m_respond`, `m_respond_shrieker`, `m_respond_medusa`, `unstuck`, `set_ustuck`, `split_mon`, `domove_swap_with_pet`.
@@ -497,9 +500,13 @@ Deletes the old turn of `crates/nethacked-sim/src/monster_turn.rs` in the commit
 
 **Ports** `mondead`, `m_detach`, `mondied`, `mongone`, `monkilled`, `xkilled`, `killed`, `corpse_chance`, `mon_leaving_level`, `relmon`, `dmonsfree`, `lifesaved_monster`, `mlifesaver`, `set_mon_min_mhpmax`, `undead_to_corpse`, `healmon`, `dead_species`, `relobj`, `mdrop_obj`, `mdrop_special_objs`, `thiefdead`.
 
+From the review of gate 0: the traits saved with a corpse lose `MON_DETACH` (mkobj.c:2192), with a test of a monster that died, was saved and came back (GR4-11).
+
 ### Task D2: Growth and shape (Opus, lane `death`, after D1)
 
 **Ports** `grow_up`, `little_to_big`, `big_to_little`, `set_mon_data`, `newcham`, `select_newcham_form`, `decide_to_shapeshift`, `pickvampshape`, `pick_animal`, `mgender_from_permonst`, `accept_newcham_form`, `isspecmon`, `validspecmon`, `validvamp`, `valid_vampshiftform`, `pm_to_cham`, `rescham`, `restartcham`, `m_restartcham`, `restore_cham`, `normal_shape`, `mon_animal_list`, `vamprises`, `mon_break_armor`.
+
+From the review of gate 0: `grow_up` returns the species, or none when the monster died of it (makemon.c:2051, GR4-10).
 
 ### Task P1: Pets: made, tamed, abused (Opus, lane `pets`)
 
@@ -514,6 +521,8 @@ Also, of `domonnoise` (sounds.c), its head, its tail and the sounds of animals; 
 ### Task V1: Other levels and other places (Opus, lane `travel`)
 
 **Ports** `keepdogs`, `losedogs`, `mon_arrive`, `mon_leave`, `keep_mon_accessible`, `migrate_to_level`, `discard_migrations`, `mon_catchup_elapsed_time`, `set_mon_lastmove`, `update_mlstmv`, `m_into_limbo`, `migrate_mon`, `mnexto`, `maybe_mnexto`, `mnearto`, `ok_to_obliterate`, `deal_with_overcrowding`, `rloc`, `rloc_to`, `rloc_to_core`, `rloc_to_flag`, `rloc_pos_ok`, `tele_restrict`, `control_mon_tele`, `levl_follower`.
+
+From the review of gate 0: a steed that comes along stands first in `fmon()`, before the monsters of the level (dog.c:431, GR4-7), with a test down and up again. `MigratingMon` names its fields after C: `mux`, `muy` the level it goes to, `mtrack[2]` the one it left, `mtrack[1]` the square, `mtrack[0]` the code and flags (dog.c:917, GR4-15).
 
 ### Task V2: Waking and hiding (Opus, lane `travel`, after V1)
 
