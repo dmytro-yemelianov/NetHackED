@@ -97,6 +97,7 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 3 | Wiring | `agent` | A2 | – | Sonnet | after A1's commit |
 | 3 | Frontends | `terminal`, `browser` | T3 · B1 | – | Sonnet | after A2's commit |
 | 3 | Cleanup | `sim` | Z1 | – | Sonnet | after P3's commit |
+| 3 | Versions | `tools` | U1 | – | Sonnet | after gate 2 |
 
 F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gate.
 
@@ -699,6 +700,17 @@ Walking into a mimic or an unseen monster, the mark it leaves on the map, and fi
 - **A2** (Sonnet, lane `agent`): `#name` and `C` in every interface, the pet as an argument of a new game, `stage` for a sleeping, tame, hidden, disguised, armed or fleeing monster; the status line that gives way in Ukrainian (finding F90).
 - **T3** (Sonnet, `crates/nethacked-tui`) and **B1** (Sonnet, `web/play`, `crates/nethacked-wasm`): tame, remembered and disguised monsters on the map, the pet's choice, the headless smoke test.
 - **Z1** (Sonnet, lane `sim`): every `(M5)` mark answered (done, M5b, M5c, M6, M7; the hatching of eggs is M7; in `hero_turn` the sounds of a level M5c and M6, lycanthropy M5b, polymorph M7); leashes re-labelled M7; hand-written species tests (`has_flag`, glyph comparisons) replaced by X0's predicates; `fov.rs` and the old spawn helpers gone if nothing calls them.
+
+### Task U1: A new version of NetHack (Sonnet, lane `tools`)
+
+The owner asked for it on 2026-12-13: when NetHack releases a new version, the work to follow it should come as a list, not as a search. The port keeps C 5.0.0's behaviour until the owner decides to move; this card only makes the move cheap.
+
+- [ ] **One place names the C version.** About twenty scripts name `NetHack-5.0.0` or `data/nethack-5.0` (`c_logic.py`, `c_tables.py`, `gen_rust.py`, `gen_mondata.py`, `engine_map.py`, `call_clusters.py`, `brief.py`, `sheet_skeleton.py`, `check-plan-refs.py`, `find-data-copies.py`, `behaviour-coverage.py`, the oracle's `build.sh`, `mkpatch.sh`, `coverage.py`, `coverage.sh`, `record.py`, `check-lane.py`, `regen-generated.sh`). They take it from one module (the C tree from `$NETHACK_SRC`, else the default; the data folder from the version in the tree's `include/patchlevel.h`). Nothing else changes: on today's tree every generated file is the same bytes.
+- [ ] **`scripts/plan/upstream_diff.py <old C tree> <new C tree>`.** It diffs `src/` and `include/`, maps each changed hunk to the functions of the logic index (line ranges in each tree, so renamed and moved functions are matched by name), and prints a work list in Markdown, grouped by the cards of the plans that ported each function: the C functions changed, added and removed; for each the Rust files that cite it (`rust_src`), its tests (`rust_test`), the oracle traces that reach it (`tests/oracle/coverage.tsv`), the parity rows whose evidence names those files; the changed texts (a diff of `logic-messages.tsv` made from each tree); the changed data (each generator run on both trees, the tables compared); the macros of `include/` whose values changed, with the functions that use them. It never edits the repository.
+- [ ] **The kit says where its patch stops.** `scripts/oracle/build.sh` on a new tree names each hunk of `rnglog.patch` that does not apply, with its C function, instead of failing as a whole.
+- [ ] Tests (in `scripts/tests/`): on a copy of `NetHack-5.0.0` with one planted change (the fix of NetHack#1787 in `mpickstuff`: `distant_name(otmp3, doname)`), `upstream_diff.py` lists `mpickstuff`, `crates/nethacked-sim/src/mgear/pickup.rs`, the test `mpickup_tests`, the traces that reach the line, and the changed text; on two equal trees it prints nothing to do. A copy where a function moves inside its file lists no change for it.
+- [ ] `docs/workflow.md` gains a short section *A new version of NetHack*: the steps (new tree, `upstream_diff.py`, the kit, the generators, a wave of repair cards from the list, the traces recorded again, goldens with the version as their cause) and the owner's rule that the port moves to a new version only by the owner's decision, in one release.
+- [ ] Report: the list for the commits of NetHack's `NetHack-5.0` branch since 5.0.0 that touch `src/` (read-only from GitHub, `gh api`), as a measure of what a 5.0.1 would cost: changed functions in ported areas, by milestone.
 
 ### Task Cw: Gate chore (Haiku, main checkout, at each gate)
 
