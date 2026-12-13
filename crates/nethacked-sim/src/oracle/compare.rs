@@ -262,9 +262,7 @@ fn changes(got: &SimulationWorld, exp: &SimulationWorld, t: &Touched) -> Changes
     ch.hero |= hero_fields(got) != hero_fields(exp);
     for (k, v) in got.births.iter().chain(exp.births.iter()) {
         let _ = v;
-        if got.births.get(k) != exp.births.get(k)
-            || got.ending.died.get(k) != exp.ending.died.get(k)
-        {
+        if born_and_died(got, *k) != born_and_died(exp, *k) {
             ch.vitals.insert(k.0 as i64);
         }
     }
@@ -283,6 +281,12 @@ fn changes(got: &SimulationWorld, exp: &SimulationWorld, t: &Touched) -> Changes
         );
     }
     ch
+}
+
+/// C `mvitals[].born` and `died`: none is 0.
+fn born_and_died(w: &SimulationWorld, m: nethacked_data::MonsterSpeciesId) -> (u8, u8) {
+    let count = |n: Option<&u8>| n.copied().unwrap_or(0);
+    (count(w.births.get(&m)), count(w.ending.died.get(&m)))
 }
 
 fn fmt(f: &Fields, k: &str) -> String {
@@ -350,16 +354,8 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
     for s in &ch.vitals {
         let key = nethacked_data::MonsterSpeciesId(*s as u16);
         let (e, g) = (
-            (
-                l.world.births.get(&key),
-                l.world.ending.died.get(&key),
-                vflags(&l.world, key),
-            ),
-            (
-                got.births.get(&key),
-                got.ending.died.get(&key),
-                vflags(got, key),
-            ),
+            (born_and_died(&l.world, key), vflags(&l.world, key)),
+            (born_and_died(got, key), vflags(got, key)),
         );
         if e != g {
             out.push(diff(
