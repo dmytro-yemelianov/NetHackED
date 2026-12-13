@@ -599,3 +599,45 @@ fn the_draws_of_a_setup_command_are_not_the_next_commands() {
     assert!(!text.contains("leak_marker"), "{text}");
     assert!(!text.contains("leaked message"), "{text}");
 }
+
+// An object Rust takes away or makes without an id is a difference.
+
+#[test]
+fn a_floor_object_moved_to_limbo_is_a_difference() {
+    use nethacked_arena::ItemLocation;
+    let t = oracle::load("flee-elbereth");
+    let mut mutated = 0;
+    let r = replay_calls(&t, "onscary", |w, a| {
+        let floor: Vec<_> = (w.arena.items.iter())
+            .filter(|(_, i)| matches!(i.location, ItemLocation::Floor(_)))
+            .map(|(id, _)| id)
+            .collect();
+        mutated += usize::from(!floor.is_empty());
+        for id in floor {
+            w.arena.items[id].location = ItemLocation::Limbo;
+        }
+        stub_call("onscary")(w, a)
+    });
+    assert!(mutated > 0, "the trace has floor objects");
+    assert!(r.calls - r.agreed >= mutated, "{}", r.summary());
+}
+
+#[test]
+fn an_object_made_without_an_id_is_a_difference_on_the_floor_and_in_a_pack() {
+    use nethacked_arena::ItemLocation;
+    for in_pack in [false, true] {
+        let t = oracle::load("flee-elbereth");
+        let r = replay_calls(&t, "onscary", |w, a| {
+            let model = w.arena.items.iter().next().map(|(_, i)| i.clone());
+            let mut rec = model.expect("an object in the world");
+            rec.obj.o_id = 0;
+            rec.location = match (in_pack, a.mon) {
+                (true, Some(m)) => ItemLocation::CarriedBy(m),
+                _ => ItemLocation::Floor(w.hero_coord()),
+            };
+            w.arena.spawn_item(rec);
+            stub_call("onscary")(w, a)
+        });
+        assert_eq!(r.agreed, 0, "pack {in_pack}: {}", r.summary());
+    }
+}
