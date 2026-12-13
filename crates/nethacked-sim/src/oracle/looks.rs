@@ -11,7 +11,8 @@ use nethacked_data::ObjIdx;
 
 impl Loader {
     /// A `level looks` line: every kind has its own look again, then the
-    /// listed kinds take theirs. Kinds the engine does not have are an error.
+    /// listed kinds take theirs. The numbers are C's `otyp`; one the engine does not
+    /// have is an error.
     pub(super) fn level_looks(&mut self, line: &StateLine) {
         let pairs: Vec<(u16, u16)> = line.words[1..]
             .iter()
@@ -31,16 +32,15 @@ impl Loader {
 }
 
 fn apply_looks(w: &mut SimulationWorld, pairs: &[(u16, u16)]) {
-    let all: Vec<ObjIdx> = ObjIdx::all().collect();
-    for idx in &all {
-        w.set_oc_descr_idx_at(*idx, *idx);
+    for idx in ObjIdx::all() {
+        w.set_oc_descr_idx_at(idx, idx);
     }
-    for (kind, descr) in pairs {
-        assert!(
-            all.iter().any(|i| i.0 == *kind) && all.iter().any(|i| i.0 == *descr),
-            "level looks {kind}:{descr}: no such kind"
-        );
-        w.set_oc_descr_idx_at(ObjIdx(*kind), ObjIdx(*descr));
+    // C's numbers (`otyp`) are the engine's object index plus 18
+    let kind = |c: u16| {
+        ObjIdx::from_c_otyp(c).unwrap_or_else(|| panic!("level looks: {c} is not an object"))
+    };
+    for (kind_c, descr_c) in pairs {
+        w.set_oc_descr_idx_at(kind(*kind_c), kind(*descr_c));
     }
 }
 
@@ -50,7 +50,7 @@ pub(super) fn looks_line(w: &SimulationWorld) -> String {
     for idx in ObjIdx::all() {
         let d = w.oc_descr_idx_at(idx);
         if d != idx {
-            out += &format!(" {}:{}", idx.0, d.0);
+            out += &format!(" {}:{}", idx.c_otyp(), d.c_otyp());
         }
     }
     out

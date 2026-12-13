@@ -28,7 +28,8 @@ DRVFLAGS=
 CCARG=
 if [ -n "${ORACLE_COVERAGE:-}" ]; then
     COVFLAGS="-fprofile-instr-generate -fcoverage-mapping"
-    DRVFLAGS=-DORACLE_COVERAGE
+    # count the whole process, as before O6, with ORACLE_COVERAGE_WHOLE=1 (to compare tables)
+    [ -n "${ORACLE_COVERAGE_WHOLE:-}" ] || DRVFLAGS=-DORACLE_COVERAGE
     CCARG="CC=cc $COVFLAGS"
 fi
 

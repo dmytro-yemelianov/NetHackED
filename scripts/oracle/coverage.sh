@@ -43,5 +43,5 @@ done
 
 "$TOOLS/llvm-profdata" merge -sparse "$COV"/prof/*.profraw -o "$COV/all.profdata"
 "$TOOLS/llvm-cov" export -format=lcov -instr-profile="$COV/all.profdata" "$COV/driver" > "$COV/all.lcov"
-python3 "$KIT/coverage.py" "$COV/all.lcov" "$ROOT/tests/oracle/coverage.tsv"
+python3 "$KIT/coverage.py" "$COV/all.lcov" "${COVERAGE_TSV:-$ROOT/tests/oracle/coverage.tsv}"
 echo "coverage.sh: $n scenarios"

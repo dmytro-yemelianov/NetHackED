@@ -79,9 +79,8 @@ def ranges(nums):
     return ",".join(out)
 
 
-def main():
-    lcov, out = sys.argv[1], sys.argv[2]
-    cs = cards()
+def real_counts_of(lcov, cache={}):
+    """{file name: {line of the real tree: count}} from an lcov file of the patched copy."""
     files = parse_lcov(lcov)
     real_counts = {}   # file name -> {real line: count}
     for sf, counts in files.items():
@@ -93,11 +92,20 @@ def main():
         rp = REAL / "src" / rel
         if src is None or not rp.exists() or "/nh/src/" not in sf:
             continue
-        m = line_map(src, rp)
+        if sf not in cache:
+            cache[sf] = line_map(src, rp)
+        m = cache[sf]
         rc = real_counts.setdefault(rel, {})
         for n, c in counts.items():
             if n in m:
                 rc[m[n]] = rc.get(m[n], 0) + c
+    return real_counts
+
+
+def main():
+    lcov, out = sys.argv[1], sys.argv[2]
+    cs = cards()
+    real_counts = real_counts_of(lcov)
     rows = ["card\tfunction\tfile\tlines\treached\tnot_reached"]
     for card, recs in cs:
         for f in recs:

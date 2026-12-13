@@ -158,16 +158,36 @@ fn mon_wield_item_replays_over_items_wield() {
     report("mon_wield_item", "items-wield");
 }
 
-#[test]
-fn mpickstuff_replays_over_items_meat_corpse() {
-    let r = report("mpickstuff", "items-meat-corpse");
-    assert_eq!(r.agreed, r.calls, "{}", r.summary());
+/// How many calls of `function` in the trace C answered with something but 0:
+/// the stub (it returns 0) differs exactly there.
+fn nonzero_returns(trace: &str, function: &str) -> usize {
+    oracle::load(trace)
+        .events
+        .iter()
+        .filter(|e| {
+            matches!(e, TraceEvent::State { tag, text } if tag == "ret"
+            && text.strip_prefix(function).is_some_and(|v| v.trim() != "0"))
+        })
+        .count()
 }
 
 #[test]
-fn onscary_replays_over_flee_elbereth_and_agrees() {
+fn mpickstuff_replays_over_items_meat_corpse() {
+    let r = report("mpickstuff", "items-meat-corpse");
+    assert_eq!(
+        r.calls - r.agreed,
+        nonzero_returns("items-meat-corpse", "mpickstuff"),
+        "{}",
+        r.summary()
+    );
+}
+
+#[test]
+fn onscary_replays_over_flee_elbereth_and_differs_where_the_engraving_scares() {
     let r = report("onscary", "flee-elbereth");
-    assert_eq!(r.agreed, r.calls, "{}", r.summary());
+    let scared = nonzero_returns("flee-elbereth", "onscary");
+    assert!(scared > 0, "the engraving scares");
+    assert_eq!(r.calls - r.agreed, scared, "{}", r.summary());
 }
 
 #[test]
@@ -185,26 +205,34 @@ fn mon_arrive_replays_over_pet_stairs() {
     report("mon_arrive", "pet-stairs");
 }
 
-/// The trace of `flee-elbereth` with `edit` applied inside its first `onscary`
-/// call, where the stub of `onscary` agrees; what the report says then.
+/// The trace of `walk-room` (no monster is scared there, so the stub of `onscary`
+/// agrees everywhere) with `edit` applied inside its first `onscary` call; what the
+/// report says then.
 fn planted(edit: impl Fn(&mut Vec<TraceEvent>, usize, usize)) -> CallReport {
     planted_after("", edit)
 }
 
 /// As `planted`, in the first call after the first event whose text starts with `after`.
 fn planted_after(after: &str, edit: impl Fn(&mut Vec<TraceEvent>, usize, usize)) -> CallReport {
-    let mut t = oracle::load("flee-elbereth");
+    let mut t = oracle::load("walk-room");
     let from = t
         .events
         .iter()
         .position(|e| matches!(e, TraceEvent::State { text, .. } if text.starts_with(after)))
         .expect("an event to start from");
+    let ret_of = |t: &Trace, call: usize| {
+        (call..)
+            .find(|&i| matches!(&t.events[i], TraceEvent::State { tag, .. } if tag == "ret"))
+            .unwrap()
+    };
+    // a call C answered 0, as the stub does: the planted difference is the only one
     let call = (from..t.events.len())
-        .find(|&i| matches!(&t.events[i], TraceEvent::State { tag, text } if tag == "call" && text.starts_with("onscary ")))
+        .find(|&i| {
+            matches!(&t.events[i], TraceEvent::State { tag, text } if tag == "call" && text.starts_with("onscary "))
+                && matches!(&t.events[ret_of(&t, i)], TraceEvent::State { text, .. } if text == "onscary 0")
+        })
         .expect("a call");
-    let ret = (call..)
-        .find(|&i| matches!(&t.events[i], TraceEvent::State { tag, .. } if tag == "ret"))
-        .unwrap();
+    let ret = ret_of(&t, call);
     edit(&mut t.events, call, ret);
     replay_calls(&t, "onscary", stub_call("onscary"))
 }
@@ -247,7 +275,8 @@ fn a_planted_message_is_found() {
 
 #[test]
 fn a_planted_monster_field_is_found() {
-    let r = planted(|ev, call, _| ev.insert(call + 1, line("mon 61 mhp=99")));
+    let id = first_mons(&oracle::load("walk-room"))[0].m_id;
+    let r = planted(|ev, call, _| ev.insert(call + 1, line(&format!("mon {id} mhp=99"))));
     assert_eq!(kinds(&r), BTreeSet::from([DiffKind::Mon]));
 }
 
@@ -259,9 +288,24 @@ fn a_planted_square_is_found() {
 
 #[test]
 fn a_planted_object_is_found() {
-    // object 62 on the pile of square 18,5 gets another enchantment
-    let pile = r#"sq 18 5 pile=[{"o_id":62,"otyp":265,"quan":1,"spe":7,"corpsenm":73,"owt":1000,"known":1,"age":3,"timed":1},{"o_id":57,"otyp":36,"quan":1,"spe":2,"corpsenm":-1,"owt":10,"age":1},{"o_id":59,"otyp":309,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]"#;
-    let r = planted_after("18 5 pile", |ev, call, _| ev.insert(call + 1, line(pile)));
+    // the first pile the trace has gets another enchantment
+    let t = oracle::load("walk-room");
+    let text = t
+        .events
+        .iter()
+        .find_map(|e| match e {
+            TraceEvent::State { tag, text } if tag == "sq" && text.contains("pile=[{") => {
+                Some(text.clone())
+            }
+            _ => None,
+        })
+        .expect("a square with a pile");
+    let after = format!("{} pile", text.split(" pile").next().unwrap());
+    let at = text.find("\"spe\":").unwrap() + 6;
+    let end = at + text[at..].find([',', '}']).unwrap();
+    let spe: i64 = text[at..end].parse().unwrap();
+    let pile = format!("sq {}{}{}", &text[..at], spe + 5, &text[end..]);
+    let r = planted_after(&after, |ev, call, _| ev.insert(call + 1, line(&pile)));
     assert!(kinds(&r).contains(&DiffKind::Object), "{}", r.summary());
 }
 
@@ -486,14 +530,27 @@ fn a_monster_on_no_level_waits_in_migrating_mons_with_its_pack() {
 #[test]
 fn an_artifact_keeps_its_number() {
     let t = oracle::load("makemon-all");
+    // the first artifact any line of the trace names
+    let number = t
+        .events
+        .iter()
+        .find_map(|e| match e {
+            TraceEvent::State { text, .. } => text.split("\"oartifact\":").nth(1).map(|r| {
+                r.chars()
+                    .take_while(char::is_ascii_digit)
+                    .collect::<String>()
+            }),
+            _ => None,
+        })
+        .expect("the trace has an artifact");
     let mut l = oracle::Loader::new(&t);
     for e in &t.events {
         l.apply_event(e);
     }
     let block = block_of(&l.world).join("\n");
     assert!(
-        block.contains("\"oartifact\":20"),
-        "Sunsword is artifact 20"
+        block.contains(&format!("\"oartifact\":{number}")),
+        "artifact {number} is kept"
     );
 }
 
@@ -501,32 +558,42 @@ fn an_artifact_keeps_its_number() {
 
 #[test]
 fn a_pack_line_without_mw_keeps_the_weapon_in_the_monsters_hand() {
-    let t = oracle::load("items-wear-mithril");
-    let mut l = oracle::Loader::new(&t);
-    let hand = |l: &oracle::Loader| {
-        let id = l.actor(65)?;
-        let w = l.world.arena.actors[id].mon.mw?;
-        Some(l.world.arena.items[w].obj.o_id)
-    };
+    // in every trace that has such a line, for any monster
     let mut checked = 0;
-    for e in &t.events {
-        let before = hand(&l);
-        l.apply_event(e);
-        let TraceEvent::State { tag, text } = e else {
-            continue;
+    for name in [
+        "items-wear-mithril",
+        "items-wield-throw",
+        "items-search",
+        "items-wear-magic",
+        "walk-ranged",
+        "walk-boulder",
+        "makemon-all",
+    ] {
+        let t = oracle::load(name);
+        let mut l = oracle::Loader::new(&t);
+        let hand = |l: &oracle::Loader, m: u32| {
+            let id = l.actor(m)?;
+            let w = l.world.arena.actors[id].mon.mw?;
+            Some(l.world.arena.items[w].obj.o_id)
         };
-        if tag == "mon"
-            && text.starts_with("65 ")
-            && text.contains("minvent=")
-            && !text.contains("mw=")
-        {
-            if let Some(o_id) = before {
-                assert_eq!(hand(&l), Some(o_id), "{text}");
+        for e in &t.events {
+            let m = match e {
+                TraceEvent::State { tag, text }
+                    if tag == "mon" && text.contains("minvent=") && !text.contains("mw=") =>
+                {
+                    text.split(' ').next().and_then(|w| w.parse::<u32>().ok())
+                }
+                _ => None,
+            };
+            let before = m.and_then(|m| hand(&l, m));
+            l.apply_event(e);
+            if let (Some(m), Some(o_id)) = (m, before) {
+                assert_eq!(hand(&l, m), Some(o_id), "{name}: {e:?}");
                 checked += 1;
             }
         }
     }
-    assert!(checked > 0, "the trace has such a line");
+    assert!(checked > 0, "a trace has such a line");
 }
 
 #[test]
@@ -544,7 +611,19 @@ fn a_hero_pack_line_leaves_the_slots_on_the_items_of_the_new_pack() {
                 .worn()
                 .slot(WornMask::W_WEP)
                 .expect("the wielded weapon");
-            assert_eq!(l.world.arena.items[sword].obj.o_id, 51);
+            // the wielded item of the pack the line gave (owornmask has W_WEP)
+            let TraceEvent::State { text, .. } = e else {
+                unreachable!()
+            };
+            let pack = text.split("pack=").nth(1).unwrap();
+            let wep = format!("\"owornmask\":{}", WornMask::W_WEP.bits());
+            let item = pack
+                .split("{\"o_id\":")
+                .skip(1)
+                .find(|i| i.contains(&wep))
+                .expect("a wielded item");
+            let o_id: u32 = item.split(',').next().unwrap().parse().unwrap();
+            assert_eq!(l.world.arena.items[sword].obj.o_id, o_id);
             let carried = l.world.arena.items_carried_by(l.world.player_id);
             assert!(
                 carried.contains(&sword),
@@ -560,6 +639,8 @@ fn a_hero_pack_line_leaves_the_slots_on_the_items_of_the_new_pack() {
 fn level_looks_gives_the_descriptions_of_the_trace() {
     use nethacked_data::ObjIdx;
     let mut t = oracle::load("flee-elbereth");
+    // the trace's own looks go; the planted ones take their place
+    t.events.retain(|e| !matches!(e, TraceEvent::State { tag, text } if tag == "level" && text.starts_with("looks")));
     let begin = t
         .events
         .iter()
@@ -570,7 +651,7 @@ fn level_looks_gives_the_descriptions_of_the_trace() {
         line("level looks 97:99 99:97 146:148 148:149 149:146"),
     );
     let w = world_from_trace(&t);
-    let d = |i: u16| w.oc_descr_idx_at(ObjIdx(i)).0;
+    let d = |i: u16| w.oc_descr_idx_at(ObjIdx::from_c_otyp(i).unwrap()).c_otyp();
     assert_eq!(
         [d(97), d(99), d(146), d(148), d(149)],
         [99, 97, 148, 149, 146]
