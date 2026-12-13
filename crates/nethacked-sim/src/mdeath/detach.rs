@@ -17,6 +17,7 @@ const MON_ENDGAME_FREE: i64 = 0x20;
 impl SimulationWorld {
     /// C `mon_leaving_level(mon)`: `mon` leaves the map, by migration or by
     /// death. It keeps its square in `coord`, as C keeps `mx`, `my`.
+    /// The caller decides whether the monster is dead (m_detach) or migrating (relmon).
     // C: mon.c mon_leaving_level
     pub fn mon_leaving_level(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let at = self.arena.actors[mon].coord;
@@ -26,7 +27,6 @@ impl SimulationWorld {
         self.unstuck(mon, events); // mon is not swallowing or holding you
         if onmap {
             // C remove_monster; not modelled: a long worm's tail (M5b)
-            self.arena.actors[mon].is_dead = true;
             self.arena.actors[mon].mon.mundetected = false; // for migration
                                                             // unhide mimic in case its shape has been blocking line of sight
             let ap = self.arena.actors[mon].mon.m_ap_type;
