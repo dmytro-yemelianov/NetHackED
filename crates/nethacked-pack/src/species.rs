@@ -86,7 +86,7 @@ pub fn color_from_name(name: &str) -> Option<u8> {
     COLOR_NAMES.iter().position(|n| *n == name).map(|i| i as u8)
 }
 
-const RACES: [(&str, RaceId); 5] = [
+const RACE_FLAGS: [(&str, RaceId); 5] = [
     ("human", RaceId::Human),
     ("elf", RaceId::Elf),
     ("dwarf", RaceId::Dwarf),
@@ -238,7 +238,7 @@ fn reconcile_race(
     let flags_given = patch.flags.is_some();
     match patch.m2_race {
         Some(race) => {
-            for (name, r) in RACES {
+            for (name, r) in RACE_FLAGS {
                 let on = Some(r) == race;
                 // `is_human` and `m2_race` both write the flag `human`
                 if name == "human" && patch.is_human.is_some_and(|h| h != on) {
@@ -263,7 +263,7 @@ fn reconcile_race(
             def.is_human = has(flags, "human");
         }
         None => {
-            def.m2_race = RACES
+            def.m2_race = RACE_FLAGS
                 .iter()
                 .find(|(name, _)| has(flags, name))
                 .map(|(_, r)| *r);
