@@ -1,0 +1,12 @@
+; walk-shrieker: a shrieker in the room shrieks while the hero waits; the shriek wakes sleepers (m_respond, m_respond_shrieker, aggravate, wake_nearto)
+@want ^msg The shrieker shrieks\.
+@turns
+@calls m_move
+@cap 800
+@timeout 60
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

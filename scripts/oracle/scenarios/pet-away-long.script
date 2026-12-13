@@ -1,0 +1,19 @@
+; pet-away-long: the hero goes down the stairs while her tame gnome is far away, waits 400 turns, and comes back up: the gnome stayed on the level
+; and is found again (mon_catchup_elapsed_time with a long time, losedogs, tame monsters that grew wild)
+@want \A(?=.*^msg You descend the stairs\.)(?=.*^msg You climb up the stairs\.)(?=.*^call dog_move )
+@pet none
+@turns
+@calls mon_arrive dog_move
+@cap 3000
+@timeout 200
+setup
+probe
+log on
+monset gnome tame 1
+key l
+key >
+repeat 400 keys s
+key <
+repeat 10 keys ms
+log off
+probe

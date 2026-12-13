@@ -48,6 +48,7 @@ void shim_graphics_set_callback(shim_cb cb);
 extern int rnglog_enabled;
 void rnglog_note(const char *);
 void oracle_log_on(void);
+void oracle_vision_refresh(void);
 void oracle_table(const char *);
 void oracle_mkmon(int, int, int, unsigned long);
 void oracle_makedog(void);
@@ -122,6 +123,7 @@ static const char *next_item(void) {
     while (pos < nitems) {
         const char *it = items[pos];
         if (!strcmp(it, "log on")) {
+            oracle_vision_refresh(); /* O6: a new view before the first line */
             rnglog_enabled = 1;
 #ifdef ORACLE_COVERAGE
             __llvm_profile_reset_counters();

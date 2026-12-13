@@ -463,6 +463,21 @@
 +}
 +#endif
  /*track.c*/
+--- a/src/u_init.c
++++ b/src/u_init.c
+@@ -1006,7 +1006,11 @@
+     u.ualignbase[A_CURRENT] = u.ualignbase[A_ORIGINAL] = u.ualign.type =
+         aligns[flags.initalign].value;
+ 
+-#if defined(BSD) && !defined(POSIX_TYPES)
++#ifdef RNGLOG
++    /* oracle kit (O6): the birthday is the fixed clock of the kit; shopkeeper
++       names and sexes, T-shirt texts and the like are made from it */
++    ubirthday = getnow();
++#elif defined(BSD) && !defined(POSIX_TYPES)
+     (void) time((long *) &ubirthday);
+ #else
+     (void) time(&ubirthday);
 --- a/src/weapon.c
 +++ b/src/weapon.c
 @@ -798,7 +798,7 @@

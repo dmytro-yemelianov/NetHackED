@@ -780,6 +780,18 @@ oracle_changed(void)
     orc_diff(0);
 }
 
+/* O6: before the log is switched on, C's view is made from the map as it is
+   now. A scene that changes terrain after finalize_level (des.terrain) asks
+   for no new view, so C would go on seeing through a new wall. */
+void
+oracle_vision_refresh(void)
+{
+    if (program_state.in_moveloop && u.ux) {
+        gv.vision_full_recalc = 1;
+        vision_recalc(0);
+    }
+}
+
 /* the log was switched on: the first block, unless a block was written */
 void
 oracle_log_on(void)
@@ -1449,6 +1461,10 @@ oracle_monset(const char *args)
             m->mpeaceful = (unsigned) v;
         else if (!strcmp(f, "traps"))
             m->mtrapseen = (unsigned long) v;
+        else if (!strcmp(f, "flee")) { /* O6: flees for v turns (0: until it stops by itself) */
+            m->mflee = 1;
+            m->mfleetim = (unsigned) v;
+        }
     }
 }
 

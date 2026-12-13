@@ -104,6 +104,8 @@ def expand_line(name, line):
         return ["key #", "ext wizloadlua", f"line {name}.lua"]
     if line.startswith("run "):
         return ["key #", "ext wizloadlua", f"line {line[4:].strip()}.lua"]
+    if line == "line":  # an empty answer to a getlin prompt
+        return ["line "]
     if line == "probe":
         return ["mark probe", "key #", "ext wizloadlua", "line probe.lua",
                 "key ^X", "mark probe-end"]

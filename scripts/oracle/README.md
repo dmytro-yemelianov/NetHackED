@@ -85,6 +85,16 @@ C tree twice (`cp -R NetHack-5.0.0/ a; cp -R a b`, remove the link
 
 ## The same game twice (O6)
 
+Found late, two more sources of difference: `ubirthday` of C (`u_init.c`,
+`time(&ubirthday)`) makes shopkeeper names and sexes and T-shirt texts, so a
+trace with a shop on a later level changed with the hour of the recording;
+the kit sets it to the fixed clock (`getnow`). And before `log on` the driver
+asks C for a full recalculation of the view (`oracle_vision_refresh`: a scene
+that changes terrain after `finalize_level` with `des.terrain` asks for none,
+so C could go on seeing through a new wall). Re-recording every stored trace
+with it gave the same bytes for all but the six `startup-pet-*` (their draws
+cite `u_init.c` line numbers, moved by the patch)
+
 Two recordings of one scenario are the same bytes. `record.py` gives the driver
 `NH_ORACLE_SEED` and `NH_ORACLE_NOW`, and a clean environment (`PATH`, `HOME`,
 `TMPDIR` only, `TZ=UTC`, `LC_ALL=C`, `-u Oracle`); the playground is emptied
@@ -129,7 +139,7 @@ The script, one line each (`;` starts a comment):
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
 | `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
 | `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
-| `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `peaceful`, `traps` (`mtrapseen` bits). The change shows in the next state lines. `des.monster` has no hit points or tameness |
+| `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `peaceful`, `traps` (`mtrapseen` bits), `flee` (N turns, 0: until it stops itself). The change shows in the next state lines. `des.monster` has no hit points or tameness |
 | `hungry N` | each pet's `hungrytime` becomes `moves + N` (N may be negative: a hungry pet) |
 | `table NAME ARGS` | write a table (see `@table`) |
 | `repeat N LINE` | LINE, N times |
