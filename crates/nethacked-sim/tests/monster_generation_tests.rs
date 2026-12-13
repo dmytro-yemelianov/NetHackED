@@ -386,6 +386,7 @@ fn literal_adjusted_hp_families_original_encoded_level_and_fixed_policy() {
     ] {
         let mut def = custom.clone();
         def.id = Some(species);
+        def.glyph = rs.monster_by_id(species).unwrap().glyph;
         def.level = base;
         let mut zero = ZeroRng;
         let context = nethacked_data::monsters::MonsterSpawnContext {

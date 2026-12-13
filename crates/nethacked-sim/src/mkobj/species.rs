@@ -121,7 +121,7 @@ impl SimulationWorld {
     }
 
     /// C `gu.urole.mnum`: the hero's own species.
-    pub(super) fn role_monster(&self) -> Option<Mndx> {
+    pub(crate) fn role_monster(&self) -> Option<Mndx> {
         self.species_index(role_monster(self.role_id?))
     }
 
@@ -131,14 +131,14 @@ impl SimulationWorld {
         flags.iter().any(|f| f == "nocorpse")
     }
 
-    /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct. Not modelled:
-    /// extinction (M5).
-    pub(super) fn is_gone(&self, m: Mndx) -> bool {
-        self.is_genod(m)
+    /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct.
+    pub(crate) fn is_gone(&self, m: Mndx) -> bool {
+        let id = self.ruleset.monsters[m].id;
+        self.is_genod(m) || id.is_some_and(|i| self.extinct.contains(&i))
     }
 
     /// C `mvitals[m].mvflags & G_GENOD`.
-    fn is_genod(&self, m: Mndx) -> bool {
+    pub(crate) fn is_genod(&self, m: Mndx) -> bool {
         let d = &self.ruleset.monsters[m];
         is_genocided(&self.genocide_registry, &d.name, d.glyph)
     }

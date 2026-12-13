@@ -60,56 +60,6 @@ impl SimulationWorld {
         self.place_steed_with_hero();
     }
 
-    /// Spawn a monster by name at or near `preferred` on a passable, unoccupied, non-stairs tile
-    /// (searching outward up to radius 3 in row-major ring order). Returns `None` if no spot or genocided.
-    pub fn spawn_monster_by_name(&mut self, name: &str, preferred: Coord) -> Option<ActorId> {
-        if self.actor_is_genocided(name) {
-            return None;
-        }
-        let rs = std::sync::Arc::clone(&self.ruleset);
-        let def = rs.monster(name)?;
-        for radius in 0..=3isize {
-            for dy in -radius..=radius {
-                for dx in -radius..=radius {
-                    if dx.abs().max(dy.abs()) != radius {
-                        continue;
-                    }
-                    let (x, y) = (preferred.x as isize + dx, preferred.y as isize + dy);
-                    if x < 0 || y < 0 {
-                        continue;
-                    }
-                    let Some(c) = Coord::new(x as usize, y as usize) else {
-                        continue;
-                    };
-                    if self.level.is_passable(c)
-                        && c != self.level.stairs_up
-                        && c != self.level.stairs_down
-                        && self.actor_at(c).is_none()
-                    {
-                        return Some(self.make_monster_at(def, c));
-                    }
-                }
-            }
-        }
-        None
-    }
-
-    /// Spawn a monster at or near `preferred` on a passable, unoccupied, non-stairs tile
-    /// (searching outward up to radius 3 in row-major ring order). Returns `None` if no spot.
-    ///
-    /// Like C `makemon` (`makemon.c:1299`), the new monster's peacefulness is
-    /// `peace_minded(ptr)`, drawn from the sim RNG only when C draws.
-    // not modelled (M5): C's place and its draws (placement.rs `enexto_core`)
-    pub fn spawn_monster_near(
-        &mut self,
-        species: MonsterSpeciesId,
-        preferred: Coord,
-    ) -> Option<ActorId> {
-        let rs = std::sync::Arc::clone(&self.ruleset);
-        let name = rs.monster_by_id(species).map(|m| m.name.clone())?;
-        self.spawn_monster_by_name(&name, preferred)
-    }
-
     /// Pack the current floor into the StoredLevel cache: every non-player, non-steed actor,
     /// every floor item, items carried by packed monsters and everything transitively inside
     /// those containers (cycle-safe), plus their unpaid-ledger entries. Items the hero carries

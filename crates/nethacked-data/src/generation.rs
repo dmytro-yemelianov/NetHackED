@@ -8,9 +8,10 @@
 //! Corpse species live in `corpses`; the objects themselves are made by the sim's `mkobj`.
 
 use crate::items::{ItemKindId, BOXIPROBS, HELLPROBS, ITEM_CATALOG, MKOBJPROBS, ROGUEPROBS};
+use crate::mondata;
 use crate::monsters::MonsterSpeciesId;
 use crate::ruleset::{MonsterDef, Ruleset};
-use nethacked_types::ItemClass;
+use nethacked_types::{EndgamePlane, ItemClass, MResist};
 #[allow(unused_imports)]
 use rand::Rng;
 
@@ -83,6 +84,41 @@ fn uncommon(def: &MonsterDef, in_hell: bool, gone: bool) -> bool {
         def.maligntyp > 0
     } else {
         has(def, "hell")
+    }
+}
+
+/// C `is_home_elemental(ptr)`: an elemental on the plane it comes from.
+// C: makemon.c is_home_elemental
+pub fn is_home_elemental(def: &MonsterDef, plane: Option<EndgamePlane>) -> bool {
+    let home = match def.id {
+        Some(MonsterSpeciesId::AIR_ELEMENTAL) => EndgamePlane::Air,
+        Some(MonsterSpeciesId::FIRE_ELEMENTAL) => EndgamePlane::Fire,
+        Some(MonsterSpeciesId::EARTH_ELEMENTAL) => EndgamePlane::Earth,
+        Some(MonsterSpeciesId::WATER_ELEMENTAL) => EndgamePlane::Water,
+        _ => return false,
+    };
+    plane == Some(home)
+}
+
+/// C `wrong_elem_type(ptr)`: whether the species cannot live on this plane.
+// C: makemon.c wrong_elem_type
+pub fn wrong_elem_type(def: &MonsterDef, plane: Option<EndgamePlane>) -> bool {
+    if def.glyph == 'E' {
+        return !is_home_elemental(def, plane);
+    }
+    match plane {
+        // just monsters that can swim
+        Some(EndgamePlane::Water) => !mondata::is_swimmer(def),
+        Some(EndgamePlane::Fire) => !def.resists.intersects(MResist::FIRE),
+        Some(EndgamePlane::Air) => {
+            !(mondata::is_flyer(def) && def.glyph != 't')
+                && !mondata::is_floater(def)
+                && !mondata::amorphous(def)
+                && !mondata::noncorporeal(def)
+                && !mondata::is_whirly(def)
+        }
+        // no restrictions on the Plane of Earth
+        _ => false,
     }
 }
 

@@ -1,15 +1,15 @@
-//! Where a new monster goes: C teleport.c `goodpos`, `enexto_core` and
-//! `collect_coords`, and the placing half of makemon.c `makemon`. Only the
-//! djinni is placed by it so far; the other callers of `spawn_monster_near`
-//! follow with the monsters (M5).
+//! Where a monster can stand (C teleport.c `goodpos`, `enexto`,
+//! `enexto_core`, `collect_coords`). `makemon` and lane `travel` place by it.
 
 use std::sync::Arc;
 
 use nethacked_arena::ActorId;
+use nethacked_data::mondata;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
 
+use crate::mon_types::MmFlags;
 use crate::props::accessible_at;
 use crate::throw::{closed_door, zap_pos};
 use crate::world::SimulationWorld;
@@ -27,65 +27,71 @@ pub(crate) struct Collect {
 }
 
 /// C `m_in_air` for a monster that is not on the map yet: a clinger has to
-/// hide on the ceiling first. `is_floater` is S_EYE and S_LIGHT.
+/// hide on the ceiling first.
 // C: mon.c m_in_air
 fn m_in_air(mdat: &MonsterDef) -> bool {
-    mdat.has_flag("fly") || matches!(mdat.glyph, 'e' | 'y')
+    mondata::is_flyer(mdat) || mondata::is_floater(mdat)
 }
 
 impl SimulationWorld {
-    /// C `makemon(ptr, u.ux, u.uy, mmflags)`: a new monster next to the hero,
-    /// in a place that does not scare it, or else in any good one. `None`
-    /// when the map has neither or the species is genocided.
-    // C: makemon.c makemon
-    pub(crate) fn makemon_by_hero(&mut self, species: M) -> Option<ActorId> {
-        let rules = Arc::clone(&self.ruleset);
-        let mdat = rules.monster_by_id(species)?;
-        let here = self.hero_coord();
-        let at =
-            (self.enexto_core(here, mdat, true)).or_else(|| self.enexto_core(here, mdat, false))?;
-        if self.actor_is_genocided(&mdat.name) {
-            return None;
-        }
-        Some(self.make_monster_at(mdat, at))
+    /// C `m_at(x, y)`: the monster on the square. The hero is none, and the
+    /// steed she rides is not on the map.
+    // C: rm.h m_at
+    pub(crate) fn mon_at(&self, c: Coord) -> Option<ActorId> {
+        let steed = self.hero.mount.as_ref().map(|m| m.steed_id);
+        let mut actors = self.arena.actors.iter();
+        let here = |id: ActorId| id != self.player_id && Some(id) != steed;
+        actors.find_map(|(id, a)| (a.coord == c && !a.is_dead && here(id)).then_some(id))
     }
 
-    /// The making half of C `makemon`, at a place already chosen.
-    // not modelled: next_ident, the weapons and the other things a monster
-    // comes with, and their draws (M5)
-    // C: makemon.c makemon
-    pub(crate) fn make_monster_at(&mut self, mdat: &MonsterDef, at: Coord) -> ActorId {
-        let rules = Arc::clone(&self.ruleset);
-        let context = self.monster_spawn_context();
-        let mut rec = rules.create_monster_record_from_def(mdat, at, context, &mut self.rng);
-        rec.is_peaceful = match mdat.id {
-            Some(species) => self.roll_spawn_peaceful(species),
-            None => mdat.peaceful_by_default,
-        };
-        self.set_monster_malign(&mut rec, mdat);
-        self.arena.spawn_actor(rec)
+    /// C `enexto(cc, xx, yy, mdat)`: the good place closest to `center` that
+    /// does not scare a `mdat`, or else any good one.
+    // C: teleport.c enexto
+    pub fn enexto(&mut self, center: Coord, mdat: &MonsterDef) -> Option<Coord> {
+        self.enexto_gpflags(center, mdat, MmFlags::NONE)
+    }
+
+    /// [`Self::enexto`] with more flags for `goodpos`.
+    // C: teleport.c enexto_gpflags
+    pub fn enexto_gpflags(
+        &mut self,
+        center: Coord,
+        mdat: &MonsterDef,
+        entflags: MmFlags,
+    ) -> Option<Coord> {
+        self.enexto_core(center, Some(mdat), entflags | MmFlags::GP_CHECKSCARY)
+            .or_else(|| self.enexto_core(center, Some(mdat), entflags))
     }
 
     /// C `enexto_core(cc, xx, yy, mdat, entflags)`: the good place for a
-    /// `mdat` closest to `center`, by chance among equals. The three rings
-    /// around it are tried first; the whole map is collected only when they
-    /// have none. `checkscary` is `GP_CHECKSCARY`.
-    // not modelled: GP_ALLOW_XY, the center itself as the last resort (M5)
+    /// `mdat` closest to `center`, by chance among equals; without a `mdat`
+    /// the place is good for the hero's own species. The three rings around
+    /// it are tried first; the whole map is collected only when they have
+    /// none, and `center` itself comes last, with `GP_ALLOW_XY`.
     // C: teleport.c enexto_core
     pub fn enexto_core(
         &mut self,
         center: Coord,
-        mdat: &MonsterDef,
-        checkscary: bool,
+        mdat: Option<&MonsterDef>,
+        entflags: MmFlags,
     ) -> Option<Coord> {
+        let rules = Arc::clone(&self.ruleset);
+        let own = || self.role_monster().map(|m| &rules.monsters[m]);
+        // a pack's role without a species of its own is placed as a human
+        let human = || rules.monster_by_id(M::HUMAN);
+        let mdat = mdat.or_else(own).or_else(human)?;
         let near = self.collect_coords(center, 3, Collect::default());
-        if let Some(c) = (near.iter()).find(|c| self.goodpos(**c, mdat, checkscary)) {
+        if let Some(c) = (near.iter()).find(|c| self.goodpos(**c, Some(mdat), entflags)) {
             return Some(*c);
         }
         // the near ones come again, in another order, and are passed over
         let all = self.collect_coords(center, 0, Collect::default());
         let mut rest = all.into_iter().skip(near.len());
-        rest.find(|c| self.goodpos(*c, mdat, checkscary))
+        if let Some(c) = rest.find(|c| self.goodpos(*c, Some(mdat), entflags)) {
+            return Some(c);
+        }
+        let itself = entflags.contains(MmFlags::GP_ALLOW_XY);
+        (itself && self.goodpos(center, Some(mdat), entflags)).then_some(center)
     }
 
     /// C `collect_coords(ccc, cx, cy, maxradius, cc_flags, NULL)`: the places
@@ -136,8 +142,8 @@ impl SimulationWorld {
     /// C `collect_coords`'s "quick filters".
     // C: teleport.c collect_coords
     fn skips(&self, c: Coord, how: Collect) -> bool {
-        let monster = || self.actor_at(c).is_some_and(|id| id != self.player_id);
-        (how.skip_mons && monster()) || (how.skip_inaccs && !zap_pos(self.level.get_tile(c)))
+        (how.skip_mons && self.mon_at(c).is_some())
+            || (how.skip_inaccs && !zap_pos(self.level.get_tile(c)))
     }
 
     /// C `collect_coords`'s shuffle: the first of the rest changes places
@@ -150,40 +156,74 @@ impl SimulationWorld {
         }
     }
 
-    /// C `goodpos(x, y, &fakemon, gpflags)` for a monster still to be made:
-    /// nobody is there, water and lava only for one that can bear them, and
-    /// elsewhere a place it can stand on, without a boulder. An eel is put on
-    /// land one time in 13.
-    // not modelled: GP_ALLOW_U, MM_IGNOREWATER, MM_IGNORELAVA, and a monster
-    // moved from its place, a long worm's tail included (M5)
+    /// C `goodpos(x, y, &fakemon, gpflags)` for a monster still to be made
+    /// (`None` is C's null `mtmp`: a place for any): nobody is there, water
+    /// and lava only for one that can bear them, and elsewhere a place it can
+    /// stand on, without a boulder. An eel is put on land one time in 13.
+    // not modelled: the hero or a monster that moves (V1: `m_at` is the mover
+    // itself, a long worm's tail, `onscary` with the monster's own state)
     // C: teleport.c goodpos
-    fn goodpos(&mut self, c: Coord, mdat: &MonsterDef, checkscary: bool) -> bool {
-        if self.actor_at(c).is_some() {
+    pub(crate) fn goodpos(
+        &mut self,
+        c: Coord,
+        mdat: Option<&MonsterDef>,
+        gpflags: MmFlags,
+    ) -> bool {
+        let isok = (1..COLNO).contains(&c.x) && c.y < ROWNO;
+        if !isok || (!gpflags.contains(MmFlags::GP_ALLOW_U) && c == self.hero_coord()) {
+            return false;
+        }
+        let taken = mdat.is_some() || gpflags.contains(MmFlags::GP_AVOID_MONPOS);
+        if taken && self.mon_at(c).is_some() {
             return false;
         }
         let tile = self.level.get_tile(c).clone();
-        if tile.is_pool() {
-            // not modelled: the Plane of Water, walls of water, and the moat
-            // under a raised drawbridge (M6)
-            return mdat.has_flag("swim") || m_in_air(mdat);
+        let water = tile.is_pool() && !gpflags.contains(MmFlags::IGNOREWATER);
+        let lava = tile.is_lava() && !gpflags.contains(MmFlags::IGNORELAVA);
+        if let Some(mdat) = mdat {
+            if let Some(answer) = self.goodpos_for(c, mdat, &tile, (water, lava), gpflags) {
+                return answer;
+            }
         }
-        if mdat.glyph == ';' && self.rn2(13) != 0 {
-            return false;
-        }
-        if tile.is_lava() {
-            // a floating eye could, but would dry out
-            let likes_lava = matches!(mdat.id, Some(M::FIRE_ELEMENTAL | M::SALAMANDER));
-            return mdat.id != Some(M::FLOATING_EYE) && (m_in_air(mdat) || likes_lava);
-        }
-        // not modelled: may_passwall, the walls that nobody passes (M6)
-        if mdat.has_flag("wallwalk") || (mdat.has_flag("amorphous") && closed_door(&tile)) {
-            return true;
-        }
-        if checkscary && self.goodpos_onscary(c, mdat) {
+        let wet = (tile.is_pool() && !water) || (tile.is_lava() && !lava);
+        if !accessible_at(&tile) && !wet {
             return false;
         }
         // not modelled: is_exclusion_zone(LR_MONGEN, x, y) (M6)
-        accessible_at(&tile) && (!self.sobj_at(K::BOULDER, c) || mdat.has_flag("rockthrow"))
+        !self.sobj_at(K::BOULDER, c) || mdat.is_some_and(mondata::throws_rocks)
+    }
+
+    /// The part of C `goodpos` that asks the species; `None` leaves the
+    /// answer to the terrain. `(water, lava)`: the square is wet and the
+    /// flags do not ignore it.
+    // C: teleport.c goodpos
+    fn goodpos_for(
+        &mut self,
+        c: Coord,
+        mdat: &MonsterDef,
+        tile: &Tile,
+        (water, lava): (bool, bool),
+        gpflags: MmFlags,
+    ) -> Option<bool> {
+        if water {
+            // not modelled: the Plane of Water, walls of water, and the moat
+            // under a raised drawbridge (M6)
+            return Some(mondata::is_swimmer(mdat) || m_in_air(mdat));
+        }
+        if mdat.glyph == ';' && self.rn2(13) != 0 && !gpflags.contains(MmFlags::IGNOREWATER) {
+            return Some(false);
+        }
+        if lava {
+            // a floating eye could, but would dry out
+            let eye = mdat.id == Some(M::FLOATING_EYE);
+            return Some(!eye && (m_in_air(mdat) || mondata::likes_lava(mdat)));
+        }
+        // not modelled: may_passwall, the walls that nobody passes (M6)
+        if mondata::passes_walls(mdat) || (mondata::amorphous(mdat) && closed_door(tile)) {
+            return Some(true);
+        }
+        let scared = gpflags.contains(MmFlags::GP_CHECKSCARY) && self.goodpos_onscary(c, mdat);
+        scared.then_some(false)
     }
 
     /// C `goodpos_onscary(x, y, mptr)`: whether the place scares a new `mdat`:
@@ -193,7 +233,7 @@ impl SimulationWorld {
     // C: teleport.c goodpos_onscary
     fn goodpos_onscary(&self, c: Coord, mdat: &MonsterDef) -> bool {
         // a Rider is unique too
-        if matches!(mdat.glyph, '@' | 'A') || mdat.is_unique {
+        if matches!(mdat.glyph, '@' | 'A') || mondata::unique_corpstat(mdat) {
             return false;
         }
         let tile = self.level.get_tile(c);
@@ -201,17 +241,23 @@ impl SimulationWorld {
         if (altar && mdat.glyph == 'V') || self.sobj_at(K::SCR_SCARE_MONSTER, c) {
             return true;
         }
-        // C Inhell and In_endgame: Vlad's Tower is not hellish (dungeon.lua)
-        let weak = matches!(
-            self.current_branch,
-            BranchId::Gehennom | BranchId::WizardsTower | BranchId::AstralPlane
-        );
-        if weak || mdat.id == Some(M::MINOTAUR) || mdat.has_flag("noeyes") {
+        let weak = self.inhell() || self.current_branch == BranchId::AstralPlane;
+        if weak || mdat.id == Some(M::MINOTAUR) || !mondata::haseyes(mdat) {
             return false;
         }
         // sengr_at is strict here: the whole text, in any letter case
         let engraving = self.level.get_engraving(c);
         engraving.is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth"))
+    }
+
+    /// C `Inhell`: Gehennom, the Wizard's Tower in it too. Vlad's Tower is
+    /// not hellish (dungeon.lua).
+    // C: dungeon.c In_hell
+    pub(crate) fn inhell(&self) -> bool {
+        matches!(
+            self.current_branch,
+            BranchId::Gehennom | BranchId::WizardsTower
+        )
     }
 
     /// C `sobj_at(otyp, x, y)`: whether an object of the type is on the floor.

@@ -95,13 +95,10 @@ impl SimulationWorld {
             .unwrap_or(Alignment::Neutral)
     }
 
-    /// C `makemon` (`makemon.c:1299`): `mpeaceful = peace_minded(ptr)` for a
-    /// newly created monster of `species`, drawing from the sim RNG only when C does.
-    pub(crate) fn roll_spawn_peaceful(&mut self, species: MonsterSpeciesId) -> bool {
-        let rs = std::sync::Arc::clone(&self.ruleset);
-        let Some(def) = rs.monster_by_id(species) else {
-            return false;
-        };
+    /// C `peace_minded(ptr)`: whether a new monster of `def` is peaceful to
+    /// the hero. It draws only when C does.
+    // C: makemon.c peace_minded
+    pub(crate) fn peace_minded(&mut self, def: &MonsterDef) -> bool {
         let input = peace_input(
             def,
             self.hero_alignment(),
@@ -109,7 +106,7 @@ impl SimulationWorld {
             self.alignment_record,
             self.hero_has_amulet(),
         );
-        roll_peace_minded(&input, &mut self.rng)
+        peace_minded(&input, |n| self.rn2(n))
     }
 
     /// C `set_malign(mtmp)` (`makemon.c:2320-2366`): precalculate alignment adjustment upon monster death.
@@ -285,6 +282,12 @@ mod tests {
         (peaceful, draws)
     }
 
+    /// [`SimulationWorld::peace_minded`] of `species`.
+    fn roll(w: &mut SimulationWorld, species: MonsterSpeciesId) -> bool {
+        let rules = std::sync::Arc::clone(&w.ruleset);
+        w.peace_minded(rules.monster_by_id(species).expect("species"))
+    }
+
     /// The species with C's `M2_MINION`, from the generated monster data.
     fn minions(w: &SimulationWorld) -> Vec<MonsterSpeciesId> {
         let defs = MonsterSpeciesId::all().filter_map(|id| w.ruleset.monster_by_id(id));
@@ -300,7 +303,7 @@ mod tests {
             let mut w = world(alignment, 0);
             assert_eq!(decide(&w, MonsterSpeciesId::ERINYS), (true, vec![]));
             let before = w.rng.clone();
-            assert!(w.roll_spawn_peaceful(MonsterSpeciesId::ERINYS));
+            assert!(roll(&mut w, MonsterSpeciesId::ERINYS));
             assert_eq!(w.rng, before, "makemon draws nothing for an erinys");
         }
     }
@@ -319,7 +322,7 @@ mod tests {
             let mut w = world(Alignment::Lawful, record);
             assert_eq!(decide(&w, MonsterSpeciesId::ANGEL), (peaceful, vec![]));
             let before = w.rng.clone();
-            assert_eq!(w.roll_spawn_peaceful(MonsterSpeciesId::ANGEL), peaceful);
+            assert_eq!(roll(&mut w, MonsterSpeciesId::ANGEL), peaceful);
             assert_eq!(w.rng, before, "makemon draws nothing for a minion");
         }
     }
