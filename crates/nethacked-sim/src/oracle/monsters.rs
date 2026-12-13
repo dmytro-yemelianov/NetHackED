@@ -156,6 +156,14 @@ impl Loader {
                 set(a, int(f, name));
             }
         }
+        // C mon_leaving_level takes a dead monster off the map: it has no square
+        a.is_dead = a.hp == 0;
+        let neuter = rules
+            .monster_by_id(MonsterSpeciesId(species_of(a).max(0) as u16))
+            .is_some_and(nethacked_data::mondata::is_neuter);
+        if neuter {
+            a.sex = None;
+        }
         if full {
             a.mon.mcansee = f.get("mcansee").is_none_or(|v| v.as_i64() != Some(0));
         }
@@ -218,7 +226,8 @@ impl Loader {
             a.mon.mgivenname = n.map(str::to_string);
         }
         if has("mcorpsenm") {
-            a.mon.mcorpsenm = Some(int(f, "mcorpsenm") as i32).filter(|v| *v != 0);
+            // C NON_PM (-1) is no value; has_mcorpsenm() is false
+            a.mon.mcorpsenm = Some(int(f, "mcorpsenm") as i32).filter(|v| *v > 0);
         }
         if has("edog") {
             a.mon.edog = f.get("edog").and_then(edog);
@@ -371,6 +380,15 @@ fn is_zero(v: &Value) -> bool {
     }
 }
 
+/// Whether a line is of a neuter species. C `gender()` has no sex for it
+/// (mondata.c:1182) and neither has the engine, but a special level sets
+/// `mtmp->female` on any species (sp_lev.c:2125).
+fn is_neuter_line(f: &Fields) -> bool {
+    let species = f.get("species").and_then(Value::as_u64).unwrap_or(0) as usize;
+    let bits = nethacked_data::mflags::SPECIES_BITS.get(species);
+    bits.is_some_and(|b| b.flags2 & nethacked_data::mflags::M2_NEUTER != 0)
+}
+
 /// The names of the fields on which two merged lines of a monster differ,
 /// the fields the engine cannot hold left out; `mon_diff` and the replay of
 /// calls use it.
@@ -379,17 +397,23 @@ pub(super) fn compare_mon(got: &Fields, want: &Fields) -> Vec<String> {
     let mut keys: Vec<&String> = got.keys().chain(want.keys()).collect();
     keys.sort();
     keys.dedup();
+    let sexless = is_neuter_line(want);
     let mut out = Vec::new();
     for k in keys {
+        if k == "female" && sexless {
+            continue;
+        }
         if SKIPPED_MON_FIELDS.contains(&k.as_str()) || k == "minvent" {
             continue;
         }
         let (g, w) = (got.get(k).unwrap_or(&zero), want.get(k).unwrap_or(&zero));
         let masked = |v: &Value| match k.as_str() {
             "m_ap_type" => Value::from(v.as_i64().unwrap_or(0) & 7),
+            // C's NON_PM (-1) is the same as no value
+            "mcorpsenm" => Value::from(v.as_i64().unwrap_or(0).max(0)),
             _ => v.clone(),
         };
-        let same = match (is_zero(g) && is_zero(w), k.as_str()) {
+        let same = match (is_zero(&masked(g)) && is_zero(&masked(w)), k.as_str()) {
             (true, _) => true,
             (_, "edog") => g == w,
             _ => masked(g) == masked(w),
