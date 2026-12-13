@@ -1370,6 +1370,8 @@ mod p1_pre {
     fn f_pre_07_paid_wand_in_a_shop_matches_a_twin_without_the_shop() {
         for buc in [Buc::Uncursed, Buc::Cursed] {
             let (mut w, _) = shop_world();
+            // the same light with the room and without it
+            w.level.lit = Some(vec![vec![true; ROWNO]; COLNO]);
             let id = spawn(&mut w, I::WAN_FIRE, 2, buc);
             ready(&mut w);
             let action = selected(&w, id, true);

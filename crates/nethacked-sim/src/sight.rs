@@ -1,222 +1,137 @@
-//! What the hero sees and senses (C display.h `canseemon`, `canspotmon`,
-//! `sensemon`, `tp_sensemon`) and the perception the engine computes for
-//! the map. Moved out of `world.rs` and `props/effects.rs` by X1 so that lane
-//! `sight` owns it; behaviour unchanged.
+//! What the hero sees and senses: the squares in view (C `viz_array`), the
+//! monsters she sees, spots and senses (display.h), and the perception the
+//! map is drawn from. How the view is computed is in [`recalc`], what blocks
+//! it in [`block`], which monsters she makes out in [`spot`].
 
-use std::collections::BTreeSet;
+use std::borrow::Cow;
+use std::collections::HashSet;
 
-use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_data::Prop;
-use nethacked_types::Coord;
+use nethacked_arena::ActorId;
+use nethacked_dungeon::Squares;
+use nethacked_types::{BranchId, Coord};
 
-use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
 
+mod block;
 mod plight;
+mod recalc;
+mod spot;
 
 pub use plight::{HeroPlight, UTrapType};
+pub use spot::{
+    MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
+    MONSEEN_XRAYVIS,
+};
 
-/// What the hero can see for the moment (C `viz_array`, `gv.vision_full_recalc`):
-/// the squares that could be seen, those in sight, and those that are lit. Not
-/// saved. It remembers the hero's square and the level's change counter it was
-/// computed for; a view whose square or counter differs is stale, and every
-/// reader then computes afresh. Stale by default. S1 fills it.
+/// What the hero can see for the moment (C `viz_array`, `gv.vision_full_recalc`).
+/// Not saved. Stale by default, and whenever what it was computed for has
+/// changed ([`ViewKey`]): every reader then computes afresh.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Vision {
-    /// C `couldsee`: squares with a clear path from the hero.
-    pub couldsee: BTreeSet<Coord>,
-    /// C `cansee`: squares in sight.
-    pub cansee: BTreeSet<Coord>,
-    /// C `levl[x][y].lit` as the hero's view uses it, for the moment.
-    pub lit: BTreeSet<Coord>,
+    /// C `couldsee` (`COULD_SEE`): squares with a clear path from the hero,
+    /// also while she is blind.
+    pub couldsee: Squares,
+    /// C `cansee` (`IN_SIGHT`): squares in sight.
+    pub cansee: Squares,
+    /// C `templit` (`TEMP_LIT`): squares a lamp or a glowing monster lights.
+    pub templit: Squares,
     /// C `gv.vision_full_recalc`: a full recalculation is due.
     pub full_recalc: bool,
-    /// The hero's square and the level's `revision` this view was computed for.
-    pub computed_for: Option<(Coord, u64)>,
+    /// What this view was computed for.
+    pub computed_for: Option<ViewKey>,
+    /// The light of monsters (C `LS_MONSTER` sources) the view was computed
+    /// with: they move without making it stale, as in C, where `movemon`
+    /// asks for a recalculation after the monsters' turn.
+    pub glowing: Vec<(Coord, usize)>,
 }
 
-impl Vision {
-    /// Whether the view must be computed again for the hero at `hero` on a
-    /// level at `revision`.
-    pub fn is_stale(&self, hero: Coord, revision: u64) -> bool {
-        self.computed_for != Some((hero, revision))
-    }
+/// What a view depends on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewKey {
+    /// The level.
+    pub level: (BranchId, usize),
+    /// The hero's square.
+    pub hero: Coord,
+    /// `DungeonLevel::revision`: the changes of the terrain.
+    pub revision: u64,
+    pub blind: bool,
+    /// The squares with a boulder or a mimic that blocks the view.
+    pub things: Squares,
+    /// The lit objects: where, and how far they shine.
+    pub lamps: Vec<(Coord, usize)>,
+    pub plight: HeroPlight,
 }
 
 impl SimulationWorld {
-    /// Compute tile visibility and monster perception for the hero, taking into account:
-    /// - Field of View (FOV)
-    /// - Light sources (carried lit oil lamps / magic lamps / candles)
-    /// - Room darkness
-    /// - Blindness intrinsic
-    /// - Telepathy (C `tp_sensemon`: blind, or in range of a worn item)
-    pub fn compute_perception(
-        &self,
-    ) -> (
-        std::collections::HashSet<Coord>,
-        std::collections::HashSet<ActorId>,
-    ) {
-        use std::collections::HashSet;
+    /// The view as C's readers have it: the stored one, or a fresh one when it
+    /// is stale.
+    fn view(&self) -> Cow<'_, Vision> {
+        if self.vision.computed_for.as_ref() == Some(&self.view_key()) {
+            Cow::Borrowed(&self.vision)
+        } else {
+            Cow::Owned(self.view_from_here())
+        }
+    }
 
-        let Some(player) = self.arena.actors.get(self.player_id) else {
+    /// The squares in sight and the monsters the hero spots (C `cansee`,
+    /// `canspotmon`), as the map shows them: C has done a recalculation that
+    /// is due before it waits for a command.
+    pub fn compute_perception(&self) -> (HashSet<Coord>, HashSet<ActorId>) {
+        if !self.arena.actors.contains_key(self.player_id) {
             return (HashSet::new(), HashSet::new());
+        }
+        let due = self.vision.full_recalc || self.vision.glowing != self.glowing_monsters();
+        let view = match due {
+            true => Cow::Owned(self.view_from_here()),
+            false => self.view(),
         };
-        let p_coord = player.coord;
-        let is_blind = self.blind();
-
-        // 1. Gather all active light sources in the level
-        let mut light_sources: Vec<(Coord, u32)> = Vec::new();
-
-        // Check player carried items for lit lamp
-        let carried = self.invent();
-        for iid in carried {
-            if let Some(it) = self.arena.items.get(iid) {
-                if let Some(arch) = self.ruleset.item(&it.name) {
-                    if arch.is_light_source() && it.obj.lamplit {
-                        let radius = arch.light_radius(it.quantity, it.enchantment);
-                        if radius > 0 {
-                            light_sources.push((p_coord, radius));
-                        }
-                    }
-                }
-            }
-        }
-
-        // Compute standard FOV (radius 8)
-        let fov = nethacked_dungeon::compute_fov(&self.level, p_coord, 8);
-        // Compute illumination from light sources
-        let illuminated = nethacked_dungeon::compute_illumination(&self.level, &light_sources);
-
-        // Determine visible tiles
-        let mut visible_tiles = HashSet::new();
-        for &c in &fov {
-            let dist = p_coord.chebyshev_distance(c) as u32;
-            let is_dark = self.level.is_dark_at(c);
-            let is_lit = illuminated.contains(&c);
-            if nethacked_core::lighting::can_see_tile(is_blind, dist, is_dark, is_lit) {
-                visible_tiles.insert(c);
-            }
-        }
-
-        // C canspotmon: in sight (no monster is invisible yet), or sensed.
-        let spotted =
-            |m: &nethacked_arena::ActorRecord| visible_tiles.contains(&m.coord) || self.sensemon(m);
         let monsters = self.arena.actors.iter();
-        let detected_monsters = monsters
-            .filter(|(_, m)| !m.is_dead && spotted(m))
+        let spotted = monsters
+            .filter(|(_, m)| !m.is_dead && (self.seen_in(&view, m) || self.sensemon(m)))
             .map(|(id, _)| id)
             .collect();
-
-        (visible_tiles, detected_monsters)
+        let mut squares = HashSet::with_capacity(view.cansee.len());
+        squares.extend(view.cansee.iter());
+        (squares, spotted)
     }
 
-    /// C `canseemon(mon)`: the hero sees the monster with her eyes; what she
-    /// senses does not count. Not modelled: infravision (M6); a long worm's
-    /// tail, an invisible or a hidden monster (M5).
-    // C: display.h _canseemon
-    pub(crate) fn canseemon(&self, mon: &ActorRecord) -> bool {
-        self.compute_perception().0.contains(&mon.coord)
-    }
-
-    /// C `canspotmon(mon)`: the hero sees the monster or senses it.
-    // C: display.h canspotmon
-    pub(crate) fn canspotmon(&self, mon: &ActorRecord) -> bool {
-        self.canseemon(mon) || self.sensemon(mon)
-    }
-
-    /// C `sensemon(mon)`: monster detection, or telepathy. Not modelled:
-    /// being engulfed or underwater (M5, M6) and Warn_of_mon (M7).
-    // C: display.h _sensemon
-    pub(crate) fn sensemon(&self, mon: &ActorRecord) -> bool {
-        self.h_or_e(Prop::DetectMonsters) || self.tp_sensemon(mon)
-    }
-
-    /// C `tp_sensemon(mon)`: a monster with a mind, sensed while blind
-    /// with telepathy, or within `u.unblind_telepat_range` of a worn
-    /// telepathy item.
-    // C: display.h _tp_sensemon
-    pub(crate) fn tp_sensemon(&self, mon: &ActorRecord) -> bool {
-        let mindless = self
-            .ruleset
-            .monster_for_actor(mon)
-            .is_some_and(|d| d.mindless);
-        if mindless {
-            return false;
-        }
-        let range = self.unblind_telepat_range();
-        (self.blind() && self.blind_telepat())
-            || (self.unblind_telepat() && dist2(mon.coord, self.hero_coord()) <= range)
-    }
-}
-
-// The stubs of S1 (X1): each keeps today's answer until the card replaces its body.
-impl SimulationWorld {
     /// C `couldsee(x, y)` (vision.h): a clear path from the hero to `c`,
-    /// whether or not it is lit. Stub (S1): today's field of view.
+    /// whether or not it is lit.
     // C: vision.h couldsee
     pub fn couldsee(&self, c: Coord) -> bool {
-        self.entered_stub("couldsee");
-        let radius = nethacked_types::BOLT_LIM as usize;
-        nethacked_dungeon::compute_fov(&self.level, self.hero_coord(), radius).contains(&c)
+        self.view().couldsee.contains(c)
     }
 
-    /// C `cansee(x, y)` (vision.h): `c` is in the hero's sight. Stub (S1):
-    /// today's perception.
+    /// C `cansee(x, y)` (vision.h): `c` is in the hero's sight.
     // C: vision.h cansee
     pub fn cansee(&self, c: Coord) -> bool {
-        self.entered_stub("cansee");
-        self.compute_perception().0.contains(&c)
+        self.view().cansee.contains(c)
     }
 
     /// C `m_cansee(mon, x, y)` (vision.h): a clear path from the monster to
-    /// `c`. Stub (S1): today's field of view from the monster's square.
+    /// `c`. As in C it does not ask whether the monster is blind.
     // C: vision.h m_cansee
     pub fn m_cansee(&self, mon: ActorId, c: Coord) -> bool {
-        self.entered_stub("m_cansee");
         let Some(from) = self.arena.actors.get(mon).map(|m| m.coord) else {
             return false;
         };
-        let radius = nethacked_types::BOLT_LIM as usize;
-        nethacked_dungeon::compute_fov(&self.level, from, radius).contains(&c)
+        let things = self.blocking_things();
+        let is_clear = |c: Coord| !self.terrain_blocks(c) && !things.contains(c);
+        nethacked_dungeon::clear_path(is_clear, from, c)
     }
 
-    /// C `m_canseeu(mon)` (vision.h): the monster may see the hero. Stub
-    /// (S1): the monster's square is one the hero could see.
+    /// C `m_canseeu(mon)` (vision.h): the monster, if it is not blind, sees
+    /// the hero: she is not invisible to it and has a clear path to it.
     // C: vision.h m_canseeu
     pub fn m_canseeu(&self, mon: ActorId) -> bool {
-        self.entered_stub("m_canseeu");
-        let Some(at) = self.arena.actors.get(mon).map(|m| m.coord) else {
+        let Some(m) = self.arena.actors.get(mon) else {
             return false;
         };
-        self.couldsee(at)
-    }
-
-    /// C `does_block(x, y)` (vision.c): the square blocks the view. Stub
-    /// (S1): today's test of the tile.
-    // C: vision.c does_block
-    pub fn does_block(&self, c: Coord) -> bool {
-        self.entered_stub("does_block");
-        !self.level.is_transparent(c)
-    }
-
-    /// C `block_point(x, y)` (vision.c): a door, a boulder or digging made `c`
-    /// block the view. Stub (S1): nothing.
-    // C: vision.c block_point
-    pub fn block_point(&mut self, _c: Coord) {
-        self.entered_stub("block_point");
-    }
-
-    /// C `unblock_point(x, y)` (vision.c): `c` no longer blocks the view. Stub
-    /// (S1): nothing.
-    // C: vision.c unblock_point
-    pub fn unblock_point(&mut self, _c: Coord) {
-        self.entered_stub("unblock_point");
-    }
-
-    /// C `vision_recalc(control)` (vision.c): compute what the hero sees into
-    /// [`SimulationWorld::vision`]. Called where C calls it. Stub (S1): nothing.
-    // C: vision.c vision_recalc
-    pub fn vision_recalc(&mut self) {
-        self.entered_stub("vision_recalc");
+        let perceives = || {
+            let def = self.ruleset.monster_for_actor(m);
+            def.is_some_and(nethacked_data::mondata::perceives)
+        };
+        // not modelled: Underwater (M6)
+        (!self.invis() || perceives()) && self.couldsee(m.coord)
     }
 }

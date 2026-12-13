@@ -57,4 +57,9 @@ impl HeroPlight {
     pub(crate) fn is_default(&self) -> bool {
         *self == Self::default()
     }
+
+    /// C `u.utrap && u.utraptype == TT_PIT`.
+    pub(crate) fn in_pit(&self) -> bool {
+        self.utrap > 0 && self.utraptype == UTrapType::Pit
+    }
 }

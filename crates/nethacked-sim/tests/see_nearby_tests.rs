@@ -192,6 +192,7 @@ fn a_teleport_shows_the_potions_there_and_a_step_the_rest() {
     let mut w = walker();
     let scroll = carry_spe(&mut w, K::SCR_TELEPORTATION, Buc::Uncursed, 0);
     let from = w.hero_coord();
+    w.level.rooms = SimulationWorld::new_with_seed(5).level.rooms;
     let rooms: Vec<Coord> = w.level.rooms.iter().map(|r| r.center()).collect();
     let next_to = |c: Coord| at(c.x, c.y + 1);
     let mut laid = Vec::new();

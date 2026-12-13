@@ -6,6 +6,7 @@ use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
+use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
@@ -1182,16 +1183,12 @@ impl SimulationWorld {
             say(events, "The thief cannot finish removing your worn armor.");
             return false;
         }
-        let told = events.len();
-        if self.owornmask(id).bits() != 0 {
-            self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
-        }
-        let named = events.len() == told + 1; // C PLNMSG_MON_TAKES_OFF_ITEM
+        let (thief, named) = self.thief_takes_off(attacker, id, events);
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,
             item: id,
         });
-        self.stole(attacker, id, named, events);
+        self.stole((attacker, &thief), id, named, events);
         self.arena.items[id].obj.how_lost = nethacked_arena::HowLost::Stolen;
         self.mpickobj(attacker_id, id, events);
         true
@@ -1316,10 +1313,8 @@ impl SimulationWorld {
         let stolen = (self.player_gold as f32 * 0.1).max(1.0) as u32;
         let stolen = stolen.min(self.player_gold);
         self.player_gold = self.player_gold.saturating_sub(stolen);
-        say(
-            events,
-            &format!("{} steals {} gold!", capitalize(&attacker.name), stolen),
-        );
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::steals_gold(&who, stolen, self.locale));
     }
 
     /// Foocubus seduction (AD_SEDU).
@@ -1335,7 +1330,8 @@ impl SimulationWorld {
             let _ = self.steal_hero_item(attacker, attacker_id, events);
         }
         // Foocubus teleports away after
-        say(events, &format!("{} vanishes!", capitalize(&attacker.name)));
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::vanishes(&who, self.locale));
     }
 
     /// Teleport the hero (AD_TLPT).
@@ -1384,10 +1380,8 @@ impl SimulationWorld {
         attacker: &nethacked_arena::ActorRecord,
         events: &mut Vec<GameEvent>,
     ) {
-        say(
-            events,
-            &format!("{} steals the Amulet!", capitalize(&attacker.name)),
-        );
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::steals_the_amulet(&who, self.locale));
     }
 }
 
@@ -1518,13 +1512,6 @@ pub(crate) fn say(events: &mut Vec<GameEvent>, text: &str) {
     events.push(GameEvent::LogMessage {
         text: text.to_string(),
     });
-}
-
-fn capitalize(s: &str) -> String {
-    let mut c = s.chars();
-    c.next()
-        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
-        .unwrap_or_default()
 }
 
 /// F-EQ03-14 (ruling R4): the free losehp seam must stay state-identical to

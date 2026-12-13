@@ -2,7 +2,8 @@
 
 use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::{ruleset::MonsterDef, MonsterSpeciesId};
-use nethacked_i18n::{mon_nam, poor_pet, unseen_monster, Messages};
+use nethacked_i18n::monnam::{victim_nam, MonsterView};
+use nethacked_i18n::Messages;
 use nethacked_types::Locale;
 
 use crate::events::GameEvent;
@@ -19,22 +20,11 @@ fn nonliving(def: Option<&MonsterDef>) -> bool {
     })
 }
 
-/// C `xkilled`'s line for the hero who killed `mon`: "You kill the jackal!".
-/// `spotted` is C `canspotmon(mtmp)`. Not modelled: a pet the player named
-/// (M7).
+/// C `xkilled`'s line for the hero who killed the monster of `view`, of the
+/// species `def`: "You kill the jackal!".
 // C: part of xkilled (mon.c)
-pub(crate) fn you_kill(
-    mon: &ActorRecord,
-    def: Option<&MonsterDef>,
-    spotted: bool,
-    locale: Locale,
-) -> String {
-    let who = match (spotted, mon.is_tame) {
-        (false, _) => unseen_monster(locale).into(),
-        (true, true) => poor_pet(&mon.name, locale),
-        (true, false) => mon_nam(&mon.name, !def.is_some_and(|d| d.is_unique), locale),
-    };
-    Messages::you_kill(nonliving(def), &who, locale)
+pub(crate) fn you_kill(view: &MonsterView, def: Option<&MonsterDef>, locale: Locale) -> String {
+    Messages::you_kill(nonliving(def), &victim_nam(view, locale), locale)
 }
 
 impl SimulationWorld {
@@ -61,8 +51,10 @@ impl SimulationWorld {
     ) {
         let def = self.ruleset.monster_for_actor(mon);
         if attacker == self.player_id {
-            let spotted = self.canspotmon(mon);
-            say(events, &you_kill(mon, def, spotted, self.locale));
+            say(
+                events,
+                &you_kill(&self.view_of_record(mon), def, self.locale),
+            );
         } else if self.canseemon(mon) {
             let who = self.mon_nam(mon);
             let line = Messages::is_killed(nonliving(def), &who, self.locale);

@@ -86,7 +86,7 @@ pub(super) fn eq_ci(s: &[u8], t: &str) -> bool {
 
 /// C `strstri(s, sub)`: where `sub` first stands, in any case.
 // C: hacklib.c strstri
-pub(super) fn strstri(s: &[u8], sub: &str) -> Option<usize> {
+pub(crate) fn strstri(s: &[u8], sub: &str) -> Option<usize> {
     let mut places = s.windows(sub.len());
     places.position(|place| place.eq_ignore_ascii_case(sub.as_bytes()))
 }
@@ -130,7 +130,7 @@ pub(super) fn atoi(s: &[u8]) -> i32 {
 /// C `fuzzymatch(s1, s2, ignore_chars, TRUE)`: the same text, letter case and
 /// `ignore_chars` aside.
 // C: hacklib.c fuzzymatch
-pub(super) fn fuzzymatch(s1: &[u8], s2: &[u8], ignore_chars: &[u8]) -> bool {
+pub(crate) fn fuzzymatch(s1: &[u8], s2: &[u8], ignore_chars: &[u8]) -> bool {
     fn kept<'a>(s: &'a [u8], ignore: &'a [u8]) -> impl Iterator<Item = u8> + 'a {
         let kept = s.iter().filter(|c| !ignore.contains(c));
         kept.map(u8::to_ascii_lowercase)

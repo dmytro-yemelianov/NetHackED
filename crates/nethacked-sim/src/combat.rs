@@ -12,7 +12,8 @@ use nethacked_core::{
     QuestProgress,
 };
 use nethacked_data::{monsters::MonsterSound, ItemKindId};
-use nethacked_types::{Attack, AttackType, DamageType};
+use nethacked_i18n::monnam::{mon_nam, monnam_cap, MonsterView};
+use nethacked_types::{Attack, AttackType, DamageType, Locale};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -131,13 +132,9 @@ impl SimulationWorld {
             damage: final_damage,
             lethal,
         });
-        let attack_msg = nethacked_i18n::Messages::attack_hit(
-            &attacker.name,
-            &defender.name,
-            final_damage,
-            self.locale,
-        );
-        events.push(GameEvent::LogMessage { text: attack_msg });
+        let (a, d) = self.names_in_a_blow(attacker, defender);
+        let text = nethacked_i18n::Messages::attack_hit(&a, &d, final_damage, self.locale);
+        events.push(GameEvent::LogMessage { text });
         if lethal && defender_id == self.player_id {
             self.done_in_by(attacker, crate::end::EndHow::Died, events);
             // C done returns from life saving; mattacku's next attack rolls.
@@ -473,10 +470,21 @@ impl SimulationWorld {
             attacker: attacker_id,
             target: defender_id,
         });
-        let (a, d) = (&attacker.name, &defender.name);
-        let text = nethacked_i18n::Messages::attack_miss(a, d, self.locale);
+        let (a, d) = self.names_in_a_blow(attacker, defender);
+        let text = nethacked_i18n::Messages::attack_miss(&a, &d, self.locale);
         say(events, &text);
         self.attacked_hero(defender_id, events);
+    }
+
+    /// Who strikes, at the start of the engine's own line of a blow, and who
+    /// is struck. The hero has her own name there; C's "You hit" comes with
+    /// its lines (M5b).
+    fn names_in_a_blow(&self, attacker: &ActorRecord, defender: &ActorRecord) -> (String, String) {
+        let name = |mon: &ActorRecord, of: fn(&MonsterView, Locale) -> String| match mon.is_player {
+            true => mon.name.clone(),
+            false => of(&self.view_of_record(mon), self.locale),
+        };
+        (name(attacker, monnam_cap), name(defender, mon_nam))
     }
 }
 

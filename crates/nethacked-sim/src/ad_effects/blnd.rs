@@ -4,6 +4,7 @@
 
 use nethacked_arena::ActorRecord;
 use nethacked_core::ac::ArmorSlot;
+use nethacked_i18n::Messages;
 use nethacked_types::AttackType;
 
 use crate::events::GameEvent;
@@ -23,8 +24,8 @@ impl SimulationWorld {
     ) -> u32 {
         if self.can_blnd_hero(magr, aatyp) {
             if !self.blind() {
-                let text = format!("{} blinds you!", super::capitalize(&magr.name));
-                super::say(events, &text);
+                let who = self.mon_nam(magr);
+                super::say(events, &Messages::blinds_you(&who, self.locale));
             }
             let t = &mut self.hero.afflictions.transient;
             t.blinded = t.blinded.saturating_add(dmg);

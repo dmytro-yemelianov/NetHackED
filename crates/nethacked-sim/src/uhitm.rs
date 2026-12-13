@@ -377,8 +377,9 @@ impl SimulationWorld {
 
         let decap = artifact == Some(ArtifactKind::VorpalBlade) && (self.rng.next_u32() % 20) == 0;
         if decap {
+            let who = self.mon_nam(defender);
             events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::vorpal_decapitate(&defender.name, self.locale),
+                text: nethacked_i18n::Messages::vorpal_decapitate(&who, self.locale),
             });
         }
         let lethal = self.land_hit(

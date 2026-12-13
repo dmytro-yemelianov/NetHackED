@@ -319,7 +319,10 @@ fn a_blind_hero_loses_track_of_what_is_stolen() {
         if blind {
             w.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
         }
-        robbed(&mut w, wand);
+        let got = robbed(&mut w, wand);
+        // do_name.c Some_Monnam: a humanoid she cannot see is "someone"
+        let who = if blind { "Someone" } else { "The wood nymph" };
+        assert!(got[0].starts_with(&format!("{who} stole ")), "{got:?}");
         let obj = &w.arena.items[wand].obj;
         assert_eq!(obj.how_lost, nethacked_arena::HowLost::Stolen);
         assert_eq!([obj.known, obj.bknown, obj.dknown], [!blind; 3], "{blind}");

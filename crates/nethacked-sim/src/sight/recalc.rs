@@ -1,0 +1,203 @@
+//! The hero's view of the level (vision.c `vision_recalc`, light.c
+//! `do_light_sources`).
+
+use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_dungeon::{circle_squares, clear_path, view_from, ClearGrid};
+use nethacked_types::{Coord, Tile, COLNO, ROWNO};
+
+use super::{ViewKey, Vision};
+use crate::actions::equipment::resolve_item_def;
+use crate::world::SimulationWorld;
+
+impl SimulationWorld {
+    /// What a view computed now depends on.
+    pub(super) fn view_key(&self) -> ViewKey {
+        let items = self.arena.items.values();
+        ViewKey {
+            level: (self.current_branch, self.depth),
+            hero: self.hero_coord(),
+            revision: self.level.revision,
+            blind: self.blind(),
+            things: self.blocking_things(),
+            lamps: items.filter_map(|item| self.lamp_light(item)).collect(),
+            plight: self.plight.clone(),
+        }
+    }
+
+    /// C `vision_recalc(0)` (vision.c): compute what the hero sees into
+    /// [`SimulationWorld::vision`].
+    // C: vision.c vision_recalc
+    pub fn vision_recalc(&mut self) {
+        self.vision.full_recalc = false;
+        if self.in_mklev {
+            return;
+        }
+        self.vision = self.view_from_here();
+        // not modelled: notice_all_mons (V2)
+    }
+
+    /// What the hero sees from where she is. C redraws each square that
+    /// changes, or shows a new side of its wall (`levl[x][y].seenv`); here
+    /// the frontends draw the map from the result.
+    // C: part of `vision_recalc` (vision.c)
+    pub fn view_from_here(&self) -> Vision {
+        let mut view = Vision::default();
+        let key = self.view_key();
+        let (at, blind) = (key.hero, key.blind);
+        let grid = self.clear_grid(&key.things);
+        view.glowing = self.glowing_monsters();
+        if key.plight.uswallow {
+            // she sees nothing, and nothing sees her
+            view.computed_for = Some(key);
+            return view;
+        }
+        // not modelled: the Rogue level (`rogue_vision`, M8), Underwater (M6)
+        if key.plight.in_pit() && !blind {
+            let next = next_to(at);
+            view.couldsee = next.collect();
+            view.cansee = view.couldsee;
+        } else {
+            // also for a blind hero, so that monsters can see her
+            view_from(&grid, at, 0, &mut |c| view.couldsee.insert(c));
+        }
+        if !blind {
+            let (xray, night) = (key.plight.xray_range, key.plight.nv_range);
+            within(at, xray).for_each(|c| view.cansee.insert(c));
+            if xray < night {
+                let near = within(at, night).filter(|c| night == 0 || view.couldsee.contains(*c));
+                near.for_each(|c| view.cansee.insert(c));
+            }
+            do_light_sources(&mut view, at, &grid, &key.lamps);
+            self.see_what_is_lit(&mut view, at, &grid);
+        }
+        view.computed_for = Some(key);
+        view
+    }
+
+    /// The main loop of `vision_recalc`: a square the hero could see is in
+    /// sight when it is lit. A door or a wall that blocks the view is lit on
+    /// one side, perhaps not on hers: the square before it must be lit, or it
+    /// would show at the end of a dark corridor.
+    // C: part of `vision_recalc` (vision.c)
+    fn see_what_is_lit(&self, view: &mut Vision, at: Coord, grid: &ClearGrid) {
+        let templit = view.templit;
+        let is_lit = |c: Coord| self.level.lit_at(c) || templit.contains(c);
+        for c in view.couldsee.iter() {
+            if view.cansee.contains(c) || !is_lit(c) {
+                continue;
+            }
+            let door_or_wall = matches!(
+                self.viewed_tile(c),
+                Tile::Door { .. } | Tile::SecretDoor { .. } | Tile::Wall { .. }
+            );
+            if !door_or_wall || grid.is_clear(c) || is_lit(towards(c, at)) {
+                view.cansee.insert(c);
+            }
+        }
+    }
+
+    /// Where a lit object shines and how far (C's `LS_OBJECT` sources): on the
+    /// floor or carried, not in a container.
+    // C: part of `do_light_sources` (light.c); get_obj_location
+    fn lamp_light(&self, item: &ItemRecord) -> Option<(Coord, usize)> {
+        if !item.obj.lamplit {
+            return None;
+        }
+        let at = match item.location {
+            ItemLocation::Floor(at) => at,
+            ItemLocation::CarriedBy(who) => self.arena.actors.get(who)?.coord,
+            ItemLocation::InContainer(_) | ItemLocation::Limbo => return None,
+        };
+        let def = resolve_item_def(item, &self.ruleset)?;
+        let range = def.light_radius(item.quantity, item.enchantment) as usize;
+        (range > 0).then_some((at, range))
+    }
+
+    /// The monsters that glow and how far (C's `LS_MONSTER` sources).
+    // C: part of `do_light_sources` (light.c); mondata.h emits_light
+    pub(super) fn glowing_monsters(&self) -> Vec<(Coord, usize)> {
+        // not modelled: the hero in a glowing shape (M7)
+        let monsters = self.arena.actors.values();
+        monsters
+            .filter(|mon| !mon.is_dead && !mon.is_player)
+            .filter_map(|mon| {
+                let def = self.ruleset.monster_for_actor(mon)?;
+                let range = nethacked_data::mondata::emits_light(def) as usize;
+                (range > 0).then_some((mon.coord, range))
+            })
+            .collect()
+    }
+
+    /// C `any_light_source()` (light.c): a lamp burns or a monster glows.
+    // C: light.c any_light_source
+    pub(crate) fn any_light_source(&self) -> bool {
+        let mut items = self.arena.items.values();
+        items.any(|item| item.obj.lamplit) || !self.glowing_monsters().is_empty()
+    }
+
+    /// C `do_clear_area(scol, srow, range, func, arg)` (vision.c): the squares
+    /// within C's circle of `range` (1 to 15) that can be seen from `center`,
+    /// in the order C calls `func` for them; a square straight above or below
+    /// may come twice. Around the hero it is what she could see.
+    // C: vision.c do_clear_area
+    pub fn do_clear_area(&mut self, center: Coord, range: usize) -> Vec<Coord> {
+        if center != self.hero_coord() {
+            let grid = self.clear_grid(&self.blocking_things());
+            let mut seen = Vec::new();
+            view_from(&grid, center, range, &mut |c| seen.push(c));
+            return seen;
+        }
+        // not modelled: detection through water and clouds (M6)
+        if self.vision.full_recalc {
+            self.vision_recalc();
+        }
+        let couldsee = self.view().couldsee;
+        let circle = circle_squares(center, range);
+        circle.filter(|c| couldsee.contains(*c)).collect()
+    }
+}
+
+/// C `do_light_sources(cs_rows)` (light.c): marks the squares each light
+/// reaches. A light at the hero's square reaches what she could see.
+// C: light.c do_light_sources
+fn do_light_sources(view: &mut Vision, hero: Coord, grid: &ClearGrid, lamps: &[(Coord, usize)]) {
+    for &(at, range) in lamps.iter().chain(&view.glowing) {
+        for c in circle_squares(at, range) {
+            let reached = match at == hero {
+                true => view.couldsee.contains(c),
+                false => c == at || clear_path(|c| grid.is_clear(c), at, c),
+            };
+            if reached {
+                view.templit.insert(c);
+            }
+        }
+    }
+}
+
+/// The square next to `c` on the way to `at`, by the sign of each distance.
+fn towards(c: Coord, at: Coord) -> Coord {
+    let step = |from: usize, to: usize| match from.cmp(&to) {
+        std::cmp::Ordering::Less => from + 1,
+        std::cmp::Ordering::Equal => from,
+        std::cmp::Ordering::Greater => from - 1,
+    };
+    Coord::new_unchecked(step(c.x, at.x), step(c.y, at.y))
+}
+
+/// The squares of C's circle of radius `range` around `at`: `at` alone for 0,
+/// none for less.
+fn within(at: Coord, range: i32) -> impl Iterator<Item = Coord> {
+    let range = usize::try_from(range).ok();
+    let circle = range.filter(|r| *r > 0).map(|r| circle_squares(at, r));
+    let middle = (range == Some(0)).then_some(at);
+    circle.into_iter().flatten().chain(middle)
+}
+
+/// `at` and the squares around it.
+fn next_to(at: Coord) -> impl Iterator<Item = Coord> {
+    let rows = at.y.saturating_sub(1)..=(at.y + 1).min(ROWNO - 1);
+    rows.flat_map(move |y| {
+        let cols = at.x.saturating_sub(1).max(1)..=(at.x + 1).min(COLNO - 1);
+        cols.map(move |x| Coord::new_unchecked(x, y))
+    })
+}

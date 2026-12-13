@@ -1,5 +1,6 @@
+use nethacked_i18n::monnam::{mon_nam, MonsterView};
 use nethacked_i18n::{
-    poor_pet, t, t_item, t_monster, Messages, ALL_KEYS, UK_IDENTICAL_KEYS, UK_IDENTICAL_NAMES,
+    t, t_item, t_monster, Messages, ALL_KEYS, UK_IDENTICAL_KEYS, UK_IDENTICAL_NAMES,
 };
 use nethacked_types::Locale;
 
@@ -81,17 +82,27 @@ fn cmd_bar_fits_and_mentions_esc() {
     }
 }
 
+/// C `mon_nam` of a monster in sight.
+fn named(name: &str, locale: Locale) -> String {
+    let view = MonsterView {
+        name: name.into(),
+        spotted: true,
+        ..MonsterView::default()
+    };
+    mon_nam(&view, locale)
+}
+
 #[test]
 fn peace_messages_are_translated() {
     assert_eq!(
-        Messages::gets_angry("watchman", true, Locale::En),
+        Messages::gets_angry(&named("watchman", Locale::En), Locale::En),
         "The watchman gets angry!"
     );
     assert_eq!(
-        Messages::gets_angry("Medusa", false, Locale::En),
+        Messages::gets_angry("Medusa", Locale::En),
         "Medusa gets angry!"
     );
-    let uk = Messages::gets_angry("watchman", true, Locale::Uk);
+    let uk = Messages::gets_angry(&named("watchman", Locale::Uk), Locale::Uk);
     assert!(!uk.contains("watchman"), "{uk}");
     for (en, uk) in [
         (
@@ -111,16 +122,16 @@ fn peace_messages_are_translated() {
             Messages::engraving_fades(Locale::Uk).to_string(),
         ),
         (
-            Messages::peaceful_in_the_way("gnome", true, Locale::En),
-            Messages::peaceful_in_the_way("gnome", true, Locale::Uk),
+            Messages::peaceful_in_the_way(&named("gnome", Locale::En), Locale::En),
+            Messages::peaceful_in_the_way(&named("gnome", Locale::Uk), Locale::Uk),
         ),
         (
-            Messages::peaceful_wont_swap("priest", true, Locale::En),
-            Messages::peaceful_wont_swap("priest", true, Locale::Uk),
+            Messages::peaceful_wont_swap(&named("priest", Locale::En), Locale::En),
+            Messages::peaceful_wont_swap(&named("priest", Locale::Uk), Locale::Uk),
         ),
         (
-            Messages::swap_with_peaceful("gnome", Locale::En),
-            Messages::swap_with_peaceful("gnome", Locale::Uk),
+            Messages::swap_places_with(&named("gnome", Locale::En), Locale::En),
+            Messages::swap_places_with(&named("gnome", Locale::Uk), Locale::Uk),
         ),
         (
             Messages::guardians_angry_too("warrior", true, Locale::En),
@@ -189,13 +200,38 @@ fn command_api_texts_follow_c_and_are_translated() {
         pairs(|l| Messages::not_implemented(l).into()),
         pairs(|l| Messages::being_worn(l).into()),
         pairs(|l| Messages::unpaid_cost(10, l)),
-        pairs(|l| Messages::you_kill(true, &poor_pet("little dog", l), l)),
-        pairs(|l| Messages::is_killed(false, &poor_pet("little dog", l), l)),
+        pairs(|l| Messages::you_kill(true, &named("little dog", l), l)),
+        pairs(|l| Messages::is_killed(false, &named("little dog", l), l)),
         pairs(|l| Messages::is_killed(true, "", l)),
         pairs(|l| Messages::sad_feeling(l).into()),
     ];
     for (en_text, uk_text) in all {
         assert_ne!(en_text, uk_text);
         assert!(!uk_text.contains("zap"), "{uk_text}");
+    }
+}
+
+/// The lines of monsters' attacks: the name and the rest in one language.
+#[test]
+fn attack_lines_are_translated_whole() {
+    let pairs = |f: fn(Locale) -> String| (f(Locale::En), f(Locale::Uk));
+    for (en, uk) in [
+        pairs(|l| Messages::put_to_sleep_by(&named("homunculus", l), l)),
+        pairs(|l| Messages::fever_and_chills_from(&named("sewer rat", l), l)),
+        pairs(|l| Messages::you_stick_to(&named("lichen", l), l)),
+        pairs(|l| Messages::coils_around_you(&named("python", l), l)),
+        pairs(|l| Messages::turns_you_to_stone("", l)),
+        pairs(|l| Messages::feverish_from_bite(&named("jackal", l), l)),
+        pairs(|l| Messages::chuckles(&named("gremlin", l), l)),
+        pairs(|l| Messages::reaches_out_with_fever("", l)),
+        pairs(|l| Messages::blinds_you(&named("raven", l), l)),
+        pairs(|l| Messages::steals_gold(&named("leprechaun", l), 5, l)),
+        pairs(|l| Messages::steals_the_amulet("", l)),
+        pairs(|l| Messages::vanishes(&named("water nymph", l), l)),
+        pairs(|l| Messages::frozen_by(Some(&named("ghoul", l)), l)),
+        pairs(|l| Messages::nurse_hits(&named("nurse", l), l)),
+    ] {
+        assert!(en.is_ascii(), "{en}");
+        assert!(!uk.contains(|c: char| c.is_ascii_alphabetic()), "{uk}");
     }
 }

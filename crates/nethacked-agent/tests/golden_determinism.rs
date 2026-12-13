@@ -91,6 +91,15 @@
 //! Runs 2, 3 and 4 move by `monsters_slain`, which counted a spell's kill
 //! twice, by its event and by a line C does not have ("is slain by magic!");
 //! that line and its count restore all four.
+//! Arena runs were rebaselined on 2026-12-13 for M5a S1, the hero's sight as
+//! in C (vision.c): 45 of 144 games, all with seeds 2 to 4. The policies act
+//! on `compute_perception`, which ended 8 squares from the hero and now shows
+//! a lit room whole; the old field of view alone restores all four.
+//! Event logs and bestiary combat were rebaselined on 2026-12-13 for M5a N1, a
+//! monster's name as do_name.c x_monnam forms it: "The fox hits", "It hits",
+//! "the gnome lady", "the woman-at-arms" (a Valkyrie's rank). The events are
+//! the same 25908 before and after, 7043 of them differ, all in the text of a
+//! line (7 of 9 logs, 1062 of 1149 fights). Runs are unchanged.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -137,9 +146,9 @@ const DIRS: [Direction; 8] = [
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
     13_169_756_027_985_038_544,
-    4_997_674_552_837_129_514,
-    4_462_261_207_031_517_319,
-    14_251_741_205_092_699_592,
+    15_427_755_297_380_248_482,
+    12_620_743_286_866_763_568,
+    11_741_074_618_903_721_029,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -149,15 +158,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // Tourist's quivered darts fly as throw_obj/throwit. Reverting `fire` to
 // the old handle_fire alone restores all nine.
 const EXPECTED_LOGS: [u64; 9] = [
-    15_555_985_268_730_150_352,
+    16_854_200_649_496_976_108,
     10_126_602_985_381_863_413,
-    14_236_996_938_531_362_347,
-    7_332_945_219_083_868_732,
+    6_352_084_870_904_719_903,
+    11_001_377_678_362_780_232,
     2_485_981_229_420_386_750,
-    7_346_801_566_825_453_727,
-    9_012_695_992_622_214_108,
-    7_884_503_545_649_687_612,
-    2_245_365_073_253_140_584,
+    4_833_787_660_752_252_943,
+    8_423_726_469_376_964_260,
+    17_194_260_972_841_434_066,
+    197_784_854_484_364_554,
 ];
 
 #[test]
@@ -263,9 +272,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    8_784_327_254_919_441_288,
-    16_482_743_372_651_333_617,
-    9_539_770_509_835_191_943,
+    10_048_279_772_557_681_084,
+    10_341_093_323_380_234_612,
+    14_881_267_173_303_047_595,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
