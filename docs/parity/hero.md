@@ -34,7 +34,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Starting spells / pre-known objects | u_init.c:knows_object (575), ini_inv spellbook | 🟡 PARTIAL | `sim/u_init/knows.rs` (`knows_object`, `knows_class`), `sim/u_init.rs` `discover_kit_object`; `sim/world.rs` gives the Wizard force bolt and the Healer cure light wounds | known types equal C's for the Valkyrie and the Wizard (`valkyrie_start_knowledge`, `wizard_start_knowledge`); open: the four roles the engine does not have (M7) |
 | Starting attributes / alignment record | attrib.c:init_attr; u_init alignment record | 🟡 PARTIAL | alignment record per role is present (KD); attributes rolled by `init_attr` (sim/progress.rs) | Starting attributes follow the C role tables |
 | Starting intrinsics (role/race, e.g. Valk cold res, Monk fast) | attrib.c role/race intrinsic tables (adjabil) | 🟡 PARTIAL | data/roles.rs:272-292 race intrinsics only (elf see-invis, orc poison res); no role intrinsics or level-gated ones | Valkyrie lacks cold res and stealth; Monk lacks Fast, etc. |
-| Starting pet | u_init.c / dog.c makedog | ❔ UNSURE | not in hero files audited; pet code exists (sim/monsters.rs:660ff) | Out of scope; see the pets audit |
+| Starting pet | u_init.c / dog.c makedog | 🟡 PARTIAL | sim/pets/make.rs `makedog`; `tame_tests` `every_makedog_of_the_startup_traces` | A new game has C's starting pet by default (makedog). open: the option to choose or refuse it (A2) |
 | **Eating (eat.c)** | | | | |
 | Hunger states and thresholds | eat.c:newuhs (3367) | ✅ PRESENT | `newuhs` and `hunger_state` (sim/hunger.rs) keep C's `u.uhs`: Fainting below 0 while alive, Starved only on the starvation death; Weak takes a point of Str (`ATEMP(A_STR)`) and the meal's end gives it back with C's hunger line; sim/tests/hunger_tests.rs | - (deafness and `selftouch` on fainting: see Fainting, M7) |
 | Hunger rate (rings, regen, amulet, encumbrance) | eat.c:gethungry (3168) | ✅ PRESENT | `gethungry` (sim/turns.rs): a point a turn, one turn in ten while Unaware, the accessory-time encumbrance and Amulet terms; `crates/nethacked-sim/tests/prop_effects_tests.rs` | Missing: forms that do not eat (polymorph, M7). |
@@ -134,7 +134,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | **Movement (hack.c)** | | | | |
 | Basic movement and walls | hack.c:domove_core (2712), test_move (991) | ✅ PRESENT | sim/actions/movement.rs:134ff | Works |
 | Diagonal movement through doorways forbidden | hack.c:test_move (doorway diagonal) | ✅ PRESENT | grep `diagonal` in movement.rs: no match | Doors appear only on quest levels until level generation places them; the refusal text needs `mention_walls` |
-| Boulder pushing | hack.c:moverock (336) | ✅ PRESENT | movement.rs:195-246 + core/sokoban.rs | Push, pit fill and block work; no squeeze-past or force-fight-the-boulder |
+| Boulder pushing | hack.c:moverock (336) | ✅ PRESENT | `sim/actions/hero_step.rs` `push_boulder`; `core/sokoban.rs` | Push, pit fill and block work; no squeeze-past or force-fight-the-boulder |
 | Travel command `_` | hack.c:findtravelpath (1266) | ❌ MISSING | no Travel action; core/pathfinding.rs is only for monsters | No travel |
 | Running (G/shift-move) and lookaround | hack.c:lookaround (3898) | ❌ MISSING | no match | Tedious one-step movement |
 | Swimming/drowning, water/lava entry | hack.c:pooleffects (3233), swim_move_danger (1885); trap.c drown | ❌ MISSING | Pool/Moat are impassable unless frozen (types 417) | Water is just a wall; no drowning danger |
