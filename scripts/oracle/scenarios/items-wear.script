@@ -1,0 +1,10 @@
+; items-wear: the hill orc walks over armor lying in its way and puts it on
+; (mpickstuff, m_dowear); 30 turns of `m` `s`
+@turns
+@calls mpickstuff m_dowear mon_wield_item m_move postmov
+setup
+probe
+log on
+repeat 30 keys ms
+log off
+probe

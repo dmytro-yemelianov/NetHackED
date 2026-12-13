@@ -1,0 +1,10 @@
+; items-pickup: the dwarf picks up what it likes on its way (mpickstuff);
+; 30 turns of `m` `s`
+@turns
+@calls mpickstuff m_dowear mon_wield_item m_move postmov
+setup
+probe
+log on
+repeat 30 keys ms
+log off
+probe
