@@ -9,9 +9,7 @@ use nethacked_arena::{
 };
 use nethacked_core::ac::ArmorSlot;
 use nethacked_core::quest::get_role_quest_config;
-use nethacked_types::{
-    Alignment, Attack, Buc, Coord, Intrinsics, ItemClass, ItemDefinition, MonsterAbility,
-};
+use nethacked_types::{Alignment, Buc, Coord, Intrinsics, ItemClass, ItemDefinition};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
@@ -19,176 +17,11 @@ use crate::items::{get_item_archetype, ItemKindId, Material, WandDir, ITEM_CATAL
 
 /// C vision.h `MAX_RADIUS`: the largest light radius.
 const MAX_RADIUS: u32 = 15;
-use crate::monsters::{
-    AiBehavior, CorpseThawPolicy, CorpseTimeoutPolicy, MonsterSize, MonsterSound, MonsterSpeciesId,
-    BESTIARY,
-};
+use crate::monsters::{MonsterSpeciesId, BESTIARY};
 use crate::pantheons::get_pantheon_for_role;
 use crate::roles::{CharacterConfig, RaceId, RoleId, RACES, ROLES};
 
-/// Owned definition of a monster species.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(deny_unknown_fields)]
-pub struct MonsterDef {
-    #[serde(default)]
-    pub id: Option<MonsterSpeciesId>,
-    pub name: String,
-    pub glyph: char,
-    /// Source timeout policy. Legacy definitions omit it and remain ordinary;
-    /// no canonical ID or display-name fallback overrides an owned definition.
-    #[serde(default, skip_serializing_if = "CorpseTimeoutPolicy::is_ordinary")]
-    pub corpse_timeout_policy: CorpseTimeoutPolicy,
-    /// Owned ice-box thaw assignment; absent legacy fields are ordinary.
-    #[serde(default, skip_serializing_if = "CorpseThawPolicy::is_ordinary")]
-    pub corpse_thaw_policy: CorpseThawPolicy,
-    pub base_hp: u32,
-    pub max_hp: u32,
-    /// Sample C-style HP at spawn; absent in old definitions means fixed HP.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub sample_hp: bool,
-    pub ac: i32,
-    pub level: u32,
-    pub speed: u32,
-    pub alignment: Alignment,
-    pub intrinsics: Intrinsics,
-    pub attacks: Vec<Attack>,
-    pub size: MonsterSize,
-    #[serde(default, skip_serializing_if = "is_zero_weight")]
-    pub body_weight: u32,
-    #[serde(default, skip_serializing_if = "is_zero_weight")]
-    pub corpse_nutrition: u32,
-    pub peaceful_by_default: bool,
-    pub always_hostile: bool,
-    pub maligntyp: i8,
-    pub msound: MonsterSound,
-    pub m2_race: Option<RaceId>,
-    pub is_human: bool,
-    pub is_unique: bool,
-    pub mindless: bool,
-    pub ai_behavior: AiBehavior,
-    pub abilities: Vec<MonsterAbility>,
-    /// C `difficulty` (monsters.h): rndmonst() keeps species within the level's range.
-    #[serde(default)]
-    pub difficulty: u32,
-    /// C `G_FREQ` weight for random generation; 0 = never generated at random.
-    #[serde(default)]
-    pub frequency: u32,
-    /// C `G_*` flags, lowercase without prefix (`nogen`, `uniq`, `hell`, `nohell`, `genocide`, ...).
-    #[serde(default)]
-    pub gen_flags: Vec<String>,
-    /// C `M1_*`/`M2_*`/`M3_*` flags, lowercase without prefix (`fly`, `nasty`, ...).
-    #[serde(default)]
-    pub flags: Vec<String>,
-}
-
-impl MonsterDef {
-    pub fn actor_species(&self) -> ActorSpecies {
-        match self.id {
-            Some(id) => ActorSpecies::Vanilla(id.c_name().to_owned()),
-            None => ActorSpecies::Custom(self.name.to_ascii_lowercase()),
-        }
-    }
-
-    /// Construct a record with HP already determined (including bones).
-    pub fn create_record_with_hp(
-        &self,
-        coord: Coord,
-        hp: u32,
-        max_hp: u32,
-        level: u32,
-    ) -> ActorRecord {
-        ActorRecord {
-            sex: self.fixed_sex(),
-            species: Some(self.actor_species()),
-            name: self.name.clone(),
-            coord,
-            hp,
-            max_hp,
-            ac: self.ac,
-            level,
-            speed: self.speed,
-            movement: 0,
-            alignment: self.alignment,
-            intrinsics: self.intrinsics,
-            is_player: false,
-            is_unique: self.is_unique,
-            is_dead: false,
-            is_tame: self.ai_behavior == AiBehavior::CompanionPet,
-            tameness: if self.ai_behavior == AiBehavior::CompanionPet {
-                5
-            } else {
-                0
-            },
-            abilities: self.abilities.clone(),
-            is_peaceful: self.peaceful_by_default,
-            mspec_used: 0,
-            malign: 0,
-            is_fleeing: false,
-            is_cancelled: false,
-        }
-    }
-
-    /// Fixed sex from the owned C M2_* flags, with makemon's female-first precedence.
-    pub fn fixed_sex(&self) -> Option<ActorSex> {
-        if self.has_flag("female") {
-            Some(ActorSex::Female)
-        } else if self.has_flag("male") {
-            Some(ActorSex::Male)
-        } else if self.has_flag("neuter") {
-            Some(ActorSex::Neuter)
-        } else {
-            None
-        }
-    }
-
-    /// C makemon.c:1258–1279, after HP; variable-sex species consume rn2(2).
-    pub fn sample_sex(&self, rng: &mut impl Rng) -> ActorSex {
-        self.try_sample_sex(|draw| Ok::<_, std::convert::Infallible>(draw.sample(rng)))
-            .unwrap()
-    }
-
-    /// Fallible sex sampling; fixed flags request no entropy.
-    pub fn try_sample_sex<E>(
-        &self,
-        mut sample: impl FnMut(crate::monsters::MonsterDraw) -> Result<u32, E>,
-    ) -> Result<ActorSex, E> {
-        Ok(match self.fixed_sex() {
-            Some(sex) => sex,
-            None if sample(crate::monsters::MonsterDraw::Below(2))? == 0 => ActorSex::Male,
-            None => ActorSex::Female,
-        })
-    }
-
-    /// Does the species carry the C monster flag `flag` (e.g. `"nasty"` for `M2_NASTY`)?
-    pub fn has_flag(&self, flag: &str) -> bool {
-        self.flags.iter().any(|f| f == flag)
-    }
-}
-
-impl MonsterDef {
-    /// C `is_undead(ptr)`: `M2_UNDEAD`.
-    // C: mondata.h is_undead
-    pub fn is_undead(&self) -> bool {
-        self.has_flag("undead")
-    }
-
-    /// C `is_demon(ptr)`: `M2_DEMON`.
-    // C: mondata.h is_demon
-    pub fn is_demon(&self) -> bool {
-        self.has_flag("demon")
-    }
-
-    /// What holy damage hurts (weapon.c `dmgval`).
-    pub fn is_demon_or_undead(&self) -> bool {
-        self.is_demon() || self.is_undead()
-    }
-
-    /// Returns whether this monster is a temple priest or priest archetype.
-    pub fn is_priest(&self) -> bool {
-        self.name.to_lowercase().contains("priest")
-    }
-}
+pub use crate::monster_def::MonsterDef;
 
 /// Owned definition of armor slot and base AC.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -581,6 +414,9 @@ impl Ruleset {
 
     /// Rebuild all internal lookup indices after deserialization or modification.
     pub fn reindex(&mut self) {
+        for m in &mut self.monsters {
+            m.sync_flag_words();
+        }
         let mut idx = RulesetIndex::default();
         for (i, m) in self.monsters.iter().enumerate() {
             idx.monsters_by_name.insert(m.name.to_ascii_lowercase(), i);
@@ -977,42 +813,7 @@ fn build_vanilla_ruleset() -> Ruleset {
         description: "Vanilla NetHack 3.6.1 ruleset".to_string(),
     };
 
-    let monsters: Vec<MonsterDef> = BESTIARY
-        .iter()
-        .map(|arch| MonsterDef {
-            id: Some(arch.id),
-            name: arch.name.to_string(),
-            glyph: arch.glyph,
-            corpse_timeout_policy: arch.corpse_timeout_policy,
-            corpse_thaw_policy: arch.corpse_thaw_policy,
-            base_hp: arch.base_hp,
-            max_hp: arch.max_hp,
-            sample_hp: true,
-            ac: arch.ac,
-            level: arch.level,
-            speed: arch.speed,
-            alignment: arch.alignment,
-            intrinsics: arch.intrinsics,
-            attacks: arch.attacks.to_vec(),
-            size: arch.size,
-            body_weight: arch.body_weight,
-            corpse_nutrition: arch.corpse_nutrition,
-            peaceful_by_default: arch.peaceful_by_default,
-            always_hostile: arch.always_hostile,
-            maligntyp: arch.maligntyp,
-            msound: arch.msound,
-            m2_race: arch.m2_race,
-            is_human: arch.is_human,
-            is_unique: arch.is_unique,
-            mindless: arch.mindless,
-            ai_behavior: arch.ai_behavior,
-            abilities: arch.abilities.to_vec(),
-            difficulty: arch.difficulty,
-            frequency: arch.frequency,
-            gen_flags: arch.gen_flags.iter().map(|s| s.to_string()).collect(),
-            flags: arch.flags.iter().map(|s| s.to_string()).collect(),
-        })
-        .collect();
+    let monsters: Vec<MonsterDef> = BESTIARY.iter().map(MonsterDef::from).collect();
 
     let items: Vec<ItemDef> = ITEM_CATALOG
         .iter()

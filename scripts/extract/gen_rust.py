@@ -619,6 +619,130 @@ def render_object_tables(t, objs):
     return out.rstrip("\n") + "\n"
 
 
+# ------------------------------------------------------- M5a: species bits, tables, circles
+
+def render_mflags(flags, mons):
+    """C's `M1_*`/`M2_*`/`M3_*`/`MR_*` bits (monflag.h) and each species' words of them."""
+    by = {g: [f for f in flags if f["group"] == g] for g in ("m1", "m2", "m3", "mr")}
+    names = [f["name"] for g in ("m1", "m2", "m3") for f in by[g]]
+    if len(names) != len(set(names)):
+        die("monster_flags.toml: one flag name in two groups")
+    out = HEADER + "\nuse nethacked_types::MResist;\n\n"
+    for g in ("m1", "m2", "m3"):
+        for f in by[g]:
+            out += f"/// C `{g.upper()}_{f['name'].upper()}` ({f['src']}).\npub const {g.upper()}_{f['name'].upper()}: u32 = {f['bit']:#010x};\n"
+        out += "\n" + slice_of(f"{g.upper()}_NAMES", f"The `{g.upper()}_*` flags by their text names (the packs').", "(&str, u32)",
+                               [tup([rs(f["name"]), f"{g.upper()}_{f['name'].upper()}"]) for f in by[g]])
+    out += ("/// The `mflags1..3` words of text flags (the packs' form, `fly`, `nasty`, ...); a name that is no C flag adds nothing.\n"
+            "pub fn flag_words<S: AsRef<str>>(flags: &[S]) -> [u32; 3] {\n    let mut words = [0u32; 3];\n"
+            "    for flag in flags {\n        for (word, table) in words.iter_mut().zip([M1_NAMES, M2_NAMES, M3_NAMES]) {\n"
+            "            if let Some((_, bit)) = table.iter().find(|(name, _)| *name == flag.as_ref()) {\n"
+            "                *word |= bit;\n            }\n        }\n    }\n    words\n}\n\n"
+            "/// C `mons[i]`: magic resistance, `mresists`, `mconveys` and `mflags1..3` of one species.\n"
+            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct SpeciesBits {\n"
+            "    /// C `mr` (`LVL()`'s 4th value).\n    pub mr: u8,\n    /// C `mresists`.\n    pub resists: MResist,\n"
+            "    /// C `mconveys`.\n    pub conveys: MResist,\n    /// C `mflags1`.\n    pub flags1: u32,\n"
+            "    /// C `mflags2`.\n    pub flags2: u32,\n    /// C `mflags3`.\n    pub flags3: u32,\n}\n\n")
+    mr_names = {f["name"] for f in by["mr"]}
+
+    def word(m, g):
+        known = {f["name"] for f in by[g]}
+        return " | ".join(f"{g.upper()}_{pick({n: n for n in known}, n, m['src']).upper()}"
+                          for n in m.get(f"flags{g[1]}", [])) or "0"
+
+    def res(m, key):
+        return " | ".join(f"MResist::{pick({n: n for n in mr_names}, n, m['src']).upper()}.0"
+                          for n in m.get(key, [])) or "0"
+
+    rows = "".join(
+        f"    SpeciesBits {{ mr: {m['mr']}, resists: MResist({res(m, 'resists')}), conveys: MResist({res(m, 'conveys')}), "
+        f"flags1: {word(m, 'm1')}, flags2: {word(m, 'm2')}, flags3: {word(m, 'm3')} }}, // {m['id']}\n" for m in mons)
+    return (out + "/// C's `mons[]` bits, by `MonsterSpeciesId` index.\npub static SPECIES_BITS: &[SpeciesBits] = &[\n"
+            + rows + "];\n")
+
+
+def render_mresist(flags):
+    """C's `MR_*` and `MR2_*` (monflag.h:62-83) as one `u16`, for `nethacked-types` (the arena reads it)."""
+    out = (HEADER + "\nuse serde::{Deserialize, Serialize};\n\n"
+           "/// C `mresists` and `mconveys` (`MR_*`, include/monflag.h:62-69), with the individual resistances `MR2_*`\n"
+           "/// (:72-78) in the upper byte.\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]\n"
+           "#[cfg_attr(feature = \"schema\", derive(schemars::JsonSchema))]\n#[serde(transparent)]\n"
+           "pub struct MResist(pub u16);\n\n#[allow(missing_docs)]\nimpl MResist {\n")
+    for f in (f for f in flags if f["group"] == "mr"):
+        out += f"    /// C `{f['c']}` ({f['src']}).\n    pub const {f['name'].upper()}: Self = Self({f['bit']:#06x});\n"
+    return (out + "    /// Does it have any of the bits of `other` (C `pm_resistance`: `(mresists & typ) != 0`)?\n"
+            "    pub const fn intersects(self, other: Self) -> bool {\n        self.0 & other.0 != 0\n    }\n}\n")
+
+
+def render_monster_tables(t, objs, maps):
+    """The weapon, mimic, ghost and shop tables, named after their C arrays."""
+    kind = lambda n: f"ItemKindId::{n}"
+    cls = lambda n: f"ItemClass::{pick(CLASS, n, 'monster_tables')}"
+    where = lambda k: t[k][0]["src"]
+    shop = lambda n: ("ShopClass::Random" if n == "random" else "ShopClass::Vegetarian" if n == "vegetarian"
+                      else f"ShopClass::Class({cls(n)})")
+    out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::symbols::cmap;\nuse crate::ItemKindId;\n\n"
+           "/// C `struct throw_and_return_weapon` (include/hack.h:864).\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n"
+           "pub struct ThrowAndReturn {\n    /// `otyp`.\n    pub otyp: ItemKindId,\n    /// `range`.\n    pub range: i32,\n"
+           "    /// `tethered`.\n    pub tethered: bool,\n}\n\n"
+           "/// An entry of C `syms[]` (makemon.c:2385), which mixes object classes with two markers.\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum MimicSym {\n"
+           "    /// `MAXOCLASSES`: a piece of furniture (`furnsyms[]`).\n    Furniture,\n    /// An object class.\n"
+           "    Class(ItemClass),\n    /// `S_MIMIC_DEF`: a strange object.\n    MimicDef,\n}\n\n"
+           "/// A class of goods of C `struct shclass` (include/mkroom.h:27).\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n"
+           "pub enum ShopClass {\n    /// `RANDOM_CLASS`.\n    Random,\n    /// `VEGETARIAN_CLASS` (shknam.c:19), `MAXOCLASSES + 1`.\n"
+           "    Vegetarian,\n    /// An object class.\n    Class(ItemClass),\n}\n\n"
+           "/// A kind of goods: a class, or one object (C's negative `itype`).\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n"
+           "pub enum ShopItem {\n    /// `itype >= 0`.\n    Class(ShopClass),\n    /// `itype < 0`: `-OBJECT`.\n"
+           "    Object(ItemKindId),\n}\n\n"
+           "/// C `struct shclass` (include/mkroom.h:27) without the unused `shdist` and the shopkeeper names.\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ShClass {\n    /// `name`.\n    pub name: &'static str,\n"
+           "    /// `annotation`: the shorter name of `#overview`; `None` if the same.\n    pub annotation: Option<&'static str>,\n"
+           "    /// `symb`: the class of the shop.\n    pub class: ShopClass,\n    /// `prob`: the share of shops in percent.\n"
+           "    pub share: u32,\n    /// `iprobs[]` without its `{ 0, 0 }` fillers: `(percent, goods)`.\n"
+           "    pub goods: &'static [(u32, ShopItem)],\n}\n\n")
+    out += slice_of("RWEP", f"C `rwep[]` ({where('rwep')}): what a monster throws, in order of preference.", "ItemKindId",
+                    [kind(r["obj"]) for r in t["rwep"]])
+    out += slice_of("PWEP", f"C `pwep[]` ({where('pwep')}): polearms.", "ItemKindId", [kind(r["obj"]) for r in t["pwep"]])
+    out += slice_of("ARWEP", f"C `arwep[]` ({where('arwep')}): throw-and-return weapons.", "ThrowAndReturn",
+                    [f"ThrowAndReturn {{ otyp: {kind(r['obj'])}, range: {r['range']}, tethered: {str(bool(r['tethered'])).lower()} }}"
+                     for r in t["arwep"]])
+    out += slice_of("HWEP", f"C `hwep[]` ({where('hwep')}): hand-to-hand weapons, in order of preference.", "ItemKindId",
+                    [kind(r["obj"]) for r in t["hwep"]])
+
+    def mimic(r):
+        v = r["value"]
+        return ("MimicSym::Furniture" if v == "MAXOCLASSES" else "MimicSym::MimicDef" if v == "S_MIMIC_DEF"
+                else f"MimicSym::Class({cls(v[:-6].lower())})")
+
+    out += slice_of("MIMIC_SYMS", f"C `syms[]` ({where('mimic_syms')}): what a mimic may look like.", "MimicSym",
+                    [mimic(r) for r in t["mimic_syms"]])
+    out += slice_of("FURNSYMS", f"C `furnsyms[]` ({where('furnsyms')}): the furniture a mimic may look like, by `cmap` index.",
+                    "usize", [f"cmap::{r['value']}" for r in t["furnsyms"]])
+    out += slice_of("GHOSTNAMES", f"C `ghostnames[]` ({where('ghostnames')}).", "&str", [rs(r["value"]) for r in t["ghostnames"]])
+
+    def goods(g):
+        item = f"ShopItem::Object({kind(g['obj'])})" if "obj" in g else f"ShopItem::Class({shop(g['class'])})"
+        return f"({g['prob']}, {item})"
+
+    out += slice_of("SHTYPES", f"C `shtypes[]` ({where('shtype')}) without its sentinel, in C order.", "ShClass",
+                    [f"ShClass {{ name: {rs(s['name'])}, annotation: "
+                     f"{'Some(' + rs(s['annotation']) + ')' if 'annotation' in s else 'None'}, class: {shop(s['class'])}, "
+                     f"share: {s['share']}, goods: &[{', '.join(goods(g) for g in s['goods'])}] }}" for s in t["shtype"]])
+    return out.rstrip("\n") + "\n"
+
+
+def render_circles(c):
+    """C `circle_data[]` and `circle_start[]` (vision.c), for the dungeon crate, which reads no `nethacked-data`."""
+    row = lambda k: [str(r["value"]) for r in c[k]]
+    return (HEADER + "\n/// C `circle_data[]` (src/vision.c:27): the limit offsets of one quadrant of each circle, radius 0 to\n"
+            "/// `MAX_RADIUS`; a circle of radius r has r + 1 of them; `MAX_RADIUS + 1` ends the table.\n"
+            f"pub static CIRCLE_DATA: [i16; {len(c['circle_data'])}] = [{', '.join(row('circle_data'))}];\n\n"
+            "/// C `circle_start[]` (src/vision.c:53): the index into `CIRCLE_DATA` of each radius.\n"
+            f"pub static CIRCLE_START: [i16; {len(c['circle_start'])}] = [{', '.join(row('circle_start'))}];\n")
+
+
 # ------------------------------------------------------------------ colours
 
 def color_index(colors, name, where):
@@ -692,6 +816,7 @@ GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k",
                   "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
 OBJECT_TABLES = ["japanese_items", "wrp", "wrpsym", "o_ranges", "spellings", "shuffle_classes", "shuffle_types",
                  "uniq_objs", "def_inv_order", "dknowns", "grownups", "alt_names"]
+MONSTER_TABLES = ["rwep", "pwep", "arwep", "hwep", "mimic_syms", "furnsyms", "ghostnames", "shtype"]
 COLORS = {}  # set by main(): C colour name -> index
 
 
@@ -713,6 +838,10 @@ def main():
                                  {s["id"]: v for s, v in zip(skills, skill_variants(skills).values())})
         + render_class_probs(load("class_probs.toml", "class_probs")),
         "objclass.rs": render_objclass(objs, arts),
+        TYPES_OUT / "mresist.rs": render_mresist(load("monster_flags.toml", "flag")),
+        "mflags.rs": render_mflags(load("monster_flags.toml", "flag"), load("monsters.toml", "monster")),
+        "monster_tables.rs": render_monster_tables({k: load("monster_tables.toml", k) for k in MONSTER_TABLES}, objs, None),
+        TYPES_OUT / "circles.rs": render_circles({k: load("circles.toml", k) for k in ("circle_data", "circle_start")}),
         "object_tables.rs": render_object_tables(tables, objs),
         TYPES_OUT / "grammar.rs": render_grammar(grammar),
         "symbols.rs": render_symbols(load("object_classes.toml", "object_class"),

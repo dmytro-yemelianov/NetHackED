@@ -1268,6 +1268,173 @@ def check_unique(records, what):
         seen.add(r["id"])
 
 
+# ------------------------------------------------ M5a: species data, tables and circles
+
+def c_define(name, *paths):
+    """The integer value of `#define name expr` (one line), where expr is literals, `+ - * /`, parens
+    and other such defines of `paths`, the first path that defines it first."""
+    for p in paths:
+        m = re.search(rf"^#\s*define\s+{name}\s+(.+?)\s*(?:/\*.*)?$", p.read_text(), re.M)
+        if m:
+            expr = re.sub(r"[A-Za-z_]\w*", lambda t: str(c_define(t[0], *paths)), m[1])
+            if not re.fullmatch(r"[\d\s()+*/-]+", expr):
+                die(f"{p.name}: #define {name} is not integer arithmetic: {m[1]}")
+            return int(eval(expr.replace("/", "//"), {"__builtins__": {}}))
+    die(f"no #define {name} in {[p.name for p in paths]}")
+
+
+def monster_flag_bits():
+    """`M1_*`, `M2_*`, `M3_*`, `MR_*` and `MR2_*` of include/monflag.h with their bits, in file order.
+
+    `MR2_*` go to group `mr` too (they share `mresists`' word); `c` is the full C name."""
+    path = INC / "monflag.h"
+    text = blank_comments(path.read_text())
+    out, seen = [], {}
+    for m in re.finditer(r"^#\s*define\s+(M[123]|MR2?)_(\w+)\s+(0x[0-9a-fA-F]+)[UL]*\s*$", text, re.M):
+        group, name, bit = m[1].lower().rstrip("2") if m[1] == "MR2" else m[1].lower(), m[2].lower(), int(m[3], 16)
+        if (group, name) in seen:  # M1_METALLIVORE and M2_MAGIC: one value in two `#if` branches
+            if seen[group, name] != bit:
+                die(f"monflag.h: {group}_{name} has two values")
+            continue
+        seen[group, name] = bit
+        out.append({"group": group, "name": name, "c": f"{m[1]}_{m[2]}", "bit": bit, "src": f"include/monflag.h:{line_at(text, m.start())}"})
+    for g in ("m1", "m2", "m3", "mr"):
+        if not any(r["group"] == g for r in out):
+            die(f"monflag.h: no {g} flags")
+    return out
+
+
+def mondata_macros():
+    """The function-like macros of include/mondata.h: name, parameters and body (comments dropped)."""
+    text = blank_comments((INC / "mondata.h").read_text())
+    lines = text.split("\n")
+    out, i = [], 0
+    while i < len(lines):
+        m = re.match(r"#\s*define\s+(\w+)\(([^)]*)\)\s*(.*)$", lines[i])
+        if m:
+            start, body = i + 1, m[3]
+            while body.rstrip().endswith("\\"):
+                i += 1
+                body = body.rstrip()[:-1] + " " + lines[i]
+            out.append({"name": m[1], "params": [p.strip() for p in m[2].split(",")],
+                        "body": " ".join(body.split()), "src": f"include/mondata.h:{start}"})
+        i += 1
+    if len(out) < 100:
+        die(f"mondata.h: only {len(out)} macros")
+    return out
+
+
+def shop_goods(cells, where):
+    """One `{ iprob, itype }` of a shop: a class, a pseudo-class, or `-OBJECT`."""
+    prob, itype = num(scalar(cells[0], where), where), [t for t in cells[1] if t not in ("(", ")")]
+    if itype == ["0"]:
+        return None
+    if itype[0] == "-":
+        return {"prob": prob, "obj": itype[1]}
+    name = c_ident(itype, where)
+    if name == "RANDOM_CLASS":
+        return {"prob": prob, "class": "random"}
+    if name == "VEGETARIAN_CLASS":
+        return {"prob": prob, "class": "vegetarian"}
+    return {"prob": prob, "class": class_name(name, where)}
+
+
+def class_name(name, where):
+    if not name.endswith("_CLASS") or name not in NAMES:
+        die(f"{where}: unknown class {name}")
+    return name[:-6].lower()
+
+
+def shop_types(oid):
+    """C `shtypes[]` (shknam.c:209): shop name, annotation, class, share and goods, without the sentinel."""
+    path = C / "src" / "shknam.c"
+    if not re.search(r"^#define VEGETARIAN_CLASS \(MAXOCLASSES \+ 1\)", path.read_text(), re.M):
+        die("shknam.c: VEGETARIAN_CLASS changed")
+    rows, line = c_rows(path, "const struct shclass shtypes[] =")
+    where = f"src/shknam.c:{line} shtypes[]"
+    out = []
+    for r in rows:
+        if len(r) != 7:
+            die(f"{where}: row of {len(r)} cells")
+        name = c_str(r[0], where)
+        if name is None:  # the sentinel row
+            break
+        note = None if r[1] == ["NULL"] else c_str(r[1], where)
+        goods = [shop_goods(g, where) for g in r[5]]
+        goods = [g for g in goods if g]
+        if any(g.get("obj") and g["obj"] not in oid for g in goods):
+            die(f"{where}: unknown object in {name}")
+        sym = c_ident(r[2], where)
+        out.append({"name": name, "annotation": note,
+                    "class": "random" if sym == "RANDOM_CLASS" else class_name(sym, where),
+                    "share": num(scalar(r[3], where), where), "goods": goods, "src": f"src/shknam.c:{line}"})
+    if sum(s["share"] for s in out) != 100:
+        die(f"{where}: shares do not add up to 100")
+    return out
+
+
+def monster_tables(objs, maps):
+    """The weapon, mimic, ghost and shop tables of M5a (weapon.c, makemon.c, do_name.c, shknam.c)."""
+    src, oid = C / "src", {o["id"] for o in objs}
+
+    def objs_of(path, decl):
+        rows = table_rows(path, decl, ["obj"], ["obj"], terminator=False)
+        for r in rows:
+            if r["obj"] not in oid:
+                die(f"{r['src']}: unknown object {r['obj']}")
+        return rows
+
+    hack = INC / "hack.h"
+    aklys = c_define("AKLYS_LIM", src / "weapon.c", hack)
+    arwep, (rows, line) = [], c_rows(src / "weapon.c", "arwep[] =")
+    where = f"src/weapon.c:{line} arwep[]"
+    for row in rows:
+        otyp, rng, tethered = (c_ident(row[0], where),
+                               [t for t in row[1] if t not in ("(", ")")], num(scalar(row[2], where), where))
+        if otyp not in oid or rng != ["AKLYS_LIM", "*", "AKLYS_LIM"]:
+            die(f"{where}: unsupported row {row}")
+        arwep.append({"obj": otyp, "range": aklys * aklys, "tethered": tethered, "src": f"src/weapon.c:{line}"})
+    mapids = {m["id"] for m in maps}
+    syms = table_rows(src / "makemon.c", "char syms[]", ["value"], ["obj"], terminator=False)
+    for r in syms:
+        v = r["value"]
+        if v not in ("MAXOCLASSES", "S_MIMIC_DEF"):
+            class_name(v, r["src"])
+    furn = table_rows(src / "makemon.c", "int furnsyms[]", ["value"], ["obj"], terminator=False)
+    for r in furn:
+        if r["value"] not in mapids:
+            die(f"{r['src']}: unknown map symbol {r['value']}")
+    return {
+        "rwep": objs_of(src / "weapon.c", "int rwep[]"),
+        "pwep": objs_of(src / "weapon.c", "int pwep[]"),
+        "arwep": arwep,
+        "hwep": objs_of(src / "weapon.c", "short hwep[]"),
+        "mimic_syms": syms,
+        "furnsyms": furn,
+        "ghostnames": table_rows(src / "do_name.c", "*const ghostnames[]", ["value"], ["str"], terminator=False),
+        "shtype": shop_types(oid),
+    }
+
+
+def circles():
+    """C `circle_data[]` and `circle_start[]` (vision.c:27, :53): the squares of a circle of sight, by radius."""
+    path = C / "src" / "vision.c"
+    rows = {}
+    for name in ("circle_data", "circle_start"):
+        node, line = c_rows(path, f"coordxy {name}[]")
+        rows[name] = [{"value": num(scalar(c, f"vision.c:{line}"), f"vision.c:{line}"),
+                       "src": f"src/vision.c:{line}"} for c in node]
+    radius = c_define("MAX_RADIUS", INC / "vision.h")
+    data, start = [r["value"] for r in rows["circle_data"]], [r["value"] for r in rows["circle_start"]]
+    if len(start) != radius + 1 or data[-1] != radius + 1:
+        die("vision.c: circle tables do not match MAX_RADIUS")
+    for rad, first in enumerate(start):  # radius r has r + 1 offsets, and the next circle follows
+        end = start[rad + 1] if rad < radius else len(data) - 1
+        if end - first != rad + 1:
+            die(f"vision.c: circle of radius {rad} has {end - first} offsets")
+    return rows
+
+
 def u_init_files(objs, mons, arts):
     """properties.toml, skills.toml and kits.toml (prop.h, timeout.c, skills.h, u_init.c)."""
     roles, races = roles_races(objs, mons, arts)
@@ -1310,6 +1477,7 @@ def main():
                 die(f"object class {o['class']} not contiguous at {o['id']}")
             order.append(o["class"])
     cmds = ext_commands()
+    map_syms = map_symbols()
     grammar, tables = m4_tables(objs, mons)
     files = {
         "objects.toml": to_toml("object", objs, f"{len(objs)} object types from include/objects.h"),
@@ -1331,6 +1499,11 @@ def main():
             "o_init.c, rumors.c init_CapMons)", *grammar.items()),
         "object_tables.toml": to_toml_tables(
             "object tables of naming and o_init (objnam.c, o_init.c, options.c, mkobj.c)", *tables.items()),
+        "monster_flags.toml": to_toml("flag", monster_flag_bits(), "M1_*, M2_*, M3_* and MR_* bits of include/monflag.h"),
+        "mondata.toml": to_toml("macro", mondata_macros(), "function-like macros of include/mondata.h"),
+        "monster_tables.toml": to_toml_tables(
+            "monster tables of weapon.c, makemon.c, do_name.c and shknam.c", *monster_tables(objs, map_syms).items()),
+        "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         **u_init_files(objs, mons, arts),
     }
     check = "--check" in sys.argv

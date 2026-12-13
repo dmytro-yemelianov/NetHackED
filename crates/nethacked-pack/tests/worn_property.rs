@@ -54,6 +54,11 @@ fn absent_property_preserves_captured_pre_p07_export_hash_and_old_bundle() {
             .as_object_mut()
             .unwrap()
             .remove("corpse_thaw_policy");
+        for key in [
+            "mr", "resists", "conveys", "color", "flags1", "flags2", "flags3",
+        ] {
+            monster.as_object_mut().unwrap().remove(key); // M5a X0: new fields
+        }
     }
     for item in json["items"].as_array_mut().unwrap() {
         item.as_object_mut().unwrap().remove("worn_property");

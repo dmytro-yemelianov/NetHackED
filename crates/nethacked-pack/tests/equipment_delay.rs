@@ -15,6 +15,11 @@ fn absent_delay_preserves_pre_p06_canonical_hash_and_loads_old_bundle() {
             .as_object_mut()
             .unwrap()
             .remove("corpse_thaw_policy");
+        for key in [
+            "mr", "resists", "conveys", "color", "flags1", "flags2", "flags3",
+        ] {
+            monster.as_object_mut().unwrap().remove(key); // M5a X0: new fields
+        }
     }
     for item in json["items"].as_array_mut().unwrap() {
         item.as_object_mut().unwrap().remove("oc_delay");

@@ -7,6 +7,7 @@ use slotmap::new_key_type;
 #[path = "generated/mod.rs"]
 pub mod generated;
 pub use generated::skills::{Skill, SkillLevel};
+pub use generated::{circles::*, mresist::MResist};
 mod skill_tree;
 pub use skill_tree::SkillTree;
 mod tile_water;
@@ -21,7 +22,6 @@ new_key_type! {
 }
 
 pub type SlotId = ItemId;
-
 mod c_defines;
 pub use c_defines::*;
 

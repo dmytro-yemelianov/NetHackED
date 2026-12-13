@@ -123,6 +123,13 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
         def.corpse_timeout_policy = Policy::Ordinary;
         def.corpse_thaw_policy = nethacked_data::monsters::CorpseThawPolicy::Ordinary;
     }
+    for def in &mut old.ruleset.monsters {
+        // M5a X0: C's `mr`, resistances, colour and flag words are new
+        def.mr = 0;
+        def.resists = nethacked_data::MResist::default();
+        def.conveys = nethacked_data::MResist::default();
+        def.color = nethacked_data::NO_COLOR;
+    }
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
     }
