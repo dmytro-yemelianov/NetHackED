@@ -272,3 +272,34 @@ fn compare_props(got: &Value, want: &Value) -> Vec<String> {
         .map(|k| format!("props[{k}]"))
         .collect()
 }
+
+/// The hero's slots (`uwep`, `uquiver`, `uarm`, ...) from the `owornmask` of
+/// the pack, as C's `setworn` leaves them. A pack replaced as a whole leaves
+/// the old slots pointing at items that are gone. The properties the slots
+/// confer are not touched: the `props` of the line say them.
+pub(super) fn rebuild_worn(w: &mut SimulationWorld) {
+    use nethacked_data::WornMask as W;
+    let pid = w.player_id;
+    let pack = w.arena.items_carried_by(pid);
+    let at = |mask: W| {
+        pack.iter()
+            .copied()
+            .find(|id| w.arena.items[*id].obj.owornmask & mask.0 != 0)
+    };
+    let worn = &mut w.worn;
+    worn.uarm = at(W::W_ARM);
+    worn.uarmc = at(W::W_ARMC);
+    worn.uarmh = at(W::W_ARMH);
+    worn.uarms = at(W::W_ARMS);
+    worn.uarmg = at(W::W_ARMG);
+    worn.uarmf = at(W::W_ARMF);
+    worn.uarmu = at(W::W_ARMU);
+    worn.uleft = at(W::W_RINGL);
+    worn.uright = at(W::W_RINGR);
+    worn.uwep = at(W::W_WEP);
+    worn.uswapwep = at(W::W_SWAPWEP);
+    worn.uquiver = at(W::W_QUIVER);
+    worn.uamul = at(W::W_AMUL);
+    worn.ublindf = at(W::W_TOOL);
+    worn.twoweap &= worn.uwep.is_some() && worn.uswapwep.is_some();
+}

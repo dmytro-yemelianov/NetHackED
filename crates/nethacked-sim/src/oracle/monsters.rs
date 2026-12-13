@@ -228,6 +228,11 @@ impl Loader {
 
     /// `minvent` replaces the pack; `mw` names the weapon by `o_id`.
     fn apply_pack(&mut self, aid: ActorId, f: &Fields, full: bool) {
+        // a line without `mw` leaves the weapon where it was (only a first line means 0)
+        let old = self.world.arena.actors[aid].mon.mw;
+        let old = old
+            .and_then(|id| self.world.arena.items.get(id))
+            .map(|i| i.obj.o_id as i64);
         if full || f.contains_key("minvent") {
             for old in self.world.arena.items_carried_by(aid) {
                 self.destroy_with_contents(old);
@@ -241,7 +246,11 @@ impl Loader {
             spawn_chain(&mut self.world, &list, &place, &mut self.skipped);
         }
         if full || f.contains_key("mw") || f.contains_key("minvent") {
-            let want = int(f, "mw");
+            let want = match (f.contains_key("mw"), full) {
+                (true, _) => int(f, "mw"),
+                (false, true) => 0,
+                (false, false) => old.unwrap_or(0),
+            };
             let items = &self.world.arena.items;
             let w = items
                 .iter()

@@ -6,7 +6,7 @@ use nethacked_data::MonsterSpeciesId;
 use nethacked_types::Coord;
 use serde_json::{json, Value};
 
-use super::hero_state::{apply_held, compare_held, held_fields};
+use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
 use super::state::{Fields, StateLine};
@@ -200,6 +200,7 @@ impl Loader {
             }
             let place = ItemLocation::CarriedBy(pid);
             spawn_chain(&mut self.world, list, &place, &mut self.skipped);
+            rebuild_worn(&mut self.world);
         }
         if let Some(t) = line.fields.get("track") {
             set_track(&mut self.world, t);
