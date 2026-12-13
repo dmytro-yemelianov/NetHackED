@@ -18,9 +18,9 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | S1 → N1 | sight | Opus | running |  | batch Sight, 1,876 C lines |
 | W1 → W2 | walk | Opus | in lane | 2eff3d28 | batch Walk, 2,091; the lane's check still runs |
 | C1 → C2 → C3 | create | Opus | running |  | batch Create, 2,172 |
-| G1 → G2 → G3 | gear | Opus | in lane | 9b97d2f3 | batch Gear, 1,715; report written, merge at gate 1 |
+| G1 → G2 → G3 | gear | Opus | in lane | 9b97d2f3 | batch Gear, 1,715; done, `check-lane.sh` green, merge at gate 1 |
 | Repair packs | packs | Sonnet | todo |  | GR4-1 to GR4-6; brief written, not started |
-| Repair loader | loader | Sonnet | done | b175f5cc | GR4-26 to GR4-32 and the audit of every applied field; the sex of a neuter species comes with lane/walk (e88554fa) |
+| Repair loader | loader | Sonnet | done | 03816321 | GR4-26 to GR4-32, the audit of every applied field, the sex of a neuter species |
 | F1 | main | Sonnet | todo |  | at gate 1 |
 | Gate 1 |  |  | todo |  | the cards of wave 2 are written; compare them with the merged code |
 | T1 → T2 | turn | Opus | todo |  | batch Turn, 1,877 |
