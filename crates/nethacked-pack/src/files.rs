@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use nethacked_data::ruleset::Ruleset;
+use nethacked_data::ruleset::{MonsterDef, Ruleset};
 
 use crate::format::{
     ItemPatch, ItemsToml, MonsterPatch, MonstersToml, PackDir, PackToml, RolePatch, RolesToml,
@@ -198,6 +198,48 @@ pub fn read_pack_files_from_dir(dir: &Path) -> Result<PackFiles, PackError> {
     Ok(PackFiles(m))
 }
 
+/// One vanilla species as a full patch entry: every field, so that a copy under a new name is equal.
+fn monster_patch(m: &MonsterDef) -> MonsterPatch {
+    MonsterPatch {
+        name: m.name.clone(),
+        new: false,
+        remove: false,
+        glyph: Some(m.glyph),
+        corpse_timeout_policy: Some(m.corpse_timeout_policy),
+        corpse_thaw_policy: Some(m.corpse_thaw_policy),
+        base_hp: Some(m.base_hp),
+        max_hp: Some(m.max_hp),
+        sample_hp: Some(m.sample_hp),
+        ac: Some(m.ac),
+        level: Some(m.level),
+        speed: Some(m.speed),
+        alignment: Some(m.alignment),
+        intrinsics: Some(m.intrinsics),
+        attacks: Some(m.attacks.clone()),
+        size: Some(m.size),
+        peaceful_by_default: Some(m.peaceful_by_default),
+        always_hostile: Some(m.always_hostile),
+        maligntyp: Some(m.maligntyp),
+        msound: Some(m.msound),
+        m2_race: m.m2_race.map(Some),
+        is_human: Some(m.is_human),
+        is_unique: Some(m.is_unique),
+        mindless: Some(m.mindless),
+        ai_behavior: Some(m.ai_behavior),
+        abilities: Some(m.abilities.clone()),
+        difficulty: Some(m.difficulty),
+        frequency: Some(m.frequency),
+        body_weight: Some(m.body_weight),
+        corpse_nutrition: Some(m.corpse_nutrition),
+        gen_flags: Some(m.gen_flags.clone()),
+        flags: Some(m.flags.clone()),
+        mr: Some(m.mr),
+        resists: Some(crate::species::resist_names(m.resists)),
+        conveys: Some(crate::species::resist_names(m.conveys)),
+        color: Some(crate::species::color_name(m.color).to_string()),
+    }
+}
+
 /// The vanilla ruleset written out as full patch files (`export-vanilla`).
 pub fn vanilla_pack_files() -> PackFiles {
     let vanilla = Ruleset::vanilla();
@@ -209,44 +251,7 @@ pub fn vanilla_pack_files() -> PackFiles {
         description: Some("Exported vanilla NetHackED data".into()),
     };
     let monsters = MonstersToml {
-        monster: vanilla
-            .monsters
-            .iter()
-            .map(|m| MonsterPatch {
-                name: m.name.clone(),
-                new: false,
-                remove: false,
-                glyph: Some(m.glyph),
-                corpse_timeout_policy: Some(m.corpse_timeout_policy),
-                corpse_thaw_policy: Some(m.corpse_thaw_policy),
-                base_hp: Some(m.base_hp),
-                max_hp: Some(m.max_hp),
-                sample_hp: Some(m.sample_hp),
-                ac: Some(m.ac),
-                level: Some(m.level),
-                speed: Some(m.speed),
-                alignment: Some(m.alignment),
-                intrinsics: Some(m.intrinsics),
-                attacks: Some(m.attacks.clone()),
-                size: Some(m.size),
-                peaceful_by_default: Some(m.peaceful_by_default),
-                always_hostile: Some(m.always_hostile),
-                maligntyp: Some(m.maligntyp),
-                msound: Some(m.msound),
-                m2_race: m.m2_race.map(Some),
-                is_human: Some(m.is_human),
-                is_unique: Some(m.is_unique),
-                mindless: Some(m.mindless),
-                ai_behavior: Some(m.ai_behavior),
-                abilities: Some(m.abilities.clone()),
-                difficulty: Some(m.difficulty),
-                frequency: Some(m.frequency),
-                body_weight: Some(m.body_weight),
-                corpse_nutrition: Some(m.corpse_nutrition),
-                gen_flags: Some(m.gen_flags.clone()),
-                flags: Some(m.flags.clone()),
-            })
-            .collect(),
+        monster: vanilla.monsters.iter().map(monster_patch).collect(),
     };
     let items = ItemsToml {
         item: vanilla

@@ -6,6 +6,7 @@ pub mod install;
 pub mod merge;
 pub mod nhpack;
 pub mod simulate;
+pub mod species;
 pub mod validate;
 
 pub use files::{parse_pack_files, read_pack_files_from_dir, vanilla_pack_files, PackFiles};
