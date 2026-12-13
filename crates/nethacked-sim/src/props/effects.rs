@@ -3,7 +3,7 @@
 //! teleportitis ([`tele`]), and which monsters the hero sees, senses or is
 //! warned of.
 
-use nethacked_arena::{ActorRecord, ItemId};
+use nethacked_arena::ItemId;
 use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::{objclass_of, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
@@ -24,7 +24,7 @@ const MAX_WARNING: u32 = 5;
 const WARNLEVEL: u32 = 1;
 
 /// C `mdistu(mon)`: the squared distance from the hero.
-fn dist2(a: Coord, b: Coord) -> i64 {
+pub(crate) fn dist2(a: Coord, b: Coord) -> i64 {
     let (dx, dy) = (a.x as i64 - b.x as i64, a.y as i64 - b.y as i64);
     dx * dx + dy * dy
 }
@@ -161,48 +161,10 @@ impl SimulationWorld {
         }
     }
 
-    /// C `canseemon(mon)`: the hero sees the monster with her eyes; what she
-    /// senses does not count. Not modelled: infravision (M6); a long worm's
-    /// tail, an invisible or a hidden monster (M5).
-    // C: display.h _canseemon
-    pub(crate) fn canseemon(&self, mon: &ActorRecord) -> bool {
-        self.compute_perception().0.contains(&mon.coord)
-    }
-
-    /// C `canspotmon(mon)`: the hero sees the monster or senses it.
-    // C: display.h canspotmon
-    pub(crate) fn canspotmon(&self, mon: &ActorRecord) -> bool {
-        self.canseemon(mon) || self.sensemon(mon)
-    }
-
-    /// C `sensemon(mon)`: monster detection, or telepathy. Not modelled:
-    /// being engulfed or underwater (M5, M6) and Warn_of_mon (M7).
-    // C: display.h _sensemon
-    pub(crate) fn sensemon(&self, mon: &ActorRecord) -> bool {
-        self.h_or_e(Prop::DetectMonsters) || self.tp_sensemon(mon)
-    }
-
-    /// C `tp_sensemon(mon)`: a monster with a mind, sensed while blind
-    /// with telepathy, or within `u.unblind_telepat_range` of a worn
-    /// telepathy item.
-    // C: display.h _tp_sensemon
-    fn tp_sensemon(&self, mon: &ActorRecord) -> bool {
-        let mindless = self
-            .ruleset
-            .monster_for_actor(mon)
-            .is_some_and(|d| d.mindless);
-        if mindless {
-            return false;
-        }
-        let range = self.unblind_telepat_range();
-        (self.blind() && self.blind_telepat())
-            || (self.unblind_telepat() && dist2(mon.coord, self.hero_coord()) <= range)
-    }
-
     /// C `u.unblind_telepat_range` (worn.c `recalc_telepat_range`):
     /// `BOLT_LIM * BOLT_LIM` per worn telepathy item, -1 with none.
     // C: worn.c recalc_telepat_range
-    fn unblind_telepat_range(&self) -> i64 {
+    pub(crate) fn unblind_telepat_range(&self) -> i64 {
         let worn = WornMask(self.uprop(Prop::Telepat).extrinsic & !WornMask::W_ART.0);
         // not modelled: ETelepat & W_ART counting as one (artifacts, M7)
         match worn.0.count_ones() {

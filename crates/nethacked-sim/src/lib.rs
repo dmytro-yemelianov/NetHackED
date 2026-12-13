@@ -50,6 +50,7 @@ pub mod props;
 pub mod question;
 mod revival_law;
 mod rng;
+pub mod sight;
 mod skills;
 mod throw;
 pub mod turns;
