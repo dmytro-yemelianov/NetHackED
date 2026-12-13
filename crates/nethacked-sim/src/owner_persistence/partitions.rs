@@ -201,6 +201,14 @@ impl NativePartitions {
             pickup_encumbrance: _,
             pending: _,
             discosort: _,
+            // M5a X1: the monsters' world state is not in the parked partitions yet.
+            births: _,
+            extinct: _,
+            migrating: _,
+            kickedloc: _,
+            startingpet_mid: _,
+            in_mklev: _,
+            vision: _,
             #[cfg(feature = "oracle")]
                 replay: _,
         } = world;
@@ -409,6 +417,13 @@ impl NativePartitions {
             pickup_encumbrance: 0,
             pending: None,
             discosort: 'o',
+            births: Default::default(),
+            extinct: Default::default(),
+            migrating: Default::default(),
+            kickedloc: None,
+            startingpet_mid: 0,
+            in_mklev: false,
+            vision: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
