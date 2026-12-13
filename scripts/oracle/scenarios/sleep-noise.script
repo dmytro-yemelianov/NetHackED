@@ -1,6 +1,7 @@
 ; sleep-noise: the hero applies a tin whistle (a noise that wakes the sleepers
 ; near her, wake_nearby), then waits 8 turns (`s`)
 @want ^msg The [\w -]+ wakes up!
+@seed 4090172177
 @turns
 @calls m_move set_apparxy postmov
 @cap 1000

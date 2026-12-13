@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18/04
-# Dx: 14
-# Co: 14
-# In: 8
+# St: 18/01
+# Dx: 11
+# Co: 18
+# In: 9
 # Wi: 9
-# Ch: 8
+# Ch: 9
 # hp: 900
 # hpmax: 900
 # pw: 2
@@ -22,15 +22,15 @@
 # encumbrance: Unencumbered
 # setup: walk-liquid.lua
 # debug_flags: mongen=on hunger=off
-# seed: 2318251604
+# seed: 2318251607
 # now: 1797163200
-# end-St: 18/04
-# end-Dx: 14
-# end-Co: 14
-# end-In: 8
+# end-St: 18/01
+# end-Dx: 11
+# end-Co: 18
+# end-In: 9
 # end-Wi: 9
-# end-Ch: 8
-# end-hp: 776
+# end-Ch: 9
+# end-hp: 863
 # end-hpmax: 900
 # end-pw: 2
 # end-pwmax: 2
@@ -42,15 +42,15 @@
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
-level looks 97:99 98:100 99:98 100:97 146:149 147:148 148:146 149:147 159:160 160:161 161:159 166:170 167:168 168:172 170:171 171:166 172:167 173:185 174:194 175:199 176:179 177:187 178:173 179:176 180:200 181:188 182:190 183:182 184:191 185:192 186:177 187:175 188:183 189:195 190:193 191:196 192:181 193:174 194:178 195:197 196:184 197:186 198:180 199:189 200:198 201:208 202:207 203:204 204:211 205:201 207:210 208:209 209:203 210:205 211:202 297:304 298:305 299:300 300:317 301:314 302:315 303:313 304:316 305:298 306:297 307:311 308:321 309:308 310:312 311:310 312:319 313:303 314:309 315:306 316:318 317:299 318:302 319:301 321:307 323:354 324:351 325:342 326:335 327:359 328:358 329:343 330:324 331:339 332:338 333:356 334:360 335:363 336:337 337:329 338:334 339:327 340:348 341:326 342:350 343:361 344:336 345:332 346:344 347:340 348:362 349:357 350:323 351:341 352:333 353:330 354:347 355:353 356:352 357:328 358:325 359:346 360:355 361:349 362:331 363:345 366:394 367:382 368:392 369:374 370:400 371:404 372:375 373:398 374:405 375:381 376:380 377:384 378:366 379:373 380:399 381:385 382:383 383:403 384:401 385:397 386:379 387:388 388:406 389:370 390:371 391:369 392:378 393:376 394:367 395:389 396:372 397:387 398:377 399:390 400:391 401:393 403:396 404:386 405:395 406:368 410:419 412:426 413:437 414:434 415:425 416:414 417:420 418:429 419:430 420:410 421:417 422:421 423:428 425:413 426:427 427:422 428:436 429:432 430:412 431:418 432:431 434:423 435:416 436:435 437:415 446:443 448:443 457:445 479:480 480:479
+level looks 97:98 98:99 99:97 159:160 160:161 161:159 166:168 167:170 168:169 169:171 170:172 171:166 172:167 173:189 174:194 175:192 176:183 177:181 178:185 179:199 180:195 181:188 182:197 183:191 184:173 185:179 186:187 187:193 188:176 189:190 190:174 191:198 192:175 193:200 194:186 195:196 196:180 197:182 198:184 199:178 200:177 201:206 202:210 203:201 204:209 205:207 206:211 207:204 208:203 209:202 210:208 211:205 297:311 298:304 299:313 300:310 301:307 302:309 303:300 304:306 305:297 306:316 307:315 309:319 310:305 311:298 312:314 313:299 314:303 315:320 316:321 317:312 319:317 320:301 321:302 323:330 324:339 325:356 326:352 327:350 328:323 329:354 330:325 331:345 333:357 334:363 335:361 336:344 337:324 338:360 339:327 340:353 341:340 342:326 343:362 344:341 345:335 346:347 347:351 349:336 350:328 351:342 352:355 353:329 354:349 355:333 356:338 357:337 359:346 360:343 361:334 362:359 363:331 366:406 367:393 368:404 369:405 370:388 371:398 372:366 373:386 374:402 375:368 376:377 377:395 378:394 379:376 380:369 381:380 382:391 383:384 384:400 385:370 386:374 388:389 389:373 390:396 391:385 392:383 393:379 394:401 395:375 396:392 397:372 398:371 399:367 400:397 401:381 402:403 403:390 404:382 405:378 406:399 410:420 411:432 412:421 413:419 414:434 415:414 416:417 417:415 418:429 419:425 420:422 421:437 422:427 423:436 424:433 425:412 426:435 427:426 428:430 429:423 430:418 431:411 432:413 433:428 434:431 435:410 436:424 437:416 457:445 479:480 480:479
 level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
 level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
 level row 3 typ=20{5}212P{8}2H{7}2P{4}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
 level row 4 typ=20{5}212P{8}2H{7}2P{4}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
 level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
-level row 6 typ=20{5}212P{8}2K{7}2P{4}2120{54} flags=0O{4}080100{6}0100{12}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
-level row 7 typ=20{5}212P{8}2K{7}2P{4}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{8}2K{7}2P{4}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{8}2K{7}2P{4}2120{54} flags=0O{4}080100{8}0100{10}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
 level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
 level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
 level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
@@ -64,19 +64,19 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
-level stair 12,6 up=1 ladder=0 to=7,5 traversed=0
-mon 62 mnum=44 species=44 cham=-1 x=18 y=7 mux=0 muy=0 mhp=8 mhpmax=8 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=2 minvent=[{"o_id":67,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":66,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":64,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}]
-mon 60 mnum=111 species=111 cham=-1 x=17 y=6 mux=0 muy=0 mhp=20 mhpmax=20 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
-mon 59 mnum=126 species=126 cham=-1 x=16 y=6 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-mon 58 mnum=322 species=322 cham=-1 x=15 y=6 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-mon 56 mnum=3 species=3 cham=-1 x=14 y=6 mux=0 muy=0 mhp=11 mhpmax=11 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-mon 54 mnum=259 species=259 cham=-1 x=19 y=4 mux=0 muy=0 mhp=120 mhpmax=120 m_lev=17 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-mon 53 mnum=212 species=212 cham=-1 x=18 y=3 mux=0 muy=0 mhp=22 mhpmax=22 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-mon 52 mnum=319 species=319 cham=-1 x=17 y=3 mux=0 muy=0 mhp=19 mhpmax=19 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-mon 50 mnum=73 species=73 cham=-1 x=16 y=3 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
-mon 44 mnum=165 species=165 cham=-1 x=15 y=3 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 minvent=[{"o_id":48,"otyp":18,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"age":1},{"o_id":46,"otyp":83,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"age":1}]
-mon 43 mnum=12 species=12 cham=-1 x=14 y=3 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
-hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=69 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=55 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":36,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":37,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":39,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":41,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+level stair 14,7 up=1 ladder=0 to=7,5 traversed=0
+mon 62 mnum=44 species=44 cham=-1 x=18 y=7 mux=0 muy=0 mhp=7 mhpmax=7 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=46 minvent=[{"o_id":70,"otyp":315,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":69,"otyp":91,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":4},{"o_id":68,"otyp":157,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"dknown":1,"age":1,"owornmask":8},{"o_id":67,"otyp":30,"quan":1,"spe":0,"corpsenm":-1,"owt":35,"age":1},{"o_id":66,"otyp":49,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"age":1},{"o_id":64,"otyp":164,"quan":1,"spe":1,"corpsenm":-1,"owt":50,"blessed":1,"dknown":1,"age":1,"owornmask":32},{"o_id":63,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}]
+mon 61 mnum=111 species=111 cham=-1 x=17 y=6 mux=0 muy=0 mhp=17 mhpmax=17 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 60 mnum=126 species=126 cham=-1 x=16 y=6 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 59 mnum=322 species=322 cham=-1 x=15 y=6 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 58 mnum=3 species=3 cham=-1 x=14 y=6 mux=0 muy=0 mhp=11 mhpmax=11 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 57 mnum=259 species=259 cham=-1 x=19 y=4 mux=0 muy=0 mhp=120 mhpmax=120 m_lev=17 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 55 mnum=212 species=212 cham=-1 x=18 y=3 mux=0 muy=0 mhp=14 mhpmax=14 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 54 mnum=319 species=319 cham=-1 x=17 y=3 mux=0 muy=0 mhp=21 mhpmax=21 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 53 mnum=73 species=73 cham=-1 x=16 y=3 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 49 mnum=165 species=165 cham=-1 x=15 y=3 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 minvent=[{"o_id":51,"otyp":224,"quan":1,"spe":1,"corpsenm":-1,"owt":2,"known":1,"age":200}]
+mon 47 mnum=12 species=12 cham=-1 x=14 y=3 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=72 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=75 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":41,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":42,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":43,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":45,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 3 born=1 died=0 flags=0
 vitals 12 born=1 died=0 flags=0
 vitals 44 born=1 died=0 flags=0
@@ -90,1019 +90,980 @@ vitals 319 born=1 died=0 flags=0
 vitals 322 born=1 died=0 flags=0
 cmd key m
 cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(82)=57 @moveloop_core allmain.c:360
-rng rn2(31)=11 @moveloop_core allmain.c:415
-mon 62 movement=12
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=31 @moveloop_core allmain.c:360
+mon 61 movement=24
 mon 60 movement=24
-mon 59 movement=24
-mon 56 movement=12
-mon 53 movement=12
-mon 52 movement=12
-mon 43 movement=12
+mon 59 movement=12
+mon 58 movement=12
+mon 55 movement=24
+mon 54 movement=12
+mon 47 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 cmd key m
 cmd key s
-msg The dwarf burns to a crisp.
-rng rn2(100)=67 @obj_resists zap.c:1469
-rng rn2(100)=30 @obj_resists zap.c:1469
-rng rn2(100)=85 @obj_resists zap.c:1469
-msg You see a dwarvish cloak hit lava and burn up!
-rng rn2(100)=46 @obj_resists zap.c:1469
 rng rn2(5)=2 @distfleeck monmove.c:538
-sq 18 7 pile=[{"o_id":66,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":67,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1}]
-mon 62 mhp=0 movement=0 mstate=2 misc_worn_check=536870912 minvent=[]
-mon 60 mux=8 muy=5 movement=12
+mon 61 mux=8 muy=5 movement=12
 hero umovement=0
-vitals 44 born=1 died=1 flags=0
+call m_move 61 after=0
+mon 61 x=16 y=5 mtrack=[[17,6],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 60 mux=8 muy=5 movement=12
 call m_move 60 after=0
-mon 60 x=16 y=5 mtrack=[[17,6],[0,0],[0,0],[0,0]]
+rng rn2(3)=2 @m_move monmove.c:1871
+mon 60 x=15 y=5 mtrack=[[16,6],[0,0],[0,0],[0,0]]
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 59 mux=8 muy=5 movement=12
-call m_move 59 after=0
-rng rn2(3)=0 @m_move monmove.c:1871
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=0 @m_move monmove.c:1970
-rng rn2(3)=1 @m_move monmove.c:1970
-rng rn2(4)=1 @m_move monmove.c:1970
-rng rn2(5)=2 @m_move monmove.c:1970
-rng rn2(6)=3 @m_move monmove.c:1970
-mon 59 x=15 y=7 mtrack=[[16,6],[0,0],[0,0],[0,0]]
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
+msg The newt burns to a crisp.
 msg The fire ant burns slightly.
-rng rnd(79)=16 @rloc teleport.c:1850
-rng rn2(21)=5 @rloc teleport.c:1851
-rng rnd(79)=54 @rloc teleport.c:1850
-rng rn2(21)=5 @rloc teleport.c:1851
-rng rnd(79)=34 @rloc teleport.c:1850
-rng rn2(21)=7 @rloc teleport.c:1851
-rng rnd(79)=76 @rloc teleport.c:1850
-rng rn2(21)=10 @rloc teleport.c:1851
-rng rnd(79)=53 @rloc teleport.c:1850
-rng rn2(21)=10 @rloc teleport.c:1851
-rng rnd(79)=70 @rloc teleport.c:1850
-rng rn2(21)=6 @rloc teleport.c:1851
-rng rnd(79)=66 @rloc teleport.c:1850
+rng rnd(79)=39 @rloc teleport.c:1850
 rng rn2(21)=16 @rloc teleport.c:1851
-rng rnd(79)=73 @rloc teleport.c:1850
-rng rn2(21)=1 @rloc teleport.c:1851
-rng rnd(79)=62 @rloc teleport.c:1850
-rng rn2(21)=19 @rloc teleport.c:1851
-rng rnd(79)=73 @rloc teleport.c:1850
-rng rn2(21)=13 @rloc teleport.c:1851
-rng rnd(79)=3 @rloc teleport.c:1850
-rng rn2(21)=0 @rloc teleport.c:1851
-rng rnd(79)=53 @rloc teleport.c:1850
-rng rn2(21)=13 @rloc teleport.c:1851
-rng rnd(79)=12 @rloc teleport.c:1850
-rng rn2(21)=1 @rloc teleport.c:1851
-rng rnd(79)=60 @rloc teleport.c:1850
-rng rn2(21)=0 @rloc teleport.c:1851
-rng rnd(79)=27 @rloc teleport.c:1850
-rng rn2(21)=8 @rloc teleport.c:1851
-rng rnd(79)=6 @rloc teleport.c:1850
-rng rn2(21)=15 @rloc teleport.c:1851
-rng rnd(79)=28 @rloc teleport.c:1850
-rng rn2(21)=0 @rloc teleport.c:1851
-rng rnd(79)=74 @rloc teleport.c:1850
-rng rn2(21)=6 @rloc teleport.c:1851
-rng rnd(79)=41 @rloc teleport.c:1850
-rng rn2(21)=20 @rloc teleport.c:1851
-rng rnd(79)=22 @rloc teleport.c:1850
-rng rn2(21)=12 @rloc teleport.c:1851
-rng rnd(79)=59 @rloc teleport.c:1850
-rng rn2(21)=12 @rloc teleport.c:1851
-rng rnd(79)=79 @rloc teleport.c:1850
-rng rn2(21)=5 @rloc teleport.c:1851
-rng rnd(79)=38 @rloc teleport.c:1850
-rng rn2(21)=0 @rloc teleport.c:1851
-rng rnd(79)=67 @rloc teleport.c:1850
-rng rn2(21)=16 @rloc teleport.c:1851
-rng rnd(79)=1 @rloc teleport.c:1850
-rng rn2(21)=4 @rloc teleport.c:1851
-rng rnd(79)=48 @rloc teleport.c:1850
-rng rn2(21)=1 @rloc teleport.c:1851
-rng rnd(79)=15 @rloc teleport.c:1850
-rng rn2(21)=0 @rloc teleport.c:1851
-rng rnd(79)=70 @rloc teleport.c:1850
+rng rnd(79)=30 @rloc teleport.c:1850
 rng rn2(21)=18 @rloc teleport.c:1851
-rng rnd(79)=63 @rloc teleport.c:1850
-rng rn2(21)=19 @rloc teleport.c:1851
-rng rnd(79)=61 @rloc teleport.c:1850
+rng rnd(79)=31 @rloc teleport.c:1850
+rng rn2(21)=5 @rloc teleport.c:1851
+rng rnd(79)=59 @rloc teleport.c:1850
+rng rn2(21)=2 @rloc teleport.c:1851
+rng rnd(79)=23 @rloc teleport.c:1850
+rng rn2(21)=14 @rloc teleport.c:1851
+rng rnd(79)=44 @rloc teleport.c:1850
 rng rn2(21)=3 @rloc teleport.c:1851
-rng rnd(79)=57 @rloc teleport.c:1850
-rng rn2(21)=12 @rloc teleport.c:1851
-rng rnd(79)=42 @rloc teleport.c:1850
-rng rn2(21)=16 @rloc teleport.c:1851
-rng rnd(79)=41 @rloc teleport.c:1850
-rng rn2(21)=10 @rloc teleport.c:1851
-rng rnd(79)=69 @rloc teleport.c:1850
-rng rn2(21)=16 @rloc teleport.c:1851
-rng rnd(79)=20 @rloc teleport.c:1850
-rng rn2(21)=17 @rloc teleport.c:1851
-rng rnd(79)=34 @rloc teleport.c:1850
-rng rn2(21)=12 @rloc teleport.c:1851
-rng rnd(79)=7 @rloc teleport.c:1850
+rng rnd(79)=70 @rloc teleport.c:1850
+rng rn2(21)=8 @rloc teleport.c:1851
+rng rnd(79)=24 @rloc teleport.c:1850
 rng rn2(21)=7 @rloc teleport.c:1851
-msg The fire ant vanishes and reappears close by.
+msg The fire ant vanishes and reappears farther away.
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 59 mhp=0 movement=0 mstate=2
+mon 58 x=24 y=7 mux=8 muy=5 mhp=10 movement=0
+vitals 322 born=1 died=1 flags=0
+call m_move 58 after=0
+mon 58 x=23 y=6 mtrack=[[24,7],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 55 mux=8 muy=5 movement=12
+call m_move 55 after=0
+mon 55 x=17 y=4 mtrack=[[18,3],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 56 x=7 y=7 mux=8 muy=5 mhp=10 movement=0
-call m_move 56 after=0
-mon 56 x=8 y=6 mtrack=[[7,7],[0,0],[0,0],[0,0]]
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 53 mux=8 muy=5 movement=0
-call m_move 53 after=0
-mon 53 x=17 y=4 mtrack=[[18,3],[0,0],[0,0],[0,0]]
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 52 mux=8 muy=5 movement=0
-call m_move 52 after=0
-rng rn2(5)=2 @postmov monmove.c:1696
+mon 54 mux=8 muy=5 movement=0
+call m_move 54 after=0
+rng rn2(5)=3 @postmov monmove.c:1696
 msg You see the giant eel dive under the water.
-mon 52 x=16 y=4 mtrack=[[17,3],[0,0],[0,0],[0,0]] mundetected=1
+mon 54 x=16 y=4 mtrack=[[17,3],[0,0],[0,0],[0,0]] mundetected=1
 ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
 msg The jackal drowns.
 rng rn2(2)=0 @corpse_chance mon.c:3248
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(3)=2 @rndmonst_adj makemon.c:1716
-rng rn2(4)=0 @rndmonst_adj makemon.c:1716
-rng rn2(5)=0 @rndmonst_adj makemon.c:1716
-rng rn2(7)=1 @rndmonst_adj makemon.c:1716
-rng rn2(8)=0 @rndmonst_adj makemon.c:1716
-rng rn2(11)=9 @rndmonst_adj makemon.c:1716
-rng rn2(15)=12 @rndmonst_adj makemon.c:1716
-rng rn2(16)=8 @rndmonst_adj makemon.c:1716
-rng rn2(21)=10 @rndmonst_adj makemon.c:1716
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=3 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=0 @rndmonst_adj makemon.c:1716
+rng rn2(21)=20 @rndmonst_adj makemon.c:1716
 rng rn2(2)=1 @mksobj mkobj.c:1222
-rng rnz(10)=8 @start_corpse_timeout mkobj.c:1413
-rng rn2(5)=3 @distfleeck monmove.c:538
-sq 14 3 pile=[{"o_id":69,"otyp":265,"quan":1,"spe":2,"corpsenm":12,"owt":300,"known":1,"age":2,"timed":1}]
-mon 60 movement=0
-mongone 62
-mongone 43
-hero ident=70
+rng rnz(10)=6 @start_corpse_timeout mkobj.c:1413
+rng rn2(5)=0 @distfleeck monmove.c:538
+sq 14 3 pile=[{"o_id":72,"otyp":265,"quan":1,"spe":1,"corpsenm":12,"owt":300,"known":1,"age":2,"timed":1}]
+mon 61 movement=0
+mongone 59
+mongone 47
+hero ident=73
 vitals 12 born=1 died=1 flags=0
+call m_move 61 after=0
+rng rn2(20)=3 @m_move monmove.c:1963
+mon 61 x=15 y=4 mtrack=[[16,5],[17,6],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 60 movement=0
 call m_move 60 after=0
-rng rn2(20)=17 @m_move monmove.c:1963
-mon 60 x=15 mtrack=[[16,5],[17,6],[0,0],[0,0]]
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(24)=23 @m_move monmove.c:1963
+mon 60 x=14 mtrack=[[15,5],[16,6],[0,0],[0,0]]
 ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 59 movement=0
-call m_move 59 after=0
-rng rn2(3)=0 @m_move monmove.c:1871
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=1 @m_move monmove.c:1970
-rng rn2(3)=2 @m_move monmove.c:1970
-rng rn2(4)=3 @m_move monmove.c:1970
-mon 59 x=14 y=6 mtrack=[[15,7],[16,6],[0,0],[0,0]]
+mon 55 movement=0
+call m_move 55 after=0
+rng rn2(24)=22 @m_move monmove.c:1963
+mon 55 x=16 y=5 mtrack=[[17,4],[18,3],[0,0],[0,0]]
 ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(82)=60 @moveloop_core allmain.c:360
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=69 @moveloop_core allmain.c:360
+mon 61 movement=24
 mon 60 movement=24
-mon 59 movement=24
 mon 58 movement=12
-mon 56 movement=24
+mon 57 movement=12
+mon 55 movement=12
+mon 54 movement=12
 mon 53 movement=12
-mon 52 movement=12
-mon 50 movement=12
-mon 44 movement=12
 hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-mon 60 movement=12
+mon 61 movement=12
 hero umovement=0
+call m_move 61 after=0
+mon 61 x=14 mtrack=[[15,4],[16,5],[17,6],[0,0]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 60 movement=12
 call m_move 60 after=0
-rng rn2(20)=3 @m_move monmove.c:1963
-mon 60 x=14 mtrack=[[15,5],[16,5],[17,6],[0,0]]
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 59 movement=12
-call m_move 59 after=0
 rng rn2(3)=1 @m_move monmove.c:1871
-rng rn2(24)=15 @m_move monmove.c:1963
-mon 59 x=13 y=5 mtrack=[[14,6],[15,7],[16,6],[0,0]]
+rng rn2(28)=22 @m_move monmove.c:1963
+mon 60 x=13 mtrack=[[14,5],[15,5],[16,6],[0,0]]
 ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-msg The newt burns to a crisp.
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(2,4)=2 @hitmu mhitu.c:1187
-msg The fire ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
-msg The fire ant bites again!
-rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
-msg You're on fire!
-rng rn2(20)=8 @mhitm_ad_fire uhitm.c:2579
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 58 mhp=0 movement=0 mstate=2
-mon 56 movement=12
-mon 53 movement=0
-hero hp=891
-vitals 322 born=1 died=1 flags=0
-call m_move 53 after=0
-rng rn2(24)=19 @m_move monmove.c:1963
-mon 53 x=16 y=5 mtrack=[[17,4],[18,3],[0,0],[0,0]]
+mon 58 movement=0
+call m_move 58 after=0
+rng rn2(32)=25 @m_move monmove.c:1963
+mon 58 x=22 y=5 mtrack=[[23,6],[24,7],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @minliquid_core mon.c:993
+rng d(2,6)=4 @minliquid_core mon.c:994
+msg The iron golem rusts.
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 57 mux=8 muy=5 mhp=116 mhpmax=116 movement=0
+call m_move 57 after=0
+mon 57 x=18 y=5 mtrack=[[19,4],[0,0],[0,0],[0,0]]
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-rng rn2(12)=11 @m_move monmove.c:1963
-mon 52 x=15 mtrack=[[16,4],[17,3],[0,0],[0,0]]
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 55 movement=0
+call m_move 55 after=0
+rng rn2(16)=7 @m_move monmove.c:1963
+mon 55 x=15 mtrack=[[16,5],[17,4],[18,3],[0,0]]
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 54 movement=0
+call m_move 54 after=0
+rng rn2(12)=10 @m_move monmove.c:1963
+mon 54 x=15 mtrack=[[16,4],[17,3],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
 msg The hill orc drowns.
-rng rn2(2)=1 @corpse_chance mon.c:3248
-msg The gnome drowns.
-rng rn2(20)=14 @water_damage trap.c:4771
-rng rn2(20)=11 @water_damage trap.c:4771
-rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rn2(2)=0 @corpse_chance mon.c:3248
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
 rng rn2(4)=0 @rndmonst_adj makemon.c:1716
 rng rn2(5)=4 @rndmonst_adj makemon.c:1716
-rng rn2(7)=4 @rndmonst_adj makemon.c:1716
-rng rn2(8)=6 @rndmonst_adj makemon.c:1716
-rng rn2(11)=6 @rndmonst_adj makemon.c:1716
-rng rn2(15)=9 @rndmonst_adj makemon.c:1716
-rng rn2(16)=7 @rndmonst_adj makemon.c:1716
-rng rn2(21)=14 @rndmonst_adj makemon.c:1716
-rng rn2(2)=1 @mksobj mkobj.c:1222
-rng rnz(10)=36 @start_corpse_timeout mkobj.c:1413
-rng rn2(5)=1 @distfleeck monmove.c:538
-sq 15 3 pile=[{"o_id":70,"otyp":265,"quan":1,"spe":1,"corpsenm":165,"owt":650,"known":1,"age":3,"timed":1},{"o_id":46,"otyp":83,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1},{"o_id":48,"otyp":18,"quan":6,"spe":0,"corpsenm":-1,"owt":6,"oeroded":1,"dknown":1,"age":1}]
-mon 60 movement=0
-mongone 44
-mongone 50
-mongone 58
-hero ident=72
+rng rn2(7)=1 @rndmonst_adj makemon.c:1716
+rng rn2(8)=4 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=12 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=5 @start_corpse_timeout mkobj.c:1413
+rng rn2(5)=4 @distfleeck monmove.c:538
+sq 16 3 pile=[{"o_id":73,"otyp":265,"quan":1,"spe":2,"corpsenm":73,"owt":1000,"known":1,"age":3,"timed":1}]
+mon 61 movement=0
+mongone 53
+hero ident=75
 vitals 73 born=1 died=1 flags=0
-vitals 165 born=1 died=1 flags=0
-call m_move 60 after=0
-rng rn2(24)=3 @m_move monmove.c:1963
-mon 60 x=13 y=4 mtrack=[[14,5],[15,5],[16,5],[17,6]]
+call m_move 61 after=0
+mon 61 x=13 mtrack=[[14,4],[15,4],[16,5],[17,6]]
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 59 movement=0
-call m_move 59 after=0
-rng rn2(3)=2 @m_move monmove.c:1871
-rng rn2(28)=26 @m_move monmove.c:1963
-mon 59 x=12 mtrack=[[13,5],[14,6],[15,7],[16,6]]
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 60 movement=0
+call m_move 60 after=0
+rng rn2(3)=1 @m_move monmove.c:1871
+rng rn2(28)=19 @m_move monmove.c:1963
+mon 60 x=12 mtrack=[[13,5],[14,5],[15,5],[16,6]]
 ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(2,4)=2 @hitmu mhitu.c:1187
-msg The fire ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=11 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The fire ant bites again!
-rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
-msg You're on fire!
-rng rn2(20)=14 @mhitm_ad_fire uhitm.c:2579
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=20 @regen_hp allmain.c:662
-rng rn2(82)=52 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=8 @moveloop_core allmain.c:360
+mon 61 movement=24
 mon 60 movement=24
-mon 59 movement=24
-mon 56 movement=24
-mon 53 movement=12
-mon 52 movement=12
-hero hp=884 moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+mon 58 movement=12
+mon 57 movement=12
+mon 55 movement=24
+mon 54 movement=12
+mon 49 movement=12
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 60 movement=12
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 61 movement=12
 hero umovement=0
-call m_move 60 after=0
-rng rn2(28)=26 @m_move monmove.c:1963
-mon 60 x=12 mtrack=[[13,4],[14,5],[15,5],[16,5]]
+call m_move 61 after=0
+rng rn2(28)=12 @m_move monmove.c:1963
+mon 61 x=12 mtrack=[[13,4],[14,4],[15,4],[16,5]]
 ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 59 movement=12
-call m_move 59 after=0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 60 movement=12
+call m_move 60 after=0
 rng rn2(3)=0 @m_move monmove.c:1871
 rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
 rng rn2(3)=2 @m_move monmove.c:1970
-rng rn2(4)=1 @m_move monmove.c:1970
-rng rn2(5)=1 @m_move monmove.c:1970
-rng rn2(6)=4 @m_move monmove.c:1970
-rng rn2(7)=6 @m_move monmove.c:1970
-mon 59 x=11 y=4 mtrack=[[12,5],[13,5],[14,6],[15,7]]
+rng rn2(4)=0 @m_move monmove.c:1970
+rng rn2(5)=3 @m_move monmove.c:1970
+rng rn2(6)=5 @m_move monmove.c:1970
+rng rn2(7)=4 @m_move monmove.c:1970
+mon 60 y=6 mtrack=[[12,5],[13,5],[14,5],[15,5]]
 ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
-msg The fire ant misses!
-rng rnd(21)=11 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The fire ant bites!
-rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
-msg You're on fire!
-rng rn2(20)=5 @mhitm_ad_fire uhitm.c:2579
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 56 movement=12
-mon 53 movement=0
-hero hp=879
-call m_move 53 after=0
-rng rn2(16)=3 @m_move monmove.c:1963
-mon 53 x=15 mtrack=[[16,5],[17,4],[18,3],[0,0]]
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-rng rn2(20)=17 @m_move monmove.c:1963
-mon 52 x=14 mtrack=[[15,4],[16,4],[17,3],[0,0]]
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 58 movement=0
+call m_move 58 after=0
+rng rn2(32)=8 @m_move monmove.c:1963
+mon 58 x=21 mtrack=[[22,5],[23,6],[24,7],[0,0]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 57 movement=0
+call m_move 57 after=0
+mon 57 x=17 mtrack=[[18,5],[19,4],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 55 movement=12
+call m_move 55 after=0
+rng rn2(16)=15 @m_move monmove.c:1963
+mon 55 x=14 mtrack=[[15,5],[16,5],[17,4],[18,3]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 54 movement=0
+call m_move 54 after=0
+rng rn2(16)=5 @m_move monmove.c:1963
+mon 54 x=14 mtrack=[[15,4],[16,4],[17,3],[0,0]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The gnome drowns.
+rng rn2(20)=15 @water_damage trap.c:4771
+rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(5)=1 @distfleeck monmove.c:538
+sq 15 3 pile=[{"o_id":51,"otyp":224,"quan":1,"spe":1,"corpsenm":-1,"owt":2,"known":1,"dknown":1,"age":200}]
+mon 61 movement=0
+mongone 49
+vitals 165 born=1 died=1 flags=0
+call m_move 61 after=0
+rng rn2(32)=8 @m_move monmove.c:1963
+mon 61 x=11 y=5 mtrack=[[12,4],[13,4],[14,4],[15,4]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
 mon 60 movement=0
 call m_move 60 after=0
-rng rn2(28)=25 @m_move monmove.c:1963
-mon 60 x=11 y=5 mtrack=[[12,4],[13,4],[14,5],[15,5]]
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(28)=14 @m_move monmove.c:1963
+rng rn2(24)=4 @m_move monmove.c:1963
+mon 60 x=11 mtrack=[[12,6],[12,5],[13,5],[14,5]]
 ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 59 movement=0
-call m_move 59 after=0
-rng rn2(3)=1 @m_move monmove.c:1871
-rng rn2(28)=7 @m_move monmove.c:1963
-mon 59 x=10 y=5 mtrack=[[11,4],[12,5],[13,5],[14,6]]
+mon 55 movement=0
+call m_move 55 after=0
+rng rn2(20)=0 @m_move monmove.c:1963
+mon 55 x=13 mtrack=[[14,5],[15,5],[16,5],[17,4]]
 ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The fire ant bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The fire ant bites again!
-rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
-msg You're on fire!
-rng rn2(20)=0 @mhitm_ad_fire uhitm.c:2579
-rng rn2(5)=3 @destroy_items zap.c:5998
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=50 @regen_hp allmain.c:662
-rng rn2(82)=13 @moveloop_core allmain.c:360
-mon 60 movement=24
-mon 59 movement=24
-mon 56 movement=24
-mon 53 movement=12
-hero hp=868 moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=29 @moveloop_core allmain.c:360
+mon 62 movement=12
+mon 61 movement=24
+mon 60 movement=12
+mon 58 movement=24
+mon 57 movement=12
+mon 55 movement=24
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
+msg The dwarf burns to a crisp.
+rng rn2(100)=17 @obj_resists zap.c:1469
+msg The white potion boils and explodes.
+rng rn2(100)=40 @obj_resists zap.c:1469
+rng rn2(100)=71 @obj_resists zap.c:1469
+rng rn2(100)=43 @obj_resists zap.c:1469
+rng rn2(100)=63 @obj_resists zap.c:1469
+rng rn2(100)=64 @obj_resists zap.c:1469
+rng rn2(100)=99 @obj_resists zap.c:1469
+rng rn2(100)=16 @obj_resists zap.c:1469
+msg You see a dwarvish cloak hit lava and burn up!
+rng rn2(100)=94 @obj_resists zap.c:1469
+rng rn2(5)=2 @distfleeck monmove.c:538
+sq 18 7 pile=[{"o_id":64,"otyp":164,"quan":1,"spe":1,"corpsenm":-1,"owt":50,"blessed":1,"dknown":1,"age":1},{"o_id":66,"otyp":49,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1},{"o_id":67,"otyp":30,"quan":1,"spe":0,"corpsenm":-1,"owt":35,"dknown":1,"age":1},{"o_id":68,"otyp":157,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"dknown":1,"age":1},{"o_id":69,"otyp":91,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1}]
+mon 62 mhp=0 movement=0 mstate=2 misc_worn_check=536870912 minvent=[]
+mon 61 movement=12
+hero umovement=0
+vitals 44 born=1 died=1 flags=0
+call m_move 61 after=0
+rng rn2(28)=18 @m_move monmove.c:1963
+mon 61 x=10 mtrack=[[11,5],[12,4],[13,4],[14,4]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 60 movement=0
+call m_move 60 after=0
+rng rn2(3)=0 @m_move monmove.c:1871
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=2 @m_move monmove.c:1970
+rng rn2(4)=2 @m_move monmove.c:1970
+rng rn2(5)=0 @m_move monmove.c:1970
+rng rn2(6)=4 @m_move monmove.c:1970
+rng rn2(7)=2 @m_move monmove.c:1970
+mon 60 x=12 y=5 mtrack=[[11,6],[12,6],[12,5],[13,5]]
+ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 58 movement=12
+call m_move 58 after=0
+rng rn2(24)=1 @m_move monmove.c:1963
+mon 58 x=20 mtrack=[[21,5],[22,5],[23,6],[24,7]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 57 movement=0
+call m_move 57 after=0
+rng rn2(8)=6 @m_move monmove.c:1963
+mon 57 x=16 mtrack=[[17,5],[18,5],[19,4],[0,0]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 57 weapon_check=1
+mon 55 movement=12
+call m_move 55 after=0
+rng rn2(20)=3 @m_move monmove.c:1963
+mon 55 x=12 y=4 mtrack=[[13,5],[14,5],[15,5],[16,5]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 61 movement=0
+mongone 62
+call m_move 61 after=0
+rng rn2(32)=17 @m_move monmove.c:1963
+mon 61 x=9 mtrack=[[10,5],[11,5],[12,4],[13,4]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 58 movement=0
+call m_move 58 after=0
+rng rn2(16)=3 @m_move monmove.c:1963
+mon 58 x=19 mtrack=[[20,5],[21,5],[22,5],[23,6]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 55 movement=0
+call m_move 55 after=0
+rng rn2(28)=1 @m_move monmove.c:1963
+mon 55 x=11 y=5 mtrack=[[12,4],[13,5],[14,5],[15,5]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=26 @moveloop_core allmain.c:360
+mon 61 movement=24
+mon 60 movement=24
+mon 58 movement=24
+mon 55 movement=24
+hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:848
+rng d(1,10)=6 @gulpmu mhitu.c:1292
+msg The fire vortex engulfs you!
+rng rnd(12)=5 @gulpmu mhitu.c:1392
+rng rn2(2)=1 @gulpmu mhitu.c:1518
+msg You are burning to a crisp!
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 61 x=8 movement=12
+mon 60 movement=12
+hero hp=894 umovement=0 uswallow=1 ustuck=61
+call m_move 60 after=0
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 58 movement=12
+call m_move 58 after=0
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 55 movement=12
+call m_move 55 after=0
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng d(1,10)=8 @gulpmu mhitu.c:1292
+rng rn2(2)=0 @gulpmu mhitu.c:1518
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 61 movement=0
+mon 60 movement=0
+call m_move 60 after=0
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 58 movement=0
+call m_move 58 after=0
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 55 movement=0
+call m_move 55 after=0
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:662
+rng rn2(73)=34 @moveloop_core allmain.c:360
+mon 61 movement=24
+mon 60 movement=24
+mon 58 movement=12
+mon 55 movement=12
+mon 54 movement=12
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+msg What are you looking for?  The exit?
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng d(1,10)=1 @gulpmu mhitu.c:1292
+rng rn2(2)=0 @gulpmu mhitu.c:1518
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 61 movement=12
 mon 60 movement=12
 hero umovement=0
 call m_move 60 after=0
-rng rn2(28)=22 @m_move monmove.c:1963
-mon 60 x=10 y=4 mtrack=[[11,5],[12,4],[13,4],[14,5]]
 ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
+mon 58 movement=0
+call m_move 58 after=0
+ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 59 movement=12
-call m_move 59 after=0
-rng rn2(3)=2 @m_move monmove.c:1871
-rng rn2(28)=15 @m_move monmove.c:1963
-mon 59 x=9 mtrack=[[10,5],[11,4],[12,5],[13,5]]
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 55 movement=0
+call m_move 55 after=0
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
-msg The fire ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
-msg The fire ant misses!
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 56 movement=12
-mon 53 movement=0
-hero hp=861
-call m_move 53 after=0
-rng rn2(16)=3 @m_move monmove.c:1963
-mon 53 x=14 mtrack=[[15,5],[16,5],[17,4],[18,3]]
+mon 54 movement=0
+call m_move 54 after=0
 ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng d(1,10)=1 @gulpmu mhitu.c:1292
+rng rn2(2)=0 @gulpmu mhitu.c:1518
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 61 movement=0
 mon 60 movement=0
 call m_move 60 after=0
-rng rn2(28)=4 @m_move monmove.c:1963
-mon 60 x=9 mtrack=[[10,4],[11,5],[12,4],[13,4]]
 ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-mon 59 movement=0
-call m_move 59 after=0
-rng rn2(3)=2 @m_move monmove.c:1871
-rng rn2(24)=11 @m_move monmove.c:1963
-ret m_move 0
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(1,4)=1 @hitmu mhitu.c:1187
-msg The bat bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The fire ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=16 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
-msg The fire ant bites again!
-rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
-msg You're on fire!
-rng rn2(20)=0 @mhitm_ad_fire uhitm.c:2579
-rng rn2(5)=3 @destroy_items zap.c:5998
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=37 @regen_hp allmain.c:662
-rng rn2(82)=2 @moveloop_core allmain.c:360
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=68 @regen_hp allmain.c:662
+rng rn2(73)=66 @moveloop_core allmain.c:360
+mon 61 movement=24
 mon 60 movement=24
-mon 59 movement=12
-mon 56 movement=24
-mon 53 movement=24
-mon 52 movement=12
-hero hp=847 moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+mon 58 movement=24
+mon 55 movement=24
+mon 54 movement=12
+hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:848
-rng d(1,10)=6 @gulpmu mhitu.c:1292
-msg The fire vortex engulfs you!
-rng rnd(12)=1 @gulpmu mhitu.c:1392
-rng rn2(2)=0 @gulpmu mhitu.c:1518
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(4)=2 @dochug monmove.c:886
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 60 x=8 y=5 movement=12
-mon 59 movement=0
-mon 56 movement=12
-mon 53 movement=12
-hero umovement=0 uswallow=1 ustuck=60
-call m_move 53 after=0
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng d(1,10)=1 @gulpmu mhitu.c:1292
+rng d(1,10)=3 @gulpmu mhitu.c:1292
 rng rn2(2)=0 @gulpmu mhitu.c:1518
 msg You get expelled!
 rng rnd(2)=1 @unstuck mon.c:3465
-rng rn2(8)=4 @collect_coords teleport.c:700
-rng rn2(7)=6 @collect_coords teleport.c:700
-rng rn2(6)=5 @collect_coords teleport.c:700
-rng rn2(5)=3 @collect_coords teleport.c:700
-rng rn2(4)=3 @collect_coords teleport.c:700
-rng rn2(3)=0 @collect_coords teleport.c:700
-rng rn2(2)=0 @collect_coords teleport.c:700
-rng rn2(16)=4 @collect_coords teleport.c:700
-rng rn2(15)=11 @collect_coords teleport.c:700
-rng rn2(14)=12 @collect_coords teleport.c:700
-rng rn2(13)=12 @collect_coords teleport.c:700
-rng rn2(12)=0 @collect_coords teleport.c:700
-rng rn2(11)=9 @collect_coords teleport.c:700
-rng rn2(10)=5 @collect_coords teleport.c:700
-rng rn2(9)=0 @collect_coords teleport.c:700
-rng rn2(8)=0 @collect_coords teleport.c:700
-rng rn2(7)=0 @collect_coords teleport.c:700
-rng rn2(6)=2 @collect_coords teleport.c:700
-rng rn2(5)=0 @collect_coords teleport.c:700
-rng rn2(4)=2 @collect_coords teleport.c:700
-rng rn2(3)=1 @collect_coords teleport.c:700
-rng rn2(2)=0 @collect_coords teleport.c:700
-rng rn2(24)=23 @collect_coords teleport.c:700
-rng rn2(23)=16 @collect_coords teleport.c:700
-rng rn2(22)=11 @collect_coords teleport.c:700
-rng rn2(21)=15 @collect_coords teleport.c:700
-rng rn2(20)=9 @collect_coords teleport.c:700
-rng rn2(19)=14 @collect_coords teleport.c:700
-rng rn2(18)=12 @collect_coords teleport.c:700
-rng rn2(17)=10 @collect_coords teleport.c:700
-rng rn2(16)=13 @collect_coords teleport.c:700
-rng rn2(15)=4 @collect_coords teleport.c:700
-rng rn2(14)=3 @collect_coords teleport.c:700
-rng rn2(13)=5 @collect_coords teleport.c:700
-rng rn2(12)=8 @collect_coords teleport.c:700
-rng rn2(11)=1 @collect_coords teleport.c:700
-rng rn2(10)=1 @collect_coords teleport.c:700
-rng rn2(9)=0 @collect_coords teleport.c:700
-rng rn2(8)=6 @collect_coords teleport.c:700
-rng rn2(7)=3 @collect_coords teleport.c:700
-rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
 rng rn2(5)=2 @collect_coords teleport.c:700
-rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
 rng rn2(3)=0 @collect_coords teleport.c:700
 rng rn2(2)=1 @collect_coords teleport.c:700
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The fire ant bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=1 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The fire ant bites again!
-rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
-msg You're on fire!
-rng rn2(20)=2 @mhitm_ad_fire uhitm.c:2579
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(16)=10 @collect_coords teleport.c:700
+rng rn2(15)=5 @collect_coords teleport.c:700
+rng rn2(14)=11 @collect_coords teleport.c:700
+rng rn2(13)=12 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=11 @collect_coords teleport.c:700
+rng rn2(23)=22 @collect_coords teleport.c:700
+rng rn2(22)=14 @collect_coords teleport.c:700
+rng rn2(21)=7 @collect_coords teleport.c:700
+rng rn2(20)=8 @collect_coords teleport.c:700
+rng rn2(19)=2 @collect_coords teleport.c:700
+rng rn2(18)=3 @collect_coords teleport.c:700
+rng rn2(17)=15 @collect_coords teleport.c:700
+rng rn2(16)=0 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=1 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=9 @collect_coords teleport.c:700
+rng rn2(11)=10 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 61 x=9 y=4 movement=12 mtrack=[[0,0],[0,0],[0,0],[0,0]] mspec_used=1
+mon 60 movement=12
+hero umovement=0 uswallow=0 ustuck=0
+call m_move 60 after=0
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(28)=10 @m_move monmove.c:1963
+rng rn2(24)=14 @m_move monmove.c:1963
+rng rn2(16)=11 @m_move monmove.c:1963
+mon 60 x=11 y=4 mtrack=[[12,5],[11,6],[12,6],[12,5]]
+ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 60 x=9 y=6 movement=0 mtrack=[[0,0],[0,0],[0,0],[0,0]] mspec_used=1
-mon 56 movement=0
-mon 53 movement=0
-hero hp=838 uswallow=0 ustuck=0
-call m_move 53 after=0
-rng rn2(20)=10 @m_move monmove.c:1963
-mon 53 x=13 mtrack=[[14,5],[15,5],[16,5],[17,4]]
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 58 movement=12
+call m_move 58 after=0
+rng rn2(8)=3 @m_move monmove.c:1963
+mon 58 x=18 mtrack=[[19,5],[20,5],[21,5],[22,5]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 55 movement=12
+call m_move 55 after=0
+rng rn2(28)=19 @m_move monmove.c:1963
+mon 55 x=10 mtrack=[[11,5],[12,4],[13,5],[14,5]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 54 movement=0
+call m_move 54 after=0
+rng rn2(12)=8 @m_move monmove.c:1963
+mon 54 y=3 mtrack=[[14,4],[15,4],[16,4],[17,3]]
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The fire vortex touches you!
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=3 @mhitm_ad_fire uhitm.c:2579
+rng rn2(5)=4 @destroy_items zap.c:5998
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 61 movement=0
+mon 60 movement=0
+hero hp=888
+call m_move 60 after=0
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(28)=22 @m_move monmove.c:1963
+mon 60 x=10 mtrack=[[11,4],[12,5],[11,6],[12,6]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 58 movement=0
+call m_move 58 after=0
+rng rn2(8)=7 @m_move monmove.c:1963
+mon 58 x=17 mtrack=[[18,5],[19,5],[20,5],[21,5]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 55 movement=0
+call m_move 55 after=0
+rng rn2(24)=6 @m_move monmove.c:1963
+mon 55 x=9 mtrack=[[10,5],[11,5],[12,4],[13,5]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=7 @regen_hp allmain.c:662
-rng rn2(82)=44 @moveloop_core allmain.c:360
-mon 60 movement=24 mspec_used=0
-mon 59 movement=24
-mon 56 movement=24
-mon 54 movement=12
-mon 53 movement=12
-mon 52 movement=12
-hero hp=839 moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(73)=23 @moveloop_core allmain.c:360
+mon 61 movement=24 mspec_used=0
+mon 60 movement=24
+mon 58 movement=24
+mon 55 movement=12
+hero moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:848
+rng rnd(20)=16 @mattacku mhitu.c:848
 rng d(1,10)=8 @gulpmu mhitu.c:1292
 msg The fire vortex engulfs you!
-rng rnd(12)=10 @gulpmu mhitu.c:1392
+rng rnd(12)=4 @gulpmu mhitu.c:1392
 rng rn2(2)=1 @gulpmu mhitu.c:1518
 msg You are burning to a crisp!
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(4)=2 @dochug monmove.c:886
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=4 @minliquid_core mon.c:993
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 60 x=8 y=5 movement=12
-mon 59 movement=12
-mon 56 movement=12
-mon 54 mux=8 muy=5 movement=0
-hero hp=831 umovement=0 uswallow=1 ustuck=60
-call m_move 54 after=0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 61 x=8 y=5 movement=12
+mon 60 movement=12
+hero hp=880 umovement=0 uswallow=1 ustuck=61
+call m_move 60 after=0
 ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 58 movement=12
+call m_move 58 after=0
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 53 movement=0
-call m_move 53 after=0
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng d(1,10)=3 @gulpmu mhitu.c:1292
+rng d(1,10)=5 @gulpmu mhitu.c:1292
 rng rn2(2)=1 @gulpmu mhitu.c:1518
 msg You are burning to a crisp!
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(4)=1 @dochug monmove.c:886
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
+mon 61 movement=0
+mon 60 movement=0
+mon 55 movement=0
+hero hp=875
+call m_move 60 after=0
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 58 movement=0
+call m_move 58 after=0
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=0 @regen_hp allmain.c:662
-rng rn2(82)=50 @moveloop_core allmain.c:360
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(73)=38 @moveloop_core allmain.c:360
+mon 61 movement=24
 mon 60 movement=24
-mon 59 movement=24
-mon 56 movement=24
+mon 58 movement=24
+mon 55 movement=12
 mon 54 movement=12
-mon 53 movement=12
-mon 52 movement=12
-hero hp=829 moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 msg What are you looking for?  The exit?
-rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
 rng d(1,10)=2 @gulpmu mhitu.c:1292
 rng rn2(2)=0 @gulpmu mhitu.c:1518
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(4)=3 @dochug monmove.c:886
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=3 @minliquid_core mon.c:993
-rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 61 movement=12
 mon 60 movement=12
-mon 59 movement=12
-mon 56 movement=12
-mon 54 movement=0
 hero umovement=0
-call m_move 54 after=0
+call m_move 60 after=0
 ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 53 movement=0
-call m_move 53 after=0
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng d(1,10)=5 @gulpmu mhitu.c:1292
-rng rn2(2)=1 @gulpmu mhitu.c:1518
-msg You are burning to a crisp!
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(4)=3 @dochug monmove.c:886
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=52 @regen_hp allmain.c:662
-rng rn2(82)=29 @moveloop_core allmain.c:360
-mon 60 movement=24
-mon 59 movement=24
-mon 54 movement=12
-mon 53 movement=12
-mon 52 movement=12
-hero hp=824 moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
-cmd key m
-cmd key s
-msg What are you looking for?  The exit?
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng d(1,10)=5 @gulpmu mhitu.c:1292
-rng rn2(2)=1 @gulpmu mhitu.c:1518
-msg You are burning to a crisp!
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(4)=1 @dochug monmove.c:886
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=4 @minliquid_core mon.c:993
+mon 58 movement=12
+call m_move 58 after=0
+ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-mon 60 movement=12
-mon 59 movement=12
-mon 56 movement=0
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 55 movement=0
 mon 54 movement=0
-hero hp=819 umovement=0
 call m_move 54 after=0
 ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 53 movement=0
-call m_move 53 after=0
-ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng d(1,10)=9 @gulpmu mhitu.c:1292
-rng rn2(2)=1 @gulpmu mhitu.c:1518
-msg You are burning to a crisp!
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-mon 60 movement=0
-mon 59 movement=0
-hero hp=810
-call m_move 59 after=0
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=3 @regen_hp allmain.c:662
-rng rn2(19)=6 @exercise attrib.c:509
-rng rn2(82)=37 @moveloop_core allmain.c:360
-mon 60 movement=24
-mon 59 movement=24
-mon 56 movement=12
-mon 53 movement=12
-mon 52 movement=12
-hero hp=811 moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
-cmd key m
-cmd key s
-msg What are you looking for?  The exit?
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng d(1,10)=7 @gulpmu mhitu.c:1292
-rng rn2(2)=1 @gulpmu mhitu.c:1518
-msg You are burning to a crisp!
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(4)=2 @dochug monmove.c:886
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 60 movement=12
-mon 59 movement=12
-mon 56 movement=0
-mon 53 movement=0
-hero hp=804 umovement=0
-call m_move 53 after=0
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng d(1,10)=3 @gulpmu mhitu.c:1292
+rng d(1,10)=2 @gulpmu mhitu.c:1292
 rng rn2(2)=0 @gulpmu mhitu.c:1518
+msg You get expelled!
+rng rnd(2)=2 @unstuck mon.c:3465
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=0 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=2 @collect_coords teleport.c:700
+rng rn2(14)=10 @collect_coords teleport.c:700
+rng rn2(13)=9 @collect_coords teleport.c:700
+rng rn2(12)=8 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=2 @collect_coords teleport.c:700
+rng rn2(23)=21 @collect_coords teleport.c:700
+rng rn2(22)=6 @collect_coords teleport.c:700
+rng rn2(21)=11 @collect_coords teleport.c:700
+rng rn2(20)=13 @collect_coords teleport.c:700
+rng rn2(19)=9 @collect_coords teleport.c:700
+rng rn2(18)=17 @collect_coords teleport.c:700
+rng rn2(17)=9 @collect_coords teleport.c:700
+rng rn2(16)=14 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=9 @collect_coords teleport.c:700
+rng rn2(13)=1 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=4 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=4 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 61 y=6 movement=0 mspec_used=2
+mon 60 movement=0
+hero uswallow=0 ustuck=0
+call m_move 60 after=0
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(28)=8 @m_move monmove.c:1963
+mon 60 x=9 mtrack=[[10,4],[11,4],[12,5],[11,6]]
+ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(4)=3 @dochug monmove.c:886
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 58 movement=0
+call m_move 58 after=0
+mon 58 x=18 mtrack=[[17,5],[18,5],[19,5],[20,5]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=73 @regen_hp allmain.c:662
-rng rn2(82)=69 @moveloop_core allmain.c:360
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(73)=53 @moveloop_core allmain.c:360
+mon 61 movement=24 mspec_used=1
 mon 60 movement=24
-mon 59 movement=24
-mon 56 movement=24
+mon 58 movement=12
+mon 55 movement=12
 mon 54 movement=12
-mon 53 movement=24
-mon 52 movement=12
 hero moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
-msg What are you looking for?  The exit?
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng d(1,10)=6 @gulpmu mhitu.c:1292
-rng rn2(2)=1 @gulpmu mhitu.c:1518
-msg You are burning to a crisp!
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(4)=1 @dochug monmove.c:886
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=3 @minliquid_core mon.c:993
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 60 movement=12
-mon 59 movement=12
-mon 56 movement=12
-mon 54 movement=0
-hero hp=798 umovement=0
-call m_move 54 after=0
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 53 movement=12
-call m_move 53 after=0
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng d(1,10)=5 @gulpmu mhitu.c:1292
-rng rn2(2)=1 @gulpmu mhitu.c:1518
-msg You are burning to a crisp!
-msg You get expelled!
-rng rnd(2)=1 @unstuck mon.c:3465
-rng rn2(8)=5 @collect_coords teleport.c:700
-rng rn2(7)=5 @collect_coords teleport.c:700
-rng rn2(6)=0 @collect_coords teleport.c:700
-rng rn2(5)=0 @collect_coords teleport.c:700
-rng rn2(4)=1 @collect_coords teleport.c:700
-rng rn2(3)=0 @collect_coords teleport.c:700
-rng rn2(2)=0 @collect_coords teleport.c:700
-rng rn2(16)=7 @collect_coords teleport.c:700
-rng rn2(15)=1 @collect_coords teleport.c:700
-rng rn2(14)=1 @collect_coords teleport.c:700
-rng rn2(13)=11 @collect_coords teleport.c:700
-rng rn2(12)=9 @collect_coords teleport.c:700
-rng rn2(11)=8 @collect_coords teleport.c:700
-rng rn2(10)=5 @collect_coords teleport.c:700
-rng rn2(9)=3 @collect_coords teleport.c:700
-rng rn2(8)=3 @collect_coords teleport.c:700
-rng rn2(7)=5 @collect_coords teleport.c:700
-rng rn2(6)=1 @collect_coords teleport.c:700
-rng rn2(5)=4 @collect_coords teleport.c:700
-rng rn2(4)=3 @collect_coords teleport.c:700
-rng rn2(3)=2 @collect_coords teleport.c:700
-rng rn2(2)=1 @collect_coords teleport.c:700
-rng rn2(24)=14 @collect_coords teleport.c:700
-rng rn2(23)=12 @collect_coords teleport.c:700
-rng rn2(22)=6 @collect_coords teleport.c:700
-rng rn2(21)=15 @collect_coords teleport.c:700
-rng rn2(20)=15 @collect_coords teleport.c:700
-rng rn2(19)=8 @collect_coords teleport.c:700
-rng rn2(18)=3 @collect_coords teleport.c:700
-rng rn2(17)=14 @collect_coords teleport.c:700
-rng rn2(16)=14 @collect_coords teleport.c:700
-rng rn2(15)=2 @collect_coords teleport.c:700
-rng rn2(14)=9 @collect_coords teleport.c:700
-rng rn2(13)=6 @collect_coords teleport.c:700
-rng rn2(12)=4 @collect_coords teleport.c:700
-rng rn2(11)=9 @collect_coords teleport.c:700
-rng rn2(10)=2 @collect_coords teleport.c:700
-rng rn2(9)=3 @collect_coords teleport.c:700
-rng rn2(8)=2 @collect_coords teleport.c:700
-rng rn2(7)=3 @collect_coords teleport.c:700
-rng rn2(6)=4 @collect_coords teleport.c:700
-rng rn2(5)=4 @collect_coords teleport.c:700
-rng rn2(4)=2 @collect_coords teleport.c:700
-rng rn2(3)=2 @collect_coords teleport.c:700
-rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(20)=19 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The fire vortex touches you!
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=14 @mhitm_ad_fire uhitm.c:2579
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-mon 60 x=7 y=6 movement=0 mspec_used=1
-mon 59 movement=0
-hero hp=793 uswallow=0 ustuck=0
-call m_move 59 after=0
-rng rn2(3)=1 @m_move monmove.c:1871
-rng rn2(28)=16 @m_move monmove.c:1963
-ret m_move 0
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=20 @mattacku mhitu.c:806
 msg The bat misses!
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The fire ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
-msg The fire ant misses!
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 56 movement=0
-mon 53 movement=0
-hero hp=789
-call m_move 53 after=0
-rng rn2(24)=3 @m_move monmove.c:1963
-mon 53 x=12 mtrack=[[13,5],[14,5],[15,5],[16,5]]
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 61 movement=12
+mon 60 movement=12
+mon 58 movement=0
+hero hp=870 umovement=0
+call m_move 58 after=0
+rng rn2(8)=6 @m_move monmove.c:1963
+mon 58 x=19 mtrack=[[18,5],[17,5],[18,5],[19,5]]
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+msg The rust monster touches you!
+rng rn2(5)=3 @erode_armor uhitm.c:137
+rng rn2(5)=2 @erode_armor uhitm.c:137
+rng rn2(5)=1 @erode_armor uhitm.c:137
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+msg The rust monster touches you again!
+rng rn2(5)=4 @erode_armor uhitm.c:137
+rng rn2(5)=1 @erode_armor uhitm.c:137
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 55 movement=0
+mon 54 movement=0
+call m_move 54 after=0
+rng rn2(12)=3 @m_move monmove.c:1963
+rng rn2(8)=7 @m_move monmove.c:1963
+mon 54 x=15 mtrack=[[14,3],[14,4],[15,4],[16,4]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The fire vortex touches you!
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg You're on fire!
+rng rn2(20)=18 @mhitm_ad_fire uhitm.c:2579
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,4)=3 @hitmu mhitu.c:1187
+msg The bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=89 @regen_hp allmain.c:662
-rng rn2(82)=58 @moveloop_core allmain.c:360
-mon 60 movement=24 mspec_used=0
-mon 59 movement=24
-mon 56 movement=12
-mon 53 movement=24
-mon 52 movement=12
-hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(73)=37 @moveloop_core allmain.c:360
+mon 61 movement=24 mspec_used=0
+mon 60 movement=24
+mon 58 movement=24
+mon 57 movement=12
+mon 55 movement=24
+mon 54 movement=12
+hero hp=865 moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:848
-rng d(1,10)=3 @gulpmu mhitu.c:1292
+rng rnd(20)=4 @mattacku mhitu.c:848
+rng d(1,10)=2 @gulpmu mhitu.c:1292
 msg The fire vortex engulfs you!
-rng rnd(12)=6 @gulpmu mhitu.c:1392
+rng rnd(12)=9 @gulpmu mhitu.c:1392
 rng rn2(2)=1 @gulpmu mhitu.c:1518
 msg You are burning to a crisp!
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 61 y=5 movement=12
+mon 60 movement=12
+mon 58 movement=12
+hero hp=863 umovement=0 uswallow=1 ustuck=61
+call m_move 58 after=0
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-mon 60 x=8 y=5 movement=12
-mon 59 movement=12
-hero hp=786 umovement=0 uswallow=1 ustuck=60
-call m_move 59 after=0
+mon 57 movement=0
+call m_move 57 after=0
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 55 movement=12
+mon 54 movement=0
+call m_move 54 after=0
+ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 56 movement=0
-mon 53 movement=12
-call m_move 53 after=0
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 52 movement=0
-call m_move 52 after=0
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng d(1,10)=10 @gulpmu mhitu.c:1292
-rng rn2(2)=1 @gulpmu mhitu.c:1518
-msg You are burning to a crisp!
-rng rn2(5)=1 @distfleeck monmove.c:538
+rng d(1,10)=5 @gulpmu mhitu.c:1292
+rng rn2(2)=0 @gulpmu mhitu.c:1518
+rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(4)=0 @dochug monmove.c:886
+mon 61 movement=0
 mon 60 movement=0
-mon 59 movement=0
-hero hp=776
-call m_move 59 after=0
+call m_move 60 after=0
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-mon 53 movement=0
-call m_move 53 after=0
+mon 58 movement=0
+call m_move 58 after=0
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=57 @regen_hp allmain.c:662
-rng rn2(82)=44 @moveloop_core allmain.c:360
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(73)=28 @moveloop_core allmain.c:360
+mon 61 movement=24
 mon 60 movement=24
-mon 59 movement=24
-mon 56 movement=24
+mon 58 movement=12
+mon 55 movement=24
 mon 54 movement=12
-mon 53 movement=12
 hero moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}

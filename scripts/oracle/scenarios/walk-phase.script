@@ -1,5 +1,6 @@
 ; walk-phase: a xorn and a ghost-like shade? (no: a xorn and a earth elemental) in the rock east of the room walk through walls to the hero (may_passwall)
 @want ^mon \d+ ([a-z_]+=\S+ )*x=2[5-9]\b
+@seed 2755904556
 @retry 12
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary

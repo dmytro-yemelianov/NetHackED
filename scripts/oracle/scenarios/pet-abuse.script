@@ -2,6 +2,7 @@
 ; handed after `w -`); each blow is abuse (abuse_dog, a change of tameness)
 @pet dog
 @want yelps
+@seed 469724180
 @retry 12
 @turns
 @calls dog_move

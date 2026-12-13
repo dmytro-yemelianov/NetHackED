@@ -1,6 +1,7 @@
 ; walk-doors: monsters beyond four doors (closed, locked, open, broken) come
 ; for the hero; 20 turns of `m` `s`
 @want ^msg The [\w -]+ (picks up|throws|wields) 
+@seed 654361385
 @turns
 @calls mfndpos set_apparxy m_move postmov onscary
 setup

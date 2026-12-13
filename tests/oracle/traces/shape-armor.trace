@@ -3,11 +3,11 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18/03
-# Dx: 12
-# Co: 16
-# In: 7
-# Wi: 10
+# St: 18/01
+# Dx: 11
+# Co: 17
+# In: 10
+# Wi: 9
 # Ch: 9
 # hp: 900
 # hpmax: 900
@@ -22,13 +22,13 @@
 # encumbrance: Unencumbered
 # setup: shape-armor.lua
 # debug_flags: mongen=on hunger=off
-# seed: 3826549424
+# seed: 3826549426
 # now: 1797163200
-# end-St: 18/03
-# end-Dx: 12
-# end-Co: 16
-# end-In: 7
-# end-Wi: 10
+# end-St: 18/01
+# end-Dx: 11
+# end-Co: 17
+# end-In: 10
+# end-Wi: 9
 # end-Ch: 9
 # end-hp: 900
 # end-hpmax: 900
@@ -38,15 +38,15 @@
 # end-exp: 0
 # end-dlvl: 1
 # end-nutrition: 900
-# end-moves: 9
+# end-moves: 12
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
-level looks 98:100 100:98 146:147 147:149 148:146 149:148 159:160 160:162 162:159 166:170 167:172 169:167 170:166 172:169 173:175 174:176 175:200 176:190 177:189 178:183 179:186 180:181 181:197 182:195 183:194 184:174 185:196 186:198 187:173 188:180 189:187 190:191 191:178 192:182 193:177 194:199 195:179 196:188 197:184 198:192 199:193 200:185 201:203 202:209 203:205 204:208 205:202 206:204 208:206 209:201 210:211 211:210 297:308 298:312 299:298 300:307 301:303 302:314 303:321 304:316 305:304 306:297 307:309 308:319 309:315 311:318 312:302 313:306 314:299 315:300 316:305 318:320 319:301 320:311 321:313 323:360 324:340 325:356 326:348 327:331 328:330 329:357 330:350 331:335 332:358 333:339 334:353 335:354 336:333 337:352 339:337 340:342 341:344 342:324 343:351 344:328 345:323 346:363 347:334 348:345 349:343 350:349 351:361 352:327 353:341 354:362 355:359 356:326 357:332 358:347 359:346 360:325 361:336 362:355 363:329 366:379 367:387 368:369 369:395 370:404 371:398 372:368 373:403 374:370 375:383 376:396 377:378 378:384 379:400 380:371 381:382 382:374 383:390 384:394 385:393 386:380 387:385 388:406 389:391 390:372 391:386 392:366 393:389 394:377 395:373 396:375 398:367 399:405 400:381 401:402 402:376 403:392 404:388 405:399 406:401 410:437 411:434 412:432 413:416 414:423 415:435 416:419 417:433 418:417 419:428 420:418 421:411 422:420 423:415 424:425 425:413 426:422 427:431 428:427 429:436 430:424 431:426 432:429 433:414 434:430 435:410 436:412 437:421 448:443 457:445 479:480 480:479
+level looks 97:100 99:97 100:99 146:147 147:146 160:161 161:160 166:171 167:166 169:167 171:169 173:195 174:176 175:199 176:186 177:181 178:175 179:189 180:173 181:192 182:200 183:188 184:174 185:196 186:182 187:183 188:177 189:184 191:179 192:193 193:187 195:198 196:180 198:178 199:191 200:185 201:202 202:211 203:209 205:203 206:208 207:210 208:205 209:206 210:207 211:201 297:303 298:304 299:316 300:312 301:314 302:301 303:311 304:320 305:315 306:302 307:306 308:318 309:308 310:321 311:319 312:313 313:305 314:299 315:307 316:317 317:310 318:298 319:297 320:309 321:300 324:331 325:326 326:363 327:344 328:330 329:338 330:332 331:327 332:339 333:343 334:348 335:349 336:361 337:334 338:325 339:354 340:357 342:333 343:362 344:335 345:324 346:350 347:328 348:356 349:346 350:359 351:340 352:337 353:352 354:347 355:360 356:351 357:353 358:342 359:358 360:355 361:345 362:329 363:336 366:378 367:366 368:379 369:383 370:399 371:367 372:389 373:393 375:395 376:375 377:384 378:403 379:400 380:406 381:377 382:404 383:385 384:381 385:380 386:372 387:394 388:401 389:368 390:391 391:390 392:371 393:397 394:392 395:405 396:398 397:369 398:376 399:387 400:370 401:396 402:386 403:373 404:388 405:382 406:402 410:428 411:414 412:413 413:430 414:431 415:425 416:412 417:419 418:427 419:422 421:433 422:418 423:421 424:429 425:436 427:417 428:435 429:424 430:437 431:434 432:416 433:410 434:411 435:423 436:432 437:415 448:443 457:443 479:480 480:479
 level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
 level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
-level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{5}0100{13}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100000100{16}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
 level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
 level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{19}3/2000{54} roomno=00{80}
 level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
@@ -64,188 +64,236 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
-level stair 11,3 up=1 ladder=0 to=7,5 traversed=0
-mon 84 mnum=341 species=341 cham=270 x=14 y=5 mux=0 muy=0 mhp=48 mhpmax=48 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870919 minvent=[{"o_id":88,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2},{"o_id":87,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4},{"o_id":85,"otyp":122,"quan":1,"spe":0,"corpsenm":-1,"owt":415,"dknown":1,"age":1,"owornmask":1}]
-mon 78 mnum=163 species=163 cham=327 x=12 y=6 mux=0 muy=0 mhp=9 mhpmax=9 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":83,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":82,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1},{"o_id":80,"otyp":127,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1}]
-mon 69 mnum=34 species=34 cham=327 x=12 y=4 mux=0 muy=0 mhp=15 mhpmax=15 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":77,"otyp":146,"quan":1,"spe":2,"corpsenm":-1,"owt":10,"blessed":1,"dknown":1,"age":1},{"o_id":75,"otyp":164,"quan":1,"spe":-1,"corpsenm":-1,"owt":50,"cursed":1,"dknown":1,"age":1},{"o_id":73,"otyp":91,"quan":1,"spe":1,"corpsenm":-1,"owt":40,"blessed":1,"dknown":1,"age":1},{"o_id":71,"otyp":121,"quan":1,"spe":0,"corpsenm":-1,"owt":450,"dknown":1,"age":1}]
-hero x=24 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=89 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=25 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":63,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":64,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":66,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":68,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+level stair 8,3 up=1 ladder=0 to=7,5 traversed=0
+mon 50 mnum=335 species=335 cham=270 x=14 y=5 mux=0 muy=0 mhp=42 mhpmax=42 m_lev=9 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870919 minvent=[{"o_id":53,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"dknown":1,"age":1,"owornmask":2},{"o_id":52,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4},{"o_id":51,"otyp":122,"quan":1,"spe":0,"corpsenm":-1,"owt":415,"cursed":1,"dknown":1,"age":1,"owornmask":1}]
+mon 43 mnum=40 species=40 cham=327 x=12 y=6 mux=0 muy=0 mhp=19 mhpmax=19 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=536870936 minvent=[{"o_id":48,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1,"owornmask":16},{"o_id":46,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":8},{"o_id":44,"otyp":127,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1}]
+mon 35 mnum=136 species=136 cham=327 x=12 y=4 mux=0 muy=0 mhp=58 mhpmax=58 m_lev=11 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870912 minvent=[{"o_id":42,"otyp":146,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":40,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":38,"otyp":91,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1},{"o_id":36,"otyp":121,"quan":1,"spe":0,"corpsenm":-1,"owt":450,"cursed":1,"dknown":1,"age":1}]
+hero x=24 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=55 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=48 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":29,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":30,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":32,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":33,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":34,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1364,"invlet":101}]
 vitals 270 born=1 died=0 flags=0
 vitals 327 born=2 died=0 flags=0
 cmd key s
+rng rn2(6)=2 @decide_to_shapeshift mon.c:4881
+rng rn2(6)=3 @decide_to_shapeshift mon.c:4881
 rng rn2(6)=0 @decide_to_shapeshift mon.c:4881
-rng rn2(10)=7 @decide_to_shapeshift mon.c:4883
-mon 84 mspec_used=10
+rng rn2(10)=6 @decide_to_shapeshift mon.c:4883
+mon 35 mspec_used=9
 hero umovement=0
-call newcham 84 mdat=- ncflags=0x1
-rng rn2(7)=3 @select_newcham_form mon.c:5167
-rng rn2(3)=0 @select_newcham_form mon.c:5169
-rng rn2(3)=1 @select_newcham_form mon.c:5171
-rng rn2(330)=247 @select_newcham_form mon.c:5179
-rng rn2(10)=0 @mgender_from_permonst mon.c:5269
-rng d(7,8)=28 @newmonhp makemon.c:1042
-msg The excursionist turns into a giant zombie!
-msg The giant zombie breaks out of his armor!
-msg The giant zombie's cloak tears apart!
-mon 84 mnum=247 species=247 mhp=28 mhpmax=28 m_lev=7 misc_worn_check=536870916 minvent=[{"o_id":87,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4}] female=0
+call newcham 35 mdat=- ncflags=0x1
+rng rn2(3)=1 @select_newcham_form mon.c:5189
+rng rn2(330)=65 @select_newcham_form mon.c:5217
+rng rn2(10)=3 @mgender_from_permonst mon.c:5269
+rng d(7,8)=41 @newmonhp makemon.c:1042
+msg The baby red dragon turns into a large mimic!
+mon 35 mnum=65 species=65 mhp=41 mhpmax=41 m_lev=7
 ret newcham 1
-rng rn2(6)=4 @decide_to_shapeshift mon.c:4881
-rng rn2(6)=4 @decide_to_shapeshift mon.c:4881
 rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=37 @moveloop_core allmain.c:360
-rng rn2(31)=13 @moveloop_core allmain.c:415
-mon 78 movement=12
-mon 69 movement=12
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=56 @moveloop_core allmain.c:360
+mon 50 movement=12
+mon 43 movement=12
 hero moves=2 umovement=12 track={"cnt":1,"pnt":1,"sq":[[24,5]]}
 cmd key s
 rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(6)=1 @decide_to_shapeshift mon.c:4881
 rng rn2(6)=5 @decide_to_shapeshift mon.c:4881
-rng rn2(6)=3 @decide_to_shapeshift mon.c:4881
-rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=3 @moveloop_core allmain.c:360
-mon 84 movement=12 mspec_used=9
-mon 78 x=13 y=5 mux=24 muy=5 movement=0 mtrack=[[12,6],[0,0],[0,0],[0,0]] misc_worn_check=0
-mon 69 x=13 mux=24 muy=5 movement=24 mtrack=[[12,4],[0,0],[0,0],[0,0]] misc_worn_check=0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=44 @moveloop_core allmain.c:360
+mon 50 x=15 mux=24 muy=5 mtrack=[[14,5],[0,0],[0,0],[0,0]] misc_worn_check=7
+mon 43 x=13 y=5 mux=24 muy=5 mtrack=[[12,6],[0,0],[0,0],[0,0]] misc_worn_check=24
+mon 35 mspec_used=8
 hero moves=3 track={"cnt":2,"pnt":2,"sq":[[24,5],[24,5]]}
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(28)=24 @m_move monmove.c:1963
-rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(24)=14 @m_move monmove.c:1963
+rng rn2(32)=24 @m_move monmove.c:1963
 rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(28)=0 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(6)=1 @decide_to_shapeshift mon.c:4881
-rng rn2(6)=1 @decide_to_shapeshift mon.c:4881
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=17 @moveloop_core allmain.c:360
-mon 84 x=15 mux=24 muy=5 mtrack=[[14,5],[0,0],[0,0],[0,0]] mspec_used=8 misc_worn_check=4
-mon 69 x=15 mtrack=[[14,5],[13,4],[12,4],[0,0]]
+rng rn2(6)=4 @decide_to_shapeshift mon.c:4881
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=57 @moveloop_core allmain.c:360
+mon 50 x=16 mtrack=[[15,5],[14,5],[0,0],[0,0]] weapon_check=1
+mon 43 x=14 mtrack=[[13,5],[12,6],[0,0],[0,0]]
+mon 35 mspec_used=7
 hero moves=4 track={"cnt":3,"pnt":3,"sq":[[24,5],[24,5],[24,5]]}
 cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(32)=18 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(32)=19 @m_move monmove.c:1963
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(28)=26 @m_move monmove.c:1963
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(28)=1 @m_move monmove.c:1963
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(28)=16 @m_move monmove.c:1963
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(6)=5 @decide_to_shapeshift mon.c:4881
-rng rn2(6)=4 @decide_to_shapeshift mon.c:4881
-rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(6)=3 @decide_to_shapeshift mon.c:4881
+rng rn2(6)=2 @decide_to_shapeshift mon.c:4881
+rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=33 @moveloop_core allmain.c:360
-mon 84 x=16 mtrack=[[15,5],[14,5],[0,0],[0,0]] mspec_used=7
-mon 69 x=17 y=5 movement=12 mtrack=[[16,4],[15,4],[14,5],[13,4]]
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=30 @moveloop_core allmain.c:360
+mon 50 x=17 mtrack=[[16,5],[15,5],[14,5],[0,0]]
+mon 43 x=15 mtrack=[[14,5],[13,5],[12,6],[0,0]]
+mon 35 mspec_used=6
 hero moves=5 track={"cnt":4,"pnt":4,"sq":[[24,5],[24,5],[24,5],[24,5]]}
 cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(28)=21 @m_move monmove.c:1963
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(28)=10 @m_move monmove.c:1963
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(6)=5 @decide_to_shapeshift mon.c:4881
-rng rn2(6)=3 @decide_to_shapeshift mon.c:4881
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=8 @moveloop_core allmain.c:360
-mon 84 x=17 y=4 mtrack=[[16,5],[15,5],[14,5],[0,0]] mspec_used=6
-mon 69 x=18 movement=24 mtrack=[[17,5],[16,4],[15,4],[14,5]]
-hero moves=6 track={"cnt":5,"pnt":5,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(28)=9 @m_move monmove.c:1963
-rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=12 @m_move monmove.c:1963
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(28)=21 @m_move monmove.c:1963
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(28)=10 @m_move monmove.c:1963
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(6)=2 @decide_to_shapeshift mon.c:4881
-rng rn2(6)=5 @decide_to_shapeshift mon.c:4881
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=44 @moveloop_core allmain.c:360
-mon 84 x=18 movement=0 mtrack=[[17,4],[16,5],[15,5],[14,5]] mspec_used=5
-mon 69 x=20 mtrack=[[19,5],[18,5],[17,5],[16,4]]
-hero moves=7 track={"cnt":6,"pnt":6,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(32)=8 @m_move monmove.c:1963
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(32)=27 @m_move monmove.c:1963
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(6)=5 @decide_to_shapeshift mon.c:4881
-rng rn2(6)=0 @decide_to_shapeshift mon.c:4881
-rng rn2(10)=2 @decide_to_shapeshift mon.c:4883
-mon 84 mspec_used=4
-mon 69 x=22 movement=0 mtrack=[[21,5],[20,5],[19,5],[18,5]] mspec_used=5
-hero umovement=0
-call newcham 69 mdat=- ncflags=0x1
-rng rn2(3)=2 @select_newcham_form mon.c:5189
-rng rn2(330)=326 @select_newcham_form mon.c:5217
-rng rn2(10)=4 @mgender_from_permonst mon.c:5269
-rng d(4,8)=21 @newmonhp makemon.c:1042
-msg The jaguar turns into a lizard!
-mon 69 mnum=326 species=326 mhp=21 mhpmax=21 m_lev=4 misc_worn_check=536870912
-ret newcham 1
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=15 @moveloop_core allmain.c:360
-mon 84 movement=12
-mon 78 movement=12
-mon 69 movement=12
-hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(32)=22 @m_move monmove.c:1963
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(32)=10 @m_move monmove.c:1963
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(32)=29 @m_move monmove.c:1963
-rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(6)=4 @decide_to_shapeshift mon.c:4881
 rng rn2(6)=1 @decide_to_shapeshift mon.c:4881
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=6 @moveloop_core allmain.c:360
+mon 50 x=18 mtrack=[[17,5],[16,5],[15,5],[14,5]]
+mon 43 x=16 mtrack=[[15,5],[14,5],[13,5],[12,6]]
+mon 35 mspec_used=5
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=19 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=27 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(6)=0 @decide_to_shapeshift mon.c:4881
+rng rn2(10)=7 @decide_to_shapeshift mon.c:4883
+mon 50 x=19 movement=0 mtrack=[[18,5],[17,5],[16,5],[15,5]] mspec_used=10
+mon 43 x=17 movement=0 mtrack=[[16,5],[15,5],[14,5],[13,5]]
+hero umovement=0
+call newcham 50 mdat=- ncflags=0x1
+rng rn2(7)=0 @select_newcham_form mon.c:5167
+rng rn2(44)=42 @pick_nasty wizard.c:541
+rng rn2(10)=5 @mgender_from_permonst mon.c:5269
+rng d(5,8)=32 @newmonhp makemon.c:1042
+msg The bachelor turns into a horned devil!
+msg The horned devil breaks out of its armor!
+msg The horned devil's cloak tears apart!
+msg The horned devil's helmet falls to the floor!
+sq 19 5 pile=[{"o_id":52,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1}]
+mon 50 mnum=291 species=291 mhp=32 mhpmax=32 m_lev=5 misc_worn_check=536870912 minvent=[]
+ret newcham 1
+rng rn2(6)=3 @decide_to_shapeshift mon.c:4881
 rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=36 @moveloop_core allmain.c:360
-mon 84 x=19 y=5 mtrack=[[18,4],[17,4],[16,5],[15,5]] mspec_used=3
-mon 78 x=14 movement=0 mtrack=[[13,5],[12,6],[0,0],[0,0]]
-mon 69 x=23 mtrack=[[22,5],[21,5],[20,5],[19,5]] mspec_used=4
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=35 @moveloop_core allmain.c:360
+mon 50 movement=12
+mon 43 movement=12
+mon 35 mspec_used=4
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=24 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=22 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(6)=2 @decide_to_shapeshift mon.c:4881
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=57 @moveloop_core allmain.c:360
+mon 50 x=20 movement=0 mtrack=[[19,5],[18,5],[17,5],[16,5]] mspec_used=9 misc_worn_check=0
+mon 43 x=18 mtrack=[[17,5],[16,5],[15,5],[14,5]]
+mon 35 mspec_used=3
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(32)=9 @m_move monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(6)=1 @decide_to_shapeshift mon.c:4881
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=72 @moveloop_core allmain.c:360
+mon 50 movement=12 mspec_used=8
+mon 43 x=19 mtrack=[[18,5],[17,5],[16,5],[15,5]]
+mon 35 mspec_used=2
 hero moves=9 track={"cnt":8,"pnt":8,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(32)=23 @m_move monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(6)=4 @decide_to_shapeshift mon.c:4881
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(73)=31 @moveloop_core allmain.c:360
+mon 50 x=21 mtrack=[[20,5],[19,5],[18,5],[17,5]] mspec_used=7
+mon 43 x=20 mtrack=[[19,5],[18,5],[17,5],[16,5]]
+mon 35 mspec_used=1
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=20 @m_move monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(6)=5 @decide_to_shapeshift mon.c:4881
+rng rn2(6)=1 @decide_to_shapeshift mon.c:4881
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=9 @moveloop_core allmain.c:360
+mon 50 x=22 mtrack=[[21,5],[20,5],[19,5],[18,5]] mspec_used=6
+mon 43 x=21 mtrack=[[20,5],[19,5],[18,5],[17,5]]
+mon 35 mspec_used=0
+hero moves=11 track={"cnt":10,"pnt":10,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=18 @m_move monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(6)=0 @decide_to_shapeshift mon.c:4881
+rng rn2(10)=2 @decide_to_shapeshift mon.c:4883
+mon 50 x=23 movement=0 mtrack=[[22,5],[21,5],[20,5],[19,5]] mspec_used=5
+mon 43 x=22 movement=0 mtrack=[[21,5],[20,5],[19,5],[18,5]] mspec_used=5
+hero umovement=0
+call newcham 43 mdat=- ncflags=0x1
+rng rn2(3)=2 @select_newcham_form mon.c:5189
+rng rn2(330)=155 @select_newcham_form mon.c:5217
+rng d(7,8)=29 @newmonhp makemon.c:1042
+msg The gremlin turns into a fire elemental!
+msg The fire elemental drops its gloves!
+msg The fire elemental can no longer hold its shield!
+sq 22 5 pile=[{"o_id":46,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1},{"o_id":48,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1}]
+mon 43 mnum=155 species=155 mhp=29 mhpmax=29 m_lev=7 misc_worn_check=536870912 minvent=[{"o_id":44,"otyp":127,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1}]
+ret newcham 1
+rng rn2(6)=5 @decide_to_shapeshift mon.c:4881
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=36 @moveloop_core allmain.c:360
+mon 43 movement=12
+hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key s
 msg You already found a monster.  Use 'm' prefix to force another search.
-cmd key s
-cmd key s
-cmd key s
 cmd key s
 cmd key s
 cmd key s

@@ -3,6 +3,7 @@
 ; neighbours); the state before and after each call, the draws between,
 ; with the nested calls of the pack (m_dowear, mon_wield_item)
 @want species=382\b
+@seed 4271964838
 @turns
 @calls makemon m_dowear mon_wield_item
 @cap 6000

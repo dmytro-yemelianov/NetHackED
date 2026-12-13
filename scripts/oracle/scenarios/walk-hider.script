@@ -1,5 +1,6 @@
 ; walk-hider: a garter snake and a snake hide under objects on the floor; a piercer on the ceiling; the hero walks about (hideunder, can_hide_under_obj, m_move refuses to leave a hiding place)
 @want mundetected=1
+@seed 2819252127
 @retry 12
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary

@@ -1,6 +1,7 @@
 ; items-search: monsters that like magic and tools come over wands, potions, scrolls, amulets, rings and a pick-axe on the floor; they pick up what they can use (searches_for_item, m_search_items,
 ; mpickstuff)
 @want ^msg The [\w -]+ picks up 
+@seed 1850416505
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 800

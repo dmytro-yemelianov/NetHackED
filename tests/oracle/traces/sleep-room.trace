@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18/02
-# Dx: 10
+# St: 18/01
+# Dx: 14
 # Co: 18
-# In: 11
-# Wi: 7
-# Ch: 9
+# In: 7
+# Wi: 9
+# Ch: 8
 # hp: 300
 # hpmax: 300
 # pw: 2
@@ -22,32 +22,32 @@
 # encumbrance: Unencumbered
 # setup: sleep-room.lua
 # debug_flags: mongen=on hunger=off
-# seed: 881460979
+# seed: 881460980
 # now: 1797163200
-# end-St: 18/02
-# end-Dx: 10
+# end-St: 18/01
+# end-Dx: 14
 # end-Co: 18
-# end-In: 11
-# end-Wi: 7
-# end-Ch: 9
-# end-hp: 97
-# end-hpmax: 300
-# end-pw: 2
-# end-pwmax: 2
-# end-xl: 1
-# end-exp: 0
+# end-In: 7
+# end-Wi: 9
+# end-Ch: 8
+# end-hp: 226
+# end-hpmax: 311
+# end-pw: 4
+# end-pwmax: 4
+# end-xl: 2
+# end-exp: 22
 # end-dlvl: 1
 # end-nutrition: 900
 # end-moves: 21
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
-level looks 97:100 99:97 100:99 159:161 160:162 161:159 162:160 166:169 167:172 168:167 169:168 170:171 171:170 172:166 173:186 174:195 175:178 176:180 177:179 178:181 179:177 180:174 181:173 182:199 183:184 184:182 185:192 186:198 187:194 188:196 189:176 190:183 191:190 192:200 193:191 194:197 195:185 196:189 197:188 198:193 199:175 200:187 202:207 203:210 204:206 205:203 206:211 207:204 208:209 209:205 210:208 211:202 297:310 298:299 299:300 300:297 301:319 302:303 303:307 304:320 305:316 306:301 307:313 308:304 309:302 310:321 311:317 312:308 313:318 314:312 315:314 316:306 317:309 318:311 319:298 320:305 321:315 323:327 324:360 325:332 326:351 327:356 328:345 329:328 330:359 331:342 332:338 333:325 334:357 335:347 336:335 337:353 338:343 339:329 340:323 341:346 342:339 343:349 344:340 345:363 346:361 347:330 348:324 349:362 350:336 351:355 352:354 353:344 354:337 355:350 356:331 357:326 358:348 359:358 360:341 361:333 362:352 363:334 367:379 368:403 369:373 370:400 371:374 372:398 373:394 374:393 375:381 376:397 377:371 378:387 379:386 380:372 381:396 382:383 383:382 384:391 385:395 386:380 387:385 388:377 389:388 390:378 391:404 392:367 393:402 394:399 395:370 396:369 397:401 398:376 399:406 400:405 401:375 402:390 403:392 404:389 405:384 406:368 410:430 411:422 412:417 413:427 414:434 415:431 416:418 417:419 418:432 419:425 420:436 421:429 422:437 423:426 424:435 425:421 426:411 427:428 428:412 429:423 430:416 431:410 432:414 434:420 435:413 436:415 437:424 446:443 479:480 480:479
+level looks 97:98 98:97 148:149 149:148 159:162 160:159 162:160 167:170 169:171 170:172 171:167 172:169 173:198 174:200 175:180 176:178 177:188 178:197 179:185 180:181 181:199 182:186 183:190 184:189 185:183 186:179 187:174 188:196 189:192 190:173 192:176 193:187 194:184 195:175 196:195 197:182 198:193 199:194 200:177 201:206 203:207 204:205 205:203 206:210 207:211 209:201 210:204 211:209 297:314 298:305 299:306 300:318 301:300 302:304 303:310 304:313 305:311 306:301 307:312 308:321 309:308 310:297 311:298 312:302 313:315 314:320 315:303 318:307 319:299 320:319 321:309 323:358 324:349 325:339 326:354 327:337 328:363 329:328 330:335 331:359 332:342 333:353 334:343 335:332 336:348 337:361 338:347 339:345 340:323 341:355 342:344 343:329 344:362 345:336 346:327 347:326 348:360 349:340 350:351 351:352 352:341 353:334 354:330 355:356 356:357 357:350 358:324 359:338 360:346 361:325 362:331 363:333 366:387 367:391 368:398 369:380 370:390 371:379 372:392 373:375 374:399 375:395 376:367 377:386 378:394 379:393 380:371 381:376 382:405 383:400 384:404 385:383 386:388 387:402 388:401 389:381 390:377 391:384 392:382 393:378 394:366 395:403 396:370 397:385 398:397 399:406 400:396 401:368 402:372 403:369 404:374 405:389 406:373 410:412 411:418 412:430 413:423 415:433 416:413 417:431 418:427 419:429 420:419 422:410 423:411 425:415 426:425 427:435 428:426 429:428 430:416 431:422 432:437 433:434 434:436 435:420 436:432 437:417 446:443 448:443 457:445 479:480 480:479
 level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 1 typ=20{80} flags=0O{4}08{21}0O{55} bits=00{80} seenv=00{80} roomno=00{80}
 level row 2 typ=20{5}2322{17}2420{56} flags=0O{4}0801{19}080O{55} bits=00{5}07{19}00{56} seenv=00{5}0G{3}0W10{15}00{56} roomno=00{80}
 level row 3 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}0G{3}0W10{15}00{56} roomno=00{80}
-level row 4 typ=20{5}212P{17}2120{56} flags=0O{4}080100{5}0100{11}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}0G{3}0W10{15}00{56} roomno=00{80}
+level row 4 typ=20{5}212P{17}2120{56} flags=0O{4}080100{11}0100{5}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}0G{3}0W10{15}00{56} roomno=00{80}
 level row 5 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}08{3}3/20{15}00{56} roomno=00{80}
 level row 6 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}04{3}0201{15}00{56} roomno=00{80}
 level row 7 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}04{3}0201{15}00{56} roomno=00{80}
@@ -64,14 +64,14 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
-level stair 11,4 up=1 ladder=0 to=7,5 traversed=0
-mon 72 mnum=166 species=166 cham=-1 x=19 y=3 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=2 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
-mon 71 mnum=2 species=2 cham=-1 x=16 y=6 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mstrategy=536870912
-mon 65 mnum=44 species=44 cham=-1 x=16 y=4 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mstrategy=536870912 misc_worn_check=34 minvent=[{"o_id":70,"otyp":438,"quan":2,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":69,"otyp":34,"quan":1,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":68,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32},{"o_id":66,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}]
-mon 63 mnum=73 species=73 cham=-1 x=22 y=5 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1 misc_worn_check=4 minvent=[{"o_id":64,"otyp":90,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"blessed":1,"dknown":1,"age":1,"owornmask":4}]
-mon 62 mnum=165 species=165 cham=-1 x=11 y=6 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
-mon 61 mnum=12 species=12 cham=-1 x=11 y=4 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
-hero x=8 y=5 dnum=0 dlevel=1 hp=300 hpmax=300 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=74 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=12 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":56,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":57,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":59,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":60,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+level stair 17,4 up=1 ladder=0 to=7,5 traversed=0
+mon 78 mnum=166 species=166 cham=-1 x=19 y=3 mux=0 muy=0 mhp=13 mhpmax=13 m_lev=2 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+mon 76 mnum=2 species=2 cham=-1 x=16 y=6 mux=0 muy=0 mhp=11 mhpmax=11 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mstrategy=536870912
+mon 70 mnum=44 species=44 cham=-1 x=16 y=4 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mstrategy=536870912 misc_worn_check=34 minvent=[{"o_id":75,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"age":1},{"o_id":74,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32},{"o_id":72,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}]
+mon 65 mnum=73 species=73 cham=-1 x=22 y=5 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1 misc_worn_check=4 minvent=[{"o_id":68,"otyp":50,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"age":1},{"o_id":67,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4}]
+mon 63 mnum=165 species=165 cham=-1 x=11 y=6 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1
+mon 61 mnum=12 species=12 cham=-1 x=11 y=4 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=300 hpmax=300 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=80 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=34 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":57,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":59,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":60,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 2 born=1 died=0 flags=0
 vitals 12 born=1 died=0 flags=0
 vitals 44 born=1 died=0 flags=0
@@ -80,306 +80,613 @@ vitals 165 born=1 died=0 flags=0
 vitals 166 born=1 died=0 flags=0
 cmd key l
 rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(70)=15 @moveloop_core allmain.c:360
-mon 71 movement=24
-mon 63 movement=12
-mon 62 movement=12
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=43 @moveloop_core allmain.c:360
+mon 76 movement=12
+mon 65 movement=12
 mon 61 movement=12
 hero x=9 moves=2 ux0=8 uy0=5 track={"cnt":1,"pnt":1,"sq":[[9,5]]}
 cmd key l
-mon 71 movement=12 mstrategy=0
+mon 76 movement=0 mstrategy=0
 hero x=10 umovement=0 ux0=9
-call set_apparxy 71
-mon 71 mux=10 muy=5
+call set_apparxy 76
+mon 76 mux=10 muy=5
 ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-call m_move 71 after=0
-call set_apparxy 71
+rng rn2(5)=2 @distfleeck monmove.c:538
+call m_move 76 after=0
+call set_apparxy 76
 ret set_apparxy -
-mon 71 x=15 y=5 mtrack=[[16,6],[0,0],[0,0],[0,0]]
-call postmov 71 ptr=2 omx=16 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+mon 76 x=15 y=5 mtrack=[[16,6],[0,0],[0,0],[0,0]]
+call postmov 76 ptr=2 omx=16 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(7)=5 @disturb monmove.c:351
+rng rn2(5)=3 @distfleeck monmove.c:538
 msg The jackal wakes up!
-mon 63 movement=0
-mon 62 movement=0
+mon 65 movement=0
 mon 61 movement=0 msleeping=0
 call set_apparxy 61
 mon 61 mux=10 muy=5
 ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=299
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-call m_move 71 after=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(28)=2 @m_move monmove.c:1963
-mon 71 x=14 mtrack=[[15,5],[16,6],[0,0],[0,0]]
-call postmov 71 ptr=2 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+msg The jackal misses!
 rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=30 @regen_hp allmain.c:662
-rng rn2(70)=69 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=12
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=14 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 76 movement=12
+mon 70 movement=12
 mon 65 movement=12
-mon 63 movement=12
 mon 61 movement=12
 hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[9,5],[10,5]]}
 cmd key l
-rng rn2(7)=1 @disturb monmove.c:351
-mon 72 movement=0
-mon 71 movement=0
+rng rn2(7)=3 @disturb monmove.c:351
+mon 78 movement=0
+mon 76 movement=0
 hero x=11 umovement=0 ux0=10
-call set_apparxy 71
-mon 71 mux=11
+call set_apparxy 76
+mon 76 mux=11
 ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
-call m_move 71 after=0
-call set_apparxy 71
+call m_move 76 after=0
+call set_apparxy 76
 ret set_apparxy -
-rng rn2(32)=12 @m_move monmove.c:1963
-mon 71 x=13 mtrack=[[14,5],[15,5],[16,6],[0,0]]
-call postmov 71 ptr=2 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(28)=23 @m_move monmove.c:1963
+mon 76 x=14 mtrack=[[15,5],[16,6],[0,0],[0,0]]
+call postmov 76 ptr=2 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
 ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 65 movement=0 mstrategy=0
-call set_apparxy 65
-mon 65 mux=11 muy=5
+mon 70 movement=0 mstrategy=0
+call set_apparxy 70
+mon 70 mux=11 muy=5
 ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-call m_move 65 after=0
-call set_apparxy 65
+rng rn2(5)=1 @distfleeck monmove.c:538
+call m_move 70 after=0
+call set_apparxy 70
 ret set_apparxy -
-mon 65 x=15 y=5 mtrack=[[16,4],[0,0],[0,0],[0,0]]
-call postmov 65 ptr=44 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
-rng rnd(12)=7 @mdig_tunnel dig.c:1418
+mon 70 x=15 y=5 mtrack=[[16,4],[0,0],[0,0],[0,0]]
+call postmov 70 ptr=44 omx=16 omy=4 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=11 @mdig_tunnel dig.c:1418
 ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-msg The dwarf throws a dagger!
-rng rn2(7)=5 @m_throw mthrowu.c:622
-rng rn2(5)=2 @m_throw mthrowu.c:798
-rng rnd(20)=6 @ohitmon mthrowu.c:350
-rng rnd(4)=2 @dmgval weapon.c:265
-msg The dagger hits the soldier ant.
-sq 13 5 pile=[{"o_id":69,"otyp":34,"quan":1,"spe":-2,"corpsenm":-1,"owt":10,"cursed":1,"dknown":1,"age":1}]
-mon 65 weapon_check=1 minvent=[{"o_id":70,"otyp":438,"quan":2,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":68,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32},{"o_id":66,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}]
-mon 63 movement=0
+mon 70 weapon_check=1
+mon 65 movement=0
 mon 61 movement=0
 call set_apparxy 61
 mon 61 mux=11
 ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rnd(20)=19 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=37 @regen_hp allmain.c:662
-rng rn2(70)=40 @moveloop_core allmain.c:360
-mon 71 movement=12
-mon 62 movement=12
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=47 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 76 movement=24
+mon 70 movement=12
+mon 65 movement=12
 mon 61 movement=12
-hero hp=297 moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[9,5],[10,5],[11,5]]}
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[9,5],[10,5],[11,5]]}
 cmd key l
-mon 71 movement=0
+rng rn2(7)=1 @disturb monmove.c:351
+mon 78 movement=0
+mon 76 movement=12
 hero x=12 umovement=0 ux0=11
-call set_apparxy 71
-mon 71 mux=12
+call set_apparxy 76
+mon 76 mux=12
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call m_move 76 after=0
+call set_apparxy 76
+ret set_apparxy -
+mon 76 x=13 mtrack=[[14,5],[15,5],[16,6],[0,0]]
+call postmov 76 ptr=2 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 70 movement=0
+call set_apparxy 70
+mon 70 mux=12
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call m_move 70 after=0
+call set_apparxy 70
+ret set_apparxy -
+rng rn2(32)=11 @m_move monmove.c:1963
+mon 70 x=14 mtrack=[[15,5],[16,4],[0,0],[0,0]]
+call postmov 70 ptr=44 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=4 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(7)=2 @disturb monmove.c:351
+mon 65 movement=0
+mon 61 movement=0
+call set_apparxy 61
+mon 61 mux=12
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
-msg The soldier ant bites!
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+mon 76 movement=0
+hero hp=298
+call set_apparxy 76
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(2,4)=5 @hitmu mhitu.c:1187
+msg The soldier ant bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:806
+rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The soldier ant stings!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(82)=40 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 76 movement=24
+mon 70 movement=12
+mon 65 movement=12
+mon 61 movement=12
+hero hp=287 moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[9,5],[10,5],[11,5],[12,5]]}
+cmd key l
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(6)=5 @dmgval weapon.c:265
+msg You hit the soldier ant!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=5 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
-rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+rng rn2(25)=17 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(7)=2 @disturb monmove.c:351
+mon 78 movement=0
+mon 76 mhp=2 movement=12
+hero umovement=0 ux0=12
+call set_apparxy 76
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+rng d(2,4)=6 @hitmu mhitu.c:1187
+msg The soldier ant bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+msg The soldier ant misses!
+mon 70 movement=0
+hero hp=281
+call set_apparxy 70
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The dwarf wields a pick-axe!
+rng rn2(7)=5 @disturb monmove.c:351
+mon 70 mw=75 minvent=[{"o_id":75,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"dknown":1,"age":1,"owornmask":256},{"o_id":74,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32},{"o_id":72,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}]
+mon 65 movement=0
+mon 61 movement=0
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+mon 76 movement=0
+hero hp=280
+call set_apparxy 76
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The soldier ant just misses!
+rng rnd(21)=1 @mattacku mhitu.c:806
+rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
 msg The soldier ant stings!
 rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
 msg The soldier ant's sting was poisoned!
 rng rn2(30)=17 @poisoned attrib.c:362
-rng rn2(10)=2 @poisoned attrib.c:388
+rng rn2(10)=4 @poisoned attrib.c:388
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rn2(7)=6 @disturb monmove.c:351
-mon 62 movement=0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(82)=40 @moveloop_core allmain.c:360
+mon 76 movement=12
+mon 65 movement=12
+mon 61 movement=12
+hero hp=261 moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5]]}
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(6)=3 @dmgval weapon.c:265
+msg You kill the soldier ant!
+rng rn2(6)=5 @xkilled mon.c:3587
+rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(7)=2 @disturb monmove.c:351
+mon 76 mhp=0 mstate=2
+mon 65 movement=0
 mon 61 movement=0
-hero hp=277
+hero umovement=0 uexp=15
+vitals 2 born=1 died=1 flags=0
 call set_apparxy 61
-mon 61 mux=12
 ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(82)=25 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 70 movement=12
+mon 61 movement=12
+mongone 76
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5]]}
+cmd key l
+rng rn2(7)=1 @disturb monmove.c:351
+mon 78 movement=0
+mon 70 movement=0
+hero x=13 umovement=0
+call set_apparxy 70
+mon 70 mux=13
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The dwarf swings her pick-axe.
+rng rnd(20)=1 @mattacku mhitu.c:912
+rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rnd(6)=4 @dmgval weapon.c:265
+msg The dwarf hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+mon 61 movement=0
+hero hp=250
+call set_apparxy 61
+mon 61 mux=13
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call m_move 61 after=0
+call set_apparxy 61
+ret set_apparxy -
+mon 61 x=12 y=5 mtrack=[[11,4],[0,0],[0,0],[0,0]]
+call postmov 61 ptr=12 omx=11 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(82)=10 @moveloop_core allmain.c:360
+mon 70 movement=12
+mon 65 movement=12
+mon 61 movement=12
+hero hp=251 moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5]]}
+cmd key l
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You kill the dwarf!
+rng rn2(6)=5 @xkilled mon.c:3587
+rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=0 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=9 @rndmonst_adj makemon.c:1716
+rng rn2(16)=9 @rndmonst_adj makemon.c:1716
+rng rn2(21)=2 @rndmonst_adj makemon.c:1716
+rng rn2(2)=1 @mksobj mkobj.c:1222
+rng rnz(10)=37 @start_corpse_timeout mkobj.c:1413
+rng rnd(8)=6 @newhp attrib.c:1101
+rng rnd(2)=2 @newhp attrib.c:1103
+rng rn2(5)=1 @newpw exper.c:64
+msg Welcome to experience level 2.
+rng rn2(7)=5 @disturb monmove.c:351
+sq 14 5 pile=[{"o_id":80,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":8,"timed":1},{"o_id":72,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":74,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":75,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"dknown":1,"age":1}]
+mon 70 mhp=0 mstate=2 misc_worn_check=536870912 mw=0 minvent=[]
+mon 65 movement=0
+mon 61 movement=0
+hero hp=262 hpmax=311 ulevel=2 alignrecord=4 ident=82 umovement=0 ux0=13 uexp=22 uen=4 uenmax=4
+vitals 44 born=1 died=1 flags=0
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
 rng d(1,2)=1 @hitmu mhitu.c:1187
 msg The jackal bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=86 @regen_hp allmain.c:662
-rng rn2(70)=20 @moveloop_core allmain.c:360
-mon 71 movement=24
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(82)=74 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 61 movement=12
+mongone 70
+hero hp=261 moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+rng rn2(7)=1 @disturb monmove.c:351
+mon 78 movement=0
+mon 61 movement=0
+hero umovement=0
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(82)=64 @moveloop_core allmain.c:360
+mon 78 movement=12
 mon 65 movement=12
 mon 63 movement=12
 mon 61 movement=12
-hero hp=276 moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[9,5],[10,5],[11,5],[12,5]]}
-cmd key l
-rng rn2(19)=1 @exercise attrib.c:509
-rng rnd(20)=8 @hitum uhitm.c:780
-msg You miss the soldier ant.
-rng rn2(3)=1 @passive uhitm.c:6019
-mon 71 movement=12
-hero umovement=0 ux0=12
-call set_apparxy 71
+hero hp=259 moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+rng rn2(7)=6 @disturb monmove.c:351
+rng rn2(7)=2 @disturb monmove.c:351
+rng rn2(7)=0 @disturb monmove.c:351
+msg The gnome wakes up!
+mon 78 movement=0
+mon 65 movement=0
+mon 63 movement=0 msleeping=0
+hero umovement=0
+call set_apparxy 63
+mon 63 mux=13 muy=5
 ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call m_move 63 after=0
+call set_apparxy 63
+ret set_apparxy -
+mon 63 x=12 mtrack=[[11,6],[0,0],[0,0],[0,0]]
+call postmov 63 ptr=165 omx=11 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=11 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
-rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+mon 61 movement=0
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-mon 65 movement=0
-hero hp=266
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(82)=6 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 65 movement=12
+mon 63 movement=12
+mon 61 movement=12
+hero hp=258 moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+rng rn2(7)=5 @disturb monmove.c:351
+rng rn2(7)=0 @disturb monmove.c:351
+msg The hill orc wakes up!
+mon 78 movement=0
+mon 65 movement=0 msleeping=0
+hero umovement=0
 call set_apparxy 65
-mon 65 mux=12
+mon 65 mux=13 muy=5
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+mon 65 x=21 mtrack=[[22,5],[0,0],[0,0],[0,0]]
+call postmov 65 ptr=73 omx=22 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 weapon_check=1
+mon 63 movement=0
+call set_apparxy 63
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:912
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The gnome hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+mon 63 weapon_check=1
+mon 61 movement=0
+hero hp=253
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(82)=78 @moveloop_core allmain.c:360
+mon 65 movement=12
+mon 61 movement=12
+hero hp=252 moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+mon 65 movement=0
+hero umovement=0
+call set_apparxy 65
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
 call m_move 65 after=0
 call set_apparxy 65
 ret set_apparxy -
 rng rn2(32)=19 @m_move monmove.c:1963
-mon 65 x=14 mtrack=[[15,5],[16,4],[0,0],[0,0]]
-call postmov 65 ptr=44 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
-rng rnd(12)=1 @mdig_tunnel dig.c:1418
+mon 65 x=20 mtrack=[[21,5],[22,5],[0,0],[0,0]]
+call postmov 65 ptr=73 omx=21 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(7)=4 @disturb monmove.c:351
-mon 63 movement=0
 mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=264
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=6 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
-rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+msg The jackal misses!
 rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=94 @regen_hp allmain.c:662
-rng rn2(70)=11 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=24
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(82)=33 @moveloop_core allmain.c:360
+mon 78 movement=12
 mon 65 movement=12
 mon 63 movement=12
-mon 62 movement=12
 mon 61 movement=12
-hero hp=254 moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5]]}
-cmd key l
-rng rn2(19)=0 @exercise attrib.c:509
-rng rnd(20)=18 @hitum uhitm.c:780
-msg You miss the soldier ant.
-rng rn2(3)=1 @passive uhitm.c:6019
-rng rn2(7)=0 @disturb monmove.c:351
-msg The gnome lord wakes up.
-mon 72 movement=0 msleeping=0
+hero hp=253 moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+rng rn2(7)=1 @disturb monmove.c:351
+mon 78 movement=0
+mon 65 movement=0
 hero umovement=0
-call set_apparxy 72
-mon 72 mux=12 muy=5
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(32)=24 @m_move monmove.c:1963
+mon 65 x=19 mtrack=[[20,5],[21,5],[22,5],[0,0]]
+call postmov 65 ptr=73 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 63 movement=0
+call set_apparxy 63
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
+rng rnd(20)=12 @mattacku mhitu.c:912
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The gnome hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+mon 61 movement=0
+hero hp=248
+call set_apparxy 61
 ret set_apparxy -
-rng rn2(10)=5 @m_move monmove.c:1891
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(82)=9 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 65 movement=12
+mon 63 movement=12
+mon 61 movement=12
+hero hp=247 moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+rng rn2(7)=0 @disturb monmove.c:351
+msg The gnome lord wakes up.
+mon 78 movement=0 msleeping=0
+hero umovement=0
+call set_apparxy 78
+mon 78 mux=13 muy=5
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call m_move 78 after=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(10)=1 @m_move monmove.c:1891
 rng rn2(1)=0 @m_move monmove.c:1970
 rng rn2(2)=1 @m_move monmove.c:1970
 rng rn2(3)=0 @m_move monmove.c:1970
 rng rn2(4)=2 @m_move monmove.c:1970
-rng rn2(5)=4 @m_move monmove.c:1970
-mon 72 y=4 mtrack=[[19,3],[0,0],[0,0],[0,0]]
-call postmov 72 ptr=166 omx=19 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(5)=0 @m_move monmove.c:1970
+mon 78 x=20 y=4 mtrack=[[19,3],[0,0],[0,0],[0,0]]
+call postmov 78 ptr=166 omx=19 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 71 movement=12
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
-msg The soldier ant misses!
-rng rnd(21)=18 @mattacku mhitu.c:806
-msg The soldier ant just misses!
+rng rn2(5)=3 @distfleeck monmove.c:538
 mon 65 movement=0
 call set_apparxy 65
 ret set_apparxy -
@@ -387,1120 +694,382 @@ rng rn2(5)=0 @distfleeck monmove.c:538
 call m_move 65 after=0
 call set_apparxy 65
 ret set_apparxy -
-rng rn2(28)=13 @m_move monmove.c:1963
-mon 65 x=13 y=4 mtrack=[[14,5],[15,5],[16,4],[0,0]]
-call postmov 65 ptr=44 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(7)=1 @disturb monmove.c:351
-rng rn2(7)=5 @disturb monmove.c:351
-mon 63 movement=0
-mon 62 movement=0
-mon 61 movement=0
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=253
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=6 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
-rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=43 @regen_hp allmain.c:662
-rng rn2(70)=38 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=12
-mon 63 movement=12
-mon 62 movement=12
-mon 61 movement=12
-hero hp=238 moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5]]}
-cmd key l
-rng rn2(19)=2 @exercise attrib.c:509
-rng rnd(20)=11 @hitum uhitm.c:780
-msg You miss the soldier ant.
-rng rn2(3)=0 @passive uhitm.c:6019
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(10)=5 @m_move monmove.c:1891
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=0 @m_move monmove.c:1970
-rng rn2(3)=2 @m_move monmove.c:1970
-rng rn2(4)=3 @m_move monmove.c:1970
-rng rn2(5)=0 @m_move monmove.c:1970
-rng rn2(6)=0 @m_move monmove.c:1970
-rng rn2(7)=0 @m_move monmove.c:1970
-rng rn2(8)=1 @m_move monmove.c:1970
-mon 72 x=20 mtrack=[[19,4],[19,3],[0,0],[0,0]]
-call postmov 72 ptr=166 omx=19 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 71 movement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=1 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
-rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rn2(7)=5 @disturb monmove.c:351
-rng rn2(7)=1 @disturb monmove.c:351
-mon 63 movement=0
-mon 62 movement=0
-mon 61 movement=0
-hero hp=225
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=21 @regen_hp allmain.c:662
-rng rn2(70)=50 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=12
-mon 61 movement=12
-hero hp=224 moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key l
-rng rn2(19)=2 @exercise attrib.c:509
-rng rnd(20)=15 @hitum uhitm.c:780
-msg You miss the soldier ant.
-rng rn2(3)=0 @passive uhitm.c:6019
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(10)=7 @m_move monmove.c:1891
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=1 @m_move monmove.c:1970
-rng rn2(3)=1 @m_move monmove.c:1970
-rng rn2(4)=3 @m_move monmove.c:1970
-rng rn2(5)=3 @m_move monmove.c:1970
-rng rn2(6)=0 @m_move monmove.c:1970
-rng rn2(7)=4 @m_move monmove.c:1970
-rng rn2(8)=6 @m_move monmove.c:1970
-mon 72 x=21 y=3 mtrack=[[20,4],[19,4],[19,3],[0,0]]
-call postmov 72 ptr=166 omx=20 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(28)=7 @m_move monmove.c:1963
+mon 65 x=18 mtrack=[[19,5],[20,5],[21,5],[22,5]]
+call postmov 65 ptr=73 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 71 movement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
-msg The soldier ant misses!
-mon 61 movement=0
-hero hp=220
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=11 @regen_hp allmain.c:662
-rng rn2(70)=6 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=24
-mon 61 movement=12
-hero moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(10)=1 @m_move monmove.c:1891
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=0 @m_move monmove.c:1970
-rng rn2(3)=1 @m_move monmove.c:1970
-rng rn2(4)=2 @m_move monmove.c:1970
-rng rn2(5)=1 @m_move monmove.c:1970
-mon 72 x=20 y=4 mtrack=[[21,3],[20,4],[19,4],[19,3]]
-call postmov 72 ptr=166 omx=21 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 71 movement=12
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=11 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
-rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-mon 61 movement=0
-hero hp=209
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=208
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=1 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
-rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=91 @regen_hp allmain.c:662
-rng rn2(19)=14 @exercise attrib.c:509
-rng rn2(70)=43 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=24
-mon 62 movement=12
-mon 61 movement=12
-hero hp=197 moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(10)=6 @m_move monmove.c:1891
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=1 @m_move monmove.c:1970
-rng rn2(3)=1 @m_move monmove.c:1970
-rng rn2(4)=2 @m_move monmove.c:1970
-rng rn2(5)=3 @m_move monmove.c:1970
-rng rn2(6)=4 @m_move monmove.c:1970
-rng rn2(7)=2 @m_move monmove.c:1970
-rng rn2(8)=4 @m_move monmove.c:1970
-mon 72 x=19 y=3 mtrack=[[20,4],[21,3],[20,4],[19,4]]
-call postmov 72 ptr=166 omx=20 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 71 movement=12
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=20 @mattacku mhitu.c:806
-msg The soldier ant misses!
-rng rnd(21)=6 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
-rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rn2(7)=4 @disturb monmove.c:351
-mon 62 movement=0
-mon 61 movement=0
-hero hp=188
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=187
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=10 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
-rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=6 @regen_hp allmain.c:662
-rng rn2(70)=4 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=12
-mon 65 movement=12
-mon 63 movement=12
-mon 61 movement=12
-hero hp=173 moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(10)=8 @m_move monmove.c:1891
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=1 @m_move monmove.c:1970
-rng rn2(3)=2 @m_move monmove.c:1970
-rng rn2(4)=1 @m_move monmove.c:1970
-rng rn2(5)=0 @m_move monmove.c:1970
-mon 72 x=20 y=4 mtrack=[[19,3],[20,4],[21,3],[20,4]]
-call postmov 72 ptr=166 omx=19 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 71 movement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=18 @mattacku mhitu.c:806
-msg The soldier ant just misses!
-mon 65 movement=0
-hero hp=168
-call set_apparxy 65
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:912
-msg The dwarf just misses!
-rng rn2(7)=5 @disturb monmove.c:351
 mon 63 movement=0
-mon 61 movement=0
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=92 @regen_hp allmain.c:662
-rng rn2(70)=13 @moveloop_core allmain.c:360
-mon 71 movement=12
-mon 63 movement=12
-mon 61 movement=12
-hero hp=166 moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 71 movement=0
-hero umovement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=10 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
-rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rn2(7)=5 @disturb monmove.c:351
-mon 63 movement=0
-mon 61 movement=0
-hero hp=156
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=46 @regen_hp allmain.c:662
-rng rn2(70)=65 @moveloop_core allmain.c:360
-rng rn2(31)=24 @moveloop_core allmain.c:415
-mon 72 movement=12
-mon 71 movement=12
-mon 63 movement=12
-mon 61 movement=12
-hero hp=154 moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(10)=2 @m_move monmove.c:1891
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=0 @m_move monmove.c:1970
-rng rn2(3)=1 @m_move monmove.c:1970
-rng rn2(4)=2 @m_move monmove.c:1970
-rng rn2(5)=4 @m_move monmove.c:1970
-rng rn2(6)=3 @m_move monmove.c:1970
-rng rn2(7)=4 @m_move monmove.c:1970
-rng rn2(8)=3 @m_move monmove.c:1970
-mon 72 x=19 mtrack=[[20,4],[19,3],[20,4],[21,3]]
-call postmov 72 ptr=166 omx=20 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 71 movement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=4 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
-rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rn2(7)=5 @disturb monmove.c:351
-mon 63 movement=0
-mon 61 movement=0
-hero hp=143
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=6 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=53 @regen_hp allmain.c:662
-rng rn2(70)=12 @moveloop_core allmain.c:360
-mon 71 movement=24
-mon 63 movement=12
-mon 62 movement=12
-mon 61 movement=12
-hero hp=142 moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 71 movement=12
-hero umovement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
-msg The soldier ant misses!
-rng rnd(21)=6 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
-rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rn2(7)=3 @disturb monmove.c:351
-rng rn2(7)=3 @disturb monmove.c:351
-mon 63 movement=0
-mon 62 movement=0
-mon 61 movement=0
-hero hp=137
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=8 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=135
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
-rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=44 @regen_hp allmain.c:662
-rng rn2(70)=31 @moveloop_core allmain.c:360
-mon 71 movement=12
-mon 63 movement=12
-mon 62 movement=12
-mon 61 movement=12
-hero hp=125 moves=15 umovement=12 track={"cnt":14,"pnt":14,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 71 movement=0
-hero umovement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
-msg The soldier ant just misses!
-rng rnd(21)=9 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
-rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(7)=0 @disturb monmove.c:351
-msg The hill orc wakes up!
-mon 63 movement=0 msleeping=0
-hero hp=117
-call set_apparxy 63
-mon 63 mux=12 muy=5
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-call m_move 63 after=0
 call set_apparxy 63
 ret set_apparxy -
-mon 63 x=21 mtrack=[[22,5],[0,0],[0,0],[0,0]]
-call postmov 63 ptr=73 omx=22 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(7)=1 @disturb monmove.c:351
-mon 62 movement=0
-mon 61 movement=0
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=44 @regen_hp allmain.c:662
-rng rn2(70)=61 @moveloop_core allmain.c:360
-mon 71 movement=24
-mon 65 movement=12
-mon 63 movement=12
-mon 62 movement=12
-mon 61 movement=12
-hero hp=116 moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 71 movement=12
-hero umovement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=11 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
-rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
-msg The soldier ant's sting was poisoned!
-rng rn2(30)=10 @poisoned attrib.c:362
-rng rn2(10)=8 @poisoned attrib.c:388
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-mon 65 movement=0
-hero hp=91
-call set_apparxy 65
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
 rng rnd(20)=13 @mattacku mhitu.c:912
-rng d(1,8)=4 @hitmu mhitu.c:1187
-msg The dwarf hits!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-mon 63 movement=0
-hero hp=87
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-call m_move 63 after=0
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(32)=4 @m_move monmove.c:1963
-mon 63 x=20 mtrack=[[21,5],[22,5],[0,0],[0,0]]
-call postmov 63 ptr=73 omx=21 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(7)=3 @disturb monmove.c:351
-mon 63 weapon_check=1
-mon 62 movement=0
-mon 61 movement=0
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=86
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
-rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=21 @regen_hp allmain.c:662
-rng rn2(70)=49 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=12
-mon 63 movement=12
-mon 62 movement=12
-mon 61 movement=12
-hero hp=70 moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(10)=4 @m_move monmove.c:1891
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=1 @m_move monmove.c:1970
-rng rn2(3)=0 @m_move monmove.c:1970
-rng rn2(4)=3 @m_move monmove.c:1970
-rng rn2(5)=2 @m_move monmove.c:1970
-rng rn2(6)=2 @m_move monmove.c:1970
-rng rn2(7)=5 @m_move monmove.c:1970
-mon 72 x=18 y=5 mtrack=[[19,4],[20,4],[19,3],[20,4]]
-call postmov 72 ptr=166 omx=19 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 71 movement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=9 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
-rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-mon 63 movement=0
-hero hp=54
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-call m_move 63 after=0
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(32)=29 @m_move monmove.c:1963
-mon 63 x=19 mtrack=[[20,5],[21,5],[22,5],[0,0]]
-call postmov 63 ptr=73 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(7)=0 @disturb monmove.c:351
-msg The gnome wakes up!
-mon 62 movement=0 msleeping=0
-call set_apparxy 62
-mon 62 mux=12 muy=5
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:912
 rng d(1,6)=5 @hitmu mhitu.c:1187
 msg The gnome hits!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-mon 62 weapon_check=1
-mon 61 movement=0
-hero hp=49
-call set_apparxy 61
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=11 @regen_hp allmain.c:662
-rng rn2(70)=6 @moveloop_core allmain.c:360
-mon 72 movement=12
-mon 71 movement=24
-mon 65 movement=12
-mon 63 movement=12
-mon 62 movement=12
-mon 61 movement=12
-hero moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(10)=2 @m_move monmove.c:1891
-rng rn2(1)=0 @m_move monmove.c:1970
-rng rn2(2)=0 @m_move monmove.c:1970
-rng rn2(3)=2 @m_move monmove.c:1970
-rng rn2(4)=2 @m_move monmove.c:1970
-rng rn2(5)=3 @m_move monmove.c:1970
-rng rn2(6)=4 @m_move monmove.c:1970
-rng rn2(7)=2 @m_move monmove.c:1970
-mon 72 x=17 mtrack=[[18,5],[19,4],[20,4],[19,3]]
-call postmov 72 ptr=166 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 71 movement=12
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
-rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
-msg The soldier ant's sting was poisoned!
-rng rn2(30)=9 @poisoned attrib.c:362
-rng rn2(10)=6 @poisoned attrib.c:388
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-mon 65 movement=0
-hero hp=25
-call set_apparxy 65
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:912
-rng d(1,8)=7 @hitmu mhitu.c:1187
-msg The dwarf hits!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-mon 63 movement=0
-hero hp=18
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-call m_move 63 after=0
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(32)=6 @m_move monmove.c:1963
-mon 63 x=18 mtrack=[[19,5],[20,5],[21,5],[22,5]]
-call postmov 63 ptr=73 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 62 movement=0
-call set_apparxy 62
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=16 @mattacku mhitu.c:912
-rng d(1,6)=4 @hitmu mhitu.c:1187
-msg The gnome hits!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 mon 61 movement=0
-hero hp=14
+hero hp=242
 call set_apparxy 61
 ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
-msg The jackal misses!
-mon 71 movement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(2,4)=2 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=11 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
-rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=27 @regen_hp allmain.c:662
-rng rn2(70)=12 @moveloop_core allmain.c:360
-mon 71 movement=24
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(82)=72 @moveloop_core allmain.c:360
+mon 78 movement=12
 mon 65 movement=12
 mon 63 movement=12
 mon 61 movement=12
-hero hp=6 moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
+hero hp=241 moves=15 umovement=12 track={"cnt":14,"pnt":14,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
 cmd key m
 cmd key s
-mon 71 movement=12
+mon 78 movement=0
 hero umovement=0
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=16 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=19 @mattacku mhitu.c:806
-msg The soldier ant misses!
-mon 65 movement=0
-hero hp=3
-call set_apparxy 65
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=16 @mattacku mhitu.c:912
-rng d(1,8)=4 @hitmu mhitu.c:1187
-msg The dwarf hits!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-msg You die...
-ask Die?
-cmd yn n
-msg OK, so you don't die.
-mon 63 movement=0
-hero hp=140
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-call m_move 63 after=0
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(28)=4 @m_move monmove.c:1963
-mon 63 x=17 y=4 mtrack=[[18,5],[19,5],[20,5],[21,5]]
-call postmov 63 ptr=73 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 61 movement=0
-call set_apparxy 61
+call set_apparxy 78
 ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
-msg The jackal bites!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=139
-call set_apparxy 71
-ret set_apparxy -
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
-rng d(2,4)=8 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
-rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=4 @regen_hp allmain.c:662
-rng rn2(19)=8 @exercise attrib.c:509
-rng rn2(70)=65 @moveloop_core allmain.c:360
-msg You survived that attempt on your life.
-mon 72 movement=12
-mon 71 movement=24
-mon 63 movement=12
-mon 62 movement=12
-mon 61 movement=12
-hero hp=127 moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
-cmd key m
-cmd key s
-mon 72 movement=0
-hero umovement=0
-call set_apparxy 72
-ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-call m_move 72 after=0
-call set_apparxy 72
+call m_move 78 after=0
+call set_apparxy 78
 ret set_apparxy -
 rng rn2(10)=0 @m_move monmove.c:1891
 rng rn2(1)=0 @m_move monmove.c:1970
 rng rn2(2)=0 @m_move monmove.c:1970
-rng rn2(3)=0 @m_move monmove.c:1970
-rng rn2(4)=1 @m_move monmove.c:1970
+rng rn2(3)=1 @m_move monmove.c:1970
+rng rn2(4)=3 @m_move monmove.c:1970
 rng rn2(5)=0 @m_move monmove.c:1970
-rng rn2(6)=2 @m_move monmove.c:1970
-rng rn2(7)=6 @m_move monmove.c:1970
-mon 72 x=18 y=4 mtrack=[[17,5],[18,5],[19,4],[20,4]]
-call postmov 72 ptr=166 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(6)=1 @m_move monmove.c:1970
+rng rn2(7)=3 @m_move monmove.c:1970
+rng rn2(8)=5 @m_move monmove.c:1970
+mon 78 y=5 mtrack=[[20,4],[19,3],[0,0],[0,0]]
+call postmov 78 ptr=166 omx=20 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(32)=9 @m_move monmove.c:1963
+mon 65 x=17 mtrack=[[18,5],[19,5],[20,5],[21,5]]
+call postmov 65 ptr=73 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
-mon 71 movement=12
-call set_apparxy 71
+mon 63 movement=0
+call set_apparxy 63
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:912
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The gnome hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+mon 61 movement=0
+hero hp=239
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(82)=33 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 65 movement=12
+mon 61 movement=12
+hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+mon 78 movement=0
+hero umovement=0
+call set_apparxy 78
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=16 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The soldier ant bites!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=10 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
-rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
-msg The soldier ant's sting was poisoned!
-rng rn2(30)=9 @poisoned attrib.c:362
-rng rn2(10)=2 @poisoned attrib.c:388
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-mon 63 movement=0
-hero hp=107
-call set_apparxy 63
+call m_move 78 after=0
+call set_apparxy 78
 ret set_apparxy -
-rng rn2(5)=2 @distfleeck monmove.c:538
-call m_move 63 after=0
-call set_apparxy 63
-ret set_apparxy -
-rng rn2(28)=15 @m_move monmove.c:1963
-mon 63 x=16 y=5 mtrack=[[17,4],[18,5],[19,5],[20,5]]
-call postmov 63 ptr=73 omx=17 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(10)=8 @m_move monmove.c:1891
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=2 @m_move monmove.c:1970
+rng rn2(4)=1 @m_move monmove.c:1970
+rng rn2(5)=2 @m_move monmove.c:1970
+rng rn2(6)=4 @m_move monmove.c:1970
+rng rn2(7)=1 @m_move monmove.c:1970
+rng rn2(8)=5 @m_move monmove.c:1970
+mon 78 x=19 mtrack=[[20,5],[20,4],[19,3],[0,0]]
+call postmov 78 ptr=166 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
 ret postmov 1
 ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 62 movement=0
-call set_apparxy 62
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 65 movement=0
+call set_apparxy 65
 ret set_apparxy -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=20 @mattacku mhitu.c:912
-msg The gnome misses!
+rng rn2(5)=0 @distfleeck monmove.c:538
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(32)=11 @m_move monmove.c:1963
+mon 65 x=16 mtrack=[[17,5],[18,5],[19,5],[20,5]]
+call postmov 65 ptr=73 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
 mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(82)=72 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 65 movement=12
+mon 61 movement=12
+hero hp=238 moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+mon 78 movement=0
+hero umovement=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call m_move 78 after=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(10)=5 @m_move monmove.c:1891
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=1 @m_move monmove.c:1970
+rng rn2(4)=3 @m_move monmove.c:1970
+rng rn2(5)=3 @m_move monmove.c:1970
+rng rn2(6)=4 @m_move monmove.c:1970
+rng rn2(7)=0 @m_move monmove.c:1970
+rng rn2(8)=5 @m_move monmove.c:1970
+mon 78 x=20 mtrack=[[19,5],[20,5],[20,4],[19,3]]
+call postmov 78 ptr=166 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(32)=21 @m_move monmove.c:1963
+mon 65 x=15 mtrack=[[16,5],[17,5],[18,5],[19,5]]
+call postmov 65 ptr=73 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 61 movement=0
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
 rng d(1,2)=1 @hitmu mhitu.c:1187
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-mon 71 movement=0
-hero hp=106
-call set_apparxy 71
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(82)=52 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 65 movement=12
+mon 61 movement=12
+hero moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+mon 78 movement=0
+hero umovement=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call m_move 78 after=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(10)=8 @m_move monmove.c:1891
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=0 @m_move monmove.c:1970
+rng rn2(4)=3 @m_move monmove.c:1970
+rng rn2(5)=4 @m_move monmove.c:1970
+rng rn2(6)=3 @m_move monmove.c:1970
+rng rn2(7)=6 @m_move monmove.c:1970
+rng rn2(8)=0 @m_move monmove.c:1970
+mon 78 x=21 y=6 mtrack=[[20,5],[19,5],[20,5],[20,4]]
+call postmov 78 ptr=166 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+call set_apparxy 65
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The soldier ant bites!
+msg The hill orc wields a scimitar!
+mon 65 mw=68 minvent=[{"o_id":68,"otyp":50,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":256},{"o_id":67,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4}]
+mon 61 movement=0
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=13 @mattacku mhitu.c:806
-rng d(3,4)=3 @hitmu mhitu.c:1187
-rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
-msg The soldier ant stings!
-rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(12)=11 @mcalcmove mon.c:1164
-rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=79 @regen_hp allmain.c:662
-rng rn2(70)=30 @moveloop_core allmain.c:360
-mon 71 movement=24
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(82)=59 @moveloop_core allmain.c:360
+mon 78 movement=12
 mon 65 movement=12
-mon 62 movement=12
 mon 61 movement=12
-hero hp=97 moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5],[12,5]]}
+hero hp=236 moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+mon 78 movement=0
+hero umovement=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call m_move 78 after=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(10)=4 @m_move monmove.c:1891
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(3)=2 @m_move monmove.c:1970
+rng rn2(4)=1 @m_move monmove.c:1970
+rng rn2(5)=0 @m_move monmove.c:1970
+rng rn2(6)=3 @m_move monmove.c:1970
+rng rn2(7)=4 @m_move monmove.c:1970
+rng rn2(8)=6 @m_move monmove.c:1970
+mon 78 y=7 mtrack=[[21,6],[20,5],[19,5],[20,5]]
+call postmov 78 ptr=166 omx=21 omy=6 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(32)=13 @m_move monmove.c:1963
+mon 65 x=14 mtrack=[[15,5],[16,5],[17,5],[18,5]]
+call postmov 65 ptr=73 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+msg The hill orc picks up a dwarvish cloak.
+sq 14 5 pile=[{"o_id":80,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":8,"timed":1},{"o_id":74,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":75,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"dknown":1,"age":1}]
+mon 65 misc_worn_check=536870916 minvent=[{"o_id":72,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":68,"otyp":50,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":256},{"o_id":67,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4}]
+ret postmov 3
+ret m_move 3
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 61 movement=0
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(82)=74 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 65 movement=12
+mon 61 movement=12
+hero hp=234 moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}
+cmd key m
+cmd key s
+mon 78 movement=0
+hero umovement=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call m_move 78 after=0
+call set_apparxy 78
+ret set_apparxy -
+rng rn2(10)=0 @m_move monmove.c:1891
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(3)=0 @m_move monmove.c:1970
+rng rn2(4)=0 @m_move monmove.c:1970
+rng rn2(5)=4 @m_move monmove.c:1970
+mon 78 x=22 y=6 mtrack=[[21,7],[21,6],[20,5],[19,5]]
+call postmov 78 ptr=166 omx=21 omy=7 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The hill orc swings her scimitar.
+rng rnd(20)=15 @mattacku mhitu.c:912
+rng d(1,6)=4 @hitmu mhitu.c:1187
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The hill orc hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+mon 61 movement=0
+hero hp=227
+call set_apparxy 61
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(82)=38 @moveloop_core allmain.c:360
+mon 78 movement=12
+mon 65 movement=12
+mon 61 movement=12
+hero hp=226 moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[9,5],[10,5],[11,5],[12,5],[12,5],[12,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5],[13,5]]}

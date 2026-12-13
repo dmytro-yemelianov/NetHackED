@@ -1,5 +1,6 @@
 ; shape-chameleon: 200 turns of waiting (`m` `s`); the chameleon takes shapes
 @want ^msg The [\w -]+ turns into 
+@seed 1892296715
 @turns
 @calls newcham
 @cap 4000

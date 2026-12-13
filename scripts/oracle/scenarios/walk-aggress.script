@@ -1,6 +1,7 @@
 ; walk-aggress: zombies and a ghoul-free room: a gnome zombie, a human zombie and an elf zombie among gnomes, dwarves, elves and a hobbit, and a purple worm next to a shrieker
 ; (mm_aggression, mm_2way_aggression, zombie_maker, zombie_form, m_move_aggress, mattackm)
 @want ^msg The purple worm digests you!
+@seed 2078078936
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 800

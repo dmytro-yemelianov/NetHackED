@@ -1,6 +1,7 @@
 ; death-belongings: the hero fights (`F` with `l`, `u`, `n`, ten rounds) while the
 ; monsters come; each kill drops the pack (relobj, m_detach); xkilled
 @want ^msg You kill the (dwarf|hill orc)
+@seed 2876288673
 @turns
 @calls m_dowear mon_wield_item mpickstuff
 @cap 1000

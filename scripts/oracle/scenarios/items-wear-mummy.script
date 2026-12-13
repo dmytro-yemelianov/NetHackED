@@ -2,6 +2,7 @@
 ; (m_dowear, mummy wrapping, can_wear_arm); after `log on` eight kinds of mummy are made twice (makemon gives
 ; wrapping 6 times in 7 and m_dowear puts it on) and the hero fights them for 40 turns
 @want ^cmd mkmon .*?"otyp":138,[^\n]*"owornmask":2
+@seed 3381882300
 @turns
 @calls m_move mpickstuff m_dowear mon_wield_item postmov
 @cap 600

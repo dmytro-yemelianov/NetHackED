@@ -1,6 +1,7 @@
 ; pet-apart: a tame jackal and a tame gnome in a second room, behind two doors and a corridor, out of the hero's sight and with no track to follow: they look for a door
 ; to reach her (dog_goal, wantdoor, do_clear_area, gettrack)
 @want ^ret dog_move 1$
+@seed 3424216462
 @pet none
 @turns
 @calls dog_move
