@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::world::SimulationWorld;
 
-mod effects;
+pub(crate) mod effects;
 mod float;
 mod timeout;
 pub(crate) use timeout::accessible_at;

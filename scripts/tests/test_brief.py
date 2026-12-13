@@ -106,6 +106,24 @@ class PartsTests(unittest.TestCase):
             self.assertTrue((Path(tmp) / ".cache" / "nethacked-m5a" / "maps" / "S1.md").exists())
             self.assertIn("use the table", r.stdout)  # the handoff of another part of the milestone
 
+    def test_the_handoff_of_the_card_before_comes_without_naming_this_card(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reports = Path(tmp) / "reports"
+            reports.mkdir()
+            (reports / "X0.md").write_text("gaps:\n* none\nhandoff:\n* the words are in mflags\n* the circles too\n")
+            (reports / "X9.md").write_text("handoff:\n* nobody asked\n")
+            (reports / "K1.md").write_text("handoff:\n- asked by hand\n")
+            plan = Path(tmp) / "2026-12-13-m5a-monsters.md"
+            plan.write_text(self.PLAN.replace("lane `monsters`)", "lane `monsters`, after X0)"))
+            r = subprocess.run([sys.executable, str(BRIEF), "--plan", str(plan), "--card", "S1", "--lane", "monsters",
+                                "--model", "opus", "--base", "abc", "--reports", str(reports), "--handoff", "K1"],
+                               capture_output=True, text=True, cwd=REPO, env=dict(os.environ, HOME=tmp))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("the words are in mflags", r.stdout)
+        self.assertIn("the circles too", r.stdout)
+        self.assertIn("asked by hand", r.stdout)
+        self.assertNotIn("nobody asked", r.stdout)
+
     def test_a_plan_name_without_a_milestone_says_how_it_should_look(self):
         with tempfile.TemporaryDirectory() as tmp:
             r = self.run_brief(tmp, "monsters.md")

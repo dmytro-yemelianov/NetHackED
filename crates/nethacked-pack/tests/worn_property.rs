@@ -54,6 +54,15 @@ fn absent_property_preserves_captured_pre_p07_export_hash_and_old_bundle() {
             .as_object_mut()
             .unwrap()
             .remove("corpse_thaw_policy");
+        for key in [
+            "mr", "resists", "conveys", "color", "flags1", "flags2", "flags3",
+        ] {
+            monster.as_object_mut().unwrap().remove(key); // M5a X0: new fields
+        }
+        // M5a X1: C's other MS_* sounds are new; the old bundle had only these three
+        if !["Leader", "Guardian", "Nemesis"].contains(&monster["msound"].as_str().unwrap()) {
+            monster["msound"] = "Other".into();
+        }
     }
     for item in json["items"].as_array_mut().unwrap() {
         item.as_object_mut().unwrap().remove("worn_property");

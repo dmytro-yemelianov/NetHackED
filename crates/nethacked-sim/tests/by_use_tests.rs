@@ -21,6 +21,7 @@ fn hero() -> SimulationWorld {
         race: RaceId::Human,
         gender: Gender::Female,
         alignment: Alignment::Neutral,
+        pettype: Default::default(),
     };
     let mut w = SimulationWorld::new_with_character(5, config);
     w.set_locale(Locale::En);

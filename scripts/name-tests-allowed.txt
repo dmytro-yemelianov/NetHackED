@@ -19,7 +19,7 @@ name-test crates/nethacked-data/src/items.rs item_archetype_by_name  # lookup of
 name-test crates/nethacked-data/src/monsters.rs monster_class_of  # lookup of a species by the name a ruleset or a pack gives it (a table key, not a branch of a rule)
 name-test crates/nethacked-data/src/monsters.rs monster_archetype_by_name  # lookup of a species by the name a ruleset or a pack gives it (a table key, not a branch of a rule)
 name-test crates/nethacked-data/src/role_tables.rs role_stats  # lookup of a role's table row by the role's name, the key of data/src/roles.rs; a pack's role has no RoleId
-name-test crates/nethacked-data/src/ruleset.rs is_priest  # M5: C asks mtmp->ispriest (mon.c:3696), a state the engine has not got; the species name stays until M5
+name-test crates/nethacked-data/src/monster_def.rs is_priest  # M5: C asks mtmp->ispriest (mon.c:3696), a state the engine has not got; the species name stays until M5
 name-test crates/nethacked-data/src/ruleset.rs monster  # lookup of a species by the name a ruleset or a pack gives it, also of an old save (the decorations hostile and ghost of are cut first)
 name-test crates/nethacked-dungeon/src/quest.rs generate_quest_goal_level  # M6: the quest (C quest.c and mon.c ask the hero's quest_status and its leader_m_id; the engine finds the quest people by their names until M6 builds quest state)
 name-test crates/nethacked-sim/src/actions/economy.rs handle_price_check  # M5: shopkeepers and priests (C shk.c, priest.c: isshk and ispriest are state of the monster, with an eshk or an epri; the engine finds them by the name until M5 builds them)

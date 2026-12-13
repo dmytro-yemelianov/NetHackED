@@ -67,6 +67,9 @@ impl SimulationWorld {
             {
                 break;
             }
+            if self.vision.full_recalc {
+                self.vision_recalc(); // C mon.c:1258
+            }
             if let Some(mon) = self.spend_monster_move(mon_id) {
                 self.monster_turn(mon_id, mon, &phase, &mut events);
             }

@@ -126,6 +126,7 @@ impl SimulationWorld {
             self.rn2(bound)
         });
         self.scheduler.hero_energy = self.scheduler.hero_energy.saturating_add(gain);
+        self.settrack(); // C allmain.c:242, after u_calc_moveamt
     }
 
     /// Corpses age on this level and on the stored ones.

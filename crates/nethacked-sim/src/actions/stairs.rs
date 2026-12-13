@@ -219,10 +219,7 @@ impl SimulationWorld {
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
 
-        let mut actor_map = std::collections::HashMap::new();
-        for (old, m) in stored.monsters {
-            actor_map.insert(old, self.arena.spawn_actor(m));
-        }
+        let actor_map = self.restore_monsters(stored.monsters);
         let mut item_map = std::collections::HashMap::new();
         let mut spawned = Vec::with_capacity(stored.items.len());
         // oldest first, so that each pile and pack keeps its order
@@ -249,6 +246,7 @@ impl SimulationWorld {
                 };
             }
         }
+        self.restore_wielded_by_monsters(actor_map.values().copied());
         for (old, cost) in stored.unpaid_items {
             if let Some(new) = item_map.get(&old) {
                 self.unpaid_items.push((*new, cost));
@@ -267,8 +265,7 @@ impl SimulationWorld {
     /// Restore an existing cached level or procedurally generate a new level.
     pub fn unpack_or_generate_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         self.register_existing_artifacts();
-        // C oinit() (mklev.c:1264, sp_lev.c:6007, do.c:1713): once on every
-        // arrival, for a new level and for a cached one, before it is filled.
+        // C oinit() (mklev.c:1264, sp_lev.c:6007, do.c:1713): on every arrival, before the fill.
         self.oinit();
         let mut events = Vec::new();
         let target_key = (branch, depth);
@@ -281,6 +278,7 @@ impl SimulationWorld {
             let (_, stored) = self.stored_levels.remove(pos);
             self.restore_stored_level(branch, depth, stored);
         } else {
+            self.in_mklev = true; // C gi.in_mklev, until run_object_timers
             let place = Birthplace {
                 branch,
                 depth,
@@ -395,7 +393,7 @@ impl SimulationWorld {
                     // Bell of Opening in Valley of the Dead (C: the nemesis
                     // has it, makemon.c:1379)
                     let bell_coord = self.level.rooms[1].center();
-                    self.mongets(ItemKindId::BELL_OF_OPENING, bell_coord, place);
+                    self.mongets_on_floor(ItemKindId::BELL_OF_OPENING, bell_coord, place);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::cross_valley_of_dead(self.locale).into(),
@@ -438,7 +436,7 @@ impl SimulationWorld {
                     let mut spots = order.into_iter();
                     if let Some(c) = spots.next() {
                         // C: Vlad has it (makemon.c:1354)
-                        self.mongets(ItemKindId::CANDELABRUM_OF_INVOCATION, c, place);
+                        self.mongets_on_floor(ItemKindId::CANDELABRUM_OF_INVOCATION, c, place);
                     }
                     if let Some(c) = spots.next() {
                         // C: wizard1.lua:60
@@ -459,11 +457,9 @@ impl SimulationWorld {
                     let (lvl, _spawn) = generate_moloch_sanctum_level(&mut self.rng);
                     self.level = lvl;
 
-                    // C `priestini` makes the high priest peaceful; `intemple`
-                    // (priest.c:449-456) turns him hostile the first time the
-                    // hero enters the temple, with no alignment penalty
-                    // (`set_malign`). The sim has no temple-entry hook, so it
-                    // applies this on arrival (documented divergence).
+                    // C `priestini` makes the high priest peaceful; `intemple` (priest.c:449-456)
+                    // turns him hostile when the hero enters, with no alignment penalty
+                    // (`set_malign`). No temple-entry hook: applied on arrival (divergence).
                     let priest = self.spawn_monster_near(
                         MonsterSpeciesId::ALIGNED_CLERIC,
                         self.level.stairs_down,
@@ -485,7 +481,7 @@ impl SimulationWorld {
 
                     // C: the high priest has it (`priestini`)
                     let at = self.level.stairs_down;
-                    self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
+                    self.mongets_on_floor(ItemKindId::AMULET_OF_YENDOR, at, place);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::enter_moloch_sanctum(self.locale).into(),
@@ -533,8 +529,7 @@ impl SimulationWorld {
                     if let Some(leader_species) =
                         quest_species_by_name(&self.ruleset, quest_cfg.leader_name)
                     {
-                        // Leader and guardians are M2_PEACEFUL (and MS_LEADER /
-                        // MS_GUARDIAN), so peace_minded makes them peaceful.
+                        // Leader and guardians: M2_PEACEFUL, MS_LEADER / MS_GUARDIAN: peaceful.
                         self.spawn_monster_near(leader_species, layout.leader_coord);
                     } else if self
                         .spawn_monster_by_name(quest_cfg.leader_name, layout.leader_coord)
@@ -687,10 +682,8 @@ impl SimulationWorld {
 
                     self.level = new_level;
 
-                    // C mklev.c fill_ordinary_room (973-975): each room gets a
-                    // random monster with probability 1/3 (always while carrying
-                    // the Amulet), chosen by makemon.c rndmonst() from the data.
-                    // The arrival room (first) and the last room stay empty here.
+                    // C mklev.c fill_ordinary_room (973-975): a random monster in 1/3 of the
+                    // rooms (always with the Amulet); the first and the last stay empty here.
                     let has_amulet = self.hero_has_amulet();
                     let centers: Vec<Coord> = self.level.rooms.iter().map(|r| r.center()).collect();
                     for (i, &center) in centers.iter().enumerate() {
@@ -700,9 +693,8 @@ impl SimulationWorld {
                         if !has_amulet && self.rn2(3) != 0 {
                             continue;
                         }
-                        // Released C mklev.c:975 explicitly sets MM_NOGRP.
-                        // Selection and initialization share the public owned
-                        // fixed-coordinate owner; groups stay suppressed.
+                        // C mklev.c:975 sets MM_NOGRP: groups stay suppressed; one owned
+                        // fixed-coordinate owner selects and initializes.
                         self.spawn_random_monster_at_on_level(center, branch, depth);
                     }
 
@@ -713,7 +705,7 @@ impl SimulationWorld {
                     if branch == BranchId::DungeonsOfDoom && depth == 5 {
                         if let Some(deepest_room) = self.level.rooms.last() {
                             let at = deepest_room.center();
-                            self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
+                            self.mongets_on_floor(ItemKindId::AMULET_OF_YENDOR, at, place);
                             events.push(GameEvent::LogMessage {
                                 text: nethacked_i18n::Messages::amulet_cosmic_radiance(self.locale)
                                     .into(),
@@ -725,6 +717,8 @@ impl SimulationWorld {
         }
 
         // C do.c:1816-1823: catch up after delivery and reference restoration.
+        self.in_mklev = false;
+        self.vision_recalc();
         events.extend(self.run_object_timers());
         events
     }

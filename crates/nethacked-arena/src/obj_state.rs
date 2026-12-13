@@ -76,6 +76,16 @@ pub struct ObjState {
     /// record's `corpse_species`, and `ItemRecord::is_corpse()` does not read
     /// this field, so no reader of corpses sees an egg.
     pub corpsenm: Option<CorpseSpecies>,
+    /// C `owornmask` of an object a monster wears or wields: the bits of
+    /// `WornMask` (a `u32`, because this crate does not depend on
+    /// `nethacked-data`). The hero's objects keep theirs in `worn`. The object
+    /// loses it when it leaves the monster's pack.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub owornmask: u32,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
 }
 
 impl ObjState {
@@ -109,6 +119,7 @@ impl Default for ObjState {
             wishedfor: false,
             oname: None,
             corpsenm: None,
+            owornmask: 0,
         }
     }
 }

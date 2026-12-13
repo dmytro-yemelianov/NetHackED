@@ -270,6 +270,7 @@ fn named_monster(name: &str, at: Coord) -> ActorRecord {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     }
 }
 

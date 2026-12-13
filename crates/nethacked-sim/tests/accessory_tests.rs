@@ -331,6 +331,7 @@ fn trace_world(t: &Trace) -> SimulationWorld {
         race: RaceId::Human,
         gender: Gender::Female,
         alignment: Alignment::Neutral,
+        pettype: Default::default(),
     };
     let mut w = (1..)
         .map(|seed| SimulationWorld::new_with_character(seed, config.clone()))

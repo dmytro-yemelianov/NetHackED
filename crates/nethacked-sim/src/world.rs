@@ -5,7 +5,7 @@ use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
-use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
+use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
 use nethacked_types::{BranchId, Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
@@ -313,10 +313,37 @@ pub struct SimulationWorld {
     /// `o`, `s`, `c`, `a`.
     #[serde(default = "default_discosort")]
     pub discosort: char,
+    /// C `mvitals[].born` (the species with a C id): how many were made.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub births: std::collections::BTreeMap<MonsterSpeciesId, u8>,
+    /// C `mvitals[].mvflags & G_EXTINCT`: a unique species gets it also from
+    /// a birth that is not counted.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub extinct: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C `migrating_mons`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub migrating: Vec<crate::mon_types::MigratingMon>,
+    /// C `gk.kickedloc`: set by `handle_kick`, cleared after the hero's step
+    /// (hack.c:2708) and after any other command that takes time (cmd.c:3824).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kickedloc: Option<Coord>,
+    /// C `svc.context.startingpet_mid`: 0 until P1 makes the pet.
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub startingpet_mid: u32,
+    /// C `gi.in_mklev`: a level is being made. `birthplace()` reads it.
+    #[serde(skip)]
+    pub in_mklev: bool,
+    /// What the hero sees for the moment; not saved, stale by default.
+    #[serde(skip)]
+    pub vision: crate::sight::Vision,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
     pub(crate) replay: crate::oracle::Replay,
+}
+
+fn is_zero_u32(value: &u32) -> bool {
+    *value == 0
 }
 
 /// The sim's fallback starting alignment record when a role definition is missing
@@ -446,7 +473,6 @@ impl SimulationWorld {
         // The hero; her starting inventory comes from u_init_inventory below.
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
-        let mut unpaid_items = Vec::new();
         let player_nutrition = 900i32;
 
         let init_align = ruleset
@@ -454,86 +480,10 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        // Process rooms: spawn Shopkeeper and merchandise in Shop, monsters in Normal rooms
-        for (i, room) in level.rooms.iter().enumerate() {
-            match room.room_type {
-                RoomType::Shop => {
-                    // Spawn peaceful Shopkeeper
-                    if let Some(mut sk) = ruleset.create_monster_record_by_id(
-                        MonsterSpeciesId::SHOPKEEPER,
-                        room.center(),
-                        &mut rng,
-                    ) {
-                        if let Some(sk_def) = ruleset.monster_by_id(MonsterSpeciesId::SHOPKEEPER) {
-                            sk.malign = nethacked_core::calculate_malign(
-                                sk_def.maligntyp,
-                                config.alignment,
-                                sk.is_peaceful,
-                                false,
-                                sk_def.peaceful_by_default,
-                                sk_def.always_hostile,
-                            );
-                        }
-                        arena.spawn_actor(sk);
-                    }
-
-                    // Spawn shop merchandise on floor
-                    let items_to_sell = [
-                        ItemKindId::POT_EXTRA_HEALING,
-                        ItemKindId::SCR_IDENTIFY,
-                        ItemKindId::LONG_SWORD,
-                        ItemKindId::WAN_STRIKING,
-                        ItemKindId::LEATHER_ARMOR,
-                    ];
-                    let mut off = 1;
-                    for &kind in &items_to_sell {
-                        let ix = (room.x1 + off).min(room.x2.saturating_sub(1));
-                        let iy = (room.y1 + 1).min(room.y2.saturating_sub(1));
-                        let ic = Coord::new_unchecked(ix, iy);
-                        if ic != room.center() {
-                            if let Some(item_rec) = ruleset.create_item_record_by_id(
-                                kind,
-                                ItemLocation::Floor(ic),
-                                Buc::Uncursed,
-                            ) {
-                                let cost = ruleset.item_by_id(kind).map(|it| it.cost).unwrap_or(30);
-                                let item_id = arena.spawn_item(item_rec);
-                                unpaid_items.push((item_id, cost));
-                            }
-                        }
-                        off += 1;
-                    }
-                }
-                RoomType::Normal if i > 0 && i != level.rooms.len() - 1 => {
-                    if let Some(mut goblin) = ruleset.create_monster_record_by_id(
-                        MonsterSpeciesId::GOBLIN,
-                        room.center(),
-                        &mut rng,
-                    ) {
-                        if let Some(gob_def) = ruleset.monster_by_id(MonsterSpeciesId::GOBLIN) {
-                            let input = crate::peace::peace_input(
-                                gob_def,
-                                config.alignment,
-                                config.race,
-                                init_align,
-                                false,
-                            );
-                            goblin.is_peaceful = crate::peace::roll_peace_minded(&input, &mut rng);
-                            goblin.malign = nethacked_core::calculate_malign(
-                                gob_def.maligntyp,
-                                config.alignment,
-                                goblin.is_peaceful,
-                                false,
-                                gob_def.peaceful_by_default,
-                                gob_def.always_hostile,
-                            );
-                        }
-                        arena.spawn_actor(goblin);
-                    }
-                }
-                _ => {}
-            }
-        }
+        // Shopkeeper and goods in a shop, a goblin in a normal room
+        let unpaid_items = crate::makemon::first_level::fill_first_level(
+            &ruleset, &level, &mut arena, &mut rng, &config, init_align,
+        );
 
         spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
@@ -598,6 +548,13 @@ impl SimulationWorld {
             pickup_encumbrance: 0,
             pending: None,
             discosort: default_discosort(),
+            births: Default::default(),
+            extinct: Default::default(),
+            migrating: Vec::new(),
+            kickedloc: None,
+            startingpet_mid: 0,
+            in_mklev: false,
+            vision: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
@@ -752,6 +709,7 @@ impl SimulationWorld {
         if !expired.is_empty() {
             self.record_events(&expired);
         }
+        self.vision_recalc();
         self
     }
 
@@ -1136,72 +1094,6 @@ impl SimulationWorld {
                 .map(|it| it.buc)
         });
         self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
-    }
-
-    /// Compute tile visibility and monster perception for the hero, taking into account:
-    /// - Field of View (FOV)
-    /// - Light sources (carried lit oil lamps / magic lamps / candles)
-    /// - Room darkness
-    /// - Blindness intrinsic
-    /// - Telepathy (C `tp_sensemon`: blind, or in range of a worn item)
-    pub fn compute_perception(
-        &self,
-    ) -> (
-        std::collections::HashSet<Coord>,
-        std::collections::HashSet<ActorId>,
-    ) {
-        use std::collections::HashSet;
-
-        let Some(player) = self.arena.actors.get(self.player_id) else {
-            return (HashSet::new(), HashSet::new());
-        };
-        let p_coord = player.coord;
-        let is_blind = self.blind();
-
-        // 1. Gather all active light sources in the level
-        let mut light_sources: Vec<(Coord, u32)> = Vec::new();
-
-        // Check player carried items for lit lamp
-        let carried = self.invent();
-        for iid in carried {
-            if let Some(it) = self.arena.items.get(iid) {
-                if let Some(arch) = self.ruleset.item(&it.name) {
-                    if arch.is_light_source() && it.obj.lamplit {
-                        let radius = arch.light_radius(it.quantity, it.enchantment);
-                        if radius > 0 {
-                            light_sources.push((p_coord, radius));
-                        }
-                    }
-                }
-            }
-        }
-
-        // Compute standard FOV (radius 8)
-        let fov = nethacked_dungeon::compute_fov(&self.level, p_coord, 8);
-        // Compute illumination from light sources
-        let illuminated = nethacked_dungeon::compute_illumination(&self.level, &light_sources);
-
-        // Determine visible tiles
-        let mut visible_tiles = HashSet::new();
-        for &c in &fov {
-            let dist = p_coord.chebyshev_distance(c) as u32;
-            let is_dark = self.level.is_dark_at(c);
-            let is_lit = illuminated.contains(&c);
-            if nethacked_core::lighting::can_see_tile(is_blind, dist, is_dark, is_lit) {
-                visible_tiles.insert(c);
-            }
-        }
-
-        // C canspotmon: in sight (no monster is invisible yet), or sensed.
-        let spotted =
-            |m: &nethacked_arena::ActorRecord| visible_tiles.contains(&m.coord) || self.sensemon(m);
-        let monsters = self.arena.actors.iter();
-        let detected_monsters = monsters
-            .filter(|(_, m)| !m.is_dead && spotted(m))
-            .map(|(id, _)| id)
-            .collect();
-
-        (visible_tiles, detected_monsters)
     }
 
     /// C `losehp(amount, cause, ...)` (hack.c) on the hero: "You die..." and

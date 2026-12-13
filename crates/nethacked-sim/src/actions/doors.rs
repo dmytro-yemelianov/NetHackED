@@ -50,6 +50,7 @@ impl SimulationWorld {
         if (self.rnl(20) as i32) < self.door_pull_strength() {
             let state = DoorState::Open;
             self.level.set_tile(at, Tile::Door { state, trapped });
+            self.unblock_point(at);
             events.push(GameEvent::DoorToggled {
                 coord: at,
                 new_state: state,
@@ -87,6 +88,7 @@ impl SimulationWorld {
                         trapped,
                     },
                 );
+                self.block_point(target_coord);
                 events.push(GameEvent::DoorToggled {
                     coord: target_coord,
                     new_state: DoorState::Closed,
@@ -105,6 +107,8 @@ impl SimulationWorld {
     // practises martial arts (the use_skill at the end of kickdmg)
     pub(crate) fn handle_kick(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
+        // C dokick.c: gk.kickedloc, so that pets avoid the place
+        (self.kickedloc, self.moveloop.kicked_now) = (Some(target_coord), true);
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return events;
         };
@@ -120,6 +124,7 @@ impl SimulationWorld {
                             trapped: false,
                         },
                     );
+                    self.unblock_point(target_coord);
                     events.push(GameEvent::DoorToggled {
                         coord: target_coord,
                         new_state: DoorState::Broken,

@@ -49,6 +49,9 @@ pub struct MoveLoop {
     pub save_hs: Option<nethacked_core::HungerState>,
     /// C `u.usleep != 0`: put to sleep (`fall_asleep`), until `unmul`.
     pub usleep: bool,
+    /// `handle_kick` set `kickedloc` during this command (never saved).
+    #[serde(skip)]
+    pub kicked_now: bool,
 }
 
 impl SimulationWorld {

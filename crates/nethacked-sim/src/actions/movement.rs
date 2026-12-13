@@ -250,6 +250,7 @@ impl SimulationWorld {
             } => {
                 let state = DoorState::Open;
                 self.level.set_tile(to, Tile::Door { state, trapped });
+                self.unblock_point(to);
                 self.scheduler.hero_act(move_cost);
                 vec![GameEvent::DoorToggled {
                     coord: to,

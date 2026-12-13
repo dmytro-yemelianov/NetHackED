@@ -197,6 +197,7 @@ fn test_records_generation_parity() {
                 race: race.id,
                 gender: Gender::Male,
                 alignment: role.default_alignment,
+                pettype: Default::default(),
             };
 
             let mut arena_free = EntityArena::new();

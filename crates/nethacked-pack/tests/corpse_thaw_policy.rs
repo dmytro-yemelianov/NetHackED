@@ -102,6 +102,22 @@ fn actual_captured_preedit_bundle_hash_and_bytes_remain_exact() {
     for def in &mut old.ruleset.monsters {
         def.corpse_thaw_policy = Policy::Ordinary;
     }
+    for def in &mut old.ruleset.monsters {
+        // M5a X0: C's `mr`, resistances, colour and flag words are new
+        def.mr = 0;
+        def.resists = nethacked_data::MResist::default();
+        def.conveys = nethacked_data::MResist::default();
+        def.color = nethacked_data::NO_COLOR;
+        // M5a X1: C's other MS_* sounds are new; the old bundle had only these three
+        if !matches!(
+            def.msound,
+            nethacked_data::MonsterSound::Leader
+                | nethacked_data::MonsterSound::Guardian
+                | nethacked_data::MonsterSound::Nemesis
+        ) {
+            def.msound = nethacked_data::MonsterSound::Other;
+        }
+    }
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
     }

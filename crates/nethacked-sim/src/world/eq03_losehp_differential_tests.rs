@@ -1,4 +1,5 @@
 use super::*;
+use nethacked_data::MonsterSpeciesId;
 use nethacked_types::{Locale, PolymorphForm};
 
 /// `form` is the polymorphed `(hp, max_hp)`; the player actor mirrors the

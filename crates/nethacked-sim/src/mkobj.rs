@@ -43,12 +43,12 @@ pub(crate) struct Birthplace {
 }
 
 impl SimulationWorld {
-    /// The hero's level, outside level creation.
+    /// The hero's level, and C's `gi.in_mklev` ([`SimulationWorld::in_mklev`]).
     pub(crate) fn birthplace(&self) -> Birthplace {
         Birthplace {
             branch: self.current_branch,
             depth: self.depth,
-            in_mklev: false,
+            in_mklev: self.in_mklev,
         }
     }
 

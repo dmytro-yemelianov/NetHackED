@@ -320,6 +320,8 @@ impl Tape {
 pub(crate) struct Replay {
     pub(crate) tape: Tape,
     pub(crate) raw: RawDraws,
+    /// The stubs entered since the last take (M5a X1).
+    pub(crate) entered: crate::stubs::StubLog,
 }
 
 /// Raw 64-bit draws that stand in for the world's primitive draw.
