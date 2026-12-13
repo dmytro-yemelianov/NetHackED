@@ -2,14 +2,13 @@
 //! (`makemon.c:1299`), `setmangry` when the hero attacks (`mon.c:4265-4318`)
 //! and the Elbereth `onscary` test (`monmove.c:240-302`).
 
-use nethacked_arena::{ActorId, ActorRecord};
+use nethacked_arena::ActorRecord;
 use nethacked_core::engraving::Engraving;
-use nethacked_core::{adjalign, alignlim, calculate_malign, peace_minded, PeaceMindedInput};
+use nethacked_core::{calculate_malign, peace_minded, PeaceMindedInput};
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::{race_hostile, race_peaceful, MonsterSound, MonsterSpeciesId, RaceId};
-use nethacked_types::{Alignment, Coord};
+use nethacked_types::Alignment;
 
-use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 /// C `u.ualign.type` as a number (`A_LAWFUL` 1, `A_NEUTRAL` 0, `A_CHAOTIC` -1).
@@ -133,101 +132,6 @@ impl SimulationWorld {
             mon.is_peaceful,
             exempt,
         )
-    }
-
-    /// C `setmangry(mtmp, TRUE)` (`mon.c:4265-4318`), called after the hero's
-    /// attack on a surviving monster (`wakeup(mon, TRUE)`, uhitm.c:1926, :5213).
-    ///
-    /// - Attacking from an Elbereth square a monster Elbereth scares (or a
-    ///   peaceful one) is hypocritical: `adjalign(record > 5 ? -5 : -rnd(5))`
-    ///   and the engraving is erased (mon.c:4267-4285).
-    /// - A peaceful, non-tame target turns hostile; temple priest: `-5` if
-    ///   co-aligned (`p_coaligned`, priest.c:370), else `+2`; anyone else `-1`
-    ///   (mon.c:4296-4303), then "<Mon> gets angry!" (mon.c:4304-4306).
-    /// - Attacking the hero's own quest leader angers the quest guardians
-    ///   (`qst_guardians_respond`, mon.c:4312-4313, :4135-4159). C counts only
-    ///   guardians the hero can see for the message; the sim counts all of them.
-    ///
-    /// Not modelled: `growl()` for non-humanoids (every peaceful the sim can make
-    /// is humanoid), `peacefuls_respond` (mon.c:4315-4317), `u.ualign.abuse`.
-    pub(crate) fn setmangry(&mut self, target_id: ActorId, events: &mut Vec<GameEvent>) {
-        let Some(target) = self.arena.actors.get(target_id).cloned() else {
-            return;
-        };
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return;
-        };
-        let lim = alignlim(self.scheduler.turn);
-        let hero_square: Coord = player.coord;
-        let engraving = self
-            .level
-            .get_engraving(hero_square)
-            .filter(|e| e.text == "Elbereth")
-            .cloned();
-        if let Some(e) = engraving.as_ref() {
-            if self.elbereth_scares(&target, Some(e)) || target.is_peaceful {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::feel_hypocrite(self.locale).into(),
-                });
-                // mon.c:4280 `adjalign((u.ualign.record > 5) ? -5 : -rnd(5))`.
-                let n = if self.alignment_record > 5 {
-                    -5
-                } else {
-                    -(self.rnd(5) as i32)
-                };
-                self.alignment_record = adjalign(self.alignment_record, n, lim);
-                if !self.blind() {
-                    events.push(GameEvent::LogMessage {
-                        text: nethacked_i18n::Messages::engraving_fades(self.locale).into(),
-                    });
-                }
-                self.level.remove_engraving(hero_square);
-            }
-        }
-
-        if !target.is_peaceful || target.is_tame {
-            return;
-        }
-        if let Some(t) = self.arena.actors.get_mut(target_id) {
-            t.is_peaceful = false;
-        }
-        let delta = if is_temple_priest(&self.ruleset, &target) {
-            // priest.c:370 p_coaligned: u.ualign.type == priest alignment.
-            if target.alignment == player.alignment {
-                -5
-            } else {
-                2
-            }
-        } else {
-            -1
-        };
-        self.alignment_record = adjalign(self.alignment_record, delta, lim);
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::gets_angry(&self.mon_nam(&target), self.locale),
-        });
-
-        let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        if target.name.eq_ignore_ascii_case(quest_cfg.leader_name) {
-            let mut got_mad = 0u32;
-            for (_, mon) in self.arena.actors.iter_mut() {
-                if !mon.is_dead
-                    && mon.is_peaceful
-                    && mon.name.eq_ignore_ascii_case(quest_cfg.guardian_name)
-                {
-                    mon.is_peaceful = false;
-                    got_mad += 1;
-                }
-            }
-            if got_mad > 0 {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::guardians_angry_too(
-                        quest_cfg.guardian_name,
-                        got_mad > 1,
-                        self.locale,
-                    ),
-                });
-            }
-        }
     }
 }
 

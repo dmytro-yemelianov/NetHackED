@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 
 use nethacked_arena::ActorId;
-use nethacked_data::mondata::{carnivorous, herbivorous, regenerates};
+use nethacked_data::mondata::{carnivorous, herbivorous, hides_under, regenerates};
 
 use crate::world::SimulationWorld;
 
@@ -23,22 +23,32 @@ fn shorten(left: &mut u8, imv: i32) {
 }
 
 impl SimulationWorld {
-    /// C restore.c `getlev` (restore.c:1212): each monster of a level the
-    /// hero comes back to catches up with the turns it was left alone, in
-    /// the order of `fmon`. Each remembers the turn the level was stored
-    /// (`update_mlstmv`), C's `omoves`.
+    /// C restore.c `getlev` (restore.c:1196-1221): each monster of a level
+    /// the hero comes back to, in the order of `fmon`: a hider stays under
+    /// its object, it catches up with the turns it was left alone, and a
+    /// hider may hide when they were more than `rnd(10)`. Each remembers the
+    /// turn the level was stored (`update_mlstmv`), C's `omoves`. The hero
+    /// sees nothing of the level yet (do.c `vision_recalc(2)`).
     // not modelled: the bones of another game (`ghostly`, M6)
     // C: restore.c getlev
     pub(crate) fn catch_up_restored(&mut self, restored: impl Iterator<Item = ActorId>) {
         let restored: HashSet<ActorId> = restored.collect();
         let now = self.scheduler.turn as i64;
+        let mut events = Vec::new();
         for mon in self.fmon().into_iter().filter(|m| restored.contains(m)) {
+            let m = &self.arena.actors[mon];
+            if m.mon.mundetected && self.mdat(mon).is_some_and(hides_under) {
+                self.hideunder_seen(mon, false, &mut events);
+            }
             let elapsed = now - self.arena.actors[mon].mon.mlstmv;
             if elapsed > 0 {
                 self.mon_catchup_elapsed_time(mon, elapsed);
             }
             // not modelled: restore_cham, the shape a shapeshifter may take
             // now (D2)
+            if elapsed > 0 && elapsed > i64::from(self.rnd(10)) {
+                self.hide_monst(mon, &mut events);
+            }
         }
     }
 

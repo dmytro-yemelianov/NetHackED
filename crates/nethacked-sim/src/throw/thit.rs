@@ -234,7 +234,7 @@ impl SimulationWorld {
         });
         if maybe_wakeup && self.rn2(3) == 0 {
             if let Some(id) = self.actor_at(mon.coord) {
-                self.setmangry(id, events);
+                self.wakeup(id, true, events);
             }
         }
     }
@@ -307,7 +307,7 @@ impl SimulationWorld {
         if lethal {
             self.on_actor_killed(self.player_id, mon, events);
         } else {
-            self.setmangry(mon, events);
+            self.wakeup(mon, true, events);
         }
     }
 }

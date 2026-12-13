@@ -51,7 +51,7 @@ pub(crate) const STRAT_APPEARMSG: u32 = 0x8000_0000;
 /// C `STRAT_WAITFORU` (monst.h:177).
 pub(crate) const STRAT_WAITFORU: u32 = 0x2000_0000;
 /// C `STRAT_CLOSE` (monst.h:178).
-const STRAT_CLOSE: u32 = 0x1000_0000;
+pub(crate) const STRAT_CLOSE: u32 = 0x1000_0000;
 
 /// What C `makemon` keeps in its locals while it makes one monster.
 #[derive(Debug, Clone, Copy)]

@@ -126,7 +126,7 @@ impl SimulationWorld {
         );
         // not modelled: a vault's guard (M5)
         if !flag("greedy") && !shk && !priest && !flag("merc") {
-            self.setmangry(mtmp, events); // C wakeup(mtmp, TRUE)
+            self.wakeup(mtmp, true, events);
             let name = self.obj_name_observe(gold);
             let who = self.mon_nam(&mon);
             say(
@@ -139,7 +139,7 @@ impl SimulationWorld {
         // and one that sleeps, "awakens and catches the gold." (M5)
         let value = i64::from(self.arena.items[gold].quantity);
         if self.rn2(4) == 0 {
-            self.setmangry(mtmp, events); // not always pleasing
+            self.setmangry(mtmp, true, events); // not always pleasing
         }
         if self.compute_perception().0.contains(&mon.coord) {
             let who = self.mon_nam(&mon);

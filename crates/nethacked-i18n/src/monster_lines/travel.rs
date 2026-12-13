@@ -37,4 +37,101 @@ impl Messages {
             Locale::Uk => format!("Ви й {mon} телепортуєтеся разом."),
         }
     }
+
+    /// mon.c:4325: "The jackal wakes up." for a sleeper the hero sees;
+    /// `interesting` ends it with "!"; a flesh golem is alive.
+    // C: mon.c wake_msg
+    pub fn wakes_up(mon: &str, interesting: bool, golem: bool, locale: Locale) -> String {
+        let mon = capitalize_first(mon);
+        let end = if interesting { "!" } else { "." };
+        match locale {
+            Locale::En => {
+                let alive = if golem { " It's alive!" } else { "" };
+                format!("{mon} wakes up{end}{alive}")
+            }
+            Locale::Uk => {
+                let alive = if golem { " Воно живе!" } else { "" };
+                format!("{mon} прокидається{end}{alive}")
+            }
+        }
+    }
+
+    /// mon.c:4192-4196: a peaceful who sees the hero strike gasps, or
+    /// exclaims what it says (`exclaims`). The caller ends the sentence.
+    // C: mon.c peacefuls_respond
+    pub fn gasps(mon: &str, exclaims: Option<&str>, locale: Locale) -> String {
+        let mon = capitalize_first(mon);
+        match (locale, exclaims) {
+            (Locale::En, None) => format!("{mon} gasps"),
+            (Locale::En, Some(what)) => format!("{mon} exclaims \"{what}\""),
+            (Locale::Uk, None) => format!("{mon} охає"),
+            (Locale::Uk, Some(what)) => format!("{mon} вигукує «{what}»"),
+        }
+    }
+
+    /// mon.c:4209: a shopkeeper or a priest only gasps.
+    // C: mon.c peacefuls_respond
+    pub fn then_shrugs(gasp: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{gasp} then shrugs."),
+            Locale::Uk => format!("{gasp}, а потім знизує плечима."),
+        }
+    }
+
+    /// mon.c:4221: one that gasped flees.
+    // C: mon.c peacefuls_respond
+    pub fn and_turns_to_flee(gasp: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{gasp} and then turns to flee."),
+            Locale::Uk => format!("{gasp} і кидається тікати."),
+        }
+    }
+
+    /// mon.c:4252: an animal that growled flees.
+    // C: mon.c peacefuls_respond
+    pub fn and_then_starts_to_flee(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "And then starts to flee.",
+            Locale::Uk => "А потім кидається тікати.",
+        }
+    }
+
+    /// mon.c:4757: where an eel hides.
+    // C: mon.c hideunder
+    pub fn the_water(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "the water",
+            Locale::Uk => "воду",
+        }
+    }
+
+    /// mon.c:4758: how an eel hides.
+    // C: mon.c hideunder
+    pub fn dives(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "dive",
+            Locale::Uk => "пірнає",
+        }
+    }
+
+    /// mon.c:4794: "You see your kitten hide under a dagger."
+    // C: mon.c hideunder
+    pub fn you_see_hide(mon: &str, how: &str, under: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You see {mon} {how} under {under}."),
+            Locale::Uk => format!("Ви бачите, як {mon} ховається під {under}."),
+        }
+    }
+
+    /// hack.c:1720: "You see a jackal." or "You notice a jackal." when the
+    /// hero spots a monster (option `mon_notices`).
+    // C: hack.c notice_mon
+    pub fn you_notice(mon: &str, see: bool, locale: Locale) -> String {
+        match (locale, see) {
+            (Locale::En, true) => format!("You see {mon}."),
+            (Locale::En, false) => format!("You notice {mon}."),
+            (Locale::Uk, true) => format!("Ви бачите: {mon}."),
+            (Locale::Uk, false) => format!("Ви помічаєте: {mon}."),
+        }
+    }
 }

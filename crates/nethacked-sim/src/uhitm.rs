@@ -155,8 +155,8 @@ impl SimulationWorld {
     ) -> bool {
         if !mhit {
             self.push_miss(attacker_id, attacker, defender_id, defender, events);
-            // C missum (uhitm.c:5212-5213): `wakeup(mdef, TRUE)` -> setmangry.
-            self.setmangry(defender_id, events);
+            // C missum (uhitm.c:5212-5213)
+            self.wakeup(defender_id, true, events);
             return true;
         }
         let damage = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
@@ -392,9 +392,8 @@ impl SimulationWorld {
             events,
         );
         // C hmon_hitmon (uhitm.c:1923-1926): a surviving target is woken
-        // with `wakeup(mon, TRUE)` -> setmangry.
         if !lethal {
-            self.setmangry(defender_id, events);
+            self.wakeup(defender_id, true, events);
         }
         lethal
     }
