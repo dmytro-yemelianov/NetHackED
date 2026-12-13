@@ -173,3 +173,37 @@ fn pronouns_have_both_languages() {
         }
     }
 }
+
+/// mon.c:3507 and hack.c:2169, the two names that only one line of C forms.
+#[test]
+fn the_killed_and_the_swapped() {
+    let kitten = MonsterView {
+        name: "kitten".into(),
+        spotted: true,
+        tame: true,
+        saddled: true,
+        ..MonsterView::default()
+    };
+    let mut tom = kitten.clone();
+    tom.given_name = Some("Tom".into());
+    let mut gnome = kitten.clone();
+    (gnome.name, gnome.tame, gnome.saddled) = ("gnome".into(), false, false);
+    let mut unseen = tom.clone();
+    unseen.spotted = false;
+    for (view, killed, swapped) in [
+        (&kitten, "the poor saddled kitten", "your saddled kitten"),
+        (&tom, "poor Tom", "Tom"),
+        (&gnome, "the gnome", "the peaceful gnome"),
+        (&unseen, "it", "Tom"),
+    ] {
+        assert_eq!(monnam::victim_nam(view, Locale::En), killed);
+        assert_eq!(monnam::swapped_nam(view, true, Locale::En), swapped);
+        for text in [
+            monnam::victim_nam(view, Locale::Uk),
+            monnam::swapped_nam(view, true, Locale::Uk),
+        ] {
+            let text = text.replace("Tom", "");
+            assert!(!text.contains(|c: char| c.is_ascii_alphabetic()), "{text}");
+        }
+    }
+}

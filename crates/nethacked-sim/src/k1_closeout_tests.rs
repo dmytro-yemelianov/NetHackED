@@ -145,8 +145,7 @@ fn slowing_takes_intrinsic_speed_and_abuses_dex() {
 #[test]
 fn famine_shrivels_abuses_con_and_starves_unless_fainted() {
     let mut w = world();
-    let m = spawn(&mut w, MonsterSpeciesId::JACKAL, 1);
-    w.arena.actors[m].name = "Famine".into();
+    let m = spawn(&mut w, MonsterSpeciesId::FAMINE, 1);
     w.player_nutrition = 900;
     // No negation draw (C has none): exercise, then morehungry(rn1(40, 40)).
     w.attach_tape(tape(

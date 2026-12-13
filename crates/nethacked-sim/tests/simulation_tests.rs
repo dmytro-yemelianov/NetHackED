@@ -1361,7 +1361,7 @@ fn test_companion_pet_displacement() {
 
     // Must be displaced, not attacked
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("You displace little dog"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "You swap places with your little dog.")
     ));
     assert_eq!(
         sim.arena.actors.get(sim.player_id).unwrap().hp,
@@ -5073,7 +5073,7 @@ fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     assert_eq!(sim.divine_state.favor, favor);
     assert_eq!(sim.player_luck, luck);
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text == "You kill Master of Thieves!")
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "You kill the Master of Thieves!")
     ));
     assert!(!events
         .iter()

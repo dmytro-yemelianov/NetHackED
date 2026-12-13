@@ -8,8 +8,8 @@ use nethacked_i18n::monnam::{
     self, x_monnam, Article, MonsterView, AUGMENT_IT, EXACT_NAME, SUPPRESS_IT, SUPPRESS_NAME,
 };
 use nethacked_sim::oracle::{load_table, StateLine};
-use nethacked_sim::{GameEvent, SimulationWorld};
-use nethacked_types::{BranchId, Coord, Locale, Tile, COLNO, ROWNO};
+use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
+use nethacked_types::{BranchId, Coord, Direction, Locale, Tile, COLNO, ROWNO};
 
 const EN: Locale = Locale::En;
 
@@ -471,4 +471,65 @@ fn some_monsters_keep_their_names() {
 fn the_flags_of_c_are_kept_apart() {
     assert_eq!(EXACT_NAME & (SUPPRESS_NAME | AUGMENT_IT), 0);
     assert_eq!(EXACT_NAME & SUPPRESS_IT, SUPPRESS_IT);
+}
+
+/// The hero strikes `mon` until it is dead or ten turns are over.
+fn fight(w: &mut SimulationWorld, mon: ActorId) -> Vec<String> {
+    let mut said = Vec::new();
+    for _ in 0..10 {
+        let Some(m) = w.arena.actors.get(mon).filter(|m| !m.is_dead) else {
+            break;
+        };
+        let to = m.coord;
+        said.extend(lines(&w.step_player_action(ActionAst::MeleeAttack(to))));
+    }
+    said
+}
+
+/// Finding F78: no line of a fight gives away a monster she cannot see
+/// (mon.c:3509, do_name.c:876).
+#[test]
+fn a_fight_with_an_unseen_monster_names_it_it() {
+    for (hidden, kill, blow) in [
+        (false, "You kill the jackal!", "The jackal "),
+        (true, "You kill it!", "It "),
+    ] {
+        let mut w = hall();
+        let pid = w.player_id;
+        (w.arena.actors[pid].hp, w.arena.actors[pid].max_hp) = (500, 500);
+        w.hero.base_hp = 500;
+        w.hero.base_max_hp = 500;
+        let mon = spawn(&mut w, Pm::JACKAL, at(6, 5));
+        (w.arena.actors[mon].hp, w.arena.actors[mon].ac) = (25, 30);
+        w.arena.actors[mon].mon.minvis = hidden;
+        let said = fight(&mut w, mon);
+        assert!(said.iter().any(|l| l == kill), "{said:?}");
+        assert!(said.iter().any(|l| l.starts_with(blow)), "{said:?}");
+        let told = said.iter().any(|l| l.contains("jackal"));
+        assert_eq!(told, !hidden, "{said:?}");
+    }
+}
+
+/// hack.c:2169: "You swap places with your kitten", "... with Fido".
+#[test]
+fn the_hero_swaps_places_with_her_pet_by_name() {
+    for (name, want) in [
+        (None, "You swap places with your kitten."),
+        (Some("Tom"), "You swap places with Tom."),
+    ] {
+        let mut w = hall();
+        let pet = spawn(&mut w, Pm::KITTEN, at(6, 5));
+        assert!(w.arena.actors[pet].is_tame);
+        w.arena.actors[pet].mon.mgivenname = name.map(str::to_string);
+        let said = (0..20).find_map(|_| {
+            let (me, it) = (w.hero_coord(), w.arena.actors[pet].coord);
+            if me.chebyshev_distance(it) != 1 {
+                w.arena.actors[pet].coord = at(6, 5);
+                w.arena.actors[w.player_id].coord = at(5, 5);
+            }
+            let said = lines(&w.step_player_action(ActionAst::Move(Direction::East)));
+            said.into_iter().find(|l| l.starts_with("You swap"))
+        });
+        assert_eq!(said.as_deref(), Some(want));
+    }
 }
