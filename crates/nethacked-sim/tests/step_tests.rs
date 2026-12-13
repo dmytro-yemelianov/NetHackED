@@ -19,7 +19,7 @@ mod replay;
 #[path = "support/walk.rs"]
 mod walk;
 
-use replay::{gas, hero_field, replay_all, stale_view, terrain};
+use replay::{gas, hero_field, replay_all, terrain};
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 #[test]
@@ -52,9 +52,6 @@ fn unlike(t: &Trace, d: &CallDiff, odd: &BTreeMap<usize, &'static str>) -> Optio
     }
     if gas(t, d.event) {
         return Some("a cloud of gas in the line of sight (M6)");
-    }
-    if stale_view(t, d) {
-        return Some("C's view is older than the walls of the scenario");
     }
     let is_end = |e: &TraceEvent| matches!(e, TraceEvent::State { tag, text } if tag == "ret" && text.starts_with("m_move "));
     let end = d.event + t.events[d.event..].iter().position(is_end)?;
