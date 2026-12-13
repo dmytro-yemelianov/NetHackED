@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 15
-# Dx: 16
-# Co: 18
-# In: 8
+# St: 18/05
+# Dx: 10
+# Co: 17
+# In: 9
 # Wi: 9
-# Ch: 9
+# Ch: 7
 # hp: 900
 # hpmax: 900
 # pw: 2
@@ -22,13 +22,15 @@
 # encumbrance: Unencumbered
 # setup: items-meat-cube.lua
 # debug_flags: mongen=on hunger=off
-# end-St: 15
-# end-Dx: 16
-# end-Co: 18
-# end-In: 8
+# seed: 4213135994
+# now: 1797163200
+# end-St: 18/05
+# end-Dx: 10
+# end-Co: 17
+# end-In: 9
 # end-Wi: 9
-# end-Ch: 9
-# end-hp: 820
+# end-Ch: 7
+# end-hp: 625
 # end-hpmax: 900
 # end-pw: 2
 # end-pwmax: 2
@@ -36,17 +38,18 @@
 # end-exp: 0
 # end-dlvl: 1
 # end-nutrition: 900
-# end-moves: 65
+# end-moves: 59
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:100 99:98 100:97 147:149 149:147 159:160 160:161 161:162 162:159 166:169 167:172 169:167 170:166 171:170 172:171 173:197 174:200 175:174 176:185 177:199 178:180 179:193 180:186 181:192 182:190 183:187 184:177 185:176 186:179 187:188 188:178 190:191 191:181 192:194 193:184 194:196 195:183 196:182 197:175 199:195 200:173 201:202 202:211 203:209 204:201 205:210 206:203 207:205 209:204 210:206 211:207 297:308 298:312 299:309 300:301 301:319 302:305 303:304 304:299 305:307 306:316 307:297 308:303 309:298 310:300 311:317 312:313 313:315 315:318 316:321 317:310 318:320 319:306 320:302 321:311 323:354 324:342 325:340 326:323 328:350 329:343 330:360 331:361 332:352 333:331 334:347 335:348 336:330 337:336 338:344 339:335 340:326 341:362 342:328 343:324 344:325 345:358 346:345 347:353 348:357 349:363 350:338 351:341 352:349 353:334 354:329 355:346 357:333 358:355 359:351 360:339 361:332 362:359 363:337 366:385 367:406 368:400 369:382 370:398 371:367 372:392 373:374 374:395 375:389 376:390 377:397 378:396 379:371 380:381 381:387 382:368 383:376 384:378 385:394 386:370 387:369 388:383 389:372 390:401 391:393 392:380 393:399 394:377 395:386 396:379 397:391 398:404 399:388 400:405 401:375 402:366 404:384 405:402 406:373 410:416 411:425 412:432 413:436 414:418 415:412 416:413 417:431 418:427 419:421 421:410 422:430 423:434 424:422 425:417 426:429 427:411 428:433 429:426 430:414 431:423 432:419 433:424 434:437 435:428 436:415 437:435 448:443 457:445
 level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
 level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
 level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
 level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{19}0W1000{54} roomno=00{80}
 level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{19}3/2000{54} roomno=00{80}
-level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}0801000100{17}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}08010100{18}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
 level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
 level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{19}020100{54} roomno=00{80}
 level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
@@ -61,848 +64,1188 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
-level stair 7,6 up=1 ladder=0 to=7,5 traversed=0
-sq 20 4 typ=25 flags=0 lit=1 pile=[{"o_id":79,"otyp":265,"quan":1,"spe":0,"corpsenm":220,"owt":800,"known":1,"age":1,"timed":1}]
-sq 10 5 typ=25 flags=0 lit=1 pile=[{"o_id":66,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":1}]
-sq 11 5 typ=25 flags=0 lit=1 pile=[{"o_id":67,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
-sq 12 5 typ=25 flags=0 lit=1 pile=[{"o_id":68,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
-sq 13 5 typ=25 flags=0 lit=1 pile=[{"o_id":69,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1}]
-sq 14 5 typ=25 flags=0 lit=1 pile=[{"o_id":70,"otyp":214,"quan":1,"spe":0,"corpsenm":-1,"owt":367,"known":1,"olocked":1,"age":1,"contents":[{"o_id":78,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":77,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1},{"o_id":75,"otyp":34,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"age":1}]}]
-sq 15 5 typ=25 flags=0 lit=1 pile=[{"o_id":89,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
-sq 16 5 typ=25 flags=0 lit=1 pile=[{"o_id":91,"otyp":146,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
-sq 17 5 typ=25 flags=0 lit=1 pile=[{"o_id":92,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
-sq 18 5 typ=25 flags=0 lit=1 pile=[{"o_id":93,"otyp":265,"quan":1,"spe":0,"corpsenm":326,"owt":10,"known":1,"age":1}]
-sq 19 5 typ=25 flags=0 lit=1 pile=[{"o_id":94,"otyp":265,"quan":1,"spe":0,"corpsenm":230,"owt":0,"known":1,"age":1,"timed":1}]
-sq 21 5 typ=25 flags=0 lit=1 pile=[{"o_id":80,"otyp":215,"quan":1,"spe":0,"corpsenm":-1,"owt":630,"known":1,"age":1,"contents":[{"o_id":88,"otyp":296,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":86,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1}]}]
-mon 95 mnum=8 species=8 cham=-1 x=8 y=5 mux=0 muy=0 mhp=23 mhpmax=23 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-hero x=24 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=15 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=97 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=58 uy0=18 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":58,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":59,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":61,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":63,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":64,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1297,"invlet":101}]
+level stair 6,6 up=1 ladder=0 to=7,5 traversed=0
+sq 20 4 typ=25 flags=0 lit=1 pile=[{"o_id":62,"otyp":265,"quan":1,"spe":0,"corpsenm":220,"owt":800,"known":1,"age":1,"timed":1}]
+sq 10 5 typ=25 flags=0 lit=1 pile=[{"o_id":51,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1}]
+sq 11 5 typ=25 flags=0 lit=1 pile=[{"o_id":52,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 12 5 typ=25 flags=0 lit=1 pile=[{"o_id":53,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+sq 13 5 typ=25 flags=0 lit=1 pile=[{"o_id":54,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1}]
+sq 14 5 typ=25 flags=0 lit=1 pile=[{"o_id":55,"otyp":214,"quan":1,"spe":0,"corpsenm":-1,"owt":367,"known":1,"olocked":1,"age":1,"contents":[{"o_id":61,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":59,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1},{"o_id":58,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]}]
+sq 15 5 typ=25 flags=0 lit=1 pile=[{"o_id":77,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"cursed":1,"known":1,"age":1}]
+sq 16 5 typ=25 flags=0 lit=1 pile=[{"o_id":78,"otyp":146,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1}]
+sq 17 5 typ=25 flags=0 lit=1 pile=[{"o_id":80,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 18 5 typ=25 flags=0 lit=1 pile=[{"o_id":81,"otyp":265,"quan":1,"spe":0,"corpsenm":326,"owt":10,"known":1,"age":1}]
+sq 19 5 typ=25 flags=0 lit=1 pile=[{"o_id":82,"otyp":265,"quan":1,"spe":0,"corpsenm":230,"owt":0,"known":1,"age":1,"timed":1}]
+sq 21 5 typ=25 flags=0 lit=1 pile=[{"o_id":64,"otyp":215,"quan":1,"spe":0,"corpsenm":-1,"owt":630,"known":1,"olocked":1,"age":1,"contents":[{"o_id":75,"otyp":296,"quan":1,"spe":0,"corpsenm":12,"owt":10,"age":1},{"o_id":73,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1}]}]
+mon 83 mnum=8 species=8 cham=-1 x=8 y=5 mux=0 muy=0 mhp=18 mhpmax=18 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=24 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=23 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=84 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=37 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":42,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":44,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":46,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":48,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":50,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1249,"invlet":101}]
 vitals 8 born=1 died=0 flags=0
 cmd key m
 cmd key s
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=56 @moveloop_core allmain.c:360
-rng rn2(31)=19 @moveloop_core allmain.c:415
-mon 95 movement=12
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=7 @moveloop_core allmain.c:360
+mon 83 movement=12
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 95 mux=24 muy=5 movement=0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 83 mux=24 muy=5 movement=0
 hero umovement=0
-call m_move 95 after=0
-mon 95 x=9 mtrack=[[8,5],[0,0],[0,0],[0,0]]
-call postmov 95 ptr=8 omx=8 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+call m_move 83 after=0
+mon 83 x=9 mtrack=[[8,5],[0,0],[0,0],[0,0]]
+call postmov 83 ptr=8 omx=8 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=5 @moveloop_core allmain.c:360
-mon 95 movement=12
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=32 @moveloop_core allmain.c:360
 hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=11 @m_move_real monmove.c:1963
-mon 95 x=10 mtrack=[[9,5],[8,5],[0,0],[0,0]]
-call postmov 95 ptr=8 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-rng rn2(100)=25 @obj_resists zap.c:1469
-msg The gelatinous cube eats 2 food rations!
-rng rn2(100)=0 @obj_resists zap.c:1469
-sq 10 5 pile=[]
-call mpickstuff 95
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=67 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[24,5],[24,5],[24,5]]}
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=26 @moveloop_core allmain.c:360
+mon 83 movement=12
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 95 movement=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 83 movement=0
 hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=20 @m_move_real monmove.c:1963
-mon 95 x=11 mtrack=[[10,5],[9,5],[8,5],[0,0]]
-call postmov 95 ptr=8 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-rng rn2(100)=4 @obj_resists zap.c:1469
-msg The gelatinous cube engulfs an apple.
-sq 11 5 pile=[]
-mon 95 minvent=[{"o_id":67,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
-call mpickstuff 95
+call m_move 83 after=0
+rng rn2(32)=13 @m_move monmove.c:1963
+mon 83 x=10 mtrack=[[9,5],[8,5],[0,0],[0,0]]
+call postmov 83 ptr=8 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(100)=68 @obj_resists zap.c:1469
+msg The gelatinous cube eats a food ration!
+rng rn2(100)=0 @obj_resists zap.c:1469
+sq 10 5 pile=[]
+call mpickstuff 83
 ret mpickstuff 0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=23 @moveloop_core allmain.c:360
-mon 95 movement=12
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=47 @moveloop_core allmain.c:360
 hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(100)=58 @obj_resists zap.c:1469
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=70 @moveloop_core allmain.c:360
-mon 95 meating=1 minvent=[]
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=67 @moveloop_core allmain.c:360
 hero moves=6 track={"cnt":5,"pnt":5,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-mon 95 meating=0
-ret m_move 3
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=15 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=2 @m_move_real monmove.c:1963
-mon 95 x=12 mtrack=[[11,5],[10,5],[9,5],[8,5]]
-call postmov 95 ptr=8 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-msg The gelatinous cube engulfs a dagger.
-sq 12 5 pile=[]
-mon 95 minvent=[{"o_id":68,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
-call mpickstuff 95
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=78 @moveloop_core allmain.c:360
-hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=17 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=9 track={"cnt":8,"pnt":8,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=10 @m_move_real monmove.c:1963
-mon 95 x=13 mtrack=[[12,5],[11,5],[10,5],[9,5]]
-call postmov 95 ptr=8 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-rng rn2(100)=96 @obj_resists zap.c:1469
-msg The gelatinous cube eats a leather armor!
-rng rn2(100)=27 @obj_resists zap.c:1469
-sq 13 5 pile=[]
-call mpickstuff 95
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=16 @exercise attrib.c:509
-rng rn2(88)=15 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=13 @m_move_real monmove.c:1963
-mon 95 x=14 mtrack=[[13,5],[12,5],[11,5],[10,5]]
-call postmov 95 ptr=8 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-rng rn2(100)=15 @obj_resists zap.c:1469
-msg The gelatinous cube eats a large box!
-rng rn2(100)=48 @obj_resists zap.c:1469
-sq 14 5 pile=[]
-mon 95 minvent=[{"o_id":75,"otyp":34,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":77,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1},{"o_id":78,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":68,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
-call mpickstuff 95
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=29 @moveloop_core allmain.c:360
-hero moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=4 @moveloop_core allmain.c:360
-hero moves=12 track={"cnt":11,"pnt":11,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=87 @moveloop_core allmain.c:360
-hero moves=13 track={"cnt":12,"pnt":12,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=0 @moveloop_core allmain.c:360
-rng rnd(3)=3 @moveloop_core allmain.c:361
-mon 95 movement=12
-hero moves=14 track={"cnt":13,"pnt":13,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(100)=89 @obj_resists zap.c:1469
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=61 @moveloop_core allmain.c:360
-mon 95 meating=1 minvent=[{"o_id":75,"otyp":34,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":78,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":68,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
-hero moves=15 track={"cnt":14,"pnt":14,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-mon 95 meating=0
-ret m_move 3
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=4 @moveloop_core allmain.c:360
-hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=73 @moveloop_core allmain.c:360
-hero moves=17 track={"cnt":16,"pnt":16,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=50 @moveloop_core allmain.c:360
-hero moves=18 track={"cnt":17,"pnt":17,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=40 @moveloop_core allmain.c:360
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=80 @moveloop_core allmain.c:360
-hero moves=19 track={"cnt":18,"pnt":18,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=22 @moveloop_core allmain.c:360
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=2 @exercise attrib.c:509
-rng rn2(88)=18 @moveloop_core allmain.c:360
-hero moves=20 track={"cnt":19,"pnt":19,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=35 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=21 track={"cnt":20,"pnt":20,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(100)=5 @obj_resists zap.c:1469
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=5 @moveloop_core allmain.c:360
-mon 95 meating=1 minvent=[{"o_id":75,"otyp":34,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":68,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
-hero moves=22 track={"cnt":21,"pnt":21,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-mon 95 meating=0
-ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=9 @moveloop_core allmain.c:360
-hero moves=23 umovement=12 track={"cnt":22,"pnt":22,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=6 @moveloop_core allmain.c:360
-hero moves=24 track={"cnt":23,"pnt":23,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=45 @moveloop_core allmain.c:360
-hero moves=25 track={"cnt":24,"pnt":24,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=65 @moveloop_core allmain.c:360
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=8 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=26 track={"cnt":25,"pnt":25,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(70)=68 @moveloop_core allmain.c:360
+mon 83 movement=12
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 95 movement=0
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 83 movement=0
 hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=22 @m_move_real monmove.c:1963
-mon 95 x=15 mtrack=[[14,5],[13,5],[12,5],[11,5]]
-call postmov 95 ptr=8 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-rng rn2(100)=32 @obj_resists zap.c:1469
-msg The gelatinous cube eats a scroll!
-rng rn2(100)=22 @obj_resists zap.c:1469
-sq 15 5 pile=[]
-call mpickstuff 95
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=6 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=27 umovement=12 track={"cnt":26,"pnt":26,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=18 @m_move_real monmove.c:1963
-mon 95 x=16 mtrack=[[15,5],[14,5],[13,5],[12,5]]
-call postmov 95 ptr=8 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-rng rn2(100)=88 @obj_resists zap.c:1469
-msg The gelatinous cube eats an ornamental cope!
-rng rn2(100)=29 @obj_resists zap.c:1469
-sq 16 5 pile=[]
-call mpickstuff 95
+call m_move 83 after=0
+rng rn2(32)=3 @m_move monmove.c:1963
+mon 83 x=11 mtrack=[[10,5],[9,5],[8,5],[0,0]]
+call postmov 83 ptr=8 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(100)=52 @obj_resists zap.c:1469
+msg The gelatinous cube eats an apple!
+rng rn2(100)=28 @obj_resists zap.c:1469
+sq 11 5 pile=[]
+call mpickstuff 83
 ret mpickstuff 0
 ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=7 @moveloop_core allmain.c:360
+hero moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=41 @moveloop_core allmain.c:360
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=52 @moveloop_core allmain.c:360
+mon 83 movement=12
+hero moves=13 track={"cnt":12,"pnt":12,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
+hero umovement=0
+call m_move 83 after=0
+rng rn2(32)=26 @m_move monmove.c:1963
+mon 83 x=12 mtrack=[[11,5],[10,5],[9,5],[8,5]]
+call postmov 83 ptr=8 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+msg The gelatinous cube engulfs a dagger.
+sq 12 5 pile=[]
+mon 83 minvent=[{"o_id":53,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+call mpickstuff 83
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(12)=7 @mcalcmove mon.c:1164
-rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=79 @moveloop_core allmain.c:360
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=68 @moveloop_core allmain.c:360
+hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=41 @moveloop_core allmain.c:360
+hero moves=15 track={"cnt":14,"pnt":14,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=2 @moveloop_core allmain.c:360
+hero moves=16 track={"cnt":15,"pnt":15,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=21 @moveloop_core allmain.c:360
+hero moves=17 track={"cnt":16,"pnt":16,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=5 @moveloop_core allmain.c:360
+mon 83 movement=12
+hero moves=18 track={"cnt":17,"pnt":17,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 83 movement=0
+hero umovement=0
+call m_move 83 after=0
+rng rn2(32)=20 @m_move monmove.c:1963
+mon 83 x=13 mtrack=[[12,5],[11,5],[10,5],[9,5]]
+call postmov 83 ptr=8 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(100)=13 @obj_resists zap.c:1469
+msg The gelatinous cube eats a leather armor!
+rng rn2(100)=95 @obj_resists zap.c:1469
+sq 13 5 pile=[]
+call mpickstuff 83
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=20 @moveloop_core allmain.c:360
+mon 83 movement=12
+hero moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
+hero umovement=0
+call m_move 83 after=0
+rng rn2(32)=30 @m_move monmove.c:1963
+mon 83 x=14 mtrack=[[13,5],[12,5],[11,5],[10,5]]
+call postmov 83 ptr=8 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(100)=8 @obj_resists zap.c:1469
+msg The gelatinous cube eats a large box!
+rng rn2(100)=77 @obj_resists zap.c:1469
+sq 14 5 pile=[]
+mon 83 minvent=[{"o_id":59,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1},{"o_id":61,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":53,"otyp":34,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"age":1}]
+call mpickstuff 83
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(70)=18 @moveloop_core allmain.c:360
+rng rn2(31)=13 @moveloop_core allmain.c:415
+hero moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=20 @moveloop_core allmain.c:360
+hero moves=21 track={"cnt":20,"pnt":20,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=46 @moveloop_core allmain.c:360
+hero moves=22 track={"cnt":21,"pnt":21,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=60 @moveloop_core allmain.c:360
+mon 83 movement=12
+hero moves=23 track={"cnt":22,"pnt":22,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(100)=52 @obj_resists zap.c:1469
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=26 @moveloop_core allmain.c:360
+mon 83 movement=0 meating=1 minvent=[{"o_id":61,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":53,"otyp":34,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"age":1}]
+hero moves=24 track={"cnt":23,"pnt":23,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=46 @moveloop_core allmain.c:360
+mon 83 movement=12
+hero moves=25 track={"cnt":24,"pnt":24,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
+hero umovement=0
+call m_move 83 after=0
+mon 83 meating=0
+ret m_move 3
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=55 @moveloop_core allmain.c:360
+mon 83 movement=12
+hero moves=26 umovement=12 track={"cnt":25,"pnt":25,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(100)=27 @obj_resists zap.c:1469
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=48 @moveloop_core allmain.c:360
+mon 83 meating=1 minvent=[{"o_id":53,"otyp":34,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"age":1}]
+hero moves=27 track={"cnt":26,"pnt":26,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 83 movement=0
+hero umovement=0
+call m_move 83 after=0
+mon 83 meating=0
+ret m_move 3
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=7 @moveloop_core allmain.c:360
 hero moves=28 umovement=12 track={"cnt":27,"pnt":27,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=41 @moveloop_core allmain.c:360
-mon 95 movement=12
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=4 @moveloop_core allmain.c:360
+mon 83 movement=12
 hero moves=29 track={"cnt":28,"pnt":28,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 95 movement=0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 83 movement=0
 hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=1 @m_move_real monmove.c:1963
-mon 95 x=17 mtrack=[[16,5],[15,5],[14,5],[13,5]]
-call postmov 95 ptr=8 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-msg The gelatinous cube engulfs a potion.
-sq 17 5 pile=[]
-mon 95 minvent=[{"o_id":92,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":75,"otyp":34,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":68,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
-call mpickstuff 95
+call m_move 83 after=0
+rng rn2(32)=23 @m_move monmove.c:1963
+mon 83 x=15 mtrack=[[14,5],[13,5],[12,5],[11,5]]
+call postmov 83 ptr=8 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(100)=20 @obj_resists zap.c:1469
+msg The gelatinous cube eats a scroll!
+rng rn2(100)=66 @obj_resists zap.c:1469
+sq 15 5 pile=[]
+call mpickstuff 83
 ret mpickstuff 0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=4 @exercise attrib.c:509
-rng rn2(88)=13 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=2 @exercise attrib.c:509
+rng rn2(70)=59 @moveloop_core allmain.c:360
 hero moves=30 umovement=12 track={"cnt":29,"pnt":29,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=68 @moveloop_core allmain.c:360
-mon 95 movement=12
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=6 @moveloop_core allmain.c:360
+mon 83 movement=12
 hero moves=31 track={"cnt":30,"pnt":30,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 95 movement=0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
 hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=18 @m_move_real monmove.c:1963
-mon 95 x=18 mtrack=[[17,5],[16,5],[15,5],[14,5]]
-call postmov 95 ptr=8 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+call m_move 83 after=0
+rng rn2(32)=16 @m_move monmove.c:1963
+mon 83 x=16 mtrack=[[15,5],[14,5],[13,5],[12,5]]
+call postmov 83 ptr=8 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
 rng rn2(100)=24 @obj_resists zap.c:1469
-msg The gelatinous cube eats a lizard corpse!
-rng rn2(100)=94 @obj_resists zap.c:1469
-rng rn2(1)=0 @corpse_intrinsic eat.c:1363
-rng rn2(15)=3 @should_givit eat.c:988
-sq 18 5 pile=[]
-call mpickstuff 95
+msg The gelatinous cube eats a tattered cape!
+rng rn2(100)=84 @obj_resists zap.c:1469
+sq 16 5 pile=[]
+call mpickstuff 83
 ret mpickstuff 0
 ret postmov 1
 ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=86 @moveloop_core allmain.c:360
-mon 95 movement=12
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=39 @moveloop_core allmain.c:360
 hero moves=32 umovement=12 track={"cnt":31,"pnt":31,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=18 @m_move_real monmove.c:1963
-mon 95 x=19 mtrack=[[18,5],[17,5],[16,5],[15,5]]
-call postmov 95 ptr=8 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-rng rn2(100)=70 @obj_resists zap.c:1469
-msg The gelatinous cube eats a wraith corpse!
-rng rn2(100)=6 @obj_resists zap.c:1469
-rng rnd(8)=7 @grow_up makemon.c:2103
-sq 19 5 pile=[]
-mon 95 mhp=30 mhpmax=30 m_lev=6
-call mpickstuff 95
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=23 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=33 umovement=12 track={"cnt":32,"pnt":32,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=54 @moveloop_core allmain.c:360
+hero moves=33 track={"cnt":32,"pnt":32,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=6 @m_move_real monmove.c:1963
-mon 95 x=20 mtrack=[[19,5],[18,5],[17,5],[16,5]]
-call postmov 95 ptr=8 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=32 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=34 umovement=12 track={"cnt":33,"pnt":33,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=57 @moveloop_core allmain.c:360
+hero moves=34 track={"cnt":33,"pnt":33,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=2 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=13 @m_move_real monmove.c:1963
-mon 95 x=21 mtrack=[[20,5],[19,5],[18,5],[17,5]]
-call postmov 95 ptr=8 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
-rng rn2(100)=47 @obj_resists zap.c:1469
-msg The gelatinous cube eats a chest!
-rng rn2(100)=28 @obj_resists zap.c:1469
-sq 21 5 pile=[]
-mon 95 minvent=[{"o_id":86,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":88,"otyp":296,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":92,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":75,"otyp":34,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":68,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
-call mpickstuff 95
-ret mpickstuff 0
-ret postmov 1
-ret m_move 1
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=71 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=35 umovement=12 track={"cnt":34,"pnt":34,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(100)=2 @obj_resists zap.c:1469
 rng rn2(12)=6 @mcalcmove mon.c:1164
-rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=59 @moveloop_core allmain.c:360
-rng rn2(31)=2 @moveloop_core allmain.c:415
-mon 95 movement=0 meating=1 minvent=[{"o_id":88,"otyp":296,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":92,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":75,"otyp":34,"quan":1,"spe":-1,"corpsenm":-1,"owt":10,"cursed":1,"age":1},{"o_id":68,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=43 @moveloop_core allmain.c:360
+hero moves=35 track={"cnt":34,"pnt":34,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=38 @moveloop_core allmain.c:360
 hero moves=36 track={"cnt":35,"pnt":35,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=11 @moveloop_core allmain.c:360
-mon 95 movement=12
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=54 @moveloop_core allmain.c:360
+mon 83 movement=12
 hero moves=37 track={"cnt":36,"pnt":36,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-mon 95 movement=0
+mon 83 movement=0
 hero umovement=0
-call m_move 95 after=0
-mon 95 meating=0
-ret m_move 3
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=56 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=38 umovement=12 track={"cnt":37,"pnt":37,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-mon 95 movement=0
-hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=1 @m_move_real monmove.c:1963
-mon 95 x=22 mtrack=[[21,5],[20,5],[19,5],[18,5]]
-call postmov 95 ptr=8 omx=21 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+call m_move 83 after=0
+rng rn2(32)=22 @m_move monmove.c:1963
+mon 83 x=17 mtrack=[[16,5],[15,5],[14,5],[13,5]]
+call postmov 83 ptr=8 omx=16 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+msg The gelatinous cube engulfs a potion.
+sq 17 5 pile=[]
+mon 83 minvent=[{"o_id":80,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":53,"otyp":34,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"age":1}]
+call mpickstuff 83
+ret mpickstuff 0
 ret postmov 1
 ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(6,8)=26 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+msg The troll rises from the dead!
+rng rn2(70)=4 @moveloop_core allmain.c:360
+sq 20 4 pile=[]
+mon 84 mnum=220 species=220 cham=-1 x=20 y=4 mux=0 muy=0 mhp=26 mhpmax=26 m_lev=6 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mrevived=1 meverseen=1
+mon 83 movement=12
+hero moves=38 ident=86 umovement=12 track={"cnt":37,"pnt":37,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(88)=19 @moveloop_core allmain.c:360
-mon 95 movement=12
+mon 83 movement=0
+hero umovement=0
+call m_move 83 after=0
+rng rn2(32)=6 @m_move monmove.c:1963
+mon 83 x=18 mtrack=[[17,5],[16,5],[15,5],[14,5]]
+call postmov 83 ptr=8 omx=17 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(100)=66 @obj_resists zap.c:1469
+msg The gelatinous cube eats a lizard corpse!
+rng rn2(100)=9 @obj_resists zap.c:1469
+rng rn2(1)=0 @corpse_intrinsic eat.c:1363
+rng rn2(15)=12 @should_givit eat.c:988
+sq 18 5 pile=[]
+call mpickstuff 83
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=36 @moveloop_core allmain.c:360
+mon 84 movement=12
+mon 83 movement=12
 hero moves=39 umovement=12 track={"cnt":38,"pnt":38,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-mon 95 movement=0
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 84 mux=24 muy=5 movement=0
 hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=20 @m_move_real monmove.c:1963
-mon 95 x=23 mtrack=[[22,5],[21,5],[20,5],[19,5]]
-call postmov 95 ptr=8 omx=22 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+call m_move 84 after=0
+mon 84 x=19 y=5 mtrack=[[20,4],[0,0],[0,0],[0,0]]
+call postmov 84 ptr=220 omx=20 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 84
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 84 weapon_check=2
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
+call m_move 83 after=0
+rng rn2(28)=10 @m_move monmove.c:1963
+mon 83 x=19 y=4 mtrack=[[18,5],[17,5],[16,5],[15,5]]
+call postmov 83 ptr=8 omx=18 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=16 @exercise attrib.c:509
+rng rn2(70)=56 @moveloop_core allmain.c:360
+mon 84 movement=12
+mon 83 movement=12
+hero moves=40 umovement=12 track={"cnt":39,"pnt":39,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 84 movement=0
+hero umovement=0
+call m_move 84 after=0
+rng rn2(28)=13 @m_move monmove.c:1963
+mon 84 x=20 mtrack=[[19,5],[20,4],[0,0],[0,0]]
+call postmov 84 ptr=220 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 84 weapon_check=2
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 83 movement=0
+call m_move 83 after=0
+rng rn2(28)=15 @m_move monmove.c:1963
+mon 83 y=5 mtrack=[[19,4],[18,5],[17,5],[16,5]]
+call postmov 83 ptr=8 omx=19 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(100)=93 @obj_resists zap.c:1469
+msg The gelatinous cube eats a wraith corpse!
+rng rn2(100)=74 @obj_resists zap.c:1469
+rng rnd(8)=1 @grow_up makemon.c:2103
+sq 19 5 pile=[]
+mon 83 mhp=19 mhpmax=19 m_lev=6
+call mpickstuff 83
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=63 @moveloop_core allmain.c:360
+mon 84 movement=12
+mon 83 movement=12
+hero moves=41 umovement=12 track={"cnt":40,"pnt":40,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 84 movement=0
+hero umovement=0
+call m_move 84 after=0
+rng rn2(24)=23 @m_move monmove.c:1963
+mon 84 x=21 mtrack=[[20,5],[19,5],[20,4],[0,0]]
+call postmov 84 ptr=220 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+call mpickstuff 84
+ret mpickstuff 0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 84 weapon_check=2
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
+call m_move 83 after=0
+rng rn2(28)=13 @m_move monmove.c:1963
+rng rn2(32)=19 @m_move monmove.c:1963
+mon 83 x=20 mtrack=[[19,5],[19,4],[18,5],[17,5]]
+call postmov 83 ptr=8 omx=19 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=7 @moveloop_core allmain.c:360
+mon 84 movement=12
+hero moves=42 umovement=12 track={"cnt":41,"pnt":41,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 84 movement=0
+hero umovement=0
+call m_move 84 after=0
+rng rn2(20)=4 @m_move monmove.c:1963
+mon 84 x=22 mtrack=[[21,5],[20,5],[19,5],[20,4]]
+call postmov 84 ptr=220 omx=21 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 84 weapon_check=2
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=0 @moveloop_core allmain.c:360
+rng rnd(3)=1 @moveloop_core allmain.c:361
+mon 84 movement=12
+hero moves=43 umovement=12 track={"cnt":42,"pnt":42,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 84 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+call m_move 84 after=0
+rng rn2(32)=5 @m_move monmove.c:1963
+mon 84 x=23 mtrack=[[22,5],[21,5],[20,5],[19,5]]
+call postmov 84 ptr=220 omx=22 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(70)=39 @moveloop_core allmain.c:360
+mon 84 movement=12
+hero moves=44 umovement=12 track={"cnt":43,"pnt":43,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 84 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=2 @mattacku mhitu.c:912
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(4,2)=8 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:806
+rng d(2,6)=7 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(70)=36 @moveloop_core allmain.c:360
+mon 84 movement=12
+mon 83 movement=12
+hero hp=880 moves=45 umovement=12 track={"cnt":44,"pnt":44,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 84 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=17 @mattacku mhitu.c:912
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=5 @mattacku mhitu.c:806
+rng d(2,6)=2 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
+hero hp=867
+call m_move 83 after=0
+rng rn2(28)=16 @m_move monmove.c:1963
+rng rn2(32)=19 @m_move monmove.c:1963
+mon 83 x=21 mtrack=[[20,5],[19,5],[19,4],[18,5]]
+call postmov 83 ptr=8 omx=20 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+rng rn2(100)=22 @obj_resists zap.c:1469
+msg The gelatinous cube eats a chest!
+rng rn2(100)=47 @obj_resists zap.c:1469
+sq 21 5 pile=[]
+mon 83 minvent=[{"o_id":73,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":75,"otyp":296,"quan":1,"spe":0,"corpsenm":12,"owt":10,"age":1},{"o_id":80,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":53,"otyp":34,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"age":1}]
+call mpickstuff 83
+ret mpickstuff 0
 ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(19)=0 @exercise attrib.c:509
-rng rn2(88)=80 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=40 umovement=12 track={"cnt":39,"pnt":39,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(4)=1 @dochug monmove.c:886
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=1 @mhitm_ad_plys uhitm.c:3446
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=67 @regen_hp allmain.c:662
-rng rn2(88)=79 @moveloop_core allmain.c:360
-hero hp=895 moves=41 track={"cnt":40,"pnt":40,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(4)=3 @dochug monmove.c:886
-rng rnd(20)=8 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446
-rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
-msg You are frozen by the gelatinous cube!
-rng rnd(10)=6 @mhitm_ad_plys uhitm.c:3456
-rng rn2(2)=1 @exercise attrib.c:509
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=17 @regen_hp allmain.c:662
-rng rn2(88)=51 @moveloop_core allmain.c:360
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-mon 95 movement=0
-hero hp=893 moves=42 umovement=0 track={"cnt":41,"pnt":41,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-call m_move 95 after=0
-rng rn2(32)=26 @m_move_real monmove.c:1963
-ret m_move 0
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=90 @regen_hp allmain.c:662
-rng rn2(88)=71 @moveloop_core allmain.c:360
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(4)=1 @dochug monmove.c:886
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(2,4)=2 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=68 @regen_hp allmain.c:662
-rng rn2(88)=41 @moveloop_core allmain.c:360
-rng rn2(12)=0 @mcalcmove mon.c:1164
-rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=22 @regen_hp allmain.c:662
-rng rn2(88)=66 @moveloop_core allmain.c:360
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-hero hp=887 moves=45 track={"cnt":44,"pnt":44,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-call m_move 95 after=0
-rng rn2(32)=11 @m_move_real monmove.c:1963
-ret m_move 0
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=0 @regen_hp allmain.c:662
-rng rn2(88)=44 @moveloop_core allmain.c:360
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=55 @regen_hp allmain.c:662
-rng rn2(88)=12 @moveloop_core allmain.c:360
-msg You can move again.
-hero hp=881 moves=47 umovement=12 track={"cnt":46,"pnt":46,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=96 @regen_hp allmain.c:662
-rng rn2(88)=5 @moveloop_core allmain.c:360
-hero moves=48 track={"cnt":47,"pnt":47,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
 rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=98 @regen_hp allmain.c:662
-rng rn2(88)=77 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=49 track={"cnt":48,"pnt":48,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:662
+rng rn2(70)=61 @moveloop_core allmain.c:360
+mon 84 movement=12
+mon 83 movement=12
+hero moves=46 umovement=12 track={"cnt":45,"pnt":45,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 84 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=11 @mattacku mhitu.c:912
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:806
+rng d(4,2)=7 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=10 @mattacku mhitu.c:806
+rng d(2,6)=6 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(100)=77 @obj_resists zap.c:1469
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=58 @regen_hp allmain.c:662
+rng rn2(70)=32 @moveloop_core allmain.c:360
+mon 84 movement=12
+mon 83 meating=1 minvent=[{"o_id":75,"otyp":296,"quan":1,"spe":0,"corpsenm":12,"owt":10,"age":1},{"o_id":80,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":53,"otyp":34,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"age":1}]
+hero hp=849 moves=47 umovement=12 track={"cnt":46,"pnt":46,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-mon 95 movement=0
+mon 84 movement=0 weapon_check=3
 hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=5 @m_move_real monmove.c:1963
-ret m_move 0
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=2 @mhitm_ad_plys uhitm.c:3446
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=12 @mattacku mhitu.c:912
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=82 @regen_hp allmain.c:662
-rng rn2(19)=17 @exercise attrib.c:509
-rng rn2(88)=66 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero hp=877 moves=50 umovement=12 track={"cnt":49,"pnt":49,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rnd(22)=4 @mattacku mhitu.c:806
+rng d(2,6)=7 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
+hero hp=830
+call m_move 83 after=0
+mon 83 meating=0
+ret m_move 3
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(70)=56 @moveloop_core allmain.c:360
+rng rn2(31)=19 @moveloop_core allmain.c:415
+mon 84 movement=12
+mon 83 movement=12
+hero moves=48 umovement=12 track={"cnt":47,"pnt":47,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(4)=3 @dochug monmove.c:886
-rng rnd(20)=19 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=2 @mhitm_ad_plys uhitm.c:3446
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 84 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=20 @mattacku mhitu.c:912
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @mattacku mhitu.c:806
+rng d(4,2)=7 @hitmu mhitu.c:1187
+msg The troll hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=7 @mattacku mhitu.c:806
+rng d(2,6)=8 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 83 movement=0
+hero hp=810
+call m_move 83 after=0
+rng rn2(32)=17 @m_move monmove.c:1963
+mon 83 x=22 mtrack=[[21,5],[20,5],[19,5],[19,4]]
+call postmov 83 ptr=8 omx=21 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=60 @regen_hp allmain.c:662
-rng rn2(88)=23 @moveloop_core allmain.c:360
-hero hp=871 moves=51 track={"cnt":50,"pnt":50,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(70)=30 @moveloop_core allmain.c:360
+mon 84 movement=12
+mon 83 movement=12
+hero moves=49 umovement=12 track={"cnt":48,"pnt":48,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(4)=1 @dochug monmove.c:886
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=1 @mhitm_ad_plys uhitm.c:3446
+mon 84 movement=0 weapon_check=3
+hero umovement=0
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=8 @mattacku mhitu.c:912
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=19 @regen_hp allmain.c:662
-rng rn2(88)=55 @moveloop_core allmain.c:360
-hero hp=868 moves=52 track={"cnt":51,"pnt":51,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(4)=2 @dochug monmove.c:886
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=2 @mhitm_ad_plys uhitm.c:3446
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=19 @mattacku mhitu.c:806
+rng d(2,6)=2 @hitmu mhitu.c:1187
+msg The troll bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=40 @regen_hp allmain.c:662
-rng rn2(88)=46 @moveloop_core allmain.c:360
-rng rn2(31)=28 @moveloop_core allmain.c:415
-hero hp=864 moves=53 track={"cnt":52,"pnt":52,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 83 movement=0
+hero hp=798
+call m_move 83 after=0
+rng rn2(28)=13 @m_move monmove.c:1963
+mon 83 x=23 y=4 mtrack=[[22,5],[21,5],[20,5],[19,5]]
+call postmov 83 ptr=8 omx=22 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=8 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(70)=38 @moveloop_core allmain.c:360
+mon 84 movement=12
+mon 83 movement=12
+hero hp=799 moves=50 umovement=12 track={"cnt":49,"pnt":49,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
 cmd key m
 cmd key s
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-mon 95 movement=0
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 84 movement=0 weapon_check=3
 hero umovement=0
-call m_move 95 after=0
-rng rn2(32)=0 @m_move_real monmove.c:1963
-ret m_move 0
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=19 @mattacku mhitu.c:912
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:806
+rng d(4,2)=7 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=6 @mattacku mhitu.c:806
+rng d(2,6)=4 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=2 @mattacku mhitu.c:806
 rng d(2,4)=5 @hitmu mhitu.c:1187
 msg The gelatinous cube touches you!
 rng rn2(3)=0 @mhitm_ad_plys uhitm.c:3446
-rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
 msg You are frozen by the gelatinous cube!
-rng rnd(10)=10 @mhitm_ad_plys uhitm.c:3456
+rng rnd(10)=9 @mhitm_ad_plys uhitm.c:3456
 rng rn2(2)=1 @exercise attrib.c:509
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=25 @regen_hp allmain.c:662
-rng rn2(88)=46 @moveloop_core allmain.c:360
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(4)=3 @dochug monmove.c:886
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
 rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=16 @regen_hp allmain.c:662
-rng rn2(88)=79 @moveloop_core allmain.c:360
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(70)=60 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 84 weapon_check=3
+hero hp=777 moves=51 track={"cnt":50,"pnt":50,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=18 @mattacku mhitu.c:912
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=5 @mattacku mhitu.c:806
+rng d(2,6)=5 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(4)=2 @dochug monmove.c:886
-rng rnd(20)=17 @mattacku mhitu.c:806
+rng rn2(4)=0 @dochug monmove.c:886
+mon 83 movement=0
+hero hp=761
+call m_move 83 after=0
+rng rn2(28)=8 @m_move monmove.c:1963
+ret m_move 0
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
 rng d(2,4)=7 @hitmu mhitu.c:1187
 msg The gelatinous cube touches you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=58 @regen_hp allmain.c:662
+rng rn2(70)=22 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 84 weapon_check=3
+mon 83 movement=12
+hero hp=754 moves=52 track={"cnt":51,"pnt":51,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=1 @mattacku mhitu.c:912
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:806
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:806
+rng d(2,6)=4 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(2,4)=5 @hitmu mhitu.c:1187
+msg The gelatinous cube touches you!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(70)=5 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 84 weapon_check=3
+hero hp=734 moves=53 track={"cnt":52,"pnt":52,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=2 @mattacku mhitu.c:912
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=45 @regen_hp allmain.c:662
-rng rn2(88)=4 @moveloop_core allmain.c:360
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=24 @regen_hp allmain.c:662
-rng rn2(88)=13 @moveloop_core allmain.c:360
-rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(4)=3 @dochug monmove.c:886
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
-rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=47 @regen_hp allmain.c:662
-rng rn2(88)=35 @moveloop_core allmain.c:360
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-hero hp=841 moves=58 track={"cnt":57,"pnt":57,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-call m_move 95 after=0
-rng rn2(32)=31 @m_move_real monmove.c:1963
-ret m_move 0
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=1 @mcalcmove mon.c:1164
-rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=50 @regen_hp allmain.c:662
-rng rn2(88)=28 @moveloop_core allmain.c:360
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(4)=1 @dochug monmove.c:886
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
-msg The gelatinous cube touches you!
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=5 @mattacku mhitu.c:806
+rng d(2,6)=5 @hitmu mhitu.c:1187
+msg The troll bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=75 @regen_hp allmain.c:662
-rng rn2(19)=4 @exercise attrib.c:509
-rng rn2(88)=48 @moveloop_core allmain.c:360
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=92 @regen_hp allmain.c:662
-rng rn2(88)=59 @moveloop_core allmain.c:360
-rng rn2(5)=2 @distfleeck monmove.c:538
-rng rn2(4)=3 @dochug monmove.c:886
-rng rnd(20)=14 @mattacku mhitu.c:806
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 83 movement=0
+hero hp=717
+call m_move 83 after=0
+rng rn2(28)=21 @m_move monmove.c:1963
+ret m_move 0
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
 rng d(2,4)=3 @hitmu mhitu.c:1187
 msg The gelatinous cube touches you!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=5 @mcalcmove mon.c:1164
-rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=30 @regen_hp allmain.c:662
-rng rn2(88)=59 @moveloop_core allmain.c:360
-rng rn2(5)=0 @distfleeck monmove.c:538
-rng rn2(4)=0 @dochug monmove.c:886
-hero hp=826 moves=62 track={"cnt":61,"pnt":61,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-call m_move 95 after=0
-rng rn2(32)=3 @m_move_real monmove.c:1963
-ret m_move 0
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(70)=54 @moveloop_core allmain.c:360
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
+mon 84 weapon_check=3
+hero hp=714 moves=54 track={"cnt":53,"pnt":53,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=20 @mattacku mhitu.c:912
+rng d(4,2)=4 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(4,2)=5 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=4 @mattacku mhitu.c:806
+rng d(2,6)=8 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(70)=4 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 84 weapon_check=3
+hero hp=698 moves=55 track={"cnt":54,"pnt":54,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=6 @mattacku mhitu.c:912
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:806
+rng d(2,6)=5 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(70)=56 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 84 weapon_check=3
+hero hp=682 moves=56 track={"cnt":55,"pnt":55,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=1 @mattacku mhitu.c:912
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:806
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=2 @mattacku mhitu.c:806
+rng d(2,6)=3 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(70)=28 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 84 weapon_check=3
+mon 83 movement=12
+hero hp=667 moves=57 track={"cnt":56,"pnt":56,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=6 @mattacku mhitu.c:912
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:806
+rng d(2,6)=7 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=14 @mattacku mhitu.c:806
 rng d(2,4)=6 @hitmu mhitu.c:1187
 msg The gelatinous cube touches you!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=9 @mcalcmove mon.c:1164
-rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=28 @regen_hp allmain.c:662
-rng rn2(88)=46 @moveloop_core allmain.c:360
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(70)=15 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 84 weapon_check=3
+mon 83 movement=0
+hero hp=643 moves=58 track={"cnt":57,"pnt":57,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+mon 84 weapon_check=3
+call mon_wield_item 84
+mon 84 weapon_check=1
+ret mon_wield_item 0
+rng rnd(20)=11 @mattacku mhitu.c:912
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(4,2)=6 @hitmu mhitu.c:1187
+msg The troll hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=3 @mattacku mhitu.c:806
+rng d(2,6)=6 @hitmu mhitu.c:1187
+msg The troll bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(70)=14 @moveloop_core allmain.c:360
 msg You can move again.
-hero hp=820 moves=63 umovement=12 track={"cnt":62,"pnt":62,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=26 @regen_hp allmain.c:662
-rng rn2(88)=18 @moveloop_core allmain.c:360
-hero moves=64 track={"cnt":63,"pnt":63,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
-cmd key m
-cmd key s
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=56 @regen_hp allmain.c:662
-rng rn2(88)=72 @moveloop_core allmain.c:360
-mon 95 movement=12
-hero moves=65 track={"cnt":64,"pnt":64,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
+mon 84 movement=12
+hero hp=625 moves=59 umovement=12 track={"cnt":58,"pnt":58,"sq":[[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5],[24,5]]}
