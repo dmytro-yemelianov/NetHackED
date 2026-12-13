@@ -116,6 +116,25 @@
  
      if (wizard) {
          read_wizkit();
+--- a/src/calendar.c
++++ b/src/calendar.c
+@@ -33,6 +33,16 @@
+ {
+     time_t datetime = 0;
+ 
++#ifdef RNGLOG
++    /* oracle kit (O6): NH_ORACLE_NOW fixes the clock, so that the moon, the
++       night and Friday the 13th do not depend on the day of the recording */
++    {
++        const char *e = getenv("NH_ORACLE_NOW");
++
++        if (e)
++            return (time_t) strtoll(e, (char **) 0, 10);
++    }
++#endif
+     (void) time((TIME_type) &datetime);
+     return datetime;
+ }
 --- a/src/dog.c
 +++ b/src/dog.c
 @@ -417,7 +417,7 @@
@@ -492,6 +511,43 @@
  #ifdef _M_UNIX
      init_sco_cons();
  #endif
+@@ -743,6 +753,36 @@
+     unsigned long seed = 0L;
+     unsigned long pid = (unsigned long) getpid();
+     boolean no_seed = TRUE;
++#ifdef RNGLOG
++    /* oracle kit (O6): NH_ORACLE_SEED makes the game repeatable. Each call
++       (init_random for both generators, then each reseed_random of mklev and
++       getlev) returns the next number of a splitmix64 stream that starts at
++       the seed, so reseeding still happens, as in C, and is the same in every
++       run. has_strong_rngseed stays as /dev/random would leave it. */
++    {
++        static unsigned long long oracle_state;
++        static int oracle_on = -1;
++
++        if (oracle_on < 0) {
++            const char *e = getenv("NH_ORACLE_SEED");
++
++            oracle_on = e ? 1 : 0;
++            if (e)
++                oracle_state = strtoull(e, (char **) 0, 10);
++        }
++        if (oracle_on) {
++            unsigned long long z = (oracle_state += 0x9E3779B97F4A7C15ULL);
++
++            z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
++            z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
++            z ^= z >> 31;
++#ifdef DEV_RANDOM
++            has_strong_rngseed = TRUE;
++#endif
++            return (unsigned long) z;
++        }
++    }
++#endif
+ #ifdef DEV_RANDOM
+     FILE *fptr;
+ 
 --- a/sys/unix/hints/macOS.500
 +++ b/sys/unix/hints/macOS.500
 @@ -333,7 +333,7 @@

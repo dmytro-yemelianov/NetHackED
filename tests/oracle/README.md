@@ -27,6 +27,7 @@ Lines `# <key>: <value>`, always in this order:
 | `encumbrance` | `near_capacity()` as a name: `Unencumbered`, `Burdened`, `Stressed`, `Strained`, `Overtaxed`, `Overloaded` |
 | `setup` | the scenario's Lua file, e.g. `door-open.lua` |
 | `debug_flags` | `mongen=<on\|off> hunger=<on\|off>`, as the Lua file sets them |
+| `seed` `now` | (O6, after `debug_flags`; old traces have none) the seed given to both generators and the clock of the recording in seconds; a recording with them again is the same bytes (scripts/oracle/README.md) |
 
 The state keys (`St` to `encumbrance`) are read right before the first
 recorded command; no game time passes in between. In a startup trace (`setup:
