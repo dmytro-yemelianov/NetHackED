@@ -3,6 +3,8 @@
 
 use nethacked_arena::{ActorId, Edog, MCoord};
 use nethacked_data::mondata::is_domestic;
+use nethacked_data::roles::role_stats;
+use nethacked_data::ruleset::role_monster;
 use nethacked_data::{MonsterSpeciesId as M, PetType, RoleId};
 
 use crate::events::GameEvent;
@@ -10,24 +12,14 @@ use crate::mon_types::MmFlags;
 use crate::progress::A_CHA;
 use crate::world::SimulationWorld;
 
-/// C `urole.petnum` (role.c): the pet a role always starts with; `None` is
-/// `NON_PM`, the player's choice or chance. Of the roles of the engine only
-/// the Knight (role.c:209) and the Wizard (role.c:548) have one.
-fn role_pet(role: Option<RoleId>) -> Option<M> {
-    match role? {
-        RoleId::Knight => Some(M::PONY),
-        RoleId::Wizard => Some(M::KITTEN),
-        _ => None,
-    }
-}
-
-/// C `makedog`'s default names of a little dog (dog.c:240-249): of its four
-/// roles only the Barbarian is in the engine; the Cave Dweller's "Slasher",
-/// the Samurai's "Hachi" and the Ranger's "Sirius" come with their roles
-/// (M7).
+/// C `makedog`'s default names of a little dog (dog.c:240-249), by the
+/// role's monster (C `Role_if`).
 fn dog_name(role: Option<RoleId>) -> &'static str {
-    match role {
-        Some(RoleId::Barbarian) => "Idefix", // Obelix
+    match role.map(role_monster) {
+        Some(M::CAVE_DWELLER) => "Slasher", // The Warrior
+        Some(M::SAMURAI) => "Hachi",        // Shibuya Station
+        Some(M::BARBARIAN) => "Idefix",     // Obelix
+        Some(M::RANGER) => "Sirius",        // Orion's dog
         _ => "",
     }
 }
@@ -102,7 +94,8 @@ impl SimulationWorld {
     /// kitten or a little dog by `rn2(2)`.
     // C: dog.c pet_type
     pub fn pet_type(&mut self, preferred: PetType) -> M {
-        if let Some(pet) = role_pet(self.role_id) {
+        // C `urole.petnum`, of the role table (role.c)
+        if let Some(pet) = role_stats(&self.role_name).and_then(|r| r.pet) {
             return pet;
         }
         match preferred {
