@@ -98,11 +98,7 @@ impl SimulationWorld {
         door_blocked: bool,
         move_cost: u32,
     ) -> Vec<GameEvent> {
-        let tame = self
-            .arena
-            .actors
-            .get(target_id)
-            .is_some_and(|a| a.tameness > 0);
+        let tame = (self.arena.actors.get(target_id)).is_some_and(crate::mturn::swap::tame);
         if self.is_safemon(target_id) {
             let (events, took_time) = self.bump_safemon(target_id, from, to, door_blocked);
             if took_time {

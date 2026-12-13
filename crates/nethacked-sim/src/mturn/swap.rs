@@ -39,7 +39,7 @@ impl SimulationWorld {
         let mut events = Vec::new();
         let stop = self.rn2(7) == 0; // C's foo
         if stop || self.in_tended_shop(to) {
-            if self.arena.actors[mon].tameness > 0 {
+            if tame(&self.arena.actors[mon]) {
                 let fleetime = self.rnd(6) as i32;
                 self.monflee(mon, fleetime, false, false, &mut events);
             }
@@ -73,7 +73,7 @@ impl SimulationWorld {
         };
         let t = &self.hero.afflictions.transient;
         // all tame monsters are also peaceful
-        (m.is_peaceful || m.tameness > 0)
+        (m.is_peaceful || tame(m))
             && self.canspotmon(m)
             && t.confused == 0
             && t.hallucinating == 0
@@ -117,11 +117,12 @@ impl SimulationWorld {
                 let line = Messages::you_stop_before(&self.monster_view(mon), &why, self.locale);
                 say(events, &line);
             }
+            self.u_on_newpos(from); // domove_core: she is back where she was
             return false;
         }
         self.arena.actors[mon].mon.mtrapped = false;
         events.extend(self.swap_hero_with(mon, from, to));
-        let peaceful = self.arena.actors[mon].is_peaceful || self.arena.actors[mon].tameness > 0;
+        let peaceful = self.arena.actors[mon].is_peaceful || tame(&self.arena.actors[mon]);
         let who = swapped_nam(&self.monster_view(mon), peaceful, self.locale);
         let line = if peaceful {
             Messages::swap_places_with(&who, self.locale)
@@ -169,7 +170,7 @@ impl SimulationWorld {
             return Some(Some(Stop::WontFitThrough));
         }
         let m = &self.arena.actors[mon];
-        let peaceful = m.is_peaceful || m.tameness > 0;
+        let peaceful = m.is_peaceful || tame(m);
         if peaceful && m.mon.mtrapped {
             return Some(Some(Stop::CantMoveOutOf(self.which_trap(m.coord, trap?))));
         }
@@ -239,4 +240,9 @@ impl SimulationWorld {
             }
         }
     }
+}
+
+/// C `mtmp->mtame`: the engine's record says it in two fields.
+pub(crate) fn tame(m: &nethacked_arena::ActorRecord) -> bool {
+    m.is_tame || m.tameness > 0
 }

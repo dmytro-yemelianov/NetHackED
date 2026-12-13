@@ -21,8 +21,6 @@ use pack::{act, floor, hero, HERE};
 /// M5: the turn that C's `dorub` takes to wield the lamp, with this line; its
 /// draws come before `dorub`'s first.
 const WIELDED: &str = "You now wield a lamp.";
-/// The turn after the rub: the draws for his moves (M5a M2).
-const MOVES: &str = "mcalcmove";
 /// For good: the farlook that names the square, from this key on.
 const FARLOOK: &str = "key ;";
 
@@ -50,7 +48,8 @@ fn djinni_trace(name: &str) -> (SimulationWorld, usize, Vec<Draw>, Vec<String>, 
     }
     let first = draws.iter().position(|d: &Draw| caller(d) == "dorub");
     let tape = draws.split_off(first.unwrap()).into_iter();
-    let draws = tape.filter(|d| caller(d) != MOVES).collect();
+    // the turn after the rub draws his mcalcmove, as the engine does (T2)
+    let draws = tape.collect();
     let square = farlook.iter().find_map(|e| match e {
         TraceEvent::Msg(line) => line.split_once("djinni <")?.1.strip_suffix('>'),
         _ => None,

@@ -13,5 +13,5 @@ mod liquid;
 pub mod post;
 mod round;
 mod special;
-mod swap;
+pub(crate) mod swap;
 mod web;

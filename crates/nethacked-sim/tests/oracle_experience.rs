@@ -324,7 +324,8 @@ fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
             w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
         }
         let east = Coord::new_unchecked(11, 5);
-        w.level.set_tile(east, Tile::Room);
+        // in water: on land an eel flees and loses points (minliquid, T2)
+        w.level.set_tile(east, Tile::Pool { frozen: false });
         let eel = w
             .spawn_monster_near(MonsterSpeciesId::GIANT_EEL, east)
             .unwrap();

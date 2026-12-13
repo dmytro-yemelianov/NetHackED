@@ -152,7 +152,8 @@ fn public_runtime_rename_and_owned_override_preserve_create_charge_turn_and_rng(
             monsters[0].1.hp,
             monsters[0].1.max_hp
         ),
-        ("Owned candidate", 71, 83)
+        // 71, and a point of mon_regen on turn 0, a multiple of 20 (T2)
+        ("Owned candidate", 72, 83)
     );
     assert_eq!(
         serde_json::to_value(&a.arena.actors).unwrap(),

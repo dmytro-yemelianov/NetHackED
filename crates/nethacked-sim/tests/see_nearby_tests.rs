@@ -244,6 +244,7 @@ fn a_swap_is_a_step_and_so_is_a_refused_one() {
         });
         let keeper = w.spawn_monster_by_name("shopkeeper", at(11, 5)).unwrap();
         w.arena.actors.get_mut(keeper).unwrap().is_peaceful = true;
+        w.arena.actors.get_mut(keeper).unwrap().mon.isshk = true; // mundisplaceable
         let ring = lay(&mut w, K::RIN_ADORNMENT, at(9, 5));
         let said = act(&mut w, ActionAst::Move(Direction::East));
         assert_eq!(w.hero_coord(), at(10, 5));
