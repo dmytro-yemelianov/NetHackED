@@ -108,7 +108,8 @@ impl SimulationWorld {
     /// The monster `mon`, no pet, takes `obj`. If the hero does not see it
     /// with her eyes, she loses track of what she knew of `obj`.
     // C: part of `mpickobj` (steal.c), mkobj.c add_to_minv
-    pub(crate) fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+    /// True when the object merged into a stack the monster carries (and is gone).
+    pub fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: a shop's bill and no_charge, a light source in an engulfer,
         // carry_obj_effects, and u.ustuck, whom she feels (M5)
         if !self.canseemon(&self.arena.actors[mon]) {
@@ -122,10 +123,11 @@ impl SimulationWorld {
         };
         for otmp in self.arena.items_carried_by(mon) {
             if self.merged(otmp, obj, events) {
-                return;
+                return true;
             }
         }
         self.arena.items[obj].location = ItemLocation::CarriedBy(mon);
+        false
     }
 
     /// Whether the level keeps `mon` from teleporting, and the line for it.

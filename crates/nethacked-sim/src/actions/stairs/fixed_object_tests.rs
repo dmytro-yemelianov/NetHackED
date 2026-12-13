@@ -102,7 +102,7 @@ fn a_script_may_make_an_artifact_and_mongets_may_not() {
 
     let mut w = one_square(Tile::Room);
     w.attach_tape(tape(&[&sword[..], &proofed_and_greased].concat()));
-    let id = w.mongets(ItemKindId::LONG_SWORD, AT, place);
+    let id = w.mongets_on_floor(ItemKindId::LONG_SWORD, AT, place);
     assert_eq!(w.tape_left(), 0);
     assert_eq!(state(&w, id), (true, true));
 }

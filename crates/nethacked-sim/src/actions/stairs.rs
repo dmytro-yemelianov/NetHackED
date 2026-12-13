@@ -395,7 +395,7 @@ impl SimulationWorld {
                     // Bell of Opening in Valley of the Dead (C: the nemesis
                     // has it, makemon.c:1379)
                     let bell_coord = self.level.rooms[1].center();
-                    self.mongets(ItemKindId::BELL_OF_OPENING, bell_coord, place);
+                    self.mongets_on_floor(ItemKindId::BELL_OF_OPENING, bell_coord, place);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::cross_valley_of_dead(self.locale).into(),
@@ -438,7 +438,7 @@ impl SimulationWorld {
                     let mut spots = order.into_iter();
                     if let Some(c) = spots.next() {
                         // C: Vlad has it (makemon.c:1354)
-                        self.mongets(ItemKindId::CANDELABRUM_OF_INVOCATION, c, place);
+                        self.mongets_on_floor(ItemKindId::CANDELABRUM_OF_INVOCATION, c, place);
                     }
                     if let Some(c) = spots.next() {
                         // C: wizard1.lua:60
@@ -485,7 +485,7 @@ impl SimulationWorld {
 
                     // C: the high priest has it (`priestini`)
                     let at = self.level.stairs_down;
-                    self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
+                    self.mongets_on_floor(ItemKindId::AMULET_OF_YENDOR, at, place);
 
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::enter_moloch_sanctum(self.locale).into(),
@@ -713,7 +713,7 @@ impl SimulationWorld {
                     if branch == BranchId::DungeonsOfDoom && depth == 5 {
                         if let Some(deepest_room) = self.level.rooms.last() {
                             let at = deepest_room.center();
-                            self.mongets(ItemKindId::AMULET_OF_YENDOR, at, place);
+                            self.mongets_on_floor(ItemKindId::AMULET_OF_YENDOR, at, place);
                             events.push(GameEvent::LogMessage {
                                 text: nethacked_i18n::Messages::amulet_cosmic_radiance(self.locale)
                                     .into(),
