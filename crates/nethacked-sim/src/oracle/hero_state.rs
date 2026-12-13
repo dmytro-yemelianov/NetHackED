@@ -1,0 +1,305 @@
+//! The fields of the `hero` line that are not one number of the engine's
+//! hero record: the three words of each property, the alignment, the role
+//! and the race, and the flags that live in other structs. Each is applied by
+//! the loader, written by `hero_fields` and compared like the numbers.
+
+use nethacked_arena::ActorRecord;
+use nethacked_data::{MonsterSpeciesId as Pm, Prop, RaceId, RoleId};
+use nethacked_types::{Alignment, MountState};
+use serde_json::{json, Value};
+
+use super::loader::mon_by_id;
+use super::state::Fields;
+use crate::world::SimulationWorld;
+
+/// The keys of a `hero` line held here (applied, written, compared).
+pub(super) const HELD: [&str; 13] = [
+    "props",
+    "align",
+    "role",
+    "race",
+    "ac",
+    "uhs",
+    "umonster",
+    "umonnum",
+    "usleep",
+    "usteed",
+    "debug_mongen",
+    "in_mklev",
+    "verbose",
+];
+
+/// C's roles: (`urole.mnum`, name, the engine's id when it has one).
+const C_ROLES: [(Pm, &str, Option<RoleId>); 13] = [
+    (
+        Pm::ARCHEOLOGIST,
+        "Archeologist",
+        Some(RoleId::Archaeologist),
+    ),
+    (Pm::BARBARIAN, "Barbarian", Some(RoleId::Barbarian)),
+    (Pm::CAVE_DWELLER, "Caveman", None),
+    (Pm::HEALER, "Healer", Some(RoleId::Healer)),
+    (Pm::KNIGHT, "Knight", Some(RoleId::Knight)),
+    (Pm::MONK, "Monk", Some(RoleId::Monk)),
+    (Pm::CLERIC, "Priest", None),
+    (Pm::RANGER, "Ranger", None),
+    (Pm::ROGUE, "Rogue", Some(RoleId::Rogue)),
+    (Pm::SAMURAI, "Samurai", None),
+    (Pm::TOURIST, "Tourist", Some(RoleId::Tourist)),
+    (Pm::VALKYRIE, "Valkyrie", Some(RoleId::Valkyrie)),
+    (Pm::WIZARD, "Wizard", Some(RoleId::Wizard)),
+];
+
+/// C's races: (`urace.mnum`, the engine's id).
+const C_RACES: [(Pm, RaceId); 5] = [
+    (Pm::HUMAN, RaceId::Human),
+    (Pm::ELF, RaceId::Elf),
+    (Pm::DWARF, RaceId::Dwarf),
+    (Pm::GNOME, RaceId::Gnome),
+    (Pm::ORC, RaceId::Orc),
+];
+
+/// `u.ualign.type`: A_LAWFUL 1, A_NEUTRAL 0, A_CHAOTIC -1.
+fn align_of(v: i64) -> Alignment {
+    match v {
+        1 => Alignment::Lawful,
+        -1 => Alignment::Chaotic,
+        _ => Alignment::Neutral,
+    }
+}
+
+fn align_code(a: Alignment) -> i64 {
+    match a {
+        Alignment::Lawful => 1,
+        Alignment::Chaotic => -1,
+        _ => 0,
+    }
+}
+
+/// C's `urole.mnum` of the hero, 0 if the role is not one of C's.
+fn role_mnum(w: &SimulationWorld) -> i64 {
+    let by_id = C_ROLES.iter().find(|r| r.2.is_some() && r.2 == w.role_id);
+    let by_name = C_ROLES.iter().find(|r| r.1 == w.role_name);
+    by_id.or(by_name).map_or(0, |r| i64::from(r.0 .0))
+}
+
+/// C's `u.uhs`: SATIATED 0, NOT_HUNGRY 1, HUNGRY 2, WEAK 3, FAINTING 4,
+/// FAINTED 5, STARVED 6.
+fn uhs(w: &SimulationWorld) -> i64 {
+    use nethacked_core::HungerState as H;
+    if w.moveloop.fainted {
+        return 5;
+    }
+    match w.hunger_state() {
+        H::Satiated => 0,
+        H::Normal => 1,
+        H::Hungry => 2,
+        H::Weak => 3,
+        H::Fainting => 4,
+        H::Starved => 6,
+    }
+}
+
+/// The monster the hero rides, as its `m_id` (0 for none).
+fn usteed(w: &SimulationWorld) -> i64 {
+    let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
+    steed
+        .and_then(|id| w.arena.actors.get(id))
+        .map_or(0, |a| i64::from(a.mon.m_id))
+}
+
+/// `props=[[prop, extrinsic, blocked, intrinsic]...]`, every property with a
+/// word that is not 0, in C's order.
+fn props_of(w: &SimulationWorld) -> Value {
+    let list: Vec<Value> = Prop::ALL
+        .into_iter()
+        .filter_map(|p| {
+            let u = w.uprop(p);
+            let any = u.extrinsic != 0 || u.blocked != 0 || u.intrinsic != 0;
+            any.then(|| json!([p as u8, u.extrinsic, u.blocked, u.intrinsic]))
+        })
+        .collect();
+    list.into()
+}
+
+/// The fields of [`HELD`] as the engine has them, written like the C line.
+pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
+    let mut f = Fields::new();
+    let hero = &w.arena.actors[w.player_id];
+    f.insert("props".into(), props_of(w));
+    f.insert("align".into(), align_code(hero.alignment).into());
+    f.insert("role".into(), role_mnum(w).into());
+    let race = C_RACES
+        .iter()
+        .find(|r| r.1 == w.hero_race)
+        .map_or(0, |r| r.0 .0);
+    f.insert("race".into(), race.into());
+    f.insert("ac".into(), hero.ac.into());
+    f.insert("uhs".into(), uhs(w).into());
+    // not polymorphed: the form is the role's (a polymorph is M7)
+    f.insert("umonster".into(), role_mnum(w).into());
+    f.insert("umonnum".into(), role_mnum(w).into());
+    f.insert("usleep".into(), i64::from(w.moveloop.usleep).into());
+    f.insert("usteed".into(), usteed(w).into());
+    f.insert(
+        "debug_mongen".into(),
+        i64::from(w.moveloop.debug_mongen).into(),
+    );
+    f.insert("in_mklev".into(), i64::from(w.in_mklev).into());
+    f.insert("verbose".into(), 1.into());
+    f
+}
+
+/// Sets the properties from `props=[[prop, extrinsic, blocked, intrinsic]...]`:
+/// one that is not in the list becomes zero.
+fn apply_props(w: &mut SimulationWorld, list: &[Value]) {
+    w.hero_props = Default::default();
+    for e in list {
+        let n = |i: usize| e.get(i).and_then(Value::as_u64).unwrap_or(0);
+        let p =
+            Prop::from_c(n(0) as u8).unwrap_or_else(|| panic!("hero props: unknown property {e}"));
+        let words = w.hero_props.get_mut(p);
+        (words.extrinsic, words.blocked, words.intrinsic) = (n(1) as u32, n(2) as u32, n(3) as u32);
+    }
+}
+
+fn apply_role(w: &mut SimulationWorld, mnum: i64) {
+    let row = C_ROLES.iter().find(|r| i64::from(r.0 .0) == mnum);
+    let (_, name, id) = row.unwrap_or_else(|| panic!("hero role {mnum} is not a role of C"));
+    w.role_name = (*name).to_string();
+    w.role_id = *id;
+}
+
+fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
+    if m_id == 0 {
+        w.hero.mount = None;
+        return true;
+    }
+    let Some(steed_id) = mon_by_id(w, m_id as u32) else {
+        return false;
+    };
+    w.hero.mount = Some(MountState {
+        steed_id,
+        saddle_equipped: true,
+    });
+    true
+}
+
+/// Applies the held fields a `hero` line has; the names of those it could
+/// not apply come back (to be listed as skipped).
+pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
+    let mut left = Vec::new();
+    let int = |k: &str| f.get(k).and_then(Value::as_i64);
+    if let Some(list) = f.get("props").and_then(Value::as_array) {
+        apply_props(w, list);
+    }
+    let hero: &mut ActorRecord = &mut w.arena.actors[w.player_id];
+    if let Some(v) = int("align") {
+        hero.alignment = align_of(v);
+    }
+    if let Some(v) = int("ac") {
+        hero.ac = v as i32;
+    }
+    if let Some(v) = int("role") {
+        apply_role(w, v);
+    }
+    if let Some(v) = int("race") {
+        let race = C_RACES.iter().find(|r| i64::from(r.0 .0) == v);
+        w.hero_race = race
+            .unwrap_or_else(|| panic!("hero race {v} is not a race of C"))
+            .1;
+    }
+    if let Some(v) = int("usleep") {
+        w.moveloop.usleep = v != 0;
+    }
+    if let Some(v) = int("debug_mongen") {
+        w.moveloop.debug_mongen = v != 0;
+    }
+    if let Some(v) = int("in_mklev") {
+        w.in_mklev = v != 0;
+    }
+    if int("usteed").is_some_and(|v| !apply_steed(w, v)) {
+        left.push("usteed (the steed is not in the world yet)".to_string());
+    }
+    // the form of a polymorphed hero and `flags.verbose` off have no place yet
+    if int("umonnum").is_some_and(|v| Some(v) != int("umonster")) {
+        left.push("umonnum (a polymorphed hero, M7)".to_string());
+    }
+    if int("verbose").is_some_and(|v| v != 1) {
+        left.push("verbose=0 (the engine is always verbose)".to_string());
+    }
+    left
+}
+
+/// The names of the held fields that differ; `want` is the merged line.
+pub(super) fn compare_held(got: &Fields, want: &Fields) -> Vec<String> {
+    let mut out = Vec::new();
+    for key in HELD.iter().filter(|k| **k != "props" && **k != "verbose") {
+        let Some(w) = want.get(*key).and_then(Value::as_i64) else {
+            continue;
+        };
+        let w = if *key == "usleep" {
+            i64::from(w != 0)
+        } else {
+            w
+        };
+        if key == &"umonnum" && Some(w) != want.get("umonster").and_then(Value::as_i64) {
+            continue;
+        }
+        if got.get(*key).and_then(Value::as_i64) != Some(w) {
+            out.push((*key).to_string());
+        }
+    }
+    if let (Some(g), Some(w)) = (got.get("props"), want.get("props")) {
+        out.extend(compare_props(g, w));
+    }
+    out
+}
+
+/// `props[n]` for each property whose three words differ.
+fn compare_props(got: &Value, want: &Value) -> Vec<String> {
+    let table = |v: &Value| {
+        let rows = v.as_array().cloned().unwrap_or_default();
+        let key = |r: &Value| r.get(0).and_then(Value::as_u64).unwrap_or(0);
+        rows.into_iter()
+            .map(|r| (key(&r), r))
+            .collect::<std::collections::BTreeMap<_, _>>()
+    };
+    let (g, w) = (table(got), table(want));
+    let all: std::collections::BTreeSet<u64> = g.keys().chain(w.keys()).copied().collect();
+    all.into_iter()
+        .filter(|k| g.get(k) != w.get(k))
+        .map(|k| format!("props[{k}]"))
+        .collect()
+}
+
+/// The hero's slots (`uwep`, `uquiver`, `uarm`, ...) from the `owornmask` of
+/// the pack, as C's `setworn` leaves them. A pack replaced as a whole leaves
+/// the old slots pointing at items that are gone. The properties the slots
+/// confer are not touched: the `props` of the line say them.
+pub(super) fn rebuild_worn(w: &mut SimulationWorld) {
+    use nethacked_data::WornMask as W;
+    let pid = w.player_id;
+    let pack = w.arena.items_carried_by(pid);
+    let at = |mask: W| {
+        pack.iter()
+            .copied()
+            .find(|id| w.arena.items[*id].obj.owornmask & mask.0 != 0)
+    };
+    let worn = &mut w.worn;
+    worn.uarm = at(W::W_ARM);
+    worn.uarmc = at(W::W_ARMC);
+    worn.uarmh = at(W::W_ARMH);
+    worn.uarms = at(W::W_ARMS);
+    worn.uarmg = at(W::W_ARMG);
+    worn.uarmf = at(W::W_ARMF);
+    worn.uarmu = at(W::W_ARMU);
+    worn.uleft = at(W::W_RINGL);
+    worn.uright = at(W::W_RINGR);
+    worn.uwep = at(W::W_WEP);
+    worn.uswapwep = at(W::W_SWAPWEP);
+    worn.uquiver = at(W::W_QUIVER);
+    worn.uamul = at(W::W_AMUL);
+    worn.ublindf = at(W::W_TOOL);
+    worn.twoweap &= worn.uwep.is_some() && worn.uswapwep.is_some();
+}

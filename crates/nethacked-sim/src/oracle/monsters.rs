@@ -12,6 +12,7 @@ use super::loader::{int, merge, mon_by_id, Loader};
 use super::mon_fields::{all_ints, known, SKIPPED_MON_FIELDS};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
 use super::state::{Fields, StateLine};
+use crate::mon_types::MigratingMon;
 use crate::world::SimulationWorld;
 
 /// C's species number of the record, -1 for a species of a pack.
@@ -59,16 +60,13 @@ impl Loader {
             assert!(known(key), "unknown mon field {key}");
         }
         if int(&line.fields, "offlevel") != 0 {
-            self.skip(
-                "mon",
-                "offlevel (a monster on no level is not in the world)",
-            );
-            self.off.insert(id, line.fields.clone());
+            self.migrate(id, &line.fields);
             return;
         }
         if let Some(mut whole) = self.off.remove(&id) {
             merge(&mut whole, &line.fields);
             whole.remove("offlevel");
+            self.world.migrating.retain(|m| m.actor.mon.m_id != id);
             self.spawn_mon(id, &whole);
         } else if let Some((_, f)) = self.fresh.iter_mut().find(|(i, _)| *i == id) {
             merge(f, &line.fields);
@@ -79,6 +77,30 @@ impl Loader {
         } else {
             self.spawn_mon(id, &line.fields);
         }
+    }
+
+    /// A monster on no level (`offlevel=1`): it waits in `migrating_mons` with
+    /// its pack, for the level in `mux`, `muy` (C `migrate_to_level`).
+    fn migrate(&mut self, id: u32, fields: &Fields) {
+        self.off.insert(id, fields.clone());
+        self.spawn_mon(id, fields);
+        self.mons.remove(&id);
+        let aid = self.actor(id).expect("the monster just made");
+        let mut pack = Vec::new();
+        let mut todo = self.world.arena.items_carried_by(aid);
+        while let Some(item) = todo.pop() {
+            todo.extend(self.world.arena.items_in_container(item));
+            pack.push((item, self.world.arena.items.remove(item).expect("an item")));
+        }
+        let actor = self.world.arena.destroy_actor(aid).expect("the actor");
+        if int(fields, "mux") != 0 {
+            self.skip("mon", "offlevel to a dungeon but the Dungeons of Doom");
+        }
+        let to = (
+            nethacked_types::BranchId::DungeonsOfDoom,
+            int(fields, "muy") as usize,
+        );
+        self.world.migrating.push(MigratingMon { actor, pack, to });
     }
 
     /// A monster that left `fmon`.
@@ -206,6 +228,11 @@ impl Loader {
 
     /// `minvent` replaces the pack; `mw` names the weapon by `o_id`.
     fn apply_pack(&mut self, aid: ActorId, f: &Fields, full: bool) {
+        // a line without `mw` leaves the weapon where it was (only a first line means 0)
+        let old = self.world.arena.actors[aid].mon.mw;
+        let old = old
+            .and_then(|id| self.world.arena.items.get(id))
+            .map(|i| i.obj.o_id as i64);
         if full || f.contains_key("minvent") {
             for old in self.world.arena.items_carried_by(aid) {
                 self.destroy_with_contents(old);
@@ -219,7 +246,11 @@ impl Loader {
             spawn_chain(&mut self.world, &list, &place, &mut self.skipped);
         }
         if full || f.contains_key("mw") || f.contains_key("minvent") {
-            let want = int(f, "mw");
+            let want = match (f.contains_key("mw"), full) {
+                (true, _) => int(f, "mw"),
+                (false, true) => 0,
+                (false, false) => old.unwrap_or(0),
+            };
             let items = &self.world.arena.items;
             let w = items
                 .iter()
