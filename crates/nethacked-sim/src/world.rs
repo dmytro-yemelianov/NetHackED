@@ -328,7 +328,7 @@ pub struct SimulationWorld {
     /// (hack.c:2708) and after any other command that takes time (cmd.c:3824).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kickedloc: Option<Coord>,
-    /// C `svc.context.startingpet_mid`: 0 until P1 makes the pet.
+    /// C `svc.context.startingpet_mid`: the `m_id` of the pet of the start.
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub startingpet_mid: u32,
     /// C `gi.in_mklev`: a level is being made. `birthplace()` reads it.
@@ -466,8 +466,6 @@ impl SimulationWorld {
         // The hero; her starting inventory comes from u_init_inventory below.
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
-        let player_nutrition = 900i32;
-
         let init_align = ruleset
             .role(config.role)
             .map(|r| r.initial_alignment_record)
@@ -491,7 +489,7 @@ impl SimulationWorld {
             unpaid_items: Vec::new(),
             billing: BillingState::default(),
             player_gold: 0,
-            player_nutrition,
+            player_nutrition: 900,
             player_pw: 0,
             player_max_pw: 0,
             known_spells: Vec::new(),
@@ -549,6 +547,7 @@ impl SimulationWorld {
         };
         sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         sim.fill_first_level();
+        sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();

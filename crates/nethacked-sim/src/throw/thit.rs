@@ -3,17 +3,21 @@
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{ItemKindId as K, MonsterSize, RaceId};
+use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId, RaceId};
 use nethacked_i18n::Messages;
 use nethacked_types::{ItemClass, Skill};
 
 use super::Shot;
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
+use crate::mon_types::DogFood;
 use crate::uhitm::Hmon;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_missile, is_weptool, Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
+
+/// C `STRAT_WAITMASK` (monst.h:179): `STRAT_CLOSE | STRAT_WAITFORU`.
+const STRAT_WAITMASK: u32 = 0x1000_0000 | 0x2000_0000;
 
 /// C `msize` (MZ_TINY 0 .. MZ_HUGE 4, MZ_GIGANTIC 7).
 fn msize(size: MonsterSize) -> i32 {
@@ -32,8 +36,8 @@ impl SimulationWorld {
     /// whether the object is gone. Not modelled: an engulfer's sure hit
     /// (M5); the quest leader catching the quest artifact (M7); the heavy
     /// iron ball and a boulder (M6, M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj`
-    /// on a non-weapon, M5); a potion's `potionhit` (M7); taming with food
-    /// (`tamedog`, M5-20); `passive_obj` (U-20); `cutworm` (U-08).
+    /// on a non-weapon, M5); a potion's `potionhit` (M7); `passive_obj`
+    /// (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
         &mut self,
@@ -89,10 +93,59 @@ impl SimulationWorld {
             self.arena.destroy_item(obj);
             return true;
         } else {
-            // not modelled: food that tames (`tamedog`, M5-20)
-            self.tmiss(&wobj, &defender, shot, true, events);
+            return self.thrown_treat(mon, &wobj, &defender, shot, events);
         }
         false
+    }
+
+    /// The end of `thitmonst`: food that a domestic animal, or a pet that
+    /// likes it, takes (`tamedog`), else a miss. Returns whether the object
+    /// is gone.
+    // C: dothrow.c thitmonst
+    fn thrown_treat(
+        &mut self,
+        mon: ActorId,
+        wobj: &WeaponObj,
+        defender: &ActorRecord,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let treat = self.befriend_with_obj(mon, wobj.id)
+            || (defender.tameness > 0 && self.dogfood(mon, wobj.id) <= DogFood::Accfood);
+        if !treat {
+            self.tmiss(wobj, defender, shot, true, events);
+            return false;
+        }
+        if self.tamedog(mon, Some(wobj.id), true, events) {
+            return true;
+        }
+        self.tmiss(wobj, defender, shot, false, events);
+        let m = &mut self.arena.actors[mon].mon;
+        m.msleeping = false;
+        m.mstrategy &= !STRAT_WAITMASK;
+        false
+    }
+
+    /// C `befriend_with_obj(ptr, obj)` (mondata.h:255): a banana for a monkey
+    /// or an ape; food for a domestic animal, only vegetables or a lichen for
+    /// a unicorn.
+    fn befriend_with_obj(&self, mon: ActorId, obj: ItemId) -> bool {
+        let Some(ptr) = self.mdat(mon) else {
+            return false;
+        };
+        let otyp = self.otyp(obj);
+        if matches!(
+            ptr.id,
+            Some(MonsterSpeciesId::MONKEY | MonsterSpeciesId::APE)
+        ) {
+            return otyp == Some(K::BANANA);
+        }
+        let lichen = otyp == Some(K::CORPSE)
+            && self.species_of(obj).and_then(|d| d.id) == Some(MonsterSpeciesId::LICHEN);
+        mondata::is_domestic(ptr)
+            && self.arena.items[obj].class == ItemClass::Food
+            && (ptr.glyph != 'u' || self.material(obj) == Material::Veggy || lichen)
+        // S_UNICORN
     }
 
     /// The to-hit base of a missile at `mon` before the die (dothrow.c

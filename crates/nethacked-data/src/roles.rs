@@ -211,7 +211,7 @@ pub fn race_hostile(hero: RaceId, monster_race: Option<RaceId>) -> bool {
 }
 
 /// C `flags.pettype` (`'c'`, `'d'`, `'n'`, 0: options.c): the pet the hero
-/// starts with. Nothing reads it before P1.
+/// starts with; `SimulationWorld::makedog` reads it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PetType {
     /// `'n'`: no pet. Today's behaviour.
@@ -240,7 +240,7 @@ pub struct CharacterConfig {
     pub race: RaceId,
     pub gender: Gender,
     pub alignment: Alignment,
-    /// The starting pet; nothing reads it before P1.
+    /// The starting pet (`makedog`).
     #[serde(default, skip_serializing_if = "PetType::is_none")]
     pub pettype: PetType,
 }
@@ -300,24 +300,6 @@ pub fn spawn_player_character(
         mon: Default::default(),
     };
     arena.spawn_actor(actor)
-}
-
-/// Spawns an initial companion pet (Little Dog or Kitten) adjacent to the hero.
-pub fn spawn_starting_pet(
-    rng: &mut impl rand::Rng,
-    role: RoleId,
-    hero_coord: Coord,
-    arena: &mut EntityArena,
-) -> Option<ActorId> {
-    let species = match role {
-        RoleId::Wizard | RoleId::Healer => crate::monsters::MonsterSpeciesId::KITTEN,
-        _ => crate::monsters::MonsterSpeciesId::LITTLE_DOG,
-    };
-    let pet_coord = hero_coord
-        .step(nethacked_types::Direction::East)
-        .unwrap_or(hero_coord);
-    let pet_record = crate::monsters::create_monster_record(species, pet_coord, rng);
-    Some(arena.spawn_actor(pet_record))
 }
 
 pub use crate::role_tables::{

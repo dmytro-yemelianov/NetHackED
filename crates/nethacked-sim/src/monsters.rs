@@ -281,10 +281,10 @@ impl SimulationWorld {
             return events;
         }
 
-        let (new_tameness, is_tame) =
-            nethacked_core::pet::feed_pet(pet.tameness, pet.is_tame, nutrition);
-        pet.tameness = new_tameness;
-        pet.is_tame = is_tame;
+        // C dog_eat (dogmove.c): a meal makes it tamer, up to 20
+        if pet.tameness < 20 {
+            pet.tameness += 1;
+        }
         pet.hp = (pet.hp + nutrition / 20).min(pet.max_hp);
 
         // Check for level advancement and promotion

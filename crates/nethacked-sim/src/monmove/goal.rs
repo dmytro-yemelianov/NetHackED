@@ -84,7 +84,7 @@ impl SimulationWorld {
     /// C `mon_would_consume_item(mon, item)`: it would eat `item` where it
     /// lies.
     // C: monmove.c mon_would_consume_item
-    pub fn mon_would_consume_item(&self, mon: ActorId, item: ItemId) -> bool {
+    pub fn mon_would_consume_item(&mut self, mon: ActorId, item: ItemId) -> bool {
         let corpse = self.otyp(item) == Some(K::CORPSE)
             && !self.species_of(item).is_some_and(touch_petrifies);
         if corpse && self.mdat(mon).is_some_and(corpse_eater) {
@@ -92,12 +92,19 @@ impl SimulationWorld {
         }
         let m = &self.arena.actors[mon];
         // has_edog(): not a guardian angel
-        let Some(edog) = m.mon.edog.as_ref().filter(|_| m.tameness > 0) else {
+        let Some(hungrytime) = m
+            .mon
+            .edog
+            .as_ref()
+            .filter(|_| m.tameness > 0)
+            .map(|e| e.hungrytime)
+        else {
             return false;
         };
+        // dogfood draws (P1)
         let ftyp = self.dogfood(mon, item);
         ftyp < DogFood::Manfood
-            && (ftyp < DogFood::Accfood || edog.hungrytime <= self.scheduler.turn as i64)
+            && (ftyp < DogFood::Accfood || hungrytime <= self.scheduler.turn as i64)
     }
 
     /// C `leppie_avoidance(mon)`: a leprechaun with more gold than the hero
