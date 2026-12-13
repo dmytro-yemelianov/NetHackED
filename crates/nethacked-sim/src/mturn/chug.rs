@@ -40,6 +40,8 @@ impl SimulationWorld {
         let busy = self.moveloop.occupation.is_some();
         let already_saw_mon = chug && busy && self.canspotmon(m);
         let died = chug && self.dochug(mon, events);
+        // the occupation as it is after the monster's turn
+        let busy = self.moveloop.occupation.is_some();
         if !busy || died || self.arena.actors.get(mon).is_none_or(|m| m.hp == 0) {
             return;
         }
