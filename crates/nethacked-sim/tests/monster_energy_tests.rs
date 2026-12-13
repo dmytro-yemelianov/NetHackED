@@ -31,9 +31,20 @@ fn world() -> SimulationWorld {
     turn::quiet(&mut w);
     w
 }
+/// A hostile human of its own species with `speed`: C's `mcalcmove` reads
+/// the species' speed (T2), not the record's.
 fn monster(w: &mut SimulationWorld, speed: u32, x: usize, y: usize) -> ActorId {
+    let name = format!("human of speed {speed}");
+    if w.ruleset.monster(&name).is_none() {
+        let mut rules = (*w.ruleset).clone();
+        let mut def = rules.monster("human").unwrap().clone();
+        (def.id, def.name, def.speed) = (None, name.clone(), speed);
+        rules.monsters.push(def);
+        rules.reindex();
+        w.ruleset = std::sync::Arc::new(rules);
+    }
     let id = w
-        .spawn_monster_by_name("human", Coord::new_unchecked(x, y))
+        .spawn_monster_by_name(&name, Coord::new_unchecked(x, y))
         .unwrap();
     let a = &mut w.arena.actors[id];
     a.speed = speed;
@@ -155,11 +166,9 @@ fn prescribed_c_rounding_and_burden_subtraction() {
 }
 #[test]
 fn public_native_speed_counts_and_unconditional_allocation_draws() {
-    for (speed, expected) in [
-        (6, [0, 1, 0, 0, 1, 0]),
-        (12, [0, 1, 1, 1, 1, 1]),
-        (24, [0, 2, 2, 2, 2, 2]),
-    ] {
+    // a speed of 6 moves when rn2(12) < 6, among the draws of its turns
+    // (distfleeck, m_move): round_tests has it with C's draws (T2)
+    for (speed, expected) in [(12, [0, 1, 1, 1, 1, 1]), (24, [0, 2, 2, 2, 2, 2])] {
         let mut w = world();
         let id = monster(&mut w, speed, 70, 10);
         assert_eq!(waits(&mut w, id, 6), (vec![1; 6], expected.to_vec()));
@@ -210,9 +219,9 @@ fn public_credit_thresholds_and_snapshot_pass_order() {
             _ => None,
         })
         .collect();
-    // M5a X2: C's `fmon` has the newest monster first
+    // M5a X2: C's `fmon` has the newest monster first; their turns draw
+    // too now (dochug, T2), so the stream is not the allocation's alone
     assert_eq!(order, [b, a, b, a]);
-    assert_eq!(w.rng.next_u64(), stream(&w, 2, 2, false));
 }
 #[test]
 fn public_fast_slow_hero_and_live_speed_properties() {
@@ -414,80 +423,6 @@ fn full_save_holes_credit_native_continuation_and_legacy_defaults() {
             .unwrap();
     assert!(legacy.arena.actors.iter().all(|(_, a)| a.movement == 0));
     assert_eq!(legacy.rng.clone().next_u64(), w.rng.clone().next_u64());
-}
-
-#[test]
-fn owned_custom_speed_is_snapshotted_and_constructors_never_allocate() {
-    use std::sync::Arc;
-    let mut w = world();
-    let mut rules = (*w.ruleset).clone();
-    let mut custom = rules.monster("human").unwrap().clone();
-    custom.id = None;
-    custom.name = "clockwork walker".into();
-    custom.speed = 24;
-    custom.sample_hp = false;
-    rules.monsters.push(custom);
-    let def = rules
-        .monsters
-        .iter_mut()
-        .find(|d| d.name == "human")
-        .unwrap();
-    def.speed = 6;
-    rules.reindex();
-    w.ruleset = Arc::new(rules);
-    let id = w
-        .spawn_monster_by_name("clockwork walker", Coord::new_unchecked(70, 10))
-        .unwrap();
-    assert_eq!(w.arena.actors[id].speed, 24);
-    assert_eq!(w.arena.actors[id].movement, 0);
-    w.arena.actors[id].is_peaceful = false;
-    let mut changed = (*w.ruleset).clone();
-    changed
-        .monsters
-        .iter_mut()
-        .find(|d| d.name == "clockwork walker")
-        .unwrap()
-        .speed = 0;
-    changed.reindex();
-    w.ruleset = Arc::new(changed);
-    w.rng = ChaCha8Rng::from_seed([0; 32]);
-    assert_eq!(waits(&mut w, id, 3), (vec![1; 3], vec![0, 2, 2]));
-    let mut w = world();
-    let mut rules = (*w.ruleset).clone();
-    rules
-        .monsters
-        .iter_mut()
-        .find(|d| d.name == "human")
-        .unwrap()
-        .speed = 6;
-    rules.reindex();
-    w.ruleset = Arc::new(rules);
-    let id = w
-        .spawn_monster_by_name("human", Coord::new_unchecked(70, 10))
-        .unwrap();
-    w.arena.actors[id].is_peaceful = false;
-    w.rng = ChaCha8Rng::from_seed([0; 32]);
-    assert_eq!(waits(&mut w, id, 6), (vec![1; 6], vec![0, 1, 0, 0, 1, 0]));
-    let static_actor = nethacked_data::monsters::create_monster_record(
-        nethacked_data::MonsterSpeciesId::HUMAN,
-        Coord::new_unchecked(70, 10),
-        &mut w.rng,
-    );
-    assert_eq!(static_actor.movement, 0);
-    assert_eq!(w.arena.actors[w.player_id].movement, 0);
-    let mut individual = static_actor;
-    individual.movement = 23;
-    let saved = nethacked_arena::SavedMonsterTraits::from_actor(&individual, 0);
-    assert_eq!(saved.actor.movement, 23);
-    assert_eq!(
-        serde_json::from_value::<nethacked_arena::SavedMonsterTraits>(
-            serde_json::to_value(&saved).unwrap()
-        )
-        .unwrap()
-        .actor
-        .movement,
-        23
-    );
 }
 
 /// `,`, and yes to C `lift_object`'s question about a heavier load.

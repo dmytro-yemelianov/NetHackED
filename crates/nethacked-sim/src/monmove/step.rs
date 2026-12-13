@@ -15,23 +15,26 @@ use super::goal::Aim;
 use crate::events::GameEvent;
 use crate::mon_types::{DoorTools, MAttk, MMove, MTrap, MonSquare};
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
+use crate::mturn::post::{SEEN, SPOTTED};
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 
 /// C `MTSZ` (monst.h): how many squares of its own track a monster keeps.
 const MTSZ: usize = 4;
-/// C `RLOC_MSG` (hack.h): tell of the monster that vanishes or appears.
-const RLOC_MSG: u32 = 0x02;
+/// C `RLOC_MSG` (hack.h:1393): tell of the monster that vanishes or appears.
+pub(crate) const RLOC_MSG: u32 = 0x02;
+/// C `RLOC_NOMSG` (hack.h:1394): no line, even for `STRAT_APPEARMSG`.
+pub(crate) const RLOC_NOMSG: u32 = 0x04;
 
-/// What `m_move` hands to `postmov`: the start of the step, whether the hero
-/// saw it, and the monster's tools, as they are at that point.
+/// What `m_move` hands to `postmov`: the start of the step, how the hero saw
+/// it, and the monster's tools, as they are at that point.
 #[derive(Debug, Clone, Copy)]
 struct Step {
     mon: ActorId,
     /// `omx`, `omy`.
     from: Coord,
-    /// `seenflgs`, not 0.
-    seen: bool,
+    /// C `seenflgs`: [`SEEN`] and [`SPOTTED`].
+    seenflgs: u8,
     can: DoorTools,
 }
 
@@ -44,7 +47,9 @@ impl SimulationWorld {
             return stays;
         }
         let m = &self.arena.actors[mon];
-        let (from, seen) = (m.coord, self.canspotmon(m)); // canseemon is a part of it
+        let from = m.coord;
+        let seenflgs = (if self.canseemon(m) { SEEN } else { 0 })
+            | (if self.canspotmon(m) { SPOTTED } else { 0 });
         self.set_apparxy(mon);
         // mintrap() may have changed its type
         let rules = Arc::clone(&self.ruleset);
@@ -56,7 +61,7 @@ impl SimulationWorld {
         let mut step = Step {
             mon,
             from,
-            seen,
+            seenflgs,
             can: DoorTools {
                 tunnel: tunnels(ptr) && self.current_branch != BranchId::RogueLevel,
                 unlock: (open && self.monhaskey(mon, true)) || m.iswiz || is_rider(ptr),
@@ -88,7 +93,7 @@ impl SimulationWorld {
     /// The call of `postmov`.
     // C: monmove.c m_move
     fn after_step(&mut self, step: Step, mmoved: MMove, events: &mut Vec<GameEvent>) -> MMove {
-        self.postmov(step.mon, step.from, mmoved, step.seen, step.can, events)
+        self.postmov(step.mon, step.from, mmoved, step.seenflgs, step.can, events)
     }
 
     /// The start of `m_move`: it is caught in a trap, eats, or stays in its

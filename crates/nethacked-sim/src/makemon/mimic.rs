@@ -97,7 +97,7 @@ impl SimulationWorld {
     /// level whose script has the flag `mazelevel`, but not Sokoban. The
     /// engine's levels of the Dungeons of Doom and of the Mines are none.
     // C: makemon.c set_mimic_sym
-    fn is_maze_lev(&self) -> bool {
+    pub(crate) fn is_maze_lev(&self) -> bool {
         use BranchId::{DungeonsOfDoom, GnomishMines, Sokoban};
         !matches!(self.current_branch, DungeonsOfDoom | GnomishMines | Sokoban)
     }

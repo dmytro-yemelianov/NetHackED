@@ -254,7 +254,7 @@ impl SimulationWorld {
 
     /// Whether `obj` is a weapon or a tool used with `skill`: C `is_pick`
     /// and `is_axe` (obj.h).
-    pub(super) fn is_tool_of(&self, obj: ItemId, skill: Skill) -> bool {
+    pub(crate) fn is_tool_of(&self, obj: ItemId, skill: Skill) -> bool {
         self.weapon_obj(obj)
             .is_some_and(|o| crate::weapon::weapon_or_tool_of(&o, skill))
     }

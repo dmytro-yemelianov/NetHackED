@@ -81,7 +81,7 @@ impl SimulationWorld {
 
     /// C `noattacks`: every attack is passive or an explosion at death.
     // C: mondata.c noattacks
-    fn noattacks(&self, m: &ActorRecord) -> bool {
+    pub(crate) fn noattacks(&self, m: &ActorRecord) -> bool {
         self.ruleset.monster_for_actor(m).is_some_and(|def| {
             def.attacks
                 .iter()

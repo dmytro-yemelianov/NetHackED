@@ -49,10 +49,14 @@ pub use choice::ClassPick;
 
 /// C `STRAT_APPEARMSG` (monst.h:172): its arrival is told once.
 const STRAT_APPEARMSG: u32 = 0x8000_0000;
+/// C `STRAT_ARRIVE` (monst.h:176): it has just come to the level.
+pub(crate) const STRAT_ARRIVE: u32 = 0x4000_0000;
 /// C `STRAT_WAITFORU` (monst.h:177).
 pub(crate) const STRAT_WAITFORU: u32 = 0x2000_0000;
 /// C `STRAT_CLOSE` (monst.h:178).
-const STRAT_CLOSE: u32 = 0x1000_0000;
+pub(crate) const STRAT_CLOSE: u32 = 0x1000_0000;
+/// C `STRAT_WAITMASK` (monst.h:179): it waits for the hero.
+pub(crate) const STRAT_WAITMASK: u32 = STRAT_CLOSE | STRAT_WAITFORU;
 
 /// What C `makemon` keeps in its locals while it makes one monster.
 #[derive(Debug, Clone, Copy)]

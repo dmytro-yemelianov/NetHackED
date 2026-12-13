@@ -778,7 +778,8 @@ fn canonical_and_custom_display_renames_keep_owned_effects_and_witnesses() {
                 .1;
             assert_eq!(
                 (created.name.as_str(), created.hp, created.max_hp),
-                ("Owned candidate", 71, 83)
+                // 71, and a point of mon_regen on turn 0 (T2)
+                ("Owned candidate", 72, 83)
             );
         }
     }

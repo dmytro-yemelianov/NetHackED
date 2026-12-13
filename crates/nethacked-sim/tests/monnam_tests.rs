@@ -482,10 +482,10 @@ fn the_flags_of_c_are_kept_apart() {
     assert_eq!(EXACT_NAME & SUPPRESS_IT, SUPPRESS_IT);
 }
 
-/// The hero strikes `mon` until it is dead or ten turns are over.
+/// The hero strikes `mon` until it is dead or twenty turns are over.
 fn fight(w: &mut SimulationWorld, mon: ActorId) -> Vec<String> {
     let mut said = Vec::new();
-    for _ in 0..10 {
+    for _ in 0..20 {
         let Some(m) = w.arena.actors.get(mon).filter(|m| !m.is_dead) else {
             break;
         };

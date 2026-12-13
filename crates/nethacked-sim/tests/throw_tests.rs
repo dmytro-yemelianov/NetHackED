@@ -449,13 +449,9 @@ fn throw_up_falls_on_head() {
     assert_eq!(w.arena.actors[w.player_id].hp, 4999);
 }
 
-/// The trace's draws without `mcalcmove`: the engine's golem never moves.
+/// The trace's draws: the golem's `mcalcmove` is the engine's too (T2).
 fn engine_draws(t: &Trace) -> Vec<oracle::Draw> {
-    let site = |d: &oracle::Draw| d.site.split(' ').next().unwrap_or("").to_string();
     oracle::draws(t)
-        .into_iter()
-        .filter(|d| site(d) != "mcalcmove")
-        .collect()
 }
 
 /// A straw golem east of the hero, with its own AC and 20 HP.

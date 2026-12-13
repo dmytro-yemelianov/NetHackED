@@ -192,10 +192,13 @@ fn test_elbereth_exemptions_and_repulsion() {
     ));
     sim.arena.actors[goblin_id].movement = 12;
     let events = sim.step_player_action(ActionAst::Wait);
+    // C distfleeck: a scared monster flees and does not strike (T2)
+    assert!(sim.arena.actors[goblin_id].is_fleeing, "{events:?}");
     assert!(
-        events.iter().any(|e| matches!(
+        !events.iter().any(|e| matches!(
             e,
-            GameEvent::LogMessage { text } if text.contains("repelled by the sacred ward of Elbereth")
+            GameEvent::AttackLanded { attacker, .. } | GameEvent::AttackMissed { attacker, .. }
+            if *attacker == goblin_id
         )),
         "Goblin must be repelled by Elbereth"
     );
@@ -215,10 +218,7 @@ fn test_elbereth_exemptions_and_repulsion() {
 
     let shk_events = sim.step_player_action(ActionAst::Wait);
     assert!(
-        !shk_events.iter().any(|e| matches!(
-            e,
-            GameEvent::LogMessage { text } if text.contains("repelled by the sacred ward of Elbereth")
-        )),
+        !sim.arena.actors[shk_id].is_fleeing,
         "Shopkeeper must be exempt from Elbereth"
     );
     assert!(

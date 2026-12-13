@@ -11,13 +11,12 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `mattacku(mon)` (mhitu.c:483): `mon` attacks the hero. True when the
-    /// attacker is gone. Stub (M5b): today's attack code.
+    /// attacker is gone. Stub (M5b): today's attack code
+    /// (`monster_turn.rs`), next to where it takes the hero to be.
     // C: mhitu.c mattacku
     pub fn mattacku(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         self.entered_stub("mattacku");
-        let (round, gone) = self.resolve_monster_attacks(mon, self.player_id);
-        events.extend(round);
-        gone
+        self.todays_attack_on_hero(mon, events)
     }
 
     /// C `mattackm(attacker, defender)` (mhitm.c): one monster attacks

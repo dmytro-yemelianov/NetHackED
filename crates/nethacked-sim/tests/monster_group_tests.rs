@@ -491,12 +491,14 @@ fn verify(w: &SimulationWorld, t: &Trace, existing: &[ActorId]) {
             .len(),
         t.actors.len()
     );
+    // mon_regen of the zap's turn: a point on a multiple of 20 (T2)
+    let regen = u32::from((w.scheduler.turn - 1) % 20 == 0);
     for (_, a) in actual {
         let expected = t.actors.iter().find(|x| x.coord == a.coord).unwrap();
         assert_eq!(
             (a.hp, a.max_hp, a.level, a.sex, a.is_peaceful, a.malign),
             (
-                expected.hp,
+                (expected.hp + regen).min(expected.max_hp),
                 expected.max_hp,
                 expected.level,
                 Some(expected.sex),

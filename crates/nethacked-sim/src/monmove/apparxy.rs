@@ -83,7 +83,7 @@ impl SimulationWorld {
 
 /// C `isok(x, y)`: a square of the map; column 0 is none.
 // C: cmd.c isok
-pub(super) fn isok(x: i32, y: i32) -> Option<Coord> {
+pub(crate) fn isok(x: i32, y: i32) -> Option<Coord> {
     (x >= 1 && y >= 0)
         .then(|| Coord::new(x as usize, y as usize))
         .flatten()

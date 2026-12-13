@@ -41,7 +41,7 @@ pub mod monsters;
 pub mod moveloop;
 pub mod mtrap;
 mod mtravel;
-mod mturn;
+pub mod mturn;
 mod muse;
 mod naming;
 mod o_init;
