@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# reads: crates/
 """Tests for scripts/plan/engine_map.py, on the tree it is run in and on a small fixture tree."""
 import contextlib
 import io
