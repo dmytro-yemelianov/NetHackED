@@ -424,7 +424,11 @@ pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
         match k {
             "trap" => ["ttyp", "seen"].iter().all(|f| of(g, f) == of(m, f)),
             _ => {
-                let held = |v: &Value| of(v, "type").as_i64().map_or(1, |t| if t > 4 { 1 } else { t });
+                let held = |v: &Value| {
+                    of(v, "type")
+                        .as_i64()
+                        .map_or(1, |t| if t > 4 { 1 } else { t })
+                };
                 of(g, "text") == of(m, "text") && held(g) == held(m)
             }
         }

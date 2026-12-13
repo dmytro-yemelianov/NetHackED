@@ -83,7 +83,8 @@ fn mon_diff_finds_a_planted_difference_in_each_field() {
                 }
                 let mut line = m.clone();
                 let planted = match v {
-                    serde_json::Value::Number(n) => (n.as_i64().unwrap() + 1).into(),
+                    // C's -1 is no value for mcorpsenm: plant a species
+                    serde_json::Value::Number(n) => (n.as_i64().unwrap().max(0) + 1).into(),
                     serde_json::Value::Array(a) if key == "minvent" => {
                         let mut a = a.clone();
                         a.push(serde_json::json!({"o_id": 9999, "otyp": 36, "quan": 1}));
@@ -674,7 +675,103 @@ fn sleeping_gas_and_polymorph_traps_are_placed() {
     use nethacked_types::{Coord, TrapType};
     for (ttyp, kind) in [(8, TrapType::SleepingGas), (22, TrapType::Polymorph)] {
         let w = world_with_sq(&format!(r#"trap={{"ttyp":{ttyp},"seen":0}}"#));
-        let t = w.level.traps.get(&Coord::new_unchecked(5, 5)).expect("the trap is placed");
+        let t = w
+            .level
+            .traps
+            .get(&Coord::new_unchecked(5, 5))
+            .expect("the trap is placed");
         assert_eq!(t.trap_type, kind);
     }
+}
+
+// A monster's sex and a missing corpse species.
+
+#[test]
+fn female_zero_is_male_and_a_later_line_changes_the_sex() {
+    use nethacked_arena::ActorSex;
+    let t = oracle::load("pet-dog");
+    let w = world_from_trace(&t);
+    let mut checked = 0;
+    for m in first_mons(&t) {
+        let a = (w.arena.actors.iter())
+            .find(|(_, a)| a.mon.m_id == m.m_id)
+            .expect("the monster")
+            .1;
+        let female = m.fields.get("female").and_then(|v| v.as_i64()).unwrap_or(0) != 0;
+        match a.sex {
+            None => {} // a neuter species
+            Some(sex) => {
+                assert_eq!(sex == ActorSex::Female, female, "monster {}", m.m_id);
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 0, "a monster with a sex");
+}
+
+#[test]
+fn a_corpse_species_of_minus_one_is_no_value() {
+    let t = oracle::load("pet-dog");
+    let w = world_from_trace(&t);
+    let mut seen = 0;
+    for m in first_mons(&t) {
+        if m.fields.get("mcorpsenm").and_then(|v| v.as_i64()) == Some(-1) {
+            let a = (w.arena.actors.iter())
+                .find(|(_, a)| a.mon.m_id == m.m_id)
+                .expect("the monster")
+                .1;
+            assert_eq!(a.mon.mcorpsenm, None);
+            assert!(mon_diff(&w, &m).is_empty());
+            seen += 1;
+        }
+    }
+    assert!(seen > 0, "a monster with mcorpsenm -1");
+}
+
+#[test]
+fn a_later_female_line_changes_the_sex_both_ways() {
+    use nethacked_arena::ActorSex;
+    let t = oracle::load("pet-dog");
+    let mut l = oracle::Loader::new(&t);
+    for e in t
+        .events
+        .iter()
+        .skip_while(|e| !matches!(e, TraceEvent::State { tag, .. } if tag == "level"))
+    {
+        if l.apply_event(e).is_none() {
+            break;
+        }
+    }
+    let (id, aid) = first_mons(&t)
+        .iter()
+        .find_map(|m| {
+            l.actor(m.m_id)
+                .filter(|a| l.world.arena.actors[*a].sex.is_some())
+                .map(|a| (m.m_id, a))
+        })
+        .expect("a monster with a sex");
+    for (text, want) in [("female=1", ActorSex::Female), ("female=0", ActorSex::Male)] {
+        l.apply_event(&line(&format!("mon {id} {text}")));
+        assert_eq!(l.world.arena.actors[aid].sex, Some(want), "{text}");
+    }
+}
+
+#[test]
+fn a_dead_monster_leaves_its_square_until_it_is_gone() {
+    let t = oracle::load("pet-dog");
+    let mut l = oracle::Loader::new(&t);
+    for e in t.events.iter().skip_while(|e| !matches!(e, TraceEvent::State { tag, .. } if tag == "level")) {
+        if l.apply_event(e).is_none() {
+            break;
+        }
+    }
+    let m = first_mons(&t).into_iter().find(|m| l.actor(m.m_id).is_some()).expect("a monster");
+    let aid = l.actor(m.m_id).unwrap();
+    let at = l.world.arena.actors[aid].coord;
+    assert!(l.world.actor_at(at).is_some());
+    l.apply_event(&line(&format!("mon {} mhp=0 mstate=2", m.m_id)));
+    assert!(l.world.arena.actors[aid].is_dead);
+    assert!(l.world.actor_at(at).is_none(), "a dead monster does not block its square");
+    l.apply_event(&line(&format!("mon {} mhp=5", m.m_id)));
+    assert!(!l.world.arena.actors[aid].is_dead);
 }
