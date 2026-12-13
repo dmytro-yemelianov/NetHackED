@@ -61,9 +61,12 @@ fn kinds(w: &mut SimulationWorld, species: M, n: usize) -> BTreeMap<K, usize> {
 
 /// Each kind is brought by this many in a hundred, give or take six.
 fn shares(species: M, per_cent: &[(K, usize)]) {
+    shares_for(&mut hero(), species, per_cent);
+}
+
+fn shares_for(w: &mut SimulationWorld, species: M, per_cent: &[(K, usize)]) {
     const N: usize = 1000;
-    let mut w = hero();
-    let found = kinds(&mut w, species, N);
+    let found = kinds(w, species, N);
     for (kind, share) in per_cent {
         let count = found.get(kind).copied().unwrap_or(0);
         let got = count * 100 / N;
@@ -304,6 +307,20 @@ fn shopkeepers_and_priests_have_the_things_of_their_trade() {
             (K::GOLD_PIECE, 100),
         ],
     );
+}
+
+// C: makemon.c quest_mon_represents_role, makemon.c:264-269, 721-731
+#[test]
+fn the_leader_of_a_monk_and_of_a_priest_is_dressed_as_one() {
+    let robe = |role: &str, species, robes, maces| {
+        let mut w = hero();
+        w.role_name = role.into();
+        shares_for(&mut w, species, &[(K::ROBE, robes), (K::MACE, maces)]);
+    };
+    robe("Monk", M::GRAND_MASTER, 91, 0);
+    robe("Valkyrie", M::GRAND_MASTER, 0, 0);
+    robe("Priest", M::ARCH_PRIEST, 86, 100);
+    robe("Monk", M::ARCH_PRIEST, 91, 0); // any leader will do
 }
 
 // C: makemon.c m_initinv, makemon.c:743-784, 797-801
