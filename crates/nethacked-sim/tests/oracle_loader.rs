@@ -173,12 +173,7 @@ fn nonzero_returns(trace: &str, function: &str) -> usize {
 #[test]
 fn mpickstuff_replays_over_items_meat_corpse() {
     let r = report("mpickstuff", "items-meat-corpse");
-    assert_eq!(
-        r.calls - r.agreed,
-        nonzero_returns("items-meat-corpse", "mpickstuff"),
-        "{}",
-        r.summary()
-    );
+    assert!(r.differed.is_empty(), "{}", r.summary());
 }
 
 #[test]

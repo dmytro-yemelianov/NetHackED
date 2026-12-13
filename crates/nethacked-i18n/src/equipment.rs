@@ -138,7 +138,7 @@ impl Messages {
 }
 
 /// C `dungeon.c surface` names after "на" (accusative, "onto").
-fn surface_onto_uk(surface: &str) -> &'static str {
+pub(crate) fn surface_onto_uk(surface: &str) -> &'static str {
     match surface {
         "water" => "воду",
         "ice" => "лід",

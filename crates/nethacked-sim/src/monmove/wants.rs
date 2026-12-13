@@ -32,13 +32,6 @@ impl SimulationWorld {
         self.ruleset.monsters.get(self.corpsenm(item)?)
     }
 
-    /// C `mwelded(obj)`: a monster's weapon that it cannot put away.
-    // C: wield.c mwelded
-    pub(crate) fn mwelded(&self, obj: ItemId) -> bool {
-        let worn = self.arena.items.get(obj).map_or(0, |o| o.obj.owornmask);
-        WornMask(worn).intersects(WornMask::W_WEP) && self.will_weld(obj)
-    }
-
     /// C `mcould_eat_tin(mon)`: it has something to open a tin with.
     // C: muse.c mcould_eat_tin
     fn mcould_eat_tin(&self, mon: ActorId) -> bool {
@@ -47,7 +40,7 @@ impl SimulationWorld {
             return false;
         }
         let mwep = self.arena.actors[mon].mon.mw;
-        let welded = mwep.filter(|w| self.mwelded(*w));
+        let welded = mwep.filter(|w| self.mwelded(Some(*w)));
         self.minvent(mon)
             .into_iter()
             .filter(|id| welded.is_none_or(|w| *id == w))

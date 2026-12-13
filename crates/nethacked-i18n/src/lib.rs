@@ -16,6 +16,7 @@ mod identifying;
 mod invent;
 mod monmove;
 pub mod monnam;
+mod monster_lines;
 pub mod naming;
 pub use naming::NameWhat;
 pub mod objnam;
@@ -33,6 +34,9 @@ pub use equipment::Fixture;
 pub use gait::Gait;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::{
+    ArtiLight, Fading, MealGift, MealSound, MonGender, MonHand, Shines, Welded,
+};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;

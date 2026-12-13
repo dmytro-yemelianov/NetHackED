@@ -95,7 +95,7 @@ impl SimulationWorld {
             return false;
         }
         let mw_tmp = self.arena.actors[mon].mon.mw;
-        if mw_tmp.is_some_and(|w| self.mwelded(w)) {
+        if self.mwelded(mw_tmp) {
             return false;
         }
         let wields = |skill| mw_tmp.is_some_and(|w| self.is_tool_of(w, skill));
