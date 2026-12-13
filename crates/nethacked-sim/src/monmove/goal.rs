@@ -103,7 +103,7 @@ impl SimulationWorld {
     /// C `leppie_avoidance(mon)`: a leprechaun with more gold than the hero
     /// keeps away from her.
     // C: monmove.c leppie_avoidance
-    pub(super) fn leppie_avoidance(&self, mon: ActorId) -> bool {
+    pub fn leppie_avoidance(&self, mon: ActorId) -> bool {
         self.mdat(mon).and_then(|d| d.id) == Some(M::LEPRECHAUN)
             && (self.m_carrying(mon, K::GOLD_PIECE))
                 .is_some_and(|gold| self.arena.items[gold].quantity > self.player_gold)
@@ -113,11 +113,7 @@ impl SimulationWorld {
     /// that fights from afar keeps its distance; the range is for a weapon
     /// that comes back.
     // C: monmove.c m_balks_at_approaching
-    pub(super) fn m_balks_at_approaching(
-        &mut self,
-        oldappr: i32,
-        mon: ActorId,
-    ) -> (i32, (i64, i64)) {
+    pub fn m_balks_at_approaching(&mut self, oldappr: i32, mon: ActorId) -> (i32, (i64, i64)) {
         let edist = dist2(self.arena.actors[mon].coord, self.mux(mon));
         // peaceful, far away, or cannot see the hero
         if self.arena.actors[mon].is_peaceful || edist >= 5 * 5 || !self.m_canseeu(mon) {
@@ -148,7 +144,7 @@ impl SimulationWorld {
     /// C `m_search_items(mon, &ggx, &ggy, &mmoved, &appr)`: the nearest
     /// object it wants becomes the goal. True when that lies under it.
     // C: monmove.c m_search_items
-    pub(super) fn m_search_items(&mut self, mon: ActorId, aim: &mut Aim) -> bool {
+    pub fn m_search_items(&mut self, mon: ActorId, aim: &mut Aim) -> bool {
         let om = self.arena.actors[mon].coord;
         let m = &self.arena.actors[mon];
         let (peaceful, isshk) = (m.is_peaceful, m.mon.isshk);
