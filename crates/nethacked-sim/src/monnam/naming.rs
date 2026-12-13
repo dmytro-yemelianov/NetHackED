@@ -126,8 +126,10 @@ impl SimulationWorld {
             return Some(Messages::is_already_called(who, it, loc));
         }
         let juiblex = def.is_some_and(|def| def.id == Some(MonsterSpeciesId::JUIBLEX));
-        let jubilex = juiblex && after("Juiblex").is_some() && name.eq_ignore_ascii_case("Jubilex");
-        jubilex.then(|| Messages::dislikes_being_called(who, name, loc))
+        // typed: the player's misspelling, C `!strcmpi(usrbuf, "Jubilex")`
+        let misspelt = name.eq_ignore_ascii_case("Jubilex");
+        (juiblex && misspelt && after("Juiblex").is_some())
+            .then(|| Messages::dislikes_being_called(who, name, loc))
     }
 
     /// C `beautiful()`: how the hero looks, by her charisma.
