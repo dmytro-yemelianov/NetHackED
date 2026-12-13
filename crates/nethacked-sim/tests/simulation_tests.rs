@@ -2629,6 +2629,7 @@ fn test_bones_file_generation_and_ghost_encounter() {
         .expect("Ghost should occupy death location");
     let ghost = sim2.arena.actors.get(ghost_id).unwrap();
     assert_eq!(ghost.name, "ghost of Conan");
+    assert_eq!(ghost.mon.mgivenname.as_deref(), Some("Conan"));
     assert_eq!(ghost.hp, 45);
 
     // Items scattered on floor keep their bones BUC

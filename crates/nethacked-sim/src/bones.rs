@@ -96,9 +96,11 @@ impl SimulationWorld {
         let flags = MmFlags::NONAME | MmFlags::ADJACENTOK;
         let ghost = self.makemon(Some(species), Some(bones.death_coord), flags, events);
         self.in_mklev = in_mklev;
-        let Some(ghost) = ghost.map(|id| &mut self.arena.actors[id]) else {
+        let Some(ghost) = ghost else {
             return;
         };
+        self.christen_monst(ghost, &bones.hero_name);
+        let ghost = &mut self.arena.actors[ghost];
         ghost.name = format!("ghost of {}", bones.hero_name);
         ghost.level = bones.hero_level.max(1);
         ghost.max_hp = nethacked_core::create_ghost_hp(bones.max_hp);
