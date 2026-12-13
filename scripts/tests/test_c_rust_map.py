@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# reads: crates/
 """scripts/plan/c_rust_map.toml: every engine name a template targets exists in the code.
 
 Each identifier of each `rust` template (and each enum's `rust_type`) is looked up with

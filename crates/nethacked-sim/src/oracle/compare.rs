@@ -155,6 +155,7 @@ struct Changes {
     sqs: BTreeSet<(usize, usize)>,
     hero: bool,
     vitals: BTreeSet<i64>,
+    orphans: Vec<String>,
 }
 
 enum Owner {
@@ -185,21 +186,39 @@ fn note(ch: &mut Changes, o: Option<Owner>) {
     }
 }
 
+/// The items Rust changed. An item is matched by its C id; one that has none
+/// (`o_id` 0) is matched by its whole record. An item that is in no place
+/// (Limbo) and is not in the expected world is named in `orphans`, and
+/// the owner it had in the expected world is compared.
 fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes) {
-    let by_id = |w: &SimulationWorld| -> HashMap<u32, ItemRecord> {
-        let all = w.arena.items.iter().filter(|(_, i)| i.obj.o_id != 0);
-        all.map(|(_, i)| (i.obj.o_id, i.clone())).collect()
+    let items = |w: &SimulationWorld| -> Vec<ItemRecord> {
+        w.arena.items.iter().map(|(_, i)| i.clone()).collect()
     };
-    let (g, e) = (by_id(got), by_id(exp));
-    for (id, item) in &g {
-        if e.get(id) != Some(item) {
+    let (g, e) = (items(got), items(exp));
+    let same = |a: &ItemRecord, b: &ItemRecord| {
+        if a.obj.o_id != 0 {
+            a.obj.o_id == b.obj.o_id
+        } else {
+            a == b
+        }
+    };
+    for item in &g {
+        let twin = e.iter().find(|x| same(item, x));
+        if twin != Some(item) {
             note(ch, owner(got, item));
+            if let Some(t) = twin {
+                note(ch, owner(exp, t));
+            }
+            if twin.is_none() && owner(got, item).is_none() {
+                ch.orphans.push(format!(
+                    "item o_id {} ({:?}) is in no place",
+                    item.obj.o_id, item.location
+                ));
+            }
         }
     }
-    for (id, item) in &e {
-        if !g.contains_key(id) {
-            note(ch, owner(exp, item));
-        }
+    for item in e.iter().filter(|x| !g.iter().any(|y| same(y, x))) {
+        note(ch, owner(exp, item));
     }
 }
 
@@ -322,6 +341,7 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
             out.push(diff(kind, format!("sq {x},{y} {n}")));
         }
     }
+    out.extend(ch.orphans.iter().map(|t| diff(DiffKind::Object, t.clone())));
     if ch.hero && !l.hero.is_empty() {
         for n in compare_hero(&hero_fields(got), &l.hero) {
             out.push(diff(DiffKind::Hero, format!("hero {n}")));

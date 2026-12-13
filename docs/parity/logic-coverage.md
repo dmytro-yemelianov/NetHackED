@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 442 | 230 |
+| all | 5099 | 1661 | 445 | 232 |
 
 ## By area
 
@@ -17,10 +17,10 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 57 | 23 |
 | hero | 229 | 90 | 27 | 16 |
-| interface | 1620 | 233 | 39 | 22 |
+| interface | 1620 | 233 | 41 | 24 |
 | items | 1303 | 541 | 209 | 116 |
 | levelgen | 586 | 122 | 6 | 3 |
-| monsters | 462 | 184 | 50 | 18 |
+| monsters | 462 | 184 | 51 | 18 |
 | world | 648 | 322 | 54 | 32 |
 
 ## By file
@@ -47,7 +47,7 @@ Referenced is not the same as ported exactly.
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 8 | 5 |
-| do_name.c | interface | 55 | 12 | 7 | 1 |
+| do_name.c | interface | 55 | 12 | 9 | 3 |
 | do_wear.c | items | 79 | 42 | 35 | 15 |
 | dog.c | monsters | 21 | 9 | 2 | 0 |
 | dogmove.c | monsters | 20 | 9 | 2 | 1 |
@@ -87,7 +87,7 @@ Referenced is not the same as ported exactly.
 | mkobj.c | items | 99 | 23 | 12 | 8 |
 | mkroom.c | levelgen | 30 | 12 | 0 | 0 |
 | mon.c | monsters | 129 | 47 | 17 | 6 |
-| mondata.c | monsters | 59 | 3 | 0 | 0 |
+| mondata.c | monsters | 59 | 3 | 1 | 0 |
 | monmove.c | monsters | 52 | 21 | 8 | 2 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
