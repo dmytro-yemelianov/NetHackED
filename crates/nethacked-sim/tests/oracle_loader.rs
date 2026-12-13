@@ -758,18 +758,28 @@ fn a_later_female_line_changes_the_sex_both_ways() {
 fn a_dead_monster_leaves_its_square_until_it_is_gone() {
     let t = oracle::load("pet-dog");
     let mut l = oracle::Loader::new(&t);
-    for e in t.events.iter().skip_while(|e| !matches!(e, TraceEvent::State { tag, .. } if tag == "level")) {
+    for e in t
+        .events
+        .iter()
+        .skip_while(|e| !matches!(e, TraceEvent::State { tag, .. } if tag == "level"))
+    {
         if l.apply_event(e).is_none() {
             break;
         }
     }
-    let m = first_mons(&t).into_iter().find(|m| l.actor(m.m_id).is_some()).expect("a monster");
+    let m = first_mons(&t)
+        .into_iter()
+        .find(|m| l.actor(m.m_id).is_some())
+        .expect("a monster");
     let aid = l.actor(m.m_id).unwrap();
     let at = l.world.arena.actors[aid].coord;
     assert!(l.world.actor_at(at).is_some());
     l.apply_event(&line(&format!("mon {} mhp=0 mstate=2", m.m_id)));
     assert!(l.world.arena.actors[aid].is_dead);
-    assert!(l.world.actor_at(at).is_none(), "a dead monster does not block its square");
+    assert!(
+        l.world.actor_at(at).is_none(),
+        "a dead monster does not block its square"
+    );
     l.apply_event(&line(&format!("mon {} mhp=5", m.m_id)));
     assert!(!l.world.arena.actors[aid].is_dead);
 }
