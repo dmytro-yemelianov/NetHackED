@@ -86,7 +86,9 @@ fn words_follow_the_text_flags() {
 #[test]
 fn the_text_of_a_definition_survives_json() {
     let jackal = def(Pm::JACKAL);
-    let again: MonsterDef = serde_json::from_value(serde_json::to_value(&jackal).unwrap()).unwrap();
+    let mut again: MonsterDef =
+        serde_json::from_value(serde_json::to_value(&jackal).unwrap()).unwrap();
+    again.sync_flag_words(); // the words are not serialized
     assert_eq!(again, jackal);
     // an old definition has none of the new fields
     let mut old = serde_json::to_value(&jackal).unwrap();
@@ -191,4 +193,19 @@ fn a_pet_that_ate_a_mimic_has_c_shapes() {
     );
     assert_eq!(QM[7], (Pet::Class('d'), Shape::Furniture(cmap::S_sink)));
     assert_eq!(QM[8], (Pet::Any, Shape::Object(K::TRIPE_RATION)));
+}
+
+#[test]
+fn flag_words_are_compared() {
+    // GR4-4: FlagWord's equality used to be `true` always
+    let jackal = def(Pm::JACKAL);
+    let titan = def(Pm::TITAN);
+    assert_ne!(jackal.flags1, titan.flags1);
+    let mut stale: MonsterDef =
+        serde_json::from_value(serde_json::to_value(&jackal).unwrap()).unwrap();
+    // the words are not serialized: until they are derived again, the copy answers wrongly
+    assert_ne!(stale, jackal);
+    assert!(mondata::nohands(&jackal) && !mondata::nohands(&stale));
+    stale.sync_flag_words();
+    assert_eq!(stale, jackal);
 }

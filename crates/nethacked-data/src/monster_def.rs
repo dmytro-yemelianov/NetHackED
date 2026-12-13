@@ -11,16 +11,11 @@ use crate::monsters::{
 };
 use crate::roles::RaceId;
 
-/// One of C's `mflags1..3` words: derived from the text flags, so never stored, never compared and
-/// not part of a definition's hash (`MonsterDef::sync_flag_words` is the one place that sets it).
-#[derive(Debug, Clone, Copy, Default)]
+/// One of C's `mflags1..3` words: derived from the text flags, so never stored and not part of a
+/// definition's hash (`MonsterDef::sync_flag_words` is the one place that sets it). Two words are
+/// equal when their bits are: a definition whose words went stale is not equal to a fresh one.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct FlagWord(pub u32);
-
-impl PartialEq for FlagWord {
-    fn eq(&self, _: &Self) -> bool {
-        true
-    }
-}
 
 impl std::ops::BitAnd<u32> for FlagWord {
     type Output = u32;
