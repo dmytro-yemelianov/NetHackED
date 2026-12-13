@@ -12,8 +12,8 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | T23–T25 | tools | Sonnet | done | 23994964 | `check-lane.sh`, the tools follow the milestone, `web-smoke.sh` |
 | X0 → X1 → X2 | sim | Sonnet | done | 8545b214 | batch Seams |
 | O5 | oracle | Sonnet | done | 0d3d2a9f | batch Oracle |
-| X3 | oracle | Sonnet | running | 0d3d2a9f | batch Loader; a fix for the hero's properties is on its way |
-| O6 | oracle | Sonnet | todo |  | beside wave 1, after X3 |
+| X3 | oracle | Sonnet | done | 817bd4b7 | the loader and replay of monster traces |
+| O6 | oracle | Sonnet | running | 817bd4b7 | beside wave 1 |
 | Gate 0 |  |  | todo |  |  |
 | S1 → N1 | sight | Opus | running |  | batch Sight, 1,876 C lines |
 | W1 → W2 | walk | Opus | running |  | batch Walk, 2,091 |

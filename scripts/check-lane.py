@@ -189,10 +189,17 @@ def page_tests_runnable():
     return True, ""
 
 
+def reads_crates(cmd):
+    """Does a script test of this step look at the engine's own source? It says so in a line of its own."""
+    return any("# reads: crates/\n" in (ROOT / t).read_text()
+               for t in re.findall(r"scripts/tests/test_\w+\.py", cmd) if (ROOT / t).is_file())
+
+
 def build_plan(files, ws, trunk_steps):
     aff, why, all_reason = plan_packages(ws, files)
     everything = len(aff) == len(ws)
     scripts_changed = any(f.startswith("scripts/") for f in files)
+    crates_changed = any(f.startswith("crates/") for f in files)
     web_changed = any(f.startswith("web/") for f in files)
     plan = []
     for s in trunk_steps:
@@ -213,10 +220,12 @@ def build_plan(files, ws, trunk_steps):
             else:
                 item.update(action="skip", why=f"{', '.join(sorted(named))} not affected")
         elif re.search(r"scripts/tests/test_\w+\.py", cmd):
-            if not scripts_changed:
-                item.update(action="skip", why="scripts/ did not change")
-            else:
+            if scripts_changed:
                 item["why"] = "scripts/ changed"
+            elif crates_changed and reads_crates(cmd):
+                item["why"] = "it reads the source of the crates, and crates/ changed"
+            else:
+                item.update(action="skip", why="scripts/ did not change")
         plan.append(item)
     if web_changed:
         ok, reason = page_tests_runnable()

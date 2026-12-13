@@ -59,6 +59,12 @@ class StubsTests(unittest.TestCase):
         done = CODE.replace('        self.entered_stub("couldsee");\n', "")
         self.assertEqual(self.run_tool("--card", "S1", "--gone", "S1", code=done).returncode, 0)
 
+    def test_a_stub_that_the_table_does_not_name_fails(self):
+        more = CODE + 'impl World {\n    pub fn meatbox(&mut self) {\n        self.entered_stub("meatbox");\n    }\n}\n'
+        r = self.run_tool("--card", "S1", code=more)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("UNLISTED meatbox", r.stdout)
+
     def test_a_plan_without_a_table_says_so(self):
         r = self.run_tool("--card", "Z9")
         self.assertEqual(r.returncode, 1)
