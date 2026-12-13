@@ -91,6 +91,10 @@
 //! Runs 2, 3 and 4 move by `monsters_slain`, which counted a spell's kill
 //! twice, by its event and by a line C does not have ("is slain by magic!");
 //! that line and its count restore all four.
+//! Arena runs were rebaselined on 2026-12-13 for M5a S1, the hero's sight as
+//! in C (vision.c): 45 of 144 games, all with seeds 2 to 4. The policies act
+//! on `compute_perception`, which ended 8 squares from the hero and now shows
+//! a lit room whole; the old field of view alone restores all four.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -137,9 +141,9 @@ const DIRS: [Direction; 8] = [
 // slot made the older one (first case: turn 150, (48,8), seed 2).
 const EXPECTED_RUNS: [u64; 4] = [
     13_169_756_027_985_038_544,
-    4_997_674_552_837_129_514,
-    4_462_261_207_031_517_319,
-    14_251_741_205_092_699_592,
+    15_427_755_297_380_248_482,
+    12_620_743_286_866_763_568,
+    11_741_074_618_903_721_029,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

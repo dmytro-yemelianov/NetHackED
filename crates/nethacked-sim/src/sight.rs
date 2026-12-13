@@ -86,7 +86,9 @@ impl SimulationWorld {
             .filter(|(_, m)| !m.is_dead && (self.seen_in(&view, m) || self.sensemon(m)))
             .map(|(id, _)| id)
             .collect();
-        (view.cansee.iter().collect(), spotted)
+        let mut squares = HashSet::with_capacity(view.cansee.len());
+        squares.extend(view.cansee.iter());
+        (squares, spotted)
     }
 
     /// C `couldsee(x, y)` (vision.h): a clear path from the hero to `c`,

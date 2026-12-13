@@ -17,12 +17,19 @@ impl SimulationWorld {
         self.terrain_blocks(c) || self.thing_blocks(c)
     }
 
+    /// The tile at `c`. The map of a broken save is viewed before the load
+    /// refuses it: what it lacks is stone.
+    pub(super) fn viewed_tile(&self, c: Coord) -> &Tile {
+        let column = self.level.tiles.get(c.x);
+        column.and_then(|col| col.get(c.y)).unwrap_or(&Tile::Stone)
+    }
+
     /// The terrain part of `does_block`.
     // C: part of `does_block` (vision.c)
     pub(super) fn terrain_blocks(&self, c: Coord) -> bool {
         // not modelled: clouds, walls of water and lava, the moat seen from
         // underwater (M6)
-        match self.level.get_tile(c) {
+        match self.viewed_tile(c) {
             // IS_OBSTRUCTED
             Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. } => true,
             Tile::Door { state, trapped } => {

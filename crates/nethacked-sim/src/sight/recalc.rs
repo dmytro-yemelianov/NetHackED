@@ -84,7 +84,7 @@ impl SimulationWorld {
                 continue;
             }
             let door_or_wall = matches!(
-                self.level.get_tile(c),
+                self.viewed_tile(c),
                 Tile::Door { .. } | Tile::SecretDoor { .. } | Tile::Wall { .. }
             );
             if !door_or_wall || grid.is_clear(c) || is_lit(towards(c, at)) {
