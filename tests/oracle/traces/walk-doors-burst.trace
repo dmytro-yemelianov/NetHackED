@@ -1,0 +1,1235 @@
+# scenario: walk-doors-burst
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 14
+# Co: 16
+# In: 8
+# Wi: 10
+# Ch: 9
+# hp: 300
+# hpmax: 300
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: walk-doors-burst.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 18
+# end-Dx: 14
+# end-Co: 16
+# end-In: 8
+# end-Wi: 10
+# end-Ch: 9
+# end-hp: 193
+# end-hpmax: 300
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 27
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{16}0O{60} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{9}2420{64} flags=0O{4}0801{11}00{3}080O{60} bits=00{5}07{11}00{64} seenv=00{5}0G{3}0W10{7}00{64} roomno=00{80}
+level row 3 typ=20{5}212P{9}2120{64} flags=0O{4}080100{9}0200{3}080O{60} bits=00{5}06{11}00{64} seenv=00{5}0G{3}0W10{7}00{64} roomno=00{80}
+level row 4 typ=20{5}212P{9}2120{64} flags=0O{4}080100{9}0200{3}080O{60} bits=00{5}06{11}00{64} seenv=00{5}0G{3}0W10{7}00{64} roomno=00{80}
+level row 5 typ=20{5}212P{9}2N2O{3}20{61} flags=0O{4}080100{9}0800{3}080O{60} bits=00{5}06{11}00{64} seenv=00{5}08{3}3/20{7}00{64} roomno=00{80}
+level row 6 typ=20{5}212P{9}2120{64} flags=0O{4}080100{6}0100000200{3}080O{60} bits=00{5}06{11}00{64} seenv=00{5}04{3}0201{7}00{64} roomno=00{80}
+level row 7 typ=20{5}212P{9}2120{64} flags=0O{4}080100{9}0200{3}080O{60} bits=00{5}06{11}00{64} seenv=00{5}04{3}0201{7}00{64} roomno=00{80}
+level row 8 typ=20{5}2522{9}2620{64} flags=0O{4}080102{9}0100{3}080O{60} bits=00{5}07{11}00{64} seenv=00{5}04{3}0201{7}00{64} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{16}0O{60} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 12,6 up=1 ladder=0 to=7,5 traversed=0
+mon 74 mnum=170 species=170 cham=-1 x=19 y=5 mux=0 muy=0 mhp=24 mhpmax=24 m_lev=5 movement=0 mtame=0 mpeaceful=0 malign=2 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] minvent=[{"o_id":76,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+mon 66 mnum=171 species=171 cham=-1 x=18 y=5 mux=0 muy=0 mhp=31 mhpmax=31 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=2 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] minvent=[{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":70,"otyp":429,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"blessed":1,"age":1},{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=300 hpmax=300 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=77 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=30 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":61,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":63,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":64,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":65,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 170 born=1 died=0 flags=0
+vitals 171 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=57 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 66 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+mon 74 mux=8 muy=5
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=18 y=5
+ret onscary 0
+ret mfndpos 0
+ret m_move 4
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+mon 66 movement=0
+call set_apparxy 66
+mon 66 mux=8 muy=5
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=17 y=5
+ret onscary 0
+poss 17,5 info=0x200000
+ret mfndpos 1
+mon 66 x=17 mtrack=[[18,5],[0,0],[0,0],[0,0]]
+call postmov 66 ptr=171 omx=18 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=15 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 66 movement=12
+hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=18 y=5
+ret onscary 0
+poss 18,5 info=0x200000
+ret mfndpos 1
+mon 74 x=18 mtrack=[[19,5],[0,0],[0,0],[0,0]]
+call postmov 74 ptr=170 omx=19 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+mon 66 movement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=16 y=5
+ret onscary 0
+call onscary 66 x=18 y=5
+ret onscary 0
+poss 16,5 info=0x200000
+ret mfndpos 1
+mon 66 x=16 mtrack=[[17,5],[18,5],[0,0],[0,0]]
+call postmov 66 ptr=171 omx=17 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=1 @moveloop_core allmain.c:360
+mon 66 movement=12 weapon_check=1
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 66 movement=0
+hero umovement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=15 y=5
+ret onscary 0
+call onscary 66 x=17 y=5
+ret onscary 0
+poss 15,5 info=0x200000
+poss 17,5 info=0x200000
+ret mfndpos 2
+rng rn2(8)=6 @m_move_real monmove.c:1963
+mon 66 x=15 mtrack=[[16,5],[17,5],[18,5],[0,0]]
+call postmov 66 ptr=171 omx=16 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+rng rn2(2)=1 @postmov_real monmove.c:1598
+msg The hill giant smashes down a door.
+sq 15 5 flags=1
+mon 66 meverseen=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+msg The hill giant zaps an iridium wand!
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(7)=0 @dobuzz zap.c:4823
+msg The magic missile whizzes by you!
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=9 @moveloop_core allmain.c:360
+mon 66 mwandexp=1 minvent=[{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":70,"otyp":429,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"blessed":1,"dknown":1,"age":1},{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=53 @moveloop_core allmain.c:360
+mon 74 movement=12
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=17 y=5
+ret onscary 0
+poss 17,5 info=0x200000
+ret mfndpos 1
+mon 74 x=17 mtrack=[[18,5],[19,5],[0,0],[0,0]]
+call postmov 74 ptr=170 omx=18 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=2 @moveloop_core allmain.c:360
+mon 66 movement=12
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 66 movement=0
+hero umovement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=14 y=4
+ret onscary 0
+call onscary 66 x=14 y=5
+ret onscary 0
+call onscary 66 x=14 y=6
+ret onscary 0
+call onscary 66 x=16 y=5
+ret onscary 0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+poss 16,5 info=0x200000
+ret mfndpos 4
+rng rn2(16)=12 @m_move_real monmove.c:1963
+mon 66 x=14 mtrack=[[15,5],[16,5],[17,5],[18,5]]
+call postmov 66 ptr=171 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+msg The hill giant zaps a wand of magic missile!
+rng rn2(7)=0 @dobuzz zap.c:4823
+rng rn2(20)=19 @zap_hit zap.c:4709
+msg The magic missile hits you!
+rng d(2,6)=11 @zhitu zap.c:4416
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(82)=53 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 66 movement=12 minvent=[{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":70,"otyp":429,"quan":1,"spe":6,"corpsenm":-1,"owt":7,"blessed":1,"dknown":1,"age":1},{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero hp=289 moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=16 y=5
+ret onscary 0
+call onscary 74 x=18 y=5
+ret onscary 0
+poss 16,5 info=0x200000
+poss 18,5 info=0x200000
+ret mfndpos 2
+rng rn2(8)=1 @m_move_real monmove.c:1963
+mon 74 x=16 mtrack=[[17,5],[18,5],[19,5],[0,0]]
+call postmov 74 ptr=170 omx=17 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+mon 74 weapon_check=1
+mon 66 movement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=13 y=4
+ret onscary 0
+call onscary 66 x=13 y=5
+ret onscary 0
+call onscary 66 x=13 y=6
+ret onscary 0
+call onscary 66 x=14 y=4
+ret onscary 0
+call onscary 66 x=14 y=6
+ret onscary 0
+call onscary 66 x=15 y=5
+ret onscary 0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,6 info=0x0
+poss 15,5 info=0x200000
+ret mfndpos 6
+rng rn2(24)=19 @m_move_real monmove.c:1963
+mon 66 x=13 mtrack=[[14,5],[15,5],[16,5],[17,5]]
+call postmov 66 ptr=171 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+msg The hill giant zaps a wand of magic missile!
+rng rn2(7)=4 @dobuzz zap.c:4823
+rng rn2(20)=0 @zap_hit zap.c:4709
+rng rnd(10)=1 @zap_hit zap.c:4714
+msg The magic missile hits you!
+rng d(2,6)=7 @zhitu zap.c:4416
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(82)=41 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 66 minvent=[{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":70,"otyp":429,"quan":1,"spe":5,"corpsenm":-1,"owt":7,"blessed":1,"dknown":1,"age":1},{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero hp=282 moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=15 y=5
+ret onscary 0
+call onscary 74 x=17 y=5
+ret onscary 0
+poss 15,5 info=0x200000
+poss 17,5 info=0x200000
+ret mfndpos 2
+rng rn2(8)=3 @m_move_real monmove.c:1963
+mon 74 x=15 mtrack=[[16,5],[17,5],[18,5],[19,5]]
+call postmov 74 ptr=170 omx=16 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+mon 74 meverseen=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+msg The stone giant throws a boulder!
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rnd(20)=6 @ohitmon mthrowu.c:350
+rng rnd(20)=9 @dmgval weapon.c:227
+msg The boulder hits the hill giant!
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(82)=61 @moveloop_core allmain.c:360
+sq 13 5 pile=[{"o_id":76,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+mon 74 movement=12 minvent=[]
+mon 66 mhp=22 movement=12
+hero moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=14 y=4
+ret onscary 0
+call onscary 74 x=14 y=5
+ret onscary 0
+call onscary 74 x=14 y=6
+ret onscary 0
+call onscary 74 x=16 y=5
+ret onscary 0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+poss 16,5 info=0x200000
+ret mfndpos 4
+rng rn2(16)=15 @m_move_real monmove.c:1963
+mon 74 x=14 mtrack=[[15,5],[16,5],[17,5],[18,5]]
+call postmov 74 ptr=170 omx=15 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+mon 66 movement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=12 y=4
+ret onscary 0
+call onscary 66 x=12 y=5
+ret onscary 0
+call onscary 66 x=12 y=6
+ret onscary 0
+call onscary 66 x=13 y=4
+ret onscary 0
+call onscary 66 x=13 y=6
+ret onscary 0
+call onscary 66 x=14 y=4
+ret onscary 0
+call onscary 66 x=14 y=5
+ret onscary 0
+call onscary 66 x=14 y=6
+ret onscary 0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,6 info=0x0
+ret mfndpos 7
+mon 66 x=12 mtrack=[[13,5],[14,5],[15,5],[16,5]]
+call postmov 66 ptr=171 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+msg The hill giant zaps a wand of magic missile!
+rng rn2(7)=3 @dobuzz zap.c:4823
+rng rn2(20)=6 @zap_hit zap.c:4709
+msg The magic missile hits you!
+rng d(2,6)=6 @zhitu zap.c:4416
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(82)=69 @moveloop_core allmain.c:360
+rng rn2(31)=4 @moveloop_core allmain.c:415
+mon 74 movement=12
+mon 66 movement=12 minvent=[{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":70,"otyp":429,"quan":1,"spe":4,"corpsenm":-1,"owt":7,"blessed":1,"dknown":1,"age":1},{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero hp=277 moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=13 y=4
+ret onscary 0
+call onscary 74 x=13 y=5
+ret onscary 0
+call onscary 74 x=13 y=6
+ret onscary 0
+call onscary 74 x=14 y=4
+ret onscary 0
+call onscary 74 x=14 y=6
+ret onscary 0
+call onscary 74 x=15 y=5
+ret onscary 0
+poss 13,4 info=0x0
+poss 13,5 info=0x2200000
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,6 info=0x0
+poss 15,5 info=0x200000
+ret mfndpos 6
+rng rn2(24)=4 @m_move_real monmove.c:1963
+mon 74 x=13 mtrack=[[14,5],[15,5],[16,5],[17,5]]
+call postmov 74 ptr=170 omx=14 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+call onscary 74 x=13 y=5
+ret onscary 0
+msg The stone giant picks up a boulder.
+sq 13 5 pile=[]
+mon 74 misc_worn_check=536870912 minvent=[{"o_id":76,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+ret postmov 3
+ret m_move 3
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+mon 66 movement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=11 y=4
+ret onscary 0
+call onscary 66 x=11 y=5
+ret onscary 0
+call onscary 66 x=11 y=6
+ret onscary 0
+call onscary 66 x=12 y=4
+ret onscary 0
+call onscary 66 x=12 y=6
+ret onscary 0
+call onscary 66 x=13 y=4
+ret onscary 0
+call onscary 66 x=13 y=5
+ret onscary 0
+call onscary 66 x=13 y=6
+ret onscary 0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+ret mfndpos 7
+mon 66 x=11 mtrack=[[12,5],[13,5],[14,5],[15,5]]
+call postmov 66 ptr=171 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+msg The hill giant zaps a wand of magic missile!
+rng rn2(7)=0 @dobuzz zap.c:4823
+rng rn2(20)=8 @zap_hit zap.c:4709
+msg The magic missile hits you!
+rng d(2,6)=12 @zhitu zap.c:4416
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(82)=7 @moveloop_core allmain.c:360
+mon 66 movement=12 minvent=[{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":70,"otyp":429,"quan":1,"spe":3,"corpsenm":-1,"owt":7,"blessed":1,"dknown":1,"age":1},{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero hp=265 moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 66 movement=0
+hero umovement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=10 y=4
+ret onscary 0
+call onscary 66 x=10 y=5
+ret onscary 0
+call onscary 66 x=10 y=6
+ret onscary 0
+call onscary 66 x=11 y=4
+ret onscary 0
+call onscary 66 x=11 y=6
+ret onscary 0
+call onscary 66 x=12 y=4
+ret onscary 0
+call onscary 66 x=12 y=5
+ret onscary 0
+call onscary 66 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=14 @m_move_real monmove.c:1963
+mon 66 x=10 mtrack=[[11,5],[12,5],[13,5],[14,5]]
+call postmov 66 ptr=171 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+msg The hill giant zaps a wand of magic missile!
+rng rn2(7)=2 @dobuzz zap.c:4823
+rng rn2(20)=16 @zap_hit zap.c:4709
+msg The magic missile hits you!
+rng d(2,6)=10 @zhitu zap.c:4416
+rng rn2(2)=0 @exercise attrib.c:509
+msg The magic missile bounces!
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=93 @regen_hp allmain.c:662
+rng rn2(82)=11 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 66 movement=12 minvent=[{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":70,"otyp":429,"quan":1,"spe":2,"corpsenm":-1,"owt":7,"blessed":1,"dknown":1,"age":1},{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero hp=255 moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0 misc_worn_check=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=12 y=4
+ret onscary 0
+call onscary 74 x=12 y=5
+ret onscary 0
+call onscary 74 x=12 y=6
+ret onscary 0
+call onscary 74 x=13 y=4
+ret onscary 0
+call onscary 74 x=13 y=6
+ret onscary 0
+call onscary 74 x=14 y=4
+ret onscary 0
+call onscary 74 x=14 y=5
+ret onscary 0
+call onscary 74 x=14 y=6
+ret onscary 0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=28 @m_move_real monmove.c:1963
+mon 74 x=12 mtrack=[[13,5],[14,5],[15,5],[16,5]]
+call postmov 74 ptr=170 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+msg The stone giant throws a boulder!
+rng rn2(5)=3 @m_throw mthrowu.c:798
+rng rnd(20)=1 @ohitmon mthrowu.c:350
+rng rnd(20)=20 @dmgval weapon.c:227
+msg The boulder hits the hill giant!
+sq 10 5 pile=[{"o_id":76,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+mon 74 minvent=[]
+mon 66 mhp=2 movement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=9 y=4
+ret onscary 0
+call onscary 66 x=9 y=5
+ret onscary 0
+call onscary 66 x=9 y=6
+ret onscary 0
+call onscary 66 x=10 y=4
+ret onscary 0
+call onscary 66 x=10 y=6
+ret onscary 0
+call onscary 66 x=11 y=4
+ret onscary 0
+call onscary 66 x=11 y=5
+ret onscary 0
+call onscary 66 x=11 y=6
+ret onscary 0
+poss 9,4 info=0x200000
+poss 9,5 info=0x200000
+poss 9,6 info=0x200000
+poss 10,4 info=0x0
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=30 @m_move_real monmove.c:1963
+mon 66 x=9 mtrack=[[10,5],[11,5],[12,5],[13,5]]
+call postmov 66 ptr=171 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(82)=7 @moveloop_core allmain.c:360
+hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(82)=63 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 66 movement=12
+hero moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=11 y=4
+ret onscary 0
+call onscary 74 x=11 y=5
+ret onscary 0
+call onscary 74 x=11 y=6
+ret onscary 0
+call onscary 74 x=12 y=4
+ret onscary 0
+call onscary 74 x=12 y=6
+ret onscary 0
+call onscary 74 x=13 y=4
+ret onscary 0
+call onscary 74 x=13 y=5
+ret onscary 0
+call onscary 74 x=13 y=6
+ret onscary 0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=28 @m_move_real monmove.c:1963
+mon 74 x=11 mtrack=[[12,5],[13,5],[14,5],[15,5]]
+call postmov 74 ptr=170 omx=12 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+mon 66 movement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rnd(20)=5 @mattacku mhitu.c:912
+rng d(2,8)=6 @hitmu mhitu.c:1187
+msg The hill giant hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(82)=54 @moveloop_core allmain.c:360
+mon 66 movement=12
+hero hp=249 moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 66 movement=0
+hero umovement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:912
+rng d(2,8)=7 @hitmu mhitu.c:1187
+msg The hill giant hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(82)=15 @moveloop_core allmain.c:360
+mon 66 movement=12
+hero hp=242 moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 66 movement=0
+hero umovement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rnd(20)=19 @mattacku mhitu.c:912
+rng d(2,8)=9 @hitmu mhitu.c:1187
+msg The hill giant hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=57 @regen_hp allmain.c:662
+rng rn2(82)=56 @moveloop_core allmain.c:360
+hero hp=233 moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(82)=48 @moveloop_core allmain.c:360
+mon 74 movement=12
+mon 66 movement=12
+hero moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=10 y=4
+ret onscary 0
+call onscary 74 x=10 y=5
+ret onscary 0
+call onscary 74 x=10 y=6
+ret onscary 0
+call onscary 74 x=11 y=4
+ret onscary 0
+call onscary 74 x=11 y=6
+ret onscary 0
+call onscary 74 x=12 y=4
+ret onscary 0
+call onscary 74 x=12 y=5
+ret onscary 0
+call onscary 74 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x2200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=31 @m_move_real monmove.c:1963
+mon 74 x=10 mtrack=[[11,5],[12,5],[13,5],[14,5]]
+call postmov 74 ptr=170 omx=11 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+call onscary 74 x=10 y=5
+ret onscary 0
+msg The stone giant picks up a boulder.
+sq 10 5 pile=[]
+mon 74 misc_worn_check=536870912 minvent=[{"o_id":76,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+ret postmov 3
+ret m_move 3
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 74 x=8 y=5
+ret onscary 0
+mon 66 movement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rnd(20)=14 @mattacku mhitu.c:912
+rng d(2,8)=8 @hitmu mhitu.c:1187
+msg The hill giant hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(82)=73 @moveloop_core allmain.c:360
+mon 66 movement=12
+hero hp=225 moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 66 movement=0
+hero umovement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:912
+rng d(2,8)=10 @hitmu mhitu.c:1187
+msg The hill giant hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(82)=77 @moveloop_core allmain.c:360
+mon 66 mhp=3 movement=12
+hero hp=215 moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+mon 66 movement=0
+hero umovement=0
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 66 x=8 y=5
+ret onscary 0
+rng rnd(20)=12 @mattacku mhitu.c:912
+rng d(2,8)=9 @hitmu mhitu.c:1187
+msg The hill giant hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(2)=0 @mhitm_knockback uhitm.c:5374
+rng rn2(2)=0 @mhitm_knockback uhitm.c:5374
+msg The hill giant knocks you backward with a powerful strike!
+hero x=6
+call set_apparxy 66
+mon 66 mux=6
+ret set_apparxy -
+rng rn2(4)=2 @mhitm_knockback uhitm.c:5397
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(82)=37 @moveloop_core allmain.c:360
+hero hp=207 moves=22 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[6,5]]}
+call set_apparxy 66
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 66 x=6 y=5
+ret onscary 0
+call m_move 66 after=0
+call set_apparxy 66
+ret set_apparxy -
+call mfndpos 66 flag=0x3440000
+call onscary 66 x=8 y=4
+ret onscary 0
+call onscary 66 x=8 y=5
+ret onscary 0
+call onscary 66 x=8 y=6
+ret onscary 0
+call onscary 66 x=9 y=4
+ret onscary 0
+call onscary 66 x=9 y=6
+ret onscary 0
+call onscary 66 x=10 y=4
+ret onscary 0
+call onscary 66 x=10 y=5
+ret onscary 0
+call onscary 66 x=10 y=6
+ret onscary 0
+poss 8,4 info=0x0
+poss 8,5 info=0x200000
+poss 8,6 info=0x0
+poss 9,4 info=0x0
+poss 9,6 info=0x0
+poss 10,4 info=0x0
+poss 10,6 info=0x0
+ret mfndpos 7
+mon 66 x=8 mtrack=[[9,5],[10,5],[11,5],[12,5]]
+call postmov 66 ptr=171 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 66 x=6 y=5
+ret onscary 0
+msg The hill giant zaps a wand of magic missile!
+rng rn2(7)=6 @dobuzz zap.c:4823
+rng rn2(20)=15 @zap_hit zap.c:4709
+msg The magic missile hits you!
+rng d(2,6)=6 @zhitu zap.c:4416
+rng rn2(2)=0 @exercise attrib.c:509
+msg The magic missile bounces!
+rng rn2(20)=1 @zap_hit zap.c:4709
+msg The magic missile hits you!
+rng d(2,6)=8 @zhitu zap.c:4416
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(20)=5 @zap_hit zap.c:4709
+rng d(2,6)=7 @zhitm zap.c:4256
+msg The hill giant is killed by the magic missile!
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=2 @rndmonst_adj makemon.c:1716
+rng rn2(4)=0 @rndmonst_adj makemon.c:1716
+rng rn2(5)=2 @rndmonst_adj makemon.c:1716
+rng rn2(7)=5 @rndmonst_adj makemon.c:1716
+rng rn2(8)=3 @rndmonst_adj makemon.c:1716
+rng rn2(11)=0 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=15 @rndmonst_adj makemon.c:1716
+rng rn2(21)=6 @rndmonst_adj makemon.c:1716
+rng rnz(10)=7 @start_corpse_timeout mkobj.c:1413
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=61 @regen_hp allmain.c:662
+rng rn2(82)=47 @moveloop_core allmain.c:360
+sq 8 5 pile=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1},{"o_id":77,"otyp":265,"quan":1,"spe":2,"corpsenm":171,"owt":2200,"known":1,"age":22,"timed":1},{"o_id":70,"otyp":429,"quan":1,"spe":1,"corpsenm":-1,"owt":7,"blessed":1,"dknown":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1},{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"dknown":1,"age":1}]
+mon 74 movement=12
+mongone 66
+hero hp=193 moves=23 ident=79 umovement=12 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[6,5],[6,5]]}
+vitals 171 born=1 died=1 flags=0
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+mon 74 mux=6
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 74 x=6 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=9 y=4
+ret onscary 0
+call onscary 74 x=9 y=5
+ret onscary 0
+call onscary 74 x=9 y=6
+ret onscary 0
+call onscary 74 x=10 y=4
+ret onscary 0
+call onscary 74 x=10 y=6
+ret onscary 0
+call onscary 74 x=11 y=4
+ret onscary 0
+call onscary 74 x=11 y=5
+ret onscary 0
+call onscary 74 x=11 y=6
+ret onscary 0
+poss 9,4 info=0x0
+poss 9,5 info=0x200000
+poss 9,6 info=0x0
+poss 10,4 info=0x0
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=5 @m_move_real monmove.c:1963
+mon 74 x=9 mtrack=[[10,5],[11,5],[12,5],[13,5]]
+call postmov 74 ptr=170 omx=10 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 74 x=6 y=5
+ret onscary 0
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(5)=0 @m_throw mthrowu.c:798
+rng rnd(20)=2 @dmgval weapon.c:265
+rng rnd(20)=19 @thitu mthrowu.c:106
+msg A boulder misses you.
+rng rn2(5)=1 @m_throw mthrowu.c:798
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(82)=42 @moveloop_core allmain.c:360
+sq 6 5 pile=[{"o_id":76,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+mon 74 minvent=[]
+hero moves=24 umovement=12 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[6,5],[6,5],[6,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=89 @regen_hp allmain.c:662
+rng rn2(82)=43 @moveloop_core allmain.c:360
+hero moves=25 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[6,5],[6,5],[6,5],[6,5]]}
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:662
+rng rn2(82)=2 @moveloop_core allmain.c:360
+mon 74 movement=12
+hero moves=26 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[6,5],[6,5],[6,5],[6,5],[6,5]]}
+cmd key m
+cmd key s
+mon 74 movement=0
+hero umovement=0
+call set_apparxy 74
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 74 x=6 y=5
+ret onscary 0
+call m_move 74 after=0
+call set_apparxy 74
+ret set_apparxy -
+call mfndpos 74 flag=0x3440000
+call onscary 74 x=8 y=4
+ret onscary 0
+call onscary 74 x=8 y=5
+ret onscary 0
+call onscary 74 x=8 y=6
+ret onscary 0
+call onscary 74 x=9 y=4
+ret onscary 0
+call onscary 74 x=9 y=6
+ret onscary 0
+call onscary 74 x=10 y=4
+ret onscary 0
+call onscary 74 x=10 y=5
+ret onscary 0
+call onscary 74 x=10 y=6
+ret onscary 0
+poss 8,4 info=0x0
+poss 8,5 info=0x2200000
+poss 8,6 info=0x0
+poss 9,4 info=0x0
+poss 9,6 info=0x0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=8 @m_move_real monmove.c:1963
+mon 74 x=8 mtrack=[[9,5],[10,5],[11,5],[12,5]]
+call postmov 74 ptr=170 omx=9 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+call onscary 74 x=8 y=5
+ret onscary 0
+msg The stone giant picks up a boulder.
+sq 8 5 pile=[{"o_id":77,"otyp":265,"quan":1,"spe":2,"corpsenm":171,"owt":2200,"known":1,"age":22,"timed":1},{"o_id":70,"otyp":429,"quan":1,"spe":1,"corpsenm":-1,"owt":7,"blessed":1,"dknown":1,"age":1},{"o_id":71,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1},{"o_id":73,"otyp":462,"quan":4,"spe":0,"corpsenm":-1,"owt":4,"known":1,"dknown":1,"age":1}]
+mon 74 minvent=[{"o_id":68,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+ret postmov 3
+ret m_move 3
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 74 x=6 y=5
+ret onscary 0
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(82)=74 @moveloop_core allmain.c:360
+hero moves=27 umovement=12 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[6,5],[6,5],[6,5],[6,5],[6,5],[6,5]]}

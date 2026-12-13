@@ -1,0 +1,11 @@
+; walk-dig-pick: a dwarf with a pick-axe and one with a mattock in solid rock east of the room; they dig toward the hero
+; (mdig_tunnel, m_digweapon_check, may_dig)
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

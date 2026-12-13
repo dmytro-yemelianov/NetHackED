@@ -1,0 +1,11 @@
+; walk-peaceful: peaceful monsters (a gnome, a dwarf, a hobbit, a homunculus, a watchman-free gnome lord) wander in a room with the hero;
+; they do not approach her (appr 0), and one stands on the other's way (displacement of peacefuls)
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 600
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe
