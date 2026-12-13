@@ -124,6 +124,7 @@ impl Loader {
             Some("row") => self.level_row(n(1) as usize, line),
             Some("room") => self.level_room(line),
             Some("stair") => self.level_stair(line),
+            Some("looks") => self.level_looks(line),
             other => panic!("unknown level line {other:?}"),
         }
     }

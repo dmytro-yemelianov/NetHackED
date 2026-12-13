@@ -441,6 +441,14 @@ orc_level_block(void)
           Inhell, In_quest(&u.uz), In_mines(&u.uz), On_W_tower_level(&u.uz),
           In_V_tower(&u.uz), Invocation_lev(&u.uz));
     orc_emit(b->p);
+    /* O6: the looks C shuffled at the start: each kind whose description is
+       not its own, as otyp:descr_idx (o_init.c shuffle, randomize_gem_colors) */
+    osb_clear(b);
+    osb_f(b, "level looks");
+    for (i = 0; i < NUM_OBJECTS; i++)
+        if (objects[i].oc_descr_idx != i)
+            osb_f(b, " %d:%d", i, (int) objects[i].oc_descr_idx);
+    orc_emit(b->p);
     for (y = 0; y < ROWNO; y++) {
         osb_clear(b);
         osb_f(b, "level row %d", y);

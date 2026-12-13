@@ -554,3 +554,37 @@ fn a_hero_pack_line_leaves_the_slots_on_the_items_of_the_new_pack() {
     }
     assert!(packs >= 2, "the trace replaces the pack more than once");
 }
+
+/// O6: the `level looks` line sets the shuffled descriptions and nothing else.
+#[test]
+fn level_looks_gives_the_descriptions_of_the_trace() {
+    use nethacked_data::ObjIdx;
+    let mut t = oracle::load("flee-elbereth");
+    let begin = t
+        .events
+        .iter()
+        .position(|e| matches!(e, TraceEvent::State { tag, text } if tag == "level" && text.starts_with("begin")))
+        .expect("a level begin");
+    t.events.insert(
+        begin + 1,
+        line("level looks 97:99 99:97 146:148 148:149 149:146"),
+    );
+    let w = world_from_trace(&t);
+    let d = |i: u16| w.oc_descr_idx_at(ObjIdx(i)).0;
+    assert_eq!(
+        [d(97), d(99), d(146), d(148), d(149)],
+        [99, 97, 148, 149, 146]
+    );
+    assert_eq!(
+        [d(98), d(100), d(150)],
+        [98, 100, 150],
+        "the others have their own"
+    );
+    let block = block_of(&w);
+    assert!(
+        block.contains(&"level looks 97:99 99:97 146:148 148:149 149:146".to_string()),
+        "the block writes the looks again"
+    );
+    let again = oracle::parse(&block.join("\n")).expect("the block parses");
+    assert_eq!(block_of(&world_from_trace(&again)), block);
+}

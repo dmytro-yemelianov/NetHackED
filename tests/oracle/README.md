@@ -285,6 +285,13 @@ fumaroles stormy temperature nfountains nsinks`) and `debug_mongen`
 valley sanctum wiz1 bigroom juiblex mineend sokoban endgame hell quest mines wtower vtower invocation}`,
 one 0/1 for each kind of special level the level is (`oraclestate.h`; `stateline.py` keeps it as one JSON object).
 
+**`level looks`** (O6; old traces have none): `level looks <otyp>:<descr_idx> ...`,
+each kind whose `oc_descr_idx` is not its own, in `otyp` order, as `init_objects`
+(o_init.c `shuffle_all`, `randomize_gem_colors`) left them. A line with no word
+means every kind has its own. The loader gives each kind its own look and then the
+listed ones, so a name that depends on a look (`a granite ring`) is the trace's.
+The materials, toughness and colors that go with a shuffled look are not written.
+
 **`level row <y>`**: one line per row 0 to 20 with the planes `typ flags bits
 seenv roomno`, each the value of squares x=0 to 79 (x=0 is never used). A value
 is two characters of the alphabet `0-9A-Za-z+/` (the value as base 64, high digit
