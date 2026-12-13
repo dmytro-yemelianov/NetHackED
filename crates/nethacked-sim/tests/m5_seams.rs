@@ -189,3 +189,22 @@ fn a_new_game_by_default_has_no_pet() {
     assert!(!json.contains("\"extinct\""));
     assert!(!json.contains("startingpet_mid"));
 }
+
+#[test]
+fn a_stub_records_its_name_and_changes_nothing() {
+    let mut sim = world();
+    let id = spawn(
+        &mut sim,
+        MonsterSpeciesId::JACKAL,
+        Coord::new_unchecked(10, 10),
+    );
+    sim.take_entered_stubs();
+    let mut events = Vec::new();
+    assert_eq!(
+        sim.mintrap(id, &mut events),
+        nethacked_sim::mon_types::MTrap::NotCaught
+    );
+    assert!(!sim.find_misc(id));
+    assert_eq!(sim.take_entered_stubs(), ["mintrap", "find_misc"]);
+    assert!(events.is_empty());
+}

@@ -144,3 +144,75 @@ impl SimulationWorld {
             || (self.unblind_telepat() && dist2(mon.coord, self.hero_coord()) <= range)
     }
 }
+
+// The stubs of S1 (X1): each keeps today's answer until the card replaces its body.
+impl SimulationWorld {
+    /// C `couldsee(x, y)` (vision.h): a clear path from the hero to `c`,
+    /// whether or not it is lit. Stub (S1): today's field of view.
+    // C: vision.h couldsee
+    pub fn couldsee(&self, c: Coord) -> bool {
+        self.entered_stub("couldsee");
+        let radius = nethacked_types::BOLT_LIM as usize;
+        nethacked_dungeon::compute_fov(&self.level, self.hero_coord(), radius).contains(&c)
+    }
+
+    /// C `cansee(x, y)` (vision.h): `c` is in the hero's sight. Stub (S1):
+    /// today's perception.
+    // C: vision.h cansee
+    pub fn cansee(&self, c: Coord) -> bool {
+        self.entered_stub("cansee");
+        self.compute_perception().0.contains(&c)
+    }
+
+    /// C `m_cansee(mon, x, y)` (vision.h): a clear path from the monster to
+    /// `c`. Stub (S1): today's field of view from the monster's square.
+    // C: vision.h m_cansee
+    pub fn m_cansee(&self, mon: ActorId, c: Coord) -> bool {
+        self.entered_stub("m_cansee");
+        let Some(from) = self.arena.actors.get(mon).map(|m| m.coord) else {
+            return false;
+        };
+        let radius = nethacked_types::BOLT_LIM as usize;
+        nethacked_dungeon::compute_fov(&self.level, from, radius).contains(&c)
+    }
+
+    /// C `m_canseeu(mon)` (vision.h): the monster may see the hero. Stub
+    /// (S1): the monster's square is one the hero could see.
+    // C: vision.h m_canseeu
+    pub fn m_canseeu(&self, mon: ActorId) -> bool {
+        self.entered_stub("m_canseeu");
+        let Some(at) = self.arena.actors.get(mon).map(|m| m.coord) else {
+            return false;
+        };
+        self.couldsee(at)
+    }
+
+    /// C `does_block(x, y)` (vision.c): the square blocks the view. Stub
+    /// (S1): today's test of the tile.
+    // C: vision.c does_block
+    pub fn does_block(&self, c: Coord) -> bool {
+        self.entered_stub("does_block");
+        !self.level.is_transparent(c)
+    }
+
+    /// C `block_point(x, y)` (vision.c): a door, a boulder or digging made `c`
+    /// block the view. Stub (S1): nothing.
+    // C: vision.c block_point
+    pub fn block_point(&mut self, _c: Coord) {
+        self.entered_stub("block_point");
+    }
+
+    /// C `unblock_point(x, y)` (vision.c): `c` no longer blocks the view. Stub
+    /// (S1): nothing.
+    // C: vision.c unblock_point
+    pub fn unblock_point(&mut self, _c: Coord) {
+        self.entered_stub("unblock_point");
+    }
+
+    /// C `vision_recalc(control)` (vision.c): compute what the hero sees into
+    /// [`SimulationWorld::vision`]. Called where C calls it. Stub (S1): nothing.
+    // C: vision.c vision_recalc
+    pub fn vision_recalc(&mut self) {
+        self.entered_stub("vision_recalc");
+    }
+}

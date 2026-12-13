@@ -709,6 +709,7 @@ impl SimulationWorld {
         if !expired.is_empty() {
             self.record_events(&expired);
         }
+        self.vision_recalc();
         self
     }
 

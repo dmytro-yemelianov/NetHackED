@@ -718,6 +718,7 @@ impl SimulationWorld {
 
         // C do.c:1816-1823: catch up after delivery and reference restoration.
         self.in_mklev = false;
+        self.vision_recalc();
         events.extend(self.run_object_timers());
         events
     }

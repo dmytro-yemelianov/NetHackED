@@ -1,7 +1,7 @@
 //! A gem thrown to a unicorn (C `dothrow.c` `gem_accept` and the branch of
 //! `thitmonst` that leads to it), and how the unicorn leaves.
 
-use nethacked_arena::{ActorId, ActorRecord, HowLost, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_data::Material;
 use nethacked_i18n::{GemGift, Messages, Reappears};
 use nethacked_types::{Coord, ItemClass, BOLT_LIM};
@@ -103,42 +103,6 @@ impl SimulationWorld {
             self.rloc_with_message(mon, events);
         }
         taken
-    }
-
-    /// The monster `mon`, no pet, takes `obj`. If the hero does not see it
-    /// with her eyes, she loses track of what she knew of `obj`.
-    // C: part of `mpickobj` (steal.c), mkobj.c add_to_minv
-    /// True when the object merged into a stack the monster carries (and is gone).
-    pub fn mpickobj(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
-        // not modelled: a shop's bill and no_charge, a light source in an engulfer,
-        // carry_obj_effects, and u.ustuck, whom she feels (M5)
-        if !self.canseemon(&self.arena.actors[mon]) {
-            self.unknow_object(obj);
-        }
-        let item = &mut self.arena.items[obj];
-        item.obj.how_lost = match item.obj.how_lost {
-            HowLost::Thrown => HowLost::Stolen,
-            HowLost::Dropped => HowLost::None,
-            other => other,
-        };
-        for otmp in self.arena.items_carried_by(mon) {
-            if self.merged(otmp, obj, events) {
-                return true;
-            }
-        }
-        self.arena.items[obj].location = ItemLocation::CarriedBy(mon);
-        false
-    }
-
-    /// Whether the level keeps `mon` from teleporting, and the line for it.
-    // C: teleport.c tele_restrict
-    fn tele_restrict(&self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        // not modelled: noteleport_level's demon court and stronghold (M6)
-        if self.level.no_teleport && self.canseemon(&self.arena.actors[mon]) {
-            let who = self.mon_nam(&self.arena.actors[mon]);
-            say(events, &Messages::cannot_teleport_here(&who, self.locale));
-        }
-        self.level.no_teleport
     }
 
     /// `rloc(mon, RLOC_MSG)`: the monster goes to a random place, and the hero

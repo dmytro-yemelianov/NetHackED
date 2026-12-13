@@ -50,6 +50,7 @@ impl SimulationWorld {
         if (self.rnl(20) as i32) < self.door_pull_strength() {
             let state = DoorState::Open;
             self.level.set_tile(at, Tile::Door { state, trapped });
+            self.unblock_point(at);
             events.push(GameEvent::DoorToggled {
                 coord: at,
                 new_state: state,
@@ -87,6 +88,7 @@ impl SimulationWorld {
                         trapped,
                     },
                 );
+                self.block_point(target_coord);
                 events.push(GameEvent::DoorToggled {
                     coord: target_coord,
                     new_state: DoorState::Closed,
@@ -122,6 +124,7 @@ impl SimulationWorld {
                             trapped: false,
                         },
                     );
+                    self.unblock_point(target_coord);
                     events.push(GameEvent::DoorToggled {
                         coord: target_coord,
                         new_state: DoorState::Broken,
