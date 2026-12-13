@@ -1,6 +1,7 @@
 ; makemon-random: 300 calls of makemon(NULL, 0, 0, 0): rndmonst picks the
 ; species, a random square the place, a company comes along; the level has no
 ; nomongen flag, since makemon refuses a random monster on such a level
+@want ^ret makemon [1-9]
 @calls makemon m_dowear mon_wield_item
 @cap 6000
 setup

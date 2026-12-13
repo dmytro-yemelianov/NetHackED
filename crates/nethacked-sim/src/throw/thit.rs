@@ -28,19 +28,6 @@ fn msize(size: MonsterSize) -> i32 {
 }
 
 impl SimulationWorld {
-    /// C `mon_nam(mon)`: "the straw golem", or "it" for a monster the hero
-    /// neither sees nor senses.
-    // C: part of x_monnam (do_name.c)
-    pub(crate) fn mon_nam(&self, mon: &ActorRecord) -> String {
-        // not modelled: an engulfer (M5) and the steed (M7), whom she always
-        // names, a name the player gave and a hallucinated one (M7)
-        if !self.canspotmon(mon) {
-            return nethacked_i18n::unseen_monster(self.locale).into();
-        }
-        let article = crate::peace::monnam_article(&self.ruleset, &mon.name);
-        nethacked_i18n::mon_nam(&mon.name, article, self.locale)
-    }
-
     /// `obj` flies at `mon`: to-hit, then the hit or the miss. Returns
     /// whether the object is gone. Not modelled: an engulfer's sure hit
     /// (M5); the quest leader catching the quest artifact (M7); the heavy
@@ -124,8 +111,7 @@ impl SimulationWorld {
             .actors
             .get(self.player_id)
             .map_or(1, |p| p.level as i32);
-        let mut tmp =
-            -1 + self.player_luck + self.defender_ac(mon, defender) + self.progress.uhitinc + level;
+        let mut tmp = -1 + self.player_luck + self.find_mac(mon) + self.progress.uhitinc + level;
         let dex = self.acurr(Attr::Dex);
         tmp += match dex {
             ..4 => -3,

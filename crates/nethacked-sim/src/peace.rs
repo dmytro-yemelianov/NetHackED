@@ -8,16 +8,9 @@ use nethacked_core::{adjalign, alignlim, calculate_malign, peace_minded, PeaceMi
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::{race_hostile, race_peaceful, MonsterSound, MonsterSpeciesId, RaceId};
 use nethacked_types::{Alignment, Coord};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
-
-/// Whether C `Monnam` (`x_monnam`, `do_name.c`) puts "the" before this monster:
-/// every non-unique monster (unique ones carry proper names).
-pub(crate) fn monnam_article(ruleset: &Ruleset, name: &str) -> bool {
-    !ruleset.monster(name).is_some_and(|a| a.is_unique)
-}
 
 /// C `u.ualign.type` as a number (`A_LAWFUL` 1, `A_NEUTRAL` 0, `A_CHAOTIC` -1).
 pub(crate) fn alignment_type(a: Alignment) -> i32 {
@@ -55,12 +48,6 @@ pub(crate) fn peace_input(
     }
 }
 
-/// C `peace_minded` with the C `rn2` draws taken from `rng`
-/// (`rn2(n)` = `random_range(0..n)`).
-pub(crate) fn roll_peace_minded(input: &PeaceMindedInput, rng: &mut impl Rng) -> bool {
-    peace_minded(input, |n| rng.random_range(0..n))
-}
-
 /// Whether the monster is a temple priest (C `ispriest`): the sim creates the
 /// aligned cleric only as a temple priest (Minetown, Moloch's Sanctum).
 pub(crate) fn is_temple_priest(ruleset: &Ruleset, mon: &ActorRecord) -> bool {
@@ -95,13 +82,10 @@ impl SimulationWorld {
             .unwrap_or(Alignment::Neutral)
     }
 
-    /// C `makemon` (`makemon.c:1299`): `mpeaceful = peace_minded(ptr)` for a
-    /// newly created monster of `species`, drawing from the sim RNG only when C does.
-    pub(crate) fn roll_spawn_peaceful(&mut self, species: MonsterSpeciesId) -> bool {
-        let rs = std::sync::Arc::clone(&self.ruleset);
-        let Some(def) = rs.monster_by_id(species) else {
-            return false;
-        };
+    /// C `peace_minded(ptr)`: whether a new monster of `def` is peaceful to
+    /// the hero. It draws only when C does.
+    // C: makemon.c peace_minded
+    pub(crate) fn peace_minded(&mut self, def: &MonsterDef) -> bool {
         let input = peace_input(
             def,
             self.hero_alignment(),
@@ -109,7 +93,7 @@ impl SimulationWorld {
             self.alignment_record,
             self.hero_has_amulet(),
         );
-        roll_peace_minded(&input, &mut self.rng)
+        peace_minded(&input, |n| self.rn2(n))
     }
 
     /// C `set_malign(mtmp)` (`makemon.c:2320-2366`): precalculate alignment adjustment upon monster death.
@@ -219,11 +203,7 @@ impl SimulationWorld {
         };
         self.alignment_record = adjalign(self.alignment_record, delta, lim);
         events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::gets_angry(
-                &target.name,
-                monnam_article(&self.ruleset, &target.name),
-                self.locale,
-            ),
+            text: nethacked_i18n::Messages::gets_angry(&self.mon_nam(&target), self.locale),
         });
 
         let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
@@ -285,6 +265,12 @@ mod tests {
         (peaceful, draws)
     }
 
+    /// [`SimulationWorld::peace_minded`] of `species`.
+    fn roll(w: &mut SimulationWorld, species: MonsterSpeciesId) -> bool {
+        let rules = std::sync::Arc::clone(&w.ruleset);
+        w.peace_minded(rules.monster_by_id(species).expect("species"))
+    }
+
     /// The species with C's `M2_MINION`, from the generated monster data.
     fn minions(w: &SimulationWorld) -> Vec<MonsterSpeciesId> {
         let defs = MonsterSpeciesId::all().filter_map(|id| w.ruleset.monster_by_id(id));
@@ -300,7 +286,7 @@ mod tests {
             let mut w = world(alignment, 0);
             assert_eq!(decide(&w, MonsterSpeciesId::ERINYS), (true, vec![]));
             let before = w.rng.clone();
-            assert!(w.roll_spawn_peaceful(MonsterSpeciesId::ERINYS));
+            assert!(roll(&mut w, MonsterSpeciesId::ERINYS));
             assert_eq!(w.rng, before, "makemon draws nothing for an erinys");
         }
     }
@@ -319,7 +305,7 @@ mod tests {
             let mut w = world(Alignment::Lawful, record);
             assert_eq!(decide(&w, MonsterSpeciesId::ANGEL), (peaceful, vec![]));
             let before = w.rng.clone();
-            assert_eq!(w.roll_spawn_peaceful(MonsterSpeciesId::ANGEL), peaceful);
+            assert_eq!(roll(&mut w, MonsterSpeciesId::ANGEL), peaceful);
             assert_eq!(w.rng, before, "makemon draws nothing for a minion");
         }
     }

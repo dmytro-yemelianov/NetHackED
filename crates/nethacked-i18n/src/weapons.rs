@@ -13,9 +13,7 @@ mod unseen;
 mod wield;
 
 pub use gold::GoldThanks;
-pub use kill::poor_pet;
-pub use throw::{mon_nam, BreakLine, TossUpHead};
-pub use unseen::unseen_monster;
+pub use throw::{BreakLine, TossUpHead};
 
 /// Ukrainian skill names, in C order (`P_DAGGER` .. `P_RIDING`); bare hands
 /// read "martial arts" for a martial artist (see [`Messages::skill_name`]).

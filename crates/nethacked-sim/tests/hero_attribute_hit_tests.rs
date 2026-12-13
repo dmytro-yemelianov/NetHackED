@@ -5,6 +5,9 @@ use nethacked_types::{Skill, SkillLevel};
 use rand::{Rng, RngCore, SeedableRng};
 use std::sync::Arc;
 
+#[path = "support/aim.rs"]
+mod aim;
+
 const HERO: Coord = Coord::new_unchecked(10, 10);
 const TARGET: Coord = Coord::new_unchecked(11, 10);
 
@@ -97,8 +100,8 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                     let str_roll = expected_rng.random_range(0..19u32) as i32;
                     let roll = expected_rng.random_range(1..=20u32);
                     // tmp == roll misses; tmp == roll+1 hits (strict >).
-                    world.arena.actors.get_mut(target).unwrap().ac =
-                        roll as i32 - (1 + level as i32 + 1 + abon) + i32::from(hit);
+                    let want = roll as i32 - (1 + level as i32 + 1 + abon) + i32::from(hit);
+                    aim::aim_at(&mut world, target, want);
                     // C hitum: `if (tmp > dieroll) exercise(A_DEX, TRUE)`.
                     let dex_roll = hit.then(|| expected_rng.random_range(0..19u32) as i32);
                     let expected_damage = if hit {

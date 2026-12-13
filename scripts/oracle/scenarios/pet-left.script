@@ -1,5 +1,7 @@
 ; pet-left: the hero goes down the stairs while her tame gnome is far away, waits 40 turns, and comes back up: the gnome stayed on the level
 ; and is found again (mon_catchup_elapsed_time, losedogs)
+@want \A(?=.*^msg You descend the stairs\.)(?=.*^msg You climb up the stairs\.)(?=.*^call dog_move )
+@seed 411201217
 @pet none
 @turns
 @calls mon_arrive dog_move

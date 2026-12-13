@@ -1,5 +1,8 @@
 ; flee-elbereth: the hero engraves Elbereth with her fingers (`E` `-`), then
 ; waits 20 turns (`s`); onscary on an engraving, the erosion of it
+@want ^ret onscary 1
+@seed 269385185
+@retry 12
 @turns
 @calls onscary m_move mfndpos
 @cap 1000

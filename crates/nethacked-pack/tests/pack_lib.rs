@@ -446,12 +446,12 @@ fn test_hash_determinism_and_tamper_rejection() {
     }
 
     // Tamper format version
-    json["format"] = serde_json::json!(2);
+    json["format"] = serde_json::json!(3);
     fs::write(&nhpack_file, serde_json::to_string_pretty(&json).unwrap()).unwrap();
 
     let format_err = load_nhpack(&nhpack_file).unwrap_err();
     match format_err {
-        PackError::Format(v) => assert_eq!(v, 2),
+        PackError::Format(v) => assert_eq!(v, 3),
         other => panic!("expected Format error, got {other:?}"),
     }
 }
@@ -789,7 +789,7 @@ fn old_compiled_ruleset_preserves_canonical_hash_when_new_metadata_is_absent() {
 }
 
 #[test]
-fn old_compiled_artifact_metadata_defaults_load_with_verified_hash() {
+fn old_compiled_artifact_metadata_defaults_load_with_verified_hash_in_the_current_format() {
     let mut value = serde_json::to_value(&*Ruleset::vanilla()).unwrap();
     value.as_object_mut().unwrap().remove("artifacts");
     for item in value["items"].as_array_mut().unwrap() {
@@ -799,6 +799,13 @@ fn old_compiled_artifact_metadata_defaults_load_with_verified_hash() {
     let hash = ruleset_hash(&old);
     let packed =
         serde_json::json!({"format":1,"manifest":value["manifest"],"ruleset":value,"hash":hash});
+    // GR4-3: the old format is refused; the same bundle of the current format loads
+    assert!(matches!(
+        nethacked_pack::load_nhpack_bytes(&serde_json::to_vec(&packed).unwrap()),
+        Err(PackError::Format(1))
+    ));
+    let mut packed = packed;
+    packed["format"] = serde_json::json!(nethacked_pack::PACK_FORMAT_VERSION);
     let (loaded, reference, _) =
         nethacked_pack::load_nhpack_bytes(&serde_json::to_vec(&packed).unwrap()).unwrap();
     assert_eq!(reference.hash, hash);
@@ -873,9 +880,9 @@ generation_weight = {weight}
             .generation_weight_missing
     );
     assert_eq!(ruleset_hash(&rules), pack.hash);
-    // A seed whose depth 4 holds the custom item (33 since M4 G3's kit and I1's shuffle).
+    // A seed whose depth 4 holds the custom item (31 since M5a C1's births draw as C's).
     let mut world = SimulationWorld::new_with_character_and_ruleset(
-        33,
+        31,
         CharacterConfig::default(),
         rules.clone(),
         reference.clone(),
@@ -944,4 +951,21 @@ generation_weight = {weight}
         serde_json::from_str::<serde_json::Value>(&loaded.to_save_json().unwrap()).unwrap()
     );
     fs::remove_dir_all(dir).unwrap();
+}
+
+/// GR4-3: a bundle of an older format (v0.7 wrote 1) is refused, with the way out in the message.
+#[test]
+fn a_bundle_of_the_old_format_is_refused_with_what_to_do() {
+    let (pack, _) =
+        nethacked_pack::build_from_files(&nethacked_pack::vanilla_pack_files()).unwrap();
+    assert_eq!(nethacked_pack::PACK_FORMAT_VERSION, 2);
+    let mut json = serde_json::to_value(&pack).unwrap();
+    json["format"] = serde_json::json!(1);
+    let err = nethacked_pack::load_nhpack_bytes(&serde_json::to_vec(&json).unwrap()).unwrap_err();
+    assert!(matches!(err, PackError::Format(1)));
+    let text = err.to_string();
+    assert!(
+        text.contains("version 1") && text.contains("Build the pack again"),
+        "{text}"
+    );
 }

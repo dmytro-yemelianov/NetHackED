@@ -418,9 +418,6 @@ fn full_save_holes_credit_native_continuation_and_legacy_defaults() {
 
 #[test]
 fn owned_custom_speed_is_snapshotted_and_constructors_never_allocate() {
-    use nethacked_arena::ActorSex;
-    use nethacked_data::monsters::MonsterSpawnContext;
-    use rand::Rng;
     use std::sync::Arc;
     let mut w = world();
     let mut rules = (*w.ruleset).clone();
@@ -471,29 +468,14 @@ fn owned_custom_speed_is_snapshotted_and_constructors_never_allocate() {
     w.arena.actors[id].is_peaceful = false;
     w.rng = ChaCha8Rng::from_seed([0; 32]);
     assert_eq!(waits(&mut w, id, 6), (vec![1; 6], vec![0, 1, 0, 0, 1, 0]));
-    let def = w.ruleset.monster("human").unwrap();
     let static_actor = nethacked_data::monsters::create_monster_record(
         nethacked_data::MonsterSpeciesId::HUMAN,
         Coord::new_unchecked(70, 10),
         &mut w.rng,
     );
     assert_eq!(static_actor.movement, 0);
-    let mut rng = ChaCha8Rng::from_seed([0; 32]);
-    let mut expected = rng.clone();
-    expected.random_range(0..2u32);
-    expected.random_range(0..4u32);
-    let dummy = w.ruleset.create_revival_record_from_def(
-        def,
-        Coord::new_unchecked(70, 10),
-        MonsterSpawnContext::default(),
-        (1, 1),
-        Some(ActorSex::Male),
-        &mut rng,
-    );
-    assert_eq!(dummy.movement, 0);
-    assert_eq!(rng, expected);
     assert_eq!(w.arena.actors[w.player_id].movement, 0);
-    let mut individual = dummy;
+    let mut individual = static_actor;
     individual.movement = 23;
     let saved = nethacked_arena::SavedMonsterTraits::from_actor(&individual, 0);
     assert_eq!(saved.actor.movement, 23);

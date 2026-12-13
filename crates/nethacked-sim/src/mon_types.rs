@@ -94,6 +94,16 @@ pub enum MMove {
     NoMoves,
 }
 
+/// The lists a monster goes to when it leaves the level (C `relmon`'s
+/// `monst_list`): `&gm.migrating_mons` or `&gm.mydogs`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MonList {
+    /// C `gm.migrating_mons`.
+    Migrating,
+    /// C `gm.mydogs`: the pets that go with the hero.
+    MyDogs,
+}
+
 /// C's result of `mattackm` and `mdisplacem`: the `M_ATTK_*` bits
 /// (monattk.h:108-112).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

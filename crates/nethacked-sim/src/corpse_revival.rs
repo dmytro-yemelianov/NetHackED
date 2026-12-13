@@ -1,55 +1,233 @@
-//! Selected ordinary Troll family, source-only C 16ff5911: zap.c:713–1122,
-//! do.c:2251–2294, teleport.c:53–275,578–712, makemon.c:1179–1299.
-//! Global IDs/wrap, mextra/pet abuse, apparent hero position, unique
-//! substitution, burial/contents and Rider/Ice families remain separate owners.
+//! The troll that gets up again (C do.c `revive_mon`, zap.c `revive` and
+//! `montraits`), when its corpse's timer runs out.
+//!
+//! Not modelled: Riders, zombies, eels and the corpses of ice; the lines of
+//! `revive_corpse` (M5b), the ghost that returns to its body (M7), and C's
+//! `wary_dog` for a pet that comes back (P1).
+
+use std::sync::Arc;
+
+use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MonState};
+use nethacked_data::corpses::CorpseDefinition;
+use nethacked_data::mondata;
+use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy, DamageType};
+use nethacked_data::ruleset::MonsterDef;
+use nethacked_data::ItemKindId;
+use nethacked_types::{Coord, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
+
+use crate::events::GameEvent;
+use crate::mkobj::species::Mndx;
+use crate::mon_types::MmFlags;
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
-use nethacked_arena::ItemId;
+
+/// What every creature that returns from the dead is made with.
+const REVIVED: MmFlags =
+    MmFlags(MmFlags::NO_MINVENT.0 | MmFlags::NOWAIT.0 | MmFlags::NOMSG.0 | MmFlags::NOCOUNTBIRTH.0);
+
+/// Whether the corpse is one of a troll that gets up by itself.
+fn is_ordinary_troll(def: &MonsterDef) -> bool {
+    def.glyph == 'T'
+        && def.corpse_timeout_policy == CorpseTimeoutPolicy::Ordinary
+        && def.corpse_thaw_policy == CorpseThawPolicy::Ordinary
+}
 
 impl SimulationWorld {
-    /// Expiry was consumed and reported before this callback. Unsupported
-    /// families remain neutral; ordinary failures reschedule fresh five-d50 rot.
-    pub(crate) fn revive_ordinary_troll(&mut self, id: ItemId) {
-        let input = crate::revival_law::RevivalInput {
-            ruleset: &self.ruleset,
-            items: &self.arena.items,
-            actors: &self.arena.actors,
-            level: &self.level,
-            genocide_registry: &self.genocide_registry,
-            player: self.player_id,
-            branch: self.current_branch,
-            level_difficulty: self.level_difficulty(self.current_branch, self.depth) as u32,
-            hero_alignment: self.hero_alignment(),
-            hero_race: self.hero_race,
-            alignment_record: self.alignment_record,
-            role_name: &self.role_name,
+    /// C `revive_mon(body)`: the timer of the corpse `id` ran out. The troll
+    /// revives, or else its corpse rots away.
+    // C: do.c revive_mon
+    pub(crate) fn revive_mon(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
+        let Some(item) = self.arena.items.get(id).filter(|i| i.is_corpse()) else {
+            return;
         };
-        let attempt = crate::revival_law::ordinary_troll_attempt(id, &input, &mut self.rng);
+        match self.ruleset.corpse_body_definition(item) {
+            CorpseDefinition::Owned(body) if is_ordinary_troll(body) => {}
+            _ => return,
+        }
+        if self.revive(id, events).is_some() {
+            return;
+        }
+        let age = i64::from(self.arena.items[id].corpse_age);
+        let when = (i64::from(self.d(5, 50)) - age).max(1) as u64;
         let target = ObjectTimerTarget::Active(id);
-        match attempt {
-            crate::revival_law::RevivalAttempt::Unsupported => {}
-            crate::revival_law::RevivalAttempt::Failed { rot_delay } => {
-                if !self
-                    .object_timers
-                    .entries()
-                    .iter()
-                    .any(|t| t.target == target && t.kind == ObjectTimerKind::RotCorpse)
-                {
-                    self.start_object_timer(target, ObjectTimerKind::RotCorpse, rot_delay)
-                        .expect("revival rot deadline fits");
-                }
+        let mut timers = self.object_timers.entries().iter();
+        if !timers.any(|t| t.target == target && t.kind == ObjectTimerKind::RotCorpse) {
+            self.start_object_timer(target, ObjectTimerKind::RotCorpse, when)
+                .expect("revival rot deadline fits");
+        }
+    }
+
+    /// C `revive(corpse, FALSE)`: the creature of the corpse `id` lives
+    /// again, where the corpse is or next to it, and the corpse is gone.
+    // C: zap.c revive
+    fn revive(&mut self, id: ItemId, events: &mut Vec<GameEvent>) -> Option<ActorId> {
+        let mut at = self.revival_place(id)?;
+        let rules = Arc::clone(&self.ruleset);
+        let item = self.arena.items[id].clone();
+        let CorpseDefinition::Owned(body) = rules.corpse_body_definition(&item) else {
+            return None;
+        };
+        if self.mon_at(at).is_some() {
+            at = self.enexto(at, body).unwrap_or(at);
+        }
+        if item.corpse_no_revive || !self.arena.items_in_container(id).is_empty() {
+            return None;
+        }
+        let CorpseDefinition::Owned(def) = rules.corpse_revival_definition(&item) else {
+            return None;
+        };
+        let species = rules.monsters.iter().position(|d| std::ptr::eq(d, def))?;
+        let mon = if item.saved_monster_traits.is_some() {
+            self.montraits(&item, species, at, events)?
+        } else {
+            let sex = match item.enchantment & CORPSTAT_GENDER {
+                CORPSTAT_FEMALE => MmFlags::FEMALE,
+                CORPSTAT_MALE => MmFlags::MALE,
+                _ => MmFlags::NONE,
+            };
+            self.makemon(Some(species), Some(at), REVIVED | sex, events)?
+        };
+        self.leave_the_corpse(id, mon);
+        Some(mon)
+    }
+
+    /// Where the corpse `id` may give its creature back: on the floor, in a
+    /// pack, or in a container that is open, not deep inside others, no
+    /// statue, and one time in 40 a bag of holding.
+    // C: zap.c revive
+    fn revival_place(&mut self, id: ItemId) -> Option<Coord> {
+        let mut location = self.arena.items[id].location.clone();
+        let mut parents: Vec<ItemId> = Vec::new();
+        while let ItemLocation::InContainer(parent) = location {
+            if parents.contains(&parent) {
+                return None;
             }
-            crate::revival_law::RevivalAttempt::Revived { actor } => {
-                self.arena.spawn_actor(actor);
-                if self.arena.items[id].quantity > 1 {
-                    let _split_identity = self.rn2(2);
-                    self.consume_split_timer_serials(target);
-                    self.arena.items[id].quantity -= 1;
-                } else {
-                    self.cancel_object_timers(target);
-                    self.arena.destroy_item(id);
-                    self.forget_rot_corpse_references(id);
-                }
+            parents.push(parent);
+            location = self.arena.items.get(parent)?.location.clone();
+        }
+        let at = match location {
+            ItemLocation::Floor(at) => at,
+            ItemLocation::CarriedBy(who) => {
+                self.arena.actors.get(who).filter(|a| !a.is_dead)?.coord
+            }
+            _ => return None,
+        };
+        if at.x == 0 || at.x >= COLNO || at.y >= ROWNO {
+            return None;
+        }
+        if let Some(&holder) = parents.first() {
+            let container = &self.arena.items[holder];
+            let held = container.is_bag_of_holding;
+            // C container_nesting counts the parents of the container itself
+            if container.locked
+                || parents.len() > 3
+                || self.otyp(holder) == Some(ItemKindId::STATUE)
+                || (held && self.rn2(40) != 0)
+            {
+                return None;
             }
         }
+        Some(at)
+    }
+
+    /// C `montraits(obj, cc, FALSE)`: the very creature that died, healed and
+    /// whole, in the place of a new one of its species.
+    // C: zap.c montraits
+    fn montraits(
+        &mut self,
+        corpse: &ItemRecord,
+        species: Mndx,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ActorId> {
+        let mut old = corpse.saved_monster_traits.as_ref()?.actor.clone();
+        if old.max_hp == 0 {
+            return None;
+        }
+        let new = self.makemon(Some(species), Some(at), REVIVED | MmFlags::NOTAIL, events)?;
+        let rules = Arc::clone(&self.ruleset);
+        let def = &rules.monsters[species];
+        // a drained one may get some of its levels back
+        if self.arena.actors[new].level < def.level {
+            let level = self.rnd(def.level + 1);
+            if level > self.arena.actors[new].level {
+                while self.arena.actors[new].level < level {
+                    self.arena.actors[new].level += 1;
+                    let gain = self.monhp_per_lvl(new);
+                    self.arena.actors[new].max_hp += gain;
+                }
+                old.level = level;
+            }
+        }
+        let made = &self.arena.actors[new];
+        old.max_hp = old.max_hp.max(made.max_hp);
+        old.hp = old.max_hp;
+        old.coord = made.coord;
+        old.is_dead = false;
+        old.is_fleeing = made.is_fleeing;
+        old.mon = mon_state_of_revived(&old.mon, &made.mon);
+        // most that were cancelled are so no more
+        let seduces = |ad| matches!(ad, DamageType::Seduce | DamageType::SeduceSex);
+        old.is_cancelled &= def.attacks.iter().any(|a| seduces(a.ad));
+        old.intrinsics.blind = false;
+        self.arena.actors[new] = old;
+        Some(new)
+    }
+
+    /// The end of C `revive`: the creature shows itself, with the wounds of a
+    /// corpse that was eaten from and its name, and the corpse is gone.
+    // C: zap.c revive
+    fn leave_the_corpse(&mut self, id: ItemId, mon: ActorId) {
+        let one = if self.arena.items[id].quantity > 1 {
+            self.splitobj(id, 1)
+        } else {
+            id
+        };
+        if self.arena.items[one].obj.oeaten > 0 {
+            let hp = self.arena.actors[mon].hp;
+            self.arena.actors[mon].hp = self.eaten_stat(hp, one);
+        }
+        let def = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
+        let unique = def.is_some_and(mondata::unique_corpstat);
+        if let Some(name) = self.arena.items[one].obj.oname.clone().filter(|_| !unique) {
+            self.christen_monst(mon, &name);
+        }
+        let m = &mut self.arena.actors[mon].mon;
+        m.mundetected = false;
+        m.m_ap_type = Default::default();
+        m.mrevived = true;
+        self.dealloc_obj(one);
+        self.forget_rot_corpse_references(one);
+    }
+}
+
+/// What C `montraits` leaves of the dead one's state `old`, with the place and
+/// number of `new`.
+// C: zap.c montraits
+fn mon_state_of_revived(old: &MonState, new: &MonState) -> MonState {
+    MonState {
+        birth: new.birth,
+        m_id: new.m_id,
+        mux: new.mux,
+        muy: new.muy,
+        mw: new.mw,
+        misc_worn_check: new.misc_worn_check,
+        weapon_check: new.weapon_check,
+        mtrapseen: new.mtrapseen,
+        mundetected: new.mundetected,
+        mfleetim: new.mfleetim,
+        mlstmv: new.mlstmv,
+        m_ap_type: new.m_ap_type,
+        mrevived: true,
+        mavenge: false,
+        meating: 0,
+        mtrapped: false,
+        msleeping: false,
+        mfrozen: 0,
+        mcanmove: true,
+        mcansee: true,
+        mblinded: 0,
+        mstun: false,
+        mconf: false,
+        ..old.clone()
     }
 }

@@ -1,5 +1,7 @@
 ; walk-trapped: a bear trap, a pit, a squeaky board and a web in the room, a hill orc, a jackal, a gnome and a giant spider walking over them;
 ; some of the monsters have seen such traps (mtrapseen) and some not
+@want ^msg The jackal falls into a pit!
+@seed 2342990792
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 600

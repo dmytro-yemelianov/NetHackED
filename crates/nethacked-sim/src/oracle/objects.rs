@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use nethacked_arena::{ItemId, ItemLocation, ItemRecord, ObjState};
 use nethacked_data::{ItemKindId as K, ObjIdx};
-use nethacked_types::Buc;
+use nethacked_types::{Buc, ItemClass};
 use serde_json::{Map, Value};
 
 use crate::world::SimulationWorld;
@@ -64,9 +64,18 @@ const FLAGS: [Flag; 17] = [
     ("tknown", |i| i.trap_known, |i, v| i.trap_known = v),
     ("olocked", |i| i.locked, |i, v| i.locked = v),
     ("obroken", |i| i.obj.obroken, |i, v| i.obj.obroken = v),
-    ("otrapped", |i| i.trapped, |i, v| i.trapped = v),
+    // obj.h:139: `opoisoned` is the same bit
+    (
+        "otrapped",
+        |i| i.trapped || i.poisoned,
+        |i, v| i.trapped = v && i.class != ItemClass::Weapon,
+    ),
     ("nomerge", |i| i.obj.nomerge, |i, v| i.obj.nomerge = v),
-    ("opoisoned", |i| i.poisoned, |i, v| i.poisoned = v),
+    (
+        "opoisoned",
+        |i| i.trapped || i.poisoned,
+        |i, v| i.poisoned = v && i.class == ItemClass::Weapon,
+    ),
     (
         "cursed",
         |i| i.buc == Buc::Cursed,
@@ -271,7 +280,9 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
     if item.obj.invlet != '\0' {
         o.insert("invlet".into(), (item.obj.invlet as u32).into());
     }
-    if let Some(name) = &item.obj.oname {
+    // the engine's artifact is a kind of its own, with the name that C gives it
+    let called = item.artifact_id.as_ref().map(|_| &item.name);
+    if let Some(name) = item.obj.oname.as_ref().or(called) {
         o.insert("oname".into(), name.clone().into());
     }
     let inside = w.arena.items_in_container(id);

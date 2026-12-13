@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 14
-# Dx: 16
-# Co: 18
-# In: 10
-# Wi: 8
-# Ch: 9
+# St: 18
+# Dx: 11
+# Co: 16
+# In: 9
+# Wi: 7
+# Ch: 12
 # hp: 16
 # hpmax: 16
 # pw: 2
@@ -22,12 +22,14 @@
 # encumbrance: Unencumbered
 # setup: none
 # debug_flags: mongen=on hunger=on
-# end-St: 14
-# end-Dx: 16
-# end-Co: 18
-# end-In: 10
-# end-Wi: 8
-# end-Ch: 9
+# seed: 18068807
+# now: 1797163200
+# end-St: 18
+# end-Dx: 11
+# end-Co: 16
+# end-In: 9
+# end-Wi: 7
+# end-Ch: 12
 # end-hp: 16
 # end-hpmax: 16
 # end-pw: 2
@@ -40,203 +42,203 @@
 # end-luck: 0
 # end-encumbrance: Unencumbered
 step init_objects ident=2
-rng rn2(2)=1 @randomize_gem_colors o_init.c:89
-rng rn2(2)=0 @randomize_gem_colors o_init.c:92
+rng rn2(2)=0 @randomize_gem_colors o_init.c:89
+rng rn2(2)=1 @randomize_gem_colors o_init.c:92
 rng rn2(4)=0 @randomize_gem_colors o_init.c:95
-rng rn2(11)=6 @shuffle o_init.c:129
-rng rn2(10)=0 @shuffle o_init.c:129
-rng rn2(9)=1 @shuffle o_init.c:129
+rng rn2(11)=5 @shuffle o_init.c:129
+rng rn2(10)=3 @shuffle o_init.c:129
+rng rn2(9)=6 @shuffle o_init.c:129
 rng rn2(8)=3 @shuffle o_init.c:129
-rng rn2(7)=4 @shuffle o_init.c:129
-rng rn2(6)=5 @shuffle o_init.c:129
-rng rn2(5)=1 @shuffle o_init.c:129
-rng rn2(4)=3 @shuffle o_init.c:129
+rng rn2(7)=6 @shuffle o_init.c:129
+rng rn2(6)=4 @shuffle o_init.c:129
+rng rn2(5)=3 @shuffle o_init.c:129
+rng rn2(4)=1 @shuffle o_init.c:129
 rng rn2(3)=2 @shuffle o_init.c:129
+rng rn2(2)=0 @shuffle o_init.c:129
+rng rn2(1)=0 @shuffle o_init.c:129
+rng rn2(25)=9 @shuffle o_init.c:129
+rng rn2(24)=1 @shuffle o_init.c:129
+rng rn2(23)=1 @shuffle o_init.c:129
+rng rn2(22)=15 @shuffle o_init.c:129
+rng rn2(21)=17 @shuffle o_init.c:129
+rng rn2(20)=12 @shuffle o_init.c:129
+rng rn2(19)=11 @shuffle o_init.c:129
+rng rn2(18)=3 @shuffle o_init.c:129
+rng rn2(17)=7 @shuffle o_init.c:129
+rng rn2(16)=4 @shuffle o_init.c:129
+rng rn2(15)=1 @shuffle o_init.c:129
+rng rn2(14)=7 @shuffle o_init.c:129
+rng rn2(13)=3 @shuffle o_init.c:129
+rng rn2(12)=6 @shuffle o_init.c:129
+rng rn2(11)=5 @shuffle o_init.c:129
+rng rn2(10)=0 @shuffle o_init.c:129
+rng rn2(9)=6 @shuffle o_init.c:129
+rng rn2(8)=1 @shuffle o_init.c:129
+rng rn2(7)=5 @shuffle o_init.c:129
+rng rn2(6)=0 @shuffle o_init.c:129
+rng rn2(5)=4 @shuffle o_init.c:129
+rng rn2(4)=2 @shuffle o_init.c:129
+rng rn2(3)=1 @shuffle o_init.c:129
+rng rn2(2)=0 @shuffle o_init.c:129
+rng rn2(1)=0 @shuffle o_init.c:129
+rng rn2(28)=14 @shuffle o_init.c:129
+rng rn2(27)=7 @shuffle o_init.c:129
+rng rn2(26)=3 @shuffle o_init.c:129
+rng rn2(25)=11 @shuffle o_init.c:129
+rng rn2(24)=18 @shuffle o_init.c:129
+rng rn2(23)=12 @shuffle o_init.c:129
+rng rn2(22)=3 @shuffle o_init.c:129
+rng rn2(21)=1 @shuffle o_init.c:129
+rng rn2(20)=5 @shuffle o_init.c:129
+rng rn2(19)=13 @shuffle o_init.c:129
+rng rn2(18)=14 @shuffle o_init.c:129
+rng rn2(17)=0 @shuffle o_init.c:129
+rng rn2(16)=14 @shuffle o_init.c:129
+rng rn2(15)=7 @shuffle o_init.c:129
+rng rn2(14)=7 @shuffle o_init.c:129
+rng rn2(13)=7 @shuffle o_init.c:129
+rng rn2(12)=6 @shuffle o_init.c:129
+rng rn2(11)=5 @shuffle o_init.c:129
+rng rn2(10)=2 @shuffle o_init.c:129
+rng rn2(9)=0 @shuffle o_init.c:129
+rng rn2(8)=4 @shuffle o_init.c:129
+rng rn2(7)=3 @shuffle o_init.c:129
+rng rn2(6)=4 @shuffle o_init.c:129
+rng rn2(5)=1 @shuffle o_init.c:129
+rng rn2(4)=2 @shuffle o_init.c:129
+rng rn2(3)=1 @shuffle o_init.c:129
+rng rn2(2)=0 @shuffle o_init.c:129
+rng rn2(1)=0 @shuffle o_init.c:129
+rng rn2(41)=2 @shuffle o_init.c:129
+rng rn2(40)=35 @shuffle o_init.c:129
+rng rn2(39)=0 @shuffle o_init.c:129
+rng rn2(38)=31 @shuffle o_init.c:129
+rng rn2(37)=35 @shuffle o_init.c:129
+rng rn2(36)=27 @shuffle o_init.c:129
+rng rn2(35)=13 @shuffle o_init.c:129
+rng rn2(34)=5 @shuffle o_init.c:129
+rng rn2(33)=0 @shuffle o_init.c:129
+rng rn2(32)=9 @shuffle o_init.c:129
+rng rn2(31)=14 @shuffle o_init.c:129
+rng rn2(30)=24 @shuffle o_init.c:129
+rng rn2(29)=21 @shuffle o_init.c:129
+rng rn2(28)=0 @shuffle o_init.c:129
+rng rn2(27)=4 @shuffle o_init.c:129
+rng rn2(26)=9 @shuffle o_init.c:129
+rng rn2(25)=12 @shuffle o_init.c:129
+rng rn2(24)=10 @shuffle o_init.c:129
+rng rn2(23)=1 @shuffle o_init.c:129
+rng rn2(22)=18 @shuffle o_init.c:129
+rng rn2(21)=0 @shuffle o_init.c:129
+rng rn2(20)=8 @shuffle o_init.c:129
+rng rn2(19)=15 @shuffle o_init.c:129
+rng rn2(18)=16 @shuffle o_init.c:129
+rng rn2(17)=12 @shuffle o_init.c:129
+rng rn2(16)=13 @shuffle o_init.c:129
+rng rn2(15)=12 @shuffle o_init.c:129
+rng rn2(14)=4 @shuffle o_init.c:129
+rng rn2(13)=7 @shuffle o_init.c:129
+rng rn2(12)=5 @shuffle o_init.c:129
+rng rn2(11)=8 @shuffle o_init.c:129
+rng rn2(10)=8 @shuffle o_init.c:129
+rng rn2(9)=2 @shuffle o_init.c:129
+rng rn2(8)=0 @shuffle o_init.c:129
+rng rn2(7)=3 @shuffle o_init.c:129
+rng rn2(6)=1 @shuffle o_init.c:129
+rng rn2(5)=2 @shuffle o_init.c:129
+rng rn2(4)=3 @shuffle o_init.c:129
+rng rn2(3)=1 @shuffle o_init.c:129
 rng rn2(2)=1 @shuffle o_init.c:129
 rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(25)=21 @shuffle o_init.c:129
-rng rn2(24)=11 @shuffle o_init.c:129
+rng rn2(41)=25 @shuffle o_init.c:129
+rng rn2(40)=2 @shuffle o_init.c:129
+rng rn2(39)=12 @shuffle o_init.c:129
+rng rn2(38)=3 @shuffle o_init.c:129
+rng rn2(37)=32 @shuffle o_init.c:129
+rng rn2(36)=33 @shuffle o_init.c:129
+rng rn2(35)=0 @shuffle o_init.c:129
+rng rn2(34)=27 @shuffle o_init.c:129
+rng rn2(33)=13 @shuffle o_init.c:129
+rng rn2(32)=25 @shuffle o_init.c:129
+rng rn2(31)=28 @shuffle o_init.c:129
+rng rn2(30)=4 @shuffle o_init.c:129
+rng rn2(29)=5 @shuffle o_init.c:129
+rng rn2(28)=14 @shuffle o_init.c:129
+rng rn2(27)=22 @shuffle o_init.c:129
+rng rn2(26)=21 @shuffle o_init.c:129
+rng rn2(25)=20 @shuffle o_init.c:129
+rng rn2(24)=22 @shuffle o_init.c:129
 rng rn2(23)=12 @shuffle o_init.c:129
-rng rn2(22)=7 @shuffle o_init.c:129
-rng rn2(21)=5 @shuffle o_init.c:129
-rng rn2(20)=9 @shuffle o_init.c:129
-rng rn2(19)=18 @shuffle o_init.c:129
-rng rn2(18)=17 @shuffle o_init.c:129
-rng rn2(17)=8 @shuffle o_init.c:129
-rng rn2(16)=1 @shuffle o_init.c:129
-rng rn2(15)=9 @shuffle o_init.c:129
-rng rn2(14)=3 @shuffle o_init.c:129
-rng rn2(13)=11 @shuffle o_init.c:129
-rng rn2(12)=1 @shuffle o_init.c:129
-rng rn2(11)=0 @shuffle o_init.c:129
-rng rn2(10)=2 @shuffle o_init.c:129
-rng rn2(9)=5 @shuffle o_init.c:129
-rng rn2(8)=6 @shuffle o_init.c:129
-rng rn2(7)=6 @shuffle o_init.c:129
-rng rn2(6)=5 @shuffle o_init.c:129
+rng rn2(22)=17 @shuffle o_init.c:129
+rng rn2(21)=13 @shuffle o_init.c:129
+rng rn2(20)=11 @shuffle o_init.c:129
+rng rn2(19)=3 @shuffle o_init.c:129
+rng rn2(18)=13 @shuffle o_init.c:129
+rng rn2(17)=10 @shuffle o_init.c:129
+rng rn2(16)=6 @shuffle o_init.c:129
+rng rn2(15)=14 @shuffle o_init.c:129
+rng rn2(14)=6 @shuffle o_init.c:129
+rng rn2(13)=5 @shuffle o_init.c:129
+rng rn2(12)=6 @shuffle o_init.c:129
+rng rn2(11)=10 @shuffle o_init.c:129
+rng rn2(10)=9 @shuffle o_init.c:129
+rng rn2(9)=0 @shuffle o_init.c:129
+rng rn2(8)=7 @shuffle o_init.c:129
+rng rn2(7)=2 @shuffle o_init.c:129
+rng rn2(6)=0 @shuffle o_init.c:129
 rng rn2(5)=0 @shuffle o_init.c:129
-rng rn2(4)=0 @shuffle o_init.c:129
+rng rn2(4)=1 @shuffle o_init.c:129
 rng rn2(3)=1 @shuffle o_init.c:129
 rng rn2(2)=1 @shuffle o_init.c:129
 rng rn2(1)=0 @shuffle o_init.c:129
 rng rn2(28)=14 @shuffle o_init.c:129
-rng rn2(27)=22 @shuffle o_init.c:129
-rng rn2(26)=17 @shuffle o_init.c:129
-rng rn2(25)=18 @shuffle o_init.c:129
-rng rn2(24)=5 @shuffle o_init.c:129
-rng rn2(23)=20 @shuffle o_init.c:129
-rng rn2(22)=17 @shuffle o_init.c:129
-rng rn2(21)=0 @shuffle o_init.c:129
-rng rn2(20)=10 @shuffle o_init.c:129
-rng rn2(19)=9 @shuffle o_init.c:129
-rng rn2(18)=17 @shuffle o_init.c:129
+rng rn2(27)=26 @shuffle o_init.c:129
+rng rn2(26)=6 @shuffle o_init.c:129
+rng rn2(25)=22 @shuffle o_init.c:129
+rng rn2(24)=17 @shuffle o_init.c:129
+rng rn2(23)=5 @shuffle o_init.c:129
+rng rn2(22)=13 @shuffle o_init.c:129
+rng rn2(21)=4 @shuffle o_init.c:129
+rng rn2(20)=4 @shuffle o_init.c:129
+rng rn2(19)=16 @shuffle o_init.c:129
+rng rn2(18)=16 @shuffle o_init.c:129
 rng rn2(17)=12 @shuffle o_init.c:129
-rng rn2(16)=0 @shuffle o_init.c:129
-rng rn2(15)=9 @shuffle o_init.c:129
-rng rn2(14)=2 @shuffle o_init.c:129
-rng rn2(13)=8 @shuffle o_init.c:129
-rng rn2(12)=1 @shuffle o_init.c:129
-rng rn2(11)=9 @shuffle o_init.c:129
+rng rn2(16)=3 @shuffle o_init.c:129
+rng rn2(15)=12 @shuffle o_init.c:129
+rng rn2(14)=10 @shuffle o_init.c:129
+rng rn2(13)=3 @shuffle o_init.c:129
+rng rn2(12)=5 @shuffle o_init.c:129
+rng rn2(11)=1 @shuffle o_init.c:129
 rng rn2(10)=0 @shuffle o_init.c:129
-rng rn2(9)=8 @shuffle o_init.c:129
-rng rn2(8)=6 @shuffle o_init.c:129
-rng rn2(7)=4 @shuffle o_init.c:129
-rng rn2(6)=1 @shuffle o_init.c:129
-rng rn2(5)=1 @shuffle o_init.c:129
-rng rn2(4)=2 @shuffle o_init.c:129
-rng rn2(3)=2 @shuffle o_init.c:129
-rng rn2(2)=0 @shuffle o_init.c:129
-rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(41)=30 @shuffle o_init.c:129
-rng rn2(40)=34 @shuffle o_init.c:129
-rng rn2(39)=33 @shuffle o_init.c:129
-rng rn2(38)=16 @shuffle o_init.c:129
-rng rn2(37)=36 @shuffle o_init.c:129
-rng rn2(36)=28 @shuffle o_init.c:129
-rng rn2(35)=8 @shuffle o_init.c:129
-rng rn2(34)=12 @shuffle o_init.c:129
-rng rn2(33)=5 @shuffle o_init.c:129
-rng rn2(32)=26 @shuffle o_init.c:129
-rng rn2(31)=24 @shuffle o_init.c:129
-rng rn2(30)=8 @shuffle o_init.c:129
-rng rn2(29)=16 @shuffle o_init.c:129
-rng rn2(28)=20 @shuffle o_init.c:129
-rng rn2(27)=12 @shuffle o_init.c:129
-rng rn2(26)=25 @shuffle o_init.c:129
-rng rn2(25)=19 @shuffle o_init.c:129
-rng rn2(24)=7 @shuffle o_init.c:129
-rng rn2(23)=20 @shuffle o_init.c:129
-rng rn2(22)=10 @shuffle o_init.c:129
-rng rn2(21)=20 @shuffle o_init.c:129
-rng rn2(20)=14 @shuffle o_init.c:129
-rng rn2(19)=8 @shuffle o_init.c:129
-rng rn2(18)=12 @shuffle o_init.c:129
-rng rn2(17)=3 @shuffle o_init.c:129
-rng rn2(16)=13 @shuffle o_init.c:129
-rng rn2(15)=14 @shuffle o_init.c:129
-rng rn2(14)=0 @shuffle o_init.c:129
-rng rn2(13)=12 @shuffle o_init.c:129
-rng rn2(12)=9 @shuffle o_init.c:129
-rng rn2(11)=10 @shuffle o_init.c:129
-rng rn2(10)=8 @shuffle o_init.c:129
-rng rn2(9)=1 @shuffle o_init.c:129
-rng rn2(8)=6 @shuffle o_init.c:129
-rng rn2(7)=0 @shuffle o_init.c:129
-rng rn2(6)=4 @shuffle o_init.c:129
-rng rn2(5)=1 @shuffle o_init.c:129
-rng rn2(4)=0 @shuffle o_init.c:129
-rng rn2(3)=1 @shuffle o_init.c:129
-rng rn2(2)=1 @shuffle o_init.c:129
-rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(41)=29 @shuffle o_init.c:129
-rng rn2(40)=7 @shuffle o_init.c:129
-rng rn2(39)=16 @shuffle o_init.c:129
-rng rn2(38)=31 @shuffle o_init.c:129
-rng rn2(37)=11 @shuffle o_init.c:129
-rng rn2(36)=1 @shuffle o_init.c:129
-rng rn2(35)=1 @shuffle o_init.c:129
-rng rn2(34)=19 @shuffle o_init.c:129
-rng rn2(33)=19 @shuffle o_init.c:129
-rng rn2(32)=10 @shuffle o_init.c:129
-rng rn2(31)=7 @shuffle o_init.c:129
-rng rn2(30)=1 @shuffle o_init.c:129
-rng rn2(29)=5 @shuffle o_init.c:129
-rng rn2(28)=16 @shuffle o_init.c:129
-rng rn2(27)=17 @shuffle o_init.c:129
-rng rn2(26)=7 @shuffle o_init.c:129
-rng rn2(25)=20 @shuffle o_init.c:129
-rng rn2(24)=22 @shuffle o_init.c:129
-rng rn2(23)=2 @shuffle o_init.c:129
-rng rn2(22)=20 @shuffle o_init.c:129
-rng rn2(21)=14 @shuffle o_init.c:129
-rng rn2(20)=6 @shuffle o_init.c:129
-rng rn2(19)=7 @shuffle o_init.c:129
-rng rn2(18)=16 @shuffle o_init.c:129
-rng rn2(17)=13 @shuffle o_init.c:129
-rng rn2(16)=15 @shuffle o_init.c:129
-rng rn2(15)=4 @shuffle o_init.c:129
-rng rn2(14)=1 @shuffle o_init.c:129
-rng rn2(13)=1 @shuffle o_init.c:129
-rng rn2(12)=2 @shuffle o_init.c:129
-rng rn2(11)=8 @shuffle o_init.c:129
-rng rn2(10)=6 @shuffle o_init.c:129
-rng rn2(9)=4 @shuffle o_init.c:129
-rng rn2(8)=0 @shuffle o_init.c:129
-rng rn2(7)=5 @shuffle o_init.c:129
-rng rn2(6)=5 @shuffle o_init.c:129
-rng rn2(5)=1 @shuffle o_init.c:129
+rng rn2(9)=6 @shuffle o_init.c:129
+rng rn2(8)=5 @shuffle o_init.c:129
+rng rn2(7)=2 @shuffle o_init.c:129
+rng rn2(6)=0 @shuffle o_init.c:129
+rng rn2(5)=3 @shuffle o_init.c:129
 rng rn2(4)=0 @shuffle o_init.c:129
 rng rn2(3)=2 @shuffle o_init.c:129
 rng rn2(2)=0 @shuffle o_init.c:129
 rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(28)=1 @shuffle o_init.c:129
-rng rn2(27)=24 @shuffle o_init.c:129
-rng rn2(26)=13 @shuffle o_init.c:129
-rng rn2(25)=24 @shuffle o_init.c:129
-rng rn2(24)=1 @shuffle o_init.c:129
-rng rn2(23)=17 @shuffle o_init.c:129
-rng rn2(22)=17 @shuffle o_init.c:129
-rng rn2(21)=16 @shuffle o_init.c:129
-rng rn2(20)=18 @shuffle o_init.c:129
-rng rn2(19)=6 @shuffle o_init.c:129
-rng rn2(18)=16 @shuffle o_init.c:129
-rng rn2(17)=16 @shuffle o_init.c:129
-rng rn2(16)=12 @shuffle o_init.c:129
-rng rn2(15)=1 @shuffle o_init.c:129
-rng rn2(14)=6 @shuffle o_init.c:129
-rng rn2(13)=9 @shuffle o_init.c:129
-rng rn2(12)=10 @shuffle o_init.c:129
-rng rn2(11)=4 @shuffle o_init.c:129
-rng rn2(10)=1 @shuffle o_init.c:129
-rng rn2(9)=7 @shuffle o_init.c:129
-rng rn2(8)=4 @shuffle o_init.c:129
-rng rn2(7)=4 @shuffle o_init.c:129
-rng rn2(6)=3 @shuffle o_init.c:129
-rng rn2(5)=2 @shuffle o_init.c:129
-rng rn2(4)=1 @shuffle o_init.c:129
-rng rn2(3)=2 @shuffle o_init.c:129
 rng rn2(2)=0 @shuffle o_init.c:129
 rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(2)=1 @shuffle o_init.c:129
-rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(4)=0 @shuffle o_init.c:129
-rng rn2(3)=2 @shuffle o_init.c:129
-rng rn2(2)=1 @shuffle o_init.c:129
-rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(4)=0 @shuffle o_init.c:129
-rng rn2(3)=1 @shuffle o_init.c:129
-rng rn2(2)=0 @shuffle o_init.c:129
-rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(4)=1 @shuffle o_init.c:129
-rng rn2(3)=0 @shuffle o_init.c:129
-rng rn2(2)=0 @shuffle o_init.c:129
-rng rn2(1)=0 @shuffle o_init.c:129
-rng rn2(7)=4 @shuffle o_init.c:129
-rng rn2(6)=5 @shuffle o_init.c:129
-rng rn2(5)=1 @shuffle o_init.c:129
 rng rn2(4)=3 @shuffle o_init.c:129
 rng rn2(3)=0 @shuffle o_init.c:129
+rng rn2(2)=0 @shuffle o_init.c:129
+rng rn2(1)=0 @shuffle o_init.c:129
+rng rn2(4)=2 @shuffle o_init.c:129
+rng rn2(3)=1 @shuffle o_init.c:129
+rng rn2(2)=0 @shuffle o_init.c:129
+rng rn2(1)=0 @shuffle o_init.c:129
+rng rn2(4)=2 @shuffle o_init.c:129
+rng rn2(3)=2 @shuffle o_init.c:129
 rng rn2(2)=1 @shuffle o_init.c:129
+rng rn2(1)=0 @shuffle o_init.c:129
+rng rn2(7)=4 @shuffle o_init.c:129
+rng rn2(6)=0 @shuffle o_init.c:129
+rng rn2(5)=0 @shuffle o_init.c:129
+rng rn2(4)=1 @shuffle o_init.c:129
+rng rn2(3)=0 @shuffle o_init.c:129
+rng rn2(2)=0 @shuffle o_init.c:129
 rng rn2(1)=0 @shuffle o_init.c:129
 rng rn2(2)=0 @init_objects o_init.c:234
 step role_init ident=2
@@ -248,188 +250,198 @@ draws 0
 step u_init_misc ident=2
 draws 3
 step mklev ident=2
-draws 2474
-step makedog ident=48
-level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=10 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":1,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":2,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
-level row 0 typ=20{80} flags=0O{3}08{77} bits=00{80} seenv=00{80} roomno=00{80}
-level row 1 typ=20{71}2322{6}2420 flags=0O{3}0800{67}01{8}08 bits=00{71}0B{8}00 seenv=00{80} roomno=00{71}0B{8}00
-level row 2 typ=20{4}2322{3}2420{29}2322{4}2420{5}2O{22}2N2P{6}2120 flags=0O{3}0801{5}00{29}01{6}00{34}0208 bits=00{4}0B{5}00{29}0B{6}00{27}0A02{6}0A00 seenv=00{80} roomno=00{4}04{5}00{29}07{6}00{27}0B{8}00
-level row 3 typ=20{4}212P{3}2120{29}212P{3}2Q212O{6}202322{3}2420{15}212P{6}2120 flags=0O{3}080100{3}0200{29}0100{3}020200{7}01{5}00{15}0100{6}0208 bits=00{4}0A02{3}0A00{29}0A02{4}0A00{7}0B{5}00{15}0A02{6}0A00 seenv=00{80} roomno=00{4}04{5}00{29}07{6}00{7}09{5}00{15}0B{8}00
-level row 4 typ=20{4}212P{3}2N2O{3}20{26}212P{4}2N2O20{6}212P{3}2120{12}2O{3}2N2P{6}2120 flags=0O{3}080100{33}0100{12}0100{3}0200{22}0208 bits=00{4}0A02{3}0A00{29}0A02{4}0A00{7}0A02{3}0A00{15}0A02{6}0A00 seenv=00{80} roomno=00{4}04{5}00{29}07{6}00{7}09{5}00{15}0B{8}00
-level row 5 typ=20{4}212P{3}2120202O{14}20{13}212P{4}212O20{6}212P2Q2P2N2O{3}20{9}2O20202522{6}2620 flags=0O{3}080100{3}0200{29}0100{4}0200{7}01000100{17}0102{6}0108 bits=00{4}0A02{3}0A00{29}0A02{4}0A00{7}0A02{3}0A00{15}0B{8}00 seenv=00{80} roomno=00{4}04{5}00{29}07{6}00{7}09{5}00{15}0B{8}00
-level row 6 typ=20{4}212P{3}2N2O{5}202322{7}242O20{13}2522222N22262O20{6}212P{3}2120202O20{9}2O20{5}2O20{5} flags=0O{3}080100{3}0400{6}01{9}00{14}01020204020100{7}0100{3}0200{23}08 bits=00{4}0A02{3}0A00{6}0B{9}00{14}0B{6}00{7}0A02{3}0A00{24} seenv=00{80} roomno=00{4}04{5}00{6}05{9}00{14}07{6}00{7}09{5}00{24}
-level row 7 typ=20{4}252N22222620{4}2O20212P{7}2N2O{21}20{6}212P{3}2120202O20{9}2O20{11} flags=0O{3}08010002020100{6}0100{35}0100{3}0200{23}08 bits=00{4}0B{5}00{6}0A02{7}0A00{27}0A02{3}0A00{24} seenv=00{80} roomno=00{4}04{5}00{6}05{9}00{27}09{5}00{24}
-level row 8 typ=20{5}2O{3}20{5}2O2O2N2P{7}212O20{8}2O{5}20{6}2O20{6}2522222N2620202O20{9}2O20{11} flags=0O{3}0800{11}0200{7}0200{27}010202000100{23}08 bits=00{15}0A02{7}0A00{27}0B{5}00{24} seenv=00{80} roomno=00{15}05{9}00{27}09{5}00{24}
-level row 9 typ=20{7}2O20{7}212P{7}212O{5}20{3}2O2O20{10}2O20{9}2O20{3}2O20{9}2O20{11} flags=0O{3}0800{11}0100{7}0200{55}08 bits=00{15}0A02{7}0A00{56} seenv=00{80} roomno=00{15}05{9}00{56}
-level row 10 typ=20{7}2O20{7}2522{7}2620{4}2O2020232N22{7}2420{3}2O20{9}2O20{3}2O20202O{4}20{3}2O20{11} flags=0O{3}0800{11}0102{7}0100{7}010401{8}00{38}08 bits=00{15}0B{9}00{7}0B{10}00{39} seenv=00{80} roomno=00{15}05{9}00{7}06{10}00{39}
-level row 11 typ=20{7}2O20{20}2O{3}212P{8}2N2O{9}20{3}2O2O20{3}2O2O202322222N2420202O20{11} flags=0O{3}0800{27}0100{29}01{3}000100{13}08 bits=00{31}0A02{8}0A00{20}0B{5}00{14} seenv=00{80} roomno=00{31}06{10}00{20}0A{5}00{14}
-level row 12 typ=20{4}2322222N222420{20}2O212P{3}2S2P{4}2120{3}2O20{4}2O{5}20{5}2O20212P{3}212O{3}20{4}2322222420{3} flags=0O{3}0801{3}04010100{21}0100{8}0200{20}0100{3}0200{7}01{4}000008 bits=00{4}0B{6}00{21}0A02{8}0A00{20}0A02{3}0A00{7}0B{4}00{3} seenv=00{80} roomno=00{4}03{6}00{21}06{10}00{20}0A{5}00{7}0C{4}00{3}
-level row 13 typ=20{4}212P{4}2120{20}2O212P{8}2120{3}2O2O20{4}2O20{8}2O2O212P{3}212O20{6}212P2P2120{3} flags=0O{3}080100{4}0200{21}0100{8}0200{20}0100{3}0200{7}01000002000008 bits=00{4}0A02{4}0A00{21}0A02{8}0A00{20}0A02{3}0A00{7}0A02020A00{3} seenv=00{80} roomno=00{4}03{6}00{21}06{10}00{20}0A{5}00{7}0C{4}00{3}
-level row 14 typ=20{4}212P{4}2120{20}2O2N2P{8}2120{4}2O2O202O{3}20{9}2O212P{3}212O20{6}212P2P2120{3} flags=0O{3}080100{4}0200{30}0200{20}0100{3}0200{7}01000002000008 bits=00{4}0A02{4}0A00{21}0A02{8}0A00{20}0A02{3}0A00{7}0A02020A00{3} seenv=00{80} roomno=00{4}03{6}00{21}06{10}00{20}0A{5}00{7}0C{4}00{3}
-level row 15 typ=20{4}212P{4}2120{21}212P{8}2120{5}2O232N22{5}2420{5}2O2N2P{3}2N2O20{6}2522222620{3} flags=0O{3}080100{4}0200{21}0100{8}0200{6}010001{6}00{6}0200{3}0400{7}01020201000008 bits=00{4}0A02{4}0A00{21}0A02{8}0A00{6}0B{8}00{6}0A02{3}0A00{7}0B{4}00{3} seenv=00{80} roomno=00{4}03{6}00{21}06{10}00{6}08{8}00{6}0A{5}00{7}0C{4}00{3}
-level row 16 typ=20{4}212P{4}2120{21}2522{8}2620{5}2O212P{6}2120{6}212P{3}2120{14} flags=0O{3}080100{4}0200{21}0102{8}0100{6}0100{6}0200{6}0100{3}0200{13}08 bits=00{4}0A02{4}0A00{21}0B{10}00{6}0A02{6}0A00{6}0A02{3}0A00{14} seenv=00{80} roomno=00{4}03{6}00{21}06{10}00{6}08{8}00{6}0A{5}00{14}
-level row 17 typ=20{4}212P{4}2120{36}2O2N2P{6}2120{6}2522{3}2620{14} flags=0O{3}080100{4}0200{44}0200{6}0102{3}0100{13}08 bits=00{4}0A02{4}0A00{37}0A02{6}0A00{6}0B{5}00{14} seenv=00{80} roomno=00{4}03{6}00{37}08{8}00{6}0A{5}00{14}
-level row 18 typ=20{4}2522{4}2620{37}212P{6}2120{25} flags=0O{3}080102{4}0100{37}0100{6}0200{24}08 bits=00{4}0B{6}00{37}0A02{6}0A00{25} seenv=00{80} roomno=00{4}03{6}00{37}08{8}00{25}
-level row 19 typ=20{47}2522{6}2620{25} flags=0O{3}0800{43}0102{6}0100{24}08 bits=00{47}0B{8}00{25} seenv=00{80} roomno=00{47}08{8}00{25}
-level row 20 typ=20{80} flags=0O{3}08{77} bits=00{80} seenv=00{80} roomno=00{80}
-level room 0 rtype=0 lx=5 hx=8 ly=13 hy=17 rlit=1 irregular=0 doorct=1 nsubrooms=0
-level room 1 rtype=0 lx=5 hx=7 ly=3 hy=6 rlit=1 irregular=0 doorct=3 nsubrooms=0
-level room 2 rtype=0 lx=16 hx=22 ly=7 hy=9 rlit=1 irregular=0 doorct=2 nsubrooms=0
-level room 3 rtype=0 lx=32 hx=39 ly=11 hy=15 rlit=1 irregular=0 doorct=3 nsubrooms=0
-level room 4 rtype=0 lx=39 hx=42 ly=3 hy=5 rlit=1 irregular=0 doorct=2 nsubrooms=0
-level room 5 rtype=0 lx=48 hx=53 ly=16 hy=18 rlit=1 irregular=0 doorct=2 nsubrooms=0
-level room 6 rtype=0 lx=52 hx=54 ly=4 hy=7 rlit=1 irregular=0 doorct=2 nsubrooms=0
-level room 7 rtype=0 lx=62 hx=64 ly=12 hy=16 rlit=1 irregular=0 doorct=3 nsubrooms=0
-level room 8 rtype=0 lx=72 hx=77 ly=2 hy=4 rlit=1 irregular=0 doorct=2 nsubrooms=0
-level room 9 rtype=4 lx=74 hx=75 ly=13 hy=14 rlit=1 irregular=0 doorct=0 nsubrooms=0
-level stair 53,5 up=1 ladder=0 to=7,5 traversed=1
-level stair 42,3 up=0 ladder=0 to=0,2 traversed=0
-sq 15 2 typ=0 flags=0 lit=0 pile=[{"o_id":31,"otyp":438,"quan":56,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
-sq 30 3 typ=0 flags=0 lit=0 pile=[{"o_id":40,"otyp":438,"quan":53,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
-sq 52 4 typ=25 flags=0 lit=1 trap={"ttyp":20,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]} pile=[{"o_id":21,"otyp":265,"quan":1,"spe":0,"corpsenm":165,"owt":650,"known":1,"age":-50,"timed":1},{"o_id":20,"otyp":40,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"cursed":1,"age":1},{"o_id":18,"otyp":27,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"cursed":1,"age":1}]
-sq 76 4 typ=25 flags=0 lit=1 pile=[{"o_id":26,"otyp":99,"quan":1,"spe":-1,"corpsenm":-1,"owt":50,"cursed":1,"dknown":1,"age":1}]
-sq 74 6 typ=24 flags=0 lit=0 pile=[{"o_id":2,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"blessed":1,"known":1,"age":1}]
-sq 18 7 typ=25 flags=0 lit=1 pile=[{"o_id":11,"otyp":438,"quan":3,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
-sq 71 9 typ=0 flags=0 lit=0 pile=[{"o_id":46,"otyp":438,"quan":13,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
-sq 13 11 typ=0 flags=0 lit=0 pile=[{"o_id":30,"otyp":438,"quan":58,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
-sq 70 11 typ=0 flags=0 lit=0 pile=[{"o_id":45,"otyp":438,"quan":35,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
-sq 24 12 typ=0 flags=0 lit=0 pile=[{"o_id":36,"otyp":438,"quan":55,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
-sq 64 12 typ=25 flags=0 lit=1 pile=[{"o_id":24,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
-sq 39 13 typ=25 flags=0 lit=1 pile=[{"o_id":14,"otyp":339,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
-sq 74 13 typ=25 flags=0 lit=1 pile=[{"o_id":4,"otyp":438,"quan":256,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
-sq 75 13 typ=25 flags=0 lit=1 pile=[{"o_id":7,"otyp":438,"quan":161,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
-sq 74 14 typ=25 flags=0 lit=1 pile=[{"o_id":6,"otyp":438,"quan":195,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
-sq 75 14 typ=25 flags=0 lit=1 pile=[{"o_id":8,"otyp":438,"quan":200,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
-sq 6 15 typ=25 flags=0 lit=1 pile=[{"o_id":9,"otyp":306,"quan":1,"spe":0,"corpsenm":0,"owt":20,"cursed":1,"known":1,"age":1}]
-sq 60 19 typ=0 flags=0 lit=0 pile=[{"o_id":44,"otyp":449,"quan":2,"spe":0,"corpsenm":0,"owt":2,"known":1,"age":1},{"o_id":43,"otyp":467,"quan":2,"spe":0,"corpsenm":0,"owt":2,"known":1,"age":1}]
-mon 25 mnum=322 species=322 cham=-1 x=76 y=2 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
-mon 22 mnum=239 species=239 cham=-1 x=63 y=12 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
-mon 17 mnum=12 species=12 cham=-1 x=53 y=16 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
-mon 16 mnum=116 species=116 cham=-1 x=42 y=4 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
-mon 12 mnum=239 species=239 cham=-1 x=38 y=14 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
-hero x=53 y=5 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=3 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=0 ident=48 umovement=0 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=0 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=53 uy0=5 uz0=0,0 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[]
+draws 2821
+step makedog ident=63
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=10 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":3,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 100:97 146:148 147:149 148:147 149:146 159:161 160:159 161:160 166:170 169:166 170:169 173:187 174:181 175:178 176:173 177:195 178:190 179:182 180:174 181:186 182:177 183:197 185:199 186:193 187:194 188:179 189:188 190:189 191:180 193:183 194:191 195:185 196:176 197:175 198:196 199:198 201:206 202:205 203:209 204:207 205:211 206:210 207:201 208:203 209:202 210:204 211:208 297:306 298:299 299:300 300:315 301:318 302:314 303:302 304:307 305:312 306:310 307:308 308:298 309:305 310:316 311:297 312:309 313:319 314:304 315:320 316:311 317:321 318:303 319:301 320:313 321:317 323:325 324:359 325:323 326:357 327:362 328:355 329:342 330:335 332:341 333:347 334:358 335:356 337:332 338:333 339:351 340:350 341:329 342:360 344:352 345:337 346:327 347:324 348:361 349:348 350:354 351:334 352:326 353:349 354:346 355:344 356:330 357:345 358:338 359:353 360:363 361:340 362:328 363:339 366:391 367:369 368:380 369:372 370:402 371:404 372:367 373:400 374:387 375:373 376:371 377:381 378:383 379:393 380:370 381:368 382:377 383:405 384:396 385:382 386:399 387:398 388:366 389:385 390:375 391:397 392:406 393:386 394:379 395:401 396:392 397:384 398:374 399:388 400:389 401:395 402:390 403:376 404:378 405:394 406:403 410:424 411:437 412:418 413:435 414:431 415:420 416:429 417:421 418:422 419:413 420:436 421:433 422:425 423:419 424:434 425:428 426:414 427:412 428:427 429:423 430:416 431:417 433:415 434:410 435:411 436:426 437:430 448:443
+level row 0 typ=20{80} flags=0O08{79} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{53}2322{3}2420{22} flags=0O0800{51}01{5}00{21}08 bits=00{53}0B{5}00{22} seenv=00{80} roomno=00{53}09{5}00{22}
+level row 2 typ=20{40}2322{6}2420{5}212P{3}2120{8}2O20{13} flags=0O0800{38}01{8}00{5}0100{3}0200{21}08 bits=00{40}0B{8}00{5}0A02{3}0A00{22} seenv=00{80} roomno=00{40}08{8}00{5}09{5}00{22}
+level row 3 typ=20{11}2322{11}2420{16}212P2Q2P{4}2120{4}2O2N2P{3}2120{7}2322{6}2420{7} flags=0O0800{9}01{13}00{16}01000100{4}0200{5}0400{3}0200{7}01{8}00{6}08 bits=00{11}0B{13}00{16}0A02{6}0A00{5}0A02{3}0A00{7}0B{8}00{7} seenv=00{80} roomno=00{11}04{13}00{16}08{8}00{5}09{5}00{7}0B{8}00{7}
+level row 4 typ=20{10}2O2N2P{11}2120{6}2322{3}2420{5}212P{6}2N2O{5}212P{3}2N2O20{6}212P{6}2120{7} flags=0O0800{9}0400{11}0200{6}01{5}00{5}0100{12}0100{11}0100{6}0200{6}08 bits=00{11}0A02{11}0A00{6}0B{5}00{5}0A02{6}0A00{5}0A02{3}0A00{7}0A02{6}0A00{7} seenv=00{80} roomno=00{11}04{13}00{6}06{5}00{5}08{8}00{5}09{5}00{7}0B{8}00{7}
+level row 5 typ=20{10}2O212P{10}2Q2120{6}212P{3}2120{5}212P{6}212O{5}2N2P{3}212O20{6}212P{6}2120{7} flags=0O0800{9}0100{10}020200{6}0100{3}0200{5}0100{6}0200{5}0200{3}0200{7}0100{6}0200{6}08 bits=00{11}0A02{11}0A00{6}0A02{3}0A00{5}0A02{6}0A00{5}0A02{3}0A00{7}0A02{6}0A00{7} seenv=00{80} roomno=00{11}04{13}00{6}06{5}00{5}08{8}00{5}09{5}00{7}0B{8}00{7}
+level row 6 typ=20{10}2O212P{11}2120{5}2O2N2P{3}2N2O2O20{3}212P{6}212O20{4}2522{3}262O20{5}2O2N2P{6}2N2O20{6} flags=0O0800{9}0100{11}0200{6}0400{9}0100{6}0200{5}0102{3}0100{7}0400{13}08 bits=00{11}0A02{11}0A00{6}0A02{3}0A00{5}0A02{6}0A00{5}0B{5}00{7}0A02{6}0A00{7} seenv=00{80} roomno=00{11}04{13}00{6}06{5}00{5}08{8}00{5}09{5}00{7}0B{8}00{7}
+level row 7 typ=20{10}2O2N2P{11}2120{5}2O212P{3}21202O20{3}212P{6}212O20{9}2O20{5}2O25222E22{4}262O20{6} flags=0O0800{9}0400{11}0200{6}0100{3}0200{5}0100{6}0200{17}0102{6}0100{6}08 bits=00{11}0A02{11}0A00{6}0A02{3}0A00{5}0A02{6}0A00{17}0B{8}00{7} seenv=00{80} roomno=00{11}04{13}00{6}06{5}00{5}08{8}00{17}0B{8}00{7}
+level row 8 typ=20{10}2O212P{11}2120{4}2O2O2522{3}26202O20{3}2522222N22{3}262O20{9}2O20{5}2O20202O20{5}2O20{6} flags=0O0800{9}0100{11}0200{6}0102{3}0100{5}0102020402{3}0100{31}08 bits=00{11}0A02{11}0A00{6}0B{5}00{5}0B{8}00{32} seenv=00{80} roomno=00{11}04{13}00{6}06{5}00{5}08{8}00{32}
+level row 9 typ=20{10}2O2522{4}2N22{6}262O{25}20{9}2O20{5}2O20{8}2O20{6} flags=0O0800{9}0102{4}0402{6}0100{55}08 bits=00{11}0B{13}00{56} seenv=00{80} roomno=00{11}04{13}00{56}
+level row 10 typ=20{9}2O{16}20{3}2O20{7}2O20{6}2O20{14}2O20{5}2O20{8}2O20{6} flags=0O0800{77}08 bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{9}2O{3}20{5}2O{3}20{8}2O20{7}2O20{6}2O20{14}2O20{5}2O20{8}2O20{6} flags=0O0800{77}08 bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{3}2O20{5}2O{3}20{7}2O20{8}2O20{7}2O20{6}2O20{14}2O20{5}2O20{8}2O2322{3}2420 flags=0O0800{72}01{5}08 bits=00{74}0B{5}00 seenv=00{80} roomno=00{74}0C{5}00
+level row 13 typ=2020232E22{3}24202O20{9}2O{4}20{5}2O20{7}2O20{6}2O20{14}2O20{5}2O20{8}2O2N2P{3}2120 flags=0O0801{6}00{66}0400{3}0208 bits=00000B{6}00{66}0A02{3}0A00 seenv=00{80} roomno=000003{6}00{66}0C{5}00
+level row 14 typ=2020212P{4}2N2O2O20{6}2322{5}2N22{3}24202O20{7}2O2O20202322222N22{5}2420{8}2O20{5}2O20{9}212P{3}2120 flags=0O080100{4}0400{8}01{6}0001{4}00{13}01{3}0401{6}00{24}0100{3}0208 bits=00000A02{4}0A00{8}0B{11}00{13}0B{10}00{24}0A02{3}0A00 seenv=00{80} roomno=000003{6}00{8}05{11}00{13}07{10}00{24}0C{5}00
+level row 15 typ=2020212P{4}212O2O20{6}212P{8}2S21202O20{8}2O2O20212P{8}2120{4}2O{20}2N2P2P2S2120 flags=0O080100{4}0200{8}0100{9}0200{13}0100{8}0200{24}0800{3}0208 bits=00000A02{4}0A00{8}0A02{9}0A00{13}0A02{8}0A00{24}0A02{3}0A00 seenv=00{80} roomno=000003{6}00{8}05{11}00{13}07{10}00{24}0C{5}00
+level row 16 typ=2020212P{4}2N2O20{7}212P{9}212O2O20{9}2O20212P{8}2120{7}2O2322{5}242O20{8}25222E222620 flags=0O080100{4}0200{8}0100{9}0200{13}0100{8}0200{8}01{7}00{9}0102{3}0108 bits=00000A02{4}0A00{8}0A02{9}0A00{13}0A02{8}0A00{8}0B{7}00{9}0B{5}00 seenv=00{80} roomno=000003{6}00{8}05{11}00{13}07{10}00{8}0A{7}00{9}0C{5}00
+level row 17 typ=20202522{4}2620{8}212P{9}2N2O20{10}2O20212P{8}2120{7}2O212P{5}2N2O20{10}2O20{3} flags=0O080102{4}0100{8}0100{23}0100{8}0200{8}0100{20}08 bits=00000B{6}00{8}0A02{9}0A00{13}0A02{8}0A00{8}0A02{5}0A00{15} seenv=00{80} roomno=000003{6}00{8}05{11}00{13}07{10}00{8}0A{7}00{15}
+level row 18 typ=20{16}2522{9}2620{11}2O2O2N2P{8}2120{7}2O2N2P{5}2120{15} flags=0O0800{14}0102{9}0100{22}0200{8}0400{5}0200{14}08 bits=00{16}0B{11}00{13}0A02{8}0A00{8}0A02{5}0A00{15} seenv=00{80} roomno=00{16}05{11}00{13}07{10}00{8}0A{7}00{15}
+level row 19 typ=20{40}2522{8}2620{8}2522{5}2620{15} flags=0O0800{38}0102{8}0100{8}0102{5}0100{14}08 bits=00{40}0B{10}00{8}0B{7}00{15} seenv=00{80} roomno=00{40}07{10}00{8}0A{7}00{15}
+level row 20 typ=20{80} flags=0O08{79} bits=00{80} seenv=00{80} roomno=00{80}
+level room 0 rtype=0 lx=3 hx=6 ly=14 hy=16 rlit=1 irregular=0 doorct=3 nsubrooms=0
+level room 1 rtype=0 lx=12 hx=22 ly=4 hy=8 rlit=1 irregular=0 doorct=3 nsubrooms=0
+level room 2 rtype=0 lx=17 hx=25 ly=15 hy=17 rlit=1 irregular=0 doorct=2 nsubrooms=0
+level room 3 rtype=0 lx=31 hx=33 ly=5 hy=7 rlit=1 irregular=0 doorct=2 nsubrooms=0
+level room 4 rtype=0 lx=41 hx=48 ly=15 hy=18 rlit=1 irregular=0 doorct=2 nsubrooms=0
+level room 5 rtype=0 lx=41 hx=46 ly=3 hy=7 rlit=1 irregular=0 doorct=2 nsubrooms=0
+level room 6 rtype=0 lx=54 hx=56 ly=2 hy=5 rlit=1 irregular=0 doorct=3 nsubrooms=0
+level room 7 rtype=0 lx=59 hx=63 ly=17 hy=18 rlit=1 irregular=0 doorct=2 nsubrooms=0
+level room 8 rtype=0 lx=66 hx=71 ly=4 hy=6 rlit=1 irregular=0 doorct=3 nsubrooms=0
+level room 9 rtype=0 lx=75 hx=77 ly=13 hy=15 rlit=1 irregular=0 doorct=3 nsubrooms=0
+level stair 42,3 up=1 ladder=0 to=7,5 traversed=1
+level stair 22,5 up=0 ladder=0 to=0,2 traversed=0
+sq 36 2 typ=0 flags=0 lit=0 pile=[{"o_id":55,"otyp":438,"quan":42,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 66 2 typ=24 flags=0 lit=0 pile=[{"o_id":4,"otyp":411,"quan":1,"spe":13,"corpsenm":-1,"owt":7,"age":1},{"o_id":2,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+sq 19 4 typ=25 flags=0 lit=1 pile=[{"o_id":9,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
+sq 55 4 typ=25 flags=0 lit=1 pile=[{"o_id":42,"otyp":466,"quan":2,"spe":0,"corpsenm":0,"owt":2,"known":1,"age":1}]
+sq 42 5 typ=25 flags=0 lit=1 pile=[{"o_id":35,"otyp":438,"quan":7,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 56 5 typ=25 flags=0 lit=1 pile=[{"o_id":41,"otyp":438,"quan":4,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 31 7 typ=25 flags=0 lit=1 pile=[{"o_id":29,"otyp":319,"quan":1,"spe":0,"corpsenm":0,"owt":20,"blessed":1,"known":1,"age":1}]
+sq 33 7 typ=25 flags=0 lit=1 pile=[{"o_id":28,"otyp":476,"quan":1,"spe":0,"corpsenm":322,"owt":100,"known":1,"dknown":1,"age":1}]
+sq 38 7 typ=0 flags=0 lit=0 pile=[{"o_id":57,"otyp":438,"quan":17,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 20 8 typ=25 flags=0 lit=1 pile=[{"o_id":11,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":1}]
+sq 52 8 typ=0 flags=0 lit=0 pile=[{"o_id":58,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 69 9 typ=0 flags=0 lit=0 pile=[{"o_id":62,"otyp":438,"quan":56,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 6 10 typ=0 flags=0 lit=0 pile=[{"o_id":52,"otyp":463,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1},{"o_id":51,"otyp":464,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 77 13 typ=25 flags=0 lit=1 pile=[{"o_id":49,"otyp":429,"quan":1,"spe":4,"corpsenm":-1,"owt":7,"age":1},{"o_id":48,"otyp":182,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}]
+sq 77 14 typ=25 flags=0 lit=1 pile=[{"o_id":47,"otyp":327,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+sq 21 15 typ=25 flags=0 lit=1 trap={"ttyp":14,"seen":0,"once":0,"madeby_u":0,"dnum":0,"dlevel":2,"launch":[-1,-1]}
+sq 45 15 typ=25 flags=0 lit=1 pile=[{"o_id":33,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1}]
+sq 6 16 typ=25 flags=0 lit=1 pile=[{"o_id":6,"otyp":438,"quan":7,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 22 16 typ=25 flags=0 lit=1 pile=[{"o_id":25,"otyp":438,"quan":7,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 22 17 typ=25 flags=0 lit=1 trap={"ttyp":5,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]} pile=[{"o_id":24,"otyp":265,"quan":1,"spe":0,"corpsenm":72,"owt":850,"known":1,"age":-50,"timed":1},{"o_id":17,"otyp":216,"quan":1,"spe":0,"corpsenm":-1,"owt":1240,"cursed":1,"known":1,"age":1,"contents":[{"o_id":22,"otyp":265,"quan":1,"spe":1,"corpsenm":88,"owt":20,"known":1},{"o_id":20,"otyp":265,"quan":1,"spe":3,"corpsenm":158,"owt":20,"known":1},{"o_id":18,"otyp":265,"quan":1,"spe":1,"corpsenm":12,"owt":300,"known":1}]},{"o_id":15,"otyp":223,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"cursed":1,"known":1,"age":1}]
+sq 24 17 typ=25 flags=0 lit=1 trap={"ttyp":9,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 25 17 typ=25 flags=0 lit=1 trap={"ttyp":15,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 45 18 typ=25 flags=0 lit=1 pile=[{"o_id":31,"otyp":438,"quan":3,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 63 18 typ=25 flags=0 lit=1 pile=[{"o_id":44,"otyp":197,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"cursed":1,"known":1,"age":1}]
+mon 45 mnum=322 species=322 cham=-1 x=68 y=5 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
+mon 36 mnum=70 species=70 cham=-1 x=54 y=3 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1 misc_worn_check=4 minvent=[{"o_id":39,"otyp":36,"quan":1,"spe":1,"corpsenm":-1,"owt":10,"blessed":1,"age":1},{"o_id":38,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4}]
+mon 26 mnum=322 species=322 cham=-1 x=33 y=5 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
+mon 13 mnum=12 species=12 cham=-1 x=25 y=17 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mgenmklev=1
+mon 8 mnum=322 species=322 cham=-1 x=19 y=6 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mgenmklev=1
+hero x=42 y=3 dnum=0 dlevel=1 hp=16 hpmax=16 ulevel=1 str=3 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=0 ident=63 umovement=0 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=0 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=42 uy0=3 uz0=0,0 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[]
 vitals 12 born=1 died=0 flags=0
-vitals 116 born=1 died=0 flags=16
-vitals 239 born=2 died=0 flags=16
-vitals 322 born=1 died=0 flags=0
-rng rn2(8)=2 @collect_coords teleport.c:700
-rng rn2(7)=3 @collect_coords teleport.c:700
-rng rn2(6)=1 @collect_coords teleport.c:700
+vitals 70 born=1 died=0 flags=0
+vitals 322 born=3 died=0 flags=0
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
 rng rn2(5)=4 @collect_coords teleport.c:700
-rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
 rng rn2(3)=1 @collect_coords teleport.c:700
 rng rn2(2)=0 @collect_coords teleport.c:700
-rng rn2(16)=9 @collect_coords teleport.c:700
-rng rn2(15)=12 @collect_coords teleport.c:700
-rng rn2(14)=12 @collect_coords teleport.c:700
+rng rn2(16)=1 @collect_coords teleport.c:700
+rng rn2(15)=8 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
 rng rn2(13)=3 @collect_coords teleport.c:700
-rng rn2(12)=5 @collect_coords teleport.c:700
-rng rn2(11)=9 @collect_coords teleport.c:700
-rng rn2(10)=5 @collect_coords teleport.c:700
-rng rn2(9)=8 @collect_coords teleport.c:700
-rng rn2(8)=3 @collect_coords teleport.c:700
-rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=7 @collect_coords teleport.c:700
+rng rn2(10)=2 @collect_coords teleport.c:700
+rng rn2(9)=3 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
 rng rn2(6)=1 @collect_coords teleport.c:700
-rng rn2(5)=4 @collect_coords teleport.c:700
-rng rn2(4)=2 @collect_coords teleport.c:700
-rng rn2(3)=2 @collect_coords teleport.c:700
-rng rn2(2)=0 @collect_coords teleport.c:700
-rng rn2(24)=7 @collect_coords teleport.c:700
-rng rn2(23)=0 @collect_coords teleport.c:700
-rng rn2(22)=14 @collect_coords teleport.c:700
-rng rn2(21)=18 @collect_coords teleport.c:700
-rng rn2(20)=7 @collect_coords teleport.c:700
-rng rn2(19)=16 @collect_coords teleport.c:700
-rng rn2(18)=11 @collect_coords teleport.c:700
-rng rn2(17)=4 @collect_coords teleport.c:700
-rng rn2(16)=5 @collect_coords teleport.c:700
-rng rn2(15)=13 @collect_coords teleport.c:700
-rng rn2(14)=13 @collect_coords teleport.c:700
-rng rn2(13)=12 @collect_coords teleport.c:700
-rng rn2(12)=5 @collect_coords teleport.c:700
-rng rn2(11)=4 @collect_coords teleport.c:700
-rng rn2(10)=9 @collect_coords teleport.c:700
-rng rn2(9)=6 @collect_coords teleport.c:700
-rng rn2(8)=2 @collect_coords teleport.c:700
-rng rn2(7)=3 @collect_coords teleport.c:700
-rng rn2(6)=4 @collect_coords teleport.c:700
-rng rn2(5)=4 @collect_coords teleport.c:700
-rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
 rng rn2(3)=0 @collect_coords teleport.c:700
 rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=14 @collect_coords teleport.c:700
+rng rn2(23)=8 @collect_coords teleport.c:700
+rng rn2(22)=15 @collect_coords teleport.c:700
+rng rn2(21)=9 @collect_coords teleport.c:700
+rng rn2(20)=11 @collect_coords teleport.c:700
+rng rn2(19)=6 @collect_coords teleport.c:700
+rng rn2(18)=5 @collect_coords teleport.c:700
+rng rn2(17)=13 @collect_coords teleport.c:700
+rng rn2(16)=14 @collect_coords teleport.c:700
+rng rn2(15)=1 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=10 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=0 @collect_coords teleport.c:700
+rng rn2(9)=7 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
 rng rnd(2)=2 @next_ident mkobj.c:521
-rng d(1,8)=8 @newmonhp makemon.c:1042
-rng rn2(2)=0 @makemon_real makemon.c:1279
-rng rn2(16)=8 @peace_minded makemon.c:2306
-rng rn2(2)=1 @peace_minded makemon.c:2307
-step u_init_inventory_attrs ident=50
-mon 48 mnum=16 species=16 cham=-1 x=54 y=4 mux=53 muy=5 mhp=8 mhpmax=8 m_lev=1 movement=0 mtame=10 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":3,"whistletime":0,"hungrytime":1000,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
-hero ident=50
+rng d(1,8)=6 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(16)=14 @peace_minded makemon.c:2306
+rng rn2(2)=0 @peace_minded makemon.c:2307
+step u_init_inventory_attrs ident=65
+mon 63 mnum=16 species=16 cham=-1 x=42 y=4 mux=42 muy=3 mhp=6 mhpmax=6 m_lev=1 movement=0 mtame=10 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":3,"whistletime":0,"hungrytime":1000,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero ident=65
 vitals 16 born=1 died=0 flags=0
-rng rn2(1)=0 @trquan u_init.c:1113
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(11)=2 @mksobj_init mkobj.c:878
-rng rn2(10)=7 @mksobj_init mkobj.c:881
-rng rn2(10)=6 @blessorcurse mkobj.c:1846
-rng rn2(1)=0 @trquan u_init.c:1113
-rng rn2(1)=0 @trquan u_init.c:1113
+rng rn2(1)=0 @trquan u_init.c:1117
 rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(11)=3 @mksobj_init mkobj.c:878
-rng rn2(10)=3 @mksobj_init mkobj.c:881
-rng rn2(10)=8 @blessorcurse mkobj.c:1846
-rng rn2(1)=0 @trquan u_init.c:1113
-rng rn2(1)=0 @trquan u_init.c:1113
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(10)=8 @mksobj_init mkobj.c:1086
-rng rn2(11)=7 @mksobj_init mkobj.c:1090
-rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(11)=8 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
 rng rn2(10)=7 @blessorcurse mkobj.c:1846
-rng rn2(1)=0 @trquan u_init.c:1113
+rng rn2(1)=0 @trquan u_init.c:1117
+rng rn2(1)=0 @trquan u_init.c:1117
 rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=5 @mksobj_init mkobj.c:878
+rng rn2(10)=4 @mksobj_init mkobj.c:881
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(1)=0 @trquan u_init.c:1117
+rng rn2(1)=0 @trquan u_init.c:1117
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(1)=0 @trquan u_init.c:1117
+rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(6)=0 @mksobj_init mkobj.c:971
-rng rn2(6)=3 @u_init_role u_init.c:769
-rng rn2(100)=73 @rnd_attr attrib.c:684
-rng rn2(100)=98 @rnd_attr attrib.c:684
-rng rn2(100)=30 @rnd_attr attrib.c:684
-rng rn2(100)=79 @rnd_attr attrib.c:684
-rng rn2(100)=89 @rnd_attr attrib.c:684
-rng rn2(100)=89 @rnd_attr attrib.c:684
-rng rn2(100)=76 @rnd_attr attrib.c:684
-rng rn2(100)=33 @rnd_attr attrib.c:684
+rng rn2(6)=0 @u_init_role u_init.c:769
+rng rn2(1)=0 @trquan u_init.c:1117
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(500)=281 @mksobj_init mkobj.c:1001
+rng rn2(5)=3 @blessorcurse mkobj.c:1846
+rng rn2(1)=0 @trquan u_init.c:1117
 rng rn2(100)=88 @rnd_attr attrib.c:684
-rng rn2(100)=40 @rnd_attr attrib.c:684
-rng rn2(100)=59 @rnd_attr attrib.c:684
 rng rn2(100)=97 @rnd_attr attrib.c:684
-rng rn2(100)=16 @rnd_attr attrib.c:684
-rng rn2(100)=88 @rnd_attr attrib.c:684
-rng rn2(100)=76 @rnd_attr attrib.c:684
-rng rn2(100)=71 @rnd_attr attrib.c:684
-rng rn2(100)=79 @rnd_attr attrib.c:684
-rng rn2(100)=18 @rnd_attr attrib.c:684
-rng rn2(100)=50 @rnd_attr attrib.c:684
-rng rn2(100)=57 @rnd_attr attrib.c:684
-rng rn2(100)=51 @rnd_attr attrib.c:684
+rng rn2(100)=81 @rnd_attr attrib.c:684
+rng rn2(100)=28 @rnd_attr attrib.c:684
+rng rn2(100)=48 @rnd_attr attrib.c:684
+rng rn2(100)=63 @rnd_attr attrib.c:684
 rng rn2(100)=30 @rnd_attr attrib.c:684
-rng rn2(100)=78 @rnd_attr attrib.c:684
-rng rn2(100)=62 @rnd_attr attrib.c:684
-rng rn2(100)=53 @rnd_attr attrib.c:684
-rng rn2(100)=86 @rnd_attr attrib.c:684
-rng rn2(100)=26 @rnd_attr attrib.c:684
-rng rn2(100)=54 @rnd_attr attrib.c:684
-rng rn2(100)=13 @rnd_attr attrib.c:684
-rng rn2(100)=56 @rnd_attr attrib.c:684
-rng rn2(100)=92 @rnd_attr attrib.c:684
+rng rn2(100)=69 @rnd_attr attrib.c:684
+rng rn2(100)=11 @rnd_attr attrib.c:684
+rng rn2(100)=22 @rnd_attr attrib.c:684
+rng rn2(100)=10 @rnd_attr attrib.c:684
+rng rn2(100)=28 @rnd_attr attrib.c:684
+rng rn2(100)=45 @rnd_attr attrib.c:684
+rng rn2(100)=31 @rnd_attr attrib.c:684
+rng rn2(100)=98 @rnd_attr attrib.c:684
+rng rn2(100)=88 @rnd_attr attrib.c:684
+rng rn2(100)=64 @rnd_attr attrib.c:684
+rng rn2(100)=21 @rnd_attr attrib.c:684
+rng rn2(100)=70 @rnd_attr attrib.c:684
+rng rn2(100)=99 @rnd_attr attrib.c:684
+rng rn2(100)=63 @rnd_attr attrib.c:684
+rng rn2(100)=91 @rnd_attr attrib.c:684
+rng rn2(100)=89 @rnd_attr attrib.c:684
+rng rn2(100)=95 @rnd_attr attrib.c:684
+rng rn2(100)=6 @rnd_attr attrib.c:684
+rng rn2(100)=44 @rnd_attr attrib.c:684
 rng rn2(100)=52 @rnd_attr attrib.c:684
+rng rn2(100)=98 @rnd_attr attrib.c:684
+rng rn2(100)=29 @rnd_attr attrib.c:684
+rng rn2(20)=14 @vary_init_attr attrib.c:769
+rng rn2(20)=18 @vary_init_attr attrib.c:769
+rng rn2(20)=13 @vary_init_attr attrib.c:769
+rng rn2(20)=16 @vary_init_attr attrib.c:769
+rng rn2(20)=0 @vary_init_attr attrib.c:769
+rng rn2(7)=0 @vary_init_attr attrib.c:770
 rng rn2(20)=19 @vary_init_attr attrib.c:769
-rng rn2(20)=13 @vary_init_attr attrib.c:769
-rng rn2(20)=3 @vary_init_attr attrib.c:769
-rng rn2(20)=6 @vary_init_attr attrib.c:769
-rng rn2(20)=15 @vary_init_attr attrib.c:769
-rng rn2(20)=13 @vary_init_attr attrib.c:769
-step u_init_skills_discoveries ident=55
-mon 48 meverseen=1
-hero str=14 moves=1 ident=55 pack=[{"o_id":50,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":52,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":98},{"o_id":53,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":99},{"o_id":54,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
-step newgame_end ident=55
+step u_init_skills_discoveries ident=73
+mon 63 meverseen=1
+hero str=18 moves=1 ident=73 pack=[{"o_id":65,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":66,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":98},{"o_id":67,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":99},{"o_id":69,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":71,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1281,"invlet":101}]
+step newgame_end ident=73
 draws 2
-hero ac=6 pack=[{"o_id":50,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":52,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":53,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":54,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero ac=6 pack=[{"o_id":65,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":66,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":67,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":69,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":71,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1281,"invlet":101}]
 msg Velkommen wizard, welcome to NetHack!  You are a neutral human Valkyrie.

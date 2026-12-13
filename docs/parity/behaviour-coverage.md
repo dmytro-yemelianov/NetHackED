@@ -8,10 +8,10 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 16 | 94% |
-| Damage types (AD_*) | 47 | 43 | 91% |
+| Damage types (AD_*) | 47 | 44 | 93% |
 | Objects: wands | 25 | 12 | 48% |
 | Objects: potions | 26 | 6 | 23% |
-| Objects: scrolls | 23 | 3 | 13% |
+| Objects: scrolls | 23 | 2 | 8% |
 | Objects: spellbooks | 44 | 1 | 2% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
@@ -73,7 +73,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_PHYS` | `DamageType::Phys` | 307 | ✅ |
 | `AD_PLYS` | `DamageType::Paralyze` | 6 | ✅ |
 | `AD_POLY` | `DamageType::Polymorph` | 1 | ✅ |
-| `AD_RBRE` | `DamageType::RandomBreath` | 1 | ❌ |
+| `AD_RBRE` | `DamageType::RandomBreath` | 1 | ✅ |
 | `AD_RUST` | `DamageType::Rust` | 2 | ✅ |
 | `AD_SAMU` | `DamageType::StealAmulet` | 14 | ✅ |
 | `AD_SEDU` | `DamageType::Seduce` | 3 | ✅ |
@@ -159,7 +159,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SCR_ENCHANT_ARMOR` | scroll of enchant armor | ❌ |
 | `SCR_DESTROY_ARMOR` | scroll of destroy armor | ❌ |
 | `SCR_CONFUSE_MONSTER` | scroll of confuse monster | ❌ |
-| `SCR_SCARE_MONSTER` | scroll of scare monster | ✅ |
+| `SCR_SCARE_MONSTER` | scroll of scare monster | ❌ |
 | `SCR_REMOVE_CURSE` | scroll of remove curse | ✅ |
 | `SCR_ENCHANT_WEAPON` | scroll of enchant weapon | ❌ |
 | `SCR_CREATE_MONSTER` | scroll of create monster | ❌ |

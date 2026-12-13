@@ -1,0 +1,58 @@
+; names-monster: the hero names monsters with `C`: a jackal (and again, and with an empty name), a second jackal with its own kind's name, the Oracle with its name, oneself, an empty square (do_mgivenname, alreadynamed, christen_monst, new_mgivenname, free_mgivenname)
+@want \A(?=.*is already called)(?=.*doesn't like being called)(?=.*cannot be renamed)
+@turns
+@calls m_move
+@cap 400
+@timeout 60
+setup
+probe
+log on
+key C
+pick m
+key l
+key .
+line Fido
+key C
+pick m
+key l
+key .
+line
+key C
+pick m
+key l
+key .
+line Rex
+key C
+pick m
+key l
+key l
+key .
+line jackal
+key C
+pick m
+key l
+key l
+key l
+key .
+line Oracle
+key C
+pick m
+key l
+key l
+key l
+key .
+line Delphi
+key C
+pick m
+key .
+key C
+pick m
+key l
+key l
+key l
+key l
+key l
+key .
+repeat 3 keys s
+log off
+probe

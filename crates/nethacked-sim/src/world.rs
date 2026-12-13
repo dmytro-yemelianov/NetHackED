@@ -6,7 +6,8 @@ use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
-use nethacked_types::{BranchId, Buc, Coord, ItemClass};
+use nethacked_i18n::Messages;
+use nethacked_types::{Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
 pub const DEFAULT_PLAYER_CON: i32 = 10;
@@ -336,6 +337,9 @@ pub struct SimulationWorld {
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,
+    /// C `struct you`: how far the hero sees, and what holds her.
+    #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
+    pub plight: crate::sight::HeroPlight,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -403,7 +407,6 @@ impl SimulationWorld {
         nethacked_data::containers::ContainerContext,
         nethacked_data::generation::MonsterGenContext,
     ) {
-        use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
         let hero_level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
         let difficulty = self.level_difficulty(branch, depth);
         (
@@ -413,17 +416,7 @@ impl SimulationWorld {
                 moves: self.scheduler.turn,
                 in_mklev,
             },
-            MonsterGenContext {
-                hero_level: hero_level.min(i32::MAX as u32) as i32,
-                level_difficulty: difficulty,
-                in_hell: branch == BranchId::Gehennom,
-                align: if branch == BranchId::GnomishMines {
-                    DungeonAlign::Lawful
-                } else {
-                    DungeonAlign::None
-                },
-                temperature: 0,
-            },
+            crate::makemon::gen_context(branch, difficulty, hero_level),
         )
     }
 
@@ -480,11 +473,6 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        // Shopkeeper and goods in a shop, a goblin in a normal room
-        let unpaid_items = crate::makemon::first_level::fill_first_level(
-            &ruleset, &level, &mut arena, &mut rng, &config, init_align,
-        );
-
         spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
@@ -500,7 +488,7 @@ impl SimulationWorld {
             worn: Default::default(),
             scheduler: SchedulerState::new(12, 0),
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
-            unpaid_items,
+            unpaid_items: Vec::new(),
             billing: BillingState::default(),
             player_gold: 0,
             player_nutrition,
@@ -555,10 +543,12 @@ impl SimulationWorld {
             startingpet_mid: 0,
             in_mklev: false,
             vision: Default::default(),
+            plight: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
         sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        sim.fill_first_level();
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();
@@ -1178,16 +1168,12 @@ impl SimulationWorld {
             say(events, "The thief cannot finish removing your worn armor.");
             return false;
         }
-        let told = events.len();
-        if self.owornmask(id).bits() != 0 {
-            self.worn_item_removal(attacker, id, events); // C steal.c:505-512, 570-584
-        }
-        let named = events.len() == told + 1; // C PLNMSG_MON_TAKES_OFF_ITEM
+        let (thief, named) = self.thief_takes_off(attacker, id, events);
         events.push(GameEvent::ItemStolen {
             actor: attacker_id,
             item: id,
         });
-        self.stole(attacker, id, named, events);
+        self.stole((attacker, &thief), id, named, events);
         self.arena.items[id].obj.how_lost = nethacked_arena::HowLost::Stolen;
         self.mpickobj(attacker_id, id, events);
         true
@@ -1312,10 +1298,8 @@ impl SimulationWorld {
         let stolen = (self.player_gold as f32 * 0.1).max(1.0) as u32;
         let stolen = stolen.min(self.player_gold);
         self.player_gold = self.player_gold.saturating_sub(stolen);
-        say(
-            events,
-            &format!("{} steals {} gold!", capitalize(&attacker.name), stolen),
-        );
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::steals_gold(&who, stolen, self.locale));
     }
 
     /// Foocubus seduction (AD_SEDU).
@@ -1331,7 +1315,8 @@ impl SimulationWorld {
             let _ = self.steal_hero_item(attacker, attacker_id, events);
         }
         // Foocubus teleports away after
-        say(events, &format!("{} vanishes!", capitalize(&attacker.name)));
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::vanishes(&who, self.locale));
     }
 
     /// Teleport the hero (AD_TLPT).
@@ -1380,10 +1365,8 @@ impl SimulationWorld {
         attacker: &nethacked_arena::ActorRecord,
         events: &mut Vec<GameEvent>,
     ) {
-        say(
-            events,
-            &format!("{} steals the Amulet!", capitalize(&attacker.name)),
-        );
+        let who = self.mon_nam(attacker);
+        say(events, &Messages::steals_the_amulet(&who, self.locale));
     }
 }
 
@@ -1514,13 +1497,6 @@ pub(crate) fn say(events: &mut Vec<GameEvent>, text: &str) {
     events.push(GameEvent::LogMessage {
         text: text.to_string(),
     });
-}
-
-fn capitalize(s: &str) -> String {
-    let mut c = s.chars();
-    c.next()
-        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
-        .unwrap_or_default()
 }
 
 /// F-EQ03-14 (ruling R4): the free losehp seam must stay state-identical to

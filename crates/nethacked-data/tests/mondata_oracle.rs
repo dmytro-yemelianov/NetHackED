@@ -208,8 +208,27 @@ fn every_predicate_of_x0_equals_the_c_macro_for_all_species() {
 
 #[test]
 fn the_table_names_every_predicate_of_mondata() {
-    // the header is the list of orcmondata.h, which the generator of mondata.rs also uses
+    // the header of the table is the list of predicates C was asked about; the predicates of
+    // mondata.rs are its `pub fn`s: the two sets must be the same, both ways
     let text = include_str!("../../../tests/oracle/mondata/mondata.tsv");
-    let header = text.lines().next().expect("a header");
-    assert_eq!(header.split('\t').count() - 2, 121);
+    let header: std::collections::BTreeSet<&str> = text
+        .lines()
+        .next()
+        .expect("a header")
+        .split('\t')
+        .skip(2)
+        .collect();
+    let source = include_str!("../src/mondata.rs");
+    let functions: std::collections::BTreeSet<&str> = source
+        .lines()
+        .filter_map(|l| l.strip_prefix("pub fn "))
+        .filter_map(|l| l.split('(').next())
+        .collect();
+    let missing_in_rust: Vec<_> = header.difference(&functions).collect();
+    let missing_in_table: Vec<_> = functions.difference(&header).collect();
+    assert!(
+        missing_in_rust.is_empty() && missing_in_table.is_empty(),
+        "in the table, not in mondata.rs: {missing_in_rust:?}; in mondata.rs, not in the table: {missing_in_table:?}"
+    );
+    assert_eq!(header.len(), 121);
 }

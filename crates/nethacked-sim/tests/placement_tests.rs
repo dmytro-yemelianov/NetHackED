@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Alignment, BranchId, Buc, Coord, DoorState, Tile};
@@ -20,21 +21,8 @@ use pack::{act, floor, hero, HERE};
 /// M5: the turn that C's `dorub` takes to wield the lamp, with this line; its
 /// draws come before `dorub`'s first.
 const WIELDED: &str = "You now wield a lamp.";
-/// M5: what `makemon` draws besides the place of a new monster: its id, hit
-/// points, sex, peace and things, and then for his moves. The engine's own
-/// draws for them are not on the tape.
-const MAKING: [&str; 10] = [
-    "next_ident",
-    "newmonhp",
-    "makemon",
-    "peace_minded",
-    "m_initweap",
-    "m_initinv",
-    "rnd_defensive_item",
-    "rnd_misc_item",
-    "blessorcurse",
-    "mcalcmove",
-];
+/// The turn after the rub: the draws for his moves (M5a M2).
+const MOVES: &str = "mcalcmove";
 /// For good: the farlook that names the square, from this key on.
 const FARLOOK: &str = "key ;";
 
@@ -62,7 +50,7 @@ fn djinni_trace(name: &str) -> (SimulationWorld, usize, Vec<Draw>, Vec<String>, 
     }
     let first = draws.iter().position(|d: &Draw| caller(d) == "dorub");
     let tape = draws.split_off(first.unwrap()).into_iter();
-    let draws = tape.filter(|d| !MAKING.contains(&caller(d))).collect();
+    let draws = tape.filter(|d| caller(d) != MOVES).collect();
     let square = farlook.iter().find_map(|e| match e {
         TraceEvent::Msg(line) => line.split_once("djinni <")?.1.strip_suffix('>'),
         _ => None,
@@ -131,8 +119,9 @@ fn rub(floor: &[Coord], seed: u64) -> (Vec<String>, Option<Coord>) {
         w.level.set_tile(*c, Tile::Room);
     }
     w.rng = ChaCha8Rng::seed_from_u64(seed);
-    w.moveloop.debug_mongen = true; // nobody else takes the place
     loop {
+        // a random monster of an earlier turn may stand on the place
+        w.arena.actors.retain(|id, _| id == w.player_id);
         let said = act(&mut w, ActionAst::Rub(lamp));
         if !["You see a puff of smoke.", "Nothing happens."].contains(&said[0].as_str()) {
             return (said, djinni(&w));
@@ -182,14 +171,14 @@ fn good(species: M, set: impl Fn(&mut SimulationWorld)) -> (bool, bool) {
     set(&mut w);
     let rules = w.ruleset.clone();
     let mdat = rules.monster_by_id(species).unwrap();
-    let mut at = |checkscary| match w.enexto_core(HERE, mdat, checkscary) {
+    let mut at = |flags| match w.enexto_core(HERE, Some(mdat), flags) {
         Some(at) => {
             assert_eq!(at, PLACE, "{species:?}");
             true
         }
         None => false,
     };
-    (at(true), at(false))
+    (at(MmFlags::GP_CHECKSCARY), at(MmFlags::NONE))
 }
 
 const YES: (bool, bool) = (true, true);
@@ -246,7 +235,7 @@ fn a_place_is_good_for_the_monsters_that_can_stand_there() {
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Stone);
     let rules = w.ruleset.clone();
     let ghost = rules.monster_by_id(M::GHOST).unwrap();
-    assert!(block(1).contains(&w.enexto_core(HERE, ghost, true).unwrap()));
+    assert!(block(1).contains(&w.enexto(HERE, ghost).unwrap()));
 }
 
 // C: teleport.c goodpos, rn2(13) for an eel out of the water
@@ -257,7 +246,8 @@ fn an_eel_is_seldom_put_on_land() {
     w.level.set_tile(PLACE, Tile::Room);
     let rules = w.ruleset.clone();
     let eel = rules.monster_by_id(M::GIANT_EEL).unwrap();
-    let on_land = (0..260).filter(|_| w.enexto_core(HERE, eel, true).is_some());
+    let flags = MmFlags::GP_CHECKSCARY;
+    let on_land = (0..260).filter(|_| w.enexto_core(HERE, Some(eel), flags).is_some());
     let on_land = on_land.count();
     assert!((8..40).contains(&on_land), "one in 13: {on_land}");
 }

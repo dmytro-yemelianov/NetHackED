@@ -3,6 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::{create_item_record, create_monster_record, ItemKindId, MonsterSpeciesId};
+use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::{ActionAst, Buc, SimulationWorld};
 use nethacked_types::{Coord, DoorState, Tile};
 
@@ -117,8 +118,9 @@ fn a_random_monster_is_first_in_fmon() {
         MonsterSpeciesId::JACKAL,
         Coord::new_unchecked(10, 10),
     );
+    let at = Some(Coord::new_unchecked(12, 10));
     let id = sim
-        .spawn_random_monster_at(Coord::new_unchecked(12, 10))
+        .makemon(None, at, MmFlags::NOGRP, &mut Vec::new())
         .unwrap();
     assert_eq!(sim.fmon()[0], id);
 }
@@ -152,11 +154,15 @@ fn a_door_closed_with_set_tile_is_seen_by_compute_perception() {
 #[test]
 fn tracks_go_with_their_level() {
     let mut sim = world();
-    sim.level.utrack.pnt = 3;
+    sim.level.utrack.clear();
+    sim.level.utrack.pnt = 1;
     sim.level.utrack.ring.push(Coord::new_unchecked(5, 5));
     go_down_and_up(&mut sim);
-    assert_eq!(sim.level.utrack.pnt, 3);
-    assert_eq!(sim.level.utrack.ring, [Coord::new_unchecked(5, 5)]);
+    // the old track, and what settrack (W1) put behind it since
+    let track = &sim.level.utrack;
+    assert_eq!(track.ring.first(), Some(&Coord::new_unchecked(5, 5)));
+    assert_eq!(track.pnt, track.ring.len());
+    assert!(track.ring[1..].iter().all(|c| *c == sim.hero_coord()));
 }
 
 #[test]
@@ -185,9 +191,8 @@ fn a_new_game_by_default_has_no_pet() {
     let sim = world();
     let json = sim.to_save_json().unwrap();
     assert!(!json.contains("pettype"));
-    assert!(!json.contains("\"births\""));
-    assert!(!json.contains("\"extinct\""));
     assert!(!json.contains("startingpet_mid"));
+    assert!(sim.arena.actors.values().all(|a| !a.is_tame));
 }
 
 #[test]
@@ -201,7 +206,11 @@ fn a_stub_records_its_name_and_changes_nothing() {
     sim.take_entered_stubs();
     let mut events = Vec::new();
     assert_eq!(
-        sim.mintrap(id, &mut events),
+        sim.mintrap(
+            id,
+            nethacked_sim::mtrap::mintrapflags::NO_TRAP_FLAGS,
+            &mut events
+        ),
         nethacked_sim::mon_types::MTrap::NotCaught
     );
     assert!(!sim.find_misc(id));

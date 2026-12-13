@@ -142,6 +142,9 @@ fn a_blind_hero_kills_it_hand_to_hand() {
         (blind, "You kill it!"),
     ] {
         let (mut w, mon) = prey("gray unicorn", 1);
+        // C's `find_mac` reads the species' armor class (2), not the record's
+        // 10 (F1): luck makes the blow a sure hit
+        w.player_luck = 13;
         sight(&mut w);
         let said = melee(&mut w, mon);
         assert!(said.iter().any(|l| l == want), "{want} {said:?}");

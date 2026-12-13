@@ -16,6 +16,7 @@ fn world(tile: Tile, carried: bool) -> (SimulationWorld, ItemId, String) {
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.arena.items.clear();
+    w.lastinvnr = 3; // a kit of four
     let here = w.hero_coord();
     w.level.set_tile(here, tile);
     let at = match carried {
@@ -98,7 +99,7 @@ fn an_altar_takes_the_drop_without_the_line() {
 fn a_pick_up_names_the_look_and_the_count() {
     let (mut w, id, look) = world(Tile::Room, false);
     let said = act(&mut w, ActionAst::PickUp);
-    // the letter after the Valkyrie kit's four
+    // the letter after the kit's four
     assert_eq!(said, [format!("e - {look}.")]);
     assert!(w.arena.items[id].obj.dknown);
 

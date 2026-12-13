@@ -194,16 +194,6 @@ impl ObjectTimerQueue {
         }
     }
 
-    /// C splitobj copies each surviving callback onto the extracted unit,
-    /// then disposal cancels those copies. Only the insertion counter survives.
-    pub(crate) fn consume_split_timer_serials(&mut self, target: ObjectTimerTarget) {
-        let count = self.entries.iter().filter(|t| t.target == target).count();
-        self.next_serial = self
-            .next_serial
-            .checked_add(count as u64)
-            .expect("split timer serial fits");
-    }
-
     fn insert(&mut self, timer: ObjectTimer) {
         // C insert_timer stops at >=: every insertion precedes existing ties,
         // including restored records whose serial is older than live timers.
@@ -490,12 +480,6 @@ impl SimulationWorld {
         self.object_timers.cancel(target)
     }
 
-    /// C splitobj copies each surviving callback onto the extracted unit,
-    /// then disposal cancels those copies. Only the insertion counter survives.
-    pub(crate) fn consume_split_timer_serials(&mut self, target: ObjectTimerTarget) {
-        self.object_timers.consume_split_timer_serials(target);
-    }
-
     /// Direct arena removals are supported: stale generations never dispatch.
     pub(crate) fn reconcile_object_timers(&mut self) {
         let items = &self.arena.items;
@@ -590,7 +574,7 @@ impl SimulationWorld {
                 let ObjectTimerTarget::Active(id) = timer.target else {
                     unreachable!()
                 };
-                self.revive_ordinary_troll(id);
+                self.revive_mon(id, &mut events);
             }
             if timer.kind == ObjectTimerKind::RotCorpse {
                 let ObjectTimerTarget::Active(id) = timer.target else {

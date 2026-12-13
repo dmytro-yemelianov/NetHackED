@@ -93,7 +93,7 @@ pub(crate) fn is_weptool(class: ItemClass, skill: Option<(Skill, bool)>) -> bool
 }
 
 /// A weapon or tool whose `oc_skill` is `skill` (C `is_axe`, `is_pick`).
-fn weapon_or_tool_of(obj: &WeaponObj, skill: Skill) -> bool {
+pub(crate) fn weapon_or_tool_of(obj: &WeaponObj, skill: Skill) -> bool {
     matches!(obj.class, ItemClass::Weapon | ItemClass::Tool) && obj.skill == Some((skill, false))
 }
 

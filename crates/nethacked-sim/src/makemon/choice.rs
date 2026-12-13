@@ -1,27 +1,147 @@
-//! Which monster (C2; C makemon.c `rndmonst`).
+//! Which monster (C makemon.c `rndmonst`, `mkclass`). The tables and the
+//! arithmetic are in `nethacked_data::generation`.
 
+use std::convert::Infallible;
 use std::sync::Arc;
 
-use nethacked_core::genocide::is_genocided;
-use nethacked_data::generation::rndmonst_adj;
+use nethacked_data::generation::{
+    mclass_maxf, mk_gen_ok, mongen_order, reservoir, rndmonst_candidates, wrong_elem_type,
+    DungeonAlign, MonsterGenContext,
+};
 use nethacked_data::MonsterDef;
+use nethacked_types::{BranchId, EndgamePlane};
 
 use crate::mkobj::species::Mndx;
+use crate::mkobj::Birthplace;
+use crate::placement::hellish;
 use crate::world::SimulationWorld;
 
+/// What C `rndmonst` reads of a level of `branch`: the dungeon's alignment
+/// (dungeon.lua) and its heat (mklev.c:898), besides how hard it is.
+// not modelled: the Oracle's level, neutral, and Medusa's, chaotic (M6)
+// C: makemon.c align_shift, temperature_shift
+pub(crate) fn gen_context(
+    branch: BranchId,
+    level_difficulty: i32,
+    hero_level: u32,
+) -> MonsterGenContext {
+    let in_hell = hellish(branch);
+    MonsterGenContext {
+        hero_level: hero_level.min(i32::MAX as u32) as i32,
+        level_difficulty,
+        in_hell,
+        align: match branch {
+            BranchId::GnomishMines => DungeonAlign::Lawful,
+            BranchId::Sokoban => DungeonAlign::Neutral,
+            BranchId::VladsTower => DungeonAlign::Chaotic,
+            _ => DungeonAlign::None,
+        },
+        temperature: i32::from(in_hell),
+    }
+}
+
+/// What C `mkclass(class, spc)` takes besides the common ones (`spc`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ClassPick {
+    /// C `G_NOGEN`: also those that are never made at random.
+    pub nogen: bool,
+    /// C `G_UNIQ`: also the unique ones.
+    pub uniq: bool,
+    /// C `G_IGNORE`: also the genocided and the extinct.
+    pub ignore: bool,
+}
+
 impl SimulationWorld {
-    /// C `rndmonst()` (makemon.c): a random species for the level, by
-    /// difficulty, frequency and alignment. Stub (C2): today's choice, which
-    /// leaves out extinct species no more than the genocided.
+    /// C `rndmonst()`: a random species for the level, by difficulty,
+    /// frequency, alignment and heat; `None` when the level has none.
     // C: makemon.c rndmonst
     pub fn rndmonst(&mut self) -> Option<Mndx> {
-        self.entered_stub("rndmonst");
         let place = self.birthplace();
+        self.rndmonst_adj(place, 0, 0)
+    }
+
+    /// C `rndmonst_adj(minadj, maxadj)`: the same with an adjusted
+    /// difficulty.
+    // not modelled: the quest's own monsters, six times in seven
+    // (`qt_montype`, M7), and the Rogue level, all in capitals (M6)
+    // C: makemon.c rndmonst_adj
+    pub(crate) fn rndmonst_adj(
+        &mut self,
+        place: Birthplace,
+        minadj: i32,
+        maxadj: i32,
+    ) -> Option<Mndx> {
         let rules = Arc::clone(&self.ruleset);
         let (_, ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
-        let registry = self.genocide_registry.clone();
-        let gone = |d: &MonsterDef| is_genocided(&registry, &d.name, d.glyph);
-        let def = rndmonst_adj(&rules, &ctx, 0, 0, gone, |n| self.rn2(n))?;
-        rules.monsters.iter().position(|d| std::ptr::eq(d, def))
+        let plane = self.monster_spawn_context().endgame_plane;
+        let elemental = plane.filter(|p| *p != EndgamePlane::Astral);
+        let gone = |m: Mndx, d: &MonsterDef| {
+            self.is_gone(m) || (elemental.is_some() && wrong_elem_type(d, elemental))
+        };
+        let candidates = rndmonst_candidates(&rules, &ctx, minadj, maxadj, gone);
+        let chosen = reservoir(&candidates, |n| Ok::<_, Infallible>(self.rn2(n)));
+        let Ok(chosen) = chosen;
+        chosen
+    }
+
+    /// C `mkclass(class, spc)`: a species of the class with this letter by
+    /// chance, the weaker ones first; `None` when none can be made.
+    // C: makemon.c mkclass
+    pub fn mkclass(&mut self, class: char, spc: ClassPick) -> Option<Mndx> {
+        self.mkclass_aligned(class, spc, None)
+    }
+
+    /// C `mkclass_aligned(class, spc, atyp)`: the same, only of the
+    /// alignment `atyp` unless `None` (C `A_NONE`).
+    // C: makemon.c mkclass_aligned
+    pub fn mkclass_aligned(
+        &mut self,
+        class: char,
+        spc: ClassPick,
+        atyp: Option<i8>,
+    ) -> Option<Mndx> {
+        let rules = Arc::clone(&self.ruleset);
+        let maxmlev = self.hero_level_difficulty() >> 1;
+        let (hell, hero_level) = (self.inhell(), self.hero_level());
+        let never_random = mclass_maxf(&rules, class) == 0;
+        let mut nums: Vec<(Mndx, u32)> = Vec::new();
+        let mut before = 0;
+        for m in mongen_order(&rules, class) {
+            let def = &rules.monsters[m];
+            let weaker = std::mem::replace(&mut before, def.difficulty);
+            if atyp.is_some_and(|a| a.signum() != def.maligntyp.signum()) {
+                continue;
+            }
+            // now and then one of Gehennom comes elsewhere, but never a lich
+            let home = self.rn2(9) != 0 || class == 'L';
+            let home = home.then_some(if hell { "nohell" } else { "hell" });
+            let nogen = (!spc.nogen).then_some("nogen");
+            let uniq = (!spc.uniq).then_some("uniq");
+            if (!spc.ignore && self.is_gone(m)) || !mk_gen_ok(def, [home, nogen, uniq]) {
+                continue;
+            }
+            // none much too strong, unless it is the first, or now and then
+            let strong = def.difficulty as i32 > maxmlev && def.difficulty > weaker;
+            if !nums.is_empty() && strong && self.rn2(2) != 0 {
+                break;
+            }
+            let freq = if never_random { 1 } else { def.frequency };
+            if freq > 0 {
+                // the weaker ones are likelier for a beginner
+                let strong = self.adj_lev(def) > hero_level * 2;
+                nums.push((m, freq + 1 - u32::from(strong)));
+            }
+        }
+        let total = nums.iter().map(|(_, n)| n).sum();
+        if total == 0 {
+            return None;
+        }
+        let mut num = self.rnd(total);
+        let chosen = nums.iter().find(|(_, n)| {
+            let here = num <= *n;
+            num = num.saturating_sub(*n);
+            here
+        });
+        chosen.map(|(m, _)| *m)
     }
 }

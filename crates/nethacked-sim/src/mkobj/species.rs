@@ -10,7 +10,6 @@ use std::sync::Arc;
 use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
 use nethacked_core::genocide::is_genocided;
 use nethacked_data::corpses::{undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation};
-use nethacked_data::generation::rndmonst_adj;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
 use nethacked_data::object_tables::GROWNUPS;
 use nethacked_data::ruleset::role_monster;
@@ -121,7 +120,7 @@ impl SimulationWorld {
     }
 
     /// C `gu.urole.mnum`: the hero's own species.
-    pub(super) fn role_monster(&self) -> Option<Mndx> {
+    pub(crate) fn role_monster(&self) -> Option<Mndx> {
         self.species_index(role_monster(self.role_id?))
     }
 
@@ -131,16 +130,17 @@ impl SimulationWorld {
         flags.iter().any(|f| f == "nocorpse")
     }
 
-    /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct. Not modelled:
-    /// extinction (M5).
-    pub(super) fn is_gone(&self, m: Mndx) -> bool {
-        self.is_genod(m)
+    /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct.
+    pub(crate) fn is_gone(&self, m: Mndx) -> bool {
+        let id = self.ruleset.monsters[m].id;
+        self.is_genod(m) || id.is_some_and(|i| self.extinct.contains(&i))
     }
 
     /// C `mvitals[m].mvflags & G_GENOD`.
-    fn is_genod(&self, m: Mndx) -> bool {
+    pub(crate) fn is_genod(&self, m: Mndx) -> bool {
         let d = &self.ruleset.monsters[m];
-        is_genocided(&self.genocide_registry, &d.name, d.glyph)
+        // the registry keeps names in lower case
+        is_genocided(&self.genocide_registry, &d.name.to_lowercase(), d.glyph)
     }
 
     /// C `verysmall(&mons[m])`.
@@ -171,15 +171,12 @@ impl SimulationWorld {
     /// Panics if the ruleset has no common species at all.
     // C: mkobj.c rndmonnum_adj
     pub(crate) fn rndmonnum_adj(&mut self, place: Birthplace, minadj: i32, maxadj: i32) -> Mndx {
-        let rules = Arc::clone(&self.ruleset);
-        let (_, ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
-        let registry = self.genocide_registry.clone();
-        let gone = |d: &MonsterDef| is_genocided(&registry, &d.name, d.glyph);
-        if let Some(def) = rndmonst_adj(&rules, &ctx, minadj, maxadj, gone, |n| self.rn2(n)) {
-            let found = rules.monsters.iter().position(|d| std::ptr::eq(d, def));
-            return found.expect("the choice is one of the ruleset's monsters");
+        if let Some(m) = self.rndmonst_adj(place, minadj, maxadj) {
+            return m;
         }
-        let excluded = ["uniq", "nogen", if ctx.in_hell { "nohell" } else { "hell" }];
+        let rules = Arc::clone(&self.ruleset);
+        let in_hell = crate::placement::hellish(place.branch);
+        let excluded = ["uniq", "nogen", if in_hell { "nohell" } else { "hell" }];
         let common = |d: &MonsterDef| {
             let canonical = d.id.is_some_and(|i| i < M::LONG_WORM_TAIL);
             canonical && !d.gen_flags.iter().any(|f| excluded.contains(&f.as_str()))

@@ -1,5 +1,6 @@
 ; pet-starve: the dog's hungrytime is set 400 turns back (`hungry -400`), so it
 ; goes weak and then starves; 400 turns of `m` `s` with nothing to eat
+@want ^msg The little dog starves\.
 @pet dog
 @turns
 @calls dog_move

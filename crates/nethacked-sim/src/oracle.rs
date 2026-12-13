@@ -15,6 +15,7 @@ mod hero;
 mod hero_state;
 mod level;
 mod loader;
+mod looks;
 mod mon_fields;
 mod monsters;
 mod objects;

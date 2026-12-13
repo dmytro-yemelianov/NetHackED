@@ -1,0 +1,699 @@
+# scenario: items-bee-jelly
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 11
+# Co: 18
+# In: 11
+# Wi: 8
+# Ch: 6
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: items-bee-jelly.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3348269257
+# now: 1797163200
+# end-St: 16
+# end-Dx: 11
+# end-Co: 18
+# end-In: 11
+# end-Wi: 8
+# end-Ch: 6
+# end-hp: 713
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 21
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:100 99:97 100:98 148:149 149:148 166:168 167:172 168:170 169:171 170:169 171:167 172:166 173:196 174:185 175:189 176:188 177:183 178:180 179:186 180:195 182:197 183:198 184:182 185:192 186:176 187:190 188:178 189:177 190:175 192:194 193:179 194:187 195:174 196:193 197:200 198:173 199:184 200:199 202:209 203:206 204:202 205:204 206:203 207:210 208:205 209:211 210:207 211:208 297:312 298:301 299:302 300:310 301:303 302:300 303:317 304:319 305:311 306:314 307:298 308:321 309:316 310:299 311:297 312:305 313:309 314:307 316:304 317:308 318:313 319:306 320:318 321:320 323:344 324:323 325:346 326:351 327:325 328:340 329:353 330:333 331:355 332:354 333:349 334:359 335:363 336:327 337:357 338:360 339:328 340:345 341:332 342:335 343:330 344:336 345:358 346:362 347:343 349:341 350:326 351:342 352:337 353:331 354:329 355:324 356:338 357:334 358:350 359:361 360:339 361:356 362:352 363:347 366:371 367:386 368:397 370:377 371:379 372:378 373:398 374:400 375:399 376:401 377:395 378:391 379:383 380:402 381:392 382:367 383:380 384:403 385:393 386:375 387:385 388:382 389:405 390:406 391:404 392:390 393:376 394:384 395:368 396:389 397:396 398:387 399:381 400:388 401:372 402:394 403:370 404:373 405:374 406:366 410:414 411:419 412:426 413:410 414:430 415:420 416:432 417:428 418:411 419:424 420:412 421:422 422:431 423:433 424:417 425:416 426:437 427:418 428:425 429:435 430:423 431:413 432:415 433:427 434:436 435:429 436:421 437:434 457:440
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{18}0102080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 24,7 up=1 ladder=0 to=7,5 traversed=0
+sq 14 4 typ=25 flags=0 lit=1 pile=[{"o_id":34,"otyp":286,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1}]
+sq 14 6 typ=25 flags=0 lit=1 pile=[{"o_id":38,"otyp":286,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"blessed":1,"known":1,"age":1}]
+mon 36 mnum=1 species=1 cham=-1 x=14 y=6 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 32 mnum=1 species=1 cham=-1 x=14 y=4 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=40 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=7 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":26,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":28,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":29,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":31,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 1 born=2 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=65 @moveloop_core allmain.c:360
+mon 36 movement=24
+mon 32 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The killer bee eats a lump of royal jelly.
+rng rn2(100)=60 @obj_resists zap.c:1469
+rng rnd(8)=3 @grow_up makemon.c:2103
+msg The killer bee grows up into a queen bee.
+rng rn2(5)=3 @distfleeck monmove.c:538
+sq 14 6 pile=[]
+mon 36 mnum=5 species=5 mux=8 muy=5 mhp=5 mhpmax=5 m_lev=9 movement=12 mcanmove=0 mfrozen=3
+mon 32 mux=8 muy=5 movement=0
+hero umovement=0
+call m_move 32 after=0
+mon 32 x=13 y=5 mtrack=[[14,4],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=51 @moveloop_core allmain.c:360
+mon 36 movement=24 mfrozen=2
+mon 32 movement=24
+hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 36 movement=12
+mon 32 movement=12
+hero umovement=0
+call m_move 32 after=0
+rng rn2(28)=24 @m_move monmove.c:1963
+mon 32 x=12 mtrack=[[13,5],[14,4],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 36 movement=0
+mon 32 movement=0
+call m_move 32 after=0
+rng rn2(32)=27 @m_move monmove.c:1963
+mon 32 x=11 mtrack=[[12,5],[13,5],[14,4],[0,0]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=70 @moveloop_core allmain.c:360
+mon 36 movement=24 mfrozen=1
+mon 32 movement=12
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 36 movement=12
+mon 32 movement=0
+hero umovement=0
+call m_move 32 after=0
+rng rn2(32)=0 @m_move monmove.c:1963
+mon 32 x=10 mtrack=[[11,5],[12,5],[13,5],[14,4]]
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=48 @moveloop_core allmain.c:360
+mon 36 movement=24 mcanmove=1 mfrozen=0
+mon 32 movement=12
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 36 movement=12
+hero umovement=0
+call m_move 36 after=0
+mon 36 x=13 y=5 mtrack=[[14,6],[0,0],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 32 movement=0
+call m_move 32 after=0
+rng rn2(32)=15 @m_move monmove.c:1963
+mon 32 x=9 mtrack=[[10,5],[11,5],[12,5],[13,5]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 36 movement=0
+call m_move 36 after=0
+rng rn2(32)=7 @m_move monmove.c:1963
+mon 36 x=12 mtrack=[[13,5],[14,6],[0,0],[0,0]]
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=6 @moveloop_core allmain.c:360
+mon 36 movement=24
+mon 32 movement=24
+hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 36 movement=12
+hero umovement=0
+call m_move 36 after=0
+rng rn2(32)=6 @m_move monmove.c:1963
+mon 36 x=11 mtrack=[[12,5],[13,5],[14,6],[0,0]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+msg The killer bee misses!
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 36 movement=0
+mon 32 movement=12
+call m_move 36 after=0
+rng rn2(32)=1 @m_move monmove.c:1963
+mon 36 x=10 mtrack=[[11,5],[12,5],[13,5],[14,6]]
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The killer bee misses!
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=64 @moveloop_core allmain.c:360
+mon 36 movement=24
+mon 32 movement=24
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 36 movement=12
+hero umovement=0
+call m_move 36 after=0
+rng rn2(28)=14 @m_move monmove.c:1963
+mon 36 x=9 y=4 mtrack=[[10,5],[11,5],[12,5],[13,5]]
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,3)=3 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,3)=2 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=17 @regen_hp allmain.c:662
+rng rn2(73)=37 @moveloop_core allmain.c:360
+mon 36 movement=24
+hero hp=889 moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The killer bee misses!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The queen bee's sting was poisoned!
+rng rn2(30)=10 @poisoned attrib.c:362
+rng rn2(10)=1 @poisoned attrib.c:388
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,3)=1 @hitmu mhitu.c:1187
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(73)=42 @moveloop_core allmain.c:360
+hero hp=879 moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,3)=2 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+msg The killer bee just misses!
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(73)=59 @moveloop_core allmain.c:360
+mon 32 movement=12
+hero hp=867 moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The killer bee misses!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(73)=31 @moveloop_core allmain.c:360
+mon 32 movement=24
+hero hp=855 moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The queen bee's sting was poisoned!
+rng rn2(30)=22 @poisoned attrib.c:362
+rng rn2(10)=1 @poisoned attrib.c:388
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The killer bee misses!
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,3)=3 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(73)=19 @moveloop_core allmain.c:360
+mon 32 movement=12
+hero hp=835 moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+msg The killer bee misses!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:662
+rng rn2(73)=0 @moveloop_core allmain.c:360
+rng rnd(3)=2 @moveloop_core allmain.c:361
+hero hp=825 moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+msg The killer bee just misses!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(73)=2 @moveloop_core allmain.c:360
+hero hp=822 moves=14 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The killer bee misses!
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The queen bee's sting was poisoned!
+rng rn2(30)=13 @poisoned attrib.c:362
+rng rn2(10)=5 @poisoned attrib.c:388
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(73)=1 @moveloop_core allmain.c:360
+mon 32 movement=24
+hero hp=802 moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,3)=1 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,3)=2 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(73)=3 @moveloop_core allmain.c:360
+mon 32 movement=12
+hero hp=789 moves=16 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The queen bee's sting was poisoned!
+rng rn2(30)=21 @poisoned attrib.c:362
+rng rn2(10)=0 @poisoned attrib.c:388
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,3)=3 @hitmu mhitu.c:1187
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The killer bee's sting was poisoned!
+rng rn2(30)=19 @poisoned attrib.c:362
+rng rn2(10)=1 @poisoned attrib.c:388
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The queen bee's sting was poisoned!
+rng rn2(30)=2 @poisoned attrib.c:362
+rng d(2,2)=3 @poisoned attrib.c:395
+msg You feel weaker!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=58 @regen_hp allmain.c:662
+rng rn2(73)=58 @moveloop_core allmain.c:360
+mon 32 movement=24
+hero hp=771 str=16 moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+msg The killer bee just misses!
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The queen bee's sting was poisoned!
+rng rn2(30)=22 @poisoned attrib.c:362
+rng rn2(10)=2 @poisoned attrib.c:388
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,3)=2 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(73)=69 @moveloop_core allmain.c:360
+mon 32 movement=12
+hero hp=751 moves=18 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,3)=1 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(73)=12 @moveloop_core allmain.c:360
+hero hp=739 moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The queen bee's sting was poisoned!
+rng rn2(30)=16 @poisoned attrib.c:362
+rng rn2(10)=3 @poisoned attrib.c:388
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,3)=1 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The killer bee stings!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(73)=51 @moveloop_core allmain.c:360
+rng rn2(31)=24 @moveloop_core allmain.c:415
+hero hp=719 moves=20 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The killer bee misses!
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The queen bee stings!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(73)=43 @moveloop_core allmain.c:360
+mon 32 movement=24
+hero hp=713 moves=21 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}

@@ -49,6 +49,10 @@ pub struct DungeonLevel {
     /// C `level.flags.noteleport`; ordinary teleport restrictions are owned by the level.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub no_teleport: bool,
+    /// C `level.flags.shortsighted`: hostile monsters see the hero from 12
+    /// squares at most. M6 sets it on the levels that have it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shortsighted: bool,
     /// What the hero remembers of each cell it has seen: glyph and C colour
     /// (C `levl[x][y].glyph`). It travels with the level.
     #[serde(default, with = "coord_map")]
@@ -99,6 +103,7 @@ impl DungeonLevel {
             traps: HashMap::new(),
             is_dark: false,
             no_teleport: false,
+            shortsighted: false,
             memory: HashMap::new(),
             updest: None,
             utrack: Utrack::default(),

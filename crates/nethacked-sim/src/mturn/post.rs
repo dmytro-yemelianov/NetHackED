@@ -40,4 +40,17 @@ impl SimulationWorld {
     pub fn m_break_boulder(&mut self, _mon: ActorId, _at: Coord, _events: &mut Vec<GameEvent>) {
         self.entered_stub("m_break_boulder");
     }
+
+    /// C `mb_trapped(mon, canseeit)` (monmove.c): the booby-trapped door
+    /// that `mon` opened goes off. True when `mon` dies. Stub (T1): false.
+    // C: monmove.c mb_trapped
+    pub fn mb_trapped(
+        &mut self,
+        _mon: ActorId,
+        _canseeit: bool,
+        _events: &mut Vec<GameEvent>,
+    ) -> bool {
+        self.entered_stub("mb_trapped");
+        false
+    }
 }

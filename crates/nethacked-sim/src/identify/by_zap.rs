@@ -17,7 +17,7 @@ impl SimulationWorld {
         if shown.is_empty() {
             return;
         }
-        let (cansee, canspotmon) = self.compute_perception();
+        let (cansee, _) = self.compute_perception();
         if shown.contains(&Disclosure::Ray) {
             // weffects: a ray discloses its wand, seen or not
             let was_unkn = !self.otyp(obj).is_some_and(|otyp| self.oc_name_known(otyp));
@@ -30,8 +30,6 @@ impl SimulationWorld {
         let known = shown.iter().any(|effect| match effect {
             // findit gives sufficient feedback even when it finds nothing
             Disclosure::SecretDoors => true,
-            // not modelled: M_AP_TYPE, a created mimic in disguise (M5)
-            Disclosure::Created(mon) => canspotmon.contains(mon),
             _ => false,
         });
         if known {

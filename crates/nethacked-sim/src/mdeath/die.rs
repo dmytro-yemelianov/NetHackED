@@ -4,6 +4,7 @@
 use nethacked_arena::ActorId;
 
 use crate::events::GameEvent;
+use crate::mon_types::MonList;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -53,5 +54,47 @@ impl SimulationWorld {
         let before = m.hp;
         m.hp = m.hp.saturating_add_signed(amt).min(m.max_hp);
         (m.hp as i32) - (before as i32)
+    }
+
+    /// C `killed(mon)` (mon.c): the hero kills `mon` with a message
+    /// (`xkilled` with `XKILL_GIVEMSG`). Stub (D1): nothing.
+    // C: mon.c killed
+    pub fn killed(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("killed");
+    }
+
+    /// C `relobj(mon, show, is_pet)` (steal.c): `mon` lets go of what it
+    /// carries; a pet keeps what it wields and wears. Stub (D1): nothing.
+    // C: steal.c relobj
+    pub fn relobj(
+        &mut self,
+        _mon: ActorId,
+        _show: i32,
+        _is_pet: bool,
+        _events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("relobj");
+    }
+
+    /// C `relmon(mon, monst_list)` (mon.c): `mon` leaves the level's list and
+    /// the map, and goes to `list` if there is one. Stub (D1): nothing.
+    // C: mon.c relmon
+    pub fn relmon(&mut self, _mon: ActorId, _list: Option<MonList>) {
+        self.entered_stub("relmon");
+    }
+
+    /// C `mon_leaving_level(mon)` (mon.c): `mon` goes by migration or by
+    /// death; what it must give up is given up. Stub (D1): nothing.
+    // C: mon.c mon_leaving_level
+    pub fn mon_leaving_level(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("mon_leaving_level");
+    }
+
+    /// C `mdrop_special_objs(mon)` (steal.c): `mon` drops the Amulet, the
+    /// invocation items and the quest artifact before it leaves. Stub (D1):
+    /// nothing.
+    // C: steal.c mdrop_special_objs
+    pub fn mdrop_special_objs(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("mdrop_special_objs");
     }
 }

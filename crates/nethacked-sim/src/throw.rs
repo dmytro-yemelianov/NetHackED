@@ -12,6 +12,7 @@ mod up;
 mod volley;
 
 pub(crate) use flight::{closed_door, throwing_weapon, zap_pos};
+pub(crate) use skip::is_pool;
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;

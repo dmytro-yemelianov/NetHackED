@@ -1,5 +1,7 @@
 ; items-wield-silver: an imp and a vampire lord (they hate silver) with a silver saber and a long sword; a dwarf with a mattock, a dwarvish roundshield and an axe
 ; (two-handed with a shield), and an orc with a cursed scimitar that welds and a dagger (select_hwep, mon_wield_item, setmnotwielded)
+@want ^msg The [\w -]+ wields 
+@seed 2427620306
 @turns
 @calls m_move mpickstuff m_dowear mon_wield_item postmov
 @cap 600

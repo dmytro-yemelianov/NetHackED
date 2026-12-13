@@ -2,7 +2,6 @@
 
 pub mod compact;
 pub mod endgame;
-pub mod fov;
 pub mod gehennom;
 pub mod generator;
 pub mod level;
@@ -12,10 +11,10 @@ pub mod raycast;
 pub mod reach;
 pub mod room;
 pub mod sokoban;
+pub mod vision;
 
 pub use compact::compact_level;
 pub use endgame::{generate_astral_plane, generate_castle_level};
-pub use fov::{compute_fov, compute_illumination};
 pub use gehennom::{
     generate_gehennom_maze_level, generate_moloch_sanctum_level, generate_valley_of_the_dead,
 };
@@ -34,6 +33,7 @@ pub use raycast::trace_beam_path;
 pub use reach::{find_free_floor, reachable_from, reachable_from_with};
 pub use room::{Rect, Room, RoomType};
 pub use sokoban::generate_sokoban_level;
+pub use vision::{circle_squares, clear_path, view_from, ClearGrid, Squares};
 
 #[cfg(test)]
 mod tests {
@@ -41,27 +41,6 @@ mod tests {
     use nethacked_types::{Coord, Direction, Tile, ROWNO};
     use rand::SeedableRng;
     use rand_chacha::ChaCha8Rng;
-
-    #[test]
-    fn test_fov_reflexivity() {
-        let level = DungeonLevel::new_solid(Tile::Stone);
-        let origin = Coord::new(10, 10).unwrap();
-        let fov = compute_fov(&level, origin, 5);
-        assert!(fov.contains(&origin));
-    }
-
-    #[test]
-    fn test_fov_open_room_visibility() {
-        let mut level = DungeonLevel::new_solid(Tile::Stone);
-        let room = Rect::new(5, 5, 8, 6);
-        carve_room(&mut level, &room);
-
-        let center = room.center();
-        let fov = compute_fov(&level, center, 8);
-
-        assert!(fov.contains(&Coord::new(6, 6).unwrap()));
-        assert!(fov.contains(&Coord::new(7, 7).unwrap()));
-    }
 
     #[test]
     fn test_procedural_generation_connectivity() {

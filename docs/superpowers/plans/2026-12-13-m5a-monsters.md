@@ -224,7 +224,16 @@ X1 adds state and seams. Every default keeps today's behaviour; no golden moves.
 | `wakeup(mon, via_attack, events)`, `hideunder(mon, events) -> bool`, `maybe_unhide_at(c, events)` | V2 | today's anger; `false`; nothing |
 | `mattacku(mon, events) -> bool` (true: the attacker is gone, mhitu.c:483), `mattackm(attacker, defender, events) -> MAttk` | M5b | today's attack code; `MAttk` has C's bits `M_ATTK_HIT`, `M_ATTK_DEF_DIED`, `M_ATTK_AGR_DIED`, `M_ATTK_AGR_DONE` (monattk.h:108) |
 | `find_defensive(mon, tryescape) -> bool`, `find_misc(mon) -> bool` | M5b | `false` |
-| `mintrap(mon, events) -> MTrap` | M6 | not caught |
+| `mintrap(mon, mintrapflags: u32, events) -> MTrap` (flags in the module mtrap::mintrapflags, C's NO_TRAP_FLAGS to TOOKPLUNGE) | M6 | not caught |
+| `restrap(mon) -> bool`, `aggravate(events)`, `wake_msg(mon, interesting, events)`, `wake_nearto(c, distance, events)`, `seemimic(mon, events)` | V2 | `false`; nothing |
+| `deal_with_overcrowding(mon, events)`, `rloc_to(mon, c, events)` | V1 | nothing |
+| `decide_to_shapeshift(mon, events)`, `vamprises(mon, events) -> bool` | D2 | nothing; `false` |
+| `killed(mon, events)`, `relobj(mon, show, is_pet, events)`, `relmon(mon, list: Option<MonList>)`, `mon_leaving_level(mon, events)`, `mdrop_special_objs(mon, events)` | D1 | nothing |
+| `wary_dog(mon, was_dead, events)`, `growl(mon, events)`, `maybe_gasp(mon) -> Option<String>` | P1 | nothing; `None` |
+| `unstuck(mon, events)`, `monflee(mon, fleetime, first, fleemsg, events)`, `bee_eat_jelly(mon, obj, events) -> i32` | T2 | nothing; -1 (C: it did not eat) |
+| `mb_trapped(mon, canseeit, events) -> bool` | T1 | `false` |
+| `best_target(mon, forced) -> Option<ActorId>`, `pet_ranged_attk(mon, forced, events) -> MMove` | P3 | `None`; `MMove::Nothing` |
+| `gazemu(mon, mattk, events) -> MAttk` | M5b | a miss |
 
 - `Mndx` is the index into the ruleset's monsters (`crates/nethacked-sim/src/mkobj/species.rs`), because a pack's monster has no C id. A C id becomes an index with `species_index`. Births and limits are kept only for species with a C id.
 - `DoorTools { tunnel, unlock, open }`: C's `can_tunnel`, `can_unlock`, `can_open`. `Launcher`: an item, none needed, or needed and missing (C's three values of `propellor`, weapon.c:652).

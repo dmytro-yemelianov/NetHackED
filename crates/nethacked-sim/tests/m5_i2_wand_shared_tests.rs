@@ -224,7 +224,7 @@ fn lethal_shared_prefix_matches_existing_death_helper_including_experience_quest
 }
 
 #[test]
-fn empty_locale_and_polymorphed_creation_keep_their_existing_branches_without_draws() {
+fn empty_locale_draws_nothing_and_a_polymorphed_hero_creates_too() {
     let (mut empty, wand, _) = fixture("wand of striking", None);
     empty.locale = Locale::Uk;
     empty.arena.items[wand].enchantment = -1;
@@ -255,15 +255,10 @@ fn empty_locale_and_polymorphed_creation_keep_their_existing_branches_without_dr
         max_hp: 20,
         duration: 100,
     });
-    let mut expected_rng = polymorphed.rng.clone();
-    let events = polymorphed.step_player_action(selected(wand));
-    assert!(matches!(
-        events.as_slice(),
-        [GameEvent::BeamPropagated { .. }]
-    ));
-    assert_eq!(polymorphed.arena.actors.len(), 1);
+    // C zap.c zapnodir asks nothing about the hero's form
+    polymorphed.step_player_action(selected(wand));
+    assert!(polymorphed.arena.actors.len() > 1);
     assert_eq!(polymorphed.arena.items[wand].enchantment, 2);
-    assert_eq!(polymorphed.rng.next_u64(), expected_rng.next_u64());
 }
 
 #[test]
@@ -404,11 +399,15 @@ fn anger_preserves_elbereth_draw_alignment_engraving_and_localized_event_order()
                 _ => None,
             })
             .collect();
+        let giant_ant = match locale {
+            nethacked_types::Locale::En => "the giant ant".to_string(),
+            _ => nethacked_i18n::t_monster("giant ant", locale),
+        };
         assert_eq!(logs[0], nethacked_i18n::Messages::feel_hypocrite(locale));
         assert_eq!(logs[1], nethacked_i18n::Messages::engraving_fades(locale));
         assert_eq!(
             logs[2],
-            nethacked_i18n::Messages::gets_angry("giant ant", true, locale)
+            nethacked_i18n::Messages::gets_angry(&giant_ant, locale)
         );
         assert_eq!(world.rng.next_u64(), expected_rng.next_u64());
     }

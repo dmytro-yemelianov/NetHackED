@@ -2,8 +2,7 @@
 //! feeding. The monster action phase is in `monster_turn.rs`.
 
 use nethacked_arena::ActorId;
-use nethacked_data::MonsterSpeciesId;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{monnam, Messages};
 use nethacked_types::{
     Attack, BreathType, Buc, Coord, DamageType, GazeEffect, GazeType, MonsterSpell, Tile, BOLT_LIM,
     COLNO, ROWNO,
@@ -73,13 +72,7 @@ impl SimulationWorld {
             return false;
         }
         // mhitu.c:709 AC_VALUE(u.uac): rnd(-u.uac) when u.uac < 0.
-        let hero_ac = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .cloned()
-            .map(|p| self.defender_ac(self.player_id, &p))
-            .unwrap_or(10);
+        let hero_ac = self.arena.actors.get(self.player_id).map_or(10, |p| p.ac); // C u.uac
         if hero_ac < 0 {
             let _ac_value = self.rnd(hero_ac.unsigned_abs());
         }
@@ -89,7 +82,8 @@ impl SimulationWorld {
         if mon.mspec_used != 0 || self.rn2(3) == 0 {
             return false;
         }
-        events.extend(self.monster_breathes(&mon.name, breath, pc));
+        let who = self.mon_nam(mon);
+        events.extend(self.monster_breathes(&who, breath, pc));
         // C dobuzz: a beam that reaches the hero stops her (stop_occupation).
         if matches!(breath.ad, DamageType::Fire | DamageType::Cold) && self.ending.game.is_none() {
             self.stop_occupation(events);
@@ -109,18 +103,18 @@ impl SimulationWorld {
     pub(crate) fn monster_gazes(
         &mut self,
         mon_id: ActorId,
-        mon_name: &str,
         gaze: GazeType,
         events: &mut Vec<GameEvent>,
     ) {
         if self.arena.actors.get(self.player_id).is_none() {
             return;
         }
+        let who = monnam::mon_nam(&self.monster_view(mon_id), self.locale);
         let gaze_effect = nethacked_core::resolve_gaze(gaze, self.reflecting(), false);
         match gaze_effect {
             GazeEffect::ReflectedToAttacker => {
                 events.push(GameEvent::LogMessage {
-                    text: Messages::gaze_reflected(mon_name, self.locale),
+                    text: Messages::gaze_reflected(&who, self.locale),
                 });
                 if gaze == GazeType::Petrification {
                     if let Some(m) = self.arena.actors.get_mut(mon_id) {
@@ -139,7 +133,7 @@ impl SimulationWorld {
             GazeEffect::BlindImmune => {}
             GazeEffect::Afflicted(g) => {
                 events.push(GameEvent::LogMessage {
-                    text: Messages::gaze_afflicted(mon_name, &format!("{g:?}"), self.locale),
+                    text: Messages::gaze_afflicted(&who, &format!("{g:?}"), self.locale),
                 });
                 if g != GazeType::Paralysis {
                     self.stop_occupation(events); // C gazemu AD_STON, AD_CONF
@@ -186,56 +180,6 @@ impl SimulationWorld {
         }
     }
 
-    /// The summoning half of [`Self::cast_monster_spell`]: skeletons on the
-    /// free squares around the caster.
-    fn summon_skeletons(
-        &mut self,
-        mon: &nethacked_arena::ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        let cur_count = self
-            .arena
-            .actors
-            .iter()
-            .filter(|(_, a)| !a.is_player && !a.is_dead)
-            .count();
-        let spawn_count = nethacked_core::calculate_summon_count(cur_count, 30, 2);
-        let mut spawned = 0;
-        for neighbor in mon.coord.neighbors() {
-            if spawned >= spawn_count {
-                break;
-            }
-            if self.level.is_passable(neighbor) && self.actor_at(neighbor).is_none() {
-                let rs = std::sync::Arc::clone(&self.ruleset);
-                if let Some(arch) = rs.monster_by_id(MonsterSpeciesId::SKELETON) {
-                    if !nethacked_core::genocide::is_genocided(
-                        &self.genocide_registry,
-                        &arch.name,
-                        arch.glyph,
-                    ) {
-                        if let Some(mut skeleton) = rs.create_monster_record_with_context(
-                            &arch.name,
-                            neighbor,
-                            self.monster_spawn_context(),
-                            &mut self.rng,
-                        ) {
-                            self.set_monster_malign(&mut skeleton, arch);
-                            self.arena.spawn_actor(skeleton);
-                            spawned += 1;
-                        }
-                    }
-                }
-            }
-        }
-        if spawned > 0 {
-            events.push(GameEvent::LogMessage {
-                text: Messages::monster_summon_incantation(&mon.name, spawned, self.locale),
-            });
-            return true;
-        }
-        false
-    }
-
     /// A monster breathes its AT_BREA attack at the hero (C `breamm`
     /// `mthrowu.c:1093` -> `buzz` `zap.c:4957` -> `zhitu` `zap.c:4406`).
     ///
@@ -251,7 +195,7 @@ impl SimulationWorld {
     /// back (it deals no damage here; every breather resists its own element).
     pub(crate) fn monster_breathes(
         &mut self,
-        mon_name: &str,
+        who: &str,
         attack: &Attack,
         pc: Coord,
     ) -> Vec<GameEvent> {
@@ -264,7 +208,7 @@ impl SimulationWorld {
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return events;
         };
-        let hero_ac = self.defender_ac(self.player_id, &player);
+        let hero_ac = player.ac /* C u.uac */;
         let chance = self.rn2(20);
         let (rnd10, ac_roll) = if chance == 0 {
             (self.rnd(10), 1)
@@ -281,7 +225,7 @@ impl SimulationWorld {
         }
         if self.reflecting() {
             events.push(GameEvent::LogMessage {
-                text: Messages::breath_reflected(mon_name, self.locale),
+                text: Messages::breath_reflected(who, self.locale),
             });
             return events;
         }
@@ -299,7 +243,7 @@ impl SimulationWorld {
             });
         } else {
             events.push(GameEvent::LogMessage {
-                text: Messages::dragon_breath(mon_name, &format!("{breath:?}"), dmg, self.locale),
+                text: Messages::dragon_breath(who, &format!("{breath:?}"), dmg, self.locale),
             });
             // C zhitu -> losehp (hack.c:4256): a polymorphed hero rehumanizes.
             let killer = crate::end::Killer::an(Messages::breath_killer(breath));

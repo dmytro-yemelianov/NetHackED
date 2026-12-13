@@ -14,6 +14,9 @@ use nethacked_sim::oracle::{self, TraceEvent};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Buc, Coord, ItemClass, Locale, Skill, SkillLevel, Tile};
 
+#[path = "support/aim.rs"]
+mod aim;
+
 /// A new hero of `role`, alone on lit floor with St and Dx 10, 5000 HP.
 fn hero(role: RoleId) -> SimulationWorld {
     let config = CharacterConfig {
@@ -48,8 +51,10 @@ fn target(w: &mut SimulationWorld, species: MonsterSpeciesId, ac: i32) -> (Actor
     w.level.set_tile(east, Tile::Room);
     let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0);
     let mut mon = create_monster_record(species, east, &mut rng);
-    (mon.ac, mon.speed, mon.hp, mon.max_hp) = (ac, 0, 100_000, 100_000);
-    (w.arena.spawn_actor(mon), east)
+    (mon.speed, mon.hp, mon.max_hp) = (0, 100_000, 100_000);
+    let id = w.arena.spawn_actor(mon);
+    aim::aim_at(w, id, ac);
+    (id, east)
 }
 
 /// One swing where every C draw is `v % x` (`rnd(x)` is `v % x + 1`):

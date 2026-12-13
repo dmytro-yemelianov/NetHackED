@@ -126,6 +126,7 @@ impl Loader {
             Some("row") => self.level_row(n(1) as usize, line),
             Some("room") => self.level_room(line),
             Some("stair") => self.level_stair(line),
+            Some("looks") => self.level_looks(line),
             other => panic!("unknown level line {other:?}"),
         }
     }
@@ -142,12 +143,12 @@ impl Loader {
         self.world.arena.items.retain(|id, _| keep.contains(&id));
         let mut level = DungeonLevel::new_solid(Tile::Stone);
         level.lit = Some(vec![vec![false; ROWNO]; COLNO]);
-        level.no_teleport = line
-            .fields
-            .get("flags")
-            .and_then(|f| f.get("noteleport"))
-            .and_then(Value::as_i64)
-            == Some(1);
+        let flag = |k: &str| {
+            let flags = line.fields.get("flags").and_then(|f| f.get(k));
+            flags.and_then(Value::as_i64) == Some(1)
+        };
+        level.no_teleport = flag("noteleport");
+        level.shortsighted = flag("shortsighted");
         self.world.level = level;
         self.world.depth = int(&line.fields, "depth") as usize;
         (self.sq, self.mons, self.rows) = Default::default();
@@ -161,12 +162,11 @@ impl Loader {
         );
         // `nroom` is the count of the `room` lines. The rest has no place in the engine:
         // ledger: save keys (M6); special: which special level (C1 C3 N1 must add it,
-        // do_name.c:988, makemon.c:168); flags: shortsighted (W2 m_move monmove.c:1936),
-        // rndmongen (C1 makemon.c:1168), temperature (C1 makemon.c:1641); has_temple is
+        // do_name.c:988, makemon.c:168); flags: rndmongen (C1 makemon.c:1168), temperature (C1 makemon.c:1641); has_temple is
         // the rooms; dnum, dlevel: as the hero's (M6).
         for k in [
             "ledger",
-            "flags (but noteleport)",
+            "flags (but noteleport, shortsighted)",
             "special",
             "dnum",
             "dlevel",
@@ -187,8 +187,8 @@ impl Loader {
             );
         }
         // seenv: vision_recalc vision.c:514,530,651 (S1 must add it);
-        // roomno: mfndpos mon.c:2219 (W1), m_search_items monmove.c:1355 (W2),
-        // mpickstuff mon.c:1857 (G3), set_mimic_sym makemon.c:2395 (C2); M5c shops
+        // roomno: follows from the `level room` lines (`in_rooms`), but for an
+        // irregular room (M6)
         for k in ["seenv", "roomno"] {
             self.skip("level", &format!("row.{k}"));
         }
@@ -223,7 +223,10 @@ impl Loader {
         let (x, y): (i64, i64) = (at.0.parse().unwrap_or(0), at.1.parse().unwrap_or(0));
         let up = int(&line.fields, "up") != 0;
         let c = coord(x, y);
-        self.world.level.set_tile(c, Tile::Stairs { up });
+        // a scenario may have filled the square of the stairs with water
+        if matches!(self.world.level.get_tile(c), Tile::Stairs { .. }) {
+            self.world.level.set_tile(c, Tile::Stairs { up });
+        }
         if up {
             self.world.level.stairs_up = c;
         } else {

@@ -29,4 +29,26 @@ impl SimulationWorld {
         self.entered_stub("tamedog");
         false
     }
+
+    /// C `wary_dog(mon, was_dead)` (dog.c): a pet that dies or is left
+    /// behind may come back wild. Stub (P1): nothing.
+    // C: dog.c wary_dog
+    pub fn wary_dog(&mut self, _mon: ActorId, _was_dead: bool, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("wary_dog");
+    }
+
+    /// C `growl(mon)` (sounds.c): the sound of a seriously abused pet. Stub
+    /// (P1): nothing.
+    // C: sounds.c growl
+    pub fn growl(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("growl");
+    }
+
+    /// C `maybe_gasp(mon)` (sounds.c): the hero attacked a peaceful in the
+    /// sight of `mon`; the exclamation it makes, if any. Stub (P1): none.
+    // C: sounds.c maybe_gasp
+    pub fn maybe_gasp(&mut self, _mon: ActorId) -> Option<String> {
+        self.entered_stub("maybe_gasp");
+        None
+    }
 }

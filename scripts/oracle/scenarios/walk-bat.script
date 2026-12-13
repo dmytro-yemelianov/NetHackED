@@ -1,4 +1,5 @@
 ; walk-bat: a bat, a giant bat and a vampire bat in a lit room: they flit about erratically (is_bat in m_move)
+@want @m_move monmove\.c:1871
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 600

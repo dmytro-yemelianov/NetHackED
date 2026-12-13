@@ -73,6 +73,9 @@ impl SimulationWorld {
                 self.monster_turn(mon_id, mon, &phase, &mut events);
             }
         }
+        if self.any_light_source() {
+            self.vision.full_recalc = true; // C mon.c:1332, a light has moved
+        }
         events
     }
 
@@ -373,7 +376,7 @@ impl SimulationWorld {
                         // dochug before the move/attack phases
                         // (monmove.c:753): the gaze is not the
                         // monster's action, mattacku still follows.
-                        self.monster_gazes(mon_id, &mon.name, gaze, events);
+                        self.monster_gazes(mon_id, gaze, events);
                         break;
                     }
                 }

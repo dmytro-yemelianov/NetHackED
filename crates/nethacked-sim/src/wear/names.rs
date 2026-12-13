@@ -52,7 +52,7 @@ impl SimulationWorld {
     }
 
     /// C `objects[otyp].oc_material`.
-    fn material(&self, id: ItemId) -> Material {
+    pub(crate) fn material(&self, id: ItemId) -> Material {
         let item = self.arena.items.get(id);
         item.and_then(|i| resolve_item_def(i, &self.ruleset))
             .map_or(Material::NoMaterial, |d| self.def_material(d))

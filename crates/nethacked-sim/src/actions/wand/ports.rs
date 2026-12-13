@@ -8,7 +8,7 @@ use nethacked_arena::{ActorId, ActorRecord, ItemDefinition, ItemId, ItemRecord};
 use nethacked_core::{engraving::Engraving, QuestProgress};
 use nethacked_data::{
     ruleset::{MonsterDef, Ruleset},
-    ItemKindId, RaceId, RoleId, WandDir,
+    ItemKindId, WandDir,
 };
 use nethacked_types::{BranchId, Coord, Direction, Locale, Tile};
 
@@ -51,8 +51,6 @@ pub struct KillDrop {
 pub trait ObjectFacts {
     fn carried(&self, actor: ActorId) -> Vec<ItemId>;
     fn object(&self, id: ItemId) -> Option<SelectedObject>;
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> bool;
-    fn has_amulet(&self, actor: ActorId) -> bool;
 }
 
 pub trait Objects: ObjectFacts {
@@ -98,8 +96,6 @@ pub trait Actors {
     fn polymorph(&mut self, id: ActorId, definition: &MonsterDef);
     fn make_hostile(&mut self, id: ActorId);
     fn guardians(&self, name: &str, include_sound: bool, ruleset: &Ruleset) -> Vec<ActorId>;
-    fn spawn_initialized(&mut self, actor: ActorRecord) -> ActorId;
-    fn force_hostile_malign(&mut self, id: ActorId, malign: i32);
     fn gain_level(&mut self, id: ActorId, hp: u32, level: u32);
     fn genocided(&self, name: &str, glyph: char) -> bool;
 }
@@ -120,8 +116,9 @@ pub enum Disclosure {
     /// A wand of wishing was zapped (`zapnodir`): the caller asks for the
     /// wish and spends the hero's time.
     Wishing,
-    /// A monster was created (`zapnodir`; makemon.c `create_critters`).
-    Created(ActorId),
+    /// A wand of create monster was zapped (`zapnodir`): the caller makes
+    /// the monsters and spends the hero's time.
+    CreateMonster,
     /// A wand of striking hit the monster here (`bhitm`).
     Struck(Coord),
     /// The monster here took another form (`bhitm`).
@@ -160,9 +157,7 @@ pub trait Clock: WorldClock {
 
 /// Hero observations needed by creation, anger and the existing kill prefix.
 pub trait HeroFacts {
-    fn role_id(&self) -> Option<RoleId>;
     fn role_name(&self) -> &str;
-    fn race(&self) -> RaceId;
     fn alignment_record(&self) -> i32;
 }
 
@@ -214,8 +209,6 @@ pub struct InfalliblePort<'a, T>(pub &'a mut T);
 pub trait TryObjectFacts<E> {
     fn carried(&self, actor: ActorId) -> Result<Vec<ItemId>, E>;
     fn object(&self, id: ItemId) -> Result<Option<SelectedObject>, E>;
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> Result<bool, E>;
-    fn has_amulet(&self, actor: ActorId) -> Result<bool, E>;
 }
 impl<T: ObjectFacts> TryObjectFacts<std::convert::Infallible> for InfalliblePort<'_, T> {
     fn carried(&self, actor: ActorId) -> Result<Vec<ItemId>, std::convert::Infallible> {
@@ -223,17 +216,6 @@ impl<T: ObjectFacts> TryObjectFacts<std::convert::Infallible> for InfalliblePort
     }
     fn object(&self, id: ItemId) -> Result<Option<SelectedObject>, std::convert::Infallible> {
         Ok(self.0.object(id))
-    }
-    fn floor_kind(
-        &self,
-        coord: Coord,
-        kind: ItemKindId,
-        ruleset: &Ruleset,
-    ) -> Result<bool, std::convert::Infallible> {
-        Ok(self.0.floor_kind(coord, kind, ruleset))
-    }
-    fn has_amulet(&self, actor: ActorId) -> Result<bool, std::convert::Infallible> {
-        Ok(self.0.has_amulet(actor))
     }
 }
 
@@ -355,8 +337,6 @@ pub trait TryActors<E> {
         include_sound: bool,
         ruleset: &Ruleset,
     ) -> Result<Vec<ActorId>, E>;
-    fn spawn_initialized(&mut self, actor: ActorRecord) -> Result<ActorId, E>;
-    fn force_hostile_malign(&mut self, id: ActorId, malign: i32) -> Result<(), E>;
     fn gain_level(&mut self, id: ActorId, hp: u32, level: u32) -> Result<(), E>;
     fn genocided(&self, name: &str, glyph: char) -> Result<bool, E>;
     /// Acquire a pure genocide predicate at the factory call site. The returned
@@ -398,20 +378,6 @@ impl<T: Actors> TryActors<std::convert::Infallible> for InfalliblePort<'_, T> {
         ruleset: &Ruleset,
     ) -> Result<Vec<ActorId>, std::convert::Infallible> {
         Ok(self.0.guardians(name, include_sound, ruleset))
-    }
-    fn spawn_initialized(
-        &mut self,
-        actor: ActorRecord,
-    ) -> Result<ActorId, std::convert::Infallible> {
-        Ok(self.0.spawn_initialized(actor))
-    }
-    fn force_hostile_malign(
-        &mut self,
-        id: ActorId,
-        malign: i32,
-    ) -> Result<(), std::convert::Infallible> {
-        self.0.force_hostile_malign(id, malign);
-        Ok(())
     }
     fn gain_level(
         &mut self,
@@ -538,20 +504,12 @@ impl<T: Clock> TryClock<std::convert::Infallible> for InfalliblePort<'_, T> {
 }
 
 pub trait TryHeroFacts<E> {
-    fn role_id(&self) -> Result<Option<RoleId>, E>;
     fn role_name(&self) -> Result<&str, E>;
-    fn race(&self) -> Result<RaceId, E>;
     fn alignment_record(&self) -> Result<i32, E>;
 }
 impl<T: HeroFacts> TryHeroFacts<std::convert::Infallible> for InfalliblePort<'_, T> {
-    fn role_id(&self) -> Result<Option<RoleId>, std::convert::Infallible> {
-        Ok(self.0.role_id())
-    }
     fn role_name(&self) -> Result<&str, std::convert::Infallible> {
         Ok(self.0.role_name())
-    }
-    fn race(&self) -> Result<RaceId, std::convert::Infallible> {
-        Ok(self.0.race())
     }
     fn alignment_record(&self) -> Result<i32, std::convert::Infallible> {
         Ok(self.0.alignment_record())
@@ -685,14 +643,12 @@ impl<T: Hero> TryHero<std::convert::Infallible> for InfalliblePort<'_, T> {
 pub enum WandDraw {
     Below(u32),
     SignedDie(i32),
-    Monster(nethacked_data::monsters::MonsterDraw),
 }
 impl WandDraw {
     pub fn sample(self, rng: &mut impl rand::Rng) -> u32 {
         match self {
             Self::Below(n) => rng.random_range(0..n),
             Self::SignedDie(n) => rng.random_range(1..=n) as u32,
-            Self::Monster(draw) => draw.sample(rng),
         }
     }
 }

@@ -31,7 +31,7 @@ fn rules() -> Ruleset {
     d.level = 2;
     d.sample_hp = true;
     d.speed = 0;
-    d.flags = vec!["female".into()];
+    d.flags = vec!["animal".into(), "female".into()];
     d.gen_flags = vec!["sgroup".into()];
     d.always_hostile = true;
     d.peaceful_by_default = false;
@@ -102,6 +102,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     turn::quiet(&mut w);
+    w.moveloop.debug_mongen = false; // C makemon makes nothing under it
     w
 }
 fn save(w: &SimulationWorld) -> serde_json::Value {
@@ -121,13 +122,12 @@ fn zap(w: &mut SimulationWorld) {
         energy: 999,
     });
 }
+/// The monsters in the order of their births (the arena fills old gaps first).
 fn actors(w: &SimulationWorld) -> Vec<(ActorId, nethacked_arena::ActorRecord)> {
-    w.arena
-        .actors
-        .iter()
-        .filter(|(id, _)| *id != w.player_id)
-        .map(|(id, a)| (id, a.clone()))
-        .collect()
+    let others = w.arena.actors.iter().filter(|(id, _)| *id != w.player_id);
+    let mut others: Vec<_> = others.map(|(id, a)| (id, a.clone())).collect();
+    others.sort_by_key(|(_, a)| a.mon.birth);
+    others
 }
 // Independent perimeter construction; source y-major ring order, no production rings/goodpos calls.
 fn shuffled(rng: &mut ChaCha8Rng, origin: Coord, max: i32) -> Vec<Coord> {
@@ -284,6 +284,14 @@ fn normal(rng: &mut ChaCha8Rng, c: Coord, p: Policy) -> Expected {
         malign,
     }
 }
+/// What it carries, and the saddle it might wear: a leader's come after its
+/// group (C makemon.c:1430-1459).
+fn belongings(rng: &mut ChaCha8Rng) {
+    // m_initinv: an animal uses no items, whatever comes up
+    let _ = rng.random_range(0..50u32);
+    let _ = rng.random_range(0..100u32);
+    let _ = rng.random_range(0..100u32);
+}
 fn oracle(seed: u64, p: Policy, existing: &[Coord]) -> Trace {
     oracle_with_blocks(seed, p, existing, &[])
 }
@@ -328,11 +336,13 @@ fn oracle_with_blocks(seed: u64, p: Policy, existing: &[Coord], blocks: &[Coord]
         occupied.insert(c);
         trace.actors.push(leader);
         if !p.enabled {
+            belongings(&mut rng);
             continue;
         }
         let gate = rng.random_range(0..2u32);
         if gate == 0 {
             trace.gates.push((gate, None));
+            belongings(&mut rng);
             continue;
         }
         let raw = rng.random_range(0..3u32) + 1;
@@ -379,9 +389,11 @@ fn oracle_with_blocks(seed: u64, p: Policy, existing: &[Coord], blocks: &[Coord]
             } else {
                 3
             };
+            belongings(&mut rng);
             occupied.insert(c);
             trace.actors.push(follower);
         }
+        belongings(&mut rng);
     }
     for _ in 0..trace.actors.len() + existing.len() {
         let _ = rng.random_range(0..12u32);

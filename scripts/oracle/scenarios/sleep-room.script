@@ -1,6 +1,8 @@
 ; sleep-room: sleepers, waiters and a peaceful sleeper; the hero walks east
 ; (`l` x 8, then waits `s` 12 times): disturb() wakes the sleepers near her,
 ; a waiter starts when she comes close (m_move, dochug)
+@want ^mon \d+ ([a-z_]+=\S+ )*?msleeping=0\b
+@seed 881460980
 @turns
 @calls m_move set_apparxy postmov
 @cap 1000

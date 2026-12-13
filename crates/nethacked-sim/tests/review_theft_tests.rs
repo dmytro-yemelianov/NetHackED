@@ -206,10 +206,14 @@ fn drinking_one_of_a_stack_leaves_the_rest() {
     // C potion.c dodrink -> useup: quan--
     let mut w = hero(RoleId::Healer);
     // u_init.c Healer[]: four potions, each with its own BUC (UNDEF_BLESS),
-    // so they may be two stacks
+    // so they may be three stacks
     assert_eq!(left(&w, "potion of healing"), 4);
-    let (id, quan) = stack(&w, "potion of healing");
-    assert!(quan > 1);
+    let carried = w.arena.items_carried_by(w.player_id).into_iter();
+    let healing = carried.filter(|id| w.arena.items[*id].name == "potion of healing");
+    let id = healing
+        .max_by_key(|id| w.arena.items[*id].quantity)
+        .unwrap();
+    assert!(w.arena.items[id].quantity > 1);
     w.step_player_action(ActionAst::Quaff(index(&w, id)));
     assert_eq!(left(&w, "potion of healing"), 3);
 }
@@ -319,7 +323,10 @@ fn a_blind_hero_loses_track_of_what_is_stolen() {
         if blind {
             w.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
         }
-        robbed(&mut w, wand);
+        let got = robbed(&mut w, wand);
+        // do_name.c Some_Monnam: a humanoid she cannot see is "someone"
+        let who = if blind { "Someone" } else { "The wood nymph" };
+        assert!(got[0].starts_with(&format!("{who} stole ")), "{got:?}");
         let obj = &w.arena.items[wand].obj;
         assert_eq!(obj.how_lost, nethacked_arena::HowLost::Stolen);
         assert_eq!([obj.known, obj.bknown, obj.dknown], [!blind; 3], "{blind}");

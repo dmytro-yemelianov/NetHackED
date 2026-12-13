@@ -1,5 +1,6 @@
 ; items-wear: the hill orc walks over armor lying in its way and puts it on
 ; (mpickstuff, m_dowear); 30 turns of `m` `s`
+@want ^msg The hill orc puts on 
 @turns
 @calls mpickstuff m_dowear mon_wield_item m_move postmov
 setup

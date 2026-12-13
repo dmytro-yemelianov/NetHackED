@@ -29,17 +29,17 @@ pub mod makemon;
 mod mattack;
 mod mdeath;
 mod memory;
-mod mgear;
+pub mod mgear;
 mod mhitu_effects;
 mod mkobj;
 pub mod mon_types;
-mod monmove;
+pub mod monmove;
 mod monnam;
 mod monster_generation;
 mod monster_turn;
 pub mod monsters;
 pub mod moveloop;
-mod mtrap;
+pub mod mtrap;
 mod mtravel;
 mod mturn;
 mod muse;
@@ -61,7 +61,6 @@ mod placement;
 pub mod progress;
 pub mod props;
 pub mod question;
-mod revival_law;
 mod rng;
 pub mod sight;
 mod skills;
@@ -87,6 +86,7 @@ pub use events::GameEvent;
 pub use invent::{
     compactify, invletter_value, AdjustSlot, InvRow, InvView, SortLoot, SplitAmount, INVLET_BASIC,
 };
+pub use makemon::ClassPick;
 pub use moveloop::MoveLoop;
 pub use object_timers::{
     ObjectTimer, ObjectTimerError, ObjectTimerKind, ObjectTimerQueue, ObjectTimerTarget,

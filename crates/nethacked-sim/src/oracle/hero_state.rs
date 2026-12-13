@@ -3,17 +3,18 @@
 //! and the race, and the flags that live in other structs. Each is applied by
 //! the loader, written by `hero_fields` and compared like the numbers.
 
-use nethacked_arena::ActorRecord;
+use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::{MonsterSpeciesId as Pm, Prop, RaceId, RoleId};
 use nethacked_types::{Alignment, MountState};
 use serde_json::{json, Value};
 
 use super::loader::mon_by_id;
 use super::state::Fields;
+use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
 /// The keys of a `hero` line held here (applied, written, compared).
-pub(super) const HELD: [&str; 13] = [
+pub(super) const HELD: [&str; 20] = [
     "props",
     "align",
     "role",
@@ -24,6 +25,13 @@ pub(super) const HELD: [&str; 13] = [
     "umonnum",
     "usleep",
     "usteed",
+    "utrap",
+    "utraptype",
+    "nv_range",
+    "xray_range",
+    "uswallow",
+    "ustuck",
+    "uundetected",
     "debug_mongen",
     "in_mklev",
     "verbose",
@@ -48,6 +56,16 @@ const C_ROLES: [(Pm, &str, Option<RoleId>); 13] = [
     (Pm::TOURIST, "Tourist", Some(RoleId::Tourist)),
     (Pm::VALKYRIE, "Valkyrie", Some(RoleId::Valkyrie)),
     (Pm::WIZARD, "Wizard", Some(RoleId::Wizard)),
+];
+
+const U_TRAP_TYPES: [UTrapType; 7] = [
+    UTrapType::None,
+    UTrapType::BearTrap,
+    UTrapType::Pit,
+    UTrapType::Web,
+    UTrapType::Lava,
+    UTrapType::InFloor,
+    UTrapType::BuriedBall,
 ];
 
 /// C's races: (`urace.mnum`, the engine's id).
@@ -101,11 +119,49 @@ fn uhs(w: &SimulationWorld) -> i64 {
 }
 
 /// The monster the hero rides, as its `m_id` (0 for none).
-fn usteed(w: &SimulationWorld) -> i64 {
-    let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
-    steed
-        .and_then(|id| w.arena.actors.get(id))
+/// C's `m_id` of `who`, 0 for nobody.
+fn m_id_of(w: &SimulationWorld, who: Option<ActorId>) -> i64 {
+    who.and_then(|id| w.arena.actors.get(id))
         .map_or(0, |a| i64::from(a.mon.m_id))
+}
+
+/// `struct you`'s words of her sight and of what holds her.
+fn plight_fields(w: &SimulationWorld) -> [(&'static str, i64); 7] {
+    let you = &w.plight;
+    [
+        ("utrap", i64::from(you.utrap)),
+        ("utraptype", you.utraptype as i64),
+        ("nv_range", i64::from(you.nv_range)),
+        ("xray_range", i64::from(you.xray_range)),
+        ("uswallow", i64::from(you.uswallow)),
+        ("ustuck", m_id_of(w, you.ustuck)),
+        ("uundetected", i64::from(you.uundetected)),
+    ]
+}
+
+/// Sets them from a line. Returns whether `ustuck` is a monster of the world.
+fn apply_plight(w: &mut SimulationWorld, int: impl Fn(&str) -> Option<i64>) -> bool {
+    let set = |place: &mut i32, key| *place = int(key).map_or(*place, |v| v as i32);
+    set(&mut w.plight.nv_range, "nv_range");
+    set(&mut w.plight.xray_range, "xray_range");
+    if let Some(v) = int("utrap") {
+        w.plight.utrap = v as u32;
+    }
+    if let Some(v) = int("utraptype") {
+        let kind = U_TRAP_TYPES.into_iter().find(|t| *t as i64 == v);
+        w.plight.utraptype = kind.unwrap_or_else(|| panic!("utraptype {v} is not one of C"));
+    }
+    if let Some(v) = int("uundetected") {
+        w.plight.uundetected = v != 0;
+    }
+    if let Some(v) = int("uswallow") {
+        w.plight.uswallow = v != 0;
+    }
+    if let Some(v) = int("ustuck") {
+        w.plight.ustuck = mon_by_id(w, v as u32).filter(|_| v != 0);
+        return v == 0 || w.plight.ustuck.is_some();
+    }
+    true
 }
 
 /// `props=[[prop, extrinsic, blocked, intrinsic]...]`, every property with a
@@ -140,7 +196,11 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     f.insert("umonster".into(), role_mnum(w).into());
     f.insert("umonnum".into(), role_mnum(w).into());
     f.insert("usleep".into(), i64::from(w.moveloop.usleep).into());
-    f.insert("usteed".into(), usteed(w).into());
+    let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
+    f.insert("usteed".into(), m_id_of(w, steed).into());
+    for (key, v) in plight_fields(w) {
+        f.insert(key.into(), v.into());
+    }
     f.insert(
         "debug_mongen".into(),
         i64::from(w.moveloop.debug_mongen).into(),
@@ -220,6 +280,9 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     }
     if int("usteed").is_some_and(|v| !apply_steed(w, v)) {
         left.push("usteed (the steed is not in the world yet)".to_string());
+    }
+    if !apply_plight(w, int) {
+        left.push("ustuck (the monster is not in the world yet)".to_string());
     }
     // the form of a polymorphed hero and `flags.verbose` off have no place yet
     if int("umonnum").is_some_and(|v| Some(v) != int("umonster")) {

@@ -1,4 +1,6 @@
 ; items-eat: the dog eats what lies about (dog_eat, dog_invent); 80 turns
+@want ^msg Your little dog eats 
+@seed 2033386802
 @pet dog
 @turns
 @calls dog_move

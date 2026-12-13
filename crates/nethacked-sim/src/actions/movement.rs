@@ -3,6 +3,7 @@
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::grid::{diagonal_door_block, DiagonalDoorBlock};
 use nethacked_dungeon::RoomType;
+use nethacked_i18n::monnam::y_monnam;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, DoorState, Tile};
 
@@ -86,13 +87,13 @@ impl SimulationWorld {
         let Some(target) = self.arena.actors.get(target_id).cloned() else {
             return (events, true);
         };
-        let article = crate::peace::monnam_article(&self.ruleset, &target.name);
         // uhitm.c:475 `!rn2(7)` (Punished is not modelled).
         let must_stop = self.rn2(7) == 0; // C `foo`
                                           // uhitm.c:481-486: only checked when there is no other reason to stop.
         if must_stop || self.in_tended_shop(target_coord) {
+            let who = y_monnam(&self.view_of_record(&target), self.locale);
             events.push(GameEvent::LogMessage {
-                text: Messages::peaceful_in_the_way(&target.name, article, self.locale),
+                text: Messages::peaceful_in_the_way(&who, self.locale),
             });
             return (events, true);
         }
@@ -108,15 +109,14 @@ impl SimulationWorld {
         }
         if self.refuses_swap(&target, hero_from) {
             self.u_on_newpos(hero_from); // C domove_core, back where she was
+            let who = y_monnam(&self.view_of_record(&target), self.locale);
             events.push(GameEvent::LogMessage {
-                text: Messages::peaceful_wont_swap(&target.name, article, self.locale),
+                text: Messages::peaceful_wont_swap(&who, self.locale),
             });
             return (events, true);
         }
         events.extend(self.swap_hero_with(target_id, hero_from, target_coord));
-        events.push(GameEvent::LogMessage {
-            text: Messages::swap_with_peaceful(&target.name, self.locale),
-        });
+        self.say_swapped_with(target_id, &mut events);
         (events, true)
     }
 

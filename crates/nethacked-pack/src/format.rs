@@ -94,6 +94,18 @@ pub struct MonsterPatch {
     pub gen_flags: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub flags: Option<Vec<String>>,
+    /// C `mr`: magic resistance in percent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mr: Option<u8>,
+    /// C `mresists`, by the names of `MR_*` without the prefix (`fire`, `cold`, ...).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resists: Option<Vec<String>>,
+    /// C `mconveys`, by the same names: what eating the corpse may give.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conveys: Option<Vec<String>>,
+    /// C `mcolor`, by the name of `CLR_*` without the prefix (`red`, `bright_blue`, ...).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
 }
 
 /// Container for `[[monster]]` entries in `monsters.toml`.

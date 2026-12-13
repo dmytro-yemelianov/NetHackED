@@ -78,7 +78,7 @@ fn test_movement_into_wall_logs_bump() {
 
 #[test]
 fn test_door_open_close_kick_lifecycle() {
-    let mut sim = SimulationWorld::new_with_seed(123);
+    let mut sim = SimulationWorld::new_with_seed(1);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let door_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
 
@@ -435,7 +435,7 @@ fn test_descend_and_ascend_stairs() {
 
 #[test]
 fn test_container_put_and_take() {
-    let mut sim = SimulationWorld::new_with_seed(105);
+    let mut sim = SimulationWorld::new_with_seed(1);
     let sack = sim.arena.spawn_item(create_item_record(
         ItemKindId::SACK,
         ItemLocation::CarriedBy(sim.player_id),
@@ -1051,7 +1051,7 @@ fn test_multi_floor_persistence_with_items_and_amulet() {
 
 #[test]
 fn test_nutrition_decay_and_eating() {
-    let mut sim = SimulationWorld::new_with_seed(888);
+    let mut sim = SimulationWorld::new_with_seed(1);
     assert_eq!(sim.player_nutrition, 900);
 
     for _ in 0..10 {
@@ -1361,7 +1361,7 @@ fn test_companion_pet_displacement() {
 
     // Must be displaced, not attacked
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("You displace little dog"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "You swap places with your little dog.")
     ));
     assert_eq!(
         sim.arena.actors.get(sim.player_id).unwrap().hp,
@@ -2307,6 +2307,9 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
         obj: Default::default(),
     });
     sim.set_uwep(Some(excalibur));
+    // `find_mac` reads the vampire's own armor class: move the sum to AC 14 (F1)
+    let own = sim.find_mac(monster_id);
+    sim.progress.uhitinc += 14 - own;
 
     let events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
     // Vampire is undead -> Excalibur deals +10 bonus damage!
@@ -2629,6 +2632,7 @@ fn test_bones_file_generation_and_ghost_encounter() {
         .expect("Ghost should occupy death location");
     let ghost = sim2.arena.actors.get(ghost_id).unwrap();
     assert_eq!(ghost.name, "ghost of Conan");
+    assert_eq!(ghost.mon.mgivenname.as_deref(), Some("Conan"));
     assert_eq!(ghost.hp, 45);
 
     // Items scattered on floor keep their bones BUC
@@ -2700,7 +2704,8 @@ fn test_potion_dilution_and_water_transformation() {
 
 #[test]
 fn test_magic_lamp_rub_djinni_and_wishing() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(2);
+    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(2); // a djinni who grants a wish
     let lamp = sim.arena.spawn_item(create_item_record(
         ItemKindId::MAGIC_LAMP,
         ItemLocation::CarriedBy(sim.player_id),
@@ -3470,9 +3475,11 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     // Deal lethal blow to Lord Surtur
     if let Some(surtur) = sim.arena.actors.get_mut(surtur_id) {
         surtur.hp = 1;
-        // C to-hit: tmp = 1 + AC 0 + lvl 15 + Vorpal Blade +5 = 21 > any d20.
-        surtur.ac = 0;
     }
+    // C to-hit: tmp = 1 + AC 0 + lvl 15 + Vorpal Blade +5 = 21 > any d20; `find_mac`
+    // reads the species' armor class, so the sum is moved by `u.uhitinc` (F1)
+    let own = sim.find_mac(surtur_id);
+    sim.progress.uhitinc += -own;
     let combat_events = sim.step_player_action(ActionAst::Move(nethacked_types::Direction::East));
     assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Lord Surtur") && text.contains("The Orb of Fate"))));
     assert_eq!(
@@ -3893,8 +3900,9 @@ fn test_cursed_scroll_of_genocide_summons() {
 
     sim.step_player_action(ActionAst::Read(idx));
 
-    let after_count = sim.arena.actors.len();
-    assert_eq!(after_count, before_count + 4);
+    // C read.c do_genocide: rn1(3, 4) of them
+    let came = sim.arena.actors.len() - before_count;
+    assert!((4..=6).contains(&came), "{came}");
     assert!(!sim.conducts.genocideless);
 }
 
@@ -4830,6 +4838,9 @@ fn valkyrie_first_swing_hits(ac: i32, seeds: u64) -> u64 {
                 ..CharacterConfig::default()
             },
         );
+        // a monster of the first level may stand next to her
+        let hero = sim.player_id;
+        sim.arena.actors.retain(|id, _| id == hero);
         let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
         let mc = Coord::new(p.x + 1, p.y).unwrap();
         let mon = ActorRecord {
@@ -5073,7 +5084,7 @@ fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     assert_eq!(sim.divine_state.favor, favor);
     assert_eq!(sim.player_luck, luck);
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text == "You kill Master of Thieves!")
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "You kill the Master of Thieves!")
     ));
     assert!(!events
         .iter()

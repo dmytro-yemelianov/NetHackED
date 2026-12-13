@@ -22,7 +22,7 @@ pub(super) struct RockSkip {
 
 /// C `is_pool(x, y)`: a moat, an unfrozen pool or a raised drawbridge
 /// over its moat.
-fn is_pool(tile: &Tile) -> bool {
+pub(crate) fn is_pool(tile: &Tile) -> bool {
     matches!(
         tile,
         Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false }

@@ -54,8 +54,11 @@ pub fn block_of(w: &SimulationWorld) -> Vec<String> {
     begin.insert("rows".into(), ROWNO.into());
     begin.insert("nroom".into(), w.level.rooms.len().into());
     let nt = w.level.no_teleport as i64;
-    begin.insert("flags".into(), json!({ "noteleport": nt }));
+    let short = w.level.shortsighted as i64;
+    let flags = json!({ "noteleport": nt, "shortsighted": short });
+    begin.insert("flags".into(), flags);
     out.push(line_text("level", &["begin".into()], &begin));
+    out.push(super::looks::looks_line(w));
     out.extend(level_lines(w));
     out.extend(super::rooms::room_lines(w));
     out.extend(sq_lines(w));

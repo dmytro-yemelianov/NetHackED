@@ -1,5 +1,6 @@
 ; walk-water: a pool and a lava pool in the room; a giant eel and a newt (swimmers), a bat and a fire vortex (flyers over water and lava),
 ; a jackal and a hill orc (neither): which squares mfndpos allows them (m_in_air, is_pool, is_lava)
+@want ^msg The fire vortex engulfs you!
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 600

@@ -15,6 +15,8 @@ use rand::Rng;
 pub enum MonsterDraw {
     Below(u32),
     Die(u32),
+    /// C `d(n, x)`: the sum of `n` dice of `x` sides, one logged draw.
+    Dice(u32, u32),
 }
 
 impl MonsterDraw {
@@ -23,6 +25,7 @@ impl MonsterDraw {
         match self {
             Self::Below(bound) => rng.random_range(0..bound),
             Self::Die(sides) => rng.random_range(1..=sides),
+            Self::Dice(count, sides) => (0..count).map(|_| rng.random_range(1..=sides)).sum(),
         }
     }
 }
@@ -308,65 +311,39 @@ pub(crate) fn compute_monster_hp_at_level(
     .unwrap()
 }
 
-pub(crate) fn try_compute_monster_hp_at_level<E>(
+/// The hit points of C `newmonhp` for a level already adjusted (`adj_lev`),
+/// with the draws of `sample`.
+// C: makemon.c newmonhp
+pub fn try_compute_monster_hp_at_level<E>(
     def: &crate::ruleset::MonsterDef,
     level: u32,
     context: MonsterSpawnContext,
     sample: &mut impl FnMut(MonsterDraw) -> Result<u32, E>,
 ) -> Result<u32, E> {
-    use nethacked_types::EndgamePlane;
     let (hp, minimum) = if let Some(hp) = golem_hp(def.id) {
         (hp, 0)
     } else if matches!(
         def.id,
         Some(MonsterSpeciesId::FAMINE | MonsterSpeciesId::PESTILENCE | MonsterSpeciesId::DEATH)
     ) {
-        (try_roll_hp_dice(sample, 10, 8)?, 10)
+        (sample(MonsterDraw::Dice(10, 8))?, 10)
     } else if def.level > 49 {
         (2 * (def.level - 6), 0)
-    } else if matches!(
-        def.id,
-        Some(
-            MonsterSpeciesId::RED_DRAGON
-                | MonsterSpeciesId::BLACK_DRAGON
-                | MonsterSpeciesId::GREEN_DRAGON
-                | MonsterSpeciesId::WHITE_DRAGON
-                | MonsterSpeciesId::BLUE_DRAGON
-                | MonsterSpeciesId::SILVER_DRAGON
-                | MonsterSpeciesId::GRAY_DRAGON
-                | MonsterSpeciesId::YELLOW_DRAGON
-                | MonsterSpeciesId::ORANGE_DRAGON
-        )
-    ) {
+    } else if def.glyph == 'D' && def.id.is_some_and(|id| id >= MonsterSpeciesId::GRAY_DRAGON) {
         (
             if context.endgame_plane.is_some() {
                 8 * level
             } else {
-                4 * level + try_roll_hp_dice(sample, level, 4)?
+                4 * level + sample(MonsterDraw::Dice(level, 4))?
             },
             level,
         )
     } else if level == 0 {
         (sample(MonsterDraw::Die(4))?, 1)
     } else {
-        let home = matches!(
-            (def.id, context.endgame_plane),
-            (
-                Some(MonsterSpeciesId::AIR_ELEMENTAL),
-                Some(EndgamePlane::Air)
-            ) | (
-                Some(MonsterSpeciesId::EARTH_ELEMENTAL),
-                Some(EndgamePlane::Earth)
-            ) | (
-                Some(MonsterSpeciesId::FIRE_ELEMENTAL),
-                Some(EndgamePlane::Fire)
-            ) | (
-                Some(MonsterSpeciesId::WATER_ELEMENTAL),
-                Some(EndgamePlane::Water)
-            )
-        );
+        let home = crate::generation::is_home_elemental(def, context.endgame_plane);
         (
-            try_roll_hp_dice(sample, level, 8)? * if home { 3 } else { 1 },
+            sample(MonsterDraw::Dice(level, 8))? * if home { 3 } else { 1 },
             level,
         )
     };
@@ -395,17 +372,10 @@ pub fn create_ghost_record(name: &str, level: u32, hp: u32, coord: Coord) -> Act
     rec
 }
 
-fn try_roll_hp_dice<E>(
-    sample: &mut impl FnMut(MonsterDraw) -> Result<u32, E>,
-    count: u32,
-    sides: u32,
-) -> Result<u32, E> {
-    (0..count).try_fold(0, |hp, _| Ok(hp + sample(MonsterDraw::Die(sides))?))
-}
-
 /// C golemhp(), makemon.c:2233–2263. Fixed species facts, distinct
 /// from the catalog's historical average HP estimates.
-fn golem_hp(id: Option<MonsterSpeciesId>) -> Option<u32> {
+// C: makemon.c golemhp
+pub fn golem_hp(id: Option<MonsterSpeciesId>) -> Option<u32> {
     match id {
         Some(MonsterSpeciesId::STRAW_GOLEM | MonsterSpeciesId::PAPER_GOLEM) => Some(20),
         Some(MonsterSpeciesId::ROPE_GOLEM) => Some(30),
@@ -422,11 +392,7 @@ fn golem_hp(id: Option<MonsterSpeciesId>) -> Option<u32> {
 
 /// Ordinary random initialization keeps adjusted level for golems/Riders,
 /// but encoded base levels assign HP/4 independently of adjusted level.
-pub(crate) fn random_monster_spawn_level(
-    def: &crate::ruleset::MonsterDef,
-    hp: u32,
-    adjusted: u32,
-) -> u32 {
+pub fn random_monster_spawn_level(def: &crate::ruleset::MonsterDef, hp: u32, adjusted: u32) -> u32 {
     if def.level > 49
         && golem_hp(def.id).is_none()
         && !matches!(

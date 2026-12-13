@@ -222,7 +222,7 @@ fn rules() -> Ruleset {
     d.level = 2;
     d.sample_hp = true;
     d.speed = 0;
-    d.flags = vec!["female".into()];
+    d.flags = vec!["animal".into(), "female".into()];
     d.gen_flags = vec![];
     d.always_hostile = true;
     d.peaceful_by_default = false;
@@ -297,6 +297,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     w.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     turn::quiet(&mut w);
+    w.moveloop.debug_mongen = false; // C makemon makes nothing under it
     w
 }
 fn save(w: &SimulationWorld) -> serde_json::Value {
@@ -310,13 +311,12 @@ fn load(w: &SimulationWorld) -> SimulationWorld {
     )
     .unwrap()
 }
+/// The monsters in the order of their births (the arena fills old gaps first).
 fn actors(w: &SimulationWorld) -> Vec<(ActorId, nethacked_arena::ActorRecord)> {
-    w.arena
-        .actors
-        .iter()
-        .filter(|(id, _)| *id != w.player_id)
-        .map(|(id, a)| (id, a.clone()))
-        .collect()
+    let others = w.arena.actors.iter().filter(|(id, _)| *id != w.player_id);
+    let mut others: Vec<_> = others.map(|(id, a)| (id, a.clone())).collect();
+    others.sort_by_key(|(_, a)| a.mon.birth);
+    others
 }
 // Independent perimeter construction; source y-major ring order, no production rings/goodpos calls.
 fn shuffled(rng: &mut ChaCha8Rng, max: i32) -> Vec<Coord> {
@@ -377,8 +377,17 @@ fn initialize(rng: &mut ChaCha8Rng, attempts: u32) -> u32 {
     for _ in 0..attempts {
         let _ = rng.random_range(0..1u32);
     }
-    let _ = rng.random_range(0..2u32);
-    hp(rng)
+    let _ = rng.random_range(1..=2u32);
+    let hp = hp(rng);
+    belongings(rng);
+    hp
+}
+/// What it carries, and the saddle it might wear (C makemon.c:1440-1459).
+fn belongings(rng: &mut ChaCha8Rng) {
+    // m_initinv: an animal uses no items, whatever comes up
+    let _ = rng.random_range(0..50u32);
+    let _ = rng.random_range(0..100u32);
+    let _ = rng.random_range(0..100u32);
 }
 fn allocations(rng: &mut ChaCha8Rng, quantity: usize) {
     for _ in 0..quantity {
@@ -530,6 +539,7 @@ fn identity_world(rules: Ruleset) -> SimulationWorld {
     world.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     world.rng = ChaCha8Rng::seed_from_u64(33);
     turn::quiet(&mut world);
+    world.moveloop.debug_mongen = false; // C makemon makes nothing under it
     world
 }
 
@@ -733,6 +743,7 @@ fn index_only_uses_current_snapshot_without_stale_detection_claim() {
 fn canonical_and_custom_display_renames_keep_owned_effects_and_witnesses() {
     for custom in [false, true] {
         let mut a = identity_world(identity_rules());
+        a.rng = ChaCha8Rng::seed_from_u64(34); // the turn after brings no one
         spawn(&mut a, I::WAN_FIRE, 7, Buc::Uncursed);
         let id = identity_wand(
             &mut a,
@@ -1370,6 +1381,8 @@ mod p1_pre {
     fn f_pre_07_paid_wand_in_a_shop_matches_a_twin_without_the_shop() {
         for buc in [Buc::Uncursed, Buc::Cursed] {
             let (mut w, _) = shop_world();
+            // the same light with the room and without it
+            w.level.lit = Some(vec![vec![true; ROWNO]; COLNO]);
             let id = spawn(&mut w, I::WAN_FIRE, 2, buc);
             ready(&mut w);
             let action = selected(&w, id, true);
@@ -1844,10 +1857,12 @@ mod in1 {
                 .iter()
                 .any(|event| matches!(event, GameEvent::BeamPropagated { .. })));
             let dust = log("The Owned rod turns to dust.");
-            let logs: Vec<_> = events
-                .iter()
-                .filter(|event| matches!(event, GameEvent::LogMessage { .. }))
-                .collect();
+            // but for the line of each monster that she sees come
+            let told = |event: &&GameEvent| match event {
+                GameEvent::LogMessage { text } => !text.contains(" suddenly appears"),
+                _ => false,
+            };
+            let logs: Vec<_> = events.iter().filter(told).collect();
             assert_eq!(logs, vec![&log(WREST), &dust], "count {quantity}");
             // Wrest first; dust after the effects, before the turn tick.
             assert_eq!(events[0], log(WREST));

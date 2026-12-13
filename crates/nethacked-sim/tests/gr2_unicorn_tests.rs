@@ -169,10 +169,10 @@ fn an_unseen_unicorn_is_it() {
 fn a_missile_tells_no_name_in_the_dark() {
     // rnd(20) of the to-hit roll: 1 hits, 20 misses
     let cases = [
-        (1, false, "The dagger hits the gray unicorn!"),
-        (1, true, "The dagger hits it!"),
-        (20, false, "The dagger misses the gray unicorn."),
-        (20, true, "The dagger misses."),
+        (1, false, "The dagger hits the gray unicorn"),
+        (1, true, "The dagger hits it"),
+        (20, false, "The dagger misses the gray unicorn"),
+        (20, true, "The dagger misses"),
     ];
     for (roll, dark, want) in cases {
         let (mut w, mon) = unicorn(2);
@@ -181,7 +181,9 @@ fn a_missile_tells_no_name_in_the_dark() {
         let dagger = carry(&mut w, K::DAGGER, Buc::Uncursed);
         w.attach_raw(vec![roll - 1]);
         let said = throw_east(&mut w, dagger);
-        assert!(said.iter().any(|l| l == want), "{want} {said:?}");
+        // C exclam: "." or "!" by the damage
+        let told = |l: &String| l.trim_end_matches(['.', '!']) == want;
+        assert!(said.iter().any(told), "{want} {said:?}");
     }
 }
 

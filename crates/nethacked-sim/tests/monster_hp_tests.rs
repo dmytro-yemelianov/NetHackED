@@ -88,7 +88,7 @@ fn save_load_keeps_spawn_rng_sequence() {
 }
 
 #[test]
-fn bones_hp_preserves_owned_definition_without_rng_draws() {
+fn the_ghost_of_bones_has_the_level_and_hit_points_of_the_dead_hero() {
     let mut world = SimulationWorld::new_with_seed(12);
     let tile = spawn_tile(&mut world);
     let mut rules = (*world.ruleset).clone();
@@ -109,7 +109,6 @@ fn bones_hp_preserves_owned_definition_without_rng_draws() {
         items: vec![],
         killer: "test".into(),
     });
-    let mut expected = world.rng.clone();
     world.check_and_load_bones();
     let ghost = world
         .arena
@@ -122,5 +121,5 @@ fn bones_hp_preserves_owned_definition_without_rng_draws() {
         (ghost.hp, ghost.max_hp, ghost.level, ghost.ac),
         (40, 40, 7, -17)
     );
-    assert_eq!(world.rng.next_u64(), expected.next_u64());
+    assert!(ghost.mon.msleeping && !ghost.is_peaceful);
 }

@@ -32,6 +32,8 @@ pub fn hero() -> SimulationWorld {
     for (x, y) in (8..=12).flat_map(|x| (3..=7).map(move |y| (x, y))) {
         w.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
     }
+    // without rooms the whole level is lit, unless it `is_dark`
+    w.level.rooms.clear();
     w.level.traps.clear();
     w.level.engravings.clear();
     w.arena.actors.get_mut(pid).unwrap().coord = Coord::new_unchecked(10, 5);
@@ -50,12 +52,14 @@ pub fn new_object(w: &mut SimulationWorld, kind: K, at: ItemLocation, buc: Buc, 
 }
 
 /// [`new_object`] in the hero's pack.
+#[allow(dead_code)] // not every test that has this hero fills her pack
 pub fn carry_spe(w: &mut SimulationWorld, kind: K, buc: Buc, spe: i8) -> ItemId {
     let at = ItemLocation::CarriedBy(w.player_id);
     new_object(w, kind, at, buc, spe)
 }
 
 /// Her inventory index of `id`.
+#[allow(dead_code)] // not every test has her use an object
 pub fn index(w: &SimulationWorld, id: ItemId) -> usize {
     let carried = w.arena.items_carried_by(w.player_id);
     carried.iter().position(|c| *c == id).unwrap()

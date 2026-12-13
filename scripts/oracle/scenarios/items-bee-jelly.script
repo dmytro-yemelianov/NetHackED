@@ -1,0 +1,12 @@
+; items-bee-jelly: a killer bee with a lump of royal jelly eats it and turns into a queen bee (bee_eat_jelly, grow_up, find_pmmonst)
+@want ^msg The killer bee eats a lump of royal jelly\.
+@turns
+@calls m_move
+@cap 800
+@timeout 60
+setup
+probe
+log on
+repeat 20 keys ms
+log off
+probe

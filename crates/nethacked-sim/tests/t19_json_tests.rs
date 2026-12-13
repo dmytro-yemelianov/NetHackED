@@ -3,6 +3,7 @@
 //! action and of every pending question, alone and inside a save, is what it was
 //! (`tests/fixtures/t19/*.jsonl`, written before the move).
 
+use nethacked_arena::ItemId;
 use nethacked_core::{ActionAst as A, EngravingMedium, GoldUse, Reply, WaterType};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::SimulationWorld;
@@ -12,11 +13,10 @@ const ACTIONS: &str = include_str!("fixtures/t19/actions.jsonl");
 const QUESTIONS: &str = include_str!("fixtures/t19/questions.jsonl");
 
 /// One action of every variant, with values that no default hides.
-fn every_action(world: &SimulationWorld) -> Vec<A> {
+fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
     let at = Coord::new(5, 6).unwrap();
-    let item = world.arena.items_carried_by(world.player_id)[1];
     vec![
-        A::Move(D::NorthEast), // the item ids are those of the pack of seed 9
+        A::Move(D::NorthEast),
         A::MeleeAttack(at),
         A::OpenDoor(at),
         A::CloseDoor(at),
@@ -253,7 +253,8 @@ fn question(q: &PendingQuestion) -> usize {
 #[test]
 fn every_action_has_an_arm_in_its_family() {
     let world = SimulationWorld::new_with_seed(9);
-    for action in every_action(&world) {
+    let item = world.arena.items_carried_by(world.player_id)[1];
+    for action in every_action(&world, item) {
         world.clone().step_player_action(action);
     }
 }
@@ -261,7 +262,9 @@ fn every_action_has_an_arm_in_its_family() {
 #[test]
 fn the_json_of_every_action_is_what_it_was() {
     let world = SimulationWorld::new_with_seed(9);
-    let actions = every_action(&world);
+    // the item is the one of the fixture, whatever a new game's pack holds
+    let item = serde_json::from_str(r#"{"idx":10,"version":1}"#).unwrap();
+    let actions = every_action(&world, item);
     let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
     assert_eq!(seen.len(), 59, "an action is missing from the list");
     assert_eq!(seen.last(), Some(&58));

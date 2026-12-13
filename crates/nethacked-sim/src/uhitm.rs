@@ -122,7 +122,7 @@ impl SimulationWorld {
         let roll = roll.and_then(|id| self.weapon_obj(id));
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);
-        let target_ac = self.defender_ac(mon, &defender);
+        let target_ac = self.find_mac(mon);
         let tmp = self.find_roll_to_hit(attacker.level, target_ac, roll.as_ref(), &target);
         let dieroll = self.rnd(20);
         // not modelled: u.uswallow's sure hit (M5)
@@ -377,8 +377,9 @@ impl SimulationWorld {
 
         let decap = artifact == Some(ArtifactKind::VorpalBlade) && (self.rng.next_u32() % 20) == 0;
         if decap {
+            let who = self.mon_nam(defender);
             events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::vorpal_decapitate(&defender.name, self.locale),
+                text: nethacked_i18n::Messages::vorpal_decapitate(&who, self.locale),
             });
         }
         let lethal = self.land_hit(

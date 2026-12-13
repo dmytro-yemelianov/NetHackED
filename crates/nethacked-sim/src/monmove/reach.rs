@@ -1,24 +1,360 @@
-//! The squares a monster may enter (W1; C mon.c `mfndpos`, `mon_allowflags`).
+//! The squares a monster may enter (W1; C mon.c `mfndpos`, `monnear`, hack.c
+//! `bad_rock`).
+
+use std::sync::Arc;
 
 use nethacked_arena::ActorId;
+use nethacked_data::mondata::*;
+use nethacked_data::ruleset::MonsterDef;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Skill, WornMask};
+use nethacked_dungeon::RoomType;
+use nethacked_types::{BranchId, Buc, Coord, DoorState, Tile, COLNO, ROWNO};
 
+use super::flags::*;
+use super::traps::ttyp;
+use crate::mgear::NO_WEAPON_WANTED;
 use crate::mon_types::MonSquare;
+use crate::props::effects::dist2;
+use crate::throw::zap_pos;
 use crate::world::SimulationWorld;
 
+/// C `online2(x0, y0, x1, y1)` (hacklib.c): on a line or a diagonal.
+// C: hacklib.c online2
+pub(crate) fn online2(a: Coord, b: Coord) -> bool {
+    let (dx, dy) = (a.x.abs_diff(b.x), a.y.abs_diff(b.y));
+    dx == 0 || dy == 0 || dx == dy
+}
+
+/// What C's `mfndpos` works out once, before it looks at the squares.
+struct Walk<'a> {
+    mon: ActorId,
+    mdat: &'a MonsterDef,
+    from: Coord,
+    /// An eel looks for water; when there is none, for land.
+    wantpool: bool,
+    poolok: bool,
+    lavaok: bool,
+    rockok: bool,
+    thrudoor: bool,
+    /// The running `flag`: `ALLOW_MDISP` leaves it at the first monster that
+    /// `mon` does not attack.
+    flag: u32,
+}
+
 impl SimulationWorld {
-    /// C `mfndpos(mon, data, flag)` (mon.c:2207): the squares `mon` may step
-    /// to, in C's order, each with its `info` bits. Stub (W1): none.
-    // C: mon.c mfndpos
-    pub fn mfndpos(&mut self, _mon: ActorId, _flag: u32) -> Vec<MonSquare> {
-        self.entered_stub("mfndpos");
-        Vec::new()
+    /// C `is_pool(x, y)` (dbridge.c): water to swim in.
+    // C: dbridge.c is_pool
+    pub(crate) fn is_pool(&self, c: Coord) -> bool {
+        crate::throw::is_pool(self.level.get_tile(c))
     }
 
-    /// C `mon_allowflags(mon)` (mon.c): the `ALLOW_*` and door bits `mon` has.
-    /// Stub (W1): none.
-    // C: mon.c mon_allowflags
-    pub fn mon_allowflags(&self, _mon: ActorId) -> u32 {
-        self.entered_stub("mon_allowflags");
-        0
+    /// C `m_at(x, y)`: the monster at `c`, never the hero.
+    // C: rm.h m_at
+    pub(crate) fn m_at(&self, c: Coord) -> Option<ActorId> {
+        let mut actors = self.arena.actors.iter();
+        actors
+            .find(|(id, m)| *id != self.player_id && m.coord == c && !m.is_dead)
+            .map(|(id, _)| id)
+    }
+
+    /// C `mon->mux`, `mon->muy`: where `mon` takes the hero to be.
+    pub(crate) fn mux(&self, mon: ActorId) -> Coord {
+        let m = &self.arena.actors[mon].mon;
+        Coord::new_unchecked(m.mux.max(0) as usize, m.muy.max(0) as usize)
+    }
+
+    /// C `monlineu(mon, nx, ny)`: `c` is in line with where `mon` takes the
+    /// hero to be.
+    // C: mon.c monlineu
+    fn monlineu(&self, mon: ActorId, c: Coord) -> bool {
+        online2(c, self.mux(mon))
+    }
+
+    /// C `monnear(mon, x, y)`: `c` is close enough for it to step on or
+    /// attack; a grid bug has no diagonals.
+    // C: mon.c monnear
+    pub fn monnear(&self, mon: ActorId, c: Coord) -> bool {
+        let distance = dist2(self.arena.actors[mon].coord, c);
+        distance < 3 && !(distance == 2 && self.mdat(mon).is_some_and(nodiag))
+    }
+
+    /// C `may_dig(x, y)`.
+    // not modelled: W_NONDIGGABLE, the walls nobody digs (M6)
+    // C: hack.c may_dig
+    pub fn may_dig(&self, _c: Coord) -> bool {
+        true
+    }
+
+    /// C `may_passwall(x, y)`.
+    // not modelled: W_NONPASSWALL, the walls nobody passes (M6)
+    // C: hack.c may_passwall
+    pub fn may_passwall(&self, _c: Coord) -> bool {
+        true
+    }
+
+    /// C `bad_rock(mdat, x, y)`: rock or wall that stops `mdat`; a boulder in
+    /// Sokoban.
+    // C: hack.c bad_rock
+    pub fn bad_rock(&self, mdat: &MonsterDef, c: Coord) -> bool {
+        if self.current_branch == BranchId::Sokoban && self.sobj_at(K::BOULDER, c) {
+            return true;
+        }
+        let digs = tunnels(mdat) && !needspick(mdat) && self.may_dig(c);
+        let passes = passes_walls(mdat) && self.may_passwall(c);
+        !zap_pos(self.level.get_tile(c)) && !digs && !passes
+    }
+
+    // not modelled: dissolve_bars, what is left of iron bars that were eaten
+    // or corroded; the engine has no iron bars (M6)
+
+    /// C `mfndpos(mon, data, flag)`: the squares `mon` may step to, in C's
+    /// order (x outside, y inside), each with its `info` bits. A monster next
+    /// to the hero learns where she is.
+    // C: mon.c mfndpos
+    pub fn mfndpos(&mut self, mon: ActorId, flag: u32) -> Vec<MonSquare> {
+        let rules = Arc::clone(&self.ruleset);
+        let Some(mdat) = rules.monster_for_actor(&self.arena.actors[mon]) else {
+            return Vec::new();
+        };
+        let in_air = self.m_in_air(mon);
+        let wantpool = mdat.glyph == ';';
+        let rockok = flag & ALLOW_DIG != 0 && self.digs_rock(mon, mdat);
+        let mut walk = Walk {
+            mon,
+            mdat,
+            from: self.arena.actors[mon].coord,
+            wantpool,
+            // not modelled: the Plane of Water, where none is above it (M6)
+            poolok: in_air || (is_swimmer(mdat) && !wantpool),
+            // a floating eye prefers to avoid heat
+            lavaok: (in_air || likes_lava(mdat)) && mdat.id != Some(M::FLOATING_EYE),
+            rockok,
+            thrudoor: flag & (ALLOW_WALL | BUSTDOOR) != 0
+                || rockok
+                || (flag & ALLOW_DIG != 0 && self.digs_trees(mon, mdat)),
+            flag,
+        };
+        let m = &self.arena.actors[mon].mon;
+        if m.mconf {
+            walk.flag = (walk.flag | ALLOW_ALL) & !NOTONL;
+        }
+        if !m.mcansee {
+            walk.flag |= ALLOW_SSM;
+        }
+        let mut found = self.squares(&mut walk);
+        if found.is_empty() && wantpool && !self.is_pool(walk.from) {
+            // eels prefer the water, but will crawl over land
+            walk.wantpool = false;
+            found = self.squares(&mut walk);
+        }
+        found
+    }
+
+    /// `rockok` of `mfndpos`: what it digs with now goes through rock.
+    // C: mon.c mfndpos
+    fn digs_rock(&self, mon: ActorId, mdat: &MonsterDef) -> bool {
+        self.digs_with(
+            mon,
+            mdat,
+            Skill::PickAxe,
+            (K::PICK_AXE, K::DWARVISH_MATTOCK),
+        )
+    }
+
+    /// `treeok` of `mfndpos`: it has an axe. The engine has no trees (M6), but
+    /// the axe opens doors too (`thrudoor`).
+    // C: mon.c mfndpos
+    fn digs_trees(&self, mon: ActorId, mdat: &MonsterDef) -> bool {
+        self.digs_with(mon, mdat, Skill::Axe, (K::AXE, K::BATTLE_AXE))
+    }
+
+    /// Whether `mon` digs: with its claws, with the cursed tool of `skill` it
+    /// cannot put away, or with one of its tools, the second of which takes
+    /// both hands.
+    // C: mon.c mfndpos
+    fn digs_with(&self, mon: ActorId, mdat: &MonsterDef, skill: Skill, tools: (K, K)) -> bool {
+        if !needspick(mdat) {
+            return true;
+        }
+        let m = &self.arena.actors[mon].mon;
+        let stuck = m.mw.filter(|mw| {
+            self.arena.items.get(*mw).map(|o| o.buc) == Some(Buc::Cursed)
+                && m.weapon_check == NO_WEAPON_WANTED
+        });
+        if let Some(mw) = stuck {
+            return self.is_tool_of(mw, skill);
+        }
+        self.m_carrying(mon, tools.0).is_some()
+            || (self.m_carrying(mon, tools.1).is_some()
+                && self.which_armor(mon, WornMask::W_ARMS).is_none())
+    }
+
+    /// The double loop of `mfndpos` over the eight squares around.
+    // C: mon.c mfndpos
+    fn squares(&mut self, walk: &mut Walk) -> Vec<MonSquare> {
+        let (x, y) = (walk.from.x, walk.from.y);
+        let mut found = Vec::new();
+        for nx in x.saturating_sub(1).max(1)..=(x + 1).min(COLNO - 1) {
+            for ny in y.saturating_sub(1)..=(y + 1).min(ROWNO - 1) {
+                let at = Coord::new_unchecked(nx, ny);
+                if at == walk.from || !self.terrain_lets(walk, at) {
+                    continue;
+                }
+                let info = self.who_is_there(walk, at);
+                if let Some(info) = info.and_then(|i| self.what_is_there(walk, at, i)) {
+                    found.push(MonSquare { at, info });
+                }
+            }
+        }
+        found
+    }
+
+    /// The tests of `mfndpos` on the terrain of the square `at`: rock, doors,
+    /// diagonals, water and lava.
+    // C: mon.c mfndpos
+    fn terrain_lets(&self, walk: &Walk, at: Coord) -> bool {
+        let (mdat, flag) = (walk.mdat, walk.flag);
+        let ntyp = self.level.get_tile(at);
+        if !zap_pos(ntyp) {
+            // not modelled: trees, which take an axe (M6)
+            let passes = flag & ALLOW_WALL != 0 && self.may_passwall(at);
+            let digs = walk.rockok && self.may_dig(at);
+            if !passes && !digs {
+                return false;
+            }
+            // intelligent peacefuls avoid digging shop and temple walls
+            let special = |c| self.in_rooms(c, |t| t != RoomType::Normal);
+            let m = &self.arena.actors[walk.mon];
+            let polite = !mindless(mdat) && (m.is_peaceful || m.tameness > 0);
+            if walk.rockok && polite && special(at) && !special(walk.from) {
+                return false;
+            }
+        }
+        // not modelled: walls of water and of lava, iron bars (M6)
+        let shut = match ntyp {
+            Tile::Door { state, .. } => {
+                (*state == DoorState::Closed && flag & OPENDOOR == 0)
+                    || (*state == DoorState::Locked && flag & UNLOCKDOOR == 0)
+            }
+            _ => false,
+        };
+        // it oozes under the door, but not with the hero inside
+        let oozes = (amorphous(mdat) || self.can_fog(walk.mon)) && !self.engulfing_u(walk.mon);
+        if shut && !walk.thrudoor && !oozes {
+            return false;
+        }
+        // not modelled: poison gas, which m_poisongas_ok is for (M6)
+        if at.x != walk.from.x && at.y != walk.from.y {
+            let is_door = |t: &Tile| matches!(t, Tile::Door { .. });
+            let nowtyp = self.level.get_tile(walk.from);
+            let rogue = self.current_branch == BranchId::RogueLevel;
+            // not modelled: between two segments of a long worm (worm_cross, M5b)
+            if nodiag(mdat)
+                || !self.can_step(walk.from, at)
+                || (rogue && (is_door(nowtyp) || is_door(ntyp)))
+            {
+                return false;
+            }
+        }
+        (walk.poolok || self.is_pool(at) == walk.wantpool) && (walk.lavaok || !ntyp.is_lava())
+    }
+
+    /// The tests of `mfndpos` on who stands at `at`, and what scares `mon`
+    /// there: the `info` bits so far, `None` to leave the square out.
+    // C: mon.c mfndpos
+    fn who_is_there(&mut self, walk: &mut Walk, at: Coord) -> Option<u32> {
+        let mon = walk.mon;
+        let here = self.hero_coord();
+        let image = at == self.mux(mon);
+        // the hero's image has the Elbereth and the scroll under the hero
+        let disp = if self.displaced() && self.mon_sees_hero(walk) && image {
+            here
+        } else {
+            at
+        };
+        let mut info = 0;
+        if self.onscary(disp, mon) {
+            if walk.flag & ALLOW_SSM == 0 {
+                return None;
+            }
+            info |= ALLOW_SSM;
+        }
+        if at == here {
+            // right next to the hero it finds her, displaced or not
+            let m = &mut self.arena.actors[mon].mon;
+            (m.mux, m.muy) = (here.x as i16, here.y as i16);
+        }
+        if at == here || image {
+            return (walk.flag & ALLOW_U != 0).then_some(info | ALLOW_U);
+        }
+        // not modelled: the sanctuary of a temple (ALLOW_SANCT, M5c)
+        let Some(mtmp2) = self.m_at(at) else {
+            return Some(info);
+        };
+        let mmflag = walk.flag | self.mm_aggression(mon, mtmp2);
+        if mmflag & ALLOW_M != 0 {
+            info |= ALLOW_M;
+            if self.arena.actors[mtmp2].tameness > 0 {
+                if mmflag & ALLOW_TM == 0 {
+                    return None;
+                }
+                info |= ALLOW_TM;
+            }
+            return Some(info);
+        }
+        walk.flag &= !ALLOW_MDISP; // depends upon the defender
+        (self.mm_displacement(mon, mtmp2) != 0).then_some(info | ALLOW_MDISP)
+    }
+
+    /// `monseeu` of `mfndpos`: the monster sees, and can see the hero.
+    // C: mon.c mfndpos
+    fn mon_sees_hero(&self, walk: &Walk) -> bool {
+        self.arena.actors[walk.mon].mon.mcansee && (!self.invis() || perceives(walk.mdat))
+    }
+
+    /// The tests of `mfndpos` on what lies at `at`, on the line to the hero,
+    /// on tight diagonals and on traps: the `info` bits, `None` to leave the
+    /// square out.
+    // C: mon.c mfndpos
+    fn what_is_there(&self, walk: &Walk, at: Coord, mut info: u32) -> Option<u32> {
+        let (mon, flag) = (walk.mon, walk.flag);
+        if self.sobj_at(K::CLOVE_OF_GARLIC, at) {
+            if flag & NOGARLIC != 0 {
+                return None;
+            }
+            info |= NOGARLIC;
+        }
+        if self.sobj_at(K::BOULDER, at) {
+            if flag & ALLOW_ROCK == 0 {
+                return None;
+            }
+            info |= ALLOW_ROCK;
+        }
+        if self.mon_sees_hero(walk) && self.monlineu(mon, at) {
+            if flag & NOTONL != 0 {
+                return None;
+            }
+            info |= NOTONL;
+        }
+        let (from, corner) = (walk.from, Coord::new_unchecked);
+        if at.x != from.x
+            && at.y != from.y
+            && self.bad_rock(walk.mdat, corner(from.x, at.y))
+            && self.bad_rock(walk.mdat, corner(at.x, from.y))
+            && self.cant_squeeze_thru(mon)
+        {
+            return None;
+        }
+        // not modelled: fixed_tele_trap, a teleport trap with a destination
+        // that the hero has used (hastrack), which is never avoided (M6)
+        if let Some(trap) = self.trap_at(at) {
+            if !self.m_harmless_trap(mon, trap) {
+                if flag & ALLOW_TRAPS == 0 && self.mon_knows_traps(mon, ttyp(trap)) {
+                    return None;
+                }
+                info |= ALLOW_TRAPS;
+            }
+        }
+        Some(info)
     }
 }

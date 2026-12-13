@@ -1,123 +1,62 @@
-//! The monsters of the first level, moved out of `world.rs` by X1 (behaviour unchanged).
-//! Lane `create` (C1) replaces this with C's `makemon` over the rooms
-//! (mklev.c:939 `fill_ordinary_room`).
+//! The monsters and the shop of the first level (C allmain.c `newgame`).
 
-use nethacked_arena::{EntityArena, ItemId, ItemLocation};
-use nethacked_data::ruleset::Ruleset;
-use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId};
-use nethacked_dungeon::{DungeonLevel, RoomType};
+use nethacked_arena::ItemLocation;
+use nethacked_data::ItemKindId;
+use nethacked_dungeon::{Room, RoomType};
 use nethacked_types::{Buc, Coord};
-use rand_chacha::ChaCha8Rng;
 
-/// What the first level's rooms hold: a shopkeeper and goods in a shop, a goblin
-/// in a normal room that is neither the first nor the last. Returns the shop goods
-/// with their price.
-pub(crate) fn fill_first_level(
-    ruleset: &Ruleset,
-    level: &DungeonLevel,
-    arena: &mut EntityArena,
-    rng: &mut ChaCha8Rng,
-    config: &CharacterConfig,
-    init_align: i32,
-) -> Vec<(ItemId, u32)> {
-    let mut unpaid_items = Vec::new();
-    for (i, room) in level.rooms.iter().enumerate() {
-        match room.room_type {
-            RoomType::Shop => {
-                spawn_shopkeeper(ruleset, arena, rng, config, room.center());
-                unpaid_items.extend(spawn_shop_goods(ruleset, arena, room));
-            }
-            RoomType::Normal if i > 0 && i != level.rooms.len() - 1 => {
-                spawn_goblin(ruleset, arena, rng, config, init_align, room.center());
-            }
-            _ => {}
-        }
-    }
-    unpaid_items
-}
+use crate::world::SimulationWorld;
 
-/// The peaceful shopkeeper at the centre of a shop.
-fn spawn_shopkeeper(
-    ruleset: &Ruleset,
-    arena: &mut EntityArena,
-    rng: &mut ChaCha8Rng,
-    config: &CharacterConfig,
-    at: Coord,
-) {
-    let Some(mut sk) = ruleset.create_monster_record_by_id(MonsterSpeciesId::SHOPKEEPER, at, rng)
-    else {
-        return;
-    };
-    if let Some(sk_def) = ruleset.monster_by_id(MonsterSpeciesId::SHOPKEEPER) {
-        sk.malign = nethacked_core::calculate_malign(
-            sk_def.maligntyp,
-            config.alignment,
-            sk.is_peaceful,
-            false,
-            sk_def.peaceful_by_default,
-            sk_def.always_hostile,
-        );
-    }
-    arena.spawn_actor(sk);
-}
-
-/// The merchandise on the floor of a shop, with its price.
-fn spawn_shop_goods(
-    ruleset: &Ruleset,
-    arena: &mut EntityArena,
-    room: &nethacked_dungeon::Room,
-) -> Vec<(ItemId, u32)> {
-    let items_to_sell = [
-        ItemKindId::POT_EXTRA_HEALING,
-        ItemKindId::SCR_IDENTIFY,
-        ItemKindId::LONG_SWORD,
-        ItemKindId::WAN_STRIKING,
-        ItemKindId::LEATHER_ARMOR,
-    ];
-    let mut unpaid = Vec::new();
-    let mut off = 1;
-    for &kind in &items_to_sell {
-        let ix = (room.x1 + off).min(room.x2.saturating_sub(1));
-        let iy = (room.y1 + 1).min(room.y2.saturating_sub(1));
-        let ic = Coord::new_unchecked(ix, iy);
-        if ic != room.center() {
-            if let Some(item_rec) =
-                ruleset.create_item_record_by_id(kind, ItemLocation::Floor(ic), Buc::Uncursed)
-            {
-                let cost = ruleset.item_by_id(kind).map(|it| it.cost).unwrap_or(30);
-                unpaid.push((arena.spawn_item(item_rec), cost));
+impl SimulationWorld {
+    /// What C's `mklev` puts into the rooms of the first level, with the hero
+    /// still nowhere; then she stands on the stairs, and a monster there goes
+    /// next to her.
+    // not modelled: the shops of C, with their stock (M5c)
+    // C: allmain.c newgame
+    pub(crate) fn fill_first_level(&mut self) {
+        let mut events = Vec::new(); // in_mklev: nothing is told
+        let hero = self.hero_coord();
+        self.in_mklev = true;
+        self.arena.actors[self.player_id].coord = Coord::new_unchecked(0, 0);
+        self.fill_rooms_with_monsters(&mut events);
+        for room in self.level.rooms.clone() {
+            if room.room_type == RoomType::Shop {
+                self.create_shopkeeper(room.center(), &mut events);
+                self.stock_shop(&room);
             }
         }
-        off += 1;
+        self.in_mklev = false;
+        self.arena.actors[self.player_id].coord = hero;
+        if let Some(mon) = self.mon_at(hero) {
+            self.mnexto(mon, 0, &mut events);
+        }
     }
-    unpaid
-}
 
-/// A goblin at the centre of a normal room.
-fn spawn_goblin(
-    ruleset: &Ruleset,
-    arena: &mut EntityArena,
-    rng: &mut ChaCha8Rng,
-    config: &CharacterConfig,
-    init_align: i32,
-    at: Coord,
-) {
-    let Some(mut goblin) = ruleset.create_monster_record_by_id(MonsterSpeciesId::GOBLIN, at, rng)
-    else {
-        return;
-    };
-    if let Some(gob_def) = ruleset.monster_by_id(MonsterSpeciesId::GOBLIN) {
-        let input =
-            crate::peace::peace_input(gob_def, config.alignment, config.race, init_align, false);
-        goblin.is_peaceful = crate::peace::roll_peace_minded(&input, rng);
-        goblin.malign = nethacked_core::calculate_malign(
-            gob_def.maligntyp,
-            config.alignment,
-            goblin.is_peaceful,
-            false,
-            gob_def.peaceful_by_default,
-            gob_def.always_hostile,
-        );
+    /// The merchandise on the floor of a shop, with its price.
+    fn stock_shop(&mut self, room: &Room) {
+        let items_to_sell = [
+            ItemKindId::POT_EXTRA_HEALING,
+            ItemKindId::SCR_IDENTIFY,
+            ItemKindId::LONG_SWORD,
+            ItemKindId::WAN_STRIKING,
+            ItemKindId::LEATHER_ARMOR,
+        ];
+        for (off, kind) in (1..).zip(items_to_sell) {
+            let x = (room.x1 + off).min(room.x2.saturating_sub(1));
+            let y = (room.y1 + 1).min(room.y2.saturating_sub(1));
+            let at = Coord::new_unchecked(x, y);
+            if at == room.center() {
+                continue;
+            }
+            let floor = ItemLocation::Floor(at);
+            let made = self
+                .ruleset
+                .create_item_record_by_id(kind, floor, Buc::Uncursed);
+            if let Some(item) = made {
+                let cost = self.ruleset.item_by_id(kind).map_or(30, |def| def.cost);
+                let id = self.arena.spawn_item(item);
+                self.unpaid_items.push((id, cost));
+            }
+        }
     }
-    arena.spawn_actor(goblin);
 }

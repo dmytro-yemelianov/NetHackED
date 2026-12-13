@@ -1,4 +1,5 @@
 ; walk-displace: a displacer beast swaps places with the jackals and gnomes in its way to the hero (should_displace, undesirable_disp, mdisplacem), a trap it knows lies behind one of them
+@want ^msg The jackal is killed!|^msg The jackal falls into a pit!
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 800

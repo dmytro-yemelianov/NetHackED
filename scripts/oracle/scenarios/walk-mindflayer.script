@@ -1,0 +1,12 @@
+; walk-mindflayer: a peaceful mind flayer close by and a hostile one far away blast the hero's mind while she waits (m_respond, mind_blast)
+@want \A(?=.*^msg A wave of psychic energy pours over you!)(?=.*^msg (It feels quite soothing|You sense a faint wave of psychic energy)\.)
+@turns
+@calls m_move
+@cap 800
+@timeout 60
+setup
+probe
+log on
+repeat 30 keys ms
+log off
+probe
