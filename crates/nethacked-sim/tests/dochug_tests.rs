@@ -1,0 +1,280 @@
+//! M5a T2: the turn of a monster (C monmove.c `dochugw`, `dochug`,
+//! `distfleeck`, `disturb`, `monflee`; mon.c `minliquid`, `m_respond`).
+
+#[path = "support/walk.rs"]
+mod walk;
+
+use nethacked_arena::ActorId;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_sim::mgear::NEED_WEAPON;
+use nethacked_sim::oracle::Draw;
+use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
+use nethacked_types::{Coord, Tile};
+use walk::{at, drop_at, give, put_hero, room, spawn, HERO};
+
+fn draw(func: &str, arg: i64, result: i64) -> Draw {
+    Draw {
+        func: func.into(),
+        args: vec![arg],
+        result,
+        site: String::new(),
+    }
+}
+
+fn lines(events: &[GameEvent]) -> Vec<String> {
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    events.iter().filter_map(line).collect()
+}
+
+fn attacked(events: &[GameEvent]) -> bool {
+    let blow = |e: &GameEvent| {
+        matches!(
+            e,
+            GameEvent::AttackLanded { .. } | GameEvent::AttackMissed { .. }
+        )
+    };
+    events.iter().any(blow)
+}
+
+/// Its turn, and what it said.
+fn chug(w: &mut SimulationWorld, mon: ActorId) -> Vec<GameEvent> {
+    let mut events = Vec::new();
+    w.dochugw(mon, true, &mut events);
+    events
+}
+
+/// Next to the hero, east of her.
+fn beside() -> Coord {
+    at(HERO.0 + 1, HERO.1)
+}
+
+// C: monmove.c:690-760
+#[test]
+fn the_draws_of_a_turn_come_in_c_order() {
+    // confusion rn2(50), stun rn2(10), flight by teleport rn2(40), courage
+    // rn2(25), then distfleeck's rn2(5)
+    let mut w = room();
+    let newt = spawn(&mut w, M::NEWT, at(8, 8));
+    let m = &mut w.arena.actors[newt];
+    (m.mon.mconf, m.mon.mstun, m.is_fleeing) = (true, true, true);
+    let first = [
+        draw("rn2", 50, 1),
+        draw("rn2", 10, 1),
+        draw("rn2", 40, 1),
+        draw("rn2", 25, 1),
+        draw("rn2", 5, 1),
+    ];
+    w.attach_open_tape(first.to_vec());
+    chug(&mut w, newt);
+    assert_eq!(w.tape_left(), 0);
+    let m = &w.arena.actors[newt];
+    assert!(m.mon.mconf && m.mon.mstun && m.is_fleeing);
+}
+
+// C: monmove.c:757-760
+#[test]
+fn a_fleeing_one_regains_its_courage() {
+    let mut w = room();
+    let newt = spawn(&mut w, M::NEWT, at(8, 8));
+    w.arena.actors[newt].is_fleeing = true;
+    w.attach_open_tape(vec![draw("rn2", 40, 1), draw("rn2", 25, 0)]);
+    chug(&mut w, newt);
+    assert!(!w.arena.actors[newt].is_fleeing);
+    // a timed flight runs out instead: no rn2(25)
+    let mut w = room();
+    let newt = spawn(&mut w, M::NEWT, at(8, 8));
+    let m = &mut w.arena.actors[newt];
+    (m.is_fleeing, m.mon.mfleetim) = (true, 3);
+    w.attach_open_tape(vec![draw("rn2", 40, 1), draw("rn2", 5, 1)]);
+    chug(&mut w, newt);
+    assert!(w.arena.actors[newt].is_fleeing);
+    assert_eq!(w.tape_left(), 0);
+}
+
+// C: monmove.c:327-358
+#[test]
+fn a_sleeping_monster_behind_the_wall_sleeps_on() {
+    let mut w = room();
+    for y in 5..=15 {
+        w.level
+            .set_tile(at(15, y), Tile::Wall { horizontal: false });
+    }
+    let newt = spawn(&mut w, M::NEWT, at(12, 10));
+    w.arena.actors[newt].mon.msleeping = true;
+    w.attach_tape(Vec::new());
+    chug(&mut w, newt);
+    assert!(w.arena.actors[newt].mon.msleeping);
+    // in sight but farther than ten squares: no draw either
+    let mut w = room();
+    put_hero(&mut w, at(28, 10));
+    let newt = spawn(&mut w, M::NEWT, at(6, 10));
+    w.arena.actors[newt].mon.msleeping = true;
+    w.attach_tape(Vec::new());
+    chug(&mut w, newt);
+    assert!(w.arena.actors[newt].mon.msleeping);
+    // in sight and near: rn2(7) wakes it; a dog wakes without one
+    let mut w = room();
+    let newt = spawn(&mut w, M::NEWT, at(16, 10));
+    w.arena.actors[newt].mon.msleeping = true;
+    w.attach_open_tape(vec![draw("rn2", 7, 0)]);
+    chug(&mut w, newt);
+    assert!(!w.arena.actors[newt].mon.msleeping);
+    let jackal = spawn(&mut w, M::JACKAL, at(16, 12));
+    w.arena.actors[jackal].mon.msleeping = true;
+    w.attach_open_tape(vec![draw("rn2", 5, 1)]);
+    chug(&mut w, jackal);
+    assert!(!w.arena.actors[jackal].mon.msleeping);
+}
+
+// C: monmove.c:533-567, 897-901, 942-948
+#[test]
+fn a_scared_monster_in_a_corner_attacks() {
+    let mut w = room();
+    put_hero(&mut w, at(6, 6));
+    drop_at(&mut w, at(6, 6), K::SCR_SCARE_MONSTER);
+    w.level.set_tile(at(6, 5), Tile::Stone);
+    w.level.set_tile(at(5, 6), Tile::Stone);
+    let jackal = spawn(&mut w, M::JACKAL, at(5, 5));
+    // distfleeck: rn2(5), rn2(7) for the long flight, rnd(10)
+    let first = [draw("rn2", 5, 1), draw("rn2", 7, 1), draw("rnd", 10, 4)];
+    w.attach_open_tape(first.to_vec());
+    let events = chug(&mut w, jackal);
+    assert_eq!(w.tape_left(), 0);
+    let m = &w.arena.actors[jackal];
+    assert!(m.is_fleeing);
+    assert_eq!(m.mon.mfleetim, 4);
+    assert_eq!(m.coord, at(5, 5), "nowhere to go");
+    assert!(attacked(&events), "it strikes in its panic");
+    // with a way out it runs and does not strike
+    let mut w = room();
+    put_hero(&mut w, at(10, 10));
+    drop_at(&mut w, at(10, 10), K::SCR_SCARE_MONSTER);
+    let jackal = spawn(&mut w, M::JACKAL, at(11, 10));
+    let events = chug(&mut w, jackal);
+    assert!(!attacked(&events));
+}
+
+// C: monmove.c:462-530
+#[test]
+fn flight_adds_up_and_says_so_once() {
+    let mut w = room();
+    let jackal = spawn(&mut w, M::JACKAL, beside());
+    let mut events = Vec::new();
+    w.monflee(jackal, 1, false, true, &mut events);
+    assert_eq!(lines(&events), ["The jackal turns to flee."]);
+    // a flight of one turn lasts two, then they add up to 127
+    assert_eq!(w.arena.actors[jackal].mon.mfleetim, 2);
+    w.monflee(jackal, 200, false, true, &mut events);
+    assert_eq!(w.arena.actors[jackal].mon.mfleetim, 127);
+    assert_eq!(lines(&events).len(), 1);
+    // first: an old flight is not made longer; an endless one stays endless
+    let m = &mut w.arena.actors[jackal];
+    m.mon.mfleetim = 5;
+    w.monflee(jackal, 10, true, true, &mut events);
+    assert_eq!(w.arena.actors[jackal].mon.mfleetim, 5);
+    w.arena.actors[jackal].mon.mfleetim = 0;
+    w.monflee(jackal, 10, false, false, &mut events);
+    assert_eq!(w.arena.actors[jackal].mon.mfleetim, 0);
+    // a frozen one flinches
+    let newt = spawn(&mut w, M::NEWT, at(HERO.0, HERO.1 + 1));
+    w.arena.actors[newt].mon.mcanmove = false;
+    let mut events = Vec::new();
+    w.monflee(newt, 3, false, true, &mut events);
+    assert_eq!(lines(&events), ["The immobile newt seems to flinch."]);
+}
+
+// C: monmove.c:833-851
+#[test]
+fn an_orc_draws_its_weapon_before_it_strikes() {
+    let mut w = room();
+    let orc = spawn(&mut w, M::HILL_ORC, beside());
+    let dagger = give(&mut w, orc, K::ORCISH_DAGGER);
+    w.arena.actors[orc].mon.weapon_check = NEED_WEAPON;
+    let events = chug(&mut w, orc);
+    assert_eq!(w.arena.actors[orc].mon.mw, Some(dagger));
+    assert!(!attacked(&events), "wielding was its move");
+    // the next turn it strikes
+    let events = chug(&mut w, orc);
+    assert!(attacked(&events));
+}
+
+// C: mhitu.c:491 (range2, foundyou), monmove.c:2198 set_apparxy
+#[test]
+fn an_invisible_hero_is_struck_at_in_the_wrong_square() {
+    let mut w = room();
+    let jackal = spawn(&mut w, M::JACKAL, beside());
+    // it takes her to be on the square north of her
+    let m = &mut w.arena.actors[jackal];
+    (m.mon.mux, m.mon.muy) = (HERO.0 as i16, HERO.1 as i16 - 1);
+    let hp = w.arena.actors[w.player_id].hp;
+    let mut events = Vec::new();
+    w.mattacku(jackal, &mut events);
+    assert!(!attacked(&events));
+    assert_eq!(w.arena.actors[w.player_id].hp, hp);
+    // where it finds her, it strikes
+    let m = &mut w.arena.actors[jackal];
+    (m.mon.mux, m.mon.muy) = (HERO.0 as i16, HERO.1 as i16);
+    let mut events = Vec::new();
+    w.mattacku(jackal, &mut events);
+    assert!(attacked(&events));
+}
+
+// C: mon.c:984-990, potion.c:2873
+#[test]
+fn a_gremlin_divides_in_water() {
+    let mut w = room();
+    put_hero(&mut w, at(28, 14));
+    w.level.set_tile(at(6, 6), Tile::Pool { frozen: false });
+    let gremlin = spawn(&mut w, M::GREMLIN, at(6, 6));
+    let m = &mut w.arena.actors[gremlin];
+    (m.hp, m.max_hp, m.movement) = (12, 12, 12);
+    w.attach_open_tape(vec![draw("rn2", 3, 1)]);
+    w.step_player_action(ActionAst::Wait);
+    let gremlins: Vec<_> = w
+        .fmon()
+        .into_iter()
+        .filter(|id| w.arena.actors[*id].species == w.arena.actors[gremlin].species)
+        .collect();
+    assert_eq!(gremlins.len(), 2);
+    let hp: u32 = gremlins.iter().map(|id| w.arena.actors[*id].max_hp).sum();
+    assert_eq!(hp, 12, "the maximum is shared");
+    assert_eq!(w.arena.actors[gremlin].max_hp, 6);
+}
+
+// C: mon.c:4089-4131
+#[test]
+fn a_shrieker_shrieks_next_to_the_hero() {
+    let mut w = room();
+    let shrieker = spawn(&mut w, M::SHRIEKER, beside());
+    w.attach_open_tape(vec![draw("rn2", 10, 1)]);
+    let events = chug(&mut w, shrieker);
+    assert_eq!(lines(&events)[0], "The shrieker shrieks.");
+    assert_eq!(w.tape_left(), 0);
+    // two squares away it does not
+    let mut w = room();
+    let shrieker = spawn(&mut w, M::SHRIEKER, at(HERO.0 + 2, HERO.1));
+    let events = chug(&mut w, shrieker);
+    assert!(lines(&events).iter().all(|l| !l.contains("shrieks")));
+}
+
+// C: monmove.c:204-238
+#[test]
+fn a_threat_in_view_stops_the_search() {
+    let mut w = room();
+    w.step_player_action(ActionAst::Search);
+    w.moveloop.occupation = Some(nethacked_sim::occupation::Occupation::Searching);
+    let jackal = spawn(&mut w, M::JACKAL, at(HERO.0 + 3, HERO.1));
+    let mut events = Vec::new();
+    w.dochugw(jackal, false, &mut events);
+    assert_eq!(w.occupation(), None);
+    assert_eq!(lines(&events), ["You stop searching."]);
+    // a peaceful one is no threat
+    w.moveloop.occupation = Some(nethacked_sim::occupation::Occupation::Searching);
+    let gnome = spawn(&mut w, M::GNOME, at(HERO.0 - 3, HERO.1));
+    w.arena.actors[gnome].is_peaceful = true;
+    w.dochugw(gnome, false, &mut Vec::new());
+    assert_eq!(w.occupation(), Some("searching"));
+}
