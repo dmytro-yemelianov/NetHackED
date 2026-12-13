@@ -480,6 +480,39 @@ Part 2 (found by `scripts/oracle/coverage.sh`, see its README section):
 | `pet-cat`, `pet-wraith`, `pet-crowd`, `pet-left`, `pet-tame` | a kitten with a cursed object in its way; a dog that grows up on wraith corpses; followers (tame and hostile) on the stairs; a tame monster left behind and found again; food thrown at wild ones |
 | `death-vampire`, `death-wraith`, `death-corpses`, `flee-weak`, `shape-armor`, `makemon-mimics`, `makemon-ponies` | vampires killed in their other shapes; a dog that grows up by kills and by a corpse; kills that leave or explode; wounded monsters that flee after the hero's hit (uhitm.c:628; C has no flee rule for 1 hit point); chameleons in armor; mimics on objects, furniture and a door; ponies with saddles in a room big enough for all 300 |
 
+### Monster traces, wave 2 (O6)
+
+Each scene states its subject as `@want`; `record.py --check` fails for a
+stored trace that lacks it. The scenes were made from the lines of
+`coverage.tsv` that no earlier trace reached.
+
+| Trace | Covers | Card |
+|---|---|---|
+| `pet-swap` | the hero walks into her tame dog and kitten and swaps places (`domove_swap_with_pet`, `dog_move`) | V3, P1 |
+| `walk-mimic` | she walks into two mimics that pretend to be boulders and strikes them (`stumble_onto_mimic`, `seemimic`) | V3 |
+| `walk-hidden` | a snake hides under a dagger; she walks into it (`hideunder`, `attack_checks`) | V3, V2 |
+| `walk-unseen-bump` | an invisible sleeping jackal: "Wait! There's something there you can't see!", search beside it, strike it (`map_invisible`, `mfind0`) | V3 |
+| `pet-beg` | tame dog and kitten far beyond weak with hunger, out of sight in line with her (`dog_hunger`, `beg`, `whimper`) | P1 |
+| `pet-away-long` | she goes down, waits 400 turns, comes back up; the gnome that stayed grew wild (`mon_catchup_elapsed_time`) | P1 |
+| `walk-shrieker` | a shrieker beside her shrieks; sleepers wake (`m_respond_shrieker`, `aggravate`) | T2, V2 |
+| `walk-mindflayer` | a peaceful flayer close by, a hostile one far away: the blast (`mind_blast`) | T2 |
+| `items-bee-jelly` | killer bees on lumps of royal jelly eat them and grow (`bee_eat_jelly`, `grow_up`) | T2 |
+| `walk-leprechaun` | leprechauns with gold, shut in a dark room, flee and teleport and bury gold (`leppie_stash`) | T2 |
+| `walk-angry` | she hits a peaceful gnome; the others see it and some get angry (`setmangry`, `peacefuls_respond`) | V2 |
+| `death-undead` | eight kinds of zombie and eight of mummy die, each by one blow, and leave what they were (`undead_to_corpse`, `zombie_form`) | D1, D2 |
+| `shape-burst` | chameleons and a doppelganger in armor of many kinds change shape; large forms burst it (`mon_break_armor`) | D2 |
+| `names-monster` | `C` on a jackal (name, empty name, rename), a jackal named "jackal", the Oracle named "Oracle" (refused), oneself (`do_mgivenname`, `alreadynamed`) | N1 |
+| `pet-nowhere` | a closet whose stairs a sleeping gnome stands on: she falls through a hole with her dog and climbs back up (`u_collide_m`, `mnexto`, the arrival of followers) | V1 |
+
+Not staged, and why. A follower that finds no room at all (`mon_arrive`,
+dog.c:396, `losedogs` `failed_arrivals`): the hero's own square, vacated when
+she left, always has room for the monster displaced by her arrival, and a
+level that is full of monsters cannot be made from a script without the
+monsters leaving with her; `pet-nowhere` reaches `mnexto` with the stairs
+taken and the displaced gnome. A thrown treat that tames (`tamedog`, P1): `pet-tame`
+has it, with its want `more amiable`. Sleepers woken by a noise
+(`wake_nearto`): `sleep-noise` has it.
+
 A trace names its subject in `@want` where C's chance may leave it out: the recorder runs again until the trace has it (`death-vampire`: `rises as`, `pet-abuse`: `yelps`, `shape-vampire`: a `newcham` call, ...).
 
 Not recorded: a dog's `edog` after the dog changes level is kept; `egd`, `ebones`, shop bills, worm segments and `migrating_objs` are not in any `mon` line; a vampire in coffin form and a `makemon` on a level with `mongen=false` (C returns NULL).

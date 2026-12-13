@@ -59,5 +59,28 @@ class SameGameTwice(unittest.TestCase):
         self.assertEqual(outs[0], outs[1])
 
 
+class StoredTraceTests(unittest.TestCase):
+    """O6: every stored trace shows the subject its scenario names in `@want`."""
+
+    def test_every_stored_trace_shows_its_subject(self):
+        traces = sorted((ROOT / "tests" / "oracle" / "traces").glob("*.trace"))
+        self.assertTrue(traces)
+        for path in traces:
+            with self.subTest(trace=path.name):
+                record.check_subject(path)
+
+    def test_every_monster_scenario_names_a_subject(self):
+        # a scenario whose trace has a `# seed:` line is a monster trace of O5/O6
+        missing = []
+        for path in sorted((ROOT / "tests" / "oracle" / "traces").glob("*.trace")):
+            name = record.scenario_of(path.stem)
+            if name is None or "# seed:" not in path.read_text()[:4000]:
+                continue
+            meta, _ = record.expand(name, record.SCENARIOS / f"{name}.script")
+            if not meta["want"]:
+                missing.append(name)
+        self.assertEqual(missing, [])
+
+
 if __name__ == "__main__":
     unittest.main()
