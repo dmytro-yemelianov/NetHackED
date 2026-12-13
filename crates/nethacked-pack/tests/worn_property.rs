@@ -35,7 +35,7 @@ fn authored_omission_preserves_source_clear_removes_source_and_conflict_rejects(
     .is_err());
 }
 #[test]
-fn absent_property_preserves_captured_pre_p07_export_hash_and_old_bundle() {
+fn absent_property_preserves_captured_pre_p07_export_hash_and_the_old_bundle_is_refused() {
     let mut rs = (*Ruleset::vanilla()).clone();
     rs.manifest = nethacked_data::PackManifest {
         id: "vanilla-export".into(),
@@ -79,12 +79,18 @@ fn absent_property_preserves_captured_pre_p07_export_hash_and_old_bundle() {
     assert_eq!(ruleset_hash(&legacy), old_hash);
     let bundle =
         serde_json::json!({"format":1,"manifest":legacy.manifest,"ruleset":json,"hash":old_hash});
-    let (loaded, _, _) = load_nhpack_bytes(&serde_json::to_vec(&bundle).unwrap()).unwrap();
+    // GR4-3: a bundle of the old format is refused; the old ruleset itself still reads
+    let err = load_nhpack_bytes(&serde_json::to_vec(&bundle).unwrap()).unwrap_err();
+    assert!(matches!(err, nethacked_pack::PackError::Format(1)), "{err}");
     assert_eq!(
-        loaded.item_by_id(K::RED_DRAGON_SCALE_MAIL).unwrap().oprop,
+        legacy
+            .items
+            .iter()
+            .find(|i| i.id == Some(K::RED_DRAGON_SCALE_MAIL))
+            .unwrap()
+            .oprop,
         None
     );
-    assert_eq!(ruleset_hash(&loaded), old_hash);
 }
 #[test]
 fn exported_custom_property_and_clear_schema_roundtrip() {

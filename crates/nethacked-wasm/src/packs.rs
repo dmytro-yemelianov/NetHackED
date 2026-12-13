@@ -242,7 +242,7 @@ mod tests {
 
     #[test]
     fn from_nhpack_rejects_garbage() {
-        assert!(WasmPack::from_nhpack_impl(b"{\"format\":1").is_err());
+        assert!(WasmPack::from_nhpack_impl(b"{\"format\":2").is_err());
         assert!(WasmPack::from_nhpack_impl(&[0, 159, 146, 150]).is_err());
     }
 

@@ -84,7 +84,8 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                 corpse_nutrition: patch.corpse_nutrition.unwrap_or(0),
                 gen_flags: patch.gen_flags.clone().unwrap_or_default(),
                 flags: patch.flags.clone().unwrap_or_default(),
-                // Optional: a new species has no C resistance and no colour unless the pack says so.
+                // Optional: a new species has no C resistance and no colour unless the pack says so
+                // (`mr`, `resists`, `conveys`, `color`); `reconcile` reads them.
                 mr: 0,
                 resists: nethacked_data::MResist::default(),
                 conveys: nethacked_data::MResist::default(),
@@ -93,7 +94,7 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                 flags2: Default::default(),
                 flags3: Default::default(),
             };
-            def.sync_flag_words();
+            crate::species::reconcile(&mut def, patch)?;
             monsters.push(def);
         } else {
             // Patch existing
@@ -110,6 +111,7 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                 })?;
 
             patch_monster(target, patch);
+            crate::species::reconcile(target, patch)?;
         }
     }
 
