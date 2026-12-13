@@ -140,6 +140,15 @@ class Plan(unittest.TestCase):
         self.assertEqual(a["python3 scripts/x.py --check"], "run")
         self.assertEqual(a["cargo test --workspace --exclude"], "skip")
 
+    def test_a_script_test_that_reads_the_crates_follows_them(self):
+        steps = [{"name": n, "cmd": f"python3 scripts/tests/test_{n}.py"} for n in ("c_rust_map", "apply_rows")]
+        with mock.patch.object(cl, "references", return_value=set()):
+            def actions(files):
+                return [p["action"] for p in cl.build_plan(files, WS, steps)[3][:2]]
+            self.assertEqual(actions(["crates/t/a.rs"]), ["run", "skip"])
+            self.assertEqual(actions(["docs/x.md"]), ["skip", "skip"])
+            self.assertEqual(actions(["scripts/x.py"]), ["run", "run"])
+
 
 if __name__ == "__main__":
     unittest.main()

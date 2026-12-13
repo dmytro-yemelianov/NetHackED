@@ -214,7 +214,7 @@ X1 adds state and seams. Every default keeps today's behaviour; no golden moves.
 | `mpickobj(mon, item, events) -> bool` (true: merged and gone) | G1 | today's, moved from `throw/unicorn.rs` |
 | `which_armor(mon, slot)`, `m_dowear(mon, creation, events)`, `mon_set_minvis(mon, cursed_potion)`, `mon_adjust_speed(mon, adjust, item: Option<ItemId>, events)`, `can_saddle(mon)`, `put_saddle_on_mon(saddle: Option<ItemId>, mon, events)` | G1 | `None`; `false`; nothing |
 | `mon_wield_item(mon, events) -> bool`, `select_rwep(mon) -> (Option<ItemId>, Launcher)`, `autoreturn_weapon(item)` | G2 | `false`; nothing, none needed; `None` |
-| `mpickstuff(mon, events) -> bool` and the `meat…` family | G3 | `false` |
+| `mpickstuff(mon, events) -> bool`; `meatmetal`, `meatobj`, `meatcorpse`, `meatbox` (C: 0, 1 or 2; 2 is a dead monster; meatbox takes the box) | G3 | `false` |
 | `mondead(mon, events)`, `mondied(mon, events)`, `xkilled(mon, flags, events)`, `mongone(mon, events)` | D1 | today's death; today's removal |
 | `healmon(mon, amt, overheal)` | D1 | adds up to the maximum |
 | `newcham(mon, to: Option<Mndx>, flags, events) -> bool`, `grow_up(mon, victim, events)`, `pm_to_cham(species) -> Option<Mndx>` | D2 | `false`, nothing, `None` |

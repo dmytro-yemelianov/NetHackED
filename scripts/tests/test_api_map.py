@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# reads: crates/
 """Tests of scripts/plan/api_map.py: the variant listing, the Wield flow, determinism."""
 import subprocess
 import sys
