@@ -3,9 +3,12 @@
 //! G3) fills the files.
 
 mod eat;
+mod light;
 mod pack;
 mod pickup;
 mod props;
 mod saddle;
+pub(crate) mod species;
+mod wear_lines;
 mod wield;
 mod worn;

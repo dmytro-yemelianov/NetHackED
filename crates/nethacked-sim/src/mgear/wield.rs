@@ -3,12 +3,57 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::monster_tables::ThrowAndReturn;
+use nethacked_data::WornMask;
+use nethacked_i18n::{Messages, MonHand};
 
+use super::species;
 use crate::events::GameEvent;
 use crate::mon_types::Launcher;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
+
+/// C `NEED_WEAPON` (monst.h:30) in `weapon_check`: the monster is to choose a
+/// weapon again.
+const NEED_WEAPON: u8 = 1;
 
 impl SimulationWorld {
+    /// C `mwepgone(mon)`: `mon` has lost hold of the weapon it wielded.
+    // C: weapon.c mwepgone
+    pub fn mwepgone(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if let Some(mwep) = self.arena.actors[mon].mon.mw {
+            self.setmnotwielded(mon, mwep, events);
+            self.arena.actors[mon].mon.weapon_check = NEED_WEAPON;
+        }
+    }
+
+    /// C `setmnotwielded(mon, obj)`: `mon` no longer wields `obj`; an
+    /// artifact's light goes out.
+    // C: weapon.c setmnotwielded
+    pub fn setmnotwielded(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if self.artifact_light(obj) && self.arena.items[obj].obj.lamplit {
+            self.end_artifact_light(obj);
+            if self.canseemon(&self.arena.actors[mon]) {
+                let name = self.xname_observe(obj);
+                let plural = self.is_plural(obj);
+                let (view, hand) = (self.monster_view(mon), self.mon_hand(mon));
+                let line =
+                    Messages::mon_weapon_stops_shining(&name, plural, &view, hand, self.locale);
+                say(events, &line);
+            }
+        }
+        let m = &mut self.arena.actors[mon].mon;
+        if m.mw == Some(obj) {
+            m.mw = None;
+        }
+        self.arena.items[obj].obj.owornmask &= !WornMask::W_WEP.bits();
+    }
+
+    /// C `mbodypart(mon, HAND)`.
+    // C: polyself.c mbodypart
+    pub fn mon_hand(&self, mon: ActorId) -> MonHand {
+        let data = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
+        data.map_or(MonHand::Hand, species::mon_hand)
+    }
+
     /// C `mon_wield_item(mon)` (weapon.c): `mon` takes the weapon it chose
     /// (`weapon_check`). True when it used its move. Stub (G1): false.
     // C: weapon.c mon_wield_item
