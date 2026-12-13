@@ -210,7 +210,8 @@ fn public_credit_thresholds_and_snapshot_pass_order() {
             _ => None,
         })
         .collect();
-    assert_eq!(order, [a, b, a, b]);
+    // M5a X2: C's `fmon` has the newest monster first
+    assert_eq!(order, [b, a, b, a]);
     assert_eq!(w.rng.next_u64(), stream(&w, 2, 2, false));
 }
 #[test]
@@ -354,8 +355,9 @@ fn no_time_refusal_dead_actor_and_hero_death_stop_actions() {
     w.step_player_action(ActionAst::Wait);
     assert_eq!(w.arena.actors[id].movement, 24);
     let mut w = world();
-    let first = monster(&mut w, 24, 6, 10);
+    // M5a X2: the monster made last moves first
     let later = monster(&mut w, 24, 70, 10);
+    let first = monster(&mut w, 24, 6, 10);
     w.arena.actors[first].movement = 36;
     w.arena.actors[later].movement = 36;
     w.arena.actors[w.player_id].hp = 1;

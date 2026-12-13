@@ -87,11 +87,10 @@ impl SimulationWorld {
             self.observe_recursively(obj);
         }
         // not modelled: the buried objects (M6)
-        let monsters = self.arena.actors.iter();
-        let monsters = monsters.filter(|(_, m)| !m.is_player && !m.is_dead);
-        let mut fmon: Vec<_> = monsters.map(|(id, _)| id).collect();
-        fmon.reverse(); // C has the newest monster first
-        for mon in fmon {
+        for mon in self.fmon() {
+            if self.arena.actors[mon].is_dead {
+                continue;
+            }
             for obj in chain(&self.arena.items, &ItemLocation::CarriedBy(mon)) {
                 self.observe_recursively(obj);
             }

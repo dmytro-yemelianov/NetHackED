@@ -1473,10 +1473,12 @@ fn test_companion_pet_buc_reluctance() {
 
     // Next turn: pet now willingly steps onto the uncursed item tile
     let _events2 = sim.step_player_action(ActionAst::Wait);
-    assert_eq!(
-        sim.arena.actors.get(pet_id).unwrap().coord,
-        cursed_tile,
-        "Pet must willingly step onto uncursed floor tile"
+    // M5a X2: the draws follow C's `fmon`, so this pet's speed credit buys it
+    // two steps this turn: it crosses the tile instead of stopping on it.
+    let at = sim.arena.actors.get(pet_id).unwrap().coord;
+    assert!(
+        at.x == cursed_tile.x && (cursed_tile.y..p_coord.y).contains(&at.y),
+        "Pet must willingly step onto uncursed floor tile, not stay at {at:?}"
     );
 }
 

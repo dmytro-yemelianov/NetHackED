@@ -40,10 +40,12 @@ pub(crate) fn you_kill(
 impl SimulationWorld {
     /// The monsters C `canspotmon` is false for: whom a zap kills as "it".
     pub(crate) fn unspotted_monsters(&self) -> Vec<ActorId> {
-        let mons = self.arena.actors.iter();
-        mons.filter(|(id, m)| *id != self.player_id && !m.is_dead && !self.canspotmon(m))
-            .map(|(id, _)| id)
-            .collect()
+        let mons = self.fmon();
+        let spot = |id: &ActorId| {
+            let m = &self.arena.actors[*id];
+            !m.is_dead && !self.canspotmon(m)
+        };
+        mons.into_iter().filter(spot).collect()
     }
 
     /// Says that `attacker` killed `mon`: C `xkilled` for the hero; C

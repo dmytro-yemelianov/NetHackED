@@ -269,15 +269,11 @@ impl SimulationWorld {
         };
 
         // Find a priest on the floor near player (distance <= 6)
-        let priest_id = self.arena.actors.iter().find_map(|(id, a)| {
-            if !a.is_dead
+        let priest_id = self.fmon().into_iter().find(|id| {
+            let a = &self.arena.actors[*id];
+            !a.is_dead
                 && a.name.to_lowercase().contains("priest")
                 && a.coord.chebyshev_distance(player.coord) <= 6
-            {
-                Some(id)
-            } else {
-                None
-            }
         });
 
         let Some(_pid) = priest_id else {

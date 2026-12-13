@@ -227,3 +227,49 @@ fn the_traits_of_a_corpse_hold_no_weapon() {
     let traits = nethacked_arena::SavedMonsterTraits::from_actor(&sim.arena.actors[id], 1);
     assert_eq!(traits.actor.mon.mw, None);
 }
+
+/// X2: C's `movemon` walks `fmon`, the newest monster first, so of two
+/// jackals next to the hero the one that was made last bites first.
+#[test]
+fn two_jackals_act_newest_first() {
+    use nethacked_sim::GameEvent;
+    let mut sim = world();
+    let pid = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == pid);
+    sim.arena.items.clear();
+    let hero = Coord::new_unchecked(10, 10);
+    for x in 5..=20 {
+        for y in 5..=15 {
+            sim.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
+        }
+    }
+    sim.arena.actors.get_mut(pid).unwrap().coord = hero;
+    sim.arena.actors.get_mut(pid).unwrap().hp = 5000;
+    sim.arena.actors.get_mut(pid).unwrap().max_hp = 5000;
+    sim.moveloop.debug_mongen = true;
+    let older = spawn(
+        &mut sim,
+        MonsterSpeciesId::JACKAL,
+        Coord::new_unchecked(11, 10),
+    );
+    let newer = spawn(
+        &mut sim,
+        MonsterSpeciesId::JACKAL,
+        Coord::new_unchecked(9, 10),
+    );
+    for m in [older, newer] {
+        sim.arena.actors.get_mut(m).unwrap().movement = 12;
+    }
+    let events = sim.step_player_action(ActionAst::Wait);
+    let attackers: Vec<ActorId> = events
+        .iter()
+        .filter_map(|e| match e {
+            GameEvent::AttackLanded { attacker, .. } | GameEvent::AttackMissed { attacker, .. } => {
+                Some(*attacker)
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(attackers.first(), Some(&newer), "{attackers:?}");
+    assert!(attackers.contains(&older));
+}

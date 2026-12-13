@@ -212,7 +212,9 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
     let detected_monsters = &perception.1;
 
     let mut visible_actors = Vec::new();
-    for (id, actor) in world.arena.actors.iter() {
+    // the hero first, then the level's monsters as C's `fmon` has them
+    let order = std::iter::once(world.player_id).chain(world.fmon());
+    for (id, actor) in order.filter_map(|id| Some((id, world.arena.actors.get(id)?))) {
         if !actor.is_dead && (id == world.player_id || detected_monsters.contains(&id)) {
             visible_actors.push(ActorObservation {
                 name: actor.name.clone(),

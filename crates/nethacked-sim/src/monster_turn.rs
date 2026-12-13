@@ -51,12 +51,11 @@ impl SimulationWorld {
             field: &field,
             engraving: engraving.as_ref(),
         };
+        // C mon.c movemon: the chain `fmon`, newest first
         let mon_ids: Vec<ActorId> = self
-            .arena
-            .actors
-            .iter()
-            .filter(|(_, a)| !a.is_player && !a.is_dead)
-            .map(|(id, _)| id)
+            .fmon()
+            .into_iter()
+            .filter(|id| self.arena.actors.get(*id).is_some_and(|a| !a.is_dead))
             .collect();
         for mon_id in mon_ids {
             if self
