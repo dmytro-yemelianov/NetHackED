@@ -31,9 +31,6 @@ fn differences(table: &Table, group: &TableGroup, undug: Option<(Coord, Tile)>) 
         world.level.set_tile(door, wall);
     }
     let cond = group.fields["cond"].as_str().unwrap();
-    if cond == "blind" {
-        world.set_intrinsic(Prop::Blinded, FROMOUTSIDE);
-    }
     let view = world.view_from_here(cond == "pit");
     let rows: Vec<SightRow> = group
         .rows
