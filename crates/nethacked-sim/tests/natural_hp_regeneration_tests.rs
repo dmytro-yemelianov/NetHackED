@@ -292,6 +292,7 @@ fn public_peaceful_bump_spends_time_without_walking_and_can_heal_when_stressed()
     blocker.species = None;
     blocker.is_player = false;
     blocker.is_peaceful = true;
+    blocker.mon.isshk = true; // C's mundisplaceable, not the name (T2)
     blocker.coord = EAST;
     w.arena.spawn_actor(blocker);
     let mut control = w.rng.clone();

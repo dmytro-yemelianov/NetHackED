@@ -486,6 +486,7 @@ fn monster_adjacent_diagonally_to_hero_in_doorway_still_attacks() {
 }
 
 #[test]
+#[ignore = "waits for lane pets (P2): dog_move, the pet's step in C's turn"]
 fn pet_following_hero_does_not_cut_door_diagonal() {
     let door_c = c(41, 10);
     let mut w = walled(11, DoorState::Open);

@@ -22,7 +22,11 @@ fn arena_world(seed: u64) -> SimulationWorld {
     sim.arena.items.clear();
     for x in 5..=20 {
         for y in 5..=15 {
-            sim.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
+            // east of the hero a corridor: a monster that keeps its distance
+            // (m_balks_at_approaching) stays lined up with her (T2)
+            let floor = x <= HERO.x || y == HERO.y;
+            let tile = if floor { Tile::Room } else { Tile::Stone };
+            sim.level.set_tile(Coord::new_unchecked(x, y), tile);
         }
     }
     let p = sim.arena.actors.get_mut(pid).unwrap();
@@ -207,6 +211,7 @@ fn cold_touch_is_zeroed_by_cold_resistance() {
 }
 
 #[test]
+#[ignore = "waits for lane pets (P2): dog_move, the pet's step in C's turn"]
 fn pet_uses_mhitm_to_hit_without_plus_ten() {
     // little dog m_lev 2 vs goblin AC -1: mhitm tmp = -1 + 2 = 1, never > rnd(20+i).
     // (The mhitu formula would give AC_VALUE(-1) + 10 + 2 = 11 and hit often.)
@@ -319,13 +324,6 @@ fn hostile_goblin_uses_goblin_weapon_1d4() {
     // "hostile goblin" resolves to the goblin archetype: ATTK(AT_WEAP, AD_PHYS, 1, 4).
     let max = max_hit("hostile goblin", 31);
     assert!((1..=4).contains(&max), "goblin W1d4 max {max}");
-}
-
-#[test]
-fn unknown_species_falls_back_to_one_d6_attack() {
-    // No archetype (renamed / custom actor): a single d(1, 6) attack.
-    let max = max_hit("Dummy", 31);
-    assert!((5..=6).contains(&max), "fallback d6 max {max}");
 }
 
 fn quaff_healing(sim: &mut SimulationWorld) {

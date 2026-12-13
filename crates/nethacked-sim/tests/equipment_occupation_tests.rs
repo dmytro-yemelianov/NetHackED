@@ -1104,3 +1104,26 @@ fn teleport_fallback_keeps_hero_in_literal_candidate_shuffle_then_rejects_it() {
     }));
     assert_eq!(sim.rng.next_u64(), expected.next_u64());
 }
+
+#[test]
+fn zz_debug_thief() {
+    let mut sim = world();
+    add(&mut sim, ItemKindId::DAGGER);
+    let id = thief(&mut sim);
+    sim.rng = ChaCha8Rng::seed_from_u64(7);
+    for _ in 0..3 {
+        let events = sim.step_player_action(ActionAst::Wait);
+        let m = &sim.arena.actors[id];
+        println!(
+            "{:?} hero {:?} mux {} {} mv {} sleep {} flee {} {:?}",
+            m.coord,
+            sim.hero_coord(),
+            m.mon.mux,
+            m.mon.muy,
+            m.movement,
+            m.mon.msleeping,
+            m.is_fleeing,
+            events
+        );
+    }
+}

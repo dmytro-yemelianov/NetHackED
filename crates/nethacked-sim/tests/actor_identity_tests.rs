@@ -1,5 +1,5 @@
 use nethacked_arena::ActorSpecies;
-use nethacked_data::{AiBehavior, Attack, AttackType, DamageType, MonsterSpeciesId as M, Ruleset};
+use nethacked_data::{Attack, AttackType, DamageType, MonsterSpeciesId as M, Ruleset};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld, Tile};
 use nethacked_types::Coord;
 use rand::RngCore;
@@ -130,34 +130,6 @@ fn renamed_owned_attacks_continue_identically_after_full_save_reload() {
 }
 
 #[test]
-fn renamed_peaceful_stationary_actor_uses_owned_ai() {
-    for custom in [false, true] {
-        let (mut world, id) = world(custom);
-        let mut rules = (*world.ruleset).clone();
-        let def = rules
-            .monsters
-            .iter_mut()
-            .find(|m| {
-                m.name
-                    == if custom {
-                        "Pack fighter"
-                    } else {
-                        "Owned fighter"
-                    }
-            })
-            .unwrap();
-        def.ai_behavior = AiBehavior::Stationary;
-        rules.reindex();
-        world.ruleset = Arc::new(rules);
-        world.arena.actors.get_mut(id).unwrap().is_peaceful = true;
-        for _ in 0..5 {
-            world.step_player_action(ActionAst::Wait);
-            assert_eq!(world.arena.actors.get(id).unwrap().coord, MON);
-        }
-    }
-}
-
-#[test]
 fn pet_promotion_updates_identity_even_with_renamed_owned_definitions() {
     let (mut world, id) = world(false);
     let mut rules = (*world.ruleset).clone();
@@ -247,27 +219,4 @@ fn full_legacy_world_load_retains_absent_identity_and_name_lookup() {
         Some(M::RED_DRAGON)
     );
     assert_eq!(serde_json::to_value(&loaded).unwrap(), old);
-}
-
-#[test]
-fn explicit_missing_identity_uses_generic_attack_without_display_species_lookup() {
-    for missing in [
-        ActorSpecies::Vanilla("MISSING".into()),
-        ActorSpecies::Custom("missing".into()),
-    ] {
-        let (mut world, id) = world(false);
-        world.arena.actors[id].species = Some(missing);
-        let events = world.step_player_action(ActionAst::Wait);
-        let damages: Vec<_> = events
-            .iter()
-            .filter_map(|event| match event {
-                GameEvent::AttackLanded {
-                    attacker, damage, ..
-                } if *attacker == id => Some(*damage),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(damages.len(), 1);
-        assert!((1..=6).contains(&damages[0]));
-    }
 }

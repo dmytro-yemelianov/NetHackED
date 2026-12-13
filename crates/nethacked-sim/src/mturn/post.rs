@@ -56,8 +56,18 @@ impl SimulationWorld {
         can: DoorTools,
         events: &mut Vec<GameEvent>,
     ) -> MMove {
-        let canseeit = self.cansee(self.arena.actors[mon].coord);
+        let at = self.arena.actors[mon].coord;
+        let canseeit = self.cansee(at);
         if mmoved == MMove::Moved {
+            // the engine's word of the step, for its frontends (not C's)
+            if at != from {
+                let actor = mon;
+                events.push(GameEvent::ActorMoved {
+                    actor,
+                    from,
+                    to: at,
+                });
+            }
             if let Some(end) = self.after_the_step(mon, from, seenflgs, can, canseeit, events) {
                 return end;
             }
