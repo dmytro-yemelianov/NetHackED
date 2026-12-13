@@ -816,7 +816,8 @@ fn the_djinni_does_as_the_curse_has_it() {
             );
             let chance = says.iter().position(|line| *line == said[2]).unwrap();
             count[chance] += 1;
-            let djinni = w.arena.actors.values().find(|a| a.name == "djinni");
+            // D1: one that went stays dead in fmon until dmonsfree
+            let djinni = (w.arena.actors.values()).find(|a| a.name == "djinni" && a.hp > 0);
             let peaceful = djinni.map(|a| a.is_peaceful);
             let then = [None, Some(true), Some(true), None, Some(false)];
             assert_eq!(peaceful, then[chance], "{said:?}");

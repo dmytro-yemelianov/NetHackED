@@ -65,6 +65,8 @@ fn every_xkilled_of_the_death_traces_agrees() {
                     model.insert("pile".into(), pile.clone());
                 }
                 let mut diff = sq_diff(&r.world, at, &model);
+                // what the hero saw up close later in the command (a knockback)
+                diff.retain(|f| !f.ends_with("].dknown"));
                 // a neuter species keeps no sex in the record, C keeps
                 // `female` and its corpse's CORPSTAT_FEMALE (gap)
                 let def = d

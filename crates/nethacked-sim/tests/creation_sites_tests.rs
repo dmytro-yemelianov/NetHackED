@@ -44,7 +44,7 @@ fn corpses(w: &SimulationWorld) -> Vec<ItemId> {
 /// Kills a jackal and returns its corpse.
 fn kill(w: &mut SimulationWorld) -> ItemId {
     let id = dead(w, M::JACKAL);
-    w.on_actor_killed(id, id, &mut Vec::new());
+    w.make_corpse(id); // D1: a death now draws corpse_chance first
     *corpses(w).first().expect("a jackal leaves a corpse")
 }
 

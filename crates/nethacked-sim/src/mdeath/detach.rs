@@ -59,10 +59,7 @@ impl SimulationWorld {
         self.arena.actors[mon].is_dead = true;
         // not modelled: wizdeadorgone, the Wizard's death (M7)
         if due_to_death {
-            if self
-                .mon_data(mon)
-                .is_some_and(|d| d.msound == MonsterSound::Nemesis)
-            {
+            if self.is_nemesis(mon) {
                 self.nemdead(mon, events);
             }
             // not modelled: leaddead, which the engine does in xkilled (M7)
@@ -77,6 +74,17 @@ impl SimulationWorld {
         debug_assert_eq!(self.arena.actors[mon].mon.mstate & MON_DETACH, 0);
         self.arena.actors[mon].mon.mstate |= MON_DETACH;
         // not modelled: dismount_steed (M7)
+    }
+
+    /// C `mtmp->data->msound == MS_NEMESIS`; the engine also knows the
+    /// quest's nemesis by name (the Tourist's is an `MS_LEADER`).
+    fn is_nemesis(&self, mon: ActorId) -> bool {
+        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let m = &self.arena.actors[mon];
+        m.name.eq_ignore_ascii_case(quest.nemesis_name)
+            || self
+                .mon_data(mon)
+                .is_some_and(|d| d.msound == MonsterSound::Nemesis)
     }
 
     /// C `nemdead()` and what the nemesis carries: the engine's nemesis has

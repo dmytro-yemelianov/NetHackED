@@ -5082,7 +5082,8 @@ fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     assert_eq!(sim.alignment_record, -15);
     assert!(!sim.quest_state.killed_leader);
     assert_eq!(sim.divine_state.favor, favor);
-    assert_eq!(sim.player_luck, luck);
+    // D1: a human not always hostile with malign <= 0 is a murder (mon.c:3646)
+    assert_eq!(sim.player_luck, luck - 2);
     assert!(events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text == "You kill the Master of Thieves!")
     ));
@@ -5254,8 +5255,10 @@ fn test_kill_quest_guardian_penalties() {
     // adjalign(10, -1, 10) = 9.
     // malign -9: adjalign(9, -9, 10) = 0.
     assert_eq!(sim.alignment_record, 0);
-    // The fedora's 1 (C set_wear, do_wear.c:437), then the same -4.
-    assert_eq!(sim.player_luck, -3);
+    // The fedora's 1 (C set_wear, do_wear.c:437), then the same -4; D1: the
+    // peaceful human student is a murder (-2, mon.c:3646) and a peaceful one
+    // (-1 on rn2(2) == 0, mon.c:3664)
+    assert_eq!(sim.player_luck, -6);
     assert_eq!(sim.divine_state.favor, 4); // 5 - 1 = 4
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("That was probably a bad idea..."))));
 }

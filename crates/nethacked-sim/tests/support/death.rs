@@ -8,10 +8,10 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use nethacked_sim::oracle::{self, Draw, Loader, StateLine, TraceEvent};
 use nethacked_sim::{Coord, GameEvent, SimulationWorld};
 
-/// The callers of the draws that come after a death: the hero's passive and
-/// exercise, the monsters' turn, the new turn, and what other cards port (an
+/// The callers of the draws that come after a death: the hero's passive, the
+/// monsters' turn, the new turn, and what other cards port (an
 /// explosion, a pet's growth).
-pub const AFTER: [&str; 24] = [
+pub const AFTER: [&str; 23] = [
     "distfleeck",
     "mattacku",
     "mcalcmove",
@@ -21,7 +21,6 @@ pub const AFTER: [&str; 24] = [
     "disturb",
     "m_move",
     "passive",
-    "exercise",
     "dochug",
     "dog_move",
     "dog_goal",
