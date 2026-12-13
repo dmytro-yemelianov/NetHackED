@@ -1,0 +1,13 @@
+; startup-pet-cat: process start to the first prompt with a cat as the starting
+; pet (@pet cat): the steps of newgame() with the kit's state lines. The whole
+; state is written at the mark makedog, before makedog makes the pet, and the
+; changes at each mark after it (the pet, the hero's kit, the vitals).
+@runs 3
+@log start
+@lua -
+@state
+@pet cat
+@timeout 60
+probe
+log off
+probe

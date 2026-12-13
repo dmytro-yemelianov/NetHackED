@@ -67,6 +67,22 @@ Environment:
 
 Game rules are untouched.
 
+## The state code (O5)
+
+`oraclestate.h` is a file of the kit, not of the patch: `build.sh` copies it to
+`src/oraclestate.h` of its C copy when it changed, and `rnd.c` (patched)
+includes it. It writes the state lines and wraps the twelve functions of
+`@calls`: the patch renames each definition to `<name>_real` (`postmov` stops
+being `staticfn`) and the wrapper of the same name in `oraclestate.h` writes
+the lines around the real call. The switches are the environment variables
+`NH_ORACLE_STATE`, `NH_ORACLE_TURNS` and `NH_ORACLE_CALLS`, which `record.py`
+sets from the keys above; without them the kit writes what it wrote before.
+The hooks are `oracle_step` (in `rnglog_step`), `oracle_log_on` (the driver, at
+`log on`) and `oracle_turn` (`moveloop_core`). To change the patch: copy the
+C tree twice (`cp -R NetHack-5.0.0/ a; cp -R a b`, remove the link
+`NetHack-5.0.0` inside each, `patch -p1 < rnglog.patch` in `b`), edit `b`, and
+`scripts/oracle/mkpatch.sh a b > rnglog.patch`.
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -110,6 +126,10 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@want REGEX` | rerun until the trace matches (`identify-scroll`) |
 | `@retry N` | how often a failed or unwanted run is retried |
 | `@cap KB` | the trace's size cap (default 200); a longer one is cut |
+| `@state` | the state lines of a monster trace (`level`, `sq`, `mon`, `hero`, `vitals`): the whole state at `log on` (with `@log start`: at the mark `makedog`, before the pet is made) and the changes at the next marks. See *Monster state lines* in the traces README |
+| `@turns` | `@state`, and the changed lines each time C is about to take the hero's next command (`moveloop_core`, before `rhack(0)`, allmain.c:536): they follow everything the last command caused. Such a scenario presses single keys, no counts |
+| `@calls f g ...` | `@state`, and a record around each call of the named C functions: changed lines, `call`, the draws and messages of the call, changed lines, `ret`. Functions: `mfndpos set_apparxy m_move postmov dog_move m_dowear mon_wield_item mpickstuff onscary makemon newcham mon_arrive`. Calls before the first state is written (the level's own creation at startup) are not recorded |
+| `@pet dog\|cat\|none` | the starting pet (option `pettype`); default `none` |
 | `@table grammar` | no trace: write `tests/oracle/grammar/cases.jsonl` from the `@probe g` lines |
 
 A Lua file may say `--@include NAME` on a line of its own: `record.py` pastes

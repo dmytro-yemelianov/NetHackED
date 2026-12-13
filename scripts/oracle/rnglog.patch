@@ -1,4 +1,3 @@
-diff -ruN a/include/hack.h b/include/hack.h
 --- a/include/hack.h
 +++ b/include/hack.h
 @@ -1568,5 +1568,9 @@
@@ -11,16 +10,20 @@ diff -ruN a/include/hack.h b/include/hack.h
 +
  #endif /* HACK_H */
  
-diff -ruN a/include/rnglog.h b/include/rnglog.h
 --- a/include/rnglog.h
 +++ b/include/rnglog.h
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,24 @@
 +/* oracle kit (scripts/oracle): log every core RNG call with its call site */
 +#ifndef RNGLOG_H
 +#define RNGLOG_H
 +extern int rnglog_enabled;
 +extern void rnglog_note(const char *);
 +extern void rnglog_step(const char *, long);
++extern void oracle_full(void);
++extern void oracle_changed(void);
++extern void oracle_log_on(void);
++extern void oracle_step(const char *);
++extern void oracle_turn(void);
 +extern int rnglog_rn2(int, const char *, const char *, int);
 +extern int rnglog_rnl(int, const char *, const char *, int);
 +extern int rnglog_rnd(int, const char *, const char *, int);
@@ -34,10 +37,19 @@ diff -ruN a/include/rnglog.h b/include/rnglog.h
 +#define rnz(x) rnglog_rnz((x), __func__, __FILE__, __LINE__)
 +#define d(n, x) rnglog_d((n), (x), __func__, __FILE__, __LINE__)
 +#endif
-diff -ruN a/src/allmain.c b/src/allmain.c
 --- a/src/allmain.c
 +++ b/src/allmain.c
-@@ -762,6 +762,13 @@
+@@ -533,6 +533,9 @@
+ #ifdef MAIL
+         ckmailstatus();
+ #endif
++#ifdef RNGLOG
++        oracle_turn(); /* oracle kit: the changes the last command made */
++#endif
+         rhack(0);
+     }
+     if (u.utotype)       /* change dungeon level */
+@@ -762,6 +765,13 @@
  #endif
  }
  
@@ -51,7 +63,7 @@ diff -ruN a/src/allmain.c b/src/allmain.c
  void
  newgame(void)
  {
-@@ -780,17 +787,22 @@
+@@ -780,17 +790,22 @@
      for (i = LOW_PM; i < NUMMONS; i++)
          svm.mvitals[i].mvflags = mons[i].geno & G_NOCORPSE;
  
@@ -74,7 +86,7 @@ diff -ruN a/src/allmain.c b/src/allmain.c
      u_init_misc();
  
      l_nhcore_init();  /* create a Lua state that lasts until end of game */
-@@ -804,6 +816,7 @@
+@@ -804,6 +819,7 @@
  #endif
      /* quest_init();  --  Now part of role_init() */
  
@@ -82,7 +94,7 @@ diff -ruN a/src/allmain.c b/src/allmain.c
      mklev();
      u_on_upstairs();
      vision_reset();          /* set up internals for level (after mklev) */
-@@ -811,8 +824,10 @@
+@@ -811,8 +827,10 @@
  
      if (MON_AT(u.ux, u.uy))
          mnexto(m_at(u.ux, u.uy), RLOC_NOMSG);
@@ -93,7 +105,7 @@ diff -ruN a/src/allmain.c b/src/allmain.c
      u_init_inventory_attrs();
      docrt();
      flush_screen(1);
-@@ -821,6 +836,9 @@
+@@ -821,7 +839,10 @@
          u_init_inventory_attrs();
          bot();
      }
@@ -103,7 +115,118 @@ diff -ruN a/src/allmain.c b/src/allmain.c
 +    NEWGAME_STEP("newgame_end");
  
      if (wizard) {
-diff -ruN a/src/nhlua.c b/src/nhlua.c
+         read_wizkit();
+--- a/src/dog.c
++++ b/src/dog.c
+@@ -417,7 +417,7 @@
+ 
+ /* called from resurrect() in addition to losedogs() */
+ void
+-mon_arrive(struct monst *mtmp, int when)
++mon_arrive_real(struct monst *mtmp, int when)
+ {
+     struct trap *t;
+     coordxy xlocale, ylocale, xyloc, xyflags;
+--- a/src/dogmove.c
++++ b/src/dogmove.c
+@@ -974,7 +974,7 @@
+  *    (may have attacked something)
+  */
+ int
+-dog_move(
++dog_move_real(
+     struct monst *mtmp, /* pet */
+     int after) /* this is extra fast monster movement */
+ {
+--- a/src/makemon.c
++++ b/src/makemon.c
+@@ -1144,7 +1144,7 @@
+  *      In case we make a monster group, only return the one at [x,y].
+  */
+ struct monst *
+-makemon(
++makemon_real(
+     struct permonst *ptr,
+     coordxy x, coordxy y,
+     mmflags_nht mmflags)
+--- a/src/mon.c
++++ b/src/mon.c
+@@ -1844,7 +1844,7 @@
+ 
+ /* monster picks up one item stack from the map location they are at */
+ boolean
+-mpickstuff(struct monst *mtmp)
++mpickstuff_real(struct monst *mtmp)
+ {
+     struct obj *otmp, *otmp2, *otmp3;
+     int carryamt = 0;
+@@ -2137,7 +2137,7 @@
+ 
+ /* return number of acceptable neighbour positions */
+ int
+-mfndpos(
++mfndpos_real(
+     struct monst *mon,
+     struct mfndposdata *data,
+     long flag)
+@@ -5275,7 +5275,7 @@
+    (possibly self-inflicted) become a different monster;
+    returns 1 if it actually changes form */
+ int
+-newcham(
++newcham_real(
+     struct monst *mtmp,
+     struct permonst *mdat,
+     unsigned ncflags)
+--- a/src/monmove.c
++++ b/src/monmove.c
+@@ -19,7 +19,7 @@
+ staticfn boolean soko_allow_web(struct monst *);
+ staticfn boolean m_search_items(struct monst *, coordxy *, coordxy *, int *,
+                                 int *) NONNULLPTRS;
+-staticfn int postmov(struct monst *, struct permonst *, coordxy, coordxy, int,
++int postmov(struct monst *, struct permonst *, coordxy, coordxy, int,
+                      unsigned, boolean, boolean, boolean) NONNULLPTRS;
+ staticfn boolean leppie_avoidance(struct monst *);
+ staticfn void leppie_stash(struct monst *);
+@@ -238,7 +238,7 @@
+ }
+ 
+ boolean
+-onscary(coordxy x, coordxy y, struct monst *mtmp)
++onscary_real(coordxy x, coordxy y, struct monst *mtmp)
+ {
+     struct engr *ep;
+     /* <0,0> is used by musical scaring;
+@@ -1451,8 +1451,8 @@
+ 
+ #undef SQSRCHRADIUS
+ 
+-staticfn int
+-postmov(
++int
++postmov_real(
+     struct monst *mtmp,
+     struct permonst *ptr,
+     coordxy omx, coordxy omy,
+@@ -1712,7 +1712,7 @@
+  * 3: did not move, and can't do anything else either.
+  */
+ int
+-m_move(struct monst *mtmp, int after)
++m_move_real(struct monst *mtmp, int after)
+ {
+     int appr;
+     coordxy ggx, ggy, nix, niy;
+@@ -2195,7 +2195,7 @@
+ 
+ /* decide where the monster thinks you are standing */
+ void
+-set_apparxy(struct monst *mtmp)
++set_apparxy_real(struct monst *mtmp)
+ {
+     boolean notseen, notthere, gotu;
+     int displ;
 --- a/src/nhlua.c
 +++ b/src/nhlua.c
 @@ -1230,6 +1230,11 @@
@@ -158,7 +281,6 @@ diff -ruN a/src/nhlua.c b/src/nhlua.c
      return 0;
  }
  
-diff -ruN a/src/rnd.c b/src/rnd.c
 --- a/src/rnd.c
 +++ b/src/rnd.c
 @@ -2,6 +2,7 @@
@@ -188,7 +310,7 @@ diff -ruN a/src/rnd.c b/src/rnd.c
  }
  
  /* 0 <= rn2(x) < x, but on a different sequence from the "main" rn2;
-@@ -310,3 +318,107 @@
+@@ -310,3 +318,116 @@
  }
  
  /*rnd.c*/
@@ -198,6 +320,12 @@ diff -ruN a/src/rnd.c b/src/rnd.c
 +   raw RND draws inside it are listed after "raw="; a draw outside any
 +   wrapper prints on its own. */
 +int rnglog_enabled = 0;
++extern void oracle_full(void);
++extern void oracle_changed(void);
++extern void oracle_log_on(void);
++extern void oracle_step(const char *);
++extern void oracle_turn(void);
++extern void oracle_track(int *, int *, coord **);
 +static FILE *rnglog_fp;
 +static int rnglog_depth;
 +static long rnglog_seq;
@@ -227,6 +355,7 @@ diff -ruN a/src/rnd.c b/src/rnd.c
 +    if (rnglog_enabled) {
 +        fprintf(rnglog_out(), "step %s ident=%ld\n", name, ident);
 +        fflush(rnglog_out());
++        oracle_step(name);
 +    }
 +}
 +
@@ -295,8 +424,48 @@ diff -ruN a/src/rnd.c b/src/rnd.c
 +    }
 +    return r;
 +}
++/* oracle kit, O5: the state lines (scripts/oracle/oraclestate.h) */
++#include "oraclestate.h"
 +#endif /* RNGLOG */
-diff -ruN a/sys/libnh/libnhmain.c b/sys/libnh/libnhmain.c
+--- a/src/track.c
++++ b/src/track.c
+@@ -104,4 +104,14 @@
+     }
+ }
+ 
++#ifdef RNGLOG
++/* oracle kit: the hero's track ring, for the `hero` line */
++void
++oracle_track(int *cnt, int *pnt, coord **tr)
++{
++    *cnt = utcnt;
++    *pnt = utpnt;
++    *tr = utrack;
++}
++#endif
+ /*track.c*/
+--- a/src/weapon.c
++++ b/src/weapon.c
+@@ -798,7 +798,7 @@
+  * Returns 1 if the monster took time to do it, 0 if it did not.
+  */
+ int
+-mon_wield_item(struct monst *mon)
++mon_wield_item_real(struct monst *mon)
+ {
+     struct obj *obj;
+     boolean exclaim = TRUE; /* assume mon is planning to attack */
+--- a/src/worn.c
++++ b/src/worn.c
+@@ -754,7 +754,7 @@
+  * already worn body armor is too obviously buggy...
+  */
+ void
+-m_dowear(struct monst *mon, boolean creation)
++m_dowear_real(struct monst *mon, boolean creation)
+ {
+     boolean can_wear_armor;
+ 
 --- a/sys/libnh/libnhmain.c
 +++ b/sys/libnh/libnhmain.c
 @@ -5,6 +5,11 @@
@@ -323,9 +492,8 @@ diff -ruN a/sys/libnh/libnhmain.c b/sys/libnh/libnhmain.c
  #ifdef _M_UNIX
      init_sco_cons();
  #endif
-diff -ruN a/sys/unix/hints/macOS.500 b/sys/unix/hints/macOS.500
---- a/sys/unix/hints/macOS.500	2026-12-12 09:19:17
-+++ b/sys/unix/hints/macOS.500	2026-12-12 09:19:17
+--- a/sys/unix/hints/macOS.500
++++ b/sys/unix/hints/macOS.500
 @@ -333,7 +333,7 @@
  endif
  

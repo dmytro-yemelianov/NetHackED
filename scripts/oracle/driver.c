@@ -41,6 +41,7 @@ typedef void (*shim_cb)(const char *name, void *ret_ptr, const char *fmt, ...);
 void shim_graphics_set_callback(shim_cb cb);
 extern int rnglog_enabled;
 void rnglog_note(const char *);
+void oracle_log_on(void);
 
 struct ext_func_tab {
     unsigned char key;
@@ -99,6 +100,8 @@ static const char *next_item(void) {
             if (strncmp(it, "pick? ", 6)) return it;
         }
         note("===", it);
+        if (!strcmp(it, "log on"))
+            oracle_log_on(); /* the first state lines, if the scenario asks */
         pos++;
     }
     note("===", "script done");

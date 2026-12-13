@@ -224,6 +224,150 @@ right now.`), so `amulet-strangulation` uses `m` `s`. Turning squares to
 stone before `des.finalize_level()` breaks stair placement
 (`Couldn't place lregion type 6!`), so the corridor scenarios do it after.
 
+## Monster state lines (M5a, O5)
+
+A trace made with `@state`, `@turns` or `@calls` (see
+[scripts/oracle](../../scripts/oracle/README.md)) holds the state of the level,
+the monsters and the hero besides the messages and draws. Eight kinds of line
+(`level sq mon mongone hero vitals`, and the `call poss ret` of a recorded
+call) are body lines like the others; the parser keeps each as
+`TraceEvent::State { tag, text }`. Old traces have none. `scripts/oracle/
+stateline.py` is a reference parser; `record.py --check` runs it over every
+state line.
+
+**Grammar.** A line is `tag`, then words and `key=value` fields separated by
+single spaces. A value is an integer (decimal, or `0x` hexadecimal where it is
+a set of bits), a JSON string, or compact JSON (an array or object without
+spaces outside strings). A word is a number or a name that follows the tag.
+**A field written for a monster, object or the hero that is absent is 0**,
+except where the field is listed below as always present. Everything C keeps in
+numbers stays a number: species are `mons[]` indexes (`PM_`), objects are
+`otyp`s, properties are the `prop_types` of `include/prop.h`, flags are C's
+bits. Squares are `x,y` in a word or field, `[x,y]` inside JSON.
+
+**Order and meaning.** Lines state, they never ask for an action. The loader
+applies them in order. A `level begin` line starts a level: everything known
+about squares, traps, engravings, objects and monsters is dropped (the hero and
+`vitals` stay, and are written again); the lines up to the next line of another
+kind complete the block. A recording writes a block when it starts (`log on`;
+for `@log start` at the mark `makedog`, before the pet is made) and each time
+the hero arrives on another level. Afterwards only changes are written, before
+the first line of each command (`@turns`), and around each recorded call
+(`@calls`): `sq` for a square whose terrain, light, flags, trap, engraving or
+pile differs, `mongone <m_id>` for a monster that left `fmon` (dead monsters
+stay until C frees them), `mon` for a monster whose line differs (or is new),
+`hero`, `vitals`. In a `startup` trace the changes are written at each mark of
+`newgame()` after `makedog`. `seenv` changes are not written.
+
+**`level begin`**: `level begin dnum= dlevel= depth= ledger= cols=80 rows=21
+nroom= flags={...}`. The flags are `svl.level.flags` (`noteleport hardfloor
+nommap shortsighted has_temple has_shop has_vault has_zoo has_court has_morgue
+has_beehive has_barracks has_swamp has_town sokoban_rules is_maze_lev
+is_cavernous_lev arboreal rndmongen deathdrops graveyard noautosearch
+fumaroles stormy temperature nfountains nsinks`) and `debug_mongen`
+(`iflags.debug_mongen`: when 1 `makemon` makes nothing).
+
+**`level row <y>`**: one line per row 0 to 20 with the planes `typ flags bits
+seenv roomno`, each the value of squares x=0 to 79 (x=0 is never used). A value
+is two characters of the alphabet `0-9A-Za-z+/` (the value as base 64, high digit
+first); a value repeated 3 or more times is written once followed by `{n}`
+(`20{80}` is 80 squares of 128). `typ` is `levl.typ + 128`; `flags` is C's
+whole `flags` field of the square (`doormask`, `wall_info`, `altarmask`,
+`W_NONDIGGABLE`...: it means what `typ` makes it mean); `bits` is `horizontal |
+lit<<1 | waslit<<2 | edge<<3 | candig<<4`; `seenv` the `seenv` byte; `roomno`
+`levl.roomno`.
+
+Example (a lit room, the hero's row, the plane `typ` is 20 for stone, 21 and 2P
+for walls and floor):
+`level row 5 typ=20{5}212P{11}2120{62} flags=0O{4}080100{11}02080O{61}
+bits=000002{3}00{5}06{8}02{61}00 seenv=00{7}083/20{9}00{62} roomno=00{80}`.
+
+**`level room <i> rtype= lx= hx= ly= hy= rlit= irregular= doorct= nsubrooms=`**,
+one per room `svr.rooms[i]`. **`level stair x,y up= ladder= to=dnum,dlevel
+traversed=`**, one per `gs.stairs` entry.
+
+**`sq <x> <y> typ= flags= lit=`** and, when present, `trap={ttyp,seen,once,
+madeby_u,dnum,dlevel,launch:[x,y]}`, `engr={text,type,guardobjects,nowipeout,
+time}`, `pile=[objects]` (the floor pile, top first, as `svl.level.objects`).
+A block writes only the squares that have a trap, an engraving or a pile; the
+rows hold the rest. A `sq` line is the whole state of that square apart from
+`seenv`, `roomno` and the bits of `bits`. Example:
+`sq 12 5 typ=25 flags=0 lit=1 pile=[{"o_id":7,"otyp":340,"quan":1,"spe":0,
+"corpsenm":-1,"owt":10}]`.
+
+**Objects** (in `pile`, `minvent`, `pack`, `contents`) are JSON objects. Always
+present: `o_id otyp quan spe corpsenm owt`. Others only when not 0: `oartifact
+cursed blessed oeroded oeroded2 oerodeproof greased lamplit known dknown bknown
+rknown cknown lknown tknown olocked obroken otrapped globby unpaid no_charge
+recharged oeaten age usecount owornmask invlet timed nomerge opoisoned`, `oname`
+(a string), `contents` (an array of objects, a container's `cobj`). `owornmask`
+is C's `W_*` bits (`W_WEP` 0x100); `invlet` the letter's character code.
+
+**`mon <m_id>`**: a monster, in the order of `fmon` for a block. Always
+present: `mnum` (`mnum`), `species` (`monsndx(data)`, the current form),
+`cham` (`NON_PM` = -1 for most), `x y mux muy mhp mhpmax m_lev movement mtame
+mpeaceful malign mcansee mcanmove`, `mtrack=[[x,y]x4]`. Present when not 0: the
+fields of `struct monst` (monst.h:96) `mappearance m_ap_type mintrinsics
+mextrinsics seen_resistance mspec_used female minvis invis_blkd perminvis mcan
+mburied mundetected mspeed permspeed mrevived mcloned mavenge mflee mfleetim
+msleeping mblinded mstun mfrozen mconf mtrapped mleashed isshk isminion isgd
+ispriest iswiz wormno mtemplit meverseen mspotted mwandexp mgenmklev mstrategy
+mtrapseen mlstmv mstate migflags misc_worn_check weapon_check meating`, `mgoal=
+[x,y]`, `mw=<o_id>` (the weapon in its hand), `offlevel=1` (see `mon_arrive`),
+`minvent=[objects]` (the pack in `minvent` order, each with its `owornmask`).
+Of `mextra`: `mgivenname` (string), `mcorpsenm` (written whenever `mextra`
+exists), `edog={droptime,dropdist,apport,whistletime,hungrytime,ogoal:[x,y],
+abuse,revivals,mhpmax_penalty,killed_by_u}`, and a few fields of `epri`
+(`shralign shroom shrpos shrdnum shrdlevel`), `eshk` (`following shk shd
+shoptype shoproom billct`) and `emin` (`min_align renegade`). Not recorded:
+`egd` (guard), `ebones`, the rest of `eshk` (the bill), `mleashed`'s leash
+object, the worm's segments. Example:
+`mon 43 mnum=322 species=322 cham=-1 x=10 y=3 mux=8 muy=5 mhp=4 mhpmax=4 m_lev=0
+movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],
+[0,0],[0,0]] female=1`.
+
+**`mongone <m_id>`**: the monster is no longer in `fmon`.
+
+**`hero`**: `x y dnum dlevel hp hpmax ulevel str` (`acurr(A_STR)`) `luck`
+(`Luck`) `uluck moreluck align` (`u.ualign.type`) `alignrecord alignabuse uhave`
+(bits: amulet 1, bell 2, book 4, menorah 8, quest artifact 16) `moves ident`
+(`svc.context.ident`, the next id) `umovement utrap utraptype uswallow ustuck
+usteed` (m_ids, 0 for none) `uundetected uinvulnerable umonnum umonster ac
+nv_range xray_range uhunger uhs role race` (`urole.mnum`, `urace.mnum`) `gold`,
+`props=[[prop,extrinsic,blocked,intrinsic]...]` for every property with any of
+the three words not 0 (the numbers are `include/prop.h`'s; `Blind`, `Displaced`,
+`Conflict`, `Stealth`, `Protection_from_shape_changers` are read from them with
+C's macros in `include/youprop.h`), `track={cnt,pnt,sq:[[x,y]...]}` (the hero's
+track, oldest first, `settrack` in track.c) and `pack=[objects]`.
+
+**`vitals <species> born= died= flags=`**: `svm.mvitals[species]` for each
+species whose three values differ from the start (0, 0, and `geno &
+G_NOCORPSE`) or from what was written last.
+
+**Calls** (`@calls`). Before a call: the changed lines, then `call <function>
+<m_id or -> <name=value>...` with the C parameters under their C names (a
+species as its number or `-` for a null pointer, flags as `0x` hex, booleans as
+0 or 1; the monster the function works on is the word after the name). After it:
+the changed lines, `poss` lines for `mfndpos`, then `ret <function> <value>` (a
+monster as its m_id, 0 for none; `-` for a void function). Calls nest like
+brackets: the outer call owns every draw, message and line up to its own `ret`.
+Arguments, by function:
+`mfndpos <m_id> flag=` (the squares follow as `poss <x>,<y> info=0x...`, one
+per square in the order C gives, value of `ret` is their number),
+`set_apparxy <m_id>`, `m_move <m_id> after=`, `postmov <m_id> ptr= omx= omy=
+mmoved= seenflgs= can_tunnel= can_unlock= can_open=`, `dog_move <m_id> after=`,
+`m_dowear <m_id> creation=`, `mon_wield_item <m_id>`, `mpickstuff <m_id>`,
+`onscary <m_id> x= y=` (the monster is the third parameter), `makemon - ptr= x=
+y= mmflags=`, `newcham <m_id> mdat= ncflags=`, `mon_arrive <m_id> when=` (the
+`mon` line of the arriving monster, marked `offlevel=1`, comes right before
+the `call`, because the monster is on no level yet). Example:
+```
+call makemon - ptr=13 x=0 y=0 mmflags=0x0
+rng ...
+mon 77 mnum=13 ...
+ret makemon 77
+```
+
 ## M4: identification
 
 Recorded for the M4 tasks that replay them; the last column is the task. The

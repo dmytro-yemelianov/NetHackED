@@ -16,6 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stateline  # noqa: E402
+
 KIT = Path(__file__).resolve().parent
 SCENARIOS = KIT / "scenarios"
 TRACES = KIT.parent.parent / "tests" / "oracle" / "traces"
@@ -28,15 +31,16 @@ DRIVER = ORACLE / "driver"
 LOGS = ORACLE / "logs"
 CAP = 200 * 1024
 
-OPTIONS = ("pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,"
+OPTIONS = ("!autopickup,!legacy,!splash_screen,!news,!mail,"
            "!timed_delay,!tutorial,number_pad:0,toptenwin")
 META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
         "until": "", "lua": "", "cap": "200", "retry": "1", "want": "", "table": "",
-        "from": "", "min": "1"}
+        "from": "", "min": "1", "state": "", "turns": "", "calls": "",
+        "pet": "none"}
 # the steps of newgame() whose draws a trace keeps; any other step keeps one
 # `draws <n>` line, so a startup trace stays small
-KEEP_STEPS = {"init_objects", "u_init_inventory_attrs",
+KEEP_STEPS = {"init_objects", "makedog", "u_init_inventory_attrs",
               "u_init_skills_discoveries"}
 STATE = ["St", "Dx", "Co", "In", "Wi", "Ch", "hp", "hpmax", "pw", "pwmax",
          "xl", "exp", "dlvl", "nutrition", "moves", "luck", "encumbrance"]
@@ -70,7 +74,7 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip()
+            meta[key] = value.strip() or ("1" if key in ("state", "turns") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -181,12 +185,21 @@ def run_driver(name, trace, meta, items):
     reset_playground(name)
     script, log = LOGS / f"{trace}.script", LOGS / f"{trace}.log"
     script.write_text("\n".join(items) + "\n")
-    opts = (f"{OPTIONS},role:{meta['role']},race:{meta['race']},"
+    if meta["pet"] not in ("dog", "cat", "none"):
+        raise RecordError(f"@pet {meta['pet']}: dog, cat or none")
+    opts = (f"pettype:{meta['pet']},{OPTIONS},role:{meta['role']},race:{meta['race']},"
             f"gender:{meta['gender']},align:{meta['align']}")
     env = dict(os.environ, NETHACKOPTIONS=opts, NH_RNGLOG=str(log),
                NH_DRIVER_TIMEOUT=meta["timeout"])
     if meta["log"] == "start":
         env["NH_RNGLOG_ON"] = "1"
+    # the state lines of a monster trace (oraclestate.h)
+    if meta["state"] or meta["turns"] or meta["calls"]:
+        env["NH_ORACLE_STATE"] = "1"
+    if meta["turns"]:
+        env["NH_ORACLE_TURNS"] = "1"
+    if meta["calls"]:
+        env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],
                           cwd=PLAY, env=env, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -430,6 +443,11 @@ def check(path):
             keys.append(m.group(1))
         elif BODY_RE.match(ln):
             kind = ln.split(" ", 1)[0]
+            if kind in stateline.TAGS:
+                try:
+                    stateline.parse(ln)
+                except ValueError as e:
+                    raise RecordError(f"{path.name}:{n}: {e}: {ln[:80]}")
             kinds[kind] = kinds.get(kind, 0) + 1
         else:
             raise RecordError(f"{path.name}:{n}: bad body line: {ln}")
