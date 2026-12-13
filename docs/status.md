@@ -13,16 +13,16 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | X0 → X1 → X2 | sim | Sonnet | done | 8545b214 | batch Seams |
 | O5 | oracle | Sonnet | done | 0d3d2a9f | batch Oracle |
 | X3 | oracle | Sonnet | done | 817bd4b7 | the loader and replay of monster traces |
-| O6 | oracle | Sonnet | in lane | a4cf9cf1 | beside wave 1; done, `check-lane.sh` green; GR4-16 to GR4-25 closed |
+| O6 | oracle | Sonnet | done | a4cf9cf1 | beside wave 1; done, `check-lane.sh` green; GR4-16 to GR4-25 closed |
 | Gate 0 |  |  | done | 0d3d2a9f | tag `m5-gate-0`, `check-all.sh` 41 of 41; review: 34 findings (GR4) |
-| S1 → N1 | sight | Opus | in lane | db2a08d9 | batch Sight, 1,876 C lines |
-| W1 → W2 | walk | Opus | in lane | 936b1872 | batch Walk, 2,091; done, `check-lane.sh` green |
-| C1 → C2 → C3 | create | Opus | in lane | a6c5ec80 | batch Create, 2,172 |
-| G1 → G2 → G3 | gear | Opus | in lane | 9b97d2f3 | batch Gear, 1,715; done, `check-lane.sh` green, merge at gate 1 |
-| Repair packs | packs | Sonnet | running |  | GR4-1 to GR4-6 |
+| S1 → N1 | sight | Opus | done | db2a08d9 | batch Sight, 1,876 C lines |
+| W1 → W2 | walk | Opus | done | 936b1872 | batch Walk, 2,091; done, `check-lane.sh` green |
+| C1 → C2 → C3 | create | Opus | done | a6c5ec80 | batch Create, 2,172 |
+| G1 → G2 → G3 | gear | Opus | done | 9b97d2f3 | batch Gear, 1,715; done, `check-lane.sh` green, merge at gate 1 |
+| Repair packs | packs | Sonnet | done | 97459a17 | GR4-1 to GR4-6; pack format 2 |
 | Repair loader | loader | Sonnet | done | 03816321 | GR4-26 to GR4-32, the audit of every applied field, the sex of a neuter species |
-| F1 | main | Sonnet | running |  | with the merges of gate 1, the goldens and the rows, in `.worktrees/main` |
-| Gate 1 |  |  | running |  | the cards of wave 2 have the handoffs of wave 1 |
+| F1 | main | Sonnet | done | db42de55 | the merges of gate 1, `find_mac`, `mintrapflags`, 23 stubs of wave 2, goldens, 20 parity rows |
+| Gate 1 |  |  | done | 70d9f59b | tag `m5-gate-1`; `check-all.sh` green on db42de55; goldens: runs, logs and combat (sight, create, `find_mac`) |
 | T1 → T2 | turn | Opus | todo |  | batch Turn, 1,877 |
 | D1 → D2 | death | Opus | todo |  | batch Death, 2,007 |
 | P1 → P2 | pets | Opus | todo |  | batch Pets, 1,972 |

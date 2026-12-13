@@ -197,3 +197,23 @@ What this says:
 - The two frontend repairs of gate 3 took 8 and 6 minutes. They are small fixes, so they do not compare with the engine repairs of 27 to 50 minutes; but each agent got a sheet made from the review's JSON (place, C lines, repro, the refuter's evidence) and made its first edit within 2 minutes.
 - CI's clippy on Linux refused a line that passed on the Mac: a change of `libc` calls runs `cargo clippy --target x86_64-unknown-linux-gnu -p nethacked-tui` first (83 s).
 - sccache still hits 51% with its 10 GiB full.
+
+## Wave 1 of M5a (2026-12-13, gate 0 to gate 1)
+
+`pipeline_metrics.py` over the agents' transcripts; minutes, wall equals active (no idle gap).
+
+| agent | model | wall | model time | full checks | crate tests | read code | to 1st .rs edit | tool calls |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| M5 batch Gear: G1,G2,G3 | opus | 72.5 | 37 | 6 | 12 | 14 | 4.8 | 257 |
+| M5 batch Walk: W1,W2 | opus | 83.6 | 37 | 10 | 18 | 13 | 7.4 | 261 |
+| M5 batch Sight: S1,N1 | opus | 90.1 | 37 | 11 | 22 | 8 | 3.2 | 264 |
+| M5 batch Create: C1,C2,C3 | opus | 134.2 | 69 | 8 | 30 | 16 | 11.2 | 598 |
+| Oracle X3 repair (Sonnet) | sonnet | 113.7 | | | | | | |
+| Oracle O6 (Sonnet) | sonnet | 60.6 | | | | | | |
+| M5 repair packs (Sonnet) | sonnet | 25.3 | 6 | | | | 0.5 | |
+| M5 gate 1 merge and F1 (Sonnet) | sonnet | 64.5 | 14 | | | | 0.5 | |
+
+What this says:
+- The four Opus batches took 380 minutes for 7,854 C lines: 47% model, 22% crate tests, 13% reading code, 9% full checks. One whole-workspace test run in all.
+- The first edit came after 3 to 11 minutes (target: 5). Create, the largest batch (2,172 C lines, three cards), was the slowest to start and to finish: it also repaired the tests of four other crates that its draws moved.
+- The gate itself (five merges, F1, goldens, rows, `check-all.sh`) took 65 minutes on Sonnet. `check-all.sh` ran four times, because `cargo test` stops at the first failing test binary and the fixtures that `find_mac` broke showed up one family at a time. A `cargo test --no-fail-fast` before the full check would show them in one run.
