@@ -27,7 +27,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | D1 → D2 | death | Opus | running |  | batch Death, 2,007 |
 | P1 → P2 | pets | Opus | running |  | batch Pets, 1,972 |
 | V1 → V2 | travel | Opus | running |  | batch Travel, 1,753 |
-| Repair walk | walkfix | Opus | running |  | F94: one call of `m_move` in `walk-squeeze` |
+| Repair walk | walkfix | Opus | done | 43e2abba | F94: the kit's view was stale, not the port; merge at gate 2 |
 | Review of gate 1 | orchestrator | Opus | running |  | five areas, `~/.cache/nethacked-m5a/reports/GR1.json` |
 | F2 | main | Sonnet | todo |  | at gate 2 |
 | Gate 2 |  |  | todo |  |  |
