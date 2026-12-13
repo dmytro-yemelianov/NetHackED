@@ -4,8 +4,8 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
-use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
-use nethacked_dungeon::{generate_dungeon_level, DungeonLevel, RoomType};
+use nethacked_data::{CharacterConfig, ItemKindId, RoleId, WornMask};
+use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
 use nethacked_types::{BranchId, Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
@@ -446,7 +446,6 @@ impl SimulationWorld {
         // The hero; her starting inventory comes from u_init_inventory below.
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
-        let mut unpaid_items = Vec::new();
         let player_nutrition = 900i32;
 
         let init_align = ruleset
@@ -454,86 +453,10 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        // Process rooms: spawn Shopkeeper and merchandise in Shop, monsters in Normal rooms
-        for (i, room) in level.rooms.iter().enumerate() {
-            match room.room_type {
-                RoomType::Shop => {
-                    // Spawn peaceful Shopkeeper
-                    if let Some(mut sk) = ruleset.create_monster_record_by_id(
-                        MonsterSpeciesId::SHOPKEEPER,
-                        room.center(),
-                        &mut rng,
-                    ) {
-                        if let Some(sk_def) = ruleset.monster_by_id(MonsterSpeciesId::SHOPKEEPER) {
-                            sk.malign = nethacked_core::calculate_malign(
-                                sk_def.maligntyp,
-                                config.alignment,
-                                sk.is_peaceful,
-                                false,
-                                sk_def.peaceful_by_default,
-                                sk_def.always_hostile,
-                            );
-                        }
-                        arena.spawn_actor(sk);
-                    }
-
-                    // Spawn shop merchandise on floor
-                    let items_to_sell = [
-                        ItemKindId::POT_EXTRA_HEALING,
-                        ItemKindId::SCR_IDENTIFY,
-                        ItemKindId::LONG_SWORD,
-                        ItemKindId::WAN_STRIKING,
-                        ItemKindId::LEATHER_ARMOR,
-                    ];
-                    let mut off = 1;
-                    for &kind in &items_to_sell {
-                        let ix = (room.x1 + off).min(room.x2.saturating_sub(1));
-                        let iy = (room.y1 + 1).min(room.y2.saturating_sub(1));
-                        let ic = Coord::new_unchecked(ix, iy);
-                        if ic != room.center() {
-                            if let Some(item_rec) = ruleset.create_item_record_by_id(
-                                kind,
-                                ItemLocation::Floor(ic),
-                                Buc::Uncursed,
-                            ) {
-                                let cost = ruleset.item_by_id(kind).map(|it| it.cost).unwrap_or(30);
-                                let item_id = arena.spawn_item(item_rec);
-                                unpaid_items.push((item_id, cost));
-                            }
-                        }
-                        off += 1;
-                    }
-                }
-                RoomType::Normal if i > 0 && i != level.rooms.len() - 1 => {
-                    if let Some(mut goblin) = ruleset.create_monster_record_by_id(
-                        MonsterSpeciesId::GOBLIN,
-                        room.center(),
-                        &mut rng,
-                    ) {
-                        if let Some(gob_def) = ruleset.monster_by_id(MonsterSpeciesId::GOBLIN) {
-                            let input = crate::peace::peace_input(
-                                gob_def,
-                                config.alignment,
-                                config.race,
-                                init_align,
-                                false,
-                            );
-                            goblin.is_peaceful = crate::peace::roll_peace_minded(&input, &mut rng);
-                            goblin.malign = nethacked_core::calculate_malign(
-                                gob_def.maligntyp,
-                                config.alignment,
-                                goblin.is_peaceful,
-                                false,
-                                gob_def.peaceful_by_default,
-                                gob_def.always_hostile,
-                            );
-                        }
-                        arena.spawn_actor(goblin);
-                    }
-                }
-                _ => {}
-            }
-        }
+        // Shopkeeper and goods in a shop, a goblin in a normal room
+        let unpaid_items = crate::makemon::first_level::fill_first_level(
+            &ruleset, &level, &mut arena, &mut rng, &config, init_align,
+        );
 
         spawn_starting_floor_items(&ruleset, &level, &mut arena);
 

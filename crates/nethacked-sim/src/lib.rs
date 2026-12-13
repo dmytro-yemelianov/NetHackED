@@ -24,6 +24,7 @@ mod item_lifetime;
 mod k1_closeout_tests;
 mod killer;
 mod lregion;
+pub mod makemon;
 mod memory;
 mod mhitu_effects;
 mod mkobj;
