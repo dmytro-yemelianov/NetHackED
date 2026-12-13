@@ -436,6 +436,22 @@ noname_monnam` (with `article=0..3`), `m_monnam y_monnam YMonnam Adjmonnam`
 text is what C returns, a capital letter included. Example: `name 53 wrapper=
 a_monnam text="a saddled pony"`.
 
+### Monster traces (M5a, O5)
+
+| Trace | Covers | Calls recorded |
+|---|---|---|
+| `walk-room`, `walk-corridor`, `walk-doors`, `walk-unseen` | hostiles in a room, a bending dark corridor, behind four sorts of door; the hero invisible, then displaced | mfndpos set_apparxy m_move postmov onscary |
+| `makemon-all` | `makemon` for each of the 383 species, company included, on a grid | makemon m_dowear mon_wield_item |
+| `makemon-random` | 300 calls `makemon(NULL,0,0,0)` on a level without `nomongen` | the same |
+| `startup-pet-dog-0N`, `startup-pet-cat-0N` | the start with `makedog`, three seeds each | none |
+| `items-wear`, `items-wield`, `items-pickup`, `items-eat` | a hill orc and a dwarf on armor, weapons, gems; a dog on food | mpickstuff m_dowear mon_wield_item (dog_move for eat) |
+| `sleep-room`, `sleep-noise`, `flee-scare`, `flee-elbereth` | sleepers, waiters, a whistle, a scare monster scroll, Elbereth | m_move set_apparxy postmov onscary mfndpos |
+| `shape-chameleon`, `shape-vampire` | 200 turns each | newcham |
+| `death-belongings`, `death-lifesaving`, `death-growup` | kills with a pack, a monster with life saving, a pet that kills newts | m_dowear mon_wield_item mpickstuff dog_move |
+| `pet-dog`, `pet-starve`, `pet-abuse`, `pet-stairs` | a dog for 300 turns with food and enemies; starvation; hitting it; going down with it (`mon_arrive`) | dog_move mpickstuff mon_arrive |
+
+Not recorded: a dog's `edog` after the dog changes level is kept; `egd`, `ebones`, shop bills, worm segments and `migrating_objs` are not in any `mon` line; a vampire in coffin form and a `makemon` on a level with `mongen=false` (C returns NULL).
+
 ## M4: identification
 
 Recorded for the M4 tasks that replay them; the last column is the task. The

@@ -111,6 +111,10 @@ The script, one line each (`;` starts a comment):
 | `yn $` | the last letter the prompt offers, i.e. the item added last (starting kits vary, so letters do) |
 | `yn-default X` | the answer to every later prompt the script does not answer |
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
+| `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
+| `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
+| `hungry N` | each pet's `hungrytime` becomes `moves + N` (N may be negative: a hungry pet) |
+| `table NAME ARGS` | write a table (see `@table`) |
 | `repeat N LINE` | LINE, N times |
 | `run NAME` | `#wizloadlua NAME.lua`: a Lua file of the scenarios directory, run at that point (inside the recorded part its draws are logged and its `nh.pline("@probe ...")` lines become `probe` lines) |
 | `pick? LETTERS` | like `pick`, but a letter with no row is skipped and a menu that never comes is forgotten (a scroll of identify) |
