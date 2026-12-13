@@ -110,6 +110,7 @@ F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gat
 - `walk`: the new `crates/nethacked-sim/src/monmove.rs` and `src/monmove/`, the new `crates/nethacked-i18n/src/monster_lines/walk.rs`.
 - `create`: the new `crates/nethacked-sim/src/makemon.rs` and `src/makemon/`; `crates/nethacked-sim/src/{placement,monster_generation}.rs`, `crates/nethacked-sim/src/actions/wand/creation.rs`, the two spawn functions, the room filling and every spawn call of `unpack_or_generate_level` in `crates/nethacked-sim/src/actions/stairs.rs`, `spawn_random_at` in `crates/nethacked-sim/src/actions/wand_legacy.rs`, `crates/nethacked-data/src/generation.rs`, `crates/nethacked-sim/src/mkobj/species.rs` (`rndmonnum_adj` and `is_gone` only), the new `crates/nethacked-i18n/src/monster_lines/create.rs`. Also, in `crates/nethacked-sim/src/`, the creation branch of `actions/wand.rs`, a `Disclosure` for it in `actions/wand/ports.rs` and its handling in the zap route of `actions/wand_legacy.rs` (as `Disclosure::Wishing`); the cursed genocide scroll in `actions/items.rs`; the whole of `summon_skeletons` in `monsters.rs`; `spawn_bones_ghost` in `bones.rs`; `corpse_revival.rs`, `revival_law.rs`, and `create_revival_record_from_def` in `crates/nethacked-data/src/ruleset.rs`; the call in `world.rs` that fills the first level. `creation::birth_context` stays: lane `sight` uses it.
 - `gear`: the new `crates/nethacked-sim/src/mgear.rs` and `src/mgear/`, the new `crates/nethacked-i18n/src/monster_lines/gear.rs`.
+- `turn`, `death`, `pets`, `travel` (wave 2): the files their cards name. `crates/nethacked-i18n/src/lib.rs` and `monster_lines.rs` get one `mod` line from each lane; the merge joins them.
 - Tests: each task adds its own new files. No lane edits another lane's test before F1, except a test its own change breaks, only to follow the change, listed in the report.
 
 ## Run protocol (orchestrator)
@@ -470,67 +471,197 @@ F1 runs after the merges of gate 1. It ports nothing.
 - [ ] Fix the tests that fail only because the hero sees farther, a level has other monsters or a name changed. A trace replay or a test of a ported mechanic is never changed: report it.
 - [ ] Cross-lane tests: `items-pickup` replays whole, `makemon-all` and `makemon-random` except the calls that enter D2; a monster made with a pack wears and wields it; a mimic is drawn as its disguise; a monster picks up through `can_carry`; armor lowers the hero's chance to hit.
 - [ ] `mintrap` takes C's `mintrapflags` (trap.c:3733), and its callers pass none (GR4-14).
+- [ ] Lanes `gear` and `walk` ported a few helpers twice (`minvent`, `mon_hates_silver`, `is_vampshifter`, `mwelded`, `first_carried`/`m_carrying`, `mon_resists_elem`/`resists_elem`, `in_shop`/`in_rooms`): one of each stays. The recipe is in the handoff of lane `gear`. `find_mac` replaces `defender_ac` at its readers.
+- [ ] Stubs for wave 2, in X1's manner (`entered_stub`, a row in the stub table), for each of these that no lane has made by then: `restrap`, `aggravate`, `wake_msg`, `wake_nearto`, `seemimic` (V2); `deal_with_overcrowding`, `rloc_to` (V1); `decide_to_shapeshift`, `vamprises` (D2); `killed`, `relobj`, `relmon`, `mon_leaving_level`, `mdrop_special_objs` (D1); `wary_dog`, `growl`, `maybe_gasp` (P1); `unstuck`, `monflee`, `bee_eat_jelly` (T2); `mb_trapped` (T1); `best_target`, `pet_ranged_attk` (P3); `gazemu` (M5b).
 - [ ] If more than 60 test files need a change, stop and report.
 
-**Gate 1:** merge, regenerate, F1, goldens, `check-all.sh`, rows, push, CI, tag, review. Then the cards of wave 2 are written in full against the merged code.
+**Gate 1:** merge, regenerate, F1, goldens, `check-all.sh`, rows, push, CI, tag, review. Then the orchestrator compares the cards of wave 2 with the merged code and dispatches them.
 
 ---
 
-## Later waves
+## Wave 2
 
-Only the function lists are fixed here. The full cards are written at the gate before them.
+The cards were written from C on 2026-12-13, before gate 1. At gate 1 the orchestrator compares their file names and signatures with the merged code and the handoffs of wave 1, and then dispatches.
+
+Each card replays its traces as in wave 1. Coverage is measured: `tests/oracle/coverage.tsv` names the C lines of a function that no trace reaches, and each of those has a test written from C, or its reason in the report. Traces are recorded again by O6, so no test names a trace line, a monster's id or a number of calls.
+
+**Between the lanes of wave 2.** The four lanes call each other through X1's stubs and share no function:
+- `turn` calls `dog_move` (P2), `rloc`, `deal_with_overcrowding` (V1), `hideunder`, `restrap`, `aggravate`, `wake_msg`, `wake_nearto` (V2), `decide_to_shapeshift`, `newcham` (D2), `mondied`, `xkilled`, `killed` (D1).
+- `death` calls `wary_dog` (P1), `rloc_to` (V1), `seemimic`, `hideunder` (V2), `unstuck` (T2), `mb_trapped` (T1).
+- `pets` calls `wake_nearto` (V2), `bee_eat_jelly`, `unstuck` (T2), `relobj`, `mondied` (D1).
+- `travel` calls `unstuck`, `monflee`, `dochugw` (T2), `relmon`, `mon_leaving_level`, `mdrop_special_objs`, `healmon` (D1), `growl`, `maybe_gasp` (P1), `finish_meating` (P2), `set_mimic_sym` (C2).
+- A function in these lists that X1's table does not name gets its stub before the wave starts, from F1, and a row in the table. A lane does not write another lane's function.
 
 ### Task T1: After the step (Opus, lane `turn`)
 
 **Ports** `postmov`, `mb_trapped`, `m_break_boulder`, `maybe_spin_web`, `holds_up_web`, `count_webbing_walls`, `soko_allow_web`, `m_postmove_effect`, `m_everyturn_effect`, `vamp_shift`, `mdig_tunnel`, `draft_message`.
 
-Doors opened, unlocked, broken and flowed under, with their lines and noises; digging; webs; what a step leaves behind.
+**Files:** `crates/nethacked-sim/src/mturn/post.rs` and the new `mturn/{doors,dig,web}.rs`; the new `crates/nethacked-i18n/src/monster_lines/turn.rs`; tests in the new `crates/nethacked-sim/tests/postmov_tests.rs`.
 
-From the review of gate 0: `postmov` takes both bits of `seenflgs`, seen and sensed (monmove.c:1757); only a seen monster gives the line of `vamp_shift` (GR4-12). The meat functions return C's 0, 1 or 2, and only 2 ends the move.
+- [ ] The order of `postmov` (monmove.c:1455) after a step: a vampire at a closed door turns to fog, `mintrap`, the door, the iron bars, digging. After a step or `MMOVE_DONE`: eating, picking up, the web, hiding. Each can end the move, so a test asks for the order and not only for the effects.
+- [ ] The vampire is put back on its old square before `vamp_shift` and on the door after it, so that the line comes at the right place (monmove.c:1476). `postmov` takes both bits of `seenflgs`, seen and sensed (monmove.c:1757); only a seen monster gives the line (GR4-12).
+- [ ] The door (monmove.c:1519), in this order: a monster with the Key disarms the trap without a line; one without a body flows or oozes under; one that can unlock opens a locked door; one that can open opens a closed one; a doorbuster breaks it. A broken locked door is gone on `rn2(2)` = 0, else broken, and a closed one draws nothing (monmove.c:1598). Each case has a line for a monster seen, for a door seen without its monster, and for a hero who only hears it.
+- [ ] A door trap explodes: noise to distance 49, stun, `rnd(15)`, and a survivor learns the trap (monmove.c:54). The door is already changed when the monster dies.
+- [ ] Iron bars: eaten through, the move is `MMOVE_DONE`; squeezed through, a line that C gives through `Norep` (monmove.c:1634).
+- [ ] `mdig_tunnel` draws `rnd(12)` first, also when there is nothing to dig (dig.c:1418). Then a secret door becomes a door, a closed door is eaten (`rn2(3)`: "You feel an unexpected draft."), a secret corridor opens, a wall gives noise on `rn2(5)` = 0 and becomes room floor in a maze, corridor in a cavern, a doorway elsewhere; a tree gives fruit and rock gives a boulder (1) or a rock (2 to 4).
+- [ ] The meals (G3) keep C's numbers: only 2 ends the move. Read in G3's report why `meatobj` and `meatcorpse` never give 2, so that `postmov` goes on with a monster that died of its meal (mon.c:1634, mon.c:1712), and keep C's behavior. Nothing may panic there: test it.
+- [ ] The web (monmove.c:1270): the chance counts the walls around and every web of the level; `rn2(1000)`, then `d(4, 4)` turns until the next. Hiding draws `rn2(5)` only for a monster that is not hidden (monmove.c:1696).
+- [ ] `m_break_boulder`: the spell's cost `rn1(20, 10)` is not paid by a Rider (monmove.c:157); the boulder becomes rocks.
+- [ ] Not modelled, with their comment: gas clouds of a fog cloud, a hezrou and a steam vortex (M6; the two effect functions keep their place in the order), damage to a shop (M5c), Sokoban's rule for webs (M6), a swallowed hero carried along (M5b).
+- [ ] Tests: every `postmov` call of the `walk-doors*`, `walk-dig-*`, `walk-boulder` and `items-meat-*` traces; `a_fog_cloud_flows_under_a_closed_door`; `an_orc_opens_a_door_and_a_giant_breaks_it`; `a_locked_door_needs_a_key`; `a_trapped_door_explodes_under_a_monster`; `a_dwarf_leaves_a_doorway_in_a_wall`; `digging_draws_even_on_open_floor`; `a_spider_spins_fewer_webs_where_there_are_many`; `the_unseen_door_is_heard`.
+- [ ] No golden moves: nothing in play calls this before T2.
 
 ### Task T2: The turn (Opus, lane `turn`, after T1)
 
 **Ports** `dochug`, `dochugw`, `m_arrival`, `disturb`, `distfleeck`, `monflee`, `release_hero`, `bee_eat_jelly`, `gelcube_digests`, `mind_blast`, `leppie_stash`, `mon_yells`, `watch_on_duty`, `mon_regen`, `find_pmmonst`, `msg_mon_movement`, `mcalcdistress`, `m_calcdistress`, `movemon`, `movemon_singlemon`, `mcalcmove`, `minliquid`, `minliquid_core`, `m_respond`, `m_respond_shrieker`, `m_respond_medusa`, `unstuck`, `set_ustuck`, `split_mon`, `domove_swap_with_pet`.
 
-Also, of `do_attack`, the block for a safe monster (uhitm.c:462-509): one step in seven stops before the pet, and the pet flees. The lane owns `crates/nethacked-sim/src/actions/{movement,hero_step}.rs` in wave 2; `displace_pet` and `bump_peaceful` become one function. Tests: `one_step_in_seven_stops_before_the_pet`, `a_sleeping_pet_does_not_move`, `a_big_pet_does_not_fit_through`.
+Also, of `do_attack`, the block for a safe monster (uhitm.c:462-509).
 
-Deletes the old turn of `crates/nethacked-sim/src/monster_turn.rs` in the commit that switches to the new one. Measures 100 monsters over 100 turns before and after.
+**Files:** `crates/nethacked-sim/src/mturn/chug.rs` and the new `mturn/{round,flee,liquid,special,swap}.rs`; `crates/nethacked-sim/src/{monster_turn,moveloop,turns}.rs`; `crates/nethacked-sim/src/actions/{movement,hero_step}.rs`; `crates/nethacked-i18n/src/monster_lines/turn.rs`; tests in the new `crates/nethacked-sim/tests/{dochug_tests,round_tests,swap_tests}.rs`.
+
+- [ ] The round is C's `moveloop_core` (allmain.c:177): the monsters go while any of them has a move left and the hero has not; when nobody has, the new turn: `mcalcdistress`, then movement for every monster with `rn2(12)` each, then perhaps a new monster (which has no movement yet), the hero's movement, the tracks, the turn counter. Compare with the merged `after_hero_turns` and `hero_turn`, and give the report the list of what stood elsewhere.
+- [ ] `movemon` walks a snapshot, removes the dead at its end (mon.c:1326), and stops when the hero leaves the level. `movemon_singlemon` in C's order (mon.c:1214): the dead and those off the map, the effect of every turn, its movement, the liquid, armor to put on (a hostile only when farther than three squares from where it thinks the hero is), hiders (`restrap`), eels (`rn2(4)`), conflict, `dochugw`.
+- [ ] `mcalcmove` rounds the speed with `rn2(12)` only for the new turn (mon.c:1155); slow and fast have C's two formulas (mon.c:1138). It replaces every other speed of a monster in the engine.
+- [ ] `m_calcdistress` (mon.c:1183): liquid for those that never move, regeneration, the shape (D2's `decide_to_shapeshift`), blindness, paralysis and flight by one each.
+- [ ] `dochug` in C's order of draws (monmove.c:690): confusion `rn2(50)`, stun `rn2(10)`, flight by teleport `rn2(40)`, courage `rn2(25)`, `set_apparxy`, `distfleeck`, the weapon, the bee, the cube, the condition of a step, the step, `distfleeck` again, the attack, the curse `rn2(5)`. The condition of a step draws from left to right and stops at the first that holds (monmove.c:882): `rn2(3)`, `rn2(2)`, `rn2(4)`, `rn2(4)`.
+- [ ] `distfleeck` draws `rn2(5)` always and first (monmove.c:538); a scared monster flees `rnd(10)` turns, or `rnd(100)` in one of seven. A monster with no way out that is scared attacks (`MMOVE_NOMOVES`, monmove.c:920).
+- [ ] A monster that moved may still strike from afar when it was not near before (`nearby` of the second `distfleeck`). It wields a weapon only within distance 8 of where it thinks the hero is, and that costs the move (monmove.c:840).
+- [ ] `disturb` (monmove.c:328): its draws `rn2(10)`, `rn2(50)`, `rn2(7)` happen only when the earlier conditions hold. A sleeping monster wakes only in sight and within ten squares.
+- [ ] `monflee`: times add up to 127, a flight without end is not shortened, and "turns to flee" comes only for a monster that was not fleeing, is seen and has no disguise (monmove.c:466).
+- [ ] Liquid (mon.c:967): a gremlin divides (`rn2(3)`), an iron golem rusts (`rn2(5)`), lava burns, water drowns or the monster teleports away, an eel on land loses points. A death by the hero's doing is `xkilled`, else `mondied`.
+- [ ] Changing places (uhitm.c:462, hack.c:2099): one step in seven stops before the pet and the pet flees `rnd(6)`; a peaceful one is not made to flee; a frozen or sleeping one "doesn't seem to move!"; then the refusals in C's order: a pit with a boulder, the diagonal of a grid bug, a boulder under the hero, a narrow gap, a trap, a square it may not have. `displace_pet` and `bump_peaceful` become one function. A swap into a deadly place counts as the hero's kill, with `rn2(4)` for the guilt (hack.c:2213).
+- [ ] `dochugw` stops an occupation when a threat comes into view (monmove.c:226). It replaces the engine's own test for that where one exists.
+- [ ] The present attacks go through the stubs `mattacku` and `mattackm`; find out whether `monster_turn.rs` has an attack path of its own and name it in the report. Then the old turn of `monster_turn.rs` goes, in the commit that switches to the new one, with `Phase` and its distance field.
+- [ ] Not modelled, with their comment: `tactics` of the covetous, the undirected spells, `find_defensive`, `find_misc`, `find_offensive`, Medusa's gaze, lycanthropy (M5b); demons that ask for money, the watch, quest speeches, the vault guard, the sanctuary (M5c); the cloud of a vrock and of a fog cloud, buried zombies (M6); steeds (M7). `m_respond_medusa` calls a stub of `gazemu`.
+- [ ] Tests: every `dochug`, `distfleeck` and `mcalcmove` call of the `walk-*`, `sleep-*` and `flee-*` traces; `the_round_gives_moves_only_when_nobody_has_one`; `a_fast_monster_moves_twice_in_some_turns`; `a_sleeping_monster_behind_the_wall_sleeps_on`; `a_scared_monster_in_a_corner_attacks`; `a_fleeing_one_regains_its_courage`; `an_orc_draws_its_weapon_before_it_strikes`; `an_invisible_hero_is_struck_at_in_the_wrong_square`; `a_gremlin_divides_in_water`; `a_shrieker_shrieks_next_to_the_hero`; `one_step_in_seven_stops_before_the_pet`; `a_sleeping_pet_does_not_move`; `a_big_pet_does_not_fit_through`; `a_threat_in_view_stops_the_search`.
+- [ ] Measure 100 monsters over 100 turns before and after, in the report.
+- [ ] Goldens move: monsters walk, wait and strike as in C. Give each family's cause.
 
 ### Task D1: Death (Opus, lane `death`)
 
 **Ports** `mondead`, `m_detach`, `mondied`, `mongone`, `monkilled`, `xkilled`, `killed`, `corpse_chance`, `mon_leaving_level`, `relmon`, `dmonsfree`, `lifesaved_monster`, `mlifesaver`, `set_mon_min_mhpmax`, `undead_to_corpse`, `healmon`, `dead_species`, `relobj`, `mdrop_obj`, `mdrop_special_objs`, `thiefdead`.
 
-From the review of gate 0: the traits saved with a corpse lose `MON_DETACH` (mkobj.c:2192), with a test of a monster that died, was saved and came back (GR4-11).
+**Files:** `crates/nethacked-sim/src/mdeath/die.rs` and the new `mdeath/{xkilled,detach,drop,save}.rs`; today's deaths in `crates/nethacked-sim/src/`: `combat.rs` (`on_actor_killed`), `combat/kill_line.rs`, `end.rs` (`record_monster_death`), `progress.rs` (`award_kill_experience`), `mkobj/{species,corpstat}.rs` (`undead_to_corpse`, the corpse of a kill), `actions/wand/effects.rs` and `actions/wand_legacy.rs` (only the killing); the new `crates/nethacked-i18n/src/monster_lines/death.rs`; tests in the new `crates/nethacked-sim/tests/death_tests.rs`.
+
+- [ ] First list every place of the engine where a monster dies today, with what each does that C does elsewhere. All of them end in one of C's five doors: `xkilled` (the hero), `killed`, `mondied`, `monkilled` (a monster or a trap), `mongone` (it leaves). The list goes into the report.
+- [ ] `mondead` (mon.c:3088): life saving, a vampire that rises (D2's `vamprises`; a stub until D2), then the true species of a shapeshifter and a were creature, and only then the count of the dead. So a chameleon killed as a dog counts as a chameleon. A dead Kop may come back (`rnd(5)`, mon.c:3151).
+- [ ] The belongings fall after the monster is off the map and before the corpse (`m_detach`, mon.c:2741). The monster itself stays in `fmon()` with no points until `dmonsfree`.
+- [ ] `xkilled` in C's order (mon.c:3495): the line with "destroy" for what is not alive and "poor" for a pet; the pet remembers its killer; the death; the gift, `rn2(6)`, with no food and nothing big from a small one; the corpse, `corpse_chance`; then murder, luck (`rn2(2)` for a peaceful one), a unicorn, experience, alignment. "Maybe not..." comes only when an unseen monster was saved.
+- [ ] `corpse_chance` (mon.c:3189): a lich and Vlad crumble; a gas spore explodes; a big monster, a lizard, a golem and a Rider always leave one; else `rn2(tmp)` with 2, one more for a rare species and one more for a very small one.
+- [ ] A saved life (mon.c:2844): the lines, the amulet gone and known, a pet grows wary, at least ten maximum points. A species that is genocided dies again.
+- [ ] `undead_to_corpse` exists in `mkobj/species.rs`: one copy stays. `death-corpses` shows the corpse's species and its age.
+- [ ] The traits saved with a corpse lose `MON_DETACH` (mkobj.c:2192), with a test of a monster that died, was saved and came back (GR4-11).
+- [ ] `healmon` raises the maximum only with C's `overheal`. `mdrop_obj` gives its line only when asked and seen.
+- [ ] Not modelled, with their comment: statues of `monstone`, engulfed kills and their expulsion, exploding spores beyond the call (M5b); the guard, shopkeepers, priests, quest leaders (M5c); gas clouds and buried corpses (M6); artifacts' own rules and the steed (M7).
+- [ ] Tests: every `mondead` and `xkilled` call of the `death-*` traces; `the_pack_falls_before_the_corpse`; `a_dead_monster_stays_in_the_walk_until_the_round_ends`; `a_killed_chameleon_counts_as_a_chameleon`; `a_zombie_leaves_an_old_corpse_of_its_kind`; `an_amulet_saves_a_monster_once`; `a_killed_pet_costs_luck_and_alignment`; `killing_a_peaceful_human_is_murder`; `a_small_monster_leaves_no_big_gift`.
+- [ ] Goldens move: the draws of the gift and the corpse now stand in C's order. Say which did so before.
 
 ### Task D2: Growth and shape (Opus, lane `death`, after D1)
 
 **Ports** `grow_up`, `little_to_big`, `big_to_little`, `set_mon_data`, `newcham`, `select_newcham_form`, `decide_to_shapeshift`, `pickvampshape`, `pick_animal`, `mgender_from_permonst`, `accept_newcham_form`, `isspecmon`, `validspecmon`, `validvamp`, `valid_vampshiftform`, `pm_to_cham`, `rescham`, `restartcham`, `m_restartcham`, `restore_cham`, `normal_shape`, `mon_animal_list`, `vamprises`, `mon_break_armor`.
 
-From the review of gate 0: `grow_up` returns the species, or none when the monster died of it (makemon.c:2051, GR4-10).
+**Files:** `crates/nethacked-sim/src/mdeath/shape.rs` and the new `mdeath/{grow,form,vampire,burst}.rs`; `crates/nethacked-i18n/src/monster_lines/death.rs`; tests in the new `crates/nethacked-sim/tests/{growth_tests,shape_tests}.rs`.
+
+- [ ] `grow_up` (makemon.c:2059): after a kill `rnd(level of the victim + 1)` to the maximum, cut at the threshold, then `rn2` of that for the points, drawn only when it is more than 1; after a potion or a wraith `rnd(8)` for both. One level at a time, a limit of one and a half times the species' level, and a new species when the level allows it, with "grows up into" or "becomes".
+- [ ] It returns the species, or none when the monster died of it because the bigger species is genocided (makemon.c:2051, GR4-10). `mgear/meal.rs` calls it already.
+- [ ] `little_to_big` and `big_to_little` read the generated table of growth (`grownups[]`, X0), never a list.
+- [ ] `select_newcham_form` (mon.c:5157): the draws differ by shifter: a chameleon `rn2(3)` for an animal, a doppelganger `rn2(7)`, `rn2(3)`, `rn2(3)`, a sandestin `rn2(7)`; dragon armor decides for an ordinary one; else up to 50 draws over all species.
+- [ ] `newcham` (mon.c:5293): 20 tries; the new sex (`rn2(10)`, drawn also for a vampire that then keeps its own, mon.c:5269); the new points keep the share of the old; light, invisibility, hiding, then the armor that bursts, falls off or stays, and the weapon it can no longer hold. `false` when nothing changed.
+- [ ] `decide_to_shapeshift` (mon.c:4879): a shifter `rn2(6)`, then 3 to 12 turns of rest; a vampire by its points and only out of the hero's sight or far away.
+- [ ] `vamprises` (mon.c:2899): a vampire killed as a bat, a wolf or fog rises with at least ten points, and breaks the closed door it was under.
+- [ ] `mon_break_armor` (worn.c:1184): a big form bursts armor, cloak and shirt; a small one slips out of them; then gloves, shield, helmet and boots for hands, horns and feet. A mummy wrapping stays on where C lets it. The steed's part is M7.
+- [ ] Every writer of a monster's species goes through `set_mon_data`. Name the ones that do not in the report.
+- [ ] Not modelled, with their comment: an engulfer that changes shape around the hero, were creatures (M5b); the Rogue level (M6); long worms (M5b); the steed and the leash (M7).
+- [ ] Tests: every call of the `shape-*`, `death-growup`, `death-vampire` and `death-wraith` traces; `a_kitten_grows_into_a_housecat`; `a_pet_grows_one_level_at_a_time`; `a_genocided_adult_kills_the_young_one`; `a_chameleon_changes_and_keeps_its_share_of_points`; `a_vampire_rises_from_its_bat`; `armor_bursts_on_a_giant_and_falls_off_a_mouse`; `protection_from_shape_changers_shows_the_true_form`; and the two ignored tests of `mpickup_tests` that wait for this card.
+- [ ] Goldens may move where pets and shifters live long enough. Give the cause.
 
 ### Task P1: Pets: made, tamed, abused (Opus, lane `pets`)
 
 **Ports** `newedog`, `free_edog`, `initedog`, `makedog`, `pet_type`, `tamedog`, `wary_dog`, `abuse_dog`, `dogfood`, `growl_sound`, `growl`, `yelp`, `whimper`, `beg`, `maybe_gasp`, `same_race`.
 
-Also, of `domonnoise` (sounds.c), its head, its tail and the sounds of animals; speech is M5c. A familiar (the figurine and the spell) is M7.
+Also, of `domonnoise` (sounds.c:689), its head, its tail and the sounds of animals; speech is M5c. A familiar (the figurine and the spell) is M7.
+
+**Files:** `crates/nethacked-sim/src/pets/tame.rs` and the new `pets/{make,food,sounds,race}.rs`; the place that gives a new game its pet (named by lane `create` in its handoff); `crates/nethacked-sim/src/monsters.rs` (only tameness); the new `crates/nethacked-i18n/src/monster_lines/pets.rs`; tests in the new `crates/nethacked-sim/tests/tame_tests.rs`.
+
+- [ ] The pet of a new game (dog.c:222): the role's own, else the player's choice, else `rn2(2)`; `makemon` with no pack of its own, a saddle for the pony, the dog's name by role, `initedog`. Of the four roles with a name only the Barbarian is in the engine; the other names come with their roles (M7). "No pet" draws nothing. The choice comes in through A2; until then the engine keeps today's default.
+- [ ] `initedog` (dog.c:46): tameness 10 for a domestic animal and 5 for others, never less than it had; training is the hero's charisma; hunger in 1,000 turns at the earliest.
+- [ ] `dogfood` (dog.c:995) gives C's eight values in C's order (mextra.h:162), and a lower one is better. It draws through `obj_resists`, also for plain food, so each question about an item may cost a draw: no caller asks twice or stores the answer.
+- [ ] `tamedog` (dog.c:1143): half of a sleep is taken, it wakes, becomes peaceful whatever follows, and stops fleeing. A tame one catches its food and eats it, or grows tamer (`rnd(10)`, two more with a blessed scroll). Humans, demons, minions and the covetous refuse. Thrown food is put on the floor before it is eaten. The moon is X1's clock and not the day of the test.
+- [ ] Today's ways to tame (scroll, spell, thrown food, the role's pet) end in `tamedog`; list them in the report.
+- [ ] `abuse_dog`: one less, or half with aggravation or conflict; `rn2(mtame)` chooses between a yelp and a growl; a pet that is leaving the level is silent.
+- [ ] `wary_dog` (dog.c:1291): a pet killed by its master or abused more than twice comes back wild, `rn2(abuse + 1)` = 0 peaceful; any other draws `rn2(mtame + 1)`.
+- [ ] The sounds: a sleeping monster makes none; the hallucinated verbs draw from C's list. The verbs are C's words, and the Ukrainian ones have their own gender and form.
+- [ ] `same_race` asks X0's predicates and walks the table of growth for relatives (mondata.c:849).
+- [ ] Tests: every `tamedog` and `dogfood` call of the `pet-*` and `startup-pet-*` traces; `a_new_game_has_its_pet_beside_the_hero`; `the_barbarians_dog_is_idefix`; `the_knights_pony_has_its_saddle`; `a_thrown_treat_tames_a_dog`; `a_tame_dog_catches_its_treat`; `a_human_is_not_tamed_but_grows_peaceful`; `poison_is_not_food_unless_it_resists`; `a_beaten_pet_turns_wild`; `a_pet_its_master_killed_comes_back_hostile`.
+- [ ] Goldens may move: the first level's pet and its fields.
 
 ### Task P2: Pets: their turn (Opus, lane `pets`, after P1)
 
 **Ports** `dog_move`, `dog_goal`, `dog_invent`, `dog_eat`, `dog_hunger`, `dog_starve`, `droppables`, `dog_nutrition`, `can_reach_location`, `wantdoor`, `finish_meating`, `max_passive_dmg`, `mon_reflects`.
 
+`best_target` and `pet_ranged_attk` are P3's and have stubs until then.
+
+**Files:** `crates/nethacked-sim/src/pets/dogmove.rs` and the new `pets/{goal,pack,eat,hunger}.rs`; `crates/nethacked-i18n/src/monster_lines/pets.rs`; tests in the new `crates/nethacked-sim/tests/dogmove_tests.rs`.
+
+- [ ] The order of `dog_move` (dogmove.c:1004): hunger, what it carries and what lies here, the goal, the squares, the choice, the ranged attack, the step, the meal.
+- [ ] `dog_invent`: the drop draws `rn2(udist + 1)`, then `rn2(apport)` only if that was not 0, then `rn2(10)`; each drop makes it less eager. Picking up draws `rn2(20)`, `rn2(udist)`, `rn2(apport)` in the same way (dogmove.c:416).
+- [ ] `dog_goal` (dogmove.c:495): objects within five squares, in the order of the floor list of the level and not square by square, because `dogfood` and `rn2(8)` draw for each. Then the hero: closer, away, or -2 for "stay". Food in the hero's pack draws it nearer, and here `dogfood` draws again for each item until one fits. Out of sight it follows the tracks, then its last goal, then a door (`wantdoor`, S1's `view_from`).
+- [ ] `dog_eat`: one of a stack of food, all of anything else; the apport grows only from food the hero handled (`invlet`); tameness grows to 20; the meal takes its turns in `meating`. `m_consume_obj` (G3) gives the effects.
+- [ ] Hunger (dogmove.c:361): after 500 turns the maximum falls to a third and the line or the begging comes; after 750 it starves. Both numbers come from C's defines.
+- [ ] The choice (dogmove.c:1087): a fight with another monster stands inside the loop, by the levels and the share of points, with `rn2(10)` for a floating eye and a cube, and the other strikes back on `rn2(4)`. Then displacing, the trap the hero knows (`rn2(40)`), food under the paw, the cursed thing (`rn2(13 * uncursedcnt)`), its own track when it is more than five squares away, and the distance with its three draws (`rn2(++chcnt)`, `rn2(3)`, `rn2(12)`, dogmove.c:1255).
+- [ ] A step onto a cursed object says "steps reluctantly". The line names the top of the pile.
+- [ ] `max_passive_dmg` asks the resistances of the attacker for each of the defender's passive attacks. `mon_reflects` names what reflects.
+- [ ] `mattackm` is M5b's stub: the pet fights as far as today's code goes. Say in the report which calls of the traces stop there.
+- [ ] Not modelled, with their comment: the leash and the steed (M7), a guardian angel (M5c), the price of eaten goods (M5c), regions (M6).
+- [ ] Tests: every `dog_move` and `dog_goal` call of the `pet-*` traces; `a_dog_fetches_and_drops_near_its_master`; `a_hungry_dog_goes_for_food_before_its_master`; `a_dog_steps_reluctantly_on_a_cursed_thing`; `a_starving_pet_weakens_then_dies`; `a_full_kitten_eats_for_its_turns`; `a_pet_leaves_a_stronger_monster_alone`; `a_pet_does_not_touch_a_floating_eye_often`; `a_pet_in_the_next_room_comes_through_the_door`.
+- [ ] No golden moves before T2 is merged; F2 answers for the ones that move then.
+
 ### Task V1: Other levels and other places (Opus, lane `travel`)
 
 **Ports** `keepdogs`, `losedogs`, `mon_arrive`, `mon_leave`, `keep_mon_accessible`, `migrate_to_level`, `discard_migrations`, `mon_catchup_elapsed_time`, `set_mon_lastmove`, `update_mlstmv`, `m_into_limbo`, `migrate_mon`, `mnexto`, `maybe_mnexto`, `mnearto`, `ok_to_obliterate`, `deal_with_overcrowding`, `rloc`, `rloc_to`, `rloc_to_core`, `rloc_to_flag`, `rloc_pos_ok`, `tele_restrict`, `control_mon_tele`, `levl_follower`.
 
-From the review of gate 0: a steed that comes along stands first in `fmon()`, before the monsters of the level (dog.c:431, GR4-7), with a test down and up again. `MigratingMon` names its fields after C: `mux`, `muy` the level it goes to, `mtrack[2]` the one it left, `mtrack[1]` the square, `mtrack[0]` the code and flags (dog.c:917, GR4-15).
+**Files:** `crates/nethacked-sim/src/mtravel/teleport.rs` and the new `mtravel/{levels,arrive,elapsed}.rs`; `crates/nethacked-sim/src/mon_types.rs` (`MigratingMon` only); `crates/nethacked-sim/src/actions/stairs.rs` (what the hero takes along, and the arrival); `teleport_theft_attacker` in `crates/nethacked-sim/src/world.rs`; the new `crates/nethacked-i18n/src/monster_lines/travel.rs`; tests in the new `crates/nethacked-sim/tests/travel_tests.rs`.
+
+- [ ] Who comes along (dog.c:811): next to the hero, a pet or a stalker that does not flee (`levl_follower`), not helpless and not still waiting for the hero. One that eats or is trapped stays, with its line. A monster that leaves has `mx` 0 and the turn of its leaving.
+- [ ] `MigratingMon` names its fields after C: `mux`, `muy` the level it goes to, `mtrack[2]` the one it left, `mtrack[1]` the square, `mtrack[0]` the code and flags (dog.c:917, GR4-15). Saves need no compatibility.
+- [ ] `losedogs` in C's order (dog.c:303): those that wait for their own square, the companions, the other migrants, and those without room go back to wait for this level.
+- [ ] A companion arrives on the hero's own square when it is free and `rn2(10)`, `rn2(5)` or `rn2(2)` gives 0 (tame, peaceful, hostile), else beside (dog.c:475). `goto_level` decides afterwards who keeps the square.
+- [ ] A steed that comes along stands first in `fmon()`, before the monsters of the level (dog.c:431, GR4-7), with a test down and up again. Riding itself is M7.
+- [ ] A migrant that was away longer than a turn wanders up to eight squares from its mark: inside a room a random square of it, outside two draws (dog.c:582).
+- [ ] The time away (dog.c:635): blindness, sleep and flight end one turn short; a trap, confusion and stun each draw `rn2(turns + 1)`; tameness falls by one for 150 turns and at the end `rn2(wilder)` decides between wild and hostile; a starved pet is hostile; points return, one in 20 turns without regeneration. It runs for the monsters of a level the hero comes back to and for the migrants, and nowhere else is time away computed.
+- [ ] `rloc` (teleport.c:1849): 50 random squares with `rnd(79)` and `rn2(21)`, then all the free ones shuffled by `rn2`. Refused squares are C's `rloc_pos_ok`. `rloc_to_core` gives C's lines with "next to you", "close by", "closer to you", "farther away" and, when the wand did it, names the wand; it clears the track, aims again and ends a hold. The hero's work is interrupted through `dochugw` without a move.
+- [ ] `mnearto` can push another monster away, once. `mnexto` without room goes to `deal_with_overcrowding`, which sends the monster to wait.
+- [ ] `tele_restrict` keeps its line. `throw/unicorn.rs` and the thefts call `rloc`, and `teleport_theft_attacker` goes.
+- [ ] Not modelled, with their comment: the Wizard's stairs and tower, shopkeepers and their Kops, priests (M5c); the endgame (M8); the debug choice of a place, whose two functions keep C's `false`; the leash and the steed's own teleport (M7); long worms (M5b).
+- [ ] Tests: the `mon_arrive` calls of the `pet-*` traces; `the_pet_beside_the_hero_comes_along_and_the_far_one_stays`; `a_chasing_orc_follows_down_the_stairs`; `a_pet_at_its_meal_stays_behind`; `a_pet_left_for_a_hundred_turns_is_less_tame`; `a_pet_left_for_two_thousand_turns_is_hostile`; `what_a_monster_carries_goes_with_it`; `a_crowded_stair_sends_the_last_one_away`; `a_teleported_monster_forgets_its_track`.
+- [ ] Goldens move on the levels after the first. Give the cause.
 
 ### Task V2: Waking and hiding (Opus, lane `travel`, after V1)
 
 **Ports** `wakeup`, `wake_nearby`, `wake_nearto_core`, `wake_nearto`, `wake_msg`, `seemimic`, `hide_monst`, `restrap`, `hideunder`, `maybe_unhide_at`, `see_monster_closeup`, `see_nearby_monsters`, `setmangry`, `peacefuls_respond`, `notice_mon`, `notice_all_mons`, `aggravate`, `big_little_match`.
 
+**Files:** `crates/nethacked-sim/src/mtravel/wake.rs` and the new `mtravel/{hide,anger,notice}.rs`; the present anger of a struck monster in `crates/nethacked-sim/src/`: `peace.rs`, `uhitm.rs` and `throw/` (only those lines); every source of noise that wakes nobody today, listed in the report; `crates/nethacked-i18n/src/monster_lines/travel.rs`; tests in the new `crates/nethacked-sim/tests/wake_tests.rs`.
+
+- [ ] `wakeup` (mon.c:4332): the line, awake, a disguise dropped (not one that looks like a monster), the meal ended, and only after an attack the growl of one that slept and `setmangry`.
+- [ ] Noise (mon.c:4373): within the distance, 0 for the whole level; paralysis is not sleep and stays; a pet hears its master's call, and not while monsters move.
+- [ ] `setmangry` (mon.c:4265): striking from an Elbereth costs five of alignment, or `rnd(5)` when it is low, and the engraving goes. A tame one is not angered. A peaceful one turns hostile with its line, or a growl when it has no speech, and the others who see it respond.
+- [ ] `peacefuls_respond` (mon.c:4164) draws in C's order: a gasp `rn2(5)`, flight by `rn2(10)` against its level with `rn2(50)` turns, else anger; animals of one family `rn2(3)`, `rn2(4)`, `rn2(6)`, `rn2(25)`. `big_little_match` walks the table of growth.
+- [ ] `restrap` draws `rn2(3)` only when the monster is out of sight and has no disguise (mon.c:4667). A mimic must be awake; `set_mimic_sym` (C2) chooses its look. The others hide only on room floor.
+- [ ] `hideunder` (mon.c:4727): not while it holds the hero, is trapped, or stands on a trap that is no pit; an eel in water, a snake under an object that can hide it, a pet not under a cursed one; "You see" comes when a seen monster hides.
+- [ ] `seemimic` opens the view when the disguise was a door or a boulder (S1's `does_block`).
+- [ ] `aggravate` wakes the level and frees the frozen with `rn2(5)`; T2's shrieker calls it (mon.c:4104); its other callers (a potion, a spell, prayer) are named in the report if the engine has them. `hide_monst` runs for each monster of a level the hero comes back to, with its square taken out of the hero's sight for that call, and a mimic tries twice (mon.c:4806).
+- [ ] The notices of `notice_mon` depend on an option that is off by default (`a11y.mon_notices`). The two functions stand behind it; the option itself is M8.
+- [ ] Not modelled, with their comment: priests and shopkeepers that pursue, guards and the watch, the quest guardians (M5c); buried zombies (M6); the camera (M7); the hero who hides (M7).
+- [ ] Tests: the traces `sleep-noise`, `sleep-room`, `walk-hider` and those of O6 for hiders and sleepers; `a_struck_sleeper_wakes_and_growls`; `noise_wakes_the_near_and_not_the_far`; `paralysis_is_not_sleep`; `striking_from_elbereth_costs_alignment_and_the_engraving`; `a_peaceful_gnome_flees_when_its_friend_is_struck`; `a_snake_hides_under_a_rock_and_is_found_when_it_is_taken`; `a_mimic_takes_its_shape_again_unseen`; `a_found_door_mimic_no_longer_blocks_the_view`.
+- [ ] Goldens may move: sleepers wake by noise. Give the cause.
+
 ### Task F2: Gate 2 fixtures and cross-lane tests (Sonnet, main checkout)
 
 Every `walk-*`, `sleep-*`, `flee-*`, `items-*`, `shape-*`, `death-*` and `pet-*` trace replays by turns. The stubs left are those of M5b and M6.
+
+## Later waves
+
+Only the function lists are fixed here. The full cards are written at the gate before them.
 
 ### Task P3: Whom a pet attacks, and monsters against monsters (Opus, lane `turn`)
 
