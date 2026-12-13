@@ -311,13 +311,12 @@ fn load(w: &SimulationWorld) -> SimulationWorld {
     )
     .unwrap()
 }
+/// The monsters in the order of their births (the arena fills old gaps first).
 fn actors(w: &SimulationWorld) -> Vec<(ActorId, nethacked_arena::ActorRecord)> {
-    w.arena
-        .actors
-        .iter()
-        .filter(|(id, _)| *id != w.player_id)
-        .map(|(id, a)| (id, a.clone()))
-        .collect()
+    let others = w.arena.actors.iter().filter(|(id, _)| *id != w.player_id);
+    let mut others: Vec<_> = others.map(|(id, a)| (id, a.clone())).collect();
+    others.sort_by_key(|(_, a)| a.mon.birth);
+    others
 }
 // Independent perimeter construction; source y-major ring order, no production rings/goodpos calls.
 fn shuffled(rng: &mut ChaCha8Rng, max: i32) -> Vec<Coord> {

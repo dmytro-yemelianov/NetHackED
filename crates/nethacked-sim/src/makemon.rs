@@ -27,7 +27,7 @@ mod belongings;
 mod births;
 mod choice;
 mod company;
-pub(crate) mod first_level;
+mod first_level;
 mod hp;
 mod mimic;
 mod nature;

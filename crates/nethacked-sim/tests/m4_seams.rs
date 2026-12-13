@@ -138,10 +138,14 @@ fn state_round_trips_through_save() {
     assert_eq!(back.ident, 17);
     assert_eq!(back.oc_uname(K::SCR_IDENTIFY), Some("papers"));
     assert_eq!(back.oc_descr(K::POT_SLEEPING), item_descr(K::POT_WATER));
-    // C newgame: svc.context.ident = 2, the first kit object's number
+    // C newgame: svc.context.ident = 2, the number of the first monster of
+    // the level, or of the first thing of the kit
     let first = world();
     let pack = first.arena.items_carried_by(first.player_id);
     let ids = pack.iter().map(|id| first.arena.items[*id].obj.o_id);
+    let others = first.arena.actors.iter();
+    let others = others.filter(|(id, _)| *id != first.player_id);
+    let ids = ids.chain(others.map(|(_, a)| a.mon.m_id));
     assert_eq!(ids.min(), Some(2));
 }
 

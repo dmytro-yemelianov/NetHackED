@@ -187,9 +187,8 @@ fn a_new_game_by_default_has_no_pet() {
     let sim = world();
     let json = sim.to_save_json().unwrap();
     assert!(!json.contains("pettype"));
-    assert!(!json.contains("\"births\""));
-    assert!(!json.contains("\"extinct\""));
     assert!(!json.contains("startingpet_mid"));
+    assert!(sim.arena.actors.values().all(|a| !a.is_tame));
 }
 
 #[test]

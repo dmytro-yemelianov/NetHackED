@@ -8,7 +8,6 @@ use nethacked_core::{adjalign, alignlim, calculate_malign, peace_minded, PeaceMi
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::{race_hostile, race_peaceful, MonsterSound, MonsterSpeciesId, RaceId};
 use nethacked_types::{Alignment, Coord};
-use rand::Rng;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -53,12 +52,6 @@ pub(crate) fn peace_input(
         hero_has_amulet,
         is_minion: arch.has_flag("minion"),
     }
-}
-
-/// C `peace_minded` with the C `rn2` draws taken from `rng`
-/// (`rn2(n)` = `random_range(0..n)`).
-pub(crate) fn roll_peace_minded(input: &PeaceMindedInput, rng: &mut impl Rng) -> bool {
-    peace_minded(input, |n| rng.random_range(0..n))
 }
 
 /// Whether the monster is a temple priest (C `ispriest`): the sim creates the

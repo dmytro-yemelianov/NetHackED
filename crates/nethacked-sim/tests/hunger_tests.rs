@@ -210,8 +210,14 @@ fn starving_while_fainted_ends_starved_not_fainted() {
 /// `-(100 + 10 * Con)` (her faint roll passed) is Fainting.
 #[test]
 fn a_live_hero_below_the_starvation_line_is_fainting() {
+    let lived = (0..100).any(|seed| turns_below_the_line(seed) > 0);
+    assert!(lived, "she never lived below the line unfainted");
+}
+
+/// How many turns a starving hero is on her feet below C's line.
+fn turns_below_the_line(seed: u64) -> usize {
     let mut w = alone(3, RoleId::Valkyrie);
-    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(4);
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed);
     w.moveloop.debug_hunger = false;
     w.progress.attr_base = [68, 7, 9, 14, 18, 10];
     w.player_nutrition = -262;
@@ -224,7 +230,7 @@ fn a_live_hero_below_the_starvation_line_is_fainting() {
         assert_ne!(w.hunger_state(), HungerState::Starved);
         below += usize::from(w.player_nutrition < -280 && !w.fainted());
     }
-    assert!(below > 0, "she never lived below the line unfainted");
+    below
 }
 
 /// C newuhs: becoming Weak takes a point of Str (`ATEMP(A_STR) = -1`); a

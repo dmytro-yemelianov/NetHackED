@@ -172,6 +172,7 @@ fn rise(set: impl Fn(&mut SimulationWorld), draw: u64) -> (SimulationWorld, Vec<
     w.arena.actors[w.player_id].hp = 16;
     w.arena.actors[w.player_id].max_hp = 16;
     set(&mut w);
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(1); // she regains no hit point
     w.attach_raw(vec![draw]);
     let (said, known) = drink(&mut w, K::POT_LEVITATION, Buc::Cursed);
     (w, said, known)

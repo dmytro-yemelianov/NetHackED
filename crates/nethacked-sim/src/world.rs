@@ -480,11 +480,6 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        // Shopkeeper and goods in a shop, a goblin in a normal room
-        let unpaid_items = crate::makemon::first_level::fill_first_level(
-            &ruleset, &level, &mut arena, &mut rng, &config, init_align,
-        );
-
         spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
@@ -500,7 +495,7 @@ impl SimulationWorld {
             worn: Default::default(),
             scheduler: SchedulerState::new(12, 0),
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
-            unpaid_items,
+            unpaid_items: Vec::new(),
             billing: BillingState::default(),
             player_gold: 0,
             player_nutrition,
@@ -559,6 +554,7 @@ impl SimulationWorld {
             replay: Default::default(),
         };
         sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        sim.fill_first_level();
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();

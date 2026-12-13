@@ -78,7 +78,7 @@ fn test_movement_into_wall_logs_bump() {
 
 #[test]
 fn test_door_open_close_kick_lifecycle() {
-    let mut sim = SimulationWorld::new_with_seed(123);
+    let mut sim = SimulationWorld::new_with_seed(1);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let door_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
 
@@ -435,7 +435,7 @@ fn test_descend_and_ascend_stairs() {
 
 #[test]
 fn test_container_put_and_take() {
-    let mut sim = SimulationWorld::new_with_seed(105);
+    let mut sim = SimulationWorld::new_with_seed(1);
     let sack = sim.arena.spawn_item(create_item_record(
         ItemKindId::SACK,
         ItemLocation::CarriedBy(sim.player_id),
@@ -1051,7 +1051,7 @@ fn test_multi_floor_persistence_with_items_and_amulet() {
 
 #[test]
 fn test_nutrition_decay_and_eating() {
-    let mut sim = SimulationWorld::new_with_seed(888);
+    let mut sim = SimulationWorld::new_with_seed(1);
     assert_eq!(sim.player_nutrition, 900);
 
     for _ in 0..10 {
@@ -4831,6 +4831,9 @@ fn valkyrie_first_swing_hits(ac: i32, seeds: u64) -> u64 {
                 ..CharacterConfig::default()
             },
         );
+        // a monster of the first level may stand next to her
+        let hero = sim.player_id;
+        sim.arena.actors.retain(|id, _| id == hero);
         let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
         let mc = Coord::new(p.x + 1, p.y).unwrap();
         let mon = ActorRecord {
