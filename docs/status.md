@@ -10,14 +10,14 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 |---|---|---|---|---|---|
 | P | orchestrator |  | done |  | spec 8c48fd44, plan df60a085; review of the plan: 56 findings in four areas, 54 confirmed and worked in |
 | T23–T25 | tools | Sonnet | done | 23994964 | `check-lane.sh`, the tools follow the milestone, `web-smoke.sh` |
-| X0 → X1 → X2 | sim | Sonnet | running |  | batch Seams |
-| O5 | oracle | Sonnet | running |  | batch Oracle |
-| X3 | oracle | Sonnet | todo |  | batch Loader; after O5 and X1 |
+| X0 → X1 → X2 | sim | Sonnet | done | 8545b214 | batch Seams |
+| O5 | oracle | Sonnet | done | 0d3d2a9f | batch Oracle |
+| X3 | oracle | Sonnet | running | 0d3d2a9f | batch Loader; a fix for the hero's properties is on its way |
 | Gate 0 |  |  | todo |  |  |
-| S1 → N1 | sight | Opus | todo |  | batch Sight, 1,876 C lines |
-| W1 → W2 | walk | Opus | todo |  | batch Walk, 2,091 |
-| C1 → C2 → C3 | create | Opus | todo |  | batch Create, 2,172 |
-| G1 → G2 → G3 | gear | Opus | todo |  | batch Gear, 1,715 |
+| S1 → N1 | sight | Opus | running |  | batch Sight, 1,876 C lines |
+| W1 → W2 | walk | Opus | running |  | batch Walk, 2,091 |
+| C1 → C2 → C3 | create | Opus | running |  | batch Create, 2,172 |
+| G1 → G2 → G3 | gear | Opus | running |  | batch Gear, 1,715 |
 | F1 | main | Sonnet | todo |  | at gate 1 |
 | Gate 1 |  |  | todo |  | then the cards of wave 2 in full |
 | T1 → T2 | turn | Opus | todo |  | batch Turn, 1,877 |
