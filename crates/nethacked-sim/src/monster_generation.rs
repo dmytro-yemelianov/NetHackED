@@ -17,7 +17,7 @@ impl SimulationWorld {
             BranchId::Gehennom | BranchId::VladsTower | BranchId::WizardsTower
         );
         if self.rn2(if deep { 50 } else { 70 }) == 0 {
-            self.makemon(None, None, MmFlags::NOGRP, events);
+            self.makemon(None, None, MmFlags::NONE, events);
         }
     }
 }
