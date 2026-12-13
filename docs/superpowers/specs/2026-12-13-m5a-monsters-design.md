@@ -32,13 +32,14 @@ whole functions in the C source:
 
 | Part | Roadmap said | Counted |
 |---|---:|---:|
-| M5a, 19 cards (the functions are in the plan) | 7,834 | 14,904 |
+| M5a, 20 cards (the functions are in the plan) | 7,834 | 16,239 |
 | M5b: `mhitu.c`, `mhitm.c`, `mcastu.c`, `mthrowu.c`, `muse.c`, `wizard.c`, `minion.c`, `steal.c`, `were.c` (11,260) and the 48 damage functions of `uhitm.c` (3,654) | 5,242 | 14,914 |
 | M5c: `shk.c`, `shknam.c`, `vault.c`, `priest.c` | 4,794 | 7,874 |
 
 M4 is 11,580 lines by the same count and M3 was 11,164. The M5b and M5c figures
 are whole files, so they include a few functions that M5a ports (`relobj`,
-`mpickobj`, `mdisplacem`, `fightm`, `aggravate`). M5a is a third larger than M4.
+`mpickobj`, `mdisplacem`, `fightm`, `aggravate`, the line-up tests of `mthrowu.c`, and from `muse.c` the
+three random items of creation and `searches_for_item`). M5a is two fifths larger than M4.
 It stays one release: its parts need each other, and a game with C's movement
 but the old creation would be released for nobody.
 
@@ -85,7 +86,7 @@ but the old creation would be released for nobody.
 
 The owner may overrule any of them.
 
-1. **C's sight goes into M5a** (1,152 lines of `vision.c` and `light.c`). No milestone had it. Without it no monster trace replays, and the hero keeps seeing eight squares in a lit hall.
+1. **C's sight goes into M5a** (1,194 lines of `vision.c` and `light.c`). No milestone had it. Without it no monster trace replays, and the hero keeps seeing eight squares in a lit hall.
 2. **Leashes and whistles go to M7** (312 lines of `apply.c`), with the other tools. The clusters already put `use_leash` there. The comments that say "leashes, M5" are re-labelled.
 3. **Traps do not act on monsters until M6.** `mintrap` (trap.c:3733) leads into every trap effect, and the traps are M6. M5a ports what a monster knows of traps and how it avoids them, with the draws.
 4. **Long worms' tails are M5b** (`worm.c`), next to `cutworm`. In M5a a long worm moves as its head.
@@ -156,7 +157,7 @@ The owner may overrule any of them.
 
 ### Part 2. Sight and names (lane `sight`)
 
-- **S1** ports `vision_recalc` (vision.c:512), `view_from`, `clear_path` and the light sources. The hero's `cansee` and `couldsee` come from it, `m_cansee` is `clear_path`, and `canseemon` and `sensemon` take invisible, hidden and disguised monsters into account. `compute_perception` keeps its signature and reads the new result.
+- **S1** ports `vision_recalc` (vision.c:512), `view_from`, `clear_path` and the light sources. The hero's `cansee` and `couldsee` come from it, `m_cansee` is `clear_path`, and `canseemon` takes invisible and hidden monsters and infravision into account. As in C it does not look at a disguise: a disguised mimic in sight is seen. `compute_perception` keeps its signature and reads the new result.
 - **N1** ports `x_monnam` (do_name.c:827) and its family, `christen_monst`, `do_mgivenname` and the pronouns. The sim builds one view of a monster, and `nethacked-i18n` renders it, as M4 did for objects. The old `monnam` helpers and the places that build a monster's name by hand become calls of it.
 
 ### Part 3. Movement (lane `walk`, then `turn`)
@@ -168,7 +169,7 @@ The owner may overrule any of them.
 
 ### Part 4. Creation (lane `create`)
 
-- **C1** `makemon`, company, hit points, births, the random place. The first level and the other callers go through it. The goblin of each inner room becomes C's one room in three.
+- **C1** `makemon`, company, hit points, births, the random place. The first level and the other callers go through it. The goblin of each inner room becomes C's one chance in three for every ordinary room, the arrival room and the last one included.
 - **C2** the choice: `rndmonst_adj` with births and order, `mkclass`, disguises, clones.
 - **C3** weapons and belongings: `m_initweap` (makemon.c:161), `m_initinv` (makemon.c:589).
 
@@ -192,6 +193,8 @@ A monster's belongings are arena items at `ItemLocation::CarriedBy(actor)`, as t
 - **P3** whom a pet attacks, monsters that fight each other under conflict, and monsters that push past others (`fightm`, `mdisplacem`).
 - **V1** other levels: `keepdogs` (dog.c:789), `losedogs`, `mon_arrive`, and moving a monster to a random or near place (`rloc`, `mnexto`).
 - **V2** waking and hiding: `wakeup` (mon.c:4333), noises, mimics, hiding under objects, peaceful witnesses.
+- **V3** what the hero finds: walking into a mimic or an unseen monster, the mark it leaves on the map, searching (`attack_checks`, `map_invisible`, `mfind0`).
+- Swapping places with the pet is C's too (`domove_swap_with_pet`, hack.c:2098, in T2): one step in seven stops before it, and it does not fit everywhere.
 
 ### Part 8. Commands and frontends
 
@@ -202,7 +205,7 @@ A monster's belongings are arena items at `ItemLocation::CarriedBy(actor)`, as t
 
 ### Part 9. Oracle (lane `oracle`, Sonnet)
 
-The kit gains four things: a `level` block (map, light, doors, floor objects), a `mon` line for each monster at the start and each turn, a scenario key for the pet, and a record of single calls.
+The kit gains four things: the state at the start and what changes in it (a `level` block with map, light, doors, engravings, rooms and floor objects, one line for each monster, one for the hero, the births), the same before each command of the hero, a scenario key for the pet, and a record of single calls with their arguments.
 
 A call record holds the state before and after one call of a C function, with its draws between. So a function ported in wave 1 is compared with C at once, not only when the new turn calls it after wave 2.
 
@@ -220,7 +223,7 @@ A call record holds the state before and after one call of a C function, with it
 | `shape-*` | a chameleon and a vampire for 200 turns | D2 |
 | `death-*` | kills with belongings, life saving, growing up | D1, D2 |
 | `pet-*` | a dog for 300 turns with food, objects and enemies; stairs; starvation; abuse | P1, P2, P3, V1 |
-| `names-monsters` | `x_monnam`'s forms, seen and unseen, named, saddled, tame | N1 |
+| `names` (a table) | `x_monnam`'s forms and C's wrappers, seen and unseen, named, saddled, tame | N1 |
 
 A replay compares messages, draws and every `mon` line. The first difference names its turn and monster.
 
@@ -229,11 +232,11 @@ A replay compares messages, draws and every `mon` line. The first difference nam
 | Wave | Opus (C lines) | Sonnet |
 |---|---|---|
 | 0 | | X0 extraction → X1 state and seams → X2 order of the walks; O5 oracle; X3 the loader of traces |
-| 1 | Sight: S1, N1 (1,834) · Walk: W1, W2 (1,702) · Create: C1, C2, C3 (2,027) · Gear: G1, G2, G3 (1,715) | F1 fixtures at gate 1 |
-| 2 | Turn: T1, T2 (1,665) · Death: D1, D2 (1,867) · Pets: P1, P2 (1,913) · Travel: V1, V2 (1,716) | F2 fixtures at gate 2 |
-| 3 | Fight and commands: P3 (465), naming a monster | wiring, terminal, page, cleanup of marks |
+| 1 | Sight: S1, N1 (1,876) · Walk: W1, W2 (2,091) · Create: C1, C2, C3 (2,172) · Gear: G1, G2, G3 (1,715) | F1 fixtures at gate 1 |
+| 2 | Turn: T1, T2 (1,877) · Death: D1, D2 (2,007) · Pets: P1, P2 (1,972) · Travel: V1, V2 (1,753) | F2 fixtures at gate 2 |
+| 3 | Fight and commands: P3, V3 (776), naming a monster | wiring, terminal, page, cleanup of marks |
 
-The wave totals are 7,278, 7,161 and 465. No batch is over 2,030 lines: in M3 a batch of 4,300 took four times as long as one of 2,000.
+The wave totals are 7,854, 7,609 and 776. No batch is over 2,200 lines: in M3 a batch of 4,300 took four times as long as one of 2,000.
 
 Where a lane calls another lane's function in the same wave, X1 leaves a stub with a fixed signature, and the test of the pair is written at the gate.
 
@@ -249,7 +252,8 @@ Where a lane calls another lane's function in the same wave, X1 leaves a stub wi
 | monsters-combat 26 "Lifesaving, vampire shifting, stoning" | 🟡: `monstone` is M5b |
 | monsters-combat 33 "digging, tunneling, ..." | 🟡: the water and lava levels are M6 |
 | monsters-combat 79 "Taming by thrown food or scroll" | 🟡: the scroll and the spell are M7 |
-| flow-ui "Main turn loop", "Name a monster / pet", "Starting pet" | ✅ |
+| flow-ui "Name a monster / pet", "Starting pet" | ✅ |
+| flow-ui "Main turn loop" | 🟡: the monsters' side is C's; the sounds of a level come with its rooms (M5c, M6), lycanthropy is M5b, polymorph M7 |
 | hero "Starting pet" | ✅ |
 | objects-dungeon "Vision / line of sight" | ✅ |
 | objects-dungeon "Light sources" | 🟡: burning objects on the floor are M7 |

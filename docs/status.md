@@ -8,25 +8,25 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 
 | Task | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
-| P | orchestrator |  | running |  | spec 8c48fd44, plan df60a085; plan review running |
-| T23–T25 | tools | Sonnet | running |  | `check-lane.sh`, the tools follow the milestone, `web-smoke.sh` |
-| X0 → X1 → X2 | sim | Sonnet | todo |  | batch Seams; after Prep |
-| O5 | oracle | Sonnet | todo |  | batch Oracle; after Prep |
+| P | orchestrator |  | done |  | spec 8c48fd44, plan df60a085; review of the plan: 56 findings in four areas, 54 confirmed and worked in |
+| T23–T25 | tools | Sonnet | done | 23994964 | `check-lane.sh`, the tools follow the milestone, `web-smoke.sh` |
+| X0 → X1 → X2 | sim | Sonnet | running |  | batch Seams |
+| O5 | oracle | Sonnet | running |  | batch Oracle |
 | X3 | oracle | Sonnet | todo |  | batch Loader; after O5 and X1 |
 | Gate 0 |  |  | todo |  |  |
-| S1 → N1 | sight | Opus | todo |  | batch Sight, 1,834 C lines |
-| W1 → W2 | walk | Opus | todo |  | batch Walk, 1,702 |
-| C1 → C2 → C3 | create | Opus | todo |  | batch Create, 2,027 |
+| S1 → N1 | sight | Opus | todo |  | batch Sight, 1,876 C lines |
+| W1 → W2 | walk | Opus | todo |  | batch Walk, 2,091 |
+| C1 → C2 → C3 | create | Opus | todo |  | batch Create, 2,172 |
 | G1 → G2 → G3 | gear | Opus | todo |  | batch Gear, 1,715 |
 | F1 | main | Sonnet | todo |  | at gate 1 |
 | Gate 1 |  |  | todo |  | then the cards of wave 2 in full |
-| T1 → T2 | turn | Opus | todo |  | batch Turn, 1,665 |
-| D1 → D2 | death | Opus | todo |  | batch Death, 1,867 |
-| P1 → P2 | pets | Opus | todo |  | batch Pets, 1,913 |
-| V1 → V2 | travel | Opus | todo |  | batch Travel, 1,716 |
+| T1 → T2 | turn | Opus | todo |  | batch Turn, 1,877 |
+| D1 → D2 | death | Opus | todo |  | batch Death, 2,007 |
+| P1 → P2 | pets | Opus | todo |  | batch Pets, 1,972 |
+| V1 → V2 | travel | Opus | todo |  | batch Travel, 1,753 |
 | F2 | main | Sonnet | todo |  | at gate 2 |
 | Gate 2 |  |  | todo |  |  |
-| P3 → A1 | turn | Opus | todo |  | batch Fight, 465 |
+| P3 → V3 → A1 | turn | Opus | todo |  | batch Fight, 776 |
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
 | Z1 | sim | Sonnet | todo |  |  |
