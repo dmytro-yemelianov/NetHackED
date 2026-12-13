@@ -44,5 +44,4 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- A look at the doubtful Ukrainian words of M4 (17 in the report of Y1, more in the one of Task R). Nothing waits for it.
 - The six calls of the [design](superpowers/specs/2026-12-13-m5a-monsters-design.md#calls-made-in-this-design) stand until the owner overrules one.
