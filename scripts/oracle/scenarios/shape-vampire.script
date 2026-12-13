@@ -1,0 +1,11 @@
+; shape-vampire: 200 turns of waiting (`m` `s`); the vampire takes the shapes of a fog cloud and a bat
+@turns
+@calls newcham
+@cap 4000
+@timeout 120
+setup
+probe
+log on
+repeat 200 keys ms
+log off
+probe

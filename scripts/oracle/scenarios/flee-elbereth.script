@@ -1,0 +1,15 @@
+; flee-elbereth: the hero engraves Elbereth with her fingers (`E` `-`), then
+; waits 20 turns (`s`); onscary on an engraving, the erosion of it
+@turns
+@calls onscary m_move mfndpos
+@cap 1000
+@timeout 60
+setup
+probe
+log on
+key E
+yn -
+line Elbereth
+repeat 20 keys ms
+log off
+probe

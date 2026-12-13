@@ -1,0 +1,10 @@
+; death-lifesaving: six blows (`F` `l`) at an orc wearing life saving
+@turns
+@calls m_dowear
+@cap 1000
+setup
+probe
+log on
+repeat 6 keys Fl
+log off
+probe
