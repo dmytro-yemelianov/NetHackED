@@ -114,7 +114,7 @@ F1 runs at gate 1 and F2 at gate 2 (Sonnet, main checkout). Cw runs at every gat
 ## Run protocol (orchestrator)
 
 As in the [M4 plan](2026-12-11-m4-identification.md) (*Tick*, *Cross-lane edge*, *Dispatch*, *Strings*, *Failure*, *Gate*, *Gate review*, *Plan edits*, *Restart*), with these values and changes:
-- Branch `feat/m5`, tags `m5-gate-<n>`, reports in `~/.cache/nethacked-m5/reports/`, trailers in `~/.cache/nethacked-m5/trailers.txt`.
+- Branch `feat/m5`, tags `m5-gate-<n>`, reports in `~/.cache/nethacked-m5a/reports/`, trailers in `~/.cache/nethacked-m5a/trailers.txt`.
 - Briefs: `python3 scripts/plan/brief.py --plan docs/superpowers/plans/2026-12-13-m5a-monsters.md --card <ids> --lane <lane> --model <model>`, used verbatim. X1's handoff (every stub with its file and signature) goes into each brief of wave 1.
 - Before the merges of a gate: `python3 scripts/plan/lane_collisions.py m5-gate-<n-1> lane/<a> lane/<b> ...`.
 - Merge: `bash scripts/plan/merge-lane.sh <lane> "<what>" <trailers file>`.
