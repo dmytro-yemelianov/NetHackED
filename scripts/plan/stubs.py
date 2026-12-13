@@ -9,7 +9,9 @@ the code a stub's body starts with `self.entered_stub("<name>")`.
 
 Prints one line per function: the card, `stub`, `done`, `unmarked` or `MISSING`, the name, the file, the
 signature. `unmarked` is a function of the i18n crate: it has no world to report to, so look for yourself.
-Exit code 1 if a function of the table is nowhere, or if a card named with --gone still has a stub.
+A stub in the code that the table does not name is listed as `UNLISTED`: no card would be asked for it.
+Exit code 1 if a function of the table is nowhere, if a stub is not listed, or if a card named with --gone
+still has a stub.
 """
 import argparse
 import re
@@ -69,6 +71,13 @@ def check(plan, root, cards=(), gone=()):
         bad += state == "MISSING" or (state == "stub" and card in gone)
         at = (stubs or [d for d in defs if d not in marked] or defs or [(False, "", "")])[0]
         rows.append((card, state, name, at[1], at[2]))
+    if rows:  # a plan without a table says so itself
+        named = {name for _, name in table(plan)}
+        for rel, text in src.items():
+            for name in re.findall(r'self\.entered_stub\(\s*"(\w+)"', text):
+                if name not in named:
+                    rows.append(("?", "UNLISTED", name, rel, ""))
+                    bad += 1
     return rows, bad
 
 

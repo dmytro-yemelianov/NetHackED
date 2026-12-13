@@ -83,10 +83,13 @@ const INTS: [(&str, Get, Set); 49] = [
     (
         "female",
         |a| (a.sex == Some(ActorSex::Female)) as i64,
+        // C make_corpse: not female is male, unless the species is neuter
         |a, v| {
-            if v != 0 {
-                a.sex = Some(ActorSex::Female)
-            }
+            a.sex = Some(if v != 0 {
+                ActorSex::Female
+            } else {
+                ActorSex::Male
+            })
         },
     ),
     (
