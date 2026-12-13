@@ -122,7 +122,7 @@ impl Loader {
         match line.words.first().map(String::as_str) {
             Some("begin") => self.level_begin(line),
             Some("row") => self.level_row(n(1) as usize, line),
-            Some("room") => self.skip("level", "room (the rooms are not held)"),
+            Some("room") => self.level_room(line),
             Some("stair") => self.level_stair(line),
             other => panic!("unknown level line {other:?}"),
         }
@@ -149,12 +149,21 @@ impl Loader {
         self.world.level = level;
         self.world.depth = int(&line.fields, "depth") as usize;
         (self.sq, self.mons, self.rows) = Default::default();
+        self.off.clear();
+        self.world.migrating.clear();
         (self.fresh, self.block) = (Vec::new(), true);
+        assert_eq!(
+            (int(&line.fields, "cols"), int(&line.fields, "rows")),
+            (COLNO as i64, ROWNO as i64),
+            "the engine's level is {COLNO} by {ROWNO}"
+        );
+        // `nroom` is the count of the `room` lines. The rest has no place in the engine:
+        // ledger: save keys (M6); special: which special level (C1 C3 N1 must add it,
+        // do_name.c:988, makemon.c:168); flags: shortsighted (W2 m_move monmove.c:1936),
+        // rndmongen (C1 makemon.c:1168), temperature (C1 makemon.c:1641); has_temple is
+        // the rooms; dnum, dlevel: as the hero's (M6).
         for k in [
             "ledger",
-            "cols",
-            "rows",
-            "nroom",
             "flags (but noteleport)",
             "special",
             "dnum",
@@ -175,6 +184,9 @@ impl Loader {
                 plane(text, 2).unwrap_or_else(|e| panic!("level row {y} {k}: {e}")),
             );
         }
+        // seenv: vision_recalc vision.c:514,530,651 (S1 must add it);
+        // roomno: mfndpos mon.c:2219 (W1), m_search_items monmove.c:1355 (W2),
+        // mpickstuff mon.c:1857 (G3), set_mimic_sym makemon.c:2395 (C2); M5c shops
         for k in ["seenv", "roomno"] {
             self.skip("level", &format!("row.{k}"));
         }
@@ -190,6 +202,8 @@ impl Loader {
             self.world.level.lit.as_mut().expect("light grid")[x][y] = lit;
         }
         if lossy {
+            // no Tile for a tree, iron bars, a sink or a fountain: mfndpos mon.c:2214
+            // (W1), holds_up_web monmove.c:1235, set_mimic_sym makemon.c:2420 (C2)
             self.skip(
                 "level",
                 "typ (corners, tees, trees, bars, sinks, fountains: the nearest Tile)",
@@ -213,6 +227,8 @@ impl Loader {
         } else {
             self.world.level.stairs_down = c;
         }
+        // a staircase has no destination in the engine: mon_arrive dog.c:512-524 (P),
+        // makemon_rnd_goodpos makemon.c:1119 (C1); ladders and `traversed`: M6
         for k in ["to", "traversed", "ladder"] {
             self.skip("level", &format!("stair.{k}"));
         }

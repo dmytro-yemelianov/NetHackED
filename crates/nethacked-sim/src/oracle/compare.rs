@@ -12,7 +12,7 @@ use serde_json::Value;
 use super::calls::{
     CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Capture, Diff, DiffKind, Touched,
 };
-use super::hero::{compare_hero, hero_fields};
+use super::hero::{compare_hero, hero_fields, vflags};
 use super::level::sq_diff;
 use super::loader::{mon_by_id, Loader};
 use super::monsters::{compare_mon, mon_fields};
@@ -249,6 +249,20 @@ fn changes(got: &SimulationWorld, exp: &SimulationWorld, t: &Touched) -> Changes
             ch.vitals.insert(k.0 as i64);
         }
     }
+    ch.vitals.extend(
+        got.extinct
+            .symmetric_difference(&exp.extinct)
+            .map(|m| i64::from(m.0)),
+    );
+    if got.genocide_registry != exp.genocide_registry {
+        ch.vitals.extend(
+            got.ruleset
+                .monsters
+                .iter()
+                .filter_map(|d| d.id)
+                .map(|m| i64::from(m.0)),
+        );
+    }
     ch
 }
 
@@ -316,8 +330,16 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
     for s in &ch.vitals {
         let key = nethacked_data::MonsterSpeciesId(*s as u16);
         let (e, g) = (
-            (l.world.births.get(&key), l.world.ending.died.get(&key)),
-            (got.births.get(&key), got.ending.died.get(&key)),
+            (
+                l.world.births.get(&key),
+                l.world.ending.died.get(&key),
+                vflags(&l.world, key),
+            ),
+            (
+                got.births.get(&key),
+                got.ending.died.get(&key),
+                vflags(got, key),
+            ),
         );
         if e != g {
             out.push(diff(

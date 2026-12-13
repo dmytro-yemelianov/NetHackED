@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 435 | 229 |
+| all | 5099 | 1661 | 441 | 229 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 56 | 23 |
+| combat | 251 | 169 | 57 | 23 |
 | hero | 229 | 90 | 27 | 16 |
 | interface | 1620 | 233 | 38 | 21 |
 | items | 1303 | 541 | 209 | 116 |
 | levelgen | 586 | 122 | 6 | 3 |
-| monsters | 462 | 184 | 45 | 18 |
+| monsters | 462 | 184 | 50 | 18 |
 | world | 648 | 322 | 54 | 32 |
 
 ## By file
@@ -49,8 +49,8 @@ Referenced is not the same as ported exactly.
 | do.c | world | 44 | 33 | 8 | 5 |
 | do_name.c | interface | 55 | 12 | 7 | 1 |
 | do_wear.c | items | 79 | 42 | 35 | 15 |
-| dog.c | monsters | 21 | 9 | 1 | 0 |
-| dogmove.c | monsters | 20 | 9 | 1 | 1 |
+| dog.c | monsters | 21 | 9 | 2 | 0 |
+| dogmove.c | monsters | 20 | 9 | 2 | 1 |
 | dokick.c | world | 22 | 15 | 2 | 2 |
 | dothrow.c | items | 39 | 21 | 16 | 11 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Referenced is not the same as ported exactly.
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 3 | 2 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
-| makemon.c | monsters | 41 | 18 | 8 | 3 |
+| makemon.c | monsters | 41 | 18 | 9 | 3 |
 | mcastu.c | combat | 26 | 24 | 2 | 1 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 4 | 2 |
@@ -88,11 +88,11 @@ Referenced is not the same as ported exactly.
 | mkroom.c | levelgen | 30 | 12 | 0 | 0 |
 | mon.c | monsters | 129 | 47 | 17 | 6 |
 | mondata.c | monsters | 59 | 3 | 0 | 0 |
-| monmove.c | monsters | 52 | 21 | 7 | 2 |
+| monmove.c | monsters | 52 | 21 | 8 | 2 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
-| mthrowu.c | combat | 28 | 16 | 2 | 1 |
-| muse.c | monsters | 44 | 25 | 2 | 0 |
+| mthrowu.c | combat | 28 | 16 | 3 | 1 |
+| muse.c | monsters | 44 | 25 | 3 | 0 |
 | music.c | items | 14 | 9 | 0 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
