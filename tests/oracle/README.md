@@ -112,6 +112,11 @@ In the order C produced them:
   are those of the whole stack, which keeps the older `o_id`). When nothing
   new came (`nothing`), the line is `probe wish none`.
 
+- State lines (M5a, O5): `level sq mon mongone hero vitals call poss ret`.
+  The parser keeps each as `TraceEvent::State { tag, text }`, the text being
+  everything after the tag. Their format is under *Monster state lines*
+  below; old traces have none.
+
 Text may be empty (a bare `msg` or `win`). Trailing spaces are stripped.
 
 Every turn ends with C's per-turn draws, for example
