@@ -20,7 +20,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | C1 → C2 → C3 | create | Opus | running |  | batch Create, 2,172 |
 | G1 → G2 → G3 | gear | Opus | in lane | 9b97d2f3 | batch Gear, 1,715; report written, merge at gate 1 |
 | Repair packs | packs | Sonnet | todo |  | GR4-1 to GR4-6; brief written, not started |
-| Repair loader | loader | Sonnet | running | 0378e2d8 | GR4-26 to GR4-32 merged; one more item, the sex of a neuter species |
+| Repair loader | loader | Sonnet | done | b175f5cc | GR4-26 to GR4-32 and the audit of every applied field; the sex of a neuter species comes with lane/walk (e88554fa) |
 | F1 | main | Sonnet | todo |  | at gate 1 |
 | Gate 1 |  |  | todo |  | the cards of wave 2 are written; compare them with the merged code |
 | T1 → T2 | turn | Opus | todo |  | batch Turn, 1,877 |
