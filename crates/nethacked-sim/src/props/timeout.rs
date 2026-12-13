@@ -208,10 +208,12 @@ impl SimulationWorld {
             self.moveloop.multi_reason = Some(MultiReason::Fumbling);
             self.moveloop.nomovemsg = Some(NoMoveMsg::Silent);
             let noisy = self.inv_weight() > -WT_NOISY_INV;
-            if noisy && !self.deaf() {
-                say(events, Messages::lot_of_noise(self.locale));
+            if noisy {
+                if !self.deaf() {
+                    say(events, Messages::lot_of_noise(self.locale));
+                }
+                self.wake_nearby(false, events);
             }
-            // not modelled: wake_nearby(FALSE) when noisy (sleeping monsters, M5)
         }
         // C: from outside means slippery ice; that alone does not re-arm it.
         self.clear_intrinsic(Prop::Fumbling, FROMOUTSIDE);

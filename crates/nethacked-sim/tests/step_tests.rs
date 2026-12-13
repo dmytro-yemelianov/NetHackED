@@ -54,10 +54,12 @@ fn unlike(t: &Trace, d: &CallDiff, odd: &BTreeMap<usize, &'static str>) -> Optio
 fn every_m_move_of_the_traces() {
     let odd = RefCell::new(HashMap::new());
     let all = replay_all("m_move", |name, t, d| {
-        // gate 1: the scene of V2 (`walk-angry`): at call 17 C's `mfndpos` leaves
-        // five squares where the engine's leaves eight; open (see the report)
+        // `walk-angry` call 17: the dwarf, already hostile and fleeing, digs
+        // beside stone that is W_NONDIGGABLE (the trace's flags 8 on row 9);
+        // C's `mfndpos` leaves five squares, the engine's `may_dig` (always
+        // true) eight. Not the anger of V2 (V2's report)
         if name == "walk-angry" && d.call == 17 {
-            return Some("a scene of wave 2 (V2): walk-angry");
+            return Some("W_NONDIGGABLE, walls nobody digs (M6)");
         }
         let mut odd = odd.borrow_mut();
         let of_trace = odd.entry(name.to_string());

@@ -131,10 +131,18 @@ fn newcham(w: &mut SimulationWorld, a: &CallArgs) -> CallOutcome {
     done(CallRet::Int(r as i64), ev)
 }
 
-/// `mon_arrive` has no Rust function yet (the card that ports it writes
-/// one): the call changes nothing.
-fn mon_arrive(_: &mut SimulationWorld, _: &CallArgs) -> CallOutcome {
-    done(CallRet::Void, Vec::new())
+/// The arriving monster waits in `migrating_mons` (the loader put it there,
+/// its line says `offlevel=1`): it comes back into the arena and arrives.
+fn mon_arrive(w: &mut SimulationWorld, a: &CallArgs) -> CallOutcome {
+    let m_id = a.m_id.expect("the monster of mon_arrive");
+    let at = w.migrating.iter().position(|m| m.actor.mon.m_id == m_id);
+    let mm = w.migrating.remove(at.expect("the monster migrates"));
+    let from = mm.mtrack2;
+    let mon = w.put_back(mm);
+    let mut ev = Vec::new();
+    let when = crate::mtravel::Arrival::from_c(a.int("when"));
+    w.mon_arrive_from(mon, when, Some(from), &mut ev);
+    done(CallRet::Void, ev)
 }
 
 /// The call of the Rust function of C's `function`, as the engine has it now.

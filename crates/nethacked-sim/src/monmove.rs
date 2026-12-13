@@ -4,7 +4,7 @@
 pub mod aggress;
 mod apparxy;
 pub(crate) use apparxy::isok;
-pub(crate) use step::{RLOC_MSG, RLOC_NOMSG};
+pub(crate) use crate::mtravel::{RLOC_MSG, RLOC_NOMSG};
 mod avoid;
 pub mod carry;
 pub mod flags;

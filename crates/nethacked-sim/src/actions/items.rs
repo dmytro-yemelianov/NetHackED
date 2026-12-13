@@ -525,7 +525,7 @@ impl SimulationWorld {
                                     // target is woken with `wakeup(mon, TRUE)`.
                                     if self.arena.actors.get(target_id).is_some_and(|t| !t.is_dead)
                                     {
-                                        self.setmangry(target_id, &mut events);
+                                        self.wakeup(target_id, true, &mut events);
                                     }
                                     break;
                                 }

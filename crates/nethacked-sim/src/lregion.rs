@@ -135,7 +135,7 @@ impl SimulationWorld {
             if !oneshot {
                 return false;
             }
-            self.teleport_theft_attacker(mon, &mut Vec::new()); // C rloc(RLOC_NOMSG)
+            self.rloc(mon, crate::mtravel::RLOC_NOMSG, &mut Vec::new());
         }
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
             p.coord = c; // C u_on_newpos, from another level

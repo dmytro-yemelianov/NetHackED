@@ -6,6 +6,7 @@ mod create;
 mod death;
 mod gear;
 mod meal;
+mod travel;
 mod turn;
 
 pub use create::Near;

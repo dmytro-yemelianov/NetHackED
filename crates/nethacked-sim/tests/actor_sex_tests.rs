@@ -72,7 +72,9 @@ fn full_save_cache_restore_preserves_known_sex_and_continuation_without_draws() 
     let mut world = world();
     let id = world.spawn_monster_by_name("Pack jackal", SPOT).unwrap();
     world.arena.actors[id].name = "Display changed".into();
-    let actor = world.arena.actors.remove(id).unwrap();
+    let mut actor = world.arena.actors.remove(id).unwrap();
+    // stored as `update_mlstmv` leaves it: no time to catch up
+    actor.mon.mlstmv = world.scheduler.turn as i64;
     let expected_actor = actor.clone();
     let key = (world.current_branch, world.depth + 1);
     world.stored_levels.push((

@@ -1,7 +1,7 @@
 //! The types the monster cards of M5a pass between lanes (C hack.h, monattk.h,
 //! mfndpos.h, trap.h, mextra.h). X1 defines them once; no lane changes them.
 
-use nethacked_arena::{ActorRecord, ItemId, ItemRecord};
+use nethacked_arena::{ActorRecord, ItemId, ItemRecord, MCoord};
 use nethacked_types::{BranchId, Coord};
 use serde::{Deserialize, Serialize};
 
@@ -200,10 +200,21 @@ pub struct MonSquare {
 }
 
 /// C `migrating_mons`: a monster on its way to another level, with its pack.
+/// C keeps where it goes in fields of the monster that mean something else
+/// on the map (dog.c:917); here they have their C names and engine types.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MigratingMon {
     pub actor: ActorRecord,
     pub pack: Vec<(ItemId, ItemRecord)>,
-    /// The level it arrives on (C `mtmp->mtrack[1]` and `[2]` before V1).
-    pub to: (BranchId, usize),
+    /// C `mux`: the dungeon of the level it goes to.
+    pub mux: BranchId,
+    /// C `muy`: the level it goes to, in that dungeon.
+    pub muy: usize,
+    /// C `mtrack[2]`: the dungeon and the level it left.
+    pub mtrack2: (BranchId, usize),
+    /// C `mtrack[1]`: its square there, or the one it is sent to.
+    pub mtrack1: MCoord,
+    /// C `mtrack[0]`: `x` the `MIGR_*` code of where it arrives, `y` its
+    /// flags (1: it goes up; 2: it left the Wizard's Tower).
+    pub mtrack0: MCoord,
 }

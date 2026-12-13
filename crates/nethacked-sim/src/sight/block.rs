@@ -148,7 +148,7 @@ impl SimulationWorld {
 
 /// C `is_lightblocker_mappear(mon)` (monst.h).
 // C: monst.h is_lightblocker_mappear
-fn is_lightblocker_mappear(mon: &ActorRecord) -> bool {
+pub(crate) fn is_lightblocker_mappear(mon: &ActorRecord) -> bool {
     let look = mon.mon.mappearance as usize;
     match mon.mon.m_ap_type {
         MApType::Object => look == usize::from(K::BOULDER.obj_index().c_otyp()),

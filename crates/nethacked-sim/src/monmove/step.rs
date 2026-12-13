@@ -16,15 +16,12 @@ use crate::events::GameEvent;
 use crate::mon_types::{DoorTools, MAttk, MMove, MTrap, MonSquare};
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mturn::post::{SEEN, SPOTTED};
+use crate::mtravel::RLOC_MSG;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 
 /// C `MTSZ` (monst.h): how many squares of its own track a monster keeps.
 const MTSZ: usize = 4;
-/// C `RLOC_MSG` (hack.h:1393): tell of the monster that vanishes or appears.
-pub(crate) const RLOC_MSG: u32 = 0x02;
-/// C `RLOC_NOMSG` (hack.h:1394): no line, even for `STRAT_APPEARMSG`.
-pub(crate) const RLOC_NOMSG: u32 = 0x04;
 
 /// What `m_move` hands to `postmov`: the start of the step, how the hero saw
 /// it, and the monster's tools, as they are at that point.

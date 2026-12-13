@@ -96,7 +96,7 @@ impl SimulationWorld {
                 attacker_done: false,
             };
         } else if !animal && hero_seductive {
-            self.teleport_theft_attacker(attacker_id, events);
+            self.rloc_unless_restricted(attacker_id, events);
             return HeroAttackEffect {
                 damage: dmg,
                 attacker_done: true,
@@ -104,7 +104,7 @@ impl SimulationWorld {
         } else if !animal && attacker.is_cancelled {
             let done = self.rn2(3) != 0;
             if done {
-                self.teleport_theft_attacker(attacker_id, events);
+                self.rloc_unless_restricted(attacker_id, events);
             }
             return HeroAttackEffect {
                 damage: dmg,
@@ -112,7 +112,7 @@ impl SimulationWorld {
             };
         } else if self.steal_hero_item(attacker, attacker_id, events) {
             if !animal {
-                self.teleport_theft_attacker(attacker_id, events);
+                self.rloc_unless_restricted(attacker_id, events);
             }
             if let Some(actor) = self.arena.actors.get_mut(attacker_id) {
                 actor.is_fleeing = true;

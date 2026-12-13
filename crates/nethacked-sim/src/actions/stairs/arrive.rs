@@ -3,24 +3,31 @@
 use nethacked_types::Coord;
 
 use crate::events::GameEvent;
+use crate::mtravel::RLOC_NOMSG;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// The hero arrives at `at`, with the steed. A monster there and the hero
-    /// do not share the square (C `goto_level`, do.c:1826-1828).
-    pub(crate) fn arrive_at(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+    /// The hero arrives at `at`, with her steed (C `u_on_newpos` of
+    /// `goto_level`, do.c:1750).
+    pub(crate) fn u_on_arrival(&mut self, at: Coord) {
         self.arena.actors[self.player_id].coord = at;
         self.place_steed_with_hero();
-        if self.mon_at(at).is_some() {
-            self.u_collide_m(at, events);
+    }
+
+    /// A monster on the hero's square and the hero do not share it
+    /// (C `goto_level`, do.c:1826-1828).
+    pub(crate) fn collide_on_arrival(&mut self, events: &mut Vec<GameEvent>) {
+        if let Some(mon) = self.mon_at(self.hero_coord()) {
+            self.u_collide_m(mon, events);
         }
     }
 
-    /// C `u_collide_m(mtmp)`: one time in two the hero goes next to the
-    /// monster at `at`, else the monster goes near the hero.
-    // not modelled: `m_into_limbo`, when the level has no room for it (M6)
+    /// C `u_collide_m(mtmp)`: one time in two the hero goes next to `mon`,
+    /// else `mon` goes near the hero; one still in her way goes elsewhere,
+    /// or waits in limbo to come back.
     // C: do.c u_collide_m
-    fn u_collide_m(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+    fn u_collide_m(&mut self, mon: nethacked_arena::ActorId, events: &mut Vec<GameEvent>) {
+        let at = self.hero_coord();
         let aside = if self.rn2(2) == 0 {
             let hero = self.youmonst_data().cloned();
             hero.and_then(|data| self.enexto(at, &data))
@@ -29,14 +36,16 @@ impl SimulationWorld {
             None
         };
         if let Some(c) = aside {
-            self.arena.actors[self.player_id].coord = c;
-            self.place_steed_with_hero();
-        } else if let Some(mon) = self.mon_at(at) {
-            self.mnexto(mon, 0, events);
+            self.u_on_arrival(c);
+        } else {
+            self.mnexto(mon, RLOC_NOMSG, events);
         }
-        let here = self.arena.actors[self.player_id].coord;
+        let here = self.hero_coord();
         if let Some(mon) = self.mon_at(here) {
-            self.rloc(mon, 0, events);
+            if !self.rloc(mon, RLOC_NOMSG, events) || self.mon_at(here).is_some() {
+                let mon = self.mon_at(here).unwrap_or(mon);
+                self.m_into_limbo(mon, events);
+            }
         }
     }
 }
