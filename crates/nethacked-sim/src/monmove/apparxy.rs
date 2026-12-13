@@ -16,7 +16,7 @@ impl SimulationWorld {
     pub fn set_apparxy(&mut self, mon: ActorId) {
         let here = self.hero_coord();
         let m = &self.arena.actors[mon];
-        let holds = self.you.ustuck == Some(mon);
+        let holds = self.plight.ustuck == Some(mon);
         let knows = m.tameness > 0 || holds || self.mux(mon) == here;
         let at = if knows {
             here

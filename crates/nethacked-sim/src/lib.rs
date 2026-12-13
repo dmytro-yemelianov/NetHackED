@@ -76,7 +76,6 @@ mod wield;
 pub mod wish;
 pub mod world;
 pub mod worn;
-pub mod you;
 
 pub use actions::economy::EconomyLedger;
 pub use actions::items::{is_fake_amulet, is_real_amulet, normalize_wish_name};

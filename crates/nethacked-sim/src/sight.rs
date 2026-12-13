@@ -12,6 +12,10 @@ use nethacked_types::Coord;
 use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
 
+mod plight;
+
+pub use plight::{HeroPlight, UTrapType};
+
 /// What the hero can see for the moment (C `viz_array`, `gv.vision_full_recalc`):
 /// the squares that could be seen, those in sight, and those that are lit. Not
 /// saved. It remembers the hero's square and the level's change counter it was

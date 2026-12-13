@@ -98,7 +98,7 @@ const NUMS2: [(&str, Get, Set); 2] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 17] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 13] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -112,15 +112,8 @@ pub const SKIPPED_HERO_FIELDS: [&str; 17] = [
     // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
     // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack, M6
     "uhave",
-    // u.utrap, u.utraptype: no trap state; vision_recalc vision.c:609 (S1), M6 traps
-    "utrap",
-    "utraptype",
     // u.uinvulnerable: no state; m_poisongas_ok mon.c:353, mattacku (M5b), M8
     "uinvulnerable",
-    // u.nv_range, u.xray_range: no state; vision_recalc vision.c:631,670 and
-    // howmonseen vision.c:2155 (S1 must add them; infravision is M6)
-    "nv_range",
-    "xray_range",
     // u.ux0, u.uy0, u.uz0: the square before the last move; no state;
     // m_postmove_effect monmove.c:675, postmov monmove.c:1651 (T1), mon_arrive dog.c:565 (P)
     "ux0",

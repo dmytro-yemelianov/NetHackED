@@ -29,6 +29,12 @@ impl SimulationWorld {
         false
     }
 
+    /// C `engulfing_u(mon)`: the hero is inside of `mon`.
+    // C: monst.h engulfing_u
+    pub fn engulfing_u(&self, mon: ActorId) -> bool {
+        self.plight.uswallow && self.plight.ustuck == Some(mon)
+    }
+
     /// C `should_displace(mon, data, ggx, ggy)`: a monster in the way is
     /// pushed aside only when no other square is nearer to `goal`.
     // C: monmove.c should_displace
@@ -70,8 +76,8 @@ impl SimulationWorld {
         }
         // the monster pushed aside may stand where this one cannot
         let own = self.arena.actors[mon].coord;
-        !crate::props::accessible_at(self.level.get_tile(c))
-            && !(self.is_pool(c) && self.is_pool(own))
+        let swims_there = self.is_pool(c) && self.is_pool(own);
+        !(swims_there || crate::props::accessible_at(self.level.get_tile(c)))
     }
 
     /// C `m_digweapon_check(mon, nix, niy)`: it takes the pick or the axe it

@@ -73,7 +73,7 @@ impl SimulationWorld {
         }
         // inside an engulfer the hero is out of reach of the others
         let flees = self.arena.actors[mon].is_fleeing;
-        if self.you.uswallow && !flees && self.you.ustuck != Some(mon) {
+        if self.plight.uswallow && !flees && self.plight.ustuck != Some(mon) {
             return MMove::Moved;
         }
         let mut aim = self.aim(mon, ptr);
@@ -219,7 +219,7 @@ impl SimulationWorld {
         let flutters = ptr.id == Some(M::STALKER) || ptr.glyph == 'B' || ptr.glyph == 'y';
         blind
             || (should_see && self.invis() && !perceives(ptr) && self.rn2(11) != 0)
-            || self.you.uundetected
+            || self.plight.uundetected
             || peaceful
             || (flutters && self.rn2(3) == 0)
     }

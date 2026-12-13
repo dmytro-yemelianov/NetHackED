@@ -837,6 +837,18 @@ fn elbereth_guards_the_hero_and_her_image() {
     w.level.set_engraving(here, longer);
     w.arena.actors[jackal].is_peaceful = false;
     assert!(!w.onscary(here, jackal), "the whole text counts");
+    let worn = Engraving::new("mlbereth", EngravingMedium::Burned);
+    w.level.set_engraving(here, worn);
+    assert!(!w.onscary(here, jackal), "a worn one");
+    let whole = Engraving::new("ElbeReth", EngravingMedium::Burned);
+    w.level.set_engraving(here, whole);
+    assert!(w.onscary(here, jackal));
+    // a shopkeeper out of his shop and a guard, even in another form
+    w.arena.actors[jackal].mon.isshk = true;
+    assert!(!w.onscary(here, jackal));
+    w.arena.actors[jackal].mon.isshk = false;
+    w.arena.actors[jackal].mon.isgd = true;
+    assert!(!w.onscary(here, jackal));
 }
 
 // track.c
@@ -975,13 +987,13 @@ fn one_that_holds_the_hero() {
     let mut w = room();
     w.level.set_tile(at(10, 4), door(DoorState::Locked));
     let cloud = spawn(&mut w, M::FOG_CLOUD, at(10, 5));
-    w.you.ustuck = Some(cloud);
+    w.plight.ustuck = Some(cloud);
     assert_eq!(w.mon_allowflags(cloud) & ALLOW_BARS, 0);
     assert!(
         reach(&mut w, cloud).contains(&(10, 4)),
         "not with her inside"
     );
-    w.you.uswallow = true;
+    w.plight.uswallow = true;
     assert!(!reach(&mut w, cloud).contains(&(10, 4)));
     let other = spawn(&mut w, M::FOG_CLOUD, at(11, 5));
     assert_eq!(w.mon_allowflags(other) & ALLOW_BARS, ALLOW_BARS);

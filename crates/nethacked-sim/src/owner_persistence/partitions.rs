@@ -206,10 +206,10 @@ impl NativePartitions {
             extinct: _,
             migrating: _,
             kickedloc: _,
-            you: _,
             startingpet_mid: _,
             in_mklev: _,
             vision: _,
+            plight: _,
             #[cfg(feature = "oracle")]
                 replay: _,
         } = world;
@@ -422,10 +422,10 @@ impl NativePartitions {
             extinct: Default::default(),
             migrating: Default::default(),
             kickedloc: None,
-            you: Default::default(),
             startingpet_mid: 0,
             in_mklev: false,
             vision: Default::default(),
+            plight: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

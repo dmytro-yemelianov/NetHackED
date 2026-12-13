@@ -522,7 +522,7 @@ fn the_hero_inside_an_engulfer() {
     let mut w = room();
     let vortex = spawn(&mut w, M::FOG_CLOUD, at(15, 10));
     let jackal = spawn(&mut w, M::JACKAL, at(14, 10));
-    (w.you.ustuck, w.you.uswallow) = (Some(vortex), true);
+    (w.plight.ustuck, w.plight.uswallow) = (Some(vortex), true);
     assert!(w.engulfing_u(vortex) && !w.engulfing_u(jackal));
     for _ in 0..20 {
         assert_eq!(w.m_move(jackal, false, &mut Vec::new()), MMove::Moved);
@@ -536,7 +536,7 @@ fn the_hero_inside_an_engulfer() {
         .collect();
     assert_eq!(xs.len(), 3);
     // held, but not inside: each goes for her
-    w.you.uswallow = false;
+    w.plight.uswallow = false;
     w.arena.actors[jackal].is_fleeing = false;
     assert_eq!(step_from(&mut w, jackal, at(14, 12)).x, 15);
 }
@@ -550,11 +550,11 @@ fn the_hero_hides_or_is_held() {
         (0..100).map(|_| step_from(w, m, at(14, 10)).x).collect()
     };
     assert_eq!(xs(&mut w).len(), 1);
-    w.you.uundetected = true;
+    w.plight.uundetected = true;
     assert_eq!(xs(&mut w).len(), 3, "it wanders");
     // one that holds her knows where she is
     grant(&mut w, Prop::Invis);
-    w.you.ustuck = Some(m);
+    w.plight.ustuck = Some(m);
     for _ in 0..50 {
         (w.arena.actors[m].mon.mux, w.arena.actors[m].mon.muy) = (1, 1);
         w.set_apparxy(m);

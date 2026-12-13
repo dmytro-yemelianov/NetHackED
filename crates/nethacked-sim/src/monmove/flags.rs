@@ -117,7 +117,7 @@ impl SimulationWorld {
         let garlic = (is_undead(mdat) && mdat.glyph != ' ') || self.is_vampshifter(mon);
         // one that holds the hero cannot take her through iron bars
         // not modelled: a hero whose own form passes them (M7)
-        let bars = passes_bars(mdat) && self.you.ustuck != Some(mon);
+        let bars = passes_bars(mdat) && self.plight.ustuck != Some(mon);
         for (has, bits) in [
             (isshk, ALLOW_SSM),
             (ispriest, ALLOW_SSM | ALLOW_SANCT),
