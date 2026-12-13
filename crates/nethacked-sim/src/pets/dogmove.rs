@@ -17,9 +17,6 @@ use crate::monmove::gait::gait;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 
-/// C `MTSZ` (monst.h:109): the squares of its own track a monster keeps.
-const MTSZ: usize = 4;
-
 /// The square a pet chose (C's `nix`, `niy`, `chi`), and what it does there.
 #[derive(Debug, Clone, Copy)]
 struct Choice {
@@ -281,10 +278,12 @@ impl SimulationWorld {
         } else {
             w.data.len()
         };
+        // C `MTSZ` (monst.h:109) is the length of `mtrack`
         let track = m.mon.mtrack;
-        for (j, t) in track.iter().enumerate().take(MTSZ.min(k.saturating_sub(1))) {
+        let mtsz = track.len();
+        for (j, t) in track.iter().enumerate().take(mtsz.min(k.saturating_sub(1))) {
             let here = (i64::from(t.x), i64::from(t.y)) == (n.x as i64, n.y as i64);
-            if here && self.rn2((MTSZ * (k - j)) as u32) != 0 {
+            if here && self.rn2((mtsz * (k - j)) as u32) != 0 {
                 return true;
             }
         }
@@ -381,6 +380,7 @@ impl SimulationWorld {
     /// attack, and makes it. `MMOVE_DIED` when it died, else `MMOVE_NOTHING`
     /// (C's 0). Stub (P3): nothing.
     // C: dogmove.c pet_ranged_attk
+    #[allow(clippy::ptr_arg)] // the stub keeps C's `events` vector for P3
     pub fn pet_ranged_attk(
         &mut self,
         _mon: ActorId,

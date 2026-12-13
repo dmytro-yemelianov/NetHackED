@@ -9,12 +9,10 @@ use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId as M, Prop};
 use nethacked_types::{Buc, DamageType, ItemClass};
 
 use super::race::same_race;
+use crate::mkobj::species::MAX_EGG_HATCH_TIME;
 use crate::mon_types::DogFood;
 use crate::monmove::resist::dmgtype;
 use crate::world::SimulationWorld;
-
-/// C `MAX_EGG_HATCH_TIME` (timeout.c), of `stale_egg` (obj.h:316).
-const MAX_EGG_HATCH_TIME: i64 = 200;
 
 /// What `dogfood` asks of the eater.
 struct Eater<'a> {
@@ -267,7 +265,8 @@ impl SimulationWorld {
 
     /// C `stale_egg(egg)` (obj.h:316).
     fn stale_egg(&self, obj: ItemId) -> bool {
-        self.scheduler.turn as i64 - self.arena.items[obj].obj.age > 2 * MAX_EGG_HATCH_TIME
+        self.scheduler.turn as i64 - self.arena.items[obj].obj.age
+            > 2 * i64::from(MAX_EGG_HATCH_TIME)
     }
 
     /// C `polyfood(obj)` (obj.h:321): the flesh of a shapeshifter, or of one

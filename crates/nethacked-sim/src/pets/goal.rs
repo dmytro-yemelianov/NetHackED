@@ -6,11 +6,9 @@ use nethacked_data::mondata::{passes_walls, tunnels};
 use nethacked_types::{BranchId, Coord, DoorState, Tile};
 
 use crate::mon_types::DogFood;
+use crate::monmove::goal::SQSRCHRADIUS;
 use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
-
-/// C `SQSRCHRADIUS` (dogmove.c:511): how far a pet looks for objects.
-const SQSRCHRADIUS: i64 = 5;
 
 /// C's `gg.gtyp`, `gg.gx`, `gg.gy` and the result of `dog_goal`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,7 +119,7 @@ impl SimulationWorld {
     // C: dogmove.c dog_goal
     fn nearby_goal(&mut self, mon: ActorId, in_sight: bool, has_minvent: bool) -> DogGoal {
         let om = self.arena.actors[mon].coord;
-        let near = |n: Coord| n.chebyshev_distance(om) as i64 <= SQSRCHRADIUS && n.x >= 1;
+        let near = |n: Coord| n.chebyshev_distance(om) <= SQSRCHRADIUS && n.x >= 1;
         let hero = self.hero_coord();
         let lit_ok = !self.level.lit_at(om) || self.level.lit_at(hero);
         let mut g = DogGoal {

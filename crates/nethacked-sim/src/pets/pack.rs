@@ -225,7 +225,7 @@ impl SimulationWorld {
             self.arena.actors[mon].mon.weapon_check = NEED_HTH_WEAPON;
             self.mon_wield_item(mon, events);
         }
-        // not modelled: check_gear_next_turn, its armor next turn (T2)
+        self.check_gear_next_turn(mon);
     }
 }
 

@@ -99,7 +99,9 @@ fn same_class(pm1: &MonsterDef, pm2: &MonsterDef) -> Option<bool> {
 fn same_undead(pm1: &MonsterDef, pm2: &MonsterDef) -> Option<bool> {
     if is_undead(pm1) {
         // S_ZOMBIE, S_MUMMY, S_VAMPIRE, S_LICH, S_WRAITH, S_GHOST
-        return "ZMVLW ".contains(pm1.glyph).then(|| pm2.glyph == pm1.glyph);
+        return "ZMVLW "
+            .contains(pm1.glyph)
+            .then_some(pm2.glyph == pm1.glyph);
     }
     is_undead(pm2).then_some(false)
 }
