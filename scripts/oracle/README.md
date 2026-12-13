@@ -93,7 +93,13 @@ asks C for a full recalculation of the view (`oracle_vision_refresh`: a scene
 that changes terrain after `finalize_level` with `des.terrain` asks for none,
 so C could go on seeing through a new wall). Re-recording every stored trace
 with it gave the same bytes for all but the six `startup-pet-*` (their draws
-cite `u_init.c` line numbers, moved by the patch)
+cite `u_init.c` line numbers, moved by the patch). F94: a recalculation alone
+kept the old view, because `des.terrain` changes `levl[][].typ` only
+(`set_levltyp`, mkmaze.c) and `vision_recalc` reads the table of clear squares
+that `vision_reset` built in `finalize_level` (`makemap_prepost`, cmd.c). The
+refresh now calls `vision_reset()` first. Of all 188 traces and the tables,
+only `walk-squeeze` changed with it (the same draws; monsters behind its new
+walls are no longer seen)
 
 Two recordings of one scenario are the same bytes. `record.py` gives the driver
 `NH_ORACLE_SEED` and `NH_ORACLE_NOW`, and a clean environment (`PATH`, `HOME`,

@@ -782,11 +782,17 @@ oracle_changed(void)
 
 /* O6: before the log is switched on, C's view is made from the map as it is
    now. A scene that changes terrain after finalize_level (des.terrain) asks
-   for no new view, so C would go on seeing through a new wall. */
+   for no new view, so C would go on seeing through a new wall.
+   F94: a recalculation alone is not enough. des.terrain sets levl[][].typ
+   only (sel_set_ter, set_levltyp in mkmaze.c), with no block_point, and
+   vision_recalc reads the table of clear squares (is_clear, vision.c) that
+   vision_reset built in finalize_level (makemap_prepost, cmd.c). So the
+   table is built again from the map first, as goto_level does. */
 void
 oracle_vision_refresh(void)
 {
     if (program_state.in_moveloop && u.ux) {
+        vision_reset();
         gv.vision_full_recalc = 1;
         vision_recalc(0);
     }
