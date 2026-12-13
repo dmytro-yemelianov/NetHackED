@@ -171,3 +171,17 @@ fn a_used_up_tape_panics() {
     w.attach_tape(Vec::new());
     w.rnd(6);
 }
+
+#[test]
+fn the_sex_of_a_neuter_is_not_compared() {
+    use nethacked_data::MonsterSpeciesId as M;
+    let line = |species: M, female: i64| {
+        let mut f = super::state::Fields::new();
+        f.insert("species".into(), species.0.into());
+        f.insert("female".into(), female.into());
+        f
+    };
+    let diff = |m| super::monsters::compare_mon(&line(m, 0), &line(m, 1));
+    assert!(diff(M::EARTH_ELEMENTAL).is_empty());
+    assert_eq!(diff(M::HILL_ORC), ["female"]);
+}

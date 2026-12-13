@@ -380,6 +380,15 @@ fn is_zero(v: &Value) -> bool {
     }
 }
 
+/// Whether a line is of a neuter species. C `gender()` has no sex for it
+/// (mondata.c:1182) and neither has the engine, but a special level sets
+/// `mtmp->female` on any species (sp_lev.c:2125).
+fn is_neuter_line(f: &Fields) -> bool {
+    let species = f.get("species").and_then(Value::as_u64).unwrap_or(0) as usize;
+    let bits = nethacked_data::mflags::SPECIES_BITS.get(species);
+    bits.is_some_and(|b| b.flags2 & nethacked_data::mflags::M2_NEUTER != 0)
+}
+
 /// The names of the fields on which two merged lines of a monster differ,
 /// the fields the engine cannot hold left out; `mon_diff` and the replay of
 /// calls use it.
@@ -388,8 +397,12 @@ pub(super) fn compare_mon(got: &Fields, want: &Fields) -> Vec<String> {
     let mut keys: Vec<&String> = got.keys().chain(want.keys()).collect();
     keys.sort();
     keys.dedup();
+    let sexless = is_neuter_line(want);
     let mut out = Vec::new();
     for k in keys {
+        if k == "female" && sexless {
+            continue;
+        }
         if SKIPPED_MON_FIELDS.contains(&k.as_str()) || k == "minvent" {
             continue;
         }

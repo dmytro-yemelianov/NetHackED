@@ -192,6 +192,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F88 | do.c:1761-1800 `goto_level` | crates/nethacked-sim/src/actions/stairs.rs | The lines of the stairs are the engine's own ("You climb up the stairs." and the fall down them are not ported) | port | later M6 |
 | F89 | topl.c:232 `more` (`WIN_STOP`, and `WIN_NOSTOP` for urgent lines) | crates/nethacked-tui/src/app.rs `show_messages`, web/play/play.js `modalKey` | Escape at `--More--` only turns the page; in C it drops the rest of the lines until the next key is read | port | later M8 |
 | F90 | botl.c `do_statusline1` (the pad of `mrank_sz + 15`) | crates/nethacked-agent/src/status.rs `line1` | In Ukrainian the labels are longer, so the first status line passes 80 columns and the alignment is cut ("Нейтраль"); the pad should give way first | i18n | slice A2 of M5a |
+| F91 | mon.c:1634 (`meatobj`), :1712 (`meatcorpse`), makemon.c:2125-2132 (`grow_up`) | crates/nethacked-sim/src/mgear/eat.rs `EatResult` (lane/gear) | Both return `!ptr ? 2 : 1`, but nothing clears `data` of a monster on the level. A baby purple worm that eats a wraith corpse and dies of growing into a genocided species gives 1, and `postmov` goes on with a dead monster. The port keeps it | upstream? | open: read in the source, not reproduced with a trace |
+| F92 | mon.c:1888-1900 (`mpickstuff`) | crates/nethacked-sim/src/mgear/pickup.rs `mpickstuff` (lane/gear) | When a monster takes only a part of a stack, "%s picks up %s." names what is left on the floor: `distant_name(otmp)` runs after `splitobj`. The port keeps it | upstream? | open: read in the source, not reproduced with a trace |
 | A26 | dothrow.c dofire (refill time passes after the throw) | crates/nethacked-agent/src/queue.rs `ahead` | With fire-assist, an unwielding refill may show monster turns before "In what direction?"; C passes that time after the throw | api | later M4 (A3 wiring) |
 | A27 | crates/nethacked-tui menu modal | `MenuItem.heading` rows (A0, 38d6c4f) are drawn and selected like ordinary rows; a heading should be drawn apart and skipped | api | fixed (T1) |
 
@@ -381,7 +383,7 @@ An Opus find-then-refute review of `main..m5-gate-0` (species data, the state of
 | GR4-6 | crates/nethacked-data/tests/mondata_oracle.rs:210 | The test that "the table names every predicate" never reads `mondata.rs` | low | open: repair packs |
 | GR4-7 | crates/nethacked-sim/src/fmon.rs:32 | After a change of level the steed walks last; C puts it first (dog.c:431) | medium | open: V1 |
 | GR4-8 | crates/nethacked-sim/src/makemon.rs:23 | `makemon` without a place was documented as "next to the hero"; C's 0, 0 is a random good place (makemon.c:1173) | medium | open: C1, done on lane/create |
-| GR4-9 | crates/nethacked-sim/src/mgear/eat.rs:3 | The stubs of `meatmetal`, `meatobj`, `meatcorpse` return bool; C returns 0, 1 or 2, a dead monster (mon.c:1463); `meatbox` lacks the box | medium | open: G3 |
+| GR4-9 | crates/nethacked-sim/src/mgear/eat.rs:3 | The stubs of `meatmetal`, `meatobj`, `meatcorpse` return bool; C returns 0, 1 or 2, a dead monster (mon.c:1463); `meatbox` lacks the box | medium | open: G3, done on lane/gear. The numbers are C's, but only `meatmetal` can give 2: see the lane's report |
 | GR4-10 | crates/nethacked-sim/src/mdeath/shape.rs:28 | `grow_up` returns nothing; C returns no species when the monster died of it (makemon.c:2051). The attacks of M5b read it | low | open: D2 |
 | GR4-11 | crates/nethacked-arena/src/lib.rs:206 | The traits saved with a corpse keep `MON_DETACH`; C clears it (mkobj.c:2192) | low | open: D1 |
 | GR4-12 | crates/nethacked-sim/src/mturn/post.rs:22 | `postmov` takes one bool for C's two bits `seenflgs`, seen and sensed (monmove.c:1757) | low | open: T1 |
@@ -398,13 +400,13 @@ An Opus find-then-refute review of `main..m5-gate-0` (species data, the state of
 | GR4-23 | scripts/oracle/coverage.sh:36 | `coverage.tsv` counts lines that ran before `log on`, which no trace records | medium | open: O6 |
 | GR4-24 | scripts/oracle/record.py:205 | `@calls` accepts a function the kit does not wrap and records nothing | low | open: O6 |
 | GR4-25 | tests/oracle/README.md:466 | The table says `m_move` returns 0 for a monster shut in; it is 4 (hack.h:1326) | low | open: O6 |
-| GR4-26 | crates/nethacked-sim/src/oracle/turns.rs:173 | `replay_turns` starts the first command from the state after it | high | open: repair loader |
-| GR4-27 | crates/nethacked-sim/src/oracle/compare.rs:190 | `compare_state` is silent about an object moved to Limbo and one without an id | high | open: repair loader |
-| GR4-28 | crates/nethacked-sim/src/oracle/level.rs:400 | A trap's `seen` and an engraving's `type` are loaded and not compared | medium | open: repair loader |
-| GR4-29 | crates/nethacked-sim/src/oracle/mon_fields.rs:16 | A dead monster keeps `is_dead` false and blocks its square | medium | open: repair loader |
-| GR4-30 | crates/nethacked-sim/src/oracle/mon_fields.rs:84 | `female=0` does nothing, so a male has no sex and a wrong corpse (mon.c:576) | medium | open: repair loader |
-| GR4-31 | crates/nethacked-sim/src/oracle/level.rs:21 | Sleeping gas and polymorph traps are not placed, though the engine has them | medium | open: repair loader |
-| GR4-32 | crates/nethacked-sim/src/oracle/monsters.rs:199 | `mcorpsenm` -1 (`NON_PM`) is loaded as a species | medium | open: repair loader |
+| GR4-26 | crates/nethacked-sim/src/oracle/turns.rs:173 | `replay_turns` starts the first command from the state after it | high | fixed (8e9aeb6f) |
+| GR4-27 | crates/nethacked-sim/src/oracle/compare.rs:190 | `compare_state` is silent about an object moved to Limbo and one without an id | high | fixed (3e288874) |
+| GR4-28 | crates/nethacked-sim/src/oracle/level.rs:400 | A trap's `seen` and an engraving's `type` are loaded and not compared | medium | fixed (05d2ae00) |
+| GR4-29 | crates/nethacked-sim/src/oracle/mon_fields.rs:16 | A dead monster keeps `is_dead` false and blocks its square | medium | fixed (bde6723c) |
+| GR4-30 | crates/nethacked-sim/src/oracle/mon_fields.rs:84 | `female=0` does nothing, so a male has no sex and a wrong corpse (mon.c:576) | medium | fixed (bde6723c) |
+| GR4-31 | crates/nethacked-sim/src/oracle/level.rs:21 | Sleeping gas and polymorph traps are not placed, though the engine has them | medium | fixed (05d2ae00) |
+| GR4-32 | crates/nethacked-sim/src/oracle/monsters.rs:199 | `mcorpsenm` -1 (`NON_PM`) is loaded as a species | medium | fixed (bde6723c) |
 | GR4-33 | scripts/plan/stubs.py:34 | The tool missed the four stubs of the meat family | medium | fixed (5be2bc22) |
 | GR4-34 | scripts/check-lane.py:216 | A lane that renames a function passes: the script tests that read the crates were skipped | medium | fixed (5be2bc22) |
 
