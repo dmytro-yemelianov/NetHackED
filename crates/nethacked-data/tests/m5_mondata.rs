@@ -178,3 +178,17 @@ fn sounds_are_c_ms() {
     assert!(!mondata::is_silent(&def(Pm::JACKAL)));
     assert!(Ms::Trumpet.is_animal_noise() && !Ms::Shriek.is_animal_noise());
 }
+
+#[test]
+fn a_pet_that_ate_a_mimic_has_c_shapes() {
+    use nethacked_data::monster_tables::{QuickMimicPet as Pet, QuickMimicShape as Shape, QM};
+    use nethacked_data::symbols::cmap;
+    // C dogmove.c qm[]: nine rows, two of them for a housecat, the last for any pet
+    assert_eq!(QM.len(), 9);
+    assert_eq!(
+        QM[0],
+        (Pet::Species(Pm::LITTLE_DOG), Shape::Monster(Pm::KITTEN))
+    );
+    assert_eq!(QM[7], (Pet::Class('d'), Shape::Furniture(cmap::S_sink)));
+    assert_eq!(QM[8], (Pet::Any, Shape::Object(K::TRIPE_RATION)));
+}

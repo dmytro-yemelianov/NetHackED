@@ -685,7 +685,7 @@ def render_monster_tables(t, objs, maps):
     where = lambda k: t[k][0]["src"]
     shop = lambda n: ("ShopClass::Random" if n == "random" else "ShopClass::Vegetarian" if n == "vegetarian"
                       else f"ShopClass::Class({cls(n)})")
-    out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::symbols::cmap;\nuse crate::ItemKindId;\n\n"
+    out = (HEADER + "use nethacked_types::ItemClass;\n\nuse crate::symbols::cmap;\nuse crate::{ItemKindId, MonsterSpeciesId};\n\n"
            "/// C `struct throw_and_return_weapon` (include/hack.h:864).\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n"
            "pub struct ThrowAndReturn {\n    /// `otyp`.\n    pub otyp: ItemKindId,\n    /// `range`.\n    pub range: i32,\n"
            "    /// `tethered`.\n    pub tethered: bool,\n}\n\n"
@@ -704,7 +704,15 @@ def render_monster_tables(t, objs, maps):
            "    /// `annotation`: the shorter name of `#overview`; `None` if the same.\n    pub annotation: Option<&'static str>,\n"
            "    /// `symb`: the class of the shop.\n    pub class: ShopClass,\n    /// `prob`: the share of shops in percent.\n"
            "    pub share: u32,\n    /// `iprobs[]` without its `{ 0, 0 }` fillers: `(percent, goods)`.\n"
-           "    pub goods: &'static [(u32, ShopItem)],\n}\n\n")
+           "    pub goods: &'static [(u32, ShopItem)],\n}\n\n"
+           "/// `mndx` and `mlet` of C `struct qmchoices` (dogmove.c:1429): which pets a row is for.\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum QuickMimicPet {\n    /// `mndx`.\n"
+           "    Species(MonsterSpeciesId),\n    /// `mlet`, as the letter of `MonsterDef.glyph`.\n    Class(char),\n"
+           "    /// Both 0.\n    Any,\n}\n\n"
+           "/// `m_ap_type` and `mappearance` of C `struct qmchoices` (dogmove.c:1429).\n"
+           "#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum QuickMimicShape {\n    /// `M_AP_MONSTER`.\n"
+           "    Monster(MonsterSpeciesId),\n    /// `M_AP_FURNITURE`, by `cmap` index.\n    Furniture(usize),\n"
+           "    /// `M_AP_OBJECT`.\n    Object(ItemKindId),\n}\n\n")
     out += slice_of("RWEP", f"C `rwep[]` ({where('rwep')}): what a monster throws, in order of preference.", "ItemKindId",
                     [kind(r["obj"]) for r in t["rwep"]])
     out += slice_of("PWEP", f"C `pwep[]` ({where('pwep')}): polearms.", "ItemKindId", [kind(r["obj"]) for r in t["pwep"]])
@@ -733,6 +741,16 @@ def render_monster_tables(t, objs, maps):
                     [f"ShClass {{ name: {rs(s['name'])}, annotation: "
                      f"{'Some(' + rs(s['annotation']) + ')' if 'annotation' in s else 'None'}, class: {shop(s['class'])}, "
                      f"share: {s['share']}, goods: &[{', '.join(goods(g) for g in s['goods'])}] }}" for s in t["shtype"]])
+
+    def quick(r):
+        pm = lambda n: f"MonsterSpeciesId::{n}"
+        pet = (f"Species({pm(r['species'])})" if "species" in r else f"Class({r['class']!r})" if "class" in r else "Any")
+        shape = {"monster": f"Monster({pm(r['shape'])})", "furniture": f"Furniture(cmap::{r['shape']})",
+                 "object": f"Object({kind(r['shape'])})"}[r["as"]]
+        return f"(QuickMimicPet::{pet}, QuickMimicShape::{shape})"
+
+    out += slice_of("QM", f"C `qm[]` ({where('quick_mimic')}): what a pet that ate a mimic may look like; the last row fits any.",
+                    "(QuickMimicPet, QuickMimicShape)", [quick(r) for r in t["quick_mimic"]])
     return out.rstrip("\n") + "\n"
 
 
@@ -819,7 +837,7 @@ GRAMMAR_TABLES = ["special_subjs", "one_off", "as_is", "already_plural", "ch_k",
                   "shirt_msgs", "hawaiian_motifs", "apron_msgs"]
 OBJECT_TABLES = ["japanese_items", "wrp", "wrpsym", "o_ranges", "spellings", "shuffle_classes", "shuffle_types",
                  "uniq_objs", "def_inv_order", "dknowns", "grownups", "alt_names"]
-MONSTER_TABLES = ["rwep", "pwep", "arwep", "hwep", "mimic_syms", "furnsyms", "ghostnames", "shtype"]
+MONSTER_TABLES = ["rwep", "pwep", "arwep", "hwep", "mimic_syms", "furnsyms", "ghostnames", "shtype", "quick_mimic"]
 COLORS = {}  # set by main(): C colour name -> index
 
 
