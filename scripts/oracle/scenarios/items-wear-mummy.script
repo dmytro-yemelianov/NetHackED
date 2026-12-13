@@ -1,0 +1,11 @@
+; items-wear-mummy: a human mummy and a gnome mummy with their wrapping, a kobold mummy and a ghoul without; more wrapping on the floor;
+; (m_dowear, mummy wrapping, can_wear_arm)
+@turns
+@calls m_move mpickstuff m_dowear mon_wield_item postmov
+@cap 600
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

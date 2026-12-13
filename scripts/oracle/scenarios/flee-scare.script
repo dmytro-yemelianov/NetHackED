@@ -4,6 +4,7 @@
 @calls onscary m_move mfndpos set_apparxy
 @cap 1000
 setup
+monset gnome_lord hp 1
 probe
 log on
 repeat 25 keys ms

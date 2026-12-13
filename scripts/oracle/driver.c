@@ -18,6 +18,7 @@
    mkmon M X Y F  call makemon(&mons[M] or NULL for "-", X, Y, flags F in hex)
                   without any game command: `cmd mkmon ...`, then the draws
    makedog        call makedog(): the starting pet (option pettype) next to the hero
+   monset NAME FIELD N  change every monster NAME (_ for space): hp, hpmax, tame (1), peaceful, traps
    hungry N       every pet's hungrytime = moves + N (N may be negative)
    table NAME ..  write a table to $NH_ORACLE_TABLE (sight, names, mondata)
      mark NAME    write "=== mark NAME" into the log
@@ -51,6 +52,7 @@ void oracle_table(const char *);
 void oracle_mkmon(int, int, int, unsigned long);
 void oracle_makedog(void);
 void oracle_hungry(int);
+void oracle_monset(const char *);
 
 struct ext_func_tab {
     unsigned char key;
@@ -106,6 +108,10 @@ static const char *next_item(void) {
         else if (!strcmp(it, "log off")) rnglog_enabled = 0;
         else if (!strncmp(it, "yn-default ", 11)) yn_default = it[11];
         else if (!strncmp(it, "table ", 6)) oracle_table(it + 6);
+        else if (!strncmp(it, "monset ", 7)) {
+            note("cmd", it);
+            oracle_monset(it + 7);
+        }
         else if (!strncmp(it, "hungry ", 7)) {
             note("cmd", it);
             oracle_hungry(atoi(it + 7));

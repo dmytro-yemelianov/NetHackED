@@ -3,6 +3,7 @@
 @calls m_dowear
 @cap 1000
 setup
+monset hill_orc hp 1
 probe
 log on
 repeat 6 keys Fl

@@ -18,5 +18,5 @@ des.teleport_region({ region = {8,5,8,5}, region_islev = true, dir = "both" });
 des.finalize_level();
 for k, v in pairs(nh.stairways()) do des.terrain(v.x, v.y, "."); end
 u.uhp = 300; u.uhpmax = 300;
-des.monster({ id = "hill orc", x = 9, y = 5, peaceful = 0, asleep = 0, hp = 1,
+des.monster({ id = "hill orc", x = 9, y = 5, peaceful = 0, asleep = 0,
   inventory = function() des.object({ id = "amulet of life saving", buc = "uncursed" }); end });

@@ -1,0 +1,2428 @@
+# scenario: death-vampire
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 13
+# Co: 18
+# In: 7
+# Wi: 7
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: death-vampire.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 12
+# end-Dx: 13
+# end-Co: 17
+# end-In: 7
+# end-Wi: 7
+# end-Ch: 11
+# end-hp: 122
+# end-hpmax: 892
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 51
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{17}010002080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 23,7 up=1 ladder=0 to=7,5 traversed=0
+mon 67 mnum=106 species=106 cham=227 x=9 y=4 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=536870912
+mon 66 mnum=129 species=129 cham=226 x=9 y=5 mux=0 muy=0 mhp=22 mhpmax=22 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536870912
+hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=69 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=56 uy0=12 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":62,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":63,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":64,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":65,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 226 born=1 died=0 flags=16
+vitals 227 born=1 died=0 flags=16
+cmd monset vampire hp 2
+cmd monset vampire_lord hp 2
+cmd key m
+cmd key s
+rng rn2(3)=2 @create_gas_cloud region.c:1303
+rng rn2(4)=2 @decide_to_shapeshift mon.c:4899
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=69 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":10}
+mon 66 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
+cmd key m
+cmd key s
+mon 66 movement=0 misc_worn_check=0
+hero umovement=0
+call m_dowear 66 creation=0
+ret m_dowear -
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=8 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(4)=2 @decide_to_shapeshift mon.c:4899
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(79)=12 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":14}
+mon 66 mux=8 muy=5 movement=12
+hero hp=895 moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(20)=3 @hitum uhitm.c:780
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the vampire bat!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=4 @known_hitum uhitm.c:625
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(4)=3 @decide_to_shapeshift mon.c:4899
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(79)=16 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":18}
+mon 66 mhp=15 movement=24
+hero hp=889 moves=4 ux0=8 uy0=5 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(8)=5 @dmgval weapon.c:227
+msg You destroy the fog cloud!
+mon 67 mhp=10 mhpmax=10
+call newcham 67 mdat=227 ncflags=0x0
+rng rn2(10)=3 @mgender_from_permonst mon.c:5269
+rng d(11,8)=45 @newmonhp makemon.c:1042
+mon 67 mnum=227 species=227 mhp=45 mhpmax=45 m_lev=11
+ret newcham 1
+msg The fog cloud suddenly reconstitutes and rises as a vampire lord!
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+msg The vampire bat just misses!
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:662
+rng rn2(79)=71 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":17}
+mon 67 cham=-1 movement=24
+mon 66 mhp=16 movement=12
+hero hp=885 moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+msg You attack thin air.
+mon 67 movement=12 misc_worn_check=0
+hero umovement=0
+call m_dowear 67 creation=0
+ret m_dowear -
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(79)=30 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":16}
+mon 67 mux=8 muy=5
+mon 66 mhp=17 movement=24
+hero hp=125 moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(79)=53 @moveloop_core allmain.c:360
+rng rn2(31)=25 @moveloop_core allmain.c:415
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":15}
+mon 66 mhp=18
+hero hp=104 moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=1 @poisoned attrib.c:362
+rng d(2,2)=4 @poisoned attrib.c:395
+msg You feel weaker!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(79)=32 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":14}
+mon 66 mhp=19 movement=12
+hero hp=87 str=15 moves=8 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=65 @regen_hp allmain.c:662
+rng rn2(79)=66 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":13}
+mon 67 movement=24
+mon 66 mhp=20
+hero hp=74 moves=9 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=19 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=21 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:662
+rng rn2(19)=9 @exercise attrib.c:509
+rng rn2(79)=1 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":12}
+mon 67 movement=12
+mon 66 mhp=21 movement=24
+hero hp=132 moves=10 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=19 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(79)=64 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":11}
+mon 66 mhp=22 movement=12
+hero hp=119 moves=11 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(20)=14 @hitum uhitm.c:780
+msg You miss the vampire bat.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The vampire bat just misses!
+rng rnd(21)=16 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=68 @regen_hp allmain.c:662
+rng rn2(79)=29 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":10}
+mon 66 movement=24
+hero hp=109 moves=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=10 @exercise attrib.c:509
+rng rnd(20)=4 @hitum uhitm.c:780
+msg You miss the vampire lord.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=44 @regen_hp allmain.c:662
+rng rn2(79)=40 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":9}
+hero hp=128 moves=13 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(79)=19 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":8}
+hero hp=108 moves=14 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=21 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(79)=25 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":7}
+hero hp=134 moves=15 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(79)=25 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":6}
+mon 67 movement=24
+mon 66 movement=12
+hero moves=16 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(79)=45 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":5}
+mon 67 movement=12
+mon 66 movement=24
+hero hp=136 moves=17 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=8 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(79)=65 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":4}
+hero hp=120 moves=18 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=8 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=21 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:662
+rng rn2(79)=38 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":3}
+mon 66 movement=12
+hero hp=126 moves=19 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=13 @hitum uhitm.c:780
+msg You miss the vampire bat.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+msg The vampire bat just misses!
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(79)=66 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":2}
+mon 66 movement=24
+hero hp=115 moves=20 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=12 @hitum uhitm.c:780
+msg You miss the vampire lord.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+msg The vampire bat just misses!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(79)=15 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":1}
+hero hp=97 moves=21 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+msg The vampire bat just misses!
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=68 @regen_hp allmain.c:662
+rng rn2(79)=10 @moveloop_core allmain.c:360
+sq 9 4 region={"gas":0,"glyph":4024,"ttl":0}
+hero hp=81 moves=22 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+msg The vampire bat just misses!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+msg You see a gas cloud dissipate.
+rng rn2(100)=51 @regen_hp allmain.c:662
+rng rn2(79)=59 @moveloop_core allmain.c:360
+sq 9 4 region={}
+mon 66 movement=12
+hero hp=72 moves=23 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=19 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=89 @regen_hp allmain.c:662
+rng rn2(79)=52 @moveloop_core allmain.c:360
+mon 66 movement=24
+hero hp=60 moves=24 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(79)=75 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+hero hp=136 moves=25 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=21 @regen_hp allmain.c:662
+rng rn2(79)=14 @moveloop_core allmain.c:360
+hero hp=126 moves=26 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+msg The vampire bat just misses!
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(79)=49 @moveloop_core allmain.c:360
+hero hp=109 moves=27 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=20 @hitum uhitm.c:780
+msg You miss the vampire bat.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=9 @poisoned attrib.c:362
+rng rn2(10)=7 @poisoned attrib.c:388
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(79)=7 @moveloop_core allmain.c:360
+mon 67 movement=24
+mon 66 movement=12
+hero hp=71 moves=28 track={"cnt":27,"pnt":27,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(20)=17 @hitum uhitm.c:780
+msg You miss the vampire lord.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=8 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(79)=47 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+mon 67 movement=12
+hero hp=133 moves=29 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=21 @poisoned attrib.c:362
+rng rn2(10)=8 @poisoned attrib.c:388
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(79)=40 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+mon 66 movement=24
+hero hp=118 moves=30 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=10 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=21 @poisoned attrib.c:362
+rng rn2(10)=4 @poisoned attrib.c:388
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(79)=44 @moveloop_core allmain.c:360
+hero hp=86 moves=31 track={"cnt":30,"pnt":30,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=8 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(79)=46 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+hero hp=131 moves=32 track={"cnt":31,"pnt":31,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=21 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=10 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(79)=48 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+mon 67 movement=24
+mon 66 movement=12
+hero hp=129 moves=33 track={"cnt":32,"pnt":32,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=12 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(79)=67 @moveloop_core allmain.c:360
+mon 67 movement=12
+hero hp=109 moves=34 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=27 @poisoned attrib.c:362
+rng rn2(10)=1 @poisoned attrib.c:388
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=6 @regen_hp allmain.c:662
+rng rn2(79)=30 @moveloop_core allmain.c:360
+mon 66 movement=24
+hero hp=92 moves=35 track={"cnt":34,"pnt":34,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
+msg You hit the vampire bat!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=23 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=7 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=51 @regen_hp allmain.c:662
+rng rn2(79)=2 @moveloop_core allmain.c:360
+mon 66 mhp=18
+hero hp=76 moves=36 track={"cnt":35,"pnt":35,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(20)=9 @hitum uhitm.c:780
+msg You miss the vampire lord.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=24 @poisoned attrib.c:362
+rng rn2(10)=0 @poisoned attrib.c:388
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:662
+rng rn2(79)=44 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+mon 66 mhp=19
+hero hp=125 moves=37 track={"cnt":36,"pnt":36,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(79)=43 @moveloop_core allmain.c:360
+mon 67 movement=24
+mon 66 mhp=20 movement=12
+hero hp=108 moves=38 track={"cnt":37,"pnt":37,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=20 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=10 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(79)=10 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 66 mhp=21 movement=24
+hero hp=90 moves=39 track={"cnt":38,"pnt":38,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+msg The vampire bat just misses!
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(19)=16 @exercise attrib.c:509
+rng rn2(79)=36 @moveloop_core allmain.c:360
+mon 66 mhp=22
+hero hp=75 moves=40 track={"cnt":39,"pnt":39,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=5 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=20 @poisoned attrib.c:362
+rng rn2(10)=5 @poisoned attrib.c:388
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=17 @regen_hp allmain.c:662
+rng rn2(79)=18 @moveloop_core allmain.c:360
+mon 66 movement=12
+hero hp=47 moves=41 track={"cnt":40,"pnt":40,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(79)=65 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+mon 67 movement=24
+mon 66 movement=24
+hero hp=135 moves=42 track={"cnt":41,"pnt":41,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=11 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=21 @poisoned attrib.c:362
+rng rn2(10)=8 @poisoned attrib.c:388
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(1,8)=7 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,6)=3 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(79)=62 @moveloop_core allmain.c:360
+mon 67 movement=12
+mon 66 movement=12
+hero hp=95 moves=43 track={"cnt":42,"pnt":42,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key l
+rng rn2(19)=3 @exercise attrib.c:509
+rng rnd(20)=14 @hitum uhitm.c:780
+msg You miss the vampire bat.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=2 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=10 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(79)=23 @moveloop_core allmain.c:360
+hero hp=90 moves=44 track={"cnt":43,"pnt":43,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key u
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnd(20)=20 @hitum uhitm.c:780
+msg You miss the vampire lord.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=21 @mattacku mhitu.c:806
+rng d(1,8)=3 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=9 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=3 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(79)=27 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+mon 66 movement=24
+hero hp=132 moves=45 track={"cnt":44,"pnt":44,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key n
+msg You attack thin air.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:806
+rng d(1,8)=8 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,6)=4 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=5 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=17 @poisoned attrib.c:362
+rng rn2(10)=1 @poisoned attrib.c:388
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(79)=61 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+mon 67 movement=24
+hero hp=118 moves=46 track={"cnt":45,"pnt":45,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key h
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=6 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=6 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+rng d(1,8)=2 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=19 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=13 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(79)=61 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+rng rn2(31)=23 @moveloop_core allmain.c:415
+mon 67 movement=12
+hero hp=121 moves=47 track={"cnt":46,"pnt":46,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key y
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,6)=1 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
+msg The vampire bat's bite was poisoned!
+rng rn2(30)=0 @poisoned attrib.c:362
+rng d(4,6)=10 @poisoned attrib.c:365
+msg You feel very sick!
+msg You feel weaker!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(79)=44 @moveloop_core allmain.c:360
+mon 66 movement=12
+hero hp=92 hpmax=892 str=12 moves=48 track={"cnt":47,"pnt":47,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key b
+msg You attack thin air.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:806
+rng d(1,8)=6 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @mattacku mhitu.c:806
+rng d(1,8)=4 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(79)=26 @moveloop_core allmain.c:360
+mon 66 movement=24
+hero hp=76 moves=49 track={"cnt":48,"pnt":48,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key k
+msg You attack thin air.
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=1 @mhitm_ad_drli uhitm.c:2482
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=14 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,6)=2 @hitmu mhitu.c:1187
+msg The vampire bat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=18 @mattacku mhitu.c:806
+rng d(0,0)=0 @hitmu mhitu.c:1187
+rng rn2(10)=0 @mhitm_mgc_atk_negated uhitm.c:87
+msg The vampire bat bites again!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(79)=54 @moveloop_core allmain.c:360
+hero hp=60 moves=50 track={"cnt":49,"pnt":49,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key F
+cmd key j
+msg You attack thin air.
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:806
+rng d(1,8)=5 @hitmu mhitu.c:1187
+msg The vampire lord hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=10 @mattacku mhitu.c:806
+rng d(1,8)=1 @hitmu mhitu.c:1187
+msg The vampire lord bites!
+rng rn2(3)=0 @mhitm_ad_drli uhitm.c:2482
+rng rn2(10)=2 @mhitm_mgc_atk_negated uhitm.c:87
+msg Farvel level 1.
+ask Die?

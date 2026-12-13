@@ -1410,6 +1410,40 @@ oracle_hungry(int n)
             EDOG(m)->hungrytime = svm.moves + n;
 }
 
+/* the driver's `monset NAME FIELD VALUE` item: change every monster of the species NAME
+   (underscores for spaces): hp, hpmax, tame (VALUE 1: tamedog), peaceful, traps (mtrapseen) */
+void
+oracle_monset(const char *args)
+{
+    char nm[64], f[32], *c;
+    long v = 0;
+    int mndx;
+    struct monst *m;
+
+    if (sscanf(args, "%63s %31s %ld", nm, f, &v) < 2)
+        return;
+    for (c = nm; *c; c++)
+        if (*c == '_')
+            *c = ' ';
+    mndx = name_to_mon(nm, (int *) 0);
+    if (mndx < 0)
+        return;
+    for (m = fmon; m; m = m->nmon) {
+        if (monsndx(m->data) != mndx)
+            continue;
+        if (!strcmp(f, "hp"))
+            m->mhp = (int) v;
+        else if (!strcmp(f, "hpmax"))
+            m->mhpmax = (int) v;
+        else if (!strcmp(f, "tame"))
+            (void) tamedog(m, (struct obj *) 0, FALSE);
+        else if (!strcmp(f, "peaceful"))
+            m->mpeaceful = (unsigned) v;
+        else if (!strcmp(f, "traps"))
+            m->mtrapseen = (unsigned long) v;
+    }
+}
+
 /* the driver's `table <name> <args>` item */
 void
 oracle_table(const char *what)

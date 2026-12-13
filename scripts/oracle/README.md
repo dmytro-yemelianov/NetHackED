@@ -113,6 +113,7 @@ The script, one line each (`;` starts a comment):
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
 | `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
 | `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
+| `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `peaceful`, `traps` (`mtrapseen` bits). The change shows in the next state lines. `des.monster` has no hit points or tameness |
 | `hungry N` | each pet's `hungrytime` becomes `moves + N` (N may be negative: a hungry pet) |
 | `table NAME ARGS` | write a table (see `@table`) |
 | `repeat N LINE` | LINE, N times |

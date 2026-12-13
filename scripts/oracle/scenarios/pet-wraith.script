@@ -1,0 +1,13 @@
+; pet-wraith: the dog of the start is hungry; three wraith corpses lie next to it: it eats them and gains levels (dog_eat, mlevelgain, grow_up, little_to_big)
+@pet dog
+@turns
+@calls dog_move mpickstuff
+@cap 1200
+@timeout 120
+setup
+probe
+log on
+hungry -400
+repeat 60 keys ms
+log off
+probe

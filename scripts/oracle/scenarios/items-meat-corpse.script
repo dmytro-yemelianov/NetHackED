@@ -1,0 +1,11 @@
+; items-meat-corpse: a ghoul, a baby purple worm and a piranha-free room: they eat corpses on the floor (meatcorpse, m_consume_obj, mon_givit);
+; corpses of a lizard, a floating eye, a newt, a wraith, a green slime, a cockatrice, a small mimic
+@turns
+@calls m_move mpickstuff m_dowear mon_wield_item postmov
+@cap 600
+setup
+probe
+log on
+repeat 60 keys ms
+log off
+probe
