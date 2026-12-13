@@ -111,7 +111,7 @@ impl SimulationWorld {
         self.bring_company(&birth, def, events);
         self.equip(&birth, def, events);
         self.set_strategy(&birth, def);
-        // not modelled: deliver_obj_to_mon, objects on their way to a monster (V1)
+        // not modelled: deliver_obj_to_mon, objects on their way to a monster (M6)
         self.appears(&birth, events);
         Some(birth.mon)
     }

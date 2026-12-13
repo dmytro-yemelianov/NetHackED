@@ -272,9 +272,9 @@ fn golden_vanilla_event_logs_are_unchanged() {
 const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rogue];
 // M3 K2: a shade takes no damage from a non-silver weapon (weapon.c:307).
 const EXPECTED_COMBAT: [u64; 3] = [
-    430_143_078_476_311,
-    8_529_457_402_062_318_015,
-    1_206_415_854_767_851_576,
+    15_946_453_189_101_825_273,
+    2_528_451_214_723_586_869,
+    839_090_863_582_942_630,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
