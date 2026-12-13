@@ -84,6 +84,7 @@ C lines are `end - line + 1` of the functions on a card's **Ports** line, as `py
 | 0 | Seams | `sim` | X0 → X1 → X2 | – | Sonnet | after Prep |
 | 0 | Oracle | `oracle` | O5 | – | Sonnet | after Prep |
 | 0 | Loader | `oracle` | X3 | – | Sonnet | after O5's and X1's commits |
+| 1 | Scenes | `oracle` | O6 | – | Sonnet | after X3 |
 | 1 | Sight | `sight` | S1 (1,194) → N1 (682) | 1,876 | Opus | after gate 0 |
 | 1 | Walk | `walk` | W1 (1,043) → W2 (1,048) | 2,091 | Opus | after gate 0 |
 | 1 | Create | `create` | C1 (757) → C2 (557) → C3 (858) | 2,172 | Opus | after gate 0 |
@@ -295,6 +296,18 @@ Starts after the commits of O5 and X1; the orchestrator merges X1's into the wor
 - [ ] Tests: a level and its monsters make the same block again when written back; `mon_diff` finds a planted difference in each field; every generated predicate of X0 equals the `mondata` table for all 383 species.
 - [ ] Goldens must not move.
 - **Report handoff:** how a card calls each function, with one example.
+
+### Task O6: The same game twice, the looks of objects, the scenes of wave 2 (Sonnet, lane `oracle`, after X3)
+
+Runs beside wave 1; merged at gate 1.
+
+**Files:** `scripts/oracle/`, `tests/oracle/`, `crates/nethacked-sim/src/oracle/`.
+
+- [ ] **The same game twice.** A scenario has a seed: `@seed <n>`, by default a number made from its name. The driver gives it to both generators (`init_random`, options.c:7161; `reseed_random`, rnd.c:290, must not break it), and the kit's clock stands at a fixed time (`getnow` of calendar.c), `@now` to choose another, so that the moon, the night and Friday 13 do not depend on the day of the recording. `@want` tries the next seeds and the trace keeps the one it used as `# seed:`. Test: two recordings of one scenario are the same bytes. `coverage.sh` uses the same seeds, so its table is about the stored traces and not about a sample.
+- [ ] **The looks.** A `looks` line in the `level` block gives C's shuffled descriptions: each kind whose `oc_descr_idx` is not its own. The loader applies it. Found by lane `gear`: without it seven of 775 calls of `m_dowear` differ only in the name of a shuffled kind.
+- [ ] All monster traces of O5 are recorded again with these. The old traces stay as they are.
+- [ ] **Scenes for wave 2**, from the list of unreached lines in `tests/oracle/coverage.tsv`: the hero changes places with a pet; walks into and strikes a mimic, a hidden and an unseen monster, and searches beside one (V3); a hungry pet begs, a pet comes back after a long time away, a thrown treat tames (P1); a shrieker, a mind flayer, a killer bee with royal jelly, a leprechaun with gold (T2); hiders that are disturbed, sleepers woken by noise (V2); zombies and mummies of several kinds leave their corpse, a monster bursts its armor (D1, D2); arrival where there is no room (V1); `#name` with its refusals (N1). What C cannot stage stays out, with the reason in the README.
+- **Report handoff:** the new lines of the format, the traces by card, the lines still unreached by card.
 
 **Gate 0:** merge `sim` and `oracle`, `check-all.sh`, goldens with X2's cause, push, CI, tag, review.
 
