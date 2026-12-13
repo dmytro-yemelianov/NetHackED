@@ -177,13 +177,13 @@ impl SimulationWorld {
     pub fn maybe_gasp(&mut self, mon: ActorId) -> Option<String> {
         let ptr = self.mdat(mon)?;
         let mut msound = ptr.msound;
-        let (name, mlet, maligntyp) = (ptr.name.clone(), ptr.glyph, ptr.maligntyp);
-        let guardian = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let (species, mlet, maligntyp) = (ptr.id, ptr.glyph, ptr.maligntyp);
+        // C `urole.guardnum`
+        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let guardnum = self.ruleset.monster(quest.guardian_name).and_then(|d| d.id);
         let coaligned = alignment_type(self.hero_alignment()) == i32::from(maligntyp.signum());
         // other roles' guardians and cross-aligned priests don't gasp
-        if (msound == Ms::Guardian && !name.eq_ignore_ascii_case(guardian.guardian_name))
-            || (msound == Ms::Priest && !coaligned)
-        {
+        if (msound == Ms::Guardian && species != guardnum) || (msound == Ms::Priest && !coaligned) {
             msound = Ms::Silent;
         }
         let dogasp = match msound {

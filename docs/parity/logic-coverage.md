@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 500 | 278 |
+| all | 5099 | 1661 | 513 | 286 |
 
 ## By area
 
@@ -17,10 +17,10 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 57 | 24 |
 | hero | 229 | 90 | 27 | 16 |
-| interface | 1620 | 233 | 45 | 25 |
-| items | 1303 | 541 | 219 | 123 |
+| interface | 1620 | 233 | 49 | 26 |
+| items | 1303 | 541 | 220 | 124 |
 | levelgen | 586 | 122 | 7 | 3 |
-| monsters | 462 | 184 | 86 | 52 |
+| monsters | 462 | 184 | 94 | 58 |
 | world | 648 | 322 | 59 | 35 |
 
 ## By file
@@ -49,8 +49,8 @@ Referenced is not the same as ported exactly.
 | do.c | world | 44 | 33 | 11 | 6 |
 | do_name.c | interface | 55 | 12 | 10 | 3 |
 | do_wear.c | items | 79 | 42 | 35 | 15 |
-| dog.c | monsters | 21 | 9 | 3 | 0 |
-| dogmove.c | monsters | 20 | 9 | 4 | 2 |
+| dog.c | monsters | 21 | 9 | 5 | 3 |
+| dogmove.c | monsters | 20 | 9 | 9 | 5 |
 | dokick.c | world | 22 | 15 | 2 | 2 |
 | dothrow.c | items | 39 | 21 | 16 | 11 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
@@ -84,7 +84,7 @@ Referenced is not the same as ported exactly.
 | mklev.c | levelgen | 57 | 22 | 2 | 1 |
 | mkmap.c | levelgen | 14 | 3 | 0 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 1 | 0 |
-| mkobj.c | items | 99 | 23 | 12 | 9 |
+| mkobj.c | items | 99 | 23 | 13 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 0 | 0 |
 | mon.c | monsters | 129 | 47 | 29 | 16 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
@@ -92,7 +92,7 @@ Referenced is not the same as ported exactly.
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 0 | 0 |
 | mthrowu.c | combat | 28 | 16 | 3 | 2 |
-| muse.c | monsters | 44 | 25 | 7 | 4 |
+| muse.c | monsters | 44 | 25 | 8 | 4 |
 | music.c | items | 14 | 9 | 0 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 34 | 0 | 0 | 0 |
@@ -127,7 +127,7 @@ Referenced is not the same as ported exactly.
 | shk.c | items | 137 | 47 | 1 | 1 |
 | shknam.c | items | 17 | 7 | 1 | 0 |
 | sit.c | items | 7 | 7 | 2 | 2 |
-| sounds.c | interface | 28 | 15 | 2 | 0 |
+| sounds.c | interface | 28 | 15 | 6 | 1 |
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
 | spell.c | items | 43 | 20 | 6 | 5 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 0 | 0 |
 | worn.c | items | 27 | 3 | 2 | 2 |
 | write.c | items | 4 | 1 | 0 | 0 |
-| zap.c | items | 85 | 53 | 18 | 9 |
+| zap.c | items | 85 | 53 | 18 | 10 |
 
 ## Regex-fallback files
 
