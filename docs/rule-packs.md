@@ -91,6 +91,53 @@ ai_behavior = "MeleeHunter"
 abilities = []
 ```
 
+#### The flags and the facts of C
+
+A species has one answer to every question of C's `mondata.h`. C keeps the answers in words: the flags `M1_*`, `M2_*` and `M3_*`, the resistances `mresists` and `mconveys`, `mr` and `mcolor`. A pack names them in text:
+
+- `flags`: the flags without the prefix and in lowercase (`fly`, `nohands`, `hostile`, `mindless`, `see_invis`, `human`, ...). Giving `flags` replaces the whole list.
+- `gen_flags`: the `G_*` flags (`uniq`, `nogen`, `genocide`, ...).
+- `mr`: magic resistance in percent, a number as in C.
+- `resists` and `conveys`: lists of `MR_*`/`MR2_*` names without the prefix: `fire`, `cold`, `sleep`, `disint`, `elec`, `poison`, `acid`, `stone`, `see_invis`, `levitate`, `waterwalk`, `magbreath`, `displaced`, `strength`, `fumbling`.
+- `color`: the name of a `CLR_*` colour without the prefix: `black`, `red`, `green`, `brown`, `blue`, `magenta`, `cyan`, `gray`, `no_color`, `orange`, `bright_green`, `yellow`, `bright_blue`, `bright_magenta`, `bright_cyan`, `white`.
+
+The booleans (`mindless`, `always_hostile`, `peaceful_by_default`, `is_human`, `is_unique`, `m2_race`) and `intrinsics` are other ways to write the same bits: `mindless` is the flag `mindless`, `always_hostile` is `hostile`, `peaceful_by_default` is `peaceful`, `is_human` is `human`, `m2_race` is one of `human`, `elf`, `dwarf`, `gnome`, `orc`, `is_unique` is the G flag `uniq`, `intrinsics.see_invisible` is `see_invis`, and the resistances of `intrinsics` (`fire_resistance`, `cold_resistance`, `shock_resistance`, `sleep_resistance`, `poison_resistance`, `acid_resistance`, `disintegration_resistance`) and `levitation` are the bits of `resists`. Whatever a pack writes ends up in the words, for a patch and for a new species, and a field that is taken away takes its bit away (a patch with `intrinsics = {}` removes the fire resistance of a red dragon). If a pack writes two fields that contradict each other, such as `flags = ["hostile"]` with `always_hostile = false`, the build fails with an error that names the species and both fields. `export-vanilla` writes all of these, so a species copied from the export under a new name (`new = true`) equals its model in every field but the name.
+
+<!-- test: species_facts.rs builds the block below -->
+```toml
+[[monster]]
+name = "ember wolf"
+new = true
+glyph = "d"
+base_hp = 20
+max_hp = 20
+ac = 4
+level = 4
+speed = 14
+alignment = "Neutral"
+intrinsics = { fire_resistance = true }
+attacks = [{ at = "Bite", ad = "Fire", n = 2, d = 6 }]
+size = "Medium"
+peaceful_by_default = false
+always_hostile = true
+maligntyp = 0
+msound = "Other"
+is_human = false
+is_unique = false
+mindless = false
+ai_behavior = "MeleeHunter"
+abilities = []
+flags = ["animal", "carnivore", "hostile", "nohands"]
+mr = 20
+resists = ["fire"]
+conveys = ["fire"]
+color = "orange"
+
+[[monster]]
+name = "red dragon"
+intrinsics = {}
+```
+
 #### Removing a monster:
 Set `remove = true`:
 ```toml
@@ -158,7 +205,7 @@ cargo run -p nethacked-pack -- build packs/examples/hard-mode -o hard-mode.nhpac
 ```
 
 An `.nhpack` file is a deterministic, canonical JSON file containing:
-- `format`: Pack format version (`1`).
+- `format`: Pack format version (`2`). A file of another version is refused with the instruction to build the pack again from its directory; older files are not converted.
 - `manifest`: Pack metadata (`id`, `name`, `version`, `base`, `description`).
 - `ruleset`: Complete resolved ruleset data.
 - `hash`: Cryptographic SHA-256 digest (`sha256:<hex>`) of the canonical ruleset JSON.

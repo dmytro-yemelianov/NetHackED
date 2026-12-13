@@ -99,6 +99,7 @@ fn actual_captured_preedit_bundle_hash_and_bytes_remain_exact() {
     const OLD_BYTES_SHA256: &str =
         "1aec24d86de7ac76b6920540773ac7aefe388a824b5a2b4e785a519bac707839";
     let (mut old, _) = build_from_files(&vanilla_pack_files()).unwrap();
+    old.format = 1; // the bundle of v0.7
     for def in &mut old.ruleset.monsters {
         def.corpse_thaw_policy = Policy::Ordinary;
     }
@@ -133,13 +134,10 @@ fn actual_captured_preedit_bundle_hash_and_bytes_remain_exact() {
     assert!(!std::str::from_utf8(&bytes)
         .unwrap()
         .contains("corpse_thaw_policy"));
-    let (loaded, reference, decoded) = load_nhpack_bytes(&bytes).unwrap();
-    assert_eq!(reference.hash, OLD_HASH);
-    assert!(loaded
-        .monsters
-        .iter()
-        .all(|m| m.corpse_thaw_policy == Policy::Ordinary));
-    assert_eq!(nhpack_to_bytes(&decoded), bytes);
+    // GR4-3: no compatibility with older files during development: it is refused, with the way out
+    let err = load_nhpack_bytes(&bytes).unwrap_err();
+    assert!(matches!(err, nethacked_pack::PackError::Format(1)), "{err}");
+    assert!(err.to_string().contains("Build the pack again"));
 }
 
 #[cfg(feature = "schema")]

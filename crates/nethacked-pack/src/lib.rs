@@ -62,7 +62,12 @@ impl std::fmt::Display for PackError {
                     "Ruleset hash mismatch: expected {expected}, found {found}"
                 )
             }
-            Self::Format(v) => write!(f, "Unsupported rule pack format version: {v}"),
+            Self::Format(v) => write!(
+                f,
+                "Unsupported rule pack format version {v}: this build reads version {PACK_FORMAT_VERSION}. \
+                 Build the pack again from its directory (`nethacked-pack build <dir>`); \
+                 packs of older versions are not converted."
+            ),
             Self::Conflict(msg) => write!(f, "{msg}"),
         }
     }

@@ -220,3 +220,26 @@ fn a_species_copied_from_the_export_under_a_new_name_equals_its_model() {
         assert_eq!(again.ruleset.monster(&model.name).unwrap(), model);
     }
 }
+
+/// The example of docs/rule-packs.md builds, and says what the text says.
+#[test]
+fn the_example_of_the_guide_builds() {
+    let guide = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/rule-packs.md"),
+    )
+    .unwrap();
+    let marker = guide
+        .find("<!-- test: species_facts.rs builds the block below -->")
+        .expect("the marker");
+    let block = &guide[marker..];
+    let start = block.find("```toml\n").unwrap() + "```toml\n".len();
+    let block = &block[start..];
+    let example = &block[..block.find("```").unwrap()];
+    let rs = build(example);
+    let wolf = rs.monster("ember wolf").unwrap();
+    assert!(mondata::always_hostile(wolf) && mondata::nohands(wolf));
+    assert_eq!((wolf.mr, wolf.color), (20, 9));
+    assert_eq!((wolf.resists, wolf.conveys), (MResist::FIRE, MResist::FIRE));
+    let dragon = rs.monster_by_id(MonsterSpeciesId::RED_DRAGON).unwrap();
+    assert!(!dragon.resists.intersects(MResist::FIRE));
+}
