@@ -157,19 +157,6 @@ fn mon_wield_item_replays_over_items_wield() {
     report("mon_wield_item", "items-wield");
 }
 
-/// How many calls of `function` in the trace C answered with something but 0:
-/// the stub (it returns 0) differs exactly there.
-fn nonzero_returns(trace: &str, function: &str) -> usize {
-    oracle::load(trace)
-        .events
-        .iter()
-        .filter(|e| {
-            matches!(e, TraceEvent::State { tag, text } if tag == "ret"
-            && text.strip_prefix(function).is_some_and(|v| v.trim() != "0"))
-        })
-        .count()
-}
-
 #[test]
 fn mpickstuff_replays_over_items_meat_corpse() {
     let r = report("mpickstuff", "items-meat-corpse");
@@ -177,11 +164,9 @@ fn mpickstuff_replays_over_items_meat_corpse() {
 }
 
 #[test]
-fn onscary_replays_over_flee_elbereth_and_differs_where_the_engraving_scares() {
+fn onscary_replays_over_flee_elbereth_and_agrees() {
     let r = report("onscary", "flee-elbereth");
-    let scared = nonzero_returns("flee-elbereth", "onscary");
-    assert!(scared > 0, "the engraving scares");
-    assert_eq!(r.calls - r.agreed, scared, "{}", r.summary());
+    assert_eq!(r.agreed, r.calls, "{}", r.summary());
 }
 
 #[test]
