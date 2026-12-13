@@ -3,5 +3,8 @@
 //! (T1, T2, P3) fills the files.
 
 mod chug;
+mod dig;
+mod doors;
 mod fight;
-mod post;
+pub mod post;
+mod web;

@@ -33,7 +33,7 @@ impl SimulationWorld {
 
     /// C `newsym` at its square: shown on the map as itself, it has been seen.
     // C: display.c display_monster
-    fn shows_up(&mut self, mon: ActorId) {
+    pub(crate) fn shows_up(&mut self, mon: ActorId) {
         let m = &self.arena.actors[mon];
         let itself = m.mon.m_ap_type == MApType::Nothing
             || self.protection_from_shape_changers()

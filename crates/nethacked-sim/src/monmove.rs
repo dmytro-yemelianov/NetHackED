@@ -3,6 +3,7 @@
 
 pub mod aggress;
 mod apparxy;
+pub(crate) use apparxy::isok;
 mod avoid;
 pub mod carry;
 pub mod flags;

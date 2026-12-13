@@ -1,56 +1,312 @@
-//! After the step (T1; C monmove.c `postmov`, `m_postmove_effect`, `m_break_boulder`).
-#![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
+//! After the step (T1; C monmove.c `postmov`, `mb_trapped`, `vamp_shift`,
+//! `m_postmove_effect`, `m_everyturn_effect`). The door is in `doors.rs`,
+//! digging and boulders in `dig.rs`, webs in `web.rs`.
+
+use std::sync::Arc;
 
 use nethacked_arena::ActorId;
-use nethacked_types::Coord;
+use nethacked_data::mondata::{amorphous, corpse_eater, hides_under, metallivorous, passes_walls};
+use nethacked_data::MonsterSpeciesId as M;
+use nethacked_i18n::{Messages, Sense};
+use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::events::GameEvent;
-use crate::mon_types::{DoorTools, MMove};
-use crate::world::SimulationWorld;
+use crate::mgear::{EatResult, NC_SHOW_MSG, NO_NC_FLAGS};
+use crate::mkobj::species::Mndx;
+use crate::mon_types::{DoorTools, MMove, MTrap};
+use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
+use crate::props::effects::dist2;
+use crate::world::{say, SimulationWorld};
+
+/// Bit 1 of C's `seenflgs` (monmove.c:1757): `canseemon` before the step.
+pub const SEEN: u8 = 1;
+/// Bit 2 of C's `seenflgs`: `canspotmon`, seen or sensed, before the step.
+pub const SPOTTED: u8 = 2;
+
+/// C `TRAPPED_DOOR` (trap.h:90): the trap that is part of a door.
+const TRAPPED_DOOR: i32 = 24;
+/// C `MON_FLOOR` (monst.h:58): the monster is on the map.
+const MON_FLOOR: i64 = 0;
+
+/// What C `postmov` keeps of the monster's species before its meals, which
+/// may change it (C's cached `ptr`).
+struct Kind {
+    metal: bool,
+    cube: bool,
+    corpses: bool,
+    hider: bool,
+}
 
 impl SimulationWorld {
-    /// C `postmov(mon, ..)` (monmove.c): doors opened, unlocked, broken and
-    /// flowed under, digging, webs. `from` is where the step began, `mmoved`
-    /// what `m_move` found, `seen` whether the hero saw it, `can` its tools as
-    /// they are at the call. Stub (T1): returns `mmoved`.
+    /// C `postmov(mon, ..)` (monmove.c): after the step a vampire may turn to
+    /// fog at a door, a trap may catch it, it opens, unlocks or breaks the
+    /// door or digs; after a step or a whole move it eats, picks up, spins a
+    /// web and hides. Each of them may end the move. `from` is where the step
+    /// began, `mmoved` what `m_move` found, `seenflgs` C's two bits [`SEEN`]
+    /// and [`SPOTTED`], `can` its tools as they are at the call.
+    // not modelled: notice_mon, the line of the option mon_notices, which is
+    // off by default (V2)
     // C: monmove.c postmov
     pub fn postmov(
         &mut self,
-        _mon: ActorId,
-        _from: Coord,
-        mmoved: MMove,
-        _seen: bool,
-        _can: DoorTools,
-        _events: &mut Vec<GameEvent>,
+        mon: ActorId,
+        from: Coord,
+        mut mmoved: MMove,
+        seenflgs: u8,
+        can: DoorTools,
+        events: &mut Vec<GameEvent>,
     ) -> MMove {
-        self.entered_stub("postmov");
+        let canseeit = self.cansee(self.arena.actors[mon].coord);
+        if mmoved == MMove::Moved {
+            if let Some(end) = self.after_the_step(mon, from, seenflgs, can, canseeit, events) {
+                return end;
+            }
+        }
+        if matches!(mmoved, MMove::Moved | MMove::Done) {
+            let Some(kind) = self.kind_before_meals(mon) else {
+                return mmoved;
+            };
+            if self.eats_and_picks_up(mon, &kind, &mut mmoved, events) {
+                return MMove::Died;
+            }
+            self.maybe_spin_web(mon, events);
+            if kind.hider {
+                self.hides_after_moving(mon, events);
+            }
+            // not modelled: after_shk_move, a shopkeeper's bill (M5c)
+        }
         mmoved
     }
 
-    /// C `m_postmove_effect(mon)` (monmove.c): what a step leaves behind
-    /// (a trail of slime, fire). Stub (T1): nothing.
-    // C: monmove.c m_postmove_effect
-    pub fn m_postmove_effect(&mut self, _mon: ActorId) {
-        self.entered_stub("m_postmove_effect");
+    /// The part of `postmov` for a monster that moved: fog, the trap, the
+    /// door, digging. `Some` ends the move.
+    // C: monmove.c postmov
+    fn after_the_step(
+        &mut self,
+        mon: ActorId,
+        from: Coord,
+        seenflgs: u8,
+        can: DoorTools,
+        canseeit: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<MMove> {
+        self.fog_under_the_door(mon, from, seenflgs, events);
+        match self.mintrap(mon, NO_TRAP_FLAGS, events) {
+            MTrap::Killed | MTrap::Moved => return Some(MMove::Died),
+            _ if self.arena.actors.get(mon)?.mon.mstate != MON_FLOOR => {
+                return Some(MMove::Done);
+            }
+            _ => {}
+        }
+        // in case mintrap() caused polymorph
+        let rules = Arc::clone(&self.ruleset);
+        let ptr = rules.monster_for_actor(&self.arena.actors[mon])?;
+        let at = self.arena.actors[mon].coord;
+        let door = matches!(self.level.get_tile(at), Tile::Door { .. });
+        if door
+            && !passes_walls(ptr)
+            && !can.tunnel
+            && self.door_after_step(mon, can, canseeit, events)
+        {
+            return Some(MMove::Died);
+        }
+        // not modelled: iron bars, eaten through (MMOVE_DONE) or passed
+        // between; the engine's Tile has none (M6)
+        if can.tunnel && self.may_dig(at) && self.mdig_tunnel(mon, events) {
+            return Some(MMove::Died);
+        }
+        // not modelled: an engulfer that moved carries the hero along
+        // (u_on_newpos, swallowed; M5b)
+        self.shows_up(mon); // newsym
+        None
     }
 
-    /// C `m_break_boulder(mon, x, y)` (monmove.c): a giant breaks the boulder
-    /// at `at`. Stub (T1): nothing.
-    // C: monmove.c m_break_boulder
-    pub fn m_break_boulder(&mut self, _mon: ActorId, _at: Coord, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("m_break_boulder");
+    /// A vampire in another shape that stepped onto a closed door turns into
+    /// a fog cloud to pass under it. It is put back on its old square for the
+    /// change, so that the line comes at the right place (monmove.c:1475).
+    // C: monmove.c postmov
+    fn fog_under_the_door(
+        &mut self,
+        mon: ActorId,
+        from: Coord,
+        seenflgs: u8,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let at = self.arena.actors[mon].coord;
+        let shut = matches!(
+            self.level.get_tile(at),
+            Tile::Door {
+                state: DoorState::Closed | DoorState::Locked,
+                ..
+            }
+        );
+        if !self.is_vampshifter(mon) || self.mdat(mon).is_none_or(amorphous) {
+            return;
+        }
+        if !shut || !self.can_fog(mon) {
+            return;
+        }
+        if seenflgs != 0 {
+            self.arena.actors[mon].coord = from;
+        }
+        if let Some(fog) = self.species_index(M::FOG_CLOUD) {
+            self.vamp_shift(mon, fog, seenflgs & SEEN != 0, events);
+        }
+        if seenflgs != 0 {
+            self.arena.actors[mon].coord = at;
+        }
+    }
+
+    /// C `vamp_shift(mon, ptr, domsg)`: a vampire takes the shape `to`. True
+    /// when it has it.
+    // C: monmove.c vamp_shift
+    pub(crate) fn vamp_shift(
+        &mut self,
+        mon: ActorId,
+        to: Mndx,
+        domsg: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let shape = self.mdat(mon).and_then(|d| d.id);
+        if shape.is_some() && shape == self.ruleset.monsters.get(to).and_then(|d| d.id) {
+            return true; // already right shape
+        }
+        if !self.is_vampshifter(mon) {
+            return false;
+        }
+        let flags = if domsg { NC_SHOW_MSG } else { NO_NC_FLAGS };
+        // display_nhwindow(WIN_MESSAGE): the line is shown at once anyway
+        self.newcham(mon, Some(to), flags, events)
+    }
+
+    /// C's `ptr` at the meals: what the species eats and whether it hides.
+    fn kind_before_meals(&self, mon: ActorId) -> Option<Kind> {
+        let ptr = self.mdat(mon)?;
+        Some(Kind {
+            metal: metallivorous(ptr),
+            cube: ptr.id == Some(M::GELATINOUS_CUBE),
+            corpses: corpse_eater(ptr),
+            hider: hides_under(ptr) || ptr.glyph == ';', // S_EEL
+        })
+    }
+
+    /// It eats what lies under it, then picks up (monmove.c:1660). True when
+    /// it died of metal. `meatobj` and `meatcorpse` never say that a monster
+    /// died (`EatResult`), and C goes on to `mpickstuff` with it.
+    // C: monmove.c postmov
+    fn eats_and_picks_up(
+        &mut self,
+        mon: ActorId,
+        kind: &Kind,
+        mmoved: &mut MMove,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let m = &self.arena.actors[mon];
+        if self.arena.items_at_floor(m.coord).is_empty() || !m.mon.mcanmove {
+            return false;
+        }
+        if kind.metal && self.meatmetal(mon, events) == EatResult::Died {
+            return true;
+        }
+        if kind.cube && self.meatobj(mon, events) == EatResult::Died {
+            return true;
+        }
+        if kind.corpses && self.meatcorpse(mon, events) == EatResult::Died {
+            return true;
+        }
+        if self.mpickstuff(mon, events) {
+            *mmoved = MMove::Done;
+        }
+        if self.arena.actors.get(mon).is_some_and(|m| m.mon.minvis) {
+            self.shows_up(mon); // newsym; see_wsegs of a long worm (M5b)
+        }
+        false
+    }
+
+    /// A hider or an eel hides; one already hidden stays so, without a draw
+    /// (monmove.c:1696).
+    // C: monmove.c postmov
+    fn hides_after_moving(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let m = &self.arena.actors[mon].mon;
+        let helpless = m.msleeping || !m.mcanmove;
+        if m.mundetected || (!helpless && self.rn2(5) != 0) {
+            self.hideunder(mon, events);
+        }
+        self.shows_up(mon); // newsym
     }
 
     /// C `mb_trapped(mon, canseeit)` (monmove.c): the booby-trapped door
-    /// that `mon` opened goes off. True when `mon` dies. Stub (T1): false.
+    /// that `mon` opened goes off. True when `mon` dies; one that lives knows
+    /// such traps.
     // C: monmove.c mb_trapped
     pub fn mb_trapped(
         &mut self,
-        _mon: ActorId,
-        _canseeit: bool,
-        _events: &mut Vec<GameEvent>,
+        mon: ActorId,
+        canseeit: bool,
+        events: &mut Vec<GameEvent>,
     ) -> bool {
-        self.entered_stub("mb_trapped");
+        let at = self.arena.actors[mon].coord;
+        let locale = self.locale;
+        if canseeit && !self.unaware() {
+            say(events, Messages::door_explodes(locale));
+        } else if !self.deaf() {
+            let distant = dist2(at, self.hero_coord()) > 7 * 7;
+            if let Some(you) = self.you_hear() {
+                say(
+                    events,
+                    &Messages::door_explosion_heard(you, distant, locale),
+                );
+            }
+        }
+        self.wake_nearto(at, 7 * 7, events);
+        self.arena.actors[mon].mon.mstun = true;
+        let dmg = self.rnd(15);
+        let m = &mut self.arena.actors[mon];
+        m.hp = m.hp.saturating_sub(dmg);
+        if m.hp == 0 {
+            self.mondied(mon, events);
+            if self.arena.actors.get(mon).is_none_or(|m| m.hp == 0) {
+                return true;
+            }
+            // will get here if lifesaved
+        }
+        self.mon_learns_ttyp(mon, TRAPPED_DOOR);
         false
     }
+
+    /// The opening of C `You_hear`, or `None` when the hero hears nothing:
+    /// she is deaf and awake.
+    // not modelled: "You barely hear" under water (M6)
+    // C: pline.c You_hear
+    pub(crate) fn you_hear(&self) -> Option<&'static str> {
+        let unaware = self.unaware();
+        if self.deaf() && !unaware {
+            return None;
+        }
+        Some(Messages::you_sense(
+            Sense::Hear,
+            unaware,
+            false,
+            self.locale,
+        ))
+    }
+
+    /// The opening of C `You_see`.
+    // C: pline.c You_see
+    pub(crate) fn you_see(&self) -> &'static str {
+        Messages::you_sense(Sense::See, self.unaware(), self.blind(), self.locale)
+    }
+
+    /// C `m_postmove_effect(mon)` (monmove.c): what a step leaves behind on
+    /// the square it leaves.
+    // not modelled: the cloud of stench of a hezrou and the vapor of a steam
+    // vortex, create_gas_cloud (M6)
+    // C: monmove.c m_postmove_effect
+    pub fn m_postmove_effect(&mut self, _mon: ActorId) {}
+
+    /// C `m_everyturn_effect(mon)` (monmove.c): what a living monster does
+    /// every turn wherever it is.
+    // not modelled: the vapor that a fog cloud leaves, create_gas_cloud (M6)
+    // C: monmove.c m_everyturn_effect
+    pub fn m_everyturn_effect(&mut self, _mon: ActorId) {}
 }

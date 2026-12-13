@@ -80,7 +80,7 @@ fn postmov(w: &mut SimulationWorld, a: &CallArgs) -> CallOutcome {
         mon(a),
         from,
         mmove_of(a.int("mmoved")),
-        a.flag("seenflgs"),
+        a.int("seenflgs") as u8,
         can,
         &mut ev,
     );

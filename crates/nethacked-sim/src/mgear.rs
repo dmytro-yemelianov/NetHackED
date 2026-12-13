@@ -17,6 +17,7 @@ mod wield;
 mod worn;
 
 pub use eat::EatResult;
+pub(crate) use meal::{NC_SHOW_MSG, NO_NC_FLAGS};
 pub use wield::{
     NEED_AXE, NEED_HTH_WEAPON, NEED_PICK_AXE, NEED_PICK_OR_AXE, NEED_RANGED_WEAPON, NEED_WEAPON,
     NO_WEAPON_WANTED,
