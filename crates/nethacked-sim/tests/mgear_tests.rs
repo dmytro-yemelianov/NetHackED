@@ -37,12 +37,8 @@ const WEAR: [&str; 14] = [
 #[test]
 fn every_recorded_m_dowear_agrees() {
     let r = replay::replay("m_dowear", &WEAR);
-    assert_eq!(r.calls, 775);
-    assert_eq!(r.differed, Vec::<String>::new());
     // the rest needs the sight and the names of lane `sight`
-    let stubs: Vec<&str> = r.held_back.keys().map(String::as_str).collect();
-    assert!(stubs.iter().all(|s| ["cansee", "monster_view"].contains(s)));
-    assert!(r.agreed >= 761);
+    r.agrees_but_for(&["cansee", "monster_view"]);
 }
 
 /// The monster dresses in its turn; what the hero is told. It is over at once.

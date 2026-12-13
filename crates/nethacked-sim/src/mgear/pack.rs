@@ -36,7 +36,7 @@ impl SimulationWorld {
         // not modelled: "%s out.", the light that goes out around an engulfed
         // hero (steal.c:650, M5b)
         let snuff_otmp = engulfer && self.arena.items[obj].obj.lamplit;
-        // not modelled: no_charge = 0, the goods of the hero in a shop (M5b)
+        // not modelled: no_charge = 0, the goods of the hero in a shop (M5c)
         // some object handling is only done if mtmp isn't a pet
         if !self.arena.actors[mon].is_tame {
             // not modelled: u.ustuck, whom she feels (M5b)
@@ -184,7 +184,7 @@ impl SimulationWorld {
             return;
         }
         if !self.arena.items[obj].proofed || self.rn2(10) == 0 {
-            // not modelled: costly_alteration of the shop's goods (M5b)
+            // not modelled: costly_alteration of the shop's goods (M5c)
             self.set_otyp(obj, K::WORM_TOOTH);
             self.arena.items[obj].proofed = false;
         }

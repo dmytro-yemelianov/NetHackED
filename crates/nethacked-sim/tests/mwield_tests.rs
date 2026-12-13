@@ -8,8 +8,8 @@ mod gear;
 mod pack_hero;
 #[path = "support/replay.rs"]
 mod replay;
-use gear::{blind_hero, give, give_worn, monster, said, worn};
-use nethacked_arena::{ActorId, ActorSex, ActorSpecies, CorpseSpecies, ItemId, ItemLocation};
+use gear::{blind_hero, give, give_worn, monster, of_species, said, worn};
+use nethacked_arena::{ActorId, ActorSex, ActorSpecies, ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_sim::mgear::*;
 use nethacked_sim::mon_types::Launcher;
@@ -34,8 +34,8 @@ const WIELD: [&str; 10] = [
 #[test]
 fn every_recorded_mon_wield_item_agrees() {
     let r = replay::replay("mon_wield_item", &WIELD);
-    assert_eq!(r.calls, 516);
-    assert_eq!(r.differed, Vec::<String>::new());
+    // the rest needs the sight of lane `sight`
+    r.agrees_but_for(&["can_touch_safely", "couldsee", "monster_view"]);
 }
 
 fn check(w: &mut SimulationWorld, mon: ActorId, wants: u8) {
@@ -62,16 +62,6 @@ fn armed(w: &mut SimulationWorld, name: &str, kinds: &[K]) -> (ActorId, Vec<Item
         ids.push(give(w, mon, *kind, Buc::Uncursed, 0));
     }
     (mon, ids)
-}
-
-/// C `obj->corpsenm`, by the C name of the species.
-fn of_species(w: &mut SimulationWorld, obj: ItemId, species: &str) {
-    let species = CorpseSpecies::Vanilla(species.into());
-    let item = &mut w.arena.items[obj];
-    if item.corpse_species.is_some() {
-        item.corpse_species = Some(species.clone());
-    }
-    item.obj.corpsenm = Some(species);
 }
 
 /// The monster believes the hero on the square `x`, 5.

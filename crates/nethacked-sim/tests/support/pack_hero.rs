@@ -50,6 +50,7 @@ pub fn new_object(w: &mut SimulationWorld, kind: K, at: ItemLocation, buc: Buc, 
 }
 
 /// [`new_object`] in the hero's pack.
+#[allow(dead_code)] // not every test that has this hero fills her pack
 pub fn carry_spe(w: &mut SimulationWorld, kind: K, buc: Buc, spe: i8) -> ItemId {
     let at = ItemLocation::CarriedBy(w.player_id);
     new_object(w, kind, at, buc, spe)
