@@ -156,6 +156,14 @@ impl Loader {
                 set(a, int(f, name));
             }
         }
+        // C mon_leaving_level takes a dead monster off the map: it has no square
+        a.is_dead = a.hp == 0;
+        let neuter = rules
+            .monster_by_id(MonsterSpeciesId(species_of(a).max(0) as u16))
+            .is_some_and(nethacked_data::mondata::is_neuter);
+        if neuter {
+            a.sex = None;
+        }
         if full {
             a.mon.mcansee = f.get("mcansee").is_none_or(|v| v.as_i64() != Some(0));
         }
@@ -218,7 +226,8 @@ impl Loader {
             a.mon.mgivenname = n.map(str::to_string);
         }
         if has("mcorpsenm") {
-            a.mon.mcorpsenm = Some(int(f, "mcorpsenm") as i32).filter(|v| *v != 0);
+            // C NON_PM (-1) is no value; has_mcorpsenm() is false
+            a.mon.mcorpsenm = Some(int(f, "mcorpsenm") as i32).filter(|v| *v > 0);
         }
         if has("edog") {
             a.mon.edog = f.get("edog").and_then(edog);
@@ -387,9 +396,11 @@ pub(super) fn compare_mon(got: &Fields, want: &Fields) -> Vec<String> {
         let (g, w) = (got.get(k).unwrap_or(&zero), want.get(k).unwrap_or(&zero));
         let masked = |v: &Value| match k.as_str() {
             "m_ap_type" => Value::from(v.as_i64().unwrap_or(0) & 7),
+            // C's NON_PM (-1) is the same as no value
+            "mcorpsenm" => Value::from(v.as_i64().unwrap_or(0).max(0)),
             _ => v.clone(),
         };
-        let same = match (is_zero(g) && is_zero(w), k.as_str()) {
+        let same = match (is_zero(&masked(g)) && is_zero(&masked(w)), k.as_str()) {
             (true, _) => true,
             (_, "edog") => g == w,
             _ => masked(g) == masked(w),

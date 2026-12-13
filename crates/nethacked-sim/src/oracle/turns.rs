@@ -149,6 +149,8 @@ struct Turns {
     draws: Vec<Draw>,
     msgs: Vec<String>,
     touched: Touched,
+    /// The game turn (`moves`) the group began in.
+    start_turn: i64,
     report: TurnReport,
 }
 
@@ -169,10 +171,13 @@ impl Turns {
         let command = self.report.commands;
         self.report.commands += 1;
         let group = std::mem::take(&mut self.group);
-        let turn = self.turn();
+        let turn = self.start_turn;
         let actual = self.actual.get_or_insert_with(|| self.exp.world.clone());
         if group.iter().any(|g| is_setup(g)) {
+            // C's own lines make the world; its draws and messages are not a command's
             *actual = self.exp.world.clone();
+            (self.draws, self.msgs) = (Vec::new(), Vec::new());
+            self.touched = Touched::default();
             return true;
         }
         let keys: Vec<&str> = group
@@ -291,6 +296,7 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
         draws: Vec::new(),
         msgs: Vec::new(),
         touched: Touched::default(),
+        start_turn: 0,
         report: TurnReport::default(),
     };
     for e in &t.events {
@@ -301,6 +307,12 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
                 .is_some_and(|g| g.strip_prefix("key ").is_some_and(is_prefix));
             if !is_answer(c) && !last_is_prefix && !s.close() {
                 break;
+            }
+            if s.group.is_empty() {
+                // the lines of the block so far are the world before the command
+                s.actual.get_or_insert_with(|| s.exp.world.clone());
+                s.start_turn = s.turn();
+                s.touched = Touched::default();
             }
             s.group.push(c.clone());
             continue;

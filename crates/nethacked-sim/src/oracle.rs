@@ -29,7 +29,7 @@ pub use calls::{
     replay_calls, CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Diff, DiffKind,
 };
 pub use hero::{hero_fields, SKIPPED_HERO_FIELDS};
-pub use level::sq_fields;
+pub use level::{sq_diff, sq_fields};
 pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};
 pub use mon_fields::SKIPPED_MON_FIELDS;
 pub use monsters::{mon_diff, mon_fields, MonLine};
