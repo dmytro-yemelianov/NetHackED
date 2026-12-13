@@ -4,12 +4,18 @@
 //! - `make`: a pet's extension and the pet of a new game;
 //! - `food`: what a pet makes of an object; `race`: who is kin;
 //! - `tame`: taming, a pet made wary, a pet abused; `sounds`: their noises;
-//! - `eat`: a pet's meal; `dogmove`: a pet's turn.
+//! - `eat`: a pet's meal; `hunger`: its hunger; `pack`: what it carries
+//!   and fetches; `goal`: where it goes; `fight`: whom it fights;
+//!   `dogmove`: its turn.
 
 mod dogmove;
 mod eat;
+mod fight;
 mod food;
+mod goal;
+mod hunger;
 mod make;
+mod pack;
 mod race;
 mod sounds;
 mod tame;

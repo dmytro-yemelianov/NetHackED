@@ -462,7 +462,6 @@ impl SimulationWorld {
         let mut rng = ChaCha8Rng::seed_from_u64(seed);
         let level = generate_dungeon_level(&mut rng);
         let mut arena = EntityArena::new();
-
         // The hero; her starting inventory comes from u_init_inventory below.
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
@@ -547,7 +546,9 @@ impl SimulationWorld {
         };
         sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
         sim.fill_first_level();
+        sim.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
         sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
+        sim.scheduler.turn = 1;
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();
