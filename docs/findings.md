@@ -367,6 +367,47 @@ An Opus find-then-refute review of `83b9d6d..591cb78` for what no gate review co
 | GR-R23 | crates/nethacked-i18n/src/hero/end.rs:160 | The three killers M4 added are English in a Ukrainian game | low | fixed (54dae2f) |
 | GR-R24 | web/play/prompt.js:179; crates/nethacked-tui/src/modals.rs:151 | Found by the smoke test of the page: Escape in a text window of several pages turns one page; C closes the window (wintty.c:1783) | low | fixed (e48d2c1) |
 
+## Gate 0 review of M5a (GR4)
+
+An Opus find-then-refute review of `main..m5-gate-0` (species data, the state of a monster and the stubs, the oracle kit, the loader and the tools), 2026-12-13. 35 findings: 34 confirmed, 1 refuted (a file that another crate includes by path: no step of CI builds that test). Three are high, all in the kit and the replay, none in the game. The C lines, repros and evidence are in the saved review result.
+
+| ID | Where | What | Severity | Status |
+|---|---|---|---|---|
+| GR4-1 | crates/nethacked-pack/src/merge.rs:385 | The booleans a rule pack gives a species (`mindless`, `always_hostile`, `is_unique`, ...) do not reach the flag words that `mondata::*` reads (mondata.h:64) | medium | open: repair packs |
+| GR4-2 | crates/nethacked-pack/src/merge.rs:350 | The resistances a rule pack gives through `intrinsics` do not reach the `resists` word, C's only source (mondata.c:129) | medium | open: repair packs |
+| GR4-3 | crates/nethacked-pack/src/merge.rs:87 | A pack cannot set `mr`, `resists`, `conveys` and `color`, and `export-vanilla` drops them | medium | open: repair packs |
+| GR4-4 | crates/nethacked-data/src/monster_def.rs:93 | A `.nhpack` built by v0.7 loads without a word and its species have no magic resistance, resistances, colour or sound | medium | open: repair packs |
+| GR4-5 | crates/nethacked-data/src/monster_def.rs:19 | Two `FlagWord`s are always equal, so no test can see a stale one | low | open: repair packs |
+| GR4-6 | crates/nethacked-data/tests/mondata_oracle.rs:210 | The test that "the table names every predicate" never reads `mondata.rs` | low | open: repair packs |
+| GR4-7 | crates/nethacked-sim/src/fmon.rs:32 | After a change of level the steed walks last; C puts it first (dog.c:431) | medium | open: V1 |
+| GR4-8 | crates/nethacked-sim/src/makemon.rs:23 | `makemon` without a place was documented as "next to the hero"; C's 0, 0 is a random good place (makemon.c:1173) | medium | open: C1, done on lane/create |
+| GR4-9 | crates/nethacked-sim/src/mgear/eat.rs:3 | The stubs of `meatmetal`, `meatobj`, `meatcorpse` return bool; C returns 0, 1 or 2, a dead monster (mon.c:1463); `meatbox` lacks the box | medium | open: G3 |
+| GR4-10 | crates/nethacked-sim/src/mdeath/shape.rs:28 | `grow_up` returns nothing; C returns no species when the monster died of it (makemon.c:2051). The attacks of M5b read it | low | open: D2 |
+| GR4-11 | crates/nethacked-arena/src/lib.rs:206 | The traits saved with a corpse keep `MON_DETACH`; C clears it (mkobj.c:2192) | low | open: D1 |
+| GR4-12 | crates/nethacked-sim/src/mturn/post.rs:22 | `postmov` takes one bool for C's two bits `seenflgs`, seen and sensed (monmove.c:1757) | low | open: T1 |
+| GR4-13 | crates/nethacked-sim/src/monmove/traps.rs:12 | `mon_learns_traps` cannot name a hole, a trap door, all or no traps (mondata.c:1629) | low | open: W1, done on lane/walk |
+| GR4-14 | crates/nethacked-sim/src/mtrap.rs:14 | `mintrap` lacks `mintrapflags` (trap.c:3733). M5a passes none; the callers of M5b do | low | open: F1 |
+| GR4-15 | crates/nethacked-sim/src/mon_types.rs:197 | The doc of a migrating monster names the level it came from as the one it goes to (dog.c:917) | low | open: V1 |
+| GR4-16 | scripts/oracle/scenarios/flee-elbereth.script:1 | The trace has no working Elbereth: the engraving reads "mlbereth", so no `onscary` call returns 1 | high | open: O6 |
+| GR4-17 | scripts/oracle/scenarios/walk-phase.lua:5 | The walls of `walk-phase` and the `walk-dig-*` scenes cannot be dug or passed (sp_lev.c:322), so nothing digs or phases | high | open: O6 |
+| GR4-18 | scripts/oracle/scenarios/walk-doors-under.script:1 | Nothing flows under the door in the stored trace | medium | open: O6 |
+| GR4-19 | scripts/oracle/scenarios/walk-hider.lua:22 | No monster hides in the stored trace | medium | open: O6 |
+| GR4-20 | scripts/oracle/scenarios/flee-weak.lua:1 | The scene rests on a rule C does not have: `distfleeck` reads no hit points (monmove.c:532) | medium | open: O6 |
+| GR4-21 | scripts/oracle/scenarios/makemon-ponies.lua:6 | No pony has a saddle, and 206 of 300 calls find no room | medium | open: O6 |
+| GR4-22 | scripts/oracle/rnglog.patch:33 | Draws inside a wrapped function are logged as `<name>_real` | medium | open: O6 |
+| GR4-23 | scripts/oracle/coverage.sh:36 | `coverage.tsv` counts lines that ran before `log on`, which no trace records | medium | open: O6 |
+| GR4-24 | scripts/oracle/record.py:205 | `@calls` accepts a function the kit does not wrap and records nothing | low | open: O6 |
+| GR4-25 | tests/oracle/README.md:466 | The table says `m_move` returns 0 for a monster shut in; it is 4 (hack.h:1326) | low | open: O6 |
+| GR4-26 | crates/nethacked-sim/src/oracle/turns.rs:173 | `replay_turns` starts the first command from the state after it | high | open: repair loader |
+| GR4-27 | crates/nethacked-sim/src/oracle/compare.rs:190 | `compare_state` is silent about an object moved to Limbo and one without an id | high | open: repair loader |
+| GR4-28 | crates/nethacked-sim/src/oracle/level.rs:400 | A trap's `seen` and an engraving's `type` are loaded and not compared | medium | open: repair loader |
+| GR4-29 | crates/nethacked-sim/src/oracle/mon_fields.rs:16 | A dead monster keeps `is_dead` false and blocks its square | medium | open: repair loader |
+| GR4-30 | crates/nethacked-sim/src/oracle/mon_fields.rs:84 | `female=0` does nothing, so a male has no sex and a wrong corpse (mon.c:576) | medium | open: repair loader |
+| GR4-31 | crates/nethacked-sim/src/oracle/level.rs:21 | Sleeping gas and polymorph traps are not placed, though the engine has them | medium | open: repair loader |
+| GR4-32 | crates/nethacked-sim/src/oracle/monsters.rs:199 | `mcorpsenm` -1 (`NON_PM`) is loaded as a species | medium | open: repair loader |
+| GR4-33 | scripts/plan/stubs.py:34 | The tool missed the four stubs of the meat family | medium | fixed (5be2bc22) |
+| GR4-34 | scripts/check-lane.py:216 | A lane that renames a function passes: the script tests that read the crates were skipped | medium | fixed (5be2bc22) |
+
 ## Oracle limits (not bugs)
 
 | ID | Scenario | Limit |
