@@ -25,16 +25,22 @@ REAL = ROOT / "NetHack-5.0.0"
 
 
 def cards():
-    """[(task id, [function names])] for the tasks of the plan that have a **Ports** line."""
+    """[(task id, [record])]: the functions of each task's **Ports** line, resolved in the index or
+    in the C source by engine_map's CTree, with their `file`, `line` and `end`."""
+    em = engine_map.EngineMap(ROOT, None)
     text = PLAN.read_text()
-    index = json.loads(INDEX.read_text())
-    known = {f["name"] for f in index["functions"]}
     out = []
     for m in re.finditer(r"^#{2,4} Task (\w+)\b", text, re.M):
-        names = engine_map.card_functions(PLAN, m.group(1), known)
-        if names and re.search(r"^\*\*Ports\*\*", text[m.end():].split("\n### ")[0], re.M):
-            out.append((m.group(1), names))
-    return out, index
+        names = engine_map.card_functions(PLAN, m.group(1), set(em.c.by_name), em.c.resolved)
+        recs, seen = [], set()
+        for n in names:
+            for r in em.c.resolve(n):
+                if (r["file"], r["name"]) not in seen:
+                    seen.add((r["file"], r["name"]))
+                    recs.append(r)
+        if recs:
+            out.append((m.group(1), recs))
+    return out
 
 
 def parse_lcov(path):
@@ -75,10 +81,7 @@ def ranges(nums):
 
 def main():
     lcov, out = sys.argv[1], sys.argv[2]
-    cs, index = cards()
-    by_name = {}
-    for f in index["functions"]:
-        by_name.setdefault(f["name"], []).append(f)
+    cs = cards()
     files = parse_lcov(lcov)
     real_counts = {}   # file name -> {real line: count}
     for sf, counts in files.items():
@@ -96,9 +99,10 @@ def main():
             if n in m:
                 rc[m[n]] = rc.get(m[n], 0) + c
     rows = ["card\tfunction\tfile\tlines\treached\tnot_reached"]
-    for card, names in cs:
-        for name in names:
-            for f in by_name.get(name, []):
+    for card, recs in cs:
+        for f in recs:
+            name = f["name"]
+            if True:
                 rc = real_counts.get(f["file"], {})
                 ex = [n for n in rc if f["line"] <= n <= f["end"]]
                 miss = [n for n in ex if rc[n] == 0]
