@@ -114,15 +114,17 @@ impl SimulationWorld {
         } else {
             false
         };
+        // C names it before it hides (`seenmon = y_monnam(mtmp)`, mon.c:4784)
+        let who =
+            seeit.then(|| nethacked_i18n::monnam::y_monnam(&self.monster_view(mon), self.locale));
         let m = &mut self.arena.actors[mon];
         m.mon.mundetected = undetected;
-        if undetected && seeit {
+        if let (true, Some(who)) = (undetected, who) {
             let locomo = match (eel, mdat) {
                 (true, _) => Messages::dives(self.locale).to_string(),
                 (false, Some(d)) => Messages::locomotion(gait(&d), "hide", self.locale),
                 (false, None) => "hide".to_string(),
             };
-            let who = nethacked_i18n::monnam::y_monnam(&self.monster_view(mon), self.locale);
             let what = seenobj.unwrap_or_default();
             say(
                 events,

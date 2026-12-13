@@ -1391,7 +1391,6 @@ fn test_companion_pet_displacement() {
 }
 
 #[test]
-#[ignore = "waits for lane pets (P2): dog_move, the pet's step in C's turn"]
 fn test_companion_pet_attacks_hostile() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let p_coord = Coord::new_unchecked(10, 10);
@@ -1437,7 +1436,6 @@ fn test_companion_pet_attacks_hostile() {
 }
 
 #[test]
-#[ignore = "waits for lane pets (P2): dog_move, the pet's step in C's turn"]
 fn test_companion_pet_buc_reluctance() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let p_coord = Coord::new_unchecked(10, 15);

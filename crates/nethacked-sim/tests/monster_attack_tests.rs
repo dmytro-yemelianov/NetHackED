@@ -211,7 +211,6 @@ fn cold_touch_is_zeroed_by_cold_resistance() {
 }
 
 #[test]
-#[ignore = "waits for lane pets (P2): dog_move, the pet's step in C's turn"]
 fn pet_uses_mhitm_to_hit_without_plus_ten() {
     // little dog m_lev 2 vs goblin AC -1: mhitm tmp = -1 + 2 = 1, never > rnd(20+i).
     // (The mhitu formula would give AC_VALUE(-1) + 10 + 2 = 11 and hit often.)

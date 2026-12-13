@@ -289,10 +289,12 @@ fn turn_traces() -> Vec<String> {
         .filter_map(|e| {
             let name = e.ok()?.file_name().to_string_lossy().into_owned();
             let stem = name.strip_suffix(".trace")?.to_string();
-            ["walk-", "sleep-", "flee-"]
-                .iter()
-                .any(|p| stem.starts_with(p))
-                .then_some(stem)
+            [
+                "walk-", "sleep-", "flee-", "items-", "shape-", "death-", "pet-",
+            ]
+            .iter()
+            .any(|p| stem.starts_with(p))
+            .then_some(stem)
         })
         .collect();
     names.sort();
@@ -326,9 +328,40 @@ const OURS: [&str; 22] = [
     "mb_trapped",
 ];
 
+/// Where the traces of gate 2 (items-, shape-, death-, pet-) stop, by trace
+/// and command: a stub of a later card, or a gap of wave 2 (each is in the
+/// report of F2 with C's call and the Rust one).
+const STOPS: [(&str, usize, &str); 22] = [
+    ("death-growup", 1, "best_target and score_targ of the pet's turn (P3)"),
+    ("death-wraith", 2, "gap: dog_eat of a wraith corpse calls grow_up (P2, D2)"),
+    ("items-eat", 1, "gap: dog_goal in the order of the floor list, which no trace records (P2)"),
+    ("pet-cat", 3, "gap: dog_goal in the order of the floor list, which no trace records (P2)"),
+    ("items-eat-mimic", 1, "gap: the pet's edog.hungrytime after its meal, C -399, Rust 1000 (P2)"),
+    ("pet-wraith", 1, "gap: the pet's edog.hungrytime after its meal, C -399, Rust 1000 (P2)"),
+    ("items-meat-corpse", 1, "gap: a troll corpse rises (revive_corpse, the timer of the corpse is not set)"),
+    ("items-meat-cube", 12, "gap: a troll corpse rises (revive_corpse, the timer of the corpse is not set)"),
+    ("items-meat-metal", 15, "monmulti of thrwmu (M5b)"),
+    ("pet-apart", 2, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
+    ("pet-away-long", 1, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
+    ("pet-beg", 3, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
+    ("pet-crowd", 3, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
+    ("pet-left", 1, "gap: the pet's edog is gone in Rust, C keeps it (P1, P2)"),
+    ("pet-dog", 4, "gap: dog_move draws rn2(12) once more in C per square (dogmove.c:1257): the squares or the goal differ (P2)"),
+    ("pet-nowhere", 0, "a hole under the pet: the engine has no such trap (M6)"),
+    ("pet-stairs", 2, "makelevel of the new level (M6)"),
+    ("pet-starve", 102, "score_targ of the pet's turn (P3)"),
+    ("pet-swap", 2, "do_attack's rn2(7) before the swap with a pet, attack_checks (V3)"),
+    ("shape-chameleon", 151, "a long worm's tail in newcham (M5b)"),
+    ("death-lifesaving", 0, "the hero's blow, uhitm (M5b)"),
+    ("death-undead", 8, "the hero's blow, uhitm (M5b)"),
+];
+
 /// Who owns the first difference of a trace's turns: the card that ports
 /// C's side of it.
 fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
+    if let Some((_, _, why)) = STOPS.iter().find(|(n, c, _)| *n == name && *c == d.command) {
+        return Some(why);
+    }
     // the hero's own blow at what she cannot see, before any monster moved
     if name == "walk-unseen-bump" || name == "walk-mimic" {
         return Some("attack_checks, the hero walks into what she does not see (V3)");
@@ -345,21 +378,24 @@ fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                "thrwmu" | "m_throw" | "hitmu" | "mattacku" | "gazemu" | "passive" => {
-                    "mattacku and the hero's blow (M5b)"
-                }
+                "thrwmu" | "m_throw" | "hitmu" | "mattacku" | "gazemu" | "passive"
+                | "mhitm_knockback" => "mattacku and the hero's blow (M5b)",
                 "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
+                // gap of gate 2: minliquid (T2) does not call C's
+                // water_damage_chain on the pack of one that drowns
+                "water_damage" => "water_damage_chain of a drowned monster's pack (gap of gate 2)",
                 "moveloop_core" if text.contains("makemon") => {
                     "a level without random monsters, rndmongen (M6)"
                 }
-                "peacefuls_respond" => "the peacefuls that see a fight (V2)",
-                "corpse_chance" => "the corpse of a death (D1)",
                 _ => return None,
             })
         }
-        DiffKind::Message if text.contains("wakes up") || text.contains("under") => {
-            Some("wake_msg and hideunder (V2)")
+        // gap of gate 2: nothing says what lies under the hero who steps on objects
+        DiffKind::Message if text.contains("You see here") => {
+            Some("look_here of a hero who steps on objects (gap of gate 2)")
         }
+        // the stub mattacku's blow says "misses wizard."; C's mattacku, "misses!"
+        DiffKind::Message if text.contains(" misses") => Some("the lines of mattacku (M5b)"),
         DiffKind::Message if text.contains(" wields ") => Some("mon_wield_item of thrwmu (M5b)"),
         DiffKind::Mon if text.contains("weapon_check") => Some("mon_wield_item of mattacku (M5b)"),
         DiffKind::Mon if text.contains("meverseen") => Some("display_monster of the view (S1)"),
