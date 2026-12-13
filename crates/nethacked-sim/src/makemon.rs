@@ -27,6 +27,7 @@ use crate::world::SimulationWorld;
 mod appears;
 mod belongings;
 mod births;
+pub(crate) use births::{mbirth_limit, MAXMONNO};
 mod choice;
 mod clone;
 mod company;
@@ -49,7 +50,7 @@ pub use choice::ClassPick;
 /// C `STRAT_APPEARMSG` (monst.h:172): its arrival is told once.
 const STRAT_APPEARMSG: u32 = 0x8000_0000;
 /// C `STRAT_WAITFORU` (monst.h:177).
-const STRAT_WAITFORU: u32 = 0x2000_0000;
+pub(crate) const STRAT_WAITFORU: u32 = 0x2000_0000;
 /// C `STRAT_CLOSE` (monst.h:178).
 const STRAT_CLOSE: u32 = 0x1000_0000;
 

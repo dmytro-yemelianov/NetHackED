@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, ActorRecord, ActorSpecies, Edog, ItemLocation, MCoord};
+use nethacked_arena::{ActorId, ActorRecord, ActorSex, ActorSpecies, Edog, ItemLocation, MCoord};
 use nethacked_data::MonsterSpeciesId;
 use nethacked_types::Coord;
 use serde_json::{json, Value};
@@ -161,8 +161,9 @@ impl Loader {
         let neuter = rules
             .monster_by_id(MonsterSpeciesId(species_of(a).max(0) as u16))
             .is_some_and(nethacked_data::mondata::is_neuter);
-        if neuter {
-            a.sex = None;
+        // a neuter form keeps C's `female` of a shapeshifter (D2)
+        if neuter && a.sex != Some(ActorSex::Female) {
+            a.sex = Some(ActorSex::Neuter);
         }
         if full {
             a.mon.mcansee = f.get("mcansee").is_none_or(|v| v.as_i64() != Some(0));

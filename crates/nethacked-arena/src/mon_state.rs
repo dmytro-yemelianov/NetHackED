@@ -36,6 +36,10 @@ pub enum MApType {
     Monster,
 }
 
+/// C `MON_DETACH` (monst.h:60): a bit of `mstate`, set when `m_detach` has
+/// run for the monster.
+pub const MON_DETACH: i64 = 0x02;
+
 /// C `mspeed` and `permspeed` (monst.h:225): `0`, `MSLOW`, `MFAST`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MSpeed {

@@ -662,7 +662,6 @@ fn a_meal_heals_the_eater_and_its_eyes() {
 
 // C: mon.c:1423-1427
 #[test]
-#[ignore = "waits for lane death (D2): grow_up"]
 fn a_wraith_corpse_raises_the_eater_a_level() {
     let mut w = hero();
     let ghoul = monster(&mut w, "ghoul", 11);
@@ -674,7 +673,6 @@ fn a_wraith_corpse_raises_the_eater_a_level() {
 
 // C: mon.c:1406, 1418-1422
 #[test]
-#[ignore = "waits for lane death (D2): newcham"]
 fn slime_turns_the_eater_into_slime() {
     let mut w = hero();
     let meal = consume(&mut w, "hill orc", K::GLOB_OF_GREEN_SLIME, None);

@@ -185,7 +185,7 @@ fn public_actual_death_generic_wish_and_generated_body_rot_through_wait_and_full
             actor.sex = Some(ActorSex::Male);
             actor.is_dead = true;
             let id = w.arena.spawn_actor(actor);
-            w.on_actor_killed(id, id, &mut Vec::new());
+            w.make_corpse(id); // D1: a death now draws corpse_chance first
         } else if mode == "wish" {
             let player = w.player_id;
             container(&mut w, K::WAN_WISHING, ItemLocation::CarriedBy(player));

@@ -35,7 +35,8 @@ pub use gait::Gait;
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::{
-    ArtiLight, Fading, MealGift, MealSound, MonGender, MonHand, Near, Shines, Welded,
+    ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift, MealSound,
+    MonGender, MonHand, Near, Shines, Welded,
 };
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};

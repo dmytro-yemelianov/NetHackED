@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5099 | 1661 | 500 | 278 |
+| all | 5099 | 1661 | 513 | 289 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 57 | 24 |
+| combat | 251 | 169 | 58 | 24 |
 | hero | 229 | 90 | 27 | 16 |
-| interface | 1620 | 233 | 45 | 25 |
-| items | 1303 | 541 | 219 | 123 |
+| interface | 1620 | 233 | 46 | 25 |
+| items | 1303 | 541 | 220 | 124 |
 | levelgen | 586 | 122 | 7 | 3 |
-| monsters | 462 | 184 | 86 | 52 |
+| monsters | 462 | 184 | 96 | 62 |
 | world | 648 | 322 | 59 | 35 |
 
 ## By file
@@ -50,7 +50,7 @@ Referenced is not the same as ported exactly.
 | do_name.c | interface | 55 | 12 | 10 | 3 |
 | do_wear.c | items | 79 | 42 | 35 | 15 |
 | dog.c | monsters | 21 | 9 | 3 | 0 |
-| dogmove.c | monsters | 20 | 9 | 4 | 2 |
+| dogmove.c | monsters | 20 | 9 | 5 | 3 |
 | dokick.c | world | 22 | 15 | 2 | 2 |
 | dothrow.c | items | 39 | 21 | 16 | 11 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Referenced is not the same as ported exactly.
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 3 | 2 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
-| makemon.c | monsters | 41 | 18 | 15 | 13 |
+| makemon.c | monsters | 41 | 18 | 16 | 14 |
 | mcastu.c | combat | 26 | 24 | 2 | 1 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 4 | 2 |
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 1 | 0 |
 | mkobj.c | items | 99 | 23 | 12 | 9 |
 | mkroom.c | levelgen | 30 | 12 | 0 | 0 |
-| mon.c | monsters | 129 | 47 | 29 | 16 |
+| mon.c | monsters | 129 | 47 | 35 | 23 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 14 | 8 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
@@ -131,18 +131,18 @@ Referenced is not the same as ported exactly.
 | sp_lev.c | levelgen | 144 | 28 | 1 | 1 |
 | spell.c | items | 43 | 20 | 6 | 5 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
-| steal.c | monsters | 16 | 12 | 5 | 3 |
+| steal.c | monsters | 16 | 12 | 6 | 4 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
 | teleport.c | world | 37 | 23 | 9 | 7 |
 | timeout.c | world | 54 | 19 | 8 | 2 |
-| topten.c | interface | 24 | 2 | 0 | 0 |
+| topten.c | interface | 24 | 2 | 1 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 5 | 1 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 43 | 15 |
+| uhitm.c | combat | 102 | 80 | 44 | 15 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 0 | 0 |
 | version.c | interface | 18 | 2 | 0 | 0 |
@@ -151,10 +151,10 @@ Referenced is not the same as ported exactly.
 | were.c | combat | 8 | 5 | 0 | 0 |
 | wield.c | items | 26 | 14 | 14 | 7 |
 | windows.c | interface | 73 | 5 | 0 | 0 |
-| wizard.c | monsters | 21 | 10 | 1 | 0 |
+| wizard.c | monsters | 21 | 10 | 2 | 0 |
 | wizcmds.c | interface | 48 | 22 | 1 | 1 |
 | worm.c | combat | 27 | 3 | 0 | 0 |
-| worn.c | items | 27 | 3 | 2 | 2 |
+| worn.c | items | 27 | 3 | 3 | 3 |
 | write.c | items | 4 | 1 | 0 | 0 |
 | zap.c | items | 85 | 53 | 18 | 9 |
 

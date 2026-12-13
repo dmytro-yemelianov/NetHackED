@@ -1,30 +1,19 @@
-//! The line of a monster's death, by the hero's hand or another monster's.
+//! The line of a monster's death by the hero's hand.
 
-use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_data::{ruleset::MonsterDef, MonsterSpeciesId};
+use nethacked_arena::ActorId;
+use nethacked_data::{mondata, ruleset::MonsterDef};
 use nethacked_i18n::monnam::{victim_nam, MonsterView};
 use nethacked_i18n::Messages;
 use nethacked_types::Locale;
 
-use crate::events::GameEvent;
-use crate::world::{say, SimulationWorld};
-
-/// C `nonliving(ptr)`: the undead, manes, golems and vortices. The undead are
-/// those of the flag; [`MonsterDef::is_undead`] knows a few names only.
-// C: mondata.h nonliving
-fn nonliving(def: Option<&MonsterDef>) -> bool {
-    def.is_some_and(|d| {
-        d.has_flag("undead")
-            || d.id == Some(MonsterSpeciesId::MANES)
-            || matches!(d.glyph, '\'' | 'v')
-    })
-}
+use crate::world::SimulationWorld;
 
 /// C `xkilled`'s line for the hero who killed the monster of `view`, of the
-/// species `def`: "You kill the jackal!".
+/// species `def`: "You kill the jackal!", "You destroy the zombie!".
 // C: part of xkilled (mon.c)
 pub(crate) fn you_kill(view: &MonsterView, def: Option<&MonsterDef>, locale: Locale) -> String {
-    Messages::you_kill(nonliving(def), &victim_nam(view, locale), locale)
+    let destroy = def.is_some_and(mondata::nonliving);
+    Messages::you_kill(destroy, &victim_nam(view, locale), locale)
 }
 
 impl SimulationWorld {
@@ -36,31 +25,5 @@ impl SimulationWorld {
             !m.is_dead && !self.canspotmon(m)
         };
         mons.into_iter().filter(spot).collect()
-    }
-
-    /// Says that `attacker` killed `mon`: C `xkilled` for the hero; C
-    /// `monkilled` for another monster, whose kill is told only where she sees
-    /// the square, and her own pet's death out of her sight makes her sad.
-    /// Not modelled: what the monster died of ("by the fire", M5).
-    // C: mon.c monkilled
-    pub(super) fn say_killed(
-        &self,
-        attacker: ActorId,
-        mon: &ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let def = self.ruleset.monster_for_actor(mon);
-        if attacker == self.player_id {
-            say(
-                events,
-                &you_kill(&self.view_of_record(mon), def, self.locale),
-            );
-        } else if self.canseemon(mon) {
-            let who = self.mon_nam(mon);
-            let line = Messages::is_killed(nonliving(def), &who, self.locale);
-            say(events, &line);
-        } else if mon.is_tame {
-            say(events, Messages::sad_feeling(self.locale));
-        }
     }
 }

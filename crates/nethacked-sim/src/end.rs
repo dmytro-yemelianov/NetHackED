@@ -372,15 +372,6 @@ impl SimulationWorld {
         }
     }
 
-    /// C `mondead`'s `mvitals[mndx].died` count (mon.c), at most 255.
-    pub(crate) fn record_monster_death(&mut self, victim: &ActorRecord) {
-        let id = self.ruleset.monster_for_actor(victim).and_then(|d| d.id);
-        if let (false, Some(id)) = (victim.is_player, id) {
-            let died = self.ending.died.entry(id).or_insert(0);
-            *died = died.saturating_add(1);
-        }
-    }
-
     /// C `done`: `u.uhp = u.mh = 0` for a death.
     fn zero_hero_hp(&mut self) {
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
