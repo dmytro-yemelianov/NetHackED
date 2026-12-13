@@ -224,7 +224,7 @@ X1 adds state and seams. Every default keeps today's behaviour; no golden moves.
 | `wakeup(mon, via_attack, events)`, `hideunder(mon, events) -> bool`, `maybe_unhide_at(c, events)` | V2 | today's anger; `false`; nothing |
 | `mattacku(mon, events) -> bool` (true: the attacker is gone, mhitu.c:483), `mattackm(attacker, defender, events) -> MAttk` | M5b | today's attack code; `MAttk` has C's bits `M_ATTK_HIT`, `M_ATTK_DEF_DIED`, `M_ATTK_AGR_DIED`, `M_ATTK_AGR_DONE` (monattk.h:108) |
 | `find_defensive(mon, tryescape) -> bool`, `find_misc(mon) -> bool` | M5b | `false` |
-| `mintrap(mon, mintrapflags: u32, events) -> MTrap` (flags in `mtrap::mintrapflags`, C's `NO_TRAP_FLAGS` to `TOOKPLUNGE`) | M6 | not caught |
+| `mintrap(mon, mintrapflags: u32, events) -> MTrap` (flags in the module mtrap::mintrapflags, C's NO_TRAP_FLAGS to TOOKPLUNGE) | M6 | not caught |
 | `restrap(mon) -> bool`, `aggravate(events)`, `wake_msg(mon, interesting, events)`, `wake_nearto(c, distance, events)`, `seemimic(mon, events)` | V2 | `false`; nothing |
 | `deal_with_overcrowding(mon, events)`, `rloc_to(mon, c, events)` | V1 | nothing |
 | `decide_to_shapeshift(mon, events)`, `vamprises(mon, events) -> bool` | D2 | nothing; `false` |
