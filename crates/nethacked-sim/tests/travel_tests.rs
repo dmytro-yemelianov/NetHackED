@@ -243,3 +243,48 @@ fn a_steed_walks_first_down_and_up_again() {
     assert_eq!(w.fmon().first(), Some(&pony), "first back on the old one");
     assert!(by_mid(&w, 1202).is_some());
 }
+
+/// How many times the monster with `m_id` is held: in the arena, on
+/// `migrating`, or in a level kept in `stored_levels`.
+fn held(w: &SimulationWorld, m_id: u32) -> usize {
+    let arena = w
+        .arena
+        .actors
+        .iter()
+        .filter(|(_, a)| a.mon.m_id == m_id && !a.is_player)
+        .count();
+    let migrating = w
+        .migrating
+        .iter()
+        .filter(|m| m.actor.mon.m_id == m_id)
+        .count();
+    let stored: usize = w
+        .stored_levels
+        .iter()
+        .map(|(_, l)| {
+            l.monsters
+                .iter()
+                .filter(|(_, m)| m.mon.m_id == m_id)
+                .count()
+        })
+        .sum();
+    arena + migrating + stored
+}
+
+// C: mon.c relmon, dog.c keepdogs: a monster is on one list
+#[test]
+fn a_monster_is_never_on_two_lists() {
+    let mut w = room();
+    pet(&mut w, M::LITTLE_DOG, at(HERO.0 + 1, HERO.1), 931);
+    let orc = mon(&mut w, M::HILL_ORC, at(25, 12), 932);
+    assert_eq!((held(&w, 931), held(&w, 932)), (1, 1));
+    // C: migrate_to_level: relmon(mtmp, &migrating_mons), then the codes
+    let branch = w.current_branch;
+    w.migrate_to_level(orc, (branch, 3), 1, None); // MIGR_APPROX_XY
+    assert!(by_mid(&w, 932).is_none(), "it left the arena");
+    assert_eq!(w.migrating.len(), 1);
+    assert_eq!((held(&w, 931), held(&w, 932)), (1, 1));
+    descend(&mut w);
+    assert!(by_mid(&w, 931).is_some(), "the pet came down the stairs");
+    assert_eq!((held(&w, 931), held(&w, 932)), (1, 1), "once each after it");
+}

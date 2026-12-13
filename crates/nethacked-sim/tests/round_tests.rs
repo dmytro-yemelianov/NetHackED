@@ -126,3 +126,24 @@ fn a_hundred_monsters_for_a_hundred_turns() {
         start.elapsed()
     );
 }
+
+// C: mon.c:1340 (`movemon` ends with `dmonsfree()`)
+#[test]
+fn a_monster_killed_in_the_round_is_gone_after_it() {
+    use nethacked_types::Tile;
+    let mut w = room();
+    walk::put_hero(&mut w, at(28, 14));
+    w.level.set_tile(at(6, 6), Tile::Pool { frozen: false });
+    let jackal = spawn(&mut w, M::JACKAL, at(6, 6));
+    let m = &mut w.arena.actors[jackal];
+    (m.hp, m.max_hp, m.movement) = (3, 3, 12);
+    w.attach_open_tape(Vec::new());
+    w.step_player_action(ActionAst::Wait);
+    // it drowned (minliquid) and `dmonsfree` took it out of the arena
+    assert!(w.arena.actors.get(jackal).is_none(), "the dead is freed");
+    assert!(
+        w.arena.actors.iter().all(|(_, a)| a.coord != at(6, 6)),
+        "its square is free"
+    );
+    assert!(!w.fmon().contains(&jackal));
+}

@@ -15,9 +15,8 @@ impl SimulationWorld {
     /// C `movemon()`: every monster of a snapshot of `fmon` with a move left
     /// takes one. True when one of them still has a move (C's
     /// `somebody_can_move`).
-    // not modelled: dmonsfree, which frees the dead at the end (D1: they
-    // stay with no points); deferred_goto of a hero a monster sent to
-    // another level (V1)
+    // not modelled: deferred_goto of a hero a monster sent to another level
+    // (V1)
     // C: mon.c movemon
     pub(crate) fn movemon(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let mut somebody_can_move = false;
@@ -32,6 +31,9 @@ impl SimulationWorld {
         if self.any_light_source() {
             self.vision.full_recalc = true; // in case a mon moved w/ a light source
         }
+        // remove dead monsters; a dead vault guard stays until his corridor
+        // is gone
+        self.dmonsfree();
         somebody_can_move
     }
 
