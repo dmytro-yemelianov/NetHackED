@@ -180,7 +180,7 @@ fn mimics(w: &mut SimulationWorld, n: usize) -> Vec<(MApType, u32, Option<i32>)>
 }
 
 fn object(kind: K) -> (MApType, u32) {
-    (MApType::Object, u32::from(kind.obj_index().0))
+    (MApType::Object, u32::from(kind.obj_index().c_otyp()))
 }
 
 const STRANGE: (MApType, u32) = (MApType::Object, 0);
@@ -202,8 +202,10 @@ fn a_deep_shop_mimic_is_an_object_never_furniture() {
     w.depth = 20;
     let all = mimics(&mut w, 1000);
     assert!(all.iter().all(|m| m.0 == MApType::Object));
-    let class = |otyp: u32| nethacked_data::objclass(ObjIdx(otyp as u16)).class;
-    let classes: BTreeSet<_> = all.iter().map(|m| format!("{:?}", class(m.1))).collect();
+    // two in fifteen are a strange object still
+    let kinds = all.iter().filter_map(|m| ObjIdx::from_c_otyp(m.1 as u16));
+    let class = |i| format!("{:?}", nethacked_data::objclass(i).class);
+    let classes: BTreeSet<_> = kinds.map(class).collect();
     for class in [
         ItemClass::Ring,
         ItemClass::Food,

@@ -20,6 +20,7 @@ impl SimulationWorld {
         if self.in_mklev {
             return;
         }
+        self.shows_up(birth.mon);
         if !birth.mmflags.contains(MmFlags::NOMSG) {
             if let Some(text) = self.appears_line(birth) {
                 self.norep(events, &text);
@@ -27,6 +28,18 @@ impl SimulationWorld {
         }
         if self.moveloop.occupation.is_some() {
             self.dochugw(birth.mon, false, events);
+        }
+    }
+
+    /// C `newsym` at its square: shown on the map as itself, it has been seen.
+    // C: display.c display_monster
+    fn shows_up(&mut self, mon: ActorId) {
+        let m = &self.arena.actors[mon];
+        let itself = m.mon.m_ap_type == MApType::Nothing
+            || self.protection_from_shape_changers()
+            || self.sensemon(m);
+        if itself && self.canspotmon(m) {
+            self.arena.actors[mon].mon.meverseen = true;
         }
     }
 
@@ -72,7 +85,7 @@ impl SimulationWorld {
         if shape == MApType::Furniture {
             return a(t_explain(MAP_SYMS[look as usize].explain, locale));
         }
-        let Some(kind) = ObjIdx(look as u16).kind() else {
+        let Some(kind) = ObjIdx::from_c_otyp(look as u16).and_then(ObjIdx::kind) else {
             self.next_ident();
             return a(t_explain("strange object", locale));
         };

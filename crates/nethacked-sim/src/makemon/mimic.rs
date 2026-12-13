@@ -5,7 +5,7 @@ use nethacked_data::monster_tables::{
     MimicSym, ShopClass, ShopItem, FURNSYMS, MIMIC_SYMS, SHTYPES,
 };
 use nethacked_data::symbols::cmap;
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, ObjIdx};
 use nethacked_dungeon::RoomType;
 use nethacked_types::{BranchId, Coord, ItemClass, Tile};
 
@@ -20,7 +20,7 @@ const AM_NONE: i32 = 0;
 const ALIGN_TO_AMASK: [i32; 3] = [1, 2, 4];
 
 /// What a mimic looks like: furniture, by its map symbol, or an object, by
-/// its type (C `m_ap_type` and `mappearance`).
+/// its C `otyp` (C `m_ap_type` and `mappearance`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Shape {
     Furniture(usize),
@@ -29,7 +29,7 @@ enum Shape {
 
 impl Shape {
     fn of(kind: K) -> Self {
-        Shape::Object(kind.obj_index().0.into())
+        Shape::Object(kind.obj_index().c_otyp().into())
     }
 }
 
@@ -90,7 +90,7 @@ impl SimulationWorld {
     /// The shape of this object; a pack's own type has none of C.
     fn shape_of(&self, obj: ItemId) -> Shape {
         let otyp = self.obj_idx(obj);
-        Shape::Object(otyp.map_or(STRANGE_OBJECT, |i| i.0.into()))
+        Shape::Object(otyp.map_or(STRANGE_OBJECT, |i| i.c_otyp().into()))
     }
 
     /// C `svl.level.flags.is_maze_lev` with the test of `set_mimic_sym`: a
@@ -179,7 +179,7 @@ impl SimulationWorld {
                 }
             });
         };
-        let kind = nethacked_data::ObjIdx(otyp as u16).kind();
+        let kind = ObjIdx::from_c_otyp(otyp as u16).and_then(ObjIdx::kind);
         match kind {
             Some(K::STATUE | K::FIGURINE | K::CORPSE | K::EGG | K::TIN) => {}
             Some(K::SLIME_MOLD) => return Some(1), // C current_fruit: the only fruit (M8)
