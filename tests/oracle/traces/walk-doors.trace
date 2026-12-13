@@ -1,0 +1,2010 @@
+# scenario: walk-doors
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 17
+# Dx: 13
+# Co: 18
+# In: 9
+# Wi: 10
+# Ch: 8
+# hp: 120
+# hpmax: 120
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: walk-doors.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 17
+# end-Dx: 13
+# end-Co: 18
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 8
+# end-hp: 100
+# end-hpmax: 120
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 21
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{13}0O{63} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{9}2420{64} flags=0O{4}0801{11}080O{63} bits=00{5}07{11}00{64} seenv=00{5}0G0G0W10{8}00{64} roomno=00{80}
+level row 3 typ=20{5}212P{9}2N2O{7}20{57} flags=0O{4}080100{9}04080O{63} bits=00{5}06{11}00{64} seenv=00{5}0G0G0W10{8}00{64} roomno=00{80}
+level row 4 typ=20{5}212P{9}2N2O{7}20{57} flags=0O{4}080100{9}08080O{63} bits=00{5}06{11}00{64} seenv=00{5}0G0G0W10{8}00{64} roomno=00{80}
+level row 5 typ=20{5}212P{9}2N2O{7}20{57} flags=0O{4}080100{9}02080O{63} bits=00{5}06{11}00{64} seenv=00{5}08083/20{8}00{64} roomno=00{80}
+level row 6 typ=20{5}212P{9}2N2O{7}20{57} flags=0O{4}080100{9}01080O{63} bits=00{5}06{11}00{64} seenv=00{5}04040201{8}00{64} roomno=00{80}
+level row 7 typ=20{5}212P{9}2120{64} flags=0O{4}080100{8}0102080O{63} bits=00{5}06{11}00{64} seenv=00{5}04040201{8}00{64} roomno=00{80}
+level row 8 typ=20{5}2522{9}2620{64} flags=0O{4}080102{9}01080O{63} bits=00{5}07{11}00{64} seenv=00{5}04040201{8}00{64} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{13}0O{63} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 14,7 up=1 ladder=0 to=7,5 traversed=0
+mon 69 mnum=44 species=44 cham=-1 x=17 y=6 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] misc_worn_check=36 minvent=[{"o_id":75,"otyp":91,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1,"owornmask":4},{"o_id":73,"otyp":71,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"age":1},{"o_id":71,"otyp":49,"quan":1,"spe":-1,"corpsenm":-1,"owt":30,"cursed":1,"age":1},{"o_id":70,"otyp":164,"quan":1,"spe":-1,"corpsenm":-1,"owt":50,"cursed":1,"dknown":1,"age":1,"owornmask":32}]
+mon 68 mnum=89 species=89 cham=-1 x=17 y=5 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1
+mon 65 mnum=73 species=73 cham=-1 x=17 y=4 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 misc_worn_check=4 minvent=[{"o_id":67,"otyp":50,"quan":1,"spe":-2,"corpsenm":-1,"owt":40,"cursed":1,"age":1},{"o_id":66,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4}]
+mon 64 mnum=12 species=12 cham=-1 x=17 y=3 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]]
+hero x=7 y=5 dnum=0 dlevel=1 hp=120 hpmax=120 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=76 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=10 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":58,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":59,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":61,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":62,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 12 born=1 died=0 flags=0
+vitals 44 born=1 died=0 flags=0
+vitals 73 born=1 died=0 flags=0
+vitals 89 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=43 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+mon 68 mux=7 muy=5
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=16 y=4
+ret onscary 0
+call onscary 68 x=16 y=5
+ret onscary 0
+call onscary 68 x=16 y=6
+ret onscary 0
+call onscary 68 x=17 y=4
+ret onscary 0
+call onscary 68 x=17 y=6
+ret onscary 0
+call onscary 68 x=18 y=4
+ret onscary 0
+call onscary 68 x=18 y=5
+ret onscary 0
+call onscary 68 x=18 y=6
+ret onscary 0
+poss 16,4 info=0x0
+poss 16,5 info=0x200000
+poss 16,6 info=0x0
+poss 18,4 info=0x0
+poss 18,5 info=0x200000
+poss 18,6 info=0x0
+ret mfndpos 6
+mon 68 x=16 mtrack=[[17,5],[0,0],[0,0],[0,0]]
+call postmov 68 ptr=89 omx=17 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 65 movement=0
+call set_apparxy 65
+mon 65 mux=7 muy=5
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=16 y=3
+ret onscary 0
+call onscary 65 x=16 y=4
+ret onscary 0
+call onscary 65 x=16 y=5
+ret onscary 0
+call onscary 65 x=17 y=3
+ret onscary 0
+call onscary 65 x=17 y=5
+ret onscary 0
+call onscary 65 x=18 y=3
+ret onscary 0
+call onscary 65 x=18 y=4
+ret onscary 0
+call onscary 65 x=18 y=5
+ret onscary 0
+poss 16,3 info=0x0
+poss 16,4 info=0x0
+poss 17,5 info=0x200000
+poss 18,3 info=0x0
+poss 18,4 info=0x0
+poss 18,5 info=0x200000
+ret mfndpos 6
+mon 65 x=16 mtrack=[[17,4],[0,0],[0,0],[0,0]]
+call postmov 65 ptr=73 omx=17 omy=4 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+mon 64 mux=7 muy=5
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=16 y=3
+ret onscary 0
+call onscary 64 x=16 y=4
+ret onscary 0
+call onscary 64 x=17 y=4
+ret onscary 0
+call onscary 64 x=18 y=3
+ret onscary 0
+call onscary 64 x=18 y=4
+ret onscary 0
+poss 16,3 info=0x0
+poss 17,4 info=0x0
+poss 18,3 info=0x0
+poss 18,4 info=0x0
+ret mfndpos 4
+mon 64 x=16 mtrack=[[17,3],[0,0],[0,0],[0,0]]
+call postmov 64 ptr=12 omx=17 omy=3 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=67 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 64 movement=12
+hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=15 y=5
+ret onscary 0
+call onscary 68 x=15 y=6
+ret onscary 0
+call onscary 68 x=16 y=4
+ret onscary 0
+call onscary 68 x=16 y=6
+ret onscary 0
+call onscary 68 x=17 y=4
+ret onscary 0
+call onscary 68 x=17 y=5
+ret onscary 0
+call onscary 68 x=17 y=6
+ret onscary 0
+poss 15,5 info=0x200000
+poss 15,6 info=0x0
+poss 16,6 info=0x0
+poss 17,4 info=0x0
+poss 17,5 info=0x200000
+ret mfndpos 5
+rng rn2(20)=6 @m_move_real monmove.c:1963
+mon 68 x=15 mtrack=[[16,5],[17,5],[0,0],[0,0]]
+call postmov 68 ptr=89 omx=16 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=0
+mon 68 meverseen=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=16 y=4
+ret onscary 0
+call onscary 64 x=17 y=3
+ret onscary 0
+call onscary 64 x=17 y=4
+ret onscary 0
+poss 17,3 info=0x0
+poss 17,4 info=0x0
+ret mfndpos 2
+rng rn2(8)=2 @m_move_real monmove.c:1963
+mon 64 x=17 y=4 mtrack=[[16,3],[17,3],[0,0],[0,0]]
+call postmov 64 ptr=12 omx=16 omy=3 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=12 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 64 movement=12
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=14 y=5
+ret onscary 0
+call onscary 68 x=15 y=6
+ret onscary 0
+call onscary 68 x=16 y=5
+ret onscary 0
+poss 14,5 info=0x200000
+poss 15,6 info=0x0
+poss 16,5 info=0x200000
+ret mfndpos 3
+rng rn2(12)=1 @m_move_real monmove.c:1963
+mon 68 x=14 mtrack=[[15,5],[16,5],[17,5],[0,0]]
+call postmov 68 ptr=89 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=16 y=3
+ret onscary 0
+call onscary 64 x=16 y=4
+ret onscary 0
+call onscary 64 x=16 y=5
+ret onscary 0
+call onscary 64 x=17 y=3
+ret onscary 0
+call onscary 64 x=17 y=5
+ret onscary 0
+call onscary 64 x=18 y=3
+ret onscary 0
+call onscary 64 x=18 y=4
+ret onscary 0
+call onscary 64 x=18 y=5
+ret onscary 0
+poss 16,3 info=0x0
+poss 16,5 info=0x200000
+poss 17,3 info=0x0
+poss 17,5 info=0x200000
+poss 18,3 info=0x0
+poss 18,4 info=0x0
+poss 18,5 info=0x200000
+ret mfndpos 7
+rng rn2(28)=11 @m_move_real monmove.c:1963
+rng rn2(24)=14 @m_move_real monmove.c:1963
+mon 64 x=16 y=5 mtrack=[[17,4],[16,3],[17,3],[0,0]]
+call postmov 64 ptr=12 omx=17 omy=4 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=53 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0
+hero umovement=0
+call set_apparxy 69
+mon 69 mux=7 muy=5
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+call m_move 69 after=0
+call set_apparxy 69
+ret set_apparxy -
+call mfndpos 69 flag=0x8440000
+call onscary 69 x=16 y=5
+ret onscary 0
+call onscary 69 x=16 y=6
+ret onscary 0
+call onscary 69 x=17 y=5
+ret onscary 0
+call onscary 69 x=18 y=5
+ret onscary 0
+call onscary 69 x=18 y=6
+ret onscary 0
+poss 16,6 info=0x0
+poss 17,5 info=0x200000
+poss 18,5 info=0x200000
+poss 18,6 info=0x0
+ret mfndpos 4
+mon 69 x=16 mtrack=[[17,6],[0,0],[0,0],[0,0]]
+call postmov 69 ptr=44 omx=17 omy=6 mmoved=1 seenflgs=0 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=2 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+mon 68 movement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=13 y=4
+ret onscary 0
+call onscary 68 x=13 y=5
+ret onscary 0
+call onscary 68 x=13 y=6
+ret onscary 0
+call onscary 68 x=14 y=4
+ret onscary 0
+call onscary 68 x=14 y=6
+ret onscary 0
+call onscary 68 x=15 y=5
+ret onscary 0
+call onscary 68 x=15 y=6
+ret onscary 0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,6 info=0x0
+poss 15,5 info=0x200000
+poss 15,6 info=0x0
+ret mfndpos 7
+rng rn2(28)=19 @m_move_real monmove.c:1963
+mon 68 x=13 mtrack=[[14,5],[15,5],[16,5],[17,5]]
+call postmov 68 ptr=89 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=16 y=3
+ret onscary 0
+call onscary 65 x=16 y=5
+ret onscary 0
+call onscary 65 x=17 y=3
+ret onscary 0
+call onscary 65 x=17 y=4
+ret onscary 0
+call onscary 65 x=17 y=5
+ret onscary 0
+poss 16,3 info=0x0
+poss 17,3 info=0x0
+poss 17,4 info=0x0
+poss 17,5 info=0x200000
+ret mfndpos 4
+rng rn2(16)=5 @m_move_real monmove.c:1963
+mon 65 y=3 mtrack=[[16,4],[17,4],[0,0],[0,0]]
+call postmov 65 ptr=73 omx=16 omy=4 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=15 y=5
+ret onscary 0
+call onscary 64 x=15 y=6
+ret onscary 0
+call onscary 64 x=16 y=4
+ret onscary 0
+call onscary 64 x=16 y=6
+ret onscary 0
+call onscary 64 x=17 y=4
+ret onscary 0
+call onscary 64 x=17 y=5
+ret onscary 0
+call onscary 64 x=17 y=6
+ret onscary 0
+poss 15,5 info=0x200000
+poss 15,6 info=0x0
+poss 16,4 info=0x0
+poss 17,4 info=0x0
+poss 17,5 info=0x200000
+poss 17,6 info=0x0
+ret mfndpos 6
+rng rn2(24)=4 @m_move_real monmove.c:1963
+mon 64 x=15 mtrack=[[16,5],[17,4],[16,3],[17,3]]
+call postmov 64 ptr=12 omx=16 omy=5 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=0
+mon 64 meverseen=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=60 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 64 movement=12
+hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=12 y=4
+ret onscary 0
+call onscary 68 x=12 y=5
+ret onscary 0
+call onscary 68 x=12 y=6
+ret onscary 0
+call onscary 68 x=13 y=4
+ret onscary 0
+call onscary 68 x=13 y=6
+ret onscary 0
+call onscary 68 x=14 y=4
+ret onscary 0
+call onscary 68 x=14 y=5
+ret onscary 0
+call onscary 68 x=14 y=6
+ret onscary 0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=5 @m_move_real monmove.c:1963
+mon 68 x=12 mtrack=[[13,5],[14,5],[15,5],[16,5]]
+call postmov 68 ptr=89 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=14 y=5
+ret onscary 0
+call onscary 64 x=15 y=6
+ret onscary 0
+call onscary 64 x=16 y=5
+ret onscary 0
+poss 14,5 info=0x200000
+poss 15,6 info=0x0
+poss 16,5 info=0x200000
+ret mfndpos 3
+rng rn2(12)=6 @m_move_real monmove.c:1963
+mon 64 x=14 mtrack=[[15,5],[16,5],[17,4],[16,3]]
+call postmov 64 ptr=12 omx=15 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=53 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0
+hero umovement=0
+call set_apparxy 69
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+call m_move 69 after=0
+call set_apparxy 69
+ret set_apparxy -
+call mfndpos 69 flag=0x8440000
+call onscary 69 x=15 y=6
+ret onscary 0
+call onscary 69 x=15 y=7
+ret onscary 0
+call onscary 69 x=16 y=5
+ret onscary 0
+call onscary 69 x=17 y=5
+ret onscary 0
+call onscary 69 x=17 y=6
+ret onscary 0
+poss 15,6 info=0x0
+poss 15,7 info=0x0
+poss 16,5 info=0x200000
+poss 17,5 info=0x200000
+poss 17,6 info=0x0
+ret mfndpos 5
+rng rn2(20)=5 @m_move_real monmove.c:1963
+mon 69 x=15 mtrack=[[16,6],[17,6],[0,0],[0,0]]
+call postmov 69 ptr=44 omx=16 omy=6 mmoved=1 seenflgs=0 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=9 @mdig_tunnel dig.c:1418
+mon 69 meverseen=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=15 y=3
+ret onscary 0
+call onscary 65 x=16 y=4
+ret onscary 0
+call onscary 65 x=17 y=3
+ret onscary 0
+call onscary 65 x=17 y=4
+ret onscary 0
+poss 15,3 info=0x0
+poss 16,4 info=0x0
+poss 17,3 info=0x0
+poss 17,4 info=0x0
+ret mfndpos 4
+rng rn2(16)=1 @m_move_real monmove.c:1963
+rng rn2(12)=0 @m_move_real monmove.c:1963
+mon 65 x=15 mtrack=[[16,3],[16,4],[17,4],[0,0]]
+call postmov 65 ptr=73 omx=16 omy=3 mmoved=1 seenflgs=0 can_tunnel=0 can_unlock=0 can_open=1
+msg The hill orc opens a door.
+sq 15 3 flags=2
+mon 65 meverseen=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=13 y=4
+ret onscary 0
+call onscary 64 x=13 y=5
+ret onscary 0
+call onscary 64 x=13 y=6
+ret onscary 0
+call onscary 64 x=14 y=4
+ret onscary 0
+call onscary 64 x=14 y=6
+ret onscary 0
+call onscary 64 x=15 y=5
+ret onscary 0
+call onscary 64 x=15 y=6
+ret onscary 0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,6 info=0x0
+poss 15,5 info=0x200000
+ret mfndpos 6
+rng rn2(24)=7 @m_move_real monmove.c:1963
+mon 64 x=13 mtrack=[[14,5],[15,5],[16,5],[17,4]]
+call postmov 64 ptr=12 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=24 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=11 y=4
+ret onscary 0
+call onscary 68 x=11 y=5
+ret onscary 0
+call onscary 68 x=11 y=6
+ret onscary 0
+call onscary 68 x=12 y=4
+ret onscary 0
+call onscary 68 x=12 y=6
+ret onscary 0
+call onscary 68 x=13 y=4
+ret onscary 0
+call onscary 68 x=13 y=5
+ret onscary 0
+call onscary 68 x=13 y=6
+ret onscary 0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+ret mfndpos 7
+mon 68 x=11 mtrack=[[12,5],[13,5],[14,5],[15,5]]
+call postmov 68 ptr=89 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=14 y=3
+ret onscary 0
+call onscary 65 x=16 y=3
+ret onscary 0
+poss 14,3 info=0x0
+poss 16,3 info=0x0
+ret mfndpos 2
+rng rn2(8)=2 @m_move_real monmove.c:1963
+mon 65 x=14 mtrack=[[15,3],[16,3],[16,4],[17,4]]
+call postmov 65 ptr=73 omx=15 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 65 weapon_check=1
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=12 y=4
+ret onscary 0
+call onscary 64 x=12 y=5
+ret onscary 0
+call onscary 64 x=12 y=6
+ret onscary 0
+call onscary 64 x=13 y=4
+ret onscary 0
+call onscary 64 x=13 y=6
+ret onscary 0
+call onscary 64 x=14 y=4
+ret onscary 0
+call onscary 64 x=14 y=5
+ret onscary 0
+call onscary 64 x=14 y=6
+ret onscary 0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=27 @m_move_real monmove.c:1963
+mon 64 x=12 mtrack=[[13,5],[14,5],[15,5],[16,5]]
+call postmov 64 ptr=12 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=55 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0
+hero umovement=0
+call set_apparxy 69
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+call m_move 69 after=0
+call set_apparxy 69
+ret set_apparxy -
+call mfndpos 69 flag=0x8440000
+call onscary 69 x=14 y=5
+ret onscary 0
+call onscary 69 x=14 y=6
+ret onscary 0
+call onscary 69 x=14 y=7
+ret onscary 0
+call onscary 69 x=15 y=5
+ret onscary 0
+call onscary 69 x=15 y=7
+ret onscary 0
+call onscary 69 x=16 y=5
+ret onscary 0
+call onscary 69 x=16 y=6
+ret onscary 0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+poss 14,7 info=0x0
+poss 15,5 info=0x200000
+poss 15,7 info=0x0
+poss 16,5 info=0x200000
+poss 16,6 info=0x0
+ret mfndpos 7
+rng rn2(28)=19 @m_move_real monmove.c:1963
+mon 69 x=14 y=5 mtrack=[[15,6],[16,6],[17,6],[0,0]]
+call postmov 69 ptr=44 omx=15 omy=6 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=10 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+mon 69 weapon_check=1
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=13 y=3
+ret onscary 0
+call onscary 65 x=13 y=4
+ret onscary 0
+call onscary 65 x=14 y=4
+ret onscary 0
+call onscary 65 x=15 y=3
+ret onscary 0
+poss 13,3 info=0x0
+poss 13,4 info=0x0
+poss 14,4 info=0x0
+poss 15,3 info=0x0
+ret mfndpos 4
+rng rn2(16)=5 @m_move_real monmove.c:1963
+mon 65 x=13 y=4 mtrack=[[14,3],[15,3],[16,3],[16,4]]
+call postmov 65 ptr=73 omx=14 omy=3 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=11 y=4
+ret onscary 0
+call onscary 64 x=11 y=5
+ret onscary 0
+call onscary 64 x=11 y=6
+ret onscary 0
+call onscary 64 x=12 y=4
+ret onscary 0
+call onscary 64 x=12 y=6
+ret onscary 0
+call onscary 64 x=13 y=4
+ret onscary 0
+call onscary 64 x=13 y=5
+ret onscary 0
+call onscary 64 x=13 y=6
+ret onscary 0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,6 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+ret mfndpos 6
+rng rn2(24)=22 @m_move_real monmove.c:1963
+mon 64 x=11 y=4 mtrack=[[12,5],[13,5],[14,5],[15,5]]
+call postmov 64 ptr=12 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=18 @exercise attrib.c:509
+rng rn2(79)=20 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0
+hero umovement=0
+call set_apparxy 69
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+call m_move 69 after=0
+call set_apparxy 69
+ret set_apparxy -
+call mfndpos 69 flag=0x8440000
+call onscary 69 x=13 y=4
+ret onscary 0
+call onscary 69 x=13 y=5
+ret onscary 0
+call onscary 69 x=13 y=6
+ret onscary 0
+call onscary 69 x=14 y=4
+ret onscary 0
+call onscary 69 x=14 y=6
+ret onscary 0
+call onscary 69 x=15 y=5
+ret onscary 0
+call onscary 69 x=15 y=6
+ret onscary 0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,6 info=0x0
+poss 15,5 info=0x200000
+poss 15,6 info=0x0
+ret mfndpos 6
+rng rn2(24)=20 @m_move_real monmove.c:1963
+mon 69 x=13 mtrack=[[14,5],[15,6],[16,6],[17,6]]
+call postmov 69 ptr=44 omx=14 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=7 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+mon 68 movement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=10 y=4
+ret onscary 0
+call onscary 68 x=10 y=5
+ret onscary 0
+call onscary 68 x=10 y=6
+ret onscary 0
+call onscary 68 x=11 y=4
+ret onscary 0
+call onscary 68 x=11 y=6
+ret onscary 0
+call onscary 68 x=12 y=4
+ret onscary 0
+call onscary 68 x=12 y=5
+ret onscary 0
+call onscary 68 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 7
+rng rn2(28)=19 @m_move_real monmove.c:1963
+mon 68 x=10 mtrack=[[11,5],[12,5],[13,5],[14,5]]
+call postmov 68 ptr=89 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=12 y=3
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=13 y=3
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=14 y=3
+ret onscary 0
+call onscary 65 x=14 y=4
+ret onscary 0
+call onscary 65 x=14 y=5
+ret onscary 0
+poss 12,3 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 13,3 info=0x0
+poss 14,3 info=0x0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+ret mfndpos 7
+rng rn2(28)=24 @m_move_real monmove.c:1963
+mon 65 x=12 y=5 mtrack=[[13,4],[14,3],[15,3],[16,3]]
+call postmov 65 ptr=73 omx=13 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=10 y=3
+ret onscary 0
+call onscary 64 x=10 y=4
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+call onscary 64 x=11 y=3
+ret onscary 0
+call onscary 64 x=11 y=5
+ret onscary 0
+call onscary 64 x=12 y=3
+ret onscary 0
+call onscary 64 x=12 y=4
+ret onscary 0
+call onscary 64 x=12 y=5
+ret onscary 0
+poss 10,3 info=0x0
+poss 10,4 info=0x0
+poss 11,3 info=0x0
+poss 11,5 info=0x200000
+poss 12,3 info=0x0
+poss 12,4 info=0x0
+ret mfndpos 6
+mon 64 x=10 mtrack=[[11,4],[12,5],[13,5],[14,5]]
+call postmov 64 ptr=12 omx=11 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=41 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=9 y=4
+ret onscary 0
+call onscary 68 x=9 y=5
+ret onscary 0
+call onscary 68 x=9 y=6
+ret onscary 0
+call onscary 68 x=10 y=4
+ret onscary 0
+call onscary 68 x=10 y=6
+ret onscary 0
+call onscary 68 x=11 y=4
+ret onscary 0
+call onscary 68 x=11 y=5
+ret onscary 0
+call onscary 68 x=11 y=6
+ret onscary 0
+poss 9,4 info=0x0
+poss 9,5 info=0x200000
+poss 9,6 info=0x0
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+ret mfndpos 7
+rng rn2(28)=12 @m_move_real monmove.c:1963
+mon 68 x=9 mtrack=[[10,5],[11,5],[12,5],[13,5]]
+call postmov 68 ptr=89 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+call onscary 65 x=13 y=4
+ret onscary 0
+call onscary 65 x=13 y=5
+ret onscary 0
+call onscary 65 x=13 y=6
+ret onscary 0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+ret mfndpos 7
+rng rn2(28)=16 @m_move_real monmove.c:1963
+mon 65 x=11 mtrack=[[12,5],[13,4],[14,3],[15,3]]
+call postmov 65 ptr=73 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=9 y=3
+ret onscary 0
+call onscary 64 x=9 y=4
+ret onscary 0
+call onscary 64 x=9 y=5
+ret onscary 0
+call onscary 64 x=10 y=3
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+call onscary 64 x=11 y=3
+ret onscary 0
+call onscary 64 x=11 y=4
+ret onscary 0
+call onscary 64 x=11 y=5
+ret onscary 0
+poss 9,3 info=0x200000
+poss 9,4 info=0x0
+poss 10,3 info=0x0
+poss 10,5 info=0x200000
+poss 11,3 info=0x0
+poss 11,4 info=0x0
+ret mfndpos 6
+rng rn2(24)=5 @m_move_real monmove.c:1963
+mon 64 x=9 mtrack=[[10,4],[11,4],[12,5],[13,5]]
+call postmov 64 ptr=12 omx=10 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=69 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+call m_move 68 after=0
+call set_apparxy 68
+ret set_apparxy -
+call mfndpos 68 flag=0x10040000
+call onscary 68 x=8 y=4
+ret onscary 0
+call onscary 68 x=8 y=5
+ret onscary 0
+call onscary 68 x=8 y=6
+ret onscary 0
+call onscary 68 x=9 y=4
+ret onscary 0
+call onscary 68 x=9 y=6
+ret onscary 0
+call onscary 68 x=10 y=4
+ret onscary 0
+call onscary 68 x=10 y=5
+ret onscary 0
+call onscary 68 x=10 y=6
+ret onscary 0
+poss 8,4 info=0x200000
+poss 8,5 info=0x200000
+poss 8,6 info=0x200000
+poss 9,6 info=0x0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+ret mfndpos 7
+rng rn2(28)=9 @m_move_real monmove.c:1963
+mon 68 x=8 mtrack=[[9,5],[10,5],[11,5],[12,5]]
+call postmov 68 ptr=89 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+call onscary 65 x=12 y=4
+ret onscary 0
+call onscary 65 x=12 y=5
+ret onscary 0
+call onscary 65 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=11 @m_move_real monmove.c:1963
+mon 65 x=10 mtrack=[[11,5],[12,5],[13,4],[14,3]]
+call postmov 65 ptr=73 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+call m_move 64 after=0
+call set_apparxy 64
+ret set_apparxy -
+call mfndpos 64 flag=0x40000
+call onscary 64 x=8 y=3
+ret onscary 0
+call onscary 64 x=8 y=4
+ret onscary 0
+call onscary 64 x=8 y=5
+ret onscary 0
+call onscary 64 x=9 y=3
+ret onscary 0
+call onscary 64 x=9 y=5
+ret onscary 0
+call onscary 64 x=10 y=3
+ret onscary 0
+call onscary 64 x=10 y=4
+ret onscary 0
+call onscary 64 x=10 y=5
+ret onscary 0
+poss 8,3 info=0x0
+poss 8,4 info=0x200000
+poss 9,3 info=0x200000
+poss 9,5 info=0x200000
+poss 10,3 info=0x0
+poss 10,4 info=0x0
+ret mfndpos 6
+rng rn2(24)=6 @m_move_real monmove.c:1963
+mon 64 x=8 mtrack=[[9,4],[10,4],[11,4],[12,5]]
+call postmov 64 ptr=12 omx=9 omy=4 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=0
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=42 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,3)=3 @hitmu mhitu.c:1187
+msg The giant rat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+mon 65 movement=0
+hero hp=117
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=9 y=4
+ret onscary 0
+call onscary 65 x=9 y=5
+ret onscary 0
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+call onscary 65 x=11 y=4
+ret onscary 0
+call onscary 65 x=11 y=5
+ret onscary 0
+call onscary 65 x=11 y=6
+ret onscary 0
+poss 9,4 info=0x0
+poss 9,5 info=0x200000
+poss 9,6 info=0x0
+poss 10,4 info=0x0
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=10 @m_move_real monmove.c:1963
+mon 65 x=9 mtrack=[[10,5],[11,5],[12,5],[13,4]]
+call postmov 65 ptr=73 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The jackal misses!
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(79)=35 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 64 movement=12
+hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,3)=2 @hitmu mhitu.c:1187
+msg The giant rat bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+mon 64 movement=0
+hero hp=115
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(79)=75 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=114 moves=15 umovement=12 track={"cnt":14,"pnt":14,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0
+hero umovement=0
+call set_apparxy 69
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+call m_move 69 after=0
+call set_apparxy 69
+ret set_apparxy -
+call mfndpos 69 flag=0x8440000
+call onscary 69 x=12 y=4
+ret onscary 0
+call onscary 69 x=12 y=5
+ret onscary 0
+call onscary 69 x=12 y=6
+ret onscary 0
+call onscary 69 x=13 y=4
+ret onscary 0
+call onscary 69 x=13 y=6
+ret onscary 0
+call onscary 69 x=14 y=4
+ret onscary 0
+call onscary 69 x=14 y=5
+ret onscary 0
+call onscary 69 x=14 y=6
+ret onscary 0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,6 info=0x0
+poss 14,4 info=0x0
+poss 14,5 info=0x200000
+poss 14,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=21 @m_move_real monmove.c:1963
+mon 69 x=12 mtrack=[[13,5],[14,5],[15,6],[16,6]]
+call postmov 69 ptr=44 omx=13 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=3 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+mon 68 movement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+rng rnd(20)=17 @mattacku mhitu.c:806
+msg The giant rat just misses!
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+msg The hill orc wields a scimitar!
+msg The scimitar welds itself to the hill orc's hand!
+mon 65 mw=67 minvent=[{"o_id":67,"otyp":50,"quan":1,"spe":-2,"corpsenm":-1,"owt":40,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256},{"o_id":66,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1,"owornmask":4}]
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rnd(20)=13 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(79)=32 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 64 movement=12
+hero hp=112 moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,3)=1 @hitmu mhitu.c:1187
+msg The giant rat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+mon 64 movement=0
+hero hp=111
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rnd(20)=7 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=20 @regen_hp allmain.c:662
+rng rn2(79)=50 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero hp=109 moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 68 movement=0
+hero umovement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+rng rnd(20)=11 @mattacku mhitu.c:806
+rng d(1,3)=2 @hitmu mhitu.c:1187
+msg The giant rat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+mon 65 movement=0
+hero hp=107
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+call m_move 65 after=0
+call set_apparxy 65
+ret set_apparxy -
+call mfndpos 65 flag=0x440000
+call onscary 65 x=8 y=4
+ret onscary 0
+call onscary 65 x=8 y=5
+ret onscary 0
+call onscary 65 x=8 y=6
+ret onscary 0
+call onscary 65 x=9 y=4
+ret onscary 0
+call onscary 65 x=9 y=6
+ret onscary 0
+call onscary 65 x=10 y=4
+ret onscary 0
+call onscary 65 x=10 y=5
+ret onscary 0
+call onscary 65 x=10 y=6
+ret onscary 0
+poss 8,6 info=0x200000
+poss 9,4 info=0x0
+poss 9,6 info=0x0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+ret mfndpos 6
+rng rn2(24)=11 @m_move_real monmove.c:1963
+mon 65 x=8 y=6 mtrack=[[9,5],[10,5],[11,5],[12,5]]
+call postmov 65 ptr=73 omx=9 omy=5 mmoved=1 seenflgs=3 can_tunnel=0 can_unlock=0 can_open=1
+ret postmov 1
+ret m_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rnd(20)=14 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(79)=40 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 68 movement=12
+mon 64 movement=12
+hero hp=106 moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0
+hero umovement=0
+call set_apparxy 69
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+call m_move 69 after=0
+call set_apparxy 69
+ret set_apparxy -
+call mfndpos 69 flag=0x8440000
+call onscary 69 x=11 y=4
+ret onscary 0
+call onscary 69 x=11 y=5
+ret onscary 0
+call onscary 69 x=11 y=6
+ret onscary 0
+call onscary 69 x=12 y=4
+ret onscary 0
+call onscary 69 x=12 y=6
+ret onscary 0
+call onscary 69 x=13 y=4
+ret onscary 0
+call onscary 69 x=13 y=5
+ret onscary 0
+call onscary 69 x=13 y=6
+ret onscary 0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,6 info=0x0
+poss 13,4 info=0x0
+poss 13,5 info=0x200000
+poss 13,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=6 @m_move_real monmove.c:1963
+mon 69 x=11 mtrack=[[12,5],[13,5],[14,5],[15,6]]
+call postmov 69 ptr=44 omx=12 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=8 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+mon 68 movement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+rng rnd(20)=9 @mattacku mhitu.c:806
+rng d(1,3)=1 @hitmu mhitu.c:1187
+msg The giant rat bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+mon 64 movement=0
+hero hp=105
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rnd(20)=4 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(79)=69 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 68 movement=12
+mon 65 movement=12
+mon 64 movement=12
+hero moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0
+hero umovement=0
+call set_apparxy 69
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+call m_move 69 after=0
+call set_apparxy 69
+ret set_apparxy -
+call mfndpos 69 flag=0x8440000
+call onscary 69 x=10 y=4
+ret onscary 0
+call onscary 69 x=10 y=5
+ret onscary 0
+call onscary 69 x=10 y=6
+ret onscary 0
+call onscary 69 x=11 y=4
+ret onscary 0
+call onscary 69 x=11 y=6
+ret onscary 0
+call onscary 69 x=12 y=4
+ret onscary 0
+call onscary 69 x=12 y=5
+ret onscary 0
+call onscary 69 x=12 y=6
+ret onscary 0
+poss 10,4 info=0x0
+poss 10,5 info=0x200000
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,6 info=0x0
+poss 12,4 info=0x0
+poss 12,5 info=0x200000
+poss 12,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=4 @m_move_real monmove.c:1963
+mon 69 x=10 mtrack=[[11,5],[12,5],[13,5],[14,5]]
+call postmov 69 ptr=44 omx=11 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=4 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+mon 68 movement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+rng rnd(20)=18 @mattacku mhitu.c:806
+msg The giant rat misses!
+mon 65 movement=0
+call set_apparxy 65
+ret set_apparxy -
+rng rn2(5)=1 @distfleeck monmove.c:538
+call onscary 65 x=7 y=5
+ret onscary 0
+msg The hill orc swings her scimitar.
+rng rnd(20)=16 @mattacku mhitu.c:912
+msg The hill orc misses!
+mon 64 movement=0
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rnd(20)=8 @mattacku mhitu.c:806
+rng d(1,2)=2 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(79)=32 @moveloop_core allmain.c:360
+mon 69 movement=12
+mon 68 movement=12
+mon 64 movement=12
+hero hp=103 moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}
+cmd key m
+cmd key s
+mon 69 movement=0
+hero umovement=0
+call set_apparxy 69
+ret set_apparxy -
+rng rn2(5)=4 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+call m_move 69 after=0
+call set_apparxy 69
+ret set_apparxy -
+call mfndpos 69 flag=0x8440000
+call onscary 69 x=9 y=4
+ret onscary 0
+call onscary 69 x=9 y=5
+ret onscary 0
+call onscary 69 x=9 y=6
+ret onscary 0
+call onscary 69 x=10 y=4
+ret onscary 0
+call onscary 69 x=10 y=6
+ret onscary 0
+call onscary 69 x=11 y=4
+ret onscary 0
+call onscary 69 x=11 y=5
+ret onscary 0
+call onscary 69 x=11 y=6
+ret onscary 0
+poss 9,4 info=0x0
+poss 9,5 info=0x200000
+poss 9,6 info=0x0
+poss 10,4 info=0x0
+poss 10,6 info=0x0
+poss 11,4 info=0x0
+poss 11,5 info=0x200000
+poss 11,6 info=0x0
+ret mfndpos 8
+rng rn2(32)=19 @m_move_real monmove.c:1963
+mon 69 x=9 mtrack=[[10,5],[11,5],[12,5],[13,5]]
+call postmov 69 ptr=44 omx=10 omy=5 mmoved=1 seenflgs=3 can_tunnel=1 can_unlock=0 can_open=1
+rng rnd(12)=4 @mdig_tunnel dig.c:1418
+ret postmov 1
+ret m_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+call onscary 69 x=7 y=5
+ret onscary 0
+mon 68 movement=0
+call set_apparxy 68
+ret set_apparxy -
+rng rn2(5)=2 @distfleeck monmove.c:538
+call onscary 68 x=7 y=5
+ret onscary 0
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,3)=2 @hitmu mhitu.c:1187
+msg The giant rat bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+mon 64 movement=0
+hero hp=101
+call set_apparxy 64
+ret set_apparxy -
+rng rn2(5)=0 @distfleeck monmove.c:538
+call onscary 64 x=7 y=5
+ret onscary 0
+rng rnd(20)=6 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The jackal bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(79)=12 @moveloop_core allmain.c:360
+mon 68 movement=12
+mon 64 movement=12
+hero hp=100 moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5],[7,5]]}

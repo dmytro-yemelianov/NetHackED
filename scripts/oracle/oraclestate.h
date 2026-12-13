@@ -12,6 +12,8 @@
      NH_ORACLE_TURNS=1      changed lines before each command (moveloop_core)
      NH_ORACLE_CALLS=a,b    the functions whose calls are recorded           */
 
+#include <ctype.h>
+
 /* ---- a growable string ------------------------------------------------ */
 typedef struct { char *p; size_t n, cap; } OSB;
 
@@ -31,13 +33,22 @@ osb_put(OSB *b, const char *s)
 static void
 osb_f(OSB *b, const char *fmt, ...)
 {
-    char tmp[512];
-    va_list ap;
+    char tmp[512], *big;
+    va_list ap, ap2;
+    int n;
 
     va_start(ap, fmt);
-    vsnprintf(tmp, sizeof tmp, fmt, ap);
+    va_copy(ap2, ap);
+    n = vsnprintf(tmp, sizeof tmp, fmt, ap);
     va_end(ap);
-    osb_put(b, tmp);
+    if (n >= (int) sizeof tmp) {
+        big = (char *) malloc((size_t) n + 1);
+        vsnprintf(big, (size_t) n + 1, fmt, ap2);
+        osb_put(b, big);
+        free(big);
+    } else
+        osb_put(b, tmp);
+    va_end(ap2);
 }
 
 static void
@@ -207,6 +218,119 @@ orc_sq_text(OSB *b, int x, int y)
         osb_put(b, " pile=");
         orc_chain(b, svl.level.objects[x][y], TRUE);
     }
+}
+
+
+/* ---- partial lines ------------------------------------------------------
+   A `sq`, `mon` or `hero` line written after the first one for the same
+   square, monster or hero lists only the fields whose value changed; a field
+   that is gone is written with the zero of its kind (0, "", [] or {}). */
+struct orc_kv { char *k, *v; };
+
+/* split "head k=v k=v" into its head (the words before the first field) and
+   its fields; the text is copied */
+static int
+orc_split(const char *text, char **head, struct orc_kv *kv, int max)
+{
+    char *t = strdup(text), *p = t, *start;
+    int n = 0, depth = 0, quoted = 0, esc = 0;
+
+    *head = NULL;
+    while (*p) {
+        start = p;
+        for (; *p; p++) {
+            if (quoted) {
+                if (esc)
+                    esc = 0;
+                else if (*p == '\\')
+                    esc = 1;
+                else if (*p == '"')
+                    quoted = 0;
+                continue;
+            }
+            if (*p == '"')
+                quoted = 1;
+            else if (*p == '[' || *p == '{')
+                depth++;
+            else if (*p == ']' || *p == '}')
+                depth--;
+            else if (*p == ' ' && depth == 0)
+                break;
+        }
+        if (*p)
+            *p++ = '\0';
+        {
+            char *eq = strchr(start, '=');
+            int isfield = eq && eq > start;
+            char *c;
+
+            for (c = start; isfield && c < eq; c++)
+                if (!isalnum((unsigned char) *c) && *c != '_')
+                    isfield = 0;
+            if (isfield && n < max) {
+                *eq = '\0';
+                kv[n].k = start;
+                kv[n++].v = eq + 1;
+            } else if (!isfield && n == 0) {
+                /* a word of the head: keep the text up to here */
+                if (!*head)
+                    *head = start;
+                else
+                    start[-1] = ' ';
+            }
+        }
+    }
+    if (!*head)
+        *head = t;
+    kv[n].k = NULL;
+    (void) t;
+    return n;
+}
+
+static const char *
+orc_zero(const char *v)
+{
+    return *v == '[' ? "[]" : *v == '{' ? "{}" : *v == '"' ? "\"\"" : "0";
+}
+
+/* the line to write for `now`, given `old` (the last full text, or NULL);
+   NULL when nothing differs. Returns a malloc'd string. */
+static char *
+orc_delta(const char *now, const char *old)
+{
+    struct orc_kv nk[256], ok[256];
+    char *nh, *oh;
+    OSB b = { 0, 0, 0 };
+    int nn, on, i, j, any = 0;
+
+    if (!old)
+        return strdup(now);
+    if (!strcmp(now, old))
+        return NULL;
+    nn = orc_split(now, &nh, nk, 255);
+    on = orc_split(old, &oh, ok, 255);
+    osb_put(&b, nh);
+    for (i = 0; i < nn; i++) {
+        for (j = 0; j < on && strcmp(ok[j].k, nk[i].k); j++)
+            ;
+        if (j == on || strcmp(ok[j].v, nk[i].v)) {
+            osb_f(&b, " %s=%s", nk[i].k, nk[i].v);
+            any = 1;
+        }
+    }
+    for (j = 0; j < on; j++) {
+        for (i = 0; i < nn && strcmp(ok[j].k, nk[i].k); i++)
+            ;
+        if (i == nn) {
+            osb_f(&b, " %s=%s", ok[j].k, orc_zero(ok[j].v));
+            any = 1;
+        }
+    }
+    if (!any) {
+        free(b.p);
+        return NULL;
+    }
+    return b.p;
 }
 
 /* ---- the level block --------------------------------------------------- */
@@ -571,10 +695,15 @@ orc_diff(int all)
                 if (strstr(b->p, " trap=") || strstr(b->p, " engr=")
                     || strstr(b->p, " region=") || strstr(b->p, " pile="))
                     orc_emit(b->p);
-            } else if (strcmp(orc_sq[x][y], b->p)) {
-                free(orc_sq[x][y]);
-                orc_sq[x][y] = strdup(b->p);
-                orc_emit(b->p);
+            } else {
+                char *d = orc_delta(b->p, orc_sq[x][y]);
+
+                if (d) {
+                    free(orc_sq[x][y]);
+                    orc_sq[x][y] = strdup(b->p);
+                    orc_emit(d);
+                    free(d);
+                }
             }
         }
     for (i = 0; i < orc_nmons; i++)
@@ -586,10 +715,15 @@ orc_diff(int all)
         if (!o)
             o = orc_add_mon(m->m_id);
         o->seen = 1;
-        if (!o->text || strcmp(o->text, b->p)) {
-            free(o->text);
-            o->text = strdup(b->p);
-            orc_emit(b->p);
+        {
+            char *d = orc_delta(b->p, o->text);
+
+            if (d) {
+                free(o->text);
+                o->text = strdup(b->p);
+                orc_emit(d);
+                free(d);
+            }
         }
     }
     for (i = 0; i < orc_nmons;) {
@@ -604,10 +738,15 @@ orc_diff(int all)
             i++;
     }
     orc_hero_text(b);
-    if (!orc_hero || strcmp(orc_hero, b->p)) {
-        free(orc_hero);
-        orc_hero = strdup(b->p);
-        orc_emit(b->p);
+    {
+        char *d = orc_delta(b->p, orc_hero);
+
+        if (d) {
+            free(orc_hero);
+            orc_hero = strdup(b->p);
+            orc_emit(d);
+            free(d);
+        }
     }
     orc_vitals(all);
     fflush(rnglog_out());
@@ -1242,6 +1381,15 @@ orc_table_mondata(const char *args)
         fprintf(f, "\n");
     }
     fclose(f);
+}
+
+/* the driver's `mkmon <mndx|-> <x> <y> <flags>` item: one call of makemon
+   from the script, outside any game command (makemon-all, makemon-random) */
+void
+oracle_mkmon(int mndx, int x, int y, unsigned long flags)
+{
+    (void) makemon(mndx < 0 ? (struct permonst *) 0 : &mons[mndx],
+                   (coordxy) x, (coordxy) y, (mmflags_nht) flags);
 }
 
 /* the driver's `table <name> <args>` item */

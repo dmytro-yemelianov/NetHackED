@@ -55,7 +55,7 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick) .*"
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon) .*"
     r"|probe .*|step \S+ ident=\d+|draws \d+"
     r"|(level|sq|mon|mongone|hero|vitals|call|poss|ret)( .*)?)$")
 

@@ -246,7 +246,7 @@ numbers stays a number: species are `mons[]` indexes (`PM_`), objects are
 bits. Squares are `x,y` in a word or field, `[x,y]` inside JSON.
 
 **Order and meaning.** Lines state, they never ask for an action. The loader
-applies them in order. A `level begin` line starts a level: everything known
+applies them in order, each as *partial lines* below says. A `level begin` line starts a level: everything known
 about squares, traps, engravings, objects and monsters is dropped (the hero and
 `vitals` stay, and are written again); the lines up to the next line of another
 kind complete the block. A recording writes a block when it starts (`log on`;
@@ -258,6 +258,20 @@ pile differs, `mongone <m_id>` for a monster that left `fmon` (dead monsters
 stay until C frees them), `mon` for a monster whose line differs (or is new),
 `hero`, `vitals`. In a `startup` trace the changes are written at each mark of
 `newgame()` after `makedog`. `seenv` changes are not written.
+
+**Partial lines.** The first `sq`, `mon` or `hero` line of a square, monster or
+hero in a block lists every field. A later one lists only the fields whose
+value changed since the last line of that square, monster or hero (so a
+monster whose `movement` changes costs one field, not its pack); a loader
+merges it into what it has. A field that went back to its zero is written
+with the zero of its kind: `0`, `""`, `[]` or `{}` (`pile=[]`, `trap={}`,
+`mw=0`, `minvent=[]`). A list or an object (`pack`, `props`, `minvent`,
+`track`, `pile`) is always replaced as a whole. `mon` lines of a monster on
+no level (`offlevel=1`) always list every field. `level begin` forgets all
+squares' and monsters' last lines and the hero's: the lines after it are full
+again. Example (`makemon`'s company, then the monster seen):
+`mon 57 mnum=0 species=0 cham=-1 x=2 y=1 ...` and later `mon 57 meverseen=1`,
+and `hero ident=59` when only the id counter moved.
 
 **`level begin`**: `level begin dnum= dlevel= depth= ledger= cols=80 rows=21
 nroom= flags={...}`. The flags are `svl.level.flags` (`noteleport hardfloor

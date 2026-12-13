@@ -1,0 +1,9 @@
+; walk-corridor: hostiles come along a bending dark corridor; 30 turns of `m` `s`
+@turns
+@calls mfndpos set_apparxy m_move postmov onscary
+setup
+probe
+log on
+repeat 30 keys ms
+log off
+probe

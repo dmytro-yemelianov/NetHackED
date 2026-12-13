@@ -1,0 +1,16 @@
+; walk-unseen: the hero quaffs a blessed potion of invisibility (permanent),
+; waits 10 turns (`m` `s`), puts on a cloak of displacement and waits 10 more;
+; the monsters guess where she is (set_apparxy)
+@turns
+@calls mfndpos set_apparxy m_move postmov onscary
+setup
+probe
+log on
+key q
+yn $
+repeat 10 keys ms
+key W
+yn $
+repeat 10 keys ms
+log off
+probe

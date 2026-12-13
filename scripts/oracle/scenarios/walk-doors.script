@@ -1,0 +1,10 @@
+; walk-doors: monsters beyond four doors (closed, locked, open, broken) come
+; for the hero; 20 turns of `m` `s`
+@turns
+@calls mfndpos set_apparxy m_move postmov onscary
+setup
+probe
+log on
+repeat 20 keys ms
+log off
+probe

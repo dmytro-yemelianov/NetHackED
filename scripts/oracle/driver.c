@@ -15,6 +15,9 @@
      yn $         the last letter the prompt offers: "[de or ?*]" gives e
                   (the item a scenario added last; the starting kit varies)
      log on|off   start or stop logging RNG draws
+   mkmon M X Y F  call makemon(&mons[M] or NULL for "-", X, Y, flags F in hex)
+                  without any game command: `cmd mkmon ...`, then the draws
+   table NAME ..  write a table to $NH_ORACLE_TABLE (sight, names, mondata)
      mark NAME    write "=== mark NAME" into the log
      yn-default X answer X to every later yn prompt the script does not
                   answer itself (endings: "Die?" and the DYWYPI questions)
@@ -43,6 +46,7 @@ extern int rnglog_enabled;
 void rnglog_note(const char *);
 void oracle_log_on(void);
 void oracle_table(const char *);
+void oracle_mkmon(int, int, int, unsigned long);
 
 struct ext_func_tab {
     unsigned char key;
@@ -98,6 +102,17 @@ static const char *next_item(void) {
         else if (!strcmp(it, "log off")) rnglog_enabled = 0;
         else if (!strncmp(it, "yn-default ", 11)) yn_default = it[11];
         else if (!strncmp(it, "table ", 6)) oracle_table(it + 6);
+        else if (!strncmp(it, "mkmon ", 6)) {
+            int m, x, y;
+            unsigned long fl;
+            char sp[16];
+
+            if (sscanf(it + 6, "%15s %d %d %lx", sp, &x, &y, &fl) == 4) {
+                m = sp[0] == '-' ? -1 : atoi(sp);
+                note("cmd", it); /* the item, so the trace shows what asked */
+                oracle_mkmon(m, x, y, fl);
+            }
+        }
         else if (strncmp(it, "mark ", 5)) {
             if (strncmp(it, "pick? ", 6)) return it;
         }
