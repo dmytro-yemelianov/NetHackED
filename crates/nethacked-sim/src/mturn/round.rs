@@ -1,0 +1,225 @@
+//! The monsters' part of the round (T2; C mon.c `movemon`,
+//! `movemon_singlemon`, `mcalcmove`, `mcalcdistress`, `m_calcdistress`,
+//! monmove.c `mon_regen`).
+
+use nethacked_arena::{ActorId, MApType, MSpeed};
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::mondata::{is_hider, regenerates};
+use nethacked_data::props::intrinsic::I_SPECIAL;
+
+use super::post::MON_FLOOR;
+use crate::events::GameEvent;
+use crate::world::SimulationWorld;
+
+impl SimulationWorld {
+    /// C `movemon()`: every monster of a snapshot of `fmon` with a move left
+    /// takes one. True when one of them still has a move (C's
+    /// `somebody_can_move`).
+    // not modelled: dmonsfree, which frees the dead at the end (D1: they
+    // stay with no points); deferred_goto of a hero a monster sent to
+    // another level (V1)
+    // C: mon.c movemon
+    pub(crate) fn movemon(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let mut somebody_can_move = false;
+        for mon in self.fmon() {
+            // end monster movement early if the hero is gone
+            if !self.hero_in_play() {
+                somebody_can_move = false;
+                break;
+            }
+            self.movemon_singlemon(mon, &mut somebody_can_move, events);
+        }
+        if self.any_light_source() {
+            self.vision.full_recalc = true; // in case a mon moved w/ a light source
+        }
+        somebody_can_move
+    }
+
+    /// C `movemon_singlemon(mon)`: the dead and those off the map, the effect
+    /// of every turn, its movement, the liquid, armor to put on, hiders and
+    /// eels, then its turn.
+    // not modelled: a vault guard parked at <0,0> (gd_move, M5c); conflict,
+    // fightm (P3)
+    // C: mon.c movemon_singlemon
+    fn movemon_singlemon(
+        &mut self,
+        mon: ActorId,
+        somebody_can_move: &mut bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let Some(m) = self.arena.actors.get(mon) else {
+            return;
+        };
+        if m.hp == 0 || m.is_dead || m.mon.mstate != MON_FLOOR {
+            return;
+        }
+        self.m_everyturn_effect(mon);
+        let m = &mut self.arena.actors[mon];
+        if m.movement < NORMAL_SPEED {
+            return;
+        }
+        m.movement -= NORMAL_SPEED;
+        if m.movement >= NORMAL_SPEED {
+            *somebody_can_move = true;
+        }
+        if self.vision.full_recalc {
+            self.vision_recalc(); // vision!
+        }
+        if self.minliquid(mon, true, events) || self.puts_on_gear(mon, events) {
+            return;
+        }
+        if self.stays_hidden(mon, events) {
+            return;
+        }
+        self.dochugw(mon, true, events);
+    }
+
+    /// After losing equipment it tries to put on a replacement; a hostile
+    /// only when it takes the hero to be farther than three squares. True
+    /// when that is its move.
+    // C: mon.c movemon_singlemon
+    fn puts_on_gear(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let m = &self.arena.actors[mon];
+        if m.mon.misc_worn_check & I_SPECIAL == 0 {
+            return false;
+        }
+        let far = crate::props::effects::dist2(m.coord, self.mux(mon)) > 3 * 3;
+        if !(m.is_peaceful || m.is_tame || far) {
+            return false;
+        }
+        let m = &mut self.arena.actors[mon];
+        m.mon.misc_worn_check &= !I_SPECIAL;
+        let oldworn = m.mon.misc_worn_check;
+        self.m_dowear(mon, false, events);
+        let m = &self.arena.actors[mon];
+        m.mon.misc_worn_check != oldworn || !m.mon.mcanmove
+    }
+
+    /// Unwatched mimics and piercers may hide again; an eel out of the
+    /// hero's sight may go under. True when it stays where it hides.
+    // C: mon.c movemon_singlemon
+    fn stays_hidden(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let Some(ptr) = self.mdat(mon) else {
+            return false;
+        };
+        let (hider, eel) = (is_hider(ptr), ptr.glyph == ';');
+        if hider {
+            if self.restrap(mon) {
+                return true;
+            }
+            let m = &self.arena.actors[mon].mon;
+            return matches!(m.m_ap_type, MApType::Furniture | MApType::Object) || m.mundetected;
+        }
+        let m = &self.arena.actors[mon];
+        let next2u = m.coord.chebyshev_distance(self.hero_coord()) <= 1;
+        if eel
+            && !m.mon.mundetected
+            && (m.is_fleeing || !next2u)
+            && !self.canseemon(m)
+            && self.rn2(4) == 0
+        {
+            return self.hideunder(mon, events);
+        }
+        false
+    }
+
+    /// C `mcalcmove(mon, m_moving)`: the monster's movement for a turn, from
+    /// its species' speed, slowed or hasted; for a new turn (`m_moving`) it
+    /// is rounded to a multiple of `NORMAL_SPEED` by `rn2(12)`.
+    // not modelled: a galloping steed (M7)
+    // C: mon.c mcalcmove
+    pub fn mcalcmove(&mut self, mon: ActorId, m_moving: bool) -> u32 {
+        let base = self.mdat(mon).map_or(0, |d| d.speed);
+        let mmove = match self.arena.actors[mon].mon.mspeed {
+            // slow-monster effects work better against faster monsters
+            MSpeed::Slow if base < NORMAL_SPEED => (2 * base + 1) / 3,
+            MSpeed::Slow => 4 + base / 3,
+            MSpeed::Fast => (4 * base).div_ceil(3), // C's (4 * mmove + 2) / 3
+            MSpeed::Normal => base,
+        };
+        if !m_moving {
+            return mmove;
+        }
+        let adj = mmove % NORMAL_SPEED;
+        let rounded = mmove - adj;
+        if self.rn2(NORMAL_SPEED) < adj {
+            rounded + NORMAL_SPEED
+        } else {
+            rounded
+        }
+    }
+
+    /// C `mcalcdistress()`: what happens to every living monster once a
+    /// turn.
+    // C: mon.c mcalcdistress
+    pub(crate) fn mcalcdistress(&mut self, events: &mut Vec<GameEvent>) {
+        for mon in self.fmon() {
+            let alive = self
+                .arena
+                .actors
+                .get(mon)
+                .is_some_and(|m| m.hp > 0 && !m.is_dead);
+            if alive {
+                self.m_calcdistress(mon, events);
+            }
+        }
+    }
+
+    /// C `m_calcdistress(mon)`: one that never moves is checked for water
+    /// and lava; then it regenerates, may change shape, and its blindness,
+    /// paralysis and flight run down by one.
+    // not modelled: were_change, a lycanthrope's change (M5b); mlstmv
+    // C: mon.c m_calcdistress
+    fn m_calcdistress(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if self.mdat(mon).is_some_and(|d| d.speed == 0) {
+            if self.vision.full_recalc {
+                self.vision_recalc();
+            }
+            // C clears mon_moving before mcalcdistress: a death here is the
+            // hero's (xkilled)
+            if self.minliquid(mon, false, events) {
+                return;
+            }
+        }
+        self.mon_regen(mon, false);
+        if self.arena.actors[mon].mon.cham.is_some() {
+            self.decide_to_shapeshift(mon, events);
+        }
+        let Some(m) = self.arena.actors.get_mut(mon) else {
+            return;
+        };
+        let s = &mut m.mon;
+        if s.mblinded > 0 {
+            s.mblinded -= 1;
+            s.mcansee |= s.mblinded == 0;
+        }
+        if s.mfrozen > 0 {
+            s.mfrozen -= 1;
+            s.mcanmove |= s.mfrozen == 0;
+        }
+        if s.mfleetim > 0 {
+            s.mfleetim -= 1;
+            if s.mfleetim == 0 {
+                m.is_fleeing = false;
+            }
+        }
+    }
+
+    /// C `mon_regen(mon, digest_meal)`: a point every twentieth turn or each
+    /// turn for one that regenerates; the special attack comes nearer; a meal
+    /// is digested.
+    // C: monmove.c mon_regen
+    pub fn mon_regen(&mut self, mon: ActorId, digest_meal: bool) {
+        if self.scheduler.turn % 20 == 0 || self.mdat(mon).is_some_and(regenerates) {
+            self.healmon(mon, 1, 0);
+        }
+        let m = &mut self.arena.actors[mon];
+        m.mspec_used = m.mspec_used.saturating_sub(1);
+        if digest_meal && m.mon.meating != 0 {
+            m.mon.meating -= 1;
+            if m.mon.meating <= 0 {
+                self.finish_meating(mon);
+            }
+        }
+    }
+}

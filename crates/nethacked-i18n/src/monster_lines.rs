@@ -10,4 +10,4 @@ mod turn;
 pub use create::Near;
 pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use meal::{Fading, MealGift, MealSound};
-pub use turn::{DoorChange, Draft, Sense};
+pub use turn::{DoorChange, Draft, InLava, Locks, Sense, Stop};

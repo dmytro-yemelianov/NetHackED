@@ -26,7 +26,7 @@ pub const SPOTTED: u8 = 2;
 /// C `TRAPPED_DOOR` (trap.h:90): the trap that is part of a door.
 const TRAPPED_DOOR: i32 = 24;
 /// C `MON_FLOOR` (monst.h:58): the monster is on the map.
-const MON_FLOOR: i64 = 0;
+pub(crate) const MON_FLOOR: i64 = 0;
 
 /// What C `postmov` keeps of the monster's species before its meals, which
 /// may change it (C's cached `ptr`).

@@ -2,8 +2,6 @@
 
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::grid::{diagonal_door_block, DiagonalDoorBlock};
-use nethacked_dungeon::RoomType;
-use nethacked_i18n::monnam::y_monnam;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, DoorState, Tile};
 
@@ -37,116 +35,6 @@ impl SimulationWorld {
     /// distance fields and for random monster steps.
     pub fn can_step(&self, from: Coord, to: Coord) -> bool {
         self.diagonal_door_block_between(from, to).is_none()
-    }
-
-    /// C `is_safemon(mon)` (display.h:159-161): `flags.safe_dog` (on by default),
-    /// a peaceful monster the hero can spot, and the hero not confused,
-    /// hallucinating or stunned. "Can spot" is approximated by "hero not blind".
-    /// Pets keep the sim's own displacement (handled before this check).
-    pub(crate) fn is_safemon(&self, target_id: nethacked_arena::ActorId) -> bool {
-        let Some(target) = self.arena.actors.get(target_id) else {
-            return false;
-        };
-        let hero_blind = self.blind();
-        let t = &self.hero.afflictions.transient;
-        target.is_peaceful
-            && !hero_blind
-            && t.confused == 0
-            && t.hallucinating == 0
-            && t.stunned == 0
-    }
-
-    /// The hero walks into a safe peaceful monster (`!context.forcefight`).
-    ///
-    /// C `do_attack` (uhitm.c:462-509): `foo = Punished || !rn2(7) || ...`; if
-    /// `foo` or the monster is in a tended shop, "You stop.  <Mon> is in the
-    /// way!". Otherwise C `domove_swap_with_pet` (hack.c:2154-2176): a
-    /// `mundisplaceable` monster (temple priest, shopkeeper, vault guard, Oracle,
-    /// the quest leader; monst.h:227-230), or one that would be moved onto a
-    /// trap, refuses ("You stop.  <Mon> doesn't want to swap places."); anyone
-    /// else swaps places with the hero ("You swap places with the peaceful <mon>.").
-    ///
-    /// A diagonal swap through an intact doorway is refused by `test_move`
-    /// (hack.c:1141, :1209), which C runs before `domove_swap_with_pet`
-    /// (hack.c:2098) and after the `do_attack` draw above; the refusal takes
-    /// no time (hack.c:2843), so the second tuple field is `false`.
-    ///
-    /// Returns the events and whether the bump used the hero's move.
-    ///
-    /// Not modelled: Punished, long worms, the `dopay()` bump on a blocking
-    /// shopkeeper (uhitm.c:492-494), the `mmove == 0 && rn2(6)` "doesn't seem to
-    /// move" case (no BESTIARY entry has speed 0), monster traps/liquids after
-    /// the swap. Every branch uses the hero's move.
-    pub(crate) fn bump_peaceful(
-        &mut self,
-        target_id: nethacked_arena::ActorId,
-        hero_from: Coord,
-        target_coord: Coord,
-    ) -> (Vec<GameEvent>, bool) {
-        let mut events = Vec::new();
-        let Some(target) = self.arena.actors.get(target_id).cloned() else {
-            return (events, true);
-        };
-        // uhitm.c:475 `!rn2(7)` (Punished is not modelled).
-        let must_stop = self.rn2(7) == 0; // C `foo`
-                                          // uhitm.c:481-486: only checked when there is no other reason to stop.
-        if must_stop || self.in_tended_shop(target_coord) {
-            let who = y_monnam(&self.view_of_record(&target), self.locale);
-            events.push(GameEvent::LogMessage {
-                text: Messages::peaceful_in_the_way(&who, self.locale),
-            });
-            return (events, true);
-        }
-        // hack.c:1141, :1209 `test_move`, run after `do_attack` returned FALSE
-        // and before `domove_swap_with_pet` (hack.c:2098).
-        // C prints the refusal only with `mention_walls` (hack.c:1146, :1211),
-        // which this engine does not have, so the refusal is silent.
-        if self
-            .diagonal_door_block_between(hero_from, target_coord)
-            .is_some()
-        {
-            return (events, false);
-        }
-        if self.refuses_swap(&target, hero_from) {
-            self.u_on_newpos(hero_from); // C domove_core, back where she was
-            let who = y_monnam(&self.view_of_record(&target), self.locale);
-            events.push(GameEvent::LogMessage {
-                text: Messages::peaceful_wont_swap(&who, self.locale),
-            });
-            return (events, true);
-        }
-        events.extend(self.swap_hero_with(target_id, hero_from, target_coord));
-        self.say_swapped_with(target_id, &mut events);
-        (events, true)
-    }
-
-    /// uhitm.c:481-486: `c` is in a shop whose shopkeeper is inside it.
-    fn in_tended_shop(&self, c: Coord) -> bool {
-        self.level.room_at(c).is_some_and(|room| {
-            room.room_type == RoomType::Shop
-                && self
-                    .arena
-                    .actors
-                    .values()
-                    .any(|a| !a.is_dead && a.name == "shopkeeper" && room.contains_inner(a.coord))
-        })
-    }
-
-    /// hack.c:2154-2176: a `mundisplaceable` monster, or a swap that would put
-    /// it on a trap or an impassable square, refuses to swap.
-    fn refuses_swap(&self, target: &nethacked_arena::ActorRecord, hero_from: Coord) -> bool {
-        let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        let mundisplaceable = self.ruleset.monster_for_actor(target).is_some_and(|a| {
-            matches!(
-                a.id,
-                Some(
-                    nethacked_data::MonsterSpeciesId::ALIGNED_CLERIC
-                        | nethacked_data::MonsterSpeciesId::SHOPKEEPER,
-                )
-            )
-        }) || target.name.eq_ignore_ascii_case(quest_cfg.leader_name);
-        let trap_at_hero = self.level.traps.contains_key(&hero_from);
-        mundisplaceable || trap_at_hero || !self.level.is_passable(hero_from)
     }
 
     /// The hero steps (C `domove`, hack.c:2794-2843). Attacks are resolved
@@ -196,8 +84,12 @@ impl SimulationWorld {
         }
     }
 
-    /// The hero moves into the actor `target_id` at `to`: displaces a pet,
-    /// bumps a safe peaceful, or attacks.
+    /// The hero moves into the actor `target_id` at `to`: a safe monster
+    /// (a pet or a peaceful one she spots) is passed or swapped with, any
+    /// other is attacked.
+    // not modelled: attack_checks of an unseen or unsafe pet (V3); it is
+    // swapped with as before
+    // C: hack.c domove_attackmon_at, domove_swap_with_pet
     fn move_into_actor(
         &mut self,
         target_id: nethacked_arena::ActorId,
@@ -206,25 +98,23 @@ impl SimulationWorld {
         door_blocked: bool,
         move_cost: u32,
     ) -> Vec<GameEvent> {
-        let is_target_tame = self
+        let tame = self
             .arena
             .actors
             .get(target_id)
-            .map(|a| a.is_tame)
-            .unwrap_or(false);
-        if is_target_tame && door_blocked {
-            // hack.c:1141, :1209: test_move refuses before the pet swap,
-            // silently without `mention_walls`.
-            Vec::new()
-        } else if is_target_tame {
-            // Displacement! Non-violent position swap verified in Lean 4
-            self.displace_pet(target_id, from, to, move_cost)
-        } else if self.is_safemon(target_id) {
-            // Walking into a peaceful never attacks it (C `is_safemon`).
-            let (events, took_time) = self.bump_peaceful(target_id, from, to);
+            .is_some_and(|a| a.tameness > 0);
+        if self.is_safemon(target_id) {
+            let (events, took_time) = self.bump_safemon(target_id, from, to, door_blocked);
             if took_time {
                 self.scheduler.hero_act(move_cost);
             }
+            events
+        } else if tame && door_blocked {
+            Vec::new() // test_move refuses before the swap
+        } else if tame {
+            let mut events = Vec::new();
+            self.domove_swap_with_pet(target_id, from, to, &mut events);
+            self.scheduler.hero_act(move_cost);
             events
         } else {
             let events = self.do_attack(target_id);

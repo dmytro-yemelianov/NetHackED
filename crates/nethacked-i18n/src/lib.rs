@@ -37,7 +37,7 @@ pub use invent::Adjusted;
 pub use monster_lines::{
     ArtiLight, Fading, MealGift, MealSound, MonGender, MonHand, Near, Shines, Welded,
 };
-pub use monster_lines::{DoorChange, Draft, Sense};
+pub use monster_lines::{DoorChange, Draft, InLava, Locks, Sense, Stop};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId, Buc};
 pub use objnam::WornPhrase;
