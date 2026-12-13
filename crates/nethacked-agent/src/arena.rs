@@ -989,9 +989,9 @@ pub fn run_seed_games_with_ruleset(
         let config = CharacterConfig {
             name: format!("{role:?}"),
             role,
-            race: nethacked_data::roles::RaceId::Human,
             gender: nethacked_data::roles::Gender::Female,
             alignment: def_align,
+            ..Default::default() // the race is Human, no pet
         };
 
         // 1. Random policy

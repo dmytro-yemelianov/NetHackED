@@ -4,7 +4,7 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
-use nethacked_data::{CharacterConfig, ItemKindId, RoleId, WornMask};
+use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
 use nethacked_types::{BranchId, Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
@@ -313,10 +313,37 @@ pub struct SimulationWorld {
     /// `o`, `s`, `c`, `a`.
     #[serde(default = "default_discosort")]
     pub discosort: char,
+    /// C `mvitals[].born` (the species with a C id): how many were made.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub births: std::collections::BTreeMap<MonsterSpeciesId, u8>,
+    /// C `mvitals[].mvflags & G_EXTINCT`: a unique species gets it also from
+    /// a birth that is not counted.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub extinct: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C `migrating_mons`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub migrating: Vec<crate::mon_types::MigratingMon>,
+    /// C `gk.kickedloc`: set by `handle_kick`, cleared after the hero's step
+    /// (hack.c:2708) and after any other command that takes time (cmd.c:3824).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kickedloc: Option<Coord>,
+    /// C `svc.context.startingpet_mid`: 0 until P1 makes the pet.
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub startingpet_mid: u32,
+    /// C `gi.in_mklev`: a level is being made. `birthplace()` reads it.
+    #[serde(skip)]
+    pub in_mklev: bool,
+    /// What the hero sees for the moment; not saved, stale by default.
+    #[serde(skip)]
+    pub vision: crate::sight::Vision,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
     pub(crate) replay: crate::oracle::Replay,
+}
+
+fn is_zero_u32(value: &u32) -> bool {
+    *value == 0
 }
 
 /// The sim's fallback starting alignment record when a role definition is missing
@@ -521,6 +548,13 @@ impl SimulationWorld {
             pickup_encumbrance: 0,
             pending: None,
             discosort: default_discosort(),
+            births: Default::default(),
+            extinct: Default::default(),
+            migrating: Vec::new(),
+            kickedloc: None,
+            startingpet_mid: 0,
+            in_mklev: false,
+            vision: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

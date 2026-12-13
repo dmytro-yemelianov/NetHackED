@@ -156,6 +156,7 @@ fn test_melee_attack_action() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     let mon_id = sim.arena.spawn_actor(goblin);
 
@@ -212,6 +213,7 @@ fn test_zap_wand_beam_propagation_and_damage() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     let mon_id = sim.arena.spawn_actor(mon);
     // Zapping now requires a carried wand.
@@ -272,6 +274,7 @@ fn test_wands_of_digging_and_teleportation_do_not_damage() {
             malign: 0,
             is_fleeing: false,
             is_cancelled: false,
+            mon: Default::default(),
         };
         let mon_id = sim.arena.spawn_actor(mon);
         // Zapping now requires a carried wand.
@@ -1122,6 +1125,7 @@ fn test_magic_spellcasting_and_mana() {
         race: RaceId::Elf,
         gender: Gender::Male,
         alignment: Alignment::Chaotic,
+        pettype: Default::default(),
     };
     let mut sim = SimulationWorld::new_with_character(999, config);
     // C u_init newpw(): Wizard 4 + rnd(3), elf 2. Two casts follow.
@@ -2268,6 +2272,7 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
 
     let excalibur = sim.arena.spawn_item(ItemRecord {
@@ -2342,6 +2347,7 @@ fn test_ukrainian_i18n_simulation_logging() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
 
     let combat_events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
@@ -3577,6 +3583,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     sim.arena.spawn_actor(mon);
     sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(3);
@@ -3637,6 +3644,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
     sim1.arena.spawn_item(ItemRecord {
         link: 0,
@@ -3709,6 +3717,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
     sim2.arena.spawn_item(ItemRecord {
         link: 0,
@@ -3783,6 +3792,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
 
     let scroll_id = sim.arena.spawn_item(ItemRecord {
@@ -4107,6 +4117,7 @@ fn test_weapon_skill_combat_bonus() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
 
     let hp_before = sim.arena.actors.get(mon_id).unwrap().hp;
@@ -4159,6 +4170,7 @@ fn test_ranged_fire_arrow_hits_monster() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
 
     // Put arrow in hero inventory
@@ -4247,6 +4259,7 @@ fn test_steed_mounting_and_effective_movement() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
 
     // Mount the steed
@@ -4510,6 +4523,7 @@ fn test_pacifist_conduct_violation_on_kill() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
 
     sim.arena.actors.insert(monster);
@@ -4840,6 +4854,7 @@ fn valkyrie_first_swing_hits(ac: i32, seeds: u64) -> u64 {
             malign: 0,
             is_fleeing: false,
             is_cancelled: false,
+            mon: Default::default(),
         };
         let mid = sim.arena.spawn_actor(mon);
         let events = sim.step_player_action(ActionAst::MeleeAttack(mc));
@@ -4907,6 +4922,7 @@ fn test_initial_alignment_record_per_role_matches_c() {
                 name: "Tester".to_string(),
                 gender: Gender::Male,
                 alignment: Alignment::Neutral,
+                pettype: Default::default(),
             },
         );
         assert_eq!(
@@ -4929,6 +4945,7 @@ fn test_spawned_monsters_malign_matches_c_set_malign() {
             name: "Lancelot".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Lawful,
+            pettype: Default::default(),
         },
     );
 
@@ -4974,6 +4991,7 @@ fn test_spawned_monsters_malign_matches_c_set_malign() {
             name: "Conan".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Chaotic,
+            pettype: Default::default(),
         },
     );
 
@@ -5021,6 +5039,7 @@ fn make_test_actor(
         malign,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     }
 }
 
@@ -5069,6 +5088,7 @@ fn test_kill_quest_leader_penalties_and_guardian_anger() {
             name: "Indiana".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Neutral,
+            pettype: Default::default(),
         },
     );
     // Archaeologist starts with alignment record 10, favor 5, luck 1 (C
@@ -5132,6 +5152,7 @@ fn test_kill_quest_nemesis_bonus_conditioned_on_leader() {
             name: "Indy".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Neutral,
+            pettype: Default::default(),
         },
     );
     sim1.alignment_record = 5;
@@ -5171,6 +5192,7 @@ fn test_kill_quest_nemesis_bonus_conditioned_on_leader() {
             name: "Indy2".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Neutral,
+            pettype: Default::default(),
         },
     );
     sim2.alignment_record = 0;
@@ -5203,6 +5225,7 @@ fn test_kill_quest_guardian_penalties() {
             name: "Indy3".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Neutral,
+            pettype: Default::default(),
         },
     );
     sim.alignment_record = 10;
@@ -5234,6 +5257,7 @@ fn test_kill_temple_priest_divine_protection_and_moloch_bonus() {
             name: "Arthur".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Lawful,
+            pettype: Default::default(),
         },
     );
     sim.alignment_record = 5;
@@ -5285,6 +5309,7 @@ fn test_kill_tame_pet_and_peaceful_monster() {
             name: "Sneak".to_string(),
             gender: Gender::Male,
             alignment: Alignment::Chaotic,
+            pettype: Default::default(),
         },
     );
     sim.alignment_record = 10;

@@ -783,6 +783,7 @@ impl Ruleset {
             malign: 0,
             is_fleeing: false,
             is_cancelled: false,
+            mon: Default::default(),
         };
         arena.spawn_actor(actor)
     }

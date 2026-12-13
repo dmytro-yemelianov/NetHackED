@@ -105,6 +105,8 @@ impl SimulationWorld {
     // practises martial arts (the use_skill at the end of kickdmg)
     pub(crate) fn handle_kick(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
+        // C dokick.c: gk.kickedloc, so that pets avoid the place
+        (self.kickedloc, self.moveloop.kicked_now) = (Some(target_coord), true);
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return events;
         };

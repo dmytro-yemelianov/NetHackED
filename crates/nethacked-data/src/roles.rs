@@ -210,6 +210,28 @@ pub fn race_hostile(hero: RaceId, monster_race: Option<RaceId>) -> bool {
     monster_race.is_some_and(|r| race_hatemask(hero).contains(&r))
 }
 
+/// C `flags.pettype` (`'c'`, `'d'`, `'n'`, 0: options.c): the pet the hero
+/// starts with. Nothing reads it before P1.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PetType {
+    /// `'n'`: no pet. Today's behaviour.
+    #[default]
+    None,
+    /// `'d'`: a little dog.
+    Dog,
+    /// `'c'`: a kitten.
+    Cat,
+    /// `0`: the role's own pet, or either at random.
+    Any,
+}
+
+impl PetType {
+    /// Whether this is the default (the wire omits it).
+    pub fn is_none(&self) -> bool {
+        *self == Self::None
+    }
+}
+
 /// User-selected character creation profile.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CharacterConfig {
@@ -218,6 +240,9 @@ pub struct CharacterConfig {
     pub race: RaceId,
     pub gender: Gender,
     pub alignment: Alignment,
+    /// The starting pet; nothing reads it before P1.
+    #[serde(default, skip_serializing_if = "PetType::is_none")]
+    pub pettype: PetType,
 }
 
 impl Default for CharacterConfig {
@@ -228,6 +253,7 @@ impl Default for CharacterConfig {
             race: RaceId::Human,
             gender: Gender::Female,
             alignment: Alignment::Neutral,
+            pettype: PetType::None,
         }
     }
 }
@@ -271,6 +297,7 @@ pub fn spawn_player_character(
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     arena.spawn_actor(actor)
 }

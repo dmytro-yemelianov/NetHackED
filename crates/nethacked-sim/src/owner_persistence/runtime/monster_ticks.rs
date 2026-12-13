@@ -656,6 +656,7 @@ pub(super) fn compute_monster_outcome(
                                                     malign: 0,
                                                     is_fleeing: false,
                                                     is_cancelled: false,
+                                                    mon: Default::default(),
                                                 };
                                                 out.spawned_actors.push(skeleton);
                                                 spawned += 1;

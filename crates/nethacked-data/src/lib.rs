@@ -51,8 +51,8 @@ pub use pantheons::{get_pantheon_for_role, get_patron_deity};
 pub use props::{Prop, WornMask};
 pub use roles::{
     get_race, get_role, race_hatemask, race_hostile, race_lovemask, race_peaceful,
-    spawn_player_character, spawn_starting_pet, CharacterConfig, Gender, RaceId, RaceSpec, RoleId,
-    RoleSpec, RACES, ROLES,
+    spawn_player_character, spawn_starting_pet, CharacterConfig, Gender, PetType, RaceId, RaceSpec,
+    RoleId, RoleSpec, RACES, ROLES,
 };
 pub use ruleset::{
     ArmorDef, ItemDef, MechanicsSection, MonsterDef, PackManifest, QuestDef, RaceDef, RoleDef,
@@ -159,6 +159,7 @@ mod tests {
                 race: RaceId::Human,
                 gender: Gender::Female,
                 alignment: role.default_alignment,
+                pettype: Default::default(),
             };
             let actor_id = spawn_player_character(&config, Coord::new_unchecked(5, 5), &mut arena);
             let actor = arena.actors.get(actor_id).unwrap();

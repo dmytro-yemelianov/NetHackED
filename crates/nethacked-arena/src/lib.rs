@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 
 pub use nethacked_types::{ActorId, ItemDefinition, ItemId, LevelId};
 
+mod mon_state;
+pub use mon_state::{fmon_order, spawn_newest, Edog, MApType, MCoord, MSpeed, MonState};
 mod obj_state;
 pub use obj_state::{HowLost, ObjState};
 mod slots;
@@ -182,6 +184,9 @@ pub struct ActorRecord {
     /// C `mcan`: monster cancellation is independent of hero armor MC.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub is_cancelled: bool,
+    /// The rest of C's `struct monst`; see [`MonState`].
+    #[serde(default, skip_serializing_if = "MonState::is_default")]
+    pub mon: MonState,
 }
 
 /// Owned saved traits for a corpse or statue. ActorRecord contains no arena
@@ -198,6 +203,8 @@ impl SavedMonsterTraits {
     /// C mkobj.c:2157–2193 keeps zero HP and clamps a drained maximum/current HP.
     pub fn from_actor(actor: &ActorRecord, base_level: u32) -> Self {
         let mut actor = actor.clone();
+        // C MON_NOWEP (mkobj.c:2176) and MON_DETACH (mkobj.c:2192): no handle
+        actor.mon.mw = None;
         if actor.max_hp <= base_level {
             actor.max_hp = base_level.saturating_add(1);
         }
@@ -268,6 +275,9 @@ impl EntityArena {
     /// is keeps its number: do not call this for it.
     pub fn set_location(&mut self, id: ItemId, location: ItemLocation) {
         if let Some(item) = self.items.get_mut(id) {
+            if matches!(item.location, ItemLocation::CarriedBy(_)) && item.location != location {
+                item.obj.owornmask = 0; // it leaves the monster's pack
+            }
             item.location = location;
             self.relink(id);
         }

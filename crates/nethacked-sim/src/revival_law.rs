@@ -29,6 +29,7 @@ pub(crate) struct RevivalInput<'a> {
 }
 
 #[derive(Debug)]
+#[allow(clippy::large_enum_variant)] // the record grew with `MonState` (M5a X1); C1 rewrites this
 pub(crate) enum RevivalAttempt {
     Unsupported,
     Failed { rot_delay: u64 },

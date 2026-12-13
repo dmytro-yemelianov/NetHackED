@@ -224,6 +224,7 @@ fn character(role: RoleId) -> nethacked_data::CharacterConfig {
         race: RaceId::Human,
         gender: Gender::Female,
         alignment: get_role(role).default_alignment,
+        pettype: Default::default(),
     }
 }
 

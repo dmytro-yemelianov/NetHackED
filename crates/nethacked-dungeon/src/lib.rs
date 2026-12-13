@@ -22,7 +22,7 @@ pub use gehennom::{
 pub use generator::{
     carve_h_corr, carve_room, carve_v_corr, generate_dungeon_level, validate_stair_connectivity,
 };
-pub use level::DungeonLevel;
+pub use level::{DungeonLevel, Utrack, UTSZ};
 pub use mines::{
     generate_mines_cavern_level, generate_mines_end_level, generate_minetown_level, MinetownLayout,
 };

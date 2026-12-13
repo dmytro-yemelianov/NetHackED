@@ -3,12 +3,41 @@
 //! the map. Moved out of `world.rs` and `props/effects.rs` by X1 so that lane
 //! `sight` owns it; behaviour unchanged.
 
+use std::collections::BTreeSet;
+
 use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::Prop;
 use nethacked_types::Coord;
 
 use crate::props::effects::dist2;
 use crate::world::SimulationWorld;
+
+/// What the hero can see for the moment (C `viz_array`, `gv.vision_full_recalc`):
+/// the squares that could be seen, those in sight, and those that are lit. Not
+/// saved. It remembers the hero's square and the level's change counter it was
+/// computed for; a view whose square or counter differs is stale, and every
+/// reader then computes afresh. Stale by default. S1 fills it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Vision {
+    /// C `couldsee`: squares with a clear path from the hero.
+    pub couldsee: BTreeSet<Coord>,
+    /// C `cansee`: squares in sight.
+    pub cansee: BTreeSet<Coord>,
+    /// C `levl[x][y].lit` as the hero's view uses it, for the moment.
+    pub lit: BTreeSet<Coord>,
+    /// C `gv.vision_full_recalc`: a full recalculation is due.
+    pub full_recalc: bool,
+    /// The hero's square and the level's `revision` this view was computed for.
+    pub computed_for: Option<(Coord, u64)>,
+}
+
+impl Vision {
+    /// Whether the view must be computed again for the hero at `hero` on a
+    /// level at `revision`.
+    pub fn is_stale(&self, hero: Coord, revision: u64) -> bool {
+        self.computed_for != Some((hero, revision))
+    }
+}
 
 impl SimulationWorld {
     /// Compute tile visibility and monster perception for the hero, taking into account:
