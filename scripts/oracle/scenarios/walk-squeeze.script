@@ -1,0 +1,11 @@
+; walk-squeeze: a tight diagonal gap (two rock corners) between two halves of a room; a dwarf lord carrying plate mail, a mattock and iron shoes (over 600 weight),
+; a hill giant (too big) and a gnome try to get through it to the hero (cant_squeeze_thru, stuff_prevents_passage, bigmonst)
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 800
+setup
+probe
+log on
+repeat 40 keys ms
+log off
+probe

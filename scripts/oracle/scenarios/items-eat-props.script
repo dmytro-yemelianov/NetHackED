@@ -1,0 +1,10 @@
+; items-eat-props: a ghoul and a baby purple worm eat corpses that convey properties (mon_givit, mon_give_prop): fire ant, winter wolf cub, blue jelly, energy vortex, killer bee, quantum mechanic, tengu, floating eye, nurse, stalker, disenchanter
+@turns
+@calls m_move mfndpos set_apparxy postmov onscary
+@cap 800
+setup
+probe
+log on
+repeat 90 keys ms
+log off
+probe
