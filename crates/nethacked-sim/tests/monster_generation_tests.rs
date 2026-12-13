@@ -52,7 +52,7 @@ fn rules(custom: bool, sampled: bool) -> Ruleset {
     def.sample_hp = sampled;
     def.speed = 0;
     def.glyph = 'c';
-    def.flags = vec!["female".into()];
+    def.flags = vec!["animal".into(), "female".into()];
     def.gen_flags = vec!["sgroup".into()];
     def.always_hostile = true;
     def.peaceful_by_default = false;
@@ -113,6 +113,9 @@ fn native_hp(rng: &mut ChaCha8Rng, level: u32) -> u32 {
 
 /// What it carries, and the saddle it might wear (C makemon.c:1440-1459).
 fn belongings(rng: &mut ChaCha8Rng) {
+    // m_initinv: an animal uses no items, whatever comes up
+    let _ = rng.random_range(0..50u32);
+    let _ = rng.random_range(0..100u32);
     let _ = rng.random_range(0..100u32);
 }
 

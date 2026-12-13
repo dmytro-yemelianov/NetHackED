@@ -4,7 +4,8 @@
 //! - `place`: where; `choice`: which; `hp`: its level and hit points;
 //! - `nature`: what its species and class bring at birth;
 //! - `company`: the group it brings, and `create_critters`;
-//! - `weapons`, `belongings`: what it carries;
+//! - `weapons`, `belongings`, `things`: what it carries, by way of its
+//!   `outfit`; `rnd_items`: what it may have to use;
 //! - `rooms`: the monsters a level is made with;
 //! - `sends`: those a cursed scroll of genocide or a spell sends;
 //! - `mimic`: what a mimic looks like; `clone`: one that becomes two;
@@ -33,10 +34,13 @@ mod first_level;
 mod hp;
 mod mimic;
 mod nature;
+mod outfit;
 mod place;
+mod rnd_items;
 mod rooms;
 mod sends;
 mod staging;
+mod things;
 mod weapons;
 
 pub(crate) use choice::gen_context;

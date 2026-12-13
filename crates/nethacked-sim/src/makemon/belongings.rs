@@ -1,21 +1,67 @@
-//! What a monster carries (C makemon.c `m_initinv`, `mongets`).
-#![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
+//! What a monster carries (C makemon.c `m_initinv`, `mongets`,
+//! `mkmonmoney`). The things of each class are in `things`.
 
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::{mondata, ItemKindId as K};
+use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_data::{mondata, ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_types::{Buc, ItemClass};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `m_initinv(mon)` (makemon.c): the armor, tools and gold of a new
-    /// monster, by class and species. Stub (C3): nothing.
+    /// C `m_initinv(mon)`: the armor, tools and gold of a new monster, by
+    /// class and species, and now and then something to help itself with.
+    // not modelled: the Rogue level, where nobody has anything (M6)
     // C: makemon.c m_initinv
-    pub fn m_initinv(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("m_initinv");
+    pub fn m_initinv(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        self.outfit(mon, events, |kit| {
+            match kit.def.glyph {
+                '@' => kit.human_things(),
+                'n' => {
+                    kit.get_sometimes(2, K::MIRROR);
+                    kit.get_sometimes(2, K::POT_OBJECT_DETECTION);
+                }
+                'H' => kit.giant_things(),
+                'W' if kit.is(M::NAZGUL) => {
+                    let ring = kit.w.mksobj(K::RIN_INVISIBILITY, false, false);
+                    kit.w.curse(ring);
+                    kit.take(ring);
+                }
+                'L' => kit.lich_things(),
+                'M' => kit.get_mostly(7, K::MUMMY_WRAPPING),
+                'Q' => kit.schroedingers_box(),
+                'l' => {
+                    let depth = kit.w.hero_level_difficulty();
+                    let amount = kit.w.d(depth as u32, 30);
+                    kit.purse(amount);
+                }
+                '&' => kit.demon_things(),
+                'G' => kit.gnome_candle(),
+                _ => {}
+            }
+            // ordinary soldiers rarely have access to magic (or gold :-)
+            if !(kit.is(M::SOLDIER) && kit.rn2(13) != 0) {
+                kit.magic_and_gold();
+            }
+        });
+    }
+
+    /// C `mkmonmoney(mon, amount)`: a new purse in its pack, none for nothing.
+    // C: makemon.c mkmonmoney
+    pub(crate) fn mkmonmoney(&mut self, mon: ActorId, amount: u32, events: &mut Vec<GameEvent>) {
+        if amount > 0 {
+            let gold = self.mksobj(K::GOLD_PIECE, false, false);
+            self.arena.items[gold].quantity = amount;
+            self.set_own_weight(gold);
+            // C add_to_minv, the part of mpickobj that does not ask who sees it
+            let mut pack = self.arena.items_carried_by(mon).into_iter();
+            if !pack.any(|otmp| self.merged(otmp, gold, events)) {
+                let at = ItemLocation::CarriedBy(mon);
+                self.arena.set_location(gold, at);
+            }
+        }
     }
 
     /// C `mongets(mon, otyp)`: `mon` gets a new `otyp`, changed to suit it: a

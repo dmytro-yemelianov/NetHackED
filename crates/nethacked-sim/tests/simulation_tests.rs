@@ -2701,6 +2701,7 @@ fn test_potion_dilution_and_water_transformation() {
 #[test]
 fn test_magic_lamp_rub_djinni_and_wishing() {
     let mut sim = SimulationWorld::new_with_seed(2);
+    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(2); // a djinni who grants a wish
     let lamp = sim.arena.spawn_item(create_item_record(
         ItemKindId::MAGIC_LAMP,
         ItemLocation::CarriedBy(sim.player_id),

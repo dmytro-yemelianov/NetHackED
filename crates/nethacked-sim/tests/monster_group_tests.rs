@@ -31,7 +31,7 @@ fn rules() -> Ruleset {
     d.level = 2;
     d.sample_hp = true;
     d.speed = 0;
-    d.flags = vec!["female".into()];
+    d.flags = vec!["animal".into(), "female".into()];
     d.gen_flags = vec!["sgroup".into()];
     d.always_hostile = true;
     d.peaceful_by_default = false;
@@ -287,6 +287,9 @@ fn normal(rng: &mut ChaCha8Rng, c: Coord, p: Policy) -> Expected {
 /// What it carries, and the saddle it might wear: a leader's come after its
 /// group (C makemon.c:1430-1459).
 fn belongings(rng: &mut ChaCha8Rng) {
+    // m_initinv: an animal uses no items, whatever comes up
+    let _ = rng.random_range(0..50u32);
+    let _ = rng.random_range(0..100u32);
     let _ = rng.random_range(0..100u32);
 }
 fn oracle(seed: u64, p: Policy, existing: &[Coord]) -> Trace {

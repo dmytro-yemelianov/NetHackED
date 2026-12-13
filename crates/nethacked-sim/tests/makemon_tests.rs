@@ -6,7 +6,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_sim::mon_types::MmFlags;
-use nethacked_sim::oracle::{self, replay_calls, CallOutcome, CallRet, Draw, Trace, TraceEvent};
+use nethacked_sim::oracle::{
+    self, replay_calls, CallDiff, CallOutcome, CallRet, Diff, DiffKind, Draw, Trace, TraceEvent,
+};
 use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Tile};
 use rand::SeedableRng;
@@ -18,19 +20,10 @@ use pack::{hero, HERE};
 
 // ---- all that the replay of `makemon` leaves out ----
 
-/// The C functions whose draws are another card's: C3's belongings, D2's new
-/// shape, and the tail of a long worm (worm.c, M5b).
-const OTHERS: [&str; 14] = [
+/// The C functions whose draws are another card's: D2's new shape, and the
+/// tail of a long worm (worm.c, M5b).
+const OTHERS: [&str; 5] = [
     "rnd_nextto_goodpos",
-    "m_initweap",
-    "m_initthrow",
-    "m_initinv",
-    "rnd_offensive_item",
-    "rnd_defensive_item",
-    "rnd_misc_item",
-    "mksobj_init",
-    "blessorcurse",
-    "rnd_class",
     "select_newcham_form",
     "mgender_from_permonst",
     "pickvampshape",
@@ -84,6 +77,68 @@ fn lines_before(t: &Trace) -> Vec<Option<String>> {
     before
 }
 
+/// Whether only C's line names the god of a priest or of an angel (priest.c
+/// `priestname`, M5c).
+fn of_a_god(diffs: &[Diff]) -> bool {
+    diffs.iter().all(|d| {
+        let (c, rust) = d.text.split_once("Rust").unwrap_or((&d.text, ""));
+        d.kind == DiffKind::Message && c.contains(" of ") && !rust.contains(" of ")
+    })
+}
+
+/// The stub of another lane that alone makes the call differ: D2's
+/// `pm_to_cham`, or those of lanes `sight` and `gear`, without which the hero
+/// sees less (another square is out of her sight, no line, no mimicked object
+/// made for its name) and the monster wears nothing. Its draws and its pack
+/// are C's.
+fn waits_for(d: &CallDiff) -> Option<&'static str> {
+    const UNSEEN: [&str; 4] = [
+        "suddenly appear",
+        "meverseen:",
+        "C made 1 draws Rust did not",
+        "hero ident",
+    ];
+    const UNWORN: [&str; 3] = ["misc_worn_check:", "mextrinsics:", "invis_blkd:"];
+    let is = |text: &str, fields: &[&str]| fields.iter().any(|f| text.contains(f));
+    let shape = |text: &str| is(text, &["cham:"]);
+    let rest = |text: &str| is(text, &UNSEEN) || is(text, &UNWORN) || same_but_worn(text);
+    let place = |text: &str| is(text, &[" x:", " y:"]);
+    let mut texts = d.diffs.iter().map(|x| x.text.as_str());
+    let stub = if texts.clone().all(shape) {
+        "pm_to_cham"
+    } else if texts.clone().all(|t| shape(t) || rest(t)) {
+        "vision_recalc"
+    } else if texts.all(|t| shape(t) || rest(t) || place(t)) {
+        "cansee"
+    } else {
+        return None;
+    };
+    d.entered.iter().any(|s| s == stub).then_some(stub)
+}
+
+/// Whether the two packs of a line "minvent: C [..], Rust [..]" hold the same
+/// objects, whatever is worn and whatever the hero knows of it. Most types
+/// have no species, and C leaves 0 or -1 there.
+fn same_but_worn(text: &str) -> bool {
+    let Some((c, rust)) = text
+        .split_once("minvent: C ")
+        .and_then(|(_, packs)| packs.split_once(", Rust "))
+    else {
+        return false;
+    };
+    let pack = |json: &str| -> Vec<serde_json::Map<String, serde_json::Value>> {
+        let mut pack: Vec<serde_json::Map<_, _>> = serde_json::from_str(json).expect("a pack");
+        for object in &mut pack {
+            let none = |k: &str, v: i64| k == "corpsenm" && v <= 0;
+            object.retain(|k, v| {
+                k != "owornmask" && !k.ends_with("known") && !none(k, v.as_i64().unwrap_or(1))
+            });
+        }
+        pack
+    };
+    pack(c) == pack(rust)
+}
+
 /// What the replay of a trace's calls of `makemon` gave: how many agree whole,
 /// and how many up to the first draw of another card, by the card's function.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -99,17 +154,32 @@ fn replayed(name: &str) -> Replayed {
     let t = oracle::load(name);
     let before = lines_before(&t);
     let mut nth = 0;
+    // The script makes all of them in one moment, so C looks round only when it
+    // has a line to show and something blocks the view that did not (pline.c).
+    let (mut view, mut full_recalc) = (None, false);
     let r = replay_calls(&t, "makemon", |w, a| {
         let mut events = Vec::new();
         if let Some(text) = before[nth].clone() {
             w.event_log.push(GameEvent::LogMessage { text });
         }
         nth += 1;
-        w.vision_recalc(); // the loader leaves the view to its first reader
+        w.vision_recalc();
+        if let Some(older) = view.take() {
+            let now = w.vision.computed_for.take();
+            w.vision = older;
+            w.vision.computed_for = now;
+        }
+        let seen = w.vision.clone();
         let species = a.mndx(w, "ptr");
         let at = (a.int("x") != 0 || a.int("y") != 0).then(|| a.at());
         let flags = MmFlags(a.int("mmflags") as u32);
         let mon = w.makemon(species, at, flags, &mut events);
+        full_recalc |= w.vision.full_recalc;
+        if events.is_empty() || !full_recalc {
+            view = Some(seen);
+        } else {
+            full_recalc = false;
+        }
         CallOutcome::new(CallRet::Mon(mon), events)
     });
     let mut out = Replayed {
@@ -146,6 +216,11 @@ fn replayed(name: &str) -> Replayed {
         });
         match other {
             _ if unseen => *out.until.entry("cansee".into()).or_default() += 1,
+            None if of_a_god(&d.diffs) => *out.until.entry("priestname".into()).or_default() += 1,
+            None if waits_for(d).is_some() => {
+                let stub = waits_for(d).expect("just asked");
+                *out.until.entry(stub.into()).or_default() += 1;
+            }
             Some(n) if d.draws_agreed >= n => {
                 let held = OTHERS.contains(&caller(&draws[n]));
                 let by = name_of(n + usize::from(!held)).unwrap_or_default();

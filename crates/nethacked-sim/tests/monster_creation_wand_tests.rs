@@ -31,7 +31,7 @@ fn rules() -> Ruleset {
     d.level = 2;
     d.sample_hp = true;
     d.speed = 0;
-    d.flags = vec!["female".into()];
+    d.flags = vec!["animal".into(), "female".into()];
     d.gen_flags = vec![];
     d.always_hostile = true;
     d.peaceful_by_default = false;
@@ -194,6 +194,9 @@ fn newborn(rng: &mut ChaCha8Rng, attempts: u32) -> u32 {
 }
 /// What it carries, and the saddle it might wear (C makemon.c:1440-1459).
 fn belongings(rng: &mut ChaCha8Rng) {
+    // m_initinv: an animal uses no items, whatever comes up
+    let _ = rng.random_range(0..50u32);
+    let _ = rng.random_range(0..100u32);
     let _ = rng.random_range(0..100u32);
 }
 fn initialize(rng: &mut ChaCha8Rng, attempts: u32) -> u32 {

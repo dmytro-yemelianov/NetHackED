@@ -12,7 +12,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `ARM_BONUS(obj)` (hack.h): the worn armor's `a_ac + spe` less its
     /// erosion (at most `a_ac`).
-    fn arm_bonus_of(&self, id: ItemId) -> i32 {
+    pub(crate) fn arm_bonus_of(&self, id: ItemId) -> i32 {
         let Some(item) = self.arena.items.get(id) else {
             return 0;
         };
