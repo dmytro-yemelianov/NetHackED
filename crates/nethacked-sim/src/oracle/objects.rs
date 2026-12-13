@@ -1,0 +1,299 @@
+//! Objects of the state lines (`pile`, `minvent`, `pack`, `contents`): JSON
+//! objects of C's `struct obj`, made into arena items and written back.
+
+use std::collections::BTreeSet;
+
+use nethacked_arena::{ItemId, ItemLocation, ItemRecord, ObjState};
+use nethacked_data::{ItemKindId as K, ObjIdx};
+use nethacked_types::Buc;
+use serde_json::{Map, Value};
+
+use crate::world::SimulationWorld;
+
+/// The fields of an object the engine cannot hold: they are neither applied
+/// nor compared, and the report names them.
+pub const SKIPPED_OBJ_FIELDS: [&str; 6] = [
+    "oartifact",
+    "globby",
+    "unpaid",
+    "no_charge",
+    "usecount",
+    "timed",
+];
+
+/// The flags of `struct obj` that are 0 or 1 and the field of the engine
+/// that holds each: (name, get, set).
+type Flag = (
+    &'static str,
+    fn(&ItemRecord) -> bool,
+    fn(&mut ItemRecord, bool),
+);
+
+const FLAGS: [Flag; 17] = [
+    ("oerodeproof", |i| i.proofed, |i, v| i.proofed = v),
+    ("greased", |i| i.obj.greased, |i, v| i.obj.greased = v),
+    ("lamplit", |i| i.obj.lamplit, |i, v| i.obj.lamplit = v),
+    ("known", |i| i.obj.known, |i, v| i.obj.known = v),
+    ("dknown", |i| i.obj.dknown, |i, v| i.obj.dknown = v),
+    ("bknown", |i| i.obj.bknown, |i, v| i.obj.bknown = v),
+    ("rknown", |i| i.obj.rknown, |i, v| i.obj.rknown = v),
+    ("cknown", |i| i.obj.cknown, |i, v| i.obj.cknown = v),
+    ("lknown", |i| i.obj.lknown, |i, v| i.obj.lknown = v),
+    ("tknown", |i| i.trap_known, |i, v| i.trap_known = v),
+    ("olocked", |i| i.locked, |i, v| i.locked = v),
+    ("obroken", |i| i.obj.obroken, |i, v| i.obj.obroken = v),
+    ("otrapped", |i| i.trapped, |i, v| i.trapped = v),
+    ("nomerge", |i| i.obj.nomerge, |i, v| i.obj.nomerge = v),
+    ("opoisoned", |i| i.poisoned, |i, v| i.poisoned = v),
+    (
+        "cursed",
+        |i| i.buc == Buc::Cursed,
+        |i, v| {
+            if v {
+                i.buc = Buc::Cursed
+            }
+        },
+    ),
+    (
+        "blessed",
+        |i| i.buc == Buc::Blessed,
+        |i, v| {
+            if v {
+                i.buc = Buc::Blessed
+            }
+        },
+    ),
+];
+
+/// The numbers of `struct obj`: (name, get, set).
+type Num = (
+    &'static str,
+    fn(&ItemRecord) -> i64,
+    fn(&mut ItemRecord, i64),
+);
+
+const NUMS: [Num; 8] = [
+    ("quan", |i| i.quantity as i64, |i, v| i.quantity = v as u32),
+    ("oeroded", |i| i.erosion as i64, |i, v| i.erosion = v as u8),
+    (
+        "oeroded2",
+        |i| i.obj.oeroded2 as i64,
+        |i, v| i.obj.oeroded2 = v as u8,
+    ),
+    (
+        "recharged",
+        |i| i.recharged as i64,
+        |i, v| i.recharged = v as u8,
+    ),
+    (
+        "oeaten",
+        |i| i.obj.oeaten as i64,
+        |i, v| i.obj.oeaten = v as u32,
+    ),
+    ("age", |i| i.obj.age, |i, v| i.obj.age = v),
+    (
+        "owornmask",
+        |i| i.obj.owornmask as i64,
+        |i, v| i.obj.owornmask = v as u32,
+    ),
+    ("o_id", |i| i.obj.o_id as i64, |i, v| i.obj.o_id = v as u32),
+];
+
+/// The kind of C's `otyp`.
+fn kind_of(otyp: i64) -> K {
+    let idx = u16::try_from(otyp).ok().and_then(ObjIdx::from_c_otyp);
+    let kind = idx.and_then(ObjIdx::kind);
+    kind.unwrap_or_else(|| panic!("otyp {otyp} is not an item kind of the engine"))
+}
+
+/// Whether `corpsenm` of this type is a species (C `obj->corpsenm` of a
+/// corpse, egg, tin, statue or figurine); other types are left out.
+fn has_species(kind: K) -> bool {
+    matches!(kind, K::CORPSE | K::EGG | K::TIN | K::STATUE | K::FIGURINE)
+}
+
+fn num(o: &Map<String, Value>, key: &str) -> i64 {
+    o.get(key).and_then(Value::as_i64).unwrap_or(0)
+}
+
+/// Makes the objects of a list at `place`, the first of the list the newest
+/// (the head of the chain). `skipped` gets the fields left out.
+pub(super) fn spawn_chain(
+    w: &mut SimulationWorld,
+    list: &[Value],
+    place: &ItemLocation,
+    skipped: &mut BTreeSet<String>,
+) -> Vec<ItemId> {
+    let mut ids: Vec<ItemId> = (list.iter().rev())
+        .map(|o| spawn_object(w, o, place.clone(), skipped))
+        .collect();
+    ids.reverse();
+    ids
+}
+
+fn spawn_object(
+    w: &mut SimulationWorld,
+    v: &Value,
+    place: ItemLocation,
+    skipped: &mut BTreeSet<String>,
+) -> ItemId {
+    let o = v
+        .as_object()
+        .expect("an object of a state line is a JSON object");
+    let kind = kind_of(num(o, "otyp"));
+    for key in o.keys() {
+        let known = |k: &str| k == *key;
+        let ok = [
+            "otyp", "spe", "corpsenm", "owt", "invlet", "oname", "contents",
+        ]
+        .iter()
+        .any(|k| known(k))
+            || NUMS.iter().any(|n| known(n.0))
+            || FLAGS.iter().any(|f| known(f.0))
+            || SKIPPED_OBJ_FIELDS.contains(&key.as_str());
+        assert!(ok, "unknown object field {key}");
+        if SKIPPED_OBJ_FIELDS.contains(&key.as_str()) {
+            skipped.insert(format!("obj.{key}"));
+        }
+    }
+    let mut rec = w.plain_record(kind);
+    rec.location = place;
+    rec.obj = ObjState::default();
+    for (_, _, set) in FLAGS {
+        set(&mut rec, false);
+    }
+    rec.obj.known = false;
+    (rec.obj.dknown, rec.obj.bknown, rec.obj.rknown) = (false, false, false);
+    (rec.obj.cknown, rec.obj.lknown, rec.trap_known) = (false, false, false);
+    for (name, _, set) in FLAGS {
+        set(&mut rec, num(o, name) != 0);
+    }
+    for (name, _, set) in NUMS {
+        set(&mut rec, num(o, name));
+    }
+    rec.buc = match (num(o, "cursed") != 0, num(o, "blessed") != 0) {
+        (true, _) => Buc::Cursed,
+        (_, true) => Buc::Blessed,
+        _ => Buc::Uncursed,
+    };
+    rec.enchantment = i8::try_from(num(o, "spe")).expect("spe fits the engine's i8");
+    rec.obj.invlet = char::from_u32(num(o, "invlet") as u32).unwrap_or('\0');
+    rec.obj.oname = o.get("oname").and_then(Value::as_str).map(str::to_string);
+    let id = w.arena.spawn_item(rec);
+    finish_object(w, id, o, kind, skipped);
+    id
+}
+
+/// The species, the contents and the weight, which need the item in the arena.
+fn finish_object(
+    w: &mut SimulationWorld,
+    id: ItemId,
+    o: &Map<String, Value>,
+    kind: K,
+    skipped: &mut BTreeSet<String>,
+) {
+    let species = num(o, "corpsenm");
+    if has_species(kind) && species >= 0 {
+        let mndx = w
+            .ruleset
+            .monsters
+            .iter()
+            .position(|d| d.id.is_some_and(|i| i.0 as i64 == species));
+        w.put_corpsenm(id, Some(mndx.expect("corpsenm is a species")));
+    } else if species != -1 {
+        skipped.insert("obj.corpsenm (of a type that has no species)".into());
+    }
+    let contents = o.get("contents").and_then(Value::as_array);
+    if let Some(list) = contents {
+        spawn_chain(w, list, &ItemLocation::InContainer(id), skipped);
+    }
+    w.set_own_weight(id);
+}
+
+/// C's `struct obj` of an item as a state line writes it: `o_id otyp quan
+/// spe corpsenm owt` always, the other fields when not 0.
+pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
+    let item = &w.arena.items[id];
+    let kind = w.otyp(id);
+    let otyp = kind.map_or(-1, |k| k.obj_index().c_otyp() as i64);
+    let species = match kind {
+        Some(k) if has_species(k) => w.corpsenm(id).and_then(|m| w.ruleset.monsters[m].id),
+        _ => None,
+    };
+    let mut o = Map::new();
+    o.insert("o_id".into(), item.obj.o_id.into());
+    o.insert("otyp".into(), otyp.into());
+    o.insert("quan".into(), item.quantity.into());
+    o.insert("spe".into(), item.enchantment.into());
+    o.insert("corpsenm".into(), species.map_or(-1, |s| s.0 as i64).into());
+    o.insert("owt".into(), w.weight(id).into());
+    let rest = NUMS.iter().filter(|n| !matches!(n.0, "o_id" | "quan"));
+    for (name, get, _) in rest {
+        if get(item) != 0 {
+            o.insert((*name).into(), get(item).into());
+        }
+    }
+    for (name, get, _) in FLAGS {
+        if get(item) {
+            o.insert(name.into(), 1.into());
+        }
+    }
+    if item.obj.invlet != '\0' {
+        o.insert("invlet".into(), (item.obj.invlet as u32).into());
+    }
+    if let Some(name) = &item.obj.oname {
+        o.insert("oname".into(), name.clone().into());
+    }
+    let inside = w.arena.items_in_container(id);
+    if !inside.is_empty() {
+        let list = inside.into_iter().map(|c| object_fields(w, c));
+        o.insert("contents".into(), list.collect::<Vec<_>>().into());
+    }
+    Value::Object(o)
+}
+
+/// The objects at `place` in chain order, as state lines write them.
+pub(super) fn chain_fields(w: &SimulationWorld, place: &ItemLocation) -> Vec<Value> {
+    let ids = nethacked_arena::chain(&w.arena.items, place);
+    ids.into_iter().map(|id| object_fields(w, id)).collect()
+}
+
+/// The names of what differs between the world's objects and the expected
+/// list, as `path[n].field`; the fields the engine cannot hold are not looked at.
+pub(super) fn compare_chain(got: &[Value], want: &[Value], path: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    if got.len() != want.len() {
+        out.push(format!("{path}.len"));
+    }
+    for (n, (g, w)) in got.iter().zip(want).enumerate() {
+        out.extend(compare_object(g, w, &format!("{path}[{n}]")));
+    }
+    out
+}
+
+fn compare_object(got: &Value, want: &Value, path: &str) -> Vec<String> {
+    let (g, w) = (got.as_object().unwrap(), want.as_object().unwrap());
+    let kind = kind_of(num(w, "otyp"));
+    let mut out = Vec::new();
+    let mut keys: BTreeSet<&String> = g.keys().chain(w.keys()).collect();
+    keys.retain(|k| !SKIPPED_OBJ_FIELDS.contains(&k.as_str()) && k.as_str() != "contents");
+    for k in keys {
+        let skip = k.as_str() == "corpsenm" && !has_species(kind);
+        if !skip && g.get(k).unwrap_or(&Value::from(0)) != w.get(k).unwrap_or(&Value::from(0)) {
+            out.push(format!("{path}.{k}"));
+        }
+    }
+    let empty = Vec::new();
+    let list = |o: &Map<String, Value>| {
+        o.get("contents")
+            .and_then(Value::as_array)
+            .unwrap_or(&empty)
+            .clone()
+    };
+    out.extend(compare_chain(
+        &list(g),
+        &list(w),
+        &format!("{path}.contents"),
+    ));
+    out
+}

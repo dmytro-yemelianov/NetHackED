@@ -9744,6 +9744,7 @@ gen = ["nogen", "nocorpse", "uniq"]
 frequency = 0
 weight = 0
 nutrition = 0
+sound = "silent"
 size = "tiny"
 flags2 = ["nopoly"]
 difficulty = 1

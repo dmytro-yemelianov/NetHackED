@@ -11689,7 +11689,7 @@ pub static BESTIARY: &[MonsterArchetype] = &[
         peaceful_by_default: false,
         always_hostile: false,
         maligntyp: 0,
-        msound: MonsterSound::Other,
+        msound: MonsterSound::Silent,
         m2_race: None,
         is_human: false,
         is_unique: true,

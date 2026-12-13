@@ -389,7 +389,7 @@ def monsters():
             "gen": gflags, "frequency": freq,
             "attacks": attacks,
             "weight": num(wt, w), "nutrition": num(nut, w),
-            "sound": sym(snd, w, "MS_"),
+            "sound": "silent" if snd == [(1, 0)] else sym(snd, w, "MS_"),  # C writes MS_SILENT as a bare 0
             "size": sym([(1, size_sym)], w, "MZ_"),
             "resists": flags(scalar(mr1, w), w, "MR_")[0],
             "conveys": flags(scalar(mr2, w), w, "MR_")[0],

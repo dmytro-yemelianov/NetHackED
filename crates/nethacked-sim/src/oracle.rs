@@ -7,6 +7,35 @@ use std::collections::{BTreeMap, VecDeque};
 use crate::progress::{A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
 use crate::world::SimulationWorld;
 
+mod adapters;
+mod block;
+mod calls;
+mod compare;
+mod hero;
+mod level;
+mod loader;
+mod mon_fields;
+mod monsters;
+mod objects;
+mod state;
+mod tables;
+mod turns;
+
+pub use adapters::stub_call;
+pub use block::block_of;
+pub use calls::{
+    replay_calls, CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Diff, DiffKind,
+};
+pub use hero::{hero_fields, SKIPPED_HERO_FIELDS};
+pub use level::sq_fields;
+pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};
+pub use mon_fields::SKIPPED_MON_FIELDS;
+pub use monsters::{mon_diff, mon_fields, MonLine};
+pub use objects::SKIPPED_OBJ_FIELDS;
+pub use state::{Fields, StateLine};
+pub use tables::{load_table, SightRow, Table, TableGroup};
+pub use turns::{replay_turns, TurnReport};
+
 /// A parsed trace: `# key: value` header (the `end-` keys go to `end`, with
 /// the prefix removed) and the body in C's order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -283,6 +312,20 @@ pub(crate) struct Tape {
     draws: Option<VecDeque<Draw>>,
     /// The world's own generator goes on after the last draw.
     open: bool,
+    /// A draw that does not match unwinds with a [`TapeMiss`] instead of
+    /// panicking (no message), for a replay that reports it.
+    soft: bool,
+    /// The draws taken so far.
+    taken: usize,
+}
+
+/// What a soft tape unwinds with when Rust's draw is not C's next one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TapeMiss {
+    /// The Rust draw and the place it was made.
+    pub rust: String,
+    /// C's next draw, `None` when C has none left.
+    pub c: Option<Draw>,
 }
 
 impl Tape {
@@ -301,9 +344,17 @@ impl Tape {
         let at = std::panic::Location::caller();
         let rust = format!("{func}({})", join(args));
         let Some(d) = draws.pop_front() else {
+            if self.soft {
+                let rust = format!("{rust} at {at}");
+                std::panic::resume_unwind(Box::new(TapeMiss { rust, c: None }));
+            }
             panic!("tape: Rust drew {rust} at {at}; C has no draw left");
         };
         if d.func != func || d.args != args {
+            if self.soft {
+                let rust = format!("{rust} at {at}");
+                std::panic::resume_unwind(Box::new(TapeMiss { rust, c: Some(d) }));
+            }
             panic!(
                 "tape: Rust drew {rust} at {at}; C drew {}={} at {}",
                 d.call(),
@@ -311,6 +362,7 @@ impl Tape {
                 d.site
             );
         }
+        self.taken += 1;
         Some(d.result)
     }
 }
@@ -348,7 +400,21 @@ impl SimulationWorld {
         self.replay.tape = Tape {
             draws: Some(draws.into()),
             open: false,
+            soft: false,
+            taken: 0,
         };
+    }
+
+    /// [`Self::attach_tape`] that does not panic on a draw that is not C's:
+    /// the call unwinds with a [`TapeMiss`] (`std::panic::catch_unwind`).
+    pub fn attach_soft_tape(&mut self, draws: Vec<Draw>) {
+        self.attach_tape(draws);
+        self.replay.tape.soft = true;
+    }
+
+    /// The draws the attached tape has given so far.
+    pub fn tape_taken(&self) -> usize {
+        self.replay.tape.taken
     }
 
     /// [`Self::attach_tape`], and the world's own draws after the last one: for
