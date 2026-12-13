@@ -35,6 +35,7 @@ Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git histor
 | A2 | agent | Sonnet | todo |  |  |
 | T3 · B1 | terminal, browser | Sonnet | todo |  |  |
 | Z1 | sim | Sonnet | todo |  |  |
+| U1 | tools | Sonnet | todo |  | a new version of NetHack: one place for the version, `upstream_diff.py`, the kit's patch |
 | Gate 3 |  |  | todo |  |  |
 | R, release | orchestrator |  | todo |  | v0.8.0 |
 
