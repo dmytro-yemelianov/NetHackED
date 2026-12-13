@@ -30,11 +30,12 @@ impl Loader {
     /// A `level room <i> rtype= lx= hx= ly= hy= rlit= irregular= doorct= nsubrooms=` line.
     pub(super) fn level_room(&mut self, line: &StateLine) {
         let f = &line.fields;
+        // C's room is the floor, the engine's has its walls too
         let rect = Rect {
-            x1: int(f, "lx") as usize,
-            y1: int(f, "ly") as usize,
-            x2: int(f, "hx") as usize,
-            y2: int(f, "hy") as usize,
+            x1: int(f, "lx") as usize - 1,
+            y1: int(f, "ly") as usize - 1,
+            x2: int(f, "hx") as usize + 1,
+            y2: int(f, "hy") as usize + 1,
         };
         let rtype = int(f, "rtype");
         let kind = match rtype {
@@ -71,10 +72,10 @@ pub(super) fn room_lines(w: &SimulationWorld) -> Vec<String> {
         let mut f = Fields::new();
         for (k, v) in [
             ("rtype", rtype),
-            ("lx", r.rect.x1 as i64),
-            ("hx", r.rect.x2 as i64),
-            ("ly", r.rect.y1 as i64),
-            ("hy", r.rect.y2 as i64),
+            ("lx", r.rect.x1 as i64 + 1),
+            ("hx", r.rect.x2 as i64 - 1),
+            ("ly", r.rect.y1 as i64 + 1),
+            ("hy", r.rect.y2 as i64 - 1),
             ("rlit", i64::from(!r.is_dark)),
         ] {
             f.insert(k.into(), v.into());

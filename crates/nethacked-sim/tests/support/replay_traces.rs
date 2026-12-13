@@ -1,4 +1,5 @@
 //! Replays every call of a function in every trace of `tests/oracle/traces`.
+#![allow(dead_code)] // each test file uses a part of it
 
 use std::collections::{BTreeMap, BTreeSet};
 

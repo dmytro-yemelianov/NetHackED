@@ -158,7 +158,7 @@ impl SimulationWorld {
             minr = 1;
         }
         // in a shop it mostly does not look
-        let shop = self.room_type_at(om) == Some(RoomType::Shop);
+        let shop = self.in_rooms(om, |t| t == RoomType::Shop);
         if !(shop && (self.rn2(25) != 0 || isshk)) {
             for c in self.squares_with_objects(om, minr) {
                 let near = om.chebyshev_distance(c);

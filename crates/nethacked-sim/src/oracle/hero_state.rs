@@ -3,7 +3,7 @@
 //! and the race, and the flags that live in other structs. Each is applied by
 //! the loader, written by `hero_fields` and compared like the numbers.
 
-use nethacked_arena::ActorRecord;
+use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_data::{MonsterSpeciesId as Pm, Prop, RaceId, RoleId};
 use nethacked_types::{Alignment, MountState};
 use serde_json::{json, Value};
@@ -13,7 +13,7 @@ use super::state::Fields;
 use crate::world::SimulationWorld;
 
 /// The keys of a `hero` line held here (applied, written, compared).
-pub(super) const HELD: [&str; 13] = [
+pub(super) const HELD: [&str; 16] = [
     "props",
     "align",
     "role",
@@ -24,6 +24,9 @@ pub(super) const HELD: [&str; 13] = [
     "umonnum",
     "usleep",
     "usteed",
+    "ustuck",
+    "uswallow",
+    "uundetected",
     "debug_mongen",
     "in_mklev",
     "verbose",
@@ -100,11 +103,9 @@ fn uhs(w: &SimulationWorld) -> i64 {
     }
 }
 
-/// The monster the hero rides, as its `m_id` (0 for none).
-fn usteed(w: &SimulationWorld) -> i64 {
-    let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
-    steed
-        .and_then(|id| w.arena.actors.get(id))
+/// The `m_id` of a monster that the hero line names (0 for none).
+fn m_id_of(w: &SimulationWorld, mon: Option<ActorId>) -> i64 {
+    mon.and_then(|id| w.arena.actors.get(id))
         .map_or(0, |a| i64::from(a.mon.m_id))
 }
 
@@ -140,7 +141,11 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     f.insert("umonster".into(), role_mnum(w).into());
     f.insert("umonnum".into(), role_mnum(w).into());
     f.insert("usleep".into(), i64::from(w.moveloop.usleep).into());
-    f.insert("usteed".into(), usteed(w).into());
+    let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
+    f.insert("usteed".into(), m_id_of(w, steed).into());
+    f.insert("ustuck".into(), m_id_of(w, w.you.ustuck).into());
+    f.insert("uswallow".into(), i64::from(w.you.uswallow).into());
+    f.insert("uundetected".into(), i64::from(w.you.uundetected).into());
     f.insert(
         "debug_mongen".into(),
         i64::from(w.moveloop.debug_mongen).into(),
@@ -185,6 +190,22 @@ fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
     true
 }
 
+/// Sets who holds the hero and whether she hides; `false` when the holder is
+/// not in the world.
+fn apply_you(w: &mut SimulationWorld, int: impl Fn(&str) -> Option<i64>) -> bool {
+    if let Some(v) = int("uswallow") {
+        w.you.uswallow = v != 0;
+    }
+    if let Some(v) = int("uundetected") {
+        w.you.uundetected = v != 0;
+    }
+    let Some(v) = int("ustuck") else {
+        return true;
+    };
+    w.you.ustuck = if v == 0 { None } else { mon_by_id(w, v as u32) };
+    v == 0 || w.you.ustuck.is_some()
+}
+
 /// Applies the held fields a `hero` line has; the names of those it could
 /// not apply come back (to be listed as skipped).
 pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
@@ -217,6 +238,9 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     }
     if let Some(v) = int("in_mklev") {
         w.in_mklev = v != 0;
+    }
+    if !apply_you(w, int) {
+        left.push("ustuck (the holder is not in the world yet)".to_string());
     }
     if int("usteed").is_some_and(|v| !apply_steed(w, v)) {
         left.push("usteed (the steed is not in the world yet)".to_string());

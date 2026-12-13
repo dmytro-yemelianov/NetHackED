@@ -9,15 +9,15 @@ use nethacked_types::{BranchId, Coord, Tile};
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// The type of the room at `c`, its walls included; `None` outside.
-    /// C `*in_rooms(x, y, typewanted)` asks for a type; the engine's rooms do
-    /// not overlap.
+    /// C `*in_rooms(x, y, typewanted)`: whether `c` is in a room of a wanted
+    /// type, its walls included. Two rooms may share a wall.
+    // not modelled: levl[][].roomno of an irregular room, whose squares are
+    // not its rectangle (M6)
     // C: hack.c in_rooms
-    pub(crate) fn room_type_at(&self, c: Coord) -> Option<RoomType> {
-        let holds = |r: &&nethacked_dungeon::Room| {
-            (r.x1..=r.x2).contains(&c.x) && (r.y1..=r.y2).contains(&c.y)
-        };
-        self.level.rooms.iter().find(holds).map(|r| r.room_type)
+    pub(crate) fn in_rooms(&self, c: Coord, wanted: impl Fn(RoomType) -> bool) -> bool {
+        self.level.rooms.iter().any(|r| {
+            (r.x1..=r.x2).contains(&c.x) && (r.y1..=r.y2).contains(&c.y) && wanted(r.room_type)
+        })
     }
 
     /// C `onscary(x, y, mon)`: the square scares `mon`: a vampire an altar,
@@ -59,11 +59,11 @@ impl SimulationWorld {
     // still be there (ESHK, EPRI, has_shrine; M5c)
     // C: monmove.c onscary
     fn keeps_its_room(&self, m: &ActorRecord) -> bool {
-        match self.room_type_at(m.coord) {
-            Some(RoomType::Shop) => m.mon.isshk,
-            Some(RoomType::Temple { .. }) => m.mon.ispriest,
-            _ => false,
-        }
+        self.in_rooms(m.coord, |t| match t {
+            RoomType::Shop => m.mon.isshk,
+            RoomType::Temple { .. } => m.mon.ispriest,
+            RoomType::Normal => false,
+        })
     }
 
     /// The Elbereth part of `onscary`: it is engraved at `c`, the hero or her

@@ -327,6 +327,9 @@ pub struct SimulationWorld {
     /// (hack.c:2708) and after any other command that takes time (cmd.c:3824).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kickedloc: Option<Coord>,
+    /// C `u.ustuck`, `u.uswallow`, `u.uundetected`.
+    #[serde(default, skip_serializing_if = "crate::you::You::is_default")]
+    pub you: crate::you::You,
     /// C `svc.context.startingpet_mid`: 0 until P1 makes the pet.
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub startingpet_mid: u32,
@@ -552,6 +555,7 @@ impl SimulationWorld {
             extinct: Default::default(),
             migrating: Vec::new(),
             kickedloc: None,
+            you: Default::default(),
             startingpet_mid: 0,
             in_mklev: false,
             vision: Default::default(),

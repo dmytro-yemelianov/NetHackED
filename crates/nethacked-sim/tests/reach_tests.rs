@@ -970,6 +970,45 @@ fn how_each_one_moves_and_reels() {
 }
 
 #[test]
+fn one_that_holds_the_hero() {
+    // mon.c:2107 iron bars, :2234 under a door
+    let mut w = room();
+    w.level.set_tile(at(10, 4), door(DoorState::Locked));
+    let cloud = spawn(&mut w, M::FOG_CLOUD, at(10, 5));
+    w.you.ustuck = Some(cloud);
+    assert_eq!(w.mon_allowflags(cloud) & ALLOW_BARS, 0);
+    assert!(
+        reach(&mut w, cloud).contains(&(10, 4)),
+        "not with her inside"
+    );
+    w.you.uswallow = true;
+    assert!(!reach(&mut w, cloud).contains(&(10, 4)));
+    let other = spawn(&mut w, M::FOG_CLOUD, at(11, 5));
+    assert_eq!(w.mon_allowflags(other) & ALLOW_BARS, ALLOW_BARS);
+}
+
+#[test]
+fn a_peaceful_digger_spares_the_walls_of_a_temple() {
+    // mon.c:2217-2221; in_rooms counts the walls, hack.c:3462-3536
+    use nethacked_dungeon::{Rect, Room, RoomType};
+    let mut w = room();
+    let alignment = nethacked_types::Alignment::Neutral;
+    let temple = Room::new(Rect::new(10, 0, 4, 4), RoomType::Temple { alignment });
+    // an ordinary room has the wall at x = 10 too
+    w.level.rooms = vec![Room::new(Rect::new(6, 0, 4, 4), RoomType::Normal), temple];
+    let dwarf = spawn(&mut w, M::DWARF, at(9, 5));
+    let pick = give(&mut w, dwarf, K::PICK_AXE);
+    w.arena.actors[dwarf].mon.mw = Some(pick);
+    let digs = |w: &mut SimulationWorld| {
+        let r = reach(w, dwarf);
+        [8, 9, 10].map(|x| r.contains(&(x, 4)))
+    };
+    assert_eq!(digs(&mut w), [true; 3], "a hostile one digs anywhere");
+    w.arena.actors[dwarf].is_peaceful = true;
+    assert_eq!(digs(&mut w), [true, true, false], "the shared wall");
+}
+
+#[test]
 fn who_passes_iron_bars() {
     // mondata.c:554-563
     let w = room();

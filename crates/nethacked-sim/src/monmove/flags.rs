@@ -115,8 +115,9 @@ impl SimulationWorld {
         // not modelled: noteleport_level's demon court (M6)
         let shy = is_unicorn(mdat) && !self.level.no_teleport;
         let garlic = (is_undead(mdat) && mdat.glyph != ' ') || self.is_vampshifter(mon);
-        // not modelled: an engulfer or a holder that carries the hero through
-        // iron bars (u.ustuck, M5b)
+        // one that holds the hero cannot take her through iron bars
+        // not modelled: a hero whose own form passes them (M7)
+        let bars = passes_bars(mdat) && self.you.ustuck != Some(mon);
         for (has, bits) in [
             (isshk, ALLOW_SSM),
             (ispriest, ALLOW_SSM | ALLOW_SANCT),
@@ -126,7 +127,7 @@ impl SimulationWorld {
             (is_giant(mdat), BUSTDOOR),
             (can_open, OPENDOOR),
             (can_unlock, UNLOCKDOOR),
-            (passes_bars(mdat), ALLOW_BARS),
+            (bars, ALLOW_BARS),
             (is_minion(mdat) || is_rider(mdat), ALLOW_SANCT),
             (shy, NOTONL),
             (is_human(mdat) || mdat.id == Some(M::MINOTAUR), ALLOW_SSM),

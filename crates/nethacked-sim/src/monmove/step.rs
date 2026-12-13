@@ -71,7 +71,11 @@ impl SimulationWorld {
         if let Some(moved) = self.special_step(step, ptr, events) {
             return moved;
         }
-        // not modelled: inside an engulfer the others do nothing (u.uswallow; M5b)
+        // inside an engulfer the hero is out of reach of the others
+        let flees = self.arena.actors[mon].is_fleeing;
+        if self.you.uswallow && !flees && self.you.ustuck != Some(mon) {
+            return MMove::Moved;
+        }
         let mut aim = self.aim(mon, ptr);
         if self.looks_for_items(mon, &aim) && self.m_search_items(mon, &mut aim) {
             return self.after_step(step, MMove::Done, events);
@@ -181,7 +185,7 @@ impl SimulationWorld {
             appr: if flees { -1 } else { 1 },
             range: (0, 0),
         };
-        if m.mon.mconf {
+        if m.mon.mconf || self.engulfing_u(mon) {
             aim.appr = 0;
             return aim;
         }
@@ -205,8 +209,8 @@ impl SimulationWorld {
     }
 
     /// Whether it goes nowhere in particular: it is blind, does not see the
-    /// invisible hero, is peaceful, or flutters.
-    // not modelled: a hero who mimics an object or hides (M7)
+    /// invisible or hidden hero, is peaceful, or flutters.
+    // not modelled: a hero who mimics an object (M7)
     // C: monmove.c m_move
     fn wanders(&mut self, mon: ActorId, ptr: &MonsterDef, should_see: bool) -> bool {
         let m = &self.arena.actors[mon];
@@ -215,6 +219,7 @@ impl SimulationWorld {
         let flutters = ptr.id == Some(M::STALKER) || ptr.glyph == 'B' || ptr.glyph == 'y';
         blind
             || (should_see && self.invis() && !perceives(ptr) && self.rn2(11) != 0)
+            || self.you.uundetected
             || peaceful
             || (flutters && self.rn2(3) == 0)
     }
@@ -266,6 +271,18 @@ impl SimulationWorld {
         self.after_step(step, MMove::Nothing, events)
     }
 
+    /// Monsters are shortsighted on some levels, for balance: whether a goal
+    /// at the squared distance `dist` is too far for `mon`.
+    // C: monmove.c m_move
+    fn too_far_to_see(&mut self, mon: ActorId, dist: i64) -> bool {
+        let m = &self.arena.actors[mon];
+        if m.is_peaceful || !self.level.shortsighted {
+            return false;
+        }
+        let sees = self.couldsee(m.coord);
+        dist > if sees { 144 } else { 36 }
+    }
+
     /// The square of `data` that the step goes to: the nearest to the goal or
     /// the farthest from it, or one by chance. The first that is allowed is
     /// taken even if it is worse than where `mon` is.
@@ -274,13 +291,15 @@ impl SimulationWorld {
         &mut self,
         mon: ActorId,
         ptr: &MonsterDef,
-        aim: Aim,
+        mut aim: Aim,
         data: &[MonSquare],
     ) -> Option<MonSquare> {
         let cnt = data.len();
         let jcnt = MTSZ.min(cnt.saturating_sub(1));
         let mut nidist = dist2(self.arena.actors[mon].coord, aim.goal);
-        // not modelled: a level where monsters are shortsighted (M6)
+        if aim.appr == 1 && self.too_far_to_see(mon, nidist) {
+            aim.appr = 0;
+        }
         // on a level without teleport a unicorn may not be able to keep off
         // the hero's lines (C's `avoid` is set when it can)
         let avoid =

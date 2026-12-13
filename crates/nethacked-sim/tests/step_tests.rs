@@ -36,12 +36,9 @@ fn odd_mfndpos(t: &Trace) -> BTreeMap<usize, &'static str> {
         .collect()
 }
 
-/// Why the `m_move` call `d` may differ: the hero is in a state the engine
-/// does not have yet, or the `mfndpos` inside of it differs.
+/// Why the `m_move` call `d` may differ: the hero has a form the engine does
+/// not have yet, or the `mfndpos` inside of it differs.
 fn unlike(t: &Trace, d: &CallDiff, odd: &BTreeMap<usize, &'static str>) -> Option<&'static str> {
-    if hero_field(t, d.event, "uswallow") == 1 {
-        return Some("the hero is inside an engulfer (u.uswallow, M5b)");
-    }
     if hero_field(t, d.event, "umonnum") != hero_field(t, d.event, "umonster") {
         return Some("a polymorphed hero (M7)");
     }
@@ -520,6 +517,68 @@ fn one_that_covets_attacks_who_has_the_goal() {
 }
 
 #[test]
+fn the_hero_inside_an_engulfer() {
+    // monmove.c:1851-1859
+    let mut w = room();
+    let vortex = spawn(&mut w, M::FOG_CLOUD, at(15, 10));
+    let jackal = spawn(&mut w, M::JACKAL, at(14, 10));
+    (w.you.ustuck, w.you.uswallow) = (Some(vortex), true);
+    assert!(w.engulfing_u(vortex) && !w.engulfing_u(jackal));
+    for _ in 0..20 {
+        assert_eq!(w.m_move(jackal, false, &mut Vec::new()), MMove::Moved);
+        assert_eq!(w.arena.actors[jackal].coord, at(14, 10), "it stays");
+    }
+    w.arena.actors[jackal].is_fleeing = true;
+    assert_ne!(step_from(&mut w, jackal, at(14, 10)), at(14, 10));
+    // the engulfer drifts
+    let xs: std::collections::BTreeSet<_> = (0..100)
+        .map(|_| step_from(&mut w, vortex, at(15, 10)).x)
+        .collect();
+    assert_eq!(xs.len(), 3);
+    // held, but not inside: each goes for her
+    w.you.uswallow = false;
+    w.arena.actors[jackal].is_fleeing = false;
+    assert_eq!(step_from(&mut w, jackal, at(14, 12)).x, 15);
+}
+
+#[test]
+fn the_hero_hides_or_is_held() {
+    // monmove.c:1867, 2211
+    let mut w = room();
+    let m = spawn(&mut w, M::JACKAL, at(14, 10));
+    let xs = |w: &mut SimulationWorld| -> std::collections::BTreeSet<_> {
+        (0..100).map(|_| step_from(w, m, at(14, 10)).x).collect()
+    };
+    assert_eq!(xs(&mut w).len(), 1);
+    w.you.uundetected = true;
+    assert_eq!(xs(&mut w).len(), 3, "it wanders");
+    // one that holds her knows where she is
+    grant(&mut w, Prop::Invis);
+    w.you.ustuck = Some(m);
+    for _ in 0..50 {
+        (w.arena.actors[m].mon.mux, w.arena.actors[m].mon.muy) = (1, 1);
+        w.set_apparxy(m);
+        assert_eq!(thinks(&w, m), here());
+    }
+}
+
+#[test]
+fn a_level_where_monsters_are_shortsighted() {
+    // monmove.c:1936-1938: 144 in her sight, 36 out of it
+    let mut w = room();
+    w.level.shortsighted = true;
+    let m = spawn(&mut w, M::JACKAL, at(14, 10));
+    let goes = |w: &mut SimulationWorld, from: Coord| {
+        let nearer = (0..40).filter(|_| step_from(w, m, from).x > from.x);
+        nearer.count() == 40
+    };
+    assert!(goes(&mut w, at(14, 10)), "6 squares");
+    assert!(!goes(&mut w, at(7, 10)), "13 squares");
+    w.level.shortsighted = false;
+    assert!(goes(&mut w, at(7, 10)));
+}
+
+#[test]
 fn a_mail_daemon_is_late() {
     // monmove.c:1830-1838
     let mut w = room();
@@ -702,7 +761,7 @@ fn it_takes_the_pick_it_needs() {
     w.level.set_tile(door, closed_door());
     let dwarf = spawn(&mut w, M::DWARF, at(10, 5));
     let pick = give(&mut w, dwarf, K::PICK_AXE);
-    let mut wants = |w: &mut SimulationWorld, c: Coord| {
+    let wants = |w: &mut SimulationWorld, c: Coord| {
         let m = &mut w.arena.actors[dwarf].mon;
         (m.weapon_check, m.mw) = (0, None);
         w.m_digweapon_check(dwarf, c, &mut Vec::new());

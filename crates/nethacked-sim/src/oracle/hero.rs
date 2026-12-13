@@ -98,7 +98,7 @@ const NUMS2: [(&str, Get, Set); 2] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 20] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 17] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -115,13 +115,6 @@ pub const SKIPPED_HERO_FIELDS: [&str; 20] = [
     // u.utrap, u.utraptype: no trap state; vision_recalc vision.c:609 (S1), M6 traps
     "utrap",
     "utraptype",
-    // u.uswallow, u.ustuck: no state; mon_allowflags mon.c:2107 (W1 `mfndpos`),
-    // dog_move dogmove.c:1057, x_monnam do_name.c:851 (N1), M5b (engulfing, holding)
-    "uswallow",
-    "ustuck",
-    // u.uundetected: no state; m_move monmove.c:1867 (W2), namefloorobj
-    // do_name.c:692 (N1), m_lined_up mthrowu.c:1386 (M5b), M7 (hiding hero)
-    "uundetected",
     // u.uinvulnerable: no state; m_poisongas_ok mon.c:353, mattacku (M5b), M8
     "uinvulnerable",
     // u.nv_range, u.xray_range: no state; vision_recalc vision.c:631,670 and

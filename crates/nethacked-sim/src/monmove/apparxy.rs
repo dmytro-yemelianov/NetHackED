@@ -9,15 +9,15 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `set_apparxy(mon)`: `mux`, `muy` of `mon`, where it takes the hero
-    /// to be. A pet, and one that has her square already, know it without a
+    /// to be. A pet, one that holds her and one that has her square already know
     /// draw; one that cannot see her, or sees her displaced image, finds it by
     /// chance, else picks a square near her that she could see.
     // C: monmove.c set_apparxy
     pub fn set_apparxy(&mut self, mon: ActorId) {
         let here = self.hero_coord();
         let m = &self.arena.actors[mon];
-        // not modelled: u.ustuck, the one that holds the hero (M5b)
-        let knows = m.tameness > 0 || self.mux(mon) == here;
+        let holds = self.you.ustuck == Some(mon);
+        let knows = m.tameness > 0 || holds || self.mux(mon) == here;
         let at = if knows {
             here
         } else {

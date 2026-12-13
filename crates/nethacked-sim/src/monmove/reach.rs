@@ -225,15 +225,14 @@ impl SimulationWorld {
                 return false;
             }
             // intelligent peacefuls avoid digging shop and temple walls
-            let special = |c| matches!(self.room_type_at(c), Some(r) if r != RoomType::Normal);
+            let special = |c| self.in_rooms(c, |t| t != RoomType::Normal);
             let m = &self.arena.actors[walk.mon];
             let polite = !mindless(mdat) && (m.is_peaceful || m.tameness > 0);
             if walk.rockok && polite && special(at) && !special(walk.from) {
                 return false;
             }
         }
-        // not modelled: walls of water and of lava, iron bars (M6), and a
-        // monster that holds the hero inside it under a door (u.ustuck, M5b)
+        // not modelled: walls of water and of lava, iron bars (M6)
         let shut = match ntyp {
             Tile::Door { state, .. } => {
                 (*state == DoorState::Closed && flag & OPENDOOR == 0)
@@ -241,7 +240,9 @@ impl SimulationWorld {
             }
             _ => false,
         };
-        if shut && !walk.thrudoor && !amorphous(mdat) && !self.can_fog(walk.mon) {
+        // it oozes under the door, but not with the hero inside
+        let oozes = (amorphous(mdat) || self.can_fog(walk.mon)) && !self.engulfing_u(walk.mon);
+        if shut && !walk.thrudoor && !oozes {
             return false;
         }
         // not modelled: poison gas, which m_poisongas_ok is for (M6)
