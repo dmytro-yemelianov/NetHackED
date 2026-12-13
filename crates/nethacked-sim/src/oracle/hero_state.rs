@@ -30,7 +30,7 @@ pub(super) const HELD: [&str; 13] = [
 ];
 
 /// C's roles: (`urole.mnum`, name, the engine's id when it has one).
-const ROLES: [(Pm, &str, Option<RoleId>); 13] = [
+const C_ROLES: [(Pm, &str, Option<RoleId>); 13] = [
     (
         Pm::ARCHEOLOGIST,
         "Archeologist",
@@ -51,7 +51,7 @@ const ROLES: [(Pm, &str, Option<RoleId>); 13] = [
 ];
 
 /// C's races: (`urace.mnum`, the engine's id).
-const RACES: [(Pm, RaceId); 5] = [
+const C_RACES: [(Pm, RaceId); 5] = [
     (Pm::HUMAN, RaceId::Human),
     (Pm::ELF, RaceId::Elf),
     (Pm::DWARF, RaceId::Dwarf),
@@ -78,8 +78,8 @@ fn align_code(a: Alignment) -> i64 {
 
 /// C's `urole.mnum` of the hero, 0 if the role is not one of C's.
 fn role_mnum(w: &SimulationWorld) -> i64 {
-    let by_id = ROLES.iter().find(|r| r.2.is_some() && r.2 == w.role_id);
-    let by_name = ROLES.iter().find(|r| r.1 == w.role_name);
+    let by_id = C_ROLES.iter().find(|r| r.2.is_some() && r.2 == w.role_id);
+    let by_name = C_ROLES.iter().find(|r| r.1 == w.role_name);
     by_id.or(by_name).map_or(0, |r| i64::from(r.0 .0))
 }
 
@@ -129,7 +129,7 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     f.insert("props".into(), props_of(w));
     f.insert("align".into(), align_code(hero.alignment).into());
     f.insert("role".into(), role_mnum(w).into());
-    let race = RACES
+    let race = C_RACES
         .iter()
         .find(|r| r.1 == w.hero_race)
         .map_or(0, |r| r.0 .0);
@@ -164,7 +164,7 @@ fn apply_props(w: &mut SimulationWorld, list: &[Value]) {
 }
 
 fn apply_role(w: &mut SimulationWorld, mnum: i64) {
-    let row = ROLES.iter().find(|r| i64::from(r.0 .0) == mnum);
+    let row = C_ROLES.iter().find(|r| i64::from(r.0 .0) == mnum);
     let (_, name, id) = row.unwrap_or_else(|| panic!("hero role {mnum} is not a role of C"));
     w.role_name = (*name).to_string();
     w.role_id = *id;
@@ -204,7 +204,7 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
         apply_role(w, v);
     }
     if let Some(v) = int("race") {
-        let race = RACES.iter().find(|r| i64::from(r.0 .0) == v);
+        let race = C_RACES.iter().find(|r| i64::from(r.0 .0) == v);
         w.hero_race = race
             .unwrap_or_else(|| panic!("hero race {v} is not a race of C"))
             .1;
