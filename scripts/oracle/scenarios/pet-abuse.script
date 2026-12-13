@@ -1,6 +1,8 @@
 ; pet-abuse: the hero hits the little dog in the cell (`F` `l` and `F` `h`, four times each, bare
 ; handed after `w -`); each blow is abuse (abuse_dog, a change of tameness)
 @pet dog
+@want yelps
+@retry 12
 @turns
 @calls dog_move
 setup

@@ -1,4 +1,6 @@
 ; death-lifesaving: six blows (`F` `l`) at an orc wearing life saving
+@want crumbles
+@retry 12
 @turns
 @calls m_dowear
 @cap 1000

@@ -1,4 +1,6 @@
 ; shape-vampire: 200 turns of waiting (`m` `s`); the vampire takes the shapes of a fog cloud and a bat
+@want ^call newcham
+@retry 12
 @turns
 @calls newcham
 @cap 4000

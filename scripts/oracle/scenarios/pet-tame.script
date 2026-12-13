@@ -1,5 +1,7 @@
 ; pet-tame: the hero throws a tripe ration at a jackal and at a hostile kitten, an apple at a pony, a food ration at a hostile little dog (tamedog, dogfood);
 ; the tamed ones then follow her (dog_move)
+@want more amiable
+@retry 12
 @turns
 @calls dog_move tamedog
 @cap 800

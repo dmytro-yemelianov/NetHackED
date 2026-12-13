@@ -3,12 +3,12 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 15
+# St: 18/02
 # Dx: 12
-# Co: 18
-# In: 11
+# Co: 16
+# In: 9
 # Wi: 10
-# Ch: 9
+# Ch: 8
 # hp: 300
 # hpmax: 300
 # pw: 2
@@ -22,13 +22,13 @@
 # encumbrance: Unencumbered
 # setup: death-lifesaving.lua
 # debug_flags: mongen=on hunger=off
-# end-St: 15
+# end-St: 18/02
 # end-Dx: 12
-# end-Co: 18
-# end-In: 11
+# end-Co: 16
+# end-In: 9
 # end-Wi: 10
-# end-Ch: 9
-# end-hp: 300
+# end-Ch: 8
+# end-hp: 295
 # end-hpmax: 300
 # end-pw: 2
 # end-pwmax: 2
@@ -43,10 +43,10 @@ level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"not
 level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 1 typ=20{80} flags=0O{4}08{21}0O{55} bits=00{80} seenv=00{80} roomno=00{80}
 level row 2 typ=20{5}2322{17}2420{56} flags=0O{4}0801{19}080O{55} bits=00{5}07{19}00{56} seenv=00{5}0G{3}0W10{15}00{56} roomno=00{80}
-level row 3 typ=20{5}212P{17}2120{56} flags=0O{4}080100{15}010002080O{55} bits=00{5}06{19}00{56} seenv=00{5}0G{3}0W10{15}00{56} roomno=00{80}
+level row 3 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}0G{3}0W10{15}00{56} roomno=00{80}
 level row 4 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}0G{3}0W10{15}00{56} roomno=00{80}
 level row 5 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}08{3}3/20{15}00{56} roomno=00{80}
-level row 6 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}04{3}0201{15}00{56} roomno=00{80}
+level row 6 typ=20{5}212P{17}2120{56} flags=0O{4}080100{7}0100{9}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}04{3}0201{15}00{56} roomno=00{80}
 level row 7 typ=20{5}212P{17}2120{56} flags=0O{4}080100{17}02080O{55} bits=00{5}06{19}00{56} seenv=00{5}04{3}0201{15}00{56} roomno=00{80}
 level row 8 typ=20{5}2522{17}2620{56} flags=0O{4}080102{17}01080O{55} bits=00{5}07{19}00{56} seenv=00{5}04{3}0201{15}00{56} roomno=00{80}
 level row 9 typ=20{80} flags=0O{4}08{21}0O{55} bits=00{80} seenv=00{80} roomno=00{80}
@@ -61,79 +61,92 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
-level stair 21,3 up=1 ladder=0 to=7,5 traversed=0
-mon 67 mnum=73 species=73 cham=-1 x=9 y=5 mux=0 muy=0 mhp=1 mhpmax=6 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 misc_worn_check=65536 minvent=[{"o_id":70,"otyp":202,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"age":1,"owornmask":65536}]
-hero x=8 y=5 dnum=0 dlevel=1 hp=300 hpmax=300 ulevel=1 str=15 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=72 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=17 uy0=8 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":60,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":62,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":63,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":65,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+level stair 13,6 up=1 ladder=0 to=7,5 traversed=0
+mon 57 mnum=73 species=73 cham=-1 x=9 y=5 mux=0 muy=0 mhp=1 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=4 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=536936448 minvent=[{"o_id":59,"otyp":202,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"age":1,"owornmask":65536}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=300 hpmax=300 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=60 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=68 uy0=8 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":50,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":52,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":54,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":56,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 73 born=1 died=0 flags=0
 cmd key F
 cmd key l
-rng rn2(19)=18 @exercise attrib.c:509
-rng rnd(20)=7 @hitum uhitm.c:780
 rng rn2(19)=6 @exercise attrib.c:509
-rng rnd(6)=6 @dmgval weapon.c:265
+rng rnd(20)=2 @hitum uhitm.c:780
+rng rn2(19)=1 @exercise attrib.c:509
+rng rnd(6)=3 @dmgval weapon.c:265
 msg You kill the hill orc!
 msg But wait...
 msg The hill orc's medallion begins to glow!
-rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(19)=5 @exercise attrib.c:509
 msg The hill orc looks much better!
 msg The medallion crumbles to dust!
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=69 @moveloop_core allmain.c:360
-mon 67 mhp=10 mhpmax=10 movement=12 misc_worn_check=536870912 minvent=[]
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=33 @moveloop_core allmain.c:360
+mon 57 mhp=10 mhpmax=10 movement=12 misc_worn_check=536870912 minvent=[]
 hero moves=2 ux0=8 uy0=5 track={"cnt":1,"pnt":1,"sq":[[8,5]]}
 cmd key F
 cmd key l
-rng rn2(19)=16 @exercise attrib.c:509
-rng rnd(20)=12 @hitum uhitm.c:780
-rng rn2(19)=17 @exercise attrib.c:509
-rng rnd(6)=6 @dmgval weapon.c:265
+rng rn2(19)=6 @exercise attrib.c:509
+rng rnd(20)=6 @hitum uhitm.c:780
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(6)=4 @dmgval weapon.c:265
 msg You hit the hill orc!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(25)=6 @known_hitum uhitm.c:625
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(25)=2 @known_hitum uhitm.c:625
 rng rn2(3)=2 @passive uhitm.c:6019
-mon 67 mhp=3 movement=0 misc_worn_check=0
+mon 57 mhp=2 movement=0 misc_worn_check=0
 hero umovement=0
-call m_dowear 67 creation=0
+call m_dowear 57 creation=0
 ret m_dowear -
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:912
-msg The hill orc misses!
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=19 @moveloop_core allmain.c:360
-mon 67 mux=8 muy=5 movement=12 weapon_check=1
-hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=2 @mattacku mhitu.c:912
+rng d(1,6)=5 @hitmu mhitu.c:1187
+msg The hill orc hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(76)=21 @moveloop_core allmain.c:360
+mon 57 mux=8 muy=5 movement=12 weapon_check=1
+hero hp=295 moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]}
 cmd key F
 cmd key l
-rng rn2(19)=3 @exercise attrib.c:509
-rng rnd(20)=8 @hitum uhitm.c:780
-rng rn2(19)=4 @exercise attrib.c:509
-rng rnd(6)=3 @dmgval weapon.c:265
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(6)=6 @dmgval weapon.c:265
 msg You kill the hill orc!
-rng rn2(6)=2 @xkilled mon.c:3587
+rng rn2(6)=0 @xkilled mon.c:3587
+rng rnd(100)=27 @mkobj mkobj.c:280
+rng rnd(1000)=457 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
 rng rn2(2)=1 @corpse_chance mon.c:3248
-rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=65 @moveloop_core allmain.c:360
-mongone 67
-hero alignrecord=4 moves=4 uexp=7 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(76)=55 @moveloop_core allmain.c:360
+sq 9 5 pile=[{"o_id":60,"otyp":289,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":3}]
+mongone 57
+hero alignrecord=4 moves=4 ident=62 uexp=7 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
 vitals 73 born=1 died=1 flags=0
 cmd key F
 cmd key l
 msg You attack thin air.
-rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=72 @moveloop_core allmain.c:360
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=23 @regen_hp allmain.c:662
+rng rn2(76)=48 @moveloop_core allmain.c:360
 hero moves=5 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
 cmd key F
 cmd key l
 msg You attack thin air.
-rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=19 @moveloop_core allmain.c:360
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(76)=40 @moveloop_core allmain.c:360
 hero moves=6 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key F
 cmd key l
 msg You attack thin air.
-rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(76)=73 @moveloop_core allmain.c:360
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=27 @regen_hp allmain.c:662
+rng rn2(76)=29 @moveloop_core allmain.c:360
 hero moves=7 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
