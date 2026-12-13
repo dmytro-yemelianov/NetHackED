@@ -386,7 +386,8 @@ def join(index, crates):
         text = p.read_text(errors="replace")
         cfg = text.find("#[cfg(test)]")
         cfg_line = text.count("\n", 0, cfg) + 1 if cfg >= 0 else None
-        in_tests = "tests" in rel.split("/")[:-1]
+        parts = rel.split("/")  # a test file beside its source (`oracle/tests.rs`, `names_tests.rs`) is a test too
+        in_tests = "tests" in parts[:-1] or re.search(r"(^|_)tests\.rs$", parts[-1]) is not None
         hits = []
         for m in CITE_LINE.finditer(text):
             ln = int(m.group(2))
