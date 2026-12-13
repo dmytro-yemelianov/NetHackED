@@ -20,6 +20,10 @@ fn absent_delay_preserves_pre_p06_canonical_hash_and_loads_old_bundle() {
         ] {
             monster.as_object_mut().unwrap().remove(key); // M5a X0: new fields
         }
+        // M5a X1: C's other MS_* sounds are new; the old bundle had only these three
+        if !["Leader", "Guardian", "Nemesis"].contains(&monster["msound"].as_str().unwrap()) {
+            monster["msound"] = "Other".into();
+        }
     }
     for item in json["items"].as_array_mut().unwrap() {
         item.as_object_mut().unwrap().remove("oc_delay");

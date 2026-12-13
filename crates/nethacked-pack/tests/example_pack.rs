@@ -56,6 +56,7 @@ fn test_hard_mode_example_pack() {
         race: RaceId::Human,
         gender: Gender::Female,
         alignment: Alignment::Neutral,
+        pettype: Default::default(),
     };
 
     let world =

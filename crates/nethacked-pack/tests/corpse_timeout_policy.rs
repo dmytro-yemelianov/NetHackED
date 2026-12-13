@@ -129,6 +129,15 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
         def.resists = nethacked_data::MResist::default();
         def.conveys = nethacked_data::MResist::default();
         def.color = nethacked_data::NO_COLOR;
+        // M5a X1: C's other MS_* sounds are new; the old bundle had only these three
+        if !matches!(
+            def.msound,
+            nethacked_data::MonsterSound::Leader
+                | nethacked_data::MonsterSound::Guardian
+                | nethacked_data::MonsterSound::Nemesis
+        ) {
+            def.msound = nethacked_data::MonsterSound::Other;
+        }
     }
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
