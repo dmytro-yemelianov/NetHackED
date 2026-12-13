@@ -13,6 +13,10 @@ TAGS = ("level", "sq", "mon", "mongone", "hero", "vitals", "call", "poss",
         "ret")
 
 
+# the lines a table file adds to the state lines (sight, names)
+TABLE_TAGS = ("group", "row", "name")
+
+
 def tokens(text):
     """Split on spaces outside double quotes, brackets and braces."""
     out, cur, depth, quoted, esc = [], "", 0, False, False
@@ -57,7 +61,7 @@ def value(text):
 
 def parse(line):
     tag, _, rest = line.partition(" ")
-    if tag not in TAGS:
+    if tag not in TAGS + TABLE_TAGS:
         raise ValueError(f"unknown tag {tag}")
     words, fields = [], {}
     for tok in tokens(rest):
@@ -69,3 +73,25 @@ def parse(line):
         else:
             words.append(tok)
     return tag, words, fields
+
+
+B64 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+/"
+
+
+def plane(text, width=2):
+    """Decode one plane of a `level row` (or a 0/1 plane of a sight `row`,
+    width 1): the values of the squares x=0..79."""
+    out, i = [], 0
+    while i < len(text):
+        tok = text[i:i + width]
+        v = 0
+        for ch in tok:
+            v = v * 64 + B64.index(ch)
+        i += width
+        if i < len(text) and text[i] == "{":
+            j = text.index("}", i)
+            out += [v] * int(text[i + 1:j])
+            i = j + 1
+        else:
+            out.append(v)
+    return out
