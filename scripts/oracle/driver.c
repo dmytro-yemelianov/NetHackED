@@ -17,6 +17,8 @@
      log on|off   start or stop logging RNG draws
    mkmon M X Y F  call makemon(&mons[M] or NULL for "-", X, Y, flags F in hex)
                   without any game command: `cmd mkmon ...`, then the draws
+   makedog        call makedog(): the starting pet (option pettype) next to the hero
+   hungry N       every pet's hungrytime = moves + N (N may be negative)
    table NAME ..  write a table to $NH_ORACLE_TABLE (sight, names, mondata)
      mark NAME    write "=== mark NAME" into the log
      yn-default X answer X to every later yn prompt the script does not
@@ -47,6 +49,8 @@ void rnglog_note(const char *);
 void oracle_log_on(void);
 void oracle_table(const char *);
 void oracle_mkmon(int, int, int, unsigned long);
+void oracle_makedog(void);
+void oracle_hungry(int);
 
 struct ext_func_tab {
     unsigned char key;
@@ -102,6 +106,14 @@ static const char *next_item(void) {
         else if (!strcmp(it, "log off")) rnglog_enabled = 0;
         else if (!strncmp(it, "yn-default ", 11)) yn_default = it[11];
         else if (!strncmp(it, "table ", 6)) oracle_table(it + 6);
+        else if (!strncmp(it, "hungry ", 7)) {
+            note("cmd", it);
+            oracle_hungry(atoi(it + 7));
+        }
+        else if (!strcmp(it, "makedog")) {
+            note("cmd", it);
+            oracle_makedog(); /* the starting pet, next to the hero */
+        }
         else if (!strncmp(it, "mkmon ", 6)) {
             int m, x, y;
             unsigned long fl;

@@ -55,7 +55,7 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon) .*"
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon|makedog|hungry)( .*)?"
     r"|probe .*|step \S+ ident=\d+|draws \d+"
     r"|(level|sq|mon|mongone|hero|vitals|call|poss|ret)( .*)?)$")
 
@@ -313,6 +313,9 @@ def collapse_steps(body):
 
 
 def build_trace(trace, name, meta, lines):
+    broken = [ln for ln in lines if "Lua error" in ln and ln.startswith("msg")]
+    if broken and not meta.get("allow_lua_error"):
+        raise RecordError(f"C reports a Lua error: {broken[0][:120]}")
     probes, body = split_log(lines, meta["log"] == "start")
     lua = meta["lua"] or name
     starts = [p for p, after in probes if not after]

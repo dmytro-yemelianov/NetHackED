@@ -1,0 +1,210 @@
+# scenario: pet-abuse
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 14
+# Co: 18
+# In: 11
+# Wi: 7
+# Ch: 9
+# hp: 300
+# hpmax: 300
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: pet-abuse.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 16
+# end-Dx: 14
+# end-Co: 18
+# end-In: 11
+# end-Wi: 7
+# end-Ch: 9
+# end-hp: 300
+# end-hpmax: 300
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 5
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 8
+# end-luck: -1
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{80} flags=0O{4}08{6}0O{70} bits=00{80} seenv=00{80} roomno=00{80}
+level row 3 typ=20{5}2322222420{71} flags=0O{4}0801{4}080O{70} bits=00{5}07{4}00{71} seenv=00{5}0G0W101000{71} roomno=00{80}
+level row 4 typ=20{5}212P2P2120{71} flags=0O{4}0801000102080O{70} bits=00{5}06{4}00{71} seenv=00{5}083/202000{71} roomno=00{80}
+level row 5 typ=20{5}2522222620{71} flags=0O{4}0801020201080O{70} bits=00{5}07{4}00{71} seenv=00{5}0402010100{71} roomno=00{80}
+level row 6 typ=20{80} flags=0O{4}08{6}0O{70} bits=00{80} seenv=00{80} roomno=00{80}
+level row 7 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 8 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 9 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 7,4 up=1 ladder=0 to=7,5 traversed=0
+mon 49 mnum=16 species=16 cham=-1 x=7 y=4 mux=6 muy=4 mhp=8 mhpmax=8 m_lev=1 movement=0 mtame=10 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mstrategy=1073741824 mlstmv=1 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":3,"whistletime":0,"hungrytime":1000,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero x=6 y=4 dnum=0 dlevel=1 hp=300 hpmax=300 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=57 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=32 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":51,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":52,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":53,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":55,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 16 born=1 died=0 flags=0
+cmd key w
+ask What do you want to wield? [- ab or ?*]
+cmd yn -
+msg You are bare handed.
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=1 @moveloop_core allmain.c:360
+mon 49 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[6,4]]} pack=[{"o_id":51,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":52,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":53,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":55,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+cmd key F
+cmd key l
+msg You begin bashing monsters with your bare hands.
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(20)=15 @hitum uhitm.c:780
+msg You miss the little dog.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 49 movement=0 mstrategy=0
+hero umovement=0 ux0=6 uy0=4
+call dog_move 49 after=0
+rng rn2(100)=8 @obj_resists zap.c:1469
+rng rn2(100)=68 @obj_resists zap.c:1469
+rng rn2(100)=9 @obj_resists zap.c:1469
+rng rn2(100)=81 @obj_resists zap.c:1469
+mon 49 edog={"droptime":0,"dropdist":10000,"apport":3,"whistletime":0,"hungrytime":1000,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=35 @moveloop_core allmain.c:360
+mon 49 movement=12
+hero moves=3 umovement=12 track={"cnt":2,"pnt":2,"sq":[[6,4],[6,4]]}
+cmd key F
+cmd key l
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(20)=10 @hitum uhitm.c:780
+msg You miss the little dog.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 49 movement=0
+hero umovement=0
+call dog_move 49 after=0
+rng rn2(100)=92 @obj_resists zap.c:1469
+rng rn2(100)=93 @obj_resists zap.c:1469
+rng rn2(100)=3 @obj_resists zap.c:1469
+rng rn2(100)=70 @obj_resists zap.c:1469
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=17 @moveloop_core allmain.c:360
+mon 49 movement=12
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[6,4],[6,4],[6,4]]}
+cmd key F
+cmd key l
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(20)=9 @hitum uhitm.c:780
+rng rn2(19)=0 @exercise attrib.c:509
+rng rnd(2)=1 @hmon_hitmon_barehands uhitm.c:847
+rng rn2(9)=3 @abuse_dog dog.c:1381
+msg The little dog yelps!
+rng rnd(2)=2 @hmon_hitmon_pet uhitm.c:1599
+msg You hit the little dog.
+rng rn2(25)=2 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(40)=3 @dochug monmove.c:745
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 49 mhp=6 movement=0 mtame=9 mflee=1 mfleetim=20 edog={"droptime":0,"dropdist":10000,"apport":3,"whistletime":0,"hungrytime":1000,"ogoal":[0,-1],"abuse":1,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero umovement=0
+call dog_move 49 after=0
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=33 @moveloop_core allmain.c:360
+mon 49 movement=12 mfleetim=19
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[6,4],[6,4],[6,4],[6,4]]}
+cmd key F
+cmd key l
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(20)=7 @hitum uhitm.c:780
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(2)=1 @hmon_hitmon_barehands uhitm.c:847
+rng rn2(8)=2 @abuse_dog dog.c:1381
+msg The little dog yelps!
+rng rnd(2)=2 @hmon_hitmon_pet uhitm.c:1599
+msg You hit the little dog.
+rng rn2(25)=6 @known_hitum uhitm.c:625
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(40)=1 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 49 mhp=4 movement=0 mtame=8 mfleetim=39 edog={"droptime":0,"dropdist":10000,"apport":3,"whistletime":0,"hungrytime":1000,"ogoal":[0,-1],"abuse":2,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero umovement=0
+call dog_move 49 after=0
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=24 @moveloop_core allmain.c:360
+mon 49 movement=12 mfleetim=38
+hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[6,4],[6,4],[6,4],[6,4],[6,4]]}
+cmd key F
+cmd key l
+rng rn2(19)=14 @exercise attrib.c:509
+rng rnd(20)=5 @hitum uhitm.c:780
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(2)=1 @hmon_hitmon_barehands uhitm.c:847
+rng rn2(7)=1 @abuse_dog dog.c:1381
+msg The little dog yelps!
+rng rnd(2)=2 @hmon_hitmon_pet uhitm.c:1599
+msg You hit the little dog.
+rng rn2(25)=3 @known_hitum uhitm.c:625
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(40)=23 @dochug monmove.c:745
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 49 mhp=2 movement=0 mtame=7 mfleetim=58 edog={"droptime":0,"dropdist":10000,"apport":3,"whistletime":0,"hungrytime":1000,"ogoal":[0,-1],"abuse":3,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero umovement=0
+call dog_move 49 after=0
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=33 @moveloop_core allmain.c:360
+mon 49 movement=12 mfleetim=57
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[6,4],[6,4],[6,4],[6,4],[6,4],[6,4]]}
+cmd key F
+cmd key l
+rng rn2(19)=4 @exercise attrib.c:509
+rng rnd(20)=11 @hitum uhitm.c:780
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(2)=1 @hmon_hitmon_barehands uhitm.c:847
+rng rn2(6)=5 @abuse_dog dog.c:1381
+msg The little dog yelps!
+msg You kill the poor little dog!
+rng rn2(6)=2 @xkilled mon.c:3587
+rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(2)=1 @xkilled mon.c:3664
+msg You hear the rumble of distant thunder...
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=10 @moveloop_core allmain.c:360
+mongone 49
+hero luck=-1 uluck=-1 alignrecord=-24 alignabuse=24 moves=8 uexp=5 track={"cnt":7,"pnt":7,"sq":[[6,4],[6,4],[6,4],[6,4],[6,4],[6,4],[6,4]]}
+vitals 16 born=1 died=1 flags=0

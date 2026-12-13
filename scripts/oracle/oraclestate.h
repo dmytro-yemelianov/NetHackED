@@ -1392,6 +1392,24 @@ oracle_mkmon(int mndx, int x, int y, unsigned long flags)
                    (coordxy) x, (coordxy) y, (mmflags_nht) flags);
 }
 
+/* the driver's `makedog` item: the pet of the options, as at the start */
+void
+oracle_makedog(void)
+{
+    (void) makedog();
+}
+
+/* the driver's `hungry N` item: each pet's hungrytime is moves + N */
+void
+oracle_hungry(int n)
+{
+    struct monst *m;
+
+    for (m = fmon; m; m = m->nmon)
+        if (m->mtame && has_edog(m))
+            EDOG(m)->hungrytime = svm.moves + n;
+}
+
 /* the driver's `table <name> <args>` item */
 void
 oracle_table(const char *what)
