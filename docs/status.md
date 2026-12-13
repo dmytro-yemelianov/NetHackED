@@ -4,7 +4,7 @@
 Latest release: v0.7.0. Branch `feat/m5`.
 Design: [m5a design](superpowers/specs/2026-12-13-m5a-monsters-design.md).
 Plan: [m5a plan](superpowers/plans/2026-12-13-m5a-monsters.md).
-Reports: `~/.cache/nethacked-m5/reports/`. The board of M4 is in the git history (`4ac60813`).
+Reports: `~/.cache/nethacked-m5a/reports/`. The board of M4 is in the git history (`4ac60813`).
 
 | Task | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|

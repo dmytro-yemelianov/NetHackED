@@ -109,3 +109,5 @@ jobs:
       - run: python3 scripts/tests/test_check_parity_evidence.py
       - run: python3 scripts/tests/test_clean_targets.py
       - run: python3 scripts/tests/test_gen_mondata.py
+      - run: python3 scripts/tests/test_check_lane.py
+      - run: python3 scripts/tests/test_milestones.py

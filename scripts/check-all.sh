@@ -29,45 +29,9 @@ workflow=.github/workflows/lean_action_ci.yml
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 
-# Write step-NN.sh (the command), step-NN.name and step-NN.slow for each CI `run:` step.
-python3 - "$workflow" "$dir" <<'PY'
-import re, sys
-text = open(sys.argv[1]).read().split("\n")
-out, job, name, n, i = sys.argv[2], None, None, 0, 0
-while i < len(text):
-    line = text[i]
-    i += 1
-    m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
-    if m:
-        job = m.group(1)
-    m = re.match(r"^\s*- name:\s*(.*)$", line)
-    if m:
-        name = m.group(1).strip()
-    elif re.match(r"^\s*- uses:", line):
-        name = None
-    m = re.match(r"^(\s*)(?:- )?run:\s*(.*)$", line)
-    if not m:
-        continue
-    indent, rest = len(m.group(1)), m.group(2).strip()
-    if rest in ("|", ">", "|-"):
-        block = []
-        while i < len(text) and (not text[i].strip() or len(text[i]) - len(text[i].lstrip()) > indent):
-            block.append(text[i])
-            i += 1
-        cmd = "\n".join(l[indent + 2:] if l.strip() else "" for l in block).strip("\n")
-    else:
-        cmd = rest
-    if job == "verify-lean" or cmd.startswith("git fetch"):
-        name = None
-        continue
-    n += 1
-    words = [w for w in cmd.split("\n")[0].split() if not re.match(r"^[A-Z_]+=", w)]
-    label = (name or " ".join(words[:4])).replace("|", "/")
-    open(f"{out}/step-{n:02d}.sh", "w").write("set -e\n" + cmd + "\n")
-    open(f"{out}/step-{n:02d}.name", "w").write(label)
-    open(f"{out}/step-{n:02d}.slow", "w").write("1" if re.search(r"cargo test --workspace|--target wasm32", cmd) else "0")
-    name = None
-PY
+# Write step-NN.sh (the command), step-NN.name and step-NN.slow for each CI `run:` step
+# (the parser is scripts/ci_steps.py, shared with check-lane.sh).
+python3 scripts/ci_steps.py "$workflow" "$dir"
 
 total=$(ls "$dir"/step-*.sh | wc -l | tr -d ' ')
 if [ "$list" = 1 ]; then

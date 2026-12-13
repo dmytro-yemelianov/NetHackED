@@ -5,7 +5,10 @@
 set -eu
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 bash scripts/check-doc-links.sh
-for f in docs/superpowers/plans/*-m4-*.md docs/superpowers/specs/*-m4-*.md; do
+# The plans and specs of the current milestone (the newest number among the files, all its
+# parts; a spec without a plan yet is fine): scripts/milestones.py.
+files=$(python3 scripts/milestones.py --files)
+for f in $files; do
   python3 scripts/check-plan-refs.py "$f"
 done
 python3 scripts/parity-summary.py --check
