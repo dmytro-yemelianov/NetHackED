@@ -78,8 +78,8 @@ pub use inventory_interaction::{
     reverse_price_id, sell_factor, sell_price, shk_sell_lowball, DilutionState,
 };
 pub use lighting::{
-    can_detect_monster, can_see_tile, tick_light_fuel, LightSource, CANDLE_RADIUS,
-    DEFAULT_LAMP_FUEL, LANTERN_RADIUS, OIL_LAMP_RADIUS,
+    can_detect_monster, tick_light_fuel, LightSource, CANDLE_RADIUS, DEFAULT_LAMP_FUEL,
+    LANTERN_RADIUS, OIL_LAMP_RADIUS,
 };
 pub use magic::{can_cast, cast_spell, decay_retention, mana_cost, SpellKind};
 pub use mines::{

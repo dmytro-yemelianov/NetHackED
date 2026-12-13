@@ -351,17 +351,18 @@ fn the_minimal_name_is_for_debugging() {
     w.arena.actors[mon].sex = Some(ActorSex::Female);
     w.arena.actors[mon].mon.cham = Some(nethacked_arena::ActorSpecies::Vanilla("VAMPIRE".into()));
     assert_eq!(w.minimal_monnam(mon, true), "tame wolf <8,5>{vampire}");
+    // the worm alone on a square: it is the monster found there, so its head is named
+    let worm = spawn(&mut w, Pm::LONG_WORM, at(12, 5));
+    assert_eq!(w.actor_at(at(12, 5)), Some(worm));
+    assert_eq!(w.minimal_monnam(worm, true), "long worm <12,5>");
+    assert_eq!(w.minimal_monnam(worm, false), "long worm <12,5>");
+    // the worm shares a square with a wolf that `actor_at` finds first
+    // (a later spawn reuses a lower arena slot), so the worm is a tail
     let worm = spawn(&mut w, Pm::LONG_WORM, at(8, 5));
+    let _wolf = spawn(&mut w, Pm::WOLF, at(8, 5));
+    assert_ne!(w.actor_at(at(8, 5)), Some(worm));
+    assert_eq!(w.minimal_monnam(worm, true), "long worm tail <8,5>");
     assert_eq!(w.minimal_monnam(worm, false), "long worm <8,5>");
-    // two monsters share the square; the one that the world finds there is
-    // the head, the other is a tail
-    let head = w.actor_at(at(8, 5)) == Some(worm);
-    let want = if head {
-        "long worm <8,5>"
-    } else {
-        "long worm tail <8,5>"
-    };
-    assert_eq!(w.minimal_monnam(worm, true), want);
     w.arena.actors.remove(worm);
     assert_eq!(w.minimal_monnam(worm, true), "[Null monster]");
 }

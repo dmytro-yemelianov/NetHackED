@@ -73,21 +73,6 @@ pub fn tick_light_fuel(fuel: u32) -> u32 {
     fuel.saturating_sub(1)
 }
 
-/// Determine whether a tile is visible to the hero.
-///
-/// - Blind heroes cannot see any tiles visually.
-/// - In illuminated rooms, tiles within FOV are visible.
-/// - In dark rooms/caverns, tiles are visible only if illuminated by a light source or felt in melee (distance <= 1).
-pub fn can_see_tile(blind: bool, dist: u32, is_dark: bool, is_illuminated: bool) -> bool {
-    if blind {
-        false
-    } else if !is_dark {
-        true
-    } else {
-        is_illuminated || dist <= 1
-    }
-}
-
 /// Determine whether a monster is detectable by the hero.
 ///
 /// - Visible directly if the tile is visible.
@@ -128,23 +113,6 @@ mod tests {
         assert_eq!(lamp.fuel, 0);
         assert!(!lamp.is_active());
         assert_eq!(lamp.effective_radius(), 0);
-    }
-
-    #[test]
-    fn test_tile_visibility_and_darkness() {
-        // Blind hero
-        assert!(!can_see_tile(true, 1, false, false));
-        assert!(!can_see_tile(true, 5, true, true));
-
-        // Normal room
-        assert!(can_see_tile(false, 5, false, false));
-
-        // Dark room without light
-        assert!(can_see_tile(false, 1, true, false)); // melee touch
-        assert!(!can_see_tile(false, 2, true, false)); // obscured
-
-        // Dark room with light
-        assert!(can_see_tile(false, 3, true, true));
     }
 
     #[test]
