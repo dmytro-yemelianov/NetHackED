@@ -193,6 +193,14 @@ orc_sq_text(OSB *b, int x, int y)
                   (int) e->nowipeout, e->engr_time);
             break;
         }
+    {
+        NhRegion *reg = visible_region_at(x, y);
+
+        if (reg)
+            osb_f(b, " region={\"gas\":%d,\"glyph\":%d,\"ttl\":%ld}",
+                  reg->glyph == cmap_to_glyph(S_poisoncloud), reg->glyph,
+                  reg->ttl);
+    }
     if (svl.level.objects[x][y]) {
         osb_put(b, " pile=");
         orc_chain(b, svl.level.objects[x][y], TRUE);
@@ -292,6 +300,20 @@ orc_level_block(void)
           (int) u.uz.dnum, (int) u.uz.dlevel, (int) depth(&u.uz),
           (int) ledger_no(&u.uz), COLNO, ROWNO, (int) svn.nroom);
     orc_level_flags(b);
+    osb_f(b, " special={\"rogue\":%d,\"water\":%d,\"air\":%d,\"fire\":%d,"
+             "\"earth\":%d,\"astral\":%d,\"stronghold\":%d,\"knox\":%d,"
+             "\"medusa\":%d,\"oracle\":%d,\"valley\":%d,\"sanctum\":%d,"
+             "\"wiz1\":%d,\"bigroom\":%d,\"juiblex\":%d,\"mineend\":%d,"
+             "\"sokoban\":%d,\"endgame\":%d,\"hell\":%d,\"quest\":%d,"
+             "\"mines\":%d,\"wtower\":%d,\"vtower\":%d,\"invocation\":%d}",
+          Is_rogue_level(&u.uz), Is_waterlevel(&u.uz), Is_airlevel(&u.uz),
+          Is_firelevel(&u.uz), Is_earthlevel(&u.uz), Is_astralevel(&u.uz),
+          Is_stronghold(&u.uz), Is_knox(&u.uz), Is_medusa_level(&u.uz),
+          Is_oracle_level(&u.uz), Is_valley(&u.uz), Is_sanctum(&u.uz),
+          Is_wiz1_level(&u.uz), Is_bigroom(&u.uz), Is_juiblex_level(&u.uz),
+          Is_mineend_level(&u.uz), In_sokoban(&u.uz), In_endgame(&u.uz),
+          Inhell, In_quest(&u.uz), In_mines(&u.uz), On_W_tower_level(&u.uz),
+          In_V_tower(&u.uz), Invocation_lev(&u.uz));
     orc_emit(b->p);
     for (y = 0; y < ROWNO; y++) {
         osb_clear(b);
@@ -446,7 +468,10 @@ orc_hero_text(OSB *b)
              "umovement=%d utrap=%u utraptype=%u uswallow=%d ustuck=%u "
              "usteed=%u uundetected=%d uinvulnerable=%d umonnum=%d "
              "umonster=%d ac=%d nv_range=%d xray_range=%d uhunger=%d uhs=%u "
-             "role=%d race=%d gold=%ld",
+             "role=%d race=%d gold=%ld ux0=%d uy0=%d uz0=%d,%d uinwater=%d "
+             "ulycn=%d mfemale=%d uexp=%ld uen=%d uenmax=%d usleep=%d "
+             "qexpelled=%d udemigod=%d invoked=%d verbose=%d in_mklev=%d "
+             "no_of_wizards=%d debug_mongen=%d",
           (int) u.ux, (int) u.uy, (int) u.uz.dnum, (int) u.uz.dlevel,
           u.uhp, u.uhpmax, u.ulevel,
           (int) acurr(A_STR), (int) Luck, (int) u.uluck, (int) u.moreluck,
@@ -458,7 +483,12 @@ orc_hero_text(OSB *b)
           u.usteed ? u.usteed->m_id : 0, (int) u.uundetected,
           (int) u.uinvulnerable, u.umonnum, u.umonster, u.uac, u.nv_range,
           u.xray_range, u.uhunger, u.uhs, (int) gu.urole.mnum,
-          (int) gu.urace.mnum, money_cnt(gi.invent));
+          (int) gu.urace.mnum, money_cnt(gi.invent), (int) u.ux0, (int) u.uy0,
+          (int) u.uz0.dnum, (int) u.uz0.dlevel, (int) u.uinwater, u.ulycn,
+          (int) u.mfemale, (long) u.uexp, u.uen, u.uenmax, (int) u.usleep,
+          (int) u.uevent.qexpelled, (int) u.uevent.udemigod,
+          (int) u.uevent.invoked, (int) flags.verbose, (int) gi.in_mklev,
+          (int) svc.context.no_of_wizards, (int) iflags.debug_mongen);
     /* [property, extrinsic, blocked, intrinsic] for each that is set */
     osb_put(b, " props=[");
     for (i = 1; i <= LAST_PROP; i++) {
@@ -537,7 +567,7 @@ orc_diff(int all)
                    trap, an engraving or objects is written as well */
                 orc_sq[x][y] = strdup(b->p);
                 if (strstr(b->p, " trap=") || strstr(b->p, " engr=")
-                    || strstr(b->p, " pile="))
+                    || strstr(b->p, " region=") || strstr(b->p, " pile="))
                     orc_emit(b->p);
             } else if (strcmp(orc_sq[x][y], b->p)) {
                 free(orc_sq[x][y]);
