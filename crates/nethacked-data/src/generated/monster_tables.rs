@@ -3,7 +3,7 @@
 use nethacked_types::ItemClass;
 
 use crate::symbols::cmap;
-use crate::ItemKindId;
+use crate::{ItemKindId, MonsterSpeciesId};
 
 /// C `struct throw_and_return_weapon` (include/hack.h:864).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,6 +60,28 @@ pub struct ShClass {
     pub share: u32,
     /// `iprobs[]` without its `{ 0, 0 }` fillers: `(percent, goods)`.
     pub goods: &'static [(u32, ShopItem)],
+}
+
+/// `mndx` and `mlet` of C `struct qmchoices` (dogmove.c:1429): which pets a row is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuickMimicPet {
+    /// `mndx`.
+    Species(MonsterSpeciesId),
+    /// `mlet`, as the letter of `MonsterDef.glyph`.
+    Class(char),
+    /// Both 0.
+    Any,
+}
+
+/// `m_ap_type` and `mappearance` of C `struct qmchoices` (dogmove.c:1429).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuickMimicShape {
+    /// `M_AP_MONSTER`.
+    Monster(MonsterSpeciesId),
+    /// `M_AP_FURNITURE`, by `cmap` index.
+    Furniture(usize),
+    /// `M_AP_OBJECT`.
+    Object(ItemKindId),
 }
 
 /// C `rwep[]` (src/weapon.c:498): what a monster throws, in order of preference.
@@ -246,4 +268,17 @@ pub static SHTYPES: &[ShClass] = &[
     ShClass { name: "rare books", annotation: Some("bookstore"), class: ShopClass::Class(ItemClass::Spellbook), share: 3, goods: &[(90, ShopItem::Class(ShopClass::Class(ItemClass::Spellbook))), (10, ShopItem::Class(ShopClass::Class(ItemClass::Scroll)))] },
     ShClass { name: "health food store", annotation: Some("vegetarian food shop"), class: ShopClass::Class(ItemClass::Food), share: 2, goods: &[(70, ShopItem::Class(ShopClass::Vegetarian)), (20, ShopItem::Object(ItemKindId::POT_FRUIT_JUICE)), (4, ShopItem::Object(ItemKindId::POT_HEALING)), (3, ShopItem::Object(ItemKindId::POT_FULL_HEALING)), (2, ShopItem::Object(ItemKindId::SCR_FOOD_DETECTION)), (1, ShopItem::Object(ItemKindId::LUMP_OF_ROYAL_JELLY))] },
     ShClass { name: "lighting store", annotation: Some("lighting shop"), class: ShopClass::Class(ItemClass::Tool), share: 0, goods: &[(30, ShopItem::Object(ItemKindId::WAX_CANDLE)), (44, ShopItem::Object(ItemKindId::TALLOW_CANDLE)), (5, ShopItem::Object(ItemKindId::BRASS_LANTERN)), (9, ShopItem::Object(ItemKindId::OIL_LAMP)), (3, ShopItem::Object(ItemKindId::MAGIC_LAMP)), (5, ShopItem::Object(ItemKindId::POT_OIL)), (2, ShopItem::Object(ItemKindId::WAN_LIGHT)), (1, ShopItem::Object(ItemKindId::SCR_LIGHT)), (1, ShopItem::Object(ItemKindId::SPE_LIGHT))] },
+];
+
+/// C `qm[]` (src/dogmove.c:1434): what a pet that ate a mimic may look like; the last row fits any.
+pub static QM: &[(QuickMimicPet, QuickMimicShape)] = &[
+    (QuickMimicPet::Species(MonsterSpeciesId::LITTLE_DOG), QuickMimicShape::Monster(MonsterSpeciesId::KITTEN)),
+    (QuickMimicPet::Species(MonsterSpeciesId::DOG), QuickMimicShape::Monster(MonsterSpeciesId::HOUSECAT)),
+    (QuickMimicPet::Species(MonsterSpeciesId::LARGE_DOG), QuickMimicShape::Monster(MonsterSpeciesId::LARGE_CAT)),
+    (QuickMimicPet::Species(MonsterSpeciesId::KITTEN), QuickMimicShape::Monster(MonsterSpeciesId::LITTLE_DOG)),
+    (QuickMimicPet::Species(MonsterSpeciesId::HOUSECAT), QuickMimicShape::Monster(MonsterSpeciesId::DOG)),
+    (QuickMimicPet::Species(MonsterSpeciesId::LARGE_CAT), QuickMimicShape::Monster(MonsterSpeciesId::LARGE_DOG)),
+    (QuickMimicPet::Species(MonsterSpeciesId::HOUSECAT), QuickMimicShape::Monster(MonsterSpeciesId::GIANT_RAT)),
+    (QuickMimicPet::Class('d'), QuickMimicShape::Furniture(cmap::S_sink)),
+    (QuickMimicPet::Any, QuickMimicShape::Object(ItemKindId::TRIPE_RATION)),
 ];
