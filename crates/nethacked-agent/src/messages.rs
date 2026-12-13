@@ -248,6 +248,7 @@ fn wrap_line(line: &str, limit: usize) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nethacked_i18n::monnam::{mon_nam, monnam_cap, victim_nam, MonsterView};
 
     fn s(v: &[&str]) -> Vec<String> {
         v.iter().map(|x| x.to_string()).collect()
@@ -255,6 +256,47 @@ mod tests {
 
     fn pack(lines: &[String]) -> Vec<String> {
         pack_messages(lines, 80, Locale::En)
+    }
+
+    /// A blow stays one line whatever the engine calls the monster: "It" for
+    /// one the hero does not spot, "Fido", "the peaceful gnome lord".
+    #[test]
+    fn a_blow_is_one_line_whoever_it_names() {
+        let jackal = MonsterView {
+            name: "jackal".into(),
+            ..MonsterView::default()
+        };
+        let mut spotted = jackal.clone();
+        spotted.spotted = true;
+        let mut pet = spotted.clone();
+        (pet.tame, pet.given_name) = (true, Some("Hits Misses".into()));
+        let (attacker, target) = Default::default();
+        let hit = |lethal| GameEvent::AttackLanded {
+            attacker,
+            target,
+            damage: 3,
+            lethal,
+        };
+        let miss = GameEvent::AttackMissed { attacker, target };
+        for loc in [Locale::En, Locale::Uk] {
+            for view in [&jackal, &spotted, &pet] {
+                let (who, whom) = (monnam_cap(view, loc), mon_nam(view, loc));
+                let lines = [
+                    (hit(false), Messages::attack_hit(&who, "Ann", 3, loc)),
+                    (hit(false), Messages::attack_hit("Ann", &whom, 3, loc)),
+                    (miss.clone(), Messages::attack_miss(&who, "Ann", loc)),
+                    (miss.clone(), Messages::attack_miss("Ann", &whom, loc)),
+                    (
+                        hit(true),
+                        Messages::you_kill(false, &victim_nam(view, loc), loc),
+                    ),
+                ];
+                for (event, text) in lines {
+                    let said = GameEvent::LogMessage { text: text.clone() };
+                    assert_eq!(messages_for(&[event, said], loc), [text]);
+                }
+            }
+        }
     }
 
     #[test]
