@@ -133,7 +133,10 @@ impl SimulationWorld {
         }
         if when == Arrival::WithYou {
             self.with_you(mon, events);
-            self.arena.actors[mon].mon.mstate &= !MON_STILL_ARRIVING;
+            // one with no room went to limbo (`deal_with_overcrowding`)
+            if let Some(m) = self.arena.actors.get_mut(mon) {
+                m.mon.mstate &= !MON_STILL_ARRIVING;
+            }
             return true;
         }
         let xyloc = if when == Arrival::WizArrive {
