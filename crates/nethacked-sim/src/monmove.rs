@@ -3,13 +3,16 @@
 
 pub mod aggress;
 mod apparxy;
+mod avoid;
 pub mod carry;
 pub mod flags;
 pub mod gait;
-mod goal;
+pub mod goal;
+pub mod lined;
 mod reach;
 pub mod resist;
 mod scary;
 mod step;
 mod track;
 pub mod traps;
+pub mod wants;

@@ -14,6 +14,7 @@ pub mod grammar;
 mod hero;
 mod identifying;
 mod invent;
+mod monmove;
 pub mod monnam;
 pub mod naming;
 pub use naming::NameWhat;
