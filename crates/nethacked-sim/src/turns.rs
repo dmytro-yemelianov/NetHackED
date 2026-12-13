@@ -107,13 +107,17 @@ impl SimulationWorld {
     /// maybe_generate_rnd_mon, u_calc_moveamt).
     fn allot_movement(&mut self, wtcap: nethacked_core::inventory::EncumbranceTier) {
         // Once-round distress precedes allocation, never once per action.
-        for (_, actor) in self.arena.actors.iter_mut() {
-            if !actor.is_player && !actor.is_dead && actor.hp > 0 {
+        // C mon.c: both walks follow `fmon`, newest first
+        let monsters = self.fmon();
+        for id in &monsters {
+            let actor = &mut self.arena.actors[*id];
+            if !actor.is_dead && actor.hp > 0 {
                 actor.mspec_used = actor.mspec_used.saturating_sub(1);
             }
         }
-        for (_, actor) in self.arena.actors.iter_mut() {
-            if !actor.is_player && !actor.is_dead && actor.hp > 0 {
+        for id in &monsters {
+            let actor = &mut self.arena.actors[*id];
+            if !actor.is_dead && actor.hp > 0 {
                 let gain =
                     monster_movement_gain(actor.speed, |bound| self.rng.random_range(0..bound));
                 actor.movement = actor.movement.saturating_add(gain);
@@ -126,6 +130,7 @@ impl SimulationWorld {
             self.rn2(bound)
         });
         self.scheduler.hero_energy = self.scheduler.hero_energy.saturating_add(gain);
+        self.settrack(); // C allmain.c:242, after u_calc_moveamt
     }
 
     /// Corpses age on this level and on the stored ones.

@@ -135,6 +135,7 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
     let mut expected_actor = actor.clone();
     expected_actor.max_hp = 8; // actual owned Troll baselevel7, not runtime level13
     let id = world.arena.spawn_actor(actor);
+    expected_actor.mon.birth = world.arena.actors[id].mon.birth; // new at its spawn (M5a X1)
     let mut expected_rng = world.rng.clone();
     let t0 = world.scheduler.turn;
     c_initial_draws(&mut expected_rng, 1);

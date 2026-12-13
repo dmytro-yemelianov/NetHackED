@@ -27,6 +27,7 @@ fn config() -> CharacterConfig {
         race: RaceId::Human,
         gender: Gender::Female,
         alignment: Alignment::Neutral,
+        pettype: Default::default(),
     }
 }
 

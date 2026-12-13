@@ -11,7 +11,7 @@
 
 use nethacked_agent::render_ascii_map;
 use nethacked_arena::ItemLocation;
-use nethacked_core::{ActionAst, Alignment, Buc, Coord, Direction};
+use nethacked_core::{ActionAst, Buc, Coord, Direction};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, Gender, ItemKindId,
@@ -85,7 +85,7 @@ fn main() {
         role: RoleId::Valkyrie,
         race: RaceId::Human,
         gender: Gender::Female,
-        alignment: Alignment::Neutral,
+        ..Default::default() // the alignment is Neutral, no pet
     };
     let mut sim = SimulationWorld::new_with_character(42, config);
     print_status_bar(&sim);

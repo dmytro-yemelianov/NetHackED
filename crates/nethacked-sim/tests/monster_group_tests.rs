@@ -728,6 +728,7 @@ fn noncanonical_live_keys_group_actor_ids_full_canonical_save_and_native_continu
     zap(&mut direct);
     zap(&mut restored);
     verify(&direct, &trace, &[three]);
+    dummy.mon.birth = direct.arena.actors[three].mon.birth; // new at its spawn (M5a X1)
     assert_eq!(direct.arena.actors[three], dummy);
     assert_eq!(restored.arena.actors[three], dummy);
     assert_eq!(actors(&direct), actors(&restored));

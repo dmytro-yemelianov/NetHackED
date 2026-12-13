@@ -201,9 +201,10 @@ impl Actors for LegacyActors<'_> {
         }
     }
     fn guardians(&self, name: &str, include_sound: bool, ruleset: &Ruleset) -> Vec<ActorId> {
-        self.actors
-            .iter()
-            .filter(|(_, actor)| {
+        nethacked_arena::fmon_order(self.actors)
+            .into_iter()
+            .filter(|id| {
+                let actor = &self.actors[*id];
                 !actor.is_dead
                     && (actor.name.eq_ignore_ascii_case(name)
                         || (include_sound
@@ -211,11 +212,10 @@ impl Actors for LegacyActors<'_> {
                                 def.msound == nethacked_data::MonsterSound::Guardian
                             })))
             })
-            .map(|(id, _)| id)
             .collect()
     }
     fn spawn_initialized(&mut self, actor: ActorRecord) -> ActorId {
-        self.actors.insert(actor)
+        nethacked_arena::spawn_newest(self.actors, actor)
     }
     fn force_hostile_malign(&mut self, id: ActorId, malign: i32) {
         if let Some(actor) = self.actors.get_mut(id) {

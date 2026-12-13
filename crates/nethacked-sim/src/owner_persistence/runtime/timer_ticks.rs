@@ -424,7 +424,7 @@ impl Domain for ActorsState {
                 serde_json::to_value(&next.actors).map_err(|_| owners::Error::Schema)?,
             )
             .map_err(|_| owners::Error::Schema)?;
-            next.actors.insert(*actor.clone());
+            nethacked_arena::spawn_newest(&mut next.actors, *actor.clone());
         }
         proposed(next, vec![], &result)
     }

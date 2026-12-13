@@ -51,12 +51,11 @@ impl SimulationWorld {
             field: &field,
             engraving: engraving.as_ref(),
         };
+        // C mon.c movemon: the chain `fmon`, newest first
         let mon_ids: Vec<ActorId> = self
-            .arena
-            .actors
-            .iter()
-            .filter(|(_, a)| !a.is_player && !a.is_dead)
-            .map(|(id, _)| id)
+            .fmon()
+            .into_iter()
+            .filter(|id| self.arena.actors.get(*id).is_some_and(|a| !a.is_dead))
             .collect();
         for mon_id in mon_ids {
             if self
@@ -66,6 +65,9 @@ impl SimulationWorld {
                 .is_none_or(|hero| hero.is_dead || hero.hp == 0)
             {
                 break;
+            }
+            if self.vision.full_recalc {
+                self.vision_recalc(); // C mon.c:1258
             }
             if let Some(mon) = self.spend_monster_move(mon_id) {
                 self.monster_turn(mon_id, mon, &phase, &mut events);

@@ -111,6 +111,7 @@ fn test_spawn_and_retrieve_actor() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     let id = arena.spawn_actor(actor);
     assert_eq!(arena.actors.get(id).unwrap().hp, 20);
@@ -146,6 +147,7 @@ fn test_actor_record_serde_default_is_peaceful() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     let id = arena.spawn_actor(actor);
     let mut v = serde_json::to_value(arena.actors.get(id).unwrap()).unwrap();
@@ -183,6 +185,7 @@ fn test_actor_record_serde_default_mspec_used() {
         malign: 5,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
     let mut v = serde_json::to_value(arena.actors.get(id).unwrap()).unwrap();
     assert_eq!(v["mspec_used"], 12);
@@ -220,6 +223,7 @@ fn test_actor_record_serde_default_malign() {
         malign: 3,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
     let mut v = serde_json::to_value(arena.actors.get(id).unwrap()).unwrap();
     assert_eq!(v["malign"], 3);
@@ -343,6 +347,7 @@ fn actor_sex_legacy_wire_omits_unknown_and_round_trips_known() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     let old = serde_json::to_value(&actor).unwrap();
     assert!(old.get("sex").is_none());
@@ -437,6 +442,7 @@ fn a_save_keeps_the_free_slot_order_for_actors() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     };
     let ids: Vec<_> = (0..8).map(|n| arena.spawn_actor(template(n))).collect();
     for n in [4, 0, 6, 2] {

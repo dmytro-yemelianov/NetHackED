@@ -229,6 +229,7 @@ X1 adds state and seams. Every default keeps today's behaviour; no golden moves.
 - `MonsterView`, because `MonView` and `mon_view` are the names of the object view of M4. The new `mon_nam` is not re-exported at the root of the i18n crate until N1 removes the old one.
 - `MmFlags`: C's `MM_*` and `GP_*` bits (hack.h:1148-1175). `MMove`: `Nothing`, `Moved`, `Died`, `Done`, `NoMoves` (hack.h:1322-1326).
 
+- [ ] First commit, data only: `MonsterSound` gets all of C's `MS_*` (monflag.h:10-60), filled from the `sound` text that `data/nethack-5.0/monsters.toml` has already. `Other` stays for packs that name no sound. The generator of `mondata.rs` then makes `is_silent`. P1's noises, T2's shriekers and W2's `can_blow` read it.
 - [ ] Two names give way. Today's `mpickobj` keeps its body and its three callers, and also returns whether the object merged. `mongets` of `actions/stairs/room_loot.rs` becomes `mongets_on_floor`, so that C3 can use the name.
 - [ ] The state, the birth number, the stubs and the empty modules, in that order, each its own commit. `settrack()` is called where C calls it, once per turn after the hero's movement is allotted (allmain.c:242). `c_rust_map.toml`: an atom for each new field and each stub, under `[field."struct monst *"]`, so that the skeletons of wave 1 arrive mapped (`python3 scripts/tests/test_c_rust_map.py`).
 - [ ] Tests (`m5_seams.rs`):

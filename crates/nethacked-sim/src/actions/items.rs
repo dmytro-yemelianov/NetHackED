@@ -184,8 +184,8 @@ impl SimulationWorld {
     /// The genocided monsters leave the current floor.
     fn wipe_genocided_from_floor(&mut self) {
         let mut to_remove = Vec::new();
-        for (aid, actor) in self.arena.actors.iter() {
-            if !actor.is_player && self.actor_is_genocided(&actor.name) {
+        for aid in self.fmon() {
+            if self.actor_is_genocided(&self.arena.actors[aid].name) {
                 to_remove.push(aid);
             }
         }

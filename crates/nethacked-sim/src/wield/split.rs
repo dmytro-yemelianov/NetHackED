@@ -25,8 +25,9 @@ impl SimulationWorld {
         otmp.obj.o_id = self.nextoid(obj, &otmp);
         otmp.quantity = num;
         otmp.obj.pickup_prev = false;
-        // owornmask = 0: the engine's slots name `obj`, not the copy. lamplit
-        // stays as it is: C clears it and obj_split_light_source sets it again
+        // C owornmask = 0 (mkobj.c:472): the engine's slots name `obj`, not the copy
+        otmp.obj.owornmask = 0;
+        // lamplit stays as it is: C clears it and obj_split_light_source sets it again
         let otmp = self.arena.spawn_item(otmp);
         self.arena.items[obj].quantity -= num;
         self.set_own_weight(obj);

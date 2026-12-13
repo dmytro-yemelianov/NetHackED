@@ -13,6 +13,7 @@ pub mod grammar;
 mod hero;
 mod identifying;
 mod invent;
+pub mod monnam;
 pub mod naming;
 pub use naming::NameWhat;
 pub mod objnam;

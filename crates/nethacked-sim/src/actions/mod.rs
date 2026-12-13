@@ -133,6 +133,9 @@ impl SimulationWorld {
     /// energy and the turn, for [`Self::end_hero_action`].
     pub(crate) fn begin_hero_action(&mut self) -> (u32, u64) {
         self.reconcile_worn();
+        if self.vision.full_recalc {
+            self.vision_recalc(); // C allmain.c:470
+        }
         (self.scheduler.hero_energy, self.scheduler.turn)
     }
 
@@ -164,6 +167,15 @@ impl SimulationWorld {
                 matches!(event, GameEvent::ActorMoved { actor, from, to }
                     if *actor == self.player_id && from != to)
             });
+        if moved {
+            self.vision_recalc(); // C hack.c:2972
+        }
+        // C hack.c:2708 after the hero's step, cmd.c:3824 after any other command
+        // that takes time and is not a kick
+        let kicked = std::mem::take(&mut self.moveloop.kicked_now);
+        if movement_action || (spent_time && !kicked) {
+            self.kickedloc = None;
+        }
         events.extend(self.process_turn_ticks(spent_time, moved));
 
         if spent_time {

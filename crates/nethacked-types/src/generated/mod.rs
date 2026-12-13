@@ -4,3 +4,7 @@
 pub mod grammar;
 /// C's weapon and spell skills.
 pub mod skills;
+/// C's circles of sight (vision.c).
+pub mod circles;
+/// C's monster resistance bits (monflag.h).
+pub mod mresist;

@@ -39,6 +39,7 @@ fn troll() -> ActorRecord {
         malign: -4,
         is_fleeing: true,
         is_cancelled: true,
+        mon: Default::default(),
     }
 }
 

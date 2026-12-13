@@ -161,12 +161,11 @@ impl SimulationWorld {
     pub fn anger_quest_guardians(&mut self) {
         let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
         let guardian_ids: Vec<ActorId> = self
-            .arena
-            .actors
-            .iter()
-            .filter(|(id, actor)| {
-                *id != self.player_id
-                    && !actor.is_dead
+            .fmon()
+            .into_iter()
+            .map(|id| (id, &self.arena.actors[id]))
+            .filter(|(_, actor)| {
+                !actor.is_dead
                     && (actor.name.eq_ignore_ascii_case(quest_cfg.guardian_name)
                         || self
                             .ruleset

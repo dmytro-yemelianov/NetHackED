@@ -39,6 +39,7 @@ fn hero_miss_does_not_draw_the_damage_roll() {
         malign: 0,
         is_fleeing: false,
         is_cancelled: false,
+        mon: Default::default(),
     });
     for _ in 0..20 {
         let mut expected = sim.rng.clone();

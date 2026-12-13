@@ -244,6 +244,7 @@ fn saved_traits_heal_restore_and_repair() {
             saved.is_cancelled = false;
             saved.intrinsics.blind = false;
             let out = run(&mut w, id);
+            saved.mon.birth = revived(&out).mon.birth; // new at its spawn (M5a X1)
             assert_eq!(revived(&out), &saved);
             same_rng(&out, &r);
         }
@@ -266,6 +267,7 @@ fn saved_traits_heal_restore_and_repair() {
     saved.hp = 85;
     saved.is_dead = false;
     let out = run(&mut w, id);
+    saved.mon.birth = revived(&out).mon.birth; // new at its spawn (M5a X1)
     assert_eq!(revived(&out), &saved);
     same_rng(&out, &r);
 }
