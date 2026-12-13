@@ -291,7 +291,7 @@ impl SimulationWorld {
 
     /// C `is_flimsy(otmp)`.
     // C: obj.h is_flimsy
-    fn is_flimsy(&self, obj: ItemId) -> bool {
+    pub(crate) fn is_flimsy(&self, obj: ItemId) -> bool {
         self.material(obj) <= Material::Leather || self.otyp(obj) == Some(K::RUBBER_HOSE)
     }
 

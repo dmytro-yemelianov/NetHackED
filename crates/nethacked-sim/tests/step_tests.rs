@@ -24,15 +24,7 @@ use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 #[test]
 fn every_set_apparxy_of_the_traces() {
-    // gate 1: the recording of `walk-doors-stuff` has a chameleon whose sex C
-    // draws when it changes shape (`newcham`, D2)
-    let all = replay_all("set_apparxy", |_, _, d| {
-        let sex = |x: &nethacked_sim::oracle::Diff| x.text.contains(" female: C ");
-        d.diffs
-            .iter()
-            .all(sex)
-            .then_some("the sex of a shapeshifter (D2)")
-    });
+    let all = replay_all("set_apparxy", |_, _, _| None);
     assert!(all.calls > 0);
 }
 

@@ -15,9 +15,7 @@ use crate::mkobj::species::Mndx;
 use crate::object_timers::ObjectTimerTarget;
 use crate::world::{say, SimulationWorld};
 
-/// C `NO_NC_FLAGS` and `NC_SHOW_MSG` (hack.h:1462) of `newcham`.
-const NO_NC_FLAGS: u32 = 0;
-const NC_SHOW_MSG: u32 = 1;
+use crate::mdeath::{NC_SHOW_MSG, NO_NC_FLAGS};
 
 /// What an object is as food, looked up before the object is gone.
 struct Meal {

@@ -78,7 +78,7 @@ impl SimulationWorld {
 
     /// C `pronoun_gender(mtmp, PRONOUN_HALLU)`, which picks `mhis`.
     // C: mondata.c pronoun_gender
-    fn mon_gender(&mut self, mon: ActorId) -> MonGender {
+    pub(crate) fn mon_gender(&mut self, mon: ActorId) -> MonGender {
         if self.hallucination() {
             return match self.rn2(4) {
                 0 => MonGender::Male,

@@ -67,15 +67,6 @@ fn every_xkilled_of_the_death_traces_agrees() {
                 let mut diff = sq_diff(&r.world, at, &model);
                 // what the hero saw up close later in the command (a knockback)
                 diff.retain(|f| !f.ends_with("].dknown"));
-                // a neuter species keeps no sex in the record, C keeps
-                // `female` and its corpse's CORPSTAT_FEMALE (gap)
-                let def = d
-                    .world
-                    .ruleset
-                    .monster_for_actor(&d.world.arena.actors[mon]);
-                if def.is_some_and(nethacked_data::mondata::is_neuter) {
-                    diff.retain(|f| !f.ends_with("].spe"));
-                }
                 assert_eq!(diff, Vec::<String>::new(), "{place}");
             }
             let vitals = d
@@ -463,3 +454,50 @@ fn a_saved_and_revived_monster_is_not_detached() {
 }
 
 use rand::SeedableRng;
+
+// C: mon.c:3189-3196 (corpse_chance: a lich crumbles, with its line)
+#[test]
+fn a_lich_crumbles_into_dust() {
+    let (mut w, lich) = hero_and("lich");
+    let at = w.arena.actors[lich].coord;
+    w.attach_open_tape(w_tape(&[("rn2", 6, 1)]));
+    let lines = said(&mut w, |w, ev| w.xkilled(lich, XKILL_GIVEMSG, ev));
+    assert_eq!(
+        lines[..2],
+        [
+            "You destroy the lich!",
+            "The lich's body crumbles into dust."
+        ]
+    );
+    assert!(floor(&w, at).is_empty());
+}
+
+// C: mon.c:3666-3669 (a unicorn of her own alignment: luck -5)
+#[test]
+fn killing_a_coaligned_unicorn_feels_guilty() {
+    let (mut w, unicorn) = hero_and("gray unicorn");
+    w.player_luck = 0;
+    w.arena.actors[unicorn].malign = 0;
+    let lines = said(&mut w, |w, ev| w.xkilled(unicorn, XKILL_GIVEMSG, ev));
+    assert!(lines.iter().any(|l| l == "You feel guilty..."), "{lines:?}");
+    assert_eq!(w.player_luck, -5);
+}
+
+// C: mon.c:2561 relmon (to the migrating monsters, with its pack)
+#[test]
+fn a_monster_that_migrates_takes_its_pack() {
+    let (mut w, orc) = hero_and("hill orc");
+    give_worn(
+        &mut w,
+        orc,
+        K::ORCISH_HELM,
+        Buc::Uncursed,
+        0,
+        WornMask::W_ARMH,
+    );
+    w.relmon(orc, Some(nethacked_sim::mon_types::MonList::Migrating));
+    assert!(w.arena.actors.get(orc).is_none(), "off the level");
+    let m = w.migrating.last().expect("it migrates");
+    assert_eq!(m.pack.len(), 1);
+    assert!(!m.actor.is_dead);
+}

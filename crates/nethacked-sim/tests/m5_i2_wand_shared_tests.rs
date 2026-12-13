@@ -304,12 +304,13 @@ fn nonlethal_beams_keep_actor_effects_and_legacy_selection_equivalent() {
             if name.contains("teleport") {
                 assert_eq!(selected_world.arena.actors[target].hp, 1000);
             } else if name.contains("polymorph") {
-                assert_eq!(
+                // D2: C's newcham, a random new shape (it was a goblin)
+                assert_ne!(
                     selected_world.arena.actors[target].species,
                     Some(
                         selected_world
                             .ruleset
-                            .monster_by_id(MonsterSpeciesId::GOBLIN)
+                            .monster_by_id(MonsterSpeciesId::GIANT_ANT)
                             .unwrap()
                             .actor_species()
                     )

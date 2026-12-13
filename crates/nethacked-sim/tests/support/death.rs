@@ -107,6 +107,17 @@ fn struck(hero: Coord, key: &str) -> Option<Coord> {
 /// The deaths of `trace` whose line `is_death` takes, each with the world
 /// before its command.
 pub fn deaths(trace: &str, is_death: fn(&str) -> bool) -> Vec<Death> {
+    deaths_with(trace, is_death, &AFTER, None)
+}
+
+/// [`deaths`] whose own draws end at the first draw of a caller in `after`,
+/// and begin, with `from`, at the first draw of that caller after the line.
+pub fn deaths_with(
+    trace: &str,
+    is_death: fn(&str) -> bool,
+    after: &[&str],
+    from: Option<&str>,
+) -> Vec<Death> {
     let t = oracle::load(trace);
     let ev = &t.events;
     let starts: Vec<usize> = (0..ev.len())
@@ -125,16 +136,21 @@ pub fn deaths(trace: &str, is_death: fn(&str) -> bool) -> Vec<Death> {
         l.end_group();
         done = s;
         let e = starts.get(n + 1).copied().unwrap_or(ev.len());
-        out.extend(deaths_of_command(trace, &l.world, &ev[s..e], is_death));
+        let how = (is_death, after, from);
+        out.extend(deaths_of_command(trace, &l.world, &ev[s..e], how));
     }
     out
 }
+
+/// How [`deaths_with`] finds a death: its line, where its draws end and
+/// where they begin.
+type How<'a> = (fn(&str) -> bool, &'a [&'a str], Option<&'a str>);
 
 fn deaths_of_command(
     trace: &str,
     world: &SimulationWorld,
     cmd: &[TraceEvent],
-    is_death: fn(&str) -> bool,
+    (is_death, after_set, from): How<'_>,
 ) -> Vec<Death> {
     let keys: Vec<&str> = cmd
         .iter()
@@ -161,10 +177,17 @@ fn deaths_of_command(
         .iter()
         .enumerate()
         .map(|(nth, &k)| {
+            let first = from.and_then(|f| {
+                let at = cmd[k + 1..]
+                    .iter()
+                    .position(|e| matches!(e, TraceEvent::Rng(d) if caller(d) == f));
+                at.map(|i| k + 1 + i)
+            });
+            let k = first.map_or(k, |i| i - 1);
             let rest = &cmd[k + 1..];
             let stop = rest
                 .iter()
-                .position(|e| matches!(e, TraceEvent::Rng(d) if AFTER.contains(&caller(d))))
+                .position(|e| matches!(e, TraceEvent::Rng(d) if after_set.contains(&caller(d))))
                 .unwrap_or(rest.len());
             let draws: Vec<Draw> = rest
                 .iter()
@@ -177,7 +200,7 @@ fn deaths_of_command(
                 .iter()
                 .filter(|e| matches!(e, TraceEvent::Rng(_)))
                 .count();
-            let said = cmd[k..k + 1 + stop]
+            let said = cmd[if first.is_some() { k + 1 } else { k }..k + 1 + stop]
                 .iter()
                 .filter_map(|e| match e {
                     TraceEvent::Msg(m) => Some(m.clone()),

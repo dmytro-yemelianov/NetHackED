@@ -416,7 +416,11 @@ pub fn try_zap_with_survivor<E>(
                             // not modelled: bhitm of a wand of teleportation,
                             // u_teleport_mon (M5); zap_dig has no line
                         } else if resolved_id == Some(ItemKindId::WAN_POLYMORPH) {
-                            if !target.is_unique && !target.is_player {
+                            if !target.is_unique && !target.is_player && objects.defers_kill_drops()
+                            {
+                                // the hero's world: C's newcham, after the zap
+                                geography.disclose(Disclosure::Polymorphed(coord))?;
+                            } else if !target.is_unique && !target.is_player {
                                 if let Some(def) = session
                                     .ruleset
                                     .monster_by_id(nethacked_data::MonsterSpeciesId::GOBLIN)

@@ -7,7 +7,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::oracle::{
-    self, replay_calls, CallDiff, CallOutcome, CallRet, Diff, DiffKind, Draw, Trace, TraceEvent,
+    self, replay_calls, CallOutcome, CallRet, Diff, DiffKind, Draw, Trace, TraceEvent,
 };
 use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Tile};
@@ -20,15 +20,10 @@ use pack::{hero, HERE};
 
 // ---- all that the replay of `makemon` leaves out ----
 
-/// The C functions whose draws are another card's: D2's new shape, and the
-/// tail of a long worm (worm.c, M5b).
-const OTHERS: [&str; 5] = [
-    "rnd_nextto_goodpos",
-    "select_newcham_form",
-    "mgender_from_permonst",
-    "pickvampshape",
-    "pick_nasty",
-];
+/// The C functions whose draws are another card's: the tail of a long worm
+/// (worm.c, M5b), and a doppelganger's or sandestin's nasty form, whose table
+/// `nasties[]` is not extracted (wizard.c `pick_nasty`).
+const OTHERS: [&str; 2] = ["rnd_nextto_goodpos", "pick_nasty"];
 
 // ---- nothing else ----
 
@@ -92,13 +87,6 @@ fn of_a_god(diffs: &[Diff]) -> bool {
         let name = d.kind == DiffKind::Message && c.contains(" of ") && !rust.contains(" of ");
         name || (d.kind == DiffKind::Mon && same_pack(&d.text) == Some(true))
     })
-}
-
-/// The stub of another lane that alone makes the call differ: D2's
-/// `pm_to_cham`. Its draws and its pack are C's.
-fn waits_for(d: &CallDiff) -> Option<&'static str> {
-    let shape = d.diffs.iter().all(|x| x.text.contains("cham:"));
-    (shape && d.entered.iter().any(|s| s == "pm_to_cham")).then_some("pm_to_cham")
 }
 
 /// What the replay of a trace's calls of `makemon` gave: how many agree whole,
@@ -170,10 +158,6 @@ fn replayed(name: &str) -> Replayed {
         });
         match other {
             None if of_a_god(&d.diffs) => *out.until.entry("priestname".into()).or_default() += 1,
-            None if waits_for(d).is_some() => {
-                let stub = waits_for(d).expect("just asked");
-                *out.until.entry(stub.into()).or_default() += 1;
-            }
             Some(n) if d.draws_agreed >= n => {
                 let held = OTHERS.contains(&caller(&draws[n]));
                 let by = name_of(n + usize::from(!held)).unwrap_or_default();

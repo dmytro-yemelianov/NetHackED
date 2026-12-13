@@ -1,59 +1,404 @@
-//! Growth and shape (D2; C mon.c `newcham`, `grow_up`, `pm_to_cham`).
-#![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
+//! A change of shape (D2; C mon.c `newcham`, `decide_to_shapeshift`,
+//! `normal_shape`, `rescham`, `restartcham`, `m_restartcham`, `restore_cham`).
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemLocation, MApType};
+use nethacked_data::{mondata, ItemKindId as K, MonsterDef, MonsterSpeciesId as Pm, WornMask};
+use nethacked_i18n::Messages;
+use nethacked_types::{AttackType, DamageType, BOLT_LIM};
 
 use crate::events::GameEvent;
+use crate::makemon::{mbirth_limit, MAXMONNO, STRAT_WAITFORU};
+use crate::mgear::species::attacktype;
 use crate::mkobj::species::Mndx;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
+
+/// C `NO_NC_FLAGS` (hack.h:1462).
+pub const NO_NC_FLAGS: u32 = 0;
+/// C `NC_SHOW_MSG`: "The oldmon turns into a newmon!"
+pub const NC_SHOW_MSG: u32 = 0x01;
+/// C `NC_VIA_WAND_OR_SPELL`: a wand or a spell did it.
+pub const NC_VIA_WAND_OR_SPELL: u32 = 0x02;
+
+/// C `sticks(ptr)` (mondata.c:654): it holds what it touches.
+// C: mondata.c sticks
+fn sticks(ptr: &MonsterDef) -> bool {
+    let dmg = |t| ptr.attacks.iter().any(|a| a.ad == t);
+    dmg(DamageType::Sticky)
+        || (dmg(DamageType::Wrap) && !attacktype(ptr, AttackType::Engulf))
+        || attacktype(ptr, AttackType::Hug)
+}
+
+/// What `newcham` knew before the change.
+struct Before {
+    olddata: Mndx,
+    oldname: Option<String>,
+    seenorsensed: bool,
+    polyspot: bool,
+}
 
 impl SimulationWorld {
-    /// C `newcham(mon, mdat, flags)` (mon.c): `mon` changes shape, to `to` or
-    /// at random. True when it changed. Stub (D2): false.
+    /// C `newcham(mon, mdat, ncflags)`: `mon` changes shape, to `to` or at
+    /// random (20 tries); its sex may change, its points keep their share,
+    /// then light, invisibility, hiding, the armor that bursts, falls off
+    /// or stays, the weapon it can no longer hold. False when nothing
+    /// changed. Not modelled: `context.mon_moving`, a new form's look for
+    /// the hero and its fear (set_apparxy, monflee), as the engine always
+    /// changes a monster as in the hero's move.
     // C: mon.c newcham
     pub fn newcham(
         &mut self,
-        _mon: ActorId,
-        _to: Option<Mndx>,
-        _flags: u32,
-        _events: &mut Vec<GameEvent>,
+        mon: ActorId,
+        to: Option<Mndx>,
+        flags: u32,
+        events: &mut Vec<GameEvent>,
     ) -> bool {
-        self.entered_stub("newcham");
-        false
+        let Some(olddata) = self.monsndx(mon) else {
+            return false;
+        };
+        if self.arena.actors[mon].mon.cham.is_none() && !self.may_change(mon, olddata) {
+            return false;
+        }
+        let before = Before {
+            olddata,
+            oldname: (flags & NC_SHOW_MSG != 0)
+                .then(|| Messages::newcham_oldname(&self.monster_view(mon), self.locale)),
+            seenorsensed: self.canspotmon(&self.arena.actors[mon]),
+            polyspot: flags & NC_VIA_WAND_OR_SPELL != 0,
+        };
+        let mdat = match to {
+            None => match self.newcham_form(mon) {
+                Some(m) => m,
+                None => return false,
+            },
+            Some(m) if self.is_genod(m) => return false, // passed in mdat is genocided
+            Some(m) => m,
+        };
+        if mdat == olddata {
+            return false; // still the same monster
+        }
+        self.mgender_from_permonst(mon, mdat);
+        // not modelled: an endgame player monster's title; a long worm's tail (M5b)
+        let ap = self.arena.actors[mon].mon.m_ap_type;
+        if ap != MApType::Nothing && self.ruleset.monsters[mdat].glyph != 'm' {
+            self.seemimic(mon, events); // revert to normal monster
+        }
+        self.newcham_points(mon, mdat);
+        self.set_mon_data(mon, mdat);
+        self.newcham_body(mon, olddata, mdat, events);
+        // never seen mon in present shape; newsym() may change it right back
+        self.arena.actors[mon].mon.meverseen = false;
+        self.shows_up(mon);
+        if let Some(oldname) = &before.oldname {
+            self.newcham_line(mon, oldname, before.seenorsensed, events);
+        }
+        self.newcham_after(mon, mdat, &before, events);
+        true
     }
 
-    /// C `grow_up(mon, victim)` (mon.c): `mon` gains levels from a kill and
-    /// may grow into a bigger kind. Stub (D2): nothing.
-    // C: mon.c grow_up
-    pub fn grow_up(
-        &mut self,
-        _mon: ActorId,
-        _victim: Option<ActorId>,
-        _events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("grow_up");
+    /// C `newcham`'s refusals for one that is no shapeshifter: a Rider, a
+    /// species of limited births; a cancelled shapeshifter is uncancelled.
+    // C: part of newcham (mon.c)
+    fn may_change(&mut self, mon: ActorId, olddata: Mndx) -> bool {
+        let old = &self.ruleset.monsters[olddata];
+        if mondata::is_rider(old) {
+            return false;
+        }
+        // make Nazgul and erinyes immune too
+        if old.id.is_some_and(|id| mbirth_limit(id) < MAXMONNO) {
+            return false;
+        }
+        if self.arena.actors[mon].is_cancelled && !self.protection_from_shape_changers() {
+            let cham = self.pm_to_cham(olddata);
+            let own = cham.map(|c| self.ruleset.monsters[c].actor_species());
+            self.arena.actors[mon].mon.cham = own;
+            if cham.is_some() {
+                self.arena.actors[mon].is_cancelled = false;
+            }
+        }
+        true
     }
 
-    /// C `pm_to_cham(pm)` (mondata.c): the shapeshifter class of a species, if
-    /// it is one. Stub (D2): none.
-    // C: mondata.c pm_to_cham
-    pub fn pm_to_cham(&self, _species: Mndx) -> Option<Mndx> {
-        self.entered_stub("pm_to_cham");
+    /// C `newcham`'s random shape: `select_newcham_form` and
+    /// `accept_newcham_form`, up to 20 times.
+    // C: part of newcham (mon.c)
+    fn newcham_form(&mut self, mon: ActorId) -> Option<Mndx> {
+        for _ in 0..20 {
+            let mndx = self.select_newcham_form(mon);
+            // not modelled: the Rogue level's upper case (M6)
+            if let Some(m) = self.accept_newcham_form(mon, mndx) {
+                return Some(m);
+            }
+        }
         None
     }
 
-    /// C `decide_to_shapeshift(mon)` (mon.c): a shapeshifter picks a new
-    /// shape, or goes back to its own. Stub (D2): nothing.
-    // C: mon.c decide_to_shapeshift
-    pub fn decide_to_shapeshift(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("decide_to_shapeshift");
+    /// C `newcham`: the new form's level and points, with the same share of
+    /// its maximum as before.
+    // C: part of newcham (mon.c)
+    fn newcham_points(&mut self, mon: ActorId, mdat: Mndx) {
+        let (hpn, hpd) = (self.arena.actors[mon].hp, self.arena.actors[mon].max_hp);
+        self.newmonhp(mon, mdat);
+        let m = &mut self.arena.actors[mon];
+        let hp = u64::from(hpn) * u64::from(m.hp) / u64::from(hpd.max(1));
+        m.hp = if hp > u64::from(m.max_hp) {
+            m.max_hp
+        } else {
+            hp as u32
+        };
+        if m.hp == 0 {
+            m.hp = 1;
+        }
     }
 
-    /// C `vamprises(mon)` (mon.c): a vampire killed in another shape rises.
-    /// True when it did. Stub (D2): false.
-    // C: mon.c vamprises
-    pub fn vamprises(&mut self, _mon: ActorId, _events: &mut Vec<GameEvent>) -> bool {
-        self.entered_stub("vamprises");
-        false
+    /// C `newcham`: light, invisibility, hiding and the hero it holds.
+    // C: part of newcham (mon.c)
+    fn newcham_body(
+        &mut self,
+        mon: ActorId,
+        olddata: Mndx,
+        mdat: Mndx,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let rules = std::sync::Arc::clone(&self.ruleset);
+        let (old, new) = (&rules.monsters[olddata], &rules.monsters[mdat]);
+        // not modelled: the leash (M7)
+        if mondata::emits_light(old) != mondata::emits_light(new) {
+            self.vision.full_recalc = true; // C del_light_source, new_light_source
+        }
+        let m = &mut self.arena.actors[mon].mon;
+        if !m.perminvis || mondata::pm_invisible(old) {
+            m.perminvis = mondata::pm_invisible(new);
+        }
+        m.minvis = !m.invis_blkd && m.perminvis;
+        if m.mundetected {
+            self.hideunder(mon, events);
+        }
+        let holds = self.plight.ustuck == Some(mon);
+        if holds && self.plight.uswallow {
+            // not modelled: the hero inside a form that no longer engulfs (M5b)
+        } else if holds {
+            let hero = self.hero.polymorph.as_ref().and_then(|f| {
+                let id = Pm(u16::try_from(f.monster_id).ok()?);
+                rules.monster_by_id(id)
+            });
+            if (!sticks(new) && !hero.is_some_and(sticks)) || mondata::unsolid(new) {
+                self.unstuck(mon, events);
+            }
+        }
+    }
+
+    /// C `newcham`'s line: it disappears, appears or turns into another.
+    // C: part of newcham (mon.c)
+    fn newcham_line(
+        &mut self,
+        mon: ActorId,
+        oldname: &str,
+        seenorsensed: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let view = self.monster_view(mon);
+        if !self.canspotmon(&self.arena.actors[mon]) {
+            // can't see or sense it now
+            if seenorsensed {
+                say(events, &Messages::mon_disappears(oldname, self.locale));
+            }
+            // not modelled: usmellmon, what the hero smells (M5b)
+        } else if !seenorsensed {
+            say(events, &Messages::mon_appears(&view, self.locale));
+        } else {
+            say(
+                events,
+                &Messages::mon_turns_into(oldname, &view, self.locale),
+            );
+        }
+    }
+
+    /// C `newcham` after the line: a new vampire, the weapon and armor that
+    /// no longer fit, and a former giant's boulders.
+    // C: part of newcham (mon.c)
+    fn newcham_after(
+        &mut self,
+        mon: ActorId,
+        mdat: Mndx,
+        before: &Before,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let rules = std::sync::Arc::clone(&self.ruleset);
+        let new = &rules.monsters[mdat];
+        let shifts = !self.protection_from_shape_changers();
+        if self.arena.actors[mon].mon.cham.is_none() && new.glyph == 'V' && shifts {
+            let cham = self
+                .pm_to_cham(mdat)
+                .map(|c| rules.monsters[c].actor_species());
+            self.arena.actors[mon].mon.cham = cham;
+        }
+        self.possibly_unwield(mon, before.polyspot, events);
+        self.mon_break_armor(mon, before.polyspot, events);
+        let gloves = self.arena.actors[mon].mon.misc_worn_check & WornMask::W_ARMG.bits() != 0;
+        if !gloves {
+            // not modelled: mselftouch, a cockatrice corpse in its hand (M6)
+        }
+        self.check_gear_next_turn(mon);
+        // former giants can't continue carrying boulders
+        if !mondata::throws_rocks(new) {
+            let at = self.arena.actors[mon].coord;
+            for obj in self.minvent(mon) {
+                if self.otyp(obj) == Some(K::BOULDER) && self.arena.actors[mon].hp > 0 {
+                    // not modelled: bypass_obj and flooreffects (M6)
+                    self.arena.set_location(obj, ItemLocation::Limbo);
+                    self.place_object(obj, at);
+                }
+            }
+        }
+        // not modelled: poly_steed (M7)
+        let _ = before.olddata;
+    }
+
+    /// C `decide_to_shapeshift(mon)`: a shapeshifter changes on `rn2(6)` and
+    /// then rests 3 to 12 turns; a vampire by its points, out of the hero's
+    /// sight or far away.
+    // C: mon.c decide_to_shapeshift
+    pub fn decide_to_shapeshift(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let was_female = self.arena.actors[mon].sex;
+        let mut ptr = None;
+        let dochng = if !self.is_vampshifter(mon) {
+            // regular shapeshifter
+            let unused = self.arena.actors[mon].mspec_used == 0;
+            let change = unused && self.rn2(6) == 0;
+            if change {
+                self.arena.actors[mon].mspec_used = 3 + self.rn2(10) as u8;
+            }
+            change
+        } else if self.arena.actors[mon].mon.mstrategy & STRAT_WAITFORU == 0 {
+            self.vampire_shifts(mon, &mut ptr, events)
+        } else {
+            false
+        };
+        if dochng && self.newcham(mon, ptr, NC_SHOW_MSG, events) && self.is_vampshifter(mon) {
+            // for vampshift, override the 10% chance for sex change
+            let d = self.mon_data(mon).expect("a species");
+            if !mondata::is_male(d) && !mondata::is_female(d) && !mondata::is_neuter(d) {
+                self.arena.actors[mon].sex = was_female;
+            }
+        }
+    }
+
+    /// C `decide_to_shapeshift` for a vampire: low on points it goes back to
+    /// its own shape (`rn2(4)`), a fog cloud at full points may pick another
+    /// shape, a vampire in good health may shift.
+    // C: part of decide_to_shapeshift (mon.c)
+    fn vampire_shifts(
+        &mut self,
+        mon: ActorId,
+        ptr: &mut Option<Mndx>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let m = &self.arena.actors[mon];
+        let (hp, max) = (m.hp, m.max_hp);
+        let unseen = |w: &Self| {
+            let m = &w.arena.actors[mon];
+            !w.canseemon(m)
+                || crate::props::effects::dist2(m.coord, w.hero_coord())
+                    > i64::from(BOLT_LIM * BOLT_LIM)
+        };
+        let data = self.mon_data(mon).expect("a species");
+        let (glyph, fog) = (data.glyph, data.id == Some(Pm::FOG_CLOUD));
+        let amorphous = mondata::amorphous(data);
+        if glyph == 'V' {
+            return hp >= 9 * max / 10 && self.rn2(6) == 0 && unseen(self); // 'ptr' stays Null
+        }
+        let mut dochng = false;
+        if hp <= max.div_ceil(6) && self.rn2(4) != 0 && self.cham_of(mon).is_some() {
+            (*ptr, dochng) = (self.cham_of(mon), true);
+        } else if fog && hp == max && self.rn2(4) == 0 && unseen(self) {
+            if let Some(m) = self.pickvampshape(mon) {
+                (*ptr, dochng) = (Some(m), Some(m) != self.monsndx(mon));
+            }
+        }
+        let at = self.arena.actors[mon].coord;
+        if dochng && amorphous && crate::throw::closed_door(self.level.get_tile(at)) {
+            let to = ptr.map(|m| self.ruleset.monsters[m].clone());
+            if let Some(c) = to.and_then(|d| self.enexto(at, &d)) {
+                self.rloc_to(mon, c, events);
+            }
+        }
+        dochng
+    }
+
+    /// C `normal_shape(mon)`: a shapeshifter takes its own shape for good, a
+    /// were creature its human one, a mimic shows itself and falls asleep.
+    // C: mon.c normal_shape
+    pub fn normal_shape(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if let Some(mcham) = self.cham_of(mon) {
+            let mcan = self.arena.actors[mon].is_cancelled;
+            self.newcham(mon, Some(mcham), NC_SHOW_MSG, events);
+            self.arena.actors[mon].mon.cham = None;
+            // newcham() may uncancel a polymorphing monster; override that
+            if mcan {
+                self.arena.actors[mon].is_cancelled = true;
+            }
+        }
+        // not modelled: new_were, a were creature's human form (M5b)
+        let m = &self.arena.actors[mon];
+        if m.mon.m_ap_type != MApType::Nothing {
+            if m.mon.meating == 0 {
+                // make revealed mimic fall asleep in lieu of shape change
+                if m.mon.m_ap_type != MApType::Monster {
+                    self.arena.actors[mon].mon.msleeping = true;
+                }
+                self.seemimic(mon, events);
+            } else {
+                self.finish_meating(mon); // quickmimic: the meal ends
+            }
+        }
+    }
+
+    /// C `rescham()`: protection from shape changers makes every monster of
+    /// the level show its own shape.
+    // C: mon.c rescham
+    pub fn rescham(&mut self, events: &mut Vec<GameEvent>) {
+        for mon in self.fmon() {
+            if self.arena.actors[mon].hp > 0 {
+                self.normal_shape(mon, events);
+            }
+        }
+    }
+
+    /// C `m_restartcham(mtmp)`: a chameleon may change again, a sleeping
+    /// mimic hides again.
+    // C: mon.c m_restartcham
+    fn m_restartcham(&mut self, mon: ActorId) {
+        if !self.arena.actors[mon].is_cancelled {
+            let cham = self.monsndx(mon).and_then(|m| self.pm_to_cham(m));
+            self.arena.actors[mon].mon.cham =
+                cham.map(|c| self.ruleset.monsters[c].actor_species());
+        }
+        let mimic = self.mon_data(mon).is_some_and(|d| d.glyph == 'm');
+        if mimic && self.arena.actors[mon].mon.msleeping {
+            self.set_mimic_sym(mon);
+        }
+    }
+
+    /// C `restartcham()`: the ring of protection from shape changers came off.
+    // C: mon.c restartcham
+    pub fn restartcham(&mut self) {
+        for mon in self.fmon() {
+            if self.arena.actors[mon].hp > 0 {
+                self.m_restartcham(mon);
+            }
+        }
+    }
+
+    /// C `restore_cham(mon)`: a monster of a saved level, under the hero's
+    /// protection of now.
+    // C: mon.c restore_cham
+    pub fn restore_cham(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if self.protection_from_shape_changers() || self.arena.actors[mon].is_cancelled {
+            self.normal_shape(mon, events); // force chameleon or mimic to revert
+        } else if self.arena.actors[mon].mon.cham.is_none() {
+            let cham = self.monsndx(mon).and_then(|m| self.pm_to_cham(m));
+            self.arena.actors[mon].mon.cham =
+                cham.map(|c| self.ruleset.monsters[c].actor_species());
+        }
     }
 }

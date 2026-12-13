@@ -11,7 +11,7 @@ use crate::mon_types::MmFlags;
 use crate::world::SimulationWorld;
 
 /// C `MAXMONNO` (global.h:415): more of a species are not made at random.
-const MAXMONNO: u8 = 120;
+pub(crate) const MAXMONNO: u8 = 120;
 
 /// C `mbirth_limit(mndx)`: after this many births a species is extinct.
 // C: makemon.c mbirth_limit
@@ -81,14 +81,17 @@ impl SimulationWorld {
     /// with `uncreate`, an artifact among it may be made again.
     // C: mkobj.c discard_minvent
     pub(crate) fn discard_minvent(&mut self, mon: ActorId, uncreate: bool) {
+        let mut worn = 0;
         for obj in self.arena.items_carried_by(mon) {
+            worn |= self.arena.items[obj].obj.owornmask;
             let artifact = self.arena.items[obj].artifact_id.clone();
             if let Some(id) = artifact.filter(|_| uncreate) {
                 self.arena.artifact_history.remove(&id);
             }
             self.dealloc_obj(obj);
         }
+        // C extract_from_minvent clears each object's slots, not I_SPECIAL
         let m = &mut self.arena.actors[mon].mon;
-        (m.mw, m.misc_worn_check) = (None, 0);
+        (m.mw, m.misc_worn_check) = (None, m.misc_worn_check & !worn);
     }
 }

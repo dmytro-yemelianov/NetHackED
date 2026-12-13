@@ -22,6 +22,14 @@ pub enum KilledHow {
     Disintegrated,
 }
 
+/// C's globals that a death reads: `iflags.sad_feeling` (a pet that died
+/// out of the hero's sight) and `gd.disintegested` (no corpse is left).
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Dying {
+    pub be_sad: bool,
+    pub disintegested: bool,
+}
+
 impl SimulationWorld {
     /// C `monsndx(mon->data)`: the species of `mon`, an index into the
     /// ruleset's monsters.
@@ -46,24 +54,32 @@ impl SimulationWorld {
     /// [`Self::dmonsfree`].
     // C: mon.c mondead
     pub fn mondead(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        self.mondead_sad(mon, false, events);
+        self.mondead_as(mon, Dying::default(), events);
     }
 
-    /// [`Self::mondead`] with C's `iflags.sad_feeling`, which `monkilled`
-    /// sets for a pet that dies out of the hero's sight.
+    /// [`Self::mondead`] with C's globals of the death. True when a vampire
+    /// rose and the hero was told (C `gv.vamp_rise_msg`).
     // C: mon.c mondead
-    pub(crate) fn mondead_sad(&mut self, mon: ActorId, be_sad: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn mondead_as(
+        &mut self,
+        mon: ActorId,
+        how: Dying,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         // in case caller hasn't done this; it is on the map until m_detach
         (self.arena.actors[mon].hp, self.arena.actors[mon].is_dead) = (0, false);
         self.lifesaved_monster(mon, events);
         if self.arena.actors[mon].hp > 0 {
-            return;
+            return false;
         }
         // vampire in bat/fog/wolf form reverts to vampire instead of dying
-        if self.is_vampshifter(mon) && self.vamprises(mon, events) {
-            return;
+        if self.is_vampshifter(mon) {
+            let (rose, told) = self.vamp_rises(mon, how.disintegested, events);
+            if rose {
+                return told;
+            }
         }
-        if be_sad {
+        if how.be_sad {
             say(events, Messages::sad_feeling(self.locale));
         }
         if self.mon_data(mon).and_then(|d| d.id) == Some(Pm::STEAM_VORTEX) {
@@ -86,6 +102,7 @@ impl SimulationWorld {
         let at = self.arena.actors[mon].coord;
         self.level.remembered_unseen.remove(&at); // C unmap_object
         self.m_detach(mon, mptr, true, events);
+        false
     }
 
     /// C `mondead`'s true shape: a chameleon, and a were creature in its
@@ -129,11 +146,12 @@ impl SimulationWorld {
         let kind = self.monsndx(mon);
         let down = self.level.stairs_down;
         let stway = (*self.level.get_tile(down) == Tile::Stairs { up: false }).then_some(down);
-        match (self.rnd(5), stway) {
-            (1, Some(at)) => drop(self.makemon(kind, Some(at), MmFlags::NONE, events)),
-            (1 | 2, _) => drop(self.makemon(kind, None, MmFlags::NONE, events)),
-            _ => {}
-        }
+        let at = match (self.rnd(5), stway) {
+            (1, Some(at)) => Some(at), // returns near the stairs
+            (1 | 2, _) => None,        // randomly
+            _ => return,
+        };
+        self.makemon(kind, at, MmFlags::NONE, events);
     }
 
     /// C `corpse_chance(mon, magr, was_swallowed)`: whether `mon`, which just
@@ -186,13 +204,13 @@ impl SimulationWorld {
     /// C `mondied(mon)`: `mondead`, and the corpse where it died.
     // C: mon.c mondied
     pub fn mondied(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        self.mondied_sad(mon, false, events);
+        self.mondied_as(mon, Dying::default(), events);
     }
 
-    /// [`Self::mondied`] with C's `iflags.sad_feeling`.
+    /// [`Self::mondied`] with C's globals of the death.
     // C: mon.c mondied
-    fn mondied_sad(&mut self, mon: ActorId, be_sad: bool, events: &mut Vec<GameEvent>) {
-        self.mondead_sad(mon, be_sad, events);
+    fn mondied_as(&mut self, mon: ActorId, how: Dying, events: &mut Vec<GameEvent>) {
+        self.mondead_as(mon, how, events);
         if self.arena.actors[mon].hp > 0 {
             return; // lifesaved
         }
@@ -253,10 +271,14 @@ impl SimulationWorld {
         let ad = |t: DamageType| how == KilledHow::Attack(t);
         let fire_burnt = ad(DamageType::Fire) && mptr.is_some_and(burns);
         let disintegested = ad(DamageType::Digest) || how == KilledHow::Disintegrated || fire_burnt;
+        let dying = Dying {
+            be_sad,
+            disintegested,
+        };
         if disintegested {
-            self.mondead_sad(mdef, be_sad, events); // never leaves a corpse
+            self.mondead_as(mdef, dying, events); // never leaves a corpse
         } else {
-            self.mondied_sad(mdef, be_sad, events);
+            self.mondied_as(mdef, dying, events);
         }
         if self.arena.actors[mdef].hp > 0 {
             return; // life-saved

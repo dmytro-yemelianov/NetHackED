@@ -779,7 +779,26 @@ fn zap_world(
     for drop in kill_drops {
         world.leave_kill_drop(drop, &mut outcome.events);
     }
+    polymorph_after_zap(world, shown, &mut outcome.events);
     outcome
+}
+
+/// C bhitm's newcham, with its lines, also after the zap. Not modelled:
+/// resist and the system shock of rn2(25) (M7).
+// C: part of zap.c bhitm
+fn polymorph_after_zap(
+    world: &mut SimulationWorld,
+    shown: &[Disclosure],
+    events: &mut Vec<GameEvent>,
+) {
+    let changed = shown.iter().filter_map(|d| match d {
+        Disclosure::Polymorphed(at) => world.actor_at(*at),
+        _ => None,
+    });
+    let flags = crate::mdeath::NC_SHOW_MSG | crate::mdeath::NC_VIA_WAND_OR_SPELL;
+    for mon in changed.collect::<Vec<_>>() {
+        world.newcham(mon, None, flags, events);
+    }
 }
 
 /// [`backfire_working`] over the World's disjoint fields (the legacy caller).

@@ -66,11 +66,14 @@ impl SimulationWorld {
         }
         // not modelled: the missile kept by a killed engulfer (M5b); stoning
         // (monstone, M5b)
-        self.mondead(mon, events);
+        let dying = super::die::Dying {
+            be_sad: false,
+            disintegested: nocorpse, // alternate vamp_rise mesg needed if true
+        };
+        let vamp_rise_msg = self.mondead_as(mon, dying, events);
         if self.arena.actors[mon].hp > 0 {
             // monster lifesaved; the visible lifesaving's lines are its own
-            if !self.cansee(at) {
-                // not modelled: vamp_rise_msg (D2)
+            if !self.cansee(at) && !vamp_rise_msg {
                 say(events, Messages::maybe_not(self.locale));
             }
             return;
