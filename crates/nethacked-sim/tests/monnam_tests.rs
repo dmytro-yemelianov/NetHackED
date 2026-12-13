@@ -91,7 +91,14 @@ fn at(x: usize, y: usize) -> Coord {
 
 /// A lit level of floor with the hero alone at (5, 5).
 fn hall() -> SimulationWorld {
-    let mut w = SimulationWorld::new_with_seed(11);
+    // no pet: its draws at the start would change the fights' rolls
+    let mut w = SimulationWorld::new_with_character(
+        11,
+        nethacked_data::CharacterConfig {
+            pettype: nethacked_data::PetType::None,
+            ..Default::default()
+        },
+    );
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
     w.level.lit = Some(vec![vec![true; ROWNO]; COLNO]);
     let pid = w.player_id;

@@ -302,7 +302,7 @@ fn a_monster_that_was_asked_for_comes_alone() {
 fn first_level(seed: u64) -> (SimulationWorld, Vec<Coord>, usize) {
     let w = SimulationWorld::new_with_seed(seed);
     let others = w.arena.actors.iter();
-    let others = others.filter(|(id, a)| *id != w.player_id && !a.mon.isshk);
+    let others = others.filter(|(id, a)| *id != w.player_id && !a.mon.isshk && !a.is_tame);
     let at = others.map(|(_, a)| a.coord).collect();
     let ordinary = |r: &&nethacked_dungeon::Room| r.room_type == RoomType::Normal;
     let rooms = w.level.rooms.iter().filter(ordinary).count();

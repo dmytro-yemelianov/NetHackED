@@ -32,7 +32,13 @@ fn test_hero_dagger_damage_vs_small_and_large_monsters() {
 
     // Small target: Jackal (size Small)
     for seed in 0..100u64 {
-        let mut sim = SimulationWorld::new_with_seed(seed + 1000);
+        let mut sim = SimulationWorld::new_with_character(
+            seed + 1000,
+            nethacked_data::CharacterConfig {
+                pettype: nethacked_data::PetType::None,
+                ..Default::default()
+            },
+        );
         // Set Dagger skill to Basic so skill damage bonus is 0
         sim.hero
             .skills

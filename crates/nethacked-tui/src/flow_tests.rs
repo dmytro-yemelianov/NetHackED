@@ -52,7 +52,12 @@ impl Played {
 }
 
 pub(crate) fn session(locale: Locale, stage: &str) -> AgentSession {
-    let mut s = AgentSession::new(42).unwrap();
+    // no pet: its draws at the start would change the kit of this seed
+    let config = nethacked_data::CharacterConfig {
+        pettype: nethacked_data::PetType::None,
+        ..Default::default()
+    };
+    let mut s = AgentSession::new_with_character(42, config).unwrap();
     s.set_dev(true);
     s.set_locale(locale).unwrap();
     s.stage(stage).unwrap();

@@ -186,7 +186,14 @@ fn zap_without_wand_is_free_noop() {
 
 #[test]
 fn wish_requires_charged_wand_of_wishing() {
-    let mut sim = SimulationWorld::new_with_seed(91);
+    // no pet: the rolls of this seed are the ones without its draws
+    let mut sim = SimulationWorld::new_with_character(
+        91,
+        nethacked_data::CharacterConfig {
+            pettype: nethacked_data::PetType::None,
+            ..Default::default()
+        },
+    );
     let swords_before = sim
         .arena
         .items

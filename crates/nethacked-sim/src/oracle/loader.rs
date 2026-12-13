@@ -65,7 +65,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
             Gender::Female
         },
         alignment: alignment(h("align")),
-        pettype: Default::default(),
+        pettype: nethacked_data::PetType::None, // the trace's monsters only
     };
     let mut w = SimulationWorld::new_with_character(1, config);
     w.set_locale(Locale::En);

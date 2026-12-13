@@ -210,25 +210,25 @@ pub fn race_hostile(hero: RaceId, monster_race: Option<RaceId>) -> bool {
     monster_race.is_some_and(|r| race_hatemask(hero).contains(&r))
 }
 
-/// C `flags.pettype` (`'c'`, `'d'`, `'n'`, 0: options.c): the pet the hero
-/// starts with; `SimulationWorld::makedog` reads it.
+/// C `gp.preferred_pet` (`'c'`, `'d'`, `'n'`, `' '`: options.c): the pet
+/// the hero starts with; `SimulationWorld::makedog` reads it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PetType {
-    /// `'n'`: no pet. Today's behaviour.
-    #[default]
+    /// `'n'`: no pet.
     None,
     /// `'d'`: a little dog.
     Dog,
     /// `'c'`: a kitten.
     Cat,
-    /// `0`: the role's own pet, or either at random.
+    /// `' '`, C's default: the role's own pet, or either at random.
+    #[default]
     Any,
 }
 
 impl PetType {
     /// Whether this is the default (the wire omits it).
-    pub fn is_none(&self) -> bool {
-        *self == Self::None
+    pub fn is_default(&self) -> bool {
+        *self == Self::Any
     }
 }
 
@@ -241,7 +241,7 @@ pub struct CharacterConfig {
     pub gender: Gender,
     pub alignment: Alignment,
     /// The starting pet (`makedog`).
-    #[serde(default, skip_serializing_if = "PetType::is_none")]
+    #[serde(default, skip_serializing_if = "PetType::is_default")]
     pub pettype: PetType,
 }
 
@@ -253,7 +253,7 @@ impl Default for CharacterConfig {
             race: RaceId::Human,
             gender: Gender::Female,
             alignment: Alignment::Neutral,
-            pettype: PetType::None,
+            pettype: PetType::Any,
         }
     }
 }
