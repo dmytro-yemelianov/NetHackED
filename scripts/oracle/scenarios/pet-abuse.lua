@@ -1,5 +1,5 @@
 -- pet-abuse: a cell of two squares (x 6 to 7, y 4) with the hero on the west
--- one and the little dog of the start on the east one: `F` `l` can only hit
+-- one and the little dog of the start on the east one: `F` `l` or `F` `h` can only hit
 -- the dog.
 nh.debug_flags({ mongen = true, hunger = false, overwrite_stairs = true });
 des.reset_level();

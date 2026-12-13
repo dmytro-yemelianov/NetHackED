@@ -1,0 +1,11 @@
+; shape-armor: two chameleons and a doppelganger wearing armor change shape for 150 turns: they burst out of it or shed it (newcham, mon_break_armor, select_newcham_form, accept_newcham_form)
+@turns
+@calls newcham
+@cap 4000
+@timeout 120
+setup
+probe
+log on
+repeat 150 keys s
+log off
+probe

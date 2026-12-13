@@ -1,0 +1,1841 @@
+# scenario: pet-tame
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 13
+# Co: 18
+# In: 9
+# Wi: 8
+# Ch: 13
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: pet-tame.lua
+# debug_flags: mongen=on hunger=off
+# end-St: 18
+# end-Dx: 13
+# end-Co: 18
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 13
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 34
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{11}0100{7}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level stair 17,4 up=1 ladder=0 to=7,5 traversed=0
+mon 53 mnum=16 species=16 cham=-1 x=14 y=5 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 52 mnum=100 species=100 cham=-1 x=8 y=7 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 51 mnum=32 species=32 cham=-1 x=8 y=3 mux=0 muy=0 mhp=4 mhpmax=4 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=3 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 49 mnum=12 species=12 cham=-1 x=11 y=5 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=7 uy0=18 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":35,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":36,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":37,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":39,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":41,"otyp":264,"quan":3,"spe":0,"corpsenm":-1,"owt":30,"known":1,"age":1,"invlet":101},{"o_id":48,"otyp":277,"quan":2,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1,"invlet":102}]
+vitals 12 born=1 died=0 flags=0
+vitals 16 born=1 died=0 flags=0
+vitals 32 born=1 died=0 flags=0
+vitals 100 born=1 died=0 flags=0
+cmd key t
+ask What do you want to throw? [b or ?*]
+cmd yn e
+ask In what direction?
+cmd yn l
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(20)=20 @thitmonst dothrow.c:2152
+msg The tripe ration misses the jackal.
+rng rn2(3)=0 @tmiss dothrow.c:1964
+rng rn2(100)=17 @obj_resists zap.c:1469
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=58 @moveloop_core allmain.c:360
+sq 11 5 pile=[{"o_id":54,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"invlet":101}]
+mon 53 movement=12
+mon 52 movement=24
+mon 51 movement=12
+mon 49 movement=12
+hero moves=2 ident=56 track={"cnt":1,"pnt":1,"sq":[[8,5]]} pack=[{"o_id":35,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":36,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":37,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":39,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":41,"otyp":264,"quan":2,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1,"invlet":101},{"o_id":48,"otyp":277,"quan":2,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1,"invlet":102}]
+cmd key t
+ask What do you want to throw? [b or ?*]
+cmd yn e
+ask In what direction?
+cmd yn k
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(20)=8 @thitmonst dothrow.c:2152
+msg The kitten seems more amiable.
+rng rn2(100)=88 @obj_resists zap.c:1469
+msg Your kitten devours a tripe ration.
+rng rn2(100)=25 @obj_resists zap.c:1469
+rng rn2(100)=75 @obj_resists zap.c:1469
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(32)=31 @m_move_real monmove.c:1963
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:806
+rng d(1,6)=6 @hitmu mhitu.c:1187
+msg The pony kicks!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=17 @mattacku mhitu.c:806
+rng d(1,2)=1 @hitmu mhitu.c:1187
+msg The pony bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(79)=3 @moveloop_core allmain.c:360
+mon 53 x=13 mux=8 muy=5 mtrack=[[14,5],[0,0],[0,0],[0,0]]
+mon 52 y=6 mux=8 muy=5 movement=12 mtrack=[[8,7],[0,0],[0,0],[0,0]]
+mon 51 mux=8 muy=5 movement=24 mtame=11 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":13,"whistletime":0,"hungrytime":1902,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 49 x=10 mux=8 muy=5 mtrack=[[11,5],[0,0],[0,0],[0,0]]
+hero hp=894 moves=3 ident=59 track={"cnt":2,"pnt":2,"sq":[[8,5],[8,5]]} pack=[{"o_id":35,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":36,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":37,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":39,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":41,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"age":1,"invlet":101},{"o_id":48,"otyp":277,"quan":2,"spe":0,"corpsenm":-1,"owt":4,"known":1,"age":1,"invlet":102}]
+cmd key t
+ask What do you want to throw? [b or ?*]
+cmd yn f
+ask In what direction?
+cmd yn j
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(20)=20 @thitmonst dothrow.c:2152
+msg The pony seems more amiable.
+rng rn2(100)=39 @obj_resists zap.c:1469
+msg Your pony devours an apple.
+rng rn2(100)=32 @obj_resists zap.c:1469
+rng rn2(100)=70 @obj_resists zap.c:1469
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(32)=11 @m_move_real monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 53 x=12 movement=0 mtrack=[[13,5],[14,5],[0,0],[0,0]]
+mon 52 movement=0 mtame=11 mpeaceful=1 malign=-9 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":13,"whistletime":0,"hungrytime":1190,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+mon 51 movement=12
+hero ident=62 umovement=0 pack=[{"o_id":35,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":36,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":37,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":39,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":41,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"age":1,"invlet":101},{"o_id":48,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1,"invlet":102}]
+call dog_move 51 after=0
+rng rn2(100)=24 @obj_resists zap.c:1469
+rng rnd(5)=3 @score_targ dogmove.c:830
+mon 51 x=9 y=4 mtrack=[[8,3],[0,0],[0,0],[0,0]] mlstmv=3 edog={"droptime":0,"dropdist":10000,"apport":13,"whistletime":0,"hungrytime":1902,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(28)=17 @m_move_real monmove.c:1963
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+mon 51 movement=0
+mon 49 x=9 movement=0 mtrack=[[10,5],[11,5],[0,0],[0,0]]
+call dog_move 51 after=0
+rng rn2(100)=86 @obj_resists zap.c:1469
+rng rnd(20)=2 @mattackm mhitm.c:441
+msg The kitten bites the jackal.
+rng d(1,6)=3 @mdamagem mhitm.c:1025
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg The jackal is killed!
+rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=2 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=2 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=4 @rndmonst_adj makemon.c:1716
+rng rn2(15)=2 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(21)=17 @rndmonst_adj makemon.c:1716
+rng rnz(10)=6 @start_corpse_timeout mkobj.c:1413
+rng rnd(1)=1 @grow_up makemon.c:2095
+sq 9 5 pile=[{"o_id":62,"otyp":265,"quan":1,"spe":1,"corpsenm":12,"owt":300,"known":1,"age":3,"timed":1}]
+mon 51 mhpmax=5
+mon 49 mhp=0 mstate=2
+hero ident=63
+vitals 12 born=1 died=1 flags=0
+ret dog_move 3
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(79)=24 @moveloop_core allmain.c:360
+mon 53 movement=24
+mon 52 movement=12
+mon 51 movement=12
+mongone 49
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(32)=7 @m_move_real monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 53 x=11 movement=12 mtrack=[[12,5],[13,5],[14,5],[0,0]]
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=73 @obj_resists zap.c:1469
+rng rn2(8)=3 @dog_goal dogmove.c:554
+rng rn2(100)=73 @obj_resists zap.c:1469
+rng rn2(100)=24 @obj_resists zap.c:1469
+mon 52 x=9 y=5 mtrack=[[8,6],[8,7],[0,0],[0,0]] edog={"droptime":0,"dropdist":10000,"apport":13,"whistletime":0,"hungrytime":1190,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=69 @obj_resists zap.c:1469
+rng rn2(100)=25 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+mon 51 x=10 y=5 mtrack=[[9,4],[8,3],[0,0],[0,0]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(28)=22 @m_move_real monmove.c:1963
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(79)=25 @moveloop_core allmain.c:360
+mon 53 x=10 y=4 movement=24 mtrack=[[11,5],[12,5],[13,5],[14,5]]
+mon 52 movement=24
+mon 51 movement=12
+hero moves=5 umovement=12 track={"cnt":4,"pnt":4,"sq":[[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(24)=5 @m_move_real monmove.c:1963
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 53 x=9 movement=12 mtrack=[[10,4],[11,5],[12,5],[13,5]]
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=93 @obj_resists zap.c:1469
+rng rn2(20)=3 @dog_invent dogmove.c:446
+rng rn2(1)=0 @dog_invent dogmove.c:447
+rng rn2(13)=6 @dog_invent dogmove.c:447
+rng rn2(100)=94 @obj_resists zap.c:1469
+rng rn2(8)=7 @dog_goal dogmove.c:554
+rng rn2(100)=1 @obj_resists zap.c:1469
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rnd(20)=2 @mattackm mhitm.c:441
+msg The pony hits the little dog.
+rng d(1,6)=3 @mdamagem mhitm.c:1025
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg The little dog is killed!
+rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(4)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=0 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=5 @rndmonst_adj makemon.c:1716
+rng rn2(15)=0 @rndmonst_adj makemon.c:1716
+rng rn2(16)=6 @rndmonst_adj makemon.c:1716
+rng rn2(21)=1 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=15 @start_corpse_timeout mkobj.c:1413
+rng rnd(2)=1 @grow_up makemon.c:2095
+sq 9 4 pile=[{"o_id":63,"otyp":265,"quan":1,"spe":1,"corpsenm":16,"owt":150,"known":1,"age":5,"timed":1}]
+mon 53 mhp=0 mstate=2
+mon 52 mhpmax=5 mlstmv=5
+hero ident=65
+vitals 16 born=1 died=1 flags=0
+ret dog_move 3
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=18 @obj_resists zap.c:1469
+rng rn2(100)=16 @obj_resists zap.c:1469
+rng rn2(100)=72 @obj_resists zap.c:1469
+rng rn2(100)=81 @obj_resists zap.c:1469
+msg Your kitten eats a little dog corpse.
+rng rn2(100)=91 @obj_resists zap.c:1469
+rng rn2(100)=4 @obj_resists zap.c:1469
+sq 9 4 pile=[]
+mon 51 x=9 y=4 mtame=12 mtrack=[[10,5],[9,4],[8,3],[0,0]] meating=5 edog={"droptime":0,"dropdist":10000,"apport":13,"whistletime":0,"hungrytime":2802,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+mon 52 movement=0
+mongone 53
+call dog_move 52 after=0
+rng rn2(100)=39 @obj_resists zap.c:1469
+rng rn2(20)=15 @dog_invent dogmove.c:446
+rng rn2(1)=0 @dog_invent dogmove.c:447
+rng rn2(13)=10 @dog_invent dogmove.c:447
+rng rn2(100)=79 @obj_resists zap.c:1469
+rng rn2(8)=7 @dog_goal dogmove.c:554
+rng rn2(100)=87 @obj_resists zap.c:1469
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+mon 52 x=10 mtrack=[[9,5],[8,6],[8,7],[0,0]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(79)=35 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=12
+hero moves=6 umovement=12 track={"cnt":5,"pnt":5,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=24 @obj_resists zap.c:1469
+rng rn2(8)=3 @dog_goal dogmove.c:554
+rng rn2(100)=34 @obj_resists zap.c:1469
+rng rn2(100)=90 @obj_resists zap.c:1469
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(100)=25 @obj_resists zap.c:1469
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+mon 52 x=11 y=6 mtrack=[[10,5],[9,5],[8,6],[8,7]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(79)=58 @moveloop_core allmain.c:360
+rng rn2(31)=20 @moveloop_core allmain.c:415
+mon 52 movement=12
+mon 51 meating=4
+hero moves=7 umovement=12 track={"cnt":6,"pnt":6,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=24 @obj_resists zap.c:1469
+rng rn2(8)=6 @dog_goal dogmove.c:554
+rng rn2(100)=31 @obj_resists zap.c:1469
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(100)=23 @obj_resists zap.c:1469
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+mon 52 x=10 y=5 mtrack=[[11,6],[10,5],[9,5],[8,6]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(79)=74 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=24 meating=3
+hero hp=895 moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=75 @obj_resists zap.c:1469
+rng rn2(8)=4 @dog_goal dogmove.c:554
+rng rn2(100)=6 @obj_resists zap.c:1469
+rng rn2(100)=8 @obj_resists zap.c:1469
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(100)=68 @obj_resists zap.c:1469
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+mon 52 x=11 mtrack=[[10,5],[11,6],[10,5],[9,5]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 movement=0
+mon 51 movement=12 meating=2
+call dog_move 52 after=0
+rng rn2(100)=58 @obj_resists zap.c:1469
+rng rn2(20)=16 @dog_invent dogmove.c:446
+rng rn2(100)=24 @obj_resists zap.c:1469
+rng rn2(8)=4 @dog_goal dogmove.c:554
+rng rn2(100)=62 @obj_resists zap.c:1469
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+mon 52 y=6 mtrack=[[11,5],[10,5],[11,6],[10,5]]
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=0 @regen_hp allmain.c:662
+rng rn2(79)=67 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=24 meating=1
+hero hp=896 moves=9 umovement=12 track={"cnt":8,"pnt":8,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=44 @obj_resists zap.c:1469
+rng rn2(8)=2 @dog_goal dogmove.c:554
+rng rn2(100)=13 @obj_resists zap.c:1469
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(100)=89 @obj_resists zap.c:1469
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+mon 52 x=10 y=5 mtrack=[[11,6],[11,5],[10,5],[11,6]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 52 movement=0
+mon 51 movement=12 meating=0
+call dog_move 52 after=0
+rng rn2(100)=30 @obj_resists zap.c:1469
+rng rn2(8)=3 @dog_goal dogmove.c:554
+rng rn2(100)=88 @obj_resists zap.c:1469
+rng rn2(100)=91 @obj_resists zap.c:1469
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(100)=84 @obj_resists zap.c:1469
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+mon 52 x=9 y=6 mtrack=[[10,5],[11,6],[11,5],[10,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=56 @obj_resists zap.c:1469
+rng rn2(100)=51 @obj_resists zap.c:1469
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(100)=98 @obj_resists zap.c:1469
+msg Your kitten eats a jackal corpse.
+rng rn2(100)=41 @obj_resists zap.c:1469
+rng rn2(100)=13 @obj_resists zap.c:1469
+sq 9 5 pile=[]
+mon 51 y=5 mtame=13 mtrack=[[9,4],[10,5],[9,4],[8,3]] meating=7 edog={"droptime":0,"dropdist":10000,"apport":13,"whistletime":0,"hungrytime":4302,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(79)=21 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=12
+hero moves=10 umovement=12 track={"cnt":9,"pnt":9,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=23 @obj_resists zap.c:1469
+rng rn2(8)=6 @dog_goal dogmove.c:554
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+mon 52 x=10 y=5 mtrack=[[9,6],[10,5],[11,6],[11,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 movement=0
+mon 51 movement=0 meating=6
+call dog_move 52 after=0
+rng rn2(100)=47 @obj_resists zap.c:1469
+rng rn2(8)=6 @dog_goal dogmove.c:554
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(100)=91 @obj_resists zap.c:1469
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+mon 52 x=11 mtrack=[[10,5],[9,6],[10,5],[11,6]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(79)=42 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=24
+hero hp=897 moves=11 umovement=12 track={"cnt":10,"pnt":10,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=36 @obj_resists zap.c:1469
+rng rn2(20)=14 @dog_invent dogmove.c:446
+rng rn2(9)=7 @dog_invent dogmove.c:447
+msg The pony picks up a tripe ration.
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+sq 11 5 pile=[]
+mon 52 x=12 y=6 mtrack=[[11,5],[10,5],[9,6],[10,5]] misc_worn_check=536870912 minvent=[{"o_id":54,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"invlet":101}]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(79)=24 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 meating=4
+hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 52 movement=12 misc_worn_check=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(18)=12 @dog_invent dogmove.c:418
+rng rn2(13)=11 @dog_invent dogmove.c:418
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(13)=12 @dog_goal dogmove.c:576
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+mon 52 x=13 mtrack=[[12,6],[11,5],[10,5],[9,6]]
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 52 movement=0
+mon 51 movement=12 meating=3
+call dog_move 52 after=0
+rng rn2(27)=17 @dog_invent dogmove.c:418
+rng rn2(13)=2 @dog_invent dogmove.c:418
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+mon 52 x=12 y=5 mtrack=[[13,6],[12,6],[11,5],[10,5]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(79)=24 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=24 meating=2
+hero moves=13 umovement=12 track={"cnt":12,"pnt":12,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(17)=7 @dog_invent dogmove.c:418
+rng rn2(13)=6 @dog_invent dogmove.c:418
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(13)=0 @dog_goal dogmove.c:576
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+mon 52 x=11 mtrack=[[12,5],[13,6],[12,6],[11,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(79)=50 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 meating=0
+hero moves=14 umovement=12 track={"cnt":13,"pnt":13,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(10)=9 @dog_invent dogmove.c:418
+rng rn2(13)=5 @dog_invent dogmove.c:418
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(13)=6 @dog_goal dogmove.c:576
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+mon 52 x=10 mtrack=[[11,5],[12,5],[13,6],[12,6]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(100)=29 @obj_resists zap.c:1469
+rng rn2(100)=81 @obj_resists zap.c:1469
+rng rn2(100)=86 @obj_resists zap.c:1469
+rng rn2(100)=8 @obj_resists zap.c:1469
+rng rn2(100)=77 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+mon 51 x=8 y=4 mtrack=[[9,5],[9,4],[10,5],[9,4]]
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=76 @obj_resists zap.c:1469
+rng rn2(100)=16 @obj_resists zap.c:1469
+rng rn2(100)=15 @obj_resists zap.c:1469
+rng rn2(100)=31 @obj_resists zap.c:1469
+rng rn2(100)=55 @obj_resists zap.c:1469
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+mon 51 x=9 y=5 mtrack=[[8,4],[9,5],[9,4],[10,5]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(79)=34 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=24
+hero hp=898 moves=15 umovement=12 track={"cnt":14,"pnt":14,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(5)=3 @dog_invent dogmove.c:418
+rng rn2(13)=4 @dog_invent dogmove.c:418
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+mon 52 x=9 y=6 mtrack=[[10,5],[11,5],[12,5],[13,6]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(100)=19 @obj_resists zap.c:1469
+rng rn2(100)=91 @obj_resists zap.c:1469
+rng rn2(100)=44 @obj_resists zap.c:1469
+rng rn2(100)=35 @obj_resists zap.c:1469
+rng rn2(100)=69 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+mon 51 x=10 y=6 mtrack=[[9,5],[8,4],[9,5],[9,4]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+mon 51 x=9 y=5 mtrack=[[10,6],[9,5],[8,4],[9,5]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(79)=63 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=12
+hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(3)=2 @dog_invent dogmove.c:418
+rng rn2(13)=9 @dog_invent dogmove.c:418
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(13)=7 @dog_goal dogmove.c:576
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+mon 52 x=8 mtrack=[[9,6],[10,5],[11,5],[12,5]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=25 @obj_resists zap.c:1469
+rng rn2(100)=34 @obj_resists zap.c:1469
+rng rn2(100)=43 @obj_resists zap.c:1469
+rng rn2(100)=84 @obj_resists zap.c:1469
+rng rn2(100)=88 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+mon 51 x=8 y=4 mtrack=[[9,5],[10,6],[9,5],[8,4]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 52 movement=0
+call dog_move 52 after=0
+rng rn2(2)=1 @dog_invent dogmove.c:418
+rng rn2(13)=3 @dog_invent dogmove.c:418
+rng rn2(100)=52 @obj_resists zap.c:1469
+rng rn2(100)=41 @obj_resists zap.c:1469
+rng rn2(100)=0 @obj_resists zap.c:1469
+rng rn2(100)=7 @obj_resists zap.c:1469
+rng rn2(100)=96 @obj_resists zap.c:1469
+rng rn2(100)=11 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(2)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+mon 52 x=9 y=5 mtrack=[[8,6],[9,6],[10,5],[11,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(79)=42 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=24
+hero moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(2)=0 @dog_invent dogmove.c:418
+rng rn2(10)=8 @dog_invent dogmove.c:419
+msg The pony drops a tripe ration.
+rng rn2(100)=46 @obj_resists zap.c:1469
+rng rn2(8)=5 @dog_goal dogmove.c:554
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+sq 9 5 pile=[{"o_id":54,"otyp":264,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"invlet":101}]
+mon 52 y=6 mtrack=[[9,5],[8,6],[9,6],[10,5]] edog={"droptime":17,"dropdist":1,"apport":12,"whistletime":0,"hungrytime":1190,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} minvent=[]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(100)=89 @obj_resists zap.c:1469
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(100)=73 @obj_resists zap.c:1469
+msg Your kitten eats a tripe ration.
+rng rn2(100)=52 @obj_resists zap.c:1469
+rng rn2(100)=2 @obj_resists zap.c:1469
+sq 9 5 pile=[]
+mon 51 x=9 y=5 mtame=14 mtrack=[[8,4],[9,5],[10,6],[9,5]] meating=2 edog={"droptime":0,"dropdist":10000,"apport":13,"whistletime":0,"hungrytime":5502,"ogoal":[0,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 52 movement=0
+call dog_move 52 after=0
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+mon 52 x=10 y=5 mtrack=[[9,6],[9,5],[8,6],[9,6]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=53 @regen_hp allmain.c:662
+rng rn2(79)=77 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 meating=1
+hero moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(2)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+mon 52 y=6 mtrack=[[10,5],[9,6],[9,5],[8,6]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(79)=43 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 meating=0
+hero moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+mon 52 x=11 mtrack=[[10,6],[10,5],[9,6],[9,5]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=68 @obj_resists zap.c:1469
+rng rn2(100)=84 @obj_resists zap.c:1469
+rng rn2(100)=21 @obj_resists zap.c:1469
+rng rn2(100)=8 @obj_resists zap.c:1469
+rng rn2(100)=25 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+mon 51 x=8 y=4 mtrack=[[9,5],[8,4],[9,5],[10,6]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(79)=44 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=24
+hero hp=899 moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+mon 52 x=10 y=7 mtrack=[[11,6],[10,6],[10,5],[9,6]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(100)=45 @obj_resists zap.c:1469
+rng rn2(100)=82 @obj_resists zap.c:1469
+rng rn2(100)=28 @obj_resists zap.c:1469
+rng rn2(100)=27 @obj_resists zap.c:1469
+rng rn2(100)=23 @obj_resists zap.c:1469
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+mon 51 x=9 y=5 mtrack=[[8,4],[9,5],[8,4],[9,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 52 movement=0
+call dog_move 52 after=0
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=12 @obj_resists zap.c:1469
+rng rn2(100)=36 @obj_resists zap.c:1469
+rng rn2(100)=43 @obj_resists zap.c:1469
+rng rn2(100)=64 @obj_resists zap.c:1469
+rng rn2(100)=25 @obj_resists zap.c:1469
+rng rn2(100)=24 @obj_resists zap.c:1469
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+mon 52 x=9 y=6 mtrack=[[10,7],[11,6],[10,6],[10,5]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=90 @obj_resists zap.c:1469
+rng rn2(100)=44 @obj_resists zap.c:1469
+rng rn2(100)=54 @obj_resists zap.c:1469
+rng rn2(100)=11 @obj_resists zap.c:1469
+rng rn2(100)=69 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+mon 51 y=4 mtrack=[[9,5],[8,4],[9,5],[8,4]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(79)=34 @moveloop_core allmain.c:360
+mon 52 mhp=5 movement=12
+mon 51 mhp=5 movement=24
+hero hp=900 moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+mon 52 y=5 mtrack=[[9,6],[10,7],[11,6],[10,6]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=32 @obj_resists zap.c:1469
+rng rn2(100)=61 @obj_resists zap.c:1469
+rng rn2(100)=89 @obj_resists zap.c:1469
+rng rn2(100)=85 @obj_resists zap.c:1469
+rng rn2(100)=70 @obj_resists zap.c:1469
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+mon 51 x=10 y=5 mtrack=[[9,4],[9,5],[8,4],[9,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=60 @obj_resists zap.c:1469
+rng rn2(100)=27 @obj_resists zap.c:1469
+rng rn2(100)=31 @obj_resists zap.c:1469
+rng rn2(100)=14 @obj_resists zap.c:1469
+rng rn2(100)=26 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+mon 51 x=9 y=6 mtrack=[[10,5],[9,4],[9,5],[8,4]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=35 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=24
+hero moves=22 umovement=12 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=85 @obj_resists zap.c:1469
+rng rn2(100)=20 @obj_resists zap.c:1469
+rng rn2(100)=99 @obj_resists zap.c:1469
+rng rn2(100)=18 @obj_resists zap.c:1469
+rng rn2(100)=98 @obj_resists zap.c:1469
+rng rn2(100)=71 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+mon 52 x=10 y=6 mtrack=[[9,5],[9,6],[10,7],[11,6]]
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(100)=51 @obj_resists zap.c:1469
+rng rn2(100)=31 @obj_resists zap.c:1469
+rng rn2(100)=42 @obj_resists zap.c:1469
+rng rn2(100)=59 @obj_resists zap.c:1469
+rng rn2(100)=99 @obj_resists zap.c:1469
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+mon 51 y=5 mtrack=[[9,6],[10,5],[9,4],[9,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=56 @obj_resists zap.c:1469
+rng rn2(100)=42 @obj_resists zap.c:1469
+rng rn2(100)=6 @obj_resists zap.c:1469
+rng rn2(100)=64 @obj_resists zap.c:1469
+rng rn2(100)=79 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+mon 51 x=8 y=4 mtrack=[[9,5],[9,6],[10,5],[9,4]]
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=58 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=24
+hero moves=23 umovement=12 track={"cnt":22,"pnt":22,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+mon 52 x=9 mtrack=[[10,6],[9,5],[9,6],[10,7]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(100)=37 @obj_resists zap.c:1469
+rng rn2(100)=29 @obj_resists zap.c:1469
+rng rn2(100)=71 @obj_resists zap.c:1469
+rng rn2(100)=89 @obj_resists zap.c:1469
+rng rn2(100)=84 @obj_resists zap.c:1469
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+mon 51 x=9 y=5 mtrack=[[8,4],[9,5],[9,6],[10,5]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=15 @obj_resists zap.c:1469
+rng rn2(100)=34 @obj_resists zap.c:1469
+rng rn2(100)=12 @obj_resists zap.c:1469
+rng rn2(100)=69 @obj_resists zap.c:1469
+rng rn2(100)=59 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+mon 51 x=10 mtrack=[[9,5],[8,4],[9,5],[9,6]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=41 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=12
+hero moves=24 umovement=12 track={"cnt":23,"pnt":23,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(100)=5 @obj_resists zap.c:1469
+rng rn2(100)=63 @obj_resists zap.c:1469
+rng rn2(100)=86 @obj_resists zap.c:1469
+rng rn2(100)=60 @obj_resists zap.c:1469
+rng rn2(100)=0 @obj_resists zap.c:1469
+rng rn2(100)=54 @obj_resists zap.c:1469
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+mon 52 y=5 mtrack=[[9,6],[10,6],[9,5],[9,6]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=94 @obj_resists zap.c:1469
+rng rn2(100)=96 @obj_resists zap.c:1469
+rng rn2(100)=70 @obj_resists zap.c:1469
+rng rn2(100)=22 @obj_resists zap.c:1469
+rng rn2(100)=42 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+mon 51 x=9 y=6 mtrack=[[10,5],[9,5],[8,4],[9,5]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=7 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=12
+hero moves=25 umovement=12 track={"cnt":24,"pnt":24,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=77 @obj_resists zap.c:1469
+rng rn2(100)=28 @obj_resists zap.c:1469
+rng rn2(100)=82 @obj_resists zap.c:1469
+rng rn2(100)=40 @obj_resists zap.c:1469
+rng rn2(100)=28 @obj_resists zap.c:1469
+rng rn2(100)=58 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+mon 52 x=8 y=6 mtrack=[[9,5],[9,6],[10,6],[9,5]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=54 @obj_resists zap.c:1469
+rng rn2(100)=60 @obj_resists zap.c:1469
+rng rn2(100)=92 @obj_resists zap.c:1469
+rng rn2(100)=20 @obj_resists zap.c:1469
+rng rn2(100)=82 @obj_resists zap.c:1469
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+mon 51 x=10 y=5 mtrack=[[9,6],[10,5],[9,5],[8,4]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=75 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=24
+hero moves=26 umovement=12 track={"cnt":25,"pnt":25,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=60 @obj_resists zap.c:1469
+rng rn2(100)=74 @obj_resists zap.c:1469
+rng rn2(100)=45 @obj_resists zap.c:1469
+rng rn2(100)=28 @obj_resists zap.c:1469
+rng rn2(100)=38 @obj_resists zap.c:1469
+rng rn2(100)=98 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+mon 52 x=7 y=5 mtrack=[[8,6],[9,5],[9,6],[10,6]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=19 @obj_resists zap.c:1469
+rng rn2(100)=91 @obj_resists zap.c:1469
+rng rn2(100)=35 @obj_resists zap.c:1469
+rng rn2(100)=95 @obj_resists zap.c:1469
+rng rn2(100)=55 @obj_resists zap.c:1469
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+mon 51 x=9 mtrack=[[10,5],[9,6],[10,5],[9,5]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=4 @obj_resists zap.c:1469
+rng rn2(100)=61 @obj_resists zap.c:1469
+rng rn2(100)=80 @obj_resists zap.c:1469
+rng rn2(100)=57 @obj_resists zap.c:1469
+rng rn2(100)=96 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+mon 51 x=8 y=4 mtrack=[[9,5],[10,5],[9,6],[10,5]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=48 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=24
+hero moves=27 umovement=12 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=3 @obj_resists zap.c:1469
+rng rn2(100)=55 @obj_resists zap.c:1469
+rng rn2(100)=14 @obj_resists zap.c:1469
+rng rn2(100)=35 @obj_resists zap.c:1469
+rng rn2(100)=68 @obj_resists zap.c:1469
+rng rn2(100)=69 @obj_resists zap.c:1469
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+mon 52 x=8 y=6 mtrack=[[7,5],[8,6],[9,5],[9,6]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(100)=39 @obj_resists zap.c:1469
+rng rn2(100)=79 @obj_resists zap.c:1469
+rng rn2(100)=97 @obj_resists zap.c:1469
+rng rn2(100)=65 @obj_resists zap.c:1469
+rng rn2(100)=6 @obj_resists zap.c:1469
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+mon 51 x=9 y=5 mtrack=[[8,4],[9,5],[10,5],[9,6]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=51 @obj_resists zap.c:1469
+rng rn2(100)=1 @obj_resists zap.c:1469
+rng rn2(100)=32 @obj_resists zap.c:1469
+rng rn2(100)=62 @obj_resists zap.c:1469
+rng rn2(100)=92 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+mon 51 x=10 y=6 mtrack=[[9,5],[8,4],[9,5],[10,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=15 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=24
+hero moves=28 umovement=12 track={"cnt":27,"pnt":27,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=74 @obj_resists zap.c:1469
+rng rn2(100)=68 @obj_resists zap.c:1469
+rng rn2(100)=87 @obj_resists zap.c:1469
+rng rn2(100)=99 @obj_resists zap.c:1469
+rng rn2(100)=42 @obj_resists zap.c:1469
+rng rn2(100)=51 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+mon 52 x=7 y=5 mtrack=[[8,6],[7,5],[8,6],[9,5]]
+ret dog_move 1
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 51 movement=12
+call dog_move 51 after=0
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(100)=39 @obj_resists zap.c:1469
+rng rn2(100)=75 @obj_resists zap.c:1469
+rng rn2(100)=13 @obj_resists zap.c:1469
+rng rn2(100)=25 @obj_resists zap.c:1469
+rng rn2(100)=93 @obj_resists zap.c:1469
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+mon 51 y=7 mtrack=[[10,6],[9,5],[8,4],[9,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=0 @dog_goal dogmove.c:575
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+mon 51 x=11 y=6 mtrack=[[10,7],[10,6],[9,5],[8,4]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=76 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=12
+hero moves=29 umovement=12 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=54 @obj_resists zap.c:1469
+rng rn2(100)=93 @obj_resists zap.c:1469
+rng rn2(100)=43 @obj_resists zap.c:1469
+rng rn2(100)=18 @obj_resists zap.c:1469
+rng rn2(100)=44 @obj_resists zap.c:1469
+rng rn2(100)=30 @obj_resists zap.c:1469
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(3)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(3)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+mon 52 x=8 y=6 mtrack=[[7,5],[8,6],[7,5],[8,6]]
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+mon 51 x=10 mtrack=[[11,6],[10,7],[10,6],[9,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 52 movement=0
+call dog_move 52 after=0
+rng rn2(100)=87 @obj_resists zap.c:1469
+rng rn2(100)=72 @obj_resists zap.c:1469
+rng rn2(100)=26 @obj_resists zap.c:1469
+rng rn2(100)=31 @obj_resists zap.c:1469
+rng rn2(100)=41 @obj_resists zap.c:1469
+rng rn2(100)=76 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=11 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+mon 52 x=7 y=5 mtrack=[[8,6],[7,5],[8,6],[7,5]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(79)=58 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=12
+hero moves=30 umovement=12 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=35 @obj_resists zap.c:1469
+rng rn2(100)=18 @obj_resists zap.c:1469
+rng rn2(100)=78 @obj_resists zap.c:1469
+rng rn2(100)=84 @obj_resists zap.c:1469
+rng rn2(100)=17 @obj_resists zap.c:1469
+rng rn2(100)=32 @obj_resists zap.c:1469
+rng rn2(3)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+mon 52 x=8 y=6 mtrack=[[7,5],[8,6],[7,5],[8,6]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=72 @obj_resists zap.c:1469
+rng rn2(100)=31 @obj_resists zap.c:1469
+rng rn2(100)=88 @obj_resists zap.c:1469
+rng rn2(100)=81 @obj_resists zap.c:1469
+rng rn2(100)=44 @obj_resists zap.c:1469
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+mon 51 y=5 mtrack=[[10,6],[11,6],[10,7],[10,6]]
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=54 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=12
+hero moves=31 umovement=12 track={"cnt":30,"pnt":30,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=21 @obj_resists zap.c:1469
+rng rn2(100)=63 @obj_resists zap.c:1469
+rng rn2(100)=34 @obj_resists zap.c:1469
+rng rn2(100)=65 @obj_resists zap.c:1469
+rng rn2(100)=93 @obj_resists zap.c:1469
+rng rn2(100)=16 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=6 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(2)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+mon 52 x=9 y=5 mtrack=[[8,6],[7,5],[8,6],[7,5]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=3 @dog_goal dogmove.c:575
+rng rn2(100)=45 @obj_resists zap.c:1469
+rng rn2(100)=35 @obj_resists zap.c:1469
+rng rn2(100)=54 @obj_resists zap.c:1469
+rng rn2(100)=77 @obj_resists zap.c:1469
+rng rn2(100)=92 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+mon 51 x=9 y=6 mtrack=[[10,5],[10,6],[11,6],[10,7]]
+ret dog_move 1
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=5 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=12
+hero moves=32 umovement=12 track={"cnt":31,"pnt":31,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 52 movement=12
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(100)=19 @obj_resists zap.c:1469
+rng rn2(100)=83 @obj_resists zap.c:1469
+rng rn2(100)=65 @obj_resists zap.c:1469
+rng rn2(100)=14 @obj_resists zap.c:1469
+rng rn2(100)=4 @obj_resists zap.c:1469
+rng rn2(100)=21 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+mon 52 x=10 mtrack=[[9,5],[8,6],[7,5],[8,6]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=5 @obj_resists zap.c:1469
+rng rn2(100)=51 @obj_resists zap.c:1469
+rng rn2(100)=99 @obj_resists zap.c:1469
+rng rn2(100)=36 @obj_resists zap.c:1469
+rng rn2(100)=16 @obj_resists zap.c:1469
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=4 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+rng rn2(12)=3 @dog_move_real dogmove.c:1257
+mon 51 y=5 mtrack=[[9,6],[10,5],[10,6],[11,6]]
+ret dog_move 1
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+mon 52 movement=0
+call dog_move 52 after=0
+rng rn2(4)=2 @dog_goal dogmove.c:575
+rng rn2(100)=28 @obj_resists zap.c:1469
+rng rn2(100)=4 @obj_resists zap.c:1469
+rng rn2(100)=87 @obj_resists zap.c:1469
+rng rn2(100)=84 @obj_resists zap.c:1469
+rng rn2(100)=72 @obj_resists zap.c:1469
+rng rn2(100)=6 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+rng rn2(12)=9 @dog_move_real dogmove.c:1257
+rng rn2(12)=10 @dog_move_real dogmove.c:1257
+mon 52 x=9 y=6 mtrack=[[10,5],[9,5],[8,6],[7,5]]
+ret dog_move 1
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=54 @moveloop_core allmain.c:360
+mon 52 movement=12
+mon 51 movement=12
+hero moves=33 umovement=12 track={"cnt":32,"pnt":32,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+mon 52 movement=0
+hero umovement=0
+call dog_move 52 after=0
+rng rn2(4)=1 @dog_goal dogmove.c:575
+rng rn2(100)=88 @obj_resists zap.c:1469
+rng rn2(100)=81 @obj_resists zap.c:1469
+rng rn2(100)=67 @obj_resists zap.c:1469
+rng rn2(100)=40 @obj_resists zap.c:1469
+rng rn2(100)=8 @obj_resists zap.c:1469
+rng rn2(100)=29 @obj_resists zap.c:1469
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+rng rn2(12)=1 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+rng rn2(12)=0 @dog_move_real dogmove.c:1257
+rng rn2(12)=2 @dog_move_real dogmove.c:1257
+mon 52 x=10 mtrack=[[9,6],[10,5],[9,5],[8,6]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+mon 51 movement=0
+call dog_move 51 after=0
+rng rn2(100)=13 @obj_resists zap.c:1469
+rng rn2(100)=30 @obj_resists zap.c:1469
+rng rn2(100)=23 @obj_resists zap.c:1469
+rng rn2(100)=9 @obj_resists zap.c:1469
+rng rn2(100)=8 @obj_resists zap.c:1469
+rng rn2(1)=0 @dog_move_real dogmove.c:1255
+rng rn2(2)=1 @dog_move_real dogmove.c:1255
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=8 @dog_move_real dogmove.c:1257
+rng rn2(12)=5 @dog_move_real dogmove.c:1257
+rng rn2(12)=7 @dog_move_real dogmove.c:1257
+mon 51 x=8 y=4 mtrack=[[9,5],[9,6],[10,5],[10,6]]
+ret dog_move 1
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=78 @moveloop_core allmain.c:360
+mon 52 movement=24
+mon 51 movement=24
+hero moves=34 umovement=12 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
