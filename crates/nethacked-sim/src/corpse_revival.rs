@@ -13,19 +13,12 @@ use nethacked_data::mondata;
 use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy, DamageType};
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::ItemKindId;
-use nethacked_types::{Coord, COLNO, ROWNO};
+use nethacked_types::{Coord, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
 
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
-
-/// C `CORPSTAT_GENDER` (obj.h): the bits of a corpse's `spe` for its sex.
-const CORPSTAT_GENDER: i8 = 3;
-/// C `CORPSTAT_FEMALE`.
-const CORPSTAT_FEMALE: i8 = 1;
-/// C `CORPSTAT_MALE`.
-const CORPSTAT_MALE: i8 = 2;
 
 /// What every creature that returns from the dead is made with.
 const REVIVED: MmFlags =

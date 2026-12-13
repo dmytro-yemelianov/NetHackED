@@ -363,8 +363,12 @@ impl Outfit<'_> {
     // C: makemon.c m_initweap, S_TROLL
     fn troll_weapons(&mut self) {
         if self.rn2(2) == 0 {
-            let poles = [K::RANSEUR, K::PARTISAN, K::GLAIVE, K::SPETUM];
-            let pole = poles[self.rn2(4) as usize];
+            let pole = match self.rn2(4) {
+                0 => K::RANSEUR,
+                1 => K::PARTISAN,
+                2 => K::GLAIVE,
+                _ => K::SPETUM,
+            };
             self.get(pole);
         }
     }
