@@ -34,6 +34,7 @@ fn hero(role: RoleId) -> SimulationWorld {
     for id in gone {
         w.arena.destroy_item(id);
     }
+    w.lastinvnr = 3; // a kit of four
     w.level.set_tile(HERE, Tile::Room);
     w.level.set_tile(EAST, Tile::Room);
     w.arena.actors[pid].coord = HERE;

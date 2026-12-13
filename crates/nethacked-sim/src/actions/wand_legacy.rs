@@ -17,11 +17,8 @@ use nethacked_core::{
     engraving::Engraving,
     QuestProgress, QuestState,
 };
+use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_data::WandDir;
-use nethacked_data::{
-    ruleset::{MonsterDef, Ruleset},
-    ItemKindId, RaceId, RoleId,
-};
 use nethacked_dungeon::DungeonLevel;
 use nethacked_types::{BranchId, ConductTracker, Coord, Direction, GenocideRegistry, Locale, Tile};
 use rand_chacha::ChaCha8Rng;
@@ -67,19 +64,6 @@ impl ObjectFacts for LegacyObjects<'_> {
             buc: item.buc,
             enchantment: item.enchantment,
         })
-    }
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> bool {
-        self.items.iter().any(|(_, item)| {
-            item.location == ItemLocation::Floor(coord)
-                && ruleset
-                    .item(&item.name)
-                    .is_some_and(|def| def.id == Some(kind))
-        })
-    }
-    fn has_amulet(&self, actor: ActorId) -> bool {
-        self.carried(actor)
-            .into_iter()
-            .any(|id| self.items.get(id).is_some_and(super::items::is_real_amulet))
     }
 }
 impl Objects for LegacyObjects<'_> {
@@ -214,15 +198,6 @@ impl Actors for LegacyActors<'_> {
             })
             .collect()
     }
-    fn spawn_initialized(&mut self, actor: ActorRecord) -> ActorId {
-        nethacked_arena::spawn_newest(self.actors, actor)
-    }
-    fn force_hostile_malign(&mut self, id: ActorId, malign: i32) {
-        if let Some(actor) = self.actors.get_mut(id) {
-            actor.is_peaceful = false;
-            actor.malign = malign;
-        }
-    }
     fn gain_level(&mut self, id: ActorId, hp: u32, level: u32) {
         if let Some(actor) = self.actors.get_mut(id) {
             actor.max_hp = actor.max_hp.saturating_add(hp);
@@ -306,9 +281,7 @@ impl Clock for LegacyClock<'_> {
 struct LegacyHero<'a> {
     polymorphed: bool,
     preflight: ZapPreflight,
-    role_id: Option<RoleId>,
     role_name: &'a str,
-    race: RaceId,
     alignment: &'a mut i32,
     conducts: &'a mut ConductTracker,
     quest: &'a mut QuestState,
@@ -320,14 +293,8 @@ struct LegacyHero<'a> {
     max_power: &'a mut u32,
 }
 impl HeroFacts for LegacyHero<'_> {
-    fn role_id(&self) -> Option<RoleId> {
-        self.role_id
-    }
     fn role_name(&self) -> &str {
         self.role_name
-    }
-    fn race(&self) -> RaceId {
-        self.race
     }
     fn alignment_record(&self) -> i32 {
         *self.alignment
@@ -535,9 +502,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     timers: &mut ObjectTimerQueue,
     preflight: ZapPreflight,
     hero_polymorphed: bool,
-    role_id: Option<RoleId>,
     role_name: &str,
-    hero_race: RaceId,
     alignment: &mut i32,
     conducts: &mut ConductTracker,
     quest: &mut QuestState,
@@ -570,9 +535,7 @@ pub(crate) fn zap_working<'a, G: Geography>(
     let mut hero = LegacyHero {
         polymorphed: hero_polymorphed,
         preflight,
-        role_id,
         role_name,
-        race: hero_race,
         alignment,
         conducts,
         quest,
@@ -796,9 +759,7 @@ fn zap_world(
         &mut world.object_timers,
         preflight,
         world.hero.polymorph.is_some(),
-        world.role_id,
         &world.role_name,
-        world.hero_race,
         &mut world.alignment_record,
         &mut world.conducts,
         &mut world.quest_state,
@@ -887,6 +848,10 @@ pub(super) fn zap(
             world.zap_wishing(wand, &mut events);
             return events;
         }
+        if shown.contains(&Disclosure::CreateMonster) {
+            world.zap_create_monster(wand, &mut events);
+            return events;
+        }
         world.zap_discloses(wand, &shown);
         turn_to_dust(world, wand, &mut events);
     }
@@ -904,124 +869,6 @@ pub(super) fn turn_to_dust(world: &mut SimulationWorld, wand: ItemId, events: &m
         events.push(GameEvent::LogMessage {
             text: "The wand cannot be retired: its accounting is inconsistent.".into(),
         });
-    }
-}
-
-pub(crate) fn spawn_random_at(
-    world: &mut SimulationWorld,
-    coord: Coord,
-    branch: BranchId,
-    depth: usize,
-) -> Option<ActorId> {
-    let session = Session {
-        ruleset: &world.ruleset,
-        locale: world.locale,
-        branch,
-        depth,
-        level_difficulty: world.level_difficulty(branch, depth),
-        hero_blind: world.blind(),
-        unspotted: &[],
-    };
-    let objects = CreationObjects(&world.arena.items);
-    let mut actors = LegacyActors {
-        actors: &mut world.arena.actors,
-        genocide: &world.genocide_registry,
-    };
-    let geography = CreationGeography(&world.level);
-    let clock = CreationClock(&world.scheduler);
-    let hero = CreationHero {
-        role_id: world.role_id,
-        role_name: &world.role_name,
-        race: world.hero_race,
-        alignment: world.alignment_record,
-    };
-    wand::creation::spawn_at(
-        coord,
-        world.player_id,
-        &objects,
-        &mut actors,
-        &geography,
-        &hero,
-        &clock,
-        &mut world.rng,
-        &session,
-    )
-}
-
-struct CreationObjects<'a>(&'a ItemStorage);
-impl ObjectFacts for CreationObjects<'_> {
-    fn carried(&self, actor: ActorId) -> Vec<ItemId> {
-        let mut ids: Vec<ItemId> = self
-            .0
-            .iter()
-            .filter_map(|(id, item)| {
-                (item.location == ItemLocation::CarriedBy(actor)).then_some(id)
-            })
-            .collect();
-        nethacked_arena::sort_invent(self.0, &mut ids);
-        ids
-    }
-    fn object(&self, id: ItemId) -> Option<SelectedObject> {
-        self.0.get(id).map(|item| SelectedObject {
-            class: item.class,
-            name: item.name.clone(),
-            definition: item.definition.clone(),
-            buc: item.buc,
-            enchantment: item.enchantment,
-        })
-    }
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> bool {
-        self.0.iter().any(|(_, item)| {
-            item.location == ItemLocation::Floor(coord)
-                && ruleset
-                    .item(&item.name)
-                    .is_some_and(|def| def.id == Some(kind))
-        })
-    }
-    fn has_amulet(&self, actor: ActorId) -> bool {
-        self.carried(actor)
-            .into_iter()
-            .any(|id| self.0.get(id).is_some_and(super::items::is_real_amulet))
-    }
-}
-
-struct CreationGeography<'a>(&'a DungeonLevel);
-impl GeographyFacts for CreationGeography<'_> {
-    fn tile(&self, coord: Coord) -> Tile {
-        self.0.get_tile(coord).clone()
-    }
-    fn trajectory(&self, origin: Coord, dir: Direction, energy: u32) -> Vec<Coord> {
-        nethacked_dungeon::trace_beam_path(self.0, origin, dir, energy)
-    }
-    fn engraving(&self, coord: Coord) -> Option<Engraving> {
-        self.0.get_engraving(coord).cloned()
-    }
-}
-
-struct CreationClock<'a>(&'a SchedulerState);
-impl WorldClock for CreationClock<'_> {
-    fn turn(&self) -> u64 {
-        self.0.turn
-    }
-}
-struct CreationHero<'a> {
-    role_id: Option<RoleId>,
-    role_name: &'a str,
-    race: RaceId,
-    alignment: i32,
-}
-impl HeroFacts for CreationHero<'_> {
-    fn role_id(&self) -> Option<RoleId> {
-        self.role_id
-    }
-    fn role_name(&self) -> &str {
-        self.role_name
-    }
-    fn race(&self) -> RaceId {
-        self.race
-    }
-    fn alignment_record(&self) -> i32 {
-        self.alignment
     }
 }
 

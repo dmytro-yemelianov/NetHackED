@@ -7,7 +7,7 @@ use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId, WornMask};
 use nethacked_dungeon::{generate_dungeon_level, DungeonLevel};
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Buc, Coord, ItemClass};
+use nethacked_types::{Buc, Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
 pub const DEFAULT_PLAYER_CON: i32 = 10;
@@ -407,7 +407,6 @@ impl SimulationWorld {
         nethacked_data::containers::ContainerContext,
         nethacked_data::generation::MonsterGenContext,
     ) {
-        use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
         let hero_level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
         let difficulty = self.level_difficulty(branch, depth);
         (
@@ -417,17 +416,7 @@ impl SimulationWorld {
                 moves: self.scheduler.turn,
                 in_mklev,
             },
-            MonsterGenContext {
-                hero_level: hero_level.min(i32::MAX as u32) as i32,
-                level_difficulty: difficulty,
-                in_hell: branch == BranchId::Gehennom,
-                align: if branch == BranchId::GnomishMines {
-                    DungeonAlign::Lawful
-                } else {
-                    DungeonAlign::None
-                },
-                temperature: 0,
-            },
+            crate::makemon::gen_context(branch, difficulty, hero_level),
         )
     }
 
@@ -484,11 +473,6 @@ impl SimulationWorld {
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
 
-        // Shopkeeper and goods in a shop, a goblin in a normal room
-        let unpaid_items = crate::makemon::first_level::fill_first_level(
-            &ruleset, &level, &mut arena, &mut rng, &config, init_align,
-        );
-
         spawn_starting_floor_items(&ruleset, &level, &mut arena);
 
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
@@ -504,7 +488,7 @@ impl SimulationWorld {
             worn: Default::default(),
             scheduler: SchedulerState::new(12, 0),
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
-            unpaid_items,
+            unpaid_items: Vec::new(),
             billing: BillingState::default(),
             player_gold: 0,
             player_nutrition,
@@ -564,6 +548,7 @@ impl SimulationWorld {
             replay: Default::default(),
         };
         sim.init_objects(); // C runs it before mklev(); M6 moves this call (o_init.rs)
+        sim.fill_first_level();
         sim.u_init_inventory();
         sim.skill_init();
         sim.u_init();

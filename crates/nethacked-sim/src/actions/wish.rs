@@ -3,8 +3,6 @@
 //! middle of the command; here the question waits in
 //! [`PendingQuestion::Wish`], and the answer goes on from there.
 
-use std::sync::Arc;
-
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::Reply;
@@ -14,6 +12,7 @@ use nethacked_types::{Buc, Direction, Tile};
 
 use super::{wand::Selection, wand_legacy};
 use crate::events::GameEvent;
+use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, WishGiver, WishQuestion};
 use crate::wish::{mungspaces, Wished};
 use crate::world::{say, SimulationWorld};
@@ -191,7 +190,12 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let locale = self.locale;
-        let Some(djinni) = self.makemon_by_hero(M::DJINNI) else {
+        let (here, species) = (self.hero_coord(), self.species_index(M::DJINNI));
+        let djinni = species.and_then(|m| {
+            // makemon's own message is withheld in favor of the one below
+            self.makemon(Some(m), Some(here), MmFlags::NOMSG, events)
+        });
+        let Some(djinni) = djinni else {
             say(events, Messages::bottle_is_empty(locale));
             return;
         };
@@ -212,7 +216,7 @@ impl SimulationWorld {
         match chance {
             0 => {
                 // C mongrantswish: he goes first, for the wish may be fatal
-                self.arena.destroy_actor(djinni);
+                self.mongone(djinni, events);
                 self.makewish(giver, events);
             }
             // not modelled: tamedog (M7), so the grateful one is peaceful
@@ -221,7 +225,7 @@ impl SimulationWorld {
                 if seen {
                     say(events, Messages::djinni_vanishes(locale));
                 }
-                self.arena.destroy_actor(djinni);
+                self.mongone(djinni, events);
             }
             _ => self.set_djinni_peace(djinni, false),
         }
@@ -229,13 +233,7 @@ impl SimulationWorld {
 
     /// C `mtmp->mpeaceful = peaceful; set_malign(mtmp)`.
     fn set_djinni_peace(&mut self, djinni: ActorId, peaceful: bool) {
-        let rules = Arc::clone(&self.ruleset);
-        let Some(def) = rules.monster_by_id(M::DJINNI) else {
-            return;
-        };
-        let mut rec = self.arena.actors[djinni].clone();
-        rec.is_peaceful = peaceful;
-        self.set_monster_malign(&mut rec, def);
-        self.arena.actors[djinni] = rec;
+        self.arena.actors[djinni].is_peaceful = peaceful;
+        self.set_malign(djinni);
     }
 }

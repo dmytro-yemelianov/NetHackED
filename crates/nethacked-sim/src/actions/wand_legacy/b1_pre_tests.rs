@@ -4,6 +4,7 @@
 use super::*;
 use crate::{billing::WholeDisposal, progress::A_STR};
 use nethacked_data::CharacterConfig;
+use nethacked_data::ItemKindId;
 use nethacked_types::{Buc, Locale, PolymorphForm};
 use rand::{Rng, SeedableRng};
 

@@ -82,6 +82,7 @@ fn the_potions_of_the_trace_look_at_their_blessing() {
     let objects = carry(&mut w, K::POT_OBJECT_DETECTION, 1, Buc::Blessed, false);
     let levitation = carry(&mut w, K::POT_LEVITATION, 1, Buc::Cursed, false);
     w.attach_tape(oracle::draws(&t));
+    let kit = w.disco(ItemClass::Potion).len(); // the oil, if she had a lamp
     let c = script(&t, "qqqqs\\");
     assert_eq!(quaff(&mut w, monsters), c[0].said);
     assert_eq!(quaff(&mut w, monsters), c[1].said);
@@ -99,7 +100,7 @@ fn the_potions_of_the_trace_look_at_their_blessing() {
     assert!(w.oc_name_known(K::POT_LEVITATION)); // the detection showed it
     assert!(!w.oc_name_known(K::POT_MONSTER_DETECTION));
     let found = [K::POT_OBJECT_DETECTION, K::POT_LEVITATION];
-    assert_eq!(w.disco(ItemClass::Potion), found.map(K::obj_index));
+    assert_eq!(w.disco(ItemClass::Potion)[kit..], found.map(K::obj_index));
     assert_eq!(w.arena.actors[w.player_id].hp.to_string(), t.end["hp"]);
     assert_eq!(w.scheduler.turn.to_string(), t.end["moves"]);
 }
@@ -172,6 +173,7 @@ fn rise(set: impl Fn(&mut SimulationWorld), draw: u64) -> (SimulationWorld, Vec<
     w.arena.actors[w.player_id].hp = 16;
     w.arena.actors[w.player_id].max_hp = 16;
     set(&mut w);
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(1); // she regains no hit point
     w.attach_raw(vec![draw]);
     let (said, known) = drink(&mut w, K::POT_LEVITATION, Buc::Cursed);
     (w, said, known)

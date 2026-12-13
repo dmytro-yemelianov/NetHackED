@@ -635,32 +635,6 @@ impl Ruleset {
         Ok(actor)
     }
 
-    /// Detached ordinary revival initialization. Consume C's nonwrapping
-    /// next_ident draw before HP, even though arena keys are a different owner.
-    /// Saved-traits callers pass no forced sex and restore their payload later.
-    pub fn create_revival_record_from_def(
-        &self,
-        def: &MonsterDef,
-        coord: Coord,
-        context: MonsterSpawnContext,
-        level_context: (u32, u32),
-        forced_sex: Option<ActorSex>,
-        rng: &mut impl Rng,
-    ) -> ActorRecord {
-        let _identity_draw = rng.random_range(0..2u32);
-        let mut adjusted = def.clone();
-        adjusted.level =
-            crate::monsters::ordinary_adjusted_level(def.level, level_context.0, level_context.1);
-        let hp = compute_monster_hp(&adjusted, context, rng);
-        let mut actor = def.create_record_with_hp(coord, hp, hp, adjusted.level);
-        actor.sex = Some(
-            def.fixed_sex()
-                .or(forced_sex)
-                .unwrap_or_else(|| def.sample_sex(rng)),
-        );
-        actor
-    }
-
     /// Spawn an ActorRecord by its canonical species ID.
     pub fn create_monster_record_by_id(
         &self,

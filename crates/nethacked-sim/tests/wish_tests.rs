@@ -776,6 +776,7 @@ fn the_wish_action_zaps_the_wand_and_answers() {
 /// The hero who rubbed a magic lamp until the djinni came.
 fn rubbed(buc: Buc, seed: u64) -> (SimulationWorld, ItemId, Vec<String>) {
     let (mut w, lamp) = with(K::MAGIC_LAMP, buc, 1);
+    w.moveloop.debug_mongen = false; // the trace's hero lets no djinni come
     w.rng = ChaCha8Rng::seed_from_u64(seed);
     loop {
         let rub = ActionAst::Rub(index(&w, lamp));

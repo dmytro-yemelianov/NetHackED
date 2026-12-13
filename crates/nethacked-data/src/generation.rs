@@ -1,18 +1,22 @@
-//! Random monster selection, ported from C `makemon.c` `rndmonst_adj()`
-//! (lines 1659-1733) over the ruleset's data, so pack-added species with a
-//! `frequency` take part like C ones.
+//! Which monster may come (C `makemon.c` `rndmonst_adj`, `mkclass_aligned`),
+//! over the ruleset's data, so pack-added species with a `frequency` take part
+//! like C ones. The simulation draws among them.
 //!
-//! Not modelled yet: the quest's `qt_montype()` (1673), the rogue level's
-//! uppercase-only rule (1679) and the elemental planes' `wrong_elem_type()`.
+//! Not modelled: the quest's `qt_montype()` (makemon.c:1673, M7) and the rogue
+//! level's uppercase-only rule (1679, M6).
 //!
 //! Corpse species live in `corpses`; the objects themselves are made by the sim's `mkobj`.
 
 use crate::items::{ItemKindId, BOXIPROBS, HELLPROBS, ITEM_CATALOG, MKOBJPROBS, ROGUEPROBS};
+use crate::mondata;
 use crate::monsters::MonsterSpeciesId;
 use crate::ruleset::{MonsterDef, Ruleset};
-use nethacked_types::ItemClass;
+use nethacked_types::{EndgamePlane, ItemClass, MResist};
 #[allow(unused_imports)]
 use rand::Rng;
+
+/// C `SPECIAL_PM`: from here on no species comes by chance.
+const SPECIAL_PM: MonsterSpeciesId = MonsterSpeciesId::LONG_WORM_TAIL;
 
 /// C `ALIGNWEIGHT` (global.h:411).
 const ALIGNWEIGHT: i32 = 4;
@@ -63,8 +67,8 @@ fn align_shift(def: &MonsterDef, align: DungeonAlign) -> i32 {
 /// C `temperature_shift()` (makemon.c:1641-1648).
 fn temperature_shift(def: &MonsterDef, temperature: i32) -> i32 {
     let resists = match temperature.signum() {
-        1 => def.intrinsics.fire_resistance,
-        -1 => def.intrinsics.cold_resistance,
+        1 => def.resists.intersects(MResist::FIRE),
+        -1 => def.resists.intersects(MResist::COLD),
         _ => false,
     };
     if resists {
@@ -86,76 +90,129 @@ fn uncommon(def: &MonsterDef, in_hell: bool, gone: bool) -> bool {
     }
 }
 
-/// C `rndmonst_adj(minadj, maxadj)`: weighted reservoir sampling over every
-/// species from `LOW_PM` up to `SPECIAL_PM` (the long worm tail; player and
-/// quest monsters after it are never random), plus pack-added species.
-/// `gone` reports genocided/extinct species; `rn2(n)` must return `0..n`.
-pub fn rndmonst_adj<'a>(
-    ruleset: &'a Ruleset,
-    ctx: &MonsterGenContext,
-    minadj: i32,
-    maxadj: i32,
-    gone: impl Fn(&MonsterDef) -> bool,
-    mut rn2: impl FnMut(u32) -> u32,
-) -> Option<&'a MonsterDef> {
-    try_rndmonst_adj(ruleset, ctx, minadj, maxadj, gone, |n| {
-        Ok::<_, std::convert::Infallible>(rn2(n))
-    })
-    .unwrap()
+/// C `is_home_elemental(ptr)`: an elemental on the plane it comes from.
+// C: makemon.c is_home_elemental
+pub fn is_home_elemental(def: &MonsterDef, plane: Option<EndgamePlane>) -> bool {
+    let home = match def.id {
+        Some(MonsterSpeciesId::AIR_ELEMENTAL) => EndgamePlane::Air,
+        Some(MonsterSpeciesId::FIRE_ELEMENTAL) => EndgamePlane::Fire,
+        Some(MonsterSpeciesId::EARTH_ELEMENTAL) => EndgamePlane::Earth,
+        Some(MonsterSpeciesId::WATER_ELEMENTAL) => EndgamePlane::Water,
+        _ => return false,
+    };
+    plane == Some(home)
 }
 
-/// Fallible reservoir sampling. Refusal stops at the requested bounded draw.
-pub fn try_rndmonst_adj<'a, E>(
-    ruleset: &'a Ruleset,
+/// C `wrong_elem_type(ptr)`: whether the species cannot live on this plane.
+// C: makemon.c wrong_elem_type
+pub fn wrong_elem_type(def: &MonsterDef, plane: Option<EndgamePlane>) -> bool {
+    if def.glyph == 'E' {
+        return !is_home_elemental(def, plane);
+    }
+    match plane {
+        // just monsters that can swim
+        Some(EndgamePlane::Water) => !mondata::is_swimmer(def),
+        Some(EndgamePlane::Fire) => !def.resists.intersects(MResist::FIRE),
+        Some(EndgamePlane::Air) => {
+            let flies = mondata::is_flyer(def) && def.glyph != 't';
+            let wafts = mondata::is_floater(def) || mondata::amorphous(def);
+            !(flies || wafts || mondata::noncorporeal(def) || mondata::is_whirly(def))
+        }
+        // no restrictions on the Plane of Earth
+        _ => false,
+    }
+}
+
+/// The species C `rndmonst_adj(minadj, maxadj)` chooses among, each with its
+/// index in `ruleset.monsters` and its weight, in C's order: from `LOW_PM` up
+/// to `SPECIAL_PM` (the long worm tail; player and quest monsters after it
+/// are never random), then a pack's own. `gone` reports those that are
+/// genocided or extinct, or cannot live here.
+// C: makemon.c rndmonst_adj
+pub fn rndmonst_candidates(
+    ruleset: &Ruleset,
     ctx: &MonsterGenContext,
     minadj: i32,
     maxadj: i32,
-    gone: impl Fn(&MonsterDef) -> bool,
-    mut rn2: impl FnMut(u32) -> Result<u32, E>,
-) -> Result<Option<&'a MonsterDef>, E> {
+    gone: impl Fn(usize, &MonsterDef) -> bool,
+) -> Vec<(usize, u32)> {
     let zlevel = ctx.level_difficulty;
     // monst.h:259-260 monmin_difficulty / monmax_difficulty
     let minmlev = zlevel / 6 + minadj;
     let maxmlev = (zlevel + ctx.hero_level) / 2 + maxadj;
-    let special = MonsterSpeciesId::LONG_WORM_TAIL;
-
-    let mut total: i32 = 0;
-    let mut selected: Option<&MonsterDef> = None;
-    for def in &ruleset.monsters {
-        if def.id.is_some_and(|id| id >= special) {
-            continue;
-        }
+    let mut out = Vec::new();
+    for (m, def) in ruleset.monsters.iter().enumerate() {
         let difficulty = def.difficulty as i32;
-        if difficulty < minmlev || difficulty > maxmlev {
-            continue;
-        }
-        if uncommon(def, ctx.in_hell, gone(def)) {
-            continue;
-        }
-        if ctx.in_hell && has(def, "nohell") {
+        if def.id.is_some_and(|id| id >= SPECIAL_PM)
+            || difficulty < minmlev
+            || difficulty > maxmlev
+            || uncommon(def, ctx.in_hell, gone(m, def))
+            || (ctx.in_hell && has(def, "nohell"))
+        {
             continue;
         }
         let weight = def.frequency as i32
             + align_shift(def, ctx.align)
             + temperature_shift(def, ctx.temperature);
-        if weight > 0 {
-            total += weight;
-            if (rn2(total as u32)? as i32) < weight {
-                selected = Some(def);
-            }
+        // C: impossible() and a weight of 0 outside of 0 to 127
+        if (1..=127).contains(&weight) {
+            out.push((m, weight as u32));
+        }
+    }
+    out
+}
+
+/// C's weighted reservoir sampling: each candidate takes the place of the
+/// one before it with the chance its weight has among all weights so far.
+/// A refused draw ends it.
+// C: makemon.c rndmonst_adj
+pub fn reservoir<E>(
+    candidates: &[(usize, u32)],
+    mut rn2: impl FnMut(u32) -> Result<u32, E>,
+) -> Result<Option<usize>, E> {
+    let (mut total, mut selected) = (0, None);
+    for &(m, weight) in candidates {
+        total += weight;
+        if rn2(total)? < weight {
+            selected = Some(m);
         }
     }
     Ok(selected)
 }
 
-/// C `rndmonst()`: `rndmonst_adj(0, 0)`.
-pub fn rndmonst<'a>(
-    ruleset: &'a Ruleset,
-    ctx: &MonsterGenContext,
-    gone: impl Fn(&MonsterDef) -> bool,
-    rn2: impl FnMut(u32) -> u32,
-) -> Option<&'a MonsterDef> {
-    rndmonst_adj(ruleset, ctx, 0, 0, gone, rn2)
+/// The species of `class` from the weakest to the strongest (C
+/// `mongen_order[]`), then a pack's own. Those of equal difficulty keep C's
+/// index order: C's `qsort` leaves them as the C library pleases.
+// C: makemon.c init_mongen_order, cmp_init_mongen_order
+pub fn mongen_order(ruleset: &Ruleset, class: char) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..ruleset.monsters.len()).collect();
+    order.retain(|&m| {
+        let def = &ruleset.monsters[m];
+        def.glyph == class && def.id.is_none_or(|id| id < SPECIAL_PM)
+    });
+    order.sort_by_key(|&m| ruleset.monsters[m].difficulty);
+    order
+}
+
+/// C `mclass_maxf[class]`: the greatest frequency in the class; 0 when none
+/// of it is ever made at random.
+// C: makemon.c init_mongen_order
+pub fn mclass_maxf(ruleset: &Ruleset, class: char) -> u32 {
+    let of_class = ruleset.monsters.iter().filter(|d| d.glyph == class);
+    of_class.map(|d| d.frequency).max().unwrap_or(0)
+}
+
+/// C `mk_gen_ok(mndx, mvflagsmask, genomask)` but for the genocided and the
+/// extinct: whether `mkclass` may give the species, which has none of the
+/// generation flags `genomask`.
+// C: makemon.c mk_gen_ok
+pub fn mk_gen_ok<'a>(
+    def: &MonsterDef,
+    genomask: impl IntoIterator<Item = Option<&'a str>>,
+) -> bool {
+    !genomask.into_iter().flatten().any(|flag| has(def, flag))
+        && !mondata::is_placeholder(def)
+        && def.id != Some(MonsterSpeciesId::MAIL_DAEMON)
 }
 
 /// Which C class table `mkobj(RANDOM_CLASS)` rolls (mkobj.c:275-278).
@@ -303,99 +360,4 @@ impl Ruleset {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn ctx(depth: i32, ulevel: i32) -> MonsterGenContext {
-        MonsterGenContext {
-            level_difficulty: depth,
-            hero_level: ulevel,
-            in_hell: false,
-            align: DungeonAlign::None,
-            temperature: 0,
-        }
-    }
-
-    #[test]
-    fn picks_stay_in_the_c_difficulty_window_and_skip_uncommon() {
-        let rs = Ruleset::vanilla();
-        let mut seed = 0x2545_f491_u32;
-        let mut rn2 = move |n: u32| {
-            seed ^= seed << 13;
-            seed ^= seed >> 17;
-            seed ^= seed << 5;
-            seed % n
-        };
-        for (depth, ulevel) in [(1, 1), (5, 3), (12, 10), (30, 20)] {
-            let c = ctx(depth, ulevel);
-            for _ in 0..200 {
-                let m = rndmonst(&rs, &c, |_| false, &mut rn2).expect("a species");
-                let d = m.difficulty as i32;
-                assert!(
-                    d >= depth / 6 && d <= (depth + ulevel) / 2,
-                    "{} d{d}",
-                    m.name
-                );
-                assert!(
-                    !has(m, "nogen") && !has(m, "uniq") && !has(m, "hell"),
-                    "{}",
-                    m.name
-                );
-                assert!(m.id.unwrap() < MonsterSpeciesId::LONG_WORM_TAIL);
-            }
-        }
-    }
-
-    #[test]
-    fn genocided_species_are_never_picked() {
-        let rs = Ruleset::vanilla();
-        let mut i = 0u32;
-        let rn2 = move |n: u32| {
-            i = i.wrapping_add(7919);
-            i % n
-        };
-        let c = ctx(1, 1);
-        let mut rn2 = rn2;
-        for _ in 0..200 {
-            let m = rndmonst(&rs, &c, |d| d.glyph == 'r', &mut rn2).unwrap();
-            assert_ne!(m.glyph, 'r');
-        }
-    }
-
-    #[test]
-    fn mkobj_follows_the_c_weights() {
-        let mut n = 0u32;
-        let mut rn2 = move |m: u32| {
-            n = n.wrapping_mul(1_103_515_245).wrapping_add(12_345);
-            (n >> 8) % m
-        };
-        let mut counts = std::collections::HashMap::new();
-        for _ in 0..20_000 {
-            let id = mkobj_kind(None, ObjectTable::Dungeon, &mut rn2).unwrap();
-            let a = &ITEM_CATALOG[id.index()];
-            assert!(!a.artifact && a.prob > 0, "{}", a.name);
-            *counts.entry(a.class).or_insert(0u32) += 1;
-        }
-        // mkobjprobs: food 20%, amulets 1%.
-        let food = counts[&ItemClass::Food] as f64 / 20_000.0;
-        let amulet = counts[&ItemClass::Amulet] as f64 / 20_000.0;
-        assert!((0.18..0.22).contains(&food), "food {food}");
-        assert!((0.005..0.015).contains(&amulet), "amulet {amulet}");
-        // A zero-probability kind (the Amulet of Yendor) never comes out.
-        for _ in 0..5_000 {
-            let id = mkobj_kind(Some(ItemClass::Amulet), ObjectTable::Dungeon, &mut rn2).unwrap();
-            assert_ne!(id, ItemKindId::AMULET_OF_YENDOR);
-        }
-    }
-
-    #[test]
-    fn align_shift_matches_c_formula() {
-        let rs = Ruleset::vanilla();
-        let lawful = rs.monster_by_id(MonsterSpeciesId::ALIGNED_CLERIC).unwrap();
-        // aligned cleric: maligntyp 0 -> lawful (0+20)/8 = 2, neutral 20/4 = 5, chaotic 20/8 = 2
-        assert_eq!(align_shift(lawful, DungeonAlign::Lawful), 2);
-        assert_eq!(align_shift(lawful, DungeonAlign::Neutral), 5);
-        assert_eq!(align_shift(lawful, DungeonAlign::Chaotic), 2);
-        assert_eq!(align_shift(lawful, DungeonAlign::None), 0);
-    }
-}
+mod tests;

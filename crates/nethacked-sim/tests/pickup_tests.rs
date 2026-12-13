@@ -42,9 +42,11 @@ fn pickup_partial_replays() {
     oracle::hero_from_header(&mut w, &t);
     // 281 is what a pack of 110 leaves room for: the kit (90) and, in the
     // recorded game, a second ration or a lamp (20 each)
-    floor(&mut w, K::FOOD_RATION, 1, HERE);
-    act(&mut w, ActionAst::PickUp);
-    w.scheduler.turn = 1;
+    if w.hero_carried_weight() == 90 {
+        floor(&mut w, K::FOOD_RATION, 1, HERE);
+        act(&mut w, ActionAst::PickUp);
+        w.scheduler.turn = 1;
+    }
     assert_eq!(w.hero_carried_weight(), 110);
     let pile = floor(&mut w, K::DAGGER, 300, HERE);
     let answered = t
@@ -313,7 +315,8 @@ fn a_container_gives_what_she_can_carry() {
     // in a bag of holding it weighed half
     let mut w = hero();
     let bag = carry(&mut w, K::BAG_OF_HOLDING, 1);
-    let (max, quan) = (3 * w.hero_weight_capacity(), 290);
+    let max = 3 * w.hero_weight_capacity();
+    let quan = max / 10 + 10; // more than she can, and they all fit in half
     let inside = floor(&mut w, K::DAGGER, quan, HERE);
     w.arena.items[inside].location = ItemLocation::InContainer(bag);
     let some = format!("You can only carry some of the {quan} daggers in the bag.");

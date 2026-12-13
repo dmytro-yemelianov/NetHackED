@@ -120,6 +120,7 @@ fn rubbing_tells_nothing() {
 fn a_container_is_named_by_its_look() {
     // C in_container: doname, the(xname); out_container: prinv
     let mut w = hero();
+    let letter = char::from(b'a' + w.lastinvnr as u8 + 1);
     let bag = carry(&mut w, K::BAG_OF_HOLDING, Buc::Uncursed);
     let ring = carry(&mut w, K::RIN_CONFLICT, Buc::Uncursed);
     let stone = look(&w, K::RIN_CONFLICT);
@@ -140,8 +141,8 @@ fn a_container_is_named_by_its_look() {
             item_index: 0,
         },
     );
-    // the first letter after the kit's four (C assigninvlet)
-    assert_eq!(take, [format!("e - {name}.")]);
+    // the first letter after the kit (C assigninvlet)
+    assert_eq!(take, [format!("{letter} - {name}.")]);
 }
 
 #[test]

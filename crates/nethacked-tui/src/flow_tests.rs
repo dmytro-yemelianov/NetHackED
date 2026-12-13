@@ -10,6 +10,7 @@ use nethacked_agent::{
     command_for_key, command_for_name, AgentSession, Answer, Command, MenuWindow, Prompt,
     PromptKind, Reply,
 };
+use nethacked_data::ItemKindId;
 use nethacked_types::Locale;
 use std::collections::VecDeque;
 
@@ -193,6 +194,16 @@ fn letter_of(s: &AgentSession, part: &str) -> String {
         .to_string()
 }
 
+/// The letter of the carried object of `kind`, whatever it looks like in this
+/// game.
+fn letter_of_kind(s: &AgentSession, kind: ItemKindId) -> String {
+    let w = s.world();
+    let pack = w.arena.items_carried_by(w.player_id);
+    let of_kind = pack.into_iter().find(|id| w.otyp(*id) == Some(kind));
+    let id = of_kind.unwrap_or_else(|| panic!("no {kind:?}"));
+    w.arena.items[id].obj.invlet.to_string()
+}
+
 #[test]
 fn i_draws_the_headings_and_any_key_closes_it() {
     for (locale, heading) in [(Locale::En, "Weapons"), (Locale::Uk, "Зброя")] {
@@ -279,14 +290,7 @@ fn the_backtick_asks_the_class_and_lists_it() {
 fn big_c_names_a_type_and_a_line_of_spaces_takes_the_name_away() {
     for locale in LOCALES {
         let mut s = staged(locale);
-        let ring = letter_of(
-            &s,
-            if locale == Locale::En {
-                "wire ring"
-            } else {
-                "дрот"
-            },
-        );
+        let ring = letter_of_kind(&s, ItemKindId::RIN_TELEPORTATION);
         let before = s.inventory();
         let p = play(&mut s, "C", &["o", &ring, "my ring"]);
         p.finished();
@@ -404,16 +408,9 @@ fn the_scroll_of_identify_asks_a_menu_and_ends() {
         let read = play(&mut s, "r", &[&scroll]);
         read.finished();
         assert!(s.pending_question().is_some(), "{read:?}");
-        let ring = letter_of(
-            &s,
-            if locale == Locale::En {
-                "wire ring"
-            } else {
-                "дрот"
-            },
-        );
-        let p = play_question(&mut s, &[&format!("{ring}\n")]);
-        p.finished();
+        let ring = letter_of_kind(&s, ItemKindId::RIN_TELEPORTATION);
+        // C rolls how many it identifies: ESC declines the next, if one is asked
+        play_question(&mut s, &[&format!("{ring}\n"), "\x1b"]);
         assert!(s.pending_question().is_none());
         assert!(
             s.inventory().iter().any(|i| i.letter.to_string() == ring

@@ -16,12 +16,6 @@ impl<T: TryObjects<std::convert::Infallible>> ObjectFacts for LegacyObjects<'_, 
     fn object(&self, id: ItemId) -> Option<SelectedObject> {
         infallible(self.0.object(id))
     }
-    fn floor_kind(&self, coord: Coord, kind: ItemKindId, ruleset: &Ruleset) -> bool {
-        infallible(self.0.floor_kind(coord, kind, ruleset))
-    }
-    fn has_amulet(&self, actor: ActorId) -> bool {
-        infallible(self.0.has_amulet(actor))
-    }
 }
 impl<T: TryObjects<std::convert::Infallible>> Objects for LegacyObjects<'_, T> {
     fn spend_positive_charge(&mut self, id: ItemId, remaining: i8) {

@@ -515,6 +515,7 @@ fn adjacent_master_lich_touches_on_a_spell_turn() {
     // C mattacku loop (mhitu.c:768): slot 0 AT_TUCH 3d6 cold resolves
     // before slot 1 AT_MAGC (`castmu`, mhitu.c:926-931) in the same round.
     let mut sim = arena_world(31);
+    sim.moveloop.debug_mongen = false; // the spell summons with makemon
     let lich = spawn(&mut sim, MonsterSpeciesId::MASTER_LICH, east(1));
     // The slot order is under test, not the spell choice: pin a spell that
     // always has an effect (a hero with no items cannot be cursed).
