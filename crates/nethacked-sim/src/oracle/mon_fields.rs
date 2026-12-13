@@ -234,13 +234,34 @@ const INTS2: [(&str, Get, Set); 4] = [
     ),
 ];
 
-/// Fields the engine has no place for: neither applied nor compared.
-pub const SKIPPED_MON_FIELDS: [&str; 8] = [
-    "mburied", "mleashed", "wormno", "mtemplit", "epri", "eshk", "emin", "offlevel",
+/// Fields the engine has no place for: neither applied nor compared, and
+/// every report names them. Each has a note: who needs it and what is lacking.
+pub const SKIPPED_MON_FIELDS: [&str; 7] = [
+    // C `mburied`: nobody reads it in the files of M5a; engine: mon_state.rs
+    // leaves it out for M6 (buried monsters)
+    "mburied",
+    // C `mleashed`: dog_move dogmove.c:1093,:1199 (P2), mon_arrive dog.c:436 (P);
+    // engine: mon_state.rs leaves it out for M7 (leashes)
+    "mleashed",
+    // C `wormno`: makemon makemon.c:1405 (C1 must add the segments), mon_arrive
+    // dog.c:436, mm_displacement mon.c:2467; engine: M5b (long worms)
+    "wormno",
+    // C `mtemplit`: nothing in the C files of M5a reads it; light sources of monsters, M6
+    "mtemplit",
+    // C `mextra->epri`: set_malign makemon.c:2328 (C1), score_targ dogmove.c:756 (P2);
+    // engine: `ispriest` only, no temple data: M5c (priests)
+    "epri",
+    // C `mextra->eshk`: losedogs dog.c:330, logdeadmon mon.c:3026; engine: `isshk`
+    // only, shop data is in `billing`: M5c (shops)
+    "eshk",
+    // C `mextra->emin`: makemon makemon.c:1420 and m_initweap :339 (C1/C3), set_malign
+    // makemon.c:2330, score_targ dogmove.c:754, clone_mon :922; engine: `isminion` only: M5c
+    "emin",
 ];
 
 /// The fields that are not one number: handled by name.
-pub(super) const SPECIAL: [&str; 11] = [
+pub(super) const SPECIAL: [&str; 12] = [
+    "offlevel",
     "mnum",
     "species",
     "cham",

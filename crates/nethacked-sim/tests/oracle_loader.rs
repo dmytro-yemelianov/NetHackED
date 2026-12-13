@@ -336,3 +336,221 @@ fn the_skipped_fields_are_named() {
     assert!(skipped.contains("hero.uluck"));
     assert!(skipped.contains("level.row.seenv"));
 }
+
+// The hero's properties (C `u.uprops[]`).
+
+#[test]
+fn the_numbers_of_the_engines_props_are_those_of_prop_h() {
+    use nethacked_data::Prop;
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../NetHack-5.0.0/include/prop.h"
+    );
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return; // the C tree is not here
+    };
+    let body = text.split("enum prop_types {").nth(1).expect("the enum");
+    let body = body.split("LAST_PROP").next().unwrap();
+    let mut n = 0;
+    let mut numbers = Vec::new();
+    for entry in body
+        .lines()
+        .filter_map(|l| l.split("/*").next()?.trim().strip_suffix(','))
+    {
+        n = match entry.split_once('=') {
+            Some((_, v)) => v.trim().parse().expect("a number"),
+            None => n + 1,
+        };
+        numbers.push(n);
+    }
+    let engine: Vec<u8> = Prop::ALL.iter().map(|p| *p as u8).collect();
+    assert_eq!(engine, numbers.iter().map(|n| *n as u8).collect::<Vec<_>>());
+    assert!(numbers.iter().all(|n| Prop::from_c(*n as u8).is_some()));
+}
+
+#[test]
+fn the_invisible_and_displaced_hero_of_walk_unseen_answers_so() {
+    let t = oracle::load("walk-unseen");
+    let mut l = oracle::Loader::new(&t);
+    let (mut invis, mut displaced) = (false, false);
+    for e in &t.events {
+        l.apply_event(e);
+        invis |= l.world.invis() && !l.world.displaced();
+        displaced |= l.world.displaced();
+    }
+    assert!(invis, "an invisible hero");
+    assert!(displaced, "a displaced hero");
+}
+
+#[test]
+fn a_blind_row_of_the_sight_table_gives_a_blind_hero() {
+    for name in ["sight-room", "sight-dark", "sight-maze"] {
+        let table = load_table(name);
+        let mut blind = 0;
+        for g in &table.groups {
+            let cond = g.fields.get("cond").and_then(|v| v.as_str()).unwrap_or("");
+            let w = table.world_for(g);
+            assert_eq!(
+                w.blind(),
+                cond == "blind",
+                "{name} group {} ({cond})",
+                g.label
+            );
+            blind += usize::from(w.blind());
+        }
+        assert!(blind > 0, "{name} has a blind group");
+    }
+}
+
+#[test]
+fn a_planted_property_is_found_and_a_missing_one_is_zero() {
+    let r = planted(|ev, call, _| ev.insert(call + 1, line("hero props=[[44,0,0,1]]")));
+    let d = r.first_difference().expect("found");
+    assert!(
+        d.diffs
+            .iter()
+            .any(|d| d.kind == DiffKind::Hero && d.text.contains("props[44]")),
+        "{}",
+        r.summary()
+    );
+    // a property that is not in the list becomes zero
+    let t = oracle::parse(concat!(
+        "# role: Valkyrie\n# align: neutral\n",
+        "hero props=[[44,0,0,1],[41,0,0,3]]\n",
+        "hero props=[[41,0,0,3]]\n"
+    ))
+    .unwrap();
+    let mut l = oracle::Loader::new(&t);
+    for e in &t.events {
+        l.apply_event(e);
+    }
+    assert!(l.world.displaced());
+    assert_eq!(l.world.uprop(nethacked_data::Prop::Conflict).intrinsic, 0);
+}
+
+#[test]
+fn the_held_hero_fields_are_not_in_the_skipped_lists() {
+    for held in [
+        "props",
+        "align",
+        "role",
+        "race",
+        "ac",
+        "uhs",
+        "usleep",
+        "usteed",
+        "debug_mongen",
+        "in_mklev",
+    ] {
+        assert!(!oracle::SKIPPED_HERO_FIELDS.contains(&held), "{held}");
+    }
+}
+
+// State the engine has a place for.
+
+#[test]
+fn the_rooms_of_a_level_are_held() {
+    use nethacked_dungeon::room::RoomType;
+    let t = oracle::load("pet-stairs");
+    let mut l = oracle::Loader::new(&t);
+    let mut most = 0;
+    for e in &t.events {
+        l.apply_event(e);
+        most = most.max(l.world.level.rooms.len());
+    }
+    assert!(most >= 3, "{most} rooms");
+    let first = &l.world.level.rooms;
+    assert!(first.iter().any(|r| r.room_type == RoomType::Normal));
+    let block = block_of(&l.world);
+    assert!(block.iter().any(|b| b.starts_with("level room 0 ")));
+    assert!(block[0].contains(&format!("nroom={}", l.world.level.rooms.len())));
+}
+
+#[test]
+fn a_monster_on_no_level_waits_in_migrating_mons_with_its_pack() {
+    let t = oracle::load("pet-stairs");
+    let mut seen = 0;
+    let r = replay_calls(&t, "mon_arrive", |w, a| {
+        let m_id = a.m_id.expect("the monster");
+        assert!(oracle::mon_by_id(w, m_id).is_none(), "it is on no level");
+        assert!(
+            w.migrating.iter().any(|m| m.actor.mon.m_id == m_id),
+            "it migrates"
+        );
+        seen += 1;
+        stub_call("mon_arrive")(w, a)
+    });
+    assert_eq!(seen, r.calls);
+}
+
+#[test]
+fn an_artifact_keeps_its_number() {
+    let t = oracle::load("makemon-all");
+    let mut l = oracle::Loader::new(&t);
+    for e in &t.events {
+        l.apply_event(e);
+    }
+    let block = block_of(&l.world).join("\n");
+    assert!(
+        block.contains("\"oartifact\":20"),
+        "Sunsword is artifact 20"
+    );
+}
+
+// A field that a later line does not list has not changed.
+
+#[test]
+fn a_pack_line_without_mw_keeps_the_weapon_in_the_monsters_hand() {
+    let t = oracle::load("items-wear-mithril");
+    let mut l = oracle::Loader::new(&t);
+    let hand = |l: &oracle::Loader| {
+        let id = l.actor(65)?;
+        let w = l.world.arena.actors[id].mon.mw?;
+        Some(l.world.arena.items[w].obj.o_id)
+    };
+    let mut checked = 0;
+    for e in &t.events {
+        let before = hand(&l);
+        l.apply_event(e);
+        let TraceEvent::State { tag, text } = e else {
+            continue;
+        };
+        if tag == "mon"
+            && text.starts_with("65 ")
+            && text.contains("minvent=")
+            && !text.contains("mw=")
+        {
+            if let Some(o_id) = before {
+                assert_eq!(hand(&l), Some(o_id), "{text}");
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 0, "the trace has such a line");
+}
+
+#[test]
+fn a_hero_pack_line_leaves_the_slots_on_the_items_of_the_new_pack() {
+    use nethacked_data::WornMask;
+    let t = oracle::load("walk-unseen");
+    let mut l = oracle::Loader::new(&t);
+    let mut packs = 0;
+    for e in &t.events {
+        l.apply_event(e);
+        if matches!(e, TraceEvent::State { tag, text } if tag == "hero" && text.contains("pack=")) {
+            packs += 1;
+            let sword = l
+                .world
+                .worn()
+                .slot(WornMask::W_WEP)
+                .expect("the wielded weapon");
+            assert_eq!(l.world.arena.items[sword].obj.o_id, 51);
+            let carried = l.world.arena.items_carried_by(l.world.player_id);
+            assert!(
+                carried.contains(&sword),
+                "the slot holds an item of the pack"
+            );
+        }
+    }
+    assert!(packs >= 2, "the trace replaces the pack more than once");
+}
