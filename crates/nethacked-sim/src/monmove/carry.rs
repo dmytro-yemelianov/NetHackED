@@ -68,7 +68,7 @@ const SLIPS_UNDER: [K; 22] = [
 
 impl SimulationWorld {
     /// C `mon->minvent`, in its order; the hero's `invent` for the hero.
-    pub(crate) fn minvent(&self, mon: ActorId) -> Vec<ItemId> {
+    pub fn minvent(&self, mon: ActorId) -> Vec<ItemId> {
         nethacked_arena::chain(&self.arena.items, &ItemLocation::CarriedBy(mon))
     }
 

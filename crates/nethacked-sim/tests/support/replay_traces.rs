@@ -181,6 +181,31 @@ pub fn gas(t: &Trace, at: usize) -> bool {
     !clouds.is_empty()
 }
 
+/// Whether the call `d` differs only in what the hero saw of it: C has a
+/// message and an object looked at (`dknown`) where the engine has none, and
+/// the scenario put walls after `des.finalize_level()`. Nothing asks C for a
+/// new view then, so a hero who stands still sees through the new walls.
+pub fn stale_view(t: &Trace, d: &CallDiff) -> bool {
+    let name = t.header.get("scenario").map_or("", String::as_str);
+    let dir = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/oracle/scenarios"
+    );
+    let lua = std::fs::read_to_string(format!("{dir}/{name}.lua")).unwrap_or_default();
+    let after = lua.split("des.finalize_level()").nth(1).unwrap_or_default();
+    let is_wall = |l: &str| l.contains("des.terrain(") && l.contains(r#""-")"#);
+    after.lines().any(is_wall)
+        && d.diffs.iter().all(|diff| match diff.kind {
+            DiffKind::Message => diff.text.ends_with(", Rust []"),
+            DiffKind::Mon => {
+                let text = diff.text.replace("\"dknown\":1,", "");
+                let (_, packs) = text.split_once(": C ").unwrap_or_default();
+                packs.split_once(", Rust ").is_some_and(|(c, r)| c == r)
+            }
+            _ => false,
+        })
+}
+
 /// Why the `mfndpos` call `d` of `t` may differ: what the engine's terrain
 /// does not hold.
 pub fn terrain(t: &Trace, d: &CallDiff) -> Option<&'static str> {
