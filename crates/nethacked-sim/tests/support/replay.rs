@@ -2,10 +2,10 @@
 #![allow(dead_code)] // each test file uses its part
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
 
 use nethacked_sim::oracle::{
-    self, replay_calls, stub_call, world_from_trace, CallArgs, CallDiff, CallOutcome, CallReport,
-    DiffKind,
+    self, replay_calls, stub_call, CallArgs, CallDiff, CallOutcome, CallReport, DiffKind,
 };
 use nethacked_sim::SimulationWorld;
 
@@ -37,15 +37,10 @@ impl Replayed {
 
 /// The exception of M5a: a trace does not say how C shuffled the looks, so a
 /// line that names a kind by its look ("an opera cloak" for "a tattered cape")
-/// cannot agree. Card O6 records the looks: delete this function then, and
-/// `shuffled` with it.
-fn only_a_shuffled_look(w: &SimulationWorld, d: &CallDiff) -> bool {
-    let mut looks: Vec<&str> = w
-        .objects
-        .indices()
-        .filter(|idx| w.objects.row(*idx).descr_idx != *idx)
-        .filter_map(|idx| w.oc_descr_at(idx))
-        .collect();
+/// cannot agree. Card O6 records the looks: delete this function then, with
+/// [`shuffled_looks`] and `shuffled`.
+fn only_a_shuffled_look(d: &CallDiff) -> bool {
+    let mut looks = shuffled_looks().clone();
     looks.sort_by_key(|l| std::cmp::Reverse(l.len()));
     let blur = |line: &str| {
         looks.iter().fold(line.to_owned(), |line, look| {
@@ -58,6 +53,23 @@ fn only_a_shuffled_look(w: &SimulationWorld, d: &CallDiff) -> bool {
         let (c, rust) = diff.text.split_once(", Rust ").unwrap_or_default();
         let c = c.strip_prefix("C ").unwrap_or_default();
         diff.kind == DiffKind::Message && !c.is_empty() && blur(c) == blur(rust)
+    })
+}
+
+/// The looks that a kind has in one game and another kind in the next.
+fn shuffled_looks() -> &'static Vec<&'static str> {
+    static LOOKS: OnceLock<Vec<&str>> = OnceLock::new();
+    LOOKS.get_or_init(|| {
+        let mut looks = BTreeSet::new();
+        for seed in 0..4 {
+            let w = SimulationWorld::new_with_seed(seed);
+            let moved = w
+                .objects
+                .indices()
+                .filter(|idx| w.objects.row(*idx).descr_idx != *idx);
+            looks.extend(moved.filter_map(|idx| w.oc_descr_at(idx)));
+        }
+        looks.into_iter().collect()
     })
 }
 
@@ -80,14 +92,13 @@ pub fn replay_with(
         println!("{trace}: {} calls, {} agreed", r.calls, r.agreed);
         all.calls += r.calls;
         all.agreed += r.agreed;
-        let w = world_from_trace(&t);
         let mut seen = BTreeSet::new();
         let held = r.entered.values().flatten();
         for d in r.differed.iter().chain(held) {
             if !seen.insert(d.call) {
                 continue; // it entered more stubs than one
             }
-            if only_a_shuffled_look(&w, d) {
+            if only_a_shuffled_look(d) {
                 all.shuffled += 1;
                 continue;
             }

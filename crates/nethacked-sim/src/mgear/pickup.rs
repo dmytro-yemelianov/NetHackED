@@ -88,7 +88,7 @@ impl SimulationWorld {
 
     /// How many of the stack the monster wants and can take, 0 for none.
     // C: part of mpickstuff (mon.c)
-    fn amount_to_take(&self, mon: ActorId, otmp: ItemId) -> u32 {
+    fn amount_to_take(&mut self, mon: ActorId, otmp: ItemId) -> u32 {
         // not modelled: is_mines_prize, is_soko_prize, the prizes of the Mines
         // and of Sokoban, which it leaves (M6)
         // Nymphs take everything. Most monsters don't pick up corpses.

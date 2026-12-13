@@ -226,6 +226,8 @@ fn only_a_nymph_takes_every_corpse() {
     ] {
         let mut w = hero();
         let mon = monster(&mut w, name, 11);
+        let gloves = WornMask::W_ARMG; // or it does not touch a cockatrice
+        give_worn(&mut w, mon, K::LEATHER_GLOVES, Buc::Uncursed, 0, gloves);
         lay_corpse(&mut w, mon, species);
         let took = w.mpickstuff(mon, &mut Vec::new());
         assert_eq!(took, takes, "{name} {species}");
@@ -268,24 +270,21 @@ fn a_monster_leaves_the_goods_of_a_shop_mostly_alone() {
     assert!(!w.mpickstuff(keeper, &mut Vec::new()));
 }
 
-// C: mon.c:1888-1891
+// C: mon.c:1888-1895, 2026: without hands it carries one of a stack, and the
+// line names what is left of it
 #[test]
 #[ignore = "waits for lane walk (W1): can_carry"]
-fn a_monster_takes_the_part_it_can_carry() {
+fn a_unicorn_takes_one_ruby_of_five() {
     let mut w = hero();
-    let homunculus = monster(&mut w, "homunculus", 11);
-    let stack = lay(&mut w, homunculus, K::DAGGER);
-    w.arena.items[stack].quantity = 200;
+    let unicorn = monster(&mut w, "white unicorn", 11);
+    let stack = lay(&mut w, unicorn, K::RUBY);
+    w.arena.items[stack].quantity = 5;
     let mut took = false;
-    let lines = said(&mut w, |w, ev| took = w.mpickstuff(homunculus, ev));
+    let lines = said(&mut w, |w, ev| took = w.mpickstuff(unicorn, ev));
     assert!(took);
-    let carried = w.arena.items[w.minvent(homunculus)[0]].quantity;
-    let left = w.arena.items[stack].quantity;
-    assert!(carried > 0 && left > 0);
-    assert_eq!(carried + left, 200);
-    // C names what is left
-    let want = format!("The homunculus picks up {left} daggers.");
-    assert_eq!(lines, [want]);
+    assert_eq!(w.arena.items[w.minvent(unicorn)[0]].quantity, 1);
+    assert_eq!(w.arena.items[stack].quantity, 4);
+    assert_eq!(lines, ["The white unicorn picks up 4 rubies."]);
 }
 
 // ---- meatmetal (mon.c:1458-1529) ----
