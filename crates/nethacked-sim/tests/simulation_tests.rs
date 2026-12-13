@@ -2307,6 +2307,9 @@ fn test_artifact_combat_bonus_and_vorpal_blade() {
         obj: Default::default(),
     });
     sim.set_uwep(Some(excalibur));
+    // `find_mac` reads the vampire's own armor class: move the sum to AC 14 (F1)
+    let own = sim.find_mac(monster_id);
+    sim.progress.uhitinc += 14 - own;
 
     let events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
     // Vampire is undead -> Excalibur deals +10 bonus damage!
@@ -3472,9 +3475,11 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     // Deal lethal blow to Lord Surtur
     if let Some(surtur) = sim.arena.actors.get_mut(surtur_id) {
         surtur.hp = 1;
-        // C to-hit: tmp = 1 + AC 0 + lvl 15 + Vorpal Blade +5 = 21 > any d20.
-        surtur.ac = 0;
     }
+    // C to-hit: tmp = 1 + AC 0 + lvl 15 + Vorpal Blade +5 = 21 > any d20; `find_mac`
+    // reads the species' armor class, so the sum is moved by `u.uhitinc` (F1)
+    let own = sim.find_mac(surtur_id);
+    sim.progress.uhitinc += -own;
     let combat_events = sim.step_player_action(ActionAst::Move(nethacked_types::Direction::East));
     assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Lord Surtur") && text.contains("The Orb of Fate"))));
     assert_eq!(

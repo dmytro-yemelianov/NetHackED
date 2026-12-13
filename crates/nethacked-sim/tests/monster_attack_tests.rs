@@ -216,7 +216,24 @@ fn pet_uses_mhitm_to_hit_without_plus_ten() {
     let dog = spawn(&mut sim, MonsterSpeciesId::LITTLE_DOG, pet_at);
     sim.arena.actors.get_mut(dog).unwrap().is_tame = true;
     let goblin = spawn(&mut sim, MonsterSpeciesId::GOBLIN, foe_at);
-    sim.arena.actors.get_mut(goblin).unwrap().ac = -1;
+    // C `find_mac` reads the species (goblin 10) and what it wears: a +4 plate
+    // mail (7 + 4) makes it AC -1
+    let mut mail = nethacked_data::create_item_record(
+        nethacked_data::ItemKindId::PLATE_MAIL,
+        ItemLocation::CarriedBy(goblin),
+        nethacked_types::Buc::Uncursed,
+    );
+    mail.enchantment = 4;
+    let mail = sim.arena.spawn_item(mail);
+    let worn = nethacked_data::WornMask::W_ARM.bits();
+    sim.arena.items[mail].obj.owornmask = worn;
+    sim.arena
+        .actors
+        .get_mut(goblin)
+        .unwrap()
+        .mon
+        .misc_worn_check |= worn;
+    assert_eq!(sim.find_mac(goblin), -1);
     let mut misses = 0;
     for _ in 0..40 {
         reset(&mut sim, goblin, foe_at);
@@ -229,8 +246,16 @@ fn pet_uses_mhitm_to_hit_without_plus_ten() {
     }
     assert!(misses > 0, "the pet attacked");
 
-    // AC 20: tmp 22 always hits; damage is the little dog's B 1d6.
-    sim.arena.actors.get_mut(goblin).unwrap().ac = 20;
+    // AC 10 and a dog of level 12: tmp 22 always hits; damage is the little
+    // dog's B 1d6.
+    sim.arena.destroy_item(mail);
+    sim.arena
+        .actors
+        .get_mut(goblin)
+        .unwrap()
+        .mon
+        .misc_worn_check = 0;
+    sim.arena.actors.get_mut(dog).unwrap().level = 12;
     let mut hits = 0;
     for _ in 0..40 {
         reset(&mut sim, goblin, foe_at);

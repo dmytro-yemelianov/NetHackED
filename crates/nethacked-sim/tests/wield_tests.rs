@@ -13,6 +13,9 @@ use nethacked_sim::oracle::{self, Trace};
 use nethacked_sim::{ActionAst, EndHow, GameEvent, SimulationWorld};
 use nethacked_types::{Buc, Coord, Locale, Tile};
 
+#[path = "support/aim.rs"]
+mod aim;
+
 const HERE: Coord = Coord::new_unchecked(10, 5);
 const EAST: Coord = Coord::new_unchecked(11, 5);
 
@@ -87,8 +90,10 @@ fn wield(w: &mut SimulationWorld, id: ItemId) -> (Vec<String>, bool) {
 fn target(w: &mut SimulationWorld, species: MonsterSpeciesId, ac: i32, hp: u32) -> ActorId {
     let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0);
     let mut mon = create_monster_record(species, EAST, &mut rng);
-    (mon.ac, mon.speed, mon.hp, mon.max_hp) = (ac, 0, hp, hp);
-    w.arena.spawn_actor(mon)
+    (mon.speed, mon.hp, mon.max_hp) = (0, hp, hp);
+    let id = w.arena.spawn_actor(mon);
+    aim::aim_at(w, id, ac);
+    id
 }
 
 /// One swing east where every C draw is `v % x` (`rnd(x)` is `v % x + 1`):

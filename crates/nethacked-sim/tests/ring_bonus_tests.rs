@@ -13,6 +13,9 @@ use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, Locale, RingHand, Skill, SkillLevel, Tile};
 use rand::SeedableRng;
 
+#[path = "support/aim.rs"]
+mod aim;
+
 const HERE: Coord = Coord::new_unchecked(10, 5);
 const EAST: Coord = Coord::new_unchecked(11, 5);
 
@@ -90,8 +93,10 @@ fn wear_ring(w: &mut SimulationWorld, kind: K, spe: i8, hand: RingHand) {
 fn target(w: &mut SimulationWorld, ac: i32) -> ActorId {
     let mut rng = rand::rngs::StdRng::seed_from_u64(0);
     let mut mon = create_monster_record(MonsterSpeciesId::STRAW_GOLEM, EAST, &mut rng);
-    (mon.ac, mon.speed, mon.hp, mon.max_hp) = (ac, 0, 1000, 1000);
-    w.arena.spawn_actor(mon)
+    (mon.speed, mon.hp, mon.max_hp) = (0, 1000, 1000);
+    let id = w.arena.spawn_actor(mon);
+    aim::aim_at(w, id, ac);
+    id
 }
 
 /// The hero's attack on `mon` in `events`: `Some(damage)` or `None` for
