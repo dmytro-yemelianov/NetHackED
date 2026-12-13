@@ -95,14 +95,14 @@ impl SightRow {
 /// # Panics
 ///
 /// Panics if there is no such table or a line does not parse.
-pub fn load_table(name: &str) -> Table {
+pub fn load_table(file: &str) -> Table {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
-    let (kind, ext) = if name.starts_with("sight") {
+    let (kind, ext) = if file.starts_with("sight") {
         ("sight", "sight")
     } else {
         ("names", "names")
     };
-    let path = format!("{dir}/{kind}/{name}.{ext}");
+    let path = format!("{dir}/{kind}/{file}.{ext}");
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     parse_table(&text).unwrap_or_else(|e| panic!("{path}: {e}"))
 }

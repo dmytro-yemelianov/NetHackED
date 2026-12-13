@@ -266,9 +266,9 @@ pub fn mon_fields(w: &SimulationWorld, id: ActorId) -> Fields {
     f.insert("cham".into(), cham.into());
     f.insert("x".into(), a.coord.x.into());
     f.insert("y".into(), a.coord.y.into());
-    for (name, get, _) in all_ints() {
+    for (key, get, _) in all_ints() {
         let always = matches!(
-            *name,
+            *key,
             "mux"
                 | "muy"
                 | "mhp"
@@ -282,7 +282,7 @@ pub fn mon_fields(w: &SimulationWorld, id: ActorId) -> Fields {
                 | "mcanmove"
         );
         if always || get(a) != 0 {
-            f.insert((*name).into(), get(a).into());
+            f.insert((*key).into(), get(a).into());
         }
     }
     let t: Vec<Value> = a.mon.mtrack.iter().map(|c| json!([c.x, c.y])).collect();

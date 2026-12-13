@@ -256,8 +256,8 @@ fn fmt(f: &Fields, k: &str) -> String {
     f.get(k).map_or("0".to_string(), Value::to_string)
 }
 
-fn kind_of(name: &str) -> DiffKind {
-    if name.contains('[') || name.ends_with(".len") {
+fn kind_of(field: &str) -> DiffKind {
+    if field.contains('[') || field.ends_with(".len") {
         DiffKind::Object
     } else {
         DiffKind::Mon

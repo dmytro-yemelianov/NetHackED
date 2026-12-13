@@ -34,8 +34,8 @@ pub struct Loader {
     pub(super) rows: HashMap<usize, HashMap<String, Vec<u32>>>,
 }
 
-fn role(name: &str) -> RoleId {
-    match name {
+fn role(word: &str) -> RoleId {
+    match word {
         "Wizard" => RoleId::Wizard,
         "Knight" => RoleId::Knight,
         "Rogue" => RoleId::Rogue,
@@ -43,8 +43,8 @@ fn role(name: &str) -> RoleId {
     }
 }
 
-fn alignment(name: &str) -> Alignment {
-    match name {
+fn alignment(word: &str) -> Alignment {
+    match word {
         "lawful" => Alignment::Lawful,
         "chaotic" => Alignment::Chaotic,
         _ => Alignment::Neutral,
