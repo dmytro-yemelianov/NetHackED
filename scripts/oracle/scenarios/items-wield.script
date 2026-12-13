@@ -1,5 +1,6 @@
 ; items-wield: monsters that carry weapons take one in hand when they come for
 ; the hero (mon_wield_item); 25 turns of `m` `s`
+@want ^msg The (hill orc|dwarf) wields 
 @turns
 @calls mon_wield_item m_dowear m_move postmov
 setup

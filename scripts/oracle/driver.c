@@ -52,6 +52,23 @@ void oracle_table(const char *);
 void oracle_mkmon(int, int, int, unsigned long);
 void oracle_makedog(void);
 void oracle_hungry(int);
+#ifdef ORACLE_COVERAGE
+/* coverage.sh: count only the lines the recorded part runs, as the trace shows
+   them: reset the counters at `log on`; at `log off` write them (to the usual
+   file) and send what runs afterwards (the probe, the end of the game) to a
+   file nobody merges */
+extern void __llvm_profile_reset_counters(void);
+extern int __llvm_profile_write_file(void);
+extern const char *__llvm_profile_get_filename(void);
+extern void __llvm_profile_set_filename(const char *);
+static void cov_off(void) {
+    char dead[1200];
+    __llvm_profile_write_file();
+    __llvm_profile_reset_counters();
+    snprintf(dead, sizeof dead, "%s.dead", __llvm_profile_get_filename());
+    __llvm_profile_set_filename(dead);
+}
+#endif
 void oracle_monset(const char *);
 
 struct ext_func_tab {
@@ -104,8 +121,18 @@ static void load_script(const char *path) {
 static const char *next_item(void) {
     while (pos < nitems) {
         const char *it = items[pos];
-        if (!strcmp(it, "log on")) rnglog_enabled = 1;
-        else if (!strcmp(it, "log off")) rnglog_enabled = 0;
+        if (!strcmp(it, "log on")) {
+            rnglog_enabled = 1;
+#ifdef ORACLE_COVERAGE
+            __llvm_profile_reset_counters();
+#endif
+        }
+        else if (!strcmp(it, "log off")) {
+            rnglog_enabled = 0;
+#ifdef ORACLE_COVERAGE
+            cov_off();
+#endif
+        }
         else if (!strncmp(it, "yn-default ", 11)) yn_default = it[11];
         else if (!strncmp(it, "table ", 6)) oracle_table(it + 6);
         else if (!strncmp(it, "monset ", 7)) {

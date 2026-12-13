@@ -1,5 +1,7 @@
 ; makemon-mimics: 60 small, 60 large and 60 giant mimics made one at a time at random places of a level with a door, a fountain, an altar, a throne and stairs
 ; (makemon, set_mimic_sym: what each one pretends to be)
+@want \A(?=.*m_ap_type=1\b)(?=.*m_ap_type=2\b)
+@retry 12
 @turns
 @calls makemon
 @cap 3000

@@ -1,4 +1,5 @@
 ; death-growup: the pet fights twelve newts in a lit room for 60 turns
+@want ^msg The newt is killed!
 @pet dog
 @turns
 @calls dog_move

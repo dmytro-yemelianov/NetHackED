@@ -24,9 +24,11 @@ NH=$ORACLE/nh
 PLAY=$ORACLE/play
 LUA=lua-5.4.8
 COVFLAGS=
+DRVFLAGS=
 CCARG=
 if [ -n "${ORACLE_COVERAGE:-}" ]; then
     COVFLAGS="-fprofile-instr-generate -fcoverage-mapping"
+    DRVFLAGS=-DORACLE_COVERAGE
     CCARG="CC=cc $COVFLAGS"
 fi
 
@@ -82,7 +84,7 @@ cp "$NH/src/libnh.a" "$lib"
 ar d "$lib" unixmain.o
 ar d "$lib" "liblua-5.4.8.a" 2> /dev/null || true
 ranlib "$lib"
-cc -g -O1 $COVFLAGS -o "$ORACLE/driver" "$KIT/driver.c" "$NH/src/date.o" "$lib" \
+cc -g -O1 $COVFLAGS $DRVFLAGS -o "$ORACLE/driver" "$KIT/driver.c" "$NH/src/date.o" "$lib" \
     "$NH/src/hacklib.a" "$NH/lib/lua/liblua-5.4.8.a" \
     -lm -lncurses -framework Foundation
 

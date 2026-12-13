@@ -1,5 +1,6 @@
 ; pet-stairs: step onto the stairs (`l`), wait a turn for the dog to come close (`s`), go down (`>`) with the dog beside her,
 ; then wait 10 turns on the new level; the arrival of the dog (mon_arrive)
+@want ^call mon_arrive 
 @pet dog
 @turns
 @calls mon_arrive dog_move

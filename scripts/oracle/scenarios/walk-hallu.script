@@ -1,4 +1,5 @@
 ; walk-hallu: the hero quaffs a potion of hallucination with monsters about: their names in the messages are random (rndmonnam, bogusmon, x_monnam)
+@want ^msg The [\w -]+ (wields|throws) 
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 800

@@ -471,14 +471,14 @@ Part 2 (found by `scripts/oracle/coverage.sh`, see its README section):
 
 | Trace | Covers |
 |---|---|
-| `walk-boxed`, `walk-gridbug`, `walk-unicorn`, `walk-bat`, `walk-peaceful`, `walk-hider`, `walk-aggress`, `walk-displace`, `walk-pudding`, `walk-lamp`, `walk-hallu` | a monster shut in (`m_move` returns 0); grid bugs; unicorns; bats; peacefuls; snakes and a piercer hiding; zombies and a purple worm against others; a displacer beast; puddings that divide; a lit lamp; hallucination |
-| `walk-doors-burst`, `-under`, `-key`, `-stuff` | giants burst doors; amorphous ones flow under; keys and lock picks; what an amorphous one carries; a vampire as fog |
+| `walk-boxed`, `walk-gridbug`, `walk-unicorn`, `walk-bat`, `walk-peaceful`, `walk-hider`, `walk-aggress`, `walk-displace`, `walk-pudding`, `walk-lamp`, `walk-hallu` | a monster shut in (`m_move` returns 4, `MMOVE_NOMOVES`, hack.h:1326); grid bugs; unicorns; bats; peacefuls; snakes that walk over objects and hide under them; zombies and a purple worm against others; a displacer beast; puddings that divide; a lit lamp; hallucination |
+| `walk-doors-burst`, `-under`, `-key`, `-stuff` | giants burst doors; amorphous ones flow or ooze under a closed door; keys and lock picks; what an amorphous one carries; a vampire as fog |
 | `walk-dig-pick`, `-claws`, `-welded`, `walk-phase`, `walk-boulder`, `walk-squeeze` | digging with a pick and a mattock, with claws, with a welded weapon; passing walls; boulders; a tight diagonal gap |
 | `walk-water`, `walk-liquid`, `walk-trapped`, `walk-traps-known`, `walk-track`, `walk-ranged` | swimmers and flyers at water and lava, monsters made in a pool or lava; known and unknown traps (`monset ... traps`); a tracker round three corners; archers that keep distance |
 | `items-meat-metal`, `-cube`, `-corpse`, `items-eat-mimic`, `items-eat-props` | `meatmetal`, `meatobj`, `meatbox`, `meatcorpse`, `quickmimic`, `mon_givit` |
 | `items-wear-mummy`, `-mithril`, `-magic`, `items-wield-giant`, `-silver`, `-throw`, `items-search` | wrapping, mithril, a cursed helm, a cloak over a suit, speed boots, cloaks and amulets with powers; a club, silver refused, a two-hander and a shield, a welded weapon, ranged weapons; monsters that look for magic items |
 | `pet-cat`, `pet-wraith`, `pet-crowd`, `pet-left`, `pet-tame` | a kitten with a cursed object in its way; a dog that grows up on wraith corpses; followers (tame and hostile) on the stairs; a tame monster left behind and found again; food thrown at wild ones |
-| `death-vampire`, `death-wraith`, `death-corpses`, `flee-weak`, `shape-armor`, `makemon-mimics`, `makemon-ponies` | vampires killed in their other shapes; a dog that grows up by kills and by a corpse; kills that leave or explode; weak monsters that flee; chameleons in armor; mimics on objects and a door; ponies with saddles |
+| `death-vampire`, `death-wraith`, `death-corpses`, `flee-weak`, `shape-armor`, `makemon-mimics`, `makemon-ponies` | vampires killed in their other shapes; a dog that grows up by kills and by a corpse; kills that leave or explode; wounded monsters that flee after the hero's hit (uhitm.c:628; C has no flee rule for 1 hit point); chameleons in armor; mimics on objects, furniture and a door; ponies with saddles in a room big enough for all 300 |
 
 A trace names its subject in `@want` where C's chance may leave it out: the recorder runs again until the trace has it (`death-vampire`: `rises as`, `pet-abuse`: `yelps`, `shape-vampire`: a `newcham` call, ...).
 

@@ -14,6 +14,7 @@ des.map({ x = 5, y = 2, map = [[
 ---------------------  ]] });
 des.region({ region = {1,1,19,5}, lit = 1, type = "ordinary", irregular = false });
 des.teleport_region({ region = {10,5,10,5}, region_islev = true, dir = "both" });
+des.terrain(70, 18, "."); -- a floor far east: the level then reaches x=72, so the rock between is diggable and passable (bound_digging, mkmaze.c:1441)
 des.finalize_level();
 for k, v in pairs(nh.stairways()) do des.terrain(v.x, v.y, "."); end
 u.uhp = 300; u.uhpmax = 300;

@@ -1,4 +1,5 @@
 ; shape-armor: two chameleons and a doppelganger wearing armor change shape for 150 turns: they burst out of it or shed it (newcham, mon_break_armor, select_newcham_form, accept_newcham_form)
+@want ^msg The [\w -]+ (breaks out of (his|her|its) armor|'s cloak tears apart)
 @turns
 @calls newcham
 @cap 4000

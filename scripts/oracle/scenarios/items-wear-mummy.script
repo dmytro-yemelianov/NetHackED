@@ -1,11 +1,29 @@
 ; items-wear-mummy: a human mummy and a gnome mummy with their wrapping, a kobold mummy and a ghoul without; more wrapping on the floor;
-; (m_dowear, mummy wrapping, can_wear_arm)
+; (m_dowear, mummy wrapping, can_wear_arm); after `log on` eight kinds of mummy are made twice (makemon gives
+; wrapping 6 times in 7 and m_dowear puts it on) and the hero fights them for 40 turns
+@want ^cmd mkmon .*?"otyp":138,[^\n]*"owornmask":2
 @turns
 @calls m_move mpickstuff m_dowear mon_wield_item postmov
 @cap 600
 setup
 probe
 log on
+mkmon 192 0 0 0
+mkmon 193 0 0 0
+mkmon 194 0 0 0
+mkmon 195 0 0 0
+mkmon 196 0 0 0
+mkmon 197 0 0 0
+mkmon 198 0 0 0
+mkmon 199 0 0 0
+mkmon 192 0 0 0
+mkmon 193 0 0 0
+mkmon 194 0 0 0
+mkmon 195 0 0 0
+mkmon 196 0 0 0
+mkmon 197 0 0 0
+mkmon 198 0 0 0
+mkmon 199 0 0 0
 repeat 40 keys ms
 log off
 probe

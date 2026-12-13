@@ -1,5 +1,6 @@
 ; items-wear-magic: monsters wear cloaks of invisibility, displacement and magic resistance, gauntlets of power, levitation boots (not cursed), an amulet of reflection,
 ; a shield of reflection, elven boots and speed boots: what update_mon_extrinsics and mon_set_minvis make of them
+@want ^msg The [\w -]+ puts on 
 @turns
 @calls m_dowear m_move mon_wield_item
 @cap 800

@@ -1,5 +1,6 @@
 ; walk-traps-known: monsters that know the traps (monset traps: every kind seen) and ones that do not, on a room full of traps: a fire trap, a rust trap, a sleep gas trap,
 ; a land mine, a teleport trap, a pit, a spiked pit, a squeaky board and a web; a fire vortex and a rust monster with their own immunities (m_harmless_trap, mon_knows_traps, mons_see_trap)
+@want ^msg You are burning to a crisp!
 @turns
 @calls m_move mfndpos set_apparxy postmov onscary
 @cap 800

@@ -144,8 +144,8 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
 | `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |
-| `@want REGEX` | the trace must match (the regex is searched with `re.M|re.S`): the scenario's **subject**, which C's chance may leave out. Every monster scenario has one, and `record.py --check` fails for a stored trace that lacks it. A run without it is tried again with the next seed |
-| `@retry N` | how many seeds a failed or unwanted run may try (`@want` needs it above 1 where C's chance can leave the subject out) |
+| `@want REGEX` | the trace must match (the regex is searched with `re.M|re.S`): the scenario's **subject**, which C's chance may leave out. Every monster scenario has one (a trace can show what it is about: a message, a state line, a call), and `record.py --check` fails for a stored trace that lacks it (`scripts/tests/test_oracle_record.py` runs it over every stored trace). A run without it is tried again with the next seed |
+| `@retry N` | how many seeds a failed or unwanted run may try (default 12; a game that asks an unplanned question fails too) |
 | `@seed N` | the seed of the scenario (with `@runs`, run k takes N + 1000 (k-1)); default: 32 bits of the SHA-256 of the trace's name. The trace keeps the seed it used as `# seed:`; each retry takes the next number |
 | `@now T` | the clock of the recording, UTC: seconds, or `YYYY-MM-DDTHH:MM`; default `2026-12-13T12:00` (moon phase 1, day, no Friday 13th). The trace keeps it as `# now:` (seconds) |
 | `@cap KB` | the trace's size cap (default 200); a longer one is cut |
@@ -225,8 +225,11 @@ cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `ll
   `flee-`, `shape-`, `death-`, `pet-`, `sight-` scenario, `names` and `mondata`), merges the counters and
   writes `tests/oracle/coverage.tsv`.
 - `record.py` writes under `$NETHACKED_OUT` when it is set (`cov/out` here), so a coverage run never
-  changes a stored trace. (A trace is not reproducible by a second recording anyway: the seed is the
-  system's, so each recording is a new game and the coverage of one run is a sample.)
+  changes a stored trace. A scenario has a fixed seed and clock (see *The same game twice*), so the run
+  of `coverage.sh` is the stored trace, and the table is about the stored traces and not about a sample.
+- Only the recorded part counts: the driver (built with `-DORACLE_COVERAGE`) resets the counters at `log on`
+  and writes them at `log off` (what runs later, the probe and the end of the game, goes to a `.dead` file
+  nobody merges). A scenario with no `log on` (`@log start`, tables) counts from the start of the process.
 - The counters are written when the driver exits (`exit(0)` at the end of a script, also when the hero
   dies); a driver killed by the watchdog (`_exit(4)`) writes none, and the tool says so.
 - `coverage.tsv`: card, function, file, executable lines, lines reached, the ranges not reached.

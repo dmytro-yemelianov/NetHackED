@@ -40,7 +40,7 @@ OPTIONS = ("!autopickup,!legacy,!splash_screen,!news,!mail,"
            "!timed_delay,!tutorial,number_pad:0,toptenwin")
 META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
-        "until": "", "lua": "", "cap": "200", "retry": "1", "want": "", "table": "",
+        "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
         "pet": "none", "seed": "", "now": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.

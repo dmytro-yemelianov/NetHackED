@@ -1,5 +1,6 @@
 ; pet-crowd: the hero steps on a staircase down with the little dog, three tame monsters (a gnome, a hill orc, a kobold) and a hostile jackal next to it, and goes down:
 ; who follows (keepdogs, losedogs, mon_arrive, mnexto)
+@want ^call mon_arrive 
 @pet dog
 @turns
 @calls mon_arrive dog_move

@@ -2,6 +2,7 @@
 ; squares 2 apart (MM_ADJACENTOK: a company that finds the square taken uses its
 ; neighbours); the state before and after each call, the draws between,
 ; with the nested calls of the pack (m_dowear, mon_wield_item)
+@want species=382\b
 @turns
 @calls makemon m_dowear mon_wield_item
 @cap 6000

@@ -1,4 +1,4 @@
--- flee-weak: monsters with 1 hit point flee (monflee, distfleeck): a gnome lord, a hill orc and a jackal, and a dwarf at full strength
+-- flee-weak: wounded monsters next to the hero flee when she hits them (uhitm.c:628): a gnome lord, a hill orc and a jackal, and a dwarf at full strength
 nh.debug_flags({ mongen = true, hunger = false, overwrite_stairs = true });
 des.reset_level();
 des.level_flags("noflip", "nomongen");
@@ -16,7 +16,7 @@ des.teleport_region({ region = {8,5,8,5}, region_islev = true, dir = "both" });
 des.finalize_level();
 for k, v in pairs(nh.stairways()) do des.terrain(v.x, v.y, "."); end
 u.uhp = 900; u.uhpmax = 900;
-des.monster({ id = "gnome lord", x = 12, y = 5, peaceful = 0, asleep = 0 });
-des.monster({ id = "hill orc", x = 14, y = 4, peaceful = 0, asleep = 0 });
-des.monster({ id = "jackal", x = 14, y = 6, peaceful = 0, asleep = 0 });
+des.monster({ id = "gnome lord", x = 9, y = 5, peaceful = 0, asleep = 0 });
+des.monster({ id = "hill orc", x = 9, y = 4, peaceful = 0, asleep = 0 });
+des.monster({ id = "jackal", x = 9, y = 6, peaceful = 0, asleep = 0 });
 des.monster({ id = "dwarf", x = 16, y = 5, peaceful = 0, asleep = 0 });
