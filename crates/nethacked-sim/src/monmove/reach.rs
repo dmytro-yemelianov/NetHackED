@@ -12,13 +12,11 @@ use nethacked_types::{BranchId, Buc, Coord, DoorState, Tile, COLNO, ROWNO};
 
 use super::flags::*;
 use super::traps::ttyp;
+use crate::mgear::NO_WEAPON_WANTED;
 use crate::mon_types::MonSquare;
 use crate::props::effects::dist2;
 use crate::throw::zap_pos;
 use crate::world::SimulationWorld;
-
-/// C `NO_WEAPON_WANTED` (monst.h `wpn_chk_flags`).
-const NO_WEAPON_WANTED: u8 = 0;
 
 /// C `online2(x0, y0, x1, y1)` (hacklib.c): on a line or a diagonal.
 // C: hacklib.c online2
